@@ -52,6 +52,7 @@ pub mod gladiator_bots;
 pub mod human_bots;
 pub mod player_choices;
 pub mod play_session;
+pub mod seat_link;
 pub mod battle_value;
 pub mod bot_targets;
 pub mod legate;

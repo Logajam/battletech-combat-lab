@@ -176,6 +176,24 @@ gets a map button or a confirm popup (it appears only when relevant); a rare act
 | X3 | Branch an alternate timeline from an earlier turn (P4) | Menu, then a timeline screen |
 | X4 | Share a run (P2) | Menu |
 
+## 9a. Online play (added 2026-12-01; Daniel's rulings of that day; P6 in PROJECT_MAP)
+
+Rulings: ONE "Play online" button (Lab, Units tab, beside Play); both players see a SHARED Units tab and each fills in their OWN team, shown under their
+user name; the game starts when BOTH press Play; reconnecting lives in the play page's Menu. A USER NAME line replaces Red / Blue (bots keep their own names).
+ONE TEAM PER PLAYER for now: bot allies on a player's side, and games of more than two people, wait until more than two players are designed together (Daniel, same day).
+
+| # | Action | Freq | Home | Notes |
+|---|---|---|---|---|
+| O1 | Type my user name | Once | Units tab, a name line at the top (remembered on the device) | becomes my team's name and the prefix of its unit labels; a clash gets "(2)" |
+| O2 | Play online: host a game | Sometimes | Lab, Units tab, one button beside Play | shows an invite code and a QR |
+| O3 | Join a game: paste or scan the code | Sometimes | same button, "Join" | the host's shared setup comes over the connection |
+| O4 | Fill in my own team | Once | the shared Units tab | the other player's team is live and read-only under their name |
+| O5 | Map, options, turn cap, home edges | Once | the shared tabs, host edits, guest reads (a "propose a change" step is later) | |
+| O6 | Ready: press Play | Once | Play button becomes a ready mark; any edit by either player clears both marks | both ready = setup locks, each side adds half the dice seed, the game starts |
+| O7 | See the other player's turn | Every turn | play page, read-only view with a "waiting for NAME" banner | the engine marks those questions `remote` |
+| O8 | Connection state, reconnect | Rare | play page Menu, "Online" | resends the order list; engine version is checked at connect |
+| O9 | Leave the game | Rare | Menu, Confirm popup | the other side is told |
+
 ## 10. Rulings Daniel needs to make (the conflicts and gaps this table exposes)
 
 1. **Expanded placard under the selected unit: keep it?** With the data sheet gone to the Inspector, the question is what a

@@ -92,7 +92,14 @@ function saveToFile() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: "application/json" }));
   a.download = `${(f.title || "game").replace(/[^A-Za-z0-9_.-]+/g, "_")}_turn_save.combatlab-game.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+// ONLINE PLAY (P6, Daniel 2026-12-01): this page was opened by the Lab's lobby (lab_online.js) with ?online=1; the Lab page keeps the connection
+// (window.opener.__online.peer, an OnlinePeer from online.js). Both machines play the WHOLE battle (both teams are Human on both) and trade only the
+// answers: my answers and my state-changing queries go to the other machine (`sendGame`), and a question about THEIR team waits for their answers
+// (`remoteWait`). The engine is deterministic, so the two battles stay the same (engine/core/src/seat_link.rs tests that idea).
+const ONL = (() => { try { return new URLSearchParams(location.search).get("online") && window.opener && window.opener.__online && window.opener.__online.peer ? window.opener.__online : null; } catch (e) { return null; } })();
+let REMOTE_APPLY = false;   // true while the other player's answers are being put into this machine's battle: they are not sent back
 async function api(name, body) {
+  if (ONL && name === "play_query" && !REMOTE_APPLY && !(body.query && body.query.q === "history")) ONL.peer.sendGame({ q: body.query });
   if (name === "play_query" && SAVE.setup && !(body.query && body.query.q === "history")) { SAVE.events.push({ query: body.query }); }   // the REC layer's look at the record is not part of the game
   if (window.LAB_WASM) return window.LAB_WASM.api(name, { game: GAME, ...body });   // the browser build (engine/wasm): this page plays the battle
   const r = await fetch("api/" + name, { method: "POST", body: JSON.stringify({ game: GAME, ...body }) });
@@ -720,6 +727,7 @@ function drawMenu() {
   m.innerHTML = `<div class="f">Weapons in the fire phase</div>${it("Around the target", "wl", 'data-v="ring"', UI.wl === "ring")}${it("List", "wl", 'data-v="list"', UI.wl === "list")}
     <div class="f">Look</div>${Object.entries(LOOKS).map(([k, n]) => it(n, "look", `data-v="${k}"`, O.look === k)).join("")}
     <div class="f">View</div>${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range bands for the weapon", "rings", "", O.rings)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}
+    ${ONL ? `<div class="f">Online</div>${it(ONL.peer.state === "open" ? "Connected to " + esc(ONL.peerName || "the other player") : "Connection lost", "online-info")}${ONL.peer.state === "open" ? "" : it("Reconnect", "online-reconnect")}${it("Leave the online game", "online-leave")}` : ""}
     <div class="f">Game</div>${it("Report", "report")}${it("Reset controls (also: tap with two fingers)", "reset-controls")}${it("Save game to a file", "save-file")}${SAVE.parent ? it("Back to the earlier timeline", "back-parent") : ""}${SAVE.child ? it("On to the later timeline", "fwd-child") : ""}${it("Game options (also: long press Menu)", "options")}${it("Back to the Lab", "lab")}`;
 }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), msg.length > 60 ? 4200 : 2600); }
@@ -1011,7 +1019,7 @@ async function send(answer) {
   S.req = null; S.decl = null; S.pv = null; S.fire = null; S.phys = null; ask(""); redraw();
   if (SAVE.setup) SAVE.events.push({ answer });
   const r = await api("play_answer", { seq, answer });
-  if (r.error) { toast(r.error); if (SAVE.setup) SAVE.events.pop(); } else saveSoon();
+  if (r.error) { toast(r.error); if (SAVE.setup) SAVE.events.pop(); } else { saveSoon(); if (ONL) ONL.peer.sendGame({ a: answer }); }
   loop();
 }
 async function loop() {
@@ -1025,8 +1033,26 @@ async function loop() {
     S.seq = p.seq; take(p.request); return;
   }
 }
+// the team a question is about: its unit's, or (the move order) its first candidate's
+function reqTeam(r) { const id = r.unit != null ? r.unit : (r.candidates || [])[0]; const u = (r.units || []).find((x) => x.id === id); return u ? u.team : null; }
+// the other player's question: nothing to answer here. Their queries are run (to keep the battle the same) and their answer is given to the engine.
+async function remoteWait(r) {
+  const seq = S.seq, who = (unit(r.unit ?? (r.candidates || [])[0]) || {}).team || "the other player";
+  ask(`<div class="msg">Waiting for <b>${esc(who)}</b>...</div>`); setPhase(S.phaseText + ` · waiting for ${who}`);
+  for (;;) {
+    const ev = await ONL.peer.nextGame();
+    if (S.over) return;
+    REMOTE_APPLY = true;
+    try {
+      if (ev.q !== undefined) { await api("play_query", { query: ev.q }); continue; }
+      if (ev.a !== undefined) { if (SAVE.setup) SAVE.events.push({ answer: ev.a }); S.req = null; await api("play_answer", { seq, answer: ev.a }); saveSoon(); break; }
+    } finally { REMOTE_APPLY = false; }
+  }
+  loop();
+}
 const HANDLERS = {};
 function take(r) {
+  const rem = !!(ONL && reqTeam(r) !== S.myTeam);   // a question about the other player's team: shown read-only while their answer comes over the connection
   if (typeof TT !== "undefined") TT.refreshIfStale();
   if (SAVE.setup) {
     // a MARK for time travel: this question's place in the list, and where the game was (turn, phase, unit)
@@ -1035,7 +1061,7 @@ function take(r) {
     SAVE.marks.push({ at: SAVE.events.length, turn: tn ? +tn : 0, label: `${tn ? "Turn " + tn + " \u00b7 " : ""}${ph} \u00b7 ${r.name || (r.kind === "move_order" ? "who moves next" : r.kind)}${r.name ? " (" + r.kind + ")" : ""}` });
     SAVE.events.push({ post: { kind: r.kind, unit: r.unit === undefined ? null : r.unit } }); saveSoon();
   }
-  S.req = r; S.units = r.units;
+  S.req = rem ? null : r; S.units = r.units;
   if (r.kind !== "target" && r.kind !== "declaration") S.script = null;   // a plan never reaches past its own unit's fire questions
   for (const u of S.units) { // first sight of a unit: its full armour, structure and slot names (for the bars and the criticals tab)
     if (!S.maxLoc[u.id]) S.maxLoc[u.id] = JSON.parse(JSON.stringify(u.locs || {}));
@@ -1046,17 +1072,17 @@ function take(r) {
   if (r.log && r.log.length) feedLog(r.log);
   releaseLog(r.kind);
   const mine = unit(r.unit ?? (r.candidates || [])[0]);
-  if (mine && r.kind !== "spot" && (!S.myTeam || (typeof TT !== "undefined" && TT.followTeam()))) S.myTeam = mine.team;   // after a meddle or a change of control the question may be another team's
+  if (mine && r.kind !== "spot" && !ONL && (!S.myTeam || (typeof TT !== "undefined" && TT.followTeam()))) S.myTeam = mine.team;   // after a meddle or a change of control the question may be another team's
   if (r.unit != null) S.sel = r.unit;
   S.dest = null; S.facing = null; S.facingHand = false; S.mode = null; S.decl = null; S.pv = null; S.fire = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.mv = null; S.order = false; S.views = {}; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.prone = null; S.drop = false;
   S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.atkSel = null; ask("");
   // a new phase: its done marks and its committed attacks start again
   const pk = phaseKey(); if (pk !== UI.phase) { UI.phase = pk; UI.done.clear(); UI.mine = []; if (!UI.wide) UI.wing = { L: 0, R: 0 }; }
-  if (r.error) toast(r.error);
+  if (r.error && !rem) toast(r.error);
   const turn = (S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1];
   const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
-  setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || r.kind}${turnStatus()}`);
-  HANDLERS[r.kind](r);
+  setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || r.kind}${rem ? "" : turnStatus()}`);
+  if (rem) remoteWait(r); else HANDLERS[r.kind](r);
   redraw();
   if (typeof TT !== "undefined") TT.afterTake();
   if (S.needFocus && r.kind !== "deploy") { S.needFocus = false; const mine = S.units.filter((u) => u.team === S.myTeam && u.hex).map((u) => u.hex); if (mine.length) look(mine, 3); }
@@ -1636,15 +1662,48 @@ function heatIfFired() { const D = S.decl, r = D.req, h = S.fire ? fireTotals().
 function declSheet() { if (S.fire) syncAssign(); redraw(); }
 // the Strike button: the weapons worth their heat first (best damage per heat, up to a comfortable end-of-turn heat); pressed again, everything in range
 // ALPHA STRIKE! (the third press): everything in range, and the torso twist that leaves the fewest weapons unable to bear
+// WHAT CAN BEAR ON THE TARGET (Daniel, 2026-12-01: Strike picked a rear-mounted laser with no arc on the Hunchback, Alpha Strike! took every weapon): a weapon counts
+// only when the target's hex is inside its firing arc as the unit stands (`now`) or with some torso twist / arm flip (`twisted`); a row with no arc list counts
+function targetHexNow() { const D = S.decl, t = S.fire ? unit(S.fire.tcur) : null; return (t && t.hex) || (D && D.req.target_hex) || null; }
+function bears(w, twisted) {
+  const th = targetHexNow(), list = twisted ? (w.arc_twist || w.arc) : w.arc;
+  return !th || !Array.isArray(list) || list.includes(th);
+}
+// THE THIRD TIER'S SECONDARY TARGETS (Daniel, 2026-12-01: "Third tier should look for the best secondary targets for all weapons that can't engage the primary target.
+// If they don't have a firing solution they don't fire."): after the twist, every weapon the primary target did not take goes to the enemy where it is worth
+// the most (expected damage, in the preview that already counts the secondary-target penalty), among those it can bear on, reach and see; a weapon with no
+// such target stays off. The weapons put on a secondary target by this press are remembered, so the next press (back to Strike) takes them off again.
+function dropAlphaSecondaries() { const F = S.fire; if (!F || !F.alphaSec) return; for (const id of F.alphaSec) F.assign.delete(id); F.alphaSec = null; }
+async function alphaSecondaries() {
+  const F = S.fire, D = S.decl; if (!F || !D) return;
+  await refreshPreview(false);                                   // the primary is set now: the other targets are secondary (+1) and their rows say what each weapon can do there
+  if (S.fire !== F || !S.decl) return;
+  const th = UI.twist != null, taken = new Set(F.assign.keys()), picked = new Set(), others = S.req.enemies.map((e) => e.id).filter((t) => t !== F.tcur);
+  F.alphaSec = new Set();
+  for (const w of S.decl.rows) {
+    if (taken.has(w.id) || w.jammed || S.decl.charge.has(w.name)) continue;
+    let best = null;
+    for (const t of others) {
+      const e = F.pvt.get(t), tu = unit(t); if (!e || !e.req || !tu || !tu.hex) continue;
+      const row = e.req.weapons.find((x) => x.id === w.id); if (!row || !row.in_range || row.tn == null || row.jammed) continue;
+      const ar = F.arcs[w.id] || {}, list = th ? (ar.arc_twist || ar.arc) : ar.arc;
+      if (Array.isArray(list) && !list.includes(tu.hex)) continue;       // no arc on that one
+      const v = row.ev || 0; if (!best || v > best.v || (v === best.v && row.tn < best.tn)) best = { t, v, tn: row.tn };
+    }
+    if (best) { F.assign.set(w.id, best.t); F.alphaSec.add(w.id); picked.add(best.t); }
+  }
+  if (picked.size) { for (const t of picked) if (!F.order.includes(t)) F.order.push(t); toast(`Alpha Strike!!!: ${F.alphaSec.size} weapon${F.alphaSec.size > 1 ? "s" : ""} on ${picked.size} other target${picked.size > 1 ? "s" : ""}`); }
+  redraw();
+}
 function alphaTwist() {
   const D = S.decl; if (!D || !D.req.twists) return;
-  const usable = D.rows.filter((w) => w.in_range && !w.jammed), lost = (tw) => usable.filter((w) => tw.out.includes(w.id)).length;
+  const usable = D.rows.filter((w) => w.in_range && !w.jammed && bears(w, true)), lost = (tw) => usable.filter((w) => tw.out.includes(w.id)).length;
   const best = D.req.twists.filter((t) => !t.flip).reduce((a, t) => (a == null || lost(t) < lost(a) ? t : a), null);
   UI.twist = best && best.twist !== 0 ? best.twist : null;
   D.sel.clear(); for (const w of usable) if (!(best && best.out.includes(w.id)) && !assignedElsewhere(w)) D.sel.add(w.id);
 }
 function strikePick(level) {
-  const D = S.decl, r = D.req, usable = D.rows.filter((w) => w.in_range && !w.jammed && !D.charge.has(w.name) && !assignedElsewhere(w));
+  const D = S.decl, r = D.req, usable = D.rows.filter((w) => w.in_range && !w.jammed && bears(w, false) && !D.charge.has(w.name) && !assignedElsewhere(w));
   D.sel.clear();
   if (level === 1) { usable.forEach((w) => D.sel.add(w.id)); return; }
   // heat the unit would end the turn with: NOT clamped at zero until the end, so spare heat sinks absorb weapon heat (Daniel, 2026-12-01 P18 item 14:
@@ -1844,7 +1903,7 @@ function act(t, kind, info = {}) {
     case "charge-w": { const w = D.rows.find((x) => x.id === +d.w); D.charge.has(w.name) ? D.charge.delete(w.name) : (D.charge.add(w.name), D.rows.filter((x) => x.name === w.name).forEach((x) => unassign(x))); setWeapons({}); return; }
     case "bin-pick": setWeapons({ bins: { [+d.w]: d.b === "" ? null : +d.b } }); return;
     case "aim-w": D.aimFor = D.aimFor ? null : +d.id; redraw(); return;
-    case "strike": { const lv = D.strike % 3; strikePick(lv === 2 ? 1 : lv); if (lv === 2) alphaTwist(); D.strike++; afterAssign(); return; }
+    case "strike": { const lv = D.strike % 3; dropAlphaSecondaries(); strikePick(lv === 2 ? 1 : lv); if (lv === 2) alphaTwist(); D.strike++; afterAssign(); if (lv === 2 && S.fire) alphaSecondaries(); return; }
     // the equipment switches
     case "sw-cool": setSwitch({ coolant: d.v }, d.u != null ? +d.u : undefined); return;
     case "sw-rad": setSwitch({ radical: d.v === "1" }, d.u != null ? +d.u : undefined); return;
@@ -1867,6 +1926,9 @@ function act(t, kind, info = {}) {
       MV.setMode(want, t3get()).then((got) => { setPref("view", got); if (want === "3d" && got !== "3d") showCard("<b>The tabletop view needs WebGL</b><div class=\"msg\">This browser or device could not start it, so the flat map stays.</div>"); redraw(); refocus(); }); return; }
     case "lab": location.href = "index.html"; return;
     case "save-file": UI.menu = false; drawMenu(); saveToFile(); return;
+    case "online-info": return;
+    case "online-reconnect": UI.menu = false; drawMenu(); window.onlineConnectDialog(ONL.peer, { only: ONL.role === "host" ? "host" : "join", title: "Reconnect" }); return;
+    case "online-leave": UI.menu = false; drawMenu(); if (confirm("Leave the online game? The other player is told the connection closed.")) { ONL.peer.close(); location.href = "index.html"; } return;
     case "get-results": getResults(); return;
     case "watch-replay": watchReplay(); return;
     default: return;
@@ -2006,6 +2068,7 @@ function afterAssign() { if (S.fire) syncAssign(); redraw(); }
 
 // ---------------------------------------------------------------- the end, the menu, the look
 function finish(end) {
+  if (ONL) { try { ONL.gameOver(); } catch (e) { /* the Lab tab is gone */ } }
   S.over = true; S.units = end.units; S.req = null; S.decl = null;
   if (end.log) feedLog(end.log);
   releaseLog("over");
@@ -2210,6 +2273,9 @@ $("ztilt").onclick = () => MV.cycleTilt();
 // The browser build has no server to start the game: the Lab page left the setup for this page (localStorage), which
 // starts the battle in its own worker. The desktop Lab starts it itself and passes ?game=N.
 async function boot() {
+  // ONLINE GAME (play.html?online=1, opened by the Lab's lobby when the first player presses Ready): nothing starts here until the lobby has both
+  // players ready and the seed settled; it then calls `startOnline` below
+  if (new URLSearchParams(location.search).get("online")) { onlineBoot(); return; }
   // REPLAY MODE (play.html?replay=1: the Lab's Replay tab): no game is started; tt_layer.js shows the record left in localStorage "bm_replay"
   if (new URLSearchParams(location.search).get("replay")) { addEventListener("load", () => TT.replayBoot()); return; }
   let resume = new URLSearchParams(location.search).get("resume");
@@ -2244,6 +2310,20 @@ async function boot() {
     }
   }
   if (!GAME) { setPhase("No game"); ask('<h3>No game</h3><div class="msg">Start one from the Lab (set a team to Human, then Play).</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); } else { loop(); }
+}
+function onlineBoot() {
+  if (!ONL) { setPhase("No online game"); ask('<h3>No online game</h3><div class="msg">An online game is started from the Combat Lab\'s Units tab (Play online) and this page must stay open beside that tab: it keeps the connection.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
+  setPhase("Online: waiting for both players to press Ready");
+  ask(`<h3>Online game</h3><div class="msg">Waiting for you and <b>${esc(ONL.peerName || "the other player")}</b> to press Ready in the Combat Lab tab. Keep that tab open: it holds the connection.</div>`);
+  ONL.peer.on((m) => { if (m.t === "state") { drawMenu(); if (!S.over && GAME) setPhase(S.phaseText.replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); } });
+  window.startOnline = async (setup, seed, myTeam) => {
+    S.setup = setup; S.myTeam = myTeam; setPhase("Starting the battle...");
+    const r = await api("play_start", { setup, seed });
+    if (r.error) { setPhase("could not start"); ask(`<div class="err">${esc(r.error)}</div>`); return; }
+    GAME = r.game; COLOURS = r.colours || {};
+    SAVE.setup = setup; SAVE.seed = r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name); SAVE.events = [];
+    loop();
+  };
 }
 chrome();
 boot();
