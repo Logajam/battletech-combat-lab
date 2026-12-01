@@ -70,8 +70,9 @@
             <div class="filters add-to">
               <label for="ub-addto">Add to <select id="ub-addto"></select></label>
               <button class="btn" id="ub-add" disabled>Add selected (0)</button>
-              <button class="btn" id="ub-file" title="Add a .mtf unit file from this computer to that team">From file&hellip;</button>
-              <input type="file" id="ub-fileinput" accept=".mtf" multiple hidden>
+              <button class="btn" id="ub-file" title="Add a .mtf unit file from this device to that team">From file&hellip;</button>
+              <input type="file" id="ub-fileinput" multiple hidden>
+              <button class="btn" id="cu-open" title="Your own units: from files, or from your Mordel.Net account">Custom units&hellip;</button>
               <button class="btn" id="ub-adv-btn">Advanced search&hellip;</button>
             </div>
             <div class="list sunken ub-list"><table id="ub-list"><thead></thead><tbody></tbody></table></div>
@@ -249,6 +250,30 @@
     <div class="dialog-body"><div class="adv-scroll" id="critmap-body"></div><div class="adv-foot"><button class="btn" id="critmap-close2">Close</button></div></div>
   </div>
 
+  <!-- CUSTOM UNITS: files from the device, and the player's own Mordel.Net account (custom_units.js) -->
+  <div class="dialog about custom" id="custom" role="dialog" aria-labelledby="custom-title-text" hidden>
+    <div class="titlebar"><span class="box" aria-hidden="true"></span><span class="name" id="custom-title-text">Custom units</span><button class="closebox" id="cu-close" aria-label="Close">&times;</button></div>
+    <div class="dialog-body about-body">
+      <p class="note"><b>From this device:</b> <button class="btn" id="cu-files">Pick .mtf files&hellip;</button> (works on a phone too).</p>
+      <p class="note"><b>From Mordel.Net:</b> paste your own API key (Mordel.Net: your profile, then API Key). It is kept in this browser only and sent only to mordel.net. It also unlocks your private units.</p>
+      <div class="filters">
+        <label for="cu-key">Key <input type="password" id="cu-key" placeholder="mn_..." autocomplete="off" spellcheck="false"></label>
+        <label for="cu-scope">Units <select id="cu-scope"><option value="mine">Mine</option><option value="all">All Mordel.Net mechs</option></select></label>
+        <button class="btn" id="cu-load">Load list</button> <button class="btn" id="cu-refresh">Refresh list</button> <button class="btn" id="cu-forget">Forget key</button>
+      </div>
+      <div class="filters">
+        <label for="cu-search">Name <input type="search" id="cu-search" placeholder="e.g. drudge"></label>
+        <label for="cu-tons">Tons <input type="number" id="cu-tons" min="10" max="200" step="5" style="width:4em"></label>
+        <button class="btn" id="cu-clear">Clear selection</button>
+      </div>
+      <div class="list sunken cu-box"><table id="cu-list" class="leaves"><thead><tr><th>Type</th><th>Name</th><th>Tons</th><th>BV</th><th>By</th></tr></thead><tbody></tbody></table></div>
+      <div class="note" id="cu-count"></div>
+      <button class="btn" id="cu-add" disabled>Add selected (0)</button>
+      <div class="note" id="cu-status" role="status"></div>
+      <pre class="note cu-notes" id="cu-notes"></pre>
+    </div>
+  </div>
+
   <!-- ABOUT: credits and licences (CREDITS.md has them in full) -->
   <div class="dialog about" id="about" role="dialog" aria-labelledby="about-title-text" hidden>
     <div class="titlebar"><span class="box" aria-hidden="true"></span><span class="name" id="about-title-text">About Combat Lab</span><button class="closebox" id="about-close" aria-label="Close">&times;</button></div>
@@ -284,6 +309,7 @@
 <!--LAB-SCRIPT-->
 <script src="boardart.js"></script>
 <script src="lab.js"></script>
+<script src="custom_units.js"></script>
 <script src="online.js"></script>
 <script src="lab_online.js"></script>
 </body>

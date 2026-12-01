@@ -212,6 +212,11 @@ table.leaves tbody tr:hover { background: var(--select); color: var(--title-text
 .dialog.about { left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%); height: auto; max-height: calc(100vh - 32px); width: min(560px, calc(100vw - 32px)); resize: none; }
 .about-body { overflow: auto; }
 .about-body p { margin: 0 0 8px; max-width: 65ch; }
+/* the Custom units box (custom_units.js) */
+.dialog.custom { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
+.cu-box { max-height: 38vh; overflow: auto; }
+.cu-box tbody tr.picked { background: var(--select); color: var(--title-text); }
+.cu-notes { white-space: pre-wrap; margin: 0; max-height: 14vh; overflow: auto; }
 .status-right { display: flex; gap: 8px; align-items: center; }
 @media (max-width: 760px) { .dialog.about { left: 50% !important; top: 50% !important; bottom: auto; height: auto; } }
 
