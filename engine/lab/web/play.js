@@ -743,7 +743,7 @@ function drawMenu() {
   m.innerHTML = `<div class="f">Weapons in the fire phase</div>${it("Around the target", "wl", 'data-v="ring"', UI.wl === "ring")}${it("List", "wl", 'data-v="list"', UI.wl === "list")}
     <div class="f">Look</div>${Object.entries(LOOKS).map(([k, n]) => it(n, "look", `data-v="${k}"`, O.look === k)).join("")}
     <div class="f">View</div>${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range bands for the weapon", "rings", "", O.rings)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}
-    ${ONL ? `<div class="f">Online</div>${it(ONL.peer.state === "open" ? "Connected to " + esc(ONL.peerName || "the other player") : "Connection lost", "online-info")}${ONL.peer.state === "open" ? "" : it("Reconnect", "online-reconnect")}${it("Leave the online game", "online-leave")}` : ""}
+    ${ONL ? `<div class="f">Online</div>${it(ONL.peer.state === "open" ? "Connected to " + esc(ONL.peerName || "the other player") : "Connection lost", "online-info")}${ONL.peer.state === "open" ? "" : it("Reconnect", "online-reconnect")}${it("Download the online log", "online-log")}${it("Leave the online game", "online-leave")}` : ""}
     <div class="f">Game</div>${it("Report", "report")}${it("Reset controls (also: tap with two fingers)", "reset-controls")}${it("Save game to a file", "save-file")}${SAVE.parent ? it("Back to the earlier timeline", "back-parent") : ""}${SAVE.child ? it("On to the later timeline", "fwd-child") : ""}${it("Game options (also: long press Menu)", "options")}${it("Back to the Lab", "lab")}`;
 }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), msg.length > 60 ? 4200 : 2600); }
@@ -1070,12 +1070,24 @@ function fpCompare(seq) {
 }
 // the team a question is about: its unit's, or (the move order) its first candidate's
 function reqTeam(r) { const id = r.unit != null ? r.unit : (r.candidates || [])[0]; const u = (r.units || []).find((x) => x.id === id); return u ? u.team : null; }
+// the online record as a file, for a bug report: what this machine sent, received and was asked, in order, with the clock
+function onlineLogDownload() {
+  const P = ONL.peer, d = { combatlab_online_log: 1, saved: new Date().toISOString(), role: ONL.role || null, me: S.myTeam, peer: ONL.peerName || null, state: P.state, seq: S.seq, sent: P.outbox.length, got: P.gotGame, queued: P.gameQ.length, desync: window.__desync || null, log: P.log };
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" }));
+  a.download = `online_log_${(S.myTeam || "me").replace(/[^A-Za-z0-9_.-]+/g, "_")}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 // the other player's question: nothing to answer here. Their queries are run (to keep the battle the same) and their answer is given to the engine.
 async function remoteWait(r) {
   const seq = S.seq, who = (unit(r.unit ?? (r.candidates || [])[0]) || {}).team || "the other player";
   ask(`<div class="msg">Waiting for <b>${esc(who)}</b>...</div>`); setPhase(S.phaseText + ` · waiting for ${who}`);
+  const nag = setInterval(() => { if (ONL.peer.state === "open") ONL.peer.resync(); }, 4000);   // a lost event is asked for again every 4 s (online.js `resync`)
+  try { await remoteLoop(seq); } finally { clearInterval(nag); }
+  if (!S.over) loop();
+}
+async function remoteLoop(seq) {
   for (;;) {
     const ev = await ONL.peer.nextGame();
+    ONL.peer.note("apply", { seq, ev: ev.q !== undefined ? { q: ev.q } : { a: ev.a } });
     if (S.over) return;
     REMOTE_APPLY = true;
     try {
@@ -1083,11 +1095,10 @@ async function remoteWait(r) {
       if (ev.a !== undefined) { if (SAVE.setup) SAVE.events.push({ answer: ev.a }); S.req = null; await api("play_answer", { seq, answer: ev.a }); saveSoon(); break; }
     } finally { REMOTE_APPLY = false; }
   }
-  loop();
 }
 const HANDLERS = {};
 function take(r) {
-  if (ONL) syncCheck(r);
+  if (ONL) { syncCheck(r); ONL.peer.note("ask", { seq: S.seq, kind: r.kind, unit: r.unit === undefined ? null : r.unit, team: reqTeam(r), mine: reqTeam(r) === S.myTeam }); }
   const rem = !!(ONL && reqTeam(r) !== S.myTeam);   // a question about the other player's team: shown read-only while their answer comes over the connection
   if (typeof TT !== "undefined") TT.refreshIfStale();
   if (SAVE.setup) {
@@ -1963,6 +1974,7 @@ function act(t, kind, info = {}) {
     case "lab": location.href = "index.html"; return;
     case "save-file": UI.menu = false; drawMenu(); saveToFile(); return;
     case "online-info": return;
+    case "online-log": onlineLogDownload(); return;
     case "online-reconnect": UI.menu = false; drawMenu(); window.onlineConnectDialog(ONL.peer, { only: ONL.role === "host" ? "host" : "join", title: "Reconnect" }); return;
     case "online-leave": UI.menu = false; drawMenu(); if (confirm("Leave the online game? The other player is told the connection closed.")) { ONL.peer.close(); location.href = "index.html"; } return;
     case "get-results": getResults(); return;

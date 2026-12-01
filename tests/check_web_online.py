@@ -71,7 +71,7 @@ const AUTO = `(() => {
     const p = await ctx.newPage();
     await ctx.addInitScript((n) => { let k = n; crypto.getRandomValues = (a) => { for (let i = 0; i < a.length; i++) { k = (Math.imul(k, 1664525) + 1013904223) >>> 0; a[i] = k; } return a; }; }, name === "Dana" ? 12345 : 67890);
     p.on("pageerror", (e) => errs.push(name + ": " + e));
-    await p.goto(base + "/index.html" + (useRelay ? "?relay=" + encodeURIComponent(relay) : ""));
+    await p.goto(base + "/index.html" + "?relay=" + (useRelay ? encodeURIComponent(relay) : "off"));
     await p.waitForFunction(() => window.crossOriginIsolated && window.__online && typeof lab !== "undefined" && lab.units && lab.units.length && lab.teams.length, null, { timeout: 90000 });
     await p.evaluate((n) => { const e = document.getElementById("user-name"); e.value = n; e.dispatchEvent(new Event("change")); }, name);
     return { ctx, p, name };
