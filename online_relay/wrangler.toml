@@ -2,6 +2,9 @@ name = "battlerom-relay"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 
+# Served from your own name (play.battlerom.com, in a domain that is on Cloudflare).
+routes = [{ pattern = "play.battlerom.com", custom_domain = true }]
+
 [[durable_objects.bindings]]
 name = "ROOMS"
 class_name = "RoomDO"
@@ -11,5 +14,3 @@ class_name = "RoomDO"
 tag = "v1"
 new_sqlite_classes = ["RoomDO"]
 
-# To serve it from your own name (for example play.battlerom.com, a name in a domain that is on Cloudflare), add:
-# routes = [{ pattern = "play.battlerom.com", custom_domain = true }]
