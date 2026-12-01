@@ -336,7 +336,7 @@ fn best_twist(b: &mut Battle, u: UnitId, target: UnitId, moving: bool, bonus: f6
     for a in actions_vs(b, u, pos, facing, goal) {
         b.units[u].arc_action = Some(a.clone());
         let aim = aim_here(b, u, target, moving, bonus);
-        if best.as_ref().map_or(true, |(_, x)| aim.value > x.value) {
+        if best.as_ref().is_none_or(|(_, x)| aim.value > x.value) {
             best = Some((a, aim));
         }
     }
@@ -805,7 +805,7 @@ pub fn choose_target(b: &mut Battle, attacker: UnitId) -> Option<UnitId> {
             continue;
         }
         // best value; on a tie the cooler shot
-        if best.as_ref().map_or(true, |(v, h, _)| value > *v + 1e-12 || ((value - *v).abs() <= 1e-12 && heat < *h)) {
+        if best.as_ref().is_none_or(|(v, h, _)| value > *v + 1e-12 || ((value - *v).abs() <= 1e-12 && heat < *h)) {
             best = Some((value, heat, e));
         }
     }
@@ -820,7 +820,7 @@ pub fn choose_declaration(b: &mut Battle, ctx: &DeclCtx, attacker: UnitId, targe
     let mut best: Option<(f64, Aim, crate::arcs::ArcKey, ArcAction)> = None;
     for (key, action) in ctx.arc_choices.iter().filter(|(_, a)| a.turret.is_none() && a.flip == (a.twist == 0 && rear && flip_ok)) {
         let aim = what_if(b, attacker, None, Some(action.clone()), |b| aim_here(b, attacker, target, false, 0.0));
-        if best.as_ref().map_or(true, |(v, ..)| aim.value > *v) {
+        if best.as_ref().is_none_or(|(v, ..)| aim.value > *v) {
             best = Some((aim.value, aim, key.clone(), action.clone()));
         }
     }
@@ -857,7 +857,7 @@ pub fn choose_tag(b: &mut Battle, attacker: UnitId, cands: &[crate::tag::TagCand
         }
         let d = crate::forces::distance(b, attacker, c.target).unwrap_or(99);
         // the best value; on a tie the nearer enemy
-        if best.as_ref().map_or(true, |(bv, bd, _)| v > *bv + 1e-12 || ((v - *bv).abs() <= 1e-12 && d < *bd)) {
+        if best.as_ref().is_none_or(|(bv, bd, _)| v > *bv + 1e-12 || ((v - *bv).abs() <= 1e-12 && d < *bd)) {
             best = Some((v, d, c.target));
         }
     }
@@ -871,7 +871,7 @@ pub fn choose_spot(b: &mut Battle, u: UnitId) -> Option<(UnitId, bool)> {
         return None;
     }
     let mut c = crate::spotting::spot_candidates(b, u);
-    c.sort_by(|x, y| x.2.cmp(&y.2));
+    c.sort_by_key(|x| x.2);
     c.first().map(|x| (x.0, false))
 }
 

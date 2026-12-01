@@ -467,7 +467,7 @@ pub fn choose_physical(b: &mut Battle, attacker: UnitId, target: UnitId) -> Opti
     }
     let mut best: Option<(f64, Vec<crate::physical::PhysOption>)> = None;
     for (worth, picks) in scored {
-        if worth > 0.0 && best.as_ref().map_or(true, |x| worth > x.0) {
+        if worth > 0.0 && best.as_ref().is_none_or(|x| worth > x.0) {
             best = Some((worth, picks));
         }
     }

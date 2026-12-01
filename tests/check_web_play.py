@@ -286,7 +286,10 @@ const POLICY = (r) => {
         const plan = await page.evaluate(() => ({ weapons: __bm.fire.assign.size, targets: new Set(__bm.fire.assign.values()).size, lit: document.querySelectorAll('#ring .wb.on, #ring .wb.else').length, label: document.querySelector('.commit .lab').textContent }));
         // a long press on a chip: the inspector on that unit (its weapons, armour pips, rear pips)
         await pressAt('#strip .fchip', 700); await page.waitForTimeout(250);
-        const unitPage = await page.evaluate(() => ({ tab: (document.querySelector('#insp .it button.on') || {}).textContent, weapons: document.querySelectorAll('#insp .ib .wt tr').length, pips: document.querySelectorAll('#insp .ib .pips i').length, rear: document.querySelectorAll('#insp .ib .pips.rear i').length }));
+        // the inspector has five tabs (P18): the Summary holds the weapons table, the Armor tab the pips
+        const sumPage = await page.evaluate(() => ({ tab: (document.querySelector('#insp .it button.on') || {}).textContent, weapons: document.querySelectorAll('#insp .ib .wt tr').length }));
+        await page.evaluate(() => document.querySelector('#insp .it button[data-tab="Armor"]').click()); await page.waitForTimeout(150);
+        const unitPage = await page.evaluate((sp) => ({ tab: sp.tab, weapons: sp.weapons, pips: document.querySelectorAll('#insp .ib .pips i').length, rear: document.querySelectorAll('#insp .ib .pips.rear i').length }), sumPage);
         await page.keyboard.press('Escape');
         // a wing opens from its tab and remembers its page
         await tapAt('.edge.R'); await page.waitForTimeout(250);
@@ -709,14 +712,14 @@ def main():
         ar = out["page"].get("arrow") or out.get("arrow")
         report(bool(ar) and ar["blocked"] and ar["after"] == ar["facing"] and ar["before"] != ar["after"], f"a turn arrow works with another unit in the hex it points at ({ar})")
         pn = out["page"].get("panel") or {}
-        report(pn.get("rows", 0) > 0 and pn.get("assigned", 0) > 0 and pn.get("weapons", 0) > 1 and pn.get("pips", 0) > 20 and pn.get("unitTab") == "Unit", f"the weapon boxes stand round the middle, a tap turns one on, a long press on a chip opens the inspector on Unit with its weapons and armour ({pn})")
+        report(pn.get("rows", 0) > 0 and pn.get("assigned", 0) > 0 and pn.get("weapons", 0) > 1 and pn.get("pips", 0) > 20 and pn.get("unitTab") == "Summary", f"the weapon boxes stand round the middle, a tap turns one on, a long press on a chip opens the inspector on Unit with its weapons and armour ({pn})")
         wg = pn.get("wing") or {}
         report(wg.get("open") and wg.get("tab") == "Weapons" and wg.get("body", 0) > 20, f"a wing opens from its tab on its phase's page (Weapon Attack: right = Weapons) ({wg})")
         tg = out["page"].get("target") or {}
         report(out["page"].get("leak") == [], f"the report holds back the firing, physical and heat phases and the bots' reasoning until the phase is over ({out['page'].get('leak')})")
         report(tg.get("rows", 0) > 0 and tg.get("tn", 0) > 0 and tg.get("pills", 0) > 0 and tg.get("moved") and tg.get("hold"), f"the fire screen shows the weapon boxes with their numbers, the enemy hexes carry a number pill, the strip's arrows step the target, Commit says Hold fire ({tg})")
         cd = tg.get("card") or {}
-        report(cd.get("shown") and cd.get("rows", 0) >= 4 and cd.get("total") and cd.get("onTop") and cd.get("tab") == "To-hit", f"a long press on a number opens the inspector's To-hit page, on top of everything ({cd})")
+        report(cd.get("shown") and cd.get("rows", 0) >= 4 and cd.get("total") and cd.get("onTop") and cd.get("tab") == "Actions", f"a long press on a number opens the inspector's Actions tab (the to-hit page first), on top of everything ({cd})")
         pp = out["page"].get("pop") or {}
         report(pp.get("title") == "Combat report" and not pp.get("onTop") and pp.get("heads", 0) >= 1 and pp.get("fmt"), f"a formatted combat report opens by itself after the firing phase, between the panels and above the bottom band: it leaves the commit button uncovered ({pp})")
         pl = tg.get("plan") or {}

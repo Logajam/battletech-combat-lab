@@ -311,7 +311,7 @@ pub fn rebuild_gaps(real: &Value, rebuilt: &Value) -> Vec<String> {
             out.push(k.clone());
             continue;
         }
-        let mut items = |v: &Value| {
+        let items = |v: &Value| {
             let mut t: std::collections::BTreeMap<String, serde_json::Map<String, Value>> = Default::default();
             each_item(&mut v.clone(), &mut |m| {
                 t.entry(m["_addr"].as_str().unwrap().to_string()).or_insert_with(|| m.clone());

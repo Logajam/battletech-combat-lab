@@ -18,7 +18,7 @@ pub const LANCE_CHARGE_AP_TN: i64 = 5;
 pub const TORSOS: [&str; 3] = ["Left Torso", "Right Torso", "Center Torso"];
 
 fn norm(name: &str) -> String {
-    name.replace(' ', "").replace('-', "").to_uppercase()
+    name.replace([' ', '-'], "").to_uppercase()
 }
 
 /// Live Equipment in `loc` whose name holds `fragment`, one per instance (first-slot order).

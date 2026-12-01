@@ -62,7 +62,7 @@ pub fn tripod_leg_offset(leg: &str) -> i64 {
 }
 
 fn norm(name: &str) -> String {
-    name.replace(' ', "").replace('-', "").to_uppercase()
+    name.replace([' ', '-'], "").to_uppercase()
 }
 
 /// `norm(name).ends_with(suffix)` for an upper-case ASCII `suffix`, without building the string: walks the name from the

@@ -78,6 +78,18 @@
     while (!fits() && d < 1e7) d *= 1.1; V.dist0 = d; };
 
     V.fitAll = () => V.fitRegion(-R, -R, V.M.BW + R, V.M.BH + R);
+    // THE CAMERA PANS, IT NEVER SNAPS (Daniel, 2026-11-29, P18 camera item): a move to a new centre or framing glides there in a quarter of a second;
+    // any touch of the camera by hand (pan, zoom, turn) stops the glide at once
+    V.stopAnim = () => { if (V.camAnim) { cancelAnimationFrame(V.camAnim); V.camAnim = null; } };
+    V.glide = (apply) => {
+      const c = V.cam, keys = ["tx", "tz", "dist"], from = {}, to = {}; V.stopAnim(); keys.forEach((k) => { from[k] = c[k]; });
+      apply(); keys.forEach((k) => { to[k] = c[k]; });
+      if (keys.every((k) => Math.abs(to[k] - from[k]) < 1e-6) || !V.M) return;
+      keys.forEach((k) => { c[k] = from[k]; });
+      const t0 = performance.now(), D = 250;
+      const step = (now) => { const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3); keys.forEach((k) => { c[k] = from[k] + (to[k] - from[k]) * e; }); V.request(); V.camAnim = p < 1 ? requestAnimationFrame(step) : null; };
+      V.camAnim = requestAnimationFrame(step);
+    };
 
     // ---- the board and everything that stays still while the camera moves
   V.disposeGroup = (g) => { if (!g) return; g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.map && m.map !== null && !Object.values(spriteTex).includes(m.map)) m.map.dispose(); m.dispose(); }); }); V.scene.remove(g); };
@@ -247,9 +259,9 @@
       for (const u of V.unitList) { const h = V.M.hexes.get(u.hex); if (!h) continue;
         const r = R * (0.5 + 0.36 * Math.max(0, Math.min(1, ((u.tons || 50) - 20) / 80))), col = new THREE.Color(u.colour || "#888");
         const geo = new THREE.CylinderGeometry(r, r, V.baseH, 6, 1); geo.rotateY(Math.PI / 2);   // flat-top like the tiles
-        const base = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col })); base.position.set(h.x, h.top + V.baseH / 2, h.z); g.add(base); frontFace(g, h, u, r, V.baseH);
+        const base = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col, transparent: !!u.ghost, opacity: u.ghost ? 0.4 : 1, depthWrite: !u.ghost })); base.position.set(h.x, h.top + V.baseH / 2, h.z); g.add(base); if (!u.ghost) frontFace(g, h, u, r, V.baseH);   // u.ghost: the preview of a move (P18), see-through, no front stripes
         const key = spriteFor(u.mech) || "_generic", w = r * 2.1, pg = new THREE.PlaneGeometry(w, w * 72 / 84); pg.rotateX(-Math.PI / 2);
-        const pic = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: texOf(key), transparent: true, opacity: u.prone ? 0.55 : 1, depthWrite: false }));
+        const pic = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: texOf(key), transparent: true, opacity: u.ghost ? 0.6 : u.prone ? 0.55 : 1, depthWrite: false }));
         pic.position.set(h.x, h.top + V.baseH + 0.6, h.z); pic.rotation.y = -(FACE[u.facing] || 0) * D2R; pic.renderOrder = 4; g.add(pic);
         if (u.sel) { const rg = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.12, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); rg.geometry.rotateZ(Math.PI / 6); rg.rotation.x = -Math.PI / 2; rg.position.set(h.x, h.top + V.baseH + 0.4, h.z); g.add(rg); } } };
     // THE BASE'S FRONT (Daniel, 2026-11-26: "texture the facings of the hex bases to say this side front"; 2026-11-28: "'This way front'. Black and
@@ -296,28 +308,28 @@
       // the panels' cover of the host (pixels from each edge): the camera frames what is left (Section 14, A4)
       setInsets(ins) { const I = V.ins, n = { l: Math.round(ins.l || 0), r: Math.round(ins.r || 0), t: Math.round(ins.t || 0), b: Math.round(ins.b || 0) }; if (n.l === I.l && n.r === I.r && n.t === I.t && n.b === I.b) return false; V.ins = n; V.request(); return true; },
       // bring a hex to the middle of the clear area, keeping the zoom (a weapon turned on: Section 14, I3)
-      centreOn(label) { const h = V.M && V.M.hexes.get(label); if (!h) return; V.cam.tx = h.x; V.cam.tz = h.z; clampT(); V.request(); },
+      centreOn(label) { const h = V.M && V.M.hexes.get(label); if (!h) return; V.glide(() => { V.cam.tx = h.x; V.cam.tz = h.z; clampT(); }); V.request(); },
       // fit the hexes (labels) with a margin of marginHexes, never closer than about twelve hexes across
       focusOn(labels, marginHexes) {
         if (!V.M || !labels.length) return tt.fit();
         const hs = labels.map((l) => V.M.hexes.get(l)).filter(Boolean); if (!hs.length) return tt.fit();
         const m = (marginHexes || 4) * 1.5 * R, xs = hs.map((h) => h.x), zs = hs.map((h) => h.z); let x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, z0 = Math.min(...zs) - m, z1 = Math.max(...zs) + m;
         const minW = 12 * 1.5 * R; if (x1 - x0 < minW) { const c = (x0 + x1) / 2; x0 = c - minW / 2; x1 = c + minW / 2; } if (z1 - z0 < minW * 0.7) { const c = (z0 + z1) / 2; z0 = c - minW * 0.35; z1 = c + minW * 0.35; }
-        V.size(); V.fitRegion(Math.max(-R, x0), Math.max(-R, z0), Math.min(V.M.BW + R, x1), Math.min(V.M.BH + R, z1)); V.request();
+        V.size(); V.glide(() => V.fitRegion(Math.max(-R, x0), Math.max(-R, z0), Math.min(V.M.BW + R, x1), Math.min(V.M.BH + R, z1))); V.request();
       },
       preset(nameKey) { const p = PRESETS[nameKey]; if (!p) return; Object.assign(V.cam, p); clampT(); V.request(); },
       cycleTilt() { const a = [0, 34, 56], n = a.find((x) => x > V.cam.tilt + 3); V.cam.tilt = n === undefined ? a[0] : n; V.request(); },
       // zoom by f (below 1 zooms in) about a client point, keeping the ground under it
-      zoom(f, cx, cy) { V.applyCam(); const p = cx == null ? { x: V.ins.l + (V.w - V.ins.l - V.ins.r) / 2, y: V.ins.t + (V.h - V.ins.t - V.ins.b) / 2 } : local(cx, cy), g0 = V.groundAt(p.x, p.y); V.cam.dist *= f; clampT(); V.applyCam(); const g1 = V.groundAt(p.x, p.y); if (g0 && g1) { V.cam.tx += g0.x - g1.x; V.cam.tz += g0.z - g1.z; } clampT(); V.request(); },
+      zoom(f, cx, cy) { V.stopAnim(); V.applyCam(); const p = cx == null ? { x: V.ins.l + (V.w - V.ins.l - V.ins.r) / 2, y: V.ins.t + (V.h - V.ins.t - V.ins.b) / 2 } : local(cx, cy), g0 = V.groundAt(p.x, p.y); V.cam.dist *= f; clampT(); V.applyCam(); const g1 = V.groundAt(p.x, p.y); if (g0 && g1) { V.cam.tx += g0.x - g1.x; V.cam.tz += g0.z - g1.z; } clampT(); V.request(); },
       // a finger (or the mouse) at client (x, y) has moved by (dx, dy): the ground follows it
-      panBy(dx, dy, x, y) { V.applyCam(); const p = local(x, y), g0 = V.groundAt(p.x - dx, p.y - dy), g1 = V.groundAt(p.x, p.y); if (g0 && g1) { V.cam.tx += g0.x - g1.x; V.cam.tz += g0.z - g1.z; clampT(); } V.request(); },
+      panBy(dx, dy, x, y) { V.stopAnim(); V.applyCam(); const p = local(x, y), g0 = V.groundAt(p.x - dx, p.y - dy), g1 = V.groundAt(p.x, p.y); if (g0 && g1) { V.cam.tx += g0.x - g1.x; V.cam.tz += g0.z - g1.z; clampT(); } V.request(); },
       // right-drag: turn and tilt
-      orbitBy(dx, dy) { V.cam.yaw -= dx * 0.4; V.cam.tilt -= dy * 0.3; clampT(); V.request(); },
+      orbitBy(dx, dy) { V.stopAnim(); V.cam.yaw -= dx * 0.4; V.cam.tilt -= dy * 0.3; clampT(); V.request(); },
       // two fingers at client points a and b (called on every move): pinch, twist and pan together with the ground held under the fingers; two
       // fingers moving up or down together tilt. The first call pins the ground under the fingers; the kind of gesture is decided once both have moved.
       pinch(a, b) {
         const A = local(a.x, a.y), B = local(b.x, b.y);
-        if (!two) { V.applyCam(); two = { lock: null, A0: A, B0: B, gA: V.groundAt(A.x, A.y), gB: V.groundAt(B.x, B.y), tilt0: V.cam.tilt }; V.gesture = true; return; }
+        if (!two) { V.stopAnim(); V.applyCam(); two = { lock: null, A0: A, B0: B, gA: V.groundAt(A.x, A.y), gB: V.groundAt(B.x, B.y), tilt0: V.cam.tilt }; V.gesture = true; return; }
         const g = two, d = Math.hypot(A.x - B.x, A.y - B.y), d0 = Math.hypot(g.A0.x - g.B0.x, g.A0.y - g.B0.y);
         if (!g.lock) { const v1 = { x: A.x - g.A0.x, y: A.y - g.A0.y }, v2 = { x: B.x - g.B0.x, y: B.y - g.B0.y }, m1 = Math.hypot(v1.x, v1.y), m2 = Math.hypot(v2.x, v2.y);
           let tw = Math.atan2(B.y - A.y, B.x - A.x) - Math.atan2(g.B0.y - g.A0.y, g.B0.x - g.A0.x); tw = Math.atan2(Math.sin(tw), Math.cos(tw)); const pinchAmt = Math.abs(d - d0);

@@ -91,7 +91,7 @@ fn a_unit_whose_jets_outrun_its_legs_jumps_where_the_walk_ends_and_lands_within_
     // a jump has no route: its MOVE is not followed by a MOVE_PATH
     let events = ev["events"].as_array().unwrap();
     for (i, e) in events.iter().enumerate().filter(|(_, e)| e["k"] == "MOVE" && e["s"] == "jump") {
-        assert!(events.get(i + 1).map_or(true, |n| n["k"] != "MOVE_PATH" || n["u"] != e["u"]), "a jump carries no route");
+        assert!(events.get(i + 1).is_none_or(|n| n["k"] != "MOVE_PATH" || n["u"] != e["u"]), "a jump carries no route");
     }
 }
 

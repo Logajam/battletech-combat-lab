@@ -1129,7 +1129,7 @@ fn is_aes(name: &str) -> bool {
             t.ends_with(b"AES") || has_bytes(t, b"ACTUATORENHANCEMENT")
         }
         None => {
-            let n = name.replace(' ', "").replace('-', "").to_uppercase();
+            let n = name.replace([' ', '-'], "").to_uppercase();
             n.ends_with("AES") || n.contains("ACTUATORENHANCEMENT")
         }
     }
@@ -1168,30 +1168,14 @@ fn slot_name<'a>(mech: &'a Mech, s: &'a Slot) -> &'a str {
     }
 }
 
-/// {location: true (working) / false (an AES slot there was hit)} for every location that mounts AES.
-fn aes_by_location(mech: &Mech) -> IndexMap<String, bool> {
-    let mut status = IndexMap::default();
-    for (loc, slots) in &mech.crits {
-        if slots.iter().any(|s| is_aes(slot_name(mech, s))) {
-            status.insert(loc.clone(), true);
-        }
-    }
-    for ((loc, _), info) in &mech.destroyed_slot_info {
-        if is_aes(&info.name) {
-            status.insert(loc.clone(), false);
-        }
-    }
-    status
-}
-
 pub fn arm_aes_working(mech: &Mech, arm: &str) -> bool {
-    // `aes_by_location(mech).get(arm) == Some(&true)`, looking at this one location only
+    // an AES location is working when it mounts AES and no AES slot there was hit (looks at this one location only)
     let mounted = mech.crits.get(arm).is_some_and(|slots| slots.iter().any(|s| is_aes(slot_name(mech, s))));
     mounted && !mech.destroyed_slot_info.iter().any(|((loc, _), info)| loc == arm && is_aes(&info.name))
 }
 
 pub fn leg_aes_working(mech: &Mech) -> bool {
-    // `aes_by_location(mech).get(l) == Some(&true)` for every leg, one location at a time
+    // every leg location must be working, one location at a time
     mech.leg_locations.iter().all(|l| arm_aes_working(mech, l))
 }
 

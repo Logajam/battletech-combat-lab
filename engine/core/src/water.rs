@@ -98,7 +98,7 @@ pub fn auto_breaches(b: &mut Battle, u: UnitId) {
         let loc = &b.units[u].locations[location.as_str()];
         let _ = loc;
         let l = &b.units[u].locations[location.as_str()];
-        if l.armor <= crate::pyfmt::Num::I(0) || l.rear_armor.map_or(false, |r| r <= crate::pyfmt::Num::I(0)) {
+        if l.armor <= crate::pyfmt::Num::I(0) || l.rear_armor.is_some_and(|r| r <= crate::pyfmt::Num::I(0)) {
             let name = b.units[u].side_name.clone().unwrap_or_default();
             b.log(format!("    {}'s {} has no armor left and is under water - BREACHED (p.127).", name, location));
             breach(b, u, &location);
@@ -255,7 +255,7 @@ fn combat_state(s: &str) -> &str {
     if s == WADING { GROUND } else { s }
 }
 
-fn locs_of<'a>(w: &'a WeaponLocs, id: ItemId) -> &'a [String] {
+fn locs_of(w: &WeaponLocs, id: ItemId) -> &[String] {
     w.get(&id).map(|v| v.as_slice()).unwrap_or(&[])
 }
 

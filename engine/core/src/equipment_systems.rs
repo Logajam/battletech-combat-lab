@@ -10,7 +10,7 @@ pub const HARJEL_BREACH_BONUS: i64 = 2;
 pub const PFD_EXPLOSION: i64 = 5;
 
 pub fn norm(name: &str) -> String {
-    name.replace(' ', "").replace('-', "").to_uppercase()
+    name.replace([' ', '-'], "").to_uppercase()
 }
 
 pub fn destroyed_ids(mech: &Mech) -> HashSet<ItemId> {
@@ -18,7 +18,7 @@ pub fn destroyed_ids(mech: &Mech) -> HashSet<ItemId> {
 }
 
 pub fn has_system(mech: &Mech, kind: &str) -> bool {
-    mech.equipment_systems.get(kind).map_or(false, |v| !v.is_empty())
+    mech.equipment_systems.get(kind).is_some_and(|v| !v.is_empty())
 }
 
 /// True if the mech mounts `kind` and none of its slots is destroyed.
@@ -312,9 +312,11 @@ pub fn stealth_heat(mech: &Mech) -> i64 {
 }
 
 /// {bracket: TN bonus} for attacks against `target`.
+// `count * 0` is deliberate: the table reads short 0, medium 1, long 2 (clippy::erasing_op is a false alarm here).
+#[allow(clippy::erasing_op)]
 pub fn range_stealth_bonus(target: &Mech) -> [(&'static str, i64); 3] {
     let count = active_stealth(target).iter().filter(|k| matches!(**k, "chameleon" | "null_signature" | "stealth_armor")).count() as i64;
-    [("short", count * 0), ("medium", count * 1), ("long", count * 2)]
+    [("short", count * 0), ("medium", count), ("long", count * 2)]
 }
 
 /// TN bonus for every attack against a target with an active Void-Signature System.

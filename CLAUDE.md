@@ -66,13 +66,17 @@ GitHub logistics.
   code, we're messing with visual assets ... Run only checks that are related").
   A change that touches engine code still runs the engine level below
   (`run_checks.py` picks the level by itself).
+- **Before the website checks, activate WASM (Daniel, 2026-12-01):** run `rustup target add wasm32-unknown-unknown` once per session
+  whenever `run_checks.py` will reach the website checks (Lab pages, engine level, `--full`). Without it `check_web_ui.py` is SKIPPED
+  with a NOTE that looks like a pass; read the NOTE lines of the run.
 - **After every change:**
   - Run `python tests/run_checks.py`: it picks the checks from the files
     changed since origin/main (Daniel, 2026-11-17: "prune down the suite"):
     docs only -> nothing; art -> the three token tests; Lab pages
     (`engine/lab/web`, `engine/wasm/web`) -> the website checks
     (`check_web_ui.py`, `check_web_lab.py`) + `check_lab_server.py`; anything
-    else (the engine) -> the Rust checks + the website + the Lab server. The Rust reference
+    else (the engine) -> the Rust checks + the website + the Lab server. The BV-against-MegaMek check (`check_bv_megamek.py`) runs only when
+    a Battle Value file changed (`battle_value.rs`, `mtf_parser.rs`, `mech_state.rs`, `equipment.rs`, `mechsim/`) or with `--bv` (Daniel, 2026-12-01). The Rust reference
     battles (the 62 of the reference list, `engine/reference/battles.txt`, chosen for event coverage: INTEGRATION__EVENTS.md; `tests/check_rust_reference.py`; `--update` for a Rust
     change meant to alter results) and the MegaMek bridge's parity check
     (`tests/check_bridge_parity.py --quick`) run one after the other

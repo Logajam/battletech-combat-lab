@@ -122,7 +122,7 @@ impl Drop for Poses {
 /// Is the check switched on (environment variable HYDRA_CHECK set to anything but "0")? Read once per process.
 pub fn checking() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("HYDRA_CHECK").map_or(false, |v| v != "0"))
+    *ON.get_or_init(|| std::env::var("HYDRA_CHECK").is_ok_and(|v| v != "0"))
 }
 
 /// A record of the battle's state before a bot thinks.

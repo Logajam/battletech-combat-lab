@@ -195,7 +195,7 @@ fn equipment_items(b: &Battle, u: UnitId) -> Vec<Item> {
                 heat: if over_heat.is_nan() { g("heat").and_then(|v| v.as_f64()).unwrap_or(0.0) } else { over_heat },
                 heat_adjust: g("heat_adjust").and_then(|v| v.as_f64()).unwrap_or(0.0),
                 internal: g("internal").and_then(|v| v.as_str()).unwrap_or("").to_string(),
-                has_bv: g("bv").map_or(false, |v| !v.is_null()),
+                has_bv: g("bv").is_some_and(|v| !v.is_null()),
                 link: None,
                 rear: eq.rear_mounted,
                 turret: eq.turret_mounted,
@@ -218,10 +218,8 @@ struct Calc<'a> {
     fusion: bool,
     quad: bool,
     clan_mech: bool,
-    clan_structure: bool,
     defensive: f64,
     offensive: f64,
-    walk: i64,
     run: i64,
     jump: i64,
     umu: i64,
@@ -265,8 +263,6 @@ impl<'a> Calc<'a> {
         let (engine_sides, fusion, _clan_engine) = engine_of(m);
         let tech = up(&m.tech_base);
         let clan_mech = tech.starts_with("CLAN") || tech.contains("MIXED (CLAN");
-        let structure = up(&m.structure_desc);
-        let clan_structure = clan_mech && !structure.starts_with("IS ");
         // MegaMek linkMGAs: each array, in turn, takes the first unused gun of its own size in its location and then the guns in the
         // slots right after it, up to four, stopping at the first slot that is not such a gun
         {
@@ -367,7 +363,7 @@ impl<'a> Calc<'a> {
         let umu = if large_shields > 0 { 0 } else { items.iter().filter(|i| i.has("F_UMU")).count() as i64 };
         let proto_improved = items.iter().any(|i| i.canonical.replace(' ', "").contains("improvedjumpjet") && i.equip_name.to_uppercase().contains("PROTOTYPE"));
         let improved_jets = !proto_improved && items.iter().any(|i| i.canonical.replace(' ', "").contains("improvedjumpjet"));
-        Calc { m, items, engine_sides, fusion, quad: m.mech_type == "quad" || m.mech_type == "quadvee", clan_mech, clan_structure, defensive: 0.0, offensive: 0.0, walk, run, jump, umu, improved_jets, proto_improved, has_tc: false }
+        Calc { m, items, engine_sides, fusion, quad: m.mech_type == "quad" || m.mech_type == "quadvee", clan_mech, defensive: 0.0, offensive: 0.0, run, jump, umu, improved_jets, proto_improved, has_tc: false }
     }
 
     fn flag_at(&self, flag: &str, loc: &str) -> bool {
@@ -419,7 +415,7 @@ impl<'a> Calc<'a> {
         let engine = engine_multiplier(self.engine_sides);
         self.defensive += internal as f64 * 1.5 * multiplier * engine;
         let gyro = up(&m.gyro_type);
-        let gyro_mult = if (gyro.contains("HEAVY") && !gyro.contains("SUPERHEAVY")) { 1.0 } else if gyro == "NONE" && !up(&m.cockpit_type).contains("INTERFACE") { 0.0 } else { 0.5 };
+        let gyro_mult = if gyro.contains("HEAVY") && !gyro.contains("SUPERHEAVY") { 1.0 } else if gyro == "NONE" && !up(&m.cockpit_type).contains("INTERFACE") { 0.0 } else { 0.5 };
         self.defensive += m.mass.unwrap_or(0) as f64 * gyro_mult;
     }
 
@@ -443,7 +439,7 @@ impl<'a> Calc<'a> {
             bv += if i.bv > 0.0 { i.bv * 0.05 * i.slots() as f64 } else { 5.0 * i.slots() as f64 };
         }
         let gyro = up(&m.gyro_type);
-        let gyro_mult = if (gyro.contains("HEAVY") && !gyro.contains("SUPERHEAVY")) { 1.0 } else if gyro == "NONE" && !up(&m.cockpit_type).contains("INTERFACE") { 0.0 } else { 0.5 };
+        let gyro_mult = if gyro.contains("HEAVY") && !gyro.contains("SUPERHEAVY") { 1.0 } else if gyro == "NONE" && !up(&m.cockpit_type).contains("INTERFACE") { 0.0 } else { 0.5 };
         let (crits, _, armored_slots) = bv_slots(m);
         for (loc, slots) in crits {
             for (idx, slot) in slots.iter().enumerate() {

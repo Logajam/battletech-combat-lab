@@ -16,7 +16,7 @@ pub fn magma_at(b: &Battle, label: Option<&str>) -> Option<String> {
 }
 
 pub fn pool_at(b: &Battle, label: Option<&str>) -> bool {
-    label.and_then(|l| b.board.hexes.get(l)).map_or(false, |i| i.features.has("hazardous_liquid"))
+    label.and_then(|l| b.board.hexes.get(l)).is_some_and(|i| i.features.has("hazardous_liquid"))
 }
 
 /// The hex's Piloting modifier (p.30): magma crust +1, liquid +4.

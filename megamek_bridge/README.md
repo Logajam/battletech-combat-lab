@@ -20,16 +20,16 @@ and uses it as a library. It is built on MegaMek, which is GPL v3, so this folde
 
 ```bash
 # once: an unchanged MegaMek release, unpacked (about 580 MB download)
-curl -sSL -o mm.tar.gz https://github.com/MegaMek/megamek/releases/download/v0.51.01.7/MegaMek-0.51.01.7.tar.gz
+curl -sSL -o mm.tar.gz https://github.com/MegaMek/megamek/releases/download/v0.51.01.14/MegaMek-0.51.01.14.tar.gz
 tar xzf mm.tar.gz
 ```
 
 ```bash
-MEGAMEK=/path/to/MegaMek-0.51.01.7 megamek_bridge/build.sh
+MEGAMEK=/path/to/MegaMek-0.51.01.14 megamek_bridge/build.sh
 ```
 
 ```bash
-cd /path/to/MegaMek-0.51.01.7 && mkdir -p savegames && java -Djava.awt.headless=true -cp "/path/to/megamek_bridge/build/megamek_bridge.jar:MegaMek.jar:lib/*" btbridge.BridgeLauncher GAME.mms --btsim /path/to/engine/target/release/btsim --bridge Red --rounds 100 --timeout 10 --records records.jsonl --label "my game"
+cd /path/to/MegaMek-0.51.01.14 && mkdir -p savegames && java -Djava.awt.headless=true -cp "/path/to/megamek_bridge/build/megamek_bridge.jar:MegaMek.jar:lib/*" btbridge.BridgeLauncher GAME.mms --btsim /path/to/engine/target/release/btsim --bridge Red --rounds 100 --timeout 10 --records records.jsonl --label "my game"
 ```
 
 Each game appends one line to the records file: who drove whom, the result, each team's standing, and for our bot
@@ -40,7 +40,7 @@ folder ("Chassis Model.mtf"), or the bridge stays off for that game.
 Or, for several games with records and a summary (each game one MegaMek start; a stalled start played again):
 
 ```bash
-python tools/megamek_bridge_games.py megamek_bridge/scenarios/hbk_duel_princess.mms --megamek /path/to/MegaMek-0.51.01.7 --bridge Red --games 6
+python tools/megamek_bridge_games.py megamek_bridge/scenarios/hbk_duel_princess.mms --megamek /path/to/MegaMek-0.51.01.14 --bridge Red --games 6
 ```
 
 `scenarios/`: the Hunchback duels on Scattered Woods used so far (Red is ours; Blue is MegaMek's Princess or CASPAR).

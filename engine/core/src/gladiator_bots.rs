@@ -13,19 +13,6 @@ use crate::ranged_combat::Pick;
 #[derive(Default)]
 pub struct GladiatorBots;
 
-fn require_gladiator(b: &Battle, u: UnitId, what: &str) {
-    if b.units[u].bot != "gladiator" {
-        panic!("{} for a {} unit is not translated yet", what, b.units[u].bot);
-    }
-}
-
-fn require_duel(b: &mut Battle, u: UnitId, what: &str) {
-    let n = crate::forces::enemies_of(b, u).len();
-    if n > 1 {
-        panic!("{} against {} enemies (Legate / kill-curve targeting) is not translated yet", what, n);
-    }
-}
-
 impl BotSet for GladiatorBots {
     #[allow(unused)]
     fn choose_foe(&mut self, b: &mut Battle, mover: UnitId) -> Option<UnitId> {

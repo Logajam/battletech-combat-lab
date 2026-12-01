@@ -288,9 +288,7 @@ pub struct Side {
     terrain: Option<(f64, f64)>,
     pub notes: PathNotes,
     pub objective: Objective,
-    psr_terrain: bool,
     hazard_terrain: bool,
-    eps: f64,
 }
 
 impl Side {
@@ -299,7 +297,7 @@ impl Side {
         let terrain = if psr_applies { terrain_psr_odds(b, u) } else { None };
         let psr_terrain = crate::terrain_rules::has_psr_terrain(&b.board);
         let hazard_terrain = psr_terrain && crate::terrain_rules::has_hazard_terrain(&b.board);
-        Side { unit: u, exposure: exposure_factors(b, u), psr_run, psr_jump, terrain, notes: PathNotes::default(), objective: Objective::Ratio { eps: b.cfg.f("MOVEMENT_RATIO_EPSILON") }, psr_terrain, hazard_terrain, eps: b.cfg.f("MOVEMENT_RATIO_EPSILON") }
+        Side { unit: u, exposure: exposure_factors(b, u), psr_run, psr_jump, terrain, notes: PathNotes::default(), objective: Objective::Ratio { eps: b.cfg.f("MOVEMENT_RATIO_EPSILON") }, hazard_terrain }
     }
 
     pub fn exp(&self, side: &str) -> f64 {
@@ -540,7 +538,7 @@ pub fn closing_fallback(b: &mut Battle, mover: UnitId, other: UnitId, side: &Sid
     let ranges = weapon_ranges(b, mover);
     let mut longest: Option<&crate::equipment::WeaponRange> = None;
     for (_, r) in &ranges {
-        if longest.map_or(true, |l| r.long > l.long) {
+        if longest.is_none_or(|l| r.long > l.long) {
             longest = Some(r);
         }
     }
@@ -590,7 +588,7 @@ pub fn closing_fallback(b: &mut Battle, mover: UnitId, other: UnitId, side: &Sid
             continue;
         }
         let dist = hex_distance(cell, mover_xy.unwrap());
-        if seed.map_or(true, |(_, sd)| dist < sd) {
+        if seed.is_none_or(|(_, sd)| dist < sd) {
             seed = Some((cell, dist));
         }
     }
@@ -601,7 +599,7 @@ pub fn closing_fallback(b: &mut Battle, mover: UnitId, other: UnitId, side: &Sid
             continue;
         }
         let dist = hex_distance(o.hex_xy(), seed_xy);
-        if best.as_ref().map_or(true, |(_, bd)| dist < *bd) {
+        if best.as_ref().is_none_or(|(_, bd)| dist < *bd) {
             best = Some((o.clone(), dist));
         }
     }
@@ -669,7 +667,7 @@ pub fn grid_search<R>(b: &mut Battle, prepared: &[Opt], score_hex: &mut dyn FnMu
             let mut nxt: Option<(i64, i64)> = None;
             for n in &nbrs {
                 if let Some(v) = hex_best.get(n) {
-                    if nxt.map_or(true, |m| *v > hex_best[&m]) {
+                    if nxt.is_none_or(|m| *v > hex_best[&m]) {
                         nxt = Some(*n);
                     }
                 }
@@ -844,9 +842,7 @@ fn modeled_reply(b: &mut Battle, c: &Opt, rc: &mut ReplyCtx, them: &mut Side, me
     let assumed = assumed_enemy_search(b, mover);
     let other_flag = b.units[other].prone || is_immobile(&b.units[other]);
     let mut cands: Vec<Candidate>;
-    let mut rows: Vec<(f64, Candidate)> = Vec::new();
-    let defender = rc.ev2.defender;
-    let _ = defender;
+    let rows: Vec<(f64, Candidate)>;
     {
         let reply_rows = |b: &mut Battle, ev2: &mut MoveEvaluator, them: &Side, me: &Side, states: &[Opt], psr: &PsrMap| -> Vec<(f64, Candidate)> {
             let mut rows = Vec::new();

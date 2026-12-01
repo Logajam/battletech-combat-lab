@@ -188,7 +188,7 @@ pub fn resolve_fall(b: &mut Battle, u: UnitId, cause: &str, levels: i64, side: O
     }
     if console_active(&b.units[u]) {
         let roll = if is_immobile(&b.units[u]) || needed > 12 { None } else { Some(b.roll_2d6()) };
-        if roll.map_or(true, |r| r < needed) {
+        if roll.is_none_or(|r| r < needed) {
             let sh = b.units[u].secondary_hits.unwrap_or(0) + 1;
             b.units[u].secondary_hits = Some(sh);
             let how = match roll {
@@ -224,7 +224,7 @@ pub fn can_stand(m: &Mech) -> bool {
         return false;
     }
     let legs_lost = destroyed_leg_count(m);
-    let arms_lost = ["Left Arm", "Right Arm"].iter().filter(|l| m.locations.get(**l).map_or(false, |x| x.destroyed)).count() as i64;
+    let arms_lost = ["Left Arm", "Right Arm"].iter().filter(|l| m.locations.get(**l).is_some_and(|x| x.destroyed)).count() as i64;
     if is_quad(m) {
         return legs_lost < 4;
     }

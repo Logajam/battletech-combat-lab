@@ -108,6 +108,19 @@ def kind_of(path):
     return "engine"
 
 
+# Files whose change can move a Battle Value. check_bv_megamek.py (2.5 minutes, not a critical feature; Daniel, 2026-12-01: "cut out the BV vs
+# megamek test unless we're actually messing with that system") runs only when one of these changed, or with --bv.
+BV_PATHS = ("engine/core/src/battle_value.rs", "engine/core/src/mtf_parser.rs", "engine/core/src/mech_state.rs", "engine/core/src/equipment.rs",
+            "mechsim/", "engine/reference/megamek_bv.tsv", "tests/check_bv_megamek.py")
+
+
+def bv_touched(argv):
+    """True when --bv was given or a changed file can move a Battle Value."""
+    if "--bv" in argv:
+        return True
+    return any(f.startswith(BV_PATHS) for f in (changed_files() or []))
+
+
 def plan(argv):
     """(what to run: a set of 'art' / 'pages' / 'engine', the reasons in words)."""
     want, why = set(), []
@@ -158,8 +171,11 @@ def main(argv):
                                      "--test", "bv_skills", "--test", "charge_targets", "--test", "zone_entry", "--test", "human_bots", "--test", "play_session", "--test", "step_walk", "--test", "drawn_route", "--test", "bttt"], os.path.join(REPO_ROOT, "engine"))))
     if want & {"engine", "pages"} and has_cargo:
         # Combat Lab CL3: the Lab server, driven by a script, gives btsim's battles for the same setup and seed
-        heavy.append(("rust       check_bv_megamek.py",
-                      run_test_file, (os.path.join(REPO_ROOT, "tests", "check_bv_megamek.py"), [])))
+        if bv_touched(argv):
+            heavy.append(("rust       check_bv_megamek.py (Battle Value files changed, or --bv)",
+                          run_test_file, (os.path.join(REPO_ROOT, "tests", "check_bv_megamek.py"), [])))
+        else:
+            print("NOTE: check_bv_megamek.py skipped - no Battle Value file changed (run it with --bv)")
         heavy.append(("rust       check_lab_server.py --battles 4",
                       run_test_file, (os.path.join(REPO_ROOT, "tests", "check_lab_server.py"), ["--battles", "4"])))
         # BattleROM play: the Lab's play calls, a script playing one team (INTEGRATION__PLAYER_DECISIONS.md Section 15)

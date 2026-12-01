@@ -61,7 +61,7 @@ pub fn pose_at(b: &Battle, label: &str, facing_compass: &str, fc: i64, mode: &st
         facing: hex_geometry::compass_to_facing(facing_compass).unwrap(),
         tmm: crate::combat::fc_to_tmm(fc, mode == "Jump").unwrap() + target.map_or(0, |t| target_size_modifier(&b.units[t])),
         prone: false,
-        superheavy: target.map_or(false, |t| is_superheavy(&b.units[t])),
+        superheavy: target.is_some_and(|t| is_superheavy(&b.units[t])),
     }
 }
 

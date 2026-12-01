@@ -46,7 +46,7 @@ pub fn hit_spread(b: &Battle, u: UnitId, side: &str, rolls: Option<&[(f64, Strin
     for (p, loc0) in base {
         let mut loc: Option<String> = Some(loc0);
         while let Some(l) = &loc {
-            if mech.locations.get(l.as_str()).map_or(false, |s| s.destroyed) {
+            if mech.locations.get(l.as_str()).is_some_and(|s| s.destroyed) {
                 loc = transfer_map(l).map(|s| s.to_string());
             } else {
                 break;

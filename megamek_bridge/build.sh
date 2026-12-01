@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds megamek_bridge.jar against an unchanged MegaMek release (INTEGRATION__MEGAMEK_BRIDGE.md).
-#   MEGAMEK=/path/to/MegaMek-0.51.01.7 megamek_bridge/build.sh
+#   MEGAMEK=/path/to/MegaMek-0.51.01.14 megamek_bridge/build.sh
 set -e
 : "${MEGAMEK:?set MEGAMEK to the unpacked MegaMek release folder}"
 here=$(cd "$(dirname "$0")" && pwd)

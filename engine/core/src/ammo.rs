@@ -42,7 +42,7 @@ macro_rules! re {
 }
 
 fn norm_name(name: &str) -> String {
-    name.replace(' ', "").replace('-', "").to_uppercase()
+    name.replace([' ', '-'], "").to_uppercase()
 }
 
 fn strip_is(name: &str) -> String {
@@ -108,9 +108,7 @@ pub fn parse_bin(b: &Battle, bin_name: &str) -> Option<(Value, String, String)> 
         return entry_of(b, weapon).map(|e| (e, m.to_string(), String::new()));
     }
     if let Some(c) = re!(r"(AMMO)?(SC|ARMORPIERCING)?MORTAR(AMMO)?(\d)").captures(&u).unwrap() {
-        if c.get(2).is_none() {
-            return None;
-        }
+        c.get(2)?;
         let tech = if u.starts_with("CL") || u.starts_with("CLAN") { "Clan" } else { "IS" };
         return entry_of(b, &format!("{} Mech Mortar-{}", tech, &c[4])).map(|e| (e, munition, String::new()));
     }
@@ -150,7 +148,7 @@ pub fn parse_bin(b: &Battle, bin_name: &str) -> Option<(Value, String, String)> 
         let alts = [candidate.clone(), strip_is(&candidate), re!(r"Ammo$").replace_all(&candidate, "").to_string()];
         for c in alts {
             if let Some(entry) = weapon_entry_for_ammo(b, &c) {
-                if own.as_ref().map_or(true, |o| entry.get("tech_base") == o.get("tech_base")) {
+                if own.as_ref().is_none_or(|o| entry.get("tech_base") == o.get("tech_base")) {
                     return Some((entry, munition, kind));
                 }
             }
@@ -292,7 +290,7 @@ pub fn bins_for(mech: &Mech, weapon: ItemId) -> Vec<ItemId> {
                 && it.feeds.is_some()
                 && it.feeds == w.ammo_key
                 && it.torpedo.unwrap_or(false) == w.torpedo.unwrap_or(false)
-                && it.shots_left.map_or(true, |n| n > 0)
+                && it.shots_left.is_none_or(|n| n > 0)
             {
                 seen.insert(*id);
                 out.push(*id);
@@ -437,7 +435,7 @@ pub fn narc_homing_for_force(b: &mut Battle) -> usize {
     let is_homing_bin = |e: &crate::equipment::Equipment| {
         e.category.as_deref() == Some("ammo") && e.munition.as_deref() == Some("homing") && e.feeds.as_deref().is_some_and(|f| narc_pod_damage(f).is_some())
     };
-    let teams: HashSet<String> = b.units.iter().filter(|m| m.items.iter().any(|e| is_homing_bin(e))).map(|m| side(m)).collect();
+    let teams: HashSet<String> = b.units.iter().filter(|m| m.items.iter().any(&is_homing_bin)).map(&side).collect();
     let standard = re!(r"^(CL)?(LRM|SRM) ?\d+$");
     let mut changed = 0;
     for u in 0..b.units.len() {

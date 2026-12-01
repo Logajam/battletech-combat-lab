@@ -90,7 +90,7 @@ const { chromium } = require('playwright');
   out.hexAt = await page.evaluate(([x, y]) => MV.hexAt(x, y), [cx, cy]);
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up(); await page.waitForTimeout(200);
   // the overlay UI (Section 14, L5): a long press opens the inspector on that hex
-  out.card = await page.evaluate(() => { const c = document.getElementById('insp'); return c.classList.contains('open') ? c.querySelector('.t2').textContent.replace(/^Hex · /, "").replace(/^hex/, "Hex").slice(0, 30) : null; });
+  out.card = await page.evaluate(() => { const c = document.getElementById('insp'); return c.classList.contains('open') ? c.querySelector('.t2').textContent.replace(/^(Hex|Context) · /, "").replace(/^hex/, "Hex").slice(0, 30) : null; });
   await page.keyboard.press('Escape');
   // units: pieces in the scene, the page's marks projected over them, and redrawn when the camera moves
   out.units = await page.evaluate(async () => {

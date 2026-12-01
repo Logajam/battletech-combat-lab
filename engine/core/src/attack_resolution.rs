@@ -171,7 +171,7 @@ pub fn weapon_locations(mech: &Mech) -> WeaponLocs {
 }
 
 fn destroyed_names<'a>(mech: &'a Mech, location: Option<&str>) -> Vec<&'a str> {
-    mech.destroyed_slot_info.iter().filter(|((l, _), _)| location.map_or(true, |x| l == x)).map(|(_, i)| i.name.as_str()).collect()
+    mech.destroyed_slot_info.iter().filter(|((l, _), _)| location.is_none_or(|x| l == x)).map(|(_, i)| i.name.as_str()).collect()
 }
 
 /// Ranged-attack TN modifier from sensor hits, or None if they can't fire.
@@ -248,7 +248,7 @@ pub fn prone_fire(b: &mut Battle, u: UnitId) -> Option<(i64, HashSet<ItemId>)> {
     let locs = weapon_locations(&b.units[u]);
     let weapons = get_weapons(&b.units[u]);
     let in_loc = |place: &[&str]| -> HashSet<ItemId> {
-        weapons.iter().copied().filter(|w| locs.get(w).map_or(false, |l| l.iter().any(|x| place.contains(&x.as_str())))).collect()
+        weapons.iter().copied().filter(|w| locs.get(w).is_some_and(|l| l.iter().any(|x| place.contains(&x.as_str())))).collect()
     };
     let legs: Vec<String> = b.units[u].leg_locations.clone();
     let m = &b.units[u];
@@ -424,7 +424,7 @@ pub fn single_attack_tn(b: &mut Battle, attacker: UnitId, target: UnitId, weapon
     let (tns, distance, cond_note) = weapon_attack_tns(b, attacker, target, weapons, at_hex)?;
     let mut best: Option<(i64, ItemId, String)> = None;
     for (w, tn) in tns {
-        if best.as_ref().map_or(true, |x| tn < x.0) {
+        if best.as_ref().is_none_or(|x| tn < x.0) {
             best = Some((tn, w, format!("range {}{}", distance, if cond_note.is_empty() { String::new() } else { format!(", {}", cond_note) })));
         }
     }
@@ -582,7 +582,7 @@ pub fn shielded_weapon_ids(mech: &Mech) -> HashSet<ItemId> {
         return HashSet::default();
     }
     let locs = weapon_locations(mech);
-    get_weapons(mech).into_iter().filter(|w| locs.get(w).map_or(false, |l| l.iter().any(|x| blocked.contains(x))) && !mech.items[*w].rear_mounted).collect()
+    get_weapons(mech).into_iter().filter(|w| locs.get(w).is_some_and(|l| l.iter().any(|x| blocked.contains(x))) && !mech.items[*w].rear_mounted).collect()
 }
 
 /// Damage that reaches `loc` after the target's shield (p.195) and then its heat-dissipating armor (p.202).
@@ -1099,6 +1099,9 @@ pub struct DeclCtx {
     pub a_facing: i64,
     pub pair_arcs: [i64; 6],
     pub arc_choices: Vec<(ArcKey, crate::mech_state::ArcAction)>,
+    /// The arc actions that `arc_choices` left out because another action gives the same arcs for this target (a twist that changes nothing here).
+    /// The bots never see them; a person's manual torso-twist arrows do (Daniel, 2026-12-01: only one arrow was offered).
+    pub arc_extra: Vec<(ArcKey, crate::mech_state::ArcAction)>,
     pub distance: i64,
     pub amm: i64,
     pub tmm: i64,
@@ -1188,7 +1191,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     }
     let heights = (los_height(&b.units[attacker]), los_height(&b.units[target]));
     let trace = trace_los_path(a_hex, t_hex, &b.board, heights.0, heights.1).unwrap();
-    let mut los = trace.result.clone();
+    let mut los = trace.result;
     let mut cover = trace.steps.last().unwrap().partial_cover;
     let mut indirect = false;
     // INDIRECT FIRE (Core p.70; spotting.rs): with no line of sight, the weapons that can fire indirectly may, through a
@@ -1237,6 +1240,10 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     // a secondary target keeps the twist / flip the primary declaration chose (one per turn, p.64 / p.62)
     let options = if secondary { vec![arcs::current_action(&b.units[attacker])] } else { arcs::arc_options(&b.units[attacker], "ranged") };
     let arc_choices = arcs::arc_keys(&pair_arcs, a_facing, &options, &arcs::leg_offsets(&b.units[attacker]));
+    let arc_extra: Vec<(ArcKey, crate::mech_state::ArcAction)> = {
+        let legs = arcs::leg_offsets(&b.units[attacker]);
+        options.iter().filter(|a| !arc_choices.iter().any(|(_, c)| c == *a)).map(|a| (arcs::key_for(&pair_arcs, a_facing, a, &legs), a.clone())).collect()
+    };
     let total_weapons = get_weapons(&b.units[attacker]).len();
     if arc_choices.iter().all(|(key, _)| arc_unavailable(&b.units[attacker], key).len() == total_weapons) {
         b.log(format!("  [Ranged] {}: no weapon can bear on {} ({} arc) - can't fire.", a_name, t_name, arcs::arc_name(pair_arcs[a_facing as usize])));
@@ -1365,6 +1372,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         a_facing,
         pair_arcs,
         arc_choices,
+        arc_extra,
         distance,
         amm,
         tmm,

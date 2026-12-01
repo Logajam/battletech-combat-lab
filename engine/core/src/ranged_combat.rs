@@ -173,11 +173,11 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
     let (mut psrs, mut hazard): (Option<i64>, Option<f64>) = (None, None);
     let note = |psrs: &mut Option<i64>, hazard: &mut Option<f64>, a: i64, r: i64, hz: f64| {
         let n = a + if pick.mode == "Run" { r } else { 0 };
-        if psrs.map_or(true, |o| n < o) {
+        if psrs.is_none_or(|o| n < o) {
             *psrs = Some(n);
         }
         if hz != 0.0 {
-            if hazard.map_or(true, |o| hz < o) {
+            if hazard.is_none_or(|o| hz < o) {
                 *hazard = Some(hz);
             }
         } else if hazard.is_some() {

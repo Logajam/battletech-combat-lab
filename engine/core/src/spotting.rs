@@ -132,7 +132,7 @@ pub fn best_spotter(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<
         let amm = crate::combat::mode_to_amm(&b.units[s.spotter].move_mode);
         let attacking = if attacking_penalty(b, &s) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
         let extra = INDIRECT_MODIFIER + amm + attacking;
-        if best.as_ref().map_or(true, |x| los_modifier + extra < x.los_modifier + x.extra) {
+        if best.as_ref().is_none_or(|x| los_modifier + extra < x.los_modifier + x.extra) {
             let name = b.units[s.spotter].side_name.clone().unwrap_or_default();
             let note = format!(
                 "indirect +{}, spotter {}{} AMM +{} [{}]{}, terrain from the spotter +{}",
@@ -193,7 +193,7 @@ pub fn tag_spot(b: &mut Battle, designator: UnitId, target: UnitId) {
 /// artillery never counted here, so no unit spotted for an Arrow IV carrier.
 pub fn reaches_indirectly(b: &mut Battle, f: UnitId, w: ItemId, d: i64) -> bool {
     if crate::weapon_profiles::is_arrow(b, f, w) || crate::weapon_profiles::is_art_cannon(b, f, w) {
-        return d >= 1 && d < crate::artillery::DISTANT_MIN;
+        return (1..crate::artillery::DISTANT_MIN).contains(&d);
     }
     crate::weapon_selection::range_bracket(b, f, w, d).is_some()
 }

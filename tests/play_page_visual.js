@@ -27,14 +27,15 @@ const setup = { teams: [
     if (await page.evaluate(() => document.getElementById('report').style.display === 'block')) { await shot('report'); await tap('report-close'); }
     const first = !did[st.kind]; did[st.kind] = (did[st.kind] || 0) + 1;
     if (first || did[st.kind] <= 2) await shot(st.kind);
-    if (st.kind === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForSelector('[data-act="place"]'); if (first) await shot('deploy_picked'); await hold('place'); }
-    else if (st.kind === 'move_order') await tap('pick-unit');
+    if (st.kind === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForSelector('[data-act="commit"]:not([disabled])'); if (first) await shot('deploy_picked'); await hold('commit'); }   // Place is the Commit button
     else if (st.kind === 'stand_up') { await tap('stand-plan'); await page.waitForFunction(() => !!window.__bm.mv, null, { timeout: 20000 }); await hold('commit'); }
     else if (st.kind === 'boost') await tap('boost', '[data-v="0"]');
-    else if (st.kind === 'movement') {
-      const hex = await page.evaluate(() => { const r = window.__bm.req; const o = r.options.filter((x) => x.mode === 'Walk').sort((a, b) => b.mp - a.mp)[0] || r.options[0]; return o && o.hex; });
+    else if (st.kind === 'movement' || st.kind === 'move_order') {
+      // move_order: the page picks the first mover itself and loads its reach; the lit hexes are the choices
+      await page.waitForSelector('[data-reach]', { timeout: 20000 }).catch(() => {});
+      const hex = await page.evaluate(() => { const r = window.__bm.req; if (!r.options) { const hs = [...document.querySelectorAll('[data-reach]')].map((e) => e.getAttribute('data-reach')).sort(); return hs.length ? hs[hs.length - 1] : null; } const o = r.options.filter((x) => x.mode === 'Walk').sort((a, b) => b.mp - a.mp)[0] || r.options[0]; return o && o.hex; });
       if (first) {
-        const f1 = await page.evaluate(() => { const r = __bm.req; const o = r.options.filter((x) => x.mode === 'Walk' && x.mp >= 1 && x.mp < r.walk).sort((a, b) => a.mp - b.mp)[0]; return o ? o.hex : null; });
+        const f1 = await page.evaluate(() => { const r = __bm.req; if (!r.options) return null; const o = r.options.filter((x) => x.mode === 'Walk' && x.mp >= 1 && x.mp < r.walk).sort((a, b) => a.mp - b.mp)[0]; return o ? o.hex : null; });
         if (f1) { await page.locator(`[data-reach="${f1}"]`).first().dispatchEvent('click'); await page.waitForFunction(() => __bm.way.length === 1); await shot('way1');
           const s2 = await page.evaluate((f) => Object.keys(__bm.wrIdx).find((h) => h !== f), f1);
           if (s2) { await page.locator(`[data-reach="${s2}"]`).first().dispatchEvent('click'); await page.waitForFunction(() => __bm.way.length === 2, null, { timeout: 5000 }).catch(() => {}); await shot('way2'); await tap('undo'); await page.waitForTimeout(200); } }

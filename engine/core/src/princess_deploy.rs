@@ -136,7 +136,7 @@ fn generate_clusters(b: &Battle, u: UnitId, leveled: bool) -> (HashMap<(i64, i64
                     continue;
                 }
                 join.push(n);
-                if biggest.map_or(true, |bc| members[nc].len() > members[bc].len()) {
+                if biggest.is_none_or(|bc| members[nc].len() > members[bc].len()) {
                     biggest = Some(nc);
                 }
             }
@@ -416,7 +416,7 @@ fn kernel_rank(b: &Battle, u: UnitId, start: &str) -> f64 {
         best.insert((c, facing0), (0, seq));
         heap.push(std::cmp::Reverse((0i64, seq, c, facing0)));
         while let Some(std::cmp::Reverse((mp, s, pos, f))) = heap.pop() {
-            if best.get(&(pos, f)).map_or(true, |v| v.1 != s) {
+            if best.get(&(pos, f)).is_none_or(|v| v.1 != s) {
                 continue;
             }
             let here = on_board(b, pos).unwrap();
@@ -433,7 +433,7 @@ fn kernel_rank(b: &Battle, u: UnitId, start: &str) -> f64 {
                 if nmp > KERNEL_RADIUS {
                     continue;
                 }
-                if best.get(&(npos, nf)).map_or(true, |v| nmp < v.0) {
+                if best.get(&(npos, nf)).is_none_or(|v| nmp < v.0) {
                     seq += 1;
                     best.insert((npos, nf), (nmp, seq));
                     came.insert((npos, nf), (pos, f));

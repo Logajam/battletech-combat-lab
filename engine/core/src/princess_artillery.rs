@@ -188,7 +188,7 @@ fn pick(b: &Battle, alive: &[bool], shooter: UnitId, target: UnitId, damage: i64
         if covered.contains(&h) {
             v *= COVERAGE_OVERLAP_DISCOUNT;
         }
-        if best.map_or(true, |(_, bv)| v > bv) {
+        if best.is_none_or(|(_, bv)| v > bv) {
             best = Some((h, v));
         }
     }

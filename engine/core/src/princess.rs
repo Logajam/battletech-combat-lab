@@ -233,8 +233,8 @@ pub fn unmoved_parts(b: &mut Battle, mover: UnitId, other: UnitId, prepared: &[O
         let here = mm(o.hex_xy());
         let f = o.facing;
         let rng = mm_distance(area.closest_to(here), here);
-        if !mine_at.contains_key(&rng) {
-            mine_at.insert(rng, crate::princess_fire::max_damage_at_range(b, mover, rng) as f64 * UNMOVED_DAMAGE_DISCOUNT);
+        if let std::collections::hash_map::Entry::Vacant(e) = mine_at.entry(rng) {
+            e.insert(crate::princess_fire::max_damage_at_range(b, mover, rng) as f64 * UNMOVED_DAMAGE_DISCOUNT);
             theirs_at.insert(rng, crate::princess_fire::max_damage_at_range(b, other, rng) as f64 * UNMOVED_DAMAGE_DISCOUNT);
         }
         let behind = mm(neighbor(o.hex_xy(), f + 3));

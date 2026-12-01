@@ -63,9 +63,19 @@
     // they reach in from each side (screen pixels), and a fit or a focus frames the rest. The flat view puts a box of the board in that rectangle.
     mv.ins = { l: 0, r: 0, t: 0, b: 0 };
     const clearRect = () => { const r = svg.getBoundingClientRect(), I = mv.ins, W = r.width || 1, H = r.height || 1; return { W, H, l: I.l, t: I.t, w: Math.max(40, W - I.l - I.r), h: Math.max(40, H - I.t - I.b) }; };
+    // the flat camera glides too (P18: it pans, never snaps); a hand on the map stops the glide
+    let glide = null;
+    const glideTo = (to) => {
+      if (glide) { cancelAnimationFrame(glide); glide = null; }
+      const from = mv.view; if (!from || !isFinite(from.x) || (Math.abs(from.x - to.x) + Math.abs(from.y - to.y) + Math.abs(from.w - to.w)) < 1e-6) { mv.view = to; applyView(); return; }
+      const t0 = performance.now(), D = 250;
+      const step = (now) => { const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3); mv.view = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e }; applyView(); glide = p < 1 ? requestAnimationFrame(step) : null; };
+      glide = requestAnimationFrame(step);
+    };
+    const stopGlide = () => { if (glide) { cancelAnimationFrame(glide); glide = null; } };
     const showBox = (x0, y0, w, h) => {
       const c = clearRect(), k = Math.max(w / c.w, h / c.h), cx = x0 + w / 2, cy = y0 + h / 2;
-      mv.view = { x: cx - (c.l + c.w / 2) * k, y: cy - (c.t + c.h / 2) * k, w: c.W * k, h: c.H * k }; applyView();
+      glideTo({ x: cx - (c.l + c.w / 2) * k, y: cy - (c.t + c.h / 2) * k, w: c.W * k, h: c.H * k });
     };
     // zoom in on a set of hexes (labels) with a margin, as the first view of a game: your own units, not the whole board
     mv.focusOn = (labels, marginHexes) => {
@@ -80,10 +90,10 @@
       const b = mv.bounds; showBox(b[0] - 4, b[1] - 4, b[2] + 8, b[3] + 8);
     };
     // bring a hex to the middle of the clear area at the same zoom
-    mv.centreOn = (l) => { if (!mv.view) return; const c = clearRect(), k = mv.view.w / c.W, p = mv.centre(l); mv.view = { ...mv.view, x: p[0] - (c.l + c.w / 2) * k, y: p[1] - (c.t + c.h / 2) * k }; applyView(); };
+    mv.centreOn = (l) => { if (!mv.view) return; const c = clearRect(), k = mv.view.w / c.W, p = mv.centre(l); glideTo({ ...mv.view, x: p[0] - (c.l + c.w / 2) * k, y: p[1] - (c.t + c.h / 2) * k }); };
     // zoom by factor f (below 1 zooms in) about a client point (the middle of the map when none is given)
     mv.zoom = (f, cx, cy) => {
-      const v = mv.view, r = svg.getBoundingClientRect();
+      stopGlide(); const v = mv.view, r = svg.getBoundingClientRect();
       const I = mv.ins, px = cx == null ? (I.l + (r.width - I.l - I.r) / 2) / r.width : (cx - r.left) / r.width, py = cy == null ? (I.t + (r.height - I.t - I.b) / 2) / r.height : (cy - r.top) / r.height;
       const nw = Math.max(120, Math.min(mv.bounds[2] * 3, v.w * f)), nh = nw * v.h / v.w;
       mv.view = { x: v.x + (v.w - nw) * px, y: v.y + (v.h - nh) * py, w: nw, h: nh };
@@ -91,7 +101,7 @@
     };
     // drag the map by a screen distance (a finger's move)
     mv.panBy = (dx, dy) => {
-      const r = svg.getBoundingClientRect();
+      stopGlide(); const r = svg.getBoundingClientRect();
       mv.view.x -= dx * mv.view.w / r.width; mv.view.y -= dy * mv.view.h / r.height; applyView();
     };
 

@@ -238,7 +238,7 @@ pub fn resolve_displacement(b: &mut Battle, h: &DfaHit) -> Triggers {
         for (i, o) in options.iter().enumerate() {
             let occ = domino::occupant(b, o.2.as_deref().unwrap(), &[target, attacker]).is_some();
             let key = (occ, 0.max(o.3), o.0 != direction);
-            if best.as_ref().map_or(true, |(k, _)| key < *k) {
+            if best.as_ref().is_none_or(|(k, _)| key < *k) {
                 best = Some((key, i));
             }
         }

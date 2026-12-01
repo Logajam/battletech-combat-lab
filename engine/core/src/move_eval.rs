@@ -73,7 +73,6 @@ struct FireSide {
     scale_on: bool,
     usable: Vec<ItemId>,
     torpedoes: HashSet<ItemId>,
-    w_locs: crate::water::WeaponLocs,
     dissipation: i64,
     other: i64,
     planners: HashMap<(i64, &'static str, C3), (Rc<Adjuster>, Planner<'static>)>,
@@ -87,10 +86,9 @@ impl FireSide {
         let weapons = get_weapons(&b.units[who]);
         let usable: Vec<ItemId> = weapons.iter().copied().filter(|w| !blocked.contains(w)).collect();
         let torpedoes: HashSet<ItemId> = usable.iter().copied().filter(|w| crate::weapon_rules::is_torpedo(&b.units[who], *w)).collect();
-        let w_locs = ar::weapon_locations(&b.units[who]);
         let dissipation = compute_heat_dissipation(&b.units[who]);
         let other = crate::heat::other_heat(b, who);
-        FireSide { who, target, base_adjust: adjust, blocked, scale_on, usable, torpedoes, w_locs, dissipation, other, planners: HashMap::default(), scales: HashMap::default(), memo: HashMap::default(), unavail: HashMap::default() }
+        FireSide { who, target, base_adjust: adjust, blocked, scale_on, usable, torpedoes, dissipation, other, planners: HashMap::default(), scales: HashMap::default(), memo: HashMap::default(), unavail: HashMap::default() }
     }
 
     /// scorer(key, held, ams_k, wet)(distance, pre_tn, move_heat, side) -> expected damage (worth) of the weapons the
@@ -621,7 +619,7 @@ pub fn with_physical(b: &mut Battle, planner: &mut PhysPlanner, ranged_best: f64
     if let Some((value, o)) = push {
         let limbs: Vec<String> = physical::ARMS.iter().map(|s| s.to_string()).collect();
         let _ = o;
-        let total = match ranged_for.as_deref_mut() {
+        let total = match ranged_for {
             None => value,
             Some(f) => {
                 let held = planner.held(b, &limbs);

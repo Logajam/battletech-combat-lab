@@ -69,7 +69,7 @@ pub fn inferno_avoid_tn(level: i64) -> Option<i64> {
 
 // ---- mech heat traits -------------------------------------------------------------------------------------------
 fn is_ijj(name: &str) -> bool {
-    name.replace(' ', "").replace('-', "").to_uppercase().contains("IMPROVEDJUMPJET")
+    name.replace([' ', '-'], "").to_uppercase().contains("IMPROVEDJUMPJET")
 }
 
 pub fn has_improved_jump_jets(mech: &Mech) -> bool {
@@ -92,7 +92,7 @@ pub fn has_xxl_engine(mech: &Mech) -> bool {
 }
 
 pub fn has_supercooled_myomer(mech: &Mech) -> bool {
-    mech.myomer.replace(' ', "").replace('-', "").to_uppercase().contains("SUPERCOOLED")
+    mech.myomer.replace([' ', '-'], "").to_uppercase().contains("SUPERCOOLED")
 }
 
 /// Called once per battle per mech by the orchestrator.
@@ -420,7 +420,7 @@ pub fn live_ammo_bins(mech: &Mech, inferno: Option<bool>) -> Vec<(String, ItemId
             let it = &mech.items[*id];
             if it.category.as_deref() == Some("ammo") && it.is_explosive && !it.exploded && !seen.contains(id) && !destroyed.contains(id) {
                 seen.insert(*id);
-                if inferno.map_or(true, |w| is_inferno_bin(mech, *id) == w) {
+                if inferno.is_none_or(|w| is_inferno_bin(mech, *id) == w) {
                     bins.push((location.clone(), *id));
                 }
             }
