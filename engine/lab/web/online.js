@@ -18,7 +18,7 @@
 
   // ---- the relay: a small mailbox (online_relay/) that turns the two long codes into ONE SHORT ROOM CODE. Empty = not set up: the long codes are used.
   // Put the relay's address here once it is online; `?relay=ADDRESS` (and the browser's "combatlab.relay") override it, for trying one.
-  const DEFAULT_RELAY = "";
+  const DEFAULT_RELAY = "https://play.battlerom.com";
   function relayUrl() {
     let r = new URLSearchParams(location.search).get("relay") || "";
     if (!r) { try { r = localStorage.getItem("combatlab.relay") || ""; } catch (e) { r = ""; } }
