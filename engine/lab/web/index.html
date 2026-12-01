@@ -38,6 +38,13 @@
         <div class="readout sunken" id="estimate">Press Estimate</div>
         <div style="margin-top:6px"><button class="btn" id="estimate-btn">Estimate</button></div>
       </fieldset>
+      <fieldset id="online-box">
+        <legend>Online</legend>
+        <label class="row" for="user-name">Your name <input type="text" id="user-name" maxlength="24" placeholder="e.g. Dana" title="Your name: it becomes your team's name in an online game"></label>
+        <button class="btn big" id="online-btn" title="Play a battle against another person over the internet">Play online</button>
+        <button class="btn" id="online-leave" hidden title="Leave the online game">Leave</button>
+        <div class="note" id="online-status"></div>
+      </fieldset>
       <fieldset class="run-box">
         <legend>Run</legend>
         <button class="btn big" id="run-btn">Run Simulation</button>
@@ -277,5 +284,7 @@
 <!--LAB-SCRIPT-->
 <script src="boardart.js"></script>
 <script src="lab.js"></script>
+<script src="online.js"></script>
+<script src="lab_online.js"></script>
 </body>
 </html>

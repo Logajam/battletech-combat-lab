@@ -1,0 +1,165 @@
+"""
+tests/check_web_online.py - ONLINE PLAY (P6; Daniel, 2026-12-01): two browsers, each with its own Combat Lab page, connect with the pasted
+codes, fill in their own teams on the shared Units tab, press Ready, and play ONE battle together (both pages run the whole battle and trade
+only the answers, play.js `remoteWait`). The two battles must end the same: the same log, the same final units.
+
+    python tests/check_web_online.py [--rebuild]
+
+Needs node + Playwright (global) and a built web_lab/ (built when missing). Serves web_lab/ with the isolation headers a service worker adds on
+a real host. The browsers connect over the loopback (no STUN server is reachable from a test container; local candidates are enough).
+Exit code 0 = passed; 77 = skipped (no node / Playwright).
+"""
+import argparse
+import http.server
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WEB = os.path.join(REPO_ROOT, "web_lab")
+
+
+class Isolated(http.server.SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+        super().end_headers()
+
+    def log_message(self, *a):
+        pass
+
+
+NODE = r"""
+const { chromium } = require('playwright');
+const base = process.argv[2];
+const errs = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const fail = (m) => { console.log("FAIL " + m); process.exitCode = 1; };
+// the scripted player (the same policy as check_web_play.py), run inside the play page
+const AUTO = `(() => {
+  const POLICY = (r) => {
+    const k = r.kind;
+    if (k === "deploy") return { hex: r.hexes[0], facing: "N" };
+    if (k === "move_order") return { unit: r.candidates[0] };
+    if (k === "movement") { let best = null; for (const o of r.options) { const key = (o.mode === "Run" ? 1 : 0) * 1e6 + o.mp; if (!best || key > best.key) best = { key, o }; } return best ? { hex: best.o.hex, facing: best.o.facing, mode: best.o.mode } : { stay: true }; }
+    if (k === "target") return { target: r.secondary ? null : r.enemies[0].id };
+    if (k === "declaration") return { weapons: r.weapons.filter((w) => w.in_range && !w.needs_twist).map((w) => w.id) };
+    if (k === "stand_up") return { stand: true };
+    if (k === "boost" || k === "jump_boost") return { use: false };
+    if (k === "spot" || k === "tag") return { target: null };
+    if (k === "end_phase") return {};
+    return { kind: r.kinds.length ? r.kinds[0].kind : null };
+  };
+  window.__asked = [];
+  setInterval(() => {
+    const r = __bm.req;
+    if (!r || __bm.over || window.__lastSeq === __bm.seq) return;
+    window.__lastSeq = __bm.seq;
+    { const id = r.unit != null ? r.unit : (r.candidates || [])[0]; const u = (r.units || []).find((x) => x.id === id); window.__asked.push(r.kind + ":" + (u ? u.team : "?")); }
+    send(POLICY(r));
+  }, 40);
+})()`;
+(async () => {
+  const b = await chromium.launch({ args: ["--disable-features=WebRtcHideLocalIpsWithMdns"] });
+  const lab = async (name) => {
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+    const p = await ctx.newPage();
+    await ctx.addInitScript((n) => { let k = n; crypto.getRandomValues = (a) => { for (let i = 0; i < a.length; i++) { k = (Math.imul(k, 1664525) + 1013904223) >>> 0; a[i] = k; } return a; }; }, name === "Dana" ? 12345 : 67890);
+    p.on("pageerror", (e) => errs.push(name + ": " + e));
+    await p.goto(base + "/index.html");
+    await p.waitForFunction(() => window.crossOriginIsolated && window.__online && typeof lab !== "undefined" && lab.units && lab.units.length && lab.teams.length, null, { timeout: 90000 });
+    await p.evaluate((n) => { const e = document.getElementById("user-name"); e.value = n; e.dispatchEvent(new Event("change")); }, name);
+    return { ctx, p, name };
+  };
+  const A = await lab("Dana"), B = await lab("Sam");
+  const ro = (p) => p.waitForFunction(() => [...document.querySelectorAll("textarea")].some((t) => t.readOnly && t.value.startsWith("BR")), null, { timeout: 30000 }).then(() => p.evaluate(() => [...document.querySelectorAll("textarea")].find((t) => t.readOnly && t.value.startsWith("BR")).value));
+  const btn = (p, text) => p.getByRole("button", { name: text, exact: true }).click();
+
+  // ---- connect: host code -> guest, reply -> host
+  await A.p.click("#online-btn"); await btn(A.p, "Host a game");
+  const code = await ro(A.p);
+  await B.p.click("#online-btn"); await btn(B.p, "Join a game");
+  await B.p.locator("textarea:not([readonly])").first().fill(code); await btn(B.p, "Make reply code");
+  const reply = await ro(B.p);
+  await A.p.locator("textarea:not([readonly])").first().fill(reply); await btn(A.p, "Connect");
+  for (const x of [A, B]) await x.p.waitForFunction(() => window.__online.on, null, { timeout: 40000 });
+  console.log("CONNECTED");
+
+  // ---- the shared Units tab: each fills their own team; the other's shows, locked, under their name
+  await A.p.evaluate(() => { lab.teams[0].units = []; addUnits(lab.teams[0], ["Atlas AS7-K.mtf", "Griffin GRF-1N.mtf"]); });
+  await B.p.evaluate(() => { lab.teams[1].units = []; addUnits(lab.teams[1], ["Awesome AWS-8Q.mtf", "Hunchback HBK-4G.mtf"]); });
+  for (const x of [A, B]) {
+    await x.p.waitForFunction(() => lab.teams.length === 2 && lab.teams[0].units.length === 2 && lab.teams[1].units.length === 2, null, { timeout: 30000 }).catch(async () => {
+      console.log(x.name + " STATE " + JSON.stringify(await x.p.evaluate(() => ({ teams: lab.teams.map((t) => [t.name, t.units.length]), on: __online.on, role: __online.role, peer: __online.peer && __online.peer.state }))));
+      throw new Error("the teams did not sync");
+    });
+    const st = await x.p.evaluate(() => ({ names: lab.teams.map((t) => t.name), inert: [0, 1].map((i) => document.getElementById("wt-" + i).closest(".win.team").inert), bots: lab.teams.map((t) => t.bot) }));
+    console.log(x.name + " sees " + JSON.stringify(st));
+    if (st.names.join() !== "Dana,Sam") fail(x.name + ": team names are " + st.names);
+    const mine = x === A ? 0 : 1;
+    if (st.inert[mine] || !st.inert[1 - mine]) fail(x.name + ": the locks are wrong " + st.inert);
+    if (st.bots.join() !== "human,human") fail(x.name + ": bots are " + st.bots);
+  }
+
+  // ---- Ready on both sides (each click opens the play page), then the game
+  const [pa] = await Promise.all([A.ctx.waitForEvent("page"), A.p.click("#online-btn")]);
+  const [pb] = await Promise.all([B.ctx.waitForEvent("page"), B.p.click("#online-btn")]);
+  for (const [p, n] of [[pa, "Dana"], [pb, "Sam"]]) p.on("pageerror", (e) => errs.push(n + " play: " + e));
+  for (const p of [pa, pb]) await p.waitForFunction(() => typeof window.startOnline === "function", null, { timeout: 60000 });
+  for (const p of [pa, pb]) await p.waitForFunction(() => window.__bm && window.__bm.setup, null, { timeout: 60000 });
+  console.log("STARTED");
+  for (const p of [pa, pb]) await p.evaluate(AUTO);
+  const dump = async () => { for (const [p, n] of [[pa, "Dana"], [pb, "Sam"]]) console.log(n + " STUCK " + JSON.stringify(await p.evaluate(() => ({ seq: __bm.seq, req: __bm.req && __bm.req.kind, phase: __bm.phaseText, log: __bm.log.length, last: __bm.log.slice(-2), asked: window.__asked.length, state: window.opener && window.opener.__online.peer.state, q: window.opener.__online.peer.gameQ.length, got: window.opener.__online.peer.gotGame, sent: window.opener.__online.peer.outbox.length })))); };
+  await Promise.all([pa, pb].map((p) => p.waitForFunction(() => window.__bm.over, null, { timeout: 420000, polling: 500 }))).catch(async (e) => { await dump(); throw e; });
+  const ends = [];
+  for (const p of [pa, pb]) ends.push(await p.evaluate(() => ({ log: __bm.log, units: JSON.stringify(__bm.units), asked: window.__asked })));
+  console.log("LOG LINES " + ends[0].log.length + " / " + ends[1].log.length + "; asked here " + ends[0].asked.length + " / " + ends[1].asked.length);
+  if (!ends[0].log.length) fail("no log");
+  if (JSON.stringify(ends[0].log) !== JSON.stringify(ends[1].log)) fail("the two battle logs differ");
+  if (ends[0].units !== ends[1].units) fail("the final units differ");
+  // each page was asked about its OWN team only (the other team's questions came over the connection)
+  if (!ends[0].asked.length || !ends[1].asked.length) fail("one player was never asked anything");
+  if (ends[0].asked.some((x) => !x.endsWith(":Dana"))) fail("Dana's page was asked about another team: " + ends[0].asked.filter((x) => !x.endsWith(":Dana")).slice(0, 3));
+  if (ends[1].asked.some((x) => !x.endsWith(":Sam"))) fail("Sam's page was asked about another team: " + ends[1].asked.filter((x) => !x.endsWith(":Sam")).slice(0, 3));
+  for (const x of [A, B]) {
+    await x.p.waitForFunction(() => !window.__online.started, null, { timeout: 20000 }).catch(() => fail(x.name + ": the lobby still says in a game"));
+  }
+  if (errs.length) fail("page errors:\n" + errs.join("\n"));
+  await b.close();
+  console.log(process.exitCode ? "FAILED" : "ONLINE OK");
+})().catch((e) => { console.log("CRASH " + (e && e.stack || e)); process.exit(1); });
+"""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rebuild", action="store_true")
+    a = ap.parse_args()
+    if not shutil.which("node"):
+        print("SKIPPED: no node"); return 77
+    if a.rebuild or not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
+        subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")])
+    handler = lambda *args, **kw: Isolated(*args, directory=WEB, **kw)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    d = tempfile.mkdtemp()
+    js = os.path.join(d, "online.js"); open(js, "w").write(NODE)
+    node_path = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
+    if not os.path.isdir(os.path.join(node_path, "playwright")):
+        print("SKIPPED: no global Playwright for node"); return 77
+    env = {**os.environ, "NODE_PATH": node_path}
+    r = subprocess.run(["node", js, base], capture_output=True, text=True, env=env, timeout=1500)
+    sys.stdout.write(r.stdout); sys.stderr.write(r.stderr[-2000:])
+    if "Cannot find module 'playwright'" in r.stderr:
+        print("SKIPPED: no Playwright for node"); return 77
+    ok = r.returncode == 0 and "ONLINE OK" in r.stdout
+    print("PASS" if ok else "FAIL")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
