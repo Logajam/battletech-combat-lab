@@ -1,0 +1,15 @@
+name = "battlerom-relay"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomDO"
+
+# the free plan needs the SQLite kind of Durable Object
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDO"]
+
+# To serve it from your own name (for example play.battlerom.com, a name in a domain that is on Cloudflare), add:
+# routes = [{ pattern = "play.battlerom.com", custom_domain = true }]

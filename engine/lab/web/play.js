@@ -98,8 +98,24 @@ function saveToFile() {
 // (`remoteWait`). The engine is deterministic, so the two battles stay the same (engine/core/src/seat_link.rs tests that idea).
 const ONL = (() => { try { return new URLSearchParams(location.search).get("online") && window.opener && window.opener.__online && window.opener.__online.peer ? window.opener.__online : null; } catch (e) { return null; } })();
 let REMOTE_APPLY = false;   // true while the other player's answers are being put into this machine's battle: they are not sent back
-async function api(name, body) {
-  if (ONL && name === "play_query" && !REMOTE_APPLY && !(body.query && body.query.q === "history")) ONL.peer.sendGame({ q: body.query });
+// Online, my queries and my answer go through ONE line: each is given to the engine only when the one before has finished, and each is sent to the
+// other machine only if the engine took it, in that order. (The browser engine refuses a query while another is being answered, so two quick taps
+// used to run on the other machine but not on this one: the two battles then differed.)
+let ENGINE_LINE = Promise.resolve();
+function api(name, body) {
+  if (ONL && !REMOTE_APPLY && (name === "play_answer" || (name === "play_query" && !(body.query && body.query.q === "history")))) {
+    const run = async () => {
+      const r = await api1(name, body);
+      if (!(r && r.error)) ONL.peer.sendGame(name === "play_answer" ? { a: body.answer } : { q: body.query });
+      return r;
+    };
+    const p = ENGINE_LINE.then(run, run);
+    ENGINE_LINE = p.catch(() => {});
+    return p;
+  }
+  return api1(name, body);
+}
+async function api1(name, body) {
   if (name === "play_query" && SAVE.setup && !(body.query && body.query.q === "history")) { SAVE.events.push({ query: body.query }); }   // the REC layer's look at the record is not part of the game
   if (window.LAB_WASM) return window.LAB_WASM.api(name, { game: GAME, ...body });   // the browser build (engine/wasm): this page plays the battle
   const r = await fetch("api/" + name, { method: "POST", body: JSON.stringify({ game: GAME, ...body }) });
@@ -1019,7 +1035,7 @@ async function send(answer) {
   S.req = null; S.decl = null; S.pv = null; S.fire = null; S.phys = null; ask(""); redraw();
   if (SAVE.setup) SAVE.events.push({ answer });
   const r = await api("play_answer", { seq, answer });
-  if (r.error) { toast(r.error); if (SAVE.setup) SAVE.events.pop(); } else { saveSoon(); if (ONL) ONL.peer.sendGame({ a: answer }); }
+  if (r.error) { toast(r.error); if (SAVE.setup) SAVE.events.pop(); } else saveSoon();
   loop();
 }
 async function loop() {
@@ -1032,6 +1048,25 @@ async function loop() {
     if (p.seq === S.seq && S.req) { await new Promise((r) => setTimeout(r, 300)); continue; }
     S.seq = p.seq; take(p.request); return;
   }
+}
+// ARE THE TWO BATTLES THE SAME? Each machine sends a fingerprint of every question it is asked (its kind, unit and every unit's state); the other
+// compares it with its own for the same question number. A difference is shown at once, with what each side saw, instead of both sides waiting for
+// each other forever.
+const FP = { mine: new Map(), theirs: new Map() };
+const hash32 = (str) => { let h = 5381; for (let i = 0; i < str.length; i++) h = (((h << 5) + h) + str.charCodeAt(i)) | 0; return h >>> 0; };
+function syncCheck(r) {
+  const mine = { seq: S.seq, fp: hash32(JSON.stringify([r.kind, r.unit, r.candidates, r.units])), kind: r.kind, unit: r.unit === undefined ? null : r.unit, log: (r.log || []).length };
+  FP.mine.set(S.seq, mine);
+  ONL.peer.send({ t: "fp", ...mine });
+  fpCompare(S.seq);
+}
+function fpCompare(seq) {
+  const a = FP.mine.get(seq), b = FP.theirs.get(seq);
+  if (!a || !b || a.fp === b.fp) return;
+  window.__desync = { seq, mine: a, theirs: b };
+  console.error("OUT OF STEP", window.__desync);
+  setPhase(`OUT OF STEP at question ${seq}`);
+  ask(`<h3>The two games have drifted apart</h3><div class="msg">At question ${seq} this machine was asked <b>${esc(a.kind)}</b> (unit ${a.unit}); the other machine was asked <b>${esc(b.kind)}</b> (unit ${b.unit}). Use Menu, Save game to a file, and send the file with a note of what you did just before.</div>`);
 }
 // the team a question is about: its unit's, or (the move order) its first candidate's
 function reqTeam(r) { const id = r.unit != null ? r.unit : (r.candidates || [])[0]; const u = (r.units || []).find((x) => x.id === id); return u ? u.team : null; }
@@ -1052,6 +1087,7 @@ async function remoteWait(r) {
 }
 const HANDLERS = {};
 function take(r) {
+  if (ONL) syncCheck(r);
   const rem = !!(ONL && reqTeam(r) !== S.myTeam);   // a question about the other player's team: shown read-only while their answer comes over the connection
   if (typeof TT !== "undefined") TT.refreshIfStale();
   if (SAVE.setup) {
@@ -2315,7 +2351,7 @@ function onlineBoot() {
   if (!ONL) { setPhase("No online game"); ask('<h3>No online game</h3><div class="msg">An online game is started from the Combat Lab\'s Units tab (Play online) and this page must stay open beside that tab: it keeps the connection.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
   setPhase("Online: waiting for both players to press Ready");
   ask(`<h3>Online game</h3><div class="msg">Waiting for you and <b>${esc(ONL.peerName || "the other player")}</b> to press Ready in the Combat Lab tab. Keep that tab open: it holds the connection.</div>`);
-  ONL.peer.on((m) => { if (m.t === "state") { drawMenu(); if (!S.over && GAME) setPhase(S.phaseText.replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); } });
+  ONL.peer.on((m) => { if (m.t === "fp") { FP.theirs.set(m.seq, m); fpCompare(m.seq); return; } if (m.t === "state") { drawMenu(); if (!S.over && GAME) setPhase(S.phaseText.replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); } });
   window.startOnline = async (setup, seed, myTeam) => {
     S.setup = setup; S.myTeam = myTeam; setPhase("Starting the battle...");
     const r = await api("play_start", { setup, seed });
