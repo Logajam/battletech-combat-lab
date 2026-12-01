@@ -175,7 +175,7 @@ const BV_VARIABLE_SIZE_FRAGMENTS: [&str; 19] = ["HATCHET", "SWORD", "MACE", "LAN
     "NULLSIGNATURE", "VOIDSIGNATURE", "CHAMELEON", "HYPERLASER"];
 
 fn variable_size(canonical_name: &str) -> bool {
-    let n = canonical_name.replace(' ', "").replace('-', "").to_uppercase();
+    let n = canonical_name.replace([' ', '-'], "").to_uppercase();
     let fragments: &[&str] = if bv_reading() { &BV_VARIABLE_SIZE_FRAGMENTS } else { &VARIABLE_SIZE_FRAGMENTS };
     fragments.iter().any(|f| n.contains(f)) && !n.contains("BLUESHIELD")
 }
@@ -405,7 +405,7 @@ pub fn build_crit_list(
                 }
             }
             let actual_slots = group.len() as i64;
-            let explosion_damage = if entry.category().as_deref() == Some("ammo") && entry.flag("explosive") && entry.get("explosion_damage").map_or(true, |v| v.is_null()) {
+            let explosion_damage = if entry.category().as_deref() == Some("ammo") && entry.flag("explosive") && entry.get("explosion_damage").is_none_or(|v| v.is_null()) {
                 Some(20)
             } else {
                 entry.opt_i64("explosion_damage")
@@ -638,7 +638,7 @@ fn parse_mtf_as_python(db: &EquipmentDb, text: &str, out: &mut String) -> Result
             break;
         }
     }
-    let mut chassis = bare_names.get(0).cloned().unwrap_or_default();
+    let mut chassis = bare_names.first().cloned().unwrap_or_default();
     let mut model = bare_names.get(1).cloned().unwrap_or_default();
 
     let mut mass: Option<i64> = None;
@@ -665,7 +665,7 @@ fn parse_mtf_as_python(db: &EquipmentDb, text: &str, out: &mut String) -> Result
             let loc_name = line[..line.len() - 1].to_string();
             let mut slots = Vec::new();
             i += 1;
-            while i < n && py_strip(&raw_lines[i]) != "" {
+            while i < n && !py_strip(&raw_lines[i]).is_empty() {
                 slots.push(py_strip(&raw_lines[i]).to_string());
                 i += 1;
             }

@@ -78,7 +78,7 @@ fn resolve_hit_location_once(b: &mut Battle, u: UnitId, loc_roll: i64, facing: &
 
 pub fn head_gone_torso_cockpit(b: &Battle, u: UnitId) -> bool {
     let m = &b.units[u];
-    m.locations.get("Head").map_or(false, |h| h.destroyed) && m.cockpit_type.as_deref().unwrap_or("").to_uppercase().contains("TORSO")
+    m.locations.get("Head").is_some_and(|h| h.destroyed) && m.cockpit_type.as_deref().unwrap_or("").to_uppercase().contains("TORSO")
 }
 
 /// The location a 2D6 hit-location roll strikes (a torso-mounted cockpit's destroyed head: re-rolled, p.203).

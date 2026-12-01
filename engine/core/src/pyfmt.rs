@@ -386,79 +386,6 @@ pub fn py_fmt_g(x: f64) -> String {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn rounding_is_half_to_even() {
-        assert_eq!(py_round(0.5), 0);
-        assert_eq!(py_round(1.5), 2);
-        assert_eq!(py_round(2.5), 2);
-        assert_eq!(py_round(-0.5), 0);
-        assert_eq!(py_round(-1.5), -2);
-        assert_eq!(py_round(2.4999), 2);
-        assert_eq!(py_round(-2.6), -3);
-    }
-
-    #[test]
-    fn floor_division_and_modulo_follow_python() {
-        assert_eq!(py_floordiv(-7, 2), -4);
-        assert_eq!(py_floordiv(7, -2), -4);
-        assert_eq!(py_floordiv(7, 2), 3);
-        assert_eq!(py_mod(-7, 2), 1);
-        assert_eq!(py_mod(7, -2), -1);
-    }
-
-    #[test]
-    fn float_text_matches_python() {
-        assert_eq!(py_float_str(1.0), "1.0");
-        assert_eq!(py_float_str(0.1), "0.1");
-        assert_eq!(py_float_str(1e-5), "1e-05");
-        assert_eq!(py_float_str(0.0001), "0.0001");
-        assert_eq!(py_float_str(1e16), "1e+16");
-        assert_eq!(py_float_str(123456789012345.0), "123456789012345.0");
-        assert_eq!(py_float_str(1.5e-7), "1.5e-07");
-        assert_eq!(py_float_str(-2.5), "-2.5");
-        assert_eq!(py_float_str(5.347222222222222), "5.347222222222222");
-        assert_eq!(py_float_str(100.0), "100.0");
-        assert_eq!(py_float_str(1e22), "1e+22");
-    }
-
-    #[test]
-    fn g_format_matches_python() {
-        assert_eq!(py_fmt_g(5.0), "5");
-        assert_eq!(py_fmt_g(7.5), "7.5");
-        assert_eq!(py_fmt_g(0.1), "0.1");
-        assert_eq!(py_fmt_g(123456.0), "123456");
-        assert_eq!(py_fmt_g(1234567.0), "1.23457e+06");
-        assert_eq!(py_fmt_g(0.0001), "0.0001");
-        assert_eq!(py_fmt_g(0.00001), "1e-05");
-        assert_eq!(py_fmt_g(3.14159265), "3.14159");
-        assert_eq!(py_fmt_g(-2.5), "-2.5");
-        assert_eq!(py_fmt_g(100.0), "100");
-    }
-
-    #[test]
-    fn num_arithmetic_keeps_python_types() {
-        assert_eq!((Num::I(5) - Num::I(2)).py_str(), "3");
-        assert_eq!((Num::I(5) - Num::F(2.0)).py_str(), "3.0");
-        assert_eq!(Num::I(5).div(Num::I(2)).py_str(), "2.5");
-        assert_eq!(Num::I(7).floordiv(Num::I(2)).py_str(), "3");
-        assert_eq!(py_max(Num::I(0), Num::F(0.0)).py_str(), "0");
-        assert_eq!(py_min(Num::F(2.0), Num::I(2)).py_str(), "2.0");
-    }
-
-    #[test]
-    fn int_parsing() {
-        assert_eq!(py_int(" 12 "), Ok(12));
-        assert_eq!(py_int("-3"), Ok(-3));
-        assert_eq!(py_int("1_0"), Ok(10));
-        assert!(py_int("1.5").is_err());
-        assert_eq!(py_int("x").unwrap_err(), "invalid literal for int() with base 10: 'x'");
-    }
-}
-
 /// Python's `f"{x:.{n}f}"`: the exact binary value rounded half to even (Rust's own formatter breaks exact ties the
 /// other way: 3.375 prints 3.37 there, 3.38 in Python).
 pub fn fixed(x: f64, n: usize) -> String {
@@ -516,4 +443,79 @@ impl std::fmt::Display for Fx {
 /// Python's round(x, n) for n > 0: the exact binary value rounded half to even at n decimals.
 pub fn py_round_n(x: f64, n: usize) -> f64 {
     fixed(x, n).parse().unwrap()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rounding_is_half_to_even() {
+        assert_eq!(py_round(0.5), 0);
+        assert_eq!(py_round(1.5), 2);
+        assert_eq!(py_round(2.5), 2);
+        assert_eq!(py_round(-0.5), 0);
+        assert_eq!(py_round(-1.5), -2);
+        assert_eq!(py_round(2.4999), 2);
+        assert_eq!(py_round(-2.6), -3);
+    }
+
+    #[test]
+    fn floor_division_and_modulo_follow_python() {
+        assert_eq!(py_floordiv(-7, 2), -4);
+        assert_eq!(py_floordiv(7, -2), -4);
+        assert_eq!(py_floordiv(7, 2), 3);
+        assert_eq!(py_mod(-7, 2), 1);
+        assert_eq!(py_mod(7, -2), -1);
+    }
+
+    #[test]
+    fn float_text_matches_python() {
+        assert_eq!(py_float_str(1.0), "1.0");
+        assert_eq!(py_float_str(0.1), "0.1");
+        assert_eq!(py_float_str(1e-5), "1e-05");
+        assert_eq!(py_float_str(0.0001), "0.0001");
+        assert_eq!(py_float_str(1e16), "1e+16");
+        assert_eq!(py_float_str(123456789012345.0), "123456789012345.0");
+        assert_eq!(py_float_str(1.5e-7), "1.5e-07");
+        assert_eq!(py_float_str(-2.5), "-2.5");
+        assert_eq!(py_float_str(5.347222222222222), "5.347222222222222");
+        assert_eq!(py_float_str(100.0), "100.0");
+        assert_eq!(py_float_str(1e22), "1e+22");
+    }
+
+    // 3.14159265 is a number to format, not the constant pi (clippy::approx_constant is a false alarm here)
+    #[allow(clippy::approx_constant)]
+    #[test]
+    fn g_format_matches_python() {
+        assert_eq!(py_fmt_g(5.0), "5");
+        assert_eq!(py_fmt_g(7.5), "7.5");
+        assert_eq!(py_fmt_g(0.1), "0.1");
+        assert_eq!(py_fmt_g(123456.0), "123456");
+        assert_eq!(py_fmt_g(1234567.0), "1.23457e+06");
+        assert_eq!(py_fmt_g(0.0001), "0.0001");
+        assert_eq!(py_fmt_g(0.00001), "1e-05");
+        assert_eq!(py_fmt_g(3.14159265), "3.14159");
+        assert_eq!(py_fmt_g(-2.5), "-2.5");
+        assert_eq!(py_fmt_g(100.0), "100");
+    }
+
+    #[test]
+    fn num_arithmetic_keeps_python_types() {
+        assert_eq!((Num::I(5) - Num::I(2)).py_str(), "3");
+        assert_eq!((Num::I(5) - Num::F(2.0)).py_str(), "3.0");
+        assert_eq!(Num::I(5).div(Num::I(2)).py_str(), "2.5");
+        assert_eq!(Num::I(7).floordiv(Num::I(2)).py_str(), "3");
+        assert_eq!(py_max(Num::I(0), Num::F(0.0)).py_str(), "0");
+        assert_eq!(py_min(Num::F(2.0), Num::I(2)).py_str(), "2.0");
+    }
+
+    #[test]
+    fn int_parsing() {
+        assert_eq!(py_int(" 12 "), Ok(12));
+        assert_eq!(py_int("-3"), Ok(-3));
+        assert_eq!(py_int("1_0"), Ok(10));
+        assert!(py_int("1.5").is_err());
+        assert_eq!(py_int("x").unwrap_err(), "invalid literal for int() with base 10: 'x'");
+    }
 }

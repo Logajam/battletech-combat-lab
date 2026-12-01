@@ -191,7 +191,7 @@ pub fn zone_entry_band(b: &Battle, boxes: &[bool; 9], depth: i64) -> Vec<String>
         for label in band(b, edge, depth) {
             // the place along the edge: the column on the north / south edge, the row on the east / west edge
             let along: i64 = if edge == "N" || edge == "S" { label[0..2].parse().unwrap_or(1) } else { label[2..4].parse().unwrap_or(1) };
-            let inside = match part { 1 => along * 2 <= len + 1, 2 => along * 2 >= len + 1, _ => true };
+            let inside = match part { 1 => along * 2 <= len + 1, 2 => along * 2 > len, _ => true };
             if inside && seen.insert(label.clone()) {
                 out.push(label);
             }

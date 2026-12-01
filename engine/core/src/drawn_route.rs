@@ -20,11 +20,11 @@ use std::collections::BTreeMap;
 use crate::battle::{Battle, UnitId};
 use crate::fasthash::HashSet;
 use crate::hex_geometry::{self, State};
-use crate::mech_state::{compute_running_mp, compute_walk_mp, ground_level_limited, is_superheavy};
+use crate::mech_state::{compute_running_mp, compute_walk_mp};
 use crate::pathfinder::{build_movement_table, Hex, MovementTable};
 use crate::ranged_combat::{blocked_set, Pick};
 use crate::step_walk::{steps_of_path, Step, WalkState, Walker};
-use crate::terrain_rules::{max_level_change, GroundLimit};
+use crate::terrain_rules::GroundLimit;
 
 /// A route as the DP gives it: (step name, state after, MP spent so far).
 pub type Path = Vec<(&'static str, State, i64)>;
@@ -56,10 +56,6 @@ impl UnitWalk {
     /// The walker for this unit's move (the same limits `ranged_combat::path_to` searches with).
     pub fn walker<'a>(&'a self, b: &'a Battle) -> Walker<'a> {
         Walker { board: &b.board, blocked: &self.blocked, level_limit: self.level_limit, budget: self.run, backward_mp: if self.walk > 0 { Some(self.walk) } else { None } }
-    }
-
-    fn table(&self, b: &Battle, x: i64, y: i64, facing: i64, budget: i64) -> Option<MovementTable> {
-        self.table_back(b, x, y, facing, budget, 0)
     }
 
     /// The table for a leg that may back up (Core p.51: backward steps use walking points only, so the leg's backward steps stop at the

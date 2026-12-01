@@ -94,7 +94,7 @@ pub fn hex_distance(a: Hex, b: Hex) -> i64 {
     if s > m {
         m = s;
     }
-    py_round(m) as i64
+    py_round(m)
 }
 
 fn cube_round(q: f64, r: f64, s: f64) -> (i64, i64, i64) {
@@ -254,7 +254,7 @@ pub fn woods_density(info: &HexInfo) -> Option<String> {
     None
 }
 
-fn hex_info<'a>(board: &'a Board, h: Hex) -> Option<&'a HexInfo> {
+fn hex_info(board: &Board, h: Hex) -> Option<&HexInfo> {
     board.info_xy(h.0, h.1)
 }
 
@@ -381,7 +381,7 @@ fn evaluate(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_height: 
         Walked { steps, blocked_at, modifier: woods + fields.div_euclid(FIELDS_PER_POINT) + cover, cover }
     };
 
-    let walked: Vec<Walked> = sides.iter().map(|h| walk(h)).collect();
+    let walked: Vec<Walked> = sides.iter().map(walk).collect();
     // The target's choice: a blocked line if it can, else the higher modifier (max keeps the first of equals).
     let mut best = 0usize;
     for k in 1..walked.len() {

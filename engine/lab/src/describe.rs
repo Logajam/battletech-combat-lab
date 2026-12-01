@@ -28,7 +28,7 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
         if l.len() > 8 && l[..8].eq_ignore_ascii_case("weapons:") {
             for w in lines.by_ref().take_while(|w| !w.trim().is_empty()) {
                 let n = w.split(',').next().unwrap_or("").trim();
-                let n = n.trim_start_matches(|c: char| c.is_ascii_digit()).trim().trim_start_matches(|c: char| c == 'x').trim();
+                let n = n.trim_start_matches(|c: char| c.is_ascii_digit()).trim().trim_start_matches('x').trim();
                 if !n.is_empty() { *weapons.entry(n.to_string()).or_insert(0) += 1; }
             }
             break;

@@ -212,7 +212,7 @@ impl Unit {
     /// {state key: candidate} for each of `states` against `foe` standing at foe_state - None without line of sight.
     fn rows(&mut self, b: &mut Battle, foe: UnitId, foe_state: &State5, states: &[Opt]) -> &HashMap<Key5, Option<Candidate>> {
         let memo_key = (foe, foe_state.clone());
-        let missing: Vec<Opt> = states.iter().filter(|o| !self.rows.get(&memo_key).map_or(false, |m| m.contains_key(&key_of(o)))).cloned().collect();
+        let missing: Vec<Opt> = states.iter().filter(|o| !self.rows.get(&memo_key).is_some_and(|m| m.contains_key(&key_of(o)))).cloned().collect();
         if !missing.is_empty() {
             let id = self.id;
             let ev = self.evals.entry(foe).or_insert_with(|| MoveEvaluator::new(b, id, foe));
@@ -316,7 +316,7 @@ fn proposals_for(b: &mut Battle, units: &mut [Unit], unit: usize, opposing: &[us
     }
     let mut rows: Vec<Row> = vec![];
     if !entries.is_empty() && prepared.len() > 1 {
-        if !objectives.contains_key(&unit) {
+        objectives.entry(unit).or_insert_with(|| {
             let others: &[usize] = if asking.contains(&unit) { opposing } else { asking };
             let mut foes = Vec::new();
             for f in others {
@@ -324,9 +324,9 @@ fn proposals_for(b: &mut Battle, units: &mut [Unit], unit: usize, opposing: &[us
                     foes.push(units[*f].id);
                 }
             }
-            let o = objective_for(b, units[unit].id, &foes);
-            objectives.insert(unit, o);
-        }
+            
+            objective_for(b, units[unit].id, &foes)
+        });
         let objective = objectives[&unit].clone();
         let start = move_select::search_start(b, units[unit].id, &prepared);
         let starts = b.cfg.i("MOVEMENT_SEARCH_STARTS") as usize;
@@ -347,7 +347,7 @@ fn proposals_for(b: &mut Battle, units: &mut [Unit], unit: usize, opposing: &[us
             for f in opposing {
                 let p = xy(&units[*f].state.0);
                 let d = hex_distance(here, p);
-                if target.map_or(true, |(_, bd)| d < bd) {
+                if target.is_none_or(|(_, bd)| d < bd) {
                     target = Some((p, d));
                 }
             }
@@ -359,7 +359,7 @@ fn proposals_for(b: &mut Battle, units: &mut [Unit], unit: usize, opposing: &[us
     }
     let mut best_by_hex: crate::fasthash::IndexMap<String, (f64, Opt)> = crate::fasthash::IndexMap::default();
     for (score, o, _) in rows {
-        let better = best_by_hex.get(&o.label).map_or(true, |(s, _)| score > *s);
+        let better = best_by_hex.get(&o.label).is_none_or(|(s, _)| score > *s);
         if better {
             best_by_hex.insert(o.label.clone(), (score, o));
         }
@@ -404,7 +404,7 @@ fn half_round(b: &mut Battle, units: &mut [Unit], movers: &[usize], opposing: &[
         if let Some((score, o)) = placed.get(u) {
             units[*u].tried.insert(o.label.clone());
             units[*u].state = state_of(o);
-            if units[*u].best.as_ref().map_or(true, |(s, _)| *score > *s) {
+            if units[*u].best.as_ref().is_none_or(|(s, _)| *score > *s) {
                 units[*u].best = Some((*score, units[*u].state.clone()));
             }
         }
@@ -508,7 +508,7 @@ pub fn foe_for(b: &mut Battle, mover: UnitId) -> Option<UnitId> {
         let threat = threat_of(b, mover, *f, &st, &hold_opt, &side);
         let dist = crate::forces::distance(b, mover, *f).unwrap_or(0);
         let rank = (-threat, dist, index);
-        if best.as_ref().map_or(true, |(r, _)| rank.partial_cmp(r) == Some(std::cmp::Ordering::Less)) {
+        if best.as_ref().is_none_or(|(r, _)| rank.partial_cmp(r) == Some(std::cmp::Ordering::Less)) {
             best = Some((rank, *f));
         }
     }
@@ -705,7 +705,7 @@ fn peak_at(b: &mut Battle, attacker: UnitId, target: UnitId, hex: (i64, i64)) ->
             }
             let (seen, m, d) = vision_at(b, s, hex)?;
             let dmg = if seen { table[m as usize][(d as usize).min(last)] } else { 0.0 };
-            if best.map_or(true, |x| dmg > x) {
+            if best.is_none_or(|x| dmg > x) {
                 best = Some(dmg);
             }
         }

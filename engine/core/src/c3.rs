@@ -385,7 +385,7 @@ pub fn best(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, bo
         }
         let Some((true, _)) = crate::spotting::sight(b, m, target) else { continue };
         let deg = degraded(b, m);
-        if found.map_or(true, |(fd, fdeg)| d < fd || (d == fd && fdeg && !deg)) {
+        if found.is_none_or(|(fd, fdeg)| d < fd || (d == fd && fdeg && !deg)) {
             found = Some((d, deg));
         }
     }

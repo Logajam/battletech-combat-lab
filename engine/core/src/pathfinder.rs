@@ -153,14 +153,14 @@ fn build_terrain_aware(
                 }
             }
             // 3. / 4. Turning (a tripod turns any number of hexsides for the same 1 MP, Core p.237)
-            if mp + 1 <= budget {
+            if mp < budget {
                 for new_facing in turn_targets(facing, level_limit) {
                     push(&mut buckets, mp + 1, (x, y, new_facing, last, used_back), fc);
                 }
             }
             // 5. Lateral shifts (tripod, quad: Core pp.236, 238): +1 MP, the facing kept; the two rear ones are backward moves
             if level_limit.lateral {
-                for (k, backward, step_name) in LATERAL_OFFSETS {
+                for (k, backward, _step_name) in LATERAL_OFFSETS {
                     let (lx, ly) = FACING_DELTAS[((facing + k).rem_euclid(6)) as usize];
                     let (tx, ty) = (x + lx, y + ly);
                     let limit = if backward { match backward_mp { Some(b) => b, None => continue } } else { budget };
@@ -356,7 +356,7 @@ fn build_terrain_psr(
                 }
             }
             // 3. / 4. Turning (mud: a PSR if running, p.124).
-            if mp + 1 <= budget {
+            if mp < budget {
                 let (a, r) = terrain_rules::turn_psrs(board.info_xy(x, y).unwrap());
                 for new_facing in turn_targets(facing, level_limit) {
                     push(

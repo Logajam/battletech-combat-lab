@@ -275,7 +275,7 @@ fn steps_say_what_they_are_and_the_record_can_be_read_while_parked() {
         if looked < 3 && p["request"]["kind"] == "movement" {
             let h = game.query(json!({"q": "history"}), Duration::from_secs(60));
             assert_eq!(h["history"]["partial"], json!(true));
-            assert!(h["history"]["steps"].as_array().unwrap().len() >= 1);
+            assert!(!h["history"]["steps"].as_array().unwrap().is_empty());
             looked += 1;
         }
         let seq = p["seq"].as_u64().unwrap();

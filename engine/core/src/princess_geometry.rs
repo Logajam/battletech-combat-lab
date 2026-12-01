@@ -127,7 +127,7 @@ impl ConvexBoardArea {
         let mut edges: [Option<HexLine>; 6] = [None; 6];
         for c in coords {
             for i in 0..6 {
-                if edges[i].map_or(true, |e| e.judge_point(*c) > 0) {
+                if edges[i].is_none_or(|e| e.judge_point(*c) > 0) {
                     edges[i] = Some(HexLine::new(*c, i as i64));
                 }
             }
@@ -136,7 +136,7 @@ impl ConvexBoardArea {
     }
 
     pub fn contains(&self, c: (i64, i64)) -> bool {
-        self.edges[0].is_some() && self.edges.iter().all(|e| e.map_or(false, |e| e.judge_point(c) <= 0))
+        self.edges[0].is_some() && self.edges.iter().all(|e| e.is_some_and(|e| e.judge_point(c) <= 0))
     }
 
     fn vertex(&self, i: usize) -> Option<(i64, i64)> {

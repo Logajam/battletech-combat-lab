@@ -317,7 +317,7 @@ fn main() {
     let writer = stream.as_ref().map(|p| std::sync::Mutex::new(std::fs::OpenOptions::new().create(true).append(true).open(p).expect("--stream FILE")));
     // --events-out FILE: with --events, each battle's events are appended to FILE the moment it ends, {"sim","seed","events_version","events"}
     let events_out = arg(&args, "--events-out").map(|p| std::sync::Mutex::new(std::fs::OpenOptions::new().create(true).append(true).open(p).expect("--events-out FILE")));
-    let sims: Vec<u64> = (1..=battles).filter(|s| only.as_ref().map_or(true, |o| o.contains(s))).filter(|s| !done.contains_key(s)).collect();
+    let sims: Vec<u64> = (1..=battles).filter(|s| only.as_ref().is_none_or(|o| o.contains(s))).filter(|s| !done.contains_key(s)).collect();
     let runs: Vec<(u64, Value, Vec<String>)> = sims
         .into_par_iter()
         .map(|sim| {

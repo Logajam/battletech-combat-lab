@@ -224,7 +224,7 @@ impl Doctrine {
             if b.units[f].moved_this_turn {
                 set_friends.push((fxy, envelope(b, f).effective));
             }
-            if mover_xy.map_or(true, |m| same_side(b, m, fxy)) {
+            if mover_xy.is_none_or(|m| same_side(b, m, fxy)) {
                 cols.push(cols_rows(fxy));
             }
         }

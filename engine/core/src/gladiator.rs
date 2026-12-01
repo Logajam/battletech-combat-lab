@@ -131,7 +131,7 @@ fn choose_declaration_with(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner,
                 }
             };
             let total = picked.1 + plan.value;
-            if best.as_ref().map_or(true, |x| total > x.0 + 1e-12) {
+            if best.as_ref().is_none_or(|x| total > x.0 + 1e-12) {
                 best = Some((total, picked, key.clone(), action.clone(), plan, held));
             }
         }

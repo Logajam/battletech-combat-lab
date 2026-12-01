@@ -421,7 +421,7 @@ impl AttentionMemo {
 
 fn memo_check() -> bool {
     static CHECK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *CHECK.get_or_init(|| std::env::var("BTSIM_HYDRA_MEMO_CHECK").map_or(false, |v| v == "1"))
+    *CHECK.get_or_init(|| std::env::var("BTSIM_HYDRA_MEMO_CHECK").is_ok_and(|v| v == "1"))
 }
 
 /// The Oracle's expected damage of enemy `e` on friend `f` this turn, both where they stand (see `elsewhere_of`).
@@ -866,7 +866,7 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
                 for (i, lines, elsewhere) in scored_short {
                     let (g, _, c) = weigh_lines(&tables, &lines, &elsewhere, my_price, i);
                     let sc = rate(g, c, risks[i]);
-                    if best.map_or(true, |(bs, _, _)| sc > bs) {
+                    if best.is_none_or(|(bs, _, _)| sc > bs) {
                         best = Some((sc, i, None));
                         best_lines = Some((lines, elsewhere));
                     }
@@ -905,14 +905,14 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
             for c in ev2.evaluate(b, &o.label, o.facing_compass, o.fc, o.mode, o.mp_spent, &prepared2, true) {
                 let (hits_me, hits_it) = (c.dealt * my_exp[side_ix(c.side_on_defender)], c.received * rival_exp[side_ix(c.side_on_mover)]);
                 let v = my_price * hits_me - p_r * hits_it;
-                if answer.map_or(true, |(a, _)| v > a) {
+                if answer.is_none_or(|(a, _)| v > a) {
                     answer = Some((v, (hits_it, hits_me)));
                 }
             }
             let instead = Some((rival, answer.map_or((0.0, 0.0), |(_, x)| x)));
             let (g, _, c) = weigh(i, instead);
             let s = rate(g, c, risks[i]);
-            if best.map_or(true, |(bs, _, _)| s > bs) {
+            if best.is_none_or(|(bs, _, _)| s > bs) {
                 best = Some((s, i, instead));
             }
         }
@@ -925,7 +925,7 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
     if entry_edge.is_none() && !(b.cfg.has("HYDRA_MOVEMENT_ATTACKS") && !b.cfg.b("HYDRA_MOVEMENT_ATTACKS")) {
         let normal = best.map(|(s, _, _)| s);
         if let Some((sc, pick, note)) = movement_attack(b, mover, &mut me, standup_mp, &tables, my_price, &my_exp, d0, r0) {
-            if normal.map_or(true, |ns| sc > ns) {
+            if normal.is_none_or(|ns| sc > ns) {
                 return (Some(pick), format!("Hydra: {} - rate {:.3} beats {}", note, sc, normal.map_or("nothing".to_string(), |ns| format!("{:.3}", ns))));
             }
         }
@@ -953,7 +953,7 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
                             continue;
                         }
                         let (r, d) = (rate(0.0, cost[i], risks[i]), near(i));
-                        if hold.map_or(true, |(hr, hd, _)| r > hr + 1e-12 || ((r - hr).abs() <= 1e-12 && d < hd)) {
+                        if hold.is_none_or(|(hr, hd, _)| r > hr + 1e-12 || ((r - hr).abs() <= 1e-12 && d < hd)) {
                             hold = Some((r, d, i));
                         }
                     }
@@ -998,7 +998,7 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
     for i in 0..n {
         let o = &prepared[i];
         let v = -(hex_distance(o.hex_xy(), goal_xy) as f64) - cost[i] - my_price * me.psr_for_opt(b, o) + 0.01 * o.tmm as f64;
-        if pick.map_or(true, |(s, _)| v > s) {
+        if pick.is_none_or(|(s, _)| v > s) {
             pick = Some((v, i));
         }
     }
@@ -1059,7 +1059,7 @@ fn movement_attack(b: &mut Battle, mover: UnitId, me: &mut Side, standup_mp: Opt
             let (g, _, c) = weigh_lines_only(tables, &lines, my_price);
             let risk = my_price * me.psr_for_pick(b, &state);
             let sc = (d0 + g) / (r0 + c + risk).max(1e-9);
-            if best.as_ref().map_or(true, |(bs, _, _)| sc > *bs) {
+            if best.as_ref().is_none_or(|(bs, _, _)| sc > *bs) {
                 let name = b.units[t].side_name.clone().unwrap_or_default();
                 best = Some((sc, state.clone(), format!("{} on {} (gain {:.2}, cost {:.2}, risk {:.2})", what, name, g, c, risk)));
             }
@@ -1207,7 +1207,7 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
                 let deals = c.dealt * c_exp[side_ix(c.side_on_defender)];
                 let takes = c.received * r.exp[side_ix(c.side_on_mover)];
                 let v = p_c * deals - p_r * takes;
-                if answer.as_ref().map_or(true, |(a, _, _)| v > *a) {
+                if answer.as_ref().is_none_or(|(a, _, _)| v > *a) {
                     answer = Some((v, c, (deals, takes)));
                 }
             }
@@ -1318,7 +1318,7 @@ fn plan_fire(b: &mut Battle, team: &str) -> HashMap<UnitId, Option<UnitId>> {
             for &(e, dmg) in &shots[s].1 {
                 let counted = dmg.min(room.get(&e).copied().unwrap_or(0.0).max(0.0));
                 let v = price.get(&e).copied().unwrap_or(1.0) * (counted + 0.01 * dmg);
-                if best.map_or(true, |(bv, _, _, _)| v > bv) {
+                if best.is_none_or(|(bv, _, _, _)| v > bv) {
                     best = Some((v, s, e, dmg));
                 }
             }
@@ -1437,7 +1437,7 @@ fn plan_spots(b: &mut Battle, team: &str) -> HashMap<UnitId, (UnitId, bool)> {
                     }
                 }
                 b.spots.pop();
-                if gain > 0.01 * shot[&u].max(1e-9) && best.as_ref().map_or(true, |x| gain > x.0) {
+                if gain > 0.01 * shot[&u].max(1e-9) && best.as_ref().is_none_or(|x| gain > x.0) {
                     best = Some((gain, u, e, fires, raised));
                 }
             }

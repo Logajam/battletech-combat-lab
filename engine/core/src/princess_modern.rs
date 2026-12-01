@@ -61,7 +61,7 @@ fn geometric_median(points: &[(i64, i64)]) -> Option<(i64, i64)> {
     for _ in 0..1000 {
         let (mut num_x, mut num_y, mut den) = (0.0, 0.0, 0.0);
         for &(px, py) in points {
-            let dist = ((px as f64 - cx).hypot(py as f64 - cy)) as f64;
+            let dist = (px as f64 - cx).hypot(py as f64 - cy);
             if dist < 1e-15 {
                 return Some((px, py));
             }
@@ -146,7 +146,7 @@ impl Group {
                 continue;
             }
             let adj = self.adjusted(b, foe, raw);
-            if best.map_or(true, |(a, _, _)| adj < a) {
+            if best.is_none_or(|(a, _, _)| adj < a) {
                 best = Some((adj, foe, raw));
             }
         }
@@ -457,7 +457,7 @@ fn physical_options(b: &mut Battle, attacker: UnitId, a_xy: (i64, i64), a_label:
 }
 
 fn one<'a>(opts: &'a Opts, kind: &str, limb: Option<&str>) -> Option<&'a PhysOption> {
-    opts.get(kind)?.iter().find(|o| limb.map_or(true, |l| o.limb.len() == 1 && o.limb[0] == l))
+    opts.get(kind)?.iter().find(|o| limb.is_none_or(|l| o.limb.len() == 1 && o.limb[0] == l))
 }
 
 fn physical_info(o: &PhysOption, base: i64, target: &Mech, side: &str) -> (f64, f64, f64, f64) {
@@ -636,8 +636,8 @@ fn rank(b: &mut Battle, mover: UnitId, group: &Group, prepared: &[Opt], estimate
     let tolerance = b.cfg.get("PRINCESS_BEHAVIOR")["fall_shame"].as_f64().unwrap_or(5.0) / 20.0 + 0.50;
     let max_range = crate::move_select::max_range_megamek(b, mover); // MegaMek's reading: jammed out, empty launchers in
     let start = b.units[mover].hex.as_deref().and_then(|h| group.distance_to_enemy(b, hex_geometry::parse_hex_label(h).unwrap()));
-    let in_range = start.map_or(false, |s| max_range >= s);
-    let no_pull = stance == DEFEND && start.map_or(false, |s| s <= THREAT_CONTACT_RANGE);
+    let in_range = start.is_some_and(|s| max_range >= s);
+    let no_pull = stance == DEFEND && start.is_some_and(|s| s <= THREAT_CONTACT_RANGE);
     let fall_odds = if psr_applies { crate::move_select::terrain_psr_odds(b, mover).map_or(0.0, |t| t.0) } else { 0.0 };
     let success: HashMap<Key5, f64> = prepared.iter().map(|o| (key_of(o), princess::success_probability(b, mover, o, psr_applies, notes))).collect();
     let mut valid: Vec<&Opt> = Vec::new();
@@ -701,7 +701,7 @@ fn rank(b: &mut Battle, mover: UnitId, group: &Group, prepared: &[Opt], estimate
         // path that moves more hexes, then the one with more expected damage (firing + physical), then the first found.
         // (Session 30: the clone kept the first found on any tie - seen against MegaMek's CASPAR through the bridge,
         // where two paths worth only the close-range incentive tied and MegaMek's moved further.)
-        if best.map_or(true, |x| utility > x.0 || (utility == x.0 && (o.fc > x.1.fc || (o.fc == x.1.fc && done > x.5)))) {
+        if best.is_none_or(|x| utility > x.0 || (utility == x.0 && (o.fc > x.1.fc || (o.fc == x.1.fc && done > x.5)))) {
             best = Some((utility, *o, fall_mod, bravery_mod, p, done, taken, aggression_mod, close, face, hold, support, crowd));
         }
     }
@@ -727,7 +727,7 @@ fn rank(b: &mut Battle, mover: UnitId, group: &Group, prepared: &[Opt], estimate
         prepared.len(),
         foes_note(group, moved)
     );
-    crate::fire_modes::princess_declare_unjam(b, mover, &o.mode, done);
+    crate::fire_modes::princess_declare_unjam(b, mover, o.mode, done);
     (Some(o.pick()), note)
 }
 

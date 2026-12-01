@@ -203,7 +203,7 @@ function unitTap(id) {
   if (S.fire && S.req.enemies.some((e) => e.id === id)) { hexTap(u.hex); return; }
   if (S.req && S.req.kind === "physical") { if (!physSetTarget(id)) UI.last = { kind: "unit", id }; redraw(); return; }
   if (moving() || standing()) { onUnitTap(id); return; }
-  UI.last = { kind: "unit", id }; redraw();
+  UI.last = { kind: "unit", id }; if (u.hex) MV.centreOn(u.hex); redraw();   // anything selected becomes the centre (P18 camera item)
 }
 // a tap on a hex. THE TAP CYCLE (Daniel, 2026-11-26; Section 14, H2, H3): in the attack phases, taps on one hex step through its enemy units,
 // then a building, then the ground; an empty hex needs two taps (the first only selects it, and the weapons step aside)
@@ -221,7 +221,7 @@ function hexTap(l) {
     setTcur(foes[i]); return;
   }
   if (S.req && S.req.kind === "physical") { const f = S.units.find((u) => u.hex === l && physOpts().some((o) => o.target === u.id)); if (f && physSetTarget(f.id)) { redraw(); return; } }
-  UI.last = { kind: "hex", l }; redraw();
+  UI.last = { kind: "hex", l }; MV.centreOn(l); redraw();   // a tapped hex becomes the new centre (P18 camera item)
 }
 
 // ---------------------------------------------------------------- a card: a short message with buttons over the clear area (eject, a battle the
@@ -296,6 +296,22 @@ function drawAttackLines(layer) {
 // 3D: the placard is a flat card of a fixed size in the world, so it shrinks as the camera pulls back (s = screen pixels per board unit there);
 // its text drops to the name alone when it would be too small to read the bars
 const cardF = (s) => Math.max(0.45, Math.min(1.1, s / 1.2));
+// MEGAMEK SPRITES IN THE FLAT MAP TOO (Daniel, 2026-12-01: "sprites should be used in 2d mode too"): the same picture the tabletop view uses (the exact model
+// in sprites/ by spritemap.js, else its chassis, else one of the few packed ones in mechsprites.js), turned to the unit's facing; a unit with none keeps
+// the plain stand-in figure. The two script files are loaded the first time the flat map is drawn, and the map is drawn again when they are in.
+const SPRITE_FACE = { N: 0, NE: 60, SE: 120, S: 180, SW: 240, NW: 300 };
+let spritesAsked = false;
+function loadSprites() {
+  if (spritesAsked) return; spritesAsked = true;
+  const add = (src) => new Promise((ok) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = ok; document.head.appendChild(t); });
+  Promise.all([window.MECH_SPRITES ? 0 : add("mechsprites.js"), window.MECH_SPRITE_MAP ? 0 : add("spritemap.js")]).then(() => { if (S.board) redraw(); });
+}
+function spriteHref(mech) {
+  const norm = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""), n = norm(mech), M = window.MECH_SPRITE_MAP;
+  if (M) { if (M.exact[n]) return "sprites/" + encodeURIComponent(M.exact[n]); let best = null; for (const k of Object.keys(M.chassis)) if (n.startsWith(k) && (!best || k.length > best.length)) best = k; if (best) return "sprites/" + encodeURIComponent(M.chassis[best]); }
+  const P = window.MECH_SPRITES || {}; let best = null; for (const k of Object.keys(P)) { const q = norm(k); if (q && n.startsWith(q) && (!best || q.length > norm(best).length)) best = k; }
+  return best ? P[best] : null;
+}
 function drawUnits(layer) {
   const placed = [], hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   const list = S.units.filter((u) => u.hex && !u.destroyed);
@@ -309,7 +325,9 @@ function drawUnits(layer) {
     const g = el("g", { "data-unit": u.id, style: "cursor:pointer" }, layer);
     // the hex base: drawn here in the flat map; in 3D the base is a solid piece of the scene and only its outline is drawn
     el("polygon", { points: d3 ? HP(u.hex, 0.8, uh) : pts(x, y, 0.8), fill: d3 ? "transparent" : col, "fill-opacity": ".5", stroke: S.sel === u.id ? "#fff" : col, "stroke-width": (S.sel === u.id ? 3 : 1.8) * s, "stroke-dasharray": mine ? "" : `${5 * s} ${3 * s}` }, g);
-    if (!d3) { // sprite: head, torso, arms, legs
+    const pic = !d3 ? (loadSprites(), spriteHref(u.mech || u.name)) : null;
+    if (pic) { const w = R * 1.6, h = w * 72 / 84; el("image", { href: pic, x: x - w / 2, y: y - h / 2, width: w, height: h, transform: `rotate(${SPRITE_FACE[u.facing] || 0} ${x} ${y})`, "pointer-events": "none" }, g); }
+    else if (!d3) { // no picture for this unit: the plain stand-in figure (head, torso, arms, legs)
       const sp = el("g", { transform: `translate(${x},${y - 1}) scale(${R / 34})`, fill: "#f4f6f8", stroke: "#0c0f13", "stroke-width": 1, "pointer-events": "none" }, g);
       el("circle", { cx: 0, cy: -13, r: 4.2 }, sp); el("rect", { x: -7, y: -8, width: 14, height: 12, rx: 2 }, sp);
       el("rect", { x: -12, y: -7, width: 4.5, height: 12, rx: 1.5 }, sp); el("rect", { x: 7.5, y: -7, width: 4.5, height: 12, rx: 1.5 }, sp);
@@ -393,7 +411,7 @@ const movedMark = (u) => inMovement() && !!u.moved && !u.destroyed;
 // frame mockup version 2.5 (reference_art/battlerom_ui/battlerom_frame_mockup.html); every number here is the engine's.
 const TABS = ["Hex", "Unit", "Target", "Move", "Weapons", "To-hit", "Attack", "Heat", "Options"];
 const UI = { wing: { L: 0, R: 0 }, wtab: { move: { L: "Move", R: "Unit" }, fire: { L: "Target", R: "Weapons" }, phys: { L: "Target", R: "Attack" }, end: { L: "Heat", R: "Unit" } },
-  insp: { open: 0, tab: "Hex", hex: null, uid: null, why: "" }, menu: false, last: null, wl: pref("wl", "ring"), ins: { l: 0, r: 0, t: 0, b: 0 }, wide: false,
+  insp: { open: 0, tab: "Context", hex: null, uid: null, why: "" }, menu: false, last: null, wl: pref("wl", "ring"), ins: { l: 0, r: 0, t: 0, b: 0 }, wide: false,
   cyc: null, twist: null, pickHex: null, atkSel: null, lim: {}, aimOpen: false, focusW: null, done: new Set(), aord: [], mine: [] };
 // which phase the question belongs to: "move" (deployment and movement), "fire" (spotting, TAG, weapons), "phys" (physical attacks), "end"
 const phaseKey = () => { const k = S.req && S.req.kind; return ["target", "declaration", "spot", "tag"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move"; };
@@ -453,9 +471,12 @@ function mpwHtml() {
   return `<button class="mpw" data-act="mpw"><span class="big">MP ${Math.max(0, max - used)}<small>/${max}</small></span><span class="ht${h.end > heatLimit(u) ? " over" : ""}">Heat<br>${heatLine(h.cur, h.diss, h.end)}</span><span class="sm">TMM +${S.attackSel ? S.attackSel.tmm ?? 0 : o ? o.tmm : 0}</span><span class="hint">${canJump ? (j ? "tap: back to ground" : "tap: Jump") : "hold: more moves"}</span></button>`;
 }
 const STRIKE_LABEL = ["Strike", "Alpha Strike!", "ALPHA STRIKE!"];
+// the Strike / Alpha Strike button, ABOVE Commit in the fire phase (Daniel, 2026-11-29, P18 item 8; on 2026-11-27 it sat beside the heat display)
+function strikeHtml() {
+  if (phaseKey() === "fire" && S.decl && S.req && S.req.kind !== "spot" && S.req.kind !== "tag") return `<button class="strike" data-act="strike" title="the weapons worth their heat, then everything in range, then everything with the best twist">${STRIKE_LABEL[S.decl.strike % 3]}</button>`;
+  return "";
+}
 function moreHtml() {
-  // the Strike / Alpha Strike button beside the heat display in the fire phase (Daniel, 2026-11-27: "use the secondary context button near the heat widget")
-  if (phaseKey() === "fire" && S.decl && S.req && S.req.kind !== "spot" && S.req.kind !== "tag") return `<button class="more ctx" data-act="strike" title="the weapons worth their heat, then everything in range, then everything with the best twist">${STRIKE_LABEL[S.decl.strike % 3]}</button>`;
   if (S.req && S.req.kind === "stand_up") return `<button class="more ctx${S.standOn ? " on" : ""}" data-act="standup">Stand up</button>`;
   return `<button class="more" data-act="more" aria-label="More actions" title="More actions (the inspector)">&#8943;</button>`;
 }
@@ -498,7 +519,8 @@ function turnText() {
 }
 function chrome() {
   const app = $("app"), W = app.clientWidth, H = app.clientHeight, wide = W >= H, k = phaseKey(), u = activeUnit();
-  UI.wide = wide; app.classList.toggle("wide", wide); app.classList.toggle("tall", !wide); app.classList.toggle("d3", MV.is3d());
+  UI.wide = wide; if (wide && !UI.wingInit) { UI.wingInit = 1; UI.wing = { L: 1, R: 1 }; }   // landscape / PC: the wings start OPEN (Daniel, 2026-11-29, P18 item 2)
+  app.classList.toggle("wide", wide); app.classList.toggle("tall", !wide); app.classList.toggle("d3", MV.is3d());
   const mine = S.units.filter((x) => x.team === S.myTeam), foes = S.units.filter((x) => x.team !== S.myTeam && S.myTeam != null);
   const tline = `<div class="tbar c3"><button data-act="menu">Menu</button><b>BattleROM</b><button class="rec" data-act="rec" title="Time travel: go back to an earlier question and play it again">&#9679; REC</button></div>`;
   const estrip = `<div class="srow"><button class="arr" data-act="step" data-team="f" data-d="-1" aria-label="Previous enemy">&lsaquo;</button><div class="chips" id="estrip">${foes.map(echip).join("")}</div><button class="arr" data-act="step" data-team="f" data-d="1" aria-label="Next enemy">&rsaquo;</button></div>`;
@@ -507,25 +529,60 @@ function chrome() {
   const fstrip = `<div class="srow"><button class="arr" data-act="step" data-team="m" data-d="-1" aria-label="Previous unit">&lsaquo;</button><div class="chips" id="strip">${mine.map(fchip).join("")}</div><button class="arr" data-act="step" data-team="m" data-d="1" aria-label="Next unit">&rsaquo;</button></div>`;
   const boxes = attackBoxes(), list = UI.wl === "list" && boxes.length ? `<div class="wlist">${boxes.join("")}</div>` : "";
   if (wide) {
-    $("pnE").innerHTML = tline + estrip + lastL + (list || '<div class="grow"></div>') + `<div class="bl">${mpwHtml()}${moreHtml()}</div>`;
-    $("pnF").innerHTML = actL + fstrip + '<div class="grow"></div>' + `<div class="br"><div class="ud">${udHtml()}</div>${commitHtml()}</div>`;
-    $("afloat").innerHTML = "";
+    $("pnE").innerHTML = tline + estrip + lastL + (list || '<div class="grow"></div>');
+    $("pnF").innerHTML = actL + fstrip + '<div class="grow"></div>';
   } else {
     $("pnE").innerHTML = tline + estrip + lastL;
     $("pnF").innerHTML = (list ? list.replace('class="wlist"', 'class="wlist" style="max-height:150px"') : "") + actL + fstrip;
-    $("afloat").innerHTML = `<div class="l">${mpwHtml()}${moreHtml()}</div>${commitHtml()}<div class="r">${udHtml()}</div>`;
   }
+  // THE ACTION BAR sits at the bottom of the MAP area in every orientation (Daniel, 2026-11-29, P18 item 1), with the Strike button above Commit
+  // (item 8: next to the weapon list, above the Commit button)
+  $("afloat").innerHTML = `<div class="l">${mpwHtml()}${moreHtml()}</div><div class="cc">${strikeHtml()}${commitHtml()}</div><div class="r">${udHtml()}</div>`;
   $("ring").innerHTML = (UI.wl === "ring" && !UI.pickHex ? boxes.join("") : "") + ctxHtml();
   $("phase").innerHTML = turnText();
-  drawWings(); drawInsp(); drawMenu();
+  drawWings(); drawInsp(); drawMenu(); drawSelCard();
   layoutPanels(); placeOverlay();
   if (typeof TT !== "undefined") TT.sync();   // REC layer: its strip, the report's tabs, the Report / Inspect buttons kept on top of their panels
 }
 // the clear area: what the panels leave of the map (the camera frames it; the weapons stay inside it)
+// THE EXPANDED PLACARD of the selected unit (Daniel, 2026-11-29, P18): a card at the top right of the map area with what the little placards leave out;
+// it is the unit last clicked, else the active one. A tap opens or folds it; a long press on it opens the inspector's Summary.
+function drawSelCard() {
+  const c = $("selcard"), id = UI.last && UI.last.kind === "unit" ? UI.last.id : (activeUnit() || {}).id, u = id != null ? unit(id) : null;
+  if (!u || !u.hex || !S.board) { c.hidden = true; return; }
+  const f = fracs(u), mine = u.team === S.myTeam, col = teamColour(u), open = UI.selOpen != null ? UI.selOpen : UI.wide;
+  const st = [u.destroyed ? "destroyed" : "", u.shutdown ? "shut down" : "", u.prone ? "prone" : "", u.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready";
+  const bar = (v, cl) => `<div class="bar"><i style="width:${Math.round(v * 100)}%;background:${cl}"></i></div>`;
+  c.style.borderTop = `3px solid ${col}`;
+  c.innerHTML = `<div class="nm" style="color:${col}">${esc(u.name || "")} ${esc(u.mech || "")}</div>` + (open ? `<div class="sub">${mine ? "yours" : "enemy"} &middot; ${st} &middot; faces ${esc(u.facing || "?")}</div>
+    <div class="kv2"><span>Pilot</span><span>${u.gunnery ?? "?"} / ${u.piloting ?? "?"}${u.pilot_hits ? ` (${u.pilot_hits} hit${u.pilot_hits > 1 ? "s" : ""})` : ""}</span><span>Move</span><span>${u.walk}/${u.run}${u.jump ? "/" + u.jump : ""}</span><span>Heat</span><span>${u.heat || 0}${u.sinks != null ? ` (sinks ${u.sinks})` : ""}</span></div>
+    <div class="kv2" style="grid-template-columns:auto 1fr"><span>Armor ${Math.round(f.a * 100)}%</span><span>${bar(f.a, f.a > 0.5 ? "#6fbf86" : f.a > 0.25 ? "#dba94a" : "#e07468")}</span><span>Struct ${Math.round(f.s * 100)}%</span><span>${bar(f.s, f.s > 0.5 ? "#8fb2d4" : "#e07468")}</span></div>` : "");
+  c.hidden = false;
+}
 function layoutPanels() {
   const app = $("app"), W = app.clientWidth, H = app.clientHeight, wide = W >= H;
-  if (wide) { const side = Math.max(168, Math.floor((W - H) / 2)); app.style.setProperty("--side", side + "px"); UI.ins = { l: side, r: side, t: 0, b: 0 }; }
-  else { const fb = $("pnF").offsetHeight, af = $("afloat"); af.style.bottom = (fb + 6) + "px"; UI.ins = { l: 0, r: 0, t: $("pnE").offsetHeight, b: fb + af.offsetHeight + 12 }; }
+  // the map's clear area is about HALF the screen's width whatever the shape of the screen (Daniel, 2026-11-29, P18 item 3); the wings and the force
+  // lists share the two quarters either side of it
+  // BUTTONS STAY PROPORTIONAL TO THE SCREEN (Daniel, 2026-11-29, P18 item 5: "tiny on PC"): the action bar is drawn at 1x up to a phone-sized window and
+  // grows with the window to 1.6x; it is scaled from its bottom left corner, so its box is made narrower by the same factor
+  const af = $("afloat"), abs = Math.max(1, Math.min(1.6, Math.min(W / 760, H / 520))), place = (left, width, bottom) => {
+    af.style.transformOrigin = "left bottom"; af.style.transform = abs > 1.02 ? `scale(${abs.toFixed(3)})` : ""; af.style.right = "auto";
+    af.style.left = left + "px"; af.style.width = (width / abs) + "px"; af.style.bottom = bottom + "px"; return af.getBoundingClientRect().height;
+  };
+  if (wide) {
+    const side = Math.max(168, Math.floor(W * 0.25)); app.style.setProperty("--side", side + "px");
+    const ah = place(side + 6, W - 2 * side - 12, 6);
+    UI.ins = { l: side, r: side, t: 0, b: ah + 12 };
+    // each open wing fills what its panel leaves (the wings are no longer sheets over the map in this layout)
+    for (const sd of ["L", "R"]) {
+      const w = $("wing" + sd), pn = $(sd === "L" ? "pnE" : "pnF"); let top = 0;
+      for (const c of pn.children) if (!c.classList.contains("grow")) top = Math.max(top, c.offsetTop + c.offsetHeight);
+      w.style.top = top + "px"; w.style.bottom = "0"; w.style.width = side + "px";
+      if (H - top < 90) w.classList.remove("open");
+    }
+  }
+  else {
+    for (const sd of ["L", "R"]) { const w = $("wing" + sd); w.style.top = ""; w.style.bottom = ""; w.style.width = ""; } const fb = $("pnF").offsetHeight, ah = place(6, W - 12, fb + 6); UI.ins = { l: 0, r: 0, t: $("pnE").offsetHeight, b: fb + ah + 12 }; }
   const I = UI.ins, cw = W - I.l - I.r;
   const m = $("menu"), mb = document.querySelector('#pnE [data-act="menu"]'); if (m && mb) { const r = mb.getBoundingClientRect(); m.style.left = Math.max(6, r.left) + "px"; m.style.top = (r.bottom + 4) + "px"; }
   const t = $("toast"); t.style.left = (I.l + cw / 2) + "px"; t.style.top = (I.t + 8) + "px";
@@ -534,6 +591,7 @@ function layoutPanels() {
   const cb = a.querySelector(".cfm") && document.querySelector('#app [data-act="commit"]');
   if (cb) { const ar = app.getBoundingClientRect(), r = cb.getBoundingClientRect(); a.style.top = "auto"; a.style.bottom = Math.max(6, ar.bottom - r.top + 6) + "px"; a.style.left = Math.max(6, Math.min(r.right - ar.left - Math.min(440, cw - 12), I.l + cw - Math.min(440, cw - 12) - 6)) + "px"; }
   const c = $("card"); c.style.left = (I.l + 8) + "px"; c.style.top = (I.t + 44) + "px";
+  const sk = $("selcard"); sk.style.right = (I.r + 6) + "px"; sk.style.top = (I.t + 40) + "px";
   const z = $("topline"); z.style.left = (I.l + 6) + "px"; z.style.right = (I.r + 6) + "px"; z.style.top = (I.t + 6) + "px";
   document.querySelector(".edge.L").style.left = I.l + "px"; document.querySelector(".edge.R").style.right = I.r + "px";
   if (MV.setInsets(I) && S.board) refocus();
@@ -549,20 +607,28 @@ function placeOverlay() {
   const clampX = (x, w) => Math.max(I.l + 4, Math.min(W - I.r - w - 4, x)), clampY = (y, hh) => Math.max(I.t + 40, Math.min(H - I.b - hh - 4, y));
   // the weapon boxes grow with the screen (a phone is 1, a desktop window up to 1.7): size, spacing and text together
   const sc = wsScale(); ring.style.setProperty("--ws", sc.toFixed(2));
-  const boxes = [...ring.querySelectorAll(".wb")], CW = Math.min(78 * sc, (W - I.l - I.r) / 5.4), RH = 30 * sc;
+  const boxes = [...ring.querySelectorAll(".wb")], clearW = W - I.l - I.r;
+  // columns and rows are never narrower or lower than the boxes themselves (the weapon layout was squished on a PC window, Daniel 2026-11-29), as far as five columns fit
+  let bw = Math.max(0, ...boxes.map((b) => b.offsetWidth)), bh = Math.max(0, ...boxes.map((b) => b.offsetHeight));
+  // boxes wider than a fifth of the clear area (long names at a big scale) are drawn smaller until five fit side by side
+  if (bw + 8 > clearW / 5 && bw > 0) { const f = Math.max(0.7, (clearW / 5 - 8) / bw); ring.style.setProperty("--ws", (sc * f).toFixed(2)); bw = Math.max(0, ...boxes.map((b) => b.offsetWidth)); bh = Math.max(0, ...boxes.map((b) => b.offsetHeight)); }
+  const CW = Math.min(Math.max(78 * sc, bw + 8), (clearW - 8) / 5), RH = Math.max(30 * sc, bh + 4);
+  // THE CENTRE STAYS FREE for the target (Daniel, 2026-11-29: "Needs to have space for the target in the center"): the head row and the centre torso
+  // row stand a gap away from the middle that grows with the boxes, so a placard and a hex fit between them
+  const GAP = 18 + 34 * sc;
   const groups = {}; boxes.forEach((b) => { (groups[b.dataset.loc] = groups[b.dataset.loc] || []).push(b); });
   const count = (l) => (groups[l] || []).length;
   for (const [l, list] of Object.entries(groups)) list.forEach((b, j) => {
     const w = b.offsetWidth; let x, y;
-    if (l === "HD") { x = cx; y = cy - 40 - (j + 1) * RH; }
-    else if (l === "CT") { x = cx; y = cy + 28 + j * RH; }
-    else if (l === "LL" || l === "RL") { x = cx + (l === "LL" ? -1 : 1) * CW; y = cy + Math.max(40, count(l === "LL" ? "LT" : "RT") * RH / 2 + 8) + j * RH; }
+    if (l === "HD") { x = cx; y = cy - GAP - (j + 1) * RH; }
+    else if (l === "CT") { x = cx; y = cy + GAP + j * RH; }
+    else if (l === "LL" || l === "RL") { x = cx + (l === "LL" ? -1 : 1) * CW; y = cy + Math.max(GAP + 12, count(l === "LL" ? "LT" : "RT") * RH / 2 + 8) + j * RH; }
     else { x = cx + (COLX[l] ?? 0) * CW; y = cy - (list.length * RH) / 2 + j * RH; }
     b.style.transform = `translate(${clampX(x - w / 2, w).toFixed(1)}px,${clampY(y, RH).toFixed(1)}px)`;
   });
   const cb = ring.querySelector(".ctxbox");
   if (cb) { const w = cb.offsetWidth;
-    if (phaseKey() !== "move") { const nCT = count("CT"); cb.style.transform = `translate(${clampX(cx - w / 2, w).toFixed(1)}px,${clampY(cy + 28 + nCT * RH + 40, 34).toFixed(1)}px)`; }
+    if (phaseKey() !== "move") { const nCT = count("CT"); cb.style.transform = `translate(${clampX(cx - w / 2, w).toFixed(1)}px,${clampY(cy + GAP + nCT * RH + 12, 34).toFixed(1)}px)`; }
     else if (UI.last && UI.last.kind === "unit" && unit(UI.last.id) && unit(UI.last.id).hex) { const [x, y] = at(unit(UI.last.id).hex); const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, sx = r.width / (vb.width || 1), px = (x - vb.x) * sx, py = (y - vb.y) * sx;
       cb.style.transform = `translate(${clampX(px - w / 2, w).toFixed(1)}px,${clampY(py + 36, 34).toFixed(1)}px)`; } }
 }
@@ -585,17 +651,22 @@ const LOC2 = { "Head": "HD", "Center Torso": "CT", "Left Torso": "LT", "Right To
   "Front Left Leg": "LA", "Front Right Leg": "RA", "Rear Left Leg": "LL", "Rear Right Leg": "RL", "Center Leg": "CT" };
 const locOf = (w) => LOC2[[].concat(w.loc || [])[0]] || "CT";
 // a weapon's short name, five characters at most (Daniel, 2026-11-26: "a 5 letter cap works for now"): known names, else the initials and the number
-const SHORT = { "machine gun": "MG", "flamer": "Flmr", "gauss rifle": "Gauss", "ppc": "PPC", "er ppc": "ERPPC", "tag": "TAG", "narc": "Narc", "anti-missile system": "AMS", "plasma rifle": "Plsma", "arrow iv": "ArwIV" };
+const SHORT = { "machine gun": "MG", "flamer": "Flmr", "gauss rifle": "Gauss", "ppc": "PPC", "er ppc": "ERPPC", "tag": "TAG", "narc": "Narc", "anti-missile system": "AMS", "anti missile system": "AMS", "plasma rifle": "Plsma", "arrow iv": "ArwIV" };
 // how much bigger than a phone the weapon boxes are drawn (1 to 1.7, by the clear area's short side); a bigger box has room for a longer name
 const wsScale = () => { const r = $("ring"); return Math.max(1, Math.min(1.7, Math.min(r.clientWidth, r.clientHeight) / 430)); };
 const LONGER = { medium: "Med", small: "Sm", large: "Lg", pulse: "Pls", heavy: "Hvy", light: "Lt", machine: "M.", "anti-missile": "AMS", system: "Sys" };
+// the engine's weapon names run together ("ISERLargeLaser", "ISMediumPulseLaser (R)"): the IS / CL tech prefix goes and the words come apart again
+// ("ER Large Laser"), so the short forms and the longer labels below work on words (the boxes overlapped on a PC window with the run-together names)
+function plainName(n) {
+  return String(n || "").replace(/\s*\((?:R|Rear|OS|I-OS)\)\s*/gi, "").replace(/^(IS|CL)(?=[A-Z0-9])/, "").replace(/([a-z])([A-Z0-9])/g, "$1 $2").replace(/([A-Z]{2,})([A-Z][a-z])/g, "$1 $2").replace(/^(IS|CL|Clan|Inner Sphere)\s+/i, "").trim();
+}
 function weaponLabel(n) {   // the box's text: the short form on a phone, the fuller name when the box has grown
   const ws = wsScale(); if (ws < 1.25) return shortName(n);
-  const full = String(n || "").replace(/\s*\((?:R|Rear|OS|I-OS)\)\s*/gi, "").replace(/^(IS|CL|Clan|Inner Sphere)\s+/i, "").replace(/\b[A-Za-z-]+\b/g, (w) => LONGER[w.toLowerCase()] || w).trim();
-  return full.slice(0, Math.round(7 + 9 * (ws - 1.25) / 0.45));
+  const full = plainName(n).replace(/\b[A-Za-z-]+\b/g, (w) => LONGER[w.toLowerCase()] || w).trim();
+  return full.slice(0, Math.round(7 + 4 * (ws - 1.25) / 0.45));
 }
 function shortName(n) {
-  const s = String(n || "").replace(/\s*\((?:R|Rear|OS|I-OS)\)\s*/gi, "").replace(/^(IS|CL|Clan|Inner Sphere)\s+/i, "").trim(), k = s.toLowerCase();
+  const s = plainName(n), k = s.toLowerCase();
   if (SHORT[k]) return SHORT[k];
   const num = (s.match(/(\d+)(?!.*\d)/) || [""])[0], words = s.replace(/[\/\-]/g, " ").replace(/\d+/g, " ").split(/\s+/).filter(Boolean);
   if (words.length === 1 && !num) return words[0].slice(0, 5);
@@ -629,15 +700,19 @@ function drawWings() {
     if (st) w.querySelector(".wbody").innerHTML = pageHtml(tab, { uid: (activeUnit() || {}).id });
   }
 }
-function openInsp(tab, hex, uid, why) { UI.insp = { open: 1, tab, hex: hex || null, uid: uid ?? null, why: why || "" }; UI.wing = { L: 0, R: 0 }; UI.menu = false; chrome(); }
+// THE INSPECTOR'S FIVE TABS (Daniel, 2026-11-29, P18: "Too many tabs"): Context, Summary, Armor, Crits, Actions. The wings keep their quick pages (TABS);
+// every older call that opens the inspector with one of those names lands on the matching new tab, and an Actions call shows the page it asked for first.
+const INSP_TABS = ["Context", "Summary", "Armor", "Crits", "Actions"];
+const INSP_OF = { Hex: "Context", Unit: "Summary", Target: "Summary", Heat: "Summary", Move: "Actions", Weapons: "Actions", "To-hit": "Actions", Attack: "Actions" };
+function openInsp(tab, hex, uid, why) { const sub = INSP_OF[tab] ? tab : null; tab = INSP_OF[tab] || tab; UI.insp = { open: 1, tab, sub, hex: hex || null, uid: uid ?? null, why: why || "" }; if (!UI.wide) UI.wing = { L: 0, R: 0 }; UI.menu = false; chrome(); }
 function drawInsp() {
   const I = UI.insp, box = $("insp"); box.classList.toggle("open", I.open > 0); box.classList.toggle("full", I.open === 2); $("icatch").classList.toggle("on", I.open === 1);
   if (!I.open) return;
   const a = activeUnit(), tid = S.fire ? S.fire.tcur : S.req && S.req.kind === "physical" ? physTarget() : null, T = unit(tid);
   box.querySelector(".t1").innerHTML = T && a && a.hex && T.hex ? `Target: ${esc(T.name)} ${esc(T.mech || "")} &middot; TN ${tnText(targetTn(T.id))} &middot; ${dist(a.hex, T.hex)} hex${dist(a.hex, T.hex) === 1 ? "" : "es"}` : UI.last ? lastText().replace(/<[^>]+>/g, "") : "Nothing selected";
   box.querySelector(".t2").textContent = `${I.tab}${I.hex ? " · hex " + I.hex : ""}${I.uid != null && unit(I.uid) ? " · " + unit(I.uid).name : ""}${I.why ? " · opened from " + I.why : ""}`;
-  box.querySelector(".it").innerHTML = TABS.map((t) => `<button data-act="itab" data-tab="${t}" class="${t === I.tab ? "on" : ""}">${t}</button>`).join("");
-  box.querySelector(".ib").innerHTML = pageHtml(I.tab, { uid: I.uid, hex: I.hex });
+  box.querySelector(".it").innerHTML = (I.tab === "Options" ? [...INSP_TABS, "Options"] : INSP_TABS).map((t) => `<button data-act="itab" data-tab="${t}" class="${t === I.tab ? "on" : ""}">${t}</button>`).join("");
+  box.querySelector(".ib").innerHTML = inspHtml(I);
 }
 function drawMenu() {
   const m = $("menu"); m.hidden = !UI.menu; if (!UI.menu) return;
@@ -653,6 +728,31 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = fals
 function armorBars(u) {
   const row = (lab, l, r, cf) => `<span>${lab}</span><i><b style="width:${Math.round(l * 100)}%;background:${cf(l)};margin-left:auto"></b></i><i><b style="width:${Math.round(r * 100)}%;background:${cf(r)}"></b></i>`;
   return `<div class="bars"><span></span><span class="msg">left side</span><span class="msg">right side</span>${row("Armor", sideFrac(u, "a", "Left"), sideFrac(u, "a", "Right"), (v) => (v > 0.5 ? "#6fbf86" : v > 0.25 ? "#dba94a" : "#e07468"))}${row("Structure", sideFrac(u, "s", "Left"), sideFrac(u, "s", "Right"), (v) => (v > 0.5 ? "#8fb2d4" : "#e07468"))}</div>`;
+}
+// the inspector's own pages, built from the wing pages above
+function inspHtml(I) {
+  const ctx = { uid: I.uid, hex: I.hex }, a = activeUnit(), u = (I.uid != null && unit(I.uid)) || a;
+  if (I.tab === "Options") return pageHtml("Options", ctx);
+  if (I.tab === "Context") {
+    // the objects in the hex, each a button: choosing one makes it the subject of the other tabs (and the target, in the attack phases)
+    const l = I.hex || (UI.last && UI.last.kind === "hex" ? UI.last.l : u && u.hex), here = l ? S.units.filter((x) => x.hex === l && !x.destroyed) : [];
+    const pick = here.length ? `<h4>Pick an object</h4><div class="acts">${here.map((x) => `<button data-act="ictx" data-u="${x.id}" class="${u && u.id === x.id ? "on" : ""}">${esc(x.name)} ${esc(x.mech || "")}</button>`).join("")}</div>` : "";
+    return pageHtml("Hex", ctx) + pick;
+  }
+  if (!u) return '<p class="msg">Nothing to show yet.</p>';
+  const v = u, mine = v.team === S.myTeam;
+  if (I.tab === "Summary") {
+    return `${pageHtml("Unit", ctx).replace(/<h4>Armor and structure<\/h4>[\s\S]*?(?=<h4>Weapons<\/h4>)/, "").replace(/<h4>Critical slots<\/h4>[\s\S]*$/, "")}${pageHtml("Heat", ctx)}`;
+  }
+  if (I.tab === "Armor") return `<h4>Armor and structure</h4>${armorBars(v)}${armorTab(v)}`;
+  if (I.tab === "Crits") return `<h4>Critical slots</h4>${critsHtml(v)}`;
+  if (I.tab === "Actions") {
+    // what can be done and what is known of this turn's actions: the page the caller asked for first, then the rest (no results of a fire, only the declaration)
+    const order = [I.sub, "Move", "Weapons", "To-hit", "Attack"].filter((x, i, all) => x && all.indexOf(x) === i);
+    const parts = order.map((n) => pageHtml(n, ctx)).filter((h) => h && !/^<p class="msg">(No |Not |Movement options|Nothing)/.test(h) && !/class="msg">(No weapon is being|No attack|No weapon is on)/.test(h));
+    return parts.length ? parts.join("") : '<p class="msg">No action is open for this unit now.</p>';
+  }
+  return "";
 }
 function pageHtml(tab, ctx) {
   const a = activeUnit(), k = phaseKey(), u = (ctx.uid != null && unit(ctx.uid)) || a;
@@ -854,7 +954,9 @@ function drawDropLines(layer) {
 // cut-away keeps in view (the units and the route being planned). Harmless in the flat view (mapview.js keeps it for when the 3D view opens).
 function syncTabletop() {
   const live = S.units.filter((u) => u.hex && !u.destroyed);
-  MV.setUnits(live.map((u) => ({ id: u.id, hex: u.hex, facing: u.facing, tons: u.tons, colour: teamColour(u), mech: u.mech, prone: !!u.prone, sel: S.sel === u.id })));
+  const gs = ghostSpot();
+  MV.setUnits(live.map((u) => ({ id: u.id, hex: u.hex, facing: u.facing, tons: u.tons, colour: teamColour(u), mech: u.mech, prone: !!u.prone, sel: S.sel === u.id }))
+    .concat(gs ? [{ id: "ghost", hex: gs.hex, facing: gs.facing, tons: gs.u.tons, colour: teamColour(gs.u), mech: gs.u.mech, ghost: true }] : []));
   MV.setOccupied(live.map((u) => u.hex));
   const f = live.map((u) => ({ label: u.hex, up: 24 })); if (S.path) for (const st of S.path) f.push({ label: st.hex, up: 12 }); if (S.dest) f.push({ label: S.dest, up: 12 });
   MV.setFocus(f);
@@ -874,7 +976,7 @@ function drawMap() {
   drawAttackLines(gDyn);
   drawUnits(gDyn);
   if (r && (r.kind === "declaration" || r.kind === "target")) drawTwistArrows(gTop);
-  if (moving()) { drawDestHex(gDyn); drawPath(gDyn); drawWayMarks(gDyn); drawAttackStops(gDyn); if (!standing() || S.standOn) drawTurnArrows(gTop); }
+  if (moving()) { drawGhost(gDyn); drawDestHex(gDyn); drawPath(gDyn); drawWayMarks(gDyn); drawAttackStops(gDyn); if (!standing() || S.standOn) drawTurnArrows(gTop); }
   if (r && r.kind === "deploy") { drawDeployMarker(gDyn, false); drawDeployMarker(gTop, true); }
   if (r && r.kind === "stand_up" && S.prone && !S.standOn) drawProneArrows(gTop);
   if (UI.mine.length) drawMyAttacks(gDyn);
@@ -949,7 +1051,7 @@ function take(r) {
   S.dest = null; S.facing = null; S.facingHand = false; S.mode = null; S.decl = null; S.pv = null; S.fire = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.mv = null; S.order = false; S.views = {}; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.prone = null; S.drop = false;
   S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.atkSel = null; ask("");
   // a new phase: its done marks and its committed attacks start again
-  const pk = phaseKey(); if (pk !== UI.phase) { UI.phase = pk; UI.done.clear(); UI.mine = []; UI.wing = { L: 0, R: 0 }; }
+  const pk = phaseKey(); if (pk !== UI.phase) { UI.phase = pk; UI.done.clear(); UI.mine = []; if (!UI.wide) UI.wing = { L: 0, R: 0 }; }
   if (r.error) toast(r.error);
   const turn = (S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1];
   const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
@@ -1150,6 +1252,23 @@ function drawPath(layer) {
 function drawWayMarks(layer) {
   S.way.forEach((h, i) => { const s = sc(h), [x, y] = P(h, -0.5, -0.5); el("circle", { cx: x, cy: y, r: 9 * s, fill: "#fff", stroke: "#000", "stroke-width": 1.5 * s, "pointer-events": "none" }, layer); const t = el("text", { x, y: y + 3.5 * s, "text-anchor": "middle", "font-size": 11 * s, "font-weight": 700, fill: "#000", "pointer-events": "none" }, layer); t.textContent = i + 1; });
 }
+// THE GHOST (Daniel, 2026-12-01: "When placing waypoints a ghost version of the unit should preview at that location in the currently selected facing"):
+// a see-through copy of the moving unit on the chosen destination (else the last waypoint), turned the way the unit would end. The flat map draws it
+// here; the tabletop view gets it as one more entry of its unit list (syncTabletop, `ghost: true`).
+function ghostSpot() {
+  if (!moving() || !S.mv) return null;
+  const u = unit(S.mv.unit || S.sel); if (!u || !u.hex) return null;
+  const hex = S.dest || (S.way && S.way.length ? S.way[S.way.length - 1] : null); if (!hex || hex === u.hex) return null;
+  return { u, hex, facing: S.facing || u.facing };
+}
+function drawGhost(layer) {
+  const g = ghostSpot(); if (!g || MV.is3d()) return;
+  const [x, y] = at(g.hex), col = teamColour(g.u), grp = el("g", { opacity: ".55", "pointer-events": "none" }, layer);
+  el("polygon", { points: pts(x, y, 0.8), fill: col, "fill-opacity": ".5", stroke: col, "stroke-width": 1.8, "stroke-dasharray": "5 4" }, grp);
+  const pic = (loadSprites(), spriteHref(g.u.mech || g.u.name)), w = R * 1.6, h = w * 72 / 84;
+  if (pic) el("image", { href: pic, x: x - w / 2, y: y - h / 2, width: w, height: h, transform: `rotate(${SPRITE_FACE[g.facing] || 0} ${x} ${y})` }, grp);
+  else { const d = DIR[g.facing] || DIR.N; el("polygon", { points: `${P(g.hex, d[0] * 0.8, d[1] * 0.8)} ${P(g.hex, d[0] * 0.3 - d[1] * 0.3, d[1] * 0.3 + d[0] * 0.3)} ${P(g.hex, d[0] * 0.3 + d[1] * 0.3, d[1] * 0.3 - d[0] * 0.3)}`, fill: "#fff" }, grp); }
+}
 function drawDestHex(layer) {
   if (!S.dest) return;
   el("polygon", { points: HP(S.dest, 0.98), fill: "none", stroke: modeCol(S.mode), "stroke-width": 3 * sc(S.dest), "pointer-events": "none" }, layer);
@@ -1157,15 +1276,24 @@ function drawDestHex(layer) {
 // The turn arrows: a ring of triangles hugging the hex, one for each facing the unit could end in, none on the side it already faces,
 // each coloured by the movement mode that facing needs. Drawn on the TOP layer with a generous tap area so that a unit standing in
 // the hex a turn points at can never take the tap.
-function arrowRing(layer, hex, facings, current, colourOf, onPick) {
+function arrowRing(layer, hex, facings, current, colourOf, onPick, grow) {
   const s = sc(hex);
+  // never smaller than a thumb (P18, Daniel 2026-12-01): with the camera far back the hex is a dozen pixels across, so the arrows grow with m (1 when the hex is big)
+  const p0 = P(hex, 0, 0), p1 = P(hex, 1, 0), rpx = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, m = grow ? Math.max(1, Math.min(6, 38 / rpx)) : 1;   // `grow`: the torso-twist arrows only (the turn arrows keep their size; a test taps them with a real mouse)
+  const shape = (d) => { const n = [-d[1], d[0]]; return { tip: P(hex, d[0] * (0.78 + 0.32 * m), d[1] * (0.78 + 0.32 * m)), c1: P(hex, d[0] * 0.78 + n[0] * 0.26 * m, d[1] * 0.78 + n[1] * 0.26 * m), c2: P(hex, d[0] * 0.78 - n[0] * 0.26 * m, d[1] * 0.78 - n[1] * 0.26 * m), tap: P(hex, d[0] * 0.95, d[1] * 0.95) }; };
+  // the CURRENT facing is drawn as a black arrow among the others (Daniel, 2026-11-29, P18 item 11); it is not a button
+  const cd = DIR[current];
+  if (cd) {
+    const a = shape(cd), g = el("g", { "data-arrow-now": current, "pointer-events": "none" }, layer);
+    el("polygon", { points: `${a.tip} ${a.c1} ${a.c2}`, fill: "#000", stroke: "#fff", "stroke-width": 1.4 * s, "stroke-linejoin": "round" }, g);
+    const t = el("title", {}, g); t.textContent = "facing now";
+  }
   for (const f of facings) {
     if (f === current) continue;
-    const d = DIR[f], n = [-d[1], d[0]], col = colourOf(f);
-    const tip = P(hex, d[0] * 1.1, d[1] * 1.1), c1 = P(hex, d[0] * 0.78 + n[0] * 0.26, d[1] * 0.78 + n[1] * 0.26), c2 = P(hex, d[0] * 0.78 - n[0] * 0.26, d[1] * 0.78 - n[1] * 0.26), tap = P(hex, d[0] * 0.95, d[1] * 0.95);
+    const d = DIR[f], col = colourOf(f), a = shape(d);
     const g = el("g", { "data-arrow": f, style: "cursor:pointer" }, layer);
-    el("circle", { cx: tap[0], cy: tap[1], r: R * 0.5 * s, fill: "transparent" }, g);
-    el("polygon", { points: `${tip} ${c1} ${c2}`, fill: col, stroke: "#000", "stroke-width": 1.4 * s, "stroke-linejoin": "round" }, g);
+    el("circle", { cx: a.tap[0], cy: a.tap[1], r: R * 0.5 * s, fill: "transparent" }, g);   // the tap circle keeps its size (a bigger one covered its neighbours); the grown arrow itself takes taps too
+    el("polygon", { points: `${a.tip} ${a.c1} ${a.c2}`, fill: col, stroke: "#000", "stroke-width": 1.4 * s, "stroke-linejoin": "round" }, g);
     g.addEventListener("click", (e) => { e.stopPropagation(); onPick(f); });
   }
 }
@@ -1387,25 +1515,24 @@ function drawArcLines(layer) {
     for (let n = 0; n < 40; n++) { const nx = neighbours(cur)[dir]; if (!S.board.hexes[nx]) break; const q = at(nx, lvl - MV.top(nx)); if (q[0] < -9000) break; poly.push(q); cur = nx; }
     if (poly.length < 2) continue;
     const sw = sc(u.hex);
-    el("polyline", { points: poly.map((q) => q.join(",")).join(" "), fill: "none", stroke: "#000", "stroke-opacity": ".5", "stroke-width": 5 * sw, "pointer-events": "none" }, layer);
-    el("polyline", { points: poly.map((q) => q.join(",")).join(" "), fill: "none", stroke: col, "stroke-width": 2.4 * sw, "stroke-dasharray": `${7 * sw} ${5 * sw}`, "stroke-opacity": ".9", "pointer-events": "none" }, layer);
+    // quieter (Daniel, 2026-11-29, P18 item 13: "firing-arc lines are too loud"): only these four edges of the side arcs, thin, with no dark halo
+    el("polyline", { points: poly.map((q) => q.join(",")).join(" "), fill: "none", stroke: col, "stroke-width": 1.3 * sw, "stroke-dasharray": `${5 * sw} ${6 * sw}`, "stroke-opacity": ".55", "pointer-events": "none" }, layer);
   }
 }
 // THE MANUAL TORSO TWIST (Daniel, 2026-11-27): an amber arrow on the active unit's hex for each hexside it may twist to; tap one to twist that way
 // for this turn's fire (the answer carries `twist`), tap it again for the automatic choice. The weapons that could not fire then are greyed.
 function drawTwistArrows(layer) {
   const u = activeUnit(), D = S.decl; if (!u || !u.hex || !D || !D.req.twists) return;
-  const f0 = COMPASS.indexOf(u.facing), uh = MV.unitHeight(), s = sc(u.hex), seen = new Set();
-  for (const tw of D.req.twists) {
-    if (tw.flip || tw.twist === 0 || seen.has(tw.twist)) continue; seen.add(tw.twist);
-    const dd = DIR[COMPASS[(f0 + tw.twist + 12) % 6]], on = UI.twist === tw.twist;
-    const q = (a, b) => P(u.hex, dd[0] * a + dd[1] * b / R * -1, dd[1] * a + dd[0] * b / R, uh).join(",");
-    const g = el("g", { style: "cursor:pointer", "data-twist": tw.twist }, layer);
-    el("polygon", { points: `${q(1.12, 0)} ${q(0.84, -9)} ${q(0.84, 9)}`, fill: on ? "#ffb000" : "rgba(255,176,0,.35)", stroke: "#000", "stroke-width": 1.4 * s }, g);
-    el("polygon", { points: `${q(1.3, 0)} ${q(0.7, -16)} ${q(0.7, 16)}`, fill: "transparent" }, g);   // a generous tap area
-    const t = el("title", {}, g); t.textContent = `twist the torso ${tw.twist > 0 ? "right" : "left"}`;
-    g.addEventListener("click", (ev) => { ev.stopPropagation(); UI.twist = on ? null : tw.twist; toast(UI.twist == null ? "Torso: automatic" : `Torso twisted ${UI.twist > 0 ? "right" : "left"}${(tw.out || []).length ? ` (${tw.out.length} weapon${tw.out.length > 1 ? "s" : ""} cannot bear)` : ""}`); redraw(); });
-  }
+  // THE SAME ARROWS AS THE TURN ARROWS (Daniel, 2026-12-01: "They should be using the same style of arrow used for facing changes"): one for each way the
+  // torso may point, amber; the black one is where the torso points now (the body's own facing until one is chosen). Tap another to twist that way for this
+  // turn's fire (the answer carries `twist`); tap the body's facing, when the torso is twisted, for the automatic choice again.
+  const f0 = COMPASS.indexOf(u.facing), byFacing = {}, outOf = {};
+  for (const tw of D.req.twists) { if (tw.flip) continue; const f = COMPASS[(f0 + tw.twist + 12) % 6]; if (!(f in byFacing)) { byFacing[f] = tw.twist; outOf[f] = tw.out || []; } }
+  const cur = COMPASS[(f0 + (UI.twist != null ? UI.twist : 0) + 12) % 6];
+  arrowRing(layer, u.hex, Object.keys(byFacing), cur, () => "#ffb000", (f) => {
+    const t = byFacing[f]; UI.twist = t === 0 ? null : t;
+    toast(UI.twist == null ? "Torso: automatic" : `Torso twisted ${UI.twist > 0 ? "right" : "left"}${outOf[f].length ? ` (${outOf[f].length} weapon${outOf[f].length > 1 ? "s" : ""} cannot bear)` : ""}`); redraw();
+  }, true);
 }
 // THE TO-HIT BOX AND THE RANGE BOX (Daniel, 2026-11-27): the white to-hit number of an enemy sits on the RIGHT side of its placard, with the
 // current range from the active unit in a box beside it. The to-hit box goes dim and dashed when the weapon in focus (or, with none in focus, every
@@ -1520,8 +1647,10 @@ function strikePick(level) {
   const D = S.decl, r = D.req, usable = D.rows.filter((w) => w.in_range && !w.jammed && !D.charge.has(w.name) && !assignedElsewhere(w));
   D.sel.clear();
   if (level === 1) { usable.forEach((w) => D.sel.add(w.id)); return; }
-  let h = Math.max(0, r.heat + r.move_heat - r.dissipation);
-  for (const w of usable.slice().sort((a, b) => (b.ev || 0) / ((b.heat || 0) + 0.5) - (a.ev || 0) / ((a.heat || 0) + 0.5))) { if ((w.heat || 0) === 0 || h + w.heat <= 8) { D.sel.add(w.id); h += w.heat || 0; } }
+  // heat the unit would end the turn with: NOT clamped at zero until the end, so spare heat sinks absorb weapon heat (Daniel, 2026-12-01 P18 item 14:
+  // the old clamp threw spare dissipation away, so an Asymptote with room to spare picked 2 of its 4 medium lasers)
+  let net = r.heat + r.move_heat - r.dissipation;
+  for (const w of usable.slice().sort((a, b) => (b.ev || 0) / ((b.heat || 0) + 0.5) - (a.ev || 0) / ((a.heat || 0) + 0.5))) { if ((w.heat || 0) === 0 || Math.max(0, net + w.heat) <= 8) { D.sel.add(w.id); net += w.heat || 0; } }
 }
 async function setWeapons(extra) {
   const D = S.decl; if (!D) return;
@@ -1687,11 +1816,13 @@ function act(t, kind, info = {}) {
     case "ctx": ctxAct(d); return;
     // ---- wings and the inspector
     case "edge": if (kind === "tap" || (kind === "flick" && (side === "L" ? info.dx > 20 : info.dx < -20))) { UI.wing[side] = 1; UI.insp.open = 0; } break;
-    case "wclose": UI.wing[side] = kind === "tap" && UI.wing[side] === 2 ? 1 : 0; if (kind === "flick" && (side === "L" ? info.dx > 30 : info.dx < -30)) UI.wing[side] = 2; break;
+    case "wclose": UI.wing[side] = kind === "tap" && UI.wing[side] === 2 ? 1 : 0; if (!UI.wide && kind === "flick" && (side === "L" ? info.dx > 30 : info.dx < -30)) UI.wing[side] = 2; break;
     case "wmore": if (kind === "tap" || (kind === "flick" && (side === "L" ? info.dx > 20 : info.dx < -20))) UI.wing[side] = 2; else if (kind === "flick") UI.wing[side] = 0; break;
     case "wtab": (UI.wtab[k] || UI.wtab.move)[side] = d.tab; break;
     case "whead": if (kind === "flick" && Math.abs(info.dy) > 30 && Math.abs(info.dy) > Math.abs(info.dx)) { const w = UI.wtab[k] || UI.wtab.move, i = TABS.indexOf(w[side]); w[side] = TABS[(i + (info.dy > 0 ? -1 : 1) + TABS.length) % TABS.length]; } break;
-    case "itab": UI.insp.tab = d.tab; break;
+    case "selcard": { const id = UI.last && UI.last.kind === "unit" ? UI.last.id : (activeUnit() || {}).id, u = unit(id); if (kind === "long" && u) { openInsp("Unit", u.hex, id, "the unit card"); return; } UI.selOpen = !(UI.selOpen != null ? UI.selOpen : UI.wide); break; }
+    case "itab": UI.insp.tab = d.tab; if (d.tab !== "Actions") UI.insp.sub = null; break;
+    case "ictx": { const id = +d.u, x = unit(id); if (!x) return; UI.insp.uid = id; UI.last = { kind: "unit", id }; if (S.fire && S.req.enemies.some((e) => e.id === id)) setTcur(id); break; }
     case "iclose": UI.insp.open = 0; break;
     case "ihead": if (kind === "flick") { if (info.dy > 30) UI.insp.open = 2; else if (info.dy < -30) UI.insp.open = 0; } break;
     // ---- page actions
@@ -1742,13 +1873,27 @@ function act(t, kind, info = {}) {
   }
   redraw();
 }
+// WASD PANS THE MAP on a PC (Daniel, 2026-11-29, P18 item 7): the keys held move the camera smoothly, W up the screen, S down, A left, D right
+const WASD = new Set(); let wasdRaf = 0;
+function wasdStep() {
+  wasdRaf = 0; if (!WASD.size) return;
+  const dx = (WASD.has("a") ? 1 : 0) - (WASD.has("d") ? 1 : 0), dy = (WASD.has("w") ? 1 : 0) - (WASD.has("s") ? 1 : 0), I = UI.ins, r = $("map").getBoundingClientRect();
+  if (dx || dy) MV.panBy(dx * 11, dy * 11, r.left + I.l + (r.width - I.l - I.r) / 2, r.top + I.t + (r.height - I.t - I.b) / 2);   // the ground follows: A pulls the map right, so the view moves left
+  wasdRaf = requestAnimationFrame(wasdStep);
+}
+const typing = (e) => e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || (e.target && e.target.isContentEditable);
+document.addEventListener("keydown", (e) => {
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && !typing(e) && /^[wasd]$/i.test(e.key)) { WASD.add(e.key.toLowerCase()); if (!wasdRaf) wasdRaf = requestAnimationFrame(wasdStep); e.preventDefault(); return; }
+});
+document.addEventListener("keyup", (e) => { WASD.delete(e.key.toLowerCase()); });
+window.addEventListener("blur", () => WASD.clear());
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if ($("report").style.display === "block") { closeReport(); return; }
   if ($("card").style.display === "block") { $("card").style.display = "none"; return; }
   if (UI.menu) { UI.menu = false; drawMenu(); return; }
   if (UI.insp.open) { UI.insp.open = 0; chrome(); return; }
-  if (UI.wing.L || UI.wing.R) { UI.wing = { L: 0, R: 0 }; chrome(); return; }
+  if (!UI.wide && (UI.wing.L || UI.wing.R)) { UI.wing = { L: 0, R: 0 }; chrome(); return; }
   undo();
 });
 // the strips' arrows (C1, E2): the enemy's step the target in the attack phases and the Last line in Movement; yours step through the units
@@ -1921,6 +2066,14 @@ function releaseLog(kind) {
     if (o !== 0 && g === o) break;                        // that phase is still going on: hold it (and everything after it)
     S.queue.shift(); S.shown.push(q.l); any = true;
     if (q.s === "ranged" || q.s === "phys" || q.s === "tag") { S.fresh.push(q.l); fired = true; }
+    // MOVEMENT-PHASE EVENTS (Daniel, 2026-11-29, P18 item 15: "Daniel is falling and cannot see why"): a fall or damage in the movement phase is
+    // when the player can still rethink the rest of their MP, so it raises the pop-up with the lines that led up to it (the piloting roll, the cause)
+    if (q.s === "move") {
+      if (/^\s*=== TURN|^\s*Initiative/.test(q.l)) S.mvBuf = [];
+      (S.mvBuf = S.mvBuf || []).push(q.l);
+      if (/fell at|Failed - falls|automatic fall|armor pts destroyed|damage applied to structure|falls\b/i.test(q.l)) { S.fresh.push(...S.mvBuf); S.mvBuf = []; fired = true; }
+      else if (/\[Movement\] .+?: \S+ \S+ -> \S+ \S+, (Run|Walk|Jump|Stand Still)/.test(q.l)) S.mvBuf = [];
+    }
   }
   if (any) renderReport();
   if (fired) openReport(true);
@@ -2039,16 +2192,19 @@ function renderReport() {
 }
 function openReport(fire) {
   const r = $("report"); r.dataset.mode = fire ? "fire" : "all"; renderReport(); r.style.display = "block";
-  if (fire) S.fresh = [];
   if (typeof TT !== "undefined") TT.sync();
 }
-function closeReport() { $("report").style.display = "none"; if (typeof TT !== "undefined") TT.sync(); }
+// the combat report's lines are kept until it is CLOSED: clearing them on opening made the next redraw show "Nothing to report yet" (found 2026-12-01)
+function closeReport() { S.fresh = []; $("report").style.display = "none"; if (typeof TT !== "undefined") TT.sync(); }
 function toggleReport() { const r = $("report"); if (r.style.display === "block") closeReport(); else openReport(false); }
 function applyLook() { document.documentElement.setAttribute("data-theme", O.look); document.body.setAttribute("data-theme", O.look); }
 window.addEventListener("resize", () => { if (S.board) { chrome(); refocus(); } else chrome(); });
 applyLook();
 // THE TABLETOP VIEW (P10, build step 2: a board preview, no units yet): chosen in the Menu, remembered on this device, or forced with ?view=3d / ?view=top
 $("ztilt").onclick = () => MV.cycleTilt();
+// the map controls behind ONE toggle (Daniel, 2026-11-29, P18 item 6); open to begin with, the choice is remembered on this device
+{ const zm = document.querySelector("#topline .zm"), zb = $("zmore"), show = () => { const on = pref("zc", "1") !== "0"; zm.style.display = on ? "" : "none"; zb.classList.toggle("off", !on); };
+  zb.onclick = () => { setPref("zc", pref("zc", "1") === "0" ? "1" : "0"); show(); }; show(); }
 // 3D is the default (Daniel, 2026-11-25: "3D is the way to go. 2D is the fallback"); a device without WebGL keeps the flat map and says so only when 3D was asked for
 { const asked = qs.get("view") || pref("view", ""), want = asked || "3d"; if (want === "3d") MV.setMode("3d", t3get()).then((got) => { if (got !== "3d" && asked) { setPref("view", "top"); showCard("<b>The tabletop view needs WebGL</b><div class=\"msg\">This browser or device could not start it, so the flat map stays.</div>"); } chrome(); refocus(); }); }
 // The browser build has no server to start the game: the Lab page left the setup for this page (localStorage), which

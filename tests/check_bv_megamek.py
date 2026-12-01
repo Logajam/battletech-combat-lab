@@ -4,7 +4,7 @@ errors ... Mad Cat Mk IV A 2404, Archer C 2 2023, Shadow Cat T 1590: they do not
 
     python tests/check_bv_megamek.py
 
-`engine/reference/megamek_bv.tsv` holds the BV MegaMek 0.51.01.7's own BVCalculator gives each of the 4,227 units of the unit pack
+`engine/reference/megamek_bv.tsv` holds the BV MegaMek 0.51.01.7's own BVCalculator gave (remade with 0.51.01.14's: identical, checked 2026-11-25) each of the 4,227 units of the unit pack
 (pilot 4/5, as built). The Combat Lab's unit list carries our BV for the same files. This check:
   1. the three units Daniel named agree exactly;
   2. no unit differs from MegaMek that is not in `engine/reference/megamek_bv_known_gaps.tsv` (the units still different, 2026-11-20:

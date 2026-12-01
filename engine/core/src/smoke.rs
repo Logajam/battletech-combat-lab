@@ -39,7 +39,7 @@ pub fn end_phase(b: &mut Battle, turn: i64) {
 }
 
 fn norm(name: &str) -> String {
-    name.replace(' ', "").replace('-', "").to_uppercase()
+    name.replace([' ', '-'], "").to_uppercase()
 }
 
 /// (range, is_bloodhound) of the 'Mech's working active probe, or None.
@@ -55,7 +55,7 @@ pub fn probe(mech: &Mech) -> Option<(i64, bool)> {
             let n = norm(&mech.items[*id].name);
             for (key, rng) in PROBE_RANGES {
                 if n.contains(key) {
-                    if best.map_or(true, |b| rng > b.0) {
+                    if best.is_none_or(|b| rng > b.0) {
                         best = Some((rng, key == "BLOODHOUND"));
                     }
                     break;

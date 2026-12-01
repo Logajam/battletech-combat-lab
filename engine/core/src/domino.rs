@@ -132,7 +132,7 @@ fn push_out(b: &mut Battle, other: UnitId, direction: i64, origin: &str) {
     if occupant(b, &label, &[other]).is_some() {
         fell = displace_into_occupied(b, other, &label, direction, drop, "a domino effect");
     } else {
-        let old = std::mem::replace(&mut b.units[other].hex, Some(label.clone())).unwrap();
+        let old = b.units[other].hex.replace(label.clone()).unwrap();
         b.log(format!("    {} is forced {} -> {}{} (p.114).", n, old, label, if passed { "" } else { " and falls" }));
         hazards::enter_hex(b, other, &label, false, Some(&format!("forced into {}", label)), true);
     }

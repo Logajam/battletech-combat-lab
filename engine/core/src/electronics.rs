@@ -33,7 +33,7 @@ impl FireControl {
 }
 
 fn norm(name: &str) -> String {
-    name.replace(' ', "").replace('-', "").to_uppercase()
+    name.replace([' ', '-'], "").to_uppercase()
 }
 
 pub fn dead(mech: &Mech) -> HashSet<ItemId> {

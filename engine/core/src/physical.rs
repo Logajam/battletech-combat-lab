@@ -114,7 +114,7 @@ impl PhysOption {
 }
 
 fn norm(name: &str) -> String {
-    name.replace(' ', "").replace('-', "").to_uppercase()
+    name.replace([' ', '-'], "").to_uppercase()
 }
 
 /// Physical Weapon Attacks Table, p.81: (TN modifier, tons per point or None = fixed, +damage, table)
@@ -1200,7 +1200,7 @@ pub struct PhysPlanner {
 
 impl PhysPlanner {
     pub fn new(b: &Battle, mech: UnitId, worth: Option<Worth>) -> PhysPlanner {
-        let target_superheavy = worth.as_ref().map_or(false, |w| is_superheavy(&b.units[w.target]));
+        let target_superheavy = worth.as_ref().is_some_and(|w| is_superheavy(&b.units[w.target]));
         PhysPlanner { mech, worth, target_superheavy, options: HashMap::default(), plans: HashMap::default(), held: HashMap::default(), push_target: None, push_values: HashMap::default() }
     }
 
@@ -1218,7 +1218,7 @@ impl PhysPlanner {
         let mut opts = water_filter(self.options[&case].clone(), allowed.as_deref());
         if let Some(tw) = t_water {
             if tw != crate::water::GROUND {
-                let quad = self.worth.as_ref().map_or(false, |w| {
+                let quad = self.worth.as_ref().is_some_and(|w| {
                     let t = &b.units[w.target];
                     t.mech_type == "quad" || t.mech_type == "quadvee"
                 });

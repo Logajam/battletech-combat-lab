@@ -166,7 +166,7 @@ impl HeatMap {
                 continue;
             }
             let d = hex_distance(here, hex_geometry::parse_hex_label(k).unwrap());
-            if best.map_or(true, |(_, bd)| d < bd) {
+            if best.is_none_or(|(_, bd)| d < bd) {
                 best = Some((k, d));
             }
         }

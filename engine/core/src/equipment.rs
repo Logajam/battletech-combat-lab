@@ -312,7 +312,7 @@ impl Equipment {
         let gs = |k: &str| v.get(k).and_then(|x| x.as_str()).map(|s| s.to_string());
         let gi = |k: &str| v.get(k).and_then(|x| x.as_i64());
         let gb = |k: &str| v.get(k).and_then(|x| x.as_bool());
-        let nested = |k: &str| v.get(k).filter(|x| x.is_object()).and_then(|x| x.get("_addr")).and_then(|a| a.as_str()).map(|a| resolve(a));
+        let nested = |k: &str| v.get(k).filter(|x| x.is_object()).and_then(|x| x.get("_addr")).and_then(|a| a.as_str()).map(resolve);
         let mut e = Equipment::new(
             v["name"].as_str().unwrap(),
             v["slots_occupied"].as_i64().unwrap(),
@@ -367,7 +367,7 @@ impl Equipment {
         e.partner = nested("partner");
         e.partner_of_slot = nested("partner_of_slot");
         e.tsemp_recharge_until = v.get("tsemp_recharge_until").map(|x| x.as_i64());
-        e.mga_guns = v.get("mga_guns").and_then(|a| a.as_array()).map(|a| a.iter().filter_map(|x| x.get("_addr").and_then(|a| a.as_str())).map(|a| resolve(a)).collect());
+        e.mga_guns = v.get("mga_guns").and_then(|a| a.as_array()).map(|a| a.iter().filter_map(|x| x.get("_addr").and_then(|a| a.as_str())).map(resolve).collect());
         e
     }
 }

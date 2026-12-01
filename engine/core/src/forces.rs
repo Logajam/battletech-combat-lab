@@ -232,7 +232,7 @@ pub fn choose_foe(b: &mut Battle, mover: UnitId) -> Option<UnitId> {
     let mut best: Option<(i64, usize, UnitId)> = None;
     for (i, f) in foes.iter().enumerate() {
         if let Some(d) = distance(b, mover, *f) {
-            if best.map_or(true, |x| (d, i) < (x.0, x.1)) {
+            if best.is_none_or(|x| (d, i) < (x.0, x.1)) {
                 best = Some((d, i, *f));
             }
         }
@@ -267,7 +267,7 @@ pub fn choose_target(b: &mut Battle, attacker: UnitId, with_map: bool, adjacent_
         let no_los = if trace.result.los { 0 } else { 1 };
         let cannot_bear = if adjacent_only || crate::attack_resolution::weapons_can_bear(b, attacker, e) { 0 } else { 1 };
         let rank = (no_los, cannot_bear, d, i);
-        if best.map_or(true, |x| rank < x.0) {
+        if best.is_none_or(|x| rank < x.0) {
             best = Some((rank, e));
         }
     }

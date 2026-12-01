@@ -764,7 +764,7 @@ fn route_rolls<S: AsRef<str>>(b: &Battle, mover: UnitId, steps: &[(S, (i64, i64,
         let label = crate::hex_geometry::hex_label(*x, *y).unwrap_or_default();
         let (causes, at): (Vec<&'static str>, String) = if kind == "turn" {
             let h = here.clone().unwrap_or_default();
-            (if running && b.board.hexes.get(&h).map_or(false, |x| x.features.has("mud")) { vec!["mud"] } else { vec![] }, h)
+            (if running && b.board.hexes.get(&h).is_some_and(|x| x.features.has("mud")) { vec!["mud"] } else { vec![] }, h)
         } else {
             let from_info = if kind == "enter" { None } else { here.as_deref().and_then(|h| b.board.hexes.get(h)).cloned() };
             let back = kind == "backward" || kind.ends_with("_back");
@@ -945,7 +945,7 @@ fn decl_req_json(b: &Battle, ctx: &DeclCtx, rows: Vec<Value>, attacker: UnitId, 
                            "secondary": ctx.secondary, "indirect": ctx.indirect, "note": ctx.cond_note});
     // the torso twists (and arm flips) the unit may declare, with the weapons each would leave unable to fire: the page's twist arrows (Daniel,
     // 2026-11-27: "manual torso twist arrows on the active unit's hex"). The first is the unit as it stands.
-    let twists: Vec<Value> = ctx
+    let mut twists: Vec<Value> = ctx
         .arc_choices
         .iter()
         .map(|(key, act)| {
@@ -956,6 +956,15 @@ fn decl_req_json(b: &Battle, ctx: &DeclCtx, rows: Vec<Value>, attacker: UnitId, 
             json!({"twist": act.twist, "flip": act.flip, "out": out})
         })
         .collect();
+    // the twists that change nothing for THIS target are still the person's to take (the unit's torso turns for the rest of the turn): same weapons out as
+    // the action that gives the same arcs
+    for (key, act) in &ctx.arc_extra {
+        let mut un = ctx.unavailable.clone();
+        un.extend(arc_unavailable(&b.units[attacker], key));
+        let mut out: Vec<usize> = un.into_iter().collect();
+        out.sort_unstable();
+        twists.push(json!({"twist": act.twist, "flip": act.flip, "out": out}));
+    }
     json!({"kind": "declaration", "twists": twists, "unit": attacker, "name": name(b, attacker), "target": target, "target_name": name(b, target), "distance": ctx.distance,
            "base_tn": ctx.sel_pre_tn, "breakdown": breakdown, "weapons": rows, "heat": u.current_heat, "move_heat": u.movement_heat,
            "dissipation": ctx.dissipation, "max_heat": u.max_heat, "indirect": ctx.indirect, "secondary": ctx.secondary,
@@ -1175,10 +1184,10 @@ impl Controller for Screen {
                 if prone && kind == "way" {
                     return Some(json!({"error": "waypoints are not available for this move"}));
                 }
-                if !views.contains_key(&u) {
+                if let std::collections::hash_map::Entry::Vacant(e) = views.entry(u) {
                     let edge = if b.units[u].hex.is_none() { b.units[u].home_edge.clone() } else { None };
                     let v = with_move_context(b, u, |b| move_view(b, u, stand_mp, edge.as_deref()));
-                    views.insert(u, (v, edge));
+                    e.insert((v, edge));
                 }
                 let (v, edge) = &views[&u];
                 if kind == "reach" {
@@ -1406,11 +1415,7 @@ impl Controller for Screen {
                 Some((p, "route drawn by the player"))
             }
             Chosen::Attack(p) => Some((p, "charge / death from above, chosen by the player")),
-            Chosen::Stay => match opts.iter().find(|o| o.mode == "Stand Still") {
-                // stay put: the option the engine lists as Stand Still, if it lists one
-                Some(o) => Some((o.pick(), "player stays put")),
-                None => None,
-            },
+            Chosen::Stay => opts.iter().find(|o| o.mode == "Stand Still").map(|o| (o.pick(), "player stays put")),
         };
         match pick {
             Some((pick, note)) => {
@@ -1510,7 +1515,7 @@ impl Controller for Screen {
     fn declaration(&mut self, b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId, target: UnitId, _inner: &mut GladiatorBots) -> DeclChoice {
         let (rows, ..) = weapon_rows(b, ctx, planner, attacker);
         let req = decl_req_json(b, ctx, rows, attacker, target);
-        let result: (Vec<usize>, Vec<crate::weapon_selection::Candidate>, Vec<HashSet<usize>>, Option<usize>) = {
+        let result: (Vec<usize>, Vec<crate::weapon_selection::Candidate>, Vec<HashSet<usize>>, Option<(usize, i64)>) = {
             let planner_cell = std::cell::RefCell::new(planner);
             self.ask(
                 b,
@@ -1536,7 +1541,15 @@ impl Controller for Screen {
                     }
                     // a torso twist the person chose by hand (the answer's `twist`: hexsides to the right, negative to the left)
                     let forced = match a["twist"].as_i64() {
-                        Some(t) => Some(ctx.arc_choices.iter().position(|(_, act)| act.twist == t && !act.flip).ok_or_else(|| "it cannot twist that way".to_string())?),
+                        Some(t) => Some((
+                            ctx.arc_choices
+                                .iter()
+                                .position(|(_, act)| act.twist == t && !act.flip)
+                                // a twist that changes nothing for this target: the choice with the same arcs stands for it
+                                .or_else(|| ctx.arc_extra.iter().find(|(_, act)| act.twist == t && !act.flip).and_then(|(k, _)| ctx.arc_choices.iter().position(|(ck, _)| ck == k)))
+                                .ok_or_else(|| "it cannot twist that way".to_string())?,
+                            t,
+                        )),
                         None => None,
                     };
                     Ok((ids, cands, per_action, forced))
@@ -1553,10 +1566,16 @@ impl Controller for Screen {
                 best = (i, lost);
             }
         }
-        if let Some(i) = forced {
+        if let Some((i, _)) = forced {
             best = (i, 0);
         }
-        let (key, action) = ctx.arc_choices[best.0].clone();
+        let (key, mut action) = ctx.arc_choices[best.0].clone();
+        // the twist the person asked for, when it is one that changes nothing for this target, is the action that is applied (same arcs, so same weapons)
+        if let Some((_, t)) = forced {
+            if let Some((_, x)) = ctx.arc_extra.iter().find(|(k, x)| *k == key && x.twist == t && !x.flip) {
+                action = x.clone();
+            }
+        }
         let fired: Vec<usize> = ids.into_iter().filter(|w| !per_action[best.0].contains(w)).collect();
         let exp: f64 = fired.iter().filter_map(|w| cands.iter().find(|c| c.w == *w)).map(|c| c.value).sum();
         let heat: i64 = fired.iter().filter_map(|w| cands.iter().find(|c| c.w == *w)).map(|c| c.heat).sum();

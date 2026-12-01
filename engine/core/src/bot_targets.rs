@@ -47,7 +47,7 @@ pub fn princess_choose_target(b: &mut Battle, attacker: UnitId) -> Option<UnitId
     let mut best: Option<(f64, UnitId)> = None;
     for foe in foes {
         if let Some(got) = dry_declare(b, attacker, foe) {
-            if best.map_or(true, |(v, _)| got.0 > v) {
+            if best.is_none_or(|(v, _)| got.0 > v) {
                 best = Some((got.0, foe));
             }
         }
@@ -122,7 +122,7 @@ pub fn fire_pick(b: &mut Battle, candidates: &[UnitId]) -> UnitId {
             };
             (1, g)
         };
-        if best.map_or(true, |(_, r)| rank > r) {
+        if best.is_none_or(|(_, r)| rank > r) {
             best = Some((u, rank));
         }
     }

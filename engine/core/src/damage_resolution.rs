@@ -12,7 +12,7 @@ use crate::pyfmt::{py_max, py_min, Num};
 pub const LEG_ACTUATOR_NAMES: [&str; 4] = ["Hip", "Upper Leg Actuator", "Lower Leg Actuator", "Foot Actuator"];
 
 fn norm_name(name: &str) -> String {
-    name.replace(' ', "").replace('-', "").to_uppercase()
+    name.replace([' ', '-'], "").to_uppercase()
 }
 
 /// Every live weapon Equipment on this mech right now (a multi-slot weapon once; minus any instance one of whose slots

@@ -257,7 +257,7 @@ heat equipment (2026-10-19; PROJECT_MAP "Heat equipment defaults") hid the gap. 
 lists what is missing.
 
 **Source.** MegaMek main, a sparse clone (PROJECT_MAP Section 0, "MegaMek's source"); in session 30 it was at
-`/home/user/megamek-src` (commit `0cc7d65`, 2026-11-18; tags up to v0.51.01.10). Cite the class and method in each comment
+`/home/user/megamek-src` (commit `0cc7d65`, 2026-11-18; tags up to v0.51.01.14). Cite the class and method in each comment
 ("MegaMek BotHeatEquipmentManager.desiredStealthMode"). MegaMek is never edited.
 
 **Steps, in order (one Change Record entry each; checks after each):**

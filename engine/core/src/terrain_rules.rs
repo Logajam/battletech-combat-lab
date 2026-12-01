@@ -171,7 +171,7 @@ pub fn step_cost(from_info: Option<&Hex>, to_info: &Hex, level_limit: GroundLimi
         return None;
     }
     let to_roof = to_info.building;
-    let from_roof = from_info.map_or(false, |f| f.building);
+    let from_roof = from_info.is_some_and(|f| f.building);
     let to_level = to_info.level;
     let from_level = from_info.map_or(to_level, |f| f.level);
     let change = to_level - from_level;
@@ -191,7 +191,7 @@ pub fn step_cost(from_info: Option<&Hex>, to_info: &Hex, level_limit: GroundLimi
     if backward && change != 0 && (change.abs() != 1 || level_limit.value < MAX_LEVEL_CHANGE || from_roof) {
         return None;
     }
-    let on_road = from_info.map_or(false, |f| is_paved(f) && is_paved(to_info));
+    let on_road = from_info.is_some_and(|f| is_paved(f) && is_paved(to_info));
     let cost = if on_road {
         BASE_ENTRY_COST + (change.abs() - ROAD_LEVEL_CHANGE_DISCOUNT).max(0) * ELEVATION_COST_PER_LEVEL
     } else {
@@ -213,7 +213,7 @@ pub fn step_psrs(from_info: Option<&Hex>, to_info: &Hex, backward: bool) -> (i64
     if features.has("rubble") {
         always += 1;
     }
-    let changes_level = from_info.map_or(false, |f| f.level != to_info.level);
+    let changes_level = from_info.is_some_and(|f| f.level != to_info.level);
     if features.has("sand") && changes_level {
         always += 1;
     }
@@ -251,7 +251,7 @@ pub fn step_psr_causes(from_info: Option<&Hex>, to_info: &Hex, backward: bool, r
     if features.has("rubble") {
         causes.push("rubble");
     }
-    let changes_level = from_info.map_or(false, |f| f.level != to_info.level);
+    let changes_level = from_info.is_some_and(|f| f.level != to_info.level);
     if features.has("sand") && changes_level {
         causes.push("sand");
     }
