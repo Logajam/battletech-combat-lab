@@ -22,6 +22,7 @@
   function relayUrl() {
     let r = new URLSearchParams(location.search).get("relay") || "";
     if (!r) { try { r = localStorage.getItem("combatlab.relay") || ""; } catch (e) { r = ""; } }
+    if (r === "off") return "";   // `?relay=off`: no relay, the long codes (the test of that way, and a way round a relay that is down)
     return (r || DEFAULT_RELAY).replace(/\/+$/, "");
   }
   async function relayCall(method, path, body) {
@@ -54,10 +55,13 @@
     constructor() {
       this.listeners = []; this.state = "new"; this.pc = null; this.dc = null;
       this.outbox = []; this.gotGame = 0; this.gameQ = []; this.gameWait = [];
+      this.log = [];   // a record of what happened on this connection, for a bug report (play.js: Menu, Online, Download the online log)
     }
+    // one line of the record: the time, what it was, and a little data (kept to the last 4000)
+    note(what, data) { this.log.push({ ms: Date.now(), what, ...(data || {}) }); if (this.log.length > 4000) this.log.splice(0, 500); }
     on(fn) { this.listeners.push(fn); }
     emit(m) { for (const f of this.listeners) { try { f(m); } catch (e) { console.error(e); } } }
-    setState(s) { if (this.state !== s) { this.state = s; this.emit({ t: "state", state: s }); } }
+    setState(s) { if (this.state !== s) { this.note("state", { from: this.state, to: s }); this.state = s; this.emit({ t: "state", state: s }); } }
     _newPc() {
       if (this.pc) { try { this.pc.close(); } catch (e) { /* already closed */ } }
       this.dc = null;
@@ -103,17 +107,20 @@
     // a lobby message (not kept: the lobby sends its whole state again when it needs to)
     send(m) { this._raw(m); }
     // a game event: numbered and kept, so a dropped connection loses nothing
-    sendGame(m) { const ev = { ...m, t: "g", n: this.outbox.length }; this.outbox.push(ev); this._raw(ev); }
+    sendGame(m) { const ev = { ...m, t: "g", n: this.outbox.length }; this.outbox.push(ev); this.note("send", { n: ev.n, ev: m, open: !!(this.dc && this.dc.readyState === "open") }); this._raw(ev); }
     _in(m) {
-      if (m.t === "sync") { for (const ev of this.outbox.slice(m.have || 0)) this._raw(ev); return; }
+      if (m.t === "sync") { this.note("sync", { they_have: m.have || 0, i_have: this.gotGame, mine: this.outbox.length }); for (const ev of this.outbox.slice(m.have || 0)) this._raw(ev); return; }
       if (m.t === "g") {
-        if (m.n !== this.gotGame) return;          // a repeat after a reconnect
-        this.gotGame++; this.gameQ.push(m);
+        if (m.n !== this.gotGame) { this.note("recv-skipped", { n: m.n, expected: this.gotGame }); return; }          // a repeat after a reconnect
+        this.note("recv", { n: m.n, ev: m.q !== undefined ? { q: m.q } : { a: m.a } }); this.gotGame++; this.gameQ.push(m);
         const w = this.gameWait.shift(); if (w) w();
         return;
       }
       this.emit(m);
     }
+    // ask the other machine to send again everything after the last event I have (it answers `sync` with its kept events; repeats are ignored by number).
+    // A side that is waiting calls this every few seconds, so one event lost in transit cannot stall the game.
+    resync() { this.note("resync", { have: this.gotGame }); this._raw({ t: "sync", have: this.gotGame }); }
     // the next game event from the other machine, in order (waits for it)
     nextGame() {
       return new Promise((res) => { const take = () => res(this.gameQ.shift()); if (this.gameQ.length) take(); else this.gameWait.push(take); });
