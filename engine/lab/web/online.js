@@ -16,6 +16,21 @@
   const ICE = { iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.google.com:19302" }] };
   const enc = new TextEncoder(), dec = new TextDecoder();
 
+  // ---- the relay: a small mailbox (online_relay/) that turns the two long codes into ONE SHORT ROOM CODE. Empty = not set up: the long codes are used.
+  // Put the relay's address here once it is online; `?relay=ADDRESS` (and the browser's "combatlab.relay") override it, for trying one.
+  const DEFAULT_RELAY = "";
+  function relayUrl() {
+    let r = new URLSearchParams(location.search).get("relay") || "";
+    if (!r) { try { r = localStorage.getItem("combatlab.relay") || ""; } catch (e) { r = ""; } }
+    return (r || DEFAULT_RELAY).replace(/\/+$/, "");
+  }
+  async function relayCall(method, path, body) {
+    const r = await fetch(relayUrl() + path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    let j = null; try { j = await r.json(); } catch (e) { /* no body */ }
+    return { ok: r.ok, status: r.status, json: j || {} };
+  }
+  const isShortCode = (t) => /^[A-Za-z0-9]{4,8}$/.test(String(t || "").trim());
+
   // ---- the codes: JSON, deflated when the browser can, as URL-safe base64 ("BR1-" deflated, "BR0-" plain)
   const toB64u = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const fromB64u = (t) => { t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; return Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); };
@@ -141,6 +156,32 @@
         const mine = area(true); mine.value = code;
         const link = new URL("index.html", location.href); link.search = "?join=" + code;
         const reply = area(false);
+        const manual = () => {
+          body.innerHTML = "";
+          body.append(text("1. Give this code to the other player:"), mine, copy(mine),
+            text("2. Paste the reply code they send back:"), reply, btn("Connect", async () => { try { await peer.acceptAnswer(reply.value); say.textContent = "Connecting..."; } catch (e) { say.textContent = e.message || String(e); } }));
+          say.textContent = "";
+        };
+        if (relayUrl()) {
+          // the short way: leave the code with the relay, show the 5-character room code, take the reply when it arrives
+          try {
+            const r = await relayCall("POST", "/room", { offer: code });
+            if (!r.ok) throw new Error(r.json.error || "the relay said " + r.status);
+            const room = r.json.code;
+            body.innerHTML = "";
+            const big = el("div", { id: "online-short", textContent: room }); big.style.cssText = "font:700 40px monospace;letter-spacing:.2em;text-align:center;margin:10px 0;user-select:all";
+            body.append(text("Tell the other player this code (they press Play online, Join a game, and type it):"), big, copy({ get value() { return room; }, select() {} }),
+              btn("Use the long codes instead", manual));
+            say.textContent = "Waiting for the other player...";
+            for (let i = 0; i < 400 && !done && role === "host" && peer.state !== "open"; i++) {
+              await new Promise((res) => setTimeout(res, 1500));
+              if (done) return;
+              let a = null; try { a = await relayCall("GET", "/room/" + room + "/answer"); } catch (e) { continue; }
+              if (a.ok && a.json.answer) { await peer.acceptAnswer(a.json.answer); say.textContent = "Connecting..."; break; }
+            }
+            return;
+          } catch (e) { manual(); say.textContent = "The relay could not be reached (" + (e.message || e) + "), so here are the long codes."; return; }
+        }
         body.append(text("1. Give this code (or the link) to the other player:"), mine, copy(mine), btn("Copy link", async () => { try { await navigator.clipboard.writeText(link.href); say.textContent = "Link copied."; } catch (e) { say.textContent = "Could not copy the link."; } }),
           text("2. Paste the reply code they send back:"), reply, btn("Connect", async () => { try { await peer.acceptAnswer(reply.value); say.textContent = "Connecting..."; } catch (e) { say.textContent = e.message || String(e); } }));
         say.textContent = "";
@@ -151,9 +192,25 @@
         const out = area(true);
         const go = async () => {
           say.textContent = "Making the reply (a few seconds)...";
-          try { out.value = await peer.join(theirs.value); say.textContent = "Now send the reply code back to the host; the game connects by itself."; } catch (e) { say.textContent = e.message || String(e); }
+          try {
+            let offer = theirs.value.trim();
+            if (isShortCode(offer)) {
+              // a short room code: fetch the host's code from the relay, and leave the reply there
+              if (!relayUrl()) throw new Error("Short codes need the relay, which is not set up on this page. Ask the host for the long code.");
+              const r = await relayCall("GET", "/room/" + offer.toUpperCase());
+              if (!r.ok) throw new Error(r.json.error || "the relay said " + r.status);
+              offer = r.json.offer;
+              const reply = await peer.join(offer);
+              const put = await relayCall("POST", "/room/" + code2(theirs.value) + "/answer", { answer: reply });
+              if (!put.ok) throw new Error(put.json.error || "the relay said " + put.status);
+              say.textContent = "Connecting...";
+              return;
+            }
+            out.value = await peer.join(offer); say.textContent = "Now send the reply code back to the host; the game connects by itself.";
+          } catch (e) { say.textContent = e.message || String(e); }
         };
-        body.append(text("1. Paste the code the host gave you:"), theirs, btn("Make reply code", go), text("2. Send this reply code back to the host:"), out, copy(out));
+        const code2 = (t) => String(t).trim().toUpperCase();
+        body.append(text("Type the short code the host gave you (or paste their long code):"), theirs, btn("Join", go), text("Long codes only: send this reply code back to the host:"), out, copy(out));
         if (code) go();
       }
       if (opts.joinCode) joinFlow(opts.joinCode);

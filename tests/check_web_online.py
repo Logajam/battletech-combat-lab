@@ -34,7 +34,7 @@ class Isolated(http.server.SimpleHTTPRequestHandler):
 
 NODE = r"""
 const { chromium } = require('playwright');
-const base = process.argv[2];
+const base = process.argv[2], relay = process.argv[3];
 const errs = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fail = (m) => { console.log("FAIL " + m); process.exitCode = 1; };
@@ -59,33 +59,51 @@ const AUTO = `(() => {
     if (!r || __bm.over || window.__lastSeq === __bm.seq) return;
     window.__lastSeq = __bm.seq;
     { const id = r.unit != null ? r.unit : (r.candidates || [])[0]; const u = (r.units || []).find((x) => x.id === id); window.__asked.push(r.kind + ":" + (u ? u.team : "?")); }
+    // what a person's fingers do: two quick queries at once (the engine takes one at a time), then the answer
+    if (r.unit != null) { query({ q: "equipment", unit: r.unit }); query({ q: "switches", unit: r.unit, switches: {} }); query({ q: "equipment", unit: r.unit }); }
     send(POLICY(r));
   }, 40);
 })()`;
 (async () => {
   const b = await chromium.launch({ args: ["--disable-features=WebRtcHideLocalIpsWithMdns"] });
-  const lab = async (name) => {
+  const lab = async (name, useRelay) => {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
     const p = await ctx.newPage();
     await ctx.addInitScript((n) => { let k = n; crypto.getRandomValues = (a) => { for (let i = 0; i < a.length; i++) { k = (Math.imul(k, 1664525) + 1013904223) >>> 0; a[i] = k; } return a; }; }, name === "Dana" ? 12345 : 67890);
     p.on("pageerror", (e) => errs.push(name + ": " + e));
-    await p.goto(base + "/index.html");
+    await p.goto(base + "/index.html" + (useRelay ? "?relay=" + encodeURIComponent(relay) : ""));
     await p.waitForFunction(() => window.crossOriginIsolated && window.__online && typeof lab !== "undefined" && lab.units && lab.units.length && lab.teams.length, null, { timeout: 90000 });
     await p.evaluate((n) => { const e = document.getElementById("user-name"); e.value = n; e.dispatchEvent(new Event("change")); }, name);
     return { ctx, p, name };
   };
-  const A = await lab("Dana"), B = await lab("Sam");
   const ro = (p) => p.waitForFunction(() => [...document.querySelectorAll("textarea")].some((t) => t.readOnly && t.value.startsWith("BR")), null, { timeout: 30000 }).then(() => p.evaluate(() => [...document.querySelectorAll("textarea")].find((t) => t.readOnly && t.value.startsWith("BR")).value));
   const btn = (p, text) => p.getByRole("button", { name: text, exact: true }).click();
+  const waitOn = (x) => x.p.waitForFunction(() => window.__online.on, null, { timeout: 40000 });
 
-  // ---- connect: host code -> guest, reply -> host
+  // ---- 1. the long codes still work (no relay on these pages): host code -> guest, reply -> host
+  {
+    const X = await lab("Xena", false), Y = await lab("Yuri", false);
+    await X.p.click("#online-btn"); await btn(X.p, "Host a game");
+    const code = await ro(X.p); console.log("CODE LENGTH host " + code.length);
+    await Y.p.click("#online-btn"); await btn(Y.p, "Join a game");
+    await Y.p.locator("textarea:not([readonly])").first().fill(code); await btn(Y.p, "Join");
+    const reply = await ro(Y.p);
+    await X.p.locator("textarea:not([readonly])").first().fill(reply); await btn(X.p, "Connect");
+    await waitOn(X); await waitOn(Y);
+    console.log("LONG CODES CONNECTED");
+    await X.ctx.close(); await Y.ctx.close();
+  }
+
+  // ---- 2. the short room code (through the relay): the host reads out five characters, the guest types them, nothing is pasted
+  const A = await lab("Dana", true), B = await lab("Sam", true);
   await A.p.click("#online-btn"); await btn(A.p, "Host a game");
-  const code = await ro(A.p);
+  await A.p.waitForSelector("#online-short", { timeout: 30000 });
+  const room = (await A.p.textContent("#online-short")).trim();
+  console.log("ROOM CODE " + room);
+  if (!/^[A-Z2-9]{5}$/.test(room)) fail("the room code is not five characters: " + room);
   await B.p.click("#online-btn"); await btn(B.p, "Join a game");
-  await B.p.locator("textarea:not([readonly])").first().fill(code); await btn(B.p, "Make reply code");
-  const reply = await ro(B.p);
-  await A.p.locator("textarea:not([readonly])").first().fill(reply); await btn(A.p, "Connect");
-  for (const x of [A, B]) await x.p.waitForFunction(() => window.__online.on, null, { timeout: 40000 });
+  await B.p.locator("textarea:not([readonly])").first().fill(room); await btn(B.p, "Join");
+  await waitOn(A); await waitOn(B);
   console.log("CONNECTED");
 
   // ---- the shared Units tab: each fills their own team; the other's shows, locked, under their name
@@ -127,6 +145,7 @@ const AUTO = `(() => {
   for (const x of [A, B]) {
     await x.p.waitForFunction(() => !window.__online.started, null, { timeout: 20000 }).catch(() => fail(x.name + ": the lobby still says in a game"));
   }
+  for (const p of [pa, pb]) { const d = await p.evaluate(() => window.__desync || null); if (d) fail("the pages reported being out of step: " + JSON.stringify(d)); }
   if (errs.length) fail("page errors:\n" + errs.join("\n"));
   await b.close();
   console.log(process.exitCode ? "FAILED" : "ONLINE OK");
@@ -152,7 +171,13 @@ def main():
     if not os.path.isdir(os.path.join(node_path, "playwright")):
         print("SKIPPED: no global Playwright for node"); return 77
     env = {**os.environ, "NODE_PATH": node_path}
-    r = subprocess.run(["node", js, base], capture_output=True, text=True, env=env, timeout=1500)
+    relay_js = os.path.join(REPO_ROOT, "online_relay", "dev_server.js")
+    relay_proc = subprocess.Popen(["node", relay_js, "0"], stdout=subprocess.PIPE, text=True, env=env)
+    relay_port = relay_proc.stdout.readline().strip().split()[-1]
+    try:
+        r = subprocess.run(["node", js, base, f"http://127.0.0.1:{relay_port}"], capture_output=True, text=True, env=env, timeout=1500)
+    finally:
+        relay_proc.terminate()
     sys.stdout.write(r.stdout); sys.stderr.write(r.stderr[-2000:])
     if "Cannot find module 'playwright'" in r.stderr:
         print("SKIPPED: no Playwright for node"); return 77

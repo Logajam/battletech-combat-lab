@@ -261,6 +261,39 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
             }
         }
     }
+    // ENTERING BY JUMPING (Core p.224, "Moving onto the Battlefield": a 'Mech enters with its desired movement mode, "walking, running,
+    // jumping"; Daniel, 2026-12-01: "you can use jumping MP to enter the battlefield on the first turn"). The off-map hex counts as one hex
+    // of the jump (MP are counted from the first full hex), so the 'Mech can land on the edge hex itself or on any hex the rest of its jump
+    // reaches from it, facing any way (it chooses its facing as it enters).
+    let jump_mp = crate::water::jump_mp(b, u);
+    if jump_mp > 0 {
+        for label in edge {
+            let Some(info) = b.board.hexes.get(label) else { continue };
+            let (ex, ey) = hex_geometry::parse_hex_label(label).unwrap();
+            if blocked.contains(&(ex, ey)) || info.impassable {
+                continue;
+            }
+            for facing in 0..6 {
+                let k = (ex, ey, facing, 1, "Jump", 1);
+                if seen.insert(k) {
+                    out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
+                }
+            }
+            if jump_mp > 1 {
+                if let Ok(states) = crate::combat::build_jump_states(&b.board, ex, ey, jump_mp - 1) {
+                    for ((x, y, facing), fc) in states {
+                        if blocked.contains(&(x, y)) {
+                            continue;
+                        }
+                        let k = (x, y, facing, fc + 1, "Jump", jump_mp);
+                        if seen.insert(k) {
+                            out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
+                        }
+                    }
+                }
+            }
+        }
+    }
     out
 }
 

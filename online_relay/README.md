@@ -1,0 +1,21 @@
+# Online play relay (signalling only)
+
+Gives the two players of an online game a SHORT room code (5 characters) instead of two long pasted codes. It only passes the two connection
+codes between the browsers; game moves go directly between the players. Nothing is kept past 15 minutes. GPL v3 or later like the rest of the project.
+
+Files: `handler.js` (the logic), `worker.js` (Cloudflare Worker + Durable Object), `wrangler.toml` (its settings), `dev_server.js` (the same logic as a
+local server, used by `tests/check_web_online.py`).
+
+## Putting it online (one time, free plan is enough)
+
+1. Install Node, then in this folder: `npx wrangler login` (opens the browser, log in to the Cloudflare account that owns battlerom.com).
+2. `npx wrangler deploy` prints an address such as `https://battlerom-relay.YOURNAME.workers.dev`.
+3. Optional, a nicer name: in the Cloudflare dashboard open the Worker, Settings, Domains and Routes, add the custom domain `play.battlerom.com`.
+4. Tell Claude the address; it goes into `engine/lab/web/online.js` (`DEFAULT_RELAY`) and the site is published again.
+
+Try it without Cloudflare: `node online_relay/dev_server.js 8787`, then open the Lab with `index.html?relay=http://127.0.0.1:8787`.
+
+## What it sees
+
+The host's connection code and the guest's reply (they contain the two computers' network addresses, as any video call does), for up to 15 minutes.
+It does not see names, units, moves or dice. A room code is 5 characters from a 32-letter alphabet; a code only works once (one guest).
