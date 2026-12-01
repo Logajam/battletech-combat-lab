@@ -97,7 +97,7 @@ function setup() {
   return {
     teams: lab.teams.map((t, ti) => ({ name: t.name, colour: t.colour, bot: t.bot,
       ...(t.settings && Object.keys(t.settings).length ? { settings: t.settings } : {}),
-      units: t.units.map((u) => ({ ...(u.mtf ? { unit: u.base || u.id, mtf_text: u.mtf } : { unit: u.id }), gunnery: u.gunnery, piloting: u.piloting,
+      units: t.units.map((u) => ({ ...(u.mtf ? { unit: u.base || u.id, mtf_text: u.mtf } : { unit: u.id }), ...(u.custom ? { custom: u.src || "custom" } : {}), gunnery: u.gunnery, piloting: u.piloting,
         ...(u.ammo && Object.keys(u.ammo).length ? { ammo: u.ammo } : {}),
         ...(u.c3 && u.c3.net ? { c3: { net: u.c3.net } } : u.c3 && u.c3.parent_ui != null ? { c3: { parent: sideName(t, u.c3.parent_ui) } } : {}) })),
       ...(lab.deploy.mode !== "rulebook" ? { zone: zoneOf(t, ti) } : {}) })),
@@ -138,7 +138,7 @@ function restore() {
   try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { saved = null; }
   if (DEMO) saved = null;     // the demo always opens on the setup its results came from
   if (saved && saved.teams && saved.teams.length >= 2) {
-    lab.teams = saved.teams.map((t) => ({ ...t, units: t.units.map((u) => withAmmo(u.mtf ? modifiedEntry(u.mtf, u.base || u.id, u.gunnery, u.piloting, { bv: u.bv }) : unitEntry(u.id, u.gunnery, u.piloting), u.ammo, u.c3)).filter(Boolean) }));
+    lab.teams = saved.teams.map((t) => ({ ...t, units: t.units.map((u) => withAmmo(u.mtf ? modifiedEntry(u.mtf, u.base || u.id, u.gunnery, u.piloting, { bv: u.bv, custom: u.custom, src: u.src }) : unitEntry(u.id, u.gunnery, u.piloting), u.ammo, u.c3)).filter(Boolean) }));
     lab.map = { ...lab.map, ...saved.map };
     lab.options = saved.options || {};
     lab.deploy = { ...lab.deploy, ...(saved.deploy || {}) };
@@ -330,12 +330,21 @@ function addUnits(t, ids) {
   save(); drawTeams();
 }
 
-// a .mtf file (dropped on a team panel, or picked with the browser's From file...) is copied into the project and added
+// a .mtf file (dropped on a team panel, or picked with the browser's From file...). The desktop Lab copies it into the project's unit
+// folder and adds it; the website (and a phone) cannot write files, so there it is kept as a custom unit that travels in the team
+// (custom_units.js; Daniel, 2026-12-01: "Phones need custom mechs").
 async function addFiles(t, list) {
   for (const f of list) {
     if (!f.name.toLowerCase().endsWith(".mtf")) { setStatus(`${f.name}: only .mtf unit files can be added`); continue; }
-    const r = await api("add_unit", { file: f.name, text: await f.text() });
-    if (r.error) { setStatus(`${f.name}: ${r.error}`); continue; }
+    const text = await f.text();
+    const r = await api("add_unit", { file: f.name, text });
+    if (r.error) {
+      const c = await customFromText(text, `file ${f.name}`);
+      if (c.error) { setStatus(`${f.name}: ${c.error}`); continue; }
+      t.units.push(c.entry);
+      setStatus(`${c.entry.name} added as a custom unit${c.warnings.length ? ` (${c.warnings.length} note${c.warnings.length === 1 ? "" : "s"} from the engine: see Custom units)` : ""}`);
+      continue;
+    }
     if (!lab.byId.has(r.unit.id)) { lab.units.push(r.unit); lab.byId.set(r.unit.id, r.unit); }
     t.units.push(unitEntry(r.unit.id));
     setStatus(r.copied ? `${r.unit.name} copied into the project's unit folder and added` : `${r.unit.name} added (already in the project)`);
@@ -1594,7 +1603,7 @@ function drawCrashes(list) {
 // a saved run's setup back into the Units, Map and Options pages
 function applySetup(s) {
   lab.teams = s.teams.map((t, i) => ({ name: t.name, colour: t.colour || defaultColour(i), bot: t.bot, zone: t.zone, ...(t.settings ? { settings: t.settings } : {}),
-    units: t.units.map((u) => withAmmo(u.mtf_text ? modifiedEntry(u.mtf_text, u.unit, u.gunnery ?? 4, u.piloting ?? 5) : unitEntry(u.unit, u.gunnery ?? 4, u.piloting ?? 5), u.ammo, c3FromSetup(t, u.c3))).filter(Boolean) }));
+    units: t.units.map((u) => withAmmo(u.mtf_text ? modifiedEntry(u.mtf_text, u.unit, u.gunnery ?? 4, u.piloting ?? 5, u.custom ? { custom: true, src: u.custom } : undefined) : unitEntry(u.unit, u.gunnery ?? 4, u.piloting ?? 5), u.ammo, c3FromSetup(t, u.c3))).filter(Boolean) }));
   const m = lab.map;
   if (typeof s.board === "string") { m.mode = "one"; m.one = s.board; }
   else if (s.board && s.board.playlist) { m.mode = "playlist"; m.playlist = [...s.board.playlist]; m.order = s.board.order || "sequence"; }
@@ -2445,7 +2454,11 @@ async function useDesign() {
 // a team entry from a unit text carried in a setup or a saved state (bv: asked of the engine when it is not known)
 function modifiedEntry(text, base, g, p, known) {
   const mt = new Mtf(text), name = `${mt.get("chassis")} ${mt.get("model")}`.trim();
-  const e = { id: `modified:${base}`, base, name: /modified/i.test(name) ? name : `${name} (modified)`, tons: +mt.get("Mass") || null, bv: known ? known.bv : null, gunnery: g, piloting: p, mtf: text, modified: true };
+  // a custom unit (custom_units.js: a file, Mordel...) is carried the same way but is not "modified": it keeps its own name and
+  // its source ("Mordel bm 35890"), and travels in the setup so the other online player gets the same text
+  const custom = !!(known && known.custom);
+  const e = { id: custom ? base : `modified:${base}`, base, name: custom || /modified/i.test(name) ? name : `${name} (modified)`, tons: +mt.get("Mass") || null, bv: known ? known.bv : null, gunnery: g, piloting: p, mtf: text, modified: !custom,
+    ...(custom ? { custom: true, src: known.src || "custom" } : {}) };
   if (e.bv == null) api("unit_eval", { text }).then((r) => { if (r.unit && r.unit.ok) { e.bv = r.unit.bv; save(); drawTeams(); } });
   return e;
 }
