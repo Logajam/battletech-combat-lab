@@ -36,6 +36,10 @@ const { chromium } = require('playwright');
   const battles = +battlesArg;
   const out = { checks: [], errors: [] };
   const check = (name, ok, detail) => out.checks.push({ name, ok: !!ok, detail: detail === undefined ? "" : String(detail) });
+  // the Play / Run button needs a press and hold (the Viewer's commit style; Daniel, 2026-12-02)
+  // the Runs box floats open from the Runs button
+  const setRuns = async (p, n) => { if (!(await p.isVisible("#battles"))) await p.click("#runs-btn"); await p.fill("#battles", String(n)); await p.keyboard.press("Tab"); };
+  const hold = async (p, ms = 900) => { const b = await p.locator("#commit-btn").boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); };
   const b = await chromium.launch();
   try {
     // ---- the thread rule, at several core counts (navigator.hardwareConcurrency set before the page's scripts run)
@@ -72,11 +76,14 @@ const { chromium } = require('playwright');
     await p.waitForFunction(() => window.LAB_WASM && document.querySelectorAll("#ub-list tbody tr").length > 0, null, { timeout: 120000 });
     check("the page loads and the Unit Browser lists units", true, await p.locator("#ub-list tbody tr").count());
 
-    for (const tab of ["map", "options", "results", "replay", "units"]) {
+    for (const tab of ["map", "options", "results", "units"]) {      // the Viewer is a layer opened from Results, not a tab
       await p.click(`#tab-${tab}`);
       check(`the ${tab} tab opens`, await p.isVisible(`#page-${tab}`));
     }
 
+    // the unit picker (the old Unit Browser) opens from a team's Add unit button
+    await p.click("#tadd-0");
+    check("Add unit opens the picker for that team", await p.isVisible("#picker") && /Add units to Red/.test(await p.textContent("#picker-title")), await p.textContent("#picker-title"));
     // Unit Browser search and sheets
     const before = await p.locator("#ub-list tbody tr").count();
     await p.fill("#ub-name", "Atlas AS7");
@@ -100,7 +107,15 @@ const { chromium } = require('playwright');
     const sheetText = await p.locator(".dialog.sheet").first().innerText();
     check("a unit sheet shows the unit", /Atlas/.test(sheetText), sheetText.slice(0, 80));
     while (await p.locator(".dialog.sheet").count()) await p.locator(".dialog.sheet .closebox").first().click();
+    // a unit added from the picker lands in the team shown under it
+    const nBefore = await p.evaluate(() => lab.teams[0].units.length);
+    await p.fill("#ub-name", "Locust LCT-1V"); await p.waitForTimeout(400);
+    await p.locator("#ub-list tbody tr").first().click(); await p.click("#ub-add");
+    check("Add selected puts the unit in the team", await p.evaluate(() => lab.teams[0].units.length) === nBefore + 1);
+    await p.evaluate(() => { lab.teams[0].units.pop(); save(); drawTeams(); });
     await p.fill("#ub-name", "");
+    await p.click("#picker-close");
+    check("Done closes the picker", !(await p.isVisible("#picker")));
 
     // Map preview, Options search
     await p.click("#tab-map");
@@ -154,14 +169,27 @@ const { chromium } = require('playwright');
     check("the Options search narrows the list", someOpts >= 1 && someOpts < allOpts, `${allOpts} -> ${someOpts}`);
     await p.fill("#opt-search", "");
 
-    // the team columns widen sideways (Daniel, 2026-11-17)
+    // the team strip, Remove team, an empty bot team, and the Play / Run button (Daniel, 2026-12-02)
     await p.click("#tab-units");
-    const wBefore = await p.evaluate(() => document.getElementById("teams-left").getBoundingClientRect().width);
-    const g = await p.locator("#grip-left").boundingBox();
-    await p.mouse.move(g.x + 4, g.y + 40); await p.mouse.down(); await p.mouse.move(g.x + 124, g.y + 40, { steps: 5 }); await p.mouse.up();
-    const wAfter = await p.evaluate(() => document.getElementById("teams-left").getBoundingClientRect().width);
-    check("dragging the grip widens the team column", wAfter > wBefore + 80, `${Math.round(wBefore)} -> ${Math.round(wAfter)}`);
-    await p.locator("#grip-left").dblclick();
+    check("the strip has a chip for each team and a plus", (await p.locator("#team-chips [data-team]").count()) === 2 && await p.isVisible("#team-add"));
+    await p.click("#team-add");
+    check("the plus chip adds a team", (await p.evaluate(() => lab.teams.length)) === 3 && (await p.locator("#team-chips [data-team]").count()) === 3);
+    check("an empty bot team is left out of the setup", (await p.evaluate(() => setup().teams.length)) === 2);
+    check("with two teams that have units the button reads Run", /^Run \d+/.test(await p.textContent("#commit-btn .lab")), await p.textContent("#commit-btn .lab"));
+    await p.click("#trm-2");
+    check("Remove team takes the team out (and the last two cannot go)", (await p.evaluate(() => lab.teams.length)) === 2 && await p.isDisabled("#trm-0"));
+    const hasHuman = await p.evaluate(() => lab.info.bots.includes("human"));
+    if (hasHuman) {
+      await p.selectOption("#tbot-1", "human");
+      check("a Human team turns the button into Play", (await p.textContent("#commit-btn .lab")) === "Play", await p.textContent("#commit-btn .lab"));
+      check("the Runs counter greys out and shows 1", await p.isDisabled("#runs-btn") && (await p.textContent("#runs-val")) === "1");
+      await p.selectOption("#tbot-1", "gladiator");
+      check("a bot again: Run N and the counter is back", /^Run /.test(await p.textContent("#commit-btn .lab")) && !(await p.isDisabled("#runs-btn")));
+    }
+    // a short press does not start a run (the button needs a hold)
+    const bx = await p.locator("#commit-btn").boundingBox();
+    await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.mouse.down(); await p.waitForTimeout(100); await p.mouse.up(); await p.waitForTimeout(300);
+    check("a short press does not start a run", (await p.evaluate(() => lab.run)) == null && /hold/i.test(await p.textContent("#run-error")), await p.textContent("#run-error"));
     // Full power: the box turns the threads box off and goes into the setup
     await p.click("#tab-options");
     await p.check("#full-power");
@@ -171,8 +199,8 @@ const { chromium } = require('playwright');
     check("without it the setup has no full_power", await p.evaluate(() => !setup().full_power && !document.getElementById("threads").disabled));
     // Cancel: a long run stopped from the status bar's button keeps what finished and stops at once
     await p.click("#tab-units");
-    await p.fill("#battles", "5000");
-    await p.click("#run-btn");
+    await setRuns(p, 5000);
+    await hold(p);
     await p.waitForFunction(() => { const t = document.getElementById("progress-text").textContent || ""; return /^\d+ \//.test(t) && +t.split(" ")[0] >= 2; }, null, { timeout: 120000 });
     check("the status bar shows Cancel run while a run plays", await p.isVisible("#cancel-btn-2"));
     const t0 = Date.now();
@@ -187,8 +215,8 @@ const { chromium } = require('playwright');
     await p.fill("#seed", "4242");
     await p.fill("#threads", "0");
     await p.click("#tab-units");
-    await p.fill("#battles", String(battles));
-    await p.click("#run-btn");
+    await setRuns(p, battles);
+    await hold(p);
     await p.waitForFunction((n) => (document.getElementById("progress-text").textContent || "").startsWith(`${n} / ${n}`), battles, { timeout: 600000 });
     await p.waitForFunction(() => /Batch finished/.test(document.getElementById("status").textContent), null, { timeout: 60000 });
     check("a batch run from the Run button finishes", true, await p.textContent("#progress-text"));
@@ -242,7 +270,18 @@ const { chromium } = require('playwright');
     // the Replay tab is the play page's REC layer (play.html?replay=1) since the REC build: its record is read when the page inside has loaded
     await p.waitForFunction(() => { const f = document.getElementById("replay-frame"); try { return !!(f && /replay=1/.test(f.getAttribute("src") || "") && f.contentWindow.eval('typeof TT !== "undefined" && TT._st.steps.length')); } catch (e) { return false; } }, null, { timeout: 120000 });
     check("a click on a battle opens its replay", await p.isVisible("#page-replay"));
+    await p.click("#viewer-close");
+    check("Back closes the Viewer", !(await p.isVisible("#page-replay")));
     await ctx.close();
+    // AN ABANDONED GAME COMES BACK BY ITSELF (Daniel, 2026-12-02): a game kept in the browser, a fresh visit -> straight back into it; asking for the Lab again in that tab stays
+    const rctx = await b.newContext({ viewport: { width: 800, height: 700 } });
+    await rctx.addInitScript(() => { try { if (!localStorage.getItem("bm_seeded")) { localStorage.setItem("bm_seeded", "1"); localStorage.setItem("bm_save", "{}"); } } catch (e) { /* no storage */ } });
+    const rp = await rctx.newPage();
+    await rp.goto(url);
+    await rp.waitForURL(/play\.html\?resume=1/, { timeout: 30000 }).then(() => check("a kept game takes a fresh visit straight back into it", true)).catch(() => check("a kept game takes a fresh visit straight back into it", false, rp.url()));
+    await rp.goto(url); await rp.waitForTimeout(2500);
+    check("the same tab asking for the Lab again stays on the Lab", /index\.html|\/$/.test(new URL(rp.url()).pathname) && !/play\.html/.test(rp.url()), rp.url());
+    await rctx.close();
   } catch (e) {
     check("the page run did not stop early", false, e.message.split("\n").slice(0, 6).join(" | "));
     if (process.env.WEB_UI_SHOT) { try { for (const c of b.contexts()) for (const pg of c.pages()) await pg.screenshot({ path: process.env.WEB_UI_SHOT }); } catch (x) { /* no picture */ } }

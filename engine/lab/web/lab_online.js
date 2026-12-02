@@ -41,14 +41,17 @@
 
   // ---- status line and the button
   function status() {
-    const b = $("online-btn"), st = $("online-status"), leave = $("online-leave");
+    const b = $("online-btn"), st = $("online-status"), leave = $("online-leave"), rd = $("ready-btn");
+    // the spare slot of the action bar is the lobby's Ready button (Daniel, 2026-12-02); Host / Join becomes Lobby once connected
+    const showReady = (text, off) => { rd.classList.remove("spare"); rd.removeAttribute("aria-hidden"); rd.removeAttribute("tabindex"); rd.disabled = !!off; rd.querySelector(".l").textContent = text; };
     leave.hidden = !ON.on;
-    if (!ON.on) { b.textContent = "Play online"; b.disabled = false; st.textContent = ""; return; }
+    if (!ON.on) { b.querySelector(".l").textContent = "Host / Join"; b.disabled = false; st.textContent = ""; rd.classList.add("spare"); rd.disabled = true; rd.setAttribute("aria-hidden", "true"); rd.tabIndex = -1; return; }
+    b.querySelector(".l").textContent = "Lobby";
     const closed = ON.peer.state !== "open";
     const who = ON.peerName || "the other player";
-    if (closed) { b.textContent = "Reconnect"; st.textContent = `Connection to ${who} lost.`; return; }
-    if (ON.started) { b.textContent = "In a game"; b.disabled = true; st.textContent = `Playing ${who}.`; return; }
-    b.disabled = false; b.textContent = ON.meReady ? "Not ready" : "Ready";
+    if (closed) { showReady("Reconnect"); st.textContent = `Connection to ${who} lost.`; return; }
+    if (ON.started) { showReady("In a game", true); st.textContent = `Playing ${who}.`; return; }
+    showReady(ON.meReady ? "Not ready" : "Ready");
     st.textContent = `Connected to ${who}. You: ${ON.meReady ? "ready" : "not ready"} · ${who}: ${ON.peerReady ? "ready" : "not ready"}. The game starts when both are ready.`;
   }
   function clearReady() { ON.meReady = ON.peerReady = ON.revealed = false; ON.r = ON.nonce = ON.commit = ON.peerCommit = ON.peerR = null; }
@@ -57,6 +60,11 @@
   function applyLocks() {
     if (!ON.on) return;
     const other = 1 - ON.slot;
+    // an online game is exactly two teams: no adding or removing (the chips' plus, Remove team), and the page shows the player's own team
+    const relock = !lab.locked; lab.locked = true;
+    if (lab.cur !== ON.slot && typeof window.selectTeam === "function") window.selectTeam(ON.slot);
+    else if (relock && typeof window.drawStrip === "function") window.drawStrip();
+    document.querySelectorAll('[id^="trm-"]').forEach((b) => { b.disabled = true; });
     for (let i = 0; i < 2; i++) {
       const t = $(`wt-${i}`); const panel = t && t.closest(".win.team"); if (!panel) continue;
       panel.inert = i === other; panel.style.opacity = i === other ? "0.85" : "";
@@ -68,6 +76,7 @@
     const tc = $("team-count"); if (tc) { tc.disabled = true; const fs = tc.closest("fieldset"); if (fs) fs.inert = guest; }
   }
   function unlock() {
+    lab.locked = false; if (typeof window.drawStrip === "function") window.drawStrip();
     for (const id of ["page-map", "page-options"]) if ($(id)) $(id).inert = false;
     const tc = $("team-count"); if (tc) { tc.disabled = false; const fs = tc.closest("fieldset"); if (fs) fs.inert = false; }
     const sel = $("ub-addto"); if (sel) sel.disabled = false;
@@ -221,8 +230,9 @@
   initName();
   $("online-btn").addEventListener("click", () => {
     if (!ON.on) return connect(ON.pendingJoin);
-    return toggleReady();
+    $("online-box").classList.toggle("open");           // Lobby: the name, the status and Leave
   });
+  $("ready-btn").addEventListener("click", () => { if (ON.on) toggleReady(); });
   $("online-leave").addEventListener("click", leave);
   // a link with a code ("index.html?join=BR1-...") opens the join window after the name is typed
   const code = new URLSearchParams(location.search).get("join");

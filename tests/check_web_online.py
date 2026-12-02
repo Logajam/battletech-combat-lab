@@ -120,11 +120,14 @@ const AUTO = `(() => {
     const mine = x === A ? 0 : 1;
     if (st.inert[mine] || !st.inert[1 - mine]) fail(x.name + ": the locks are wrong " + st.inert);
     if (st.bots.join() !== "human,human") fail(x.name + ": bots are " + st.bots);
+    // an online game is two teams, fixed: no adding or removing, and the page shows the player's own team (Daniel, 2026-12-02)
+    const lk = await x.p.evaluate(() => ({ add: document.getElementById("team-add").disabled, rm: [...document.querySelectorAll('[id^="trm-"]')].every((b) => b.disabled), cur: lab.cur, locked: !!lab.locked }));
+    if (!lk.add || !lk.rm || !lk.locked || lk.cur !== mine) fail(x.name + ": the team lock is wrong " + JSON.stringify(lk));
   }
 
   // ---- Ready on both sides (each click opens the play page), then the game
-  const [pa] = await Promise.all([A.ctx.waitForEvent("page"), A.p.click("#online-btn")]);
-  const [pb] = await Promise.all([B.ctx.waitForEvent("page"), B.p.click("#online-btn")]);
+  const [pa] = await Promise.all([A.ctx.waitForEvent("page"), A.p.click("#ready-btn")]);
+  const [pb] = await Promise.all([B.ctx.waitForEvent("page"), B.p.click("#ready-btn")]);
   for (const [p, n] of [[pa, "Dana"], [pb, "Sam"]]) p.on("pageerror", (e) => errs.push(n + " play: " + e));
   for (const p of [pa, pb]) await p.waitForFunction(() => typeof window.startOnline === "function", null, { timeout: 60000 });
   for (const p of [pa, pb]) await p.waitForFunction(() => window.__bm && window.__bm.setup, null, { timeout: 60000 });

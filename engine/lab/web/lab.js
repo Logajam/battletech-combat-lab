@@ -17,6 +17,7 @@ const lab = { addTo: 0,
   deploy: { mode: "rulebook", opposite: false },   // starting zones (CL14): "rulebook" = the Core Rulebook deployment, else fixed / rotating / random
   run: null, runSetup: null, filter: {}, poll: null,
   picked: new Set(),            // units selected in the unit browser
+  cur: 0,                       // the team the Units page shows
   options: {}, registry: [],    // the Options tab: changed settings {NAME: value}, and the list of every setting
 };
 
@@ -93,15 +94,18 @@ function boardOfSetup() {
   return { grid };
 }
 
+// a team with no units: a bot's is left out of the game (Daniel, 2026-12-02: "if empty and a bot, it is auto deleted"); a person's stays
+const liveTeams = () => lab.teams.map((t, ti) => ({ t, ti })).filter(({ t }) => t.units.length || t.bot === "human");
 function setup() {
+  const live = liveTeams();
   return {
-    teams: lab.teams.map((t, ti) => ({ name: t.name, colour: t.colour, bot: t.bot,
+    teams: live.map(({ t, ti }) => ({ name: t.name, colour: t.colour, bot: t.bot,
       ...(t.settings && Object.keys(t.settings).length ? { settings: t.settings } : {}),
       units: t.units.map((u) => ({ ...(u.mtf ? { unit: u.base || u.id, mtf_text: u.mtf } : { unit: u.id }), ...(u.custom ? { custom: u.src || "custom" } : {}), gunnery: u.gunnery, piloting: u.piloting,
         ...(u.ammo && Object.keys(u.ammo).length ? { ammo: u.ammo } : {}),
         ...(u.c3 && u.c3.net ? { c3: { net: u.c3.net } } : u.c3 && u.c3.parent_ui != null ? { c3: { parent: sideName(t, u.c3.parent_ui) } } : {}) })),
       ...(lab.deploy.mode !== "rulebook" ? { zone: zoneOf(t, ti) } : {}) })),
-    ...(lab.deploy.mode !== "rulebook" ? { zone_mode: lab.deploy.mode, zone_opposite: lab.deploy.mode === "random" && lab.deploy.opposite && lab.teams.length === 2 } : {}),
+    ...(lab.deploy.mode !== "rulebook" ? { zone_mode: lab.deploy.mode, zone_opposite: lab.deploy.mode === "random" && lab.deploy.opposite && live.length === 2 } : {}),
     board: boardOfSetup(),
     battles: +$("battles").value || 20,
     seed: +$("seed").value || 0,
@@ -115,6 +119,7 @@ function setup() {
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ teams: lab.teams, map: lab.map, battles: $("battles").value, seed: $("seed").value, threads: $("threads").value, fullPower: $("full-power").checked, maxTurns: $("max-turns").value, options: lab.options, deploy: lab.deploy })); } catch (e) { /* storage off: nothing kept */ }
   $("estimate").textContent = "Press Estimate";
+  drawCommit();
 }
 
 // a saved run's C3 link ({"parent": "<side name>"} or {"net"}) back to the page's form (the parent by its place in the team)
@@ -159,23 +164,111 @@ function restore() {
 
 // ---------------------------------------------------------------- UNITS page
 function drawTeams() {
-  const left = $("teams-left"), right = $("teams-right"), layer = $("units-float");
+  const box = $("teams");
   const scroll = lab.teams.map((_, i) => { const l = $(`list-${i}`); return l ? l.scrollTop : 0; });   // a list keeps its place when a unit is added
-  left.innerHTML = ""; right.innerHTML = "";
-  layer.querySelectorAll(".win.team").forEach((x) => x.remove());
-  // odd-numbered teams (1, 3, 5...) in the left column, even ones on the right (Daniel, 2026-11-14)
+  box.innerHTML = "";
+  if (!lab.teams[lab.cur]) lab.cur = Math.max(0, Math.min(lab.cur || 0, lab.teams.length - 1));
+  // every team is drawn; the page shows the current one (a narrow screen) or all of them side by side (a wide one), by CSS
   lab.teams.forEach((t, ti) => {
-    const el = teamPanel(t, ti), key = `team${ti}`;
-    if (!applyFloat(el, key)) (ti % 2 === 0 ? left : right).appendChild(el);
-    wireWindow(el, key, drawTeams);
-    dockSize(el, key);
-    dockWidth(el);
+    const el = teamPanel(t, ti);
+    el.classList.toggle("cur", ti === lab.cur);
+    box.appendChild(el);
     const l = el.querySelector(".list"); if (l) l.scrollTop = scroll[ti] || 0;
   });
+  drawStrip();
   drawAddTo();
   fitZoneLines();
   $("team-sum").textContent = `${lab.teams.length} teams, ${lab.teams.reduce((s, t) => s + t.units.length, 0)} units`;
   paintZoneGrids();
+  drawCommit();
+}
+
+// the team strip (Daniel, 2026-12-02): one chip per team, the current one lit; the arrows step through the teams, and at the last team
+// the right arrow becomes a plus that adds a team. The chip after the last team does the same.
+const teamBv = (t) => t.units.reduce((s, u, ui) => s + Math.floor((unitBv(u) || 0) * (1 + c3Increase(t, ui)) + 0.5), 0);
+function drawStrip() {
+  const chips = $("team-chips");
+  chips.innerHTML = lab.teams.map((t, i) => `<button class="chip${i === lab.cur ? " on" : ""}" role="tab" aria-selected="${i === lab.cur}" data-team="${i}" style="border-left-color:${t.colour}"><b>${esc(t.name)}</b><small>${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; BV ${teamBv(t)}</small></button>`).join("") + `<button class="chip add" id="team-add" aria-label="Add a team"><b>+</b><small>Team</small></button>`;
+  chips.querySelectorAll("[data-team]").forEach((b) => b.addEventListener("click", () => selectTeam(+b.dataset.team)));
+  $("team-add").disabled = !!lab.locked;       // an online game is two teams, fixed
+  $("team-add").addEventListener("click", addTeam);
+  const last = lab.cur >= lab.teams.length - 1;
+  $("team-prev").disabled = lab.cur <= 0;
+  $("team-next").innerHTML = last ? "+" : "&rsaquo;";
+  $("team-next").disabled = !!lab.locked && last;
+  $("team-next").setAttribute("aria-label", last ? "Add a team" : "Next team");
+  const on = chips.querySelector(".chip.on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function selectTeam(i) {
+  lab.cur = clampNum(i, 0, lab.teams.length - 1); lab.addTo = lab.cur;
+  document.querySelectorAll("#teams .win.team").forEach((p, k) => p.classList.toggle("cur", k === lab.cur));
+  drawStrip(); drawAddTo(); updatePickerTitle();
+}
+function addTeam() { if (lab.locked) return; setTeamCount(lab.teams.length + 1); selectTeam(lab.teams.length - 1); }
+
+// the unit picker slides down over the top of the page (it is the old Unit Browser); the force list stays in view beneath it
+function updatePickerTitle() { const t = lab.teams[lab.addTo]; $("picker-title").textContent = `Add units to ${t ? t.name : "a team"}`; }
+function openPicker(ti) { selectTeam(ti); $("picker").hidden = false; updatePickerTitle(); const n = $("ub-name"); if (n && !narrow()) n.focus(); }
+function closePicker() { $("picker").hidden = true; }
+
+// a long press (about 650 ms, like the Viewer's commit button) on anything: `fn` runs once; a click that follows it is swallowed
+const HOLD_MS = 650, HOLD_SLOP = 10;
+// While the finger stays down the thing tints (the cue that holding does something, the same fill idea as the commit button); a short
+// tap teaches it once per visit through `hint` (shown in the status line).
+function hintOnce(msg) { try { if (sessionStorage.getItem("lp-hint")) return; sessionStorage.setItem("lp-hint", "1"); } catch (e) { /* storage off: say it every time */ } setStatus(msg); }
+function onLongPress(el, fn, hint) {
+  let timer = 0, x0 = 0, y0 = 0, fired = false;
+  const stop = () => { clearTimeout(timer); timer = 0; el.classList.remove("lp-hold"); };
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button > 0 || e.target.closest("input, select, textarea, button")) return;
+    fired = false; x0 = e.clientX; y0 = e.clientY; stop();
+    el.classList.add("lp-hold");
+    timer = setTimeout(() => { timer = 0; fired = true; el.classList.remove("lp-hold"); fn(e); }, HOLD_MS);
+  });
+  if (hint) el.addEventListener("click", (e) => { if (!fired && !e.target.closest("input, select, textarea, button")) hintOnce(hint); });
+  el.addEventListener("pointermove", (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > HOLD_SLOP) stop(); });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(ev, stop);
+  el.addEventListener("click", (e) => { if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+  el.addEventListener("contextmenu", (e) => { if (timer || fired) e.preventDefault(); });
+}
+
+// the Play / Run button: its wording follows the setup, and it needs a press and hold like the Viewer's commit button (Daniel, 2026-12-02)
+function commitMode() {
+  const human = lab.teams.some((t) => t.bot === "human");
+  const n = Math.max(1, +$("battles").value || 20);
+  if (lab.teams.filter((t) => t.units.length).length < 2) return { lab: "Add units", sub: "two teams need units", off: true, human };
+  const plays = lab.teams.some((t) => t.bot === "human" && t.units.length);
+  return human ? { lab: plays ? "Play" : "Watch", sub: "hold to start", human } : { lab: `Run ${n}`, sub: "hold to start", human };
+}
+function drawCommit() {
+  const m = commitMode(), b = $("commit-btn");
+  b.querySelector(".lab").textContent = m.lab; b.querySelector(".sub").textContent = m.sub; b.disabled = !!m.off;
+  // the Runs counter greys out and shows 1 while a person is in the game: a game with a person is one battle
+  const rb = $("runs-btn");
+  $("runs-val").textContent = m.human ? "1" : String(Math.max(1, +$("battles").value || 20));
+  rb.disabled = m.human;
+  $("runs-why").textContent = m.human ? "A game with a person in it is one battle." : "";
+  if (m.human) $("runs-pop").hidden = true;
+}
+const startNow = () => (commitMode().human ? playGame() : runBatch());
+function wireCommit() {
+  const b = $("commit-btn"), fill = b.querySelector(".fill");
+  let t0 = 0, raf = 0;
+  const cancel = () => { cancelAnimationFrame(raf); t0 = 0; fill.style.width = "0"; };
+  const step = () => {
+    if (!t0) return;
+    const p = Math.min(1, (performance.now() - t0) / HOLD_MS);
+    fill.style.width = `${p * 100}%`;
+    if (p >= 1) { cancel(); startNow(); } else raf = requestAnimationFrame(step);
+  };
+  const begin = () => { if (b.disabled || t0) return; $("run-error").textContent = ""; t0 = performance.now(); raf = requestAnimationFrame(step); };
+  const early = () => { if (t0) { cancel(); $("run-error").textContent = "Press and hold the button to start."; } };
+  b.addEventListener("pointerdown", (e) => { if (e.button > 0) return; try { b.setPointerCapture(e.pointerId); } catch (x) { /* no capture */ } begin(); });
+  b.addEventListener("pointerup", early);
+  b.addEventListener("pointercancel", cancel);
+  b.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); begin(); } });
+  b.addEventListener("keyup", (e) => { if (e.key === "Enter" || e.key === " ") early(); });
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
 // ---------------------------------------------------------------- windows (CL11)
@@ -188,55 +281,6 @@ try { lab.layout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}") || {}; }
 function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(lab.layout)); } catch (e) { /* storage off */ } }
 const narrow = () => window.matchMedia("(max-width: 900px)").matches;
 const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const sizeWatch = new ResizeObserver((entries) => {
-  for (const e of entries) {
-    const f = lab.layout[e.target.dataset.wkey];
-    if (f && e.target.classList.contains("float") && (Math.abs(f.w - e.target.offsetWidth) > 1 || Math.abs(f.h - e.target.offsetHeight) > 1)) {
-      f.w = e.target.offsetWidth; f.h = e.target.offsetHeight; clearTimeout(sizeWatch.t); sizeWatch.t = setTimeout(saveLayout, 300);
-    }
-  }
-});
-// put a panel in the floating layer if its layout says so; false = it stays docked
-function applyFloat(el, key) {
-  const f = lab.layout[key];
-  el.dataset.wkey = key;
-  // on a narrow screen everything stays docked in one column
-  if (!f || narrow()) { el.classList.remove("float"); el.style.cssText = ""; return false; }
-  el.classList.add("float");
-  Object.assign(el.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px`, zIndex: ++zTop });
-  $("units-float").appendChild(el);
-  sizeWatch.observe(el);
-  return true;
-}
-function wireWindow(el, key, redock) {
-  const title = el.querySelector(".wtitle");
-  el.addEventListener("pointerdown", () => { if (el.classList.contains("float")) el.style.zIndex = ++zTop; });
-  title.addEventListener("dblclick", (e) => {
-    if (e.target.closest("button,input,select") || !lab.layout[key]) return;
-    delete lab.layout[key]; saveLayout(); sizeWatch.unobserve(el); el.classList.remove("float"); el.style.cssText = ""; redock(el);
-  });
-  title.addEventListener("pointerdown", (e) => {
-    if (e.button || e.target.closest("button,input,select") || narrow()) return;
-    const lr = $("units-float").getBoundingClientRect(), r = el.getBoundingClientRect();
-    const dx = e.clientX - r.left, dy = e.clientY - r.top, sx = e.clientX, sy = e.clientY;
-    let moved = false;
-    const move = (m) => {
-      if (!moved) {
-        if (Math.hypot(m.clientX - sx, m.clientY - sy) < 4) return;
-        moved = true;
-        if (!el.classList.contains("float")) { lab.layout[key] = { x: r.left - lr.left, y: r.top - lr.top, w: r.width, h: Math.min(r.height, 440) }; applyFloat(el, key); }
-      }
-      const f = lab.layout[key];
-      f.x = clampNum(m.clientX - dx - lr.left, 80 - f.w, lr.width - 80); f.y = clampNum(m.clientY - dy - lr.top, 0, lr.height - 28);
-      el.style.left = `${f.x}px`; el.style.top = `${f.y}px`;
-    };
-    const up = () => { window.removeEventListener("pointermove", move); if (moved) saveLayout(); };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up, { once: true });
-    e.preventDefault();
-  });
-}
-
 // weight-class icons (CL12): a grip and a little 'Mech whose build grows with the class
 const classOf = (t) => (t == null ? null : t <= 35 ? "light" : t <= 55 ? "medium" : t <= 75 ? "heavy" : t <= 100 ? "assault" : "superheavy");
 const CLASS_SHAPES = {
@@ -260,25 +304,27 @@ function teamPanel(t, ti) {
   const tons = t.units.reduce((s, u) => s + (u.tons || 0), 0);
   const bv = t.units.reduce((s, u, ui) => s + Math.floor((unitBv(u) || 0) * (1 + c3Increase(t, ui)) + 0.5), 0);
   el.innerHTML = `
-    <div class="wtitle" id="wt-${ti}" style="border-left-color:${t.colour}" title="Drag to float this panel; double-click to dock it again"><span class="name">Team ${ti + 1}</span><span class="note" style="color:inherit;font-weight:normal">${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; ${tons} t &middot; BV ${bv}</span></div>
+    <div class="wtitle" id="wt-${ti}" style="border-left-color:${t.colour}" ><span class="name">Team ${ti + 1}</span><span class="note" style="color:inherit;font-weight:normal">${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; ${tons} t &middot; BV ${bv}</span></div>
     <div class="wbody">
     <div class="team-head">
       <label for="tcol-${ti}">Colour <input type="color" id="tcol-${ti}" value="${t.colour}"></label>
       <label for="tname-${ti}">Name <input type="text" id="tname-${ti}" value="${esc(t.name)}" maxlength="24"></label>
       <label for="tbot-${ti}">Bot <select id="tbot-${ti}">${bots}</select></label>
       <button class="btn small" id="tcfg-${ti}" title="This team's bot settings (name, colour, bot and every setting the bot has)">Configure team${t.settings && Object.keys(t.settings).length ? " *" : ""}</button>
+      <button class="btn small" id="trm-${ti}" title="Take this team out of the game"${lab.teams.length <= 2 || lab.locked ? " disabled" : ""}>Remove team</button>
     </div>
     <div class="team-zone" id="zmini-${ti}"></div>
     <div class="list sunken" id="list-${ti}"><table>
       <thead><tr><th data-ck="ico"></th><th data-ck="name">Unit</th><th data-ck="tons" class="num">Tons</th><th data-ck="bv" class="num">BV</th><th data-ck="g" title="Gunnery skill">G</th><th data-ck="p" title="Piloting skill">P</th><th data-ck="x"></th></tr></thead>
-      <tbody>${t.units.length ? t.units.map((u, ui) => `<tr>
+      <tbody>${t.units.length ? t.units.map((u, ui) => `<tr data-ui="${ui}" title="Press and hold for this unit's details and editing">
         <td class="ico">${classIcon(u.tons)}</td>
         <td class="name">${esc(u.name)}</td><td class="num">${u.tons ?? ""}</td><td class="num" id="bv-${ti}-${ui}" ${c3Increase(t, ui) ? `title="C3 network +${Math.round(100 * c3Increase(t, ui))}% (p.220)"` : ""}>${unitBv(u) == null ? "" : Math.floor(unitBv(u) * (1 + c3Increase(t, ui)) + 0.5)}${c3Increase(t, ui) ? "&#8314;" : ""}</td>
         <td><input type="number" min="0" max="8" value="${u.gunnery}" id="g-${ti}-${ui}" aria-label="Gunnery"></td>
         <td><input type="number" min="0" max="8" value="${u.piloting}" id="p-${ti}-${ui}" aria-label="Piloting"></td>
         <td class="acts"><button class="btn small" data-config="${ui}" title="Configure this unit: pilot, ammunition, and its stats and equipment">&#9881;${u.ammo && Object.keys(u.ammo).length ? "*" : ""}</button><button class="btn small" data-remove="${ui}" title="Remove">&times;</button></td></tr>`).join("")
-        : `<tr class="empty"><td colspan="7">No units yet. Pick the team in the Unit Browser\'s "Add to" box, or drag units here.</td></tr>`}</tbody>
+        : `<tr class="empty"><td colspan="7">No units yet. Press Add unit.</td></tr>`}</tbody>
     </table></div>
+    <div class="team-buttons"><button class="btn" id="tadd-${ti}">+ Add unit</button></div>
     </div>`;
   const redraw = () => { save(); drawTeams(); };
   el.querySelector(`#tname-${ti}`).addEventListener("change", (e) => {
@@ -297,6 +343,15 @@ function teamPanel(t, ti) {
   });
   el.querySelectorAll("[data-config]").forEach((b) => b.addEventListener("click", () => openUnitConfig(ti, +b.dataset.config)));
   el.querySelector(`#tcfg-${ti}`).addEventListener("click", () => openTeamConfig(ti));
+  el.querySelector(`#tadd-${ti}`).addEventListener("click", () => openPicker(ti));
+  el.querySelector(`#trm-${ti}`).addEventListener("click", () => {
+    if (lab.teams.length <= 2 || lab.locked) return;
+    lab.teams.splice(ti, 1);
+    lab.cur = Math.min(lab.cur, lab.teams.length - 1); lab.addTo = lab.cur;
+    $("team-count").value = lab.teams.length;
+    save(); drawTeams(); drawZones();
+  });
+  el.querySelectorAll("tbody tr[data-ui]").forEach((r) => onLongPress(r, () => openUnitConfig(ti, +r.dataset.ui), "Press and hold a unit for its details and editing."));
   el.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => {
     const gone = +b.dataset.remove;
     t.units.splice(gone, 1);
@@ -381,151 +436,6 @@ function colResize(table, kind) {
   });
 }
 
-// The team columns can be made wider or narrower (Daniel, 2026-11-17: "Teams boxes should be allowed to be expanded sideways
-// too"): the grips between them and the Unit Browser are dragged sideways; the widths are kept in the layout (double-click a
-// grip, or Reset layout, to go back to the default shares). The browser keeps at least 360 px.
-function deskColumns() {
-  const L = lab.layout.deskL, R = lab.layout.deskR;
-  $("page-units").querySelector(".units-desk").style.gridTemplateColumns =
-    L || R ? `${L ? `${L}px` : "minmax(250px, 1fr)"} 8px minmax(360px, 1.5fr) 8px ${R ? `${R}px` : "minmax(250px, 1fr)"}` : "";
-}
-// One sideways drag of a team column's width (side "deskL" or "deskR"), from a grip or from a team window's inner edge.
-function dragColumn(side, e, handle) {
-  const desk = $("page-units").querySelector(".units-desk");
-  e.preventDefault(); handle.setPointerCapture(e.pointerId); handle.classList.add("dragging");
-  const move = (m) => {
-    const d = desk.getBoundingClientRect();
-    const other = side === "deskL" ? $("teams-right").getBoundingClientRect().width : $("teams-left").getBoundingClientRect().width;
-    const max = d.width - other - 16 - 360;
-    lab.layout[side] = Math.round(clampNum(side === "deskL" ? m.clientX - d.left : d.right - m.clientX, 180, Math.max(180, max)));
-    deskColumns();
-  };
-  const up = () => { handle.removeEventListener("pointermove", move); handle.classList.remove("dragging"); saveLayout(); fitZoneLines(); };
-  handle.addEventListener("pointermove", move);
-  handle.addEventListener("pointerup", up, { once: true });
-}
-function wireColumnGrips() {
-  for (const [id, side] of [["grip-left", "deskL"], ["grip-right", "deskR"]]) {
-    const g = $(id);
-    g.addEventListener("pointerdown", (e) => { if (!e.button && !narrow()) dragColumn(side, e, g); });
-    g.addEventListener("dblclick", () => { delete lab.layout[side]; saveLayout(); deskColumns(); fitZoneLines(); });
-  }
-  deskColumns();
-}
-
-// A docked team window is also resized sideways by its own inner edge, the side facing the Unit Browser (Daniel,
-// 2026-11-19: "resizing the windows not adjust the columns"). The windows of a column stack in it, so they share its
-// width: the edge drags the column, as the grip does (kept in the layout; double-click the edge or Reset layout clears it).
-const EDGE = 10;
-function sideOf(el) { return el.closest("#teams-left") ? "deskL" : el.closest("#teams-right") ? "deskR" : null; }
-function onInnerEdge(el, e) {
-  const side = sideOf(el), r = el.getBoundingClientRect(), x = e.clientX;
-  if (e.clientY > r.bottom - 20) return false;            // the bottom corner is the height's (dockSize)
-  return side === "deskL" ? x >= r.right - EDGE : side === "deskR" ? x <= r.left + EDGE : false;
-}
-function dockWidth(el) {
-  el.addEventListener("pointermove", (e) => {
-    if (el.classList.contains("float") || narrow() || el.classList.contains("dragging")) return;
-    el.classList.toggle("edge-hot", onInnerEdge(el, e) && !e.target.closest(".wtitle"));
-  });
-  el.addEventListener("pointerleave", () => el.classList.remove("edge-hot"));
-  el.addEventListener("pointerdown", (e) => {
-    if (e.button || el.classList.contains("float") || narrow() || !onInnerEdge(el, e) || e.target.closest(".wtitle")) return;
-    e.stopPropagation(); dragColumn(sideOf(el), e, el);
-  });
-  el.addEventListener("dblclick", (e) => {
-    const side = sideOf(el);
-    if (!side || el.classList.contains("float") || !onInnerEdge(el, e)) return;
-    delete lab.layout[side]; saveLayout(); deskColumns(); fitZoneLines();
-  });
-}
-
-// A docked team panel can be pulled taller or shorter by its bottom corner; the height is kept. Double-click its title to clear it.
-function dockSize(el, key) {
-  const h = lab.layout["dh_" + key];
-  if (h && !narrow() && !el.classList.contains("float")) { el.style.height = `${h}px`; el.classList.add("sized"); }
-  el.addEventListener("pointerdown", (e) => {
-    if (el.classList.contains("float") || narrow()) return;
-    const r = el.getBoundingClientRect();
-    if (e.clientX < r.right - 20 || e.clientY < r.bottom - 20) return;         // only the resize corner
-    const before = r.height;
-    el.style.height = `${before}px`; el.classList.add("sized");
-    window.addEventListener("pointerup", () => {
-      const now = el.getBoundingClientRect().height;
-      if (Math.abs(now - before) < 2 && !lab.layout["dh_" + key]) { el.style.height = ""; el.classList.remove("sized"); return; }
-      lab.layout["dh_" + key] = now; saveLayout();
-    }, { once: true });
-  });
-  el.querySelector(".wtitle").addEventListener("dblclick", () => {
-    if (!lab.layout["dh_" + key]) return;
-    delete lab.layout["dh_" + key]; saveLayout(); el.style.height = ""; el.classList.remove("sized");
-  });
-}
-
-// The browser's list fills the window down to the bottom of the screen; pulling its bottom corner locks it at that height
-// (kept in the layout) until Reset layout. On a narrow screen the page itself sets the height.
-function lockBrowserList(h) {
-  const l = document.querySelector(".ub-list"); if (!l) return;
-  if (h && !narrow()) { l.style.flex = "none"; l.style.height = `${h}px`; } else { l.style.flex = ""; l.style.height = ""; }
-}
-function wireBrowserList() {
-  lockBrowserList(lab.layout.ubH);
-  wireBrowserSize();
-}
-
-// THE DOCKED UNIT BROWSER'S SIZE (Daniel, 2026-11-21: "Reset window sizes. The unit selection box doesn't even have a size
-// adjustment patch in the lower corner"; before, a docked browser could only be sized by the thin column grips, or after
-// dragging it out to float). Now, docked:
-//   * its bottom-right corner carries a visible grip: sideways it moves the browser's right side (the right team column
-//     gives or takes the width), down or up it sets the list's height;
-//   * its left and right edges drag sideways like the column grips (and the team windows' inner edges).
-// All kept in the layout (deskL / deskR / ubH); Reset layout clears them. A floating browser keeps its own corner.
-function onBrowserEdge(el, e) {
-  const r = el.getBoundingClientRect();
-  if (e.clientY > r.bottom - 20) return null;            // the corner is the grip's
-  if (e.clientX <= r.left + EDGE) return "deskL";
-  if (e.clientX >= r.right - EDGE) return "deskR";
-  return null;
-}
-function wireBrowserSize() {
-  const el = $("browser");
-  const grip = document.createElement("div");
-  grip.className = "browser-grip"; grip.title = "Drag to resize the Unit Browser; Reset layout puts it back";
-  el.appendChild(grip);
-  grip.addEventListener("pointerdown", (e) => {
-    if (e.button || el.classList.contains("float") || narrow()) return;
-    e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId); grip.classList.add("dragging");
-    const desk = $("page-units").querySelector(".units-desk"), list = document.querySelector(".ub-list");
-    const move = (m) => {
-      const d = desk.getBoundingClientRect(), left = $("teams-left").getBoundingClientRect().width;
-      const max = d.width - left - 16 - 360;
-      lab.layout.deskR = Math.round(clampNum(d.right - m.clientX, 180, Math.max(180, max)));
-      deskColumns();
-      lab.layout.ubH = Math.round(Math.max(80, m.clientY - list.getBoundingClientRect().top - 40));
-      lockBrowserList(lab.layout.ubH);
-    };
-    const up = () => { grip.removeEventListener("pointermove", move); grip.classList.remove("dragging"); saveLayout(); fitZoneLines(); };
-    grip.addEventListener("pointermove", move);
-    grip.addEventListener("pointerup", up, { once: true });
-  });
-  el.addEventListener("pointermove", (e) => {
-    if (el.classList.contains("float") || narrow() || el.classList.contains("dragging")) return;
-    el.classList.toggle("edge-hot", !!onBrowserEdge(el, e) && !e.target.closest(".wtitle"));
-  });
-  el.addEventListener("pointerleave", () => el.classList.remove("edge-hot"));
-  el.addEventListener("pointerdown", (e) => {
-    if (e.button || el.classList.contains("float") || narrow() || e.target.closest(".wtitle,.browser-grip")) return;
-    const side = onBrowserEdge(el, e);
-    if (!side) return;
-    e.stopPropagation(); dragColumn(side, e, el);
-  });
-  el.addEventListener("dblclick", (e) => {
-    const side = el.classList.contains("float") ? null : onBrowserEdge(el, e);
-    if (!side) return;
-    delete lab.layout[side]; saveLayout(); deskColumns(); fitZoneLines();
-  });
-}
-
 // The start line on a team panel always tries to be one line: the text shrinks until it fits (never below 7 px; then it wraps).
 function fitZoneLines() {
   document.querySelectorAll(".zone-mini").forEach((w) => {
@@ -554,6 +464,7 @@ function setTeamCount(n) {
     lab.teams.push({ name: freshTeamName(i), colour: defaultColour(i), bot: "gladiator", units: [] });
   }
   lab.teams.length = n;
+  if (lab.cur >= n) lab.cur = n - 1;
   $("team-count").value = n;
   save(); drawTeams(); drawZones();
 }
@@ -773,7 +684,7 @@ function drawBrowser() {
 }
 
 function pickedChanged() {
-  $("ub-picked").textContent = lab.picked.size ? `${lab.picked.size} selected: drag them onto a team, or press "Add selected"` : "Drag a unit onto a team. Click to select several (Ctrl+click adds to the selection).";
+  $("ub-picked").textContent = lab.picked.size ? `${lab.picked.size} selected: press "Add selected"` : "Click units to select several, then press Add selected. The eye shows a unit's sheet.";
   drawBrowser();
   drawAddTo();
 }
@@ -790,11 +701,7 @@ function wireDialogMove(w, bar) {
   });
 }
 function wireBrowserWindow() {
-  wireBrowserList();
   wireSheetWindow();
-  wireWindow($("browser"), "browser", () => $("browser-slot").appendChild($("browser")));
-  const key = "browser";
-  applyFloat($("browser"), key);
   wireDialogMove($("adv"), $("adv-title"));
   $("ub-adv-btn").addEventListener("click", () => { $("adv").hidden = !$("adv").hidden; });
   $("adv-close").addEventListener("click", () => { $("adv").hidden = true; });
@@ -815,7 +722,7 @@ function wireBrowserWindow() {
     store(ADV_KEY, adv); buildAdvanced(); drawBrowser();
   });
   $("adv-del").addEventListener("click", () => { const n = $("adv-preset").value; if (!n) return; const p = fetchStore(PRESET_KEY, {}); delete p[n]; store(PRESET_KEY, p); advPresets(); });
-  $("ub-addto").addEventListener("change", (e) => { lab.addTo = +e.target.value; });
+  $("ub-addto").addEventListener("change", (e) => selectTeam(+e.target.value));
   $("ub-add").addEventListener("click", () => addUnits(lab.teams[lab.addTo], [...lab.picked]));
   $("ub-file").addEventListener("click", () => $("ub-fileinput").click());
   $("ub-fileinput").addEventListener("change", (e) => { addFiles(lab.teams[lab.addTo], e.target.files); e.target.value = ""; });
@@ -1486,7 +1393,7 @@ async function runBatch() {
   const r = await api("run", { setup: chosen });
   if (r.error) { $("run-error").textContent = r.error; return; }
   lab.run = r.run;
-  lab.runSetup = chosen;
+  lab.runSetup = DEMO ? DEMO.setup : chosen;     // the demo's canned battles belong to the setup they were recorded from
   lab.filter = {};
   $("results-empty").hidden = true;
   $("results").hidden = false;
@@ -1562,6 +1469,7 @@ let reportCrashes = [];
 function reportFlag(crashed) {
   reportCrashes = crashed;
   $("report-btn").classList.toggle("flash", crashed.length > 0);
+  $("menu-btn").classList.toggle("flash", crashed.length > 0);        // the report button is inside the Menu: the Menu flashes to say so
 }
 // a link to a new issue with its title and text filled in (the address has a size limit, so the text stays short)
 function issueLink(title, body) {
@@ -1792,6 +1700,8 @@ async function openReplay(which) {
 // ---------------------------------------------------------------- tabs
 function show(page) {
   if (page === "map" && typeof drawPreview === "function") setTimeout(drawPreview, 0);     // the deployment depths may have changed on the Options page
+  if (page === "replay") { $("page-replay").hidden = false; return; }     // the Viewer: a layer over the window, closed by its Back button
+  $("page-replay").hidden = true;
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.page === page)));
   document.querySelectorAll(".page").forEach((p) => { p.hidden = p.id !== "page-" + page; });
 }
@@ -2473,7 +2383,22 @@ function wireSheetWindow() {
 }
 
 // ---------------------------------------------------------------- start
+// AN ABANDONED GAME COMES BACK BY ITSELF (Daniel, 2026-12-02: "an open game that was abandoned should be returned to automatically"): a visit
+// that starts with a game kept in this browser (localStorage "bm_save"; the play page drops it when the game ends) goes straight back into it.
+// Only the FIRST page of a visit does so (sessionStorage): leaving the game for the Lab on purpose does not send the player back again, and
+// "Resume game" in the Menu is still there. A link with a query (?join=, ?replay=1) and the demo are left alone. The flag is written by the
+// play page when it opens (play.js), not here: a first visit on a host that has to install its service worker reloads this page once
+// (coi.js), and that reload must still find the game.
+function autoResume() {
+  try {
+    const seen = sessionStorage.getItem("lab-seen");
+    if (!seen && !DEMO && !location.search && localStorage.getItem("bm_save")) { location.replace("play.html?resume=1"); return true; }
+    sessionStorage.setItem("lab-seen", "1");
+  } catch (e) { /* storage off: no automatic resume */ }
+  return false;
+}
 async function start() {
+  if (autoResume()) return;
   try {
     lab.info = await api("info");
   } catch (e) {
@@ -2488,13 +2413,15 @@ async function start() {
   if (DEMO) {
     $("mode").textContent = "DEMO";
     $("banner").hidden = false;
-    $("banner").innerHTML = DEMO.banner;
+    $("banner").innerHTML = `<span>${DEMO.banner}</span><button class="btn small" id="banner-x">Hide</button>`;
+    $("banner-x").addEventListener("click", () => { $("banner").hidden = true; });
   } else {
     // ALPHA: unfinished software (Daniel, 2026-11-14: "the program should probably be considered as Alpha status")
     $("mode").textContent = "ALPHA";
     if ($("banner").hidden) {
       $("banner").hidden = false;
-      $("banner").innerHTML = `<b>Alpha version.</b> Combat Lab is unfinished: expect bugs and results that are still being checked against the rules. Please report problems and ideas with the <b>Suggestion / bug report</b> button at the bottom right.`;
+      $("banner").innerHTML = `<span><b>Alpha:</b> unfinished, expect bugs.</span><button class="btn small" id="banner-x">Hide</button>`;
+      $("banner-x").addEventListener("click", () => { $("banner").hidden = true; });
     }
   }
   setStatus("Loading the unit and board lists...");
@@ -2509,7 +2436,6 @@ async function start() {
   drawZones();
   drawBoards();
   wireBrowserWindow();
-  wireColumnGrips();
   await initBrowser();
   await loadOptions();
   pickedChanged();
@@ -2519,8 +2445,28 @@ async function start() {
   $("team-count").addEventListener("change", (e) => setTeamCount(+e.target.value));
   ["battles", "seed", "threads", "max-turns"].forEach((id) => $(id).addEventListener("change", save));
   $("estimate-btn").addEventListener("click", estimate);
-  $("run-btn").addEventListener("click", runBatch);
-  $("play-btn").addEventListener("click", playGame);
+  wireCommit();
+  $("team-prev").addEventListener("click", () => selectTeam(lab.cur - 1));
+  $("team-next").addEventListener("click", () => (lab.cur >= lab.teams.length - 1 ? addTeam() : selectTeam(lab.cur + 1)));
+  $("picker-close").addEventListener("click", closePicker);
+  $("runs-btn").addEventListener("click", () => { const p = $("runs-pop"); p.hidden = !p.hidden; if (!p.hidden) $("battles").focus(); });
+  $("battles").addEventListener("input", drawCommit);
+  // Host / Join: the first press opens the name box (the online module needs a name); after that it does what it always did
+  $("online-btn").addEventListener("click", (e) => { const box = $("online-box"); if (!box.classList.contains("open") && !$("user-name").value.trim()) { e.stopImmediatePropagation(); box.classList.add("open"); $("user-name").focus(); } }, true);
+  // the menu
+  const setMenu = (open) => {
+    $("menu").hidden = !open; $("menu-btn").setAttribute("aria-expanded", String(open));
+    if (open) { const r = $("menu-btn").getBoundingClientRect(); $("menu").style.left = `${Math.max(4, Math.min(r.left, innerWidth - $("menu").offsetWidth - 4))}px`; $("menu").style.top = `${r.bottom + 4}px`; }
+  };
+  $("menu-btn").addEventListener("click", (e) => { e.stopPropagation(); setMenu($("menu").hidden); });
+  $("menu").addEventListener("click", (e) => { if (e.target.closest(".mi")) setMenu(false); });
+  document.addEventListener("click", (e) => { if (!$("menu").hidden && !e.target.closest("#menu, #menu-btn")) setMenu(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closePicker(); } });
+  // the phone's map preview: the Chosen board panel as a sheet under the tabs
+  const peek = (open) => { const c = $("chosen-box"); c.classList.toggle("open", open); if (open) { c.style.top = `${$("page-map").getBoundingClientRect().top}px`; drawPreview(); } };
+  $("map-peek").addEventListener("click", () => peek(true));
+  $("map-peek-close").addEventListener("click", () => peek(false));
+  $("viewer-close").addEventListener("click", () => { $("page-replay").hidden = true; });
   $("resume-btn").addEventListener("click", resumeGame);
   $("open-game-btn").addEventListener("click", () => $("open-game-file").click());
   $("open-game-file").addEventListener("change", (e) => { if (e.target.files[0]) openGameFile(e.target.files[0]); e.target.value = ""; });
@@ -2528,11 +2474,6 @@ async function start() {
   $("opt-search").addEventListener("input", filterOptions);
   document.querySelectorAll(".subtab").forEach((b) => b.addEventListener("click", () => showOptionPane(b.dataset.pane)));
   $("opt-reset-all").addEventListener("click", () => { lab.options = {}; save(); drawOptions(); });
-  $("reset-layout").addEventListener("click", () => {
-    lab.layout = {}; saveLayout(); lockBrowserList(null); deskColumns();
-    const b = $("browser"); sizeWatch.unobserve(b); b.classList.remove("float"); b.style.cssText = ""; $("browser-slot").appendChild(b);
-    drawTeams();
-  });
   $("about-btn").addEventListener("click", () => { $("about").hidden = false; });
   $("about-close").addEventListener("click", () => { $("about").hidden = true; });
   $("report-btn").addEventListener("click", openReport);
@@ -2589,8 +2530,6 @@ async function start() {
     const seed = $("replay-seed").value.trim();
     if (/^\d+$/.test(seed)) openReplay({ seed }); else setStatus("A seed is a whole number");
   });
-  let wasNarrow = narrow();
-  window.addEventListener("resize", () => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); location.reload(); } });
   if (DEMO && DEMO.autorun) runBatch();
   openPlayedGame();
   openStoredReplay();

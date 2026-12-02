@@ -135,7 +135,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   const p = await open(ctx);
 
   // ---- 1. the box: key, list, search
-  await p.click('#cu-open');
+  await p.click('#menu-btn'); await p.click('#cu-open');
   check(await p.isVisible('#custom'), 'the Custom units box opens');
   await p.fill('#cu-key', KEY);
   await p.click('#cu-load');
@@ -165,7 +165,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   await p.waitForTimeout(500);
   const back = await p.evaluate(() => lab.teams[0].units.filter((u) => u.custom).map((u) => ({ n: u.name, bv: u.bv, src: u.src })));
   check(back.length === 2 && back.every((u) => !/modified/i.test(u.n) && u.src.startsWith('Mordel bm ')), 'after a reload the custom units are still on the team, still custom: ' + JSON.stringify(back));
-  await p.click('#cu-open'); await p.click('#cu-load');
+  await p.click('#menu-btn'); await p.click('#cu-open'); await p.click('#cu-load');
   await p.waitForFunction(() => document.querySelectorAll('#cu-list tbody tr').length === 3, null, { timeout: 20000 });
   const listCalls = seen.filter((s) => s.path.startsWith('/api/v1/units?')).length;
   check(listCalls === 1, 'the saved list is used after the reload (Mordel asked once for the list, not again)');
@@ -199,7 +199,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(bad.error && typeof bad.error === 'string', 'a broken file answers in words: ' + bad.error);
 
   // ---- forget the key
-  await p.click('#cu-open'); await p.click('#cu-forget');
+  await p.click('#menu-btn'); await p.click('#cu-open'); await p.click('#cu-forget');
   check(await p.evaluate(() => localStorage.getItem('combatlab.mordel.key')) === null, 'Forget key removes it');
   // ---- 5. MekBay: the user id, a list over two pages, designs in batches with `remaining`, decode + hash, what is left out and why
   await p.selectOption('#cu-scope', 'mekbay');

@@ -10,87 +10,71 @@
 <body>
 <!--LAB-BODY-->
 <div class="window" id="app">
-  <div class="titlebar"><span class="box" aria-hidden="true"></span><span class="name">Combat Lab</span><span class="mode" id="mode"></span><button class="btn small" id="reset-layout" title="Put every window back where it started">Reset layout</button></div>
+  <div class="titlebar">
+    <button class="btn" id="menu-btn" aria-haspopup="true" aria-expanded="false">Menu</button>
+    <div class="logo" role="img" aria-label="Logo placeholder"><span>Logo<br>goes<br>here</span></div>
+    <div class="brand"><b class="name">BattleROM</b><span class="slogan">Research. Observe. Meddle.</span></div>
+    <span class="mode" id="mode"></span>
+  </div>
+  <div class="menu" id="menu" role="menu" hidden>
+    <button class="mi" id="resume-btn" role="menuitem" hidden>Resume game</button>
+    <button class="mi" id="open-game-btn" role="menuitem">Open game file&hellip;</button><input type="file" id="open-game-file" accept=".json,application/json" hidden>
+    <button class="mi" id="open-run" role="menuitem">Open run file&hellip;</button><input type="file" id="open-run-input" accept=".json,.combatlab" hidden>
+    <button class="mi" id="save-run" role="menuitem" disabled>Save run to a file&hellip;</button>
+    <hr>
+    <button class="mi" id="cu-open" role="menuitem">Accounts and custom units&hellip;</button>
+    <hr>
+    <button class="mi" id="report-btn" role="menuitem">Suggestion / bug report</button>
+    <button class="mi" id="about-btn" role="menuitem">About</button>
+  </div>
   <div class="banner" id="banner" hidden></div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-units" aria-selected="true" data-page="units">Units</button>
     <button class="tab" role="tab" id="tab-map" aria-selected="false" data-page="map">Map</button>
     <button class="tab" role="tab" id="tab-options" aria-selected="false" data-page="options">Options</button>
     <button class="tab" role="tab" id="tab-results" aria-selected="false" data-page="results">Results</button>
-    <button class="tab" role="tab" id="tab-replay" aria-selected="false" data-page="replay">Replay</button>
   </div>
 
   <!-- UNITS (CL11/CL12): a row across the top (Battle, Estimated runtime, Run), then odd teams on the left, the Unit
        Browser permanently open in the centre, even teams on the right. Every panel can be dragged out by its title bar
        into a floating window (resize at the corner; double-click the title to put it back). -->
   <section class="page" id="page-units" role="tabpanel">
-    <div class="units-top">
-      <fieldset>
-        <legend>Battle</legend>
-        <div class="form">
-          <label class="row" for="team-count">Number of teams <input type="number" id="team-count" min="2" value="2"></label>
-          <label class="row" for="battles">Number of simulations <input type="number" id="battles" min="1" max="100000" value="20"></label>
-          <span class="note" id="team-sum"></span>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Estimated runtime</legend>
-        <div class="readout sunken" id="estimate">Press Estimate</div>
-        <div style="margin-top:6px"><button class="btn" id="estimate-btn">Estimate</button></div>
-      </fieldset>
-      <fieldset id="online-box">
-        <legend>Online</legend>
-        <label class="row" for="user-name">Your name <input type="text" id="user-name" maxlength="24" placeholder="e.g. Dana" title="Your name: it becomes your team's name in an online game"></label>
-        <button class="btn big" id="online-btn" title="Play a battle against another person over the internet">Play online</button>
-        <button class="btn" id="online-leave" hidden title="Leave the online game">Leave</button>
-        <div class="note" id="online-status"></div>
-      </fieldset>
-      <fieldset class="run-box">
-        <legend>Run</legend>
-        <button class="btn big" id="run-btn">Run Simulation</button>
-        <button class="btn big" id="resume-btn" hidden title="Go on with the battle you left (kept in this browser)">Resume battle</button>
-        <button class="btn big" id="open-game-btn" title="Open a saved game file">Open game file</button><input type="file" id="open-game-file" accept=".json,application/json" hidden>
-        <button class="btn big" id="play-btn" title="Play a battle: set one team's bot to Human first">Play</button>
-        <div class="note" id="where"></div>
-        <div class="err" id="run-error" role="alert"></div>
-      </fieldset>
+    <input type="number" id="team-count" min="2" value="2" hidden>
+    <div class="strip" id="team-strip">
+      <button class="btn arrow" id="team-prev" aria-label="Previous team">&lsaquo;</button>
+      <div class="chips" id="team-chips" role="tablist" aria-label="Teams"></div>
+      <button class="btn arrow" id="team-next" aria-label="Next team">&rsaquo;</button>
     </div>
-    <div class="units-desk">
-      <div class="col" id="teams-left"></div>
-      <div class="colgrip" id="grip-left" title="Drag to make the team columns wider or narrower; double-click to reset"></div>
-      <div class="col centre-col" id="browser-slot">
-        <div class="win browser" id="browser" data-wkey="browser">
-          <div class="wtitle" id="ub-title"><span class="name">Unit Browser</span></div>
-          <div class="wbody">
-            <div class="filters">
-              <label for="ub-name">Name <input type="search" id="ub-name" placeholder="e.g. atlas"></label>
-              <label for="ub-class">Weight class <select id="ub-class"><option value="">Any</option><option value="light">Light (20-35 t)</option><option value="medium">Medium (40-55 t)</option><option value="heavy">Heavy (60-75 t)</option><option value="assault">Assault (80-100 t)</option><option value="superheavy">Super-heavy</option></select></label>
-              <button class="btn" id="ub-clear">Clear selection</button>
-            </div>
-            <div class="filters add-to">
-              <label for="ub-addto">Add to <select id="ub-addto"></select></label>
-              <button class="btn" id="ub-add" disabled>Add selected (0)</button>
-              <button class="btn" id="ub-file" title="Add a .mtf unit file from this device to that team">From file&hellip;</button>
-              <input type="file" id="ub-fileinput" multiple hidden>
-              <button class="btn" id="cu-open" title="Your own units: from files, or from your Mordel.Net account">Custom units&hellip;</button>
-              <button class="btn" id="ub-adv-btn">Advanced search&hellip;</button>
-            </div>
-            <div class="list sunken ub-list"><table id="ub-list"><thead></thead><tbody></tbody></table></div>
-            <div class="note" id="ub-picked"></div>
-            <div class="note" id="ub-count"></div>
-          </div>
+    <div class="forces" id="teams"></div>
+    <span class="note" id="team-sum"></span>
+    <!-- the unit picker: slides down over the top of the page; the force list stays visible under it -->
+    <div class="picker" id="picker" hidden role="dialog" aria-labelledby="picker-title">
+      <div class="picker-bar"><b id="picker-title">Add units</b><button class="btn" id="picker-close">Done</button></div>
+      <div class="picker-body" id="browser">
+        <div class="filters">
+          <label for="ub-name">Name <input type="search" id="ub-name" placeholder="e.g. atlas"></label>
+          <label for="ub-class">Weight class <select id="ub-class"><option value="">Any</option><option value="light">Light (20-35 t)</option><option value="medium">Medium (40-55 t)</option><option value="heavy">Heavy (60-75 t)</option><option value="assault">Assault (80-100 t)</option><option value="superheavy">Super-heavy</option></select></label>
         </div>
+        <div class="filters add-to">
+          <label for="ub-addto">Add to <select id="ub-addto"></select></label>
+          <button class="btn" id="ub-add" disabled>Add selected (0)</button>
+          <button class="btn" id="ub-clear">Clear selection</button>
+          <button class="btn" id="ub-file" title="Add a .mtf unit file from this device to that team">From file&hellip;</button>
+          <input type="file" id="ub-fileinput" multiple hidden>
+          <button class="btn" id="ub-adv-btn">Advanced search&hellip;</button>
+        </div>
+        <div class="list sunken ub-list"><table id="ub-list"><thead></thead><tbody></tbody></table></div>
+        <div class="note" id="ub-picked"></div>
+        <div class="note" id="ub-count"></div>
       </div>
-      <div class="colgrip" id="grip-right" title="Drag to make the team columns wider or narrower; double-click to reset"></div>
-      <div class="col" id="teams-right"></div>
     </div>
-    <div class="float-layer" id="units-float"></div>
   </section>
 
   <!-- MAP: pick a board (or a random one of those shown) -->
   <section class="page" id="page-map" role="tabpanel" hidden>
     <div class="split">
       <div>
+        <div class="filters phone-only"><button class="btn" id="map-peek" title="Show the chosen map">Preview map</button></div>
         <div class="filters">
           <label class="row" for="map-one"><input type="radio" name="map-mode" id="map-one" checked> One board</label>
           <label class="row" for="map-stitch"><input type="radio" name="map-mode" id="map-stitch"> Boards stitched together</label>
@@ -132,8 +116,9 @@
         <div class="zone-grids" id="zone-grids"></div>
         <p class="note" id="zone-note"></p>
       </fieldset>
-      <fieldset class="chosen">
+      <fieldset class="chosen" id="chosen-box">
         <legend>Chosen board</legend>
+        <div class="phone-only" style="margin-bottom:6px"><button class="btn" id="map-peek-close">Done</button></div>
         <div id="board-chosen"></div>
         <canvas id="map-preview" class="sunken" width="10" height="10" aria-label="Preview of the whole map"></canvas>
         <div class="legend" id="map-legend"></div>
@@ -180,11 +165,6 @@
 
   <!-- RESULTS -->
   <section class="page" id="page-results" role="tabpanel" hidden>
-    <div class="filters runfile">
-      <button class="btn" id="save-run" disabled title="Save this run (setup, every battle, seeds and crashes) as one file">Save run to a file&hellip;</button>
-      <button class="btn" id="open-run" title="Open a run file saved earlier, or sent by someone else">Open a run file&hellip;</button>
-      <input type="file" id="open-run-input" accept=".json,.combatlab" hidden>
-    </div>
     <div id="results-empty" class="note">No results yet. Set up the teams on the Units page and press Run Simulation.</div>
     <div id="results" hidden>
       <div class="filters">
@@ -221,15 +201,13 @@
     </div>
   </section>
 
-  <!-- REPLAY -->
-  <section class="page" id="page-replay" role="tabpanel" hidden>
-    <div class="replay-bar">
-      <label for="replay-seed">Seed <input type="text" id="replay-seed" inputmode="numeric" placeholder="e.g. 7"></label>
+  <!-- VIEWER: a battle shown over the whole window, opened from Results (it replaces the old Replay tab) -->
+  <section class="viewer" id="page-replay" hidden>
+    <div class="viewer-bar"><button class="btn" id="viewer-close">&larr; Back</button><b id="viewer-title">Viewer</b>
+      <span class="replay-bar"><label for="replay-seed">Seed <input type="text" id="replay-seed" inputmode="numeric" placeholder="e.g. 7"></label>
       <label for="replay-sim">Battle number <input type="text" id="replay-sim" inputmode="numeric" placeholder="1" size="4"></label>
-      <button class="btn" id="replay-seed-btn">Load by seed</button>
-      <span class="note" id="replay-what">Choose a battle on the Results page, or enter a seed: the current setup is played on it.</span>
-    </div>
-    <iframe class="replay-frame sunken" id="replay-frame" title="Battle replay"></iframe>
+      <button class="btn" id="replay-seed-btn">Load by seed</button></span><span class="note" id="replay-what"></span></div>
+    <iframe class="replay-frame" id="replay-frame" title="Battle viewer"></iframe>
   </section>
 
   <!-- ADVANCED SEARCH: a popup window over the page (moves by its title bar); CL13 grows it to Mekbay's filters -->
@@ -305,7 +283,25 @@
     </div>
   </div>
 
-  <div class="status raised"><span id="status">Ready</span><span class="status-right"><span id="status-right"></span><button class="btn small" id="cancel-btn-2" title="Stop this run now: the battles already finished are kept" hidden>Cancel run</button><button class="btn small" id="report-btn" title="Report a bug or make a suggestion (opens GitHub)">Suggestion / bug report</button> <button class="btn small" id="about-btn">About</button></span></div>
+  <div class="infobar" id="infobar">
+    <div class="info-line"><span id="status">Ready</span><span class="status-right"><span id="status-right"></span><button class="btn small" id="cancel-btn-2" hidden>Cancel run</button></span></div>
+    <div class="info-line"><span class="readout" id="estimate">Press Estimate</span><span class="note" id="where"></span><span class="err" id="run-error" role="alert"></span></div>
+    <div class="online-box" id="online-box">
+      <label for="user-name">Your name <input type="text" id="user-name" maxlength="24" placeholder="e.g. Dana" title="Your name: it becomes your team's name in an online game"></label>
+      <button class="btn" id="online-leave" hidden>Leave</button><span class="note" id="online-status"></span>
+    </div>
+    <div class="runs-pop" id="runs-pop" hidden>
+      <label for="battles">Runs <input type="number" id="battles" min="1" max="100000" value="20"></label>
+      <span class="note" id="runs-why"></span>
+    </div>
+  </div>
+  <div class="actionbar" id="actionbar" role="toolbar" aria-label="Game actions">
+    <button class="ab" id="online-btn" title="Host or join a network game"><span class="l">Host / Join</span></button>
+    <button class="ab spare" id="ready-btn" disabled aria-hidden="true" tabindex="-1" title="Ready: both players press it to start a network game"><span class="l">Ready</span></button>
+    <button class="commit" id="commit-btn" title="Press and hold to start"><span class="fill"></span><span class="lab">Run 20</span><span class="sub">hold to start</span></button>
+    <button class="ab" id="runs-btn" title="How many battles to run"><span class="big" id="runs-val">20</span><span class="l">Runs</span></button>
+    <button class="ab" id="estimate-btn" title="Play a few test battles to estimate the run time"><span class="l">Estimate</span></button>
+  </div>
 </div>
 <!--LAB-SCRIPT-->
 <script src="boardart.js"></script>
