@@ -153,3 +153,45 @@ commercial use; Daniel agrees), so check each image set before committing any (t
 2. Which looks stay in the menu long term (the menu keeps all six for now).
 3. Does BattleROM rename the repo and the public site, or only add a new public repo?
 4. Whether the two weapon-icon states that share a colour family (assigned, assigned elsewhere) need a stronger cue.
+
+## 9. Name, slogan and the straight face (Daniel, 2026-12-02, brainstorm; not all decided)
+
+- The program is **BattleROM**. The slogan is **Research, Observe, Meddle**: Research = the headless Monte Carlo run; Observe = a live
+  battle the bots fight and the player watches; Meddle = the player takes command of a force (against the computer, or a person online).
+  "Meddle" is the joke, so (D) **the interface itself is played absolutely straight**: the end product of 500 years of basic
+  operating-system refinement, which is where the SL-HIS look comes from. No flavour text or winks in controls; the joke lives in the
+  one word and is treated as an ordinary OS term.
+- The fiction: BattleROM is the operating system of a holotable that shows battle recordings. Even a Monte Carlo batch leaves
+  recordings that can be watched (true already: every battle replays from its seed). The old "Record" of the name is therefore not a
+  door: every battle is recorded.
+- A game in progress reopens by itself when the site is opened (D, 2026-12-02: "isn't resume battle supposed to activate
+  automatically"); no Resume tile. Leaving on purpose is menu, Leave game (keep / save to file / discard).
+- Setup layout, home screen and the phone / desktop mockup: artifact "BattleROM setup layout" (the file is kept at
+  `reference_art/battlerom_ui/battlerom_setup_layout.html`). Phone: one scrolling page, no nested scroll areas except a full-screen picker.
+- (2026-12-02, later) Daniel: "Meddle" is never mentioned again outside the slogan; the what-if feature gets a plain name (Modify is the
+  working one; other M words offered: Manipulate, Model, Manage, Maneuver, Monitor). The interface must not be boring-serious: a start menu
+  of stacked buttons (like a game's start menu), then one question per screen. Three functions: game setup, game review, "what if" (during
+  or after a game). Setup asks: local or network, how many teams, who controls each, units, map, and (bot against bot only) how many games.
+  Bot vs bot goes to the results page (statistics, watch any game); with a human it goes to the game. Playing and watching are one table
+  screen with different controls; Modify is available while watching, in a live game against a bot, and after a game (not in network games).
+  Mockup: `reference_art/battlerom_ui/battlerom_start_flow.html`.
+- (2026-12-02, later still) RULE FOR THIS UI PASS (D): **no new capabilities**. We rebrand what exists and rearrange the UI so the work flow is
+  smoother. The what-if tool IS the existing time-travel tool, which lives in the REC button (play.js "TIME TRAVEL"; its labels that say
+  "Meddle", e.g. `c.lab = "Meddle"` and "Meddle here" in tt_layer.js, are to be renamed in the rebrand pass: Meddle appears only in the slogan).
+  The first menu item reads "Review records" (D). Network games: the joiner picks their own units (D). BACKLOG, new capability, NOT part of this
+  pass: a lobby that lists who is in it and lets each person set their own forces; an empty list = an observer whose turn is skipped but who
+  receives the situational-awareness markers the opponent sees; "play by email" (D is considering Cloudflare's TURN; note: TURN relays live
+  connections and cannot hold a message for later, so email play needs a mailbox or the existing save-to-file as the carrier; look into it then).
+- (2026-12-02, first build of the front page; preview only, not merged) Layout: logo, name and slogan at the left, the Menu button right after
+  them (so it stays put across view modes); four tabs (Units, Map, Options, Results); one scrolling page; a fixed action bar on every tab:
+  Host/Join, spare, Play (press and hold, the Viewer's commit style), Runs, Estimate. The spare slot is the lobby's **Ready** button (D).
+  Teams: chips and arrows (one team on a narrow screen, all side by side on a wide one), Remove team, Add unit opens the unit picker as a
+  top sheet. A team with no units: a bot's is left out of the game; a person's stays and is an **observer** (D: takes no actions, sees the
+  battlefield, "a good way to watch two bots play"). **The engine does not do the observer yet** (play_check says "team X has no units"):
+  engine work, not UI. Long press: the thing tints while held, and a short tap says once per visit that holding does something. Map: on a
+  phone a Preview map button opens the chosen map as a sheet.
+- WISHLIST (D, 2026-12-02): a playback speed option for the Viewer; a way for a lone human to pause a game between bots; observer seats
+  (above); a lobby that lists who is in it and lets each person set their own forces; a short demo (video or scripted) in the menu that
+  explains the long-press theory; most things should have a long press, even if it only pops a joke comment because there is nothing to see.
+- The feature checklist that guards the real wiring during the front-page build: INTEGRATION__BATTLEROM_UI_CHECKLIST.md (Daniel, 2026-12-02: the mockup is only a guide).
+- (D, 2026-12-02) The Menu button is at the far LEFT of the title bar, before the logo and the name.

@@ -1,20 +1,26 @@
-/* Combat Lab pages (INTEGRATION__COMBAT_LAB_SPECS.md CL4). Daniel's style call (Part B): "a deliberately plain
-   Windows 3.x look ... functional, fast, clean, no unnecessary graphics". One look, light only, on purpose.
-   Layout: a window (title bar, tab strip, tab page); the Units page is team panels around a centre control column. */
+/* BattleROM / Combat Lab pages (INTEGRATION__COMBAT_LAB_SPECS.md CL4, INTEGRATION__BATTLEROM_UI.md Section 9). Look: SL-HIS 7.2 Light,
+   the Viewer's own palette (Daniel, 2026-12-02: the end product of 500 years of operating-system refinement, played straight).
+   Layout: a window with a title bar and menu, four tabs, one scrolling page, and a fixed action bar (Host/Join, spare, Play, Runs,
+   Estimate) under it on every tab. The Units page shows one team at a time (chips and arrows) or all of them side by side when wide. */
 :root {
-  --face: #c0c0c0;        /* button and window face */
+  /* SL-HIS 7.2 Light (the Viewer's palette, play.html): slate-blue title bars, flat greys, 1 px bevels */
+  --face: #dfe3e8;        /* button and window face */
   --light: #ffffff;       /* bevel highlight */
-  --shadow: #808080;      /* bevel shadow */
-  --dark: #000000;        /* bevel outer edge, text */
+  --shadow: #9aa3ab;      /* bevel shadow */
+  --dark: #1d252d;        /* text */
+  --bd: #6b757f;          /* borders */
+  --panel: #f3f5f7;
   --field: #ffffff;       /* input fields, lists */
-  --title: #000080;       /* active title bar */
+  --title: #516c88;       /* active title bar */
+  --title-bd: #3d536b;
   --title-text: #ffffff;
-  --select: #000080;      /* selected row */
-  --desk: #008080;        /* the desktop behind the window */
-  --good: #006400;
-  --bad: #a00000;
-  --ui: "Tahoma", "MS Sans Serif", "Segoe UI", Arial, sans-serif;
-  --mono: "Lucida Console", "Courier New", monospace;
+  --select: #516c88;      /* selected row */
+  --desk: #e8ebee;
+  --dis: #6b757f;
+  --good: #2f7d4b;
+  --bad: #a63b32;
+  --ui: "Inter", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Courier New", monospace;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -301,8 +307,8 @@ details.folder[hidden] { display: none; }
 
 /* the report button flashes when a battle crashed (reduced motion: stays highlighted instead) */
 @keyframes flash { 0%, 100% { background: var(--face); color: inherit; } 50% { background: var(--bad); color: #fff; } }
-#report-btn.flash { animation: flash 1s steps(1, end) infinite; font-weight: bold; }
-@media (prefers-reduced-motion: reduce) { #report-btn.flash { animation: none; background: var(--bad); color: #fff; } }
+#report-btn.flash, #menu-btn.flash { animation: flash 1s steps(1, end) infinite; font-weight: bold; }
+@media (prefers-reduced-motion: reduce) { #report-btn.flash, #menu-btn.flash { animation: none; background: var(--bad); color: #fff; } }
 
 /* sizes (2026-11-15): half a line under the last unit, a pull-down corner on docked teams, column handles, sort triangles */
 .team .list { padding-bottom: .5em; }
@@ -401,3 +407,168 @@ details.folder[hidden] { display: none; }
 .dialog.unitcfg table.ammo { width: 100%; border-collapse: collapse; }
 .dialog.unitcfg table.ammo td, .dialog.unitcfg table.ammo th { padding: 2px 6px; text-align: left; }
 @media (max-width: 600px) { .opt.sliders .slider { grid-template-columns: 1fr 1fr 2em; } }
+
+
+/* ================================================================== SL-HIS pass (2026-12-02)
+   The older rules above draw 2 px Windows bevels; these bring every part to the 1 px SL-HIS style and add the new shell. */
+[hidden] { display: none !important; }
+body { background: var(--desk); }
+.window { position: relative; background: var(--panel); }
+.btn, .tab, .page, .win, .dialog, .raised, .closebox, .chip, .ab, .commit, .mi, .stitch-grid .cell, .team-head input[type=color] { border: 1px solid var(--bd); border-radius: 0; }
+.btn, .ab, .tab:not([aria-selected="true"]), .closebox { box-shadow: inset 1px 1px var(--light), inset -1px -1px var(--shadow); }
+.btn:active:not(:disabled), .ab:active:not(:disabled) { box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
+.btn:disabled, .ab:disabled { color: var(--dis); background: var(--panel); box-shadow: none; border-color: var(--shadow); text-shadow: none; }
+.win, .dialog { box-shadow: none; }
+.dialog { box-shadow: 2px 2px 0 rgba(26,26,26,.35); }
+.sunken, input[type=text], input[type=number], input[type=search], select, .progress { border: 1px solid var(--bd); box-shadow: inset 1px 1px var(--shadow); }
+fieldset { border: 1px solid var(--bd); }
+.note { color: var(--bd); }
+:focus-visible { outline: 1px solid var(--title); outline-offset: 1px; }
+.btn { min-height: 32px; }
+.btn.small { min-height: 26px; }
+select, input[type=text], input[type=number], input[type=search] { min-height: 30px; }
+
+/* title bar: logo placeholder, name and slogan, mode tag, menu */
+.titlebar { background: var(--title); border-bottom: 1px solid var(--title-bd); padding: 6px 8px; gap: 10px; flex: none; }
+.logo { width: 38px; height: 38px; flex: none; display: grid; place-items: center; text-align: center; background: var(--light); color: var(--title);
+  font: 600 7px/1.1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); box-shadow: inset 0 0 0 2px var(--face), inset 0 0 0 3px var(--title); }
+.brand { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; flex: 1 1 auto; min-width: 0; }
+.brand .name { font-size: 18px; letter-spacing: .02em; flex: none; }
+.slogan { font: 500 9px var(--mono); letter-spacing: .15em; text-transform: uppercase; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.titlebar .mode { font: 500 10px var(--mono); letter-spacing: .08em; opacity: .85; margin-left: auto; }
+.titlebar .btn { background: var(--face); }
+.menu { position: absolute; left: 6px; top: 54px; z-index: 60; min-width: 230px; padding: 3px; background: var(--panel); border: 1px solid var(--bd); box-shadow: 2px 2px 0 rgba(26,26,26,.35); }
+.menu hr { border: 0; border-top: 1px solid var(--shadow); margin: 3px 0; }
+.mi { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 12px; min-height: 40px; cursor: pointer; }
+.mi:hover:not(:disabled), .mi:focus-visible { background: var(--title); color: #fff; outline: 0; }
+.mi:disabled { color: var(--dis); cursor: default; }
+.banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; padding: 3px 8px; border: 0; border-bottom: 1px solid var(--bd); background: #f4ecd0; }
+
+/* tabs: flat, the open one has a slate line on top */
+.tabs { background: var(--desk); padding: 6px 8px 0; gap: 0; flex-wrap: nowrap; overflow-x: auto; border-bottom: 1px solid var(--bd); }
+.tab { flex: 1 1 0; max-width: 150px; min-height: 36px; padding: 4px 10px; background: var(--panel); color: var(--bd); top: 0; border-bottom: 0; border-color: var(--shadow); }
+.tab + .tab { margin-left: -1px; }
+.tab[aria-selected="true"] { color: var(--dark); font-weight: 600; background: var(--panel); border-color: var(--bd); border-top: 2px solid var(--title); margin-bottom: -1px; padding-bottom: 5px; z-index: 1; }
+.page { margin: 0; border-width: 0; padding: 10px; background: var(--panel); }
+
+/* the Units page: team strip, the team panels, the picker */
+#page-units { display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.strip { display: flex; gap: 6px; align-items: stretch; flex: none; }
+.arrow { min-width: 42px; padding: 0; font-size: 22px; line-height: 1; }
+.chips { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.chip { flex: none; min-width: 118px; text-align: left; display: flex; flex-direction: column; padding: 4px 10px; border-left-width: 6px; background: var(--face); cursor: pointer; box-shadow: inset 1px 1px var(--light), inset -1px -1px var(--shadow); font: inherit; color: var(--dark); }
+.chip b { font-weight: 600; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip small { font-size: 11px; color: var(--bd); white-space: nowrap; }
+.chip.on { background: var(--title); color: #fff; box-shadow: none; border-color: var(--title-bd); }
+.chip.on small { color: #dfe8f1; }
+.chip.add { min-width: 64px; align-items: center; border-left-width: 1px; }
+.forces { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
+.forces .win.team:not(.cur) { display: none; }
+.win.team { background: var(--panel); border: 1px solid var(--bd); }
+.team .wtitle { cursor: default; background: var(--title); border-left: 8px solid var(--shadow); touch-action: auto; }
+.team .list { max-height: none; }
+.team-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.team tbody tr[data-ui] { -webkit-touch-callout: none; user-select: none; }
+@media (min-width: 901px) {
+  .forces { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+  .forces .win.team:not(.cur) { display: flex; }
+  .arrow { display: none; }
+  .team .list { max-height: 340px; }
+}
+.picker { order: -1; position: sticky; top: -10px; z-index: 20; display: flex; flex-direction: column; height: min(58vh, 480px); min-height: 0; margin: -10px -10px 0; background: var(--panel);
+  border-bottom: 1px solid var(--bd); box-shadow: 0 8px 20px rgba(26,26,26,.3); }
+.picker-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--title); color: #fff; flex: none; }
+.picker-body { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; }
+.picker .ub-list { flex: 1; min-height: 110px; max-height: none; }
+.picker .add-to label { display: none; }          /* the team is chosen with the chips below; the picker's title names it */
+.picker .add-to .btn { flex: 1 1 auto; }
+.picker .filters { margin: 0; }
+
+/* the information area and the fixed action bar */
+.infobar { flex: none; padding: 4px 10px; background: var(--panel); border-top: 1px solid var(--bd); font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+.info-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.infobar .readout { font: 12px var(--mono); white-space: pre-line; background: none; padding: 0; min-height: 0; }
+.online-box { display: none; gap: 8px; align-items: end; flex-wrap: wrap; padding: 4px 0; }
+.online-box.open, .online-box:has(#online-leave:not([hidden])) { display: flex; }
+.runs-pop { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+.actionbar { flex: none; display: grid; grid-template-columns: 1fr 1fr 1.8fr 1fr 1fr; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--face); border-top: 1px solid var(--bd); }
+.ab { min-height: 58px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 12px; line-height: 1.15; text-align: center; cursor: pointer; background: var(--face); color: var(--dark); min-width: 0; }
+.ab .big { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ab.spare { border-color: transparent; box-shadow: none; background: transparent; cursor: default; }
+.commit { position: relative; overflow: hidden; min-height: 58px; padding: 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; background: var(--title); color: #fff; border-color: var(--title-bd); box-shadow: inset 1px 1px #7d94ab, inset -1px -1px var(--title-bd); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.commit .lab { position: relative; font-size: 18px; font-weight: 700; letter-spacing: .02em; }
+.commit .sub { position: relative; font-size: 10px; font-weight: 600; opacity: .9; }
+.commit .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255,255,255,.35); }
+.commit:disabled { background: var(--face); color: var(--dis); border-color: var(--shadow); box-shadow: none; }
+
+/* the Viewer: a battle over the whole window, opened from Results */
+.viewer { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--face); }
+.viewer-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 8px; background: var(--title); color: #fff; flex: none; }
+.viewer-bar .btn { background: var(--face); }
+.viewer-bar label, .viewer-bar .note { color: #fff; }
+.viewer-bar .replay-bar { margin: 0; }
+.viewer .replay-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--field); }
+
+@media (max-width: 760px) {
+  .logo { width: 34px; height: 34px; }
+  .brand .name { font-size: 16px; }
+  .picker { height: min(60vh, 480px); }
+  .dialog.about, .dialog.custom { max-height: calc(100dvh - 24px); }
+  .dialog-body { overflow: auto; }
+}
+.win.team:not(.float) { resize: none; }
+.picker { flex: none; }
+.actionbar { padding-inline: max(8px, calc((100% - 760px) / 2)); }
+@media (max-width: 900px) {
+  .team .list th[data-ck="ico"], .team .list td.ico, .team .list th[data-ck="tons"], .team .list td:nth-child(3) { display: none; }
+  .team .list td.name { min-width: 0; white-space: normal; }
+  .team .list input[type=number] { width: 34px; }
+  .team .list td.acts { white-space: nowrap; }
+}
+.picker .add-to .btn { padding: 3px 8px; font-size: 12px; min-height: 30px; }
+.picker .add-to { gap: 4px; }
+@media (max-width: 760px) { .viewer-bar .replay-bar { display: none; } }
+
+/* a long press in progress: the thing tints, so a short tap that "does nothing" still shows there is more */
+@keyframes lpTint { from { background-color: transparent; } to { background-color: rgba(81,108,136,.28); } }
+.lp-hold, .lp-hold td { animation: lpTint 470ms linear 180ms forwards; }
+.ab.spare { visibility: hidden; }
+.phone-only { display: none; }
+@media (max-width: 900px) {
+  .phone-only { display: block; }
+  #chosen-box:not(.open) { display: none; }
+  #chosen-box.open { position: fixed; left: 0; right: 0; z-index: 30; max-height: 64vh; overflow: auto; margin: 0; background: var(--panel); border: 0; border-bottom: 1px solid var(--bd); box-shadow: 0 8px 20px rgba(26,26,26,.3); }
+}
+/* a phone turned sideways has little height: the chrome shrinks and the picker takes the page */
+@media (max-height: 520px) {
+  .banner { display: none; }
+  .titlebar { padding: 3px 8px; }
+  .logo { width: 28px; height: 28px; font-size: 6px; }
+  .slogan { display: none; }
+  .brand .name { font-size: 15px; }
+  .tab { min-height: 28px; padding: 2px 8px; }
+  .tabs { padding-top: 3px; }
+  .page { padding: 6px 8px; }
+  .infobar { padding: 1px 8px; font-size: 11px; }
+  .info-line { gap: 6px; }
+  .actionbar { padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom, 0px)); }
+  .ab, .commit { min-height: 44px; }
+  .picker { height: calc(100dvh - 130px); }
+  .chip { min-height: 34px; padding: 2px 8px; }
+  .menu { top: 40px; }
+}
+
+/* the name box and the runs box float over the bottom of the page instead of pushing it up (a short screen has no height to give) */
+.infobar { position: relative; }
+.online-box, .runs-pop { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 25; padding: 8px 10px; background: var(--face); border-top: 1px solid var(--bd); box-shadow: 0 -6px 14px rgba(26,26,26,.25); }
+.online-box { display: none; }
+@media (max-height: 520px) {
+  .infobar { flex-direction: row; align-items: center; gap: 10px; }
+  .info-line { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .info-line > span, .info-line .status-right { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info-line:nth-child(2) { justify-content: flex-end; }
+  .info-line .err { white-space: normal; }
+  .tab { min-height: 26px; }
+  .logo { width: 26px; height: 26px; }
+}

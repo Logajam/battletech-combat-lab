@@ -35,6 +35,7 @@ const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag)
 // the person goes on. It is kept in this browser (localStorage "bm_save") after every answer and when the page is hidden or closed, and can be
 // written to a file (Menu: Save game to a file) and opened again from the Lab.
 const SAVE_KEY = "bm_save";
+try { sessionStorage.setItem("lab-seen", "1"); } catch (e) { /* storage off */ }   // coming back to the Lab from here is not a fresh visit: no automatic resume (lab.js autoResume)
 const phaseKey_ = (k) => (["target", "declaration", "spot", "tag"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move");
 const SAVE = { events: [], seed: null, setup: null, human: [], marks: [], parent: null, child: null };
 function saveFile(whenOver) {

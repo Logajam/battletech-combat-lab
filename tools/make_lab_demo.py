@@ -3,7 +3,7 @@ tools/make_lab_demo.py - the Combat Lab pages as ONE self-contained page with ca
 without running the program (CLAUDE.md: he does not run the code himself; INTEGRATION__COMBAT_LAB_SPECS.md CL4 "Done
 when").
 
-    python tools/make_lab_demo.py OUT.html [--battles 20] [--replays 3]
+    python tools/make_lab_demo.py OUT.html [--battles 20] [--replays 3] [--no-autorun]
 
 Starts engine/target/release/combatlab, runs a sample batch through it (the same requests the pages make), keeps every
 answer - the unit and board lists, an estimate, the results, and the full histories of the first --replays battles -
@@ -76,11 +76,11 @@ def main(argv):
     s = results["summary"]
     banner = (f"<b>Demo.</b> Combat Lab's pages with answers recorded from a real run of the program: "
               f"{SETUP['battles']} battles of Atlas + Griffin (Gladiator) against Awesome + Hunchback (Princess). "
-              f"Run Simulation replays those results whatever is set up; battles 1 to {replays} can be watched. "
+              f"Holding the Run button replays those results whatever is set up; battles 1 to {replays} can be watched. "
               f"Find battles works on them (try: Red 1 was destroyed).")
     demo = {"info": info, "units": units, "boards": boards, "board_texts": board_texts, "equipment": equipment, "unit_texts": unit_texts, "estimate": estimate, "lines": results["battles"], "unitLabels": results["units"],
             "seconds": results["progress"]["seconds"], "histories": histories,
-            "setup": SETUP, "viewer": viewer, "banner": banner, "autorun": True}
+            "setup": SETUP, "viewer": viewer, "banner": banner, "autorun": "--no-autorun" not in argv}
     with open(os.path.join(WEB, "index.html"), encoding="utf-8") as f:
         page = f.read()
     body = page.split("<!--LAB-BODY-->")[1].split("<!--LAB-SCRIPT-->")[0]
