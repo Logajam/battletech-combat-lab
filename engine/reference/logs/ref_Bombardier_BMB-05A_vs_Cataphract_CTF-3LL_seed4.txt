@@ -25,13 +25,13 @@
     ISArrowIVSystem missed by 2: scatters 1 hex (direction 4) to 0106.
       Blue is next to the impact: 10 area-effect damage.
       AE Group 1/2: Hit location roll 4 (right table): Right Arm.
-5 damage (MISSILE) incoming to Right Arm (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (22 -> 17 remaining).
+5 damage (AREA_EFFECT) incoming to Right Arm (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (22 -> 17 remaining).
       AE Group 2/2: Hit location roll 2 (right table): Right Torso.
       Roll of 2 - Through-Armor Critical (floating) triggered.
       Floating TAC re-roll: 8 -> Center Torso
-5 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (26 -> 21 remaining).
+5 damage (AREA_EFFECT) incoming to Center Torso (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (26 -> 21 remaining).
       Additional critical hit due to TAC.
   Check for possible critical. Roll a 9.
     1 critical hit(s).
@@ -75,11 +75,11 @@
     ISArrowIVSystem missed by 2: scatters 1 hex (direction 6) to 0109.
       Blue is next to the impact: 10 area-effect damage.
       AE Group 1/2: Hit location roll 9 (right table): Left Torso.
-5 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (16 -> 11 remaining).
+5 damage (AREA_EFFECT) incoming to Left Torso (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (16 -> 11 remaining).
       AE Group 2/2: Hit location roll 5 (right table): Right Arm.
-5 damage (MISSILE) incoming to Right Arm (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (17 -> 12 remaining).
+5 damage (AREA_EFFECT) incoming to Right Arm (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (17 -> 12 remaining).
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 17 + engine 5 - sinks 32 -> 0
   -- end of turn 2: Red @ 0815 NW: HP 304, pilot hits 0, engine 0, gyro 0, heat 0
@@ -235,11 +235,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Bombardier BMB-05A takes 7 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (19 -> 14 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (19 -> 14 remaining).
   Fall cluster (2 dmg): rolled 7 -> Center Torso
-2 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (14 -> 12 remaining).
+2 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (14 -> 12 remaining).
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 10.
   Pilot stays conscious.
@@ -318,11 +318,11 @@ Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 6.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Cataphract CTF-3LL takes 7 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (9 -> 4 remaining).
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (9 -> 4 remaining).
   Fall cluster (2 dmg): rolled 4 -> Right Arm
-2 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (2 -> 0 remaining).
+2 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (2 -> 0 remaining).
   Seatbelt check: needs 5. Rolled 2. FAILED - pilot takes 1 hit (1/6).
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 7.
   Pilot stays conscious.
@@ -333,11 +333,11 @@ Attack Phase PSR 1/3: needs 8 (Piloting 5 + +3). Rolled 7.
   Failed - falls. (2 more not rolled.)
 FALL (failed Attack Phase PSR): Bombardier BMB-05A takes 7 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (12 -> 7 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (12 -> 7 remaining).
   Fall cluster (2 dmg): rolled 5 -> Right Leg
-2 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (7 -> 5 remaining).
+2 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (7 -> 5 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 22 + engine 5 - sinks 32 -> 0

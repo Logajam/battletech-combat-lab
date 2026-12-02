@@ -316,9 +316,9 @@ PSR trigger: kicked -> +0.
 Automatic fall this phase.
 FALL (automatic fall): Black Hawk F takes 5 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (rear_armor).
+5 damage (IMPACT) incoming to Left Leg (rear_armor).
   Left Leg already destroyed - damage transfers to Left Torso.
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (8 -> 3 remaining).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (8 -> 3 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
   [Heat] Red: 0 + movement 4 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 19 + engine 0 - sinks 28 -> 0
@@ -331,8 +331,8 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 4.
   Failed to stand.
 FALL (failed to stand): Black Hawk F takes 5 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (18 -> 13 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (18 -> 13 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Blue: still prone at 0910.

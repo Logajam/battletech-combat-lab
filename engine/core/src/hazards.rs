@@ -86,7 +86,7 @@ pub fn magma_burn(b: &mut Battle, u: UnitId, why: &str) {
             }
             let dmg = b.roll_2d6();
             rolls.push(format!("{}{} {}", loc, if *field == "rear_armor" { " (rear)" } else { "" }, dmg));
-            apply_damage(b, u, loc, crate::pyfmt::Num::I(dmg), field, DamageType::Ballistic);
+            apply_damage(b, u, loc, crate::pyfmt::Num::I(dmg), field, DamageType::Hazard);
         }
         let name = b.units[u].side_name.clone().unwrap_or_default();
         b.log(format!("    {}: {} - liquid magma burns {} (2D6 each, TO:AR p.35).", name, why, rolls.join(", ")));
@@ -136,7 +136,7 @@ pub fn pool_damage(b: &mut Battle, u: UnitId, why: &str) {
                 let r = b.roll_2d6();
                 loc = resolve_hit_location(b, u, r, "front");
             }
-            apply_damage(b, u, &loc, crate::pyfmt::Num::I(group), "armor", DamageType::Ballistic);
+            apply_damage(b, u, &loc, crate::pyfmt::Num::I(group), "armor", DamageType::Hazard);
         }
     });
 }
@@ -157,6 +157,15 @@ fn enter_hex_inner(b: &mut Battle, u: UnitId, label: &str, jumped: bool, why: Op
         return None;
     }
     let why = why.map(|s| s.to_string()).unwrap_or_else(|| if jumped { format!("landed in {}", label) } else { format!("entered {}", label) });
+    // fire and minefields (Core pp.124, 156): walking through a burning hex costs heat; a minefield attacks a unit that enters on the
+    // ground or ends a jump in it (this function is called for a jump only at the landing)
+    if !jumped {
+        crate::hex_munitions::fire_move_heat(b, u, label);
+    }
+    crate::hex_munitions::trigger(b, u, label);
+    if b.is_destroyed(u) {
+        return None;
+    }
     let mut state: Option<String> = magma_state(&b.board.hexes[label].features).map(|s| s.to_string());
     if state.as_deref() == Some(MAGMA_CRUST) {
         let roll = d6(b);

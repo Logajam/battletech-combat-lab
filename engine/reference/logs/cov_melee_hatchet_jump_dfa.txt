@@ -844,13 +844,13 @@ PSR trigger: 36 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): Super-Griffin GRF-2N-X takes 6 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (10 -> 9/10 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (10 -> 9/10 remaining).
   Check for possible critical. Roll a 4.
     No critical hit.
   Fall cluster (1 dmg): rolled 12 -> Head
-1 damage (PHYSICAL) incoming to Head (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/3 remaining).
+1 damage (IMPACT) incoming to Head (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/3 remaining).
   Head destroyed with no live explosive components - no critical roll.
   Head DESTROYED!
     Cockpit destroyed from Head destruction.

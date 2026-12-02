@@ -238,3 +238,9 @@ findings and fixes, before or soon after the next publish. Scope to walk through
 7. Supply chain and accounts: Rust crates (`tools/third_party_licenses.py`, a vulnerability scan), the publish tools (no secrets or personal data in
    `web_lab/`), and the housekeeping owed by Daniel: replace the Mordel key that was pasted in the chat on 2026-12-01 and delete the earlier
    Cloudflare API token.
+
+## 13. LATER PILE (Daniel, 2026-12-02, after the second build went live: "Account sections worked.")
+1. The picker's Source choice starts with an **"All"** option (the Library and every linked account together).
+2. MekBay saved forces: a button that appears only when a MekBay account is linked, opening a separate window, "Add saved force" (today a force is a Source in the picker).
+3. Saving our own forces (and loading them back): to be worked out.
+Daniel's call: the UI work sits as good enough for now; engine bugs next.

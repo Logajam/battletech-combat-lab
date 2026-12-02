@@ -1008,8 +1008,8 @@ PSR trigger: Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Griffin GRF-1N takes 6 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (7 -> 2/9 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (7 -> 2/9 remaining).
   Check for possible critical. Roll a 9.
     1 critical hit(s).
   Critical hit pool at Right Arm:
@@ -1024,8 +1024,8 @@ FALL (automatic fall): Griffin GRF-1N takes 6 falling damage (1D6 3: front table
     1/1 Criticals: PPC slot hit.
       Current crit slots in Right Arm: ['Shoulder', 'Upper Arm Actuator', 'Lower Arm Actuator', 'Hand Actuator', 'PPC', 'PPC', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
   Fall cluster (1 dmg): rolled 6 -> Right Torso
-1 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (4 -> 3 remaining).
+1 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (4 -> 3 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Heat] Red: 3 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 3
   [Heat] Blue: 4 + movement 0 + weapons 10 + engine 0 - sinks 12 -> 2
@@ -1038,11 +1038,11 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 7.
   Failed to stand.
 FALL (failed to stand): Griffin GRF-1N takes 6 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (20 -> 15 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (20 -> 15 remaining).
   Fall cluster (1 dmg): rolled 5 -> Right Leg
-1 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (7 -> 6 remaining).
+1 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (7 -> 6 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Blue: still prone at 1405.
@@ -1071,13 +1071,13 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 7.
   Failed to stand.
 FALL (failed to stand): Griffin GRF-1N takes 6 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (9 -> 8/9 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (9 -> 8/9 remaining).
   Check for possible critical. Roll a 4.
     No critical hit.
   Fall cluster (1 dmg): rolled 4 -> Right Arm
-1 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (2 -> 1/9 remaining).
+1 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (2 -> 1/9 remaining).
   Check for possible critical. Roll a 12.
     Roll of 12: Right Arm blown off / destroyed!
   All critical slots in Right Arm marked DESTROYED.

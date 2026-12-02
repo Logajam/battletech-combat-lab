@@ -380,8 +380,8 @@ PSR trigger: Front Right Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 5 -> Rear Right Leg
-4 damage (PHYSICAL) incoming to Rear Right Leg (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (20 -> 16 remaining).
+4 damage (IMPACT) incoming to Rear Right Leg (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (20 -> 16 remaining).
   Seatbelt check: needs 5. Rolled 12. Pilot unharmed.
   [Heat] Red: 3 + movement 10 + weapons 15 + engine 0 - sinks 22 -> 6
   [Heat] Red: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -584,8 +584,8 @@ PSR trigger: Front Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 5 -> Rear Right Leg
-4 damage (PHYSICAL) incoming to Rear Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (16 -> 12 remaining).
+4 damage (IMPACT) incoming to Rear Right Leg (rear_armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (16 -> 12 remaining).
   Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
   [Heat] Red: 9 + movement 4 + weapons 15 + engine 0 - sinks 22 -> 6
   [Heat] Red: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -655,8 +655,8 @@ PSR trigger: Rear Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 5 -> Rear Right Leg
-4 damage (PHYSICAL) incoming to Rear Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (12 -> 8 remaining).
+4 damage (IMPACT) incoming to Rear Right Leg (rear_armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (12 -> 8 remaining).
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
   [Physical] Red -> Blue: kick (Front Left Leg) needs 3 (piloting 5 + base -1 + attack -1), rolled 5 -> HIT (11 dmg, rear side)
     kick (Front Left Leg) hits Blue's Left Torso for 11.

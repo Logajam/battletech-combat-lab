@@ -452,11 +452,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Victor VTR-Cr takes 8 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (24 -> 19 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (24 -> 19 remaining).
   Fall cluster (3 dmg): rolled 6 -> Right Torso
-3 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (15 -> 12/17 remaining).
+3 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (15 -> 12/17 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
   Critical hit pool at Right Torso:
@@ -584,11 +584,11 @@ PSR trigger: Right Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Victor VTR-Cr takes 8 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (20 -> 15 remaining).
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (20 -> 15 remaining).
   Fall cluster (3 dmg): rolled 7 -> Center Torso
-3 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (15 -> 12 remaining).
+3 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (15 -> 12 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
   [Heat] Red: 2 + movement 0 + weapons 0 + engine 0 - sinks 13 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 27 + engine 0 - sinks 32 -> 0
@@ -605,11 +605,11 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 2.
   Failed to stand.
 FALL (failed to stand): Victor VTR-Cr takes 8 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (12 -> 7 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (12 -> 7 remaining).
   Fall cluster (3 dmg): rolled 9 -> Left Leg
-3 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (15 -> 12 remaining).
+3 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (15 -> 12 remaining).
   Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Red: still prone at 0503.
@@ -678,15 +678,15 @@ Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 
   Failed - falls.
 FALL (failed Movement Phase PSR (jump)): Victor VTR-Cr takes 8 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (armor).
+5 damage (IMPACT) incoming to Right Leg (armor).
   Right Leg already destroyed - damage transfers to Right Torso.
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (17 -> 12/25 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (17 -> 12/25 remaining).
   Check for possible critical. Roll a 7.
     No critical hit.
   Fall cluster (3 dmg): rolled 7 -> Center Torso
-3 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (12 -> 9/25 remaining).
+3 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (12 -> 9/25 remaining).
   Check for possible critical. Roll a 4.
     No critical hit.
   Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
@@ -706,17 +706,17 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 7.
   Failed to stand.
 FALL (failed to stand): Victor VTR-Cr takes 8 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
+5 damage (IMPACT) incoming to Right Arm (armor).
   Right Arm already destroyed - damage transfers to Right Torso.
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/25 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/25 remaining).
   Check for possible critical. Roll a 6.
     No critical hit.
   Fall cluster (3 dmg): rolled 3 -> Right Arm
-3 damage (PHYSICAL) incoming to Right Arm (armor).
+3 damage (IMPACT) incoming to Right Arm (armor).
   Right Arm already destroyed - damage transfers to Right Torso.
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (4 -> 1/25 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (4 -> 1/25 remaining).
   Check for possible critical. Roll a 4.
     No critical hit.
   Seatbelt check: needs 5. Rolled 2. FAILED - pilot takes 1 hit (3/6).

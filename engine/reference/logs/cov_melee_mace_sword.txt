@@ -445,13 +445,13 @@ PSR trigger: missed a kick -> +0.
 Automatic fall this phase.
 FALL (automatic fall): Mjolnir MLR-B2 takes 3 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 10 -> Left Arm
-3 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/4 remaining).
+3 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/4 remaining).
   Left Arm destroyed with no live explosive components - no critical roll.
   Left Arm DESTROYED!
   All critical slots in Left Arm marked DESTROYED.
   1 damage remains, transfers to Left Torso.
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (5 -> 4 remaining).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (5 -> 4 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
   Red drops its tree club in 1107 (p.79).
   [Heat] Red: 4 + movement 5 + weapons 7 + engine 0 - sinks 6 -> 10

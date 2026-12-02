@@ -17,6 +17,12 @@ pub enum DamageType {
     AreaEffect,
     Physical,
     Reengineered,
+    /// falls, collisions and building collapses (Core p.201-202: their own line in the armor rules; not a physical ATTACK)
+    Impact,
+    /// acid (AX) missiles (Core p.192): 3 points a missile against some armors, else an ordinary missile
+    Acid,
+    /// magma, hazardous liquid: not a weapon type, so no armor type reacts to it
+    Hazard,
 }
 
 impl DamageType {
@@ -29,6 +35,9 @@ impl DamageType {
             DamageType::AreaEffect => "AREA_EFFECT",
             DamageType::Physical => "PHYSICAL",
             DamageType::Reengineered => "REENGINEERED",
+            DamageType::Impact => "IMPACT",
+            DamageType::Acid => "ACID",
+            DamageType::Hazard => "HAZARD",
         }
     }
     pub fn from_name(n: &str) -> DamageType {
@@ -39,6 +48,9 @@ impl DamageType {
             "AREA_EFFECT" => DamageType::AreaEffect,
             "PHYSICAL" => DamageType::Physical,
             "REENGINEERED" => DamageType::Reengineered,
+            "IMPACT" => DamageType::Impact,
+            "ACID" => DamageType::Acid,
+            "HAZARD" => DamageType::Hazard,
             other => panic!("damage type {}", other),
         }
     }
@@ -1115,7 +1127,13 @@ fn damage_walk_mp(mech: &Mech) -> i64 {
 
 /// Current effective running MP: ceil(walk * multiplier), Hardened legs -1.
 pub fn compute_running_mp(mech: &Mech) -> i64 {
-    let mut running = (compute_walk_mp(mech) as f64 * mech.run_mp_multiplier).ceil() as i64;
+    running_mp_at(mech, mech.run_mp_multiplier)
+}
+
+/// The Running MP the 'Mech would have with `multiplier` (1.5 plain, 2.0 with one of MASC / a supercharger, 2.5 with both; Core p.45),
+/// without touching its state: the movement screen prices what a booster would buy before the person decides to use one.
+pub fn running_mp_at(mech: &Mech, multiplier: f64) -> i64 {
+    let mut running = (compute_walk_mp(mech) as f64 * multiplier).ceil() as i64;
     if running > 0 && mech.leg_locations.iter().any(|l| mech.armor_type.get(l) == Some(&ArmorType::Hardened)) {
         running = 1.max(running - 1);
     }

@@ -86,11 +86,11 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Patriot PKM-2C takes 7 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 11 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (15 -> 10 remaining).
+5 damage (IMPACT) incoming to Left Arm (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (15 -> 10 remaining).
   Fall cluster (2 dmg): rolled 9 -> Left Leg
-2 damage (PHYSICAL) incoming to Left Leg (rear_armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (11 -> 9 remaining).
+2 damage (IMPACT) incoming to Left Leg (rear_armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (11 -> 9 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
   [Heat] Red 1: 0 + movement 1 + weapons 15 + engine 5 - sinks 20 -> 1
   [Heat] Red 2: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
@@ -135,11 +135,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Patriot PKM-2C takes 7 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (27 -> 22 remaining).
+5 damage (IMPACT) incoming to Right Leg (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (27 -> 22 remaining).
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (rear_armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at rear_armor (2 -> 0 remaining).
+2 damage (IMPACT) incoming to Left Torso (rear_armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at rear_armor (2 -> 0 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
   [Heat] Red 1: 1 + movement 2 + weapons 0 + engine 5 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
@@ -242,11 +242,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Patriot PKM-2C takes 7 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (22 -> 17 remaining).
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (22 -> 17 remaining).
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (22 -> 20 remaining).
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (22 -> 20 remaining).
   Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
   [Physical] Blue 2 -> Red 1: kick (Left Leg) needs 3 (piloting 5 + base -1 + attack -1), rolled 5 -> HIT (10 dmg, rear side)
     kick (Left Leg) hits Red 1's Right Torso for 10.
@@ -547,8 +547,8 @@ Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Legionnaire LGN-2XA takes 5 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (10 -> 5 remaining).
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (10 -> 5 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 5.
   Pilot stays conscious.

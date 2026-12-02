@@ -183,8 +183,8 @@ PSR trigger: 61 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): 'Battle Tripod' R/H3L-2X takes 6 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [FERRO_LAMELLOR/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (4 -> 0/10 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [FERRO_LAMELLOR/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (4 -> 0/10 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
     1/1 Criticals: Clan Ammo SRM-6 slot hit.

@@ -101,6 +101,7 @@ pub fn attach(b: &mut Battle, u: UnitId) {
             }
         }
     }
+    attach_laser_insulators(b, u, &locs);
     let mut leftover_fcs: Vec<(ItemId, i64)> = Vec::new();
     let mut leftover_launchers: Vec<ItemId> = Vec::new();
     for loc in &locs {
@@ -202,6 +203,11 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
             }
             "ap" => FireControl { munition: munition.into(), note: "armor-piercing rounds".into(), ..FireControl::plain() },
             "caseless" => FireControl { munition: munition.into(), note: "caseless rounds".into(), ..FireControl::plain() },
+            // FLAK (Core p.192): a cluster of the autocannon's rating in 5-point groups (fire_modes.rs); no to-hit change
+            "flak" => FireControl { munition: munition.into(), note: "flak rounds".into(), ..FireControl::plain() },
+            "smoke" => FireControl { munition: munition.into(), note: "smoke rounds".into(), ..FireControl::plain() },
+            "inferno_iv" => FireControl { munition: munition.into(), note: "inferno IV rounds".into(), ..FireControl::plain() },
+            "thunder" => FireControl { munition: munition.into(), note: "thunder IV rounds".into(), ..FireControl::plain() },
             _ => FireControl::plain(),
         };
     }
@@ -219,6 +225,12 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
         tn = NARC_TN;
         cluster = if cluster_weapon { NARC_CLUSTER } else { 0 };
         note = "Narc homing".into();
+    } else if munition == "ax" {
+        // ACID (AX) MISSILES (Core p.192): -1 on the Cluster Hits Table; the 3-point damage is in `damage_resolution`
+        cluster = if cluster_weapon { -1 } else { 0 };
+        note = "acid (AX) missiles: -1 cluster".into();
+    } else if munition == "thunder" {
+        note = "thunder missiles (lay a minefield)".into();
     } else if munition == "semiguided" {
         // SEMI-GUIDED LRMs (Core p.193; N10): -1 on the Cluster Hits Table, unless the target is designated by TAG; then, fired
         // directly, they ignore partial cover, take 2 off the target hex's terrain modifier and +2 on the Cluster Hits Table.
@@ -316,4 +328,36 @@ fn semi_guided_relief(b: &Battle, attacker: UnitId, target: UnitId) -> (i64, i64
     let cover = crate::los::trace_los_path(a, t, &b.board, h.0, h.1).ok().and_then(|tr| tr.steps.last().map(|s| s.partial_cover)).unwrap_or(0);
     let hex_mod = crate::los::target_hex_modifier(t, &b.board).unwrap_or(0).clamp(0, 2);
     (cover, hex_mod)
+}
+
+/// LASER INSULATORS (TO:AUE p.134): an insulator is mated to a standard laser in its own location. The laser's heat drops by 1 (never below 1;
+/// several insulators on one laser add nothing), and an unmodified attack roll of 2 risks a critical hit on it (`attack_resolution`). The heat
+/// is lowered here, once per battle, the way the PPC capacitor sets its own; Battle Value has its own count (`battle_value.rs`).
+fn attach_laser_insulators(b: &mut Battle, u: UnitId, locs: &[String]) {
+    for loc in locs {
+        let slots: Vec<ItemId> = b.units[u].crits[loc].iter().filter_map(|s| if let Slot::Item(i) = s { Some(*i) } else { None }).collect();
+        let mut seen: HashSet<ItemId> = HashSet::default();
+        let (mut insulators, mut lasers) = (0usize, Vec::new());
+        for slot in slots {
+            if !seen.insert(slot) {
+                continue;
+            }
+            let it = &b.units[u].items[slot];
+            let n = norm(&it.name);
+            if it.category.as_deref() == Some("weapon") {
+                if it.damage_type.as_deref() == Some("Energy") && n.contains("LASER") && !n.contains("TAG") && !n.contains("ANTIMISSILE") && !n.contains("AMS") {
+                    lasers.push(slot);
+                }
+            } else if n.contains("LASERINSULATOR") {
+                insulators += 1;
+            }
+        }
+        for w in lasers.into_iter().take(insulators) {
+            let it = &mut b.units[u].items[w];
+            it.insulated = Some(true);
+            if let Some(h) = it.heat {
+                it.heat = Some((h - 1).max(1.min(h)));
+            }
+        }
+    }
 }

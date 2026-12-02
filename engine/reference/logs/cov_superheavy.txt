@@ -100,14 +100,14 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Omega SHP-5R takes 15 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (22 -> 17 remaining).
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (22 -> 17 remaining).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (35 -> 30 remaining).
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (35 -> 30 remaining).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (35 -> 30 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (35 -> 30 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Heat] Red: 0 + movement 0 + weapons 49 + engine 0 - sinks 46 -> 3
   [Heat] Blue: 0 + movement 0 + weapons 66 + engine 0 - sinks 38 -> 28
@@ -197,17 +197,17 @@ PSR trigger: 65 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): Orca OC-1X takes 20 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (75 -> 70 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (75 -> 70 remaining).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (21 -> 16 remaining).
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (21 -> 16 remaining).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (16 -> 11 remaining).
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (16 -> 11 remaining).
   Fall cluster (5 dmg): rolled 11 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (31 -> 26 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (31 -> 26 remaining).
   Seatbelt check: immobile - pilot takes 1 hit automatically (2/6).
 Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 8.
   Pilot stays conscious.
@@ -392,17 +392,17 @@ PSR trigger: 50 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): Orca OC-1X takes 20 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (26 -> 21 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (26 -> 21 remaining).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (15 -> 10 remaining).
+5 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (15 -> 10 remaining).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (10 -> 5 remaining).
+5 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (10 -> 5 remaining).
   Fall cluster (5 dmg): rolled 11 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (21 -> 16 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (21 -> 16 remaining).
   Seatbelt check: immobile - pilot takes 1 hit automatically (4/6).
   [Heat] Red: 16 + movement 0 + weapons 34 + engine 5 - sinks 46 -> 9
   [Heat] Red: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks.
@@ -494,8 +494,8 @@ End Phase wake-up check (pilot, 4 pilot hits): needs 10. Rolled 4.
   [Resolve] Blue -> Red: ISSniperCannon
     ISSniperCannon hits Red's hex: 10 area-effect damage (pp.182-183).
       AE Group 1/2: Hit location roll 6 (front table): Right Torso.
-5 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (26 -> 21/32 remaining).
+5 damage (AREA_EFFECT) incoming to Right Torso (armor).
+  [STANDARD/AREA_EFFECT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (26 -> 21/32 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
   Critical hit pool at Right Torso:
@@ -514,8 +514,8 @@ End Phase wake-up check (pilot, 4 pilot hits): needs 10. Rolled 4.
       Current crit slots in Right Torso: ['DESTROYED', 'Engine', 'DESTROYED', 'Heavy PPC', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'DESTROYED', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink']
       Heat sink destroyed (ISDoubleHeatSink) - heat dissipation reduced (now 44).
       AE Group 2/2: Hit location roll 10 (front table): Left Arm.
-5 damage (MISSILE) incoming to Left Arm (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (20 -> 15 remaining).
+5 damage (AREA_EFFECT) incoming to Left Arm (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (20 -> 15 remaining).
   [Resolve] Blue -> Red: ISSmallXPulseLaser
     ISSmallXPulseLaser hit for 3:
       Hit location roll 4 (front table): Right Arm.
@@ -540,14 +540,14 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Omega SHP-5R takes 15 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (43 -> 38 remaining).
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (43 -> 38 remaining).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (13 -> 8 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (13 -> 8 remaining).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (30 -> 25 remaining).
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (30 -> 25 remaining).
   Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
   [Heat] Red: 9 + movement 0 + weapons 34 + engine 5 - sinks 44 -> 4
   [Heat] Blue: 0 + movement 0 + weapons 47 + engine 10 - sinks 38 -> 19

@@ -313,13 +313,13 @@ PSR trigger: Right Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Griffin GRF-1N takes 6 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (9 -> 8/9 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (9 -> 8/9 remaining).
   Check for possible critical. Roll a 2.
     No critical hit.
   Fall cluster (1 dmg): rolled 7 -> Center Torso
-1 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (20 -> 19 remaining).
+1 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (20 -> 19 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Heat] Red: 5 + movement 0 + weapons 14 + engine 0 - sinks 12 -> 7
   [Heat] Red: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -413,13 +413,13 @@ PSR trigger: kicked -> +0.
 All crew unconscious - Attack Phase PSR auto-fails.
 FALL (auto-fail (all crew unconscious)): Griffin GRF-1N takes 6 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (PHYSICAL) incoming to Left Torso (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at rear_armor (6 -> 1 remaining).
+5 damage (IMPACT) incoming to Left Torso (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at rear_armor (6 -> 1 remaining).
   Fall cluster (1 dmg): rolled 5 -> Right Leg
-1 damage (PHYSICAL) incoming to Right Leg (rear_armor).
+1 damage (IMPACT) incoming to Right Leg (rear_armor).
   Right Leg already destroyed - damage transfers to Right Torso.
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (8 -> 7 remaining).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (8 -> 7 remaining).
   Seatbelt check: immobile - pilot takes 1 hit automatically (3/6).
   [Heat] Red: 5 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 5
   [Heat] Red: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.

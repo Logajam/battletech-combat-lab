@@ -79,6 +79,8 @@ pub struct Equipment {
     pub torpedo: Option<bool>,
     pub fired_once: Option<bool>,
     pub jammed: Option<bool>,
+    /// a laser mated to a Laser Insulator in its own location (TO:AUE p.134; `electronics::attach`): heat already lowered by 1, and a natural 2 risks a critical hit
+    pub insulated: Option<bool>,
     pub feeds: Option<String>,
     pub kind: Option<String>,
     pub missiles_per_shot: Option<i64>,
@@ -182,6 +184,7 @@ impl Equipment {
             torpedo: None,
             fired_once: None,
             jammed: None,
+            insulated: None,
             feeds: None,
             kind: None,
             missiles_per_shot: None,
@@ -256,6 +259,7 @@ impl Equipment {
         opt!("torpedo", self.torpedo);
         opt!("fired_once", self.fired_once);
         opt!("jammed", self.jammed);
+        opt!("insulated", self.insulated);
         opt!("feeds", self.feeds);
         opt!("kind", self.kind);
         opt!("missiles_per_shot", self.missiles_per_shot);
@@ -343,6 +347,7 @@ impl Equipment {
         e.torpedo = gb("torpedo");
         e.fired_once = gb("fired_once");
         e.jammed = gb("jammed");
+        e.insulated = gb("insulated");
         e.feeds = gs("feeds");
         e.kind = gs("kind");
         e.missiles_per_shot = gi("missiles_per_shot");

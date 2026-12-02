@@ -362,8 +362,8 @@ PSR trigger: Right Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Jenner JR7-D takes 4 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 7 -> Center Torso
-4 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (4 -> 0 remaining).
+4 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (4 -> 0 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
   [Physical] Blue 2 -> Red 4: kick (Left Leg) needs 4 (piloting 5 + base 0 + attack -1), rolled 8 -> HIT (10 dmg, right side)
   [Physical] Blue 4 -> Red 4: kick (Left Leg) needs 5 (piloting 5 + base 1 + attack -1), rolled 9 -> HIT (7 dmg, rear side)
@@ -771,11 +771,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Griffin GRF-1N takes 6 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (20 -> 15 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (20 -> 15 remaining).
   Fall cluster (1 dmg): rolled 4 -> Right Arm
-1 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (9 -> 8 remaining).
+1 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (9 -> 8 remaining).
   Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 11.
   Pilot stays conscious.
@@ -784,8 +784,8 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 5 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (15 -> 10 remaining).
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (15 -> 10 remaining).
   Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
   Pilot stays conscious.
@@ -794,11 +794,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Griffin GRF-1N takes 6 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (14 -> 9 remaining).
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   Fall cluster (1 dmg): rolled 4 -> Right Arm
-1 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (14 -> 13 remaining).
+1 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (14 -> 13 remaining).
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 9.
   Pilot stays conscious.
@@ -890,8 +890,8 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Jenner JR7-D takes 4 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 8 -> Left Torso
-4 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (6 -> 2/8 remaining).
+4 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (6 -> 2/8 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
@@ -1083,11 +1083,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Atlas AS7-K takes 10 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 11 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (24 -> 19 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (24 -> 19 remaining).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (19 -> 14 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (19 -> 14 remaining).
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 5.
   Pilot stays conscious.
@@ -1422,11 +1422,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Atlas AS7-K takes 10 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (47 -> 42 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (47 -> 42 remaining).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (16 -> 11 remaining).
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (16 -> 11 remaining).
   Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 5.
   Pilot stays conscious.
@@ -1542,8 +1542,8 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Jenner JR7-D takes 4 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 8 -> Left Torso
-4 damage (PHYSICAL) incoming to Left Torso (rear_armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at rear_armor (4 -> 0 remaining).
+4 damage (IMPACT) incoming to Left Torso (rear_armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at rear_armor (4 -> 0 remaining).
   Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (1/6).
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 9.
   Pilot stays conscious.
@@ -1731,11 +1731,11 @@ Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 4.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Atlas AS7-K takes 10 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (24 -> 19 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (24 -> 19 remaining).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (17 -> 12 remaining).
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (17 -> 12 remaining).
   Seatbelt check: needs 5. Rolled 2. FAILED - pilot takes 1 hit (2/6).
 Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 7.
   Pilot stays conscious.
@@ -1758,8 +1758,8 @@ Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 5.
   Failed to stand.
 FALL (failed to stand): Atlas AS7-K takes 10 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (17 -> 15/17 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (17 -> 15/17 remaining).
   Check for possible critical. Roll a 11.
     2 critical hit(s).
   Critical hit pool at Right Arm:
@@ -1791,8 +1791,8 @@ FALL (failed to stand): Atlas AS7-K takes 10 falling damage (1D6 2: front table,
       Current crit slots in Right Arm: ['Shoulder', 'Upper Arm Actuator', 'DESTROYED', 'Hand Actuator', 'DESTROYED', 'Heat Sink', 'ISERLargeLaser', 'ISERLargeLaser', 'ISGauss Ammo', 'ISGauss Ammo', '-Empty-', '-Empty-']
       Heat sink destroyed (Heat Sink) - heat dissipation reduced (now 19).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (14 -> 9/21 remaining).
+5 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (14 -> 9/21 remaining).
   Check for possible critical. Roll a 3.
     No critical hit.
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
@@ -1936,15 +1936,15 @@ PSR trigger: Right Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Atlas AS7-K takes 10 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (armor).
+5 damage (IMPACT) incoming to Right Leg (armor).
   Right Leg already destroyed - damage transfers to Right Torso.
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (21 -> 16/21 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (21 -> 16/21 remaining).
   Check for possible critical. Roll a 3.
     No critical hit.
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (armor).
+5 damage (IMPACT) incoming to Right Leg (armor).
   Right Leg already destroyed - damage transfers to Right Torso.
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (16 -> 11/21 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (16 -> 11/21 remaining).
   Check for possible critical. Roll a 3.
     No critical hit.
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.

@@ -19,9 +19,11 @@ const LOOKS = { slhisd: "SL-HIS Dark", slhis: "SL-HIS Light", w95: "Windows 95",
 const pref = (k, d) => { try { const v = localStorage.getItem("bm_" + k); return v == null ? d : v; } catch (e) { return d; } };
 const setPref = (k, v) => { try { localStorage.setItem("bm_" + k, v); } catch (e) { /* storage off */ } };
 const O = { look: pref("look", "slhisd"), cvd: pref("cvd", "0") === "1", rings: pref("rings", "1") === "1", labels: pref("labels", "1") === "1", dice: pref("dice", "1") === "1", atk: pref("atk", "1") === "1" };
-// movement colours follow MegaMek's (walk cyan, run yellow, jump orange; NOT VERIFIED against its source); the colour-blind set
+// movement colours follow MegaMek's (walk cyan, run yellow, jump red, MASC orange: verified 2026-12-02 against MegaMek GUIPreferences); the colour-blind set
 // (Okabe-Ito) also gives each mode its own line pattern
-const modeCol = (m) => (O.cvd ? { Walk: "#56B4E9", Run: "#F0E442", Jump: "#CC79A7" } : { Walk: "#00e5ff", Run: "#ffd400", Jump: "#ff7a3c" })[m] || "#99a";
+// hexes that need MASC / a supercharger: MegaMek's own MASC colour (GUIPreferences BOARD_MOVE_MASC_COLOR, rgb 248,140,0); colour-blind palette: orange of the Okabe-Ito set
+const boostCol = () => (O.cvd ? "#E69F00" : "#f88c00");
+const modeCol = (m) => (O.cvd ? { Walk: "#56B4E9", Run: "#F0E442", Jump: "#CC79A7" } : { Walk: "#00e5ff", Run: "#ffd400", Jump: "#ff0000" })[m] || "#99a";
 const modeDash = (m, s = 1) => (O.cvd ? { Walk: "", Run: `${7 * s} ${4 * s}`, Jump: `${2 * s} ${4 * s}` }[m] || "" : "");
 const BAND = () => (O.cvd ? { short: "#56B4E9", medium: "#F0E442", long: "#CC79A7" } : { short: "#6fbf86", medium: "#dba94a", long: "#e07468" });
 
@@ -36,7 +38,7 @@ const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag)
 // written to a file (Menu: Save game to a file) and opened again from the Lab.
 const SAVE_KEY = "bm_save";
 try { sessionStorage.setItem("lab-seen", "1"); } catch (e) { /* storage off */ }   // coming back to the Lab from here is not a fresh visit: no automatic resume (lab.js autoResume)
-const phaseKey_ = (k) => (["target", "declaration", "spot", "tag"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move");
+const phaseKey_ = (k) => (["target", "declaration", "spot", "tag", "hex_fire"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move");
 const SAVE = { events: [], seed: null, setup: null, human: [], marks: [], parent: null, child: null };
 function saveFile(whenOver) {
   if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver)) return null;
@@ -238,6 +240,7 @@ function unitTap(id) {
 // a tap on a hex. THE TAP CYCLE (Daniel, 2026-11-26; Section 14, H2, H3): in the attack phases, taps on one hex step through its enemy units,
 // then a building, then the ground; an empty hex needs two taps (the first only selects it, and the weapons step aside)
 function hexTap(l) {
+  if (S.req && S.req.kind === "hex_fire" && S.hf) { S.hf.hex = l; hfRender(); redraw(); return; }
   if (S.decl && S.decl.aimFor) { setAim(l); return; }
   if (S.fire) {
     const foes = S.units.filter((u) => u.hex === l && !u.destroyed && S.req.enemies.some((e) => e.id === u.id)).map((u) => u.id), again = UI.cyc && UI.cyc.l === l;
@@ -516,7 +519,7 @@ function commitState() {
   if (!r) return S.over ? { lab: "Battle over", col: "#8795a5", dis: true } : { lab: "Working", sub: "the engine", col: "#8795a5", dis: true };
   if (r.kind === "deploy") return S.dp && S.dp.hex ? { lab: "Place", sub: `${S.dp.hex} facing ${S.dp.facing}`, col: "#00e5ff" } : { lab: "Place", sub: "tap a green hex", col: "#8795a5", dis: true };
   if (k === "end") return { lab: "Continue", sub: "hold to commit", col: "#8795a5" };
-  if (["boost", "jump_boost", "spot", "tag"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
+  if (["boost", "jump_boost", "spot", "tag", "hex_fire"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
   if (k === "fire") {
     if (!S.decl && !S.fire) return { lab: "Hold fire", sub: "hold to commit", col: "#8795a5" };
     const n = S.fire ? S.fire.assign.size : S.decl.sel.size, t = S.fire ? fireTotals().per.size : 1, hp = fireHeatParts();
@@ -525,12 +528,12 @@ function commitState() {
   if (k === "phys") { const n = physOn().length; return n ? { lab: "Attack!", sub: `${n} attack${n > 1 ? "s" : ""}`, col: "#e0503c" } : { lab: "No attack", sub: "hold to commit", col: "#8795a5" }; }
   // movement
   if (r.kind === "move_order" && !S.mv) { const v = S.views[S.sel]; return v && v.seq === S.seq ? { lab: "Move", sub: (unit(S.sel) || {}).prone ? "stand up next" : "plan next", col: "#00e5ff" } : { lab: "Move", sub: "looking...", col: "#8795a5", dis: true }; }
-  if (S.attackSel) return { lab: S.attackSel.kind === "charge" ? "Charge" : "Death from above", sub: `${S.attackSel.mp} MP`, col: S.attackSel.kind === "charge" ? "#ffd400" : "#ff7a3c", warn: true };
+  if (S.attackSel) return { lab: S.attackSel.kind === "charge" ? "Charge" : "Death from above", sub: `${S.attackSel.mp} MP`, col: S.attackSel.kind === "charge" ? "#ffd400" : "#ff0000", warn: true };
   const o = S.dest ? optNow() : null, stand = standing() ? S.standOn : !!(S.pstand && S.order);
   if (standing() && !S.standOn) return { lab: "Stay prone", sub: S.prone && S.prone.facing ? "turn to " + S.prone.facing : "hold to commit", col: "#8795a5" };
   if (!o) return { lab: stand ? "Stand up" : "Stand still", sub: S.drop ? "then drop prone" : "hold to commit", col: stand ? "#00e5ff" : "#8795a5", warn: stand };
-  const col = { Walk: "#00e5ff", Run: "#ffd400", Jump: "#ff7a3c" }[o.mode] || "#8795a5";
-  return { lab: stand ? "Stand + " + o.mode : o.mode === "Stand Still" ? "Stand still" : o.mode, sub: `${o.mp} MP${S.drop ? " · drop prone" : ""}`, col, warn: stand || hazardList(o).length > 0 };
+  const col = { Walk: "#00e5ff", Run: "#ffd400", Jump: "#ff0000" }[o.mode] || "#8795a5";
+  return { lab: stand ? "Stand + " + o.mode : o.mode === "Stand Still" ? "Stand still" : o.mode, sub: `${o.mp} MP${S.drop ? " · drop prone" : ""}`, col, warn: stand || hazardList(o).length > 0 || (o.boost || 0) > 0 };
 }
 function commitHtml() {
   const c = commitState(); if (SAVE.candidate) c.lab = "Meddle";   // the first answer held in a candidate timeline creates it (REC layer)
@@ -819,7 +822,7 @@ function pageHtml(tab, ctx) {
     if (S.req.kind === "movement" && !v.entry) acts.push(`<button data-act="opt" data-k="eject">Eject...</button>`);
     const hz = o ? hazardList(o) : [];
     return `<h4>${esc(u.name)} movement</h4><div class="acts">${acts.join("")}</div>
-      ${o ? `<div class="kv" style="margin-top:8px"><span>Plan</span><span>${o.mode} to ${S.dest} facing ${S.facing}</span><span>Cost</span><span>${o.mp} MP (turns included), ${o.hexes} hex${o.hexes === 1 ? "" : "es"}</span><span>TMM</span><span>+${o.tmm}</span><span>Heat</span><span>${o.heat}</span></div>` : '<p class="note">Tap a lit hex for a waypoint: cyan = walk, yellow = run, orange = jump.</p>'}
+      ${o ? `<div class="kv" style="margin-top:8px"><span>Plan</span><span>${o.mode} to ${S.dest} facing ${S.facing}</span><span>Cost</span><span>${o.mp} MP (turns included), ${o.hexes} hex${o.hexes === 1 ? "" : "es"}</span><span>TMM</span><span>+${o.tmm}</span><span>Heat</span><span>${o.heat}</span></div>` : '<p class="note">Tap a lit hex for a waypoint: cyan = walk, yellow = run, red = jump, orange = MASC / supercharger.</p>'}
       ${S.way.length > 1 ? `<p class="note">Waypoints: ${S.way.map((h, i) => i + 1 + " " + h).join(" &rarr; ")}. The unit walks exactly this route.</p>` : ""}
       ${hz.length ? `<h4>Chances on this move</h4><ul>${hz.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
       ${standing() ? `<p class="note">Standing up costs 2 MP and needs a Piloting roll of ${S.req.tn}+ (2D6); a failed roll is a fall, and you decide again from where the 'Mech lies.</p>` : ""}
@@ -1004,6 +1007,8 @@ function drawMap() {
   if (r && r.kind === "deploy") drawDeploy(gDyn);
   if (r && r.kind === "target") drawTargets(gDyn);
   if (r && (r.kind === "spot" || r.kind === "tag")) drawPickTargets(gDyn);
+  if (r && r.kind === "hex_fire" && S.hf) for (const h of r.options[S.hf.i].hexes) el("polygon", { points: HP(h, 0.94), fill: "#ff3b30", "fill-opacity": ".10", "pointer-events": "none" }, gDyn);
+  if (r && r.kind === "hex_fire" && S.hf && S.hf.hex) el("polygon", { points: HP(S.hf.hex, 0.95), fill: "#ff3b30", "fill-opacity": ".28", stroke: "#ff3b30", "stroke-width": 3 * sc(S.hf.hex), "pointer-events": "none" }, gDyn);
   drawAttackLines(gDyn);
   drawUnits(gDyn);
   if (r && (r.kind === "declaration" || r.kind === "target")) drawTwistArrows(gTop);
@@ -1193,6 +1198,23 @@ HANDLERS.jump_boost = (r) => {
 HANDLERS.spot = (r) => {
   ask(`<h3>${esc(r.name)}: spot for indirect fire?</h3>${errLine(r)}<div class="msg">A spotter that sees an enemy lets friends without a line of sight fire at it indirectly. A spotter may still fire its own weapons, at +1 to hit.</div><div class="row">${r.candidates.map((c) => `<button data-act="spot" data-id="${c.id}">${esc(c.name)} &middot; range ${c.distance} &middot; ${c.friends} friend${c.friends === 1 ? "" : "s"} could use it</button>`).join("")}<button class="go" data-act="spot" data-id="">No spotting</button></div>`);
 };
+// FIRING AT A HEX (hex_fire.rs; Daniel, 2026-12-02): a launcher that can aim at the ground (an Arrow IV, a thunder LRM) is asked before the
+// unit targets. Pick the weapon and round, tap the hex, fire; or skip. The engine checks range and arc.
+const hfKey = (r) => r.unit + ":" + r.options.map((o) => o.weapon + o.munition).join();
+function hfRender() {
+  const r = S.req, h = S.hf, o = r.options[h.i];
+  const d = h.hex && unit(r.unit) && unit(r.unit).hex ? dist(unit(r.unit).hex, h.hex) : null;
+  const okRange = !!h.hex && o.hexes.includes(h.hex);
+  ask(`<h3>${esc(r.name)}: fire at a hex?</h3>${errLine(r)}<div class="msg">Pick the weapon and round, then tap the hex on the map. Range ${o.min}&ndash;${o.max} hexes, inside the firing arc. A miss scatters. It is a shot of its own: that weapon does not fire at a unit this turn.</div>
+    <div class="row">${r.options.map((x, i) => `<button class="${i === h.i ? "go" : ""}" data-act="hf-pick" data-i="${i}">${esc(x.name)} &middot; ${esc(x.round)}</button>`).join("")}</div>
+    <div class="msg">${h.hex ? `Hex <b>${esc(h.hex)}</b>, ${d} hex${d === 1 ? "" : "es"} away${okRange ? "" : ` &mdash; not a hex this weapon can reach (range ${o.min}&ndash;${o.max}, in its firing arc: the tinted hexes)`}.` : "Tap a hex on the map."}</div>
+    <div class="row"><button class="go" data-act="hf-fire" ${okRange ? "" : "disabled"}>Fire at ${h.hex ? esc(h.hex) : "the hex"}</button><button data-act="hf-skip">No hex shot</button></div>`);
+}
+HANDLERS.hex_fire = (r) => {
+  const key = hfKey(r);
+  if (!S.hf || S.hf.key !== key) S.hf = { key, i: 0, hex: null };
+  hfRender();
+};
 HANDLERS.tag = (r) => {
   ask(`<h3>${esc(r.name)}: TAG designation</h3>${errLine(r)}<div class="msg">TAG is its own short attack before the weapon attacks. Designating the 'Mech helps homing artillery; designating the hex works for the ground under it. Pick a target and what to light up, or skip.</div><table>${r.candidates.map((c) => `<tr><td>${esc(c.name)}</td><td>range ${c.distance}</td><td>${c.tn_mech != null ? `<button class="sm" data-act="tag" data-id="${c.id}" data-aim="mech">'Mech TN ${c.tn_mech}</button>` : ""}</td><td>${c.tn_hex != null ? `<button class="sm" data-act="tag" data-id="${c.id}" data-aim="hex">Hex TN ${c.tn_hex}</button>` : ""}</td></tr>`).join("")}</table><div class="row"><button class="go" data-act="tag" data-id="">Skip TAG</button></div>`);
 };
@@ -1216,8 +1238,11 @@ const standing = () => !!S.req && S.req.kind === "stand_up";
 function drawReach(layer) {
   S.reachIdx = S.reachIdx || reachIndex(S.mv);
   const idx = usesWay() ? S.wrIdx : S.reachIdx;
-  const sets = { Walk: new Set(), Run: new Set(), Jump: new Set() };
+  const sets = { Walk: new Set(), Run: new Set(), Jump: new Set() }, boosted = new Set();
   for (const [h, os] of Object.entries(idx)) for (const o of os) if (sets[o.mode]) sets[o.mode].add(h);
+  // hexes only MASC / a supercharger reach (every way there is a boosted Run): tinted orange (Daniel, 2026-12-01)
+  for (const [h, os] of Object.entries(idx)) if (os.length && os.every((o) => (o.boost || 0) > 0)) boosted.add(h);
+  for (const h of boosted) el("polygon", { points: HP(h, 0.96), fill: boostCol(), "fill-opacity": ".34", "pointer-events": "none" }, layer);
   for (const mode of ["Jump", "Run", "Walk"]) {
     const col = modeCol(mode);
     for (const h of sets[mode]) el("polygon", { points: HP(h, 0.96), fill: col, "fill-opacity": mode === "Walk" ? ".22" : ".14", "pointer-events": "none" }, layer);
@@ -1846,7 +1871,7 @@ function equipBody(u) {
   rows.push(`<div class="sw"><label>Heat sinks off</label><button class="sm" data-act="sw-sinks" data-d="-1">&minus;</button><b>${e.sinks.off}</b> of ${e.sinks.working}<button class="sm" data-act="sw-sinks" data-d="1">+</button><button class="sm" data-act="sw-sinks" data-d="auto">Automatic</button><span class="msg">${e.sinks.chosen ? "set by you" : "automatic"}</span></div>`);
   if (e.coolant.pods) rows.push(`<div class="sw"><label>Coolant pods (${e.coolant.pods})</label>${["auto", "hold", "now"].map((m) => `<button class="sm ${e.coolant.mode === m ? "on" : ""}" data-act="sw-cool" data-v="${m}">${m === "auto" ? "Automatic" : m === "hold" ? "Hold" : "Use when heat is expected"}</button>`).join("")}</div>`);
   if (e.radical.has) rows.push(`<div class="sw"><label>Radical heat sinks</label><button class="sm ${e.radical.on ? "on" : ""}" data-act="sw-rad" data-v="${e.radical.on ? 0 : 1}">${e.radical.on ? "On" : "Off"}</button><span class="msg">${e.radical.live ? "works on " + e.radical.tn + "+" : "destroyed"}</span></div>`);
-  if (e.boost.has) rows.push(`<div class="sw"><label>MASC / supercharger</label><button class="sm ${e.boost.on ? "on" : ""}" data-act="sw-boost" data-v="${e.boost.on ? 0 : 1}">${e.boost.on ? "On" : "Off"}</button><span class="msg">works on ${e.boost.tn}+; asked at the start of each move</span></div>`);
+  if (e.boost.has) rows.push(`<div class="sw"><label>MASC / supercharger</label><span class="msg">chosen with the destination: hexes that need them are tinted orange on the move screen (next roll ${e.boost.tn}+)</span></div>`);
   for (const a of e.ams || []) rows.push(`<div class="sw"><label>${esc(a.name)}</label><button class="sm ${a.off ? "" : "on"}" data-act="sw-ams" data-id="${a.id}">${a.off ? "Off" : "On"}</button></div>`);
   { const pr = powerRow(e); if (pr) rows.push(pr); }   // voluntary shutdown: set any time, done in the next End Phase (p.105)
   if (e.blue_shield.has) rows.push(`<div class="sw"><label>Blue Shield</label><button class="sm ${e.blue_shield.on ? "on" : ""}" data-act="sw-blue" data-v="${e.blue_shield.on ? 0 : 1}">${e.blue_shield.on ? "On" : "Off"}</button></div>`);
@@ -1902,7 +1927,13 @@ function act(t, kind, info = {}) {
   const d = t.dataset, a = d.act, D = S.decl, k = phaseKey(), side = d.side;
   switch (a) {
     // ---- the title line and the panels
-    case "cfm": { const a = S.cfm; S.cfm = null; ask(""); if (d.v === "1" && a) { S.cfmGo = true; commitMove(a); S.cfmGo = false; } return; }
+    case "cfm": {
+      let a = S.cfm; const bp = S.cfmBoost;
+      // the system the player picked (a choice exists only when the move needs one of two): named in the answer
+      if (d.v === "1" && a && bp && bp.need < bp.systems.length) { const pick = document.querySelector('#ask input[name="bsel"]:checked'); a = { ...a, boost: pick ? [pick.value] : [] }; }
+      S.cfm = null; S.cfmBoost = null; ask("");
+      if (d.v === "1" && a) { S.cfmGo = true; commitMove(a); S.cfmGo = false; } return;
+    }
     case "reset-controls": resetControls(); UI.menu = false; drawMenu(); return;
     case "menu": if (kind === "long") openInsp("Options", null, null, "a long press on Menu"); else { UI.menu = !UI.menu; drawMenu(); layoutPanels(); } return;
     case "rec": TT.toggle(); return;   // the REC layer (tt_layer.js); the old card list (timeTravelCard) is kept for the branch test until meddling replaces it
@@ -1926,7 +1957,13 @@ function act(t, kind, info = {}) {
       toast(S.mv && S.mv.jump > 0 ? "Stand up first to jump" : "Hold for more moves"); return; }
     case "more": openInsp(k === "fire" ? "Weapons" : k === "phys" ? "Attack" : k === "end" ? "Heat" : "Move", null, (activeUnit() || {}).id, "the ⋯ button"); return;
     case "standup": if (standing()) { S.standOn = !S.standOn; if (!S.standOn) { clearPlan(); } toast(S.standOn ? `Stand up: a Piloting roll of ${S.req.tn}+ first` : "Stays prone"); redraw(); } return;
-    case "commit": if (kind === "hold") commitNow(); else { const c = commitState(); toast(c.warn ? `Hold to commit. ⚠ ${warnText()}` : "Hold to commit"); } return;
+    case "commit":
+      if (kind === "hold") { commitNow(); return; }
+      // a tap: the warning pops up just above the Commit button with the choices (Daniel, 2026-11-28 / 2026-12-02), Go there or hold the button
+      { const c = commitState();
+        if (c.warn && moving() && (S.dest || S.attackSel) && !standing()) { moveLuck().then((m) => { if (m && (m.luck.length || m.boost)) { confirmMove(m.ans, m.luck, m.boost); layoutPanels(); } else toast(`Hold to commit. ⚠ ${warnText()}`); }); return; }
+        toast(c.warn ? `Hold to commit. ⚠ ${warnText()}` : "Hold to commit"); }
+      return;
     case "undo": undo(); return;
     case "clear": clearAll(); return;
     // ---- the attack boxes
@@ -1956,6 +1993,9 @@ function act(t, kind, info = {}) {
     case "jump-boost": send({ use: d.v === "1" }); return;
     case "spot": send({ target: d.id === "" ? null : +d.id, fires: true }); return;
     case "tag": send(d.id === "" ? { target: null } : { target: +d.id, aim: d.aim }); return;
+    case "hf-pick": S.hf.i = +d.i; hfRender(); return;
+    case "hf-fire": { const o = S.req.options[S.hf.i]; if (!S.hf.hex) return; const hex = S.hf.hex; S.hf = null; send({ weapon: o.weapon, munition: o.munition, hex }); return; }
+    case "hf-skip": S.hf = null; send({ none: true }); return;
     case "eject-go": $("card").style.display = "none"; if (S.req && S.req.kind === "movement") send({ eject: true }); return;
     case "end-go": send({}); return;
     case "atk-pick": { const list = S.mv.attacks.filter((x) => x.target === S.attackTarget); chooseAttack(list[+d.i]); return; }
@@ -2074,7 +2114,7 @@ function optAct(d) {
   if (k === "tgthex") { UI.insp.open = 0; toast("Shooting at the ground is not built in the engine yet (only artillery can aim at a hex): pick a unit."); return; }
   if (k === "moveto") { UI.insp.open = 0; pickDest(d.l); return; }
 }
-function warnText() { const k = phaseKey(); if (k === "fire") return `the plan ends the turn at heat ${fireHeatParts().end}, above the limit ${heatLimit(activeUnit())}`; if (S.attackSel) return "a charge or death from above cannot be taken back"; const o = S.dest ? optNow() : null; return [standing() && S.standOn ? `standing needs ${S.req.tn}+` : "", ...(o ? hazardList(o) : [])].filter(Boolean).join("; "); }
+function warnText() { const k = phaseKey(); if (k === "fire") return `the plan ends the turn at heat ${fireHeatParts().end}, above the limit ${heatLimit(activeUnit())}`; if (S.attackSel) return "a charge or death from above cannot be taken back"; const o = S.dest ? optNow() : null; return [standing() && S.standOn ? `standing needs ${S.req.tn}+` : "", ...(o ? hazardList(o) : []), ...(o && (o.boost || 0) > 0 ? ["needs MASC / supercharger"] : [])].filter(Boolean).join("; "); }
 async function commitNow() {
   const r = S.req; if (!r) return; const k = phaseKey();
   if (r.kind === "deploy") { if (S.dp && S.dp.hex) send({ hex: S.dp.hex, facing: S.dp.facing }); return; }
@@ -2084,14 +2124,36 @@ async function commitNow() {
   if (r.kind === "move_order" && (!S.mv || (S.pstand && !S.dest && !S.attackSel))) { send({ unit: S.sel }); return; }   // nothing planned (a prone unit with no plan): choose it, and its own questions follow
   if (!moving() && !standing()) return;
   if (standing() && !S.standOn) { send(S.prone && S.prone.facing ? { stand: false, facing: S.prone.facing } : { stand: false }); return; }
-  if (S.attackSel) { commitMove({ attack: S.attackSel }); return; }
+  if (S.attackSel) { const bp = boostPlan(S.attackSel); if (bp) { confirmMove({ attack: S.attackSel }, [], bp); return; } commitMove({ attack: S.attackSel }); return; }
   if (!S.dest) { commitMove({ stay: true }); return; }
-  const ans = { hex: S.dest, facing: S.facing, mode: S.mode, ...(S.way.length ? { waypoints: S.way.slice(), backs: S.backs.slice(), back_reach: S.backOn } : {}) };
+  const m = await moveLuck(); if (!m) return;
+  if ((m.luck.length || m.boost) && !S.cfmGo) { confirmMove(m.ans, m.luck, m.boost); return; }
+  S.cfmGo = false; commitMove(m.ans);
+}
+// The planned move as an answer, with what leaves it to luck (the piloting rolls and hazards) and the MASC / supercharger it needs. Null when
+// the plan changed while the route was being asked for.
+async function moveLuck() {
+  const o = S.attackSel ? S.attackSel : S.dest ? optNow() : null;
+  const ans = S.attackSel ? { attack: S.attackSel } : { hex: S.dest, facing: S.facing, mode: S.mode, ...(S.way.length ? { waypoints: S.way.slice(), backs: S.backs.slice(), back_reach: S.backOn } : {}) };
   let rolls = S.rolls || [];
-  if (S.way.length && !S.cfmGo) { const seq = S.seq, w = await query({ q: "way", unit: S.mv.unit, waypoints: S.way, backs: S.backs, back_reach: S.backOn, rolls: true, facing: S.facing, mode: S.mode }); if (seq !== S.seq || !S.req) return; rolls = w.rolls || []; }
-  const luck = luckLines(rolls);
-  if (luck.length && !S.cfmGo) { confirmMove(ans, luck); return; }
-  S.cfmGo = false; commitMove(ans);
+  if (!S.attackSel && S.way.length) { const seq = S.seq, w = await query({ q: "way", unit: S.mv.unit, waypoints: S.way, backs: S.backs, back_reach: S.backOn, rolls: true, facing: S.facing, mode: S.mode }); if (seq !== S.seq || !S.req) return null; rolls = w.rolls || []; }
+  return { ans, luck: S.attackSel ? [] : luckLines(rolls), boost: boostPlan(o) };
+}
+// MASC / SUPERCHARGER (Daniel, 2026-12-02): the systems are chosen with the destination. A move that needs one of two working systems lists both
+// with the number each roll needs and lets the player pick; a move that needs all of them says so; a move that needs none says nothing.
+function boostPlan(o) {
+  const need = (o && o.boost) || 0, b = S.mv && S.mv.boost;
+  if (!need || !b || !b.systems.length) return null;
+  return { need, systems: b.systems };
+}
+const BOOST_RISK = { masc: "a failed roll hurts a leg", supercharger: "a failed roll hurts the engine and destroys it" };
+function boostHtml(bp) {
+  if (!bp) return "";
+  const named = (s) => `<b>${esc(s.label)}</b> roll <b>${s.tn}+</b> (2D6): ${BOOST_RISK[s.kind] || ""}`;
+  if (bp.need >= bp.systems.length) return `<div class="bst"><div>This move needs ${bp.systems.length > 1 ? "both" : "the"} ${bp.systems.length > 1 ? "systems" : "system"}; ${bp.systems.length > 1 ? "each is rolled separately" : "it is rolled first"}:</div><ul>${bp.systems.map((s) => `<li>${named(s)}</li>`).join("")}</ul></div>`;
+  const low = Math.min(...bp.systems.map((s) => s.tn));
+  let first = true;
+  return `<div class="bst"><div>This move needs one system. Pick which to risk:</div>${bp.systems.map((s) => { const on = first && s.tn === low; if (on) first = false; return `<label class="bpick"><input type="radio" name="bsel" value="${s.kind}"${on ? " checked" : ""}> ${named(s)}</label>`; }).join("")}</div>`;
 }
 // THE CONFIRMATION before a plan that leans on luck (Daniel, 2026-11-27): the standing roll of a prone 'Mech and every hazard on the route, with the
 // numbers; Go runs the plan, and a failed roll asks again from where the 'Mech ends up (the engine's own re-ask), Back keeps planning
@@ -2103,9 +2165,10 @@ function luckLines(rolls) {
   if (o) for (const h of hazardList(o, !!(rolls && rolls.length))) out.push(esc(h));
   return out;
 }
-function confirmMove(ans, luck) {
-  S.cfm = ans;
-  ask(`<div class="cfm"><h3>Run this move?</h3><ul>${luck.map((l) => `<li>${l}</li>`).join("")}</ul><div class="row"><button data-act="cfm" data-v="1">Go</button><button data-act="cfm" data-v="0">Back to planning</button></div></div>`);
+function confirmMove(ans, luck, bp) {
+  S.cfm = ans; S.cfmBoost = bp || null;
+  const fail = bp ? `<div class="msg">If a roll fails, the 'Mech runs only its normal speed and you choose the move again.</div>` : "";
+  ask(`<div class="cfm"><h3>${bp ? "Boost and run this move?" : "Run this move?"}</h3>${boostHtml(bp)}${fail}${luck.length ? `<ul>${luck.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}<div class="row"><button data-act="cfm" data-v="1">Go</button><button data-act="cfm" data-v="0">Back to planning</button></div></div>`);
   layoutPanels();
 }
 function clearPlan() { S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; }

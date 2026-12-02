@@ -486,13 +486,13 @@ Attack Phase PSR: needs 9 (Piloting 5 + +4). Rolled 8.
   Failed - falls.
 FALL (failed Attack Phase PSR): Jenner JR7-D takes 4 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 5 -> Right Leg
-4 damage (PHYSICAL) incoming to Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/8 remaining).
+4 damage (IMPACT) incoming to Right Leg (rear_armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/8 remaining).
   Right Leg destroyed with no live explosive components - no critical roll.
   Right Leg DESTROYED!
   All critical slots in Right Leg marked DESTROYED.
   1 damage remains, transfers to Right Torso.
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (4 -> 3 remaining).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (4 -> 3 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
 PSR trigger: 23 armor+structure lost this phase (>=20) -> +1.
 Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
@@ -966,11 +966,11 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Dervish DV-6M takes 6 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (15 -> 10 remaining).
+5 damage (IMPACT) incoming to Right Leg (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (15 -> 10 remaining).
   Fall cluster (1 dmg): rolled 3 -> Right Arm
-1 damage (PHYSICAL) incoming to Right Arm (rear_armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (3 -> 2 remaining).
+1 damage (IMPACT) incoming to Right Arm (rear_armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (3 -> 2 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Heat] Red 1: 0 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 3 + movement 0 + weapons 20 + engine 0 - sinks 28 -> 0
@@ -1824,11 +1824,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Dervish DV-6M takes 6 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (10 -> 5 remaining).
+5 damage (IMPACT) incoming to Right Leg (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (10 -> 5 remaining).
   Fall cluster (1 dmg): rolled 3 -> Right Arm
-1 damage (PHYSICAL) incoming to Right Arm (rear_armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (9 -> 8/9 remaining).
+1 damage (IMPACT) incoming to Right Arm (rear_armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (9 -> 8/9 remaining).
   Check for possible critical. Roll a 10.
     2 critical hit(s).
   Critical hit pool at Right Arm:
@@ -2160,11 +2160,11 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Dervish DV-6M takes 6 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (15 -> 10 remaining).
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (15 -> 10 remaining).
   Fall cluster (1 dmg): rolled 8 -> Left Torso
-1 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (10 -> 9 remaining).
+1 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (10 -> 9 remaining).
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (3/6).
 Physical Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 5.
   Pilot knocked unconscious.
@@ -2663,8 +2663,8 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 5 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (16 -> 11 remaining).
+5 damage (IMPACT) incoming to Right Arm (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (16 -> 11 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 10.
   Pilot stays conscious.
@@ -3498,11 +3498,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (19 -> 14 remaining).
+5 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (19 -> 14 remaining).
   Fall cluster (3 dmg): rolled 2 -> Center Torso
-3 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (28 -> 25 remaining).
+3 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (28 -> 25 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
 Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
@@ -3512,8 +3512,8 @@ PSR trigger: Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Hunchback HBK-4G takes 5 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 2 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/16 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/16 remaining).
   Check for possible critical. Roll a 7.
     No critical hit.
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
@@ -3558,8 +3558,8 @@ Attack Phase PSR 1/2: needs 7 (Piloting 5 + +2). Rolled 6.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Locust LCT-1V takes 2 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 12 -> Head
-2 damage (PHYSICAL) incoming to Head (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (8 -> 6 remaining).
+2 damage (IMPACT) incoming to Head (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (8 -> 6 remaining).
   Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
   [Heat] Red 1: 0 + movement 0 + weapons 19 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 0 + weapons 30 + engine 0 - sinks 28 -> 2
@@ -3614,8 +3614,8 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 6.
   Failed to stand.
 FALL (failed to stand): Hunchback HBK-4G takes 5 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (1 -> 0 remaining). 4 damage applied to structure [STANDARD] (8 -> 4/8 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (1 -> 0 remaining). 4 damage applied to structure [STANDARD] (8 -> 4/8 remaining).
   Check for possible critical. Roll a 6.
     No critical hit.
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
@@ -4691,13 +4691,13 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (8 -> 3/11 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (8 -> 3/11 remaining).
   Check for possible critical. Roll a 7.
     No critical hit.
   Fall cluster (2 dmg): rolled 6 -> Right Torso
-2 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (13 -> 11/15 remaining).
+2 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (13 -> 11/15 remaining).
   Check for possible critical. Roll a 6.
     No critical hit.
   Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
@@ -4736,11 +4736,11 @@ PSR trigger: kicked -> +0.
 Automatic fall this phase.
 FALL (automatic fall): Kintaro KTO-19 takes 6 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (11 -> 6 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (11 -> 6 remaining).
   Fall cluster (1 dmg): rolled 7 -> Center Torso
-1 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (21 -> 20 remaining).
+1 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (21 -> 20 remaining).
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
   Pilot stays conscious.
@@ -4749,11 +4749,11 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (14 -> 9 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   Fall cluster (2 dmg): rolled 9 -> Left Leg
-2 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (10 -> 8 remaining).
+2 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (10 -> 8 remaining).
   Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
   [Heat] Red 1: 0 + movement 1 + weapons 19 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 2 + movement 0 + weapons 30 + engine 0 - sinks 28 -> 4
@@ -4823,8 +4823,8 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 6.
   Failed to stand.
 FALL (failed to stand): Kintaro KTO-19 takes 6 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/13 remaining).
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/13 remaining).
   Left Leg destroyed with no live explosive components - no critical roll.
   Left Leg DESTROYED!
     Hip specifically destroyed at Left Leg from Left Leg destruction.
@@ -4975,18 +4975,18 @@ PSR trigger: Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Cataphract CTF-3D takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/11 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/11 remaining).
   Left Arm destroyed with no live explosive components - no critical roll.
   Left Arm DESTROYED!
   All critical slots in Left Arm marked DESTROYED.
   2 damage remains, transfers to Left Torso.
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (3 -> 1/15 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (3 -> 1/15 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/15 remaining).
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/15 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
   Critical hit pool at Left Torso:
@@ -5451,11 +5451,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Atlas AS7-K takes 10 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (47 -> 42 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (47 -> 42 remaining).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (14 -> 9 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   Pilot stays conscious.
@@ -5760,22 +5760,22 @@ Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 6.
   Failed - falls.
 FALL (failed Attack Phase PSR): Catapult CPLT-C1 takes 7 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (14 -> 9 remaining).
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   Fall cluster (2 dmg): rolled 7 -> Center Torso
-2 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (16 -> 14 remaining).
+2 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (16 -> 14 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
 Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Catapult CPLT-C1 takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 2 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (24 -> 19 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (24 -> 19 remaining).
   Fall cluster (2 dmg): rolled 11 -> Left Arm
-2 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (8 -> 6 remaining).
+2 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (8 -> 6 remaining).
   Seatbelt check: needs 5. Rolled 2. FAILED - pilot takes 1 hit (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 5.
   Pilot stays conscious.
@@ -5968,8 +5968,8 @@ Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 5.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Catapult CPLT-C1 takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (6 -> 1/10 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (6 -> 1/10 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
   Critical hit pool at Right Arm:
@@ -5981,8 +5981,8 @@ FALL (failed Attack Phase PSR): Catapult CPLT-C1 takes 7 falling damage (1D6 3: 
     1/1 Criticals: LRM 15 slot hit.
       Current crit slots in Right Arm: ['Shoulder', 'Upper Arm Actuator', 'DESTROYED', 'DESTROYED', 'LRM 15', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
   Fall cluster (2 dmg): rolled 10 -> Left Arm
-2 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (8 -> 6 remaining).
+2 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (8 -> 6 remaining).
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
   [Physical] Blue 3 -> Red 6: punch (Left Arm) needs 6 (piloting 5 + base 2 + attack -1), rolled 10 -> HIT (7 dmg, right side)
   [Physical] Blue 3 -> Red 6: punch (Right Arm) needs 6 (piloting 5 + base 2 + attack -1), rolled 10 -> HIT (7 dmg, right side)
@@ -6035,11 +6035,11 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Archer ARC-2R takes 7 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (12 -> 7 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (12 -> 7 remaining).
   Fall cluster (2 dmg): rolled 7 -> Center Torso
-2 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (18 -> 16 remaining).
+2 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (18 -> 16 remaining).
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
   [Heat] Red 1: 0 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 2 + weapons 0 + engine 0 - sinks 28 -> 0
@@ -6091,16 +6091,16 @@ Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 4.
   Failed to stand.
 FALL (failed to stand): Catapult CPLT-C1 takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 11 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/10 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/10 remaining).
   Left Arm destroyed with no live explosive components - no critical roll.
   Left Arm DESTROYED!
   All critical slots in Left Arm marked DESTROYED.
   2 damage remains, transfers to Left Torso.
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (10 -> 8 remaining).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (10 -> 8 remaining).
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (8 -> 6 remaining).
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (8 -> 6 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Blue 10: still prone at 1117.
@@ -6315,16 +6315,16 @@ Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 3.
   Failed to stand.
 FALL (failed to stand): Catapult CPLT-C1 takes 7 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (10 -> 5 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (10 -> 5 remaining).
   Fall cluster (2 dmg): rolled 4 -> Right Arm
-2 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/10 remaining).
+2 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/10 remaining).
   Right Arm destroyed with no live explosive components - no critical roll.
   Right Arm DESTROYED!
   All critical slots in Right Arm marked DESTROYED.
   1 damage remains, transfers to Right Torso.
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (9 -> 8 remaining).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (9 -> 8 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Blue 10: still prone at 1117.
@@ -6648,11 +6648,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Catapult CPLT-C1 takes 7 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (14 -> 9 remaining).
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   Fall cluster (2 dmg): rolled 6 -> Right Torso
-2 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (2 -> 0 remaining).
+2 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (2 -> 0 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
   [Heat] Red 1: 0 + movement 0 + weapons 13 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 4 + movement 0 + weapons 20 + engine 0 - sinks 28 -> 0
@@ -7155,8 +7155,8 @@ PSR trigger: Right Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Locust LCT-1V takes 2 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (5 -> 3 remaining).
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (5 -> 3 remaining).
   Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
   [Heat] Red 1: 0 + movement 0 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 3 + movement 0 + weapons 0 + engine 0 - sinks 28 -> 0
@@ -7200,8 +7200,8 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 3.
   Failed to stand.
 FALL (failed to stand): Locust LCT-1V takes 2 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 6 -> Right Torso
-2 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/5 remaining).
+2 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/5 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
   Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
@@ -8470,11 +8470,11 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Archer ARC-2R takes 7 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (6 -> 1 remaining).
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (6 -> 1 remaining).
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (7 -> 5 remaining).
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (7 -> 5 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Heat] Red 1: 0 + movement 0 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 4 + movement 2 + weapons 21 + engine 0 - sinks 28 -> 0

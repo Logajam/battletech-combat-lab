@@ -661,9 +661,10 @@ pub fn resolve_hit(b: &mut Battle, target: UnitId, damage: i64, damage_type: Dam
             b.log(format!("      Head hit - pilot takes 1 hit ({}/6), regardless of armor.", ph));
         }
         let d = protected(b, target, &tac_loc, damage, tac_side, heat_weapon);
+        let armor_before = armor_left(b, target, &tac_loc, tac_armor_field);
         apply_damage(b, target, &tac_loc, Num::I(d), tac_armor_field, damage_type);
         b.log("      Additional critical hit due to TAC.");
-        tac_check(b, target, &tac_loc, tac_armor_field, damage_type, false);
+        tac_check(b, target, &tac_loc, damage_type, false, armor_before, d);
         return Some(tac_loc);
     }
     let mut tac_loc: Option<String> = None;
@@ -679,26 +680,43 @@ pub fn resolve_hit(b: &mut Battle, target: UnitId, damage: i64, damage_type: Dam
         tac_loc = t;
     }
     let d = protected(b, target, &loc, damage, side, heat_weapon);
+    // the armor standing when the hit is applied decides the armor-type effects on a TAC (p.201: "at the time the hit is applied")
+    let armor_before = tac_loc.as_ref().map(|tl| armor_left(b, target, tl, armor_field)).unwrap_or(Num::I(0));
     apply_damage(b, target, &loc, Num::I(d), armor_field, damage_type);
     if let Some(tl) = tac_loc {
         b.log(format!("      Roll of 2 - Through-Armor Critical: extra critical-hit check at {}.", tl));
         let destroyed = b.units[target].locations[tl.as_str()].destroyed;
-        tac_check(b, target, &tl, armor_field, damage_type, destroyed);
+        tac_check(b, target, &tl, damage_type, destroyed, armor_before, d);
     }
     Some(loc)
 }
 
-/// The Through-Armor Critical's own critical-hit check at `loc` (p.91).
-pub fn tac_check(b: &mut Battle, target: UnitId, loc: &str, armor_field: &str, damage_type: DamageType, location_destroyed: bool) {
+/// Armor standing at `loc` on the struck side (rear armor on a rear hit to a torso).
+fn armor_left(b: &Battle, target: UnitId, loc: &str, armor_field: &str) -> Num {
     let st = &b.units[target].locations[loc];
-    let armor_val = if armor_field == "rear_armor" && st.rear_armor.is_some() { st.rear_armor.unwrap() } else { st.armor };
-    let armor_type = if damage_type == DamageType::Reengineered { ArmorType::Standard } else { *b.units[target].armor_type.get(loc).unwrap_or(&ArmorType::Standard) };
-    let modifier = crate::armor_rules::crit_roll_modifier(b.units[target].structure_type, Some(armor_type), armor_val > Num::I(0));
+    if armor_field == "rear_armor" && st.rear_armor.is_some() { st.rear_armor.unwrap() } else { st.armor }
+}
+
+/// The Through-Armor Critical's own critical-hit check at `loc` (p.91). `armor_before` is the armor standing when the hit was
+/// applied and `dmg` the damage dealt: armor-type effects ask about that moment, not the armor left after the hit.
+pub fn tac_check(b: &mut Battle, target: UnitId, loc: &str, damage_type: DamageType, location_destroyed: bool, armor_before: Num, dmg: i64) {
+    let armor_type = if crate::armor_rules::ignores_armor_type(damage_type) { ArmorType::Standard } else { *b.units[target].armor_type.get(loc).unwrap_or(&ArmorType::Standard) };
+    let present = armor_before > Num::I(0);
+    if crate::armor_rules::ignores_tac(armor_type, present) {
+        b.log(format!("      Anti-penetrative ablation armor at {}: the through-armor critical is ignored (p.201).", loc));
+        return;
+    }
+    // ferro-lamellor (p.202): an attack cut to zero damage cannot make a through-armor critical
+    if present && crate::armor_rules::effective_damage(armor_type, damage_type, Num::I(dmg), armor_before) <= Num::I(0) {
+        b.log(format!("      Damage reduced to zero by {} armor at {}: no through-armor critical (p.202).", armor_type.name(), loc));
+        return;
+    }
+    let modifier = crate::armor_rules::crit_roll_modifier(b.units[target].structure_type, Some(armor_type), present);
     check_critical(b, target, loc, location_destroyed, modifier);
 }
 
 /// One hit of an ordinary attack: a flat hit, or a Cluster Hits Table roll and one hit per damage group.
-fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &DeclaredAttack, pool: &mut Option<Pool>) {
+pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &DeclaredAttack, pool: &mut Option<Pool>) {
     let w = attack.weapon;
     let wname = b.units[attacker].items[w].name.clone();
     let tname = b.units[target].side_name.clone().unwrap_or_default();
@@ -720,6 +738,11 @@ fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, attack: 
         b.log(format!("    {} homing missile hits the TAG-designated {}: {} direct-fire ballistic damage (p.190):", wname, tname, dmg));
         b.ev("HOMING_HIT").unit(attacker).other(target).sub("mech").what(&wname).dmg(dmg as f64).emit(b);
         resolve_hit(b, target, dmg, DamageType::Ballistic, &attack.side, "", false, attack.cover, false);
+        return;
+    }
+    if fire_modes::is_hex_effect(&plan) {
+        let at = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
+        crate::hex_munitions::land(b, attacker, w, plan.munition(), at);
         return;
     }
     if plan.kind == "artillery" || wp::is_art_cannon(b, attacker, w) {
@@ -749,6 +772,7 @@ fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, attack: 
     let pn = plan.note();
     let note = if pn.is_empty() { String::new() } else { format!(" ({})", pn) };
     let dtype = damage_type_for(b, attacker, w);
+    let dtype = if plan.munition() == "ax" { DamageType::Acid } else { dtype };
     let engaged: Vec<ItemId> = [attack.ams, attack.apds].into_iter().flatten().collect();
     let tgt_name = |b: &Battle, i: ItemId| b.units[target].items[i].name.clone();
     if !engaged.is_empty() && col.is_none() {
@@ -935,10 +959,10 @@ pub fn apply_groups(b: &mut Battle, target: UnitId, total: i64, size: i64, dtype
 
 /// Area-effect damage on a 'Mech in the hex: 5-point groupings, standard hit location table.
 pub fn resolve_area(b: &mut Battle, target: UnitId, damage: i64, side: &str, cover: Cover) {
-    apply_groups(b, target, damage, wp::AREA_GROUPING, DamageType::Missile, side, cover, "AE ");
+    apply_groups(b, target, damage, wp::AREA_GROUPING, DamageType::AreaEffect, side, cover, "AE ");
 }
 
-pub(crate) fn in_firing_arc(b: &Battle, attacker: UnitId, weapon: ItemId, xy: (i64, i64)) -> bool {
+pub fn in_firing_arc(b: &Battle, attacker: UnitId, weapon: ItemId, xy: (i64, i64)) -> bool {
     let a = &b.units[attacker];
     let key = arcs::key_for(
         &arcs::arcs_between(hex_geometry::parse_hex_label(a.hex.as_deref().unwrap()).unwrap(), xy),
@@ -967,6 +991,11 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
     let held = if steps < dist { format!(" (held to {} by the firing arc, pp.182-183)", steps) } else { String::new() };
     if steps == 0 {
         let plan = attack.fire.clone().unwrap_or_else(ShotPlan::plain);
+        if fire_modes::is_hex_effect(&plan) {
+            b.log(format!("    {} missed by {}: the firing arc holds it in {}'s hex.", wname, mof, tname));
+            crate::hex_munitions::land(b, attacker, w, plan.munition(), (tx, ty));
+            return;
+        }
         let dmg = fire_modes::damage_per(b, attacker, w, &plan).unwrap_or(0);
         b.log(format!(
             "    {} missed by {}: scatters {} hex{} (direction {}), but the firing arc holds it in {}'s hex: {} area-effect damage (pp.182-183).",
@@ -982,6 +1011,17 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
         let from = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
         let splash = wp::splash(b, attacker, w);
         crate::artillery::area_strike(b, from, (tx, ty), dmg, splash, Some(target));
+        return;
+    }
+    if fire_modes::is_hex_effect(&attack.fire.clone().unwrap_or_else(ShotPlan::plain)) {
+        let on_board = hex_geometry::hex_label(impact.0, impact.1).ok().is_some_and(|l| b.board.hexes.contains_key(&l));
+        b.log(format!("    {} missed by {}: scatters {} hex{} (direction {}){}.", wname, mof, dist, if dist > 1 { "es" } else { "" }, direction + 1, held));
+        if on_board {
+            let munition = attack.fire.clone().unwrap().munition().to_string();
+            crate::hex_munitions::land(b, attacker, w, &munition, impact);
+        } else {
+            b.log("    It lands off the board: no effect.");
+        }
         return;
     }
     if wp::splash(b, attacker, w) == 0 {
@@ -1265,6 +1305,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     unavailable.extend(wp::array_gun_ids(b, attacker));
     unavailable.extend(shielded_weapon_ids(&b.units[attacker]));
     unavailable.extend(adv::no_effect_ids(b, attacker));
+    unavailable.extend(b.hex_fired.iter().filter(|(u, _)| *u == attacker).map(|(_, w)| *w));
     if secondary {
         // weapons already fired at another target this phase
         unavailable.extend(crate::split_fire::state_of(b, attacker).map(|s| s.used.clone()).unwrap_or_default());
@@ -1676,6 +1717,14 @@ pub fn finish_declaration(
                 adv::destroy_all_slots(b, attacker, w);
             }
         }
+        // LASER INSULATOR (TO:AUE p.134): an insulated laser's unmodified attack roll of 2 calls for 2D6; 8 or more is a critical hit on the laser
+        if roll == 2 && b.units[attacker].items[w].insulated == Some(true) && !b.is_destroyed(attacker) {
+            let crit = b.roll_2d6();
+            b.log(format!("      {} insulator: unmodified 2 (TO:AUE p.134), check {} -> {}.", wname, crit, if crit >= 8 { "critical hit: the laser is wrecked" } else { "no damage" }));
+            if crit >= 8 {
+                adv::destroy_all_slots(b, attacker, w);
+            }
+        }
         let jam_at = if fire_modes::is_rotary(b, attacker, w) { fire_modes::jam_threshold(&plan) } else { 0 };
         if roll <= jam_at {
             b.units[attacker].items[w].jammed = Some(true);
@@ -1738,6 +1787,10 @@ pub trait RangedBot {
     fn next_secondary(&mut self, _b: &mut Battle, _attacker: UnitId, _primary: UnitId, _done: &[UnitId]) -> Option<Option<UnitId>> {
         None
     }
+    /// A PERSON'S shot at a hex (hex_fire.rs), asked before the unit target: None = no (more) hex shots. A bot never fires at a hex.
+    fn hex_shot(&mut self, _b: &mut Battle, _attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
+        None
+    }
     /// One attacker's attacks have just been resolved (damage landed): a step of the replay record (the REC layer's sub-phases). Default: nothing.
     fn step_done(&mut self, _b: &mut Battle, _label: &str) {}
 }
@@ -1792,7 +1845,14 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         }
     }
     let mut pairs: Vec<(UnitId, UnitId)> = Vec::new();
+    b.hex_fired.clear();
     for attacker in first_of(order, bot.declare_first(b)) {
+        // hex shots first (a person's; hex_fire.rs), then the unit target with the weapons left
+        for _ in 0..8 {
+            let Some(shot) = bot.hex_shot(b, attacker) else { break };
+            let heat = crate::hex_fire::resolve(b, attacker, &shot);
+            reports[idx(attacker)].weapon_heat += heat;
+        }
         let Some(target) = bot.target_of(b, attacker) else { continue };
         pairs.push((attacker, target));
         // statistics only: how far the attacker is from the unit it declared on
@@ -1902,9 +1962,9 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
                     if let (false, Some(loc)) = (structure_hit, armor_hit) {
                         let dmg = b.units[attacker].items[w].damage_per_shot.unwrap_or(0);
                         let modifier = if dmg <= 2 { -3 } else if dmg <= 5 { -2 } else { -1 };
-                        let hardened = matches!(b.units[target].armor_type.get(&loc), Some(crate::mech_state::ArmorType::Hardened));
+                        let hardened = matches!(b.units[target].armor_type.get(&loc), Some(crate::mech_state::ArmorType::Hardened) | Some(crate::mech_state::ArmorType::AntiPenetrativeAblation));
                         if hardened {
-                            b.log("      Armor-piercing round against hardened armor: no armor-piercing check (p.191).");
+                            b.log("      Armor-piercing round against hardened or ablation armor: no armor-piercing check (pp.191, 201).");
                         } else {
                             b.log(format!("      Armor-piercing round damaged only armor in {}: armor-piercing check ({:+}, p.191).", loc, modifier));
                             crate::damage_resolution::check_critical(b, target, &loc, false, modifier);

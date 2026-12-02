@@ -261,11 +261,11 @@ Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 5.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (10 -> 5 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (10 -> 5 remaining).
   Fall cluster (2 dmg): rolled 6 -> Right Torso
-2 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (10 -> 8 remaining).
+2 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (10 -> 8 remaining).
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
   [Heat] Red: 0 + movement 1 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 19 + engine 0 - sinks 28 -> 0
@@ -330,16 +330,16 @@ Attack Phase PSR: needs 8 (Piloting 5 + +3). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/11 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/11 remaining).
   Left Arm destroyed with no live explosive components - no critical roll.
   Left Arm DESTROYED!
   All critical slots in Left Arm marked DESTROYED.
   3 damage remains, transfers to Left Torso.
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (4 -> 1 remaining).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (4 -> 1 remaining).
   Fall cluster (2 dmg): rolled 5 -> Right Leg
-2 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/15 remaining).
+2 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/15 remaining).
   Right Leg destroyed with no live explosive components - no critical roll.
   Right Leg DESTROYED!
     Hip specifically destroyed at Right Leg from Right Leg destruction.

@@ -61,6 +61,8 @@ pub struct Hex {
 pub struct Smoke {
     pub density: String,
     pub until: i64,
+    /// heavy smoke thins to light in the End Phase of this turn (0 = never; Smoke IV rounds, Core p.190)
+    pub thin_at: i64,
 }
 
 impl Hex {
@@ -92,7 +94,7 @@ impl Hex {
             m.insert("building".into(), json!(true));
         }
         if let Some(sm) = &self.smoke {
-            m.insert("smoke".into(), json!({"density": sm.density, "until": sm.until}));
+            m.insert("smoke".into(), if sm.thin_at != 0 { json!({"density": sm.density, "until": sm.until, "thin_at": sm.thin_at}) } else { json!({"density": sm.density, "until": sm.until}) });
         }
         Value::Object(m)
     }
@@ -445,7 +447,7 @@ impl Hex {
         h.depth = v.get("depth").and_then(|x| x.as_i64());
         h.ground_level = v.get("ground_level").and_then(|x| x.as_i64());
         h.building = v.get("building").and_then(|x| x.as_bool()).unwrap_or(false);
-        h.smoke = v.get("smoke").map(|s| Smoke { density: s["density"].as_str().unwrap().to_string(), until: s["until"].as_i64().unwrap() });
+        h.smoke = v.get("smoke").map(|s| Smoke { density: s["density"].as_str().unwrap().to_string(), until: s["until"].as_i64().unwrap(), thin_at: s.get("thin_at").and_then(|t| t.as_i64()).unwrap_or(0) });
         h
     }
 }

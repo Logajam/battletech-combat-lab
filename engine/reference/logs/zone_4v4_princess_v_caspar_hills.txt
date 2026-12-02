@@ -113,24 +113,24 @@
     ISArrowIVSystem missed by 1: scatters 1 hex (direction 5) to 0907.
       Red 1 is next to the impact: 10 area-effect damage.
       AE Group 1/2: Hit location roll 9 (front table): Left Leg.
-5 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (26 -> 21 remaining).
+5 damage (AREA_EFFECT) incoming to Left Leg (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (26 -> 21 remaining).
       AE Group 2/2: Hit location roll 10 (front table): Left Arm.
-5 damage (MISSILE) incoming to Left Arm (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (22 -> 17 remaining).
+5 damage (AREA_EFFECT) incoming to Left Arm (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (22 -> 17 remaining).
       Red 2 is in the impact hex: 20 area-effect damage.
       AE Group 1/4: Hit location roll 9 (front table): Left Leg.
-5 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (41 -> 36 remaining).
+5 damage (AREA_EFFECT) incoming to Left Leg (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (41 -> 36 remaining).
       AE Group 2/4: Hit location roll 9 (front table): Left Leg.
-5 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (36 -> 31 remaining).
+5 damage (AREA_EFFECT) incoming to Left Leg (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (36 -> 31 remaining).
       AE Group 3/4: Hit location roll 7 (front table): Center Torso.
-5 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (47 -> 42 remaining).
+5 damage (AREA_EFFECT) incoming to Center Torso (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (47 -> 42 remaining).
       AE Group 4/4: Hit location roll 10 (front table): Left Arm.
-5 damage (MISSILE) incoming to Left Arm (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (14 -> 9 remaining).
+5 damage (AREA_EFFECT) incoming to Left Arm (armor).
+  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   [Resolve] Blue 4 -> Red 4: LRM 20
     LRM 20 hit: cluster roll 11 on the 20-column table -> 20 connect (20 dmg).
       Group 1/4: Hit location roll 5 (front table): Right Leg.
@@ -323,11 +323,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Atlas AS7-S2 takes 10 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (40 -> 35 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (40 -> 35 remaining).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (30 -> 25 remaining).
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (30 -> 25 remaining).
   Seatbelt check: needs 5. Rolled 2. FAILED - pilot takes 1 hit (2/6).
 Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 7.
   Pilot stays conscious.
@@ -336,11 +336,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Archer ARC-2R takes 7 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (17 -> 12 remaining).
+5 damage (IMPACT) incoming to Right Arm (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (17 -> 12 remaining).
   Fall cluster (2 dmg): rolled 5 -> Right Leg
-2 damage (PHYSICAL) incoming to Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (25 -> 23 remaining).
+2 damage (IMPACT) incoming to Right Leg (rear_armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (25 -> 23 remaining).
   Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 11.
   Pilot stays conscious.
@@ -1281,11 +1281,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Archer ARC-2R takes 7 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (26 -> 21 remaining).
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (26 -> 21 remaining).
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/15 remaining).
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/15 remaining).
   Check for possible critical. Roll a 4.
     No critical hit.
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.

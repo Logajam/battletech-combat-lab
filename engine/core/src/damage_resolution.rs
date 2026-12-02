@@ -295,6 +295,7 @@ fn slot_loss_effects(b: &mut Battle, u: UnitId, location: &str, slot: &Slot, why
 /// The damage grouping: armor, structure, criticals, destruction and transfer. `armor_field` "armor" / "rear_armor".
 pub fn apply_damage(b: &mut Battle, u: UnitId, location: &str, damage: Num, armor_field: &str, damage_type: DamageType) {
     let mut remaining = damage;
+    let mut damage_type = damage_type;
     let mut current: Option<String> = Some(location.to_string());
     let mut current_armor_field = armor_field.to_string();
     b.log(format!("{} damage ({}) incoming to {} ({}).", damage.py_str(), damage_type.name(), location, armor_field));
@@ -328,9 +329,22 @@ pub fn apply_damage(b: &mut Battle, u: UnitId, location: &str, damage: Num, armo
                 return;
             }
         }
-        let armor_type = if damage_type == DamageType::Reengineered { ArmorType::Standard } else { b.units[u].armor_type.get(&cur).copied().unwrap_or(ArmorType::Standard) };
-        let incoming_dmg = remaining;
+        let armor_type = if crate::armor_rules::ignores_armor_type(damage_type) { ArmorType::Standard } else { b.units[u].armor_type.get(&cur).copied().unwrap_or(ArmorType::Standard) };
+        let mut armor_type = armor_type;
+        let mut remaining_in = remaining;
         let armor_pool_before = b.units[u].locations[cur.as_str()].field(&armor_key);
+        if damage_type == DamageType::Acid {
+            // ACID (AX) MISSILES (Core p.192): 3 points a missile against ballistic-reinforced, ferro-lamellor, laser-reflective or
+            // reactive armor with at least 3 points left (not reduced by those armors' rules); anything else is a 2-point missile
+            let affected = matches!(armor_type, ArmorType::BallisticReinforced | ArmorType::FerroLamellor | ArmorType::Reflective | ArmorType::Reactive) && armor_pool_before >= Num::I(3);
+            if affected {
+                remaining_in = remaining + remaining.floordiv(Num::I(2));
+                armor_type = ArmorType::Standard;
+                b.log(format!("  Acid (AX) missile on {} armor with 3+ points left: {} -> {} damage, armor rules not applied (p.192).", armor_type_name_of(&b.units[u], &cur), remaining.py_str(), remaining_in.py_str()));
+            }
+            damage_type = DamageType::Missile;
+        }
+        let incoming_dmg = remaining_in;
         let effective_dmg = armor_rules::effective_damage(armor_type, damage_type, incoming_dmg, armor_pool_before);
         let (armor_destroyed, struct_incoming) = armor_rules::consume_armor(armor_type, damage_type, effective_dmg, armor_pool_before);
         let new_armor = py_max(Num::I(0), armor_pool_before - armor_destroyed);
@@ -449,6 +463,10 @@ pub fn check_critical(b: &mut Battle, u: UnitId, location: &str, location_destro
     }
 }
 
+fn armor_type_name_of(m: &crate::mech_state::Mech, loc: &str) -> &'static str {
+    m.armor_type.get(loc).copied().unwrap_or(ArmorType::Standard).name()
+}
+
 fn armored_joint_absorbs(b: &mut Battle, u: UnitId, location: &str) -> bool {
     let n = b.units[u].crits[location].len();
     for slot_idx in 0..n {
@@ -465,6 +483,38 @@ fn armored_joint_absorbs(b: &mut Battle, u: UnitId, location: &str) -> bool {
     false
 }
 
+/// Reactive armor slots that still count at `location`: the location is reactive-armored and still has armor (p.202: armor
+/// effects need at least 1 point of armor, front or rear, left).
+fn reactive_slot_count(b: &Battle, u: UnitId, location: &str) -> usize {
+    if b.units[u].armor_type.get(location) != Some(&ArmorType::Reactive) {
+        return 0;
+    }
+    let st = &b.units[u].locations[location];
+    if st.armor <= Num::I(0) && st.rear_armor.map_or(true, |r| r <= Num::I(0)) {
+        return 0;
+    }
+    b.units[u].crits[location].iter().filter(|s| matches!(s, Slot::Name(n) if n.to_uppercase().contains("REACTIVE"))).count()
+}
+
+/// The second 2D6 for a critical hit on a reactive armor slot. True when it came up 2 and the armor went (p.202).
+fn reactive_crit_roll(b: &mut Battle, u: UnitId, location: &str, idx: i64, total: i64) -> bool {
+    let r = b.roll_2d6();
+    if r != 2 {
+        b.log(format!("    {}/{} Criticals: reactive armor second roll {} - no effect (p.202).", idx, total, r));
+        return false;
+    }
+    b.log(format!("    {}/{} Criticals: reactive armor second roll 2 - all armor at {} is destroyed and its structure takes 1 more point (p.202).", idx, total, location));
+    {
+        let l = b.units[u].locations.get_mut(location).unwrap();
+        l.armor = Num::I(0);
+        if l.rear_armor.is_some() {
+            l.rear_armor = Some(Num::I(0));
+        }
+    }
+    apply_damage(b, u, location, Num::I(1), "armor", DamageType::Hazard);
+    true
+}
+
 pub fn resolve_critical(b: &mut Battle, u: UnitId, location: &str, explosive_only: bool, idx: i64, total: i64) {
     let slots = b.units[u].crits[location].clone();
     let pool: Vec<usize> = if explosive_only {
@@ -472,8 +522,28 @@ pub fn resolve_critical(b: &mut Battle, u: UnitId, location: &str, explosive_onl
     } else {
         slots.iter().enumerate().filter(|(_, s)| is_crit_target(s, &b.units[u].items)).map(|(i, _)| i).collect()
     };
+    // REACTIVE ARMOR (Core p.202): a critical hit that lands on a reactive armor slot forces a second 2D6; a 2 destroys all the
+    // armor in the location and deals 1 more point to its structure. In a location that holds only reactive slots the second
+    // roll is made once and any other result lets the hit transfer as usual.
+    let reactive_slots = if explosive_only { 0 } else { reactive_slot_count(b, u, location) };
+    let mut forced_pick: Option<usize> = None;
+    if reactive_slots > 0 && pool.is_empty() {
+        if reactive_crit_roll(b, u, location, idx, total) {
+            return;
+        }
+    } else if reactive_slots > 0 {
+        let pick = b.pick_number((pool.len() + reactive_slots) as i64) as usize;
+        if pick > pool.len() {
+            b.log(format!("    {}/{} Criticals: the hit lands on a reactive armor slot - no component hit (p.202).", idx, total));
+            reactive_crit_roll(b, u, location, idx, total);
+            return;
+        }
+        forced_pick = Some(pool[pick - 1]);
+    }
     if !pool.is_empty() {
-        let slot_idx = if pool.len() == 1 {
+        let slot_idx = if let Some(i) = forced_pick {
+            i
+        } else if pool.len() == 1 {
             pool[0]
         } else {
             if b.cfg.b("VERBOSE") {

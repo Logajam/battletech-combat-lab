@@ -14,8 +14,8 @@ pub fn add(b: &mut Battle, label: &str, density: &str, until: i64, source: &str)
     let Some(info) = b.board.hexes.get_mut(label) else { return };
     let old = info.smoke.clone();
     let new = match &old {
-        None => Smoke { density: density.to_string(), until },
-        Some(o) => Smoke { density: HEAVY.to_string(), until: o.until.max(until) },
+        None => Smoke { density: density.to_string(), until, thin_at: 0 },
+        Some(o) => Smoke { density: HEAVY.to_string(), until: o.until.max(until), thin_at: o.thin_at },
     };
     info.smoke = Some(new.clone());
     b.board_changed();
@@ -28,6 +28,11 @@ pub fn add(b: &mut Battle, label: &str, density: &str, until: i64, source: &str)
 
 /// Clouds whose time is up blow away (printed sorted by label: the Python's set order is hash order).
 pub fn end_phase(b: &mut Battle, turn: i64) {
+    // light smoke leaves first, then heavy smoke thins (Core p.190: "first remove all light smoke that is leaving play this turn")
+    let mut thin: Vec<String> = b.smoky.iter().filter(|l| b.board.hexes[l.as_str()].smoke.as_ref().is_some_and(|s| s.thin_at != 0 && s.thin_at <= turn && s.until > turn && s.density == HEAVY)).cloned().collect();
+    thin.sort();
+    let leaving: Vec<String> = b.smoky.iter().filter(|l| b.board.hexes[l.as_str()].smoke.as_ref().unwrap().until <= turn).cloned().collect();
+    thin.retain(|l| !leaving.contains(l));
     let mut gone: Vec<String> = b.smoky.iter().filter(|l| b.board.hexes[l.as_str()].smoke.as_ref().unwrap().until <= turn).cloned().collect();
     gone.sort();
     for label in gone {
@@ -35,6 +40,14 @@ pub fn end_phase(b: &mut Battle, turn: i64) {
         b.board_changed();
         b.smoky.shift_remove(&label);
         b.log(format!("  [End] The smoke at {} clears.", label));
+    }
+    for label in thin {
+        if let Some(s) = b.board.hexes.get_mut(&label).unwrap().smoke.as_mut() {
+            s.density = LIGHT.to_string();
+            s.thin_at = 0;
+        }
+        b.board_changed();
+        b.log(format!("  [End] The heavy smoke at {} thins to light.", label));
     }
 }
 
