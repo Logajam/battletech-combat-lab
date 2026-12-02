@@ -195,3 +195,46 @@ commercial use; Daniel agrees), so check each image set before committing any (t
   explains the long-press theory; most things should have a long press, even if it only pops a joke comment because there is nothing to see.
 - The feature checklist that guards the real wiring during the front-page build: INTEGRATION__BATTLEROM_UI_CHECKLIST.md (Daniel, 2026-12-02: the mockup is only a guide).
 - (D, 2026-12-02) The Menu button is at the far LEFT of the title bar, before the logo and the name.
+
+## 10. Nits for the next published build (Daniel, 2026-12-02, after the front page went live)
+
+1. Title bar, right corner: the logo as one block four lines tall beside "BattleROM / Research. / Observe. / Meddle." locked together (the ALPHA tag will not stay there). The three slogan words keep the small font; "Meddle." in a more whimsical, italic face.
+2. Map tab: "Preview map" goes in the spare slot, left of the commit button (the spare slot is contextual: Ready in a lobby, Preview map on the Map tab; a host in a lobby on the Map tab needs both: open question).
+3. Online: returning to an online match must be sturdier ("I can escape too easily manually and can't get back"): keep the lobby and game session so a player who leaves the game page, closes the tab or loses the page can rejoin the same game (an extension of the Dec 1 reconnect work, PROJECT_MAP).
+4. Linked accounts: when a Mordel key or a MekBay id is stored, those units appear in the Add units picker (a source choice there), not only in the Accounts dialog.
+5. The picker's width is capped to the team panel's width and sits above the team being added to (on a wide screen).
+6. An abandoned game that returns by itself shows a one-time card: keep playing, or go to the main menu.
+7. A three-way game where one team loses every unit: the engine plays on until fewer than two teams stand (orchestrator.rs `teams_standing`); the eliminated person's page has no special screen yet (add: "your team is out: keep watching or leave").
+8. LATER: remove every reference to "Combat Lab" and to "Meddle" (except the slogan) from the pages and the code.
+9. Accounts dialog: the MekBay id has no field of its own (Daniel, 2026-12-02: "there is nothing for Mekbay"). Today ONE box serves both: choose "MekBay: my custom units" or "MekBay: my saved forces" in the Units choice and its label changes from "Key" to "MekBay id". Fix: two labelled sections, Mordel.Net (key) and MekBay (id), each with its own Connected / Not connected state and Forget (part of nit 4).
+10. Accounts, Daniel's rules (2026-12-02): two sections (Mordel.Net, MekBay), BOTH can be active at once, and both feed the Add units picker. MekBay checks its saved units and forces by itself at start-up (its API is fast). Mordel checks only the player's OWN units at start-up (rate limit), from the cache first; the "All Mordel.Net mechs" search is switched off for now (input and token overload) until a safe way is found; instead "add one unit by its Mordel id", where pasting the unit's web address also works. To check when building: the form of a Mordel unit's web address (the documentation gives the API ids, `/units/{type}/{id}`), and that a MekBay start-up check does not disturb a MekBay tab the player has open (still untested).
+11. Accounts, answers (Daniel, 2026-12-02): a Mordel unit's web address looks like `https://mordel.net/tro.php?a=vt&ut=bm&id=100355` (`ut` = unit type, `bm` for a 'Mech; `id` = the unit id; the API file is `/units/{ut}/{id}/files/megamek`), so the add-by-id box reads `ut` and `id` from a pasted address, or takes a bare number as a 'Mech. A start-up check on MekBay does not disturb MekBay elsewhere (it is built for several devices at once). Both accounts refresh at most once a day by themselves, and each has its own "Refresh now" button.
+
+## 11. TODO (Daniel, 2026-12-02): a "Trust but verify" button in the Accounts box
+A button in the Accounts and custom units box that opens a pop-up: (1) an acknowledgement that the player is trusting third parties with a key
+(this site's code, the browser, Mordel.Net, MekBay); (2) a way to check it themselves, using sources that are not ours. Draft content, to be
+checked when built: what is stored and where (browser local storage `combatlab.mordel.key`, `combatlab.mekbay.id`; IndexedDB `combatlab-custom`),
+and where each is sent (only mordel.net and mekbay.com); how to look yourself (the browser's developer tools: Application, Local storage; Network,
+filter by the two hosts and read the requests' headers and addresses); the public source (github.com/Logajam/battletech-combat-lab: search
+`custom_units.js`); how to take a key back (regenerate the Mordel key on Mordel.Net, which cancels the old one; a MekBay user id is a password, so
+use an account whose saved units you would not mind losing, or ask MekBay); and the honest limit: this page cannot prove that the code the website
+serves is the code in the public repository.
+
+## 12. TODO (Daniel, 2026-12-02): the paranoia check
+"Harden everything we can against malicious intent. We're probably good, but... it's called paranoia for a reason." A review pass, with a list of
+findings and fixes, before or soon after the next publish. Scope to walk through, from the code as it is:
+1. Text from outside shown on a page: unit and force names from Mordel.Net, MekBay and picked files, an online opponent's team and player names,
+   file names, error messages (`innerHTML` against `textContent`; every `esc()` use; `play.js` cards and `lab.js` tables).
+2. Files and messages that are parsed: saved games and run files (`JSON.parse`, `load_run`), the opponent's setup over the connection (a 'Mech file
+   carried inside it, huge sizes, `__proto__` and similar keys), `.mtf` text through the engine (a panic is a page error, never a hang), board files.
+3. Decompression: a MekBay design is inflated, and the size limit is checked after it is inflated (a "zip bomb" in a 2 MB message): inflate with a limit.
+4. Secrets: where the Mordel key and the MekBay id live (local storage, IndexedDB), that they are never in an address, a log, a saved run, a bug
+   report (the report button copies setups: check it leaves them out), or the online log file; that a custom unit's source text carries no secret.
+5. The network: only the hosts we mean (mordel.net, mekbay.com, the relay play.battlerom.com, a STUN server, the site itself); a Content Security
+   Policy as a `<meta>` tag (GitHub Pages sends no headers); the five-character room code's strength against guessing and the relay's limits
+   (`online_relay/`); what a stranger who guesses a code can do; `?join=` and `?relay=` addresses.
+6. The pages' own surface: `window.open` / `opener` (the online game needs the opener on purpose; nothing else does), the service worker
+   (`coi-sw.js`) scope, links with `rel="noopener"`, no third-party scripts (three.js is vendored), no `eval`.
+7. Supply chain and accounts: Rust crates (`tools/third_party_licenses.py`, a vulnerability scan), the publish tools (no secrets or personal data in
+   `web_lab/`), and the housekeeping owed by Daniel: replace the Mordel key that was pasted in the chat on 2026-12-01 and delete the earlier
+   Cloudflare API token.

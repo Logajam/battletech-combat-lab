@@ -121,6 +121,10 @@
     // ask the other machine to send again everything after the last event I have (it answers `sync` with its kept events; repeats are ignored by number).
     // A side that is waiting calls this every few seconds, so one event lost in transit cannot stall the game.
     resync() { this.note("resync", { have: this.gotGame }); this._raw({ t: "sync", have: this.gotGame }); }
+    // A GAME PAGE THAT CAME BACK (Daniel, 2026-12-02: "returning to an online match should be more robust"): the first game page was closed, a new one
+    // resumed the game from its own save and knows how many of the other machine's events it had applied (`n`). Whatever the closed page was
+    // waiting for, or had taken but not saved, is forgotten here and asked for again: the other machine keeps every event it sent.
+    rewindTo(n) { this.gotGame = n; this.gameQ = []; this.gameWait = []; this.resync(); }
     // the next game event from the other machine, in order (waits for it)
     nextGame() {
       return new Promise((res) => { const take = () => res(this.gameQ.shift()); if (this.gameQ.length) take(); else this.gameWait.push(take); });

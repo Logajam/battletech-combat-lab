@@ -464,7 +464,6 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
 .chip.on small { color: #dfe8f1; }
 .chip.add { min-width: 64px; align-items: center; border-left-width: 1px; }
 .forces { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
-.forces .win.team:not(.cur) { display: none; }
 .win.team { background: var(--panel); border: 1px solid var(--bd); }
 .team .wtitle { cursor: default; background: var(--title); border-left: 8px solid var(--shadow); touch-action: auto; }
 .team .list { max-height: none; }
@@ -472,12 +471,10 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
 .team tbody tr[data-ui] { -webkit-touch-callout: none; user-select: none; }
 @media (min-width: 901px) {
   .forces { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
-  .forces .win.team:not(.cur) { display: flex; }
   .arrow { display: none; }
   .team .list { max-height: 340px; }
 }
-.picker { order: -1; position: sticky; top: -10px; z-index: 20; display: flex; flex-direction: column; height: min(58vh, 480px); min-height: 0; margin: -10px -10px 0; background: var(--panel);
-  border-bottom: 1px solid var(--bd); box-shadow: 0 8px 20px rgba(26,26,26,.3); }
+.picker { z-index: 20; display: flex; flex-direction: column; height: min(58vh, 480px); min-height: 0; background: var(--panel); }
 .picker-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--title); color: #fff; flex: none; }
 .picker-body { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; }
 .picker .ub-list { flex: 1; min-height: 110px; max-height: none; }
@@ -571,4 +568,24 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
   .info-line .err { white-space: normal; }
   .tab { min-height: 26px; }
   .logo { width: 26px; height: 26px; }
+}
+
+/* the title bar's right corner: the logo as tall as the four lines of words beside it (Daniel, 2026-12-02) */
+.lockup { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+.words { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
+.words .name { font-size: 17px; letter-spacing: .02em; line-height: 1.1; }
+.words .sl { font: 500 9px/1.2 var(--mono); letter-spacing: .15em; text-transform: uppercase; opacity: .9; }
+.words .sl.whim { font: italic 600 13px/1.1 "Segoe Script", "Snell Roundhand", "Bradley Hand", "Brush Script MT", "Lucida Handwriting", "Comic Sans MS", cursive; letter-spacing: 0; text-transform: none; opacity: 1; }
+.lockup .logo { width: 52px; height: 52px; font-size: 8px; }
+.titlebar .mode { margin-left: 0; }
+/* the picker rides in the column of the team it adds to: as wide as that team's panel */
+.tcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.forces .tcol:not(.cur) { display: none; }
+.picker { position: static; margin: 0; order: 0; border: 1px solid var(--bd); box-shadow: 0 4px 12px rgba(26,26,26,.25); }
+@media (min-width: 901px) { .forces .tcol:not(.cur) { display: flex; } }
+@media (max-height: 520px) {
+  .lockup .logo { width: 34px; height: 34px; font-size: 6px; }
+  .words { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 6px; max-width: 220px; }
+  .words .name { flex: 1 0 100%; text-align: right; font-size: 14px; }
+  .words .sl { font-size: 8px; } .words .sl.whim { font-size: 11px; }
 }

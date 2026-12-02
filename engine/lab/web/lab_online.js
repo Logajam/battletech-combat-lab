@@ -45,12 +45,18 @@
     // the spare slot of the action bar is the lobby's Ready button (Daniel, 2026-12-02); Host / Join becomes Lobby once connected
     const showReady = (text, off) => { rd.classList.remove("spare"); rd.removeAttribute("aria-hidden"); rd.removeAttribute("tabindex"); rd.disabled = !!off; rd.querySelector(".l").textContent = text; };
     leave.hidden = !ON.on;
-    if (!ON.on) { b.querySelector(".l").textContent = "Host / Join"; b.disabled = false; st.textContent = ""; rd.classList.add("spare"); rd.disabled = true; rd.setAttribute("aria-hidden", "true"); rd.tabIndex = -1; return; }
+    if (!ON.on) { b.querySelector(".l").textContent = "Host / Join"; b.disabled = false; st.textContent = ""; rd.dataset.mode = ""; if (window.drawSpare) window.drawSpare(); else { rd.classList.add("spare"); rd.disabled = true; } return; }
+    rd.dataset.mode = "ready";
     b.querySelector(".l").textContent = "Lobby";
     const closed = ON.peer.state !== "open";
     const who = ON.peerName || "the other player";
     if (closed) { showReady("Reconnect"); st.textContent = `Connection to ${who} lost.`; return; }
-    if (ON.started) { showReady("In a game", true); st.textContent = `Playing ${who}.`; return; }
+    if (ON.started) {
+      // the game page is gone (closed by accident, or left): the lobby can bring it back, from this browser's save of the game (Daniel, 2026-12-02)
+      const gone = !ON.win || ON.win.closed;
+      showReady(gone ? "Return to game" : "In a game", !gone); rd.dataset.mode = gone ? "return" : "ready";
+      st.textContent = gone ? `The game page was closed. Press Return to game: ${who} is waiting.` : `Playing ${who}.`; return;
+    }
     showReady(ON.meReady ? "Not ready" : "Ready");
     st.textContent = `Connected to ${who}. You: ${ON.meReady ? "ready" : "not ready"} · ${who}: ${ON.peerReady ? "ready" : "not ready"}. The game starts when both are ready.`;
   }
@@ -214,7 +220,7 @@
     launch(s, seed);
   }
   async function launch(setupObj, seed) {
-    ON.started = true; status();
+    ON.started = true; ON.game = { setup: setupObj, seed }; status();
     const want = Date.now() + 20000;
     if (!ON.win || ON.win.closed) { ON.win = window.open("play.html?online=1", "_blank"); }
     while (!ON.win || ON.win.closed || typeof ON.win.startOnline !== "function") {
@@ -232,7 +238,24 @@
     if (!ON.on) return connect(ON.pendingJoin);
     $("online-box").classList.toggle("open");           // Lobby: the name, the status and Leave
   });
-  $("ready-btn").addEventListener("click", () => { if (ON.on) toggleReady(); });
+  // RETURN TO GAME: a new game page resumes the game from this browser's save and takes the connection this tab holds
+  async function returnToGame() {
+    if (!ON.game) return;
+    ON.win = window.open("play.html?online=1&resume=1", "_blank");
+    const want = Date.now() + 20000;
+    while (!ON.win || ON.win.closed || typeof ON.win.startOnline !== "function") {
+      if (Date.now() > want) { $("run-error").textContent = "The game page did not open: allow pop-ups for this site, then press Return to game again."; return; }
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    status();
+    ON.win.startOnline(ON.game.setup, ON.game.seed, ON.names[ON.slot], ON.slot, true);
+  }
+  $("ready-btn").addEventListener("click", () => {
+    if (!ON.on) return;
+    const m = $("ready-btn").dataset.mode;
+    if (m === "return") returnToGame(); else if (m === "ready") toggleReady();
+  });
+  setInterval(() => { if (ON.on && ON.started) status(); }, 1500);          // notices a closed game page
   $("online-leave").addEventListener("click", leave);
   // a link with a code ("index.html?join=BR1-...") opens the join window after the name is typed
   const code = new URLSearchParams(location.search).get("join");

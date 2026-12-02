@@ -118,3 +118,11 @@ Daniel's answers to the open calls: (1) an abandoned game comes back automatical
 passes come after. The regression and leftovers listed above are fixed: the online team lock, the 900 px reload, the dead window code.
 Checks updated: check_web_ui (new chips, Remove team, picker, hold, auto-resume, Viewer checks), check_web_online (Ready from the spare slot,
 the lock), check_web_custom (through the Menu).
+
+## Status after the second build (2026-12-02)
+
+Built from Daniel's nit list: the title bar lockup, Preview map in the spare slot, the picker above its team at the team's width, the welcome-back
+card, the eliminated-team notice, two account sections that both load at start-up, the Source choice in the picker, add-one Mordel unit, and the
+online Return to game. Checklist rows that changed: A (the Accounts rows: the dialog is now the two sections; the picker lists the linked units),
+D (Host / Join, Ready, Return to game; the spare slot is contextual), F (online: the lock and the return). Still open: observer seats (engine),
+"Trust but verify", the paranoia check, phone passes for Options and Results, the real logo, the "Combat Lab" and "Meddle" clean-up.

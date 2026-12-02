@@ -10,8 +10,10 @@ tests/check_web_custom.py - CUSTOM UNITS on the Lab page (custom_units.js; Danie
      server answered when Daniel's account was asked (2026-12-02): `register` -> a `userState` push, `listCustomUnits` -> `customUnitsList`
      {units, nextCursor}, `getCustomUnits` -> `customUnitBatch` {designs, missing, remaining}; a design's `data` is base64 of zlib-deflated text
      and its `hash` the SHA-1 (base64url) of that text;
-  1. the Custom units box: the key is sent in the X-API-Key header (never in the address), the list asks for mechs only (type=bm,im) and "owner=me"
-     for the player's own units, the saved key and list survive a reload, a 429 answer is waited out;
+  1. the Accounts box (Menu): Mordel.Net and MekBay are two sections, both active at once; the Mordel key is sent in the X-API-Key header (never in
+     the address), the list asks for mechs only (type=bm,im) and "owner=me" (the player's own units; searching all of Mordel.Net is off), the linked
+     account is a Source in the Add units picker, the saved key and list survive a reload and are used at start-up, a 429 answer is waited out;
+     one Mordel unit is added by its number or its pasted address (Daniel, 2026-12-02); both accounts refresh at most once a day, "Refresh now" per account;
   2. selected units are added to the team as custom units: the file's text travels in the entry, the engine gives it a Battle Value, it keeps its own
      name ("modified" is not added), and it comes back after a reload;
   3. the setup carries it (mtf_text + the custom mark), a second page that applies that setup (what the online lobby does) holds the same unit, and
@@ -96,7 +98,7 @@ let FORCES = null;      // set once the page has told which table units its own 
     const m = url.pathname.match(/units\/(bm|im)\/(\d+)\/files\/megamek/);
     if (m) {
       if (!rateLimitedOnce) { rateLimitedOnce = true; return route.fulfill({ status: 429, headers: { ...cors, 'Retry-After': '1', 'Content-Type': 'application/json' }, body: '{"status":"Error","message":"slow down"}' }); }
-      const name = { 11: ['Fakeone', 'FK-1'], 12: ['Faketwo', 'FK-2'], 13: ['Haulx', 'HX-1'] }[m[2]];
+      const name = { 11: ['Fakeone', 'FK-1'], 12: ['Faketwo', 'FK-2'], 13: ['Haulx', 'HX-1'], 14: ['Fourteen', 'FT-14'] }[m[2]];
       return route.fulfill({ status: 200, headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8' }, body: unitText(name[0], name[1]) });
     }
     return route.fulfill({ status: 404, headers: cors, body: '{}' });
@@ -134,41 +136,52 @@ let FORCES = null;      // set once the page has told which table units its own 
   };
   const p = await open(ctx);
 
-  // ---- 1. the box: key, list, search
-  await p.click('#menu-btn'); await p.click('#cu-open');
-  check(await p.isVisible('#custom'), 'the Custom units box opens');
-  await p.fill('#cu-key', KEY);
-  await p.click('#cu-load');
-  await p.waitForFunction(() => document.querySelectorAll('#cu-list tbody tr').length === 3, null, { timeout: 20000 });
+  const dlg = async (pg) => { await pg.click('#menu-btn'); await pg.click('#cu-open'); };
+  const rowsOf = (pg) => pg.evaluate(() => [...document.querySelectorAll('#cu-list tbody tr')].map((r) => [...r.cells].map((c) => c.textContent).join('|')));
+  const sources = (pg) => pg.evaluate(() => [...document.querySelectorAll('#ub-source option')].map((o) => o.value));
+  // ---- 1. Mordel.Net: the key is linked in the Accounts box (a section of its own); the player's own mechs load by themselves
+  await dlg(p);
+  check(await p.isVisible('#custom'), 'the Accounts box opens');
+  check(await p.isVisible('#acct-mordel') && await p.isVisible('#acct-mekbay'), 'Mordel.Net and MekBay have a section each');
+  check(await p.evaluate(() => !document.getElementById('cu-scope')), 'there is no search of all of Mordel.Net any more');
+  await p.fill('#mo-key', KEY);
+  await p.click('#mo-link');
+  await p.waitForFunction(() => /Linked: 3 of your mechs/.test(document.getElementById('mo-status').textContent), null, { timeout: 20000 });
   const listCall = seen.find((s) => s.path.startsWith('/api/v1/units?'));
   check(listCall && listCall.key === KEY, 'the key goes in the X-API-Key header');
   check(listCall && /type=bm,im|type=bm%2Cim/.test(listCall.path) && listCall.path.includes('owner=me'), 'the list asks for mechs only, the player\'s own: ' + (listCall && listCall.path));
   check(seen.every((s) => !/key|mn_/i.test(s.path)), 'the key never appears in an address');
+  check(seen.filter((s) => s.path.startsWith('/api/v1/units?')).length === 1, 'one list request, nothing else of Mordel.Net is searched');
   check(await p.evaluate(() => localStorage.getItem('combatlab.mordel.key')) === KEY, 'the key is kept in this browser');
-  await p.fill('#cu-search', 'fake');
-  check(await p.locator('#cu-list tbody tr').count() === 2, 'the name search narrows the list');
-  await p.fill('#cu-search', '');
+  await p.click('#cu-close');
+  // the picker offers the account as a Source
+  await p.click('#tadd-0');
+  check(await p.isVisible('#ub-source') && (await sources(p)).includes('mordel'), 'the picker shows a Source choice once an account is linked: ' + JSON.stringify(await sources(p)));
+  await p.selectOption('#ub-source', 'mordel');
+  await p.waitForFunction(() => document.querySelectorAll('#cu-list tbody tr').length === 3, null, { timeout: 20000 });
+  await p.fill('#ub-name', 'fake');
+  check(await p.locator('#cu-list tbody tr').count() === 2, 'the picker\'s name search narrows the account\'s list');
+  await p.fill('#ub-name', '');
 
   // ---- 2. add two (one is turned away once with a 429 and waited out)
   await p.locator('#cu-list tbody tr').nth(0).click();
   await p.locator('#cu-list tbody tr').nth(1).click();
-  await p.click('#cu-add');
+  check((await p.textContent('#ub-add')).includes('(2)'), 'Add selected counts the ticked rows');
+  await p.click('#ub-add');
   await p.waitForFunction(() => lab.teams[0].units.filter((u) => u.custom).length === 2, null, { timeout: 40000 });
   const units = await p.evaluate(() => lab.teams[0].units.filter((u) => u.custom).map((u) => ({ id: u.id, name: u.name, bv: u.bv, src: u.src, hasText: /Fakeone|Faketwo/.test(u.mtf) })));
   check(units.length === 2 && units.every((u) => u.hasText && typeof u.bv === 'number' && u.bv > 0), 'two custom units on the team, text carried, Battle Value from the engine: ' + JSON.stringify(units));
   check(units.every((u) => !/modified/i.test(u.name)) && units[0].id === 'custom:Mordel bm 11', 'a custom unit keeps its own name and source id');
-  check(await p.evaluate(() => document.getElementById('cu-status').textContent.includes('2 added')), 'the box says what was added');
+  check(await p.evaluate(() => document.getElementById('cu-status').textContent.includes('2 units added')), 'the picker says what was added');
 
-  // ---- 3. reload: the team, the key and the saved list come back
+  // ---- 3. reload: the team, the key and the saved list come back, and the source is there without asking again
   await p.reload();
   await p.waitForFunction(() => window.crossOriginIsolated && typeof lab !== 'undefined' && lab.units && lab.units.length && lab.teams.length, null, { timeout: 90000 });
-  await p.waitForTimeout(500);
+  await p.waitForTimeout(800);
   const back = await p.evaluate(() => lab.teams[0].units.filter((u) => u.custom).map((u) => ({ n: u.name, bv: u.bv, src: u.src })));
   check(back.length === 2 && back.every((u) => !/modified/i.test(u.n) && u.src.startsWith('Mordel bm ')), 'after a reload the custom units are still on the team, still custom: ' + JSON.stringify(back));
-  await p.click('#menu-btn'); await p.click('#cu-open'); await p.click('#cu-load');
-  await p.waitForFunction(() => document.querySelectorAll('#cu-list tbody tr').length === 3, null, { timeout: 20000 });
-  const listCalls = seen.filter((s) => s.path.startsWith('/api/v1/units?')).length;
-  check(listCalls === 1, 'the saved list is used after the reload (Mordel asked once for the list, not again)');
+  check((await sources(p)).includes('mordel'), 'after a reload the Mordel source is there by itself (the saved list)');
+  check(seen.filter((s) => s.path.startsWith('/api/v1/units?')).length === 1, 'the saved list is used after the reload (Mordel asked once for the list, not again)');
 
   // ---- the setup carries it; a second page that applies it holds the same unit; the engine plays it
   const setup = await p.evaluate(() => { const s = setup(); s.teams[1].units = [{ unit: 'Awesome AWS-8Q.mtf', gunnery: 4, piloting: 5 }]; s.battles = 2; s.seed = 3; s.board = '16x17_Grassland_1.board'; s.teams[0].units = s.teams[0].units.filter((u) => u.custom).slice(0, 1); return s; });
@@ -189,7 +202,6 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(!res.error && res.battles === 2 && res.crashed === 0, 'the browser engine plays battles with the custom unit: ' + JSON.stringify(res));
 
   // ---- 4. a picked file (what a phone does) and a broken one
-  await p.evaluate(() => { document.getElementById('custom').hidden = true; });
   const before = await p.evaluate(() => lab.teams[0].units.length);
   await p.setInputFiles('#ub-fileinput', [{ name: 'Filed FD-1.mtf', mimeType: 'text/plain', buffer: Buffer.from(unitText('Filed', 'FD-1')) }]);
   await p.waitForFunction((n) => lab.teams[lab.addTo].units.length > n || lab.teams[0].units.length > n, before, { timeout: 20000 });
@@ -198,39 +210,24 @@ let FORCES = null;      // set once the page has told which table units its own 
   const bad = await p.evaluate(() => customFromText('this is not a unit', 'file x'));
   check(bad.error && typeof bad.error === 'string', 'a broken file answers in words: ' + bad.error);
 
-  // ---- forget the key
-  await p.click('#menu-btn'); await p.click('#cu-open'); await p.click('#cu-forget');
-  check(await p.evaluate(() => localStorage.getItem('combatlab.mordel.key')) === null, 'Forget key removes it');
-  // ---- 5. MekBay: the user id, a list over two pages, designs in batches with `remaining`, decode + hash, what is left out and why
-  await p.selectOption('#cu-scope', 'mekbay');
-  check(await p.isVisible('#cu-mbwarn'), 'choosing MekBay shows the warning about the user id');
-  await p.fill('#cu-key', MB_ID);
-  await p.click('#cu-load');
-  await p.waitForFunction(() => document.querySelectorAll('#cu-list tbody tr').length === 2, null, { timeout: 30000 });
-  const reg = mbSeen.find((m) => m.action === 'register');
-  check(reg && reg.uuid === MB_ID && reg.version === 2 && reg.forcePersistenceRevision === 2 && reg.sessionId && reg.requestId, 'the first message is `register` with the user id, protocol 2 and a session id: ' + JSON.stringify(reg && Object.keys(reg)));
-  const asks = mbSeen.filter((m) => m.action !== 'register');
-  check(asks.length >= 4 && asks.every((m) => m.accountUuid === MB_ID && m.sessionId === reg.sessionId && m.requestId), 'every request carries accountUuid, the session id and a request id (' + asks.map((m) => m.action).join(',') + ')');
-  check(new Set(mbSeen.map((m) => m.requestId)).size === mbSeen.length, 'request ids are unique');
-  check(asks.filter((m) => m.action === 'listCustomUnits').length === 2 && asks.filter((m) => m.action === 'listCustomUnits')[1].cursor === 'c1', 'the list is read page by page with the cursor');
-  check(asks.filter((m) => m.action === 'getCustomUnits').length >= 2, 'designs are asked for again when the reply leaves some in `remaining`');
-  await p.waitForFunction(() => document.getElementById('cu-notes').textContent.length > 0, null, { timeout: 10000 });
-  const mbNotes = await p.evaluate(() => document.getElementById('cu-notes').textContent);
-  check(/integrity/.test(mbNotes) && /\.blk/.test(mbNotes), 'a design that fails its hash and a vehicle design are left out, with the reason: ' + mbNotes.replace(/\n/g, ' / '));
-  check(!/0000000004/.test(mbNotes), 'a deleted unit is not asked for');
-  await p.waitForTimeout(400);
-  check(mbClosed === mbOpened && mbOpened === 1, 'the connection is closed after the list (opened ' + mbOpened + ', closed ' + mbClosed + ')');
-  const rowsText = await p.evaluate(() => [...document.querySelectorAll('#cu-list tbody tr')].map((r) => r.cells[1].textContent + '|' + r.cells[4].textContent));
-  check(rowsText.length === 2 && rowsText[0].startsWith('Mekbayone MB-1|mine') && rowsText[1].startsWith('Mekbaytwo MB-2|subscribed'), 'the list shows the two designs with their names: ' + JSON.stringify(rowsText));
-  await p.locator('#cu-list tbody tr').nth(0).click();
-  await p.click('#cu-add');
-  await p.waitForFunction(() => lab.teams[lab.addTo].units.some((u) => u.src && u.src.startsWith('MekBay ')), null, { timeout: 30000 });
-  const mb1 = await p.evaluate(() => lab.teams[lab.addTo].units.filter((u) => u.src && u.src.startsWith('MekBay ')).map((u) => ({ id: u.id, name: u.name, bv: u.bv, text: /Mekbayone/.test(u.mtf) })));
-  check(mb1.length === 1 && mb1[0].id === 'custom:MekBay ' + mbUuid(1) && mb1[0].text && mb1[0].bv > 0, 'a MekBay design is added as a custom unit with a Battle Value: ' + JSON.stringify(mb1));
-  check(await p.evaluate(() => localStorage.getItem('combatlab.mekbay.id')) === MB_ID, 'the user id is kept in this browser');
-  await p.click('#cu-forget');
-  check(await p.evaluate(() => localStorage.getItem('combatlab.mekbay.id')) === null, 'Forget removes the user id');
-  // ---- 6. MekBay saved forces
+  // ---- 4b. ONE Mordel unit by its address or its number (Daniel, 2026-12-02), and only mechs
+  await dlg(p);
+  await p.fill('#mo-one', 'https://mordel.net/tro.php?a=vt&ut=im&id=13'); await p.click('#mo-add');
+  await p.waitForFunction(() => lab.teams[lab.addTo].units.some((u) => u.src === 'Mordel im 13'), null, { timeout: 20000 });
+  check(seen.some((s) => s.path === '/api/v1/units/im/13/files/megamek' && s.key === KEY), 'a pasted Mordel address adds that one unit through the API, with the key in the header');
+  await p.fill('#mo-one', '14'); await p.click('#mo-add');
+  await p.waitForFunction(() => lab.teams[lab.addTo].units.some((u) => u.src === 'Mordel bm 14'), null, { timeout: 20000 });
+  check(seen.some((s) => s.path === '/api/v1/units/bm/14/files/megamek'), 'a bare number adds that BattleMech');
+  await p.waitForFunction(() => document.getElementById('mo-one').value === '', null, { timeout: 5000 });
+  const nOne = seen.length;
+  await p.fill('#mo-one', 'https://mordel.net/tro.php?a=vt&ut=cv&id=5'); await p.click('#mo-add');
+  { const t = await p.textContent('#cu-notes'); check(/BattleMechs/.test(t) && seen.length === nOne, 'a vehicle address is refused in words without asking Mordel.Net: ' + t + ' / ' + (seen.length - nOne) + ' new requests'); }
+  await p.fill('#mo-one', 'nonsense'); await p.click('#mo-add');
+  check(/not a Mordel/.test(await p.textContent('#cu-notes')) && seen.length === nOne, 'something that is not a unit id or address is refused in words');
+  await p.click('#cu-close');
+
+  // ---- 5. MekBay, linked while Mordel stays linked (both active at once): the user id, a list over two pages, designs in batches with
+  // `remaining`, decode + hash, what is left out and why; the saved forces come with it
   const labNames = await p.evaluate(() => lab.units.map((u) => u.name.toLowerCase().replace(/\s+/g, ' ').trim()));
   const count = {}; labNames.forEach((n) => { count[n] = (count[n] || 0) + 1; });
   const stock = table.filter(([u, n]) => count[n.toLowerCase().replace(/\s+/g, ' ').trim()] === 1).slice(0, 2);
@@ -244,30 +241,82 @@ let FORCES = null;      // set once the page has told which table units its own 
       { id: '~u' + packId(mbUuid(8).replace(/8$/, 'e')), uuid: packId(ghost), crew: [{ id: '~' + packId(mbUuid(6).replace(/6$/, 'f')) }] },
     ], designs),
     f2: forceRecord('01a00000-1111-7000-8000-000000000002', '', [{ id: '~u' + packId(mbUuid(8).replace(/8$/, '1')), uuid: packId(stock[0][0]), crew: [{ id: '~' + packId(mbUuid(6).replace(/6$/, '2')) }] }]) };
-  mbSeen.length = 0;
-  await p.selectOption('#cu-scope', 'mekbay-forces');
-  await p.fill('#cu-key', MB_ID);
-  await p.click('#cu-load');
-  await p.waitForFunction(() => document.querySelectorAll('#cu-list tbody tr').length === 2, null, { timeout: 30000 });
+  await dlg(p);
+  check(await p.isVisible('#cu-mbwarn'), 'the MekBay section carries the warning about the user id');
+  mbSeen.length = 0; mbOpened = 0; mbClosed = 0;
+  await p.fill('#mb-id', MB_ID);
+  await p.click('#mb-link');
+  await p.waitForFunction(() => /Linked: 2 custom mechs and 2 saved forces/.test(document.getElementById('mb-status').textContent), null, { timeout: 40000 });
+  const reg = mbSeen.find((m) => m.action === 'register');
+  check(reg && reg.uuid === MB_ID && reg.version === 2 && reg.forcePersistenceRevision === 2 && reg.sessionId && reg.requestId, 'the first message is `register` with the user id, protocol 2 and a session id: ' + JSON.stringify(reg && Object.keys(reg)));
+  const asks = mbSeen.filter((m) => m.action !== 'register');
+  check(asks.length >= 4 && asks.every((m) => m.accountUuid === MB_ID && m.requestId), 'every request carries accountUuid and a request id (' + asks.map((m) => m.action).join(',') + ')');
+  check(new Set(mbSeen.map((m) => m.requestId)).size === mbSeen.length, 'request ids are unique');
+  check(asks.filter((m) => m.action === 'listCustomUnits').length === 2 && asks.filter((m) => m.action === 'listCustomUnits')[1].cursor === 'c1', 'the list is read page by page with the cursor');
+  check(asks.filter((m) => m.action === 'getCustomUnits').length >= 2, 'designs are asked for again when the reply leaves some in `remaining`');
   const fl = mbSeen.filter((m) => m.action === 'listForces');
-  check(fl.length === 2 && fl[0].pageSize === 50 && fl[0].forcePersistenceRevision === 2 && fl[1].afterInstanceId === FORCES.f1.instanceId && fl[1].afterTimestamp === FORCES.f1.timestamp, 'the force list is read page by page with the cursor: ' + JSON.stringify(fl.map((m) => [m.afterInstanceId, m.afterTimestamp])));
-  const frows = await p.evaluate(() => [...document.querySelectorAll('#cu-list tbody tr')].map((r) => [...r.cells].map((c) => c.textContent).join('|')));
+  check(fl.length === 2 && fl[0].pageSize === 50 && fl[0].forcePersistenceRevision === 2 && fl[1].afterInstanceId === FORCES.f1.instanceId && fl[1].afterTimestamp === FORCES.f1.timestamp, 'the force list is read page by page with the cursor: ' + JSON.stringify(fl.map((m) => [m.afterInstanceId || null, m.afterTimestamp || null])));
+  const mbNotes = await p.evaluate(() => document.getElementById('cu-notes').textContent);
+  check(/integrity/.test(mbNotes) && /\.blk/.test(mbNotes), 'a design that fails its hash and a vehicle design are left out, with the reason: ' + mbNotes.replace(/\n/g, ' / '));
+  check(/1 Alpha Strike/.test(mbNotes), 'an Alpha Strike force is counted and left out');
+  check(!/0000000004/.test(mbNotes), 'a deleted unit is not asked for');
+  await p.waitForTimeout(400);
+  check(mbClosed === mbOpened && mbOpened === 2, 'each connection is closed after its list (opened ' + mbOpened + ', closed ' + mbClosed + ')');
+  check(await p.evaluate(() => localStorage.getItem('combatlab.mekbay.id')) === MB_ID, 'the user id is kept in this browser');
+  await p.click('#cu-close');
+  // both accounts at once in the picker
+  await p.click('#tadd-0');
+  const srcs = await sources(p);
+  check(['library', 'mordel', 'mekbay-units', 'mekbay-forces'].every((v) => srcs.includes(v)), 'both accounts are in the picker at once: ' + JSON.stringify(srcs));
+  await p.selectOption('#ub-source', 'mekbay-units');
+  const rowsText = await rowsOf(p);
+  check(rowsText.length === 2 && rowsText[0].includes('Mekbayone MB-1|') && rowsText[0].endsWith('mine') && rowsText[1].endsWith('subscribed'), 'the list shows the two designs with their names: ' + JSON.stringify(rowsText));
+  await p.locator('#cu-list tbody tr').nth(0).click();
+  await p.click('#ub-add');
+  await p.waitForFunction(() => lab.teams[lab.addTo].units.some((u) => u.src && u.src.startsWith('MekBay ')), null, { timeout: 30000 });
+  const mb1 = await p.evaluate(() => lab.teams[lab.addTo].units.filter((u) => u.src && u.src.startsWith('MekBay ')).map((u) => ({ id: u.id, name: u.name, bv: u.bv, text: /Mekbayone/.test(u.mtf) })));
+  check(mb1.length === 1 && mb1[0].id === 'custom:MekBay ' + mbUuid(1) && mb1[0].text && mb1[0].bv > 0, 'a MekBay design is added as a custom unit with a Battle Value: ' + JSON.stringify(mb1));
+  // ---- 6. MekBay saved forces, from the picker
+  mbSeen.length = 0;
+  await p.selectOption('#ub-source', 'mekbay-forces');
+  const frows = await rowsOf(p);
   check(frows.length === 2 && frows[0].startsWith('FORCE|Test Lance|4|3000') && frows[1].startsWith('FORCE|Unnamed force (1 unit)|1'), 'the list shows the forces with their unit counts: ' + JSON.stringify(frows));
-  check(await p.evaluate(() => document.getElementById('cu-notes').textContent.includes('1 Alpha Strike')), 'an Alpha Strike force is counted and left out');
   check(await p.evaluate(() => document.querySelector('#cu-list thead th:nth-child(3)').textContent) === 'Units', 'the column says Units for forces');
   const before6 = await p.evaluate(() => lab.teams[lab.addTo].units.length);
   await p.locator('#cu-list tbody tr').nth(0).click();
-  await p.click('#cu-add');
+  await p.click('#ub-add');
   await p.waitForFunction((n) => lab.teams[lab.addTo].units.length === n + 3, before6, { timeout: 30000 });
   const got = await p.evaluate((n) => lab.teams[lab.addTo].units.slice(n).map((u) => ({ id: u.id, name: u.name, g: u.gunnery, p: u.piloting, custom: !!u.custom })), before6);
   const labIds = await p.evaluate((names) => names.map((nm) => (lab.units.find((u) => u.name.toLowerCase().replace(/\s+/g, ' ').trim() === nm.toLowerCase().replace(/\s+/g, ' ').trim()) || {}).id), stock.map((x) => x[1]));
   check(got[0].id === labIds[0] && got[0].g === 3 && got[0].p === 4, 'a stock unit is found through the table and gets its pilot\'s skills (3/4): ' + JSON.stringify(got[0]));
-  check(got[1].id === labIds[1] && got[1].g === 4 && got[1].p === 5, 'a pilot with no skills saved plays at 4/5: ' + JSON.stringify(got[1]));
+  check(got[1].id === labIds[1] && got[1].g === 4 && got[1].p === 5, 'a pilot with no skills saves at 4/5: ' + JSON.stringify(got[1]));
   check(got[2].custom && got[2].name === 'Forcecustom FC-1' && got[2].g === 2 && got[2].p === 5, 'a custom design comes from the force record, pilot from the first filled seat (2/5): ' + JSON.stringify(got[2]));
-  const fnotes = await p.evaluate(() => document.getElementById('cu-notes').textContent);
-  check(/0ff00000/.test(fnotes), 'a unit the table does not know is named in the notes: ' + fnotes.replace(/\n/g, ' / '));
+  const fnotes = await p.evaluate(() => document.getElementById('cu-status').textContent);
+  check(/0ff00000/.test(fnotes), 'a unit the table does not know is named in the notes: ' + fnotes);
   await p.waitForTimeout(400);
   check(mbClosed === mbOpened, 'every MekBay connection was closed (opened ' + mbOpened + ', closed ' + mbClosed + ')');
+  // ---- 7. start-up and refresh: a page that opens with fresh saved lists does not ask the servers again; "Refresh now" does, per account
+  const moLists = seen.filter((s) => s.path.startsWith('/api/v1/units?')).length, mbOpen0 = mbOpened;
+  await p.reload();
+  await p.waitForFunction(() => window.crossOriginIsolated && typeof lab !== 'undefined' && lab.units && lab.units.length && lab.teams.length, null, { timeout: 90000 });
+  await p.waitForTimeout(1500);
+  const srcs2 = await sources(p);
+  check(['mordel', 'mekbay-units', 'mekbay-forces'].every((v) => srcs2.includes(v)), 'both accounts are back at start-up from the saved lists: ' + JSON.stringify(srcs2));
+  check(seen.filter((s) => s.path.startsWith('/api/v1/units?')).length === moLists && mbOpened === mbOpen0, 'fresh lists (under a day old) are not asked for again at start-up');
+  await dlg(p);
+  await p.click('#mo-refresh');
+  await p.waitForFunction(() => /Linked: 3 of your mechs/.test(document.getElementById('mo-status').textContent), null, { timeout: 20000 });
+  await p.waitForTimeout(1500);
+  check(seen.filter((s) => s.path.startsWith('/api/v1/units?')).length === moLists + 1 && mbOpened === mbOpen0, 'Mordel\'s Refresh now asks Mordel.Net again and leaves MekBay alone');
+  await p.click('#mb-refresh');
+  await p.waitForFunction(() => /Linked: 2 custom mechs and 2 saved forces/.test(document.getElementById('mb-status').textContent), null, { timeout: 30000 });
+  await p.waitForTimeout(500);
+  check(mbOpened === mbOpen0 + 2, 'MekBay\'s Refresh now asks MekBay again (opened ' + mbOpened + ', was ' + mbOpen0 + ')');
+  // ---- forget both
+  await p.click('#mo-forget'); await p.click('#mb-forget');
+  check(await p.evaluate(() => localStorage.getItem('combatlab.mordel.key')) === null, 'Forget key removes the Mordel key');
+  check(await p.evaluate(() => localStorage.getItem('combatlab.mekbay.id')) === null, 'Forget removes the MekBay user id');
+  check((await sources(p)).join() === 'library', 'with nothing linked the picker offers only the Library');
   check(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
   console.log(process.exitCode ? 'FAILED' : 'CUSTOM OK');
