@@ -18,6 +18,7 @@ const lab = { addTo: 0,
   run: null, runSetup: null, filter: {}, poll: null,
   picked: new Set(),            // units selected in the unit browser
   cur: 0,                       // the team the Units page shows
+  page: "units",                // the tab that is open
   options: {}, registry: [],    // the Options tab: changed settings {NAME: value}, and the list of every setting
 };
 
@@ -166,15 +167,17 @@ function restore() {
 function drawTeams() {
   const box = $("teams");
   const scroll = lab.teams.map((_, i) => { const l = $(`list-${i}`); return l ? l.scrollTop : 0; });   // a list keeps its place when a unit is added
+  const pk = $("picker"); if (pk && box.contains(pk)) $("page-units").appendChild(pk);     // the picker rides in a team's column: keep it out of the redraw
   box.innerHTML = "";
   if (!lab.teams[lab.cur]) lab.cur = Math.max(0, Math.min(lab.cur || 0, lab.teams.length - 1));
   // every team is drawn; the page shows the current one (a narrow screen) or all of them side by side (a wide one), by CSS
   lab.teams.forEach((t, ti) => {
     const el = teamPanel(t, ti);
-    el.classList.toggle("cur", ti === lab.cur);
-    box.appendChild(el);
+    const col = document.createElement("div"); col.className = "tcol"; col.classList.toggle("cur", ti === lab.cur);
+    col.appendChild(el); box.appendChild(col);
     const l = el.querySelector(".list"); if (l) l.scrollTop = scroll[ti] || 0;
   });
+  if (pk && !pk.hidden) placePicker(lab.addTo);
   drawStrip();
   drawAddTo();
   fitZoneLines();
@@ -199,16 +202,30 @@ function drawStrip() {
   $("team-next").setAttribute("aria-label", last ? "Add a team" : "Next team");
   const on = chips.querySelector(".chip.on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
+// the action bar's spare slot (Daniel, 2026-12-02): the lobby's Ready button when a lobby is open (lab_online.js owns it then); otherwise, on a
+// phone's Map tab, "Preview map"; otherwise empty
+function drawSpare() {
+  const rd = $("ready-btn"); if (!rd) return;
+  if (window.__online && window.__online.on) return;
+  const peekNow = lab.page === "map" && narrow();
+  rd.dataset.mode = peekNow ? "peek" : "";
+  rd.classList.toggle("spare", !peekNow); rd.disabled = !peekNow;
+  if (peekNow) { rd.removeAttribute("aria-hidden"); rd.removeAttribute("tabindex"); rd.querySelector(".l").textContent = "Preview map"; }
+  else { rd.setAttribute("aria-hidden", "true"); rd.tabIndex = -1; }
+}
 function selectTeam(i) {
   lab.cur = clampNum(i, 0, lab.teams.length - 1); lab.addTo = lab.cur;
-  document.querySelectorAll("#teams .win.team").forEach((p, k) => p.classList.toggle("cur", k === lab.cur));
+  document.querySelectorAll("#teams .tcol").forEach((p, k) => p.classList.toggle("cur", k === lab.cur));
+  if (!$("picker").hidden) placePicker(lab.cur);
   drawStrip(); drawAddTo(); updatePickerTitle();
 }
 function addTeam() { if (lab.locked) return; setTeamCount(lab.teams.length + 1); selectTeam(lab.teams.length - 1); }
 
 // the unit picker slides down over the top of the page (it is the old Unit Browser); the force list stays in view beneath it
 function updatePickerTitle() { const t = lab.teams[lab.addTo]; $("picker-title").textContent = `Add units to ${t ? t.name : "a team"}`; }
-function openPicker(ti) { selectTeam(ti); $("picker").hidden = false; updatePickerTitle(); const n = $("ub-name"); if (n && !narrow()) n.focus(); }
+// the picker sits at the top of the column of the team it adds to, as wide as that team's panel (Daniel, 2026-12-02)
+function placePicker(ti) { const col = $("teams").children[ti]; const pk = $("picker"); if (col && pk.parentElement !== col) col.insertBefore(pk, col.firstChild); }
+function openPicker(ti) { selectTeam(ti); placePicker(ti); $("picker").hidden = false; updatePickerTitle(); const n = $("ub-name"); if (n && !narrow()) n.focus(); }
 function closePicker() { $("picker").hidden = true; }
 
 // a long press (about 650 ms, like the Viewer's commit button) on anything: `fn` runs once; a click that follows it is swallowed
@@ -454,7 +471,8 @@ function drawAddTo() {
   if (!lab.teams[lab.addTo]) lab.addTo = 0;
   sel.innerHTML = lab.teams.map((t, i) => `<option value="${i}">${i + 1}: ${esc(t.name)}</option>`).join("");
   sel.value = lab.addTo;
-  const b = $("ub-add"); b.disabled = !lab.picked.size; b.textContent = `Add selected (${lab.picked.size})`;
+  const n = window.CU && window.CU.active() ? window.CU.count() : lab.picked.size;      // the linked account's rows, when that Source is chosen
+  const b = $("ub-add"); b.disabled = !n; b.textContent = `Add selected (${n})`;
 }
 
 function setTeamCount(n) {
@@ -723,10 +741,10 @@ function wireBrowserWindow() {
   });
   $("adv-del").addEventListener("click", () => { const n = $("adv-preset").value; if (!n) return; const p = fetchStore(PRESET_KEY, {}); delete p[n]; store(PRESET_KEY, p); advPresets(); });
   $("ub-addto").addEventListener("change", (e) => selectTeam(+e.target.value));
-  $("ub-add").addEventListener("click", () => addUnits(lab.teams[lab.addTo], [...lab.picked]));
+  $("ub-add").addEventListener("click", () => (window.CU && window.CU.active() ? window.CU.addSelected() : addUnits(lab.teams[lab.addTo], [...lab.picked])));
   $("ub-file").addEventListener("click", () => $("ub-fileinput").click());
   $("ub-fileinput").addEventListener("change", (e) => { addFiles(lab.teams[lab.addTo], e.target.files); e.target.value = ""; });
-  $("ub-clear").addEventListener("click", () => { lab.picked.clear(); pickedChanged(); });
+  $("ub-clear").addEventListener("click", () => { lab.picked.clear(); if (window.CU) window.CU.clear(); pickedChanged(); });
 }
 
 // ---------------------------------------------------------------- OPTIONS page (CL15)
@@ -1347,7 +1365,9 @@ function randomMap() {
 // BATTLEROM: play a battle. The teams whose bot is Human are played from the play page; the rest by their bots.
 // RESUME BATTLE (P15): the play page keeps the game in this browser (localStorage "bm_save"); this button opens it again, "Open game file" first
 // puts a file's game there. Only a button in the Lab: the play page does the work.
-function refreshResume() { let has = false; try { has = !!localStorage.getItem("bm_save"); } catch (e) { has = false; } $("resume-btn").hidden = !has; }
+// a game kept in this browser: an ONLINE game's save is not resumed here (it needs the other player and the lobby's connection: play.js, lab_online.js)
+function savedGame() { try { const g = JSON.parse(localStorage.getItem("bm_save") || "null"); return g && !g.online ? g : null; } catch (e) { return null; } }
+function refreshResume() { $("resume-btn").hidden = !savedGame(); }
 function resumeGame() { window.open("play.html?resume=1", "_blank"); }
 function openGameFile(file) {
   const rd = new FileReader();
@@ -1701,6 +1721,7 @@ async function openReplay(which) {
 function show(page) {
   if (page === "map" && typeof drawPreview === "function") setTimeout(drawPreview, 0);     // the deployment depths may have changed on the Options page
   if (page === "replay") { $("page-replay").hidden = false; return; }     // the Viewer: a layer over the window, closed by its Back button
+  lab.page = page; setTimeout(drawSpare, 0);
   $("page-replay").hidden = true;
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.page === page)));
   document.querySelectorAll(".page").forEach((p) => { p.hidden = p.id !== "page-" + page; });
@@ -2392,7 +2413,7 @@ function wireSheetWindow() {
 function autoResume() {
   try {
     const seen = sessionStorage.getItem("lab-seen");
-    if (!seen && !DEMO && !location.search && localStorage.getItem("bm_save")) { location.replace("play.html?resume=1"); return true; }
+    if (!seen && !DEMO && !location.search && savedGame()) { location.replace("play.html?resume=1&back=1"); return true; }
     sessionStorage.setItem("lab-seen", "1");
   } catch (e) { /* storage off: no automatic resume */ }
   return false;
@@ -2464,7 +2485,8 @@ async function start() {
   addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closePicker(); } });
   // the phone's map preview: the Chosen board panel as a sheet under the tabs
   const peek = (open) => { const c = $("chosen-box"); c.classList.toggle("open", open); if (open) { c.style.top = `${$("page-map").getBoundingClientRect().top}px`; drawPreview(); } };
-  $("map-peek").addEventListener("click", () => peek(true));
+  $("ready-btn").addEventListener("click", () => { if ($("ready-btn").dataset.mode === "peek") peek(true); });
+  window.addEventListener("resize", drawSpare);
   $("map-peek-close").addEventListener("click", () => peek(false));
   $("viewer-close").addEventListener("click", () => { $("page-replay").hidden = true; });
   $("resume-btn").addEventListener("click", resumeGame);

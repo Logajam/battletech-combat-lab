@@ -14,7 +14,10 @@
 // mekbay_units.json (tools/make_mekbay_units.py, from MekBay's public catalog) turns into names that are matched against the Lab's own
 // unit list; its custom designs travel inside the force record (deflated JSON); a pilot is crew[0] ({g, p}, defaults 4 and 5).
 // Mordel's limits: 120 points a minute per key, a unit list page or a unit file costs 1; a 429 answer says how long to wait.
-// The API has no name search, so the list of mechs is fetched once (type=bm,im; "mine" adds owner=me) and searched here.
+// The API has no name search, so only the player's OWN mechs are listed (type=bm,im&owner=me, one or two pages) and searched here; searching all of
+// Mordel.Net is switched off (Daniel, 2026-12-02: input and token overload) and a single unit is added by its id or its web address instead.
+// ACCOUNTS (Daniel, 2026-12-02): Mordel.Net and MekBay are two sections, both active at once; both lists load by themselves when the page opens
+// (at most once a day each; "Refresh now" per account) and appear in the Add units picker under its Source choice.
 (() => {
   const MORDEL = "https://www.mordel.net/api/v1";
   const KEY = "combatlab.mordel.key";
@@ -50,7 +53,7 @@
   }
   // every mechs' summary (BattleMechs and IndustrialMechs), a page of up to 1000 at a time; scope "mine" = the key owner's own units
   // at every privacy level. Combat vehicles and ProtoMechs come as .blk files, which the engine does not play yet.
-  async function mordelList(scope, key, progress) {
+  async function mordelList(scope, key, progress) {      // scope is always "mine" now (see the header)
     let cursor = null; const out = [];
     do {
       const d = await mordelGet(`/units?type=bm,im&limit=1000${scope === "mine" ? "&owner=me" : ""}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, key);
@@ -262,141 +265,193 @@
     return { entry: { id, base: id, name, tons: u.tons, bv: u.bv, gunnery: 4, piloting: 5, mtf: text, custom: true, src }, warnings: u.warnings || [] };
   };
 
-  // ---- the dialog
-  const S = { scope: "mine", rows: [], sel: new Set(), busy: false };
-  const note = (t) => { el("cu-status").textContent = t; };
-  const mekbay = () => el("cu-scope").value.startsWith("mekbay");
-  const keyOf = () => (el("cu-key").value.trim() || getKey(mekbay() ? KEY_MB : KEY));
+  // ---- the accounts: two sections, both active at once; their lists fill the Add units picker (Source choice)
+  const DAY = 24 * 3600 * 1000;
+  const A = { mordel: { rows: [], at: 0, busy: false, err: "", msg: "" }, mekbay: { units: [], forces: [], skipped: [], as: 0, at: 0, busy: false, err: "", msg: "" } };
+  const S = { src: "library", sel: new Set(), busy: false };      // the picker's state: the Source chosen, and the rows ticked in it
+  const keyMo = () => getKey(KEY), idMb = () => getKey(KEY_MB);
+  const when = (t) => (!t ? "not loaded yet" : Date.now() - t < 120000 ? "updated just now" : `updated ${new Date(t).toLocaleDateString()}`);
+  const KEY_OK = /^mn_[0-9a-f]{64}$/;
   const rowKey = (u) => `${u.t}:${u.id}`;
+  const rowsOf = () => (S.src === "mordel" ? A.mordel.rows : S.src === "mekbay-units" ? A.mekbay.units : S.src === "mekbay-forces" ? A.mekbay.forces : []);
 
+  async function loadMordel(force) {
+    const key = keyMo(), a = A.mordel;
+    if (!key) { a.rows = []; a.at = 0; a.err = ""; changed(); return; }
+    const c = await kvGet("mordel-list:mine");
+    const mine = c && c.rows && c.key === key;
+    if (mine && !a.rows.length) { a.rows = c.rows; a.at = c.at; changed(); }
+    if (!force && mine && Date.now() - c.at < DAY) return;
+    a.busy = true; a.err = ""; changed();
+    try {
+      const rows = await mordelList("mine", key, (n) => { a.msg = `${n} mechs so far`; changed(); });
+      a.rows = rows; a.at = Date.now(); await kvSet("mordel-list:mine", { at: a.at, rows, key });
+    } catch (e) { a.err = e.message; } finally { a.busy = false; a.msg = ""; changed(); }
+  }
+  async function loadMekbay(force) {
+    const id = idMb(), a = A.mekbay;
+    if (!id) { a.units = []; a.forces = []; a.skipped = []; a.as = 0; a.at = 0; a.err = ""; changed(); return; }
+    const cu = await kvGet("mekbay-list"), cf = await kvGet("mekbay-forces");
+    const haveU = cu && cu.rows && cu.id === id, haveF = cf && cf.rows && cf.id === id;
+    if (haveU && !a.units.length) { a.units = cu.rows; a.skipped = cu.skipped || []; a.at = cu.at; }
+    if (haveF && !a.forces.length) { a.forces = cf.rows; a.as = cf.as || 0; }
+    changed();
+    if (!force && haveU && haveF && Date.now() - Math.min(cu.at, cf.at) < DAY) return;
+    a.busy = true; a.err = ""; changed();
+    try {
+      const r = await mekbayList(id, (m) => { a.msg = m; changed(); });
+      a.units = r.rows; a.skipped = r.skipped; a.at = Date.now(); await kvSet("mekbay-list", { at: a.at, rows: r.rows, skipped: r.skipped, id });
+      a.msg = "reading saved forces"; changed();
+      const f = await mekbayForceList(id, (m) => { a.msg = m; changed(); });
+      a.forces = f.rows; a.as = f.as; await kvSet("mekbay-forces", { at: Date.now(), rows: f.rows, as: f.as, id });
+    } catch (e) { a.err = e.message; } finally { a.busy = false; a.msg = ""; changed(); }
+  }
+
+  // ---- what the dialog and the picker show
+  function changed() {
+    const mo = A.mordel, mb = A.mekbay;
+    el("mo-status").textContent = !keyMo() ? "Not linked." : mo.busy ? `Linked. Loading your mechs (${mo.msg || "asking Mordel.Net"})...` : mo.err ? `Linked. ${mo.err}` : `Linked: ${mo.rows.length} of your mechs, ${when(mo.at)}.`;
+    el("mb-status").textContent = !idMb() ? "Not linked." : mb.busy ? `Linked. Checking MekBay (${mb.msg || "connecting"})...` : mb.err ? `Linked. ${mb.err}` : `Linked: ${mb.units.length} custom mechs and ${mb.forces.length} saved forces, ${when(mb.at)}.`;
+    el("mo-refresh").disabled = !keyMo() || mo.busy; el("mb-refresh").disabled = !idMb() || mb.busy;
+    el("mo-forget").disabled = !keyMo(); el("mb-forget").disabled = !idMb();
+    el("mo-add").disabled = !keyMo();
+    el("cu-notes").textContent = [...mb.skipped, ...(mb.as ? [`${mb.as} Alpha Strike force${mb.as === 1 ? "" : "s"} left out (only Classic BattleTech is played here).`] : [])].join("\n");
+    // the picker's Source choice: the Library, and each account that is linked
+    const opts = [["library", "Library"]];
+    if (keyMo()) opts.push(["mordel", `Mordel.Net: my mechs (${mo.rows.length})`]);
+    if (idMb()) opts.push(["mekbay-units", `MekBay: my custom units (${mb.units.length})`], ["mekbay-forces", `MekBay: my saved forces (${mb.forces.length})`]);
+    const sel = el("ub-source");
+    sel.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+    if (!opts.some(([v]) => v === S.src)) S.src = "library";
+    sel.value = S.src; el("ub-source-wrap").hidden = opts.length < 2;
+    showSource();
+  }
+  function showSource() {
+    const lib = S.src === "library";
+    el("ub-lib").hidden = !lib; el("cu-wrap").hidden = lib;
+    el("cu-count").textContent = ""; el("cu-status").textContent = lib ? "" : el("cu-status").textContent;
+    if (!lib) draw();
+    if (typeof drawAddTo === "function") drawAddTo();
+  }
   function draw() {
-    const words = el("cu-search").value.toLowerCase().split(/\s+/).filter(Boolean);
-    const forces = el("cu-scope").value === "mekbay-forces", tons = forces ? "" : el("cu-tons").value;
+    if (S.src === "library") return;
+    const forces = S.src === "mekbay-forces", all = rowsOf();
+    const words = el("ub-name").value.toLowerCase().split(/\s+/).filter(Boolean), cls = el("ub-class").value;
     ["Type", "Name", forces ? "Units" : "Tons", "BV", forces ? "Saved" : "By"].forEach((t, i) => { el("cu-list").tHead.rows[0].cells[i].textContent = t; });
-    const hit = S.rows.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!tons || u.tons === +tons));
-    const shown = hit.slice(0, 200);
-    const body = el("cu-list").tBodies[0];
+    const hit = all.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!cls || forces || classOf(u.tons) === cls));
+    const shown = hit.slice(0, 200), body = el("cu-list").tBodies[0];
     body.innerHTML = "";
     for (const u of shown) {
       const tr = document.createElement("tr");
       tr.className = S.sel.has(rowKey(u)) ? "picked" : "";
       tr.innerHTML = `<td></td><td></td><td></td><td></td><td></td>`;
-      tr.cells[0].textContent = u.t === "force" ? "FORCE" : u.t === "im" ? "IM" : "BM";   // (MekBay units are shown as BM too)
+      tr.cells[0].textContent = u.t === "force" ? "FORCE" : u.t === "im" ? "IM" : "BM";
       tr.cells[1].textContent = u.name + (u.priv !== "public" ? ` (${u.priv.replace("_", "-")})` : "");
-      tr.cells[2].textContent = u.tons;
-      tr.cells[3].textContent = u.bv == null ? "" : u.bv;
-      tr.cells[4].textContent = u.canon ? "Official" : u.by;
-      tr.addEventListener("click", () => { const k = rowKey(u); S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k); draw(); });
+      tr.cells[2].textContent = u.tons; tr.cells[3].textContent = u.bv == null ? "" : u.bv; tr.cells[4].textContent = u.canon ? "Official" : u.by;
+      tr.addEventListener("click", () => { const k = rowKey(u); S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k); draw(); drawAddTo(); });
       body.appendChild(tr);
     }
-    el("cu-count").textContent = S.rows.length ? `${hit.length} of ${S.rows.length} ${forces ? "forces" : "mechs"}${hit.length > shown.length ? ` (first ${shown.length} shown: type more of the name)` : ""}` : "";
-    el("cu-add").textContent = `Add selected (${S.sel.size}) to ${(lab.teams[lab.addTo] || {}).name || "the team"}`;
-    el("cu-add").disabled = S.busy || !S.sel.size;
+    el("cu-count").textContent = all.length ? `${hit.length} of ${all.length} ${forces ? "forces" : "mechs"}${hit.length > shown.length ? ` (first ${shown.length} shown: type more of the name)` : ""}` : (forces ? "No saved forces." : "Nothing loaded for this source yet.");
   }
 
-  async function loadList(refresh) {
-    const key = keyOf(), mb = mekbay();
-    if (!key) { note(mb ? "Type your MekBay user id first." : "Paste your Mordel API key first (Mordel.Net: your profile, then API Key)."); return; }
-    if (mb ? !MEKBAY_ID_OK.test(key) : !/^mn_[0-9a-f]{64}$/.test(key)) { note(mb ? "That is not a MekBay user id (10 to 40 letters, digits and dashes)." : "That is not a Mordel API key: it starts with mn_ and has 64 letters and digits after it."); return; }
-    S.scope = el("cu-scope").value;
-    const ck = mb ? "mekbay-list" : `mordel-list:${S.scope}`, forces = S.scope === "mekbay-forces";
-    el("cu-notes").textContent = "";
-    if (!refresh && !forces) { const c = await kvGet(ck); if (c && c.rows && (!mb || c.id === key)) { S.rows = c.rows; S.sel.clear(); note(`${c.rows.length} mechs from the saved list (${new Date(c.at).toLocaleDateString()}). Refresh list to update.`); draw(); return; } }
-    S.busy = true; draw();
-    try {
-      if (forces) {
-        note("Connecting to MekBay...");
-        const r = await mekbayForceList(key, (m) => note(`MekBay: ${m}...`));
-        S.rows = r.rows;
-        el("cu-notes").textContent = r.as ? `${r.as} Alpha Strike force${r.as === 1 ? "" : "s"} left out (only Classic BattleTech is played here).` : "";
-        note(`${S.rows.length} saved forces. Click one, then Add: its units go on the team with their pilots' skills.`);
-      } else if (mb) {
-        note("Connecting to MekBay...");
-        const r = await mekbayList(key, (m) => note(`MekBay: ${m}...`));
-        S.rows = r.rows;
-        await kvSet(ck, { at: Date.now(), rows: S.rows, id: key });
-        el("cu-notes").textContent = r.skipped.join("\n");
-        note(`${S.rows.length} custom mechs.${r.skipped.length ? ` ${r.skipped.length} left out (see below).` : ""} Click names to select, then Add.`);
-      } else {
-        note("Asking Mordel.Net...");
-        S.rows = await mordelList(S.scope, key, (n) => note(`Loading the list: ${n} mechs...`));
-        await kvSet(ck, { at: Date.now(), rows: S.rows });
-        note(`${S.rows.length} mechs. Click names to select, then Add.`);
-      }
-      setKey(key, mb ? KEY_MB : KEY); el("cu-key").value = "";
-    } catch (e) { note(e.message); } finally { S.busy = false; S.sel.clear(); draw(); }
-  }
-
-  async function addForces() {
-    const key = keyOf(), team = lab.teams[lab.addTo];
-    if (!team) return;
-    const picks = S.rows.filter((u) => S.sel.has(rowKey(u)));
-    S.busy = true; draw();
+  // ---- adding rows to the team the picker is open for
+  const note = (t) => { el("cu-status").textContent = t; };
+  async function addForces(picks) {
+    const id = idMb(), team = lab.teams[lab.addTo];
     const notes = []; let added = 0, c = null;
     try {
       note("Connecting to MekBay...");
-      c = await mekbayConnect(key);
+      c = await mekbayConnect(id);
       for (const f of picks) {
         note(`Reading force ${f.name}...`);
         try {
-          const r = await mekbayForceUnits(c, key, f);
+          const r = await mekbayForceUnits(c, id, f);
           team.units.push(...r.entries); added += r.entries.length; S.sel.delete(rowKey(f));
           r.notes.forEach((n) => notes.push(`${f.name}: ${n}`));
         } catch (e) { notes.push(`${f.name}: ${e.message}`); }
       }
-    } catch (e) { notes.push(e.message); } finally { if (c) c.close(); S.busy = false; }
-    save(); drawTeams(); draw();
-    note(`${added} unit${added === 1 ? "" : "s"} added to ${team.name}.${notes.length ? " See the notes below." : ""}`);
-    el("cu-notes").textContent = notes.join("\n");
+    } catch (e) { notes.push(e.message); } finally { if (c) c.close(); }
+    return { added, notes };
   }
-
+  async function addRows(picks, key) {
+    const team = lab.teams[lab.addTo]; const notes = []; let added = 0;
+    for (let i = 0; i < picks.length; i++) {
+      const u = picks[i];
+      note(`Fetching ${i + 1} of ${picks.length}: ${u.name}...`);
+      let text;
+      try { text = u.text || await mordelFile(u, key); } catch (e) { notes.push(`${u.name}: ${e.message}`); continue; }
+      const c = await customFromText(text, u.t === "mb" ? `MekBay ${u.id}` : `Mordel ${u.t} ${u.id}`);
+      if (c.error) { notes.push(`${u.name}: ${c.error}`); continue; }
+      team.units.push(c.entry); added++; S.sel.delete(rowKey(u));
+      c.warnings.slice(0, 4).forEach((w) => notes.push(`${u.name}: the engine says "${w}"`));
+      if (c.entry.bv != null && u.bv && Math.abs(c.entry.bv - u.bv) > Math.max(5, u.bv * 0.02)) notes.push(`${u.name}: Battle Value here is ${c.entry.bv}, Mordel.Net shows ${u.bv} (equipment or rules the engine reads differently)`);
+    }
+    return { added, notes };
+  }
   async function addSelected() {
-    if (el("cu-scope").value === "mekbay-forces") return addForces();
-    const key = keyOf(), team = lab.teams[lab.addTo];
+    const team = lab.teams[lab.addTo]; if (!team || S.busy) return;
+    const picks = rowsOf().filter((u) => S.sel.has(rowKey(u)));
+    S.busy = true;
+    let r;
+    try { r = S.src === "mekbay-forces" ? await addForces(picks) : await addRows(picks, keyMo()); } finally { S.busy = false; }
+    save(); drawTeams(); draw(); drawAddTo();
+    note(`${r.added} unit${r.added === 1 ? "" : "s"} added to ${team.name}.${r.notes.length ? " Notes: " + r.notes.join(" | ") : ""}`);
+  }
+  // ONE Mordel unit by its id or its web address (https://mordel.net/tro.php?a=vt&ut=bm&id=100355): one request, no search (Daniel, 2026-12-02)
+  function parseMordelUnit(text) {
+    const t = text.trim();
+    if (/^\d+$/.test(t)) return { ut: "bm", id: t };
+    try { const u = new URL(t); if (/(^|\.)mordel\.net$/i.test(u.hostname)) { const ut = (u.searchParams.get("ut") || "bm").toLowerCase(), id = u.searchParams.get("id"); if (/^[a-z]{2}$/.test(ut) && /^\d+$/.test(id || "")) return { ut, id }; } } catch (e) { /* not an address */ }
+    return null;
+  }
+  async function addOne() {
+    const team = lab.teams[lab.addTo], p = parseMordelUnit(el("mo-one").value);
     if (!team) return;
-    const picks = S.rows.filter((u) => S.sel.has(rowKey(u)));
-    S.busy = true; draw();
-    const notes = []; let added = 0;
+    if (!p) { el("cu-notes").textContent = "That is not a Mordel.Net unit id or address (a number, or an address with ut= and id=)."; return; }
+    if (p.ut !== "bm" && p.ut !== "im") { el("cu-notes").textContent = "Only BattleMechs (bm) and IndustrialMechs (im) can be added here; vehicles and ProtoMechs are not played yet."; return; }
+    el("mo-add").disabled = true; el("cu-notes").textContent = "Fetching the unit from Mordel.Net...";
     try {
-      for (let i = 0; i < picks.length; i++) {
-        const u = picks[i];
-        note(`Fetching ${i + 1} of ${picks.length}: ${u.name}...`);
-        let text;
-        try { text = u.text || await mordelFile(u, key); } catch (e) { notes.push(`${u.name}: ${e.message}`); continue; }
-        const c = await customFromText(text, u.t === "mb" ? `MekBay ${u.id}` : `Mordel ${u.t} ${u.id}`);
-        if (c.error) { notes.push(`${u.name}: ${c.error}`); continue; }
-        team.units.push(c.entry); added++; S.sel.delete(rowKey(u));
-        c.warnings.slice(0, 4).forEach((w) => notes.push(`${u.name}: the engine says "${w}"`));
-        if (c.entry.bv != null && u.bv && Math.abs(c.entry.bv - u.bv) > Math.max(5, u.bv * 0.02)) notes.push(`${u.name}: Battle Value here is ${c.entry.bv}, Mordel.Net shows ${u.bv} (equipment or rules the engine reads differently).`);
-      }
-    } finally { S.busy = false; }
-    save(); drawTeams(); draw();
-    note(`${added} added to ${team.name}.${notes.length ? " See the notes below." : ""}`);
-    el("cu-notes").textContent = notes.join("\n");
+      const text = await mordelGet(`/units/${p.ut}/${p.id}/files/megamek`, keyMo(), true);
+      const c = await customFromText(text, `Mordel ${p.ut} ${p.id}`);
+      if (c.error) { el("cu-notes").textContent = c.error; return; }
+      team.units.push(c.entry); save(); drawTeams();
+      el("mo-one").value = "";
+      el("cu-notes").textContent = `${c.entry.name} added to ${team.name}.` + c.warnings.slice(0, 4).map((w) => `\nthe engine says "${w}"`).join("");
+    } catch (e) { el("cu-notes").textContent = e.message; } finally { el("mo-add").disabled = !keyMo(); }
   }
 
   function wire() {
     const open = el("cu-open");
     if (!open) return;
-    open.addEventListener("click", () => { el("custom").hidden = false; if (getKey(mekbay() ? KEY_MB : KEY)) el("cu-key").placeholder = "(saved in this browser)"; draw(); });
+    open.addEventListener("click", () => { el("custom").hidden = false; changed(); });
     el("cu-close").addEventListener("click", () => { el("custom").hidden = true; });
-    el("cu-load").addEventListener("click", () => loadList(false));
-    el("cu-refresh").addEventListener("click", () => loadList(true));
-    el("cu-forget").addEventListener("click", () => {
-      const mb = mekbay(); setKey("", mb ? KEY_MB : KEY); el("cu-key").value = ""; el("cu-key").placeholder = mb ? "your MekBay user id" : "mn_...";
-      note(mb ? "The user id is forgotten (the saved list stays on this device)." : "The key is forgotten (the saved list stays; replace the key on Mordel.Net to cancel it there).");
-    });
-    el("cu-scope").addEventListener("change", () => {
-      const mb = mekbay();
-      el("cu-keylabel").textContent = mb ? "MekBay id" : "Key";
-      el("cu-key").placeholder = getKey(mb ? KEY_MB : KEY) ? "(saved in this browser)" : (mb ? "your MekBay user id" : "mn_...");
-      el("cu-mbwarn").hidden = !mb; S.rows = []; S.sel.clear(); el("cu-notes").textContent = ""; note(""); draw();
-    });
-    el("cu-search").addEventListener("input", draw);
-    el("cu-tons").addEventListener("change", draw);
-    el("cu-add").addEventListener("click", addSelected);
     el("cu-files").addEventListener("click", () => el("ub-fileinput").click());
-    el("cu-clear").addEventListener("click", () => { S.sel.clear(); draw(); });
+    // Mordel.Net
+    el("mo-link").addEventListener("click", () => {
+      const k = el("mo-key").value.trim();
+      if (!KEY_OK.test(k)) { el("mo-status").textContent = "That is not a Mordel API key: it starts with mn_ and has 64 letters and digits."; return; }
+      setKey(k, KEY); el("mo-key").value = ""; loadMordel(true);
+    });
+    el("mo-refresh").addEventListener("click", () => loadMordel(true));
+    el("mo-forget").addEventListener("click", () => { setKey("", KEY); el("mo-key").value = ""; A.mordel.rows = []; A.mordel.at = 0; A.mordel.err = ""; changed(); el("cu-notes").textContent = "The key is forgotten here (replace it on Mordel.Net to cancel it there)."; });
+    el("mo-add").addEventListener("click", addOne);
+    el("mo-one").addEventListener("keydown", (e) => { if (e.key === "Enter") addOne(); });
+    // MekBay
+    el("mb-link").addEventListener("click", () => {
+      const k = el("mb-id").value.trim();
+      if (!MEKBAY_ID_OK.test(k)) { el("mb-status").textContent = "That is not a MekBay user id (10 to 40 letters, digits and dashes)."; return; }
+      setKey(k, KEY_MB); el("mb-id").value = ""; loadMekbay(true);
+    });
+    el("mb-refresh").addEventListener("click", () => loadMekbay(true));
+    el("mb-forget").addEventListener("click", () => { setKey("", KEY_MB); el("mb-id").value = ""; Object.assign(A.mekbay, { units: [], forces: [], skipped: [], as: 0, at: 0, err: "" }); changed(); el("cu-notes").textContent = "The user id is forgotten here."; });
+    // the picker
+    el("ub-source").addEventListener("change", () => { S.src = el("ub-source").value; S.sel.clear(); showSource(); });
+    el("ub-name").addEventListener("input", draw);
+    el("ub-class").addEventListener("change", draw);
+    window.CU = { active: () => S.src !== "library", count: () => S.sel.size, addSelected, clear: () => { S.sel.clear(); draw(); } };
+    changed();
+    // BOTH accounts load by themselves when the page opens, at most once a day each (the saved list is shown at once); not in the demo
+    if (!window.LAB_DEMO) { loadMordel(false); loadMekbay(false); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire); else wire();
 })();

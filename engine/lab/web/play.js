@@ -40,7 +40,7 @@ const phaseKey_ = (k) => (["target", "declaration", "spot", "tag"].includes(k) ?
 const SAVE = { events: [], seed: null, setup: null, human: [], marks: [], parent: null, child: null };
 function saveFile(whenOver) {
   if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver)) return null;
-  return { combatlab_game: 1, marks: SAVE.marks, parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
+  return { combatlab_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0 } } : {}), marks: SAVE.marks, parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
            orders: { order_format: 1, engine: "browser", seed: String(SAVE.seed), human: SAVE.human, events: SAVE.events } };
 }
 function saveNow() {
@@ -48,7 +48,7 @@ function saveNow() {
   const f = saveFile(); if (!f) return;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(f)); } catch (e) { /* storage full or off: the game goes on, unsaved */ }
 }
-function saveSoon() { clearTimeout(saveSoon.t); saveSoon.t = setTimeout(saveNow, 250); }
+function saveSoon() { if (ONL) { saveNow(); return; } clearTimeout(saveSoon.t); saveSoon.t = setTimeout(saveNow, 250); }   // an online game saves at once: a returning page resumes from it
 function dropSave() { clearTimeout(saveSoon.t); if (SAVE.candidate) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* storage off */ } }
 addEventListener("pagehide", saveNow);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveNow(); });
@@ -118,9 +118,15 @@ function api(name, body) {
 }
 async function api1(name, body) {
   if (name === "play_query" && SAVE.setup && !(body.query && body.query.q === "history")) { SAVE.events.push({ query: body.query }); }   // the REC layer's look at the record is not part of the game
-  if (window.LAB_WASM) return window.LAB_WASM.api(name, { game: GAME, ...body });   // the browser build (engine/wasm): this page plays the battle
-  const r = await fetch("api/" + name, { method: "POST", body: JSON.stringify({ game: GAME, ...body }) });
-  return r.json();
+  // THIS player's answer is written to the save HERE, when the engine is actually asked, not when the button was pressed: in an online game the call
+  // waits in a queue behind the look-ups made just before it, and the save must list them in the order the engine took them (the engine refuses a
+  // save that is out of step; found by the online return check, 2026-12-02)
+  const own = name === "play_answer" && SAVE.setup && !REMOTE_APPLY;
+  if (own) SAVE.events.push({ answer: body.answer });
+  const r = window.LAB_WASM ? await window.LAB_WASM.api(name, { game: GAME, ...body })   // the browser build (engine/wasm): this page plays the battle
+    : await (await fetch("api/" + name, { method: "POST", body: JSON.stringify({ game: GAME, ...body }) })).json();
+  if (own && r && r.error) SAVE.events.pop();
+  return r;
 }
 const query = (q) => api("play_query", { query: q });
 
@@ -1034,9 +1040,8 @@ async function send(answer) {
   if (SAVE.candidate && typeof TT !== "undefined") TT.commitCandidate();   // holding Meddle: the new timeline is written now
   const seq = S.seq; if (S.req && S.req.unit != null && phaseKey() !== "move") UI.done.add(S.req.unit);
   S.req = null; S.decl = null; S.pv = null; S.fire = null; S.phys = null; ask(""); redraw();
-  if (SAVE.setup) SAVE.events.push({ answer });
   const r = await api("play_answer", { seq, answer });
-  if (r.error) { toast(r.error); if (SAVE.setup) SAVE.events.pop(); } else saveSoon();
+  if (r.error) toast(r.error); else saveSoon();
   loop();
 }
 async function loop() {
@@ -1055,11 +1060,17 @@ async function loop() {
 // each other forever.
 const FP = { mine: new Map(), theirs: new Map() };
 const hash32 = (str) => { let h = 5381; for (let i = 0; i < str.length; i++) h = (((h << 5) + h) + str.charCodeAt(i)) | 0; return h >>> 0; };
+// The question number the two machines compare is the GAME's own count: a page that came back (resumed from its save) numbers its questions from 1
+// again, so the number of questions already answered before it came back is added (S.seqBase, set by startOnline)
+const gseq = () => S.seq + (S.seqBase || 0);
 function syncCheck(r) {
-  const mine = { seq: S.seq, fp: hash32(JSON.stringify([r.kind, r.unit, r.candidates, r.units])), kind: r.kind, unit: r.unit === undefined ? null : r.unit, log: (r.log || []).length };
-  FP.mine.set(S.seq, mine);
+  // the first question a page that came back is asked is built from the replayed save, and carries more of the state than the same question did live: it is
+  // not compared (the next one is; the online return check shows both battles still end the same)
+  if (S.fpSkipFirst) { S.fpSkipFirst = false; return; }
+  const mine = { seq: gseq(), fp: hash32(JSON.stringify([r.kind, r.unit, r.candidates, r.units])), kind: r.kind, unit: r.unit === undefined ? null : r.unit, log: (r.log || []).length };
+  FP.mine.set(gseq(), mine);
   ONL.peer.send({ t: "fp", ...mine });
-  fpCompare(S.seq);
+  fpCompare(gseq());
 }
 function fpCompare(seq) {
   const a = FP.mine.get(seq), b = FP.theirs.get(seq);
@@ -1092,8 +1103,8 @@ async function remoteLoop(seq) {
     if (S.over) return;
     REMOTE_APPLY = true;
     try {
-      if (ev.q !== undefined) { await api("play_query", { query: ev.q }); continue; }
-      if (ev.a !== undefined) { if (SAVE.setup) SAVE.events.push({ answer: ev.a }); S.req = null; await api("play_answer", { seq, answer: ev.a }); saveSoon(); break; }
+      if (ev.q !== undefined) { await api("play_query", { query: ev.q }); S.recvApplied = (S.recvApplied || 0) + 1; continue; }
+      if (ev.a !== undefined) { if (SAVE.setup) SAVE.events.push({ answer: ev.a }); S.req = null; await api("play_answer", { seq, answer: ev.a }); S.recvApplied = (S.recvApplied || 0) + 1; saveSoon(); break; }
     } finally { REMOTE_APPLY = false; }
   }
 }
@@ -1110,6 +1121,9 @@ function take(r) {
     SAVE.events.push({ post: { kind: r.kind, unit: r.unit === undefined ? null : r.unit } }); saveSoon();
   }
   S.req = rem ? null : r; S.units = r.units;
+  // A TEAM THAT LOST EVERY UNIT in a game that goes on (Daniel, 2026-12-02): the engine plays on until fewer than two teams stand; this person is told once
+  // and can keep watching or leave (a game with one person and bots ends for them with "Battle over", so this is for games with several people)
+  if (!S.over && S.myTeam && !S.outShown) { const mine = S.units.filter((u) => u.team === S.myTeam); if (mine.length && mine.every((u) => u.destroyed)) { S.outShown = true; showCard('<b>Your team is out</b><div class="msg">Every unit of your team has been destroyed. The battle goes on without you: you can keep watching, or leave.</div><div class="row"><button class="sm" data-act="lab">Leave</button></div>'); } }
   if (r.kind !== "target" && r.kind !== "declaration") S.script = null;   // a plan never reaches past its own unit's fire questions
   for (const u of S.units) { // first sight of a unit: its full armour, structure and slot names (for the bars and the criticals tab)
     if (!S.maxLoc[u.id]) S.maxLoc[u.id] = JSON.parse(JSON.stringify(u.locs || {}));
@@ -1972,7 +1986,10 @@ function act(t, kind, info = {}) {
     case "t3": { const k2 = d.k; if (k2 === "bevel") setPref("t_bevel", t3get().bevel ? "0" : "1"); else setPref("t_" + k2, String(t3next(k2))); MV.setting(t3get()); break; }
     case "view3d": { UI.menu = false; const want = MV.mode === "3d" ? "top" : "3d";
       MV.setMode(want, t3get()).then((got) => { setPref("view", got); if (want === "3d" && got !== "3d") showCard("<b>The tabletop view needs WebGL</b><div class=\"msg\">This browser or device could not start it, so the flat map stays.</div>"); redraw(); refocus(); }); return; }
-    case "lab": location.href = "index.html"; return;
+    case "lab":
+      // an online game: the connection lives in the lobby tab, so the way to it is to switch to that tab; this page stays and goes on
+      if (ONL && !S.over) { try { window.opener.focus(); } catch (e) { /* no opener */ } UI.menu = false; drawMenu(); showCard('<b>The game goes on here</b><div class="msg">An online game is not left from this page. Switch to the lobby tab to reach the Lab; this page stays open, and the lobby can bring it back if it is closed.</div>'); return; }
+      location.href = "index.html"; return;
     case "save-file": UI.menu = false; drawMenu(); saveToFile(); return;
     case "online-info": return;
     case "online-log": onlineLogDownload(); return;
@@ -2339,6 +2356,7 @@ async function boot() {
     if (resume) {
       // RESUME BATTLE: the saved game (this browser's, or a file the Lab opened), played back to where it stopped
       let f = null; try { f = JSON.parse(localStorage.getItem(resume === "try" ? "bm_try" : SAVE_KEY) || "null"); } catch (e) { f = null; }
+      if (f && f.online) { setPhase("online game"); ask('<h3>An online game</h3><div class="msg">This game was played against another person. It can only be taken up again from the lobby: open the Lab\'s Units tab on the device that holds the connection and press Return to game.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
       if (!f || !f.combatlab_game || !f.orders) { setPhase("no saved game"); ask('<h3>No saved game</h3><div class="msg">This browser holds no game to resume.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
       setup = f.setup; seed = f.seed; orders = f.orders; S.setup = setup; savedFile = f; sim = f.sim || 1;   // the seed stays text: a battle's seed passes JavaScript's exact-integer limit
       setPhase("Resuming the battle...");
@@ -2358,21 +2376,36 @@ async function boot() {
       if (orders) { while (SAVE.events.length && SAVE.events[SAVE.events.length - 1].query) SAVE.events.pop(); if (SAVE.events.length && SAVE.events[SAVE.events.length - 1].post) SAVE.events.pop(); SAVE.marks = SAVE.marks.filter((m) => m.at < SAVE.events.length); }   // as the engine does: the waiting question comes again
     }
   }
-  if (!GAME) { setPhase("No game"); ask('<h3>No game</h3><div class="msg">Start one from the Lab (set a team to Human, then Play).</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); } else { loop(); }
+  if (!GAME) { setPhase("No game"); ask('<h3>No game</h3><div class="msg">Start one from the Lab (set a team to Human, then Play).</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); } else {
+    loop();
+    // an abandoned game that came back by itself (the Lab's automatic resume): said once, with a way to the main menu
+    if (qs.get("back")) { history.replaceState(null, "", location.pathname + "?resume=1"); showCard('<b>Welcome back</b><div class="msg">Your game was left unfinished and has been picked up where it stopped. Close this to keep playing, or go to the main menu.</div><div class="row"><button class="sm" data-act="lab">Main menu</button></div>'); }
+  }
 }
 function onlineBoot() {
   if (!ONL) { setPhase("No online game"); ask('<h3>No online game</h3><div class="msg">An online game is started from the Combat Lab\'s Units tab (Play online) and this page must stay open beside that tab: it keeps the connection.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
   setPhase("Online: waiting for both players to press Ready");
   ask(`<h3>Online game</h3><div class="msg">Waiting for you and <b>${esc(ONL.peerName || "the other player")}</b> to press Ready in the Combat Lab tab. Keep that tab open: it holds the connection.</div>`);
   ONL.peer.on((m) => { if (m.t === "fp") { FP.theirs.set(m.seq, m); fpCompare(m.seq); return; } if (m.t === "state") { drawMenu(); if (!S.over && GAME) setPhase(S.phaseText.replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); } });
-  window.startOnline = async (setup, seed, myTeam) => {
-    S.setup = setup; S.myTeam = myTeam; setPhase("Starting the battle...");
-    const r = await api("play_start", { setup, seed });
+  window.startOnline = async (setup, seed, myTeam, slot, resume) => {
+    S.setup = setup; S.myTeam = myTeam; setPhase(resume ? "Returning to the battle..." : "Starting the battle...");
+    let f = null;
+    if (resume) {
+      // THE GAME PAGE CAME BACK: the first one was closed or left; the game is played again from this browser's save up to where it stopped, and
+      // the connection (held by the lobby tab) is told how many of the other player's events were applied, so the rest are sent again
+      try { f = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { f = null; }
+      if (!f || !f.online || !f.orders || String(f.seed) !== String(seed)) { setPhase("could not return"); ask('<h3>Could not return</h3><div class="msg">This browser holds no saved copy of this online game. The game cannot be taken up here.</div>'); return; }
+      S.recvApplied = f.online.recv || 0; ONL.peer.rewindTo(S.recvApplied);
+    }
+    const r = await api("play_start", resume ? { setup, seed, resume: f.orders } : { setup, seed });
     if (r.error) { setPhase("could not start"); ask(`<div class="err">${esc(r.error)}</div>`); return; }
     GAME = r.game; COLOURS = r.colours || {};
-    SAVE.setup = setup; SAVE.seed = r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name); SAVE.events = [];
+    SAVE.setup = setup; SAVE.seed = r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name); SAVE.events = resume ? f.orders.events.slice() : [];
+    if (resume) { SAVE.marks = (f.marks || []).slice(); while (SAVE.events.length && SAVE.events[SAVE.events.length - 1].query) SAVE.events.pop(); if (SAVE.events.length && SAVE.events[SAVE.events.length - 1].post) SAVE.events.pop(); SAVE.marks = SAVE.marks.filter((m) => m.at < SAVE.events.length); S.seqBase = SAVE.events.filter((e) => e.post).length; S.fpSkipFirst = true; }
     loop();
   };
+  // an online game is not left by accident: the browser asks before this page closes or goes elsewhere (the lobby tab can bring a closed page back, but the other player waits)
+  addEventListener("beforeunload", (e) => { if (!S.over && GAME) { e.preventDefault(); e.returnValue = ""; } });
 }
 chrome();
 boot();

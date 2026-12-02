@@ -116,6 +116,17 @@ const { chromium } = require('playwright');
     await p.fill("#ub-name", "");
     await p.click("#picker-close");
     check("Done closes the picker", !(await p.isVisible("#picker")));
+    // the picker sits above the team it adds to, as wide as that team's panel (Daniel, 2026-12-02)
+    for (const ti of [0, 1]) {
+      await p.click(`#tadd-${ti}`);
+      const fit = await p.evaluate((i) => { const pk = document.getElementById("picker"), col = document.getElementById("teams").children[i], panel = col.querySelector(".win.team");
+        return { inCol: pk.parentElement === col && col.firstElementChild === pk, dw: Math.abs(pk.getBoundingClientRect().width - panel.getBoundingClientRect().width) }; }, ti);
+      check(`the picker for team ${ti + 1} sits at the top of its column, as wide as the team panel`, fit.inCol && fit.dw < 3, JSON.stringify(fit));
+      await p.click("#picker-close");
+    }
+    // the title bar: Menu at the left, the lockup (words and logo) at the right
+    const tb = await p.evaluate(() => { const m = document.getElementById("menu-btn").getBoundingClientRect(), l = document.querySelector(".lockup").getBoundingClientRect(), w = innerWidth; return { menuLeft: m.left < 40, lockRight: l.right > w - 40, words: [...document.querySelectorAll(".words > *")].map((e) => e.textContent).join(" ") }; });
+    check("Menu at the far left, the logo and BattleROM / Research. / Observe. / Meddle. at the right", tb.menuLeft && tb.lockRight && tb.words === "BattleROM Research. Observe. Meddle.", JSON.stringify(tb));
 
     // Map preview, Options search
     await p.click("#tab-map");
@@ -273,6 +284,17 @@ const { chromium } = require('playwright');
     await p.click("#viewer-close");
     check("Back closes the Viewer", !(await p.isVisible("#page-replay")));
     await ctx.close();
+    // a phone: the Map tab's spare slot is "Preview map" and it opens the chosen map as a sheet
+    const mctx = await b.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
+    const mp = await mctx.newPage();
+    await mp.goto(url); await mp.waitForFunction(() => window.LAB_WASM && document.getElementById("status").textContent === "Ready", null, { timeout: 120000 });
+    await mp.click("#tab-map"); await mp.waitForTimeout(400);
+    check("on a phone's Map tab the spare slot reads Preview map", (await mp.textContent("#ready-btn .l")) === "Preview map" && await mp.isVisible("#ready-btn"));
+    await mp.click("#ready-btn"); await mp.waitForTimeout(500);
+    check("Preview map opens the chosen map as a sheet", await mp.evaluate(() => document.getElementById("chosen-box").classList.contains("open")));
+    await mp.click("#map-peek-close"); await mp.click("#tab-units"); await mp.waitForTimeout(300);
+    check("on the Units tab the spare slot is empty again", !(await mp.isVisible("#ready-btn")));
+    await mctx.close();
     // AN ABANDONED GAME COMES BACK BY ITSELF (Daniel, 2026-12-02): a game kept in the browser, a fresh visit -> straight back into it; asking for the Lab again in that tab stays
     const rctx = await b.newContext({ viewport: { width: 800, height: 700 } });
     await rctx.addInitScript(() => { try { if (!localStorage.getItem("bm_seeded")) { localStorage.setItem("bm_seeded", "1"); localStorage.setItem("bm_save", "{}"); } } catch (e) { /* no storage */ } });

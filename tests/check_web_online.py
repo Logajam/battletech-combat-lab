@@ -126,13 +126,29 @@ const AUTO = `(() => {
   }
 
   // ---- Ready on both sides (each click opens the play page), then the game
-  const [pa] = await Promise.all([A.ctx.waitForEvent("page"), A.p.click("#ready-btn")]);
+  let [pa] = await Promise.all([A.ctx.waitForEvent("page"), A.p.click("#ready-btn")]);
   const [pb] = await Promise.all([B.ctx.waitForEvent("page"), B.p.click("#ready-btn")]);
   for (const [p, n] of [[pa, "Dana"], [pb, "Sam"]]) p.on("pageerror", (e) => errs.push(n + " play: " + e));
   for (const p of [pa, pb]) await p.waitForFunction(() => typeof window.startOnline === "function", null, { timeout: 60000 });
   for (const p of [pa, pb]) await p.waitForFunction(() => window.__bm && window.__bm.setup, null, { timeout: 60000 });
   console.log("STARTED");
   for (const p of [pa, pb]) await p.evaluate(AUTO);
+  // ---- the game page is closed by accident in the middle of the battle: the lobby brings it back, the battle goes on and ends the same
+  // (Daniel, 2026-12-02: "returning to an online match should be more robust; I can escape too easily and can't get back")
+  await pa.waitForFunction(() => window.__bm.seq >= 12 || window.__bm.over, null, { timeout: 120000 });
+  const seqAtClose = await pa.evaluate(() => window.__bm.seq);
+  await sleep(600);
+  await pa.close();
+  await A.p.waitForFunction(() => document.querySelector("#ready-btn .l").textContent === "Return to game" && !document.getElementById("ready-btn").disabled, null, { timeout: 20000 })
+    .catch(async () => { console.log("DANA LOBBY " + JSON.stringify(await A.p.evaluate(() => ({ t: document.querySelector("#ready-btn .l").textContent, started: window.__online.started, st: document.getElementById("online-status").textContent })))); throw new Error("the lobby never offered Return to game"); });
+  console.log("DANA'S GAME PAGE CLOSED AT QUESTION " + seqAtClose + "; the lobby offers Return to game");
+  const [pa2] = await Promise.all([A.ctx.waitForEvent("page"), A.p.click("#ready-btn")]);
+  pa2.on("pageerror", (e) => errs.push("Dana play (returned): " + e));
+  await pa2.waitForFunction(() => window.__bm && window.__bm.units && window.__bm.units.length && typeof window.__bm.seq === "number", null, { timeout: 60000 })
+    .catch(async () => { console.log("DANA RETURN STUCK " + JSON.stringify(await pa2.evaluate(() => ({ phase: window.__bm && window.__bm.phaseText, ask: (document.getElementById("ask") || {}).innerText, seq: window.__bm && window.__bm.seq })))); console.log("DANA SAVE EVENTS " + JSON.stringify(await A.p.evaluate(() => { try { const g = JSON.parse(localStorage.getItem("bm_save") || "null"); return g && g.orders.events.slice(0, 16); } catch (e) { return String(e); } }))); throw new Error("the returned page never loaded the game"); });
+  console.log("DANA RETURNED, SEQ " + await pa2.evaluate(() => window.__bm.seq));
+  pa = pa2;
+  await pa.evaluate(AUTO);
   const dump = async () => { for (const [p, n] of [[pa, "Dana"], [pb, "Sam"]]) console.log(n + " STUCK " + JSON.stringify(await p.evaluate(() => ({ seq: __bm.seq, req: __bm.req && __bm.req.kind, phase: __bm.phaseText, log: __bm.log.length, last: __bm.log.slice(-2), asked: window.__asked.length, state: window.opener && window.opener.__online.peer.state, q: window.opener.__online.peer.gameQ.length, got: window.opener.__online.peer.gotGame, sent: window.opener.__online.peer.outbox.length })))); };
   await Promise.all([pa, pb].map((p) => p.waitForFunction(() => window.__bm.over, null, { timeout: 420000, polling: 500 }))).catch(async (e) => { await dump(); throw e; });
   const ends = [];
