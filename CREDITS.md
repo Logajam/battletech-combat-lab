@@ -91,3 +91,7 @@ is viewed (SIL Open Font License); they are not part of the download.
 **three.js** (MIT, Copyright 2010-2021 three.js authors, <https://threejs.org>): `engine/lab/web/three.min.js`, release r128, unchanged,
 with its own licence notice in the file's first lines. It draws the 3D tabletop view of the map (`tabletop.js`) and is downloaded by the
 play page only when that view is asked for. It is JavaScript the page loads, not a Rust library, so it is not in `THIRD_PARTY_LICENSES.txt`.
+
+**MekBay** (GPL-3.0-or-later, the MegaMek Team, <https://github.com/MegaMek/mekbay>) and **Mordel.Net** (<https://www.mordel.net>, whose owner published a REST API for other programs): the Combat Lab page can load a player's own custom units from them (`engine/lab/web/custom_units.js`). Mordel's is its documented API. For MekBay, its author blessed the idea but could not help, so the connection (its WebSocket messages, how a design is packed and checked) was worked out by reading MekBay's public source (branch `next`); no MekBay code is copied. The player's own key or user id is typed into the page, kept in that browser only and sent only to that site. Not affiliated with either project.
+
+`engine/lab/web/mekbay_units.json` (made by `tools/make_mekbay_units.py`) copies only facts from MekBay's public unit catalog (MegaMek's unit data, <https://next.mekbay.com/online-assets/generated/>): each 'Mech's catalog UUID, name and weight, so a saved MekBay force can be read. No unit file is copied.

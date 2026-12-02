@@ -257,10 +257,11 @@
       <p class="note"><b>From this device:</b> <button class="btn" id="cu-files">Pick .mtf files&hellip;</button> (works on a phone too).</p>
       <p class="note"><b>From Mordel.Net:</b> paste your own API key (Mordel.Net: your profile, then API Key). It is kept in this browser only and sent only to mordel.net. It also unlocks your private units.</p>
       <div class="filters">
-        <label for="cu-key">Key <input type="password" id="cu-key" placeholder="mn_..." autocomplete="off" spellcheck="false"></label>
-        <label for="cu-scope">Units <select id="cu-scope"><option value="mine">Mine</option><option value="all">All Mordel.Net mechs</option></select></label>
+        <label for="cu-key"><span id="cu-keylabel">Key</span> <input type="password" id="cu-key" placeholder="mn_..." autocomplete="off" spellcheck="false"></label>
+        <label for="cu-scope">Units <select id="cu-scope"><option value="mine">Mine</option><option value="all">All Mordel.Net mechs</option><option value="mekbay">MekBay: my custom units</option><option value="mekbay-forces">MekBay: my saved forces</option></select></label>
         <button class="btn" id="cu-load">Load list</button> <button class="btn" id="cu-refresh">Refresh list</button> <button class="btn" id="cu-forget">Forget key</button>
       </div>
+      <p class="note" id="cu-mbwarn" hidden><b>MekBay:</b> MekBay has no sign-in for other programs, so your MekBay user id works like a password for your MekBay account (units and saved forces). It is kept in this browser only and sent only to mekbay.com. Close your MekBay tab first, and use the experimental next.mekbay.com for now: custom units are not on the main site yet. Vehicles and ProtoMechs are left out.</p>
       <div class="filters">
         <label for="cu-search">Name <input type="search" id="cu-search" placeholder="e.g. drudge"></label>
         <label for="cu-tons">Tons <input type="number" id="cu-tons" min="10" max="200" step="5" style="width:4em"></label>
