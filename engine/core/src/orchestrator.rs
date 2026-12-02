@@ -26,6 +26,10 @@ pub trait BotSet {
     fn choose_foe(&mut self, b: &mut Battle, mover: UnitId) -> Option<UnitId>;
     /// bots.choose_target: the one enemy a unit fires at in the Ranged phase
     fn choose_target(&mut self, b: &mut Battle, attacker: UnitId) -> Option<UnitId>;
+    /// A person's shot at a hex (hex_fire.rs); see `RangedBot::hex_shot`.
+    fn hex_shot(&mut self, _b: &mut Battle, _attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
+        None
+    }
     /// A person's further targets after the primary (split fire, p.64): None = not asked (a bot); see `RangedBot::next_secondary`.
     fn next_secondary(&mut self, _b: &mut Battle, _attacker: UnitId, _primary: UnitId, _done: &[UnitId]) -> Option<Option<UnitId>> {
         None
@@ -66,6 +70,16 @@ pub trait BotSet {
     /// BattleROM: a unit is about to move (before it stands up, before MASC / a supercharger is rolled): a person's
     /// controller records the switches it sets here (player_choices.rs). Default: nothing.
     fn before_move(&mut self, _b: &mut Battle, _mover: UnitId) {}
+    /// BattleROM: does a PERSON decide this unit's MASC / supercharger use together with its destination (the roll then comes after the
+    /// choice, `take_boost_failures`), instead of the stub's policy before the move (`resolve_movement_boosters`)? Default: no (every bot).
+    fn person_boosts(&mut self, _b: &mut Battle, _mover: UnitId) -> bool {
+        false
+    }
+    /// The MASC / supercharger rolls a person's chosen move already made (`person_boosts`): the systems that failed, for the damage at the
+    /// end of the move. Default: none.
+    fn take_boost_failures(&mut self, _mover: UnitId) -> Vec<&'static str> {
+        Vec::new()
+    }
     /// BattleROM: may a prone unit that can stand try to? A person may leave it prone. Default: yes (the engine always tried).
     /// Does the MechWarrior eject this Movement Phase instead of moving (TO:AR p.164-165)? Only a person is asked (their movement
     /// answer); bots never eject. Not a bot decision for the bridge.
@@ -145,6 +159,9 @@ impl RangedBot for RangedAdapter<'_, '_> {
     }
     fn next_secondary(&mut self, b: &mut Battle, attacker: UnitId, primary: UnitId, done: &[UnitId]) -> Option<Option<UnitId>> {
         self.bots.next_secondary(b, attacker, primary, done)
+    }
+    fn hex_shot(&mut self, b: &mut Battle, attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
+        self.bots.hex_shot(b, attacker)
     }
     fn step_done(&mut self, b: &mut Battle, label: &str) {
         (self.marks)(b, self.turn, label);
@@ -527,12 +544,15 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
             return;
         }
         standup_mp = Some(remaining);
-    } else {
+    } else if !bots.person_boosts(b, mover) {
         booster_failures = equip::resolve_movement_boosters(b, mover);
     }
-    let (walk, run, jump) = move_budget(b, mover);
     let entry_edge: Option<Vec<String>> = if b.units[mover].hex.is_none() { b.units[mover].home_edge.clone() } else { None };
     let (pick, why, gate) = bots.choose_movement(b, mover, other, moves_first, standup_mp, entry_edge.as_deref());
+    // a person's MASC / supercharger rolls were made inside that choice (after the destination was picked, so only what the move needs)
+    booster_failures.extend(bots.take_boost_failures(mover));
+    // (the Running MP follows the systems that worked: the budget the move is logged and the mid-move re-ask use)
+    let (walk, run, jump) = move_budget(b, mover);
     if pick.is_none() && entry_edge.is_some() {
         b.units[mover].destroyed = true;
         b.units[mover].cause_of_death = Some("Could Not Enter Battlefield".into());
@@ -1323,6 +1343,8 @@ pub fn start_battle(b: &mut Battle, max_turns: i64, marks: Marks) -> Play {
 pub fn start_battle_with(b: &mut Battle, max_turns: i64, marks: Marks, deploy: DeployHook) -> Play {
     b.limbs_on_ground.clear();
     b.smoky.clear();
+    b.fires.clear();
+    b.minefields.clear();
     crate::ammo::narc_homing_for_force(b);
     crate::c3::check_networks(b);
     if b.cfg.has("DEPLOY_ZONES") {

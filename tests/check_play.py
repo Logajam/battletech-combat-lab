@@ -234,6 +234,8 @@ def kit_game(lab, kinds):
             if "restart chosen" in line: kinds.add("power_log_restart")
             if "EJECTS (TO:AR" in line: kinds.add("eject_log")
             if "abandoned - out of the battle" in line: kinds.add("eject_out")
+        if k == "movement" and r.get("boost", {}).get("systems"):
+            kinds.add("boost_offered")   # MASC / supercharger are chosen with the destination now (2026-12-02), not asked up front
         after_stand(r, k, kinds, pending)
         if k == "deploy":
             ans = {"hex": r["hexes"][0], "facing": "N"}
@@ -324,7 +326,7 @@ def main():
         check(ans1 == ans2 and end["winner"] == end2["winner"] and end["turns"] == end2["turns"], "the same seed and answers give the same battle", failures)
         kk = set()
         end3 = kit_game(lab, kk)
-        check({"boost", "declaration", "end_phase", "spot"} <= kk, f"a game with MASC, TAG, coolant pods and AMS on the person's side: questions {sorted(kk)}", failures)
+        check({"boost_offered", "declaration", "end_phase", "spot"} <= kk, f"a game with MASC, TAG, coolant pods and AMS on the person's side: questions {sorted(kk)}", failures)
         check(end3["winner"] in ("Red", "Blue", "Draw"), f"... and it ends: {end3['winner']} after {end3['turns']} turns", failures)
         sp = sorted(x for x in kk if x.startswith("stand_plan"))
         ej = sorted(x for x in kk if x.startswith("eject"))

@@ -45,10 +45,16 @@ pub fn snapshot_preexisting_damage(m: &mut Mech) {
     m.preexisting_damage_snapshot = snap;
 }
 
+/// Armor points that count toward the 20-damage piloting roll: only whole points (Core p.201, "only full armor pips removed count"),
+/// so a half-damaged point of hardened armor still stands.
+fn full_points(n: Num) -> Num {
+    match n { Num::I(i) => Num::I(i), Num::F(f) => Num::I(f.ceil() as i64) }
+}
+
 pub fn snapshot_pre_attack_phase(m: &mut Mech) {
     let mut total = Num::I(0);
     for v in m.locations.values() {
-        total = total + v.armor + v.rear_armor.unwrap_or(Num::I(0)) + v.structure;
+        total = total + full_points(v.armor) + full_points(v.rear_armor.unwrap_or(Num::I(0))) + v.structure;
     }
     let mut snap = crate::fasthash::IndexMap::default();
     snap.insert("total_armor_structure".to_string(), total.to_json());
@@ -159,7 +165,7 @@ pub fn resolve_fall(b: &mut Battle, u: UnitId, cause: &str, levels: i64, side: O
         let loc_roll = b.roll_2d6();
         let loc = resolve_hit_location(b, u, loc_roll, &side);
         b.log(format!("  Fall cluster ({} dmg): rolled {} -> {}", cluster, loc_roll, loc));
-        apply_damage(b, u, &loc, Num::I(cluster), if side == "rear" { "rear_armor" } else { "armor" }, DamageType::Physical);
+        apply_damage(b, u, &loc, Num::I(cluster), if side == "rear" { "rear_armor" } else { "armor" }, DamageType::Impact);
         remaining -= cluster;
         if b.is_destroyed(u) {
             return;
@@ -484,7 +490,7 @@ pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(S
 
     let mut current_total = Num::I(0);
     for v in b.units[u].locations.values() {
-        current_total = current_total + v.armor + v.rear_armor.unwrap_or(Num::I(0)) + v.structure;
+        current_total = current_total + full_points(v.armor) + full_points(v.rear_armor.unwrap_or(Num::I(0))) + v.structure;
     }
     let damage_this_phase = Num::from_json(&snap["total_armor_structure"]) - current_total;
     if damage_this_phase >= Num::I(20) {

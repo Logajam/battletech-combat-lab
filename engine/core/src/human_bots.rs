@@ -63,6 +63,15 @@ pub trait Controller {
     fn before_move(&mut self, _b: &mut Battle, _mover: UnitId) -> Option<String> {
         None
     }
+    /// Does this controller choose MASC / supercharger use together with the destination (the play page does; `Screen`)? A controller that
+    /// says no leaves the stub's policy, which never uses them for a person's unit.
+    fn decides_boost(&self) -> bool {
+        false
+    }
+    /// The MASC / supercharger rolls this controller made while choosing the move (the systems that failed); cleared by the call.
+    fn take_boost_failures(&mut self, _mover: UnitId) -> Vec<&'static str> {
+        Vec::new()
+    }
     /// Does the MechWarrior eject this Movement Phase (TO:AR p.164)?
     fn eject(&mut self, _b: &mut Battle, _mover: UnitId) -> bool {
         false
@@ -85,6 +94,10 @@ pub trait Controller {
     }
     /// The Heat Phase is about to start for this unit.
     fn end_phase(&mut self, _b: &mut Battle, _u: UnitId, _weapon_heat: i64) -> Option<String> {
+        None
+    }
+    /// A shot at a hex before the unit target (hex_fire.rs): None = none (more).
+    fn hex_shot(&mut self, _b: &mut Battle, _attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
         None
     }
     /// TAG designation: None = does not designate.
@@ -151,6 +164,13 @@ impl<C: Controller> BotSet for HumanBots<C> {
         let target = self.ctl.target(b, attacker, &mut self.inner);
         self.log.push(Decision::Target { unit: attacker, target });
         target
+    }
+
+    fn hex_shot(&mut self, b: &mut Battle, attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
+        if !self.is_h(b, attacker, "fire") {
+            return None;
+        }
+        self.ctl.hex_shot(b, attacker)
     }
 
     fn next_secondary(&mut self, b: &mut Battle, attacker: UnitId, primary: UnitId, done: &[UnitId]) -> Option<Option<UnitId>> {
@@ -259,6 +279,14 @@ impl<C: Controller> BotSet for HumanBots<C> {
                 self.log.push(Decision::Choice { unit: mover, kind: "before_move", answer: a });
             }
         }
+    }
+
+    fn person_boosts(&mut self, b: &mut Battle, mover: UnitId) -> bool {
+        self.is_h(b, mover, "move") && self.ctl.decides_boost()
+    }
+
+    fn take_boost_failures(&mut self, mover: UnitId) -> Vec<&'static str> {
+        self.ctl.take_boost_failures(mover)
     }
 
     fn wants_stand_up(&mut self, b: &mut Battle, mover: UnitId) -> bool {

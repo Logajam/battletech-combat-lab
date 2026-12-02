@@ -77,8 +77,8 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Falcon FLC-5P takes 3 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 8 -> Left Torso
-3 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (3 -> 0 remaining).
+3 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (3 -> 0 remaining).
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 5.
   Pilot stays conscious.
@@ -116,8 +116,8 @@ PSR trigger: Front Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Snow Fox 2 takes 2 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 12 -> Head
-2 damage (PHYSICAL) incoming to Head (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (7 -> 5 remaining).
+2 damage (IMPACT) incoming to Head (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (7 -> 5 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
   [Heat] Red: 0 + movement 2 + weapons 9 + engine 0 - sinks 12 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
@@ -177,8 +177,8 @@ PSR trigger: Rear Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Snow Fox 2 takes 2 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 7 -> Center Torso
-2 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (6 -> 5/6 remaining).
+2 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (6 -> 5/6 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
   Critical hit pool at Center Torso:

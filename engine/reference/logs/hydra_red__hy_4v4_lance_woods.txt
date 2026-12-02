@@ -200,8 +200,8 @@ PSR trigger: Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Hunchback HBK-4G takes 5 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (24 -> 19 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (24 -> 19 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
   [Heat] Red 1: 1 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 1 + weapons 13 + engine 0 - sinks 13 -> 1
@@ -713,8 +713,8 @@ Attack Phase PSR: needs 10 (Piloting 5 + +5). Rolled 7.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 5 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 11 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (14 -> 9 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Heat] Red 1: 0 + movement 1 + weapons 19 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 2 + weapons 14 + engine 0 - sinks 13 -> 3
@@ -738,8 +738,8 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 6.
   Failed to stand.
 FALL (failed to stand): Hunchback HBK-4G takes 5 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (17 -> 12 remaining).
+5 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (17 -> 12 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Blue 2: still prone at 0414.
@@ -750,8 +750,8 @@ Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   Failed - falls.
 FALL (failed water PSR at 0816): Jenner JR7-D takes 2 falling damage (halved: water, p.115) (1D6 4: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 4 -> Right Arm
-2 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (4 -> 2 remaining).
+2 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (4 -> 2 remaining).
     Hull breach check, Right Arm under water: rolled 2 - BREACHED (2-4, p.127).
     Red 4's Right Arm floods - its components stop working (p.127).
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).
@@ -834,9 +834,9 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 5.
   Failed to stand.
 FALL (failed to stand): Hunchback HBK-4G takes 5 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (rear_armor).
+5 damage (IMPACT) incoming to Left Leg (rear_armor).
   Left Leg already destroyed - damage transfers to Left Torso.
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (12 -> 7/12 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (12 -> 7/12 remaining).
   Check for possible critical. Roll a 11.
     2 critical hit(s).
   Critical hit pool at Left Torso:
@@ -1004,8 +1004,8 @@ Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 
   Failed - falls.
 FALL (failed Movement Phase PSR (jump)): Jenner JR7-D takes 4 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 7 -> Center Torso
-4 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (11 -> 7/11 remaining).
+4 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (11 -> 7/11 remaining).
   Check for possible critical. Roll a 10.
     2 critical hit(s).
   Critical hit pool at Center Torso:
@@ -1087,9 +1087,9 @@ Stand attempt 1: needs 10 (Piloting 5 + +5, incl. -1 for standing). Rolled 7.
   Failed to stand.
 FALL (failed to stand): Jenner JR7-D takes 4 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 9 -> Left Leg
-4 damage (PHYSICAL) incoming to Left Leg (armor).
+4 damage (IMPACT) incoming to Left Leg (armor).
   Left Leg already destroyed - damage transfers to Left Torso.
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (7 -> 3/8 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (7 -> 3/8 remaining).
   Check for possible critical. Roll a 11.
     2 critical hit(s).
   Critical hit pool at Left Torso:
@@ -1146,8 +1146,8 @@ Stand attempt 1: needs 10 (Piloting 5 + +5, incl. -1 for standing). Rolled 2.
   Failed to stand.
 FALL (failed to stand): Jenner JR7-D takes 4 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 6 -> Right Torso
-4 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (8 -> 4 remaining).
+4 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (8 -> 4 remaining).
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Red 4: still prone at 0810.
@@ -1200,8 +1200,8 @@ Stand attempt 1: needs 10 (Piloting 5 + +5, incl. -1 for standing). Rolled 6.
   Failed to stand.
 FALL (failed to stand): Jenner JR7-D takes 4 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 5 -> Right Leg
-4 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (6 -> 2 remaining).
+4 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (6 -> 2 remaining).
   Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (2/6).
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Red 4: still prone at 0810.
@@ -1252,8 +1252,8 @@ Stand attempt 1: needs 10 (Piloting 5 + +5, incl. -1 for standing). Rolled 8.
   Failed to stand.
 FALL (failed to stand): Jenner JR7-D takes 4 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 5 -> Right Leg
-4 damage (PHYSICAL) incoming to Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (2 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/8 remaining).
+4 damage (IMPACT) incoming to Right Leg (rear_armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (2 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/8 remaining).
   Check for possible critical. Roll a 12.
     Roll of 12: Right Leg blown off / destroyed!
     Hip specifically destroyed at Right Leg from Right Leg destruction.
@@ -1898,11 +1898,11 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Griffin GRF-1N takes 6 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (14 -> 9 remaining).
+5 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   Fall cluster (1 dmg): rolled 3 -> Right Arm
-1 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (12 -> 11 remaining).
+1 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (12 -> 11 remaining).
   Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
 PSR trigger: missed a kick -> +0.
 Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
@@ -2081,11 +2081,11 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Griffin GRF-1N takes 6 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (PHYSICAL) incoming to Left Torso (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at rear_armor (6 -> 1 remaining).
+5 damage (IMPACT) incoming to Left Torso (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at rear_armor (6 -> 1 remaining).
   Fall cluster (1 dmg): rolled 6 -> Right Torso
-1 damage (PHYSICAL) incoming to Right Torso (rear_armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at rear_armor (2 -> 1 remaining).
+1 damage (IMPACT) incoming to Right Torso (rear_armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at rear_armor (2 -> 1 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Heat] Red 1: 0 + movement 0 + weapons 24 + engine 0 - sinks 20 -> 4
   [Heat] Red 2: 0 + movement 0 + weapons 3 + engine 0 - sinks 13 -> 0
@@ -2306,8 +2306,8 @@ Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Griffin GRF-1N takes 6 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (7 -> 2/9 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (7 -> 2/9 remaining).
   Check for possible critical. Roll a 9.
     1 critical hit(s).
   Critical hit pool at Right Arm:
@@ -2322,8 +2322,8 @@ FALL (failed Attack Phase PSR): Griffin GRF-1N takes 6 falling damage (1D6 5: fr
     1/1 Criticals: PPC slot hit.
       Current crit slots in Right Arm: ['Shoulder', 'Upper Arm Actuator', 'Lower Arm Actuator', 'Hand Actuator', 'PPC', 'PPC', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
   Fall cluster (1 dmg): rolled 7 -> Center Torso
-1 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (8 -> 7/18 remaining).
+1 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (8 -> 7/18 remaining).
   Check for possible critical. Roll a 9.
     1 critical hit(s).
   Critical hit pool at Center Torso:

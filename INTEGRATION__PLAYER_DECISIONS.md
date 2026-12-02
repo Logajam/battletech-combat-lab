@@ -554,7 +554,7 @@ replaced by the critical-table weapon overlay (DECISION_HOMES Section 10 item 2)
 | 2 | BATTLEROM_UI 3 | Range display as MegaMek's: dashed outer line plus a translucent band just inside it | Dashed outer line only; no band | no |
 | 3 | BATTLEROM_UI 3 | Stacks shrink the sprites (a 'Mech keeps at least half the hex) | Not built: units in one hex draw on top of each other | no |
 | 4 | BATTLEROM_UI 3 | Hex card: terrain, MOVE COST, RISKS, what else is in the hex (blown-off limbs, buildings, mines, smoke) | Terrain, level, units, distance only | no |
-| 5 | BATTLEROM_UI 3 | MASC / supercharger: when both, the lower TN goes first unless the player picks | One yes / no for both; no order choice | no |
+| 5 | BATTLEROM_UI 3 | MASC / supercharger: when both, the lower TN goes first unless the player picks | BUILT 2026-12-02: chosen with the destination; a move that needs one of two lists both with their numbers in the hazard pop-up and the player picks (default: lowest number, MASC on a tie) | yes (pop-up above Commit) |
 | 6 | BATTLEROM_UI 4 | A fired weapon shows a red target on a black row | Not built (`fired = false` placeholder in `declSheet`) | yes (overlay: "fired = struck through") |
 | 7 | BATTLEROM_UI 4, NOTES 5-6 | Strike has THREE steps: Strike / Alpha Strike / ALPHA STRIKE! (everything at every target); missile-boat and machine-gun wordings ("personality"); a 3-dot step indicator | Two steps, one target, standard wording, no indicator | partly (the button's place) |
 | 8 | BATTLEROM_UI 4 | Ammunition choice per weapon remembered between turns (Daniel: "absolutely") | Bin choice is kept by the engine's player choices; NOT CHECKED that a mode (e.g. LRM indirect) carries to the next turn | no |

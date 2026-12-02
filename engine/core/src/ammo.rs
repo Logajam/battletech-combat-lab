@@ -470,7 +470,7 @@ pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
     }
     let Some(feeds) = e.feeds.as_deref() else { return Vec::new() };
     let base = e.munition.as_deref().unwrap_or("standard");
-    if !matches!(base, "standard" | "narc" | "inferno" | "homing" | "ap" | "precision" | "caseless" | "semiguided") || e.kind.as_deref().is_some_and(|k| !k.is_empty()) {
+    if !matches!(base, "standard" | "narc" | "inferno" | "homing" | "ap" | "precision" | "caseless" | "semiguided" | "ax" | "flak" | "smoke" | "inferno_iv" | "thunder") || e.kind.as_deref().is_some_and(|k| !k.is_empty()) {
         return Vec::new();
     }
     if narc_pod_damage(feeds).is_some() {
@@ -478,18 +478,25 @@ pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
     }
     if re!(r"^(CL)?LRM ?\d+$").is_match(feeds).unwrap() {
         // semi-guided LRMs are Inner Sphere (Core p.193)
-        return if feeds.starts_with("CL") { vec!["standard", "narc"] } else { vec!["standard", "narc", "semiguided"] };
+        let mut v = if feeds.starts_with("CL") { vec!["standard", "narc"] } else { vec!["standard", "narc", "semiguided"] };
+        // thunder LRMs lay minefields; a launcher under class 10 cannot (Core p.193)
+        if feeds.trim_start_matches("CL").trim_start_matches("LRM").trim().parse::<i64>().is_ok_and(|n| n >= 10) {
+            v.push("thunder");
+        }
+        return v;
     }
     if re!(r"^(CL)?SRM ?\d+$").is_match(feeds).unwrap() {
-        return vec!["standard", "narc", "inferno"];
+        // acid (AX) missiles are Inner Sphere SRM rounds (Core p.192)
+        return if feeds.starts_with("CL") { vec!["standard", "narc", "inferno"] } else { vec!["standard", "narc", "inferno", "ax"] };
     }
     if re!(r"(?i)ARROWIV").is_match(feeds).unwrap() {
-        return vec!["standard", "homing"];
+        // smoke, inferno and thunder Arrow IV rounds (Core pp.190-191)
+        return vec!["standard", "homing", "smoke", "inferno_iv", "thunder"];
     }
     // AUTOCANNON MUNITIONS (Core pp.191-192; backlog N10): armor-piercing and precision for a standard or light AC, caseless for
     // those and the rotary AC (flak and cluster only matter against airborne units / are the LB-X's own)
     if re!(r"^(Autocannon|Light Auto Cannon)/\d+$").is_match(feeds).unwrap() {
-        return vec!["standard", "ap", "precision", "caseless"];
+        return vec!["standard", "ap", "precision", "caseless", "flak"];
     }
     if re!(r"RotaryAC\d+$").is_match(feeds).unwrap() {
         return vec!["standard", "caseless"];

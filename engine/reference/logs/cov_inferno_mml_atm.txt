@@ -267,8 +267,8 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Stiletto STO-4C takes 4 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 4 -> Right Arm
-4 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (4 -> 0/6 remaining).
+4 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (4 -> 0/6 remaining).
   Right Arm destroyed with no live explosive components - no critical roll.
   Right Arm DESTROYED!
   All critical slots in Right Arm marked DESTROYED.
@@ -598,8 +598,8 @@ Attack Phase PSR 2/2: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Griffin IIC 4 takes 4 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 8 -> Left Torso
-4 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (8 -> 4 remaining).
+4 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (8 -> 4 remaining).
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
   Pilot stays conscious.
@@ -614,8 +614,8 @@ Stand attempt 1: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 2.
   Failed to stand.
 FALL (failed to stand): Griffin IIC 4 takes 4 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 5 -> Right Leg
-4 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (9 -> 5/10 remaining).
+4 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (9 -> 5/10 remaining).
   Check for possible critical. Roll a 7.
     No critical hit.
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
@@ -623,15 +623,15 @@ Stand attempt 2: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 4.
   Failed to stand.
 FALL (failed to stand): Griffin IIC 4 takes 4 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 7 -> Center Torso
-4 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (15 -> 11 remaining).
+4 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (15 -> 11 remaining).
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (2/6).
 Stand attempt 3: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 3.
   Failed to stand.
 FALL (failed to stand): Griffin IIC 4 takes 4 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 7 -> Center Torso
-4 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (11 -> 7 remaining).
+4 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (11 -> 7 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
 Stand attempt 4: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 6.
   Success - Griffin IIC 4 is standing (remaining running MP 0).
@@ -669,8 +669,8 @@ PSR trigger: kicked -> +0.
 Automatic fall this phase.
 FALL (automatic fall): Griffin IIC 4 takes 4 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 7 -> Center Torso
-4 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (2 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/12 remaining).
+4 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (2 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/12 remaining).
   Check for possible critical. Roll a 12.
     Roll of 12 on torso: rolling 3 critical hits instead of destruction.
     3 critical hit(s).
@@ -851,8 +851,8 @@ Stand attempt 1: needs 10 (Piloting 5 + +5, incl. -1 for standing). Rolled 6.
   Failed to stand.
 FALL (failed to stand): Griffin IIC 4 takes 4 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 9 -> Left Leg
-4 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (10 -> 6 remaining).
+4 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (10 -> 6 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Blue: still prone at 0214.

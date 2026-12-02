@@ -382,6 +382,45 @@ pub fn boost_multiplier(b: &mut Battle, u: UnitId, planned: bool) -> f64 {
     run_multiplier_by_boosters(live)
 }
 
+/// The working MASC / supercharger a unit has, in the order the rules list them (MASC, then supercharger).
+pub fn live_boosters(m: &Mech) -> Vec<&'static str> {
+    ["masc", "supercharger"].into_iter().filter(|k| system_live(m, k)).collect()
+}
+
+/// The Running MP with 0, 1 and 2 boosters working (Core pp.45, 204: each system alone gives 2 x Walking MP, both 2.5 x). The entries past
+/// the number of live boosters repeat the last one that exists.
+pub fn run_mp_by_boosters(m: &Mech) -> [i64; 3] {
+    let live = live_boosters(m).len();
+    [0, 1, 2].map(|n| crate::mech_state::running_mp_at(m, run_multiplier_by_boosters(n.min(live))))
+}
+
+/// How many boosters a Run of `mp` movement points needs (0, 1 or 2), given `run_mp_by_boosters`; None if even all of them fall short.
+pub fn boosters_needed(run_at: &[i64; 3], live: usize, mp: i64) -> Option<usize> {
+    (0..=live.min(2)).find(|n| mp <= run_at[*n])
+}
+
+/// The Escalating Failure number a booster needs on its next use (Core p.180): shown on the movement screen before the choice.
+pub fn booster_tn(m: &Mech, kind: &str) -> i64 {
+    escalating_avoid_tn(m.escalating_turns.get(kind).copied().unwrap_or(0) + 1)
+}
+
+/// A PERSON's movement (BattleROM): the person names the systems to use after choosing where to go, so the roll for each comes now,
+/// after the choice, not at the start of the move. Returns the systems that failed; the Running MP follows the ones that worked.
+pub fn roll_chosen_boosters(b: &mut Battle, u: UnitId, kinds: &[&'static str]) -> Vec<&'static str> {
+    let mut worked = 0;
+    let mut failed = Vec::new();
+    for kind in kinds {
+        let label = if *kind == "masc" { "MASC" } else { "Supercharger" };
+        if escalating_roll(b, u, kind, label) {
+            worked += 1;
+        } else {
+            failed.push(*kind);
+        }
+    }
+    b.units[u].run_mp_multiplier = run_multiplier_by_boosters(worked);
+    failed
+}
+
 /// Called when the mech declares its movement: rolls each working MASC / supercharger; returns the systems that failed.
 pub fn resolve_movement_boosters(b: &mut Battle, u: UnitId) -> Vec<&'static str> {
     reset_movement_boost(&mut b.units[u]);
@@ -574,4 +613,22 @@ pub fn blue_shield_end_turn(b: &mut Battle, u: UnitId) {
 /// own_attack_modifier: an active Void-Signature System adds +1 to its own mech's ranged attacks; plus Taser / TSEMP / IMP.
 pub fn own_attack_modifier(mech: &Mech) -> i64 {
     (if active_stealth(mech).contains(&"void_signature") { VOID_OWN_ATTACK_MODIFIER } else { 0 }) + crate::advanced_weapons::own_attack_modifier(mech, false)
+}
+
+#[cfg(test)]
+mod boost_tests {
+    use super::boosters_needed;
+
+    #[test]
+    fn a_run_needs_as_few_boosters_as_will_reach_it() {
+        // a Walking 5 'Mech: running 8 plain, 10 with one system, 13 with both (Core p.45: 1.5, 2, 2.5 x Walking MP, rounded up)
+        let run = [8, 10, 13];
+        assert_eq!(boosters_needed(&run, 2, 8), Some(0));
+        assert_eq!(boosters_needed(&run, 2, 9), Some(1));
+        assert_eq!(boosters_needed(&run, 2, 10), Some(1));
+        assert_eq!(boosters_needed(&run, 2, 11), Some(2));
+        assert_eq!(boosters_needed(&run, 2, 14), None);
+        // one working system: a second one is not there to count
+        assert_eq!(boosters_needed(&[8, 10, 10], 1, 11), None);
+    }
 }

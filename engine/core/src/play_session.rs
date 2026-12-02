@@ -433,7 +433,7 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
             control.borrow_mut().on_mark(b, &info);
         }
     };
-    let screen = Screen { link, history: Some(history.clone()), sent_log: 0, first: true, plan: None, stand_plan: None, prone_facing: None, drop: None, eject: None, careful: None };
+    let screen = Screen { link, history: Some(history.clone()), sent_log: 0, first: true, plan: None, stand_plan: None, prone_facing: None, drop: None, eject: None, careful: None, boost_failed: Vec::new(), boost_rolled: None };
     let mut bots = HumanBots::new(screen, human);
     bots.timeline = control.clone();
     // a person's units are placed by the person when the deployment rules place units before turn 1 (walk-on units enter during movement)
@@ -675,6 +675,10 @@ struct Screen {
     careful: Option<UnitId>,
     /// the unit whose movement answer was to eject (TO:AR p.164)
     eject: Option<UnitId>,
+    /// the MASC / supercharger rolls this person's chosen move made (`take_boost_failures`), and the unit they were made for: a move that
+    /// is asked again after a failed roll offers no second try (the systems were used this turn)
+    boost_failed: Vec<&'static str>,
+    boost_rolled: Option<UnitId>,
 }
 
 /// Everything the movement question and its queries need about one unit's possible moves.
@@ -685,9 +689,52 @@ struct MoveView {
     attacks: Vec<(Value, Pick)>,
 }
 
+/// Can this unit's person still choose to use MASC / a supercharger with this move? A standing 'Mech, a move that is not a stand-up
+/// continuation, and at least one working system (a unit that already used them this move is `Screen::boost_rolled`'s business).
+fn boost_possible(b: &Battle, u: UnitId, standup_mp: Option<i64>) -> bool {
+    standup_mp.is_none() && !b.units[u].prone && !equip::live_boosters(&b.units[u]).is_empty()
+}
+
+/// Run `f` with the unit's working MASC / supercharger counted as ON (when `on`): the movement screen prices every hex the boosters could
+/// reach, and marks the ones that need them. The unit's multiplier is put back afterwards; the real one is set by the rolls.
+fn with_boosts<T>(b: &mut Battle, u: UnitId, on: bool, f: impl FnOnce(&mut Battle) -> T) -> T {
+    if !on {
+        return f(b);
+    }
+    let saved = b.units[u].run_mp_multiplier;
+    b.units[u].run_mp_multiplier = equip::run_multiplier_by_boosters(equip::live_boosters(&b.units[u]).len());
+    let r = f(b);
+    b.units[u].run_mp_multiplier = saved;
+    r
+}
+
+/// How many boosters a move of `mode` and `mp` needs: 0 for anything but a Run beyond the plain Running MP; None when even every working
+/// booster falls short (such a hex is not offered by the search, so a None means a stale answer).
+fn boost_needs(b: &Battle, u: UnitId, mode: &str, mp: i64) -> Option<usize> {
+    if mode != "Run" {
+        return Some(0);
+    }
+    let m = &b.units[u];
+    equip::boosters_needed(&equip::run_mp_by_boosters(m), equip::live_boosters(m).len(), mp)
+}
+
+/// The systems the movement screen offers: each working one with the number its roll will need (Core p.180), and the Running MP with 0 / 1 / 2.
+fn boost_json(b: &Battle, u: UnitId) -> Value {
+    let m = &b.units[u];
+    let systems: Vec<Value> = equip::live_boosters(m)
+        .iter()
+        .map(|k| json!({"kind": k, "label": if *k == "masc" { "MASC" } else { "Supercharger" }, "tn": equip::booster_tn(m, k)}))
+        .collect();
+    json!({"systems": systems, "run": equip::run_mp_by_boosters(m)})
+}
+
 /// The unit's possible moves now (in its movement context): the reach table, the charge / death-from-above stops, and the request that
 /// shows them. Used for the unit being asked to move and, in `move_order`, for any unit that has not moved yet.
-fn move_view(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> MoveView {
+fn move_view(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, boost: bool) -> MoveView {
+    with_boosts(b, mover, boost, |b| move_view_at(b, mover, standup_mp, entry_edge, boost))
+}
+
+fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, boost: bool) -> MoveView {
     let mut notes = PathNotes::default();
     let mut states = move_options::movement_options(b, mover, standup_mp, entry_edge, true, &mut notes);
     // a unit may pass through a friend's hex but not end there (the bots exclude these hexes the same way)
@@ -710,8 +757,13 @@ fn move_view(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_edge:
         .map(|(i, _)| {
             let o = &opts[*i];
             let k = o.key();
-            json!({"hex": o.label, "facing": o.facing_compass, "mode": o.mode, "mp": o.mp_spent, "hexes": o.fc, "heat": o.move_heat, "tmm": o.tmm,
-                   "psrs": notes.psrs.get(&k).copied().unwrap_or(0), "hazard": notes.hazard.get(&k).copied().unwrap_or(0.0)})
+            let mut j = json!({"hex": o.label, "facing": o.facing_compass, "mode": o.mode, "mp": o.mp_spent, "hexes": o.fc, "heat": o.move_heat, "tmm": o.tmm,
+                   "psrs": notes.psrs.get(&k).copied().unwrap_or(0), "hazard": notes.hazard.get(&k).copied().unwrap_or(0.0)});
+            // a Run beyond the plain Running MP needs MASC / a supercharger (Core p.45): how many
+            if boost {
+                j["boost"] = json!(boost_needs(b, mover, &o.mode, o.mp_spent).unwrap_or(0));
+            }
+            j
         })
         .collect();
     // charges and death from above (Core pp.78-80): the stops next to an enemy that has moved (or cannot), with the numbers
@@ -736,14 +788,18 @@ fn move_view(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_edge:
                 let (_, _, hit, tn, dmg, _side, _) = crate::move_attacks::values(b, mover, t, &pose, &p);
                 let self_dmg = if p.charge { crate::charge::attacker_damage(&b.units[t]) } else { crate::dfa::attacker_damage(&b.units[mover]) };
                 let kind = if p.charge { "charge" } else { "dfa" };
-                attacks.push((json!({"kind": kind, "target": t, "target_name": name(b, t), "hex": p.hex, "facing": p.facing, "mode": p.mode, "mp": p.mp_spent, "hexes": p.fc, "tn": tn, "hit": hit, "damage": dmg, "self_damage": self_dmg}), p));
+                attacks.push((json!({"kind": kind, "target": t, "target_name": name(b, t), "hex": p.hex, "facing": p.facing, "mode": p.mode, "mp": p.mp_spent, "boost": if boost { boost_needs(b, mover, &p.mode, p.mp_spent).unwrap_or(0) } else { 0 }, "hexes": p.fc, "tn": tn, "hit": hit, "damage": dmg, "self_damage": self_dmg}), p));
             }
         }
     }
     let m = &b.units[mover];
     let req = json!({"kind": "movement", "unit": mover, "name": name(b, mover), "hex": m.hex, "facing": m.facing, "standup_mp": standup_mp,
-                     "entry": entry_edge.is_some(), "walk": ms::compute_walk_mp(m), "run": ms::compute_running_mp(m),
+                     "entry": entry_edge.is_some(), "walk": ms::compute_walk_mp(m), "run": if boost { equip::run_mp_by_boosters(m)[0] } else { ms::compute_running_mp(m) },
                      "jump": ms::compute_jump_mp(m), "options": list, "attacks": attacks.iter().map(|a| a.0.clone()).collect::<Vec<_>>()});
+    let mut req = req;
+    if boost {
+        req["boost"] = boost_json(b, mover);
+    }
     MoveView { req, opts, best, attacks }
 }
 
@@ -785,7 +841,7 @@ fn route_rolls<S: AsRef<str>>(b: &Battle, mover: UnitId, steps: &[(S, (i64, i64,
     rolls
 }
 
-fn way_query(b: &Battle, mover: UnitId, q: &Value) -> Value {
+fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool) -> Value {
     let hexes: Vec<(i64, i64)> = match q["waypoints"].as_array().map(|a| a.iter().map(|h| h.as_str().and_then(hex_geometry_parse)).collect::<Option<Vec<_>>>()) {
         Some(Some(h)) => h,
         _ => return json!({"error": "which waypoints?"}),
@@ -804,7 +860,8 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value) -> Value {
             Err(e) => return json!({"error": e}),
         };
         let Some(path) = crate::drawn_route::route_path(b, mover, &d.pick) else { return json!({"error": "no route"}) };
-        return json!({"rolls": route_rolls(b, mover, &path, d.pick.mode == "Run")});
+        // `boost`: the MASC / supercharger count the finished route needs (the confirmation lists them with their numbers)
+        return json!({"rolls": route_rolls(b, mover, &path, d.pick.mode == "Run"), "boost": if boost { boost_needs(b, mover, &d.pick.mode, d.pick.mp_spent).unwrap_or(0) } else { 0 }});
     }
     let chain = match crate::drawn_route::chain_back(b, &uw, &hexes, &backs) {
         Ok(c) => c,
@@ -816,7 +873,7 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value) -> Value {
             let (x, y, f) = e.state;
             let run = e.mode == "Run";
             let opt = move_options::prepare_options(b, mover, &[(x, y, f, e.walked.forward_count, e.mode, e.mp)]).into_iter().next()?;
-            Some(json!({"hex": e.hex, "facing": e.facing, "mode": e.mode, "mp": e.mp, "hexes": e.walked.forward_count, "tmm": opt.tmm, "heat": opt.move_heat,
+            Some(json!({"hex": e.hex, "facing": e.facing, "mode": e.mode, "mp": e.mp, "boost": if boost { boost_needs(b, mover, &e.mode, e.mp).unwrap_or(0) } else { 0 }, "hexes": e.walked.forward_count, "tmm": opt.tmm, "heat": opt.move_heat,
                         "psrs": e.walked.always_psrs + if run { e.walked.run_psrs } else { 0 }, "hazard": e.walked.hazard}))
         })
         .collect();
@@ -835,7 +892,7 @@ fn hex_geometry_parse(label: &str) -> Option<(i64, i64)> {
 
 impl MoveView {
     /// The route the engine will walk to a chosen end (or to a charge / DFA stop): the "path" query's answer.
-    fn route(&self, b: &mut Battle, mover: UnitId, q: &Value, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> Option<Value> {
+    fn route(&self, b: &mut Battle, mover: UnitId, q: &Value, standup_mp: Option<i64>, entry_edge: Option<&[String]>, boost: bool) -> Option<Value> {
         let pick = if let Some(a) = q.get("attack").filter(|a| a.is_object()) {
             // a charge's cost includes the step into the target's hex, which the route tables do not hold: the route to
             // the stop is the cheapest ordinary way to end there (a jump for death from above)
@@ -851,7 +908,7 @@ impl MoveView {
             .map(|(kind, (x, y, f), mp)| json!({"k": kind, "hex": crate::hex_geometry::hex_label(*x, *y).unwrap_or_default(), "facing": crate::hex_geometry::facing_to_compass(*f).unwrap_or(""), "mp": mp}))
             .collect();
         let rolls = route_rolls(b, mover, &steps, pick.mode == "Run");
-        Some(json!({"path": list, "rolls": rolls}))
+        Some(json!({"path": list, "rolls": rolls, "boost": if boost { boost_needs(b, mover, &pick.mode, pick.mp_spent).unwrap_or(0) } else { 0 }}))
     }
 }
 
@@ -1152,6 +1209,180 @@ fn apply_weapon_settings(b: &mut Battle, attacker: UnitId, target: UnitId, a: &V
     }
 }
 
+/// The systems a movement answer names (`"boost": ["masc", "supercharger"]`) for a move that needs `needs` of them (Core pp.45, 204: each alone
+/// gives 2 x Walking MP, both 2.5 x). Naming none leaves the choice to the rules' default (the surest roll first, PLAYER_DECISIONS row 5).
+/// A move that needs none uses none, whatever was named: the systems are never switched on for nothing.
+fn boost_named(b: &Battle, u: UnitId, a: &Value, needs: usize) -> Result<Vec<&'static str>, String> {
+    if needs == 0 {
+        return Ok(Vec::new());
+    }
+    let m = &b.units[u];
+    let live = equip::live_boosters(m);
+    let mut named: Vec<&'static str> = Vec::new();
+    for v in a["boost"].as_array().into_iter().flatten() {
+        let k = v.as_str().ok_or("which system?")?;
+        let k = live.iter().copied().find(|l| *l == k).ok_or_else(|| format!("{} is not working", k))?;
+        if !named.contains(&k) {
+            named.push(k);
+        }
+    }
+    if named.is_empty() {
+        let mut by_tn = live.clone();
+        by_tn.sort_by_key(|k| equip::booster_tn(m, k));
+        named = by_tn.into_iter().take(needs).collect();
+    }
+    if named.len() < needs {
+        return Err(format!("this move needs {} of MASC / supercharger", if needs == 2 { "both" } else { "one" }));
+    }
+    if named.len() > needs {
+        return Err("this move needs only one of MASC / supercharger".to_string());
+    }
+    named.sort_by_key(|k| live.iter().position(|l| l == k));
+    Ok(named)
+}
+
+impl Screen {
+    /// One asking of the movement question. `boost`: the person may use MASC / a supercharger with this move (the screen prices the hexes they
+    /// reach and marks the ones that need them); `note` is shown as the question's error line (why it is asked again). Returns the move and the
+    /// systems the person named for it (not rolled yet).
+    #[allow(clippy::too_many_arguments)]
+    fn movement_once(&mut self, b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, boost: bool, note: Option<String>) -> (Option<Pick>, String, PathGate, Vec<&'static str>) {
+        let MoveView { mut req, opts, best, attacks } = move_view(b, mover, standup_mp, entry_edge, boost);
+        if let Some(n) = note {
+            req["error"] = json!(n);
+        }
+        // a move planned while the unit was being chosen
+        let stand_plan = self.stand_plan.take();
+        let preset = match self.plan.take() {
+            Some((u, p)) if u == mover => Some(p),
+            // the move planned with the stand (only right after this unit stood up)
+            _ => stand_plan.filter(|(u, _)| *u == mover && standup_mp.is_some()).map(|(_, p)| p),
+        };
+        enum Chosen {
+            Stay,
+            End(usize),
+            Attack(Pick),
+            /// a route drawn through waypoints: the pick (it carries the route) and its PSRs and hazard
+            Drawn(Pick, i64, f64),
+        }
+        // "prone": true in the answer: drop to the ground when the move is done (p.51; orchestrator::drop_to_ground)
+        let boost_sel: std::cell::RefCell<Vec<&'static str>> = Default::default();
+        let drop = std::cell::Cell::new(false);
+        let eject = std::cell::Cell::new(false);
+        self.drop = None;
+        self.eject = None;
+        let chosen = {
+            let best_ref = &best;
+            let attacks_ref = &attacks;
+            let drop = &drop;
+            let eject = &eject;
+            // what the answer chooses (the move, a charge, a stay, a drawn route)
+            let chosen_of = |b: &mut Battle, a: &Value| -> Result<Chosen, String> {
+                    drop.set(a["prone"].as_bool() == Some(true));
+                    // ejecting is answered instead of a move: the unit stays where it is and the MechWarrior ejects (TO:AR p.164)
+                    eject.set(a["eject"].as_bool() == Some(true) && entry_edge.is_none());
+                    if eject.get() {
+                        return Ok(Chosen::Stay);
+                    }
+                    if let Some(at) = a.get("attack").filter(|x| x.is_object()) {
+                        return attacks_ref
+                            .iter()
+                            .find(|(j, _)| j["target"] == at["target"] && j["kind"] == at["kind"] && j["hex"] == at["hex"] && j["facing"] == at["facing"])
+                            .map(|(_, p)| Chosen::Attack(p.clone()))
+                            .ok_or_else(|| "that charge or death from above is not possible".to_string());
+                    }
+                    if a["stay"].as_bool() == Some(true) {
+                        if entry_edge.is_some() {
+                            return Err("the unit has not entered the map yet: choose a hex on its edge".to_string());
+                        }
+                        return Ok(Chosen::Stay);
+                    }
+                    // a route drawn through waypoints is walked exactly as drawn (drawn_route.rs)
+                    if let Some(ways) = a["waypoints"].as_array().filter(|w| !w.is_empty() || a["back_reach"].as_bool() == Some(true)) {
+                        if standup_mp.is_some() || entry_edge.is_some() {
+                            return Err("waypoints are not available for this move".to_string());
+                        }
+                        let hexes: Vec<(i64, i64)> = ways.iter().map(|h| h.as_str().and_then(hex_geometry_parse)).collect::<Option<Vec<_>>>().ok_or("which waypoints?")?;
+                        let facing = crate::hex_geometry::compass_to_facing(a["facing"].as_str().unwrap_or("")).map_err(|_| "which way does it face?".to_string())?;
+                        let (backs, back_reach) = back_flags(a);
+                        let d = with_boosts(b, mover, boost, |b| crate::drawn_route::finish_back(b, mover, &hexes, &backs, back_reach, facing, a["mode"].as_str().unwrap_or("")))?;
+                        if a["hex"].as_str() != Some(d.pick.hex.as_str()) {
+                            return Err("the move must end at the last waypoint".to_string());
+                        }
+                        return Ok(Chosen::Drawn(d.pick, d.psrs, d.hazard));
+                    }
+                    let k = (a["hex"].as_str().unwrap_or("").to_string(), a["facing"].as_str().unwrap_or("").to_string(), a["mode"].as_str().unwrap_or("").to_string());
+                    best_ref.get(&k).map(|(i, _)| Chosen::End(*i)).ok_or_else(|| format!("{} {} ({}) is not a legal end of move", k.0, k.1, k.2))
+            };
+            // the MASC / supercharger the answer names for it: the number the move needs (Core p.45), validated here so a bad answer asks again
+            let boost_sel = &boost_sel;
+            let opts_ref = &opts;
+            let view = MoveView { req: Value::Null, opts: opts.clone(), best: best.clone(), attacks: Vec::new() };
+            self.ask_with(
+                b,
+                req,
+                preset,
+                |b, q| {
+                    if q["q"].as_str() == Some("way") {
+                        return Some(if standup_mp.is_some() || entry_edge.is_some() { json!({"error": "waypoints are not available for this move"}) } else { with_boosts(b, mover, boost, |b| way_query(b, mover, q, boost)) });
+                    }
+                    if q["q"].as_str() != Some("path") {
+                        return None;
+                    }
+                    with_boosts(b, mover, boost, |b| view.route(b, mover, q, standup_mp, entry_edge, boost))
+                },
+                |b, a| {
+                    let c = chosen_of(b, a)?;
+                    let needs = if boost {
+                        match &c {
+                            Chosen::End(i) => boost_needs(b, mover, &opts_ref[*i].mode, opts_ref[*i].mp_spent),
+                            Chosen::Drawn(p, _, _) | Chosen::Attack(p) => boost_needs(b, mover, &p.mode, p.mp_spent),
+                            Chosen::Stay => Some(0),
+                        }
+                        .ok_or("that move is beyond what MASC and the supercharger can give")?
+                    } else {
+                        0
+                    };
+                    *boost_sel.borrow_mut() = boost_named(b, mover, a, needs)?;
+                    Ok(c)
+                },
+            )
+        };
+        if drop.get() {
+            self.drop = Some(mover);
+        }
+        if eject.get() {
+            self.eject = Some(mover);
+            self.drop = None;
+        }
+        let mut drawn_gate: Option<PathGate> = None;
+        let pick = match chosen {
+            Chosen::End(i) => Some((opts[i].pick(), "chosen by the player")),
+            Chosen::Drawn(p, psrs, hazard) => {
+                drawn_gate = Some(PathGate { psrs: Some(psrs), hazard: Some(hazard) });
+                Some((p, "route drawn by the player"))
+            }
+            Chosen::Attack(p) => Some((p, "charge / death from above, chosen by the player")),
+            Chosen::Stay => opts.iter().find(|o| o.mode == "Stand Still").map(|o| (o.pick(), "player stays put")),
+        };
+        match pick {
+            Some((pick, note)) => {
+                // a drawn route's own PSRs and hazard; any other pick's are the search's (the cheapest it knows)
+                let gate = match drawn_gate {
+                    Some(g) => g,
+                    None => {
+                        let (psrs, hazard) = with_boosts(b, mover, boost, |b| crate::ranged_combat::path_notes(b, mover, &pick, standup_mp, entry_edge));
+                        PathGate { psrs, hazard }
+                    }
+                };
+                (Some(pick), note.into(), gate, boost_sel.take())
+            }
+            None => (None, "player stays put".into(), PathGate::default(), Vec::new()),
+        }
+    }
+
+}
+
 impl Controller for Screen {
     // the person decides again after a failed stand or a fall (G3)
     fn decides_each_stand(&self) -> bool {
@@ -1186,7 +1417,8 @@ impl Controller for Screen {
                 }
                 if let std::collections::hash_map::Entry::Vacant(e) = views.entry(u) {
                     let edge = if b.units[u].hex.is_none() { b.units[u].home_edge.clone() } else { None };
-                    let v = with_move_context(b, u, |b| move_view(b, u, stand_mp, edge.as_deref()));
+                    let boost = boost_possible(b, u, stand_mp);
+                    let v = with_move_context(b, u, |b| move_view(b, u, stand_mp, edge.as_deref(), boost));
                     e.insert((v, edge));
                 }
                 let (v, edge) = &views[&u];
@@ -1201,9 +1433,10 @@ impl Controller for Screen {
                     return Some(json!({"view": v.req}));
                 }
                 if kind == "way" {
-                    return Some(if edge.is_some() { json!({"error": "waypoints are not available for this move"}) } else { with_move_context(b, u, |b| way_query(b, u, q)) });
+                    return Some(if edge.is_some() { json!({"error": "waypoints are not available for this move"}) } else { { let boost = boost_possible(b, u, stand_mp); with_move_context(b, u, |b| with_boosts(b, u, boost, |b| way_query(b, u, q, boost))) } });
                 }
-                let r = with_move_context(b, u, |b| v.route(b, u, q, stand_mp, edge.as_deref()));
+                let boost = boost_possible(b, u, stand_mp);
+                let r = with_move_context(b, u, |b| with_boosts(b, u, boost, |b| v.route(b, u, q, stand_mp, edge.as_deref(), boost)));
                 Some(r.unwrap_or_else(|| json!({"error": "no route"})))
             },
             |_, a| {
@@ -1231,7 +1464,7 @@ impl Controller for Screen {
         // p.51; any facing free, the engine's start facings), and answer with the stand and the move together ("plan"). Nothing is
         // rolled until that answer comes, so the plan can be undone freely. If the stand takes more attempts the plan may no longer
         // fit the MP left: the movement question then says so and asks again (ask_with's preset).
-        let view = move_view(b, mover, Some((run - 2).max(0)), None);
+        let view = move_view(b, mover, Some((run - 2).max(0)), None, false);
         self.stand_plan = None;
         self.prone_facing = None;
         // the facings it could turn to if it stays prone, with their cost (1 MP a hexside, p.51)
@@ -1259,7 +1492,7 @@ impl Controller for Screen {
             preset,
             |b, q| match q["q"].as_str() {
                 Some("reach") if q["unit"].as_u64().is_none_or(|u| u as usize == mover) => Some(json!({"view": view.req})),
-                Some("path") => Some(view.route(b, mover, q, Some((run - 2).max(0)), None).unwrap_or_else(|| json!({"error": "no route"}))),
+                Some("path") => Some(view.route(b, mover, q, Some((run - 2).max(0)), None, false).unwrap_or_else(|| json!({"error": "no route"}))),
                 _ => None,
             },
             |b, a| {
@@ -1307,129 +1540,40 @@ impl Controller for Screen {
             let on: bool = self.ask(b, req, |_, _| None, |_, a| a["use"].as_bool().ok_or("jump on the boosters this turn?".to_string()));
             b.units[mover].jump_boosters_on = on;
         }
-        let m = &b.units[mover];
-        if m.prone || !(equip::system_live(m, "masc") || equip::system_live(m, "supercharger")) {
-            return None;
-        }
-        let req = json!({"kind": "boost", "unit": mover, "name": name(b, mover), "equipment": equipment_json(b, mover)});
-        let on: bool = self.ask(b, req, |_, _| None, |b, a| {
-            let on = a["use"].as_bool().ok_or("use it this turn?")?;
-            apply_switches(b, mover, &json!({"boost": on}));
-            Ok(on)
-        });
-        Some(format!("MASC / supercharger {}", if on { "on" } else { "off" }))
+        // MASC / a supercharger are no longer asked up front: the person names them with the destination (`movement`, `boost_named`)
+        None
     }
 
-    fn movement(&mut self, b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool, standup_mp: Option<i64>, entry_edge: Option<&[String]>, inner: &mut GladiatorBots) -> (Option<Pick>, String, PathGate) {
-        let _ = (moves_first, other, &inner);
-        let MoveView { req, opts, best, attacks } = move_view(b, mover, standup_mp, entry_edge);
-        // a move planned while the unit was being chosen
-        let stand_plan = self.stand_plan.take();
-        let preset = match self.plan.take() {
-            Some((u, p)) if u == mover => Some(p),
-            // the move planned with the stand (only right after this unit stood up)
-            _ => stand_plan.filter(|(u, _)| *u == mover && standup_mp.is_some()).map(|(_, p)| p),
-        };
-        enum Chosen {
-            Stay,
-            End(usize),
-            Attack(Pick),
-            /// a route drawn through waypoints: the pick (it carries the route) and its PSRs and hazard
-            Drawn(Pick, i64, f64),
-        }
-        // "prone": true in the answer: drop to the ground when the move is done (p.51; orchestrator::drop_to_ground)
-        let drop = std::cell::Cell::new(false);
-        let eject = std::cell::Cell::new(false);
-        self.drop = None;
-        self.eject = None;
-        let chosen = {
-            let best_ref = &best;
-            let attacks_ref = &attacks;
-            let drop = &drop;
-            let eject = &eject;
-            let view = MoveView { req: Value::Null, opts: opts.clone(), best: best.clone(), attacks: Vec::new() };
-            self.ask_with(
-                b,
-                req,
-                preset,
-                |b, q| {
-                    if q["q"].as_str() == Some("way") {
-                        return Some(if standup_mp.is_some() || entry_edge.is_some() { json!({"error": "waypoints are not available for this move"}) } else { way_query(b, mover, q) });
-                    }
-                    if q["q"].as_str() != Some("path") {
-                        return None;
-                    }
-                    view.route(b, mover, q, standup_mp, entry_edge)
-                },
-                |b, a| {
-                    drop.set(a["prone"].as_bool() == Some(true));
-                    // ejecting is answered instead of a move: the unit stays where it is and the MechWarrior ejects (TO:AR p.164)
-                    eject.set(a["eject"].as_bool() == Some(true) && entry_edge.is_none());
-                    if eject.get() {
-                        return Ok(Chosen::Stay);
-                    }
-                    if let Some(at) = a.get("attack").filter(|x| x.is_object()) {
-                        return attacks_ref
-                            .iter()
-                            .find(|(j, _)| j["target"] == at["target"] && j["kind"] == at["kind"] && j["hex"] == at["hex"] && j["facing"] == at["facing"])
-                            .map(|(_, p)| Chosen::Attack(p.clone()))
-                            .ok_or_else(|| "that charge or death from above is not possible".to_string());
-                    }
-                    if a["stay"].as_bool() == Some(true) {
-                        if entry_edge.is_some() {
-                            return Err("the unit has not entered the map yet: choose a hex on its edge".to_string());
-                        }
-                        return Ok(Chosen::Stay);
-                    }
-                    // a route drawn through waypoints is walked exactly as drawn (drawn_route.rs)
-                    if let Some(ways) = a["waypoints"].as_array().filter(|w| !w.is_empty() || a["back_reach"].as_bool() == Some(true)) {
-                        if standup_mp.is_some() || entry_edge.is_some() {
-                            return Err("waypoints are not available for this move".to_string());
-                        }
-                        let hexes: Vec<(i64, i64)> = ways.iter().map(|h| h.as_str().and_then(hex_geometry_parse)).collect::<Option<Vec<_>>>().ok_or("which waypoints?")?;
-                        let facing = crate::hex_geometry::compass_to_facing(a["facing"].as_str().unwrap_or("")).map_err(|_| "which way does it face?".to_string())?;
-                        let (backs, back_reach) = back_flags(a);
-                        let d = crate::drawn_route::finish_back(b, mover, &hexes, &backs, back_reach, facing, a["mode"].as_str().unwrap_or(""))?;
-                        if a["hex"].as_str() != Some(d.pick.hex.as_str()) {
-                            return Err("the move must end at the last waypoint".to_string());
-                        }
-                        return Ok(Chosen::Drawn(d.pick, d.psrs, d.hazard));
-                    }
-                    let k = (a["hex"].as_str().unwrap_or("").to_string(), a["facing"].as_str().unwrap_or("").to_string(), a["mode"].as_str().unwrap_or("").to_string());
-                    best_ref.get(&k).map(|(i, _)| Chosen::End(*i)).ok_or_else(|| format!("{} {} ({}) is not a legal end of move", k.0, k.1, k.2))
-                },
-            )
-        };
-        if drop.get() {
-            self.drop = Some(mover);
-        }
-        if eject.get() {
-            self.eject = Some(mover);
-            self.drop = None;
-        }
-        let mut drawn_gate: Option<PathGate> = None;
-        let pick = match chosen {
-            Chosen::End(i) => Some((opts[i].pick(), "chosen by the player")),
-            Chosen::Drawn(p, psrs, hazard) => {
-                drawn_gate = Some(PathGate { psrs: Some(psrs), hazard: Some(hazard) });
-                Some((p, "route drawn by the player"))
+    fn decides_boost(&self) -> bool {
+        true
+    }
+
+    fn take_boost_failures(&mut self, _mover: UnitId) -> Vec<&'static str> {
+        std::mem::take(&mut self.boost_failed)
+    }
+
+    /// The movement question, with MASC / a supercharger decided together with the destination (Daniel, 2026-12-02): the screen offers every
+    /// hex the working systems could reach, marks the ones that need them, and the answer names the systems for the move it chose; each named
+    /// system is rolled NOW (Core p.204: before the 'Mech moves). A failure that leaves the chosen move out of reach asks the move again.
+    fn movement(&mut self, b: &mut Battle, mover: UnitId, _other: UnitId, _moves_first: bool, standup_mp: Option<i64>, entry_edge: Option<&[String]>, _inner: &mut GladiatorBots) -> (Option<Pick>, String, PathGate) {
+        self.boost_rolled = None;
+        self.boost_failed.clear();
+        let mut note: Option<String> = None;
+        loop {
+            let boost = boost_possible(b, mover, standup_mp) && self.boost_rolled != Some(mover);
+            let (pick, why, gate, named) = self.movement_once(b, mover, standup_mp, entry_edge, boost, note.take());
+            if named.is_empty() {
+                return (pick, why, gate);
             }
-            Chosen::Attack(p) => Some((p, "charge / death from above, chosen by the player")),
-            Chosen::Stay => opts.iter().find(|o| o.mode == "Stand Still").map(|o| (o.pick(), "player stays put")),
-        };
-        match pick {
-            Some((pick, note)) => {
-                // a drawn route's own PSRs and hazard; any other pick's are the search's (the cheapest it knows)
-                let gate = match drawn_gate {
-                    Some(g) => g,
-                    None => {
-                        let (psrs, hazard) = crate::ranged_combat::path_notes(b, mover, &pick, standup_mp, entry_edge);
-                        PathGate { psrs, hazard }
-                    }
-                };
-                (Some(pick), note.into(), gate)
+            let failed = equip::roll_chosen_boosters(b, mover, &named);
+            self.boost_rolled = Some(mover);
+            self.boost_failed.extend(failed.iter().copied());
+            let run = ms::compute_running_mp(&b.units[mover]);
+            if pick.as_ref().is_none_or(|p| p.mode != "Run" || p.mp_spent <= run) {
+                return (pick, why, gate);
             }
-            None => (None, "player stays put".into(), PathGate::default()),
+            let what: Vec<&str> = failed.iter().map(|k| if *k == "masc" { "MASC" } else { "The supercharger" }).collect();
+            note = Some(format!("{} failed: the 'Mech can run {} MP this turn. Choose another move.", what.join(" and "), run));
         }
     }
 
@@ -1462,6 +1606,21 @@ impl Controller for Screen {
             None => Ok(None),
             Some(t) if ids.contains(&(t as usize)) => Ok(Some((t as usize, a["fires"].as_bool().unwrap_or(true)))),
             Some(_) => Err("that enemy cannot be spotted".to_string()),
+        })
+    }
+
+    fn hex_shot(&mut self, b: &mut Battle, attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
+        let opts = crate::hex_fire::options(b, attacker);
+        if opts.is_empty() {
+            return None;
+        }
+        let list: Vec<Value> = opts.iter().map(|o| crate::hex_fire::option_json(b, attacker, o)).collect();
+        let req = json!({"kind": "hex_fire", "unit": attacker, "name": name(b, attacker), "options": list, "hex": b.units[attacker].hex});
+        let keys: Vec<(usize, String)> = opts.iter().map(|o| (o.weapon, o.munition.clone())).collect();
+        self.ask(b, req, |_, _| None, |_, a| match (a["weapon"].as_u64(), a["munition"].as_str(), a["hex"].as_str()) {
+            (Some(w), Some(m), Some(h)) if keys.contains(&(w as usize, m.to_string())) => Ok(Some(crate::hex_fire::HexShot { weapon: w as usize, hex: h.to_string(), munition: m.to_string() })),
+            _ if a["none"].as_bool() == Some(true) || a["weapon"].is_null() => Ok(None),
+            _ => Err("that weapon cannot fire at a hex".to_string()),
         })
     }
 

@@ -114,11 +114,11 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Catapult CPLT-C1 takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (18 -> 13 remaining).
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (18 -> 13 remaining).
   Fall cluster (2 dmg): rolled 12 -> Head
-2 damage (PHYSICAL) incoming to Head (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (9 -> 7 remaining).
+2 damage (IMPACT) incoming to Head (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (9 -> 7 remaining).
   Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (1/6).
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 7.
   Pilot stays conscious.
@@ -305,11 +305,11 @@ PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): Atlas AS7-K takes 10 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (29 -> 24 remaining).
+5 damage (IMPACT) incoming to Right Arm (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (29 -> 24 remaining).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (34 -> 29 remaining).
+5 damage (IMPACT) incoming to Left Arm (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (34 -> 29 remaining).
   Seatbelt check: immobile - pilot takes 1 hit automatically (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
   Pilot stays conscious.
@@ -318,20 +318,20 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
     Red 2 misses and falls 2 levels in 1207 (rear, p.80).
 FALL (failed DFA): Catapult CPLT-C1 takes 21 falling damage (rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (10 -> 5 remaining).
+5 damage (IMPACT) incoming to Right Leg (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (10 -> 5 remaining).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (PHYSICAL) incoming to Left Torso (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at rear_armor (8 -> 3 remaining).
+5 damage (IMPACT) incoming to Left Torso (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at rear_armor (8 -> 3 remaining).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (13 -> 8 remaining).
+5 damage (IMPACT) incoming to Left Leg (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (13 -> 8 remaining).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (8 -> 3 remaining).
+5 damage (IMPACT) incoming to Right Arm (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (8 -> 3 remaining).
   Fall cluster (1 dmg): rolled 7 -> Center Torso
-1 damage (PHYSICAL) incoming to Center Torso (rear_armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at rear_armor (11 -> 10 remaining).
+1 damage (IMPACT) incoming to Center Torso (rear_armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at rear_armor (11 -> 10 remaining).
   Seatbelt check: needs 7 (Piloting 5 + 2 levels). Rolled 10. Pilot unharmed.
   [Heat] Red 1: 0 + movement 3 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Red 2: 14 + movement 3 + weapons 0 + engine 0 - sinks 15 -> 2
@@ -427,11 +427,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (12 -> 7 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (12 -> 7 remaining).
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (13 -> 11 remaining).
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (13 -> 11 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
 Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
@@ -529,11 +529,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Atlas AS7-K takes 10 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (24 -> 19 remaining).
+5 damage (IMPACT) incoming to Right Arm (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (24 -> 19 remaining).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at rear_armor (14 -> 9 remaining).
+5 damage (IMPACT) incoming to Center Torso (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at rear_armor (14 -> 9 remaining).
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
   [Physical] Red 1 -> Blue 1: kick (Left Leg) needs 4 (piloting 5 + base 0 + attack -1), rolled 6 -> HIT (14 dmg, rear side)
   [Physical] Blue 2 -> Red 1: kick (Left Leg) needs 8 (piloting 5 + base 4 + attack -1), rolled 5 -> miss (13 dmg, left side)
@@ -790,11 +790,11 @@ PSR trigger: 73 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): Atlas AS7-K takes 10 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (14 -> 9 remaining).
+5 damage (IMPACT) incoming to Left Arm (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (rear_armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (11 -> 6/17 remaining).
+5 damage (IMPACT) incoming to Right Arm (rear_armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (11 -> 6/17 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
   Seatbelt check: immobile - pilot takes 1 hit automatically (3/6).

@@ -138,6 +138,12 @@ pub struct Battle {
     pub stub_counts: IndexMap<String, i64>,
     /// smoke.py: labels with smoke now
     pub smoky: IndexSet<String>,
+    /// hexes on fire (Core p.123; Inferno IV rounds); hex_munitions.rs
+    pub fires: IndexSet<String>,
+    /// weapons already fired at a hex this Ranged Attack Phase (hex_fire.rs); the normal declaration skips them
+    pub hex_fired: Vec<(UnitId, crate::equipment::ItemId)>,
+    /// minefields laid by thunder rounds (Core p.156); hex_munitions.rs
+    pub minefields: Vec<crate::hex_munitions::Minefield>,
     /// hazards.py: labels whose magma crust broke this battle (put back at the next battle start)
     pub broken_crust: Vec<String>,
     /// clubs.py: hex label -> severed limbs lying there
@@ -240,6 +246,9 @@ impl Battle {
             board,
             stub_counts: IndexMap::default(),
             smoky: IndexSet::default(),
+            fires: IndexSet::default(),
+            hex_fired: Vec::new(),
+            minefields: Vec::new(),
             broken_crust: Vec::new(),
             limbs_on_ground: IndexMap::default(),
             turn: 0,

@@ -9,8 +9,8 @@
   [Movement select] Blue: Princess (modern, attack): utility -8.50 = -fall 0.00 + bravery -10.00 [1.00 x 0.00 x 1.5 - taken 10.00] - aggression 2.50 + close range 4.00 - facing 0 + hold 0.00 [1208 of 1455 spots; 2 enemies, nearest still to move]
   [Movement] Blue: 0814 N -> 0807 S, Run (17 MP, 10 hexes, 2 heat; budget walk 11 / run 17 / jump 0)
     Red 2: starts its Movement Phase in a hazardous liquid pool at 0809 - hazardous liquid roll 5 (Class 3: extreme danger): 4 damage (TO:AR p.47).
-4 damage (BALLISTIC) incoming to Right Leg (armor).
-  [STANDARD/BALLISTIC] 4 armor pts destroyed at armor (11 -> 7 remaining).
+4 damage (HAZARD) incoming to Right Leg (armor).
+  [STANDARD/HAZARD] 4 armor pts destroyed at armor (11 -> 7 remaining).
     Hull breach check, Right Leg under water: rolled 10 - holds.
     Red 2: MASC (turn 1 in a row) needs 3, rolled 3 - works.
   [Movement select] Red 2: score 496.071 = dealt 7.95 x1.31 + (HP 178.0 - received 0.58 x1.03 - PSR 0.00) / enemy future 1.85 x my future 5.06 [enemy held at 0807; 222 spots with LOS]

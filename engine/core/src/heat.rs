@@ -191,7 +191,8 @@ pub fn resolve_heat_phase(b: &mut Battle, u: UnitId, weapon_heat: i64) {
     let magma = crate::hazards::magma_heat(b, u);
     let taser = crate::advanced_weapons::taser_heat(&b.units[u]);
     let movement = b.units[u].movement_heat;
-    let generated = movement + weapon_heat + eng + stealth + outside + cap + magma + taser;
+    let fire = crate::hex_munitions::fire_heat_phase(b, u);
+    let generated = movement + weapon_heat + eng + stealth + outside + cap + magma + taser + fire;
     let (extra, how) = extra_cooling(b, u, before + generated - dissipation);
     let now = 0.max(before + generated - dissipation - extra);
     b.units[u].current_heat = now;
@@ -208,6 +209,9 @@ pub fn resolve_heat_phase(b: &mut Battle, u: UnitId, weapon_heat: i64) {
     }
     if magma != 0 {
         line += &format!(" + magma {}", magma);
+    }
+    if fire != 0 {
+        line += &format!(" + fire {}", fire);
     }
     if taser != 0 {
         line += &format!(" + Taser {}", taser);
@@ -405,7 +409,8 @@ pub fn try_restart(b: &mut Battle, u: UnitId) {
 
 // ---- ammunition (p.107) ----------------------------------------------------------------------------------------------
 pub fn is_inferno_bin(m: &Mech, bin: ItemId) -> bool {
-    m.items[bin].name.to_uppercase().contains("INFERNO")
+    // inferno SRMs and inferno IV Arrow rounds (Core pp.191-192); an Arrow bin carries its kind in `munition`, not its name
+    m.items[bin].name.to_uppercase().contains("INFERNO") || matches!(m.items[bin].munition.as_deref(), Some("inferno") | Some("inferno_iv"))
 }
 
 /// (location, bin) for every explosive ammo bin that hasn't exploded or been destroyed; inferno: Some(true/false)

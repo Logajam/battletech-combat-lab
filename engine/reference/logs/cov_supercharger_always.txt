@@ -121,11 +121,11 @@ PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): Rook NH-3X takes 6 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 12 -> Head
-5 damage (PHYSICAL) incoming to Head (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (9 -> 4 remaining).
+5 damage (IMPACT) incoming to Head (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (9 -> 4 remaining).
   Fall cluster (1 dmg): rolled 8 -> Left Torso
-1 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (10 -> 9 remaining).
+1 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (10 -> 9 remaining).
   Seatbelt check: immobile - pilot takes 1 hit automatically (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
   Pilot stays conscious.
@@ -322,13 +322,13 @@ PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): Rook NH-3X takes 6 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/9 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/9 remaining).
   Check for possible critical. Roll a 3.
     No critical hit.
   Fall cluster (1 dmg): rolled 7 -> Center Torso
-1 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (27 -> 26 remaining).
+1 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (27 -> 26 remaining).
   Seatbelt check: immobile - pilot takes 1 hit automatically (2/6).
 Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 8.
   Pilot stays conscious.

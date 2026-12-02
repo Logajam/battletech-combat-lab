@@ -52,17 +52,17 @@ Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Exo HMX-1 HaulerMech takes 1 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (1 dmg): rolled 8 -> Left Torso
-1 damage (PHYSICAL) incoming to Left Torso (rear_armor).
+1 damage (IMPACT) incoming to Left Torso (rear_armor).
   Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (1 -> 0 remaining).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (1 -> 0 remaining).
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
 PSR trigger: charged (attacker) -> +2.
 Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 6.
   Failed - falls.
 FALL (failed Attack Phase PSR): ForestryMech ED-X3 takes 3 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 12 -> Head
-3 damage (PHYSICAL) incoming to Head (armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (7 -> 4 remaining).
+3 damage (IMPACT) incoming to Head (armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (7 -> 4 remaining).
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
   Blue drops its tree club in 0308 (p.79).
   [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 0 -> 1

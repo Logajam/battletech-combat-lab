@@ -160,8 +160,8 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Kontio  takes 4 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 8 -> Left Torso
-4 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (11 -> 7 remaining).
+4 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (11 -> 7 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
   [Physical] Red 4 -> Blue 4: kick (Left Leg) needs 6 (piloting 5 + base 3 + attack -2), rolled 6 -> HIT (9 dmg, front side)
     kick (Left Leg) hits Blue 4's Center Torso for 9.
@@ -518,11 +518,11 @@ Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 7.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (17 -> 12 remaining).
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (17 -> 12 remaining).
   Fall cluster (3 dmg): rolled 6 -> Right Torso
-3 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (18 -> 15 remaining).
+3 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (18 -> 15 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
 Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
@@ -891,13 +891,13 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   Succeeded - remains standing.
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 7.
   Pilot stays conscious.
-PSR trigger: 26.5 armor+structure lost this phase (>=20) -> +1.
+PSR trigger: 26 armor+structure lost this phase (>=20) -> +1.
 Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hammerhead  takes 5 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (PHYSICAL) incoming to Right Leg (rear_armor).
-  [HARDENED/PHYSICAL] 2.5 armor pts destroyed at armor (4.5 -> 2 remaining).
+5 damage (IMPACT) incoming to Right Leg (rear_armor).
+  [HARDENED/IMPACT] 2.5 armor pts destroyed at armor (4.5 -> 2 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
   [Physical] Blue 1 -> Red 4: kick (Left Leg) needs 4 (piloting 5 + base 0 + attack -1), rolled 9 -> HIT (11 dmg, rear side)
     kick (Left Leg) hits Red 4's Left Leg for 11.
@@ -1161,11 +1161,11 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Kintaro KTO-19 takes 6 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (21 -> 16 remaining).
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (21 -> 16 remaining).
   Fall cluster (1 dmg): rolled 7 -> Center Torso
-1 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (17 -> 16 remaining).
+1 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (17 -> 16 remaining).
   Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   Pilot stays conscious.
@@ -1649,8 +1649,8 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Black Hawk F takes 5 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (11 -> 6/12 remaining).
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (11 -> 6/12 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
@@ -1810,8 +1810,8 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Black Hawk F takes 5 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (10 -> 5 remaining).
+5 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (10 -> 5 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
   [Heat] Red 1: 0 + movement 0 + weapons 19 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 1 + weapons 12 + engine 0 - sinks 10 -> 3

@@ -115,13 +115,20 @@ impl ShotPlan {
     pub fn hex_attack(&self) -> bool {
         self.kind == "saturation" || self.kind == "artillery" || self.kind == "distant"
     }
+    /// A thunder LRM at a hex: the attack is a missile attack at the hex, not artillery.
+    pub fn thunder_missile(&self) -> bool {
+        self.guidance.munition == "thunder" && self.kind == "artillery" && self.guidance.note.starts_with("thunder missiles")
+    }
     pub fn tn(&self) -> i64 {
         let mut tn = self.guidance.tn + if self.kind == "cluster" { LBX_CLUSTER_TN } else { 0 };
         if BOMBAST_KINDS_LIST.contains(&self.kind.as_str()) {
             tn += wp::bombast(&self.kind).1;
         }
-        if self.kind == "artillery" || self.kind == "distant" {
+        if (self.kind == "artillery" || self.kind == "distant") && !self.thunder_missile() {
             tn += wp::ARROW_TN;
+        }
+        if self.thunder_missile() {
+            tn += THUNDER_MISSILE_TN; // a hex is an immobile target (Core p.193)
         }
         tn
     }
@@ -161,7 +168,19 @@ impl ShotPlan {
     }
 }
 
+pub const THUNDER_MISSILE_TN: i64 = -4;
+
 const BOMBAST_KINDS_LIST: [&str; 3] = ["8", "12", "16"];
+
+/// Flak rounds (Core p.192): a Cluster (and Flak) attack of the autocannon's rating, damage in 5-point groups.
+pub fn is_flak(plan: &ShotPlan) -> bool {
+    plan.munition() == "flak"
+}
+
+/// A hex munition that deals no damage (Arrow IV smoke / inferno / thunder, thunder missiles): it lands as an effect on the hex.
+pub fn is_hex_effect(plan: &ShotPlan) -> bool {
+    matches!(plan.munition(), "smoke" | "inferno_iv" | "thunder")
+}
 
 pub fn is_inferno(plan: &ShotPlan) -> bool {
     plan.munition() == "inferno" || plan.kind == "iiw"
@@ -193,7 +212,10 @@ pub fn damage_per(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> Opti
     if is_inferno(plan) {
         return Some(0);
     }
-    if plan.kind == "cluster" || wp::is_hag(b, u, w) || wp::is_mpod(b, u, w) {
+    if is_hex_effect(plan) {
+        return Some(0);
+    }
+    if plan.kind == "cluster" || is_flak(plan) || wp::is_hag(b, u, w) || wp::is_mpod(b, u, w) {
         return Some(1);
     }
     if is_mml(b, u, w) {
@@ -268,7 +290,7 @@ pub fn column(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> Option<i
     if plan.shots > 1 {
         return Some(plan.shots);
     }
-    if plan.kind == "cluster" {
+    if plan.kind == "cluster" || is_flak(plan) {
         return b.units[u].items[w].damage_per_shot;
     }
     if wp::is_hag(b, u, w) {
@@ -293,6 +315,12 @@ pub fn grouping(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> i64 {
     }
     if wp::is_hag(b, u, w) {
         return wp::HAG_GROUPING;
+    }
+    if is_flak(plan) {
+        return wp::AREA_GROUPING; // C5 (Core p.192)
+    }
+    if plan.munition() == "ax" {
+        return 2; // one missile a group: each checks the armor it strikes (Core p.192)
     }
     if plan.shots > 1 || plan.kind == "cluster" || wp::is_mpod(b, u, w) {
         return damage_per(b, u, w, plan).unwrap_or(0);
@@ -328,6 +356,7 @@ pub fn heat(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> i64 {
 pub fn aimable(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> bool {
     plan.shots == 1
         && plan.kind != "cluster"
+        && !is_flak(plan)
         && !plan.hex_attack()
         && !weapon_rules::is_cluster(b, u, w)
         && !(wp::is_hag(b, u, w) || wp::is_mpod(b, u, w) || wp::is_mga(b, u, w) || wp::is_arrow(b, u, w) || wp::is_art_cannon(b, u, w))
@@ -568,6 +597,13 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
                 plans.push(ShotPlan::with_kind("distant"));
             }
         }
+        // smoke, inferno and thunder rounds (Core pp.190-191): fired at the target's hex, close range only
+        for m in ["smoke", "inferno_iv", "thunder"] {
+            if have.contains(&(m.to_string(), String::new())) {
+                let guidance = electronics::control_for(b, attacker, w, target, m);
+                plans.push(ShotPlan { guidance, ..ShotPlan::with_kind("artillery") });
+            }
+        }
         if have.contains(&("homing".to_string(), String::new())) && b.units[target].tag_designated.is_some() {
             plans.push(ShotPlan { guidance: FireControl { munition: "homing".into(), note: "homing".into(), ..FireControl::plain() }, ..ShotPlan::with_kind("homing") });
         }
@@ -587,6 +623,11 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
             continue;
         }
         let guidance = electronics::control_for(b, attacker, w, target, &munition);
+        if munition == "thunder" {
+            // THUNDER MISSILES (Core p.193): a missile attack at the hex; class 10-15 lays a Light field, 20 a Medium one
+            out.push(ShotPlan { guidance, ..ShotPlan::with_kind("artillery") });
+            continue;
+        }
         let apollo = is_mrm(b, attacker, w) && apollo_live(&b.units[attacker], w);
         out.push(ShotPlan { guidance: guidance.clone(), kind: kind.clone(), shots: 1, apollo, bracket: String::new() });
         if apollo {

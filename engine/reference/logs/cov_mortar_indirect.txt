@@ -647,12 +647,12 @@ PSR trigger: charged -> +2.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): Minsk 2 takes 7 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (PHYSICAL) incoming to Right Torso (armor).
+5 damage (IMPACT) incoming to Right Torso (armor).
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (25 -> 20 remaining).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (25 -> 20 remaining).
   Fall cluster (2 dmg): rolled 5 -> Right Leg
-2 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (17 -> 15 remaining).
+2 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (17 -> 15 remaining).
   Seatbelt check: immobile - pilot takes 1 hit automatically (3/6).
 Physical Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 9.
   Pilot stays conscious.

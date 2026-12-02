@@ -120,8 +120,8 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Valiant VLN-3T takes 3 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 7 -> Center Torso
-3 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (4 -> 1 remaining).
+3 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (4 -> 1 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 20 + engine 0 - sinks 26 -> 0
@@ -216,8 +216,8 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Valiant VLN-3T takes 3 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 6 -> Right Torso
-3 damage (PHYSICAL) incoming to Right Torso (rear_armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/7 remaining).
+3 damage (IMPACT) incoming to Right Torso (rear_armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/7 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
   Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
@@ -233,9 +233,9 @@ Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 3.
   Failed to stand.
 FALL (failed to stand): Valiant VLN-3T takes 3 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 10 -> Left Arm
-3 damage (PHYSICAL) incoming to Left Arm (armor).
+3 damage (IMPACT) incoming to Left Arm (armor).
   Left Arm already destroyed - damage transfers to Left Torso.
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (5 -> 2/7 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (5 -> 2/7 remaining).
   Check for possible critical. Roll a 7.
     No critical hit.
   Seatbelt check: needs 5. Rolled 10. Pilot unharmed.

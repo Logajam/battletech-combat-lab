@@ -75,6 +75,8 @@ pub fn state_json_mode(b: &Battle, last_board: &mut Option<String>, compact_base
         "turn": b.turn,
         key: units,
         "smoky": b.smoky.iter().collect::<Vec<_>>(),
+        "fires": b.fires.iter().collect::<Vec<_>>(),
+        "minefields": b.minefields.iter().map(|m| json!([m.hex, m.owner, m.clusters])).collect::<Vec<_>>(),
         "broken_crust": b.broken_crust,
         "limbs_on_ground": b.limbs_on_ground.iter().map(|(k, n)| json!([k, n])).collect::<Vec<_>>(),
         "move_queue": b.move_queue,
@@ -149,6 +151,8 @@ pub fn load_state(b: &mut Battle, v: &Value, base: &[Value]) {
     b.units = dumps.iter().map(|u| Mech::from_json(u, &index)).collect();
     b.turn = v["turn"].as_i64().unwrap();
     b.smoky = v["smoky"].as_array().unwrap().iter().map(|h| h.as_str().unwrap().to_string()).collect();
+    b.fires = v.get("fires").and_then(|f| f.as_array()).map(|a| a.iter().map(|h| h.as_str().unwrap().to_string()).collect()).unwrap_or_default();
+    b.minefields = v.get("minefields").and_then(|f| f.as_array()).map(|a| a.iter().map(|m| crate::hex_munitions::Minefield { hex: m[0].as_str().unwrap().to_string(), owner: m[1].as_str().unwrap().to_string(), clusters: m[2].as_i64().unwrap() }).collect()).unwrap_or_default();
     b.broken_crust = v["broken_crust"].as_array().unwrap().iter().map(|h| h.as_str().unwrap().to_string()).collect();
     b.limbs_on_ground = v["limbs_on_ground"].as_array().unwrap().iter().map(|p| (p[0].as_str().unwrap().to_string(), p[1].as_i64().unwrap())).collect();
     b.move_queue = v["move_queue"].as_array().unwrap().iter().map(|u| u.as_u64().unwrap() as UnitId).collect();

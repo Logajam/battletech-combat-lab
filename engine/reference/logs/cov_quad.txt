@@ -122,11 +122,11 @@ Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (24 -> 19 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (24 -> 19 remaining).
   Fall cluster (2 dmg): rolled 11 -> Front Left Leg
-2 damage (PHYSICAL) incoming to Front Left Leg (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (2 -> 0 remaining).
+2 damage (IMPACT) incoming to Front Left Leg (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (2 -> 0 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Heat] Red: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
@@ -163,11 +163,11 @@ Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (19 -> 14 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (19 -> 14 remaining).
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (21 -> 19 remaining).
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (21 -> 19 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 12 + engine 0 - sinks 20 -> 0
@@ -267,11 +267,11 @@ Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 5.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Rear Right Leg
-5 damage (PHYSICAL) incoming to Rear Right Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (21 -> 16 remaining).
+5 damage (IMPACT) incoming to Rear Right Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (21 -> 16 remaining).
   Fall cluster (2 dmg): rolled 10 -> Front Left Leg
-2 damage (PHYSICAL) incoming to Front Left Leg (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/15 remaining).
+2 damage (IMPACT) incoming to Front Left Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/15 remaining).
   Check for possible critical. Roll a 9.
     1 critical hit(s).
     1/1 Criticals: Front Left Leg critical slots exhausted during this round - discarded (no transfer).
@@ -462,8 +462,8 @@ PSR trigger: Front Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Barghest BGS-4X takes 7 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Rear Right Leg
-5 damage (PHYSICAL) incoming to Rear Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (15 -> 13/15 remaining).
+5 damage (IMPACT) incoming to Rear Right Leg (rear_armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (15 -> 13/15 remaining).
   Check for possible critical. Roll a 10.
     2 critical hit(s).
   Critical hit pool at Rear Right Leg:
@@ -484,8 +484,8 @@ FALL (automatic fall): Barghest BGS-4X takes 7 falling damage (1D6 1: rear table
       Current crit slots in Rear Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Rear Right Leg (2 destroyed there) - walk MP now 1.
   Fall cluster (2 dmg): rolled 5 -> Rear Right Leg
-2 damage (PHYSICAL) incoming to Rear Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (13 -> 11/15 remaining).
+2 damage (IMPACT) incoming to Rear Right Leg (rear_armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (13 -> 11/15 remaining).
   Check for possible critical. Roll a 11.
     2 critical hit(s).
   Critical hit pool at Rear Right Leg:
@@ -507,12 +507,12 @@ PSR trigger: Front Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Scorpion SCP-1N (Wendall 2) takes 6 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Front Left Leg
-5 damage (PHYSICAL) incoming to Front Left Leg (armor).
+5 damage (IMPACT) incoming to Front Left Leg (armor).
   Front Left Leg already destroyed - damage transfers to Left Torso.
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (6 -> 1 remaining).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (6 -> 1 remaining).
   Fall cluster (1 dmg): rolled 8 -> Left Torso
-1 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (1 -> 0 remaining).
+1 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (1 -> 0 remaining).
   Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
   [Heat] Red: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 12 + engine 0 - sinks 20 -> 0
@@ -526,17 +526,17 @@ Stand attempt 1: needs 10 (Piloting 5 + +5, incl. -1 for standing). Rolled 6.
   Failed to stand.
 FALL (failed to stand): Barghest BGS-4X takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Front Right Leg
-5 damage (PHYSICAL) incoming to Front Right Leg (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (5 -> 0/15 remaining).
+5 damage (IMPACT) incoming to Front Right Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (5 -> 0/15 remaining).
   Front Right Leg destroyed with no live explosive components - no critical roll.
   Front Right Leg DESTROYED!
     Hip specifically destroyed at Front Right Leg from Front Right Leg destruction.
   All critical slots in Front Right Leg marked DESTROYED.
   0 damage remains, transfers to Right Torso.
   Fall cluster (2 dmg): rolled 10 -> Front Left Leg
-2 damage (PHYSICAL) incoming to Front Left Leg (armor).
+2 damage (IMPACT) incoming to Front Left Leg (armor).
   Front Left Leg already destroyed - damage transfers to Left Torso.
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (15 -> 14/15 remaining).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (15 -> 14/15 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
   Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
@@ -577,11 +577,11 @@ Stand attempt 1: needs 10 (Piloting 5 + +5, incl. -1 for standing). Rolled 8.
   Failed to stand.
 FALL (failed to stand): Barghest BGS-4X takes 7 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (12 -> 7 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (12 -> 7 remaining).
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (9 -> 7/15 remaining).
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (9 -> 7/15 remaining).
   Check for possible critical. Roll a 11.
     2 critical hit(s).
   Critical hit pool at Left Torso:

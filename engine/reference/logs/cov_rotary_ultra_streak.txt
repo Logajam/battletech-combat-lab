@@ -558,11 +558,11 @@ Attack Phase PSR 2/2: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): JagerMech JM7-G takes 7 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (26 -> 21 remaining).
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (26 -> 21 remaining).
   Fall cluster (2 dmg): rolled 8 -> Left Torso
-2 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (22 -> 20 remaining).
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (22 -> 20 remaining).
   Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
 PSR trigger: kicked -> +0.
 Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
@@ -643,8 +643,8 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Sentinel STN-3L takes 4 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 6 -> Right Torso
-4 damage (PHYSICAL) incoming to Right Torso (rear_armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at rear_armor (3 -> 0 remaining). 1 damage applied to structure [STANDARD] (10 -> 9/10 remaining).
+4 damage (IMPACT) incoming to Right Torso (rear_armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at rear_armor (3 -> 0 remaining). 1 damage applied to structure [STANDARD] (10 -> 9/10 remaining).
   Check for possible critical. Roll a 6.
     No critical hit.
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).
@@ -730,8 +730,8 @@ Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 6.
   Failed - falls.
 FALL (failed Attack Phase PSR): Sentinel STN-3L takes 4 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 8 -> Left Torso
-4 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (10 -> 6/10 remaining).
+4 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (10 -> 6/10 remaining).
   Check for possible critical. Roll a 6.
     No critical hit.
   Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
@@ -751,8 +751,8 @@ Movement Phase PSR (running mode, Hip/leg destroyed while running): needs 7 (Pil
   Failed - falls.
 FALL (fell again after standing): Sentinel STN-3L takes 4 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 2 -> Center Torso
-4 damage (PHYSICAL) incoming to Center Torso (rear_armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at rear_armor (4 -> 0 remaining).
+4 damage (IMPACT) incoming to Center Torso (rear_armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at rear_armor (4 -> 0 remaining).
   Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
   Will not attempt to stand again this round.
   [Movement] Blue: still prone at 1008.

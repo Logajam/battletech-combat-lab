@@ -65,11 +65,11 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Apollo APL-1R takes 6 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (18 -> 13 remaining).
+5 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (18 -> 13 remaining).
   Fall cluster (1 dmg): rolled 6 -> Right Torso
-1 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (20 -> 19 remaining).
+1 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (20 -> 19 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Heat] Red: 0 + movement 2 + weapons 4 + engine 0 - sinks 18 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 3 + engine 0 - sinks 10 -> 0

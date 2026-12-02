@@ -64,8 +64,8 @@ PSR trigger: kicked -> +0.
 Automatic fall this phase.
 FALL (automatic fall): Peacemaker PM-6 PoliceMech takes 4 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 10 -> Left Arm
-4 damage (PHYSICAL) incoming to Left Arm (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (10 -> 6 remaining).
+4 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (10 -> 6 remaining).
   Seatbelt check: immobile - pilot takes 1 hit automatically (1/6).
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
   Pilot stays conscious.

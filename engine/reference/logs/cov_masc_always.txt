@@ -99,8 +99,8 @@ Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 
   Failed - falls.
 FALL (failed Movement Phase PSR (jump)): Falcon FLC-5P takes 3 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 9 -> Left Leg
-3 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (11 -> 8 remaining).
+3 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (11 -> 8 remaining).
   Seatbelt check: needs 5. Rolled 12. Pilot unharmed.
     Red: masc failure - critical check 3: 0 critical hit(s).
     Blue: MASC (turn 4 in a row) needs 10, rolled 7 - FAILS.
@@ -189,8 +189,8 @@ PSR trigger: Front Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Snow Fox 2 takes 2 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 6 -> Right Torso
-2 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (6 -> 4 remaining).
+2 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (6 -> 4 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Heat] Red: 1 + movement 2 + weapons 14 + engine 0 - sinks 11 -> 6
   [Heat] Red: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -249,8 +249,8 @@ PSR trigger: 1 leg actuator(s) destroyed at Rear Right Leg this phase -> +1, one
 Automatic fall this phase.
 FALL (automatic fall): Snow Fox 2 takes 2 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 9 -> Rear Left Leg
-2 damage (PHYSICAL) incoming to Rear Left Leg (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/4 remaining).
+2 damage (IMPACT) incoming to Rear Left Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/4 remaining).
   Check for possible critical. Roll a 6.
     No critical hit.
   Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
@@ -270,24 +270,24 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 4.
   Failed to stand.
 FALL (failed to stand): Snow Fox 2 takes 2 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 6 -> Right Torso
-2 damage (PHYSICAL) incoming to Right Torso (armor).
+2 damage (IMPACT) incoming to Right Torso (armor).
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (6 -> 4 remaining).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (6 -> 4 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
 Stand attempt 2: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 6.
   Failed to stand.
 FALL (failed to stand): Snow Fox 2 takes 2 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 6 -> Right Torso
-2 damage (PHYSICAL) incoming to Right Torso (armor).
+2 damage (IMPACT) incoming to Right Torso (armor).
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (4 -> 2 remaining).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (4 -> 2 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
 Stand attempt 3: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 2.
   Failed to stand.
 FALL (failed to stand): Snow Fox 2 takes 2 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 7 -> Center Torso
-2 damage (PHYSICAL) incoming to Center Torso (rear_armor).
-  [STANDARD/PHYSICAL] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (6 -> 5/6 remaining).
+2 damage (IMPACT) incoming to Center Torso (rear_armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (6 -> 5/6 remaining).
   Check for possible critical. Roll a 7.
     No critical hit.
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
