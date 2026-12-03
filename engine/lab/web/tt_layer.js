@@ -114,8 +114,10 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
 
   // ---------------------------------------------------------------- the board at a past step (one draw at a time)
   function enter() {
-    const i = pastIndex(); if (i == null) return null;
-    const stp = st.steps[i], saved = { units: S.units, log: S.log, req: S.req };
+    const EMPTY = { fires: [], mines: [], smoke: [] };
+    const i = pastIndex(); if (i == null) { MV.setEffects(S.effects || EMPTY); return null; }   // the live board's own fire, mines and smoke
+    const stp = st.steps[i], saved = { units: S.units, log: S.log, req: S.req, fx: S.effects };
+    S.effects = stp.fx || EMPTY; MV.setEffects(S.effects);   // the fire, mines and smoke of that step (the map keeps them until the next draw says otherwise)
     S.units = S.units.map((u) => { const p = stp.state && stp.state[u.name]; if (!p) return u;
       // what the wings and the inspector read must be the unit as it was at this step, not as it is now: the slots destroyed then, the sinks working then
       const q = { ...u, ...p, moved: false, move_heat: 0 };
@@ -123,7 +125,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
       return q; });
     S.log = st.logs[i] || [];
     S.req = null;                                        // the live question's controls are not shown over a past board
-    return () => { S.units = saved.units; S.log = saved.log; S.req = saved.req; };
+    return () => { S.units = saved.units; S.log = saved.log; S.req = saved.req; S.effects = saved.fx; };
   }
   const hexesOf = (w) => String(w || "").split(/\s+/).filter(Boolean).map((e) => e.split("/")[0]);
   const evs = () => (st.rec && st.rec.events) || [];

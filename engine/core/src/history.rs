@@ -86,6 +86,9 @@ impl History {
             _ => "other",
         }.to_string());
         step["k"] = json!(k);
+        if !b.fires.is_empty() || !b.minefields.is_empty() || b.board.hexes.values().any(|h| h.smoke.is_some()) {
+            step["fx"] = effects(b);   // fire, mines and smoke on the board at this step (the replay draws them)
+        }
         if let Some(u) = unit {
             step["unit"] = json!(u);
         }
@@ -247,6 +250,18 @@ pub fn unit_state(b: &Battle, u: usize) -> Value {
 
 /// Width, height and each hex's level and terrain features (`_board`): a water hex shows its surface, a building its
 /// roof ("b": 1).
+/// What lies on the board right now, for the pages to draw: burning hexes, minefields (hex, clusters left) and smoke (hex, density 1 light /
+/// 2 heavy). The board itself never changes in a battle (INTEGRATION__STATE), so these ride with each play question and with each replay step
+/// beside the units (a step carries them as "fx", only when there is something on the board).
+pub fn effects(b: &Battle) -> Value {
+    let smoke: Vec<Value> = b.board.hexes.iter().filter_map(|(l, h)| h.smoke.as_ref().map(|sm| json!([l, sm.density.parse::<i64>().unwrap_or(1)]))).collect();
+    json!({
+        "fires": b.fires.iter().collect::<Vec<_>>(),
+        "mines": b.minefields.iter().map(|m| json!([m.hex, m.clusters])).collect::<Vec<_>>(),
+        "smoke": smoke,
+    })
+}
+
 pub fn board(b: &Battle) -> Value {
     let mut hexes = Map::new();
     for (label, h) in &b.board.hexes {

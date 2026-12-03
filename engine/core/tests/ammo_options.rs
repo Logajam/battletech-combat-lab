@@ -245,3 +245,20 @@ fn a_hex_shot_out_of_range_is_refused() {
     assert_eq!(heat, 0);
     assert!(b.hex_fired.is_empty(), "no shot was made");
 }
+
+/// What lies on the board is reported for the pages (and each replay step) as three lists: fires, minefields (hex, clusters) and smoke (hex, density).
+#[test]
+fn the_board_effects_are_reported_for_the_pages_and_the_replay() {
+    use btsim_core::history;
+    let mut b = battle(5);
+    let e = history::effects(&b);
+    assert_eq!((e["fires"].as_array().unwrap().len(), e["mines"].as_array().unwrap().len(), e["smoke"].as_array().unwrap().len()), (0, 0, 0));
+    hm::lay_minefield(&mut b, "0303", "Red", 3);
+    b.fires.insert("0404".to_string());
+    b.board.hexes.get_mut("0505").unwrap().smoke = Some(btsim_core::board_parser::Smoke { density: "2".into(), until: 5, thin_at: 0 });
+    let e = history::effects(&b);
+    assert_eq!(e["mines"][0][0], "0303");
+    assert_eq!(e["mines"][0][1], 3);
+    assert_eq!(e["fires"][0], "0404");
+    assert_eq!((e["smoke"][0][0].as_str(), e["smoke"][0][1].as_i64()), (Some("0505"), Some(2)));
+}
