@@ -450,7 +450,7 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
     let replay_html = crate::history::page(&record);
     // "line": the battle as the Lab's run files keep it, so Get Results can open it in the Results tab (bug B21)
     let line = crate::results::battle_line(1, seed, r, 0.0, &Value::Null, &Value::Null);
-    json!({"winner": r.winner, "turns": r.turns_taken, "destroyed": r.destroyed, "units": units_json(&b, false), "effects": effects_json(&b), "log": sent_log, "decisions": decisions, "line": line, "seed": seed.to_string(), "replay": record, "replay_html": replay_html, "orders": rec.orders(seed, human_teams)})
+    json!({"winner": r.winner, "turns": r.turns_taken, "destroyed": r.destroyed, "units": units_json(&b, false), "effects": crate::history::effects(&b), "log": sent_log, "decisions": decisions, "line": line, "seed": seed.to_string(), "replay": record, "replay_html": replay_html, "orders": rec.orders(seed, human_teams)})
 }
 
 /// The page's look at the game so far: {"q": "history"} -> {"history": the replay record up to this question, "steps_done": n, "orders": n}. Reads only: the
@@ -499,17 +499,6 @@ fn physical_blocked_why(b: &Battle, attacker: UnitId, target: UnitId, kind: &str
         "push" if !same_level || t.prone => "a push needs a standing target at the same level (p.83)".into(),
         _ => "not possible from here: a level difference, damaged actuators or the target's state (pp.77, 81-83)".into(),
     }
-}
-
-/// What lies on the board right now, for the pages to draw: burning hexes, minefields (hex, clusters left) and smoke (hex, density 1 light /
-/// 2 heavy). The board itself never changes in a battle (INTEGRATION__STATE), so these ride with each question beside the units.
-fn effects_json(b: &Battle) -> Value {
-    let smoke: Vec<Value> = b.board.hexes.iter().filter_map(|(l, h)| h.smoke.as_ref().map(|sm| json!([l, sm.density.parse::<i64>().unwrap_or(1)]))).collect();
-    json!({
-        "fires": b.fires.iter().collect::<Vec<_>>(),
-        "mines": b.minefields.iter().map(|m| json!([m.hex, m.clusters])).collect::<Vec<_>>(),
-        "smoke": smoke,
-    })
 }
 
 fn units_json(b: &Battle, with_names: bool) -> Value {
@@ -944,7 +933,7 @@ impl Screen {
             }
         }
         request["units"] = units_json(b, self.first);
-        request["effects"] = effects_json(b);
+        request["effects"] = crate::history::effects(b);
         // while a saved game is played up to where it stopped nobody sees the requests: the log and the board wait for the first live one
         if self.link.live() {
             request["log"] = json!(new_log(b, &mut self.sent_log));

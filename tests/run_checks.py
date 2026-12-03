@@ -53,19 +53,35 @@ def run_test_file(path, args=()):
     return proc.returncode == 0, time.time() - start, proc.stdout + proc.stderr
 
 
+WEB_CHECKS = (("check_web_ui.py", []), ("check_web_lab.py", ["--battles", "4"]), ("check_web_play.py", []), ("check_web_tabletop.py", []), ("check_web_online.py", []), ("check_web_custom.py", []), ("check_web_boost.py", []), ("check_web_hexfire.py", []), ("check_web_replayfx.py", []))
+WEB_WORKERS = 3   # browser checks at once (each starts its own server on its own port and its own browser; the machine has 4 cores)
+
+
+def _web_one(script, args):
+    t0 = time.time()
+    proc = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "tests", script), *args], cwd=REPO_ROOT,
+                          capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    return script, proc.returncode, proc.stdout + proc.stderr, time.time() - t0
+
+
 def run_web_checks():
-    """The browser build's three checks, one after the other (they share the web_lab/ build): check_web_ui.py (the page as a
-    person uses it; it rebuilds web_lab/ when its sources are newer), check_web_lab.py (browser = desktop, battle for
-    battle) then check_web_play.py (a person's game in the browser = the desktop's). Exit code 77 = skipped (no node / Playwright / wasm32 target here): reported as a NOTE, not a failure."""
+    """The browser build's checks (WEB_CHECKS). check_web_ui.py runs FIRST and alone: it rebuilds web_lab/ when its sources are newer, and the
+    others share that build. The rest then run WEB_WORKERS at a time (Daniel, 2026-12-03: "way longer than checks should take"; one after the
+    other they took 18 minutes). Each prints its own seconds so the slow one shows. Exit code 77 = skipped (no node / Playwright / wasm32 target
+    here): reported as a NOTE, not a failure."""
+    from concurrent.futures import ThreadPoolExecutor
     start, out, ok = time.time(), [], True
-    for script, args in (("check_web_ui.py", []), ("check_web_lab.py", ["--battles", "4"]), ("check_web_play.py", []), ("check_web_tabletop.py", []), ("check_web_online.py", []), ("check_web_custom.py", []), ("check_web_boost.py", []), ("check_web_hexfire.py", [])):
-        proc = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "tests", script), *args], cwd=REPO_ROOT,
-                              capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
-        if proc.returncode == 77:
-            out.append(f"NOTE: {script} skipped - " + (proc.stdout.strip().splitlines() or ["?"])[-1])
-            break
-        ok = ok and proc.returncode == 0
-        out.append(proc.stdout + proc.stderr)
+    first = _web_one(*WEB_CHECKS[0])
+    results = [first]
+    if first[1] != 77:
+        with ThreadPoolExecutor(WEB_WORKERS) as pool:
+            results += list(pool.map(lambda sa: _web_one(*sa), WEB_CHECKS[1:]))
+    for script, code, text, secs in results:
+        if code == 77:
+            out.append(f"NOTE: {script} skipped - " + (text.strip().splitlines() or ["?"])[-1])
+            continue
+        ok = ok and code == 0
+        out.append(f"[{script}: {'ok' if code == 0 else 'FAILED'}, {secs:.0f}s]\n{text}")
     return ok, time.time() - start, "\n".join(out)
 
 
@@ -103,7 +119,7 @@ def kind_of(path):
             or name.startswith(("INTEGRATION__token", "INTEGRATION__shell", "INTEGRATION__structure_table")) or name == "test_lowpoly_ref.py":
         return "art"
     if path.startswith(("engine/lab/web/", "engine/wasm/web/")) or path in (
-            "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_hexfire.py", "tests/check_web_tabletop.py", "tests/check_web_online.py"):
+            "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_hexfire.py", "tests/check_web_replayfx.py", "tests/check_web_tabletop.py", "tests/check_web_online.py"):
         return "pages"
     return "engine"
 
@@ -182,7 +198,7 @@ def main(argv):
         heavy.append(("rust       check_play.py",
                       run_test_file, (os.path.join(REPO_ROOT, "tests", "check_play.py"), [])))
         # Combat Lab in the browser: the website clicked through, and the browser v the desktop
-        heavy.append(("web        check_web_ui.py + check_web_lab.py --battles 4 + check_web_play.py + check_web_tabletop.py + check_web_online.py + check_web_custom.py + check_web_boost.py + check_web_hexfire.py", run_web_checks, ()))
+        heavy.append(("web        check_web_ui.py + check_web_lab.py --battles 4 + check_web_play.py + check_web_tabletop.py + check_web_online.py + check_web_custom.py + check_web_boost.py + check_web_hexfire.py + check_web_replayfx.py", run_web_checks, ()))
     if not light and not heavy:
         print("\nNothing to run for this change.")
         return 0
