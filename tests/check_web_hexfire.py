@@ -69,6 +69,18 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     const k2 = await kind();
     ok(k2 !== 'hex_fire' || !(await page.evaluate(() => window.__bm.req.options.some((o) => /Arrow/i.test(o.name)))), 'the launcher is not offered again');
   }
+  // FIRE, MINES AND SMOKE ON THE MAP (Daniel, 2026-12-03): the engine sends what lies on the board with every question; the flat map draws a
+  // moving sprite for each (SVG animation), and the same set reaches the tabletop
+  const eff = await page.evaluate(() => { const e = window.__bm.req && window.__bm.req.effects; return e ? Object.keys(e).join(',') : null; });
+  ok(eff === 'fires,mines,smoke', 'the question carries the board effects: ' + eff);
+  const sp = await page.evaluate(() => { const hs = Object.keys(S.board.hexes).slice(40, 43); MV.setEffects({ fires: [hs[0]], mines: [[hs[1], 3]], smoke: [[hs[2], 2]] });
+    const L = svg.querySelectorAll('g')[1]; return { kids: MV.layers.fx.children.length, anims: MV.layers.fx.querySelectorAll('animate,animateTransform').length, text: MV.layers.fx.textContent }; });
+  ok(sp.kids === 3 && sp.anims > 20, 'three sprites with animation on the flat map: ' + JSON.stringify(sp));
+  ok(/15/.test(sp.text), 'the minefield shows its damage box (3 clusters x 5 = 15)');
+  const zs = await page.evaluate(() => { const vis = (c) => [...MV.layers.fx.querySelectorAll(c)].some((e) => e.style.display !== 'none'); MV.setDetail(); const a = [vis('.mine-det'), vis('.mine-sym')]; return { a, k: MV.k() }; });
+  ok(zs.a[0] !== zs.a[1], 'a minefield shows either its detail or its hazard symbol, never both: ' + JSON.stringify(zs));
+  await page.evaluate(() => MV.setEffects({ fires: [], mines: [], smoke: [] }));
+  ok((await page.evaluate(() => MV.layers.fx.children.length)) === 0, 'the sprites go when the effects do');
   ok(errs.length === 0, 'no page error ' + errs.join(' '));
   console.log(out.join('\n')); await b.close();
 })().catch((e) => { console.log(out.join('\n')); console.log('FAIL script: ' + e); process.exit(1); });
