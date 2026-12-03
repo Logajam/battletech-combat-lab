@@ -52,6 +52,8 @@ def play(lab, seed, kinds, wrong_once):
             browse_unit[0] = -1
         if k == "deploy":
             ans = {"hex": r["hexes"][0], "facing": "N"}
+        elif k == "fire_order":
+            ans = {"unit": r["candidates"][0]}
         elif k == "move_order":
             ans = {"unit": r["candidates"][0]}
             if "browse" not in kinds and len(r["candidates"]) > 1:
@@ -125,7 +127,12 @@ def play(lab, seed, kinds, wrong_once):
                 pv = lab.api("play_query", {"game": gid, "query": {"q": "preview", "unit": r["unit"]}})
                 assert pv.get("targets") and pv.get("arcs") is not None, "a target preview returns targets and arcs: " + json.dumps(pv)[:120]
                 ready = [t for t in pv["targets"] if t.get("req")]
-                assert ready, "at least one enemy can be declared at"
+                if not ready:
+                    # the person now chooses who declares first (P21 (b), fire_order: the script takes the first unit): this unit has no enemy in reach,
+                    # so it holds fire and the preview is tried on the next unit that is asked
+                    kinds.discard("preview")
+                    lab.api("play_answer", {"game": gid, "seq": seq, "answer": {"target": None}})
+                    continue
                 q0 = ready[0]["req"]
                 assert q0["weapons"] and q0["weapons"][0].get("ranges") and "tn" in q0["weapons"][0] and q0.get("breakdown") and q0["breakdown"].get("attacker_mode"), "each target carries the declaration's body with the numbers in parts"
                 assert all(t["id"] in [e["id"] for e in r["enemies"]] for t in pv["targets"]), "the preview covers the enemies asked about"
@@ -241,6 +248,8 @@ def kit_game(lab, kinds):
             ans = {"hex": r["hexes"][0], "facing": "N"}
         elif k == "move_order":
             ans = {"unit": r["candidates"][0]}
+        elif k == "fire_order":
+            ans = {"unit": r["candidates"][0]}
         elif k == "stand_up":
             ans = stand_with_plan(lab, gid, r, kinds, pending)
         elif k == "boost":
@@ -325,7 +334,7 @@ def main():
         check("Human" in e, f"play_start with no Human team is refused ({e[:50]}...)", failures)
         kinds, wrong = set(), [False]
         end, ans1 = play(lab, 11, kinds, wrong)
-        check({"move_order", "movement", "target", "declaration"} <= kinds, f"the questions that came up: {sorted(kinds)}", failures)
+        check({"move_order", "fire_order", "movement", "target", "declaration"} <= kinds, f"the questions that came up: {sorted(kinds)}", failures)
         check(len(wrong) == 2 and bool(wrong[1]), "an illegal answer is asked again with an error", failures)
         check("drawn" in kinds, "a route drawn through a waypoint is accepted when it ends at the waypoint, refused in words when it does not, and its way entries carry the route's numbers (2026-11-24)", failures)
         check(end["winner"] in ("Red", "Blue", "Draw") and end["turns"] > 0, f"the battle ends: {end['winner']} after {end['turns']} turns, {end['decisions']} decisions", failures)

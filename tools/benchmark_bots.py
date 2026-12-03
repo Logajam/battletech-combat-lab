@@ -22,6 +22,9 @@ differ, so that bias is only a hint; the 4 v 4 mirrors (stage 2) are the real te
 """
 import itertools, json, os, re, subprocess, sys, tempfile, zipfile, zlib
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trial_records  # noqa: E402  (packed records files)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BTSIM = os.path.join(ROOT, "engine", "target", "release", "btsim")
 
@@ -111,8 +114,8 @@ def play(root, red_mtfs, blue_mtfs, red_bot, blue_bot, board, axis, battles, see
 
 def done_cells(path):
     keys = set()
-    if os.path.exists(path):
-        for line in open(path):
+    if trial_records.exists(path):
+        for line in trial_records.read(path):
             keys.add(json.loads(line)["cell"])
     return keys
 
@@ -135,10 +138,10 @@ def run_matchup(name, battles, root, records, threads):
                 continue
             seed = 1 + 1000 * (zlib.crc32(f"{axis}{board}{seat}".encode()) % 997)   # same dice for every pairing of a cell
             res = play(root, [mtfs[0]], [mtfs[1]], red, blue, board, axis, n, seed, threads)
-            with open(path, "a") as f:
+            with trial_records.open_append(path) as f:
                 f.write(json.dumps({"cell": cell, "matchup": name, "mechs": mtfs, "bots": {"Red": red, "Blue": blue}, "map": board,
                                     "axis": axis, "seat": seat, "seed": seed, "results": res["results"], "seconds": res["seconds"]}) + "\n")
-        for line in open(path) if os.path.exists(path) else []:
+        for line in trial_records.read(path) if trial_records.exists(path) else []:
             r = json.loads(line)
             if r["matchup"] != name or r["cell"].split("|")[1:3] != [a, b]:
                 continue
@@ -196,10 +199,10 @@ def run_mirror(name, per_axis, root, records, threads, maps, skip=(), batch=0, o
                     if cell not in have:
                         seed = 1 + 1000 * (zlib.crc32(f"{axis}{board}{seat}".encode()) % 997) + 7919 * batch
                         res = play(root, mech, mech, red, blue, board, axis, n, seed, threads)
-                        with open(path, "a") as f:
+                        with trial_records.open_append(path) as f:
                             f.write(json.dumps({"cell": cell, "matchup": name, "mechs": mech, "bots": {"Red": red, "Blue": blue}, "map": board,
                                                 "axis": axis, "seat": seat, "seed": seed, "results": res["results"], "seconds": res["seconds"]}) + "\n")
-            for line in open(path):
+            for line in trial_records.read(path):
                 r = json.loads(line)
                 if r["map"] != board or r["cell"].split("|")[1:3] != [a, b] or r["matchup"] != name:
                     continue

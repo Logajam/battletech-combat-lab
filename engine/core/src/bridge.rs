@@ -24,7 +24,7 @@
 use serde_json::{json, Value};
 
 use crate::attack_resolution::{prepare_declaration, DeclChoice, DeclCtx, Prep};
-use crate::battle::{Battle, Dice, UnitId};
+use crate::battle::{Battle, UnitId};
 use crate::board_parser::Board;
 use crate::config::Config;
 use crate::dice::PcgDice;
@@ -917,10 +917,6 @@ const MEGAMEK_IGNORABLE: [&str; 3] = ["autosave_msg", "paranoid_autosave", "rule
 /// follow - MegaMek's rule set if it is not Core Rules, and every other option changed from MegaMek's default.
 pub fn conform_to_megamek(config: &mut Value, options: Option<&Value>) -> Vec<String> {
     let mut notes = Vec::new();
-    if config.get("POOL_CLUSTER_DAMAGE").and_then(|x| x.as_bool()) == Some(true) {
-        config["POOL_CLUSTER_DAMAGE"] = json!(false);
-        notes.push("POOL_CLUSTER_DAMAGE off: a house rule MegaMek does not have".into());
-    }
     let Some(options) = options.and_then(|o| o.as_object()) else {
         notes.push("NOT CHECKED: the start line carried no MegaMek game options".into());
         return notes;
@@ -1235,6 +1231,3 @@ pub fn parity(start: &Value, lines: &[Value]) -> Parity {
     }
     out
 }
-
-/// Keeps `Dice` in use from this module (state_json reads `save` through the trait).
-fn _uses(_: &dyn Dice) {}

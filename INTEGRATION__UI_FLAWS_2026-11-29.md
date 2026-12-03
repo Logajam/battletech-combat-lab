@@ -1,5 +1,7 @@
 # Daniel's play page flaws list, 2026-11-29, word for word
 
+**Open items moved 2026-12-03 to `INTEGRATION__BACKLOG.md` (the one list); this file is now a record.**
+
 Source: the session that wrote backlog item P18 (claude.ai/code session_01QmrFMWrbvPmZFiErXTNnbA, message sent 2026-11-29 10:59 UTC,
 sent from the desktop app). Kept here because the paraphrase in PROJECT_MAP P18 loses detail. Daniel's own spelling is left as it was.
 

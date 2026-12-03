@@ -234,10 +234,6 @@ pub struct ArcKey {
     pub turret_forward: Option<bool>,
 }
 
-pub fn simple_key(mech: &Mech, torso_arc: i64, legs_forward: bool) -> ArcKey {
-    ArcKey { torso_arc, legs_forward: if legs_forward { mech.leg_locations.iter().cloned().collect() } else { BTreeSet::new() }, flip: false, turret_forward: None }
-}
-
 fn at(arcs: &[i64; 6], facing: i64, off: i64) -> i64 {
     arcs[(facing + off).rem_euclid(6) as usize]
 }

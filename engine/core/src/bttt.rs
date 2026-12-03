@@ -875,12 +875,6 @@ pub fn choose_spot(b: &mut Battle, u: UnitId) -> Option<(UnitId, bool)> {
     c.first().map(|x| (x.0, false))
 }
 
-/// Used by tests: the (x, y, facing) state a pick ends in.
-pub fn end_state(p: &Pick) -> Option<State> {
-    let (x, y) = hex_geometry::parse_hex_label(&p.hex).ok()?;
-    Some((x, y, hex_geometry::compass_to_facing(&p.facing).ok()?))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

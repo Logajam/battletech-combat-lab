@@ -31,15 +31,6 @@ pub struct LegateState {
     vision: HashMap<((i64, i64), (i64, i64)), Option<(bool, i64, i64)>>,
 }
 
-fn check_switches(b: &Battle) {
-    for (k, off) in [("LEGATE_HERDING", false), ("LEGATE_COHESION", false), ("STACK", false)] {
-        assert!(b.cfg.b(k) == off, "{} on is not translated yet", k);
-    }
-    assert!(b.cfg.get("LEGATE_TEAM_VALUE").is_null(), "LEGATE_TEAM_VALUE is not translated yet");
-    assert!(b.cfg.s("PERIL") == "off", "PERIL other than off is not translated yet");
-    assert!(b.cfg.s("MOVE_ORDER") == "index", "MOVE_ORDER tiered is not translated yet");
-}
-
 /// A new phase: the plans are spent (the rates are valid until the next heat phase's damage, so they go too).
 pub fn end_phase(b: &mut Battle) {
     b.legate.plans.clear();
@@ -171,10 +162,10 @@ pub fn multi_lifetime(b: &mut Battle, me: UnitId, foes: &[UnitId]) -> Objective 
 
 /// objective_for: the picker score for `me` against a set of foe mechs.
 pub fn objective_for(b: &mut Battle, me: UnitId, foes: &[UnitId]) -> Objective {
-    if b.cfg.s("MOVEMENT_OBJECTIVE") == "lifetime" && !foes.is_empty() {
+    if !foes.is_empty() {
         multi_lifetime(b, me, foes)
     } else {
-        Objective::Ratio { eps: b.cfg.f("MOVEMENT_RATIO_EPSILON") }
+        Objective::Ratio { eps: move_select::RATIO_EPSILON }
     }
 }
 
@@ -329,7 +320,7 @@ fn proposals_for(b: &mut Battle, units: &mut [Unit], unit: usize, opposing: &[us
         });
         let objective = objectives[&unit].clone();
         let start = move_select::search_start(b, units[unit].id, &prepared);
-        let starts = b.cfg.i("MOVEMENT_SEARCH_STARTS") as usize;
+        let starts = move_select::SEARCH_STARTS;
         // grid_search hands the closure a batch of states of one hex; the units live outside the closure's borrow of b
         let units_ptr: *mut [Unit] = units;
         let mut f = |bb: &mut Battle, states: &[Opt]| -> Vec<(f64, (Opt, (f64, f64)))> {
@@ -422,7 +413,6 @@ pub fn plan_turn(b: &mut Battle) {
     if !any_on {
         return;
     }
-    check_switches(b);
     let alive = crate::forces::standing(b);
     let on_board: Vec<UnitId> = alive.iter().copied().filter(|u| b.units[*u].hex.is_some()).collect();
     if on_board.len() != alive.len() {
@@ -491,7 +481,6 @@ pub fn foe_for(b: &mut Battle, mover: UnitId) -> Option<UnitId> {
     if !active_for(b, mover) || b.units[mover].hex.is_none() {
         return None;
     }
-    check_switches(b);
     let foes: Vec<UnitId> = crate::forces::enemies_of(b, mover).into_iter().filter(|f| b.units[*f].hex.is_some()).collect();
     let waiting: Vec<UnitId> = foes.iter().copied().filter(|f| !b.units[*f].moved_this_turn).collect();
     let pool = if waiting.is_empty() { foes } else { waiting };
@@ -525,11 +514,8 @@ fn threat_of(b: &mut Battle, mover: UnitId, foe: UnitId, state: &State5, hold: &
     let taken = cand.dealt * foe_side.exp(cand.side_on_defender);
     let (mine, theirs) = pair_rates(b, foe, mover);
     let floor = b.cfg.f("MOVEMENT_LIFETIME_FUTURE_FLOOR");
-    if b.cfg.s("MOVEMENT_OBJECTIVE") == "lifetime" {
-        let left = move_select::effective_hp(b, foe) - taken;
-        return dealt + if left > 0.0 { left / theirs.max(floor) * mine.max(floor) } else { 0.0 };
-    }
-    dealt / (taken + b.cfg.f("MOVEMENT_RATIO_EPSILON"))
+    let left = move_select::effective_hp(b, foe) - taken;
+    dealt + if left > 0.0 { left / theirs.max(floor) * mine.max(floor) } else { 0.0 }
 }
 
 // =============================================================================================================
@@ -561,7 +547,6 @@ impl Extras {
         if !active_for(b, mover) {
             return None;
         }
-        check_switches(b);
         let team = b.units[mover].team.clone().unwrap_or_default();
         let mut others = Vec::new();
         for f in crate::forces::enemies_of(b, mover) {

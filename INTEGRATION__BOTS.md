@@ -65,7 +65,7 @@ head hits are all in it. A Gladiator then scores each enemy as
 
 Two 60% kills beat one sure kill and a graze, and softening a fresh enemy still
 counts. Overkill earns nothing. Expected damage uses the real to-hit numbers.
-"Mission kill" is a stub (`STUB_MISSION_KILL`): today "destroyed" (a gunless
+"Mission kill" was a stub (`STUB_MISSION_KILL`, retired 2026-12-03 with the kill curve): "destroyed" (a gunless
 'Mech that can still move or spot is still in the fight; spotting has no worth
 yet).
 
@@ -181,6 +181,11 @@ them). Target choice is not what is losing the battles:
    Princess's 5.6), following the losses.
 
 ## Team awareness (built later on 2026-10-29, all options, off by default)
+
+RETIRED 2026-12-03 (Daniel: "Save a record of the experiment and results, but otherwise kill the code"): herding,
+cohesion, team value, exchange, peril in the move score, stacked coverage, the tiered move order and the kill-curve
+fire director were removed; `INTEGRATION__RETIRED_SWITCHES.md` has how each worked and its results. The tables below
+stay as the record. The fire split and triage are live defaults.
 
 Daniel's designs, in Legate, each a switch in `INTEGRATION__config.py`:
 

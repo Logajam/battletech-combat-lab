@@ -121,6 +121,8 @@ launchers, MRM cluster -1, pp.185-187); Gauss rifle component explosion
 
 ## Gaps — Claude's to build (rough priority)
 
+The open gaps (G16 rest, G18, G21, G22) are also in `INTEGRATION__BACKLOG.md`, the one list (2026-12-03); this table is the record.
+
 | # | Rule | Page | Notes |
 |---|---|---|---|
 | G1 | ~~Backward walking~~ | p.46 | Built 2026-10-20 - see F6. |

@@ -25,10 +25,53 @@ it ends, a crash included ({"sim", "seed", "crashed": message}; the set goes on)
 stop and each batch plays only its missing battles; a batch already in the records file is not written twice. A
 batch's crashes are kept in its records line ("crashed") and printed.
 """
-import datetime, gzip, hashlib, json, os, subprocess
+import datetime, glob, gzip, hashlib, json, os, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORDS = os.path.join(ROOT, "trial_records")
+
+
+# PACKED RECORDS (2026-12-03, house cleaning): a finished records file of 1 MB or more is stored gzip-packed as
+# `<name>.jsonl.gz` (`python tools/trial_records.py --pack`). A tool asks for `<name>.jsonl` as before and these helpers
+# find whichever exists; appending to a packed file adds a gzip member, which gzip reads as one stream.
+def resolve(path):
+    """The name that exists: `path`, or its packed `path.gz`."""
+    if not os.path.exists(path) and os.path.exists(path + ".gz"):
+        return path + ".gz"
+    return path
+
+
+def exists(path):
+    return os.path.exists(resolve(path))
+
+
+def read(path):
+    """A records file's lines, packed or not."""
+    p = resolve(path)
+    return gzip.open(p, "rt", encoding="utf-8") if p.endswith(".gz") else open(p, encoding="utf-8")
+
+
+def open_append(path):
+    """Opens a records file to add lines to, packed or not."""
+    p = resolve(path)
+    return gzip.open(p, "at", encoding="utf-8") if p.endswith(".gz") else open(p, "a", encoding="utf-8")
+
+
+def find(pattern):
+    """Records files matching a glob pattern ending in `.jsonl`, packed or not, each by its `.jsonl` name."""
+    return sorted(set(glob.glob(pattern)) | {p[:-3] for p in glob.glob(pattern + ".gz")})
+
+
+def pack(min_bytes=1_000_000):
+    """Packs every finished records file in trial_records/ of `min_bytes` or more (progress/ and events/ are left alone)."""
+    for p in sorted(glob.glob(os.path.join(RECORDS, "*.jsonl"))):
+        if os.path.getsize(p) < min_bytes:
+            continue
+        with open(p, "rb") as src, open(p + ".gz", "wb") as raw:
+            with gzip.GzipFile(fileobj=raw, mode="wb", compresslevel=9, mtime=0) as z:
+                z.write(src.read())
+        print(f"packed {os.path.basename(p)}: {os.path.getsize(p):,} -> {os.path.getsize(p + '.gz'):,} bytes")
+        os.unlink(p)
 
 
 def option(argv, name, default):
@@ -101,8 +144,8 @@ def append(path, tool, scenario, red, blue, hydra, argv, max_turns, seed, battle
             "seed": seed, "battles": battles, "results": results, "crashed": out.get("crashed", [])}
     # a batch already recorded (a re-run after a stop) is not written twice
     same = ("tool", "scenario", "red", "blue", "hydra", "settings", "max_turns", "seed", "battles")
-    if os.path.exists(path):
-        for old in open(path):
+    if exists(path):
+        for old in read(path):
             try:
                 o = json.loads(old)
             except ValueError:
@@ -112,7 +155,7 @@ def append(path, tool, scenario, red, blue, hydra, argv, max_turns, seed, battle
     line["events"] = write_events(path, scenario, red, blue, hydra, argv, max_turns, seed, battles)
     if line["events"] is None:
         del line["events"]
-    with open(path, "a") as f:
+    with open_append(path) as f:
         f.write(json.dumps(line) + "\n")
 
 
@@ -151,3 +194,11 @@ def write_events(path, scenario, red, blue, hydra, argv, max_turns, seed, battle
             for sim in sorted(rows):
                 z.write((json.dumps(rows[sim], separators=(",", ":")) + "\n").encode())
     return os.path.relpath(os.path.join(out, name), os.path.dirname(os.path.abspath(path)))
+
+
+if __name__ == "__main__":
+    import sys
+    if "--pack" in sys.argv:
+        pack()
+    else:
+        print(__doc__)

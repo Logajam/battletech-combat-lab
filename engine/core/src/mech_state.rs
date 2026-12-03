@@ -67,9 +67,6 @@ impl StructureType {
     pub fn name(&self) -> &'static str {
         &self.dump()[14..]
     }
-    pub fn from_dump(s: &str) -> StructureType {
-        crate::mech_json::structure_type_from(s)
-    }
     pub fn dump(&self) -> &'static str {
         match self {
             StructureType::Standard => "StructureType.STANDARD",

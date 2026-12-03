@@ -1,5 +1,7 @@
 # BattleROM front page: the feature checklist (2026-12-02)
 
+**Open items moved 2026-12-03 to `INTEGRATION__BACKLOG.md` (the one list); this file is now a record.**
+
 Daniel's worry (2026-12-02): "you'll just copy and paste the current mock up, which would break some of the very functional wiring in the
 current model. The Mockup is only a guide." This file is the guard. It lists what the current Lab page does, WHY (Daniel's words where the
 code or the notes keep them), where the wiring lives, what the new layout does with it, and which check covers it. Nothing on it is dropped

@@ -40,7 +40,7 @@ use serde_json::{json, Value};
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 /// The pages, built into the program.
-const PAGES: [(&str, &str, &str); 18] = [
+const PAGES: [(&str, &str, &str); 29] = [
     ("three.min.js", "text/javascript; charset=utf-8", include_str!("../web/three.min.js")),
     ("tabletop.js", "text/javascript; charset=utf-8", include_str!("../web/tabletop.js")),
     ("mechsprites.js", "text/javascript; charset=utf-8", include_str!("../web/mechsprites.js")),
@@ -49,10 +49,21 @@ const PAGES: [(&str, &str, &str); 18] = [
     ("mapview.js", "text/javascript; charset=utf-8", include_str!("../web/mapview.js")),
     ("play.html", "text/html; charset=utf-8", include_str!("../web/play.html")),
     ("play.js", "text/javascript; charset=utf-8", include_str!("../web/play.js")),
+    ("play_map.js", "text/javascript; charset=utf-8", include_str!("../web/play_map.js")),
+    ("play_panels.js", "text/javascript; charset=utf-8", include_str!("../web/play_panels.js")),
+    ("play_questions.js", "text/javascript; charset=utf-8", include_str!("../web/play_questions.js")),
+    ("play_controls.js", "text/javascript; charset=utf-8", include_str!("../web/play_controls.js")),
+    ("play_report.js", "text/javascript; charset=utf-8", include_str!("../web/play_report.js")),
     ("tt_layer.js", "text/javascript; charset=utf-8", include_str!("../web/tt_layer.js")),
     ("index.html", "text/html; charset=utf-8", include_str!("../web/index.html")),
     ("lab.css", "text/css; charset=utf-8", include_str!("../web/lab.css")),
     ("lab.js", "text/javascript; charset=utf-8", include_str!("../web/lab.js")),
+    ("lab_units.js", "text/javascript; charset=utf-8", include_str!("../web/lab_units.js")),
+    ("lab_options.js", "text/javascript; charset=utf-8", include_str!("../web/lab_options.js")),
+    ("lab_map.js", "text/javascript; charset=utf-8", include_str!("../web/lab_map.js")),
+    ("lab_results.js", "text/javascript; charset=utf-8", include_str!("../web/lab_results.js")),
+    ("lab_editor.js", "text/javascript; charset=utf-8", include_str!("../web/lab_editor.js")),
+    ("lab_start.js", "text/javascript; charset=utf-8", include_str!("../web/lab_start.js")),
     ("custom_units.js", "text/javascript; charset=utf-8", include_str!("../web/custom_units.js")),
     ("online.js", "text/javascript; charset=utf-8", include_str!("../web/online.js")),
     ("lab_online.js", "text/javascript; charset=utf-8", include_str!("../web/lab_online.js")),

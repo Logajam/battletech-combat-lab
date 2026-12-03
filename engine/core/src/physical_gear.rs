@@ -6,7 +6,7 @@ use serde_json::Value;
 use crate::battle::{Battle, UnitId};
 use crate::damage_resolution::{apply_damage, explosion_structure, resolve_slot_hit};
 use crate::equipment::{ItemId, Slot};
-use crate::mech_state::{is_destroyed, mech_shields, shield_row, DamageType, Mech, SlotInfo};
+use crate::mech_state::{mech_shields, shield_row, DamageType, Mech, SlotInfo};
 use crate::pyfmt::Num;
 
 pub const SPIKE_REDUCTION: i64 = 4;
@@ -311,7 +311,3 @@ pub fn shield_bash(mech: &Mech, arm: &str) -> i64 {
     mech_shields(mech).iter().filter(|(a, _, _)| a == arm).map(|(_, _, size)| shield_bash_for(size)).sum()
 }
 
-#[allow(dead_code)]
-fn _unused(_: &Mech) {
-    let _ = is_destroyed;
-}

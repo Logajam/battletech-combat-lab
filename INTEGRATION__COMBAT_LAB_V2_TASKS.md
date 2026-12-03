@@ -1,5 +1,7 @@
 # Combat Lab round 2 - Daniel's improvement list as tasks (2026-11-14, session 26)
 
+**Open items moved 2026-12-03 to `INTEGRATION__BACKLOG.md` (the one list); this file is now a record.**
+
 Source: Daniel's message of 2026-11-14 (Lab walk-through). Sheets continue the CL numbering of
 `INTEGRATION__COMBAT_LAB_SPECS.md`. Pages live in `engine/lab/web` (index.html, lab.css, lab.js; ~1,000 lines),
 the server in `engine/lab/src` (main.rs, catalog.rs, runs.rs).

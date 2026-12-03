@@ -35,6 +35,7 @@ fn first_boost_question(name: &str) -> (Arc<Game>, u64, Value) {
         let ans = match r["kind"].as_str().unwrap() {
             "deploy" => json!({"hex": r["hexes"][0], "facing": "N"}),
             "move_order" => json!({"unit": r["candidates"][0]}),
+            "fire_order" => json!({"unit": r["candidates"][0]}),
             "movement" => json!({"stay": true}),
             "target" => json!({"target": null}),
             "declaration" => json!({"weapons": []}),

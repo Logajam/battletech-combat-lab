@@ -36,6 +36,9 @@ only the missing cells. Units are unpacked from data/meks.zip into data/meks/ (g
 """
 import concurrent.futures, datetime, hashlib, itertools, json, math, os, random, subprocess, sys, tempfile, zipfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trial_records  # noqa: E402  (packed records files)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BTSIM = os.path.join(ROOT, "engine", "target", "release", "btsim")
 RECORDS = os.path.join(ROOT, "trial_records")
@@ -165,12 +168,12 @@ def progress_file(label):
 def done_cells(label, finished_only=False):
     """Cells already recorded under this label (any date, or still in progress), so a re-run plays only the missing ones."""
     done = {}
-    files = [os.path.join(RECORDS, f) for f in os.listdir(RECORDS) if f.endswith(f"_fair_duels_{label}.jsonl")]
+    files = trial_records.find(os.path.join(RECORDS, f"*_fair_duels_{label}.jsonl"))
     if not finished_only and os.path.exists(progress_file(label)):
         files.append(progress_file(label))
     for path in files:
         if True:
-            for row in open(path):
+            for row in trial_records.read(path):
                 try:
                     r = json.loads(row)
                 except ValueError:
@@ -199,7 +202,7 @@ def run_cells(cells, label, workers):
                 print(f"  {i} / {len(todo)}", flush=True)
     print(f"done; {errors} errors", flush=True)
     # the run is over: its battles go into the records file (kept in git), the progress file is emptied
-    with open(path) as src, open(records_file(label), "a") as dst:
+    with open(path) as src, trial_records.open_append(records_file(label)) as dst:
         dst.write(src.read())
     os.unlink(path)
     return done_cells(label)

@@ -258,7 +258,15 @@ pub fn terrain_psr_odds(b: &Battle, u: UnitId) -> Option<(f64, f64)> {
     Some((1.0 - crate::combat::hit_probability(target), crate::piloting_rolls::fall_damage(m) as f64))
 }
 
-/// How a side scores its own spots (config.MOVEMENT_OBJECTIVE).
+/// Added to the Ratio fallback's denominator so a spot with no return fire doesn't divide by zero (was the setting
+/// MOVEMENT_RATIO_EPSILON).
+pub const RATIO_EPSILON: f64 = 0.001;
+/// How many of the best net hexes the grid search follows uphill from (was the setting MOVEMENT_SEARCH_STARTS, always 1).
+pub const SEARCH_STARTS: usize = 1;
+
+/// How a side scores its own spots. "Lifetime" (Multi against several foes) is the score; Ratio is only the starting
+/// value of a Side and the fallback for a unit with no foe. The MOVEMENT_OBJECTIVE switch ("ratio" as the score) was
+/// retired 2026-12-03 (Daniel; INTEGRATION__RETIRED_SWITCHES.md).
 #[derive(Clone, Debug)]
 pub enum Objective {
     Ratio { eps: f64 },
@@ -297,7 +305,7 @@ impl Side {
         let terrain = if psr_applies { terrain_psr_odds(b, u) } else { None };
         let psr_terrain = crate::terrain_rules::has_psr_terrain(&b.board);
         let hazard_terrain = psr_terrain && crate::terrain_rules::has_hazard_terrain(&b.board);
-        Side { unit: u, exposure: exposure_factors(b, u), psr_run, psr_jump, terrain, notes: PathNotes::default(), objective: Objective::Ratio { eps: b.cfg.f("MOVEMENT_RATIO_EPSILON") }, hazard_terrain }
+        Side { unit: u, exposure: exposure_factors(b, u), psr_run, psr_jump, terrain, notes: PathNotes::default(), objective: Objective::Ratio { eps: RATIO_EPSILON }, hazard_terrain }
     }
 
     pub fn exp(&self, side: &str) -> f64 {
@@ -422,14 +430,8 @@ fn lifetime(b: &mut Battle, me: UnitId, them: UnitId) -> Objective {
 
 /// _link: give both sides their objective for this pick.
 pub fn link(b: &mut Battle, me: &mut Side, them: &mut Side) {
-    match b.cfg.s("MOVEMENT_OBJECTIVE") {
-        "lifetime" => {
-            me.objective = lifetime(b, me.unit, them.unit);
-            them.objective = lifetime(b, them.unit, me.unit);
-        }
-        "ratio" => {}
-        o => panic!("Unknown MOVEMENT_OBJECTIVE {:?}", o),
-    }
+    me.objective = lifetime(b, me.unit, them.unit);
+    them.objective = lifetime(b, them.unit, me.unit);
 }
 
 // =============================================================================================================
@@ -635,7 +637,9 @@ pub fn grid_search<R>(b: &mut Battle, prepared: &[Opt], score_hex: &mut dyn FnMu
         scored.extend(rows);
         hex_best.insert(h, best);
     };
-    let k: i64 = if b.cfg.s("MOVEMENT_GRID_SPIN") == "clockwise" { 3 } else { 5 };
+    // the clockwise net ("2 hexes out, then 1 turning clockwise"); its mirror image (k = 5) was the retired
+    // MOVEMENT_GRID_SPIN option (INTEGRATION__RETIRED_SWITCHES.md)
+    let k: i64 = 3;
     let colour = |h: (i64, i64)| -> i64 {
         let (q, r) = (h.0, (h.1 - h.0).div_euclid(2));
         (q + k * r).rem_euclid(7)
@@ -864,7 +868,7 @@ fn modeled_reply(b: &mut Battle, c: &Opt, rc: &mut ReplyCtx, them: &mut Side, me
         } else if assumed == "grid" && !rc.prepared2.is_empty() {
             let prepared2 = std::mem::take(&mut rc.prepared2);
             let start = hex_geometry::parse_hex_label(b.units[other].hex.as_deref().unwrap()).unwrap();
-            let starts = b.cfg.i("MOVEMENT_SEARCH_STARTS") as usize;
+            let starts = SEARCH_STARTS;
             let psr = std::mem::take(&mut rc.reply_psr);
             {
                 let ev2 = &mut rc.ev2;
@@ -982,10 +986,7 @@ fn best_by_score<R: Clone>(b: &mut Battle, scored: &[(f64, Opt, R)], enemy_xy: (
     (tied[i].1.clone(), tied[i].2.clone())
 }
 
-fn spots_text(checked: usize, total: usize, search: &str) -> String {
-    if search == "if_then" {
-        return format!("IF/THEN, {} spot{} scored of {}", checked, if checked != 1 { "s" } else { "" }, total);
-    }
+fn spots_text(checked: usize, total: usize) -> String {
     if checked == total { format!("{} spots", total) } else { format!("{} of {} spots (grid search)", checked, total) }
 }
 
@@ -994,7 +995,7 @@ fn spots_text(checked: usize, total: usize, search: &str) -> String {
 pub fn choose(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool, standup_mp: Option<i64>, entry_edge: Option<&[String]>, ties: &mut Ties) -> (Option<Pick>, String) {
     let (pick, note, score, ctx) = choose_normal(b, mover, other, moves_first, standup_mp, entry_edge, ties);
     if let Some(mut ctx) = ctx {
-        if entry_edge.is_none() && (b.cfg.b("CHARGES") || b.cfg.b("DFA")) && move_attacks::can_be_attacked(b, other, !moves_first) {
+        if entry_edge.is_none() && move_attacks::can_be_attacked(b, other, !moves_first) {
             if let Some(special) = movement_attack_pick(b, mover, other, standup_mp, score, &mut ctx) {
                 return special;
             }
@@ -1087,7 +1088,7 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
     }
     let (o_facing, o_fc, o_mode, o_mp) = (b.units[other].facing.clone(), b.units[other].move_fc, b.units[other].move_mode.clone(), b.units[other].mp_spent);
     let own = own_search(b, mover);
-    let starts = b.cfg.i("MOVEMENT_SEARCH_STARTS") as usize;
+    let starts = SEARCH_STARTS;
     let static_cands: Vec<Candidate>;
     {
         let static_rows = |b: &mut Battle, states: &[Opt], ev1: &mut MoveEvaluator, me: &Side, them: &Side| -> Vec<(f64, Candidate)> {
@@ -1095,15 +1096,7 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
         };
         if !moves_first && own == "short_list" {
             let states = own_short_list(b, mover, other, &prepared1, enemy_xy);
-            if b.cfg.b("MOVEMENT_SHORT_LIST_GRID") {
-                let start = search_start(b, mover, &states);
-                let (mem, tem) = (&me, &them);
-                let ev = &mut ev1;
-                let mut f = |b: &mut Battle, s: &[Opt]| static_rows(b, s, ev, mem, tem);
-                static_cands = grid_search(b, &states, &mut f, start, starts, Some(enemy_xy)).into_iter().map(|(_, c)| c).collect();
-            } else {
-                static_cands = ev1.evaluate(b, &enemy_label, &o_facing, o_fc, &o_mode, o_mp, &states, true);
-            }
+            static_cands = ev1.evaluate(b, &enemy_label, &o_facing, o_fc, &o_mode, o_mp, &states, true);
         } else if !moves_first && own == "grid" {
             let start = search_start(b, mover, &prepared1);
             let (mem, tem) = (&me, &them);
@@ -1153,7 +1146,7 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
     let opp = opponent_options(b, other, &mut them);
     let prepared2 = ev2.prepare(b, &opp);
     let mut index2 = None;
-    if (b.cfg.b("CHARGES") || b.cfg.b("DFA")) && !(b.units[other].prone || is_immobile(&b.units[other])) {
+    if !(b.units[other].prone || is_immobile(&b.units[other])) {
         index2 = Some(move_attacks::MoverIndex::new(b, other, None, &mut them.notes));
     }
     let reply_psr = psr_by_state(b, &them, &prepared2);
@@ -1179,7 +1172,7 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
                     received_mult = me.exp(r.side_on_defender);
                 }
             }
-            let mut psr = me.psr_for_opt(b, c);
+            let psr = me.psr_for_opt(b, c);
             let (mut dealt, mut received, mut dealt_mult, mut received_mult) = (dealt, received, dealt_mult, received_mult);
             if let Some(l) = lx.as_mut() {
                 let (d, r, dm, rm) = l.adjust(b, c, dealt, received, dealt_mult, received_mult);
@@ -1187,21 +1180,12 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
                 received = r;
                 dealt_mult = dm;
                 received_mult = rm;
-                psr += 0.0; // Legate's team term (LEGATE_TEAM_VALUE, not translated): 0
             }
             (me.obj(dealt, received, dealt_mult, received_mult, psr), c.clone(), (dealt, received, dealt_mult, received_mult, psr, reply))
         };
         if own_s == "short_list" {
             let states = own_short_list(b, mover, other, &prepared1, enemy_xy);
-            if b.cfg.b("MOVEMENT_SHORT_LIST_GRID") {
-                let start = search_start(b, mover, &states);
-                let mut f = |b: &mut Battle, group: &[Opt]| group.iter().map(|c| score_spot(b, c, &me, &mut them, &mut rc)).map(|(s, o, p)| (s, (o, p))).collect::<Vec<_>>();
-                scored = grid_search(b, &states, &mut f, start, starts, None).into_iter().map(|(s, (o, p))| (s, o, p)).collect();
-            } else {
-                scored = states.iter().map(|c| score_spot(b, c, &me, &mut them, &mut rc)).collect();
-            }
-        } else if own_s == "if_then" {
-            panic!("MOVEMENT_SEARCH if_then is not translated yet");
+            scored = states.iter().map(|c| score_spot(b, c, &me, &mut them, &mut rc)).collect();
         } else if own_s == "grid" {
             let start = search_start(b, mover, &prepared1);
             let mut f = |b: &mut Battle, group: &[Opt]| group.iter().map(|c| score_spot(b, c, &me, &mut them, &mut rc)).map(|(s, o, p)| (s, (o, p))).collect::<Vec<_>>();
@@ -1222,7 +1206,7 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
             "short_list" => " (short list)",
             _ => "",
         };
-        let how = format!("two-ply, {} x {} replies{}{}", spots_text(scored.len(), prepared1.len(), own_s), n_replies, reply_search, reply_txt);
+        let how = format!("two-ply, {} x {} replies{}{}", spots_text(scored.len(), prepared1.len()), n_replies, reply_search, reply_txt);
         let note = me.note(dealt, received, dm, rm, extras, &how);
         let score = me.obj(dealt, received, dm, rm, extras);
         let ctx = NormalCtx { ev1, me, them, static_cands };

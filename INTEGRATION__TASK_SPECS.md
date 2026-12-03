@@ -1,10 +1,15 @@
 # Task specs - work written up so any model can pick it up
 
 Written 2026-11-10 (session 21) after the top-level review. Each task says which model it suits, what to do, the
-files, and what "done" means. Backlog letters (A1, D2...) are PROJECT_MAP Section 0's. Before starting any task:
+files, and what "done" means. Backlog letters (A1, D2...) are `INTEGRATION__BACKLOG.md`'s (the one list, since 2026-12-03). Before starting any task:
 read `CLAUDE.md` and PROJECT_MAP Sections 0 and 7. When a task is finished: Change Record entry at the top of
 `INTEGRATION__CHANGE_RECORD.md` marked "REVIEW PENDING (higher-level model)", a REVIEW QUEUE line, strike the task
 here, and tell Daniel in plain words what changed.
+
+**Purged 2026-12-03** (the backlog in one file, `INTEGRATION__BACKLOG.md`): T5 (done), T6 (the Python is gone), T11 (the Rust
+translation, done), T12 (Hydra, complete), T13 (Combat Lab CL1-CL9, built), T14 (the MegaMek bridge, B0-B5 built, shelved:
+backlog E4). Their text is in git history (main at `df62a86`). The write-ups that remain were written for the Python engine;
+the Rust modules carry the same names.
 
 ## Which model for what
 
@@ -32,17 +37,13 @@ then copies the better bot. T2 and T4 can ride along. (3) T11, the Rust port. (4
 | T2 Per-battle margin in the battery tools | A9 | Opus or Sonnet | - |
 | T3 Scenario suite | A9 | Opus | T2 |
 | T4 Physical-value probe | A3 | Opus | - |
-| T5 Battle-state object: the design | D2 | DONE - `INTEGRATION__STATE.md` | - |
-| T6 Stable unit numbers in the Python | D2 | Opus | only if T11 is dropped |
 | T7 Triage knob A/Bs | A2 | Sonnet | T1, T2 |
 | T8 Archive the experiments that lost | D4 | Opus or Sonnet | Daniel's OK |
-| T9 Rules zip refresh; Interstellar Operations | C5 | Sonnet | Daniel's go |
-| T10 Automatic checks on GitHub | D5 | Sonnet | - |
+| T9 Interstellar Operations | C5 | Sonnet | Daniel's go |
+| T10 Automatic checks on GitHub (write-up is Python-era: rewrite for the Rust checks first) | D5 | Sonnet | - |
 | T15 Low-poly reference models: the other 31 'Mechs | E3b | Opus | - (the AI sheets are in `reference_art/ai_sheets/`) |
 | T16 The MegaMek bots' missing brains (stealth / concealment / radical HS / unjam / aimed shots / audit) | B | Sonnet | - |
 | T17 'Mech UMU movement under water (backlog N7) - WAITS ON DANIEL'S WATER-MOVEMENT NOTES | C | Opus | - |
-| T11 The Rust translation | D1 | Sonnet (Opus for stages 0, 6, 8 if possible) | T8 decided; T1 built or parked |
-| T14 MegaMek bridge (our bots in a live MegaMek game) | E4 | Sonnet; Opus for B1 | Daniel's OK to build and run MegaMek (B0) |
 | Review queue (m), (o), (p) | - | the top model when on hand; (n) lapses when the port's stage 9 retires `fastcore/` | - |
 
 ---
@@ -174,20 +175,6 @@ Report over ~13 battles of the battery: the share of counted value lost at each 
 **Done when:** a table and a one-paragraph reading in `INTEGRATION__BOTS.md`. No fix in this task - the fix
 depends on the answer (e.g. weight the physical part by the odds the enemy is where Legate says).
 
-## T5. The battle-state object: the design - DONE
-
-`INTEGRATION__STATE.md` (2026-11-10): what a battle's state is, table by table; names instead of memory
-addresses; the shape; the engine boundary.
-
-## T6. Stable unit numbers in the Python (Opus) - ONLY if the Rust translation is dropped
-
-The Rust translation builds the right shape directly (RUST_PORT trap 6) and freezes the Python, so this is not
-done in that case. Otherwise follow the order at the end of `INTEGRATION__STATE.md`, one module group per commit.
-Each step: `python tests/run_checks.py --bench` identical (logs byte for byte, HP 501 / 495),
-`check_reference_logs.py --round-trip` passes, timing within 3%. Never mix a behaviour change into these commits.
-**Done when** no engine or bot table is keyed by `id()` of a unit, weapon or slot (the art modules
-`INTEGRATION__shell*` are out of scope) and `tests/test_saved_state.py` no longer needs the re-pointing step.
-
 ## T7. Triage knob A/Bs (Sonnet; after T1 and T2)
 
 Run, don't design. For each knob, one change at a time against the triage default, five seed sets x 20 at
@@ -304,29 +291,6 @@ build `fastcore` with maturin (README has the commands; `tests/test_fastcore.py`
 the build must be a hard step), `python tests/run_checks.py`. No secrets, no deploy. **Done when** the run is
 green on the branch and CLAUDE.md's logistics line says "merge once the checks on GitHub are green". Check first
 that Actions minutes are available on the private repo (free tier: 2,000 a month; a run is about 3 minutes).
-
-## T11. The Rust translation (Sonnet; Opus for stages 0, 6 and 8 if possible)
-
-Daniel, 2026-11-10: "have Sonnet translate the monte carlo into rust. Just bite the bullet and remove
-translation as a source of slowdown." The whole plan is `INTEGRATION__RUST_PORT.md`: the Python stays as the
-answer key, comparison tools first (stage 0), then nine stages each ending in an exact match, a stage log to
-keep up to date. One stage (or part of one) per session. Read that file before anything else.
-
-## T12. Hydra, the third bot: the movement play-out (Opus or higher)
-
-Plan and next stage: `INTEGRATION__HYDRA.md` Section 6 (S5a first). Trials: `tools/hydra_trial.py`.
-
-## T13. Combat Lab on the Rust engine (CL1-CL9)
-
-Spec sheets, one job each, with the order and which model suits: `INTEGRATION__COMBAT_LAB_SPECS.md`.
-
-## T14. MegaMek bridge: our bots in a live MegaMek game (Sonnet; Opus for stage B1)
-
-Daniel, 2026-11-12: "Bridge that allows our bots to connect to a live Megamek game"; specs first, then "give the
-grunt work of the basic build to sonnet". The full spec, from a read of MegaMek's source: `INTEGRATION__MEGAMEK_BRIDGE.md`
-(what MegaMek offers, the design, the request / answer JSON, records and fallbacks, stages B0-B7 each with a
-check a script can run). Start with B0 (needs Daniel's OK to build and run MegaMek's downloaded code) and B1
-(`btsim decide` and its parity check), which don't depend on each other.
 
 ## T15. Low-poly reference models: the other 31 'Mechs (Opus; the AI sheets are in)
 

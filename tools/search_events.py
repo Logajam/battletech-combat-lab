@@ -25,6 +25,9 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trial_records  # noqa: E402  (packed records files)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORDS = os.path.join(ROOT, "trial_records")
 REFERENCE = os.path.join(ROOT, "engine", "reference", "events")
@@ -88,14 +91,14 @@ def sidecars_of(path):
     if os.path.isdir(path):
         out = []
         for p in sorted(glob.glob(os.path.join(path, "**", "*"), recursive=True)):
-            if p.endswith(".events.jsonl.gz") or (p.endswith(".jsonl") and os.sep + "progress" + os.sep not in p and os.sep + "events" + os.sep not in p):
+            if p.endswith(".events.jsonl.gz") or (p.endswith((".jsonl", ".jsonl.gz")) and os.sep + "progress" + os.sep not in p and os.sep + "events" + os.sep not in p):
                 out += sidecars_of(p)
         return out
-    if path.endswith(".gz"):
+    if path.endswith(".events.jsonl.gz"):
         return [path]
     out = []   # a records file
     base = os.path.dirname(os.path.abspath(path))
-    for line in open(path):
+    for line in trial_records.read(path):
         try:
             rec = json.loads(line)
         except ValueError:
@@ -222,7 +225,7 @@ def main(argv):
     if "--reference" in argv:
         sources.append(REFERENCE)
     if not sources:
-        sources = sorted(glob.glob(os.path.join(RECORDS, "*.jsonl")))
+        sources = trial_records.find(os.path.join(RECORDS, "*.jsonl"))
     query = build_query(argv)
     limit = int(argv[argv.index("--limit") + 1]) if "--limit" in argv else 20
     as_json = "--json" in argv

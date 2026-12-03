@@ -34,6 +34,7 @@ fn a_jump_capable_mech_may_enter_the_board_by_jumping() {
         let ans = match r["kind"].as_str().unwrap() {
             "deploy" => json!({"hex": r["hexes"][0], "facing": "N"}),
             "move_order" => json!({"unit": r["candidates"][0]}),
+            "fire_order" => json!({"unit": r["candidates"][0]}),
             "movement" => {
                 if r["hex"].is_null() {
                     let jumps: Vec<&Value> = r["options"].as_array().unwrap().iter().filter(|o| o["mode"] == "Jump").collect();

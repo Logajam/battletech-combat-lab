@@ -29,7 +29,7 @@ def main(argv):
     if "--label" not in argv and "--records" not in argv:
         argv = argv + ["--label", os.path.splitext(os.path.basename(path))[0] + f"_to{cap}"]
     out_path = trial_records.records_path(argv, "replay_undecided")
-    batches = [json.loads(l) for l in open(path) if l.strip()]
+    batches = [json.loads(l) for l in trial_records.read(path) if l.strip()]
     # per (scenario, kind) -> [first side wins, second side wins, undecided] before and after
     table = {}
     with tempfile.TemporaryDirectory() as tmp:

@@ -88,8 +88,9 @@ def main(argv):
         css = f.read()
     with open(os.path.join(WEB, "boardart.js"), encoding="utf-8") as f:
         js = f.read() + "\n"      # the shared map painting, ahead of lab.js
-    with open(os.path.join(WEB, "lab.js"), encoding="utf-8") as f:
-        js += f.read()
+    for part in ("lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js"):   # lab.js and its parts, in the page's order
+        with open(os.path.join(WEB, part), encoding="utf-8") as f:
+            js += f.read() + "\n"
     data = json.dumps(demo, separators=(",", ":")).replace("</", "<\\/")
     html = ("<title>Combat Lab</title>\n<meta name=\"claude:viewport-fit-sides\" content=\"cover\">\n"
             f"<style>\n{css}</style>\n{body}<script>window.LAB_DEMO = {data};</script>\n<script>\n{js}</script>\n")

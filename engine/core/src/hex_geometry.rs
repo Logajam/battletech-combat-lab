@@ -99,11 +99,6 @@ pub fn compass_to_facing(compass: &str) -> Result<i64, String> {
     }
 }
 
-/// Human-readable 'hex label + facing' for a state, e.g. '0508 facing NE'.
-pub fn describe_state(x: i64, y: i64, facing: i64) -> Result<String, String> {
-    Ok(format!("{} facing {}", hex_label(x, y)?, facing_to_compass(facing)?))
-}
-
 /// 'CCRR' + compass string -> internal (x, y, facing) State.
 pub fn state_from_label(hex_label_str: &str, compass: &str) -> Result<State, String> {
     let (x, y) = parse_hex_label(hex_label_str)?;

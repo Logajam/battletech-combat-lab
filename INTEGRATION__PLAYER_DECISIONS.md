@@ -450,6 +450,8 @@ Known: the unit's own best-TMM route, not the planned route (Section 21); an ene
 
 ## 24. Daniel's list of bugs and features after the second play-through (2026-11-22, night) - RECORDED, NOT STARTED
 
+**Open items moved 2026-12-03 to `INTEGRATION__BACKLOG.md` (the one list); this file is now a record.**
+
 Daniel: "Adding bugs and features to the list. Record and save. Compute for the week is too low for any more real tasks." Nothing here is built or investigated yet (a note says
 where a guess exists). Tags: BUG = it does something wrong now; FEAT = new; CALL = a decision for Daniel is still open. Daniel's own words are quoted where they carry the meaning.
 
@@ -477,7 +479,7 @@ where a guess exists). Tags: BUG = it does something wrong now; FEAT = new; CALL
 7. PARKED 2026-11-24 BUG **The Alpha Strike button is missing from underneath the weapons list** (the mockup puts Strike / Alpha Strike under the list on the map; the page has it only in the dock's Plan tab).
 8. PARKED 2026-11-24 FEAT **The Fire button should turn red.**
    (6-8 PARKED, Daniel 2026-11-24: "Some of this may be premature since my more recent thoughts may supersede your changes ... Hold onto the ideas
-   for comparison later." Built for the old weapon list, kept as `reference_art/battlerom_ui/parked_fire_screen_B6_B7_B8.patch`; the critical-table overlay
+   for comparison later." Built for the old weapon list, kept as `reference_art/battlerom_ui/parked_fire_screen_B6_B7_B8.patch` (deleted 2026-12-03, in git history); the critical-table overlay
    of UI_DECISION_HOMES Section 10 item 2 may replace them.)
 9. FEAT **Stacked weapons:** the target symbol "should fill up from left to right in partial increments" (n of m assigned).
 10. FIXED 2026-11-24 BUG **My Attack phase was skipped despite being able to torso twist to bring a target into sight.** (Probably the engine's "no line of sight / out of arc" test runs before the twist
@@ -541,6 +543,8 @@ where a guess exists). Tags: BUG = it does something wrong now; FEAT = new; CALL
 
 
 ## 25. Audit: the design record against the working page (2026-11-24, session 35; Section 24 item 25, "audit only")
+
+**Open items moved 2026-12-03 to `INTEGRATION__BACKLOG.md` (the one list); this file is now a record.**
 
 Daniel: "I feel like I need to send you on an audit of this entire conversation looking for missed details." The chats themselves are not in the repo; what
 they left is `INTEGRATION__BATTLEROM_UI.md` (the 2026-11-21 design record, Sections 1-5), `INTEGRATION__UI_DESIGN_NOTES.md` (the 2026-11-24 summaries),

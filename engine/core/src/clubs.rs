@@ -60,9 +60,6 @@ pub fn found_here(b: &Battle, u: UnitId) -> Vec<&'static str> {
 
 /// Ranged phase, after declarations: the bot's pick-up rule. Returns the kind picked up, or None.
 pub fn maybe_pick_up(b: &mut Battle, u: UnitId, fired_anything: bool) -> Option<&'static str> {
-    if !b.cfg.b("CLUB_PICKUP") {
-        return None;
-    }
     let m = &b.units[u];
     if matches!(&m.club, Some(Some(_))) || fired_anything || m.prone || m.shutdown {
         return None;

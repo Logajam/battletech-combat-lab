@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use serde_json::{json, Value};
 
 use crate::battle::{Battle, UnitId};
-use crate::damage_resolution::{apply_damage, compute_tmm, tmm_from_mp};
+use crate::damage_resolution::apply_damage;
 use crate::hit_location::resolve_hit_location;
 use crate::mech_state::*;
 use crate::pyfmt::Num;
@@ -456,24 +456,6 @@ pub fn resolve_careful_stand(b: &mut Battle, u: UnitId) -> bool {
 /// A careful stand with more Walking MP than this earns the -2 (TO:AR: "more than 2 Walking MP").
 pub const CAREFUL_STAND_FREE_MP: i64 = 2;
 pub const CAREFUL_STAND_MODIFIER: i64 = -2;
-
-/// Called once per turn before the attack loop; returns this turn's TMM.
-pub fn resolve_movement_phase(b: &mut Battle, u: UnitId) -> i64 {
-    if all_crew_unconscious(&b.units[u]) {
-        b.log("All crew unconscious - Movement Phase skipped, TMM -4.");
-        return -4;
-    }
-    if b.units[u].prone {
-        let remaining_mp = resolve_stand_up(b, u, None);
-        return tmm_from_mp(remaining_mp);
-    }
-    let tmm = compute_tmm(&mut b.units[u]);
-    let mode = b.units[u].movement_mode_this_turn.clone();
-    if !check_movement_psr(b, u, &mode, None) {
-        return tmm_from_mp(0);
-    }
-    tmm
-}
 
 /// After each attack phase. forced_triggers: extra (reason, modifier) PSR triggers that aren't damage.
 pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(String, i64)]) {

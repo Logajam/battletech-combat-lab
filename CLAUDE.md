@@ -8,13 +8,20 @@ GitHub logistics.
 ## Start here
 
 1. Read `INTEGRATION__PROJECT_MAP.md` **Section 0** ("read this first"): what's
-   built, how to run and test, the backlog of open work and the REVIEW QUEUE.
-   Keep it short: finished work goes to the Change Record, not into Section 0.
+   built and how to run and test. Keep it short: finished work goes to the
+   Change Record, not into Section 0.
+   **Every list lives in ONE file, `INTEGRATION__BACKLOG.md`** (Daniel,
+   2026-12-03: "Merge then purge"): bugs, wishes and ideas, rules checks, bot
+   work, research, parked items and the REVIEW QUEUE. Put every new to-do,
+   bug or idea there (never a new list elsewhere); when an item is finished,
+   take it OUT of the backlog and write it up in the Change Record.
 2. Section 7 of the same file holds Daniel's standing instructions. Section 5
    holds his decisions (implementation may not override them). Section 6 lists
    every bot decision point and the future-capability Memo.
    `INTEGRATION__CHANGE_RECORD.md` is the Change Record, newest first (new
-   entries at the top). `INTEGRATION__HISTORY.md` is the session history and
+   entries at the top); entries up to 2026-11-18 are in
+   `INTEGRATION__CHANGE_RECORD_TO_2026-11-18.md`. When the live file passes
+   about 3,000 lines, move its oldest weeks to a new dated archive file. `INTEGRATION__HISTORY.md` is the session history and
    the old "Pick up here" list, word for word (code comments that cite "Pick
    up here N" mean that list). `INTEGRATION__TASK_SPECS.md` holds task
    write-ups and which model each suits.
@@ -151,9 +158,10 @@ GitHub logistics.
   Daniel's assembly principles, WITH their reasons: `reference_art/blocks/ASSEMBLY_PRINCIPLES.md` (read first; add each new one).
   The per-unit pipeline (measure the five-view sheet with `tools/lowpoly_measure.py`, build HD, checks, five-view review): T15c.
   Before showing Daniel a model: `tools/lowpoly_checklist.py UNIT` (every correction he has made, as checks).
-- **Movement searches:** Short Grid is the default; Daniel's IF/THEN
-  (`MOVEMENT_SEARCH = "if_then"`) is an option meant for multi-unit threat
-  estimates, not a single 'Mech's default (PROJECT_MAP Section 5).
+- **Movement searches:** Short Grid is the default. Daniel's IF/THEN, meant for
+  multi-unit threat estimates, lives on as Legate's pre-move estimate; the
+  single-unit `"if_then"` search was retired 2026-12-03 with 72 other switches
+  (`INTEGRATION__RETIRED_SWITCHES.md` records how each worked and what it found).
 - **Show Daniel battles as replays.** `btsim ... --history N`, then publish
   the page from `replays/` with the Artifact tool; give him the link (he
   doesn't run the code himself).
@@ -161,10 +169,12 @@ GitHub logistics.
   differs from it) are switches in `engine/defaults/config.json` (their words
   in `engine/defaults/config_notes.json`; `tools/make_options_registry.py`
   puts them on the Lab's Options tab), with the rules-as-written version
-  available.
+  available. Bot tuning knobs and stubs stay in config.json for `btsim --set`
+  but are NOT on the Options tab (Daniel, 2026-12-03); a rule with one working
+  value is shown greyed out (`LOCKED`).
 - **Label work for review** (Daniel, 2026-10-28, standing order): at the end
-  of every session, list what you built in PROJECT_MAP Section 0's REVIEW
-  QUEUE and mark its Change Record entries "REVIEW PENDING (higher-level
+  of every session, list what you built in the REVIEW QUEUE
+  (`INTEGRATION__BACKLOG.md` Section 7) and mark its Change Record entries "REVIEW PENDING (higher-level
   model)", so a stronger model can review it when there are spare cycles.
 - **Keep going.** Don't pause at natural checkpoints. Stop only for a rules or
   scope call that is Daniel's.
@@ -172,8 +182,8 @@ GitHub logistics.
   silent defaults. New bot decisions get a Section 6 row. A decision Daniel
   calls "research" (rate of fire, MASC, ammo kind...) is built as options
   plus a stub that picks.
-- **Known issues** Daniel names go in PROJECT_MAP Section 4 ("Known issues to
-  fix later").
+- **Known issues** Daniel names go in `INTEGRATION__BACKLOG.md` Section 1
+  (Bugs); his ideas and wishes in its Section 2.
 - **Code style:** Daniel reads the code but doesn't write it. Keep it clean,
   explicit and commented to match the surrounding files, and sign changes in
   the Change Record.

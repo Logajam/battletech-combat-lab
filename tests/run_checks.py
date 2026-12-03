@@ -4,6 +4,7 @@ tests/run_checks.py - the project's checks in one command, chosen by WHAT CHANGE
     python tests/run_checks.py            # the checks this change needs (from the files changed since origin/main)
     python tests/run_checks.py --full     # every Rust and website check: ALWAYS before a merge (CLAUDE.md)
     python tests/run_checks.py --list     # print what would run and why, run nothing
+    python tests/run_checks.py --full --web-beside   # the website group alongside the Rust checks: ~300 s faster, but timing-sensitive pages flaked (D8)
 
 Added 2026-10-20 (Claude) after Daniel: "probably need to establish a briefer way to get a clean baseline." Pruned
 2026-11-17 (Daniel: "probably time to prune down the suite of tests we use"):
@@ -23,8 +24,20 @@ Added 2026-10-20 (Claude) after Daniel: "probably need to establish a briefer wa
   check_bridge_parity.py --quick (which skips the 8 v 8 / 12 v 12 battles and stops at turn 15). The parity check is the
   costly half, so the two stay separate; --parity remains for a thorough run (every battle in full under parity).
   SMALLER COUNTS: the Lab server compares 4 battles a setup (was 8); the website parity check 4.
-  FEWER AT ONCE: the heavy checks (each of which already uses every core) run one after another; only the light Python
-  checks run side by side. Before, they all ran together and fought over the cores.
+  FEWER AT ONCE: the heavy Rust checks (each of which already uses every core) run one after another; only the light Python
+  checks run side by side, and the website group after the Rust ones (see below). Before, they all ran together and fought over the cores.
+
+  ONE BUILD, THEN THE CHECKS (D8, 2026-12-03; --full after an engine change: 1337 s before, ~1100 s after, ~800 s with --web-beside): before any check starts,
+  run_checks.py builds everything the checks use (build_everything: `btsim` + `combatlab` together, web_lab/, the cargo-test programs)
+  with ONE value of COMBATLAB_BUILD in the environment. That variable is baked into the Lab's binary (runs.rs); `build_web_lab.py` set it
+  and the other checks' `cargo build` did not, so the two kinds of build kept turning each other's binary stale and recompiling it (a
+  full fat-LTO link, about two minutes, again and again). With one build up front every check's own `cargo build` does nothing.
+  `cargo test` runs under the `checks` profile (engine/Cargo.toml: release without fat LTO): under `--release` each of its 14 test
+  programs ran its own fat-LTO pass over the whole engine, ~290 s of build against ~55 s now, with the same 53 tests passing.
+  THE WEBSITE GROUP RUNS AFTER THE RUST CHECKS, NOT BESIDE THEM: tried beside them (its own worker) it saved ~3 minutes but failed
+  2 runs of 5 (check_web_play.py, check_web_ui.py: timing-sensitive pages starved of cores by the Rust checks). Its ten
+  checks start three at a time, the longest first (web_lab/ is already fresh, so none has to go first); each one's seconds print
+  on a TIMES line.
 
 Every check runs in its own process, so how they are scheduled changes no result. A failing check's output is printed
 under its line. The benchmark runs last and alone, because its time only means something on a quiet machine.
@@ -53,8 +66,15 @@ def run_test_file(path, args=()):
     return proc.returncode == 0, time.time() - start, proc.stdout + proc.stderr
 
 
-WEB_CHECKS = (("check_web_ui.py", []), ("check_web_lab.py", ["--battles", "4"]), ("check_web_play.py", []), ("check_web_tabletop.py", []), ("check_web_online.py", []), ("check_web_custom.py", []), ("check_web_boost.py", []), ("check_web_hexfire.py", []), ("check_web_spot.py", []), ("check_web_replayfx.py", []))
-WEB_WORKERS = 3   # browser checks at once (each starts its own server on its own port and its own browser; the machine has 4 cores)
+# the integration tests of btsim_core that the `cargo test` check runs (not `--tests`: ammo_options.rs does not compile any more, see the backlog).
+# `--profile checks` (engine/Cargo.toml): release code without fat LTO, so the 14 test programs do not each spend a minute linking.
+CARGO_TEST_ARGS = ["cargo", "test", "--profile", "checks", "-q", "-p", "btsim_core", "--lib", "--test", "cl1_setup", "--test", "stage6_attach", "--test", "cl2_history",
+                   "--test", "bv_skills", "--test", "charge_targets", "--test", "zone_entry", "--test", "human_bots", "--test", "play_session", "--test", "seat_link", "--test", "jump_entry", "--test", "step_walk", "--test", "drawn_route", "--test", "bttt"]
+
+# the website checks, the longest first so the long ones start at once (D8, 2026-12-03: their seconds on a quiet machine: online ~385, play ~330,
+# ui ~135, lab ~55, tabletop ~30, the other five ~15 each). Each has its own server on its own port; web_lab/ is made fresh BEFORE they start (build_everything).
+WEB_CHECKS = (("check_web_online.py", []), ("check_web_play.py", []), ("check_web_ui.py", []), ("check_web_lab.py", ["--battles", "4"]), ("check_web_tabletop.py", []), ("check_web_custom.py", []), ("check_web_boost.py", []), ("check_web_hexfire.py", []), ("check_web_spot.py", []), ("check_web_fireorder.py", []), ("check_web_replayfx.py", []))
+WEB_WORKERS = 3   # browser checks at once (the machine has 4 cores)
 
 
 def _web_one(script, args):
@@ -65,23 +85,20 @@ def _web_one(script, args):
 
 
 def run_web_checks():
-    """The browser build's checks (WEB_CHECKS). check_web_ui.py runs FIRST and alone: it rebuilds web_lab/ when its sources are newer, and the
-    others share that build. The rest then run WEB_WORKERS at a time (Daniel, 2026-12-03: "way longer than checks should take"; one after the
-    other they took 18 minutes). Each prints its own seconds so the slow one shows. Exit code 77 = skipped (no node / Playwright / wasm32 target
-    here): reported as a NOTE, not a failure."""
-    from concurrent.futures import ThreadPoolExecutor
+    """The browser build's checks (WEB_CHECKS), WEB_WORKERS at a time (Daniel, 2026-12-03: "way longer than checks should take"; one after the
+    other they took 18 minutes). web_lab/ is already fresh (build_everything), so none of them rebuilds it and none has to run first. Each
+    one's seconds are returned (the TIMES line) so the slow one shows. Exit code 77 = skipped (no node / Playwright / wasm32 target here):
+    reported as a NOTE, not a failure."""
     start, out, ok = time.time(), [], True
-    first = _web_one(*WEB_CHECKS[0])
-    results = [first]
-    if first[1] != 77:
-        with ThreadPoolExecutor(WEB_WORKERS) as pool:
-            results += list(pool.map(lambda sa: _web_one(*sa), WEB_CHECKS[1:]))
+    with ThreadPoolExecutor(WEB_WORKERS) as pool:
+        results = list(pool.map(lambda sa: _web_one(*sa), WEB_CHECKS))
     for script, code, text, secs in results:
         if code == 77:
             out.append(f"NOTE: {script} skipped - " + (text.strip().splitlines() or ["?"])[-1])
             continue
         ok = ok and code == 0
         out.append(f"[{script}: {'ok' if code == 0 else 'FAILED'}, {secs:.0f}s]\n{text}")
+    out.append("TIMES: " + ", ".join(f"{r[0].replace('check_web_', '').replace('.py', '')} {r[3]:.0f}s" for r in results))   # main() prints this line even on a pass
     return ok, time.time() - start, "\n".join(out)
 
 
@@ -90,6 +107,44 @@ def run_command(cmd, cwd):
     start = time.time()
     proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8")
     return proc.returncode == 0, time.time() - start, proc.stdout + proc.stderr
+
+
+def build_everything():
+    """Builds, once and before any check starts, everything the Rust and website checks use, so each check's own `cargo build` finds it fresh
+    and does nothing (D8). Returns (passed, seconds, output). COMBATLAB_BUILD is set in os.environ first: the Lab binary bakes it in (runs.rs),
+    so every later build, tools/build_web_lab.py's included, must see the same value or it recompiles the binary (a fat-LTO link, ~2 min).
+    Two chains run side by side, because cargo locks one build folder at a time: `target/release` (A) and `target/checks` (B) are two folders.
+      A. `btsim` + `combatlab` in one cargo call (their two links run side by side), then web_lab/ (the browser module and its pages) when it
+         is out of date; the site is skipped here when the wasm32 target is missing (its checks then say so themselves).
+      B. the `cargo test` programs, compile only (CARGO_TEST_ARGS runs them later)."""
+    start = time.time()
+    try:
+        stamp = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, text=True).strip()
+    except Exception:
+        stamp = "unknown"
+    os.environ["COMBATLAB_BUILD"] = stamp
+    engine = os.path.join(REPO_ROOT, "engine")
+
+    def chain_a():
+        ok, _, text = run_command(["cargo", "build", "--release", "-q", "-p", "btsim", "-p", "combatlab"], engine)
+        if not ok:
+            return ok, text
+        installed = subprocess.run(["rustup", "target", "list", "--installed"], capture_output=True, text=True).stdout if shutil.which("rustup") else ""
+        if "wasm32-unknown-unknown" in installed and shutil.which("node"):
+            import check_web_ui                    # tests/ is on sys.path: its stale() is the rule for "web_lab/ is out of date"
+            if check_web_ui.stale():
+                ok, _, more = run_command([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")], REPO_ROOT)
+                text += more
+        return ok, text
+
+    def chain_b():
+        ok, _, text = run_command(CARGO_TEST_ARGS[:4] + ["--no-run"] + CARGO_TEST_ARGS[4:], engine)
+        return ok, text
+
+    with ThreadPoolExecutor(2) as pool:
+        a, b = pool.submit(chain_a), pool.submit(chain_b)
+        (ok_a, text_a), (ok_b, text_b) = a.result(), b.result()
+    return ok_a and ok_b, time.time() - start, text_a + "\n" + text_b
 
 
 # ---------------------------------------------------------------- what changed
@@ -119,7 +174,7 @@ def kind_of(path):
             or name.startswith(("INTEGRATION__token", "INTEGRATION__shell", "INTEGRATION__structure_table")) or name == "test_lowpoly_ref.py":
         return "art"
     if path.startswith(("engine/lab/web/", "engine/wasm/web/")) or path in (
-            "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_hexfire.py", "tests/check_web_spot.py", "tests/check_web_replayfx.py", "tests/check_web_tabletop.py", "tests/check_web_online.py"):
+            "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_hexfire.py", "tests/check_web_spot.py", "tests/check_web_fireorder.py", "tests/check_web_replayfx.py", "tests/check_web_tabletop.py", "tests/check_web_online.py"):
         return "pages"
     return "engine"
 
@@ -166,7 +221,7 @@ def main(argv):
     start = time.time()
     want, why = plan(argv)
     print("Checks chosen by what changed:\n  " + "\n  ".join(why))
-    light, heavy = [], []      # (label, function, args)
+    light, heavy, web = [], [], []      # (label, function, args)
     if "art" in want:
         light += [(f"test       {t}", run_test_file, (os.path.join(REPO_ROOT, "tests", t),)) for t in ART_TESTS if os.path.exists(os.path.join(REPO_ROOT, "tests", t))]
     has_cargo = shutil.which("cargo") is not None
@@ -183,8 +238,7 @@ def main(argv):
                       run_test_file, (os.path.join(REPO_ROOT, "tests", "check_events.py"),)))
         # CL1 settings, stage-6 attach, CL2 histories, BV skills, charge targets, walk-on zones
         heavy.append(("rust       cargo test cl1_setup + stage6_attach + cl2_history + bv_skills + charge_targets + zone_entry + human_bots + play_session + seat_link + jump_entry + step_walk + drawn_route + bttt + core unit tests",
-                      run_command, (["cargo", "test", "--release", "-q", "-p", "btsim_core", "--lib", "--test", "cl1_setup", "--test", "stage6_attach", "--test", "cl2_history",
-                                     "--test", "bv_skills", "--test", "charge_targets", "--test", "zone_entry", "--test", "human_bots", "--test", "play_session", "--test", "seat_link", "--test", "jump_entry", "--test", "step_walk", "--test", "drawn_route", "--test", "bttt"], os.path.join(REPO_ROOT, "engine"))))
+                      run_command, (CARGO_TEST_ARGS, os.path.join(REPO_ROOT, "engine"))))
     if want & {"engine", "pages"} and has_cargo:
         # Combat Lab CL3: the Lab server, driven by a script, gives btsim's battles for the same setup and seed
         if bv_touched(argv):
@@ -198,20 +252,27 @@ def main(argv):
         heavy.append(("rust       check_play.py",
                       run_test_file, (os.path.join(REPO_ROOT, "tests", "check_play.py"), [])))
         # Combat Lab in the browser: the website clicked through, and the browser v the desktop
-        heavy.append(("web        check_web_ui.py + check_web_lab.py --battles 4 + check_web_play.py + check_web_tabletop.py + check_web_online.py + check_web_custom.py + check_web_boost.py + check_web_hexfire.py + check_web_spot.py + check_web_replayfx.py", run_web_checks, ()))
-    if not light and not heavy:
+        web.append(("web        check_web_ui.py + check_web_lab.py --battles 4 + check_web_play.py + check_web_tabletop.py + check_web_online.py + check_web_custom.py + check_web_boost.py + check_web_hexfire.py + check_web_spot.py + check_web_fireorder.py + check_web_replayfx.py", run_web_checks, ()))
+    if not light and not heavy and not web:
         print("\nNothing to run for this change.")
         return 0
     if "--list" in argv:
-        print("\nWould run:\n  " + "\n  ".join(label for label, _, _ in heavy + light))
+        print("\nWould run:\n  " + "\n  ".join(label for label, _, _ in heavy + web + light))
         return 0
     if want & {"engine", "pages"} and has_cargo:
         # the frozen answer key (the retired Python's recordings) must be unpacked before any Rust check reads it
         subprocess.run([sys.executable, os.path.join(REPO_ROOT, "tools", "unpack_answer_key.py")], cwd=REPO_ROOT, check=True)
-    # the heavy checks (each already using every core) one at a time; the light ones side by side alongside them
+    if (heavy or web) and has_cargo:
+        ok, seconds, output = build_everything()
+        print(f"\n{'PASS' if ok else 'FAIL'}  {seconds:5.1f}s  build      btsim + combatlab + the cargo-test programs + web_lab/, once", flush=True)
+        if not ok:
+            print("    " + output.strip().replace("\n", "\n    "))
+            return 1
+    # the heavy Rust checks (each already using every core) one at a time, then the website group; the light ones side by side alongside
     failed = 0
-    with ThreadPoolExecutor(max_workers=1) as one, ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1)) as pool:
+    with ThreadPoolExecutor(max_workers=1) as one, ThreadPoolExecutor(max_workers=1) as site, ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1)) as pool:
         jobs = [(label, one.submit(fn, *args)) for label, fn, args in heavy]
+        jobs += [(label, (site if "--web-beside" in argv else one).submit(fn, *args)) for label, fn, args in web]   # default: queued behind the Rust checks; --web-beside runs it alongside (faster, flaky)
         jobs += [(label, pool.submit(fn, *args)) for label, fn, args in light]
         print()
         for label, job in jobs:
@@ -220,8 +281,8 @@ def main(argv):
             if not ok:
                 failed += 1
                 print("    " + output.strip().replace("\n", "\n    "))
-            elif "NOTE:" in output:                # a reference battle that hit its turn cap, a skipped web check...
-                print("\n".join(l for l in output.splitlines() if "NOTE:" in l))
+            else:                                  # a reference battle that hit its turn cap, a skipped web check, each web check's seconds...
+                print("\n".join(l for l in output.splitlines() if "NOTE:" in l or l.startswith("TIMES:")))
     print()
     print(f"{len(jobs) - failed} of {len(jobs)} checks passed in {time.time() - start:.0f} s."
           + ("" if not failed else f"  {failed} FAILED."))

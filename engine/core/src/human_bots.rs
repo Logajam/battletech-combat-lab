@@ -30,6 +30,8 @@ pub type PhysicalChoice = Option<(i64, Vec<PhysOption>, ArcAction)>;
 pub enum Decision {
     /// which unit of a side moves next
     MoveOrder { chosen: UnitId },
+    /// which of a side's units declares fire next (Core p.56: the player picks)
+    FireOrder { chosen: UnitId },
     /// a unit's finished move (None: stays where it is)
     Movement { unit: UnitId, pick: Option<Pick> },
     /// the one enemy a unit fires at (None: holds fire)
@@ -49,6 +51,12 @@ pub trait Controller {
     #[allow(clippy::too_many_arguments)]
     fn movement(&mut self, b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool, standup_mp: Option<i64>, entry_edge: Option<&[String]>, inner: &mut GladiatorBots) -> (Option<Pick>, String, PathGate);
     fn target(&mut self, b: &mut Battle, attacker: UnitId, inner: &mut GladiatorBots) -> Option<UnitId>;
+    /// Which of the person's units declares fire at this selection (Core p.56, Declaration Order: the side whose turn it is picks ANY of its
+    /// units that has not declared; nothing is declared until the person commits a plan for it). `candidates` are those units, at least two,
+    /// the one whose slot this is first. Default: the first (the order the bots would use).
+    fn fire_order(&mut self, _b: &mut Battle, candidates: &[UnitId], _inner: &mut GladiatorBots) -> UnitId {
+        candidates[0]
+    }
     /// Does this controller decide again after each failed stand and after a fall partway through a move (G3, Daniel 2026-11-26)? The
     /// play page does (`Screen`); a controller that says no leaves the engine's own retries, so a pass-through person plays the plain battle.
     fn decides_each_stand(&self) -> bool {
@@ -240,6 +248,28 @@ impl<C: Controller> BotSet for HumanBots<C> {
 
     fn fire_pick(&mut self, b: &mut Battle, candidates: &[UnitId]) -> UnitId {
         self.inner.fire_pick(b, candidates)
+    }
+
+    /// A person's fire selection (Core p.56, Declaration Order). The order the phase starts with (the bots' own, as always) says whose
+    /// side's turn each slot is; at a slot of a person's side the person picks ANY of its units that has not declared yet (`tail`: the
+    /// units still to declare, the slot's own first). Nothing is declared by the pick: the unit's own questions follow. One unit left: no question.
+    fn fire_slot(&mut self, b: &mut Battle, slot: UnitId, tail: &[UnitId]) -> UnitId {
+        if !self.is_h(b, slot, "fire") || !crate::forces::can_select_fire(&b.units[slot]) {
+            return slot;
+        }
+        let team = b.units[slot].team.clone();
+        let mine: Vec<UnitId> = tail
+            .iter()
+            .copied()
+            .filter(|&u| b.units[u].team == team && self.is_h(b, u, "fire") && crate::forces::can_select_fire(&b.units[u]))
+            .collect();
+        if mine.len() < 2 {
+            return slot;
+        }
+        let chosen = self.ctl.fire_order(b, &mine, &mut self.inner);
+        assert!(mine.contains(&chosen), "a controller must choose among the units still to declare");
+        self.log.push(Decision::FireOrder { chosen });
+        chosen
     }
 
     /// A side with a person's unit among the units still to move lets the person choose which moves next.

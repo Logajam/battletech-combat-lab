@@ -1,0 +1,320 @@
+// COMBAT LAB page, part 4 of 7: Map page, map preview, starting zones. The parts: see the top of lab.js.
+// ---------------------------------------------------------------- MAP page
+function drawBoards() {
+  const words = $("board-search").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const size = $("board-size").value;
+  const list = lab.boards.filter((b) => (!size || `${b.width}x${b.height}` === size) && words.every((w) => (b.name + " " + b.source).toLowerCase().includes(w)));
+  const m = lab.map;
+  const current = m.mode === "one" ? m.one : m.mode === "playlist" ? null : m.cells[m.cell];
+  const body = $("boards").tBodies[0];
+  body.innerHTML = list.slice(0, 400).map((b) => `<tr data-id="${esc(b.id)}" class="${b.id === current ? "on" : b.id === lab.peek ? "peek" : ""}"><td>${esc(b.name)}</td><td class="num">${b.width}&times;${b.height}</td><td>${esc(b.source)}</td></tr>`).join("")
+    || `<tr><td colspan="3" class="note">No board matches</td></tr>`;
+  // one click previews a board; a double-click chooses it (Daniel, 2026-11-17: "sometimes I want to see the preview of a map
+  // before adding it"). A board added to the map list goes on TOP, so the preview (the list's first map) shows it.
+  body.querySelectorAll("tr[data-id]").forEach((tr) => {
+    tr.addEventListener("click", () => {
+      lab.peek = tr.dataset.id;
+      body.querySelectorAll("tr.peek").forEach((x) => x.classList.remove("peek"));
+      if (!tr.classList.contains("on")) tr.classList.add("peek");
+      drawPreview();
+    });
+    tr.addEventListener("dblclick", () => {
+      lab.peek = null;
+      if (m.mode === "one") m.one = tr.dataset.id;
+      else if (m.mode === "playlist") m.playlist.unshift(tr.dataset.id);
+      else { m.cells[m.cell] = tr.dataset.id; m.cell = (m.cell + 1) % m.cells.length; }
+      save(); drawBoards();
+    });
+  });
+  $("map-one").checked = m.mode === "one";
+  $("map-stitch").checked = m.mode === "stitch";
+  $("map-playlist").checked = m.mode === "playlist";
+  $("stitch-box").hidden = m.mode !== "stitch";
+  $("playlist-box").hidden = m.mode !== "playlist";
+  $("playlist-order").value = m.order;
+  drawPlaylist();
+  $("stitch-cols").value = m.cols; $("stitch-rows").value = m.rows;
+  drawStitch();
+  return list;
+}
+
+// ---------------------------------------------------------------- the map preview (CL14)
+// Heights are shown the way MegaMek's board view does: a colour ramp from the low ground (dark green) up through
+// yellow and brown to white, so a ridge or a pit reads at a glance; terrain is laid over the height colour.
+const levelColour = BoardArt.levelColour;
+const boardCache = new Map();
+function parseBoardText(text) {
+  const b = { w: 0, h: 0, hexes: new Map() };
+  for (const line of text.split("\n")) {
+    const size = /^size\s+(\d+)\s+(\d+)/.exec(line);
+    if (size) { b.w = +size[1]; b.h = +size[2]; continue; }
+    const hex = /^hex\s+(\d{2})(\d{2})\s+(-?\d+)\s+"([^"]*)"/.exec(line);
+    if (!hex) continue;
+    const feats = {};
+    for (const part of hex[4].split(";")) { const [name, ...rest] = part.split(":"); if (name) feats[name.trim()] = rest; }
+    b.hexes.set(`${+hex[1]},${+hex[2]}`, { level: +hex[3], f: feats });
+  }
+  return b;
+}
+async function getBoard(id) {
+  if (!boardCache.has(id)) boardCache.set(id, api("board", { id }).then((r) => (r.error ? null : parseBoardText(r.text))));
+  return boardCache.get(id);
+}
+// the place of the chosen map: [{board, ox, oy}] with its total size, or null when it is not ready
+async function mapParts() {
+  const m = lab.map;
+  if (lab.peek && lab.boardById.has(lab.peek)) { const b = await getBoard(lab.peek); if (b) return { w: b.w, h: b.h, cells: [{ board: b, ox: 0, oy: 0 }], peek: true }; }
+  if (m.mode === "one" || m.mode === "playlist") {
+    const id = m.mode === "one" ? m.one : (m.playlist || [])[0];
+    const b = id && (await getBoard(id)); return b ? { w: b.w, h: b.h, cells: [{ board: b, ox: 0, oy: 0 }] } : null;
+  }
+  if (m.cells.some((c) => !lab.boardById.has(c)) || !mapCheck().ok) return null;
+  const boards = await Promise.all(m.cells.map(getBoard));
+  if (boards.some((b) => !b)) return null;
+  const cells = []; let oy = 0, W = 0;
+  for (let r = 0; r < m.rows; r++) {
+    let ox = 0;
+    for (let c = 0; c < m.cols; c++) { const b = boards[r * m.cols + c]; cells.push({ board: b, ox, oy }); ox += b.w; }
+    W = ox; oy += boards[r * m.cols].h;
+  }
+  return { w: W, h: oy, cells };
+}
+// draw a map into a canvas as wide as its box; zones = [{boxes: [9 booleans, row by row from NW], colour, label}] shades the starting zones
+function paintMap(canvas, parts, zones) {
+  const dpr = window.devicePixelRatio || 1, cssW = Math.max(200, canvas.parentElement.clientWidth - 20);
+  const R = cssW / (1.5 * parts.w + 0.5), SQ = Math.sqrt(3);
+  const cssH = SQ * R * (parts.h + 0.5);
+  canvas.style.height = `${cssH}px`; canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+  const g = canvas.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cssW, cssH);
+  const centre = (c, r) => [R + (c - 1) * 1.5 * R, (SQ / 2) * R + (r - 1) * SQ * R + (c % 2 === 0 ? (SQ / 2) * R : 0)];
+  const path = (x, y, k) => { g.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i; g.lineTo(x + k * R * Math.cos(a), y + k * R * Math.sin(a)); } g.closePath(); };
+  BoardArt.paintHexes(g, parts.cells, R);
+  // starting zones. PLACED: a shade over the hexes of the team's boxes. WALK ON: the hexes the engine really lets a unit
+  // enter from (Daniel, 2026-11-17: "The highlighted entry boxes should match the actual deployment area based on the
+  // deployment depth options, including the anti-stuck options"): the entry band DEPLOYMENT_DEPTH deep, solid; the extra rows
+  // out to DEPLOYMENT_STUCK_DEPTH, faint with a dashed edge, are used only by a unit that could not get out of the first band.
+  // Then the team's name in the middle of each box.
+  const { depth: dd, stuck: sd } = deployDepths();
+  (zones || []).forEach((z, zi) => {
+    if (z.walk_on) {
+      const near = entryHexes(z.boxes, parts.w, parts.h, dd), far = sd > dd ? entryHexes(z.boxes, parts.w, parts.h, sd) : new Set();
+      for (const k of far) {
+        if (near.has(k)) continue;
+        const [c, r] = k.split(",").map(Number), [x, y] = centre(c, r); path(x, y, 1);
+        g.fillStyle = z.colour + "22"; g.fill(); g.setLineDash([2, 2]); g.strokeStyle = z.colour; g.lineWidth = 1; g.stroke(); g.setLineDash([]);
+      }
+      for (const k of near) { const [c, r] = k.split(",").map(Number), [x, y] = centre(c, r); path(x, y, 1); g.fillStyle = z.colour + "88"; g.fill(); }
+    } else {
+      for (let r = 1; r <= parts.h; r++) for (let c = 1; c <= parts.w; c++) {
+        const box = Math.min(2, Math.floor(((r - 1) * 3) / parts.h)) * 3 + Math.min(2, Math.floor(((c - 1) * 3) / parts.w));
+        if (!z.boxes[box]) continue;
+        const [x, y] = centre(c, r); path(x, y, 1);
+        g.fillStyle = z.colour + "55"; g.fill();
+      }
+    }
+    g.font = `bold ${Math.max(10, Math.round(R * 0.9))}px sans-serif`; g.textAlign = "center";
+    z.boxes.forEach((on, box) => {
+      if (!on) return;
+      const bx = (box % 3 + 0.5) / 3, by = (Math.floor(box / 3) + 0.5) / 3;
+      const lx = cssW * bx, ly = cssH * by + (zi - (zones.length - 1) / 2) * Math.max(11, R);
+      g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(lx - g.measureText(z.label).width / 2 - 3, ly - R * 0.8, g.measureText(z.label).width + 6, R * 1.05);
+      g.fillStyle = z.colour; g.fillText(z.label, lx, ly);
+    });
+  });
+}
+// The deployment depths in force: the Options page's value, else the option's default (0 and 3).
+function deployDepths() {
+  const val = (k, d) => { const v = lab.options && lab.options[k]; if (v !== undefined && v !== "") return +v; const o = (lab.registry || []).find((x) => x.key === k); return o ? +o.default : d; };
+  return { depth: val("DEPLOYMENT_DEPTH", 0), stuck: val("DEPLOYMENT_STUCK_DEPTH", 3) };
+}
+// The hexes ("col,row") a walk-on zone enters from, up to `depth` in: the same rule as the engine's
+// deployment::zone_entry_band. A side box (N, E, S, W) = that whole edge; a corner box = the two edges meeting there, each from
+// the corner to its half-way point (the middle hex of an odd length is in both halves); the centre = none.
+function entryHexes(boxes, w, h, depth) {
+  const BY_BOX = [[["N", 1], ["W", 1]], [["N", 0]], [["N", 2], ["E", 1]], [["W", 0]], [], [["E", 0]], [["S", 1], ["W", 2]], [["S", 0]], [["S", 2], ["E", 2]]];
+  const out = new Set();
+  boxes.forEach((on, k) => {
+    if (!on) return;
+    for (const [edge, part] of BY_BOX[k]) {
+      const len = edge === "N" || edge === "S" ? w : h;
+      for (let along = 1; along <= len; along++) {
+        if ((part === 1 && along * 2 > len + 1) || (part === 2 && along * 2 < len + 1)) continue;
+        for (let d = 0; d <= depth; d++) {
+          const [c, r] = edge === "N" ? [along, 1 + d] : edge === "S" ? [along, h - d] : edge === "W" ? [1 + d, along] : [w - d, along];
+          if (c >= 1 && c <= w && r >= 1 && r <= h) out.add(`${c},${r}`);
+        }
+      }
+    }
+  });
+  return out;
+}
+let previewToken = 0;
+async function drawPreview() {
+  const token = ++previewToken, canvas = $("map-preview");
+  const parts = await mapParts();
+  if (token !== previewToken) return;
+  canvas.hidden = !parts; $("map-legend").hidden = !parts;
+  const pb = lab.peek && lab.boardById.get(lab.peek);
+  $("board-chosen").innerHTML = pb ? `<p><b>Previewing ${esc(pb.name)}</b> (${pb.width}&times;${pb.height})<br><span class="note">Double-click it in the list to choose it; it is not chosen yet.</span></p>` : mapCheck().text;
+  if (!parts) return;
+  paintMap(canvas, parts, lab.zonesOverlay ? lab.zonesOverlay() : null);
+  $("map-legend").innerHTML = [-2, 0, 2, 4, 6, 8, 10].map((l) => `<span><i style="background:${levelColour(l)}"></i>${l === 10 ? "10+" : l}</span>`).join("") +
+    (lab.zonesOverlay && lab.zonesOverlay() && lab.zonesOverlay().some((z) => z.walk_on) ? (() => { const { depth, stuck } = deployDepths(); return `<span><i style="background:#88888888"></i>Walk-on entry (${depth ? `${depth + 1} rows deep` : "edge row"})</span>${stuck > depth ? `<span><i style="background:#88888822;outline:1px dashed #888"></i>Only for a unit stuck in the first rows (to ${stuck + 1} deep)</span>` : ""}`; })() : "") + `<span><i style="background:#1e5ac8"></i>Water</span><span><i style="background:#2d5a2a"></i>Woods</span><span><i style="background:#6e6e6e"></i>Road / paving</span><span><i style="background:#5a3c1e"></i>Rough</span><span><i style="background:#3c3c46"></i>Building</span>`;
+}
+
+function drawPlaylist() {
+  const m = lab.map, ol = $("playlist").tBodies[0];
+  ol.innerHTML = m.playlist.length ? m.playlist.map((id, i) => {
+    const b = lab.boardById.get(id);
+    return `<tr><td class="n">${i + 1}.</td><td>${esc(b ? b.name : id)}</td><td class="note">${b ? `${b.width}&times;${b.height}` : ""}</td>
+      <td class="b"><button class="btn small" data-up="${i}" ${i ? "" : "disabled"} title="Earlier">&#9650;</button></td><td class="b"><button class="btn small" data-down="${i}" ${i < m.playlist.length - 1 ? "" : "disabled"} title="Later">&#9660;</button></td><td class="b"><button class="btn small" data-del="${i}" title="Remove">&times;</button></td></tr>`;
+  }).join("") : `<tr><td class="note">No maps yet: double-click boards in the list.</td></tr>`;
+  const move = (i, to) => { const [x] = m.playlist.splice(i, 1); m.playlist.splice(to, 0, x); save(); drawBoards(); };
+  ol.querySelectorAll("[data-up]").forEach((b) => b.addEventListener("click", () => move(+b.dataset.up, +b.dataset.up - 1)));
+  ol.querySelectorAll("[data-down]").forEach((b) => b.addEventListener("click", () => move(+b.dataset.down, +b.dataset.down + 1)));
+  ol.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => { m.playlist.splice(+b.dataset.del, 1); save(); drawBoards(); }));
+}
+
+// ---------------------------------------------------------------- starting zones (CL14)
+// A zone is a set of the nine boxes of a 3 x 3 cut of the board (NW N NE / W C E / SW S SE). Edge = the eight outer boxes,
+// Anywhere = all nine. Walk on = the units enter from the board's border inside the zone; off = they are placed on it.
+// Centre and Walk on exclude each other. Every team has its own; the one dropdown (Fixed / Rotating / Random) is for the run.
+const BOX_LABELS = ["NW", "N", "NE", "W", "C", "E", "SW", "S", "SE"];
+function zoneOf(t, ti) {
+  if (!t.zone) { const boxes = new Array(9).fill(false); const d = [3, 5, 1, 7][ti]; if (d === undefined) boxes.fill(true); else boxes[d] = true; t.zone = { boxes, walk_on: d !== undefined }; }
+  return t.zone;
+}
+function zoneGrid(ti, mini) {
+  const t = lab.teams[ti], z = zoneOf(t, ti);
+  const wrap = document.createElement("div");
+  wrap.className = mini ? "zone-mini" : "zone-team";
+  wrap.dataset.zteam = ti;
+  const set = (fn) => { fn(zoneOf(lab.teams[ti], ti)); zonesChanged(); };
+  if (mini) {
+    // on a team panel: one line, "Start: NW N NE W C E SW S SE [walk on]", a checkbox each (Daniel, 2026-11-15)
+    wrap.innerHTML = `<span class="zl-head" title="Where this team starts: tick the boxes of the 3 x 3 cut of the board">Start:</span>${BOX_LABELS.map((n, k) => `<label class="zl" title="${k === 4 ? "Centre" : "Zone " + n}"><input type="checkbox" data-box="${k}">${n}</label>`).join("")}<label class="zl" title="Units walk on from the board's border inside the zone"><input type="checkbox" data-walk>Walk on</label>`;
+    wrap.querySelectorAll("[data-box]").forEach((b) => b.addEventListener("change", () => { const k = +b.dataset.box; set((z) => { z.boxes[k] = b.checked; if (k === 4 && z.boxes[4]) z.walk_on = false; }); }));
+    wrap.querySelector("[data-walk]").addEventListener("change", (e) => set((z) => { z.walk_on = e.target.checked; if (z.walk_on) z.boxes[4] = false; }));
+    return wrap;
+  }
+  wrap.innerHTML = `<div class="zname" data-zname></div>
+    <div class="zone-grid">${BOX_LABELS.map((n, k) => `<button type="button" data-box="${k}" title="${k === 4 ? "Centre" : "Zone " + n}">${n}</button>`).join("")}</div>
+    <div class="zone-tools"><label class="row"><input type="checkbox" data-walk> Walk on</label>${mini ? "" : `<button class="btn small" type="button" data-edge>Edge</button><button class="btn small" type="button" data-any>Anywhere</button><button class="btn small" type="button" data-none>Clear</button>`}</div>`;
+  wrap.querySelectorAll("[data-box]").forEach((b) => b.addEventListener("click", () => { if (lab.deploy.mode === "rulebook") return; set((z) => { const k = +b.dataset.box; z.boxes[k] = !z.boxes[k]; if (k === 4 && z.boxes[4]) z.walk_on = false; }); }));
+  wrap.querySelector("[data-walk]").addEventListener("change", (e) => set((z) => { z.walk_on = e.target.checked; if (z.walk_on) z.boxes[4] = false; }));
+  if (!mini) {
+    wrap.querySelector("[data-edge]").addEventListener("click", () => set((z) => { z.boxes = [true, true, true, true, false, true, true, true, true]; }));
+    wrap.querySelector("[data-any]").addEventListener("click", () => set((z) => { z.boxes = new Array(9).fill(true); z.walk_on = false; }));
+    wrap.querySelector("[data-none]").addEventListener("click", () => set((z) => { z.boxes = new Array(9).fill(false); }));
+  }
+  return wrap;
+}
+// bring every grid (the Map page's and the small ones on the team panels) up to date with the state
+function paintZoneGrids() {
+  const off = lab.deploy.mode === "rulebook";
+  document.querySelectorAll("[data-zteam]").forEach((w) => {
+    const ti = +w.dataset.zteam, t = lab.teams[ti];
+    if (!t) return;
+    const z = zoneOf(t, ti);
+    const grid = w.querySelector(".zone-grid"); if (grid) grid.classList.toggle("off", off);
+    w.querySelectorAll("[data-box]").forEach((b) => {
+      const on = z.boxes[+b.dataset.box];
+      if (b.type === "checkbox") { b.checked = on; b.disabled = off; return; }       // the one-line version on a team panel
+      b.classList.toggle("on", on); b.style.background = on ? t.colour : "";
+    });
+    const walk = w.querySelector("[data-walk]"); walk.checked = z.walk_on; walk.disabled = off;
+    const zn = w.querySelector("[data-zname]"); if (zn) { zn.textContent = `Team ${ti + 1}: ${t.name}`; zn.style.borderLeftColor = t.colour; }
+    w.querySelectorAll("button.btn").forEach((b) => { b.disabled = off; });
+  });
+}
+function zonesProblem() {
+  if (lab.deploy.mode === "rulebook") return "";
+  const t = lab.teams.findIndex((x, i) => !zoneOf(x, i).boxes.some(Boolean));
+  return t >= 0 ? `${lab.teams[t].name} has no starting zone chosen.` : "";
+}
+function zonesChanged() {
+  save(); paintZoneGrids();
+  const p = zonesProblem();
+  $("zone-note").innerHTML = p ? `<span class="err">${esc(p)}</span>` : zoneNote();
+  drawPreview();
+}
+function zoneNote() {
+  const n = lab.teams.length;
+  return { rulebook: "The Core Rulebook's deployment: the sides roll for initiative and the loser picks a home edge; every unit walks on from its team's edge. Zones below are not used.",
+    fixed: "Each team starts in its own zone every battle.",
+    rotating: n === 2 ? "The two teams swap zone setups every battle." : `Each battle the zone setups move one team along: battle 2 gives team 2 team 1's setup, and after ${n} battles each team has its own again.`,
+    random: "Each battle, each team starts in one box drawn from the boxes it has highlighted." }[lab.deploy.mode];
+}
+function drawZones() {
+  const box = $("zone-grids");
+  box.innerHTML = "";
+  lab.teams.forEach((t, ti) => box.appendChild(zoneGrid(ti, false)));
+  $("zone-mode").value = lab.deploy.mode;
+  const opp = $("zone-opposite"), two = lab.teams.length === 2;
+  opp.checked = !!lab.deploy.opposite && two; opp.disabled = !(two && lab.deploy.mode === "random");
+  $("zone-opposite-tag").hidden = two;
+  zonesChanged();
+}
+lab.zonesOverlay = () => (lab.deploy.mode === "rulebook" ? null : lab.teams.map((t, ti) => ({ boxes: zoneOf(t, ti).boxes, walk_on: !!zoneOf(t, ti).walk_on, colour: t.colour, label: t.name })));
+
+// the stitched map: a grid of places; the chosen place gets the next board clicked in the list
+function drawStitch() {
+  const m = lab.map;
+  const g = $("stitch-grid");
+  g.style.gridTemplateColumns = `repeat(${m.cols}, minmax(0, 1fr))`;
+  g.innerHTML = m.cells.map((id, i) => {
+    const b = lab.boardById.get(id);
+    return `<button class="cell ${i === m.cell ? "on" : ""}" data-i="${i}">${b ? `${esc(b.name)}<br><span class="note">${b.width}&times;${b.height}</span>` : "<span class=\"note\">(choose)</span>"}</button>`;
+  }).join("");
+  g.querySelectorAll(".cell").forEach((c) => c.addEventListener("click", () => { m.cell = +c.dataset.i; drawBoards(); }));
+  const { text, ok } = mapCheck();
+  $("board-chosen").innerHTML = text;
+  $("where").textContent = ok ? `Board: ${ok}` : "Board: not ready (see Map)";
+  drawPreview();
+}
+
+// what the map will be, or why it can't be (stitched boards: same height along a row, same width down a column)
+function mapCheck() {
+  const m = lab.map;
+  if (m.mode === "one") {
+    const b = lab.boardById.get(m.one);
+    return b ? { ok: `${b.name} (${b.width}×${b.height})`, text: `<p><b>${esc(b.name)}</b><br>${b.width} &times; ${b.height} hexes<br>${esc(b.source === "project" ? "Project folder" : "Map pack: " + b.source)}</p>` } : { text: "<p>None</p>" };
+  }
+  if (m.mode === "playlist") {
+    const n = m.playlist.length;
+    return n ? { ok: `${n} map${n === 1 ? "" : "s"} in a list (${m.order === "shuffle" ? "shuffled" : "in order"})`, text: `<p><b>${n} map${n === 1 ? "" : "s"} cycled through</b><br>${m.playlist.map((id) => esc((lab.boardById.get(id) || {}).name || id)).slice(0, 6).join("<br>")}${n > 6 ? `<br>and ${n - 6} more` : ""}<br><span class="note">The preview shows the first.</span></p>` } : { text: `<p class="err">The map list is empty.</p>` };
+  }
+  const at = (r, c) => lab.boardById.get(m.cells[r * m.cols + c]);
+  if (m.cells.some((c) => !lab.boardById.has(c))) return { text: `<p class="err">Every place in the grid needs a board.</p>` };
+  for (let r = 0; r < m.rows; r++) for (let c = 1; c < m.cols; c++) if (at(r, c).height !== at(r, 0).height) return { text: `<p class="err">Row ${r + 1}: the boards are not all the same height.</p>` };
+  for (let c = 0; c < m.cols; c++) for (let r = 1; r < m.rows; r++) if (at(r, c).width !== at(0, c).width) return { text: `<p class="err">Column ${c + 1}: the boards are not all the same width.</p>` };
+  let w = 0, h = 0;
+  for (let c = 0; c < m.cols; c++) w += at(0, c).width;
+  for (let r = 0; r < m.rows; r++) h += at(r, 0).height;
+  return { ok: `${m.cols * m.rows} boards stitched (${w}×${h})`, text: `<p><b>${m.cols * m.rows} boards stitched together</b><br>${w} &times; ${h} hexes</p>` };
+}
+
+function resizeStitch() {
+  const m = lab.map;
+  const cols = Math.max(1, Math.min(8, +$("stitch-cols").value || 1)), rows = Math.max(1, Math.min(8, +$("stitch-rows").value || 1));
+  const cells = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push(r < m.rows && c < m.cols ? m.cells[r * m.cols + c] : null);
+  Object.assign(m, { cols, rows, cells, cell: 0 });
+  save(); drawBoards();
+}
+
+function randomMap() {
+  const list = drawBoards();
+  if (!list.length) return;
+  const m = lab.map;
+  if (m.mode === "one") m.one = list[Math.floor(Math.random() * list.length)].id;
+  else if (m.mode === "playlist") m.playlist.unshift(list[Math.floor(Math.random() * list.length)].id);
+  else {
+    // one size for every place, so the boards always fit together
+    const sizes = [...new Set(list.map((b) => `${b.width}x${b.height}`))];
+    const size = sizes[Math.floor(Math.random() * sizes.length)];
+    const same = list.filter((b) => `${b.width}x${b.height}` === size);
+    m.cells = m.cells.map(() => same[Math.floor(Math.random() * same.length)].id);
+  }
+  save(); drawBoards();
+}

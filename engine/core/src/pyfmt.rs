@@ -252,9 +252,6 @@ impl Num {
             Num::F(f) => f as i64,
         }
     }
-    pub fn is_int(self) -> bool {
-        matches!(self, Num::I(_))
-    }
     /// `a / b` (true division: always a float)
     pub fn div(self, o: Num) -> Num {
         Num::F(self.f() / o.f())

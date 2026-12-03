@@ -9,3 +9,12 @@ codegen-units = 1
 
 [profile.test]
 opt-level = 2
+
+# The profile of the `cargo test` check (tests/run_checks.py, D8): the release code without fat LTO and in 16 compile units. Under plain
+# `--release` every one of the 14 test programs ran its own fat-LTO pass over the whole engine (about a minute each, ~290 s of
+# build in all); here they link in seconds. The engine code and its float results are the same (nothing here is fast-math); only the
+# shipped `btsim` / `combatlab` binaries need the full LTO, and they stay on `release`.
+[profile.checks]
+inherits = "release"
+lto = false
+codegen-units = 16

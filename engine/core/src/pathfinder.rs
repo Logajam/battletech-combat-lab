@@ -454,12 +454,3 @@ pub fn build_movement_table(
     }
 }
 
-/// Every (x, y, facing) reachable at all.
-pub fn query_envelope(table: &MovementTable) -> Vec<State> {
-    table.entries.keys().cloned().collect()
-}
-
-/// For each reachable (x, y, facing), the highest forward-count achievable across all mp_spent values.
-pub fn query_max_forward_count(table: &MovementTable) -> IndexMap<State, i64> {
-    table.entries.iter().map(|(s, col)| (*s, *col.values().max().unwrap())).collect()
-}

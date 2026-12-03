@@ -254,10 +254,10 @@ type PsrFn<'a> = &'a dyn Fn(&Battle, &str, i64, &str, &str, i64) -> f64;
 pub fn scored_options(b: &mut Battle, mover: UnitId, target: UnitId, pose: &Pose, index: &MoverIndex, ev: &mut MoveEvaluator, mover_exposure: &[f64; 4], target_exposure: &[f64; 4], psr_cost: PsrFn, best_mode: BestMode, target_args: &(String, String, i64, String, i64), objective: &dyn Fn(f64, f64, f64, f64, f64) -> f64, allowed: &[&str]) -> Vec<(f64, Candidate, Pick, String)> {
     let mut out: Vec<(f64, Candidate, Pick, String)> = Vec::new();
     let mut states: Vec<Pick> = Vec::new();
-    if allowed.contains(&"charge") && b.cfg.b("CHARGES") && !pose.prone {
+    if allowed.contains(&"charge") && !pose.prone {
         states.extend(index.charge_states(b, pose));
     }
-    if allowed.contains(&"dfa") && b.cfg.b("DFA") {
+    if allowed.contains(&"dfa") {
         states.extend(index.dfa_states(b, pose));
     }
     let mut best_map: Option<HashMap<&'static str, f64>> = None;

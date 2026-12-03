@@ -1,0 +1,584 @@
+// COMBAT LAB page, part 2 of 7: Units page, windows, sizes, Unit Browser. The parts: see the top of lab.js.
+// ---------------------------------------------------------------- UNITS page
+function drawTeams() {
+  const box = $("teams");
+  const scroll = lab.teams.map((_, i) => { const l = $(`list-${i}`); return l ? l.scrollTop : 0; });   // a list keeps its place when a unit is added
+  const pk = $("picker"); if (pk && box.contains(pk)) $("page-units").appendChild(pk);     // the picker rides in a team's column: keep it out of the redraw
+  box.innerHTML = "";
+  if (!lab.teams[lab.cur]) lab.cur = Math.max(0, Math.min(lab.cur || 0, lab.teams.length - 1));
+  // every team is drawn; the page shows the current one (a narrow screen) or all of them side by side (a wide one), by CSS
+  lab.teams.forEach((t, ti) => {
+    const el = teamPanel(t, ti);
+    const col = document.createElement("div"); col.className = "tcol"; col.classList.toggle("cur", ti === lab.cur);
+    col.appendChild(el); box.appendChild(col);
+    const l = el.querySelector(".list"); if (l) l.scrollTop = scroll[ti] || 0;
+  });
+  if (pk && !pk.hidden) placePicker(lab.addTo);
+  drawStrip();
+  drawAddTo();
+  fitZoneLines();
+  $("team-sum").textContent = `${lab.teams.length} teams, ${lab.teams.reduce((s, t) => s + t.units.length, 0)} units`;
+  paintZoneGrids();
+  drawCommit();
+}
+
+// the team strip (Daniel, 2026-12-02): one chip per team, the current one lit; the arrows step through the teams, and at the last team
+// the right arrow becomes a plus that adds a team. The chip after the last team does the same.
+const teamBv = (t) => t.units.reduce((s, u, ui) => s + Math.floor((unitBv(u) || 0) * (1 + c3Increase(t, ui)) + 0.5), 0);
+function drawStrip() {
+  const chips = $("team-chips");
+  chips.innerHTML = lab.teams.map((t, i) => `<button class="chip${i === lab.cur ? " on" : ""}" role="tab" aria-selected="${i === lab.cur}" data-team="${i}" style="border-left-color:${t.colour}"><b>${esc(t.name)}</b><small>${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; BV ${teamBv(t)}</small></button>`).join("") + `<button class="chip add" id="team-add" aria-label="Add a team"><b>+</b><small>Team</small></button>`;
+  chips.querySelectorAll("[data-team]").forEach((b) => b.addEventListener("click", () => selectTeam(+b.dataset.team)));
+  $("team-add").disabled = !!lab.locked;       // an online game is two teams, fixed
+  $("team-add").addEventListener("click", addTeam);
+  const last = lab.cur >= lab.teams.length - 1;
+  $("team-prev").disabled = lab.cur <= 0;
+  $("team-next").innerHTML = last ? "+" : "&rsaquo;";
+  $("team-next").disabled = !!lab.locked && last;
+  $("team-next").setAttribute("aria-label", last ? "Add a team" : "Next team");
+  const on = chips.querySelector(".chip.on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+// the action bar's spare slot (Daniel, 2026-12-02): the lobby's Ready button when a lobby is open (lab_online.js owns it then); otherwise, on a
+// phone's Map tab, "Preview map"; otherwise empty
+function drawSpare() {
+  const rd = $("ready-btn"); if (!rd) return;
+  if (window.__online && window.__online.on) return;
+  const peekNow = lab.page === "map" && narrow();
+  rd.dataset.mode = peekNow ? "peek" : "";
+  rd.classList.toggle("spare", !peekNow); rd.disabled = !peekNow;
+  if (peekNow) { rd.removeAttribute("aria-hidden"); rd.removeAttribute("tabindex"); rd.querySelector(".l").textContent = "Preview map"; }
+  else { rd.setAttribute("aria-hidden", "true"); rd.tabIndex = -1; }
+}
+function selectTeam(i) {
+  lab.cur = clampNum(i, 0, lab.teams.length - 1); lab.addTo = lab.cur;
+  document.querySelectorAll("#teams .tcol").forEach((p, k) => p.classList.toggle("cur", k === lab.cur));
+  if (!$("picker").hidden) placePicker(lab.cur);
+  drawStrip(); drawAddTo(); updatePickerTitle();
+}
+function addTeam() { if (lab.locked) return; setTeamCount(lab.teams.length + 1); selectTeam(lab.teams.length - 1); }
+
+// the unit picker slides down over the top of the page (it is the old Unit Browser); the force list stays in view beneath it
+function updatePickerTitle() { const t = lab.teams[lab.addTo]; $("picker-title").textContent = `Add units to ${t ? t.name : "a team"}`; }
+// the picker sits at the top of the column of the team it adds to, as wide as that team's panel (Daniel, 2026-12-02)
+function placePicker(ti) { const col = $("teams").children[ti]; const pk = $("picker"); if (col && pk.parentElement !== col) col.insertBefore(pk, col.firstChild); }
+function openPicker(ti) { selectTeam(ti); placePicker(ti); $("picker").hidden = false; updatePickerTitle(); const n = $("ub-name"); if (n && !narrow()) n.focus(); }
+function closePicker() { $("picker").hidden = true; }
+
+// a long press (about 650 ms, like the Viewer's commit button) on anything: `fn` runs once; a click that follows it is swallowed
+const HOLD_MS = 650, HOLD_SLOP = 10;
+// While the finger stays down the thing tints (the cue that holding does something, the same fill idea as the commit button); a short
+// tap teaches it once per visit through `hint` (shown in the status line).
+function hintOnce(msg) { try { if (sessionStorage.getItem("lp-hint")) return; sessionStorage.setItem("lp-hint", "1"); } catch (e) { /* storage off: say it every time */ } setStatus(msg); }
+function onLongPress(el, fn, hint) {
+  let timer = 0, x0 = 0, y0 = 0, fired = false;
+  const stop = () => { clearTimeout(timer); timer = 0; el.classList.remove("lp-hold"); };
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button > 0 || e.target.closest("input, select, textarea, button")) return;
+    fired = false; x0 = e.clientX; y0 = e.clientY; stop();
+    el.classList.add("lp-hold");
+    timer = setTimeout(() => { timer = 0; fired = true; el.classList.remove("lp-hold"); fn(e); }, HOLD_MS);
+  });
+  if (hint) el.addEventListener("click", (e) => { if (!fired && !e.target.closest("input, select, textarea, button")) hintOnce(hint); });
+  el.addEventListener("pointermove", (e) => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > HOLD_SLOP) stop(); });
+  for (const ev of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(ev, stop);
+  el.addEventListener("click", (e) => { if (fired) { e.preventDefault(); e.stopPropagation(); fired = false; } }, true);
+  el.addEventListener("contextmenu", (e) => { if (timer || fired) e.preventDefault(); });
+}
+
+// the Play / Run button: its wording follows the setup, and it needs a press and hold like the Viewer's commit button (Daniel, 2026-12-02)
+function commitMode() {
+  const human = lab.teams.some((t) => t.bot === "human");
+  const n = Math.max(1, +$("battles").value || 20);
+  if (lab.teams.filter((t) => t.units.length).length < 2) return { lab: "Add units", sub: "two teams need units", off: true, human };
+  const plays = lab.teams.some((t) => t.bot === "human" && t.units.length);
+  return human ? { lab: plays ? "Play" : "Watch", sub: "hold to start", human } : { lab: `Run ${n}`, sub: "hold to start", human };
+}
+function drawCommit() {
+  const m = commitMode(), b = $("commit-btn");
+  b.querySelector(".lab").textContent = m.lab; b.querySelector(".sub").textContent = m.sub; b.disabled = !!m.off;
+  // the Runs counter greys out and shows 1 while a person is in the game: a game with a person is one battle
+  const rb = $("runs-btn");
+  $("runs-val").textContent = m.human ? "1" : String(Math.max(1, +$("battles").value || 20));
+  rb.disabled = m.human;
+  $("runs-why").textContent = m.human ? "A game with a person in it is one battle." : "";
+  if (m.human) $("runs-pop").hidden = true;
+}
+const startNow = () => (commitMode().human ? playGame() : runBatch());
+function wireCommit() {
+  const b = $("commit-btn"), fill = b.querySelector(".fill");
+  let t0 = 0, raf = 0;
+  const cancel = () => { cancelAnimationFrame(raf); t0 = 0; fill.style.width = "0"; };
+  const step = () => {
+    if (!t0) return;
+    const p = Math.min(1, (performance.now() - t0) / HOLD_MS);
+    fill.style.width = `${p * 100}%`;
+    if (p >= 1) { cancel(); startNow(); } else raf = requestAnimationFrame(step);
+  };
+  const begin = () => { if (b.disabled || t0) return; $("run-error").textContent = ""; t0 = performance.now(); raf = requestAnimationFrame(step); };
+  const early = () => { if (t0) { cancel(); $("run-error").textContent = "Press and hold the button to start."; } };
+  b.addEventListener("pointerdown", (e) => { if (e.button > 0) return; try { b.setPointerCapture(e.pointerId); } catch (x) { /* no capture */ } begin(); });
+  b.addEventListener("pointerup", early);
+  b.addEventListener("pointercancel", cancel);
+  b.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); begin(); } });
+  b.addEventListener("keyup", (e) => { if (e.key === "Enter" || e.key === " ") early(); });
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
+// ---------------------------------------------------------------- windows (CL11)
+// A panel docks in its column; dragging its title bar pulls it out into a floating window (resize at the corner);
+// double-clicking the title docks it again. Positions are kept in the browser (localStorage), "Reset layout" clears them.
+const LAYOUT_KEY = "combatlab.layout.v1";
+let zTop = 30;
+const raiseWindow = (el) => { el.style.zIndex = ++zTop; };         // a window that opens, or is clicked, goes on top of the others
+try { lab.layout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}") || {}; } catch (e) { lab.layout = {}; }
+function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(lab.layout)); } catch (e) { /* storage off */ } }
+const narrow = () => window.matchMedia("(max-width: 900px)").matches;
+const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+// weight-class icons (CL12): a grip and a little 'Mech whose build grows with the class
+const classOf = (t) => (t == null ? null : t <= 35 ? "light" : t <= 55 ? "medium" : t <= 75 ? "heavy" : t <= 100 ? "assault" : "superheavy");
+const CLASS_SHAPES = {
+  light: '<circle cx="10" cy="4" r="2.2"/><rect x="8" y="7" width="4" height="6"/><rect x="7" y="13" width="2" height="5"/><rect x="11" y="13" width="2" height="5"/>',
+  medium: '<circle cx="10" cy="4" r="2.5"/><rect x="6" y="7" width="8" height="6"/><rect x="4" y="7" width="2" height="6"/><rect x="14" y="7" width="2" height="6"/><rect x="6.5" y="13" width="3" height="5"/><rect x="10.5" y="13" width="3" height="5"/>',
+  heavy: '<circle cx="10" cy="3.8" r="2.4"/><rect x="5" y="6.5" width="10" height="7.5"/><rect x="2.5" y="6.5" width="2.5" height="7"/><rect x="15" y="6.5" width="2.5" height="7"/><rect x="5.5" y="14" width="3.5" height="4.5"/><rect x="11" y="14" width="3.5" height="4.5"/>',
+  assault: '<circle cx="10" cy="3.5" r="2.4"/><rect x="4" y="6" width="12" height="8.5"/><rect x="1" y="5.5" width="3" height="9"/><rect x="16" y="5.5" width="3" height="9"/><rect x="5" y="14.5" width="4" height="4"/><rect x="11" y="14.5" width="4" height="4"/>',
+};
+CLASS_SHAPES.superheavy = CLASS_SHAPES.assault;
+function classIcon(tons) {
+  const c = classOf(tons);
+  if (!c) return `<span class="grip">&#8942;&#8942;</span>`;
+  const [lo, hi] = CLASSES[c];
+  return `<span class="grip">&#8942;&#8942;</span><svg class="cls cls-${c}" viewBox="0 0 20 20" role="img" aria-label="${c}"><title>${c[0].toUpperCase() + c.slice(1)} (${c === "superheavy" ? "over 100" : lo + "-" + hi} t)</title>${CLASS_SHAPES[c]}</svg>`;
+}
+
+function teamPanel(t, ti) {
+  const el = document.createElement("div");
+  el.className = "win team";
+  const bots = lab.info.bots.map((b) => `<option value="${b}"${b === t.bot ? " selected" : ""}>${botLabel(b)}</option>`).join("");
+  const tons = t.units.reduce((s, u) => s + (u.tons || 0), 0);
+  const bv = t.units.reduce((s, u, ui) => s + Math.floor((unitBv(u) || 0) * (1 + c3Increase(t, ui)) + 0.5), 0);
+  el.innerHTML = `
+    <div class="wtitle" id="wt-${ti}" style="border-left-color:${t.colour}" ><span class="name">Team ${ti + 1}</span><span class="note" style="color:inherit;font-weight:normal">${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; ${tons} t &middot; BV ${bv}</span></div>
+    <div class="wbody">
+    <div class="team-head">
+      <label for="tcol-${ti}">Colour <input type="color" id="tcol-${ti}" value="${t.colour}"></label>
+      <label for="tname-${ti}">Name <input type="text" id="tname-${ti}" value="${esc(t.name)}" maxlength="24"></label>
+      <label for="tbot-${ti}">Bot <select id="tbot-${ti}">${bots}</select></label>
+      <button class="btn small" id="tcfg-${ti}" title="This team's bot settings (name, colour, bot and every setting the bot has)">Configure team${t.settings && Object.keys(t.settings).length ? " *" : ""}</button>
+      <button class="btn small" id="trm-${ti}" title="Take this team out of the game"${lab.teams.length <= 2 || lab.locked ? " disabled" : ""}>Remove team</button>
+    </div>
+    <div class="team-zone" id="zmini-${ti}"></div>
+    <div class="list sunken" id="list-${ti}" data-dense="${t.units.length >= 9 ? 2 : t.units.length >= 5 ? 1 : 0}"><table>
+      <thead><tr><th data-ck="ico"></th><th data-ck="name">Unit</th><th data-ck="tons" class="num">Tons</th><th data-ck="bv" class="num">BV</th><th data-ck="g" title="Gunnery skill">G</th><th data-ck="p" title="Piloting skill">P</th><th data-ck="x"></th></tr></thead>
+      <tbody>${t.units.length ? t.units.map((u, ui) => `<tr data-ui="${ui}" title="Press and hold for this unit's details and editing">
+        <td class="ico">${classIcon(u.tons)}</td>
+        <td class="name">${esc(u.name)}</td><td class="num">${u.tons ?? ""}</td><td class="num" id="bv-${ti}-${ui}" ${c3Increase(t, ui) ? `title="C3 network +${Math.round(100 * c3Increase(t, ui))}% (p.220)"` : ""}>${unitBv(u) == null ? "" : Math.floor(unitBv(u) * (1 + c3Increase(t, ui)) + 0.5)}${c3Increase(t, ui) ? "&#8314;" : ""}</td>
+        <td><input type="number" min="0" max="8" value="${u.gunnery}" id="g-${ti}-${ui}" aria-label="Gunnery"></td>
+        <td><input type="number" min="0" max="8" value="${u.piloting}" id="p-${ti}-${ui}" aria-label="Piloting"></td>
+        <td class="acts"><button class="btn small" data-config="${ui}" title="Configure this unit: pilot, ammunition, and its stats and equipment">&#9881;${u.ammo && Object.keys(u.ammo).length ? "*" : ""}</button><button class="btn small" data-remove="${ui}" title="Remove">&times;</button></td></tr>`).join("")
+        : `<tr class="empty"><td colspan="7">No units yet. Press Add unit.</td></tr>`}</tbody>
+    </table></div>
+    <div class="team-buttons"><button class="btn" id="tadd-${ti}">+ Add unit</button></div>
+    </div>`;
+  const redraw = () => { save(); drawTeams(); };
+  el.querySelector(`#tname-${ti}`).addEventListener("change", (e) => {
+    const name = e.target.value.trim();
+    if (name && !lab.teams.some((o, oi) => oi !== ti && o.name === name)) t.name = name;
+    redraw();
+  });
+  el.querySelector(`#tcol-${ti}`).addEventListener("input", (e) => { t.colour = e.target.value; el.querySelector(".wtitle").style.borderLeftColor = t.colour; save(); });
+  el.querySelector(`#tbot-${ti}`).addEventListener("change", (e) => {
+    t.bot = e.target.value;
+    if (t.settings) {      // settings of the old bot that the new one does not read are dropped
+      const keep = new Set((lab.registry || []).filter((o) => isBotOption(o) && (BOT_FOLDERS[t.bot] || []).includes(o.folder)).map((o) => o.key));
+      for (const k of Object.keys(t.settings)) if (!keep.has(k)) delete t.settings[k];
+    }
+    redraw();
+  });
+  el.querySelectorAll("[data-config]").forEach((b) => b.addEventListener("click", () => openUnitConfig(ti, +b.dataset.config)));
+  el.querySelector(`#tcfg-${ti}`).addEventListener("click", () => openTeamConfig(ti));
+  el.querySelector(`#tadd-${ti}`).addEventListener("click", () => openPicker(ti));
+  el.querySelector(`#trm-${ti}`).addEventListener("click", () => {
+    if (lab.teams.length <= 2 || lab.locked) return;
+    lab.teams.splice(ti, 1);
+    lab.cur = Math.min(lab.cur, lab.teams.length - 1); lab.addTo = lab.cur;
+    $("team-count").value = lab.teams.length;
+    save(); drawTeams(); drawZones();
+  });
+  el.querySelectorAll("tbody tr[data-ui]").forEach((r) => onLongPress(r, () => openUnitConfig(ti, +r.dataset.ui), "Press and hold a unit for its details and editing."));
+  el.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => {
+    const gone = +b.dataset.remove;
+    t.units.splice(gone, 1);
+    // C3 links point at units by their place in the team: a link to the removed unit goes, later places move up one
+    t.units.forEach((x) => { if (x.c3 && x.c3.parent_ui != null) { if (x.c3.parent_ui === gone) delete x.c3; else if (x.c3.parent_ui > gone) x.c3.parent_ui--; } });
+    redraw();
+  }));
+  t.units.forEach((u, ui) => {
+    // a skill change re-draws the team, so the unit's BV and the team's total follow it
+    el.querySelector(`#g-${ti}-${ui}`).addEventListener("change", (e) => { u.gunnery = Math.max(0, Math.min(8, +e.target.value)); redraw(); });
+    el.querySelector(`#p-${ti}-${ui}`).addEventListener("change", (e) => { u.piloting = Math.max(0, Math.min(8, +e.target.value)); redraw(); });
+  });
+  el.querySelector(`#zmini-${ti}`).replaceWith(zoneGrid(ti, true));
+  colResize(el.querySelector(".list table"), "team");
+  const files = (list) => addFiles(t, list);
+  // drops: units dragged from the Unit Browser, or unit files from the computer
+  el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("drop"); });
+  el.addEventListener("dragleave", () => el.classList.remove("drop"));
+  el.addEventListener("drop", (e) => {
+    e.preventDefault(); el.classList.remove("drop");
+    const ids = e.dataTransfer.getData("text/x-lab-units");
+    if (ids) addUnits(t, JSON.parse(ids)); else files(e.dataTransfer.files);
+  });
+  return el;
+}
+
+function addUnits(t, ids) {
+  const added = ids.map((id) => unitEntry(id)).filter((u) => u && lab.byId.get(u.id).ok);
+  t.units.push(...added);
+  setStatus(`${added.length} unit${added.length === 1 ? "" : "s"} added to ${t.name}`);
+  save(); drawTeams();
+}
+
+// a .mtf file (dropped on a team panel, or picked with the browser's From file...). The desktop Lab copies it into the project's unit
+// folder and adds it; the website (and a phone) cannot write files, so there it is kept as a custom unit that travels in the team
+// (custom_units.js; Daniel, 2026-12-01: "Phones need custom mechs").
+async function addFiles(t, list) {
+  for (const f of list) {
+    if (!f.name.toLowerCase().endsWith(".mtf")) { setStatus(`${f.name}: only .mtf unit files can be added`); continue; }
+    const text = await f.text();
+    const r = await api("add_unit", { file: f.name, text });
+    if (r.error) {
+      const c = await customFromText(text, `file ${f.name}`);
+      if (c.error) { setStatus(`${f.name}: ${c.error}`); continue; }
+      t.units.push(c.entry);
+      setStatus(`${c.entry.name} added as a custom unit${c.warnings.length ? ` (${c.warnings.length} note${c.warnings.length === 1 ? "" : "s"} from the engine: see Custom units)` : ""}`);
+      continue;
+    }
+    if (!lab.byId.has(r.unit.id)) { lab.units.push(r.unit); lab.byId.set(r.unit.id, r.unit); }
+    t.units.push(unitEntry(r.unit.id));
+    setStatus(r.copied ? `${r.unit.name} copied into the project's unit folder and added` : `${r.unit.name} added (already in the project)`);
+  }
+  save(); drawTeams();
+}
+
+// ---------------------------------------------------------------- sizes (Daniel, 2026-11-15)
+// Column widths: drag the right edge of a header. The widths are kept per table kind ("ub" = the Unit Browser, "team") in the
+// layout; a table with saved widths gets a fixed layout, wider than its box if need be (the box scrolls sideways).
+function colResize(table, kind) {
+  const ths = [...table.tHead.rows[0].cells];
+  const saved = (lab.layout.cols && lab.layout.cols[kind]) || {};
+  const total = () => ths.reduce((n, th) => n + (parseFloat(th.style.width) || 0), 0);
+  const fix = (widths) => { table.style.tableLayout = "fixed"; ths.forEach((th, i) => { th.style.width = `${widths[i]}px`; }); table.style.width = `${total()}px`; };
+  if (ths.some((th) => saved[th.dataset.ck])) fix(ths.map((th) => saved[th.dataset.ck] || (th.dataset.ck === "name" ? 170 : th.dataset.ck === "ico" ? 40 : 60)));
+  ths.forEach((th, i) => {
+    if (th.dataset.ck === "ico" || th.dataset.ck === "eye") return;
+    const h = document.createElement("span"); h.className = "rz"; h.title = "Drag to resize the column; double-click to reset all widths";
+    h.addEventListener("click", (e) => e.stopPropagation());
+    h.addEventListener("dblclick", (e) => { e.stopPropagation(); if (lab.layout.cols) delete lab.layout.cols[kind]; saveLayout(); table.style.tableLayout = ""; table.style.width = ""; ths.forEach((t) => { t.style.width = ""; }); });
+    h.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (table.style.tableLayout !== "fixed") fix(ths.map((t) => t.getBoundingClientRect().width));
+      const x0 = e.clientX, w0 = parseFloat(th.style.width);
+      const move = (m) => { th.style.width = `${Math.max(22, w0 + m.clientX - x0)}px`; table.style.width = `${total()}px`; };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        lab.layout.cols = lab.layout.cols || {}; lab.layout.cols[kind] = Object.fromEntries(ths.map((t) => [t.dataset.ck, parseFloat(t.style.width)])); saveLayout();
+      };
+      window.addEventListener("pointermove", move); window.addEventListener("pointerup", up, { once: true });
+    });
+    th.appendChild(h);
+  });
+}
+
+// The start line on a team panel always tries to be one line: the text shrinks until it fits (never below 7 px; then it wraps).
+function fitZoneLines() {
+  document.querySelectorAll(".zone-mini").forEach((w) => {
+    w.style.flexWrap = "nowrap";
+    let fs = 12; w.style.fontSize = `${fs}px`;
+    while (w.scrollWidth > w.clientWidth + 1 && fs > 7) { fs -= 0.5; w.style.fontSize = `${fs}px`; }
+    if (w.scrollWidth > w.clientWidth + 1) w.style.flexWrap = "wrap";
+  });
+}
+window.addEventListener("resize", () => fitZoneLines());
+if (window.ResizeObserver) { const zw = new ResizeObserver(() => fitZoneLines()); window.addEventListener("load", () => document.querySelectorAll("#teams-left, #teams-right").forEach((c) => zw.observe(c))); }
+
+// the Unit Browser's "Add to" row (MegaMek style): choose the team once, then add the selection, a double-clicked unit, or a file
+function drawAddTo() {
+  const sel = $("ub-addto");
+  if (!lab.teams[lab.addTo]) lab.addTo = 0;
+  sel.innerHTML = lab.teams.map((t, i) => `<option value="${i}">${i + 1}: ${esc(t.name)}</option>`).join("");
+  sel.value = lab.addTo;
+  const n = window.CU && window.CU.active() ? window.CU.count() : lab.picked.size;      // the linked account's rows, when that Source is chosen
+  const b = $("ub-add"); b.disabled = !n; b.textContent = `Add selected (${n})`;
+}
+
+function setTeamCount(n) {
+  n = Math.max(2, Math.min(999, n || 2));
+  while (lab.teams.length < n) {
+    const i = lab.teams.length;
+    lab.teams.push({ name: freshTeamName(i), colour: defaultColour(i), bot: "gladiator", units: [] });
+  }
+  lab.teams.length = n;
+  if (lab.cur >= n) lab.cur = n - 1;
+  $("team-count").value = n;
+  save(); drawTeams(); drawZones();
+}
+
+async function estimate() {
+  $("estimate").textContent = "Playing a few test battles...";
+  const r = await api("estimate", { setup: setup() });
+  $("estimate").textContent = r.error ? r.error : `About ${fmtSecs(r.seconds)}\n(${r.per_battle.toFixed(2)} s a battle, ${r.threads} at a time)`;
+}
+
+// ---------------------------------------------------------------- the UNIT BROWSER window
+const browse = { sort: "name", dir: 1, shown: [] };
+
+// ---- advanced search (CL13): Mekbay-style filters. `adv` holds them; drawBrowser applies them.
+const ADV_KEY = "combatlab.adv.v1", PRESET_KEY = "combatlab.advpresets.v1";
+const ADV_EMPTY = () => ({ ranges: {}, tech: "", source: "", book: "", armor_type: "", structure: "", sets: { config: [], role: [], rules: [] }, playable: true, weapons: [], faction: "", fyear: "" });
+let adv = ADV_EMPTY();
+let availability = null;          // availability.json (who fielded what, when): loaded the first time a faction is chosen
+const RANGES = [["Tons", "tons"], ["Battle Value", "bv"], ["Walk MP", "walk"], ["Jump MP", "jump"], ["Armor points", "armor"], ["Heat sinks", "sinks"], ["Year introduced", "era"]];
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage off */ } };
+const fetchStore = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
+// an equipment id as the file writes it ("ISERLargeLaser") in words ("ER Large Laser"; Clan ones say so)
+function weaponLabel(id) {
+  let s = id, clan = false;
+  if (/^CL/.test(s)) { clan = true; s = s.slice(2); } else if (/^IS/.test(s)) s = s.slice(2);
+  s = s.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2");
+  return clan ? `${s} (Clan)` : s;
+}
+// armor and structure types are spelled a few ways in the unit files ("Hardened(Clan)" and "Hardened (Clan)", "Endo-Steel" and "Endo Steel"):
+// one entry in the list for each, found by the text without spaces, hyphens and capitals, shown in its commonest spelling
+const typeKey = (s) => String(s ?? "").toLowerCase().replace(/[\s\-_]+/g, "");
+function uniqueTypes(key) {
+  const groups = new Map();
+  for (const u of lab.units) { const v = u[key]; if (!v) continue; const g = groups.get(typeKey(v)) || new Map(); g.set(v, (g.get(v) || 0) + 1); groups.set(typeKey(v), g); }
+  return [...groups.values()].map((g) => [...g.entries()].sort((a, b) => b[1] - a[1])[0][0]).sort((a, b) => a.localeCompare(b));
+}
+const unique = (key) => [...new Set(lab.units.map((u) => u[key]).filter((x) => x !== null && x !== undefined && x !== ""))].sort((a, b) => (typeof a === "number" ? a - b : String(a).localeCompare(String(b))));
+const selectHtml = (id, values, label, current) => `<label for="${id}">${label} <select id="${id}"><option value="">Any</option>${values.map((v) => `<option value="${esc(v)}"${String(v) === String(current) ? " selected" : ""}>${esc(v === "project" ? "Project folder" : v)}</option>`).join("")}</select></label>`;
+const checksHtml = (name, values, picked) => `<div class="checks">${values.map((v) => `<label class="row"><input type="checkbox" data-set="${name}" value="${esc(v)}" ${picked.includes(String(v)) ? "checked" : ""}> ${esc(v)}</label>`).join("")}</div>`;
+
+function buildAdvanced() {
+  const grid = RANGES.map(([label, k]) => `<label>${label} <span class="pair"><input type="number" data-range="${k}" data-end="0" placeholder="min" value="${adv.ranges[k]?.[0] ?? ""}"><input type="number" data-range="${k}" data-end="1" placeholder="max" value="${adv.ranges[k]?.[1] ?? ""}"></span></label>`).join("");
+  const wnames = [...new Set(lab.units.flatMap((u) => (u.weapons || []).map((w) => w[0])))].sort((a, b) => weaponLabel(a).localeCompare(weaponLabel(b)));
+  lab.weaponNames = wnames;
+  const factions = lab.availFactions || [];
+  $("adv-body").innerHTML = `
+    <fieldset><legend>Numbers</legend><div class="adv-grid">${grid}</div></fieldset>
+    <fieldset><legend>Kind</legend><div class="adv-grid">
+      ${selectHtml("adv-tech", ["Inner Sphere", "Clan", "Mixed"], "Tech base", adv.tech)}
+      ${selectHtml("adv-armor", uniqueTypes("armor_type"), "Armor type", adv.armor_type)}
+      ${selectHtml("adv-structure", uniqueTypes("structure"), "Structure", adv.structure)}
+      ${selectHtml("adv-source", unique("source"), "Unit set", adv.source)}
+      <label for="adv-book">Source book contains <input type="text" id="adv-book" value="${esc(adv.book)}" placeholder="e.g. TRO 3050"></label></div>
+      <p class="note" style="margin:6px 0 2px">Configuration</p>${checksHtml("config", unique("config"), adv.sets.config)}
+      <p class="note" style="margin:6px 0 2px">Role</p>${checksHtml("role", unique("role"), adv.sets.role)}
+      <p class="note" style="margin:6px 0 2px">Rules level</p>${checksHtml("rules", unique("rules"), adv.sets.rules)}
+    </fieldset>
+    <fieldset><legend>Weapons and equipment (all must be carried)</legend><div id="adv-weapons"></div>
+      <button class="btn small" id="adv-add-weapon">Add a weapon</button>
+      <datalist id="adv-wlist">${wnames.map((n) => `<option value="${esc(weaponLabel(n))}">`).join("")}</datalist></fieldset>
+    <fieldset><legend>Who fielded it (MegaMek's availability data)</legend><div class="adv-grid">
+      <label for="adv-faction">Faction <select id="adv-faction"><option value="">Any</option>${factions.map((f) => `<option value="${esc(f.key)}"${f.key === adv.faction ? " selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
+      <label for="adv-fyear">In the year <input type="number" id="adv-fyear" min="2398" max="3200" value="${esc(adv.fyear)}" placeholder="any year"></label></div>
+      <p class="note" id="adv-avail-note">Pick a faction to see only the 'Mechs it could field. A year uses the nearest earlier era table; no year means any era. Only 'Mechs MegaMek has availability for can match.</p></fieldset>
+    <label class="row" for="adv-playable"><input type="checkbox" id="adv-playable" ${adv.playable ? "checked" : ""}> Playable only (the engine can load them)</label>`;
+  drawAdvWeapons();
+  const body = $("adv-body");
+  const changed = () => { store(ADV_KEY, adv); advCount(); drawBrowser(); };
+  body.querySelectorAll("[data-range]").forEach((i) => i.addEventListener("input", () => {
+    const k = i.dataset.range, r = adv.ranges[k] || [null, null];
+    r[+i.dataset.end] = i.value === "" ? null : +i.value;
+    if (r[0] === null && r[1] === null) delete adv.ranges[k]; else adv.ranges[k] = r;
+    changed();
+  }));
+  for (const [id, key] of [["adv-tech", "tech"], ["adv-armor", "armor_type"], ["adv-structure", "structure"], ["adv-source", "source"]]) $(id).addEventListener("change", (e) => { adv[key] = e.target.value; changed(); });
+  $("adv-book").addEventListener("input", (e) => { adv.book = e.target.value; changed(); });
+  body.querySelectorAll("[data-set]").forEach((i) => i.addEventListener("change", () => {
+    const list = adv.sets[i.dataset.set];
+    if (i.checked) list.push(i.value); else list.splice(list.indexOf(i.value), 1);
+    changed();
+  }));
+  $("adv-playable").addEventListener("change", (e) => { adv.playable = e.target.checked; changed(); });
+  $("adv-faction").addEventListener("change", async (e) => { adv.faction = e.target.value; if (adv.faction) await loadAvailability(); changed(); });
+  $("adv-fyear").addEventListener("input", (e) => { adv.fyear = e.target.value; changed(); });
+  $("adv-add-weapon").addEventListener("click", () => { adv.weapons.push({ name: "", min: 1 }); drawAdvWeapons(); });
+  advCount();
+}
+
+function drawAdvWeapons() {
+  const box = $("adv-weapons");
+  box.innerHTML = adv.weapons.map((w, i) => `<div class="wrow"><input type="text" list="adv-wlist" data-w="${i}" value="${esc(w.name)}" placeholder="weapon name, e.g. ER Large Laser" aria-label="Weapon"><span class="note">at least</span><input type="number" min="1" data-wn="${i}" value="${w.min}" aria-label="Count"><button class="btn small" data-wd="${i}" title="Remove">&times;</button></div>`).join("");
+  box.querySelectorAll("[data-w]").forEach((i) => i.addEventListener("input", () => { adv.weapons[+i.dataset.w].name = i.value; store(ADV_KEY, adv); advCount(); drawBrowser(); }));
+  box.querySelectorAll("[data-wn]").forEach((i) => i.addEventListener("input", () => { adv.weapons[+i.dataset.wn].min = Math.max(1, +i.value || 1); store(ADV_KEY, adv); drawBrowser(); }));
+  box.querySelectorAll("[data-wd]").forEach((b) => b.addEventListener("click", () => { adv.weapons.splice(+b.dataset.wd, 1); drawAdvWeapons(); store(ADV_KEY, adv); advCount(); drawBrowser(); }));
+}
+
+async function loadAvailability() {
+  if (availability) return;
+  $("adv-avail-note").textContent = "Loading availability tables...";
+  try {
+    const r = await fetch("availability.json");
+    availability = r.ok ? await r.json() : { eras: [], factions: [], units: {} };
+  } catch (e) { availability = { eras: [], factions: [], units: {} }; }
+  $("adv-avail-note").textContent = availability.eras.length ? "A year uses the nearest earlier era table; no year means any era. Only 'Mechs MegaMek has availability for can match." : "No availability data in this copy.";
+}
+
+// does a unit pass the advanced filters
+function passes(u) {
+  if (adv.playable && !u.ok) return false;
+  for (const [k, [lo, hi]] of Object.entries(adv.ranges)) {
+    const v = u[k]; if (v === null || v === undefined) return false;
+    if (lo !== null && v < lo) return false; if (hi !== null && v > hi) return false;
+  }
+  if (adv.tech && !(u.tech || "").toLowerCase().includes(adv.tech.toLowerCase())) return false;
+  if (adv.source && u.source !== adv.source) return false;
+  if (adv.armor_type && typeKey(u.armor_type) !== typeKey(adv.armor_type)) return false;
+  if (adv.structure && typeKey(u.structure) !== typeKey(adv.structure)) return false;
+  if (adv.book && !(u.book || "").toLowerCase().includes(adv.book.toLowerCase())) return false;
+  for (const k of ["config", "role", "rules"]) if (adv.sets[k].length && !adv.sets[k].includes(String(u[k]))) return false;
+  for (const w of adv.weapons) {
+    if (!w.name.trim()) continue;
+    const want = w.name.trim().toLowerCase();
+    const have = (u.weapons || []).filter((x) => weaponLabel(x[0]).toLowerCase().includes(want)).reduce((s, x) => s + x[1], 0);
+    if (have < w.min) return false;
+  }
+  if (adv.faction && availability) {
+    const row = availability.units[u.name]; if (!row) return false;
+    const fi = availability.factions.findIndex((f) => f.key === adv.faction);
+    const bit = (m) => Math.floor(m / 2 ** fi) % 2 === 1;      // masks have up to 47 bits: no bit operators
+    if (adv.fyear === "") return row.some(bit);
+    const ei = availability.eras.filter((y) => y <= +adv.fyear).length - 1;
+    return ei >= 0 && bit(row[ei]);
+  }
+  return true;
+}
+
+function advCount() {
+  const n = Object.keys(adv.ranges).length + ["tech", "source", "book", "armor_type", "structure", "faction"].filter((k) => adv[k]).length +
+    Object.values(adv.sets).filter((l) => l.length).length + adv.weapons.filter((w) => w.name.trim()).length + (adv.playable ? 0 : 1);
+  $("ub-adv-btn").textContent = n ? `Advanced search (${n})…` : "Advanced search…";
+}
+
+function advPresets() {
+  const presets = fetchStore(PRESET_KEY, {});
+  $("adv-preset").innerHTML = `<option value="">(none)</option>` + Object.keys(presets).map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  return presets;
+}
+
+async function initBrowser() {
+  adv = { ...ADV_EMPTY(), ...fetchStore(ADV_KEY, {}) };
+  adv.sets = { config: [], role: [], rules: [], ...(adv.sets || {}) };
+  // the faction list is small: it comes with the availability file, loaded now so the choice list is there; a saved faction filter needs the tables
+  try { const r = await fetch("availability.json"); if (r.ok) { availability = await r.json(); lab.availFactions = availability.factions; } } catch (e) { /* demo or no file */ }
+  if (adv.faction && !availability) adv.faction = "";
+  buildAdvanced();
+  advPresets();
+  drawBrowser();
+}
+
+// The table's columns (Daniel, 2026-11-15): Unit, Tons and BV are always there; every other column appears only while the
+// search uses it (a range, a pick list or a weapon), so a plain browse stays narrow. `on` says when; `show` is the cell.
+const COLS = [
+  { key: "move", head: "Move", title: "Walk / run / jump MP", num: true, on: () => "walk" in adv.ranges || "jump" in adv.ranges, show: (u) => `${u.walk ?? ""}/${u.walk != null ? Math.ceil(u.walk * 1.5) : ""}/${u.jump ?? ""}`, sort: "walk" },
+  { key: "armor", head: "Armor", num: true, on: () => "armor" in adv.ranges, show: (u) => u.armor ?? "" },
+  { key: "sinks", head: "Sinks", title: "Heat sinks", num: true, on: () => "sinks" in adv.ranges, show: (u) => u.sinks ?? "" },
+  { key: "era", head: "Year", num: true, on: () => "era" in adv.ranges || adv.fyear !== "", show: (u) => u.era ?? "" },
+  { key: "role", head: "Role", on: () => adv.sets.role.length > 0, show: (u) => u.role || "" },
+  { key: "config", head: "Type", on: () => adv.sets.config.length > 0, show: (u) => u.config || "" },
+  { key: "rules", head: "Rules", title: "Rules level", num: true, on: () => adv.sets.rules.length > 0, show: (u) => u.rules ?? "" },
+  { key: "tech", head: "Tech", on: () => !!adv.tech, show: (u) => u.tech || "" },
+  { key: "armor_type", head: "Armor type", on: () => !!adv.armor_type, show: (u) => u.armor_type || "" },
+  { key: "structure", head: "Structure", on: () => !!adv.structure, show: (u) => u.structure || "" },
+  { key: "book", head: "Book", on: () => !!adv.book, show: (u) => u.book || "" },
+  { key: "weapons", head: "Weapons", title: "How many of each searched weapon the unit carries", on: () => adv.weapons.some((w) => w.name.trim()), sortable: false,
+    show: (u) => adv.weapons.filter((w) => w.name.trim()).map((w) => (u.weapons || []).filter((x) => weaponLabel(x[0]).toLowerCase().includes(w.name.trim().toLowerCase())).reduce((n, x) => n + x[1], 0)).join(" / ") },
+];
+const EYE = '<svg class="eye" viewBox="0 0 20 12" width="16" height="10" aria-label="Preview"><path d="M1 6 C4 1.5 16 1.5 19 6 C16 10.5 4 10.5 1 6 Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="6" r="2.4" fill="currentColor"/></svg>';
+const STRING_SORTS = new Set(["name", "role", "config", "tech", "armor_type", "structure", "book"]);
+
+function drawBrowser() {
+  const words = $("ub-name").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const cls = CLASSES[$("ub-class").value];
+  const list = lab.units.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!cls || (u.tons >= cls[0] && u.tons <= cls[1])) && passes(u));
+  const cols = COLS.filter((c) => c.on());
+  // a sort on a column that has gone away falls back to the name
+  if (browse.sort !== "name" && browse.sort !== "tons" && browse.sort !== "bv" && !cols.some((c) => (c.sort || c.key) === browse.sort)) { browse.sort = "name"; browse.dir = 1; }
+  const k = browse.sort, d = browse.dir;
+  list.sort((a, b) => (STRING_SORTS.has(k) ? String(a[k] ?? "").localeCompare(String(b[k] ?? "")) || a.name.localeCompare(b.name) : ((a[k] ?? -1) - (b[k] ?? -1)) || a.name.localeCompare(b.name)) * d);
+  browse.shown = list.slice(0, 400);
+  $("ub-count").textContent = `${list.length} unit${list.length === 1 ? "" : "s"}${list.length > 400 ? " (first 400 shown: narrow the search)" : ""}`;
+  const th = (key, head, cls, title) => `<th data-ck="${esc(key || head)}" ${key ? `data-sort="${key}" ` : ""}class="${cls || ""}"${title ? ` title="${esc(title)}"` : ""}>${head}</th>`;
+  $("ub-list").tHead.innerHTML = `<tr><th data-ck="ico"></th><th data-ck="eye" class="eyeh" title="Click an eye to open that unit's sheet; open several to compare them side by side">${EYE}</th>${th("name", "Unit")}${th("tons", "Tons", "num")}${th("bv", "BV", "num")}${cols.map((c) => th(c.sortable === false ? "" : (c.sort || c.key), c.head, c.num ? "num" : "", c.title)).join("")}</tr>`;
+  document.querySelectorAll("#ub-list th[data-sort]").forEach((h) => h.addEventListener("click", () => {
+    browse.dir = browse.sort === h.dataset.sort ? -browse.dir : 1; browse.sort = h.dataset.sort; drawBrowser();
+  }));
+  const body = $("ub-list").tBodies[0];
+  body.innerHTML = browse.shown.map((u, i) => `<tr data-i="${i}" draggable="${u.ok}" class="${lab.picked.has(u.id) ? "on" : ""}${u.ok ? "" : " bad"}" title="${esc(u.ok ? "Drag onto a team" : u.why)}">
+      <td class="ico">${classIcon(u.tons)}</td><td class="eye"><span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span></td><td>${esc(u.name)}</td><td class="num">${u.tons ?? ""}</td><td class="num">${u.bv ?? ""}</td>${cols.map((c) => `<td${c.num ? ' class="num"' : ""}>${esc(String(c.show(u)))}</td>`).join("")}</tr>`).join("");
+  body.querySelectorAll("tr").forEach((tr) => {
+    const u = browse.shown[+tr.dataset.i];
+    tr.querySelector("[data-eye]").addEventListener("click", (e) => { e.stopPropagation(); openSheet(u.id, null, null); });
+    tr.addEventListener("dblclick", () => { if (u.ok) addUnits(lab.teams[lab.addTo], [u.id]); });
+    tr.addEventListener("click", (e) => {
+      if (!u.ok) return;
+      if (!(e.ctrlKey || e.metaKey || e.shiftKey)) { if (lab.picked.has(u.id) && lab.picked.size === 1) lab.picked.clear(); else { lab.picked.clear(); lab.picked.add(u.id); } }
+      else if (lab.picked.has(u.id)) lab.picked.delete(u.id); else lab.picked.add(u.id);
+      pickedChanged();
+    });
+    tr.addEventListener("dragstart", (e) => {
+      const ids = lab.picked.has(u.id) ? [...lab.picked] : [u.id];
+      e.dataTransfer.setData("text/x-lab-units", JSON.stringify(ids));
+      e.dataTransfer.effectAllowed = "copy";
+    });
+  });
+  document.querySelectorAll("#ub-list th[data-sort]").forEach((th) => { th.classList.toggle("sorted", th.dataset.sort === k); th.dataset.dir = String(d); });   // CSS draws the up / down triangle
+  colResize($("ub-list"), "ub");
+}
+
+function pickedChanged() {
+  $("ub-picked").textContent = lab.picked.size ? `${lab.picked.size} selected: press "Add selected"` : "Click units to select several, then press Add selected. The eye shows a unit's sheet.";
+  drawBrowser();
+  drawAddTo();
+}
+
+// a popup window (Advanced search) moves by its title bar
+function wireDialogMove(w, bar) {
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    bar.setPointerCapture(e.pointerId);
+    const move = (m) => { w.style.left = `${Math.max(0, m.clientX - dx)}px`; w.style.top = `${Math.max(0, m.clientY - dy)}px`; w.style.marginLeft = "0"; w.style.right = "auto"; };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", () => bar.removeEventListener("pointermove", move), { once: true });
+  });
+}
+function wireBrowserWindow() {
+  wireSheetWindow();
+  wireDialogMove($("adv"), $("adv-title"));
+  $("ub-adv-btn").addEventListener("click", () => { $("adv").hidden = !$("adv").hidden; });
+  $("adv-close").addEventListener("click", () => { $("adv").hidden = true; });
+  $("adv-close2").addEventListener("click", () => { $("adv").hidden = true; });
+  wireDialogMove($("critmap"), $("critmap-title"));
+  for (const id of ["critmap-close", "critmap-close2"]) $(id).addEventListener("click", () => { $("critmap").hidden = true; });
+  $("ub-name").addEventListener("input", drawBrowser);
+  $("ub-class").addEventListener("change", drawBrowser);
+  $("adv-clear").addEventListener("click", () => { adv = ADV_EMPTY(); store(ADV_KEY, adv); buildAdvanced(); drawBrowser(); });
+  $("adv-save").addEventListener("click", () => {
+    const name = (prompt("Name this search:") || "").trim();
+    if (!name) return;
+    const presets = fetchStore(PRESET_KEY, {}); presets[name] = adv; store(PRESET_KEY, presets); advPresets(); $("adv-preset").value = name;
+  });
+  $("adv-preset").addEventListener("change", async (e) => {
+    const p = fetchStore(PRESET_KEY, {})[e.target.value]; if (!p) return;
+    adv = { ...ADV_EMPTY(), ...JSON.parse(JSON.stringify(p)) }; if (adv.faction) await loadAvailability();
+    store(ADV_KEY, adv); buildAdvanced(); drawBrowser();
+  });
+  $("adv-del").addEventListener("click", () => { const n = $("adv-preset").value; if (!n) return; const p = fetchStore(PRESET_KEY, {}); delete p[n]; store(PRESET_KEY, p); advPresets(); });
+  $("ub-addto").addEventListener("change", (e) => selectTeam(+e.target.value));
+  $("ub-add").addEventListener("click", () => (window.CU && window.CU.active() ? window.CU.addSelected() : addUnits(lab.teams[lab.addTo], [...lab.picked])));
+  $("ub-file").addEventListener("click", () => $("ub-fileinput").click());
+  $("ub-fileinput").addEventListener("change", (e) => { addFiles(lab.teams[lab.addTo], e.target.files); e.target.value = ""; });
+  $("ub-clear").addEventListener("click", () => { lab.picked.clear(); if (window.CU) window.CU.clear(); pickedChanged(); });
+}
