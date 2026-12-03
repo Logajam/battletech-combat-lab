@@ -8,6 +8,11 @@ use crate::equipment_systems as equip;
 use crate::orchestrator::reset_movement_state;
 use crate::{advanced_equipment, ammo, capacitor, electronics, fire_modes, heat};
 
+/// Triple-strength myomer works at 9 heat or more (Core), so a bot with TSM keeps its heat at least this high: a TSM
+/// 'Mech's min_heat is raised to this, and its max_heat to at least its min_heat. Bot setup, not a rule choice (Daniel,
+/// 2026-12-03); until then the setting TSM_MIN_HEAT.
+pub const TSM_MIN_HEAT: i64 = 9;
+
 /// One side's settings (the keys of MECH_*_CONFIG plus "team"; a FORCES entry with the defaults filled in).
 #[derive(Clone, Debug)]
 pub struct UnitSetup {
@@ -64,7 +69,7 @@ pub fn attach_mech_config(b: &mut Battle, u: UnitId, cfg: &UnitSetup, side_name:
     advanced_equipment::attach(b, u);
     b.units[u].tag_designated = None;
     if b.units[u].has_tsm {
-        let tsm = b.cfg.i("TSM_MIN_HEAT");
+        let tsm = TSM_MIN_HEAT;
         let m = &mut b.units[u];
         m.min_heat = m.min_heat.max(tsm);
         m.max_heat = m.max_heat.max(m.min_heat);

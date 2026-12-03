@@ -32,10 +32,6 @@ pub fn is_stuck(m: &Mech) -> bool {
     matches!(m.stuck, Some(Some(_)))
 }
 
-pub fn bogs_down(b: &Battle, label: Option<&str>) -> bool {
-    magma_at(b, label).as_deref() == Some(MAGMA_LIQUID)
-}
-
 fn d6(b: &mut Battle) -> i64 {
     b.pick_number(6)
 }
@@ -260,10 +256,6 @@ pub fn free_roll(b: &mut Battle, u: UnitId) {
     b.log(format!("    {} breaks free at {}.", name, hx));
 }
 
-pub fn can_ground_move(m: &Mech) -> bool {
-    !is_stuck(m)
-}
-
 /// p.60: stuck after non-jumping movement - it may jump out instead.
 pub fn can_jump_out(m: &Mech) -> bool {
     match &m.stuck {
@@ -332,10 +324,3 @@ pub fn after_fall(b: &mut Battle, u: UnitId) {
     }
 }
 
-/// Expected damage of STARTING next turn's Movement Phase in `label` (movement scoring).
-pub fn stay_damage(b: &Battle, u: UnitId, label: &str) -> f64 {
-    match b.board.hexes.get(label) {
-        None => 0.0,
-        Some(info) => crate::terrain_rules::step_hazard(info, b.units[u].leg_locations.len() as i64),
-    }
-}

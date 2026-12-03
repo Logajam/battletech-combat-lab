@@ -32,7 +32,7 @@ fn a_scripted_player_plays_a_battle_to_its_end() {
             "done" => {
                 assert!(p["end"]["decisions"].as_u64().unwrap() > 10);
                 eprintln!("kinds asked: {:?}; turns {}; winner {}", kinds, p["end"]["turns"], p["end"]["winner"]);
-                for k in ["move_order", "movement", "target", "declaration"] {
+                for k in ["move_order", "fire_order", "movement", "target", "declaration"] {
                     assert!(kinds.contains(k), "never asked {}", k);
                 }
                 assert!(wrong_once, "the illegal-answer path was not exercised");
@@ -68,6 +68,7 @@ fn a_scripted_player_plays_a_battle_to_its_end() {
         let ans: Value = match kind.as_str() {
             "deploy" => json!({"hex": r["hexes"][0], "facing": "N"}),
             "move_order" => json!({"unit": r["candidates"][0]}),
+            "fire_order" => json!({"unit": r["candidates"][0]}),
             "movement" => {
                 // the farthest-forward legal state this unit can reach, by MP spent: any legal option will do
                 let o = r["options"].as_array().unwrap().iter().max_by_key(|o| o["mp"].as_i64().unwrap()).cloned();
@@ -146,6 +147,7 @@ fn play_scripted(game: &Game) -> Value {
         let ans: Value = match r["kind"].as_str().unwrap() {
             "deploy" => json!({"hex": r["hexes"][0], "facing": "N"}),
             "move_order" => json!({"unit": r["candidates"][0]}),
+            "fire_order" => json!({"unit": r["candidates"][0]}),
             "movement" => match r["options"].as_array().unwrap().iter().max_by_key(|o| o["mp"].as_i64().unwrap()) {
                 Some(o) => json!({"hex": o["hex"], "facing": o["facing"], "mode": o["mode"]}),
                 None => json!({"stay": true}),
@@ -283,6 +285,7 @@ fn steps_say_what_they_are_and_the_record_can_be_read_while_parked() {
         let ans: Value = match r["kind"].as_str().unwrap() {
             "deploy" => json!({"hex": r["hexes"][0], "facing": "N"}),
             "move_order" => json!({"unit": r["candidates"][0]}),
+            "fire_order" => json!({"unit": r["candidates"][0]}),
             "movement" => match r["options"].as_array().unwrap().iter().max_by_key(|o| o["mp"].as_i64().unwrap()) {
                 Some(o) => json!({"hex": o["hex"], "facing": o["facing"], "mode": o["mode"]}),
                 None => json!({"stay": true}),
@@ -418,4 +421,139 @@ fn a_meddle_with_a_unit_takes_over_that_units_fire_only() {
     assert!(theirs.len() <= 3, "target / declaration of that one unit: {:?}", asked);
     let again = play_scripted(&Game::start(sc.clone(), 7, vec![team], json!({}), Some(m["orders"].clone())));
     assert_eq!(m["replay"], again["replay"]);
+}
+
+/// The scripted player's answer to every kind of question (the tests below answer the FIRST fire_order themselves; later ones take the first unit).
+fn plain_answer(r: &Value) -> Value {
+    match r["kind"].as_str().unwrap() {
+        "deploy" => json!({"hex": r["hexes"][0], "facing": "N"}),
+        "move_order" | "fire_order" => json!({"unit": r["candidates"][0]}),
+        "movement" => {
+            let o = r["options"].as_array().unwrap().iter().max_by_key(|o| o["mp"].as_i64().unwrap()).cloned();
+            match o {
+                Some(o) => json!({"hex": o["hex"], "facing": o["facing"], "mode": o["mode"]}),
+                None => json!({"stay": true}),
+            }
+        }
+        "target" => json!({"target": if r["secondary"] == true { Value::Null } else { r["enemies"][0]["id"].clone() }}),
+        "declaration" => {
+            let ids: Vec<Value> = r["weapons"].as_array().unwrap().iter().filter(|w| w["in_range"] == true && w["needs_twist"] == false).map(|w| w["id"].clone()).collect();
+            json!({"weapons": ids})
+        }
+        "physical" => json!({"kind": r["kinds"][0]["kind"]}),
+        "stand_up" => json!({"stand": true}),
+        "boost" => json!({"use": false}),
+        "spot" | "tag" => json!({"target": null}),
+        "end_phase" => json!({}),
+        k => panic!("unknown kind {}", k),
+    }
+}
+
+/// Plays the 2 v 2 mirror (the person has two units) up to the first `fire_order` question and returns the game with that request.
+fn up_to_the_first_fire_order(test: &str) -> (Arc<Game>, u64, Value) {
+    let sc = two_v_two(test);
+    let team = sc.battle(Box::new(PcgDice::new(1))).units[0].team.clone().unwrap();
+    let game = Game::start(Arc::new(sc), 3, vec![team], Value::Null, None);
+    for _ in 0..20000 {
+        let p = game.poll(Duration::from_secs(60));
+        match p["state"].as_str().unwrap() {
+            "done" => panic!("the battle ended before a fire order was asked"),
+            "failed" => panic!("the engine stopped: {}", p["error"]),
+            "waiting" => continue,
+            _ => {}
+        }
+        let (seq, r) = (p["seq"].as_u64().unwrap(), p["request"].clone());
+        if r["kind"] == "fire_order" {
+            return (game, seq, r);
+        }
+        game.answer(seq, plain_answer(&r)).unwrap();
+    }
+    panic!("no fire order was asked");
+}
+
+/// P21 (b), Core p.56: a person with two or more units picks which declares fire, one selection at a time, any unit that has not declared.
+/// Choosing does NOT declare: the unit's own target question follows. The 2 v 2 mirror's person has two units.
+#[test]
+fn a_person_chooses_which_unit_declares_fire_first() {
+    let (game, seq, r) = up_to_the_first_fire_order("fire_order");
+    let c = r["candidates"].as_array().unwrap();
+    assert_eq!(c.len(), 2, "both of the person's units are candidates");
+    // the fire screen's data comes with the question, for every candidate
+    assert!(c.iter().all(|u| r["fire"][u.to_string()]["enemies"].is_array()), "each candidate carries its fire screen's data");
+    // a wrong answer is asked again with an error
+    game.answer(seq, json!({"unit": 9999})).unwrap();
+    let again = game.poll(Duration::from_secs(60));
+    assert_eq!(again["request"]["kind"], "fire_order");
+    assert!(again["request"]["error"].is_string());
+    // put the SECOND candidate first (the roster's order would have the first)
+    game.answer(again["seq"].as_u64().unwrap(), json!({"unit": c[1]})).unwrap();
+    let next = game.poll(Duration::from_secs(60));
+    assert_eq!(next["request"]["kind"], "target", "nothing is declared yet: the unit's own target question follows");
+    assert_eq!(next["request"]["unit"], c[1], "the unit the person picked declares");
+}
+
+/// The same pick with a PLAN: the first target rides on the answer (like move_order's plan), so the unit goes straight to its weapons.
+/// Until then the person may ask about ANY candidate's weapons (a query naming the unit) and nothing is declared. The declared fire is
+/// then on the board for every later question: weapons and target numbers, never rolls or results. The test waits for a selection at which
+/// one of the person's units has a weapon that can fire at some enemy (at the first turns the sides may be out of range).
+#[test]
+fn a_planned_target_rides_on_the_pick_and_declared_fire_is_visible() {
+    let sc = two_v_two("fire_plan");
+    let team = sc.battle(Box::new(PcgDice::new(1))).units[0].team.clone().unwrap();
+    let game = Game::start(Arc::new(sc), 3, vec![team], Value::Null, None);
+    let wait = Duration::from_secs(60);
+    for _ in 0..20000 {
+        let p = game.poll(wait);
+        match p["state"].as_str().unwrap() {
+            "done" => panic!("the battle ended with no unit able to fire at a selection"),
+            "failed" => panic!("the engine stopped: {}", p["error"]),
+            "waiting" => continue,
+            _ => {}
+        }
+        let (seq, r) = (p["seq"].as_u64().unwrap(), p["request"].clone());
+        if r["kind"] != "fire_order" {
+            game.answer(seq, plain_answer(&r)).unwrap();
+            continue;
+        }
+        // looking at each candidate's options declares nothing; find one with a shot
+        let c = r["candidates"].as_array().unwrap().clone();
+        let mut found: Option<(Value, Value)> = None;
+        for u in &c {
+            let pv = game.query(json!({"q": "preview", "unit": u}), wait);
+            assert!(pv["targets"].is_array() && !pv["arcs"].is_null(), "a preview for the unit named in the query: {}", pv);
+            for t in pv["targets"].as_array().unwrap() {
+                let shot = t["req"]["weapons"].as_array().is_some_and(|ws| ws.iter().any(|w| w["in_range"] == true && w["needs_twist"] == false));
+                if shot && found.is_none() {
+                    found = Some((u.clone(), t["id"].clone()));
+                }
+            }
+        }
+        let Some((unit, enemy)) = found else {
+            game.answer(seq, plain_answer(&r)).unwrap();
+            continue;
+        };
+        // the bots on the other side may already have declared (their arrows are on the board: that is the point); the person's units have not
+        assert!(r["declared"].as_array().unwrap().iter().all(|x| !c.contains(&x["a"])), "nothing has been declared yet by the person's units");
+        assert!(game.query(json!({"q": "preview", "unit": 9999}), wait)["error"].is_string(), "a unit that is not waiting is refused");
+        game.answer(seq, json!({"unit": unit, "target": enemy})).unwrap();
+        let next = game.poll(wait);
+        assert_eq!(next["request"]["kind"], "declaration", "the planned target answered the target question at once");
+        assert_eq!(next["request"]["unit"], unit);
+        // play on with plain answers until the declared fire shows
+        let mut p = next;
+        for _ in 0..200 {
+            let (seq, r) = (p["seq"].as_u64().unwrap(), p["request"].clone());
+            if let Some(mine) = r["declared"].as_array().unwrap().iter().find(|x| x["a"] == unit) {
+                assert_eq!(mine["t"], enemy, "the arrow goes to the planned target");
+                let w = mine["w"].as_array().unwrap();
+                assert!(!w.is_empty() && w.iter().all(|x| x["name"].is_string() && x["tn"].is_i64() && x.get("roll").is_none() && x.get("hit").is_none()), "weapons and target numbers only: {}", mine);
+                return;
+            }
+            game.answer(seq, plain_answer(&r)).unwrap();
+            p = game.poll(wait);
+            assert_ne!(p["state"], "done", "the battle ended before the declaration showed");
+        }
+        panic!("the declared fire never showed");
+    }
+    panic!("no selection had a unit able to fire");
 }

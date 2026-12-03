@@ -11,6 +11,9 @@ Battle Value per 'Mech comes from the Lab's unit list (a JSON file with {"units"
 """
 import collections, glob, json, math, os, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import trial_records  # noqa: E402  (packed records files)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -29,8 +32,8 @@ def main(argv):
     same = collections.defaultdict(lambda: [0, 0, 0])      # (matchup, bot) -> ['Mech 1 wins, 'Mech 2 wins, none] for same-bot pairings
     mechs_of = {}
     edge = collections.defaultdict(lambda: [0, 0])          # (map, axis) -> [wins by the N / W edge, wins by the S / E edge]
-    for path in sorted(glob.glob(os.path.join(records, "benchmark_1v1_*.jsonl"))):
-        for line in open(path):
+    for path in trial_records.find(os.path.join(records, "benchmark_1v1_*.jsonl")):
+        for line in trial_records.read(path):
             r = json.loads(line)
             a, b = r["cell"].split("|")[1:3]
             mechs_of[r["matchup"]] = r["mechs"]
@@ -73,7 +76,7 @@ def main(argv):
 
 
 def mirror_report(records):
-    for path in sorted(glob.glob(os.path.join(records, "benchmark_4v4_*.jsonl"))):
+    for path in trial_records.find(os.path.join(records, "benchmark_4v4_*.jsonl")):
         mirror_one(path)
 
 
@@ -83,7 +86,7 @@ def mirror_one(path):
     bot alone; then the bot-by-bot score of the cross pairings."""
     cells = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0]))   # (map, axis) -> bot -> [N/W wins, S/E wins]
     cross = collections.defaultdict(lambda: [0, 0])
-    for line in open(path):
+    for line in trial_records.read(path):
         r = json.loads(line)
         a, b = r["cell"].split("|")[1:3]
         for x in r["results"]:

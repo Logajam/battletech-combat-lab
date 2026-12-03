@@ -33,7 +33,7 @@ def main(argv):
     if not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
         raise SystemExit("no build: run tools/build_web_lab.py")
     # the checks: text files carry no email address; nothing but the expected files
-    expected = {"index.html", "play.html", "play.js", "tt_layer.js", "boardart.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "sprites", "three.min.js", "playworker.js", "coi.js", "coi-sw.js", "lab.css", "lab.js", "custom_units.js", "online.js", "lab_online.js", "engine.js", "wasmio.js", "worker.js", "combatlab.wasm", "catalog.json", "data.pack.gz",
+    expected = {"index.html", "play.html", "play.js", "play_map.js", "play_panels.js", "play_questions.js", "play_controls.js", "play_report.js", "tt_layer.js", "boardart.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "sprites", "three.min.js", "playworker.js", "coi.js", "coi-sw.js", "lab.css", "lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js", "custom_units.js", "online.js", "lab_online.js", "engine.js", "wasmio.js", "worker.js", "combatlab.wasm", "catalog.json", "data.pack.gz",
                 "data.pack.b64.txt", "defaults.json", "options.json", "mekbay_units.json", "availability.json"}
     names = set(os.listdir(WEB))
     if names - expected:

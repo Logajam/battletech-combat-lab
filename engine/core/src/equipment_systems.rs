@@ -237,15 +237,11 @@ pub fn start_turn(b: &mut Battle, u: UnitId, turn_number: i64) {
     harjel_start_turn(&mut b.units[u]);
 }
 
-/// Daniel's 1-turn-on / 1-turn-off cycle.
+/// Daniel's 1-turn-on / 1-turn-off cycle: "on" on the odd turns (1, 3, 5...). Part of the escalating-use stub; the
+/// setting ESCALATING_CYCLE_ON_ODD_TURNS (False = even turns) was built in 2026-12-03 (Daniel: bot set-up, not an option).
 pub fn cycle_on(b: &Battle, u: UnitId, turn_number: Option<i64>) -> bool {
     let turn = turn_number.unwrap_or(b.units[u].turn_number);
-    let odd = crate::pyfmt::py_mod(turn, 2) == 1;
-    if b.cfg.b("ESCALATING_CYCLE_ON_ODD_TURNS") {
-        odd
-    } else {
-        !odd
-    }
+    crate::pyfmt::py_mod(turn, 2) == 1
 }
 
 pub fn escalating_avoid_tn(consecutive_turns: i64) -> i64 {

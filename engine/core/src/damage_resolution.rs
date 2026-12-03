@@ -134,28 +134,33 @@ pub const NON_TORSO_LOCATIONS: [&str; 10] = [
     "Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg", "Center Leg", "Front Left Leg", "Front Right Leg", "Rear Left Leg", "Rear Right Leg",
 ];
 
-/// Number of shots that connect, from config.CLUSTER_HITS_TABLE (roll row, shots column).
-pub fn cluster_hits_count(b: &Battle, shots: i64, roll: i64) -> Result<i64, String> {
-    if let Some(hits) = b.cfg.cluster_hits(roll, shots) {
-        return Ok(hits);
+/// The Cluster Hits Table's columns: shots fired (Core p.74). Built into the engine 2026-12-03 (Daniel: a rules table,
+/// not an option); until then the setting CLUSTER_HITS_TABLE.
+pub const CLUSTER_SHOTS: [i64; 31] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 40];
+/// CLUSTER_HITS[roll - 2][column]: how many of the shots connect, for a 2D6 roll of 2 to 12.
+#[rustfmt::skip]
+pub const CLUSTER_HITS: [[i64; 31]; 11] = [
+    [1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 9, 9, 9, 10, 10, 12], // 2
+    [1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 9, 9, 9, 10, 10, 12], // 3
+    [1, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 18], // 4
+    [1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 13, 14, 15, 16, 16, 17, 17, 17, 18, 18, 24], // 5
+    [1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 13, 14, 15, 16, 16, 17, 17, 17, 18, 18, 24], // 6
+    [1, 1, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 13, 14, 15, 16, 16, 17, 17, 17, 18, 18, 24], // 7
+    [1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 13, 14, 15, 16, 16, 17, 17, 17, 18, 18, 24], // 8
+    [1, 2, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 11, 11, 12, 13, 14, 14, 15, 16, 17, 18, 19, 20, 21, 21, 22, 23, 23, 24, 32], // 9
+    [1, 2, 3, 3, 4, 5, 6, 6, 7, 8, 9, 10, 11, 11, 12, 13, 14, 14, 15, 16, 17, 18, 19, 20, 21, 21, 22, 23, 23, 24, 32], // 10
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 40], // 11
+    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 40], // 12
+];
+
+/// Number of shots that connect, from the Cluster Hits Table (roll row, shots column).
+pub fn cluster_hits_count(_b: &Battle, shots: i64, roll: i64) -> Result<i64, String> {
+    if !(2..=12).contains(&roll) {
+        return Err(format!("No Cluster Hits Table row for a roll of {} - table only covers rolls {}.", roll, int_list(&(2..=12).collect::<Vec<_>>())));
     }
-    // not in the table (or not a number): the text lookup below words the error
-    let table = b.cfg.get("CLUSTER_HITS_TABLE").as_object().unwrap();
-    let row = match table.get(&roll.to_string()) {
-        Some(r) => r.as_object().unwrap(),
-        None => {
-            let mut keys: Vec<i64> = table.keys().map(|k| k.parse().unwrap()).collect();
-            keys.sort();
-            return Err(format!("No Cluster Hits Table row for a roll of {} - table only covers rolls {}.", roll, int_list(&keys)));
-        }
-    };
-    match row.get(&shots.to_string()) {
-        Some(v) => Ok(v.as_i64().unwrap()),
-        None => {
-            let mut keys: Vec<i64> = row.keys().map(|k| k.parse().unwrap()).collect();
-            keys.sort();
-            Err(format!("No Cluster Hits Table column for {} shots - table only covers {} shot-columns. Extend config.CLUSTER_HITS_TABLE rather than guessing.", shots, int_list(&keys)))
-        }
+    match CLUSTER_SHOTS.iter().position(|c| *c == shots) {
+        Some(col) => Ok(CLUSTER_HITS[(roll - 2) as usize][col]),
+        None => Err(format!("No Cluster Hits Table column for {} shots - table only covers {} shot-columns. Extend damage_resolution::CLUSTER_HITS rather than guessing.", shots, int_list(&CLUSTER_SHOTS))),
     }
 }
 

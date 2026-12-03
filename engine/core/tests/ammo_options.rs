@@ -173,7 +173,7 @@ fn fire(b: &mut Battle, a: usize, w: usize, t: usize, munition: &str) {
     use btsim_core::attack_resolution::{resolve_one_attack, Cover, DeclaredAttack};
     let guidance = electronics::control_for(b, a, w, t, munition);
     let attack = DeclaredAttack { weapon: w, target: t, tn: 7, roll: 12, hit: true, side: "front".into(), aimed_at: None, cover: Cover::No, ams: None, apds: None, fire: Some(ShotPlan { guidance, ..ShotPlan::with_kind("artillery") }), pod_value: 0.0 };
-    resolve_one_attack(b, a, t, &attack, &mut None);
+    resolve_one_attack(b, a, t, &attack);
 }
 
 #[test]

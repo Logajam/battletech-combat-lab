@@ -308,11 +308,6 @@ fn tsemp_end_phase(b: &mut Battle, u: UnitId, turn: i64) {
     }
 }
 
-/// TSEMP Cannons that fired last turn (can't fire this turn).
-pub fn recharging_ids(b: &Battle, u: UnitId) -> Vec<ItemId> {
-    get_weapons(&b.units[u]).into_iter().filter(|w| recharging(&b.units[u], *w)).collect()
-}
-
 /// Inferno missiles that strike (Core p.192): 2 heat each, no damage. Needs `has_heat_dissipating_armor`.
 pub fn inferno_hit(b: &mut Battle, target: UnitId, missiles: i64, source: &str, heat_dissipating_armor: bool) {
     b.log(format!("      {} inferno missile{}: no damage, {} heat each (p.192).", missiles, if missiles != 1 { "s" } else { "" }, INFERNO_HEAT_PER_MISSILE));

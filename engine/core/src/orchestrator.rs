@@ -23,6 +23,11 @@ pub trait BotSet {
     fn declare_first(&self, _b: &Battle, _phase: &str) -> Option<UnitId> {
         None
     }
+    /// A person's fire selection (Core p.56): the slot belongs to `slot`'s side and `tail` are the units still to declare, the slot's own
+    /// first. Returns the unit that declares now. Default: the slot's own unit (the bots' order stands; human_bots.rs lets a person pick).
+    fn fire_slot(&mut self, _b: &mut Battle, slot: UnitId, _tail: &[UnitId]) -> UnitId {
+        slot
+    }
     fn choose_foe(&mut self, b: &mut Battle, mover: UnitId) -> Option<UnitId>;
     /// bots.choose_target: the one enemy a unit fires at in the Ranged phase
     fn choose_target(&mut self, b: &mut Battle, attacker: UnitId) -> Option<UnitId>;
@@ -153,6 +158,9 @@ impl RangedBot for RangedAdapter<'_, '_> {
     }
     fn declare_first(&self, b: &Battle) -> Option<UnitId> {
         self.bots.declare_first(b, "fire")
+    }
+    fn fire_slot(&mut self, b: &mut Battle, slot: UnitId, tail: &[UnitId]) -> UnitId {
+        self.bots.fire_slot(b, slot, tail)
     }
     fn target_of(&mut self, b: &mut Battle, attacker: UnitId) -> Option<UnitId> {
         self.bots.choose_target(b, attacker)
@@ -1493,8 +1501,8 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
         fire_modes::declare_unjams(b, m);
     }
     bots.start_movement(b);
-    // the movement phase: MOVE_ORDER "index" (forces.movement_order; "tiered" is Gladiator's, stage 8)
-    assert!(b.cfg.s("MOVE_ORDER") == "index", "MOVE_ORDER other than 'index' needs the tiers module (stage 8)");
+    // the movement phase in list order (forces.movement_order; the "tiered" MOVE_ORDER was retired untranslated
+    // 2026-12-03, INTEGRATION__RETIRED_SWITCHES.md)
     let mut act = forces::Activation::new(b, &order, forces::can_select_move);
     loop {
         let mut pick = |b: &mut Battle, c: &[UnitId]| -> UnitId {

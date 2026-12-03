@@ -160,8 +160,8 @@ def main(argv):
         # Options tab: a changed setting is accepted and used; a wrong kind, an unknown name and one the Lab sets itself are refused
         base = {"teams": [{"name": "Red", "bot": "gladiator", "units": [{"unit": "Atlas AS7-K.mtf"}]}, {"name": "Blue", "bot": "gladiator", "units": [{"unit": "Griffin GRF-1N.mtf"}]}],
                 "board": "16x17_Grassland_1.board", "battles": 1, "seed": 1, "threads": 1}
-        check("error" not in lab.api("estimate", {"setup": {**base, "options": {"POOL_CLUSTER_DAMAGE": True}}}), "an option is accepted", failures)
-        for name, opts in (("wrong kind", {"CHARGES": "yes"}), ("unknown", {"NO_SUCH_SETTING": 1}), ("Lab-owned", {"SEED": 3})):
+        check("error" not in lab.api("estimate", {"setup": {**base, "options": {"FLOATING_CRITICALS": False}}}), "an option is accepted", failures)
+        for name, opts in (("wrong kind", {"FIGHT_TO_THE_DEATH": "yes"}), ("unknown", {"NO_SUCH_SETTING": 1}), ("Lab-owned", {"SEED": 3})):
             check("error" in lab.api("estimate", {"setup": {**base, "options": opts}}), f"option refused: {name}", failures)
         check("units" in lab.api("list_units"), "the server still answers", failures)
     finally:

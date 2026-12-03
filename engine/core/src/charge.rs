@@ -49,10 +49,6 @@ pub fn to_hit(b: &Battle, attacker: UnitId, mode: &str, target: UnitId, a_xy: (i
         + crate::advanced_weapons::own_attack_modifier(a, true)
 }
 
-pub fn can_charge(b: &mut Battle, mover: UnitId, target: UnitId, target_has_moved: bool) -> bool {
-    ma::can_be_attacked(b, target, target_has_moved) && !b.units[target].prone && b.units[mover].hex.is_some()
-}
-
 /// The result of `declare`: Some(None) = cancelled (returns None in Python), "miss", or (tn, hit).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Declared {

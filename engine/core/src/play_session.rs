@@ -15,6 +15,7 @@
 //!
 //! Requests ("kind") and their answers:
 //!   `move_order` {candidates}            -> {"unit": id}
+//!   `fire_order` {candidates}            -> {"unit": id}  (which of the person's units declares fire next, Core p.56)
 //!   `stand_up` {tn, prone_turns}         -> {"stand": bool} (+ "plan": a movement answer after the stand; or, staying prone, "facing")
 //!   `boost` {systems}                    -> {"use": bool}  (MASC / supercharger this turn)
 //!   `movement` {options, attacks}        -> {"hex","facing","mode"} | {"stay": true} | {"attack": {"kind","target","hex","facing"}}
@@ -434,7 +435,7 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
             control.borrow_mut().on_mark(b, &info);
         }
     };
-    let screen = Screen { link, history: Some(history.clone()), sent_log: 0, first: true, plan: None, stand_plan: None, prone_facing: None, drop: None, eject: None, careful: None, boost_failed: Vec::new(), boost_rolled: None };
+    let screen = Screen { link, history: Some(history.clone()), sent_log: 0, first: true, plan: None, fire_plan: None, stand_plan: None, prone_facing: None, drop: None, eject: None, careful: None, boost_failed: Vec::new(), boost_rolled: None };
     let mut bots = HumanBots::new(screen, human);
     bots.timeline = control.clone();
     // a person's units are placed by the person when the deployment rules place units before turn 1 (walk-on units enter during movement)
@@ -677,6 +678,8 @@ struct Screen {
     /// a move the person planned while choosing the unit to move (`move_order`'s "plan"): the unit and the movement answer, used
     /// when that unit's movement question comes
     plan: Option<(UnitId, Value)>,
+    /// the target a person planned while choosing which unit declares fire (`fire_order`'s answer): answers that unit's target question at once
+    fire_plan: Option<(UnitId, Value)>,
     /// a move the person planned together with standing up (`stand_up`'s "plan", bug A2): used by that unit's movement question
     /// right after a successful stand; dropped if the stand fails (no movement question follows) or anything else moves first
     stand_plan: Option<(UnitId, Value)>,
@@ -781,7 +784,7 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
         .collect();
     // charges and death from above (Core pp.78-80): the stops next to an enemy that has moved (or cannot), with the numbers
     let mut attacks: Vec<(Value, Pick)> = Vec::new();
-    if entry_edge.is_none() && standup_mp.is_none() && !b.units[mover].prone && (b.cfg.b("CHARGES") || b.cfg.b("DFA")) {
+    if entry_edge.is_none() && standup_mp.is_none() && !b.units[mover].prone {
         let mut n2 = PathNotes::default();
         let index = crate::move_attacks::MoverIndex::new(b, mover, standup_mp, &mut n2);
         for t in crate::forces::enemies_of(b, mover) {
@@ -791,12 +794,10 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
             }
             let pose = crate::move_attacks::pose_of(b, t);
             let mut picks: Vec<Pick> = Vec::new();
-            if b.cfg.b("CHARGES") && !pose.prone {
+            if !pose.prone {
                 picks.extend(index.charge_states(b, &pose));
             }
-            if b.cfg.b("DFA") {
-                picks.extend(index.dfa_states(b, &pose));
-            }
+            picks.extend(index.dfa_states(b, &pose));
             for p in picks {
                 let (_, _, hit, tn, dmg, _side, _) = crate::move_attacks::values(b, mover, t, &pose, &p);
                 let self_dmg = if p.charge { crate::charge::attacker_damage(&b.units[t]) } else { crate::dfa::attacker_damage(&b.units[mover]) };
@@ -942,11 +943,13 @@ impl Screen {
         if let Some(a) = preset {
             match check(b, &a) {
                 Ok(t) => return t,
-                Err(e) => request["error"] = json!(format!("The move you planned is no longer possible ({}). Plan it again.", e)),
+                Err(e) => request["error"] = json!(format!("What you planned is no longer possible ({}). Plan it again.", e)),
             }
         }
         request["units"] = units_json(b, self.first);
         request["effects"] = crate::history::effects(b);
+        // the fire declared so far this phase, for the board's arrows (weapons and target numbers; never rolls or results)
+        request["declared"] = json!(b.fire_declared.iter().map(|(a, t, ws)| json!({"a": a, "t": t, "w": ws.iter().map(|(n, tn)| json!({"name": n, "tn": tn})).collect::<Vec<_>>()})).collect::<Vec<_>>());
         // while a saved game is played up to where it stopped nobody sees the requests: the log and the board wait for the first live one
         if self.link.live() {
             request["log"] = json!(new_log(b, &mut self.sent_log));
@@ -1547,6 +1550,49 @@ impl Controller for Screen {
         unit
     }
 
+    /// Which of the person's units declares fire at this selection (Core p.56, Declaration Order: the side whose turn it is picks ANY of its
+    /// units that has not declared, one at a time). Like `move_order`: the person looks at any candidate's fire screen (the same queries as the
+    /// target question, for the unit named in each) and makes a plan; NOTHING is declared until the answer comes, `{"unit", "target"}`, which
+    /// is the chosen unit and its plan's first target (the page's plan plays on from there, as it does after a target question).
+    fn fire_order(&mut self, b: &mut Battle, candidates: &[UnitId], _inner: &mut GladiatorBots) -> UnitId {
+        let cands: Vec<UnitId> = candidates.to_vec();
+        let enemies_of_unit = |b: &mut Battle, u: UnitId| -> Vec<UnitId> { crate::forces::enemies_of(b, u).into_iter().filter(|&e| b.units[e].hex.is_some() && !b.is_destroyed(e)).collect() };
+        // for each candidate what its target question would carry: the enemies it could fire at, and the spots its team has set
+        let mut fire = serde_json::Map::new();
+        for &u in &cands {
+            let list: Vec<Value> = enemies_of_unit(b, u).iter().map(|&e| json!({"id": e, "name": name(b, e), "distance": crate::forces::distance(b, u, e)})).collect();
+            let team = b.units[u].team.clone().unwrap_or_default();
+            fire.insert(u.to_string(), json!({"unit": u, "name": name(b, u), "enemies": list, "hexes": true, "spots": crate::spotting::spots_json(b, &team)}));
+        }
+        let req = json!({"kind": "fire_order", "candidates": cands, "fire": fire});
+        let (cs, cs2) = (cands.clone(), cands.clone());
+        let (unit, plan) = self.ask(
+            b,
+            req,
+            move |b, q| {
+                if !matches!(q["q"].as_str(), Some("preview") | Some("set") | Some("spotters") | Some("spot")) {
+                    return None;
+                }
+                let u = q["unit"].as_u64()? as usize;
+                if !cs.contains(&u) {
+                    return Some(json!({"error": "that unit is not waiting to declare fire"}));
+                }
+                let enemies = enemies_of_unit(b, u);
+                target_query(b, u, &enemies, q, None)
+            },
+            move |_, a| {
+                let u = a["unit"].as_u64().ok_or("which unit?")? as usize;
+                if !cs2.contains(&u) {
+                    return Err("that unit is not waiting to declare fire".to_string());
+                }
+                // the plan's first target (null: the unit holds fire); without one the unit's own target question follows
+                Ok((u, a.get("target").map(|_| a.clone())))
+            },
+        );
+        self.fire_plan = plan.map(|p| (unit, p));
+        unit
+    }
+
     fn stand_up(&mut self, b: &mut Battle, mover: UnitId) -> bool {
         let tn = b.with_piloting(mover, |b| {
             let m = &b.units[mover];
@@ -1724,6 +1770,8 @@ impl Controller for Screen {
 
     /// The target question: an enemy, or A HEX (P20, Daniel 2026-12-03: "You target the hex, and fire at it with weapons"; Core p.56).
     fn target_aim(&mut self, b: &mut Battle, attacker: UnitId, _inner: &mut GladiatorBots) -> Option<Aim> {
+        // a target planned while the unit was being chosen (fire_order's answer) answers this question at once, if it is still legal
+        let preset = self.fire_plan.take().filter(|(u, _)| *u == attacker).map(|(_, a)| a);
         let enemies: Vec<UnitId> = crate::forces::enemies_of(b, attacker).into_iter().filter(|&e| b.units[e].hex.is_some() && !b.is_destroyed(e)).collect();
         if enemies.is_empty() {
             return None;
@@ -1732,7 +1780,7 @@ impl Controller for Screen {
         let team = b.units[attacker].team.clone().unwrap_or_default();
         let req = json!({"kind": "target", "unit": attacker, "name": name(b, attacker), "enemies": list, "hexes": true, "spots": crate::spotting::spots_json(b, &team)});
         // the page may look at the weapons (their arcs and range bands) and the real to-hit numbers before it picks (Daniel, 2026-11-22)
-        self.ask(b, req, |b, q| target_query(b, attacker, &enemies, q, None), |b, a| match answer_aim(a) {
+        self.ask_with(b, req, preset, |b, q| target_query(b, attacker, &enemies, q, None), |b, a| match answer_aim(a) {
             None => Ok(None),
             Some(Aim::Unit(t)) if enemies.contains(&t) => Ok(Some(Aim::Unit(t))),
             Some(Aim::Unit(_)) => Err("that is not an enemy you can target".to_string()),

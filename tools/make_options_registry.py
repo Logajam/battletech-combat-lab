@@ -22,21 +22,27 @@ NOTES = os.path.join(ROOT, "engine", "defaults", "config_notes.json")
 OUT = os.path.join(ROOT, "engine", "lab", "web", "options.json")
 
 # set by the Lab's own pages, per team, or internal: never listed
-LEFT_OUT = {"MECHSIM_DIR", "DATA_DIR", "NUM_SIMULATIONS", "MAX_TURNS", "SEED", "WORKERS", "DEFAULT_BOARD_PATH", "STITCH_MAPS",
-            "STITCH_BOARDS", "STITCH_GRID_COLS", "STITCH_GRID_ROWS", "PROMPT_FOR_MAP", "DEPLOYMENT", "FORCES", "FORCE_DEFAULTS",
-            "MECH_RED_MTF", "MECH_BLUE_MTF", "MECH_RED_CONFIG", "MECH_BLUE_CONFIG", "MTF_FILETYPES", "BOT", "PILOTING",
-            "CLUSTER_HITS_TABLE", "CLUSTER_HITS_TABLE_COLUMNS", "_HERE"}
-TECHNICAL = ("VERBOSE", "MANUAL_ROLLS", "TIMING", "PROFILE_FUNCTIONS", "FASTCORE", "USE_FASTCORE", "WEAPONS_CACHE_VERIFY",
-             "FIRE_TABLE_VERIFY", "SAVE_STATE", "REPLAY", "STATS", "RENDER", "HEATMAP", "GENERATE_", "LETHALITY", "SAVE_RUN_STATS")
-RULES = {"CHARGES", "DFA", "CLUB_PICKUP", "POOL_CLUSTER_DAMAGE", "FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "PASSIVE_BUILDINGS", "NARC_HOMING_FOR_FORCE",
-         "AIMED_SHOT_LOCATION", "DOMINO_DODGE", "ESCALATING_CYCLE_ON_ODD_TURNS", "TSM_MIN_HEAT", "AMS_HEAT_LIMIT", "USE_TMM"}
-GLADIATOR = ("MOVEMENT_", "KILL_CURVE", "PERIL", "STACK", "TRIAGE", "MOVE_ORDER", "GLADIATOR_", "STUB_GLADIATOR_TARGET",
-             "FOE_CHOICE", "TARGET_HEAT_WORTH", "TASER_EFFECT_WORTH", "TSEMP_EFFECT_WORTH", "IMP_EFFECT_WORTH")
+LEFT_OUT = {"DATA_DIR", "NUM_SIMULATIONS", "MAX_TURNS", "SEED", "WORKERS", "DEFAULT_BOARD_PATH", "STITCH_MAPS",
+            "STITCH_BOARDS", "STITCH_GRID_COLS", "STITCH_GRID_ROWS", "DEPLOYMENT", "FORCES", "FORCE_DEFAULTS",
+            "MECH_RED_MTF", "MECH_BLUE_MTF", "MECH_RED_CONFIG", "MECH_BLUE_CONFIG", "BOT", "PILOTING"}
+# Not options, so never listed (Daniel, 2026-12-03): the bots' tuning ("Group 6. Agreed": only Princess's behavior sliders are
+# a player's choice) and the stubs ("hide the stubs. Just include them in the 'We need to make this better' list", backlog
+# Section 3 STUBS). They stay in engine/defaults/config.json as research knobs for `btsim --set` A/Bs.
+HIDDEN_FOLDERS = {"Gladiator", "Legate", "Hydra", "Placeholders (stubs)"}
+HIDDEN = {"PRINCESS_GROUP"}
+TECHNICAL = ("VERBOSE",)
+RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "PASSIVE_BUILDINGS", "NARC_HOMING_FOR_FORCE", "DOMINO_DODGE"}
+# Shown greyed out with an "only choice for now" tag (the engine reads them, but only one value works): setting -> why
+# (Daniel, 2026-12-03: passive buildings stay visible, greyed out, "since its not really a choice").
+LOCKED = {"PASSIVE_BUILDINGS": "The full building rules (entering, damage, collapse; Core pp.130-136) aren't built yet, so buildings are "
+                               "always passive terrain."}
+GLADIATOR = ("MOVEMENT_", "TRIAGE", "GLADIATOR_", "STUB_GLADIATOR_TARGET",
+             "TARGET_HEAT_WORTH", "TASER_EFFECT_WORTH", "TSEMP_EFFECT_WORTH", "IMP_EFFECT_WORTH")
 
 
 # Typed-in settings that take one of a few words (Daniel, 2026-11-20: "any options that want you to type in something ... should
 # be drop down menus"). Each list is what the Rust engine ACCEPTS today (read from its match arms / asserts, 2026-11-20): a word the
-# Python config knows but the engine rejects ("if_then", "tiered", "kill_curve") is left out, so the menu never offers a crash.
+# Python config knew but the engine never took ("if_then", "kill_curve") is left out, so the menu never offers a crash.
 # A setting listed here with one word has only one working value so far. [value, label] pairs; None value = JSON null.
 CHOICES = {
     "HOME_EDGE_CHOICE": [["random", "Random"], ["N", "North"], ["E", "East"], ["S", "South"], ["W", "West"]],
@@ -53,18 +59,10 @@ CHOICES = {
     "STUB_UNKNOWN_DAMAGE_TYPE": [["BALLISTIC", "Ballistic"], ["ENERGY", "Energy"], ["MISSILE", "Missile"], ["AREA_EFFECT", "Area effect"],
                                  ["PHYSICAL", "Physical"], ["REENGINEERED", "Reengineered"]],
     "STUB_VIBROBLADE": [["on", "On"], ["off", "Off"]],
-    "AIMED_SHOT_LOCATION": [[None, "None (no aimed shots)"], ["Head", "Head"], ["Center Torso", "Center Torso"], ["Left Torso", "Left Torso"],
-                            ["Right Torso", "Right Torso"], ["Left Arm", "Left Arm"], ["Right Arm", "Right Arm"], ["Left Leg", "Left Leg"],
-                            ["Right Leg", "Right Leg"]],
-    "FOE_CHOICE": [["nearest", "Nearest enemy"]],
     "GLADIATOR_FIRE_ORDER": [["big_guns_first", "Big guns first"], ["roster", "Roster order"]],
     "MOVEMENT_ASSUMED_ENEMY_SEARCH": [["short_list", "Short list"], ["grid", "Grid"]],
-    "MOVEMENT_GRID_SPIN": [["clockwise", "Clockwise"], ["counterclockwise", "Counter-clockwise"]],
     "MOVEMENT_LIFETIME_ATTACKER_MODE": [["Stand Still", "Stand still"], ["Walk", "Walk"], ["Run", "Run"], ["Jump", "Jump"]],
-    "MOVEMENT_OBJECTIVE": [["lifetime", "Lifetime"], ["ratio", "Ratio"]],
     "MOVEMENT_SEARCH": [["grid", "Short Grid"], ["short_list", "Short list"]],
-    "MOVE_ORDER": [["index", "List order"]],
-    "PERIL": [["off", "Off"]],
     "STUB_GLADIATOR_TARGET": [["princess_plan", "Princess's firing plan"], ["nearest", "Nearest"]],
     "LEGATE_FIRE_SPLIT": [["proportional", "Proportional"], ["none", "None"]],
 }
@@ -126,19 +124,15 @@ def main():
         kind = "bool" if isinstance(value, bool) else "int" if isinstance(value, int) else "number" if isinstance(value, float) else \
             "text" if isinstance(value, str) else "json"
         top, sub = folder(key)
+        if sub in HIDDEN_FOLDERS or key in HIDDEN:
+            continue
         text = OVERRIDES.get(key) or words.get(key, "")
         registry.append({"key": key, "label": humanise(key), "top": top, "folder": sub, "kind": kind, "default": value,
                          "short": short(text) if text else "", "text": text, "active": f'"{key}"' in src})
         if key in CHOICES:
             registry[-1]["choices"] = CHOICES[key]
-    # Hydra's switches are Rust constants (INTEGRATION__HYDRA.md; PROJECT_MAP Section 0 REVIEW QUEUE ab-ad), not settings the
-    # Lab can send yet: listed so the folder is there, greyed out
-    for key, text in (("HYDRA_MOVE_ORDER", "Which unit Hydra moves next: 'stake' orders by what each unit has riding on its move (off by default)."),
-                      ("HYDRA_WAITING", "Hydra holds a unit back while friends are coming (off by default)."),
-                      ("HYDRA_ATTENTION", "Hydra prices the damage it would draw elsewhere with the Exchange Oracle (off by default)."),
-                      ("HYDRA_LIFE_STRUCTURE_WEIGHT", "How much structure counts, against armor, in what a unit has left to lose.")):
-        registry.append({"key": key, "label": humanise(key), "top": "Bot features", "folder": "Hydra", "kind": "text", "default": None,
-                         "short": text, "text": text, "active": False})
+        if key in LOCKED:
+            registry[-1]["locked"] = LOCKED[key]
     order = {"Game setup": 0, "Bot features": 1}
     registry.sort(key=lambda r: (order[r["top"]], r["folder"], r["key"]))
     with open(OUT, "w", encoding="utf-8") as f:

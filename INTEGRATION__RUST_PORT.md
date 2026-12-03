@@ -152,7 +152,7 @@ and listing the functions never reached; add battles (or tiny scripted set-ups f
 the list is short and explained. A function the fixtures never reach is a function whose translation is
 unchecked - list those in this file.
 
-Also build `tools/port_diff.py <python trace> <rust trace>`: prints the FIRST line that differs - turn, phase,
+Also build `tools/port_diff.py <python trace> <rust trace>` (deleted 2026-12-03 with nothing left to compare: the Python is gone; in git history): prints the FIRST line that differs - turn, phase,
 unit, field, both values - and the last decision and dice call before it. This is the tool the translator lives in.
 
 **Done when:** fixtures recorded, the Python self-replay test passes on all of them, the coverage list is in this
@@ -324,7 +324,7 @@ the recorded one, carries on with the recorded one).
 
 DONE (session 23): Gladiator movement (`move_options.rs`, `move_eval.rs`, `move_select.rs`, `move_attacks.rs`) matches every recorded move decision in all 63 fixtures (`CHECK=move`). `gladiator_bots.rs` is a Rust-only Gladiator (no decisions.json): `BOTS=rust cargo test --release --test stage6_battles` plays every Gladiator-v-Gladiator duel from the dice tape alone and matches state, dice, log and stub warnings (movement-note numbers compared to their printed precision: a 1-ulp float difference in a 3.375 tie, per Daniel). Use `pyfmt::Fx` for every Python `{:.Nf}` (Rust rounds exact ties the other way). Notes: `reduced_options` reads each state's PSR count at the moment it is yielded (entering the board reaches states twice).
 DONE (session 23, later): Legate (`legate.rs`: plan, foe, extras, triage tiers, peril peak), Gladiator firing order and several-enemy targeting (`bot_targets.rs`), Princess modern (`princess_fire.rs` fire control + physical, `princess_modern.rs` ranker and group, `princess_memory.rs`, `princess.rs`, `princess_geometry.rs`) and Battle Value (`battle_value.rs`, checked on 45 units, `tests/bv_check.rs`). `BOTS=rust cargo test --release --test stage6_battles` plays ALL 63 fixture battles with no recorded decisions and matches the Python (214 s). Checks against decisions.json: `CHECK=legate,move,declaration,physical,princess`. Path tables are cached per ranking (`ranged_combat::path_to_cached`): without it a 12v12 Princess battle never finished.
-NOT STARTED: the v0.50.07 Princess (PRINCESS_VERSION '0.50.07'), MOVE_ORDER 'tiered', the research switches left off by default (peril blending, stack, herding, cohesion, team value/exchange, kill_curve targeting), `if_then` movement search; Stage 9: PcgDice, rayon batches, ENGINE switch, results/summary printing, statistical check, speed work.
+NOT STARTED: the v0.50.07 Princess (PRINCESS_VERSION '0.50.07'), MOVE_ORDER 'tiered', the research switches left off by default (peril blending, stack, herding, cohesion, team value/exchange, kill_curve targeting), `if_then` movement search; Stage 9: PcgDice, rayon batches, ENGINE switch, results/summary printing, statistical check, speed work. RETIRED 2026-12-03 (Daniel): those switches are gone, never to be translated as they were (`INTEGRATION__RETIRED_SWITCHES.md`).
 Princess: princess_fire; move: movement_selection + ranged_combat scoring (Gladiator), princess_modern / princess (Princess)),
 battle_value, peril, stack, herding, cohesion, tiers, future_damage; Stage 9 (PcgDice, rayon batches, ENGINE switch, results
 printing, statistical check, speed work, retiring `fastcore/`). Each bot decision is checked the same way: add a `check_*`

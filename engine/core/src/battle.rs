@@ -148,6 +148,9 @@ pub struct Battle {
     /// attack_resolution.rs: the units whose turn in this Ranged Attack Phase is over (fired or held fire); a person's spotting
     /// action (spotting.rs) reads it
     pub ranged_acted: Vec<UnitId>,
+    /// this Ranged Attack Phase's declarations so far, for the board's arrows: (attacker, target, [(weapon, target number)]). No rolls, no
+    /// results: those wait until every unit has declared. Cleared when the phase ends.
+    pub fire_declared: Vec<(UnitId, UnitId, Vec<(String, i64)>)>,
     /// minefields laid by thunder rounds (Core p.156); hex_munitions.rs
     pub minefields: Vec<crate::hex_munitions::Minefield>,
     /// hazards.py: labels whose magma crust broke this battle (put back at the next battle start)
@@ -256,6 +259,7 @@ impl Battle {
             hex_ignition: Vec::new(),
             hex_spots: Vec::new(),
             ranged_acted: Vec::new(),
+            fire_declared: Vec::new(),
             minefields: Vec::new(),
             broken_crust: Vec::new(),
             limbs_on_ground: IndexMap::default(),

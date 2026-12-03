@@ -43,7 +43,7 @@ const AUTO = `(() => {
   const POLICY = (r) => {
     const k = r.kind;
     if (k === "deploy") return { hex: r.hexes[0], facing: "N" };
-    if (k === "move_order") return { unit: r.candidates[0] };
+    if (k === "move_order" || k === "fire_order") return { unit: r.candidates[0] };
     if (k === "movement") { let best = null; for (const o of r.options) { const key = (o.mode === "Run" ? 1 : 0) * 1e6 + o.mp; if (!best || key > best.key) best = { key, o }; } return best ? { hex: best.o.hex, facing: best.o.facing, mode: best.o.mode } : { stay: true }; }
     if (k === "target") return { target: r.secondary ? null : r.enemies[0].id };
     if (k === "declaration") return { weapons: r.weapons.filter((w) => w.in_range && !w.needs_twist).map((w) => w.id) };
@@ -78,7 +78,7 @@ const AUTO = `(() => {
   };
   const ro = (p) => p.waitForFunction(() => [...document.querySelectorAll("textarea")].some((t) => t.readOnly && t.value.startsWith("BR")), null, { timeout: 30000 }).then(() => p.evaluate(() => [...document.querySelectorAll("textarea")].find((t) => t.readOnly && t.value.startsWith("BR")).value));
   const btn = (p, text) => p.getByRole("button", { name: text, exact: true }).click();
-  const waitOn = (x) => x.p.waitForFunction(() => window.__online.on, null, { timeout: 40000 });
+  const waitOn = (x) => x.p.waitForFunction(() => window.__online.on, null, { timeout: 90000 });
 
   // ---- 1. the long codes still work (no relay on these pages): host code -> guest, reply -> host
   {

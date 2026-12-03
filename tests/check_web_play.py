@@ -96,6 +96,8 @@ def desktop_game(port):
             ans = {"hex": r["hexes"][0], "facing": "N"}
         elif k == "move_order":
             ans = {"unit": r["candidates"][0]}
+        elif k == "fire_order":
+            ans = {"unit": r["candidates"][0]}
         elif k == "movement":
             best = max(r["options"], key=lambda o: (o["mode"] == "Run", o["mp"]), default=None)
             ans = {"stay": True} if best is None else {"hex": best["hex"], "facing": best["facing"], "mode": best["mode"]}
@@ -125,7 +127,7 @@ const SETUP = JSON.parse(require('fs').readFileSync(setupFile, 'utf8'));
 const POLICY = (r) => {
   const k = r.kind;
   if (k === "deploy") return { hex: r.hexes[0], facing: "N" };
-  if (k === "move_order") return { unit: r.candidates[0] };
+  if (k === "move_order" || k === "fire_order") return { unit: r.candidates[0] };
   if (k === "movement") {
     let best = null;
     for (const o of r.options) { const key = (o.mode === "Run" ? 1 : 0) * 1e6 + o.mp; if (!best || key > best.key) best = { key, o }; }   // the first of equals, as Python's max
@@ -201,7 +203,7 @@ const POLICY = (r) => {
     kinds.add(st.kind);
     // situational awareness (Daniel's session 35 work order): the turn line's count of units to move, the done mark, attack lines, Jump on the MP display
     await page.waitForTimeout(450);   // the board is drawn a moment after the question arrives (the log is released, the unit's reach asked for)
-    const aw = await page.evaluate(() => ({ title: /to move: /.test(document.getElementById('phase').innerText), moved: !!document.querySelector('#strip .fchip.done'), atk: document.querySelectorAll('#map [data-atk]').length > 0, fired: (window.__bm.shown || []).some((l) => /^\s{4}.+?: needs \d+/.test(l)), jump: /Jump/.test((document.querySelector('.mpw .hint') || {}).textContent || "") }));
+    const aw = await page.evaluate(() => ({ title: /to move: /.test(document.getElementById('phase').innerText), moved: !!document.querySelector('#strip .fchip.done'), atk: ['movement', 'move_order', 'stand_up', 'boost', 'jump_boost'].includes(window.__bm.req && window.__bm.req.kind) && document.querySelectorAll('#map [data-atk]').length > 0,   /* only a Movement Phase question counts: the lines are right after the shooting */ fired: (window.__bm.shown || []).some((l) => /^\s{4}.+?: needs \d+/.test(l)), jump: /Jump/.test((document.querySelector('.mpw .hint') || {}).textContent || "") }));
     out.aware = out.aware || {}; for (const k of Object.keys(aw)) out.aware[k] = out.aware[k] || aw[k];
     // the combat report opens by itself once the firing phase is over; it is on top of every screen and button until closed
     if (!out.pop && await page.evaluate(() => document.getElementById('report').style.display === 'block')) {
@@ -215,6 +217,7 @@ const POLICY = (r) => {
       await tapAt('[data-act="standup"]'); out.stand = await page.evaluate(() => ({ on: __bm.standOn, label: document.querySelector('.commit .lab').textContent }));
       await hold();
     }
+    else if (st.kind === 'fire_order') { out.fireorder = await page.locator('[data-act="fireorder"]').count(); await tapAt('[data-act="fireorder"]'); }   // P21 (b): one button for each unit still to declare
     else if (st.kind === 'boost') await tapAt('[data-act="boost"][data-v="0"]');
     else if (st.kind === 'jump_boost') await tapAt('[data-act="jump-boost"][data-v="0"]');
     else if (st.kind === 'movement' || st.kind === 'move_order') {
@@ -309,7 +312,7 @@ const POLICY = (r) => {
     await page.waitForFunction((s) => !window.__bm.req || window.__bm.seq !== s || window.__bm.over, st.seq, { timeout: 120000 }).catch(() => { errors.push("the page stayed on a " + st.kind + " question"); });
   }
   out.steps = kinds.size; out.lastKind = await page.evaluate(() => ({ kind: window.__bm.req && window.__bm.req.kind, seq: window.__bm.seq, over: window.__bm.over, phase: document.getElementById('phase').innerText }));
-  out.page = { lastKind: out.lastKind, aware: out.aware, pop: out.pop, leak: out.leak, over, kinds: [...kinds], arrow: out.arrow, panel: out.panel, way: out.way, target: out.target, tapIgnored: out.tapIgnored, stand: out.stand, phys: out.phys };
+  out.page = { lastKind: out.lastKind, aware: out.aware, pop: out.pop, leak: out.leak, over, kinds: [...kinds], arrow: out.arrow, panel: out.panel, way: out.way, target: out.target, tapIgnored: out.tapIgnored, stand: out.stand, phys: out.phys, fireorder: out.fireorder };
   // ---- 5: a Fire! plan never answers a LATER question by itself (Daniel's bugs B10 / B15, 2026-11-22: "skip TAG ended my firing
   // phase"). One Raven (it carries TAG) against one Atlas: each turn the real "Skip TAG" button, then a weapon and the real Fire!
   // button. With one enemy the engine never asks "another target?", so the old page kept the plan and answered the Raven's NEXT
@@ -351,7 +354,7 @@ const POLICY = (r) => {
     }
     else await page.evaluate(() => { window.__tap = true; const r = __bm.req, k = r.kind;
       if (k === "deploy") send({ hex: r.hexes[0], facing: "N" });
-      else if (k === "move_order") send({ unit: r.candidates[0] });
+      else if (k === "move_order" || k === "fire_order") send({ unit: r.candidates[0] });
       else if (k === "movement") {   // close in on the Atlas (the Raven's own guns reach 9 hexes)
         const foe = __bm.units.find((u) => u.team !== __bm.myTeam && u.hex && !u.destroyed);
         const o = r.options.slice().sort((a, b) => (foe ? dist(a.hex, foe.hex) - dist(b.hex, foe.hex) : 0) || b.mp - a.mp)[0];

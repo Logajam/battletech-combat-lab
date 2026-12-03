@@ -228,7 +228,7 @@ pub fn choose_foe(b: &mut Battle, mover: UnitId) -> Option<UnitId> {
     if foes.len() == 1 {
         return Some(foes[0]);
     }
-    assert!(b.cfg.s("FOE_CHOICE") == "nearest", "Unknown FOE_CHOICE");
+    // the nearest foe (the FOE_CHOICE setting, which had only this value, was built in 2026-12-03)
     let mut best: Option<(i64, usize, UnitId)> = None;
     for (i, f) in foes.iter().enumerate() {
         if let Some(d) = distance(b, mover, *f) {

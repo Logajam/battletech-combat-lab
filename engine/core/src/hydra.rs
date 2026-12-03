@@ -670,12 +670,8 @@ fn indirect_exchange(b: &mut Battle, mover: UnitId, enemy: UnitId, prepared: &[O
 // Javelin charging it off the map; a 'Mech displaced off the battlefield is destroyed, Core p.113)
 // =============================================================================================================
 /// An enemy that has not moved yet and could still charge or jump on this unit: (unit, where, running MP, jumping MP,
-/// piloting). A charge needs the CHARGES setting, a death from above the DFA setting.
+/// piloting).
 fn would_be_chargers(b: &mut Battle, enemies: &[UnitId]) -> Vec<(UnitId, (i64, i64), i64, i64, i64)> {
-    let (charges, dfas) = (b.cfg.b("CHARGES"), b.cfg.b("DFA"));
-    if !(charges || dfas) {
-        return Vec::new();
-    }
     let alive: Vec<UnitId> = enemies.iter().copied().filter(|e| !b.is_destroyed(*e)).collect();
     alive
         .into_iter()
@@ -685,8 +681,8 @@ fn would_be_chargers(b: &mut Battle, enemies: &[UnitId]) -> Vec<(UnitId, (i64, i
         })
         .map(|e| {
             let m = &b.units[e];
-            let run = if charges { crate::mech_state::compute_running_mp(m).max(0) } else { -1 };
-            let jump = if dfas { crate::mech_state::compute_jump_mp(m).max(0) } else { 0 };
+            let run = crate::mech_state::compute_running_mp(m).max(0);
+            let jump = crate::mech_state::compute_jump_mp(m).max(0);
             (e, xy(b, e).unwrap(), run, jump, m.piloting)
         })
         .collect()
@@ -1014,9 +1010,6 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
 /// (d0 + gain) / (r0 + cost + risk), with the target's line replaced by the attack's exchange.
 #[allow(clippy::too_many_arguments)]
 fn movement_attack(b: &mut Battle, mover: UnitId, me: &mut Side, standup_mp: Option<i64>, tables: &[(UnitId, f64, f64, Vec<(f64, f64)>)], my_price: f64, my_exp: &[f64; 4], d0: f64, r0: f64) -> Option<(f64, Pick, String)> {
-    if !(b.cfg.b("CHARGES") || b.cfg.b("DFA")) {
-        return None;
-    }
     let targets: Vec<UnitId> = tables.iter().map(|t| t.0).filter(|e| {
         let moved = b.units[*e].moved_this_turn;
         crate::move_attacks::can_be_attacked(b, *e, moved)

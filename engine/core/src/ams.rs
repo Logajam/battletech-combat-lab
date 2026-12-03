@@ -10,6 +10,11 @@ use crate::equipment::ItemId;
 use crate::fire_modes::{self, ShotPlan};
 use crate::mech_state::{all_crew_unconscious, compute_heat_dissipation, Mech};
 use crate::weapon_rules;
+
+/// A bot's AMS engages the incoming missile hits it can unless that would leave its projected end-of-turn heat above
+/// max(its max_heat, this). 13 = the last heat level with no shutdown roll (Core p.104); matters mostly for laser AMS. Bot
+/// setup, not a rule choice (Daniel, 2026-12-03); until then the setting AMS_HEAT_LIMIT.
+pub const AMS_HEAT_LIMIT: i64 = 13;
 use crate::{arcs, hex_geometry};
 
 pub const CLUSTER_MODIFIER: i64 = -4;
@@ -85,12 +90,6 @@ pub fn engagement_capacity(m: &Mech, ams_list: &[ItemId]) -> i64 {
     total as i64
 }
 
-/// E[damage | hit] when an AMS engages the attack.
-pub fn expected_damage_engaged(b: &mut Battle, u: UnitId, w: ItemId, plan: Option<&ShotPlan>) -> f64 {
-    let p = plan.cloned().unwrap_or_else(ShotPlan::plain);
-    fire_modes::expected_hit(b, u, w, &p, true)
-}
-
 /// Expected damage an engagement takes off one hit of `weapon`.
 pub fn damage_prevented(b: &mut Battle, u: UnitId, w: ItemId, plan: Option<&ShotPlan>) -> f64 {
     let p = plan.cloned().unwrap_or_else(ShotPlan::plain);
@@ -151,7 +150,7 @@ fn do_engage(b: &mut Battle, defender: UnitId, attacker: UnitId, attacks: &mut [
         }
         return;
     }
-    let limit = b.units[defender].max_heat.max(b.cfg.i("AMS_HEAT_LIMIT"));
+    let limit = b.units[defender].max_heat.max(AMS_HEAT_LIMIT);
     // engagements spent so far this phase, shared by every attacker on this defender (the phase sets ams_used)
     let mut used: HashMap<ItemId, i64> = match &b.units[defender].ams_used {
         Some(serde_json::Value::Object(o)) => o.iter().map(|(k, v)| (k.parse().unwrap(), v.as_i64().unwrap())).collect(),

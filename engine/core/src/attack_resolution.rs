@@ -16,7 +16,7 @@ use crate::fire_modes::{self, Planner, ShotPlan, TnAdjust};
 use crate::hazards;
 use crate::hex_geometry;
 use crate::hit_location::resolve_hit_location;
-use crate::los::{hex_distance, mech_height, trace_los_path, Height, LOSResult, LOSTrace};
+use crate::los::{hex_distance, mech_height, trace_los_path, Height, LOSResult};
 use crate::mech_state::*;
 use crate::physical_gear as gear;
 use crate::pyfmt::Num;
@@ -122,9 +122,14 @@ pub fn standing() -> Height {
     mech_height(false, false)
 }
 
+/// Where a bot aims its shots at an immobile target (Core p.70): the attacker's choice, so a bot decision (PROJECT_MAP
+/// Section 6). Center Torso; until 2026-12-03 the setting AIMED_SHOT_LOCATION (Daniel: aimed shots are just the rule, not an
+/// option). None = no aimed shots is no longer offered.
+pub const AIMED_SHOT_LOCATION: &str = "Center Torso";
+
 /// Where aimed shots at `target` go this phase (p.70), or None.
 pub fn aimed_shot_location(b: &Battle, target: UnitId, partial_cover: bool) -> Option<String> {
-    let loc = b.cfg.get("AIMED_SHOT_LOCATION").as_str()?.to_string();
+    let loc = AIMED_SHOT_LOCATION.to_string();
     let t = &b.units[target];
     if !is_immobile(t) || !t.locations.contains_key(&loc) {
         return None;
@@ -725,7 +730,7 @@ pub fn tac_check(b: &mut Battle, target: UnitId, loc: &str, damage_type: DamageT
 }
 
 /// One hit of an ordinary attack: a flat hit, or a Cluster Hits Table roll and one hit per damage group.
-pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &DeclaredAttack, pool: &mut Option<Pool>) {
+pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &DeclaredAttack) {
     let w = attack.weapon;
     let wname = b.units[attacker].items[w].name.clone();
     let tname = b.units[target].side_name.clone().unwrap_or_default();
@@ -876,26 +881,7 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
         return;
     }
     let size = fire_modes::grouping(b, attacker, w, &plan);
-    if let Some(p) = pool {
-        p.add((size, dtype, side.clone(), attack.cover), wname.clone(), total);
-        return;
-    }
     apply_groups(b, target, total, size, dtype, &side, attack.cover, "");
-}
-
-/// The optional pooled-cluster-damage rule: (size, damage type, side, cover) -> [(weapon name, damage)], insertion order.
-#[derive(Default)]
-pub struct Pool {
-    pub entries: Vec<((i64, DamageType, String, Cover), Vec<(String, i64)>)>,
-}
-
-impl Pool {
-    fn add(&mut self, key: (i64, DamageType, String, Cover), name: String, total: i64) {
-        match self.entries.iter_mut().find(|(k, _)| *k == key) {
-            Some((_, v)) => v.push((name, total)),
-            None => self.entries.push((key, vec![(name, total)])),
-        }
-    }
 }
 
 /// A nail / rivet gun hit (MegaMek's rule): 1D6 to a location with no armor left.
@@ -1125,9 +1111,6 @@ fn resolve_aimed_hit(b: &mut Battle, attacker: UnitId, target: UnitId, weapon: I
     let d = protected(b, target, &aimed, damage, side, hc);
     apply_damage(b, target, &aimed, Num::I(d), if side == "rear" { "rear_armor" } else { "armor" }, dtype);
 }
-
-#[allow(dead_code)]
-fn _unused(_: &LOSTrace, _: &LOSResult) {}
 
 // =============================================================================================================
 // Declaration
@@ -1397,7 +1380,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     } else if let Some(loc) = person_aim(b, attacker, target, cover > 0) {
         // a person's own aimed shot (Section 14 I7)
         aim = Some(loc);
-    } else if is_immobile(&b.units[target]) && b.cfg.get("AIMED_SHOT_LOCATION").as_str().is_some() {
+    } else if is_immobile(&b.units[target]) {
         aim = aimed_shot_location(b, target, cover > 0);
     }
     let mut adjust = with_range_adjuster(tn_adjuster(b, attacker, target, aim.as_deref(), cover), &b.units[attacker], a_water);
@@ -1809,6 +1792,10 @@ pub trait RangedBot {
     fn declare_first(&self, _b: &Battle) -> Option<UnitId> {
         None
     }
+    /// A person's fire selection (Core p.56): see `BotSet::fire_slot`. Default: the slot's own unit.
+    fn fire_slot(&mut self, _b: &mut Battle, slot: UnitId, _tail: &[UnitId]) -> UnitId {
+        slot
+    }
     /// The one enemy a unit fires at (None: nothing to shoot), picked as each unit's turn comes.
     fn target_of(&mut self, b: &mut Battle, attacker: UnitId) -> Option<UnitId>;
     fn choose(&mut self, b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId, target: UnitId) -> DeclChoice;
@@ -1902,7 +1889,18 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         }
     }
     let mut pairs: Vec<(UnitId, UnitId)> = Vec::new();
-    for attacker in first_of(order, bot.declare_first(b)) {
+    // The declaration order is the phase's own (loser of initiative first, sides alternating: forces::fire_order); a person's side may put
+    // ANY of its units that has not declared at each of its slots (Core p.56), so each slot asks `fire_slot` as its turn comes.
+    let mut seq = first_of(order, bot.declare_first(b));
+    let mut next = 0;
+    while next < seq.len() {
+        let pick = bot.fire_slot(b, seq[next], &seq[next..]);
+        if pick != seq[next] {
+            let j = seq[next..].iter().position(|x| *x == pick).expect("fire_slot must name a unit still to declare") + next;
+            seq.swap(next, j);
+        }
+        let attacker = seq[next];
+        next += 1;
         // the primary target: a unit, or a hex (a person's; hex_attack.rs)
         let Some(aim) = bot.aim_of(b, attacker) else {
             b.ranged_acted.push(attacker);
@@ -1962,6 +1960,17 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         let fired = !rep.attacks_list.is_empty() || !hex_weapons.is_empty();
         let mut firing: Vec<ItemId> = rep.attacks_list.iter().map(|a| a.weapon).collect();
         firing.extend(hex_weapons);
+        // what this unit declared, for the board's arrows: weapons and target numbers only (the rolls and results come after every declaration)
+        let mut targets: Vec<UnitId> = Vec::new();
+        for a in &rep.attacks_list {
+            if !targets.contains(&a.target) {
+                targets.push(a.target);
+            }
+        }
+        for t in targets {
+            let ws: Vec<(String, i64)> = rep.attacks_list.iter().filter(|a| a.target == t).map(|a| (b.units[attacker].items[a.weapon].name.clone(), a.tn)).collect();
+            b.fire_declared.push((attacker, t, ws));
+        }
         reports[idx(attacker)] = rep;
         crate::clubs::maybe_pick_up(b, attacker, fired);
         let can_act = !(b.is_destroyed(attacker) || b.units[attacker].shutdown || all_crew_unconscious(&b.units[attacker]));
@@ -2003,7 +2012,6 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
     }
     for &(attacker, target) in &pairs {
         let hp_before = total_hp(&b.units[target]);
-        let mut pool: Option<Pool> = if b.cfg.b("POOL_CLUSTER_DAMAGE") { Some(Pool::default()) } else { None };
         let attacks: Vec<DeclaredAttack> = reports[idx(attacker)].attacks_list.iter().filter(|a| a.target == target).cloned().collect();
         for attack in &attacks {
             let w = attack.weapon;
@@ -2035,7 +2043,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
                 // the autocannon's size
                 let ap = attack.fire.as_ref().is_some_and(|f| f.munition() == "ap");
                 let before: Vec<(String, f64, f64)> = if ap { armor_and_structure(&b.units[target]) } else { Vec::new() };
-                resolve_one_attack(b, attacker, target, attack, &mut pool);
+                resolve_one_attack(b, attacker, target, attack);
                 if ap && !b.is_destroyed(target) {
                     let after = armor_and_structure(&b.units[target]);
                     let structure_hit = before.iter().zip(after.iter()).any(|(x, y)| y.2 < x.2);
@@ -2071,18 +2079,6 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
             if ws[4] != turn_now as f64 { ws[3] += 1.0; ws[4] = turn_now as f64; }
             if !dead0 && b.is_destroyed(target) { b.tally.kills[attacker] += 1; }
         }
-        if let Some(p) = pool {
-            for ((size, dtype, side, cover), parts) in p.entries {
-                let total: i64 = parts.iter().map(|(_, d)| *d).sum();
-                if parts.len() > 1 {
-                    let list: Vec<String> = parts.iter().map(|(n, d)| format!("{} {}", n, d)).collect();
-                    b.log(format!("    Cluster damage pooled ({}-point groupings): {} = {}.", size, list.join(" + "), total));
-                } else {
-                    b.log(format!("    {}: {} damage in {}-point groupings.", parts[0].0, total, size));
-                }
-                apply_groups(b, target, total, size, dtype, &side, cover, "");
-            }
-        }
         b.event_actor(None);
         let dealt = hp_before - total_hp(&b.units[target]);
         reports[idx(attacker)].damage_dealt += match dealt {
@@ -2115,6 +2111,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
     // see them (split fire's primaries would make its dry runs secondary attacks)
     b.split_fire.clear();
     b.indirect_pairs.clear();
+    b.fire_declared.clear();
     reports
 }
 

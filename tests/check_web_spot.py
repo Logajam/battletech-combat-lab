@@ -34,11 +34,12 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   await page.goto(`http://127.0.0.1:${PORT}/play.html?game=${GAME}&colours=${encodeURIComponent(COLOURS)}`);
   const hold = async () => { const bb = await page.locator('[data-act="commit"]').first().boundingBox(); await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up(); };
   const kind = () => page.evaluate(() => window.__bm.req && window.__bm.req.kind);
-  let found = null, sawSpotQ = false;
+  let found = null, sawSpotQ = false, foSeen = 0;
   for (let i = 0; i < 160 && !found; i++) {
     await page.waitForFunction(() => window.__bm && (window.__bm.req || window.__bm.over), null, { timeout: 60000 });
     if (await page.evaluate(() => !!window.__bm.over)) break;
     const k = await kind();
+    foSeen = Math.max(foSeen, await page.evaluate(() => (S.fo && S.fo.candidates.length) || 0));
     if (k === 'spot') sawSpotQ = true;
     if (k === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForSelector('[data-act="commit"]:not([disabled])'); await hold(); await page.waitForTimeout(300); continue; }
     if (k === 'movement' || k === 'move_order') {
@@ -65,6 +66,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     if (k === 'end_phase') { await page.evaluate(() => send({})); await page.waitForTimeout(300); continue; }
     await page.waitForTimeout(300);
   }
+  ok(foSeen >= 2, 'P21 (b): a person with several units picks who declares fire next from the target screen itself (candidates seen: ' + foSeen + ')');
   ok(!sawSpotQ, 'no spotting question: spotting is an action of the target step');
   ok(!!found, 'a target that the unit firing now could spot for a friend: ' + JSON.stringify(found && { t: found.t, c: found.c.map((c) => c.name + ' for ' + c.users.join('/')) }));
   if (found) {
@@ -117,7 +119,10 @@ def main():
             print("FAIL: play_start:", r["error"]); return 1
         d = tempfile.mkdtemp(); js = os.path.join(d, "spot.js"); open(js, "w").write(NODE)
         env = dict(os.environ, NODE_PATH=subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip())
-        p = subprocess.run(["node", js, str(port), str(r["game"]), json.dumps(r["colours"])], capture_output=True, text=True, env=env, timeout=240)
+        try:
+            p = subprocess.run(["node", js, str(port), str(r["game"]), json.dumps(r["colours"])], capture_output=True, text=True, env=env, timeout=240)
+        except subprocess.TimeoutExpired as e:
+            print((e.stdout or b'').decode()[-30000:]); return 1
         print(p.stdout.strip()); print(p.stderr.strip()[-600:])
         return 0 if p.returncode == 0 and "FAIL" not in p.stdout else 1
     finally:
