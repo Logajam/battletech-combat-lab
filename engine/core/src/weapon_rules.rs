@@ -6,7 +6,7 @@ use crate::pyfmt::Num;
 pub const DEFAULT_GROUPING: i64 = 5;
 const GROUPING_BY_FAMILY: [(&str, i64); 7] = [("ATM", 6), ("SRM", 2), ("LRM", 5), ("SRT", 2), ("LRT", 5), ("MRM", 5), ("MORTAR", 2)];
 
-fn norm(name: &str) -> String {
+pub fn norm(name: &str) -> String {
     name.replace([' ', '-'], "").to_uppercase()
 }
 

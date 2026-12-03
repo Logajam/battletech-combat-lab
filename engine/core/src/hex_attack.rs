@@ -192,12 +192,12 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
             spotter = Some(sp.spotter);
             only = Some(crate::spotting::indirect_capable(b, attacker));
         } else {
-            let mortars = crate::advanced_weapons::indirect_weapons(b, attacker);
-            if mortars.is_empty() {
+            let capable = crate::advanced_weapons::indirect_weapons(b, attacker);
+            if capable.is_empty() {
                 return Err(format!("no line of sight to hex {} and no friendly unit spots it", hex));
             }
             los_modifier = 0;
-            only = Some(mortars);
+            only = Some(capable);
         }
     }
     let Some((cond_mod, mut unavailable, mut cond_note)) = ar::firing_conditions(b, attacker) else {
@@ -299,18 +299,29 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
     })
 }
 
+/// An Arrow IV / Thumper / Sniper plain round at 18+ hexes is the DISTANT shot (p.182: announced now, lands next turn; with no line of sight it still needs a spotter);
+/// every other round is as it was.
+pub fn effective_round(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound) -> HexRound {
+    if r.munition == "standard" && r.plan.kind == "artillery" && ctx.distance >= crate::artillery::DISTANT_MIN && wp::is_arrow(b, ctx.attacker, w) {
+        return HexRound { munition: r.munition.clone(), kind: r.kind.clone(), plan: ShotPlan::with_kind("distant") };
+    }
+    r.clone()
+}
+
 /// The number `w` is rolled against with `round` at the hex, or why it cannot fire there (range; not its arcs, which the twist decides).
 pub fn weapon_tn(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound) -> Result<i64, String> {
     let a = ctx.attacker;
     if ctx.unavailable.contains(&w) {
         return Err("not available".into());
     }
+    let round = &effective_round(b, ctx, w, round);
     let plan = &round.plan;
     let arrow = wp::is_arrow(b, a, w);
     if arrow {
-        // pp.182: Gunnery + 4 (in plan.tn) + indirect modifiers; no range, target movement or immobile modifier. 7-17 hexes here.
+        // pp.182: Gunnery + 4 (in plan.tn) + indirect modifiers; no range, target movement or immobile modifier. 7-17 hexes here;
+        // a plain round at 18+ is the distant shot (effective_round), which has no upper limit.
         let (lo, hi) = wp::ARROW_RANGE;
-        if !(lo..=hi).contains(&ctx.distance) {
+        if plan.kind != "distant" && !(lo..=hi).contains(&ctx.distance) {
             return Err(format!("an artillery shot at a hex here is {}-{} hexes", lo, hi));
         }
         return Ok(ctx.pre_tn + plan.tn());
@@ -461,6 +472,7 @@ pub fn fire(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut SideR
             continue;
         }
         let Some(r) = chosen_round(b, attacker, w) else { continue };
+        let r = effective_round(b, ctx, w, &r);
         if let Ok(tn) = weapon_tn(b, ctx, w, &r) {
             shots.push((w, r, tn));
         }
@@ -513,6 +525,13 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64) {
     let needs_ammo = b.units[attacker].items[w].needs_ammo.unwrap_or(false) || b.units[attacker].items[w].one_shot.unwrap_or(false);
     let note = if needs_ammo { crate::ammo::take(b, attacker, w, Some(&r.munition), if r.kind.is_empty() { None } else { Some(r.kind.as_str()) }).0 } else { String::new() };
     let round = if r.munition == "standard" { String::new() } else { format!(" ({} round)", r.munition) };
+    if r.plan.kind == "distant" {
+        // p.182: announced now (ammunition and heat spent this turn), rolled and landed next turn
+        let dmg = wp::arrow_damage(b, attacker, w);
+        let splash = wp::splash(b, attacker, w);
+        crate::artillery::announce_at(b, attacker, w, ctx.t_hex, tn, dmg, splash);
+        return;
+    }
     let roll = b.roll_2d6();
     let hit = roll >= tn;
     b.log(format!(

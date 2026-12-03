@@ -10,7 +10,7 @@ const dmgText = (w) => (w.damage ? w.damage : w.rack ? w.rack + " msl" : "-");
 function weaponsTab(u) {
   const list = S.wlist[u.id] || [];
   if (!list.length) return '<div class="msg">No weapons listed.</div>';
-  return `<table class="wt"><tr><th>Weapon</th><th>Loc</th><th>Dmg</th><th>Heat</th><th title="minimum / short / medium / long">Min/S/M/L</th></tr>${list.map((w) => `<tr><td>${esc(w.name)}${w.rear ? " (rear)" : ""}${w.ammo && w.ammo.length ? `<div class="msg">${ammoText(w)}</div>` : ""}</td><td>${esc([].concat(w.loc || []).map((l) => LOCAB[l] || l).join("/"))}</td><td>${esc(dmgText(w))}</td><td>${w.heat ?? ""}</td><td>${rangeText(w.ranges)}</td></tr>`).join("")}</table>${u.team === S.myTeam ? '<div class="msg">Modes and ammunition: long press a weapon in the Weapon Attack Phase.</div>' : '<div class="msg">An enemy unit: read only.</div>'}`;
+  return `<table class="wt"><tr><th>Weapon</th><th>Loc</th><th>Dmg</th><th>Heat</th><th title="minimum / short / medium / long">Min/S/M/L</th></tr>${list.map((w) => `<tr><td>${esc(w.name)}${w.rear ? " (rear)" : ""}${w.ammo && w.ammo.length ? `<div class="msg">${ammoText(w)}</div>` : ""}${w.note ? `<div class="msg">${esc(w.note)}</div>` : ""}</td><td>${esc([].concat(w.loc || []).map((l) => LOCAB[l] || l).join("/"))}</td><td>${esc(dmgText(w))}</td><td>${w.heat ?? ""}</td><td>${rangeText(w.ranges)}</td></tr>`).join("")}</table>${u.team === S.myTeam ? '<div class="msg">Modes and ammunition: long press a weapon in the Weapon Attack Phase.</div>' : '<div class="msg">An enemy unit: read only.</div>'}`;
 }
 // the armour silhouette: each location a box of pips, armour outside (white), structure inside (grey); lost points are red from the outside in
 function armorTab(u) {
@@ -153,6 +153,7 @@ function act(t, kind, info = {}) {
     case "jump-boost": send({ use: d.v === "1" }); return;
     case "spot": ask(""); spotToggle(d.t == null || d.t === "" ? null : isHexKey(d.t) ? d.t : +d.t); return;
     case "spot-ok": ask(""); return;
+    case "tagaim": { const c = tagCand(); if (c) { const to = S.tag.aim === "hex" ? "mech" : "hex"; if ((to === "hex" ? c.tn_hex : c.tn_mech) != null) { S.tag.aim = to; chrome(); redraw(); } } return; }
     case "tag": send(d.id === "" ? { target: null } : { target: +d.id, aim: d.aim }); return;
     case "eject-go": $("card").style.display = "none"; if (S.req && S.req.kind === "movement") send({ eject: true }); return;
     case "end-go": send({}); return;
@@ -165,6 +166,8 @@ function act(t, kind, info = {}) {
     case "aim-w": D.aimFor = D.aimFor ? null : +d.id; redraw(); return;
     case "strike": { const lv = D.strike % 3; dropAlphaSecondaries(); strikePick(lv === 2 ? 1 : lv); if (lv === 2) alphaTwist(); D.strike++; afterAssign(); if (lv === 2 && S.fire) alphaSecondaries(); return; }
     // the equipment switches
+    case "flush": { const u = activeUnit(); if (!u) return; const e = eq(u), pods = (e.coolant || {}).pods, on = pods ? e.coolant.mode === "now" : !!(e.radical || {}).on;
+      const sw = {}; if (pods) sw.coolant = on ? "auto" : "now"; if ((e.radical || {}).has) sw.radical = !on; setSwitch(sw, u.id).then(() => chrome()); return; }
     case "sw-cool": setSwitch({ coolant: d.v }, d.u != null ? +d.u : undefined); return;
     case "sw-rad": setSwitch({ radical: d.v === "1" }, d.u != null ? +d.u : undefined); return;
     case "sw-boost": setSwitch({ boost: d.v === "1" }); return;
@@ -243,6 +246,7 @@ function stepStrip(team, dir) {
 function chipTap(id) {
   const u = unit(id); if (!u) return;
   if (S.fire && S.req.enemies.some((e) => e.id === id)) { UI.cyc = null; UI.pickHex = null; setTcur(id); return; }
+  if (S.req && S.req.kind === "tag" && S.tag && tagPick(id)) return;
   if (S.req && S.req.kind === "physical" && physSetTarget(id)) { redraw(); return; }
   if (S.req && S.req.kind === "move_order" && S.cands.includes(id)) { UI.last = { kind: "unit", id }; selectMover(id); return; }
   if (S.req && S.req.fo && S.req.candidates.includes(id) && id !== S.req.unit) { foSelect(id); return; }   // fire order: a tap on a unit still to declare selects it, its plan starts empty
@@ -279,6 +283,7 @@ function optAct(d) {
 function warnText() { const k = phaseKey(); if (k === "fire") return `the plan ends the turn at heat ${fireHeatParts().end}, above the limit ${heatLimit(activeUnit())}`; if (S.attackSel) return "a charge or death from above cannot be taken back"; const o = S.dest ? optNow() : null; return [standing() && S.standOn ? `standing needs ${S.req.tn}+` : "", ...(o ? hazardList(o) : []), ...(o && (o.boost || 0) > 0 ? ["needs MASC / supercharger"] : [])].filter(Boolean).join("; "); }
 async function commitNow() {
   const r = S.req; if (!r) return; const k = phaseKey();
+  if (r.kind === "tag") { const c = tagCand(); send(c && tagTn(c) != null ? { target: c.id, aim: S.tag.aim } : { target: null }); return; }
   if (r.kind === "deploy") { if (S.dp && S.dp.hex) send({ hex: S.dp.hex, facing: S.dp.facing }); return; }
   if (k === "end") { send({}); return; }
   if (k === "fire") { if (S.fire) { if (S.fire.assign.size) fireGo(); else send({ target: null }); return; } if (S.decl) { if (S.decl.sel.size) send({ weapons: [...S.decl.sel], charge: [...S.decl.charge], aim: { ...S.decl.aim }, ...(UI.twist != null ? { twist: UI.twist } : {}) }); else send({ weapons: [] }); } return; }

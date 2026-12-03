@@ -257,13 +257,14 @@
       if (!V.M || !V.unitList || !V.unitList.length) return;
       const g = (V.units = new THREE.Group()); V.scene.add(g);
       for (const u of V.unitList) { const h = V.M.hexes.get(u.hex); if (!h) continue;
-        const r = R * (0.5 + 0.36 * Math.max(0, Math.min(1, ((u.tons || 50) - 20) / 80))), col = new THREE.Color(u.colour || "#888");
-        const geo = new THREE.CylinderGeometry(r, r, V.baseH, 6, 1); geo.rotateY(Math.PI / 2);   // flat-top like the tiles
-        const base = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col, transparent: !!u.ghost, opacity: u.ghost ? 0.4 : 1, depthWrite: !u.ghost })); base.position.set(h.x, h.top + V.baseH / 2, h.z); g.add(base); if (!u.ghost) frontFace(g, h, u, r, V.baseH);   // u.ghost: the preview of a move (P18), see-through, no front stripes
+        const bh = u.prone ? V.baseH / 2 : V.baseH,   // a prone BattleMech is one level tall, a standing one two (Daniel, 2026-12-03)
+          r = R * (0.5 + 0.36 * Math.max(0, Math.min(1, ((u.tons || 50) - 20) / 80))), col = new THREE.Color(u.colour || "#888");
+        const geo = new THREE.CylinderGeometry(r, r, bh, 6, 1); geo.rotateY(Math.PI / 2);   // flat-top like the tiles
+        const base = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col, transparent: !!u.ghost, opacity: u.ghost ? 0.4 : 1, depthWrite: !u.ghost })); base.position.set(h.x, h.top + bh / 2, h.z); g.add(base); if (!u.ghost) frontFace(g, h, u, r, bh);   // u.ghost: the preview of a move (P18), see-through, no front stripes
         const key = spriteFor(u.mech) || "_generic", w = r * 2.1, pg = new THREE.PlaneGeometry(w, w * 72 / 84); pg.rotateX(-Math.PI / 2);
         const pic = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: texOf(key), transparent: true, opacity: u.ghost ? 0.6 : u.prone ? 0.55 : 1, depthWrite: false }));
-        pic.position.set(h.x, h.top + V.baseH + 0.6, h.z); pic.rotation.y = -(FACE[u.facing] || 0) * D2R; pic.renderOrder = 4; g.add(pic);
-        if (u.sel) { const rg = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.12, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); rg.geometry.rotateZ(Math.PI / 6); rg.rotation.x = -Math.PI / 2; rg.position.set(h.x, h.top + V.baseH + 0.4, h.z); g.add(rg); } } };
+        pic.position.set(h.x, h.top + bh + 0.6, h.z); pic.rotation.y = -(FACE[u.facing] || 0) * D2R; pic.renderOrder = 4; g.add(pic);
+        if (u.sel) { const rg = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.12, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); rg.geometry.rotateZ(Math.PI / 6); rg.rotation.x = -Math.PI / 2; rg.position.set(h.x, h.top + bh + 0.4, h.z); g.add(rg); } } };
     // THE BASE'S FRONT (Daniel, 2026-11-26: "texture the facings of the hex bases to say this side front"; 2026-11-28: "'This way front'. Black and
     // white downward pointing chevron pattern. At the ground the pattern makes a right turn and continues a bit in front of the unit"): a black and
     // white chevron band down the base's front face; at the foot it folds out flat onto the tile and runs on in front of the unit, the same band,

@@ -230,6 +230,20 @@ button.sm{min-height:26px;padding:0 7px;font-size:12px}
 #app .afloat .more{min-height:42px;max-height:42px}
 #app .afloat .commit{min-height:56px;min-width:104px}
 #app .afloat .more.ctx.on{background:#ffd400;border-color:#111;color:#111}
+/* the widget keeps its own size: option 1 and option 3 are slots that stay when idle (Daniel, 2026-12-03) */
+.afloat .l .mpwrap{position:relative;display:flex;flex:1 1 auto;min-width:0;align-self:stretch}
+#app .afloat .l .mpwrap .mpw{flex:1 1 auto}
+.afloat .l .opt{flex:0 0 auto;min-width:36px}.afloat .opt:empty{display:none}
+#app .afloat .more.ctx.idle{opacity:.28;background:transparent;border-style:dashed;pointer-events:none}
+.afloat .r .opt.ctx3{flex:0 0 auto}
+#app .afloat .mpw .ht{grid-column:1/span 2;grid-row:3;text-align:left;align-self:end}#app .afloat .mpw .ht br{display:none}#app .afloat .mpw .ht::first-line{}#app .afloat .mpw .ht{font-size:9px;column-gap:0;line-height:1.15;white-space:nowrap}#app .afloat .mpw .sm{line-height:1.15}#app .afloat .mpw .big{line-height:1.1}
+/* the folder tab: attached to the widget's upper-right outer edge, like a tab on a folder */
+#app .mtab{position:absolute;right:6px;bottom:100%;margin:0 0 -1px;min-height:0;min-width:0;height:17px;padding:0 8px;font-size:10px;font-weight:800;letter-spacing:.04em;line-height:15px;border-radius:7px 7px 0 0;border:1px solid rgba(0,0,0,.55);border-bottom:0;z-index:1;color:#9aa5b1;background:#2a313a}
+#app .mtab.ready{color:var(--link);border-color:var(--link);background:#1c2a3a}
+#app .mtab.on{color:#fff;background:#d40000;border-color:#ff5a5a}
+#app .mtab.flush.on{background:#1f8f3a;border-color:#5be07a;color:#fff}
+#app .mtab.haz{color:#111;border-color:#111;background:repeating-linear-gradient(135deg,#ffd400 0 6px,#111 6px 9px);text-shadow:0 0 3px #ffd400,0 0 3px #ffd400}
+#app .mtab.off{opacity:.55}
 .afloat .cc{position:relative;justify-content:center}
 #app .afloat .cc .strike{position:absolute;left:0;right:0;bottom:calc(100% + 4px)}
 #app .afloat .strike{min-height:34px;padding:0 10px;font-size:13px;font-weight:700;border-radius:10px;background:#6b4f17;border-color:var(--warn);color:#fff}
