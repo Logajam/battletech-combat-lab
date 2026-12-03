@@ -70,6 +70,9 @@ button.sm{min-height:26px;padding:0 7px;font-size:12px}
 #app .mpw{min-width:96px;min-height:56px;padding:3px 8px;display:grid;grid-template-columns:auto auto;column-gap:8px;text-align:left;align-content:center}
 .mpw .big{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}.mpw .big small{font-size:11px;color:var(--muted)}
 .mpw .sm{font-size:11px;font-variant-numeric:tabular-nums}.mpw .ht{grid-column:2;grid-row:1/span 2;font-size:10px;color:var(--muted);text-align:right;align-self:start}
+.mpw .jmp{display:inline-block;font-size:10px;font-weight:700;line-height:1.3;padding:0 5px;margin-right:3px;border:1px solid var(--link);border-radius:8px;color:var(--link)}.mpw .jmp.on{background:#d40000;border-color:#ff5a5a;color:#fff}
+.un{text-shadow:-1px -1px 0 var(--ol,#0b1016),1px -1px 0 var(--ol,#0b1016),-1px 1px 0 var(--ol,#0b1016),1px 1px 0 var(--ol,#0b1016),0 0 3px var(--ol,#0b1016)}
+.wb .am{display:block;font-size:9px;font-weight:700;line-height:1;color:#ffd0a0;letter-spacing:.02em}
 .mpw .ht.over{color:var(--err);font-weight:700}.mpw .hint{grid-column:1/span 2;font-size:10px;color:var(--link)}
 #app .mpw.hot{border-color:var(--err);background:#4a1f1b;color:#fff}
 #app .more{min-width:44px;min-height:56px;padding:0 8px;font-size:12px}
@@ -216,6 +219,19 @@ button.sm{min-height:26px;padding:0 7px;font-size:12px}
 /* P18 (Daniel, 2026-11-29): the action bar floats at the bottom of the map area in every orientation; Strike sits above Commit; in landscape / PC
    the wings are columns of the two side panels (open from the start), not sheets over the map */
 .afloat .cc{display:flex;flex-direction:column;gap:4px;align-items:stretch;justify-self:center}
+/* THE ACTION BAR'S ORDER (Daniel, 2026-12-03): widget, option 1, COMMIT (always in the centre, the biggest), option 2, Undo over Clear.
+   Strike belongs to the weapons, not to the bar: it floats just above Commit and takes no room in the bar */
+.afloat .l,.afloat .r{justify-self:stretch;justify-content:space-between;align-items:center;min-width:0}
+#app .afloat{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+#app .afloat .l .mpw{min-width:0;flex:1 1 auto;overflow:hidden}
+#app .afloat .l .mpw .big.two{font-size:13px;line-height:1.15}
+.afloat .r .ud{display:flex;flex-direction:column;gap:4px}
+.afloat .opt{min-width:44px}.afloat .opt:empty{display:none}
+#app .afloat .more{min-height:42px;max-height:42px}
+#app .afloat .commit{min-height:56px;min-width:104px}
+#app .afloat .more.ctx.on{background:#ffd400;border-color:#111;color:#111}
+.afloat .cc{position:relative;justify-content:center}
+#app .afloat .cc .strike{position:absolute;left:0;right:0;bottom:calc(100% + 4px)}
 #app .afloat .strike{min-height:34px;padding:0 10px;font-size:13px;font-weight:700;border-radius:10px;background:#6b4f17;border-color:var(--warn);color:#fff}
 #app.wide .wing{position:absolute;z-index:7;transform:none;transition:none;box-shadow:none;border-top:1px solid var(--sh)}
 #app.wide .wing.L{left:0;border-right:1px solid var(--sh)}#app.wide .wing.R{right:0;border-left:1px solid var(--sh)}

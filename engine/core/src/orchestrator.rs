@@ -26,9 +26,21 @@ pub trait BotSet {
     fn choose_foe(&mut self, b: &mut Battle, mover: UnitId) -> Option<UnitId>;
     /// bots.choose_target: the one enemy a unit fires at in the Ranged phase
     fn choose_target(&mut self, b: &mut Battle, attacker: UnitId) -> Option<UnitId>;
-    /// A person's shot at a hex (hex_fire.rs); see `RangedBot::hex_shot`.
-    fn hex_shot(&mut self, _b: &mut Battle, _attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
+    /// The primary target as a unit or a hex (hex_attack.rs); see `RangedBot::aim_of`. A bot's is its unit target.
+    fn choose_aim(&mut self, b: &mut Battle, attacker: UnitId) -> Option<crate::split_fire::Aim> {
+        self.choose_target(b, attacker).map(crate::split_fire::Aim::Unit)
+    }
+    /// A person's further targets, a hex included; see `RangedBot::next_secondary_aim`. None = not asked (a bot).
+    fn next_secondary_aim(&mut self, _b: &mut Battle, _attacker: UnitId, _primary: &crate::split_fire::Aim, _done: &[crate::split_fire::Aim]) -> Option<Option<crate::split_fire::Aim>> {
         None
+    }
+    /// A person's weapons at a hex (hex_attack.rs); see `RangedBot::hex_declaration`.
+    fn hex_declaration(&mut self, _b: &mut Battle, _ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
+        crate::hex_attack::HexChoice::default()
+    }
+    /// A spot of a unit or a hex; see `RangedBot::choose_spot_aim`.
+    fn choose_spot_aim(&mut self, b: &mut Battle, u: UnitId) -> Option<(crate::split_fire::Aim, bool)> {
+        self.choose_spot(b, u).map(|(t, f)| (crate::split_fire::Aim::Unit(t), f))
     }
     /// A person's further targets after the primary (split fire, p.64): None = not asked (a bot); see `RangedBot::next_secondary`.
     fn next_secondary(&mut self, _b: &mut Battle, _attacker: UnitId, _primary: UnitId, _done: &[UnitId]) -> Option<Option<UnitId>> {
@@ -160,8 +172,27 @@ impl RangedBot for RangedAdapter<'_, '_> {
     fn next_secondary(&mut self, b: &mut Battle, attacker: UnitId, primary: UnitId, done: &[UnitId]) -> Option<Option<UnitId>> {
         self.bots.next_secondary(b, attacker, primary, done)
     }
-    fn hex_shot(&mut self, b: &mut Battle, attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
-        self.bots.hex_shot(b, attacker)
+    fn aim_of(&mut self, b: &mut Battle, attacker: UnitId) -> Option<crate::split_fire::Aim> {
+        self.bots.choose_aim(b, attacker)
+    }
+    fn next_secondary_aim(&mut self, b: &mut Battle, attacker: UnitId, primary: &crate::split_fire::Aim, done: &[crate::split_fire::Aim]) -> Option<Option<crate::split_fire::Aim>> {
+        // a bot (None here) keeps the unit-only path, its split-fire stub included
+        match self.bots.next_secondary_aim(b, attacker, primary, done) {
+            Some(x) => Some(x),
+            None => match primary {
+                crate::split_fire::Aim::Unit(p) => {
+                    let units: Vec<UnitId> = done.iter().filter_map(|a| a.unit()).collect();
+                    self.bots.next_secondary(b, attacker, *p, &units).map(|o| o.map(crate::split_fire::Aim::Unit))
+                }
+                crate::split_fire::Aim::Hex(_) => Some(None),
+            },
+        }
+    }
+    fn hex_declaration(&mut self, b: &mut Battle, ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
+        self.bots.hex_declaration(b, ctx)
+    }
+    fn choose_spot_aim(&mut self, b: &mut Battle, u: UnitId) -> Option<(crate::split_fire::Aim, bool)> {
+        self.bots.choose_spot_aim(b, u)
     }
     fn step_done(&mut self, b: &mut Battle, label: &str) {
         (self.marks)(b, self.turn, label);

@@ -236,7 +236,7 @@ pub fn unit_state(b: &Battle, u: usize) -> Value {
         "hex": m.hex,
         "facing": m.facing,
         "crit_dead": crit_dead,
-        "sinks": crate::mech_state::active_heat_sinks(m),
+        "sinks": crate::mech_state::compute_heat_dissipation(m),
         "twist": crate::arcs::current_action(m).twist,
         "prone": m.prone,
         "shutdown": m.shutdown,

@@ -265,12 +265,19 @@ def kit_game(lab, kinds):
                     ans = {"hex": o["hex"], "facing": o["facing"], "mode": o["mode"], "prone": True}
                     pending.append((r["unit"], o["facing"], "drop"))
                     kinds.add("drop_sent")
-        elif k == "spot":
-            ans = {"target": r["candidates"][0]["id"], "fires": True}
         elif k == "tag":
             c = r["candidates"][0]
             ans = {"target": c["id"], "aim": "mech" if c["tn_mech"] is not None else "hex"}
         elif k == "target":
+            # THE SPOTTING ACTION (Daniel, 2026-12-03): no spot question; while a unit is asked its target, a spotter is set by query
+            if "spot" not in kinds and not r.get("secondary"):
+                for e in r["enemies"]:
+                    sp = lab.api("play_query", {"game": gid, "query": {"q": "spotters", "target": e["id"]}}).get("spotters") or []
+                    if sp:
+                        got = lab.api("play_query", {"game": gid, "query": {"q": "spot", "spotter": sp[0]["unit"], "target": e["id"], "fires": True}})
+                        assert got.get("ok") and any(x["spotter"] == sp[0]["unit"] for x in got["spots"]), "a spot is set: " + json.dumps(got)[:120]
+                        kinds.add("spot")
+                        break
             ans = {"target": None if r.get("secondary") else r["enemies"][0]["id"]}
         elif k == "declaration":
             # TAG is used in its own step before the Ranged Attack Phase (Core p.200; bug B11): never a row of the weapon list

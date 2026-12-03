@@ -53,7 +53,7 @@ def run_test_file(path, args=()):
     return proc.returncode == 0, time.time() - start, proc.stdout + proc.stderr
 
 
-WEB_CHECKS = (("check_web_ui.py", []), ("check_web_lab.py", ["--battles", "4"]), ("check_web_play.py", []), ("check_web_tabletop.py", []), ("check_web_online.py", []), ("check_web_custom.py", []), ("check_web_boost.py", []), ("check_web_hexfire.py", []), ("check_web_replayfx.py", []))
+WEB_CHECKS = (("check_web_ui.py", []), ("check_web_lab.py", ["--battles", "4"]), ("check_web_play.py", []), ("check_web_tabletop.py", []), ("check_web_online.py", []), ("check_web_custom.py", []), ("check_web_boost.py", []), ("check_web_hexfire.py", []), ("check_web_spot.py", []), ("check_web_replayfx.py", []))
 WEB_WORKERS = 3   # browser checks at once (each starts its own server on its own port and its own browser; the machine has 4 cores)
 
 
@@ -119,7 +119,7 @@ def kind_of(path):
             or name.startswith(("INTEGRATION__token", "INTEGRATION__shell", "INTEGRATION__structure_table")) or name == "test_lowpoly_ref.py":
         return "art"
     if path.startswith(("engine/lab/web/", "engine/wasm/web/")) or path in (
-            "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_hexfire.py", "tests/check_web_replayfx.py", "tests/check_web_tabletop.py", "tests/check_web_online.py"):
+            "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_hexfire.py", "tests/check_web_spot.py", "tests/check_web_replayfx.py", "tests/check_web_tabletop.py", "tests/check_web_online.py"):
         return "pages"
     return "engine"
 
@@ -198,7 +198,7 @@ def main(argv):
         heavy.append(("rust       check_play.py",
                       run_test_file, (os.path.join(REPO_ROOT, "tests", "check_play.py"), [])))
         # Combat Lab in the browser: the website clicked through, and the browser v the desktop
-        heavy.append(("web        check_web_ui.py + check_web_lab.py --battles 4 + check_web_play.py + check_web_tabletop.py + check_web_online.py + check_web_custom.py + check_web_boost.py + check_web_hexfire.py + check_web_replayfx.py", run_web_checks, ()))
+        heavy.append(("web        check_web_ui.py + check_web_lab.py --battles 4 + check_web_play.py + check_web_tabletop.py + check_web_online.py + check_web_custom.py + check_web_boost.py + check_web_hexfire.py + check_web_spot.py + check_web_replayfx.py", run_web_checks, ()))
     if not light and not heavy:
         print("\nNothing to run for this change.")
         return 0

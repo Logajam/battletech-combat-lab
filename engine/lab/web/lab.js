@@ -331,7 +331,7 @@ function teamPanel(t, ti) {
       <button class="btn small" id="trm-${ti}" title="Take this team out of the game"${lab.teams.length <= 2 || lab.locked ? " disabled" : ""}>Remove team</button>
     </div>
     <div class="team-zone" id="zmini-${ti}"></div>
-    <div class="list sunken" id="list-${ti}"><table>
+    <div class="list sunken" id="list-${ti}" data-dense="${t.units.length >= 9 ? 2 : t.units.length >= 5 ? 1 : 0}"><table>
       <thead><tr><th data-ck="ico"></th><th data-ck="name">Unit</th><th data-ck="tons" class="num">Tons</th><th data-ck="bv" class="num">BV</th><th data-ck="g" title="Gunnery skill">G</th><th data-ck="p" title="Piloting skill">P</th><th data-ck="x"></th></tr></thead>
       <tbody>${t.units.length ? t.units.map((u, ui) => `<tr data-ui="${ui}" title="Press and hold for this unit's details and editing">
         <td class="ico">${classIcon(u.tons)}</td>
@@ -2245,7 +2245,7 @@ function drawSheet() {
     </div>`;
   const foot = root.querySelector(".sheet-foot");
   foot.innerHTML = ed
-    ? `<span class="note" style="flex:1;text-align:left">A modified unit is temporary: it is kept in the team and saved only inside a saved run.</span><button class="btn" id="sh-use"${checks.some((c) => c.level === "bad") ? " disabled" : ""}>Use this design for ${esc(lab.teams[S.team].name)}</button><button class="btn" id="sh-revert"${changed ? "" : " disabled"}>Revert changes</button><button class="btn" id="sh-close2">Close</button>`
+    ? `${lab.teams[S.team].units.length > 1 ? `<button class="btn" id="sh-prev" title="Keep this design and open the previous unit of the team">&#9664; Previous unit</button><button class="btn" id="sh-next" title="Keep this design and open the next unit of the team">Next unit &#9654;</button>` : ""}<span class="note" style="flex:1;text-align:left">A modified unit is temporary: it is kept in the team and saved only inside a saved run.</span><button class="btn" id="sh-use"${checks.some((c) => c.level === "bad") ? " disabled" : ""}>Use this design for ${esc(lab.teams[S.team].name)}</button><button class="btn" id="sh-revert"${changed ? "" : " disabled"}>Revert changes</button><button class="btn" id="sh-close2">Close</button>`
     : `<button class="btn" id="sh-add">Add to ${esc((lab.teams[lab.addTo] || {}).name || "team")}</button><button class="btn" id="sh-close2">Close</button>`;
   wireSheet(checks);
 }
@@ -2326,7 +2326,10 @@ function wireSheet(checks) {
   tray.addEventListener("dragover", (e) => e.preventDefault());
   tray.addEventListener("drop", (e) => { e.preventDefault(); dropOnTray(e.dataTransfer.getData("text/x-sheet")); });
   q("sh-revert").addEventListener("click", () => { S.mtf = new Mtf(S.original); sheetChanged(); });
-  q("sh-use").addEventListener("click", useDesign);
+  q("sh-use").addEventListener("click", () => useDesign());
+  // Previous / Next unit (Daniel, 2026-12-03): keep this design, then open the neighbouring unit of the same team (round the ends)
+  if (q("sh-prev")) q("sh-prev").addEventListener("click", () => useDesign(-1));
+  if (q("sh-next")) q("sh-next").addEventListener("click", () => useDesign(1));
 }
 function dropOn(what, locName, k) {
   const S = SHEET, m = S.mtf, loc = m.locations().find((l) => l.name === locName); if (!loc || !what) return;
@@ -2368,7 +2371,7 @@ function slotClick(locName, k) {
   sheetChanged();
 }
 // "Use this design": the modified unit goes into the team as it is, temporary, carrying its own text
-async function useDesign() {
+async function useDesign(step = 0) {
   const S = SHEET, m = S.mtf;
   if (!/Modified in Combat Lab/.test(m.lines.slice(0, 3).join(" "))) m.lines.unshift("# Modified in Combat Lab: a temporary unit, not a published design.");
   const name = `${m.get("chassis")} ${m.get("model")}`.trim();
@@ -2381,6 +2384,10 @@ async function useDesign() {
   if (!same && !/modified/i.test(m.get("model"))) { /* the name shown carries "(modified)"; the file's own model line is left as edited */ }
   setStatus(same ? `${name}: no changes` : `${name} used in ${t.name} as a modified unit (temporary: it is saved with a saved run)`);
   closeSheet(S); save(); drawTeams();
+  if (step) {                                    // the neighbouring unit of the same team, round the ends
+    const n = t.units.length, i = (S.unit + step + n) % n;
+    openSheet(t.units[i].id, S.team, i);
+  }
 }
 // a team entry from a unit text carried in a setup or a saved state (bv: asked of the engine when it is not known)
 function modifiedEntry(text, base, g, p, known) {
