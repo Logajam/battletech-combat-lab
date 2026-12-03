@@ -966,6 +966,24 @@ function redraw() {
   } finally { if (back) back(); }
 }
 // 3D only. Hex numbers: small on the tile, only where the hex is big enough to read and on the screen (a 4x4 splice has over a thousand).
+// 3D only: the tabletop lays a flat mine mark on each minefield; this adds the white damage box beside it (5 a cluster, Core p.156) when the hex is big on
+// the screen, and a small red hazard triangle when it is far away (the flat map does the same in mapview.js)
+function drawMineTags(layer) {
+  for (const [h, n] of (S.effects && S.effects.mines) || []) {
+    const s = sc(h), [x, y] = at(h, 0); if (x < -40 || y < -40 || x > svg.viewBox.baseVal.width + 40 || y > svg.viewBox.baseVal.height + 40 || x === undefined) continue;
+    const g = el("g", { "pointer-events": "none" }, layer);
+    if (s >= MINE_TAG_SCALE) {
+      const dmg = String(n * 5), fs = 11 * Math.min(1.6, s), bw = fs * 0.62 * dmg.length + fs * 0.9, bh = fs * 1.35, [bx, by] = P(h, 0.55, 0.5);
+      el("rect", { x: bx - bw / 2, y: by - bh / 2, width: bw, height: bh, rx: fs * 0.25, fill: "#fff", stroke: "#15171b", "stroke-width": 1.2 }, g);
+      const t = el("text", { x: bx, y: by + fs * 0.36, "text-anchor": "middle", "font-size": fs, "font-weight": 800, fill: "#15171b", "font-family": "ui-monospace,monospace" }, g); t.textContent = dmg;
+    } else {
+      const z = Math.max(3.5, 7.5 * s), [tx, ty] = at(h, 0);   // a sign standing in the hex, not the hex itself: small
+      el("path", { d: `M${tx},${ty - z} L${tx + z * 0.95},${ty + z * 0.7} L${tx - z * 0.95},${ty + z * 0.7} Z`, fill: "#ff3b30", stroke: "#fff", "stroke-width": 1.6, "stroke-linejoin": "round" }, g);
+      el("rect", { x: tx - 1, y: ty - z * 0.45, width: 2, height: z * 0.7, fill: "#fff" }, g); el("circle", { cx: tx, cy: ty + z * 0.42, r: 1.2, fill: "#fff" }, g);
+    }
+  }
+}
+const MINE_TAG_SCALE = 0.75;   // hex size on the screen (sc) from which a minefield shows its damage box
 function drawHexNumbers(layer) {
   if (!O.labels || !S.board) return;
   const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
@@ -1001,7 +1019,7 @@ function onCamera() { if (camQueued || !gDyn) return; camQueued = true; requestA
 function drawMap() {
   gDyn.innerHTML = ""; gTop.innerHTML = "";
   const r = S.req;
-  if (MV.is3d()) { drawHexNumbers(gDyn); drawDropLines(gDyn); }
+  if (MV.is3d()) { drawHexNumbers(gDyn); drawDropLines(gDyn); drawMineTags(gDyn); }
   if (r && (r.kind === "declaration" || r.kind === "target")) { drawRings(gDyn); drawArcLines(gDyn); }
   if (moving()) drawReach(gDyn);
   if (r && r.kind === "deploy") drawDeploy(gDyn);
@@ -1125,7 +1143,7 @@ function take(r) {
     SAVE.marks.push({ at: SAVE.events.length, turn: tn ? +tn : 0, label: `${tn ? "Turn " + tn + " \u00b7 " : ""}${ph} \u00b7 ${r.name || (r.kind === "move_order" ? "who moves next" : r.kind)}${r.name ? " (" + r.kind + ")" : ""}` });
     SAVE.events.push({ post: { kind: r.kind, unit: r.unit === undefined ? null : r.unit } }); saveSoon();
   }
-  S.req = rem ? null : r; S.units = r.units;
+  S.req = rem ? null : r; S.units = r.units; if (r.effects) { S.effects = r.effects; MV.setEffects(r.effects); }   // fire, mines, smoke on the ground
   // A TEAM THAT LOST EVERY UNIT in a game that goes on (Daniel, 2026-12-02): the engine plays on until fewer than two teams stand; this person is told once
   // and can keep watching or leave (a game with one person and bots ends for them with "Battle over", so this is for games with several people)
   if (!S.over && S.myTeam && !S.outShown) { const mine = S.units.filter((u) => u.team === S.myTeam); if (mine.length && mine.every((u) => u.destroyed)) { S.outShown = true; showCard('<b>Your team is out</b><div class="msg">Every unit of your team has been destroyed. The battle goes on without you: you can keep watching, or leave.</div><div class="row"><button class="sm" data-act="lab">Leave</button></div>'); } }
@@ -2198,7 +2216,7 @@ function afterAssign() { if (S.fire) syncAssign(); redraw(); }
 // ---------------------------------------------------------------- the end, the menu, the look
 function finish(end) {
   if (ONL) { try { ONL.gameOver(); } catch (e) { /* the Lab tab is gone */ } }
-  S.over = true; S.units = end.units; S.req = null; S.decl = null;
+  S.over = true; S.units = end.units; if (end.effects) { S.effects = end.effects; MV.setEffects(end.effects); } S.req = null; S.decl = null;
   if (end.log) feedLog(end.log);
   releaseLog("over");
   setPhase("Battle over");

@@ -28,7 +28,7 @@
       board = brd; svg.innerHTML = "";
       const W = brd.width, H = brd.height;
       mv.bounds = [0, 0, R * 2 + (W - 1) * 1.5 * R, SQ3 * R * H + (SQ3 / 2) * R];
-      mv.layers = { map: el("g", {}, svg), dyn: el("g", {}, svg), top: el("g", {}, svg) };
+      mv.layers = { map: el("g", {}, svg), fx: el("g", {}, svg), dyn: el("g", {}, svg), top: el("g", {}, svg) };   // fx: fire, mines and smoke on the ground, under the units
       // the terrain is painted by the same code as the Lab's map preview (boardart.js), into an image under the interactive layer
       const hexes = new Map();
       for (const label of Object.keys(brd.hexes)) {
@@ -48,6 +48,7 @@
         if (opts && opts.labels) { const t = el("text", { x, y: y - R * 0.62, "text-anchor": "middle", "font-size": 8, fill: "#000", "fill-opacity": ".55", "font-family": "ui-monospace,monospace", "pointer-events": "none" }, g); t.textContent = label; }
       }
       if (tt) { hideFlat(); tt.setBoard(brd); } else mv.fit();
+      if (mv.keepEff) mv.setEffects(mv.keepEff, true);
     };
 
     // ---- the camera: a viewBox over the board (pan and zoom only)
@@ -56,7 +57,7 @@
     const applyView = () => {
       const v = mv.view; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`);
       // the placards keep one size on the screen, so they are drawn again (after a pause) when the zoom changes
-      const k = v.w / (svg.getBoundingClientRect().width || 1);
+      const k = v.w / (svg.getBoundingClientRect().width || 1); if (mv.setDetail) mv.setDetail();
       if (kLast && Math.abs(k - kLast) / kLast > 0.08) { clearTimeout(kTimer); kTimer = setTimeout(() => { if (hooks.rescale) hooks.rescale(); }, 120); }
     };
     // THE CLEAR AREA (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, A4): the page's panels lie over the map's edges; `ins` is how far
@@ -108,7 +109,7 @@
     // ---- the two views behind one set of calls. The flat view's camera is above; the tabletop's is tabletop.js.
     const flat = { fit: mv.fit, focusOn: mv.focusOn, zoom: mv.zoom, panBy: mv.panBy, centreOn: mv.centreOn };
     const is3d = () => mv.mode === "3d" && !!tt;
-    const hideFlat = () => { if (mv.layers) mv.layers.map.style.display = "none"; };   // the flat terrain image and hex hit polygons; the layers the page draws into stay and are drawn projected
+    const hideFlat = () => { if (mv.layers) { mv.layers.map.style.display = "none"; mv.layers.fx.style.display = "none"; } };   // (the tabletop draws its own fire, mines and smoke)   // the flat terrain image and hex hit polygons; the layers the page draws into stay and are drawn projected
     // ---- geometry for the page's drawing, the same calls in both views. Flat: board units (a hex is R = 34 across the middle). Tabletop: screen
     // pixels of the svg, which is sized to the map there; a hex's points are projected at the top of its tile. Offsets are in hex radii (dx east,
     // dy south) and `up` is world units above the tile top, so a point drawn on the ground follows the ground. `scale(label)` is view units per
@@ -127,6 +128,52 @@
     mv.setOccupied = (labels) => { const k = labels.slice().sort().join(","); if (k === keep.occ) return; keep.occ = k; keep.occL = labels; if (tt) tt.setOccupied(labels); };
     mv.setFocus = (list) => { keep.focus = list; if (tt) tt.setFocus(list); };
     mv.keep = keep;
+    // ---- FIRE, MINES AND SMOKE on the ground. eff = { fires: [hex], mines: [[hex, clusters]], smoke: [[hex, 1 light | 2 heavy]] } from the engine's
+    // question. The flat view draws moving sprites (SVG animation) in its fx layer; the tabletop gets the same as flames, mine marks and smoke puffs.
+    // Drawn again only when the set changes.
+    const sprite = (L, kind, hex, n) => {
+      const [x, y] = mv.centre(hex), g = el("g", { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, "pointer-events": "none" }, L), an = (t, a, v, d, extra) => { const e = el(t, Object.assign({ attributeName: a, values: v, dur: d + "s", repeatCount: "indefinite" }, extra || {}), null); return e; };
+      if (kind === "fire") {
+        const glow = el("circle", { r: R * 0.8, fill: "#ff5a14", "fill-opacity": ".22" }, g); glow.appendChild(an("animate", "fill-opacity", ".14;.34;.14", 1.3)); glow.appendChild(an("animate", "r", `${R * 0.7};${R * 0.84};${R * 0.7}`, 1.3));
+        // five tongues of flame (a teardrop each: wide at the foot, pointed at the top), each flickering on its own beat
+        [[-0.34, 0.2, 0.62, "#e8420e", 0.7, 0], [0.32, 0.22, 0.55, "#f0560f", 0.6, 0.3], [0, 0.26, 0.8, "#f26a14", 0.55, 0.15], [-0.12, 0.17, 0.5, "#ffa11e", 0.45, 0.5], [0.14, 0.12, 0.34, "#ffd23a", 0.4, 0.2]].forEach(([dx, w, h, col, dur, ph], k) => {
+          const f = el("g", { transform: `translate(${(dx * R).toFixed(1)} ${(R * 0.34).toFixed(1)})` }, g), b = w * R, t = h * R * 1.3;
+          const fl = el("path", { d: `M${-b},0 C${-b * 1.1},${-t * 0.4} ${-b * 0.2},${-t * 0.55} 0,${-t} C${b * 0.2},${-t * 0.55} ${b * 1.1},${-t * 0.4} ${b},0 Z`, fill: col, "fill-opacity": ".92" }, f);
+          fl.appendChild(an("animateTransform", "transform", "1 1;0.82 1.22;1.08 0.9;0.9 1.12;1 1", dur * 1.6, { type: "scale", begin: `-${ph}s` }));
+        });
+        // embers rising off the fire
+        for (let k = 0; k < 3; k++) { const e = el("circle", { r: 1.6, fill: "#ffd23a", cx: (k - 1) * R * 0.25, cy: 0 }, g); e.appendChild(an("animate", "cy", `${R * 0.1};${-R * 0.75}`, 1.4 + k * 0.3, { begin: `-${k * 0.5}s` })); e.appendChild(an("animate", "opacity", "0.9;0", 1.4 + k * 0.3, { begin: `-${k * 0.5}s` })); }
+      } else if (kind === "mines") {
+        // CLOSE: a dashed red field with three spiked mines whose lights blink, and a white box with the damage the field deals to a unit that
+        // triggers it (5 a cluster, Core p.156, one attack per entry). FAR: just a small red hazard triangle (see setDetail).
+        const det = el("g", { class: "mine-det" }, g), sym = el("g", { class: "mine-sym" }, g);
+        const ring = el("circle", { r: R * 0.82, fill: "rgba(200,40,40,.16)", stroke: "#ff5a4a", "stroke-width": 1.6, "stroke-dasharray": "5 4" }, det); ring.appendChild(an("animateTransform", "transform", "0;360", 24, { type: "rotate" }));
+        [[-0.3, -0.2], [0.3, -0.22], [0, 0.3]].forEach(([dx, dy], k) => { const m = el("g", { transform: `translate(${(dx * R).toFixed(1)} ${(dy * R).toFixed(1)})` }, det);
+          for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; el("line", { x1: Math.cos(a) * 5.4, y1: Math.sin(a) * 5.4, x2: Math.cos(a) * 8, y2: Math.sin(a) * 8, stroke: "#15171b", "stroke-width": 1.6 }, m); }
+          el("circle", { r: 5.4, fill: "#15171b" }, m); const l = el("circle", { r: 2.1, fill: "#ff4b3a" }, m); l.appendChild(an("animate", "fill-opacity", "1;.15;1", 1.2, { begin: `-${k * 0.4}s` })); });
+        const dmg = String(n * 5), bw = 8 + dmg.length * 6.2;
+        el("rect", { x: R * 0.5 - bw / 2, y: R * 0.5, width: bw, height: 13, rx: 3, fill: "#fff", stroke: "#15171b", "stroke-width": 1 }, det);
+        const t = el("text", { x: R * 0.5, y: R * 0.5 + 10, "text-anchor": "middle", "font-size": 10, "font-weight": 800, fill: "#15171b", "font-family": "ui-monospace,monospace" }, det); t.textContent = dmg;
+        el("path", { d: `M0,${-R * 0.26} L${R * 0.25},${R * 0.19} L${-R * 0.25},${R * 0.19} Z`, fill: "#ff3b30", stroke: "#fff", "stroke-width": 2.2, "stroke-linejoin": "round" }, sym);
+        el("rect", { x: -1.1, y: -R * 0.12, width: 2.2, height: R * 0.17, fill: "#fff" }, sym); el("circle", { cy: R * 0.11, r: 1.3, fill: "#fff" }, sym);
+      } else if (kind === "smoke") {
+        // puffs that swell, drift up and fade; heavy smoke is darker and more of it
+        const heavy = n >= 2, cnt = heavy ? 6 : 4;
+        for (let k = 0; k < cnt; k++) { const dx = (Math.sin(k * 2.1) * 0.35) * R, c = el("circle", { r: R * (heavy ? 0.3 : 0.24), cx: dx, cy: (Math.cos(k * 1.7) * 0.25) * R, fill: heavy ? "#6f747c" : "#a4aab2", stroke: heavy ? "#2c3036" : "#3a4048", "stroke-width": heavy ? 1.2 : 2, opacity: 0 }, g), d = heavy ? 5 : 6.5;
+          c.appendChild(an("animate", "opacity", `0;${heavy ? 0.8 : 0.55};0`, d, { begin: `-${(k * d / cnt).toFixed(2)}s` })); c.appendChild(an("animate", "cy", `${R * 0.25};${-R * 0.45}`, d, { begin: `-${(k * d / cnt).toFixed(2)}s` })); c.appendChild(an("animate", "r", `${R * 0.18};${R * (heavy ? 0.42 : 0.32)}`, d, { begin: `-${(k * d / cnt).toFixed(2)}s` })); }
+      }
+    };
+    // close in the minefields show their mines and damage box, far out only the hazard triangle (a hex is about 30 screen pixels across the middle
+    // at the switch)
+    mv.setDetail = () => { if (!mv.layers || !mv.layers.fx) return; const close = R / mv.k() >= 30; for (const e of mv.layers.fx.querySelectorAll(".mine-det")) e.style.display = close ? "" : "none"; for (const e of mv.layers.fx.querySelectorAll(".mine-sym")) e.style.display = close ? "none" : ""; };
+    mv.setEffects = (eff, force) => {
+      const k = JSON.stringify(eff || {}); if (!force && k === mv.keepEffKey) return; mv.keepEffKey = k; mv.keepEff = eff || {};
+      if (mv.layers && mv.layers.fx) { const L = mv.layers.fx; L.innerHTML = ""; const e = mv.keepEff;
+        for (const [h, d] of e.smoke || []) sprite(L, "smoke", h, d);   // smoke first: fire and mines show through it
+        for (const h of e.fires || []) sprite(L, "fire", h);
+        for (const [h, n] of e.mines || []) sprite(L, "mines", h, n); mv.setDetail(); }
+      if (tt && board) tt.setEffects(mv.keepEff);
+    };
     mv.hexPts = (l, k = 1, up = 0) => {
       if (!is3d()) { const c = mv.centre(l); return mv.pts(c[0], c[1], k); }
       const ps = [0, 1, 2, 3, 4, 5].map((i) => tt.project(l, k * Math.cos(Math.PI / 3 * i), k * Math.sin(Math.PI / 3 * i), up));
@@ -173,11 +220,11 @@
           let sig = ""; tt.onRender = () => { const c = tt.camera, s = [c.tx, c.tz, c.yaw, c.tilt, c.dist, c.persp, host.clientWidth, host.clientHeight].map((v) => Math.round(v * 100) / 100).join(","); if (s === sig) return; sig = s; mv.syncView(); if (hooks.camera) hooks.camera(); };
         } catch (e) { loading = null; if (tt) { tt.dispose(); tt = null; } const h = document.getElementById("tabletop"); if (h) h.remove(); return mv.mode; }
         mv.mode = "3d"; svg.style.background = "transparent"; svg.style.position = "absolute"; svg.style.inset = "0"; svg.parentElement.classList.add("tabletop");
-        hideFlat(); mv.syncView(); if (board) tt.setBoard(board); if (board) { tt.setUnits(keep.units); if (keep.occL) tt.setOccupied(keep.occL); tt.setFocus(keep.focus); }
+        hideFlat(); mv.syncView(); if (board) tt.setBoard(board); if (board) { tt.setEffects(mv.keepEff || {}); tt.setUnits(keep.units); if (keep.occL) tt.setOccupied(keep.occL); tt.setFocus(keep.focus); }
       } else {
         if (tt) { tt.dispose(); const h = document.getElementById("tabletop"); if (h) h.remove(); tt = null; }
         mv.mode = "top"; svg.style.background = ""; svg.style.position = ""; svg.style.inset = ""; svg.parentElement.classList.remove("tabletop");
-        if (mv.layers) mv.layers.map.style.display = ""; flat.fit();
+        if (mv.layers) { mv.layers.map.style.display = ""; mv.layers.fx.style.display = ""; } flat.fit();
       }
       return mv.mode;
     };
