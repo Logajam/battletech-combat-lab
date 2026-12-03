@@ -342,8 +342,10 @@ const POLICY = (r) => {
     if (st.kind === 'tag') {
       // the second time: designate (bug B16: the TAG line, with its number's parts, is in the report before the ranged phase); then skip
       solo.tags++;
-      if (solo.tags === 2 && await page.locator('[data-act="tag"][data-aim]').count()) { solo.designated = true; await tapSel('[data-act="tag"][data-aim]'); }
-      else await tapSel('[data-act="tag"][data-id=""]');
+      // the attack format (Daniel, 2026-12-03): the first target is already selected; holding Commit designates it, and with none selected it skips
+      const canTag = await page.evaluate(() => { const c = tagCand(); return !!(c && tagTn(c) != null); });
+      if (solo.tags === 2 && canTag) { solo.designated = true; await holdCommit(); }
+      else { await page.evaluate(() => { S.tag.sel = null; redraw(); }); await holdCommit(); }
     }
     else if (st.kind === 'target') {
       if (solo.designated && solo.tagShown === undefined) solo.tagShown = await page.evaluate(() => ({ line: __bm.shown.some((l) => /\[TAG\].*gunnery \d/.test(l)), html: /TAG: .*needs \d+/.test(document.getElementById('rbody') ? document.getElementById('rbody').innerText : "") }));

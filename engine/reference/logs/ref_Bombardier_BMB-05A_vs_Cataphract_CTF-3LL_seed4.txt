@@ -1,7 +1,7 @@
 # scenario ref_Bombardier_BMB-05A_vs_Cataphract_CTF-3LL_seed4
-# seed 1: winner Red, 10 turns
-#   Red: 190.0 of 304.0 armor + structure left, team destroyed False, units 1, 2 hits of 7 attacks, 26.0 damage dealt
-#   Blue: 211.0 of 283.0 armor + structure left, team destroyed True, units 1, 9 hits of 31 attacks, 65.0 damage dealt
+# seed 1: winner Blue, 13 turns
+#   Red: 167.0 of 304.0 armor + structure left, team destroyed True, units 1, 0 hits of 3 attacks, 0.0 damage dealt
+#   Blue: 283.0 of 283.0 armor + structure left, team destroyed False, units 1, 16 hits of 34 attacks, 130.0 damage dealt
 # log
   Deployment: Blue home edge W (0101-0117).
   Deployment: Blue placed at 0105.
@@ -17,378 +17,342 @@
   [Movement select] Red: score 384.848 = dealt 0.00 x1.00 + (HP 408.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 9.06 x my future 8.55 [enemy held at 0105; 90 spots with LOS]
   [Movement] Red: 1609 SW -> 1313 SW, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue -> Red: range 14, base TN 9 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 3 + heat 0); firing nothing (weapon heat 0 of budget 36 = max 4 + sink 32 - current 0 - movement 0 - other 0; expected dmg 0.00)
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 14, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['ISArrowIVSystem'] (weapon heat 10 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.94)
-    [Red fire control] ISArrowIVSystem: artillery at the hex
-    ISArrowIVSystem: needs 12 (range mod +0, modifiers +4), rolled 10 -> miss [ISArrowIV Ammo: 4 shots left]
-  [Resolve] Red -> Blue: ISArrowIVSystem
-    ISArrowIVSystem missed by 2: scatters 1 hex (direction 4) to 0106.
-      Blue is next to the impact: 10 area-effect damage.
-      AE Group 1/2: Hit location roll 4 (right table): Right Arm.
-5 damage (AREA_EFFECT) incoming to Right Arm (armor).
-  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (22 -> 17 remaining).
-      AE Group 2/2: Hit location roll 2 (right table): Right Torso.
-      Roll of 2 - Through-Armor Critical (floating) triggered.
-      Floating TAC re-roll: 8 -> Center Torso
-5 damage (AREA_EFFECT) incoming to Center Torso (armor).
-  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (26 -> 21 remaining).
-      Additional critical hit due to TAC.
-  Check for possible critical. Roll a 9.
-    1 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 8)
-    9: Engine (slot 9)
-    10: Engine (slot 10)
-    11: ISPlasmaRifleAmmo (slot 11)
-    12: ISPlasmaRifleAmmo (slot 12)
-    Slot roll: 3 on 1D12 (one die over the 12 slots that can take the hit; p.94).
-    1/1 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'ISPlasmaRifleAmmo', 'ISPlasmaRifleAmmo']
-      Engine hit (1/3).
-  [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 0 + weapons 0 + engine 5 - sinks 32 -> 0
+  [Ranged] Red -> Blue: range 14, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 0 + engine 0 - sinks 32 -> 0
   -- end of turn 1: Red @ 1313 SW: HP 304, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 1: Blue @ 0105 SE: HP 273, pilot hits 0, engine 1, gyro 0, heat 0
+  -- end of turn 1: Blue @ 0105 SE: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 2 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 12).
-  [Movement select] Red: score 530.375 = dealt 0.00 x1.14 + (HP 408.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 6.79 x my future 8.83 [two-ply, 102 of 509 spots (grid search) x 210 replies (short list); modeled reply Blue -> 0303 N Run]
-  [Movement] Red: 1313 SW -> 0815 NW, Run (7 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Blue: score 294.139 = dealt 1.82 x1.00 + (HP 380.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 8.83 x my future 6.79 [enemy held at 0815; 14 spots with LOS]
+  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 6).
+  [Movement select] Blue: score 414.637 = dealt 4.60 x1.00 + (HP 390.0 - received 3.17 x1.02 - PSR 0.00) / enemy future 8.55 x my future 9.06 [two-ply, 38 of 210 spots (grid search) x 509 replies (short list); modeled reply Red -> 1313 NW Stand Still]
   [Movement] Blue: 0105 SE -> 0209 S, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 1 + heat 0); firing ['ISArrowIVSystem'] (weapon heat 10 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 3.61)
-    [Red fire control] ISArrowIVSystem: artillery at the hex
-    ISArrowIVSystem: needs 11 (range mod +0, modifiers +2), rolled 9 -> miss [ISArrowIV Ammo: 3 shots left]
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 1 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle'] (weapon heat 17 of budget 29 = max 4 + sink 32 - current 0 - movement 2 - other 5; expected dmg 1.81)
-  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser'].
-    ISLBXAC10: needs 11 (range mod +2), rolled 10 -> miss [IS LB 10-X AC Ammo: 9 shots left]
-    ISPlasmaRifle: needs 11 (range mod +2), rolled 4 -> miss [ISPlasmaRifleAmmo: 9 shots left]
-    ISERMediumLaser: needs 13 (range mod +4), rolled 6 -> miss
-  [Resolve] Red -> Blue: ISArrowIVSystem
-    ISArrowIVSystem missed by 2: scatters 1 hex (direction 6) to 0109.
-      Blue is next to the impact: 10 area-effect damage.
-      AE Group 1/2: Hit location roll 9 (right table): Left Torso.
-5 damage (AREA_EFFECT) incoming to Left Torso (armor).
-  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (16 -> 11 remaining).
-      AE Group 2/2: Hit location roll 5 (right table): Right Arm.
-5 damage (AREA_EFFECT) incoming to Right Arm (armor).
-  [STANDARD/AREA_EFFECT] 5 armor pts destroyed at armor (17 -> 12 remaining).
-  [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 17 + engine 5 - sinks 32 -> 0
-  -- end of turn 2: Red @ 0815 NW: HP 304, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 2: Blue @ 0209 S: HP 263, pilot hits 0, engine 1, gyro 0, heat 0
+  [Movement select] Red: score 384.848 = dealt 0.00 x1.02 + (HP 408.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 9.06 x my future 8.55 [enemy held at 0209; 114 spots with LOS]
+  [Movement] Red: 1313 SW -> 1513 NW, Run (8 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Ranged] Blue -> Red: range 13, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 34 = max 4 + sink 32 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 13, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 32 -> 0
+  -- end of turn 2: Red @ 1513 NW: HP 304, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 2: Blue @ 0209 S: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 3 ===
-  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 10).
-  [Movement select] Red: score 665.189 = dealt 0.00 x1.00 + (HP 408.0 - received 4.60 x1.15 - PSR 0.00) / enemy future 5.44 x my future 8.98 [two-ply, 88 of 523 spots (grid search) x 376 replies (short list); modeled reply Blue -> 0913 SE Run]
-  [Movement] Red: 0815 NW -> 1317 SE, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-    Blue: MASC (turn 1 in a row) needs 3, rolled 11 - works.
-  [Movement select] Blue: score 229.281 = dealt 4.60 x1.15 + (HP 370.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 8.98 x my future 5.44 [enemy held at 1317; 20 spots with LOS]
-  [Movement] Blue: 0209 S -> 0913 SE, Run (8 MP, 7 hexes, 2 heat; budget walk 4 / run 8 / jump 0)
-  [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 6, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 1 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 29 = max 4 + sink 32 - current 0 - movement 2 - other 5; expected dmg 4.59)
+  Initiative: Red lost the roll, moves first (rolled Red 2, Blue 8).
+  [Movement select] Red: score 384.848 = dealt 0.00 x1.00 + (HP 408.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 9.06 x my future 8.55 [two-ply, 97 of 400 spots (grid search) x 376 replies (short list); modeled reply: none with LOS]
+  [Movement] Red: 1513 NW -> 1415 SE, Run (7 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+    Blue: MASC (turn 1 in a row) needs 3, rolled 7 - works.
+  [Movement select] Blue: score 418.100 = dealt 4.60 x1.01 + (HP 390.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 8.55 x my future 9.06 [enemy held at 1415; 1 spots with LOS]
+  [Movement] Blue: 0209 S -> 0216 S, Run (8 MP, 7 hexes, 2 heat; budget walk 4 / run 8 / jump 0)
+  [Ranged] Red -> Blue: range 12, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 12, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 34 = max 4 + sink 32 - current 0 - movement 2 - other 0; expected dmg 4.59)
   [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISLBXAC10: needs 9 (range mod +0), rolled 10 -> HIT [IS LB 10-X AC Ammo: 8 shots left]
-    ISPlasmaRifle: needs 11 (range mod +2), rolled 4 -> miss [ISPlasmaRifleAmmo: 8 shots left]
-    ISERMediumLaser: needs 11 (range mod +2), rolled 10 -> miss
-    ISERMediumLaser: needs 11 (range mod +2), rolled 5 -> miss
-  [Resolve] Blue -> Red: ISLBXAC10
-    ISLBXAC10 hit for 10:
-      Hit location roll 3 (rear table): Right Arm.
-10 damage (BALLISTIC) incoming to Right Arm (rear_armor).
-  [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (20 -> 10 remaining).
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 22 + engine 5 - sinks 32 -> 0
-  -- end of turn 3: Red @ 1317 SE: HP 294, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 3: Blue @ 0913 SE: HP 263, pilot hits 0, engine 1, gyro 0, heat 0
+    ISLBXAC10: needs 9 (range mod +2), rolled 7 -> miss [IS LB 10-X AC Ammo: 9 shots left]
+    ISPlasmaRifle: needs 11 (range mod +4), rolled 12 -> HIT [ISPlasmaRifleAmmo: 9 shots left]
+    ISERMediumLaser: needs 11 (range mod +4), rolled 9 -> miss
+    ISERMediumLaser: needs 11 (range mod +4), rolled 8 -> miss
+  [Resolve] Blue -> Red: ISPlasmaRifle
+      ISPlasmaRifle: +5 heat to Red (outside heat, p.102).
+    ISPlasmaRifle hit for 10:
+      Hit location roll 4 (right table): Right Arm.
+10 damage (ENERGY) incoming to Right Arm (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (20 -> 10 remaining).
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 + outside 5 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 22 + engine 0 - sinks 32 -> 0
+  -- end of turn 3: Red @ 1415 SE: HP 294, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 3: Blue @ 0216 S: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 4 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 5).
-  [Movement select] Blue: score 305.531 = dealt 8.84 x1.00 + (HP 370.0 - received 6.35 x1.03 - PSR 0.00) / enemy future 7.48 x my future 6.11 [two-ply, 42 of 252 spots (grid search) x 268 replies (short list); modeled reply Red -> 1317 NW Stand Still]
-  [Movement] Blue: 0913 SE -> 0613 NE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Movement select] Red: score 482.663 = dealt 10.66 x1.03 + (HP 398.0 - received 13.25 x0.98 - PSR 0.00) / enemy future 6.11 x my future 7.48 [enemy held at 0613; 47 spots with LOS]
-  [Movement] Red: 1317 SE -> 0915 NE, Walk (5 MP, 4 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
-  [Ranged] Blue -> Red: range 3, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 30 = max 4 + sink 32 - current 0 - movement 1 - other 5; expected dmg 13.23)
-  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISLBXAC10: needs 8 (range mod +0), rolled 6 -> miss [IS LB 10-X AC Ammo: 7 shots left]
-    ISPlasmaRifle: needs 8 (range mod +0), rolled 6 -> miss [ISPlasmaRifleAmmo: 7 shots left]
-    ISERMediumLaser: needs 8 (range mod +0), rolled 8 -> HIT
-    ISERMediumLaser: needs 8 (range mod +0), rolled 10 -> HIT
-  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 3, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 0); firing ['ISSmallLaser', 'ISRocketLauncher20', 'ISRocketLauncher20', 'ISRocketLauncher20'] (weapon heat 16 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 10.66)
-  [Ranged] Red fires in order: ['ISRocketLauncher20', 'ISRocketLauncher20', 'ISRocketLauncher20', 'ISSmallLaser'].
-    ISRocketLauncher20: needs 9 (range mod +0, modifiers +1), rolled 7 -> miss [one-shot: now spent]
-    ISRocketLauncher20: needs 9 (range mod +0, modifiers +1), rolled 2 -> miss [one-shot: now spent]
-    ISRocketLauncher20: needs 9 (range mod +0, modifiers +1), rolled 6 -> miss [one-shot: now spent]
-    ISSmallLaser: needs 12 (range mod +4), rolled 12 -> HIT
-  [Resolve] Blue -> Red: ISERMediumLaser
-    ISERMediumLaser hit for 5:
-      Hit location roll 8 (left table): Center Torso.
-5 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (24 -> 19 remaining).
-  [Resolve] Blue -> Red: ISERMediumLaser
-    ISERMediumLaser hit for 5:
-      Hit location roll 4 (left table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (20 -> 15 remaining).
-  [Resolve] Red -> Blue: ISSmallLaser
-    ISSmallLaser hit for 3:
-      Hit location roll 7 (right table): Right Torso.
-3 damage (ENERGY) incoming to Right Torso (armor).
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (16 -> 13 remaining).
-  [Heat] Red: 0 + movement 1 + weapons 16 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 1 + weapons 22 + engine 5 - sinks 32 -> 0
-  -- end of turn 4: Red @ 0915 NE: HP 284, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 4: Blue @ 0613 NE: HP 260, pilot hits 0, engine 1, gyro 0, heat 0
+  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 10).
+  [Movement select] Red: score 278.443 = dealt 0.00 x1.00 + (HP 398.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 9.16 x my future 6.41 [two-ply, 86 of 303 spots (grid search) x 163 replies (short list); modeled reply: none with LOS]
+  [Movement] Red: 1415 SE -> 1413 SW, Walk (5 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
+  [Movement select] Blue: no spot deals damage - closing fallback
+  [Movement] Blue: 0216 S -> 0213 S, Walk (3 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
+  [Ranged] Red: no LOS to Blue - holds fire.
+  [Ranged] Blue: no LOS to Red - holds fire.
+  [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 0 + engine 0 - sinks 32 -> 0
+  -- end of turn 4: Red @ 1413 SW: HP 294, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 4: Blue @ 0213 S: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 5 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 7).
-    Blue: MASC (turn 1 in a row) needs 3, rolled 8 - works.
-  [Movement select] Blue: score 541.535 = dealt 8.84 x0.99 + (HP 367.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 4.56 x my future 6.62 [two-ply, 81 of 530 spots (grid search) x 505 replies (short list); modeled reply Red -> 0908 N Run]
-  [Movement] Blue: 0613 NE -> 0606 N, Run (8 MP, 7 hexes, 2 heat; budget walk 4 / run 8 / jump 0)
-  [Movement select] Red: no spot deals damage - closing fallback
-  [Movement] Red: 0915 NE -> 0908 N, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 3, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 29 = max 4 + sink 32 - current 0 - movement 2 - other 5; expected dmg 8.82)
-  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISLBXAC10: needs 9 (range mod +0), rolled 8 -> miss [IS LB 10-X AC Ammo: 6 shots left]
-    ISPlasmaRifle: needs 9 (range mod +0), rolled 8 -> miss [ISPlasmaRifleAmmo: 6 shots left]
-    ISERMediumLaser: needs 9 (range mod +0), rolled 11 -> HIT
-    ISERMediumLaser: needs 9 (range mod +0), rolled 2 -> miss
-  [Ranged] Red -> Blue: range 3, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Resolve] Blue -> Red: ISERMediumLaser
-    ISERMediumLaser hit for 5:
-      Hit location roll 6 (left table): Left Leg.
-5 damage (ENERGY) incoming to Left Leg (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (26 -> 21 remaining).
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 22 + engine 5 - sinks 32 -> 0
-  -- end of turn 5: Red @ 0908 N: HP 279, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 5: Blue @ 0606 N: HP 260, pilot hits 0, engine 1, gyro 0, heat 0
-
-=== TURN 6 ===
-  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 8).
-  [Movement select] Red: score 230.344 = dealt 0.00 x1.00 + (HP 383.0 - received 8.84 x1.11 - PSR 0.00) / enemy future 6.46 x my future 3.99 [two-ply, 96 of 569 spots (grid search) x 276 replies (short list); modeled reply Blue -> 1008 SE Run]
-  [Movement] Red: 0908 N -> 1410 SE, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Blue: score 604.396 = dealt 8.84 x1.11 + (HP 367.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 3.99 x my future 6.46 [enemy held at 1410; 94 spots with LOS]
-  [Movement] Blue: 0606 N -> 0606 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 8, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 8, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 1 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 31 = max 4 + sink 32 - current 0 - movement 0 - other 5; expected dmg 8.82)
-  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISLBXAC10: needs 9 (range mod +2), rolled 7 -> miss [IS LB 10-X AC Ammo: 5 shots left]
-    ISPlasmaRifle: needs 9 (range mod +2), rolled 8 -> miss [ISPlasmaRifleAmmo: 5 shots left]
-    ISERMediumLaser: needs 9 (range mod +2), rolled 3 -> miss
-    ISERMediumLaser: needs 9 (range mod +2), rolled 3 -> miss
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 0 + weapons 22 + engine 5 - sinks 32 -> 0
-  -- end of turn 6: Red @ 1410 SE: HP 279, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 6: Blue @ 0606 N: HP 260, pilot hits 0, engine 1, gyro 0, heat 0
-
-=== TURN 7 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 8).
-  [Movement select] Red: score 236.405 = dealt 0.00 x1.03 + (HP 383.0 - received 0.00 x1.11 - PSR 0.00) / enemy future 5.75 x my future 3.55 [two-ply, 96 of 462 spots (grid search) x 496 replies (short list); modeled reply Blue -> 1303 NE Run]
-  [Movement] Red: 1410 SE -> 1415 S, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 8).
+  [Movement select] Red: score 273.110 = dealt 1.06 x1.02 + (HP 398.0 - received 8.84 x1.04 - PSR 0.00) / enemy future 7.33 x my future 5.13 [two-ply, 96 of 362 spots (grid search) x 367 replies (short list); modeled reply Blue -> 0711 NE Run]
+  [Movement] Red: 1413 SW -> 1511 SW, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
     Blue: MASC (turn 1 in a row) needs 3, rolled 10 - works.
-  [Movement select] Blue: no spot deals damage - closing fallback
-  [Movement] Blue: 0606 N -> 1303 NE, Run (8 MP, 7 hexes, 2 heat; budget walk 4 / run 8 / jump 0)
-  [Ranged] Red -> Blue: range 13, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 13, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 29 = max 4 + sink 32 - current 0 - movement 2 - other 5; expected dmg 0.00)
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 5 - sinks 32 -> 0
-  -- end of turn 7: Red @ 1415 S: HP 279, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 7: Blue @ 1303 NE: HP 260, pilot hits 0, engine 1, gyro 0, heat 0
-
-=== TURN 8 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 12, Blue 3).
-  [Movement select] Blue: score 605.332 = dealt 10.75 x1.00 + (HP 367.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.19 x my future 5.17 [two-ply, 60 of 265 spots (grid search) x 310 replies (short list); modeled reply Red -> 1511 N Run]
-  [Movement] Blue: 1303 NE -> 1506 S, Run (6 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Red: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
-  [Movement] Red: 1415 S -> 1511 N, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Blue -> Red: range 5, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 29 = max 4 + sink 32 - current 0 - movement 2 - other 5; expected dmg 10.73)
-  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISLBXAC10: needs 8 (range mod +0), rolled 10 -> HIT [IS LB 10-X AC Ammo: 4 shots left]
-    ISPlasmaRifle: needs 8 (range mod +0), rolled 10 -> HIT [ISPlasmaRifleAmmo: 4 shots left]
-    ISERMediumLaser: needs 10 (range mod +2), rolled 8 -> miss
-    ISERMediumLaser: needs 10 (range mod +2), rolled 9 -> miss
-  [Ranged] Red -> Blue: range 5, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Movement select] Blue: score 563.516 = dealt 6.06 x1.00 + (HP 390.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 5.13 x my future 7.33 [enemy held at 1511; 109 spots with LOS]
+  [Movement] Blue: 0213 S -> 0213 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 8 / jump 0)
+  [Ranged] Red -> Blue: range 13, base TN 5 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 13, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISPlasmaRifle'] (weapon heat 12 of budget 36 = max 4 + sink 32 - current 0 - movement 0 - other 0; expected dmg 6.04)
+    ISLBXAC10: needs 9 (range mod +4), rolled 11 -> HIT [IS LB 10-X AC Ammo: 8 shots left]
+    ISPlasmaRifle: needs 9 (range mod +4), rolled 10 -> HIT [ISPlasmaRifleAmmo: 8 shots left]
   [Resolve] Blue -> Red: ISLBXAC10
     ISLBXAC10 hit for 10:
-      Hit location roll 6 (front table): Right Torso.
-10 damage (BALLISTIC) incoming to Right Torso (armor).
-  [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (20 -> 10 remaining).
+      Hit location roll 4 (front table): Right Arm.
+10 damage (BALLISTIC) incoming to Right Arm (armor).
+  [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (10 -> 0 remaining).
   [Resolve] Blue -> Red: ISPlasmaRifle
-      ISPlasmaRifle: +2 heat to Red (outside heat, p.102).
+      ISPlasmaRifle: +4 heat to Red (outside heat, p.102).
     ISPlasmaRifle hit for 10:
       Hit location roll 8 (front table): Left Torso.
 10 damage (ENERGY) incoming to Left Torso (armor).
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (20 -> 10 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
+Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
-FALL (failed Attack Phase PSR): Bombardier BMB-05A takes 7 falling damage (1D6 6: front table, 5-pt clusters).
+FALL (failed Attack Phase PSR): Bombardier BMB-05A takes 7 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
 5 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (19 -> 14 remaining).
-  Fall cluster (2 dmg): rolled 7 -> Center Torso
-2 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 2 armor pts destroyed at armor (14 -> 12 remaining).
-  Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).
-Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 10.
-  Pilot stays conscious.
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (24 -> 19 remaining).
+  Fall cluster (2 dmg): rolled 5 -> Right Leg
+2 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (26 -> 24 remaining).
+  Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
+  [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 + outside 4 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 12 + engine 0 - sinks 32 -> 0
+  -- end of turn 5: Red @ 1511 SW: HP 267, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
+  -- end of turn 5: Blue @ 0213 S: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 6 ===
+  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 8).
+Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 10.
+  Success - Bombardier BMB-05A is standing (remaining running MP 6).
+  [Movement select] Red: score 146.305 = dealt 0.00 x1.16 + (HP 371.0 - received 0.00 x1.09 - PSR 0.00) / enemy future 10.83 x my future 4.27 [two-ply, 52 of 254 spots (grid search) x 230 replies (short list); modeled reply Blue -> 0117 SW Run]
+  [Movement] Red: 1511 SW -> 1515 SE, Run (5 MP, 4 hexes, 2 heat; budget walk 5 / run 8 / jump 0; stood up with 6 MP left)
+  [Movement select] Blue: no spot deals damage - closing fallback
+  [Movement] Blue: 0213 S -> 0117 SW, Run (5 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
+  [Ranged] Red -> Blue: range 14, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 14, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 34 = max 4 + sink 32 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 32 -> 0
+  -- end of turn 6: Red @ 1515 SE: HP 267, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 6: Blue @ 0117 SW: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 7 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 4).
+    Blue: MASC (turn 1 in a row) needs 3, rolled 9 - works.
+  [Movement select] Blue: score 998.314 = dealt 8.89 x1.05 + (HP 390.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.66 x my future 9.29 [two-ply, 71 of 169 spots (grid search) x 294 replies (short list); modeled reply Red -> 1316 NE Walk]
+  [Movement] Blue: 0117 SW -> 0117 NE, Walk (3 MP, 0 hexes, 1 heat; budget walk 4 / run 8 / jump 0)
+  [Movement select] Red: score 149.683 = dealt 6.35 x1.02 + (HP 371.0 - received 8.46 x0.93 - PSR 0.00) / enemy future 9.29 x my future 3.66 [enemy held at 0117; 97 spots with LOS]
+  [Movement] Red: 1515 SE -> 1317 N, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
+  [Ranged] Blue -> Red: range 12, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 35 = max 4 + sink 32 - current 0 - movement 1 - other 0; expected dmg 7.79)
+  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
+    ISLBXAC10: needs 8 (range mod +2), rolled 8 -> HIT [IS LB 10-X AC Ammo: 7 shots left]
+    ISPlasmaRifle: needs 10 (range mod +4), rolled 4 -> miss [ISPlasmaRifleAmmo: 7 shots left]
+    ISERMediumLaser: needs 10 (range mod +4), rolled 7 -> miss
+    ISERMediumLaser: needs 10 (range mod +4), rolled 11 -> HIT
+  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
+  [Ranged] Red -> Blue: range 12, base TN 5 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0); firing ['ISRocketLauncher20', 'ISRocketLauncher20', 'ISRocketLauncher20'] (weapon heat 15 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 6.35)
+    ISRocketLauncher20: needs 10 (range mod +4, modifiers +1), rolled 7 -> miss [one-shot: now spent]
+    ISRocketLauncher20: needs 10 (range mod +4, modifiers +1), rolled 8 -> miss [one-shot: now spent]
+    ISRocketLauncher20: needs 10 (range mod +4, modifiers +1), rolled 8 -> miss [one-shot: now spent]
+  [Resolve] Blue -> Red: ISLBXAC10
+    ISLBXAC10 hit for 10:
+      Hit location roll 8 (left table): Center Torso.
+10 damage (BALLISTIC) incoming to Center Torso (armor).
+  [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (19 -> 9 remaining).
+  [Resolve] Blue -> Red: ISERMediumLaser
+    ISERMediumLaser hit for 5:
+      Hit location roll 11 (left table): Right Leg.
+5 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (24 -> 19 remaining).
+  [Heat] Red: 0 + movement 1 + weapons 15 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 22 + engine 0 - sinks 32 -> 0
+  -- end of turn 7: Red @ 1317 N: HP 252, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 7: Blue @ 0117 NE: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 8 ===
+  Initiative: Red lost the roll, moves first (rolled Red 2, Blue 6).
+  [Movement select] Red: no spot deals damage even before the reply (two-ply, 316 spots) - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Red: 1317 N -> 0716 SW, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Movement select] Blue: score 3234.469 = dealt 22.33 x1.08 + (HP 390.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 1.22 x my future 10.05 [enemy held at 0716; 94 spots with LOS]
+  [Movement] Blue: 0117 NE -> 0316 N, Walk (3 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
+  [Ranged] Red -> Blue: range 4, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 4, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 35 = max 4 + sink 32 - current 0 - movement 1 - other 0; expected dmg 18.52)
+  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
+    ISLBXAC10: needs 7 (range mod +0), rolled 8 -> HIT [IS LB 10-X AC Ammo: 6 shots left]
+    ISPlasmaRifle: needs 7 (range mod +0), rolled 11 -> HIT [ISPlasmaRifleAmmo: 6 shots left]
+    ISERMediumLaser: needs 7 (range mod +0), rolled 5 -> miss
+    ISERMediumLaser: needs 7 (range mod +0), rolled 6 -> miss
+  [Resolve] Blue -> Red: ISLBXAC10
+    ISLBXAC10 hit for 10:
+      Hit location roll 3 (right table): Right Leg.
+10 damage (BALLISTIC) incoming to Right Leg (armor).
+  [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (19 -> 9 remaining).
+  [Resolve] Blue -> Red: ISPlasmaRifle
+      ISPlasmaRifle: +2 heat to Red (outside heat, p.102).
+    ISPlasmaRifle hit for 10:
+      Hit location roll 7 (right table): Right Torso.
+10 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (20 -> 10 remaining).
+PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
+Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+  Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 + outside 2 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 22 + engine 5 - sinks 32 -> 0
-  -- end of turn 8: Red @ 1511 N: HP 252, pilot hits 1, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 8: Blue @ 1506 S: HP 260, pilot hits 0, engine 1, gyro 0, heat 0
+  [Heat] Blue: 0 + movement 1 + weapons 22 + engine 0 - sinks 32 -> 0
+  -- end of turn 8: Red @ 0716 SW: HP 232, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 8: Blue @ 0316 N: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 9 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
-    Blue: MASC (turn 1 in a row) needs 3, rolled 7 - works.
-  [Movement select] Blue: score 1231.736 = dealt 27.22 x1.00 + (HP 367.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 2.16 x my future 7.09 [two-ply, 125 of 359 spots (grid search) x 1 replies (short list); modeled reply Red -> 1511 N Run]
-  [Movement] Blue: 1506 S -> 1506 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 8 / jump 0)
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 5.
-  Success - Bombardier BMB-05A is standing (remaining running MP 6).
-  [Movement select] Red: CHARGE (TN 7, P 0.58, 39 dmg) on Blue: score 154.578 = dealt 22.75 x1.00 + (HP 356.0 - received 34.07 x1.00 - PSR 0.00) / enemy future 7.09 x my future 2.90 [incl. self-damage] beats 143.951
-  [Movement] Red declares a CHARGE against Blue (stops adjacent; 5 hexes counting the target's hex).
-  [Movement] Red: 1511 N -> 1507 N, Run (5 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0; stood up with 6 MP left)
-  [Ranged] Blue -> Red: range 1, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 31 = max 4 + sink 32 - current 0 - movement 0 - other 5; expected dmg 22.93)
+  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 11).
+  [Movement select] Red: score 30.311 = dealt 0.00 x1.02 + (HP 336.0 - received 16.13 x1.11 - PSR 0.00) / enemy future 11.39 x my future 1.09 [two-ply, 139 of 439 spots (grid search) x 388 replies (short list); modeled reply Blue -> 0815 SW Run]
+  [Movement] Red: 0716 SW -> 0415 NE, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+    Blue: MASC (turn 1 in a row) needs 3, rolled 3 - works.
+  [Movement select] Blue: score 4108.010 = dealt 15.37 x1.00 + (HP 390.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 1.09 x my future 11.39 [enemy held at 0415; 118 spots with LOS]
+  [Movement] Blue: 0316 N -> 0714 SE, Run (8 MP, 5 hexes, 2 heat; budget walk 4 / run 8 / jump 0)
+  [Ranged] Red -> Blue: range 3, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 3, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 34 = max 4 + sink 32 - current 0 - movement 2 - other 0; expected dmg 13.23)
   [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISLBXAC10: needs 6 (range mod +0), rolled 8 -> HIT [IS LB 10-X AC Ammo: 3 shots left]
-    ISPlasmaRifle: needs 6 (range mod +0), rolled 4 -> miss [ISPlasmaRifleAmmo: 3 shots left]
-    ISERMediumLaser: needs 6 (range mod +0), rolled 5 -> miss
-    ISERMediumLaser: needs 6 (range mod +0), rolled 8 -> HIT
-  [Ranged] Red: charging Blue - no ranged attacks this turn (pp.78-79).
+    ISLBXAC10: needs 8 (range mod +0), rolled 10 -> HIT [IS LB 10-X AC Ammo: 5 shots left]
+    ISPlasmaRifle: needs 8 (range mod +0), rolled 10 -> HIT [ISPlasmaRifleAmmo: 5 shots left]
+    ISERMediumLaser: needs 8 (range mod +0), rolled 8 -> HIT
+    ISERMediumLaser: needs 8 (range mod +0), rolled 9 -> HIT
   [Resolve] Blue -> Red: ISLBXAC10
     ISLBXAC10 hit for 10:
       Hit location roll 6 (front table): Right Torso.
 10 damage (BALLISTIC) incoming to Right Torso (armor).
   [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (10 -> 0 remaining).
+  [Resolve] Blue -> Red: ISPlasmaRifle
+      ISPlasmaRifle: +2 heat to Red (outside heat, p.102).
+    ISPlasmaRifle hit for 10:
+      Hit location roll 8 (front table): Left Torso.
+10 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (10 -> 0 remaining).
   [Resolve] Blue -> Red: ISERMediumLaser
     ISERMediumLaser hit for 5:
-      Hit location roll 5 (front table): Right Leg.
-5 damage (ENERGY) incoming to Right Leg (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (26 -> 21 remaining).
-  [Physical] Blue -> Red: kick (Left Leg) needs 6 (piloting 5 + base 2 + attack -1), rolled 10 -> HIT (14 dmg, front side)
-  [Physical] Red -> Blue: CHARGE needs 7 (piloting 5 + AMM 2 + TMM 0 + terrain 0 + comparative +0), rolled 9 -> HIT
-    kick (Left Leg) hits Red's Right Leg for 14.
-14 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 14 armor pts destroyed at armor (21 -> 7 remaining).
-    Charge: Blue takes 39 (front), Red takes 7.
-    Charge: 5 to Blue's Left Leg.
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (19 -> 14 remaining).
-    Charge: 5 to Blue's Center Torso.
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (21 -> 16 remaining).
-    Charge: 5 to Blue's Center Torso.
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (16 -> 11 remaining).
-    Charge: 5 to Blue's Right Arm.
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (12 -> 7 remaining).
-    Charge: 5 to Blue's Left Leg.
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (14 -> 9 remaining).
-    Charge: 5 to Blue's Center Torso.
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (11 -> 6 remaining).
-    Charge: 5 to Blue's Right Arm.
-5 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (7 -> 2 remaining).
-    Charge: 4 to Blue's Right Torso.
-4 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (13 -> 9 remaining).
-    Charge (attacker): 5 to Red's Left Leg.
-5 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (21 -> 16 remaining).
-    Charge (attacker): 2 to Red's Right Arm.
-2 damage (PHYSICAL) incoming to Right Arm (armor).
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (10 -> 8 remaining).
-    Blue is displaced 1506 -> 1505; Red advances into 1506.
-PSR trigger: 39 armor+structure lost this phase (>=20) -> +1.
-PSR trigger: charged -> +2.
-Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 6.
-  Failed - falls. (1 more not rolled.)
-FALL (failed Attack Phase PSR): Cataphract CTF-3LL takes 7 falling damage (1D6 4: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (IMPACT) incoming to Right Torso (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (9 -> 4 remaining).
-  Fall cluster (2 dmg): rolled 4 -> Right Arm
-2 damage (IMPACT) incoming to Right Arm (armor).
-  [STANDARD/IMPACT] 2 armor pts destroyed at armor (2 -> 0 remaining).
-  Seatbelt check: needs 5. Rolled 2. FAILED - pilot takes 1 hit (1/6).
-Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 7.
-  Pilot stays conscious.
-PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
-PSR trigger: kicked -> +0.
-PSR trigger: charged (attacker) -> +2.
-Attack Phase PSR 1/3: needs 8 (Piloting 5 + +3). Rolled 7.
-  Failed - falls. (2 more not rolled.)
-FALL (failed Attack Phase PSR): Bombardier BMB-05A takes 7 falling damage (1D6 2: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (12 -> 7 remaining).
-  Fall cluster (2 dmg): rolled 5 -> Right Leg
-2 damage (IMPACT) incoming to Right Leg (armor).
-  [STANDARD/IMPACT] 2 armor pts destroyed at armor (7 -> 5 remaining).
-  Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 0 + weapons 22 + engine 5 - sinks 32 -> 0
-  -- end of turn 9: Red @ 1506 N: HP 209, pilot hits 1, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 9: Blue @ 1505 S: HP 214, pilot hits 1, engine 1, gyro 0, heat 0 [PRONE]
-
-=== TURN 10 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 3).
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 7.
-  Success - Cataphract CTF-3LL is standing (remaining running MP 4).
-  [Movement select] Blue: score 630.517 = dealt 46.73 x1.08 + (HP 321.0 - received 8.29 x1.07 - PSR 0.00) / enemy future 5.82 x my future 10.82 [two-ply, 42 of 75 spots (grid search) x 1 replies (short list); modeled reply Red -> 1506 N Run]
-  [Movement] Blue: 1505 S -> 1606 SW, Run (4 MP, 2 hexes, 2 heat; budget walk 4 / run 6 / jump 0; stood up with 4 MP left)
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 10.
-  Success - Bombardier BMB-05A is standing (remaining running MP 6).
-  [Movement select] Red: score 326.208 = dealt 157.02 x1.00 + (HP 313.0 - received 32.47 x1.00 - PSR 0.00) / enemy future 10.82 x my future 6.52 [enemy held at 1606; 73 spots with LOS]
-  [Movement] Red: 1506 N -> 1507 NE, Run (6 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 0; stood up with 6 MP left)
-  [Ranged] Blue -> Red: range 1, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 29 = max 4 + sink 32 - current 0 - movement 2 - other 5; expected dmg 18.52)
-  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISLBXAC10: needs 7 (range mod +0), rolled 5 -> miss [IS LB 10-X AC Ammo: 2 shots left]
-    ISPlasmaRifle: needs 7 (range mod +0), rolled 5 -> miss [ISPlasmaRifleAmmo: 2 shots left]
-    ISERMediumLaser: needs 7 (range mod +0), rolled 11 -> HIT
-    ISERMediumLaser: needs 7 (range mod +0), rolled 4 -> miss
-  [Ranged] Red holds ['ISArrowIVSystem'] back for the Physical phase (plans push, expected 154.56).
-  [Ranged] Red -> Blue: range 1, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['ISSmallLaser'] (weapon heat 1 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.17)
-    ISSmallLaser: needs 6 (range mod +0), rolled 8 -> HIT
+      Hit location roll 3 (front table): Right Arm.
+5 damage (ENERGY) incoming to Right Arm (armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (10 -> 5/10 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
   [Resolve] Blue -> Red: ISERMediumLaser
     ISERMediumLaser hit for 5:
       Hit location roll 9 (front table): Left Leg.
 5 damage (ENERGY) incoming to Left Leg (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (16 -> 11 remaining).
-  [Resolve] Red -> Blue: ISSmallLaser
-    ISSmallLaser hit for 3:
-      Hit location roll 12 (front table): Head.
-      Head hit - pilot takes 1 hit (2/6), regardless of armor.
-3 damage (ENERGY) incoming to Head (armor).
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (9 -> 6 remaining).
-Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 5.
-  Pilot stays conscious.
-  [Physical] Blue -> Red: kick (Left Leg) needs 7 (piloting 5 + base 3 + attack -1), rolled 8 -> HIT (14 dmg, front side)
-  [Physical] Red -> Blue: push needs 6 (piloting 5 + base 2 + attack -1), rolled 7 -> HIT (211 dmg, front side)
-    kick (Left Leg) hits Red's Right Leg for 14.
-14 damage (PHYSICAL) incoming to Right Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (5 -> 0 remaining). 9 damage applied to structure [STANDARD] (15 -> 6/15 remaining).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (26 -> 21 remaining).
+PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
+Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+  Succeeded - remains standing.
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 + outside 2 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 22 + engine 0 - sinks 32 -> 0
+  -- end of turn 9: Red @ 0415 NE: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 9: Blue @ 0714 SE: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 10 ===
+  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 11).
+  [Movement select] Red: score 20.237 = dealt 0.00 x1.00 + (HP 301.0 - received 20.39 x0.87 - PSR 0.00) / enemy future 13.99 x my future 1.00 [two-ply, 125 of 498 spots (grid search) x 242 replies (short list); modeled reply Blue -> 0514 SW Walk]
+  [Movement] Red: 0415 NE -> 0116 SW, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Movement select] Blue: score 5475.121 = dealt 20.39 x0.87 + (HP 390.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 1.00 x my future 13.99 [enemy held at 0116; 82 spots with LOS]
+  [Movement] Blue: 0714 SE -> 0514 SE, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
+  [Ranged] Red -> Blue: range 4, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 4, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 35 = max 4 + sink 32 - current 0 - movement 1 - other 0; expected dmg 18.52)
+  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
+    ISLBXAC10: needs 7 (range mod +0), rolled 6 -> miss [IS LB 10-X AC Ammo: 4 shots left]
+    ISPlasmaRifle: needs 7 (range mod +0), rolled 5 -> miss [ISPlasmaRifleAmmo: 4 shots left]
+    ISERMediumLaser: needs 7 (range mod +0), rolled 8 -> HIT
+    ISERMediumLaser: needs 7 (range mod +0), rolled 5 -> miss
+  [Resolve] Blue -> Red: ISERMediumLaser
+    ISERMediumLaser hit for 5:
+      Hit location roll 5 (rear table): Right Leg.
+5 damage (ENERGY) incoming to Right Leg (rear_armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (9 -> 4 remaining).
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 22 + engine 0 - sinks 32 -> 0
+  -- end of turn 10: Red @ 0116 SW: HP 197, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 10: Blue @ 0514 SE: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 11 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
+    Blue: MASC (turn 1 in a row) needs 3, rolled 6 - works.
+  [Movement select] Blue: score 5252.366 = dealt 20.33 x1.18 + (HP 390.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 1.00 x my future 13.41 [two-ply, 94 of 516 spots (grid search) x 253 replies (short list); modeled reply Red -> 0616 NE Run]
+  [Movement] Blue: 0514 SE -> 1017 SW, Run (8 MP, 6 hexes, 2 heat; budget walk 4 / run 8 / jump 0)
+  [Movement select] Red: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Red: 0116 SW -> 0615 NE, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Ranged] Blue -> Red: range 4, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 34 = max 4 + sink 32 - current 0 - movement 2 - other 0; expected dmg 13.23)
+  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
+    ISLBXAC10: needs 8 (range mod +0), rolled 10 -> HIT [IS LB 10-X AC Ammo: 3 shots left]
+    ISPlasmaRifle: needs 8 (range mod +0), rolled 6 -> miss [ISPlasmaRifleAmmo: 3 shots left]
+    ISERMediumLaser: needs 8 (range mod +0), rolled 9 -> HIT
+    ISERMediumLaser: needs 8 (range mod +0), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 4, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Resolve] Blue -> Red: ISLBXAC10
+    ISLBXAC10 hit for 10:
+      Hit location roll 7 (right table): Right Torso.
+10 damage (BALLISTIC) incoming to Right Torso (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 10 damage applied to structure [STANDARD] (15 -> 5/15 remaining).
+  Check for possible critical. Roll a 4.
+    No critical hit.
+  [Resolve] Blue -> Red: ISERMediumLaser
+    ISERMediumLaser hit for 5:
+      Hit location roll 9 (right table): Left Torso.
+5 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (15 -> 10/15 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 22 + engine 0 - sinks 32 -> 0
+  [End] Red is now CRIPPLED (BattleMech Manual definition).
+  -- end of turn 11: Red @ 0615 NE: HP 182, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 11: Blue @ 1017 SW: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 12 ===
+  Initiative: Red lost the roll, moves first (rolled Red 4, Blue 6).
+  [Movement select] Red: score 17.892 = dealt 0.00 x1.00 + (HP 266.0 - received 6.06 x0.71 - PSR 0.00) / enemy future 14.63 x my future 1.00 [two-ply, 81 of 532 spots (grid search) x 143 replies (short list); modeled reply Blue -> 1014 N Walk]
+  [Movement] Red: 0615 NE -> 0608 N, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Movement select] Blue: score 5707.196 = dealt 4.45 x0.71 + (HP 390.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.00 x my future 14.63 [enemy held at 0608; 68 spots with LOS]
+  [Movement] Blue: 1017 SW -> 1015 N, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
+  [Ranged] Red -> Blue: range 9, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 9, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 35 = max 4 + sink 32 - current 0 - movement 1 - other 0; expected dmg 3.90)
+  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
+    ISLBXAC10: needs 10 (range mod +2), rolled 5 -> miss [IS LB 10-X AC Ammo: 2 shots left]
+    ISPlasmaRifle: needs 10 (range mod +2), rolled 6 -> miss [ISPlasmaRifleAmmo: 2 shots left]
+    ISERMediumLaser: needs 12 (range mod +4), rolled 6 -> miss
+    ISERMediumLaser: needs 12 (range mod +4), rolled 6 -> miss
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 22 + engine 0 - sinks 32 -> 0
+  -- end of turn 12: Red @ 0608 N: HP 182, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 12: Blue @ 1015 N: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 13 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 4, Blue 2).
+    Blue: MASC (turn 1 in a row) needs 3, rolled 7 - works.
+  [Movement select] Blue: score 5288.650 = dealt 19.45 x1.20 + (HP 390.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.00 x my future 13.50 [two-ply, 133 of 451 spots (grid search) x 614 replies (short list); modeled reply Red -> 1111 SE Run]
+  [Movement] Blue: 1015 N -> 1115 N, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 8 / jump 0)
+  [Movement select] Red: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Red: 0608 N -> 1111 NE, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Ranged] Blue -> Red: range 4, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 1 + heat 0); firing ['ISLBXAC10', 'ISERMediumLaser', 'ISPlasmaRifle', 'ISERMediumLaser'] (weapon heat 22 of budget 35 = max 4 + sink 32 - current 0 - movement 1 - other 0; expected dmg 13.23)
+  [Ranged] Blue fires in order: ['ISLBXAC10', 'ISPlasmaRifle', 'ISERMediumLaser', 'ISERMediumLaser'].
+    ISLBXAC10: needs 8 (range mod +0), rolled 8 -> HIT [IS LB 10-X AC Ammo: 1 shots left]
+    ISPlasmaRifle: needs 8 (range mod +0), rolled 2 -> miss [ISPlasmaRifleAmmo: 1 shots left]
+    ISERMediumLaser: needs 8 (range mod +0), rolled 10 -> HIT
+    ISERMediumLaser: needs 8 (range mod +0), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 4, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Resolve] Blue -> Red: ISLBXAC10
+    ISLBXAC10 hit for 10:
+      Hit location roll 7 (right table): Right Torso.
+10 damage (BALLISTIC) incoming to Right Torso (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (5 -> 0/15 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
-    Blue is pushed off the battlefield - destroyed (p.83).
-PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
-  Succeeded - remains standing.
-  [Heat] Red: 0 + movement 2 + weapons 1 + engine 0 - sinks 20 -> 0
-  -- end of turn 10: Red @ 1606 NE: HP 190, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 10: Blue @ 1606 SW: HP 211, pilot hits 2, engine 1, gyro 0, heat 0 [DESTROYED (Pushed off the battlefield)]
+  Right Torso DESTROYED!
+    Engine hit (1/3) from Right Torso destruction.
+    Engine hit (2/3) from Right Torso destruction.
+    Engine hit (3/3) from Right Torso destruction.
+  All critical slots in Right Torso marked DESTROYED.
+  Right Arm also destroyed (side torso rule).
+  All critical slots in Right Arm marked DESTROYED.
+  5 damage remains, transfers to Center Torso.
+  [Resolve] Blue -> Red: ISERMediumLaser
+    ISERMediumLaser hit for 5:
+      Hit location roll 8 (right table): Center Torso.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (9 -> 4 remaining).
+  [Heat] Blue: 0 + movement 1 + weapons 22 + engine 0 - sinks 32 -> 0
+  -- end of turn 13: Red @ 1111 NE: HP 167, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 13: Blue @ 1115 N: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
 
->>> Battle over on turn 10: Blue destroyed. <<<
+>>> Battle over on turn 13: Red destroyed. <<<

@@ -579,31 +579,9 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
     if wp::is_arrow(b, attacker, w) {
         let have = bin_kinds(&b.units[attacker], w);
         let mut plans = Vec::new();
-        if have.contains(&("standard".to_string(), String::new())) {
-            plans.push(ShotPlan::with_kind("artillery"));
-            // distant fire (18+ hexes, lands next turn; p.182): whether to use it is a bot decision (a stub for now)
-            let far = crate::forces::distance(b, attacker, target).is_some_and(|d| d >= crate::artillery::DISTANT_MIN);
-            // Princess / CASPAR aim by MegaMek's ArtilleryTargetingControl (princess_artillery.rs). Hydra uses the same aim
-            // (2026-11-21): a Hydra-priced aim that fired whenever the priced damage was positive was tried and did worse
-            // (80 battles: damage ratio 1.28 / 1.57 v 1.87 / 1.82) - MegaMek's "two enemies together" rule keeps rounds for
-            // better shots, and Hydra has no value for a round of ammunition yet (INTEGRATION__HYDRA.md). Gladiator: the stub
-            let offer = if b.units[attacker].is_princess_family() || b.units[attacker].bot == "hydra" {
-                let dmg = damage_per(b, attacker, w, &ShotPlan::with_kind("distant")).unwrap_or(0);
-                far && crate::princess_artillery::distant_aim(b, attacker, w, target, dmg).is_some()
-            } else {
-                far && crate::stubs::stub_distant_artillery(b, attacker, target)
-            };
-            if offer {
-                plans.push(ShotPlan::with_kind("distant"));
-            }
-        }
-        // smoke, inferno and thunder rounds (Core pp.190-191): fired at the target's hex, close range only
-        for m in ["smoke", "inferno_iv", "thunder"] {
-            if have.contains(&(m.to_string(), String::new())) {
-                let guidance = electronics::control_for(b, attacker, w, target, m);
-                plans.push(ShotPlan { guidance, ..ShotPlan::with_kind("artillery") });
-            }
-        }
+        // Daniel, 2026-12-03: "Artillery usually can't target units ... normal targeting of units is not permitted." An Arrow IV / Thumper /
+        // Sniper fires at HEXES only (hex_attack.rs; the close shot and the distant one). The one case a unit is the target is a homing round
+        // at a unit a TAG has designated (below). TO's special-case rule for artillery against units is not built yet.
         if have.contains(&("homing".to_string(), String::new())) && b.units[target].tag_designated.is_some() {
             plans.push(ShotPlan { guidance: FireControl { munition: "homing".into(), note: "homing".into(), ..FireControl::plain() }, ..ShotPlan::with_kind("homing") });
         }

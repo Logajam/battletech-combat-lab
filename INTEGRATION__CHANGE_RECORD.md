@@ -1,3 +1,20 @@
+### 2026-12-03 - Play-test fixes: artillery at hexes only, distant shot at a hex, Spot button, Jump / Flush tabs, TAG in the attack format (REVIEW PENDING (higher-level model))
+Daniel's play-test list, one batch.
+- ARTILLERY (Arrow IV / Thumper / Sniper) fires at HEXES only: the plans against a unit (close shot, distant, smoke, inferno, thunder) are gone
+  from `fire_modes.rs`; the one case a unit is the target is a homing round at a TAG-designated unit. TO's special-case rule is not built.
+  A hex 18+ hexes away is a DISTANT shot (`hex_attack::effective_round`, `artillery::announce_at`): announced now, lands next turn (p.182); with
+  no line of sight it still needs a spotter, so `spotting::reaches_indirectly` no longer stops at 17 hexes. The weapons tab lists artillery
+  damage and range (`weapon_profiles::artillery_numbers`).
+- REFERENCE BATTLES CHANGED ON PURPOSE (`check_rust_reference.py --update`): three of the 62, the ones whose artillery shot at units:
+  `zone_4v4_princess_v_caspar_hills`, `ev_tag_homing_c`, `ref_Bombardier_BMB-05A_vs_Cataphract_CTF-3LL_seed4`. The bots' artillery module
+  (`princess_artillery.rs`) aims through a unit target, so bots no longer fire standard artillery: a bot decision for Daniel (hex aiming for bots).
+- Spot button: counts only the unit firing now (`play_session.rs`), not any friend that could spot.
+- Page: the heat widget keeps its size (idle slots for context buttons 1 and 3; context button 3 is new, idle), a folder tab on its upper right
+  edge ("Jump" for a jumper; "Flush" for coolant pods / radical heat sinks, grey / hazard / green), the heat count fits a phone; TAG is an attack
+  (target by tap, context button 1 flips 'Mech / hex, Commit designates or skips; `tagCand`, `tagPick`); a prone unit's tabletop base is one level.
+- Checks: full gate: the 62 reference battles with the three updated, parity, cargo tests, the website checks all pass; `check_web_online.py` timed
+  out once under load (92 s) and passed alone.
+
 ### 2026-12-03 - P21 (b) FIRE ORDER: the person picks who declares fire next, the way movement works (REVIEW PENDING (higher-level model))
 Daniel's design (Core p.56 Declaration Order, p.39): firing order uses the movement method. The initiative loser goes first, then
 the winner, one unit at a time back and forth; any unit that has not yet declared can be picked; seeing declared fire is fine

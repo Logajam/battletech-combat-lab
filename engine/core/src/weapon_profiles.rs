@@ -116,6 +116,21 @@ pub fn artillery_kind(b: &mut Battle, u: UnitId, w: ItemId) -> Option<&'static s
     [("SNIPER", "SNIPERARTILLERY"), ("THUMPER", "THUMPERARTILLERY")].into_iter().find(|(k, long)| n.ends_with(k) || n.ends_with(long)).map(|(k, _)| k)
 }
 
+/// The artillery kind and its (damage, splash) read without changing the battle (the detail sheet's weapon list); None for any other weapon.
+pub fn artillery_numbers(b: &Battle, u: UnitId, w: ItemId) -> Option<(i64, i64)> {
+    let item = &b.units[u].items[w];
+    let n: String = match &item.canonical {
+        Some(c) => c.to_string(),
+        None => crate::weapon_rules::norm(&b.db.lookup_equipment(&item.name).map(|e| e.canonical_name().to_string()).unwrap_or_else(|| item.name.clone())).to_string(),
+    };
+    let kind = if n.contains("ARROWIV") {
+        "ARROWIV"
+    } else {
+        [("SNIPER", "SNIPERARTILLERY"), ("THUMPER", "THUMPERARTILLERY")].into_iter().find(|(k, long)| n.ends_with(k) || n.ends_with(long)).map(|(k, _)| k)?
+    };
+    Some(artillery_profile(kind))
+}
+
 pub fn is_arrow(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
     artillery_kind(b, u, w).is_some()
 }

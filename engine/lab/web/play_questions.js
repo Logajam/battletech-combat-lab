@@ -275,8 +275,21 @@ function foSelect(id) {
   S.req = foReq(r, id); S.sel = id; UI.view = id; UI.last = { kind: "unit", id };
   HANDLERS.target(S.req);
 }
+// TAG IN THE ATTACK FORMAT (Daniel, 2026-12-03: "Tag is still running the question format. Fairly sure we asked to use the attack format"): no pop-up.
+// The map shows the units TAG can reach (gold), the first in line is selected; a tap on another (unit, placard, chip) selects it, a tap on the
+// selected one again clears it. The action bar's context button 1 flips between the 'Mech and its hex when both are possible; Commit (hold)
+// designates ("TAG!", with the target and its number), or skips when nothing is selected.
+S.tag = null;
+const tagCand = () => (S.req && S.req.kind === "tag" && S.tag ? S.req.candidates.find((c) => c.id === S.tag.sel) || null : null);
+const tagTn = (c) => (c ? (S.tag.aim === "hex" ? c.tn_hex : c.tn_mech) : null);
+function tagPick(id) {
+  const c = S.req.candidates.find((x) => x.id === id); if (!c) return false;
+  if (S.tag.sel === id) { S.tag.sel = null; } else { S.tag.sel = id; if (tagTn(c) == null) S.tag.aim = S.tag.aim === "hex" ? "mech" : "hex"; }
+  chrome(); redraw(); return true;
+}
 HANDLERS.tag = (r) => {
-  ask(`<h3>${esc(r.name)}: TAG designation</h3>${errLine(r)}<div class="msg">TAG is its own short attack before the weapon attacks. Designating the 'Mech helps homing artillery; designating the hex works for the ground under it. Pick a target and what to light up, or skip.</div><table>${r.candidates.map((c) => `<tr><td>${esc(c.name)}</td><td>range ${c.distance}</td><td>${c.tn_mech != null ? `<button class="sm" data-act="tag" data-id="${c.id}" data-aim="mech">'Mech TN ${c.tn_mech}</button>` : ""}</td><td>${c.tn_hex != null ? `<button class="sm" data-act="tag" data-id="${c.id}" data-aim="hex">Hex TN ${c.tn_hex}</button>` : ""}</td></tr>`).join("")}</table><div class="row"><button class="go" data-act="tag" data-id="">Skip TAG</button></div>`);
+  const first = r.candidates[0]; S.tag = { sel: first ? first.id : null, aim: first && first.tn_mech != null ? "mech" : "hex" };
+  ask(""); toast(`${r.name}: TAG. Tap a target, hold Commit to designate it (or with none selected to skip).`);
 };
 // THE SPOT TOGGLE (Daniel, 2026-12-03: "When a spot button is pressed the target you have selected now becomes spotted. Push it again to
 // unspot"). The unit firing now spots the target in view (enemy or hex) for its friends' indirect fire; the button is the action bar's context

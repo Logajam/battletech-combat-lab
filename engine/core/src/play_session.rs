@@ -554,6 +554,18 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                                "ranges": it.weapon_range.as_ref().map(|r| json!({"min": r.min, "short": r.short, "medium": r.medium, "long": r.long}))})
                     }).collect();
                     s["weapons"] = Value::Array(ws);
+                    // artillery (Arrow IV, Thumper, Sniper) has no damage or range in the equipment table: its numbers are the artillery
+                    // profile and the shot bands (Daniel, 2026-12-03: "Arrow IV is not listing damage and range information")
+                    let ids: Vec<(usize, i64)> = s["weapons"].as_array().map(|a| a.iter().enumerate().filter_map(|(k, w)| w["id"].as_i64().map(|i| (k, i))).collect()).unwrap_or_default();
+                    for (k, i) in ids {
+                        if let Some((dmg, splash)) = crate::weapon_profiles::artillery_numbers(b, u, i as usize) {
+                            let (lo, hi) = crate::weapon_profiles::ARROW_RANGE;
+                            let w = &mut s["weapons"][k];
+                            w["damage"] = json!(dmg);
+                            w["ranges"] = json!({"min": lo, "short": hi, "medium": hi, "long": hi});
+                            w["note"] = json!(format!("artillery: {} hexes, {} to each hex beside the impact; {}+ hexes is a distant shot that lands next turn", format!("{}-{}", lo, hi), splash, crate::artillery::DISTANT_MIN));
+                        }
+                    }
                 }
                 s["equipment"] = equipment_json(b, u);
                 s
@@ -1157,7 +1169,9 @@ fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], hexes: &
     let team = b.units[attacker].team.clone().unwrap_or_default();
     for t in targets.iter_mut() {
         if let Some(aim) = aim_in(&t["id"]) {
-            let n = crate::spotting::spotters_json(b, &team, &aim).as_array().map_or(0, |a| a.len());
+            // only the unit firing now can press the Spot button, so only it counts (Daniel, 2026-12-03: the button showed for a target this unit
+            // cannot see, because another unit of the team could spot it)
+            let n = crate::spotting::spotters_json(b, &team, &aim).as_array().map_or(0, |a| a.iter().filter(|x| x["unit"] == json!(attacker)).count());
             t["spotters"] = json!(n);
         }
     }

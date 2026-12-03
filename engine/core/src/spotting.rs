@@ -258,11 +258,11 @@ pub fn tag_spot(b: &mut Battle, designator: UnitId, target: UnitId) {
 
 /// Can weapon `w` of unit `f` reach a target `d` hexes away by indirect fire through a spotter? Its range brackets; an
 /// artillery weapon (Arrow IV / Thumper / Sniper, artillery cannons) has none in the equipment table, and reaches with a
-/// spotter up to the distant-fire line, 17 hexes (beyond it the distant shot needs no spotter; p.182). Before 2026-11-21
+/// spotter, at any distance: the close shot (7-17) and the distant one (18+, p.182) both need a spotter when there is no line of sight (Daniel, 2026-12-03). Before 2026-11-21
 /// artillery never counted here, so no unit spotted for an Arrow IV carrier.
 pub fn reaches_indirectly(b: &mut Battle, f: UnitId, w: ItemId, d: i64) -> bool {
     if crate::weapon_profiles::is_arrow(b, f, w) || crate::weapon_profiles::is_art_cannon(b, f, w) {
-        return (1..crate::artillery::DISTANT_MIN).contains(&d);
+        return d >= 1; // a spotter serves the close shot and the distant one alike (Daniel, 2026-12-03)
     }
     crate::weapon_selection::range_bracket(b, f, w, d).is_some()
 }

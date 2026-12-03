@@ -1254,13 +1254,14 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
                 b.warn_stub("indirect_unplanned", &format!("{} fires indirectly at {}: Gladiator / Hydra movement does not plan for indirect fire or spotting yet", a_name, t_name));
             }
         } else {
-            if adv::indirect_weapons(b, attacker).is_empty() {
+            let mortars = adv::indirect_weapons(b, attacker);
+            if mortars.is_empty() {
                 b.log(format!("  [Ranged] {}: no LOS to {} - holds fire.", a_name, t_name));
                 b.ev("HOLD_FIRE").unit(attacker).other(target).what("no line of sight").emit(b);
                 return Prep::Done;
             }
             indirect = true;
-            indirect_ok = adv::indirect_weapons(b, attacker);
+            indirect_ok = mortars;
             los = LOSResult { los: true, modifier: crate::los::target_hex_modifier(t_hex, &b.board).unwrap(), distance: hex_distance(a_hex, t_hex) };
             cover = 0;
             b.log(format!(

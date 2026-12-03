@@ -64,7 +64,22 @@ function mpwHtml() {
   if (!v) return `<button class="mpw" data-act="mpw"><span class="big">${u.moved ? "Moved" : `MP ${u.run}`}</span><span class="sm">walk ${u.walk}${u.jump ? " · jump " + u.jump : ""}</span><span class="hint">hold: more</span></button>`;
   const o = S.dest ? optNow() : null, j = jumpOn(), max = S.attackSel ? mvBudget(S.attackSel.mode) : o ? mvBudget(o.mode) : j ? v.jump : v.run, used = S.attackSel ? S.attackSel.mp : o ? o.mp : 0, h = moveHeatParts();
   const canJump = v.jump > 0 && !standing() && !(u.prone && !S.standOn);
-  return `<button class="mpw" data-act="mpw"><span class="big">MP ${Math.max(0, max - used)}<small>/${max}</small></span><span class="ht${h.end > heatLimit(u) ? " over" : ""}">Heat<br>${heatLine(h.cur, h.diss, h.end)}</span><span class="sm">${canJump ? `<span class="jmp${j ? " on" : ""}" title="${j ? "Jump mode is ON: tap to go back to the ground moves" : "Tap this button to switch to jump mode"}">&#10548; JUMP${j ? " ON" : ""}</span> ` : ""}TMM +${S.attackSel ? S.attackSel.tmm ?? 0 : o ? o.tmm : 0}</span><span class="hint">${canJump ? (j ? "tap: back to ground" : "tap: Jump") : "hold: more moves"}</span></button>`;
+  return `<button class="mpw" data-act="mpw"><span class="big">MP ${Math.max(0, max - used)}<small>/${max}</small></span><span class="ht${h.end > heatLimit(u) ? " over" : ""}">Heat &nbsp;<br>${heatLine(h.cur, h.diss, h.end).replace(/ /g, "")}</span><span class="sm">TMM +${S.attackSel ? S.attackSel.tmm ?? 0 : o ? o.tmm : 0}</span><span class="hint">${canJump ? (j ? "tap: back to ground" : "tap: Jump") : "hold: more moves"}</span></button>`;
+}
+// THE FOLDER TAB on the widget's outer edge, upper right (Daniel, 2026-12-03): "Jump" in the movement phase, only for a unit that jumps (lit when
+// jump mode is on, grey when jumping is not active); "Flush" in the heat phases, only for a unit with coolant pods or a radical heat sink (grey when
+// not needed, hazard colour while heat would remain, green once the mode is switched on).
+function tabHtml() {
+  const u = activeUnit(), k = phaseKey(); if (!u || !S.req) return "";
+  if (k === "fire" || k === "phys" || k === "end") {
+    const e = eq(u), pods = (e.coolant || {}).pods, rad = (e.radical || {}).has; if (!pods && !rad) return "";
+    const end = k === "fire" ? fireHeatParts().end : k === "end" ? S.req.heat.projected : Math.max(0, (u.heat || 0) + (u.move_heat || 0) - (u.sinks ?? 0));
+    const on = pods ? e.coolant.mode === "now" : !!e.radical.on, st = on ? "on" : end > 0 ? "haz" : "off";
+    return `<button class="mtab flush ${st}" data-act="flush" title="${on ? "Flush is ON: tap to switch it off" : "Use the coolant pods / radical heat sinks this turn"}">Flush</button>`;
+  }
+  if (!(u.jump > 0)) return "";
+  const v = S.mv, canJump = !!v && v.jump > 0 && !standing() && !(u.prone && !S.standOn), j = canJump && jumpOn();
+  return `<button class="mtab jump ${j ? "on" : canJump ? "ready" : "off"}" data-act="mpw" title="${j ? "Jump mode is ON: tap to go back to the ground moves" : canJump ? "Tap to switch to jump mode" : "Jumping is not available now"}">Jump</button>`;
 }
 const STRIKE_LABEL = ["Strike", "Alpha Strike!", "ALPHA STRIKE!"];
 // the Strike / Alpha Strike button, ABOVE Commit in the fire phase (Daniel, 2026-11-29, P18 item 8; on 2026-11-27 it sat beside the heat display)
@@ -75,13 +90,16 @@ function strikeHtml() {
 // option 1: the context button of the moment (Stand up while a prone unit is asked; Spot in the fire phase), or nothing
 function ctxBtnHtml() {
   if (S.req && S.req.kind === "stand_up") return `<button class="more ctx${S.standOn ? " on" : ""}" data-act="standup">Stand up</button>`;
+  if (S.req && S.req.kind === "tag") { const c = tagCand(); if (c && c.tn_mech != null && c.tn_hex != null) return `<button class="more ctx on" data-act="tagaim" title="What the TAG designates: the 'Mech or its hex">${S.tag.aim === "hex" ? "Hex" : "Mech"}</button>`; }
   // THE SPOT TOGGLE (Daniel, 2026-12-03): the unit firing now spots the target in view; again to stop. Only when a friend could use it
   if (S.req && S.req.kind === "target" && S.fire && (spotting(S.fire.unit, S.fire.tcur) || spotCount(S.fire.tcur))) {
     const on = spotting(S.fire.unit, S.fire.tcur);
     return `<button class="more ctx${on ? " on" : ""}" data-act="spot" title="${on ? "Stop spotting this target" : "Spot this target for a friend's indirect fire"}">Spot</button>`; // on = yellow (the label stays short: the bar is phone-wide)
   }
-  return "";
+  return `<button class="more ctx idle" disabled aria-hidden="true" tabindex="-1"></button>`;   // idle: the slot stays, so the heat widget never grows into it
 }
+// option 3 (phones: between option 2 and Undo / Clear): nothing assigned yet, so it sits idle
+function ctx3Html() { return `<button class="more ctx idle" disabled aria-hidden="true" tabindex="-1"></button>`; }
 // option 2: more actions (the inspector)
 function moreHtml() { return `<button class="more" data-act="more" aria-label="More actions" title="More actions (the inspector)">&#8943;</button>`; }
 // COMMIT: hold to commit (650 ms); the label follows the plan (F3), its colour the move or the attack (F4), a warning for a known chance (F5)
@@ -90,7 +108,8 @@ function commitState() {
   if (!r) return S.over ? { lab: "Battle over", col: "#8795a5", dis: true } : { lab: "Working", sub: "the engine", col: "#8795a5", dis: true };
   if (r.kind === "deploy") return S.dp && S.dp.hex ? { lab: "Place", sub: `${S.dp.hex} facing ${S.dp.facing}`, col: "#00e5ff" } : { lab: "Place", sub: "tap a green hex", col: "#8795a5", dis: true };
   if (k === "end") return { lab: "Continue", sub: "hold to commit", col: "#8795a5" };
-  if (["boost", "jump_boost", "spot", "tag"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
+  if (r.kind === "tag") { const c = tagCand(), tn = tagTn(c); return c && tn != null ? { lab: "TAG!", sub: `${c.name} · ${S.tag.aim === "hex" ? "hex" : "'Mech"} ${tn}+`, col: "#e0503c" } : { lab: "Skip TAG", sub: "hold to commit", col: "#8795a5" }; }
+  if (["boost", "jump_boost", "spot"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
   if (k === "fire") {
     if (!S.decl && !S.fire) return { lab: "Hold fire", sub: "hold to commit", col: "#8795a5" };
     const n = S.fire ? S.fire.assign.size : S.decl.sel.size, t = S.fire ? fireTotals().per.size : 1, hp = fireHeatParts();
@@ -143,7 +162,7 @@ function chrome() {
   // (item 8: next to the weapon list, above the Commit button)
   // the order (Daniel, 2026-12-03): widget, option 1 (the context button: Stand up, Spot), Commit in the centre, option 2 (more: the inspector),
   // Undo over Clear; Strike floats above Commit (a weapons button, not part of the bar)
-  $("afloat").innerHTML = `<div class="l">${mpwHtml()}<span class="opt">${ctxBtnHtml()}</span></div><div class="cc">${strikeHtml()}${commitHtml()}</div><div class="r"><span class="opt">${moreHtml()}</span><span class="ud">${udHtml()}</span></div>`;
+  $("afloat").innerHTML = `<div class="l"><span class="mpwrap">${mpwHtml()}${tabHtml()}</span><span class="opt">${ctxBtnHtml()}</span></div><div class="cc">${strikeHtml()}${commitHtml()}</div><div class="r"><span class="opt">${moreHtml()}</span><span class="opt ctx3">${ctx3Html()}</span><span class="ud">${udHtml()}</span></div>`;
   $("ring").innerHTML = (UI.wl === "ring" && !UI.pickHex ? boxes.join("") : "") + ctxHtml();
   $("phase").innerHTML = turnText();
   drawWings(); drawInsp(); drawMenu(); drawSelCard();
