@@ -13,6 +13,7 @@
 use std::collections::HashSet;
 
 use crate::attack_resolution::{DeclChoice, DeclCtx};
+use crate::split_fire::Aim;
 use crate::battle::{Battle, UnitId};
 use crate::fire_modes::Planner;
 use crate::gladiator_bots::GladiatorBots;
@@ -96,9 +97,23 @@ pub trait Controller {
     fn end_phase(&mut self, _b: &mut Battle, _u: UnitId, _weapon_heat: i64) -> Option<String> {
         None
     }
-    /// A shot at a hex before the unit target (hex_fire.rs): None = none (more).
-    fn hex_shot(&mut self, _b: &mut Battle, _attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
-        None
+    /// The primary target as a unit or a hex (hex_attack.rs). Default: the unit `target`.
+    fn target_aim(&mut self, b: &mut Battle, attacker: UnitId, inner: &mut GladiatorBots) -> Option<Aim> {
+        self.target(b, attacker, inner).map(Aim::Unit)
+    }
+    /// A further target, unit or hex, after the primary and the ones in `done`; None: no more. Default: `secondary` for a unit primary.
+    fn secondary_aim(&mut self, b: &mut Battle, attacker: UnitId, primary: &Aim, done: &[Aim], inner: &mut GladiatorBots) -> Option<Aim> {
+        let Aim::Unit(p) = primary else { return None };
+        let units: Vec<UnitId> = done.iter().filter_map(|a| a.unit()).collect();
+        self.secondary(b, attacker, *p, &units, inner).map(Aim::Unit)
+    }
+    /// The weapons fired at a hex the person targets (hex_attack.rs). Default: none.
+    fn hex_declaration(&mut self, _b: &mut Battle, _ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
+        crate::hex_attack::HexChoice::default()
+    }
+    /// A spot of a unit or a hex. Default: `spot`.
+    fn spot_aim(&mut self, b: &mut Battle, u: UnitId, inner: &mut GladiatorBots) -> Option<(Aim, bool)> {
+        self.spot(b, u, inner).map(|(t, f)| (Aim::Unit(t), f))
     }
     /// TAG designation: None = does not designate.
     fn tag(&mut self, _b: &mut Battle, _attacker: UnitId, _cands: &[crate::tag::TagCandidate]) -> Option<(UnitId, &'static str)> {
@@ -144,6 +159,14 @@ impl<C: Controller> HumanBots<C> {
         placed
     }
 
+    /// A target decision in the log: a unit as `Target`, a hex as a choice.
+    fn log_aim(&mut self, unit: UnitId, aim: &Option<Aim>) {
+        match aim {
+            Some(Aim::Hex(h)) => self.log.push(Decision::Choice { unit, kind: "hex target", answer: h.clone() }),
+            other => self.log.push(Decision::Target { unit, target: other.as_ref().and_then(|a| a.unit()) }),
+        }
+    }
+
     pub fn new(ctl: C, human: impl IntoIterator<Item = UnitId>) -> Self {
         HumanBots { inner: GladiatorBots, ctl, human: human.into_iter().collect(), log: Vec::new(), timeline: Default::default() }
     }
@@ -166,11 +189,40 @@ impl<C: Controller> BotSet for HumanBots<C> {
         target
     }
 
-    fn hex_shot(&mut self, b: &mut Battle, attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
+    fn choose_aim(&mut self, b: &mut Battle, attacker: UnitId) -> Option<Aim> {
+        if !self.is_h(b, attacker, "fire") {
+            return self.inner.choose_target(b, attacker).map(Aim::Unit);
+        }
+        let aim = self.ctl.target_aim(b, attacker, &mut self.inner);
+        self.log_aim(attacker, &aim);
+        aim
+    }
+
+    fn next_secondary_aim(&mut self, b: &mut Battle, attacker: UnitId, primary: &Aim, done: &[Aim]) -> Option<Option<Aim>> {
         if !self.is_h(b, attacker, "fire") {
             return None;
         }
-        self.ctl.hex_shot(b, attacker)
+        let t = self.ctl.secondary_aim(b, attacker, primary, done, &mut self.inner);
+        self.log_aim(attacker, &t);
+        Some(t)
+    }
+
+    fn hex_declaration(&mut self, b: &mut Battle, ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
+        if !self.is_h(b, ctx.attacker, "fire") {
+            return crate::hex_attack::HexChoice::default();
+        }
+        let c = self.ctl.hex_declaration(b, ctx);
+        self.log.push(Decision::Choice { unit: ctx.attacker, kind: "hex weapons", answer: format!("{} at hex {}", c.weapons.len(), ctx.hex) });
+        c
+    }
+
+    fn choose_spot_aim(&mut self, b: &mut Battle, u: UnitId) -> Option<(Aim, bool)> {
+        if !self.is_h(b, u, "fire") {
+            return self.inner.choose_spot(b, u).map(|(t, f)| (Aim::Unit(t), f));
+        }
+        let r = self.ctl.spot_aim(b, u, &mut self.inner);
+        self.log.push(Decision::Choice { unit: u, kind: "spot", answer: format!("{:?}", r) });
+        r
     }
 
     fn next_secondary(&mut self, b: &mut Battle, attacker: UnitId, primary: UnitId, done: &[UnitId]) -> Option<Option<UnitId>> {
@@ -357,6 +409,10 @@ impl<C: Controller> BotSet for HumanBots<C> {
     fn choose_tag(&mut self, b: &mut Battle, attacker: UnitId, cands: &[crate::tag::TagCandidate]) -> Option<Option<(UnitId, &'static str)>> {
         if !self.is_h(b, attacker, "fire") {
             return None;
+        }
+        // TAG is offered only when it could help the team (Daniel, 2026-12-03); otherwise the person's unit simply does not designate
+        if !crate::spotting::tag_helps_team(b, attacker) {
+            return Some(None);
         }
         let r = self.ctl.tag(b, attacker, cands);
         self.log.push(Decision::Choice { unit: attacker, kind: "tag", answer: format!("{:?}", r) });

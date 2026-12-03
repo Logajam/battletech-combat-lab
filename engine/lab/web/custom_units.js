@@ -268,12 +268,14 @@
   // ---- the accounts: two sections, both active at once; their lists fill the Add units picker (Source choice)
   const DAY = 24 * 3600 * 1000;
   const A = { mordel: { rows: [], at: 0, busy: false, err: "", msg: "" }, mekbay: { units: [], forces: [], skipped: [], as: 0, at: 0, busy: false, err: "", msg: "" } };
-  const S = { src: "library", sel: new Set(), busy: false };      // the picker's state: the Source chosen, and the rows ticked in it
+  const S = { src: "all", sel: new Set(), busy: false };      // the picker's state: the Source chosen, and the rows ticked in it
   const keyMo = () => getKey(KEY), idMb = () => getKey(KEY_MB);
   const when = (t) => (!t ? "not loaded yet" : Date.now() - t < 120000 ? "updated just now" : `updated ${new Date(t).toLocaleDateString()}`);
   const KEY_OK = /^mn_[0-9a-f]{64}$/;
   const rowKey = (u) => `${u.t}:${u.id}`;
-  const rowsOf = () => (S.src === "mordel" ? A.mordel.rows : S.src === "mekbay-units" ? A.mekbay.units : S.src === "mekbay-forces" ? A.mekbay.forces : []);
+  // "All" (Daniel, 2026-12-03: first option, above Library): every linked account's mechs, then the whole Library, in one list
+  const libRows = () => (lab.units || []).filter((u) => u.ok).map((u) => ({ t: "lib", id: u.id, name: u.name, tons: u.tons, bv: u.bv, canon: true, priv: "public" }));
+  const rowsOf = () => (S.src === "all" ? [...A.mordel.rows, ...A.mekbay.units, ...libRows()] : S.src === "mordel" ? A.mordel.rows : S.src === "mekbay-units" ? A.mekbay.units : S.src === "mekbay-forces" ? A.mekbay.forces : []);
 
   async function loadMordel(force) {
     const key = keyMo(), a = A.mordel;
@@ -318,11 +320,12 @@
     el("cu-notes").textContent = [...mb.skipped, ...(mb.as ? [`${mb.as} Alpha Strike force${mb.as === 1 ? "" : "s"} left out (only Classic BattleTech is played here).`] : [])].join("\n");
     // the picker's Source choice: the Library, and each account that is linked
     const opts = [["library", "Library"]];
+    if (keyMo() || idMb()) opts.unshift(["all", "All (Library and my accounts)"]);
     if (keyMo()) opts.push(["mordel", `Mordel.Net: my mechs (${mo.rows.length})`]);
     if (idMb()) opts.push(["mekbay-units", `MekBay: my custom units (${mb.units.length})`], ["mekbay-forces", `MekBay: my saved forces (${mb.forces.length})`]);
     const sel = el("ub-source");
     sel.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
-    if (!opts.some(([v]) => v === S.src)) S.src = "library";
+    if (!opts.some(([v]) => v === S.src)) S.src = "library";   // "All" only exists while an account is linked
     sel.value = S.src; el("ub-source-wrap").hidden = opts.length < 2;
     showSource();
   }
@@ -366,7 +369,7 @@
         note(`Reading force ${f.name}...`);
         try {
           const r = await mekbayForceUnits(c, id, f);
-          team.units.push(...r.entries); added += r.entries.length; S.sel.delete(rowKey(f));
+          team.units.push(...r.entries); added += r.entries.length;
           r.notes.forEach((n) => notes.push(`${f.name}: ${n}`));
         } catch (e) { notes.push(`${f.name}: ${e.message}`); }
       }
@@ -382,7 +385,7 @@
       try { text = u.text || await mordelFile(u, key); } catch (e) { notes.push(`${u.name}: ${e.message}`); continue; }
       const c = await customFromText(text, u.t === "mb" ? `MekBay ${u.id}` : `Mordel ${u.t} ${u.id}`);
       if (c.error) { notes.push(`${u.name}: ${c.error}`); continue; }
-      team.units.push(c.entry); added++; S.sel.delete(rowKey(u));
+      team.units.push(c.entry); added++;
       c.warnings.slice(0, 4).forEach((w) => notes.push(`${u.name}: the engine says "${w}"`));
       if (c.entry.bv != null && u.bv && Math.abs(c.entry.bv - u.bv) > Math.max(5, u.bv * 0.02)) notes.push(`${u.name}: Battle Value here is ${c.entry.bv}, Mordel.Net shows ${u.bv} (equipment or rules the engine reads differently)`);
     }
@@ -393,7 +396,11 @@
     const picks = rowsOf().filter((u) => S.sel.has(rowKey(u)));
     S.busy = true;
     let r;
-    try { r = S.src === "mekbay-forces" ? await addForces(picks) : await addRows(picks, keyMo()); } finally { S.busy = false; }
+    try {
+      const lib = picks.filter((u) => u.t === "lib"), rest = picks.filter((u) => u.t !== "lib");
+      r = S.src === "mekbay-forces" ? await addForces(picks) : await addRows(rest, keyMo());
+      if (lib.length) { addUnits(team, lib.map((u) => u.id)); r.added += lib.length; }     // Library rows of the "All" list: ordinary stock units
+    } finally { S.busy = false; }
     save(); drawTeams(); draw(); drawAddTo();
     note(`${r.added} unit${r.added === 1 ? "" : "s"} added to ${team.name}.${r.notes.length ? " Notes: " + r.notes.join(" | ") : ""}`);
   }

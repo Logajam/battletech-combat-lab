@@ -112,7 +112,21 @@ const { chromium } = require('playwright');
     await p.fill("#ub-name", "Locust LCT-1V"); await p.waitForTimeout(400);
     await p.locator("#ub-list tbody tr").first().click(); await p.click("#ub-add");
     check("Add selected puts the unit in the team", await p.evaluate(() => lab.teams[0].units.length) === nBefore + 1);
-    await p.evaluate(() => { lab.teams[0].units.pop(); save(); drawTeams(); });
+    // Daniel, 2026-12-03: the chosen row stays lit after an add (the same mech again), and Add selected can be pressed twice
+    check("the chosen row stays highlighted after Add selected", await p.locator("#ub-list tbody tr.on").count() === 1);
+    await p.click("#ub-add");
+    check("pressing Add selected again adds the same unit again", await p.evaluate(() => lab.teams[0].units.length) === nBefore + 2);
+    // Previous unit / Next unit on the configuration sheet: keeps the design and opens the neighbour, round the ends
+    await p.evaluate((i) => openSheet(lab.teams[0].units[i].id, 0, i), nBefore);
+    await p.waitForSelector(".dialog.sheet #sh-next", { timeout: 30000 });
+    await p.click(".dialog.sheet #sh-next");
+    await p.waitForFunction((t) => { const e = document.querySelector(".dialog.sheet .sheet-title-text"); return e && e.textContent.includes("editing") && lab.teams[0].units.length; }, null, { timeout: 30000 });
+    check("Next unit opens one sheet (the old one closes)", await p.locator(".dialog.sheet").count() === 1);
+    await p.click(".dialog.sheet #sh-prev");
+    await p.waitForSelector(".dialog.sheet #sh-prev", { timeout: 30000 });
+    check("Previous unit opens one sheet", await p.locator(".dialog.sheet").count() === 1);
+    while (await p.locator(".dialog.sheet").count()) await p.locator(".dialog.sheet .closebox").first().click();
+    await p.evaluate(() => { lab.teams[0].units.pop(); lab.teams[0].units.pop(); save(); drawTeams(); });
     await p.fill("#ub-name", "");
     await p.click("#picker-close");
     check("Done closes the picker", !(await p.isVisible("#picker")));

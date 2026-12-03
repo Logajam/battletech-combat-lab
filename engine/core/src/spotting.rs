@@ -47,6 +47,15 @@ pub struct Spot {
     pub tag: bool,
 }
 
+/// A spot of a HEX this turn (a person's; hex_attack.rs): `spotter` has line of sight to `hex`, and friends may fire indirectly at that hex
+/// through it (p.70, "a target": a hex is one, p.56). One target a turn, unit or hex (p.62).
+#[derive(Clone, Debug, PartialEq)]
+pub struct HexSpot {
+    pub spotter: UnitId,
+    pub hex: String,
+    pub fires: bool,
+}
+
 /// The spotter an indirect attack uses and what it adds to the Target Number.
 #[derive(Clone, Debug)]
 pub struct SpotterUse {
@@ -101,6 +110,48 @@ pub fn spot_of(b: &Battle, u: UnitId) -> Option<&Spot> {
     b.spots.iter().find(|s| s.spotter == u)
 }
 
+/// The hex `u` spots this turn, if any.
+pub fn hex_spot_of(b: &Battle, u: UnitId) -> Option<&HexSpot> {
+    b.hex_spots.iter().find(|s| s.spotter == u)
+}
+
+/// Does `u` spot (a unit or a hex) and hold its own fire this turn?
+pub fn holds_fire_to_spot(b: &Battle, u: UnitId) -> bool {
+    spot_of(b, u).is_some_and(|s| !s.fires) || hex_spot_of(b, u).is_some_and(|s| !s.fires)
+}
+
+/// Line of sight from `from` to a hex as the target (p.58): (has LOS, terrain modifier along it, the hex's own terrain left out).
+pub fn hex_sight(b: &Battle, from: UnitId, hex: &str) -> Option<(bool, i64)> {
+    let (a, t) = (hex_of(b, from)?, parse_hex_label(hex).ok()?);
+    if a == t {
+        return Some((true, 0));
+    }
+    let trace = crate::los::trace_los_to_hex(a, t, &b.board, crate::attack_resolution::los_height(&b.units[from])).ok()?;
+    Some((trace.result.los, trace.result.modifier))
+}
+
+/// The best friendly spotter of `hex` for `attacker`'s indirect attack on it (lowest added modifier; ties: roster order).
+pub fn best_hex_spotter(b: &mut Battle, attacker: UnitId, hex: &str) -> Option<SpotterUse> {
+    let team = b.units[attacker].team.clone();
+    let spots: Vec<HexSpot> = b.hex_spots.iter().filter(|s| s.hex == hex && s.spotter != attacker).cloned().collect();
+    let mut best: Option<SpotterUse> = None;
+    for s in spots {
+        if b.units[s.spotter].team != team || !can_spot(b, s.spotter) {
+            continue;
+        }
+        let Some((true, los_modifier)) = hex_sight(b, s.spotter, hex) else { continue };
+        let amm = crate::combat::mode_to_amm(&b.units[s.spotter].move_mode);
+        let attacking = if s.fires && !console_spots_free(b, s.spotter) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
+        let extra = INDIRECT_MODIFIER + amm + attacking;
+        if best.as_ref().is_none_or(|x| los_modifier + extra < x.los_modifier + x.extra) {
+            let name = b.units[s.spotter].side_name.clone().unwrap_or_default();
+            let note = format!("indirect +{}, spotter {} AMM +{}{}, terrain from the spotter +{}", INDIRECT_MODIFIER, name, amm, if attacking > 0 { ", spotter also attacks +1" } else { "" }, los_modifier);
+            best = Some(SpotterUse { spotter: s.spotter, los_modifier, extra, note });
+        }
+    }
+    best
+}
+
 /// A working Cockpit Command Console's second warrior spots, so the Spotter Attacking modifiers do not apply (p.203).
 pub fn console_spots_free(b: &Battle, u: UnitId) -> bool {
     crate::mech_state::console_active(&b.units[u])
@@ -115,6 +166,8 @@ fn attacking_penalty(b: &Battle, s: &Spot) -> bool {
 pub fn own_attack_modifier(b: &Battle, u: UnitId) -> i64 {
     match spot_of(b, u) {
         Some(s) if attacking_penalty(b, s) => SPOTTER_ATTACKING_MODIFIER,
+        // a hex spot carries the same +1 (p.70)
+        _ if hex_spot_of(b, u).is_some_and(|s| s.fires && !console_spots_free(b, u)) => SPOTTER_ATTACKING_MODIFIER,
         _ => 0,
     }
 }
@@ -156,11 +209,27 @@ pub fn best_spotter(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<
 pub fn declare_spotting(b: &mut Battle, order: &[UnitId], bot: &mut dyn crate::attack_resolution::RangedBot) {
     let tagged: Vec<Spot> = b.spots.iter().filter(|s| s.tag).cloned().collect();
     b.spots = tagged;
+    b.hex_spots.clear();
     for &u in order {
         if spot_of(b, u).is_some() || !can_spot(b, u) {
             continue;
         }
-        if let Some((target, fires)) = bot.choose_spot(b, u) {
+        let choice = match bot.choose_spot_aim(b, u) {
+            Some((crate::split_fire::Aim::Hex(hex), fires)) => {
+                // a person spots a hex (hex_attack.rs): it must see it (p.62)
+                let a_name = b.units[u].side_name.clone().unwrap_or_default();
+                if hex_sight(b, u, &hex).is_some_and(|x| x.0) {
+                    b.log(format!("  [Spot] {} spots hex {} for indirect fire (p.70){}.", a_name, hex, if fires { "; it also fires (+1 to its own attacks and to the indirect fire it spots for)" } else { " and holds its own fire" }));
+                    b.hex_spots.push(HexSpot { spotter: u, hex, fires });
+                } else {
+                    b.log(format!("  [Spot] {} cannot see hex {} - no spot.", a_name, hex));
+                }
+                None
+            }
+            Some((crate::split_fire::Aim::Unit(t), fires)) => Some((t, fires)),
+            None => None,
+        };
+        if let Some((target, fires)) = choice {
             let (a_name, t_name) = (b.units[u].side_name.clone().unwrap_or_default(), b.units[target].side_name.clone().unwrap_or_default());
             b.log(format!(
                 "  [Spot] {} spots {} for indirect fire (p.70){}.",
@@ -282,4 +351,217 @@ pub fn princess_spot(b: &mut Battle, u: UnitId, plan_damage: Option<f64>) -> Opt
     }
     let target = if closest.len() > 1 { closest[b.pick_number(closest.len() as i64) as usize - 1] } else { closest[0] };
     Some((target, useful))
+}
+
+// ===== THE PERSON'S SPOTTING ACTION (Daniel, 2026-12-03) =====
+// Daniel: "Spotting is a special action. Its the player's job to assign spotters before the Indirect fire units are assigned
+// targets." So a person is not asked a spotting question at the start of the phase (`declare_spotting` skips their units): while
+// one of their units is asked for its target, the page may make ANY of their units that has not fired yet this phase a spotter
+// (the `spot` query, play_session.rs; `set_person_spot`), and only when a friend could use the spot (Daniel: "if there are units
+// on your team that could benefit from spotting, only then do TAG and Spotting become options"; `spot_users`).
+// Core p.70 adds the Spotter Attacking +1 when the spotter ALSO attacks in the phase. The engine rolls each unit's attacks as it
+// declares, so the spot carries the person's word for it (`fires`): a spotter that holds fire is held to it when its turn comes
+// (`holds_fire_to_spot`); one whose turn is over without firing spots with `fires` false; one that has fired cannot spot any more,
+// because its attacks were rolled without the +1 that spotting puts on them (p.70).
+
+use crate::split_fire::Aim;
+
+/// Has `u` fired any weapon in this Ranged Attack Phase?
+pub fn has_fired(b: &Battle, u: UnitId) -> bool {
+    crate::split_fire::state_of(b, u).is_some_and(|s| !s.used.is_empty())
+}
+
+fn aim_hex(b: &Battle, aim: &Aim) -> Option<(i64, i64)> {
+    match aim {
+        Aim::Unit(t) => hex_of(b, *t),
+        Aim::Hex(h) => parse_hex_label(h).ok(),
+    }
+}
+
+/// Line of sight from `from` to a target that is a unit or a hex: (has LOS, terrain modifier along it).
+fn aim_sight(b: &Battle, from: UnitId, aim: &Aim) -> Option<(bool, i64)> {
+    match aim {
+        Aim::Unit(t) => sight(b, from, *t),
+        Aim::Hex(h) => hex_sight(b, from, h),
+    }
+}
+
+/// The friends that could fire indirectly at `aim` through `spotter` now: its team, not the spotter, still to fire this phase,
+/// with a weapon that can fire indirectly and reaches it; one that sees the target only with a 'Mech mortar (p.70: an attacker that
+/// sees the target may not fire indirectly at it; TO:AUE p.136: a mortar may).
+pub fn spot_users(b: &mut Battle, spotter: UnitId, aim: &Aim) -> Vec<UnitId> {
+    let team = b.units[spotter].team.clone();
+    let Some(t) = aim_hex(b, aim) else { return Vec::new() };
+    let mut out = Vec::new();
+    for f in 0..b.units.len() {
+        if f == spotter || b.units[f].team != team || b.units[f].hex.is_none() || b.is_destroyed(f) || b.units[f].shutdown || b.ranged_acted.contains(&f) {
+            continue;
+        }
+        // a friend that sees the target may not fire indirectly at it (p.70), except with a 'Mech mortar (TO:AUE p.136; Daniel, 2026-12-03)
+        let sees = match aim_sight(b, f, aim) {
+            Some((false, _)) => false,
+            Some((true, _)) => true,
+            None => continue,
+        };
+        let Some(fh) = hex_of(b, f) else { continue };
+        let d = hex_distance(fh, t);
+        let ws = if sees { crate::advanced_weapons::indirect_weapons(b, f) } else { indirect_capable(b, f) };
+        if ws.iter().any(|&w| reaches_indirectly(b, f, w, d)) {
+            out.push(f);
+        }
+    }
+    out
+}
+
+/// What `spotter` spotting `aim` adds to a friend's indirect attack (p.70): (terrain along the spotter's line, the spotter's
+/// attacker movement modifier, the Spotter Attacking +1 when it also fires), or why it cannot spot it. The +1 indirect fire
+/// modifier comes on top. A TAG spot of the same target carries no Spotter Attacking modifier.
+pub fn spot_terms(b: &mut Battle, spotter: UnitId, aim: &Aim, fires: bool) -> Result<(i64, i64, i64), String> {
+    if !can_spot(b, spotter) {
+        return Err("it cannot spot now (shut down, out of the fight, or it declared a charge or a death from above, p.62)".into());
+    }
+    let tag = spot_of(b, spotter).filter(|s| s.tag).map(|s| s.target);
+    if let Some(t) = tag {
+        if *aim != Aim::Unit(t) {
+            return Err("it hit with TAG this turn, so that target is its spot (p.70)".into());
+        }
+    }
+    if let Aim::Unit(t) = aim {
+        if b.units[*t].team == b.units[spotter].team || b.units[*t].hex.is_none() || b.is_destroyed(*t) {
+            return Err("only an enemy on the map (or a hex) can be spotted".into());
+        }
+    }
+    let Some((true, los)) = aim_sight(b, spotter, aim) else { return Err("it has no line of sight to that target (p.62)".into()) };
+    let amm = crate::combat::mode_to_amm(&b.units[spotter].move_mode);
+    let attacking = if fires && tag.is_none() && !console_spots_free(b, spotter) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
+    Ok((los, amm, attacking))
+}
+
+/// The words for what a spot adds, e.g. "+3: indirect +1, Scout walked +1, light woods on its line +1".
+fn terms_text(b: &Battle, spotter: UnitId, (los, amm, attacking): (i64, i64, i64)) -> String {
+    let mut parts = vec![format!("indirect +{}", INDIRECT_MODIFIER), format!("spotter's movement ({}) +{}", b.units[spotter].move_mode, amm)];
+    if los != 0 {
+        parts.push(format!("terrain on the spotter's line +{}", los));
+    }
+    if attacking != 0 {
+        parts.push(format!("spotter also fires +{}", attacking));
+    }
+    format!("+{}: {}", INDIRECT_MODIFIER + los + amm + attacking, parts.join(", "))
+}
+
+fn aim_json(b: &Battle, aim: &Aim) -> (serde_json::Value, String) {
+    match aim {
+        Aim::Unit(t) => (serde_json::json!(t), b.units[*t].side_name.clone().unwrap_or_default()),
+        Aim::Hex(h) => (serde_json::json!(format!("hex:{}", h)), format!("hex {}", h)),
+    }
+}
+
+/// This turn's spots of `team`, each with what it adds to an indirect attack (for the page's markers).
+pub fn spots_json(b: &mut Battle, team: &str) -> serde_json::Value {
+    let mut all: Vec<(UnitId, Aim, bool, bool)> = b.spots.iter().map(|s| (s.spotter, Aim::Unit(s.target), s.fires, s.tag)).collect();
+    all.extend(b.hex_spots.iter().map(|s| (s.spotter, Aim::Hex(s.hex.clone()), s.fires, false)));
+    let mut out = Vec::new();
+    for (u, aim, fires, tag) in all {
+        if b.units[u].team.as_deref() != Some(team) {
+            continue;
+        }
+        let (target, target_name) = aim_json(b, &aim);
+        let terms = spot_terms(b, u, &aim, fires && !tag).ok();
+        out.push(serde_json::json!({"spotter": u, "name": b.units[u].side_name.clone().unwrap_or_default(), "target": target, "target_name": target_name,
+            "fires": fires, "tag": tag, "adds": terms.map(|t| INDIRECT_MODIFIER + t.0 + t.1 + t.2), "why": terms.map(|t| terms_text(b, u, t))}));
+    }
+    serde_json::json!(out)
+}
+
+/// The units of `team` that could spot `aim` now, and for whom: the page's "Spot with..." list.
+pub fn spotters_json(b: &mut Battle, team: &str, aim: &Aim) -> serde_json::Value {
+    let mut out = Vec::new();
+    for u in 0..b.units.len() {
+        if b.units[u].team.as_deref() != Some(team) || b.units[u].hex.is_none() || b.is_destroyed(u) || has_fired(b, u) {
+            continue;
+        }
+        let acted = b.ranged_acted.contains(&u);
+        let Ok(fire) = spot_terms(b, u, aim, !acted) else { continue };
+        let users = spot_users(b, u, aim);
+        if users.is_empty() {
+            continue;
+        }
+        let hold = spot_terms(b, u, aim, false).unwrap_or(fire);
+        let current = spot_of(b, u).is_some_and(|s| Aim::Unit(s.target) == *aim) || hex_spot_of(b, u).is_some_and(|s| Aim::Hex(s.hex.clone()) == *aim);
+        let names: Vec<String> = users.iter().map(|&f| b.units[f].side_name.clone().unwrap_or_default()).collect();
+        out.push(serde_json::json!({"unit": u, "name": b.units[u].side_name.clone().unwrap_or_default(), "acted": acted, "current": current,
+            "adds_fire": INDIRECT_MODIFIER + fire.0 + fire.1 + fire.2, "adds_hold": INDIRECT_MODIFIER + hold.0 + hold.1 + hold.2,
+            "why": terms_text(b, u, fire), "users": names}));
+    }
+    serde_json::json!(out)
+}
+
+/// A person's spotting action: `spotter` spots `aim` (None: stops spotting), and says whether it also fires this phase.
+pub fn set_person_spot(b: &mut Battle, spotter: UnitId, aim: Option<Aim>, fires: bool) -> Result<(), String> {
+    let name = b.units[spotter].side_name.clone().unwrap_or_default();
+    if has_fired(b, spotter) {
+        return Err(format!("{} has fired this phase: a spotter that attacks takes +1 on its own attacks (p.70), so it spots before it fires", name));
+    }
+    let Some(aim) = aim else {
+        let had = b.spots.iter().any(|s| s.spotter == spotter && !s.tag) || hex_spot_of(b, spotter).is_some();
+        b.spots.retain(|s| s.spotter != spotter || s.tag);
+        b.hex_spots.retain(|s| s.spotter != spotter);
+        if had {
+            b.log(format!("  [Spot] {} stops spotting.", name));
+        }
+        return Ok(());
+    };
+    if spot_of(b, spotter).is_some_and(|s| s.tag && Aim::Unit(s.target) == aim) {
+        return Err(format!("{} already spots that target with its TAG hit (no Spotter Attacking modifier, p.70)", name));
+    }
+    // a unit whose turn is over without firing does not attack this phase
+    let fires = fires && !b.ranged_acted.contains(&spotter);
+    spot_terms(b, spotter, &aim, fires)?;
+    if spot_users(b, spotter, &aim).is_empty() {
+        return Err("no friend could fire at that target indirectly through this spotter".into());
+    }
+    b.spots.retain(|s| s.spotter != spotter);
+    b.hex_spots.retain(|s| s.spotter != spotter);
+    let (_, t_name) = aim_json(b, &aim);
+    b.log(format!(
+        "  [Spot] {} spots {} for indirect fire (p.70){}.",
+        name,
+        t_name,
+        if !fires {
+            " and holds its own fire".to_string()
+        } else if console_spots_free(b, spotter) {
+            "; it also fires (its command console's warrior spots: no Spotter Attacking modifier, p.203)".to_string()
+        } else {
+            format!("; it also fires (+{} to its own attacks and to the indirect fire it spots for)", SPOTTER_ATTACKING_MODIFIER)
+        }
+    ));
+    match aim {
+        Aim::Unit(t) => {
+            b.spots.push(Spot { spotter, target: t, fires, tag: false });
+            b.ev("SPOT").unit(spotter).other(t).sub("declared").emit(b);
+        }
+        Aim::Hex(hex) => b.hex_spots.push(HexSpot { spotter, hex, fires }),
+    }
+    Ok(())
+}
+
+/// Could a TAG hit by `designator` help its team (Daniel, 2026-12-03: TAG is offered only then)? A friend's semi-guided LRMs
+/// (p.193) or homing Arrow IV rounds (p.183), the designator's own included, or another friend's weapon that can fire
+/// indirectly through the spot a TAG hit makes (p.70).
+pub fn tag_helps_team(b: &mut Battle, designator: UnitId) -> bool {
+    let team = b.units[designator].team.clone();
+    for f in 0..b.units.len() {
+        if b.units[f].team != team || b.units[f].hex.is_none() || b.is_destroyed(f) {
+            continue;
+        }
+        for w in crate::damage_resolution::get_weapons(&b.units[f]) {
+            if crate::fire_modes::bin_kinds(&b.units[f], w).iter().any(|(k, _)| k == "semiguided" || k == "homing") {
+                return true;
+            }
+        }
+        if f != designator && !indirect_capable(b, f).is_empty() {
+            return true;
+        }
+    }
+    false
 }

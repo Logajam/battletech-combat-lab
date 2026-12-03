@@ -19,9 +19,9 @@
 //!   `boost` {systems}                    -> {"use": bool}  (MASC / supercharger this turn)
 //!   `movement` {options, attacks}        -> {"hex","facing","mode"} | {"stay": true} | {"attack": {"kind","target","hex","facing"}}
 //!                                           (+ "prone": true: drop to the ground when the move is done, 1 MP, p.51) | {"eject": true} (TO:AR p.164)
-//!   `spot` {candidates}                  -> {"target": id|null, "fires": bool}
 //!   `tag` {candidates}                   -> {"target": id|null, "aim": "mech"|"hex"}
-//!   `target` {enemies}                   -> {"target": id|null}
+//!   `target` {enemies, spots}            -> {"target": id|"hex:L"|null}; while it waits, the queries `preview`, `set`, and the
+//!                                           spotting action `spotters` {target} and `spot` {spotter, target|null, fires} (Daniel, 2026-12-03)
 //!   `declaration` {weapons, breakdown}   -> {"weapons": [ids], "modes","shots","bins","charge","aim"}
 //!   `physical` {kinds}                   -> {"kind": "punch"|...|null}
 //!   `end_phase` {equipment, heat}        -> {"switches": {...}} (or {})
@@ -49,9 +49,10 @@ use crate::mech_state as ms;
 use crate::mech_state::ArcAction;
 use crate::physical::PhysOption;
 use crate::move_options::{self, PathNotes};
-use crate::orchestrator::{play_on, start_battle_with, with_move_context, BotSet, PathGate};
+use crate::orchestrator::{play_on, start_battle_with, with_move_context, PathGate};
 use crate::ranged_combat::Pick;
 use crate::scenario::Scenario;
+use crate::split_fire::Aim;
 
 const BOOST_LABEL: &str = "MASC / supercharger";
 const RADICAL_LABEL: &str = "radical heat sink system";
@@ -517,7 +518,7 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 s["jump"] = json!(ms::compute_jump_mp(m));
                 s["max_heat"] = json!(m.max_heat);
                 // the heat it sheds a turn (the overlay UI's heat display: "current (dissipation): end of the turn")
-                s["sinks"] = json!(ms::active_heat_sinks(m));
+                s["sinks"] = json!(ms::compute_heat_dissipation(m));   // the TOTAL heat shed a turn: double sinks and a partial wing counted (Daniel, 2026-12-03)
                 // the heat its movement made this turn (running, jumping): the fire phase starts its heat count from it (Daniel, 2026-11-27)
                 s["move_heat"] = json!(m.movement_heat);
                 // its target movement modifier as it stands now (the placard shows it for a unit that has moved, Movement Phase only)
@@ -536,7 +537,19 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                     // the unit's weapons for the detail sheet's Weapons tab (read-only for an enemy): where, damage, heat, ranges
                     let locs = crate::attack_resolution::weapon_locations(m);
                     let ws: Vec<Value> = m.items.iter().enumerate().filter(|(_, it)| it.category.as_deref() == Some("weapon")).map(|(i, it)| {
-                        json!({"id": i, "name": it.name, "loc": locs.get(&i), "heat": it.heat, "damage": it.damage_per_shot, "rack": it.rack_size, "rear": it.rear_mounted,
+                        // the ammunition loaded for this weapon, by kind: [{munition, bins, shots}] (Daniel, 2026-12-03: "the alternative ammo should be
+                        // shown in game on the mech's weapons list")
+                        let mut kinds: Vec<(String, i64, i64)> = Vec::new();
+                        for bin in crate::ammo::bins_for(m, i) {
+                            let e = &m.items[bin];
+                            let k = e.munition.clone().unwrap_or_else(|| "standard".to_string());
+                            match kinds.iter_mut().find(|x| x.0 == k) {
+                                Some(x) => { x.1 += 1; x.2 += e.shots_left.unwrap_or(0); }
+                                None => kinds.push((k, 1, e.shots_left.unwrap_or(0))),
+                            }
+                        }
+                        let ammo: Vec<Value> = kinds.iter().map(|(k, n, sh)| json!({"munition": k, "bins": n, "shots": sh})).collect();
+                        json!({"id": i, "name": it.name, "loc": locs.get(&i), "heat": it.heat, "damage": it.damage_per_shot, "rack": it.rack_size, "rear": it.rear_mounted, "ammo": ammo,
                                "ranges": it.weapon_range.as_ref().map(|r| json!({"min": r.min, "short": r.short, "medium": r.medium, "long": r.long}))})
                     }).collect();
                     s["weapons"] = Value::Array(ws);
@@ -973,8 +986,37 @@ fn hex_of(label: &str) -> Option<(i64, i64)> {
 /// The weapon table for a declaration, priced now (after any mode / ammunition choice): rows, and the candidates the engine
 /// would let fire (weapon, expected damage, heat).
 /// The queries the target question (the first, or a secondary one) answers while it waits: `preview` and `set`.
-fn target_query(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], q: &Value, default_primary: Option<UnitId>) -> Option<Value> {
-    let primary = q["primary"].as_u64().map(|p| p as usize).filter(|p| enemies.contains(p)).or(default_primary);
+/// A target named in a question or answer: a unit id, or a hex as `"hex:0507"` (or `{"hex": "0507"}` beside it).
+fn aim_in(v: &Value) -> Option<Aim> {
+    if let Some(t) = v.as_u64() {
+        return Some(Aim::Unit(t as usize));
+    }
+    v.as_str().and_then(|s| s.strip_prefix("hex:")).map(|h| Aim::Hex(h.to_string()))
+}
+
+/// How the page names a target: the unit id, or `"hex:0507"`.
+fn aim_out(a: &Aim) -> Value {
+    match a {
+        Aim::Unit(u) => json!(u),
+        Aim::Hex(h) => json!(format!("hex:{}", h)),
+    }
+}
+
+/// The target an answer names: `{"target": id}`, `{"target": "hex:0507"}` or `{"hex": "0507"}`; None = no target.
+fn answer_aim(a: &Value) -> Option<Aim> {
+    if let Some(h) = a["hex"].as_str() {
+        return Some(Aim::Hex(h.to_string()));
+    }
+    aim_in(&a["target"])
+}
+
+fn target_query(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], q: &Value, default_primary: Option<Aim>) -> Option<Value> {
+    let primary = aim_in(&q["primary"]).filter(|p| match p {
+        Aim::Unit(u) => enemies.contains(u),
+        Aim::Hex(_) => true,
+    }).or(default_primary);
+    // the hexes the fire screen is looking at as targets (`"hexes": ["0507", ...]`): each gets its declaration in the preview
+    let hexes: Vec<String> = q["hexes"].as_array().map(|a| a.iter().filter_map(|h| h.as_str().map(String::from)).collect()).unwrap_or_default();
     // the aimed shot the fire screen has chosen, if any ({"aimed": {"<target>": "<location>"}}): every preview and set says it again
     if matches!(q["q"].as_str(), Some("preview") | Some("set")) {
         let aimed = q["aimed"].as_object().and_then(|o| o.iter().next()).and_then(|(t, l)| Some((t.parse::<usize>().ok()?, l.as_str()?.to_string())));
@@ -982,12 +1024,31 @@ fn target_query(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], q: &Value,
         b.player.unit_mut(&nm).aimed = aimed;
     }
     match q["q"].as_str() {
-        Some("preview") => Some(target_preview(b, attacker, enemies, primary)),
+        Some("preview") => Some(target_preview(b, attacker, enemies, &hexes, primary)),
         // a mode / ammunition / rate change made on the fire screen before the target is chosen (the settings belong to the unit)
         Some("set") => {
-            let t = q["target"].as_u64().map(|t| t as usize).filter(|t| enemies.contains(t)).unwrap_or(enemies[0]);
-            apply_weapon_settings(b, attacker, t, q);
-            Some(target_preview(b, attacker, enemies, primary))
+            let t = q["target"].as_u64().map(|t| t as usize).filter(|t| enemies.contains(t));
+            apply_weapon_settings(b, attacker, t.or(enemies.first().copied()), q);
+            Some(target_preview(b, attacker, enemies, &hexes, primary))
+        }
+        // THE SPOTTING ACTION (Daniel, 2026-12-03): who of the person's units could spot a target, and setting one (spotting.rs)
+        Some("spotters") => {
+            let team = b.units[attacker].team.clone().unwrap_or_default();
+            Some(match aim_in(&q["target"]) {
+                Some(aim) => json!({"spotters": crate::spotting::spotters_json(b, &team, &aim), "spots": crate::spotting::spots_json(b, &team)}),
+                None => json!({"spots": crate::spotting::spots_json(b, &team)}),
+            })
+        }
+        Some("spot") => {
+            let team = b.units[attacker].team.clone();
+            let Some(spotter) = q["spotter"].as_u64().map(|u| u as usize).filter(|&u| u < b.units.len() && b.units[u].team == team) else {
+                return Some(json!({"error": "which of your units spots?"}));
+            };
+            let fires = q["fires"].as_bool().unwrap_or(true);
+            Some(match crate::spotting::set_person_spot(b, spotter, aim_in(&q["target"]), fires) {
+                Ok(()) => json!({"ok": true, "spots": crate::spotting::spots_json(b, team.as_deref().unwrap_or(""))}),
+                Err(e) => json!({"error": e}),
+            })
         }
         _ => None,
     }
@@ -1035,17 +1096,17 @@ fn decl_req_json(b: &Battle, ctx: &DeclCtx, rows: Vec<Value>, attacker: UnitId, 
 /// before any question is answered (Daniel, 2026-11-22: pick weapons and targets, then Fire!). For every enemy, the declaration's body as
 /// it would be asked (weapon rows with their real numbers); the arcs once. `primary`: the enemy the first weapons go at, so the others
 /// are worked out as secondary targets (+1, p.64). A quiet dry run: nothing is changed or logged.
-fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], primary: Option<UnitId>) -> Value {
+fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], hexes: &[String], primary: Option<Aim>) -> Value {
     b.log.quiet += 1;
     let saved = b.split_fire.clone();
-    if let Some(p) = primary {
-        crate::split_fire::record(b, attacker, p, &[], 0);
+    if let Some(p) = &primary {
+        crate::split_fire::record_aim(b, attacker, p.clone(), &[], 0);
     }
     let mut arcs = serde_json::Map::new();
     let mut targets: Vec<Value> = Vec::new();
     for &t in enemies {
         let forward = crate::split_fire::in_forward_arc(b, attacker, t);
-        let refusal = if primary.is_some() && primary != Some(t) { crate::split_fire::refusal(b, attacker, t) } else { None };
+        let refusal = if primary.is_some() && primary != Some(Aim::Unit(t)) { crate::split_fire::refusal(b, attacker, t) } else { None };
         let ready = if refusal.is_none() { crate::attack_resolution::prepare_declaration(b, attacker, t, true) } else { crate::attack_resolution::Prep::Done };
         let crate::attack_resolution::Prep::Ready(ctx) = ready else {
             targets.push(json!({"id": t, "req": Value::Null, "forward": forward, "why": refusal}));
@@ -1061,9 +1122,44 @@ fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], primary:
         }
         targets.push(json!({"id": t, "req": decl_req_json(b, &ctx, rows, attacker, t), "forward": forward, "why": Value::Null}));
     }
+    // HEXES AS TARGETS (hex_attack.rs; P20): the same body for each hex the page asked about. The secondary-target test runs with the
+    // primary recorded above; the hex's own declaration is worked out as `prepare` would at Fire!.
+    for h in hexes {
+        let aim = Aim::Hex(h.clone());
+        let forward = crate::hex_attack::in_forward_arc(b, attacker, h);
+        let refusal = if primary.is_some() && primary.as_ref() != Some(&aim) { crate::split_fire::refusal_aim(b, attacker, &aim) } else { None };
+        let ready = match refusal {
+            Some(why) => Err(why),
+            None => {
+                // a hex that is the primary is declared as one (no secondary +1): drop the dry primary record while it is worked out
+                if primary.as_ref() == Some(&aim) {
+                    b.split_fire.retain(|s| s.attacker != attacker);
+                }
+                let r = crate::hex_attack::prepare(b, attacker, h, true);
+                if let Some(p) = &primary {
+                    if b.split_fire.iter().all(|s| s.attacker != attacker) {
+                        crate::split_fire::record_aim(b, attacker, p.clone(), &[], 0);
+                    }
+                }
+                r
+            }
+        };
+        match ready {
+            Ok(ctx) => targets.push(json!({"id": format!("hex:{}", h), "hex": h, "req": crate::hex_attack::decl_json(b, &ctx), "forward": forward, "why": Value::Null})),
+            Err(why) => targets.push(json!({"id": format!("hex:{}", h), "hex": h, "req": Value::Null, "forward": forward, "why": why})),
+        }
+    }
     b.split_fire = saved;
+    // how many of the person's units could spot each target for a friend (the page's Spot button shows only then; Daniel, 2026-12-03)
+    let team = b.units[attacker].team.clone().unwrap_or_default();
+    for t in targets.iter_mut() {
+        if let Some(aim) = aim_in(&t["id"]) {
+            let n = crate::spotting::spotters_json(b, &team, &aim).as_array().map_or(0, |a| a.len());
+            t["spotters"] = json!(n);
+        }
+    }
     b.log.quiet -= 1;
-    json!({"targets": targets, "arcs": arcs})
+    json!({"targets": targets, "arcs": arcs, "spots": crate::spotting::spots_json(b, &team)})
 }
 
 fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId) -> (Vec<Value>, Vec<crate::weapon_selection::Candidate>, Vec<HashSet<usize>>) {
@@ -1173,7 +1269,7 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
 }
 
 /// Apply the weapon settings in a declaration query / answer (modes, shots, bins, charge, artillery aim hexes).
-fn apply_weapon_settings(b: &mut Battle, attacker: UnitId, target: UnitId, a: &Value) {
+fn apply_weapon_settings(b: &mut Battle, attacker: UnitId, target: Option<UnitId>, a: &Value) {
     let n = name(b, attacker);
     let by_weapon = |k: &str| -> Vec<(usize, Value)> { a.get(k).and_then(|v| v.as_object()).map(|o| o.iter().filter_map(|(w, v)| w.parse::<usize>().ok().map(|w| (w, v.clone()))).collect()).unwrap_or_default() };
     for (w, v) in by_weapon("modes") {
@@ -1199,6 +1295,8 @@ fn apply_weapon_settings(b: &mut Battle, attacker: UnitId, target: UnitId, a: &V
     if let Some(list) = a.get("charge").and_then(|v| v.as_array()) {
         b.player.unit_mut(&n).charge = list.iter().filter_map(|v| v.as_str().map(String::from)).collect();
     }
+    // the artillery aim hexes belong to a unit target (a shot at a hex aims at the hex itself)
+    let Some(target) = target else { return };
     for (w, v) in by_weapon("aim") {
         let from = crate::forces::hex_xy(b, attacker);
         let at = crate::forces::hex_xy(b, target);
@@ -1595,34 +1693,13 @@ impl Controller for Screen {
         }))
     }
 
-    fn spot(&mut self, b: &mut Battle, u: UnitId, inner: &mut GladiatorBots) -> Option<(UnitId, bool)> {
-        let cands = crate::spotting::spot_candidates(b, u);
-        if cands.is_empty() {
-            return inner.choose_spot(b, u);
-        }
-        let list: Vec<Value> = cands.iter().map(|(t, friends, dist)| json!({"id": t, "name": name(b, *t), "friends": friends, "distance": dist})).collect();
-        let req = json!({"kind": "spot", "unit": u, "name": name(b, u), "candidates": list});
-        let ids: Vec<UnitId> = cands.iter().map(|c| c.0).collect();
-        self.ask(b, req, |_, _| None, |_, a| match a["target"].as_u64() {
-            None => Ok(None),
-            Some(t) if ids.contains(&(t as usize)) => Ok(Some((t as usize, a["fires"].as_bool().unwrap_or(true)))),
-            Some(_) => Err("that enemy cannot be spotted".to_string()),
-        })
+    /// No spotting question for a person (Daniel, 2026-12-03: "Spotting is a special action"): their spots are set while a unit is
+    /// asked for its target (the `spotters` / `spot` queries of `target_query`; spotting.rs `set_person_spot`).
+    fn spot(&mut self, _b: &mut Battle, _u: UnitId, _inner: &mut GladiatorBots) -> Option<(UnitId, bool)> {
+        None
     }
-
-    fn hex_shot(&mut self, b: &mut Battle, attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
-        let opts = crate::hex_fire::options(b, attacker);
-        if opts.is_empty() {
-            return None;
-        }
-        let list: Vec<Value> = opts.iter().map(|o| crate::hex_fire::option_json(b, attacker, o)).collect();
-        let req = json!({"kind": "hex_fire", "unit": attacker, "name": name(b, attacker), "options": list, "hex": b.units[attacker].hex});
-        let keys: Vec<(usize, String)> = opts.iter().map(|o| (o.weapon, o.munition.clone())).collect();
-        self.ask(b, req, |_, _| None, |_, a| match (a["weapon"].as_u64(), a["munition"].as_str(), a["hex"].as_str()) {
-            (Some(w), Some(m), Some(h)) if keys.contains(&(w as usize, m.to_string())) => Ok(Some(crate::hex_fire::HexShot { weapon: w as usize, hex: h.to_string(), munition: m.to_string() })),
-            _ if a["none"].as_bool() == Some(true) || a["weapon"].is_null() => Ok(None),
-            _ => Err("that weapon cannot fire at a hex".to_string()),
-        })
+    fn spot_aim(&mut self, _b: &mut Battle, _u: UnitId, _inner: &mut GladiatorBots) -> Option<(Aim, bool)> {
+        None
     }
 
     fn tag(&mut self, b: &mut Battle, attacker: UnitId, cands: &[crate::tag::TagCandidate]) -> Option<(UnitId, &'static str)> {
@@ -1641,37 +1718,91 @@ impl Controller for Screen {
         })
     }
 
-    fn target(&mut self, b: &mut Battle, attacker: UnitId, _inner: &mut GladiatorBots) -> Option<UnitId> {
+    fn target(&mut self, b: &mut Battle, attacker: UnitId, inner: &mut GladiatorBots) -> Option<UnitId> {
+        self.target_aim(b, attacker, inner).and_then(|a| a.unit())
+    }
+
+    /// The target question: an enemy, or A HEX (P20, Daniel 2026-12-03: "You target the hex, and fire at it with weapons"; Core p.56).
+    fn target_aim(&mut self, b: &mut Battle, attacker: UnitId, _inner: &mut GladiatorBots) -> Option<Aim> {
         let enemies: Vec<UnitId> = crate::forces::enemies_of(b, attacker).into_iter().filter(|&e| b.units[e].hex.is_some() && !b.is_destroyed(e)).collect();
         if enemies.is_empty() {
             return None;
         }
         let list: Vec<Value> = enemies.iter().map(|&e| json!({"id": e, "name": name(b, e), "distance": crate::forces::distance(b, attacker, e)})).collect();
-        let req = json!({"kind": "target", "unit": attacker, "name": name(b, attacker), "enemies": list});
+        let team = b.units[attacker].team.clone().unwrap_or_default();
+        let req = json!({"kind": "target", "unit": attacker, "name": name(b, attacker), "enemies": list, "hexes": true, "spots": crate::spotting::spots_json(b, &team)});
         // the page may look at the weapons (their arcs and range bands) and the real to-hit numbers before it picks (Daniel, 2026-11-22)
-        self.ask(b, req, |b, q| target_query(b, attacker, &enemies, q, None), |_, a| match a["target"].as_u64() {
+        self.ask(b, req, |b, q| target_query(b, attacker, &enemies, q, None), |b, a| match answer_aim(a) {
             None => Ok(None),
-            Some(t) if enemies.contains(&(t as usize)) => Ok(Some(t as usize)),
-            Some(_) => Err("that is not an enemy you can target".to_string()),
+            Some(Aim::Unit(t)) if enemies.contains(&t) => Ok(Some(Aim::Unit(t))),
+            Some(Aim::Unit(_)) => Err("that is not an enemy you can target".to_string()),
+            Some(Aim::Hex(h)) => {
+                b.log.quiet += 1;
+                let r = crate::hex_attack::prepare(b, attacker, &h, true);
+                b.log.quiet -= 1;
+                r.map(|_| Some(Aim::Hex(h))).map_err(|why| format!("no attack on that hex: {}", why))
+            }
         })
     }
 
-    /// Further targets after the primary: asked again as a target question marked `secondary` until the person answers no target.
-    fn secondary(&mut self, b: &mut Battle, attacker: UnitId, primary: UnitId, done: &[UnitId], _inner: &mut GladiatorBots) -> Option<UnitId> {
+    fn secondary(&mut self, b: &mut Battle, attacker: UnitId, primary: UnitId, done: &[UnitId], inner: &mut GladiatorBots) -> Option<UnitId> {
+        let done: Vec<Aim> = done.iter().map(|u| Aim::Unit(*u)).collect();
+        self.secondary_aim(b, attacker, &Aim::Unit(primary), &done, inner).and_then(|a| a.unit())
+    }
+
+    /// Further targets after the primary: asked again as a target question marked `secondary` until the person answers no target. A hex may be one.
+    fn secondary_aim(&mut self, b: &mut Battle, attacker: UnitId, primary: &Aim, done: &[Aim], _inner: &mut GladiatorBots) -> Option<Aim> {
         let all: Vec<UnitId> = crate::forces::enemies_of(b, attacker).into_iter().filter(|&e| b.units[e].hex.is_some() && !b.is_destroyed(e)).collect();
-        let open: Vec<UnitId> = all.iter().copied().filter(|e| !done.contains(e) && crate::split_fire::refusal(b, attacker, *e).is_none()).collect();
-        if open.is_empty() {
+        let open: Vec<UnitId> = all.iter().copied().filter(|e| !done.contains(&Aim::Unit(*e)) && crate::split_fire::refusal(b, attacker, *e).is_none()).collect();
+        // with no weapon left to fire there is nothing to ask
+        let used = crate::split_fire::state_of(b, attacker).map(|s| s.used.len()).unwrap_or(0);
+        if used >= crate::damage_resolution::get_weapons(&b.units[attacker]).len() {
             return None;
         }
         let list: Vec<Value> = open.iter().map(|&e| json!({"id": e, "name": name(b, e), "distance": crate::forces::distance(b, attacker, e)})).collect();
-        let req = json!({"kind": "target", "secondary": true, "primary": primary, "unit": attacker, "name": name(b, attacker), "enemies": list});
-        self.ask(b, req, |b, q| target_query(b, attacker, &all, q, Some(primary)), |_, a| match a["target"].as_u64() {
+        let team = b.units[attacker].team.clone().unwrap_or_default();
+        let req = json!({"kind": "target", "secondary": true, "primary": aim_out(primary), "unit": attacker, "name": name(b, attacker), "enemies": list, "hexes": true, "spots": crate::spotting::spots_json(b, &team)});
+        let p = primary.clone();
+        let done = done.to_vec();
+        self.ask(b, req, |b, q| target_query(b, attacker, &all, q, Some(p.clone())), |b, a| match answer_aim(a) {
             None => Ok(None),
-            Some(t) if open.contains(&(t as usize)) => Ok(Some(t as usize)),
-            Some(_) => Err("that is not a target you can still fire at".to_string()),
+            Some(Aim::Unit(t)) if open.contains(&t) => Ok(Some(Aim::Unit(t))),
+            Some(Aim::Unit(_)) => Err("that is not a target you can still fire at".to_string()),
+            Some(Aim::Hex(h)) if done.contains(&Aim::Hex(h.clone())) => Err("that hex is already a target".to_string()),
+            Some(Aim::Hex(h)) => match crate::split_fire::refusal_aim(b, attacker, &Aim::Hex(h.clone())) {
+                Some(why) => Err(why),
+                None => Ok(Some(Aim::Hex(h))),
+            },
         })
     }
 
+    /// The weapons a person fires at a hex: the declaration question, with the hex's weapon rows (hex_attack.rs).
+    fn hex_declaration(&mut self, b: &mut Battle, ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
+        let attacker = ctx.attacker;
+        let req = crate::hex_attack::decl_json(b, ctx);
+        self.ask(
+            b,
+            req,
+            |b, q| {
+                if q["q"].as_str() != Some("set") {
+                    return None;
+                }
+                apply_weapon_settings(b, attacker, None, q);
+                Some(json!({"weapons": crate::hex_attack::weapon_rows(b, ctx)}))
+            },
+            |b, a| {
+                apply_weapon_settings(b, attacker, None, a);
+                let rows = crate::hex_attack::weapon_rows(b, ctx);
+                let ids: Vec<usize> = a["weapons"].as_array().ok_or("which weapons?")?.iter().filter_map(|v| v.as_u64().map(|x| x as usize)).collect();
+                for id in &ids {
+                    if !rows.iter().any(|r| r["id"].as_u64() == Some(*id as u64) && r["in_range"].as_bool() == Some(true)) {
+                        return Err(format!("weapon {} cannot fire at this hex", id));
+                    }
+                }
+                Ok(crate::hex_attack::HexChoice { weapons: ids, twist: a["twist"].as_i64() })
+            },
+        )
+    }
     fn declaration(&mut self, b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId, target: UnitId, _inner: &mut GladiatorBots) -> DeclChoice {
         let (rows, ..) = weapon_rows(b, ctx, planner, attacker);
         let req = decl_req_json(b, ctx, rows, attacker, target);
@@ -1684,13 +1815,13 @@ impl Controller for Screen {
                     if q["q"].as_str() != Some("set") {
                         return None;
                     }
-                    apply_weapon_settings(b, attacker, target, q);
+                    apply_weapon_settings(b, attacker, Some(target), q);
                     let mut p = planner_cell.borrow_mut();
                     let (rows, ..) = weapon_rows(b, ctx, &mut p, attacker);
                     Some(json!({"weapons": rows}))
                 },
                 |b, a| {
-                    apply_weapon_settings(b, attacker, target, a);
+                    apply_weapon_settings(b, attacker, Some(target), a);
                     let mut p = planner_cell.borrow_mut();
                     let (_, cands, per_action) = weapon_rows(b, ctx, &mut p, attacker);
                     let ids: Vec<usize> = a["weapons"].as_array().ok_or("which weapons?")?.iter().filter_map(|v| v.as_u64().map(|x| x as usize)).collect();
@@ -1845,7 +1976,7 @@ impl Controller for Screen {
             return None;
         }
         let req = json!({"kind": "end_phase", "unit": u, "name": name(b, u), "equipment": eq,
-                         "heat": {"now": m.current_heat, "movement": m.movement_heat, "weapons": weapon_heat, "sinks": ms::active_heat_sinks(m), "projected": projected}});
+                         "heat": {"now": m.current_heat, "movement": m.movement_heat, "weapons": weapon_heat, "sinks": ms::compute_heat_dissipation(m), "projected": projected}});
         self.ask(b, req, |_, _| None, |b, a| {
             if let Some(sw) = a.get("switches") {
                 apply_switches(b, u, sw);

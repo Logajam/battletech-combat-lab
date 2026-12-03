@@ -221,7 +221,7 @@ table.leaves tbody tr:hover { background: var(--select); color: var(--title-text
 /* the Custom units box (custom_units.js) */
 .dialog.custom { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
 .cu-box { max-height: 38vh; overflow: auto; }
-.cu-box tbody tr.picked { background: var(--select); color: var(--title-text); }
+.cu-box tbody tr.picked, #cu-list tbody tr.picked { background: var(--select); color: var(--title-text); }
 .cu-notes { white-space: pre-wrap; margin: 0; max-height: 14vh; overflow: auto; }
 .status-right { display: flex; gap: 8px; align-items: center; }
 @media (max-width: 760px) { .dialog.about { left: 50% !important; top: 50% !important; bottom: auto; height: auto; } }
@@ -589,3 +589,15 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
   .words .name { flex: 1 0 100%; text-align: right; font-size: 14px; }
   .words .sl { font-size: 8px; } .words .sl.whim { font-size: 11px; }
 }
+
+/* a long force packs closer (Daniel, 2026-12-03: "unit thumbnails get smaller as more units are added, to a minimum size"; six units showed only two
+   rows with the picker open): 5+ units tighten the rows, 9+ tighten them again; the picker is shorter so the team list stays in view */
+.team .list[data-dense="1"] td, .team .list[data-dense="1"] th { padding-top: 1px; padding-bottom: 1px; }
+.team .list[data-dense="1"] input[type=number] { height: 20px; min-height: 20px; padding: 0 2px; }
+.team .list[data-dense="1"] .ico svg, .team .list[data-dense="1"] .ico img { height: 16px; width: auto; }
+.team .list[data-dense="1"] .btn.small { padding-top: 0; padding-bottom: 0; min-height: 20px; }
+.team .list[data-dense="2"] td, .team .list[data-dense="2"] th { padding-top: 0; padding-bottom: 0; font-size: 12px; }
+.team .list[data-dense="2"] input[type=number] { height: 17px; min-height: 17px; padding: 0 2px; font-size: 12px; }
+.team .list[data-dense="2"] .ico svg, .team .list[data-dense="2"] .ico img { height: 12px; width: auto; }
+.team .list[data-dense="2"] .btn.small { padding: 0 4px; min-height: 17px; font-size: 11px; }
+.picker { height: min(44vh, 400px); }

@@ -270,6 +270,12 @@ struct Walked {
 }
 
 fn evaluate(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_height: Height, target_height: Height) -> Result<LOSTrace, String> {
+    evaluate_as(attacker_hex, target_hex, board, attacker_height, target_height, false)
+}
+
+/// `hex_target`: the target is the hex itself (its ground level), not a unit in it (Core p.58, "Hexes as Targets"): a hex next to the
+/// target hex intervenes only when it is HIGHER than the target hex, not when it is level with it.
+fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_height: Height, target_height: Height, hex_target: bool) -> Result<LOSTrace, String> {
     let a_info = hex_info(board, attacker_hex);
     let b_info = hex_info(board, target_hex);
     let a_info = a_info.ok_or_else(|| format!("LOS attacker hex {} is not on the loaded board.", fmt_hex(attacker_hex)))?;
@@ -290,7 +296,7 @@ fn evaluate(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_height: 
 
     // woods and hills next to the attacker or the target count at their height (p.57): ADJACENT, not the first / last step,
     // since the true line can clip a hex that touches neither (session 30)
-    let intervenes = |top: i64, h: Hex| -> bool { (top >= a_los && top >= b_los) || (hex_distance(h, attacker_hex) == 1 && top >= a_los) || (hex_distance(h, target_hex) == 1 && top >= b_los) };
+    let intervenes = |top: i64, h: Hex| -> bool { (top >= a_los && top >= b_los) || (hex_distance(h, attacker_hex) == 1 && top >= a_los) || (hex_distance(h, target_hex) == 1 && if hex_target { top > b_los } else { top >= b_los }) };
 
     let mut sides: Vec<Vec<Hex>> = Vec::new();
     for pick in [0usize, 1] {
@@ -403,7 +409,8 @@ fn evaluate(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_height: 
     }
 
     let (mut target_woods, mut target_smoke) = (0, 0);
-    if blocked_at.is_none() {
+    // a hex as the target: the terrain in it adds nothing to an attack on it (Core p.66, "Hexes as Targets")
+    if blocked_at.is_none() && !hex_target {
         target_woods = target_woods_modifier(woods_density(b_info).as_deref());
         target_smoke = smoke_share(b_info, target_woods);
         modifier += target_woods + target_smoke;
@@ -437,4 +444,13 @@ pub fn has_los(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
 /// Same evaluation as has_los(), with the full per-step trace.
 pub fn trace_los_path(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_height: Height, target_height: Height) -> Result<LOSTrace, String> {
     evaluate(attacker_hex, target_hex, board, attacker_height, target_height)
+}
+
+/// The height of a hex as a target: its own ground level, nothing standing on it (hex_attack.rs).
+pub const HEX_TARGET: Height = Height { levels: 0, standing: false, superheavy: false };
+
+/// Line of sight to a HEX as the target (hex_attack.rs; Core p.58 "Hexes as Targets"): the target's line-of-sight level is the hex's
+/// own level, and a hex next to it intervenes only when higher than it.
+pub fn trace_los_to_hex(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_height: Height) -> Result<LOSTrace, String> {
+    evaluate_as(attacker_hex, target_hex, board, attacker_height, HEX_TARGET, true)
 }

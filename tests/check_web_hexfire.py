@@ -1,12 +1,14 @@
 """
-tests/check_web_hexfire.py - FIRING AT A HEX ON THE PLAY PAGE (Daniel, 2026-12-02; Core p.182).
+tests/check_web_hexfire.py - A HEX AS A TARGET OF THE FIRE PHASE ON THE PLAY PAGE (P20, Daniel 2026-12-03; Core pp.56, 64, 123, 182).
 
     python tests/check_web_hexfire.py
 
-A person's Viking VKG-3A (an Arrow IV launcher) plays on the real play page in a phone-sized window. After the move the page asks
-"fire at a hex?" before the unit targets: pick the Arrow IV, tap an empty hex in range and arc, Fire. The round is rolled and lands (a hit,
-or a scatter), the shot is in the battle log, and the weapon is not offered again that turn. Needs node + Playwright + cargo.
-Exit 0 = pass, 77 = skipped.
+A person's Viking VKG-3A (an Arrow IV launcher and lasers) plays on the real play page in a phone-sized window. In the fire phase the
+person taps an empty hex twice to target it, as they would an enemy (there is no separate "fire at a hex?" question any more): the
+weapon rows are the hex's (to-hit numbers with the immobile -4, what a hit does to a hex). The Arrow IV goes at a far hex (the primary
+target), the lasers at a near one (a secondary target, split fire), and Fire! sends both declarations. The log shows each shot rolled,
+the Arrow IV round bursting or scattering, and a laser that hits doing nothing ("the ground does not care") with no damage printed.
+Needs node + Playwright + cargo. Exit 0 = pass, 77 = skipped.
 """
 import json, os, shutil, socket, subprocess, sys, tempfile, urllib.request
 
@@ -34,7 +36,8 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   for (let i = 0; i < 80 && !got; i++) {
     await page.waitForFunction(() => window.__bm && (window.__bm.req || window.__bm.over), null, { timeout: 60000 });
     const k = await kind();
-    if (k === 'hex_fire') { got = true; break; }
+    if (k === 'hex_fire') break;
+    if (k === 'target') { got = true; break; }
     if (k === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForSelector('[data-act="commit"]:not([disabled])'); await hold(); await page.waitForTimeout(300); continue; }
     if (k === 'movement' || k === 'move_order') {
       await page.waitForSelector('[data-reach]', { timeout: 20000 });
@@ -43,36 +46,53 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       if (await page.locator('[data-arrow="S"]').count()) { await page.locator('[data-arrow="S"]').first().dispatchEvent('click'); await page.waitForTimeout(300); }
       await page.waitForSelector('[data-act="commit"]:not([disabled])'); await hold(); await page.waitForTimeout(500); continue;
     }
+    if (k === 'spot' || k === 'tag') { await page.evaluate(() => send(window.__bm.req.kind === 'spot' ? { target: null } : { target: null })); await page.waitForTimeout(300); continue; }
     await page.waitForTimeout(400);
   }
-  ok(got, 'the page asks "fire at a hex?" for the Arrow IV launcher');
+  ok(got && (await kind()) !== 'hex_fire', 'no separate "fire at a hex?" question: the fire phase opens on the target question');
   if (got) {
-    const q = await page.evaluate(() => ({ text: document.getElementById('ask').innerText, opts: window.__bm.req.options, own: window.__bm.units.find((u) => u.id === window.__bm.req.unit).hex }));
-    ok(/fire at a hex/i.test(q.text) && /Arrow ?IV/i.test(q.text), 'the question lists the Arrow IV: ' + q.text.replace(/\n/g, ' | ').slice(0, 120));
-    const fireBtn = page.locator('[data-act="hf-fire"]');
-    ok(await fireBtn.isDisabled(), 'Fire is off until a hex is tapped');
-    // the hexes the page says the launcher can reach (range and arc)
-    const cands = await page.evaluate(() => __bm.req.options[0].hexes.slice(0, 30));
-    ok(cands.length > 0, 'hexes in range exist: ' + cands.length);
-    let shot = false;
-    for (const h of cands.slice(0, 40)) {
-      if (!(await page.locator('[data-act="hf-fire"]').count())) break;
-      await page.evaluate((h) => hexTap(h), h); await page.waitForTimeout(150);
-      if (await fireBtn.isDisabled()) continue;
-      await fireBtn.click();
-      await page.waitForFunction((h) => window.__bm.log.join('\n').includes('at hex ' + h) || window.__bm.log.join('\n').includes('hex ' + h + ' is out of'), h, { timeout: 15000 }).catch(() => {});
-      const log = await page.evaluate(() => window.__bm.log.join('\n'));
-      if (log.includes('at hex ' + h)) { shot = true; ok(/Rolled \d+ - (HIT|missed)/.test(log), 'the round was rolled and landed or scattered'); break; }
-    }
-    if (!shot) console.log('LOG ' + (await page.evaluate(() => window.__bm.log.slice(-8).join(' // '))));
-    ok(shot, 'a shot at an empty hex was fired and is in the log');
-    const k2 = await kind();
-    ok(k2 !== 'hex_fire' || !(await page.evaluate(() => window.__bm.req.options.some((o) => /Arrow/i.test(o.name)))), 'the launcher is not offered again');
+    // an empty hex far out straight ahead (the Arrow IV's 7-17 hexes) and a near one, both in the forward arc
+    const pick = await page.evaluate(() => {
+      const me = unit(S.fire.unit), taken = new Set(S.units.filter((u) => u.hex && !u.destroyed).map((u) => u.hex)), dir = NB_OF[me.facing];
+      const line = []; let cur = me.hex; for (let n = 0; n < 12; n++) { const nx = neighbours(cur)[dir]; if (!S.board.hexes[nx]) break; line.push(nx); cur = nx; }
+      const far = line.slice(7).reverse().find((h) => !taken.has(h)), near = line.slice(1, 3).find((h) => !taken.has(h));
+      return { far, near, facing: me.facing, len: line.length };
+    });
+    ok(pick.far && pick.near, 'hexes to target: ' + JSON.stringify(pick));
+    const tapTwice = async (h) => { await page.evaluate((h) => hexTap(h), h); await page.waitForTimeout(100); await page.evaluate((h) => hexTap(h), h);
+      await page.waitForFunction((h) => S.fire && S.fire.tcur === 'hex:' + h && S.decl && S.decl.req.hex_target === h, h, { timeout: 15000 }); };
+    await tapTwice(pick.far);
+    const rows = await page.evaluate(() => S.decl.rows.map((w) => ({ id: w.id, name: w.name, tn: w.tn, in: w.in_range, effect: w.effect })));
+    const ar = rows.find((w) => /arrow/i.test(w.name));
+    ok(ar && ar.in && ar.effect === 'area effect', 'the hex has weapon rows; the Arrow IV can fire at it: ' + JSON.stringify(ar));
+    const lz = rows.find((w) => /laser/i.test(w.name));
+    ok(lz && lz.effect === 'none', 'a laser does nothing to a hex: ' + JSON.stringify(lz));
+    await page.evaluate((ids) => { S.decl.sel = new Set(ids); syncAssign(); }, rows.filter((w) => /arrow/i.test(w.name) && w.in).map((w) => w.id));
+    await tapTwice(pick.near);
+    const near = await page.evaluate(() => S.decl.rows.filter((w) => /laser/i.test(w.name) && w.in_range).map((w) => w.id));
+    ok(near.length > 0, 'lasers can fire at the near hex');
+    await page.evaluate((ids) => { for (const id of ids) S.decl.sel.add(id); syncAssign(); }, near);
+    await page.waitForTimeout(400);
+    await page.evaluate(() => fireGo());
+    await page.waitForFunction((h) => window.__bm.log.join('\n').includes('-> hex ' + h), pick.near, { timeout: 30000 }).catch(() => {});
+    const log = await page.evaluate(() => window.__bm.log.join('\n'));
+    ok(log.includes('-> hex ' + pick.far), 'the Arrow IV declaration on the far hex is in the log');
+    ok(log.includes('-> hex ' + pick.near) && /secondary target/.test(log), 'the lasers at the near hex, a secondary target (+1)');
+    ok(new RegExp('at hex ' + pick.far + '.*needs \\d+, rolled \\d+').test(log), 'the Arrow IV shot was rolled');
+    ok(/the shell bursts on|Missed by \d+: scatters/.test(log), 'the round burst on a hex or scattered');
+    const laserLines = log.split('\n').filter((l) => /laser.* at hex /i.test(l));
+    ok(laserLines.length > 0, 'the laser shots were rolled: ' + laserLines.length);
+    if (/laser.* at hex .*HIT/i.test(log)) ok(/the ground does not care/.test(log), 'a laser that hits the ground does nothing');
+    ok(!/hex .*\d+ damage to/i.test(log), 'no damage printed for the ground');
   }
+  await page.waitForFunction(() => window.__bm.req && window.__bm.req.effects, null, { timeout: 60000 }).catch(() => {});
   // FIRE, MINES AND SMOKE ON THE MAP (Daniel, 2026-12-03): the engine sends what lies on the board with every question; the flat map draws a
   // moving sprite for each (SVG animation), and the same set reaches the tabletop
   const eff = await page.evaluate(() => { const e = window.__bm.req && window.__bm.req.effects; return e ? Object.keys(e).join(',') : null; });
   ok(eff === 'fires,mines,smoke', 'the question carries the board effects: ' + eff);
+  // the ammunition loaded for each weapon reaches the unit's weapon list (Daniel, 2026-12-03)
+  const am = await page.evaluate(() => { const wl = (typeof S !== 'undefined' && S.wlist) || {}; const w = Object.values(wl).flat().find((x) => /Arrow/i.test(x.name) && x.ammo); return w ? JSON.stringify(w.ammo) : null; });
+  ok(am && /munition/.test(am) && /"bins":\d/.test(am), 'the weapon list carries the ammunition loaded: ' + am);
   const sp = await page.evaluate(() => { const hs = Object.keys(S.board.hexes).slice(40, 43); MV.setEffects({ fires: [hs[0]], mines: [[hs[1], 3]], smoke: [[hs[2], 2]] });
     const L = svg.querySelectorAll('g')[1]; return { kids: MV.layers.fx.children.length, anims: MV.layers.fx.querySelectorAll('animate,animateTransform').length, text: MV.layers.fx.textContent }; });
   ok(sp.kids === 3 && sp.anims > 20, 'three sprites with animation on the flat map: ' + JSON.stringify(sp));

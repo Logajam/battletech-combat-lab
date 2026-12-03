@@ -44,7 +44,7 @@ pub mod weapon_selection;
 pub mod physical_gear;
 pub mod smoke;
 pub mod hex_munitions;
-pub mod hex_fire;
+pub mod hex_attack;
 pub mod attack_resolution;
 pub mod ams;
 pub mod physical;

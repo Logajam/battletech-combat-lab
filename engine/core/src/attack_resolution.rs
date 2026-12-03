@@ -21,6 +21,7 @@ use crate::mech_state::*;
 use crate::physical_gear as gear;
 use crate::pyfmt::Num;
 use crate::smoke;
+use crate::split_fire::Aim;
 use crate::water::{self, WeaponLocs};
 use crate::weapon_profiles as wp;
 use crate::weapon_rules;
@@ -339,6 +340,10 @@ pub struct Adjuster {
     pub underwater: Option<HashSet<ItemId>>,
     /// C3 (p.198; c3.rs): the closest network member's distance to the target and whether hostile ECM degrades the link
     pub c3: Option<(i64, bool)>,
+    /// 'MECH MORTARS fired indirectly (TO:AUE p.136): what changes on a mortar's number against its direct-fire one (its +3 is in the
+    /// weapon's own modifier): with no spotter +0 (indirect +1 and no spotter +2 = the +3), through a spotter -3 (the spotter's modifiers are
+    /// in the base number), and, for a mortar that SEES the target, the spotter's line against its own when that is lower (Daniel, 2026-12-03)
+    pub mortar: i64,
 }
 
 pub fn tn_adjuster(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&str>, cover_modifier: i64) -> Adjuster {
@@ -351,6 +356,7 @@ pub fn tn_adjuster(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&st
         locs: weapon_locations(&b.units[attacker]),
         underwater: None,
         c3: None,
+        mortar: 0,
     }
 }
 
@@ -364,6 +370,9 @@ impl TnAdjust for Adjuster {
             _ => 0,
         };
         tn += weapon_rules::weapon_tn_modifier(b, a, w, bracket);
+        if self.mortar != 0 && adv::is_mortar(b, a, w) {
+            tn += self.mortar;
+        }
         tn += arm_actuator_modifier(&b.units[a], locs);
         tn += arm_aes_modifier(&b.units[a], locs);
         let aiming = self.aim.is_some() && match plan {
@@ -1211,6 +1220,13 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             return Prep::Done;
         }
     }
+    if let Some(s) = crate::spotting::hex_spot_of(b, attacker) {
+        if !s.fires {
+            b.log(format!("  [Ranged] {}: spots hex {} for indirect fire - holds its own fire.", a_name, s.hex));
+            b.ev("HOLD_FIRE").unit(attacker).other(target).what("spotting for indirect fire").emit(b);
+            return Prep::Done;
+        }
+    }
     // SPLIT FIRE (p.64; split_fire.rs): a target after the primary is a secondary one
     let secondary = crate::split_fire::is_secondary(b, attacker, target);
     if secondary {
@@ -1275,6 +1291,20 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             b.indirect_pairs.push((attacker, target));
         }
     }
+    // A 'MECH MORTAR THAT SEES ITS TARGET may still fire indirectly through a spotter (TO:AUE p.136: no blocked line of sight needed; Daniel,
+    // 2026-12-03): the spotter's line and modifiers replace its own line and the direct +3 when that gives the lower number (the rules let
+    // the firer choose; the lower is the better pick). Partial cover is left as it is (a known simplification).
+    let mortar_spot: Option<(i64, String)> = if !indirect && los.los && !adv::indirect_weapons(b, attacker).is_empty() {
+        crate::spotting::best_spotter(b, attacker, target).and_then(|sp| {
+            let d = sp.los_modifier + sp.extra - los.modifier - adv::MORTAR_DIRECT_MODIFIER;
+            (d < 0).then(|| (d, sp.note.clone()))
+        })
+    } else {
+        None
+    };
+    if let (Some((d, note)), false) = (&mortar_spot, dry) {
+        b.log(format!("  [Ranged] {}: its mortars fire at {} indirectly through the spotter ({}; {} against direct fire; TO:AUE p.136).", a_name, t_name, note, d));
+    }
     let a_facing = hex_geometry::compass_to_facing(&b.units[attacker].facing).unwrap();
     let pair_arcs = arcs::arcs_between(a_hex, t_hex);
     // a secondary target keeps the twist / flip the primary declaration chose (one per turn, p.64 / p.62)
@@ -1305,7 +1335,6 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     unavailable.extend(wp::array_gun_ids(b, attacker));
     unavailable.extend(shielded_weapon_ids(&b.units[attacker]));
     unavailable.extend(adv::no_effect_ids(b, attacker));
-    unavailable.extend(b.hex_fired.iter().filter(|(u, _)| *u == attacker).map(|(_, w)| *w));
     if secondary {
         // weapons already fired at another target this phase
         unavailable.extend(crate::split_fire::state_of(b, attacker).map(|s| s.used.clone()).unwrap_or_default());
@@ -1372,6 +1401,20 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         aim = aimed_shot_location(b, target, cover > 0);
     }
     let mut adjust = with_range_adjuster(tn_adjuster(b, attacker, target, aim.as_deref(), cover), &b.units[attacker], a_water);
+    adjust.mortar = match (indirect, &spotter) {
+        (true, None) => adv::MORTAR_INDIRECT_MODIFIER - adv::MORTAR_DIRECT_MODIFIER,
+        // through a spotter the spotter's terms are in the base number; a mortar may ignore a spotter that is worse than firing alone
+        // (indirect +1, no spotter +2, the target hex's own terrain: TO:AUE p.136; Daniel, 2026-12-03: a jumping spotter behind a tree)
+        (true, Some(sp)) => {
+            let alone = adv::MORTAR_INDIRECT_MODIFIER + crate::los::target_hex_modifier(t_hex, &b.board).unwrap();
+            let gap = (alone - (sp.los_modifier + sp.extra)).min(0);
+            if gap < 0 && !dry && !adv::indirect_weapons(b, attacker).is_empty() {
+                b.log(format!("  [Ranged] {}: its mortars ignore the spotter and fire alone at {} (+{} against the spotter's +{}; TO:AUE p.136).", a_name, t_name, alone, sp.los_modifier + sp.extra));
+            }
+            gap - adv::MORTAR_DIRECT_MODIFIER
+        }
+        (false, _) => mortar_spot.as_ref().map_or(0, |m| m.0),
+    };
     // C3 (p.198; c3.rs): not for indirect fire (p.70)
     if !indirect {
         adjust.c3 = crate::c3::best(b, attacker, target);
@@ -1656,12 +1699,7 @@ pub fn finish_declaration(
             crate::artillery::announce(b, attacker, w, target, tn, dmg, splash);
             continue;
         }
-        if ctx.indirect && ctx.spotter.is_none() {
-            tn += adv::MORTAR_INDIRECT_MODIFIER - adv::MORTAR_DIRECT_MODIFIER;
-        } else if ctx.spotter.is_some() && adv::is_mortar(b, attacker, w) {
-            // a spotted mortar fires as standard indirect fire (TO:AUE p.136): its +1 is in pre_tn, its direct +3 goes
-            tn -= adv::MORTAR_DIRECT_MODIFIER;
-        }
+        // (a mortar fired indirectly: its change of number is in `ctx.adjust`, Adjuster::mortar)
         // T16 step 3 (MegaMek setAttackAsAimedOrCalled): a weapon whose number is too high fires unaimed. Against an
         // immobile target the aim costs nothing (not the head), so the number is the same either way.
         if let (Some(_), Some(destruction)) = (&w_aim, ctx.aim_destruction) {
@@ -1787,9 +1825,27 @@ pub trait RangedBot {
     fn next_secondary(&mut self, _b: &mut Battle, _attacker: UnitId, _primary: UnitId, _done: &[UnitId]) -> Option<Option<UnitId>> {
         None
     }
-    /// A PERSON'S shot at a hex (hex_fire.rs), asked before the unit target: None = no (more) hex shots. A bot never fires at a hex.
-    fn hex_shot(&mut self, _b: &mut Battle, _attacker: UnitId) -> Option<crate::hex_fire::HexShot> {
-        None
+    /// The unit's primary target as a unit OR A HEX (hex_attack.rs; Core p.56). A bot's is its unit target; only a person aims at a hex.
+    fn aim_of(&mut self, b: &mut Battle, attacker: UnitId) -> Option<Aim> {
+        self.target_of(b, attacker).map(Aim::Unit)
+    }
+    /// `next_secondary` for any target, a hex included (a person's). Default: a unit primary asks `next_secondary`; a hex primary, nothing more.
+    fn next_secondary_aim(&mut self, b: &mut Battle, attacker: UnitId, primary: &Aim, done: &[Aim]) -> Option<Option<Aim>> {
+        match primary {
+            Aim::Unit(p) => {
+                let units: Vec<UnitId> = done.iter().filter_map(|a| a.unit()).collect();
+                self.next_secondary(b, attacker, *p, &units).map(|o| o.map(Aim::Unit))
+            }
+            Aim::Hex(_) => Some(None),
+        }
+    }
+    /// A PERSON'S weapons at a hex they target (hex_attack.rs). A bot never aims at a hex: nothing.
+    fn hex_declaration(&mut self, _b: &mut Battle, _ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
+        crate::hex_attack::HexChoice::default()
+    }
+    /// `choose_spot` for any target, a hex included (a person's spot of a hex; spotting.rs).
+    fn choose_spot_aim(&mut self, b: &mut Battle, u: UnitId) -> Option<(Aim, bool)> {
+        self.choose_spot(b, u).map(|(t, f)| (Aim::Unit(t), f))
     }
     /// One attacker's attacks have just been resolved (damage landed): a step of the replay record (the REC layer's sub-phases). Default: nothing.
     fn step_done(&mut self, _b: &mut Battle, _label: &str) {}
@@ -1833,6 +1889,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
     // spotting for indirect fire is settled before any attack is rolled (spotting.rs)
     b.indirect_pairs.clear();
     b.split_fire.clear();
+    b.ranged_acted.clear();
     crate::spotting::declare_spotting(b, order, bot);
     // distant artillery announced last turn lands now (p.182; artillery.rs)
     let turn_now = order.first().map_or(0, |u| b.units[*u].turn_number);
@@ -1845,35 +1902,42 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         }
     }
     let mut pairs: Vec<(UnitId, UnitId)> = Vec::new();
-    b.hex_fired.clear();
     for attacker in first_of(order, bot.declare_first(b)) {
-        // hex shots first (a person's; hex_fire.rs), then the unit target with the weapons left
-        for _ in 0..8 {
-            let Some(shot) = bot.hex_shot(b, attacker) else { break };
-            let heat = crate::hex_fire::resolve(b, attacker, &shot);
-            reports[idx(attacker)].weapon_heat += heat;
-        }
-        let Some(target) = bot.target_of(b, attacker) else { continue };
-        pairs.push((attacker, target));
-        // statistics only: how far the attacker is from the unit it declared on
-        if let Some(d) = crate::forces::distance(b, attacker, target) {
-            b.tally.fit(b.units.len());
-            b.tally.track[attacker][4] += d as f64;
-            b.tally.track[attacker][5] += 1.0;
-        }
+        // the primary target: a unit, or a hex (a person's; hex_attack.rs)
+        let Some(aim) = bot.aim_of(b, attacker) else {
+            b.ranged_acted.push(attacker);
+            continue;
+        };
         let mut rep = std::mem::take(&mut reports[idx(attacker)]);
-        declare_attacks(b, attacker, target, &mut rep, bot);
+        let mut hex_weapons: Vec<ItemId> = Vec::new();
+        match &aim {
+            Aim::Unit(target) => {
+                let target = *target;
+                pairs.push((attacker, target));
+                // statistics only: how far the attacker is from the unit it declared on
+                if let Some(d) = crate::forces::distance(b, attacker, target) {
+                    b.tally.fit(b.units.len());
+                    b.tally.track[attacker][4] += d as f64;
+                    b.tally.track[attacker][5] += 1.0;
+                }
+                declare_attacks(b, attacker, target, &mut rep, bot);
+            }
+            Aim::Hex(h) => hex_weapons.extend(crate::hex_attack::declare(b, attacker, h, &mut rep, bot)),
+        }
         // split fire (p.64): further targets with the weapons left, each a secondary target (+1)
         if crate::split_fire::state_of(b, attacker).is_some() {
-            let mut done: Vec<UnitId> = vec![target];
-            let mut asked = bot.next_secondary(b, attacker, target, &done);
-            let secs = if asked.is_none() { crate::stubs::stub_split_fire(b, attacker, target) } else { Vec::new() };
+            let mut done: Vec<Aim> = vec![aim.clone()];
+            let mut asked = bot.next_secondary_aim(b, attacker, &aim, &done);
+            let secs = match (asked.is_none(), aim.unit()) {
+                (true, Some(target)) => crate::stubs::stub_split_fire(b, attacker, target),
+                _ => Vec::new(),
+            };
             // the primary declaration's twist / flip stands for the secondary targets (one per turn): held locked while
             // they are declared, then put back (an unlocked "no twist" may still twist in the Physical phase)
             let was_locked = b.units[attacker].arc_action_locked;
             b.units[attacker].arc_action_locked = Some(true);
             for sec in secs {
-                if sec == target || pairs.contains(&(attacker, sec)) {
+                if Some(sec) == aim.unit() || pairs.contains(&(attacker, sec)) {
                     continue;
                 }
                 pairs.push((attacker, sec));
@@ -1881,21 +1945,38 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
             }
             // a person is asked for each further target in turn until they say no more
             while let Some(Some(sec)) = asked {
-                done.push(sec);
-                if !pairs.contains(&(attacker, sec)) {
-                    pairs.push((attacker, sec));
-                    declare_attacks(b, attacker, sec, &mut rep, bot);
+                done.push(sec.clone());
+                match &sec {
+                    Aim::Unit(s) => {
+                        if !pairs.contains(&(attacker, *s)) {
+                            pairs.push((attacker, *s));
+                            declare_attacks(b, attacker, *s, &mut rep, bot);
+                        }
+                    }
+                    Aim::Hex(h) => hex_weapons.extend(crate::hex_attack::declare(b, attacker, h, &mut rep, bot)),
                 }
-                asked = bot.next_secondary(b, attacker, target, &done);
+                asked = bot.next_secondary_aim(b, attacker, &aim, &done);
             }
             b.units[attacker].arc_action_locked = was_locked;
         }
-        let fired = !rep.attacks_list.is_empty();
-        let firing: Vec<ItemId> = rep.attacks_list.iter().map(|a| a.weapon).collect();
+        let fired = !rep.attacks_list.is_empty() || !hex_weapons.is_empty();
+        let mut firing: Vec<ItemId> = rep.attacks_list.iter().map(|a| a.weapon).collect();
+        firing.extend(hex_weapons);
         reports[idx(attacker)] = rep;
         crate::clubs::maybe_pick_up(b, attacker, fired);
         let can_act = !(b.is_destroyed(attacker) || b.units[attacker].shutdown || all_crew_unconscious(&b.units[attacker]));
         crate::capacitor::declare(b, attacker, &firing, can_act);
+        b.ranged_acted.push(attacker);
+        // p.70: the Spotter Attacking +1 applies only if the spotter attacks this phase; a spotter that did not fire spots with no +1 for
+        // the friends who fire after it (Daniel, 2026-12-03: the spot is a toggle, the +1 follows from firing)
+        if !fired {
+            for s in b.spots.iter_mut().filter(|s| s.spotter == attacker && !s.tag) {
+                s.fires = false;
+            }
+            for s in b.hex_spots.iter_mut().filter(|s| s.spotter == attacker) {
+                s.fires = false;
+            }
+        }
     }
     // AMS (p.206): engaged right after the attack rolls, before any damage lands.
     for &(attacker, target) in &pairs {
@@ -2021,6 +2102,10 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         electronics::activate_pods(&mut b.units[m]);
         fire_modes::resolve_unjams(b, m);
         crate::capacitor::end_phase(b, m);
+    }
+    // hexes that took enough heat or inferno missiles this phase catch fire at its end (Core p.123; hex_attack.rs)
+    if !b.hex_ignition.is_empty() {
+        crate::hex_attack::ignite(b);
     }
     for &m in order {
         b.with_piloting(m, |b| crate::piloting_rolls::resolve_attack_phase_psr(b, m, &[]));

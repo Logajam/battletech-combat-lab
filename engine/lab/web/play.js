@@ -38,7 +38,7 @@ const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag)
 // written to a file (Menu: Save game to a file) and opened again from the Lab.
 const SAVE_KEY = "bm_save";
 try { sessionStorage.setItem("lab-seen", "1"); } catch (e) { /* storage off */ }   // coming back to the Lab from here is not a fresh visit: no automatic resume (lab.js autoResume)
-const phaseKey_ = (k) => (["target", "declaration", "spot", "tag", "hex_fire"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move");
+const phaseKey_ = (k) => (["target", "declaration", "spot", "tag"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move");
 const SAVE = { events: [], seed: null, setup: null, human: [], marks: [], parent: null, child: null };
 function saveFile(whenOver) {
   if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver)) return null;
@@ -105,6 +105,10 @@ let REMOTE_APPLY = false;   // true while the other player's answers are being p
 // other machine only if the engine took it, in that order. (The browser engine refuses a query while another is being answered, so two quick taps
 // used to run on the other machine but not on this one: the two battles then differed.)
 let ENGINE_LINE = Promise.resolve();
+// QUERIES ONE AT A TIME OFFLINE TOO (2026-12-03): the engine answers one query at a time and refuses another that comes while it works ("no
+// question is waiting"). Since a query can now change the battle (the spotting action), a query sent while a preview was still being worked
+// out was refused at random; the look-ups of the game now wait their turn on their own line (answers go as before).
+let QUERY_LINE = Promise.resolve();
 function api(name, body) {
   if (ONL && !REMOTE_APPLY && (name === "play_answer" || (name === "play_query" && !(body.query && body.query.q === "history")))) {
     const run = async () => {
@@ -114,6 +118,11 @@ function api(name, body) {
     };
     const p = ENGINE_LINE.then(run, run);
     ENGINE_LINE = p.catch(() => {});
+    return p;
+  }
+  if (name === "play_query" && !(body.query && body.query.q === "history")) {
+    const run = () => api1(name, body), p = QUERY_LINE.then(run, run);
+    QUERY_LINE = p.catch(() => {});
     return p;
   }
   return api1(name, body);
@@ -157,6 +166,11 @@ function dist(a, b) {
   return Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]), Math.abs(p[2] - q[2]));
 }
 const unit = (id) => S.units.find((u) => u.id === id);
+// A HEX AS A TARGET (P20, Daniel 2026-12-03: "You target the hex, and fire at it with weapons"; engine hex_attack.rs): in the fire screen's plan a
+// hex target is the key "hex:0507" beside the unit ids, so weapons, split fire and Fire! treat it as any other target
+const isHexKey = (t) => typeof t === "string" && t.startsWith("hex:");
+const hexOfKey = (t) => (isHexKey(t) ? t.slice(4) : null);
+const tgtOf = (t) => (isHexKey(t) ? { id: t, hex: hexOfKey(t), name: "hex " + hexOfKey(t), isHex: true } : unit(t));
 
 // ---------------------------------------------------------------- map
 let gDyn, gTop;   // the layers drawn into (the base map layer is the view's own)
@@ -240,13 +254,12 @@ function unitTap(id) {
 // a tap on a hex. THE TAP CYCLE (Daniel, 2026-11-26; Section 14, H2, H3): in the attack phases, taps on one hex step through its enemy units,
 // then a building, then the ground; an empty hex needs two taps (the first only selects it, and the weapons step aside)
 function hexTap(l) {
-  if (S.req && S.req.kind === "hex_fire" && S.hf) { S.hf.hex = l; hfRender(); redraw(); return; }
   if (S.decl && S.decl.aimFor) { setAim(l); return; }
   if (S.fire) {
     const foes = S.units.filter((u) => u.hex === l && !u.destroyed && S.req.enemies.some((e) => e.id === u.id)).map((u) => u.id), again = UI.cyc && UI.cyc.l === l;
     if (!foes.length) {
-      if (again && UI.pickHex === l) { UI.cyc = null; UI.pickHex = null; toast("Shooting at the ground is not built in the engine yet (only artillery can aim at a hex): pick a unit."); }
-      else { UI.cyc = { l, i: -1 }; UI.pickHex = l; UI.last = { kind: "hex", l }; toast("Tap again to target the ground"); }
+      if (again && UI.pickHex === l) { UI.cyc = null; setTcur("hex:" + l); }
+      else { UI.cyc = { l, i: -1 }; UI.pickHex = l; UI.last = { kind: "hex", l }; toast("Tap again to target this hex"); }
       redraw(); return;
     }
     const i = again ? (UI.cyc.i + 1) % foes.length : 0; UI.cyc = { l, i }; UI.pickHex = null;
@@ -495,13 +508,13 @@ function mpwHtml() {
   if (k === "fire" || k === "phys" || k === "end") {
     const h = k === "fire" ? fireHeatParts() : { cur: (u.heat || 0) + (u.move_heat || 0), diss: u.sinks ?? 0, end: k === "end" ? S.req.heat.projected : Math.max(0, (u.heat || 0) + (u.move_heat || 0) - (u.sinks ?? 0)), gen: 0 };
     const hot = k === "fire" && h.gen > h.diss, pods = (eq(u).coolant || {}).pods, now = (eq(u).coolant || {}).mode === "now";
-    return `<button class="mpw${hot && !now ? " hot" : ""}" data-act="mpw"><span class="big">Heat ${heatLine(h.cur, h.diss, h.end)}</span>${hot && pods ? `<span class="hint on">${now ? "coolant pod: will use" : "tap: use a coolant pod?"}</span>` : ""}</button>`;
+    return `<button class="mpw${hot && !now ? " hot" : ""}" data-act="mpw"><span class="big two">Heat<br>${heatLine(h.cur, h.diss, h.end)}</span>${hot && pods ? `<span class="hint on">${now ? "coolant pod: will use" : "tap: use a coolant pod?"}</span>` : ""}</button>`;
   }
   const v = S.mv;
   if (!v) return `<button class="mpw" data-act="mpw"><span class="big">${u.moved ? "Moved" : `MP ${u.run}`}</span><span class="sm">walk ${u.walk}${u.jump ? " · jump " + u.jump : ""}</span><span class="hint">hold: more</span></button>`;
   const o = S.dest ? optNow() : null, j = jumpOn(), max = S.attackSel ? mvBudget(S.attackSel.mode) : o ? mvBudget(o.mode) : j ? v.jump : v.run, used = S.attackSel ? S.attackSel.mp : o ? o.mp : 0, h = moveHeatParts();
   const canJump = v.jump > 0 && !standing() && !(u.prone && !S.standOn);
-  return `<button class="mpw" data-act="mpw"><span class="big">MP ${Math.max(0, max - used)}<small>/${max}</small></span><span class="ht${h.end > heatLimit(u) ? " over" : ""}">Heat<br>${heatLine(h.cur, h.diss, h.end)}</span><span class="sm">TMM +${S.attackSel ? S.attackSel.tmm ?? 0 : o ? o.tmm : 0}</span><span class="hint">${canJump ? (j ? "tap: back to ground" : "tap: Jump") : "hold: more moves"}</span></button>`;
+  return `<button class="mpw" data-act="mpw"><span class="big">MP ${Math.max(0, max - used)}<small>/${max}</small></span><span class="ht${h.end > heatLimit(u) ? " over" : ""}">Heat<br>${heatLine(h.cur, h.diss, h.end)}</span><span class="sm">${canJump ? `<span class="jmp${j ? " on" : ""}" title="${j ? "Jump mode is ON: tap to go back to the ground moves" : "Tap this button to switch to jump mode"}">&#10548; JUMP${j ? " ON" : ""}</span> ` : ""}TMM +${S.attackSel ? S.attackSel.tmm ?? 0 : o ? o.tmm : 0}</span><span class="hint">${canJump ? (j ? "tap: back to ground" : "tap: Jump") : "hold: more moves"}</span></button>`;
 }
 const STRIKE_LABEL = ["Strike", "Alpha Strike!", "ALPHA STRIKE!"];
 // the Strike / Alpha Strike button, ABOVE Commit in the fire phase (Daniel, 2026-11-29, P18 item 8; on 2026-11-27 it sat beside the heat display)
@@ -509,17 +522,25 @@ function strikeHtml() {
   if (phaseKey() === "fire" && S.decl && S.req && S.req.kind !== "spot" && S.req.kind !== "tag") return `<button class="strike" data-act="strike" title="the weapons worth their heat, then everything in range, then everything with the best twist">${STRIKE_LABEL[S.decl.strike % 3]}</button>`;
   return "";
 }
-function moreHtml() {
+// option 1: the context button of the moment (Stand up while a prone unit is asked; Spot in the fire phase), or nothing
+function ctxBtnHtml() {
   if (S.req && S.req.kind === "stand_up") return `<button class="more ctx${S.standOn ? " on" : ""}" data-act="standup">Stand up</button>`;
-  return `<button class="more" data-act="more" aria-label="More actions" title="More actions (the inspector)">&#8943;</button>`;
+  // THE SPOT TOGGLE (Daniel, 2026-12-03): the unit firing now spots the target in view; again to stop. Only when a friend could use it
+  if (S.req && S.req.kind === "target" && S.fire && (spotting(S.fire.unit, S.fire.tcur) || spotCount(S.fire.tcur))) {
+    const on = spotting(S.fire.unit, S.fire.tcur);
+    return `<button class="more ctx${on ? " on" : ""}" data-act="spot" title="${on ? "Stop spotting this target" : "Spot this target for a friend's indirect fire"}">Spot</button>`; // on = yellow (the label stays short: the bar is phone-wide)
+  }
+  return "";
 }
+// option 2: more actions (the inspector)
+function moreHtml() { return `<button class="more" data-act="more" aria-label="More actions" title="More actions (the inspector)">&#8943;</button>`; }
 // COMMIT: hold to commit (650 ms); the label follows the plan (F3), its colour the move or the attack (F4), a warning for a known chance (F5)
 function commitState() {
   const r = S.req, k = phaseKey(), u = activeUnit();
   if (!r) return S.over ? { lab: "Battle over", col: "#8795a5", dis: true } : { lab: "Working", sub: "the engine", col: "#8795a5", dis: true };
   if (r.kind === "deploy") return S.dp && S.dp.hex ? { lab: "Place", sub: `${S.dp.hex} facing ${S.dp.facing}`, col: "#00e5ff" } : { lab: "Place", sub: "tap a green hex", col: "#8795a5", dis: true };
   if (k === "end") return { lab: "Continue", sub: "hold to commit", col: "#8795a5" };
-  if (["boost", "jump_boost", "spot", "tag", "hex_fire"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
+  if (["boost", "jump_boost", "spot", "tag"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
   if (k === "fire") {
     if (!S.decl && !S.fire) return { lab: "Hold fire", sub: "hold to commit", col: "#8795a5" };
     const n = S.fire ? S.fire.assign.size : S.decl.sel.size, t = S.fire ? fireTotals().per.size : 1, hp = fireHeatParts();
@@ -570,7 +591,9 @@ function chrome() {
   }
   // THE ACTION BAR sits at the bottom of the MAP area in every orientation (Daniel, 2026-11-29, P18 item 1), with the Strike button above Commit
   // (item 8: next to the weapon list, above the Commit button)
-  $("afloat").innerHTML = `<div class="l">${mpwHtml()}${moreHtml()}</div><div class="cc">${strikeHtml()}${commitHtml()}</div><div class="r">${udHtml()}</div>`;
+  // the order (Daniel, 2026-12-03): widget, option 1 (the context button: Stand up, Spot), Commit in the centre, option 2 (more: the inspector),
+  // Undo over Clear; Strike floats above Commit (a weapons button, not part of the bar)
+  $("afloat").innerHTML = `<div class="l">${mpwHtml()}<span class="opt">${ctxBtnHtml()}</span></div><div class="cc">${strikeHtml()}${commitHtml()}</div><div class="r"><span class="opt">${moreHtml()}</span><span class="ud">${udHtml()}</span></div>`;
   $("ring").innerHTML = (UI.wl === "ring" && !UI.pickHex ? boxes.join("") : "") + ctxHtml();
   $("phase").innerHTML = turnText();
   drawWings(); drawInsp(); drawMenu(); drawSelCard();
@@ -715,12 +738,16 @@ function weaponState(w) {
   if (UI.twist != null && D && D.req.twists) { const tw = D.req.twists.find((x) => x.twist === UI.twist && !x.flip); if (tw && tw.out.includes(w.id)) return "out"; }   // it cannot bear with the torso twisted that way
   return "rdy";
 }
+// what a hit does to a hex (hex_attack.rs): shown on a weapon's box when the target is a hex
+const HEX_EFFECT = { none: "no effect (the ground does not care)", fire: "heat toward a fire (4 in a phase lights woods, p.123)", minefield: "lays a minefield", "area effect": "area-effect damage", smoke: "smoke", inferno: "inferno fire" };
+// the round the weapon will draw from, when it is not standard (a small tag on its box in the fire phase)
+const binTag = (w) => { const sel = (w.bins || []).find((b) => b.selected) || (w.bins || [])[0]; return sel && sel.munition && sel.munition !== "standard" ? munName(sel.munition) : ""; };
 function attackBoxes() {
   const k = phaseKey();
   if (k === "fire" && S.decl && !(S.fire && S.fire.tcur == null)) return S.decl.rows.map((w) => {
     const st = weaponState(w), band = String(w.range || "").toLowerCase(), tint = st === "rdy" || st === "on" ? (band.startsWith("med") ? " med" : band.startsWith("lon") ? " lng" : "") : "";
-    const to = st === "else" ? unit(S.fire.assign.get(w.id)) : null;
-    return `<div class="wb ${st}${tint}${S.decl.focus === w.id ? " foc" : ""}" data-act="wb" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${w.rear ? " (rear)" : ""} &middot; ${esc(w.range || "out of range")}">${esc(weaponLabel(w.name))}${w.rear ? '<span class="n2">r</span>' : ""}${to ? `<span class="to">&rarr; ${esc(short(to))}</span>` : ""}<span class="tn" data-act="tn" data-w="${w.id}">${tnText(w.tn)}</span></div>`;
+    const to = st === "else" ? tgtOf(S.fire.assign.get(w.id)) : null;
+    return `<div class="wb ${st}${tint}${S.decl.focus === w.id ? " foc" : ""}" data-act="wb" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${w.rear ? " (rear)" : ""} &middot; ${esc(w.range || (w.why ? w.why : "out of range"))}${w.effect ? " &middot; at the hex: " + esc(HEX_EFFECT[w.effect] || w.effect) : ""}${binTag(w) ? " &middot; " + esc(binTag(w)) + " ammunition" : ""}">${esc(weaponLabel(w.name))}${w.rear ? '<span class="n2">r</span>' : ""}${binTag(w) ? `<span class="am">${esc(binTag(w))}</span>` : ""}${to ? `<span class="to">&rarr; ${esc(short(to))}</span>` : ""}<span class="tn" data-act="tn" data-w="${w.id}">${tnText(w.tn)}</span></div>`;
   });
   if (k === "phys") return physBoxesFor().map((b) => physBox(b.o, b.loc));
   return [];
@@ -730,7 +757,9 @@ function drawWings() {
     const w = $("wing" + s), st = UI.wing[s], tab = (UI.wtab[phaseKey()] || UI.wtab.move)[s];
     w.classList.toggle("open", st > 0); w.classList.toggle("full", st === 2); document.querySelector(".edge." + s).hidden = st > 0;
     w.querySelector(".wh").innerHTML = TABS.map((t) => `<button data-act="wtab" data-side="${s}" data-tab="${t}" class="${t === tab ? "on" : ""}">${t}</button>`).join("");
-    if (st) w.querySelector(".wbody").innerHTML = pageHtml(tab, { uid: (activeUnit() || {}).id });
+    // the Unit and Weapons pages follow the unit you SELECT (Daniel, 2026-12-03: the weapons list stayed on one unit when he switched to another);
+    // the other pages are about the unit the game is asking about
+    if (st) w.querySelector(".wbody").innerHTML = pageHtml(tab, { uid: (tab === "Unit" || tab === "Weapons") && UI.view != null && unit(UI.view) ? UI.view : (activeUnit() || {}).id });
   }
 }
 // THE INSPECTOR'S FIVE TABS (Daniel, 2026-11-29, P18: "Too many tabs"): Context, Summary, Armor, Crits, Actions. The wings keep their quick pages (TABS);
@@ -795,7 +824,11 @@ function pageHtml(tab, ctx) {
     const l = ctx.hex || (UI.last && UI.last.kind === "hex" ? UI.last.l : u && u.hex), h = l && S.board && S.board.hexes[l]; if (!h) return '<p class="msg">No hex.</p>';
     const here = S.units.filter((x) => x.hex === l && !x.destroyed), acts = [];
     if (S.fire) { here.filter((x) => S.req.enemies.some((e) => e.id === x.id)).forEach((x) => acts.push(`<button data-act="opt" data-k="tgtunit" data-u="${x.id}">Target ${esc(x.name)}</button>`));
-      acts.push(`<button data-act="opt" data-k="tgthex" data-l="${l}">Target this hex</button>`); if (h.b) acts.push(`<button data-act="opt" data-k="tgthex" data-l="${l}">Target the building</button>`); }
+      acts.push(`<button data-act="opt" data-k="tgthex" data-l="${l}">Target this hex</button>`); if (h.b) acts.push(`<button data-act="opt" data-k="tgthex" data-l="${l}">Target the building</button>`);
+      // the spot toggle here too: the unit firing now spots (or stops spotting) a unit in this hex, or the hex
+      const me = S.fire.unit;
+      here.filter((x) => spotting(me, x.id) || spotCount(x.id)).forEach((x) => acts.push(`<button data-act="spot" data-t="${x.id}">${spotting(me, x.id) ? "Unspot" : "Spot"} ${esc(x.name)}</button>`));
+      if (spotting(me, "hex:" + l) || spotCount("hex:" + l) !== 0) acts.push(`<button data-act="spot" data-t="hex:${l}">${spotting(me, "hex:" + l) ? "Unspot" : "Spot"} this hex</button>`); }
     if (moving() && !here.length && reachHas(l)) acts.push(`<button data-act="opt" data-k="moveto" data-l="${l}">Plan a move here</button>`);
     return `<h4>Hex ${l}</h4><div class="kv"><span>Level</span><span>${h.l || 0}</span><span>Terrain</span><span>${esc(terrainText(h))}</span>${a && a.hex ? `<span>Range</span><span>${dist(a.hex, l)} hex${dist(a.hex, l) === 1 ? "" : "es"} from ${esc(a.name)}</span>` : ""}</div>
       <h4>In this hex</h4>${here.length ? here.map((x) => `<div>${esc(x.name)} ${esc(x.mech || "")}${x.shutdown ? " (shut down)" : ""}${x.prone ? " (prone)" : ""}</div>`).join("") : '<p class="msg">Nothing.</p>'}
@@ -804,7 +837,7 @@ function pageHtml(tab, ctx) {
   if (tab === "Unit" || tab === "Target") {
     let v = u; if (tab === "Target") { v = unit(S.fire ? S.fire.tcur : S.req && S.req.kind === "physical" ? physTarget() : UI.last && UI.last.kind === "unit" ? UI.last.id : null); if (!v) return '<p class="msg">No target.</p>'; }
     const f = fracs(v), mine = v.team === S.myTeam;
-    return `<h4>${esc(v.name)} ${esc(v.mech || "")}${mine ? "" : " (enemy)"}</h4><div class="kv"><span>Tons</span><span>${v.tons || "?"}</span><span>MP</span><span>walk ${v.walk} / run ${v.run}${v.jump ? " / jump " + v.jump : ""}</span><span>Heat</span><span>${v.heat}${v.sinks != null ? ` (sinks ${v.sinks})` : ""}</span><span>Pilot</span><span>gunnery ${v.gunnery} / piloting ${v.piloting}${v.pilot_hits ? ` &middot; ${v.pilot_hits} hit${v.pilot_hits > 1 ? "s" : ""}` : ""}</span><span>State</span><span>${[v.destroyed ? "destroyed" : "", v.shutdown ? "shut down" : "", v.prone ? "prone" : "", v.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready"} &middot; faces ${v.facing}</span><span>Armor</span><span>${Math.round(f.a * 100)}% &middot; structure ${Math.round(f.s * 100)}%</span></div>
+    return `<h4>${esc(v.name)} ${esc(v.mech || "")}${mine ? "" : " (enemy)"}</h4><div class="kv"><span>Tons</span><span>${v.tons || "?"}</span><span>MP</span><span>walk ${v.walk} / run ${v.run}${v.jump ? " / jump " + v.jump : ""}</span><span>Heat</span><span>${v.heat}${v.sinks != null ? ` · Cooling ${v.sinks}` : ""}</span><span>Pilot</span><span>gunnery ${v.gunnery} / piloting ${v.piloting}${v.pilot_hits ? ` &middot; ${v.pilot_hits} hit${v.pilot_hits > 1 ? "s" : ""}` : ""}</span><span>State</span><span>${[v.destroyed ? "destroyed" : "", v.shutdown ? "shut down" : "", v.prone ? "prone" : "", v.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready"} &middot; faces ${v.facing}</span><span>Armor</span><span>${Math.round(f.a * 100)}% &middot; structure ${Math.round(f.s * 100)}%</span></div>
       <h4>Armor and structure</h4>${armorBars(v)}${armorTab(v)}
       <h4>Weapons</h4>${weaponsTab(v)}
       ${tab === "Unit" ? `<h4>Equipment</h4>${equipBody(v)}` : ""}
@@ -1024,9 +1057,8 @@ function drawMap() {
   if (moving()) drawReach(gDyn);
   if (r && r.kind === "deploy") drawDeploy(gDyn);
   if (r && r.kind === "target") drawTargets(gDyn);
-  if (r && (r.kind === "spot" || r.kind === "tag")) drawPickTargets(gDyn);
-  if (r && r.kind === "hex_fire" && S.hf) for (const h of r.options[S.hf.i].hexes) el("polygon", { points: HP(h, 0.94), fill: "#ff3b30", "fill-opacity": ".10", "pointer-events": "none" }, gDyn);
-  if (r && r.kind === "hex_fire" && S.hf && S.hf.hex) el("polygon", { points: HP(S.hf.hex, 0.95), fill: "#ff3b30", "fill-opacity": ".28", stroke: "#ff3b30", "stroke-width": 3 * sc(S.hf.hex), "pointer-events": "none" }, gDyn);
+  if (r && r.kind === "tag") drawPickTargets(gDyn);
+  if (r && (r.kind === "target" || r.kind === "declaration")) drawSpots(gDyn);
   drawAttackLines(gDyn);
   drawUnits(gDyn);
   if (r && (r.kind === "declaration" || r.kind === "target")) drawTwistArrows(gTop);
@@ -1036,7 +1068,7 @@ function drawMap() {
   if (UI.mine.length) drawMyAttacks(gDyn);
   if (r && r.kind === "physical") drawPhysTargets(gDyn);
   if (r && r.kind === "declaration") { drawAim(gDyn); drawShotLine(gTop, r.unit, r.target, r.distance); }
-  if (r && r.kind === "target" && S.fire && S.fire.tcur != null) { drawAim(gDyn); drawShotLine(gTop, r.unit, S.fire.tcur, (r.enemies.find((e) => e.id === S.fire.tcur) || {}).distance); }
+  if (r && r.kind === "target" && S.fire && S.fire.tcur != null) { const me = unit(r.unit), th = hexOfKey(S.fire.tcur); drawAim(gDyn); drawShotLine(gTop, r.unit, S.fire.tcur, th ? (me && me.hex ? dist(me.hex, th) : null) : (r.enemies.find((e) => e.id === S.fire.tcur) || {}).distance); }
   if (typeof TT !== "undefined") TT.draw(gDyn, gTop);   // REC layer: the mover's path and the attack arrows of the step being looked at
   if (r && r.kind === "physical" && physTarget() != null) { const t = unit(physTarget()), me = unit(r.unit); if (t && me && t.hex && me.hex) drawShotLine(gTop, r.unit, t.id, dist(me.hex, t.hex)); }
 }
@@ -1158,7 +1190,7 @@ function take(r) {
   releaseLog(r.kind);
   const mine = unit(r.unit ?? (r.candidates || [])[0]);
   if (mine && r.kind !== "spot" && !ONL && (!S.myTeam || (typeof TT !== "undefined" && TT.followTeam()))) S.myTeam = mine.team;   // after a meddle or a change of control the question may be another team's
-  if (r.unit != null) S.sel = r.unit;
+  if (r.unit != null) { if (r.unit !== S.sel) UI.view = null; S.sel = r.unit; }          // a question about another unit: the pages go back to it
   S.dest = null; S.facing = null; S.facingHand = false; S.mode = null; S.decl = null; S.pv = null; S.fire = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.mv = null; S.order = false; S.views = {}; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.prone = null; S.drop = false;
   S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.atkSel = null; ask("");
   // a new phase: its done marks and its committed attacks start again
@@ -1166,7 +1198,7 @@ function take(r) {
   if (r.error && !rem) toast(r.error);
   const turn = (S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1];
   const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
-  setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || r.kind}${rem ? "" : turnStatus()}`);
+  setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || ({ fire: "Ranged attacks", phys: "Physical attacks", end: "Heat" }[phaseKey_(r.kind)]) || r.kind}${rem ? "" : turnStatus()}`);
   if (rem) remoteWait(r); else HANDLERS[r.kind](r);
   redraw();
   if (typeof TT !== "undefined") TT.afterTake();
@@ -1213,29 +1245,42 @@ HANDLERS.jump_boost = (r) => {
   const e = eq(unit(r.unit)), j = e.jump_boosters || {};
   ask(`<h3>${esc(r.name)}: mechanical jump boosters</h3>${errLine(r)}<div class="msg">Jumping on the boosters gives <b>${j.mp}</b> jump MP${j.jets ? ` (the jets give ${j.jets})` : ""}, makes no heat and works under water. The 'Mech lands facing the way it took off, cannot make a Death From Above, and cannot use boosters and jets in the same turn.</div><div class="row"><button class="${j.on ? "go" : ""}" data-act="jump-boost" data-v="1">Jump on the boosters</button><button class="${j.on ? "" : "go"}" data-act="jump-boost" data-v="0">${j.jets ? "Jets / ground move" : "Not this turn"}</button></div>`);
 };
-HANDLERS.spot = (r) => {
-  ask(`<h3>${esc(r.name)}: spot for indirect fire?</h3>${errLine(r)}<div class="msg">A spotter that sees an enemy lets friends without a line of sight fire at it indirectly. A spotter may still fire its own weapons, at +1 to hit.</div><div class="row">${r.candidates.map((c) => `<button data-act="spot" data-id="${c.id}">${esc(c.name)} &middot; range ${c.distance} &middot; ${c.friends} friend${c.friends === 1 ? "" : "s"} could use it</button>`).join("")}<button class="go" data-act="spot" data-id="">No spotting</button></div>`);
-};
-// FIRING AT A HEX (hex_fire.rs; Daniel, 2026-12-02): a launcher that can aim at the ground (an Arrow IV, a thunder LRM) is asked before the
-// unit targets. Pick the weapon and round, tap the hex, fire; or skip. The engine checks range and arc.
-const hfKey = (r) => r.unit + ":" + r.options.map((o) => o.weapon + o.munition).join();
-function hfRender() {
-  const r = S.req, h = S.hf, o = r.options[h.i];
-  const d = h.hex && unit(r.unit) && unit(r.unit).hex ? dist(unit(r.unit).hex, h.hex) : null;
-  const okRange = !!h.hex && o.hexes.includes(h.hex);
-  ask(`<h3>${esc(r.name)}: fire at a hex?</h3>${errLine(r)}<div class="msg">Pick the weapon and round, then tap the hex on the map. Range ${o.min}&ndash;${o.max} hexes, inside the firing arc. A miss scatters. It is a shot of its own: that weapon does not fire at a unit this turn.</div>
-    <div class="row">${r.options.map((x, i) => `<button class="${i === h.i ? "go" : ""}" data-act="hf-pick" data-i="${i}">${esc(x.name)} &middot; ${esc(x.round)}</button>`).join("")}</div>
-    <div class="msg">${h.hex ? `Hex <b>${esc(h.hex)}</b>, ${d} hex${d === 1 ? "" : "es"} away${okRange ? "" : ` &mdash; not a hex this weapon can reach (range ${o.min}&ndash;${o.max}, in its firing arc: the tinted hexes)`}.` : "Tap a hex on the map."}</div>
-    <div class="row"><button class="go" data-act="hf-fire" ${okRange ? "" : "disabled"}>Fire at ${h.hex ? esc(h.hex) : "the hex"}</button><button data-act="hf-skip">No hex shot</button></div>`);
-}
-HANDLERS.hex_fire = (r) => {
-  const key = hfKey(r);
-  if (!S.hf || S.hf.key !== key) S.hf = { key, i: 0, hex: null };
-  hfRender();
-};
 HANDLERS.tag = (r) => {
   ask(`<h3>${esc(r.name)}: TAG designation</h3>${errLine(r)}<div class="msg">TAG is its own short attack before the weapon attacks. Designating the 'Mech helps homing artillery; designating the hex works for the ground under it. Pick a target and what to light up, or skip.</div><table>${r.candidates.map((c) => `<tr><td>${esc(c.name)}</td><td>range ${c.distance}</td><td>${c.tn_mech != null ? `<button class="sm" data-act="tag" data-id="${c.id}" data-aim="mech">'Mech TN ${c.tn_mech}</button>` : ""}</td><td>${c.tn_hex != null ? `<button class="sm" data-act="tag" data-id="${c.id}" data-aim="hex">Hex TN ${c.tn_hex}</button>` : ""}</td></tr>`).join("")}</table><div class="row"><button class="go" data-act="tag" data-id="">Skip TAG</button></div>`);
 };
+// THE SPOT TOGGLE (Daniel, 2026-12-03: "When a spot button is pressed the target you have selected now becomes spotted. Push it again to
+// unspot"). The unit firing now spots the target in view (enemy or hex) for its friends' indirect fire; the button is the action bar's context
+// button (option 1) and is there only when a friend could use the spot (the preview's `spotters` count). A spotter that fires takes +1 on its own
+// attacks (Core p.70): the engine puts it in the numbers at once; if weapons were already assigned, a hazard warning lists their new numbers.
+// What the spot adds to a friend's indirect attack is not shown here: it is part of that friend's base number when it fires indirectly.
+// A spotted target's hex carries a hazard-bar outline, as in MegaMek.
+function spotCount(t) { const F = S.fire, e = F && t != null && F.pvt.get(t); return e && e.spotters != null ? e.spotters : null; }
+const spotting = (u, t) => t != null && (S.spots || []).some((p) => p.spotter === u && p.target === t && !p.tag);
+async function spotToggle(t) {
+  const F = S.fire; if (!F) return; t = t ?? F.tcur; if (t == null) return;
+  const u = F.unit, off = spotting(u, t);
+  const before = new Map(); for (const [w, tg] of F.assign) { const row = ((F.pvt.get(tg) || {}).req || { weapons: [] }).weapons.find((x) => x.id === w); if (row) before.set(w, { tg, tn: row.tn, n: row.name }); }
+  const r = await query({ q: "spot", spotter: u, target: off ? null : t, fires: true }); if (S.fire !== F) return;
+  if (r.error) { toast(r.error); return; }
+  S.spots = r.spots || [];
+  await refreshPreview(false);
+  const who = (unit(u) || {}).name || "", tn = (tgtOf(t) || {}).name || "";
+  if (!off && before.size) {
+    const lines = [...before].map(([w, b]) => { const row = ((F.pvt.get(b.tg) || {}).req || { weapons: [] }).weapons.find((x) => x.id === w) || {}; return `<div>${esc(b.n)}: ${b.tn ?? "-"}+ &rarr; <b>${row.tn ?? "-"}+</b></div>`; }).join("");
+    ask(`<div class="cfm"><h3>&#9888; ${esc(who)} spots ${esc(tn)}</h3><div class="msg">A spotter that also attacks this phase takes +1 on its own attacks (Core p.70). The weapons already assigned now need:</div>${lines}<div class="row"><button class="go" data-act="spot-ok">OK</button><button data-act="spot" data-t="${t}">Unspot</button></div></div>`);
+  } else toast(off ? `${who} no longer spots ${tn}` : `${who} spots ${tn}`);
+  chrome(); redraw();
+}
+// the hazard bar: a black and yellow striped outline round the hex of each spotted target
+function drawSpots(layer) {
+  for (const p of S.spots || []) {
+    const t = tgtOf(p.target); if (!t || !t.hex) continue;
+    const s = sc(t.hex), pts = HP(t.hex, 0.97);
+    el("polygon", { points: pts, fill: "none", stroke: "#111", "stroke-width": 4.5 * s, "pointer-events": "none" }, layer);
+    const y = el("polygon", { points: pts, fill: "none", stroke: "#ffd400", "stroke-width": 4.5 * s, "stroke-dasharray": `${6 * s} ${6 * s}`, "pointer-events": "none" }, layer);
+    const tt = el("title", {}, y); tt.textContent = `${p.name} spots ${p.target_name}${p.tag ? " (TAG)" : ""}`;
+  }
+}
 function drawPickTargets(layer) {
   for (const c of (S.req.candidates || [])) { const u = unit(c.id); if (!u || !u.hex) continue; el("polygon", { points: HP(u.hex, 0.95), fill: "#dba94a", "fill-opacity": ".2", stroke: "#dba94a", "stroke-width": 2.5 * sc(u.hex), "pointer-events": "none" }, layer); }
 }
@@ -1547,11 +1592,12 @@ HANDLERS.target = async (r) => {
   if (scriptLive(r)) {                                   // Fire! is playing the plan: the next target, or no more
     sc.at = S.seq;
     const e = sc.entries[sc.i];
-    if (sc.i > 0 && e && r.enemies.some((x) => x.id === e.t)) { send({ target: e.t }); return; }
+    if (sc.i > 0 && e && (isHexKey(e.t) || r.enemies.some((x) => x.id === e.t))) { send({ target: e.t }); return; }
     S.script = null; send({ target: null }); return;
   }
-  S.script = null;
-  S.fire = { unit: r.unit, pvt: new Map(), arcs: {}, assign: new Map(), order: [], tcur: (nearestFirst()[0] || {}).id ?? null, secondary: !!r.secondary, primary: r.primary ?? null, lastPrimary: null };
+  S.script = null; S.spots = r.spots || [];
+  S.fire = { unit: r.unit, pvt: new Map(), arcs: {}, assign: new Map(), order: [], tcur: (nearestFirst()[0] || {}).id ?? null, secondary: !!r.secondary, primary: r.primary ?? null, lastPrimary: null, hexes: [] };
+  if (isHexKey(r.primary)) S.fire.hexes.push(hexOfKey(r.primary));
   if (S.fire.tcur != null) UI.last = { kind: "unit", id: S.fire.tcur };
   redraw();
   await refreshPreview(true);
@@ -1559,10 +1605,10 @@ HANDLERS.target = async (r) => {
 function ingest(pv) { const F = S.fire; F.pvt = new Map((pv.targets || []).map((t) => [t.id, t])); F.arcs = pv.arcs || F.arcs; }
 async function refreshPreview(first) {
   const F = S.fire, seq = S.seq, p = primaryOf();
-  const pv = await query({ q: "preview", unit: F.unit, ...(p != null ? { primary: p } : {}), ...(S.aim ? { aimed: { [F.tcur]: S.aim.loc } } : {}) });
+  const pv = await query({ q: "preview", unit: F.unit, hexes: F.hexes, ...(p != null ? { primary: p } : {}), ...(S.aim ? { aimed: { [F.tcur]: S.aim.loc } } : {}) });
   if (seq !== S.seq || S.fire !== F || !S.req || S.req.kind !== "target") return;
   if (pv.error) { toast(pv.error); return; }
-  ingest(pv); F.lastPrimary = p;
+  ingest(pv); F.lastPrimary = p; if (pv.spots) S.spots = pv.spots;
   if (first) lookAtTarget();
   fireRebuild();
 }
@@ -1570,7 +1616,7 @@ function fireRebuild() {
   const F = S.fire, e = F.pvt.get(F.tcur), keep = S.decl;
   if (!e || !e.req) {                                       // nothing can be declared at this one (no line of sight, a secondary target the book refuses)
     S.decl = null;
-    const tu = unit(F.tcur) || {};
+    const tu = tgtOf(F.tcur) || {};
     toast(`${tu.name || ""}: no shot. ${e && e.why ? e.why : "No weapon can be declared at this target (no line of sight, or out of every weapon's range)."}`);
     redraw(); return;
   }
@@ -1596,11 +1642,13 @@ function fireTotals() {
   let n = 0, ev = 0, heat = 0; for (const p of per.values()) { n += p.n; ev += p.ev; heat += p.heat; }
   return { per, n, ev, heat };
 }
-function lookAtTarget() { const me = unit(S.req.unit), t = unit(S.fire && S.fire.tcur); if (me && me.hex && t && t.hex) look([me.hex, t.hex], 3); }
+function lookAtTarget() { const me = unit(S.req.unit), t = tgtOf(S.fire && S.fire.tcur); if (me && me.hex && t && t.hex) look([me.hex, t.hex], 3); }
 function setTcur(id) {
-  const F = S.fire; if (!F || !S.req || S.req.kind !== "target" || !S.req.enemies.some((e) => e.id === id)) return false;
-  const was = F.tcur; F.tcur = id; UI.last = { kind: "unit", id }; UI.pickHex = null;
-  if (was !== id) { UI.aimOpen = false; if (S.aim) { S.aim = null; refreshPreview(false); } }
+  const F = S.fire, hk = hexOfKey(id); if (!F || !S.req || S.req.kind !== "target" || (!hk && !S.req.enemies.some((e) => e.id === id))) return false;
+  const was = F.tcur; F.tcur = id; UI.last = hk ? { kind: "hex", l: hk } : { kind: "unit", id }; UI.pickHex = null;
+  if (was !== id) { UI.aimOpen = false; if (S.aim) { S.aim = null; if (!hk) refreshPreview(false); } }
+  // a hex the screen has not looked at yet: the engine works out its weapon rows (the preview asks for every hex in F.hexes)
+  if (hk && !F.pvt.has(id)) { if (!F.hexes.includes(hk)) F.hexes.push(hk); refreshPreview(false).then(() => { if (S.fire === F && F.tcur === id) { lookAtTarget(); const e = F.pvt.get(id); if (e && e.req) toast(`Hex ${hk}: base to-hit ${e.req.base_tn} (an immobile target, -4 on each weapon but artillery)`); } }); return true; }
   fireRebuild(); lookAtTarget(); return true;
 }
 function cycleTcur(dir) { const o = nearestFirst(); if (!o.length) return; const i = Math.max(0, o.findIndex((e) => e.id === S.fire.tcur)); setTcur(o[(i + dir + o.length) % o.length].id); }
@@ -1609,7 +1657,7 @@ function fireGo() {
   const p = primaryOf(), order = [p, ...F.order.filter((t) => t !== p)];
   const entries = order.map((t, i) => ({ twist: i === 0 ? UI.twist : null, t, ids: [...F.assign].filter(([, x]) => x === t).map(([w]) => w), charge: D ? [...D.charge] : [], aim: D ? { ...D.aim } : {}, aimed: S.aim && t === F.tcur ? S.aim.loc : null }));
   // the committed attacks stay on the field (Section 14, K2): one per target (I8)
-  const me = unit(F.unit); for (const e of entries) { const req = (F.pvt.get(e.t) || {}).req || { weapons: [] }; UI.mine.push({ a: me ? me.name : "", aid: F.unit, t: (unit(e.t) || {}).name || "", tid: e.t, w: e.ids.map((id) => { const w = req.weapons.find((x) => x.id === id) || {}; return { n: w.name || id, tn: w.tn }; }) }); }
+  const me = unit(F.unit); for (const e of entries) { const req = (F.pvt.get(e.t) || {}).req || { weapons: [] }; UI.mine.push({ a: me ? me.name : "", aid: F.unit, t: (tgtOf(e.t) || {}).name || "", tid: e.t, w: e.ids.map((id) => { const w = req.weapons.find((x) => x.id === id) || {}; return { n: w.name || id, tn: w.tn }; }) }); }
   S.script = { unit: F.unit, entries, i: 0, at: S.seq };
   send({ target: entries[0].t });
 }
@@ -1726,8 +1774,10 @@ function drawRings(layer) {
 }
 // the line from the attacker to the target with the range on it
 function drawShotLine(layer, from, to, range) {
-  const a = unit(from), t = unit(to); if (!a || !t || !a.hex || !t.hex) return;
+  const a = unit(from), t = tgtOf(to); if (!a || !t || !a.hex || !t.hex) return;
   const on = S.fire ? [...S.fire.assign.values()].includes(to) : S.decl && S.decl.sel.size > 0;
+  // a hex target is outlined on the map (it has no placard)
+  if (t.isHex) el("polygon", { points: HP(t.hex, 0.95), fill: "#e07468", "fill-opacity": on ? ".30" : ".15", stroke: "#e07468", "stroke-width": 3 * sc(t.hex), "pointer-events": "none" }, layer);
   const s = (sc(a.hex) + sc(t.hex)) / 2, uh = MV.unitHeight(), [x1, y1] = at(a.hex, uh), [x2, y2] = at(t.hex, uh);
   el("line", { x1, y1, x2, y2, stroke: "#e07468", "stroke-width": (on ? 2.6 : 1.8) * s, "stroke-opacity": on ? "1" : ".6", "stroke-dasharray": on ? "" : `${5 * s} ${4 * s}`, "pointer-events": "none" }, layer);
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, txt = String(range ?? "") + "h", g = el("g", { "data-mine": -1, style: "cursor:pointer" }, layer);
@@ -1738,7 +1788,7 @@ function drawShotLine(layer, from, to, range) {
 function drawMyAttacks(layer) {
   const focus = new Set([(activeUnit() || {}).id, UI.last && UI.last.kind === "unit" ? UI.last.id : -1, S.fire ? S.fire.tcur : -1]);
   UI.mine.forEach((m, i) => {
-    const A = unit(m.aid), T = unit(m.tid); if (!A || !T || !A.hex || !T.hex) return;
+    const A = unit(m.aid), T = tgtOf(m.tid); if (!A || !T || !A.hex || !T.hex) return;
     const hi = focus.has(m.aid) || focus.has(m.tid), s = (sc(A.hex) + sc(T.hex)) / 2, uh = MV.unitHeight(), [x1, y1] = at(A.hex, uh), [x2, y2] = at(T.hex, uh), col = hi ? "#ffd400" : "#ffffff";
     const g = el("g", { "data-mine": i, style: "cursor:pointer" }, layer);
     el("line", { x1, y1, x2, y2, stroke: col, "stroke-width": 2.2 * s, "stroke-opacity": hi ? ".85" : ".25", "pointer-events": "none" }, g);
@@ -1756,7 +1806,7 @@ HANDLERS.declaration = (r) => {
   S.sel = r.unit;
   if (scriptDecl(r)) return;
   S.decl = { req: r, rows: r.weapons, sel: new Set(), aim: {}, charge: new Set(r.weapons.filter((w) => w.charge).map((w) => w.name)), focus: (r.weapons.find((w) => w.in_range) || r.weapons[0] || {}).id, aimFor: null, bin: null, strike: 0, groups: [] };
-  UI.last = { kind: "unit", id: r.target };
+  UI.last = isHexKey(r.target) ? { kind: "hex", l: hexOfKey(r.target) } : { kind: "unit", id: r.target };
   const me = unit(r.unit); if (me && me.hex && r.target_hex) look([me.hex, r.target_hex], 3);
 };
 const isDistant = (w) => (w.modes || []).some((m) => m.selected && /distant/i.test(m.label)) || /distant/i.test(w.mode || "");
@@ -1821,7 +1871,7 @@ async function setWeapons(extra) {
   const aim = {}; for (const [k, v] of Object.entries(D.aim)) aim[k] = v;
   if (S.fire) {   // before the target is chosen: the settings belong to the unit; the answer is the whole preview again
     const F = S.fire, seq = S.seq, p = primaryOf(), keepSel = new Set(D.sel);
-    const r = await query({ q: "set", unit: F.unit, target: F.tcur, ...(p != null ? { primary: p } : {}), charge: [...D.charge], aim, ...(S.aim ? { aimed: { [F.tcur]: S.aim.loc } } : {}), ...extra });
+    const r = await query({ q: "set", unit: F.unit, target: F.tcur, hexes: F.hexes, ...(p != null ? { primary: p } : {}), charge: [...D.charge], aim, ...(S.aim ? { aimed: { [F.tcur]: S.aim.loc } } : {}), ...extra });
     if (seq !== S.seq || S.fire !== F) return;
     if (r.error) { D.req.error = r.error; declSheet(); return; }
     ingest(r); fireRebuild();
@@ -1863,12 +1913,15 @@ function powerRow(e) {
 
 // ---------------------------------------------------------------- what the pages show of a unit (the old dock's tabs, now in the inspector and the
 // wings): its weapons, its armour as pips, its equipment switches
+// the ammunition loaded for a weapon (Daniel, 2026-12-03): "Thunder x3 (24), Semi-guided x1 (8), Standard x2 (16)"; bins = the count of bins of that kind
+const munName = (m) => { const t = String(m || "standard").replace(/_/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
+const ammoText = (w) => (w.ammo || []).map((a) => `${munName(a.munition)} &times;${a.bins} (${a.shots})`).join(", ");
 const rangeText = (r) => (r ? `${r.min ?? "-"}/${r.short}/${r.medium}/${r.long}` : "?");
 const dmgText = (w) => (w.damage ? w.damage : w.rack ? w.rack + " msl" : "-");
 function weaponsTab(u) {
   const list = S.wlist[u.id] || [];
   if (!list.length) return '<div class="msg">No weapons listed.</div>';
-  return `<table class="wt"><tr><th>Weapon</th><th>Loc</th><th>Dmg</th><th>Heat</th><th title="minimum / short / medium / long">Min/S/M/L</th></tr>${list.map((w) => `<tr><td>${esc(w.name)}${w.rear ? " (rear)" : ""}</td><td>${esc([].concat(w.loc || []).map((l) => LOCAB[l] || l).join("/"))}</td><td>${esc(dmgText(w))}</td><td>${w.heat ?? ""}</td><td>${rangeText(w.ranges)}</td></tr>`).join("")}</table>${u.team === S.myTeam ? '<div class="msg">Modes and ammunition: long press a weapon in the Weapon Attack Phase.</div>' : '<div class="msg">An enemy unit: read only.</div>'}`;
+  return `<table class="wt"><tr><th>Weapon</th><th>Loc</th><th>Dmg</th><th>Heat</th><th title="minimum / short / medium / long">Min/S/M/L</th></tr>${list.map((w) => `<tr><td>${esc(w.name)}${w.rear ? " (rear)" : ""}${w.ammo && w.ammo.length ? `<div class="msg">${ammoText(w)}</div>` : ""}</td><td>${esc([].concat(w.loc || []).map((l) => LOCAB[l] || l).join("/"))}</td><td>${esc(dmgText(w))}</td><td>${w.heat ?? ""}</td><td>${rangeText(w.ranges)}</td></tr>`).join("")}</table>${u.team === S.myTeam ? '<div class="msg">Modes and ammunition: long press a weapon in the Weapon Attack Phase.</div>' : '<div class="msg">An enemy unit: read only.</div>'}`;
 }
 // the armour silhouette: each location a box of pips, armour outside (white), structure inside (grey); lost points are red from the outside in
 function armorTab(u) {
@@ -2009,11 +2062,9 @@ function act(t, kind, info = {}) {
     case "stand": send({ stand: d.v === "1" }); return;
     case "boost": send({ use: d.v === "1" }); return;
     case "jump-boost": send({ use: d.v === "1" }); return;
-    case "spot": send({ target: d.id === "" ? null : +d.id, fires: true }); return;
+    case "spot": ask(""); spotToggle(d.t == null || d.t === "" ? null : isHexKey(d.t) ? d.t : +d.t); return;
+    case "spot-ok": ask(""); return;
     case "tag": send(d.id === "" ? { target: null } : { target: +d.id, aim: d.aim }); return;
-    case "hf-pick": S.hf.i = +d.i; hfRender(); return;
-    case "hf-fire": { const o = S.req.options[S.hf.i]; if (!S.hf.hex) return; const hex = S.hf.hex; S.hf = null; send({ weapon: o.weapon, munition: o.munition, hex }); return; }
-    case "hf-skip": S.hf = null; send({ none: true }); return;
     case "eject-go": $("card").style.display = "none"; if (S.req && S.req.kind === "movement") send({ eject: true }); return;
     case "end-go": send({}); return;
     case "atk-pick": { const list = S.mv.attacks.filter((x) => x.target === S.attackTarget); chooseAttack(list[+d.i]); return; }
@@ -2105,6 +2156,8 @@ function chipTap(id) {
   if (S.req && S.req.kind === "physical" && physSetTarget(id)) { redraw(); return; }
   if (S.req && S.req.kind === "move_order" && S.cands.includes(id)) { UI.last = { kind: "unit", id }; selectMover(id); return; }
   UI.last = { kind: "unit", id };
+  UI.view = id;                                                             // the Unit and Weapons pages follow the unit last tapped
+  if (UI.insp && UI.insp.open && UI.insp.uid != null) UI.insp.uid = id;     // and so does an open inspector
   if (u.team !== S.myTeam && u.hex) MV.centreOn(u.hex);
   redraw();
 }
@@ -2129,7 +2182,7 @@ function optAct(d) {
   if (k === "eject") { showCard(`<b>Eject?</b><div class="msg">The MechWarrior ejects instead of moving and lands behind the 'Mech (a piloting roll; a hard landing costs hits). The 'Mech is abandoned and out of the battle. This cannot be undone.</div><div class="row"><button class="go" data-act="eject-go">Eject</button><button data-act="card-close">Stay in the cockpit</button></div>`); return; }
   if (k === "lim") { const u = activeUnit(); UI.lim[u.id] = Math.max(0, heatLimit(u) + +d.d); return; }
   if (k === "tgtunit") { UI.insp.open = 0; chipTap(+d.u); return; }
-  if (k === "tgthex") { UI.insp.open = 0; toast("Shooting at the ground is not built in the engine yet (only artillery can aim at a hex): pick a unit."); return; }
+  if (k === "tgthex") { UI.insp.open = 0; if (S.fire) setTcur("hex:" + d.l); else toast("A hex is targeted in the fire phase: pick it there"); chrome(); return; }
   if (k === "moveto") { UI.insp.open = 0; pickDest(d.l); return; }
 }
 function warnText() { const k = phaseKey(); if (k === "fire") return `the plan ends the turn at heat ${fireHeatParts().end}, above the limit ${heatLimit(activeUnit())}`; if (S.attackSel) return "a charge or death from above cannot be taken back"; const o = S.dest ? optNow() : null; return [standing() && S.standOn ? `standing needs ${S.req.tn}+` : "", ...(o ? hazardList(o) : []), ...(o && (o.boost || 0) > 0 ? ["needs MASC / supercharger"] : [])].filter(Boolean).join("; "); }
@@ -2265,7 +2318,7 @@ function secOf(l) {
   if (/\[Heat\]|-- end of turn/.test(l)) return "heat";
   if (/\[TAG\]/.test(l)) return "tag";
   if (/\[Resolve\]/.test(l)) return "ranged";
-  if (/\[Ranged\]|\[Spot|\bAMS\b/i.test(l)) return "ranged";
+  if (/\[Ranged\]|\[Spot|\[Fire\]|\bAMS\b/i.test(l)) return "ranged";
   return S.lastSec;                                         // an indented result line belongs to the line above it
 }
 function feedLog(lines) { for (const l of lines) { S.log.push(l); const s = secOf(l); if (s !== "hide") { S.lastSec = s; S.queue.push({ l, s }); } } }
@@ -2331,9 +2384,15 @@ function nameTable() {
   NAMES_KEY = key; return (NAMES = { map, re: names.length ? new RegExp("\\b(" + names.join("|") + ")\\b", "g") : null });
 }
 // html in, html out: only the text between tags is touched
+// a name keeps its team colour and gets an outline of the opposite brightness, so a dark blue name does not sink into the dark report (Daniel, 2026-12-03)
+function outlineFor(col) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(col).trim()); if (!m) return "#0b1016";
+  const n = parseInt(m[1], 16), lum = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+  return lum < 0.5 ? "#f2f6fa" : "#0b1016";
+}
 function nameHtml(html) {
   const T = nameTable(); if (!T.re) return html;
-  return String(html).replace(/(<[^>]*>)|([^<]+)/g, (m, tag, text) => (tag ? tag : text.replace(T.re, (n) => { const e = T.map.get(n); return e ? `<span class="un" style="color:${e.col}">${esc(e.text)}</span>` : n; })));
+  return String(html).replace(/(<[^>]*>)|([^<]+)/g, (m, tag, text) => (tag ? tag : text.replace(T.re, (n) => { const e = T.map.get(n); return e ? `<span class="un" style="color:${e.col};--ol:${outlineFor(e.col)}">${esc(e.text)}</span>` : n; })));
 }
 function reportHtml(lines) { return nameHtml(reportHtmlRaw(lines)); }
 function reportHtmlRaw(lines) {

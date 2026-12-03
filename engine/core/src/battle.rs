@@ -140,8 +140,14 @@ pub struct Battle {
     pub smoky: IndexSet<String>,
     /// hexes on fire (Core p.123; Inferno IV rounds); hex_munitions.rs
     pub fires: IndexSet<String>,
-    /// weapons already fired at a hex this Ranged Attack Phase (hex_fire.rs); the normal declaration skips them
-    pub hex_fired: Vec<(UnitId, crate::equipment::ItemId)>,
+    /// hex_attack.rs: heat and inferno missiles put into each hex this Ranged Attack Phase (hex, heat, missiles), toward setting it alight
+    /// at the end of the phase (Core p.123)
+    pub hex_ignition: Vec<(String, i64, i64)>,
+    /// spotting.rs: this turn's spots of a HEX for indirect fire (a person's; Core p.70)
+    pub hex_spots: Vec<crate::spotting::HexSpot>,
+    /// attack_resolution.rs: the units whose turn in this Ranged Attack Phase is over (fired or held fire); a person's spotting
+    /// action (spotting.rs) reads it
+    pub ranged_acted: Vec<UnitId>,
     /// minefields laid by thunder rounds (Core p.156); hex_munitions.rs
     pub minefields: Vec<crate::hex_munitions::Minefield>,
     /// hazards.py: labels whose magma crust broke this battle (put back at the next battle start)
@@ -247,7 +253,9 @@ impl Battle {
             stub_counts: IndexMap::default(),
             smoky: IndexSet::default(),
             fires: IndexSet::default(),
-            hex_fired: Vec::new(),
+            hex_ignition: Vec::new(),
+            hex_spots: Vec::new(),
+            ranged_acted: Vec::new(),
             minefields: Vec::new(),
             broken_crust: Vec::new(),
             limbs_on_ground: IndexMap::default(),

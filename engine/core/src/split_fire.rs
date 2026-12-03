@@ -24,11 +24,28 @@ use crate::equipment::ItemId;
 /// The +1 on every ranged attack on a secondary target (p.64).
 pub const SECONDARY_MODIFIER: i64 = 1;
 
+/// What a declaration is aimed at: a unit, or a hex (a person's attack on a hex, hex_attack.rs; Core p.56: "a hex" is a target).
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum Aim {
+    Unit(UnitId),
+    Hex(String),
+}
+
+impl Aim {
+    pub fn unit(&self) -> Option<UnitId> {
+        match self {
+            Aim::Unit(u) => Some(*u),
+            Aim::Hex(_) => None,
+        }
+    }
+}
+
 /// One attacker's declarations so far this Ranged Attack Phase.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SplitState {
     pub attacker: UnitId,
-    pub primary: UnitId,
+    /// the primary target: a unit, or a hex
+    pub primary: Aim,
     /// weapons already declared this phase (not available against another target)
     pub used: Vec<ItemId>,
     /// weapon heat already committed this phase
@@ -41,11 +58,16 @@ pub fn state_of(b: &Battle, attacker: UnitId) -> Option<&SplitState> {
 
 /// Is `target` a secondary target of `attacker` (it has declared on another primary this phase)?
 pub fn is_secondary(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
-    state_of(b, attacker).is_some_and(|s| s.primary != target)
+    state_of(b, attacker).is_some_and(|s| s.primary != Aim::Unit(target))
 }
 
 /// A declaration was made: the first one names the primary target; every one adds its weapons and heat.
 pub fn record(b: &mut Battle, attacker: UnitId, target: UnitId, weapons: &[ItemId], heat: i64) {
+    record_aim(b, attacker, Aim::Unit(target), weapons, heat)
+}
+
+/// `record` for any target, a hex included.
+pub fn record_aim(b: &mut Battle, attacker: UnitId, target: Aim, weapons: &[ItemId], heat: i64) {
     if let Some(s) = b.split_fire.iter_mut().find(|s| s.attacker == attacker) {
         s.used.extend_from_slice(weapons);
         s.heat += heat;
@@ -66,11 +88,26 @@ pub fn in_forward_arc(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
 
 /// Why `target` may not be a secondary target of `attacker` now (p.64), or None.
 pub fn refusal(b: &Battle, attacker: UnitId, target: UnitId) -> Option<String> {
-    let s = state_of(b, attacker)?;
-    if crate::equipment_systems::active_stealth(&b.units[target]).contains(&"stealth_armor") {
-        return Some("its active stealth armor means it can't be a secondary target (pp.64, 202)".to_string());
+    refusal_aim(b, attacker, &Aim::Unit(target))
+}
+
+/// Is a target (unit or hex) in the attacker's forward arc now?
+pub fn aim_in_forward_arc(b: &Battle, attacker: UnitId, aim: &Aim) -> bool {
+    match aim {
+        Aim::Unit(t) => in_forward_arc(b, attacker, *t),
+        Aim::Hex(h) => crate::hex_attack::in_forward_arc(b, attacker, h),
     }
-    if in_forward_arc(b, attacker, target) && !in_forward_arc(b, attacker, s.primary) {
+}
+
+/// `refusal` for any target, a hex included.
+pub fn refusal_aim(b: &Battle, attacker: UnitId, target: &Aim) -> Option<String> {
+    let s = state_of(b, attacker)?;
+    if let Aim::Unit(t) = target {
+        if crate::equipment_systems::active_stealth(&b.units[*t]).contains(&"stealth_armor") {
+            return Some("its active stealth armor means it can't be a secondary target (pp.64, 202)".to_string());
+        }
+    }
+    if aim_in_forward_arc(b, attacker, target) && !aim_in_forward_arc(b, attacker, &s.primary) {
         return Some("it is in the forward arc and the primary target is not: the primary must be a forward-arc target (p.64)".to_string());
     }
     None
