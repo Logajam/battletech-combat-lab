@@ -1,3 +1,40 @@
+### 2026-12-04 (bug hunt) - Online lobby: scroll bar bounce and the guest's "dead" Add units pop-up (REVIEW PENDING (higher-level model))
+Daniel's bug report from a live PC-to-PC game, both players on the Units tab: the host's scroll bar went down a bit and bounced back up; the
+guest could open the Add units pop-up but not use it. Both reproduced in the browser with two Lab pages joined by a stand-in connection, on the
+old code, and checked fixed on the new.
+- NAME / READY BOX: `lab.css` forced the Online box (name field, status line, Leave) open for as long as a game was connected (`:has(#online-leave...)`).
+  It floats over the bottom of the page, so it covered "+ Add unit" and the bottom of the pop-up and swallowed their clicks (the browser test reports
+  "online-box intercepts pointer events"). It now opens only from the Lobby / Host / Join button, closes on a click elsewhere, Escape, or when the
+  connection is made (`lab_online.js`). Ready / Not ready stays on the action bar; the status line is in the Lobby box.
+- SCROLL BOUNCE: every redraw of the teams (each edit by the other player) emptied the columns, then set each list's scroll position while the page
+  was half built, so the browser clamped the page's scroll to the top; `drawStrip` also called `scrollIntoView`, which scrolls the whole page.
+  `drawTeams` (`lab_units.js`) now sets the list positions after all columns are in and puts the page's scroll back; the team chip is brought into view
+  inside the strip only. Test: host scrolled to 142, guest adds a unit: host was thrown to 10, now stays at 142.
+- NOT DONE: tested with a stand-in for the WebRTC link, not a real two-computer game; the guest's own report ("could not interact") was explained by
+  the box covering the buttons, not by a second fault, so please ask them to try again.
+
+### 2026-12-04 (later) - The logo is a vector (REVIEW PENDING (higher-level model))
+Daniel: "We need the vector version to deal with different screen sizes ... get er done."
+- `engine/lab/web/lab.css`: `.logo` now draws `reference_art/battlerom_ui/brm5_viewer/brm5_logo.svg` (a data URI, about 48 KB, 11 flat colour
+  layers) instead of the 104 px PNG, so the title bar's logo is sharp at 52 px, 34 px on phones and any larger use. Sizes and the HTML are unchanged.
+- The SVG was made with `reference_art/battlerom_ui/brm5_viewer/vectorize.py`, written for this (a package install was not allowed here): palette from
+  the render, stacked colour layers, boundary loops, Douglas-Peucker, no tracing library. How to remake it is in `reference_art/battlerom_ui/README.md`.
+  It is a trace of a render, not a hand-drawn mark: a designer's own version would be cleaner.
+
+### 2026-12-04 - The BattleROM logo goes in the title bar; the BRM-5 prop viewer is saved (REVIEW PENDING (higher-level model))
+Daniel: "Plug it into the 'logo goes here' spot of BattleROM's title bar" and "Store the artifact too so its not lost."
+- LOGO: the placeholder in `engine/lab/web/index.html` is now an image; `.logo` in `lab.css` draws a 104 px transparent PNG of the BRM-5
+  recorder (3/4 view, rescue orange with slate bumpers) as a data URI, so no new file is served (the pages are built into the program with
+  `include_str!`, which cannot hold a picture). Sizes are unchanged (52 px in the lockup, 34 / 28 / 26 px on phones); the clipped corner,
+  bevel frame and "Logo goes here" text are gone. No Rust, no engine, no `PAGES` change.
+- SAVED: `reference_art/battlerom_ui/brm5_viewer/` (PRIVATE, like the rest of `reference_art/`): `index.html` (the saved source of the
+  claude.ai Artifact "BRM-5 BattleROM 3D CAD & Exterior Prop Viewer"), the logo PNGs at 52 / 104 / 156 / 512 px and the hero render;
+  `reference_art/battlerom_ui/README.md` says what they are.
+- COLOUR: yellow and black reads like a well-known power-tool maker's colours (a friend's catch), so the box is red-orange with slate
+  bumpers (Daniel picked option B of four).
+- NOT DONE: a vector version of the logo; the logo for the website's own page (`engine/wasm/web`) is not checked separately (it has no
+  placeholder).
+
 ### 2026-12-03 - Play-test fixes: artillery at hexes only, distant shot at a hex, Spot button, Jump / Flush tabs, TAG in the attack format (REVIEW PENDING (higher-level model))
 Daniel's play-test list, one batch.
 - ARTILLERY (Arrow IV / Thumper / Sniper) fires at HEXES only: the plans against a unit (close shot, distant, smoke, inferno, thunder) are gone

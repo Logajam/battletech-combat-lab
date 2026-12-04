@@ -146,7 +146,7 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
   "assigned" v "assigned elsewhere".
 - FRONT PAGE (2026-12-02, `INTEGRATION__BATTLEROM_UI_CHECKLIST.md`): observer seats (engine work; "Watch" is a label
   only for now); "Trust but verify"; the paranoia check; phone passes for the Accounts dialog, Options and Results; the
-  real logo; the "Combat Lab" and "Meddle" clean-up.
+  "Combat Lab" and "Meddle" clean-up.
 - O1. The BattleROM name and a new repo: Daniel's decision (`INTEGRATION__BATTLEROM_UI.md` Section 8).
 - NOT OFFERED TO A PERSON (Daniel: skip for now): take-control in replay, declaration order, option changes mid-game; a
   mid-game switch of a team to hydra / caspar / bttt (they need per-team structures built at the start; see P15 snapshots).
@@ -402,6 +402,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(s42-onlinebug) ONLINE LOBBY BUG HUNT** (2026-12-04): `lab.css` (the Online box no longer forced open), `lab_online.js` (box closes on connect / outside click / Escape), `lab_units.js` (`drawTeams` keeps the page's scroll, `drawStrip` no longer `scrollIntoView`). Check: the Lobby status is still easy to find with the box closed.
 - **(s42-playtest) PLAY-TEST FIXES** (2026-12-03): `fire_modes.rs` (no artillery plan against a unit), `hex_attack.rs` (`effective_round`, distant shot at a hex), `artillery.rs` (`announce_at`), `spotting.rs`, `play_session.rs` (Spot count, weapons tab), page `play_panels.js` (`tabHtml`, idle slots), `play_questions.js` (TAG), `tabletop.js`. Check: the three updated reference battles; bots' artillery (hex aiming for bots is open); TAG on screen; Flush colours.
 - **(s40-fireorder) FIRE ORDER (P21 b)** (2026-12-03): `attack_resolution.rs` `run_ranged_phase` (lazy pick via `RangedBot::fire_slot`), `human_bots.rs` (`fire_slot`, `Decision::FireOrder`), `play_session.rs` (`fire_order` question, `fire_plan`, `declared` list), `battle.rs` (`fire_declared`), page `play_questions.js` (`foReq`, `foSelect`, `syncDeclared`), `play_controls.js`; checks `check_web_fireorder.py`, `check_play.py`. Check: the bots' order and every reference battle unchanged; the plan riding on the pick; dice still drawn at declaration (only hidden from the page).
 - **(s41-d8) A FASTER CHECK SUITE** (2026-12-03): `tests/run_checks.py` (`build_everything`, `CARGO_TEST_ARGS`, the website group on its own worker, `TIMES` line), `engine/Cargo.toml` (the `checks` profile for `cargo test`: check that dropping fat LTO there loses nothing you care about, and that the two website failures seen with `--web-beside` (check_web_play, check_web_ui) were load and not real races).
@@ -581,4 +582,6 @@ At the end of every session, add a line here for what was built and mark its Cha
 - (r) THE PLANS written 2026-11-10: `INTEGRATION__RUST_PORT.md`, `INTEGRATION__STATE.md`, spec T1's formula
   (`INTEGRATION__TASK_SPECS.md`). Worth a second look before a long build starts on them.
 
+- (t) THE LOGO and the saved BRM-5 viewer (2026-12-04): `lab.css` (`.logo`, a vector data URI), `index.html` (the placeholder), `reference_art/battlerom_ui/brm5_viewer/` (viewer, SVG,
+  `vectorize.py`). Check the logo at 52 px (desktop) and 26 to 34 px (phone) on the real title bar, and that the viewer's `index.html` still opens.
 ---
