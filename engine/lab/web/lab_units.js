@@ -4,6 +4,9 @@ function drawTeams() {
   const box = $("teams");
   const scroll = lab.teams.map((_, i) => { const l = $(`list-${i}`); return l ? l.scrollTop : 0; });   // a list keeps its place when a unit is added
   const pk = $("picker"); if (pk && box.contains(pk)) $("page-units").appendChild(pk);     // the picker rides in a team's column: keep it out of the redraw
+  // the page keeps its place too: with the columns emptied the page is short, and the browser clamps its scroll position to the top (online play
+  // redraws the teams whenever the other player edits, which made the scroll bar bounce back up)
+  const pg = $("page-units"), pageTop = pg.scrollTop;
   box.innerHTML = "";
   if (!lab.teams[lab.cur]) lab.cur = Math.max(0, Math.min(lab.cur || 0, lab.teams.length - 1));
   // every team is drawn; the page shows the current one (a narrow screen) or all of them side by side (a wide one), by CSS
@@ -11,8 +14,9 @@ function drawTeams() {
     const el = teamPanel(t, ti);
     const col = document.createElement("div"); col.className = "tcol"; col.classList.toggle("cur", ti === lab.cur);
     col.appendChild(el); box.appendChild(col);
-    const l = el.querySelector(".list"); if (l) l.scrollTop = scroll[ti] || 0;
   });
+  // set only after every column is in: setting a scroll position forces a layout, and a half-built page would clamp the page's own scroll
+  lab.teams.forEach((_, ti) => { const l = $(`list-${ti}`); if (l) l.scrollTop = scroll[ti] || 0; });
   if (pk && !pk.hidden) placePicker(lab.addTo);
   drawStrip();
   drawAddTo();
@@ -20,6 +24,7 @@ function drawTeams() {
   $("team-sum").textContent = `${lab.teams.length} teams, ${lab.teams.reduce((s, t) => s + t.units.length, 0)} units`;
   paintZoneGrids();
   drawCommit();
+  pg.scrollTop = pageTop;
 }
 
 // the team strip (Daniel, 2026-12-02): one chip per team, the current one lit; the arrows step through the teams, and at the last team
@@ -36,7 +41,9 @@ function drawStrip() {
   $("team-next").innerHTML = last ? "+" : "&rsaquo;";
   $("team-next").disabled = !!lab.locked && last;
   $("team-next").setAttribute("aria-label", last ? "Add a team" : "Next team");
-  const on = chips.querySelector(".chip.on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // bring the lit chip into view inside the strip only: scrollIntoView would also scroll the whole page up to the strip on every redraw
+  const on = chips.querySelector(".chip.on");
+  if (on) { const l = on.getBoundingClientRect().left - chips.getBoundingClientRect().left + chips.scrollLeft, r = l + on.offsetWidth; if (l < chips.scrollLeft) chips.scrollLeft = l; else if (r > chips.scrollLeft + chips.clientWidth) chips.scrollLeft = r - chips.clientWidth; }
 }
 // the action bar's spare slot (Daniel, 2026-12-02): the lobby's Ready button when a lobby is open (lab_online.js owns it then); otherwise, on a
 // phone's Map tab, "Preview map"; otherwise empty

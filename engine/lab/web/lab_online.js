@@ -153,6 +153,7 @@
   // ---- entering and leaving online mode
   function enter() {
     ON.on = true; ON.slot = ON.role === "host" ? 0 : 1;
+    $("online-box").classList.remove("open");     // the name box (opened to ask for a name) floats over the page: put it away once connected
     resolveNames();
     ON.applying = true;
     try { window.setTeamCount(2); applyNamesToTeams(); lab.teams.forEach((t) => { t.bot = "human"; }); lab.addTo = ON.slot; window.drawTeams(); } finally { ON.applying = false; }
@@ -238,6 +239,9 @@
     if (!ON.on) return connect(ON.pendingJoin);
     $("online-box").classList.toggle("open");           // Lobby: the name, the status and Leave
   });
+  // the box floats over the bottom of the page: a click anywhere else, or Escape, puts it away
+  document.addEventListener("pointerdown", (e) => { const bx = $("online-box"); if (bx.classList.contains("open") && !bx.contains(e.target) && !$("online-btn").contains(e.target)) bx.classList.remove("open"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("online-box").classList.remove("open"); });
   // RETURN TO GAME: a new game page resumes the game from this browser's save and takes the connection this tab holds
   async function returnToGame() {
     if (!ON.game) return;
