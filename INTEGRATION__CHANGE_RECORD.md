@@ -1,3 +1,27 @@
+### 2026-12-04 (bug hunt 3) - Linked accounts: one load a day, a failed one counted too (REVIEW PENDING (higher-level model))
+Daniel: Mordel and MekBay are linked on the host, MekBay on the joiner. "They should only update their unit lists once a day when the website is
+accessed. There should be no continuous checks because those units should be stored locally."
+- `custom_units.js`: the day now counts from the last ATTEMPT (`mordel-try` / `mekbay-try` in the browser's store), so a load that failed (offline,
+  429, MekBay not answering) is no longer tried again at every visit and tick away at the picker; its error is shown from the stored note. One load
+  at a time per account (`a.busy`). Refresh still forces one. The lists were already stored locally; this stops the repeats.
+- LOUD FAILURE (Daniel: "let the load fail loudly"): a failed load now shows in the page's red alert line and the picker's status ("Mordel.Net could not be
+  loaded: <why>"), on the visit it happened and on later visits that day, until a load works or Refresh is pressed.
+- Test: a stand-in Mordel server, three visits in a row: one request in all, whether it answered or failed.
+- Still open: the host's main-page bounce (Change Record, bug hunt 2). Please test again with this build.
+
+### 2026-12-04 (bug hunt 2) - Account loads no longer rebuild the picker every second (REVIEW PENDING (higher-level model))
+Daniel's second test: the joiner could add units and change the Source, but the picker list jumped to the top after a second without scrolling;
+the host could not change the Source at all, saw the same list bounce, and the host's main page also bounced to the top about 1.5 s after scrolling.
+- CAUSE (found): the MekBay / Mordel account loads (they start by themselves when the Lab opens, and refetch once a day) call `changed()` on every
+  progress tick. `changed()` rebuilt the Source drop-down (closing it if open: the host could not pick a source), the Add-to drop-down and the whole
+  linked-units table each time. Reproduced with a stand-in Mordel server answering a page every 1.5 s: the Source list was rebuilt every tick.
+- FIX: `custom_units.js` rebuilds the Source list only when its text changes and never while it is open (it catches up on blur); the linked-units
+  table is redrawn only when its rows or ticks change, and keeps its scroll; `lab_units.js` `drawAddTo` rebuilds only when its text changes and
+  `drawBrowser` keeps the Library list's scroll when the rows are the same.
+- NOT FOUND: the main page's own bounce. With a real browser-to-browser WebRTC link the Units page stays still when idle (no messages, no redraws),
+  and under the account-load ticks it did not move either. If it still happens: which Source was chosen, were Mordel / MekBay linked on that PC, and
+  was the picker open?
+
 ### 2026-12-04 (bug hunt) - Online lobby: scroll bar bounce and the guest's "dead" Add units pop-up (REVIEW PENDING (higher-level model))
 Daniel's bug report from a live PC-to-PC game, both players on the Units tab: the host's scroll bar went down a bit and bounced back up; the
 guest could open the Add units pop-up but not use it. Both reproduced in the browser with two Lab pages joined by a stand-in connection, on the

@@ -277,18 +277,28 @@
   const libRows = () => (lab.units || []).filter((u) => u.ok).map((u) => ({ t: "lib", id: u.id, name: u.name, tons: u.tons, bv: u.bv, canon: true, priv: "public" }));
   const rowsOf = () => (S.src === "all" ? [...A.mordel.rows, ...A.mekbay.units, ...libRows()] : S.src === "mordel" ? A.mordel.rows : S.src === "mekbay-units" ? A.mekbay.units : S.src === "mekbay-forces" ? A.mekbay.forces : []);
 
+  // a failed load is LOUD (Daniel, 2026-12-04: "let the load fail loudly"): the page's alert line and the picker's status say which account and why,
+  // not only the status line inside the accounts dialog (which is closed). It stays until a load works or Refresh is pressed.
+  const loud = (who, msg) => { const t = `${who} could not be loaded: ${msg} (Accounts: Refresh tries again.)`; el("run-error").textContent = t; el("cu-status").textContent = t; };
+  const quiet = (who) => { const t = el("run-error").textContent; if (t.startsWith(who)) el("run-error").textContent = ""; };
   async function loadMordel(force) {
     const key = keyMo(), a = A.mordel;
     if (!key) { a.rows = []; a.at = 0; a.err = ""; changed(); return; }
     const c = await kvGet("mordel-list:mine");
     const mine = c && c.rows && c.key === key;
     if (mine && !a.rows.length) { a.rows = c.rows; a.at = c.at; changed(); }
+    if (a.busy) return;                                   // one load at a time
+    // ONCE A DAY (Daniel, 2026-12-04: "only update their unit lists once a day when the website is accessed ... no continuous checks"): the day
+    // counts from the last ATTEMPT, a failed one too (a failed load used to be tried again at every visit); Refresh forces a new one
+    const tried = await kvGet("mordel-try");
+    if (!force && tried && tried.key === key && Date.now() - tried.at < DAY) { if (tried.err && !a.err) { a.err = tried.err; loud("Mordel.Net", tried.err); changed(); } return; }
     if (!force && mine && Date.now() - c.at < DAY) return;
-    a.busy = true; a.err = ""; changed();
+    await kvSet("mordel-try", { at: Date.now(), key });
+    a.busy = true; a.err = ""; quiet("Mordel.Net"); changed();
     try {
       const rows = await mordelList("mine", key, (n) => { a.msg = `${n} mechs so far`; changed(); });
       a.rows = rows; a.at = Date.now(); await kvSet("mordel-list:mine", { at: a.at, rows, key });
-    } catch (e) { a.err = e.message; } finally { a.busy = false; a.msg = ""; changed(); }
+    } catch (e) { a.err = e.message; loud("Mordel.Net", e.message); await kvSet("mordel-try", { at: Date.now(), key, err: e.message }); } finally { a.busy = false; a.msg = ""; changed(); }
   }
   async function loadMekbay(force) {
     const id = idMb(), a = A.mekbay;
@@ -298,15 +308,20 @@
     if (haveU && !a.units.length) { a.units = cu.rows; a.skipped = cu.skipped || []; a.at = cu.at; }
     if (haveF && !a.forces.length) { a.forces = cf.rows; a.as = cf.as || 0; }
     changed();
+    if (a.busy) return;                                   // one load at a time
+    // once a day, counted from the last attempt, a failed one too (see loadMordel); Refresh forces a new one
+    const tried = await kvGet("mekbay-try");
+    if (!force && tried && tried.id === id && Date.now() - tried.at < DAY) { if (tried.err && !a.err) { a.err = tried.err; loud("MekBay", tried.err); changed(); } return; }
     if (!force && haveU && haveF && Date.now() - Math.min(cu.at, cf.at) < DAY) return;
-    a.busy = true; a.err = ""; changed();
+    await kvSet("mekbay-try", { at: Date.now(), id });
+    a.busy = true; a.err = ""; quiet("MekBay"); changed();
     try {
       const r = await mekbayList(id, (m) => { a.msg = m; changed(); });
       a.units = r.rows; a.skipped = r.skipped; a.at = Date.now(); await kvSet("mekbay-list", { at: a.at, rows: r.rows, skipped: r.skipped, id });
       a.msg = "reading saved forces"; changed();
       const f = await mekbayForceList(id, (m) => { a.msg = m; changed(); });
       a.forces = f.rows; a.as = f.as; await kvSet("mekbay-forces", { at: Date.now(), rows: f.rows, as: f.as, id });
-    } catch (e) { a.err = e.message; } finally { a.busy = false; a.msg = ""; changed(); }
+    } catch (e) { a.err = e.message; loud("MekBay", e.message); await kvSet("mekbay-try", { at: Date.now(), id, err: e.message }); } finally { a.busy = false; a.msg = ""; changed(); }
   }
 
   // ---- what the dialog and the picker show
@@ -324,7 +339,12 @@
     if (keyMo()) opts.push(["mordel", `Mordel.Net: my mechs (${mo.rows.length})`]);
     if (idMb()) opts.push(["mekbay-units", `MekBay: my custom units (${mb.units.length})`], ["mekbay-forces", `MekBay: my saved forces (${mb.forces.length})`]);
     const sel = el("ub-source");
-    sel.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+    // `changed` runs on every progress tick of an account's load (about once a second): the Source list is rebuilt only when its text changed, and
+    // never while it is open (a rebuild closes an open drop-down, so the player could not pick a source), and the list below keeps its scroll
+    const html = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+    if (html === S.optHtml) { if (S.src !== "library") draw(); return; }
+    if (document.activeElement === sel) return;       // its blur runs `changed` again
+    S.optHtml = html; sel.innerHTML = html;
     if (!opts.some(([v]) => v === S.src)) S.src = "library";   // "All" only exists while an account is linked
     sel.value = S.src; el("ub-source-wrap").hidden = opts.length < 2;
     showSource();
@@ -343,6 +363,11 @@
     ["Type", "Name", forces ? "Units" : "Tons", "BV", forces ? "Saved" : "By"].forEach((t, i) => { el("cu-list").tHead.rows[0].cells[i].textContent = t; });
     const hit = all.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!cls || forces || classOf(u.tons) === cls));
     const shown = hit.slice(0, 200), body = el("cu-list").tBodies[0];
+    const wrap = el("cu-wrap"), top = wrap.scrollTop;      // the list keeps its place when it is redrawn (a load's progress, a row picked)
+    // the same rows as the last draw (a load's progress tick changes only the status line): leave the table alone, so it can be scrolled
+    const sig = [S.src, forces, [...S.sel].join(","), shown.map(rowKey).join("|")].join("#");
+    const same = sig === S.drawSig && body.rows.length === shown.length; S.drawSig = sig;
+    if (!same) {
     body.innerHTML = "";
     for (const u of shown) {
       const tr = document.createElement("tr");
@@ -353,6 +378,8 @@
       tr.cells[2].textContent = u.tons; tr.cells[3].textContent = u.bv == null ? "" : u.bv; tr.cells[4].textContent = u.canon ? "Official" : u.by;
       tr.addEventListener("click", () => { const k = rowKey(u); S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k); draw(); drawAddTo(); });
       body.appendChild(tr);
+    }
+    wrap.scrollTop = top;
     }
     el("cu-count").textContent = all.length ? `${hit.length} of ${all.length} ${forces ? "forces" : "mechs"}${hit.length > shown.length ? ` (first ${shown.length} shown: type more of the name)` : ""}` : (forces ? "No saved forces." : "Nothing loaded for this source yet.");
   }
@@ -453,6 +480,7 @@
     el("mb-forget").addEventListener("click", () => { setKey("", KEY_MB); el("mb-id").value = ""; Object.assign(A.mekbay, { units: [], forces: [], skipped: [], as: 0, at: 0, err: "" }); changed(); el("cu-notes").textContent = "The user id is forgotten here."; });
     // the picker
     el("ub-source").addEventListener("change", () => { S.src = el("ub-source").value; S.sel.clear(); showSource(); });
+    el("ub-source").addEventListener("blur", () => changed());       // a rebuild held back while the list was open
     el("ub-name").addEventListener("input", draw);
     el("ub-class").addEventListener("change", draw);
     window.CU = { active: () => S.src !== "library", count: () => S.sel.size, addSelected, clear: () => { S.sel.clear(); draw(); } };
