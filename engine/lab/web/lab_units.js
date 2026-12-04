@@ -312,7 +312,8 @@ if (window.ResizeObserver) { const zw = new ResizeObserver(() => fitZoneLines())
 function drawAddTo() {
   const sel = $("ub-addto");
   if (!lab.teams[lab.addTo]) lab.addTo = 0;
-  sel.innerHTML = lab.teams.map((t, i) => `<option value="${i}">${i + 1}: ${esc(t.name)}</option>`).join("");
+  const html = lab.teams.map((t, i) => `<option value="${i}">${i + 1}: ${esc(t.name)}</option>`).join("");
+  if (sel.dataset.html !== html) { sel.dataset.html = html; sel.innerHTML = html; }      // not rebuilt when unchanged: a rebuild closes an open drop-down
   sel.value = lab.addTo;
   const n = window.CU && window.CU.active() ? window.CU.count() : lab.picked.size;      // the linked account's rows, when that Source is chosen
   const b = $("ub-add"); b.disabled = !n; b.textContent = `Add selected (${n})`;
@@ -522,6 +523,8 @@ function drawBrowser() {
     browse.dir = browse.sort === h.dataset.sort ? -browse.dir : 1; browse.sort = h.dataset.sort; drawBrowser();
   }));
   const body = $("ub-list").tBodies[0];
+  // the same rows again (a redraw for another reason): keep the list where the player scrolled it
+  const sig = browse.shown.map((u) => u.id).join("|"), lib = $("ub-lib"), keep = sig === browse.sig ? lib.scrollTop : 0; browse.sig = sig;
   body.innerHTML = browse.shown.map((u, i) => `<tr data-i="${i}" draggable="${u.ok}" class="${lab.picked.has(u.id) ? "on" : ""}${u.ok ? "" : " bad"}" title="${esc(u.ok ? "Drag onto a team" : u.why)}">
       <td class="ico">${classIcon(u.tons)}</td><td class="eye"><span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span></td><td>${esc(u.name)}</td><td class="num">${u.tons ?? ""}</td><td class="num">${u.bv ?? ""}</td>${cols.map((c) => `<td${c.num ? ' class="num"' : ""}>${esc(String(c.show(u)))}</td>`).join("")}</tr>`).join("");
   body.querySelectorAll("tr").forEach((tr) => {
@@ -540,6 +543,7 @@ function drawBrowser() {
       e.dataTransfer.effectAllowed = "copy";
     });
   });
+  lib.scrollTop = keep;
   document.querySelectorAll("#ub-list th[data-sort]").forEach((th) => { th.classList.toggle("sorted", th.dataset.sort === k); th.dataset.dir = String(d); });   // CSS draws the up / down triangle
   colResize($("ub-list"), "ub");
 }
