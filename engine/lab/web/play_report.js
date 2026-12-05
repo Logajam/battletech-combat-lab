@@ -21,7 +21,7 @@ function watchReplay() {
   // that "Play from here" can start a game from any action
   try { localStorage.setItem("bm_replay", JSON.stringify({ record: end.replay, setup: S.setup || null, orders: end.orders || null, seed: end.seed })); }
   catch (e) { showCard('<b>Watch replay</b><div class="msg">This browser will not hand the replay over (storage is full or off).</div>'); return; }
-  location.href = "index.html?replay=1";
+  toLab("index.html?replay=1", "tab");
 }
 // the finished game as a one-battle run file for the Lab (lab.js openPlayedGame); the setup is the one the Lab handed over
 function getResults() {
@@ -34,7 +34,7 @@ function getResults() {
   const file = { replay: end.replay, played_orders: end.orders, played_setup: setup, combatlab_run: 1, played: true, setup: { ...setup, teams, battles: 1, seed: +end.seed || setup.seed || 1 }, lines: [end.line], crashed: [], seconds: 0, unit_files: {} };
   // the replay record rides along so the Replay tab can show YOUR moves; a very long game may not fit in the browser's storage: then the results go without it
   try { localStorage.setItem("bm_play_result", JSON.stringify(file)); } catch (e0) { try { localStorage.setItem("bm_play_result", JSON.stringify({ ...file, replay: null, played_orders: null, played_setup: null })); } catch (e) { showCard('<b>Get Results</b><div class="msg">This browser will not let the page hand the results over (storage is off).</div>'); return; } }
-  location.href = "index.html";
+  toLab("index.html", "tab");
 }
 // ---------------------------------------------------------------- the report (Daniel, 2026-11-22)
 // It must not give anything away early: bot reasoning is never shown; a movement line appears once that unit has moved; everything about the

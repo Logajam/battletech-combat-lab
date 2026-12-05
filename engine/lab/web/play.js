@@ -101,7 +101,19 @@ function saveToFile() {
 // (window.opener.__online.peer, an OnlinePeer from online.js). Both machines play the WHOLE battle (both teams are Human on both) and trade only the
 // answers: my answers and my state-changing queries go to the other machine (`sendGame`), and a question about THEIR team waits for their answers
 // (`remoteWait`). The engine is deterministic, so the two battles stay the same (engine/core/src/seat_link.rs tests that idea).
-const ONL = (() => { try { return new URLSearchParams(location.search).get("online") && window.opener && window.opener.__online && window.opener.__online.peer ? window.opener.__online : null; } catch (e) { return null; } })();
+// An online game runs in a FRAME over the lobby page (lab_online.js `openGame`), so the page that holds the connection is always the one on screen:
+// OWNER is that page (`window.parent`); an older way, a page opened as a new tab, is still read (`window.opener`).
+const FRAMED = window.parent !== window;
+const OWNER = FRAMED ? window.parent : window.opener;
+const ONL = (() => { try { return new URLSearchParams(location.search).get("online") && OWNER && OWNER.__online && OWNER.__online.peer ? OWNER.__online : null; } catch (e) { return null; } })();
+// Leaving for the Lab. In a frame the Lab is the page underneath: `how` is "close" (take the frame away), "hide" (the game goes on behind the lobby)
+// or "tab" (hand a page of the Lab, a replay or results, to a NEW tab: this page navigating itself would put a second Lab inside the frame, and
+// reloading the Lab underneath would drop the connection). Not in a frame: the page goes there itself, as before.
+function toLab(url, how) {
+  if (!FRAMED) { location.href = url; return; }
+  if (how === "tab") { window.open(url, "_blank"); return; }
+  try { how === "hide" ? OWNER.hideGameFrame() : OWNER.closeGameFrame(); } catch (e) { location.href = url; }
+}
 let REMOTE_APPLY = false;   // true while the other player's answers are being put into this machine's battle: they are not sent back
 // Online, my queries and my answer go through ONE line: each is given to the engine only when the one before has finished, and each is sent to the
 // other machine only if the engine took it, in that order. (The browser engine refuses a query while another is being answered, so two quick taps

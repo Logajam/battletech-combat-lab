@@ -10,7 +10,7 @@
 //
 // STARTING: each side pressing Ready sends a COMMIT (a hash of a random number); when both are ready each reveals its number, the checks must
 // match, and the seed is the two numbers combined (neither player picks the dice). The host then sends the final setup and the seed, and both
-// pages hand them to the play page (opened at the first Ready, because a browser only opens a window for a click): `startOnline` in play.js.
+// pages hand them to the play page (a frame over the lobby, opened when the game starts): `startOnline` in play.js.
 "use strict";
 (function () {
   const ON = { on: false, peer: null, role: null, slot: 0, names: ["", ""], peerName: "", peerHello: null, meReady: false, peerReady: false,
@@ -39,6 +39,24 @@
   }
   function applyNamesToTeams() { for (let i = 0; i < 2; i++) if (lab.teams[i]) lab.teams[i].name = ON.names[i]; }
 
+  // ---- the game page: an overlay INSIDE this page, not a new tab (Daniel, 2026-12-05, from the logs of a phone game)
+  // The connection lives in this page. A game page in a second tab sent fine but stopped RECEIVING a minute in, because the phone put this
+  // (background) tab to sleep and its incoming messages waited until the player switched back to it. Run in a frame over this page, the page
+  // that holds the connection is always the one on screen. The game page reaches it as `window.parent` (play.js `OWNER`).
+  const frameAlive = () => !!(ON.frame && ON.frame.isConnected);
+  const frameShown = () => frameAlive() && ON.frame.style.display !== "none";
+  function openGame(url) {
+    if (frameAlive()) ON.frame.remove();
+    const f = document.createElement("iframe");
+    f.id = "game-frame"; f.title = "Online game"; f.allow = "fullscreen";
+    f.style.cssText = "position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:2000;background:#1a1a1a";
+    f.src = url; document.body.appendChild(f); ON.frame = f; ON.win = f.contentWindow;
+    return ON.win;
+  }
+  // the game page's Menu > Lab: the game goes on behind the lobby (Return to game shows it again); the game page's Leave / its end: closed
+  window.hideGameFrame = () => { if (frameAlive()) ON.frame.style.display = "none"; status(); };
+  window.closeGameFrame = () => { if (frameAlive()) ON.frame.remove(); ON.frame = null; ON.win = null; status(); };
+
   // ---- status line and the button
   function status() {
     const b = $("online-btn"), st = $("online-status"), leave = $("online-leave"), rd = $("ready-btn");
@@ -53,9 +71,9 @@
     if (closed) { showReady("Reconnect"); st.textContent = `Connection to ${who} lost.`; return; }
     if (ON.started) {
       // the game page is gone (closed by accident, or left): the lobby can bring it back, from this browser's save of the game (Daniel, 2026-12-02)
-      const gone = !ON.win || ON.win.closed;
+      const gone = !frameShown();
       showReady(gone ? "Return to game" : "In a game", !gone); rd.dataset.mode = gone ? "return" : "ready";
-      st.textContent = gone ? `The game page was closed. Press Return to game: ${who} is waiting.` : `Playing ${who}.`; return;
+      st.textContent = gone ? `The game is not on screen. Press Return to game: ${who} is waiting.` : `Playing ${who}.`; return;
     }
     showReady(ON.meReady ? "Not ready" : "Ready");
     st.textContent = `Connected to ${who}. You: ${ON.meReady ? "ready" : "not ready"} · ${who}: ${ON.peerReady ? "ready" : "not ready"}. The game starts when both are ready.`;
@@ -207,8 +225,6 @@
     const err = problem();
     if (err) { $("run-error").textContent = err; return; }
     $("run-error").textContent = "";
-    // the play page opens now, while a click is happening (a browser blocks a window opened later by a message)
-    if (!ON.win || ON.win.closed) ON.win = window.open("play.html?online=1", "_blank");
     const a = new Uint32Array(2); crypto.getRandomValues(a);
     ON.r = a[0]; ON.nonce = a[1].toString(16);
     ON.commit = await sha(`${ON.r}:${ON.nonce}`);
@@ -239,12 +255,12 @@
   async function launch(setupObj, seed) {
     ON.started = true; ON.game = { setup: setupObj, seed }; status();
     const want = Date.now() + 20000;
-    if (!ON.win || ON.win.closed) { ON.win = window.open("play.html?online=1", "_blank"); }
-    while (!ON.win || ON.win.closed || typeof ON.win.startOnline !== "function") {
-      if (Date.now() > want) { ON.started = false; clearReady(); status(); $("run-error").textContent = "The game page did not open: allow pop-ups for this site, then press Ready again."; return; }
+    openGame("play.html?online=1");
+    while (!frameAlive() || typeof ON.frame.contentWindow.startOnline !== "function") {
+      if (Date.now() > want) { window.closeGameFrame(); ON.started = false; clearReady(); status(); $("run-error").textContent = "The game page did not open: press Ready again."; return; }
       await new Promise((r) => setTimeout(r, 200));
     }
-    ON.win.startOnline(setupObj, seed, ON.names[ON.slot], ON.slot);
+    ON.frame.contentWindow.startOnline(setupObj, seed, ON.names[ON.slot], ON.slot);
   }
   // the play page tells the lobby the game is over
   ON.gameOver = () => { ON.started = false; clearReady(); status(); };
@@ -258,17 +274,19 @@
   // the box floats over the bottom of the page: a click anywhere else, or Escape, puts it away
   document.addEventListener("pointerdown", (e) => { const bx = $("online-box"); if (bx.classList.contains("open") && !bx.contains(e.target) && !$("online-btn").contains(e.target)) bx.classList.remove("open"); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("online-box").classList.remove("open"); });
-  // RETURN TO GAME: a new game page resumes the game from this browser's save and takes the connection this tab holds
+  // RETURN TO GAME: the game page that is only hidden (it went on behind the lobby) is shown again; one that is gone is replaced by a new one
+  // that resumes the game from this browser's save and takes the connection this page holds
   async function returnToGame() {
     if (!ON.game) return;
-    ON.win = window.open("play.html?online=1&resume=1", "_blank");
+    if (frameAlive()) { ON.frame.style.display = ""; status(); return; }
+    openGame("play.html?online=1&resume=1");
     const want = Date.now() + 20000;
-    while (!ON.win || ON.win.closed || typeof ON.win.startOnline !== "function") {
-      if (Date.now() > want) { $("run-error").textContent = "The game page did not open: allow pop-ups for this site, then press Return to game again."; return; }
+    while (!frameAlive() || typeof ON.frame.contentWindow.startOnline !== "function") {
+      if (Date.now() > want) { window.closeGameFrame(); $("run-error").textContent = "The game page did not open: press Return to game again."; return; }
       await new Promise((r) => setTimeout(r, 200));
     }
     status();
-    ON.win.startOnline(ON.game.setup, ON.game.seed, ON.names[ON.slot], ON.slot, true);
+    ON.frame.contentWindow.startOnline(ON.game.setup, ON.game.seed, ON.names[ON.slot], ON.slot, true);
   }
   $("ready-btn").addEventListener("click", () => {
     if (!ON.on) return;

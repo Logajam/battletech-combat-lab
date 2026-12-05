@@ -126,24 +126,33 @@ const AUTO = `(() => {
   }
 
   // ---- Ready on both sides (each click opens the play page), then the game
-  let [pa] = await Promise.all([A.ctx.waitForEvent("page"), A.p.click("#ready-btn")]);
-  const [pb] = await Promise.all([B.ctx.waitForEvent("page"), B.p.click("#ready-btn")]);
-  for (const [p, n] of [[pa, "Dana"], [pb, "Sam"]]) p.on("pageerror", (e) => errs.push(n + " play: " + e));
+  // (the game is a frame over the lobby page, not a new tab: a phone put the lobby's background tab to sleep and the game stopped receiving)
+  const gameFrame = async (x) => { await x.p.waitForSelector("#game-frame", { state: "attached", timeout: 60000 }); return (await (await x.p.$("#game-frame")).contentFrame()); };
+  await A.p.click("#ready-btn"); await B.p.click("#ready-btn");
+  let pa = await gameFrame(A); const pb = await gameFrame(B);
+  if (A.p.context().pages().length !== 1) fail("a new tab opened for the game");
   for (const p of [pa, pb]) await p.waitForFunction(() => typeof window.startOnline === "function", null, { timeout: 60000 });
   for (const p of [pa, pb]) await p.waitForFunction(() => window.__bm && window.__bm.setup, null, { timeout: 60000 });
   console.log("STARTED");
+  // ---- Menu > Lab from inside the game: the frame is hidden, the game goes on behind the lobby, Return to game shows it again
+  await pa.evaluate(() => toLab("index.html", "hide"));
+  await A.p.waitForFunction(() => document.getElementById("game-frame").style.display === "none" && document.querySelector("#ready-btn .l").textContent === "Return to game", null, { timeout: 20000 })
+    .catch(() => fail("hiding the game did not offer Return to game"));
+  await A.p.click("#ready-btn");
+  if (await A.p.evaluate(() => document.getElementById("game-frame").style.display) === "none") fail("Return to game did not show the game again");
+  console.log("HIDE AND RETURN OK");
   for (const p of [pa, pb]) await p.evaluate(AUTO);
   // ---- the game page is closed by accident in the middle of the battle: the lobby brings it back, the battle goes on and ends the same
   // (Daniel, 2026-12-02: "returning to an online match should be more robust; I can escape too easily and can't get back")
   await pa.waitForFunction(() => window.__bm.seq >= 12 || window.__bm.over, null, { timeout: 120000 });
   const seqAtClose = await pa.evaluate(() => window.__bm.seq);
   await sleep(600);
-  await pa.close();
+  await A.p.evaluate(() => document.getElementById("game-frame").remove());
   await A.p.waitForFunction(() => document.querySelector("#ready-btn .l").textContent === "Return to game" && !document.getElementById("ready-btn").disabled, null, { timeout: 20000 })
     .catch(async () => { console.log("DANA LOBBY " + JSON.stringify(await A.p.evaluate(() => ({ t: document.querySelector("#ready-btn .l").textContent, started: window.__online.started, st: document.getElementById("online-status").textContent })))); throw new Error("the lobby never offered Return to game"); });
   console.log("DANA'S GAME PAGE CLOSED AT QUESTION " + seqAtClose + "; the lobby offers Return to game");
-  const [pa2] = await Promise.all([A.ctx.waitForEvent("page"), A.p.click("#ready-btn")]);
-  pa2.on("pageerror", (e) => errs.push("Dana play (returned): " + e));
+  await A.p.click("#ready-btn");
+  const pa2 = await gameFrame(A);
   await pa2.waitForFunction(() => window.__bm && window.__bm.units && window.__bm.units.length && typeof window.__bm.seq === "number", null, { timeout: 60000 })
     .catch(async () => { console.log("DANA RETURN STUCK " + JSON.stringify(await pa2.evaluate(() => ({ phase: window.__bm && window.__bm.phaseText, ask: (document.getElementById("ask") || {}).innerText, seq: window.__bm && window.__bm.seq })))); console.log("DANA SAVE EVENTS " + JSON.stringify(await A.p.evaluate(() => { try { const g = JSON.parse(localStorage.getItem("bm_save") || "null"); return g && g.orders.events.slice(0, 16); } catch (e) { return String(e); } }))); throw new Error("the returned page never loaded the game"); });
   console.log("DANA RETURNED, SEQ " + await pa2.evaluate(() => window.__bm.seq));
