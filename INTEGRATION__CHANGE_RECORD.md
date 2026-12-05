@@ -1,3 +1,14 @@
+### 2026-12-05 (phone game) - The online game runs in a frame over the lobby, not in a second tab (REVIEW PENDING (higher-level model))
+Daniel's play-test logs (host PC, phone): after a minute of play the phone's game stopped receiving; the host's log showed its events sent and
+never answered, the phone's `got: 0` with no `recv` line. Switching the phone to the Lab tab and back un-froze it (Daniel), which confirmed the cause.
+- CAUSE: the game page borrowed the connection from the Lab page that opened it (`window.opener.__online.peer`); every incoming message was handled
+  by that page, which the phone put to sleep in the background. Sending (a plain call from the game page) kept working, receiving did not.
+- FIX: `lab_online.js` opens the game as a full-screen frame over the lobby (`openGame`, when the game starts); `play.js` reads the connection from
+  `window.parent` (`OWNER`, `FRAMED`) and leaves through `toLab`: Menu > Lab hides the frame (the game goes on behind the lobby, Return to game shows it),
+  Leave closes it, Watch replay / Get Results open a new tab (reloading the Lab underneath would drop the connection). No pop-up is needed now.
+  A game page opened as a tab is still understood. `check_web_online.py` follows (frames, not pages) and gained the hide-and-return step.
+- NOT TESTED: a real phone. The frame runs in the same tab as the connection, so the sleep cannot reach it, but only a game on the phone shows it.
+
 ### 2026-12-05 (log read) - Online: the two pages answered each other forever (REVIEW PENDING (higher-level model))
 Daniel's first diagnostic logs (host PC on Firefox, phone as guest): both show the same loop. Host: 66 `team` in, 67 `setup` out; phone: 78 `setup`
 in, 77 `team` out; every cycle redraws the teams, zones, boards and options (1144 redraw calls in two minutes). It began right after a linked

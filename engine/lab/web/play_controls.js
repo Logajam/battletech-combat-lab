@@ -189,13 +189,14 @@ function act(t, kind, info = {}) {
       MV.setMode(want, t3get()).then((got) => { setPref("view", got); if (want === "3d" && got !== "3d") showCard("<b>The tabletop view needs WebGL</b><div class=\"msg\">This browser or device could not start it, so the flat map stays.</div>"); redraw(); refocus(); }); return; }
     case "lab":
       // an online game: the connection lives in the lobby tab, so the way to it is to switch to that tab; this page stays and goes on
+      if (ONL && !S.over && FRAMED) { UI.menu = false; drawMenu(); toLab("index.html", "hide"); return; }      // the game goes on behind the lobby; Return to game shows it again
       if (ONL && !S.over) { try { window.opener.focus(); } catch (e) { /* no opener */ } UI.menu = false; drawMenu(); showCard('<b>The game goes on here</b><div class="msg">An online game is not left from this page. Switch to the lobby tab to reach the Lab; this page stays open, and the lobby can bring it back if it is closed.</div>'); return; }
-      location.href = "index.html"; return;
+      toLab("index.html", "close"); return;
     case "save-file": UI.menu = false; drawMenu(); saveToFile(); return;
     case "online-info": return;
     case "online-log": onlineLogDownload(); return;
     case "online-reconnect": UI.menu = false; drawMenu(); window.onlineConnectDialog(ONL.peer, { only: ONL.role === "host" ? "host" : "join", title: "Reconnect" }); return;
-    case "online-leave": UI.menu = false; drawMenu(); if (confirm("Leave the online game? The other player is told the connection closed.")) { ONL.peer.close(); location.href = "index.html"; } return;
+    case "online-leave": UI.menu = false; drawMenu(); if (confirm("Leave the online game? The other player is told the connection closed.")) { ONL.peer.close(); toLab("index.html", "close"); } return;
     case "get-results": getResults(); return;
     case "watch-replay": watchReplay(); return;
     default: return;
