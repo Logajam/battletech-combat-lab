@@ -1,3 +1,33 @@
+### 2026-12-05 (bug round 4) - Online Ready, lobby roster, report over the action bar, Next target / Next unit, Strike and ammunition fixes (REVIEW PENDING (higher-level model))
+Daniel's bug hunt, one round. Each item with its cause:
+- HOLD PLAY WHILE CONNECTED STARTED A HOTSEAT GAME (`lab_units.js` `startNow`): the big hold-to-start button still ran `playGame()` online. Now, connected,
+  it IS the Ready button (label and off state follow the lobby's Ready button; `ON.press` in `lab_online.js` does what the action bar's Ready does). A
+  READY FLAG sits in each team box's title bar (`paintReadyFlags`, painted from `status()`): "Ready" / "Not ready"; the game starts when both are ready.
+- LOBBY BUTTON: the box now lists everyone connected (name, host / guest, link state, ready state: `renderRoster`). LEAVE closes the box (it stayed up,
+  and the Lobby button only started a new connection, so nothing closed it). The player's own TEAM NAME BOX is editable again online and goes through the
+  same path as the name field (`nameChanged`: hello, team names, push). Test: `check_web_online.py` (roster, rename from the team box reaches the host,
+  Leave closes the bar, the big button reads Ready, the flags).
+- HAZARD POP-UP (`play_panels.js` `layoutPanels`, `play.html`): centred on the Commit button; Go and Back to planning are equal width so the line
+  between them is the box's middle and sits over Commit (kept on screen at an edge). Test: `check_web_boost.py` measures it.
+- COMBAT REPORT (`tt_layer.js` `fitReport`, `play_report.js`, `play_panels.js`): covers the bottom half of the map area, full width, down over the action
+  bar (upright: down to the bottom panel; landscape: to the screen's bottom). Its Close is the Report button in its usual place (it turns into Close
+  while the report is open; the header's own Close button is gone). `check_web_play.py` updated: the report now covers the commit button on purpose.
+- NEXT TARGET (context button 3, firing phase; `sweepOrder`, `nextTarget` in `play_questions.js`): enemies by BASE to-hit number lowest first (the
+  engine's `base_tn` from the preview), equal numbers in a CLOCKWISE sweep round the shooter starting straight ahead, then nearest. READING TO CHECK WITH
+  DANIEL: he wrote "Base TN from close to far"; base TN carries no range, so this orders by the number and uses the sweep and distance for ties.
+  NEXT UNIT (same button, movement phase): steps through the units still to move (`stepStrip`), camera to each.
+- CAMERA: a selected enemy or hex is now centred at the camera's own angle and distance, also in the fire phase (`lookAtTarget`, the hex-fire and
+  physical questions, `selectMover`): no more framing the shooter and the target together.
+- STRIKE TIERS 1 AND 2 DID NOTHING (reproduced: a Thunder Hawk with three Gauss rifles, two of which cannot bear without a twist): both tiers picked only
+  weapons bearing without a twist; tier 3 uses the best twist. Now tiers 1 and 2 fall back to the best twist when no weapon bears without one
+  (`strikeTwisted`, `bestTwist`), with a toast saying so.
+- TARGET NUMBERS DID NOT FOLLOW AN AMMUNITION CHANGE (reproduced: an LB 10-X, standard and cluster bins): (a) the weapon row's number left out the
+  chosen round's own modifier (`play_session.rs` `weapon_rows`: now adds `plan.tn()`, as `Planner::value` does); (b) picking a bin did not change the shot
+  kind the number was worked out for (`fire_modes.rs` `decide`: a person's bin pick now chooses the matching shot kind; `apply_weapon_settings` clears the
+  bin when a mode is picked). Bots are untouched (their results must stay identical: the reference battles).
+- TESTS: `tests/check_web_fireui.py` (new, in `run_checks.py`'s website set): Next target order and camera, Strike tiers, the cluster bin's number, Next unit.
+- NOT DONE / TO WATCH: the hazard pop-up and report were measured in a phone-sized window only; the old `look()` framing remains for the first view of a turn.
+
 ### 2026-12-05 (long game) - A blink no longer kills the link's state; dead links are noticed; Reconnect is easy to find (REVIEW PENDING (higher-level model))
 Daniel's logs of a 20-minute host-PC / phone game on the frame build: it "was going good until the disconnect", and the phone would not offer Reconnect.
 The frame fix held (17 minutes with no receive problem). Both logs show the same chain:

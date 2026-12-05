@@ -24,10 +24,18 @@
   function initName() {
     let n = ""; try { n = localStorage.getItem(NAME_KEY) || ""; } catch (e) { /* storage off */ }
     $("user-name").value = n;
-    $("user-name").addEventListener("change", () => {
-      try { localStorage.setItem(NAME_KEY, userName()); } catch (e) { /* storage off */ }
-      if (ON.on) { ON.peer.send({ t: "hello", ...hello() }); resolveNames(); applyNamesToTeams(); window.drawTeams(); schedulePush(true); }
-    });
+    $("user-name").addEventListener("change", nameChanged);
+    // the player's own team box on the Units page changes the name too (Daniel, 2026-12-05: "No reason to hide that ability"): it is the same name
+    document.addEventListener("change", (e) => {
+      if (!ON.on || e.target.id !== `tname-${ON.slot}`) return;
+      e.stopPropagation();                                   // the team box's own handler would rename the team without telling the other player
+      const n = e.target.value.trim().slice(0, 24); if (n) $("user-name").value = n;
+      nameChanged();
+    }, true);
+  }
+  function nameChanged() {
+    try { localStorage.setItem(NAME_KEY, userName()); } catch (e) { /* storage off */ }
+    if (ON.on) { ON.peer.send({ t: "hello", ...hello() }); resolveNames(); applyNamesToTeams(); window.drawTeams(); status(); schedulePush(true); }
   }
   const hello = () => ({ name: userName(), proto: window.ONLINE_PROTO, units: lab.units.length, boards: lab.boards.length });
 
@@ -58,7 +66,21 @@
   window.closeGameFrame = () => { if (frameAlive()) ON.frame.remove(); ON.frame = null; ON.win = null; status(); };
 
   // ---- status line and the button
-  function status() {
+  // everyone in the lobby (Daniel, 2026-12-05: "It should show everyone who's connected"): one line a player, in team order
+  function renderRoster() {
+    const box = $("online-roster"); if (!box) return;
+    if (!ON.on) { box.innerHTML = ""; return; }
+    const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const open = ON.peer && ON.peer.state === "open";
+    box.innerHTML = [0, 1].map((i) => {
+      const me = i === ON.slot, ready = me ? ON.meReady : ON.peerReady;
+      const link = me ? "connected" : (open ? "connected" : "connection lost");
+      const state = ON.started ? "in the game" : ready ? "ready" : "not ready";
+      return `<div class="roster-row${me ? " me" : ""}${!me && !open ? " lost" : ""}"><b>${esc(ON.names[i] || "Player")}</b>${me ? " (you)" : ""} <span class="note">${i === 0 ? "host" : "guest"} &middot; ${link} &middot; ${state}</span></div>`;
+    }).join("");
+  }
+  function status() { try { statusBody(); } finally { renderRoster(); if (window.paintReadyFlags) window.paintReadyFlags(); if (window.drawCommit) window.drawCommit(); } }
+  function statusBody() {
     const b = $("online-btn"), st = $("online-status"), leave = $("online-leave"), rd = $("ready-btn");
     // the spare slot of the action bar is the lobby's Ready button (Daniel, 2026-12-02); Host / Join becomes Lobby once connected
     const showReady = (text, off) => { rd.classList.remove("spare"); rd.removeAttribute("aria-hidden"); rd.removeAttribute("tabindex"); rd.disabled = !!off; rd.querySelector(".l").textContent = text; };
@@ -93,7 +115,7 @@
     for (let i = 0; i < 2; i++) {
       const t = $(`wt-${i}`); const panel = t && t.closest(".win.team"); if (!panel) continue;
       panel.inert = i === other; panel.style.opacity = i === other ? "0.85" : "";
-      if (i === ON.slot) { const n = $(`tname-${i}`), bt = $(`tbot-${i}`); if (n) { n.disabled = true; n.title = "Your team is named after you: change the name in the Online box"; } if (bt) bt.disabled = true; }
+      if (i === ON.slot) { const n = $(`tname-${i}`), bt = $(`tbot-${i}`); if (n) n.title = "Your name: the other player sees it too"; if (bt) bt.disabled = true; }
     }
     const sel = $("ub-addto"); if (sel) { sel.value = lab.addTo; sel.disabled = true; }
     const guest = ON.role === "guest";
@@ -196,6 +218,7 @@
   }
   function leave() {
     if (ON.peer) ON.peer.close();
+    $("online-box").classList.remove("open");       // the box must not stay up with nothing to close it (the Lobby button only starts a new connection now)
     ON.on = false; ON.peer = null; ON.started = false; clearReady(); unlock(); window.drawTeams(); status();
   }
   async function connect(joinCode) {
@@ -288,11 +311,13 @@
     status();
     ON.frame.contentWindow.startOnline(ON.game.setup, ON.game.seed, ON.names[ON.slot], ON.slot, true);
   }
-  $("ready-btn").addEventListener("click", () => {
+  // the action bar's Ready button and the big hold-to-start button (lab_units.js `startNow`) do the same thing
+  ON.press = () => {
     if (!ON.on) return;
     const m = $("ready-btn").dataset.mode;
     if (m === "return") returnToGame(); else if (m === "ready") toggleReady();
-  });
+  };
+  $("ready-btn").addEventListener("click", ON.press);
   setInterval(() => { if (ON.on && ON.started) status(); }, 1500);          // notices a closed game page
   $("online-leave").addEventListener("click", leave);
   // a link with a code ("index.html?join=BR1-...") opens the join window after the name is typed

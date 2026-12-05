@@ -58,6 +58,9 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   await tap(two.hex); await page.locator('[data-act="commit"]').first().click(); await page.waitForSelector('#ask .bst', { timeout: 5000 });
   const t2 = await page.evaluate(() => ({ radios: document.querySelectorAll('#ask input[name="bsel"]').length, text: document.getElementById('ask').innerText }));
   ok(t2.radios === 0 && /MASC/.test(t2.text) && /Supercharger/.test(t2.text) && /both/.test(t2.text), 'needs both: both listed, no choice: ' + t2.text.replace(/\n/g, ' | ').slice(0, 160));
+  // Daniel, 2026-12-05: the pop-up is centred over the Commit button, so the line between Go and Back to planning is over it
+  const geo = await page.evaluate(() => { const c = document.querySelector('[data-act="commit"]').getBoundingClientRect(), g = document.querySelector('#ask [data-act="cfm"][data-v="1"]').getBoundingClientRect(), b = document.querySelector('#ask [data-act="cfm"][data-v="0"]').getBoundingClientRect(); return { commit: c.left + c.width / 2, line: (g.right + b.left) / 2, above: g.bottom <= c.top + 2 }; });
+  ok(Math.abs(geo.commit - geo.line) < 4 && geo.above, 'the line between Go and Back is over the Commit button: ' + JSON.stringify(geo));
   await page.locator('#ask [data-act="cfm"][data-v="0"]').click();
   // 2. one system
   const one = pick(1); await tap(one.hex);

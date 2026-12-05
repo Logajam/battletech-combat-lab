@@ -1211,7 +1211,9 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
         let tn = cand.map(|_| {
             let rm = planner.plan_for(b, w, ctx.distance, ctx.sel_pre_tn).and_then(|(_, _, plan)| crate::fire_modes::range_mod(b, attacker, w, &plan, ctx.distance)).or_else(|| crate::weapon_selection::weapon_range_mod(b, attacker, w, ctx.distance)).unwrap_or(0);
             let adj = crate::fire_modes::TnAdjust::adjust(&ctx.adjust, b, w, bracket, None);
-            (ctx.sel_pre_tn + rm + adj).clamp(crate::weapon_selection::PRE_TN_MIN, crate::weapon_selection::PRE_TN_MAX)
+            // the chosen round's own modifier (an LB-X cluster round -1, a precision round...): without it the number did not follow a change of ammunition
+            let ammo_tn = planner.plan_for(b, w, ctx.distance, ctx.sel_pre_tn).map(|(_, _, plan)| plan.tn()).unwrap_or(0);
+            (ctx.sel_pre_tn + rm + adj + ammo_tn).clamp(crate::weapon_selection::PRE_TN_MIN, crate::weapon_selection::PRE_TN_MAX)
         });
         // modes: the shot options (ammunition kind / guidance) and the rates of fire
         let mut modes: Vec<Value> = Vec::new();
@@ -1292,6 +1294,7 @@ fn apply_weapon_settings(b: &mut Battle, attacker: UnitId, target: Option<UnitId
     for (w, v) in by_weapon("modes") {
         if let Some(l) = v.as_str() {
             b.player.unit_mut(&n).munition.insert(w, l.to_string());
+            b.player.unit_mut(&n).bin.remove(&w);      // a mode picked after a bin: the mode rules (a bin pick rules the mode, see fire_modes.rs `decide`)
         }
     }
     for (w, v) in by_weapon("shots") {

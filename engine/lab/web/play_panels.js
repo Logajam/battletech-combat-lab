@@ -99,7 +99,13 @@ function ctxBtnHtml() {
   return `<button class="more ctx idle" disabled aria-hidden="true" tabindex="-1"></button>`;   // idle: the slot stays, so the heat widget never grows into it
 }
 // option 3 (phones: between option 2 and Undo / Clear): nothing assigned yet, so it sits idle
-function ctx3Html() { return `<button class="more ctx idle" disabled aria-hidden="true" tabindex="-1"></button>`; }
+// in the firing phase it is NEXT TARGET (Daniel, 2026-12-05): lowest base to-hit number first, a clockwise sweep among equals (sweepOrder)
+function ctx3Html() {
+  // in the Movement Phase it is NEXT UNIT (Daniel, 2026-12-05): the next of your units that still has to move; the camera goes to it
+  if (S.req && S.req.kind === "move_order" && S.cands && S.cands.length > 1) return `<button class="more ctx" data-act="nextunit" title="Next unit that still has to move">Next unit</button>`;
+  if (S.req && S.req.kind === "target" && S.fire && S.req.enemies.length > 1) return `<button class="more ctx" data-act="nexttarget" title="Next target: lowest base to-hit number first, then clockwise round the shooter">Next target</button>`;
+  return `<button class="more ctx idle" disabled aria-hidden="true" tabindex="-1"></button>`;
+}
 // option 2: more actions (the inspector)
 function moreHtml() { return `<button class="more" data-act="more" aria-label="More actions" title="More actions (the inspector)">&#8943;</button>`; }
 // COMMIT: hold to commit (650 ms); the label follows the plan (F3), its colour the move or the attack (F4), a warning for a known chance (F5)
@@ -140,6 +146,8 @@ function turnText() {
   const k = phaseKey(), left = k === "fire" || k === "phys" ? S.units.filter((u) => u.team === S.myTeam && u.hex && !u.destroyed && !u.shutdown && !UI.done.has(u.id)).length : null;
   return `Turn ${turn || "?"} &middot; <b>${PHASE_LABEL[k]}</b>${esc(turnStatus())}${left != null ? ` &middot; ${left} to ${k === "fire" ? "fire" : "attack"}` : ""}`;
 }
+// the Report button is the report's Close button while the report is open (Daniel, 2026-12-05: "Its close button should be in the same spot as the report button")
+const repOpen = () => { const r = $("report"); return !!r && r.style.display === "block"; };
 function chrome() {
   const app = $("app"), W = app.clientWidth, H = app.clientHeight, wide = W >= H, k = phaseKey(), u = activeUnit();
   UI.wide = wide; if (wide && !UI.wingInit) { UI.wingInit = 1; UI.wing = { L: 1, R: 1 }; }   // landscape / PC: the wings start OPEN (Daniel, 2026-11-29, P18 item 2)
@@ -148,7 +156,7 @@ function chrome() {
   const tline = `<div class="tbar c3"><button data-act="menu">Menu</button><b>BattleROM</b><button class="rec" data-act="rec" title="Time travel: go back to an earlier question and play it again">&#9679; REC</button></div>`;
   const estrip = `<div class="srow"><button class="arr" data-act="step" data-team="f" data-d="-1" aria-label="Previous enemy">&lsaquo;</button><div class="chips" id="estrip">${foes.map(echip).join("")}</div><button class="arr" data-act="step" data-team="f" data-d="1" aria-label="Next enemy">&rsaquo;</button></div>`;
   const lastL = `<div class="line last"><span class="k">Last</span><span class="t">${lastText()}</span><button data-act="inspect" ${UI.last ? "" : "disabled"}>Inspect</button></div>`;
-  const actL = `<div class="line act"><span class="k">Active</span><span class="t">${u ? `<b>${esc(u.name)}</b> ${esc(u.mech || "")}${u.prone ? " &middot; prone" : ""}` : '<span class="msg">waiting</span>'}</span><button data-act="report" id="rep-btn">Report</button></div>`;
+  const actL = `<div class="line act"><span class="k">Active</span><span class="t">${u ? `<b>${esc(u.name)}</b> ${esc(u.mech || "")}${u.prone ? " &middot; prone" : ""}` : '<span class="msg">waiting</span>'}</span><button data-act="${repOpen() ? "report-close" : "report"}" id="rep-btn">${repOpen() ? "Close" : "Report"}</button></div>`;
   const fstrip = `<div class="srow"><button class="arr" data-act="step" data-team="m" data-d="-1" aria-label="Previous unit">&lsaquo;</button><div class="chips" id="strip">${mine.map(fchip).join("")}</div><button class="arr" data-act="step" data-team="m" data-d="1" aria-label="Next unit">&rsaquo;</button></div>`;
   const boxes = attackBoxes(), list = UI.wl === "list" && boxes.length ? `<div class="wlist">${boxes.join("")}</div>` : "";
   if (wide) {
@@ -212,9 +220,17 @@ function layoutPanels() {
   const m = $("menu"), mb = document.querySelector('#pnE [data-act="menu"]'); if (m && mb) { const r = mb.getBoundingClientRect(); m.style.left = Math.max(6, r.left) + "px"; m.style.top = (r.bottom + 4) + "px"; }
   const t = $("toast"); t.style.left = (I.l + cw / 2) + "px"; t.style.top = (I.t + 8) + "px";
   const a = $("ask"); a.style.left = (I.l + 6) + "px"; a.style.top = (I.t + 44) + "px"; a.style.bottom = "auto"; a.style.maxWidth = Math.min(440, cw - 12) + "px";
-  // the move confirmation sits just above the Commit button (Daniel, 2026-11-28: "The warning should also be just above the commit button")
+  // the move confirmation sits just above the Commit button (Daniel, 2026-11-28: "The warning should also be just above the commit button"), and is
+  // CENTRED on it (Daniel, 2026-12-05): its two equal buttons make the dividing line between them the box's middle, so the line is over the Commit button
+  // (a general rule: put the buttons close to where the player last pressed)
   const cb = a.querySelector(".cfm") && document.querySelector('#app [data-act="commit"]');
-  if (cb) { const ar = app.getBoundingClientRect(), r = cb.getBoundingClientRect(); a.style.top = "auto"; a.style.bottom = Math.max(6, ar.bottom - r.top + 6) + "px"; a.style.left = Math.max(6, Math.min(r.right - ar.left - Math.min(440, cw - 12), I.l + cw - Math.min(440, cw - 12) - 6)) + "px"; }
+  if (cb) {
+    const ar = app.getBoundingClientRect(), r = cb.getBoundingClientRect();
+    a.style.left = "0px"; const w = a.offsetWidth;        // its natural width, measured away from the right edge
+    const mid = r.left - ar.left + r.width / 2;
+    a.style.top = "auto"; a.style.bottom = Math.max(6, ar.bottom - r.top + 6) + "px";
+    a.style.left = Math.max(6, Math.min(mid - w / 2, W - w - 6)) + "px";
+  }
   const c = $("card"); c.style.left = (I.l + 8) + "px"; c.style.top = (I.t + 44) + "px";
   const sk = $("selcard"); sk.style.right = (I.r + 6) + "px"; sk.style.top = (I.t + 40) + "px";
   const z = $("topline"); z.style.left = (I.l + 6) + "px"; z.style.right = (I.r + 6) + "px"; z.style.top = (I.t + 6) + "px";

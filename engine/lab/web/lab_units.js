@@ -94,6 +94,10 @@ function onLongPress(el, fn, hint) {
 
 // the Play / Run button: its wording follows the setup, and it needs a press and hold like the Viewer's commit button (Daniel, 2026-12-02)
 function commitMode() {
+  // connected to a network game: the big button is the lobby's READY button, never a local game (Daniel, 2026-12-05: "If you've connected to a
+  // networked game, you should stay in that game"); its wording and whether it is off follow the lobby's Ready button
+  const ON = window.__online;
+  if (ON && ON.on) { const rd = $("ready-btn"); return { lab: rd.querySelector(".l").textContent, sub: "hold to confirm", off: rd.disabled, human: true, online: true }; }
   const human = lab.teams.some((t) => t.bot === "human");
   const n = Math.max(1, +$("battles").value || 20);
   if (lab.teams.filter((t) => t.units.length).length < 2) return { lab: "Add units", sub: "two teams need units", off: true, human };
@@ -110,7 +114,14 @@ function drawCommit() {
   $("runs-why").textContent = m.human ? "A game with a person in it is one battle." : "";
   if (m.human) $("runs-pop").hidden = true;
 }
-const startNow = () => (commitMode().human ? playGame() : runBatch());
+const startNow = () => { if (window.__online && window.__online.on) return window.__online.press(); return commitMode().human ? playGame() : runBatch(); };
+// the Ready flag on each team box's title bar (Daniel, 2026-12-05): who has pressed Ready; painted by the lobby whenever its status changes
+function readyFlag(ti) {
+  const ON = window.__online; if (!ON || !ON.on || ON.started) return "";
+  const on = ti === ON.slot ? ON.meReady : ti === 1 - ON.slot ? ON.peerReady : false;
+  return `<span class="rflag${on ? " on" : ""}">${on ? "&#10003; Ready" : "Not ready"}</span>`;
+}
+function paintReadyFlags() { lab.teams.forEach((_, ti) => { const f = $(`rf-${ti}`); if (f) f.innerHTML = readyFlag(ti); }); }
 function wireCommit() {
   const b = $("commit-btn"), fill = b.querySelector(".fill");
   let t0 = 0, raf = 0;
@@ -164,7 +175,7 @@ function teamPanel(t, ti) {
   const tons = t.units.reduce((s, u) => s + (u.tons || 0), 0);
   const bv = t.units.reduce((s, u, ui) => s + Math.floor((unitBv(u) || 0) * (1 + c3Increase(t, ui)) + 0.5), 0);
   el.innerHTML = `
-    <div class="wtitle" id="wt-${ti}" style="border-left-color:${t.colour}" ><span class="name">Team ${ti + 1}</span><span class="note" style="color:inherit;font-weight:normal">${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; ${tons} t &middot; BV ${bv}</span></div>
+    <div class="wtitle" id="wt-${ti}" style="border-left-color:${t.colour}" ><span class="name">Team ${ti + 1}</span><span id="rf-${ti}">${readyFlag(ti)}</span><span class="note" style="color:inherit;font-weight:normal">${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; ${tons} t &middot; BV ${bv}</span></div>
     <div class="wbody">
     <div class="team-head">
       <label for="tcol-${ti}">Colour <input type="color" id="tcol-${ti}" value="${t.colour}"></label>

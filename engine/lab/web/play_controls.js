@@ -101,6 +101,8 @@ function act(t, kind, info = {}) {
     case "fwd-child": UI.menu = false; drawMenu(); forwardToChild(); return;
     case "back-parent": UI.menu = false; drawMenu(); backToParent(); return;
     case "step": stepStrip(d.team, +d.d); break;
+    case "nexttarget": nextTarget(); break;
+    case "nextunit": stepStrip("m", 1); break;
     case "chip": { const id = +d.u, u = unit(id); if (!u) return; if (kind === "long") { openInsp("Unit", u.hex, id, `${u.name} in the strip`); return; } chipTap(id); return; }
     case "inspect": if (UI.insp && UI.insp.open) { UI.insp.open = 0; chrome(); return; }   // a second press closes it (prompt 2.2)
       if (UI.last) { const L = UI.last; openInsp(L.kind === "unit" ? "Unit" : "Hex", L.kind === "unit" ? (unit(L.id) || {}).hex : L.l, L.kind === "unit" ? L.id : null, "the Last line"); } return;
@@ -164,7 +166,7 @@ function act(t, kind, info = {}) {
     case "charge-w": { const w = D.rows.find((x) => x.id === +d.w); D.charge.has(w.name) ? D.charge.delete(w.name) : (D.charge.add(w.name), D.rows.filter((x) => x.name === w.name).forEach((x) => unassign(x))); setWeapons({}); return; }
     case "bin-pick": setWeapons({ bins: { [+d.w]: d.b === "" ? null : +d.b } }); return;
     case "aim-w": D.aimFor = D.aimFor ? null : +d.id; redraw(); return;
-    case "strike": { const lv = D.strike % 3; dropAlphaSecondaries(); strikePick(lv === 2 ? 1 : lv); if (lv === 2) alphaTwist(); D.strike++; afterAssign(); if (lv === 2 && S.fire) alphaSecondaries(); return; }
+    case "strike": { const lv = D.strike % 3; dropAlphaSecondaries(); strikePick(lv === 2 ? 1 : lv); if (lv === 2) alphaTwist(); else if (!D.sel.size) strikeTwisted(lv); D.strike++; afterAssign(); if (lv === 2 && S.fire) alphaSecondaries(); return; }
     // the equipment switches
     case "flush": { const u = activeUnit(); if (!u) return; const e = eq(u), pods = (e.coolant || {}).pods, on = pods ? e.coolant.mode === "now" : !!(e.radical || {}).on;
       const sw = {}; if (pods) sw.coolant = on ? "auto" : "now"; if ((e.radical || {}).has) sw.radical = !on; setSwitch(sw, u.id).then(() => chrome()); return; }

@@ -384,6 +384,7 @@ HANDLERS.move_order = (r) => {
   selectMover(S.sel);
 };
 async function selectMover(id) {
+  const mu = unit(id); if (mu && mu.hex) MV.centreOn(mu.hex);      // the selected unit becomes the centre of the view (Daniel, 2026-12-05)
   S.sel = id; S.dest = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = [];
   const seq = S.seq;
   let v = S.views[id];
@@ -693,7 +694,22 @@ function fireTotals() {
   let n = 0, ev = 0, heat = 0; for (const p of per.values()) { n += p.n; ev += p.ev; heat += p.heat; }
   return { per, n, ev, heat };
 }
-function lookAtTarget() { const me = unit(S.req.unit), t = tgtOf(S.fire && S.fire.tcur); if (me && me.hex && t && t.hex) look([me.hex, t.hex], 3); }
+// A selected enemy or hex becomes the centre of the view, at the camera's own angle and distance (Daniel, 2026-12-05: "The camera will pan to focus on
+// that location maintaining its current angle and distance. This includes during the firing phase. There is no requirement to keep the attacking
+// unit on screen."): no framing of the shooter and the target together any more
+function lookAtTarget() { const t = tgtOf(S.fire && S.fire.tcur); if (t && t.hex) MV.centreOn(t.hex); }
+// NEXT TARGET (Daniel, 2026-12-05; the action bar's third context button in the firing phase): the enemies by base to-hit number, lowest first, and
+// among equal numbers in a CLOCKWISE sweep round the shooter starting from straight ahead (then nearest first); the button steps to the next one
+function sweepOrder() {
+  const F = S.fire, me = unit(F.unit), f = me && DIR[me.facing] ? Math.atan2(DIR[me.facing][0], -DIR[me.facing][1]) : 0, c0 = me && me.hex ? MV.centre(me.hex) : null;
+  const key = (e) => {
+    const r = (F.pvt.get(e.id) || {}).req, tn = r && r.base_tn != null ? r.base_tn : 99, t = unit(e.id);
+    let ang = 0; if (c0 && t && t.hex) { const c = MV.centre(t.hex); ang = ((Math.atan2(c[0] - c0[0], -(c[1] - c0[1])) - f) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); }
+    return [tn, Math.round(ang * 1000) / 1000, e.distance ?? 99];
+  };
+  return S.req.enemies.map((e) => ({ e, k: key(e) })).sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2]).map((x) => x.e);
+}
+function nextTarget() { const o = sweepOrder(); if (!o.length) return; const i = o.findIndex((e) => e.id === S.fire.tcur); setTcur(o[(i + 1) % o.length].id); }
 function setTcur(id) {
   const F = S.fire, hk = hexOfKey(id); if (!F || !S.req || S.req.kind !== "target" || (!hk && !S.req.enemies.some((e) => e.id === id))) return false;
   const was = F.tcur; F.tcur = id; UI.last = hk ? { kind: "hex", l: hk } : { kind: "unit", id }; UI.pickHex = null;
@@ -865,7 +881,7 @@ HANDLERS.declaration = (r) => {
   if (scriptDecl(r)) return;
   S.decl = { req: r, rows: r.weapons, sel: new Set(), aim: {}, charge: new Set(r.weapons.filter((w) => w.charge).map((w) => w.name)), focus: (r.weapons.find((w) => w.in_range) || r.weapons[0] || {}).id, aimFor: null, bin: null, strike: 0, groups: [] };
   UI.last = isHexKey(r.target) ? { kind: "hex", l: hexOfKey(r.target) } : { kind: "unit", id: r.target };
-  const me = unit(r.unit); if (me && me.hex && r.target_hex) look([me.hex, r.target_hex], 3);
+  if (r.target_hex) MV.centreOn(r.target_hex);      // the selected target is the centre, at the camera's own angle and distance (Daniel, 2026-12-05)
 };
 const isDistant = (w) => (w.modes || []).some((m) => m.selected && /distant/i.test(m.label)) || /distant/i.test(w.mode || "");
 // ---- the numbers of the fire phase
@@ -908,15 +924,30 @@ async function alphaSecondaries() {
   if (picked.size) { for (const t of picked) if (!F.order.includes(t)) F.order.push(t); toast(`Alpha Strike!!!: ${F.alphaSec.size} weapon${F.alphaSec.size > 1 ? "s" : ""} on ${picked.size} other target${picked.size > 1 ? "s" : ""}`); }
   redraw();
 }
+// the torso twist that costs the fewest weapons that could reach the target (null: no twists on offer)
+function bestTwist() {
+  const D = S.decl; if (!D || !D.req.twists) return null;
+  const usable = D.rows.filter((w) => w.in_range && !w.jammed && bears(w, true)), lost = (tw) => usable.filter((w) => tw.out.includes(w.id)).length;
+  return D.req.twists.filter((t) => !t.flip).reduce((a, t) => (a == null || lost(t) < lost(a) ? t : a), null);
+}
+// Strike tiers 1 and 2 pick the weapons that bear on the target WITHOUT a twist. When none does (the target is off the front of the arms and torso)
+// they did nothing and only the third tier fired (Daniel, 2026-12-05: "Strike Tier 1 and 2 did nothing"): now they use the best twist, as tier 3 does
+function strikeTwisted(level) {
+  const D = S.decl, best = bestTwist(); if (!D || !best) return false;
+  UI.twist = best.twist !== 0 ? best.twist : null;
+  strikePick(level, new Set(best.out));
+  if (D.sel.size) toast("No weapon bears on this target without a torso twist: the strike uses the best twist");
+  return D.sel.size > 0;
+}
 function alphaTwist() {
   const D = S.decl; if (!D || !D.req.twists) return;
-  const usable = D.rows.filter((w) => w.in_range && !w.jammed && bears(w, true)), lost = (tw) => usable.filter((w) => tw.out.includes(w.id)).length;
-  const best = D.req.twists.filter((t) => !t.flip).reduce((a, t) => (a == null || lost(t) < lost(a) ? t : a), null);
+  const usable = D.rows.filter((w) => w.in_range && !w.jammed && bears(w, true));
+  const best = bestTwist();
   UI.twist = best && best.twist !== 0 ? best.twist : null;
   D.sel.clear(); for (const w of usable) if (!(best && best.out.includes(w.id)) && !assignedElsewhere(w)) D.sel.add(w.id);
 }
-function strikePick(level) {
-  const D = S.decl, r = D.req, usable = D.rows.filter((w) => w.in_range && !w.jammed && bears(w, false) && !D.charge.has(w.name) && !assignedElsewhere(w));
+function strikePick(level, twistOut) {
+  const D = S.decl, r = D.req, usable = D.rows.filter((w) => w.in_range && !w.jammed && bears(w, !!twistOut) && !(twistOut && twistOut.has(w.id)) && !D.charge.has(w.name) && !assignedElsewhere(w));
   D.sel.clear();
   if (level === 1) { usable.forEach((w) => D.sel.add(w.id)); return; }
   // heat the unit would end the turn with: NOT clamped at zero until the end, so spare heat sinks absorb weapon heat (Daniel, 2026-12-01 P18 item 14:
@@ -945,7 +976,7 @@ function setAim(hex) { const D = S.decl; if (!D || !D.aimFor) return; D.aim[D.ai
 
 HANDLERS.physical = (r) => {
   S.sel = r.unit; physOpts(); UI.last = { kind: "unit", id: r.target };
-  const me = unit(r.unit), t = unit(r.target); if (me && t && me.hex && t.hex) look([me.hex, t.hex], 3);
+  const t = unit(r.target); if (t && t.hex) MV.centreOn(t.hex);
 };
 
 // ---- end phase (switches that matter for the expected heat)

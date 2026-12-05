@@ -201,13 +201,15 @@ const POLICY = (r) => {
     const st = await page.evaluate(() => ({ kind: window.__bm.req && window.__bm.req.kind, over: window.__bm.over, seq: window.__bm.seq }));
     if (st.over) { over = true; break; }
     kinds.add(st.kind);
+    // the combat report covers the action bar now (Daniel, 2026-12-05): close it before acting (its Close is the Report button)
+    if (st.kind !== 'target' && await page.evaluate(() => document.getElementById('report').style.display === 'block') && !(out.pop === undefined)) { await page.locator('[data-act="report-close"]').first().click(); await page.waitForTimeout(150); }
     // situational awareness (Daniel's session 35 work order): the turn line's count of units to move, the done mark, attack lines, Jump on the MP display
     await page.waitForTimeout(450);   // the board is drawn a moment after the question arrives (the log is released, the unit's reach asked for)
     const aw = await page.evaluate(() => ({ title: /to move: /.test(document.getElementById('phase').innerText), moved: !!document.querySelector('#strip .fchip.done'), atk: ['movement', 'move_order', 'stand_up', 'boost', 'jump_boost'].includes(window.__bm.req && window.__bm.req.kind) && document.querySelectorAll('#map [data-atk]').length > 0,   /* only a Movement Phase question counts: the lines are right after the shooting */ fired: (window.__bm.shown || []).some((l) => /^\s{4}.+?: needs \d+/.test(l)), jump: /Jump/.test((document.querySelector('.mpw .hint') || {}).textContent || "") }));
     out.aware = out.aware || {}; for (const k of Object.keys(aw)) out.aware[k] = out.aware[k] || aw[k];
     // the combat report opens by itself once the firing phase is over; it is on top of every screen and button until closed
     if (!out.pop && await page.evaluate(() => document.getElementById('report').style.display === 'block')) {
-      out.pop = await page.evaluate(() => { const r = document.getElementById('report'), b = document.querySelector('.commit'); const bb = b.getBoundingClientRect(); const top = document.elementFromPoint(bb.x + bb.width / 2, bb.y + bb.height / 2); return { title: document.getElementById('rtitle').textContent, onTop: !!top && r.contains(top), shots: r.querySelectorAll('.rs').length, heads: r.querySelectorAll('.rh').length, fmt: !/\[Ranged\]/.test(r.innerText) }; });
+      out.pop = await page.evaluate(() => { const r = document.getElementById('report'), b = document.querySelector('.commit'); const bb = b.getBoundingClientRect(); const top = document.elementFromPoint(bb.x + bb.width / 2, bb.y + bb.height / 2); const cl = document.getElementById('rep-btn'), cr = cl.getBoundingClientRect(), ct = document.elementFromPoint(cr.x + cr.width / 2, cr.y + cr.height / 2), rr = r.getBoundingClientRect(), ab = document.getElementById('afloat').getBoundingClientRect(); return { closeBtn: cl.textContent.trim() === 'Close' && cl.dataset.act === 'report-close' && (ct === cl || cl.contains(ct)), coversBar: rr.top <= ab.top && rr.bottom >= ab.bottom - 1, title: document.getElementById('rtitle').textContent, onTop: !!top && r.contains(top), shots: r.querySelectorAll('.rs').length, heads: r.querySelectorAll('.rh').length, fmt: !/\[Ranged\]/.test(r.innerText) }; });
     }
     if (await page.evaluate(() => document.getElementById('report').style.display === 'block')) await page.locator('[data-act="report-close"]').first().click();
     if (st.kind === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForTimeout(100); await hold(); }
@@ -726,7 +728,7 @@ def main():
         cd = tg.get("card") or {}
         report(cd.get("shown") and cd.get("rows", 0) >= 4 and cd.get("total") and cd.get("onTop") and cd.get("tab") == "Actions", f"a long press on a number opens the inspector's Actions tab (the to-hit page first), on top of everything ({cd})")
         pp = out["page"].get("pop") or {}
-        report(pp.get("title") == "Combat report" and not pp.get("onTop") and pp.get("heads", 0) >= 1 and pp.get("fmt"), f"a formatted combat report opens by itself after the firing phase, between the panels and above the bottom band: it leaves the commit button uncovered ({pp})")
+        report(pp.get("title") == "Combat report" and pp.get("onTop") and pp.get("coversBar") and pp.get("closeBtn") and pp.get("heads", 0) >= 1 and pp.get("fmt"), f"a formatted combat report opens by itself after the firing phase, over the bottom half of the map area including the action bar; the Report button turns into its Close, in the same place (Daniel, 2026-12-05) ({pp})")
         pl = tg.get("plan") or {}
         report(pl.get("weapons", 0) >= 1 and pl.get("label") == "Fire!", f"weapons can be assigned to targets, several targets in one plan, Commit says Fire! ({pl})")
         report(bool(out["page"].get("tapIgnored")), "a plain tap on Commit does not commit; holding it does")

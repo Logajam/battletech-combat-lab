@@ -184,7 +184,7 @@ function fmtDamage(l, target, st) {
   return `<div class="rl${big ? " big" : ""}">${esc(t)}</div>`;
 }
 function renderReport() {
-  const r = $("report"); if (!r.firstChild) r.innerHTML = '<div id="rbox"><div id="rhead"><b id="rtitle">Report</b><button data-act="report-close">Close</button></div><div id="rbody"></div></div>';
+  const r = $("report"); if (!r.firstChild) r.innerHTML = '<div id="rbox"><div id="rhead"><b id="rtitle">Report</b></div><div id="rbody"></div></div>';
   const fresh = r.dataset.mode === "fire";
   $("rtitle").textContent = fresh ? "Combat report" : "Report";
   r.classList.toggle("nodice", !O.dice);
@@ -193,12 +193,14 @@ function renderReport() {
   const heads = $("rbody").querySelectorAll(".rp, .rt"), last = heads[heads.length - 1];
   $("rbody").scrollTop = fresh || !last ? 0 : last.offsetTop - $("rbody").offsetTop;
 }
+// the Report button is the report's Close button while it is open (chrome() writes the same two states when it redraws the panel)
+function syncRepBtn() { const b = $("rep-btn"), open = repOpen(); if (b) { b.textContent = open ? "Close" : "Report"; b.dataset.act = open ? "report-close" : "report"; } }
 function openReport(fire) {
-  const r = $("report"); r.dataset.mode = fire ? "fire" : "all"; renderReport(); r.style.display = "block";
+  const r = $("report"); r.dataset.mode = fire ? "fire" : "all"; renderReport(); r.style.display = "block"; syncRepBtn();
   if (typeof TT !== "undefined") TT.sync();
 }
 // the combat report's lines are kept until it is CLOSED: clearing them on opening made the next redraw show "Nothing to report yet" (found 2026-12-01)
-function closeReport() { S.fresh = []; $("report").style.display = "none"; if (typeof TT !== "undefined") TT.sync(); }
+function closeReport() { S.fresh = []; $("report").style.display = "none"; syncRepBtn(); if (typeof TT !== "undefined") TT.sync(); }
 function toggleReport() { const r = $("report"); if (r.style.display === "block") closeReport(); else openReport(false); }
 function applyLook() { document.documentElement.setAttribute("data-theme", O.look); document.body.setAttribute("data-theme", O.look); }
 window.addEventListener("resize", () => { if (S.board) { chrome(); refocus(); } else chrome(); });
