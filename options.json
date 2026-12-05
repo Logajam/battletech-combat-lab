@@ -1,0 +1,154 @@
+[
+{
+"key": "DEPLOYMENT_DEPTH",
+"label": "Deployment depth",
+"top": "Game setup",
+"folder": "Deployment",
+"kind": "int",
+"default": 0,
+"short": "How far in from its home edge a mech may start its movement (Daniel, 2026-10-21: \"Its value is the number of hexes in from the edge that a mech can start its movement\"): 0 = the edge hexes only (Co...",
+"text": "How far in from its home edge a mech may start its movement (Daniel, 2026-10-21: \"Its value is the number of hexes in from the edge that a mech can start its movement\"): 0 = the edge hexes only (Core p.37). Read here as hexes 0..N in, so 3 = the edge row and the three rows behind it.",
+"active": true
+},
+{
+"key": "DEPLOYMENT_PLACED",
+"label": "Deployment placed",
+"top": "Game setup",
+"folder": "Deployment",
+"kind": "bool",
+"default": true,
+"short": "Placed or walking on (Daniel, 2026-11-19: \"that formation logic is supposed to be standard kit\").",
+"text": "Placed or walking on (Daniel, 2026-11-19: \"that formation logic is supposed to be standard kit\"). True (the default): before turn 1 each unit is PLACED in a hex of its home-edge row (up to DEPLOYMENT_DEPTH in), standing where its bot would put it (Princess and CASPAR: MegaMek's deployment logic; Gladiator and Hydra: the shared placement), as MegaMek deploys. False: the rule book's walk-on (Core p.37): each 'Mech moves onto the board from its home edge when its turn to move comes, its movement counted from the first full hex. A unit with no free hex on the edge still walks on. Rust engine only.",
+"active": true
+},
+{
+"key": "DEPLOYMENT_STUCK_DEPTH",
+"label": "Deployment stuck depth",
+"top": "Game setup",
+"folder": "Deployment",
+"kind": "int",
+"default": 3,
+"short": "Daniel's \"I can't enter / stuck terrain\" override: when no hex within DEPLOYMENT_DEPTH lets this mech enter AND still reach the far side of the map (by walking or jumping - \"stuck\" is no path to th...",
+"text": "Daniel's \"I can't enter / stuck terrain\" override: when no hex within DEPLOYMENT_DEPTH lets this mech enter AND still reach the far side of the map (by walking or jumping - \"stuck\" is no path to the other side for this unit), it may start this many hexes in instead. INTEGRATION__deployment.",
+"active": true
+},
+{
+"key": "HOME_EDGE_CHOICE",
+"label": "Home edge choice",
+"top": "Game setup",
+"folder": "Deployment",
+"kind": "text",
+"default": "random",
+"short": "Which edge the deployment-roll loser picks: \"random\", or \"N\"/\"E\"/\"S\"/\"W\".",
+"text": "Which edge the deployment-roll loser picks: \"random\", or \"N\"/\"E\"/\"S\"/\"W\".",
+"active": true,
+"choices": [
+[
+"random",
+"Random"
+],
+[
+"N",
+"North"
+],
+[
+"E",
+"East"
+],
+[
+"S",
+"South"
+],
+[
+"W",
+"West"
+]
+]
+},
+{
+"key": "DOMINO_DODGE",
+"label": "Domino dodge",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": false,
+"short": "A 'Mech that passes its domino-effect PSR may step one hex forward or back out of the way instead of being pushed on (Core p.114).",
+"text": "A 'Mech that passes its domino-effect PSR may step one hex forward or back out of the way instead of being pushed on (Core p.114). MegaMek's bots never do (\"TODO: Bots should figure out how to step out\", BotClient) - so neither does this one. True: it steps aside whenever a legal hex is open (forward first).",
+"active": true
+},
+{
+"key": "FIGHT_TO_THE_DEATH",
+"label": "Fight to the death",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": false,
+"short": "Fight to the death (Daniel, 2026-10-20).",
+"text": "Fight to the death (Daniel, 2026-10-20). False (default, Daniel's rule - kept 2026-10-21: \"fight to the death is set to off because it saves time when the situation is hopeless\"): the fight is over when a mech is rendered immobile for good - a destroyed gyro or both legs destroyed counts as destroyed. True (the rules as written): a destroyed gyro means a fall and no standing up (p.98) but the mech fights on from the ground; both legs destroyed makes it immobile (pp.49, 90) and it fights on propped up (p.67); a mech is destroyed when immobile with no ranged weapons left (p.99). (Crippled / forced withdrawal: a later option.)",
+"active": true
+},
+{
+"key": "FLOATING_CRITICALS",
+"label": "Floating criticals",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": true,
+"short": "Floating Criticals (Core p.95, optional): a Hit Location roll of 2 re-rolls where the shot lands and the critical-hit chance goes there.",
+"text": "Floating Criticals (Core p.95, optional): a Hit Location roll of 2 re-rolls where the shot lands and the critical-hit chance goes there. False = the standard Through-Armor Critical (p.91): the damage stays on the torso the 2 hit, plus one extra critical-hit check there.",
+"active": true
+},
+{
+"key": "NARC_HOMING_FOR_FORCE",
+"label": "Narc homing for force",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": true,
+"short": "Narc homing ammo for the force (Daniel, 2026-11-20; Rust engine only, the Python ignores it): \"if a team has Narc or iNarc with homing beacon ammo on its side, all standard LRM and SRM ammo in thei...",
+"text": "Narc homing ammo for the force (Daniel, 2026-11-20; Rust engine only, the Python ignores it): \"if a team has Narc or iNarc with homing beacon ammo on its side, all standard LRM and SRM ammo in their force is replaced with Narc homing ammo.\" True: when the battle starts, every standard LRM / SRM bin of such a team fires Narc-capable missiles (Core pp.188, 193). False: rules as written, each bin as the unit file says. A scenario without the setting plays False. False HERE on purpose: every setting of this file goes into the Python's fixtures, and the frozen Python never applies the rule; the Rust engine's own default (engine/defaults/config.json, the Combat Lab and btsim) is True.",
+"active": true
+},
+{
+"key": "PASSIVE_BUILDINGS",
+"label": "Passive buildings",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": true,
+"short": "Passive buildings (Daniel, 2026-10-21: \"treat buildings as passive terrain.",
+"text": "Passive buildings (Daniel, 2026-10-21: \"treat buildings as passive terrain. Blocks LOS. Can't be entered. Can be jumped onto\"). True: a building hex is a block as tall as its roof - it blocks LOS like a hill (p.135), ground movement can't enter it, a 'Mech can jump onto the roof (p.50) and walk roof to roof (same level or one lower) but not off a roof (p.134); nothing damages it. False: the full building rules (forced entry, moving inside, damage, collapse - Core pp.130-136) - not built yet, so a map with buildings refuses to load.",
+"active": true,
+"locked": "The full building rules (entering, damage, collapse; Core pp.130-136) aren't built yet, so buildings are always passive terrain."
+},
+{
+"key": "VERBOSE",
+"label": "Verbose",
+"top": "Game setup",
+"folder": "Technical and debugging",
+"kind": "bool",
+"default": true,
+"short": "",
+"text": "",
+"active": true
+},
+{
+"key": "PRINCESS_BEHAVIOR",
+"label": "Princess behavior",
+"top": "Bot features",
+"folder": "Princess",
+"kind": "json",
+"default": {
+"fall_shame": 5,
+"bravery": 5,
+"hyper_aggression": 5,
+"self_preservation": 5,
+"mutual_support": 5,
+"anti_crowding": 0,
+"facing_enemies": 4
+},
+"short": "Princess's behavior sliders (MegaMek BehaviorSettings, each 0-10); 5 is MegaMek's default behavior.",
+"text": "Princess's behavior sliders (MegaMek BehaviorSettings, each 0-10); 5 is MegaMek's default behavior.",
+"active": true
+}
+]

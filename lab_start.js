@@ -1,0 +1,181 @@
+// COMBAT LAB page, part 7 of 7: start-up, resume, Get Results, Watch replay. The parts: see the top of lab.js.
+// ---------------------------------------------------------------- start
+// AN ABANDONED GAME COMES BACK BY ITSELF (Daniel, 2026-12-02: "an open game that was abandoned should be returned to automatically"): a visit
+// that starts with a game kept in this browser (localStorage "bm_save"; the play page drops it when the game ends) goes straight back into it.
+// Only the FIRST page of a visit does so (sessionStorage): leaving the game for the Lab on purpose does not send the player back again, and
+// "Resume game" in the Menu is still there. A link with a query (?join=, ?replay=1) and the demo are left alone. The flag is written by the
+// play page when it opens (play.js), not here: a first visit on a host that has to install its service worker reloads this page once
+// (coi.js), and that reload must still find the game.
+function autoResume() {
+  try {
+    const seen = sessionStorage.getItem("lab-seen");
+    if (!seen && !DEMO && !location.search && savedGame()) { location.replace("play.html?resume=1&back=1"); return true; }
+    sessionStorage.setItem("lab-seen", "1");
+  } catch (e) { /* storage off: no automatic resume */ }
+  return false;
+}
+async function start() {
+  if (autoResume()) return;
+  try {
+    lab.info = await api("info");
+  } catch (e) {
+    $("banner").hidden = false;
+    $("banner").textContent = "Combat Lab's program is not running: start CombatLab, then reload this page.";
+    return;
+  }
+  if (lab.info.missing_data) {
+    $("banner").hidden = false;
+    $("banner").innerHTML = `<b>No units or boards found.</b> Combat Lab comes in two parts: unzip the data part into the same folder as CombatLab.exe (the folder <code>data</code> must sit beside it), then close the black window and start CombatLab again.`;
+  }
+  if (DEMO) {
+    $("mode").textContent = "DEMO";
+    $("banner").hidden = false;
+    $("banner").innerHTML = `<span>${DEMO.banner}</span><button class="btn small" id="banner-x">Hide</button>`;
+    $("banner-x").addEventListener("click", () => { $("banner").hidden = true; });
+  } else {
+    // ALPHA: unfinished software (Daniel, 2026-11-14: "the program should probably be considered as Alpha status")
+    $("mode").textContent = "ALPHA";
+    if ($("banner").hidden) {
+      $("banner").hidden = false;
+      $("banner").innerHTML = `<span><b>Alpha:</b> unfinished, expect bugs.</span><button class="btn small" id="banner-x">Hide</button>`;
+      $("banner-x").addEventListener("click", () => { $("banner").hidden = true; });
+    }
+  }
+  setStatus("Loading the unit and board lists...");
+  const [u, b] = await Promise.all([api("list_units"), api("list_boards")]);
+  lab.units = u.units; lab.boards = b.boards;
+  lab.units.forEach((x) => { if (!x.name.trim()) x.name = x.id.replace(/\.mtf$/i, ""); lab.byId.set(x.id, x); });   // a unit file with no chassis/model line shows its file name
+  lab.boards.forEach((x) => lab.boardById.set(x.id, x));
+  const sizes = [...new Set(lab.boards.map((x) => `${x.width}x${x.height}`))].sort((p, q) => parseInt(p) - parseInt(q) || p.localeCompare(q, undefined, { numeric: true }));
+  $("board-size").innerHTML = `<option value="">Any</option>` + sizes.map((s) => `<option>${s}</option>`).join("");
+  restore();
+  drawTeams();
+  drawZones();
+  drawBoards();
+  wireBrowserWindow();
+  await initBrowser();
+  await loadOptions();
+  pickedChanged();
+  setStatus("Ready", `${lab.units.length} units, ${lab.boards.length} boards, ${lab.info.cores} cores`);
+
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => show(t.dataset.page)));
+  $("team-count").addEventListener("change", (e) => setTeamCount(+e.target.value));
+  ["battles", "seed", "threads", "max-turns"].forEach((id) => $(id).addEventListener("change", save));
+  $("estimate-btn").addEventListener("click", estimate);
+  wireCommit();
+  $("team-prev").addEventListener("click", () => selectTeam(lab.cur - 1));
+  $("team-next").addEventListener("click", () => (lab.cur >= lab.teams.length - 1 ? addTeam() : selectTeam(lab.cur + 1)));
+  $("picker-close").addEventListener("click", closePicker);
+  $("runs-btn").addEventListener("click", () => { const p = $("runs-pop"); p.hidden = !p.hidden; if (!p.hidden) $("battles").focus(); });
+  $("battles").addEventListener("input", drawCommit);
+  // Host / Join: the first press opens the name box (the online module needs a name); after that it does what it always did
+  $("online-btn").addEventListener("click", (e) => { const box = $("online-box"); if (!box.classList.contains("open") && !$("user-name").value.trim()) { e.stopImmediatePropagation(); box.classList.add("open"); $("user-name").focus(); } }, true);
+  // the menu
+  const setMenu = (open) => {
+    $("menu").hidden = !open; $("menu-btn").setAttribute("aria-expanded", String(open));
+    if (open) { const r = $("menu-btn").getBoundingClientRect(); $("menu").style.left = `${Math.max(4, Math.min(r.left, innerWidth - $("menu").offsetWidth - 4))}px`; $("menu").style.top = `${r.bottom + 4}px`; }
+  };
+  $("menu-btn").addEventListener("click", (e) => { e.stopPropagation(); setMenu($("menu").hidden); });
+  $("menu").addEventListener("click", (e) => { if (e.target.closest(".mi")) setMenu(false); });
+  document.addEventListener("click", (e) => { if (!$("menu").hidden && !e.target.closest("#menu, #menu-btn")) setMenu(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closePicker(); } });
+  // the phone's map preview: the Chosen board panel as a sheet under the tabs
+  const peek = (open) => { const c = $("chosen-box"); c.classList.toggle("open", open); if (open) { c.style.top = `${$("page-map").getBoundingClientRect().top}px`; drawPreview(); } };
+  $("ready-btn").addEventListener("click", () => { if ($("ready-btn").dataset.mode === "peek") peek(true); });
+  window.addEventListener("resize", drawSpare);
+  $("map-peek-close").addEventListener("click", () => peek(false));
+  $("viewer-close").addEventListener("click", () => { $("page-replay").hidden = true; });
+  $("resume-btn").addEventListener("click", resumeGame);
+  $("open-game-btn").addEventListener("click", () => $("open-game-file").click());
+  $("open-game-file").addEventListener("change", (e) => { if (e.target.files[0]) openGameFile(e.target.files[0]); e.target.value = ""; });
+  refreshResume(); addEventListener("focus", refreshResume); addEventListener("storage", refreshResume);
+  $("opt-search").addEventListener("input", filterOptions);
+  document.querySelectorAll(".subtab").forEach((b) => b.addEventListener("click", () => showOptionPane(b.dataset.pane)));
+  $("opt-reset-all").addEventListener("click", () => { lab.options = {}; save(); drawOptions(); });
+  $("about-btn").addEventListener("click", () => { $("about").hidden = false; });
+  $("about-close").addEventListener("click", () => { $("about").hidden = true; });
+  $("report-btn").addEventListener("click", openReport);
+  $("log-btn").addEventListener("click", () => { $("menu").hidden = true; window.LOG.download(); });
+  $("log-copy-btn").addEventListener("click", async () => { $("menu").hidden = true; setStatus((await window.LOG.copy()) ? "Diagnostic log copied: paste it into a message" : "Could not copy: use Diagnostic log: download"); });
+  $("report-close").addEventListener("click", () => { $("report").hidden = true; });
+  // Cancel run (Daniel, 2026-11-17): beside the progress bar and beside the battle counter in the status bar
+  const cancelRun = async () => { if (!lab.run) return; setStatus("Cancelling..."); await api("cancel", { run: lab.run }); };
+  $("cancel-btn").addEventListener("click", cancelRun);
+  $("cancel-btn-2").addEventListener("click", cancelRun);
+  // Full power: every core; the threads box does not apply while it is on
+  const fullPower = () => { $("threads").disabled = $("full-power").checked; $("full-power-warn").classList.toggle("on", $("full-power").checked); };
+  $("full-power").addEventListener("change", () => { fullPower(); save(); });
+  fullPower();
+  $("board-search").addEventListener("input", drawBoards);
+  $("board-size").addEventListener("change", drawBoards);
+  $("board-random").addEventListener("click", randomMap);
+  $("map-one").addEventListener("change", () => { lab.peek = null; lab.map.mode = "one"; save(); drawBoards(); });
+  $("map-stitch").addEventListener("change", () => { lab.peek = null; lab.map.mode = "stitch"; save(); drawBoards(); });
+  $("map-playlist").addEventListener("change", () => { lab.peek = null; lab.map.mode = "playlist"; save(); drawBoards(); });
+  $("playlist-order").addEventListener("change", (e) => { lab.map.order = e.target.value; save(); drawBoards(); });
+  $("playlist-clear").addEventListener("click", () => { lab.map.playlist = []; save(); drawBoards(); });
+  $("zone-mode").addEventListener("change", (e) => { lab.deploy.mode = e.target.value; drawZones(); });
+  $("zone-opposite").addEventListener("change", (e) => { lab.deploy.opposite = e.target.checked; zonesChanged(); });
+  $("stitch-cols").addEventListener("change", resizeStitch);
+  $("stitch-rows").addEventListener("change", resizeStitch);
+  $("f-add-unit").addEventListener("click", () => addUnitCondition());
+  $("save-run").addEventListener("click", async () => {
+    const file = await api("save_run", { run: lab.run });
+    if (file.error) { setStatus(file.error); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
+    a.download = `combatlab-run-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json.txt`;   // .txt: GitHub issues accept it, and not .json
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    setStatus(`Saved ${file.lines.length} battles, ${file.crashed.length} crashes`);
+  });
+  $("open-run").addEventListener("click", () => $("open-run-input").click());
+  $("open-run-input").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    let file; try { file = JSON.parse(await f.text()); } catch (x) { setStatus("That is not a run file"); return; }
+    const r = await api("load_run", { file });
+    if (r.error) { setStatus(r.error); return; }
+    lab.run = r.run; lab.runSetup = r.setup; lab.filter = {};
+    $("results-empty").hidden = true; $("results").hidden = false;
+    if (confirm("Also put this run's setup (teams, map, zones, options) into the Units, Map and Options pages?")) applySetup(r.setup);
+    show("results"); drawResults(); setStatus(`Opened ${f.name}`);
+    e.target.value = "";
+  });
+  $("unit-stats-box").addEventListener("toggle", () => { if ($("unit-stats-box").open) loadUnitStats(); });
+  $("f-apply").addEventListener("click", () => { lab.filter = readFilter(); drawResults(); });
+  $("f-clear").addEventListener("click", () => {
+    ["f-winner", "f-capped", "f-tmin", "f-tmax"].forEach((id) => { $(id).value = ""; });
+    $("f-units").innerHTML = ""; lab.filter = {}; drawResults();
+  });
+  $("replay-seed-btn").addEventListener("click", () => {
+    const seed = $("replay-seed").value.trim();
+    if (/^\d+$/.test(seed)) openReplay({ seed }); else setStatus("A seed is a whole number");
+  });
+  if (DEMO && DEMO.autorun) runBatch();
+  openPlayedGame();
+  openStoredReplay();
+}
+
+// GET RESULTS (bug B21, Daniel 2026-11-22: when the battle is over the commit button becomes "Get Results", which switches to the results
+// tab with all the battle statistics): the play page leaves the finished game here as a one-battle run file; it opens like a saved run.
+async function openPlayedGame() {
+  let file = null;
+  try { file = JSON.parse(localStorage.getItem("bm_play_result") || "null"); localStorage.removeItem("bm_play_result"); } catch (e) { file = null; }
+  if (!file) return;
+  const r = await api("load_run", { file });
+  if (r.error) { setStatus("The played game could not be opened: " + r.error); return; }
+  lab.run = r.run; lab.runSetup = r.setup; lab.filter = {};
+  $("results-empty").hidden = true; $("results").hidden = false;
+  lab.playedReplay = file.replay ? { record: file.replay, orders: file.played_orders || null, setup: file.played_setup || null } : null;
+  show("results"); drawResults(); setStatus("Your played game: its results (Replay shows your own moves)");
+}
+// WATCH REPLAY from the play page: the Replay tab, with the record the play page left in localStorage "bm_replay"
+function openStoredReplay() {
+  if (!/[?&]replay=1/.test(location.search)) return;
+  let meta = null; try { meta = JSON.parse(localStorage.getItem("bm_replay") || "null"); } catch (e) { meta = null; }
+  if (!meta || !meta.record) return;
+  show("replay"); $("replay-what").textContent = "Your played game";
+  const frame = $("replay-frame"); frame.removeAttribute("srcdoc"); frame.src = `play.html?replay=1&t=${Date.now()}`;
+  history.replaceState(null, "", location.pathname);
+}
+
+start();

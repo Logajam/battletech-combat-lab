@@ -1,0 +1,157 @@
+"use strict";
+// BATTLEROM play page. Talks to the Combat Lab server: play_poll / play_answer / play_query (engine/core/src/play_session.rs).
+// One question at a time: the engine waits. This page shows what it asks (move order, stand up, MASC, move, spot, TAG, target,
+// weapons, physical attack, End Phase switches) and sends the answer; while a question waits it can also ask the engine for
+// a route, re-price a weapon after a mode / ammunition change, and set equipment switches.
+// THIS PAGE'S CODE IS IN 6 FILES, loaded in this order by the page (house cleaning, 2026-12-03; plain scripts sharing one
+// global scope, exactly as the one file did): play.js (start, saved game, time travel, online), play_map.js (geometry, the map, units on the map), play_panels.js (the overlay UI: panels, placard, attack boxes, inspector, pages), play_questions.js (the questions: movement, fire, end phase), play_controls.js (unit pages, the press system, keys, confirmations), play_report.js (the end, menu, report, tabletop view).
+const $ = (id) => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+let GAME = +qs.get("game");
+let COLOURS = {};
+try { COLOURS = JSON.parse(qs.get("colours") || "{}"); } catch (e) { /* default colours */ }
+const R = MapView.R, SQ3 = Math.sqrt(3);
+const NS = "http://www.w3.org/2000/svg";
+const DIR = { N: [0, -1], NE: [SQ3 / 2, -0.5], SE: [SQ3 / 2, 0.5], S: [0, 1], SW: [-SQ3 / 2, 0.5], NW: [-SQ3 / 2, -0.5] };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const LOCAB = { "Head": "H", "Center Torso": "CT", "Left Torso": "LT", "Right Torso": "RT", "Left Arm": "LA", "Right Arm": "RA", "Left Leg": "LL", "Right Leg": "RL" };
+
+// ---------------------------------------------------------------- looks (remembered on this device)
+const LOOKS = { slhisd: "SL-HIS Dark", slhis: "SL-HIS Light", w95: "Windows 95", modern: "Modern" };
+const pref = (k, d) => { try { const v = localStorage.getItem("bm_" + k); return v == null ? d : v; } catch (e) { return d; } };
+const setPref = (k, v) => { try { localStorage.setItem("bm_" + k, v); } catch (e) { /* storage off */ } };
+const O = { look: pref("look", "slhisd"), cvd: pref("cvd", "0") === "1", rings: pref("rings", "1") === "1", labels: pref("labels", "1") === "1", dice: pref("dice", "1") === "1", atk: pref("atk", "1") === "1" };
+// movement colours follow MegaMek's (walk cyan, run yellow, jump red, MASC orange: verified 2026-12-02 against MegaMek GUIPreferences); the colour-blind set
+// (Okabe-Ito) also gives each mode its own line pattern
+// hexes that need MASC / a supercharger: MegaMek's own MASC colour (GUIPreferences BOARD_MOVE_MASC_COLOR, rgb 248,140,0); colour-blind palette: orange of the Okabe-Ito set
+const boostCol = () => (O.cvd ? "#E69F00" : "#f88c00");
+const modeCol = (m) => (O.cvd ? { Walk: "#56B4E9", Run: "#F0E442", Jump: "#CC79A7" } : { Walk: "#00e5ff", Run: "#ffd400", Jump: "#ff0000" })[m] || "#99a";
+const modeDash = (m, s = 1) => (O.cvd ? { Walk: "", Run: `${7 * s} ${4 * s}`, Jump: `${2 * s} ${4 * s}` }[m] || "" : "");
+const BAND = () => (O.cvd ? { short: "#56B4E9", medium: "#F0E442", long: "#CC79A7" } : { short: "#6fbf86", medium: "#dba94a", long: "#e07468" });
+
+const S = { way: [], backOn: false, backs: [], wrIdx: null, wlist: {}, seq: 0, req: null, board: null, units: [], max: {}, maxLoc: {}, critNames: {}, sel: null, dest: null, facing: null, mode: null, view: null, log: [], over: false,
+  decl: null, path: null, attackSel: null, pending: false, myTeam: null, standOn: false, aim: null, phys: null, lastFocus: null };
+const svg = $("map");
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+// THE SAVED GAME (P15, INTEGRATION__ORDER_FORMAT.md): this page writes down, in order, every question it is shown (kind, unit) and every answer or
+// query it sends, exactly as the engine's RecordingLink does. That list is the save: played back, the engine reaches the same point; from there
+// the person goes on. It is kept in this browser (localStorage "bm_save") after every answer and when the page is hidden or closed, and can be
+// written to a file (Menu: Save game to a file) and opened again from the Lab.
+const SAVE_KEY = "bm_save";
+try { sessionStorage.setItem("lab-seen", "1"); } catch (e) { /* storage off */ }   // coming back to the Lab from here is not a fresh visit: no automatic resume (lab.js autoResume)
+const phaseKey_ = (k) => (["target", "declaration", "spot", "tag", "fire_order"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move");
+const SAVE = { events: [], seed: null, setup: null, human: [], marks: [], parent: null, child: null };
+function saveFile(whenOver) {
+  if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver)) return null;
+  return { combatlab_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0 } } : {}), marks: SAVE.marks, parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
+           orders: { order_format: 1, engine: "browser", seed: String(SAVE.seed), human: SAVE.human, events: SAVE.events } };
+}
+function saveNow() {
+  if (SAVE.frozen || SAVE.candidate) return;   // a candidate timeline (REC layer: Meddle here) is not kept until its first answer is held   // leaving for another timeline: the page's pagehide must not write this game over the one just stored
+  const f = saveFile(); if (!f) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(f)); } catch (e) { /* storage full or off: the game goes on, unsaved */ }
+}
+function saveSoon() { if (ONL) { saveNow(); return; } clearTimeout(saveSoon.t); saveSoon.t = setTimeout(saveNow, 250); }   // an online game saves at once: a returning page resumes from it
+function dropSave() { clearTimeout(saveSoon.t); if (SAVE.candidate) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* storage off */ } }
+addEventListener("pagehide", saveNow);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveNow(); });
+// TIME TRAVEL (P4, P15 step 3; Daniel: "Time to start on the ability to meddle"): the REC button lists every question of this game, newest first; "Go back here" makes a
+// NEW TIMELINE: the list cut just before that question, a fresh dice seed written into it ({"reseed": n}, Daniel 2026-11-19: a branch gets its own seed, recorded),
+// and the game resumed from there, so the same question is asked again and you can answer it differently. The game you leave is kept as the branch's
+// "parent": Menu > "Back to the earlier timeline" returns to it (where it stood when you left).
+function timeTravelCard() {
+  if (!SAVE.setup) { toast("Time travel needs a game started from this browser's Lab."); return; }
+  const rows = SAVE.marks.filter((m) => m.at < SAVE.events.length).slice().reverse().map((m) => `<div class="row"><span class="msg">${esc(m.label)}</span> <button class="sm" data-act="branch" data-at="${m.at}">Go back here</button></div>`).join("");
+  showCard(`<b>Time travel</b><div class="msg">Pick a question to answer again. The game from there on is a new timeline with new dice; this one is kept (Menu: Back to the earlier timeline).${SAVE.parent ? " This game is already a branch." : ""}</div><div style="max-height:46vh;overflow:auto">${rows || '<div class="msg">No questions recorded yet.</div>'}</div>`);
+}
+function branchFrom(at) {
+  const f = saveFile(true); if (!f) return;
+  const mark = SAVE.marks.find((m) => m.at === at); if (!mark) return;
+  const seed = Math.floor(Math.random() * 0xFFFFFFFE) + 1;
+  const ev = SAVE.events.slice(0, at); ev.push({ reseed: String(seed) });
+  const branch = { ...f, parent: f, marks: SAVE.marks.filter((m) => m.at < at), title: f.title + " (branch)", orders: { ...f.orders, events: ev }, branched_at: mark.label, reseed: String(seed) };
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(branch)); } catch (e) { toast("This browser will not keep the new timeline (storage is full or off): save the game to a file first."); return; }
+  SAVE.frozen = true;   // after the write: the page's pagehide must not store this game over the new timeline
+  location.href = "play.html?resume=1";
+}
+function backToParent() {
+  if (!SAVE.parent) return;
+  saveNow();
+  // the timeline left behind stays with the earlier one, so "On to the later timeline" can come back to it
+  const later = { ...saveFile(true), parent: null }, earlier = { ...SAVE.parent, child: later };   // no cycles: each file carries the other once
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(earlier)); } catch (e) { toast("This browser will not keep the earlier timeline."); return; }
+  SAVE.frozen = true;
+  location.href = "play.html?resume=1";
+}
+function forwardToChild() {
+  if (!SAVE.child) return;
+  saveNow();
+  const earlier = { ...saveFile(true), child: null }, later = { ...SAVE.child, parent: earlier };
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(later)); } catch (e) { toast("This browser will not keep the later timeline."); return; }
+  SAVE.frozen = true;
+  location.href = "play.html?resume=1";
+}
+function saveToFile() {
+  saveNow(); const f = saveFile(); if (!f) { toast("Nothing to save yet."); return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: "application/json" }));
+  a.download = `${(f.title || "game").replace(/[^A-Za-z0-9_.-]+/g, "_")}_turn_save.combatlab-game.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+// ONLINE PLAY (P6, Daniel 2026-12-01): this page was opened by the Lab's lobby (lab_online.js) with ?online=1; the Lab page keeps the connection
+// (window.opener.__online.peer, an OnlinePeer from online.js). Both machines play the WHOLE battle (both teams are Human on both) and trade only the
+// answers: my answers and my state-changing queries go to the other machine (`sendGame`), and a question about THEIR team waits for their answers
+// (`remoteWait`). The engine is deterministic, so the two battles stay the same (engine/core/src/seat_link.rs tests that idea).
+// An online game runs in a FRAME over the lobby page (lab_online.js `openGame`), so the page that holds the connection is always the one on screen:
+// OWNER is that page (`window.parent`); an older way, a page opened as a new tab, is still read (`window.opener`).
+const FRAMED = window.parent !== window;
+const OWNER = FRAMED ? window.parent : window.opener;
+const ONL = (() => { try { return new URLSearchParams(location.search).get("online") && OWNER && OWNER.__online && OWNER.__online.peer ? OWNER.__online : null; } catch (e) { return null; } })();
+// Leaving for the Lab. In a frame the Lab is the page underneath: `how` is "close" (take the frame away), "hide" (the game goes on behind the lobby)
+// or "tab" (hand a page of the Lab, a replay or results, to a NEW tab: this page navigating itself would put a second Lab inside the frame, and
+// reloading the Lab underneath would drop the connection). Not in a frame: the page goes there itself, as before.
+function toLab(url, how) {
+  if (!FRAMED) { location.href = url; return; }
+  if (how === "tab") { window.open(url, "_blank"); return; }
+  try { how === "hide" ? OWNER.hideGameFrame() : OWNER.closeGameFrame(); } catch (e) { location.href = url; }
+}
+let REMOTE_APPLY = false;   // true while the other player's answers are being put into this machine's battle: they are not sent back
+// Online, my queries and my answer go through ONE line: each is given to the engine only when the one before has finished, and each is sent to the
+// other machine only if the engine took it, in that order. (The browser engine refuses a query while another is being answered, so two quick taps
+// used to run on the other machine but not on this one: the two battles then differed.)
+let ENGINE_LINE = Promise.resolve();
+// QUERIES ONE AT A TIME OFFLINE TOO (2026-12-03): the engine answers one query at a time and refuses another that comes while it works ("no
+// question is waiting"). Since a query can now change the battle (the spotting action), a query sent while a preview was still being worked
+// out was refused at random; the look-ups of the game now wait their turn on their own line (answers go as before).
+let QUERY_LINE = Promise.resolve();
+function api(name, body) {
+  if (ONL && !REMOTE_APPLY && (name === "play_answer" || (name === "play_query" && !(body.query && body.query.q === "history")))) {
+    const run = async () => {
+      const r = await api1(name, body);
+      if (!(r && r.error)) ONL.peer.sendGame(name === "play_answer" ? { a: body.answer } : { q: body.query });
+      return r;
+    };
+    const p = ENGINE_LINE.then(run, run);
+    ENGINE_LINE = p.catch(() => {});
+    return p;
+  }
+  if (name === "play_query" && !(body.query && body.query.q === "history")) {
+    const run = () => api1(name, body), p = QUERY_LINE.then(run, run);
+    QUERY_LINE = p.catch(() => {});
+    return p;
+  }
+  return api1(name, body);
+}
+async function api1(name, body) {
+  if (name === "play_query" && SAVE.setup && !(body.query && body.query.q === "history")) { SAVE.events.push({ query: body.query }); }   // the REC layer's look at the record is not part of the game
+  // THIS player's answer is written to the save HERE, when the engine is actually asked, not when the button was pressed: in an online game the call
+  // waits in a queue behind the look-ups made just before it, and the save must list them in the order the engine took them (the engine refuses a
+  // save that is out of step; found by the online return check, 2026-12-02)
+  const own = name === "play_answer" && SAVE.setup && !REMOTE_APPLY;
+  if (own) SAVE.events.push({ answer: body.answer });
+  const r = window.LAB_WASM ? await window.LAB_WASM.api(name, { game: GAME, ...body })   // the browser build (engine/wasm): this page plays the battle
+    : await (await fetch("api/" + name, { method: "POST", body: JSON.stringify({ game: GAME, ...body }) })).json();
+  if (own && r && r.error) SAVE.events.pop();
+  return r;
+}
+// at the fire-order screen the engine answers fire queries for the unit NAMED in them: default to the unit on screen
+const query = (q) => api("play_query", { query: S.req && S.req.fo && q.unit == null && ["spotters", "spot"].includes(q.q) ? { ...q, unit: S.req.unit } : q });

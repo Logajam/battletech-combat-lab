@@ -1,0 +1,288 @@
+"use strict";
+// BATTLEROM play page, part 6 of 6: the end, menu, report, tabletop view. The parts: see the top of play.js.
+// ---------------------------------------------------------------- the end, the menu, the look
+function finish(end) {
+  if (ONL) { try { ONL.gameOver(); } catch (e) { /* the Lab tab is gone */ } }
+  S.over = true; S.units = end.units; if (end.effects) { S.effects = end.effects; MV.setEffects(end.effects); } S.req = null; S.decl = null;
+  if (end.log) feedLog(end.log);
+  releaseLog("over");
+  setPhase("Battle over");
+  // GET RESULTS (bug B21): opens the Lab's Results tab with this battle's statistics
+  S.end = end; dropSave();
+  redraw();
+  if (typeof TT !== "undefined") setTimeout(() => TT.candidateOver(), 0);
+  ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns. ${end.decisions} decisions recorded.</div><div class="row"><button class="go" data-act="get-results">Get Results</button>${end.replay_html ? '<button class="go" data-act="watch-replay">Watch replay</button>' : ""}<button data-act="rec">Go back in time</button><button data-act="report">Show the report</button><button data-act="lab">Back to the Lab</button></div>`);
+}
+// WATCH REPLAY (Daniel, 2026-11-27, P15 step 1): the game just played, in the Lab's replay viewer. The engine recorded it as it was
+// played (play_session.rs, "replay_html"), YOUR moves included; the viewer page is shown over the game in a frame, with a way back.
+function watchReplay() {
+  const end = S.end; if (!end || !end.replay) return;
+  // the Lab's Replay tab shows it (play.html?replay=1 inside it): the record of THIS game, your moves included, with the setup and the order list so
+  // that "Play from here" can start a game from any action
+  try { localStorage.setItem("bm_replay", JSON.stringify({ record: end.replay, setup: S.setup || null, orders: end.orders || null, seed: end.seed })); }
+  catch (e) { showCard('<b>Watch replay</b><div class="msg">This browser will not hand the replay over (storage is full or off).</div>'); return; }
+  toLab("index.html?replay=1", "tab");
+}
+// the finished game as a one-battle run file for the Lab (lab.js openPlayedGame); the setup is the one the Lab handed over
+function getResults() {
+  const end = S.end; if (!end || !end.line) return;
+  let setup = S.setup || null; if (!setup) try { setup = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); } catch (e) { setup = null; }
+  if (!setup) { showCard('<b>Get Results</b><div class="msg">This game was not started from this browser\'s Lab, so its setup is not here to open the results with.</div>'); return; }
+  // a run's setup names bots only: the person's team is filed under the default bot (the statistics come from the battle line; a replay
+  // opened from the Results tab would be the bots' battle, not this game: recording the person's game is the saved-game work, P2 / P11)
+  const teams = (setup.teams || []).map((t) => (t.bot === "human" ? { ...t, bot: "gladiator" } : t));
+  const file = { replay: end.replay, played_orders: end.orders, played_setup: setup, combatlab_run: 1, played: true, setup: { ...setup, teams, battles: 1, seed: +end.seed || setup.seed || 1 }, lines: [end.line], crashed: [], seconds: 0, unit_files: {} };
+  // the replay record rides along so the Replay tab can show YOUR moves; a very long game may not fit in the browser's storage: then the results go without it
+  try { localStorage.setItem("bm_play_result", JSON.stringify(file)); } catch (e0) { try { localStorage.setItem("bm_play_result", JSON.stringify({ ...file, replay: null, played_orders: null, played_setup: null })); } catch (e) { showCard('<b>Get Results</b><div class="msg">This browser will not let the page hand the results over (storage is off).</div>'); return; } }
+  toLab("index.html", "tab");
+}
+// ---------------------------------------------------------------- the report (Daniel, 2026-11-22)
+// It must not give anything away early: bot reasoning is never shown; a movement line appears once that unit has moved; everything about the
+// firing, physical and heat phases waits until that phase is over (the first question of a later phase). The report is a pop-up over every
+// screen and button until it is closed; after the firing phase a combat report opens by itself.
+// "tag" (bug B16, Daniel 2026-11-22: "since TAG is used in its own sub phase it would be reported before the ranged attack phase
+// begins"): a TAG attack is resolved before any weapon is declared (Core p.200), so its lines are shown as soon as they come.
+const SEC = { move: 0, ranged: 1, phys: 2, heat: 3, tag: -1 };
+const GROUP = { deploy: 0, move_order: 0, movement: 0, stand_up: 0, boost: 0, jump_boost: 0, spot: 1, tag: 1, fire_order: 1, target: 1, declaration: 1, physical: 2, end_phase: 3, over: 9 };
+S.queue = []; S.shown = []; S.fresh = []; S.lastSec = "move";
+function secOf(l) {
+  if (/\[Movement select\]|Firing order/.test(l)) return "hide";
+  if (/\[Movement\]|=== TURN|Initiative|Deployment/.test(l)) return "move";
+  if (/\[Physical\]/.test(l)) return "phys";
+  if (/\[Heat\]|-- end of turn/.test(l)) return "heat";
+  if (/\[TAG\]/.test(l)) return "tag";
+  if (/\[Resolve\]/.test(l)) return "ranged";
+  if (/\[Ranged\]|\[Spot|\[Fire\]|\bAMS\b/i.test(l)) return "ranged";
+  return S.lastSec;                                         // an indented result line belongs to the line above it
+}
+function feedLog(lines) { for (const l of lines) { S.log.push(l); const s = secOf(l); if (s !== "hide") { S.lastSec = s; S.queue.push({ l, s }); } } }
+function releaseLog(kind) {
+  const g = GROUP[kind] ?? 0; let fired = false, any = false;
+  while (S.queue.length) {
+    const q = S.queue[0], o = SEC[q.s];
+    if (o !== 0 && g === o) break;                        // that phase is still going on: hold it (and everything after it)
+    S.queue.shift(); S.shown.push(q.l); any = true;
+    if (q.s === "ranged" || q.s === "phys" || q.s === "tag") { S.fresh.push(q.l); fired = true; }
+    // MOVEMENT-PHASE EVENTS (Daniel, 2026-11-29, P18 item 15: "Daniel is falling and cannot see why"): a fall or damage in the movement phase is
+    // when the player can still rethink the rest of their MP, so it raises the pop-up with the lines that led up to it (the piloting roll, the cause)
+    if (q.s === "move") {
+      if (/^\s*=== TURN|^\s*Initiative/.test(q.l)) S.mvBuf = [];
+      (S.mvBuf = S.mvBuf || []).push(q.l);
+      if (/fell at|Failed - falls|automatic fall|armor pts destroyed|damage applied to structure|falls\b/i.test(q.l)) { S.fresh.push(...S.mvBuf); S.mvBuf = []; fired = true; }
+      else if (/\[Movement\] .+?: \S+ \S+ -> \S+ \S+, (Run|Walk|Jump|Stand Still)/.test(q.l)) S.mvBuf = [];
+    }
+  }
+  if (any) renderReport();
+  if (fired) openReport(true);
+}
+const esc2 = (s) => esc(s).replace(/AMM/g, "attacker movement").replace(/TMM/g, "target movement").replace(/LOS/g, "line of sight");
+const RAN = { Run: "ran", Walk: "walked", Jump: "jumped", "Stand Still": "stood still" };
+function fmtLine(l) {
+  let m;
+  if ((m = /\[Movement\] (.+?): (\S+) (\S+) -> (\S+) (\S+), (Run|Walk|Jump|Stand Still) \((\d+) MP, (\d+) hex(?:es)?, (\d+) heat; budget walk (\d+) \/ run (\d+) \/ jump (\d+)\)/.exec(l)))
+    return `<div class="rm"><b>${esc(m[1])}</b> ${RAN[m[6]]}${m[6] === "Stand Still" ? "" : ` to ${m[4]} (facing ${m[5]})`} &middot; ${m[7]} movement points (of ${m[6] === "Run" ? m[11] : m[6] === "Jump" ? m[12] : m[10]}), ${m[8]} hex${m[8] === "1" ? "" : "es"} moved &middot; movement heat ${m[9]}</div>`;
+  if ((m = /\[Movement\] (.+)/.exec(l))) return `<div class="rm">${esc(m[1])}</div>`;
+  if ((m = /\[Ranged\] (.+?) -> (.+?): range (\d+), base TN (\d+) \((.*?)\); (firing nothing|firing (\[.*?\]))/.exec(l)))
+    return `<div class="rh"><b>${esc(m[1])} &rarr; ${esc(m[2])}</b> &middot; range ${m[3]} &middot; base to-hit ${m[4]} <small>(${esc2(m[5])})</small><br>${m[7] ? "firing " + esc(m[7].replace(/[\[\]']/g, "")) : "fires nothing"}</div>`;
+  if ((m = /^\s{4}(.+?): needs (\d+)(.*?), rolled (\d+) -> (.+)$/.exec(l))) {
+    const hit = /\bhit\b/i.test(m[5]) && !/miss/i.test(m[5]);
+    return `<div class="rs ${hit ? "hit" : "miss"}"><b>${esc(m[1])}</b> needs ${m[2]}${esc(m[3])}, rolled ${m[4]}: ${hit ? "HIT" : "miss"} <small>${hit ? esc(m[5].replace(/^hit\W*/i, "")) : ""}</small></div>`;
+  }
+  if ((m = /\[TAG\] (.+?)'s (.+?) -> (.+?): needs (\d+) \((.*?)\), rolled (\d+) -> (.+)$/.exec(l))) {
+    const hit = /DESIGNATED/.test(m[7]);
+    return `<div class="rs ${hit ? "hit" : "miss"}"><b>TAG: ${esc(m[1])} &rarr; ${esc(m[3])}</b> needs ${m[4]} <small>(${esc2(m[5])})</small>, rolled ${m[6]}: ${hit ? "DESIGNATED for this turn" : "miss"}</div>`;
+  }
+  if ((m = /\[Heat\] (.+?): (\d+) \+ movement (\d+) \+ weapons (\d+) \+ engine (\d+) - sinks (\d+) -> (\d+)/.exec(l)))
+    return `<div class="rm"><b>${esc(m[1])}</b> heat ${m[2]} &rarr; ${m[7]} (movement +${m[3]}, weapons +${m[4]}, engine +${m[5]}, sinks &minus;${m[6]})</div>`;
+  if (/=== TURN/.test(l)) return `<div class="rt">${esc(l.trim().replace(/=+/g, "").trim())}</div>`;
+  if (/^\s{4}/.test(l)) return `<div class="rs">${esc(l.trim())}</div>`;
+  return `<div class="rd">${esc(l.trim().replace(/^\[[^\]]+\]\s*/, ""))}</div>`;
+}
+// THE REPORT, ATTACK BY ATTACK (bugs B17-B20, Daniel 2026-11-22). The engine rolls every attack as it is declared and applies the damage
+// later (declaration and resolution are separate in the game); each resolved attack's lines start with "[Resolve] A -> T: weapon". The
+// report puts those lines straight under that attack's roll, so a hit shows where it landed and what it did before the next attack (B17);
+// the damage lines are boiled down to "-> Blue 3 Right Torso: armour 11 -> 6" (B18); a critical hit shows only the slot hit, highlighted,
+// without the pool or the slot lists (B19); each phase gets a heading and the report opens at the start of the latest one (B20).
+const PHASE_NAME = { move: "Movement", tag: "TAG", ranged: "Weapon attacks", phys: "Physical attacks", heat: "Heat and End Phase" };
+const RESOLVE_END = /^\s*\[(Ranged|Heat|Physical|Movement|End|TAG|Spot|Resolve)\]|^\s*-- end of turn|=== TURN|^PSR trigger|^Attack Phase PSR|^\s*Initiative/;
+// UNITS BY THEIR NAMES, IN THEIR TEAM'S COLOUR (Daniel, 2026-11-27: "Logs should refer to units by their name, not Red 1. Names should be colour coded by
+// the colours picked during game set up, including on the force list bars"). The engine's log says "Red 1"; the page shows the 'Mech's name, in the
+// colour chosen for its team. Two units of the same name keep a tell-apart in brackets.
+let NAMES = null, NAMES_KEY = "";
+function nameTable() {
+  const key = S.units.map((u) => u.name + "|" + u.mech + "|" + u.team).join(";") + JSON.stringify(COLOURS) + O.cvd;
+  if (NAMES && key === NAMES_KEY) return NAMES;
+  const count = {}; for (const u of S.units) count[u.mech || u.name] = (count[u.mech || u.name] || 0) + 1;
+  const map = new Map(); for (const u of S.units) { if (!u.name) continue; const m = u.mech || u.name; map.set(u.name, { text: count[m] > 1 ? `${m} (${u.name})` : m, col: teamColour(u) }); }
+  const names = [...map.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  NAMES_KEY = key; return (NAMES = { map, re: names.length ? new RegExp("\\b(" + names.join("|") + ")\\b", "g") : null });
+}
+// html in, html out: only the text between tags is touched
+// a name keeps its team colour and gets an outline of the opposite brightness, so a dark blue name does not sink into the dark report (Daniel, 2026-12-03)
+function outlineFor(col) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(col).trim()); if (!m) return "#0b1016";
+  const n = parseInt(m[1], 16), lum = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+  return lum < 0.5 ? "#f2f6fa" : "#0b1016";
+}
+function nameHtml(html) {
+  const T = nameTable(); if (!T.re) return html;
+  return String(html).replace(/(<[^>]*>)|([^<]+)/g, (m, tag, text) => (tag ? tag : text.replace(T.re, (n) => { const e = T.map.get(n); return e ? `<span class="un" style="color:${e.col};--ol:${outlineFor(e.col)}">${esc(e.text)}</span>` : n; })));
+}
+function reportHtml(lines) { return nameHtml(reportHtmlRaw(lines)); }
+function reportHtmlRaw(lines) {
+  // 1. take each resolution block out, queued by (attacker, target, weapon)
+  const blocks = new Map(), keep = [];
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^\s*\[Resolve\] (.+?) -> (.+?): (.+)$/.exec(lines[i]);
+    if (!m) { keep.push(lines[i]); continue; }
+    const body = [];
+    while (i + 1 < lines.length && !RESOLVE_END.test(lines[i + 1])) body.push(lines[++i]);
+    const k = `${m[1]}|${m[2]}|${m[3]}`;
+    (blocks.get(k) || blocks.set(k, []).get(k)).push({ target: m[2], body });
+  }
+  // 2. the lines in order, each attack's roll followed by what it did
+  let out = "", who = null, sec = null;
+  for (const l of keep) {
+    // a heading where a line names its phase itself (an indented result line belongs to the phase above it)
+    const s = /\[(Movement|Ranged|Physical|Heat|TAG|Spot)\]|^\s*Initiative|\bAMS\b|-- end of turn/.test(l) ? secOf(l) : null;
+    if (s && s !== "hide" && s !== sec && PHASE_NAME[s]) { out += `<div class="rp" data-ph="${s}">${PHASE_NAME[s]}</div>`; sec = s; }
+    if (/=== TURN/.test(l)) sec = null;
+    const h = /\[Ranged\] (.+?) -> (.+?): range/.exec(l); if (h) who = [h[1], h[2]];
+    out += fmtLine(l);
+    const roll = /^\s{4}(.+?)(?: x\d+)?: needs \d+/.exec(l);
+    if (roll && who) {
+      // a hit takes the next block for that weapon; a miss only one that tells of the miss (a homing or artillery round striking the hex)
+      const q = blocks.get(`${who[0]}|${who[1]}|${roll[1]}`), hit = /-> HIT/.test(l);
+      const blk = q && q.length && (hit || /miss/i.test(q[0].body.join(" "))) ? q.shift() : null;
+      if (blk) out += `<div class="rr">${((st) => blk.body.map((b) => fmtDamage(b, blk.target, st)).join(""))({})}</div>`;
+    }
+  }
+  // resolution blocks no roll claimed (should not happen): shown at the end rather than lost
+  for (const [k, q] of blocks) for (const blk of q) out += `<div class="rh">${esc(k.replace(/\|/g, " &rarr; "))}</div><div class="rr">${((st) => blk.body.map((b) => fmtDamage(b, blk.target, st)).join(""))({})}</div>`;
+  return out;
+}
+// one line of a hit's resolution, boiled down (B18, B19): '' = not shown
+function fmtDamage(l, target, st) {
+  const t = l.trim(); let m;
+  if ((m = /^Critical hit pool at (.+):$/.exec(t))) { if (st) st.loc = m[1]; return ""; }
+  // the critical check's roll is always shown (Daniel, 2026-11-24: "The dice rolls for critical hits should be shown"); the slot roll, like the
+  // other detail dice (hit location, cluster), only with "Dice details" on (Daniel: "Showing dice rolls may need to be an optional setting")
+  if ((m = /^Check for possible critical\. Roll a (\d+)\.$/.exec(t))) { if (st) st.check = m[1]; return ""; }
+  if ((m = /^(\d+) critical hit\(s\)\.$/.exec(t))) return `<div class="rl ck">critical check: rolled ${st && st.check || "?"} &rarr; <b>${m[1]} critical hit${m[1] === "1" ? "" : "s"}</b></div>`;
+  if (/^No critical hit\.$/.test(t)) return `<div class="rl dm">critical check: rolled ${st && st.check || "?"} &rarr; none</div>`;
+  if ((m = /^Slot roll: (\d+) on 1D(\d+)/.exec(t))) return `<div class="rl dm dice">slot roll ${m[1]} on 1D${m[2]}</div>`;
+  if (/^(Critical hit pool at|Current crit slots in)/.test(t) || /^\d+: .+ \(slot \d+\)$/.test(t)) return "";
+  if (/^\d+ damage \(\w+\) incoming to /.test(t) || /hit for \d+:$/.test(t)) return "";
+  if ((m = /^(?:Group (\d+)\/(\d+): )?Hit location roll (\d+) \((\w+) table\): (.+)\.$/.exec(t)))
+    return `<div class="rl">${m[1] ? `<small>${m[1]}/${m[2]}</small> ` : ""}&rarr; <b>${esc(target)}</b> ${esc(m[5])} <small class="dice">(roll ${m[3]}, ${esc(m[4])})</small></div>`;
+  if ((m = /^\[[^\]]+\] (\d+) armor pts destroyed at (.+?) \((\d+) -> (\d+) remaining\)\.(?: (\d+) damage applied to structure \[[^\]]+\] \((\d+) -> (\d+)\/\d+ remaining\)\.)?/.exec(t)))
+    return `<div class="rl dm">${/rear/.test(m[2]) ? "rear " : ""}armour ${m[3]} &rarr; ${m[4]}${m[5] ? `, <b>structure ${m[6]} &rarr; ${m[7]}</b>` : ""}</div>`;
+  if ((m = /^\d+\/\d+ Criticals: (.+) hit\.$/.exec(t))) return `<div class="rl crit">CRITICAL HIT: ${st && st.loc ? esc(target) + " " + esc(st.loc) + " &mdash; " : ""}${esc(m[1])}</div>`;
+  if ((m = /^(.+?) hit: cluster roll (\d+)(?: \((.+?)\))? on the (\d+)-column table -> (\d+) connect \((\d+) dmg\)\.$/.exec(t)))
+    return `<div class="rl"><b>${m[5]}</b> of ${m[4]} hit${m[3] ? ` (${esc(m[3])})` : ""}, ${m[6]} damage <small class="dice">(cluster roll ${m[2]})</small></div>`;
+  const big = /destroy|DESTROYED|explo|pilot|Head hit|engine hit|gyro|critical|falls|Through-Armor|cockpit|unconscious/i.test(t);
+  return `<div class="rl${big ? " big" : ""}">${esc(t)}</div>`;
+}
+function renderReport() {
+  const r = $("report"); if (!r.firstChild) r.innerHTML = '<div id="rbox"><div id="rhead"><b id="rtitle">Report</b></div><div id="rbody"></div></div>';
+  const fresh = r.dataset.mode === "fire";
+  $("rtitle").textContent = fresh ? "Combat report" : "Report";
+  r.classList.toggle("nodice", !O.dice);
+  $("rbody").innerHTML = reportHtml(fresh ? S.fresh : S.shown) || '<div class="rd">Nothing to report yet.</div>';
+  // the report opens at the start of the latest phase it has (B20)
+  const heads = $("rbody").querySelectorAll(".rp, .rt"), last = heads[heads.length - 1];
+  $("rbody").scrollTop = fresh || !last ? 0 : last.offsetTop - $("rbody").offsetTop;
+}
+// the Report button is the report's Close button while it is open (chrome() writes the same two states when it redraws the panel)
+function syncRepBtn() { const b = $("rep-btn"), open = repOpen(); if (b) { b.textContent = open ? "Close" : "Report"; b.dataset.act = open ? "report-close" : "report"; } }
+function openReport(fire) {
+  const r = $("report"); r.dataset.mode = fire ? "fire" : "all"; renderReport(); r.style.display = "block"; syncRepBtn();
+  if (typeof TT !== "undefined") TT.sync();
+}
+// the combat report's lines are kept until it is CLOSED: clearing them on opening made the next redraw show "Nothing to report yet" (found 2026-12-01)
+function closeReport() { S.fresh = []; $("report").style.display = "none"; syncRepBtn(); if (typeof TT !== "undefined") TT.sync(); }
+function toggleReport() { const r = $("report"); if (r.style.display === "block") closeReport(); else openReport(false); }
+function applyLook() { document.documentElement.setAttribute("data-theme", O.look); document.body.setAttribute("data-theme", O.look); }
+window.addEventListener("resize", () => { if (S.board) { chrome(); refocus(); } else chrome(); });
+applyLook();
+// THE TABLETOP VIEW (P10, build step 2: a board preview, no units yet): chosen in the Menu, remembered on this device, or forced with ?view=3d / ?view=top
+$("ztilt").onclick = () => MV.cycleTilt();
+// the map controls behind ONE toggle (Daniel, 2026-11-29, P18 item 6); open to begin with, the choice is remembered on this device
+{ const zm = document.querySelector("#topline .zm"), zb = $("zmore"), show = () => { const on = pref("zc", "1") !== "0"; zm.style.display = on ? "" : "none"; zb.classList.toggle("off", !on); };
+  zb.onclick = () => { setPref("zc", pref("zc", "1") === "0" ? "1" : "0"); show(); }; show(); }
+// 3D is the default (Daniel, 2026-11-25: "3D is the way to go. 2D is the fallback"); a device without WebGL keeps the flat map and says so only when 3D was asked for
+{ const asked = qs.get("view") || pref("view", ""), want = asked || "3d"; if (want === "3d") MV.setMode("3d", t3get()).then((got) => { if (got !== "3d" && asked) { setPref("view", "top"); showCard("<b>The tabletop view needs WebGL</b><div class=\"msg\">This browser or device could not start it, so the flat map stays.</div>"); } chrome(); refocus(); }); }
+// The browser build has no server to start the game: the Lab page left the setup for this page (localStorage), which
+// starts the battle in its own worker. The desktop Lab starts it itself and passes ?game=N.
+async function boot() {
+  // ONLINE GAME (play.html?online=1, opened by the Lab's lobby when the first player presses Ready): nothing starts here until the lobby has both
+  // players ready and the seed settled; it then calls `startOnline` below
+  if (new URLSearchParams(location.search).get("online")) { onlineBoot(); return; }
+  // REPLAY MODE (play.html?replay=1: the Lab's Replay tab): no game is started; tt_layer.js shows the record left in localStorage "bm_replay"
+  if (new URLSearchParams(location.search).get("replay")) { addEventListener("load", () => TT.replayBoot()); return; }
+  let resume = new URLSearchParams(location.search).get("resume");
+  // COMING BACK (a phone that was switched off, a tab the browser dropped): this page is opened again with nothing to start. If a game was
+  // left unfinished it is resumed here, straight to the question, not through the Lab's front page.
+  if (!GAME && !resume) { try { if (!localStorage.getItem("bm_play_setup") && localStorage.getItem(SAVE_KEY)) resume = "1"; } catch (e) { /* storage off */ } }
+  // the desktop Lab starts a game the same way the browser build does (the Lab leaves the setup in localStorage, this page starts the battle): saves,
+  // REC, meddling and resuming are then the same page code in both builds; ?game=N (a game the desktop server started itself) still works
+  let hasSetup = false; try { hasSetup = !!localStorage.getItem("bm_play_setup"); } catch (e) { /* storage off */ }
+  if (!GAME && (window.LAB_WASM || resume || hasSetup)) {
+    let setup = null, seed, orders = null, savedFile = null, sim = 1;
+    if (resume) {
+      // RESUME BATTLE: the saved game (this browser's, or a file the Lab opened), played back to where it stopped
+      let f = null; try { f = JSON.parse(localStorage.getItem(resume === "try" ? "bm_try" : SAVE_KEY) || "null"); } catch (e) { f = null; }
+      if (f && f.online) { setPhase("online game"); ask('<h3>An online game</h3><div class="msg">This game was played against another person. It can only be taken up again from the lobby: open the Lab\'s Units tab on the device that holds the connection and press Return to game.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
+      if (!f || !f.combatlab_game || !f.orders) { setPhase("no saved game"); ask('<h3>No saved game</h3><div class="msg">This browser holds no game to resume.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
+      setup = f.setup; seed = f.seed; orders = f.orders; S.setup = setup; savedFile = f; sim = f.sim || 1;   // the seed stays text: a battle's seed passes JavaScript's exact-integer limit
+      setPhase("Resuming the battle...");
+    } else {
+      try { setup = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); localStorage.removeItem("bm_play_setup"); } catch (e) { /* storage off */ }
+      if (setup) { S.setup = setup; setPhase("Starting the battle..."); }   // kept for Get Results (the stored copy is used up here so a reload does not start a second battle)
+    }
+    if (setup) {
+      const r = await api("play_start", { setup, seed, resume: orders, sim });
+      if (r.error) { setPhase("could not start"); ask(`<div class="err">${esc(r.error)}</div>`); return; }
+      GAME = r.game; COLOURS = r.colours || {};
+      // from here the page writes the save: a resumed game carries on the list it was resumed from
+      SAVE.setup = setup; SAVE.seed = seed != null ? seed : r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name);
+      SAVE.events = orders ? orders.events.slice() : [];
+      if (resume === "try") SAVE.candidate = true;   // a new timeline on trial: nothing is written to the save until the first answer is held (tt_layer.js)
+      if (orders) { SAVE.marks = (savedFile.marks || []).slice(); SAVE.parent = savedFile.parent || null; SAVE.child = savedFile.child || null; }
+      if (orders) { while (SAVE.events.length && SAVE.events[SAVE.events.length - 1].query) SAVE.events.pop(); if (SAVE.events.length && SAVE.events[SAVE.events.length - 1].post) SAVE.events.pop(); SAVE.marks = SAVE.marks.filter((m) => m.at < SAVE.events.length); }   // as the engine does: the waiting question comes again
+    }
+  }
+  if (!GAME) { setPhase("No game"); ask('<h3>No game</h3><div class="msg">Start one from the Lab (set a team to Human, then Play).</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); } else {
+    loop();
+    // an abandoned game that came back by itself (the Lab's automatic resume): said once, with a way to the main menu
+    if (qs.get("back")) { history.replaceState(null, "", location.pathname + "?resume=1"); showCard('<b>Welcome back</b><div class="msg">Your game was left unfinished and has been picked up where it stopped. Close this to keep playing, or go to the main menu.</div><div class="row"><button class="sm" data-act="lab">Main menu</button></div>'); }
+  }
+}
+function onlineBoot() {
+  if (!ONL) { setPhase("No online game"); ask('<h3>No online game</h3><div class="msg">An online game is started from the Combat Lab\'s Units tab (Play online) and this page must stay open beside that tab: it keeps the connection.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
+  setPhase("Online: waiting for both players to press Ready");
+  ask(`<h3>Online game</h3><div class="msg">Waiting for you and <b>${esc(ONL.peerName || "the other player")}</b> to press Ready in the Combat Lab tab. Keep that tab open: it holds the connection.</div>`);
+  ONL.peer.on((m) => { if (m.t === "fp") { FP.theirs.set(m.seq, m); fpCompare(m.seq); return; } if (m.t === "state") { drawMenu(); if (!S.over && GAME) setPhase(S.phaseText.replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); } });
+  window.startOnline = async (setup, seed, myTeam, slot, resume) => {
+    S.setup = setup; S.myTeam = myTeam; setPhase(resume ? "Returning to the battle..." : "Starting the battle...");
+    let f = null;
+    if (resume) {
+      // THE GAME PAGE CAME BACK: the first one was closed or left; the game is played again from this browser's save up to where it stopped, and
+      // the connection (held by the lobby tab) is told how many of the other player's events were applied, so the rest are sent again
+      try { f = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) { f = null; }
+      if (!f || !f.online || !f.orders || String(f.seed) !== String(seed)) { setPhase("could not return"); ask('<h3>Could not return</h3><div class="msg">This browser holds no saved copy of this online game. The game cannot be taken up here.</div>'); return; }
+      S.recvApplied = f.online.recv || 0; ONL.peer.rewindTo(S.recvApplied);
+    }
+    const r = await api("play_start", resume ? { setup, seed, resume: f.orders } : { setup, seed });
+    if (r.error) { setPhase("could not start"); ask(`<div class="err">${esc(r.error)}</div>`); return; }
+    GAME = r.game; COLOURS = r.colours || {};
+    SAVE.setup = setup; SAVE.seed = r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name); SAVE.events = resume ? f.orders.events.slice() : [];
+    if (resume) { SAVE.marks = (f.marks || []).slice(); while (SAVE.events.length && SAVE.events[SAVE.events.length - 1].query) SAVE.events.pop(); if (SAVE.events.length && SAVE.events[SAVE.events.length - 1].post) SAVE.events.pop(); SAVE.marks = SAVE.marks.filter((m) => m.at < SAVE.events.length); S.seqBase = SAVE.events.filter((e) => e.post).length; S.fpSkipFirst = true; }
+    loop();
+  };
+  // an online game is not left by accident: the browser asks before this page closes or goes elsewhere (the lobby tab can bring a closed page back, but the other player waits)
+  addEventListener("beforeunload", (e) => { if (!S.over && GAME) { e.preventDefault(); e.returnValue = ""; } });
+}
+chrome();
+boot();
+window.__bm = S; window.__ui = UI;

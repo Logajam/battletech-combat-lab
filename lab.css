@@ -1,0 +1,611 @@
+/* BattleROM / Combat Lab pages (INTEGRATION__COMBAT_LAB_SPECS.md CL4, INTEGRATION__BATTLEROM_UI.md Section 9). Look: SL-HIS 7.2 Light,
+   the Viewer's own palette (Daniel, 2026-12-02: the end product of 500 years of operating-system refinement, played straight).
+   Layout: a window with a title bar and menu, four tabs, one scrolling page, and a fixed action bar (Host/Join, spare, Play, Runs,
+   Estimate) under it on every tab. The Units page shows one team at a time (chips and arrows) or all of them side by side when wide. */
+:root {
+  /* SL-HIS 7.2 Light (the Viewer's palette, play.html): slate-blue title bars, flat greys, 1 px bevels */
+  --face: #dfe3e8;        /* button and window face */
+  --light: #ffffff;       /* bevel highlight */
+  --shadow: #9aa3ab;      /* bevel shadow */
+  --dark: #1d252d;        /* text */
+  --bd: #6b757f;          /* borders */
+  --panel: #f3f5f7;
+  --field: #ffffff;       /* input fields, lists */
+  --title: #516c88;       /* active title bar */
+  --title-bd: #3d536b;
+  --title-text: #ffffff;
+  --select: #516c88;      /* selected row */
+  --desk: #e8ebee;
+  --dis: #6b757f;
+  --good: #2f7d4b;
+  --bad: #a63b32;
+  --ui: "Inter", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--face); color: var(--dark); font: 13px/1.35 var(--ui);
+  overflow: hidden;   /* CL11: the page never scrolls; each window or tab page scrolls its own content */
+  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
+}
+button, input, select { font: inherit; color: var(--dark); }
+:focus-visible { outline: 1px dotted var(--dark); outline-offset: -4px; }
+
+/* the bevels: raised (buttons, panels) and sunken (fields, lists) */
+.raised { background: var(--face); border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); box-shadow: inset -1px -1px 0 var(--shadow); }
+.sunken { background: var(--field); border: 2px solid; border-color: var(--shadow) var(--light) var(--light) var(--shadow); box-shadow: inset 1px 1px 0 var(--dark); }
+
+.window { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--face); }
+.titlebar { display: flex; align-items: center; gap: 8px; background: var(--title); color: var(--title-text); font-weight: bold; padding: 3px 4px 3px 6px; }
+.titlebar .box { width: 18px; height: 16px; background: var(--face); border: 1px solid var(--dark); box-shadow: inset 1px 1px 0 var(--light), inset -1px -1px 0 var(--shadow); flex: none; }
+.titlebar .name { flex: 1; text-align: center; letter-spacing: .02em; }
+.titlebar .mode { font-weight: normal; font-size: 12px; opacity: .9; }
+.titlebar .name { text-align: left; }
+
+.banner { margin: 6px 8px 0; padding: 4px 8px; background: #ffffe1; border: 1px solid var(--dark); font-size: 12px; }
+
+/* tabs: a strip of raised tabs; the open one joins the page below it */
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 6px 6px 0; flex: none; }
+.tab { padding: 4px 14px 3px; background: var(--face); border: 2px solid; border-bottom: none; border-color: var(--light) var(--dark) var(--dark) var(--light); cursor: pointer; position: relative; top: 2px; }
+.tab[aria-selected="true"] { font-weight: bold; padding-bottom: 5px; top: 0; z-index: 1; }
+.tab:disabled { color: var(--shadow); cursor: default; }
+.page { flex: 1; min-height: 0; margin: 0 6px 4px; padding: 8px; overflow: auto; position: relative; border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); }
+.page[hidden] { display: none !important; }
+
+.btn { padding: 4px 12px; cursor: pointer; background: var(--face); border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); box-shadow: inset -1px -1px 0 var(--shadow); }
+.btn:active:not(:disabled) { border-color: var(--dark) var(--light) var(--light) var(--dark); box-shadow: inset 1px 1px 0 var(--shadow); }
+.btn:disabled { color: var(--shadow); text-shadow: 1px 1px 0 var(--light); cursor: default; }
+.btn.small { padding: 1px 6px; }
+.btn.big { padding: 14px 18px; font-size: 16px; font-weight: bold; width: 100%; }
+input[type=text], input[type=number], input[type=search], select { padding: 2px 4px; background: var(--field); border: 2px solid; border-color: var(--shadow) var(--light) var(--light) var(--shadow); box-shadow: inset 1px 1px 0 var(--dark); border-radius: 0; min-width: 0; }
+input[type=number] { width: 72px; }
+label { display: flex; flex-direction: column; gap: 2px; }
+label.row { flex-direction: row; align-items: center; gap: 6px; }
+
+fieldset { border: 2px groove var(--light); margin: 0; padding: 8px 10px 10px; min-width: 0; }
+legend { padding: 0 4px; }
+.note { color: #303030; font-size: 12px; }
+.err { color: var(--bad); font-weight: bold; }
+.num { font-variant-numeric: tabular-nums; text-align: right; }
+h2 { font-size: 14px; margin: 0 0 8px; }
+
+/* UNITS (CL11/CL12): the top row, then odd teams | Unit Browser | even teams. Each column scrolls by itself. */
+#page-units { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.units-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: none; }
+.units-top .form { gap: 6px; }
+.units-top .readout { font-family: var(--mono); background: var(--field); padding: 6px; min-height: 2.8em; white-space: pre-line; }
+.run-box { display: flex; flex-direction: column; gap: 4px; }
+.units-desk { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(250px, 1fr) 8px minmax(360px, 1.5fr) 8px minmax(250px, 1fr); gap: 0; }
+/* the grips between the team columns and the Unit Browser: drag sideways to widen the teams (Daniel, 2026-11-17) */
+.colgrip { cursor: col-resize; touch-action: none; position: relative; }
+.colgrip::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: transparent; }
+.colgrip:hover::after, .colgrip.dragging::after { background: var(--shadow); }
+.col { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+.centre-col { overflow: hidden; }
+/* a team panel keeps its own height: without this the column squeezed teams 3 and up instead of scrolling (Daniel, 2026-11-15) */
+.col > .win { flex: none; }
+.float-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* a panel: title bar (the grip) over a body. Docked it sits in its column; dragged out it floats and resizes. */
+.win { display: flex; flex-direction: column; min-width: 0; background: var(--face); border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); box-shadow: inset -1px -1px 0 var(--shadow); }
+.wtitle { display: flex; align-items: center; gap: 6px; background: var(--title); color: var(--title-text); font-weight: bold; padding: 2px 6px; cursor: move; touch-action: none; user-select: none; flex: none; }
+.wtitle .name { flex: 1; }
+.wbody { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px; }
+.win.float { position: absolute; pointer-events: auto; resize: both; overflow: hidden; min-width: 240px; min-height: 120px; max-width: 100%; box-shadow: inset -1px -1px 0 var(--shadow), 4px 4px 0 rgba(0,0,0,.35); }
+.win.browser:not(.float) { flex: 1; min-height: 0; }
+@media (max-width: 900px) {
+  #page-units { overflow: auto; }
+  .units-top { grid-template-columns: minmax(0, 1fr); }
+  .units-desk { display: flex; flex-direction: column; flex: none; }
+  .colgrip { display: none; }
+  .col { overflow: visible; }
+  /* phone: the browser is one screenful tall and its list scrolls inside it, instead of running down the page */
+  .centre-col { order: -1; height: min(80vh, 640px); min-height: 420px; flex: none; }
+  .win.browser { height: 100%; min-height: 0; }
+  .ub-list { resize: none; }
+  .browser-grip { display: none; }
+  .win.float { position: static !important; width: auto !important; height: auto !important; resize: none; }
+}
+
+.team .wbody { gap: 6px; }
+.team .wtitle { border-left: 10px solid var(--shadow); }
+.team-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: end; }
+.team-head .swatch { width: 18px; height: 22px; border: 1px solid var(--dark); flex: none; }
+.team-head input[type=text] { width: 110px; }
+.team.drop { outline: 2px dashed var(--title); outline-offset: -4px; }
+.list { overflow: auto; min-height: 60px; }
+.team .list { max-height: 300px; }
+.win.float .team-list, .win.float .list { max-height: none; flex: 1; }
+.list table { width: 100%; border-collapse: collapse; }
+.list th { position: sticky; top: 0; background: var(--face); font-weight: normal; text-align: left; padding: 2px 4px; border-right: 1px solid var(--shadow); border-bottom: 1px solid var(--shadow); white-space: nowrap; }
+.list td { padding: 1px 4px; white-space: nowrap; }
+.list td.name { white-space: normal; min-width: 120px; }
+.list input[type=number] { width: 38px; padding: 0 2px; }
+.list tr.empty td { color: var(--shadow); padding: 10px 6px; white-space: normal; }
+.totals { display: flex; gap: 14px; font-size: 12px; }
+.adder { display: flex; flex-direction: column; gap: 2px; }
+.adder input { flex: 1; }
+.hits { max-height: 180px; overflow: auto; }
+.hits div { padding: 2px 6px; cursor: pointer; display: flex; gap: 8px; }
+.hits div span:first-child { flex: 1; }
+.hits div:hover, .hits div.on { background: var(--select); color: var(--title-text); }
+.hits div.bad { color: var(--shadow); cursor: default; background: none; }
+
+/* MAP / OPTIONS */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 12px; align-items: start; }
+@media (max-width: 760px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 8px; }
+.pick tbody tr { cursor: pointer; }
+.pick tbody tr.on { background: var(--select); color: var(--title-text); }
+.form { display: grid; gap: 10px; max-width: 520px; }
+
+/* RESULTS */
+.progress { height: 22px; padding: 2px; }
+.progress div { height: 100%; background: repeating-linear-gradient(90deg, var(--title) 0 12px, transparent 12px 14px); width: 0; }
+.stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.stats fieldset { flex: 1 1 220px; }
+.stats dl { display: grid; grid-template-columns: auto auto; gap: 2px 12px; margin: 0; }
+.stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.winbar { display: flex; height: 18px; margin: 6px 0; border: 1px solid var(--dark); }
+.winbar div { height: 100%; }
+.battles { max-height: 360px; }
+.battles tbody tr { cursor: pointer; }
+.battles tbody tr:hover { background: var(--select); color: var(--title-text); }
+
+/* REPLAY */
+.replay-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 8px; }
+.replay-frame { width: 100%; flex: 1; min-height: 320px; border: 0; display: block; background: var(--field); }
+#page-replay:not([hidden]) { display: flex; flex-direction: column; }
+.status { flex: none; margin: 0 6px 6px; padding: 2px 6px; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+
+/* team panels: buttons under the list */
+.team-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.team-head input[type=color] { width: 44px; height: 24px; padding: 1px; background: var(--face); border: 2px solid; border-color: var(--shadow) var(--light) var(--light) var(--shadow); }
+
+/* the Unit Browser window (moves by its title bar; resizable at the corner) */
+.dialog { position: fixed; top: calc(80px + env(safe-area-inset-top, 0px)); left: 50%; margin-left: -190px; z-index: 40;
+  width: min(380px, calc(100vw - 32px)); height: auto; min-width: 260px; min-height: 120px; resize: both; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--face); border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); box-shadow: inset -1px -1px 0 var(--shadow), 4px 4px 0 rgba(0,0,0,.4); }
+.dialog[hidden] { display: none; }
+.dialog .titlebar { cursor: move; touch-action: none; user-select: none; }
+.closebox { width: 24px; height: 20px; padding: 0; line-height: 16px; font-size: 18px; font-weight: bold; flex: none; background: var(--face); color: var(--dark); border: 1px solid var(--dark); box-shadow: inset 1px 1px 0 var(--light), inset -1px -1px 0 var(--shadow); cursor: pointer; }
+.dialog-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.dialog-body .filters { margin: 0; }
+.pair { display: flex; gap: 4px; }
+.pair input[type=number] { width: 64px; }
+.ub-list { flex: 1; min-height: 80px; max-height: none; }
+/* the docked Unit Browser's size grip (bottom-right) and draggable side edges: lab.js wireBrowserSize */
+.win.browser { position: relative; }
+.browser-grip { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; z-index: 2;
+  background: linear-gradient(135deg, transparent 0 40%, var(--dark) 40% 48%, transparent 48% 60%, var(--dark) 60% 68%, transparent 68% 80%, var(--dark) 80% 88%, transparent 88%); }
+.browser-grip:hover, .browser-grip.dragging { background-color: rgba(0,0,128,.15); }
+.win.browser.float .browser-grip { display: none; }
+.win.browser:not(.float) { border-left-width: 4px; border-right-width: 4px; }
+.win.browser.edge-hot, .win.browser.dragging { cursor: ew-resize; }
+.win.browser.dragging { user-select: none; }
+#ub-list tbody tr { cursor: grab; }
+#ub-list tbody tr.on { background: var(--select); color: var(--title-text); }
+#ub-list tbody tr.bad { color: var(--shadow); cursor: default; }
+#ub-list th[data-sort] { cursor: pointer; }
+#ub-list th.sorted { font-weight: bold; }
+@media (max-width: 760px) { .dialog { margin-left: 0 !important; left: max(8px, env(safe-area-inset-left, 0px)) !important; right: auto; width: calc(100vw - 16px); top: auto !important; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); height: 60vh; resize: none; } }
+
+/* the stitched map grid */
+.stitch-grid { display: grid; gap: 4px; margin-top: 6px; }
+.stitch-grid .cell { min-height: 54px; padding: 4px; font: inherit; font-size: 12px; text-align: center; background: var(--field); border: 2px solid; border-color: var(--shadow) var(--light) var(--light) var(--shadow); cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+.stitch-grid .cell.on { outline: 2px solid var(--title); outline-offset: -4px; }
+#stitch-box { margin-bottom: 8px; }
+
+/* results: the finder and the nested battle list */
+.finder { margin-bottom: 8px; }
+.cond { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+.cond select, .cond input { max-width: 100%; }
+#battle-tree { padding: 4px; max-height: 420px; }
+.branch .twig { display: block; width: 100%; text-align: left; padding: 2px 4px; background: none; border: 0; cursor: pointer; font: inherit; }
+.branch .twig:hover { background: var(--select); color: var(--title-text); }
+.branch .twig:hover .note { color: inherit; }
+.branch .sign { display: inline-block; width: 12px; text-align: center; font-family: var(--mono); }
+.branch .kids { margin-left: 18px; border-left: 1px dotted var(--shadow); padding-left: 4px; }
+table.leaves { width: 100%; border-collapse: collapse; }
+table.leaves th { font-weight: normal; text-align: left; padding: 1px 4px; border-bottom: 1px solid var(--shadow); }
+table.leaves td { padding: 1px 4px; white-space: nowrap; }
+table.leaves tbody tr { cursor: pointer; }
+table.leaves tbody tr:hover { background: var(--select); color: var(--title-text); }
+.leaf { padding: 4px; }
+
+/* the About box: centred, sized to its text */
+.dialog.about { left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%); height: auto; max-height: calc(100vh - 32px); width: min(560px, calc(100vw - 32px)); resize: none; }
+.about-body { overflow: auto; }
+.about-body p { margin: 0 0 8px; max-width: 65ch; }
+/* the Custom units box (custom_units.js) */
+.dialog.custom { width: min(720px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
+.cu-box { max-height: 38vh; overflow: auto; }
+.cu-box tbody tr.picked, #cu-list tbody tr.picked { background: var(--select); color: var(--title-text); }
+.cu-notes { white-space: pre-wrap; margin: 0; max-height: 14vh; overflow: auto; }
+.status-right { display: flex; gap: 8px; align-items: center; }
+@media (max-width: 760px) { .dialog.about { left: 50% !important; top: 50% !important; bottom: auto; height: auto; } }
+
+/* CL12: weight-class icons - a grip and a little 'Mech whose build grows with the class, so a unit row has something to take hold of */
+.ico { width: 1%; white-space: nowrap; cursor: grab; }
+.grip { color: var(--shadow); font-family: var(--mono); letter-spacing: -2px; margin-right: 2px; user-select: none; }
+.cls { vertical-align: middle; width: 18px; height: 18px; fill: currentColor; }
+.cls-light { color: #2e8b57; } .cls-medium { color: #a67c00; } .cls-heavy { color: #c05a00; } .cls-assault { color: #a00000; } .cls-superheavy { color: #600060; }
+#adv { width: min(480px, calc(100vw - 32px)); height: min(78vh, 720px); margin-left: -240px; }
+.adv-scroll { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+.adv-scroll fieldset { padding: 4px 8px 6px; }
+.adv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 10px; align-items: end; }
+.checks { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.checks label.row { gap: 4px; }
+.wrow { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; }
+.wrow input[type=text] { flex: 1; min-width: 0; }
+.wrow input[type=number] { width: 52px; }
+.pair input[type=number] { width: 70px; }
+@media (max-width: 760px) { #adv { margin-left: 0; } }
+.team-zone { min-height: 1px; }
+/* the starting zone as one line of text and checkboxes (team panel) */
+.zone-mini { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; font-size: 12px; }
+.zone-mini .zl { display: inline-flex; flex-direction: row; gap: 2px; align-items: center; white-space: nowrap; }
+.zone-mini .zl-head { font-weight: bold; }
+
+/* CL15: the Options tab - sub-tabs, folders, one row per option */
+.subtabs { display: flex; gap: 2px; margin-bottom: 8px; flex: none; }
+.subtab { padding: 3px 14px; background: var(--face); cursor: pointer; border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); }
+.subtab[aria-selected="true"] { font-weight: bold; border-color: var(--dark) var(--light) var(--light) var(--dark); background: #d8d8d8; }
+.opt-pane[hidden] { display: none; }
+details.folder { border: 2px groove var(--light); margin-bottom: 8px; padding: 0 8px 6px; }
+details.folder > summary { cursor: pointer; font-weight: bold; padding: 4px 0; }
+details.folder[hidden] { display: none; }
+.opt { padding: 4px 0; border-top: 1px dotted var(--shadow); }
+.opt[hidden] { display: none; }
+.opt-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.opt-main label { flex-direction: row; font-weight: normal; }
+.opt-main input[type=text] { width: 220px; }
+.opt.changed .opt-main label { font-weight: bold; }
+.opt.inactive { color: var(--shadow); }
+.opt.inactive .note { color: var(--shadow); }
+.opt.inactive input { opacity: .55; }
+.tag { font-size: 11px; padding: 0 5px; border: 1px solid var(--shadow); background: var(--face); color: #404040; }
+.tag.off { background: #e8e8e8; color: var(--shadow); border-style: dashed; }
+.tag.chg { background: #ffffe1; color: var(--dark); border-color: var(--dark); }
+.opt .desc { margin: 2px 0 0 0; max-width: 90ch; }
+.opt input.bad { outline: 2px solid var(--bad); }
+.opt-body mark, .opt mark { background: #ffee66; color: inherit; }
+
+/* CL14: the map preview */
+#map-preview { width: 100%; height: auto; display: block; margin: 6px 0; image-rendering: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 11px; margin-bottom: 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 3px; }
+.legend i { width: 12px; height: 12px; border: 1px solid var(--dark); display: inline-block; }
+
+/* CL14: starting zones - a 3 x 3 grid of boxes per team, the playlist */
+.right-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.zone-grids { display: flex; flex-wrap: wrap; gap: 10px; }
+.zone-team { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.zone-team .zname { font-weight: bold; border-left: 8px solid var(--shadow); padding-left: 4px; }
+.zone-grid { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 24px); gap: 2px; }
+.zone-grid button { padding: 0; font-size: 10px; background: var(--face); border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); cursor: pointer; color: var(--dark); }
+.zone-grid button.on { color: #fff; font-weight: bold; border-color: var(--dark) var(--light) var(--light) var(--dark); }
+.zone-grid.off button { opacity: .45; cursor: default; }
+.zone-tools { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; }
+.zone-mini { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.zone-mini .zone-grid { grid-template-columns: repeat(3, 20px); grid-template-rows: repeat(3, 16px); }
+.zone-mini .zone-grid button { font-size: 8px; border-width: 1px; }
+/* the map list: a table, so the up / down / remove buttons line up in their own columns (Daniel, 2026-11-17) */
+.playlist { margin: 0 0 8px; max-height: 180px; overflow: auto; }
+#playlist td.n { color: var(--shadow); width: 2em; text-align: right; }
+#playlist td.b { width: 1%; padding: 0 1px; }
+.pick tbody tr.peek { outline: 1px dotted var(--select); background: #e8e8ff; }
+
+/* CL18/CL19: unit statistics folders */
+#unit-stats-box { margin: 8px 0; }
+.ustat { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; align-items: start; padding: 4px 0 8px; }
+#unit-stats details.folder { margin: 4px 0 4px 12px; }
+.runfile { margin-bottom: 8px; }
+.ustat table { width: 100%; }
+#crashes fieldset { margin: 8px 0; }
+
+/* the report button flashes when a battle crashed (reduced motion: stays highlighted instead) */
+@keyframes flash { 0%, 100% { background: var(--face); color: inherit; } 50% { background: var(--bad); color: #fff; } }
+#report-btn.flash, #menu-btn.flash { animation: flash 1s steps(1, end) infinite; font-weight: bold; }
+@media (prefers-reduced-motion: reduce) { #report-btn.flash, #menu-btn.flash { animation: none; background: var(--bad); color: #fff; } }
+
+/* sizes (2026-11-15): half a line under the last unit, a pull-down corner on docked teams, column handles, sort triangles */
+.team .list { padding-bottom: .5em; }
+.win.team:not(.float) { resize: vertical; overflow: hidden; }
+/* a docked team window's inner edge (the side facing the Unit Browser) widens it sideways: lab.js dockWidth */
+#teams-left .win.team:not(.float) { border-right-width: 4px; }
+#teams-right .win.team:not(.float) { border-left-width: 4px; }
+.win.team.edge-hot, .win.team.dragging { cursor: ew-resize; }
+.win.team.dragging { user-select: none; }
+.win.sized .list { max-height: none; flex: 1; }
+.list th { position: sticky; }
+.rz { position: absolute; right: 0; top: 0; bottom: 0; width: 7px; cursor: col-resize; touch-action: none; }
+.rz:hover { background: var(--select); opacity: .5; }
+#ub-list th.sorted[data-dir="1"]::after { content: " \25B2"; font-size: 9px; }
+#ub-list th.sorted[data-dir="-1"]::after { content: " \25BC"; font-size: 9px; }
+.zone-mini { flex-wrap: nowrap; min-width: 0; overflow: hidden; gap: 0 .6em; }
+.zone-mini .zl input { width: 1em; height: 1em; margin: 0 .1em 0 0; }
+
+/* the unit sheet / editor */
+.dialog.sheet { left: 40px; top: 60px; margin-left: 0; width: min(1180px, calc(100vw - 80px)); height: calc(100vh - 100px); }
+.sheet-scroll { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: minmax(270px, 320px) minmax(0, 1fr); gap: 10px; align-content: start; }
+.sheet-scroll h3 { margin: 0 0 4px; font-size: 13px; }
+.sheet-scroll table { border-collapse: collapse; width: 100%; }
+.sheet-scroll td, .sheet-scroll th { padding: 1px 4px; text-align: left; font-weight: normal; }
+.sheet-scroll th { border-bottom: 1px solid var(--shadow); }
+.sheet-scroll td.num, .sheet-scroll th.num { text-align: right; }
+.sheet-scroll input[type=number] { width: 54px; padding: 0 2px; }
+.sheet-scroll .head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
+.sheet-scroll .head b { font-size: 15px; }
+.sheet-msgs { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; }
+.sheet-msgs .bad { color: #a00000; } .sheet-msgs .ok { color: #006000; } .sheet-msgs .warn { color: #8a5a00; }
+.crit-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: start; }
+.crit-loc { border: 1px solid var(--shadow); background: var(--field); }
+.crit-loc h4 { margin: 0; padding: 1px 4px; font-size: 11px; background: var(--face); border-bottom: 1px solid var(--shadow); display: flex; justify-content: space-between; }
+.crit-slot { padding: 0 4px; font-size: 11px; min-height: 15px; border-bottom: 1px dotted #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crit-slot.empty { color: #999; } .crit-slot.fixed { color: #666; background: #eee; }
+.crit-slot.managed { color: #345; background: #e4ecf5; }
+.sheet.editing .crit-slot:not(.fixed):not(.managed):hover { background: var(--select); color: var(--title-text); cursor: pointer; }
+.sheet.editing .crit-slot.empty:hover { cursor: copy; }
+.picker { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.picker select { width: 100%; }
+.picker details { border: 1px solid var(--shadow); padding: 2px 4px; }
+.picker summary { cursor: pointer; font-weight: bold; }
+.crit-slot label { display: flex; flex-direction: row; gap: 3px; align-items: center; margin: 0; white-space: nowrap; }
+.crit-slot input[type=checkbox] { margin: 0; width: 11px; height: 11px; }
+.sheet-foot { margin: 0; justify-content: flex-end; }
+@media (max-width: 760px) { .dialog.sheet { left: max(8px, env(safe-area-inset-left, 0px)) !important; width: calc(100vw - 16px); height: 80vh; } .sheet-scroll { grid-template-columns: minmax(0, 1fr); } }
+
+/* eye column, the "needs a place" tray, drop targets */
+#ub-list td.eye, #ub-list th.eyeh { width: 26px; text-align: center; padding: 0; }
+.eyebtn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 16px; cursor: pointer; color: #345; }
+.eyebtn:hover { background: var(--select); color: var(--title-text); }
+.tray { margin-top: 8px; padding: 4px; border: 1px dashed var(--shadow); min-height: 26px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px; background: #fff3c4; border: 1px solid #b08a00; cursor: grab; user-select: none; }
+.chip .x { border: 0; background: none; cursor: pointer; padding: 0 2px; }
+.crit-slot.drop { outline: 2px dashed var(--title); outline-offset: -2px; }
+.crit-slot[draggable="true"] { cursor: grab; }
+.dialog.sheet:not(.editing) .sheet-scroll { grid-template-columns: minmax(230px, 270px) minmax(0, 1fr); }
+.dialog.sheet:not(.editing) .crit-slot { font-size: 10px; }
+#unit-stats tr.cause-row { cursor: pointer; }
+#unit-stats tr.cause-row:hover td, #unit-stats tr.cause-row:hover a { background: var(--select); color: var(--title-text); }
+/* Full power's warning (Options > Run): grey until the box is ticked, then red */
+#full-power-warn { margin-left: 8px; }
+#full-power-warn.on { color: #a00000; font-weight: bold; }
+#cancel-btn-2 { margin-right: 6px; }
+
+/* Advanced search: a Close button under the filters as well as the X (Daniel, 2026-11-20) */
+.adv-foot { display: flex; justify-content: flex-end; flex: none; }
+
+/* Window resize, visible (Daniel, 2026-11-20: "Add window resize"; 2026-11-19: it worked "only after you move the box"): a docked team
+   window shows a grab strip on the edge that faces the Unit Browser, so there is something to find and pull. lab.js's EDGE is its width. */
+.win.team:not(.float) { position: relative; }
+.win.team:not(.float)::after { content: ""; position: absolute; top: 24px; bottom: 24px; width: 10px; cursor: ew-resize; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, var(--shadow) 0 2px, transparent 2px 6px); background-size: 2px 100%; background-repeat: no-repeat; background-position: center; opacity: .75; }
+#teams-left .win.team:not(.float)::after { right: 0; }
+#teams-right .win.team:not(.float)::after { left: 0; }
+.win.team.edge-hot::after { opacity: 1; background-color: rgba(0,0,128,.15); }
+@media (max-width: 760px) { .win.team:not(.float)::after { display: none; } }
+
+/* critical slot survival diagram: the unit sheet's grid, each slot shaded green (always working) to red (always lost) */
+#critmap { width: min(900px, calc(100vw - 32px)); height: min(80vh, 640px); margin-left: -450px; left: 50%; }
+@media (max-width: 760px) { #critmap { margin-left: 0; } }
+.crit-slot.surv { display: flex; justify-content: space-between; gap: 6px; }
+.crit-slot.surv b { font-weight: normal; font-variant-numeric: tabular-nums; }
+.eye { background: none; border: 0; cursor: pointer; font-size: 14px; padding: 0 4px; }
+
+.ustat table.wide { grid-column: 1 / -1; }
+.ustat > * { min-width: 0; }
+
+/* Configure team / Configure unit windows (N5) */
+.dialog.teamcfg, .dialog.unitcfg { width: min(560px, calc(100vw - 32px)); margin-left: 0; height: auto; }
+.dialog.teamcfg .dialog-body, .dialog.unitcfg .dialog-body { max-height: min(70vh, 640px); overflow: auto; padding: 8px; }
+.dialog.teamcfg .team-head, .dialog.unitcfg .team-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
+.opt.sliders .slider { display: grid; grid-template-columns: 12em 1fr 2em; align-items: center; gap: 6px; margin: 2px 0; }
+.opt.sliders .slider output { text-align: right; font-variant-numeric: tabular-nums; }
+.dialog.unitcfg table.ammo { width: 100%; border-collapse: collapse; }
+.dialog.unitcfg table.ammo td, .dialog.unitcfg table.ammo th { padding: 2px 6px; text-align: left; }
+@media (max-width: 600px) { .opt.sliders .slider { grid-template-columns: 1fr 1fr 2em; } }
+
+
+/* ================================================================== SL-HIS pass (2026-12-02)
+   The older rules above draw 2 px Windows bevels; these bring every part to the 1 px SL-HIS style and add the new shell. */
+[hidden] { display: none !important; }
+body { background: var(--desk); }
+.window { position: relative; background: var(--panel); }
+.btn, .tab, .page, .win, .dialog, .raised, .closebox, .chip, .ab, .commit, .mi, .stitch-grid .cell, .team-head input[type=color] { border: 1px solid var(--bd); border-radius: 0; }
+.btn, .ab, .tab:not([aria-selected="true"]), .closebox { box-shadow: inset 1px 1px var(--light), inset -1px -1px var(--shadow); }
+.btn:active:not(:disabled), .ab:active:not(:disabled) { box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
+.btn:disabled, .ab:disabled { color: var(--dis); background: var(--panel); box-shadow: none; border-color: var(--shadow); text-shadow: none; }
+.win, .dialog { box-shadow: none; }
+.dialog { box-shadow: 2px 2px 0 rgba(26,26,26,.35); }
+.sunken, input[type=text], input[type=number], input[type=search], select, .progress { border: 1px solid var(--bd); box-shadow: inset 1px 1px var(--shadow); }
+fieldset { border: 1px solid var(--bd); }
+.note { color: var(--bd); }
+:focus-visible { outline: 1px solid var(--title); outline-offset: 1px; }
+.btn { min-height: 32px; }
+.btn.small { min-height: 26px; }
+select, input[type=text], input[type=number], input[type=search] { min-height: 30px; }
+
+/* title bar: logo placeholder, name and slogan, mode tag, menu */
+.titlebar { background: var(--title); border-bottom: 1px solid var(--title-bd); padding: 6px 8px; gap: 10px; flex: none; }
+/* the logo: the BRM-5 recorder (3/4 view, reference_art/battlerom_ui/brm5_viewer/brm5_logo.svg), a VECTOR built in as a data URI so
+   it is sharp at every size and needs no file of its own (Daniel, 2026-12-04) */
+.logo { width: 38px; height: 38px; flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 565 760' role='img' aria-label='BattleROM logo: the BRM-5 recorder'%3E%3Cpath fill='%23e88a2b' fill-rule='evenodd' d='M200,0L361,1L369,7L391,8L401,21L410,22L411,25L413,29L409,35L412,38L418,39L421,42L422,46L418,49L420,53L429,54L430,57L431,61L428,65L430,69L438,70L440,74L437,82L446,99L463,102L470,99L486,106L491,101L500,100L544,102L547,107L555,107L561,112L560,133L564,135L564,148L559,152L558,175L549,176L547,180L539,182L538,185L540,214L536,223L536,239L538,244L538,253L537,262L534,265L533,279L536,282L536,291L531,316L534,329L533,342L530,346L529,355L532,366L531,381L527,393L530,404L529,419L525,430L528,442L527,456L523,468L526,476L525,494L521,505L524,512L523,532L519,542L522,548L520,576L525,580L527,586L534,590L533,609L537,614L536,627L532,632L531,644L514,655L506,658L500,656L486,660L479,657L472,659L463,652L455,656L441,664L433,663L416,669L412,668L389,684L385,693L378,696L365,692L342,700L325,694L312,704L295,711L282,719L277,721L273,719L270,720L263,725L262,739L244,747L236,755L225,759L219,756L208,760L195,754L180,744L179,735L169,727L169,717L163,710L162,697L147,687L143,679L129,670L124,662L109,652L106,645L93,637L87,628L75,619L67,614L55,617L35,605L31,601L28,585L24,580L24,572L28,567L27,548L35,543L36,536L31,530L31,524L35,519L35,505L34,500L29,495L29,489L34,485L33,467L28,463L27,456L32,449L31,431L26,425L26,418L30,413L29,395L24,389L24,382L28,378L28,365L27,357L22,353L22,345L26,341L26,325L25,320L20,315L20,308L24,305L24,285L18,278L18,270L23,266L22,246L16,239L16,232L21,228L20,207L14,200L14,193L19,190L19,186L18,169L10,167L6,161L6,144L5,138L1,136L0,127L4,122L6,105L16,96L36,94L69,94L74,96L76,100L87,98L91,88L91,80L92,75L101,73L104,68L101,65L102,61L104,57L110,57L113,52L111,47L112,42L121,39L124,34L121,30L123,26L137,18L143,8L168,7L179,1ZM207,46L212,51L210,56L203,59L202,64L208,70L205,75L199,77L200,79L240,78L245,81L329,81L330,80L329,76L335,70L334,67L328,66L326,62L332,56L331,52L325,50L322,44L316,43Z'/%3E%3Cpath fill='%23354253' fill-rule='evenodd' d='M200,0L361,1L370,7L391,8L401,21L410,22L411,25L413,29L409,35L412,38L418,39L421,42L422,46L418,49L420,53L429,54L430,57L431,61L428,65L430,69L438,70L440,74L437,82L446,99L463,102L470,99L486,106L491,101L500,100L544,102L547,107L555,107L561,112L560,133L564,135L564,148L559,152L558,175L549,176L547,180L539,182L538,185L540,214L536,223L536,239L538,244L538,253L537,262L534,265L533,279L536,282L536,291L531,316L534,329L533,342L530,346L529,355L532,366L531,381L527,393L530,404L529,419L525,430L528,442L527,456L523,468L526,476L525,494L521,505L524,512L523,532L519,542L522,548L520,576L525,580L527,586L534,590L533,609L537,614L536,627L532,632L531,644L514,655L506,658L500,656L486,660L479,657L472,659L463,652L455,656L441,664L433,663L416,669L412,668L389,684L385,693L378,696L365,692L342,700L325,694L312,704L295,711L282,719L277,721L273,719L270,720L263,725L262,739L244,747L236,755L225,759L219,756L208,760L195,754L180,744L179,735L169,727L169,717L163,710L162,697L147,687L143,679L126,667L124,662L109,652L106,645L93,637L87,628L75,619L67,614L55,617L35,605L31,601L28,585L24,580L24,572L28,567L27,548L35,543L36,536L31,530L31,524L35,519L35,505L34,500L29,495L29,489L34,485L33,467L28,463L27,456L32,449L31,431L26,425L26,418L30,413L29,395L24,389L24,382L28,378L28,365L27,357L22,353L22,345L26,341L26,325L25,320L20,315L20,308L24,305L24,285L18,278L18,270L23,266L22,246L16,239L16,232L21,228L20,207L14,200L14,193L19,190L19,186L18,169L10,167L6,161L6,144L5,138L1,136L0,127L4,122L6,105L16,96L36,94L69,94L74,96L76,100L87,98L91,88L91,80L92,75L101,73L104,68L101,65L102,61L104,57L110,57L113,52L111,47L112,42L121,39L124,34L121,30L123,26L137,18L143,8L168,7L179,1ZM207,46L212,49L211,53L209,57L204,58L202,63L208,70L205,75L199,76L199,78L240,78L242,80L235,87L205,88L202,93L206,95L219,96L250,113L251,111L250,109L224,95L224,91L236,91L247,81L329,81L330,80L329,76L335,70L334,67L328,66L326,62L332,56L331,52L325,50L322,44L316,43ZM405,99L407,98L406,95L363,97L361,99L364,102ZM318,103L317,99L274,101L268,104L271,106L282,106ZM520,183L519,180L511,177L511,164L508,161L271,180L265,181L262,184L261,202L246,206L248,678L251,682L258,681L262,683L265,696L286,689L297,684L305,683L450,635L461,630L468,629L490,622L490,609L500,599L502,575L501,554L504,495L506,489L505,474L508,451L507,432L510,412L509,391L512,373L511,350L513,333L513,312ZM481,193L485,194L487,198L486,228L482,234L297,256L290,256L288,252L287,218L291,212ZM483,260L489,261L487,263L276,291L279,288ZM492,268L496,272L496,288L493,297L344,320L341,323L342,348L341,351L338,350L339,293L343,289ZM312,298L316,300L312,302L284,306L279,305L286,302ZM306,329L311,329L315,331L314,343L312,348L308,350L300,350L294,354L289,352L286,342L287,334ZM309,341L309,337L305,337L305,343ZM291,344L294,346L296,346L299,340L293,338ZM490,347L493,348L493,371L490,377L447,388L440,387L439,385L461,354L465,353L465,355L447,380L449,383L473,352L476,351L477,353L459,379L461,381L483,350ZM453,355L454,357L436,382L438,388L436,389L361,404L352,407L342,408L338,406L340,402L343,403L346,402L369,370L372,372L353,400L353,402L357,401L382,367L384,370L366,397L367,399L370,398L394,365L397,368L378,395L378,397L381,397L406,363L408,365L390,394L393,394L417,361L419,364L402,390L402,392L405,392L429,359L432,362L413,387L414,390L418,388L438,359L442,357L442,360L425,386L428,388L450,356ZM489,355L489,352L487,352L471,377L474,377ZM289,358L311,361L314,364L314,369L309,372L289,382L287,378L294,370L287,363ZM489,368L489,365L486,366L482,375L484,375ZM271,370L273,372L274,587L276,598L294,595L474,544L488,541L491,543L490,547L473,555L466,556L395,576L391,579L385,580L305,602L299,606L292,606L276,612L269,610L267,606L270,595ZM299,369L302,370L303,367L300,366ZM357,372L360,374L343,399L340,400L339,397L340,388L345,388ZM341,375L347,374L348,377L340,385L339,382ZM311,383L314,386L313,402L307,397L293,400L287,398L291,394L307,391ZM311,409L314,412L313,428L306,424L289,426L288,423L289,421L307,416ZM484,414L489,416L489,432L487,491L484,505L354,541L344,544L338,542L337,451L340,447ZM310,437L314,439L313,442L294,448L292,459L288,460L288,443ZM309,462L313,463L314,466L313,479L311,479L310,471L307,470L305,472L303,480L300,480L298,473L295,473L293,475L292,484L288,484L288,468ZM309,487L313,488L314,491L314,500L312,505L306,508L297,507L289,512L288,508L296,499L295,497L289,498L288,494L292,492ZM309,498L307,495L303,497L305,501ZM303,513L313,515L315,520L313,527L304,535L292,535L288,531L288,524L295,517ZM308,525L308,521L303,520L294,524L293,527L298,530ZM303,537L310,537L314,539L308,547L313,551L314,555L307,559L290,563L290,559L299,553L297,547L291,547L290,544ZM467,569L471,571L471,582L470,597L466,602L293,657L287,657L287,626L293,619ZM428,648L422,648L418,651L421,652ZM343,677L343,675L338,676L329,681L332,684L335,683Z'/%3E%3Cpath fill='%2318202f' fill-rule='evenodd' d='M200,0L207,0L213,3L226,0L232,3L242,1L291,1L294,2L325,1L329,4L333,1L342,1L346,4L350,1L359,1L365,3L368,7L384,7L383,11L369,13L368,25L371,26L376,20L391,11L402,22L410,23L413,29L409,35L412,38L418,39L421,42L422,46L419,50L421,54L429,55L431,61L428,67L431,70L438,70L440,74L437,82L441,91L435,96L435,99L443,98L464,102L469,99L486,106L491,101L500,100L515,102L534,102L536,103L535,109L538,105L545,104L547,107L555,107L561,112L560,133L564,136L564,148L559,152L558,175L549,176L547,180L539,182L538,185L540,214L536,223L536,239L538,244L538,253L537,262L534,265L533,279L536,282L536,291L531,316L534,329L533,342L530,346L529,355L532,366L531,381L527,393L530,404L529,419L525,430L528,442L527,456L523,468L526,476L525,494L521,505L524,512L523,532L519,542L522,548L520,576L525,580L527,586L534,590L533,609L537,614L536,628L532,632L531,644L514,655L506,658L501,656L495,657L493,654L494,644L484,639L474,646L478,655L477,658L472,659L466,655L469,650L468,646L466,644L459,650L457,654L438,665L433,663L426,664L434,653L429,648L422,648L418,651L419,654L410,671L389,684L382,694L374,696L366,692L369,687L386,678L385,672L381,665L375,665L345,675L335,677L329,680L332,684L338,683L344,687L352,692L362,689L364,691L364,693L344,700L325,694L312,704L306,707L303,706L305,701L304,700L299,702L295,710L284,718L277,721L271,717L268,710L254,716L245,717L242,712L242,694L241,692L239,692L232,697L230,721L217,727L213,731L211,741L201,741L188,735L186,736L186,744L183,745L179,743L177,725L163,708L164,697L175,703L177,703L177,682L169,676L167,680L168,687L165,688L155,682L153,688L159,695L147,687L144,683L147,676L146,672L135,662L133,663L134,671L140,676L129,670L128,659L125,653L117,647L116,652L120,660L110,652L110,640L101,631L98,635L103,642L93,637L94,631L92,623L50,586L45,567L40,560L40,558L47,555L46,537L45,534L36,534L32,532L31,526L34,521L44,522L45,505L43,500L30,498L29,491L33,486L39,488L44,487L43,469L41,465L33,465L29,463L27,456L31,452L41,452L42,441L40,430L27,428L26,420L29,415L39,418L40,400L38,394L28,393L24,389L24,382L26,380L39,380L38,361L36,357L23,356L22,353L22,345L25,344L34,345L37,344L36,323L35,320L22,319L20,315L20,308L23,307L29,308L34,306L35,295L33,283L19,281L18,278L19,270L33,268L33,253L31,244L20,243L16,239L16,232L19,231L26,232L31,230L31,211L29,204L20,205L15,203L14,200L14,193L17,192L27,193L29,191L29,170L26,165L26,146L28,142L35,144L37,139L31,135L27,142L20,140L17,142L16,152L19,167L11,168L6,161L7,149L0,127L4,122L7,110L6,105L16,96L36,94L69,94L74,96L76,101L87,99L88,96L91,88L91,80L93,74L144,78L152,70L151,67L101,65L102,61L106,57L149,60L157,53L156,50L147,48L112,48L112,44L114,40L155,42L161,35L161,31L150,29L122,32L121,29L124,24L137,22L138,17L143,8L168,7L179,1ZM181,14L180,9L173,9L170,19L174,22L176,22ZM188,14L204,26L206,44L212,51L210,56L203,59L202,64L208,70L205,75L199,77L197,83L237,82L235,87L205,88L201,93L194,91L194,93L197,96L202,94L219,96L250,113L251,111L250,109L223,94L226,91L236,91L242,86L245,81L264,80L303,82L329,81L330,80L329,76L333,73L336,77L351,80L373,79L386,83L392,77L398,77L423,59L421,57L401,73L394,67L387,70L335,68L329,67L327,63L327,59L331,57L337,62L380,64L383,60L389,61L393,59L411,46L412,42L392,56L385,50L373,54L327,51L325,50L321,42L314,40L310,44L305,44L303,41L300,42L295,41L292,44L283,44L277,41L271,45L267,41L259,41L254,45L249,41L242,41L238,45L223,44L216,46L210,36L208,8L205,7L200,11L189,11ZM155,22L159,24L163,21L157,20ZM403,28L402,25L384,38L377,36L366,37L357,43L347,40L340,45L353,47L371,47L374,43L382,42ZM169,35L173,36L170,33ZM337,43L337,41L330,39L327,45L333,46ZM162,53L167,54L165,52ZM156,72L161,73L159,71ZM431,76L431,74L410,88L406,88L403,83L400,84L397,89L404,93L404,96L363,97L361,101L367,102L405,99L408,93ZM104,84L117,85L119,83L109,80ZM144,89L142,86L128,84L124,87L122,94L124,97L138,97ZM150,90L153,92L155,91L152,89ZM343,95L343,93L336,93L324,96L325,98L339,98ZM318,103L317,99L274,101L268,104L271,106L282,106ZM419,105L423,104L420,102ZM352,109L357,112L371,133L372,140L446,135L452,131L451,127L443,127L374,132L367,124L360,110L354,106ZM158,113L158,110L152,107L148,101L143,101L121,154L119,163L132,164L134,158L128,151L147,124ZM14,114L16,126L22,129L25,128L23,113L16,110ZM283,114L283,112L279,112L275,116L279,118ZM114,115L114,111L107,105L99,107L96,116L97,119L111,120ZM179,119L182,117L180,116ZM221,121L222,120L221,118L217,119L218,123ZM498,123L507,138L518,138L519,123L511,109L505,108L501,110ZM333,127L338,130L340,126L336,123ZM166,138L166,135L159,134L154,140L157,154L163,156L166,154ZM59,145L58,141L46,136L45,147L55,148ZM344,146L349,151L347,143L345,143ZM443,154L449,157L452,153L450,150L446,150L444,151ZM488,155L487,151L480,157L483,159ZM178,156L184,160L204,160L204,143L202,138L196,135L187,139L179,137ZM432,157L430,155L420,155L360,160L357,163L360,165L365,166L427,161ZM144,167L147,169L150,168L150,159L148,157L144,158ZM309,168L309,165L306,164L298,172L305,172ZM516,169L517,165L515,161L501,161L271,180L265,181L262,184L261,202L246,206L248,678L251,682L258,681L262,683L265,696L286,689L297,684L305,683L450,635L461,630L467,629L487,623L492,623L495,619L494,605L501,598L509,599L513,597L513,577L502,574L501,569L503,563L514,562L515,540L503,538L502,534L504,527L515,526L516,523L517,502L505,500L504,495L507,488L518,488L519,464L507,461L506,456L509,450L518,451L520,449L521,425L509,424L508,417L510,411L522,412L523,386L511,383L510,377L512,373L524,371L525,347L524,345L513,343L512,336L514,332L523,333L526,331L528,307L527,304L515,303L514,296L516,292L528,290L530,266L529,263L517,261L516,255L518,249L529,251L531,249L530,245L531,222L519,219L518,212L520,208L532,206L535,181L532,178L528,181L520,182L516,178ZM156,172L157,198L160,201L166,202L167,199L166,175L160,171ZM205,179L205,177L195,178L182,176L180,178L179,201L184,209L175,212L175,237L179,239L195,241L218,240L227,242L227,213L218,208L210,211L202,210L205,204ZM73,187L77,189L86,188L76,184ZM98,192L97,191L96,193ZM481,193L485,194L487,198L486,228L482,234L297,256L290,256L288,252L287,218L291,212ZM104,203L117,573L117,595L116,597L114,596L114,589L112,587L111,597L115,603L120,605L124,601L122,596L121,573L110,194L108,190L104,191ZM99,219L101,218L100,209L98,211ZM235,241L234,240L231,242L234,243ZM100,248L102,247L101,238L99,240ZM227,259L227,257L218,256L177,255L176,258L176,286L181,288L228,291ZM483,260L489,261L487,263L276,291L279,288ZM492,268L496,272L496,288L493,297L344,320L341,323L342,348L341,351L338,350L339,293L343,289ZM101,278L103,277L102,269L100,271ZM312,298L316,300L312,302L284,306L279,305L286,302ZM102,307L104,306L103,298L101,300ZM228,308L228,306L226,305L178,303L177,333L186,336L228,338ZM306,329L311,329L315,331L314,343L312,348L308,350L300,350L294,354L289,352L286,342L287,334ZM103,336L105,335L104,327L102,329ZM309,341L309,337L305,337L305,343ZM291,344L294,346L296,346L299,340L293,338ZM490,347L493,348L493,371L490,377L447,388L440,387L439,385L461,354L465,353L465,355L447,380L449,383L473,352L476,351L477,353L459,379L461,381L483,350ZM453,355L454,357L436,382L438,388L436,389L361,404L352,407L342,408L338,406L340,402L343,403L346,402L371,370L372,372L352,401L354,402L358,400L382,367L384,370L366,397L366,399L369,399L394,365L397,368L378,395L380,397L406,364L408,365L391,391L390,394L392,395L417,361L419,364L402,390L404,392L428,360L431,359L432,362L414,387L416,390L438,359L441,357L443,359L425,386L428,388L450,356ZM489,355L489,352L487,352L471,377L474,377ZM228,356L228,354L226,353L179,351L178,354L178,380L189,383L228,385ZM289,358L311,361L314,364L314,369L309,372L289,382L287,378L294,370L287,363ZM104,365L106,364L105,356L103,358ZM489,368L489,365L486,366L482,375L484,375ZM271,370L273,372L275,597L278,599L297,594L299,595L293,600L292,606L276,612L269,611L267,606L268,603L273,602L269,599ZM299,369L302,370L303,367L300,366ZM357,372L360,374L343,399L340,400L339,397L340,388L345,388ZM341,375L347,374L348,377L340,385L339,382ZM311,383L314,386L313,403L307,397L293,400L287,398L291,394L307,391ZM105,395L107,394L106,386L104,388ZM229,403L229,401L227,400L180,397L179,400L179,426L190,429L229,431ZM311,409L314,412L313,428L306,424L289,426L288,423L289,421L307,416ZM106,425L108,424L107,415L105,417ZM310,437L314,439L313,442L294,448L292,459L288,460L288,443ZM229,449L229,447L227,446L181,443L179,470L190,474L229,476ZM339,450L341,452L340,543L337,541ZM107,455L109,454L108,444L106,446ZM309,462L313,463L314,466L313,479L311,479L310,471L307,470L305,472L303,480L300,480L298,473L295,473L293,475L292,484L288,484L288,468ZM108,485L110,484L109,472L107,474ZM309,487L313,488L314,491L314,500L312,505L306,508L297,507L289,512L288,508L296,499L295,497L289,498L288,494ZM230,494L230,492L228,491L182,488L180,515L187,518L230,521ZM309,498L307,495L303,497L305,501ZM303,513L313,515L315,520L313,527L304,535L292,535L288,531L288,524L295,517ZM109,514L111,513L110,501L108,503ZM308,525L308,521L303,520L294,524L293,527L298,530ZM181,535L181,556L185,560L228,565L231,564L230,536L188,532L182,532ZM303,537L310,537L314,539L308,547L314,552L313,555L307,559L290,563L290,559L299,553L297,547L291,546L290,544ZM487,541L490,543L490,547L485,550L478,551L477,544ZM33,544L37,546L36,551L39,555L36,562L38,578L43,585L49,587L51,592L49,599L39,597L38,601L40,608L31,601L28,585L24,578L24,570L28,567L27,561L30,555L27,548ZM470,544L472,546L468,549L468,555L459,558L398,576L396,575L392,568ZM110,545L112,544L111,529L109,531ZM386,568L389,571L385,574L383,580L309,602L305,601L302,594L304,592ZM467,569L470,571L471,582L470,597L466,602L335,644L312,649L300,654L297,653L293,657L287,657L287,626L293,619L315,614L313,616L295,621L294,624L296,624L328,614L333,608L335,608L335,612L338,611L343,605L345,605L345,609L349,608L372,600L381,598L426,584L429,579L431,580L430,583L432,582L435,577L441,576L444,579L452,576L454,575L451,573L455,573L456,575L460,570ZM111,575L113,574L112,558L110,560ZM89,579L92,579L91,576ZM182,581L182,599L185,602L219,607L231,607L230,579L185,575L182,576ZM51,598L56,599L59,605L64,603L66,610L71,613L72,617L67,614L56,617L50,613L48,604ZM351,602L353,604L351,604ZM323,610L325,612L321,613ZM99,613L96,607L93,607L93,615L96,615ZM79,616L85,627L76,621ZM231,625L231,622L223,621L184,618L182,642L191,646L231,650ZM491,628L494,627L491,626ZM231,666L231,664L225,663L187,659L184,660L183,680L192,685L185,692L186,714L198,724L212,725L212,707L210,703L198,699L192,695L191,692L205,686L220,689L230,687ZM341,678L350,683L353,689L340,681ZM260,725L263,728L262,739L248,745L243,745L242,736L244,732ZM228,738L231,739L232,750L236,754L225,759L220,756L213,756L213,743Z'/%3E%3Cpath fill='%23707c8a' fill-rule='evenodd' d='M200,0L209,0L213,4L213,39L210,36L209,11L206,7L200,11L188,12L189,15L204,26L204,44L172,26L169,26L164,33L170,36L179,39L199,50L204,55L201,63L167,45L163,44L159,50L164,54L176,59L196,71L199,76L196,82L159,62L153,68L146,68L101,64L103,59L105,57L139,60L149,60L153,58L157,52L156,50L127,47L113,49L111,47L113,41L116,40L155,42L159,40L162,32L155,30L141,29L124,32L121,31L124,23L137,22L138,17L143,8L168,7L179,1ZM225,0L229,1L232,5L233,45L225,45L222,39L221,3ZM240,1L249,1L251,6L251,38L250,40L246,42L242,40L240,36ZM260,2L268,1L269,4L269,38L264,42L259,38ZM278,2L286,1L287,4L287,43L285,44L280,43L277,38ZM296,1L303,1L305,6L305,37L300,42L295,38L295,3ZM314,1L320,1L322,6L322,37L319,41L314,39L312,37L312,5ZM331,1L337,1L339,6L339,37L335,41L331,39L329,36L330,4ZM348,1L354,1L356,6L356,36L351,40L347,37L347,4ZM364,3L368,7L384,8L383,11L373,11L369,14L368,26L366,38L363,35ZM391,11L400,19L403,25L386,37L381,38L376,34L372,24L376,20ZM181,14L180,9L173,9L170,19L174,22L176,22ZM155,22L159,24L163,21L157,20ZM408,34L411,38L411,43L395,55L389,55L387,51L387,47ZM324,45L373,46L376,52L373,54L333,52L325,50ZM415,50L421,53L421,58L401,72L397,71L395,67L396,63ZM332,61L381,64L385,68L382,70L335,68L329,67L327,63L327,61ZM427,66L430,70L430,75L410,88L406,88L404,81ZM152,70L159,73L163,74L190,88L195,95L192,100L183,97L153,81L145,86L124,85L112,80L107,81L104,84L107,88L108,105L99,107L96,116L97,128L106,130L109,129L115,113L111,107L117,105L126,97L139,97L145,89L158,93L192,111L197,110L200,102L212,102L217,95L250,113L251,111L250,109L223,94L226,91L236,91L247,81L287,80L313,82L330,81L333,76L342,77L347,81L373,79L384,83L391,81L395,87L404,93L404,95L402,96L361,98L352,94L346,98L344,97L343,93L336,93L320,95L315,100L274,101L268,103L271,106L316,104L320,100L325,104L403,100L411,99L437,81L441,91L434,99L445,98L446,101L444,105L453,108L477,147L482,150L480,158L484,158L489,152L481,148L459,108L461,105L471,104L486,106L492,101L495,104L497,109L496,118L506,135L509,140L514,138L517,140L517,147L515,154L534,151L539,155L537,169L539,202L535,206L532,203L534,179L526,182L520,182L516,177L516,162L501,161L271,180L265,181L262,184L261,202L249,205L246,208L249,680L251,682L261,682L264,694L266,696L286,689L297,684L305,683L450,635L461,630L467,629L487,623L492,623L495,619L493,605L501,597L511,599L514,602L515,614L512,622L508,626L498,630L491,626L489,630L494,635L493,639L490,642L483,639L476,644L472,649L472,657L466,654L469,650L468,646L466,644L447,656L439,665L433,663L426,665L426,662L433,655L434,651L429,648L422,648L417,652L345,675L341,675L331,679L329,681L333,684L332,689L343,692L345,696L344,700L325,694L312,704L304,708L305,701L304,700L297,702L277,721L271,717L269,711L265,708L244,715L242,712L242,692L238,688L232,685L231,665L187,659L184,662L182,682L178,682L169,676L167,680L168,685L167,688L163,688L155,680L146,685L144,683L147,676L146,672L136,662L128,664L125,653L116,646L110,647L110,640L105,634L99,629L94,630L92,623L49,585L45,567L40,560L47,553L46,535L36,534L31,530L32,525L44,526L45,505L43,500L33,499L29,495L30,490L42,491L44,485L42,467L29,464L27,457L28,455L40,456L42,450L41,430L30,429L26,425L27,419L34,420L39,417L39,394L28,393L24,389L25,383L38,383L38,361L36,357L23,356L22,353L23,346L32,347L36,344L36,323L35,320L22,319L20,315L21,308L33,309L34,307L34,285L33,282L19,281L18,278L19,271L32,271L33,253L31,244L20,243L16,239L17,232L21,233L31,230L31,211L29,204L20,205L15,203L14,200L15,193L19,194L29,191L29,170L26,165L26,146L29,142L35,144L37,139L31,129L25,126L23,114L17,108L23,102L43,98L46,100L47,108L51,110L63,100L70,100L66,108L39,140L44,147L57,147L59,145L58,141L49,138L48,134L66,111L75,105L77,100L87,98L91,88L91,80L93,75L100,74L142,79L146,77ZM233,81L237,82L235,86L227,88L205,88L201,85L202,82ZM16,96L19,97L18,100L10,109L11,122L12,125L22,130L23,136L20,141L14,140L12,142L13,165L11,167L7,159L5,139L1,136L0,127L4,122L7,110L5,107L6,105ZM452,100L456,102L452,103ZM524,102L535,109L538,105L544,104L559,110L561,114L560,134L552,135L552,120L549,117L542,117L536,110L540,122L539,134L534,137L519,137L519,123L512,109L521,107ZM419,105L423,104L420,102ZM342,111L350,115L357,129L353,139L345,143L344,146L358,164L362,166L427,161L432,157L430,155L420,155L359,160L360,156L372,140L446,135L452,131L451,127L443,127L374,132L370,130L358,108L353,106ZM266,112L266,111L263,112L264,114ZM158,113L158,110L152,107L148,101L143,101L121,154L119,163L131,165L136,161L141,170L148,169L150,168L150,159L146,154L152,147L156,148L157,154L165,155L167,136L160,134L136,160L128,152L139,134ZM301,113L307,115L311,112L303,111ZM321,113L326,114L330,111L324,110ZM283,115L290,115L290,113L288,112L273,114L274,122L296,161L300,166L298,172L305,172L309,168L310,165L299,162L278,120ZM178,119L182,117L175,115L171,118L174,121ZM208,120L208,119L204,117L187,116L173,136L174,154L176,158L199,160L204,162L205,165L204,177L195,178L176,175L174,177L176,233L174,240L176,241L191,242L199,240L205,243L227,241L227,214L237,210L239,205L239,177L243,174L263,173L269,170L269,162L265,157L239,157L238,139L233,136L222,136L221,158L216,160L205,159L204,143L202,138L195,135L186,139L181,135L188,127L204,124ZM212,120L218,123L229,121L244,123L249,119L241,114L237,117L214,118ZM333,127L338,130L340,126L336,123ZM217,128L219,129L219,127ZM552,150L558,150L559,153L558,173L555,176L550,176L549,173L550,154ZM443,154L449,157L452,153L450,150L446,150L444,151ZM156,172L157,198L160,201L166,202L167,199L166,175L160,171ZM213,176L220,177L224,180L225,209L222,211L218,208L210,211L202,211L201,209L205,204L206,179ZM79,188L85,189L85,187L75,184L69,190L71,242L68,250L72,257L70,274L73,280L73,291L70,299L74,306L72,324L75,330L75,340L73,349L76,355L76,363L73,373L77,380L75,398L78,404L78,413L75,424L79,431L76,449L80,453L80,461L77,473L81,480L78,497L82,502L82,511L79,522L83,529L81,543L84,571L80,583L84,609L88,615L96,616L100,611L94,605L92,600L77,219L77,192ZM475,198L480,198L483,203L482,224L477,229L305,250L297,250L295,248L295,223L300,217ZM91,199L106,584L107,611L105,626L110,635L114,637L116,629L117,609L112,602L120,605L124,601L122,596L121,573L110,194L108,190L101,189L92,194ZM520,208L535,209L540,214L536,223L537,243L533,248L530,245L531,222L519,219L518,212ZM288,217L290,219L289,252L287,250ZM231,243L234,246L234,254L238,255L241,249L240,241L238,239ZM529,250L534,252L537,257L534,264L533,279L534,282L531,290L528,287L530,264L517,262L516,259L517,252ZM227,259L227,257L218,256L177,255L176,258L177,281L174,289L185,291L227,291L233,294L234,303L237,304L240,299L241,291L239,287L231,290L229,288ZM483,260L489,261L487,263L276,291L279,288ZM516,292L531,293L535,295L531,316L533,323L529,331L526,328L528,305L515,303L514,296ZM312,298L316,300L312,302L284,306L279,305L286,302ZM228,308L228,306L226,305L178,303L177,306L178,328L175,337L231,341L234,344L235,351L237,351L241,346L242,339L239,335L232,338L229,335ZM340,320L342,321L342,348L339,351L338,327ZM514,332L527,333L533,336L529,355L530,361L527,371L523,369L525,346L513,343L512,336ZM490,347L493,348L492,354L488,350ZM228,356L228,354L226,353L179,351L178,354L179,375L176,384L231,388L234,391L236,397L238,398L241,393L242,385L240,381L232,385L229,382ZM490,362L493,363L492,367L489,366ZM271,370L273,372L275,597L278,599L300,595L297,599L278,603L269,599ZM512,373L527,375L531,379L525,411L521,408L523,386L511,383L510,377ZM481,376L484,379L479,381L478,378ZM469,378L472,380L470,383L468,382ZM458,381L461,383L456,386L455,383ZM446,383L450,383L451,386L445,388ZM435,385L438,388L434,390L433,387ZM424,387L427,389L425,392L422,391ZM412,389L416,392L411,395L410,392ZM401,392L404,395L400,397L399,394ZM389,395L392,396L390,399L387,398ZM376,397L380,398L380,400L375,401ZM364,399L368,400L368,402L363,403ZM340,402L343,405L343,408L338,406ZM351,402L355,402L356,405L350,407L349,404ZM229,403L229,401L227,400L180,397L179,424L177,430L230,434L234,436L235,444L238,445L241,439L242,430L240,427L233,431L229,429ZM517,413L522,413L529,419L525,430L525,444L522,450L519,447L521,425L509,424L508,421L509,415ZM229,449L229,447L227,446L181,443L180,466L177,475L233,480L238,490L241,484L242,475L241,472L233,476L229,474ZM507,453L518,453L526,457L523,468L524,474L521,488L517,485L519,464L507,461ZM506,491L519,492L524,495L521,505L522,510L520,522L518,525L516,523L517,502L505,499L504,495ZM230,494L230,492L228,491L182,488L181,510L177,519L230,524L235,526L238,534L242,527L243,520L241,516L234,520L230,519ZM504,529L514,529L522,533L519,542L521,547L517,562L514,560L515,540L503,537L502,534ZM181,535L182,552L179,563L232,568L236,570L237,577L239,577L242,570L243,563L241,560L235,563L231,562L230,537L188,532L182,532ZM474,544L469,548L466,548ZM33,544L36,546L35,550L28,551L28,547ZM30,556L33,559L35,579L45,593L43,596L36,594L34,602L31,601L28,585L24,578L25,574L30,572L28,560ZM406,562L408,564L406,564ZM402,563L404,565L399,566ZM395,565L397,567L392,569L392,567ZM502,566L510,566L519,569L520,574L516,576L518,584L526,585L534,590L534,612L530,618L525,618L525,601L523,596L513,594L513,577L502,574L501,569ZM386,568L389,569L384,573L383,571ZM460,569L466,569L465,573L467,578L467,591L465,597L461,601L300,653L293,651L293,629L300,623L328,614L333,608L335,608L335,612L338,611L343,605L345,605L345,609L349,608L372,600L381,598L426,584L428,580L434,578L444,575L445,576L443,579L452,576L453,575L448,575L448,574ZM360,575L363,576L361,578L304,595L302,594L304,592ZM182,581L183,594L180,605L232,611L236,613L237,620L239,620L243,613L243,605L240,602L235,606L231,605L230,580L185,575L182,576ZM423,581L425,583L421,583ZM413,584L415,586L411,586ZM390,591L391,592L389,593ZM51,598L56,599L58,604L67,613L56,617L49,612L48,604ZM351,602L353,604L351,604ZM268,603L273,604L272,611L268,608ZM323,610L325,612L321,613ZM312,613L315,614L313,616L292,622L295,619ZM231,625L231,622L223,621L184,618L184,635L180,647L233,654L239,662L242,655L243,647L240,644L236,649L232,647ZM528,632L532,633L531,642L524,647L524,637ZM507,639L512,641L513,648L510,656L506,658L501,656L494,657L493,649L495,645ZM341,678L350,683L353,689L340,681ZM384,679L390,682L385,693L378,696L367,693L366,690L369,687ZM179,686L184,688L185,691L186,718L197,727L212,731L213,737L210,742L198,740L188,735L185,745L183,745L179,743L177,725L163,708L163,702L166,701L174,709L177,708L177,690ZM203,686L223,689L227,693L228,712L227,721L224,724L216,726L213,725L210,703L198,699L191,693L194,690ZM294,699L296,699L295,696ZM260,725L263,727L262,739L248,745L243,745L242,736L244,732ZM223,738L227,740L227,755L225,759L220,756L212,757L213,744Z'/%3E%3Cpath fill='%23ac4a0e' fill-rule='evenodd' d='M151,7L169,7L172,10L169,19L143,21L138,19L139,15L143,8ZM124,23L137,24L141,28L137,30L127,29L123,27ZM232,42L234,44L231,45ZM324,45L373,46L376,52L373,54L333,52L325,50ZM332,61L381,64L385,68L382,70L335,68L329,67L327,63L327,61ZM333,76L342,77L347,81L373,79L384,83L391,81L395,87L404,93L404,96L363,97L357,94L336,93L320,95L315,100L274,101L268,104L271,106L316,104L320,100L325,104L350,103L353,104L352,107L343,110L343,113L341,114L333,115L329,110L324,110L321,111L321,116L314,116L310,111L303,111L301,112L302,117L293,117L290,112L279,112L273,113L273,117L267,119L251,119L241,114L237,117L213,118L213,120L218,123L217,126L207,124L209,120L207,118L189,116L183,119L177,115L188,110L196,111L199,103L212,102L216,95L250,113L251,111L250,109L223,94L226,91L236,91L242,86L245,81L287,80L313,82L330,81ZM233,81L237,82L235,86L227,88L205,88L201,85L202,82ZM92,83L104,84L107,88L107,105L94,105L90,109L96,117L98,129L108,130L116,107L126,97L139,97L142,101L121,152L118,155L108,151L101,146L95,152L84,151L79,143L80,140L85,139L86,136L78,134L73,131L76,121L84,105L78,100L87,98ZM16,96L19,97L18,100L10,109L11,122L12,125L22,130L23,136L20,141L14,140L12,142L13,165L11,167L7,159L5,139L1,136L0,127L4,122L9,101ZM41,98L43,100L41,100ZM439,98L446,100L444,105L451,107L445,110L451,123L448,127L374,132L368,126L361,113L364,107L360,104L361,102L408,99L411,101L411,105L414,106L437,106L439,104L437,100ZM452,100L456,102L452,103ZM491,101L494,102L496,106L497,111L495,114L488,108ZM65,102L68,103L66,108L39,140L41,145L39,147L36,144L36,136ZM524,102L533,108L524,108L523,105ZM469,104L474,106L469,108ZM394,106L402,107L404,105L395,104ZM373,107L382,108L384,106L374,105ZM266,112L266,111L263,112L264,114ZM332,128L338,131L347,149L357,161L356,164L351,162L343,155L331,132ZM168,136L173,139L174,154L176,158L199,160L204,162L205,165L204,177L195,178L176,175L174,177L176,233L174,240L179,242L199,240L205,243L230,241L234,247L234,255L229,258L179,255L176,258L177,281L175,289L185,291L202,290L207,292L227,291L234,295L234,302L230,306L178,303L177,306L178,328L175,337L231,341L235,346L234,352L230,354L181,351L178,354L179,375L176,384L231,388L234,391L235,396L231,401L180,397L179,424L177,430L230,434L235,437L235,443L231,447L181,443L180,466L177,475L231,480L236,485L236,490L232,492L188,488L181,489L181,510L178,519L230,524L235,526L236,532L232,537L182,532L182,552L178,563L232,568L236,570L236,576L235,579L230,580L183,575L182,578L183,594L179,605L186,607L232,611L236,613L236,618L233,623L184,618L184,635L180,647L231,653L236,655L237,660L236,663L231,665L185,659L183,675L171,673L167,680L168,687L165,688L116,645L110,638L115,636L117,607L124,601L122,596L109,192L107,187L103,185L97,190L71,183L69,207L71,242L68,248L72,257L70,274L73,280L73,291L70,299L74,306L72,324L75,330L75,340L73,349L76,355L76,363L73,373L77,380L75,398L78,404L78,413L75,424L79,431L76,449L80,455L77,473L81,478L81,486L78,497L82,504L79,522L83,529L81,543L84,571L80,583L84,609L89,615L96,616L100,613L92,600L77,219L77,190L80,188L85,189L91,193L106,584L107,611L105,626L109,632L107,635L51,586L49,582L52,578L52,568L46,557L46,535L36,534L31,530L32,525L44,526L45,505L43,500L30,498L29,490L42,491L44,483L42,467L29,463L27,456L28,455L40,455L42,441L40,430L30,429L26,425L27,419L34,420L39,417L39,394L26,393L24,391L24,385L25,383L37,384L39,378L37,359L23,355L22,348L23,346L35,346L37,337L36,321L21,318L20,310L21,308L33,308L35,295L33,283L19,281L18,273L19,271L31,271L33,253L31,244L20,243L16,239L17,232L21,233L31,230L31,211L29,204L20,205L15,203L14,195L15,193L19,194L29,191L29,170L33,162L32,153L36,151L154,177L157,183L157,198L160,201L166,202L167,199L166,175L151,168L150,158L154,154L165,155L166,140ZM512,138L516,139L517,142L517,149L515,151L512,150L510,142ZM147,142L149,144L146,149L139,157L136,157L137,153ZM478,149L481,150L482,152L480,157L477,154ZM134,161L138,163L139,167L134,166ZM297,163L301,168L296,171L295,167ZM536,175L538,177L537,180L534,179ZM223,187L225,189L225,207L221,211L219,208L222,203ZM475,198L480,198L483,203L482,224L477,229L305,250L297,250L295,248L295,223L300,217ZM240,206L245,205L246,208L249,682L245,684L241,681L241,666L239,663L243,653L239,622L243,611L240,596L239,577L243,563L240,553L239,534L242,527L243,520L240,513L239,491L242,482L239,466L239,446L242,437L239,421L239,399L242,391L242,385L239,379L238,352L241,346L242,339L238,329L238,305L241,297L238,282L238,256L241,249L241,243L238,236L237,210ZM520,208L535,209L540,214L539,220L533,222L519,220L518,212ZM288,217L290,219L289,252L287,250ZM529,250L537,255L535,262L529,264L517,261L517,253ZM483,260L489,261L487,263L276,291L279,288ZM516,292L531,293L535,295L535,301L529,305L515,304L514,296ZM312,298L316,300L312,302L284,306L279,305L286,302ZM340,320L342,321L342,348L339,351L338,327ZM514,332L529,333L533,336L532,341L527,346L513,344L512,336ZM490,347L493,348L492,354L488,350ZM490,362L493,363L492,367L489,366ZM271,370L273,371L274,587L276,599L289,596L292,597L278,603L269,599ZM512,373L527,375L531,379L530,382L524,386L511,384L510,377ZM481,376L484,379L479,381L478,378ZM469,378L472,380L470,383L468,382ZM458,381L461,383L456,386L455,383ZM446,383L450,383L451,386L445,388ZM435,385L438,388L434,390L433,387ZM424,387L427,389L425,392L422,391ZM412,389L416,392L411,395L410,392ZM401,392L404,395L400,397L399,394ZM389,395L392,396L390,399L387,398ZM376,397L380,398L380,400L375,401ZM364,399L368,400L368,402L363,403ZM340,402L343,405L343,408L338,406ZM351,402L355,402L356,405L350,407L349,404ZM517,413L522,413L526,416L529,419L527,423L522,425L509,423L509,415ZM507,453L520,454L526,457L526,462L519,464L507,462L506,459ZM506,491L521,492L524,495L524,501L518,502L505,500L504,495ZM504,529L519,530L522,533L522,538L514,540L503,538L502,534ZM30,556L33,559L35,579L45,593L43,596L36,594L34,602L31,601L28,585L24,578L25,574L30,572L28,560ZM406,562L408,564L406,564ZM402,563L404,565L399,566ZM395,565L397,567L392,569L392,567ZM502,566L516,568L520,570L520,574L514,577L503,575L501,571ZM461,573L465,574L467,578L467,591L465,597L461,601L300,653L293,651L293,629L300,623L328,614L333,608L335,608L335,612L338,611L343,605L345,605L345,609L349,608L372,600L381,598ZM360,575L363,576L361,578L304,595L302,594L304,592ZM113,602L115,603L115,605L112,604ZM351,602L353,604L351,604ZM268,603L273,604L272,611L268,608ZM323,610L325,612L321,613ZM312,613L315,614L313,616L292,622L295,619ZM485,623L491,624L490,627L467,635L468,643L458,650L455,650L458,641L453,639L430,647L422,648L417,652L345,675L335,677L305,688L303,690L304,699L297,702L278,721L275,720L275,717L290,706L296,697L293,694L289,694L268,701L264,699L265,696L286,689L297,684L305,683L450,635L461,630L467,629ZM490,633L494,637L490,642L486,638ZM511,649L513,651L510,656L504,657L504,655ZM469,649L473,651L472,657L466,654ZM439,661L439,664L436,664ZM384,679L390,682L385,693L378,696L367,693L366,690L369,687ZM179,686L184,688L185,691L186,718L197,727L212,731L213,737L210,742L198,740L188,735L185,745L183,745L179,743L177,725L163,708L163,702L166,701L174,709L177,708L177,690ZM330,690L342,691L345,694L345,699L342,700L330,696L328,694ZM226,752L227,755L223,759L221,755Z'/%3E%3Cpath fill='%23c4c8cb' fill-rule='evenodd' d='M151,7L169,7L172,10L169,19L143,21L138,19L139,15L143,8ZM124,23L137,24L141,28L137,30L127,29L123,27ZM232,42L234,44L231,45ZM324,45L373,46L376,52L373,54L333,52L325,50ZM332,61L381,64L385,68L382,70L335,68L329,67L327,63L327,61ZM333,76L342,77L347,81L373,79L384,83L391,81L395,87L404,93L404,95L402,96L363,97L357,94L336,93L320,95L315,100L270,102L243,86L247,81L287,80L313,82L330,81ZM233,81L237,82L235,86L227,88L205,88L201,85L202,82ZM92,83L104,84L107,88L107,105L94,105L90,109L96,115L98,129L108,130L117,107L125,97L137,97L143,101L121,152L118,155L108,151L101,146L95,152L84,151L79,143L80,140L85,139L86,136L78,134L73,131L76,121L84,105L78,100L87,98ZM224,91L236,91L265,107L268,106L316,104L320,100L325,104L350,103L353,106L351,108L343,110L343,114L335,115L331,114L328,110L322,111L322,115L319,116L312,116L310,111L303,111L301,112L302,116L300,117L291,117L288,112L279,112L273,113L273,117L269,118L251,119L245,115L246,112L251,113L251,110L224,95ZM16,96L19,97L18,100L10,109L11,122L12,125L22,130L23,136L20,141L14,140L12,142L13,165L11,167L7,159L5,139L1,136L0,127L4,122L9,101ZM41,98L43,100L41,100ZM439,98L446,99L444,105L451,107L445,110L451,123L448,127L374,132L367,124L361,112L364,108L360,104L361,102L409,99L411,101L411,105L414,106L437,106L439,104L436,100ZM451,100L457,101L454,103ZM491,101L494,102L496,106L497,111L495,114L488,108ZM65,102L69,103L66,108L39,140L41,145L39,147L36,144L36,136ZM200,102L212,102L217,110L237,113L240,116L213,118L213,120L218,123L217,126L207,124L209,119L204,117L189,116L183,119L177,114L188,110L196,111ZM524,102L533,108L524,108L523,105ZM469,104L474,106L469,108ZM394,106L402,107L404,105L395,104ZM373,107L382,108L384,106L374,105ZM266,112L266,111L263,112L264,114ZM332,128L338,131L347,149L357,161L356,164L351,162L343,155L331,132ZM168,136L173,139L174,154L176,158L199,160L204,162L205,165L204,177L195,178L175,176L175,206L173,210L169,208L166,203L166,175L160,171L155,170L150,165L151,155L155,154L163,156L166,154L166,140ZM512,138L516,139L517,142L517,149L515,151L512,150L510,142ZM147,142L149,143L149,145L136,158L137,153ZM478,149L481,150L482,152L480,157L477,154ZM134,161L138,163L139,167L134,166ZM297,163L301,168L296,171L295,167ZM536,175L538,177L537,180L534,179ZM73,179L96,184L99,185L100,189L97,190L74,183L72,181ZM223,187L225,189L225,207L221,211L219,208L222,203ZM79,188L87,190L91,192L92,201L107,610L105,615L94,606L92,600L77,219L77,192ZM15,193L28,193L30,197L30,201L25,205L16,204L14,200ZM475,198L480,198L483,203L482,224L477,229L305,250L297,250L295,248L295,223L300,217ZM520,208L535,209L540,214L539,220L533,222L519,220L518,212ZM288,217L290,219L289,252L287,250ZM54,220L70,223L71,226L71,242L68,250L72,257L70,274L73,280L73,291L70,299L74,306L72,324L75,330L73,349L76,355L76,363L73,373L77,380L75,398L78,404L78,413L75,424L79,431L76,449L80,455L77,473L81,480L78,497L82,504L79,522L83,529L82,550L67,537L64,526L51,230ZM17,232L21,233L30,232L32,236L31,242L23,244L17,242ZM173,241L191,242L199,240L205,243L230,241L234,245L234,253L229,258L176,255L170,248ZM123,242L139,246L143,253L143,280L141,285L144,292L144,354L147,408L146,432L148,444L147,468L149,485L148,509L150,522L149,548L152,601L149,604L145,603L133,592L130,575L121,277L121,244ZM529,250L537,255L535,262L529,264L517,261L517,253ZM483,260L489,261L487,263L276,291L279,288ZM19,271L26,270L33,273L33,281L25,282L19,280ZM174,290L202,290L207,292L227,291L234,295L234,302L230,306L176,304L173,302L171,297ZM516,292L531,293L535,295L535,301L529,305L515,304L514,296ZM312,298L316,300L312,302L284,306L279,305L286,302ZM21,308L34,310L36,314L35,319L27,320L21,318ZM340,320L342,321L342,348L339,351L338,327ZM514,332L529,333L533,336L532,341L527,346L513,344L512,336ZM174,338L231,341L234,344L235,349L234,352L230,354L178,351L172,344ZM23,346L36,347L38,352L36,356L29,357L23,355ZM490,347L493,348L492,354L488,350ZM490,362L493,363L492,367L489,366ZM512,373L527,375L531,379L530,382L524,386L511,384L510,377ZM481,376L484,379L479,381L478,378ZM469,378L472,380L470,383L468,382ZM458,381L461,383L456,386L455,383ZM25,383L38,384L39,390L36,393L26,393L24,389ZM446,383L450,383L451,386L445,388ZM175,385L231,388L234,391L235,396L231,401L178,398L175,396L173,391ZM435,385L438,388L434,390L433,387ZM424,387L427,389L425,392L422,391ZM412,389L416,392L411,395L410,392ZM401,392L404,395L400,397L399,394ZM389,395L392,396L390,399L387,398ZM376,397L380,398L380,400L375,401ZM364,399L368,400L368,402L363,403ZM340,402L343,405L343,408L338,406ZM351,402L355,402L356,405L350,407L349,404ZM517,413L522,413L526,416L529,419L527,423L522,425L509,423L509,415ZM27,419L40,420L40,428L31,429L27,428ZM176,431L230,434L235,437L235,443L231,447L179,444L174,437ZM507,453L520,454L526,457L526,462L519,464L507,462L506,459ZM28,455L41,456L43,463L34,465L29,464ZM177,476L231,480L236,483L236,488L232,492L181,488L176,484L175,479ZM30,490L43,491L44,497L41,500L31,499L29,495ZM506,491L521,492L524,495L524,501L518,502L505,500L504,495ZM177,520L230,524L235,526L236,532L232,537L181,532L177,528ZM32,525L40,524L45,526L46,533L34,533L31,530ZM504,529L519,530L522,533L522,538L514,540L503,538L502,534ZM30,556L33,559L35,579L45,593L43,596L36,594L34,602L31,601L28,585L24,578L25,574L30,572L28,560ZM417,559L421,560L415,562L394,569L391,568ZM178,564L232,568L236,570L236,576L235,579L230,580L181,576L177,572ZM502,566L516,568L520,570L520,574L514,577L503,575L501,571ZM379,570L382,571L377,573L304,595L301,594L304,592ZM461,573L465,574L467,578L467,591L465,597L461,601L300,653L293,651L294,626L300,623L328,614L331,612L319,614L293,623L291,621L293,619L358,600L357,604L362,604L367,602L368,597L372,597L370,600L381,598ZM51,580L82,605L87,614L94,616L104,626L109,632L108,635L101,632L51,586L49,582ZM287,596L292,596L292,599L278,603L274,601ZM112,601L115,604L113,604ZM122,603L125,604L127,609L125,631L120,641L166,681L168,685L167,688L162,687L110,638L115,636L117,609L118,606ZM268,603L273,604L272,611L268,608ZM179,606L232,611L236,613L236,618L233,623L184,618L180,616L178,612ZM353,606L354,604L344,608ZM340,610L339,608L334,611ZM485,623L491,624L490,627L467,635L468,643L458,650L455,650L458,641L453,639L430,647L422,648L417,652L345,675L335,677L305,688L303,690L304,699L297,702L278,721L275,720L275,717L290,706L296,697L293,694L289,694L268,701L264,699L265,696L286,689L297,684L305,683L450,635L461,630L467,629ZM490,633L494,637L490,642L486,638ZM180,648L231,653L236,655L237,660L236,663L231,665L184,659L179,654ZM511,649L513,651L510,656L504,657L504,655ZM469,649L473,651L472,657L466,654ZM439,661L439,664L436,664ZM384,679L390,682L385,693L374,696L366,692L369,687ZM179,686L184,688L185,691L186,718L197,727L212,731L213,737L210,742L198,740L188,735L185,745L183,745L179,743L177,725L163,708L163,702L166,701L174,709L177,708L177,690ZM330,690L342,691L345,694L345,699L342,700L330,696L328,694ZM226,752L227,755L223,759L221,755Z'/%3E%3Cpath fill='%23070b13' fill-rule='evenodd' d='M232,42L234,45L230,44ZM286,42L287,43L285,44ZM324,46L373,46L377,52L373,54L332,52L325,50ZM326,61L381,64L385,68L383,70L335,68L328,66ZM333,76L342,78L347,81L373,79L384,83L391,82L395,87L404,93L404,95L402,96L363,97L357,94L336,93L320,95L315,100L270,102L243,86L247,81L287,80L313,82L330,81L330,77ZM233,81L237,82L235,86L227,88L205,88L201,85L202,82ZM92,84L106,85L107,105L99,106L93,104L89,96ZM224,91L236,91L265,108L264,114L268,111L272,113L273,117L267,119L249,119L245,114L247,112L251,113L251,110L224,95ZM41,98L46,102L41,101ZM78,99L84,99L85,102L78,102ZM320,100L322,102L322,104L319,103ZM491,102L494,102L496,106L497,111L495,114L488,108ZM200,102L212,102L217,110L237,113L240,116L213,118L213,120L218,123L217,126L207,124L209,119L204,117L189,116L183,119L177,114L188,110L196,111ZM524,102L533,108L523,107ZM469,104L474,106L469,108ZM445,106L451,108L447,109L445,108ZM8,110L11,114L12,124L20,129L23,132L21,140L14,140L12,142L12,168L7,161L7,146L5,139L1,136L0,127L4,122L6,114ZM337,110L342,110L343,114L335,115L330,114L331,111ZM317,111L321,113L321,116L311,115L312,112ZM297,113L302,114L302,117L290,116L291,113ZM332,128L338,131L347,149L357,161L356,164L351,162L343,155L331,132ZM96,128L107,131L102,145L95,152L84,151L80,145L79,141L85,139L89,133ZM168,137L173,138L174,154L176,158L199,160L204,162L205,165L204,177L195,178L175,176L175,206L173,210L169,208L166,203L166,175L162,172L153,169L150,165L151,155L155,154L163,156L166,154ZM512,138L515,139L517,141L517,148L515,151L512,150L510,142ZM37,140L41,145L41,147L36,144ZM478,149L481,150L482,152L480,157L477,154ZM538,156L539,157L538,163ZM134,161L139,167L134,166ZM297,164L299,164L301,166L298,171L295,168ZM537,173L538,179L536,181L534,177ZM223,181L225,189L225,207L222,211L219,208L222,203ZM79,188L87,190L91,192L92,201L107,610L105,615L94,606L92,600L77,219L77,191ZM15,193L28,193L30,201L25,205L16,204L14,200ZM520,209L535,209L539,214L539,220L533,222L519,220L518,212ZM288,217L290,219L289,252L287,250ZM54,220L71,224L70,244L68,242L67,232L63,227L53,224ZM17,232L21,233L30,232L32,236L31,242L23,244L17,242ZM173,241L191,242L199,240L205,243L230,241L233,245L234,253L229,258L176,255L170,248ZM123,242L139,246L142,251L142,282L140,280L138,255L122,247L121,244ZM529,250L537,255L535,262L529,264L517,261L517,253ZM70,255L72,257L71,268L69,266ZM483,260L489,261L487,263L276,291L279,288ZM19,271L26,270L33,273L33,281L24,282L19,280ZM71,278L73,280L72,293L70,291ZM141,287L144,292L144,354L147,408L146,432L148,444L148,509L150,522L149,548L152,601L149,604L145,603L134,592L136,592L145,597L148,594L140,298ZM174,290L202,290L207,292L227,291L233,295L234,302L230,306L176,304L173,302L171,297ZM516,293L531,293L535,295L535,301L529,305L515,304L514,296ZM312,298L316,300L312,302L284,306L279,305L286,302ZM72,304L74,306L73,318L71,316ZM21,308L34,310L36,314L35,319L26,320L21,318ZM340,320L342,321L342,348L339,351L338,327ZM73,328L75,330L74,342L72,340ZM514,332L529,333L533,336L532,341L527,346L513,344L512,336ZM174,338L231,341L234,344L235,350L230,354L178,351L172,344ZM23,346L36,347L38,352L36,356L23,355ZM490,347L493,348L492,354L488,350ZM74,353L76,355L75,365L73,363ZM490,362L493,363L492,367L489,366ZM512,374L527,375L531,379L530,382L524,386L511,384L510,377ZM481,376L484,379L479,381L478,378ZM75,378L77,380L76,390L74,388ZM469,378L472,380L470,383L468,382ZM458,381L461,383L456,386L455,383ZM25,383L38,384L39,390L36,393L26,393L24,389ZM446,383L450,383L451,386L445,388ZM175,385L231,388L234,391L235,397L231,401L178,398L175,396L173,391ZM435,385L438,388L434,390L433,387ZM424,387L427,389L425,392L422,391ZM412,389L416,392L411,395L410,392ZM401,392L404,395L400,397L399,394ZM389,395L392,396L390,399L387,398ZM376,397L380,398L380,400L375,401ZM364,399L368,400L368,402L363,403ZM76,402L78,404L77,415L75,413ZM340,402L343,405L343,408L338,406ZM351,402L355,402L356,405L350,407L349,404ZM517,413L522,413L528,418L527,424L509,423L509,415ZM27,419L40,420L40,428L31,429L27,428ZM77,429L79,431L78,439L76,437ZM176,431L230,434L235,437L235,443L231,447L179,444L174,437ZM78,453L80,455L79,463L77,461ZM507,453L520,454L526,457L526,462L518,464L507,462L506,459ZM28,455L41,456L43,460L42,463L34,465L29,464ZM177,476L231,480L235,483L236,488L232,492L181,488L176,484ZM79,478L81,480L80,488L78,486ZM30,490L43,491L44,497L41,500L31,499L29,495ZM506,492L521,492L524,495L524,501L518,502L505,500L504,495ZM80,502L82,504L81,513L79,511ZM177,520L230,524L235,526L236,533L230,537L181,532L177,528ZM32,525L40,524L45,526L46,533L34,533L31,530ZM81,527L83,529L82,538L80,536ZM504,529L519,530L522,533L522,538L514,540L503,538L502,534ZM70,540L81,544L82,550L76,547ZM30,556L33,559L35,579L45,593L43,597L36,594L33,602L28,585L24,578L24,573L30,572L28,559ZM178,564L232,568L236,570L236,576L235,579L230,580L181,576L177,572ZM502,566L516,568L520,572L514,577L503,575L501,571ZM51,580L82,605L87,614L94,616L104,626L109,632L108,635L101,632L51,586L49,582ZM268,603L273,604L272,611L268,608ZM179,606L232,611L236,613L236,619L231,623L184,618L180,616L178,612ZM485,623L491,624L489,628L463,636L459,639L450,640L430,647L422,648L417,652L345,675L335,677L294,694L268,701L264,699L265,696L286,689L297,684L305,683L450,635L461,630L467,629ZM490,633L494,637L490,642L486,640ZM110,636L120,640L166,681L167,687L163,688L154,680L116,645L110,638ZM459,643L462,645L460,649L448,655L456,648ZM512,647L510,656L503,657ZM180,648L231,653L236,655L237,661L231,665L184,659L179,654ZM469,649L473,651L472,658L465,654ZM444,656L445,658L442,660ZM439,660L439,664L436,664ZM179,687L184,688L185,691L186,718L197,727L212,731L213,737L210,742L198,740L188,735L186,736L185,745L183,745L179,743L177,725L163,708L164,701L174,709L177,708L177,690ZM330,690L342,691L345,694L345,699L342,700L329,695L328,694ZM294,701L297,702L295,706L282,715L279,720L274,720L274,718L290,706ZM226,752L227,756L223,759L221,755Z'/%3E%3Cpath fill='%23eb9b3e' fill-rule='evenodd' d='M371,79L384,83L405,94L402,96L382,97L363,97L357,94L336,93L320,95L315,100L270,102L243,86L245,81L264,80L313,82ZM233,81L237,82L235,86L227,88L205,88L201,85L202,82ZM224,91L236,91L265,108L264,113L273,115L273,117L249,119L244,115L246,112L251,113L251,110L224,95ZM78,99L85,100L83,102L78,101ZM200,102L212,102L217,110L234,112L241,115L237,117L211,119L197,116L177,116L177,113L187,111L196,111ZM469,104L475,106L469,107L467,106ZM445,107L452,108L447,109ZM337,110L342,110L343,114L333,115L330,113L331,111ZM317,111L321,113L321,116L314,116L311,114ZM297,113L302,114L302,117L290,116L291,113ZM69,230L71,232L70,244L67,233ZM70,255L72,257L71,268L69,266ZM491,259L492,261L487,263L275,291L279,288ZM71,278L73,280L72,293L70,291ZM312,298L316,300L312,302L284,306L279,305L286,302ZM72,304L74,306L73,318L71,316ZM340,320L342,321L342,348L339,351L338,327ZM73,328L75,330L74,342L72,340ZM490,347L493,348L492,354L488,350ZM74,353L76,355L75,365L73,363ZM490,362L493,363L492,367L489,366ZM481,376L484,379L479,381L478,378ZM75,378L77,380L76,390L74,388ZM469,378L472,380L470,383L468,382ZM458,381L461,383L456,386L455,383ZM446,383L450,383L451,386L445,388ZM435,385L438,388L434,390L433,387ZM424,387L427,389L425,392L422,391ZM412,389L416,392L411,395L410,392ZM401,392L404,395L400,397L399,394ZM389,395L392,396L390,399L387,398ZM376,397L380,398L380,400L375,401ZM364,399L368,400L368,402L363,403ZM76,402L78,404L77,415L75,413ZM340,402L343,405L343,408L338,406ZM351,402L355,402L356,405L350,407L349,404ZM77,429L79,431L78,439L76,437ZM78,453L80,455L79,463L77,461ZM79,478L81,480L80,488L78,486ZM80,502L82,504L81,513L79,511ZM81,527L83,529L82,538L80,536ZM51,580L82,605L87,614L94,616L104,626L109,635L100,631L51,586L49,582ZM485,623L491,624L489,628L476,631L459,639L450,640L430,647L422,648L417,652L345,675L335,677L294,694L268,701L264,699L265,696L286,689L297,684L305,683L450,635L461,630L467,629ZM110,636L120,640L166,681L167,687L163,688L154,680L116,645L110,638Z'/%3E%3Cpath fill='%23493123' fill-rule='evenodd' d='M202,82L204,84L201,86ZM332,86L341,86L343,88L334,89L332,88ZM303,87L317,87L319,89L305,90L303,89ZM78,99L80,101L78,101ZM263,108L265,109L265,111L262,110ZM338,110L342,110L343,113L338,114ZM246,112L250,113L248,116L245,115ZM177,113L179,115L177,115ZM69,224L71,226L70,245L67,233ZM69,254L72,257L72,266L70,270ZM70,277L73,280L73,291L71,294ZM312,298L317,300L312,302L284,306L278,305L286,302ZM71,303L74,306L74,316L72,320ZM340,320L342,321L342,348L339,351L338,327ZM72,327L75,330L75,340L73,344ZM490,347L493,348L492,355L488,350ZM73,352L76,355L76,363L74,367ZM490,362L493,363L492,367L489,366ZM481,376L484,379L479,381L478,378ZM74,377L77,380L75,392ZM469,378L472,380L471,382L468,382ZM458,381L462,383L456,386L455,383ZM446,383L450,383L451,386L445,388ZM435,385L439,388L434,390L433,387ZM424,387L428,390L424,392L422,390ZM412,389L417,392L411,395L410,393ZM401,392L405,395L400,397L399,394ZM389,395L393,397L389,399L387,397ZM376,397L381,400L375,402ZM364,399L368,400L368,402L363,403ZM75,401L78,404L78,413L76,417ZM340,402L343,405L343,408L338,406ZM351,402L355,402L356,404L350,407L349,404ZM76,428L79,431L78,442L76,439ZM77,452L80,454L79,466L77,463ZM79,478L81,480L79,490ZM80,502L82,504L81,516L79,513ZM81,527L83,527L83,536L80,542ZM83,611L87,613L86,616L82,614ZM110,636L113,639L110,639Z'/%3E%3Cpath fill='%23bb7533' fill-rule='evenodd' d='M202,82L204,84L202,86L200,84ZM332,87L342,86L344,88L333,89ZM303,88L318,87L320,89L304,90ZM78,99L80,101L77,101ZM263,108L265,109L265,111L262,110ZM338,111L342,110L344,113L338,114ZM246,112L250,113L248,116L245,115ZM176,114L180,115L177,115ZM339,326L342,326L341,332L338,331ZM490,347L493,350L490,351L487,349ZM491,362L493,364L492,367L489,365ZM340,402L342,404L339,406L338,404ZM83,611L87,613L86,616L81,614ZM109,636L113,637L113,639L110,639ZM417,652L420,654L418,655Z'/%3E%3Cpath fill='%237e4f2c' fill-rule='evenodd' d='M261,106L265,108L265,110L263,110ZM490,347L493,348L491,352ZM340,402L342,404L339,407L338,404Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.brand { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.15; flex: 1 1 auto; min-width: 0; }
+.brand .name { font-size: 18px; letter-spacing: .02em; flex: none; }
+.slogan { font: 500 9px var(--mono); letter-spacing: .15em; text-transform: uppercase; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.titlebar .mode { font: 500 10px var(--mono); letter-spacing: .08em; opacity: .85; margin-left: auto; }
+.titlebar .btn { background: var(--face); }
+.menu { position: absolute; left: 6px; top: 54px; z-index: 60; min-width: 230px; padding: 3px; background: var(--panel); border: 1px solid var(--bd); box-shadow: 2px 2px 0 rgba(26,26,26,.35); }
+.menu hr { border: 0; border-top: 1px solid var(--shadow); margin: 3px 0; }
+.mi { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 12px; min-height: 40px; cursor: pointer; }
+.mi:hover:not(:disabled), .mi:focus-visible { background: var(--title); color: #fff; outline: 0; }
+.mi:disabled { color: var(--dis); cursor: default; }
+.banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; padding: 3px 8px; border: 0; border-bottom: 1px solid var(--bd); background: #f4ecd0; }
+
+/* tabs: flat, the open one has a slate line on top */
+.tabs { background: var(--desk); padding: 6px 8px 0; gap: 0; flex-wrap: nowrap; overflow-x: auto; border-bottom: 1px solid var(--bd); }
+.tab { flex: 1 1 0; max-width: 150px; min-height: 36px; padding: 4px 10px; background: var(--panel); color: var(--bd); top: 0; border-bottom: 0; border-color: var(--shadow); }
+.tab + .tab { margin-left: -1px; }
+.tab[aria-selected="true"] { color: var(--dark); font-weight: 600; background: var(--panel); border-color: var(--bd); border-top: 2px solid var(--title); margin-bottom: -1px; padding-bottom: 5px; z-index: 1; }
+.page { margin: 0; border-width: 0; padding: 10px; background: var(--panel); }
+
+/* the Units page: team strip, the team panels, the picker */
+#page-units { display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+.strip { display: flex; gap: 6px; align-items: stretch; flex: none; }
+.arrow { min-width: 42px; padding: 0; font-size: 22px; line-height: 1; }
+.chips { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.chip { flex: none; min-width: 118px; text-align: left; display: flex; flex-direction: column; padding: 4px 10px; border-left-width: 6px; background: var(--face); cursor: pointer; box-shadow: inset 1px 1px var(--light), inset -1px -1px var(--shadow); font: inherit; color: var(--dark); }
+.chip b { font-weight: 600; max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip small { font-size: 11px; color: var(--bd); white-space: nowrap; }
+.chip.on { background: var(--title); color: #fff; box-shadow: none; border-color: var(--title-bd); }
+.chip.on small { color: #dfe8f1; }
+.chip.add { min-width: 64px; align-items: center; border-left-width: 1px; }
+.forces { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
+.win.team { background: var(--panel); border: 1px solid var(--bd); }
+.team .wtitle { cursor: default; background: var(--title); border-left: 8px solid var(--shadow); touch-action: auto; }
+.team .list { max-height: none; }
+.team-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.team tbody tr[data-ui] { -webkit-touch-callout: none; user-select: none; }
+@media (min-width: 901px) {
+  .forces { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+  .arrow { display: none; }
+  .team .list { max-height: 340px; }
+}
+.picker { z-index: 20; display: flex; flex-direction: column; height: min(58vh, 480px); min-height: 0; background: var(--panel); }
+.picker-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--title); color: #fff; flex: none; }
+.picker-body { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; }
+.picker .ub-list { flex: 1; min-height: 110px; max-height: none; }
+.picker .add-to label { display: none; }          /* the team is chosen with the chips below; the picker's title names it */
+.picker .add-to .btn { flex: 1 1 auto; }
+.picker .filters { margin: 0; }
+
+/* the information area and the fixed action bar */
+.infobar { flex: none; padding: 4px 10px; background: var(--panel); border-top: 1px solid var(--bd); font-size: 12px; display: flex; flex-direction: column; gap: 2px; }
+.info-line { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.infobar .readout { font: 12px var(--mono); white-space: pre-line; background: none; padding: 0; min-height: 0; }
+.online-box { display: none; gap: 8px; align-items: end; flex-wrap: wrap; padding: 4px 0; }
+.online-box.open { display: flex; }      /* only when opened (Host / Join, or Lobby): it floats over the bottom of the page, so it is never forced open while connected */
+.runs-pop { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+.actionbar { flex: none; display: grid; grid-template-columns: 1fr 1fr 1.8fr 1fr 1fr; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--face); border-top: 1px solid var(--bd); }
+.ab { min-height: 58px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 12px; line-height: 1.15; text-align: center; cursor: pointer; background: var(--face); color: var(--dark); min-width: 0; }
+.ab .big { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ab.spare { border-color: transparent; box-shadow: none; background: transparent; cursor: default; }
+.commit { position: relative; overflow: hidden; min-height: 58px; padding: 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; background: var(--title); color: #fff; border-color: var(--title-bd); box-shadow: inset 1px 1px #7d94ab, inset -1px -1px var(--title-bd); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.commit .lab { position: relative; font-size: 18px; font-weight: 700; letter-spacing: .02em; }
+.commit .sub { position: relative; font-size: 10px; font-weight: 600; opacity: .9; }
+.commit .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255,255,255,.35); }
+.commit:disabled { background: var(--face); color: var(--dis); border-color: var(--shadow); box-shadow: none; }
+
+/* the Viewer: a battle over the whole window, opened from Results */
+.viewer { position: absolute; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--face); }
+.viewer-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 8px; background: var(--title); color: #fff; flex: none; }
+.viewer-bar .btn { background: var(--face); }
+.viewer-bar label, .viewer-bar .note { color: #fff; }
+.viewer-bar .replay-bar { margin: 0; }
+.viewer .replay-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--field); }
+
+@media (max-width: 760px) {
+  .logo { width: 34px; height: 34px; }
+  .brand .name { font-size: 16px; }
+  .picker { height: min(60vh, 480px); }
+  .dialog.about, .dialog.custom { max-height: calc(100dvh - 24px); }
+  .dialog-body { overflow: auto; }
+}
+.win.team:not(.float) { resize: none; }
+.picker { flex: none; }
+.actionbar { padding-inline: max(8px, calc((100% - 760px) / 2)); }
+@media (max-width: 900px) {
+  .team .list th[data-ck="ico"], .team .list td.ico, .team .list th[data-ck="tons"], .team .list td:nth-child(3) { display: none; }
+  .team .list td.name { min-width: 0; white-space: normal; }
+  .team .list input[type=number] { width: 34px; }
+  .team .list td.acts { white-space: nowrap; }
+}
+.picker .add-to .btn { padding: 3px 8px; font-size: 12px; min-height: 30px; }
+.picker .add-to { gap: 4px; }
+@media (max-width: 760px) { .viewer-bar .replay-bar { display: none; } }
+
+/* a long press in progress: the thing tints, so a short tap that "does nothing" still shows there is more */
+@keyframes lpTint { from { background-color: transparent; } to { background-color: rgba(81,108,136,.28); } }
+.lp-hold, .lp-hold td { animation: lpTint 470ms linear 180ms forwards; }
+.ab.spare { visibility: hidden; }
+.phone-only { display: none; }
+@media (max-width: 900px) {
+  .phone-only { display: block; }
+  #chosen-box:not(.open) { display: none; }
+  #chosen-box.open { position: fixed; left: 0; right: 0; z-index: 30; max-height: 64vh; overflow: auto; margin: 0; background: var(--panel); border: 0; border-bottom: 1px solid var(--bd); box-shadow: 0 8px 20px rgba(26,26,26,.3); }
+}
+/* a phone turned sideways has little height: the chrome shrinks and the picker takes the page */
+@media (max-height: 520px) {
+  .banner { display: none; }
+  .titlebar { padding: 3px 8px; }
+  .logo { width: 28px; height: 28px; }
+  .slogan { display: none; }
+  .brand .name { font-size: 15px; }
+  .tab { min-height: 28px; padding: 2px 8px; }
+  .tabs { padding-top: 3px; }
+  .page { padding: 6px 8px; }
+  .infobar { padding: 1px 8px; font-size: 11px; }
+  .info-line { gap: 6px; }
+  .actionbar { padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom, 0px)); }
+  .ab, .commit { min-height: 44px; }
+  .picker { height: calc(100dvh - 130px); }
+  .chip { min-height: 34px; padding: 2px 8px; }
+  .menu { top: 40px; }
+}
+
+/* the name box and the runs box float over the bottom of the page instead of pushing it up (a short screen has no height to give) */
+.infobar { position: relative; }
+.online-box, .runs-pop { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 25; padding: 8px 10px; background: var(--face); border-top: 1px solid var(--bd); box-shadow: 0 -6px 14px rgba(26,26,26,.25); }
+.online-box { display: none; }
+@media (max-height: 520px) {
+  .infobar { flex-direction: row; align-items: center; gap: 10px; }
+  .info-line { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+  .info-line > span, .info-line .status-right { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info-line:nth-child(2) { justify-content: flex-end; }
+  .info-line .err { white-space: normal; }
+  .tab { min-height: 26px; }
+  .logo { width: 26px; height: 26px; }
+}
+
+/* the title bar's right corner: the logo as tall as the four lines of words beside it (Daniel, 2026-12-02) */
+.lockup { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: none; }
+.words { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
+.words .name { font-size: 17px; letter-spacing: .02em; line-height: 1.1; }
+.words .sl { font: 500 9px/1.2 var(--mono); letter-spacing: .15em; text-transform: uppercase; opacity: .9; }
+.words .sl.whim { font: italic 600 13px/1.1 "Segoe Script", "Snell Roundhand", "Bradley Hand", "Brush Script MT", "Lucida Handwriting", "Comic Sans MS", cursive; letter-spacing: 0; text-transform: none; opacity: 1; }
+.lockup .logo { width: 52px; height: 52px; }
+.titlebar .mode { margin-left: 0; }
+/* the picker rides in the column of the team it adds to: as wide as that team's panel */
+.tcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.forces .tcol:not(.cur) { display: none; }
+.picker { position: static; margin: 0; order: 0; border: 1px solid var(--bd); box-shadow: 0 4px 12px rgba(26,26,26,.25); }
+@media (min-width: 901px) { .forces .tcol:not(.cur) { display: flex; } }
+@media (max-height: 520px) {
+  .lockup .logo { width: 34px; height: 34px; }
+  .words { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 6px; max-width: 220px; }
+  .words .name { flex: 1 0 100%; text-align: right; font-size: 14px; }
+  .words .sl { font-size: 8px; } .words .sl.whim { font-size: 11px; }
+}
+
+/* a long force packs closer (Daniel, 2026-12-03: "unit thumbnails get smaller as more units are added, to a minimum size"; six units showed only two
+   rows with the picker open): 5+ units tighten the rows, 9+ tighten them again; the picker is shorter so the team list stays in view */
+.team .list[data-dense="1"] td, .team .list[data-dense="1"] th { padding-top: 1px; padding-bottom: 1px; }
+.team .list[data-dense="1"] input[type=number] { height: 20px; min-height: 20px; padding: 0 2px; }
+.team .list[data-dense="1"] .ico svg, .team .list[data-dense="1"] .ico img { height: 16px; width: auto; }
+.team .list[data-dense="1"] .btn.small { padding-top: 0; padding-bottom: 0; min-height: 20px; }
+.team .list[data-dense="2"] td, .team .list[data-dense="2"] th { padding-top: 0; padding-bottom: 0; font-size: 12px; }
+.team .list[data-dense="2"] input[type=number] { height: 17px; min-height: 17px; padding: 0 2px; font-size: 12px; }
+.team .list[data-dense="2"] .ico svg, .team .list[data-dense="2"] .ico img { height: 12px; width: auto; }
+.team .list[data-dense="2"] .btn.small { padding: 0 4px; min-height: 17px; font-size: 11px; }
+.picker { height: min(44vh, 400px); }
+
+/* the Ready flag in a team box's title bar (online lobby) */
+.rflag { margin-left: 8px; padding: 0 6px; font-size: 11px; font-weight: normal; border: 1px solid currentColor; opacity: .75; }
+.rflag.on { font-weight: bold; opacity: 1; background: #1f7a2e; color: #fff; border-color: #1f7a2e; }
+.online-roster { flex: 1 1 100%; display: flex; flex-direction: column; gap: 2px; }
+.online-roster:empty { display: none; }
+.roster-row.lost { color: var(--bad, #a33); }

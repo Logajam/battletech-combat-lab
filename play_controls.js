@@ -1,0 +1,366 @@
+"use strict";
+// BATTLEROM play page, part 5 of 6: unit pages, the press system, keys, confirmations. The parts: see the top of play.js.
+// ---------------------------------------------------------------- what the pages show of a unit (the old dock's tabs, now in the inspector and the
+// wings): its weapons, its armour as pips, its equipment switches
+// the ammunition loaded for a weapon (Daniel, 2026-12-03): "Thunder x3 (24), Semi-guided x1 (8), Standard x2 (16)"; bins = the count of bins of that kind
+const munName = (m) => { const t = String(m || "standard").replace(/_/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
+const ammoText = (w) => (w.ammo || []).map((a) => `${munName(a.munition)} &times;${a.bins} (${a.shots})`).join(", ");
+const rangeText = (r) => (r ? `${r.min ?? "-"}/${r.short}/${r.medium}/${r.long}` : "?");
+const dmgText = (w) => (w.damage ? w.damage : w.rack ? w.rack + " msl" : "-");
+function weaponsTab(u) {
+  const list = S.wlist[u.id] || [];
+  if (!list.length) return '<div class="msg">No weapons listed.</div>';
+  return `<table class="wt"><tr><th>Weapon</th><th>Loc</th><th>Dmg</th><th>Heat</th><th title="minimum / short / medium / long">Min/S/M/L</th></tr>${list.map((w) => `<tr><td>${esc(w.name)}${w.rear ? " (rear)" : ""}${w.ammo && w.ammo.length ? `<div class="msg">${ammoText(w)}</div>` : ""}${w.note ? `<div class="msg">${esc(w.note)}</div>` : ""}</td><td>${esc([].concat(w.loc || []).map((l) => LOCAB[l] || l).join("/"))}</td><td>${esc(dmgText(w))}</td><td>${w.heat ?? ""}</td><td>${rangeText(w.ranges)}</td></tr>`).join("")}</table>${u.team === S.myTeam ? '<div class="msg">Modes and ammunition: long press a weapon in the Weapon Attack Phase.</div>' : '<div class="msg">An enemy unit: read only.</div>'}`;
+}
+// the armour silhouette: each location a box of pips, armour outside (white), structure inside (grey); lost points are red from the outside in
+function armorTab(u) {
+  const mx = S.maxLoc[u.id] || {}, locs = u.locs || {};
+  const box = (loc) => {
+    const v = locs[loc]; if (!v) return "<div></div>";
+    const m = mx[loc] || v, per = Math.max(1, Math.ceil(Math.max(m[0], m[1] || 0, m[2]) / 14));
+    const pips = (now, max, cls) => { const n = Math.ceil(max / per), have = Math.ceil(now / per); return Array.from({ length: n }, (_, i) => `<i class="${i < n - have ? "r" : cls}"></i>`).join(""); };
+    return `<div class="loc ${v[3] ? "dead" : ""}"><b>${LOCAB[loc] || loc}</b><div class="pips" title="armour ${v[0]}/${m[0]}">${pips(v[0], m[0], "")}</div><div class="pips" title="structure ${v[2]}/${m[2]}">${pips(v[2], m[2], "s")}</div>${m[1] > 0 ? `<div class="pips rear" title="rear armour ${v[1]}/${m[1]}">${pips(v[1], m[1], "")}</div>` : ""}<span>${v[3] ? "gone" : v[0] + "/" + v[2]}${v[1] ? ` (r ${v[1]})` : ""}</span></div>`;
+  };
+  const per = Math.max(1, Math.ceil(Math.max(...Object.values(mx).map((m) => Math.max(m[0], m[1] || 0, m[2])), 1) / 14));
+  return `<div class="sil"><div></div><div></div>${box("Head")}<div></div><div></div>${box("Left Arm")}${box("Left Torso")}${box("Center Torso")}${box("Right Torso")}${box("Right Arm")}<div></div>${box("Left Leg")}<div></div>${box("Right Leg")}<div></div></div><div class="msg">Top row = front armour, middle = structure, bottom (torsos) = rear armour; red = lost; one pip is up to ${per} point${per > 1 ? "s" : ""} (hover for the numbers). Numbers: armour / structure, rear armour in brackets.</div>`;
+}
+function equipBody(u) {
+  const e = eq(u), mine = u.team === S.myTeam; if (!mine) return '<div class="msg">The switches of an enemy unit are not yours to set.</div>';
+  const headAmmo = ((S.critNames[u.id] || {}).Head || []).some((n) => /ammo/i.test(n));
+  const rows = [];
+  rows.push(`<div class="sw"><label>Heat sinks off</label><button class="sm" data-act="sw-sinks" data-d="-1">&minus;</button><b>${e.sinks.off}</b> of ${e.sinks.working}<button class="sm" data-act="sw-sinks" data-d="1">+</button><button class="sm" data-act="sw-sinks" data-d="auto">Automatic</button><span class="msg">${e.sinks.chosen ? "set by you" : "automatic"}</span></div>`);
+  if (e.coolant.pods) rows.push(`<div class="sw"><label>Coolant pods (${e.coolant.pods})</label>${["auto", "hold", "now"].map((m) => `<button class="sm ${e.coolant.mode === m ? "on" : ""}" data-act="sw-cool" data-v="${m}">${m === "auto" ? "Automatic" : m === "hold" ? "Hold" : "Use when heat is expected"}</button>`).join("")}</div>`);
+  if (e.radical.has) rows.push(`<div class="sw"><label>Radical heat sinks</label><button class="sm ${e.radical.on ? "on" : ""}" data-act="sw-rad" data-v="${e.radical.on ? 0 : 1}">${e.radical.on ? "On" : "Off"}</button><span class="msg">${e.radical.live ? "works on " + e.radical.tn + "+" : "destroyed"}</span></div>`);
+  if (e.boost.has) rows.push(`<div class="sw"><label>MASC / supercharger</label><span class="msg">chosen with the destination: hexes that need them are tinted orange on the move screen (next roll ${e.boost.tn}+)</span></div>`);
+  for (const a of e.ams || []) rows.push(`<div class="sw"><label>${esc(a.name)}</label><button class="sm ${a.off ? "" : "on"}" data-act="sw-ams" data-id="${a.id}">${a.off ? "Off" : "On"}</button></div>`);
+  { const pr = powerRow(e); if (pr) rows.push(pr); }   // voluntary shutdown: set any time, done in the next End Phase (p.105)
+  if (e.blue_shield.has) rows.push(`<div class="sw"><label>Blue Shield</label><button class="sm ${e.blue_shield.on ? "on" : ""}" data-act="sw-blue" data-v="${e.blue_shield.on ? 0 : 1}">${e.blue_shield.on ? "On" : "Off"}</button></div>`);
+  for (const j of e.jammed || []) rows.push(`<div class="sw"><label>${esc(j.name)} jammed</label><button class="sm ${j.unjam ? "on" : ""}" data-act="sw-unjam1" data-name="${esc(j.name)}">${j.unjam ? "Clear it next turn" : "Leave it"}</button></div>`);
+  for (const c of e.capacitors || []) rows.push(`<div class="sw"><label>${esc(c.name)} capacitor</label><button class="sm ${c.charge ? "on" : ""}" data-act="sw-cap" data-name="${esc(c.name)}">&#9889; ${c.charge ? "Charge" : "Fire normally"}</button></div>`);
+  rows.push(`<div class="sw"><label>Auto eject</label><span class="msg">Ejection is not built yet. ${headAmmo ? '<b class="warnt">&#9888; This unit carries ammunition in the head and auto eject is off.</b>' : ""}</span></div>`);
+  return rows.join("") + '<div class="msg">A switch stays as you set it and counts from the next Heat Phase. Switches can be set while a question is waiting.</div>';
+}
+async function setSwitch(sw, uid) {
+  const id = uid ?? S.sel, r = await query({ q: "switches", unit: id, switches: sw });
+  if (r.error) { toast(r.error); return null; }
+  const u = unit(id); if (u) u.equipment = r.equipment;
+  if (S.req && S.req.kind === "end_phase") S.req.equipment = r.equipment;
+  if (S.req && S.req.kind === "end_phase") HANDLERS.end_phase(S.req);
+  chrome();
+  return r.equipment;
+}
+
+// ---------------------------------------------------------------- ONE PRESS SYSTEM for every control: tap, long press (500 ms), hold (Commit,
+// 650 ms with a fill that shows the progress), flick (a quick drag on a wing tab, a wing's grip or the inspector's header)
+let press = null;
+const HOLD_MS = 650;
+document.addEventListener("pointerdown", (e) => {
+  const t = e.target.closest("[data-act]");
+  if (UI.menu && !e.target.closest("#menu") && !(t && t.dataset.act === "menu")) { UI.menu = false; drawMenu(); }
+  if (!t || t.closest("svg")) return;
+  if (MAPBUSY()) { press = null; return; }   // the camera is being moved: the weapons wait until it is done
+  press = { el: t, x: e.clientX, y: e.clientY, t0: performance.now(), long: false, moved: false, id: e.pointerId };
+  if (t.dataset.hold) { if (t.disabled) { press = null; return; } const f = t.querySelector(".fill"), T0 = performance.now();
+    const step = () => { if (!press || press.el !== t) { if (f) f.style.width = "0"; return; } const p = Math.min(1, (performance.now() - T0) / HOLD_MS); if (f) f.style.width = p * 100 + "%";
+      if (p >= 1) { press.long = true; if (f) f.style.width = "0"; press = null; act(t, "hold"); return; } requestAnimationFrame(step); };
+    requestAnimationFrame(step); return; }
+  press.timer = setTimeout(() => { if (press && !press.moved && press.el === t) { press.long = true; act(t, "long"); } }, LONG_MS);
+});
+document.addEventListener("pointermove", (e) => { if (!press || e.pointerId !== press.id) return; if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) > HOLD_SLOP) { press.moved = true; clearTimeout(press.timer); } });
+document.addEventListener("pointerup", (e) => {
+  if (!press || e.pointerId !== press.id) return; const p = press; press = null; clearTimeout(p.timer);
+  if (p.el.dataset.hold) { if (!p.long) act(p.el, "tap"); return; }
+  if (p.long) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y, dt = performance.now() - p.t0;
+  if (p.moved) { const fl = p.el.dataset.flick ? p.el : p.el.parentElement && p.el.parentElement.closest("[data-flick]"); if (fl && dt < 700) act(fl, "flick", { dx, dy }); return; }
+  act(p.el, "tap");
+});
+document.addEventListener("pointercancel", () => { if (press) { clearTimeout(press.timer); press = null; } });
+// a keyboard activation (Enter, Space: a click with no pointer) is a tap, or the hold for Commit
+document.addEventListener("click", (e) => { if (e.detail !== 0) return; const t = e.target.closest("[data-act]"); if (t && !t.closest("svg")) act(t, t.dataset.hold ? "hold" : "tap"); });
+document.addEventListener("contextmenu", (e) => { if (e.target.closest("#app")) e.preventDefault(); });
+document.addEventListener("change", (e) => { const t = e.target; if (t.dataset && t.dataset.act === "sw-unjam") sendUnjam(); });
+function sendUnjam() { const names = [...document.querySelectorAll('[data-act="sw-unjam"]')].filter((c) => c.checked).map((c) => c.dataset.name); setSwitch({ unjam: names }, S.req ? S.req.unit : S.sel); }
+// a touch on the uncovered map while the inspector is open ONLY closes it (no move, no target)
+$("icatch").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); UI.insp.open = 0; chrome(); });
+function act(t, kind, info = {}) {
+  const d = t.dataset, a = d.act, D = S.decl, k = phaseKey(), side = d.side;
+  switch (a) {
+    // ---- the title line and the panels
+    case "cfm": {
+      let a = S.cfm; const bp = S.cfmBoost;
+      // the system the player picked (a choice exists only when the move needs one of two): named in the answer
+      if (d.v === "1" && a && bp && bp.need < bp.systems.length) { const pick = document.querySelector('#ask input[name="bsel"]:checked'); a = { ...a, boost: pick ? [pick.value] : [] }; }
+      S.cfm = null; S.cfmBoost = null; ask("");
+      if (d.v === "1" && a) { S.cfmGo = true; commitMove(a); S.cfmGo = false; } return;
+    }
+    case "reset-controls": resetControls(); UI.menu = false; drawMenu(); return;
+    case "menu": if (kind === "long") openInsp("Options", null, null, "a long press on Menu"); else { UI.menu = !UI.menu; drawMenu(); layoutPanels(); } return;
+    case "rec": TT.toggle(); return;   // the REC layer (tt_layer.js); the old card list (timeTravelCard) is kept for the branch test until meddling replaces it
+    case "branch": $("card").style.display = "none"; branchFrom(+d.at); return;
+    case "fwd-child": UI.menu = false; drawMenu(); forwardToChild(); return;
+    case "back-parent": UI.menu = false; drawMenu(); backToParent(); return;
+    case "step": stepStrip(d.team, +d.d); break;
+    case "nexttarget": nextTarget(); break;
+    case "nextunit": stepStrip("m", 1); break;
+    case "chip": { const id = +d.u, u = unit(id); if (!u) return; if (kind === "long") { openInsp("Unit", u.hex, id, `${u.name} in the strip`); return; } chipTap(id); return; }
+    case "inspect": if (UI.insp && UI.insp.open) { UI.insp.open = 0; chrome(); return; }   // a second press closes it (prompt 2.2)
+      if (UI.last) { const L = UI.last; openInsp(L.kind === "unit" ? "Unit" : "Hex", L.kind === "unit" ? (unit(L.id) || {}).hex : L.l, L.kind === "unit" ? L.id : null, "the Last line"); } return;
+    case "report": UI.menu = false; toggleReport(); return;
+    case "report-close": closeReport(); return;
+    case "card-close": $("card").style.display = "none"; return;
+    // ---- the action buttons
+    case "mpw": {
+      const u = activeUnit(); if (!u || !S.req) return;
+      if (kind === "long") { openInsp(k === "move" ? "Move" : "Heat", null, u.id, "the MP / heat display"); return; }
+      if (k === "fire") { const e = eq(u), h = fireHeatParts(); if (h.gen > h.diss && e.coolant && e.coolant.pods) setSwitch({ coolant: e.coolant.mode === "now" ? "auto" : "now" }, u.id).then(() => chrome()); else toast("Hold for the Heat tab"); return; }
+      if (k !== "move") { toast("Hold for the Heat tab"); return; }
+      if (S.mv && S.mv.jump > 0 && !standing()) { S.jumpPref[S.mv.unit] = !jumpOn(); clearPlan(); moveIntro(); redraw(); toast(jumpOn() ? "Jump: only the jumps are lit" : "Back on the ground: walking and running"); return; }
+      toast(S.mv && S.mv.jump > 0 ? "Stand up first to jump" : "Hold for more moves"); return; }
+    case "more": openInsp(k === "fire" ? "Weapons" : k === "phys" ? "Attack" : k === "end" ? "Heat" : "Move", null, (activeUnit() || {}).id, "the ⋯ button"); return;
+    case "standup": if (standing()) { S.standOn = !S.standOn; if (!S.standOn) { clearPlan(); } toast(S.standOn ? `Stand up: a Piloting roll of ${S.req.tn}+ first` : "Stays prone"); redraw(); } return;
+    case "commit":
+      if (kind === "hold") { commitNow(); return; }
+      // a tap: the warning pops up just above the Commit button with the choices (Daniel, 2026-11-28 / 2026-12-02), Go there or hold the button
+      { const c = commitState();
+        if (c.warn && moving() && (S.dest || S.attackSel) && !standing()) { moveLuck().then((m) => { if (m && (m.luck.length || m.boost)) { confirmMove(m.ans, m.luck, m.boost); layoutPanels(); } else toast(`Hold to commit. ⚠ ${warnText()}`); }); return; }
+        toast(c.warn ? `Hold to commit. ⚠ ${warnText()}` : "Hold to commit"); }
+      return;
+    case "undo": undo(); return;
+    case "clear": clearAll(); return;
+    // ---- the attack boxes
+    case "wb": case "tn": { const w = D && D.rows.find((x) => x.id === +d.w); if (!w) return;
+      if (kind === "long") { UI.focusW = w.id; D.focus = w.id; openInsp(a === "tn" ? "To-hit" : "Weapons", null, (activeUnit() || {}).id, a === "tn" ? "a to-hit number" : "a weapon"); redraw(); return; }
+      toggleWeapon(w); return; }
+    case "pb": case "ptn": if (kind === "long") { openInsp(a === "ptn" ? "To-hit" : "Attack", null, (activeUnit() || {}).id, a === "ptn" ? "a to-hit number" : "an attack"); return; } togglePhys(d.key); redraw(); return;
+    case "ctx": ctxAct(d); return;
+    // ---- wings and the inspector
+    case "edge": if (kind === "tap" || (kind === "flick" && (side === "L" ? info.dx > 20 : info.dx < -20))) { UI.wing[side] = 1; UI.insp.open = 0; } break;
+    case "wclose": UI.wing[side] = kind === "tap" && UI.wing[side] === 2 ? 1 : 0; if (!UI.wide && kind === "flick" && (side === "L" ? info.dx > 30 : info.dx < -30)) UI.wing[side] = 2; break;
+    case "wmore": if (kind === "tap" || (kind === "flick" && (side === "L" ? info.dx > 20 : info.dx < -20))) UI.wing[side] = 2; else if (kind === "flick") UI.wing[side] = 0; break;
+    case "wtab": (UI.wtab[k] || UI.wtab.move)[side] = d.tab; break;
+    case "whead": if (kind === "flick" && Math.abs(info.dy) > 30 && Math.abs(info.dy) > Math.abs(info.dx)) { const w = UI.wtab[k] || UI.wtab.move, i = TABS.indexOf(w[side]); w[side] = TABS[(i + (info.dy > 0 ? -1 : 1) + TABS.length) % TABS.length]; } break;
+    case "selcard": { const id = UI.last && UI.last.kind === "unit" ? UI.last.id : (activeUnit() || {}).id, u = unit(id); if (kind === "long" && u) { openInsp("Unit", u.hex, id, "the unit card"); return; } UI.selOpen = !(UI.selOpen != null ? UI.selOpen : UI.wide); break; }
+    case "itab": UI.insp.tab = d.tab; if (d.tab !== "Actions") UI.insp.sub = null; break;
+    case "ictx": { const id = +d.u, x = unit(id); if (!x) return; UI.insp.uid = id; UI.last = { kind: "unit", id }; if (S.fire && S.req.enemies.some((e) => e.id === id)) setTcur(id); break; }
+    case "iclose": UI.insp.open = 0; break;
+    case "ihead": if (kind === "flick") { if (info.dy > 30) UI.insp.open = 2; else if (info.dy < -30) UI.insp.open = 0; } break;
+    // ---- page actions
+    case "opt": optAct(d); break;
+    case "wl": UI.wl = d.v; setPref("wl", d.v); UI.menu = false; break;
+    case "options": UI.menu = false; openInsp("Options", null, null, "the menu"); return;
+    // ---- the questions' own buttons (the question box, cards)
+    case "stand": send({ stand: d.v === "1" }); return;
+    case "boost": send({ use: d.v === "1" }); return;
+    case "jump-boost": send({ use: d.v === "1" }); return;
+    case "spot": ask(""); spotToggle(d.t == null || d.t === "" ? null : isHexKey(d.t) ? d.t : +d.t); return;
+    case "spot-ok": ask(""); return;
+    case "tagaim": { const c = tagCand(); if (c) { const to = S.tag.aim === "hex" ? "mech" : "hex"; if ((to === "hex" ? c.tn_hex : c.tn_mech) != null) { S.tag.aim = to; chrome(); redraw(); } } return; }
+    case "tag": send(d.id === "" ? { target: null } : { target: +d.id, aim: d.aim }); return;
+    case "eject-go": $("card").style.display = "none"; if (S.req && S.req.kind === "movement") send({ eject: true }); return;
+    case "end-go": send({}); return;
+    case "atk-pick": { const list = S.mv.attacks.filter((x) => x.target === S.attackTarget); chooseAttack(list[+d.i]); return; }
+    // weapons: modes, rates, capacitors, ammunition feeds, the distant aim, Strike
+    case "mode-w": { const w = D.rows.find((x) => x.id === +d.w), i = w.modes.findIndex((m) => m.selected), next = w.modes[(i + 1) % w.modes.length]; setWeapons({ modes: { [w.id]: next.label } }); return; }
+    case "rate-w": { const w = D.rows.find((x) => x.id === +d.w), i = w.rates.findIndex((m) => m.selected), next = w.rates[(i + 1) % w.rates.length]; setWeapons({ shots: { [w.id]: next.shots } }); return; }
+    case "charge-w": { const w = D.rows.find((x) => x.id === +d.w); D.charge.has(w.name) ? D.charge.delete(w.name) : (D.charge.add(w.name), D.rows.filter((x) => x.name === w.name).forEach((x) => unassign(x))); setWeapons({}); return; }
+    case "bin-pick": setWeapons({ bins: { [+d.w]: d.b === "" ? null : +d.b } }); return;
+    case "aim-w": D.aimFor = D.aimFor ? null : +d.id; redraw(); return;
+    case "strike": { const lv = D.strike % 3; dropAlphaSecondaries(); strikePick(lv === 2 ? 1 : lv); if (lv === 2) alphaTwist(); else if (!D.sel.size) strikeTwisted(lv); D.strike++; afterAssign(); if (lv === 2 && S.fire) alphaSecondaries(); return; }
+    // the equipment switches
+    case "flush": { const u = activeUnit(); if (!u) return; const e = eq(u), pods = (e.coolant || {}).pods, on = pods ? e.coolant.mode === "now" : !!(e.radical || {}).on;
+      const sw = {}; if (pods) sw.coolant = on ? "auto" : "now"; if ((e.radical || {}).has) sw.radical = !on; setSwitch(sw, u.id).then(() => chrome()); return; }
+    case "sw-cool": setSwitch({ coolant: d.v }, d.u != null ? +d.u : undefined); return;
+    case "sw-rad": setSwitch({ radical: d.v === "1" }, d.u != null ? +d.u : undefined); return;
+    case "sw-boost": setSwitch({ boost: d.v === "1" }); return;
+    case "sw-blue": setSwitch({ blue_shield: d.v === "1" }); return;
+    case "sw-power": setSwitch({ power: d.v || null }); return;
+    case "sw-ams": { const u = unit(S.sel), off = (eq(u).ams || []).filter((x) => (x.id === +d.id ? !x.off : x.off)).map((x) => x.id); setSwitch({ ams_off: off }); return; }
+    case "sw-unjam1": { const u = unit(S.sel), names = (eq(u).jammed || []).filter((x) => (x.name === d.name ? !x.unjam : x.unjam)).map((x) => x.name); setSwitch({ unjam: names }); return; }
+    case "sw-cap": { const u = unit(S.sel), names = (eq(u).capacitors || []).filter((x) => (x.name === d.name ? !x.charge : x.charge)).map((x) => x.name); setSwitch({ charge: names }); return; }
+    case "sw-sinks": { const u = unit(S.sel), e = eq(u); if (d.d === "auto") setSwitch({ sinks_off: null }); else setSwitch({ sinks_off: Math.max(0, Math.min(e.sinks.working, e.sinks.off + +d.d)) }); return; }
+    // the menu and the options
+    case "look": O.look = d.v; setPref("look", d.v); applyLook(); break;
+    case "cvd": O.cvd = !O.cvd; setPref("cvd", O.cvd ? "1" : "0"); break;
+    case "atk": O.atk = !O.atk; setPref("atk", O.atk ? "1" : "0"); break;
+    case "dice": O.dice = !O.dice; setPref("dice", O.dice ? "1" : "0"); if ($("report").firstChild) renderReport(); break;
+    case "rings": O.rings = !O.rings; setPref("rings", O.rings ? "1" : "0"); break;
+    case "labels": O.labels = !O.labels; setPref("labels", O.labels ? "1" : "0"); if (S.board) buildMap(); break;
+    case "t3": { const k2 = d.k; if (k2 === "bevel") setPref("t_bevel", t3get().bevel ? "0" : "1"); else setPref("t_" + k2, String(t3next(k2))); MV.setting(t3get()); break; }
+    case "view3d": { UI.menu = false; const want = MV.mode === "3d" ? "top" : "3d";
+      MV.setMode(want, t3get()).then((got) => { setPref("view", got); if (want === "3d" && got !== "3d") showCard("<b>The tabletop view needs WebGL</b><div class=\"msg\">This browser or device could not start it, so the flat map stays.</div>"); redraw(); refocus(); }); return; }
+    case "lab":
+      // an online game: the connection lives in the lobby tab, so the way to it is to switch to that tab; this page stays and goes on
+      if (ONL && !S.over && FRAMED) { UI.menu = false; drawMenu(); toLab("index.html", "hide"); return; }      // the game goes on behind the lobby; Return to game shows it again
+      if (ONL && !S.over) { try { window.opener.focus(); } catch (e) { /* no opener */ } UI.menu = false; drawMenu(); showCard('<b>The game goes on here</b><div class="msg">An online game is not left from this page. Switch to the lobby tab to reach the Lab; this page stays open, and the lobby can bring it back if it is closed.</div>'); return; }
+      toLab("index.html", "close"); return;
+    case "save-file": UI.menu = false; drawMenu(); saveToFile(); return;
+    case "online-info": return;
+    case "online-log": onlineLogDownload(); return;
+    case "online-reconnect": UI.menu = false; drawMenu(); window.onlineConnectDialog(ONL.peer, { only: ONL.role === "host" ? "host" : "join", title: "Reconnect" }); return;
+    case "online-leave": UI.menu = false; drawMenu(); if (confirm("Leave the online game? The other player is told the connection closed.")) { ONL.peer.close(); toLab("index.html", "close"); } return;
+    case "get-results": getResults(); return;
+    case "watch-replay": watchReplay(); return;
+    default: return;
+  }
+  redraw();
+}
+// WASD PANS THE MAP on a PC (Daniel, 2026-11-29, P18 item 7): the keys held move the camera smoothly, W up the screen, S down, A left, D right
+const WASD = new Set(); let wasdRaf = 0;
+function wasdStep() {
+  wasdRaf = 0; if (!WASD.size) return;
+  const dx = (WASD.has("a") ? 1 : 0) - (WASD.has("d") ? 1 : 0), dy = (WASD.has("w") ? 1 : 0) - (WASD.has("s") ? 1 : 0), I = UI.ins, r = $("map").getBoundingClientRect();
+  if (dx || dy) MV.panBy(dx * 11, dy * 11, r.left + I.l + (r.width - I.l - I.r) / 2, r.top + I.t + (r.height - I.t - I.b) / 2);   // the ground follows: A pulls the map right, so the view moves left
+  wasdRaf = requestAnimationFrame(wasdStep);
+}
+const typing = (e) => e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || (e.target && e.target.isContentEditable);
+document.addEventListener("keydown", (e) => {
+  if (!e.ctrlKey && !e.metaKey && !e.altKey && !typing(e) && /^[wasd]$/i.test(e.key)) { WASD.add(e.key.toLowerCase()); if (!wasdRaf) wasdRaf = requestAnimationFrame(wasdStep); e.preventDefault(); return; }
+});
+document.addEventListener("keyup", (e) => { WASD.delete(e.key.toLowerCase()); });
+window.addEventListener("blur", () => WASD.clear());
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if ($("report").style.display === "block") { closeReport(); return; }
+  if ($("card").style.display === "block") { $("card").style.display = "none"; return; }
+  if (UI.menu) { UI.menu = false; drawMenu(); return; }
+  if (UI.insp.open) { UI.insp.open = 0; chrome(); return; }
+  if (!UI.wide && (UI.wing.L || UI.wing.R)) { UI.wing = { L: 0, R: 0 }; chrome(); return; }
+  undo();
+});
+// the strips' arrows (C1, E2): the enemy's step the target in the attack phases and the Last line in Movement; yours step through the units
+// not yet done (the movers to choose from; in the other phases the engine asks each unit in turn, so they step the Last line)
+function stepStrip(team, dir) {
+  const k = phaseKey();
+  if (team === "f") {
+    const list = S.units.filter((u) => u.team !== S.myTeam && !u.destroyed && u.hex); if (!list.length) return;
+    if (S.fire) { cycleTcur(dir); return; }
+    if (k === "phys") { const ids = [...new Set(physOpts().map((o) => o.target))]; if (ids.length) { const i = Math.max(0, ids.indexOf(physTarget())); physSetTarget(ids[(i + dir + ids.length) % ids.length]); } return; }
+    const cur = UI.last && UI.last.kind === "unit" ? UI.last.id : null, i = list.findIndex((u) => u.id === cur), n = list[(i + dir + list.length) % list.length];
+    UI.last = { kind: "unit", id: n.id }; if (n.hex) MV.centreOn(n.hex); return;
+  }
+  if (S.req && S.req.fo) { const c = S.req.candidates, i = Math.max(0, c.indexOf(S.req.unit)); foSelect(c[(i + dir + c.length) % c.length]); return; }
+  if (S.req && S.req.kind === "move_order") { const c = S.cands, i = Math.max(0, c.indexOf(S.sel)); selectMover(c[(i + dir + c.length) % c.length]); return; }
+  const list = S.units.filter((u) => u.team === S.myTeam && !u.destroyed && !doneNow(u)); if (!list.length) return;
+  const cur = UI.last && UI.last.kind === "unit" ? UI.last.id : (activeUnit() || {}).id, i = list.findIndex((u) => u.id === cur), n = list[(i + dir + list.length) % list.length];
+  UI.last = { kind: "unit", id: n.id }; if (n.hex) MV.centreOn(n.hex);
+}
+// a tap on a chip (either strip), a placard or a unit on the map (H1, L2)
+function chipTap(id) {
+  const u = unit(id); if (!u) return;
+  if (S.fire && S.req.enemies.some((e) => e.id === id)) { UI.cyc = null; UI.pickHex = null; setTcur(id); return; }
+  if (S.req && S.req.kind === "tag" && S.tag && tagPick(id)) return;
+  if (S.req && S.req.kind === "physical" && physSetTarget(id)) { redraw(); return; }
+  if (S.req && S.req.kind === "move_order" && S.cands.includes(id)) { UI.last = { kind: "unit", id }; selectMover(id); return; }
+  if (S.req && S.req.fo && S.req.candidates.includes(id) && id !== S.req.unit) { foSelect(id); return; }   // fire order: a tap on a unit still to declare selects it, its plan starts empty
+  UI.last = { kind: "unit", id };
+  UI.view = id;                                                             // the Unit and Weapons pages follow the unit last tapped
+  if (UI.insp && UI.insp.open && UI.insp.uid != null) UI.insp.uid = id;     // and so does an open inspector
+  if (u.team !== S.myTeam && u.hex) MV.centreOn(u.hex);
+  redraw();
+}
+function ctxAct(d) {
+  if (d.do === "aimed") { UI.aimOpen = true; redraw(); return; }
+  if (d.do === "aimloc") { S.aim = S.aim && S.aim.loc === d.loc ? null : { loc: d.loc }; setWeapons({}); return; }
+  if (d.do === "charge" || d.do === "dfa") {
+    const id = +d.u, kind = d.do, list = S.mv.attacks.filter((a) => a.target === id && a.kind === kind);
+    if (S.attackSel && S.attackSel.kind === kind && S.attackSel.target === id) { S.attackSel = null; S.attackTarget = null; S.path = null; S.rolls = null; redraw(); return; }
+    S.attackTarget = id; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null;
+    const best = list.reduce((x, y) => (y.mp < x.mp ? y : x), list[0]); chooseAttack(best);
+    toast(`${kind === "charge" ? "Charge" : "Death from above"} on ${unit(id).name}: to hit ${best.tn}+, ${best.damage} damage, you take ${best.self_damage}. The black hexes are the other places to stop. Hold Commit.`);
+  }
+}
+function optAct(d) {
+  const k = d.k;
+  if (k === "jump") { S.jumpPref[S.mv.unit] = !jumpOn(); clearPlan(); moveIntro(); return; }
+  if (k === "back") { S.backOn = !S.backOn; if (S.backOn) { S.facingHand = false; toast("Back up: tap the hex to back into (walking points only)"); } refreshBack(); return; }
+  if (k === "mode") { S.mode = d.m; const os = destOpts().filter((x) => x.mode === S.mode); if (!os.some((x) => x.facing === S.facing)) S.facing = os[0].facing; loadPath(); return; }
+  if (k === "drop") { S.drop = !S.drop; return; }
+  if (k === "careful") { send({ stand: true, careful: true }); return; }
+  if (k === "eject") { showCard(`<b>Eject?</b><div class="msg">The MechWarrior ejects instead of moving and lands behind the 'Mech (a piloting roll; a hard landing costs hits). The 'Mech is abandoned and out of the battle. This cannot be undone.</div><div class="row"><button class="go" data-act="eject-go">Eject</button><button data-act="card-close">Stay in the cockpit</button></div>`); return; }
+  if (k === "lim") { const u = activeUnit(); UI.lim[u.id] = Math.max(0, heatLimit(u) + +d.d); return; }
+  if (k === "tgtunit") { UI.insp.open = 0; chipTap(+d.u); return; }
+  if (k === "tgthex") { UI.insp.open = 0; if (S.fire) setTcur("hex:" + d.l); else toast("A hex is targeted in the fire phase: pick it there"); chrome(); return; }
+  if (k === "moveto") { UI.insp.open = 0; pickDest(d.l); return; }
+}
+function warnText() { const k = phaseKey(); if (k === "fire") return `the plan ends the turn at heat ${fireHeatParts().end}, above the limit ${heatLimit(activeUnit())}`; if (S.attackSel) return "a charge or death from above cannot be taken back"; const o = S.dest ? optNow() : null; return [standing() && S.standOn ? `standing needs ${S.req.tn}+` : "", ...(o ? hazardList(o) : []), ...(o && (o.boost || 0) > 0 ? ["needs MASC / supercharger"] : [])].filter(Boolean).join("; "); }
+async function commitNow() {
+  const r = S.req; if (!r) return; const k = phaseKey();
+  if (r.kind === "tag") { const c = tagCand(); send(c && tagTn(c) != null ? { target: c.id, aim: S.tag.aim } : { target: null }); return; }
+  if (r.kind === "deploy") { if (S.dp && S.dp.hex) send({ hex: S.dp.hex, facing: S.dp.facing }); return; }
+  if (k === "end") { send({}); return; }
+  if (k === "fire") { if (S.fire) { if (S.fire.assign.size) fireGo(); else send({ target: null }); return; } if (S.decl) { if (S.decl.sel.size) send({ weapons: [...S.decl.sel], charge: [...S.decl.charge], aim: { ...S.decl.aim }, ...(UI.twist != null ? { twist: UI.twist } : {}) }); else send({ weapons: [] }); } return; }
+  if (k === "phys") { UI.done.add(r.unit); physCommit(); return; }
+  if (r.kind === "move_order" && (!S.mv || (S.pstand && !S.dest && !S.attackSel))) { send({ unit: S.sel }); return; }   // nothing planned (a prone unit with no plan): choose it, and its own questions follow
+  if (!moving() && !standing()) return;
+  if (standing() && !S.standOn) { send(S.prone && S.prone.facing ? { stand: false, facing: S.prone.facing } : { stand: false }); return; }
+  if (S.attackSel) { const bp = boostPlan(S.attackSel); if (bp) { confirmMove({ attack: S.attackSel }, [], bp); return; } commitMove({ attack: S.attackSel }); return; }
+  if (!S.dest) { commitMove({ stay: true }); return; }
+  const m = await moveLuck(); if (!m) return;
+  if ((m.luck.length || m.boost) && !S.cfmGo) { confirmMove(m.ans, m.luck, m.boost); return; }
+  S.cfmGo = false; commitMove(m.ans);
+}
+// The planned move as an answer, with what leaves it to luck (the piloting rolls and hazards) and the MASC / supercharger it needs. Null when
+// the plan changed while the route was being asked for.
+async function moveLuck() {
+  const o = S.attackSel ? S.attackSel : S.dest ? optNow() : null;
+  const ans = S.attackSel ? { attack: S.attackSel } : { hex: S.dest, facing: S.facing, mode: S.mode, ...(S.way.length ? { waypoints: S.way.slice(), backs: S.backs.slice(), back_reach: S.backOn } : {}) };
+  let rolls = S.rolls || [];
+  if (!S.attackSel && S.way.length) { const seq = S.seq, w = await query({ q: "way", unit: S.mv.unit, waypoints: S.way, backs: S.backs, back_reach: S.backOn, rolls: true, facing: S.facing, mode: S.mode }); if (seq !== S.seq || !S.req) return null; rolls = w.rolls || []; }
+  return { ans, luck: S.attackSel ? [] : luckLines(rolls), boost: boostPlan(o) };
+}
+// MASC / SUPERCHARGER (Daniel, 2026-12-02): the systems are chosen with the destination. A move that needs one of two working systems lists both
+// with the number each roll needs and lets the player pick; a move that needs all of them says so; a move that needs none says nothing.
+function boostPlan(o) {
+  const need = (o && o.boost) || 0, b = S.mv && S.mv.boost;
+  if (!need || !b || !b.systems.length) return null;
+  return { need, systems: b.systems };
+}
+const BOOST_RISK = { masc: "a failed roll hurts a leg", supercharger: "a failed roll hurts the engine and destroys it" };
+function boostHtml(bp) {
+  if (!bp) return "";
+  const named = (s) => `<b>${esc(s.label)}</b> roll <b>${s.tn}+</b> (2D6): ${BOOST_RISK[s.kind] || ""}`;
+  if (bp.need >= bp.systems.length) return `<div class="bst"><div>This move needs ${bp.systems.length > 1 ? "both" : "the"} ${bp.systems.length > 1 ? "systems" : "system"}; ${bp.systems.length > 1 ? "each is rolled separately" : "it is rolled first"}:</div><ul>${bp.systems.map((s) => `<li>${named(s)}</li>`).join("")}</ul></div>`;
+  const low = Math.min(...bp.systems.map((s) => s.tn));
+  let first = true;
+  return `<div class="bst"><div>This move needs one system. Pick which to risk:</div>${bp.systems.map((s) => { const on = first && s.tn === low; if (on) first = false; return `<label class="bpick"><input type="radio" name="bsel" value="${s.kind}"${on ? " checked" : ""}> ${named(s)}</label>`; }).join("")}</div>`;
+}
+// THE CONFIRMATION before a plan that leans on luck (Daniel, 2026-11-27): the standing roll of a prone 'Mech and every hazard on the route, with the
+// numbers; Go runs the plan, and a failed roll asks again from where the 'Mech ends up (the engine's own re-ask), Back keeps planning
+function luckLines(rolls) {
+  const out = [], o = S.dest ? optNow() : null, standTn = standing() ? (S.standOn ? S.req.tn : null) : S.pstand && S.order ? S.pstand.tn : null;
+  if (standTn != null) out.push(`Standing up first: a Piloting roll of <b>${standTn}+</b> (2D6). If it fails the 'Mech falls and you plan again from there.`);
+  // every piloting roll on the route with its number (the engine's own: skill, damage, gyro and the terrain's modifier)
+  for (const r of rolls || []) out.push(`Piloting roll <b>${r.tn}+</b> (2D6): ${esc(r.cause)} at ${esc(r.hex)}. A failed roll is a fall.`);
+  if (o) for (const h of hazardList(o, !!(rolls && rolls.length))) out.push(esc(h));
+  return out;
+}
+function confirmMove(ans, luck, bp) {
+  S.cfm = ans; S.cfmBoost = bp || null;
+  const fail = bp ? `<div class="msg">If a roll fails, the 'Mech runs only its normal speed and you choose the move again.</div>` : "";
+  ask(`<div class="cfm"><h3>${bp ? "Boost and run this move?" : "Run this move?"}</h3>${boostHtml(bp)}${fail}${luck.length ? `<ul>${luck.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}<div class="row"><button data-act="cfm" data-v="1">Go</button><button data-act="cfm" data-v="0">Back to planning</button></div></div>`);
+  layoutPanels();
+}
+function clearPlan() { S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; }
+function clearAll() {
+  const k = phaseKey();
+  if (k === "fire") { if (S.fire) { S.fire.assign.clear(); S.fire.order = []; S.fire.lastPrimary = null; } if (S.decl) S.decl.sel.clear(); UI.aord = []; afterAssign(); return; }
+  if (k === "phys") { if (S.phys) S.phys.on.clear(); redraw(); return; }
+  if (S.req && S.req.kind === "deploy" && S.dp) { S.dp.hex = null; redraw(); return; }
+  clearPlan(); S.drop = false; if (standing()) { S.standOn = false; if (S.prone) S.prone.facing = null; } else if (S.mv) S.jumpPref[S.mv.unit] = false;
+  moveIntro(); redraw();
+}
+// weapons: on / off at the target in view (I3, I5): a weapon aimed elsewhere comes to this target
+function toggleWeapon(w) {
+  const D = S.decl, F = S.fire; D.focus = w.id;
+  const st = weaponState(w);
+  if (st === "on") { unassign(w); afterAssign(); return; }
+  if (!w.in_range || w.tn == null || w.jammed || weaponState(w) === "out") { toast(`${shortName(w.name)}: ${w.jammed ? "jammed" : "cannot fire at " + D.req.target_name + (w.range ? "" : " (out of range or arc)")}`); redraw(); return; }
+  if (D.charge.has(w.name)) { toast(`${shortName(w.name)} is charging its capacitor this turn`); return; }
+  D.sel.add(w.id); if (F) F.assign.set(w.id, F.tcur);
+  UI.aord = UI.aord.filter((x) => x !== w.id); UI.aord.push(w.id);
+  afterAssign();
+  const t = unit(F ? F.tcur : D.req.target); if (t && t.hex) MV.centreOn(t.hex);
+}
+function unassign(w) { const D = S.decl, F = S.fire; D.sel.delete(w.id); if (F) F.assign.delete(w.id); UI.aord = UI.aord.filter((x) => x !== w.id); }
+function afterAssign() { if (S.fire) syncAssign(); redraw(); }
