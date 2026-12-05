@@ -1,3 +1,15 @@
+### 2026-12-05 (long game) - A blink no longer kills the link's state; dead links are noticed; Reconnect is easy to find (REVIEW PENDING (higher-level model))
+Daniel's logs of a 20-minute host-PC / phone game on the frame build: it "was going good until the disconnect", and the phone would not offer Reconnect.
+The frame fix held (17 minutes with no receive problem). Both logs show the same chain:
+- A one-second WebRTC "disconnected" blink (host at 494 s, phone at 851 s) set the link's state to "closed" for good, although events kept flowing.
+  The game's 4-second re-sync nag runs only while the state is "open", so from then on a lost event could never be asked for again; the phone's last
+  line is it waiting for the host's answer, and the host's last three events never arrived. The link then died for real and nobody was told.
+- FIX (`online.js`): "disconnected" counts as lost only after 10 s; "connected" or any message that arrives puts the state back to open; a heartbeat
+  (ping every 5 s) marks a link with 20 s of silence as lost, so a link that dies quietly shows Reconnect; the Menu always offers Reconnect (marked
+  "if the game is stuck" while open); the waiting message carries a Reconnect button when the link is lost; the nag asks again whatever the state says
+  (`play_questions.js`). Test: one side stops hearing (channel left open): "closed" at 25 s, "open" again when messages resume.
+- NOT TESTED: a real network drop and reconnect on the phone. The reconnect itself (both players in the dialog at once) is unchanged.
+
 ### 2026-12-05 (phone game) - The online game runs in a frame over the lobby, not in a second tab (REVIEW PENDING (higher-level model))
 Daniel's play-test logs (host PC, phone): after a minute of play the phone's game stopped receiving; the host's log showed its events sent and
 never answered, the phone's `got: 0` with no `recv` line. Switching the phone to the Lab tab and back un-froze it (Daniel), which confirmed the cause.

@@ -55,6 +55,7 @@
     constructor() {
       this.listeners = []; this.state = "new"; this.pc = null; this.dc = null;
       this.outbox = []; this.gotGame = 0; this.gameQ = []; this.gameWait = [];
+      this.lastIn = 0; this.lastTick = 0; this.grace = null; this.beat = null;      // the link's health: see `_wire` (heartbeat) and `_newPc` (grace)
       this.log = [];   // a record of what happened on this connection, for a bug report (play.js: Menu, Online, Download the online log)
     }
     // one line of the record: the time, what it was, and a little data (kept to the last 4000)
@@ -66,7 +67,17 @@
       if (this.pc) { try { this.pc.close(); } catch (e) { /* already closed */ } }
       this.dc = null;
       const pc = (this.pc = new RTCPeerConnection(ICE));
-      pc.onconnectionstatechange = () => { if (pc === this.pc && ["failed", "disconnected", "closed"].includes(pc.connectionState)) this.setState("closed"); };
+      // "disconnected" is often a blink that mends itself (a phone changing from wifi to mobile data, a moment of bad signal): it only counts as lost if
+      // it lasts 10 s. "failed" and "closed" are final. A link that mends puts the state back to open (2026-12-05: a one-second blink marked a game's
+      // link closed for the next ten minutes, though events kept flowing, and the re-sync nag stopped).
+      pc.onconnectionstatechange = () => {
+        if (pc !== this.pc) return;
+        const cs = pc.connectionState;
+        clearTimeout(this.grace);
+        if (cs === "failed" || cs === "closed") this.setState("closed");
+        else if (cs === "disconnected") this.grace = setTimeout(() => { if (pc === this.pc && pc.connectionState === "disconnected") this.setState("closed"); }, 10000);
+        else if (cs === "connected" && this.state === "closed" && this.dc && this.dc.readyState === "open") this.setState("open");
+      };
     }
     _gathered() {
       return new Promise((res) => {
@@ -99,9 +110,24 @@
     }
     _wire(dc) {
       this.dc = dc;
-      dc.onopen = () => { this.setState("open"); this._raw({ t: "sync", have: this.gotGame }); };
+      dc.onopen = () => { this.lastIn = Date.now(); this.lastTick = Date.now(); this.setState("open"); this._raw({ t: "sync", have: this.gotGame }); this._startBeat(); };
       dc.onclose = () => { if (dc === this.dc) this.setState("closed"); };
       dc.onmessage = (e) => { let m = null; try { m = JSON.parse(e.data); } catch (err) { return; } this._in(m); };
+    }
+    // HEARTBEAT: a link can die without either side being told (a NAT forgets it, a phone sleeps): the data channel stays "open" for minutes and the
+    // game just waits. Every 5 s a ping goes out and the other side answers; 20 s with nothing heard marks the link lost, so the Reconnect choice
+    // appears. Any message that arrives afterwards (the link mended) marks it open again. A page that was asleep (its timer did not run for
+    // 12 s) starts the count again instead of blaming the link.
+    _startBeat() {
+      clearInterval(this.beat);
+      this.beat = setInterval(() => {
+        const now = Date.now();
+        if (!this.dc || this.dc.readyState !== "open") return;
+        if (now - this.lastTick > 12000) this.lastIn = now;
+        this.lastTick = now;
+        this._raw({ t: "ping" });
+        if (this.state === "open" && now - this.lastIn > 20000) { this.note("stalled", { silent_ms: now - this.lastIn }); this.setState("closed"); }
+      }, 5000);
     }
     _raw(m) { if (this.dc && this.dc.readyState === "open") this.dc.send(JSON.stringify(m)); }
     // a lobby message (not kept: the lobby sends its whole state again when it needs to)
@@ -109,6 +135,10 @@
     // a game event: numbered and kept, so a dropped connection loses nothing
     sendGame(m) { const ev = { ...m, t: "g", n: this.outbox.length }; this.outbox.push(ev); this.note("send", { n: ev.n, ev: m, open: !!(this.dc && this.dc.readyState === "open") }); this._raw(ev); }
     _in(m) {
+      this.lastIn = Date.now();
+      if (this.state === "closed" && this.dc && this.dc.readyState === "open") this.setState("open");      // the link mended
+      if (m.t === "ping") { this._raw({ t: "pong" }); return; }
+      if (m.t === "pong") return;
       if (m.t === "sync") { this.note("sync", { they_have: m.have || 0, i_have: this.gotGame, mine: this.outbox.length }); for (const ev of this.outbox.slice(m.have || 0)) this._raw(ev); return; }
       if (m.t === "g") {
         if (m.n !== this.gotGame) { this.note("recv-skipped", { n: m.n, expected: this.gotGame }); return; }          // a repeat after a reconnect
@@ -129,7 +159,7 @@
     nextGame() {
       return new Promise((res) => { const take = () => res(this.gameQ.shift()); if (this.gameQ.length) take(); else this.gameWait.push(take); });
     }
-    close() { try { if (this.dc) this.dc.close(); if (this.pc) this.pc.close(); } catch (e) { /* closed */ } this.setState("closed"); }
+    close() { clearInterval(this.beat); clearTimeout(this.grace); try { if (this.dc) this.dc.close(); if (this.pc) this.pc.close(); } catch (e) { /* closed */ } this.setState("closed"); }
   }
 
   // ---- the connect window: host or join (or reconnect), built here so both pages can show it
