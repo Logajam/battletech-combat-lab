@@ -291,6 +291,7 @@
     // ONCE A DAY (Daniel, 2026-12-04: "only update their unit lists once a day when the website is accessed ... no continuous checks"): the day
     // counts from the last ATTEMPT, a failed one too (a failed load used to be tried again at every visit); Refresh forces a new one
     const tried = await kvGet("mordel-try");
+    if (window.LOG) window.LOG("load", `mordel force=${!!force} lastTry=${tried ? Math.round((Date.now() - tried.at) / 60000) + " min ago" : "never"} cached=${!!mine}`);
     if (!force && tried && tried.key === key && Date.now() - tried.at < DAY) { if (tried.err && !a.err) { a.err = tried.err; loud("Mordel.Net", tried.err); changed(); } return; }
     if (!force && mine && Date.now() - c.at < DAY) return;
     await kvSet("mordel-try", { at: Date.now(), key });
@@ -311,6 +312,7 @@
     if (a.busy) return;                                   // one load at a time
     // once a day, counted from the last attempt, a failed one too (see loadMordel); Refresh forces a new one
     const tried = await kvGet("mekbay-try");
+    if (window.LOG) window.LOG("load", `mekbay force=${!!force} lastTry=${tried ? Math.round((Date.now() - tried.at) / 60000) + " min ago" : "never"} cached=${haveU && haveF}`);
     if (!force && tried && tried.id === id && Date.now() - tried.at < DAY) { if (tried.err && !a.err) { a.err = tried.err; loud("MekBay", tried.err); changed(); } return; }
     if (!force && haveU && haveF && Date.now() - Math.min(cu.at, cf.at) < DAY) return;
     await kvSet("mekbay-try", { at: Date.now(), id });
@@ -327,6 +329,7 @@
   // ---- what the dialog and the picker show
   function changed() {
     const mo = A.mordel, mb = A.mekbay;
+    if (window.LOG) window.LOG("changed", `mordel busy=${mo.busy} rows=${mo.rows.length} | mekbay busy=${mb.busy} units=${mb.units.length} | ${mb.msg || mo.msg || ""}`);
     el("mo-status").textContent = !keyMo() ? "Not linked." : mo.busy ? `Linked. Loading your mechs (${mo.msg || "asking Mordel.Net"})...` : mo.err ? `Linked. ${mo.err}` : `Linked: ${mo.rows.length} of your mechs, ${when(mo.at)}.`;
     el("mb-status").textContent = !idMb() ? "Not linked." : mb.busy ? `Linked. Checking MekBay (${mb.msg || "connecting"})...` : mb.err ? `Linked. ${mb.err}` : `Linked: ${mb.units.length} custom mechs and ${mb.forces.length} saved forces, ${when(mb.at)}.`;
     el("mo-refresh").disabled = !keyMo() || mo.busy; el("mb-refresh").disabled = !idMb() || mb.busy;
@@ -396,7 +399,7 @@
         note(`Reading force ${f.name}...`);
         try {
           const r = await mekbayForceUnits(c, id, f);
-          team.units.push(...r.entries); added += r.entries.length;
+          if (window.LOG) window.LOG("ADD", `linked unit(s) into ${team.name}`); team.units.push(...r.entries); added += r.entries.length;
           r.notes.forEach((n) => notes.push(`${f.name}: ${n}`));
         } catch (e) { notes.push(`${f.name}: ${e.message}`); }
       }
@@ -412,7 +415,7 @@
       try { text = u.text || await mordelFile(u, key); } catch (e) { notes.push(`${u.name}: ${e.message}`); continue; }
       const c = await customFromText(text, u.t === "mb" ? `MekBay ${u.id}` : `Mordel ${u.t} ${u.id}`);
       if (c.error) { notes.push(`${u.name}: ${c.error}`); continue; }
-      team.units.push(c.entry); added++;
+      if (window.LOG) window.LOG("ADD", `linked unit(s) into ${team.name}`); team.units.push(c.entry); added++;
       c.warnings.slice(0, 4).forEach((w) => notes.push(`${u.name}: the engine says "${w}"`));
       if (c.entry.bv != null && u.bv && Math.abs(c.entry.bv - u.bv) > Math.max(5, u.bv * 0.02)) notes.push(`${u.name}: Battle Value here is ${c.entry.bv}, Mordel.Net shows ${u.bv} (equipment or rules the engine reads differently)`);
     }
@@ -448,7 +451,7 @@
       const text = await mordelGet(`/units/${p.ut}/${p.id}/files/megamek`, keyMo(), true);
       const c = await customFromText(text, `Mordel ${p.ut} ${p.id}`);
       if (c.error) { el("cu-notes").textContent = c.error; return; }
-      team.units.push(c.entry); save(); drawTeams();
+      if (window.LOG) window.LOG("ADD", `linked unit(s) into ${team.name}`); team.units.push(c.entry); save(); drawTeams();
       el("mo-one").value = "";
       el("cu-notes").textContent = `${c.entry.name} added to ${team.name}.` + c.warnings.slice(0, 4).map((w) => `\nthe engine says "${w}"`).join("");
     } catch (e) { el("cu-notes").textContent = e.message; } finally { el("mo-add").disabled = !keyMo(); }

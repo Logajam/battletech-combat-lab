@@ -239,6 +239,7 @@ function teamPanel(t, ti) {
 }
 
 function addUnits(t, ids) {
+  if (window.LOG) window.LOG("ADD", `${ids.length} unit(s) into ${t && t.name}`);
   const added = ids.map((id) => unitEntry(id)).filter((u) => u && lab.byId.get(u.id).ok);
   t.units.push(...added);
   setStatus(`${added.length} unit${added.length === 1 ? "" : "s"} added to ${t.name}`);

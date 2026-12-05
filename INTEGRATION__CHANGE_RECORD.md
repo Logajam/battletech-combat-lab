@@ -1,3 +1,18 @@
+### 2026-12-05 - Diagnostic log; the opponent's list no longer snaps back (REVIEW PENDING (higher-level model))
+Daniel's round 3 (host PC, phone joined): the phone's list springs back after a scroll; the button that shows the opponent's list flips back an instant
+later; the Source list opens for an instant and closes on both; the host's PC list springs back; and a unit appeared on the host by itself while idle.
+"How can we get a log of what exactly is happening in the engine I can give to you?"
+- LOG: `engine/lab/web/lab_log.js` (new, loaded first; in `PAGES`, `build_web_lab.py`, `publish_web_lab.py`). Always on, in memory only (last 6000 lines):
+  every scroll position with its time, a JUMP line when a list goes back up with no touch / wheel in the 400 ms before, every redraw and add with the
+  functions that called it, timers made, fetches (address only), messages to and from the other player, focus, resize, DOM rebuilds of the drop-downs
+  and lists, unit counts per team once a second (a unit that appears by itself shows there with the message or call before it), account-load decisions.
+  No keys or ids. Menu > "Diagnostic log: download" (or "copy") gives a text file to hand over.
+- FIXED (found by test, not by the log): `applyLocks` put the page back on the player's OWN team at every redraw, so any message from the other player
+  (about every edit) snapped a viewer of the opponent's list back. Now the view is set once when the lobby opens. Viewing the opponent's team closes the picker,
+  and adding to a team that is not yours is refused with a message (`lab_online.js`).
+- NOT FOUND: why the Source list closes, why the lists spring back, and what adds a unit while the host is idle. No timer or code path adds a unit; it
+  must arrive as a message or a click the log will show. First thing to read in the log: `JUMP`, `ADD`, `net-in` and the `teams=[...]` counts.
+
 ### 2026-12-04 (bug hunt 3) - Linked accounts: one load a day, a failed one counted too (REVIEW PENDING (higher-level model))
 Daniel: Mordel and MekBay are linked on the host, MekBay on the joiner. "They should only update their unit lists once a day when the website is
 accessed. There should be no continuous checks because those units should be stored locally."
