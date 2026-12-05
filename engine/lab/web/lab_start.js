@@ -95,6 +95,8 @@ async function start() {
   $("about-btn").addEventListener("click", () => { $("about").hidden = false; });
   $("about-close").addEventListener("click", () => { $("about").hidden = true; });
   $("report-btn").addEventListener("click", openReport);
+  $("log-btn").addEventListener("click", () => { $("menu").hidden = true; window.LOG.download(); });
+  $("log-copy-btn").addEventListener("click", async () => { $("menu").hidden = true; setStatus((await window.LOG.copy()) ? "Diagnostic log copied: paste it into a message" : "Could not copy: use Diagnostic log: download"); });
   $("report-close").addEventListener("click", () => { $("report").hidden = true; });
   // Cancel run (Daniel, 2026-11-17): beside the progress bar and beside the battle counter in the status bar
   const cancelRun = async () => { if (!lab.run) return; setStatus("Cancelling..."); await api("cancel", { run: lab.run }); };

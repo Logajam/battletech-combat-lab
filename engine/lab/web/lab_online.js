@@ -67,16 +67,17 @@
     if (!ON.on) return;
     const other = 1 - ON.slot;
     // an online game is exactly two teams: no adding or removing (the chips' plus, Remove team), and the page shows the player's own team
+    // The page may show EITHER team (a player looks at the opponent's list; it is inert there): the view is put on the player's own team once, when
+    // the lobby opens (`enter`), NOT at every redraw (that snapped the phone back to its own list an instant after the button was pressed)
     const relock = !lab.locked; lab.locked = true;
-    if (lab.cur !== ON.slot && typeof window.selectTeam === "function") window.selectTeam(ON.slot);
-    else if (relock && typeof window.drawStrip === "function") window.drawStrip();
+    if (relock && typeof window.drawStrip === "function") window.drawStrip();
     document.querySelectorAll('[id^="trm-"]').forEach((b) => { b.disabled = true; });
     for (let i = 0; i < 2; i++) {
       const t = $(`wt-${i}`); const panel = t && t.closest(".win.team"); if (!panel) continue;
       panel.inert = i === other; panel.style.opacity = i === other ? "0.85" : "";
       if (i === ON.slot) { const n = $(`tname-${i}`), bt = $(`tbot-${i}`); if (n) { n.disabled = true; n.title = "Your team is named after you: change the name in the Online box"; } if (bt) bt.disabled = true; }
     }
-    lab.addTo = ON.slot; const sel = $("ub-addto"); if (sel) { sel.value = ON.slot; sel.disabled = true; }
+    const sel = $("ub-addto"); if (sel) { sel.value = lab.addTo; sel.disabled = true; }
     const guest = ON.role === "guest";
     for (const id of ["page-map", "page-options"]) if ($(id)) $(id).inert = guest;
     const tc = $("team-count"); if (tc) { tc.disabled = true; const fs = tc.closest("fieldset"); if (fs) fs.inert = guest; }
@@ -87,6 +88,14 @@
     const tc = $("team-count"); if (tc) { tc.disabled = false; const fs = tc.closest("fieldset"); if (fs) fs.inert = false; }
     const sel = $("ub-addto"); if (sel) sel.disabled = false;
   }
+  // Looking at the opponent's team is allowed, changing it is not: the picker closes when the view moves there, and any add to a team that is
+  // not the player's own is refused (the picker, a dropped file, a double click)
+  const selectTeam0 = window.selectTeam;
+  window.selectTeam = function (i) { selectTeam0.apply(this, arguments); if (ON.on && lab.cur !== ON.slot && typeof window.closePicker === "function") window.closePicker(); };
+  const mine = (t) => !ON.on || t === lab.teams[ON.slot];
+  const refuse = () => { $("run-error").textContent = `That is ${ON.peerName || "the other player"}'s team: only they can change it. Press your own team's chip first.`; };
+  const addUnits0 = window.addUnits; window.addUnits = function (t) { if (!mine(t)) { refuse(); return; } return addUnits0.apply(this, arguments); };
+  const addFiles0 = window.addFiles; if (addFiles0) window.addFiles = function (t) { if (!mine(t)) { refuse(); return; } return addFiles0.apply(this, arguments); };
   // after every redraw of the teams
   const drawTeams0 = window.drawTeams;
   window.drawTeams = function () { drawTeams0.apply(this, arguments); applyLocks(); };
@@ -156,7 +165,7 @@
     $("online-box").classList.remove("open");     // the name box (opened to ask for a name) floats over the page: put it away once connected
     resolveNames();
     ON.applying = true;
-    try { window.setTeamCount(2); applyNamesToTeams(); lab.teams.forEach((t) => { t.bot = "human"; }); lab.addTo = ON.slot; window.drawTeams(); } finally { ON.applying = false; }
+    try { window.setTeamCount(2); applyNamesToTeams(); lab.teams.forEach((t) => { t.bot = "human"; }); lab.addTo = ON.slot; window.drawTeams(); window.selectTeam(ON.slot); } finally { ON.applying = false; }
     status();
     push();
   }
