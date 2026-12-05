@@ -318,18 +318,21 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     if (!over || over === original || original.contains(over)) return; c.style.left = r.left + "px"; c.style.top = r.top + "px"; c.style.width = r.width + "px"; c.style.height = r.height + "px";
     c.classList.add("on");
   }
-  // THE REPORT sits in the bottom half of the clear area between the panels: it no longer covers the side panels (landscape, desktop) or the bottom
-  // band (upright), so the commit button, the heat display and the Report button stay in reach under it; on a short landscape screen it takes more
-  // of the height. (The layout numbers are the page's own, UI.ins.)
+  // THE REPORT covers the BOTTOM HALF of the map area (Daniel, 2026-12-05): the whole width between the side panels and everything down to the bottom
+  // panel, so it covers the action bar too (upright: the bottom panel with the Report / Close button stays visible under it; landscape: down to the
+  // screen's bottom). Its Close is the Report button in its usual place. (The layout numbers are the page's own, UI.ins.)
   function fitReport() {
     const rep = $("report"); if (!rep || rep.style.display !== "block") return;
-    const I = UI.ins || { l: 0, r: 0, t: 0, b: 0 }, short = window.innerHeight < 500;
-    rep.style.left = (I.l || 0) + "px"; rep.style.right = (I.r || 0) + "px"; rep.style.bottom = (I.b || 0) + "px"; rep.style.top = short ? "34%" : "50%";
+    const app = $("app"), ar = app.getBoundingClientRect(), I = UI.ins || { l: 0, r: 0, t: 0, b: 0 }, short = window.innerHeight < 500;
+    const below = app.classList.contains("tall") ? $("pnF").offsetHeight : 0;          // the bottom panel is not covered
+    const mapTop = ar.top + (I.t || 0), mapBottom = ar.bottom - below;
+    rep.style.left = ar.left + (I.l || 0) + "px"; rep.style.right = (window.innerWidth - ar.right) + (I.r || 0) + "px";
+    rep.style.bottom = (window.innerHeight - mapBottom) + "px"; rep.style.top = (mapTop + (mapBottom - mapTop) * (short ? 0.34 : 0.5)) + "px";
   }
   function punch() {
     fitReport();
     const rep = $("report");
-    copyOf("tt-repcopy", !!(rep && rep.style.display === "block"), $("rep-btn"), "report", "Report");
+    copyOf("tt-repcopy", !!(rep && rep.style.display === "block"), $("rep-btn"), "report-close", "Close");
     copyOf("tt-inspcopy", !!(UI.insp && UI.insp.open), document.querySelector('#pnE [data-act="inspect"]'), "inspect", "Inspect");
   }
 

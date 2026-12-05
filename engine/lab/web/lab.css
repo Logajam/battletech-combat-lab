@@ -602,3 +602,10 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
 .team .list[data-dense="2"] .ico svg, .team .list[data-dense="2"] .ico img { height: 12px; width: auto; }
 .team .list[data-dense="2"] .btn.small { padding: 0 4px; min-height: 17px; font-size: 11px; }
 .picker { height: min(44vh, 400px); }
+
+/* the Ready flag in a team box's title bar (online lobby) */
+.rflag { margin-left: 8px; padding: 0 6px; font-size: 11px; font-weight: normal; border: 1px solid currentColor; opacity: .75; }
+.rflag.on { font-weight: bold; opacity: 1; background: #1f7a2e; color: #fff; border-color: #1f7a2e; }
+.online-roster { flex: 1 1 100%; display: flex; flex-direction: column; gap: 2px; }
+.online-roster:empty { display: none; }
+.roster-row.lost { color: var(--bad, #a33); }

@@ -125,10 +125,30 @@ const AUTO = `(() => {
     if (!lk.add || !lk.rm || !lk.locked || lk.cur !== mine) fail(x.name + ": the team lock is wrong " + JSON.stringify(lk));
   }
 
+  // ---- the Lobby button shows everyone connected; the player's own team box renames them (Daniel, 2026-12-05)
+  await B.p.click("#online-btn");
+  const roster = await B.p.evaluate(() => [...document.querySelectorAll("#online-roster .roster-row")].map((r) => r.textContent));
+  if (roster.length !== 2 || !roster[0].includes("Dana") || !roster[1].includes("Sam") || !roster[1].includes("(you)")) fail("the lobby roster is wrong: " + JSON.stringify(roster));
+  await B.p.keyboard.press("Escape");
+  if (await B.p.evaluate(() => document.getElementById("tname-1").disabled)) fail("the player's own team name is locked");
+  await B.p.fill("#tname-1", "Samwise"); await B.p.dispatchEvent("#tname-1", "change");
+  await A.p.waitForFunction(() => lab.teams[1].name === "Samwise" && document.querySelector("#online-roster").textContent.includes("Samwise"), null, { timeout: 20000 }).catch(() => fail("the rename in the team box did not reach the other player"));
+  await B.p.fill("#tname-1", "Sam"); await B.p.dispatchEvent("#tname-1", "change");
+  await A.p.waitForFunction(() => lab.teams[1].name === "Sam", null, { timeout: 20000 }).catch(() => fail("the name did not go back"));
+  console.log("LOBBY ROSTER AND RENAME OK");
+
   // ---- Ready on both sides (each click opens the play page), then the game
   // (the game is a frame over the lobby page, not a new tab: a phone put the lobby's background tab to sleep and the game stopped receiving)
   const gameFrame = async (x) => { await x.p.waitForSelector("#game-frame", { state: "attached", timeout: 60000 }); return (await (await x.p.$("#game-frame")).contentFrame()); };
-  await A.p.click("#ready-btn"); await B.p.click("#ready-btn");
+  // Daniel, 2026-12-05: pressing and holding the big PLAY button while connected took a player into their own hotseat game. Online it is the
+  // READY button, and a Ready flag shows in the title bar of the team box (no game starts until both are ready)
+  if ((await B.p.textContent("#commit-btn .lab")).trim() !== "Ready") fail("the big button online is not Ready: " + await B.p.textContent("#commit-btn .lab"));
+  await A.p.click("#ready-btn");
+  await B.p.waitForFunction(() => { const f = document.getElementById("rf-0"); return f && f.textContent.includes("Ready") && !f.textContent.includes("Not"); }, null, { timeout: 20000 });
+  const flagB = await B.p.evaluate(() => [document.getElementById("rf-0").textContent, document.getElementById("rf-1").textContent]);
+  if (!flagB[1].includes("Not")) fail("the guest's own flag should say Not ready: " + flagB);
+  const bb = await (await B.p.$("#commit-btn")).boundingBox();
+  await B.p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await B.p.mouse.down(); await B.p.waitForTimeout(2500); await B.p.mouse.up();
   let pa = await gameFrame(A); const pb = await gameFrame(B);
   if (A.p.context().pages().length !== 1) fail("a new tab opened for the game");
   for (const p of [pa, pb]) await p.waitForFunction(() => typeof window.startOnline === "function", null, { timeout: 60000 });
@@ -174,6 +194,13 @@ const AUTO = `(() => {
     await x.p.waitForFunction(() => !window.__online.started, null, { timeout: 20000 }).catch(() => fail(x.name + ": the lobby still says in a game"));
   }
   for (const p of [pa, pb]) { const d = await p.evaluate(() => window.__desync || null); if (d) fail("the pages reported being out of step: " + JSON.stringify(d)); }
+  // Leave puts the lobby bar away (it used to stay up with a Lobby button that no longer closed it)
+  await B.p.evaluate(() => window.closeGameFrame());          // the finished game is still shown over the lobby
+  await B.p.click("#online-btn");
+  if (!(await B.p.evaluate(() => document.getElementById("online-box").classList.contains("open")))) fail("the Lobby button did not open the lobby bar");
+  await B.p.click("#online-leave");
+  if (await B.p.evaluate(() => document.getElementById("online-box").classList.contains("open"))) fail("the lobby bar stayed up after Leave");
+  console.log("LEAVE CLOSES THE BAR OK");
   if (errs.length) fail("page errors:\n" + errs.join("\n"));
   await b.close();
   console.log(process.exitCode ? "FAILED" : "ONLINE OK");
