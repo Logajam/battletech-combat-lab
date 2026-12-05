@@ -160,8 +160,16 @@ function onlineLogDownload() {
 // the other player's question: nothing to answer here. Their queries are run (to keep the battle the same) and their answer is given to the engine.
 async function remoteWait(r) {
   const seq = S.seq, who = (unit(r.unit ?? (r.candidates || [])[0]) || {}).team || "the other player";
-  ask(`<div class="msg">Waiting for <b>${esc(who)}</b>...</div>`); setPhase(S.phaseText + ` · waiting for ${who}`);
-  const nag = setInterval(() => { if (ONL.peer.state === "open") ONL.peer.resync(); }, 4000);   // a lost event is asked for again every 4 s (online.js `resync`)
+  // when the link is lost the waiting message says so and carries the Reconnect button (2026-12-05: the Menu's Reconnect was hard to find on a phone)
+  const waitMsg = (lost) => `<div class="msg">Waiting for <b>${esc(who)}</b>...${lost ? `<br><b>The connection to the other player is lost.</b> <button class="sm" data-act="online-reconnect">Reconnect</button>` : ""}</div>`;
+  let lostShown = false;
+  ask(waitMsg(false)); setPhase(S.phaseText + ` · waiting for ${who}`);
+  // a lost event is asked for again every 4 s (online.js `resync`; it sends only while the channel is open, so it is tried whatever the link's state says)
+  const nag = setInterval(() => {
+    ONL.peer.resync();
+    const lost = ONL.peer.state !== "open";
+    if (lost !== lostShown) { lostShown = lost; ask(waitMsg(lost)); }
+  }, 4000);
   try { await remoteLoop(seq); } finally { clearInterval(nag); }
   if (!S.over) loop();
 }

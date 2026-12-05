@@ -164,6 +164,40 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
   `.MUL` FORCE FILE loader (nothing in the code reads `.mul`; MekBay forces arrive through MekBay's own service; MekBay's
   `mul-file.util.ts` is the format to read, credit MegaMek in `CREDITS.md`); Mordel.Net's terms of use were never read (ask
   the site's owner before building more); vehicles / infantry / aero are refused plainly.
+- P6b. PLAY BY EMAIL / ASYNC ONLINE PLAY: CONCEPT PLAN (Daniel, 2026-12-05; "a next week problem", when he has compute to
+  spare). Idea: the live game stays peer to peer, and the relay's Durable Object becomes a facilitator that also keeps the
+  game when a player is away. The model for the hard part: HAND THE PROTOCOL SPEC to Opus (Daniel asked; Claude's advice:
+  the drop / reconnect races are the risky part), Sonnet builds to the spec, Opus reviews (REVIEW QUEUE).
+  - MODES. (1) Both online: WebRTC as today (`online.js`), the server carries no game traffic. (2) One away: the player still
+    there sends each action to the server, which stores it (numbered, as `sendGame`'s outbox is) and sends a web-push
+    notification to the absent player. (3) Both away: nothing is live; the saved list is the game. (4) Return: the player
+    connects, the server replays every action after the last one that player saw (the existing `sync`/`resync`), then play
+    continues. Both back at once: the server passes the WebRTC handshake again and the link re-forms, saved actions first.
+  - SERVER (extends `online_relay/`, `RoomDO`, SQLite Durable Object, free plan). A PRESENCE connection per player (a
+    hibernating WebSocket: idle cost near zero) tells the server who is online and carries the handshake. A game is kept up
+    to about 30 days idle, then deleted; it holds the setup, the seed commitments and the numbered action list, nothing else
+    (no accounts). The game link carries a secret: whoever holds it is a player, so it goes only to the opponent.
+  - CHECKPOINTS. Each page also saves its action list to the server at quiet moments (end of a phase or turn), a few
+    requests per game, so a game survives both players vanishing at once (phones sleep).
+  - AUTHORITY. The server's numbered list wins if two returning players disagree about the newest action.
+  - DICE. The shared seed is agreed in the lobby by commit-reveal as today (two small messages, which can pass through the
+    server whenever each player is next online); no live exchange afterwards.
+  - PUSH. Standard web push (VAPID keys as Worker secrets, a service worker on the page, one permission prompt). Android
+    Chrome works with the site closed; iPhone only with the site added to the Home Screen. Fallbacks: a "your turn" banner
+    on reopening, and the game link sent by hand. Push itself costs nothing.
+  - COST (Cloudflare free tier, figures from memory: CHECK the current limits before building). About 100,000 requests a day
+    (open-connection messages count about 1 in 20); Durable Object duration about 13,000 GB-seconds a day, roughly 28 hours of
+    both-connected play a day if billed throughout, far less with hibernation; storage a few hundred KB a game. Past a limit
+    requests fail until the daily reset, nothing is charged; the paid plan is about 5 dollars a month. Peer-to-peer play uses
+    almost none of it.
+  - HARD PARTS TO SPEC AND TEST. Peer to peer failing on some mobile networks (no TURN relay): then the game uses the server
+    path throughout. A switch between peer to peer and the server in the middle of an action; both players dropping together;
+    one player on a slow link; an old game opened after the rules changed (store a rules/app version with the game).
+  - BUILD ORDER. (1) The spec (Opus). (2) The Durable Object with presence, saved actions and the two-browser tests (drop in
+    mid-action, both drop, return at once, return one after the other). (3) The Lab switches to it for online games (room codes
+    kept). (4) A "start a game to play over days" lobby screen. (5) Push notifications.
+  - Relation to P15 (snapshots) and P11 (one order format): the action list the server stores is the same record; a typed
+    order format would make it safer to validate on the server.
 - P11. ONE ORDER FORMAT (Daniel, 2026-11-24: "saving, sharing and branching for free is the winning combo"): one typed,
   versioned schema for every decision answer (move, fire with twist / flip / ammo / mode, physical, switches), used by
   live play (`play_answer`), the MegaMek bridge (`pick_json`, `decl_json`, `phys_json`, `path_steps`), bots, saved games
@@ -172,8 +206,7 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
 - P15 (rest). SNAPSHOTS (Daniel's idea, 2026-11-27): a per-phase snapshot of the battle state plus every bot's memory
   (`BotMemory`, INTEGRATION__STATE.md) restores a game fast; the record stays the truth. Test: resume from a snapshot and the
   rest of the battle equals the uninterrupted one (the reference battles). Also D3 (saves inside a turn, a readable state,
-  `--round-trip` in run_checks) and CL6 (battle from a saved state). PLAY BY EMAIL: on the wish list (needs a mailbox
-  server, or hand-passed order blobs once P11 exists). The REC / Replay redesign hand-off: `INTEGRATION__TIMELINE_SYNC.md`.
+  `--round-trip` in run_checks) and CL6 (battle from a saved state). PLAY BY EMAIL: see P6b (concept plan). The REC / Replay redesign hand-off: `INTEGRATION__TIMELINE_SYNC.md`.
 - P19. THE ORACLE: "PLAY OUT THE GAME FROM HERE" (Daniel, 2026-12-01; IDEAS LIST, not scheduled). From any position, or a
   constructed one, hand BOTH sides to bots and play the game out many times. USES: (1) for a player, "a fast read of your
   odds right now" (bot per side, number of simulations), or a run from the end of EVERY turn drawn as a win-ratio graph,
