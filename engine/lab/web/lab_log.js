@@ -80,8 +80,8 @@
       const g = (id) => { const n = document.getElementById(id); return n ? `${id}=${n.scrollTop}/${n.scrollLeft}` : ""; };
       const lists = [...document.querySelectorAll(".list, .picker-body, .chips")].map((n) => `${idOf(n)}=${n.scrollTop}/${n.scrollLeft}`).join(" ");
       const ae = document.activeElement, src = document.getElementById("ub-source");
-      const teams = window.lab && lab.teams ? lab.teams.map((t) => `${t.name}:${t.units.length}`).join(",") : "-";      // a unit that appears by itself shows here
-      const s = `teams=[${teams}] viewing=${window.lab ? lab.cur : "-"} addTo=${window.lab ? lab.addTo : "-"} ${g("page-units")} ${lists} doc=${document.scrollingElement.scrollTop} focus=${idOf(ae)} source=${src ? src.value : "-"} picker=${document.getElementById("picker") && !document.getElementById("picker").hidden ? "open" : "closed"}`;
+      const teams = typeof lab !== "undefined" && lab.teams ? lab.teams.map((t) => `${t.name}:${t.units.length}`).join(",") : "-";      // a unit that appears by itself shows here
+      const s = `teams=[${teams}] viewing=${typeof lab !== "undefined" ? lab.cur : "-"} addTo=${typeof lab !== "undefined" ? lab.addTo : "-"} ${g("page-units")} ${lists} doc=${document.scrollingElement.scrollTop} focus=${idOf(ae)} source=${src ? src.value : "-"} picker=${document.getElementById("picker") && !document.getElementById("picker").hidden ? "open" : "closed"}`;
       if (s !== snap) { snap = s; add("look", s); }
     }, 1000);
     add("start", `${location.origin + location.pathname}  ${innerWidth}x${innerHeight} dpr=${devicePixelRatio} touch=${navigator.maxTouchPoints}`);

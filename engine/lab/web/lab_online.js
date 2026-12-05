@@ -103,15 +103,22 @@
   // ---- sending my side
   let pushTimer = null;
   function schedulePush(now) {
-    if (!ON.on || ON.applying || ON.started) return;
-    if (ON.meReady || ON.peerReady) { clearReady(); status(); }
+    if (!ON.on || ON.applying || ON.started || lab.quiet) return;
+    // an edit while either side was Ready takes both Ready marks off: the message must go even if the team came out the same (edited and put back),
+    // so the other page clears its marks too
+    const clearing = !!(ON.meReady || ON.peerReady);
+    if (clearing) { clearReady(); status(); }
     clearTimeout(pushTimer);
-    pushTimer = setTimeout(push, now ? 0 : 300);
+    pushTimer = setTimeout(() => push(clearing), now ? 0 : 300);
   }
-  function push() {
+  function push(force) {
     if (!ON.on || ON.peer.state !== "open") return;
     const s = window.setup();
-    if (ON.role === "host") ON.peer.send({ t: "setup", setup: s }); else ON.peer.send({ t: "team", team: s.teams[1] });
+    const msg = ON.role === "host" ? { t: "setup", setup: s } : { t: "team", team: s.teams[1] };
+    // never send the same thing twice in a row: a page that only re-draws what it was just told has nothing to say (the second safeguard
+    // against two pages answering each other forever)
+    const sig = JSON.stringify(msg); if (sig === ON.lastSent && !force) return; ON.lastSent = sig;
+    ON.peer.send(msg);
   }
   const save0 = window.save;
   window.save = function () { save0.apply(this, arguments); if (ON.on) schedulePush(false); };
@@ -167,7 +174,7 @@
     ON.applying = true;
     try { window.setTeamCount(2); applyNamesToTeams(); lab.teams.forEach((t) => { t.bot = "human"; }); lab.addTo = ON.slot; window.drawTeams(); window.selectTeam(ON.slot); } finally { ON.applying = false; }
     status();
-    push();
+    push(true);
   }
   function leave() {
     if (ON.peer) ON.peer.close();
@@ -189,7 +196,7 @@
   async function reconnect() {
     const peer = ON.peer;
     const role = await window.onlineConnectDialog(peer, { only: ON.role === "host" ? "host" : "join", title: "Reconnect" });
-    if (role) { status(); if (!ON.started) push(); }
+    if (role) { status(); if (!ON.started) push(true); }
   }
 
   // ---- Ready, the seed, the start

@@ -1,3 +1,17 @@
+### 2026-12-05 (log read) - Online: the two pages answered each other forever (REVIEW PENDING (higher-level model))
+Daniel's first diagnostic logs (host PC on Firefox, phone as guest): both show the same loop. Host: 66 `team` in, 67 `setup` out; phone: 78 `setup`
+in, 77 `team` out; every cycle redraws the teams, zones, boards and options (1144 redraw calls in two minutes). It began right after a linked
+(Mordel / MekBay) unit was added. This is the cause of the lists springing back, the pop-ups closing, the view flipping back and the redraw churn.
+- CAUSE: a linked unit travels in the setup as text without its Battle Value, so the receiving page asks the engine for it (`modifiedEntry`,
+  `lab_editor.js`), and the answer calls `save()` + `drawTeams()` a moment AFTER the message was applied. That save looks like an edit by the player,
+  so the page sent its team back; the other page applied it, asked again, saved, and sent again, without end.
+- FIX: (1) filling in a Battle Value is quiet (`lab.quiet`): it saves and redraws but sends nothing; (2) `push` never sends the same message twice in
+  a row (`lab_online.js`, forced on entering and reconnecting). Test with a stand-in link and one linked unit: 24 messages in 8 s before, 1 after.
+- THE UNIT THAT APPEARED BY ITSELF on the idle host: the phone's log has a linked-unit add at 94.4 s, so it was most likely the phone's unit arriving in
+  the opponent's list. Not proven; the log's unit counts per team (empty in this build, fixed) will show it next time.
+- STILL OPEN: the Source list closing and the phone's sideways scroll springing back may be this loop (every redraw rebuilds them) or something
+  else. Test again on this build before anything more is changed.
+
 ### 2026-12-05 - Diagnostic log; the opponent's list no longer snaps back (REVIEW PENDING (higher-level model))
 Daniel's round 3 (host PC, phone joined): the phone's list springs back after a scroll; the button that shows the opponent's list flips back an instant
 later; the Source list opens for an instant and closes on both; the host's PC list springs back; and a unit appeared on the host by itself while idle.
