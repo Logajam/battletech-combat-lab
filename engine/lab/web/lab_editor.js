@@ -602,7 +602,9 @@ function modifiedEntry(text, base, g, p, known) {
   const custom = !!(known && known.custom);
   const e = { id: custom ? base : `modified:${base}`, base, name: custom || /modified/i.test(name) ? name : `${name} (modified)`, tons: +mt.get("Mass") || null, bv: known ? known.bv : null, gunnery: g, piloting: p, mtf: text, modified: !custom,
     ...(custom ? { custom: true, src: known.src || "custom" } : {}) };
-  if (e.bv == null) api("unit_eval", { text }).then((r) => { if (r.unit && r.unit.ok) { e.bv = r.unit.bv; save(); drawTeams(); } });
+  if (e.bv == null) api("unit_eval", { text }).then((r) => { if (r.unit && r.unit.ok) { e.bv = r.unit.bv; lab.quiet = true; try { save(); drawTeams(); } finally { lab.quiet = false; } } });
+  // lab.quiet: filling in a Battle Value is not an edit by the player, so it is not sent to the other online player (it was: each page re-asked the
+  // engine for a linked unit's BV after every message, saved, and so sent its team back, and the two pages kept answering each other forever)
   return e;
 }
 function closeSheet(S = SHEET) { if (!S) return; S.mtf = null; S.el.remove(); if (SHEET === S) SHEET = null; }
