@@ -90,6 +90,7 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
 
 ### 2a. Play page (BattleROM)
 
+- P22b. LATER (from P22, Daniel 2026-12-06): the target detail card as the placard's CLOSE-RANGE INSPECTION MODE (items 1-7 of P22 are built: Change Record 2026-12-06).
 - P21. SPOTTING / TAG / FIRE-PHASE TODO LIST (Daniel, 2026-12-03; "We'll let Sonnet work on them later"). Rules first from
   the library (Core pp.62, 70, 198-199, 203; TO:AUE p.136), cite pages.
   - (a) ACTION BAR IDEAS: move Spot to the RIGHT side. The heat widget doubles as a FIRING MODE button, and the left context
@@ -435,6 +436,8 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(s42-view) PLAY PAGE VIEW ROUND** (2026-12-06): `play_panels.js` (`layoutPanels`, `drawSelCard`, `drawDebug`, `drawIds`), `play_questions.js` (`drawLosShade`, `drawRings`, `drawArcLines`, `drawShotLine`), `play_map.js`, `play_controls.js`, `mapview.js` (`camInfo`), `play.html`, `play_session.rs` (`los_from`), `tests/check_web_view.py`. Open: Daniel's play test of the rings and the shade.
+- **(s42-bug5) BV OF CUSTOM UNITS / READY FLAG ON CHIPS** (2026-12-06): `lab_editor.js` (`askMissingBv`, `fillMissingBv`), `lab_units.js` (`drawStrip`, `paintReadyFlags`, `drawTeams`), `lab.css`. Open: Daniel's two-window play test.
 - **(s42-bug4) ONLINE READY / LOBBY ROSTER / REPORT / NEXT TARGET / NEXT UNIT / STRIKE / AMMO TN** (2026-12-05): `lab_units.js`, `lab_online.js`, `index.html`, `lab.css`, `play_panels.js`, `play_controls.js`, `play_questions.js`, `play_report.js`, `tt_layer.js`, `play.html`, `fire_modes.rs` (`decide`), `play_session.rs` (`weapon_rows`, `apply_weapon_settings`), tests `check_web_fireui.py`, `check_web_online.py`, `check_web_boost.py`, `check_web_play.py`. Check: Next target's order against Daniel's meaning of "Base TN close to far"; the report's bottom edge on a real phone and a short landscape screen; the bin / mode interplay for weapons with several munitions (a mode pick clears a bin pick); the Strike twist fallback on a real game.
 - **(s42-log) DIAGNOSTIC LOG + OPPONENT VIEW** (2026-12-05): `lab_log.js` (new), `lab_online.js` (`applyLocks` no longer forces the own team; add guards), `index.html` / `lab_start.js` (Menu items), `main.rs` `PAGES` 30. Open (round 3, needs Daniel's log): the Source list closing, lists springing back, a unit added by itself on the host.
 - **(s42-onlinebug2) ACCOUNT-LOAD REDRAWS** (2026-12-04): `custom_units.js` (`changed`, `draw`: Source list and linked table not rebuilt per tick), `lab_units.js` (`drawAddTo`, `drawBrowser` scroll). Open: the host's main-page bounce (Units page, ~1.5 s after scrolling) is not reproduced; get Daniel's answers (Change Record).

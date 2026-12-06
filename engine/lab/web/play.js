@@ -20,7 +20,7 @@ const LOCAB = { "Head": "H", "Center Torso": "CT", "Left Torso": "LT", "Right To
 const LOOKS = { slhisd: "SL-HIS Dark", slhis: "SL-HIS Light", w95: "Windows 95", modern: "Modern" };
 const pref = (k, d) => { try { const v = localStorage.getItem("bm_" + k); return v == null ? d : v; } catch (e) { return d; } };
 const setPref = (k, v) => { try { localStorage.setItem("bm_" + k, v); } catch (e) { /* storage off */ } };
-const O = { look: pref("look", "slhisd"), cvd: pref("cvd", "0") === "1", rings: pref("rings", "1") === "1", labels: pref("labels", "1") === "1", dice: pref("dice", "1") === "1", atk: pref("atk", "1") === "1" };
+const O = { look: pref("look", "slhisd"), cvd: pref("cvd", "0") === "1", rings: pref("rings", "1") === "1", los: pref("los", "1") === "1", dbg: pref("dbg", "1") === "1", ids: pref("ids", "0") === "1", labels: pref("labels", "1") === "1", dice: pref("dice", "1") === "1", atk: pref("atk", "1") === "1" };
 // movement colours follow MegaMek's (walk cyan, run yellow, jump red, MASC orange: verified 2026-12-02 against MegaMek GUIPreferences); the colour-blind set
 // (Okabe-Ito) also gives each mode its own line pattern
 // hexes that need MASC / a supercharger: MegaMek's own MASC colour (GUIPreferences BOARD_MOVE_MASC_COLOR, rgb 248,140,0); colour-blind palette: orange of the Okabe-Ito set
@@ -123,18 +123,20 @@ let ENGINE_LINE = Promise.resolve();
 // question is waiting"). Since a query can now change the battle (the spotting action), a query sent while a preview was still being worked
 // out was refused at random; the look-ups of the game now wait their turn on their own line (answers go as before).
 let QUERY_LINE = Promise.resolve();
+// a LOOK at the game (the REC layer's "history", the map's line-of-sight "los_from") changes nothing: it is not written into the save, not queued, not sent to the other player
+const isLook = (body) => !!(body.query && (body.query.q === "history" || body.query.q === "los_from"));
 function api(name, body) {
   if (ONL && !REMOTE_APPLY && (name === "play_answer" || (name === "play_query" && !(body.query && body.query.q === "history")))) {
     const run = async () => {
       const r = await api1(name, body);
-      if (!(r && r.error)) ONL.peer.sendGame(name === "play_answer" ? { a: body.answer } : { q: body.query });
+      if (!(r && r.error) && !isLook(body)) ONL.peer.sendGame(name === "play_answer" ? { a: body.answer } : { q: body.query });
       return r;
     };
     const p = ENGINE_LINE.then(run, run);
     ENGINE_LINE = p.catch(() => {});
     return p;
   }
-  if (name === "play_query" && !(body.query && body.query.q === "history")) {
+  if (name === "play_query" && !(body.query && body.query.q === "history")) {   // every query but the record look waits its turn (one at a time at the engine), los_from included
     const run = () => api1(name, body), p = QUERY_LINE.then(run, run);
     QUERY_LINE = p.catch(() => {});
     return p;
@@ -142,7 +144,7 @@ function api(name, body) {
   return api1(name, body);
 }
 async function api1(name, body) {
-  if (name === "play_query" && SAVE.setup && !(body.query && body.query.q === "history")) { SAVE.events.push({ query: body.query }); }   // the REC layer's look at the record is not part of the game
+  if (name === "play_query" && SAVE.setup && !isLook(body)) { SAVE.events.push({ query: body.query }); }   // the REC layer's look at the record is not part of the game
   // THIS player's answer is written to the save HERE, when the engine is actually asked, not when the button was pressed: in an online game the call
   // waits in a queue behind the look-ups made just before it, and the save must list them in the order the engine took them (the engine refuses a
   // save that is out of step; found by the online return check, 2026-12-02)

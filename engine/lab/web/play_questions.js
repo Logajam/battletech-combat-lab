@@ -63,9 +63,10 @@ function syncTabletop() {
 let camQueued = false;
 function onCamera() { if (camQueued || !gDyn) return; camQueued = true; requestAnimationFrame(() => { camQueued = false; if (MV.is3d()) drawMap(); }); }
 function drawMap() {
-  gDyn.innerHTML = ""; gTop.innerHTML = "";
+  gDyn.innerHTML = ""; gTop.innerHTML = ""; if (typeof drawDebug === "function") drawDebug();
   const r = S.req;
   if (MV.is3d()) { drawHexNumbers(gDyn); drawDropLines(gDyn); drawMineTags(gDyn); }
+  drawLosShade(gDyn);
   if (r && (r.kind === "declaration" || r.kind === "target")) { drawRings(gDyn); drawArcLines(gDyn); }
   if (moving()) drawReach(gDyn);
   if (r && r.kind === "deploy") drawDeploy(gDyn);
@@ -749,20 +750,38 @@ function scriptDecl(r) {
 // rear 120), solid white between front and sides, amber between sides and rear; with a torso twist picked, the lines turn with it
 const COMPASS = ["N", "NE", "SE", "S", "SW", "NW"], NB_OF = { N: 4, NE: 5, SE: 0, S: 1, SW: 2, NW: 3 };   // neighbours(l)[NB_OF[facing]] is the hex that way
 function torsoIdx(u) { return (COMPASS.indexOf(u.facing) + (UI.twist != null ? UI.twist : u.twist || 0) + 12) % 6; }
+// The four arc borders now run ALONG THE HEX EDGES, a zig-zag between the hexes of two sectors (Daniel, 2026-12-06: "zig-zag that follows the hex
+// borders"). A hex's sector comes from the angle of its centre against where the torso faces; a hex exactly on a ray belongs to the sector
+// nearer the front, so the line runs on the outer side of the ray's hexes.
+const ARC_SQ3 = Math.sqrt(3);
+const flatXY = (l) => { const [c, r] = parse(l); return [1.5 * c, ARC_SQ3 * (r + (c % 2 === 0 ? 0.5 : 0))]; };   // a hex's centre on a flat sheet (neighbours() has the parity)
+// the sector of hex `l` seen from `from` with the torso facing index `f` (0 = N, clockwise): 0 front, 1 right side, 2 right rear... as |delta|
+// of the angle: "front" |d|<=60, "side" <=120, "rear" beyond; sign gives the side (+ = right)
+function sectorOf(from, l, f) {
+  const [x0, y0] = flatXY(from), [x1, y1] = flatXY(l), ang = Math.atan2(x1 - x0, -(y1 - y0)) * 180 / Math.PI;      // 0 = north, clockwise
+  let d = ((ang - f * 60 + 540) % 360) - 180; const e = 0.5;
+  const m = Math.abs(d), k = m <= 60 + e ? "F" : m <= 120 + e ? "S" : "R";
+  return k === "F" ? "F" : k + (d > 0 ? "r" : "l");
+}
+// the hex-edge segment (a path piece) of hex `l` towards neighbour index `i`: corners i and i+1 of its outline (neighbours() is in that order)
+function edgePath(l, i, up) {
+  const q = HP(l, 1, up).split(" "), a = q[i].split(","), b = q[(i + 1) % 6].split(",");
+  return a[0] === "0" && a[1] === "0" ? "" : `M${a[0]},${a[1]}L${b[0]},${b[1]}`;
+}
+// every edge between a hex where `inA(l)` holds and a board hex where it does not (a closed outline of the set, drawn on the set's side)
+function boundaryPath(labels, inA, up) {
+  let d = "";
+  for (const l of labels) { if (!inA(l)) continue; const nb = neighbours(l); for (let i = 0; i < 6; i++) if (S.board.hexes[nb[i]] && !inA(nb[i])) d += edgePath(l, i, up); }
+  return d;
+}
 function drawArcLines(layer) {
   const u = activeUnit(); if (!u || !u.hex || !S.board) return;
-  const f = torsoIdx(u), uh = MV.unitHeight(), [x0, y0] = at(u.hex, uh);
-  for (const [off, col] of [[1, "#fff"], [-1, "#fff"], [2, "#ffb000"], [-2, "#ffb000"]]) {
-    const dir = NB_OF[COMPASS[(f + off + 12) % 6]], poly = [[x0, y0]]; let cur = u.hex;
-    // ONE height all along the line (Daniel, 2026-11-28: "I just watched a firing arc line bounce off the ground"): each tile's own top made
-    // the line rise and fall with the terrain, and at a low camera it dipped through it. It runs level at the unit's base height, and stops at
-    // the first point the camera cannot place (behind it) instead of swinging across the screen.
-    const lvl = MV.top(u.hex) + uh;
-    for (let n = 0; n < 40; n++) { const nx = neighbours(cur)[dir]; if (!S.board.hexes[nx]) break; const q = at(nx, lvl - MV.top(nx)); if (q[0] < -9000) break; poly.push(q); cur = nx; }
-    if (poly.length < 2) continue;
-    const sw = sc(u.hex);
-    // quieter (Daniel, 2026-11-29, P18 item 13: "firing-arc lines are too loud"): only these four edges of the side arcs, thin, with no dark halo
-    el("polyline", { points: poly.map((q) => q.join(",")).join(" "), fill: "none", stroke: col, "stroke-width": 1.3 * sw, "stroke-dasharray": `${5 * sw} ${6 * sw}`, "stroke-opacity": ".55", "pointer-events": "none" }, layer);
+  const f = torsoIdx(u), sw = sc(u.hex), near = Object.keys(S.board.hexes).filter((l) => l !== u.hex && dist(u.hex, l) <= 30), sec = new Map(near.map((l) => [l, sectorOf(u.hex, l, f)]));
+  // front | side: white; side | rear: amber (as the straight lines were); each border is the edges between the two sectors, left and right
+  for (const [inner, outer, col] of [[["F"], ["Sr", "Sl"], "#fff"], [["Sr", "Sl"], ["Rr", "Rl"], "#ffb000"]]) {
+    let d = "";
+    for (const l of near) { if (!inner.includes(sec.get(l))) continue; const nb = neighbours(l); for (let i = 0; i < 6; i++) if (outer.includes(sec.get(nb[i]))) d += edgePath(l, i); }
+    if (d) el("path", { d, fill: "none", stroke: col, "stroke-width": 2.2 * sw, "stroke-opacity": ".8", "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
   }
 }
 // THE MANUAL TORSO TWIST (Daniel, 2026-11-27): an amber arrow on the active unit's hex for each hexside it may twist to; tap one to twist that way
@@ -819,25 +838,54 @@ function drawTargets(layer) {
 }
 // the number to hit, line by line (the pill beside a weapon, a target or in the info bar opens it)
 const RANGE_MOD = { short: 0, medium: 2, long: 4 };
-// range bands and firing arc for the weapon in focus: shaded = outside its arc, dashed = in its arc only after a torso twist / arm flip
-// the weapon view in use: the declaration's, or the target question's preview (weapons first, so the arcs and bands can guide the pick)
+// RANGE RINGS (Daniel, 2026-12-06): the weapon in focus no longer darkens or tints the map. Each range bracket is OUTLINED along the outer edge of its
+// outermost hexes (a zig-zag on the hex borders), in MegaMek's colours (GUIPreferences: minimum range red 255,100,100; short 100,255,100; medium
+// 80,200,80; long 60,150,60; the colour-blind palette keeps its own). The outline is drawn only where the weapon can bear (its arc, with the twist
+// it may declare); the weapon's own arc border is a white zig-zag (dashed where it needs a twist or an arm flip). The darkening is now the
+// line-of-sight shade (`drawLosShade`).
+const MM_RANGE = { min: "#ff6464", short: "#64ff64", medium: "#50c850", long: "#3c963c" };
 function drawRings(layer) {
   const FV = S.decl;
   if (!O.rings || !FV) return;
   const me = unit(S.req.unit), w = FV.rows.find((x) => x.id === FV.focus);
   if (!me || !me.hex || !w || !w.ranges) return;
-  const rg = w.ranges, col = BAND(), L = { short: "S", medium: "M", long: "L" };
-  const inNow = new Set(w.arc || []), inTwist = new Set(w.arc_twist || []);
-  for (const label of MV.order(Object.keys(S.board.hexes))) {
-    const d = dist(me.hex, label); if (d === 0 || d > rg.long) continue;
-    const s = sc(label);
-    if (!inTwist.has(label)) { el("polygon", { points: HP(label, 0.98), fill: "#000", "fill-opacity": ".45", "pointer-events": "none" }, layer); continue; } // outside the weapon's arc
-    if (!inNow.has(label)) el("polygon", { points: HP(label, 0.9), fill: "none", stroke: "#fff", "stroke-width": 1.2 * s, "stroke-dasharray": `${3 * s} ${3 * s}`, "pointer-events": "none" }, layer); // in arc only after a torso twist / arm flip
-    const band = d <= rg.short ? "short" : d <= rg.medium ? "medium" : "long";
-    const tooClose = rg.min && d < rg.min;
-    el("polygon", { points: HP(label, 0.96), fill: tooClose ? "#888" : col[band], "fill-opacity": tooClose ? ".12" : band === "short" ? ".2" : band === "medium" ? ".14" : ".09", "pointer-events": "none" }, layer);
-    if (O.cvd && (d === rg.short || d === rg.medium || d === rg.long)) { const [x, y] = at(label); const t = el("text", { x, y: y + 3 * s, "text-anchor": "middle", "font-size": 9 * s, "font-weight": 700, fill: col[band], "pointer-events": "none" }, layer); t.textContent = L[band]; }
+  const rg = w.ranges, col = O.cvd ? { ...BAND(), min: "#888" } : MM_RANGE, sw = sc(me.hex);
+  const inNow = new Set(w.arc || []), inTwist = new Set(w.arc_twist || []), all = Object.keys(S.board.hexes).filter((l) => l !== me.hex && inTwist.has(l));
+  const brackets = [["long", rg.long], ["medium", rg.medium], ["short", rg.short]];
+  if (rg.min) brackets.push(["min", rg.min - 1]);          // the minimum-range ring: the hexes the weapon cannot (or only badly) hit
+  for (const [band, n] of brackets) {
+    if (!(n >= 1)) continue;
+    const d = boundaryPath(all, (l) => dist(me.hex, l) <= n && inTwist.has(l), 0);
+    if (d) el("path", { d, fill: "none", stroke: col[band], "stroke-width": (band === "long" ? 2.4 : 2) * sw, "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
   }
+  // the weapon's own arc: the edges between a hex it can bear on and one it cannot, within its longest range
+  const within = Object.keys(S.board.hexes).filter((l) => l !== me.hex && dist(me.hex, l) <= rg.long + 1);
+  const arcNow = boundaryPath(within, (l) => inNow.has(l), 0), arcAny = boundaryPath(within, (l) => inTwist.has(l), 0);
+  if (arcAny) el("path", { d: arcAny, fill: "none", stroke: "#fff", "stroke-width": 2 * sw, "stroke-linejoin": "round", "pointer-events": "none" }, layer);
+  if (arcNow && arcNow !== arcAny) el("path", { d: arcNow, fill: "none", stroke: "#fff", "stroke-width": 1.4 * sw, "stroke-dasharray": `${4 * sw} ${3 * sw}`, "pointer-events": "none" }, layer);   // the arc as it stands: the edge of what needs a twist
+  if (O.cvd) for (const [band, n] of brackets) { if (band === "min") continue; const h = Object.keys(S.board.hexes).find((l) => dist(me.hex, l) === n && inTwist.has(l)); if (!h) continue; const [x, y] = at(h); const t = el("text", { x, y: y + 3 * sw, "text-anchor": "middle", "font-size": 9 * sw, "font-weight": 700, fill: col[band], "pointer-events": "none" }, layer); t.textContent = band[0].toUpperCase(); }
+}
+// LINE-OF-SIGHT SHADE (Daniel, 2026-12-06): every hex the active unit cannot see is darkened. The engine answers `los_from` for a hex; while a
+// move is planned the origin is the LAST WAYPOINT placed (else the unit's own hex), so the shade follows the route being drawn.
+function losOrigin() {
+  const u = activeUnit(); if (!u || !u.hex || !S.req || !O.los) return null;
+  const k = S.req.kind;
+  if (moving()) return { unit: u.id, hex: S.way && S.way.length ? S.way[S.way.length - 1] : u.hex };
+  if (["declaration", "target", "physical", "tag"].includes(k)) return { unit: u.id, hex: u.hex };
+  return null;
+}
+function drawLosShade(layer) {
+  const o = losOrigin(); if (!o) return;
+  const key = `${o.unit}:${o.hex}`;
+  if (!S.losFor || S.losFor.key !== key) {
+    if (S.losAsk !== key) {
+      S.losAsk = key; const seq = S.seq;
+      query({ q: "los_from", unit: o.unit, hex: o.hex }).then((r) => { if (S.losAsk !== key || seq !== S.seq) return; S.losFor = { key, unit: o.unit, set: r && r.los ? new Set(r.los) : null }; drawMap(); }, () => { S.losAsk = null; });
+    }
+  }
+  const seen = S.losFor && S.losFor.unit === o.unit ? S.losFor.set : null;      // the last answer for this unit stays up until the new one arrives (no flash)
+  if (!seen) return;
+  for (const label of MV.order(Object.keys(S.board.hexes))) if (!seen.has(label)) el("polygon", { points: HP(label, 0.98), fill: "#000", "fill-opacity": ".45", "pointer-events": "none" }, layer);
 }
 // the line from the attacker to the target with the range on it
 function drawShotLine(layer, from, to, range) {
@@ -845,8 +893,11 @@ function drawShotLine(layer, from, to, range) {
   const on = S.fire ? [...S.fire.assign.values()].includes(to) : S.decl && S.decl.sel.size > 0;
   // a hex target is outlined on the map (it has no placard)
   if (t.isHex) el("polygon", { points: HP(t.hex, 0.95), fill: "#e07468", "fill-opacity": on ? ".30" : ".15", stroke: "#e07468", "stroke-width": 3 * sc(t.hex), "pointer-events": "none" }, layer);
-  const s = (sc(a.hex) + sc(t.hex)) / 2, uh = MV.unitHeight(), [x1, y1] = at(a.hex, uh), [x2, y2] = at(t.hex, uh);
-  el("line", { x1, y1, x2, y2, stroke: "#e07468", "stroke-width": (on ? 2.6 : 1.8) * s, "stroke-opacity": on ? "1" : ".6", "stroke-dasharray": on ? "" : `${5 * s} ${4 * s}`, "pointer-events": "none" }, layer);
+  // THE LINE LIES ON THE GROUND AND KEEPS ITS LOOK (Daniel, 2026-12-06: the dashes changed size, and the line seemed to rise off the ground, with the
+  // camera's angle and distance): both ends are at table level (height 0, not the unit's base height), and the width and dashes are fixed screen
+  // pixels, not scaled by the perspective of the two hexes (the label still scales)
+  const s = (sc(a.hex) + sc(t.hex)) / 2, [x1, y1] = at(a.hex, 0), [x2, y2] = at(t.hex, 0);
+  el("line", { x1, y1, x2, y2, stroke: "#e07468", "stroke-width": on ? 2.6 : 1.8, "stroke-opacity": on ? "1" : ".6", "stroke-dasharray": on ? "" : "5 4", "pointer-events": "none" }, layer);
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, txt = String(range ?? "") + "h", g = el("g", { "data-mine": -1, style: "cursor:pointer" }, layer);
   el("rect", { x: mx - (4 + txt.length * 3.5) * s, y: my - 8 * s, width: (8 + txt.length * 7) * s, height: 16 * s, rx: 8 * s, fill: "#000", stroke: "#e07468", "stroke-width": 1.2 * s }, g);
   const tx = el("text", { x: mx, y: my + 4 * s, "text-anchor": "middle", "font-size": 11 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); tx.textContent = txt;
@@ -863,9 +914,9 @@ function drawMyAttacks(layer) {
   const focus = new Set([(activeUnit() || {}).id, UI.last && UI.last.kind === "unit" ? UI.last.id : -1, S.fire ? S.fire.tcur : -1]);
   UI.mine.forEach((m, i) => {
     const A = unit(m.aid), T = tgtOf(m.tid); if (!A || !T || !A.hex || !T.hex) return;
-    const hi = focus.has(m.aid) || focus.has(m.tid), s = (sc(A.hex) + sc(T.hex)) / 2, uh = MV.unitHeight(), [x1, y1] = at(A.hex, uh), [x2, y2] = at(T.hex, uh), col = hi ? "#ffd400" : A.team !== S.myTeam ? "#e07468" : "#ffffff";
+    const hi = focus.has(m.aid) || focus.has(m.tid), s = (sc(A.hex) + sc(T.hex)) / 2, [x1, y1] = at(A.hex, 0), [x2, y2] = at(T.hex, 0), col = hi ? "#ffd400" : A.team !== S.myTeam ? "#e07468" : "#ffffff";
     const g = el("g", { "data-mine": i, style: "cursor:pointer" }, layer);
-    el("line", { x1, y1, x2, y2, stroke: col, "stroke-width": 2.2 * s, "stroke-opacity": hi ? ".85" : ".25", "pointer-events": "none" }, g);
+    el("line", { x1, y1, x2, y2, stroke: col, "stroke-width": 2.2, "stroke-opacity": hi ? ".85" : ".25", "pointer-events": "none" }, g);
     const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, txt = `\u25b8 ${m.w.length}`;
     el("rect", { x: mx - 14 * s, y: my - 8 * s, width: 28 * s, height: 16 * s, rx: 8 * s, fill: "#000", "fill-opacity": hi ? ".85" : ".4", stroke: col, "stroke-opacity": hi ? "1" : ".4", "stroke-width": 1.2 * s }, g);
     const tx = el("text", { x: mx, y: my + 4 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "fill-opacity": hi ? "1" : ".5", "pointer-events": "none" }, g); tx.textContent = txt;

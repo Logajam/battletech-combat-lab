@@ -20,6 +20,7 @@ function drawTeams() {
   if (pk && !pk.hidden) placePicker(lab.addTo);
   drawStrip();
   drawAddTo();
+  fillMissingBv();                 // a unit with its own text and no Battle Value yet asks the engine (lab_editor.js)
   fitZoneLines();
   $("team-sum").textContent = `${lab.teams.length} teams, ${lab.teams.reduce((s, t) => s + t.units.length, 0)} units`;
   paintZoneGrids();
@@ -32,7 +33,7 @@ function drawTeams() {
 const teamBv = (t) => t.units.reduce((s, u, ui) => s + Math.floor((unitBv(u) || 0) * (1 + c3Increase(t, ui)) + 0.5), 0);
 function drawStrip() {
   const chips = $("team-chips");
-  chips.innerHTML = lab.teams.map((t, i) => `<button class="chip${i === lab.cur ? " on" : ""}" role="tab" aria-selected="${i === lab.cur}" data-team="${i}" style="border-left-color:${t.colour}"><b>${esc(t.name)}</b><small>${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; BV ${teamBv(t)}</small></button>`).join("") + `<button class="chip add" id="team-add" aria-label="Add a team"><b>+</b><small>Team</small></button>`;
+  chips.innerHTML = lab.teams.map((t, i) => `<button class="chip${i === lab.cur ? " on" : ""}" role="tab" aria-selected="${i === lab.cur}" data-team="${i}" style="border-left-color:${t.colour}"><b>${esc(t.name)}</b><small>${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; BV ${teamBv(t)}</small><span id="cf-${i}">${readyFlag(i)}</span></button>`).join("") + `<button class="chip add" id="team-add" aria-label="Add a team"><b>+</b><small>Team</small></button>`;
   chips.querySelectorAll("[data-team]").forEach((b) => b.addEventListener("click", () => selectTeam(+b.dataset.team)));
   $("team-add").disabled = !!lab.locked;       // an online game is two teams, fixed
   $("team-add").addEventListener("click", addTeam);
@@ -121,7 +122,7 @@ function readyFlag(ti) {
   const on = ti === ON.slot ? ON.meReady : ti === 1 - ON.slot ? ON.peerReady : false;
   return `<span class="rflag${on ? " on" : ""}">${on ? "&#10003; Ready" : "Not ready"}</span>`;
 }
-function paintReadyFlags() { lab.teams.forEach((_, ti) => { const f = $(`rf-${ti}`); if (f) f.innerHTML = readyFlag(ti); }); }
+function paintReadyFlags() { lab.teams.forEach((_, ti) => { const f = $(`rf-${ti}`); if (f) f.innerHTML = readyFlag(ti); const c = $(`cf-${ti}`); if (c) c.innerHTML = readyFlag(ti); }); }
 function wireCommit() {
   const b = $("commit-btn"), fill = b.querySelector(".fill");
   let t0 = 0, raf = 0;

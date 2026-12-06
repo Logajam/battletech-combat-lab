@@ -602,10 +602,32 @@ function modifiedEntry(text, base, g, p, known) {
   const custom = !!(known && known.custom);
   const e = { id: custom ? base : `modified:${base}`, base, name: custom || /modified/i.test(name) ? name : `${name} (modified)`, tons: +mt.get("Mass") || null, bv: known ? known.bv : null, gunnery: g, piloting: p, mtf: text, modified: !custom,
     ...(custom ? { custom: true, src: known.src || "custom" } : {}) };
-  if (e.bv == null) api("unit_eval", { text }).then((r) => { if (r.unit && r.unit.ok) { e.bv = r.unit.bv; lab.quiet = true; try { save(); drawTeams(); } finally { lab.quiet = false; } } });
+  if (e.bv == null) askMissingBv(text);
   // lab.quiet: filling in a Battle Value is not an edit by the player, so it is not sent to the other online player (it was: each page re-asked the
   // engine for a linked unit's BV after every message, saved, and so sent its team back, and the two pages kept answering each other forever)
   return e;
+}
+// A unit that carries its own text (custom, modified) has no Battle Value until the engine has read it. The answer is put on EVERY entry of
+// that text in the teams as they stand when it arrives, not on the object that asked: the asking entry is often gone by then (a copy made for
+// ammunition or a C3 link, or the whole team rebuilt by the other online player's message), and its BV was then never shown (Daniel, 2026-12-06:
+// a custom unit kept from the last visit had no BV; online, neither team's BV reached the other page). `drawTeams` calls `fillMissingBv` after
+// every redraw, so any path that leaves a unit without one asks again.
+const BV_ASKED = new Map();                      // unit text -> "pending" | "done" | "failed"
+function askMissingBv(text) {
+  if (BV_ASKED.get(text) === "pending" || BV_ASKED.get(text) === "failed") return;
+  BV_ASKED.set(text, "pending");
+  api("unit_eval", { text }).then((r) => {
+    const ok = r && r.unit && r.unit.ok;
+    BV_ASKED.set(text, ok ? "done" : "failed");
+    if (!ok) return;
+    for (const t of lab.teams) for (const u of t.units) if (u.mtf === text && u.bv == null) u.bv = r.unit.bv;
+    lab.quiet = true; try { save(); drawTeams(); } finally { lab.quiet = false; }
+  }, () => { BV_ASKED.delete(text); });
+}
+function fillMissingBv() {
+  for (const t of lab.teams) for (const u of t.units) {
+    if (u.mtf && u.bv == null) { if (BV_ASKED.get(u.mtf) === "done") BV_ASKED.delete(u.mtf); askMissingBv(u.mtf); }
+  }
 }
 function closeSheet(S = SHEET) { if (!S) return; S.mtf = null; S.el.remove(); if (SHEET === S) SHEET = null; }
 // a popup window goes on top when it opens or is clicked
