@@ -6,7 +6,7 @@ through the lists and purge any task that has already been completed.").
 **This file is THE list.** Every to-do, bug, wish, idea, rules check and review item lives here and nowhere else.
 - A new item goes into the section that fits (Bugs, Wishes, Rules, Bots, Research, Parked), under its area.
 - Items keep their old labels (P20, H3, C7, CL18...): code comments, the Change Record and `INTEGRATION__HISTORY.md` cite them.
-  A new item takes the next free number of its letter (the next P is P23).
+  A new item takes the next free number of its letter (the next P is P24).
 - A finished item LEAVES this file: write it up in `INTEGRATION__CHANGE_RECORD.md` (marked REVIEW PENDING) and add a line to
   the REVIEW QUEUE at the end of this file. Nothing marked DONE / FIXED / BUILT stays in the lists.
 - Long design records stay in their own files (pointed to from the item): `INTEGRATION__TASK_SPECS.md` (T write-ups),
@@ -25,7 +25,9 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
 
 ## 1. Bugs (it does something wrong now)
 
-- **TAG still asks in the question format** (Daniel, 2026-12-03): the TAG designation is a pop-up question (`HANDLERS.tag` in `play_questions.js`); it was meant to use the attack format (pick the target, weapon grid, commit). Open.
+- **TAG still asks in the question format** (Daniel, 2026-12-03): the TAG designation is a pop-up question (`HANDLERS.tag` in `play_questions.js`); it was meant to use the attack format (pick the target, weapon grid, commit). Open. 2026-12-06 (Daniel, after playing it: the TAG phase "works" but he INSISTS): a TAG or C3 Master's step is a SEPARATE, TAG-ONLY weapons phase, played exactly like the Weapon Attack Phase: the weapons grid (the TAG is the only weapon shown live, the rest greyed), double-tap a hex or unit on the map to target it, target numbers and the shot lines drawn, and the player may CHOOSE NOT TO FIRE (muscle memory). NEXT ROUND of work; not started.
+- **Combat report on the PC, landscape (Daniel, 2026-12-06; he will ask again after he decides how to handle it; DO NOT FIX YET):** the report pop-up has no right-hand bound (it runs past the right edge) and its close button is unreachable in landscape.
+- **Arrow IV ammunition choice disappeared on the launcher's next turn (Daniel, 2026-12-06):** NOT reproduced (a Viking with 2 standard + 2 homing bins lists every round and bin at a hex); needs his saved game (Menu > Save game to a file).
 - **A prone BattleMech is one level tall** (Daniel, 2026-12-03): its line of sight (`attack_resolution.rs` `los_height`) and its picture (the hex base should be 1 level tall on a prone unit) must use 1, not the standing height. Open; check both.
 - **Artillery at 18+ hexes (Daniel, 2026-12-03), built, awaiting his play test:** a hex target 19 away could not be fired at (only the 7-17 shot existed for a hex). Now an Arrow IV / Thumper / Sniper fires the DISTANT shot at a hex 18+ away (lands next turn, p.182; `hex_attack::effective_round`, `artillery::announce_at`). With no line of sight it still needs a spotter (Daniel: "Still need a spotter for a distant shot if LOS doesn't exist"), so a spotter now counts at any distance (`spotting::reaches_indirectly`). The Spot button counts only the unit firing (`play_session.rs`); the weapons tab lists artillery damage and range. Open: artillery should not target UNITS at all except by a TO special-case rule (not now); the TAG and spotting interplay Daniel started to describe.
 
@@ -242,6 +244,7 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
 - P14. COMMUNITY CROSS-LINKS research (feeds P13's page): charities with a BattleTech link, artists for hire, content
   creators. A short "Elsewhere in the community" page: only what a live page confirms (date and URL per entry); public
   businesses, official channels and people who advertise their work; links only; Daniel approves the final list.
+- P23. GAME FRAME FOR EVERY GAME (idea, Daniel 2026-12-06, asked whether solo play could reuse the online mode; NOT started, tidy-up round, not urgent): open every game (solo Play, Resume, Open game file, replay) in the frame `lab_online.js` `openGame` already uses for online games, with the Lab page kept underneath. Then `toLab` loses its "tab" exit and the `window.opener` fallback; Watch replay / Get Results show the Lab's own pages in place (no second Lab tab, so the connection page never sits in the background); the `localStorage` handoffs `bm_play_setup`, `bm_replay`, `bm_play_result` can go (`bm_save` stays for resume after a reload). Keep `play.html` runnable on its own so the checks and direct links stay. Networking untouched. Touches every game start path: needs a full check run.
 
 ### 2c. Engine rules (to build)
 
@@ -436,6 +439,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(s42-wiring) WIRING INDEX + CROSSED-WIRES CHECK** (2026-12-06): `tools/web_wiring.py`, `INTEGRATION__WIRING.md` (generated), `tests/run_checks.py`, `CLAUDE.md`. Open: Daniel's call whether a per-function reads / produces list is worth building.
 - **(s42-view) PLAY PAGE VIEW ROUND** (2026-12-06): `play_panels.js` (`layoutPanels`, `drawSelCard`, `drawDebug`, `drawIds`), `play_questions.js` (`drawLosShade`, `drawRings`, `drawArcLines`, `drawShotLine`), `play_map.js`, `play_controls.js`, `mapview.js` (`camInfo`), `play.html`, `play_session.rs` (`los_from`), `tests/check_web_view.py`. Open: Daniel's play test of the rings and the shade.
 - **(s42-bug5) BV OF CUSTOM UNITS / READY FLAG ON CHIPS** (2026-12-06): `lab_editor.js` (`askMissingBv`, `fillMissingBv`), `lab_units.js` (`drawStrip`, `paintReadyFlags`, `drawTeams`), `lab.css`. Open: Daniel's two-window play test.
 - **(s42-bug4) ONLINE READY / LOBBY ROSTER / REPORT / NEXT TARGET / NEXT UNIT / STRIKE / AMMO TN** (2026-12-05): `lab_units.js`, `lab_online.js`, `index.html`, `lab.css`, `play_panels.js`, `play_controls.js`, `play_questions.js`, `play_report.js`, `tt_layer.js`, `play.html`, `fire_modes.rs` (`decide`), `play_session.rs` (`weapon_rows`, `apply_weapon_settings`), tests `check_web_fireui.py`, `check_web_online.py`, `check_web_boost.py`, `check_web_play.py`. Check: Next target's order against Daniel's meaning of "Base TN close to far"; the report's bottom edge on a real phone and a short landscape screen; the bin / mode interplay for weapons with several munitions (a mode pick clears a bin pick); the Strike twist fallback on a real game.

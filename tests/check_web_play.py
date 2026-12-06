@@ -345,6 +345,12 @@ const POLICY = (r) => {
       // the second time: designate (bug B16: the TAG line, with its number's parts, is in the report before the ranged phase); then skip
       solo.tags++;
       // the attack format (Daniel, 2026-12-03): the first target is already selected; holding Commit designates it, and with none selected it skips
+      if (solo.tags === 1) solo.tagUi = await page.evaluate(() => {
+        // the TAG step plays like the Weapon Attack Phase (Daniel, 2026-12-06): the TAG is the one live box of the grid, a tap on the target's hex picks it, a second tap
+        // aims at its hex (when that has a number), and a line is drawn
+        const bx = attackBoxes(), live = bx.filter((h) => /class="wb (on|rdy)"/.test(h)).length, grey = bx.filter((h) => /class="wb out"/.test(h)).length;
+        const c = S.req.candidates[0], hex = (unit(c.id) || {}).hex; S.tag.sel = null; const t1 = tagTap(hex), picked = S.tag.sel === c.id, a1 = S.tag.aim; tagTap(hex); drawMap();
+        return { live, grey, t1, picked, a1, a2: S.tag.aim, both: c.tn_mech != null && c.tn_hex != null, line: gDyn.querySelectorAll('line').length }; });
       const canTag = await page.evaluate(() => { const c = tagCand(); return !!(c && tagTn(c) != null); });
       if (solo.tags === 2 && canTag) { solo.designated = true; await holdCommit(); }
       else { await page.evaluate(() => { S.tag.sel = null; redraw(); }); await holdCommit(); }
@@ -737,6 +743,8 @@ def main():
         report(wy.get("n") == 2 and wy.get("marks", 0) >= 2 and wy.get("afterUndo") == 1, f"two waypoints can be planned and undone one by one ({wy})")
         so = out.get("solo") or {}
         report(so.get("over") and so.get("fired", 0) >= 2 and so.get("tags", 0) >= 2 and so.get("auto") == 0, f"after Skip TAG and Fire! the page never answers a later fire question by itself (B10 / B15; {so})")
+        tu = so.get("tagUi") or {}
+        report(tu.get("live") == 1 and tu.get("grey", 0) >= 1 and tu.get("t1") and tu.get("picked") and tu.get("line", 0) >= 1 and (not tu.get("both") or (tu.get("a1") == "mech" and tu.get("a2") == "hex")), f"the TAG step is a TAG-only weapons phase: one live box, the rest greyed, a tap on the target's hex picks it, a second aims at its hex, a line is drawn ({tu})")
         ts = so.get("tagShown") or {}
         report(not so.get("designated") or (ts.get("line") and ts.get("html")), f"a TAG attack is in the report, its number's parts spelled out, before the ranged phase (B16; {ts})")
         rs = so.get("results") or {}

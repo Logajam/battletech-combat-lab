@@ -84,7 +84,7 @@ pub fn state_json_mode(b: &Battle, last_board: &mut Option<String>, compact_base
         "spots": b.spots.iter().map(|s| json!([s.spotter, s.target, s.fires, s.tag])).collect::<Vec<_>>(),
         "indirect_pairs": b.indirect_pairs.iter().map(|(a, t)| json!([a, t])).collect::<Vec<_>>(),
         "split_fire": b.split_fire.iter().map(|s| json!([s.attacker, match &s.primary { crate::split_fire::Aim::Unit(u) => json!(u), crate::split_fire::Aim::Hex(h) => json!(h) }, s.used, s.heat])).collect::<Vec<_>>(),
-        "pending_artillery": b.pending_artillery.iter().map(|s| json!([s.attacker, s.weapon, s.fired_turn, [s.impact.0, s.impact.1], [s.from.0, s.from.1], s.tn, s.damage, s.splash, s.arc_steps])).collect::<Vec<_>>(),
+        "pending_artillery": b.pending_artillery.iter().map(|s| json!([s.attacker, s.weapon, s.fired_turn, [s.impact.0, s.impact.1], [s.from.0, s.from.1], s.tn, s.damage, s.splash, s.arc_steps, s.munition])).collect::<Vec<_>>(),
         "hazards_in_phase": b.hazards_in_phase,
         "piloting": b.piloting,
     });
@@ -177,7 +177,7 @@ pub fn load_state(b: &mut Battle, v: &Value, base: &[Value]) {
         for (d, a) in arc.iter_mut().enumerate() {
             *a = s[8][d].as_i64().unwrap();
         }
-        crate::artillery::PendingStrike { attacker: i(0) as UnitId, weapon: i(1) as usize, fired_turn: i(2), impact: xy(3), from: xy(4), tn: i(5), damage: i(6), splash: i(7), arc_steps: arc }
+        crate::artillery::PendingStrike { attacker: i(0) as UnitId, weapon: i(1) as usize, fired_turn: i(2), impact: xy(3), from: xy(4), tn: i(5), damage: i(6), splash: i(7), arc_steps: arc, munition: s.get(9).and_then(|m| m.as_str()).unwrap_or("standard").to_string() }
     }).collect()).unwrap_or_default();
     b.hazards_in_phase = v["hazards_in_phase"].as_bool().unwrap();
     b.piloting = v["piloting"].as_i64().unwrap();

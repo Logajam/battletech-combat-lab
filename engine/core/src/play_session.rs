@@ -678,11 +678,28 @@ fn common_tools(b: &mut Battle, q: &Value) -> Option<Value> {
         // the hexes the unit could see from a hex ("los_from", Daniel 2026-12-06: the map darkens every hex outside the active unit's line of sight, and
         // while a move is planned it is worked out from the last waypoint). Core p.57: a 'Mech looks from its own height and sees a standing 'Mech's
         // height in each hex; the board decides (terrain, elevation, buildings). A hex with no line of sight is left out of the list.
+        // THE HEX AS A TARGET (Core p.58, the same trace as a shot at a hex, `trace_los_to_hex`): the line ends at the hex's own level, so a hex behind a
+        // higher hex is dark even where a standing 'Mech there would show over the rise (Daniel, 2026-12-06: the shade and the "no line of sight to hex"
+        // refusal disagreed).
         "los_from" => {
             let from = q["hex"].as_str().and_then(hex_of)?;
             let ah = crate::attack_resolution::los_height(&b.units[u]);
-            let th = crate::attack_resolution::standing();
-            let seen: Vec<String> = b.board.hexes.keys().filter(|l| hex_of(l).is_some_and(|h| h == from || crate::los::has_los(from, h, &b.board, ah, th).map(|r| r.los).unwrap_or(false))).cloned().collect();
+            // ... and a hex holding a unit that can be seen (a 'Mech's height shows over a rise) is lit too (Daniel, 2026-12-06: "if there is a target that can
+            // be seen in a hex, light up that hex")
+            let unit_hexes: Vec<((i64, i64), crate::los::Height)> = b.units.iter().enumerate().filter(|(i, m)| *i != u && !m.destroyed).filter_map(|(_, m)| Some((m.hex.as_deref().and_then(hex_of)?, crate::attack_resolution::los_height(m)))).collect();
+            let seen: Vec<String> = b
+                .board
+                .hexes
+                .keys()
+                .filter(|l| {
+                    hex_of(l).is_some_and(|h| {
+                        h == from
+                            || crate::los::trace_los_to_hex(from, h, &b.board, ah).map(|t| t.result.los).unwrap_or(false)
+                            || unit_hexes.iter().any(|(uh, th)| *uh == h && crate::los::has_los(from, h, &b.board, ah, *th).map(|r| r.los).unwrap_or(false))
+                    })
+                })
+                .cloned()
+                .collect();
             Some(json!({"los": seen}))
         }
         _ => None,
@@ -1214,7 +1231,8 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
             let it = &b.units[attacker].items[w];
             (it.name.clone(), it.heat, it.jammed == Some(true), it.capacitor.is_some(), it.rear_mounted)
         };
-        let cand = cands.iter().find(|c| c.w == w);
+        // an Arrow IV (any round) is fired at a HEX, never at a unit (p.182; homing at a hex, p.190): its box is greyed on a unit target (Daniel, 2026-12-06)
+        let cand = if crate::weapon_profiles::is_arrow(b, attacker, w) { None } else { cands.iter().find(|c| c.w == w) };
         let bracket = crate::weapon_selection::range_bracket(b, attacker, w, ctx.distance);
         // the number the shot is rolled against: the target's base number, the range band (Core p.64: short +0, medium +2, long +4, and the
         // minimum-range penalty) and the weapon's own modifiers. The band was missing here, so the button showed the base number even at long
@@ -1224,7 +1242,12 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
             let adj = crate::fire_modes::TnAdjust::adjust(&ctx.adjust, b, w, bracket, None);
             // the chosen round's own modifier (an LB-X cluster round -1, a precision round...): without it the number did not follow a change of ammunition
             let ammo_tn = planner.plan_for(b, w, ctx.distance, ctx.sel_pre_tn).map(|(_, _, plan)| plan.tn()).unwrap_or(0);
-            (ctx.sel_pre_tn + rm + adj + ammo_tn).clamp(crate::weapon_selection::PRE_TN_MIN, crate::weapon_selection::PRE_TN_MAX)
+            // a homing missile is rolled on a flat number, no target movement or terrain (p.190, `HOMING_TN`; the resolution already does): the row showed the
+            // ordinary number with the target's movement in it (Daniel, 2026-12-06)
+            if planner.plan_for(b, w, ctx.distance, ctx.sel_pre_tn).is_some_and(|(_, _, plan)| plan.kind == "homing") {
+                return crate::weapon_profiles::HOMING_TN;
+            }
+            (ctx.sel_pre_tn + rm + adj + ammo_tn).max(crate::weapon_selection::PRE_TN_MIN)   // no top clamp: the page shows the real number, even above 12 (Daniel, 2026-12-06)
         });
         // modes: the shot options (ammunition kind / guidance) and the rates of fire
         let mut modes: Vec<Value> = Vec::new();

@@ -46,6 +46,9 @@ pub struct PendingStrike {
     /// how many hexes a scatter may go in each Scatter Diagram direction before it leaves the launcher's firing arc
     /// (recorded when it fired: the launcher may have moved since)
     pub arc_steps: [i64; 6],
+    /// the round it carries: "standard" is the area-effect damage above; a hex munition (smoke, inferno) lands as its own effect (hex_munitions.rs). The
+    /// distant rule (18+ hexes, p.182) is the launcher's: any round it carries may go the distance
+    pub munition: String,
 }
 
 fn hex_xy(b: &Battle, u: UnitId) -> Option<(i64, i64)> {
@@ -71,11 +74,11 @@ pub fn arc_steps(b: &Battle, attacker: UnitId, weapon: ItemId, impact: (i64, i64
 pub fn announce(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: UnitId, tn: i64, damage: i64, splash: i64) {
     let aimed = crate::princess_artillery::aimed_hex(b, attacker, weapon, target);
     let Some(impact) = aimed.or_else(|| hex_xy(b, target)) else { return };
-    announce_at(b, attacker, weapon, impact, tn, damage, splash);
+    announce_at(b, attacker, weapon, impact, tn, damage, splash, "standard");
 }
 
 /// A distant shot announced at a given hex (a person's shot at a hex, or `announce`'s resolved aim).
-pub fn announce_at(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i64, i64), tn: i64, damage: i64, splash: i64) {
+pub fn announce_at(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i64, i64), tn: i64, damage: i64, splash: i64, munition: &str) {
     let turn = b.units[attacker].turn_number;
     let Some(from) = hex_xy(b, attacker) else { return };
     let arc = arc_steps(b, attacker, weapon, impact);
@@ -88,7 +91,7 @@ pub fn announce_at(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i6
         hex_distance(from, impact),
         tn
     ));
-    b.pending_artillery.push(PendingStrike { attacker, weapon, fired_turn: turn, impact, from, tn, damage, splash, arc_steps: arc });
+    b.pending_artillery.push(PendingStrike { attacker, weapon, fired_turn: turn, impact, from, tn, damage, splash, arc_steps: arc, munition: munition.to_string() });
 }
 
 /// The distant shots landing in this Ranged Attack Phase: those announced on an earlier turn.
@@ -99,10 +102,15 @@ pub fn resolve_pending(b: &mut Battle, turn: i64) {
         let wname = b.units[s.attacker].items[s.weapon].name.clone();
         let a_name = b.units[s.attacker].side_name.clone().unwrap_or_default();
         let label = hex_geometry::hex_label(s.impact.0, s.impact.1).unwrap_or_default();
+        if s.munition == "homing" {
+            b.log(format!("  [Artillery] {}'s distant homing {} arrives over hex {} (p.190).", a_name, wname, label));
+            homing_payload(b, s.attacker, s.weapon, s.impact, s.from);
+            continue;
+        }
         let roll = b.roll_2d6();
         if roll >= s.tn {
             b.log(format!("  [Artillery] {}'s distant {} lands on hex {}: needs {}, rolled {} -> HIT (p.182).", a_name, wname, label, s.tn, roll));
-            area_strike(b, s.from, s.impact, s.damage, s.splash, None);
+            land_round(b, &s, s.impact);
             continue;
         }
         // p.182: a distant miss scatters its full Margin of Failure, held inside the launcher's arc as it fired
@@ -129,8 +137,67 @@ pub fn resolve_pending(b: &mut Battle, turn: i64) {
             if on_board { "" } else { " - off the board, no effect" }
         ));
         if on_board {
-            area_strike(b, s.from, land, s.damage, s.splash, None);
+            land_round(b, &s, land);
         }
+    }
+}
+
+/// How far from the chosen hex a homing round looks for a TAG-designated target (p.190).
+pub const HOMING_SEARCH: i64 = 8;
+
+/// THE PAYLOAD OF A HOMING ARROW IV ROUND (Core p.190; Daniel, 2026-12-06: "that entire process is the payload"). It is worked out only when the round
+/// ARRIVES (the same phase for a close shot, the next turn's Ranged Attack Phase for a distant one): it looks for an enemy a friendly TAG designated this
+/// turn, within 8 hexes of the hex it was sent to (no line of sight, the minimum range does not matter). None: the round fails, nothing happens, no
+/// scatter. A designated 'Mech: 2D6 with no modifiers, 4+ is 20 direct-fire damage to it (its facing against the firing 'Mech) and 5 area damage to everything
+/// else in its hex; 3 or less is 5 area damage to everything in that hex. A designated HEX (TAG aimed at the hex): everything in it takes 5 area damage
+/// (the 20 has nothing to hurt). The nearest designated target to the chosen hex is the one it homes on (ties: roster order).
+pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i64, i64), from: (i64, i64)) {
+    let team = b.units[attacker].team.clone();
+    let wname = b.units[attacker].items[weapon].name.clone();
+    let mut found: Vec<(i64, UnitId)> = Vec::new();
+    for sp in b.spots.clone() {
+        if !sp.tag || b.units[sp.spotter].team != team || b.units[sp.target].tag_designated.is_none() || b.is_destroyed(sp.target) {
+            continue;
+        }
+        if let Some(xy) = hex_xy(b, sp.target) {
+            let d = hex_distance(impact, xy);
+            if d <= HOMING_SEARCH && !found.iter().any(|f| f.1 == sp.target) {
+                found.push((d, sp.target));
+            }
+        }
+    }
+    found.sort();
+    let Some(&(_, t)) = found.first() else {
+        b.log(format!("    {}'s homing round finds no TAG-designated target within {} hexes of the hex: it fails (p.190).", wname, HOMING_SEARCH));
+        return;
+    };
+    let (t_name, t_xy, aim) = (b.units[t].side_name.clone().unwrap_or_default(), hex_xy(b, t).unwrap(), b.units[t].tag_designated.clone().unwrap_or_default());
+    let dmg = crate::weapon_profiles::homing_damage(b, attacker, weapon);
+    let ae = crate::weapon_profiles::HOMING_AE;
+    if aim == "hex" {
+        b.log(format!("    {}'s homing round homes on the TAG-designated hex of {}: {} area-effect damage to everything in it (p.190).", wname, t_name, ae));
+        area_strike(b, from, t_xy, ae, 0, None);
+        return;
+    }
+    let roll = b.roll_2d6();
+    let need = crate::weapon_profiles::HOMING_TN;
+    if roll >= need {
+        let facing = hex_geometry::compass_to_facing(&b.units[t].facing).unwrap();
+        let side = crate::attack_resolution::attack_side(b, from, t_xy, facing, crate::attack_resolution::standing(), crate::attack_resolution::standing());
+        b.log(format!("    {}'s homing round homes on {}: needs {}, rolled {} -> HIT: {} direct-fire damage, {} area-effect damage to the rest of the hex (p.190).", wname, t_name, need, roll, dmg, ae));
+        b.ev("HOMING_HIT").unit(attacker).other(t).sub("mech").what(&wname).dmg(dmg as f64).emit(b);
+        crate::attack_resolution::resolve_hit(b, t, dmg, crate::mech_state::DamageType::Ballistic, side, "", false, crate::attack_resolution::Cover::No, false);
+        area_strike(b, from, t_xy, ae, 0, Some(t));
+    } else {
+        b.log(format!("    {}'s homing round homes on {}: needs {}, rolled {} -> miss: {} area-effect damage to everything in its hex (p.190).", wname, t_name, need, roll, ae));
+        area_strike(b, from, t_xy, ae, 0, None);
+    }
+}
+
+/// A distant shot's round comes down on `at`: its hex effect (smoke, inferno) or the area-effect damage of a standard round.
+fn land_round(b: &mut Battle, s: &PendingStrike, at: (i64, i64)) {
+    if s.munition == "standard" || !crate::hex_munitions::land(b, s.attacker, s.weapon, &s.munition, at) {
+        area_strike(b, s.from, at, s.damage, s.splash, None);
     }
 }
 

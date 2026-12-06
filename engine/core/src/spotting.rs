@@ -149,6 +149,23 @@ pub fn best_hex_spotter(b: &mut Battle, attacker: UnitId, hex: &str) -> Option<S
             best = Some(SpotterUse { spotter: s.spotter, los_modifier, extra, note });
         }
     }
+    // A UNIT spotted this turn (a spotting action, or a TAG hit: p.70) spots the hex it stands in (Daniel, 2026-12-06: "the hex was designated by TAG, an enemy
+    // 'Mech stands in it", and an Arrow IV was refused with "no friendly unit spots it"). The TAG spot carries no spotter-attacking modifier.
+    let here: Vec<Spot> = b.spots.iter().filter(|s| s.spotter != attacker && b.units[s.target].hex.as_deref() == Some(hex)).cloned().collect();
+    for s in here {
+        if b.units[s.spotter].team != team || !can_spot(b, s.spotter) {
+            continue;
+        }
+        let Some((true, los_modifier)) = sight(b, s.spotter, s.target) else { continue };
+        let amm = crate::combat::mode_to_amm(&b.units[s.spotter].move_mode);
+        let attacking = if attacking_penalty(b, &s) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
+        let extra = INDIRECT_MODIFIER + amm + attacking;
+        if best.as_ref().is_none_or(|x| los_modifier + extra < x.los_modifier + x.extra) {
+            let name = b.units[s.spotter].side_name.clone().unwrap_or_default();
+            let note = format!("indirect +{}, {} {} AMM +{}{}, terrain from the spotter +{}", INDIRECT_MODIFIER, if s.tag { "TAG by" } else { "spotter" }, name, amm, if attacking > 0 { ", spotter also attacks +1" } else { "" }, los_modifier);
+            best = Some(SpotterUse { spotter: s.spotter, los_modifier, extra, note });
+        }
+    }
     best
 }
 
