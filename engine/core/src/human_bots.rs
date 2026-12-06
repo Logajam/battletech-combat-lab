@@ -119,6 +119,10 @@ pub trait Controller {
     fn hex_declaration(&mut self, _b: &mut Battle, _ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
         crate::hex_attack::HexChoice::default()
     }
+    /// A person assigns one homing round to one of the TAG-designated targets in reach (index into `cands`). Default: the nearest.
+    fn homing_target(&mut self, _b: &mut Battle, _attacker: UnitId, _weapon: usize, _cands: &[crate::artillery::HomingCand], _number: usize, _of: usize) -> usize {
+        0
+    }
     /// A spot of a unit or a hex. Default: `spot`.
     fn spot_aim(&mut self, b: &mut Battle, u: UnitId, inner: &mut GladiatorBots) -> Option<(Aim, bool)> {
         self.spot(b, u, inner).map(|(t, f)| (Aim::Unit(t), f))
@@ -222,6 +226,15 @@ impl<C: Controller> BotSet for HumanBots<C> {
         let c = self.ctl.hex_declaration(b, ctx);
         self.log.push(Decision::Choice { unit: ctx.attacker, kind: "hex weapons", answer: format!("{} at hex {}", c.weapons.len(), ctx.hex) });
         c
+    }
+
+    fn homing_target(&mut self, b: &mut Battle, attacker: UnitId, weapon: usize, cands: &[crate::artillery::HomingCand], number: usize, of: usize) -> usize {
+        if !self.is_h(b, attacker, "fire") {
+            return 0;
+        }
+        let k = self.ctl.homing_target(b, attacker, weapon, cands, number, of);
+        self.log.push(Decision::Choice { unit: attacker, kind: "homing", answer: format!("{}", k) });
+        k
     }
 
     fn choose_spot_aim(&mut self, b: &mut Battle, u: UnitId) -> Option<(Aim, bool)> {

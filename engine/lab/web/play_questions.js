@@ -221,7 +221,7 @@ function take(r) {
   const pk = phaseKey(); if (pk !== UI.phase) { UI.phase = pk; UI.done.clear(); UI.mine = []; if (!UI.wide) UI.wing = { L: 0, R: 0 }; }
   if (r.error && !rem) toast(r.error);
   const turn = (S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1];
-  const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", fire_order: "Ranged attacks", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
+  const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", homing: "Ranged attacks", fire_order: "Ranged attacks", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
   setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || ({ fire: "Ranged attacks", phys: "Physical attacks", end: "Heat" }[phaseKey_(r.kind)]) || r.kind}${rem ? "" : turnStatus()}`);
   if (Array.isArray(r.declared)) syncDeclared(r.declared);
   if (rem) remoteWait(r); else HANDLERS[r.kind](r);
@@ -311,6 +311,15 @@ function drawTagLine(layer, r) {
   drawShotLine(layer, r.unit, S.tag.aim === "hex" ? "hex:" + t.hex : c.id, c.distance);
   if (tn != null) { const s = sc(t.hex), [x, y] = at(t.hex), g = el("g", { "pointer-events": "none" }, layer); el("rect", { x: x - 16 * s, y: y - 27 * s, width: 32 * s, height: 16 * s, rx: 8 * s, fill: "#000", stroke: "#e07468", "stroke-width": 1.2 * s }, g); const tx = el("text", { x, y: y - 15 * s, "text-anchor": "middle", "font-size": 11 * s, "font-weight": 700, fill: "#fff" }, g); tx.textContent = tn + "+"; }
 }
+// THE HOMING QUESTION (Core p.190; Daniel, 2026-12-06: "the question format is an appropriate way to give players agency"). After the unit that fired
+// homing Arrow IV rounds has committed its fire plan, each round that finds more than one TAG-designated target in reach asks which one it is
+// assigned to: one question per round, in the hazard pop-up's place (the question box above Commit). One target, or none, is not asked.
+HANDLERS.homing = (r) => {
+  const rows = r.candidates.map((c) => `<button data-act="homing" data-t="${c.id}">${c.aim === "hex" ? `Hex ${esc(c.hex || "")}` : esc(c.name)} &middot; ${c.distance} hex${c.distance === 1 ? "" : "es"} away</button>`).join("");
+  const left = r.of - r.number + 1;
+  ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: homing round${r.of > 1 ? ` ${r.number} of ${r.of}` : ""}</h3>${errLine(r)}<div class="msg">${esc(r.weapon)}: which TAG-designated target does this round go to (Core p.190)?${r.of > 1 ? ` ${left} round${left === 1 ? "" : "s"} still to assign.` : ""}</div><div class="col">${rows}</div></div>`);
+  look(r.candidates.map((c) => (unit(c.id) || {}).hex).filter(Boolean), 3);
+};
 HANDLERS.tag = (r) => {
   const first = r.candidates[0]; S.tag = { sel: first ? first.id : null, aim: first && first.tn_mech != null ? "mech" : "hex" };
   ask(""); toast(`${r.name}: TAG. Tap a target, hold Commit to designate it (or with none selected to skip).`);

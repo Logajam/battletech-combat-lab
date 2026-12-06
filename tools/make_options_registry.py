@@ -31,7 +31,7 @@ LEFT_OUT = {"DATA_DIR", "NUM_SIMULATIONS", "MAX_TURNS", "SEED", "WORKERS", "DEFA
 HIDDEN_FOLDERS = {"Gladiator", "Legate", "Hydra", "Placeholders (stubs)"}
 HIDDEN = {"PRINCESS_GROUP"}
 TECHNICAL = ("VERBOSE",)
-RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "PASSIVE_BUILDINGS", "NARC_HOMING_FOR_FORCE", "DOMINO_DODGE"}
+RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "PASSIVE_BUILDINGS", "NARC_HOMING_FOR_FORCE", "HOMING_BLIND_FIRE", "DOMINO_DODGE"}
 # Shown greyed out with an "only choice for now" tag (the engine reads them, but only one value works): setting -> why
 # (Daniel, 2026-12-03: passive buildings stay visible, greyed out, "since its not really a choice").
 LOCKED = {"PASSIVE_BUILDINGS": "The full building rules (entering, damage, collapse; Core pp.130-136) aren't built yet, so buildings are "

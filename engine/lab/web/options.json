@@ -99,6 +99,17 @@
 "active": true
 },
 {
+"key": "HOMING_BLIND_FIRE",
+"label": "Homing blind fire",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": true,
+"short": "Homing Arrow IV rounds at a hex nobody sees (Core p.190; Daniel, 2026-12-06: \"they can be fired towards a hex that the firing unit can not see, without needing that hex to be spotted\").",
+"text": "Homing Arrow IV rounds at a hex nobody sees (Core p.190; Daniel, 2026-12-06: \"they can be fired towards a hex that the firing unit can not see, without needing that hex to be spotted\"). True: an Arrow IV carrying homing ammunition may be fired at any hex in range even with no line of sight and no friend spotting it; only the homing round may (a standard round still needs the spotter, p.70). False: every Arrow IV round at a hex without line of sight needs a spotter, as the other rounds do. On by default; the reading may be errata'd.",
+"active": true
+},
+{
 "key": "NARC_HOMING_FOR_FORCE",
 "label": "Narc homing for force",
 "top": "Game setup",

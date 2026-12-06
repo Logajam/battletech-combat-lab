@@ -1831,6 +1831,11 @@ pub trait RangedBot {
     fn hex_declaration(&mut self, _b: &mut Battle, _ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
         crate::hex_attack::HexChoice::default()
     }
+    /// Which TAG-designated target a homing round goes to when several are in reach (artillery.rs `homing_payload`): the index into `cands`
+    /// (nearest first), `number` of `of` rounds being assigned. A bot always takes the nearest (Daniel, 2026-12-06); a person is asked.
+    fn homing_target(&mut self, _b: &mut Battle, _attacker: UnitId, _weapon: ItemId, _cands: &[crate::artillery::HomingCand], _number: usize, _of: usize) -> usize {
+        0
+    }
     /// `choose_spot` for any target, a hex included (a person's spot of a hex; spotting.rs).
     fn choose_spot_aim(&mut self, b: &mut Battle, u: UnitId) -> Option<(Aim, bool)> {
         self.choose_spot(b, u).map(|(t, f)| (Aim::Unit(t), f))
@@ -1905,6 +1910,8 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         // the primary target: a unit, or a hex (a person's; hex_attack.rs)
         let Some(aim) = bot.aim_of(b, attacker) else {
             b.ranged_acted.push(attacker);
+            // a unit that holds fire still has its distant homing rounds arrive (Daniel, 2026-12-06)
+            crate::artillery::resolve_homing(b, turn_now, Some(attacker), &mut |b, a, w, c, n, of| bot.homing_target(b, a, w, c, n, of));
             continue;
         };
         let mut rep = std::mem::take(&mut reports[idx(attacker)]);
@@ -1977,6 +1984,8 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         let can_act = !(b.is_destroyed(attacker) || b.units[attacker].shutdown || all_crew_unconscious(&b.units[attacker]));
         crate::capacitor::declare(b, attacker, &firing, can_act);
         b.ranged_acted.push(attacker);
+        // distant homing rounds this unit fired on an earlier turn arrive now, after its fire plan is committed (Daniel, 2026-12-06)
+        crate::artillery::resolve_homing(b, turn_now, Some(attacker), &mut |b, a, w, c, n, of| bot.homing_target(b, a, w, c, n, of));
         // p.70: the Spotter Attacking +1 applies only if the spotter attacks this phase; a spotter that did not fire spots with no +1 for
         // the friends who fire after it (Daniel, 2026-12-03: the spot is a toggle, the +1 follows from firing)
         if !fired {
@@ -1988,6 +1997,8 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
             }
         }
     }
+    // a homing round whose firer had no slot (not in this phase's order) still arrives
+    crate::artillery::resolve_homing(b, turn_now, None, &mut crate::artillery::nearest_pick);
     // AMS (p.206): engaged right after the attack rolls, before any damage lands.
     for &(attacker, target) in &pairs {
         // only this target's share of the attacker's attacks (split fire)

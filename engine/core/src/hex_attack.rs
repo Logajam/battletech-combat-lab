@@ -131,6 +131,15 @@ pub fn rounds(b: &mut Battle, attacker: UnitId, w: ItemId) -> Vec<HexRound> {
     out
 }
 
+/// The Arrow IV launchers of `attacker` that carry homing rounds, when the option HOMING_BLIND_FIRE lets them be fired at a hex no friend spots (p.190).
+pub fn blind_homing_weapons(b: &mut Battle, attacker: UnitId) -> Vec<ItemId> {
+    if !(b.cfg.has("HOMING_BLIND_FIRE") && b.cfg.b("HOMING_BLIND_FIRE")) {
+        return Vec::new();
+    }
+    let all = crate::damage_resolution::get_weapons(&b.units[attacker]);
+    all.into_iter().filter(|&w| wp::is_arrow(b, attacker, w) && rounds(b, attacker, w).iter().any(|r| r.munition == "homing")).collect()
+}
+
 /// The round a person has picked for `w` (the weapon grid's mode, by munition name), else the first.
 pub fn chosen_round(b: &mut Battle, attacker: UnitId, w: ItemId) -> Option<HexRound> {
     let rs = rounds(b, attacker, w);
@@ -195,7 +204,13 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
             spotter = Some(sp.spotter);
             only = Some(crate::spotting::indirect_capable(b, attacker));
         } else {
-            let capable = crate::advanced_weapons::indirect_weapons(b, attacker);
+            let mut capable = crate::advanced_weapons::indirect_weapons(b, attacker);
+            // HOMING FIRES AT A HEX NOBODY SEES (Core p.190; Daniel, 2026-12-06; option HOMING_BLIND_FIRE, on): an Arrow IV with homing ammunition needs no spotter
+            for w in blind_homing_weapons(b, attacker) {
+                if !capable.contains(&w) {
+                    capable.push(w);
+                }
+            }
             if capable.is_empty() {
                 return Err(format!("no line of sight to hex {} and no friendly unit spots it", hex));
             }
@@ -332,6 +347,10 @@ pub fn weapon_tn(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound) -> R
         // a homing round rolls only when it arrives, on a flat 4+ (p.190): that is its number
         if round.munition == "homing" {
             return Ok(wp::HOMING_TN);
+        }
+        // a hex nobody sees and no friend spots: only a homing round may go there (HOMING_BLIND_FIRE)
+        if ctx.indirect && ctx.spotter.is_none() {
+            return Err("no friend spots that hex: only a homing round can be fired there".into());
         }
         return Ok(ctx.pre_tn + plan.tn());
     }
@@ -470,11 +489,16 @@ pub fn declare(b: &mut Battle, attacker: UnitId, hex: &str, report: &mut SideRep
         }
     };
     let choice = bot.hex_declaration(b, &ctx);
-    fire(b, &ctx, &choice, report)
+    fire_with(b, &ctx, &choice, report, &mut |b, a, w, c, n, of| bot.homing_target(b, a, w, c, n, of))
 }
 
 /// Resolve the shots of `choice` at the hex: ammunition and heat are spent, each weapon rolls to hit, and a hit does what its round does.
 pub fn fire(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut SideReport) -> Vec<ItemId> {
+    fire_with(b, ctx, choice, report, &mut crate::artillery::nearest_pick)
+}
+
+/// `fire`, with `pick` choosing the target of each homing round that finds several (artillery.rs `homing_payload`).
+pub fn fire_with(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut SideReport, pick: crate::artillery::HomingPick) -> Vec<ItemId> {
     let attacker = ctx.attacker;
     let a_name = b.units[attacker].side_name.clone().unwrap_or_default();
     let label = ctx.hex.clone();
@@ -527,14 +551,20 @@ pub fn fire(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut SideR
     }
     report.weapon_heat += weapon_heat + surcharge;
     crate::split_fire::record_aim(b, attacker, Aim::Hex(label.clone()), &weapons, weapon_heat + surcharge);
+    // the close homing rounds of this plan arrive now: a person assigns them one by one (Daniel, 2026-12-06)
+    let homing_of = shots.iter().filter(|(_, r, _)| r.munition == "homing" && r.plan.kind != "distant").count();
+    let mut homing_n = 0;
     for (w, r, tn) in shots {
-        shot(b, ctx, w, &r, tn);
+        if r.munition == "homing" && r.plan.kind != "distant" {
+            homing_n += 1;
+        }
+        shot(b, ctx, w, &r, tn, (homing_n, homing_of), &mut *pick);
     }
     weapons
 }
 
 /// One weapon's shot at the hex.
-fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64) {
+fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: (usize, usize), pick: crate::artillery::HomingPick) {
     let attacker = ctx.attacker;
     let label = ctx.hex.clone();
     let wname = b.units[attacker].items[w].name.clone();
@@ -551,7 +581,7 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64) {
     if r.munition == "homing" {
         // a close homing round arrives at once; no roll to hit the hex and no scatter: the payload looks for the TAG-designated target (p.190)
         b.log(format!("    {}{} at hex {}{}: the round arrives (p.190).", wname, round, label, if note.is_empty() { String::new() } else { format!(" [{}]", note) }));
-        crate::artillery::homing_payload(b, attacker, w, ctx.t_hex, ctx.a_hex);
+        crate::artillery::homing_payload(b, attacker, w, ctx.t_hex, ctx.a_hex, homing.0, homing.1, pick);
         return;
     }
     let roll = b.roll_2d6();
