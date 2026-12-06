@@ -1,3 +1,40 @@
+### 2026-12-06 (bug round 5, part 2) - the play page's view round: line-of-sight shade, range rings, debug info, labels, target card (REVIEW PENDING (higher-level model))
+Daniel's list (backlog P22), built:
+- CLOSED WING (landscape, `play_panels.js` `layoutPanels`): a closed wing gives its column back: the panel shrinks to its own lines, the map's clear area
+  (`UI.ins`) and the action bar grow into the column. Before, the column stayed reserved and blank.
+- A TAP ON A UNIT CENTRES THE CAMERA in every phase (`unitTap` in `play_map.js`, `chipTap` in `play_controls.js`); before only hexes did.
+- DEBUG INFO (Menu, ON by default; `drawDebug`, `#dbg`): window and map size in pixels, orientation, insets, 3D camera (looks at, yaw, tilt, distance,
+  position: `MV.camInfo`), the on-screen scale at the active unit. For Claude to read in screenshots. LABEL THE WIDGETS (Menu, off; `drawIds`, `#ids`): a
+  tag with the code's identifier on every widget (Menu left out).
+- FIRE LINE: the dashed attacker-target line (and the declared / past attack lines) now lie at table level and use fixed-pixel widths and dashes, so the
+  camera's angle and distance no longer change them (they were scaled by each hex's perspective scale and drawn at the unit's base height).
+- TARGET CARD (`drawSelCard`): a caret shows open / closed; the to-hit number and the range from the active unit sit in the placard's two light boxes
+  beside the Pilot / Move / Heat lines; its armour and structure bars are now the placards' LEFT / RIGHT bars (they were single bars: answer to Daniel's question).
+- LINE-OF-SIGHT SHADE (`drawLosShade`, Menu "Line-of-sight shade", on): the weapon's range no longer darkens the map; every hex outside the active unit's
+  line of sight does. Engine query `los_from` (`play_session.rs` `common_tools`: `los::has_los` from a hex at the unit's own height to a standing 'Mech's;
+  Core p.57). In movement the origin is the LAST WAYPOINT placed (`S.way`), else the unit's hex. `los_from` is a look, so the order record skips it
+  (like `history`; it had made the saved game one event longer and failed the desktop resume check).
+- RANGE RINGS (`drawRings`): each bracket (short, medium, long, and the minimum-range ring) is outlined along the outer edge of its outermost hexes on the
+  hex borders, in MegaMek's colours (GUIPreferences: min 255,100,100, short 100,255,100, medium 80,200,80, long 60,150,60; colour-blind mode keeps its palette),
+  only where the weapon can bear (its arc with the twist it may declare). The weapon's own arc is a white zig-zag on the hex edges (dashed where only a
+  twist or arm flip reaches). The four arc borders of the active unit (`drawArcLines`) are hex-edge zig-zags too (sectors by the angle of the hex centre;
+  a hex on a ray belongs to the sector nearer the front).
+- TESTS: `tests/check_web_view.py` (new, in the website set). Found on the way: a name clash (`SQ3`) broke every play page until renamed.
+- TO WATCH / NOT DONE: a weapon's range is still shown only for the weapon in focus; "the widget as the placard's close-range inspection mode" is parked in
+  P22; the shade asks the engine once per origin hex (one query per waypoint).
+
+### 2026-12-06 (bug round 5) - BV of custom units, Ready flag on the team chips (REVIEW PENDING (higher-level model))
+Daniel's two-window online test (A, B) and one request:
+- A / B: A CUSTOM UNIT HAD NO BV (a holdover from the last visit; online, neither side's BV reached the other page). CAUSE: a unit that carries its own
+  text has no BV until the engine reads it (`unit_eval`); the answer was written onto the object that asked (`modifiedEntry`, `lab_editor.js`), which is
+  often gone when the answer arrives (a copy made by `withAmmo` for ammunition / C3, a team rebuilt by the other player's message, a reload from the save).
+  FIX: `askMissingBv` puts the answer on EVERY entry of that text in `lab.teams` as it stands then; `fillMissingBv` (called at the end of `drawTeams`)
+  asks again for any unit still without one; one ask per text at a time, a text the engine cannot read is asked about once. Not yet play-tested by Daniel in
+  two windows (the web checks pass: online, lab, custom, ui, play, tabletop).
+- READY FLAG ON THE TEAM CHIPS (`lab_units.js` `drawStrip`, `paintReadyFlags`; `lab.css`): the team strip's chips show the same "Ready / Not ready" flag as
+  the team boxes' title bars.
+- Checks: `python tests/run_checks.py` 7 of 7 (one run showed 1 failed before; the cause was not seen and the re-run was clean; `check_web_play` is slow, 411 s).
+
 ### 2026-12-05 (bug round 4) - Online Ready, lobby roster, report over the action bar, Next target / Next unit, Strike and ammunition fixes (REVIEW PENDING (higher-level model))
 Daniel's bug hunt, one round. Each item with its cause:
 - HOLD PLAY WHILE CONNECTED STARTED A HOTSEAT GAME (`lab_units.js` `startNow`): the big hold-to-start button still ran `playGame()` online. Now, connected,

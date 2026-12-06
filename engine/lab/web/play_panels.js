@@ -174,8 +174,35 @@ function chrome() {
   $("ring").innerHTML = (UI.wl === "ring" && !UI.pickHex ? boxes.join("") : "") + ctxHtml();
   $("phase").innerHTML = turnText();
   drawWings(); drawInsp(); drawMenu(); drawSelCard();
-  layoutPanels(); placeOverlay();
+  layoutPanels(); placeOverlay(); drawDebug(); drawIds();
   if (typeof TT !== "undefined") TT.sync();   // REC layer: its strip, the report's tabs, the Report / Inspect buttons kept on top of their panels
+}
+// THE DEBUG INFO (Daniel, 2026-12-06: "The information is for you so when I send a screen shot you have more details"): window and map-area size in
+// pixels, the orientation, the panel insets, the phase and question, and in 3D the camera (where it looks, its angles and distance, where it stands)
+// with the on-screen scale at the active unit (what sizes dashes and lines). Menu: "Debug info", on by default.
+function drawDebug() {
+  const d = $("dbg"); if (!d) return; d.hidden = !O.dbg; if (!O.dbg) return;
+  const app = $("app"), I = UI.ins, cam = MV.camInfo && MV.camInfo(), u = activeUnit(), f = (x) => (typeof x === "number" ? Math.round(x * 10) / 10 : x);
+  const L = [`window ${innerWidth}x${innerHeight} px  map ${app.clientWidth}x${app.clientHeight}  dpr ${devicePixelRatio}  ${UI.wide ? "landscape" : "upright"}`,
+    `insets l${I.l} r${I.r} t${I.t} b${I.b}  wings L${UI.wing.L} R${UI.wing.R}  ${MV.is3d() ? "3D" : "flat"}  seq ${S.seq}`,
+    `phase ${phaseKey()}  question ${S.req ? S.req.kind : "-"}  active ${u ? u.name + " " + (u.hex || "") : "-"}  scale@active ${u && u.hex ? f(sc(u.hex)) : "-"}`];
+  if (cam) L.push(`camera looks at x${f(cam.tx)} z${f(cam.tz)}  yaw ${f(cam.yaw)}  tilt ${f(cam.tilt)}  dist ${f(cam.dist)}  persp ${f(cam.persp)}`, `camera at x${f(cam.x)} y${f(cam.y)} z${f(cam.z)}`);
+  d.textContent = L.join("\n");
+}
+// THE LABEL OVERLAY (Daniel, 2026-12-06: "Overlay the UI with labels (except the Menu) so I can more clearly define what I'm talking about"): a small tag
+// pinned to the top-left corner of every widget that has an id or an action, with the IDENTIFIER the code uses ("afloat", "selcard", "act:commit"...).
+// Menu: "Label the widgets". The Menu itself, the map's own marks and this overlay are left out.
+function drawIds() {
+  const box = $("ids"); if (!box) return; box.hidden = !O.ids; if (!O.ids) { box.innerHTML = ""; return; }
+  const app = $("app"), ar = app.getBoundingClientRect(), seen = new Set(), out = [];
+  for (const e of app.querySelectorAll("[id], [data-act]")) {
+    if (e.closest("#menu, #ids, #dbg, svg") || e.dataset.act === "menu") continue;
+    const r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || !e.offsetParent && getComputedStyle(e).position !== "fixed") continue;
+    const name = e.id || `act:${e.dataset.act}${e.dataset.tab ? ":" + e.dataset.tab : ""}`; if (seen.has(name)) continue; seen.add(name);
+    out.push(`<span style="left:${Math.round(r.left - ar.left)}px;top:${Math.round(r.top - ar.top)}px">${esc(name)}</span>`);
+    if (out.length >= 150) break;
+  }
+  box.innerHTML = out.join("");
 }
 // the clear area: what the panels leave of the map (the camera frames it; the weapons stay inside it)
 // THE EXPANDED PLACARD of the selected unit (Daniel, 2026-11-29, P18): a card at the top right of the map area with what the little placards leave out;
@@ -185,11 +212,18 @@ function drawSelCard() {
   if (!u || !u.hex || !S.board) { c.hidden = true; return; }
   const f = fracs(u), mine = u.team === S.myTeam, col = teamColour(u), open = UI.selOpen != null ? UI.selOpen : UI.wide;
   const st = [u.destroyed ? "destroyed" : "", u.shutdown ? "shut down" : "", u.prone ? "prone" : "", u.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready";
-  const bar = (v, cl) => `<div class="bar"><i style="width:${Math.round(v * 100)}%;background:${cl}"></i></div>`;
+  // the same LEFT / RIGHT bars as the placards (play_map.js `sideFrac`): armour and structure split at the middle, each side wearing in from its
+  // outer edge (Daniel, 2026-12-06: "do the Armor and structure bars inside it use the double sided HP bars the placards do?" They did not)
+  const half = (v, cl) => `<div class="bar2"><i class="l"><b style="width:${Math.round(v.l * 100)}%;background:${cl(v.l)}"></b></i><i class="r"><b style="width:${Math.round(v.r * 100)}%;background:${cl(v.r)}"></b></i></div>`;
+  const aCol = (v) => (v > 0.5 ? "#6fbf86" : v > 0.25 ? "#dba94a" : "#e07468"), sCol = (v) => (v > 0.5 ? "#8fb2d4" : "#e07468");
+  const sa = { l: sideFrac(u, "a", "Left"), r: sideFrac(u, "a", "Right") }, ss = { l: sideFrac(u, "s", "Left"), r: sideFrac(u, "s", "Right") };
+  // the to-hit number and the range from the ACTIVE unit, in the placard's two light boxes, to the right of the Pilot / Move / Heat lines
+  const me = activeUnit(), tn = me && me.id !== u.id ? targetTn(u.id) : null, rng = me && me.hex && me.id !== u.id ? dist(me.hex, u.hex) : null;
+  const boxes = me && me.id !== u.id ? `<div class="bxs"><span class="bx" title="To-hit number against this unit from ${esc(me.name)}">${tn == null ? "-" : tnText(tn) + "+"}</span><span class="bx rg" title="${rng} hex${rng === 1 ? "" : "es"} from ${esc(me.name)}">${rng}h</span></div>` : "";
   c.style.borderTop = `3px solid ${col}`;
-  c.innerHTML = `<div class="nm" style="color:${col}">${esc(u.name || "")} ${esc(u.mech || "")}</div>` + (open ? `<div class="sub">${mine ? "yours" : "enemy"} &middot; ${st} &middot; faces ${esc(u.facing || "?")}</div>
-    <div class="kv2"><span>Pilot</span><span>${u.gunnery ?? "?"} / ${u.piloting ?? "?"}${u.pilot_hits ? ` (${u.pilot_hits} hit${u.pilot_hits > 1 ? "s" : ""})` : ""}</span><span>Move</span><span>${u.walk}/${u.run}${u.jump ? "/" + u.jump : ""}</span><span>Heat</span><span>${u.heat || 0}${u.sinks != null ? ` (sinks ${u.sinks})` : ""}</span></div>
-    <div class="kv2" style="grid-template-columns:auto 1fr"><span>Armor ${Math.round(f.a * 100)}%</span><span>${bar(f.a, f.a > 0.5 ? "#6fbf86" : f.a > 0.25 ? "#dba94a" : "#e07468")}</span><span>Struct ${Math.round(f.s * 100)}%</span><span>${bar(f.s, f.s > 0.5 ? "#8fb2d4" : "#e07468")}</span></div>` : "");
+  c.innerHTML = `<div class="nm" style="color:${col}"><span class="car" title="${open ? "Tap to fold this card" : "Tap to open this card"}">${open ? "&#9662;" : "&#9656;"}</span> ${esc(u.name || "")} ${esc(u.mech || "")}</div>` + (open ? `<div class="sub">${mine ? "yours" : "enemy"} &middot; ${st} &middot; faces ${esc(u.facing || "?")}</div>
+    <div class="kvw"><div class="kv2"><span>Pilot</span><span>${u.gunnery ?? "?"} / ${u.piloting ?? "?"}${u.pilot_hits ? ` (${u.pilot_hits} hit${u.pilot_hits > 1 ? "s" : ""})` : ""}</span><span>Move</span><span>${u.walk}/${u.run}${u.jump ? "/" + u.jump : ""}</span><span>Heat</span><span>${u.heat || 0}${u.sinks != null ? ` (sinks ${u.sinks})` : ""}</span></div>${boxes}</div>
+    <div class="kv2" style="grid-template-columns:auto 1fr"><span>Armor ${Math.round(f.a * 100)}%</span><span>${half(sa, aCol)}</span><span>Struct ${Math.round(f.s * 100)}%</span><span>${half(ss, sCol)}</span></div>` : "");
   c.hidden = false;
 }
 function layoutPanels() {
@@ -204,14 +238,19 @@ function layoutPanels() {
   };
   if (wide) {
     const side = Math.max(168, Math.floor(W * 0.25)); app.style.setProperty("--side", side + "px");
-    const ah = place(side + 6, W - 2 * side - 12, 6);
-    UI.ins = { l: side, r: side, t: 0, b: ah + 12 };
+    // a CLOSED wing gives its column back (Daniel, 2026-12-06: the closed wing's area went blank but the map stayed out of it): the panel shrinks to
+    // its own lines and the map's clear area grows into the column; the action bar follows the clear area
+    const openL = $("wingL").classList.contains("open"), openR = $("wingR").classList.contains("open"), insL = openL ? side : 0, insR = openR ? side : 0;
+    const ah = place(insL + 6, W - insL - insR - 12, 6);
+    UI.ins = { l: insL, r: insR, t: 0, b: ah + 12 };
     // each open wing fills what its panel leaves (the wings are no longer sheets over the map in this layout)
     for (const sd of ["L", "R"]) {
-      const w = $("wing" + sd), pn = $(sd === "L" ? "pnE" : "pnF"); let top = 0;
+      const w = $(`wing${sd}`), pn = $(sd === "L" ? "pnE" : "pnF"); let top = 0;
+      pn.style.bottom = "0"; pn.style.height = "";
       for (const c of pn.children) if (!c.classList.contains("grow")) top = Math.max(top, c.offsetTop + c.offsetHeight);
       w.style.top = top + "px"; w.style.bottom = "0"; w.style.width = side + "px";
       if (H - top < 90) w.classList.remove("open");
+      if (!w.classList.contains("open")) { pn.style.bottom = "auto"; pn.style.height = top + "px"; }
     }
   }
   else {
@@ -366,7 +405,7 @@ function drawMenu() {
   const it = (label, act, extra, on) => `<div class="item ${on ? "on" : ""}" data-act="${act}" ${extra || ""}>${label}</div>`;
   m.innerHTML = `<div class="f">Weapons in the fire phase</div>${it("Around the target", "wl", 'data-v="ring"', UI.wl === "ring")}${it("List", "wl", 'data-v="list"', UI.wl === "list")}
     <div class="f">Look</div>${Object.entries(LOOKS).map(([k, n]) => it(n, "look", `data-v="${k}"`, O.look === k)).join("")}
-    <div class="f">View</div>${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range bands for the weapon", "rings", "", O.rings)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}
+    <div class="f">View</div>${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range rings for the weapon", "rings", "", O.rings)}${it("Line-of-sight shade", "los", "", O.los)}${it("Debug info", "dbg", "", O.dbg)}${it("Label the widgets", "ids", "", O.ids)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}
     ${ONL ? `<div class="f">Online</div>${it(ONL.peer.state === "open" ? "Connected to " + esc(ONL.peerName || "the other player") : "Connection lost", "online-info")}${it(ONL.peer.state === "open" ? "Reconnect (if the game is stuck)" : "Reconnect", "online-reconnect")}${it("Download the online log", "online-log")}${it("Leave the online game", "online-leave")}` : ""}
     <div class="f">Game</div>${it("Report", "report")}${it("Reset controls (also: tap with two fingers)", "reset-controls")}${it("Save game to a file", "save-file")}${SAVE.parent ? it("Back to the earlier timeline", "back-parent") : ""}${SAVE.child ? it("On to the later timeline", "fwd-child") : ""}${it("Game options (also: long press Menu)", "options")}${it("Back to the Lab", "lab")}`;
 }
@@ -479,7 +518,7 @@ function pageHtml(tab, ctx) {
     const b = (act, v, l, on) => `<button data-act="${act}" ${v != null ? `data-v="${v}"` : ""} class="${on ? "on" : ""}">${l}</button>`;
     return `<h4>Weapons in the fire phase</h4><div class="acts">${b("wl", "ring", "Around the target", UI.wl === "ring")}${b("wl", "list", "List", UI.wl === "list")}</div>
       <h4>Look</h4><div class="acts">${Object.entries(LOOKS).map(([k2, n]) => b("look", k2, n, O.look === k2)).join("")}</div>
-      <h4>View</h4><div class="acts">${b("view3d", null, "Tabletop view (3D)", MV.mode === "3d")}${b("cvd", null, "Colour-blind mode", O.cvd)}${b("rings", null, "Range bands", O.rings)}${b("labels", null, "Hex numbers", O.labels)}${b("atk", null, "Attack lines", O.atk)}${b("dice", null, "Dice details in the report", O.dice)}</div>
+      <h4>View</h4><div class="acts">${b("view3d", null, "Tabletop view (3D)", MV.mode === "3d")}${b("cvd", null, "Colour-blind mode", O.cvd)}${b("rings", null, "Range rings", O.rings)}${b("los", null, "Line-of-sight shade", O.los)}${b("dbg", null, "Debug info", O.dbg)}${b("ids", null, "Label the widgets", O.ids)}${b("labels", null, "Hex numbers", O.labels)}${b("atk", null, "Attack lines", O.atk)}${b("dice", null, "Dice details in the report", O.dice)}</div>
       <h4>Tabletop looks</h4><div class="acts">${["relief", "glass", "trees", "skin"].map((k2) => `<button data-act="t3" data-k="${k2}">${{ relief: "Height of a level", glass: "Glass of raised tiles", trees: "Trees", skin: "Table" }[k2]}: ${t3name(k2)}</button>`).join("")}${b("t3", null, "Bevel toward lower hexes", t3get().bevel).replace('data-act="t3"', 'data-act="t3" data-k="bevel"')}</div>
       <h4>Game</h4><div class="acts">${b("report", null, "Report", false)}${b("lab", null, "Back to the Lab", false)}</div>`;
   }

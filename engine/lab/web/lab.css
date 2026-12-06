@@ -464,6 +464,7 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
 .chip.on { background: var(--title); color: #fff; box-shadow: none; border-color: var(--title-bd); }
 .chip.on small { color: #dfe8f1; }
 .chip.add { min-width: 64px; align-items: center; border-left-width: 1px; }
+.chip .rflag { margin: 2px 0 0; align-self: flex-start; }
 .forces { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
 .win.team { background: var(--panel); border: 1px solid var(--bd); }
 .team .wtitle { cursor: default; background: var(--title); border-left: 8px solid var(--shadow); touch-action: auto; }

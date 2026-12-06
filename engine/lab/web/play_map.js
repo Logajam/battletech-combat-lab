@@ -105,6 +105,7 @@ $("zin").onclick = () => zoom(1 / 1.3); $("zout").onclick = () => zoom(1.3); $("
 // it in place, a unit to choose from becomes the mover, an enemy goes to the Last line (with Charge / Death from above beside it)
 function unitTap(id) {
   const u = unit(id); if (!u) return;
+  if (u.hex) MV.centreOn(u.hex);       // a tap on any unit, in any phase, centres the camera on it (Daniel, 2026-12-06)
   if (S.fire && S.req.enemies.some((e) => e.id === id)) { hexTap(u.hex); return; }
   if (S.req && S.req.kind === "physical") { if (!physSetTarget(id)) UI.last = { kind: "unit", id }; redraw(); return; }
   if (moving() || standing()) { onUnitTap(id); return; }
@@ -178,7 +179,7 @@ function attacksOfLatestTurn() {
 function drawAttackLines(layer) {
   if (!O.atk) return;
   S.atkList = attacksOfLatestTurn();
-  const byName = (n) => S.units.find((u) => u.name === n), uh = MV.unitHeight();
+  const byName = (n) => S.units.find((u) => u.name === n), uh = 0;   // on the ground, and fixed-pixel strokes: see drawShotLine (Daniel, 2026-12-06)
   S.atkList.forEach((a, i) => {
     const A = byName(a.a), T = byName(a.t); if (!A || !T || !A.hex || !T.hex) return;
     if (at(A.hex, uh)[0] < -9000 || at(T.hex, uh)[0] < -9000) return;   // an end behind the camera has no place on the screen
@@ -186,9 +187,9 @@ function drawAttackLines(layer) {
     const sel = new Set([(activeUnit() || {}).id, UI.last && UI.last.kind === "unit" ? UI.last.id : -1]), hi = sel.has(A.id) || sel.has(T.id);
     const col = teamColour(A), g = el("g", { "data-atk": i, style: "cursor:pointer", opacity: hi ? "1" : ".35" }, layer);
     const p = [x1 + nx, y1 + ny, x2 + nx - (x2 - x1) / len * R * s * 0.55, y2 + ny - (y2 - y1) / len * R * s * 0.55];
-    el("line", { x1: p[0], y1: p[1], x2: p[2], y2: p[3], stroke: "transparent", "stroke-width": 14 * s }, g);
-    el("line", { x1: p[0], y1: p[1], x2: p[2], y2: p[3], stroke: "#000", "stroke-width": 5.5 * s, "stroke-opacity": ".55", "pointer-events": "none" }, g);
-    el("line", { x1: p[0], y1: p[1], x2: p[2], y2: p[3], stroke: col, "stroke-width": 3.2 * s, "stroke-dasharray": a.kind === "weapons" ? "" : `${2 * s} ${3 * s}`, "pointer-events": "none" }, g);
+    el("line", { x1: p[0], y1: p[1], x2: p[2], y2: p[3], stroke: "transparent", "stroke-width": 14 }, g);
+    el("line", { x1: p[0], y1: p[1], x2: p[2], y2: p[3], stroke: "#000", "stroke-width": 5.5, "stroke-opacity": ".55", "pointer-events": "none" }, g);
+    el("line", { x1: p[0], y1: p[1], x2: p[2], y2: p[3], stroke: col, "stroke-width": 3.2, "stroke-dasharray": a.kind === "weapons" ? "" : "2 3", "pointer-events": "none" }, g);
     const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
     el("polygon", { points: `${p[2] + ux * 7 * s},${p[3] + uy * 7 * s} ${p[2] - uy * 5 * s},${p[3] + ux * 5 * s} ${p[2] + uy * 5 * s},${p[3] - ux * 5 * s}`, fill: col, stroke: "#000", "stroke-width": 1 * s, "pointer-events": "none" }, g);
     const lx = (p[0] + p[2]) / 2, ly = (p[1] + p[3]) / 2;

@@ -125,7 +125,8 @@ impl Link for RecordingLink {
         let ev = match &got {
             Incoming::Answer(a) => json!({"answer": a}),
             // the page's look at the replay record so far changes nothing and is not part of the game
-            Incoming::Query(q) if q["q"] == "history" => return got,
+            // (and so is "los_from", the map's line-of-sight shade: a look at the board, asked again at every waypoint)
+            Incoming::Query(q) if q["q"] == "history" || q["q"] == "los_from" => return got,
             Incoming::Query(q) => json!({"query": q}),
         };
         self.events.lock().unwrap().push(ev);
@@ -674,6 +675,16 @@ fn common_tools(b: &mut Battle, q: &Value) -> Option<Value> {
             Some(json!({"equipment": equipment_json(b, u)}))
         }
         "equipment" => Some(json!({"equipment": equipment_json(b, u)})),
+        // the hexes the unit could see from a hex ("los_from", Daniel 2026-12-06: the map darkens every hex outside the active unit's line of sight, and
+        // while a move is planned it is worked out from the last waypoint). Core p.57: a 'Mech looks from its own height and sees a standing 'Mech's
+        // height in each hex; the board decides (terrain, elevation, buildings). A hex with no line of sight is left out of the list.
+        "los_from" => {
+            let from = q["hex"].as_str().and_then(hex_of)?;
+            let ah = crate::attack_resolution::los_height(&b.units[u]);
+            let th = crate::attack_resolution::standing();
+            let seen: Vec<String> = b.board.hexes.keys().filter(|l| hex_of(l).is_some_and(|h| h == from || crate::los::has_los(from, h, &b.board, ah, th).map(|r| r.los).unwrap_or(false))).cloned().collect();
+            Some(json!({"los": seen}))
+        }
         _ => None,
     }
 }

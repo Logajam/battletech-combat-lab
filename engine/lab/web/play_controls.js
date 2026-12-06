@@ -184,6 +184,9 @@ function act(t, kind, info = {}) {
     case "cvd": O.cvd = !O.cvd; setPref("cvd", O.cvd ? "1" : "0"); break;
     case "atk": O.atk = !O.atk; setPref("atk", O.atk ? "1" : "0"); break;
     case "dice": O.dice = !O.dice; setPref("dice", O.dice ? "1" : "0"); if ($("report").firstChild) renderReport(); break;
+    case "dbg": O.dbg = !O.dbg; setPref("dbg", O.dbg ? "1" : "0"); break;
+    case "ids": O.ids = !O.ids; setPref("ids", O.ids ? "1" : "0"); break;
+    case "los": O.los = !O.los; setPref("los", O.los ? "1" : "0"); break;
     case "rings": O.rings = !O.rings; setPref("rings", O.rings ? "1" : "0"); break;
     case "labels": O.labels = !O.labels; setPref("labels", O.labels ? "1" : "0"); if (S.board) buildMap(); break;
     case "t3": { const k2 = d.k; if (k2 === "bevel") setPref("t_bevel", t3get().bevel ? "0" : "1"); else setPref("t_" + k2, String(t3next(k2))); MV.setting(t3get()); break; }
@@ -248,6 +251,7 @@ function stepStrip(team, dir) {
 // a tap on a chip (either strip), a placard or a unit on the map (H1, L2)
 function chipTap(id) {
   const u = unit(id); if (!u) return;
+  if (u.hex) MV.centreOn(u.hex);       // a tap on any unit chip centres the camera on it too (Daniel, 2026-12-06: in all phases)
   if (S.fire && S.req.enemies.some((e) => e.id === id)) { UI.cyc = null; UI.pickHex = null; setTcur(id); return; }
   if (S.req && S.req.kind === "tag" && S.tag && tagPick(id)) return;
   if (S.req && S.req.kind === "physical" && physSetTarget(id)) { redraw(); return; }
