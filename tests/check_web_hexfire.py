@@ -107,6 +107,17 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(zs.a[0] !== zs.a[1], 'a minefield shows either its detail or its hazard symbol, never both: ' + JSON.stringify(zs));
   await page.evaluate(() => MV.setEffects({ fires: [], mines: [], smoke: [] }));
   ok((await page.evaluate(() => MV.layers.fx.children.length)) === 0, 'the sprites go when the effects do');
+  // THE HOMING QUESTION (Core p.190; Daniel, 2026-12-06): one question per round, each target a button in the question box, "n of m" and what is left
+  const hq = await page.evaluate(() => {
+    const us = S.units.filter((u) => u.hex).slice(0, 2); window.__sent = []; window.send = (a) => { window.__sent.push(a); };
+    HANDLERS.homing({ kind: 'homing', unit: us[0].id, name: us[0].name, weapon: 'Arrow IV', number: 2, of: 3, candidates: [{ id: us[0].id, name: us[0].name, aim: 'mech', hex: us[0].hex, distance: 2 }, { id: us[1].id, name: us[1].name, aim: 'hex', hex: us[1].hex, distance: 5 }] });
+    const box = document.getElementById('ask'), html = box.innerHTML, b = [...box.querySelectorAll('button[data-act="homing"]')];
+    return { n: b.length, both: /2 of 3/.test(html) && /2 rounds? still to assign/.test(html), hex: /Hex /.test(b[1] ? b[1].textContent : ''), id: b[1] && +b[1].dataset.t };
+  });
+  ok(hq.n === 2 && hq.both && hq.hex, 'the homing question lists each target as a button, a designated hex as the hex, with the round number and what is left ' + JSON.stringify(hq));
+  await page.click('#ask button[data-act="homing"]:nth-of-type(2)'); await page.waitForTimeout(100);
+  const hs = await page.evaluate(() => window.__sent);
+  ok(hs.length === 1 && hs[0].target === hq.id, 'a button answers with that target ' + JSON.stringify(hs));
   ok(errs.length === 0, 'no page error ' + errs.join(' '));
   console.log(out.join('\n')); await b.close();
 })().catch((e) => { console.log(out.join('\n')); console.log('FAIL script: ' + e); process.exit(1); });

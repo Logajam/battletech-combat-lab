@@ -1815,6 +1815,21 @@ impl Controller for Screen {
         })
     }
 
+    /// The homing question (Core p.190; Daniel, 2026-12-06): which TAG-designated target one homing round is assigned to. Asked once per round,
+    /// `number` of `of`, after the unit that fired it has committed its fire plan; the page lists the targets (a designated hex shows as the hex).
+    fn homing_target(&mut self, b: &mut Battle, attacker: UnitId, weapon: usize, cands: &[crate::artillery::HomingCand], number: usize, of: usize) -> usize {
+        let list: Vec<Value> = cands
+            .iter()
+            .map(|c| json!({"id": c.target, "name": name(b, c.target), "aim": c.aim, "hex": b.units[c.target].hex, "distance": c.distance}))
+            .collect();
+        let req = json!({"kind": "homing", "unit": attacker, "name": name(b, attacker), "weapon": b.units[attacker].items[weapon].name, "number": number, "of": of, "candidates": list});
+        let ids: Vec<usize> = cands.iter().map(|c| c.target).collect();
+        self.ask(b, req, |_, _| None, |_, a| match a["target"].as_u64().and_then(|t| ids.iter().position(|&i| i == t as usize)) {
+            Some(k) => Ok(k),
+            None => Err("pick one of the listed targets".to_string()),
+        })
+    }
+
     fn target(&mut self, b: &mut Battle, attacker: UnitId, inner: &mut GladiatorBots) -> Option<UnitId> {
         self.target_aim(b, attacker, inner).and_then(|a| a.unit())
     }

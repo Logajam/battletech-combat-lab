@@ -47,6 +47,10 @@ pub trait BotSet {
     fn choose_spot_aim(&mut self, b: &mut Battle, u: UnitId) -> Option<(crate::split_fire::Aim, bool)> {
         self.choose_spot(b, u).map(|(t, f)| (crate::split_fire::Aim::Unit(t), f))
     }
+    /// The target of a homing round when several are in reach; see `RangedBot::homing_target`. Default: the nearest.
+    fn homing_target(&mut self, _b: &mut Battle, _attacker: UnitId, _weapon: usize, _cands: &[crate::artillery::HomingCand], _number: usize, _of: usize) -> usize {
+        0
+    }
     /// A person's further targets after the primary (split fire, p.64): None = not asked (a bot); see `RangedBot::next_secondary`.
     fn next_secondary(&mut self, _b: &mut Battle, _attacker: UnitId, _primary: UnitId, _done: &[UnitId]) -> Option<Option<UnitId>> {
         None
@@ -201,6 +205,9 @@ impl RangedBot for RangedAdapter<'_, '_> {
     }
     fn choose_spot_aim(&mut self, b: &mut Battle, u: UnitId) -> Option<(crate::split_fire::Aim, bool)> {
         self.bots.choose_spot_aim(b, u)
+    }
+    fn homing_target(&mut self, b: &mut Battle, attacker: UnitId, weapon: usize, cands: &[crate::artillery::HomingCand], number: usize, of: usize) -> usize {
+        self.bots.homing_target(b, attacker, weapon, cands, number, of)
     }
     fn step_done(&mut self, b: &mut Battle, label: &str) {
         (self.marks)(b, self.turn, label);

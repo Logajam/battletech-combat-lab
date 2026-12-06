@@ -96,17 +96,13 @@ pub fn announce_at(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i6
 
 /// The distant shots landing in this Ranged Attack Phase: those announced on an earlier turn.
 pub fn resolve_pending(b: &mut Battle, turn: i64) {
-    let (due, keep): (Vec<PendingStrike>, Vec<PendingStrike>) = std::mem::take(&mut b.pending_artillery).into_iter().partition(|s| s.fired_turn < turn);
+    // a homing round is not rolled here: it arrives when its firer's own fire slot is done (`resolve_homing`; Daniel, 2026-12-06)
+    let (due, keep): (Vec<PendingStrike>, Vec<PendingStrike>) = std::mem::take(&mut b.pending_artillery).into_iter().partition(|s| s.fired_turn < turn && s.munition != "homing");
     b.pending_artillery = keep;
     for s in due {
         let wname = b.units[s.attacker].items[s.weapon].name.clone();
         let a_name = b.units[s.attacker].side_name.clone().unwrap_or_default();
         let label = hex_geometry::hex_label(s.impact.0, s.impact.1).unwrap_or_default();
-        if s.munition == "homing" {
-            b.log(format!("  [Artillery] {}'s distant homing {} arrives over hex {} (p.190).", a_name, wname, label));
-            homing_payload(b, s.attacker, s.weapon, s.impact, s.from);
-            continue;
-        }
         let roll = b.roll_2d6();
         if roll >= s.tn {
             b.log(format!("  [Artillery] {}'s distant {} lands on hex {}: needs {}, rolled {} -> HIT (p.182).", a_name, wname, label, s.tn, roll));
@@ -142,36 +138,83 @@ pub fn resolve_pending(b: &mut Battle, turn: i64) {
     }
 }
 
+/// The distant homing rounds `attacker` fired on an earlier turn arrive now, after its own fire slot (Daniel, 2026-12-06: "on the turn it arrives;
+/// activates even if the unit holds fire"). Each looks for the TAG-designated targets of THIS turn; a person assigns each in turn (`pick`).
+/// `attacker` None: every one still waiting (the end of the phase's sweep for a firer that had no slot).
+pub fn resolve_homing(b: &mut Battle, turn: i64, attacker: Option<UnitId>, pick: HomingPick) {
+    let (due, keep): (Vec<PendingStrike>, Vec<PendingStrike>) =
+        std::mem::take(&mut b.pending_artillery).into_iter().partition(|s| s.fired_turn < turn && s.munition == "homing" && attacker.is_none_or(|a| a == s.attacker));
+    b.pending_artillery = keep;
+    let of = due.len();
+    for (n, s) in due.into_iter().enumerate() {
+        let wname = b.units[s.attacker].items[s.weapon].name.clone();
+        let a_name = b.units[s.attacker].side_name.clone().unwrap_or_default();
+        let label = hex_geometry::hex_label(s.impact.0, s.impact.1).unwrap_or_default();
+        b.log(format!("  [Artillery] {}'s distant homing {} arrives over hex {} (p.190).", a_name, wname, label));
+        homing_payload(b, s.attacker, s.weapon, s.impact, s.from, n + 1, of, &mut *pick);
+    }
+}
+
 /// How far from the chosen hex a homing round looks for a TAG-designated target (p.190).
 pub const HOMING_SEARCH: i64 = 8;
 
-/// THE PAYLOAD OF A HOMING ARROW IV ROUND (Core p.190; Daniel, 2026-12-06: "that entire process is the payload"). It is worked out only when the round
-/// ARRIVES (the same phase for a close shot, the next turn's Ranged Attack Phase for a distant one): it looks for an enemy a friendly TAG designated this
-/// turn, within 8 hexes of the hex it was sent to (no line of sight, the minimum range does not matter). None: the round fails, nothing happens, no
-/// scatter. A designated 'Mech: 2D6 with no modifiers, 4+ is 20 direct-fire damage to it (its facing against the firing 'Mech) and 5 area damage to everything
-/// else in its hex; 3 or less is 5 area damage to everything in that hex. A designated HEX (TAG aimed at the hex): everything in it takes 5 area damage
-/// (the 20 has nothing to hurt). The nearest designated target to the chosen hex is the one it homes on (ties: roster order).
-pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i64, i64), from: (i64, i64)) {
+/// One target a homing round may be assigned to: a TAG-designated 'Mech or hex (later: other units, buildings).
+#[derive(Clone, Debug)]
+pub struct HomingCand {
+    pub target: UnitId,
+    /// "mech" or "hex" (what the TAG designated)
+    pub aim: String,
+    /// hexes from the hex the round was sent to
+    pub distance: i64,
+}
+
+/// Who picks the target of one homing round: (battle, the unit that fired it, the weapon, the targets, which round this is, how many
+/// rounds are being assigned in all) -> the index of the chosen target. A bot's answer is always 0, the nearest.
+pub type HomingPick<'a> = &'a mut dyn FnMut(&mut Battle, UnitId, ItemId, &[HomingCand], usize, usize) -> usize;
+
+/// The pick of a caller with nobody to ask: the nearest target.
+pub fn nearest_pick(_: &mut Battle, _: UnitId, _: ItemId, _: &[HomingCand], _: usize, _: usize) -> usize {
+    0
+}
+
+/// Every TAG-designated target (a friendly TAG designated it THIS turn) within 8 hexes of `impact`, nearest first (ties: roster order).
+pub fn homing_candidates(b: &mut Battle, attacker: UnitId, impact: (i64, i64)) -> Vec<HomingCand> {
     let team = b.units[attacker].team.clone();
-    let wname = b.units[attacker].items[weapon].name.clone();
-    let mut found: Vec<(i64, UnitId)> = Vec::new();
+    let mut found: Vec<HomingCand> = Vec::new();
     for sp in b.spots.clone() {
         if !sp.tag || b.units[sp.spotter].team != team || b.units[sp.target].tag_designated.is_none() || b.is_destroyed(sp.target) {
             continue;
         }
         if let Some(xy) = hex_xy(b, sp.target) {
             let d = hex_distance(impact, xy);
-            if d <= HOMING_SEARCH && !found.iter().any(|f| f.1 == sp.target) {
-                found.push((d, sp.target));
+            if d <= HOMING_SEARCH && !found.iter().any(|f| f.target == sp.target) {
+                found.push(HomingCand { target: sp.target, aim: b.units[sp.target].tag_designated.clone().unwrap_or_default(), distance: d });
             }
         }
     }
-    found.sort();
-    let Some(&(_, t)) = found.first() else {
+    found.sort_by_key(|c| (c.distance, c.target));
+    found
+}
+
+/// THE PAYLOAD OF A HOMING ARROW IV ROUND (Core p.190; Daniel, 2026-12-06: "that entire process is the payload"). It is worked out only when the round
+/// ARRIVES (the same phase for a close shot, the next turn's Ranged Attack Phase for a distant one): it looks for a target a friendly TAG designated this
+/// turn, within 8 hexes of the hex it was sent to (no line of sight, the minimum range does not matter). None: the round fails, nothing happens, no
+/// scatter. One: it homes on that. Several: `pick` chooses (a person is asked, `number` of `of`; a bot takes the nearest). A designated 'Mech: 2D6 with
+/// no modifiers, 4+ is 20 direct-fire damage to it (its facing against the firing 'Mech) and 5 area damage to everything else in its hex; 3 or less is 5
+/// area damage to everything in that hex. A designated HEX (TAG aimed at the hex): everything in it takes 5 area damage (the 20 has nothing to hurt).
+pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i64, i64), from: (i64, i64), number: usize, of: usize, pick: HomingPick) {
+    let wname = b.units[attacker].items[weapon].name.clone();
+    let cands = homing_candidates(b, attacker, impact);
+    if cands.is_empty() {
         b.log(format!("    {}'s homing round finds no TAG-designated target within {} hexes of the hex: it fails (p.190).", wname, HOMING_SEARCH));
         return;
-    };
-    let (t_name, t_xy, aim) = (b.units[t].side_name.clone().unwrap_or_default(), hex_xy(b, t).unwrap(), b.units[t].tag_designated.clone().unwrap_or_default());
+    }
+    let k = if cands.len() == 1 { 0 } else { pick(b, attacker, weapon, &cands, number, of).min(cands.len() - 1) };
+    let (t, aim) = (cands[k].target, cands[k].aim.clone());
+    let (t_name, t_xy) = (b.units[t].side_name.clone().unwrap_or_default(), hex_xy(b, t).unwrap());
+    if cands.len() > 1 {
+        b.log(format!("    {}'s homing round is assigned to {} (of {} TAG-designated targets in reach).", wname, t_name, cands.len()));
+    }
     let dmg = crate::weapon_profiles::homing_damage(b, attacker, weapon);
     let ae = crate::weapon_profiles::HOMING_AE;
     if aim == "hex" {

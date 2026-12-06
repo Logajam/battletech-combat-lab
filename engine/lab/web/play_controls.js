@@ -155,6 +155,7 @@ function act(t, kind, info = {}) {
     case "jump-boost": send({ use: d.v === "1" }); return;
     case "spot": ask(""); spotToggle(d.t == null || d.t === "" ? null : isHexKey(d.t) ? d.t : +d.t); return;
     case "spot-ok": ask(""); return;
+    case "homing": ask(""); send({ target: +d.t }); return;
     case "tagwb": { if (!S.tag) return; if (S.tag.sel != null) S.tag.sel = null; else { const c = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99))[0]; if (c) { S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; } } chrome(); redraw(); return; }
     case "tagaim": { const c = tagCand(); if (c) { const to = S.tag.aim === "hex" ? "mech" : "hex"; if ((to === "hex" ? c.tn_hex : c.tn_mech) != null) { S.tag.aim = to; chrome(); redraw(); } } return; }
     case "tag": send(d.id === "" ? { target: null } : { target: +d.id, aim: d.aim }); return;

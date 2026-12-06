@@ -44,7 +44,7 @@ fn a_homing_round_with_no_tagged_target_fails_and_nothing_happens() {
     let (mut b, a, w, t) = arrow_battle(31);
     let (from, at) = place(&mut b, a, t);
     let before = hp(&b, t);
-    btsim_core::artillery::homing_payload(&mut b, a, w, at, from);
+    btsim_core::artillery::homing_payload(&mut b, a, w, at, from, 1, 1, &mut btsim_core::artillery::nearest_pick);
     assert_eq!(hp(&b, t), before, "no designation: no damage");
     assert!(b.log.lines.iter().any(|l| l.contains("fails")), "the log says it failed");
 }
@@ -57,7 +57,7 @@ fn a_homing_round_homes_on_a_designated_mech_within_eight_hexes_of_the_hex() {
         b.units[t].tag_designated = Some("mech".into());
         b.spots.push(Spot { spotter: a, target: t, fires: true, tag: true });
         let before = hp(&b, t);
-        btsim_core::artillery::homing_payload(&mut b, a, w, at, from);
+        btsim_core::artillery::homing_payload(&mut b, a, w, at, from, 1, 1, &mut btsim_core::artillery::nearest_pick);
         // a hit: 20 damage; a miss: 5 area damage to everything in its hex: either way it is hurt, and a hit hurts more
         let lost = before - hp(&b, t);
         assert!(lost == 5.0 || lost >= 20.0, "seed {}: lost {}", seed, lost);
@@ -71,7 +71,7 @@ fn a_designated_hex_takes_five_area_damage_whatever_stands_in_it() {
     b.units[t].tag_designated = Some("hex".into());
     b.spots.push(Spot { spotter: a, target: t, fires: true, tag: true });
     let before = hp(&b, t);
-    btsim_core::artillery::homing_payload(&mut b, a, w, at, from);
+    btsim_core::artillery::homing_payload(&mut b, a, w, at, from, 1, 1, &mut btsim_core::artillery::nearest_pick);
     assert_eq!(before - hp(&b, t), 5.0, "the 20 has nothing to hurt; the 5 hits what is in the hex");
 }
 
@@ -84,6 +84,67 @@ fn a_designated_target_more_than_eight_hexes_from_the_hex_is_not_found() {
     // send the round to a hex far from the target
     let far = b.board.hexes.keys().filter_map(|k| hex_geometry::parse_hex_label(k).ok()).find(|p| btsim_core::los::hex_distance(*p, at) > 8).expect("a hex more than 8 away");
     let before = hp(&b, t);
-    btsim_core::artillery::homing_payload(&mut b, a, w, far, from);
+    btsim_core::artillery::homing_payload(&mut b, a, w, far, from, 1, 1, &mut btsim_core::artillery::nearest_pick);
     assert_eq!(hp(&b, t), before);
+}
+
+#[test]
+fn with_several_designated_targets_the_pick_chooses_which_one_the_round_goes_to() {
+    let (mut b, a, w, t) = arrow_battle(37);
+    let (_, at) = place(&mut b, a, t);
+    // the firing 'Mech stands next to the hex, so it is a second designated target (its hex), farther from the round's hex than the 'Mech
+    let near = b.board.hexes.keys().find(|k| btsim_core::los::hex_distance(hex_geometry::parse_hex_label(k).unwrap(), at) == 1).cloned().expect("a hex next to the target");
+    b.units[a].hex = Some(near.clone());
+    let from = hex_geometry::parse_hex_label(&near).unwrap();
+    b.units[t].tag_designated = Some("mech".into());
+    b.units[a].tag_designated = Some("hex".into());
+    b.spots.push(Spot { spotter: a, target: t, fires: true, tag: true });
+    b.spots.push(Spot { spotter: a, target: a, fires: true, tag: true });
+    let before = hp(&b, t);
+    let mut seen: Vec<(usize, usize, usize)> = Vec::new();
+    let mut pick = |_: &mut Battle, _: usize, _: usize, c: &[btsim_core::artillery::HomingCand], n: usize, of: usize| {
+        seen.push((c.len(), n, of));
+        assert_eq!(c[0].target, t, "nearest first");
+        1
+    };
+    btsim_core::artillery::homing_payload(&mut b, a, w, at, from, 2, 3, &mut pick);
+    assert_eq!(seen, vec![(2, 2, 3)], "asked once, with the round's place in the plan");
+    assert_eq!(hp(&b, t), before, "the round did not go to the nearer 'Mech");
+    assert!(b.log.lines.iter().any(|l| l.contains("assigned")), "the log names the assignment");
+}
+
+#[test]
+fn a_single_designated_target_is_assigned_without_a_question() {
+    let (mut b, a, w, t) = arrow_battle(38);
+    let (from, at) = place(&mut b, a, t);
+    b.units[t].tag_designated = Some("hex".into());
+    b.spots.push(Spot { spotter: a, target: t, fires: true, tag: true });
+    let mut pick = |_: &mut Battle, _: usize, _: usize, _: &[btsim_core::artillery::HomingCand], _: usize, _: usize| -> usize { panic!("nobody to ask") };
+    btsim_core::artillery::homing_payload(&mut b, a, w, at, from, 1, 1, &mut pick);
+}
+
+#[test]
+fn homing_may_go_to_a_hex_nobody_sees_and_a_standard_round_may_not() {
+    let (mut b, a, w, t) = arrow_battle(39);
+    b.cfg.set("HOMING_BLIND_FIRE", serde_json::Value::Bool(true));
+    let (from, _) = place(&mut b, a, t);
+    // a hex between 7 and 17 away with no line of sight from the launcher
+    let keys: Vec<String> = b.board.hexes.keys().cloned().collect();
+    let blind = keys
+        .iter()
+        .find(|k| {
+            let p = hex_geometry::parse_hex_label(k).unwrap();
+            let d = btsim_core::los::hex_distance(from, p);
+            (7..=17).contains(&d) && !btsim_core::los::trace_los_to_hex(from, p, &b.board, btsim_core::attack_resolution::los_height(&b.units[a])).map(|t| t.result.los).unwrap_or(true)
+        })
+        .cloned();
+    let Some(blind) = blind else { eprintln!("NO BLIND HEX"); return }; // a flat board has none: nothing to test
+    b.units[t].hex = Some(keys.iter().find(|k| **k != blind).unwrap().clone());
+    let ctx = btsim_core::hex_attack::prepare(&mut b, a, &blind, true).expect("homing may go to a hex nobody sees");
+    let rounds = btsim_core::hex_attack::rounds(&mut b, a, w);
+    let homing = rounds.iter().find(|r| r.munition == "homing").expect("the launcher carries homing rounds");
+    assert!(btsim_core::hex_attack::weapon_tn(&mut b, &ctx, w, homing).is_ok(), "the homing round is allowed");
+    if let Some(std) = rounds.iter().find(|r| r.munition == "standard") {
+        assert!(btsim_core::hex_attack::weapon_tn(&mut b, &ctx, w, std).is_err(), "a standard round still needs a spotter");
+    }
 }
