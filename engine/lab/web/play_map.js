@@ -106,6 +106,7 @@ $("zin").onclick = () => zoom(1 / 1.3); $("zout").onclick = () => zoom(1.3); $("
 function unitTap(id) {
   const u = unit(id); if (!u) return;
   if (u.hex) MV.centreOn(u.hex);       // a tap on any unit, in any phase, centres the camera on it (Daniel, 2026-12-06)
+  if (S.req && S.req.kind === "tag" && S.tag && u.hex && tagTap(u.hex)) return;
   if (S.fire && S.req.enemies.some((e) => e.id === id)) { hexTap(u.hex); return; }
   if (S.req && S.req.kind === "physical") { if (!physSetTarget(id)) UI.last = { kind: "unit", id }; redraw(); return; }
   if (moving() || standing()) { onUnitTap(id); return; }
@@ -115,6 +116,7 @@ function unitTap(id) {
 // then a building, then the ground; an empty hex needs two taps (the first only selects it, and the weapons step aside)
 function hexTap(l) {
   if (S.decl && S.decl.aimFor) { setAim(l); return; }
+  if (S.req && S.req.kind === "tag" && S.tag && tagTap(l)) return;
   if (S.fire) {
     const foes = S.units.filter((u) => u.hex === l && !u.destroyed && S.req.enemies.some((e) => e.id === u.id)).map((u) => u.id), again = UI.cyc && UI.cyc.l === l;
     if (!foes.length) {
@@ -122,8 +124,11 @@ function hexTap(l) {
       else { UI.cyc = { l, i: -1 }; UI.pickHex = l; UI.last = { kind: "hex", l }; toast("Tap again to target this hex"); }
       redraw(); return;
     }
-    const i = again ? (UI.cyc.i + 1) % foes.length : 0; UI.cyc = { l, i }; UI.pickHex = null;
-    if (foes.length > 1) toast(`Target ${i + 1} of ${foes.length} in ${l}: tap again for the next`);
+    // the units in the hex one after the other, then THE HEX ITSELF (Daniel, 2026-12-06: with a 'Mech standing in the hex, a second tap did not reach the
+    // hex, so an Arrow IV could not be aimed at it): the last step of the cycle is the ground, and the next tap starts over at the first unit
+    const n = foes.length + 1, i = again ? (UI.cyc.i + 1) % n : 0; UI.cyc = { l, i }; UI.pickHex = null;
+    if (i === foes.length) { toast(`Target the hex ${l} itself: tap again for ${foes.length > 1 ? "the first unit" : "the unit"}`); setTcur("hex:" + l); return; }
+    toast(foes.length > 1 ? `Target ${i + 1} of ${foes.length} in ${l} (then the hex): tap again for the next` : `Tap again to target the hex ${l} itself`);
     setTcur(foes[i]); return;
   }
   if (S.req && S.req.kind === "physical") { const f = S.units.find((u) => u.hex === l && physOpts().some((o) => o.target === u.id)); if (f && physSetTarget(f.id)) { redraw(); return; } }

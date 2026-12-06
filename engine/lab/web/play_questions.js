@@ -71,7 +71,7 @@ function drawMap() {
   if (moving()) drawReach(gDyn);
   if (r && r.kind === "deploy") drawDeploy(gDyn);
   if (r && r.kind === "target") drawTargets(gDyn);
-  if (r && r.kind === "tag") drawPickTargets(gDyn);
+  if (r && r.kind === "tag") { drawPickTargets(gDyn); drawTagLine(gDyn, r); }
   if (r && (r.kind === "target" || r.kind === "declaration")) drawSpots(gDyn);
   drawAttackLines(gDyn);
   drawUnits(gDyn);
@@ -295,6 +295,21 @@ function tagPick(id) {
   const c = S.req.candidates.find((x) => x.id === id); if (!c) return false;
   if (S.tag.sel === id) { S.tag.sel = null; } else { S.tag.sel = id; if (tagTn(c) == null) S.tag.aim = S.tag.aim === "hex" ? "mech" : "hex"; }
   chrome(); redraw(); return true;
+}
+// A TAP ON THE MAP in the TAG step, as in the Weapon Attack Phase (Daniel, 2026-12-06: muscle memory): the first tap on a unit that can be designated
+// picks it ('Mech), the next tap on the same hex aims at the HEX (when the engine gives that a number), the next goes back to the 'Mech. Returns
+// false for a hex with no target in it (the tap is then the ordinary one).
+function tagTap(l) {
+  const c = S.req.candidates.find((x) => (unit(x.id) || {}).hex === l); if (!c) return false;
+  if (S.tag.sel !== c.id) { S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; toast(c.tn_hex != null && c.tn_mech != null ? `${c.name}: tap again to aim at its hex` : `${c.name}`); }
+  else { const to = S.tag.aim === "hex" ? "mech" : "hex"; if ((to === "hex" ? c.tn_hex : c.tn_mech) != null) S.tag.aim = to; toast(S.tag.aim === "hex" ? `TAG the hex ${l}` : `TAG ${c.name}`); }
+  chrome(); redraw(); return true;
+}
+// the TAG step's line: from the unit to the picked target (its hex when the hex is aimed at), with the range and the number on it
+function drawTagLine(layer, r) {
+  const c = tagCand(), tn = tagTn(c), u = unit(r.unit), t = c && unit(c.id); if (!c || !u || !u.hex || !t || !t.hex) return;
+  drawShotLine(layer, r.unit, S.tag.aim === "hex" ? "hex:" + t.hex : c.id, c.distance);
+  if (tn != null) { const s = sc(t.hex), [x, y] = at(t.hex), g = el("g", { "pointer-events": "none" }, layer); el("rect", { x: x - 16 * s, y: y - 27 * s, width: 32 * s, height: 16 * s, rx: 8 * s, fill: "#000", stroke: "#e07468", "stroke-width": 1.2 * s }, g); const tx = el("text", { x, y: y - 15 * s, "text-anchor": "middle", "font-size": 11 * s, "font-weight": 700, fill: "#fff" }, g); tx.textContent = tn + "+"; }
 }
 HANDLERS.tag = (r) => {
   const first = r.candidates[0]; S.tag = { sel: first ? first.id : null, aim: first && first.tn_mech != null ? "mech" : "hex" };
@@ -777,10 +792,14 @@ function boundaryPath(labels, inA, up) {
 function drawArcLines(layer) {
   const u = activeUnit(); if (!u || !u.hex || !S.board) return;
   const f = torsoIdx(u), sw = sc(u.hex), near = Object.keys(S.board.hexes).filter((l) => l !== u.hex && dist(u.hex, l) <= 30), sec = new Map(near.map((l) => [l, sectorOf(u.hex, l, f)]));
+  // THE LINES END WHERE THE WEAPONS DO (Daniel, 2026-12-06): an edge is drawn only while a weapon that can bear on a hex either side of it (any twist or
+  // arm flip it may declare) reaches it with its LONG range; with no weapon list (no declaration yet) the line runs on as before
+  const ws = ((S.decl && S.decl.rows) || []).filter((w) => w.ranges).map((w) => ({ r: w.ranges.long, a: new Set(w.arc_twist || []) }));
+  const reach = (a, b) => !ws.length || ws.some((w) => (w.a.has(a) || w.a.has(b)) && Math.min(dist(u.hex, a), dist(u.hex, b)) <= w.r);
   // front | side: white; side | rear: amber (as the straight lines were); each border is the edges between the two sectors, left and right
   for (const [inner, outer, col] of [[["F"], ["Sr", "Sl"], "#fff"], [["Sr", "Sl"], ["Rr", "Rl"], "#ffb000"]]) {
     let d = "";
-    for (const l of near) { if (!inner.includes(sec.get(l))) continue; const nb = neighbours(l); for (let i = 0; i < 6; i++) if (outer.includes(sec.get(nb[i]))) d += edgePath(l, i); }
+    for (const l of near) { if (!inner.includes(sec.get(l))) continue; const nb = neighbours(l); for (let i = 0; i < 6; i++) if (outer.includes(sec.get(nb[i])) && reach(l, nb[i])) d += edgePath(l, i); }
     if (d) el("path", { d, fill: "none", stroke: col, "stroke-width": 2.2 * sw, "stroke-opacity": ".8", "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
   }
 }
@@ -852,11 +871,15 @@ function drawRings(layer) {
   const rg = w.ranges, col = O.cvd ? { ...BAND(), min: "#888" } : MM_RANGE, sw = sc(me.hex);
   const inNow = new Set(w.arc || []), inTwist = new Set(w.arc_twist || []), all = Object.keys(S.board.hexes).filter((l) => l !== me.hex && inTwist.has(l));
   const brackets = [["long", rg.long], ["medium", rg.medium], ["short", rg.short]];
-  if (rg.min) brackets.push(["min", rg.min - 1]);          // the minimum-range ring: the hexes the weapon cannot (or only badly) hit
+  // the minimum-range ring: every hex at a distance of the minimum or less carries the penalty (the book's rule: minimum - distance + 1, so the hex AT the
+  // minimum is still penalised), so the ring goes round the hex at distance `min` (Daniel, 2026-12-06: it had left that hex out)
+  if (rg.min) brackets.push(["min", rg.min]);
   for (const [band, n] of brackets) {
     if (!(n >= 1)) continue;
     const d = boundaryPath(all, (l) => dist(me.hex, l) <= n && inTwist.has(l), 0);
-    if (d) el("path", { d, fill: "none", stroke: col[band], "stroke-width": (band === "long" ? 2.4 : 2) * sw, "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
+    // a dark underlay so the darker greens (long range above all) still show on green ground (Daniel, 2026-12-06: no line was seen at long range's edge)
+    if (d) el("path", { d, fill: "none", stroke: "#000", "stroke-opacity": ".55", "stroke-width": 4.6 * sw, "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
+    if (d) el("path", { d, fill: "none", stroke: col[band], "stroke-width": 2.4 * sw, "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
   }
   // the weapon's own arc: the edges between a hex it can bear on and one it cannot, within its longest range
   const within = Object.keys(S.board.hexes).filter((l) => l !== me.hex && dist(me.hex, l) <= rg.long + 1);
@@ -887,6 +910,8 @@ function drawLosShade(layer) {
   if (!seen) return;
   for (const label of MV.order(Object.keys(S.board.hexes))) if (!seen.has(label)) el("polygon", { points: HP(label, 0.98), fill: "#000", "fill-opacity": ".45", "pointer-events": "none" }, layer);
 }
+// the dashes of the shot line, in screen pixels (Daniel, 2026-12-06: 5 4 was too small to see; 8 to 10 to start with; the one place to tune it)
+const SHOT_DASH = "10 6";
 // the line from the attacker to the target with the range on it
 function drawShotLine(layer, from, to, range) {
   const a = unit(from), t = tgtOf(to); if (!a || !t || !a.hex || !t.hex) return;
@@ -897,7 +922,7 @@ function drawShotLine(layer, from, to, range) {
   // camera's angle and distance): both ends are at table level (height 0, not the unit's base height), and the width and dashes are fixed screen
   // pixels, not scaled by the perspective of the two hexes (the label still scales)
   const s = (sc(a.hex) + sc(t.hex)) / 2, [x1, y1] = at(a.hex, 0), [x2, y2] = at(t.hex, 0);
-  el("line", { x1, y1, x2, y2, stroke: "#e07468", "stroke-width": on ? 2.6 : 1.8, "stroke-opacity": on ? "1" : ".6", "stroke-dasharray": on ? "" : "5 4", "pointer-events": "none" }, layer);
+  el("line", { x1, y1, x2, y2, stroke: "#e07468", "stroke-width": on ? 2.6 : 2, "stroke-opacity": on ? "1" : ".7", "stroke-dasharray": on ? "" : SHOT_DASH, "pointer-events": "none" }, layer);
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, txt = String(range ?? "") + "h", g = el("g", { "data-mine": -1, style: "cursor:pointer" }, layer);
   el("rect", { x: mx - (4 + txt.length * 3.5) * s, y: my - 8 * s, width: (8 + txt.length * 7) * s, height: 16 * s, rx: 8 * s, fill: "#000", stroke: "#e07468", "stroke-width": 1.2 * s }, g);
   const tx = el("text", { x: mx, y: my + 4 * s, "text-anchor": "middle", "font-size": 11 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); tx.textContent = txt;

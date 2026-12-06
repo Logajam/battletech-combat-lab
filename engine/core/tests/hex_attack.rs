@@ -236,3 +236,30 @@ fn the_spotting_action_needs_a_friend_who_can_use_it() {
     btsim_core::spotting::set_person_spot(&mut b, s, None, true).unwrap();
     assert!(b.hex_spots.is_empty());
 }
+
+#[test]
+fn a_hex_holding_a_unit_a_friend_spotted_is_spotted_too() {
+    // Daniel, 2026-12-06: the hex was designated by TAG, an enemy 'Mech stood in it, and an Arrow IV was refused ("no friendly unit spots it"):
+    // a TAG hit spots the UNIT (p.70), and the hex it stands in is spotted with it
+    let mut b = battle("tagspot");
+    let a = 0;
+    let s = (0..b.units.len()).find(|&u| u != a && b.units[u].team == b.units[a].team).expect("a teammate");
+    let e = (0..b.units.len()).find(|&u| b.units[u].team != b.units[a].team).expect("an enemy");
+    let corner = b.board.hexes.keys().max().cloned();
+    for u in 0..b.units.len() {
+        b.units[u].hex = corner.clone();
+        b.units[u].move_mode = "Stand Still".into();
+        b.units[u].facing = "N".into();
+    }
+    b.units[a].hex = Some("0516".into());
+    b.units[s].hex = Some("0405".into());
+    b.units[e].hex = Some("0404".into());
+    b.board_changed();
+    assert!(btsim_core::spotting::best_hex_spotter(&mut b, a, "0404").is_none(), "nobody has spotted it yet");
+    b.spots.push(btsim_core::spotting::Spot { spotter: s, target: e, fires: true, tag: true });
+    let sp = btsim_core::spotting::best_hex_spotter(&mut b, a, "0404").expect("the TAG spot spots the hex the unit stands in");
+    assert_eq!(sp.spotter, s);
+    assert!(!sp.note.contains("also attacks"), "a TAG spot carries no spotter-attacking modifier: {}", sp.note);
+    // another hex is not spotted by it
+    assert!(btsim_core::spotting::best_hex_spotter(&mut b, a, "0410").is_none());
+}

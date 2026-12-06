@@ -19,7 +19,7 @@ function targetTn(id) {
   if (S.req && S.req.kind === "physical") { const p = physOpts().find((o) => o.target === id && !o.blocked); return p ? p.tn : null; }
   return null;
 }
-const tnText = (n) => (n == null ? "—" : n > 12 ? "×" : String(Math.max(2, n)));
+const tnText = (n) => (n == null ? "—" : String(Math.max(2, n)));      // the real number, even above 12 (Daniel, 2026-12-06: no "×")
 
 // ---- the panels
 function lastText() {
@@ -363,11 +363,20 @@ function weaponState(w) {
   return "rdy";
 }
 // what a hit does to a hex (hex_attack.rs): shown on a weapon's box when the target is a hex
-const HEX_EFFECT = { none: "no effect (the ground does not care)", fire: "heat toward a fire (4 in a phase lights woods, p.123)", minefield: "lays a minefield", "area effect": "area-effect damage", smoke: "smoke", inferno: "inferno fire" };
+const HEX_EFFECT = { none: "no effect (the ground does not care)", fire: "heat toward a fire (4 in a phase lights woods, p.123)", minefield: "lays a minefield", "area effect": "area-effect damage", smoke: "smoke", inferno: "inferno fire", homing: "homes on a TAG-designated target within 8 hexes of the hex when it arrives; fails if there is none" };
 // the round the weapon will draw from, when it is not standard (a small tag on its box in the fire phase)
 const binTag = (w) => { const sel = (w.bins || []).find((b) => b.selected) || (w.bins || [])[0]; return sel && sel.munition && sel.munition !== "standard" ? munName(sel.munition) : ""; };
 function attackBoxes() {
   const k = phaseKey();
+  // THE TAG STEP IS A TAG-ONLY WEAPONS PHASE (Daniel, 2026-12-06): the same grid as the Weapon Attack Phase; the TAG is the one live box (its number is the
+  // selected target's), every other weapon is greyed; clicking the TAG box picks the nearest target, or puts the pick away
+  if (k === "fire" && S.req && S.req.kind === "tag" && S.tag) {
+    const c = tagCand(), tn = tagTn(c), list = S.wlist[S.req.unit] || [], isTag = (w) => /TAG\s*$/i.test(w.name || "");
+    return list.map((w) => {
+      const live = isTag(w), st = !live ? "out" : c && tn != null ? "on" : "rdy";
+      return `<div class="wb ${st}" data-act="${live ? "tagwb" : "none"}" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${live ? (c ? " &middot; " + esc(c.name) + (S.tag.aim === "hex" ? "'s hex" : "") : " &middot; tap a target") : " &middot; not used in the TAG step"}">${esc(weaponLabel(w.name))}<span class="tn">${live ? tnText(tn) : "—"}</span></div>`;
+    });
+  }
   if (k === "fire" && S.decl && !(S.fire && S.fire.tcur == null)) return S.decl.rows.map((w) => {
     const st = weaponState(w), band = String(w.range || "").toLowerCase(), tint = st === "rdy" || st === "on" ? (band.startsWith("med") ? " med" : band.startsWith("lon") ? " lng" : "") : "";
     const to = st === "else" ? tgtOf(S.fire.assign.get(w.id)) : null;

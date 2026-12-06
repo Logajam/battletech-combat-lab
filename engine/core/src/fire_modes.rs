@@ -582,6 +582,9 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
         // Daniel, 2026-12-03: "Artillery usually can't target units ... normal targeting of units is not permitted." An Arrow IV / Thumper /
         // Sniper fires at HEXES only (hex_attack.rs; the close shot and the distant one). The one case a unit is the target is a homing round
         // at a unit a TAG has designated (below). TO's special-case rule for artillery against units is not built yet.
+        // A PERSON fires homing at a HEX (hex_attack.rs, 2026-12-06; its payload finds the designated target on arrival, p.190) and the page greys the launcher
+        // out on a unit (play_session.rs). The BOTS keep this shortcut: homing straight at the designated unit, the same 4+ / 20 (the reference battles
+        // `ev_tag_homing_*` play it)
         if have.contains(&("homing".to_string(), String::new())) && b.units[target].tag_designated.is_some() {
             plans.push(ShotPlan { guidance: FireControl { munition: "homing".into(), note: "homing".into(), ..FireControl::plain() }, ..ShotPlan::with_kind("homing") });
         }

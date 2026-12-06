@@ -92,6 +92,7 @@ pub fn effect_word(b: &mut Battle, attacker: UnitId, w: ItemId, round: &HexRound
     if wp::is_arrow(b, attacker, w) || wp::is_art_cannon(b, attacker, w) {
         return match round.munition.as_str() {
             "smoke" => "smoke",
+            "homing" => "homing",
             "inferno_iv" => "inferno",
             "thunder" => "minefield",
             _ => "area effect",
@@ -112,8 +113,9 @@ pub fn rounds(b: &mut Battle, attacker: UnitId, w: ItemId) -> Vec<HexRound> {
     let arrow = wp::is_arrow(b, attacker, w);
     for (m, kind) in fire_modes::bin_kinds(&b.units[attacker], w) {
         let plan = if arrow {
-            if !kind.is_empty() || !matches!(m.as_str(), "standard" | "smoke" | "inferno_iv" | "thunder") {
-                continue; // homing rounds need a TAG on a unit; they are not for a hex
+            // homing is a round for a hex like the others (p.190): its payload finds the TAG-designated target when it arrives (artillery.rs `homing_payload`)
+            if !kind.is_empty() || !matches!(m.as_str(), "standard" | "smoke" | "inferno_iv" | "thunder" | "homing") {
+                continue;
             }
             if m == "standard" { ShotPlan::with_kind("artillery") } else { ShotPlan { guidance: crate::electronics::control_for(b, attacker, w, attacker, &m), ..ShotPlan::with_kind("artillery") } }
         } else if m == "thunder" {
@@ -134,7 +136,8 @@ pub fn chosen_round(b: &mut Battle, attacker: UnitId, w: ItemId) -> Option<HexRo
     let rs = rounds(b, attacker, w);
     let name = b.units[attacker].side_name.clone().unwrap_or_default();
     let pick = b.player.unit(&name).and_then(|c| c.munition.get(&w).cloned());
-    pick.and_then(|p| rs.iter().find(|r| r.munition == p).cloned()).or_else(|| rs.into_iter().next())
+    // with no pick, the standard round when there is one (the rounds come in the bins' alphabetical order: homing would come first)
+    pick.and_then(|p| rs.iter().find(|r| r.munition == p).cloned()).or_else(|| rs.iter().find(|r| r.munition == "standard").cloned()).or_else(|| rs.into_iter().next())
 }
 
 fn xy(label: &str) -> Option<(i64, i64)> {
@@ -302,7 +305,9 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
 /// An Arrow IV / Thumper / Sniper plain round at 18+ hexes is the DISTANT shot (p.182: announced now, lands next turn; with no line of sight it still needs a spotter);
 /// every other round is as it was.
 pub fn effective_round(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound) -> HexRound {
-    if r.munition == "standard" && r.plan.kind == "artillery" && ctx.distance >= crate::artillery::DISTANT_MIN && wp::is_arrow(b, ctx.attacker, w) {
+    // the 18+ hex rule is the LAUNCHER's (p.182), whatever round it carries (Daniel, 2026-12-06: "the artillery does not care what ammo is loaded, only that
+    // the round goes down range"): the round travels with the shot and has its own effect when it lands (artillery.rs `land_round`)
+    if r.plan.kind == "artillery" && ctx.distance >= crate::artillery::DISTANT_MIN && wp::is_arrow(b, ctx.attacker, w) {
         return HexRound { munition: r.munition.clone(), kind: r.kind.clone(), plan: ShotPlan::with_kind("distant") };
     }
     r.clone()
@@ -323,6 +328,10 @@ pub fn weapon_tn(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound) -> R
         let (lo, hi) = wp::ARROW_RANGE;
         if plan.kind != "distant" && !(lo..=hi).contains(&ctx.distance) {
             return Err(format!("an artillery shot at a hex here is {}-{} hexes", lo, hi));
+        }
+        // a homing round rolls only when it arrives, on a flat 4+ (p.190): that is its number
+        if round.munition == "homing" {
+            return Ok(wp::HOMING_TN);
         }
         return Ok(ctx.pre_tn + plan.tn());
     }
@@ -406,12 +415,19 @@ pub fn weapon_rows(b: &mut Battle, ctx: &HexCtx) -> Vec<serde_json::Value> {
                 json!({"id": i, "name": e.name, "loc": crate::ammo::bin_location(&b.units[a], *i), "munition": e.munition, "shots": e.shots_left, "selected": Some(*i) == forced, "chosen": Some(*i) == forced})
             })
             .collect();
-        rows.push(json!({"id": w, "name": iname, "loc": ctx.adjust.locs.get(&w), "heat": heat, "ev": 0.0, "tn": tn.map(|t| t.clamp(crate::weapon_selection::PRE_TN_MIN, crate::weapon_selection::PRE_TN_MAX)),
+        // an Arrow IV has no range table: its bands for the page's rings are the close shot's (minimum 6, 7-17) and the distant shot beyond (p.182)
+        let ranges = if wp::is_arrow(b, a, w) {
+            let (lo, hi) = wp::ARROW_RANGE;
+            Some(json!({"min": lo - 1, "short": hi, "medium": hi, "long": crate::artillery::DISTANT_REACH}))
+        } else {
+            b.units[a].items[w].weapon_range.as_ref().map(|r| json!({"min": r.min, "short": r.short, "medium": r.medium, "long": r.long}))
+        };
+        rows.push(json!({"id": w, "name": iname, "loc": ctx.adjust.locs.get(&w), "heat": heat, "ev": 0.0, "tn": tn.map(|t| t.max(crate::weapon_selection::PRE_TN_MIN)),
                          "adj": tn.map(|t| t - ctx.pre_tn), "range": bracket, "damage": serde_json::Value::Null, "rack": b.units[a].items[w].rack_size, "in_range": in_range, "jammed": jammed,
                          "needs_twist": in_range && first_un.contains(&w), "why": if bears { why } else { Some("the hex is outside its firing arc".to_string()) },
                          "effect": effect, "modes": modes, "mode": round.as_ref().map(|r| r.munition.clone()), "rates": [], "shots": serde_json::Value::Null, "bins": bins,
                          "chargeable": false, "charge": false, "rear": rear,
-                         "ranges": b.units[a].items[w].weapon_range.as_ref().map(|r| json!({"min": r.min, "short": r.short, "medium": r.medium, "long": r.long}))}));
+                         "ranges": ranges}));
     }
     rows
 }
@@ -529,7 +545,13 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64) {
         // p.182: announced now (ammunition and heat spent this turn), rolled and landed next turn
         let dmg = wp::arrow_damage(b, attacker, w);
         let splash = wp::splash(b, attacker, w);
-        crate::artillery::announce_at(b, attacker, w, ctx.t_hex, tn, dmg, splash);
+        crate::artillery::announce_at(b, attacker, w, ctx.t_hex, tn, dmg, splash, &r.munition);
+        return;
+    }
+    if r.munition == "homing" {
+        // a close homing round arrives at once; no roll to hit the hex and no scatter: the payload looks for the TAG-designated target (p.190)
+        b.log(format!("    {}{} at hex {}{}: the round arrives (p.190).", wname, round, label, if note.is_empty() { String::new() } else { format!(" [{}]", note) }));
+        crate::artillery::homing_payload(b, attacker, w, ctx.t_hex, ctx.a_hex);
         return;
     }
     let roll = b.roll_2d6();

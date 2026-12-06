@@ -65,6 +65,12 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     const rows = await page.evaluate(() => S.decl.rows.map((w) => ({ id: w.id, name: w.name, tn: w.tn, in: w.in_range, effect: w.effect })));
     const ar = rows.find((w) => /arrow/i.test(w.name));
     ok(ar && ar.in && ar.effect === 'area effect', 'the hex has weapon rows; the Arrow IV can fire at it: ' + JSON.stringify(ar));
+    // the Arrow IV's bands for the rings: minimum 6, close shot to 17, the distant shot beyond (p.182), so the page can draw them
+    const arr = await page.evaluate(() => { const w = S.decl.rows.find((x) => /arrow/i.test(x.name)); return w && w.ranges; });
+    ok(arr && arr.min === 6 && arr.short === 17 && arr.long >= 18, 'the Arrow IV row carries range bands for the rings: ' + JSON.stringify(arr));
+    // homing is a round for a hex too (p.190): it is listed beside the standard round, and its number is the flat 4+
+    const hm = await page.evaluate(() => { const w = S.decl.rows.find((x) => /arrow/i.test(x.name)); return w && { modes: (w.modes || []).map((m) => m.label), mode: w.mode }; });
+    ok(hm && hm.modes.includes('homing') && hm.modes.includes('standard'), 'the Arrow IV lists the homing round beside the standard one: ' + JSON.stringify(hm));
     const lz = rows.find((w) => /laser/i.test(w.name));
     ok(lz && lz.effect === 'none', 'a laser does nothing to a hex: ' + JSON.stringify(lz));
     await page.evaluate((ids) => { S.decl.sel = new Set(ids); syncAssign(); }, rows.filter((w) => /arrow/i.test(w.name) && w.in).map((w) => w.id));

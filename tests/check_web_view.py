@@ -85,12 +85,26 @@ async function until(page, kind, answers) {
   await page.waitForTimeout(800);
   const rings = await page.evaluate(() => { drawMap(); const g = gDyn; const paths = [...g.querySelectorAll('path')].map((p) => p.getAttribute('stroke')); const dark = [...g.querySelectorAll('polygon')].filter((p) => p.getAttribute('fill') === '#000' && p.getAttribute('fill-opacity') === '.45').length; return { paths: paths.length, green: paths.filter((c) => c === '#64ff64' || c === '#50c850' || c === '#3c963c').length, dark, total: Object.keys(S.board.hexes).length, focus: !!(S.decl && S.decl.focus != null) }; });
   ok(rings.focus && rings.green > 0, 'the weapon in focus draws range rings in MegaMek\'s greens: ' + JSON.stringify(rings));
+  // each ring runs round the LAST hex of its bracket: the minimum ring at the minimum distance (that hex carries a penalty too), the long ring at long range's edge
+  const lim = await page.evaluate(() => { const w = S.decl.rows.find((x) => x.id === S.decl.focus), me = unit(S.req.unit), g = gDyn; const want = {}; if (w.ranges.min) want.min = w.ranges.min; want.short = w.ranges.short; want.medium = w.ranges.medium; want.long = w.ranges.long;
+    const cols = { min: '#ff6464', short: '#64ff64', medium: '#50c850', long: '#3c963c' }, out = {};
+    for (const k in want) { const p = [...g.querySelectorAll('path')].find((q) => q.getAttribute('stroke') === cols[k]); out[k] = p ? 1 : 0; }
+    const under = [...g.querySelectorAll('path')].filter((q) => q.getAttribute('stroke') === '#000' && q.getAttribute('stroke-opacity') === '.55').length;
+    return { want, out, under }; });
+  ok(Object.values(lim.out).every((v) => v === 1) && lim.under >= Object.keys(lim.want).length - 1, 'every bracket of the weapon has its ring, each on a dark underlay: ' + JSON.stringify(lim));
+  // the arc border lines stop at the longest range of the weapons that can bear: cut every range to 1 hex and the same lines get much shorter
+  const arcs = await page.evaluate(() => { const len = () => { drawMap(); return [...gDyn.querySelectorAll('path')].filter((p) => p.getAttribute('stroke') === '#ffb000' || (p.getAttribute('stroke') === '#fff' && p.getAttribute('stroke-opacity') === '.8')).reduce((n, p) => n + p.getAttribute('d').length, 0); };
+    const full = len(), keep = S.decl.rows.map((w) => w.ranges && w.ranges.long); S.decl.rows.forEach((w) => { if (w.ranges) w.ranges = { ...w.ranges, long: 1 }; }); const cut = len(); S.decl.rows.forEach((w, i) => { if (w.ranges) w.ranges = { ...w.ranges, long: keep[i] }; }); drawMap(); return { full, cut }; });
+  ok(arcs.full > 0 && arcs.cut < arcs.full / 2, 'the arc border lines end at the weapons\' longest range: ' + JSON.stringify(arcs));
   ok(rings.dark < rings.total, 'the map is not darkened by the weapon\'s range (only hexes out of sight are): ' + JSON.stringify(rings));
   const lw = [];
-  for (const f of [1, 0.6]) { await page.evaluate((k) => { MV.zoom(k); drawMap(); }, f); await page.waitForTimeout(300); lw.push(await page.evaluate(() => { const l = [...gTop.querySelectorAll('line')].find((x) => /^(2\.6|1\.8)$/.test(x.getAttribute('stroke-width'))); return l ? l.getAttribute('stroke-width') + '|' + (l.getAttribute('stroke-dasharray') || '') : null; })); }
+  for (const f of [1, 0.6]) { await page.evaluate((k) => { MV.zoom(k); drawMap(); }, f); await page.waitForTimeout(300); lw.push(await page.evaluate(() => { const l = [...gTop.querySelectorAll('line')].find((x) => /^(2\.6|2)$/.test(x.getAttribute('stroke-width'))); return l ? l.getAttribute('stroke-width') + '|' + (l.getAttribute('stroke-dasharray') || '') : null; })); }
   ok(lw[0] && lw[0] === lw[1], 'the fire line keeps its width and dashes when the camera moves: ' + JSON.stringify(lw));
   const card = await page.evaluate(() => { const u = S.units.find((x) => x.team !== S.myTeam && x.hex); setTcur(u.id); UI.selOpen = true; chrome(); const c = $("selcard"); return { bars: c.querySelectorAll('.bar2').length, boxes: [...c.querySelectorAll('.bx')].map((x) => x.textContent), car: !!c.querySelector('.car') }; });
   ok(card.bars === 2 && card.boxes.length === 2 && /h$/.test(card.boxes[1]) && card.car, 'the target card has left/right bars, the to-hit and range boxes and a caret: ' + JSON.stringify(card));
+  // the tap cycle on a hex with an enemy 'Mech in it: the unit, then the HEX ITSELF (so an Arrow IV can be aimed at the hex)
+  const cyc = await page.evaluate(() => { const foe = S.req.enemies[0], hx = unit(foe.id).hex; UI.cyc = null; UI.pickHex = null; hexTap(hx); const a = S.fire.tcur; hexTap(hx); const b = S.fire.tcur; hexTap(hx); const c = S.fire.tcur; return { a, b, c, foe: foe.id, hx }; });
+  ok(cyc.a === cyc.foe && cyc.b === 'hex:' + cyc.hx && cyc.c === cyc.foe, 'tapping a hex with an enemy in it cycles unit, hex, unit: ' + JSON.stringify(cyc));
   ok(errs.length === 0, 'no page error (fire): ' + errs.join(' | '));
   await b.close();
   console.log(out.join('\n'));

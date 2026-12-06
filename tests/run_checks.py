@@ -69,7 +69,7 @@ def run_test_file(path, args=()):
 # the integration tests of btsim_core that the `cargo test` check runs (not `--tests`: ammo_options.rs does not compile any more, see the backlog).
 # `--profile checks` (engine/Cargo.toml): release code without fat LTO, so the 14 test programs do not each spend a minute linking.
 CARGO_TEST_ARGS = ["cargo", "test", "--profile", "checks", "-q", "-p", "btsim_core", "--lib", "--test", "cl1_setup", "--test", "stage6_attach", "--test", "cl2_history",
-                   "--test", "bv_skills", "--test", "charge_targets", "--test", "zone_entry", "--test", "human_bots", "--test", "play_session", "--test", "seat_link", "--test", "jump_entry", "--test", "step_walk", "--test", "drawn_route", "--test", "bttt"]
+                   "--test", "bv_skills", "--test", "charge_targets", "--test", "zone_entry", "--test", "human_bots", "--test", "play_session", "--test", "seat_link", "--test", "jump_entry", "--test", "step_walk", "--test", "drawn_route", "--test", "bttt", "--test", "hex_attack", "--test", "homing_hex"]
 
 # the website checks, the longest first so the long ones start at once (D8, 2026-12-03: their seconds on a quiet machine: online ~385, play ~330,
 # ui ~135, lab ~55, tabletop ~30, the other five ~15 each). Each has its own server on its own port; web_lab/ is made fresh BEFORE they start (build_everything).
@@ -174,7 +174,7 @@ def kind_of(path):
             or name.startswith(("INTEGRATION__token", "INTEGRATION__shell", "INTEGRATION__structure_table")) or name == "test_lowpoly_ref.py":
         return "art"
     if path.startswith(("engine/lab/web/", "engine/wasm/web/")) or path in (
-            "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_fireui.py", "tests/check_web_view.py", "tests/check_web_hexfire.py", "tests/check_web_spot.py", "tests/check_web_fireorder.py", "tests/check_web_replayfx.py", "tests/check_web_tabletop.py", "tests/check_web_online.py"):
+            "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_fireui.py", "tests/check_web_view.py", "tools/web_wiring.py", "tests/check_web_hexfire.py", "tests/check_web_spot.py", "tests/check_web_fireorder.py", "tests/check_web_replayfx.py", "tests/check_web_tabletop.py", "tests/check_web_online.py"):
         return "pages"
     return "engine"
 
@@ -224,6 +224,9 @@ def main(argv):
     light, heavy, web = [], [], []      # (label, function, args)
     if "art" in want:
         light += [(f"test       {t}", run_test_file, (os.path.join(REPO_ROOT, "tests", t),)) for t in ART_TESTS if os.path.exists(os.path.join(REPO_ROOT, "tests", t))]
+    if "pages" in want:
+        # crossed wires (2026-12-06): a top-level name declared twice on a page, or INTEGRATION__WIRING.md out of date; takes a second
+        light.append(("wiring     tools/web_wiring.py --check", run_test_file, (os.path.join(REPO_ROOT, "tools", "web_wiring.py"), ["--check"])))
     has_cargo = shutil.which("cargo") is not None
     if want & {"engine", "pages"} and not has_cargo:
         print("NOTE: no cargo on this machine - the Rust and website checks were not run")
@@ -237,7 +240,7 @@ def main(argv):
         heavy.append(("rust       check_events.py",
                       run_test_file, (os.path.join(REPO_ROOT, "tests", "check_events.py"),)))
         # CL1 settings, stage-6 attach, CL2 histories, BV skills, charge targets, walk-on zones
-        heavy.append(("rust       cargo test cl1_setup + stage6_attach + cl2_history + bv_skills + charge_targets + zone_entry + human_bots + play_session + seat_link + jump_entry + step_walk + drawn_route + bttt + core unit tests",
+        heavy.append(("rust       cargo test cl1_setup + stage6_attach + cl2_history + bv_skills + charge_targets + zone_entry + human_bots + play_session + seat_link + jump_entry + step_walk + drawn_route + bttt + hex_attack + homing_hex + core unit tests",
                       run_command, (CARGO_TEST_ARGS, os.path.join(REPO_ROOT, "engine"))))
     if want & {"engine", "pages"} and has_cargo:
         # Combat Lab CL3: the Lab server, driven by a script, gives btsim's battles for the same setup and seed
