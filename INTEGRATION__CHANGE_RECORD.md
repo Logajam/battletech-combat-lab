@@ -1,3 +1,6 @@
+### 2026-12-07 (P25) - "LAST UPDATED" beside ALPHA in the title bar (REVIEW PENDING (higher-level model))
+Daniel: add a "Last updated" tag next to the alpha status. `tools/build_web_lab.py` writes `web_lab/build.json` (the date of HEAD's commit and its short name); `lab_start.js` reads it and the title bar says "ALPHA . LAST UPDATED 2026-12-07" (hover: the build). The desktop Lab has no `build.json` and shows ALPHA only. Test: `check_web_ui.py`.
+
 ### 2026-12-07 (TAG at a bare hex) - the TAG step offers empty hexes when the team's weapons can use them (REVIEW PENDING (higher-level model))
 Daniel: the TAG step was skipped when no enemy was in line of sight, but a homing round (or any indirect shot) wants a hex.
 - WHEN A BARE HEX IS WORTH A TAG (`tag.rs` `hex_use`; Daniel's list): artillery of any type, artillery cannons, or Thunder ammunition on the team -> any hex; LRM 15 or 20 (any flavor) on the team -> a hex with a minefield (mine clearing, Battlefield Support rules: a Type M attack worth 15+ declared at the hex). `hex_targets` lists the empty hexes in line of sight, forward arc and TAG range, with the number.
@@ -5,6 +8,7 @@ Daniel: the TAG step was skipped when no enemy was in line of sight, but a homin
 - The page: a tap on a listed hex picks it (tap again to put it away), a line and number badge, Commit says "TAG! hex ...". The Mech / Hex toggle button is GONE: the TAG step follows the shooting phase's tap cycle (first tap the unit, next its hex).
 - The TAG combat report opens when the TAG step is over, not after each TAG roll (`play_report.js` `releaseLog`).
 - Tests: `homing_hex.rs` (a TAG-designated bare hex), `check_web_hexfire.py` (pick, put away, held report).
+- FIX THE SAME DAY (Daniel's second save: the TAG step was still skipped): `hex_targets` asked `weapon_tn` for the TAG's number, which refuses a weapon the hex step marks unavailable (TAG is left out of it), so every hex was dropped. `tag.rs` now lifts that mark for the TAG; `homing_hex.rs` has the test that would have caught it.
 - Not done: TAG at a hex with buildings/terrain specifics beyond line of sight; bots do not TAG hexes.
 
 ### 2026-12-07 (play test round) - homing question vs the report, Next target in the TAG step, Back up, the unit picker (REVIEW PENDING (higher-level model))

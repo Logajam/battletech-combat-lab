@@ -179,9 +179,9 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 
 - `atk`: play.js:23, play_controls.js:187
 - `bm_`: play.js:21, play.js:22
-- `bm_play_result`: lab_start.js:162, play_report.js:36
+- `bm_play_result`: lab_start.js:164, play_report.js:36
 - `bm_play_setup`: lab_results.js:33, lab_results.js:40, play_report.js:29, play_report.js:227, play_report.js:230, play_report.js:241
-- `bm_replay`: lab_results.js:351, lab_start.js:174, play_report.js:22, tt_layer.js:391
+- `bm_replay`: lab_results.js:351, lab_start.js:176, play_report.js:22, tt_layer.js:391
 - `bm_save`: lab_results.js:7, lab_results.js:16, tt_layer.js:437
 - `bm_try`: tt_layer.js:366, tt_layer.js:433, tt_layer.js:438
 - `combatlab.mekbay.id`: lab_log.js:96

@@ -75,7 +75,11 @@ pub fn hex_targets(b: &mut Battle, attacker: UnitId) -> Vec<TagHex> {
         if !(any || mined) || b.units.iter().any(|u| u.hex.as_deref() == Some(hex.as_str())) || !crate::hex_attack::in_forward_arc(b, attacker, &hex) {
             continue;
         }
-        let Ok(ctx) = crate::hex_attack::prepare(b, attacker, &hex, true) else { continue };
+        let Ok(mut ctx) = crate::hex_attack::prepare(b, attacker, &hex, true) else { continue };
+        // the hex attack step leaves TAG out (it has its own step): the TAG's number is asked for all the same
+        for &w in &live {
+            ctx.unavailable.remove(&w);
+        }
         if ctx.indirect {
             continue;
         }
