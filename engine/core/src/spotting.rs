@@ -54,6 +54,9 @@ pub struct HexSpot {
     pub spotter: UnitId,
     pub hex: String,
     pub fires: bool,
+    /// a TAG hit on a bare hex (tag.rs `designate_hex`; Daniel, 2026-12-07): spots the hex with no Spotter Attacking modifier and
+    /// designates it for homing rounds (p.190). Kept when the turn's spotting is declared, like a unit's TAG spot.
+    pub tag: bool,
 }
 
 /// The spotter an indirect attack uses and what it adds to the Target Number.
@@ -141,7 +144,7 @@ pub fn best_hex_spotter(b: &mut Battle, attacker: UnitId, hex: &str) -> Option<S
         }
         let Some((true, los_modifier)) = hex_sight(b, s.spotter, hex) else { continue };
         let amm = crate::combat::mode_to_amm(&b.units[s.spotter].move_mode);
-        let attacking = if s.fires && !console_spots_free(b, s.spotter) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
+        let attacking = if s.fires && !s.tag && !console_spots_free(b, s.spotter) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
         let extra = INDIRECT_MODIFIER + amm + attacking;
         if best.as_ref().is_none_or(|x| los_modifier + extra < x.los_modifier + x.extra) {
             let name = b.units[s.spotter].side_name.clone().unwrap_or_default();
@@ -184,7 +187,7 @@ pub fn own_attack_modifier(b: &Battle, u: UnitId) -> i64 {
     match spot_of(b, u) {
         Some(s) if attacking_penalty(b, s) => SPOTTER_ATTACKING_MODIFIER,
         // a hex spot carries the same +1 (p.70)
-        _ if hex_spot_of(b, u).is_some_and(|s| s.fires && !console_spots_free(b, u)) => SPOTTER_ATTACKING_MODIFIER,
+        _ if hex_spot_of(b, u).is_some_and(|s| s.fires && !s.tag && !console_spots_free(b, u)) => SPOTTER_ATTACKING_MODIFIER,
         _ => 0,
     }
 }
@@ -226,9 +229,9 @@ pub fn best_spotter(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<
 pub fn declare_spotting(b: &mut Battle, order: &[UnitId], bot: &mut dyn crate::attack_resolution::RangedBot) {
     let tagged: Vec<Spot> = b.spots.iter().filter(|s| s.tag).cloned().collect();
     b.spots = tagged;
-    b.hex_spots.clear();
+    b.hex_spots.retain(|s| s.tag);
     for &u in order {
-        if spot_of(b, u).is_some() || !can_spot(b, u) {
+        if spot_of(b, u).is_some() || hex_spot_of(b, u).is_some() || !can_spot(b, u) {
             continue;
         }
         let choice = match bot.choose_spot_aim(b, u) {
@@ -237,7 +240,7 @@ pub fn declare_spotting(b: &mut Battle, order: &[UnitId], bot: &mut dyn crate::a
                 let a_name = b.units[u].side_name.clone().unwrap_or_default();
                 if hex_sight(b, u, &hex).is_some_and(|x| x.0) {
                     b.log(format!("  [Spot] {} spots hex {} for indirect fire (p.70){}.", a_name, hex, if fires { "; it also fires (+1 to its own attacks and to the indirect fire it spots for)" } else { " and holds its own fire" }));
-                    b.hex_spots.push(HexSpot { spotter: u, hex, fires });
+                    b.hex_spots.push(HexSpot { spotter: u, hex, fires, tag: false });
                 } else {
                     b.log(format!("  [Spot] {} cannot see hex {} - no spot.", a_name, hex));
                 }
@@ -476,7 +479,7 @@ fn aim_json(b: &Battle, aim: &Aim) -> (serde_json::Value, String) {
 /// This turn's spots of `team`, each with what it adds to an indirect attack (for the page's markers).
 pub fn spots_json(b: &mut Battle, team: &str) -> serde_json::Value {
     let mut all: Vec<(UnitId, Aim, bool, bool)> = b.spots.iter().map(|s| (s.spotter, Aim::Unit(s.target), s.fires, s.tag)).collect();
-    all.extend(b.hex_spots.iter().map(|s| (s.spotter, Aim::Hex(s.hex.clone()), s.fires, false)));
+    all.extend(b.hex_spots.iter().map(|s| (s.spotter, Aim::Hex(s.hex.clone()), s.fires, s.tag)));
     let mut out = Vec::new();
     for (u, aim, fires, tag) in all {
         if b.units[u].team.as_deref() != Some(team) {
@@ -520,9 +523,9 @@ pub fn set_person_spot(b: &mut Battle, spotter: UnitId, aim: Option<Aim>, fires:
         return Err(format!("{} has fired this phase: a spotter that attacks takes +1 on its own attacks (p.70), so it spots before it fires", name));
     }
     let Some(aim) = aim else {
-        let had = b.spots.iter().any(|s| s.spotter == spotter && !s.tag) || hex_spot_of(b, spotter).is_some();
+        let had = b.spots.iter().any(|s| s.spotter == spotter && !s.tag) || b.hex_spots.iter().any(|s| s.spotter == spotter && !s.tag);
         b.spots.retain(|s| s.spotter != spotter || s.tag);
-        b.hex_spots.retain(|s| s.spotter != spotter);
+        b.hex_spots.retain(|s| s.spotter != spotter || s.tag);
         if had {
             b.log(format!("  [Spot] {} stops spotting.", name));
         }
@@ -557,7 +560,7 @@ pub fn set_person_spot(b: &mut Battle, spotter: UnitId, aim: Option<Aim>, fires:
             b.spots.push(Spot { spotter, target: t, fires, tag: false });
             b.ev("SPOT").unit(spotter).other(t).sub("declared").emit(b);
         }
-        Aim::Hex(hex) => b.hex_spots.push(HexSpot { spotter, hex, fires }),
+        Aim::Hex(hex) => b.hex_spots.push(HexSpot { spotter, hex, fires, tag: false }),
     }
     Ok(())
 }

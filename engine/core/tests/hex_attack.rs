@@ -172,7 +172,7 @@ fn a_spotted_hex_can_be_fired_at_indirectly() {
     // no spotter: no shot (unless the attacker carries a mortar)
     let alone = hex_attack::prepare(&mut b, a, &target, true);
     assert!(alone.is_err() || alone.as_ref().unwrap().spotter.is_none());
-    b.hex_spots = vec![btsim_core::spotting::HexSpot { spotter: s, hex: target.clone(), fires: true }];
+    b.hex_spots = vec![btsim_core::spotting::HexSpot { spotter: s, hex: target.clone(), fires: true, tag: false }];
     let ctx = hex_attack::prepare(&mut b, a, &target, true).expect("a spotted hex can be attacked indirectly");
     assert!(ctx.indirect && ctx.spotter == Some(s));
     // +1 indirect, +1 the spotter also fires (p.70); and the spotter's own attacks take +1

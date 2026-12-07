@@ -90,7 +90,7 @@ function strikeHtml() {
 // option 1: the context button of the moment (Stand up while a prone unit is asked; Spot in the fire phase), or nothing
 function ctxBtnHtml() {
   if (S.req && S.req.kind === "stand_up") return `<button class="more ctx${S.standOn ? " on" : ""}" data-act="standup">Stand up</button>`;
-  if (S.req && S.req.kind === "tag") { const c = tagCand(); if (c && c.tn_mech != null && c.tn_hex != null) return `<button class="more ctx on" data-act="tagaim" title="What the TAG designates: the 'Mech or its hex">${S.tag.aim === "hex" ? "Hex" : "Mech"}</button>`; }
+  // no Mech / Hex toggle in the TAG step (Daniel, 2026-12-07): it follows the shooting phase's tap cycle: first tap the unit, the next tap its hex
   // THE SPOT TOGGLE (Daniel, 2026-12-03): the unit firing now spots the target in view; again to stop. Only when a friend could use it
   if (S.req && S.req.kind === "target" && S.fire && (spotting(S.fire.unit, S.fire.tcur) || spotCount(S.fire.tcur))) {
     const on = spotting(S.fire.unit, S.fire.tcur);
@@ -103,6 +103,8 @@ function ctxBtnHtml() {
 function ctx3Html() {
   // in the Movement Phase it is NEXT UNIT (Daniel, 2026-12-05): the next of your units that still has to move; the camera goes to it
   if (S.req && S.req.kind === "move_order" && S.cands && S.cands.length > 1) return `<button class="more ctx" data-act="nextunit" title="Next unit that still has to move">Next unit</button>`;
+  // the TAG step has it too (Daniel, 2026-12-07): the next of the unit's TAG targets, nearest first
+  if (S.req && S.req.kind === "tag" && S.tag && S.req.candidates.length > 1) return `<button class="more ctx" data-act="tagnext" title="Next TAG target: nearest first">Next target</button>`;
   if (S.req && S.req.kind === "target" && S.fire && S.req.enemies.length > 1) return `<button class="more ctx" data-act="nexttarget" title="Next target: lowest base to-hit number first, then clockwise round the shooter">Next target</button>`;
   return `<button class="more ctx idle" disabled aria-hidden="true" tabindex="-1"></button>`;
 }
@@ -114,7 +116,7 @@ function commitState() {
   if (!r) return S.over ? { lab: "Battle over", col: "#8795a5", dis: true } : { lab: "Working", sub: "the engine", col: "#8795a5", dis: true };
   if (r.kind === "deploy") return S.dp && S.dp.hex ? { lab: "Place", sub: `${S.dp.hex} facing ${S.dp.facing}`, col: "#00e5ff" } : { lab: "Place", sub: "tap a green hex", col: "#8795a5", dis: true };
   if (k === "end") return { lab: "Continue", sub: "hold to commit", col: "#8795a5" };
-  if (r.kind === "tag") { const c = tagCand(), tn = tagTn(c); return c && tn != null ? { lab: "TAG!", sub: `${c.name} · ${S.tag.aim === "hex" ? "hex" : "'Mech"} ${tn}+`, col: "#e0503c" } : { lab: "Skip TAG", sub: "hold to commit", col: "#8795a5" }; }
+  if (r.kind === "tag") { const c = tagCand(), tn = tagTn(c), f = tagFree(); if (f) return { lab: "TAG!", sub: `hex ${f.hex} · ${f.tn}+`, col: "#e0503c" }; return c && tn != null ? { lab: "TAG!", sub: `${c.name} · ${S.tag.aim === "hex" ? "hex" : "'Mech"} ${tn}+`, col: "#e0503c" } : { lab: "Skip TAG", sub: "hold to commit", col: "#8795a5" }; }
   if (["boost", "jump_boost", "spot", "homing"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
   if (k === "fire") {
     if (!S.decl && !S.fire) return { lab: "Hold fire", sub: "hold to commit", col: "#8795a5" };
@@ -371,10 +373,10 @@ function attackBoxes() {
   // THE TAG STEP IS A TAG-ONLY WEAPONS PHASE (Daniel, 2026-12-06): the same grid as the Weapon Attack Phase; the TAG is the one live box (its number is the
   // selected target's), every other weapon is greyed; clicking the TAG box picks the nearest target, or puts the pick away
   if (k === "fire" && S.req && S.req.kind === "tag" && S.tag) {
-    const c = tagCand(), tn = tagTn(c), list = S.wlist[S.req.unit] || [], isTag = (w) => /TAG\s*$/i.test(w.name || "");
+    const c = tagCand(), f = tagFree(), tn = f ? f.tn : tagTn(c), list = S.wlist[S.req.unit] || [], isTag = (w) => /TAG\s*$/i.test(w.name || "");
     return list.map((w) => {
-      const live = isTag(w), st = !live ? "out" : c && tn != null ? "on" : "rdy";
-      return `<div class="wb ${st}" data-act="${live ? "tagwb" : "none"}" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${live ? (c ? " &middot; " + esc(c.name) + (S.tag.aim === "hex" ? "'s hex" : "") : " &middot; tap a target") : " &middot; not used in the TAG step"}">${esc(weaponLabel(w.name))}<span class="tn">${live ? tnText(tn) : "—"}</span></div>`;
+      const live = isTag(w), st = !live ? "out" : (c || f) && tn != null ? "on" : "rdy";
+      return `<div class="wb ${st}" data-act="${live ? "tagwb" : "none"}" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${live ? (f ? " &middot; hex " + esc(f.hex) : c ? " &middot; " + esc(c.name) + (S.tag.aim === "hex" ? "'s hex" : "") : " &middot; tap a target") : " &middot; not used in the TAG step"}">${esc(weaponLabel(w.name))}<span class="tn">${live ? tnText(tn) : "—"}</span></div>`;
     });
   }
   if (k === "fire" && S.decl && !(S.fire && S.fire.tcur == null)) return S.decl.rows.map((w) => {
@@ -482,7 +484,7 @@ function pageHtml(tab, ctx) {
     const v = S.mv, o = S.dest ? optNow() : null, os = S.dest ? destOpts() : [], modes = [...new Set(os.map((x) => x.mode))], acts = [];
     if (v && v.jump > 0 && !standing()) acts.push(`<button data-act="opt" data-k="jump" class="${jumpOn() ? "on" : ""}">Jump</button>`);
     for (const m of modes) acts.push(`<button data-act="opt" data-k="mode" data-m="${m}" class="${m === S.mode ? "on" : ""}">${m === "Stand Still" ? "Stand still" : m + " " + mvBudget(m)}</button>`);
-    if (S.req.kind === "movement" && v && !v.entry && v.walk > 0 && !standing() && !jumpOn()) acts.push(`<button data-act="opt" data-k="back" class="${S.backOn ? "on" : ""}">Back up</button>`);
+    if (v && !v.entry && v.walk > 0 && !standing() && !jumpOn()) acts.push(`<button data-act="opt" data-k="back" class="${S.backOn ? "on" : ""}">Back up</button>`);
     if (dropOk(o)) acts.push(`<button data-act="opt" data-k="drop" class="${S.drop ? "on" : ""}">Go prone at the end (+1 MP)</button>`);
     if (standing()) { acts.push(`<button data-act="standup" class="${S.standOn ? "on" : ""}">Stand up (needs ${S.req.tn}+)</button>`); if (S.req.careful && S.req.careful.available) acts.push(`<button data-act="opt" data-k="careful">Careful stand (needs ${S.req.careful.tn}+, the whole move)</button>`); }
     if (S.req.kind === "movement" && !v.entry) acts.push(`<button data-act="opt" data-k="eject">Eject...</button>`);

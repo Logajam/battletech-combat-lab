@@ -148,3 +148,21 @@ fn homing_may_go_to_a_hex_nobody_sees_and_a_standard_round_may_not() {
         assert!(btsim_core::hex_attack::weapon_tn(&mut b, &ctx, w, std).is_err(), "a standard round still needs a spotter");
     }
 }
+
+#[test]
+fn a_bare_hex_a_tag_designated_takes_five_area_damage_and_artillery_makes_a_hex_worth_a_tag() {
+    let (mut b, a, w, t) = arrow_battle(37);
+    let (from, at) = place(&mut b, a, t);
+    // Daniel, 2026-12-07: artillery on the team makes any hex worth a TAG
+    let team = b.units[a].team.clone();
+    assert!(btsim_core::tag::hex_use(&mut b, &team).0, "an Arrow IV on the team: any hex");
+    // a TAG hit on the hex the target stands in, with no unit "designated": the hex alone is the designation
+    let label = b.units[t].hex.clone().unwrap();
+    b.hex_spots.push(btsim_core::spotting::HexSpot { spotter: a, hex: label.clone(), fires: true, tag: true });
+    let cands = btsim_core::artillery::homing_candidates(&mut b, a, at);
+    assert_eq!(cands.len(), 1);
+    assert_eq!(cands[0].hex.as_deref(), Some(label.as_str()));
+    let before = hp(&b, t);
+    btsim_core::artillery::homing_payload(&mut b, a, w, at, from, 1, 1, &mut btsim_core::artillery::nearest_pick);
+    assert_eq!(before - hp(&b, t), 5.0);
+}

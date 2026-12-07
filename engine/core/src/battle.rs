@@ -145,6 +145,8 @@ pub struct Battle {
     pub hex_ignition: Vec<(String, i64, i64)>,
     /// spotting.rs: this turn's spots of a HEX for indirect fire (a person's; Core p.70)
     pub hex_spots: Vec<crate::spotting::HexSpot>,
+    /// a person's TAG at a bare hex, handed from the question to `tag::designation_units` (tag.rs)
+    pub tag_hex_pick: Option<String>,
     /// attack_resolution.rs: the units whose turn in this Ranged Attack Phase is over (fired or held fire); a person's spotting
     /// action (spotting.rs) reads it
     pub ranged_acted: Vec<UnitId>,
@@ -258,6 +260,7 @@ impl Battle {
             fires: IndexSet::default(),
             hex_ignition: Vec::new(),
             hex_spots: Vec::new(),
+            tag_hex_pick: None,
             ranged_acted: Vec::new(),
             fire_declared: Vec::new(),
             minefields: Vec::new(),
