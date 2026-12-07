@@ -93,10 +93,44 @@ const { chromium } = require('playwright');
     // every word typed must be in the name ("jav r": Javelins with an r in the name; Daniel, 2026-11-17)
     await p.fill("#ub-name", "jav r");
     await p.waitForTimeout(400);
-    const javr = await p.evaluate(() => [...document.querySelectorAll("#ub-list tbody tr")].map((tr) => tr.children[2].textContent));
+    const javr = await p.evaluate(() => [...document.querySelectorAll("#ub-list tbody tr")].map((tr) => tr.children[2].title));
     check("\"jav r\" lists only names with both words, and some", javr.length > 0 && javr.every((n) => /jav/i.test(n) && /r/i.test(n)), javr.slice(0, 4).join("; "));
     const jav = await p.evaluate(async () => (await LAB_WASM.api("list_units", {})).units.filter((u) => /jav/i.test(u.name) && /r/i.test(u.name)).length);
     check("\"jav r\" lists every such unit", javr.length === Math.min(jav, 400), `${javr.length} listed, ${jav} in the catalogue`);
+    // UNIT AND MODEL are two columns (Daniel, 2026-12-07), capped at the 95th percentile rounded up to 5 (15 and 20)
+    const cols = await p.evaluate(() => { const h = [...document.querySelectorAll("#ub-list thead th")].map((t) => t.textContent.trim()), tr = document.querySelector("#ub-list tbody tr"), a = tr.children[2].textContent, m = tr.children[3].textContent; return { h: h.slice(2, 5), joined: (a + " " + m).trim() === tr.children[2].title, cap: getComputedStyle(tr.children[2].firstChild).maxWidth }; });
+    check("the unit list has a Unit and a Model column, capped (15 and 20 characters)", cols.h[0] === "Unit" && cols.h[1] === "Model" && cols.joined && cols.cap !== "none", JSON.stringify(cols));
+    // ADVANCED SEARCH, weapons (Daniel, 2026-12-07): one "Arrow IV" in the list (the unit files also spell it "Arrow IV System"), no weapon twice, and
+    // a searched weapon narrows the list (typed, or picked from the list, which some phones report as "change")
+    await p.evaluate(() => openPicker(0)); await p.fill("#ub-name", ""); await p.click("#ub-adv-btn"); await p.click("#adv-add-weapon");
+    const wopts = await p.evaluate(() => [...document.querySelectorAll("#adv-wlist option")].map((o) => o.value));
+    check("the weapon list names no weapon twice and has one Arrow IV", new Set(wopts).size === wopts.length && wopts.filter((v) => /^arrow iv/i.test(v) && !/clan|\(/i.test(v)).length === 1, wopts.filter((v) => /^arrow iv/i.test(v)).join(" / "));
+    const all = await p.evaluate(() => document.getElementById("ub-count").textContent);
+    await p.fill('[data-w="0"]', "Arrow IV");
+    await p.waitForTimeout(400);
+    const one = await p.evaluate(() => document.getElementById("ub-count").textContent);
+    check("an Arrow IV search narrows the unit list", all !== one && /^\d+ units?/.test(one) && parseInt(one) > 0 && parseInt(one) < 400, `${all} -> ${one}`);
+    await p.fill('[data-w="0"]', "ER Large Laser"); await p.waitForTimeout(300);
+    await p.evaluate(() => { const i = document.querySelector('[data-w="0"]'); i.value = "Arrow IV System"; i.dispatchEvent(new Event("change", { bubbles: true })); });
+    await p.waitForTimeout(300);
+    check("a name picked from the list (a change event) filters too, and the old spelling still finds the Arrow IV", (await p.evaluate(() => document.getElementById("ub-count").textContent)) === one);
+    await p.click('[data-wd="0"]'); await p.evaluate(() => { document.getElementById("adv").hidden = true; });
+    // TOUCH (Daniel, 2026-12-07): a double tap on a unit adds it, a long press opens its sheet, and the rows are not draggable on a touch screen (a swipe must scroll)
+    await p.fill("#ub-name", "Atlas AS7"); await p.waitForTimeout(400);
+    const tg = await p.evaluate(async () => {
+      const tr = document.querySelector("#ub-list tbody tr"), r = tr.children[2].getBoundingClientRect(), x = r.left + 10, y = r.top + 5, n0 = lab.teams[lab.addTo].units.length;
+      const fire = (t) => tr.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerType: "touch", clientX: x, clientY: y, button: 0, isPrimary: true }));
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      for (let i = 0; i < 2; i++) { fire("pointerdown"); fire("pointerup"); await wait(100); }
+      await wait(300);
+      const added = lab.teams[lab.addTo].units.length - n0; let opened = null; const keep = window.openSheet; window.openSheet = (id) => { opened = id; };
+      fire("pointerdown"); await wait(900); fire("pointerup"); window.openSheet = keep;
+      return { added, opened: !!opened };
+    });
+    // the eye stays in view when the list is scrolled sideways (Daniel, 2026-12-07: it was off screen to the left)
+    const sideways = await p.evaluate(() => { document.getElementById("ub-name").value = ""; const L = document.getElementById("ub-lib"); L.style.width = "300px"; adv.weapons = [{ name: "Arrow IV", min: 1 }]; drawBrowser(); L.scrollLeft = 300; const e = document.querySelector("#ub-list [data-eye]").getBoundingClientRect(), l = L.getBoundingClientRect(), r = { sl: L.scrollLeft, in: e.left >= l.left && e.right <= l.right }; adv.weapons = []; L.style.width = ""; drawBrowser(); return r; });
+    check("the preview eye stays in view when the unit list is scrolled sideways", sideways.sl > 0 && sideways.in, JSON.stringify(sideways));
+    check("a double tap adds the unit and a long press opens its sheet", tg.added === 1 && tg.opened, JSON.stringify(tg));
     await p.fill("#ub-name", "Atlas AS7");
     await p.waitForTimeout(400);
     await p.locator("#ub-list tbody tr [data-eye]").nth(0).click();

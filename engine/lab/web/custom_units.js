@@ -363,8 +363,12 @@
     if (S.src === "library") return;
     const forces = S.src === "mekbay-forces", all = rowsOf();
     const words = el("ub-name").value.toLowerCase().split(/\s+/).filter(Boolean), cls = el("ub-class").value;
-    ["Type", "Name", forces ? "Units" : "Tons", "BV", forces ? "Saved" : "By"].forEach((t, i) => { el("cu-list").tHead.rows[0].cells[i].textContent = t; });
-    const hit = all.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!cls || forces || classOf(u.tons) === cls));
+    ["Type", "Name", forces ? "Units" : "Tons", "BV", forces ? "Saved" : "By"].forEach((t, i) => { el("cu-list").tHead.rows[0].cells[i + 1].textContent = t; });
+    el("cu-list").tHead.rows[0].cells[0].innerHTML = EYE;
+    // the ADVANCED SEARCH applies here too (Daniel, 2026-12-07: "the custom units just sit on top of the filtered list"): a Library row is tested as the unit it is,
+    // a linked unit with what the list knows of it (name, tons, BV); a filter on anything it has no data for turns it away
+    const advOk = (u) => forces || (typeof passes === "function" && passes(u.t === "lib" ? (lab.byId.get(u.id) || { ...u, ok: true }) : { ...u, ok: true }));
+    const hit = all.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!cls || forces || classOf(u.tons) === cls) && advOk(u));
     const shown = hit.slice(0, 200), body = el("cu-list").tBodies[0];
     const wrap = el("cu-wrap"), top = wrap.scrollTop;      // the list keeps its place when it is redrawn (a load's progress, a row picked)
     // the same rows as the last draw (a load's progress tick changes only the status line): leave the table alone, so it can be scrolled
@@ -375,11 +379,23 @@
     for (const u of shown) {
       const tr = document.createElement("tr");
       tr.className = S.sel.has(rowKey(u)) ? "picked" : "";
-      tr.innerHTML = `<td></td><td></td><td></td><td></td><td></td>`;
-      tr.cells[0].textContent = u.t === "force" ? "FORCE" : u.t === "im" ? "IM" : "BM";
-      tr.cells[1].textContent = u.name + (u.priv !== "public" ? ` (${u.priv.replace("_", "-")})` : "");
-      tr.cells[2].textContent = u.tons; tr.cells[3].textContent = u.bv == null ? "" : u.bv; tr.cells[4].textContent = u.canon ? "Official" : u.by;
+      tr.innerHTML = `<td class="eye"></td><td></td><td></td><td></td><td></td><td></td>`;
+      tr.cells[1].textContent = u.t === "force" ? "FORCE" : u.t === "im" ? "IM" : "BM";
+      { const nm = u.name + (u.priv !== "public" ? ` (${u.priv.replace("_", "-")})` : ""), sp = document.createElement("span"); sp.className = "nm"; sp.textContent = nm; tr.cells[2].title = nm; tr.cells[2].appendChild(sp); }
+      tr.cells[3].textContent = u.tons; tr.cells[4].textContent = u.bv == null ? "" : u.bv; tr.cells[5].textContent = u.canon ? "Official" : u.by;
+      // the same ways of working as the library list (Daniel, 2026-12-07): an eye previews the unit's sheet, a long press does too, a double click
+      // (a double tap on a touch screen) adds the unit
+      if (u.t !== "force") { tr.cells[0].innerHTML = `<span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span>`; tr.cells[0].firstChild.addEventListener("click", (e) => { e.stopPropagation(); previewRow(u); }); }
       tr.addEventListener("click", () => { const k = rowKey(u); S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k); draw(); drawAddTo(); });
+      let added = 0, tapAt = 0, tapX = 0, tapY = 0;
+      const addThis = () => { if (S.busy || Date.now() - added < 800) return; added = Date.now(); S.sel = new Set([rowKey(u)]); addSelected(); };
+      tr.addEventListener("dblclick", addThis);
+      tr.addEventListener("pointerup", (e) => {
+        if (e.pointerType === "mouse" || e.target.closest("[data-eye]")) return;
+        const now = Date.now(), near = Math.hypot(e.clientX - tapX, e.clientY - tapY) < 24;
+        if (now - tapAt < 400 && near) { tapAt = 0; addThis(); } else { tapAt = now; tapX = e.clientX; tapY = e.clientY; }
+      });
+      if (u.t !== "force") onLongPress(tr, () => previewRow(u), "Double-tap a unit to add it; press and hold to see its sheet.");
       body.appendChild(tr);
     }
     wrap.scrollTop = top;
@@ -420,6 +436,12 @@
       if (c.entry.bv != null && u.bv && Math.abs(c.entry.bv - u.bv) > Math.max(5, u.bv * 0.02)) notes.push(`${u.name}: Battle Value here is ${c.entry.bv}, Mordel.Net shows ${u.bv} (equipment or rules the engine reads differently)`);
     }
     return { added, notes };
+  }
+  // the sheet of a unit in this list: a Library row is a stock unit; a linked unit's file is fetched first
+  async function previewRow(u) {
+    if (u.t === "lib") { openSheet(u.id, null, null); return; }
+    note(`Fetching ${u.name}...`);
+    try { const text = u.text || await mordelFile(u, keyMo()); note(""); openSheet(u.name, null, null, text); } catch (e) { note(`${u.name}: ${e.message}`); }
   }
   async function addSelected() {
     const team = lab.teams[lab.addTo]; if (!team || S.busy) return;
@@ -486,7 +508,7 @@
     el("ub-source").addEventListener("blur", () => changed());       // a rebuild held back while the list was open
     el("ub-name").addEventListener("input", draw);
     el("ub-class").addEventListener("change", draw);
-    window.CU = { active: () => S.src !== "library", count: () => S.sel.size, addSelected, clear: () => { S.sel.clear(); draw(); } };
+    window.CU = { redraw: draw, active: () => S.src !== "library", count: () => S.sel.size, addSelected, clear: () => { S.sel.clear(); draw(); } };
     changed();
     // BOTH accounts load by themselves when the page opens, at most once a day each (the saved list is shown at once); not in the demo
     if (!window.LAB_DEMO) { loadMordel(false); loadMekbay(false); }

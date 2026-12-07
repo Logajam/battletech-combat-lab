@@ -72,6 +72,7 @@ function placePicker(ti) { const col = $("teams").children[ti]; const pk = $("pi
 function openPicker(ti) { selectTeam(ti); placePicker(ti); $("picker").hidden = false; updatePickerTitle(); const n = $("ub-name"); if (n && !narrow()) n.focus(); }
 function closePicker() { $("picker").hidden = true; }
 
+const COARSE = matchMedia("(pointer: coarse)").matches;   // a touch screen: rows are not draggable (a swipe must scroll the list, sideways too)
 // a long press (about 650 ms, like the Viewer's commit button) on anything: `fn` runs once; a click that follows it is swallowed
 const HOLD_MS = 650, HOLD_SLOP = 10;
 // While the finger stays down the thing tints (the cue that holding does something, the same fill idea as the commit button); a short
@@ -288,7 +289,7 @@ function colResize(table, kind) {
   const saved = (lab.layout.cols && lab.layout.cols[kind]) || {};
   const total = () => ths.reduce((n, th) => n + (parseFloat(th.style.width) || 0), 0);
   const fix = (widths) => { table.style.tableLayout = "fixed"; ths.forEach((th, i) => { th.style.width = `${widths[i]}px`; }); table.style.width = `${total()}px`; };
-  if (ths.some((th) => saved[th.dataset.ck])) fix(ths.map((th) => saved[th.dataset.ck] || (th.dataset.ck === "name" ? 170 : th.dataset.ck === "ico" ? 40 : 60)));
+  if (ths.some((th) => saved[th.dataset.ck])) fix(ths.map((th) => saved[th.dataset.ck] || (th.dataset.ck === "name" ? 170 : th.dataset.ck === "model" ? 110 : th.dataset.ck === "ico" ? 40 : 60)));
   ths.forEach((th, i) => {
     if (th.dataset.ck === "ico" || th.dataset.ck === "eye") return;
     const h = document.createElement("span"); h.className = "rz"; h.title = "Drag to resize the column; double-click to reset all widths";
@@ -366,6 +367,7 @@ function weaponLabel(id) {
   let s = id, clan = false;
   if (/^CL/.test(s)) { clan = true; s = s.slice(2); } else if (/^IS/.test(s)) s = s.slice(2);
   s = s.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2");
+  s = s.replace(/^Arrow IV System$/, "Arrow IV");   // the unit files spell it "ISArrowIVSystem" in some and "Arrow IV" in others: one name (Daniel, 2026-12-07)
   return clan ? `${s} (Clan)` : s;
 }
 // armor and structure types are spelled a few ways in the unit files ("Hardened(Clan)" and "Hardened (Clan)", "Endo-Steel" and "Endo Steel"):
@@ -399,7 +401,7 @@ function buildAdvanced() {
     </fieldset>
     <fieldset><legend>Weapons and equipment (all must be carried)</legend><div id="adv-weapons"></div>
       <button class="btn small" id="adv-add-weapon">Add a weapon</button>
-      <datalist id="adv-wlist">${wnames.map((n) => `<option value="${esc(weaponLabel(n))}">`).join("")}</datalist></fieldset>
+      <datalist id="adv-wlist">${[...new Set(wnames.map(weaponLabel))].map((l) => `<option value="${esc(l)}">`).join("")}</datalist></fieldset>
     <fieldset><legend>Who fielded it (MegaMek's availability data)</legend><div class="adv-grid">
       <label for="adv-faction">Faction <select id="adv-faction"><option value="">Any</option>${factions.map((f) => `<option value="${esc(f.key)}"${f.key === adv.faction ? " selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
       <label for="adv-fyear">In the year <input type="number" id="adv-fyear" min="2398" max="3200" value="${esc(adv.fyear)}" placeholder="any year"></label></div>
@@ -431,7 +433,8 @@ function buildAdvanced() {
 function drawAdvWeapons() {
   const box = $("adv-weapons");
   box.innerHTML = adv.weapons.map((w, i) => `<div class="wrow"><input type="text" list="adv-wlist" data-w="${i}" value="${esc(w.name)}" placeholder="weapon name, e.g. ER Large Laser" aria-label="Weapon"><span class="note">at least</span><input type="number" min="1" data-wn="${i}" value="${w.min}" aria-label="Count"><button class="btn small" data-wd="${i}" title="Remove">&times;</button></div>`).join("");
-  box.querySelectorAll("[data-w]").forEach((i) => i.addEventListener("input", () => { adv.weapons[+i.dataset.w].name = i.value; store(ADV_KEY, adv); advCount(); drawBrowser(); }));
+  // "input" for typing, "change" too: some phones fire only that one when a name is picked from the list
+  box.querySelectorAll("[data-w]").forEach((i) => ["input", "change"].forEach((ev) => i.addEventListener(ev, () => { adv.weapons[+i.dataset.w].name = i.value; store(ADV_KEY, adv); advCount(); drawBrowser(); })));
   box.querySelectorAll("[data-wn]").forEach((i) => i.addEventListener("input", () => { adv.weapons[+i.dataset.wn].min = Math.max(1, +i.value || 1); store(ADV_KEY, adv); drawBrowser(); }));
   box.querySelectorAll("[data-wd]").forEach((b) => b.addEventListener("click", () => { adv.weapons.splice(+b.dataset.wd, 1); drawAdvWeapons(); store(ADV_KEY, adv); advCount(); drawBrowser(); }));
 }
@@ -446,6 +449,8 @@ async function loadAvailability() {
   $("adv-avail-note").textContent = availability.eras.length ? "A year uses the nearest earlier era table; no year means any era. Only 'Mechs MegaMek has availability for can match." : "No availability data in this copy.";
 }
 
+// a searched weapon name as it is compared (a saved "Arrow IV System" still finds the Arrow IV)
+const wantOf = (n) => n.trim().toLowerCase().replace(/^arrow iv system$/, "arrow iv");
 // does a unit pass the advanced filters
 function passes(u) {
   if (adv.playable && !u.ok) return false;
@@ -461,7 +466,7 @@ function passes(u) {
   for (const k of ["config", "role", "rules"]) if (adv.sets[k].length && !adv.sets[k].includes(String(u[k]))) return false;
   for (const w of adv.weapons) {
     if (!w.name.trim()) continue;
-    const want = w.name.trim().toLowerCase();
+    const want = wantOf(w.name);
     const have = (u.weapons || []).filter((x) => weaponLabel(x[0]).toLowerCase().includes(want)).reduce((s, x) => s + x[1], 0);
     if (have < w.min) return false;
   }
@@ -514,10 +519,10 @@ const COLS = [
   { key: "structure", head: "Structure", on: () => !!adv.structure, show: (u) => u.structure || "" },
   { key: "book", head: "Book", on: () => !!adv.book, show: (u) => u.book || "" },
   { key: "weapons", head: "Weapons", title: "How many of each searched weapon the unit carries", on: () => adv.weapons.some((w) => w.name.trim()), sortable: false,
-    show: (u) => adv.weapons.filter((w) => w.name.trim()).map((w) => (u.weapons || []).filter((x) => weaponLabel(x[0]).toLowerCase().includes(w.name.trim().toLowerCase())).reduce((n, x) => n + x[1], 0)).join(" / ") },
+    show: (u) => adv.weapons.filter((w) => w.name.trim()).map((w) => (u.weapons || []).filter((x) => weaponLabel(x[0]).toLowerCase().includes(wantOf(w.name))).reduce((n, x) => n + x[1], 0)).join(" / ") },
 ];
 const EYE = '<svg class="eye" viewBox="0 0 20 12" width="16" height="10" aria-label="Preview"><path d="M1 6 C4 1.5 16 1.5 19 6 C16 10.5 4 10.5 1 6 Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="6" r="2.4" fill="currentColor"/></svg>';
-const STRING_SORTS = new Set(["name", "role", "config", "tech", "armor_type", "structure", "book"]);
+const STRING_SORTS = new Set(["name", "model", "role", "config", "tech", "armor_type", "structure", "book"]);
 
 function drawBrowser() {
   const words = $("ub-name").value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -525,25 +530,34 @@ function drawBrowser() {
   const list = lab.units.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!cls || (u.tons >= cls[0] && u.tons <= cls[1])) && passes(u));
   const cols = COLS.filter((c) => c.on());
   // a sort on a column that has gone away falls back to the name
-  if (browse.sort !== "name" && browse.sort !== "tons" && browse.sort !== "bv" && !cols.some((c) => (c.sort || c.key) === browse.sort)) { browse.sort = "name"; browse.dir = 1; }
+  if (browse.sort !== "name" && browse.sort !== "model" && browse.sort !== "tons" && browse.sort !== "bv" && !cols.some((c) => (c.sort || c.key) === browse.sort)) { browse.sort = "name"; browse.dir = 1; }
   const k = browse.sort, d = browse.dir;
   list.sort((a, b) => (STRING_SORTS.has(k) ? String(a[k] ?? "").localeCompare(String(b[k] ?? "")) || a.name.localeCompare(b.name) : ((a[k] ?? -1) - (b[k] ?? -1)) || a.name.localeCompare(b.name)) * d);
   browse.shown = list.slice(0, 400);
   $("ub-count").textContent = `${list.length} unit${list.length === 1 ? "" : "s"}${list.length > 400 ? " (first 400 shown: narrow the search)" : ""}`;
   const th = (key, head, cls, title) => `<th data-ck="${esc(key || head)}" ${key ? `data-sort="${key}" ` : ""}class="${cls || ""}"${title ? ` title="${esc(title)}"` : ""}>${head}</th>`;
-  $("ub-list").tHead.innerHTML = `<tr><th data-ck="ico"></th><th data-ck="eye" class="eyeh" title="Click an eye to open that unit's sheet; open several to compare them side by side">${EYE}</th>${th("name", "Unit")}${th("tons", "Tons", "num")}${th("bv", "BV", "num")}${cols.map((c) => th(c.sortable === false ? "" : (c.sort || c.key), c.head, c.num ? "num" : "", c.title)).join("")}</tr>`;
+  $("ub-list").tHead.innerHTML = `<tr><th data-ck="ico"></th><th data-ck="eye" class="eyeh" title="Click an eye to open that unit's sheet; open several to compare them side by side">${EYE}</th>${th("name", "Unit")}${th("model", "Model")}${th("tons", "Tons", "num")}${th("bv", "BV", "num")}${cols.map((c) => th(c.sortable === false ? "" : (c.sort || c.key), c.head, c.num ? "num" : "", c.title)).join("")}</tr>`;
   document.querySelectorAll("#ub-list th[data-sort]").forEach((h) => h.addEventListener("click", () => {
     browse.dir = browse.sort === h.dataset.sort ? -browse.dir : 1; browse.sort = h.dataset.sort; drawBrowser();
   }));
   const body = $("ub-list").tBodies[0];
   // the same rows again (a redraw for another reason): keep the list where the player scrolled it
   const sig = browse.shown.map((u) => u.id).join("|"), lib = $("ub-lib"), keep = sig === browse.sig ? lib.scrollTop : 0; browse.sig = sig;
-  body.innerHTML = browse.shown.map((u, i) => `<tr data-i="${i}" draggable="${u.ok}" class="${lab.picked.has(u.id) ? "on" : ""}${u.ok ? "" : " bad"}" title="${esc(u.ok ? "Drag onto a team" : u.why)}">
-      <td class="ico">${classIcon(u.tons)}</td><td class="eye"><span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span></td><td>${esc(u.name)}</td><td class="num">${u.tons ?? ""}</td><td class="num">${u.bv ?? ""}</td>${cols.map((c) => `<td${c.num ? ' class="num"' : ""}>${esc(String(c.show(u)))}</td>`).join("")}</tr>`).join("");
+  body.innerHTML = browse.shown.map((u, i) => `<tr data-i="${i}" draggable="${u.ok && !COARSE}" class="${lab.picked.has(u.id) ? "on" : ""}${u.ok ? "" : " bad"}" title="${esc(u.ok ? "Drag onto a team" : u.why)}">
+      <td class="ico">${classIcon(u.tons)}</td><td class="eye"><span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span></td><td title="${esc(u.name)}"><span class="nm">${esc(u.chassis ?? u.name)}</span></td><td><span class="nm">${esc(u.model ?? "")}</span></td><td class="num">${u.tons ?? ""}</td><td class="num">${u.bv ?? ""}</td>${cols.map((c) => `<td${c.num ? ' class="num"' : ""}>${esc(String(c.show(u)))}</td>`).join("")}</tr>`).join("");
   body.querySelectorAll("tr").forEach((tr) => {
     const u = browse.shown[+tr.dataset.i];
     tr.querySelector("[data-eye]").addEventListener("click", (e) => { e.stopPropagation(); openSheet(u.id, null, null); });
-    tr.addEventListener("dblclick", () => { if (u.ok) addUnits(lab.teams[lab.addTo], [u.id]); });
+    // a double click adds the unit; on a touch screen a double TAP does (a phone sends no dblclick), and a long press opens its sheet (Daniel, 2026-12-07)
+    const addOnce = () => { if (!u.ok || Date.now() - (tr._added || 0) < 600) return; tr._added = Date.now(); addUnits(lab.teams[lab.addTo], [u.id]); };
+    tr.addEventListener("dblclick", addOnce);
+    let tapAt = 0, tapX = 0, tapY = 0;
+    tr.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "mouse" || e.target.closest("[data-eye]")) return;
+      const now = Date.now(), near = Math.hypot(e.clientX - tapX, e.clientY - tapY) < 24;
+      if (now - tapAt < 400 && near) { tapAt = 0; addOnce(); } else { tapAt = now; tapX = e.clientX; tapY = e.clientY; }
+    });
+    onLongPress(tr, () => openSheet(u.id, null, null), "Double-tap a unit to add it; press and hold to see its sheet.");
     tr.addEventListener("click", (e) => {
       if (!u.ok) return;
       if (!(e.ctrlKey || e.metaKey || e.shiftKey)) { if (lab.picked.has(u.id) && lab.picked.size === 1) lab.picked.clear(); else { lab.picked.clear(); lab.picked.add(u.id); } }
@@ -557,8 +571,11 @@ function drawBrowser() {
     });
   });
   lib.scrollTop = keep;
+  if (!keep) lib.scrollLeft = 0;   // a new list starts at its left edge, where the eye is
+  { const ic = $("ub-list").tHead.rows[0].cells[0]; if (ic) lib.style.setProperty("--ub-icow", `${Math.round(ic.getBoundingClientRect().width)}px`); }
   document.querySelectorAll("#ub-list th[data-sort]").forEach((th) => { th.classList.toggle("sorted", th.dataset.sort === k); th.dataset.dir = String(d); });   // CSS draws the up / down triangle
   colResize($("ub-list"), "ub");
+  if (window.CU && CU.active()) CU.redraw();   // the account list answers to the same advanced search
 }
 
 function pickedChanged() {

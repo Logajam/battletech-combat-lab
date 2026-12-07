@@ -34,7 +34,7 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
             break;
         }
     }
-    let base = json!({"id": id, "name": name, "source": source, "tons": field("mass:").parse::<i64>().ok(), "tech": field("techbase:"), "era": field("era:").parse::<i64>().ok(),
+    let base = json!({"id": id, "name": name, "chassis": field("chassis:"), "model": field("model:"), "source": source, "tons": field("mass:").parse::<i64>().ok(), "tech": field("techbase:"), "era": field("era:").parse::<i64>().ok(),
         "config": field("config:"), "role": field("role:"), "rules": num("rules level:"), "book": field("source:"),
         "walk": num("walk mp:"), "jump": num("jump mp:"), "armor": armor, "sinks": sink_n, "sink_kind": sink_kind,
         "engine": field("engine:"), "armor_type": field("armor:"), "structure": field("structure:"),
