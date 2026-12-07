@@ -291,22 +291,33 @@ function foSelect(id) {
 S.tag = null;
 const tagCand = () => (S.req && S.req.kind === "tag" && S.tag ? S.req.candidates.find((c) => c.id === S.tag.sel) || null : null);
 const tagTn = (c) => (c ? (S.tag.aim === "hex" ? c.tn_hex : c.tn_mech) : null);
+// a BARE hex (Daniel, 2026-12-07: artillery, Thunder, cannons, or LRM 15/20 and mines on the team make an empty hex worth a TAG): the engine lists the hexes in `hexes`
+const tagFree = () => (S.req && S.req.kind === "tag" && S.tag && S.tag.free ? (S.req.hexes || []).find((h) => h.hex === S.tag.free) || null : null);
 function tagPick(id) {
   const c = S.req.candidates.find((x) => x.id === id); if (!c) return false;
-  if (S.tag.sel === id) { S.tag.sel = null; } else { S.tag.sel = id; if (tagTn(c) == null) S.tag.aim = S.tag.aim === "hex" ? "mech" : "hex"; }
+  if (S.tag.sel === id) { S.tag.free = null; S.tag.sel = null; } else { S.tag.free = null; S.tag.sel = id; if (tagTn(c) == null) S.tag.aim = S.tag.aim === "hex" ? "mech" : "hex"; }
   chrome(); redraw(); return true;
 }
 // A TAP ON THE MAP in the TAG step, as in the Weapon Attack Phase (Daniel, 2026-12-06: muscle memory): the first tap on a unit that can be designated
 // picks it ('Mech), the next tap on the same hex aims at the HEX (when the engine gives that a number), the next goes back to the 'Mech. Returns
 // false for a hex with no target in it (the tap is then the ordinary one).
 function tagTap(l) {
-  const c = S.req.candidates.find((x) => (unit(x.id) || {}).hex === l); if (!c) return false;
-  if (S.tag.sel !== c.id) { S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; toast(c.tn_hex != null && c.tn_mech != null ? `${c.name}: tap again to aim at its hex` : `${c.name}`); }
+  const c = S.req.candidates.find((x) => (unit(x.id) || {}).hex === l);
+  if (!c) {
+    const f = (S.req.hexes || []).find((h) => h.hex === l); if (!f) return false;
+    S.tag.sel = null; S.tag.free = S.tag.free === l ? null : l; toast(S.tag.free ? `TAG the hex ${l} (${f.tn}+)` : "TAG hex put away"); chrome(); redraw(); return true;
+  }
+  if (S.tag.sel !== c.id) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; toast(c.tn_hex != null && c.tn_mech != null ? `${c.name}: tap again to aim at its hex` : `${c.name}`); }
   else { const to = S.tag.aim === "hex" ? "mech" : "hex"; if ((to === "hex" ? c.tn_hex : c.tn_mech) != null) S.tag.aim = to; toast(S.tag.aim === "hex" ? `TAG the hex ${l}` : `TAG ${c.name}`); }
   chrome(); redraw(); return true;
 }
 // the TAG step's line: from the unit to the picked target (its hex when the hex is aimed at), with the range and the number on it
 function drawTagLine(layer, r) {
+  const f = tagFree(), u0 = unit(r.unit);
+  if (f && u0 && u0.hex) {
+    drawShotLine(layer, r.unit, "hex:" + f.hex, dist(u0.hex, f.hex));
+    const s = sc(f.hex), [x, y] = at(f.hex), g = el("g", { "pointer-events": "none" }, layer); el("rect", { x: x - 16 * s, y: y - 27 * s, width: 32 * s, height: 16 * s, rx: 8 * s, fill: "#000", stroke: "#e07468", "stroke-width": 1.2 * s }, g); const tx = el("text", { x, y: y - 15 * s, "text-anchor": "middle", "font-size": 11 * s, "font-weight": 700, fill: "#fff" }, g); tx.textContent = f.tn + "+"; return;
+  }
   const c = tagCand(), tn = tagTn(c), u = unit(r.unit), t = c && unit(c.id); if (!c || !u || !u.hex || !t || !t.hex) return;
   drawShotLine(layer, r.unit, S.tag.aim === "hex" ? "hex:" + t.hex : c.id, c.distance);
   if (tn != null) { const s = sc(t.hex), [x, y] = at(t.hex), g = el("g", { "pointer-events": "none" }, layer); el("rect", { x: x - 16 * s, y: y - 27 * s, width: 32 * s, height: 16 * s, rx: 8 * s, fill: "#000", stroke: "#e07468", "stroke-width": 1.2 * s }, g); const tx = el("text", { x, y: y - 15 * s, "text-anchor": "middle", "font-size": 11 * s, "font-weight": 700, fill: "#fff" }, g); tx.textContent = tn + "+"; }
@@ -315,10 +326,10 @@ function drawTagLine(layer, r) {
 // homing Arrow IV rounds has committed its fire plan, each round that finds more than one TAG-designated target in reach asks which one it is
 // assigned to: one question per round, in the hazard pop-up's place (the question box above Commit). One target, or none, is not asked.
 HANDLERS.homing = (r) => {
-  const rows = r.candidates.map((c) => `<button data-act="homing" data-t="${c.id}">${c.aim === "hex" ? `Hex ${esc(c.hex || "")}` : esc(c.name)} &middot; ${c.distance} hex${c.distance === 1 ? "" : "es"} away</button>`).join("");
+  const rows = r.candidates.map((c) => `<button data-act="homing" data-t="${c.id}"${c.bare ? ` data-h="${esc(c.hex)}"` : ""}>${c.aim === "hex" ? `Hex ${esc(c.hex || "")}` : esc(c.name)} &middot; ${c.distance} hex${c.distance === 1 ? "" : "es"} away</button>`).join("");
   const left = r.of - r.number + 1;
   ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: homing round${r.of > 1 ? ` ${r.number} of ${r.of}` : ""}</h3>${errLine(r)}<div class="msg">${esc(r.weapon)}: which TAG-designated target does this round go to (Core p.190)?${r.of > 1 ? ` ${left} round${left === 1 ? "" : "s"} still to assign.` : ""}</div><div class="col">${rows}</div></div>`);
-  look(r.candidates.map((c) => (unit(c.id) || {}).hex).filter(Boolean), 3);
+  look(r.candidates.map((c) => c.bare ? c.hex : (unit(c.id) || {}).hex).filter(Boolean), 3);
 };
 HANDLERS.tag = (r) => {
   const first = r.candidates[0]; S.tag = { sel: first ? first.id : null, aim: first && first.tn_mech != null ? "mech" : "hex" };
@@ -474,7 +485,14 @@ async function pickDest(h) {
     redraw(); loadPath(); return;
   }
   if (S.way.length && S.way[S.way.length - 1] === h && !S.backOn) return;
-  await setWay([...S.way, h]);
+  // a hex the route finder lights because the unit can BACK into it, tapped with Back up off (Daniel, 2026-12-07: "it shows hexes reachable using
+  // backwards movement, but won't let you actually get to them"): the plan is tried forward first; if that finds no way there, Back up is switched on and it is tried again
+  const keep = { way: S.way, backs: S.backs, dest: S.dest, path: S.path, wrIdx: S.wrIdx, mode: S.mode, facing: S.facing }, undo = () => Object.assign(S, { way: keep.way, backs: keep.backs, dest: keep.dest, path: keep.path, wrIdx: keep.wrIdx, mode: keep.mode, facing: keep.facing });
+  if (await setWay([...S.way, h])) return;
+  if (S.backOn || !S.mv || S.mv.entry || !(S.mv.walk > 0) || standing() || jumpOn()) return;
+  undo(); S.backOn = true;
+  if (await setWay([...S.way, h])) { toast("Backing up to that hex (Back up is on)"); chrome(); return; }
+  undo(); S.backOn = false; redraw();
 }
 // the facing a move ends in unless the player turns it: the one the walk itself arrives in (the cheapest, no extra turn), not the facing the
 // unit started with (Daniel, 2026-11-27). A facing the player chose by hand (S.facingHand) is kept while it is still possible there.

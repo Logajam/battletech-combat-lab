@@ -1801,10 +1801,21 @@ impl Controller for Screen {
 
     fn tag(&mut self, b: &mut Battle, attacker: UnitId, cands: &[crate::tag::TagCandidate]) -> Option<(UnitId, &'static str)> {
         let list: Vec<Value> = cands.iter().map(|c| json!({"id": c.target, "name": name(b, c.target), "tn_mech": c.tn_mech, "tn_hex": c.tn_hex, "distance": crate::forces::distance(b, attacker, c.target)})).collect();
-        let req = json!({"kind": "tag", "unit": attacker, "name": name(b, attacker), "candidates": list});
+        // bare hexes the team's artillery, Thunder ammunition, cannons or LRM 15/20s (mines) could use (tag.rs `hex_use`)
+        let ground = crate::tag::hex_targets(b, attacker);
+        let hexes: Vec<Value> = ground.iter().map(|h| json!({"hex": h.hex, "tn": h.tn, "weapon": b.units[attacker].items[h.weapon].name})).collect();
+        let req = json!({"kind": "tag", "unit": attacker, "name": name(b, attacker), "candidates": list, "hexes": hexes});
         let cs: Vec<(UnitId, bool, bool)> = cands.iter().map(|c| (c.target, c.tn_mech.is_some(), c.tn_hex.is_some())).collect();
-        self.ask(b, req, |_, _| None, |_, a| match a["target"].as_u64() {
-            None => Ok(None),
+        let labels: Vec<String> = ground.into_iter().map(|h| h.hex).collect();
+        self.ask(b, req, |_, _| None, |b, a| match a["target"].as_u64() {
+            None => match a["hex"].as_str() {
+                Some(h) if labels.iter().any(|l| l == h) => {
+                    b.tag_hex_pick = Some(h.to_string());
+                    Ok(None)
+                }
+                Some(_) => Err("TAG cannot designate that hex".to_string()),
+                None => Ok(None),
+            },
             Some(t) => {
                 let aim = if a["aim"].as_str() == Some("hex") { "hex" } else { "mech" };
                 match cs.iter().find(|c| c.0 == t as usize) {
@@ -1820,11 +1831,14 @@ impl Controller for Screen {
     fn homing_target(&mut self, b: &mut Battle, attacker: UnitId, weapon: usize, cands: &[crate::artillery::HomingCand], number: usize, of: usize) -> usize {
         let list: Vec<Value> = cands
             .iter()
-            .map(|c| json!({"id": c.target, "name": name(b, c.target), "aim": c.aim, "hex": b.units[c.target].hex, "distance": c.distance}))
+            .map(|c| match &c.hex {
+                Some(h) => json!({"id": c.target, "name": format!("hex {}", h), "aim": c.aim, "hex": h, "distance": c.distance, "bare": true}),
+                None => json!({"id": c.target, "name": name(b, c.target), "aim": c.aim, "hex": b.units[c.target].hex, "distance": c.distance}),
+            })
             .collect();
         let req = json!({"kind": "homing", "unit": attacker, "name": name(b, attacker), "weapon": b.units[attacker].items[weapon].name, "number": number, "of": of, "candidates": list});
-        let ids: Vec<usize> = cands.iter().map(|c| c.target).collect();
-        self.ask(b, req, |_, _| None, |_, a| match a["target"].as_u64().and_then(|t| ids.iter().position(|&i| i == t as usize)) {
+        let ids: Vec<(usize, Option<String>)> = cands.iter().map(|c| (c.target, c.hex.clone())).collect();
+        self.ask(b, req, |_, _| None, |_, a| match a["target"].as_u64().and_then(|t| ids.iter().position(|i| i.0 == t as usize && i.1.as_deref() == a["hex"].as_str())) {
             Some(k) => Ok(k),
             None => Err("pick one of the listed targets".to_string()),
         })

@@ -139,6 +139,10 @@ impl BotSet for GladiatorBots {
     }
 
     fn choose_tag(&mut self, b: &mut Battle, attacker: UnitId, cands: &[crate::tag::TagCandidate]) -> Option<Option<(UnitId, &'static str)>> {
+        // nothing a unit could TAG (the engine offers a bare hex too, for a person): the stubs decide as before
+        if cands.is_empty() {
+            return None;
+        }
         // BTTT has a TAG phase of its own: TAG weapons only, the best enemy by its value (bttt.rs); every other bot: the engine's stub
         if b.units[attacker].bot == "bttt" {
             return crate::bttt::choose_tag(b, attacker, cands);

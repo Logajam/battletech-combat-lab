@@ -25,6 +25,86 @@ pub fn uses_designation(b: &mut Battle, u: UnitId) -> bool {
     false
 }
 
+/// WHEN A BARE HEX IS WORTH A TAG (Daniel, 2026-12-07: "artillery of any type would require TAG to go through its phase; a hex with mines in it if there
+/// are LRM-15s or 20s on your team, any flavor; any hex if Thunder ammo is available somewhere on your team; any form of artillery cannons"): returns
+/// (any hex will do, a mined hex will do). A TAG hit spots the hex for indirect fire (p.70) and designates it for homing rounds (p.190); a mine
+/// clearing shot (p.268 of the Battlefield Support rules: a Type M attack worth 15+ damage, declared at the hex) is fired at a hex like any other.
+pub fn hex_use(b: &mut Battle, team: &Option<String>) -> (bool, bool) {
+    let (mut any, mut mines) = (false, false);
+    for f in 0..b.units.len() {
+        if &b.units[f].team != team || b.units[f].hex.is_none() || b.is_destroyed(f) {
+            continue;
+        }
+        for w in get_weapons(&b.units[f]) {
+            if is_arrow(b, f, w) || crate::weapon_profiles::is_art_cannon(b, f, w) || bin_kinds(&b.units[f], w).iter().any(|(k, _)| k == "thunder") {
+                any = true;
+            }
+            if canonical_name(b, f, w).contains("LRM") && b.units[f].items[w].rack_size.unwrap_or(0) >= 15 {
+                mines = true;
+            }
+        }
+    }
+    (any, mines)
+}
+
+/// A bare hex a unit could designate with TAG, and the number it needs.
+#[derive(Clone, Debug)]
+pub struct TagHex {
+    pub hex: String,
+    pub tn: i64,
+    pub weapon: usize,
+}
+
+/// The empty hexes `attacker` could TAG now (see `hex_use`): in line of sight and in its forward arc, in range of a working TAG, with no unit
+/// standing in them (a unit's hex is the unit's own "hex" aim). A mined hex counts only through the LRM-15/20 rule.
+pub fn hex_targets(b: &mut Battle, attacker: UnitId) -> Vec<TagHex> {
+    if !can_designate(b, attacker) {
+        return Vec::new();
+    }
+    let team = b.units[attacker].team.clone();
+    let (any, mines) = hex_use(b, &team);
+    if !any && !mines {
+        return Vec::new();
+    }
+    let live = tags(b, attacker);
+    let mut labels: Vec<String> = b.board.hexes.keys().cloned().collect();
+    labels.sort();
+    let mut out = Vec::new();
+    for hex in labels {
+        let mined = b.minefields.iter().any(|m| m.hex == hex);
+        if !(any || mined) || b.units.iter().any(|u| u.hex.as_deref() == Some(hex.as_str())) || !crate::hex_attack::in_forward_arc(b, attacker, &hex) {
+            continue;
+        }
+        let Ok(ctx) = crate::hex_attack::prepare(b, attacker, &hex, true) else { continue };
+        if ctx.indirect {
+            continue;
+        }
+        let round = crate::hex_attack::HexRound { munition: "standard".into(), kind: String::new(), plan: crate::fire_modes::ShotPlan::with_kind("") };
+        let best = live.iter().filter_map(|&w| crate::hex_attack::weapon_tn(b, &ctx, w, &round).ok().map(|tn| (tn, w))).min();
+        if let Some((tn, weapon)) = best {
+            out.push(TagHex { hex, tn, weapon });
+        }
+    }
+    out
+}
+
+/// A person's TAG at a bare hex: the roll, and on a hit the hex is spotted and designated for this turn (one target a turn: a hit here replaces the
+/// attacker's other TAG spot, p.200).
+pub fn designate_hex(b: &mut Battle, attacker: UnitId, hex: &str) {
+    let Some(h) = hex_targets(b, attacker).into_iter().find(|h| h.hex == hex) else { return };
+    let a_name = b.units[attacker].side_name.clone().unwrap_or_default();
+    let roll = b.roll_2d6();
+    let wn = b.units[attacker].items[h.weapon].name.clone();
+    b.log(format!("  [TAG] {}'s {} -> hex {}: needs {}, rolled {} -> {}", a_name, wn, hex, h.tn, roll, if roll >= h.tn { "DESIGNATED for this turn (p.200)" } else { "miss" }));
+    if roll >= h.tn {
+        b.spots.retain(|s| s.spotter != attacker);
+        b.hex_spots.retain(|s| s.spotter != attacker);
+        b.hex_spots.push(crate::spotting::HexSpot { spotter: attacker, hex: hex.to_string(), fires: true, tag: true });
+        b.ev("SPOT").unit(attacker).sub("tag_hex").what(hex).emit(b);
+    }
+    b.ev("TAG_DESIGNATE").unit(attacker).sub("ground").what(&wn).tn(h.tn).roll(roll).ok(roll >= h.tn).emit(b);
+}
+
 /// An enemy a unit could designate with TAG and the to-hit number for the 'Mech and for its hex (None: not possible).
 #[derive(Clone, Debug)]
 pub struct TagCandidate {
@@ -69,15 +149,21 @@ pub fn designation_units(b: &mut Battle, order: &[UnitId], target_of: &mut dyn F
     for &m in order {
         b.units[m].tag_designated = None;
     }
+    b.hex_spots.clear();
 
     // a new turn's spots start here: TAG hits below are the first (spotting.rs; p.70)
     b.spots.clear();
     for &attacker in order {
         let cands = candidates(b, attacker);
-        if !cands.is_empty() {
+        // a bare hex is on offer too (hex_use); only a person's choice can take it, a bot's answer is None for it (gladiator_bots.rs) and goes on below
+        let ground = hex_targets(b, attacker);
+        if !cands.is_empty() || !ground.is_empty() {
+            b.tag_hex_pick = None;
             if let Some(choice) = chosen(b, attacker, &cands) {
                 if let Some((target, aim)) = choice {
                     designate_with(b, attacker, target, aim);
+                } else if let Some(hex) = b.tag_hex_pick.take() {
+                    designate_hex(b, attacker, &hex);
                 }
                 continue;
             }

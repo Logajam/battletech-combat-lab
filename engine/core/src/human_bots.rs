@@ -454,7 +454,7 @@ impl<C: Controller> BotSet for HumanBots<C> {
             return None;
         }
         // TAG is offered only when it could help the team (Daniel, 2026-12-03); otherwise the person's unit simply does not designate
-        if !crate::spotting::tag_helps_team(b, attacker) {
+        if !crate::spotting::tag_helps_team(b, attacker) && crate::tag::hex_targets(b, attacker).is_empty() {
             return Some(None);
         }
         let r = self.ctl.tag(b, attacker, cands);

@@ -155,9 +155,9 @@ function act(t, kind, info = {}) {
     case "jump-boost": send({ use: d.v === "1" }); return;
     case "spot": ask(""); spotToggle(d.t == null || d.t === "" ? null : isHexKey(d.t) ? d.t : +d.t); return;
     case "spot-ok": ask(""); return;
-    case "homing": ask(""); send({ target: +d.t }); return;
-    case "tagwb": { if (!S.tag) return; if (S.tag.sel != null) S.tag.sel = null; else { const c = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99))[0]; if (c) { S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; } } chrome(); redraw(); return; }
-    case "tagaim": { const c = tagCand(); if (c) { const to = S.tag.aim === "hex" ? "mech" : "hex"; if ((to === "hex" ? c.tn_hex : c.tn_mech) != null) { S.tag.aim = to; chrome(); redraw(); } } return; }
+    case "homing": ask(""); send(d.h ? { target: +d.t, hex: d.h } : { target: +d.t }); return;
+    case "tagwb": { if (!S.tag) return; if (S.tag.sel != null || S.tag.free) { S.tag.free = null; S.tag.sel = null; } else { const c = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99))[0]; if (c) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; } } chrome(); redraw(); return; }
+    case "tagnext": { if (!S.tag) return; const o = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99)), i = o.findIndex((c) => c.id === S.tag.sel), c = o[(i + 1) % o.length]; if (c) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; toast(c.name); look([(unit(c.id) || {}).hex].filter(Boolean), 3); chrome(); redraw(); } return; }
     case "tag": send(d.id === "" ? { target: null } : { target: +d.id, aim: d.aim }); return;
     case "eject-go": $("card").style.display = "none"; if (S.req && S.req.kind === "movement") send({ eject: true }); return;
     case "end-go": send({}); return;
@@ -292,7 +292,7 @@ function optAct(d) {
 function warnText() { const k = phaseKey(); if (k === "fire") return `the plan ends the turn at heat ${fireHeatParts().end}, above the limit ${heatLimit(activeUnit())}`; if (S.attackSel) return "a charge or death from above cannot be taken back"; const o = S.dest ? optNow() : null; return [standing() && S.standOn ? `standing needs ${S.req.tn}+` : "", ...(o ? hazardList(o) : []), ...(o && (o.boost || 0) > 0 ? ["needs MASC / supercharger"] : [])].filter(Boolean).join("; "); }
 async function commitNow() {
   const r = S.req; if (!r) return; const k = phaseKey();
-  if (r.kind === "tag") { const c = tagCand(); send(c && tagTn(c) != null ? { target: c.id, aim: S.tag.aim } : { target: null }); return; }
+  if (r.kind === "tag") { const c = tagCand(), f = tagFree(); send(f ? { hex: f.hex } : c && tagTn(c) != null ? { target: c.id, aim: S.tag.aim } : { target: null }); return; }
   if (r.kind === "deploy") { if (S.dp && S.dp.hex) send({ hex: S.dp.hex, facing: S.dp.facing }); return; }
   if (k === "end") { send({}); return; }
   if (k === "fire") { if (S.fire) { if (S.fire.assign.size) fireGo(); else send({ target: null }); return; } if (S.decl) { if (S.decl.sel.size) send({ weapons: [...S.decl.sel], charge: [...S.decl.charge], aim: { ...S.decl.aim }, ...(UI.twist != null ? { twist: UI.twist } : {}) }); else send({ weapons: [] }); } return; }

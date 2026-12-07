@@ -166,6 +166,8 @@ pub struct HomingCand {
     pub aim: String,
     /// hexes from the hex the round was sent to
     pub distance: i64,
+    /// a BARE hex a TAG designated (Daniel, 2026-12-07; `target` is then the unit that TAGged it): the hex's label
+    pub hex: Option<String>,
 }
 
 /// Who picks the target of one homing round: (battle, the unit that fired it, the weapon, the targets, which round this is, how many
@@ -188,11 +190,23 @@ pub fn homing_candidates(b: &mut Battle, attacker: UnitId, impact: (i64, i64)) -
         if let Some(xy) = hex_xy(b, sp.target) {
             let d = hex_distance(impact, xy);
             if d <= HOMING_SEARCH && !found.iter().any(|f| f.target == sp.target) {
-                found.push(HomingCand { target: sp.target, aim: b.units[sp.target].tag_designated.clone().unwrap_or_default(), distance: d });
+                found.push(HomingCand { target: sp.target, aim: b.units[sp.target].tag_designated.clone().unwrap_or_default(), distance: d, hex: None });
             }
         }
     }
-    found.sort_by_key(|c| (c.distance, c.target));
+    // a bare hex a friendly TAG designated this turn (tag.rs `designate_hex`)
+    for hs in b.hex_spots.clone() {
+        if !hs.tag || b.units[hs.spotter].team != team || b.is_destroyed(hs.spotter) {
+            continue;
+        }
+        if let Ok(xy) = hex_geometry::parse_hex_label(&hs.hex) {
+            let d = hex_distance(impact, xy);
+            if d <= HOMING_SEARCH && !found.iter().any(|f| f.hex.as_deref() == Some(hs.hex.as_str())) {
+                found.push(HomingCand { target: hs.spotter, aim: "hex".to_string(), distance: d, hex: Some(hs.hex.clone()) });
+            }
+        }
+    }
+    found.sort_by_key(|c| (c.distance, c.target, c.hex.clone()));
     found
 }
 
@@ -211,7 +225,10 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
     }
     let k = if cands.len() == 1 { 0 } else { pick(b, attacker, weapon, &cands, number, of).min(cands.len() - 1) };
     let (t, aim) = (cands[k].target, cands[k].aim.clone());
-    let (t_name, t_xy) = (b.units[t].side_name.clone().unwrap_or_default(), hex_xy(b, t).unwrap());
+    let (t_name, t_xy) = match &cands[k].hex {
+        Some(h) => (format!("hex {}", h), hex_geometry::parse_hex_label(h).unwrap()),
+        None => (b.units[t].side_name.clone().unwrap_or_default(), hex_xy(b, t).unwrap()),
+    };
     if cands.len() > 1 {
         b.log(format!("    {}'s homing round is assigned to {} (of {} TAG-designated targets in reach).", wname, t_name, cands.len()));
     }

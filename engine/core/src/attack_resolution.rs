@@ -1992,7 +1992,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
             for s in b.spots.iter_mut().filter(|s| s.spotter == attacker && !s.tag) {
                 s.fires = false;
             }
-            for s in b.hex_spots.iter_mut().filter(|s| s.spotter == attacker) {
+            for s in b.hex_spots.iter_mut().filter(|s| s.spotter == attacker && !s.tag) {
                 s.fires = false;
             }
         }
