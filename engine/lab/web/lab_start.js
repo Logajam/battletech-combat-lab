@@ -35,6 +35,8 @@ async function start() {
   } else {
     // ALPHA: unfinished software (Daniel, 2026-11-14: "the program should probably be considered as Alpha status")
     $("mode").textContent = "ALPHA";
+    // "LAST UPDATED" beside the status (Daniel, 2026-12-07, P25): build.json is written by tools/build_web_lab.py; the desktop Lab has none and shows only ALPHA
+    fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.updated) { $("mode").textContent = `ALPHA \u00b7 LAST UPDATED ${j.updated}`; $("mode").title = `build ${j.build}`; } }).catch(() => {});
     if ($("banner").hidden) {
       $("banner").hidden = false;
       $("banner").innerHTML = `<span><b>Alpha:</b> unfinished, expect bugs.</span><button class="btn small" id="banner-x">Hide</button>`;

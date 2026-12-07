@@ -162,6 +162,13 @@ def main():
     for n in ("wasmio.js", "engine.js", "worker.js", "playworker.js", "coi.js", "coi-sw.js"):
         shutil.copy(os.path.join(engine, "wasm", "web", n), os.path.join(out, n))
     shutil.copy(wasm, os.path.join(out, "combatlab.wasm"))
+    # "Last updated" in the title bar (Daniel, 2026-12-07, P25): the date of the code's last commit and its short name; the page reads it (lab_start.js)
+    try:
+        updated = subprocess.check_output(["git", "log", "-1", "--format=%cs"], cwd=ROOT, text=True).strip()
+        sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
+    except Exception:
+        updated, sha = "", "unknown"
+    open(os.path.join(out, "build.json"), "w").write(json.dumps({"updated": updated, "build": sha}))
     # the page loads the glue before lab.js
     html = open(os.path.join(out, "index.html"), encoding="utf-8").read()
     # coi.js first: it makes the page cross-origin isolated (a service worker adds the headers), which BattleROM's play worker

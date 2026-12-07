@@ -166,3 +166,21 @@ fn a_bare_hex_a_tag_designated_takes_five_area_damage_and_artillery_makes_a_hex_
     btsim_core::artillery::homing_payload(&mut b, a, w, at, from, 1, 1, &mut btsim_core::artillery::nearest_pick);
     assert_eq!(before - hp(&b, t), 5.0);
 }
+
+#[test]
+fn a_tag_unit_on_an_artillery_team_has_bare_hexes_to_designate() {
+    let (mut b, a, _w, t) = arrow_battle(38);
+    place(&mut b, a, t);
+    // the Arrow IV unit's team gets a TAG carrier: any unit with a TAG, else skip
+    let tagger = (0..b.units.len()).find(|&u| !btsim_core::tag::tags(&mut b, u).is_empty());
+    let Some(u) = tagger else { return };
+    let mut keys: Vec<String> = b.board.hexes.keys().cloned().collect();
+    keys.sort();
+    b.units[u].hex = Some(keys[keys.len() / 3].clone());
+    let n = btsim_core::tag::hex_targets(&mut b, u).len();
+    assert!(n > 0, "a TAG carrier whose team has artillery should find hexes in range (found {})", n);
+    // the roll itself: a hit spots and designates the hex (tag.rs `designate_hex`), a miss leaves nothing
+    let hex = btsim_core::tag::hex_targets(&mut b, u)[0].hex.clone();
+    btsim_core::tag::designate_hex(&mut b, u, &hex);
+    assert!(b.log.lines.iter().any(|l| l.contains("[TAG]") && l.contains(&hex)), "the TAG roll is logged");
+}
