@@ -174,7 +174,7 @@ h2 { font-size: 14px; margin: 0 0 8px; }
 .dialog-body .filters { margin: 0; }
 .pair { display: flex; gap: 4px; }
 .pair input[type=number] { width: 64px; }
-.ub-list { flex: 1; min-height: 80px; max-height: none; }
+.ub-list { flex: 1; min-height: 80px; max-height: none; overflow-x: auto; overflow-y: auto; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
 /* the docked Unit Browser's size grip (bottom-right) and draggable side edges: lab.js wireBrowserSize */
 .win.browser { position: relative; }
 .browser-grip { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; z-index: 2;
@@ -610,3 +610,19 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
 .online-roster { flex: 1 1 100%; display: flex; flex-direction: column; gap: 2px; }
 .online-roster:empty { display: none; }
 .roster-row.lost { color: var(--bad, #a33); }
+
+/* the picker's icon and eye (preview) columns stay in view when the list is scrolled sideways (Daniel, 2026-12-07: the preview button was off screen to the left) */
+#ub-list td.ico, #ub-list th[data-ck="ico"] { position: sticky; left: 0; z-index: 1; background: var(--field); }
+#ub-list td.eye, #ub-list th.eyeh { position: sticky; left: var(--ub-icow, 44px); z-index: 1; background: var(--field); }
+#ub-list th[data-ck="ico"], #ub-list th.eyeh { background: var(--face); z-index: 3; }
+#ub-list tbody tr.on td.ico, #ub-list tbody tr.on td.eye { background: var(--select); }
+#cu-list td.eye, #cu-list th.eyeh { position: sticky; left: 0; z-index: 1; width: 26px; text-align: center; padding: 0; background: var(--field); }
+#cu-list th.eyeh { background: var(--face); z-index: 3; }
+#cu-list tbody tr.picked td.eye { background: var(--select); }
+
+/* unit and model in their own columns, each capped at 30 characters; the table no longer stretches to fill the list (Daniel, 2026-12-07) */
+#ub-list .nm, #cu-list .nm { display: inline-block; max-width: 30ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+#ub-list, #cu-list { width: max-content; min-width: 0; }
+/* the caps are the 95th percentile of the library's lengths, rounded up to 5 (Daniel, 2026-12-07): unit 15 (95% = 13), model 20 (95% = 17); the account list's one name column keeps 30 (95% = 27) */
+#ub-list td:nth-child(3) .nm { max-width: 15ch; }
+#ub-list td:nth-child(4) .nm { max-width: 20ch; }

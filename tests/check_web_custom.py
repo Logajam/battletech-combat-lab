@@ -161,6 +161,17 @@ let FORCES = null;      // set once the page has told which table units its own 
   await p.waitForFunction(() => document.querySelectorAll('#cu-list tbody tr').length === 3, null, { timeout: 20000 });
   await p.fill('#ub-name', 'fake');
   check(await p.locator('#cu-list tbody tr').count() === 2, 'the picker\'s name search narrows the account\'s list');
+  // the ADVANCED SEARCH applies to the account list too (Daniel, 2026-12-07: "the custom units just sit on top of the filtered list")
+  await p.evaluate(() => { adv.weapons = [{ name: 'Arrow IV', min: 1 }]; drawBrowser(); });
+  check(await p.locator('#cu-list tbody tr').count() === 0, 'a weapon search turns away linked units that have no such weapon on record');
+  await p.evaluate(() => { adv.weapons = []; drawBrowser(); });
+  check(await p.locator('#cu-list tbody tr').count() === 2, 'with the search cleared the account list is back to what the name search shows');
+  // the account list has the library list's eye and its double click (Daniel, 2026-12-07: "No eye preview symbols there")
+  check(await p.locator('#cu-list tbody tr [data-eye]').count() === await p.locator('#cu-list tbody tr').count(), 'every row of the account list has a preview eye');
+  const n0 = await p.evaluate(() => lab.teams[lab.addTo].units.length);
+  await p.locator('#cu-list tbody tr').nth(0).dblclick();
+  await p.waitForFunction((n) => lab.teams[lab.addTo].units.length > n, n0, { timeout: 20000 }).then(() => check(true, 'a double click on a row of the account list adds that unit'), () => check(false, 'a double click on a row of the account list adds that unit'));
+  await p.evaluate((n) => { lab.teams[lab.addTo].units.length = n; drawTeams(); }, n0); await p.locator('#cu-list tbody tr').nth(0).click();   // put things back: the unit out, the row unticked
   await p.fill('#ub-name', '');
 
   // ---- 2. add two (one is turned away once with a 429 and waited out)
@@ -284,8 +295,8 @@ let FORCES = null;      // set once the page has told which table units its own 
   mbSeen.length = 0;
   await p.selectOption('#ub-source', 'mekbay-forces');
   const frows = await rowsOf(p);
-  check(frows.length === 2 && frows[0].startsWith('FORCE|Test Lance|4|3000') && frows[1].startsWith('FORCE|Unnamed force (1 unit)|1'), 'the list shows the forces with their unit counts: ' + JSON.stringify(frows));
-  check(await p.evaluate(() => document.querySelector('#cu-list thead th:nth-child(3)').textContent) === 'Units', 'the column says Units for forces');
+  check(frows.length === 2 && frows[0].startsWith('|FORCE|Test Lance|4|3000') && frows[1].startsWith('|FORCE|Unnamed force (1 unit)|1'), 'the list shows the forces with their unit counts: ' + JSON.stringify(frows));
+  check(await p.evaluate(() => document.querySelector('#cu-list thead th:nth-child(4)').textContent) === 'Units', 'the column says Units for forces');
   const before6 = await p.evaluate(() => lab.teams[lab.addTo].units.length);
   await p.locator('#cu-list tbody tr').nth(0).click();
   await p.click('#ub-add');

@@ -335,10 +335,11 @@ function placeMany(pred, count, name, size, prefs) {
 }
 
 // ---- opening, evaluating, drawing
-async function openSheet(id, team, unit) {
+async function openSheet(id, team, unit, fileText) {
   await loadEquipment();
   let text, base = id;
-  if (team != null && lab.teams[team].units[unit].mtf) { text = lab.teams[team].units[unit].mtf; base = lab.teams[team].units[unit].base || id; }
+  if (fileText) text = fileText;      // a linked unit's file (the account lists), read only
+  else if (team != null && lab.teams[team].units[unit].mtf) { text = lab.teams[team].units[unit].mtf; base = lab.teams[team].units[unit].base || id; }
   else { const r = await api("unit_text", { id }); if (r.error) { setStatus(`${id}: ${r.error}`); return; } text = r.text; }
   const S = newSheet({ mtf: new Mtf(text), original: text, id: base, team, unit, edit: team != null, unitJson: lab.byId.get(base) || {} });
   createSheetWindow(S); SHEET = S;
