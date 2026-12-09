@@ -1,3 +1,16 @@
+### 2026-12-09 (P38h) - a C3 master works as a TAG (REVIEW PENDING (higher-level model))
+
+Daniel: "C3 masters of any variety include the same functionality of a TAG... Add the tag functionality." Core p.199: a C3 Master (not Slaves) duplicates TAG; p.200: TAG rules; p.199: C3i has no TAG capability; TO:AUE: the Emergency Master cannot act as a TAG.
+- `tag.rs` `is_tag_name`: a plain or Boosted master (any spelling, "with TAG" included) counts as a TAG, with the 5 / 9 / 15 range brackets the equipment table already gives it. So a master takes part in the TAG step like a TAG: it can designate an enemy or a bare hex, a hit spots for indirect fire and designates for homing. It is also no longer offered as an ordinary weapon in the fire phase.
+- Test `tests/c3_master_tag.rs` (added to `run_checks.py`); keeper K9. The 68 reference battles are unchanged (none carries a master). Not changed: bots designate with a master by the same stubs as for a TAG.
+
+### 2026-12-09 (P38g) - advanced search: linked units searchable, one name per item (REVIEW PENDING (higher-level model))
+
+Daniel: a search by equipment found none of his own (Mordel / MekBay) units, and the equipment suggestions listed the same item twice ("C3 master" twice; "C3" is written without a space).
+- Cause 1: a linked unit's list row has only name, tons and BV, so any filter on equipment, armor, tech... turned it away. `custom_units.js` now has the engine read each such unit's file (`unit_eval`, cached by the file's update stamp) when a filter needs it, a few at a time, redrawing as it goes ("Reading N linked designs for the search..."). The suggestion list also gains their equipment.
+- Cause 2: unit files spell one item several ways. `describe.rs` writes each Weapons line as the engine's own name for the item (`lookup_equipment`, with "(Master)" read as "[Master]"); the unit list cache number went to 10. Labels keep "C3" together (`weaponLabel`); the match ignores capitals, spaces and hyphens (`nameKey`), so "C 3" and "c3" both find it; the list shows each name once (`wlistHtml`).
+- Daniel's ruling: a C3 master of any variety can TAG; there are only two kinds, C3 Master and Boosted C3 Master. `describe.rs` `c3_master_name` folds every master spelling into those two for the search list (list number 11). NOT BUILT: the master spotting / TAGging in play (backlog).
+
 ### 2026-12-09 (P38c, slice 3) - Nova CEWS: network, ECM, probe, heat (REVIEW PENDING (higher-level model))
 Built from Daniel's pasted rule text (Interstellar Operations; not in the library, so no page cited) and checked against MegaMek's source (net of at most 3
 nodes, a change applies from the next round, Nova ECM only hits Nova networks, probe range 5, which Daniel corrected to 3).

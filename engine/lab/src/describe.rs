@@ -29,7 +29,11 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
             for w in lines.by_ref().take_while(|w| !w.trim().is_empty()) {
                 let n = w.split(',').next().unwrap_or("").trim();
                 let n = n.trim_start_matches(|c: char| c.is_ascii_digit()).trim().trim_start_matches('x').trim();
-                if !n.is_empty() { *weapons.entry(n.to_string()).or_insert(0) += 1; }
+                // one name for one item (Daniel, 2026-12-09: two "C3 master" suggestions): the files spell an item several ways
+                // ("ISC3MasterComputer", "C3 Computer [Master]"), so each is written as the engine's own name for it; one the engine
+                // does not know keeps its spelling
+                let n = db.lookup_equipment(n).or_else(|| db.lookup_equipment(&c3_master_name(n))).map(|e| e.canonical_name().to_string()).unwrap_or_else(|| n.to_string());
+                if !n.is_empty() { *weapons.entry(n).or_insert(0) += 1; }
             }
             break;
         }
@@ -149,4 +153,13 @@ pub fn unit_structure(db: &btsim_core::equipment::EquipmentDb, text: &str) -> Va
         btsim_core::mtf_parser::parse_mtf(db, text, &mut out).map(|m| m.locations.iter().map(|(l, v)| (l.clone(), json!(v.structure.as_int()))).collect::<serde_json::Map<String, Value>>())
     }));
     match r { Ok(Ok(m)) => Value::Object(m), _ => json!({}) }
+}
+
+/// Daniel, 2026-12-09: "C3 masters of any variety include the same functionality of a TAG ... There are only 2 types of C3 master, C3 Master
+/// and Boosted C3 Master." The files write a master many ways ("C3 Computer (Master)", "C3 Master with TAG", "C3 Boosted System (Master)"):
+/// for the search list each is one of the two. Anything that is not a master comes back unchanged.
+fn c3_master_name(raw: &str) -> String {
+    let k = raw.to_ascii_lowercase();
+    if !k.contains("c3") || !k.contains("master") || k.contains("slave") || k.contains("emergency") { return raw.to_string(); }
+    if k.contains("boost") { "ISC3MasterBoostedSystemUnit" } else { "ISC3MasterUnit" }.to_string()
 }

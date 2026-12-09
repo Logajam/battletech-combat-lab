@@ -368,8 +368,14 @@ function weaponLabel(id) {
   if (/^CL/.test(s)) { clan = true; s = s.slice(2); } else if (/^IS/.test(s)) s = s.slice(2);
   s = s.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2");
   s = s.replace(/^Arrow IV System$/, "Arrow IV");   // the unit files spell it "ISArrowIVSystem" in some and "Arrow IV" in others: one name (Daniel, 2026-12-07)
+  s = s.replace(/\bC 3/g, "C3");      // "C3", "C3i" and "C3 Master" have no space (Daniel, 2026-12-09)
   return clan ? `${s} (Clan)` : s;
 }
+// a name as it is compared: capitals, spaces and hyphens do not matter, so "C 3", "c3" and "C3" all find the C3 items
+const nameKey = (s) => String(s ?? "").toLowerCase().replace(/[\s\-_]+/g, "");
+// does the advanced search ask for anything a linked unit's file must be read for
+const advNeedsFacts = () => Object.keys(adv.ranges).some((k) => k !== "tons" && k !== "bv") || ["tech", "book", "armor_type", "structure"].some((k) => adv[k]) ||
+  Object.values(adv.sets).some((l) => l.length) || adv.weapons.some((w) => w.name.trim());
 // armor and structure types are spelled a few ways in the unit files ("Hardened(Clan)" and "Hardened (Clan)", "Endo-Steel" and "Endo Steel"):
 // one entry in the list for each, found by the text without spaces, hyphens and capitals, shown in its commonest spelling
 const typeKey = (s) => String(s ?? "").toLowerCase().replace(/[\s\-_]+/g, "");
@@ -381,6 +387,15 @@ function uniqueTypes(key) {
 const unique = (key) => [...new Set(lab.units.map((u) => u[key]).filter((x) => x !== null && x !== undefined && x !== ""))].sort((a, b) => (typeof a === "number" ? a - b : String(a).localeCompare(String(b))));
 const selectHtml = (id, values, label, current) => `<label for="${id}">${label} <select id="${id}"><option value="">Any</option>${values.map((v) => `<option value="${esc(v)}"${String(v) === String(current) ? " selected" : ""}>${esc(v === "project" ? "Project folder" : v)}</option>`).join("")}</select></label>`;
 const checksHtml = (name, values, picked) => `<div class="checks">${values.map((v) => `<label class="row"><input type="checkbox" data-set="${name}" value="${esc(v)}" ${picked.includes(String(v)) ? "checked" : ""}> ${esc(v)}</label>`).join("")}</div>`;
+
+// the suggestion list: every item the Library and the linked accounts' units carry, each ONCE (items that differ only in capitals, spaces
+// or hyphens are one entry; the list's own spelling wins)
+function wlistHtml() {
+  const seen = new Map();
+  for (const id of [...(lab.weaponNames || []), ...(window.CU && CU.weaponNames ? CU.weaponNames() : [])]) { const l = weaponLabel(id); if (!seen.has(nameKey(l))) seen.set(nameKey(l), l); }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b)).map((l) => `<option value="${esc(l)}">`).join("");
+}
+function refreshWlist() { const d = $("adv-wlist"); if (d) d.innerHTML = wlistHtml(); }
 
 function buildAdvanced() {
   const grid = RANGES.map(([label, k]) => `<label>${label} <span class="pair"><input type="number" data-range="${k}" data-end="0" placeholder="min" value="${adv.ranges[k]?.[0] ?? ""}"><input type="number" data-range="${k}" data-end="1" placeholder="max" value="${adv.ranges[k]?.[1] ?? ""}"></span></label>`).join("");
@@ -401,7 +416,7 @@ function buildAdvanced() {
     </fieldset>
     <fieldset><legend>Weapons and equipment (all must be carried)</legend><div id="adv-weapons"></div>
       <button class="btn small" id="adv-add-weapon">Add a weapon</button>
-      <datalist id="adv-wlist">${[...new Set(wnames.map(weaponLabel))].map((l) => `<option value="${esc(l)}">`).join("")}</datalist></fieldset>
+      <datalist id="adv-wlist">${wlistHtml()}</datalist></fieldset>
     <fieldset><legend>Who fielded it (MegaMek's availability data)</legend><div class="adv-grid">
       <label for="adv-faction">Faction <select id="adv-faction"><option value="">Any</option>${factions.map((f) => `<option value="${esc(f.key)}"${f.key === adv.faction ? " selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
       <label for="adv-fyear">In the year <input type="number" id="adv-fyear" min="2398" max="3200" value="${esc(adv.fyear)}" placeholder="any year"></label></div>
@@ -450,7 +465,7 @@ async function loadAvailability() {
 }
 
 // a searched weapon name as it is compared (a saved "Arrow IV System" still finds the Arrow IV)
-const wantOf = (n) => n.trim().toLowerCase().replace(/^arrow iv system$/, "arrow iv");
+const wantOf = (n) => nameKey(n).replace(/^arrowivsystem$/, "arrowiv");
 // does a unit pass the advanced filters
 function passes(u) {
   if (adv.playable && !u.ok) return false;
@@ -467,7 +482,7 @@ function passes(u) {
   for (const w of adv.weapons) {
     if (!w.name.trim()) continue;
     const want = wantOf(w.name);
-    const have = (u.weapons || []).filter((x) => weaponLabel(x[0]).toLowerCase().includes(want)).reduce((s, x) => s + x[1], 0);
+    const have = (u.weapons || []).filter((x) => nameKey(weaponLabel(x[0])).includes(want)).reduce((s, x) => s + x[1], 0);
     if (have < w.min) return false;
   }
   if (adv.faction && availability) {
@@ -519,7 +534,7 @@ const COLS = [
   { key: "structure", head: "Structure", on: () => !!adv.structure, show: (u) => u.structure || "" },
   { key: "book", head: "Book", on: () => !!adv.book, show: (u) => u.book || "" },
   { key: "weapons", head: "Weapons", title: "How many of each searched weapon the unit carries", on: () => adv.weapons.some((w) => w.name.trim()), sortable: false,
-    show: (u) => adv.weapons.filter((w) => w.name.trim()).map((w) => (u.weapons || []).filter((x) => weaponLabel(x[0]).toLowerCase().includes(wantOf(w.name))).reduce((n, x) => n + x[1], 0)).join(" / ") },
+    show: (u) => adv.weapons.filter((w) => w.name.trim()).map((w) => (u.weapons || []).filter((x) => nameKey(weaponLabel(x[0])).includes(wantOf(w.name))).reduce((n, x) => n + x[1], 0)).join(" / ") },
 ];
 const EYE = '<svg class="eye" viewBox="0 0 20 12" width="16" height="10" aria-label="Preview"><path d="M1 6 C4 1.5 16 1.5 19 6 C16 10.5 4 10.5 1 6 Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="6" r="2.4" fill="currentColor"/></svg>';
 const STRING_SORTS = new Set(["name", "model", "role", "config", "tech", "armor_type", "structure", "book"]);

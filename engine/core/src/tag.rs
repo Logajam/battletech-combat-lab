@@ -8,7 +8,15 @@ use crate::weapon_profiles::is_arrow;
 use crate::weapon_rules::canonical_name;
 
 pub fn is_tag(b: &mut Battle, u: UnitId, w: usize) -> bool {
-    canonical_name(b, u, w).ends_with("TAG")
+    is_tag_name(&canonical_name(b, u, w))
+}
+
+/// Does an item (its normalised name: upper case, no spaces) work as a TAG? A TAG or Light TAG; and a C3 MASTER of either kind, plain or Boosted,
+/// which "duplicates the function of TAG" (Core p.199, p.200; Daniel, 2026-12-09: "C3 masters of any variety include the same functionality of a
+/// TAG allowing them to spot or TAG targets"). Not a Slave, not a C3i computer (p.199: no TAG capability), not the Emergency Master (TO:AUE:
+/// "cannot function as a TAG unit"). The master carries the range brackets of a TAG (5 / 9 / 15).
+pub fn is_tag_name(n: &str) -> bool {
+    n.ends_with("TAG") || (n.contains("C3") && n.contains("MASTER") && !n.contains("EMERGENCY") && !n.contains("C3I") && !n.contains("SLAVE"))
 }
 
 pub fn tags(b: &mut Battle, u: UnitId) -> Vec<usize> {
