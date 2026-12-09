@@ -194,6 +194,13 @@ pub fn resolve_heat_phase(b: &mut Battle, u: UnitId, weapon_heat: i64) {
     let fire = crate::hex_munitions::fire_heat_phase(b, u);
     let generated = movement + weapon_heat + eng + stealth + outside + cap + magma + taser + fire;
     let (extra, how) = extra_cooling(b, u, before + generated - dissipation);
+    // a person's flush (coolant pod / radical heat sinks) is for this turn only (Daniel, 2026-12-09)
+    if b.player.is_player(&name) {
+        let c = b.player.unit_mut(&name);
+        c.coolant = None;
+        c.coolant_pod = None;
+        c.escalating.remove("radical heat sink system");
+    }
     let now = 0.max(before + generated - dissipation - extra);
     b.units[u].current_heat = now;
     let overflow = now - OVERFLOW_HEAT;
@@ -241,6 +248,14 @@ pub fn resolve_heat_phase(b: &mut Battle, u: UnitId, weapon_heat: i64) {
     apply_heat_effects(b, u);
 }
 
+/// The heat a unit expects at the end of this turn's Heat Phase, before coolant pods or radical heat sinks (no side effects;
+/// magma, fire and Taser heat are left out). Used for the End Phase question (play_session.rs).
+pub fn expected_end_heat(b: &Battle, u: UnitId, weapon_heat: i64) -> i64 {
+    let m = &b.units[u];
+    let generated = m.movement_heat + weapon_heat + engine_heat(m) + equip::stealth_heat(m) + OUTSIDE_HEAT_CAP.min(m.outside_heat.unwrap_or(0)) + m.capacitor_heat;
+    0.max(m.current_heat + generated - ms::compute_heat_dissipation(m) - crate::water::dissipation_bonus(b, u, None))
+}
+
 pub fn extra_cooling(b: &mut Battle, u: UnitId, projected: i64) -> (i64, &'static str) {
     if b.units[u].shutdown {
         return (0, "");
@@ -252,14 +267,18 @@ pub fn extra_cooling(b: &mut Battle, u: UnitId, projected: i64) -> (i64, &'stati
         equip::destroy_system(b, u, "radical", "failed activation");
         return (0, "");
     }
-    let pods_ok = match b.player.unit(&b.units[u].side_name.clone().unwrap_or_default()).and_then(|c| c.coolant) {
+    // a person's unit flushes only when the person said so this turn (FLUSH, Daniel 2026-12-09); a bot's follow the automatic rule
+    let name = b.units[u].side_name.clone().unwrap_or_default();
+    let person = b.player.is_player(&name);
+    let chosen = b.player.unit(&name).and_then(|c| c.coolant_pod);
+    let pods_ok = match b.player.unit(&name).and_then(|c| c.coolant) {
         Some(false) => false,
         Some(true) => projected > 0,
-        None => projected > b.units[u].min_heat,
+        None => !person && projected > b.units[u].min_heat,
     };
     if pods_ok && !equip::unused_coolant_pods(&b.units[u]).is_empty() {
-        let pod = equip::use_coolant_pod(b, u);
-        let line = format!("    {}: {} triggered.", b.units[u].side_name.clone().unwrap_or_default(), b.units[u].items[pod].name);
+        let pod = equip::use_coolant_pod(b, u, chosen);
+        let line = format!("    {}: {} triggered.", name, b.units[u].items[pod].name);
         b.log(line);
         return (ms::active_heat_sinks(&b.units[u]), "coolant pod");
     }

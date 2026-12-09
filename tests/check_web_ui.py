@@ -77,7 +77,7 @@ const { chromium } = require('playwright');
     check("the page loads and the Unit Browser lists units", true, await p.locator("#ub-list tbody tr").count());
     // "LAST UPDATED" beside ALPHA in the title bar (Daniel, 2026-12-07, P25): the date comes from build.json
     await p.waitForFunction(() => /LAST UPDATED \d{4}-\d\d-\d\d/.test(document.getElementById("mode").textContent), null, { timeout: 10000 }).catch(() => {});
-    check("the title bar says ALPHA and when the build was last updated", /^ALPHA .* LAST UPDATED \d{4}-\d\d-\d\d$/.test(await p.locator("#mode").textContent()), await p.locator("#mode").textContent());
+    check("the title bar says ALPHA and when the build was last updated, to the minute (P30, 2026-12-09)", /^ALPHA .* LAST UPDATED \d{4}-\d\d-\d\d \d\d:\d\d$/.test(await p.locator("#mode").textContent()), await p.locator("#mode").textContent());
 
     for (const tab of ["map", "options", "results", "units"]) {      // the Viewer is a layer opened from Results, not a tab
       await p.click(`#tab-${tab}`);

@@ -6,6 +6,13 @@
 // "Resume game" in the Menu is still there. A link with a query (?join=, ?replay=1) and the demo are left alone. The flag is written by the
 // play page when it opens (play.js), not here: a first visit on a host that has to install its service worker reloads this page once
 // (coi.js), and that reload must still find the game.
+// P30 (Daniel, 2026-12-09): build.json's UTC build time, shown in the reader's own time zone to the minute ("2026-12-09 14:05"); an older
+// build.json that holds a date alone is shown as it is
+function lastUpdated(v) {
+  const d = /T/.test(v) ? new Date(v) : null; if (!d || isNaN(d)) return v;
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 function autoResume() {
   try {
     const seen = sessionStorage.getItem("lab-seen");
@@ -35,8 +42,8 @@ async function start() {
   } else {
     // ALPHA: unfinished software (Daniel, 2026-11-14: "the program should probably be considered as Alpha status")
     $("mode").textContent = "ALPHA";
-    // "LAST UPDATED" beside the status (Daniel, 2026-12-07, P25): build.json is written by tools/build_web_lab.py; the desktop Lab has none and shows only ALPHA
-    fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.updated) { $("mode").textContent = `ALPHA \u00b7 LAST UPDATED ${j.updated}`; $("mode").title = `build ${j.build}`; } }).catch(() => {});
+    // "LAST UPDATED" beside the status (Daniel, 2026-12-07, P25; down to the minute in the reader's own time zone, P30): build.json is written by tools/build_web_lab.py; the desktop Lab has none and shows only ALPHA
+    fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.updated) { $("mode").textContent = `ALPHA \u00b7 LAST UPDATED ${lastUpdated(j.updated)}`; $("mode").title = `build ${j.build} (${j.updated})`; } }).catch(() => {});
     if ($("banner").hidden) {
       $("banner").hidden = false;
       $("banner").innerHTML = `<span><b>Alpha:</b> unfinished, expect bugs.</span><button class="btn small" id="banner-x">Hide</button>`;

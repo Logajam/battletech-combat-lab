@@ -25,6 +25,14 @@ pub fn get_weapons(mech: &Mech) -> Vec<ItemId> {
             skip[id] = true;
         }
     }
+    // a deactivated weapon (Core p.180: "Deactivated items cannot be used and have no effect") is no weapon of the unit's for now
+    for k in &mech.systems_off {
+        if let Some(id) = k.strip_prefix("item:").and_then(|n| n.parse::<usize>().ok()) {
+            if id < skip.len() {
+                skip[id] = true;
+            }
+        }
+    }
     let mut weapons = Vec::new();
     for slots in mech.crits.values() {
         for slot in slots {
@@ -667,7 +675,8 @@ pub fn resolve_slot_hit(b: &mut Battle, u: UnitId, location: &str, slot_idx: usi
             if norm_name(&b.units[u].items[id].name).contains("HARJEL") {
                 crate::equipment_systems::harjel_hit(b, u, location, id);
             }
-            let (explosive, exploded) = (b.units[u].items[id].is_explosive, b.units[u].items[id].exploded);
+            // a deactivated Gauss rifle / improved heavy laser does not explode (Core pp.184-185: "the first critical hit to each ACTIVATED ...")
+            let (explosive, exploded) = (b.units[u].items[id].is_explosive && !crate::equipment_systems::item_off(&b.units[u], id), b.units[u].items[id].exploded);
             if explosive && !exploded {
                 b.units[u].items[id].exploded = true;
                 apply_explosion(b, u, id, location);

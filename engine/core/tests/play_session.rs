@@ -557,3 +557,40 @@ fn a_planned_target_rides_on_the_pick_and_declared_fire_is_visible() {
     }
     panic!("no selection had a unit able to fire");
 }
+
+/// P38b: the page can ask for a unit's physical attacks at ANY time ("phys_look"): the engine's own list against a made-up standing 'Mech ahead,
+/// with the unit's own numbers only. A look: the game goes on as before.
+#[test]
+fn a_units_own_physical_attacks_can_be_looked_up_at_any_time() {
+    let sc = two_v_two("phys_look");
+    let team = sc.battle(Box::new(PcgDice::new(1))).units[0].team.clone().unwrap();
+    let game = Game::start(Arc::new(sc), 3, vec![team], Value::Null, None);
+    let wait = Duration::from_secs(60);
+    for _ in 0..2000 {
+        let p = game.poll(wait);
+        match p["state"].as_str().unwrap() {
+            "done" | "failed" => panic!("no question came to look from"),
+            "waiting" => continue,
+            _ => {}
+        }
+        let r = &p["request"];
+        let Some(u) = r["unit"].as_u64() else {
+            game.answer(p["seq"].as_u64().unwrap(), plain_answer(r)).unwrap();
+            continue;
+        };
+        let look = game.query(json!({"q": "phys_look", "unit": u}), wait);
+        if look["error"] == "not on the board" {
+            game.answer(p["seq"].as_u64().unwrap(), plain_answer(r)).unwrap();
+            continue;
+        }
+        let attacks = look["phys"]["attacks"].as_array().unwrap_or_else(|| panic!("phys_look answered: {}", look));
+        let punch = attacks.iter().find(|a| a["kind"] == "punch").expect("a standing unit with its arms can punch the made-up target");
+        assert!(punch["damage"].as_f64().unwrap() >= 1.0, "a punch does damage: {}", punch);
+        assert!((punch["tn"].as_i64().unwrap() - look["phys"]["base"].as_i64().unwrap()).abs() <= 4, "the attack's number is the own base plus its (small) modifier");
+        assert!(attacks.iter().any(|a| a["kind"] == "kick"), "and kick");
+        // a look changes nothing: the same question is still waiting
+        assert_eq!(game.poll(wait)["seq"], p["seq"]);
+        return;
+    }
+    panic!("no unit question in 2000 polls");
+}

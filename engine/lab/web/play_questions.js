@@ -86,7 +86,7 @@ function drawMap() {
   if (typeof TT !== "undefined") TT.draw(gDyn, gTop);   // REC layer: the mover's path and the attack arrows of the step being looked at
   if (r && r.kind === "physical" && physTarget() != null) { const t = unit(physTarget()), me = unit(r.unit); if (t && me && t.hex && me.hex) drawShotLine(gTop, r.unit, t.id, dist(me.hex, t.hex)); }
 }
-function setPhase(t) { S.phaseText = t; $("phase").innerHTML = esc(t); }
+function setPhase(t) { S.phaseText = t; $("phase").innerHTML = esc(t); document.querySelectorAll(".phtxt").forEach((e) => (e.innerHTML = esc(t))); }
 // WHOSE TURN (Section 24 item 4, Daniel: "Who won initiative, how many units need to be activated, and where we're at in whose turn to activate
 // should probably be displayed in the Title bar"): who has the Initiative this turn and, while moving, each side's units still to move
 function turnStatus() {
@@ -600,7 +600,7 @@ function drawAttackStops(layer) {
 }
 // Leaving the 'Mech where it stands needs no button of its own: Commit with no destination chosen is the stay (Daniel, 2026-11-22).
 // Hazard confirmation (Daniel, 2026-11-22): a move that calls for piloting rolls or crosses dangerous terrain lists each risk and asks first
-function hazardList(o, noPsr) {
+function routeHazards(o, noPsr) {
   const out = [];
   if (o.psrs && !noPsr) out.push(`${o.psrs} piloting skill roll${o.psrs > 1 ? "s" : ""} on this path`);
   if (o.hazard) out.push(`about ${(+o.hazard).toFixed(1)} damage from terrain`);
@@ -608,6 +608,25 @@ function hazardList(o, noPsr) {
   for (const p of (S.path || [])) { const h = p.hex; if (!h || seen.has(h)) continue; seen.add(h); const f = ((S.board.hexes[h] || {}).f) || {}; for (const k of Object.keys(f)) if (/lava|rubble|ice|mine|swamp|water|fire|magma|sand/i.test(k)) out.push(`${h}: ${k}${f[k] && f[k] !== true && f[k] !== 0 ? " " + f[k] : ""}`); }
   return out;
 }
+
+// ---- HEAT HAZARDS (Daniel, 2026-12-09): when the heat reaches a level that calls for a roll, say the number needed to avoid it, as for every
+// other risk the player takes. Core p.103 (the heat scale) and p.192 (inferno ammunition has its own table); a damaged life support costs the
+// MechWarrior hits at 10+ heat (p.105). The page warns in the Movement and Weapon Attack phases, from the heat the plan ends the turn at (not
+// when the unit holds its fire); coolant pods and the radical heat sink are chosen in the End Phase, where the heat scale's own numbers apply.
+const TAB_SHUT = [[30, 0], [26, 10], [22, 8], [18, 6], [14, 4]], TAB_AMMO = [[28, 8], [23, 6], [19, 4]], TAB_INF = [[28, 12], [23, 10], [19, 8], [14, 6], [10, 4]];
+const tabAt = (T, h) => { const r = T.find(([n]) => h >= n); return r ? r[1] : null; };
+function tabHazards(u, h) {
+  const all = Object.entries(S.critNames[u.id] || {}), alive = u.crit_alive || {}, out = [];
+  const has = (re) => all.some(([l, list]) => list.some((n, i) => re.test(n) && !(alive[l] && alive[l][i] === false) && !(u.locs && u.locs[l] && u.locs[l][3])));
+  const lsHit = all.some(([l, list]) => list.some((n, i) => /Life Support/i.test(n) && alive[l] && alive[l][i] === false));
+  const sd = tabAt(TAB_SHUT, h); if (sd === 0) out.push("shuts down (automatic at 30)"); else if (sd) out.push(`shutdown: avoid on ${sd}+`);
+  const am = tabAt(TAB_AMMO, h); if (am && has(/Ammo/i)) out.push(`ammunition explosion: avoid on ${am}+`);
+  const inf = tabAt(TAB_INF, h); if (inf && has(/Inferno/i)) out.push(`inferno ammunition explosion: avoid on ${inf}+`);
+  if (lsHit && h >= 10) out.push(`life support damaged: the MechWarrior takes ${h >= 20 ? 2 : 1} hit${h >= 20 ? "s" : ""}`);
+  return out;
+}
+// the move's hazard list with the heat hazards added
+function hazardList(o, noPsr) { const out = routeHazards(o, noPsr), a = activeUnit(); if (o && a) { const h = Math.max(0, (a.heat || 0) + (o.heat || 0) - (a.sinks ?? 0)); for (const z of tabHazards(a, h)) out.push(`heat ${h} at the end of the turn: ${z}`); } return out; }
 // UNDO (Section 14, F9): one step back: the last waypoint, the stand, the jump; the last weapon or attack turned on. CLEAR: the whole plan.
 function undo() {
   if (!S.req) return;
@@ -986,7 +1005,6 @@ HANDLERS.declaration = (r) => {
   UI.last = isHexKey(r.target) ? { kind: "hex", l: hexOfKey(r.target) } : { kind: "unit", id: r.target };
   if (r.target_hex) MV.centreOn(r.target_hex);      // the selected target is the centre, at the camera's own angle and distance (Daniel, 2026-12-05)
 };
-const isDistant = (w) => (w.modes || []).some((m) => m.selected && /distant/i.test(m.label)) || /distant/i.test(w.mode || "");
 // ---- the numbers of the fire phase
 const oddsOf = (tn) => { if (tn == null) return null; let n = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b >= tn) n++; return n / 36; };
 const wDamage = (w) => (w.damage || (w.ev != null && oddsOf(w.tn) ? w.ev / oddsOf(w.tn) : 0) || 0);
@@ -1087,9 +1105,11 @@ HANDLERS.end_phase = (r) => {
   S.sel = r.unit;
   const e = r.equipment, h = r.heat;
   const jam = (e.jammed || []).map((j) => `<label class="sw"><input type="checkbox" data-act="sw-unjam" data-name="${esc(j.name)}" ${j.unjam ? "checked" : ""}> Try to clear the jam on ${esc(j.name)} next turn (it does not fire that turn)</label>`).join("");
-  sheet(`<h3>${esc(r.name)}: before the Heat Phase</h3>${errLine(r)}<div class="msg">Expected heat at the end of the turn: <b class="${h.projected >= 14 ? "err" : h.projected >= 8 ? "warnt" : ""}">${h.projected}</b> (now ${h.now}, movement ${h.movement}, weapons ${h.weapons}, heat sinks take off ${h.sinks}).</div>
-    ${e.coolant.pods ? `<div class="sw"><label>Coolant pods (${e.coolant.pods})</label><button class="sm" data-act="sw-cool" data-v="now">Use a pod now</button><button class="sm" data-act="sw-cool" data-v="hold">Hold them</button><button class="sm" data-act="sw-cool" data-v="auto">Automatic</button><span class="msg">now: ${e.coolant.mode}</span></div>` : ""}
-    ${e.radical.live ? `<div class="sw"><label>Radical heat sinks</label><button class="sm ${e.radical.on ? "go" : ""}" data-act="sw-rad" data-v="1">On (needs ${e.radical.tn}+)</button><button class="sm ${e.radical.on ? "" : "go"}" data-act="sw-rad" data-v="0">Off</button></div>` : ""}
+  // asked about cooling only when heat nobody could plan for (outside heat, a new engine hit) arrived after the firing phase began and
+  // pushes the unit above its heat tolerance (Daniel, 2026-12-09); otherwise the Flush flag in the firing phase is the place to choose
+  const surprise = h.unforeseen > 0 && h.projected > h.tolerance && !h.flushed;
+  sheet(`<h3>${esc(r.name)}: before the Heat Phase</h3>${errLine(r)}${surprise ? `<div class="msg"><b class="warnt">Unexpected heat: +${h.unforeseen}</b> this turn (outside heat or a new engine hit). Expected heat at the end of the turn: <b class="${h.projected >= 14 ? "err" : "warnt"}">${h.projected}</b>, above your tolerance of ${h.tolerance}.</div>
+    ${e.coolant.pods ? coolantRow(e) : ""}${e.radical.has ? radicalRow(e) : ""}` : ""}
     ${jam}
     ${powerRow(e)}
     <div class="row"><button class="go" data-act="end-go">Continue</button></div>`);

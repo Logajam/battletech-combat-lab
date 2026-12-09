@@ -14,6 +14,54 @@ project's files. Never let one source project's file overwrite the other's same-
 ---
 
 
+## WHAT BATTLEROM IS (Daniel, 2026-12-08) — read before Section 0, and push back on work that cuts against it
+
+Written from Daniel's answers on 2026-12-08, his words in quotes. It outranks Claude's own sense of priorities; Daniel's later calls
+outrank it (update this section when he changes it).
+
+**What it is for.** BattleROM analyses battles. The core is the simulator: battles played many times over under the rules, to collect
+data that is ACCURATE. "Right now we're making sure we can get the data and that the data is accurate. Once we have that data,
+crunching it is easy." The statistics are the final result, shaped by what Daniel finds interesting.
+
+**The game is a byproduct, with two jobs.** It is detail work, so it takes most of the attention now, but it is not the point. (1) It is a
+feedback route: a person playing shows whether the engine behaves correctly (a game is too small a sample for statistics). (2) Because
+battles can be recorded, recreated and changed, it becomes a tool for a player to learn. It is a sandbox: a player uses whichever tools
+they like, "or they can just play a game on their bathroom breaks".
+
+**Bots** are a research project and a tool at once. They drive the Monte Carlo data collection ("A simulation is only as good as the bot
+who runs it"), give a person something to test themselves against, and building them is Daniel's own exploration of the game. He hopes
+others will build their own bots to match against ours. Bots showing their reasoning (heat maps) is in scope, on the back burner.
+
+**Data stays local.** The tools and outputs are for anyone to use, and a result ("Team A vs Team B, here are the results") should
+be a file that can be saved and shared. Nothing is ever sent back to Daniel or anywhere else: "Data and results are local unless the
+file is shared." Accuracy is judged by the book first, then MegaMek's source, then Daniel (confirmed 2026-12-08).
+
+**Who it is for.** It will be released publicly: a gift to the community. There is no browser-based way to play networked BattleTech;
+BattleROM fills that gap. The name BattleROM is the one rights risk Daniel sees, and he accepts it.
+
+**MegaMek.** Not an enemy; the focus differs enough for both to coexist. BattleROM aims to do more, above all in its UI; MegaMek is the
+more stable platform. Goals: READ, WRITE and PRODUCE the files the MegaMek system uses (a game saved here can be played on there), and in
+the long term connect to a MegaMek-hosted game. Our code is not expected to become part of MegaMek, though they may use its ideas. Daniel
+would like the project's work to be recognised. Files: we read MegaMek units and map sheets, and saved forces from MekBay (players build
+their lists there and load them into BattleROM, so we need no unit-list format of our own; a .mul should follow easily). Reading a
+MegaMek saved game is on the list; so are our own saved games, loadable in an online game too. Both are less critical than most things.
+Other people's bots: later, likely "I made a bot. It's in this repo. Come look at it."
+
+**Public release** when connecting, setting up and playing a game works smoothly; the analysis tools keep improving after it. The full
+finish line: the main page and its tabs reach an acceptable UI; the game runs accurately; the viewer's UI is easy to use with complete
+controls; online play is solid; saving and manipulating games works as intended. Record, Observe, Meddle today: replays work, recording
+is coming along ("we just keep finding more things to record"), stepping in and meddling needs work, after basic game play is finished.
+
+**Scope now.** 'Mech-on-'Mech. "Nailing it down" has two halves: the rules (the better half so far) and the CONTROLS. The present work
+is the second: "I know I can do a thing. I want to do the thing. The controls are missing or behaving incorrectly" (for example TAG,
+artillery and targeting hexes; gaps found that way, like not being able to target a hex, get fixed). Later: Total Warfare's rules and
+the other unit types.
+
+**When they compete: accuracy first.** Speed is good enough now (faster later is welcome). The UI is still REQUIRED: a program run from
+a command line would never be used, by anyone, Daniel included. "UI is all about making sure the player has the information they need
+now, and the ability to quickly, and intuitively program what actions they want to take. While also accurately making sure all
+available options are open to them and that they have agency."
+
 ## 0. WHERE WE ARE (2026-11-24, end of session 35; backlog lines re-checked against the code 2026-12-01) — read this first
 
 **Daniel plays the BROWSER version (the website), 2026-11-24: "I'm exclusively using the browser based version for now."** A fix reaches him only when the
@@ -831,6 +879,13 @@ turn's score, so a decision sees what it gives up.
 ---
 
 ## 7. STANDING PROMPTS
+
+- (Daniel, 2026-12-08: "My problem for the moment is features that seem to disappear ... Do you have a method to avoid mutation like
+  that?" and, to the method proposed, "Please do.") **Keepers.** Every feature Daniel asked for and got gets a keeper in
+  `INTEGRATION__KEEPERS.md`: his words, and a test (`engine/core/tests/keepers.rs` for new end-to-end ones, or a marked section of a website
+  check) whose code is fingerprinted. Every method he replaced gets a tombstone. `tests/check_keepers.py` runs on every change
+  (`run_checks.py`). A failing keeper or a changed fingerprint goes to Daniel; a session never loosens, deletes or re-stamps one by itself.
+  A keeper is written when he confirms a PLAY TEST LIST item (BACKLOG Section 8) or makes a design call that is built.
 
 - (Daniel, 2026-11-24, on the answer key: "The answer key is there to prevent unintended changes. Its not there to hold us back.") **Every
   deliberate change that alters a saved battle gets a Change Record line naming the battles and the reason.** A change meant to alter results:

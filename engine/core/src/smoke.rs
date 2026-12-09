@@ -7,7 +7,7 @@ use crate::mech_state::Mech;
 pub const LIGHT: &str = "1";
 pub const HEAVY: &str = "2";
 pub const ECM_RADIUS: i64 = 6;
-const PROBE_RANGES: [(&str, i64); 6] = [("BLOODHOUND", 8), ("BEAGLE", 4), ("CLLIGHTACTIVEPROBE", 3), ("LIGHTACTIVEPROBE", 3), ("WATCHDOG", 5), ("ACTIVEPROBE", 5)];
+const PROBE_RANGES: [(&str, i64); 7] = [("NOVACEWS", 3), ("BLOODHOUND", 8), ("BEAGLE", 4), ("CLLIGHTACTIVEPROBE", 3), ("LIGHTACTIVEPROBE", 3), ("WATCHDOG", 5), ("ACTIVEPROBE", 5)];
 
 /// Smoke in `label` until the End Phase of turn `until`.
 pub fn add(b: &mut Battle, label: &str, density: &str, until: i64, source: &str) {
@@ -57,7 +57,7 @@ fn norm(name: &str) -> String {
 
 /// (range, is_bloodhound) of the 'Mech's working active probe, or None.
 pub fn probe(mech: &Mech) -> Option<(i64, bool)> {
-    let dead: crate::fasthash::HashSet<usize> = mech.destroyed_slot_info.values().filter_map(|i| i.instance_id).collect();
+    let dead = crate::electronics::dead(mech);   // destroyed, or switched off (Core p.180: a deactivated probe has no effect)
     let mut best: Option<(i64, bool)> = None;
     for slots in mech.crits.values() {
         for s in slots {
@@ -90,7 +90,7 @@ fn jammed(b: &Battle, attacker: UnitId, target: UnitId, distance: i64, bloodhoun
     if bloodhound && !el::angel_field(&b.units[target]) {
         return false;
     }
-    distance <= ECM_RADIUS
+    distance <= el::field_radius(&b.units[target])
 }
 
 /// The smoke to-hit points the attacker's probe ignores on this line.

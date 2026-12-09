@@ -97,7 +97,7 @@ impl Link for SeatLink {
         match &got {
             Incoming::Answer(a) => self.net.send(json!({"answer": a})),
             // the page's own look at the record changes nothing: it stays on this machine (as in `RecordingLink`)
-            Incoming::Query(q) if q["q"] == "history" || q["q"] == "los_from" => {}
+            Incoming::Query(q) if q["q"] == "history" || q["q"] == "los_from" || q["q"] == "phys_look" => {}
             Incoming::Query(q) => self.net.send(json!({"query": q})),
         }
         got

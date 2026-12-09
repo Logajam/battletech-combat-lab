@@ -206,8 +206,173 @@ pub fn attach_equipment(b: &mut Battle, u: UnitId) {
     b.units[u].pfd_failed = false;
 }
 
+/// The "Activated" gear this engine can switch for a person (Core p.180: it can begin the game active or inactive, and is reversed in the
+/// End Phase; a deactivated item has no effect): (system kind, label, Core Rulebook page).
+pub const ACTIVATED: [(&str, &str, &str); 4] = [
+    ("stealth_armor", "Stealth armor", "p.202"),
+    ("null_signature", "Null-signature system", "p.209"),
+    ("void_signature", "Void-signature system", "p.209"),
+    ("chameleon", "Chameleon light polarization shield", "p.209"),
+];
+
+/// Is the system switched on? (Everything is, until something switches it off: `systems_off` lists the kinds that are off.)
+pub fn kind_on(mech: &Mech, kind: &str) -> bool {
+    !mech.systems_off.iter().any(|k| k == kind)
+}
+
+/// Does the unit carry a system of this activated kind?
+pub fn has_activated(mech: &Mech, kind: &str) -> bool {
+    has_system(mech, kind) || (kind == "stealth_armor" && mech.has_stealth_armor)
+}
+
+/// The key of one deactivatable weapon in `systems_off` (and in a person's wishes).
+pub fn item_key(id: ItemId) -> String {
+    format!("item:{}", id)
+}
+
+/// Is this item switched off ("Activated" gear and weapons, Core p.180)?
+pub fn item_off(mech: &Mech, id: ItemId) -> bool {
+    !mech.systems_off.is_empty() && mech.systems_off.iter().any(|k| k.strip_prefix("item:").and_then(|n| n.parse::<ItemId>().ok()) == Some(id))
+}
+
+/// Items that are "Activated" (Core p.180) and that a person can switch, each by its item id: (page, is it a weapon). Weapons: every Gauss rifle
+/// (p.184), the improved heavy laser and the machine gun array (p.185). Gear: active probes (p.196), Apollo (p.197), Artemis IV / V (p.197), ECM
+/// suites and the Angel ECM (p.200), the Watchdog CEWS (p.201). (C3 is not switched: it is networked, Backlog P38c; AMS and Blue Shield have their
+/// own switches.) A deactivated item has no effect.
+pub fn activated_item(mech: &Mech, id: ItemId) -> Option<(&'static str, bool)> {
+    let it = &mech.items[id];
+    let cat = it.category.as_deref();
+    if cat == Some("ammo") {
+        return None;
+    }
+    let n = norm(&it.name);
+    if cat == Some("weapon") {
+        return if n.contains("GAUSS") {
+            Some(("p.184", true))
+        } else if n.contains("IMPROVEDHEAVYLASER") || n.contains("MACHINEGUNARRAY") || n.ends_with("MGA") {
+            Some(("p.185", true))
+        } else {
+            None
+        };
+    }
+    if n.contains("NOVACEWS") || n.contains("CLNCEWS") {
+        Some(("Interstellar Operations (Nova CEWS)", false))
+    } else if n.contains("WATCHDOG") {
+        Some(("p.201", false))
+    } else if n.contains("ECM") {
+        Some(("p.200", false))
+    } else if n.contains("PROBE") {
+        Some(("p.196", false))
+    } else if n.contains("ARTEMISIV") || n.contains("ARTEMISV") || n.contains("APOLLO") {
+        Some(("p.197", false))
+    } else {
+        None
+    }
+}
+
+/// Switch an activated system (by key: a kind of `ACTIVATED`, or "item:<id>") on or off, saying so in the log when the state changes.
+pub fn set_activated(b: &mut Battle, u: UnitId, key: &str, on: bool, when: &str) {
+    let now = match key.strip_prefix("item:").and_then(|n| n.parse::<ItemId>().ok()) {
+        Some(id) => !item_off(&b.units[u], id),
+        None => kind_on(&b.units[u], key),
+    };
+    if now == on {
+        return;
+    }
+    if on {
+        b.units[u].systems_off.retain(|k| k != key);
+    } else {
+        b.units[u].systems_off.push(key.to_string());
+    }
+    let label = match key.strip_prefix("item:").and_then(|n| n.parse::<ItemId>().ok()) {
+        Some(id) => b.units[u].items[id].name.clone(),
+        None => ACTIVATED.iter().find(|a| a.0 == key).map(|a| a.1).unwrap_or(key).to_string(),
+    };
+    let name = b.units[u].side_name.clone().unwrap_or_default();
+    b.log(format!("    {}: {} switched {} ({}, Core p.180).", name, label, if on { "on" } else { "off" }, when));
+}
+
+/// Bring a person's activated gear to the state they want (the End Phase; or at once before the unit's first move).
+pub fn apply_wanted_activated(b: &mut Battle, u: UnitId, when: &str) {
+    let name = b.units[u].side_name.clone().unwrap_or_default();
+    apply_wanted_nova(b, u, when);
+    let Some(want) = b.player.unit(&name).map(|c| c.activated.clone()) else { return };
+    for (kind, _, _) in ACTIVATED {
+        if let Some(on) = want.get(kind) {
+            if has_activated(&b.units[u], kind) {
+                set_activated(b, u, kind, *on, when);
+            }
+        }
+    }
+    let mut items: Vec<(ItemId, bool)> = want.iter().filter_map(|(k, v)| Some((k.strip_prefix("item:")?.parse::<ItemId>().ok()?, *v))).collect();
+    items.sort();
+    for (id, on) in items {
+        if id < b.units[u].items.len() && activated_item(&b.units[u], id).is_some() {
+            set_activated(b, u, &item_key(id), on, when);
+        }
+    }
+}
+
+/// The Nova network a unit is wanted in (the person's wish, else where it is now).
+fn nova_net_wanted(b: &Battle, u: UnitId) -> Option<String> {
+    let name = b.units[u].side_name.clone().unwrap_or_default();
+    match b.player.unit(&name).and_then(|c| c.nova_net.clone()) {
+        Some(w) => w,
+        None => b.units[u].c3_net.clone(),
+    }
+}
+
+/// The person links Nova unit `u` with Nova unit `o` (a drop-down pair): both join one network of at most three units.
+pub fn nova_connect(b: &mut Battle, u: UnitId, o: UnitId) -> Result<String, String> {
+    let nova = |b: &Battle, x: UnitId| nova_in_use(&b.units[x]).is_some() || b.units[x].items.iter().any(is_nova);
+    if u == o || u >= b.units.len() || o >= b.units.len() || b.units[u].team != b.units[o].team || !nova(b, u) || !nova(b, o) {
+        return Err("both units must be different Nova CEWS units of your team".to_string());
+    }
+    let (nu, no) = (nova_net_wanted(b, u), nova_net_wanted(b, o));
+    let net = match (&nu, &no) {
+        (Some(a), Some(c)) if a != c => return Err("one of them is already in another network: reset the network first".to_string()),
+        (Some(a), _) | (_, Some(a)) => a.clone(),
+        _ => format!("NOVA{}", u.min(o)),
+    };
+    let team = b.units[u].team.clone();
+    let members = (0..b.units.len()).filter(|&x| b.units[x].team == team && x != u && x != o && nova_net_wanted(b, x).as_deref() == Some(net.as_str())).count();
+    if members + 2 > 3 {
+        return Err("a Nova network holds at most three units".to_string());
+    }
+    for x in [u, o] {
+        let n = b.units[x].side_name.clone().unwrap_or_default();
+        b.player.unit_mut(&n).nova_net = Some(Some(net.clone()));
+    }
+    Ok(net)
+}
+
+/// The person clears every Nova link of their team (to build a new network for next turn).
+pub fn nova_reset(b: &mut Battle, team: &Option<String>) {
+    for x in 0..b.units.len() {
+        if b.units[x].team == *team && b.units[x].items.iter().any(is_nova) {
+            let n = b.units[x].side_name.clone().unwrap_or_default();
+            b.player.unit_mut(&n).nova_net = Some(None);
+        }
+    }
+}
+
+/// Bring a unit's Nova link to the wished network (the End Phase, or at once before the first move).
+fn apply_wanted_nova(b: &mut Battle, u: UnitId, when: &str) {
+    let name = b.units[u].side_name.clone().unwrap_or_default();
+    let Some(want) = b.player.unit(&name).and_then(|c| c.nova_net.clone()) else { return };
+    if b.units[u].c3_net == want {
+        return;
+    }
+    match &want {
+        Some(net) => b.log(format!("  [C3] {}: joins Nova network {} ({}).", name, net, when)),
+        None => b.log(format!("  [C3] {}: leaves its Nova network ({}).", name, when)),
+    }
+    b.units[u].c3_net = want;
+    b.units[u].c3_parent = None;
+}
+
 pub fn ecm_live(mech: &Mech) -> bool {
-    system_live(mech, "ecm")
+    system_live(mech, "ecm") && mech.equipment_systems.get("ecm").is_some_and(|parts| parts.iter().any(|p| !item_off(mech, *p)))
 }
 
 /// Mark the system's upper-most live slot destroyed (radical failure, failed supercharger).
@@ -271,6 +436,7 @@ pub fn escalating_roll(b: &mut Battle, u: UnitId, key: &str, label: &str) -> boo
 
 /// End Phase: every Escalating Failure system not used this turn steps its count back one.
 pub fn end_turn(b: &mut Battle, u: UnitId) {
+    apply_wanted_activated(b, u, "End Phase");
     for key in ESCALATING_SYSTEMS {
         if !b.units[u].systems_used_this_turn.iter().any(|k| k == key) {
             let v = b.units[u].escalating_turns.get_mut(key).unwrap();
@@ -304,7 +470,34 @@ fn modular_active(mech: &Mech) -> bool {
 }
 
 pub fn stealth_heat(mech: &Mech) -> i64 {
-    active_stealth(mech).iter().map(|k| stealth_heat_of(k)).sum()
+    active_stealth(mech).iter().map(|k| stealth_heat_of(k)).sum::<i64>() + nova_heat(mech)
+}
+
+/// A Nova CEWS reaches 3 hexes, for its ECM and its probe alike (Daniel, 2026-12-09: "only have a range of 3").
+pub const NOVA_RANGE: i64 = 3;
+
+/// Is this item a Nova CEWS (Interstellar Operations; Daniel's paste, 2026-12-09)?
+pub fn is_nova(it: &crate::equipment::Equipment) -> bool {
+    if it.category.as_deref() == Some("ammo") {
+        return false;
+    }
+    let n = norm(it.canonical.as_deref().unwrap_or(&it.name));
+    n.contains("NOVACEWS") || n.contains("CLNCEWS")
+}
+
+/// The Nova CEWS a unit is using: the first one that is neither destroyed nor switched off (a unit with several may only
+/// use one at a time). None while the unit is shut down.
+pub fn nova_in_use(mech: &Mech) -> Option<ItemId> {
+    if mech.shutdown {
+        return None;
+    }
+    let dead = crate::electronics::dead(mech);
+    (0..mech.items.len()).find(|id| is_nova(&mech.items[*id]) && !dead.contains(id))
+}
+
+/// A working Nova CEWS generates +2 heat (Daniel's paste).
+pub fn nova_heat(mech: &Mech) -> i64 {
+    if nova_in_use(mech).is_some() { 2 } else { 0 }
 }
 
 /// {bracket: TN bonus} for attacks against `target`.
@@ -338,8 +531,10 @@ pub fn unused_coolant_pods(mech: &Mech) -> Vec<ItemId> {
     mech.equipment_systems.get("coolant_pod").map_or_else(Vec::new, |v| v.iter().copied().filter(|p| !dead.contains(p) && !mech.items[*p].pod_used.unwrap_or(false)).collect())
 }
 
-pub fn use_coolant_pod(b: &mut Battle, u: UnitId) -> ItemId {
-    let pod = unused_coolant_pods(&b.units[u])[0];
+/// Flush a coolant pod: `chosen` if it is still unused, otherwise the first unused one.
+pub fn use_coolant_pod(b: &mut Battle, u: UnitId, chosen: Option<ItemId>) -> ItemId {
+    let unused = unused_coolant_pods(&b.units[u]);
+    let pod = chosen.filter(|p| unused.contains(p)).unwrap_or(unused[0]);
     let it = &mut b.units[u].items[pod];
     it.pod_used = Some(true);
     it.is_explosive = false;

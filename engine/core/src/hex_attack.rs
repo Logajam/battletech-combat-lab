@@ -1,6 +1,7 @@
 // A HEX AS A TARGET OF THE RANGED ATTACK PHASE (a person's choice; P20, Daniel 2026-12-03). It replaces the separate "fire at a hex?" question
 // (hex_fire.rs, 2026-12-02), which Daniel ruled the wrong shape: "Firing at a hex is not a unique and separate action. It happens during the
 // firing phase. You target the hex, and fire at it with weapons." A bot never targets a hex (its `aim_of` is its unit target).
+// REPLACED, DO NOT BRING BACK the separate question: tombstone T2 in INTEGRATION__KEEPERS.md; keepers K1-K7 pin what this file must keep doing.
 //
 // THE RULES (Core Rulebook):
 //   p.56  WHAT IS A TARGET: a building, an enemy 'Mech or a hex, even if no damage results; every effect of the attack applies (ammunition

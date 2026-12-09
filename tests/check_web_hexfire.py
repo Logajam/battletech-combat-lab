@@ -53,7 +53,9 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     if (k === 'spot' || k === 'tag') { await page.evaluate(() => send(window.__bm.req.kind === 'spot' ? { target: null } : { target: null })); await page.waitForTimeout(300); continue; }
     await page.waitForTimeout(400);
   }
+  // KEEPER K7 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs Daniel)
   ok(got && (await kind()) !== 'hex_fire', 'no separate "fire at a hex?" question: the fire phase opens on the target question');
+  // KEEPER K7 end
   if (got) {
     // an empty hex far out straight ahead (the Arrow IV's 7-17 hexes) and a near one, both in the forward arc
     const pick = await page.evaluate(() => {
@@ -111,6 +113,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(zs.a[0] !== zs.a[1], 'a minefield shows either its detail or its hazard symbol, never both: ' + JSON.stringify(zs));
   await page.evaluate(() => MV.setEffects({ fires: [], mines: [], smoke: [] }));
   ok((await page.evaluate(() => MV.layers.fx.children.length)) === 0, 'the sprites go when the effects do');
+  // KEEPER K5 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs Daniel)
   // THE HOMING QUESTION (Core p.190; Daniel, 2026-12-06): one question per round, each target a button in the question box, "n of m" and what is left
   const hq = await page.evaluate(() => {
     const us = S.units.filter((u) => u.hex).slice(0, 2); window.__sent = []; window.send = (a) => { window.__sent.push(a); };
@@ -122,18 +125,21 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   await page.click('#ask button[data-act="homing"]:nth-of-type(2)'); await page.waitForTimeout(100);
   const hs = await page.evaluate(() => window.__sent);
   ok(hs.length === 1 && hs[0].target === hq.id, 'a button answers with that target ' + JSON.stringify(hs));
+  // KEEPER K5 end
   // the homing question holds the combat report back like the other fire questions (Daniel, 2026-12-07: the report popped up before he could assign the round)
   const held = await page.evaluate(() => { const q0 = S.queue.length; S.queue.push({ l: "  [Ranged] test line", s: "ranged" }); const shown0 = S.shown.length; releaseLog("homing"); const r = { held: S.queue.length === q0 + 1 && S.shown.length === shown0 }; S.queue.pop(); return r; });
   ok(held.held, 'a homing question keeps the ranged-phase report queued ' + JSON.stringify(held));
   // the TAG step has a Next target button when there is more than one target, and the Move tab offers Back up while the unit is only being looked over (move_order)
   const tg = await page.evaluate(() => { const keep = [S.req, S.tag, S.mv]; S.req = { kind: "tag", unit: 0, candidates: [{ id: 0, name: "A", distance: 3 }, { id: 1, name: "B", distance: 5 }] }; S.tag = { sel: 0, aim: "mech" }; const html = ctx3Html(); [S.req, S.tag, S.mv] = keep; return /data-act="tagnext"/.test(html); });
   ok(tg, 'the TAG step offers a Next target button');
+  // KEEPER K1 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs Daniel)
   // a BARE hex in the TAG step (Daniel, 2026-12-07): a tap on a listed hex picks it, Commit would send {hex}, a second tap puts it away; the held TAG report waits for the step to end
   const fh = await page.evaluate(() => { const keep = [S.req, S.tag], u = S.units.find((x) => x.hex) || S.units[0]; S.req = { kind: "tag", unit: u.id, candidates: [], hexes: [{ hex: "0505", tn: 6, weapon: "TAG" }] }; S.tag = { sel: null, aim: "mech" }; const t1 = tagTap("0505"), f1 = tagFree() && tagFree().hex, t2 = tagTap("0909"); tagTap("0505"); const f2 = tagFree(); S.queue.push({ l: "  [TAG] x", s: "tag" }); const n0 = S.queue.length; releaseLog("tag"); const held = S.queue.length === n0; releaseLog("spot"); const out = { t1, f1, t2, f2, held, freed: S.queue.length === 0 }; [S.req, S.tag] = keep; return out; });
   ok(fh.t1 && fh.f1 === "0505" && !fh.t2 && !fh.f2, 'a tap on a listed bare hex picks it for TAG, a tap elsewhere is not the TAG step\'s, a second tap puts it away ' + JSON.stringify(fh));
   ok(fh.held && fh.freed, 'the TAG report is held while TAG questions go on and released at the next kind of question ' + JSON.stringify(fh));
-  const bk = await page.evaluate(() => { const u = S.units.find((x) => x.team === S.myTeam && x.walk > 0) || S.units[0]; const keep = [S.req, S.mv, S.myTeam, S.sel]; S.myTeam = u.team; S.sel = u.id; S.req = { kind: "move_order", candidates: [u.id] }; S.mv = { unit: u.id, walk: 4, run: 6, jump: 0, entry: false, options: [] }; let html = ""; try { html = pageHtml("Move", {}); } catch (e) { html = "ERR " + e.message; } [S.req, S.mv, S.myTeam, S.sel] = keep; return html; });
-  ok(/Back up/.test(bk), 'the Move tab offers Back up while a unit is looked over, before its move question ' + bk.slice(0, 120));
+  // KEEPER K1 end
+  const bk = await page.evaluate(() => { const u = S.units.find((x) => x.team === S.myTeam && x.walk > 0) || S.units[0]; const keep = [S.req, S.mv, S.myTeam, S.sel]; S.myTeam = u.team; S.sel = u.id; S.req = { kind: "move_order", candidates: [u.id] }; S.mv = { unit: u.id, walk: 4, run: 6, jump: 0, entry: false, options: [] }; let html = ""; try { html = tabPage("Hex", u.id, u.hex, false); } catch (e) { html = "ERR " + e.message; } [S.req, S.mv, S.myTeam, S.sel] = keep; return html; });
+  ok(/Back up/.test(bk), 'the Hex tab offers Back up while a unit is looked over, before its move question (it was a Move page button until the tabs went live) ' + bk.slice(0, 120));
   ok(errs.length === 0, 'no page error ' + errs.join(' '));
   console.log(out.join('\n')); await b.close();
 })().catch((e) => { console.log(out.join('\n')); console.log('FAIL script: ' + e); process.exit(1); });

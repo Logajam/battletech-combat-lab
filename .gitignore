@@ -23,3 +23,6 @@ data/maps/
 # Combat Lab in the browser (tools/build_web_lab.py): the finished static site
 web_lab/
 data/_modified/
+
+# P38 tabs mockup (tools/make_tabs_mockup.py): built output, published as an Artifact
+build/tabs_mockup/

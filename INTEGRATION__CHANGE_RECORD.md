@@ -1,3 +1,163 @@
+### 2026-12-09 (P38c, slice 3) - Nova CEWS: network, ECM, probe, heat (REVIEW PENDING (higher-level model))
+Built from Daniel's pasted rule text (Interstellar Operations; not in the library, so no page cited) and checked against MegaMek's source (net of at most 3
+nodes, a change applies from the next round, Nova ECM only hits Nova networks, probe range 5, which Daniel corrected to 3).
+- ENGINE. `equipment_systems.rs`: `is_nova`, `nova_in_use` (the first Nova that is neither destroyed nor switched off; none while shut down), `nova_heat`
+  (+2 while one works, inside `stealth_heat`, so every heat line already counts it), `nova_connect` / `nova_reset` / `apply_wanted_nova` (the person's
+  wish `UnitChoices.nova_net`: applied at once before the unit's first move, otherwise in the End Phase, so a link works from the next turn). Nova is an
+  activated item (off = no ECM, probe, network, heat). `electronics::is_ecm` counts it; `smoke::PROBE_RANGES` gives it 3 (Daniel, same day: Nova ECM and probe reach only 3 hexes, `NOVA_RANGE`, `electronics::field_radius`). `c3.rs`: `Kind::Nova`
+  (C3i rules; at most 3 units a network, not cut off by Null Signature / Chameleon, degraded only by a hostile working Nova within 3 hexes).
+- PAGE. Weapons tab: "Nova network" block, two drop-downs of the team's Nova units + Connect + Reset network (`tabNova`, `nova-link` / `nova-reset`,
+  `novaSwitch`); the switch handler takes `nova_link` / `nova_reset`; `equipment_json` has `nova`.
+- A Nova unit now jams, probes and heats for the BOTS too (the rule was missing before), so battles with a Nova carrier can change. The 68 reference battles still PASS (none carries a Nova).
+- TEST: `activated_gear.rs` `nova_cews_networks_follow_the_persons_links`.
+- NOT BUILT: Nova on fighters / small craft; the bots do not set Nova networks (their units start unlinked unless the setup names `"c3": {"net": ...}`).
+
+### 2026-12-09 (P38c, slice 2) - the rest of the activated list, Blue Shield and AMS in it (REVIEW PENDING (higher-level model))
+Daniel's calls: build the whole list; C3 needs networks, not an off switch; the heavy flamer is not activated (the first list wrongly had it: my
+search printed a stale heading, Core p.184 "Gauss rifles" carries the Activated line); weapons that can be off "make it so" (an extra mode button);
+AMS is a plain on / off switch engaging the most damaging attacks first (already how `ams.rs` orders it; Daniel's call, not the book). Built: items are
+switched by id (`systems_off` key "item:<id>", `equipment_systems::activated_item`): Gauss rifles, improved heavy laser, machine gun array (a
+deactivated weapon is skipped by `get_weapons`, so it cannot fire, is not engaged or listed; a hit on it causes no component explosion), and the gear:
+ECM suites / Angel ECM (`electronics::live_ecm`, via `electronics::dead`, which now counts a switched-off item as dead: Artemis and Apollo links, C3),
+active probes (`smoke::probe`), the Watchdog, Apollo, Artemis IV / V. The page: a Weapons tab row of an activated weapon has an Active / Off button,
+and the list at the bottom of the tab now holds everything switchable plus Blue Shield and each AMS (moved out of the Equipment list). The wish
+applies at once before the unit's first move, else in the End Phase. The ECM wish key of slice 1 ("ecm") is now the ECM item's own id. Tests:
+`tests/activated_gear.rs` (ECM, Gauss). Bots never get a wish: nothing changes for them.
+
+### 2026-12-09 (P38c, slice 1) - activated gear a person can switch: stealth family and ECM (REVIEW PENDING (higher-level model))
+Daniel: the "Activated" gear of Core p.180 shows at the bottom of the Weapons tab so the player controls it; "during deployment, changes to that list
+are applied from the beginning of the game; afterwards their state changes according to the timing of their rules" (p.180: reversed in the End Phase).
+Built: `equipment_systems::ACTIVATED` (stealth armour, Null-signature, Void-signature, Chameleon LPS, ECM suite), a person's WISH per kind
+(`UnitChoices.activated`, set by the new "activated" equipment switch), applied AT ONCE while the unit has not yet moved in turn 1 and otherwise in the
+End Phase (`end_turn` -> `apply_wanted_activated`); the engine sends the list (`equipment.activated`: kind, name, page, on, want) and the tab draws it, saying
+"will switch ... in the End Phase" while a wish waits. `ecm_live` now honours an ECM switched off (`systems_off`, the same list the bots' stealth switching
+uses, so stealth was already honoured). Bots get no wish: their battles are unchanged. The rest of the p.180 list (probes, C3 / C3i, Artemis, Apollo,
+Watchdog, Gauss, improved heavy laser, machine gun array, heavy flamer) is shown greyed: each needs its "off" effect built (Backlog P38c). Test:
+`tests/activated_gear.rs`. The earlier mockup-only On / Off buttons (`p38gear`) are gone.
+
+### 2026-12-09 (P38d) - play_tabs.js folded into the page files (REVIEW PENDING (higher-level model))
+Code-only tidy-up, nothing Daniel should see. `play_tabs.js` is gone: the tab pages, wings and inspector are in `play_panels.js` (where the
+functions they replaced stood), the heat-hazard tables and `hazardList` in `play_questions.js`, `warnText` in `play_controls.js` (the old
+`warnTextBase` / `hazardListBase` are now `planWarning` / `routeHazards`, and the composites call them). The 53 `p38` / `P38` names are
+`tab...` / `TAB_...`; the CSS classes, the `data-act` names and the stored preferences keep their p38 names so nothing stored is lost. Dead code
+deleted: the old tab lists (`TABS`, `INSP_TABS`, `INSP_OF`, `UI.wtab`), `inspHtml`, the old Unit / Target / Move / Weapons / Heat pages of
+`pageHtml`, and what only they used (`critsHtml`, `weaponModesHtml`, `weaponsTab`, `armorTab`, `ammoText`, `isDistant`); the `wtab`, `whead`,
+`itab`, `ictx` cases of `act`, which `tabAct` already handled first (`whead`, a flick on a wing's header, cycled that dead list: it no longer
+does anything). Dropped from `lab/src/main.rs` PAGES, `play.html`, `build_web_lab.py`, `publish_web_lab.py`, `make_tabs_mockup.py`.
+Found on the way (two buttons that had NO home since the tabs went live earlier today; the old Move / Heat pages were their only place): BACK UP
+(Daniel, 2026-11-27) is back on the Hex tab's "In this hex you can also" while a unit is moving, and the HEAT LIMIT FOR FIRE! plus / minus is back
+under the Status tab's heat bar (your own units). `check_web_hexfire.py` now looks for Back up on the Hex tab (`tabPage`) instead of the deleted
+Move page; the assertion is the same. Daniel: look at where they sit. WIRING regenerated. Backlog P38d removed.
+
+### 2026-12-09 (P38b) - the Status tab's physical attacks at any time (REVIEW PENDING (higher-level model))
+Daniel: "own-side numbers only". New LOOK query `phys_look` (`play_session.rs` `common_tools`, exempted from the saved record where `history` and
+`los_from` are): the engine's own `physical::options_at` against a made-up standing 'Mech, same level, in the hex ahead, plus `base_tn` with no
+target part. So actuator damage, the unit's piloting / movement / heat modifiers and the real damage show in any phase; the target's movement,
+terrain and arcs are added only in the Physical Attack Phase (the tab says so). A push needs a real target and is not listed. `play_tabs.js`
+asks again when the unit's hex, facing, crits, heat or the phase change; enemy units keep the page's book base numbers. Backlog P38b removed.
+
+### 2026-12-09 (P38a) - the engine says which weapons are destroyed (REVIEW PENDING (higher-level model))
+The play page used to guess a weapon was gone (its location destroyed, or a hit slot with the weapon's name), so two of one weapon in one
+location could not be told apart. `units_json` (`play_session.rs`) now sends `destroyed` on each weapon row: true when a hit slot carries THIS
+item's id (`equipment_systems::destroyed_ids`) or every location it sits in is destroyed (`Location.destroyed`); and `jammed` (`Item.jammed`).
+`play_tabs.js` `p38wDead` reads the field (a fire-phase declaration row, which has none, is looked up in the unit's own weapon list by item id).
+No engine behaviour changed, only what is sent. Backlog P38a removed.
+
+### 2026-12-09 (the P38 tabs live) - the tabs mockup becomes the play page's code (REVIEW PENDING (higher-level model))
+Daniel: "Ok, convert into live code and publish." The mockup's `p38.js` / `p38.css` (reference_art, reviewed through v6) are now
+`engine/lab/web/play_tabs.js` (loaded last) and a block of `play.html`'s styles. The wings and the inspector share five tabs (Hex, Status,
+Weapons, Armor, Crits); Weapons ends with the equipment switches, and the Flush flag opens it there. The engine now sends each unit's armor and
+structure kind as the unit file names them (`units_json`: `armor_kind`, `structure_kind`), replacing the mockup's two hard-coded units. The mockup
+builder copies the live file (the p38 files are deleted). Open: BACKLOG "P38 LEFTOVERS".
+
+### 2026-12-09 (flush in the firing phase; wings and action bar; last updated to the minute) - Daniel's review of the pinned bars (REVIEW PENDING (higher-level model))
+Daniel: "Coolant pods and RHS, we'll move that choice to the firing phase, which is the point of that flush flag. I'd only bring up a choice window
+at the end of the physical phase if they did not already flush, and external heat or heat from engine damage newly received this turn during the
+firing or physical phase was applied pushing them above their heat tolerance setting." Rules: both are engaged in the Heat Phase (Core pp.102-103,
+208); only the moment the person chooses moved.
+- ENGINE (person-controlled units only; bots unchanged): a person's coolant pods never flush on their own (the old "Automatic" mode is gone for them);
+  the flush (a pod, or radical heat sinks) is for this turn only and is cleared after the Heat Phase (`heat.rs` `resolve_heat_phase`). The pod to
+  flush can be chosen by id (`UnitChoices.coolant_pod`; `equip::use_coolant_pod` takes it if still unused). The End Phase question (`play_session.rs`
+  `end_phase`) is asked for cooling only when no flush was chosen, heat the person could not foresee arrived (outside heat, or engine hits taken
+  since the Weapon Attack Phase began: `UnitChoices.fire_engine_hits`, set in `attack_resolution.rs`) and the expected end heat
+  (`heat::expected_end_heat`, now counting engine, outside, stealth and capacitor heat) is above the person's heat tolerance (`tolerance` switch,
+  the page's heat limit, default 4); jams and a held shutdown still ask as before. `equipment_json` lists the pods with their locations.
+- PAGE: the Flush flag opens the active unit's inspector at the equipment section; coolant pods are ONE line with a dropdown (Hold / Flush LT this
+  turn ...), radical heat sinks show the roll they need when switched on ("needs 6+ on 2D6 or the system is destroyed"); the flag lights when the
+  turn would end above the tolerance. The heat limit is sent to the engine when changed.
+- WINGS / ACTION BAR: upright, the wings sit between the Selected and Active bars, and opening a wing closes the report (and the report closes the
+  wings), so the two can no longer cover each other (Daniel's deadlock). The action bar is pinned to the main map area between the side columns
+  (closing a wing no longer moves the buttons); the heat widget no longer stretches (`play.html`).
+- P30: "Last updated" in the Lab's title shows the build time to the minute in the reader's local time (`tools/build_web_lab.py` stores UTC +
+  short commit; `lab_start.js` `lastUpdated`).
+- BACKLOG: P21 (d), P18 and P3a ("we're doing this organically") removed at Daniel's word; the homing bug reworded (the bug is the game going BACK to
+  the unit that had committed); turn arrows removed (they work as intended); the "split" page error removed (it came from my screenshot script).
+- `tests/check_play.py`: the kitchen game chooses the flush in the firing phase and checks a pod is spent; voluntary shutdown is set by switch there.
+- Daniel's second look (same day): unexpected heat counts from the firing phase only ("Heat from the movement phase is already recorded and
+  mentioned in the heat widget": `UnitChoices.fire_outside_heat`); the inspector's header is one line (page, hex, unit, why) instead of repeating the
+  Selected bar; on a wide screen the turn / phase counter is the right column's top line (a counterweight to the Menu bar; the map's copy is hidden);
+  the unit card is pinned to the main map area (it lay over the unit list with the right wing closed); turning wide -> upright clears the panels'
+  wide heights (the Active line sat over the Menu line) and closes the wings. Mockup v4 published (same artifact). Checks now wait for the branch's
+  merge (CLAUDE.md, Daniel's word).
+- Third look (same day): NO TITLE BARS (Daniel: "remove the inspectors title line entirely ... the inspector comes out of the last line"; the
+  report's title "in the active unit bar"): the inspector's header is hidden (its foot grip is the drag handle) and the Last bar's Inspect button
+  is its Close; the report's header is hidden and the Active bar carries its title (`syncRepBtn`, `S.repTitle`). The report is the inspector's size
+  (half the map area; the short-screen 2/3 is gone). The action bar is scaled DOWN to fit its box between the side columns (`place` in
+  `layoutPanels`; it spilled into the wing columns on a phone held sideways). Mockup v5: "Phone sideways" 915 x 370.
+- Fourth look: GRIPS on the inspector (its foot) and the report (its head), bars like the wings': a tap toggles half / full height of the area
+  between the bars, a flick grows / shrinks (`ihead` tap, new `rgrip` act, `#report[data-full]` in `fitReport`). Mockup v6: the Armor drawing
+  fits the inspector's height (never under 150 px) with the armor / structure kinds stacked beside the head; crits three columns in the inspector,
+  two in the wings; both phone views the same phone (412 x 860 upright) at one scale.
+
+### 2026-12-09 (pinned unit bars, tabs mockup v3) - the unit bars fixed to the map area; the tabs after Daniel's review (REVIEW PENDING (higher-level model))
+Daniel: "permanently lock the Active unit and the selected unit bars into the top and bottom of the map area ... the inspect and the report buttons
+are always in roughly the same spot"; the camera widget "overlaps the menu button" on a phone held sideways; phone upright "not showing the menu bar".
+- LIVE PAGE: on a wide screen the Last (Selected) and Active lines leave the side panels for `#selbar` / `#actbar`, pinned to the top and bottom of
+  the map area between the side columns (upright they already were the top panel's last line and the bottom panel's first). The map insets count
+  them; the action bar sits on the Active bar. The inspector hangs from the Selected bar (half the map area, full = down to the Active bar), so the
+  Menu bar is never covered; the report rises from the Active bar between the side columns (`tt_layer.js` `fitReport`). The camera widget is placed
+  at the main map area's upper left, right of the left column whether its wing is open or not (cause of the overlap: a closed wing gave its column
+  to the clear area, and the widget followed it onto the Menu bar).
+- MOCKUP v3 (`reference_art/battlerom_ui/tabs_mockup/`): five tabs (Actions folded into the Hex tab's "In this hex you can also"; to-hit math its
+  own inspector view), Weapons as name + location / ammo choice / modes (audit in BACKLOG P38 v3), armour rows centred with front / rear fill
+  order and per-hit chunk outlines read from the log, every crit slot listed in two or three columns, Status with armor bars, crits taken and the
+  heat hazard (shutdown, ammunition, inferno p.192, life support; also on the Commit warning and the move's hazard list; only the highest heat
+  step of each effect applies, Core p.104). Signed: Claude.
+
+### 2026-12-09 (website build) - the live site's unit list was stale; the build and the publish can no longer ship one (REVIEW PENDING (higher-level model))
+Daniel: the phone shows no Unit / Model split; suspected a branch reverting to an older build (also the TAG / hex regression).
+- FOUND (the public `gh-pages` commit, "from main dbb95b8b", 2026-12-07 15:07): its `combatlab.wasm` is byte-identical to a fresh build of
+  dbb95b8 (#402), and its pages match dbb95b8's; only `catalog.json` was stale (0 of 3,905 units with chassis / model). Nothing on `main` was
+  reverted (PRs #400-#424 checked file by file). So the TAG / hex behaviour on the site IS #402's code: a bug to reproduce, not an old build.
+- CAUSE: `build_web_lab.py` read the lists from a desktop Lab on fixed port 8797; with an older Lab still running there, the new one panics
+  on the taken port (its error went nowhere) and the old one answered.
+- FIX: the build reads the lists from the address its own new server prints (refuses if it prints none); always rebuilds the desktop Lab,
+  `--skip-wasm` too; refuses a list with chassis / model for under 95% of units. `publish_web_lab.py --push` refuses unless the checkout is
+  `origin/main` exactly and clean, and refuses `--skip-build`. Unit search reads chassis + model ("as7" finds the Atlases). Signed: Claude.
+
+### 2026-12-08 (tabs mockup v2) - the P38 tabs on the REAL play page, played from a recorded game (REVIEW PENDING (higher-level model))
+Daniel: v1 was "only loosely based on the code"; "try again, this time using the actual engine code as a baseline". The live site is untouched.
+- HOW: `tools/make_tabs_mockup.py` copies `engine/lab/web`'s play page unchanged and adds `mock_engine.js` (answers `play_poll` / `play_answer` /
+  `play_query` from a recording; `#step-N` plays it up to answer N) and `p38.js` / `p38.css`, which replace `drawWings`, `drawInsp`, `openInsp` and
+  wrap `act`. Porting = moving p38.js into `play_panels.js` / `play_controls.js`.
+- A RECORDING OF A PLAY-PAGE GAME did not exist (saved games are set-up + seed + orders and need the engine). `tools/record_play_game.py` (+ `.js`)
+  makes one: Combat Lab server, Rakshasa MDG-1A (page) vs Shadow Hawk SHD-2H (Gladiator), seed 23, driven to turn 4 (44 calls).
+- THE TABS: Hex / Status / Weapons / Armor / Crits / Actions everywhere; wing subject Mine / Selected, kept per phase and side in a stored pref;
+  inspector tab picked from context with the reason in its header; Status stacked (facts, flags with "Carrying", heat bar with the Core p.103
+  steps, weapons, armour, crits); Weapons = today's mode table with a TN column and shorter ammo-bin buttons, then equipment; armour as
+  Daniel asked (our boxes, one pip per point, MekBay pip shapes, kind in the header); crits in three columns, short names, no trailing empties.
+- MOCKUP-ONLY: armour / structure kind is hard-coded for the two units (lilac dashed outline = not sent by the engine yet); the page's debug lines
+  are off. Live-page issues seen on the way are in BACKLOG Section 1. Signed: Claude.
+
+### 2026-12-08 (keepers) - features Daniel asked for are pinned so they cannot quietly disappear (REVIEW PENDING (higher-level model))
+Daniel: "My problem for the moment is features that seem to disappear. For example there was a point where I could target the ground with TAG. Then we updated the code for artillery and suddenly an older discontinued method that did not let me target the ground was reinstated. ... Do you have a method to avoid mutation like that?"; to the method proposed: "Please do."
+- WHY IT HAPPENED (read from the record): the 2026-12-06 TAG change was page-only and its test checked the tap, not that a TAG really lands on an empty hex; on 2026-12-07 the engine refused every bare hex (the TAG step was skipped) and the old Mech / Hex toggle was still there. Nothing failed, because no test held the thing Daniel cared about, and a decision kept only in this record does not stop the next session.
+- THE METHOD: `INTEGRATION__KEEPERS.md` (new) lists KEEPERS (Daniel's words + a test that plays the promise, its code fingerprinted) and TOMBSTONES (methods he replaced: their names or files must not come back). `tests/check_keepers.py` (new, ~1 s) checks that every keeper's test exists, is run by `run_checks.py`, and is unchanged since its stamp; that no keeper on main has vanished from the list; that no tombstone has come back. Re-stamping a changed keeper needs `--daniel "<date>: <his words>"`, written into its history. `run_checks.py` runs the guard on every change, docs-only included.
+- KEEPERS K1-K8 (TAG at an empty hex; artillery does not target units; the 18+ hex distant shot; homing found on arrival; the homing question; homing blind fire; firing at a hex inside the fire phase; spotting as an action). New end-to-end tests in `engine/core/tests/keepers.rs` (K1 plays the person's TAG question through `HumanBots` with no enemy on the board; K2 `kind_options`; K3 fires a distant shot and lands it next turn), added to `CARGO_TEST_ARGS`; the page halves are marked sections of `check_web_hexfire.py`. Proved: with the pre-fix TAG gate put back in `human_bots.rs`, K1 fails; a loosened assert, an un-sanctioned re-stamp and a revived `data-act="tagaim"` each fail the guard.
+- TOMBSTONES T1-T3: the TAG Mech / Hex toggle, the separate "fire at a hex?" question (`hex_fire.rs`), the spotting question and chooser; comments at `play_panels.js`, `hex_attack.rs`, `tag.rs`.
+- Two adopted tests no longer skip themselves quietly (`homing_hex.rs` blind-fire, `hex_attack.rs` spotting action): a missing setup now fails. Engine behaviour unchanged (tests and comments only).
+- Rules: CLAUDE.md working rule, PROJECT_MAP Section 7 (standing prompt), BACKLOG Section 8 (a confirmed play-test item gets a keeper). Signed: Claude.
+
 ### 2026-12-07 (P25) - "LAST UPDATED" beside ALPHA in the title bar (REVIEW PENDING (higher-level model))
 Daniel: add a "Last updated" tag next to the alpha status. `tools/build_web_lab.py` writes `web_lab/build.json` (the date of HEAD's commit and its short name); `lab_start.js` reads it and the title bar says "ALPHA . LAST UPDATED 2026-12-07" (hover: the build). The desktop Lab has no `build.json` and shows ALPHA only. Test: `check_web_ui.py`.
 

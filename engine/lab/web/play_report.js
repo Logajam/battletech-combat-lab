@@ -185,9 +185,9 @@ function fmtDamage(l, target, st) {
   return `<div class="rl${big ? " big" : ""}">${esc(t)}</div>`;
 }
 function renderReport() {
-  const r = $("report"); if (!r.firstChild) r.innerHTML = '<div id="rbox"><div id="rhead"><b id="rtitle">Report</b></div><div id="rbody"></div></div>';
+  const r = $("report"); if (!r.firstChild) r.innerHTML = '<div id="rbox"><div class="rgrip" data-act="rgrip" data-flick="1" title="Tap or pull up: full height"><span class="gbar"></span></div><div id="rhead"><b id="rtitle">Report</b></div><div id="rbody"></div></div>';
   const fresh = r.dataset.mode === "fire";
-  $("rtitle").textContent = fresh ? "Combat report" : "Report";
+  $("rtitle").textContent = fresh ? "Combat report" : "Report"; S.repTitle = $("rtitle").textContent;   // shown on the Active bar (the report's own title bar is hidden)
   r.classList.toggle("nodice", !O.dice);
   $("rbody").innerHTML = reportHtml(fresh ? S.fresh : S.shown) || '<div class="rd">Nothing to report yet.</div>';
   // the report opens at the start of the latest phase it has (B20)
@@ -195,13 +195,18 @@ function renderReport() {
   $("rbody").scrollTop = fresh || !last ? 0 : last.offsetTop - $("rbody").offsetTop;
 }
 // the Report button is the report's Close button while it is open (chrome() writes the same two states when it redraws the panel)
-function syncRepBtn() { const b = $("rep-btn"), open = repOpen(); if (b) { b.textContent = open ? "Close" : "Report"; b.dataset.act = open ? "report-close" : "report"; } }
+function syncRepBtn() { const b = $("rep-btn"), open = repOpen(); if (b) { b.textContent = open ? "Close" : "Report"; b.dataset.act = open ? "report-close" : "report"; }
+  // the report's title rides on the Active bar while it is open (its own title bar is gone, Daniel 2026-12-09)
+  const t = document.querySelector("#app .line.act .t"); if (t) { let rt = t.querySelector(".rt"); if (open && !rt) { t.insertAdjacentHTML("beforeend", ' &middot; <b class="rt"></b>'); rt = t.querySelector(".rt"); }
+    if (rt) { if (open) rt.textContent = S.repTitle || "Report"; else { rt.previousSibling && rt.previousSibling.nodeType === 3 && (rt.previousSibling.textContent = rt.previousSibling.textContent.replace(/ \u00b7 $/, "")); rt.remove(); } } } }
 function openReport(fire) {
+  // upright, the report and the wings share the room between the two bars: the report closes them (and a wing opened closes the report)
+  if (!UI.wide && (UI.wing.L || UI.wing.R)) { UI.wing = { L: 0, R: 0 }; drawWings(); }
   const r = $("report"); r.dataset.mode = fire ? "fire" : "all"; renderReport(); r.style.display = "block"; syncRepBtn();
   if (typeof TT !== "undefined") TT.sync();
 }
 // the combat report's lines are kept until it is CLOSED: clearing them on opening made the next redraw show "Nothing to report yet" (found 2026-12-01)
-function closeReport() { S.fresh = []; $("report").style.display = "none"; syncRepBtn(); if (typeof TT !== "undefined") TT.sync(); }
+function closeReport() { S.fresh = []; $("report").style.display = "none"; $("report").dataset.full = ""; syncRepBtn(); if (typeof TT !== "undefined") TT.sync(); }
 function toggleReport() { const r = $("report"); if (r.style.display === "block") closeReport(); else openReport(false); }
 function applyLook() { document.documentElement.setAttribute("data-theme", O.look); document.body.setAttribute("data-theme", O.look); }
 window.addEventListener("resize", () => { if (S.board) { chrome(); refocus(); } else chrome(); });

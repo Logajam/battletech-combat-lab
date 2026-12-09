@@ -1,0 +1,110 @@
+# Keepers: features that must not quietly disappear
+
+Daniel (2026-12-08): "My problem for the moment is features that seem to disappear. For example there was a point where I could target the
+ground with TAG. Then we updated the code for artillery and suddenly an older discontinued method that did not let me target the ground was
+reinstated. ... Do you have a method to avoid mutation like that?" This file is that method. Nothing here is rulebook text.
+
+## How it works
+
+- A **keeper** is one thing Daniel asked for, in his words, pinned by a test that plays it the way a person meets it. The test's code is
+  fingerprinted. `tests/check_keepers.py` (run by `tests/run_checks.py` on EVERY change, docs included; about a second) fails when a keeper's
+  test is missing, is not in the suite that runs, or has changed since it was stamped.
+- A **tombstone** is a method Daniel replaced. Its old name, file or wording is listed, and the check fails if it comes back.
+- **The rule for every session:** a failing keeper is a question for Daniel (was the feature lost by mistake, or has he changed his mind?),
+  never a test to loosen, delete or re-stamp on your own. To change what a keeper promises, ask Daniel, change the test, then
+  `python tests/check_keepers.py --stamp K<n> --daniel "<date>: <his words>"` (his words go into the keeper's history). To retire a keeper,
+  move it to "Retired keepers" with his words. A keeper never skips itself: a missing setup makes it FAIL.
+- **When a keeper is written:** when Daniel confirms a built thing works (it leaves the PLAY TEST LIST, `INTEGRATION__BACKLOG.md` Section 8),
+  or gives a design call that is built (Section 5 decisions, his words in the Change Record). New keepers: add the entry with
+  `- Fingerprint: new`, then `python tests/check_keepers.py --stamp K<n>`.
+- **When a method is replaced:** add a tombstone, and a comment at the place in the code ("replaced <date>, Daniel: ...; tombstone T<n>").
+- Test lines: `rust <file>::<fn>` (a `#[test]` in an engine test file) or `web <file>::K<n>` (the lines of a website check between
+  `KEEPER K<n> begin` and `KEEPER K<n> end`). New end-to-end keepers go in `engine/core/tests/keepers.rs`.
+
+## Keepers
+
+### K1 - TAG can designate an empty hex
+- Daniel (2026-12-07): artillery of any type, artillery cannons or Thunder ammo on the team make any hex worth a TAG; LRM 15/20s make a
+  mined hex worth one. Lost once already: the TAG step was skipped when no enemy could be tagged (fixed twice on 2026-12-07).
+- Promise: with an Arrow IV on the team and NO enemy to TAG, a person is still asked the TAG question, may pick an empty hex, the roll is
+  made, a hit spots and designates the hex, and a homing round finds it. On the page: a tap on a listed hex picks it, a second tap puts it away.
+- Test: rust engine/core/tests/keepers.rs::keeper_k1_a_person_tags_an_empty_hex
+- Test: web tests/check_web_hexfire.py::K1
+- Fingerprint: 5df41793c5a6
+- Status: built; on the PLAY TEST LIST
+
+### K2 - Artillery does not target units
+- Daniel (2026-12-03): "Artillery usually can't target units ... normal targeting of units is not permitted."
+- Promise: an Arrow IV offers no shot at a unit; the one exception is a homing round at a unit a friendly TAG designated (the bots' shortcut).
+- Test: rust engine/core/tests/keepers.rs::keeper_k2_artillery_does_not_target_units
+- Fingerprint: 4bca12be0e3c
+- Status: built
+
+### K3 - An Arrow IV at 18+ hexes is a distant shot that lands next turn
+- Daniel (2026-12-03; confirmed working 2026-12-07): the 18+ hex shot at a hex (Core p.182), with any round.
+- Promise: the shot is allowed, announced, does not land the turn it is fired, and lands the next turn.
+- Test: rust engine/core/tests/keepers.rs::keeper_k3_an_arrow_iv_at_18_hexes_lands_next_turn
+- Fingerprint: 24f440de19af
+- Status: confirmed by Daniel
+
+### K4 - A homing round's target is found when it ARRIVES; none: it fails
+- Daniel (2026-12-06): "lets get homing ammo working correctly"; his payload idea: the 8-hex search happens when the round arrives; no
+  TAG-designated target: it fails and nothing happens.
+- Test: rust engine/core/tests/homing_hex.rs::a_homing_round_with_no_tagged_target_fails_and_nothing_happens
+- Test: rust engine/core/tests/homing_hex.rs::a_designated_target_more_than_eight_hexes_from_the_hex_is_not_found
+- Fingerprint: 6f7bbe78c059
+- Status: built
+
+### K5 - The player assigns each homing round to a TAG-designated target
+- Daniel (2026-12-06): "the question format is an appropriate way to give players agency": one question per round, every designated
+  target listed (hexes too); a single target is assigned without asking.
+- Test: rust engine/core/tests/homing_hex.rs::with_several_designated_targets_the_pick_chooses_which_one_the_round_goes_to
+- Test: rust engine/core/tests/homing_hex.rs::a_single_designated_target_is_assigned_without_a_question
+- Test: web tests/check_web_hexfire.py::K5
+- Fingerprint: bdbac7219638
+- Status: built; on the PLAY TEST LIST
+
+### K6 - Homing may go to a hex nobody sees (option HOMING_BLIND_FIRE, on by default)
+- Daniel (2026-12-06, item 7): homing rounds may be fired at a hex the firer cannot see, with no spotter; a standard round still needs one.
+- Test: rust engine/core/tests/homing_hex.rs::homing_may_go_to_a_hex_nobody_sees_and_a_standard_round_may_not
+- Fingerprint: 10033516d708
+- Status: built
+
+### K7 - Firing at a hex is part of the fire phase, not a separate question
+- Daniel (2026-12-03, P20): "Firing at a hex is not a unique and separate action. It happens during the firing phase."
+- Test: rust engine/core/tests/hex_attack.rs::a_shot_at_the_ground_spends_heat_and_does_nothing
+- Test: web tests/check_web_hexfire.py::K7
+- Fingerprint: 1a7c1db2b935
+- Status: built
+
+### K8 - Spotting is an action of the fire phase, offered only when a friend can use it
+- Daniel (2026-12-03): "We're nixing that method. Way too cumbersome." Spotting is a special action; "No chooser. When a spot button is
+  pressed the target you have selected now becomes spotted. Push it again to unspot."
+- Test: rust engine/core/tests/hex_attack.rs::the_spotting_action_needs_a_friend_who_can_use_it
+- Fingerprint: 77cb8f356c24
+- Status: built
+
+## Tombstones
+
+### T1 - The Mech / Hex toggle button in the TAG step
+- Replaced 2026-12-07 (Daniel): the TAG step follows the fire phase's tap cycle (first tap the unit, the next tap its hex), and empty hexes
+  are tapped directly.
+- Never again: `data-act="tagaim"` in engine/lab/web
+- Never again: `case "tagaim"` in engine/lab/web
+
+### T2 - The separate "fire at a hex?" question
+- Replaced 2026-12-03 (Daniel, P20): a hex is an ordinary target of the fire phase (`hex_attack.rs`).
+- Never again: file engine/core/src/hex_fire.rs
+- Never again: `HANDLERS.hex_fire` in engine/lab/web
+- Never again: `"kind": "hex_fire"` in engine/core/src
+
+### T3 - The spotting question and its chooser
+- Replaced 2026-12-03 (Daniel): "We're nixing that method. Way too cumbersome." and "No chooser." Spots are set by the Spot toggle while a
+  unit is asked its target.
+- Never again: `HANDLERS.spot =` in engine/lab/web
+- Never again: `data-act="spot-hex"` in engine/lab/web
+- Never again: `json!({"kind": "spot"` in engine/core/src
+
+## Retired keepers
+
+(none yet: a keeper moves here only with Daniel's word, quoted)

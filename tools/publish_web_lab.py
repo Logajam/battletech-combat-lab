@@ -28,13 +28,25 @@ def run(args, cwd, **kw):
 # (The BTTT hold was lifted 2026-11-25: Daniel, "We have permission to use BTTT live now." BTTT ships in public builds.)
 
 def main(argv):
+    # ONLY MAIN, AS IT IS ON GITHUB (2026-12-09, Daniel: "That branch has been problematic"): the site is built from the files of this checkout,
+    # so a session branch behind main, or uncommitted edits, would go live labelled "from main". Refuse unless HEAD is origin/main and clean.
+    if "--push" in argv:
+        run(["git", "fetch", "-q", "origin", "main"], REPO_ROOT)
+        head = run(["git", "rev-parse", "HEAD"], REPO_ROOT).stdout.strip()
+        main_ = run(["git", "rev-parse", "origin/main"], REPO_ROOT).stdout.strip()
+        dirty = run(["git", "status", "--porcelain", "--untracked-files=no"], REPO_ROOT).stdout.strip()
+        if head != main_ or dirty:
+            raise SystemExit(f"NOT PUBLISHED: this checkout is not origin/main as it is ({head[:8]} vs {main_[:8]}{', with uncommitted changes' if dirty else ''}): "
+                             "git checkout --detach origin/main, then publish")
+        if "--skip-build" in argv:
+            raise SystemExit("NOT PUBLISHED: --push builds afresh (a kept web_lab/ may be an older build)")
     if "--skip-build" not in argv:
         subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")])
     if not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
         raise SystemExit("no build: run tools/build_web_lab.py")
     # the checks: text files carry no email address; nothing but the expected files
     expected = {"index.html", "play.html", "play.js", "play_map.js", "play_panels.js", "play_questions.js", "play_controls.js", "play_report.js", "tt_layer.js", "boardart.js", "lab_log.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "sprites", "three.min.js", "playworker.js", "coi.js", "coi-sw.js", "lab.css", "lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js", "custom_units.js", "online.js", "lab_online.js", "engine.js", "wasmio.js", "worker.js", "combatlab.wasm", "catalog.json", "data.pack.gz",
-                "data.pack.b64.txt", "defaults.json", "options.json", "mekbay_units.json", "availability.json"}
+                "data.pack.b64.txt", "defaults.json", "options.json", "mekbay_units.json", "availability.json", "build.json"}
     names = set(os.listdir(WEB))
     if names - expected:
         raise SystemExit(f"NOT PUBLISHED: unexpected files in web_lab/: {sorted(names - expected)}")

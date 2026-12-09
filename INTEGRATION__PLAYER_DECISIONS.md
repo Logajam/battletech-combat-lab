@@ -583,3 +583,126 @@ replaced by the critical-table weapon overlay (DECISION_HOMES Section 10 item 2)
 Not counted (built since, or listed elsewhere): hazard confirm, combat report pop-up, rear pips, sort options (all seven), grouping key (name, location,
 rear, twist, bin, mode, rate, number, range, jam), info bar ranges, nearest target first, map centring, Report / REC placement, long press for the
 Inspector (B13), turning in place (A2).
+
+## 26. Rules-first audit, chapter 1: Movement (Core Rulebook pp.42-53; backlog P33; 2026-12-08)
+
+Daniel (2026-12-08): go through the rules and find every place a player makes a choice, then see whether it is built; the bots do not
+know about a choice nobody programmed, so the first audit (Section 1, which started from the bots' questions) cannot find those.
+His hint for the wording: "opportunity" and "assigned". Method: the whole chapter read in the library's full text (not the summaries),
+each choice checked against the engine source and the play page by search. NOT PLAYED: "Page" means a control exists in the page code,
+not that it was tried. Rules described in our own words; pages cited.
+
+| # | The player's choice (page) | Engine | Page | Verdict |
+|---|---|---|---|---|
+| M1 | Which of your 'Mechs is assigned its move next, in Initiative order (p.44, p.39) | `move_order` | the move-order screen | Built |
+| M2 | Movement mode: stand still, walk, run or jump, one per turn (p.44) | `Pick` mode | Move tab, colours by mode | Built |
+| M3 | The route: forward and backward steps, facing changes, stopping short of full MP (pp.45-46) | pathfinder, drawn routes | waypoints, turn arrows, Back up | Built |
+| M4 | Walk backward one level up or down, with a PSR (p.46) | pathfinder (walking, PSR) | Back up | Built; worth a play test |
+| M5 | Minimum movement: one hex straight ahead without the MP, as a run (p.49) | `ranged_combat::minimum_move` feeds the reach | in the reach | Built |
+| M6 | Jump: destination, any landing facing, or jump in place for 1 MP to turn (p.50) | `move_options` (jump in place listed) | jump reach and arrows | Built |
+| M7 | Which of several equally short jump paths (p.51) | engine picks | none | No effect on play in the Core rules (only legality of the shortest path matters): no control needed |
+| M8 | Drop to the ground, 1 MP, not after a jump (p.51) | `drop_prone` | "Go prone at the end" | Built |
+| M9 | A prone 'Mech declares walk or run before it tries to stand (p.44, p.51) | DERIVED: Walk if the planned move fits the walking MP, else Run (`orchestrator.rs` ~l.299) | none | Taken from the plan, no separate question: good enough (Daniel, 2026-12-08, Q1) |
+| M10 | Prone: stay down and turn in place, or try to stand; repeated attempts while MP lasts (p.51) | `stand_up`, `prone_turn`, careful stand | Stand up, prone turn | Built (turning while staying prone was found missing 2026-11-24; `prone_turn` is now wired) |
+| M11 | After a successful stand: any facing for free, then move on (p.51) | stand plan | stand then arrows | Built (fixed 2026-11-24) |
+| M12 | MASC / supercharger: activate this turn (p.45, p.204) | `boost` | the MASC question | Built |
+| M13 | Charge or death from above, chosen as the move (p.48, pp.78-79) | `Pick` flags | Charge / DFA | Built |
+| M14 | TAG designation after movement, in Initiative order (p.53) | `tag.rs` | the TAG step | Built (keeper K1) |
+| M15 | **Twist the torso or flip the arms just before firing TAG; that choice then holds for the rest of the turn** (p.53) | NOT MODELLED: TAG numbers use the unit as it stands | none | **GAP** (see below) |
+| M16 | Cross a bridge on top, or pass under it (p.53) | bridges deferred (`terrain_rules.rs`: need the building rules) | none | GAP, known and deferred with buildings |
+| M17 | Hidden units: reveal a hidden unit at the start of the phase to move it; a revealed unit's point-blank shot (pp.44, 53, 230) | not built | none | GAP, an optional rule (p.230) not built at all |
+| M18 | Combat drop into an enemy's hex (p.48, p.227) | not built | none | Out of scope for now (a mission rule) |
+
+Not choices (checked and left out): realigning a 'Mech left between two hexsides (the opponent does it; a screen never leaves one), TSM
+and altered speeds (automatic), PSRs (rolled, not chosen), displacement and forced moves (the engine resolves them).
+
+**Gaps for the backlog:** M15 (new: twist / flip before TAG); M16 and M17 already known (bridges with buildings; hidden units not built).
+
+**Questions for Daniel:**
+- Q1 (M9): is a prone 'Mech's walk / run taken from the planned move good enough, or should the player declare it before the stand roll
+  as the book has it? It only matters if a player wants to declare Run and then stop short.
+  ANSWER (Daniel, 2026-12-08): "I consider that good enough. (That is also a rule that is commonly dropped among players, so my worry
+  is low.)" M9 stays derived from the plan; no separate declaration.
+
+## 27. Rules-first audit, the rest of the Core Rulebook (backlog P33; 2026-12-08)
+
+Daniel (2026-12-08): "Go ahead and search through the rest of the book via summaries." Method: the library's SUMMARY records
+(`summary/core-rules/*.yaml`; Section 26 showed they keep every choice), filtered for choice words (may, choose, declare, assign,
+opportunity, instead, option, activate...) and read around each hit; then each choice checked against the engine (`player_choices.rs`,
+`play_session.rs` questions and switches, `stubs.rs`) and the play page by search. NOT PLAYED. Left out as out of scope ('Mech on 'Mech):
+Battlefield Support / aerospace chapters, infantry-only items (A-/B-pod interrupts vs swarm attacks), mission set-up beyond the
+deployment, buildings (deferred with the building rules), and tables / worksheets (no choices).
+Verdicts: **Built** = a person can make the choice; **Auto** = the engine or a stub decides for a person too (a GAP unless it never
+matters); **Gap** = not modelled; **None needed** = the choice changes nothing in this engine.
+
+### Before the game
+| # | Choice (page) | Verdict |
+|---|---|---|
+| S1 | Map: which and how laid out; the losing side picks its home edge (p.37, p.223) | Built (Lab Map tab; deployment / walk-on) |
+| S2 | Half-loaded ammunition bins (p.37) | Built (Lab, half loads) |
+| S3 | Special munitions loaded in each bin (p.190) | Built (Lab ammunition options) |
+| S4 | Equipment that starts active or inactive (p.180); a PPC capacitor or bombast laser starting charged (pp.185, 188); heat sinks starting switched off (p.103) | Auto: capacitor start is a stub (`stub_capacitor_start`); the rest is not offered at set-up. Gap (minor) |
+| S5 | Which optional rules are in play (p.37) | Built (Options tab) |
+| S6 | Hidden units placed in secret (p.230) | Gap (the optional rule is not built; also Section 26 M17) |
+
+### Ranged Attack Phase
+| # | Choice (page) | Verdict |
+|---|---|---|
+| R1 | Which of your 'Mechs declares fire next (p.56) | Built (`fire_order`) |
+| R2 | Declare no attack (uses a fire selection) (p.39) | Built (Hold fire) |
+| R3 | Torso twist or arm flip at declaration (p.61) | Built; before TAG: Gap P34 (known) |
+| R4 | Targets, weapons, primary target with several targets (pp.61, 64) | Built (split fire, primary rule) |
+| R5 | A hex as the target (pp.56, 182) | Built (keepers K1-K7) |
+| R6 | Spotting, with or without firing (p.62) | Built (Spot toggle, keeper K8) |
+| R7 | Ammunition kind per weapon; the bin drawn from, switching each turn; rapid-fire shots split over bins (pp.72, 182) | Built (munition and bin pickers); splitting one weapon's shots over two bins: Auto (minor) |
+| R8 | Rapid fire: how many shots (Ultra / Rotary AC) (p.182) | Built (`shots`) |
+| R9 | Aimed shot at an immobile target, location chosen (p.70) | Built (`aimed`) |
+| R10 | Aimed shot with a targeting computer at a mobile target, +3 (pp.70, 200) | Gap (aimed shots are offered at immobile targets only) |
+| R11 | Prone fire: which arm props the 'Mech (p.67) | Auto (`prone_fire` picks). Gap |
+| R12 | Line of sight exactly on a hex border: the TARGET's controller picks the hex, kept for attack direction (pp.56, 73) | Auto (engine rule). Gap: a defender's choice; affects cover and which side is hit |
+| R13 | Abort an attack that would miss automatically (p.72) | Built in effect (the person simply does not fire it) |
+| R14 | Order of a 'Mech's attack rolls and hit locations (pp.63, 72, 73) | None needed (attacks are simultaneous) |
+| R15 | Try to pick up a club instead of attacking (pp.56, 79) | Auto (`clubs::maybe_pick_up` picks one up when the unit did not fire). Gap |
+| R16 | Clear a jammed Rotary AC (declared in Movement, p.183) | Built (`unjam`) |
+| R17 | Charge a PPC capacitor instead of firing (p.188) | Built (`charge`) |
+| R18 | Bombast laser: damage 8 / 12 / 16, or charge it (p.185) | Auto (`stub_munition_choice`). Gap |
+| R19 | HAG rifle flak attack (p.184) | Gap (only matters against airborne targets: out of scope for now) |
+| R20 | Machine gun array on, or its guns fired one by one (p.185) | Auto. Gap (minor) |
+| R21 | Homing rounds: which TAG target (p.190) | Built (keeper K5) |
+| R22 | AMS: engage an incoming missile attack, and which two (p.206) | Auto (AMS engages by rule; on / off is an End Phase switch: Built). Which attacks: Gap (minor) |
+| R23 | Low visibility: a sensor check to ignore the +1 (p.121) | Gap (weather rule; check whether low visibility is built at all) |
+
+### Physical Attack Phase
+| # | Choice (page) | Verdict |
+|---|---|---|
+| P1 | Attack type and limb: punch, kick (which leg), club, push, physical weapon, claw (pp.76-82, 194) | Built (`physical` kinds and limb) |
+| P2 | Punch with one arm or both (p.82) | Built (`punch` question) |
+| P3 | Twist now if not yet twisted (p.76) | Built (arc action in the physical answer) |
+| P4 | Physical weapons: the Punch or Kick location table instead, +4 (pp.81, 194) | Check: the answer carries "table"; not confirmed on the page |
+| P5 | Charge: which physical weapon counts (p.78); abort a charge at 13+ and attack otherwise (p.78) | Gap |
+| P6 | Spikes declared before a charge roll (p.196) | Auto (`stub_charge_spikes`). Gap |
+| P7 | Vibroblade on or off (p.196) | Auto (`stub_vibroblade`). Gap |
+| P8 | Retractable blade extended on a punch hit (pp.82, 194) | Gap |
+| P9 | Raise a shield for a phase (p.195) | Auto (`stub_raise_shield`). Gap |
+| P10 | Failed DFA: the TARGET picks the hex it is displaced into; equal hexes: controller picks (pp.80-81) | Auto (`dfa.rs`, nearest to the direction). Gap: a defender's choice |
+| P11 | Decline a physical attack that would miss automatically (p.76) | Built in effect |
+
+### Heat and End Phase, other actions
+| # | Choice (page) | Verdict |
+|---|---|---|
+| H1 | Switch heat sinks off / on (End Phase, p.103) | Built (`sinks_off`) |
+| H2 | Voluntary shutdown and restart (End Phase, p.105) | Built (`power_request`) |
+| H3 | Coolant pod / radical heat sinks (Heat Phase) | Built ("Flush" tab) |
+| H4 | Ammunition explosion from heat, tied bins: the controller picks which (p.107) | Auto (`stub_heat_explosion_bin`). Gap (minor) |
+| H5 | Switch "Activated" equipment in the End Phase: ECM, Angel ECM, stealth armour, Artemis, Apollo, active probe, C3, Gauss rifle, improved heavy laser, Blue Shield, MGA (p.180) | Part: Blue Shield, AMS Built; stealth / ECM / Artemis and the rest: bots only (`bot_heat_equipment.rs`). Gap |
+| H6 | Command console: swap the two MechWarriors (End Phase, p.203) | Auto (`stub_console_swap`). Gap (minor) |
+| H7 | Domino effect: after a passed PSR, step forward or back (p.114) | Auto (`domino.rs` takes the first dodge). Gap: a defender's choice |
+| H8 | Edge points: +1 to an attack roll, reroll cluster or critical rolls (p.229) | Gap (an optional mission rule, not built) |
+| H9 | Leaving the battlefield / Forced Withdrawal (pp.225, 230) | Gap (optional rule; the engine has FIGHT_TO_THE_DEATH only) |
+
+### Counts and what it says
+Rest of the book: 49 choices. Built 24 (2 of them "in effect"); None needed 1; to check 1 (P4); Gap or Auto 23, of which 5 are minor
+(S4, R20, R22, H4, H6) and 1 (R19, HAG flak) is out of scope for now. With Movement (Section 26, 18 choices): 67 choices, 37 built.
+**A pattern:** four gaps are the DEFENDER's choices made in someone else's turn (R12 hex border, P10 DFA displacement, H7 domino step,
+R22 which attacks AMS takes). They need a question to the other player mid-phase, which online play makes harder. The rest are equipment
+switches and stubs that already exist for bots and only need the person's control (the `player_choices.rs` pattern).

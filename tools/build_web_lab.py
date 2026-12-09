@@ -48,21 +48,37 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "web_lab"))
     ap.add_argument("--skip-wasm", action="store_true")
     ap.add_argument("--b64", action="store_true", help="also write data.pack.b64.txt (for a host that will not serve .gz files; engine.js falls back to it)")
-    ap.add_argument("--port", type=int, default=8797)
+    ap.add_argument("--port", type=int, default=0, help="the desktop Lab's port while the lists are read (default 8797)")
     a = ap.parse_args()
     engine = os.path.join(ROOT, "engine")
     wasm = os.path.join(engine, "target", "wasm32-unknown-unknown", "release", "combatlab_wasm.wasm")
+    # the build's name goes into every saved run file (runs.rs `export`), so a bug report says which code played it
+    try:
+        stamp = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
+    except Exception:
+        stamp = "unknown"
+    env = {**os.environ, "COMBATLAB_BUILD": stamp}
     if not a.skip_wasm:
-        # the build's name goes into every saved run file (runs.rs `export`), so a bug report says which code played it
-        try:
-            stamp = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
-        except Exception:
-            stamp = "unknown"
-        env = {**os.environ, "COMBATLAB_BUILD": stamp}
         subprocess.check_call(["cargo", "build", "--release", "--target", "wasm32-unknown-unknown", "-p", "combatlab_wasm"], cwd=engine, env=env)
-        subprocess.check_call(["cargo", "build", "--release", "-p", "combatlab"], cwd=engine, env=env)
+    # the desktop Lab is built EVERY time, --skip-wasm too: it writes the unit list (catalog.json), so a stale one ships an old list (Daniel,
+    # 2026-12-09: the unit picker showed everything under Unit and nothing under Model; an old list has no chassis / model fields). cargo skips it when
+    # nothing changed.
+    subprocess.check_call(["cargo", "build", "--release", "-p", "combatlab"], cwd=engine, env=env)
     lab = os.path.join(engine, "target", "release", "combatlab")
-    server = subprocess.Popen([lab, "--no-browser", "--port", str(a.port)], env={**os.environ, "BTSIM_ROOT": ROOT}, stderr=subprocess.DEVNULL)
+    # THE SERVER MUST BE OURS (2026-12-09): the published site of 2026-12-07 carried a unit list with no chassis / model although its own code
+    # (dbb95b8) writes them. The lists were read from a fixed port (8797); a Lab left running there from earlier answered, while the new one,
+    # finding the port taken, crashed without a word. Now the lists are read from the address the new server itself prints.
+    import re as _re
+    server = subprocess.Popen([lab, "--no-browser", "--port", str(a.port or 8797)], env={**os.environ, "BTSIM_ROOT": ROOT},
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    for _ in range(20):
+        line = server.stdout.readline()
+        m = _re.search(r"http://127\.0\.0\.1:(\d+)/", line or "")
+        if m or not line:
+            break
+    if not m:
+        server.terminate(); sys.exit("the desktop Lab just built did not say where it runs")
+    a.port = int(m.group(1))
     try:
         for _ in range(120):
             try:
@@ -73,6 +89,10 @@ def main():
         else:
             sys.exit("the desktop Lab did not start")
         units = ask(a.port, "list_units")["units"]
+        # the unit picker shows the chassis and the model in their own columns: a list without them is a stale or broken build
+        split = sum(1 for u in units if u.get("chassis"))
+        if split < 0.95 * len(units):
+            sys.exit(f"the unit list has chassis / model for only {split} of {len(units)} units: the desktop Lab is out of date")
         boards = ask(a.port, "list_boards")["boards"]
     finally:
         server.terminate()
@@ -162,12 +182,14 @@ def main():
     for n in ("wasmio.js", "engine.js", "worker.js", "playworker.js", "coi.js", "coi-sw.js"):
         shutil.copy(os.path.join(engine, "wasm", "web", n), os.path.join(out, n))
     shutil.copy(wasm, os.path.join(out, "combatlab.wasm"))
-    # "Last updated" in the title bar (Daniel, 2026-12-07, P25): the date of the code's last commit and its short name; the page reads it (lab_start.js)
+    # "Last updated" in the title bar (Daniel, 2026-12-07, P25; P30, 2026-12-09: down to the minute): the BUILD time in UTC (two builds the same
+    # day differ), and the code's short name; the page shows it in the reader's own time zone (lab_start.js)
+    import datetime
+    updated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
-        updated = subprocess.check_output(["git", "log", "-1", "--format=%cs"], cwd=ROOT, text=True).strip()
         sha = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
     except Exception:
-        updated, sha = "", "unknown"
+        sha = "unknown"
     open(os.path.join(out, "build.json"), "w").write(json.dumps({"updated": updated, "build": sha}))
     # the page loads the glue before lab.js
     html = open(os.path.join(out, "index.html"), encoding="utf-8").read()

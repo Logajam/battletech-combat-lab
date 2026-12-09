@@ -32,6 +32,8 @@ pub enum Kind {
     Master { boosted: bool },
     Slave { boosted: bool },
     C3i,
+    /// Nova CEWS (Interstellar Operations): C3i rules, at most three units, only a hostile Nova's ECM degrades it.
+    Nova,
 }
 
 fn norm(s: &str) -> String {
@@ -61,6 +63,10 @@ pub fn kind_of(b: &Battle, u: UnitId) -> Option<Kind> {
     }
     if c3i {
         return Some(Kind::C3i);
+    }
+    // a Nova CEWS is the unit's network when it is in a Nova network, or when it has no other C3
+    if crate::equipment_systems::nova_in_use(m).is_some() && (m.c3_net.is_some() || (master.is_none() && slave.is_none())) {
+        return Some(Kind::Nova);
     }
     let name = m.side_name.clone();
     let has_children = name.is_some() && b.units.iter().any(|o| o.team == m.team && o.c3_parent == name);
@@ -107,8 +113,8 @@ pub fn check_networks(b: &mut Battle) {
                 b.units[u].c3_parent = None;
             }
         }
-        if b.units[u].c3_net.is_some() && kind_of(b, u) != Some(Kind::C3i) {
-            b.log(format!("  [C3] {}: C3i network dropped - it carries no C3i computer (p.199).", name));
+        if b.units[u].c3_net.is_some() && !matches!(kind_of(b, u), Some(Kind::C3i) | Some(Kind::Nova)) {
+            b.log(format!("  [C3] {}: C3i network dropped - it carries no C3i computer or Nova CEWS (p.199).", name));
             b.units[u].c3_net = None;
         }
     }
@@ -127,7 +133,8 @@ pub fn check_networks(b: &mut Battle) {
                 1
             }
         };
-        if n > 6 {
+        let limit = if kind_of(b, u) == Some(Kind::Nova) { 3 } else { 6 };
+        if n > limit {
             let name = b.units[u].side_name.clone().unwrap_or_default();
             b.log(format!("  [C3] {}: left out of C3i network {} - a C3i network holds six (p.199).", name, b.units[u].c3_net.clone().unwrap()));
             b.units[u].c3_net = None;
@@ -186,7 +193,8 @@ fn live(b: &mut Battle, u: UnitId) -> bool {
     if b.units[u].hex.is_none() || b.units[u].shutdown || b.is_destroyed(u) || kind_of(b, u).is_none() {
         return false;
     }
-    !crate::equipment_systems::active_stealth(&b.units[u]).iter().any(|k| *k != "chameleon")
+    // a Nova CEWS works with a Null Signature System or Chameleon LPS "normally" (paste); other C3 is cut off by stealth (p.199)
+    kind_of(b, u) == Some(Kind::Nova) || !crate::equipment_systems::active_stealth(&b.units[u]).iter().any(|k| *k != "chameleon")
 }
 
 /// The members of `u`'s network that are linked to it now (a Slave or lance cut off from a lost Master drops out).
@@ -231,15 +239,27 @@ fn in_hostile_ecm(b: &mut Battle, u: UnitId, boosted: bool) -> bool {
             continue;
         }
         let field = if boosted { crate::electronics::angel_field(&b.units[e]) } else { crate::electronics::hostile_field(&b.units[e]) };
-        if field && xy(b, e).is_some_and(|p| hex_distance(p, at) <= ECM_RADIUS) {
+        if field && xy(b, e).is_some_and(|p| hex_distance(p, at) <= crate::electronics::field_radius(&b.units[e])) {
             return true;
         }
     }
     false
 }
 
+/// Is this unit within the radius of a hostile unit's working Nova CEWS? Only that degrades a Nova link (paste).
+fn in_hostile_nova(b: &mut Battle, u: UnitId) -> bool {
+    let Some(at) = xy(b, u) else { return false };
+    let team = b.units[u].team.clone();
+    (0..b.units.len()).any(|e| {
+        b.units[e].team != team && !b.is_destroyed(e) && crate::equipment_systems::nova_in_use(&b.units[e]).is_some() && xy(b, e).is_some_and(|p| hex_distance(p, at) <= crate::equipment_systems::NOVA_RANGE)
+    })
+}
+
 /// Is this member's network link degraded by hostile ECM (it, or its Master, in the radius; p.199)?
 fn degraded(b: &mut Battle, u: UnitId) -> bool {
+    if kind_of(b, u) == Some(Kind::Nova) {
+        return in_hostile_nova(b, u);
+    }
     let boosted = matches!(kind_of(b, u), Some(Kind::Master { boosted: true }) | Some(Kind::Slave { boosted: true }));
     if in_hostile_ecm(b, u, boosted) {
         return true;

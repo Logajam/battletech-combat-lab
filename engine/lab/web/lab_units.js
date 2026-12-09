@@ -527,7 +527,9 @@ const STRING_SORTS = new Set(["name", "model", "role", "config", "tech", "armor_
 function drawBrowser() {
   const words = $("ub-name").value.toLowerCase().split(/\s+/).filter(Boolean);
   const cls = CLASSES[$("ub-class").value];
-  const list = lab.units.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!cls || (u.tons >= cls[0] && u.tons <= cls[1])) && passes(u));
+  // the name search reads the chassis AND the model (Daniel, 2026-12-09: "if I search as7 I get an atlas back")
+  const hay = (u) => `${u.chassis || ""} ${u.model || ""} ${u.name}`.toLowerCase();
+  const list = lab.units.filter((u) => words.every((w) => hay(u).includes(w)) && (!cls || (u.tons >= cls[0] && u.tons <= cls[1])) && passes(u));
   const cols = COLS.filter((c) => c.on());
   // a sort on a column that has gone away falls back to the name
   if (browse.sort !== "name" && browse.sort !== "model" && browse.sort !== "tons" && browse.sort !== "bv" && !cols.some((c) => (c.sort || c.key) === browse.sort)) { browse.sort = "name"; browse.dir = 1; }

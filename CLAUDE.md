@@ -7,12 +7,13 @@ GitHub logistics.
 
 ## Start here
 
-1. Read `INTEGRATION__PROJECT_MAP.md` **Section 0** ("read this first"): what's
+1. Read `INTEGRATION__PROJECT_MAP.md` **"WHAT BATTLEROM IS"** (Daniel's goals and priorities, 2026-12-08: accurate battle
+   data first, the game a byproduct; push back on work that cuts against it), then **Section 0** ("read this first"): what's
    built and how to run and test. Keep it short: finished work goes to the
    Change Record, not into Section 0.
    **Every list lives in ONE file, `INTEGRATION__BACKLOG.md`** (Daniel,
    2026-12-03: "Merge then purge"): bugs, wishes and ideas, rules checks, bot
-   work, research, parked items and the REVIEW QUEUE. Put every new to-do,
+   work, research, parked items, the REVIEW QUEUE and the PLAY TEST LIST (Section 8: built things only Daniel can try; Daniel, 2026-12-07: "No news is good news", so an item leaves when he says it works and is never kept as "awaiting" elsewhere). Put every new to-do,
    bug or idea there (never a new list elsewhere); when an item is finished,
    take it OUT of the backlog and write it up in the Change Record.
 2. Section 7 of the same file holds Daniel's standing instructions. Section 5
@@ -70,7 +71,11 @@ GitHub logistics.
   (`rules/Battletech_Rule_Reference_Index.zip`) was removed that day.
 - **Logistics are Claude's** (Daniel: "You're in charge of the logistics").
   Work on the session branch, commit, push, open a PR to `main`, and merge it
-  once every test passes. Daniel doesn't use GitHub, so tell him in plain words
+  once every test passes. Merge with a MERGE COMMIT (`gh api -X PUT
+  repos/{owner}/{repo}/pulls/N/merge -f merge_method=merge`), never squash: a
+  squash puts a new copy of the work on `main`, so the session branch no longer
+  shares its history and the next PR from it conflicts (Daniel, 2026-12-09:
+  "they seem to cause problems"). Daniel doesn't use GitHub, so tell him in plain words
   what changed.
 - **Combat Lab art (visual assets only):** run only the art checks
   (`tests/test_token_shell.py`, `test_token_joined.py`, `test_token_volume.py`),
@@ -81,7 +86,11 @@ GitHub logistics.
 - **Before the website checks, activate WASM (Daniel, 2026-12-01):** run `rustup target add wasm32-unknown-unknown` once per session
   whenever `run_checks.py` will reach the website checks (Lab pages, engine level, `--full`). Without it `check_web_ui.py` is SKIPPED
   with a NOTE that looks like a pass; read the NOTE lines of the run.
-- **After every change:**
+- **When to run the checks (Daniel, 2026-12-09):** while a branch is being worked on, hold the suite until the
+  branch is about to be merged ("I would of held off on running checks until it was time to actually merge this
+  entire branch"); then run `--full` once. A single check that a change needs to be seen working (e.g.
+  `check_play.py` for a play rule) may still be run on its own.
+- **After every change** (the checks themselves; run them at merge time, above):
   - Run `python tests/run_checks.py`: it picks the checks from the files
     changed since origin/main (Daniel, 2026-11-17: "prune down the suite"):
     docs only -> nothing; art -> the three token tests; Lab pages
@@ -177,6 +186,13 @@ GitHub logistics.
   available. Bot tuning knobs and stubs stay in config.json for `btsim --set`
   but are NOT on the Options tab (Daniel, 2026-12-03); a rule with one working
   value is shown greyed out (`LOCKED`).
+- **Keepers: features must not disappear** (Daniel, 2026-12-08: TAG at the ground was lost when the artillery
+  code changed and had to be built twice). `INTEGRATION__KEEPERS.md` lists what Daniel asked for, each pinned by a
+  test whose code is fingerprinted, and the methods he replaced (tombstones). `tests/check_keepers.py` runs on every
+  change. A failing keeper is a question for Daniel, NEVER a test to loosen, delete or re-stamp on your own (re-stamp
+  only with `--daniel "<date>: <his words>"`). Before changing code a keeper covers, read its entry. Write a keeper
+  when Daniel confirms a play-test item or makes a design call that gets built; add a tombstone (and a comment at the
+  code) when he replaces a method. Keeper tests never skip themselves: a missing setup FAILS.
 - **Label work for review** (Daniel, 2026-10-28, standing order): at the end
   of every session, list what you built in the REVIEW QUEUE
   (`INTEGRATION__BACKLOG.md` Section 7) and mark its Change Record entries "REVIEW PENDING (higher-level

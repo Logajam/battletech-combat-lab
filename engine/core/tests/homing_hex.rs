@@ -138,7 +138,7 @@ fn homing_may_go_to_a_hex_nobody_sees_and_a_standard_round_may_not() {
             (7..=17).contains(&d) && !btsim_core::los::trace_los_to_hex(from, p, &b.board, btsim_core::attack_resolution::los_height(&b.units[a])).map(|t| t.result.los).unwrap_or(true)
         })
         .cloned();
-    let Some(blind) = blind else { eprintln!("NO BLIND HEX"); return }; // a flat board has none: nothing to test
+    let blind = blind.expect("no hex 7-17 away out of line of sight: the scenario changed (KEEPER K6 never skips itself)");
     b.units[t].hex = Some(keys.iter().find(|k| **k != blind).unwrap().clone());
     let ctx = btsim_core::hex_attack::prepare(&mut b, a, &blind, true).expect("homing may go to a hex nobody sees");
     let rounds = btsim_core::hex_attack::rounds(&mut b, a, w);
