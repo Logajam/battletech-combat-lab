@@ -36,8 +36,15 @@ fn norm(name: &str) -> String {
     name.replace([' ', '-'], "").to_uppercase()
 }
 
+/// Items that do nothing now: destroyed, or ("Activated", Core p.180) switched off. Artemis / Apollo links, ECM suites and C3 all ask here.
 pub fn dead(mech: &Mech) -> HashSet<ItemId> {
-    mech.destroyed_slot_info.values().filter_map(|i| i.instance_id).collect()
+    let mut d: HashSet<ItemId> = mech.destroyed_slot_info.values().filter_map(|i| i.instance_id).collect();
+    for k in &mech.systems_off {
+        if let Some(id) = k.strip_prefix("item:").and_then(|n| n.parse::<ItemId>().ok()) {
+            d.insert(id);
+        }
+    }
+    d
 }
 
 pub fn is_narc(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
@@ -69,7 +76,7 @@ fn is_ecm(m: &Mech, slot: ItemId) -> bool {
         return false;
     }
     let n = norm(&it.name);
-    n.contains("ECM") || n.contains("WATCHDOG")
+    n.contains("ECM") || n.contains("WATCHDOG") || n.contains("NOVACEWS") || n.contains("CLNCEWS")
 }
 
 /// Once per battle (fresh clone): link Artemis FCS to launchers, find the ECM suites, clear the pods.
@@ -135,6 +142,12 @@ pub fn hostile_field(mech: &Mech) -> bool {
         return false;
     }
     !active_stealth(mech).iter().any(|k| *k != "chameleon")
+}
+
+/// How far this unit's ECM reaches: 6 hexes (p.200), but 3 when every working suite is a Nova CEWS (Daniel, 2026-12-09).
+pub fn field_radius(mech: &Mech) -> i64 {
+    let live = live_ecm(mech);
+    if !live.is_empty() && live.iter().all(|s| crate::equipment_systems::is_nova(&mech.items[*s])) { crate::equipment_systems::NOVA_RANGE } else { 6 }
 }
 
 pub fn angel_field(mech: &Mech) -> bool {

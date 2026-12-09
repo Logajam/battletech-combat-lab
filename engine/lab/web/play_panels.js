@@ -5,9 +5,7 @@
 // enemy's side) and one below (yours). The square between them is the clear area: the camera frames it, the weapons stand round its middle.
 // There is no unit sheet: its jobs are in the inspector (top half, opened by a long press) and the two wings (side drawers). Built from the
 // frame mockup version 2.5 (reference_art/battlerom_ui/battlerom_frame_mockup.html); every number here is the engine's.
-const TABS = ["Hex", "Unit", "Target", "Move", "Weapons", "To-hit", "Attack", "Heat", "Options"];
-const UI = { wing: { L: 0, R: 0 }, wtab: { move: { L: "Move", R: "Unit" }, fire: { L: "Target", R: "Weapons" }, phys: { L: "Target", R: "Attack" }, end: { L: "Heat", R: "Unit" } },
-  insp: { open: 0, tab: "Context", hex: null, uid: null, why: "" }, menu: false, last: null, wl: pref("wl", "ring"), ins: { l: 0, r: 0, t: 0, b: 0 }, wide: false,
+const UI = { wing: { L: 0, R: 0 }, insp: { open: 0, tab: "Context", hex: null, uid: null, why: "" }, menu: false, last: null, wl: pref("wl", "ring"), ins: { l: 0, r: 0, t: 0, b: 0 }, wide: false,
   cyc: null, twist: null, pickHex: null, atkSel: null, lim: {}, aimOpen: false, focusW: null, done: new Set(), aord: [], mine: [] };
 // which phase the question belongs to: "move" (deployment and movement), "fire" (spotting, TAG, weapons), "phys" (physical attacks), "end"
 const phaseKey = () => { const k = S.req && S.req.kind; return ["target", "declaration", "spot", "tag", "homing"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move"; };
@@ -68,14 +66,15 @@ function mpwHtml() {
 }
 // THE FOLDER TAB on the widget's outer edge, upper right (Daniel, 2026-12-03): "Jump" in the movement phase, only for a unit that jumps (lit when
 // jump mode is on, grey when jumping is not active); "Flush" in the heat phases, only for a unit with coolant pods or a radical heat sink (grey when
-// not needed, hazard colour while heat would remain, green once the mode is switched on).
+// not needed, hazard colour while the turn would end above the heat tolerance, green once a flush is chosen). Tapping it opens the
+// unit's equipment at the flush lines (Daniel, 2026-12-09).
 function tabHtml() {
   const u = activeUnit(), k = phaseKey(); if (!u || !S.req) return "";
   if (k === "fire" || k === "phys" || k === "end") {
     const e = eq(u), pods = (e.coolant || {}).pods, rad = (e.radical || {}).has; if (!pods && !rad) return "";
     const end = k === "fire" ? fireHeatParts().end : k === "end" ? S.req.heat.projected : Math.max(0, (u.heat || 0) + (u.move_heat || 0) - (u.sinks ?? 0));
-    const on = pods ? e.coolant.mode === "now" : !!e.radical.on, st = on ? "on" : end > 0 ? "haz" : "off";
-    return `<button class="mtab flush ${st}" data-act="flush" title="${on ? "Flush is ON: tap to switch it off" : "Use the coolant pods / radical heat sinks this turn"}">Flush</button>`;
+    const on = (pods && e.coolant.mode === "now") || !!(e.radical || {}).on, st = on ? "on" : end > heatLimit(u) ? "haz" : "off";
+    return `<button class="mtab flush ${st}" data-act="flush" title="${on ? "Flush is ON this turn: tap to see or change it" : "Coolant pods / radical heat sinks: tap to choose"}">Flush</button>`;
   }
   if (!(u.jump > 0)) return "";
   const v = S.mv, canJump = !!v && v.jump > 0 && !standing() && !(u.prone && !S.standOn), j = canJump && jumpOn();
@@ -90,7 +89,8 @@ function strikeHtml() {
 // option 1: the context button of the moment (Stand up while a prone unit is asked; Spot in the fire phase), or nothing
 function ctxBtnHtml() {
   if (S.req && S.req.kind === "stand_up") return `<button class="more ctx${S.standOn ? " on" : ""}" data-act="standup">Stand up</button>`;
-  // no Mech / Hex toggle in the TAG step (Daniel, 2026-12-07): it follows the shooting phase's tap cycle: first tap the unit, the next tap its hex
+  // no Mech / Hex toggle in the TAG step (Daniel, 2026-12-07): it follows the shooting phase's tap cycle: first tap the unit, the next tap its hex.
+  // REPLACED, DO NOT BRING BACK: tombstone T1 in INTEGRATION__KEEPERS.md (tests/check_keepers.py fails if the toggle returns)
   // THE SPOT TOGGLE (Daniel, 2026-12-03): the unit firing now spots the target in view; again to stop. Only when a friend could use it
   if (S.req && S.req.kind === "target" && S.fire && (spotting(S.fire.unit, S.fire.tcur) || spotCount(S.fire.tcur))) {
     const on = spotting(S.fire.unit, S.fire.tcur);
@@ -152,21 +152,28 @@ function turnText() {
 const repOpen = () => { const r = $("report"); return !!r && r.style.display === "block"; };
 function chrome() {
   const app = $("app"), W = app.clientWidth, H = app.clientHeight, wide = W >= H, k = phaseKey(), u = activeUnit();
+  if (!wide && UI.wide) UI.wing = { L: 0, R: 0 };   // turned upright: the wide screen's open wings close (upright a wing and the report never share the map)
   UI.wide = wide; if (wide && !UI.wingInit) { UI.wingInit = 1; UI.wing = { L: 1, R: 1 }; }   // landscape / PC: the wings start OPEN (Daniel, 2026-11-29, P18 item 2)
   app.classList.toggle("wide", wide); app.classList.toggle("tall", !wide); app.classList.toggle("d3", MV.is3d());
   const mine = S.units.filter((x) => x.team === S.myTeam), foes = S.units.filter((x) => x.team !== S.myTeam && S.myTeam != null);
   const tline = `<div class="tbar c3"><button data-act="menu">Menu</button><b>BattleROM</b><button class="rec" data-act="rec" title="Time travel: go back to an earlier question and play it again">&#9679; REC</button></div>`;
   const estrip = `<div class="srow"><button class="arr" data-act="step" data-team="f" data-d="-1" aria-label="Previous enemy">&lsaquo;</button><div class="chips" id="estrip">${foes.map(echip).join("")}</div><button class="arr" data-act="step" data-team="f" data-d="1" aria-label="Next enemy">&rsaquo;</button></div>`;
-  const lastL = `<div class="line last"><span class="k">Last</span><span class="t">${lastText()}</span><button data-act="inspect" ${UI.last ? "" : "disabled"}>Inspect</button></div>`;
-  const actL = `<div class="line act"><span class="k">Active</span><span class="t">${u ? `<b>${esc(u.name)}</b> ${esc(u.mech || "")}${u.prone ? " &middot; prone" : ""}` : '<span class="msg">waiting</span>'}</span><button data-act="${repOpen() ? "report-close" : "report"}" id="rep-btn">${repOpen() ? "Close" : "Report"}</button></div>`;
+  const iOpen = !!(UI.insp && UI.insp.open);   // the Inspect button is the inspector's Close while it is open, in the same place (as Report is)
+  const lastL = `<div class="line last"><span class="k">Last</span><span class="t">${lastText()}</span><button data-act="inspect" ${UI.last || iOpen ? "" : "disabled"}>${iOpen ? "Close" : "Inspect"}</button></div>`;
+  const actL = `<div class="line act"><span class="k">Active</span><span class="t">${u ? `<b>${esc(u.name)}</b> ${esc(u.mech || "")}${u.prone ? " &middot; prone" : ""}${repOpen() ? ` &middot; <b class="rt">${esc(S.repTitle || "Report")}</b>` : ""}` : '<span class="msg">waiting</span>'}</span><button data-act="${repOpen() ? "report-close" : "report"}" id="rep-btn">${repOpen() ? "Close" : "Report"}</button></div>`;
   const fstrip = `<div class="srow"><button class="arr" data-act="step" data-team="m" data-d="-1" aria-label="Previous unit">&lsaquo;</button><div class="chips" id="strip">${mine.map(fchip).join("")}</div><button class="arr" data-act="step" data-team="m" data-d="1" aria-label="Next unit">&rsaquo;</button></div>`;
   const boxes = attackBoxes(), list = UI.wl === "list" && boxes.length ? `<div class="wlist">${boxes.join("")}</div>` : "";
+  // the Last and Active lines are pinned to the map area's top and bottom (Daniel, 2026-12-09): upright they end the top panel and start the bottom
+  // one; on a wide screen they are bars of their own (#selbar, #actbar) between the side columns
   if (wide) {
-    $("pnE").innerHTML = tline + estrip + lastL + (list || '<div class="grow"></div>');
-    $("pnF").innerHTML = actL + fstrip + '<div class="grow"></div>';
+    $("pnE").innerHTML = tline + estrip + (list || '<div class="grow"></div>');
+    // the turn / phase counter is the right column's top line, a counterweight to the Menu bar (Daniel, 2026-12-09)
+    $("pnF").innerHTML = `<div class="tbar turnbar"><span class="ph phtxt">${turnText()}</span></div>` + fstrip + '<div class="grow"></div>';
+    $("selbar").innerHTML = lastL; $("actbar").innerHTML = actL;
   } else {
     $("pnE").innerHTML = tline + estrip + lastL;
     $("pnF").innerHTML = (list ? list.replace('class="wlist"', 'class="wlist" style="max-height:150px"') : "") + actL + fstrip;
+    $("selbar").innerHTML = ""; $("actbar").innerHTML = "";
   }
   // THE ACTION BAR sits at the bottom of the MAP area in every orientation (Daniel, 2026-11-29, P18 item 1), with the Strike button above Commit
   // (item 8: next to the weapon list, above the Commit button)
@@ -234,17 +241,27 @@ function layoutPanels() {
   // lists share the two quarters either side of it
   // BUTTONS STAY PROPORTIONAL TO THE SCREEN (Daniel, 2026-11-29, P18 item 5: "tiny on PC"): the action bar is drawn at 1x up to a phone-sized window and
   // grows with the window to 1.6x; it is scaled from its bottom left corner, so its box is made narrower by the same factor
-  const af = $("afloat"), abs = Math.max(1, Math.min(1.6, Math.min(W / 760, H / 520))), place = (left, width, bottom) => {
-    af.style.transformOrigin = "left bottom"; af.style.transform = abs > 1.02 ? `scale(${abs.toFixed(3)})` : ""; af.style.right = "auto";
-    af.style.left = left + "px"; af.style.width = (width / abs) + "px"; af.style.bottom = bottom + "px"; return af.getBoundingClientRect().height;
+  // THE BAR STAYS IN ITS BOX (Daniel, 2026-12-09: on a phone held sideways it spilled into the wing columns): when its buttons need more room than the
+  // box gives, the whole bar is scaled DOWN until it fits (buttons and fonts alike), never past its box
+  const af = $("afloat"), grow = Math.max(1, Math.min(1.6, Math.min(W / 760, H / 520))), place = (left, width, bottom) => {
+    af.style.transformOrigin = "left bottom"; af.style.right = "auto"; af.style.left = left + "px"; af.style.bottom = bottom + "px";
+    af.style.transform = ""; af.style.width = width + "px";
+    const [l, cc, r] = [af.querySelector(".l"), af.querySelector(".cc"), af.querySelector(".r")];
+    const need = l && cc && r ? 2 * Math.max(l.scrollWidth, r.scrollWidth) + cc.scrollWidth + 12 : width;
+    const k = Math.min(grow, width / Math.max(need, 1));
+    af.style.transform = Math.abs(k - 1) > 0.02 ? `scale(${k.toFixed(3)})` : ""; af.style.width = (width / k) + "px";
+    return af.getBoundingClientRect().height;
   };
   if (wide) {
     const side = Math.max(168, Math.floor(W * 0.25)); app.style.setProperty("--side", side + "px");
     // a CLOSED wing gives its column back (Daniel, 2026-12-06: the closed wing's area went blank but the map stayed out of it): the panel shrinks to
-    // its own lines and the map's clear area grows into the column; the action bar follows the clear area
+    // its own lines and the map's clear area grows into the column
     const openL = $("wingL").classList.contains("open"), openR = $("wingR").classList.contains("open"), insL = openL ? side : 0, insR = openR ? side : 0;
-    const ah = place(insL + 6, W - insL - insR - 12, 6);
-    UI.ins = { l: insL, r: insR, t: 0, b: ah + 12 };
+    const tb = $("selbar").offsetHeight, bb = $("actbar").offsetHeight;
+    // the ACTION BAR is pinned to the MAIN map area, between the side columns, like the two unit bars (Daniel, 2026-12-09: closing a wing must
+    // not move the buttons); only the map's clear area takes the closed column
+    const ah = place(side + 6, W - 2 * side - 12, bb + 6);
+    UI.ins = { l: insL, r: insR, t: tb, b: bb + ah + 12 };
     // each open wing fills what its panel leaves (the wings are no longer sheets over the map in this layout)
     for (const sd of ["L", "R"]) {
       const w = $(`wing${sd}`), pn = $(sd === "L" ? "pnE" : "pnF"); let top = 0;
@@ -256,7 +273,10 @@ function layoutPanels() {
     }
   }
   else {
-    for (const sd of ["L", "R"]) { const w = $("wing" + sd); w.style.top = ""; w.style.bottom = ""; w.style.width = ""; } const fb = $("pnF").offsetHeight, ah = place(6, W - 12, fb + 6); UI.ins = { l: 0, r: 0, t: $("pnE").offsetHeight, b: fb + ah + 12 }; }
+    // upright, the wings lie BETWEEN the two bars (Daniel, 2026-12-09): under the top panel's Last line, over the bottom panel's Active line
+    // a turn from wide to upright: the panels drop the heights the wide layout gave them (Daniel, 2026-12-09: the Active line sat over the Menu line)
+    for (const id of ["pnE", "pnF"]) { $(id).style.bottom = ""; $(id).style.height = ""; }
+    for (const sd of ["L", "R"]) { const w = $("wing" + sd); w.style.top = $("pnE").offsetHeight + "px"; w.style.bottom = $("pnF").offsetHeight + "px"; w.style.width = ""; } const fb = $("pnF").offsetHeight, ah = place(6, W - 12, fb + 6); UI.ins = { l: 0, r: 0, t: $("pnE").offsetHeight, b: fb + ah + 12 }; }
   const I = UI.ins, cw = W - I.l - I.r;
   const m = $("menu"), mb = document.querySelector('#pnE [data-act="menu"]'); if (m && mb) { const r = mb.getBoundingClientRect(); m.style.left = Math.max(6, r.left) + "px"; m.style.top = (r.bottom + 4) + "px"; }
   const t = $("toast"); t.style.left = (I.l + cw / 2) + "px"; t.style.top = (I.t + 8) + "px";
@@ -273,8 +293,18 @@ function layoutPanels() {
     a.style.left = Math.max(6, Math.min(mid - w / 2, W - w - 6)) + "px";
   }
   const c = $("card"); c.style.left = (I.l + 8) + "px"; c.style.top = (I.t + 44) + "px";
-  const sk = $("selcard"); sk.style.right = (I.r + 6) + "px"; sk.style.top = (I.t + 40) + "px";
-  const z = $("topline"); z.style.left = (I.l + 6) + "px"; z.style.right = (I.r + 6) + "px"; z.style.top = (I.t + 6) + "px";
+  // the unit card is pinned to the MAIN map area (Daniel, 2026-12-09: with the right wing closed it lay over the unit list)
+  const sk = $("selcard"), sideR = wide ? parseInt(app.style.getPropertyValue("--side")) || 0 : 0; sk.style.right = (Math.max(I.r, sideR) + 6) + "px"; sk.style.top = (I.t + 40) + "px";
+  // the camera widget is pinned to the upper left of the MAIN map area, under the Selected bar: on a wide screen that is right of the left column
+  // whether its wing is open or not (with the wing closed the clear area reaches the screen's edge, and the widget sat on the Menu bar; Daniel,
+  // 2026-12-09)
+  const side = wide ? parseInt(app.style.getPropertyValue("--side")) || 0 : 0;
+  const z = $("topline"); z.style.left = (Math.max(I.l, side) + 6) + "px"; z.style.right = (Math.max(I.r, side) + 6) + "px"; z.style.top = (I.t + 6) + "px";
+  // the inspector hangs from the Selected bar: half the map area, or all of it down to the Active bar (upright: the bottom panel) when pulled full;
+  // the Menu bar above stays in sight
+  const ins = $("insp"), itop = wide ? $("selbar").offsetHeight : $("pnE").offsetHeight, ibot = wide ? $("actbar").offsetHeight : $("pnF").offsetHeight;
+  ins.style.top = itop + "px"; ins.style.left = side + "px"; ins.style.right = side + "px";
+  ins.style.setProperty("--ih", Math.round((H - itop - ibot) * 0.5) + "px"); ins.style.setProperty("--ihf", (H - itop - ibot) + "px");
   document.querySelector(".edge.L").style.left = I.l + "px"; document.querySelector(".edge.R").style.right = I.r + "px";
   if (MV.setInsets(I) && S.board) refocus();
 }
@@ -387,30 +417,462 @@ function attackBoxes() {
   if (k === "phys") return physBoxesFor().map((b) => physBox(b.o, b.loc));
   return [];
 }
+// THE INSPECTOR AND WING TABS (P38; Daniel, 2026-12-08 / 2026-12-09; built and reviewed as the tabs mockup, then live code, then folded into this
+// file on 2026-12-09, P38d). The tab pages, the wings and the inspector are here; the heat-hazard warnings are in play_questions.js (`tabHazards`,
+// `hazardList`) and play_controls.js (`warnText`); `tabAct` takes the tabs' own presses for `act`. Names start with tab / TAB_ (the page's scripts
+// share one global scope); the CSS classes and stored preferences keep their p38 names, so nothing stored is lost.
+//   1. ONE set of FIVE tabs for the wings and the inspector: Hex, Status, Weapons, Armor, Crits. There is no Actions tab: the few actions that need an
+//      extra decision are offered on the Hex tab ("In this hex you can also"); the to-hit math is the inspector's own view (a long press on a to-hit number).
+//   2. Each wing has a SUBJECT: Mine (the unit the game is asking about) or Selected (the last unit tapped), kept per phase and side, stored.
+//   3. The inspector picks a tab from the context; any tab can then be picked.
+//   4. Status = facts, flags, heat with its hazards, the armor / structure bars, weapons (destroyed struck through), physical attacks, crits TAKEN.
+//   5. Weapons = controls only: name and location, the ammunition choice (when there is one), the modes (when there are); then the equipment
+//      switches (coolant pods, radical heat sinks: the Flush flag opens this tab there).
+//   6. Armor: one pip per point inside a 'Mech-shaped outline, rows centred; front armour lost from the upper left, rear from the lower right; each
+//      hit's damage outlined as a chunk, all game long (this turn's brighter). The armor / structure kinds come from the engine (armor_kind,
+//      structure_kind) and sit beside the head.
+//   7. Crits: every filled slot on its own line; three columns in the inspector, two in the wings.
+// Things the engine does not send yet are marked with class "p38new" (lilac dashed outline).
+const TAB_TABS = ["Hex", "Status", "Weapons", "Armor", "Crits"];
+// the old tab names other code still opens the inspector with -> the new tab (Options stays: the menu opens it)
+const TAB_OF = { Context: "Hex", Hex: "Hex", Unit: "Status", Target: "Status", Summary: "Status", Heat: "Status", Move: "Hex", Weapons: "Weapons", "To-hit": "To-hit", Attack: "Attack", Armor: "Armor", Crits: "Crits", Actions: "Hex" };
+const TAB_PH = { move: "the Movement phase", fire: "the Weapon Attack phase", phys: "the Physical Attack phase", end: "the End Phase" };
+// what the wings show before the player has chosen (per phase: left = the enemy side, right = yours)
+const TAB_WDEF = { move: { L: ["Status", "sel"], R: ["Hex", "mine"] }, fire: { L: ["Armor", "sel"], R: ["Weapons", "mine"] }, phys: { L: ["Status", "sel"], R: ["Hex", "mine"] }, end: { L: ["Status", "sel"], R: ["Weapons", "mine"] } };
+// a stored tab that no longer exists (v2's Actions) falls back to the phase's default
+const tabWing = (side) => { const k = phaseKey(); let v = null; try { v = JSON.parse(pref("p38w_" + k + side, "null")); } catch (e) { v = null; } const d = TAB_WDEF[k][side], t = v && TAB_TABS.includes(v.tab) ? v.tab : d[0]; return { tab: t, subj: (v && v.subj) || d[1], kept: !!v }; };
+const tabSetWing = (side, part) => { const k = phaseKey(), w = { ...tabWing(side), ...part }; setPref("p38w_" + k + side, JSON.stringify({ tab: w.tab, subj: w.subj })); };
+const tabSelected = () => (UI.last && UI.last.kind === "unit" && unit(UI.last.id) ? UI.last.id : UI.view != null && unit(UI.view) ? UI.view : null);
+
+// the pip shapes, as MegaMekLab's PipType.forAT / MekBay's record-sheet-pip-materials.ts choose them (GPL-3.0-or-later, credited; our own code):
+// armor: 2 damage per point (Hardened) = diamond; barrier rating below 10 (commercial, industrial) = dashed circle; armor that reduces some kinds
+// of damage (Reactive, Reflective, Ferro-Lamellor, Anti-Penetrative Ablation, Heat-Dissipating, Impact-Resistant, Ballistic-Reinforced) =
+// pentagon; anything else = circle. Structure: Reinforced = diamond, Composite = dashed circle, else circle.
+const TAB_PENTA = ["reactive", "reflective", "ferro-lamellor", "anti-penetrative ablation", "heat-dissipating", "impact-resistant", "ballistic-reinforced"];
+function tabArmorShape(kind) { const k = String(kind || "").toLowerCase(); return /hardened/.test(k) ? "diamond" : /commercial|industrial/.test(k) ? "dashed" : TAB_PENTA.some((p) => k.includes(p)) ? "pentagon" : "circle"; }
+function tabStructShape(kind) { const k = String(kind || "").toLowerCase(); return /reinforced/.test(k) ? "diamond" : /composite/.test(k) ? "dashed" : "circle"; }
+function tabPip(x, y, r, shape, cls) {
+  // a double-damage point (Hardened armour, Reinforced structure) is a diamond split in two halves, as MekBay draws it: each half takes one
+  // damage mark, the left one first
+  if (shape === "diamond") { const d = r * 1.25; return `<polygon class="${cls}" points="${x - 0.4},${y - d} ${x - d - 0.4},${y} ${x - 0.4},${y + d}"/><polygon class="${cls}" points="${x + 0.4},${y - d} ${x + d + 0.4},${y} ${x + 0.4},${y + d}"/>`; }
+  if (shape === "pentagon") { const p = []; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; p.push(`${(x + r * 1.15 * Math.cos(a)).toFixed(1)},${(y + r * 1.15 * Math.sin(a)).toFixed(1)}`); } return `<polygon class="${cls}" points="${p.join(" ")}"/>`; }
+  return `<circle class="${cls}${shape === "dashed" ? " dash" : ""}" cx="${x}" cy="${y}" r="${r}"/>`;
+}
+
+// ---- 6. the armor diagram: one pip per point at one fixed size, drawn as a 'Mech (Daniel, 2026-12-09):
+//   - every row CENTRED in its box (an odd count no longer hangs off the left edge);
+//   - FRONT armour (and structure) is lost from the upper left, across, then down; its short row is the LAST, next to the structure;
+//   - REAR armour is lost from the lower right, across to the left, then up; its short row is the FIRST, next to the structure;
+//   - each hit's damage is outlined as one CHUNK (a 15 then a 5 on the centre torso: two outlines), kept all game; this turn's are brighter.
+const TAB_COLS = { Head: 5, "Center Torso": 7, "Left Torso": 6, "Right Torso": 6, "Left Arm": 4, "Right Arm": 4, "Left Leg": 5, "Right Leg": 5 };
+// the pip centres of one row block in DAMAGE ORDER (index 0 = the first point lost). rear: the block is read from the bottom right
+function tabPips(n, c, x0, y0, P, rear) {
+  const rows = Math.ceil(n / c), rem = n % c, out = [];
+  if (!rear) for (let r = 0; r < rows; r++) { const cnt = r === rows - 1 && rem ? rem : c, off = (c - cnt) / 2; for (let k = 0; k < cnt; k++) out.push([x0 + (off + k) * P, y0 + r * P]); }
+  else for (let rb = 0; rb < rows; rb++) { const r = rows - 1 - rb, cnt = r === 0 && rem ? rem : c, off = (c - cnt) / 2; for (let k = 0; k < cnt; k++) out.push([x0 + (off + cnt - 1 - k) * P, y0 + r * P]); }
+  return out;
+}
+// THE CHUNKS, read from the combat log the page already has (no engine or save-file change): each "N damage incoming to LOC (armor|rear_armor)"
+// starts a hit; its "a armor pts destroyed at F (A -> B remaining)" lines (and the structure part "(S -> T/M remaining)") say which points it took,
+// location by location as it transfers. The unit is the one whose running count of that location matches A (the [Resolve] line's target first).
+// Porting note: the engine's HIT event (damage_resolution.rs) carries the unit by id; a field there would save this parsing.
+const tabChunkCache = { n: -1, list: [] };
+function tabChunks() {
+  if (tabChunkCache.n === S.log.length) return tabChunkCache.list;
+  const run = {}, list = []; let turn = 0, tgt = null, loc = null, id = 0;
+  const startOf = (u, l) => { const m = (S.maxLoc[u.id] || {})[l]; return m ? { a: m[0], r: m[1] || 0, s: m[2] } : null; };
+  const cur = (u, l) => { const k = u.id + "|" + l; if (!run[k]) run[k] = startOf(u, l); return run[k]; };
+  for (const line of S.log) {
+    let m;
+    if ((m = /=== TURN (\d+)/.exec(line))) { turn = +m[1]; continue; }
+    if ((m = /\[Resolve\] (.+?) -> (.+?):/.exec(line))) { tgt = m[2]; continue; }
+    if ((m = /incoming to (.+?) \((?:armor|rear_armor)\)\./.exec(line))) { loc = m[1]; id++; continue; }
+    if ((m = /transfers to ([A-Z][a-z]+(?: [A-Z][a-z]+)?)\./.exec(line))) { loc = m[1]; continue; }
+    if (!(m = /armor pts destroyed at (armor|rear_armor) \(([\d.]+) -> ([\d.]+) remaining\)/.exec(line)) || !loc) continue;
+    const f = m[1] === "rear_armor" ? "r" : "a", A = +m[2], B = +m[3], st = /damage applied to structure \[[^\]]*\] \(([\d.]+) -> ([\d.]+)\//.exec(line);
+    const fits = (u) => { const c = (u.locs || {})[loc] && cur(u, loc); return c && c[f] === A && (!st || c.s === +st[1]); };
+    const cands = S.units.filter(fits), u = cands.find((x) => x.name === tgt || x.mech === tgt) || cands[0];
+    if (!u) continue;
+    const c = cur(u, loc), mx = startOf(u, loc);
+    if (A > B) list.push({ uid: u.id, loc, f, from: mx[f] - A, to: mx[f] - B, turn, id });
+    c[f] = B;
+    if (st) { list.push({ uid: u.id, loc, f: "s", from: mx.s - +st[1], to: mx.s - +st[2], turn, id }); c.s = +st[2]; }
+  }
+  tabChunkCache.n = S.log.length; tabChunkCache.list = list; return list;
+}
+// the outline of a set of pips: each cell's side that does not touch another cell of the same chunk
+function tabOutline(pts, P, cls) {
+  const key = (x, y) => Math.round(x * 2) + "," + Math.round(y * 2), have = new Set(pts.map(([x, y]) => key(x, y))), h = P / 2, seg = [];
+  for (const [x, y] of pts) {
+    if (!have.has(key(x, y - P))) seg.push(`M${x - h} ${y - h}H${x + h}`);
+    if (!have.has(key(x, y + P))) seg.push(`M${x - h} ${y + h}H${x + h}`);
+    if (!have.has(key(x - P, y))) seg.push(`M${x - h} ${y - h}V${y + h}`);
+    if (!have.has(key(x + P, y))) seg.push(`M${x + h} ${y - h}V${y + h}`);
+  }
+  return `<path class="${cls}" d="${seg.join("")}"/>`;
+}
+function tabArmor(u) {
+  const mx = S.maxLoc[u.id] || {}, locs = u.locs || {}, P = 9, R = 3.1, kind = { armor: u.armor_kind, structure: u.structure_kind }, ash = tabArmorShape(kind.armor), ssh = tabStructShape(kind.structure);
+  const turnNow = +((S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1] || 0);
+  const chunks = tabChunks().filter((c) => c.uid === u.id);
+  // each location's box: width from its pip columns, height from its rows (front, structure, rear)
+  const box = {};
+  for (const loc of Object.keys(TAB_COLS)) {
+    const v = locs[loc], m = mx[loc] || v; if (!v) continue;
+    const c = TAB_COLS[loc], rows = (n) => (n > 0 ? Math.ceil(n / c) : 0);
+    box[loc] = { v, m, c, w: c * P + 8, h: 16 + (rows(m[0]) + rows(m[2]) + rows(m[1] || 0)) * P + (m[1] > 0 ? 5 : 0) + 4 + 12 };
+  }
+  const g = (l) => box[l] || { w: 0, h: 0 };
+  // place them: head on the centre torso, side torsos beside it, arms beside those (a little lower), legs under the side torsos
+  const H = g("Head"), CT = g("Center Torso"), LT = g("Left Torso"), RT = g("Right Torso"), LA = g("Left Arm"), RA = g("Right Arm"), LL = g("Left Leg"), RL = g("Right Leg");
+  const gap = 3, xLA = 2, xLT = xLA + LA.w + gap, xCT = xLT + LT.w + gap, xRT = xCT + CT.w + gap, xRA = xRT + RT.w + gap, W = xRA + RA.w + 2;
+  const yT = H.h + gap + 2, yA = yT + 14, yL = yT + Math.max(LT.h, RT.h) + gap;
+  const at = { Head: [xCT + (CT.w - H.w) / 2, 2], "Center Torso": [xCT, yT], "Left Torso": [xLT, yT], "Right Torso": [xRT, yT], "Left Arm": [xLA, yA], "Right Arm": [xRA, yA],
+    "Left Leg": [xLT + (LT.w - LL.w) / 2 + 3, yL], "Right Leg": [xRT + (RT.w - RL.w) / 2 - 3, yL] };
+  const Hh = Math.max(yL + Math.max(LL.h, RL.h), yA + Math.max(LA.h, RA.h), yT + CT.h) + 2;
+  const out = [], lines = [];
+  for (const loc of ["Left Leg", "Right Leg", "Left Arm", "Right Arm", "Left Torso", "Right Torso", "Center Torso", "Head"]) {
+    const b = box[loc]; if (!b) continue;
+    const [x, y] = at[loc], { v, m, c } = b, ch = loc === "Head" ? 9 : 6;
+    let shape;
+    if (/Arm/.test(loc)) shape = `${x + ch},${y} ${x + b.w - ch},${y} ${x + b.w},${y + ch} ${x + b.w},${y + b.h - 10} ${x + b.w - 4},${y + b.h} ${x + 4},${y + b.h} ${x},${y + b.h - 10} ${x},${y + ch}`;
+    else if (/Leg/.test(loc)) shape = `${x + 3},${y} ${x + b.w - 3},${y} ${x + b.w},${y + b.h - 12} ${x + b.w + 3},${y + b.h} ${x - 3},${y + b.h} ${x},${y + b.h - 12}`;
+    else shape = `${x + ch},${y} ${x + b.w - ch},${y} ${x + b.w},${y + ch} ${x + b.w},${y + b.h - ch} ${x + b.w - ch},${y + b.h} ${x + ch},${y + b.h} ${x},${y + b.h - ch} ${x},${y + ch}`;
+    out.push(`<polygon class="p38loc${v[3] ? " dead" : ""}" points="${shape}"/><text class="p38lab" x="${x + b.w / 2}" y="${y + 11}" text-anchor="middle">${LOCAB[loc]}</text>`);
+    let yy = y + 16 + P / 2;
+    const x0 = x + 4 + P / 2, block = (now, max, cls, shp, f, rear) => { if (!(max > 0)) return; const lost = max - Math.max(0, now), pts = tabPips(max, c, x0, yy, P, rear);
+      pts.forEach(([cx, cy], i) => out.push(tabPip(cx, cy, R, shp, i < lost ? "p38lost" : cls)));
+      for (const k of chunks.filter((q) => q.loc === loc && q.f === f)) lines.push(tabOutline(pts.slice(k.from, Math.min(k.to, max)), P, k.turn === turnNow ? "p38chunk now" : "p38chunk"));
+      yy += Math.ceil(max / c) * P; };
+    block(v[0], m[0], "p38a", ash, "a", false); block(v[2], m[2], "p38s", ssh, "s", false); if (m[1] > 0) { yy += 5; block(v[1], m[1], "p38a p38r", ash, "r", true); }
+    out.push(`<text class="p38val" x="${x + b.w / 2}" y="${y + b.h - 4}" text-anchor="middle">${v[3] ? "gone" : `${v[0]}/${v[2]}${m[1] > 0 ? "/" + v[1] : ""}`}</text>`);
+  }
+  // the armor and structure kinds, stacked, in the room beside the head (Daniel, 2026-12-09)
+  const kx = 2, kw = at.Head[0] - 6, kt = (y, k, v) => `<text class="p38kt" x="${kx + 3}" y="${y}"><tspan class="k">${k}</tspan> ${esc(v || "?")}</text>`;
+  out.push(`<g><rect class="p38kbox" x="${kx}" y="2" width="${kw}" height="${H.h - 2}" rx="2"/>${kt(13, "Armor", kind.armor)}${kt(25, "Structure", kind.structure)}</g>`);
+  const head = "";
+  const legend = `<svg class="p38leg" viewBox="0 0 330 16" aria-hidden="true">${tabPip(8, 8, 3.2, "circle", "p38a")}<text x="15" y="11">armour</text>${tabPip(60, 8, 3.2, "circle", "p38s")}<text x="67" y="11">structure</text>${tabPip(122, 8, 3.2, "circle", "p38lost")}<text x="129" y="11">lost</text>
+    <path class="p38chunk now" d="M160 3H174V13H160Z"/><text x="178" y="11">one hit</text>${tabPip(225, 8, 3.2, "diamond", "p38a")}<text x="232" y="11">2 per point</text>${tabPip(290, 8, 3.2, "pentagon", "p38a")}<text x="297" y="11">reducing</text></svg>`;
+  return `${head}<div class="p38arm"><svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Armor diagram">${out.join("")}${lines.join("")}</svg></div>${legend}
+    <div class="msg">Front armour, structure (grey), rear armour. Front is lost from the top left, rear from the bottom right. Each outline is one hit (this turn's brighter).</div>`;
+}
+
+// ---- P27: the common name of a piece of equipment, not the .mtf name ("IS Ammo LRM-10 Artemis-capable" -> "LRM-10 Artemis"; "ISERLargeLaser" ->
+// "ER Large Laser"); used in the crits, the weapon lists and the ammunition drop-downs
+const TAB_SHORT = [[/^(?:Fusion |XL |Light |Compact )?Engine$/i, "Engine"], [/^Upper Arm Actuator$/, "Upper arm"], [/^Lower Arm Actuator$/, "Lower arm"], [/^Hand Actuator$/, "Hand"],
+  [/^Upper Leg Actuator$/, "Upper leg"], [/^Lower Leg Actuator$/, "Lower leg"], [/^Foot Actuator$/, "Foot"], [/^Shoulder$/, "Shoulder"], [/^Hip$/, "Hip"], [/^Life Support$/, "Life support"],
+  [/^Endo Steel$/, "Endo steel"], [/^Ferro-Fibrous$/, "Ferro-fibrous"], [/^ISArtemisIV$/, "Artemis IV"], [/^Jump Jet$/, "Jump jet"], [/^Heat Sink$/, "Heat sink"], [/^Double Heat Sink$|^ISDoubleHeatSink$/, "Double heat sink"]];
+function tabName(n) {
+  const t = String(n || "").trim(), am = /^(?:IS|CL|Clan)?\s*Ammo\s+(.+?)\s*$/i.exec(t);
+  if (am) return am[1].replace(/\s*Artemis[- ]?(?:IV\s*)?[Cc]apable/, " Artemis").replace(/\s+/g, " ");
+  for (const [re, to] of TAB_SHORT) if (re.test(t)) return to;
+  return plainName(t).replace(/^IS\s*/, "");
+}
+// slots that cannot take a critical hit (Core p.94, "inapplicable slots": a hit there is rolled again): CASE, TSM, endo steel and the other
+// structure types, ferro-fibrous and the other armour types. Shown greyed (Daniel, 2026-12-09)
+const TAB_NOCRIT = /\b(CASE|Triple[- ]Strength|TSM|Endo[- ]?(Steel|Composite)?|Composite|Reinforced|Industrial Structure|Ferro|Stealth|Reactive|Reflective|Hardened|Lamellor|Ballistic[- ]Reinforced|Impact[- ]Resistant|Heat[- ]Dissipating|Anti[- ]Penetrative|Ablation)\b/i;
+const TAB_SYS = /^(Engine|Gyro|Sensors|Life support|Cockpit|Endo steel|Ferro-fibrous|Shoulder|Upper arm|Lower arm|Hand|Hip|Upper leg|Lower leg|Foot|Jump jet|Heat sink|Double heat sink)$/;
+const TAB_EMPTY = (n) => /^-?Empty-?$/i.test(n);
+const TAB_LOCNAME = (loc) => ({ Head: "Head", "Center Torso": "Center torso" }[loc] || loc.toLowerCase().replace(/^./, (c) => c.toUpperCase()));
+const TAB_AREA = { Head: "hd", "Center Torso": "ct", "Left Torso": "lt", "Right Torso": "rt", "Left Arm": "la", "Right Arm": "ra", "Left Leg": "ll", "Right Leg": "rl" };
+// ---- 7. crits: EVERY FILLED SLOT on its own line (Daniel, 2026-12-09: the centre torso is Engine x3, Gyro x4, Engine x3, Endo steel x2, not
+// one line each), no empty slots, no slot numbers. A hit slot is red and struck; the other slots of a weapon or other item that a hit has
+// destroyed are red; a slot that cannot take a critical hit is grey. Two columns; three when the wing is wide enough (p38.css).
+function tabCrits(u) {
+  const names = S.critNames[u.id] || {}, alive = u.crit_alive || {};
+  const col = (loc) => { const list = names[loc]; if (!list) return "";
+    const hit = (i) => !!(alive[loc] && alive[loc][i] === false), dead = (u.locs && u.locs[loc] && u.locs[loc][3]);
+    // a weapon's run of slots: one hit anywhere in it destroys the item (systems keep their own counts: engine 3, gyro 2...)
+    const runHit = (i) => { const n = list[i]; if (TAB_SYS.test(tabName(n)) || TAB_NOCRIT.test(n)) return false; let a = i, b = i; while (a > 0 && list[a - 1] === n) a--; while (b < list.length - 1 && list[b + 1] === n) b++; for (let k = a; k <= b; k++) if (hit(k)) return true; return false; };
+    const li = list.map((n, i) => TAB_EMPTY(n) ? "" : TAB_NOCRIT.test(n) ? `<li class="n" title="cannot take a critical hit (Core p.94)">${esc(tabName(n))}</li>`
+      : `<li class="${hit(i) || dead ? "x" : runHit(i) ? "d" : ""}">${esc(tabName(n))}${/Ammo/i.test(n) ? " ammo" : ""}</li>`).join("");
+    return `<div class="a-${TAB_AREA[loc]}"><b>${TAB_LOCNAME(loc)}${dead ? ' <span class="err">destroyed</span>' : ""}</b><ul>${li}</ul></div>`; };
+  return `<div class="p38crit">${Object.keys(TAB_AREA).map(col).join("")}</div>
+    <div class="msg">Red and struck = hit; red = part of an item a hit destroyed; grey = cannot take a critical hit (Core p.94).</div>`;
+}
+// Status: the critical hits TAKEN, one line each (Daniel, 2026-12-09: "just a list of critical slots that have already been hit, listed individually")
+function tabHits(u) {
+  const names = S.critNames[u.id] || {}, alive = u.crit_alive || {}, out = [];
+  for (const loc of Object.keys(TAB_AREA)) {
+    if (u.locs && u.locs[loc] && u.locs[loc][3]) { out.push(`<li class="x">${TAB_LOCNAME(loc)} destroyed</li>`); continue; }
+    (names[loc] || []).forEach((n, i) => { if (alive[loc] && alive[loc][i] === false && !TAB_EMPTY(n)) out.push(`<li>${LOCAB[loc]} &middot; ${esc(tabName(n))}${/Ammo/i.test(n) ? " ammo" : ""}</li>`); });
+  }
+  return out.length ? `<ul class="p38hits">${out.join("")}</ul>` : '<div class="msg">No critical hits yet.</div>';
+}
+// is this weapon gone? The engine says so (`destroyed`: a hit slot of this very item, or every location it sits in destroyed; P38a).
+// An older recording without the field falls back to "location destroyed".
+function tabWDead(u, w) {
+  if (typeof w.destroyed === "boolean") return w.destroyed;
+  // a declaration row (fire phase) carries no such field: ask the unit's own weapon list by item id
+  const own = (S.wlist[u.id] || []).find((x) => x.id === w.id);
+  if (own && typeof own.destroyed === "boolean") return own.destroyed;
+  return [].concat(w.loc || []).some((l) => u.locs && u.locs[l] && u.locs[l][3]);
+}
+const tabNoAmmo = (w) => w.ammo && w.ammo.length > 0 && w.ammo.every((a) => !a.shots);
+
+// ---- 4. heat as a bar (the heat scale's steps as ticks, Core p.103), and its hazards now and at the end of the turn
+// HEAT LIMIT FOR FIRE! (the old Heat page's setting, lost when the tabs went live): Fire! warns when the plan ends the turn above it, and the End Phase
+// offers coolant pods / radical heat sinks only when unexpected heat goes above it. Your own units only.
+function tabHeatLimit(u) {
+  if (u.team !== S.myTeam) return "";
+  return `<div class="acts" title="Fire! shows a warning when the plan ends the turn above this heat; the End Phase offers coolant pods / radical heat sinks only when unexpected heat goes above it">Heat limit for Fire! <button data-act="opt" data-k="lim" data-d="-1">&minus;</button><b style="align-self:center">${heatLimit(u)}</b><button data-act="opt" data-k="lim" data-d="1">+</button></div>`;
+}
+function tabHeat(u) {
+  const T = [[5, "−1 MP"], [8, "+1 to hit"], [10, "−2 MP"], [13, "+2 to hit"], [14, "shutdown 4+"], [15, "−3 MP"], [17, "+3 to hit"], [18, "shutdown 6+"], [19, "ammo 4+"], [20, "−4 MP"], [22, "shutdown 8+"],
+    [23, "ammo 6+"], [24, "+4 to hit"], [25, "−5 MP"], [26, "shutdown 10+"], [28, "ammo 8+"], [30, "shutdown"]];
+  const a = activeUnit(), mineNow = a && u.id === a.id, h = mineNow && phaseKey() === "fire" ? fireHeatParts() : mineNow && phaseKey() === "move" ? moveHeatParts() : null;
+  const pc = (v) => Math.max(0, Math.min(30, v)) / 30 * 100, end = h ? h.end : null;
+  // what the heat does now: only the HIGHEST step of each effect applies (Core p.104: not cumulative)
+  const mp = tabAt([[25, 5], [20, 4], [15, 3], [10, 2], [5, 1]], u.heat), th = tabAt([[24, 4], [17, 3], [13, 2], [8, 1]], u.heat), now = [mp ? `−${mp} MP` : "", th ? `+${th} to hit` : ""].filter(Boolean);
+  const zEnd = end != null ? tabHazards(u, end) : [];
+  return `<div class="p38heat">${T.map(([n, t]) => `<span class="tk" style="left:${pc(n)}%" title="${n}: ${t}"></span>`).join("")}${[0, 5, 10, 15, 20, 25, 30].map((n) => `<span class="tl" style="left:${pc(n)}%">${n}</span>`).join("")}
+    ${end != null && end !== u.heat ? `<span class="pl" style="left:${pc(Math.min(u.heat, end))}%;width:${Math.abs(pc(end) - pc(u.heat))}%" title="end of this turn: ${end}"></span>` : ""}<span class="mk" style="left:calc(${pc(u.heat)}% - 1px)"></span></div>
+    <div class="msg">Heat <b>${u.heat}</b>${u.sinks != null ? ` &middot; cooling ${u.sinks}` : ""}${end != null ? ` &middot; end of this turn <b>${end}</b>` : ""}${now.length ? ` &middot; now: <b class="err">${now.join(", ")}</b>` : ""}</div>
+    ${zEnd.length ? `<div class="p38haz">&#9888; At heat ${end}: ${zEnd.map(esc).join("; ")}</div>` : ""}`;
+}
+// the status box's flags: a list, so more can be added (Daniel: "Carrying: (unit being carried)" is a future need)
+function tabFlags(u) {
+  const f = [];
+  if (u.destroyed) f.push(["destroyed", "err"]); if (u.shutdown) f.push(["shut down", "err"]); if (u.prone) f.push(["prone", "warn"]);
+  if (u.moved) f.push([`${u.move_mode || "moved"}${u.tmm != null ? " · TMM +" + u.tmm : ""}`, ""]); else f.push(["not moved yet", ""]);
+  f.push([`faces ${u.facing}${u.twist ? " · torso twisted" : ""}`, ""]);
+  if (u.heat >= 5) f.push([`heat ${u.heat}`, "warn"]);
+  if (u.pilot_hits) f.push([`pilot hit ${u.pilot_hits}×`, "warn"]);
+  return `<div class="p38flags">${f.map(([t, c]) => `<span class="p38flag ${c}">${esc(t)}</span>`).join("")}<span class="p38flag p38new" title="a future need: units that carry others">Carrying: nothing</span></div>`;
+}
+// ---- the Hex tab's "IN THIS HEX YOU CAN ALSO" (Daniel, 2026-12-09: the Actions tab goes; the actions that need an extra decision are offered
+// where they happen). The audit (INTEGRATION__BACKLOG.md P38 v3): own hex = the unit's own actions (drop prone, eject, stand up, pick up a club,
+// unjam, shut down / start up); an enemy's hex = charge / death from above, TAG; an empty hex = TAG or artillery at the hex. Equipment switches
+// (coolant pod, radical heat sink, AMS, sinks, capacitors) stay with the Weapons tab's equipment list. Each button is the page's own action.
+function tabAlso(l) {
+  const a = activeUnit(), k = phaseKey(); if (!a || a.team !== S.myTeam || !S.req || !l) return "";
+  const here = S.units.filter((x) => x.hex === l && !x.destroyed), foe = here.find((x) => x.team !== S.myTeam), list = S.wlist[a.id] || [];
+  const b = (label, attrs, why) => `<button ${attrs}${why ? ` title="${esc(why)}"` : ""}>${label}</button>`, off = (label, why) => `<button disabled class="p38new" title="${esc(why)}">${label}</button><span class="why">${esc(why)}</span>`;
+  const it = [];
+  if (l === a.hex) {
+    if (k === "move" && S.mv) {
+      // BACK UP (Daniel, 2026-11-27: "a Back up movement action is missing in the inspector"): it was a button of the old Move page and was lost
+      // when the tabs went live; walking points only, and not while standing up or jumping
+      if (!S.mv.entry && S.mv.walk > 0 && !standing() && !jumpOn()) it.push(`<button data-act="opt" data-k="back" class="${S.backOn ? "on" : ""}" title="walking points only">Back up</button>`);
+      if (typeof standing === "function" && standing()) it.push(b(`Stand up (${S.req.tn}+)`, 'data-act="standup"'));
+      else { if (dropOk(null)) it.push(b("Drop prone (+1 MP)", 'data-act="opt" data-k="drop"', "Core p.51")); it.push(b("Eject", 'data-act="opt" data-k="eject"', "TO:AR p.164")); }
+    }
+    if (k === "fire") {
+      const n = S.critNames[a.id] || {}, has = (loc, re) => (n[loc] || []).some((x) => re.test(x)), f = ((S.board.hexes[l] || {}).f) || {};
+      const arms = has("Left Arm", /^Hand/) && has("Right Arm", /^Hand/) && has("Left Arm", /^Shoulder/) && has("Right Arm", /^Shoulder/), tree = Object.keys(f).some((x) => /wood|jungle|rubble/i.test(x));
+      it.push(off("Pick up a club", !arms ? "needs a hand and a shoulder actuator in both arms (Core p.79)" : !tree ? "only in a woods, jungle or rubble hex, or where a severed limb lies (Core p.79)" : "the engine does not offer it to a person yet (P35 b)"));
+    }
+    for (const j of (eq(a).jammed || [])) it.push(off(`Unjam ${esc(tabName(j.name))}`, "instead of firing it this turn: the switch is in the Weapons tab's equipment list"));
+  } else if (foe) {
+    const at = (S.mv && S.mv.attacks || []).filter((x) => x.target === foe.id);
+    if (k === "move" && at.some((x) => x.kind === "charge")) it.push(b("Charge", `data-act="ctx" data-do="charge" data-u="${foe.id}"`, "Core p.78"));
+    if (k === "move" && at.some((x) => x.kind === "dfa")) it.push(b("Death from above", `data-act="ctx" data-do="dfa" data-u="${foe.id}"`, "Core p.80"));
+    if (k === "fire" && list.some((w) => /TAG\s*$/i.test(w.name || ""))) it.push(off("TAG it", "in the TAG step before the weapon attacks (Core p.198)"));
+  } else if (k === "fire") {
+    if (list.some((w) => /TAG\s*$/i.test(w.name || ""))) it.push(off("TAG this hex", "in the TAG step before the weapon attacks"));
+    if (list.some((w) => /Arrow|Thumper|Sniper|Long Tom/i.test(w.name || ""))) it.push(off("Artillery at this hex", "pick the hex as the target in the fire phase"));
+  }
+  return it.length ? `<h4>In this hex you can also</h4><div class="acts p38also">${it.join("")}</div>` : "";
+}
+// ---- the five pages
+function tabPage(tab, uid, hex, inInsp) {
+  const u = uid != null ? unit(uid) : null, mine = u && u.team === S.myTeam;
+  if (tab === "Hex") {
+    const l = hex || (u && u.hex) || (UI.last && UI.last.kind === "hex" ? UI.last.l : null), here = l ? S.units.filter((x) => x.hex === l && !x.destroyed) : [];
+    const pick = here.length > 1 ? `<h4>Pick one</h4><div class="acts">${here.map((x) => `<button data-act="ictx" data-u="${x.id}" class="${u && u.id === x.id ? "on" : ""}">${esc(x.name)} ${esc(x.mech || "")}</button>`).join("")}</div>` : "";
+    return pageHtml("Hex", { uid, hex: l }) + pick + tabAlso(l);
+  }
+  if (!u) return '<p class="msg">Nothing selected: tap a unit.</p>';
+  const title = `<h4>${esc(u.name)} ${esc(u.mech || "")}${mine ? "" : " (enemy)"}</h4>`;
+  if (tab === "Status") {
+    // the facts that do not change in play, the flags (what is true now), heat and its hazards, the plain armor bars (the diagram is the Armor
+    // tab: Daniel, 2026-12-09), weapons, physical attacks, the critical hits taken
+    const facts = `<div class="kv"><span>Tons</span><span>${u.tons ?? "?"}</span><span>MP</span><span>walk ${u.walk} / run ${u.run}${u.jump ? " / jump " + u.jump : ""}</span><span>Pilot</span><span>gunnery ${u.gunnery} / piloting ${u.piloting}</span></div>`;
+    return `${title}${facts}${tabFlags(u)}<h4>Heat</h4>${tabHeat(u)}${tabHeatLimit(u)}<h4>Armor and structure</h4>${armorBars(u)}<h4>Weapons</h4>${tabWlist(u)}<h4>Physical attacks</h4>${tabPhys(u)}<h4>Critical hits</h4>${tabHits(u)}`;
+  }
+  if (tab === "Weapons") return `${title}${tabWeapons(u)}${mine ? `<h4>Equipment</h4>${equipBody(u)}${tabActivated(u)}` : ""}`;
+  if (tab === "Armor") return `${title}${tabArmor(u)}`;
+  if (tab === "Crits") return `${title}${tabCrits(u)}`;
+  return "";
+}
+// ---- the weapon lists. Status: read-only, line 1 = name and stats, line 2 = ammunition (P26); a destroyed weapon is struck through, one out of
+// ammunition greyed (Daniel, 2026-12-09)
+function tabWlist(u) {
+  const list = S.wlist[u.id] || []; if (!list.length) return '<div class="msg">No weapons listed.</div>';
+  return `<div class="p38w ro"><div class="hd"><span>Weapon</span><span>Loc</span><span>Dmg</span><span>Heat</span><span>Min/S/M/L</span></div>${list.map((w) => `<div class="w${tabWDead(u, w) ? " gone" : tabNoAmmo(w) ? " dry" : ""}">
+    <div class="l1"><b>${esc(tabName(w.name))}${w.rear ? " (rear)" : ""}</b><span>${esc([].concat(w.loc || []).map((l) => LOCAB[l] || l).join("/"))}</span><span>${dmgText(w)}</span><span>${w.heat ?? "-"}</span><span>${rangeText(w.ranges)}</span></div>
+    ${w.ammo && w.ammo.length || w.note ? `<div class="l2">${w.ammo && w.ammo.length ? tabAmmo(w) : ""}${w.note ? " " + esc(w.note) : ""}</div>` : ""}</div>`).join("")}</div>`;
+}
+const TAB_MUN = { artemis4: "Artemis IV", artemis5: "Artemis V", standard: "Standard" };
+const tabAmmo = (w) => w.ammo.map((a) => `${esc(TAB_MUN[a.munition] || munName(a.munition))} ammo: ${a.bins} bin${a.bins === 1 ? "" : "s"}, ${a.shots} shots`).join("; ");
+// Weapons: the CONTROLS only (Daniel, 2026-12-09: no to-hit number, damage or heat here: they are found elsewhere; the to-hit math is a long
+// press on a to-hit number). Per weapon: name and location; the ammunition, when there is a choice; the modes, when there are any. A weapon with
+// many settings takes one line per setting (the stacked layout: dial-a-yield's stored design, below).
+// THE OPTIONS THAT EXIST (the audit, INTEGRATION__BACKLOG.md P38 v3; what the engine offers a person, play_session.rs declaration rows):
+//   mode   = the shot kinds the engine lists for the weapon (fire_modes.rs kind_options: LB-X slug / cluster, MML LRM / SRM, ATM standard / ER /
+//            HE, Apollo MRM saturation, Narc kinds, special AC rounds, Thunder at a hex) - a button only when it lists more than one;
+//   rate   = Ultra AC x1 / x2, Rotary AC x1-x6 (rate_options);
+//   charge = a PPC capacitor;
+//   ammo   = which bin feeds the shot, when more than one can.
+//   NOT weapon modes: an aimed shot (a TARGET's option, when it is immobile or with a targeting computer, pulse weapons only at an immobile
+//   target: Core pp.70, 200; the page's Aimed shot button on the target); indirect fire (the engine uses it by itself when the target is out of
+//   sight and a spotter sees it, Core p.70).
+const tabDecl = {};
+function tabKeepDecl() { const D = S.decl; if (D && D.req && D.rows) tabDecl[D.req.unit] = { rows: JSON.parse(JSON.stringify(D.rows)), req: D.req, strike: D.strike }; }
+const TAB_ENERGY = /\b(?:Laser|PPC)\b/i;                       // TO:AR p.100 dial-down (energy weapons): an optional rule, NOT built
+const tabYieldOn = () => { try { return localStorage.getItem("p38yield") === "1"; } catch (e) { return false; } };
+function tabWeapons(u) {
+  const a = activeUnit(), live = !!(S.decl && a && u.id === a.id && S.decl.req && S.decl.req.unit === u.id);
+  const src = live ? S.decl : tabDecl[u.id], mine = u.team === S.myTeam;
+  if (!mine) return '<p class="msg">An enemy: nothing to set.</p>';
+  const rowsSrc = src ? src.rows : (S.wlist[u.id] || []), dis = live ? "" : " disabled", f = live ? UI.focusW ?? src.focus : null;
+  const rows = rowsSrc.map((w) => {
+    const ctl = [];
+    if ((w.bins || []).length > 1) { const sel = w.bins.find((b) => b.chosen); ctl.push(`<select class="p38bin" data-w="${w.id}"${dis} title="Ammunition: which bin feeds this shot">
+      <option value=""${sel ? "" : " selected"}>Ammo: automatic (${esc(LOCAB[(w.bins.find((b) => b.selected) || w.bins[0]).loc] || "?")} first)</option>${w.bins.map((b) => `<option value="${b.id}"${b.chosen ? " selected" : ""}>${esc(LOCAB[b.loc] || b.loc || "?")} ${esc(tabName(b.name))} (${b.shots ?? "?"})</option>`).join("")}</select>`); }
+    const modes = [];
+    if ((w.modes || []).length > 1) modes.push(`<button class="sm" data-act="mode-w" data-w="${w.id}"${dis}>${esc(w.mode || "mode")}</button>`);
+    { const g = u.team === S.myTeam && ((eq(u) || {}).activated || []).find((x) => x.kind === "item:" + w.id);   // an ACTIVATED weapon: its own on / off button (Core p.180)
+      if (g) { const now = g.want == null ? g.on : g.want; modes.push(`<button class="sm ${now ? "on" : ""}" data-act="sw-act" data-u="${u.id}" data-k="${g.kind}" data-v="${now ? 0 : 1}" title="Activated (Core p.180): ${g.want != null && g.want !== g.on ? "changes in the End Phase" : "can be changed in the End Phase, or before the game"}">${now ? "Active" : "Off"}</button>`); } }
+    if ((w.rates || []).length > 1) modes.push(`<button class="sm" data-act="rate-w" data-w="${w.id}"${dis}>x${w.shots}</button>`);
+    if (w.chargeable) modes.push(`<button class="sm ${live && src.charge.has(w.name) ? "on" : ""}" data-act="charge-w" data-w="${w.id}"${dis}>&#9889; charge</button>`);
+    // DIAL-A-YIELD (TO:AR p.100; NOT being added now, Daniel 2026-12-09, but its UI is kept): a stepper on a line of its own
+    const yld = tabYieldOn() && TAB_ENERGY.test(w.name) ? `<div class="l3 yld p38new" title="Dial-down (TO:AR p.100): each point of damage less is 1 heat less, never under 1 heat. Not built.">Yield <button class="sm" disabled>&minus;</button> <b>${w.damage}</b> dmg &middot; ${w.heat} heat <button class="sm" disabled>+</button></div>` : "";
+    // one line for the modes ("Mode 1, mode 2"), or one line each when the weapon has many settings
+    const stack = modes.length > 2 || (yld && modes.length);
+    const modeHtml = !modes.length ? "" : stack ? modes.map((m) => `<div class="l3">${m}</div>`).join("") : `<div class="l3">${modes.join(" ")}</div>`;
+    const gone = tabWDead(u, w), dry = !gone && (w.bins && w.bins.length ? w.bins.every((b) => !b.shots) : tabNoAmmo(w));
+    const flag = w.jammed ? ' <b class="err">jammed</b>' : gone ? ' <span class="err">destroyed</span>' : dry ? ' <span class="msg">no ammo</span>' : "";
+    return `<div class="w${w.id === f ? " foc" : ""}${live ? "" : " stale"}${gone ? " gone" : dry ? " dry" : ""}"><div class="l1"><b>${esc(tabName(w.name))}${w.rear ? " (rear)" : ""}${flag}</b><span>${esc(locOf(w))}</span></div>
+      ${gone ? "" : (ctl.length ? `<div class="l3">${ctl.join("")}</div>` : "") + modeHtml + yld}</div>`;
+  }).join("");
+  return `<div class="p38w ctl"><div class="hd"><span>Weapon</span><span>Loc</span></div>${rows}</div>
+    ${live ? `<div class="acts"><button data-act="strike">${STRIKE_LABEL[src.strike % 3]}</button></div>` : src ? `<p class="msg">Greyed: set when this unit declares its fire (shown as it was last time).</p>` : `<p class="msg">Its modes and ammunition show here once the engine sends them (today: only while it declares its fire).</p>`}`;
+}
+// THE "ACTIVATED" GEAR of Core p.180 (Daniel, 2026-12-09): "If the mech has equipment that is activated it shows up at the bottom of the weapons tab so
+// it can be controlled by the player." It can begin the game active or inactive (a change made before the unit's first move takes hold when the game
+// starts) and is reversed in the End Phase. The engine sends the gear and weapons it can switch (`equipment.activated`: kind, name, page, on, want): the
+// stealth systems, ECM suites, active probes, Apollo, Artemis, the Watchdog, and the Gauss / improved heavy laser / machine gun array weapons; Blue Shield
+// and AMS are added here from their own switches. C3 is not a switch: it needs networks (Backlog P38c).
+// Nova CEWS network (Interstellar Operations; Daniel 2026-12-09): two drop-downs of the team's Nova units, auto-connected; a network set this turn works
+// from the next turn (before the unit's first move: from the start). Reset clears the team's links so a new network can be built.
+function tabNova(u, e, first) {
+  if (!e || !e.nova || !e.nova.has) return "";
+  const list = [{ id: u.id, name: u.name, net: e.nova.want !== undefined && e.nova.want !== null ? e.nova.want : e.nova.net }, ...e.nova.mates];
+  const opts = (pick) => list.map((x) => `<option value="${x.id}"${x.id === pick ? " selected" : ""}>${esc(x.name)}${x.net ? ` (${esc(x.net)})` : ""}</option>`).join("");
+  const nets = {}; for (const x of list) if (x.net) (nets[x.net] = nets[x.net] || []).push(x.name);
+  const shown = Object.keys(nets).map((k) => `${esc(nets[k].join(" + "))}`).join("; ") || "no network";
+  const wait = e.nova.want !== undefined && e.nova.want !== e.nova.net;
+  return `<div class="p38eqs"><div class="p38eq"><span>Nova network (max 3)</span><span class="why">${shown}${wait ? " &middot; from the End Phase" : ""}</span></div>
+    <div class="p38eq"><select id="novaA" data-u="${u.id}">${opts(u.id)}</select><select id="novaB" data-u="${u.id}">${opts((e.nova.mates[0] || {}).id)}</select>
+    <button class="sm" data-act="nova-link" data-u="${u.id}">Connect</button><button class="sm" data-act="nova-reset" data-u="${u.id}">Reset network</button></div></div>
+    <p class="msg">${first ? "Set before the first move, the network is there from the start. " : ""}A link made now works from next turn; it stays until changed. Only an enemy Nova CEWS jams it.</p>`;
+}
+function tabActivated(u) {
+  const e = u.team === S.myTeam ? eq(u) : null, mine = !!e;
+  const first = !u.moved && (+((/Turn (\d+)/.exec(S.phaseText || "") || [])[1]) || 1) === 1;
+  const real = ((e && e.activated) || []).map((g) => { const now = g.want == null ? g.on : g.want, wait = g.want != null && g.want !== g.on;
+    return `<div class="p38eq"><span>${esc(tabName(g.name))}${g.weapon && g.loc ? ` &middot; ${esc(locOf(g))}` : ""}</span><button class="sm ${now ? "on" : ""}" data-act="sw-act" data-u="${u.id}" data-k="${g.kind}" data-v="${now ? 0 : 1}">${now ? "On" : "Off"}</button><span class="why">${wait ? `will switch ${g.want ? "on" : "off"} in the End Phase` : "can be changed in the End Phase"} (Core p.180, ${g.page})</span></div>`; });
+  // Blue Shield (p.207) and each anti-missile system (p.206) have their own switches in the engine; they sit in this list too
+  if (e && e.blue_shield && e.blue_shield.has) real.push(`<div class="p38eq"><span>Blue Shield</span><button class="sm ${e.blue_shield.on ? "on" : ""}" data-act="sw-blue" data-u="${u.id}" data-v="${e.blue_shield.on ? 0 : 1}">${e.blue_shield.on ? "On" : "Off"}</button><span class="why">can be changed in the End Phase (Core p.180, p.207)</span></div>`);
+  for (const a of (e && e.ams) || []) real.push(`<div class="p38eq"><span>${esc(a.name)}</span><button class="sm ${a.off ? "" : "on"}" data-act="sw-ams" data-u="${u.id}" data-id="${a.id}">${a.off ? "Off" : "On"}</button><span class="why">engages the most damaging attacks first (Core p.206)</span></div>`);
+  const rows = real.join("");
+  return tabNova(u, e, first) + (rows ? `<div class="p38eqs">${rows}</div>` : "") + (rows && first && mine ? `<p class="msg">Before this unit's first move is committed, a change here is its STARTING state: the game begins that way. Afterwards a change waits for the End Phase.</p>` : "");
+}
+// Status: the physical attacks. In the Physical Attack Phase they are the engine's own list; at other times the base numbers from the book (an
+// engine field to add): punch 1 per 10 tons or part, per arm (Core p.82); kick 1 per 5 tons (p.81); both Piloting - 1 before other modifiers
+function tabPhys(u) {
+  const r = S.req;
+  if (r && r.kind === "physical" && r.unit === u.id && r.attacks) {
+    const all = [...r.attacks.map((x) => [x.name, tnText(x.tn), x.damage, ""]), ...(r.blocked || []).map((x) => [x.name, "—", "", x.why])];
+    return `<div class="p38w ro"><div class="hd ph"><span>Attack</span><span>TN</span><span>Dmg</span><span></span></div>${all.map(([n, tn, d, why]) => `<div class="w"><div class="l1 ph"><b>${esc(n)}</b><span>${tn}</span><span>${d}</span><span class="why">${esc(why)}</span></div></div>`).join("")}</div>`;
+  }
+  // outside the phase: the engine's own list against a made-up standing 'Mech in the hex ahead (query "phys_look", P38b): the unit's own numbers
+  // (actuator damage, piloting, heat and the like), nothing that belongs to a real target. Asked again when the unit's state changes.
+  const look = tabPhysLook(u);
+  if (look && look.attacks) {
+    const rows = look.attacks.length ? look.attacks.map((x) => `<div class="w"><div class="l1 ph"><b>${esc(x.name)}</b><span>${x.tn}</span><span>${x.damage}</span><span></span></div></div>`).join("") : '<div class="msg">None possible now.</div>';
+    return `<div class="p38w ro"><div class="hd ph"><span>Attack</span><span>Own TN</span><span>Dmg</span><span></span></div>${rows}</div>
+      <div class="msg">The unit's own numbers: the target's movement, terrain and the arcs are added when it is a real target (Physical Attack Phase).</div>`;
+  }
+  // an enemy unit, or the answer not here yet: the book's base numbers worked out on the page
+  const t = u.tons || 0, pt = (u.piloting ?? 5) - 1;
+  return `<div class="p38w ro p38new" title="the engine's own numbers are sent for your own units"><div class="hd ph"><span>Attack</span><span>Base TN</span><span>Dmg</span><span></span></div>
+    <div class="w"><div class="l1 ph"><b>Punch (each arm)</b><span>${pt}</span><span>${Math.ceil(t / 10)}</span><span class="why">Core p.82</span></div></div>
+    <div class="w"><div class="l1 ph"><b>Kick (each leg)</b><span>${pt}</span><span>${Math.floor(t / 5)}</span><span class="why">Core p.81</span></div></div></div>
+    <div class="msg">Before actuator damage and the other modifiers.</div>`;
+}
+// the last answer of "phys_look" for a unit, kept with the state it was asked in
+const tabPhysSeen = {};
+function tabPhysLook(u) {
+  if (u.team !== S.myTeam || !u.hex) return null;
+  const key = JSON.stringify([u.hex, u.facing, u.prone, u.crit_alive, u.heat, u.move_mode, typeof phaseKey === "function" ? phaseKey() : ""]);
+  const got = tabPhysSeen[u.id];
+  if (got && got.key === key) return got.r;
+  if (!got || got.asked !== key) {
+    tabPhysSeen[u.id] = { ...(got || {}), asked: key };
+    const seq = S.seq;
+    query({ q: "phys_look", unit: u.id }).then((r) => {
+      if (seq !== S.seq || !r || r.error || !r.phys) return;
+      tabPhysSeen[u.id] = { key, asked: key, r: r.phys }; drawWings(); if (typeof drawInsp === "function") drawInsp();
+    }, () => {});
+  }
+  return got ? got.r : null;     // the previous answer stays up until the new one arrives (no flash)
+}
+// the ammunition drop-down sends what the bin buttons sent (play_controls.js "bin-pick")
+document.addEventListener("change", (e) => { const s = e.target.closest && e.target.closest("select.p38bin"); if (!s) return; act({ dataset: { act: "bin-pick", w: s.dataset.w, b: s.value } }, "tap"); });
+
+// ---- 1 + 2. the wings
 function drawWings() {
+  tabKeepDecl();   // every redraw: so the Weapons tab can show a unit's last declaration rows in other phases
   for (const s of ["L", "R"]) {
-    const w = $("wing" + s), st = UI.wing[s], tab = (UI.wtab[phaseKey()] || UI.wtab.move)[s];
+    const w = $("wing" + s), st = UI.wing[s], ws = tabWing(s);
     w.classList.toggle("open", st > 0); w.classList.toggle("full", st === 2); document.querySelector(".edge." + s).hidden = st > 0;
-    w.querySelector(".wh").innerHTML = TABS.map((t) => `<button data-act="wtab" data-side="${s}" data-tab="${t}" class="${t === tab ? "on" : ""}">${t}</button>`).join("");
-    // the Unit and Weapons pages follow the unit you SELECT (Daniel, 2026-12-03: the weapons list stayed on one unit when he switched to another);
-    // the other pages are about the unit the game is asking about
-    if (st) w.querySelector(".wbody").innerHTML = pageHtml(tab, { uid: (tab === "Unit" || tab === "Weapons") && UI.view != null && unit(UI.view) ? UI.view : (activeUnit() || {}).id });
+    w.querySelector(".wh").innerHTML = TAB_TABS.map((t) => `<button data-act="wtab" data-side="${s}" data-tab="${t}" class="${t === ws.tab ? "on" : ""}">${t}</button>`).join("");
+    if (!st) continue;
+    const uid = ws.subj === "mine" ? (activeUnit() || {}).id : tabSelected(), u = unit(uid);
+    const subj = `<div class="p38subj">Shows <button class="sm ${ws.subj === "mine" ? "on" : ""}" data-act="p38subj" data-side="${s}" data-v="mine">Mine</button><button class="sm ${ws.subj === "sel" ? "on" : ""}" data-act="p38subj" data-side="${s}" data-v="sel">Selected</button>
+      <span class="msg">${u ? esc(u.name + " " + (u.mech || "")) : "nothing selected"}</span><span class="p38kept">${ws.kept ? "as you left it" : "default"}</span></div>`;
+    w.querySelector(".wbody").innerHTML = subj + tabPage(ws.tab, uid, ws.tab === "Hex" && u ? u.hex : null, false);
   }
 }
-// THE INSPECTOR'S FIVE TABS (Daniel, 2026-11-29, P18: "Too many tabs"): Context, Summary, Armor, Crits, Actions. The wings keep their quick pages (TABS);
-// every older call that opens the inspector with one of those names lands on the matching new tab, and an Actions call shows the page it asked for first.
-const INSP_TABS = ["Context", "Summary", "Armor", "Crits", "Actions"];
-const INSP_OF = { Hex: "Context", Unit: "Summary", Target: "Summary", Heat: "Summary", Move: "Actions", Weapons: "Actions", "To-hit": "Actions", Attack: "Actions" };
-function openInsp(tab, hex, uid, why) { const sub = INSP_OF[tab] ? tab : null; tab = INSP_OF[tab] || tab; UI.insp = { open: 1, tab, sub, hex: hex || null, uid: uid ?? null, why: why || "" }; if (!UI.wide) UI.wing = { L: 0, R: 0 }; UI.menu = false; chrome(); }
+// ---- 3. the inspector: a contextual tab, said why
+function tabPick(uid, hex) {
+  const here = hex ? S.units.filter((x) => x.hex === hex && !x.destroyed) : [], u = unit(uid), k = phaseKey(), a = activeUnit();
+  if (here.length > 1) return ["Hex", `${here.length} units in hex ${hex}: pick one`];
+  if (!u) return ["Hex", hex ? `hex ${hex}` : "nothing selected"];
+  if (u.team !== S.myTeam) return k === "fire" || k === "phys" ? ["Armor", `an enemy in ${TAB_PH[k]}: where it is hurt`] : ["Status", "an enemy: its sheet"];
+  if (a && u.id === a.id) return k === "fire" || k === "end" ? ["Weapons", k === "fire" ? "your unit, firing now" : "your unit in the End Phase: its switches"] : ["Hex", `your unit in ${TAB_PH[k]}: what else it can do here`];
+  return ["Status", "your unit, not the one asked now"];
+}
+function openInsp(tab, hex, uid, why) {
+  let t = TAB_OF[tab] || tab, reason = why ? `you pressed ${why}` : "";
+  if (tab === "Unit" || tab === "Hex" || tab === "Target") { const [pt, pw] = tabPick(uid, hex || (unit(uid) || {}).hex); t = pt; reason = pw; }
+  UI.insp = { open: 1, tab: t, sub: null, hex: hex || null, uid: uid ?? null, why: reason }; if (!UI.wide) UI.wing = { L: 0, R: 0 }; UI.menu = false; chrome();
+}
 function drawInsp() {
   const I = UI.insp, box = $("insp"); box.classList.toggle("open", I.open > 0); box.classList.toggle("full", I.open === 2); $("icatch").classList.toggle("on", I.open === 1);
   if (!I.open) return;
-  const a = activeUnit(), tid = S.fire ? S.fire.tcur : S.req && S.req.kind === "physical" ? physTarget() : null, T = unit(tid);
-  box.querySelector(".t1").innerHTML = T && a && a.hex && T.hex ? `Target: ${esc(T.name)} ${esc(T.mech || "")} &middot; TN ${tnText(targetTn(T.id))} &middot; ${dist(a.hex, T.hex)} hex${dist(a.hex, T.hex) === 1 ? "" : "es"}` : UI.last ? lastText().replace(/<[^>]+>/g, "") : "Nothing selected";
-  box.querySelector(".t2").textContent = `${I.tab}${I.hex ? " · hex " + I.hex : ""}${I.uid != null && unit(I.uid) ? " · " + unit(I.uid).name : ""}${I.why ? " · opened from " + I.why : ""}`;
-  box.querySelector(".it").innerHTML = (I.tab === "Options" ? [...INSP_TABS, "Options"] : INSP_TABS).map((t) => `<button data-act="itab" data-tab="${t}" class="${t === I.tab ? "on" : ""}">${t}</button>`).join("");
-  box.querySelector(".ib").innerHTML = inspHtml(I);
+  // the to-hit math and an attack line's weapons (a long press on a number or a line) are the inspector's own views, not tabs
+  const a = activeUnit(), uid = I.uid != null ? I.uid : a && a.id, u = unit(uid), math = I.tab === "To-hit" || I.tab === "Attack";
+  // ONE header line: the page and why it opened; the unit's name, TN and range are the Selected bar's words just above (Daniel, 2026-12-09)
+  box.querySelector(".t1").innerHTML = `${I.tab === "To-hit" ? "To-hit math" : I.tab === "Attack" ? "Attack" : I.tab}${I.hex ? " &middot; hex " + I.hex : ""}`;
+  box.querySelector(".t2").innerHTML = I.why ? `<span class="p38why">${esc(I.why)}</span>` : "";
+  // the to-hit math is the inspector's own view (a long press on a to-hit number), not a tab: the tab row stays, none lit
+  box.querySelector(".it").innerHTML = (I.tab === "Options" ? [...TAB_TABS, "Options"] : TAB_TABS).map((t) => `<button data-act="itab" data-tab="${t}" class="${t === I.tab ? "on" : ""}">${t}</button>`).join("");
+  box.querySelector(".ib").innerHTML = I.tab === "Options" ? pageHtml("Options", {}) : math ? pageHtml(I.tab, { uid }) : tabPage(I.tab, uid, I.hex, true);
 }
+// the tabs' own presses (subject switch, stored tab, tab and context picks): act() (play_controls.js) asks here first; true = handled
+function tabAct(t) {
+  const d = t.dataset;
+  if (d.act === "p38subj") { tabSetWing(d.side, { subj: d.v }); chrome(); return true; }
+  if (d.act === "wtab") { tabSetWing(d.side, { tab: d.tab }); chrome(); return true; }
+  if (d.act === "itab") { UI.insp.tab = d.tab; UI.insp.why = ""; chrome(); return true; }
+  if (d.act === "ictx") { const id = +d.u, x = unit(id); if (!x) return true; UI.insp.uid = id; UI.last = { kind: "unit", id }; if (S.fire && S.req.enemies.some((e) => e.id === id)) setTcur(id);
+    const [pt, pw] = tabPick(id, null); UI.insp.tab = pt; UI.insp.why = pw + " (picked in the hex)"; chrome(); return true; }
+  return false;
+}
+
 function drawMenu() {
   const m = $("menu"); m.hidden = !UI.menu; if (!UI.menu) return;
   const it = (label, act, extra, on) => `<div class="item ${on ? "on" : ""}" data-act="${act}" ${extra || ""}>${label}</div>`;
@@ -426,31 +888,6 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = fals
 function armorBars(u) {
   const row = (lab, l, r, cf) => `<span>${lab}</span><i><b style="width:${Math.round(l * 100)}%;background:${cf(l)};margin-left:auto"></b></i><i><b style="width:${Math.round(r * 100)}%;background:${cf(r)}"></b></i>`;
   return `<div class="bars"><span></span><span class="msg">left side</span><span class="msg">right side</span>${row("Armor", sideFrac(u, "a", "Left"), sideFrac(u, "a", "Right"), (v) => (v > 0.5 ? "#6fbf86" : v > 0.25 ? "#dba94a" : "#e07468"))}${row("Structure", sideFrac(u, "s", "Left"), sideFrac(u, "s", "Right"), (v) => (v > 0.5 ? "#8fb2d4" : "#e07468"))}</div>`;
-}
-// the inspector's own pages, built from the wing pages above
-function inspHtml(I) {
-  const ctx = { uid: I.uid, hex: I.hex }, a = activeUnit(), u = (I.uid != null && unit(I.uid)) || a;
-  if (I.tab === "Options") return pageHtml("Options", ctx);
-  if (I.tab === "Context") {
-    // the objects in the hex, each a button: choosing one makes it the subject of the other tabs (and the target, in the attack phases)
-    const l = I.hex || (UI.last && UI.last.kind === "hex" ? UI.last.l : u && u.hex), here = l ? S.units.filter((x) => x.hex === l && !x.destroyed) : [];
-    const pick = here.length ? `<h4>Pick an object</h4><div class="acts">${here.map((x) => `<button data-act="ictx" data-u="${x.id}" class="${u && u.id === x.id ? "on" : ""}">${esc(x.name)} ${esc(x.mech || "")}</button>`).join("")}</div>` : "";
-    return pageHtml("Hex", ctx) + pick;
-  }
-  if (!u) return '<p class="msg">Nothing to show yet.</p>';
-  const v = u, mine = v.team === S.myTeam;
-  if (I.tab === "Summary") {
-    return `${pageHtml("Unit", ctx).replace(/<h4>Armor and structure<\/h4>[\s\S]*?(?=<h4>Weapons<\/h4>)/, "").replace(/<h4>Critical slots<\/h4>[\s\S]*$/, "")}${pageHtml("Heat", ctx)}`;
-  }
-  if (I.tab === "Armor") return `<h4>Armor and structure</h4>${armorBars(v)}${armorTab(v)}`;
-  if (I.tab === "Crits") return `<h4>Critical slots</h4>${critsHtml(v)}`;
-  if (I.tab === "Actions") {
-    // what can be done and what is known of this turn's actions: the page the caller asked for first, then the rest (no results of a fire, only the declaration)
-    const order = [I.sub, "Move", "Weapons", "To-hit", "Attack"].filter((x, i, all) => x && all.indexOf(x) === i);
-    const parts = order.map((n) => pageHtml(n, ctx)).filter((h) => h && !/^<p class="msg">(No |Not |Movement options|Nothing)/.test(h) && !/class="msg">(No weapon is being|No attack|No weapon is on)/.test(h));
-    return parts.length ? parts.join("") : '<p class="msg">No action is open for this unit now.</p>';
-  }
-  return "";
 }
 function pageHtml(tab, ctx) {
   const a = activeUnit(), k = phaseKey(), u = (ctx.uid != null && unit(ctx.uid)) || a;
@@ -469,37 +906,6 @@ function pageHtml(tab, ctx) {
       <h4>In this hex</h4>${here.length ? here.map((x) => `<div>${esc(x.name)} ${esc(x.mech || "")}${x.shutdown ? " (shut down)" : ""}${x.prone ? " (prone)" : ""}</div>`).join("") : '<p class="msg">Nothing.</p>'}
       ${acts.length ? `<h4>Special actions</h4><div class="acts">${acts.join("")}</div>` : ""}`;
   }
-  if (tab === "Unit" || tab === "Target") {
-    let v = u; if (tab === "Target") { v = unit(S.fire ? S.fire.tcur : S.req && S.req.kind === "physical" ? physTarget() : UI.last && UI.last.kind === "unit" ? UI.last.id : null); if (!v) return '<p class="msg">No target.</p>'; }
-    const f = fracs(v), mine = v.team === S.myTeam;
-    return `<h4>${esc(v.name)} ${esc(v.mech || "")}${mine ? "" : " (enemy)"}</h4><div class="kv"><span>Tons</span><span>${v.tons || "?"}</span><span>MP</span><span>walk ${v.walk} / run ${v.run}${v.jump ? " / jump " + v.jump : ""}</span><span>Heat</span><span>${v.heat}${v.sinks != null ? ` · Cooling ${v.sinks}` : ""}</span><span>Pilot</span><span>gunnery ${v.gunnery} / piloting ${v.piloting}${v.pilot_hits ? ` &middot; ${v.pilot_hits} hit${v.pilot_hits > 1 ? "s" : ""}` : ""}</span><span>State</span><span>${[v.destroyed ? "destroyed" : "", v.shutdown ? "shut down" : "", v.prone ? "prone" : "", v.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready"} &middot; faces ${v.facing}</span><span>Armor</span><span>${Math.round(f.a * 100)}% &middot; structure ${Math.round(f.s * 100)}%</span></div>
-      <h4>Armor and structure</h4>${armorBars(v)}${armorTab(v)}
-      <h4>Weapons</h4>${weaponsTab(v)}
-      ${tab === "Unit" ? `<h4>Equipment</h4>${equipBody(v)}` : ""}
-      <h4>Critical slots</h4>${critsHtml(v)}`;
-  }
-  if (tab === "Move") {
-    if (!u || u.team !== S.myTeam) return '<p class="msg">Movement options are for your units.</p>';
-    if (!moving() || (S.mv && S.mv.unit !== u.id && !(standing() && S.req.unit === u.id))) return `<h4>${esc(u.name)}</h4><p class="msg">${moving() ? "Another unit is moving now." : "Not the Movement Phase."}</p>`;
-    const v = S.mv, o = S.dest ? optNow() : null, os = S.dest ? destOpts() : [], modes = [...new Set(os.map((x) => x.mode))], acts = [];
-    if (v && v.jump > 0 && !standing()) acts.push(`<button data-act="opt" data-k="jump" class="${jumpOn() ? "on" : ""}">Jump</button>`);
-    for (const m of modes) acts.push(`<button data-act="opt" data-k="mode" data-m="${m}" class="${m === S.mode ? "on" : ""}">${m === "Stand Still" ? "Stand still" : m + " " + mvBudget(m)}</button>`);
-    if (v && !v.entry && v.walk > 0 && !standing() && !jumpOn()) acts.push(`<button data-act="opt" data-k="back" class="${S.backOn ? "on" : ""}">Back up</button>`);
-    if (dropOk(o)) acts.push(`<button data-act="opt" data-k="drop" class="${S.drop ? "on" : ""}">Go prone at the end (+1 MP)</button>`);
-    if (standing()) { acts.push(`<button data-act="standup" class="${S.standOn ? "on" : ""}">Stand up (needs ${S.req.tn}+)</button>`); if (S.req.careful && S.req.careful.available) acts.push(`<button data-act="opt" data-k="careful">Careful stand (needs ${S.req.careful.tn}+, the whole move)</button>`); }
-    if (S.req.kind === "movement" && !v.entry) acts.push(`<button data-act="opt" data-k="eject">Eject...</button>`);
-    const hz = o ? hazardList(o) : [];
-    return `<h4>${esc(u.name)} movement</h4><div class="acts">${acts.join("")}</div>
-      ${o ? `<div class="kv" style="margin-top:8px"><span>Plan</span><span>${o.mode} to ${S.dest} facing ${S.facing}</span><span>Cost</span><span>${o.mp} MP (turns included), ${o.hexes} hex${o.hexes === 1 ? "" : "es"}</span><span>TMM</span><span>+${o.tmm}</span><span>Heat</span><span>${o.heat}</span></div>` : '<p class="note">Tap a lit hex for a waypoint: cyan = walk, yellow = run, red = jump, orange = MASC / supercharger.</p>'}
-      ${S.way.length > 1 ? `<p class="note">Waypoints: ${S.way.map((h, i) => i + 1 + " " + h).join(" &rarr; ")}. The unit walks exactly this route.</p>` : ""}
-      ${hz.length ? `<h4>Chances on this move</h4><ul>${hz.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
-      ${standing() ? `<p class="note">Standing up costs 2 MP and needs a Piloting roll of ${S.req.tn}+ (2D6); a failed roll is a fall, and you decide again from where the 'Mech lies.</p>` : ""}
-      <p class="note">Lateral shift, hull down and climbing are offered here when the engine allows them for this unit.</p>`;
-  }
-  if (tab === "Weapons") {
-    if (S.decl && u.id === activeUnit().id) return weaponModesHtml();
-    return `<h4>${esc(u.name)} weapons</h4>${weaponsTab(u)}`;
-  }
   if (tab === "To-hit") {
     const D = S.decl, w = D && D.rows.find((x) => x.id === (UI.focusW ?? D.focus));
     if (S.req && S.req.kind === "physical") return physTnHtml();
@@ -517,14 +923,6 @@ function pageHtml(tab, ctx) {
     if (S.req && S.req.kind === "physical") { const on = physOn(); return on.length ? `<table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${on.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${tnText(o.tn)}</td><td class="n">${o.damage}</td></tr>`).join("")}</table>` : '<p class="msg">No attack is on yet.</p>'; }
     return '<p class="msg">No attack.</p>';
   }
-  if (tab === "Heat") {
-    const e = eq(u), mine = u.team === S.myTeam, h = phaseKey() === "fire" && u.id === (a || {}).id ? fireHeatParts() : phaseKey() === "move" && u.id === (a || {}).id ? moveHeatParts() : { cur: u.heat, diss: u.sinks ?? 0, end: Math.max(0, u.heat - (u.sinks ?? 0)) };
-    return `<h4>${esc(u.name)} heat</h4><div class="kv"><span>Now</span><span>${h.cur}</span><span>Dissipation</span><span>${h.diss}</span><span>End of this turn</span><span>${h.end}${S.req && S.req.kind === "end_phase" ? ` (now ${S.req.heat.now}, movement ${S.req.heat.movement}, weapons ${S.req.heat.weapons}, sinks ${S.req.heat.sinks})` : ""}</span></div>
-      <p class="note">The heat scale (Core p.103): 5 &minus;1 MP, 8 +1 to hit, 14 a shutdown roll, 19 an ammunition roll, 30 shut down.</p>
-      ${mine ? `<h4>Heat limit for Fire!</h4><div class="acts"><button data-act="opt" data-k="lim" data-d="-1">&minus;</button><b style="align-self:center">${heatLimit(u)}</b><button data-act="opt" data-k="lim" data-d="1">+</button></div><p class="note">Fire! shows &#9888; when the plan ends the turn above this heat.</p>` : ""}
-      ${mine && e.coolant && e.coolant.pods ? `<h4>Coolant pods (${e.coolant.pods})</h4><div class="acts">${["auto", "hold", "now"].map((m) => `<button class="${e.coolant.mode === m ? "on" : ""}" data-act="sw-cool" data-u="${u.id}" data-v="${m}">${m === "auto" ? "Automatic" : m === "hold" ? "Hold" : "Use one this turn"}</button>`).join("")}</div>` : ""}
-      ${mine && e.radical && e.radical.has ? `<h4>Radical heat sinks</h4><div class="acts"><button data-act="sw-rad" data-u="${u.id}" data-v="${e.radical.on ? 0 : 1}" class="${e.radical.on ? "on" : ""}">${e.radical.on ? "On" : "Off"}</button></div>` : ""}`;
-  }
   if (tab === "Options") {
     const b = (act, v, l, on) => `<button data-act="${act}" ${v != null ? `data-v="${v}"` : ""} class="${on ? "on" : ""}">${l}</button>`;
     return `<h4>Weapons in the fire phase</h4><div class="acts">${b("wl", "ring", "Around the target", UI.wl === "ring")}${b("wl", "list", "List", UI.wl === "list")}</div>
@@ -536,20 +934,6 @@ function pageHtml(tab, ctx) {
   return "";
 }
 function reachHas(l) { if (!S.mv) return false; const idx = usesWay() ? S.wrIdx : (S.reachIdx = S.reachIdx || reachIndex(S.mv)); return !!(idx && idx[l]); }
-function critsHtml(u) {
-  const names = S.critNames[u.id] || {}, alive = u.crit_alive || {};
-  return Object.keys(names).map((loc) => `<div><b>${LOCAB[loc] || loc}</b></div><div class="crit">${names[loc].map((n, i) => `<span class="${alive[loc] && alive[loc][i] === false ? "x" : ""}">${esc(n)}</span>`).join("")}</div>`).join("") || '<p class="msg">Not known.</p>';
-}
-// the weapon modes, rates, ammunition feeds and capacitors of the active unit's weapons (long press a weapon box: Section 14, I4)
-function weaponModesHtml() {
-  const D = S.decl, rows = D.rows, f = UI.focusW ?? D.focus;
-  const aimW = rows.find((w) => isDistant(w) && (S.fire ? S.fire.assign.has(w.id) : D.sel.has(w.id)));
-  return `<h4>${esc(D.req.name)}: weapons</h4><table><tr><th>Weapon</th><th>Loc</th><th>Mode</th><th>Ammo</th></tr>${rows.map((w) => `<tr${w.id === f ? ' style="background:color-mix(in srgb,var(--link) 18%,transparent)"' : ""}><td>${esc(w.name)}${w.rear ? " (r)" : ""}${w.jammed ? " <b class=\"err\">JAMMED</b>" : ""}</td><td>${esc(locOf(w))}</td>
-    <td>${(w.modes || []).length > 1 ? `<button class="sm" data-act="mode-w" data-w="${w.id}">${esc(w.mode || "mode")}</button>` : esc(w.mode || "—")}${(w.rates || []).length > 1 ? ` <button class="sm" data-act="rate-w" data-w="${w.id}">x${w.shots}</button>` : ""}${w.chargeable ? ` <button class="sm ${D.charge.has(w.name) ? "on" : ""}" data-act="charge-w" data-w="${w.id}">&#9889; charge</button>` : ""}</td>
-    <td>${(w.bins || []).length ? w.bins.map((b) => `<button class="sm ${b.selected ? "on" : ""}" data-act="bin-pick" data-w="${w.id}" data-b="${b.id}">${esc(LOCAB[b.loc] || b.loc || "?")} ${esc(b.name)} ${b.shots ?? "?"}${b.selected ? " &middot; feeds first" : ""}</button>`).join(" ") + ` <button class="sm" data-act="bin-pick" data-w="${w.id}" data-b="">Automatic</button>` : "—"}</td></tr>`).join("")}</table>
-    ${aimW ? `<p class="note warnt">${esc(aimW.name)} is a distant shot: it lands next turn. Aim: <b>${D.aim[aimW.id] || D.req.target_hex}</b> <button class="sm ${D.aimFor ? "on" : ""}" data-act="aim-w" data-id="${aimW.id}">${D.aimFor ? "tap a hex on the map" : "Change the aim hex"}</button></p>` : ""}
-    <div class="acts"><button data-act="strike">${STRIKE_LABEL[D.strike % 3]}</button></div>`;
-}
 // the number to hit, line by line (long press a to-hit number: Section 14, I4): the engine's own list
 function tnTableHtml(req, w) {
   const b = req.breakdown, sgn = (n) => (n > 0 ? "+" : "") + n, line = (label, v) => (v || v === 0 ? `<tr><td>${label}</td><td class="n">${sgn(v)}</td></tr>` : "");

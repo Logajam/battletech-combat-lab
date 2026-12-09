@@ -1890,6 +1890,14 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
     for &m in order {
         snapshot_round_capability(&mut b.units[m]);
         crate::piloting_rolls::snapshot_pre_attack_phase(&mut b.units[m]);
+        // a person's unit: engine hits now, so the End Phase knows which engine heat came after the flush was chosen (heat.rs)
+        let side = b.units[m].side_name.clone().unwrap_or_default();
+        if b.player.is_player(&side) {
+            let (hits, outside) = (b.units[m].engine_hits, b.units[m].outside_heat.unwrap_or(0));
+            let c = b.player.unit_mut(&side);
+            c.fire_engine_hits = Some(hits);
+            c.fire_outside_heat = Some(outside);
+        }
         if !b.is_destroyed(m) {
             gear::declare_raise(b, m, "Ranged");
         }

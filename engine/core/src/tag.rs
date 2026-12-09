@@ -57,6 +57,7 @@ pub struct TagHex {
 
 /// The empty hexes `attacker` could TAG now (see `hex_use`): in line of sight and in its forward arc, in range of a working TAG, with no unit
 /// standing in them (a unit's hex is the unit's own "hex" aim). A mined hex counts only through the LRM-15/20 rule.
+/// KEEPER K1 (INTEGRATION__KEEPERS.md): built twice already (2026-12-07); `tests/keepers.rs` fails if a person can no longer TAG an empty hex.
 pub fn hex_targets(b: &mut Battle, attacker: UnitId) -> Vec<TagHex> {
     if !can_designate(b, attacker) {
         return Vec::new();

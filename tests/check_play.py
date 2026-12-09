@@ -224,6 +224,20 @@ def kit_game(lab, kinds):
     pending = []
     power_unit = []
     eject_unit = []
+
+    def power_switches(uid, eq):
+        """voluntary shutdown (p.105): one unit shuts down by choice, stays down one End Phase, then asks for a restart"""
+        sw = {}
+        pw = eq.get("power") or {}
+        if not any(x.startswith("power_") for x in kinds) and not pw.get("shutdown"):
+            sw["power"] = "off"; kinds.add("power_off_sent"); power_unit.append(uid)
+        elif power_unit and uid == power_unit[0] and pw.get("by_choice"):
+            kinds.add("power_held_seen")
+            if "power_held_seen2" in kinds:
+                sw["power"] = "on"; kinds.add("power_on_sent")
+            kinds.add("power_held_seen2")
+        return sw
+
     for _ in range(20000):
         p = lab.api("play_poll", {"game": gid, "wait_ms": 30000})
         if p["state"] == "waiting":
@@ -237,6 +251,7 @@ def kit_game(lab, kinds):
         kinds.add(k)
         for line in r.get("log", []):
             if "SHUT DOWN (by choice" in line: kinds.add("power_log_off")
+            if "- coolant pod" in line: kinds.add("pod_flushed")
             if "stays shut down (by choice" in line: kinds.add("power_log_held")
             if "restart chosen" in line: kinds.add("power_log_restart")
             if "EJECTS (TO:AR" in line: kinds.add("eject_log")
@@ -295,17 +310,17 @@ def kit_game(lab, kinds):
             shots = {str(w["id"]): w["rates"][-1]["shots"] for w in r["weapons"] if w["rates"]}
             rows = lab.api("play_query", {"game": gid, "query": {"q": "set", "unit": r["unit"], "modes": modes, "shots": shots}})["weapons"] if (modes or shots) else r["weapons"]
             ans = {"weapons": [w["id"] for w in rows if w["in_range"] and not w["needs_twist"] and not w["jammed"]], "modes": modes, "shots": shots}
+            # FLUSH (Daniel, 2026-12-09): coolant pods / radical heat sinks are chosen in the firing phase, for this turn; the End Phase asks
+            # only after unexpected heat. Voluntary shutdown is a switch too, so it is set here as well.
+            eq = lab.api("play_query", {"game": gid, "query": {"q": "equipment", "unit": r["unit"]}})["equipment"]
+            sw = power_switches(r["unit"], eq)
+            if eq["coolant"]["pods"] or eq["radical"]["live"]:
+                sw.update({"coolant": "now", "radical": eq["radical"]["live"]}); kinds.add("flush_sent")
+            got = lab.api("play_query", {"game": gid, "query": {"q": "switches", "unit": r["unit"], "switches": sw}})["equipment"]
+            if sw.get("coolant") == "now":
+                assert got["coolant"]["mode"] == "now", "a flush chosen in the firing phase is kept"
         elif k == "end_phase":
-            ans = {"switches": {"coolant": "now", "radical": r["equipment"]["radical"]["live"]}}
-            # voluntary shutdown (p.105): one unit shuts down by choice, stays down one End Phase, then asks for a restart
-            pw = r["equipment"].get("power") or {}
-            if not any(x.startswith("power_") for x in kinds) and not pw.get("shutdown"):
-                ans["switches"]["power"] = "off"; kinds.add("power_off_sent"); power_unit.append(r["unit"])
-            elif power_unit and r["unit"] == power_unit[0] and pw.get("by_choice"):
-                kinds.add("power_held_seen")
-                if "power_held_seen2" in kinds:
-                    ans["switches"]["power"] = "on"; kinds.add("power_on_sent")
-                kinds.add("power_held_seen2")
+            ans = {"switches": power_switches(r["unit"], r["equipment"])}
         elif k == "physical":
             ans = {"kind": r["kinds"][0]["kind"]}
         else:
@@ -342,6 +357,7 @@ def main():
         check(ans1 == ans2 and end["winner"] == end2["winner"] and end["turns"] == end2["turns"], "the same seed and answers give the same battle", failures)
         kk = set()
         end3 = kit_game(lab, kk)
+        check({"flush_sent", "pod_flushed"} <= kk, "a flush chosen in the firing phase spends a coolant pod in the Heat Phase (Daniel, 2026-12-09)", failures)
         check({"boost_offered", "declaration", "end_phase", "spot"} <= kk, f"a game with MASC, TAG, coolant pods and AMS on the person's side: questions {sorted(kk)}", failures)
         check(end3["winner"] in ("Red", "Blue", "Draw"), f"... and it ends: {end3['winner']} after {end3['turns']} turns", failures)
         sp = sorted(x for x in kk if x.startswith("stand_plan"))

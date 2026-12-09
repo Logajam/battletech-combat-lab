@@ -4,41 +4,40 @@
 // wings): its weapons, its armour as pips, its equipment switches
 // the ammunition loaded for a weapon (Daniel, 2026-12-03): "Thunder x3 (24), Semi-guided x1 (8), Standard x2 (16)"; bins = the count of bins of that kind
 const munName = (m) => { const t = String(m || "standard").replace(/_/g, " "); return t.charAt(0).toUpperCase() + t.slice(1); };
-const ammoText = (w) => (w.ammo || []).map((a) => `${munName(a.munition)} &times;${a.bins} (${a.shots})`).join(", ");
 const rangeText = (r) => (r ? `${r.min ?? "-"}/${r.short}/${r.medium}/${r.long}` : "?");
 const dmgText = (w) => (w.damage ? w.damage : w.rack ? w.rack + " msl" : "-");
-function weaponsTab(u) {
-  const list = S.wlist[u.id] || [];
-  if (!list.length) return '<div class="msg">No weapons listed.</div>';
-  return `<table class="wt"><tr><th>Weapon</th><th>Loc</th><th>Dmg</th><th>Heat</th><th title="minimum / short / medium / long">Min/S/M/L</th></tr>${list.map((w) => `<tr><td>${esc(w.name)}${w.rear ? " (rear)" : ""}${w.ammo && w.ammo.length ? `<div class="msg">${ammoText(w)}</div>` : ""}${w.note ? `<div class="msg">${esc(w.note)}</div>` : ""}</td><td>${esc([].concat(w.loc || []).map((l) => LOCAB[l] || l).join("/"))}</td><td>${esc(dmgText(w))}</td><td>${w.heat ?? ""}</td><td>${rangeText(w.ranges)}</td></tr>`).join("")}</table>${u.team === S.myTeam ? '<div class="msg">Modes and ammunition: long press a weapon in the Weapon Attack Phase.</div>' : '<div class="msg">An enemy unit: read only.</div>'}`;
-}
-// the armour silhouette: each location a box of pips, armour outside (white), structure inside (grey); lost points are red from the outside in
-function armorTab(u) {
-  const mx = S.maxLoc[u.id] || {}, locs = u.locs || {};
-  const box = (loc) => {
-    const v = locs[loc]; if (!v) return "<div></div>";
-    const m = mx[loc] || v, per = Math.max(1, Math.ceil(Math.max(m[0], m[1] || 0, m[2]) / 14));
-    const pips = (now, max, cls) => { const n = Math.ceil(max / per), have = Math.ceil(now / per); return Array.from({ length: n }, (_, i) => `<i class="${i < n - have ? "r" : cls}"></i>`).join(""); };
-    return `<div class="loc ${v[3] ? "dead" : ""}"><b>${LOCAB[loc] || loc}</b><div class="pips" title="armour ${v[0]}/${m[0]}">${pips(v[0], m[0], "")}</div><div class="pips" title="structure ${v[2]}/${m[2]}">${pips(v[2], m[2], "s")}</div>${m[1] > 0 ? `<div class="pips rear" title="rear armour ${v[1]}/${m[1]}">${pips(v[1], m[1], "")}</div>` : ""}<span>${v[3] ? "gone" : v[0] + "/" + v[2]}${v[1] ? ` (r ${v[1]})` : ""}</span></div>`;
-  };
-  const per = Math.max(1, Math.ceil(Math.max(...Object.values(mx).map((m) => Math.max(m[0], m[1] || 0, m[2])), 1) / 14));
-  return `<div class="sil"><div></div><div></div>${box("Head")}<div></div><div></div>${box("Left Arm")}${box("Left Torso")}${box("Center Torso")}${box("Right Torso")}${box("Right Arm")}<div></div>${box("Left Leg")}<div></div>${box("Right Leg")}<div></div></div><div class="msg">Top row = front armour, middle = structure, bottom (torsos) = rear armour; red = lost; one pip is up to ${per} point${per > 1 ? "s" : ""} (hover for the numbers). Numbers: armour / structure, rear armour in brackets.</div>`;
-}
 function equipBody(u) {
   const e = eq(u), mine = u.team === S.myTeam; if (!mine) return '<div class="msg">The switches of an enemy unit are not yours to set.</div>';
   const headAmmo = ((S.critNames[u.id] || {}).Head || []).some((n) => /ammo/i.test(n));
   const rows = [];
   rows.push(`<div class="sw"><label>Heat sinks off</label><button class="sm" data-act="sw-sinks" data-d="-1">&minus;</button><b>${e.sinks.off}</b> of ${e.sinks.working}<button class="sm" data-act="sw-sinks" data-d="1">+</button><button class="sm" data-act="sw-sinks" data-d="auto">Automatic</button><span class="msg">${e.sinks.chosen ? "set by you" : "automatic"}</span></div>`);
-  if (e.coolant.pods) rows.push(`<div class="sw"><label>Coolant pods (${e.coolant.pods})</label>${["auto", "hold", "now"].map((m) => `<button class="sm ${e.coolant.mode === m ? "on" : ""}" data-act="sw-cool" data-v="${m}">${m === "auto" ? "Automatic" : m === "hold" ? "Hold" : "Use when heat is expected"}</button>`).join("")}</div>`);
-  if (e.radical.has) rows.push(`<div class="sw"><label>Radical heat sinks</label><button class="sm ${e.radical.on ? "on" : ""}" data-act="sw-rad" data-v="${e.radical.on ? 0 : 1}">${e.radical.on ? "On" : "Off"}</button><span class="msg">${e.radical.live ? "works on " + e.radical.tn + "+" : "destroyed"}</span></div>`);
+  // FLUSH (Daniel, 2026-12-09): coolant pods and radical heat sinks are used at will, for this turn's Heat Phase only (Core pp.102-103, 208);
+  // the Flush flag and the End Phase question come here. Pods: one line, like an ammo choice; radical sinks: the roll they need now.
+  rows.push(`<div id="flushsec"></div>`);
+  if (e.coolant.pods) rows.push(coolantRow(e));
+  if (e.radical.has) rows.push(radicalRow(e));
   if (e.boost.has) rows.push(`<div class="sw"><label>MASC / supercharger</label><span class="msg">chosen with the destination: hexes that need them are tinted orange on the move screen (next roll ${e.boost.tn}+)</span></div>`);
-  for (const a of e.ams || []) rows.push(`<div class="sw"><label>${esc(a.name)}</label><button class="sm ${a.off ? "" : "on"}" data-act="sw-ams" data-id="${a.id}">${a.off ? "Off" : "On"}</button></div>`);
   { const pr = powerRow(e); if (pr) rows.push(pr); }   // voluntary shutdown: set any time, done in the next End Phase (p.105)
-  if (e.blue_shield.has) rows.push(`<div class="sw"><label>Blue Shield</label><button class="sm ${e.blue_shield.on ? "on" : ""}" data-act="sw-blue" data-v="${e.blue_shield.on ? 0 : 1}">${e.blue_shield.on ? "On" : "Off"}</button></div>`);
   for (const j of e.jammed || []) rows.push(`<div class="sw"><label>${esc(j.name)} jammed</label><button class="sm ${j.unjam ? "on" : ""}" data-act="sw-unjam1" data-name="${esc(j.name)}">${j.unjam ? "Clear it next turn" : "Leave it"}</button></div>`);
   for (const c of e.capacitors || []) rows.push(`<div class="sw"><label>${esc(c.name)} capacitor</label><button class="sm ${c.charge ? "on" : ""}" data-act="sw-cap" data-name="${esc(c.name)}">&#9889; ${c.charge ? "Charge" : "Fire normally"}</button></div>`);
   rows.push(`<div class="sw"><label>Auto eject</label><span class="msg">Ejection is not built yet. ${headAmmo ? '<b class="warnt">&#9888; This unit carries ammunition in the head and auto eject is off.</b>' : ""}</span></div>`);
   return rows.join("") + '<div class="msg">A switch stays as you set it and counts from the next Heat Phase. Switches can be set while a question is waiting.</div>';
+}
+// a coolant pod line: Hold, or flush one pod (by location) in this turn's Heat Phase
+function coolantRow(e, uid) {
+  const c = e.coolant, pick = c.mode === "now" ? (c.pod ?? (c.list[0] || {}).id) : "", us = uid != null ? ` data-u="${uid}"` : "";
+  return `<div class="sw"><label>Coolant pods (${c.pods})</label><select data-act="sw-pod"${us}><option value="" ${pick === "" ? "selected" : ""}>Hold</option>${(c.list || []).map((p) => `<option value="${p.id}" ${pick === p.id ? "selected" : ""}>Flush ${esc(LOCAB[p.loc] || p.loc || "?")} this turn</option>`).join("")}</select></div>`;
+}
+// the radical heat sink line: On for this turn shows the roll that keeps it working (it rises with each turn of use)
+function radicalRow(e, uid) {
+  const r = e.radical, us = uid != null ? ` data-u="${uid}"` : "";
+  if (!r.live) return `<div class="sw"><label>Radical heat sinks</label><span class="msg">destroyed</span></div>`;
+  return `<div class="sw"><label>Radical heat sinks</label><button class="sm ${r.on ? "on" : ""}" data-act="sw-rad" data-v="${r.on ? 0 : 1}"${us}>${r.on ? "On this turn" : "Off"}</button>${r.on ? `<span class="msg">needs <b>${r.tn}+</b> on 2D6 or the system is destroyed</span>` : ""}</div>`;
+}
+// a Nova network change touches several units: ask again for each of the team's Nova units so every tab shows the same network
+async function novaSwitch(sw, uid) {
+  await setSwitch(sw, uid);
+  for (const m of ((eq(unit(uid)) || {}).nova || { mates: [] }).mates) await setSwitch({}, m.id);
 }
 async function setSwitch(sw, uid) {
   const id = uid ?? S.sel, r = await query({ q: "switches", unit: id, switches: sw });
@@ -79,11 +78,13 @@ document.addEventListener("pointercancel", () => { if (press) { clearTimeout(pre
 // a keyboard activation (Enter, Space: a click with no pointer) is a tap, or the hold for Commit
 document.addEventListener("click", (e) => { if (e.detail !== 0) return; const t = e.target.closest("[data-act]"); if (t && !t.closest("svg")) act(t, t.dataset.hold ? "hold" : "tap"); });
 document.addEventListener("contextmenu", (e) => { if (e.target.closest("#app")) e.preventDefault(); });
-document.addEventListener("change", (e) => { const t = e.target; if (t.dataset && t.dataset.act === "sw-unjam") sendUnjam(); });
+document.addEventListener("change", (e) => { const t = e.target; if (t.dataset && t.dataset.act === "sw-unjam") sendUnjam();
+  if (t.dataset && t.dataset.act === "sw-pod") setSwitch(t.value === "" ? { coolant: "hold", coolant_pod: null } : { coolant: "now", coolant_pod: +t.value }, t.dataset.u != null ? +t.dataset.u : undefined); });
 function sendUnjam() { const names = [...document.querySelectorAll('[data-act="sw-unjam"]')].filter((c) => c.checked).map((c) => c.dataset.name); setSwitch({ unjam: names }, S.req ? S.req.unit : S.sel); }
 // a touch on the uncovered map while the inspector is open ONLY closes it (no move, no target)
 $("icatch").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); UI.insp.open = 0; chrome(); });
 function act(t, kind, info = {}) {
+  if (tabAct(t)) return;   // the tabs' own presses (play_panels.js)
   const d = t.dataset, a = d.act, D = S.decl, k = phaseKey(), side = d.side;
   switch (a) {
     // ---- the title line and the panels
@@ -135,16 +136,18 @@ function act(t, kind, info = {}) {
     case "pb": case "ptn": if (kind === "long") { openInsp(a === "ptn" ? "To-hit" : "Attack", null, (activeUnit() || {}).id, a === "ptn" ? "a to-hit number" : "an attack"); return; } togglePhys(d.key); redraw(); return;
     case "ctx": ctxAct(d); return;
     // ---- wings and the inspector
-    case "edge": if (kind === "tap" || (kind === "flick" && (side === "L" ? info.dx > 20 : info.dx < -20))) { UI.wing[side] = 1; UI.insp.open = 0; } break;
+    // a wing opened on an upright screen closes the report: both lie between the two bars, and one over the other could leave neither closable
+    // (Daniel, 2026-12-09); on a wide screen the wings have their own columns
+    case "edge": if (kind === "tap" || (kind === "flick" && (side === "L" ? info.dx > 20 : info.dx < -20))) { UI.wing[side] = 1; UI.insp.open = 0; if (!UI.wide && repOpen()) closeReport(); } break;
     case "wclose": UI.wing[side] = kind === "tap" && UI.wing[side] === 2 ? 1 : 0; if (!UI.wide && kind === "flick" && (side === "L" ? info.dx > 30 : info.dx < -30)) UI.wing[side] = 2; break;
     case "wmore": if (kind === "tap" || (kind === "flick" && (side === "L" ? info.dx > 20 : info.dx < -20))) UI.wing[side] = 2; else if (kind === "flick") UI.wing[side] = 0; break;
-    case "wtab": (UI.wtab[k] || UI.wtab.move)[side] = d.tab; break;
-    case "whead": if (kind === "flick" && Math.abs(info.dy) > 30 && Math.abs(info.dy) > Math.abs(info.dx)) { const w = UI.wtab[k] || UI.wtab.move, i = TABS.indexOf(w[side]); w[side] = TABS[(i + (info.dy > 0 ? -1 : 1) + TABS.length) % TABS.length]; } break;
     case "selcard": { const id = UI.last && UI.last.kind === "unit" ? UI.last.id : (activeUnit() || {}).id, u = unit(id); if (kind === "long" && u) { openInsp("Unit", u.hex, id, "the unit card"); return; } UI.selOpen = !(UI.selOpen != null ? UI.selOpen : UI.wide); break; }
-    case "itab": UI.insp.tab = d.tab; if (d.tab !== "Actions") UI.insp.sub = null; break;
-    case "ictx": { const id = +d.u, x = unit(id); if (!x) return; UI.insp.uid = id; UI.last = { kind: "unit", id }; if (S.fire && S.req.enemies.some((e) => e.id === id)) setTcur(id); break; }
     case "iclose": UI.insp.open = 0; break;
-    case "ihead": if (kind === "flick") { if (info.dy > 30) UI.insp.open = 2; else if (info.dy < -30) UI.insp.open = 0; } break;
+    case "ihead": if (kind === "flick") { if (info.dy > 30) UI.insp.open = 2; else if (info.dy < -30) UI.insp.open = 0; } else if (kind === "tap") UI.insp.open = UI.insp.open === 2 ? 1 : 2; break;
+    // the report's grip: a tap toggles half / full height; a flick up grows it, a flick down shrinks it (or closes it at half height)
+    case "rgrip": { const r = $("report"), full = r.dataset.full === "1";
+      if (kind === "tap") r.dataset.full = full ? "" : "1"; else if (kind === "flick") { if (info.dy < -30) r.dataset.full = "1"; else if (info.dy > 30) { if (full) r.dataset.full = ""; else { closeReport(); return; } } }
+      if (typeof TT !== "undefined") TT.sync(); return; }
     // ---- page actions
     case "opt": optAct(d); break;
     case "wl": UI.wl = d.v; setPref("wl", d.v); UI.menu = false; break;
@@ -170,14 +173,18 @@ function act(t, kind, info = {}) {
     case "aim-w": D.aimFor = D.aimFor ? null : +d.id; redraw(); return;
     case "strike": { const lv = D.strike % 3; dropAlphaSecondaries(); strikePick(lv === 2 ? 1 : lv); if (lv === 2) alphaTwist(); else if (!D.sel.size) strikeTwisted(lv); D.strike++; afterAssign(); if (lv === 2 && S.fire) alphaSecondaries(); return; }
     // the equipment switches
-    case "flush": { const u = activeUnit(); if (!u) return; const e = eq(u), pods = (e.coolant || {}).pods, on = pods ? e.coolant.mode === "now" : !!(e.radical || {}).on;
-      const sw = {}; if (pods) sw.coolant = on ? "auto" : "now"; if ((e.radical || {}).has) sw.radical = !on; setSwitch(sw, u.id).then(() => chrome()); return; }
+    // the Flush flag opens the active unit's equipment, at the coolant pod / radical heat sink lines (Daniel, 2026-12-09)
+    case "flush": { const u = activeUnit(); if (!u) return; openInsp("Weapons", null, u.id, "flush"); requestAnimationFrame(() => { const f = document.getElementById("flushsec"); if (f) f.scrollIntoView({ block: "start" }); }); return; }
     case "sw-cool": setSwitch({ coolant: d.v }, d.u != null ? +d.u : undefined); return;
     case "sw-rad": setSwitch({ radical: d.v === "1" }, d.u != null ? +d.u : undefined); return;
     case "sw-boost": setSwitch({ boost: d.v === "1" }); return;
-    case "sw-blue": setSwitch({ blue_shield: d.v === "1" }); return;
+    case "sw-blue": setSwitch({ blue_shield: d.v === "1" }, d.u != null ? +d.u : undefined); return;
+    case "nova-link": { const x = document.getElementById("novaA"), y = document.getElementById("novaB"); if (!x || !y || x.value === y.value) { toast("Pick two different units"); return; }
+      novaSwitch({ nova_link: +y.value }, +x.value); return; }
+    case "nova-reset": novaSwitch({ nova_reset: true }, +d.u); return;
+    case "sw-act": setSwitch({ activated: { [d.k]: d.v === "1" } }, +d.u); return;
     case "sw-power": setSwitch({ power: d.v || null }); return;
-    case "sw-ams": { const u = unit(S.sel), off = (eq(u).ams || []).filter((x) => (x.id === +d.id ? !x.off : x.off)).map((x) => x.id); setSwitch({ ams_off: off }); return; }
+    case "sw-ams": { const u = unit(d.u != null ? +d.u : S.sel), off = (eq(u).ams || []).filter((x) => (x.id === +d.id ? !x.off : x.off)).map((x) => x.id); setSwitch({ ams_off: off }, u.id); return; }
     case "sw-unjam1": { const u = unit(S.sel), names = (eq(u).jammed || []).filter((x) => (x.name === d.name ? !x.unjam : x.unjam)).map((x) => x.name); setSwitch({ unjam: names }); return; }
     case "sw-cap": { const u = unit(S.sel), names = (eq(u).capacitors || []).filter((x) => (x.name === d.name ? !x.charge : x.charge)).map((x) => x.name); setSwitch({ charge: names }); return; }
     case "sw-sinks": { const u = unit(S.sel), e = eq(u); if (d.d === "auto") setSwitch({ sinks_off: null }); else setSwitch({ sinks_off: Math.max(0, Math.min(e.sinks.working, e.sinks.off + +d.d)) }); return; }
@@ -284,12 +291,14 @@ function optAct(d) {
   if (k === "drop") { S.drop = !S.drop; return; }
   if (k === "careful") { send({ stand: true, careful: true }); return; }
   if (k === "eject") { showCard(`<b>Eject?</b><div class="msg">The MechWarrior ejects instead of moving and lands behind the 'Mech (a piloting roll; a hard landing costs hits). The 'Mech is abandoned and out of the battle. This cannot be undone.</div><div class="row"><button class="go" data-act="eject-go">Eject</button><button data-act="card-close">Stay in the cockpit</button></div>`); return; }
-  if (k === "lim") { const u = activeUnit(); UI.lim[u.id] = Math.max(0, heatLimit(u) + +d.d); return; }
+  if (k === "lim") { const u = activeUnit(); UI.lim[u.id] = Math.max(0, heatLimit(u) + +d.d); if (u.team === S.myTeam) setSwitch({ tolerance: UI.lim[u.id] }, u.id); return; }   // the engine asks at the End Phase only above it
   if (k === "tgtunit") { UI.insp.open = 0; chipTap(+d.u); return; }
   if (k === "tgthex") { UI.insp.open = 0; if (S.fire) setTcur("hex:" + d.l); else toast("A hex is targeted in the fire phase: pick it there"); chrome(); return; }
   if (k === "moveto") { UI.insp.open = 0; pickDest(d.l); return; }
 }
-function warnText() { const k = phaseKey(); if (k === "fire") return `the plan ends the turn at heat ${fireHeatParts().end}, above the limit ${heatLimit(activeUnit())}`; if (S.attackSel) return "a charge or death from above cannot be taken back"; const o = S.dest ? optNow() : null; return [standing() && S.standOn ? `standing needs ${S.req.tn}+` : "", ...(o ? hazardList(o) : []), ...(o && (o.boost || 0) > 0 ? ["needs MASC / supercharger"] : [])].filter(Boolean).join("; "); }
+function planWarning() { const k = phaseKey(); if (k === "fire") return `the plan ends the turn at heat ${fireHeatParts().end}, above the limit ${heatLimit(activeUnit())}`; if (S.attackSel) return "a charge or death from above cannot be taken back"; const o = S.dest ? optNow() : null; return [standing() && S.standOn ? `standing needs ${S.req.tn}+` : "", ...(o ? hazardList(o) : []), ...(o && (o.boost || 0) > 0 ? ["needs MASC / supercharger"] : [])].filter(Boolean).join("; "); }
+// the page's own warnings, with the heat hazards added: the Commit warning in the Weapon Attack phase, the move's hazard list
+function warnText() { const t = planWarning(); if (phaseKey() !== "fire") return t; const a = activeUnit(), h = fireHeatParts().end, z = a ? tabHazards(a, h) : []; return z.length ? `heat ${h} at the end of the turn: ${z.join("; ")}` : t; }
 async function commitNow() {
   const r = S.req; if (!r) return; const k = phaseKey();
   if (r.kind === "tag") { const c = tagCand(), f = tagFree(); send(f ? { hex: f.hex } : c && tagTn(c) != null ? { target: c.id, aim: S.tag.aim } : { target: null }); return; }

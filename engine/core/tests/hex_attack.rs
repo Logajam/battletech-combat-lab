@@ -199,10 +199,8 @@ fn the_spotting_action_needs_a_friend_who_can_use_it() {
     // Daniel, 2026-12-03: spotting is an action, offered only when a friend could fire indirectly through it (spotting.rs)
     use btsim_core::split_fire::Aim;
     let mut b = battle("spot_action");
-    let Some(a) = (0..b.units.len()).find(|&u| !btsim_core::spotting::indirect_capable(&mut b, u).is_empty()) else {
-        eprintln!("hex_attack: no unit with an indirect-fire weapon in the 2 v 2 mirror - spotting action test skipped");
-        return;
-    };
+    // KEEPER K8: never skips itself (INTEGRATION__KEEPERS.md)
+    let a = (0..b.units.len()).find(|&u| !btsim_core::spotting::indirect_capable(&mut b, u).is_empty()).expect("no unit with an indirect-fire weapon in the 2 v 2 mirror: the scenario changed");
     let s = (0..b.units.len()).find(|&u| u != a && b.units[u].team == b.units[a].team).expect("a teammate");
     let corner = b.board.hexes.keys().max().cloned();
     for u in 0..b.units.len() {

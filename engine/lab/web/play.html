@@ -36,6 +36,14 @@ button.sm{min-height:26px;padding:0 7px;font-size:12px}
 #app.tall .pnE{left:0;right:0;top:0;border-bottom:1px solid var(--sh)}
 #app.tall .pnF{left:0;right:0;bottom:0;border-top:1px solid var(--sh)}
 .pn .grow{flex:1;min-height:0}
+/* THE TWO UNIT BARS are pinned to the map area (Daniel, 2026-12-09): the Selected (Last) bar along its top, the Active bar along its bottom, "closer
+   to the player". Upright they are the top panel's last line and the bottom panel's first; on a wide screen they are bars of their own between the
+   side columns, fixed whether the wings are open or not, so the Inspect and Report buttons stay in the same spot; the inspector grows down from the
+   Selected bar and the report up from the Active bar. */
+.mbar{position:absolute;z-index:7;display:none}
+#app.wide .mbar{display:block;left:var(--side);right:var(--side)}
+#app.wide .mbar.top{top:0}#app.wide .mbar.bot{bottom:0}
+.mbar .line{border-left-width:4px}
 /* 1. title bar: phase, REC, Menu (BattleROM's name is left out first) */
 .tbar{display:flex;align-items:center;gap:5px;padding:3px 6px;background:var(--title);color:var(--titletx);min-height:34px;flex:none}
 .tbar .ph{flex:1;min-width:0;font-size:11.5px;line-height:1.25}
@@ -119,13 +127,14 @@ button.sm{min-height:26px;padding:0 7px;font-size:12px}
 .wing.L .grip .mo::before,.wing.R .grip .cl::before{clip-path:polygon(0 0,100% 50%,0 100%)}
 .wing.full .grip .mo{visibility:hidden}
 /* 16. inspector */
-.insp{position:absolute;left:0;right:0;top:0;height:50%;z-index:10;background:var(--panel);display:flex;flex-direction:column;box-shadow:0 1px 0 var(--bd),0 10px 30px rgba(0,0,0,.55);transform:translateY(-102%);transition:transform .18s ease-out,height .18s ease-out}
-.insp.open{transform:none}.insp.full{height:100%}
-.insp .ih{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--title);color:var(--titletx);touch-action:none;cursor:grab;flex:none}
+.insp{position:absolute;left:0;right:0;top:0;height:var(--ih,50%);z-index:10;background:var(--panel);display:flex;flex-direction:column;box-shadow:0 1px 0 var(--bd),0 10px 30px rgba(0,0,0,.55);transform:translateY(-102%);transition:transform .18s ease-out,height .18s ease-out}
+.insp.open{transform:none}.insp.full{height:var(--ihf,100%)}
+.insp:not(.open){visibility:hidden;transition:transform .18s ease-out,height .18s ease-out,visibility 0s .18s}
+.insp .ih{display:none;align-items:center;gap:8px;padding:6px 8px;background:var(--title);color:var(--titletx);touch-action:none;cursor:grab;flex:none}
 .insp .ih .tt{flex:1;min-width:0}.insp .ih .t1{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.insp .ih .t2{font-size:11px;opacity:.85}
 .insp .it{display:flex;gap:4px;padding:6px;overflow-x:auto;flex:none;border-bottom:1px solid var(--sh)}
 .insp .ib{flex:1;min-height:0;overflow:auto;padding:8px 10px 10px;touch-action:pan-y}
-.insp .ig{flex:none;text-align:center;font-size:10px;color:var(--muted);padding:3px 0 4px;border-top:1px solid var(--sh);touch-action:none}
+.insp .ig{flex:none;text-align:center;font-size:10px;cursor:grab;color:var(--muted);padding:3px 0 4px;border-top:1px solid var(--sh);touch-action:none}
 .icatch{position:absolute;left:0;right:0;bottom:0;height:50%;z-index:9;display:none;touch-action:none}.icatch.on{display:block}
 /* pages (one set of tabs for the wings and the inspector) */
 .pg h4{margin:10px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--link)}.pg h4:first-child{margin-top:0}
@@ -162,6 +171,9 @@ button.sm{min-height:26px;padding:0 7px;font-size:12px}
 /* the top line of the map area: camera controls left; turn information, REC and Menu right */
 .zfloat.topline{flex-direction:row;align-items:flex-start;gap:6px;pointer-events:none}.zfloat.topline>*{pointer-events:auto}
 .zfloat.topline .zm{flex-direction:row}.zfloat.topline .sp{flex:1;pointer-events:none}
+.turnbar .ph{text-align:right}
+/* THE TITLE BARS ARE GONE (Daniel, 2026-12-09): the inspector comes out of the Selected (Last) bar, whose Inspect button becomes its Close; the report
+   rises from the Active bar, which carries its title and its Close. The inspector's grip at its foot is the drag handle. */#app.wide .zfloat .turn{display:none}   /* wide: the counter lives in the right column's top line */
 .zfloat .turn{flex:0 1 auto;min-width:0;margin-left:auto;background:color-mix(in srgb,var(--panel) 84%,transparent);border:1px solid var(--bd);border-radius:6px;padding:3px 8px;font-size:11px;line-height:1.25;color:var(--tx)}
 #app .zfloat > button.ic{min-height:30px;padding:0;flex:none}
 #app .zfloat > button{min-height:30px;padding:0 9px;border-radius:6px;background:color-mix(in srgb,var(--face) 85%,transparent)}
@@ -225,7 +237,7 @@ button.sm{min-height:26px;padding:0 7px;font-size:12px}
    Strike belongs to the weapons, not to the bar: it floats just above Commit and takes no room in the bar */
 .afloat .l,.afloat .r{justify-self:stretch;justify-content:space-between;align-items:center;min-width:0}
 #app .afloat{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
-#app .afloat .l .mpw{min-width:0;flex:1 1 auto;overflow:hidden}
+#app .afloat .l .mpw{min-width:0;flex:0 1 auto;overflow:hidden}
 #app .afloat .l .mpw .big.two{font-size:13px;line-height:1.15}
 .afloat .r .ud{display:flex;flex-direction:column;gap:4px}
 .afloat .opt{min-width:44px}.afloat .opt:empty{display:none}
@@ -233,8 +245,8 @@ button.sm{min-height:26px;padding:0 7px;font-size:12px}
 #app .afloat .commit{min-height:56px;min-width:104px}
 #app .afloat .more.ctx.on{background:#ffd400;border-color:#111;color:#111}
 /* the widget keeps its own size: option 1 and option 3 are slots that stay when idle (Daniel, 2026-12-03) */
-.afloat .l .mpwrap{position:relative;display:flex;flex:1 1 auto;min-width:0;align-self:stretch}
-#app .afloat .l .mpwrap .mpw{flex:1 1 auto}
+.afloat .l .mpwrap{position:relative;display:flex;flex:0 1 auto;min-width:0;align-self:stretch}   /* its own width, not the bar's spare room (Daniel, 2026-12-09: "overly wide") */
+#app .afloat .l .mpwrap .mpw{flex:0 1 auto;max-width:150px}
 .afloat .l .opt{flex:0 0 auto;min-width:36px}.afloat .opt:empty{display:none}
 #app .afloat .more.ctx.idle{opacity:.28;background:transparent;border-style:dashed;pointer-events:none}
 .afloat .r .opt.ctx3{flex:0 0 auto}
@@ -295,7 +307,12 @@ svg#map{width:100%;height:100%;display:block;background:var(--map);user-select:n
 /* the report is the BOTTOM HALF of the screen (REC layer, prompt 2.1): the map above it stays usable; its Report button is kept on top (tt_layer.js) */
 #report{position:fixed;left:0;right:0;bottom:0;top:50%;z-index:1000;background:transparent;display:none;padding:0;pointer-events:none}
 #rbox{pointer-events:auto;height:100%;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--bd);box-shadow:0 8px 28px rgba(0,0,0,.6)}
-#rhead{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--title);color:var(--titletx)}#rhead button{min-height:34px;min-width:80px}
+/* THE GRIPS (Daniel, 2026-12-09): a bar like the wings' tells the inspector (at its foot) and the report (at its head) can grow to the full height of
+   the map area; a tap toggles half / full, a flick grows or shrinks it */
+.gbar{display:block;width:64px;height:6px;margin:0 auto 2px;border-radius:3px;background:var(--link);opacity:.88}
+.insp .ig .gtx{display:block;font-size:9.5px}
+.rgrip{flex:none;padding:5px 0 3px;cursor:grab;touch-action:none;background:var(--panel);border-bottom:1px solid var(--sh)}
+#rhead{display:none;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--title);color:var(--titletx)}#rhead button{min-height:34px;min-width:80px}
 #rbody{flex:1;overflow:auto;padding:8px 10px;font-size:13px;line-height:1.45;color:var(--tx)}
 :is(#rbody,.cardrep) .rt{margin:10px 0 4px;padding:3px 6px;background:var(--face);font-weight:700}:is(#rbody,.cardrep) .rh{margin:8px 0 2px;border-top:1px solid var(--bd);padding-top:6px}#rbody small,:is(#rbody,.cardrep) .rd,:is(#rbody,.cardrep) .rm{color:var(--muted)}:is(#rbody,.cardrep) .rm b{color:var(--tx)}:is(#rbody,.cardrep) .rm{margin:2px 0}
 :is(#rbody,.cardrep) .rp{margin:8px 0 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#9aa6b2)}
@@ -330,6 +347,104 @@ td.w{white-space:normal}
 .pips{display:flex;flex-wrap:wrap;gap:1px;justify-content:center;margin:2px 0}
 .pips i{display:block;width:6px;height:6px;background:#f2f4f6;border:1px solid #0c0f13}.pips i.s{background:#8a96a3}.pips i.r{background:var(--err);border-color:#400}
 .wt{width:100%}.wt td,.wt th{white-space:nowrap}
+/* ---- THE INSPECTOR AND WING TABS (P38; the code is in play_panels.js) ---- */
+/* P38 TABS MOCKUP: the styles of p38.js only (port: into play.html's <style>). Colours are the page's theme variables. */
+.p38new{outline:1.5px dashed #b48cff;outline-offset:2px;border-radius:3px}
+.p38why{color:var(--muted);font-weight:normal}
+.p38subj{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 6px;font-size:.85em}
+.p38subj .msg{margin:0}
+.p38kept{margin-left:auto;color:var(--muted);font-size:.85em}
+.p38flags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.p38flag{border:1px solid var(--bd);border-radius:10px;padding:1px 8px;font-size:.85em}
+.p38flag.warn{border-color:var(--warn);color:var(--warn)} .p38flag.err{border-color:var(--err);color:var(--err)}
+.p38heat{position:relative;height:30px;margin:4px 6px 2px;background:linear-gradient(90deg,#3a6f9a 0%,#5d8f4e 16%,#c9a43a 40%,#d9783d 63%,#c8453a 100%);border-radius:3px 3px 0 0;height:14px}
+.p38heat .tk{position:absolute;top:0;width:1px;height:14px;background:rgba(0,0,0,.45)}
+.p38heat .tl{position:absolute;top:15px;transform:translateX(-50%);font-size:10px;color:var(--muted)}
+.p38heat .mk{position:absolute;top:-3px;width:3px;height:20px;background:var(--tx);box-shadow:0 0 0 1px var(--bg)}
+.p38heat .pl{position:absolute;top:2px;height:10px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 3px,transparent 3px 6px)}
+.p38heat + .msg{margin-top:16px}
+.p38kind{display:inline-block;margin:4px 0 6px;font-size:.9em}
+.p38arm svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+.p38loc{fill:color-mix(in srgb,var(--face) 70%,transparent);stroke:var(--bd);stroke-width:1}
+.p38loc.dead{fill:color-mix(in srgb,var(--err) 18%,transparent);stroke:var(--err)}
+.p38lab{font:bold 8px sans-serif;fill:var(--muted)}
+.p38val{font:7px sans-serif;fill:var(--muted)}
+.p38a{fill:#f2f4f6;stroke:#59636e;stroke-width:.5}
+.p38s{fill:#8a96a3;stroke:#59636e;stroke-width:.5}
+.p38lost{fill:var(--err);stroke:#59636e;stroke-width:.5}
+.dash{stroke-dasharray:1.8 .85;stroke-width:.9}
+.p38leg{display:block;width:100%;max-width:520px;height:16px;margin:4px auto 0}
+.p38leg text{font:8px sans-serif;fill:var(--muted)}
+/* crits (v3): two columns, three when the wing or inspector is wide enough; every filled slot a line */
+.p38crit{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"hd ct" "la ra" "lt rt" "ll rl";gap:4px 10px;font-size:.78em}
+.p38crit .a-hd{grid-area:hd}.p38crit .a-ct{grid-area:ct}.p38crit .a-la{grid-area:la}.p38crit .a-ra{grid-area:ra}.p38crit .a-lt{grid-area:lt}.p38crit .a-rt{grid-area:rt}.p38crit .a-ll{grid-area:ll}.p38crit .a-rl{grid-area:rl}
+@container (min-width:520px){.p38crit{grid-template-columns:repeat(3,1fr);grid-template-areas:"la hd ra" "la ct ra" "lt ct rt" "ll . rl"}}
+.p38crit b{display:block;border-bottom:1px solid var(--bd);margin-bottom:1px}
+.p38crit ul{list-style:none;margin:0 0 4px;padding:0}
+.p38crit li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p38crit li.n{color:var(--muted);opacity:.6}
+.p38crit li.x{color:var(--err);text-decoration:line-through}
+.p38crit li.d{color:var(--err)}
+.p38hits{margin:2px 0 6px;padding-left:16px;font-size:12px}.p38hits li.x{color:var(--err)}
+/* armour chunks: one outline per hit */
+.p38chunk{fill:none;stroke:#cfd6de;stroke-width:.7;opacity:.75;stroke-linecap:square}
+.p38chunk.now{stroke:#ffd24a;stroke-width:1.1;opacity:1}
+/* heat hazards */
+.p38haz{margin:4px 0;padding:3px 8px;border:1px solid var(--warn);border-radius:4px;color:var(--warn);font-size:12px;background:color-mix(in srgb,var(--warn) 10%,transparent)}
+/* the Hex tab's extra actions */
+.p38also .why{display:none}
+
+/* six tabs now fit: wrap them onto a second row in a narrow wing instead of scrolling sideways */
+#app .wing .wh{flex-wrap:wrap;overflow-x:visible}
+
+/* the weapon lists, two lines per weapon (P26) */
+.p38w{font-size:12px;margin:2px 0 6px}
+.p38w .hd,.p38w .l1{display:grid;grid-template-columns:minmax(0,1fr) 2.4em 2.4em 3.2em 3em;gap:0 6px;align-items:baseline}
+.p38w.ro .hd,.p38w.ro .l1{grid-template-columns:minmax(0,1fr) 2.6em 3.4em 2.8em 6.5em}
+.p38w .hd.ph,.p38w .l1.ph{grid-template-columns:minmax(0,1fr) 3.6em 2.8em minmax(0,1.4fr)}
+.p38w .hd{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--bd);padding:0 4px 2px}
+.p38w .w{border-bottom:1px solid var(--sh);padding:3px 4px}
+.p38w .w.foc{background:color-mix(in srgb,var(--link) 18%,transparent)}
+.p38w .l1 b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p38w .l1 .tn{font-weight:700}
+.p38w.ctl .hd,.p38w.ctl .l1{grid-template-columns:minmax(0,1fr) 3em}
+.p38w .l3{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;margin-top:3px}
+.p38w .w.gone .l1 b{text-decoration:line-through;color:var(--muted)}.p38w .w.gone .l1 b span{text-decoration:none}
+.p38w .w.dry{opacity:.55}
+.p38w .l2{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center;margin-top:2px;color:var(--muted)}
+.p38w .l2 .mode{border:1px solid var(--bd);border-radius:3px;padding:0 5px;color:var(--tx)}
+.p38w .l2 .mode.on{border-color:var(--ok);color:var(--ok)}
+.p38w .why{font-size:.85em;color:var(--muted)}
+.p38w .l2 .why{display:none}
+.p38w .l2 button.off{opacity:.45;cursor:not-allowed}
+.p38w .w.stale .l2,.p38w .w.stale .l3{opacity:.6}
+.p38bin{background:var(--field,var(--face));color:var(--tx);border:1px solid var(--bd);border-radius:3px;font:inherit;font-size:12px;padding:1px 2px;max-width:100%}
+.p38w .yld{display:inline-flex;gap:3px;align-items:center;color:var(--tx)}
+.p38eqs{margin:4px 0}
+.p38eq{display:grid;grid-template-columns:9em auto 1fr;gap:6px;align-items:center;margin:3px 0;font-size:12px}
+.p38eq .why{color:var(--muted);font-size:.9em}
+/* a wide screen: the same stack, bigger (Daniel: "let the text and graphics get bigger on a wide screen while still scrolling down") */
+@media (min-width:1000px){#app .insp .ib{font-size:15px}#app .insp .ib .p38w,#app .insp .ib .p38crit,#app .insp .ib .pg .kv,#app .insp .ib .kv{font-size:14px}
+  #app .insp .ib>*{max-width:760px}.insp .p38arm svg,.insp .p38leg{max-width:760px}.insp .p38heat{height:18px}.insp .p38heat .tk{height:18px}}
+@media (min-width:1500px){#app .insp .ib{font-size:17px}#app .insp .ib .p38w,#app .insp .ib .p38crit,#app .insp .ib .kv{font-size:16px}#app .insp .ib>*{max-width:960px}.insp .p38arm svg,.insp .p38leg{max-width:960px}}
+/* a narrow wing (an upright phone): the weapon's name gets its own line, the numbers line up under it */
+#app .wing .wbody,#app .insp .ib{container-type:inline-size}
+@container (max-width:380px){
+  .p38w.ro .hd>span:first-child{display:none}
+  .p38w.ro .hd,.p38w.ro .l1{grid-template-columns:2.4em 3.2em 2.6em 1fr}
+  .p38w .hd.ph,.p38w .l1.ph{grid-template-columns:3em 2.6em 1fr}
+  .p38w.ro .l1>b{grid-column:1/-1}
+}
+
+/* ARMOR TAB FITS ITS WINDOW (Daniel, 2026-12-09): in the inspector the diagram shrinks to the inspector's height; the armor / structure kinds sit beside the head */
+.p38kt{font:7px sans-serif;fill:var(--tx)}.p38kt .k{fill:var(--muted)}
+.p38kbox{fill:none;stroke:var(--bd);stroke-width:.6}
+.insp .p38arm svg{max-height:max(150px,calc(var(--ih,50vh) - 80px))}.insp.full .p38arm svg{max-height:max(150px,calc(var(--ihf,100vh) - 80px))}
+/* CRITS: the inspector always has room for three columns; the narrower wings keep two (Daniel, 2026-12-09) */
+.insp .p38crit{grid-template-columns:repeat(3,1fr);grid-template-areas:"la hd ra" "la ct ra" "lt ct rt" "ll . rl"}
+.wing .p38crit{grid-template-columns:1fr 1fr;grid-template-areas:"hd ct" "la ra" "lt rt" "ll rl"}
+#app .insp .ib>.p38crit{max-width:none}
+
 </style>
 </head>
 <body>
@@ -338,6 +453,8 @@ td.w{white-space:normal}
   <div class="pn pnE" id="pnE"></div>
   <div class="pn pnF" id="pnF"></div>
   <div class="zfloat topline" id="topline"><button id="zmore" aria-label="Show or hide the map controls" title="Map controls: zoom, fit, tilt (W A S D pan the map on a PC)">&#9881;</button><span class="zm"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zfit" aria-label="Fit the whole map">&#9635;</button><button id="ztilt" aria-label="Tilt the tabletop view">&#9698;</button></span><span class="turn" id="phase">starting...</span></div>
+  <div class="mbar top" id="selbar"></div>
+  <div class="mbar bot" id="actbar"></div>
   <div class="afloat" id="afloat"></div>
   <div class="selcard" id="selcard" data-act="selcard" hidden></div>
   <div class="ask" id="ask"></div>
@@ -349,7 +466,7 @@ td.w{white-space:normal}
     <div class="grip"><button class="mo" data-act="wmore" data-side="R" data-flick="1" aria-label="Cover the whole screen"></button><button class="cl" data-act="wclose" data-side="R" data-flick="1" aria-label="Close the wing"></button></div></div>
   <div class="icatch" id="icatch"></div>
   <div class="insp" id="insp"><div class="ih" data-act="ihead" data-flick="1"><div class="tt"><div class="t1"></div><div class="t2"></div></div><button data-act="iclose" aria-label="Close the inspector">&times;</button></div>
-    <div class="it"></div><div class="ib pg"></div><div class="ig" data-act="ihead" data-flick="1">flick the header down for full screen &middot; up, or touch the map, to close</div></div>
+    <div class="it"></div><div class="ib pg"></div><div class="ig" data-act="ihead" data-flick="1"><span class="gbar"></span><span class="gtx">tap or pull down: full height &middot; up, or touch the map: close</span></div></div>
   <div class="menu" id="menu" hidden></div>
   <div id="card"></div>
   <div id="report"></div>

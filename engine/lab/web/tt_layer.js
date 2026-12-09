@@ -323,17 +323,20 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   // screen's bottom). Its Close is the Report button in its usual place. (The layout numbers are the page's own, UI.ins.)
   function fitReport() {
     const rep = $("report"); if (!rep || rep.style.display !== "block") return;
-    const app = $("app"), ar = app.getBoundingClientRect(), I = UI.ins || { l: 0, r: 0, t: 0, b: 0 }, short = window.innerHeight < 500;
-    const below = app.classList.contains("tall") ? $("pnF").offsetHeight : 0;          // the bottom panel is not covered
+    const app = $("app"), ar = app.getBoundingClientRect(), I = UI.ins || { l: 0, r: 0, t: 0, b: 0 };
+    // it grows UP FROM THE ACTIVE BAR (Daniel, 2026-12-09): upright the bottom panel (whose first line is the Active bar) stays uncovered; on a wide
+    // screen the Active bar (#actbar), between the side columns, which bound the report on both sides whether the wings are open or not
+    const wide = app.classList.contains("wide"), side = wide ? parseInt(app.style.getPropertyValue("--side")) || 0 : 0;
+    const below = wide ? $("actbar").offsetHeight : $("pnF").offsetHeight;
     const mapTop = ar.top + (I.t || 0), mapBottom = ar.bottom - below;
-    rep.style.left = ar.left + (I.l || 0) + "px"; rep.style.right = (window.innerWidth - ar.right) + (I.r || 0) + "px";
-    rep.style.bottom = (window.innerHeight - mapBottom) + "px"; rep.style.top = (mapTop + (mapBottom - mapTop) * (short ? 0.34 : 0.5)) + "px";
+    rep.style.left = ar.left + Math.max(I.l || 0, side) + "px"; rep.style.right = (window.innerWidth - ar.right) + Math.max(I.r || 0, side) + "px";
+    rep.style.bottom = (window.innerHeight - mapBottom) + "px"; rep.style.top = (mapTop + (mapBottom - mapTop) * (rep.dataset.full === "1" ? 0 : 0.5)) + "px";   // the same half as the inspector (Daniel, 2026-12-09)
   }
   function punch() {
     fitReport();
     const rep = $("report");
     copyOf("tt-repcopy", !!(rep && rep.style.display === "block"), $("rep-btn"), "report-close", "Close");
-    copyOf("tt-inspcopy", !!(UI.insp && UI.insp.open), document.querySelector('#pnE [data-act="inspect"]'), "inspect", "Inspect");
+    copyOf("tt-inspcopy", !!(UI.insp && UI.insp.open), document.querySelector('#app [data-act="inspect"]'), "inspect", "Close");
   }
 
   // ---------------------------------------------------------------- meddling: a candidate timeline (prompt Section 3)

@@ -26,11 +26,29 @@ pub struct UnitChoices {
     pub charge: HashSet<String>,
     /// labelled systems ("MASC / supercharger", "radical heat sink system") the person switched on (true) or off (false)
     pub escalating: HashMap<String, bool>,
-    /// coolant pods: Some(false) = never, Some(true) = as soon as heat is expected, None = the engine's automatic rule
+    /// coolant pods: Some(true) = flush a pod in this turn's Heat Phase, Some(false) = hold. A person's units never flush on
+    /// their own (None = hold); a bot's (no entry here) follow the engine's automatic rule. FLUSH (Daniel, 2026-12-09): chosen
+    /// in the firing phase, for this turn only (cleared after the Heat Phase, with the radical heat sink switch).
     pub coolant: Option<bool>,
+    /// the coolant pod the person chose to flush (otherwise the first unused one)
+    pub coolant_pod: Option<ItemId>,
+    /// the end-of-turn heat the person accepts (the page's heat tolerance, default 4): the End Phase question is asked only
+    /// when heat the person could not foresee pushes the unit above it (Daniel, 2026-12-09)
+    pub heat_tolerance: Option<i64>,
+    /// engine critical hits and outside heat when the Weapon Attack Phase began: what comes after it is heat the person could not
+    /// foresee (movement-phase heat is already on the heat widget; Daniel, 2026-12-09)
+    pub fire_engine_hits: Option<i64>,
+    pub fire_outside_heat: Option<i64>,
     /// how many heat sinks to leave switched off, when the person set it
     pub sinks_off: Option<i64>,
     pub blue_shield: Option<bool>,
+    /// ACTIVATED GEAR (Core p.180; P38c, Daniel 2026-12-09): the state the person WANTS for each switchable system, by kind
+    /// (`equipment_systems::ACTIVATED`). Before the unit's first move it applies at once (the game starts that way); afterwards it
+    /// applies in the End Phase, when the rules let a system change.
+    pub activated: HashMap<String, bool>,
+    /// NOVA CEWS NETWORK (Daniel, 2026-12-09): the network name this unit should be in (Some(None) = in none). Set before the
+    /// first move it applies at once; afterwards in the End Phase, so the link works from the next turn.
+    pub nova_net: Option<Option<String>>,
     /// VOLUNTARY SHUTDOWN (Core p.105; engine pass 2026-11-24): this Heat Phase's request, Some(true) = shut down, Some(false) =
     /// restart (used once, then cleared)
     pub power_request: Option<bool>,

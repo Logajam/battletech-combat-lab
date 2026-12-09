@@ -126,7 +126,7 @@ impl Link for RecordingLink {
             Incoming::Answer(a) => json!({"answer": a}),
             // the page's look at the replay record so far changes nothing and is not part of the game
             // (and so is "los_from", the map's line-of-sight shade: a look at the board, asked again at every waypoint)
-            Incoming::Query(q) if q["q"] == "history" || q["q"] == "los_from" => return got,
+            Incoming::Query(q) if q["q"] == "history" || q["q"] == "los_from" || q["q"] == "phys_look" => return got,
             Incoming::Query(q) => json!({"query": q}),
         };
         self.events.lock().unwrap().push(ev);
@@ -530,6 +530,11 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 s["moved"] = json!(m.moved_this_turn);
                 s["gunnery"] = json!(m.gunnery);
                 s["piloting"] = json!(m.piloting);
+                // the armor and structure kinds as the unit file names them ("Ferro-Fibrous(Inner Sphere)" -> "Ferro-Fibrous"; the Armor tab
+                // draws its pips by them; Daniel, 2026-12-09)
+                let kind = |d: &Option<String>| d.as_deref().map(|t| t.split('(').next().unwrap_or(t).trim().trim_start_matches("IS ").trim_start_matches("Clan ").to_string()).filter(|t| !t.is_empty()).unwrap_or_else(|| "Standard".to_string());
+                s["armor_kind"] = json!(kind(&m.armor_desc));
+                s["structure_kind"] = json!(kind(&m.structure_desc));
                 // critical slots: which are destroyed now (and, once, their names)
                 let alive: serde_json::Map<String, Value> = m.crits.iter().map(|(loc, slots)| (loc.clone(), json!(slots.iter().map(|sl| !sl.is_name("DESTROYED")).collect::<Vec<_>>()))).collect();
                 s["crit_alive"] = Value::Object(alive);
@@ -538,6 +543,9 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                     s["crit_names"] = Value::Object(names);
                     // the unit's weapons for the detail sheet's Weapons tab (read-only for an enemy): where, damage, heat, ranges
                     let locs = crate::attack_resolution::weapon_locations(m);
+                    // which weapons are gone: a hit slot of THIS item (`instance_id`, so two of one weapon in one location are told apart), or
+                    // every location it sits in destroyed (P38a; the page used to guess from the slot names)
+                    let dead_ids = crate::equipment_systems::destroyed_ids(m);
                     let ws: Vec<Value> = m.items.iter().enumerate().filter(|(_, it)| it.category.as_deref() == Some("weapon")).map(|(i, it)| {
                         // the ammunition loaded for this weapon, by kind: [{munition, bins, shots}] (Daniel, 2026-12-03: "the alternative ammo should be
                         // shown in game on the mech's weapons list")
@@ -552,6 +560,10 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                         }
                         let ammo: Vec<Value> = kinds.iter().map(|(k, n, sh)| json!({"munition": k, "bins": n, "shots": sh})).collect();
                         json!({"id": i, "name": it.name, "loc": locs.get(&i), "heat": it.heat, "damage": it.damage_per_shot, "rack": it.rack_size, "rear": it.rear_mounted, "ammo": ammo,
+                               "activatable": crate::equipment_systems::activated_item(m, i).filter(|x| x.1).map(|x| x.0), "off": crate::equipment_systems::item_off(m, i),
+                               "want": b.player.unit(&name(b, u)).and_then(|c| c.activated.get(&equip::item_key(i))).copied(),
+                               "destroyed": dead_ids.contains(&i) || locs.get(&i).is_some_and(|l| !l.is_empty() && l.iter().all(|x| m.locations.get(x).is_some_and(|v| v.destroyed))),
+                               "jammed": it.jammed.unwrap_or(false),
                                "ranges": it.weapon_range.as_ref().map(|r| json!({"min": r.min, "short": r.short, "medium": r.medium, "long": r.long}))})
                     }).collect();
                     s["weapons"] = Value::Array(ws);
@@ -614,9 +626,27 @@ fn equipment_json(b: &Battle, u: UnitId) -> Value {
         // mechanical jump boosters (TO:AUE p.105): which MP they give, and this turn's choice
         "jump_boosters": {"has": ms::compute_mechanical_jump_booster_mp(m) > 0, "mp": ms::compute_mechanical_jump_booster_mp(m), "jets": ms::compute_jump_mp(m), "on": m.jump_boosters_on},
         "radical": {"has": equip::has_system(m, "radical"), "live": equip::system_live(m, "radical"), "on": on(RADICAL_LABEL), "tn": escalating_tn(m, "radical")},
-        "coolant": {"pods": equip::unused_coolant_pods(m).len(), "mode": match ch.and_then(|c| c.coolant) { None => "auto", Some(false) => "hold", Some(true) => "now" }},
+        // coolant pods: how many are left, each by id and location (the page's dropdown), this turn's flush and the chosen pod
+        "coolant": {"pods": equip::unused_coolant_pods(m).len(),
+                    "list": equip::unused_coolant_pods(m).iter().map(|p| json!({"id": p, "name": m.items[*p].name, "loc": crate::ammo::bin_location(m, *p)})).collect::<Vec<_>>(),
+                    "mode": if ch.and_then(|c| c.coolant) == Some(true) { "now" } else { "hold" },
+                    "pod": ch.and_then(|c| c.coolant_pod)},
         "sinks": {"working": ms::working_heat_sinks(m), "off": ch.and_then(|c| c.sinks_off).unwrap_or(m.deactivated_heat_sinks), "chosen": ch.is_some_and(|c| c.sinks_off.is_some())},
         "ams": ams, "jammed": jammed, "capacitors": ppcs,
+        // the activated gear (Core p.180) a person can switch: what it is now and what they want (applied in the End Phase, or at once before the first move)
+        "activated": equip::ACTIVATED.iter().filter(|(k, _, _)| equip::has_activated(m, k)).map(|(k, label, page)| json!({"kind": k, "name": label, "page": page, "on": equip::kind_on(m, k), "want": ch.and_then(|c| c.activated.get(*k)).copied()}))
+            // ... and the gear and weapons that can be switched, each by its item id; "loc" says where it is mounted
+            .chain((0..m.items.len()).filter_map(|i| equip::activated_item(m, i).map(|(page, weapon)| (i, page, weapon))).map(|(i, page, weapon)| {
+                let key = equip::item_key(i);
+                json!({"kind": key, "name": m.items[i].name, "page": page, "on": !equip::item_off(m, i), "want": ch.and_then(|c| c.activated.get(&key)).copied(), "weapon": weapon, "loc": crate::attack_resolution::weapon_locations(m).get(&i)})
+            })).collect::<Vec<_>>(),
+        // Nova CEWS network (Daniel's paste): the unit's network now, the one wished for (from the End Phase / before the first move), and the team's Nova units
+        "nova": {"has": m.items.iter().any(equip::is_nova), "net": m.c3_net, "want": ch.and_then(|c| c.nova_net.clone()),
+                 "mates": (0..b.units.len()).filter(|&o| o != u && b.units[o].team == m.team && b.units[o].items.iter().any(equip::is_nova)).map(|o| {
+                     let nm = b.units[o].side_name.clone().unwrap_or_default();
+                     let want = b.player.unit(&nm).and_then(|c| c.nova_net.clone()).unwrap_or_else(|| b.units[o].c3_net.clone());
+                     json!({"id": o, "name": nm, "net": want})
+                 }).collect::<Vec<_>>()},
         "blue_shield": {"has": equip::has_system(m, "blue_shield"), "on": ch.and_then(|c| c.blue_shield).unwrap_or(false)},
         // voluntary shutdown (p.105): shut down now (by choice), the request for this End Phase ("off" / "on" / null)
         "power": {"shutdown": m.shutdown, "by_choice": ch.is_some_and(|c| c.held_off), "request": match ch.and_then(|c| c.power_request) { Some(true) => json!("off"), Some(false) => json!("on"), None => Value::Null }},
@@ -629,7 +659,14 @@ fn equipment_json(b: &Battle, u: UnitId) -> Value {
 fn apply_switches(b: &mut Battle, u: UnitId, sw: &Value) {
     let n = name(b, u);
     if let Some(v) = sw.get("coolant").and_then(|v| v.as_str()) {
-        b.player.unit_mut(&n).coolant = match v { "hold" => Some(false), "now" => Some(true), _ => None };
+        // "now" = flush this turn; anything else holds (a person's pods never flush on their own, Daniel 2026-12-09)
+        b.player.unit_mut(&n).coolant = if v == "now" { Some(true) } else { None };
+    }
+    if sw.get("coolant_pod").is_some() {
+        b.player.unit_mut(&n).coolant_pod = sw["coolant_pod"].as_u64().map(|p| p as usize);
+    }
+    if let Some(v) = sw.get("tolerance").and_then(|v| v.as_i64()) {
+        b.player.unit_mut(&n).heat_tolerance = Some(v);
     }
     if let Some(v) = sw.get("radical").and_then(|v| v.as_bool()) {
         b.player.unit_mut(&n).escalating.insert(RADICAL_LABEL.to_string(), v);
@@ -639,6 +676,39 @@ fn apply_switches(b: &mut Battle, u: UnitId, sw: &Value) {
     }
     if sw.get("sinks_off").is_some() {
         b.player.unit_mut(&n).sinks_off = sw["sinks_off"].as_i64();
+    }
+    // ACTIVATED GEAR (Core p.180): {kind: true / false}. Before the unit's first move it takes hold now (the game starts that way); later it waits
+    // for the End Phase
+    if let Some(m) = sw.get("activated").and_then(|v| v.as_object()) {
+        for (k, v) in m {
+            if let Some(on) = v.as_bool() {
+                b.player.unit_mut(&n).activated.insert(k.clone(), on);
+            }
+        }
+        if b.turn <= 1 && !b.units[u].moved_this_turn {
+            equip::apply_wanted_activated(b, u, "before the game");
+        }
+    }
+    // NOVA CEWS NETWORK: {"nova_link": other unit id} joins this unit with another of the team's Nova units; "nova_reset" clears the team's links
+    let mut nova_changed = false;
+    if let Some(o) = sw.get("nova_link").and_then(|v| v.as_u64()) {
+        match equip::nova_connect(b, u, o as usize) {
+            Ok(_) => nova_changed = true,
+            Err(e) => b.log(format!("  [C3] Nova link refused: {}.", e)),
+        }
+    }
+    if sw.get("nova_reset").and_then(|v| v.as_bool()) == Some(true) {
+        let team = b.units[u].team.clone();
+        equip::nova_reset(b, &team);
+        nova_changed = true;
+    }
+    if nova_changed && b.turn <= 1 {
+        let team = b.units[u].team.clone();
+        for x in 0..b.units.len() {
+            if b.units[x].team == team && !b.units[x].moved_this_turn {
+                equip::apply_wanted_activated(b, x, "before the game");
+            }
+        }
     }
     if let Some(v) = sw.get("blue_shield").and_then(|v| v.as_bool()) {
         b.player.unit_mut(&n).blue_shield = Some(v);
@@ -701,6 +771,23 @@ fn common_tools(b: &mut Battle, q: &Value) -> Option<Value> {
                 .cloned()
                 .collect();
             Some(json!({"los": seen}))
+        }
+        // THE PHYSICAL ATTACKS A UNIT COULD MAKE, at any time (P38b, Daniel 2026-12-09: "own-side numbers only"): the engine's own list
+        // (`physical::options_at`) against a made-up standing 'Mech of the same level in the hex in front, so the actuator damage, the
+        // unit's own modifiers and the damage are the real ones, with NOTHING that belongs to a real target (its movement, its terrain, its
+        // arc). "base" is the unit's own part of the to-hit number; each attack's "tn" is that plus the attack's own modifier. A look: it
+        // changes nothing. (A push needs a real target and is left out.)
+        "phys_look" => {
+            // not on the board yet (the deployment questions): nothing to look at
+            let (Some(ah), Ok(facing)) = (b.units[u].hex.clone(), crate::hex_geometry::compass_to_facing(&b.units[u].facing)) else { return Some(json!({"error": "not on the board"})) };
+            let (a_xy, level) = (hex_of(&ah)?, b.board.hexes.get(&ah)?.level);
+            let ahead = crate::princess_geometry::neighbor(a_xy, facing);
+            let base = crate::physical::base_tn(&b.units[u], crate::combat::mode_to_amm(&b.units[u].move_mode), 0, 0, 0);
+            let fired: HashSet<ItemId> = b.units[u].weapons_fired_this_turn.clone().map(|s| s.into_iter().collect()).unwrap_or_default();
+            let act = crate::arcs::current_action(&b.units[u]);
+            let groups = if b.units[u].prone || b.is_destroyed(u) { Default::default() } else { crate::physical::options_at(b, u, a_xy, facing, level, ahead, level, false, &fired, &act, false) };
+            let attacks: Vec<Value> = groups.iter().flat_map(|(k, os)| os.iter().map(move |o| json!({"kind": k, "name": o.name, "limb": o.limb, "tn": base + o.mod_, "damage": o.damage.f(), "heat": o.heat}))).collect();
+            Some(json!({"phys": {"base": base, "attacks": attacks}}))
         }
         _ => None,
     }
@@ -2094,17 +2181,29 @@ impl Controller for Screen {
             return None;
         }
         let m = &b.units[u];
-        let projected = (m.current_heat + m.movement_heat + weapon_heat - ms::active_heat_sinks(m)).max(0);
+        let projected = crate::heat::expected_end_heat(b, u, weapon_heat);
         let eq = equipment_json(b, u);
         let pods = eq["coolant"]["pods"].as_i64().unwrap_or(0);
         let radical = eq["radical"]["live"].as_bool().unwrap_or(false);
         let jam = eq["jammed"].as_array().is_some_and(|j| !j.is_empty());
-        // asked only when there is something to decide: expected heat with coolant pods or radical sinks to answer it, a jam
-        if !((projected > 0 && (pods > 0 || radical)) || jam || held) {
+        // COOLANT PODS / RADICAL HEAT SINKS (Daniel, 2026-12-09; engaged in the Heat Phase, Core pp.102-103, 208): the person
+        // chooses to flush in the firing phase (the Flush flag). Asked here only when all of these hold: no flush was chosen; heat
+        // the person could not foresee arrived during the firing or physical phase (outside heat, or engine hits taken since the
+        // Weapon Attack Phase began; heat from the movement phase does not count); and it pushes the expected end heat above the person's tolerance.
+        let ch = b.player.unit(&name(b, u));
+        let flushed = ch.is_some_and(|c| c.coolant == Some(true) || c.escalating.get(RADICAL_LABEL) == Some(&true));
+        let tolerance = ch.and_then(|c| c.heat_tolerance).unwrap_or(4);
+        let new_engine_hits = ch.and_then(|c| c.fire_engine_hits).map_or(0, |h| (m.engine_hits.min(2) - h.min(2)).max(0));
+        // outside heat counts from the Weapon Attack Phase on (the movement phase's is already on the heat widget), within the 15 cap
+        let cap = crate::heat::OUTSIDE_HEAT_CAP;
+        let out_then = cap.min(ch.and_then(|c| c.fire_outside_heat).unwrap_or(0));
+        let unforeseen = (cap.min(m.outside_heat.unwrap_or(0)) - out_then).max(0) + if m.shutdown { 0 } else { crate::heat::engine_heat_by_hits(new_engine_hits) };
+        let surprise = !flushed && (pods > 0 || radical) && unforeseen > 0 && projected > tolerance;
+        if !(surprise || jam || held) {
             return None;
         }
         let req = json!({"kind": "end_phase", "unit": u, "name": name(b, u), "equipment": eq,
-                         "heat": {"now": m.current_heat, "movement": m.movement_heat, "weapons": weapon_heat, "sinks": ms::compute_heat_dissipation(m), "projected": projected}});
+                         "heat": {"now": m.current_heat, "movement": m.movement_heat, "weapons": weapon_heat, "sinks": ms::compute_heat_dissipation(m), "projected": projected, "unforeseen": unforeseen, "tolerance": tolerance, "flushed": flushed}});
         self.ask(b, req, |_, _| None, |b, a| {
             if let Some(sw) = a.get("switches") {
                 apply_switches(b, u, sw);
