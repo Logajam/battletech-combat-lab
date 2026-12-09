@@ -80,7 +80,7 @@
 5 damage (ENERGY) incoming to Right Torso (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (24 -> 19 remaining).
 PSR trigger: 29 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
@@ -215,7 +215,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 12.
 4 damage (MISSILE) incoming to Left Torso (armor).
   [STANDARD/MISSILE] 4 armor pts destroyed at armor (19 -> 15 remaining).
 PSR trigger: 34 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
@@ -319,7 +319,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 4.
 2 damage (MISSILE) incoming to Left Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (25 -> 23 remaining).
 PSR trigger: 32 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 1 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Red 2: 2 + movement 1 + weapons 22 + engine 0 - sinks 15 -> 10
@@ -459,10 +459,10 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
 2 damage (MISSILE) incoming to Left Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (13 -> 11 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
   Succeeded - remains standing.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
+Red 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
@@ -650,7 +650,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 9.
   Check for possible critical. Roll a 5.
     No critical hit.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 4 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Red 2: 5 + movement 2 + weapons 17 + engine 0 - sinks 15 -> 9
@@ -1048,7 +1048,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 6.
 13 damage (PHYSICAL) incoming to Right Leg (armor).
   [STANDARD/PHYSICAL] 13 armor pts destroyed at armor (13 -> 0 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
+Red 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 4 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Red 2: 11 + movement 4 + weapons 17 + engine 0 - sinks 15 -> 17
@@ -1144,7 +1144,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   Check for possible critical. Roll a 7.
     No critical hit.
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
+Red 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 1 + weapons 0 + engine 0 - sinks 16 -> 0
   [Heat] Red 2: 6 + movement 3 + weapons 12 + engine 0 - sinks 15 -> 6

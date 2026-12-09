@@ -370,7 +370,7 @@ function toggleWeapon(w) {
   const D = S.decl, F = S.fire; D.focus = w.id;
   const st = weaponState(w);
   if (st === "on") { unassign(w); afterAssign(); return; }
-  if (!w.in_range || w.tn == null || w.jammed || weaponState(w) === "out") { toast(`${shortName(w.name)}: ${w.jammed ? "jammed" : "cannot fire at " + D.req.target_name + (w.range ? "" : ` (${w.why || "out of range or arc"})`)}`); redraw(); return; }
+  if (!w.in_range || w.tn == null || w.jammed || weaponState(w) === "out") { toast(`${shortName(w.name)}: ${w.jammed ? "jammed" : "cannot fire at " + D.req.target_name + (w.no_arc ? " (the target is outside its firing arc)" : w.range ? "" : ` (${w.why || "out of range or arc"})`)}`); redraw(); return; }
   if (D.charge.has(w.name)) { toast(`${shortName(w.name)} is charging its capacitor this turn`); return; }
   D.sel.add(w.id); if (F) F.assign.set(w.id, F.tcur);
   UI.aord = UI.aord.filter((x) => x !== w.id); UI.aord.push(w.id);

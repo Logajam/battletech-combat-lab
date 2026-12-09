@@ -61,7 +61,7 @@
 6 damage (PHYSICAL) incoming to Left Torso (armor).
   [STANDARD/PHYSICAL] 6 armor pts destroyed at armor (9 -> 3 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Apollo APL-1R takes 6 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm

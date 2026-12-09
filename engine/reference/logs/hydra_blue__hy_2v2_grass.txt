@@ -126,7 +126,7 @@
 1 damage (MISSILE) incoming to Left Arm (armor).
   [STANDARD/MISSILE] 1 armor pts destroyed at armor (16 -> 15 remaining).
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Red 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 1 + weapons 14 + engine 0 - sinks 12 -> 3
   [Heat] Red 2: 0 + movement 2 + weapons 0 + engine 0 - sinks 13 -> 0
@@ -201,7 +201,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
 10 damage (ENERGY) incoming to Right Arm (armor).
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (16 -> 6 remaining).
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Red 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red 1: 3 + movement 1 + weapons 10 + engine 5 - sinks 12 -> 7
   [Heat] Red 1: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -274,7 +274,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
 3 damage (ENERGY) incoming to Right Leg (armor).
   [STANDARD/ENERGY] 3 armor pts destroyed at armor (20 -> 17 remaining).
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Red 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red 1: 7 + movement 5 + weapons 0 + engine 5 - sinks 12 -> 5
   [Heat] Red 1: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -343,12 +343,12 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
 10 damage (ENERGY) incoming to Left Arm (armor).
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (16 -> 6 remaining).
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Red 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   Succeeded - remains standing.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-Attack Phase PSR 1/2: needs 7 (Piloting 5 + +2). Rolled 9.
-Attack Phase PSR 2/2: needs 7 (Piloting 5 + +2). Rolled 6.
+Blue 2: Attack Phase PSR 1/2: needs 7 (Piloting 5 + +2). Rolled 9.
+Blue 2: Attack Phase PSR 2/2: needs 7 (Piloting 5 + +2). Rolled 6.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 5 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
@@ -503,7 +503,7 @@ Stand attempt 1: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 6.
       Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'DESTROYED', 'DESTROYED', 'Jump Jet']
       Heat sink destroyed (Heat Sink) - heat dissipation reduced (now 11).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Red 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 1 + weapons 10 + engine 5 - sinks 11 -> 5
   [Heat] Red 1: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -697,7 +697,7 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 9.
 6 damage (PHYSICAL) incoming to Right Torso (armor).
   [STANDARD/PHYSICAL] 6 armor pts destroyed at armor (12 -> 6 remaining).
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
+Blue 1: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
   Succeeded - remains standing.
   [Heat] Red 1: 4 + movement 1 + weapons 0 + engine 5 - sinks 11 -> 0
   [Heat] Red 2: 0 + movement 2 + weapons 0 + engine 0 - sinks 11 -> 0
@@ -874,7 +874,7 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 8.
   [Movement] Red 2: 1314 NW -> 1314 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 1 / run 2 / jump 0)
   [Movement select] Red 1: score 42.792 = dealt 0.18 x1.00 + (HP 195.0 - received 0.00 x1.00 - PSR 4.33) / enemy future 8.95 x my future 2.00 [two-ply, 108 of 551 spots (grid search) x 1117 replies (short list); modeled reply Blue 1 -> 1107 NW Jump]
   [Movement] Red 1: 1006 SW -> 0505 SE, Jump (5 MP, 5 hexes, 5 heat; budget walk 1 / run 2 / jump 5)
-Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 9 (Piloting 5 + +4). Rolled 4.
+Red 1: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 9 (Piloting 5 + +4). Rolled 4.
   Failed - falls.
 FALL (failed Movement Phase PSR (jump)): Griffin GRF-1N takes 6 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
@@ -922,7 +922,7 @@ FALL (failed Movement Phase PSR (jump)): Griffin GRF-1N takes 6 falling damage (
     LRM 10: needs 10 (range mod +2), rolled 4 -> miss [IS Ammo LRM-10: 3 shots left]
   [Physical] Blue 1 -> Red 1: kick (Left Leg) needs 9 (piloting 5 + base 5 + attack -1), rolled 2 -> miss (11 dmg, front side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
+Blue 1: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 5 + weapons 0 + engine 5 - sinks 11 -> 0
   [Heat] Red 2: 0 + movement 0 + weapons 0 + engine 0 - sinks 11 -> 0
@@ -938,7 +938,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
   [Movement] Blue 1: 0605 SW -> 0605 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red 2: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
   [Movement] Red 2: 1314 NW -> 1113 NW, Run (2 MP, 2 hexes, 2 heat; budget walk 1 / run 2 / jump 0)
-Movement Phase PSR (running mode, Hip/leg destroyed while running): needs 9 (Piloting 5 + +4). Rolled 4.
+Red 2: Movement Phase PSR (running mode, Hip/leg destroyed while running): needs 9 (Piloting 5 + +4). Rolled 4.
   Failed - falls.
 FALL (failed Movement Phase PSR (running)): Hunchback HBK-4G takes 5 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
@@ -981,7 +981,7 @@ Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (20 -> 10 remaining).
   [Physical] Blue 1 -> Red 1: kick (Left Leg) needs 4 (piloting 5 + base 0 + attack -1), rolled 3 -> miss (11 dmg, front side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
+Blue 1: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 2 + weapons 0 + engine 5 - sinks 11 -> 0
   [Heat] Red 2: 0 + movement 2 + weapons 0 + engine 0 - sinks 11 -> 0

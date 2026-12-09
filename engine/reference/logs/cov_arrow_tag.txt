@@ -77,14 +77,14 @@
 PSR trigger: 48 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: kicked -> +0.
 PSR trigger: charged -> +2.
-Attack Phase PSR 1/3: needs 8 (Piloting 5 + +3). Rolled 10.
-Attack Phase PSR 2/3: needs 8 (Piloting 5 + +3). Rolled 11.
-Attack Phase PSR 3/3: needs 8 (Piloting 5 + +3). Rolled 10.
+Blue: Attack Phase PSR 1/3: needs 8 (Piloting 5 + +3). Rolled 10.
+Blue: Attack Phase PSR 2/3: needs 8 (Piloting 5 + +3). Rolled 11.
+Blue: Attack Phase PSR 3/3: needs 8 (Piloting 5 + +3). Rolled 10.
   Succeeded - remains standing.
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
   Pilot stays conscious.
 PSR trigger: charged (attacker) -> +2.
-Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 10.
+Red 1: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 2 + weapons 9 + engine 0 - sinks 20 -> 0

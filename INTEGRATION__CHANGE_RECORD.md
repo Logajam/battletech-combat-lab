@@ -1,3 +1,14 @@
+### 2026-12-09 (P38i) - C3 network lines and drag set-up, master highlight, PSR labels, firing arc (REVIEW PENDING (higher-level model))
+
+Daniel's list after the C3 master work.
+- NETWORK LINES on the play map (MegaMek's way): `c3.rs` `map_links` gives each unit `c3_to` (`play_session.rs` `units_json`); `play_map.js` `drawNetLines` draws a line in the team's colour with a dark edge: solid for Master-Slave, long dashes for C3i, dots for Nova, faint when a link is not working (an end shut down, off the board, stealth). A person sees their own team's networks.
+- DRAG SET-UP (MekBay's way): the team configuration window's C3 table is now a card for each C3 unit; drag from one card to another to link them (`lab_options.js` `drawC3`). Slave or lance Master to its Master whichever way it is dragged; C3i units to each other (up to six); click a line to take it away; the page stops a fourth Slave, a loop, and standard C3 with C3i. The engine still re-checks at the battle start.
+- A C3 MASTER now lights up in the TAG step: the page knew only names ending in "TAG" (`play_panels.js` `isTagItem`, same rule as `tag.rs` `is_tag_name`).
+- PSR LABELS: `battle.rs` `psr_unit` (set by `with_piloting`), and `piloting_rolls.rs` `roll_psrs` puts the unit's name in every PSR line that lacks it. Log text changes: the reference logs were re-recorded with `--update` (61 logs; every difference is a PSR line gaining its unit's name, checked line by line).
+- FIRING ARC: a weapon with no firing arc on the target, standing or with any torso twist / arm flip, was offered with a number and could be picked; the log then said it did not fire. `play_session.rs` `weapon_rows` now gives such a row no number and `in_range` false (`no_arc` true); the toast says why. Test: `tests/play_session.rs` checks every pickable row bears on the target's hex.
+- Web checks: `check_web_fireui.py` now deploys facing south (its units sat facing away from the enemy: the very case the arc fix refuses) and `check_web_fireorder.py`'s long-press check accepts any weapon name.
+- Answered, not changed: MML ammunition. Bots and any unit whose person has not picked take the kind with the most expected damage at that range (`STUB_MUNITION_POLICY` "greedy"; LRM or SRM mode priced per target).
+
 ### 2026-12-09 (P38h) - a C3 master works as a TAG (REVIEW PENDING (higher-level model))
 
 Daniel: "C3 masters of any variety include the same functionality of a TAG... Add the tag functionality." Core p.199: a C3 Master (not Slaves) duplicates TAG; p.200: TAG rules; p.199: C3i has no TAG capability; TO:AUE: the Emergency Master cannot act as a TAG.

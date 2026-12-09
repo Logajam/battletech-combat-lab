@@ -65,7 +65,7 @@
 5 damage (BALLISTIC) incoming to Right Leg (armor).
   [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (19 -> 14 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 3 + weapons 4 + engine 0 - sinks 16 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 19 + engine 0 - sinks 28 -> 0
@@ -111,7 +111,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
 7 damage (ENERGY) incoming to Left Torso (armor).
   [STANDARD/ENERGY] 7 armor pts destroyed at armor (11 -> 4 remaining).
 PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   Succeeded - remains standing.
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 12.
   Pilot stays conscious.
@@ -261,7 +261,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 12.
   Check for possible critical. Roll a 4.
     No critical hit.
 PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 2.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
@@ -280,7 +280,7 @@ FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 2:
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 8).
 Stand attempt 1: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 9.
   Success - Cataphract CTF-3D is standing (remaining running MP 3).
-Movement Phase PSR (running mode, Hip/leg destroyed while running): needs 6 (Piloting 5 + +1). Rolled 3.
+Red: Movement Phase PSR (running mode, Hip/leg destroyed while running): needs 6 (Piloting 5 + +1). Rolled 3.
   Failed - falls.
 FALL (fell again after standing): Cataphract CTF-3D takes 7 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
@@ -501,7 +501,7 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 11.
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 8, Blue 8; tie re-rolled Red 6, Blue 7).
   [Movement select] Red: score 53.647 = dealt 0.59 x1.00 + (HP 209.0 - received 6.91 x0.95 - PSR 5.06) / enemy future 18.02 x my future 4.85 [two-ply, 43 of 115 spots (grid search) x 666 replies (short list); modeled reply Blue -> 0307 NE Jump]
   [Movement] Red: 1006 NE -> 1006 SE, Jump (1 MP, 0 hexes, 3 heat; budget walk 0 / run 0 / jump 2)
-Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 9 (Piloting 5 + +4). Rolled 6.
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 9 (Piloting 5 + +4). Rolled 6.
   Failed - falls.
 FALL (failed Movement Phase PSR (jump)): Cataphract CTF-3D takes 7 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso

@@ -168,8 +168,11 @@ function openTeamConfig(ti) {
   draw();
 }
 
-// The C3 network of a team (Core p.198): each C3 Master or Slave "links to" the Master that controls it; a C3i unit joins a
-// named C3i network. The engine checks the links when the battle starts and drops (in its log) any the rules do not allow.
+// The C3 network of a team (Core p.198), drawn as MekBay draws it (Daniel, 2026-12-09: "drag lines from one unit to the next to set up the connection"):
+// a card for each unit that carries C3, and a line is dragged from one card to another. Standard C3: the line runs from the Slave (or lance Master) to
+// the Master that controls it, so a drag between a Slave and a Master makes the Master the parent whichever way it is dragged; C3i: a drag between two
+// C3i units puts both in one network (up to six). A line is clicked to take it away. The engine checks the links again when the battle starts and drops
+// (in its log) any the rules do not allow; the page stops the plain mistakes at once (a fourth Slave, a loop, standard with C3i).
 async function drawC3(t, box, redraw) {
   for (const u of t.units) {
     if (u.c3info !== undefined) continue;
@@ -180,28 +183,76 @@ async function drawC3(t, box, redraw) {
   }
   const withC3 = t.units.map((u, i) => [u, i]).filter(([u]) => u.c3info);
   if (!withC3.length) { box.innerHTML = `<p class="note">No unit of this team carries a C3 computer.</p>`; return; }
-  const masters = withC3.filter(([u]) => /master/.test(u.c3info.kind));
-  box.innerHTML = `<table class="ammo"><thead><tr><th>Unit</th><th>C3</th><th>Links to</th></tr></thead><tbody>${withC3.map(([u, i]) => {
-    const kind = u.c3info.kind;
-    let control;
-    if (kind === "c3i") {
-      control = `<select data-c3net="${i}"><option value="">(no network)</option>${["A", "B", "C"].map((n) => `<option value="${n}"${u.c3 && u.c3.net === n ? " selected" : ""}>C3i network ${n}</option>`).join("")}</select>`;
-    } else {
-      control = `<select data-c3parent="${i}"><option value="">(top of its network / none)</option>${masters.filter(([, j]) => j !== i).map(([m, j]) => `<option value="${j}"${u.c3 && u.c3.parent_ui === j ? " selected" : ""}>${esc(sideName(t, j))}: ${esc(m.name)}</option>`).join("")}</select>`;
+  const CW = 150, CH = 40, GX = 24, GY = 46, COLS = 3, pos = new Map();
+  withC3.forEach(([, i], k) => pos.set(i, { x: 10 + (k % COLS) * (CW + GX), y: 10 + Math.floor(k / COLS) * (CH + GY) }));
+  const W = 20 + COLS * CW + (COLS - 1) * GX, H = 20 + Math.ceil(withC3.length / COLS) * (CH + GY) - GY;
+  const isMaster = (u) => /master/.test(u.c3info.kind), isC3i = (u) => u.c3info.kind === "c3i";
+  const ctr = (i) => ({ x: pos.get(i).x + CW / 2, y: pos.get(i).y + CH / 2 });
+  // the lines: [from, to, kind, who clicks away]
+  const lines = [];
+  for (const [u, i] of withC3) {
+    if (u.c3 && u.c3.parent_ui != null && pos.has(u.c3.parent_ui)) lines.push({ a: i, b: u.c3.parent_ui, kind: "c3" });
+    if (u.c3 && u.c3.net) { const first = withC3.find(([o]) => o.c3 && o.c3.net === u.c3.net)[1]; if (first !== i) lines.push({ a: i, b: first, kind: "c3i" }); }
+  }
+  const edge = (a, b) => { const p = ctr(a), q = ctr(b), dx = q.x - p.x, dy = q.y - p.y, k = Math.min(Math.abs(CW / 2 / (dx || 1e-9)), Math.abs(CH / 2 / (dy || 1e-9))); return { x: q.x - dx * k, y: q.y - dy * k }; };
+  const cards = withC3.map(([u, i]) => { const p = pos.get(i), net = u.c3 && u.c3.net;
+    return `<g class="c3card" data-card="${i}" style="cursor:crosshair"><rect x="${p.x}" y="${p.y}" width="${CW}" height="${CH}" rx="6" fill="${isC3i(u) ? "#2b3f55" : isMaster(u) ? "#3d4a2c" : "#3b3b46"}" stroke="${esc(t.colour)}" stroke-width="2"/>
+      <text x="${p.x + 8}" y="${p.y + 16}" fill="#fff" font-size="11.5" pointer-events="none">${esc(sideName(t, i))}: ${esc(u.name).slice(0, 13)}</text>
+      <text x="${p.x + 8}" y="${p.y + 31}" fill="#cfd6de" font-size="10.5" pointer-events="none">${esc(u.c3info.kind)}${u.c3info.boosted ? " (boosted)" : ""}${net ? " - net " + esc(net) : ""}</text></g>`; }).join("");
+  const ls = lines.map((l, n) => { const p = ctr(l.a), q = edge(l.a, l.b), c3i = l.kind === "c3i";
+    return `<g class="c3line" data-line="${n}" style="cursor:pointer"><line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="transparent" stroke-width="14"/><line x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}" stroke="${c3i ? "#6fb1ff" : "#e6c34a"}" stroke-width="3" ${c3i ? 'stroke-dasharray="7 4"' : 'marker-end="url(#c3arrow)"'}><title>Click to take this link away</title></line></g>`; }).join("");
+  box.innerHTML = `<svg class="c3graph" viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;touch-action:none;background:#1b1e23;border-radius:6px">
+      <defs><marker id="c3arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e6c34a"/></marker></defs>
+      <g class="c3lines">${ls}</g>${cards}<line class="c3rubber" x1="0" y1="0" x2="0" y2="0" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" visibility="hidden" pointer-events="none"/></svg>
+    <p class="note c3msg"></p>
+    <p class="note">Drag from one unit to another to link them: a Slave (or a lance Master) to the Master that controls it; C3i units to each other. Click a line to take it away. A Master controls up to three Slaves, or up to three lance Masters (a company of 12). Networked units add to their Battle Value: +10% for two, +5% for each more, at most +40% (Core p.220).</p>
+    <button class="btn small c3clear">Clear this team's links</button>`;
+  const say = (m) => { box.querySelector(".c3msg").textContent = m || ""; };
+  const kids = (j, except) => t.units.filter((x, i) => i !== except && x.c3 && x.c3.parent_ui === j);
+  const above = (i, j) => { for (let k = 0, p = i; k < 4 && p != null; k++) { if (p === j) return true; p = t.units[p].c3 && t.units[p].c3.parent_ui; } return false; };   // is j on i's way up?
+  function link(ai, bi) {
+    const A = t.units[ai], B = t.units[bi];
+    if (ai === bi) return;
+    if (isC3i(A) || isC3i(B)) {
+      if (!(isC3i(A) && isC3i(B))) return say("C3i units link only to other C3i units (p.199).");
+      const net = (B.c3 && B.c3.net) || (A.c3 && A.c3.net) || ["A", "B", "C", "D", "E", "F"].find((n) => !t.units.some((x) => x.c3 && x.c3.net === n)) || "A";
+      const members = new Set(t.units.map((x, i) => (x.c3 && x.c3.net === net ? i : -1)).filter((i) => i >= 0).concat([ai, bi]));
+      if (members.size > 6) return say("A C3i network holds at most six units.");
+      A.c3 = { net }; B.c3 = { net }; return done();
     }
-    return `<tr><td>${esc(sideName(t, i))}: ${esc(u.name)}</td><td>${esc(kind)}${u.c3info.boosted ? " (boosted)" : ""}</td><td>${control}</td></tr>`;
-  }).join("")}</tbody></table>
-  <p class="note">A Master controls up to three Slaves, or up to three lance Masters (a company of 12). Networked units add to their Battle Value: +10% for two, +5% for each more, at most +40% (Core p.220).</p>`;
-  box.querySelectorAll("[data-c3parent]").forEach((sel) => sel.addEventListener("change", () => {
-    const u = t.units[+sel.dataset.c3parent];
-    if (sel.value === "") delete u.c3; else u.c3 = { parent_ui: +sel.value };
-    save(); drawTeams();
+    // standard: the Master is the parent; between two Masters the drag runs from the lance Master to the company Master
+    let child = ai, parent = bi;
+    if (!isMaster(B) && isMaster(A)) { child = bi; parent = ai; }
+    else if (!isMaster(B)) return say("A Slave links to a Master: drag between a Slave and a Master.");
+    if (above(parent, child)) return say("That would make a loop.");
+    if (kids(parent, child).length >= 3) return say(`${sideName(t, parent)} already controls three units.`);
+    t.units[child].c3 = { parent_ui: parent }; done();
+  }
+  function done() { say(""); save(); drawTeams(); drawC3(t, box, redraw); }
+  const svg = box.querySelector("svg"), rub = svg.querySelector(".c3rubber");
+  const toSvg = (e) => { const r = svg.getBoundingClientRect(), k = W / r.width; return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
+  let from = null;
+  svg.addEventListener("pointerdown", (e) => {
+    const c = e.target.closest("[data-card]"); if (!c) return;
+    from = +c.dataset.card; svg.setPointerCapture(e.pointerId);
+    const p = ctr(from); rub.setAttribute("x1", p.x); rub.setAttribute("y1", p.y); rub.setAttribute("x2", p.x); rub.setAttribute("y2", p.y); rub.setAttribute("visibility", "visible");
+  });
+  svg.addEventListener("pointermove", (e) => { if (from == null) return; const q = toSvg(e); rub.setAttribute("x2", q.x); rub.setAttribute("y2", q.y); });
+  const end = (e) => {
+    if (from == null) return;
+    const hit = document.elementFromPoint(e.clientX, e.clientY), c = hit && hit.closest && hit.closest("[data-card]"), a = from;
+    from = null; rub.setAttribute("visibility", "hidden");
+    if (c && +c.dataset.card !== a) link(a, +c.dataset.card);
+  };
+  svg.addEventListener("pointerup", end);
+  svg.addEventListener("pointercancel", () => { from = null; rub.setAttribute("visibility", "hidden"); });
+  svg.querySelectorAll("[data-line]").forEach((g) => g.addEventListener("click", () => {
+    const l = lines[+g.dataset.line], u = t.units[l.a];
+    if (l.kind === "c3") delete u.c3;
+    else { const net = u.c3.net; delete u.c3; if (t.units.filter((x) => x.c3 && x.c3.net === net).length < 2) t.units.forEach((x) => { if (x.c3 && x.c3.net === net) delete x.c3; }); }
+    done();
   }));
-  box.querySelectorAll("[data-c3net]").forEach((sel) => sel.addEventListener("change", () => {
-    const u = t.units[+sel.dataset.c3net];
-    if (sel.value === "") delete u.c3; else u.c3 = { net: sel.value };
-    save(); drawTeams();
-  }));
+  box.querySelector(".c3clear").addEventListener("click", () => { t.units.forEach((u) => { delete u.c3; }); done(); });
 }
 
 async function openUnitConfig(ti, ui) {

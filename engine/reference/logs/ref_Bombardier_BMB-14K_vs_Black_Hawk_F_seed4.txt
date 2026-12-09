@@ -429,7 +429,7 @@ FALL (auto-fail (all crew unconscious)): Black Hawk F takes 5 falling damage (1D
   [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   Seatbelt check: immobile - pilot takes 1 hit automatically (5/6).
 PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
   Succeeded - remains standing.
   [Physical] Red -> Blue: tree club needs 1 (piloting 5 + base -3 + attack -1), rolled 7 -> HIT (13 dmg, rear side)
     tree club hits Blue's Right Torso for 13.

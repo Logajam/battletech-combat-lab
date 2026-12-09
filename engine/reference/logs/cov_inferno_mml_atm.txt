@@ -263,7 +263,7 @@
   [Physical] Blue -> Red: punch (Left Arm) needs 11 (piloting 5 + base 7 + attack -1), rolled 6 -> miss (4 dmg, left side)
   [Physical] Blue -> Red: punch (Right Arm) needs 11 (piloting 5 + base 7 + attack -1), rolled 10 -> miss (4 dmg, left side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Stiletto STO-4C takes 4 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 4 -> Right Arm
@@ -317,7 +317,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 6.
   Right Arm already destroyed - damage transfers to Right Torso.
   [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (12 -> 8 remaining).
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 8 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 4 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
@@ -352,7 +352,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
   [Physical] Blue -> Red: punch (Left Arm) needs 10 (piloting 5 + base 6 + attack -1), rolled 8 -> miss (4 dmg, front side)
   [Physical] Red -> Blue: kick (Left Leg) needs 10 (piloting 5 + base 6 + attack -1), rolled 9 -> miss (7 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 8 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 5 + weapons 0 + engine 0 - sinks 20 -> 0
@@ -429,7 +429,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
   [Physical] Blue -> Red: punch (Left Arm) needs 11 (piloting 5 + base 7 + attack -1), rolled 8 -> miss (4 dmg, right side)
   [Physical] Red -> Blue: kick (Left Leg) needs 11 (piloting 5 + base 7 + attack -1), rolled 5 -> miss (7 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 8 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 6 + weapons 0 + engine 0 - sinks 20 -> 0
@@ -554,10 +554,10 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
     No critical hit.
     Blue's tree club breaks.
 PSR trigger: hit by a club -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   Succeeded - remains standing.
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 8 + engine 10 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 18 + engine 0 - sinks 20 -> 0
@@ -593,8 +593,8 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
       Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 5.
 PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
 PSR trigger: kicked -> +0.
-Attack Phase PSR 1/2: needs 6 (Piloting 5 + +1). Rolled 8.
-Attack Phase PSR 2/2: needs 6 (Piloting 5 + +1). Rolled 5.
+Blue: Attack Phase PSR 1/2: needs 6 (Piloting 5 + +1). Rolled 8.
+Blue: Attack Phase PSR 2/2: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Griffin IIC 4 takes 4 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 8 -> Left Torso

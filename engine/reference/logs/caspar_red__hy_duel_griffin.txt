@@ -51,7 +51,7 @@
 6 damage (PHYSICAL) incoming to Left Torso (armor).
   [STANDARD/PHYSICAL] 6 armor pts destroyed at armor (20 -> 14 remaining).
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 3 + weapons 10 + engine 0 - sinks 12 -> 1
   [Heat] Blue: 0 + movement 1 + weapons 0 + engine 0 - sinks 12 -> 0
@@ -380,7 +380,7 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 10.
     No critical hit.
     base damage over 20 (p.96): Center Torso loses 7 rear armor (0 left).
 PSR trigger: 37 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 10 (Piloting 5 + +5). Rolled 11.
+Blue: Attack Phase PSR: needs 10 (Piloting 5 + +5). Rolled 11.
   Succeeded - remains standing.
 Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 4.
   Pilot knocked unconscious.

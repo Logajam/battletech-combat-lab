@@ -211,6 +211,14 @@ pub fn resolve_fall(b: &mut Battle, u: UnitId, cause: &str, levels: i64, side: O
 /// p.110 Multiple Rolls: `count` PSRs one at a time at Piloting + modifier; the first failure is a fall.
 pub fn roll_psrs(b: &mut Battle, count: i64, modifier: i64, what: &str) -> bool {
     let needed = b.piloting + modifier;
+    // the line says WHOSE roll it is (a label already naming the unit is left alone); a leading "[Tag]" stays first
+    let what = &match b.psr_unit.and_then(|u| b.units[u].side_name.clone()) {
+        Some(n) if !what.contains(&n) => match what.strip_prefix('[').and_then(|r| r.split_once("] ")) {
+            Some((tag, rest)) => format!("[{}] {}: {}", tag, n, rest),
+            None => format!("{}: {}", n, what),
+        },
+        _ => what.to_string(),
+    };
     for i in 1..=count {
         let roll = b.roll_2d6();
         let idx = if count > 1 { format!(" {}/{}", i, count) } else { String::new() };

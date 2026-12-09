@@ -181,6 +181,22 @@ function attacksOfLatestTurn() {
   if (turn > last) return [];
   return all.filter((x) => x.turn === last && x.shots > 0);   // an attacker that fired nothing draws no line
 }
+// C3 / C3i / Nova NETWORK LINES (Daniel, 2026-12-09: "lines showing the network between units on the map", MegaMek's way): a line from each unit to the units it
+// is linked to (a unit's `c3_to`, c3.rs `map_links`), in the team's colour with a dark edge; a Master-Slave link is solid, a C3i link dashed long, a Nova link
+// dotted. A link that is not working now (an end shut down, off the board or cut off by stealth) is faint. A person sees their own team's networks only.
+function drawNetLines(layer) {
+  for (const a of S.units) {
+    if (!a.c3_to || !a.c3_to.length || !a.hex || (S.myTeam != null && a.team !== S.myTeam)) continue;
+    for (const [oi, kind, on] of a.c3_to) {
+      const b = S.units.find((u) => u.id === oi); if (!b || !b.hex) continue;
+      if (at(a.hex, 0)[0] < -9000 || at(b.hex, 0)[0] < -9000) continue;
+      const s = (sc(a.hex) + sc(b.hex)) / 2, [x1, y1] = at(a.hex, 0), [x2, y2] = at(b.hex, 0), dash = kind === "c3i" ? `${9 * s} ${5 * s}` : kind === "nova" ? `${2 * s} ${5 * s}` : "";
+      const g = el("g", { "pointer-events": "none", opacity: on ? "1" : ".3", "data-net": `${a.id}-${oi}` }, layer);
+      el("line", { x1, y1, x2, y2, stroke: "#000", "stroke-width": 5 * s, "stroke-opacity": ".5" }, g);
+      el("line", { x1, y1, x2, y2, stroke: teamColour(a), "stroke-width": 2.6 * s, "stroke-dasharray": dash }, g);
+    }
+  }
+}
 function drawAttackLines(layer) {
   if (!O.atk) return;
   S.atkList = attacksOfLatestTurn();

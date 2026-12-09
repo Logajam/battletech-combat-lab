@@ -103,7 +103,7 @@
 10 damage (PHYSICAL) incoming to Left Torso (armor).
   [STANDARD/PHYSICAL] 10 armor pts destroyed at armor (20 -> 10 remaining).
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 1 + movement 3 + weapons 20 + engine 0 - sinks 22 -> 2
     Blue: Radical heat sink system (turn 1 in a row) needs 3, rolled 11 - works.

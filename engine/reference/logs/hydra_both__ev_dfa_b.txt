@@ -102,15 +102,15 @@
 5 damage (BALLISTIC) incoming to Right Torso (armor).
   [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (32 -> 27 remaining).
 PSR trigger: 36 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Red 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
   Succeeded - remains standing.
   [Physical] Red 1 -> Blue 2: kick (Left Leg) needs 10 (piloting 5 + base 6 + attack -1), rolled 8 -> miss (14 dmg, right side)
   [Physical] Blue 2 -> Red 1: kick (Left Leg) needs 11 (piloting 5 + base 7 + attack -1), rolled 10 -> miss (13 dmg, front side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
+Red 1: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
   Succeeded - remains standing.
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
+Blue 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Catapult CPLT-C1 takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
@@ -209,7 +209,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 6.
 5 damage (ENERGY) incoming to Left Leg (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (18 -> 13 remaining).
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Blue 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   Succeeded - remains standing.
   [Physical] Red 1 -> Blue 2: kick (Left Leg) needs 5 (piloting 5 + base 1 + attack -1), rolled 9 -> HIT (14 dmg, right side)
   [Physical] Red 2 -> Blue 2: kick (Left Leg) needs 8 (piloting 5 + base 4 + attack -1), rolled 7 -> miss (13 dmg, left side)
@@ -225,10 +225,10 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
 3 damage (PHYSICAL) incoming to Left Torso (armor).
   [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (16 -> 13 remaining).
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
+Red 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
   Succeeded - remains standing.
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
+Blue 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 0 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Red 2: 9 + movement 3 + weapons 17 + engine 0 - sinks 15 -> 14
@@ -423,7 +423,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 8.
 5 damage (MISSILE) incoming to Left Arm (armor).
   [STANDARD/MISSILE] 5 armor pts destroyed at armor (17 -> 12 remaining).
 PSR trigger: 43 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
+Red 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
@@ -434,11 +434,11 @@ FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 2:
   [STANDARD/IMPACT] 2 armor pts destroyed at armor (13 -> 11 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
   Succeeded - remains standing.
   [Physical] Blue 2 -> Red 2: kick (Left Leg) needs 8 (piloting 5 + base 4 + attack -1), rolled 6 -> miss (13 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
+Blue 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 2 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Red 2: 2 + movement 2 + weapons 5 + engine 0 - sinks 15 -> 0
@@ -525,7 +525,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 10.
 5 damage (ENERGY) incoming to Right Leg (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (26 -> 21 remaining).
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Atlas AS7-K takes 10 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
@@ -541,7 +541,7 @@ FALL (failed Attack Phase PSR): Atlas AS7-K takes 10 falling damage (1D6 1: rear
 14 damage (PHYSICAL) incoming to Left Leg (rear_armor).
   [STANDARD/PHYSICAL] 14 armor pts destroyed at armor (36 -> 22 remaining).
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
+Blue 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 2 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Red 2: 0 + movement 4 + weapons 17 + engine 0 - sinks 15 -> 6
@@ -624,7 +624,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 7.
 8 damage (ENERGY) incoming to Center Torso (armor).
   [STANDARD/ENERGY] 8 armor pts destroyed at armor (11 -> 3 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   Succeeded - remains standing.
   [Physical] Red 2 twists its torso 1 hexside right to reach Blue 1.
   [Physical] Red 2 -> Blue 1: punch (Right Arm) needs 10 (piloting 5 + base 3 + attack +2), rolled 4 -> miss (3 dmg, right side)

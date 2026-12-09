@@ -54,7 +54,7 @@
 5 damage (ENERGY) incoming to Left Arm (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (16 -> 11 remaining).
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 2 + movement 2 + weapons 13 + engine 0 - sinks 13 -> 4
   [Heat] Blue: 2 + movement 2 + weapons 13 + engine 0 - sinks 13 -> 4
@@ -99,10 +99,10 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
   Check for possible critical. Roll a 4.
     No critical hit.
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
   Succeeded - remains standing.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
   Succeeded - remains standing.
   [Heat] Red: 4 + movement 0 + weapons 13 + engine 0 - sinks 13 -> 4
   [Heat] Blue: 4 + movement 1 + weapons 11 + engine 0 - sinks 13 -> 3
@@ -167,7 +167,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
   Check for possible critical. Roll a 3.
     No critical hit.
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 5 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
@@ -289,7 +289,7 @@ No running MP available - cannot attempt to stand (minimum movement rule). Remai
   Check for possible critical. Roll a 7.
     No critical hit.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 2 falling damage (halved: water, p.115) (1D6 5: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 5 -> Right Leg

@@ -35,7 +35,7 @@
     ISERMediumLaser: needs 11 (range mod +0, modifiers -1), rolled 8 -> miss
   [Physical] Red -> Blue: kick (Left Leg) needs 12 (piloting 5 + base 8 + attack -1), rolled 9 -> miss (6 dmg, left side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 14 + engine 0 - sinks 12 -> 4
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
@@ -56,7 +56,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
       Leg actuator hit at Left Leg (1 destroyed there) - walk MP now 5.
       Hip specifically destroyed at Left Leg - running-mode Movement Phase PSR trigger now active.
 PSR trigger: 1 leg actuator(s) destroyed at Left Leg this phase -> +1, one roll.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   Succeeded - remains standing.
     Blue: MASC (turn 3 in a row) needs 7, rolled 11 - works.
   [Movement select] Blue: score 38.276 = dealt 2.80 x1.22 + (HP 118.0 - received 3.55 x1.01 - PSR 0.00) / enemy future 4.43 x my future 1.35 [enemy held at 0610; 293 spots with LOS]
@@ -82,7 +82,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining).
   [Physical] Blue -> Red: kick (Front Left Leg) needs 9 (piloting 5 + base 5 + attack -1), rolled 7 -> miss (4 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 3 (Piloting 5 + -2). Rolled 5.
+Blue: Attack Phase PSR: needs 3 (Piloting 5 + -2). Rolled 5.
   Succeeded - remains standing.
   [Heat] Red: 4 + movement 5 + weapons 9 + engine 0 - sinks 11 -> 7
   [Heat] Red: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -95,7 +95,7 @@ Attack Phase PSR: needs 3 (Piloting 5 + -2). Rolled 5.
     Red: MASC (turn 4 in a row) needs 10, rolled 7 - FAILS.
   [Movement select] Red: score 798.869 = dealt 0.98 x1.00 + (HP 182.0 - received 1.75 x1.00 - PSR 0.83) / enemy future 1.52 x my future 6.76 [two-ply, 145 of 818 spots (grid search) x 2181 replies (short list); modeled reply Blue -> 0813 N Walk]
   [Movement] Red: 0610 N -> 1007 S, Jump (5 MP, 5 hexes, 5 heat; budget walk 4 / run 6 / jump 5)
-Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 6 (Piloting 5 + +1). Rolled 2.
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 6 (Piloting 5 + +1). Rolled 2.
   Failed - falls.
 FALL (failed Movement Phase PSR (jump)): Falcon FLC-5P takes 3 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 9 -> Left Leg
@@ -115,7 +115,7 @@ FALL (failed Movement Phase PSR (jump)): Falcon FLC-5P takes 3 falling damage (1
       Current crit slots in Rear Right Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Rear Right Leg (2 destroyed there) - walk MP now 7.
 PSR trigger: 1 leg actuator(s) destroyed at Rear Right Leg this phase -> +1, one roll.
-Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 7.
+Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 7.
   Succeeded - remains standing.
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue -> Red: range 1, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 1 + heat 0 + prone target -2); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 2.63)
@@ -149,7 +149,7 @@ Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 7.
     Blue: masc failure - critical check 7: 0 critical hit(s).
 Stand attempt 1: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 8.
   Success - Falcon FLC-5P is standing (remaining running MP 6).
-Movement Phase PSR (running mode, Hip/leg destroyed while running): needs 6 (Piloting 5 + +1). Rolled 8.
+Red: Movement Phase PSR (running mode, Hip/leg destroyed while running): needs 6 (Piloting 5 + +1). Rolled 8.
   Succeeded - remains standing.
   [Movement select] Red: score 247.292 = dealt 19.88 x1.22 + (HP 166.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 4.02 x my future 5.41 [enemy held at 1006; 70 spots with LOS]
   [Movement] Red: 1007 S -> 1106 N, Run (6 MP, 2 hexes, 2 heat; budget walk 5 / run 8 / jump 5; stood up with 6 MP left)

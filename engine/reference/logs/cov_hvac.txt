@@ -78,12 +78,12 @@
 2 damage (MISSILE) incoming to Right Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (39 -> 37 remaining).
 PSR trigger: 23 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   Succeeded - remains standing.
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 11.
   Pilot stays conscious.
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 16 + engine 0 - sinks 14 -> 4
   [Heat] Blue: 0 + movement 1 + weapons 34 + engine 0 - sinks 32 -> 3
@@ -218,7 +218,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
 5 damage (ENERGY) incoming to Left Arm (rear_armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (13 -> 8 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 12 + movement 3 + weapons 0 + engine 0 - sinks 14 -> 1
   [Heat] Blue: 3 + movement 1 + weapons 34 + engine 0 - sinks 32 -> 6
@@ -448,7 +448,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
       Current crit slots in Right Leg: ['Hip', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', 'Heat Sink', 'Jump Jet', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 3.
 PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Victor VTR-Cr takes 8 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
@@ -674,7 +674,7 @@ Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 11.
   Initiative: Red lost the roll, moves first (rolled Red 3, Blue 6).
   [Movement select] Red: score 44.657 = dealt 0.00 x1.00 + (HP 159.0 - received 0.00 x1.00 - PSR 5.78) / enemy future 19.08 x my future 5.56 [two-ply, 79 of 215 spots (grid search) x 168 replies (short list); modeled reply: none with LOS]
   [Movement] Red: 0503 NE -> 0402 NE, Jump (3 MP, 1 hexes, 3 heat; budget walk 1 / run 2 / jump 3)
-Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 9 (Piloting 5 + +4). Rolled 2.
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 9 (Piloting 5 + +4). Rolled 2.
   Failed - falls.
 FALL (failed Movement Phase PSR (jump)): Victor VTR-Cr takes 8 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg

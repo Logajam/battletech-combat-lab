@@ -43,7 +43,7 @@
 11 damage (PHYSICAL) incoming to Front Right Leg (armor).
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (25 -> 14 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 9.
+Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 9.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 1 + weapons 15 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
@@ -118,7 +118,7 @@ Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 9.
 11 damage (PHYSICAL) incoming to Front Left Leg (armor).
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (13 -> 2 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 3.
+Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
@@ -156,10 +156,10 @@ Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
 14 damage (PHYSICAL) incoming to Rear Right Leg (rear_armor).
   [STANDARD/PHYSICAL] 14 armor pts destroyed at armor (21 -> 7 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 3 (Piloting 5 + -2). Rolled 6.
+Red: Attack Phase PSR: needs 3 (Piloting 5 + -2). Rolled 6.
   Succeeded - remains standing.
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 3.
+Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
@@ -263,7 +263,7 @@ Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
       Leg actuator hit at Front Left Leg (4 destroyed there) - walk MP now 1.
 PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 3 leg actuator(s) destroyed at Front Left Leg this phase -> +3, one roll.
-Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 5.
+Blue: Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 5.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Rear Right Leg
@@ -354,8 +354,8 @@ Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
       Leg actuator hit at Front Left Leg (1 destroyed there) - walk MP now 6.
 PSR trigger: 22 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 1 leg actuator(s) destroyed at Front Left Leg this phase -> +1, one roll.
-Attack Phase PSR 1/2: needs 5 (Piloting 5 + +0). Rolled 5.
-Attack Phase PSR 2/2: needs 5 (Piloting 5 + +0). Rolled 5.
+Red: Attack Phase PSR 1/2: needs 5 (Piloting 5 + +0). Rolled 5.
+Red: Attack Phase PSR 2/2: needs 5 (Piloting 5 + +0). Rolled 5.
   Succeeded - remains standing.
   [Physical] Red -> Blue: kick (Front Left Leg) needs 5 (piloting 5 + base 0 + attack +0), rolled 11 -> HIT (11 dmg, right side)
     kick (Front Left Leg) hits Blue's Front Right Leg for 11.
@@ -374,8 +374,8 @@ Attack Phase PSR 2/2: needs 5 (Piloting 5 + +0). Rolled 5.
       Leg actuator hit at Front Right Leg (1 destroyed there) - walk MP now 1.
 PSR trigger: 1 leg actuator(s) destroyed at Front Right Leg this phase -> +1, one roll.
 PSR trigger: kicked -> +0.
-Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 9.
-Attack Phase PSR 2/2: needs 8 (Piloting 5 + +3). Rolled 12.
+Blue: Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 9.
+Blue: Attack Phase PSR 2/2: needs 8 (Piloting 5 + +3). Rolled 12.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 15 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 12 + engine 0 - sinks 20 -> 0

@@ -27,7 +27,7 @@
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (10 -> 8 remaining).
   [Physical] Red -> Blue: kick (Left Leg) needs 9 (piloting 5 + base 5 + attack -1), rolled 3 -> miss (5 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 7 + engine 0 - sinks 4 -> 5
   [Heat] Red: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -178,7 +178,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
   [Physical] Blue -> Red: Sword (Right Arm) needs 8 (piloting 5 + base 5 + attack -2), rolled 6 -> miss (8 dmg, front side)
   [Physical] Red -> Blue: kick (Left Leg) needs 8 (piloting 5 + base 4 + attack -1), rolled 5 -> miss (5 dmg, front side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 7 + engine 0 - sinks 4 -> 5
   [Heat] Red: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.

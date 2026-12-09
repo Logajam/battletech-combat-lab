@@ -79,6 +79,15 @@ fn a_scripted_player_plays_a_battle_to_its_end() {
             }
             "target" => json!({"target": r["enemies"][0]["id"]}),
             "declaration" => {
+                // Daniel, 2026-12-09: a weapon the target is outside every firing arc of (standing, or with any twist) is offered with no number
+                // and cannot be picked: every row that can be picked has the target's hex in its (twisted) arc
+                for w in r["weapons"].as_array().unwrap() {
+                    if w["in_range"] == true {
+                        if let (Some(arc), Some(h)) = (w["arc_twist"].as_array(), r["target_hex"].as_str()) {
+                            assert!(arc.iter().any(|x| x == h), "{} is offered against hex {} outside its firing arc", w["name"], h);
+                        }
+                    }
+                }
                 let ids: Vec<Value> = r["weapons"].as_array().unwrap().iter().filter(|w| w["in_range"] == true && w["needs_twist"] == false).map(|w| w["id"].clone()).collect();
                 json!({"weapons": ids})
             }

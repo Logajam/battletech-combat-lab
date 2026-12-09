@@ -412,3 +412,32 @@ pub fn best(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, bo
     let attacker_degraded = degraded(b, attacker);
     found.map(|(d, deg)| (d, deg || attacker_degraded))
 }
+
+/// The network lines the play map draws (Daniel, 2026-12-09: lines between the units of a network, as MegaMek draws them): for each unit, the
+/// units it is linked to that have a higher index (each pair once), as `[[other, kind, working]]` with kind "c3" (a Master / Slave link),
+/// "c3i" or "nova". A link WORKS while both ends are on the board, powered, not destroyed (`gone[u]`) and not cut off by stealth (`live`);
+/// ECM is not drawn (it degrades a shot, not the link). Units in no network have an empty list.
+pub fn map_links(b: &Battle, gone: &[bool]) -> Vec<Vec<(UnitId, &'static str, bool)>> {
+    let n = b.units.len();
+    let up = |u: UnitId| b.units[u].hex.is_some() && !b.units[u].shutdown && !gone[u] && kind_of(b, u).is_some()
+        && (kind_of(b, u) == Some(Kind::Nova) || !crate::equipment_systems::active_stealth(&b.units[u]).iter().any(|k| *k != "chameleon"));
+    let mut out: Vec<Vec<(UnitId, &'static str, bool)>> = vec![Vec::new(); n];
+    let mut add = |a: UnitId, c: UnitId, kind: &'static str| {
+        let (lo, hi) = (a.min(c), a.max(c));
+        if !out[lo].iter().any(|x| x.0 == hi) { out[lo].push((hi, kind, up(a) && up(c))); }
+    };
+    for u in 0..n {
+        let team = b.units[u].team.clone();
+        if let Some(p) = b.units[u].c3_parent.as_deref().and_then(|p| unit_named(b, &team, p)) {
+            if p != u { add(u, p, "c3"); }
+        }
+        if let Some(net) = &b.units[u].c3_net {
+            for o in (u + 1)..n {
+                if b.units[o].team == team && b.units[o].c3_net.as_ref() == Some(net) {
+                    add(u, o, if kind_of(b, u) == Some(Kind::Nova) { "nova" } else { "c3i" });
+                }
+            }
+        }
+    }
+    out
+}

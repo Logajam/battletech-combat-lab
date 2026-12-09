@@ -163,6 +163,8 @@ pub struct Battle {
     /// config.PILOTING as piloting_rolls reads it: the Python sets the one global to a mech's own skill around each call
     /// (attack_resolution._with_piloting)
     pub piloting: i64,
+    /// The unit whose Piloting is set by `with_piloting` now: the PSR lines name it (Daniel, 2026-12-09: "PSR's in the log are still missing labels that let you know which unit is taking the PSR")
+    pub psr_unit: Option<UnitId>,
     /// hazards._IN_PHASE
     pub hazards_in_phase: bool,
     /// the decision seam in replay mode (INTEGRATION__decisions): the recorded bot answers
@@ -268,6 +270,7 @@ impl Battle {
             limbs_on_ground: IndexMap::default(),
             turn: 0,
             piloting,
+            psr_unit: None,
             hazards_in_phase: false,
             replay: None,
             legate: Default::default(),
@@ -353,10 +356,11 @@ impl Battle {
 impl Battle {
     /// `_with_piloting(mech, fn)`: piloting_rolls reads one global PILOTING; set it to this mech's own skill for the call.
     pub fn with_piloting<R>(&mut self, u: UnitId, f: impl FnOnce(&mut Battle) -> R) -> R {
-        let saved = self.piloting;
+        let saved = (self.piloting, self.psr_unit);
         self.piloting = self.units[u].piloting;
+        self.psr_unit = Some(u);
         let r = f(self);
-        self.piloting = saved;
+        (self.piloting, self.psr_unit) = saved;
         r
     }
 }
