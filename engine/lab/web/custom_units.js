@@ -359,6 +359,36 @@
     if (!lib) draw();
     if (typeof drawAddTo === "function") drawAddTo();
   }
+  // ---- what the engine reads from a linked unit's file, for the advanced search (kept by the file's update stamp, so a changed design is read again)
+  const FACTS = new Map(), factsKey = (u) => `facts:${rowKey(u)}:${u.upd}`;
+  const factsOf = (u) => FACTS.get(factsKey(u));
+  let factsBusy = false, factsQueue = [];
+  function wantFacts(rows) {
+    factsQueue = rows;
+    if (!factsBusy && rows.length) readFacts();
+  }
+  async function readFacts() {
+    factsBusy = true; let n = 0;
+    try {
+      while (factsQueue.length) {
+        const u = factsQueue.shift(), k = factsKey(u);
+        if (FACTS.has(k)) continue;
+        el("cu-status").textContent = `Reading ${factsQueue.length + 1} linked designs for the search...`;
+        let f = await kvGet(k);
+        if (!f) {
+          try {
+            const text = u.text || await mordelFile(u, keyMo());
+            const r = await api("unit_eval", { text });
+            f = r && r.unit && r.unit.ok ? r.unit : { bad: true };
+            delete f.name; delete f.tons; delete f.bv; delete f.id; delete f.source;     // the list's own name, tons and BV stand
+            await kvSet(k, f);
+          } catch (e) { f = { bad: true }; }
+        }
+        FACTS.set(k, f);
+        if (++n % 10 === 0) { draw(); if (typeof refreshWlist === "function") refreshWlist(); }
+      }
+    } finally { factsBusy = false; el("cu-status").textContent = ""; draw(); if (typeof refreshWlist === "function") refreshWlist(); }
+  }
   function draw() {
     if (S.src === "library") return;
     const forces = S.src === "mekbay-forces", all = rowsOf();
@@ -367,8 +397,12 @@
     el("cu-list").tHead.rows[0].cells[0].innerHTML = EYE;
     // the ADVANCED SEARCH applies here too (Daniel, 2026-12-07: "the custom units just sit on top of the filtered list"): a Library row is tested as the unit it is,
     // a linked unit with what the list knows of it (name, tons, BV); a filter on anything it has no data for turns it away
-    const advOk = (u) => forces || (typeof passes === "function" && passes(u.t === "lib" ? (lab.byId.get(u.id) || { ...u, ok: true }) : { ...u, ok: true }));
-    const hit = all.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!cls || forces || classOf(u.tons) === cls) && advOk(u));
+    // a linked unit is tested with what the engine read from its file (facts: equipment, armor, tech...), which fills in a moment after the list
+    // (Daniel, 2026-12-09: a search for equipment found none of his own units); until then it is turned away by any filter on those
+    const advOk = (u) => forces || (typeof passes === "function" && passes(u.t === "lib" ? (lab.byId.get(u.id) || { ...u, ok: true }) : { ...(factsOf(u) || {}), ...u, ok: true }));
+    const named = all.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!cls || forces || classOf(u.tons) === cls));
+    const hit = named.filter(advOk);
+    if (!forces && typeof advNeedsFacts === "function" && advNeedsFacts()) wantFacts(named.filter((u) => u.t !== "lib" && !factsOf(u)));
     const shown = hit.slice(0, 200), body = el("cu-list").tBodies[0];
     const wrap = el("cu-wrap"), top = wrap.scrollTop;      // the list keeps its place when it is redrawn (a load's progress, a row picked)
     // the same rows as the last draw (a load's progress tick changes only the status line): leave the table alone, so it can be scrolled
@@ -508,7 +542,7 @@
     el("ub-source").addEventListener("blur", () => changed());       // a rebuild held back while the list was open
     el("ub-name").addEventListener("input", draw);
     el("ub-class").addEventListener("change", draw);
-    window.CU = { redraw: draw, active: () => S.src !== "library", count: () => S.sel.size, addSelected, clear: () => { S.sel.clear(); draw(); } };
+    window.CU = { weaponNames: () => [...FACTS.values()].flatMap((f) => (f.weapons || []).map((w) => w[0])), redraw: draw, active: () => S.src !== "library", count: () => S.sel.size, addSelected, clear: () => { S.sel.clear(); draw(); } };
     changed();
     // BOTH accounts load by themselves when the page opens, at most once a day each (the saved list is shown at once); not in the demo
     if (!window.LAB_DEMO) { loadMordel(false); loadMekbay(false); }

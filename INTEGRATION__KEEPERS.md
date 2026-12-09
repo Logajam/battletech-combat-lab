@@ -84,6 +84,13 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Fingerprint: 77cb8f356c24
 - Status: built
 
+### K9 - Every C3 master, plain or Boosted, works as a TAG
+- Daniel (2026-12-09): "C3 masters of any variety include the same functionality of a TAG allowing them to spot or TAG targets.  There are only 2 types of C3 master,  C3 Master and Boosted C3 Master." Add the tag functionality.
+- Test: rust engine/core/tests/c3_master_tag.rs::every_c3_master_works_as_a_tag_and_nothing_else_does
+- Fingerprint: ca5fa8dd8f9b
+- Status: built
+- Re-stamped (pending -> ca5fa8dd8f9b): Daniel, 2026-12-09: C3 masters of any variety include the same functionality of a TAG allowing them to spot or TAG targets
+
 ## Tombstones
 
 ### T1 - The Mech / Hex toggle button in the TAG step
