@@ -513,7 +513,7 @@ Stand attempt 1: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 6.
   Front Right Leg already destroyed - damage transfers to Right Torso.
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (15 -> 4 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red: 3 + movement 10 + weapons 15 + engine 0 - sinks 22 -> 6
   [Heat] Red: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -597,7 +597,7 @@ FALL (automatic fall): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 1:
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 9).
 Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 7.
   Success - Araña ARA-S-1 MilitiaMech is standing (remaining running MP 3).
-Movement Phase PSR (running mode, a quad's leg damage): needs 7 (Piloting 5 + +2). Rolled 8.
+Blue: Movement Phase PSR (running mode, a quad's leg damage): needs 7 (Piloting 5 + +2). Rolled 8.
   Succeeded - remains standing.
   [Movement select] Blue: no spot deals damage even before the reply (two-ply, 65 spots) - closing fallback found nothing; nearest reachable spot to the enemy
   [Movement] Blue: 1012 SE -> 0811 N, Run (3 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 3 MP left)
@@ -622,7 +622,7 @@ Movement Phase PSR (running mode, a quad's leg damage): needs 7 (Piloting 5 + +2
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (17 -> 12 remaining).
   [Physical] Red -> Blue: kick (Front Left Leg) needs 4 (piloting 5 + base 0 + attack -1), rolled 3 -> miss (11 dmg, left side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red: 6 + movement 2 + weapons 15 + engine 0 - sinks 22 -> 1
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 12 -> 0
@@ -633,7 +633,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
   Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 6).
   [Movement select] Blue: no spot deals damage even before the reply (two-ply, 152 spots) - closing fallback found nothing; nearest reachable spot to the enemy
   [Movement] Blue: 0811 N -> 0711 NW, Run (5 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
-Movement Phase PSR (running mode, a quad's leg damage): needs 7 (Piloting 5 + +2). Rolled 7.
+Blue: Movement Phase PSR (running mode, a quad's leg damage): needs 7 (Piloting 5 + +2). Rolled 7.
   Succeeded - remains standing.
   [Movement select] Red: score 2310.183 = dealt 33.13 x1.28 + (HP 364.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.21 x my future 7.52 [enemy held at 0711; 291 spots with LOS]
   [Movement] Red: 0712 NE -> 0811 NW, Walk (5 MP, 2 hexes, 4 heat; budget walk 5 / run 7 / jump 5)

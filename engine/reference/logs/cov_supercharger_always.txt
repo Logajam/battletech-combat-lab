@@ -63,7 +63,7 @@
 5 damage (ENERGY) incoming to Right Leg (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (14 -> 9 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 1 + movement 1 + weapons 24 + engine 0 - sinks 24 -> 2
   [Heat] Blue: 10 + movement 2 + weapons 28 + engine 0 - sinks 20 -> 20
@@ -210,7 +210,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 8.
   Check for possible critical. Roll a 5.
     No critical hit.
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
   Succeeded - remains standing.
   [Physical] Red twists its torso 1 hexside left to reach Blue.
   [Physical] Red -> Blue: punch (Left Arm) needs 5 (piloting 5 + base 1 + attack -1), rolled 10 -> HIT (4 dmg, right side)
@@ -242,8 +242,8 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
       Leg actuator hit at Right Leg (2 destroyed there) - walk MP now 3.
 PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
 PSR trigger: kicked -> +0.
-Attack Phase PSR 1/2: needs 7 (Piloting 5 + +2). Rolled 8.
-Attack Phase PSR 2/2: needs 7 (Piloting 5 + +2). Rolled 9.
+Red: Attack Phase PSR 1/2: needs 7 (Piloting 5 + +2). Rolled 8.
+Red: Attack Phase PSR 2/2: needs 7 (Piloting 5 + +2). Rolled 9.
   Succeeded - remains standing.
   [Heat] Red: 9 + movement 0 + weapons 0 + engine 10 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 26 + engine 5 - sinks 20 -> 13
@@ -412,7 +412,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 6.
 10 damage (ENERGY) incoming to Right Leg (armor).
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (26 -> 16 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 8 (Piloting 5 + +3). Rolled 11.
+Red: Attack Phase PSR: needs 8 (Piloting 5 + +3). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 13 + movement 1 + weapons 24 + engine 10 - sinks 22 -> 26
   [Heat] Red: SHUT DOWN (heat 26, shutdown avoid roll needs 10, rolled 4).

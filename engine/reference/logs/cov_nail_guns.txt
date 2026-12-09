@@ -248,7 +248,7 @@ No running MP available - cannot attempt to stand (minimum movement rule). Remai
       Current crit slots in Left Torso: ['Heat Sink', 'Jump Jet', 'Searchlight', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Industrial Triple Strength Myomer', 'Industrial Triple Strength Myomer', 'Industrial Triple Strength Myomer', '-Empty-', '-Empty-', '-Empty-']
   [Physical] Red -> Blue: kick (Left Leg) needs 4 (piloting 5 + base 0 + attack -1), rolled 3 -> miss (20 dmg, front side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 8 + engine 0 - sinks 10 -> 0
   [Heat] Blue: 8 + movement 0 + weapons 0 + engine 0 - sinks 1 -> 7

@@ -93,10 +93,10 @@
 10 damage (BALLISTIC) incoming to Right Leg (armor).
   [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (65 -> 55 remaining).
 PSR trigger: 65 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   Succeeded - remains standing.
 PSR trigger: 62 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Omega SHP-5R takes 15 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 6 -> Right Torso
@@ -322,10 +322,10 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 7.
       Current crit slots in Right Torso: ['DESTROYED', 'Engine', 'DESTROYED', 'Heavy PPC', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink']
       Engine hit (1/3).
 PSR trigger: 43 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   Succeeded - remains standing.
 PSR trigger: 55 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 8 + movement 0 + weapons 49 + engine 5 - sinks 46 -> 16
   [Heat] Red: shutdown avoid roll at heat 16: needs 4, rolled 7 - avoided.
@@ -536,7 +536,7 @@ End Phase wake-up check (pilot, 4 pilot hits): needs 10. Rolled 4.
 2 damage (MISSILE) incoming to Left Arm (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (15 -> 13 remaining).
 PSR trigger: 31 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Omega SHP-5R takes 15 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg

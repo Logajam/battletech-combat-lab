@@ -423,7 +423,7 @@
 11 damage (PHYSICAL) incoming to Right Leg (armor).
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (18 -> 7 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
   Succeeded - remains standing.
   [Heat] Red: 2 + movement 1 + weapons 10 + engine 0 - sinks 12 -> 1
   [Heat] Blue: 3 + movement 2 + weapons 0 + engine 0 - sinks 12 -> 0
@@ -523,10 +523,10 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
 11 damage (PHYSICAL) incoming to Left Leg (armor).
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (18 -> 7 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
   Succeeded - remains standing.
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 1 + weapons 14 + engine 0 - sinks 12 -> 3
   [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 12 -> 4
@@ -570,7 +570,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (18 -> 7 remaining).
     Blue's tree club breaks.
 PSR trigger: hit by a club -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red: 2 + movement 4 + weapons 0 + engine 0 - sinks 12 -> 0
   [Heat] Blue: 1 + movement 1 + weapons 0 + engine 0 - sinks 12 -> 0
@@ -751,7 +751,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
   [Physical] Blue -> Red: punch (Left Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 5 -> miss (6 dmg, right side)
   [Physical] Blue -> Red: punch (Right Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 3 -> miss (6 dmg, right side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red: 4 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 4
   [Heat] Blue: 2 + movement 1 + weapons 0 + engine 0 - sinks 12 -> 0
@@ -917,7 +917,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (20 -> 9 remaining).
     Blue's tree club breaks.
 PSR trigger: hit by a club -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
   Succeeded - remains standing.
   [Heat] Red: 3 + movement 2 + weapons 0 + engine 0 - sinks 12 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 0 + engine 0 - sinks 12 -> 0
@@ -1002,7 +1002,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
       Current crit slots in Right Leg: ['Hip', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 4.
 PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   Succeeded - remains standing.
 PSR trigger: Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.

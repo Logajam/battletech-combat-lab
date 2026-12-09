@@ -505,6 +505,9 @@ fn physical_blocked_why(b: &Battle, attacker: UnitId, target: UnitId, kind: &str
 }
 
 fn units_json(b: &Battle, with_names: bool) -> Value {
+    // the network lines (c3.rs `map_links`): a unit's `c3_to` lists [other unit, "c3" | "c3i" | "nova", working] for each link to a later unit
+    let gone: Vec<bool> = (0..b.units.len()).map(|u| crate::history::unit_state(b, u)["destroyed"].as_bool().unwrap_or(false)).collect();
+    let links = crate::c3::map_links(b, &gone);
     Value::Array(
         (0..b.units.len())
             .map(|u| {
@@ -581,6 +584,7 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                     }
                 }
                 s["equipment"] = equipment_json(b, u);
+                s["c3_to"] = json!(links[u].iter().map(|(o, k, on)| json!([o, k, on])).collect::<Vec<_>>());
                 s
             })
             .collect(),
@@ -1319,7 +1323,10 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
             (it.name.clone(), it.heat, it.jammed == Some(true), it.capacitor.is_some(), it.rear_mounted)
         };
         // an Arrow IV (any round) is fired at a HEX, never at a unit (p.182; homing at a hex, p.190): its box is greyed on a unit target (Daniel, 2026-12-06)
-        let cand = if crate::weapon_profiles::is_arrow(b, attacker, w) { None } else { cands.iter().find(|c| c.w == w) };
+        // a weapon the target is outside the firing arc of, standing as it is and with every torso twist / arm flip the unit may declare, has no number and
+        // cannot be picked (Daniel, 2026-12-09: front torso lasers were offered, with numbers, against a target right behind the unit)
+        let no_arc = !per_action.is_empty() && per_action.iter().all(|u| u.contains(&w));
+        let cand = if crate::weapon_profiles::is_arrow(b, attacker, w) || no_arc { None } else { cands.iter().find(|c| c.w == w) };
         let bracket = crate::weapon_selection::range_bracket(b, attacker, w, ctx.distance);
         // the number the shot is rolled against: the target's base number, the range band (Core p.64: short +0, medium +2, long +4, and the
         // minimum-range penalty) and the weapon's own modifiers. The band was missing here, so the button showed the base number even at long
@@ -1399,7 +1406,7 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
         };
         let charge = cap && b.player.unit(&pname).is_some_and(|c| c.charge.contains(&iname));
         rows.push(json!({"id": w, "name": iname, "loc": ctx.w_locs.get(&w), "heat": cand.map(|c| c.heat).or(iheat), "ev": cand.map(|c| c.value),
-                         "tn": tn, "adj": tn.map(|t| t - ctx.sel_pre_tn), "range": bracket, "damage": b.units[attacker].items[w].damage_per_shot, "rack": b.units[attacker].items[w].rack_size, "in_range": cand.is_some(), "jammed": jammed,
+                         "tn": tn, "adj": tn.map(|t| t - ctx.sel_pre_tn), "range": bracket, "damage": b.units[attacker].items[w].damage_per_shot, "rack": b.units[attacker].items[w].rack_size, "in_range": cand.is_some(), "no_arc": no_arc, "jammed": jammed,
                          "needs_twist": cand.is_some() && per_action.first().is_some_and(|u| u.contains(&w)),
                          "modes": modes, "mode": mode_now, "rates": rates, "shots": shots_now, "bins": bins,
                          "chargeable": cap, "charge": charge, "rear": rear, "arc": arc_now, "arc_twist": arc_twist,

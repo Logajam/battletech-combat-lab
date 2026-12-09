@@ -156,7 +156,7 @@
 2 damage (MISSILE) incoming to Left Torso (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (13 -> 11 remaining).
 PSR trigger: 29 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
+Blue 4: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Kontio  takes 4 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 8 -> Left Torso
@@ -238,7 +238,7 @@ FALL (failed Attack Phase PSR): Kontio  takes 4 falling damage (1D6 3: front tab
   [Movement] Red 4: 1405 SW -> 1107 NW, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 8 / jump 0)
 Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   Success - Kontio  is standing (remaining running MP 9).
-Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). Rolled 7.
+Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). Rolled 7.
   Succeeded - remains standing.
   [Movement select] Blue 4: score 48.048 = dealt 27.01 x1.02 + (HP 225.0 - received 18.61 x0.93 - PSR 0.00) / enemies' future on me 25.29 x my best future 2.50 [enemy held at 1314; 63 spots with LOS]
   [Movement] Blue 4: 1305 SE -> 1312 NW, Run (9 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0; stood up with 9 MP left)
@@ -302,7 +302,7 @@ Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). Rolled 7
 10 damage (ENERGY) incoming to Left Arm (armor).
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (24 -> 14 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
+Red 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
   Succeeded - remains standing.
   [Physical] Blue 4 -> Red 1: claw (Left Arm) needs 7 (piloting 5 + base 2 + attack +0), rolled 10 -> HIT (12 dmg, rear side)
   [Physical] Blue 4 -> Red 1: claw (Right Arm) needs 7 (piloting 5 + base 2 + attack +0), rolled 4 -> miss (12 dmg, rear side)
@@ -345,7 +345,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
     Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 7 - works.
   [Movement select] Blue 4: score 293.554 = dealt 208.37 x1.00 + (HP 215.0 - received 21.01 x1.00 - PSR 1.67) / enemies' future on me 23.96 x my best future 10.61 [two-ply, 269 of 1571 spots (grid search) x 140 replies (short list); modeled reply Red 1 -> 1011 S Walk]
   [Movement] Blue 4: 1312 NW -> 1016 S, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). Rolled 12.
+Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). Rolled 12.
   Succeeded - remains standing.
   [Movement select] Red 1: Princess (modern, defend): utility 54.86 = -fall 0.00 + bravery 40.50 [1.00 x 45.76 x 1.5 - taken 28.14] - aggression 0.00 + close range 16.36 - mutual support 2.00 - facing 0 + hold 0.00 [140 of 140 spots; 4 enemies, nearest moved]
   [Movement] Red 1: 1212 SW -> 0814 SW, Run (5 MP, 4 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
@@ -514,7 +514,7 @@ Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). Rolled 1
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (18 -> 16 remaining).
 PSR trigger: 59 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
-Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 7.
+Blue 3: Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 7.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
@@ -525,10 +525,10 @@ FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 4: fr
   [STANDARD/IMPACT] 3 armor pts destroyed at armor (18 -> 15 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Red 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   Succeeded - remains standing.
 PSR trigger: 29 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   Succeeded - remains standing.
   [Physical] Red 2 -> Blue 4: punch (Right Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 6 -> miss (7 dmg, front side)
   [Physical] Blue 4 -> Red 2: push needs 6 (piloting 5 + base 2 + attack -1), rolled 5 -> miss (255 dmg, right side)
@@ -887,12 +887,12 @@ Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 8.
 2 damage (MISSILE) incoming to Left Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (18 -> 16 remaining).
 PSR trigger: 29 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Blue 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   Succeeded - remains standing.
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 7.
   Pilot stays conscious.
 PSR trigger: 26 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
+Red 4: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hammerhead  takes 5 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
@@ -1157,7 +1157,7 @@ Stand attempt 1: needs 3 (Piloting 5 + -2, incl. -1 for standing). Rolled 5.
 7 damage (ENERGY) incoming to Center Torso (armor).
   [STANDARD/ENERGY] 7 armor pts destroyed at armor (24 -> 17 remaining).
 PSR trigger: 35 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 2.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Kintaro KTO-19 takes 6 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
@@ -1582,7 +1582,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 9.
   Check for possible critical. Roll a 2.
     No critical hit.
 PSR trigger: 27 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Blue 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   Succeeded - remains standing.
   [Physical] Red 4 -> Blue 2: push needs 7 (piloting 5 + base 3 + attack -1), rolled 4 -> miss (170 dmg, left side)
   [Heat] Red 1: 2 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
@@ -1645,7 +1645,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
 14 damage (PHYSICAL) incoming to Right Leg (armor).
   [STANDARD/PHYSICAL] 14 armor pts destroyed at armor (20 -> 6 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
+Blue 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Black Hawk F takes 5 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
@@ -1806,7 +1806,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 11.
   Right Arm already destroyed - damage transfers to Right Torso.
   [HARDENED/BALLISTIC] 2.5 armor pts destroyed at armor (7 -> 4.5 remaining).
 PSR trigger: 40 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
+Blue 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Black Hawk F takes 5 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm

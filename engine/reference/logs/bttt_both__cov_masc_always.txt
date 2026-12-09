@@ -31,7 +31,7 @@
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining).
   [Physical] Red -> Blue: kick (Left Leg) needs 9 (piloting 5 + base 5 + attack -1), rolled 7 -> miss (6 dmg, left side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 1 + weapons 14 + engine 0 - sinks 12 -> 3
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
@@ -73,7 +73,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
 3 damage (PHYSICAL) incoming to Front Left Leg (armor).
   [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (5 -> 2 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Falcon FLC-5P takes 3 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 8 -> Left Torso

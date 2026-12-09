@@ -154,7 +154,7 @@
       Blue fired its TSEMP Cannon: TSEMP interference on Blue through turn 9 - +2 to hit with weapons, as if inside hostile ECM (IO p.91).
   [Physical] Blue -> Red: kick (Left Leg) needs 11 (piloting 5 + base 7 + attack -1), rolled 6 -> miss (10 dmg, left side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 10 -> 2
   [Heat] Blue: 9 + movement 2 + weapons 10 + engine 0 + stealth 10 - sinks 20 -> 11
@@ -990,7 +990,7 @@ FALL (auto-fail (shut down)): Ebony MEB-12 takes 3 falling damage (1D6 3: front 
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 9.
   Pilot stays conscious.
 PSR trigger: charged (attacker) -> +2.
-Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 9.
+Red: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 9.
   Succeeded - remains standing.
   [Heat] Red: 11 + movement 2 + weapons 0 + engine 5 - sinks 10 -> 8
   [Heat] Red: heat 8 -> next turn -1 Walking MP, +1 to ranged attacks.
@@ -1067,7 +1067,7 @@ FALL (auto-fail (shut down)): Owens OW-1G takes 4 falling damage (1D6 3: front t
 Physical Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 5.
   Pilot stays conscious.
 PSR trigger: charged (attacker) -> +2.
-Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 3.
+Blue: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Ebony MEB-12 takes 3 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 10 -> Left Arm

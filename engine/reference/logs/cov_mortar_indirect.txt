@@ -138,7 +138,7 @@
 2 damage (MISSILE) incoming to Center Torso (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (26 -> 24 remaining).
 PSR trigger: 27 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
   Succeeded - remains standing.
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   Pilot stays conscious.
@@ -491,7 +491,7 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 8.
   13 damage remains, transfers to Center Torso.
   [STANDARD/ENERGY] 13 armor pts destroyed at armor (24 -> 11 remaining).
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 1 + weapons 35 + engine 0 - sinks 24 -> 12
   [Heat] Red: heat 12 -> next turn -2 Walking MP, +1 to ranged attacks.
@@ -565,7 +565,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
 2 damage (MISSILE) incoming to Left Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (7 -> 5 remaining).
 PSR trigger: 48 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red: 12 + movement 0 + weapons 38 + engine 0 - sinks 24 -> 26
   [Heat] Red: SHUT DOWN (heat 26, shutdown avoid roll needs 10, rolled 6).

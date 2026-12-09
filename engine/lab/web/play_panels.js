@@ -363,6 +363,8 @@ const LOC2 = { "Head": "HD", "Center Torso": "CT", "Left Torso": "LT", "Right To
   "Front Left Leg": "LA", "Front Right Leg": "RA", "Rear Left Leg": "LL", "Rear Right Leg": "RL", "Center Leg": "CT" };
 const locOf = (w) => LOC2[[].concat(w.loc || [])[0]] || "CT";
 // a weapon's short name, five characters at most (Daniel, 2026-11-26: "a 5 letter cap works for now"): known names, else the initials and the number
+// an item that works as a TAG: a TAG, and a C3 master of either kind (Core p.199: it duplicates TAG; not a Slave, a C3i or the Emergency Master; tag.rs `is_tag_name`)
+const isTagItem = (n) => /TAG\s*$/i.test(n || "") || (/c3/i.test(n || "") && /master/i.test(n || "") && !/emergency|slave|c3i/i.test(n || ""));
 const SHORT = { "machine gun": "MG", "flamer": "Flmr", "gauss rifle": "Gauss", "ppc": "PPC", "er ppc": "ERPPC", "tag": "TAG", "narc": "Narc", "anti-missile system": "AMS", "anti missile system": "AMS", "plasma rifle": "Plsma", "arrow iv": "ArwIV" };
 // how much bigger than a phone the weapon boxes are drawn (1 to 1.7, by the clear area's short side); a bigger box has room for a longer name
 const wsScale = () => { const r = $("ring"); return Math.max(1, Math.min(1.7, Math.min(r.clientWidth, r.clientHeight) / 430)); };
@@ -403,7 +405,7 @@ function attackBoxes() {
   // THE TAG STEP IS A TAG-ONLY WEAPONS PHASE (Daniel, 2026-12-06): the same grid as the Weapon Attack Phase; the TAG is the one live box (its number is the
   // selected target's), every other weapon is greyed; clicking the TAG box picks the nearest target, or puts the pick away
   if (k === "fire" && S.req && S.req.kind === "tag" && S.tag) {
-    const c = tagCand(), f = tagFree(), tn = f ? f.tn : tagTn(c), list = S.wlist[S.req.unit] || [], isTag = (w) => /TAG\s*$/i.test(w.name || "");
+    const c = tagCand(), f = tagFree(), tn = f ? f.tn : tagTn(c), list = S.wlist[S.req.unit] || [], isTag = (w) => isTagItem(w.name);
     return list.map((w) => {
       const live = isTag(w), st = !live ? "out" : (c || f) && tn != null ? "on" : "rdy";
       return `<div class="wb ${st}" data-act="${live ? "tagwb" : "none"}" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${live ? (f ? " &middot; hex " + esc(f.hex) : c ? " &middot; " + esc(c.name) + (S.tag.aim === "hex" ? "'s hex" : "") : " &middot; tap a target") : " &middot; not used in the TAG step"}">${esc(weaponLabel(w.name))}<span class="tn">${live ? tnText(tn) : "—"}</span></div>`;
@@ -667,9 +669,9 @@ function tabAlso(l) {
     const at = (S.mv && S.mv.attacks || []).filter((x) => x.target === foe.id);
     if (k === "move" && at.some((x) => x.kind === "charge")) it.push(b("Charge", `data-act="ctx" data-do="charge" data-u="${foe.id}"`, "Core p.78"));
     if (k === "move" && at.some((x) => x.kind === "dfa")) it.push(b("Death from above", `data-act="ctx" data-do="dfa" data-u="${foe.id}"`, "Core p.80"));
-    if (k === "fire" && list.some((w) => /TAG\s*$/i.test(w.name || ""))) it.push(off("TAG it", "in the TAG step before the weapon attacks (Core p.198)"));
+    if (k === "fire" && list.some((w) => isTagItem(w.name))) it.push(off("TAG it", "in the TAG step before the weapon attacks (Core p.198)"));
   } else if (k === "fire") {
-    if (list.some((w) => /TAG\s*$/i.test(w.name || ""))) it.push(off("TAG this hex", "in the TAG step before the weapon attacks"));
+    if (list.some((w) => isTagItem(w.name))) it.push(off("TAG this hex", "in the TAG step before the weapon attacks"));
     if (list.some((w) => /Arrow|Thumper|Sniper|Long Tom/i.test(w.name || ""))) it.push(off("Artillery at this hex", "pick the hex as the target in the fire phase"));
   }
   return it.length ? `<h4>In this hex you can also</h4><div class="acts p38also">${it.join("")}</div>` : "";

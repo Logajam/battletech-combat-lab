@@ -209,11 +209,11 @@
 10 damage (ENERGY) incoming to Left Leg (rear_armor).
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (23 -> 13 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
   Succeeded - remains standing.
   [Physical] Red -> Blue: kick (Left Leg) needs 8 (piloting 5 + base 4 + attack -1), rolled 6 -> miss (6 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 1 + movement 0 + weapons 40 + engine 0 - sinks 26 -> 15

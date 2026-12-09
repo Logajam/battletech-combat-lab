@@ -201,7 +201,7 @@
 5 damage (ENERGY) incoming to Left Torso (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (24 -> 19 remaining).
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Highlander IIC 2 takes 9 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
@@ -280,7 +280,7 @@ Stand attempt 2: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 4.
 2 damage (MISSILE) incoming to Right Arm (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (23 -> 21 remaining).
 PSR trigger: 27 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
@@ -374,7 +374,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 10.
 2 damage (MISSILE) incoming to Right Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (26 -> 24 remaining).
 PSR trigger: 51 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 21 + engine 0 - sinks 22 -> 1
   [Heat] Blue: 4 + movement 0 + weapons 22 + engine 0 - sinks 22 -> 4
@@ -462,7 +462,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
     2/2 Criticals: ISMML9 slot hit.
       Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'ISMML9', 'DESTROYED', 'ISMML9', 'ISMML9', 'ISGuardianECM', 'ISGuardianECM']
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 1 + movement 0 + weapons 24 + engine 0 - sinks 22 -> 3
   [Heat] Blue: 4 + movement 3 + weapons 15 + engine 0 - sinks 22 -> 0
@@ -539,7 +539,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
     1/1 Criticals: ISMML9 slot hit.
       Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'ISMML9', 'DESTROYED', 'ISMML9', 'DESTROYED', 'ISGuardianECM', 'ISGuardianECM']
 PSR trigger: 24 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 3 + movement 1 + weapons 20 + engine 0 - sinks 22 -> 2
   [Heat] Blue: 0 + movement 0 + weapons 22 + engine 0 - sinks 22 -> 0
@@ -592,7 +592,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
 3 damage (BALLISTIC) incoming to Center Torso (rear_armor).
   [STANDARD/BALLISTIC] 3 armor pts destroyed at rear_armor (12 -> 9 remaining).
 PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
@@ -748,7 +748,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 4.
   [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (8 -> 3 remaining).
 PSR trigger: 27 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 2 leg actuator(s) destroyed at Left Leg this phase -> +2, one roll.
-Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 5.
+Red: Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 5.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
@@ -987,11 +987,11 @@ Stand attempt 1: needs 7 (Piloting 5 + +2, incl. -1 for standing). Rolled 11.
 2 damage (MISSILE) incoming to Right Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   Succeeded - remains standing.
 PSR trigger: 73 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 1 leg actuator(s) destroyed at Left Leg this phase -> +1, one roll.
-Attack Phase PSR 1/2: needs 10 (Piloting 5 + +5). Rolled 9.
+Red: Attack Phase PSR 1/2: needs 10 (Piloting 5 + +5). Rolled 9.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm

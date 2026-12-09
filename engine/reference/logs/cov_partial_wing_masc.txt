@@ -68,8 +68,8 @@
   [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (22 -> 18 remaining).
 PSR trigger: missed a kick -> +0.
 PSR trigger: kicked -> +0.
-Attack Phase PSR 1/2: needs 5 (Piloting 5 + +0). Rolled 11.
-Attack Phase PSR 2/2: needs 5 (Piloting 5 + +0). Rolled 10.
+Red: Attack Phase PSR 1/2: needs 5 (Piloting 5 + +0). Rolled 11.
+Red: Attack Phase PSR 2/2: needs 5 (Piloting 5 + +0). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 6 + weapons 25 + engine 0 - sinks 23 -> 8
   [Heat] Red: heat 8 -> next turn -1 Walking MP, +1 to ranged attacks.

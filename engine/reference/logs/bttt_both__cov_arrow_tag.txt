@@ -35,7 +35,7 @@
 5 damage (PHYSICAL) incoming to Left Torso (armor).
   [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (22 -> 17 remaining).
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
+Red 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 1 + weapons 9 + engine 0 - sinks 20 -> 0
@@ -94,7 +94,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
 5 damage (PHYSICAL) incoming to Left Torso (armor).
   [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (17 -> 12 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
+Red 1: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 1 + weapons 9 + engine 0 - sinks 20 -> 0
@@ -146,7 +146,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
 8 damage (PHYSICAL) incoming to Left Leg (armor).
   [STANDARD/PHYSICAL] 8 armor pts destroyed at armor (27 -> 19 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 1 + weapons 9 + engine 0 - sinks 20 -> 0
@@ -206,7 +206,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
 8 damage (PHYSICAL) incoming to Left Leg (armor).
   [STANDARD/PHYSICAL] 8 armor pts destroyed at armor (14 -> 6 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 0 + weapons 9 + engine 0 - sinks 20 -> 0
@@ -290,7 +290,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
   Check for possible critical. Roll a 5.
     No critical hit.
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 0 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 0 + weapons 9 + engine 0 - sinks 20 -> 0
@@ -357,7 +357,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
 5 damage (PHYSICAL) incoming to Left Torso (rear_armor).
   [STANDARD/PHYSICAL] 5 armor pts destroyed at rear_armor (7 -> 2 remaining).
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
+Red 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 0 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 2 + weapons 9 + engine 0 - sinks 20 -> 0
@@ -424,7 +424,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
 Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 5.
   Pilot stays conscious.
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
+Red 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 12.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 0 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 0 + weapons 9 + engine 0 - sinks 20 -> 0
@@ -510,7 +510,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
 8 damage (PHYSICAL) incoming to Right Leg (armor).
   [STANDARD/PHYSICAL] 8 armor pts destroyed at armor (21 -> 13 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   Succeeded - remains standing.
 Physical Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 5.
   Pilot stays conscious.

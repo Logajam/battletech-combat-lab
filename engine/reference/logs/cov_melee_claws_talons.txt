@@ -131,7 +131,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
   Pilot stays conscious.
   [Physical] Blue -> Red: kick (Left Leg) needs 7 (piloting 5 + base 3 + attack -1), rolled 6 -> miss (7 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 16 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 16 + engine 0 - sinks 22 -> 0
@@ -310,7 +310,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
 5 damage (MISSILE) incoming to Right Arm (armor).
   [STANDARD/MISSILE] 5 armor pts destroyed at armor (7 -> 2 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 16 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 16 + engine 0 - sinks 22 -> 0
@@ -711,7 +711,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
 7 damage (PHYSICAL) incoming to Right Leg (rear_armor).
   [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (19 -> 12 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 10 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 6 + engine 0 - sinks 22 -> 0
@@ -844,7 +844,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
 7 damage (PHYSICAL) incoming to Left Leg (armor).
   [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (34 -> 27 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 6 + engine 0 - sinks 22 -> 0
@@ -895,7 +895,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
   [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (10 -> 5 remaining).
   [Physical] Blue -> Red: kick (Left Leg) needs 9 (piloting 5 + base 5 + attack -1), rolled 2 -> miss (7 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 6 + engine 0 - sinks 22 -> 0
@@ -986,7 +986,7 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
     2/2 Criticals: Clan Ammo LRM-20 (Clan) Artemis-capable slot hit.
       Current crit slots in Left Torso: ['Engine', 'Engine', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Endo Steel', 'Endo Steel']
 PSR trigger: 2 leg actuator(s) destroyed at Left Leg this phase -> +2, one roll.
-Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 7.
+Blue: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 10 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 6 + engine 5 - sinks 22 -> 0

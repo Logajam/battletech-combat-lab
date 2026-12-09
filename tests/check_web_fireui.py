@@ -50,7 +50,7 @@ async function until(page, kind, answers) {
   for (let i = 0; i < 80; i++) {
     const k = await page.evaluate(() => __bm.req && __bm.req.kind);
     if (k === kind) return true;
-    if (k === 'deploy') await page.evaluate(() => send({ hex: S.req.hexes ? S.req.hexes[0] : '0101', facing: 'N' }));
+    if (k === 'deploy') await page.evaluate(() => send({ hex: S.req.hexes ? S.req.hexes[0] : '0101', facing: 'S' }));
     else if (k === 'move_order') { if (answers && answers.stopAtOrder) return false; await page.evaluate(() => send({ unit: S.req.candidates[0] })); }
     else if (k === 'movement') await page.evaluate(() => { const u = unit(S.req.unit); send({ hex: u.hex, facing: u.facing, mode: 'Stand Still' }); });
     await page.waitForTimeout(600);

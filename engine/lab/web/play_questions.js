@@ -73,6 +73,7 @@ function drawMap() {
   if (r && r.kind === "target") drawTargets(gDyn);
   if (r && r.kind === "tag") { drawPickTargets(gDyn); drawTagLine(gDyn, r); }
   if (r && (r.kind === "target" || r.kind === "declaration")) drawSpots(gDyn);
+  drawNetLines(gDyn);
   drawAttackLines(gDyn);
   drawUnits(gDyn);
   if (r && (r.kind === "declaration" || r.kind === "target")) drawTwistArrows(gTop);

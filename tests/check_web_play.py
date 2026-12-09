@@ -93,7 +93,7 @@ def desktop_game(port):
         r, seq = p["request"], p["seq"]
         k = r["kind"]
         if k == "deploy":
-            ans = {"hex": r["hexes"][0], "facing": "N"}
+            ans = {"hex": r["hexes"][0], "facing": "S"}
         elif k == "move_order":
             ans = {"unit": r["candidates"][0]}
         elif k == "fire_order":
@@ -126,7 +126,7 @@ const [,, base, setupFile, labBase] = process.argv;
 const SETUP = JSON.parse(require('fs').readFileSync(setupFile, 'utf8'));
 const POLICY = (r) => {
   const k = r.kind;
-  if (k === "deploy") return { hex: r.hexes[0], facing: "N" };
+  if (k === "deploy") return { hex: r.hexes[0], facing: "S" };
   if (k === "move_order" || k === "fire_order") return { unit: r.candidates[0] };
   if (k === "movement") {
     let best = null;
@@ -212,7 +212,7 @@ const POLICY = (r) => {
       out.pop = await page.evaluate(() => { const r = document.getElementById('report'), b = document.querySelector('.commit'); const bb = b.getBoundingClientRect(); const top = document.elementFromPoint(bb.x + bb.width / 2, bb.y + bb.height / 2); const cl = document.getElementById('rep-btn'), cr = cl.getBoundingClientRect(), ct = document.elementFromPoint(cr.x + cr.width / 2, cr.y + cr.height / 2), rr = r.getBoundingClientRect(), ab = document.getElementById('afloat').getBoundingClientRect(); return { closeBtn: cl.textContent.trim() === 'Close' && cl.dataset.act === 'report-close' && (ct === cl || cl.contains(ct)), coversBar: rr.top <= ab.top && rr.bottom >= ab.bottom - 1, title: document.getElementById('rtitle').textContent, onTop: !!top && r.contains(top), shots: r.querySelectorAll('.rs').length, heads: r.querySelectorAll('.rh').length, fmt: !/\[Ranged\]/.test(r.innerText) }; });
     }
     if (await page.evaluate(() => document.getElementById('report').style.display === 'block')) await page.locator('[data-act="report-close"]').first().click();
-    if (st.kind === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForTimeout(100); await hold(); }
+    if (st.kind === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForTimeout(100); await page.locator('[data-arrow="S"]').first().dispatchEvent('click').catch(() => {}); await page.waitForTimeout(100); await hold(); }   // facing the enemy (south): a weapon with no arc on the target is not offered
     else if (st.kind === 'stand_up') {
       // standing is planned with the move (bug A2; Section 14 G2): Stand up beside the MP display, nothing is rolled until Commit is held
       await page.waitForFunction(() => !!window.__bm.mv, null, { timeout: 20000 }).catch(() => {});

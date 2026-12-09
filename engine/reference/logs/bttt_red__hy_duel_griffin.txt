@@ -39,7 +39,7 @@
 11 damage (PHYSICAL) incoming to Left Leg (rear_armor).
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (18 -> 7 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 14 + engine 0 - sinks 12 -> 3
@@ -80,8 +80,8 @@ Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
       Hip specifically destroyed at Left Leg - running-mode Movement Phase PSR trigger now active.
 PSR trigger: 1 leg actuator(s) destroyed at Left Leg this phase -> +1, one roll.
 PSR trigger: kicked -> +0.
-Attack Phase PSR 1/2: needs 6 (Piloting 5 + +1). Rolled 7.
-Attack Phase PSR 2/2: needs 6 (Piloting 5 + +1). Rolled 11.
+Red: Attack Phase PSR 1/2: needs 6 (Piloting 5 + +1). Rolled 7.
+Red: Attack Phase PSR 2/2: needs 6 (Piloting 5 + +1). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 0
   [Heat] Blue: 3 + movement 1 + weapons 10 + engine 0 - sinks 12 -> 2
@@ -398,7 +398,7 @@ Attack Phase PSR 2/2: needs 6 (Piloting 5 + +1). Rolled 11.
   [Physical] Red -> Blue: punch (Left Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 7 -> miss (6 dmg, front side)
   [Physical] Blue -> Red: kick (Left Leg) needs 6 (piloting 5 + base 2 + attack -1), rolled 5 -> miss (11 dmg, front side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
+Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 1 + weapons 10 + engine 0 - sinks 12 -> 0
   [Heat] Blue: 4 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 4

@@ -63,7 +63,7 @@
     1/1 Criticals: PPC slot hit.
       Current crit slots in Right Torso: ['Heat Sink', 'Heat Sink', 'Heat Sink', 'PPC', 'PPC', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
 PSR trigger: 28 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
+Red 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
   Succeeded - remains standing.
   [Physical] Red 2 -> Blue 2: CHARGE needs 9 (piloting 5 + AMM 2 + TMM 2 + terrain 0 + comparative +0), rolled 8 -> miss
   [Heat] Red 1: 0 + movement 1 + weapons 15 + engine 0 - sinks 20 -> 0
@@ -126,7 +126,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
 20 damage (BALLISTIC) incoming to Left Torso (armor).
   [STANDARD/BALLISTIC] 20 armor pts destroyed at armor (24 -> 4 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
@@ -141,7 +141,7 @@ FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 4: fr
 10 damage (PHYSICAL) incoming to Left Leg (rear_armor).
   [STANDARD/PHYSICAL] 10 armor pts destroyed at armor (20 -> 10 remaining).
 PSR trigger: kicked -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
+Blue 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 5 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
@@ -216,7 +216,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 7.
 10 damage (ENERGY) incoming to Left Leg (armor).
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (21 -> 11 remaining).
 PSR trigger: 43 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
+Red 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Patriot PKM-2C takes 7 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
@@ -318,7 +318,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 10.
   Check for possible critical. Roll a 7.
     No critical hit.
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
+Blue 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 5 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
@@ -368,10 +368,10 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 5.
 5 damage (PHYSICAL) incoming to Left Torso (armor).
   [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (12 -> 7 remaining).
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
+Red 1: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 7.
   Succeeded - remains standing.
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
+Red 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
   Succeeded - remains standing.
   [Heat] Red 1: 0 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
@@ -600,7 +600,7 @@ Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled
       Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 6.
       Hip specifically destroyed at Right Leg - running-mode Movement Phase PSR trigger now active.
 PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
+Red 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red 2: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Blue 1: 0 + movement 1 + weapons 21 + engine 0 - sinks 28 -> 0
@@ -682,7 +682,7 @@ Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
 PSR trigger: 35 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
 PSR trigger: Gyro hit this phase -> +2.
-Attack Phase PSR 1/3: needs 10 (Piloting 5 + +5). Rolled 5.
+Red 2: Attack Phase PSR 1/3: needs 10 (Piloting 5 + +5). Rolled 5.
   Failed - falls. (2 more not rolled.)
 FALL (failed Attack Phase PSR): Legionnaire LGN-2XA takes 5 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso

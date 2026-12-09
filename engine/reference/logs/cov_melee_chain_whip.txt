@@ -622,7 +622,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Physical] Red -> Blue: punch (Left Arm) needs 10 (piloting 5 + base 6 + attack -1), rolled 5 -> miss (4 dmg, front side)
   [Physical] Red -> Blue: punch (Right Arm) needs 10 (piloting 5 + base 6 + attack -1), rolled 9 -> miss (4 dmg, front side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 14 + engine 0 - sinks 6 -> 10
   [Heat] Red: heat 10 -> next turn -2 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).

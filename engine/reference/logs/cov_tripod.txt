@@ -57,7 +57,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 11.
 Attack Phase consciousness check (gunner, 1 pilot hits): needs 3. Rolled 9.
   Gunner stays conscious.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 5.
+Red: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 5.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 30 + engine 0 - sinks 30 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 56 + engine 0 - sinks 30 -> 28

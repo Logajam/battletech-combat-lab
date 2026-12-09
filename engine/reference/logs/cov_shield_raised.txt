@@ -116,7 +116,7 @@
   [Physical] Red raises its Right Arm shield (p.195).
   [Physical] Red -> Blue: kick (Left Leg) needs 9 (piloting 5 + base 5 + attack -1), rolled 8 -> miss (6 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Valiant VLN-3T takes 3 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 7 -> Center Torso
@@ -206,13 +206,13 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 7.
       Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (2 destroyed there) - walk MP now 5.
 PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
-Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 7.
+Red: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 7.
   Succeeded - remains standing.
   [Physical] Blue raises its Left Arm shield (p.195).
   [Physical] Red raises its Right Arm shield (p.195).
   [Physical] Red -> Blue: kick (Left Leg) needs 12 (piloting 5 + base 5 + attack +2), rolled 8 -> miss (3 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
+Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Valiant VLN-3T takes 3 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 6 -> Right Torso

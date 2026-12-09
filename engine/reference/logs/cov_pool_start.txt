@@ -599,7 +599,7 @@
       Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'Endo Steel', 'Endo Steel']
       Gyro hit (1/2).
 PSR trigger: Gyro hit this phase -> +2.
-Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 11.
+Blue: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red 2: 7 + movement 5 + weapons 14 + engine 0 - sinks 12 -> 14
   [Heat] Red 2: shutdown avoid roll at heat 14: needs 4, rolled 7 - avoided.
@@ -707,7 +707,7 @@ Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 11.
       Current crit slots in Right Leg: ['Hip', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', 'Heat Sink', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 9.
 PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-Attack Phase PSR: needs 8 (Piloting 5 + +3). Rolled 11.
+Blue: Attack Phase PSR: needs 8 (Piloting 5 + +3). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red 2: 0 + movement 5 + weapons 14 + engine 0 - sinks 12 -> 7
   [Heat] Red 2: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
