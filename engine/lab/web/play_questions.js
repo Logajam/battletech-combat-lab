@@ -660,7 +660,7 @@ function routeHazards(o, noPsr) {
   if (o.psrs && !noPsr) out.push(`${o.psrs} piloting skill roll${o.psrs > 1 ? "s" : ""} on this path`);
   if (o.hazard) out.push(`about ${(+o.hazard).toFixed(1)} damage from terrain`);
   const seen = new Set();
-  for (const p of (S.path || [])) { const h = p.hex; if (!h || seen.has(h)) continue; seen.add(h); const f = ((S.board.hexes[h] || {}).f) || {}; for (const k of Object.keys(f)) if (/lava|rubble|ice|mine|swamp|water|fire|magma|sand/i.test(k)) out.push(`${h}: ${k}${f[k] && f[k] !== true && f[k] !== 0 ? " " + f[k] : ""}`); }
+  for (const p of (S.path || [])) { const h = p.hex; if (!h || seen.has(h)) continue; seen.add(h); const f = ((S.board.hexes[h] || {}).f) || {}; for (const k of Object.keys(f)) if (/lava|rubble|ice|mine|swamp|water|fire|magma|sand/i.test(k) && !(k === "water" && String(f[k])[0] === "0")) out.push(`${h}: ${k}${f[k] && f[k] !== true && f[k] !== 0 ? " " + f[k] : ""}`); }
   return out;
 }
 
@@ -1063,7 +1063,7 @@ HANDLERS.declaration = (r) => {
 // ---- the numbers of the fire phase
 const oddsOf = (tn) => { if (tn == null) return null; let n = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b >= tn) n++; return n / 36; };
 const wDamage = (w) => (w.damage || (w.ev != null && oddsOf(w.tn) ? w.ev / oddsOf(w.tn) : 0) || 0);
-function heatIfFired() { const D = S.decl, r = D.req, h = S.fire ? fireTotals().heat : [...D.sel].reduce((a, id) => a + ((D.rows.find((w) => w.id === id) || {}).heat || 0), 0); return Math.max(0, r.heat + r.move_heat + h - r.dissipation); }
+function heatIfFired() { const D = S.decl, r = D.req, h = S.fire ? fireTotals().heat : [...D.sel].reduce((a, id) => a + ((D.rows.find((w) => w.id === id) || {}).heat || 0), 0); return Math.max(0, r.heat + r.move_heat + (r.other_heat || 0) + h - r.dissipation); }
 function declSheet() { if (S.fire) syncAssign(); redraw(); }
 // the Strike button: the weapons worth their heat first (best damage per heat, up to a comfortable end-of-turn heat); pressed again, everything in range
 // ALPHA STRIKE! (the third press): everything in range, and the torso twist that leaves the fewest weapons unable to bear
@@ -1128,7 +1128,7 @@ function strikePick(level, twistOut) {
   if (level === 1) { usable.forEach((w) => D.sel.add(w.id)); return; }
   // heat the unit would end the turn with: NOT clamped at zero until the end, so spare heat sinks absorb weapon heat (Daniel, 2026-12-01 P18 item 14:
   // the old clamp threw spare dissipation away, so an Asymptote with room to spare picked 2 of its 4 medium lasers)
-  let net = r.heat + r.move_heat - r.dissipation;
+  let net = r.heat + r.move_heat + (r.other_heat || 0) - r.dissipation;
   for (const w of usable.slice().sort((a, b) => (b.ev || 0) / ((b.heat || 0) + 0.5) - (a.ev || 0) / ((a.heat || 0) + 0.5))) { if ((w.heat || 0) === 0 || Math.max(0, net + w.heat) <= 8) { D.sel.add(w.id); net += w.heat || 0; } }
 }
 async function setWeapons(extra) {

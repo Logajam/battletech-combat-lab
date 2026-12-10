@@ -22,6 +22,12 @@ pub struct ChaffState {
     pub starts: std::collections::BTreeMap<UnitId, String>,
     /// units whose person has armed the booby trap this phase (booby.rs `fire_armed`)
     pub armed: Vec<UnitId>,
+    /// units under a magnetic pulse: the turn it lasts through (tac_munitions.rs)
+    pub emp: std::collections::BTreeMap<UnitId, i64>,
+    /// arms struck by a Bola pod: (unit, location, the turn it lasts through)
+    pub bola_arms: Vec<(UnitId, String, i64)>,
+    /// units owed a piloting roll for a Bola pod in a leg, at the end of the Weapon Attack Phase
+    pub bola_psr: Vec<UnitId>,
 }
 
 fn is_pod(b: &Battle, u: UnitId, id: ItemId) -> bool {

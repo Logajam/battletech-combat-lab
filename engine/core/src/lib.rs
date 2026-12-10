@@ -3,6 +3,7 @@
 pub mod booby;
 pub mod c3em;
 pub mod chaff;
+pub mod tac_munitions;
 pub mod mine_dispenser;
 pub mod fasthash;
 pub mod bot_heat_equipment;

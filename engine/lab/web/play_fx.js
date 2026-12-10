@@ -3,7 +3,7 @@
 //   ECM            a blue WALL standing on the field's outer edge (solid at the ground, fading to nothing 3 levels up, shimmering), a ground line
 //                  with a dark edge, and "jamming" dashes inside the field: short horizontal dashes that stay horizontal ON THE SCREEN whatever the
 //                  camera does, jumping through a loop of 8 fixed patterns 5 times a second (no random numbers in play: the patterns are fixed).
-//   Active probe   yellow rings that spread slowly from the unit out to its edge (hex-shaped, like the field), a glow strongest at the unit and
+//   Active probe   violet rings that spread slowly from the unit out to its edge (hex-shaped, like the field), a glow strongest at the unit and
 //                  fading to nothing by 95% of the radius, a soft reverse-fade rim along the edge, a thin border and a wall like the ECM's.
 // They are quiet background information: they rest at 22% and come up to full strength only while their unit is the one being looked at. The
 // exception: where hostile ECM cuts a network link, the ECM wall brightens at that spot. The ECM's dashes rest at 25% of the border's resting
@@ -11,7 +11,8 @@
 // The engine sends each unit's `ecm_r` and `probe_r` (hexes; 0 = none). Everything is drawn into the SVG layer with the page's own projection
 // (`P`, `at`), so the same code serves the flat map and the 3D tabletop (the wall only stands up in 3D). Names here start with `fx` / `FX`.
 const FX = { rest: 0.22, dash: [], timer: 0, perim: new Map(), board: null, labels: [] };
-const FX_ECM = "#5fb6ff", FX_PRB = "#ffd630";
+const fxNear = (hex) => R * sc(hex) > 110;   // zoomed right in: the animated parts are left still (they are enormous on screen and made the view choppy)
+const FX_ECM = "#5fb6ff", FX_PRB = "#b48cff";   // violet (Daniel, 2026-12-10): the probe's old yellow merged with the run hexes
 (() => {
   const css = document.createElement("style");
   css.textContent = ".fx-shim{animation:fx-shim 3.6s ease-in-out infinite}@keyframes fx-shim{0%,100%{opacity:.62}50%{opacity:1}}.fx-hot{animation:fx-hot .7s ease-in-out infinite}@keyframes fx-hot{0%,100%{opacity:.6}50%{opacity:1}}";
@@ -116,6 +117,9 @@ function fxEcm(layer, u, sel, hot) {
   const xs = [], ys = []; for (const l of set) { const c = at(l, 0); if (!fxOff(c)) { xs.push(c[0]); ys.push(c[1]); } }
   if (xs.length && cells) {
     const pad = R * sc(u.hex) * 1.2, bb = { x0: Math.min(...xs) - pad, x1: Math.max(...xs) + pad, y0: Math.min(...ys) - pad, y1: Math.max(...ys) + pad }, id = "fxc" + u.id;
+    // zoomed right in, the field is many screens wide: dashes are drawn only where the screen is (Daniel, 2026-12-10: the view turned choppy up close;
+    // the dashes were built over the whole field, tens of thousands of them, and rebuilt every 200 ms). In 3D a layer unit is a screen pixel.
+    if (d3 && svg.clientWidth) { bb.x0 = Math.max(bb.x0, -30); bb.y0 = Math.max(bb.y0, -30); bb.x1 = Math.min(bb.x1, svg.clientWidth + 30); bb.y1 = Math.min(bb.y1, svg.clientHeight + 30); }
     const cp = el("clipPath", { id }, g); el("path", { d: cells }, cp);
     const dg = el("g", { "clip-path": `url(#${id})`, "pointer-events": "none" }, g), dash = fxPath(dg, fxDashes(bb, k, 0), { stroke: FX_ECM, "stroke-width": 1.8 * k, fill: "none", "stroke-opacity": fxO(sel.has(u.id) ? 0.9 : 0.9 * 0.25 * FX.rest)});
     if (dash) FX.dash.push({ el: dash, bb, k });
@@ -131,7 +135,7 @@ function fxEcm(layer, u, sel, hot) {
       if (!part.length) continue;
       const wg = el("g", { opacity: fxO(op), "pointer-events": "none" }, g);
       for (let b = 0; b < 4; b++) {
-        const fade = Math.pow(1 - (b + 0.5) / 4, 1.7), p = fxPath(wg, fxWallBand(part, H * b / 4, H * (b + 1) / 4), { fill: FX_ECM, "fill-opacity": fxO(Math.min(1), 0.7 * fade), class: cls });
+        const fade = Math.pow(1 - (b + 0.5) / 4, 1.7), p = fxPath(wg, fxWallBand(part, H * b / 4, H * (b + 1) / 4), { fill: FX_ECM, "fill-opacity": fxO(Math.min(1), 0.7 * fade), class: fxNear(u.hex) ? "" : cls });
         if (p) p.style.animationDelay = (-(u.id % 7) * 0.5 - b * 0.3) + "s";
       }
     }
@@ -142,6 +146,8 @@ function fxEcm(layer, u, sel, hot) {
 
 // ---- Active probe: rings, centre glow, soft rim, border, wall
 function fxProbe(layer, u, sel) {
+  // the probe's own scale (Daniel, 2026-12-10): its 100% setting looks like the old 75%, so every opacity below is three quarters of what the setting says
+  const fxO = (x) => Math.min(1, x * fxB() * 0.75);
   const str = sel.has(u.id) ? 1 : FX.rest, isSel = str === 1, r = u.probe_r, { edges } = fxPerim(u.hex, r), d3 = MV.is3d(), k = d3 ? 1 : MV.k(), H = 3 * R * 0.17 * t3get().relief / 100;
   const c = at(u.hex, 0), ex = P(u.hex, 1, 0, 0), ey = P(u.hex, 0, 1, 0); if (fxOff(c) || fxOff(ex) || fxOff(ey)) return;
   const g = el("g", { "pointer-events": "none", "data-fx": "probe" + u.id }, layer);
@@ -152,7 +158,7 @@ function fxProbe(layer, u, sel) {
   el("circle", { r: A * 0.95, fill: "url(#fx-pg)", opacity: str }, mg);
   // rings: three hexes spreading out, one every 3 seconds (a ring lasts 9); the start comes from the clock so a redraw doesn't restart them
   const hexPts = [0, 1, 2, 3, 4, 5].map((i) => `${(A * Math.cos(Math.PI / 3 * i)).toFixed(2)},${(A * Math.sin(Math.PI / 3 * i)).toFixed(2)}`).join(" "), now = performance.now() / 1000;
-  for (let j = 0; j < 3; j++) {
+  for (let j = 0; j < (fxNear(u.hex) ? 0 : 3); j++) {
     const ring = el("polygon", { points: hexPts, fill: "none", stroke: FX_PRB, "stroke-width": 2, "vector-effect": "non-scaling-stroke", "pointer-events": "none", opacity: 0 }, mg), t0 = -((now + j * 3) % 9);
     el("animateTransform", { attributeName: "transform", type: "scale", from: "0.03", to: "0.95", dur: "9s", begin: t0.toFixed(2) + "s", repeatCount: "indefinite" }, ring);
     el("animate", { attributeName: "opacity", values: `0;${fxO(0.55 * str).toFixed(2)};${fxO(0.3 * str).toFixed(2)};0`, keyTimes: "0;0.08;0.6;1", dur: "9s", begin: t0.toFixed(2) + "s", repeatCount: "indefinite" }, ring);
@@ -168,7 +174,7 @@ function fxProbe(layer, u, sel) {
   if (d3) {
     const wg = el("g", { opacity: fxO(str), "pointer-events": "none" }, g);
     for (let b = 0; b < 4; b++) {
-      const fade = Math.pow(1 - (b + 0.5) / 4, 1.7), p = fxPath(wg, fxWallBand(edges, H * b / 4, H * (b + 1) / 4), { fill: FX_PRB, "fill-opacity": fxO(Math.min(1), 0.7 * fade), class: "fx-shim" });
+      const fade = Math.pow(1 - (b + 0.5) / 4, 1.7), p = fxPath(wg, fxWallBand(edges, H * b / 4, H * (b + 1) / 4), { fill: FX_PRB, "fill-opacity": fxO(Math.min(1), 0.7 * fade), class: fxNear(u.hex) ? "" : "fx-shim" });
       if (p) p.style.animationDelay = (-(u.id % 7) * 0.5) + "s";
     }
   }

@@ -195,12 +195,12 @@ function drawNetLines(layer) {
       if (at(a.hex, 0)[0] < -9000 || at(b.hex, 0)[0] < -9000) continue;
       const [x1, y1] = at(a.hex, 0), [x2, y2] = at(b.hex, 0), len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len, nx = -uy, ny = ux;
       // a still radio wave (Daniel, 2026-12-10: "keep the wave form, but have it be static", a third of full strength; brighter while either end is the unit looked at)
-      const wl = 26 * k, amp = 5.5 * k, n = Math.max(12, Math.floor(len / (3 * k))); let d = "";
+      const wl = (kind === "nova" ? 15 : 26) * k, amp = (kind === "c3i" ? 4 : kind === "nova" ? 4.5 : 5.5) * k, n = Math.max(12, Math.floor(len / (3 * k))); let d = "";
       for (let i = 0; i <= n; i++) {
         const s = i / n * len, env = Math.min(1, Math.min(s, len - s) / (16 * k)), w = Math.sin(s / wl * Math.PI * 2) * amp * env * (0.75 + 0.25 * Math.sin(s * 0.05 / k));
         d += (i ? "L" : "M") + (x1 + ux * s + nx * w).toFixed(1) + " " + (y1 + uy * s + ny * w).toFixed(1);
       }
-      const hi = sel.has(a.id) || sel.has(oi), alpha = (O.fx ? fxO((hi ? 0.83 : 0.33) * (on ? 1 : 0.45)) : (on ? 1 : 0.3)), dash = kind === "c3i" ? `${9 * k} ${5 * k}` : kind === "nova" ? `${2 * k} ${5 * k}` : "";
+      const hi = sel.has(a.id) || sel.has(oi), alpha = (O.fx ? fxO((hi ? 0.83 : 0.33) * (on ? 1 : 0.45)) : (on ? 1 : 0.3)), dash = "";   // never dashed: a dashed wave falls apart into bits (Daniel, 2026-12-10); the kinds differ by their wave instead
       const g = el("g", { "pointer-events": "none", "data-net": `${a.id}-${oi}` }, layer);
       el("path", { d, fill: "none", stroke: "rgba(12,4,30,.9)", "stroke-width": 3.6 * k, "stroke-opacity": Math.min(1, alpha * 0.9), "stroke-linejoin": "round", "stroke-dasharray": dash }, g);
       el("path", { d, fill: "none", stroke: teamColour(a), "stroke-width": 1.8 * k, "stroke-opacity": alpha, "stroke-linejoin": "round", "stroke-dasharray": dash }, g);

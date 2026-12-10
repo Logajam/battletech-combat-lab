@@ -324,6 +324,8 @@ pub struct Mech {
     pub console_lost: Option<bool>,
     pub primary_dead: Option<bool>,
     pub imp_mp: Option<i64>,
+    /// the turn a Bola Narc pod struck this 'Mech's legs (TO:AUE p.180; tac_munitions.rs): no kick that turn, -1 MP the next
+    pub bola_hit_turn: Option<i64>,
     pub modular_armor: Vec<ItemId>,
     // ---- attached when a battle is set up (orchestrator._attach_mech_config, ammo, electronics, equipment_systems...) ----
     /// false for a freshly parsed mech: the attributes below do not exist yet
@@ -659,6 +661,7 @@ impl Mech {
             console_lost: None,
             primary_dead: None,
             imp_mp: None,
+            bola_hit_turn: None,
             modular_armor: Vec::new(),
             attached: false,
             side_name: None,
@@ -1095,7 +1098,7 @@ pub fn is_crippled(mech: &Mech) -> bool {
 
 /// Current effective walking MP (leg damage, TSM, heat, IMP).
 pub fn compute_walk_mp(mech: &Mech) -> i64 {
-    0.max(damage_walk_mp(mech) + if mech.tsm_active { 2 } else { 0 } - mech.heat_mp_penalty - mech.imp_mp.unwrap_or(0))
+    0.max(damage_walk_mp(mech) + if mech.tsm_active { 2 } else { 0 } - mech.heat_mp_penalty - mech.imp_mp.unwrap_or(0) - if mech.bola_hit_turn.is_some() { 1 } else { 0 })
 }
 
 fn has_modular_armor(mech: &Mech) -> bool {

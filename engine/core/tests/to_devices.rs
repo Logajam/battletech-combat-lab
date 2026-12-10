@@ -88,3 +88,53 @@ fn an_armed_booby_trap_destroys_its_unit_and_hurts_the_ones_near_it_after_the_at
     assert_eq!(armor(&b, 2), far, "ten hexes away is out of the blast");
     booby::arm(&mut b, 1, false);
 }
+
+#[test]
+fn the_booby_trap_blast_counts_an_adjacent_unit_as_one_hex_away_at_half_damage() {
+    let mut b = battle();
+    give(&mut b, 0, "ISBoobyTrap");
+    let rating = btsim_core::booby::engine_rating(&b, 0);
+    booby::arm(&mut b, 0, true);
+    booby::fire_armed(&mut b);
+    let line = b.log.lines.iter().find(|l| l.contains("radius")).cloned().unwrap_or_default();
+    eprintln!("{}", line);
+    assert!(line.contains("radius 1"), "an adjacent unit is at radius 1: {}", line);
+    assert!(line.contains(&format!("{} area-effect", (rating + 1) / 2)), "half the rating, rounded up: {}", line);
+}
+
+#[test]
+fn every_neighbour_of_a_hex_is_one_away_in_the_blast() {
+    for here in ["0505", "0605", "0515", "1003"] {
+        let c = btsim_core::hex_geometry::parse_hex_label(here).unwrap();
+        for (dx, dy) in btsim_core::hex_geometry::FACING_DELTAS {
+            let n = (c.0 + dx, c.1 + dy);
+            assert_eq!(btsim_core::los::hex_distance(c, n), 1, "{} + ({},{})", here, dx, dy);
+        }
+    }
+}
+
+#[test]
+fn hex_distance_agrees_with_walking_the_six_neighbours() {
+    use std::collections::{HashMap, VecDeque};
+    let start = btsim_core::hex_geometry::parse_hex_label("1010").unwrap();
+    let mut seen: HashMap<(i64, i64), i64> = HashMap::new();
+    let mut q = VecDeque::new();
+    seen.insert(start, 0);
+    q.push_back(start);
+    while let Some(c) = q.pop_front() {
+        let d = seen[&c];
+        if d >= 4 {
+            continue;
+        }
+        for (dx, dy) in btsim_core::hex_geometry::FACING_DELTAS {
+            let n = (c.0 + dx, c.1 + dy);
+            if !seen.contains_key(&n) {
+                seen.insert(n, d + 1);
+                q.push_back(n);
+            }
+        }
+    }
+    for (h, d) in seen {
+        assert_eq!(btsim_core::los::hex_distance(start, h), d, "{:?}", h);
+    }
+}

@@ -17,6 +17,8 @@
         const [c0, r0] = key.split(",").map(Number), c = c0 + ox, r = r0 + oy, [x, y] = centre(c, r), f = hex.f;
         path(x, y, 1); g.fillStyle = levelColour(hex.level); g.fill();
         const wood = f.woods || f.jungle, water = f.water && f.water[0] !== "0";
+        // depth 0 water (a ford, a puddle) is no obstacle but is still water: a light blue tint (Daniel, 2026-12-10)
+        if (f.water && !water) { g.fillStyle = "rgba(30,90,200,.28)"; path(x, y, 1); g.fill(); }
         if (water) { g.fillStyle = `rgba(30,90,200,${Math.min(0.85, 0.45 + 0.15 * (+f.water[0] || 1))})`; path(x, y, 1); g.fill(); }
         if (f.magma) { g.fillStyle = "rgba(220,60,10,.7)"; path(x, y, 1); g.fill(); }
         if (f.hazardous_liquid) { g.fillStyle = "rgba(130,40,170,.6)"; path(x, y, 1); g.fill(); }

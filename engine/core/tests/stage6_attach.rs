@@ -21,6 +21,9 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
         (Value::Object(x), Value::Object(y)) => {
             for (k, v) in x {
                 match y.get(k) {
+                    // 2026-12-10 (Daniel: "Fix the minimum ranges"): the Rust tables give the Silver Bullet and Improved Heavy
+                    // Gauss rifles a minimum range; the frozen Python answer key has none. That one field may be missing there.
+                    None if path.ends_with("/weapon_range") && k == "min" => {}
                     None => return Some(format!("{}/{}: Rust has it, Python not", path, k)),
                     Some(w) => {
                         if let Some(d) = first_diff(v, w, &format!("{}/{}", path, k)) {

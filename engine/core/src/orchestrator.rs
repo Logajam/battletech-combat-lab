@@ -1049,6 +1049,9 @@ fn phase_end(b: &mut Battle, turn: i64, stats: &mut IndexMap<String, SideStats>)
         heat::choose_heat_sink_deactivation(b, u, Some(turn + 1));
         equip::end_turn(b, u);
         crate::advanced_weapons::end_phase(b, u, turn);
+        if u == 0 {
+            crate::tac_munitions::end_phase(b, turn);
+        }
         arcs::end_turn(&mut b.units[u]);
         let nm = name(b, u);
         if stats[&nm].crippled_at.is_none() && !b.is_destroyed(u) && is_crippled(&b.units[u]) {

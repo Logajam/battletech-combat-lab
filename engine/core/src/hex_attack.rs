@@ -100,7 +100,7 @@ pub fn effect_word(b: &mut Battle, attacker: UnitId, w: ItemId, round: &HexRound
         };
     }
     if round.plan.thunder_missile() {
-        return "minefield";
+        return if round.munition == "mine_clearance" { "clears mines" } else { "minefield" };
     }
     if round.plan.kind == "saturation" {
         return "area effect";
@@ -122,11 +122,11 @@ pub fn rounds(b: &mut Battle, attacker: UnitId, w: ItemId) -> Vec<HexRound> {
                 continue;
             }
             if m == "standard" { ShotPlan::with_kind("artillery") } else { ShotPlan { guidance: crate::electronics::control_for(b, attacker, w, attacker, &m), ..ShotPlan::with_kind("artillery") } }
-        } else if m == "thunder" {
-            if b.units[attacker].items[w].rack_size.unwrap_or(0) < 10 {
+        } else if crate::tac_munitions::is_hex_missile(&m) {
+            if m == "thunder" && b.units[attacker].items[w].rack_size.unwrap_or(0) < 10 {
                 continue; // under class 10 a thunder rack lays nothing (p.193): shown as standard missiles would be pointless
             }
-            ShotPlan { guidance: crate::electronics::control_for(b, attacker, w, attacker, "thunder"), ..ShotPlan::with_kind("artillery") }
+            ShotPlan { guidance: crate::electronics::control_for(b, attacker, w, attacker, &m), ..ShotPlan::with_kind("artillery") }
         } else if fire_modes::is_mrm(b, attacker, w) && fire_modes::apollo_live(&b.units[attacker], w) {
             // APOLLO SATURATION (Core p.197): a linked MRM in saturation mode is fired at a hex, never a unit (its standard-fire mode is the
             // unit attack); an area-effect attack, so no immobile -4. Standard fire at a hex would only burn ammunition: not offered.
@@ -635,11 +635,11 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         return;
     }
     if r.plan.thunder_missile() {
-        crate::hex_munitions::land(b, attacker, w, "thunder", at);
+        crate::hex_munitions::land(b, attacker, w, &r.munition, at);
         return;
     }
     // FIRE (p.123): inferno missiles by the missile, heat-causing weapons by the heat they would put on a BattleMech
-    if fire_modes::is_inferno(&r.plan) {
+    if fire_modes::is_inferno(&r.plan) || r.munition == "incendiary" {   // incendiary missiles count as inferno ones toward a fire (stand-in: TO:AR Starting Fires table, on hold)
         let rack = b.units[attacker].items[w].rack_size.unwrap_or(1);
         let croll = b.roll_2d6();
         let n = crate::damage_resolution::cluster_hits_count(b, rack, croll).unwrap_or(rack);
