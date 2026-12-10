@@ -492,7 +492,6 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
 
 ## 3. Rules checks, and readings Daniel may overrule
 
-- **ECM vs Artemis / Narc (found 2026-12-10, P38o)**: Core p.200 spoils Artemis when the attacker or the target stands in a hostile ECM field (Narc: the pod's target), but `electronics::artemis_blocked` / `narc_blocked` only test whether the target itself carries working ECM. Build it by radius (any hostile ECM unit within 6, 3 for Nova)? Needs Daniel's yes: it changes results, so the reference list would be updated.
 
 - P21 (e). ONE SPOT A UNIT: a unit may spot only once a turn; a TAG HIT counts as its spot; a unit whose TAG MISSED may
   still spot normally (check `set_person_spot`, `choose_spots`, `tag.rs`). Also check that a C3 MASTER computer counts as
@@ -519,6 +518,14 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
   `ESCALATING_CYCLE_ON_ODD_TURNS`) joined this list when their settings were built in. Since 2026-12-03 the stubs, and every
   Gladiator / Legate / Hydra tuning knob, are hidden from the Lab (Daniel: "hide the stubs. Just include them in the 'We need
   to make this better' list"); they stay in `engine/defaults/config.json` for `btsim --set` A/Bs.
+
+- **Equipment audit, Core p.182-209 (2026-12-10, Daniel asked; the engine follows the book).** Every weapon in the Core weapons
+  table that the equipment data names matches the book's heat, damage and ranges. Gaps found: (1) **Apollo saturation (p.197)**
+  hits only the targeted unit; the book makes it a hex attack on every unit and the building in the hex, friend or foe, with no
+  immobile bonus and AMS counting all units there (`attack_resolution.rs`, `plan.kind == "saturation"`). (2) **Light AC/2 and
+  Light AC/5 (p.183)** are not in `equipment.json`, so a unit carrying one cannot load. (3) Still open from RULES_REVIEW G16/G18:
+  iNarc ECM/haywire/Nemesis pods, Arrow IV homing/inferno/smoke/thunder, Bombast charging, PPC capacitor choice, HAG flak mode.
+  Not yet checked: armour and structure types, cockpits, pods, physical weapons' special rules, MML/ATM modes.
 
 ---
 

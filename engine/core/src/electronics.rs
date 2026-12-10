@@ -158,12 +158,33 @@ pub fn as_if_jammed(mech: &Mech) -> bool {
     active_stealth(mech).iter().any(|k| *k == "stealth_armor" || *k == "void_signature") || crate::advanced_weapons::as_if_jammed(mech)
 }
 
-pub fn artemis_blocked(attacker: &Mech, target: &Mech) -> bool {
-    hostile_field(target) || as_if_jammed(attacker)
+/// Is unit `at` standing within the radius of working ECM that is hostile to unit `to` (Core p.200)? Any ECM carrier of the other team counts, so a
+/// unit next to an ECM carrier is covered too (Daniel, 2026-12-10: "The engine should always follow the book ... the guy next to the guy with ECM gets
+/// protection too"). Before this the engine only asked whether the TARGET itself carried ECM.
+pub fn in_ecm_hostile_to(b: &mut Battle, to: UnitId, at: UnitId) -> bool {
+    let Some(p) = b.units[at].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()) else { return false };
+    let team = b.units[to].team.clone();
+    for e in 0..b.units.len() {
+        if b.units[e].team == team || b.is_destroyed(e) || !hostile_field(&b.units[e]) {
+            continue;
+        }
+        let q = b.units[e].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok());
+        if q.is_some_and(|q| crate::los::hex_distance(q, p) <= field_radius(&b.units[e])) {
+            return true;
+        }
+    }
+    false
 }
 
-pub fn narc_blocked(target: &Mech) -> bool {
-    hostile_field(target)
+/// Artemis IV / V (and an ATM's built-in Artemis) are lost when the attacker or the target stands in ECM hostile to the attacker (p.200); the
+/// missiles still fly as plain ones.
+pub fn artemis_blocked(b: &mut Battle, attacker: UnitId, target: UnitId) -> bool {
+    as_if_jammed(&b.units[attacker]) || in_ecm_hostile_to(b, attacker, attacker) || in_ecm_hostile_to(b, attacker, target)
+}
+
+/// A Narc pod's homing is lost while the pod's carrier stands in ECM hostile to the pod's owner (p.200). The launcher itself is not affected.
+pub fn narc_blocked(b: &mut Battle, owner: UnitId, target: UnitId) -> bool {
+    in_ecm_hostile_to(b, owner, target)
 }
 
 fn live_pods<'a>(target: &'a Mech, owner_side: &str, effective_only: bool) -> Vec<&'a NarcPod> {
@@ -175,8 +196,8 @@ pub fn live_pod_exists(target: &Mech, owner_side: &str, effective_only: bool) ->
 }
 
 /// A working homing pod from `attacker` on `target` (p.193).
-pub fn homing_working(attacker: &Mech, target: &Mech) -> bool {
-    live_pod_exists(target, attacker.side_name.as_deref().unwrap_or(""), true) && !narc_blocked(target)
+pub fn homing_working(b: &mut Battle, attacker: UnitId, target: UnitId) -> bool {
+    live_pod_exists(&b.units[target], b.units[attacker].side_name.clone().unwrap_or_default().as_str(), true) && !narc_blocked(b, attacker, target)
 }
 
 pub fn attach_pod(target: &mut Mech, location: &str, owner_side: &str) {
@@ -230,11 +251,11 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
     // Core p.70: no Artemis FCS bonus of any kind applies to an indirect fire attack
     let indirect = b.indirect_pairs.contains(&(attacker, target));
     if is_atm(b, attacker, weapon) {
-        if !indirect && !artemis_blocked(&b.units[attacker], &b.units[target]) {
+        if !indirect && !artemis_blocked(b, attacker, target) {
             cluster = ATM_CLUSTER;
             note = "ATM Artemis".into();
         }
-    } else if munition == "narc" && homing_working(&b.units[attacker], &b.units[target]) {
+    } else if munition == "narc" && homing_working(b, attacker, target) {
         tn = NARC_TN;
         cluster = if cluster_weapon { NARC_CLUSTER } else { 0 };
         note = "Narc homing".into();
@@ -259,7 +280,7 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
         }
     } else if munition == "artemis4" || munition == "artemis5" {
         let kind: i64 = munition[munition.len() - 1..].parse().unwrap();
-        if !indirect && artemis_kind(&b.units[attacker], weapon) == Some(kind) && !artemis_blocked(&b.units[attacker], &b.units[target]) {
+        if !indirect && artemis_kind(&b.units[attacker], weapon) == Some(kind) && !artemis_blocked(b, attacker, target) {
             let (t, c) = artemis_bonus(kind);
             tn = t;
             cluster = c;
@@ -276,7 +297,7 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
 pub fn pod_value(b: &mut Battle, owner: UnitId, target: UnitId, distance: i64, pre_tn: i64, adjust: &dyn crate::fire_modes::TnAdjust) -> f64 {
     use crate::fire_modes::{Planner, ShotPlan};
     let owner_side = b.units[owner].side_name.clone().unwrap_or_default();
-    if narc_blocked(&b.units[target]) || live_pod_exists(&b.units[target], &owner_side, false) {
+    if narc_blocked(b, owner, target) || live_pod_exists(&b.units[target], &owner_side, false) {
         return 0.0;
     }
     let mut planner = Planner::new(owner, target, adjust, 0.0, Default::default(), None);
