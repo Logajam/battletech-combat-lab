@@ -1078,7 +1078,7 @@ fn resolve_pod(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Declar
     }
     let owner = b.units[attacker].side_name.clone().unwrap_or_default();
     electronics::attach_pod(&mut b.units[target], &loc, &owner);
-    let blocked = electronics::narc_blocked(&b.units[target]);
+    let blocked = electronics::narc_blocked(b, attacker, target);
     b.log(format!(
         "    {} hit: homing pod attached to {}'s {} (location roll {}); works from the next phase{}.",
         wname,
