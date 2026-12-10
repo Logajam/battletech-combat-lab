@@ -385,9 +385,9 @@
           } catch (e) { f = { bad: true }; }
         }
         FACTS.set(k, f);
-        if (++n % 10 === 0) { draw(); if (typeof refreshWlist === "function") refreshWlist(); }
+        if (++n % 10 === 0) { draw(); }
       }
-    } finally { factsBusy = false; el("cu-status").textContent = ""; draw(); if (typeof refreshWlist === "function") refreshWlist(); }
+    } finally { factsBusy = false; el("cu-status").textContent = ""; draw(); }
   }
   function draw() {
     if (S.src === "library") return;

@@ -82,37 +82,118 @@ fn unit_named(b: &Battle, team: &Option<String>, name: &str) -> Option<UnitId> {
     (0..b.units.len()).find(|&o| b.units[o].team == *team && b.units[o].side_name.as_deref() == Some(name))
 }
 
-/// The battle start: every link the rules do not allow is dropped, with the reason in the log (p.198).
-pub fn check_networks(b: &mut Battle) {
-    for u in 0..b.units.len() {
-        let name = b.units[u].side_name.clone().unwrap_or_default();
-        if let Some(parent) = b.units[u].c3_parent.clone() {
-            let why = match (kind_of(b, u), unit_named(b, &b.units[u].team.clone(), &parent)) {
-                (None, _) | (Some(Kind::C3i), _) => Some("it carries no C3 Master or Slave".to_string()),
-                (_, None) => Some(format!("there is no {} on its team", parent)),
-                (_, Some(p)) if p == u => Some("a unit cannot link to itself".to_string()),
-                (Some(k), Some(p)) => match kind_of(b, p) {
-                    Some(Kind::Master { .. }) => {
-                        let siblings: Vec<UnitId> = (0..b.units.len()).filter(|&o| b.units[o].team == b.units[u].team && b.units[o].c3_parent.as_deref() == Some(parent.as_str())).collect();
-                        let masters = siblings.iter().filter(|&&o| matches!(kind_of(b, o), Some(Kind::Master { .. }))).count();
-                        if siblings.len() > 3 {
-                            Some(format!("{} already controls three units", parent))
-                        } else if masters > 0 && masters < siblings.len() {
-                            Some(format!("{} cannot control Masters and Slaves at once", parent))
-                        } else if matches!(k, Kind::Master { .. }) && b.units[p].c3_parent.is_some() {
-                            Some("a company network has only two levels".to_string())
-                        } else {
-                            None
-                        }
-                    }
-                    _ => Some(format!("{} carries no C3 Master", parent)),
-                },
-            };
-            if let Some(why) = why {
-                b.log(format!("  [C3] {}: link to {} dropped - {} (p.198).", name, parent, why));
-                b.units[u].c3_parent = None;
+/// How many working C3 Master computers a unit carries (a company Master often carries two: one for its company, one for its own lance).
+pub fn master_computers(b: &Battle, u: UnitId) -> u32 {
+    let m = &b.units[u];
+    let dead = crate::electronics::dead(m);
+    m.items.iter().enumerate().filter(|(id, _)| !dead.contains(id)).filter(|(_, e)| {
+        let n = norm(e.canonical.as_deref().unwrap_or(&e.name));
+        !n.contains("C3I") && !n.contains("EMERGENCY") && (n.contains("C3MASTER") || n.contains("C3COMPUTER[MASTER]"))
+    }).count() as u32
+}
+
+/// THE C3 TREE RULES, on bare data (p.198-199; the Combat Lab's network editor asks the same question). `is_master[u]`: the unit
+/// acts as a Master (it carries one and has children, or no Slave); `computers[u]`: the Master computers it carries; `parent[u]`:
+/// the unit that controls it. Returns each link the rules refuse (unit, reason) and clears it from `parent`, in unit order.
+///   * a Master controls one to three Slaves OR one to three Masters, never both - unless it carries two Master computers, one
+///     for each job (the company Master that also runs its own lance: Core diagrams "MM"). Each spare computer is one more lance of
+///     its own (Daniel, 2026-12-09: a ghost lance leader for each spare Master): a unit with k computers holds up to 3(k-1) Slaves and
+///     2k+1 Masters (3-(k-1) lance Masters of the company plus 3 leaf Masters in each of its own lances);
+///   * a company has two levels, except that a lance's Slaves may ALL be replaced by Masters ("All-C3 Master Network"): such a
+///     Master is a leaf, one level below its lance Master, and has no units of its own;
+///   * a network never holds more than 12 'Mechs.
+pub fn illegal_links(is_master: &[bool], computers: &[u32], parent: &mut [Option<usize>]) -> Vec<(usize, String)> {
+    let n = parent.len();
+    let mut out = Vec::new();
+    let depth_above = |parent: &[Option<usize>], mut x: usize| {
+        let mut d = 0;
+        while let Some(p) = parent[x] {
+            d += 1;
+            x = p;
+            if d > n {
+                break;
             }
         }
+        d
+    };
+    for u in 0..n {
+        let Some(p) = parent[u] else { continue };
+        let kids: Vec<usize> = (0..n).filter(|&o| parent[o] == Some(p)).collect();
+        let rank = kids.iter().position(|&o| o == u).unwrap_or(0);
+        let masters_before = kids[..rank].iter().filter(|&&o| is_master[o]).count();
+        let slaves_before = rank - masters_before;
+        let mixed = kids[..rank].iter().any(|&o| is_master[o] != is_master[u]);
+        let has_kids = (0..n).any(|o| parent[o] == Some(u));
+        let why = if p == u {
+            Some("a unit cannot link to itself".to_string())
+        } else if !is_master[p] {
+            Some("it carries no C3 Master".to_string())
+        } else if computers[p] >= 2 && (if is_master[u] { masters_before >= 2 * computers[p] as usize + 1 } else { slaves_before >= 3 * (computers[p] as usize - 1) }) || computers[p] < 2 && rank >= 3 {
+            Some("it already controls three units".to_string())
+        } else if computers[p] < 2 && mixed {
+            Some("a Master cannot control Masters and Slaves at once".to_string())
+        } else if is_master[u] && depth_above(parent, p) >= 1 && (has_kids || depth_above(parent, p) >= 2) {
+            Some("a company network has only two levels (a lance may be all Masters, but those have no units of their own)".to_string())
+        } else {
+            // the whole tree, counting this unit once
+            let mut top = p;
+            while let Some(q) = parent[top] {
+                top = q;
+                if top == u {
+                    break;
+                }
+            }
+            let mut seen = vec![top];
+            let mut i = 0;
+            while i < seen.len() {
+                for o in 0..n {
+                    if parent[o] == Some(seen[i]) && o <= u && !seen.contains(&o) {
+                        seen.push(o);
+                    }
+                }
+                i += 1;
+            }
+            if top == u { Some("a link loop".to_string()) } else if seen.len() > 12 { Some("a C3 network holds at most 12 'Mechs".to_string()) } else { None }
+        };
+        if let Some(w) = why {
+            parent[u] = None;
+            out.push((u, w));
+        }
+    }
+    out
+}
+
+/// The battle start: every link the rules do not allow is dropped, with the reason in the log (p.198).
+pub fn check_networks(b: &mut Battle) {
+    let n = b.units.len();
+    // a link must name a unit of its own team that can hold it; the tree rules then run on the resolved links
+    let mut parent: Vec<Option<usize>> = vec![None; n];
+    for u in 0..n {
+        let name = b.units[u].side_name.clone().unwrap_or_default();
+        let Some(pname) = b.units[u].c3_parent.clone() else { continue };
+        let why = match (kind_of(b, u), unit_named(b, &b.units[u].team.clone(), &pname)) {
+            (None, _) | (Some(Kind::C3i), _) => Some("it carries no C3 Master or Slave".to_string()),
+            (_, None) => Some(format!("there is no {} on its team", pname)),
+            (_, Some(p)) => {
+                parent[u] = Some(p);
+                None
+            }
+        };
+        if let Some(why) = why {
+            b.log(format!("  [C3] {}: link to {} dropped - {} (p.198).", name, pname, why));
+            b.units[u].c3_parent = None;
+        }
+    }
+    let is_master: Vec<bool> = (0..n).map(|u| matches!(kind_of(b, u), Some(Kind::Master { .. }))).collect();
+    let computers: Vec<u32> = (0..n).map(|u| master_computers(b, u)).collect();
+    for (u, why) in illegal_links(&is_master, &computers, &mut parent) {
+        let name = b.units[u].side_name.clone().unwrap_or_default();
+        let pname = b.units[u].c3_parent.clone().unwrap_or_default();
+        b.log(format!("  [C3] {}: link to {} dropped - {} (p.198).", name, pname, why));
+        b.units[u].c3_parent = None;
+    }
+    for u in 0..n {
+        let name = b.units[u].side_name.clone().unwrap_or_default();
         if b.units[u].c3_net.is_some() && !matches!(kind_of(b, u), Some(Kind::C3i) | Some(Kind::Nova)) {
             b.log(format!("  [C3] {}: C3i network dropped - it carries no C3i computer or Nova CEWS (p.199).", name));
             b.units[u].c3_net = None;
@@ -173,6 +254,30 @@ pub fn configured_network(b: &Battle, u: UnitId) -> Vec<UnitId> {
 /// The battle-value increase of `u`'s network (p.220): +10% for two units, +5% for each more, at most +40%; +5% more
 /// for a Boosted member. 0 for a unit in no network.
 pub fn bv_increase(b: &Battle, u: UnitId) -> f64 {
+    nova_bv_increase(b, u).max(network_bv_increase(b, u))
+}
+
+/// NOVA CEWS BATTLE VALUE (Daniel, 2026-12-09): a unit carrying a Nova gets +5% for each Nova unit on its team, at most +35%, and
+/// needs no network for it (unlike every other C3). Counts the unit itself; two or more are needed. Where it also sits in a C3 network, the larger bonus
+/// applies (an assumption: Daniel has not said whether they add).
+pub fn nova_bv_increase(b: &Battle, u: UnitId) -> f64 {
+    let has = |o: UnitId| b.units[o].items.iter().any(crate::equipment_systems::is_nova);
+    if !has(u) {
+        return 0.0;
+    }
+    let novas = (0..b.units.len()).filter(|&o| b.units[o].team == b.units[u].team && has(o)).count();
+    nova_bv_pct(novas)
+}
+
+/// +5% for each Nova unit on the team, at most +35%; a lone Nova earns nothing (Daniel, 2026-12-09: "Need 2+").
+pub fn nova_bv_pct(novas: usize) -> f64 {
+    if novas < 2 {
+        return 0.0;
+    }
+    (0.05 * novas as f64).min(0.35)
+}
+
+fn network_bv_increase(b: &Battle, u: UnitId) -> f64 {
     let n = configured_network(b, u).len();
     if n < 2 {
         return 0.0;
@@ -264,7 +369,8 @@ fn degraded(b: &mut Battle, u: UnitId) -> bool {
     if in_hostile_ecm(b, u, boosted) {
         return true;
     }
-    if matches!(kind_of(b, u), Some(Kind::Slave { .. })) {
+    // a Slave, or a Master controlled by a company Master (only those directly connected to it, p.199)
+    if matches!(kind_of(b, u), Some(Kind::Slave { .. }) | Some(Kind::Master { .. })) {
         let team = b.units[u].team.clone();
         if let Some(m) = b.units[u].c3_parent.as_deref().and_then(|p| unit_named(b, &team, p)) {
             let mb = matches!(kind_of(b, m), Some(Kind::Master { boosted: true }));

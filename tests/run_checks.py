@@ -70,11 +70,11 @@ def run_test_file(path, args=()):
 # the integration tests of btsim_core that the `cargo test` check runs (not `--tests`: ammo_options.rs does not compile any more, see the backlog).
 # `--profile checks` (engine/Cargo.toml): release code without fat LTO, so the 14 test programs do not each spend a minute linking.
 CARGO_TEST_ARGS = ["cargo", "test", "--profile", "checks", "-q", "-p", "btsim_core", "--lib", "--test", "cl1_setup", "--test", "stage6_attach", "--test", "cl2_history",
-                   "--test", "bv_skills", "--test", "charge_targets", "--test", "zone_entry", "--test", "human_bots", "--test", "play_session", "--test", "seat_link", "--test", "jump_entry", "--test", "step_walk", "--test", "drawn_route", "--test", "bttt", "--test", "hex_attack", "--test", "homing_hex", "--test", "keepers", "--test", "c3_master_tag"]
+                   "--test", "bv_skills", "--test", "charge_targets", "--test", "zone_entry", "--test", "human_bots", "--test", "play_session", "--test", "seat_link", "--test", "jump_entry", "--test", "step_walk", "--test", "drawn_route", "--test", "bttt", "--test", "hex_attack", "--test", "homing_hex", "--test", "keepers", "--test", "c3_master_tag", "--test", "c3_rules", "--test", "c3_nova_bv"]
 
 # the website checks, the longest first so the long ones start at once (D8, 2026-12-03: their seconds on a quiet machine: online ~385, play ~330,
 # ui ~135, lab ~55, tabletop ~30, the other five ~15 each). Each has its own server on its own port; web_lab/ is made fresh BEFORE they start (build_everything).
-WEB_CHECKS = (("check_web_online.py", []), ("check_web_play.py", []), ("check_web_ui.py", []), ("check_web_lab.py", ["--battles", "4"]), ("check_web_tabletop.py", []), ("check_web_custom.py", []), ("check_web_boost.py", []), ("check_web_fireui.py", []), ("check_web_view.py", []), ("check_web_hexfire.py", []), ("check_web_spot.py", []), ("check_web_fireorder.py", []), ("check_web_replayfx.py", []))
+WEB_CHECKS = (("check_web_online.py", []), ("check_web_play.py", []), ("check_web_ui.py", []), ("check_web_lab.py", ["--battles", "4"]), ("check_web_tabletop.py", []), ("check_web_custom.py", []), ("check_web_boost.py", []), ("check_web_fireui.py", []), ("check_web_view.py", []), ("check_web_hexfire.py", []), ("check_web_spot.py", []), ("check_web_fireorder.py", []), ("check_web_replayfx.py", []), ("check_web_c3.py", []))
 WEB_WORKERS = 3   # browser checks at once (the machine has 4 cores)
 
 
@@ -175,7 +175,7 @@ def kind_of(path):
             or name.startswith(("INTEGRATION__token", "INTEGRATION__shell", "INTEGRATION__structure_table")) or name == "test_lowpoly_ref.py":
         return "art"
     if path.startswith(("engine/lab/web/", "engine/wasm/web/")) or path in (
-            "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_fireui.py", "tests/check_web_view.py", "tools/web_wiring.py", "tests/check_web_hexfire.py", "tests/check_web_spot.py", "tests/check_web_fireorder.py", "tests/check_web_replayfx.py", "tests/check_web_tabletop.py", "tests/check_web_online.py"):
+            "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_fireui.py", "tests/check_web_view.py", "tools/web_wiring.py", "tests/check_web_hexfire.py", "tests/check_web_spot.py", "tests/check_web_fireorder.py", "tests/check_web_replayfx.py", "tests/check_web_tabletop.py", "tests/check_web_online.py", "tests/check_web_c3.py"):
         return "pages"
     return "engine"
 
@@ -241,7 +241,7 @@ def main(argv):
         heavy.append(("rust       check_events.py",
                       run_test_file, (os.path.join(REPO_ROOT, "tests", "check_events.py"),)))
         # CL1 settings, stage-6 attach, CL2 histories, BV skills, charge targets, walk-on zones
-        heavy.append(("rust       cargo test cl1_setup + stage6_attach + cl2_history + bv_skills + charge_targets + zone_entry + human_bots + play_session + seat_link + jump_entry + step_walk + drawn_route + bttt + hex_attack + homing_hex + keepers + c3_master_tag + core unit tests",
+        heavy.append(("rust       cargo test cl1_setup + stage6_attach + cl2_history + bv_skills + charge_targets + zone_entry + human_bots + play_session + seat_link + jump_entry + step_walk + drawn_route + bttt + hex_attack + homing_hex + keepers + c3_master_tag + c3_rules + c3_nova_bv + core unit tests",
                       run_command, (CARGO_TEST_ARGS, os.path.join(REPO_ROOT, "engine"))))
     if want & {"engine", "pages"} and has_cargo:
         # Combat Lab CL3: the Lab server, driven by a script, gives btsim's battles for the same setup and seed
@@ -256,7 +256,7 @@ def main(argv):
         heavy.append(("rust       check_play.py",
                       run_test_file, (os.path.join(REPO_ROOT, "tests", "check_play.py"), [])))
         # Combat Lab in the browser: the website clicked through, and the browser v the desktop
-        web.append(("web        check_web_ui.py + check_web_lab.py --battles 4 + check_web_play.py + check_web_tabletop.py + check_web_online.py + check_web_custom.py + check_web_boost.py + check_web_fireui.py + check_web_view.py + check_web_hexfire.py + check_web_spot.py + check_web_fireorder.py + check_web_replayfx.py", run_web_checks, ()))
+        web.append(("web        check_web_ui.py + check_web_lab.py --battles 4 + check_web_play.py + check_web_tabletop.py + check_web_online.py + check_web_custom.py + check_web_boost.py + check_web_fireui.py + check_web_view.py + check_web_hexfire.py + check_web_spot.py + check_web_fireorder.py + check_web_replayfx.py + check_web_c3.py", run_web_checks, ()))
     # THE KEEPERS GUARD (Daniel, 2026-12-08: features kept disappearing): on EVERY change, docs included, about a second. It checks that every
     # keeper's test exists, is run by this suite and is unchanged since Daniel's stamp, and that no replaced method has come back
     # (INTEGRATION__KEEPERS.md, tests/check_keepers.py). The keeper tests themselves run with the cargo tests and the website checks.

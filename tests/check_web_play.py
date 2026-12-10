@@ -212,7 +212,7 @@ const POLICY = (r) => {
       out.pop = await page.evaluate(() => { const r = document.getElementById('report'), b = document.querySelector('.commit'); const bb = b.getBoundingClientRect(); const top = document.elementFromPoint(bb.x + bb.width / 2, bb.y + bb.height / 2); const cl = document.getElementById('rep-btn'), cr = cl.getBoundingClientRect(), ct = document.elementFromPoint(cr.x + cr.width / 2, cr.y + cr.height / 2), rr = r.getBoundingClientRect(), ab = document.getElementById('afloat').getBoundingClientRect(); return { closeBtn: cl.textContent.trim() === 'Close' && cl.dataset.act === 'report-close' && (ct === cl || cl.contains(ct)), coversBar: rr.top <= ab.top && rr.bottom >= ab.bottom - 1, title: document.getElementById('rtitle').textContent, onTop: !!top && r.contains(top), shots: r.querySelectorAll('.rs').length, heads: r.querySelectorAll('.rh').length, fmt: !/\[Ranged\]/.test(r.innerText) }; });
     }
     if (await page.evaluate(() => document.getElementById('report').style.display === 'block')) await page.locator('[data-act="report-close"]').first().click();
-    if (st.kind === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForTimeout(100); await page.locator('[data-arrow="S"]').first().dispatchEvent('click').catch(() => {}); await page.waitForTimeout(100); await hold(); }   // facing the enemy (south): a weapon with no arc on the target is not offered
+    if (st.kind === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForSelector('[data-arrow="S"]', { timeout: 5000 }).catch(() => {}); await page.locator('[data-arrow="S"]').first().dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250); await hold(); }   // facing the enemy (south): a weapon with no arc on the target is not offered
     else if (st.kind === 'stand_up') {
       // standing is planned with the move (bug A2; Section 14 G2): Stand up beside the MP display, nothing is rolled until Commit is held
       await page.waitForFunction(() => !!window.__bm.mv, null, { timeout: 20000 }).catch(() => {});
@@ -283,7 +283,7 @@ const POLICY = (r) => {
         // a long press on a to-hit number opens the inspector with its line items, on top of everything
         await pressAt('#ring .wb .tn', 700); await page.waitForTimeout(250);
         const card = await page.evaluate(() => { const c = document.getElementById('insp'); const r = c.getBoundingClientRect(); const top = document.elementFromPoint(r.x + 30, r.y + r.height / 2); return { shown: c.classList.contains('open'), rows: c.querySelectorAll('.ib tr').length, total: !!c.querySelector('.ib tr.tot'), onTop: !!top && c.contains(top), tab: (c.querySelector('.it button.on') || {}).textContent }; });
-        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape'); await page.waitForFunction(() => { const i = document.getElementById('insp'); return !i || !i.classList.contains('open'); }, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(300);   // the inspector is really closed before the next tap (a slow page swallowed the tap)
         // two targets: a weapon at this one, then another weapon at the next
         await tapAt('#ring .wb.rdy'); await page.waitForTimeout(200);
         await tapAt('[data-act="step"][data-team="f"][data-d="1"]'); await page.waitForTimeout(300);
@@ -296,11 +296,11 @@ const POLICY = (r) => {
         const sumPage = await page.evaluate(() => ({ tab: (document.querySelector('#insp .it button.on') || {}).textContent, weapons: document.querySelectorAll('#insp .ib .p38w.ro .w').length }));
         await page.evaluate(() => document.querySelector('#insp .it button[data-tab="Armor"]').click()); await page.waitForTimeout(150);
         const unitPage = await page.evaluate((sp) => ({ tab: sp.tab, weapons: sp.weapons, pips: document.querySelectorAll('#insp .ib .p38arm svg .p38a, #insp .ib .p38arm svg .p38s, #insp .ib .p38arm svg .p38lost').length, rear: document.querySelectorAll('#insp .ib .p38arm svg .p38r').length }), sumPage);
-        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape'); await page.waitForFunction(() => { const i = document.getElementById('insp'); return !i || !i.classList.contains('open'); }, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(300);   // the inspector is really closed before the next tap (a slow page swallowed the tap)
         // a wing opens from its tab and remembers its page
         await tapAt('.edge.R'); await page.waitForTimeout(250);
         const wing = await page.evaluate(() => ({ open: document.getElementById('wingR').classList.contains('open'), tab: (document.querySelector('#wingR .wh button.on') || {}).textContent, body: document.querySelector('#wingR .wbody').innerText.length }));
-        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape'); await page.waitForFunction(() => { const i = document.getElementById('insp'); return !i || !i.classList.contains('open'); }, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(300);   // the inspector is really closed before the next tap (a slow page swallowed the tap)
         out.panel = { rear: unitPage.rear, report: await page.evaluate(() => !!document.querySelector('#rep-btn') && !!document.querySelector('#pnE [data-act="rec"]') && !!document.querySelector('#pnE [data-act="menu"]')), line: await page.evaluate(() => document.querySelectorAll('#map line').length), rows: base.rows, assigned: plan.lit, weapons: unitPage.weapons, pips: unitPage.pips, unitTab: unitPage.tab, wing };
         out.target = { ...base, card, plan };
       }

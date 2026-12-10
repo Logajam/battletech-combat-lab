@@ -230,6 +230,7 @@ function teamPanel(t, ti) {
     t.units.splice(gone, 1);
     // C3 links point at units by their place in the team: a link to the removed unit goes, later places move up one
     t.units.forEach((x) => { if (x.c3 && x.c3.parent_ui != null) { if (x.c3.parent_ui === gone) delete x.c3; else if (x.c3.parent_ui > gone) x.c3.parent_ui--; } });
+    if (t.c3nets) { c3eUnitRemoved(t, gone); c3eSync(t); }   // the network editor's layout follows (lab_options.js)
     redraw();
   }));
   t.units.forEach((u, ui) => {
@@ -368,7 +369,7 @@ function weaponLabel(id) {
   if (/^CL/.test(s)) { clan = true; s = s.slice(2); } else if (/^IS/.test(s)) s = s.slice(2);
   s = s.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2");
   s = s.replace(/^Arrow IV System$/, "Arrow IV");   // the unit files spell it "ISArrowIVSystem" in some and "Arrow IV" in others: one name (Daniel, 2026-12-07)
-  s = s.replace(/\bC 3/g, "C3");      // "C3", "C3i" and "C3 Master" have no space (Daniel, 2026-12-09)
+  s = s.replace(/\bC 3/g, "C3").replace(/(\d)([A-Z][a-z])/g, "$1 $2");      // "C3", "C3i" and "C3 Master" have no space (Daniel, 2026-12-09)
   return clan ? `${s} (Clan)` : s;
 }
 // a name as it is compared: capitals, spaces and hyphens do not matter, so "C 3", "c3" and "C3" all find the C3 items
@@ -389,13 +390,34 @@ const selectHtml = (id, values, label, current) => `<label for="${id}">${label} 
 const checksHtml = (name, values, picked) => `<div class="checks">${values.map((v) => `<label class="row"><input type="checkbox" data-set="${name}" value="${esc(v)}" ${picked.includes(String(v)) ? "checked" : ""}> ${esc(v)}</label>`).join("")}</div>`;
 
 // the suggestion list: every item the Library and the linked accounts' units carry, each ONCE (items that differ only in capitals, spaces
-// or hyphens are one entry; the list's own spelling wins)
-function wlistHtml() {
+// or hyphens are one entry; the list's own spelling wins). It is shown in the page's OWN drop-down (`showWeaponDrop`), not the browser's
+// <datalist>: a datalist hands the field to the browser's and keyboard's suggestion and autofill systems (Daniel, 2026-12-09: "I am
+// uncomfortable even being near saved personal information")
+function wlistLabels() {
   const seen = new Map();
   for (const id of [...(lab.weaponNames || []), ...(window.CU && CU.weaponNames ? CU.weaponNames() : [])]) { const l = weaponLabel(id); if (!seen.has(nameKey(l))) seen.set(nameKey(l), l); }
-  return [...seen.values()].sort((a, b) => a.localeCompare(b)).map((l) => `<option value="${esc(l)}">`).join("");
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
 }
-function refreshWlist() { const d = $("adv-wlist"); if (d) d.innerHTML = wlistHtml(); }
+
+// The page's OWN drop-down under a text field (Daniel, 2026-12-09: "a filtering drop down menu like MekBay does"; "I am uncomfortable even being near saved
+// personal information"): `items()` gives [[value, note]]; those containing what is typed (spaces, hyphens and capitals ignored) are listed under the
+// field, tapped to choose. Not a <datalist>: that hands the field to the browser's and the keyboard's suggestion and autofill systems.
+function attachDrop(input, items) {
+  const drop = document.createElement("div");
+  drop.className = "wdrop"; drop.hidden = true;
+  input.insertAdjacentElement("afterend", drop);
+  input.setAttribute("role", "combobox"); input.setAttribute("aria-expanded", "false"); input.setAttribute("autocomplete", "off");
+  const hide = () => { drop.hidden = true; input.setAttribute("aria-expanded", "false"); };
+  const show = () => {
+    const k = nameKey(input.value), hits = items().filter(([v]) => !k || nameKey(v).includes(k)).slice(0, 80);
+    drop.innerHTML = hits.map(([v, note]) => `<div class="wopt" data-v="${esc(v)}">${esc(v)}${note ? ` <span class="wnote">${esc(note)}</span>` : ""}</div>`).join("") || `<div class="wnone">Nothing of that name</div>`;
+    drop.hidden = false; input.setAttribute("aria-expanded", "true");
+  };
+  input.addEventListener("focus", show); input.addEventListener("input", show); input.addEventListener("blur", () => setTimeout(hide, 150));
+  input.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
+  // pointerdown, with the default prevented, so the field keeps its focus and the tap is not lost to the blur
+  drop.addEventListener("pointerdown", (e) => { const o = e.target.closest(".wopt"); if (!o) return; e.preventDefault(); input.value = o.dataset.v; input.dispatchEvent(new Event("input", { bubbles: true })); hide(); });
+}
 
 function buildAdvanced() {
   const grid = RANGES.map(([label, k]) => `<label>${label} <span class="pair"><input type="number" data-range="${k}" data-end="0" placeholder="min" value="${adv.ranges[k]?.[0] ?? ""}"><input type="number" data-range="${k}" data-end="1" placeholder="max" value="${adv.ranges[k]?.[1] ?? ""}"></span></label>`).join("");
@@ -416,7 +438,7 @@ function buildAdvanced() {
     </fieldset>
     <fieldset><legend>Weapons and equipment (all must be carried)</legend><div id="adv-weapons"></div>
       <button class="btn small" id="adv-add-weapon">Add a weapon</button>
-      <datalist id="adv-wlist">${wlistHtml()}</datalist></fieldset>
+      </fieldset>
     <fieldset><legend>Who fielded it (MegaMek's availability data)</legend><div class="adv-grid">
       <label for="adv-faction">Faction <select id="adv-faction"><option value="">Any</option>${factions.map((f) => `<option value="${esc(f.key)}"${f.key === adv.faction ? " selected" : ""}>${esc(f.name)}</option>`).join("")}</select></label>
       <label for="adv-fyear">In the year <input type="number" id="adv-fyear" min="2398" max="3200" value="${esc(adv.fyear)}" placeholder="any year"></label></div>
@@ -447,9 +469,10 @@ function buildAdvanced() {
 
 function drawAdvWeapons() {
   const box = $("adv-weapons");
-  box.innerHTML = adv.weapons.map((w, i) => `<div class="wrow"><input type="text" list="adv-wlist" data-w="${i}" value="${esc(w.name)}" placeholder="weapon name, e.g. ER Large Laser" aria-label="Weapon"><span class="note">at least</span><input type="number" min="1" data-wn="${i}" value="${w.min}" aria-label="Count"><button class="btn small" data-wd="${i}" title="Remove">&times;</button></div>`).join("");
+  box.innerHTML = adv.weapons.map((w, i) => `<div class="wrow"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-w="${i}" value="${esc(w.name)}" placeholder="weapon name, e.g. ER Large Laser" aria-label="Weapon"><span class="note">at least</span><input type="number" min="1" data-wn="${i}" value="${w.min}" aria-label="Count"><button class="btn small" data-wd="${i}" title="Remove">&times;</button></div>`).join("");
   // "input" for typing, "change" too: some phones fire only that one when a name is picked from the list
   box.querySelectorAll("[data-w]").forEach((i) => ["input", "change"].forEach((ev) => i.addEventListener(ev, () => { adv.weapons[+i.dataset.w].name = i.value; store(ADV_KEY, adv); advCount(); drawBrowser(); })));
+  box.querySelectorAll("[data-w]").forEach((i) => attachDrop(i, () => wlistLabels().map((l) => [l, ""])));
   box.querySelectorAll("[data-wn]").forEach((i) => i.addEventListener("input", () => { adv.weapons[+i.dataset.wn].min = Math.max(1, +i.value || 1); store(ADV_KEY, adv); drawBrowser(); }));
   box.querySelectorAll("[data-wd]").forEach((b) => b.addEventListener("click", () => { adv.weapons.splice(+b.dataset.wd, 1); drawAdvWeapons(); store(ADV_KEY, adv); advCount(); drawBrowser(); }));
 }

@@ -106,7 +106,8 @@ const { chromium } = require('playwright');
     // ADVANCED SEARCH, weapons (Daniel, 2026-12-07): one "Arrow IV" in the list (the unit files also spell it "Arrow IV System"), no weapon twice, and
     // a searched weapon narrows the list (typed, or picked from the list, which some phones report as "change")
     await p.evaluate(() => openPicker(0)); await p.fill("#ub-name", ""); await p.click("#ub-adv-btn"); await p.click("#adv-add-weapon");
-    const wopts = await p.evaluate(() => [...document.querySelectorAll("#adv-wlist option")].map((o) => o.value));
+    // the page's own drop-down list (Daniel, 2026-12-09: no <datalist>, which hands the field to the keyboard's autofill): its names are wlistLabels()
+    const wopts = await p.evaluate(() => wlistLabels());
     check("the weapon list names no weapon twice and has one Arrow IV", new Set(wopts).size === wopts.length && wopts.filter((v) => /^arrow iv/i.test(v) && !/clan|\(/i.test(v)).length === 1, wopts.filter((v) => /^arrow iv/i.test(v)).join(" / "));
     const all = await p.evaluate(() => document.getElementById("ub-count").textContent);
     await p.fill('[data-w="0"]', "Arrow IV");

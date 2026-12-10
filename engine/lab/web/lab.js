@@ -55,9 +55,12 @@ function c3Members(t, ui) {
 }
 // +10% for two, +5% for each more, at most +40%; +5% for a Boosted member (p.220); the engine works it out the same way
 function c3Increase(t, ui) {
+  // a Nova unit earns +5% for each Nova unit on its team, at most +35%, two or more needed, linked or not (Daniel, 2026-12-09; c3.rs nova_bv_increase)
+  const u = t.units[ui], novas = t.units.filter((x) => x.c3info && x.c3info.nova).length;
+  const nova = u.c3info && u.c3info.nova && novas >= 2 ? Math.min(0.35, 0.05 * novas) : 0;
   const n = c3Members(t, ui).length;
-  if (n < 2) return 0;
-  return Math.min(0.4, 0.1 + 0.05 * (n - 2)) + (t.units[ui].c3info && t.units[ui].c3info.boosted ? 0.05 : 0);
+  if (n < 2) return nova;
+  return Math.max(nova, Math.min(0.4, 0.1 + 0.05 * (n - 2)) + (u.c3info && u.c3info.boosted ? 0.05 : 0));
 }
 // the side name the engine gives a unit (setup.rs roster): the team's name, numbered when it has several
 const sideName = (t, ui) => (t.units.length > 1 ? `${t.name} ${ui + 1}` : t.name);
