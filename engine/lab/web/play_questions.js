@@ -478,8 +478,9 @@ async function pickDest(h) {
   if (standing() && !S.standOn) { S.standOn = true; toast(`Stand up added: a Piloting roll of ${S.req.tn}+ first`); }
   S.reachIdx = S.reachIdx || reachIndex(S.mv);
   const idx = usesWay() ? S.wrIdx : S.reachIdx, os = idx && idx[h]; if (!os) return;
-  const canWay = S.mv.standup_mp == null && !S.mv.entry && os.some((o) => o.mode !== "Jump");
-  if (!usesWay() && !canWay) {   // a jump, a stand-up move or an entry: the destination alone
+  // a unit walking on from its edge draws a route like any other move (Daniel, 2026-12-10: walking on is the default); the engine finds the edge hex
+  const canWay = S.mv.standup_mp == null && os.some((o) => o.mode !== "Jump");
+  if (!usesWay() && !canWay) {   // a jump or a stand-up move: the destination alone
     const cheapest = os.reduce((a, b) => (a.mp <= b.mp ? a : b));
     S.dest = h; S.mode = cheapest.mode; S.attackSel = null;
     const same = os.filter((o) => o.mode === S.mode), cur = unit(S.mv.unit);

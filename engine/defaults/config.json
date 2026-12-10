@@ -39,7 +39,7 @@
  "LEGATE_SPLIT_THIS_TURN": true,
  "DEPLOYMENT": "home_edge",
  "HOME_EDGE_CHOICE": "random",
- "DEPLOYMENT_PLACED": true,
+ "DEPLOYMENT_PLACED": false,
  "DEPLOYMENT_DEPTH": 0,
  "DEPLOYMENT_STUCK_DEPTH": 3,
  "MECH_RED_MTF": "Kontio.mtf",

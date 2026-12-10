@@ -52,33 +52,33 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
   - special-cased: play.js:127, play.js:129, play.js:139
   - rust: core/src/play_session.rs:129, core/src/play_session.rs:462, core/src/seat_link.rs:100, lab/src/main.rs:415, wasm/src/lib.rs:303
 - `los_from`
-  - sent: play_questions.js:954
+  - sent: play_questions.js:955
   - special-cased: play.js:127
   - rust: core/src/play_session.rs:129, core/src/play_session.rs:773, core/src/seat_link.rs:100
 - `path`
-  - sent: play_questions.js:510, play_questions.js:511
+  - sent: play_questions.js:511, play_questions.js:512
   - special-cased: -
-  - rust: core/src/play_session.rs:1807
+  - rust: core/src/play_session.rs:1831
 - `phys_look`
   - sent: play_panels.js:820
   - special-cased: play.js:127
   - rust: core/src/play_session.rs:129, core/src/play_session.rs:799, core/src/seat_link.rs:100
 - `preview`
-  - sent: play_questions.js:724
+  - sent: play_questions.js:725
   - special-cased: -
-  - rust: core/src/play_session.rs:1176
+  - rust: core/src/play_session.rs:1197
 - `reach`
   - sent: play_questions.js:259, play_questions.js:431
   - special-cased: -
   - rust: -
 - `set`
-  - sent: play_questions.js:1086, play_questions.js:1093
+  - sent: play_questions.js:1087, play_questions.js:1094
   - special-cased: -
-  - rust: core/src/play_session.rs:1178
+  - rust: core/src/play_session.rs:1199
 - `spot`
   - sent: play_questions.js:352
   - special-cased: -
-  - rust: core/src/play_session.rs:1191
+  - rust: core/src/play_session.rs:1212
 - `switches`
   - sent: play_controls.js:43
   - special-cased: -
@@ -112,7 +112,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `dice`: handler play_controls.js:199; sent -
 - `edge`: handler play_controls.js:141; sent play.html:461, play.html:462
 - `eject-go`: handler play_controls.js:165; sent play_controls.js:297
-- `end-go`: handler play_controls.js:166; sent play_questions.js:1117
+- `end-go`: handler play_controls.js:166; sent play_questions.js:1118
 - `flush`: handler play_controls.js:178; sent play_panels.js:77
 - `fwd-child`: handler play_controls.js:102; sent -
 - `fx`: handler play_controls.js:196; sent -
@@ -170,10 +170,10 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `sw-cap`: handler play_controls.js:191; sent play_controls.js:22
 - `sw-cool`: handler play_controls.js:179; sent -
 - `sw-pod`  **NO HANDLER**: handler -; sent play_controls.js:29
-- `sw-power`: handler play_controls.js:187; sent play_questions.js:1123, play_questions.js:1125
+- `sw-power`: handler play_controls.js:187; sent play_questions.js:1124, play_questions.js:1126
 - `sw-rad`: handler play_controls.js:180; sent play_controls.js:35
 - `sw-sinks`: handler play_controls.js:192; sent play_controls.js:13
-- `sw-unjam`  **NO HANDLER**: handler -; sent play_controls.js:83, play_questions.js:1109
+- `sw-unjam`  **NO HANDLER**: handler -; sent play_controls.js:83, play_questions.js:1110
 - `sw-unjam1`: handler play_controls.js:189; sent play_controls.js:21
 - `t3`: handler play_controls.js:205; sent play_panels.js:936
 - `tag`: handler play_controls.js:164; sent -
@@ -228,8 +228,8 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 
 - `O.look`: play_controls.js:194, play_panels.js:885, play_panels.js:934, play_report.js:211
 - `O.cvd`: play.js:27, play.js:28, play.js:29, play.js:30, play_controls.js:195, play_map.js:143, play_panels.js:886, play_panels.js:935 (+3)
-- `O.rings`: play_controls.js:203, play_panels.js:886, play_panels.js:935, play_questions.js:916
-- `O.los`: play_controls.js:202, play_panels.js:886, play_panels.js:935, play_questions.js:942
+- `O.rings`: play_controls.js:203, play_panels.js:886, play_panels.js:935, play_questions.js:917
+- `O.los`: play_controls.js:202, play_panels.js:886, play_panels.js:935, play_questions.js:943
 - `O.dbg`: play_controls.js:200, play_panels.js:193, play_panels.js:886, play_panels.js:935
 - `O.ids`: play_controls.js:201, play_panels.js:205, play_panels.js:886, play_panels.js:935
 - `O.labels`: play_controls.js:204, play_map.js:37, play_panels.js:886, play_panels.js:935, play_questions.js:34

@@ -33,7 +33,7 @@ import tempfile
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tests"))   # parked 2026-12-10: check_rust_reference lives in tests/
 import check_rust_reference as ref  # noqa: E402  (the scenarios zip, the Hydra variants, the build)
 
 

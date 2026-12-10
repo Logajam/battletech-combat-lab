@@ -271,6 +271,7 @@ def main(argv):
             return 0
         wire_result = None
         if with_parity:
+            sys.path.insert(0, os.path.join(REPO_ROOT, "parked", "megamek_bridge", "tests"))   # the bridge is parked (2026-12-10)
             import check_bridge_parity   # noqa: E402 (its wire test: one recording through a real `btsim decide`)
             wire_result = check_bridge_parity.wire(tmp, "hy_2v2_grass")
     failed, capped = 0, 0

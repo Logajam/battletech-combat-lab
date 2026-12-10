@@ -796,7 +796,12 @@ fn move_route(b: &Battle, mover: UnitId, pick: Option<&Pick>, standup_mp: Option
         let uw = crate::drawn_route::UnitWalk::of(b, mover)?;
         crate::step_walk::route_text(&crate::drawn_route::path_of_steps(b, &uw, steps)?, uw.start.2)
     } else if entry_edge.is_some() {
-        crate::step_walk::route_text(&path_to(b, mover, p, standup_mp, entry_edge)?, 0)
+        // a route the person drew onto the board is walked as drawn; any other entry takes the search's best route
+        let path = match (&p.entry, &p.route) {
+            (Some(_), Some(_)) => crate::drawn_route::route_path(b, mover, p)?,
+            _ => path_to(b, mover, p, standup_mp, entry_edge)?,
+        };
+        crate::step_walk::route_text(&path, 0)
     } else {
         let (start_facing, path) = path_to_with_start(b, mover, p, standup_mp)?;
         crate::step_walk::route_text(&path, start_facing)
@@ -857,6 +862,7 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
     // a route drawn by a person is walked exactly as drawn (drawn_route.rs); any other pick takes the search's best route to its end state
     let found = match (&pick.route, standup_mp, entry_edge) {
         (Some(steps), None, None) => crate::drawn_route::UnitWalk::of(b, mover).and_then(|uw| crate::drawn_route::path_of_steps(b, &uw, steps)),
+        (Some(_), None, Some(_)) if pick.entry.is_some() => crate::drawn_route::route_path(b, mover, pick),
         _ => path_to(b, mover, pick, standup_mp, entry_edge),
     };
     let Some(path) = found else {
@@ -1305,9 +1311,16 @@ fn deploy_zones(b: &mut Battle, deploy: DeployHook) {
                 boxes[i] = v.as_bool().unwrap_or(false);
             }
         }
-        let walk_on = z["walk_on"].as_bool().unwrap_or(true);
+        // Daniel, 2026-12-10: walking on (Core p.37) is the default and the zone only limits where along the border a unit may
+        // enter. The Centre button ("place": true) is manual placement: the team's units start wherever they like on the map, the
+        // engine does not limit them (bots pick their own ground). An older setup with "walk_on": false keeps its placed zone.
+        let place_anywhere = z["place"].as_bool().unwrap_or(false);
+        if place_anywhere {
+            boxes = [true; 9];
+        }
+        let walk_on = !place_anywhere && z["walk_on"].as_bool().unwrap_or(true);
         let members: Vec<UnitId> = all.iter().copied().filter(|u| b.units[*u].team.as_deref() == Some(team.as_str())).collect();
-        let label: String = ["NW", "N", "NE", "W", "Centre", "E", "SW", "S", "SE"].iter().enumerate().filter(|(i, _)| boxes[*i]).map(|(_, n)| *n).collect::<Vec<_>>().join("+");
+        let label: String = if place_anywhere { "Centre (own ground)".to_string() } else { ["NW", "N", "NE", "W", "Centre", "E", "SW", "S", "SE"].iter().enumerate().filter(|(i, _)| boxes[*i]).map(|(_, n)| *n).collect::<Vec<_>>().join("+") };
         if walk_on {
             let row = deployment::zone_edge_row(b, &boxes);
             for u in members {

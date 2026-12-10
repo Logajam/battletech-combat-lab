@@ -758,6 +758,7 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, e
         charge: false,
         dfa: false,
         route,
+        entry: None,
     };
     let note = match plan.target {
         Some(t) if plan.jump => format!("BTTT: jumps {} hexes toward {} (value {:.2})", mp, b.units[t].side_name.clone().unwrap_or_default(), plan.value),

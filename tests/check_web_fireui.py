@@ -25,16 +25,18 @@ const SETUPS = {
   gauss: { teams: [
     { name: "Red", colour: "#4b8fd8", bot: "human", units: [{ unit: "meks/3058Uu/Thunder Hawk TDK-7X.mtf", gunnery: 4, piloting: 5 }] },
     { name: "Blue", colour: "#d86a4b", bot: "gladiator", units: [{ unit: "Atlas AS7-K.mtf", gunnery: 4, piloting: 5 }, { unit: "Griffin GRF-1N.mtf", gunnery: 4, piloting: 5 }, { unit: "Hunchback HBK-4G.mtf", gunnery: 4, piloting: 5 }] }],
-    board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
+    options: { DEPLOYMENT_PLACED: true }, board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
   lbx: { teams: [
     { name: "Red", colour: "#4b8fd8", bot: "human", units: [{ unit: "meks/Force Manuals/Davion/Shadow Hawk SHD-2H (Berkowitz).mtf", gunnery: 4, piloting: 5 }] },
     { name: "Blue", colour: "#d86a4b", bot: "gladiator", units: [{ unit: "Atlas AS7-K.mtf", gunnery: 4, piloting: 5 }, { unit: "Griffin GRF-1N.mtf", gunnery: 4, piloting: 5 }] }],
-    board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
+    options: { DEPLOYMENT_PLACED: true }, board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
   two: { teams: [
     { name: "Red", colour: "#4b8fd8", bot: "human", units: [{ unit: "meks/Force Manuals/Davion/Shadow Hawk SHD-2H (Berkowitz).mtf", gunnery: 4, piloting: 5 }, { unit: "Atlas AS7-K.mtf", gunnery: 4, piloting: 5 }] },
     { name: "Blue", colour: "#d86a4b", bot: "gladiator", units: [{ unit: "Atlas AS7-K.mtf", gunnery: 4, piloting: 5 }] }],
-    board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
+    options: { DEPLOYMENT_PLACED: true }, board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
 };
+// the default start (walking on): the same force as `gauss` with no placed-start setting
+SETUPS.walkon = { ...SETUPS.gauss, options: {} };
 async function open(b, name) {
   const page = await (await b.newContext({ viewport: { width: 420, height: 800 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
@@ -99,6 +101,31 @@ async function until(page, kind, answers) {
   ok(new Set(sels.map((x) => x.s)).size === 2 && sels[2].s === sels[0].s, 'Next unit cycles through the two units: ' + JSON.stringify(sels.map((x) => x.s)));
   ok(sels.every((x) => x.c === x.h && x.h), 'the camera goes to each unit as it is selected: ' + JSON.stringify(sels));
   ok(errs.length === 0, 'no page error (movement): ' + errs.join(' | '));
+  // ---- walking on is the default (Core p.37; Daniel, 2026-12-10): a unit still off the map draws a route through waypoints
+  {
+    const { page, errs } = await open(b, 'walkon');
+    let entering = false;
+    for (let i = 0; i < 40 && !entering; i++) {
+      const st = await page.evaluate(() => ({ k: __bm.req && __bm.req.kind, entry: !!(__bm.mv && __bm.mv.entry) }));
+      if (st.k === 'move_order') await page.evaluate(() => send({ unit: S.req.candidates[0] }));
+      else if (st.k === 'movement' && st.entry) entering = true;
+      await page.waitForTimeout(400);
+    }
+    ok(entering, 'a unit that starts off the map is asked to walk on');
+    if (entering) {
+      const r = await page.evaluate(async () => {
+        const walks = S.mv.options.filter((o) => o.mode === 'Walk'), h1 = walks.sort((a, b) => a.mp - b.mp)[Math.floor(walks.length / 2)].hex;
+        await pickDest(h1);
+        const first = { way: S.way.slice(), path: (S.path || []).length };
+        const h2 = Object.keys(S.wrIdx || {}).find((h) => h !== h1);
+        if (h2) await pickDest(h2);
+        return { first, way: S.way.slice(), path: (S.path || []).length, dest: S.dest, h2 };
+      });
+      ok(r.first.way.length === 1 && r.first.path > 0, 'tapping a hex for a unit walking on plots a route from the edge: ' + JSON.stringify(r.first));
+      ok(r.h2 && r.way.length === 2 && r.dest === r.h2 && r.path >= r.first.path, 'a second tap adds a waypoint and the route goes on: ' + JSON.stringify(r));
+    }
+    ok(errs.length === 0, 'no page error (walk-on route): ' + errs.join('; '));
+  }
   await b.close();
   console.log(out.join('\n'));
 })().catch((e) => { console.log(out.join('\n')); console.log('CRASH ' + e); process.exit(1); });

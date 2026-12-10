@@ -222,6 +222,22 @@ fn zone_of(team: &Value, i: usize) -> ([bool; 9], bool) {
     (boxes, walk_on)
 }
 
+/// The Centre button (Daniel, 2026-12-10): the team places its units wherever it likes before the first movement phase.
+fn place_of(team: &Value) -> bool {
+    // an older setup that ticked only the centre box meant "start in the middle": the same button
+    let only_centre = team["zone"]["boxes"].as_array().is_some_and(|a| a.len() == 9 && a.iter().enumerate().all(|(k, v)| v.as_bool().unwrap_or(false) == (k == 4)));
+    team["zone"]["place"].as_bool().unwrap_or(false) || only_centre
+}
+
+/// The boxes a team can start in, clockwise round the board (NW, N, NE, E, SE, S, SW, W), beginning at its default side (team 1 the
+/// west, 2 the east, 3 the north, 4 the south) or, when that one is not chosen, at the first chosen box.
+fn rotation_cycle(boxes: &[bool; 9], i: usize) -> Vec<usize> {
+    const CLOCKWISE: [usize; 8] = [0, 1, 2, 5, 8, 7, 6, 3];
+    let chosen: Vec<usize> = CLOCKWISE.iter().copied().filter(|k| boxes[*k]).collect();
+    let start = [3usize, 5, 1, 7].get(i).and_then(|d| chosen.iter().position(|k| k == d)).unwrap_or(0);
+    (0..chosen.len()).map(|k| chosen[(start + k) % chosen.len()]).collect()
+}
+
 /// "N+NE (walks on)" for the results.
 fn zone_label(boxes: &[bool; 9], walk_on: bool) -> String {
     let n = boxes.iter().filter(|b| **b).count();
@@ -266,18 +282,28 @@ pub fn scenario_of(setup: &Value, catalog: &Catalog, paths: &SetupPaths) -> Resu
 
 impl Plan {
     /// Each team's zone in battle `sim` (1-based), seed `seed`: (DEPLOY_ZONES for the engine, {team: label} for the results).
-    /// Fixed: every team keeps its own. Rotating: team i takes the zone setup of team i-(sim-1), wrapping (two teams swap
-    /// every battle; battle 3 of 3 teams gives team 3 team 1's). Random: one of the team's chosen boxes, fresh each battle.
+    /// Every team walks on from the edge stretches its boxes name (Daniel, 2026-12-10); a team with the Centre button places its units
+    /// wherever it likes. Modes (bot on bot): "fixed" every team keeps its own zone; "switch" (the default) team i takes the zone
+    /// setup of team i-(sim-1), wrapping, so two teams trade sides every battle (this was "rotating" before 2026-12-10); "rotating"
+    /// each team cycles through its own chosen boxes one at a time, clockwise from its default side, so every combination of the
+    /// teams' boxes comes up (3 boxes against 2 = 6 starts); "random" one of the team's chosen boxes, fresh each battle.
     fn zones(setup: &Value, sim: u64, seed: u64) -> (Value, Value) {
         let teams = setup["teams"].as_array().cloned().unwrap_or_default();
         let n = teams.len().max(1);
         let mode = setup["zone_mode"].as_str().unwrap_or("fixed");
         let (mut zones, mut labels) = (serde_json::Map::new(), serde_json::Map::new());
         for (i, t) in teams.iter().enumerate() {
-            let (mut boxes, mut walk_on) = match mode {
-                "rotating" => zone_of(&teams[(i + n - ((sim as usize - 1) % n)) % n], (i + n - ((sim as usize - 1) % n)) % n),
-                _ => zone_of(t, i),
-            };
+            let from = (i + n - ((sim as usize - 1) % n)) % n;
+            let src = if mode == "switch" || mode == "swap" { from } else { i };
+            let (mut boxes, walk_on) = zone_of(&teams[src], src);
+            let place = place_of(&teams[src]);
+            if mode == "rotating" && !place {
+                let cycle = rotation_cycle(&boxes, i);
+                if !cycle.is_empty() {
+                    boxes = [false; 9];
+                    boxes[cycle[(sim as usize - 1) % cycle.len()]] = true;
+                }
+            }
             if mode == "random" && setup["zone_opposite"].as_bool() == Some(true) && n == 2 {
                 // two teams kept on opposite sides: team 1 draws, team 2 takes the mirror box (through the centre: k -> 8-k)
                 let (b0, _) = zone_of(&teams[0], 0);
@@ -285,7 +311,7 @@ impl Plan {
                 let p0 = if chosen0.is_empty() { 4 } else { chosen0[(mix(seed ^ mix(1)) % chosen0.len() as u64) as usize] };
                 boxes = [false; 9];
                 boxes[if i == 0 { p0 } else { 8 - p0 }] = true;
-            } else if mode == "random" {
+            } else if mode == "random" && !place {
                 let chosen: Vec<usize> = (0..9).filter(|k| boxes[*k]).collect();
                 if chosen.len() > 1 {
                     let pick = chosen[(mix(seed ^ mix(i as u64 + 1)) % chosen.len() as u64) as usize];
@@ -293,12 +319,9 @@ impl Plan {
                     boxes[pick] = true;
                 }
             }
-            if boxes[4] && boxes.iter().filter(|b| **b).count() == 1 {
-                walk_on = false; // the centre is not on an edge
-            }
             let name = t["name"].as_str().unwrap_or("").to_string();
-            zones.insert(name.clone(), json!({"boxes": boxes, "walk_on": walk_on}));
-            labels.insert(name, json!(zone_label(&boxes, walk_on)));
+            zones.insert(name.clone(), json!({"boxes": boxes, "walk_on": walk_on, "place": place}));
+            labels.insert(name, json!(if place { "Centre (own ground)".to_string() } else { zone_label(&boxes, walk_on) }));
         }
         (Value::Object(zones), Value::Object(labels))
     }
@@ -731,5 +754,59 @@ pub fn play_one(plan: &Plan, run_seed: u64, sim: u64) -> (bool, Value) {
             let msg = e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|m| m.to_string())).unwrap_or_else(|| "panic".into());
             (true, json!({"sim": sim, "seed": s.to_string(), "crashed": msg, "board": variant["board"], "zones": variant["zones"]}))
         }
+    }
+}
+
+#[cfg(test)]
+mod zone_mode_tests {
+    use super::*;
+
+    /// Daniel's 2026-12-10 example: team 1 holds SW, W, NW; team 2 holds SE and E.
+    fn setup(mode: &str) -> Value {
+        let b = |ks: &[usize]| (0..9).map(|k| ks.contains(&k)).collect::<Vec<bool>>();
+        json!({"zone_mode": mode, "teams": [
+            {"name": "One", "zone": {"boxes": b(&[6, 3, 0]), "walk_on": true}},
+            {"name": "Two", "zone": {"boxes": b(&[8, 5]), "walk_on": true}}]})
+    }
+    fn boxes_of(z: &Value, team: &str) -> Vec<usize> {
+        z[team]["boxes"].as_array().unwrap().iter().enumerate().filter(|(_, v)| v.as_bool() == Some(true)).map(|(k, _)| k).collect()
+    }
+
+    #[test]
+    fn switch_sides_trades_the_two_setups_every_battle_and_back() {
+        let s = setup("switch");
+        let (z1, _) = Plan::zones(&s, 1, 1);
+        let (z2, _) = Plan::zones(&s, 2, 1);
+        let (z3, _) = Plan::zones(&s, 3, 1);
+        assert_eq!((boxes_of(&z1, "One"), boxes_of(&z1, "Two")), (vec![0, 3, 6], vec![5, 8]));
+        assert_eq!((boxes_of(&z2, "One"), boxes_of(&z2, "Two")), (vec![5, 8], vec![0, 3, 6]), "battle 2: they trade");
+        assert_eq!(boxes_of(&z3, "One"), vec![0, 3, 6], "battle 3: and trade back");
+    }
+
+    #[test]
+    fn rotating_cycles_each_team_through_its_own_boxes_for_six_distinct_starts() {
+        let s = setup("rotating");
+        let mut seen = std::collections::BTreeSet::new();
+        for sim in 1..=6u64 {
+            let (z, _) = Plan::zones(&s, sim, 1);
+            let (a, b) = (boxes_of(&z, "One"), boxes_of(&z, "Two"));
+            assert_eq!((a.len(), b.len()), (1, 1), "one box each in a battle");
+            seen.insert((a[0], b[0]));
+        }
+        assert_eq!(seen.len(), 6, "3 boxes against 2 give 6 starting states");
+        let (first, _) = Plan::zones(&s, 1, 1);
+        assert_eq!((boxes_of(&first, "One"), boxes_of(&first, "Two")), (vec![3], vec![5]), "the defaults, W and E, come first");
+        let (seventh, _) = Plan::zones(&s, 7, 1);
+        assert_eq!(boxes_of(&seventh, "One"), vec![3], "after the six, the cycle starts again");
+    }
+
+    #[test]
+    fn the_centre_button_places_a_team_anywhere_and_does_not_limit_it() {
+        let mut s = setup("fixed");
+        s["teams"][0]["zone"]["place"] = json!(true);
+        let (z, labels) = Plan::zones(&s, 1, 1);
+        assert_eq!(z["One"]["place"], json!(true));
+        assert_eq!(labels["One"], json!("Centre (own ground)"));
+        assert_eq!(z["Two"]["place"], json!(false), "the other team still walks on");
     }
 }

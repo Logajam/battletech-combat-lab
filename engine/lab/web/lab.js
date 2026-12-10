@@ -16,7 +16,7 @@ const lab = { addTo: 0,
   info: null, units: [], boards: [], byId: new Map(), boardById: new Map(),
   teams: [],
   map: { mode: "one", one: null, cols: 2, rows: 1, cells: [null, null], cell: 0, playlist: [], order: "sequence" },
-  deploy: { mode: "rulebook", opposite: false },   // starting zones (CL14): "rulebook" = the Core Rulebook deployment, else fixed / rotating / random
+  deploy: { mode: "switch", opposite: false },   // starting zones (CL14): "rulebook" = the Core Rulebook deployment, else switch (the default since 2026-12-10) / fixed / rotating / random
   run: null, runSetup: null, filter: {}, poll: null,
   picked: new Set(),            // units selected in the unit browser
   cur: 0,                       // the team the Units page shows

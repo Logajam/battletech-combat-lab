@@ -24,8 +24,8 @@ import subprocess
 import sys
 import time
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JAR = os.path.join(REPO_ROOT, "megamek_bridge", "build", "megamek_bridge.jar")
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # parked: parked/megamek_bridge/tools/
+JAR = os.path.join(REPO_ROOT, "parked", "megamek_bridge", "java", "build", "megamek_bridge.jar")
 BTSIM = os.path.join(REPO_ROOT, "engine", "target", "release", "btsim")
 
 
@@ -90,7 +90,7 @@ def main(argv):
     a = p.parse_args(argv)
     a.label = a.label or os.path.splitext(os.path.basename(a.scenario))[0]
     if not os.path.exists(JAR):
-        subprocess.run([os.path.join(REPO_ROOT, "megamek_bridge", "build.sh")], check=True,
+        subprocess.run([os.path.join(REPO_ROOT, "parked", "megamek_bridge", "java", "build.sh")], check=True,
                        env=dict(os.environ, MEGAMEK=os.path.abspath(a.megamek)))
     os.makedirs(os.path.dirname(os.path.abspath(a.records)), exist_ok=True)
     os.makedirs(os.path.join(a.megamek, "savegames"), exist_ok=True)

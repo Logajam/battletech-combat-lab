@@ -20,7 +20,7 @@ VIKING = open(os.path.join(ENGINE, "fixtures", "_mtf", "meks", "3060u", "Viking 
 SETUP = {"teams": [
     {"name": "Red", "colour": "#4b8fd8", "bot": "human", "units": [{"unit": "Viking VKG-3A", "mtf_text": VIKING, "gunnery": 4, "piloting": 5}]},
     {"name": "Blue", "colour": "#d86a4b", "bot": "gladiator", "units": [{"unit": "Hunchback HBK-4G.mtf", "gunnery": 4, "piloting": 5}]}],
-    "board": "16x17_Grassland_1.board", "battles": 1, "seed": 11, "max_turns": 100}
+    "options": {"DEPLOYMENT_PLACED": True}, "board": "16x17_Grassland_1.board", "battles": 1, "seed": 11, "max_turns": 100}
 
 NODE = r"""
 const { chromium } = require('playwright');
