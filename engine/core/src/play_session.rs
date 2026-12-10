@@ -585,6 +585,9 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 }
                 s["equipment"] = equipment_json(b, u);
                 s["c3_to"] = json!(links[u].iter().map(|(o, k, on)| json!([o, k, on])).collect::<Vec<_>>());
+                // the field effects the map draws (Daniel, 2026-12-10): how far this unit's working ECM and Active Probe reach, in hexes (0 = none)
+                s["ecm_r"] = json!(if crate::electronics::hostile_field(m) { crate::electronics::field_radius(m) } else { 0 });
+                s["probe_r"] = json!(crate::smoke::probe(m).map(|p| p.0).unwrap_or(0));
                 s
             })
             .collect(),

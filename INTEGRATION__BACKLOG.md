@@ -619,6 +619,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s43-p38b) P38b PHYSICAL ATTACKS AT ANY TIME 2026-12-09**: `play_session.rs` `common_tools` "phys_look" (+ the exemptions in `play_session.rs` / `seat_link.rs` / `play.js` `isLook`), `play_tabs.js` `p38phys` / `p38physLook`, test `a_units_own_physical_attacks_can_be_looked_up_at_any_time`.
 - **(s43-p38i) P38i NETWORK LINES, DRAG SET-UP, ARC, PSR LABELS 2026-12-09**: `c3.rs` `map_links`, `play_session.rs` (`c3_to`, `no_arc`), `play_map.js` `drawNetLines`, `lab_options.js` `drawC3`, `play_panels.js` `isTagItem`, `battle.rs` `psr_unit`, `piloting_rolls.rs` `roll_psrs`. Change Record 2026-12-09 P38i.
 - **(s43-p38l) P38l C3 TREE RULES + NOVA BV 2026-12-09**: `c3.rs` `illegal_links`, `master_computers`, `nova_bv_increase`, `degraded`; `tests/c3_rules.rs`, `tests/c3_nova_bv.rs`. Change Record 2026-12-09 P38l.
+- **(s43-p38n) P38n FIELD EFFECTS 2026-12-10**: `play_fx.js` (new), `play_map.js` (`drawNetLines`), `play_questions.js` (`drawMap`), `play_panels.js` / `play_controls.js` / `play.js` (Options `fx`, `fxb`), `play_session.rs` (`ecm_r`, `probe_r`), `tests/check_web_fx.py`. Change Record 2026-12-10 P38n. Check: the look on a real phone, on bright and cluttered maps; effect strength; the options.
 - **(s43-p38m) P38m NETWORK EDITOR + AUTO-CONFIGURE 2026-12-09**: `lab_options.js` (`drawC3`, `c3e*`), `lab.js` (`c3Increase`), `lab_units.js`, `lab.css`, `describe.rs` (`unit_c3`), `tests/check_web_c3.py`. Change Record 2026-12-09 P38m. Check: the editor on a real phone (drag inside the taller window), Auto-configure on a real company, a two-computer Master from the library.
 - **(s43-p38h) C3 MASTER AS TAG 2026-12-09**: `tag.rs` `is_tag_name` (a master of either kind, not Slave / C3i / Emergency Master), keeper K9, `tests/c3_master_tag.rs`. Change Record 2026-12-09 P38h.
 - **(s43-p38g) P38g ADVANCED SEARCH 2026-12-09**: `custom_units.js` (`readFacts`, `factsOf`), `lab_units.js` (`weaponLabel`, `nameKey`, `wlistHtml`, `advNeedsFacts`), `describe.rs` (canonical equipment names), `catalog.rs` list number 10. Change Record 2026-12-09 P38g.
@@ -825,6 +826,8 @@ At the end of every session, add a line here for what was built and mark its Cha
 ---
 
 ## 8. PLAY TEST LIST ("Hey Daniel, go test your own game")
+
+- **Field effects (2026-12-10)**: ECM (blue wall, jamming dashes), Active Probe (yellow rings, glow, soft rim, wall) and the still network waves, in the flat map and the 3D tabletop. Try a unit with ECM and a probe (Revenant UBM-2R4); select it and the effects come up; cut a network link with enemy ECM and the wall flares there; Menu -> Field effects (off) and Effect brightness; look at them on a bright map and on one full of cover.
 
 - **Network editor and Auto-configure (2026-12-09)**: Configure team -> C3 network. Try: tap or drag Masters, Slaves, C3i and Nova units into the slots; the small x; "Add another network"; Auto-configure (and Undo). Does it feel right on your phone, and does the setup behave in a battle (lines on the map, Battle Value)?
 Built things that only a person at the game can check. Daniel (2026-12-07): "No news is good news": an item stays here until he has tried it once; he
