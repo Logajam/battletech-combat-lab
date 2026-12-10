@@ -15,12 +15,12 @@
   [Movement] Blue: 0105 SE -> 0507 SE, Walk (4 MP, 4 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Red: score 3042.577 = dealt 0.00 x1.00 + (HP 674.0 - received 2.64 x1.00 - PSR 0.00) / enemy future 4.75 x my future 21.55 [enemy held at 0507; 116 spots with LOS]
   [Movement] Red: 1609 SW -> 1310 NW, Jump (5 MP, 3 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 8, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 1 + heat 0); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 2.64)
+  [Ranged] Blue -> Red: range 8, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 2.64)
   [Ranged] Blue fires in order: ['ISLRM15', 'ISAC5', 'ISSRM6'].
-    ISLRM15: needs 10 (range mod +2), rolled 10 -> HIT [ISLRM15 Ammo: 7 shots left]
-    ISAC5: needs 10 (range mod +2), rolled 10 -> HIT [ISAC5 Ammo: 19 shots left]
-    ISSRM6: needs 12 (range mod +4), rolled 6 -> miss [ISSRM6 Ammo: 14 shots left]
-  [Ranged] Red -> Blue: range 8, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+    ISLRM15: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 10 -> HIT [ISLRM15 Ammo: 7 shots left]
+    ISAC5: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 10 -> HIT [ISAC5 Ammo: 19 shots left]
+    ISSRM6: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R long range 4), rolled 6 -> miss [ISSRM6 Ammo: 14 shots left]
+  [Ranged] Red -> Blue: range 8, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 1); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Resolve] Blue -> Red: ISLRM15
     ISLRM15 hit: cluster roll 3 on the 15-column table -> 5 connect (5 dmg).
       Group 1/1: Hit location roll 7 (front table): Center Torso.
@@ -42,10 +42,10 @@
   [Movement] Blue: 0507 SE -> 0205 NE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Red: score 2246.879 = dealt 0.00 x1.00 + (HP 669.0 - received 0.40 x1.00 - PSR 0.00) / enemy future 4.81 x my future 16.16 [enemy held at 0205; 93 spots with LOS]
   [Movement] Red: 1310 NW -> 1205 NW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 10, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['ISLRM15', 'ISAC5'] (weapon heat 6 of budget 16 = max 8 + sink 10 - current 1 - movement 1 - other 0; expected dmg 0.40)
-    ISLRM15: needs 12 (range mod +2), rolled 10 -> miss [ISLRM15 Ammo: 6 shots left]
-    ISAC5: needs 12 (range mod +2), rolled 4 -> miss [ISAC5 Ammo: 18 shots left]
-  [Ranged] Red -> Blue: range 10, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 10, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['ISLRM15', 'ISAC5'] (weapon heat 6 of budget 16 = max 8 + sink 10 - current 1 - movement 1 - other 0; expected dmg 0.40)
+    ISLRM15: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 10 -> miss [ISLRM15 Ammo: 6 shots left]
+    ISAC5: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 4 -> miss [ISAC5 Ammo: 18 shots left]
+  [Ranged] Red -> Blue: range 10, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 1 + movement 1 + weapons 6 + engine 0 - sinks 10 -> 0
   -- end of turn 2: Red @ 1205 NW: HP 496, pilot hits 0, engine 0, gyro 0, heat 0
@@ -57,10 +57,10 @@
   [Movement] Red: 1205 NW -> 1508 NW, Jump (5 MP, 4 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 99.703 = dealt 1.21 x1.00 + (HP 331.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 12.93 x my future 3.85 [enemy held at 1508; 11 spots with LOS]
   [Movement] Blue: 0205 NE -> 0507 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 10, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 10, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 2 + heat 0); firing ['ISLRM15', 'ISAC5'] (weapon heat 6 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.21)
-    ISLRM15: needs 11 (range mod +2), rolled 6 -> miss [ISLRM15 Ammo: 5 shots left]
-    ISAC5: needs 11 (range mod +2), rolled 7 -> miss [ISAC5 Ammo: 17 shots left]
+  [Ranged] Red -> Blue: range 10, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 10, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2); firing ['ISLRM15', 'ISAC5'] (weapon heat 6 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.21)
+    ISLRM15: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 6 -> miss [ISLRM15 Ammo: 5 shots left]
+    ISAC5: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss [ISAC5 Ammo: 17 shots left]
   [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 6 + engine 0 - sinks 10 -> 0
   -- end of turn 3: Red @ 1508 NW: HP 496, pilot hits 0, engine 0, gyro 0, heat 0
@@ -72,17 +72,17 @@
   [Movement] Blue: 0507 SE -> 0507 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Red: score 2241.004 = dealt 5.00 x1.00 + (HP 669.0 - received 3.64 x1.00 - PSR 0.00) / enemy future 3.21 x my future 10.77 [enemy held at 0507; 100 spots with LOS]
   [Movement] Red: 1508 NW -> 1107 NW, Jump (5 MP, 4 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 6, base TN 9 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 3 + heat 0); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 18 = max 8 + sink 10 - current 0 - movement 0 - other 0; expected dmg 3.64)
+  [Ranged] Blue -> Red: range 6, base TN 9 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 18 = max 8 + sink 10 - current 0 - movement 0 - other 0; expected dmg 3.64)
   [Ranged] Blue fires in order: ['ISLRM15', 'ISAC5', 'ISSRM6'].
-    ISLRM15: needs 10 (range mod +1), rolled 10 -> HIT [ISLRM15 Ammo: 4 shots left]
-    ISAC5: needs 9 (range mod +0), rolled 8 -> miss [ISAC5 Ammo: 16 shots left]
-    ISSRM6: needs 11 (range mod +2), rolled 5 -> miss [ISSRM6 Ammo: 13 shots left]
-  [Ranged] Red -> Blue: range 6, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 1 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 5.00)
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 8 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 4 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 5 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 8 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 5 -> miss
+    ISLRM15: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 2 + R inside the weapon's minimum range 1), rolled 10 -> HIT [ISLRM15 Ammo: 4 shots left]
+    ISAC5: needs 9 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 8 -> miss [ISAC5 Ammo: 16 shots left]
+    ISSRM6: needs 11 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss [ISSRM6 Ammo: 13 shots left]
+  [Ranged] Red -> Blue: range 6, base TN 8 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 5.00)
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 4 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 5 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 5 -> miss
   [Resolve] Blue -> Red: ISLRM15
     ISLRM15 hit: cluster roll 5 on the 15-column table -> 9 connect (9 dmg).
   Tripod leg sub-roll (front): base 2 -> 2 -> Right Leg
@@ -104,16 +104,16 @@
   [Movement select] Red: score 1814.058 = dealt 5.00 x1.01 + (HP 664.5 - received 1.75 x1.00 - PSR 0.00) / enemy future 3.38 x my future 9.24 [enemy held at 0305; 84 spots with LOS]
   [Movement] Red: 1107 NW -> 0605 NW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 3, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['ISSRM6', 'ISAC5'] (weapon heat 5 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.75)
+  [Ranged] Blue -> Red: range 3, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['ISSRM6', 'ISAC5'] (weapon heat 5 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.75)
   [Ranged] Blue fires in order: ['ISAC5', 'ISSRM6'].
-    ISAC5: needs 11 (range mod +1), rolled 9 -> miss [ISAC5 Ammo: 15 shots left]
-    ISSRM6: needs 10 (range mod +0), rolled 12 -> HIT [ISSRM6 Ammo: 12 shots left]
-  [Ranged] Red -> Blue: range 3, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 2 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 26 = max 8 + sink 22 - current 1 - movement 3 - other 0; expected dmg 5.00)
-    ISMediumPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 3 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 7 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 8 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 12 -> HIT
-    ISMediumPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 6 -> miss
+    ISAC5: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R inside the weapon's minimum range 1), rolled 9 -> miss [ISAC5 Ammo: 15 shots left]
+    ISSRM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2), rolled 12 -> HIT [ISSRM6 Ammo: 12 shots left]
+  [Ranged] Red -> Blue: range 3, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 26 = max 8 + sink 22 - current 1 - movement 3 - other 0; expected dmg 5.00)
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 3 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 7 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 8 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 12 -> HIT
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 6 -> miss
   [Resolve] Blue -> Red: ISSRM6
     ISSRM6 hit: cluster roll 7 on the 6-column table -> 4 connect (8 dmg).
   Tripod leg sub-roll (front): base 3 -> 3 -> Center Leg
@@ -150,11 +150,11 @@
   [Movement] Red: 0605 NW -> 1107 NW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 129.209 = dealt 0.79 x1.00 + (HP 325.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 8.75 x my future 3.46 [enemy held at 1107; 71 spots with LOS]
   [Movement] Blue: 0305 S -> 0406 S, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 7, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 25 = max 8 + sink 22 - current 2 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 7, base TN 8 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1); firing nothing (weapon heat 0 of budget 25 = max 8 + sink 22 - current 2 - movement 3 - other 0; expected dmg 0.00)
   [Ranged] Red picks up a tree club in 1107 instead of firing (p.79).
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 7, base TN 11 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 3 + heat 0); firing ['ISLRM15'] (weapon heat 5 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.79)
-    ISLRM15: needs 11 (range mod +0), rolled 3 -> miss [ISLRM15 Ammo: 3 shots left]
+  [Ranged] Blue -> Red: range 7, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISLRM15'] (weapon heat 5 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.79)
+    ISLRM15: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 3 -> miss [ISLRM15 Ammo: 3 shots left]
   [Heat] Red: 2 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 5 + engine 0 - sinks 10 -> 0
   -- end of turn 6: Red @ 1107 NW: HP 487.5, pilot hits 0, engine 0, gyro 0, heat 0
@@ -179,12 +179,12 @@
   [Movement] Red: 1605 SE -> 1605 SW, Walk (1 MP, 0 hexes, 1 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 131.102 = dealt 2.64 x1.02 + (HP 325.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 7.00 x my future 2.77 [enemy held at 1605; 6 spots with LOS]
   [Movement] Blue: 0405 S -> 0804 NE, Run (6 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 8, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 29 = max 8 + sink 22 - current 0 - movement 1 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 8, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 2.64)
+  [Ranged] Red -> Blue: range 8, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 29 = max 8 + sink 22 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 8, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 2.64)
   [Ranged] Blue fires in order: ['ISLRM15', 'ISAC5', 'ISSRM6'].
-    ISLRM15: needs 10 (range mod +2), rolled 7 -> miss [ISLRM15 Ammo: 2 shots left]
-    ISAC5: needs 10 (range mod +2), rolled 10 -> HIT [ISAC5 Ammo: 14 shots left]
-    ISSRM6: needs 12 (range mod +4), rolled 7 -> miss [ISSRM6 Ammo: 11 shots left]
+    ISLRM15: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss [ISLRM15 Ammo: 2 shots left]
+    ISAC5: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 10 -> HIT [ISAC5 Ammo: 14 shots left]
+    ISSRM6: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 7 -> miss [ISSRM6 Ammo: 11 shots left]
   [Resolve] Blue -> Red: ISAC5
     ISAC5 hit for 5:
       Hit location roll 10 (right table): Left Arm.
@@ -201,10 +201,10 @@
   [Movement] Blue: 0804 NE -> 0603 SE, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Red: score 1522.341 = dealt 0.00 x1.00 + (HP 658.0 - received 2.42 x1.00 - PSR 0.00) / enemy future 2.74 x my future 6.37 [enemy held at 0603; 130 spots with LOS]
   [Movement] Red: 1605 SW -> 1606 NW, Jump (5 MP, 1 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 10, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 0); firing ['ISLRM15', 'ISAC5'] (weapon heat 6 of budget 15 = max 8 + sink 10 - current 2 - movement 1 - other 0; expected dmg 2.42)
-    ISLRM15: needs 10 (range mod +2), rolled 7 -> miss [ISLRM15 Ammo: 1 shots left]
-    ISAC5: needs 10 (range mod +2), rolled 7 -> miss [ISAC5 Ammo: 13 shots left]
-  [Ranged] Red -> Blue: range 10, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 3 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 10, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2); firing ['ISLRM15', 'ISAC5'] (weapon heat 6 of budget 15 = max 8 + sink 10 - current 2 - movement 1 - other 0; expected dmg 2.42)
+    ISLRM15: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 7 -> miss [ISLRM15 Ammo: 1 shots left]
+    ISAC5: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 7 -> miss [ISAC5 Ammo: 13 shots left]
+  [Ranged] Red -> Blue: range 10, base TN 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 2 + movement 1 + weapons 6 + engine 0 - sinks 10 -> 0
   -- end of turn 9: Red @ 1606 NW: HP 485, pilot hits 0, engine 0, gyro 0, heat 0
@@ -216,13 +216,13 @@
   [Movement] Red: 1606 NW -> 1109 NW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 141.681 = dealt 1.72 x1.00 + (HP 325.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 5.84 x my future 2.51 [enemy held at 1109; 124 spots with LOS]
   [Movement] Blue: 0603 SE -> 0604 NE, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Ranged] Red -> Blue: range 7, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 7, base TN 8 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 7, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.72)
+  [Ranged] Blue -> Red: range 7, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 1); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.72)
   [Ranged] Blue fires in order: ['ISLRM15', 'ISAC5', 'ISSRM6'].
-    ISLRM15: needs 10 (range mod +0), rolled 6 -> miss [ISLRM15 Ammo: 0 shots left]
-    ISAC5: needs 12 (range mod +2), rolled 6 -> miss [ISAC5 Ammo: 12 shots left]
-    ISSRM6: needs 14 (range mod +4), rolled 5 -> miss [ISSRM6 Ammo: 10 shots left]
+    ISLRM15: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 1), rolled 6 -> miss [ISLRM15 Ammo: 0 shots left]
+    ISAC5: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 6 -> miss [ISAC5 Ammo: 12 shots left]
+    ISSRM6: needs 14 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 1 + R long range 4), rolled 5 -> miss [ISSRM6 Ammo: 10 shots left]
   [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 10 + engine 0 - sinks 10 -> 1
   -- end of turn 10: Red @ 1109 NW: HP 485, pilot hits 0, engine 0, gyro 0, heat 0
@@ -234,14 +234,14 @@
   [Movement] Blue: 0604 NE -> 1001 N, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Red: score 1534.783 = dealt 8.33 x1.28 + (HP 658.0 - received 1.67 x1.00 - PSR 0.00) / enemy future 2.32 x my future 5.39 [enemy held at 1001; 93 spots with LOS]
   [Movement] Red: 1109 NW -> 1004 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 3, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISMediumPulseLaser'] (weapon heat 4 of budget 15 = max 8 + sink 10 - current 1 - movement 2 - other 0; expected dmg 1.67)
-    ISMediumPulseLaser: needs 9 (range mod +2, modifiers -2), rolled 5 -> miss
-  [Ranged] Red -> Blue: range 3, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 8.33)
-    ISMediumPulseLaser: needs 9 (range mod +2, modifiers -2), rolled 8 -> miss
-    ISMediumPulseLaser: needs 9 (range mod +2, modifiers -2), rolled 6 -> miss
-    ISMediumPulseLaser: needs 9 (range mod +2, modifiers -2), rolled 5 -> miss
-    ISMediumPulseLaser: needs 9 (range mod +2, modifiers -2), rolled 10 -> HIT
-    ISMediumPulseLaser: needs 9 (range mod +2, modifiers -2), rolled 9 -> HIT
+  [Ranged] Blue -> Red: range 3, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISMediumPulseLaser'] (weapon heat 4 of budget 15 = max 8 + sink 10 - current 1 - movement 2 - other 0; expected dmg 1.67)
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 5 -> miss
+  [Ranged] Red -> Blue: range 3, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 8.33)
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 8 -> miss
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 6 -> miss
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 5 -> miss
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 10 -> HIT
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 9 -> HIT
   [Resolve] Red -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
       Hit location roll 6 (rear table): Right Torso.
@@ -263,12 +263,12 @@
   [Movement] Red: 1004 N -> 0503 NE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 116.801 = dealt 1.72 x1.00 + (HP 313.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 5.86 x my future 2.15 [enemy held at 0503; 72 spots with LOS]
   [Movement] Blue: 1001 N -> 1202 SW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Ranged] Red -> Blue: range 7, base TN 7 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 26 = max 8 + sink 22 - current 1 - movement 3 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 7, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.72)
+  [Ranged] Red -> Blue: range 7, base TN 7 (G gunnery skill 4 + A you jumped 3); firing nothing (weapon heat 0 of budget 26 = max 8 + sink 22 - current 1 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 7, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.72)
   [Ranged] Blue fires in order: ['ISLRM15', 'ISAC5', 'ISSRM6'].
-    ISLRM15: needs 10 (range mod +0), rolled 9 -> miss [ISLRM15 Ammo: 7 shots left]
-    ISAC5: needs 12 (range mod +2), rolled 7 -> miss [ISAC5 Ammo: 11 shots left]
-    ISSRM6: needs 14 (range mod +4), rolled 4 -> miss [ISSRM6 Ammo: 9 shots left]
+    ISLRM15: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2), rolled 9 -> miss [ISLRM15 Ammo: 7 shots left]
+    ISAC5: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss [ISAC5 Ammo: 11 shots left]
+    ISSRM6: needs 14 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2 + R long range 4), rolled 4 -> miss [ISSRM6 Ammo: 9 shots left]
   [Heat] Red: 1 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 10 + engine 0 - sinks 10 -> 1
   -- end of turn 12: Red @ 0503 NE: HP 485, pilot hits 0, engine 0, gyro 0, heat 0
@@ -280,13 +280,13 @@
   [Movement] Red: 0503 NE -> 0106 NE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 118.134 = dealt 3.06 x1.00 + (HP 313.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 5.47 x my future 2.01 [enemy held at 0106; 42 spots with LOS]
   [Movement] Blue: 1202 SW -> 0805 S, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 7, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 7, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 7, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 15 = max 8 + sink 10 - current 1 - movement 2 - other 0; expected dmg 3.06)
+  [Ranged] Blue -> Red: range 7, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 15 = max 8 + sink 10 - current 1 - movement 2 - other 0; expected dmg 3.06)
   [Ranged] Blue fires in order: ['ISLRM15', 'ISAC5', 'ISSRM6'].
-    ISLRM15: needs 9 (range mod +0), rolled 3 -> miss [ISLRM15 Ammo: 6 shots left]
-    ISAC5: needs 11 (range mod +2), rolled 6 -> miss [ISAC5 Ammo: 10 shots left]
-    ISSRM6: needs 13 (range mod +4), rolled 6 -> miss [ISSRM6 Ammo: 8 shots left]
+    ISLRM15: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 3 -> miss [ISLRM15 Ammo: 6 shots left]
+    ISAC5: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 6 -> miss [ISAC5 Ammo: 10 shots left]
+    ISSRM6: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R long range 4), rolled 6 -> miss [ISSRM6 Ammo: 8 shots left]
   [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 1 + movement 2 + weapons 10 + engine 0 - sinks 10 -> 3
   -- end of turn 13: Red @ 0106 NE: HP 485, pilot hits 0, engine 0, gyro 0, heat 0
@@ -298,17 +298,17 @@
   [Movement] Blue: 0805 S -> 1104 SW, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Red: score 1790.341 = dealt 2.50 x1.00 + (HP 658.0 - received 0.68 x1.00 - PSR 0.00) / enemy future 1.88 x my future 5.13 [enemy held at 1104; 75 spots with LOS]
   [Movement] Red: 0106 NE -> 0503 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 6, base TN 11 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 3 + heat 0); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 14 = max 8 + sink 10 - current 3 - movement 1 - other 0; expected dmg 0.68)
+  [Ranged] Blue -> Red: range 6, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 14 = max 8 + sink 10 - current 3 - movement 1 - other 0; expected dmg 0.68)
   [Ranged] Blue fires in order: ['ISLRM15', 'ISAC5', 'ISSRM6'].
-    ISLRM15: needs 12 (range mod +1), rolled 3 -> miss [ISLRM15 Ammo: 5 shots left]
-    ISAC5: needs 11 (range mod +0), rolled 10 -> miss [ISAC5 Ammo: 9 shots left]
-    ISSRM6: needs 13 (range mod +2), rolled 4 -> miss [ISSRM6 Ammo: 7 shots left]
-  [Ranged] Red -> Blue: range 6, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 1 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 2.50)
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 7 -> miss
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 5 -> miss
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 8 -> miss
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 9 -> miss
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 3 -> miss
+    ISLRM15: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2 + R inside the weapon's minimum range 1), rolled 3 -> miss [ISLRM15 Ammo: 5 shots left]
+    ISAC5: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 10 -> miss [ISAC5 Ammo: 9 shots left]
+    ISSRM6: needs 13 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 4 -> miss [ISSRM6 Ammo: 7 shots left]
+  [Ranged] Red -> Blue: range 6, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 2.50)
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 7 -> miss
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 5 -> miss
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 9 -> miss
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 3 -> miss
   [Heat] Red: 0 + movement 3 + weapons 20 + engine 0 - sinks 22 -> 1
   [Heat] Blue: 3 + movement 1 + weapons 10 + engine 0 - sinks 10 -> 4
   -- end of turn 14: Red @ 0503 SE: HP 485, pilot hits 0, engine 0, gyro 0, heat 1
@@ -320,12 +320,12 @@
   [Movement] Red: 0503 SE -> 0503 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 122.809 = dealt 7.60 x1.02 + (HP 313.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 4.82 x my future 1.77 [enemy held at 0503; 61 spots with LOS]
   [Movement] Blue: 1104 SW -> 1202 SW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Ranged] Red -> Blue: range 7, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 29 = max 8 + sink 22 - current 1 - movement 0 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 7, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 2 + heat 0); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 13 = max 8 + sink 10 - current 4 - movement 1 - other 0; expected dmg 7.60)
+  [Ranged] Red -> Blue: range 7, base TN 4 (G gunnery skill 4); firing nothing (weapon heat 0 of budget 29 = max 8 + sink 22 - current 1 - movement 0 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 7, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 13 = max 8 + sink 10 - current 4 - movement 1 - other 0; expected dmg 7.60)
   [Ranged] Blue fires in order: ['ISLRM15', 'ISAC5', 'ISSRM6'].
-    ISLRM15: needs 7 (range mod +0), rolled 3 -> miss [ISLRM15 Ammo: 4 shots left]
-    ISAC5: needs 9 (range mod +2), rolled 9 -> HIT [ISAC5 Ammo: 8 shots left]
-    ISSRM6: needs 11 (range mod +4), rolled 6 -> miss [ISSRM6 Ammo: 6 shots left]
+    ISLRM15: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 3 -> miss [ISLRM15 Ammo: 4 shots left]
+    ISAC5: needs 9 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + R medium range 2), rolled 9 -> HIT [ISAC5 Ammo: 8 shots left]
+    ISSRM6: needs 11 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + R long range 4), rolled 6 -> miss [ISSRM6 Ammo: 6 shots left]
   [Resolve] Blue -> Red: ISAC5
     ISAC5 hit for 5:
       Hit location roll 9 (left table): Right Torso.
@@ -343,10 +343,10 @@
   [Movement] Red: 0503 SE -> 0106 NE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 125.781 = dealt 1.21 x1.00 + (HP 313.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 4.56 x my future 1.81 [enemy held at 0106; 59 spots with LOS]
   [Movement] Blue: 1202 SW -> 1105 SW, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
-  [Ranged] Red -> Blue: range 10, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 10, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISLRM15', 'ISAC5'] (weapon heat 6 of budget 11 = max 8 + sink 10 - current 5 - movement 2 - other 0; expected dmg 1.21)
-    ISLRM15: needs 11 (range mod +2), rolled 5 -> miss [ISLRM15 Ammo: 3 shots left]
-    ISAC5: needs 11 (range mod +2), rolled 8 -> miss [ISAC5 Ammo: 7 shots left]
+  [Ranged] Red -> Blue: range 10, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 10, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISLRM15', 'ISAC5'] (weapon heat 6 of budget 11 = max 8 + sink 10 - current 5 - movement 2 - other 0; expected dmg 1.21)
+    ISLRM15: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 5 -> miss [ISLRM15 Ammo: 3 shots left]
+    ISAC5: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 8 -> miss [ISAC5 Ammo: 7 shots left]
   [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 5 + movement 2 + weapons 6 + engine 0 - sinks 10 -> 3
   -- end of turn 16: Red @ 0106 NE: HP 482.5, pilot hits 0, engine 0, gyro 0, heat 0
@@ -358,12 +358,12 @@
   [Movement] Blue: 1105 SW -> 1205 S, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Red: score 1645.994 = dealt 0.00 x1.00 + (HP 655.5 - received 0.40 x1.00 - PSR 0.00) / enemy future 1.72 x my future 4.32 [enemy held at 1205; 70 spots with LOS]
   [Movement] Red: 0106 NE -> 0310 NE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 9, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 14 = max 8 + sink 10 - current 3 - movement 1 - other 0; expected dmg 0.40)
+  [Ranged] Blue -> Red: range 9, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 14 = max 8 + sink 10 - current 3 - movement 1 - other 0; expected dmg 0.40)
   [Ranged] Blue fires in order: ['ISLRM15', 'ISAC5', 'ISSRM6'].
-    ISLRM15: needs 12 (range mod +2), rolled 11 -> miss [ISLRM15 Ammo: 2 shots left]
-    ISAC5: needs 12 (range mod +2), rolled 12 -> HIT [ISAC5 Ammo: 6 shots left]
-    ISSRM6: needs 14 (range mod +4), rolled 4 -> miss [ISSRM6 Ammo: 5 shots left]
-  [Ranged] Red -> Blue: range 9, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+    ISLRM15: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 11 -> miss [ISLRM15 Ammo: 2 shots left]
+    ISAC5: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 12 -> HIT [ISAC5 Ammo: 6 shots left]
+    ISSRM6: needs 14 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R long range 4), rolled 4 -> miss [ISSRM6 Ammo: 5 shots left]
+  [Ranged] Red -> Blue: range 9, base TN 9 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Resolve] Blue -> Red: ISAC5
     ISAC5 hit for 5:
       Hit location roll 11 (front table): Left Arm.
@@ -380,8 +380,8 @@
   [Movement] Blue: 1205 S -> 1203 NW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Red: score 1524.628 = dealt 0.00 x1.02 + (HP 653.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 1.76 x my future 4.10 [enemy held at 1203; 93 spots with LOS]
   [Movement] Red: 0310 NE -> 0414 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 15, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 13 = max 8 + sink 10 - current 4 - movement 1 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 15, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 15, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1); firing nothing (weapon heat 0 of budget 13 = max 8 + sink 10 - current 4 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 15, base TN 8 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 4 + movement 1 + weapons 0 + engine 0 - sinks 10 -> 0
   -- end of turn 18: Red @ 0414 SE: HP 480, pilot hits 0, engine 0, gyro 0, heat 0
@@ -393,10 +393,10 @@
   [Movement] Red: 0414 SE -> 0417 N, Jump (5 MP, 3 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 135.267 = dealt 1.21 x1.00 + (HP 313.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 3.91 x my future 1.67 [enemy held at 0417; 55 spots with LOS]
   [Movement] Blue: 1203 NW -> 0905 SW, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 15, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 15, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['ISLRM15', 'ISAC5'] (weapon heat 6 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.21)
-    ISLRM15: needs 11 (range mod +4), rolled 10 -> miss [ISLRM15 Ammo: 1 shots left]
-    ISAC5: needs 11 (range mod +4), rolled 4 -> miss [ISAC5 Ammo: 5 shots left]
+  [Ranged] Red -> Blue: range 15, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 15, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['ISLRM15', 'ISAC5'] (weapon heat 6 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.21)
+    ISLRM15: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R long range 4), rolled 10 -> miss [ISLRM15 Ammo: 1 shots left]
+    ISAC5: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R long range 4), rolled 4 -> miss [ISAC5 Ammo: 5 shots left]
   [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 6 + engine 0 - sinks 10 -> 0
   -- end of turn 19: Red @ 0417 N: HP 480, pilot hits 0, engine 0, gyro 0, heat 0
@@ -408,12 +408,12 @@
   [Movement] Red: 0417 N -> 0613 S, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 140.290 = dealt 5.01 x1.24 + (HP 313.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.73 x my future 1.60 [enemy held at 0613; 74 spots with LOS]
   [Movement] Blue: 0905 SW -> 0807 S, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 7, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 7, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 5.01)
+  [Ranged] Red -> Blue: range 7, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 7, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['ISLRM15', 'ISSRM6', 'ISAC5'] (weapon heat 10 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 5.01)
   [Ranged] Blue fires in order: ['ISLRM15', 'ISAC5', 'ISSRM6'].
-    ISLRM15: needs 8 (range mod +0), rolled 9 -> HIT [ISLRM15 Ammo: 0 shots left]
-    ISAC5: needs 10 (range mod +2), rolled 10 -> HIT [ISAC5 Ammo: 4 shots left]
-    ISSRM6: needs 12 (range mod +4), rolled 4 -> miss [ISSRM6 Ammo: 4 shots left]
+    ISLRM15: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3), rolled 9 -> HIT [ISLRM15 Ammo: 0 shots left]
+    ISAC5: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 10 -> HIT [ISAC5 Ammo: 4 shots left]
+    ISSRM6: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R long range 4), rolled 4 -> miss [ISSRM6 Ammo: 4 shots left]
   [Resolve] Blue -> Red: ISLRM15
     ISLRM15 hit: cluster roll 7 on the 15-column table -> 9 connect (9 dmg).
       Group 1/2: Hit location roll 11 (rear table): Left Arm.
@@ -438,8 +438,8 @@
   [Movement] Blue: 0807 S -> 0905 SW, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Red: score 1258.560 = dealt 0.00 x1.02 + (HP 646.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.83 x my future 3.57 [enemy held at 0905; 105 spots with LOS]
   [Movement] Red: 0613 S -> 1114 NE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 10, base TN 11 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 3 + heat 0); firing nothing (weapon heat 0 of budget 16 = max 8 + sink 10 - current 1 - movement 1 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 10, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 10, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 16 = max 8 + sink 10 - current 1 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 10, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 1 + movement 1 + weapons 0 + engine 0 - sinks 10 -> 0
   -- end of turn 21: Red @ 1114 NE: HP 473, pilot hits 0, engine 0, gyro 0, heat 0
@@ -451,16 +451,16 @@
   [Movement] Blue: 0905 SW -> 0804 SE, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Red: score 1260.276 = dealt 8.33 x1.00 + (HP 646.0 - received 3.42 x1.00 - PSR 0.00) / enemy future 1.75 x my future 3.42 [enemy held at 0804; 87 spots with LOS]
   [Movement] Red: 1114 NE -> 1009 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 6, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['ISSRM6', 'ISAC5'] (weapon heat 5 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 3.42)
+  [Ranged] Blue -> Red: range 6, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['ISSRM6', 'ISAC5'] (weapon heat 5 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 3.42)
   [Ranged] Blue fires in order: ['ISAC5', 'ISSRM6'].
-    ISAC5: needs 8 (range mod +0), rolled 7 -> miss [ISAC5 Ammo: 3 shots left]
-    ISSRM6: needs 10 (range mod +2), rolled 7 -> miss [ISSRM6 Ammo: 3 shots left]
-  [Ranged] Red -> Blue: range 6, base TN 7 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 8.33)
-    ISMediumPulseLaser: needs 9 (range mod +4, modifiers -2), rolled 8 -> miss
-    ISMediumPulseLaser: needs 9 (range mod +4, modifiers -2), rolled 8 -> miss
-    ISMediumPulseLaser: needs 9 (range mod +4, modifiers -2), rolled 6 -> miss
-    ISMediumPulseLaser: needs 9 (range mod +4, modifiers -2), rolled 7 -> miss
-    ISMediumPulseLaser: needs 9 (range mod +4, modifiers -2), rolled 6 -> miss
+    ISAC5: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3), rolled 7 -> miss [ISAC5 Ammo: 3 shots left]
+    ISSRM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 7 -> miss [ISSRM6 Ammo: 3 shots left]
+  [Ranged] Red -> Blue: range 6, base TN 7 (G gunnery skill 4 + A you jumped 3); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 8.33)
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 6 -> miss
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 7 -> miss
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 6 -> miss
   [Heat] Red: 0 + movement 3 + weapons 20 + engine 0 - sinks 22 -> 1
   [Heat] Blue: 0 + movement 1 + weapons 5 + engine 0 - sinks 10 -> 0
   -- end of turn 22: Red @ 1009 N: HP 473, pilot hits 0, engine 0, gyro 0, heat 1
@@ -472,16 +472,16 @@
   [Movement] Blue: 0804 SE -> 0801 S, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Red: score 1264.403 = dealt 12.50 x1.00 + (HP 646.0 - received 3.42 x1.00 - PSR 0.00) / enemy future 1.68 x my future 3.28 [enemy held at 0801; 110 spots with LOS]
   [Movement] Red: 1009 N -> 1004 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 4, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['ISSRM6', 'ISAC5'] (weapon heat 5 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 3.42)
+  [Ranged] Blue -> Red: range 4, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['ISSRM6', 'ISAC5'] (weapon heat 5 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 3.42)
   [Ranged] Blue fires in order: ['ISAC5', 'ISSRM6'].
-    ISAC5: needs 8 (range mod +0), rolled 11 -> HIT [ISAC5 Ammo: 2 shots left]
-    ISSRM6: needs 10 (range mod +2), rolled 10 -> HIT [ISSRM6 Ammo: 2 shots left]
-  [Ranged] Red -> Blue: range 4, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 26 = max 8 + sink 22 - current 1 - movement 3 - other 0; expected dmg 12.50)
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 9 -> HIT
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 7 -> miss
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 8 -> HIT
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 11 -> HIT
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 5 -> miss
+    ISAC5: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3), rolled 11 -> HIT [ISAC5 Ammo: 2 shots left]
+    ISSRM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 10 -> HIT [ISSRM6 Ammo: 2 shots left]
+  [Ranged] Red -> Blue: range 4, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 26 = max 8 + sink 22 - current 1 - movement 3 - other 0; expected dmg 12.50)
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 9 -> HIT
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 7 -> miss
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 8 -> HIT
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 11 -> HIT
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 5 -> miss
   [Resolve] Blue -> Red: ISAC5
     ISAC5 hit for 5:
       Hit location roll 2 (front table): Center Torso.
@@ -533,14 +533,14 @@
   [Movement select] Blue: score 132.310 = dealt 0.14 x1.00 + (HP 295.0 - received 0.83 x1.03 - PSR 0.00) / enemy future 4.16 x my future 1.87 [enemy held at 0503; 64 spots with LOS]
   [Movement] Blue: 0801 S -> 0806 SW, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 5, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 1 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 25 = max 8 + sink 22 - current 2 - movement 3 - other 0; expected dmg 0.83)
-    ISMediumPulseLaser: needs 12 (range mod +4, modifiers -2), rolled 7 -> miss
-    ISMediumPulseLaser: needs 12 (range mod +4, modifiers -2), rolled 8 -> miss
-    ISMediumPulseLaser: needs 12 (range mod +4, modifiers -2), rolled 11 -> miss
-    ISMediumPulseLaser: needs 12 (range mod +4, modifiers -2), rolled 8 -> miss
-    ISMediumPulseLaser: needs 12 (range mod +4, modifiers -2), rolled 9 -> miss
-  [Ranged] Blue -> Red: range 5, base TN 12 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 3 + heat 0); firing ['ISAC5'] (weapon heat 1 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.14)
-    ISAC5: needs 12 (range mod +0), rolled 8 -> miss [ISAC5 Ammo: 1 shots left]
+  [Ranged] Red -> Blue: range 5, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 25 = max 8 + sink 22 - current 2 - movement 3 - other 0; expected dmg 0.83)
+    ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 7 -> miss
+    ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
+    ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 11 -> miss
+    ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
+    ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 9 -> miss
+  [Ranged] Blue -> Red: range 5, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISAC5'] (weapon heat 1 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.14)
+    ISAC5: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 8 -> miss [ISAC5 Ammo: 1 shots left]
   [Heat] Red: 2 + movement 3 + weapons 20 + engine 0 - sinks 22 -> 3
   [Heat] Blue: 0 + movement 2 + weapons 1 + engine 0 - sinks 10 -> 0
   -- end of turn 24: Red @ 0503 NE: HP 466.5, pilot hits 0, engine 0, gyro 0, heat 3
@@ -552,11 +552,11 @@
   [Movement] Red: 0503 NE -> 0503 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 133.615 = dealt 1.06 x1.00 + (HP 295.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 4.00 x my future 1.80 [enemy held at 0503; 57 spots with LOS]
   [Movement] Blue: 0806 SW -> 0908 NW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Ranged] Red -> Blue: range 7, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 3 - movement 0 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 7, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 3 + heat 0); firing ['ISSRM6', 'ISAC5'] (weapon heat 5 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.06)
+  [Ranged] Red -> Blue: range 7, base TN 5 (G gunnery skill 4 + O woods on the line 1); firing nothing (weapon heat 0 of budget 27 = max 8 + sink 22 - current 3 - movement 0 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 7, base TN 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISSRM6', 'ISAC5'] (weapon heat 5 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.06)
   [Ranged] Blue fires in order: ['ISAC5', 'ISSRM6'].
-    ISAC5: needs 10 (range mod +2), rolled 4 -> miss [ISAC5 Ammo: 0 shots left]
-    ISSRM6: needs 12 (range mod +4), rolled 4 -> miss [ISSRM6 Ammo: 1 shots left]
+    ISAC5: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 4 -> miss [ISAC5 Ammo: 0 shots left]
+    ISSRM6: needs 12 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R long range 4), rolled 4 -> miss [ISSRM6 Ammo: 1 shots left]
   [Heat] Red: 3 + movement 0 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 5 + engine 0 - sinks 10 -> 0
   -- end of turn 25: Red @ 0503 NE: HP 466.5, pilot hits 0, engine 0, gyro 0, heat 0
@@ -568,14 +568,14 @@
   [Movement] Blue: 0908 NW -> 1110 SE, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Red: score 1429.596 = dealt 5.69 x1.32 + (HP 639.5 - received 0.50 x1.00 - PSR 0.00) / enemy future 1.73 x my future 3.86 [enemy held at 1110; 73 spots with LOS]
   [Movement] Red: 0503 NE -> 0607 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 5, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISMediumPulseLaser'] (weapon heat 4 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.50)
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 4 -> miss
-  [Ranged] Red -> Blue: range 5, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 5.00)
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 5 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 6 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 7 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 8 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 7 -> miss
+  [Ranged] Blue -> Red: range 5, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISMediumPulseLaser'] (weapon heat 4 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.50)
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 5, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 5.00)
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 5 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 6 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 7 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 7 -> miss
   [Heat] Red: 0 + movement 3 + weapons 20 + engine 0 - sinks 22 -> 1
   [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
   -- end of turn 26: Red @ 0607 SE: HP 466.5, pilot hits 0, engine 0, gyro 0, heat 1
@@ -588,14 +588,14 @@
   [Movement select] Red: score 1425.229 = dealt 2.50 x1.01 + (HP 639.5 - received 0.22 x1.00 - PSR 0.00) / enemy future 1.67 x my future 3.73 [enemy held at 1612; 125 spots with LOS]
   [Movement] Red: 0607 SE -> 1109 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 6, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 1 + heat 0); firing ['ISSRM6'] (weapon heat 4 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.22)
-    ISSRM6: needs 12 (range mod +2), rolled 7 -> miss [ISSRM6 Ammo: 0 shots left]
-  [Ranged] Red -> Blue: range 6, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 26 = max 8 + sink 22 - current 1 - movement 3 - other 0; expected dmg 2.50)
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 5 -> miss
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 6 -> miss
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 3 -> miss
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 3 -> miss
-    ISMediumPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 6, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1); firing ['ISSRM6'] (weapon heat 4 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.22)
+    ISSRM6: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + R medium range 2), rolled 7 -> miss [ISSRM6 Ammo: 0 shots left]
+  [Ranged] Red -> Blue: range 6, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 26 = max 8 + sink 22 - current 1 - movement 3 - other 0; expected dmg 2.50)
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 5 -> miss
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 6 -> miss
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 3 -> miss
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 3 -> miss
+    ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 5 -> miss
   [Heat] Red: 1 + movement 3 + weapons 20 + engine 0 - sinks 22 -> 2
   [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
   -- end of turn 27: Red @ 1109 SE: HP 466.5, pilot hits 0, engine 0, gyro 0, heat 2
@@ -607,8 +607,8 @@
   [Movement] Red: 1109 SE -> 1109 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 118.908 = dealt 0.00 x1.00 + (HP 295.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.60 x my future 1.45 [enemy held at 1109; 43 spots with LOS]
   [Movement] Blue: 1612 NE -> 1514 NW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Ranged] Red -> Blue: range 7, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 28 = max 8 + sink 22 - current 2 - movement 0 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 7, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 7, base TN 5 (G gunnery skill 4 + O woods on the line 1); firing nothing (weapon heat 0 of budget 28 = max 8 + sink 22 - current 2 - movement 0 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 7, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 17 = max 8 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.00)
   [Heat] Red: 2 + movement 0 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 0 + engine 0 - sinks 10 -> 0
   -- end of turn 28: Red @ 1109 SE: HP 466.5, pilot hits 0, engine 0, gyro 0, heat 0
@@ -620,8 +620,8 @@
   [Movement] Red: 1109 SE -> 1110 NE, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 4 / jump 5)
   [Movement select] Blue: score 118.908 = dealt 0.00 x1.00 + (HP 295.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.49 x my future 1.41 [enemy held at 1110; 89 spots with LOS]
   [Movement] Blue: 1514 NW -> 1515 NW, Run (5 MP, 1 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 7, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 29 = max 8 + sink 22 - current 0 - movement 1 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 7, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 7, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 29 = max 8 + sink 22 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 7, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
   -- end of turn 29: Red @ 1110 NE: HP 466.5, pilot hits 0, engine 0, gyro 0, heat 0
@@ -634,14 +634,14 @@
   [Movement select] Red: score 1596.917 = dealt 12.50 x1.03 + (HP 639.5 - received 1.00 x1.00 - PSR 0.00) / enemy future 1.36 x my future 3.38 [enemy held at 1317; 54 spots with LOS]
   [Movement] Red: 1110 NE -> 1115 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's rear arc after that).
-  [Ranged] Blue -> Red: range 3, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 1 + heat 0); firing ['ISMediumPulseLaser'] (weapon heat 4 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 1.00)
-    ISMediumPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 8 -> miss
-  [Ranged] Red -> Blue: range 3, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 12.50)
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 5 -> miss
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 6 -> miss
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 8 -> HIT
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 12 -> HIT
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 6 -> miss
+  [Ranged] Blue -> Red: range 3, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1); firing ['ISMediumPulseLaser'] (weapon heat 4 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 1.00)
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 3, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 27 = max 8 + sink 22 - current 0 - movement 3 - other 0; expected dmg 12.50)
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 5 -> miss
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 6 -> miss
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 8 -> HIT
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 12 -> HIT
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 6 -> miss
   [Resolve] Red -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
       Hit location roll 3 (right table): Right Leg.
@@ -663,14 +663,14 @@
   [Movement] Blue: 1317 SW -> 1016 N, Run (5 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Red: score 1911.904 = dealt 44.93 x1.28 + (HP 639.5 - received 4.33 x1.00 - PSR 0.00) / enemy future 1.32 x my future 3.85 [enemy held at 1016; 146 spots with LOS]
   [Movement] Red: 1115 SE -> 1017 N, Jump (5 MP, 3 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Ranged] Blue -> Red: range 1, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['ISMediumPulseLaser'] (weapon heat 4 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 4.33)
-    ISMediumPulseLaser: needs 6 (range mod +0, modifiers -2), rolled 8 -> HIT
-  [Ranged] Red -> Blue: range 1, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 26 = max 8 + sink 22 - current 1 - movement 3 - other 0; expected dmg 21.67)
-    ISMediumPulseLaser: needs 6 (range mod +0, modifiers -2), rolled 6 -> HIT
-    ISMediumPulseLaser: needs 6 (range mod +0, modifiers -2), rolled 6 -> HIT
-    ISMediumPulseLaser: needs 6 (range mod +0, modifiers -2), rolled 5 -> miss
-    ISMediumPulseLaser: needs 6 (range mod +0, modifiers -2), rolled 9 -> HIT
-    ISMediumPulseLaser: needs 6 (range mod +0, modifiers -2), rolled 7 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['ISMediumPulseLaser'] (weapon heat 4 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 4.33)
+    ISMediumPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2), rolled 8 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 26 = max 8 + sink 22 - current 1 - movement 3 - other 0; expected dmg 21.67)
+    ISMediumPulseLaser: needs 6 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2), rolled 6 -> HIT
+    ISMediumPulseLaser: needs 6 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2), rolled 6 -> HIT
+    ISMediumPulseLaser: needs 6 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2), rolled 5 -> miss
+    ISMediumPulseLaser: needs 6 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2), rolled 9 -> HIT
+    ISMediumPulseLaser: needs 6 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2), rolled 7 -> HIT
   [Resolve] Blue -> Red: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
   Tripod leg sub-roll (front): base 2 -> 2 -> Right Leg
@@ -732,7 +732,7 @@
   Check for possible critical. Roll a 3.
     No critical hit.
 PSR trigger: 24 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): TEST Synthetic Loadout Probe takes 5 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
@@ -741,7 +741,7 @@ FALL (failed Attack Phase PSR): TEST Synthetic Loadout Probe takes 5 falling dam
   Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   Pilot stays conscious.
-  [Physical] Red -> Blue: kick (Left Leg) needs 5 (piloting 5 + base 1 + attack -1), rolled 9 -> HIT (20 dmg, rear side)
+  [Physical] Red -> Blue: kick (Left Leg) needs 5 (G piloting skill 5 + A you jumped 3 + T target's movement 1 + O target is prone -2 + O tripod pilot or superheavy 'Mech -1 + O kick (Left Leg): its own modifier -1), rolled 9 -> HIT (20 dmg, rear side)
     kick (Left Leg) hits Blue's Left Leg for 20.
 20 damage (PHYSICAL) incoming to Left Leg (rear_armor).
   [STANDARD/PHYSICAL] 14 armor pts destroyed at armor (14 -> 0 remaining). 6 damage applied to structure [STANDARD] (12 -> 6/12 remaining).
@@ -757,17 +757,17 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   Initiative: Red lost the roll, moves first (rolled Red 4, Blue 9).
   [Movement select] Red: score 3682.867 = dealt 88.39 x1.19 + (HP 636.5 - received 4.33 x1.00 - PSR 0.00) / enemy future 1.10 x my future 6.24 [two-ply, 95 of 336 spots (grid search) x 1 replies (short list); modeled reply Blue -> 1016 N Run]
   [Movement] Red: 1017 N -> 1017 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 4 / jump 5)
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 9.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 9.
   Success - TEST Synthetic Loadout Probe is standing (remaining running MP 4).
   [Movement select] Blue: score 361.985 = dealt 327.19 x1.02 + (HP 222.0 - received 87.60 x1.00 - PSR 0.00) / enemy future 6.24 x my future 1.26 [enemy held at 1017; 40 spots with LOS]
   [Movement] Blue: 1016 N -> 0917 SE, Run (3 MP, 1 hexes, 2 heat; budget walk 4 / run 6 / jump 0; stood up with 4 MP left)
-  [Ranged] Red -> Blue: range 1, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 28 = max 8 + sink 22 - current 2 - movement 0 - other 0; expected dmg 30.00)
-    ISMediumPulseLaser: needs 2 (range mod +0, modifiers -2), rolled 6 -> HIT
-    ISMediumPulseLaser: needs 2 (range mod +0, modifiers -2), rolled 6 -> HIT
-    ISMediumPulseLaser: needs 2 (range mod +0, modifiers -2), rolled 10 -> HIT
-    ISMediumPulseLaser: needs 2 (range mod +0, modifiers -2), rolled 7 -> HIT
-    ISMediumPulseLaser: needs 2 (range mod +0, modifiers -2), rolled 2 -> HIT
-  [Ranged] Blue -> Red: range 1, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 28 = max 8 + sink 22 - current 2 - movement 0 - other 0; expected dmg 30.00)
+    ISMediumPulseLaser: needs 2 (G gunnery skill 4 + O ISMediumPulseLaser's own modifier -2), rolled 6 -> HIT
+    ISMediumPulseLaser: needs 2 (G gunnery skill 4 + O ISMediumPulseLaser's own modifier -2), rolled 6 -> HIT
+    ISMediumPulseLaser: needs 2 (G gunnery skill 4 + O ISMediumPulseLaser's own modifier -2), rolled 10 -> HIT
+    ISMediumPulseLaser: needs 2 (G gunnery skill 4 + O ISMediumPulseLaser's own modifier -2), rolled 7 -> HIT
+    ISMediumPulseLaser: needs 2 (G gunnery skill 4 + O ISMediumPulseLaser's own modifier -2), rolled 2 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing nothing (weapon heat 0 of budget 16 = max 8 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Resolve] Red -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
       Hit location roll 5 (front table): Right Leg.

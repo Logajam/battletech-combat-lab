@@ -1339,6 +1339,29 @@ fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], hexes: &
     json!({"targets": targets, "arcs": arcs, "spots": crate::spotting::spots_json(b, &team)})
 }
 
+/// The shot's number in its named items for the weapon row (Daniel, 2026-12-10, GATOR: every separate item, none that is nothing): the base
+/// items, the range band and a minimum-range penalty, the weapon's own changes, the round's own. A leftover line closes it so it always adds up.
+fn row_parts(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId, w: ItemId, bracket: Option<&str>, tn: i64) -> Value {
+    use crate::tn_parts as tp;
+    let plan = planner.plan_for(b, w, ctx.distance, ctx.sel_pre_tn);
+    // a homing missile is rolled on a flat number: nothing else counts
+    if plan.as_ref().is_some_and(|(_, _, p)| p.kind == "homing") {
+        return tp::json(&vec![("homing missile: flat number".to_string(), tn)]);
+    }
+    let mut p = ctx.parts.clone();
+    let rm = plan.as_ref().and_then(|(_, _, pl)| crate::fire_modes::range_mod(b, attacker, w, pl, ctx.distance)).or_else(|| crate::weapon_selection::weapon_range_mod(b, attacker, w, ctx.distance)).unwrap_or(0);
+    let band = match bracket { Some("medium") => crate::combat::RANGE_MOD_MEDIUM, Some("long") => crate::combat::RANGE_MOD_LONG, _ => crate::combat::RANGE_MOD_SHORT };
+    tp::put(&mut p, match bracket { Some("medium") => "medium range", Some("long") => "long range", _ => "short range" }, band);
+    tp::put(&mut p, "inside the weapon's minimum range", rm - band);
+    let mut own: Vec<(String, i64)> = Vec::new();
+    ctx.adjust.parts(b, w, bracket, None, &mut |l, v| own.push((l.to_string(), v)));
+    p.extend(own);
+    if let Some((_, _, pl)) = &plan {
+        tp::put(&mut p, &format!("ammunition: {}", pl.label()), pl.tn());
+    }
+    tp::json(&tp::close(p, tn, "other"))
+}
+
 fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId) -> (Vec<Value>, Vec<crate::weapon_selection::Candidate>, Vec<HashSet<usize>>) {
     planner.forget();
     // TAG is not a weapon of the Ranged Attack Phase: its attack is its own step before that phase, and designating is all it
@@ -1387,6 +1410,7 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
             }
             (ctx.sel_pre_tn + rm + adj + ammo_tn).max(crate::weapon_selection::PRE_TN_MIN)   // no top clamp: the page shows the real number, even above 12 (Daniel, 2026-12-06)
         });
+        let parts = tn.map(|t| row_parts(b, ctx, planner, attacker, w, bracket, t));
         // modes: the shot options (ammunition kind / guidance) and the rates of fire
         let mut modes: Vec<Value> = Vec::new();
         let mut rates: Vec<Value> = Vec::new();
@@ -1451,7 +1475,7 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
         let charge = cap && b.player.unit(&pname).is_some_and(|c| c.charge.contains(&iname));
         let auto = cap && b.player.unit(&pname).is_some_and(|c| c.auto_charge.contains(&iname));
         rows.push(json!({"id": w, "name": iname, "loc": ctx.w_locs.get(&w), "heat": cand.map(|c| c.heat).or(iheat), "ev": cand.map(|c| c.value),
-                         "tn": tn, "adj": tn.map(|t| t - ctx.sel_pre_tn), "range": bracket, "damage": b.units[attacker].items[w].damage_per_shot, "rack": b.units[attacker].items[w].rack_size, "in_range": cand.is_some(), "no_arc": no_arc, "jammed": jammed,
+                         "tn": tn, "parts": parts, "adj": tn.map(|t| t - ctx.sel_pre_tn), "range": bracket, "damage": b.units[attacker].items[w].damage_per_shot, "rack": b.units[attacker].items[w].rack_size, "in_range": cand.is_some(), "no_arc": no_arc, "jammed": jammed,
                          "needs_twist": cand.is_some() && per_action.first().is_some_and(|u| u.contains(&w)),
                          "modes": modes, "mode": mode_now, "rates": rates, "shots": shots_now, "bins": bins,
                          "chargeable": cap, "charge": charge, "auto_charge": auto, "charged": laser_charged, "rear": rear, "arc": arc_now, "arc_twist": arc_twist,
@@ -2221,7 +2245,9 @@ impl Controller for Screen {
         for (e, base_e, g) in &by_target {
             for (k, opts) in g {
                 for o in opts {
-                    attacks.push(json!({"kind": k, "name": o.name, "limb": o.limb, "target": e, "tn": base_e + o.mod_, "damage": o.damage.f(), "heat": o.heat}));
+                    let mut parts = crate::physical::base_parts_for(b, attacker, *e);
+                    crate::tn_parts::put(&mut parts, &format!("{}: its own modifier", o.name), o.mod_);
+                    attacks.push(json!({"kind": k, "name": o.name, "limb": o.limb, "target": e, "tn": base_e + o.mod_, "parts": crate::tn_parts::json(&parts), "damage": o.damage.f(), "heat": o.heat}));
                 }
             }
             for (k, limbs, name) in [("punch", vec!["Left Arm"], "punch (Left Arm)"), ("punch", vec!["Right Arm"], "punch (Right Arm)"), ("push", vec!["Left Arm", "Right Arm"], "push"), ("kick", vec!["Left Leg"], "kick (Left Leg)"), ("kick", vec!["Right Leg"], "kick (Right Leg)")] {

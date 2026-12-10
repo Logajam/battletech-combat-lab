@@ -14,13 +14,13 @@
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red raises its Right Arm shield (p.195).
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 4 + LOS 0 + heat 0); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 4.17)
-    ISLargeXPulseLaser: needs 9 (range mod +0, modifiers -2), rolled 7 -> miss
-    ISMediumXPulseLaser: needs 9 (range mod +0, modifiers -2), rolled 3 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 4.17)
+    ISLargeXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O ISLargeXPulseLaser's own modifier -2), rolled 7 -> miss
+    ISMediumXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O ISMediumXPulseLaser's own modifier -2), rolled 3 -> miss
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 4.17)
-    ISERMediumLaser: needs 8 (range mod +0), rolled 10 -> HIT
-    ISERMediumLaser: needs 8 (range mod +0), rolled 10 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 4.17)
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 10 -> HIT
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 10 -> HIT
   [Resolve] Red -> Blue: ISERMediumLaser
     ISERMediumLaser hit for 5:
       Hit location roll 6 (rear table): Right Torso.
@@ -33,7 +33,7 @@
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (32 -> 27 remaining).
   [Physical] Blue raises its Left Arm shield (p.195).
   [Physical] Red raises its Right Arm shield (p.195).
-  [Physical] Red -> Blue: Hatchet (Left Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 7 -> miss (6 dmg, rear side)
+  [Physical] Red -> Blue: Hatchet (Left Arm) needs 8 (G piloting skill 5 + A you ran 2 + T target's movement 2 + O Hatchet (Left Arm): its own modifier -1), rolled 7 -> miss (6 dmg, rear side)
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 20 + engine 0 - sinks 26 -> 0
   -- end of turn 1: Red @ 0705 N: HP 99, pilot hits 0, engine 0, gyro 0, heat 0
@@ -49,9 +49,9 @@
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue reverses its arms (Red is in its torso's rear arc after that).
-  [Ranged] Blue -> Red: range 6, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 2.50)
-    ISLargeXPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 7 -> miss
-    ISMediumXPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 12 -> HIT
+  [Ranged] Blue -> Red: range 6, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 2.50)
+    ISLargeXPulseLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 7 -> miss
+    ISMediumXPulseLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + O ISMediumXPulseLaser's own modifier -2 + R medium range 2), rolled 12 -> HIT
   [Resolve] Blue -> Red: ISMediumXPulseLaser
     ISMediumXPulseLaser hit for 6:
       Hit location roll 9 (left table): Right Torso.
@@ -75,12 +75,12 @@
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red raises its Right Arm shield (p.195).
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 4 + LOS 0 + heat 0); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 4.17)
-    ISLargeXPulseLaser: needs 9 (range mod +0, modifiers -2), rolled 10 -> HIT
-    ISMediumXPulseLaser: needs 9 (range mod +0, modifiers -2), rolled 6 -> miss
-  [Ranged] Red -> Blue: range 1, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    ISERMediumLaser: needs 9 (range mod +0), rolled 7 -> miss
-    ISERMediumLaser: needs 9 (range mod +0), rolled 11 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 4.17)
+    ISLargeXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O ISLargeXPulseLaser's own modifier -2), rolled 10 -> HIT
+    ISMediumXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O ISMediumXPulseLaser's own modifier -2), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 1), rolled 7 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 1), rolled 11 -> HIT
   [Resolve] Blue -> Red: ISLargeXPulseLaser
     ISLargeXPulseLaser hit for 9:
       Hit location roll 10 (front table): Left Arm.
@@ -114,9 +114,9 @@
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (38 -> 33 remaining).
   [Physical] Blue raises its Left Arm shield (p.195).
   [Physical] Red raises its Right Arm shield (p.195).
-  [Physical] Red -> Blue: kick (Left Leg) needs 9 (piloting 5 + base 5 + attack -1), rolled 8 -> miss (6 dmg, rear side)
+  [Physical] Red -> Blue: kick (Left Leg) needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 2 + O woods in the target's hex 1 + O kick (Left Leg): its own modifier -1), rolled 8 -> miss (6 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 4.
+Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Valiant VLN-3T takes 3 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 7 -> Center Torso
@@ -130,7 +130,7 @@ FALL (failed Attack Phase PSR): Valiant VLN-3T takes 3 falling damage (1D6 2: fr
 
 === TURN 4 ===
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 6; tie re-rolled Red 8, Blue 10).
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 7.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 7.
   Success - Valiant VLN-3T is standing (remaining running MP 9).
   [Movement select] Red: score 55.738 = dealt 0.00 x1.00 + (HP 134.0 - received 9.71 x1.07 - PSR 0.00) / enemy future 12.50 x my future 5.64 [two-ply, 121 of 684 spots (grid search) x 330 replies (short list); modeled reply Blue -> 0805 SW Jump]
   [Movement] Red: 1105 S -> 0408 S, Run (9 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0; stood up with 9 MP left)
@@ -139,12 +139,12 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 7.
   [Ranged] Red raises its Right Arm shield (p.195).
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 6, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    ISERMediumLaser: needs 9 (range mod +2), rolled 2 -> miss
-    ISERMediumLaser: needs 9 (range mod +2), rolled 6 -> miss
-  [Ranged] Blue -> Red: range 6, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 4.17)
-    ISLargeXPulseLaser: needs 9 (range mod +2, modifiers -2), rolled 12 -> HIT
-    ISMediumXPulseLaser: needs 9 (range mod +2, modifiers -2), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 6, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + R medium range 2), rolled 2 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + R medium range 2), rolled 6 -> miss
+  [Ranged] Blue -> Red: range 6, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 4.17)
+    ISLargeXPulseLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 12 -> HIT
+    ISMediumXPulseLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1 + O ISMediumXPulseLaser's own modifier -2 + R medium range 2), rolled 8 -> miss
   [Resolve] Blue -> Red: ISLargeXPulseLaser
     ISLargeXPulseLaser hit for 9:
       Hit location roll 4 (left table): Left Arm.
@@ -174,12 +174,12 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 7.
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red raises its Right Arm shield (p.195).
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 4 + LOS 0 + heat 0); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 4.17)
-    ISLargeXPulseLaser: needs 9 (range mod +0, modifiers -2), rolled 9 -> HIT
-    ISMediumXPulseLaser: needs 9 (range mod +0, modifiers -2), rolled 8 -> miss
-  [Ranged] Red -> Blue: range 1, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    ISERMediumLaser: needs 9 (range mod +0), rolled 7 -> miss
-    ISERMediumLaser: needs 9 (range mod +0), rolled 3 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 4.17)
+    ISLargeXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O ISLargeXPulseLaser's own modifier -2), rolled 9 -> HIT
+    ISMediumXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O ISMediumXPulseLaser's own modifier -2), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 7 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 3 -> miss
   [Resolve] Blue -> Red: ISLargeXPulseLaser
     ISLargeXPulseLaser hit for 9:
       Hit location roll 6 (right table): Right Leg.
@@ -206,13 +206,13 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 7.
       Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (2 destroyed there) - walk MP now 5.
 PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
-Red: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 7.
+Red: Attack Phase PSR: needs 7 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 2). Rolled 7.
   Succeeded - remains standing.
   [Physical] Blue raises its Left Arm shield (p.195).
   [Physical] Red raises its Right Arm shield (p.195).
-  [Physical] Red -> Blue: kick (Left Leg) needs 12 (piloting 5 + base 5 + attack +2), rolled 8 -> miss (3 dmg, rear side)
+  [Physical] Red -> Blue: kick (Left Leg) needs 12 (G piloting skill 5 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2 + O kick (Left Leg): its own modifier 2), rolled 8 -> miss (3 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 3.
+Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Valiant VLN-3T takes 3 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 6 -> Right Torso
@@ -229,7 +229,7 @@ FALL (failed Attack Phase PSR): Valiant VLN-3T takes 3 falling damage (1D6 1: re
 
 === TURN 6 ===
   Initiative: Red lost the roll, moves first (rolled Red 10, Blue 12).
-Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 3.
+Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 3.
   Failed to stand.
 FALL (failed to stand): Valiant VLN-3T takes 3 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 10 -> Left Arm
@@ -239,7 +239,7 @@ FALL (failed to stand): Valiant VLN-3T takes 3 falling damage (1D6 6: front tabl
   Check for possible critical. Roll a 7.
     No critical hit.
   Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
-Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
+Stand attempt 2: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 6.
   Success - Valiant VLN-3T is standing (remaining running MP 4).
   [Movement select] Red: score 19.601 = dealt 0.00 x1.02 + (HP 101.0 - received 54.71 x0.79 - PSR 0.00) / enemy future 12.27 x my future 4.15 [two-ply, 23 of 86 spots (grid search) x 319 replies (short list); modeled reply Blue -> 1205 SE Walk]
   [Movement] Red: 1206 S -> 1408 S, Run (4 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 0; stood up with 4 MP left)
@@ -248,9 +248,9 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Ranged] Red raises its Right Arm shield (p.195).
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 3, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 13.75)
-    ISLargeXPulseLaser: needs 4 (range mod +0, modifiers -2), rolled 6 -> HIT
-    ISMediumXPulseLaser: needs 4 (range mod +0, modifiers -2), rolled 6 -> HIT
+  [Ranged] Blue -> Red: range 3, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 13.75)
+    ISLargeXPulseLaser: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O ISLargeXPulseLaser's own modifier -2), rolled 6 -> HIT
+    ISMediumXPulseLaser: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O ISMediumXPulseLaser's own modifier -2), rolled 6 -> HIT
   [Resolve] Blue -> Red: ISLargeXPulseLaser
     ISLargeXPulseLaser hit for 9:
       Hit location roll 7 (right table): Right Torso.
@@ -291,8 +291,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 9, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 2 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 0.75)
-    ISLargeXPulseLaser: needs 11 (range mod +2, modifiers -2), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 9, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 0.75)
+    ISLargeXPulseLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 5 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -306,9 +306,9 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Red: score 10.091 = dealt 0.00 x1.00 + (HP 60.0 - received 0.72 x0.94 - PSR 0.00) / enemy future 14.35 x my future 2.44 [enemy held at 1405; 64 spots with LOS]
   [Movement] Red: 1415 SW -> 0815 NW, Run (7 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Blue -> Red: range 13, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.25)
-    ISLargeXPulseLaser: needs 12 (range mod +4, modifiers -2), rolled 4 -> miss
-  [Ranged] Red -> Blue: range 13, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 3 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 13, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.25)
+    ISLargeXPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 13, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -355,11 +355,11 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Blue: 0807 SW -> 1107 S, Jump (3 MP, 3 hexes, 3 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 8, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.28)
-    ISERMediumLaser: needs 12 (range mod +2), rolled 7 -> miss
-    ISERMediumLaser: needs 12 (range mod +2), rolled 8 -> miss
-  [Ranged] Blue -> Red: range 8, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 2 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.75)
-    ISLargeXPulseLaser: needs 11 (range mod +2, modifiers -2), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 8, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.28)
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 2 + R medium range 2), rolled 8 -> miss
+  [Ranged] Blue -> Red: range 8, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods in the target's hex 2); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.75)
+    ISLargeXPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods in the target's hex 2 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 7 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -373,11 +373,11 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Blue: score 3314.830 = dealt 4.56 x1.06 + (HP 563.0 - received 0.00 x1.28 - PSR 0.00) / enemy future 1.74 x my future 10.25 [enemy held at 0715; 31 spots with LOS]
   [Movement] Blue: 1107 S -> 0806 N, Jump (3 MP, 3 hexes, 3 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Red -> Blue: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Ranged] Blue reverses its arms (Red is in its torso's rear arc after that).
-  [Ranged] Blue -> Red: range 9, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 1.67)
-    ISLargeXPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 9 -> miss
-    ISMediumXPulseLaser: needs 12 (range mod +4, modifiers -2), rolled 3 -> miss
+  [Ranged] Blue -> Red: range 9, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 1.67)
+    ISLargeXPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 9 -> miss
+    ISMediumXPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISMediumXPulseLaser's own modifier -2 + R long range 4), rolled 3 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 20 + engine 0 - sinks 26 -> 0
@@ -392,8 +392,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Red: score 10.206 = dealt 0.00 x1.02 + (HP 60.0 - received 0.00 x0.94 - PSR 0.00) / enemy future 9.56 x my future 1.63 [enemy held at 1107; 138 spots with LOS]
   [Movement] Red: 0715 SE -> 0515 NW, Run (10 MP, 7 hexes, 2 heat; budget walk 5 / run 10 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Blue -> Red: range 11, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 11, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 3 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 11, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1); firing nothing (weapon heat 0 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 11, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 0 + engine 0 - sinks 26 -> 0
@@ -408,8 +408,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Blue: 1107 SE -> 0909 SW, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 10, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 3.75)
-    ISLargeXPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 8 -> HIT
+  [Ranged] Blue -> Red: range 10, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 3.75)
+    ISLargeXPulseLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 8 -> HIT
   [Resolve] Blue -> Red: ISLargeXPulseLaser
     ISLargeXPulseLaser hit for 9:
       Hit location roll 9 (rear table): Left Leg.
@@ -431,13 +431,13 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Blue: score 3675.098 = dealt 15.26 x0.90 + (HP 563.0 - received 0.83 x1.00 - PSR 0.00) / enemy future 1.44 x my future 9.35 [enemy held at 0717; 71 spots with LOS]
   [Movement] Blue: 0909 SW -> 0708 NW, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Red -> Blue: range 9, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    ISERMediumLaser: needs 11 (range mod +4), rolled 5 -> miss
-    ISERMediumLaser: needs 11 (range mod +4), rolled 11 -> HIT
+  [Ranged] Red -> Blue: range 9, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R long range 4), rolled 5 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R long range 4), rolled 11 -> HIT
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 9, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 4.75)
-    ISLargeXPulseLaser: needs 8 (range mod +2, modifiers -2), rolled 4 -> miss
-    ISMediumXPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 8 -> miss
+  [Ranged] Blue -> Red: range 9, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 4.75)
+    ISLargeXPulseLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 4 -> miss
+    ISMediumXPulseLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O ISMediumXPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
   [Resolve] Red -> Blue: ISERMediumLaser
     ISERMediumLaser hit for 5:
       Hit location roll 9 (left table): Right Torso.
@@ -457,12 +457,12 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Red: 0717 NW -> 1114 NE, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Blue reverses its arms (Red is in its torso's rear arc after that).
-  [Ranged] Blue -> Red: range 11, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 1.50)
-    ISLargeXPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 8 -> miss
+  [Ranged] Blue -> Red: range 11, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 1.50)
+    ISLargeXPulseLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 1 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 11, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    ISERMediumLaser: needs 11 (range mod +4), rolled 7 -> miss
-    ISERMediumLaser: needs 11 (range mod +4), rolled 5 -> miss
+  [Ranged] Red -> Blue: range 11, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R long range 4), rolled 7 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R long range 4), rolled 5 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -478,7 +478,7 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Blue: 0406 NW -> 0505 N, Jump (3 MP, 2 hexes, 3 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 15, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 15, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 0 + engine 0 - sinks 26 -> 0
@@ -492,8 +492,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Red: score 8.692 = dealt 0.00 x1.26 + (HP 47.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 7.95 x my future 1.47 [enemy held at 0505; 58 spots with LOS]
   [Movement] Red: 1515 S -> 1317 N, Run (7 MP, 4 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Blue -> Red: range 16, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 56 = max 30 + sink 26 - current 0 - movement 0 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 16, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 4 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 16, base TN 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 56 = max 30 + sink 26 - current 0 - movement 0 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 16, base TN 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 0 + engine 0 - sinks 26 -> 0
@@ -510,8 +510,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 11, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 3 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.75)
-    ISLargeXPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 9 -> miss
+  [Ranged] Blue -> Red: range 11, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.75)
+    ISLargeXPulseLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 9 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -525,11 +525,11 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Red: score 9.125 = dealt 0.83 x1.03 + (HP 47.0 - received 2.57 x0.90 - PSR 0.00) / enemy future 7.22 x my future 1.34 [enemy held at 0506; 51 spots with LOS]
   [Movement] Red: 1414 S -> 1115 NW, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Blue -> Red: range 12, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 2 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.75)
-    ISLargeXPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 8 -> miss
-  [Ranged] Red -> Blue: range 12, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    ISERMediumLaser: needs 11 (range mod +4), rolled 10 -> miss
-    ISERMediumLaser: needs 11 (range mod +4), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 12, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.75)
+    ISLargeXPulseLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 12, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R long range 4), rolled 10 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R long range 4), rolled 5 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -544,9 +544,9 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Blue: score 3021.731 = dealt 4.02 x1.12 + (HP 558.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.28 x my future 6.91 [enemy held at 1414; 29 spots with LOS]
   [Movement] Blue: 0506 NE -> 0509 S, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Red -> Blue: range 10, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 10, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 3 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 1.50)
-    ISLargeXPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 9 -> miss
+  [Ranged] Red -> Blue: range 10, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 10, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 1.50)
+    ISLargeXPulseLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 9 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -560,12 +560,12 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Red: score 8.048 = dealt 0.28 x1.00 + (HP 47.0 - received 5.55 x0.90 - PSR 0.00) / enemy future 6.62 x my future 1.22 [enemy held at 0509; 70 spots with LOS]
   [Movement] Red: 1414 NE -> 1117 SW, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Blue -> Red: range 11, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 2 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 56 = max 30 + sink 26 - current 0 - movement 0 - other 0; expected dmg 1.50)
-    ISLargeXPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 7 -> miss
+  [Ranged] Blue -> Red: range 11, base TN 8 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 56 = max 30 + sink 26 - current 0 - movement 0 - other 0; expected dmg 1.50)
+    ISLargeXPulseLaser: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 7 -> miss
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 11, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.28)
-    ISERMediumLaser: needs 12 (range mod +4), rolled 11 -> miss
-    ISERMediumLaser: needs 12 (range mod +4), rolled 11 -> miss
+  [Ranged] Red -> Blue: range 11, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.28)
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 11 -> miss
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 11 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -596,11 +596,11 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Red: 1415 SW -> 1412 NW, Run (8 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Blue reverses its arms (Red is in its torso's rear arc after that).
-  [Ranged] Blue -> Red: range 11, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 1.50)
-    ISLargeXPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 9 -> miss
-  [Ranged] Red -> Blue: range 11, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    ISERMediumLaser: needs 11 (range mod +4), rolled 6 -> miss
-    ISERMediumLaser: needs 11 (range mod +4), rolled 2 -> miss
+  [Ranged] Blue -> Red: range 11, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 1.50)
+    ISLargeXPulseLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 9 -> miss
+  [Ranged] Red -> Blue: range 11, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R long range 4), rolled 6 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R long range 4), rolled 2 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -616,10 +616,10 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Red: 1412 NW -> 0809 NW, Run (6 MP, 6 hexes, 2 heat; budget walk 5 / run 10 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 8, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 1.67)
-    ISLargeXPulseLaser: needs 10 (range mod +2, modifiers -2), rolled 6 -> miss
-    ISMediumXPulseLaser: needs 12 (range mod +4, modifiers -2), rolled 7 -> miss
-  [Ranged] Red -> Blue: range 8, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 3 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 8, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 1.67)
+    ISLargeXPulseLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 6 -> miss
+    ISMediumXPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISMediumXPulseLaser's own modifier -2 + R long range 4), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 8, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 20 + engine 0 - sinks 26 -> 0
@@ -634,8 +634,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Blue: 0503 SW -> 0405 S, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 10, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 2.50)
-    ISLargeXPulseLaser: needs 9 (range mod +2, modifiers -2), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 10, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 2.50)
+    ISLargeXPulseLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 1 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 5 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -650,8 +650,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Red: score 8.692 = dealt 0.00 x1.00 + (HP 47.0 - received 0.00 x1.12 - PSR 0.00) / enemy future 5.48 x my future 1.01 [enemy held at 0405; 94 spots with LOS]
   [Movement] Red: 0714 S -> 1317 NE, Run (9 MP, 7 hexes, 2 heat; budget walk 5 / run 10 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Blue -> Red: range 16, base TN 9 (gunnery 4 + AMM 0 [Stand Still] + TMM 3 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 56 = max 30 + sink 26 - current 0 - movement 0 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 16, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 16, base TN 9 (G gunnery skill 4 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 56 = max 30 + sink 26 - current 0 - movement 0 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 16, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 0 + engine 0 - sinks 26 -> 0
@@ -681,11 +681,11 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Red: score 9.863 = dealt 1.67 x1.00 + (HP 47.0 - received 5.55 x0.90 - PSR 0.00) / enemy future 5.13 x my future 1.00 [enemy held at 0405; 73 spots with LOS]
   [Movement] Red: 1516 SW -> 0914 NW, Run (10 MP, 7 hexes, 2 heat; budget walk 5 / run 10 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Blue -> Red: range 11, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 1.50)
-    ISLargeXPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 9 -> miss
-  [Ranged] Red -> Blue: range 11, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 1.67)
-    ISERMediumLaser: needs 10 (range mod +4), rolled 6 -> miss
-    ISERMediumLaser: needs 10 (range mod +4), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 11, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 1.50)
+    ISLargeXPulseLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 9 -> miss
+  [Ranged] Red -> Blue: range 11, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 1.67)
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + R long range 4), rolled 6 -> miss
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + R long range 4), rolled 5 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -700,8 +700,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Blue: 0405 S -> 0705 NE, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 13, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 2.50)
-    ISLargeXPulseLaser: needs 9 (range mod +4, modifiers -2), rolled 6 -> miss
+  [Ranged] Blue -> Red: range 13, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 2.50)
+    ISLargeXPulseLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 6 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -732,7 +732,7 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Blue: 1202 NE -> 1401 NE, Walk (2 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 16, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 16, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.00)
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 0 + engine 0 - sinks 26 -> 0
@@ -747,9 +747,9 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Blue: score 2534.458 = dealt 0.69 x1.00 + (HP 558.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.00 x my future 4.54 [enemy held at 1116; 40 spots with LOS]
   [Movement] Blue: 1401 NE -> 1603 S, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Red -> Blue: range 15, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 15, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 2 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 0.25)
-    ISLargeXPulseLaser: needs 12 (range mod +4, modifiers -2), rolled 10 -> miss
+  [Ranged] Red -> Blue: range 15, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 15, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 0.25)
+    ISLargeXPulseLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 10 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -764,8 +764,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Blue: 1603 S -> 1607 S, Run (4 MP, 4 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 15, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 0.75)
-    ISLargeXPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 8 -> miss
+  [Ranged] Blue -> Red: range 15, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 0.75)
+    ISLargeXPulseLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 8 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -780,12 +780,12 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Red: score 11.265 = dealt 0.83 x1.03 + (HP 47.0 - received 2.57 x0.90 - PSR 0.00) / enemy future 4.30 x my future 1.00 [enemy held at 1606; 47 spots with LOS]
   [Movement] Red: 0517 SW -> 0510 N, Run (9 MP, 7 hexes, 2 heat; budget walk 5 / run 10 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Blue -> Red: range 11, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.75)
-    ISLargeXPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 11, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.75)
+    ISLargeXPulseLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 5 -> miss
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 11, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    ISERMediumLaser: needs 11 (range mod +4), rolled 7 -> miss
-    ISERMediumLaser: needs 11 (range mod +4), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 11, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R long range 4), rolled 7 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R long range 4), rolled 7 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -799,9 +799,9 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Blue: score 2335.992 = dealt 2.01 x1.12 + (HP 558.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.00 x my future 4.18 [enemy held at 0113; 38 spots with LOS]
   [Movement] Blue: 1606 S -> 1608 S, Walk (2 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Red -> Blue: range 15, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 15, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 2 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.75)
-    ISLargeXPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 15, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 15, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.75)
+    ISLargeXPulseLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 4 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -816,8 +816,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 1608 S -> 1406 N, Jump (3 MP, 3 hexes, 3 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Red -> Blue: range 12, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 12, base TN 12 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 12, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 12, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 0 + engine 0 - sinks 26 -> 0
@@ -831,7 +831,7 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement select] Red: score 11.829 = dealt 0.00 x1.00 + (HP 47.0 - received 0.00 x1.12 - PSR 0.00) / enemy future 3.97 x my future 1.00 [enemy held at 1405; 55 spots with LOS]
   [Movement] Red: 0614 N -> 0216 S, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
-  [Ranged] Blue -> Red: range 17, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 17, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 55 = max 30 + sink 26 - current 0 - movement 1 - other 0; expected dmg 0.00)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
@@ -849,8 +849,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 13, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 0.75)
-    ISLargeXPulseLaser: needs 11 (range mod +4, modifiers -2), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 13, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 54 = max 30 + sink 26 - current 0 - movement 2 - other 0; expected dmg 0.75)
+    ISLargeXPulseLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 1 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 5 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -866,8 +866,8 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue reverses its arms (Red is in its torso's rear arc after that).
-  [Ranged] Blue -> Red: range 13, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.25)
-    ISLargeXPulseLaser: needs 12 (range mod +4, modifiers -2), rolled 10 -> miss
+  [Ranged] Blue -> Red: range 13, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1); firing ['ISLargeXPulseLaser'] (weapon heat 14 of budget 53 = max 30 + sink 26 - current 0 - movement 3 - other 0; expected dmg 0.25)
+    ISLargeXPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O ISLargeXPulseLaser's own modifier -2 + R long range 4), rolled 10 -> miss
   [Physical] Blue raises its Left Arm shield (p.195).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 14 + engine 0 - sinks 26 -> 0
@@ -898,12 +898,12 @@ Stand attempt 2: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
   [Movement] Red: 1316 N -> 1511 N, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue raises its Left Arm shield (p.195).
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 7, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 1 + heat 0); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 56 = max 30 + sink 26 - current 0 - movement 0 - other 0; expected dmg 6.92)
-    ISLargeXPulseLaser: needs 7 (range mod +2, modifiers -2), rolled 11 -> HIT
-    ISMediumXPulseLaser: needs 9 (range mod +4, modifiers -2), rolled 11 -> HIT
-  [Ranged] Red -> Blue: range 7, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 1.67)
-    ISERMediumLaser: needs 10 (range mod +2), rolled 2 -> miss
-    ISERMediumLaser: needs 10 (range mod +2), rolled 6 -> miss
+  [Ranged] Blue -> Red: range 7, base TN 7 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1); firing ['ISLargeXPulseLaser', 'ISMediumXPulseLaser'] (weapon heat 20 of budget 56 = max 30 + sink 26 - current 0 - movement 0 - other 0; expected dmg 6.92)
+    ISLargeXPulseLaser: needs 7 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O ISLargeXPulseLaser's own modifier -2 + R medium range 2), rolled 11 -> HIT
+    ISMediumXPulseLaser: needs 9 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O ISMediumXPulseLaser's own modifier -2 + R long range 4), rolled 11 -> HIT
+  [Ranged] Red -> Blue: range 7, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 1.67)
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 2 -> miss
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 6 -> miss
   [Resolve] Blue -> Red: ISLargeXPulseLaser
     ISLargeXPulseLaser hit for 9:
       Hit location roll 8 (left table): Center Torso.

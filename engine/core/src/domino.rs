@@ -20,6 +20,7 @@ pub fn occupant(b: &mut Battle, label: &str, exclude: &[UnitId]) -> Option<UnitI
 /// One PSR for `u` (its own piloting skill); True if it passes.
 fn psr(b: &mut Battle, u: UnitId, modifier: i64, what: &str) -> bool {
     let base = pr::preexisting_modifier(&b.units[u]) + pr::special_case_modifier(&b.units[u]);
+    pr::name_psr(b, u, &[("hit by a falling 'Mech", modifier)]);
     b.with_piloting(u, |b| pr::roll_psrs(b, 1, base + modifier, what))
 }
 

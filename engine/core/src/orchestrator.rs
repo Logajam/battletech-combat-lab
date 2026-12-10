@@ -777,6 +777,7 @@ fn landing_psr(b: &mut Battle, mover: UnitId) {
                 if b.units[mover].prone {
                     return;
                 }
+                pr::name_psr(b, mover, &[("magma in the hex", hazards::psr_modifier(b, Some(&hexl)))]);
                 if !pr::roll_psrs(b, 1, modifier, &format!("{} PSR", what)) {
                     pr::resolve_fall(b, mover, &format!("{}, failed PSR", what.to_lowercase()), *levels, None);
                 }
@@ -918,6 +919,7 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
         }
         for cause in causes {
             let modifier = base + terrain_rules::psr_modifier(cause) + hazards::psr_modifier(b, Some(&fall_at));
+            pr::name_psr(b, mover, &[(&format!("{} (terrain)", cause), terrain_rules::psr_modifier(cause)), ("magma in the hex", hazards::psr_modifier(b, Some(&fall_at)))]);
             let ok = b.with_piloting(mover, |b| pr::roll_psrs(b, 1, modifier, &format!("[Movement] {}: {} PSR at {}", nm, cause, label)));
             if !ok {
                 b.units[mover].hex = Some(fall_at.clone());

@@ -795,16 +795,20 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
                 hit = false;
                 o.fumble = true;
             }
-            let piloting = b.units[attacker].piloting;
+            // the number in its named items, G.A.T.O.R. order (Daniel, 2026-12-10)
+            let tn_text = {
+                use crate::tn_parts as tp;
+                let mut p = base_parts_for(b, attacker, target);
+                tp::put(&mut p, &format!("{}: its own modifier", o.name), o.mod_);
+                tp::text(&tp::close(p, tn, "other"))
+            };
             b.log(format!(
-                "  [Physical] {} -> {}: {} needs {} (piloting {} + base {} + attack {:+}), rolled {} -> {} ({} dmg, {} side){}",
+                "  [Physical] {} -> {}: {} needs {} ({}), rolled {} -> {} ({} dmg, {} side){}",
                 an,
                 tname,
                 o.name,
                 tn,
-                piloting,
-                base - piloting,
-                o.mod_,
+                tn_text,
                 roll,
                 if hit { "HIT" } else { "miss" },
                 o.damage.py_str(),
@@ -1105,6 +1109,26 @@ pub fn base_tn_for(b: &Battle, attacker: UnitId, target: UnitId) -> i64 {
         modifier,
         crate::attack_resolution::prone_target_modifier(&b.units[target], 1),
     )
+}
+
+/// `base_tn_for` in its named items (Daniel, 2026-12-10, GATOR: every separate item, none that is nothing; tn_parts.rs). Core p.76.
+pub fn base_parts_for(b: &Battle, attacker: UnitId, target: UnitId) -> crate::tn_parts::Parts {
+    use crate::tn_parts as tp;
+    let a = &b.units[attacker];
+    let a_hex = crate::hex_geometry::parse_hex_label(a.hex.as_deref().unwrap()).unwrap();
+    let t_hex = crate::hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
+    let h = crate::attack_resolution::standing();
+    let mut p: tp::Parts = vec![("piloting skill".to_string(), a.piloting)];
+    tp::put(&mut p, &format!("you {}", match a.move_mode.as_str() { "Stand Still" => "stood still".to_string(), "Walk" => "walked".into(), "Run" => "ran".into(), "Jump" => "jumped".into(), m => m.to_lowercase() }), crate::combat::mode_to_amm(&a.move_mode));
+    tp::put(&mut p, "target's movement", crate::attack_resolution::target_tmm(&b.units[target]));
+    if let Ok(trace) = crate::los::trace_los_path(a_hex, t_hex, &b.board, h, h) {
+        p.extend(tp::los_parts(&trace, b, true));
+    }
+    tp::put(&mut p, "target is prone", crate::attack_resolution::prone_target_modifier(&b.units[target], 1));
+    tp::put(&mut p, "taser or implant interference", crate::advanced_weapons::own_attack_modifier(a, true));
+    tp::put(&mut p, "damaged torso-cockpit sensors", torso_cockpit_sensor_penalty(a));
+    tp::put(&mut p, "tripod pilot or superheavy 'Mech", physical_attacker_modifier(a));
+    tp::close(p, base_tn_for(b, attacker, target), "other")
 }
 
 /// Pile 4: the arc action (a twist, if it may still declare one) and attack type with the most expected damage,

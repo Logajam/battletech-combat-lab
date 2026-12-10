@@ -10,20 +10,20 @@
   [Movement] Blue: 0509 N -> 0112 NE, Walk (6 MP, 5 hexes, 4 heat; budget walk 6 / run 9 / jump 0) - includes a backward move
   [Movement select] Red: score 786.592 = dealt 16.29 x1.01 + (HP 592.0 - received 8.56 x1.00 - PSR 0.00) / enemy future 13.27 x my future 17.52 [enemy held at 0112; 15 spots with LOS]
   [Movement] Red: 0505 S -> 0206 S, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
-  [Ranged] Blue -> Red: range 6, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['ISMediumVSPLaser', 'ISMediumVSPLaser', 'ISERLargeLaser'] (weapon heat 26 of budget 52 = max 30 + sink 26 - current 0 - movement 4 - other 0; expected dmg 8.56)
+  [Ranged] Blue -> Red: range 6, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISMediumVSPLaser', 'ISMediumVSPLaser', 'ISERLargeLaser'] (weapon heat 26 of budget 52 = max 30 + sink 26 - current 0 - movement 4 - other 0; expected dmg 8.56)
   [Ranged] Blue fires in order: ['ISERLargeLaser', 'ISMediumVSPLaser', 'ISMediumVSPLaser'].
-    ISERLargeLaser: needs 6 (range mod +0), rolled 7 -> HIT
-    ISMediumVSPLaser: needs 9 (range mod +4, modifiers -1), rolled 9 -> HIT
-    ISMediumVSPLaser: needs 9 (range mod +4, modifiers -1), rolled 7 -> miss
-  [Ranged] Red -> Blue: range 6, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISERPPC', 'ISERPPC', 'ISMediumLaser', 'ISLargePulseLaser', 'ISLRM15'] (weapon heat 56 of budget 58 = max 30 + sink 30 - current 0 - movement 2 - other 0; expected dmg 16.27)
+    ISERLargeLaser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 7 -> HIT
+    ISMediumVSPLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O ISMediumVSPLaser's own modifier -1 + R long range 4), rolled 9 -> HIT
+    ISMediumVSPLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O ISMediumVSPLaser's own modifier -1 + R long range 4), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 6, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISERPPC', 'ISERPPC', 'ISMediumLaser', 'ISLargePulseLaser', 'ISLRM15'] (weapon heat 56 of budget 58 = max 30 + sink 30 - current 0 - movement 2 - other 0; expected dmg 16.27)
   [Ranged] Red fires in order: ['ISERPPC', 'ISERPPC', 'ISLargePulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISLRM15', 'ISMediumLaser'].
-    ISERPPC: needs 8 (range mod +0), rolled 3 -> miss
-    ISERPPC: needs 8 (range mod +0), rolled 10 -> HIT
-    ISLargePulseLaser: needs 8 (range mod +2, modifiers -2), rolled 10 -> HIT
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 6 -> miss
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 3 -> miss
-    ISLRM15: needs 9 (range mod +1), rolled 7 -> miss [ISLRM15 Ammo: 7 shots left]
-    ISMediumLaser: needs 10 (range mod +2), rolled 6 -> miss
+    ISERPPC: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 3 -> miss
+    ISERPPC: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 10 -> HIT
+    ISLargePulseLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O ISLargePulseLaser's own modifier -2 + R medium range 2), rolled 10 -> HIT
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 6 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 3 -> miss
+    ISLRM15: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R inside the weapon's minimum range 1), rolled 7 -> miss [ISLRM15 Ammo: 7 shots left]
+    ISMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R medium range 2), rolled 6 -> miss
   [Resolve] Blue -> Red: ISERLargeLaser
     ISERLargeLaser hit for 8:
       Hit location roll 7 (front table): Center Torso.
@@ -100,10 +100,10 @@ Heat Phase (ammo explosion) consciousness check (pilot, 1 pilot hits): needs 3. 
   [Movement] Blue: 0112 NE -> 0205 NE, Run (9 MP, 7 hexes, 6 heat; budget walk 6 / run 9 / jump 0)
   [Ranged] Red: shut down - no attacks.
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 2 (gunnery 4 + AMM 2 [Run] + TMM -4 + LOS 0 + heat 0); firing ['ISMediumVSPLaser', 'ISMediumVSPLaser', 'ISERLargeLaser'] (aimed at Center Torso) (weapon heat 26 of budget 46 = max 30 + sink 26 - current 4 - movement 6 - other 0; expected dmg 26.00)
-    ISMediumVSPLaser: needs -1 (range mod +0, modifiers -3) aimed at Center Torso, rolled 10 -> HIT
-    ISMediumVSPLaser: needs -1 (range mod +0, modifiers -3) aimed at Center Torso, rolled 8 -> HIT
-    ISERLargeLaser: needs 2 (range mod +0) aimed at Center Torso, rolled 5 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 2 (G gunnery skill 4 + A you ran 2 + T target's movement -4); firing ['ISMediumVSPLaser', 'ISMediumVSPLaser', 'ISERLargeLaser'] (aimed at Center Torso) (weapon heat 26 of budget 46 = max 30 + sink 26 - current 4 - movement 6 - other 0; expected dmg 26.00)
+    ISMediumVSPLaser: needs -1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O ISMediumVSPLaser's own modifier -3) aimed at Center Torso, rolled 10 -> HIT
+    ISMediumVSPLaser: needs -1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O ISMediumVSPLaser's own modifier -3) aimed at Center Torso, rolled 8 -> HIT
+    ISERLargeLaser: needs 2 (G gunnery skill 4 + A you ran 2 + T target's movement -4) aimed at Center Torso, rolled 5 -> HIT
   [Resolve] Blue -> Red: ISMediumVSPLaser
     ISMediumVSPLaser hit for 9: aimed at Center Torso, 1D6 6 - on target.
 9 damage (ENERGY) incoming to Center Torso (rear_armor).
@@ -130,7 +130,7 @@ FALL (auto-fail (shut down)): Imp IMP-3E takes 10 falling damage (1D6 4: front t
   Seatbelt check: immobile - pilot takes 1 hit automatically (2/6).
 Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 9.
   Pilot stays conscious.
-  [Physical] Blue -> Red: Sword (Right Arm) needs -1 (piloting 5 + base -4 + attack -2), rolled 6 -> HIT (7 dmg, rear side)
+  [Physical] Blue -> Red: Sword (Right Arm) needs -1 (G piloting skill 5 + A you ran 2 + T target's movement -4 + O target is prone -2 + O Sword (Right Arm): its own modifier -2), rolled 6 -> HIT (7 dmg, rear side)
     Sword (Right Arm) hits Red's Left Torso for 7.
 7 damage (PHYSICAL) incoming to Left Torso (rear_armor).
   [STANDARD/PHYSICAL] 2 armor pts destroyed at rear_armor (2 -> 0 remaining). 5 damage applied to structure [STANDARD] (11 -> 6/21 remaining).
@@ -145,20 +145,20 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 9.
 
 === TURN 3 ===
   Initiative: Red lost the roll, moves first (rolled Red 4, Blue 9).
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 12.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 12.
   Success - Imp IMP-3E is standing (remaining running MP 3).
   [Movement select] Red: score 168.576 = dealt 7.57 x1.00 + (HP 501.0 - received 41.64 x1.97 - PSR 0.00) / enemy future 28.05 x my future 10.78 [two-ply, 30 of 41 spots (grid search) x 580 replies (short list); modeled reply Blue -> 0206 SE Walk]
   [Movement] Red: 0206 S -> 0307 SE, Run (2 MP, 1 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 3 MP left)
   [Movement select] Blue: score 1035.283 = dealt 41.64 x1.97 + (HP 374.0 - received 7.57 x1.01 - PSR 0.00) / enemy future 10.78 x my future 28.05 [enemy held at 0307; 154 spots with LOS]
   [Movement] Blue: 0205 NE -> 0206 SW, Walk (6 MP, 3 hexes, 4 heat; budget walk 6 / run 9 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['ISLargePulseLaser'] (weapon heat 10 of budget 57 = max 30 + sink 29 - current 0 - movement 2 - other 0; expected dmg 7.50)
-    ISLargePulseLaser: needs 5 (range mod +0, modifiers -2), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['ISLargePulseLaser'] (weapon heat 10 of budget 57 = max 30 + sink 29 - current 0 - movement 2 - other 0; expected dmg 7.50)
+    ISLargePulseLaser: needs 5 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O ISLargePulseLaser's own modifier -2), rolled 4 -> miss
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 1 + heat 1); firing ['ISMediumVSPLaser', 'ISMediumVSPLaser', 'ISERLargeLaser'] (weapon heat 26 of budget 42 = max 30 + sink 26 - current 10 - movement 4 - other 0; expected dmg 21.17)
-    ISMediumVSPLaser: needs 4 (range mod +0, modifiers -3), rolled 7 -> HIT
-    ISMediumVSPLaser: needs 4 (range mod +0, modifiers -3), rolled 11 -> HIT
-    ISERLargeLaser: needs 7 (range mod +0), rolled 7 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1); firing ['ISMediumVSPLaser', 'ISMediumVSPLaser', 'ISERLargeLaser'] (weapon heat 26 of budget 42 = max 30 + sink 26 - current 10 - movement 4 - other 0; expected dmg 21.17)
+    ISMediumVSPLaser: needs 4 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1 + O ISMediumVSPLaser's own modifier -3), rolled 7 -> HIT
+    ISMediumVSPLaser: needs 4 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1 + O ISMediumVSPLaser's own modifier -3), rolled 11 -> HIT
+    ISERLargeLaser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O your heat 1), rolled 7 -> HIT
   [Resolve] Blue -> Red: ISMediumVSPLaser
     ISMediumVSPLaser hit for 9:
       Hit location roll 8 (rear table): Left Torso.

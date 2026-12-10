@@ -169,6 +169,8 @@ pub struct Battle {
     pub piloting: i64,
     /// The unit whose Piloting is set by `with_piloting` now: the PSR lines name it (Daniel, 2026-12-09: "PSR's in the log are still missing labels that let you know which unit is taking the PSR")
     pub psr_unit: Option<UnitId>,
+    /// the named items of the modifier the NEXT `roll_psrs` is given (Daniel, 2026-12-10, GATOR for every calculated number); taken by that roll
+    pub psr_items: crate::tn_parts::Parts,
     /// hazards._IN_PHASE
     pub hazards_in_phase: bool,
     /// the decision seam in replay mode (INTEGRATION__decisions): the recorded bot answers
@@ -277,6 +279,7 @@ impl Battle {
             turn: 0,
             piloting,
             psr_unit: None,
+            psr_items: Vec::new(),
             hazards_in_phase: false,
             replay: None,
             legate: Default::default(),

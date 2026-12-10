@@ -249,15 +249,7 @@ fn roll_designation(b: &mut Battle, attacker: UnitId, target: UnitId, aim: &'sta
     // the number's parts, as the ranged attack lines show theirs (bug B16, Daniel 2026-11-22: "TAG's to-hit number is not expanded";
     // a known change from the answer key, whose test `stage6_battles.rs` was removed 2026-11-24); read only, after the roll
     let parts = crate::attack_resolution::weapon_attack_parts(b, attacker, target, weapon, aim == "hex").unwrap_or_default();
-    // written as the [Ranged] lines write theirs: "AMM 1 [Walk]" (the label's bracket goes after the number)
-    let parts = parts
-        .iter()
-        .map(|(k, v)| match k.split_once(' ') {
-            Some((name, note)) if note.starts_with('[') => format!("{} {} {}", name, v, note),
-            _ => format!("{} {}", k, v),
-        })
-        .collect::<Vec<_>>()
-        .join(" + ");
+    let parts = crate::tn_parts::text(&parts);
     // a Recon Camera only spots: it "never designates targets for TAG-guided weapons" (TO:AUE p.150)
     let camera = b.units[attacker].items[weapon].name.to_uppercase().replace([' ', '-'], "").contains("RECONCAMERA");
     if roll >= tn && !camera && b.units[target].tag_designated.as_deref() != Some("mech") {

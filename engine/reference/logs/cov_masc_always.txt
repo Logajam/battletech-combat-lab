@@ -28,14 +28,14 @@
   [Movement select] Red: score 745.764 = dealt 2.86 x1.01 + (HP 182.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 1.35 x my future 5.51 [enemy held at 1107; 247 spots with LOS]
   [Movement] Red: 1013 SE -> 1007 N, Run (12 MP, 7 hexes, 2 heat; budget walk 6 / run 12 / jump 5)
   [Ranged] Blue: no weapon can bear on Red (left side arc) - can't fire.
-  [Ranged] Red -> Blue: range 1, base TN 12 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 40 = max 30 + sink 12 - current 0 - movement 2 - other 0; expected dmg 2.50)
+  [Ranged] Red -> Blue: range 1, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 40 = max 30 + sink 12 - current 0 - movement 2 - other 0; expected dmg 2.50)
   [Ranged] Red fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 9 (range mod +0, modifiers -3), rolled 4 -> miss
-    ISERMediumLaser: needs 11 (range mod +0, modifiers -1), rolled 2 -> miss
-    ISERMediumLaser: needs 11 (range mod +0, modifiers -1), rolled 8 -> miss
-  [Physical] Red -> Blue: kick (Left Leg) needs 12 (piloting 5 + base 8 + attack -1), rolled 9 -> miss (6 dmg, left side)
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 2 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1), rolled 4 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 2 + O targeting computer -1), rolled 2 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 2 + O targeting computer -1), rolled 8 -> miss
+  [Physical] Red -> Blue: kick (Left Leg) needs 12 (G piloting skill 5 + A you ran 2 + T target's movement 4 + O woods in the target's hex 2 + O kick (Left Leg): its own modifier -1), rolled 9 -> miss (6 dmg, left side)
 PSR trigger: missed a kick -> +0.
-Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
+Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 14 + engine 0 - sinks 12 -> 4
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
@@ -56,18 +56,18 @@ Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 6.
       Leg actuator hit at Left Leg (1 destroyed there) - walk MP now 5.
       Hip specifically destroyed at Left Leg - running-mode Movement Phase PSR trigger now active.
 PSR trigger: 1 leg actuator(s) destroyed at Left Leg this phase -> +1, one roll.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O leg actuator destroyed at Left Leg this phase 1). Rolled 7.
   Succeeded - remains standing.
     Blue: MASC (turn 3 in a row) needs 7, rolled 11 - works.
   [Movement select] Blue: score 38.276 = dealt 2.80 x1.22 + (HP 118.0 - received 3.55 x1.01 - PSR 0.00) / enemy future 4.43 x my future 1.35 [enemy held at 0610; 293 spots with LOS]
   [Movement] Blue: 1107 N -> 0611 NE, Run (16 MP, 10 hexes, 2 heat; budget walk 8 / run 16 / jump 0)
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 4 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 9 of budget 32 = max 30 + sink 11 - current 4 - movement 5 - other 0; expected dmg 3.33)
+  [Ranged] Red -> Blue: range 1, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4); firing ['ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 9 of budget 32 = max 30 + sink 11 - current 4 - movement 5 - other 0; expected dmg 3.33)
   [Ranged] Red fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 8 (range mod +0, modifiers -3), rolled 11 -> HIT
-    ISERMediumLaser: needs 10 (range mod +0, modifiers -1), rolled 10 -> HIT
-  [Ranged] Blue -> Red: range 1, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 1.75)
-    CLLRM10: needs 9 (range mod +0), rolled 4 -> miss [Clan Ammo LRM-10: 11 shots left]
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1), rolled 11 -> HIT
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O targeting computer -1), rolled 10 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 1.75)
+    CLLRM10: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 4 -> miss [Clan Ammo LRM-10: 11 shots left]
   [Resolve] Red -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
       Hit location roll 10 (left table): Front Right Leg.
@@ -80,9 +80,9 @@ Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
       Hit location roll 3 (left table): Rear Left Leg.
 5 damage (ENERGY) incoming to Rear Left Leg (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining).
-  [Physical] Blue -> Red: kick (Front Left Leg) needs 9 (piloting 5 + base 5 + attack -1), rolled 7 -> miss (4 dmg, rear side)
+  [Physical] Blue -> Red: kick (Front Left Leg) needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O kick (Front Left Leg): its own modifier -1), rolled 7 -> miss (4 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Blue: Attack Phase PSR: needs 3 (Piloting 5 + -2). Rolled 5.
+Blue: Attack Phase PSR: needs 3 (G piloting skill 5 + O missed a kick 0 + O quad with every leg -2). Rolled 5.
   Succeeded - remains standing.
   [Heat] Red: 4 + movement 5 + weapons 9 + engine 0 - sinks 11 -> 7
   [Heat] Red: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -95,7 +95,7 @@ Blue: Attack Phase PSR: needs 3 (Piloting 5 + -2). Rolled 5.
     Red: MASC (turn 4 in a row) needs 10, rolled 7 - FAILS.
   [Movement select] Red: score 798.869 = dealt 0.98 x1.00 + (HP 182.0 - received 1.75 x1.00 - PSR 0.83) / enemy future 1.52 x my future 6.76 [two-ply, 145 of 818 spots (grid search) x 2181 replies (short list); modeled reply Blue -> 0813 N Walk]
   [Movement] Red: 0610 N -> 1007 S, Jump (5 MP, 5 hexes, 5 heat; budget walk 4 / run 6 / jump 5)
-Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 6 (Piloting 5 + +1). Rolled 2.
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 1). Rolled 2.
   Failed - falls.
 FALL (failed Movement Phase PSR (jump)): Falcon FLC-5P takes 3 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 9 -> Left Leg
@@ -115,11 +115,11 @@ FALL (failed Movement Phase PSR (jump)): Falcon FLC-5P takes 3 falling damage (1
       Current crit slots in Rear Right Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Rear Right Leg (2 destroyed there) - walk MP now 7.
 PSR trigger: 1 leg actuator(s) destroyed at Rear Right Leg this phase -> +1, one roll.
-Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 7.
+Blue: Attack Phase PSR: needs 4 (G piloting skill 5 + O leg actuator destroyed at Rear Right Leg this phase 1 + O quad with every leg -2). Rolled 7.
   Succeeded - remains standing.
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 1, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 1 + heat 0 + prone target -2); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 2.63)
-    CLLRM10: needs 8 (range mod +0), rolled 9 -> HIT [Clan Ammo LRM-10: 10 shots left]
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + O target is prone -2); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 2.63)
+    CLLRM10: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + O target is prone -2), rolled 9 -> HIT [Clan Ammo LRM-10: 10 shots left]
   [Resolve] Blue -> Red: CLLRM10
     CLLRM10 hit: cluster roll 8 on the 10-column table -> 6 connect (6 dmg).
       Group 1/2: Hit location roll 7 (rear table): Center Torso.
@@ -130,7 +130,7 @@ Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 7.
       Group 2/2: Hit location roll 6 (rear table): Right Torso.
 1 damage (MISSILE) incoming to Right Torso (rear_armor).
   [STANDARD/MISSILE] 1 armor pts destroyed at rear_armor (3 -> 2 remaining).
-  [Physical] Blue -> Red: kick (Front Left Leg) needs 8 (piloting 5 + base 4 + attack -1), rolled 10 -> HIT (4 dmg, rear side)
+  [Physical] Blue -> Red: kick (Front Left Leg) needs 8 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + O target is prone -2 + O kick (Front Left Leg): its own modifier -1), rolled 10 -> HIT (4 dmg, rear side)
     kick (Front Left Leg) hits Red's Left Torso for 4.
 4 damage (PHYSICAL) incoming to Left Torso (rear_armor).
   [STANDARD/PHYSICAL] 3 armor pts destroyed at rear_armor (3 -> 0 remaining). 1 damage applied to structure [STANDARD] (7 -> 6/7 remaining).
@@ -147,19 +147,19 @@ Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 7.
   [Movement select] Blue: score 132.930 = dealt 9.38 x1.47 + (HP 106.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.58 x my future 4.02 [two-ply, 250 of 1308 spots (grid search) x 1 replies (short list); modeled reply Red -> 1007 S Run]
   [Movement] Blue: 1006 SW -> 1006 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 7 / run 11 / jump 0)
     Blue: masc failure - critical check 7: 0 critical hit(s).
-Stand attempt 1: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 8.
+Stand attempt 1: needs 5 (G piloting skill 5 + O leg actuators destroyed earlier 1 + O standing up -1). Rolled 8.
   Success - Falcon FLC-5P is standing (remaining running MP 6).
-Red: Movement Phase PSR (running mode, Hip/leg destroyed while running): needs 6 (Piloting 5 + +1). Rolled 8.
+Red: Movement Phase PSR (running mode, Hip/leg destroyed while running): needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 1). Rolled 8.
   Succeeded - remains standing.
   [Movement select] Red: score 247.292 = dealt 19.88 x1.22 + (HP 166.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 4.02 x my future 5.41 [enemy held at 1006; 70 spots with LOS]
   [Movement] Red: 1007 S -> 1106 N, Run (6 MP, 2 hexes, 2 heat; budget walk 5 / run 8 / jump 5; stood up with 6 MP left)
   [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 38 = max 30 + sink 11 - current 1 - movement 2 - other 0; expected dmg 12.72)
+  [Ranged] Red -> Blue: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 38 = max 30 + sink 11 - current 1 - movement 2 - other 0; expected dmg 12.72)
   [Ranged] Red fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 4 (range mod +0, modifiers -3), rolled 11 -> HIT
-    ISERMediumLaser: needs 6 (range mod +0, modifiers -1), rolled 8 -> HIT
-    ISERMediumLaser: needs 6 (range mod +0, modifiers -1), rolled 7 -> HIT
+    ISMediumPulseLaser: needs 4 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1), rolled 11 -> HIT
+    ISERMediumLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + O targeting computer -1), rolled 8 -> HIT
+    ISERMediumLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + O targeting computer -1), rolled 7 -> HIT
   [Resolve] Red -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
       Hit location roll 10 (rear table): Front Left Leg.
@@ -204,17 +204,17 @@ FALL (automatic fall): Snow Fox 2 takes 2 falling damage (1D6 4: front table, 5-
   [Movement select] Red: score 555.533 = dealt 23.94 x1.84 + (HP 166.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 2.93 x my future 9.03 [two-ply, 195 of 796 spots (grid search) x 1 replies (short list); modeled reply Blue -> 1006 SW Run]
   [Movement] Red: 1106 N -> 1106 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 5)
     Red: masc failure - critical check 5: 0 critical hit(s).
-Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 7.
+Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O legs destroyed earlier 1 + O a quad with a hip out keeps a leg -1 + O standing up -1). Rolled 7.
   Success - Snow Fox 2 is standing (remaining running MP 7).
   [Movement select] Blue: score 32.374 = dealt 5.15 x1.47 + (HP 80.0 - received 12.69 x1.00 - PSR 0.00) / enemy future 9.03 x my future 3.32 [enemy held at 1106; 91 spots with LOS]
   [Movement] Blue: 1006 SW -> 1107 N, Run (5 MP, 1 hexes, 2 heat; budget walk 6 / run 9 / jump 0; stood up with 7 MP left)
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 9 of budget 35 = max 30 + sink 11 - current 6 - movement 0 - other 0; expected dmg 10.00)
+  [Ranged] Red -> Blue: range 1, base TN 6 (G gunnery skill 4 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 9 of budget 35 = max 30 + sink 11 - current 6 - movement 0 - other 0; expected dmg 10.00)
   [Ranged] Red fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 3 (range mod +0, modifiers -3), rolled 5 -> HIT
-    ISERMediumLaser: needs 5 (range mod +0, modifiers -1), rolled 8 -> HIT
-  [Ranged] Blue -> Red: range 1, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 3.68)
-    CLLRM10: needs 7 (range mod +0), rolled 4 -> miss [Clan Ammo LRM-10: 9 shots left]
+    ISMediumPulseLaser: needs 3 (G gunnery skill 4 + O woods in the target's hex 2 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1), rolled 5 -> HIT
+    ISERMediumLaser: needs 5 (G gunnery skill 4 + O woods in the target's hex 2 + O targeting computer -1), rolled 8 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 3.68)
+    CLLRM10: needs 7 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1), rolled 4 -> miss [Clan Ammo LRM-10: 9 shots left]
   [Resolve] Red -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
       Hit location roll 5 (front table): Rear Right Leg.
@@ -266,7 +266,7 @@ FALL (automatic fall): Snow Fox 2 takes 2 falling damage (1D6 5: front table, 5-
   [Movement select] Red: score 848.529 = dealt 15.31 x1.14 + (HP 166.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 2.29 x my future 11.44 [two-ply, 296 of 1096 spots (grid search) x 1 replies (short list); modeled reply Blue -> 1107 N Run]
   [Movement] Red: 1106 N -> 1006 N, Walk (4 MP, 1 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
     Red: masc failure - critical check 7: 0 critical hit(s).
-Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 4.
+Stand attempt 1: needs 8 (G piloting skill 5 + O leg actuators destroyed earlier 3 + O legs destroyed earlier 2 + O a quad with a hip out keeps a leg -1 + O standing up -1). Rolled 4.
   Failed to stand.
 FALL (failed to stand): Snow Fox 2 takes 2 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 6 -> Right Torso
@@ -274,7 +274,7 @@ FALL (failed to stand): Snow Fox 2 takes 2 falling damage (1D6 5: front table, 5
   Right Torso already destroyed - damage transfers to Center Torso.
   [STANDARD/IMPACT] 2 armor pts destroyed at armor (6 -> 4 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
-Stand attempt 2: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 6.
+Stand attempt 2: needs 8 (G piloting skill 5 + O leg actuators destroyed earlier 3 + O legs destroyed earlier 2 + O a quad with a hip out keeps a leg -1 + O standing up -1). Rolled 6.
   Failed to stand.
 FALL (failed to stand): Snow Fox 2 takes 2 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 6 -> Right Torso
@@ -282,7 +282,7 @@ FALL (failed to stand): Snow Fox 2 takes 2 falling damage (1D6 2: front table, 5
   Right Torso already destroyed - damage transfers to Center Torso.
   [STANDARD/IMPACT] 2 armor pts destroyed at armor (4 -> 2 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
-Stand attempt 3: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 2.
+Stand attempt 3: needs 8 (G piloting skill 5 + O leg actuators destroyed earlier 3 + O legs destroyed earlier 2 + O a quad with a hip out keeps a leg -1 + O standing up -1). Rolled 2.
   Failed to stand.
 FALL (failed to stand): Snow Fox 2 takes 2 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 7 -> Center Torso
@@ -294,12 +294,12 @@ FALL (failed to stand): Snow Fox 2 takes 2 falling damage (1D6 1: rear table, 5-
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Blue: still prone at 1107.
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 5 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 2 + heat 0 + prone target -2); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 36 = max 30 + sink 11 - current 4 - movement 1 - other 0; expected dmg 15.17)
+  [Ranged] Red -> Blue: range 1, base TN 5 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O target is prone -2); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 36 = max 30 + sink 11 - current 4 - movement 1 - other 0; expected dmg 15.17)
   [Ranged] Red fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 2 (range mod +0, modifiers -3), rolled 2 -> HIT
-    ISERMediumLaser: needs 4 (range mod +0, modifiers -1), rolled 10 -> HIT
-    ISERMediumLaser: needs 4 (range mod +0, modifiers -1), rolled 6 -> HIT
-  [Ranged] Blue -> Red: range 1, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0 + prone +2); firing nothing (weapon heat 0 of budget 36 = max 30 + sink 8 - current 0 - movement 2 - other 0; expected dmg 0.00)
+    ISMediumPulseLaser: needs 2 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O target is prone -2 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1), rolled 2 -> HIT
+    ISERMediumLaser: needs 4 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O target is prone -2 + O targeting computer -1), rolled 10 -> HIT
+    ISERMediumLaser: needs 4 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O target is prone -2 + O targeting computer -1), rolled 6 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + O firing while prone 2); firing nothing (weapon heat 0 of budget 36 = max 30 + sink 8 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Resolve] Red -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
       Hit location roll 7 (left table): Left Torso.

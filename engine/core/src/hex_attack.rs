@@ -62,6 +62,8 @@ pub struct HexCtx {
     /// sensors, prone, spotting, secondary target, own stealth...: the rest of the base number, with its words
     pub other_mod: i64,
     pub cond_note: String,
+    /// the base number in its named items (tn_parts.rs), GATOR order
+    pub parts: crate::tn_parts::Parts,
     /// the number before the weapon's range band, its own modifiers and the immobile -4
     pub pre_tn: i64,
     pub a_facing: i64,
@@ -288,6 +290,20 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
     add("secondary target", sec_mod);
     let other_mod = cond_mod + own + spot_own + spot_extra + sec_mod;
     let pre_tn = b.units[attacker].gunnery + amm + los_modifier + heat_mod + other_mod;
+    let parts = {
+        use crate::tn_parts as tp;
+        let mut p: tp::Parts = vec![("gunnery skill".to_string(), b.units[attacker].gunnery)];
+        tp::put(&mut p, &format!("you {}", match b.units[attacker].move_mode.as_str() { "Stand Still" => "stood still".to_string(), "Walk" => "walked".into(), "Run" => "ran".into(), "Jump" => "jumped".into(), m => m.to_lowercase() }), amm);
+        tp::put(&mut p, "terrain on the line", los_modifier);
+        tp::put(&mut p, "your heat", heat_mod);
+        tp::put(&mut p, "your own stealth equipment", own);
+        let cond = tp::condition_parts(b, attacker);
+        p.extend(cond);
+        tp::put(&mut p, "you also spotted this turn", spot_own);
+        tp::put(&mut p, "indirect fire through a spotter", spot_extra);
+        tp::put(&mut p, "secondary target", sec_mod);
+        tp::close(p, pre_tn, "other")
+    };
     let adjust = ar::with_range_adjuster(
         Adjuster {
             attacker,
@@ -321,6 +337,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
         heat_mod,
         other_mod,
         cond_note,
+        parts,
         pre_tn,
         a_facing,
         arc_choices,
@@ -384,6 +401,44 @@ pub fn weapon_tn(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound) -> R
         tn += ctx.mortar_alone;
     }
     Ok(tn)
+}
+
+/// The number `w` is rolled against with `round` at the hex, in its named items (see `tn_parts`); the same sums as `weapon_tn`.
+fn row_parts(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound, tn: i64) -> serde_json::Value {
+    crate::tn_parts::json(&item_parts(b, ctx, w, round, tn))
+}
+
+/// `row_parts` as the list (the combat log writes it as text).
+fn item_parts(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound, tn: i64) -> crate::tn_parts::Parts {
+    use crate::tn_parts as tp;
+    let a = ctx.attacker;
+    let round = &effective_round(b, ctx, w, round);
+    let plan = &round.plan;
+    let mut p = ctx.parts.clone();
+    if round.munition == "homing" && wp::is_arrow(b, a, w) {
+        return vec![("homing missile: flat number".to_string(), tn)];
+    }
+    if !wp::is_arrow(b, a, w) {
+        let rm = fire_modes::range_mod(b, a, w, plan, ctx.distance).unwrap_or(0);
+        let bracket = fire_modes::bracket(b, a, w, plan, ctx.distance);
+        let band = match bracket { Some("medium") => crate::combat::RANGE_MOD_MEDIUM, Some("long") => crate::combat::RANGE_MOD_LONG, _ => crate::combat::RANGE_MOD_SHORT };
+        tp::put(&mut p, match bracket { Some("medium") => "medium range", Some("long") => "long range", _ => "short range" }, band);
+        tp::put(&mut p, "inside the weapon's minimum range", rm - band);
+        let mut own: Vec<(String, i64)> = Vec::new();
+        ctx.adjust.parts(b, w, bracket, Some(plan), &mut |l, v| own.push((l.to_string(), v)));
+        p.extend(own);
+        if !plan.thunder_missile() && plan.kind != "saturation" && !wp::is_art_cannon(b, a, w) {
+            tp::put(&mut p, "a hex is an immobile target", ar::IMMOBILE_TMM);
+        }
+        // mortars (TO:AUE p.136), as `weapon_tn` does
+        if ctx.indirect && ctx.spotter.is_none() {
+            tp::put(&mut p, "mortar fired indirectly with no spotter", crate::advanced_weapons::MORTAR_INDIRECT_MODIFIER - crate::advanced_weapons::MORTAR_DIRECT_MODIFIER);
+        } else if ctx.spotter.is_some() && crate::advanced_weapons::is_mortar(b, a, w) {
+            tp::put(&mut p, "mortar fired through a spotter", ctx.mortar_alone - crate::advanced_weapons::MORTAR_DIRECT_MODIFIER);
+        }
+    }
+    tp::put(&mut p, &format!("ammunition: {}", plan.label()), plan.tn());
+    tp::close(p, tn, "other")
 }
 
 /// The arc action the shot is made with: the twist asked for, else the first that lets every chosen weapon bear, else the one that lets
@@ -456,7 +511,7 @@ pub fn weapon_rows(b: &mut Battle, ctx: &HexCtx) -> Vec<serde_json::Value> {
         } else {
             b.units[a].items[w].weapon_range.as_ref().map(|r| json!({"min": r.min, "short": r.short, "medium": r.medium, "long": r.long}))
         };
-        rows.push(json!({"id": w, "name": iname, "loc": ctx.adjust.locs.get(&w), "heat": heat, "ev": 0.0, "tn": tn.map(|t| t.max(crate::weapon_selection::PRE_TN_MIN)),
+        rows.push(json!({"id": w, "name": iname, "loc": ctx.adjust.locs.get(&w), "heat": heat, "ev": 0.0, "tn": tn.map(|t| t.max(crate::weapon_selection::PRE_TN_MIN)), "parts": match (&round, tn) { (Some(r), Some(t)) => row_parts(b, ctx, w, r, t), _ => serde_json::Value::Null },
                          "adj": tn.map(|t| t - ctx.pre_tn), "range": bracket, "damage": serde_json::Value::Null, "rack": b.units[a].items[w].rack_size, "in_range": in_range, "jammed": jammed,
                          "needs_twist": in_range && first_un.contains(&w), "why": if bears { why } else { Some("the hex is outside its firing arc".to_string()) },
                          "effect": effect, "modes": modes, "mode": round.as_ref().map(|r| r.munition.clone()), "rates": [], "shots": serde_json::Value::Null, "bins": bins,
@@ -551,12 +606,9 @@ pub fn fire_with(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut 
         let names: Vec<String> = weapons.iter().map(|w| u.items[*w].name.clone()).collect();
         let firing = if names.is_empty() { "nothing".to_string() } else { crate::damage_resolution::py_str_list(&names) };
         let mut line = format!(
-            "  [Ranged] {} -> hex {}: range {}, base TN {} (gunnery {} + AMM {} [{}] + LOS {} + heat {}",
-            a_name, label, ctx.distance, ctx.pre_tn, u.gunnery, ctx.amm, u.move_mode, ctx.los_modifier, ctx.heat_mod
+            "  [Ranged] {} -> hex {}: range {}, base TN {} ({}",
+            a_name, label, ctx.distance, ctx.pre_tn, crate::tn_parts::text(&ctx.parts)
         );
-        if !ctx.cond_note.is_empty() {
-            line += &format!(" + {}", ctx.cond_note);
-        }
         line += &format!("; a hex is an immobile target {} on each weapon but artillery and Apollo saturation, pp.64, 182, 197); firing {} (weapon heat {}", ar::IMMOBILE_TMM, firing, weapon_heat);
         if surcharge != 0 {
             line += &format!(" +{} damaged radical", surcharge);
@@ -601,13 +653,15 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
     }
     let roll = b.roll_2d6();
     let hit = roll >= tn;
+    let tn_text = crate::tn_parts::text(&item_parts(b, ctx, w, r, tn));
     b.log(format!(
-        "    {}{} at hex {}{}: needs {}, rolled {} - {}.",
+        "    {}{} at hex {}{}: needs {} ({}), rolled {} - {}.",
         wname,
         round,
         label,
         if note.is_empty() { String::new() } else { format!(" [{}]", note) },
         tn,
+        tn_text,
         roll,
         if hit { "HIT" } else { "miss" }
     ));

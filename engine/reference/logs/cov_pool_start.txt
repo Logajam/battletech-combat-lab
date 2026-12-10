@@ -19,18 +19,18 @@
   [Movement select] Red 1: Princess (modern, attack): utility -10.89 = -fall 0.00 + bravery -8.35 [1.00 x 0.00 x 1.5 - taken 8.35] - aggression 5.00 + close range 5.45 - mutual support 3.00 - facing 0 + hold 0.00 [194 of 210 spots; enemy moved]
   [Movement] Red 1: 0808 S -> 0709 N, Jump (1 MP, 1 hexes, 3 heat; budget walk 5 / run 8 / jump 1)
   [Spot] Red 1 spots Blue for indirect fire (p.70) and holds its own fire.
-  [Ranged] Blue -> Red 1: range 2, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 8.35, about 5.25 expected dmg)
+  [Ranged] Blue -> Red 1: range 2, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 8.35, about 5.25 expected dmg)
   [Ranged] Blue fires in order: ['Medium Laser', 'ISStreakSRM2'].
-    Medium Laser: needs 7 (range mod +0), rolled 10 -> HIT
-    ISStreakSRM2: needs 7 (range mod +0), rolled 10 -> HIT
+    Medium Laser: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 10 -> HIT
+    ISStreakSRM2: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 10 -> HIT
       [IS Streak SRM 2 Ammo: 49 shots left]
   [Ranged] Red 1: spots Blue for indirect fire - holds its own fire.
   [Ranged] Red 2 twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red 2 -> Blue: range 1, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 40 = max 30 + sink 12 - current 0 - movement 2 - other 0; expected dmg 6.28)
+  [Ranged] Red 2 -> Blue: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 40 = max 30 + sink 12 - current 0 - movement 2 - other 0; expected dmg 6.28)
   [Ranged] Red 2 fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 7 (range mod +0, modifiers -3), rolled 6 -> miss
-    ISERMediumLaser: needs 9 (range mod +0, modifiers -1), rolled 3 -> miss
-    ISERMediumLaser: needs 9 (range mod +0, modifiers -1), rolled 7 -> miss
+    ISMediumPulseLaser: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1), rolled 6 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O targeting computer -1), rolled 3 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O targeting computer -1), rolled 7 -> miss
   [Resolve] Blue -> Red 1: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 6 (right table): Right Leg.
@@ -60,17 +60,17 @@
   [Movement select] Red 1: Princess (modern, attack): utility -5.52 = -fall 0.00 + bravery -3.97 [1.00 x 0.00 x 1.5 - taken 3.97] - aggression 5.00 + close range 5.45 - mutual support 2.00 - facing 0 + hold 0.00 [791 of 795 spots; enemy moved]
   [Movement] Red 1: 0709 N -> 1209 S, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
   [Spot] Red 1 spots Blue for indirect fire (p.70) and holds its own fire.
-  [Ranged] Blue -> Red 1: range 2, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 3.97, about 2.50 expected dmg)
+  [Ranged] Blue -> Red 1: range 2, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 3.97, about 2.50 expected dmg)
   [Ranged] Blue fires in order: ['Medium Laser', 'ISStreakSRM2'].
-    Medium Laser: needs 9 (range mod +0), rolled 8 -> miss
-    ISStreakSRM2: needs 9 (range mod +0), rolled 6 -> miss
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 8 -> miss
+    ISStreakSRM2: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 6 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Ranged] Red 1: spots Blue for indirect fire - holds its own fire.
-  [Ranged] Red 2 -> Blue: range 4, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 36 = max 30 + sink 12 - current 4 - movement 2 - other 0; expected dmg 4.44)
+  [Ranged] Red 2 -> Blue: range 4, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 36 = max 30 + sink 12 - current 4 - movement 2 - other 0; expected dmg 4.44)
   [Ranged] Red 2 fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 9 (range mod +2, modifiers -3), rolled 4 -> miss
-    ISERMediumLaser: needs 9 (range mod +0, modifiers -1), rolled 11 -> HIT
-    ISERMediumLaser: needs 9 (range mod +0, modifiers -1), rolled 9 -> HIT
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1 + R medium range 2), rolled 4 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + O targeting computer -1), rolled 11 -> HIT
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + O targeting computer -1), rolled 9 -> HIT
   [Resolve] Red 2 -> Blue: ISERMediumLaser
     ISERMediumLaser hit for 5:
       Hit location roll 5 (right table): Right Arm.
@@ -99,22 +99,22 @@
   [Movement select] Blue: Princess (modern, defend): utility 27.43 = -fall 0.00 + bravery 23.43 [1.00 x 18.29 x 1.5 - taken 4.01] - aggression 0.00 + close range 4.00 - facing 0 + hold 0.00 [1412 of 1602 spots; 2 enemies, nearest moved]
   [Movement] Blue: 1211 NW -> 1209 S, Walk (11 MP, 4 hexes, 1 heat; budget walk 11 / run 17 / jump 0) - includes a backward move
   [Ranged] Red 1 twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
-  [Ranged] Red 1 -> Blue: range 1, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['Flamer'] (weapon heat 3 of budget 40 = max 30 + sink 11 - current 0 - movement 1 - other 0; Princess plan utility 4.01, about 2.17 expected dmg)
-    Flamer: needs 6 (range mod +0), rolled 4 -> miss
+  [Ranged] Red 1 -> Blue: range 1, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['Flamer'] (weapon heat 3 of budget 40 = max 30 + sink 11 - current 0 - movement 1 - other 0; Princess plan utility 4.01, about 2.17 expected dmg)
+    Flamer: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 4 -> miss
   [Ranged] Red 2: no LOS to Blue - holds fire.
   [Ranged] Red 2 picks up a tree club in 0806 instead of firing (p.79).
-  [Ranged] Blue -> Red 1: range 1, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 15.40, about 6.50 expected dmg)
+  [Ranged] Blue -> Red 1: range 1, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 15.40, about 6.50 expected dmg)
   [Ranged] Blue fires in order: ['Medium Laser', 'ISStreakSRM2'].
-    Medium Laser: needs 6 (range mod +0), rolled 10 -> HIT
-    ISStreakSRM2: needs 6 (range mod +0), rolled 5 -> miss
+    Medium Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 10 -> HIT
+    ISStreakSRM2: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 5 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Resolve] Blue -> Red 1: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 3 (rear table): Right Arm.
 5 damage (ENERGY) incoming to Right Arm (rear_armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (9 -> 4 remaining).
-  [Physical] Blue -> Red 1: punch (Left Arm) needs 6 (piloting 5 + base 2 + attack -1), rolled 7 -> HIT (2 dmg, rear side)
-  [Physical] Blue -> Red 1: punch (Right Arm) needs 6 (piloting 5 + base 2 + attack -1), rolled 5 -> miss (2 dmg, rear side)
+  [Physical] Blue -> Red 1: punch (Left Arm) needs 6 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O punch (Left Arm): its own modifier -1), rolled 7 -> HIT (2 dmg, rear side)
+  [Physical] Blue -> Red 1: punch (Right Arm) needs 6 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O punch (Right Arm): its own modifier -1), rolled 5 -> miss (2 dmg, rear side)
     punch (Left Arm) hits Red 1's Left Torso for 2.
 2 damage (PHYSICAL) incoming to Left Torso (rear_armor).
   [STANDARD/PHYSICAL] 2 armor pts destroyed at rear_armor (2 -> 0 remaining).
@@ -136,10 +136,10 @@
   [Spot] Red 1 spots Blue for indirect fire (p.70) and holds its own fire.
   [Ranged] Red 1: spots Blue for indirect fire - holds its own fire.
   [Ranged] Red 2: no LOS to Blue - holds fire.
-  [Ranged] Blue -> Red 1: range 1, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 13.20, about 5.25 expected dmg)
+  [Ranged] Blue -> Red 1: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 13.20, about 5.25 expected dmg)
   [Ranged] Blue fires in order: ['Medium Laser', 'ISStreakSRM2'].
-    Medium Laser: needs 7 (range mod +0), rolled 6 -> miss
-    ISStreakSRM2: needs 7 (range mod +0), rolled 8 -> HIT
+    Medium Laser: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 6 -> miss
+    ISStreakSRM2: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 8 -> HIT
       [IS Streak SRM 2 Ammo: 48 shots left]
   [Resolve] Blue -> Red 1: ISStreakSRM2
     ISStreakSRM2 hit: Streak - all 2 missiles hit (4 dmg).
@@ -149,8 +149,8 @@
       Group 2/2: Hit location roll 4 (rear table): Right Arm.
 2 damage (MISSILE) incoming to Right Arm (rear_armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
-  [Physical] Blue -> Red 1: punch (Left Arm) needs 7 (piloting 5 + base 3 + attack -1), rolled 9 -> HIT (2 dmg, rear side)
-  [Physical] Blue -> Red 1: punch (Right Arm) needs 7 (piloting 5 + base 3 + attack -1), rolled 12 -> HIT (2 dmg, rear side)
+  [Physical] Blue -> Red 1: punch (Left Arm) needs 7 (G piloting skill 5 + A you ran 2 + T target's movement 1 + O punch (Left Arm): its own modifier -1), rolled 9 -> HIT (2 dmg, rear side)
+  [Physical] Blue -> Red 1: punch (Right Arm) needs 7 (G piloting skill 5 + A you ran 2 + T target's movement 1 + O punch (Right Arm): its own modifier -1), rolled 12 -> HIT (2 dmg, rear side)
     punch (Left Arm) hits Red 1's Right Torso for 2.
 2 damage (PHYSICAL) incoming to Right Torso (rear_armor).
   [STANDARD/PHYSICAL] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/7 remaining).
@@ -186,13 +186,13 @@
   [Movement select] Blue: Princess (modern, attack): utility 25.03 = -fall 0.00 + bravery 23.53 [1.00 x 16.71 x 1.5 - taken 1.54] - aggression 2.50 + close range 4.00 - facing 0 + hold 0.00 [1299 of 1489 spots; 2 enemies, nearest moved]
   [Movement] Blue: 1207 S -> 1205 S, Walk (11 MP, 5 hexes, 1 heat; budget walk 11 / run 17 / jump 0)
   [Ranged] Red 1 twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
-  [Ranged] Red 1 -> Blue: range 1, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 0 + heat 0); firing ['Flamer'] (weapon heat 3 of budget 38 = max 30 + sink 11 - current 0 - movement 3 - other 0; Princess plan utility 1.54, about 0.83 expected dmg)
-    Flamer: needs 9 (range mod +0), rolled 8 -> miss
+  [Ranged] Red 1 -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing ['Flamer'] (weapon heat 3 of budget 38 = max 30 + sink 11 - current 0 - movement 3 - other 0; Princess plan utility 1.54, about 0.83 expected dmg)
+    Flamer: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 8 -> miss
   [Ranged] Red 2: no LOS to Blue - holds fire.
-  [Ranged] Blue -> Red 1: range 1, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 13.83, about 6.50 expected dmg)
+  [Ranged] Blue -> Red 1: range 1, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 13.83, about 6.50 expected dmg)
   [Ranged] Blue fires in order: ['Medium Laser', 'ISStreakSRM2'].
-    Medium Laser: needs 6 (range mod +0), rolled 11 -> HIT
-    ISStreakSRM2: needs 6 (range mod +0), rolled 2 -> miss
+    Medium Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 11 -> HIT
+    ISStreakSRM2: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 2 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Resolve] Blue -> Red 1: Medium Laser
     Medium Laser hit for 5:
@@ -208,8 +208,8 @@
   Right Arm also destroyed (side torso rule).
   All critical slots in Right Arm marked DESTROYED.
   0 damage remains, transfers to Center Torso.
-  [Physical] Blue -> Red 1: punch (Left Arm) needs 6 (piloting 5 + base 2 + attack -1), rolled 8 -> HIT (2 dmg, rear side)
-  [Physical] Blue -> Red 1: punch (Right Arm) needs 6 (piloting 5 + base 2 + attack -1), rolled 11 -> HIT (2 dmg, rear side)
+  [Physical] Blue -> Red 1: punch (Left Arm) needs 6 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O punch (Left Arm): its own modifier -1), rolled 8 -> HIT (2 dmg, rear side)
+  [Physical] Blue -> Red 1: punch (Right Arm) needs 6 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O punch (Right Arm): its own modifier -1), rolled 11 -> HIT (2 dmg, rear side)
     punch (Left Arm) hits Red 1's Right Torso for 2.
 2 damage (PHYSICAL) incoming to Right Torso (rear_armor).
   Right Torso already destroyed - damage transfers to Center Torso.
@@ -234,18 +234,18 @@
   [Movement select] Red 1: Princess (modern, defend): utility 1.00 = -fall 0.00 + bravery 0.00 [1.00 x 0.00 x 1.5 - taken 0.00] - aggression 0.00 + close range 6.00 - mutual support 5.00 - facing 0 + hold 0.00 [91 of 797 spots; enemy moved]
   [Movement] Red 1: 1206 S -> 1407 NW, Jump (5 MP, 2 hexes, 3 heat; budget walk 5 / run 8 / jump 5)
   [Spot] Red 1 spots Blue for indirect fire (p.70) and holds its own fire.
-  [Ranged] Blue -> Red 2: range 4, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 2 + heat 0); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 1.26, about 0.75 expected dmg)
+  [Ranged] Blue -> Red 2: range 4, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 1.26, about 0.75 expected dmg)
   [Ranged] Blue fires in order: ['Medium Laser', 'ISStreakSRM2'].
-    Medium Laser: needs 11 (range mod +2), rolled 6 -> miss
-    ISStreakSRM2: needs 11 (range mod +2), rolled 5 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss
+    ISStreakSRM2: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Ranged] Red 1: spots Blue for indirect fire - holds its own fire.
   [Ranged] Red 2 twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red 2 -> Blue: range 4, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 38 = max 30 + sink 12 - current 0 - movement 4 - other 0; expected dmg 6.67)
+  [Ranged] Red 2 -> Blue: range 4, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 38 = max 30 + sink 12 - current 0 - movement 4 - other 0; expected dmg 6.67)
   [Ranged] Red 2 fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -3), rolled 9 -> HIT
-    ISERMediumLaser: needs 8 (range mod +0, modifiers -1), rolled 10 -> HIT
-    ISERMediumLaser: needs 8 (range mod +0, modifiers -1), rolled 12 -> HIT
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1 + R medium range 2), rolled 9 -> HIT
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O targeting computer -1), rolled 10 -> HIT
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O targeting computer -1), rolled 12 -> HIT
   [Resolve] Red 2 -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
       Hit location roll 3 (right table): Right Leg.
@@ -286,10 +286,10 @@
   [Spot] Red 1 spots Blue for indirect fire (p.70) and holds its own fire.
   [Ranged] Red 1: spots Blue for indirect fire - holds its own fire.
   [Ranged] Red 2: no LOS to Blue - holds fire.
-  [Ranged] Blue -> Red 1: range 2, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 12.53, about 6.50 expected dmg)
+  [Ranged] Blue -> Red 1: range 2, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 12.53, about 6.50 expected dmg)
   [Ranged] Blue fires in order: ['Medium Laser', 'ISStreakSRM2'].
-    Medium Laser: needs 6 (range mod +0), rolled 6 -> HIT
-    ISStreakSRM2: needs 6 (range mod +0), rolled 6 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 6 -> HIT
+    ISStreakSRM2: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 6 -> HIT
       [IS Streak SRM 2 Ammo: 47 shots left]
   [Resolve] Blue -> Red 1: Medium Laser
     Medium Laser hit for 5:
@@ -324,16 +324,16 @@
   [Movement select] Red 1: Princess (modern, attack): utility -10.14 = -fall 0.00 + bravery -2.60 [1.00 x 0.00 x 1.5 - taken 2.60] - aggression 5.00 + close range 5.45 - mutual support 8.00 - facing 0 + hold 0.00 [420 of 798 spots; enemy moved]
   [Movement] Red 1: 1206 SE -> 0708 SW, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
   [Spot] Red 1 spots Blue for indirect fire (p.70) and holds its own fire.
-  [Ranged] Blue -> Red 1: range 2, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 2.60, about 2.50 expected dmg)
+  [Ranged] Blue -> Red 1: range 2, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 2.60, about 2.50 expected dmg)
   [Ranged] Blue fires in order: ['Medium Laser', 'ISStreakSRM2'].
-    Medium Laser: needs 9 (range mod +0), rolled 5 -> miss
-    ISStreakSRM2: needs 9 (range mod +0), rolled 8 -> miss
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 5 -> miss
+    ISStreakSRM2: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 8 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Ranged] Red 1: spots Blue for indirect fire - holds its own fire.
   [Ranged] Red 2 twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red 2 -> Blue: range 10, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 41 = max 30 + sink 12 - current 0 - movement 1 - other 0; expected dmg 0.28)
-    ISERMediumLaser: needs 12 (range mod +4, modifiers -1), rolled 5 -> miss
-    ISERMediumLaser: needs 12 (range mod +4, modifiers -1), rolled 5 -> miss
+  [Ranged] Red 2 -> Blue: range 10, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 41 = max 30 + sink 12 - current 0 - movement 1 - other 0; expected dmg 0.28)
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O targeting computer -1 + R long range 4), rolled 5 -> miss
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O targeting computer -1 + R long range 4), rolled 5 -> miss
   [Heat] Red 1: 0 + movement 5 + weapons 0 + engine 0 - sinks 9 -> 0
   [Heat] Red 2: 0 + movement 1 + weapons 10 + engine 0 - sinks 12 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 3 + engine 0 - sinks 10 -> 0
@@ -355,9 +355,9 @@
   [Ranged] Blue: spots Red 1 for indirect fire - holds its own fire.
   [Ranged] Red 1: spots Blue for indirect fire - holds its own fire.
   [Ranged] Red 2 twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red 2 -> Blue: range 10, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 12 - current 0 - movement 0 - other 0; expected dmg 2.78)
-    ISERMediumLaser: needs 9 (range mod +4, modifiers -1), rolled 7 -> miss
-    ISERMediumLaser: needs 9 (range mod +4, modifiers -1), rolled 10 -> HIT
+  [Ranged] Red 2 -> Blue: range 10, base TN 6 (G gunnery skill 4 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 12 - current 0 - movement 0 - other 0; expected dmg 2.78)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + O woods in the target's hex 2 + O targeting computer -1 + R long range 4), rolled 7 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + O woods in the target's hex 2 + O targeting computer -1 + R long range 4), rolled 10 -> HIT
   [Resolve] Red 2 -> Blue: ISERMediumLaser
     ISERMediumLaser hit for 5:
       Hit location roll 6 (front table): Right Torso.
@@ -383,9 +383,9 @@
   [Ranged] Blue: spots Red 1 for indirect fire - holds its own fire.
   [Ranged] Red 1: spots Blue for indirect fire - holds its own fire.
   [Ranged] Red 2 twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red 2 -> Blue: range 12, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 12 - current 0 - movement 0 - other 0; expected dmg 4.17)
-    ISERMediumLaser: needs 8 (range mod +4, modifiers -1), rolled 7 -> miss
-    ISERMediumLaser: needs 8 (range mod +4, modifiers -1), rolled 4 -> miss
+  [Ranged] Red 2 -> Blue: range 12, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 12 - current 0 - movement 0 - other 0; expected dmg 4.17)
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 1 + O targeting computer -1 + R long range 4), rolled 7 -> miss
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 1 + O targeting computer -1 + R long range 4), rolled 4 -> miss
   [Heat] Red 1: 0 + movement 3 + weapons 0 + engine 0 - sinks 9 -> 0
   [Heat] Red 2: 0 + movement 0 + weapons 10 + engine 0 - sinks 12 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 0 + engine 0 - sinks 10 -> 0
@@ -407,7 +407,7 @@
   [Ranged] Blue: spots Red 1 for indirect fire - holds its own fire.
   [Ranged] Red 1: spots Blue for indirect fire - holds its own fire.
   [Ranged] Red 2: no LOS to Blue - holds fire.
-  [Physical] Red 1 -> Blue: punch (Left Arm) needs 10 (piloting 5 + base 6 + attack -1), rolled 6 -> miss (3 dmg, rear side)
+  [Physical] Red 1 -> Blue: punch (Left Arm) needs 10 (G piloting skill 5 + A you jumped 3 + T target's movement 2 + O woods in the target's hex 1 + O punch (Left Arm): its own modifier -1), rolled 6 -> miss (3 dmg, rear side)
   [Heat] Red 1: 0 + movement 3 + weapons 0 + engine 0 - sinks 9 -> 0
   [Heat] Red 2: 0 + movement 2 + weapons 0 + engine 0 - sinks 12 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
@@ -425,13 +425,13 @@
   [Movement] Red 1: 0208 S -> 0107 S, Jump (5 MP, 2 hexes, 3 heat; budget walk 5 / run 8 / jump 5)
   [Spot] Red 1 spots Blue for indirect fire (p.70) and holds its own fire.
   [Ranged] Blue twists its torso 1 hexside left (Red 1 is in its torso's forward arc after that).
-  [Ranged] Blue -> Red 1: range 1, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 6.75, about 6.50 expected dmg)
+  [Ranged] Blue -> Red 1: range 1, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 6.75, about 6.50 expected dmg)
   [Ranged] Blue fires in order: ['Medium Laser', 'ISStreakSRM2'].
-    Medium Laser: needs 6 (range mod +0), rolled 6 -> HIT
-    ISStreakSRM2: needs 6 (range mod +0), rolled 6 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 6 -> HIT
+    ISStreakSRM2: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 6 -> HIT
       [IS Streak SRM 2 Ammo: 46 shots left]
   [Ranged] Red 1: spots Blue for indirect fire - holds its own fire.
-  [Ranged] Red 2 -> Blue: range 9, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 40 = max 30 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red 2 -> Blue: range 9, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 40 = max 30 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Resolve] Blue -> Red 1: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 7 (front table): Center Torso.
@@ -517,11 +517,11 @@
   [Movement select] Blue: Princess (modern, defend): utility 11.42 = -fall 0.00 + bravery 8.88 [1.00 x 0.00 x 1.5 - taken -8.88] - aggression 0.00 + close range 2.55 - facing 0 + hold 0.00 [1444 of 1572 spots; enemy moved]
   [Movement] Blue: 0913 SE -> 1014 N, Run (17 MP, 7 hexes, 2 heat; budget walk 11 / run 17 / jump 0)
   [Spot] Blue spots Red 2 for indirect fire (p.70) and holds its own fire.
-  [Ranged] Red 2 -> Blue: range 5, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 37 = max 30 + sink 12 - current 0 - movement 5 - other 0; expected dmg 0.44)
+  [Ranged] Red 2 -> Blue: range 5, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 37 = max 30 + sink 12 - current 0 - movement 5 - other 0; expected dmg 0.44)
   [Ranged] Red 2 fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 12 (range mod +4, modifiers -3), rolled 9 -> miss
-    ISERMediumLaser: needs 12 (range mod +2, modifiers -1), rolled 3 -> miss
-    ISERMediumLaser: needs 12 (range mod +2, modifiers -1), rolled 9 -> miss
+    ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1 + R long range 4), rolled 9 -> miss
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1 + O targeting computer -1 + R medium range 2), rolled 3 -> miss
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1 + O targeting computer -1 + R medium range 2), rolled 9 -> miss
   [Ranged] Blue: spots Red 2 for indirect fire - holds its own fire.
   [Heat] Red 2: 0 + movement 5 + weapons 14 + engine 0 - sinks 12 -> 7
   [Heat] Red 2: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -538,15 +538,15 @@
   [Movement select] Blue: Princess (modern, attack): utility -6.44 = -fall 0.00 + bravery -2.21 [1.00 x 1.26 x 1.5 - taken 4.11] - aggression 7.50 + close range 3.27 - facing 0 + hold 0.00 [503 of 904 spots; enemy moved]
   [Movement] Blue: 1014 N -> 0711 NW, Run (17 MP, 8 hexes, 2 heat; budget walk 11 / run 17 / jump 0)
   [Ranged] Red 2 twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red 2 -> Blue: range 3, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 30 = max 30 + sink 12 - current 7 - movement 5 - other 0; expected dmg 4.44)
+  [Ranged] Red 2 -> Blue: range 3, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 30 = max 30 + sink 12 - current 7 - movement 5 - other 0; expected dmg 4.44)
   [Ranged] Red 2 fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 9 (range mod +2, modifiers -3), rolled 12 -> HIT
-    ISERMediumLaser: needs 9 (range mod +0, modifiers -1), rolled 5 -> miss
-    ISERMediumLaser: needs 9 (range mod +0, modifiers -1), rolled 8 -> miss
-  [Ranged] Blue -> Red 2: range 3, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 2 + heat 0); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 1.26, about 0.75 expected dmg)
+    ISMediumPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1 + R medium range 2), rolled 12 -> HIT
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O targeting computer -1), rolled 5 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O targeting computer -1), rolled 8 -> miss
+  [Ranged] Blue -> Red 2: range 3, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2); firing ['ISStreakSRM2', 'Medium Laser'] (weapon heat 5 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 1.26, about 0.75 expected dmg)
   [Ranged] Blue fires in order: ['Medium Laser', 'ISStreakSRM2'].
-    Medium Laser: needs 11 (range mod +0), rolled 7 -> miss
-    ISStreakSRM2: needs 11 (range mod +0), rolled 5 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 7 -> miss
+    ISStreakSRM2: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 5 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Resolve] Red 2 -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
@@ -599,7 +599,7 @@
       Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'Endo Steel', 'Endo Steel']
       Gyro hit (1/2).
 PSR trigger: Gyro hit this phase -> +2.
-Blue: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 11.
+Blue: Attack Phase PSR: needs 7 (G piloting skill 5 + O gyro hit this phase 2). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red 2: 7 + movement 5 + weapons 14 + engine 0 - sinks 12 -> 14
   [Heat] Red 2: shutdown avoid roll at heat 14: needs 4, rolled 7 - avoided.
@@ -618,7 +618,7 @@ Blue: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 11.
   [Movement select] Blue: Princess (modern, defend): utility 12.55 = -fall 0.00 + bravery 10.00 [1.00 x 0.00 x 1.5 - taken -10.00] - aggression 0.00 + close range 2.55 - facing 0 + hold 0.00 [337 of 1384 spots; enemy moved]
   [Movement] Blue: 0711 NW -> 0612 NE, Walk (10 MP, 5 hexes, 1 heat; budget walk 10 / run 15 / jump 0)
   [Spot] Blue spots Red 2 for indirect fire (p.70) and holds its own fire.
-  [Ranged] Red 2 -> Blue: range 5, base TN 12 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 1 + heat 2); firing nothing (weapon heat 0 of budget 23 = max 30 + sink 12 - current 14 - movement 5 - other 0; expected dmg 0.00)
+  [Ranged] Red 2 -> Blue: range 5, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + O your heat 2); firing nothing (weapon heat 0 of budget 23 = max 30 + sink 12 - current 14 - movement 5 - other 0; expected dmg 0.00)
   [Ranged] Blue: spots Red 2 for indirect fire - holds its own fire.
   [Heat] Red 2: 14 + movement 5 + weapons 0 + engine 0 - sinks 12 -> 7
   [Heat] Red 2: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -684,11 +684,11 @@ Blue: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 11.
   [Spot] Blue spots Red 2 for indirect fire (p.70) and holds its own fire.
   [Ranged] Blue: spots Red 2 for indirect fire - holds its own fire.
   [Ranged] Red 2 twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red 2 -> Blue: range 4, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 37 = max 30 + sink 12 - current 0 - movement 5 - other 0; expected dmg 6.67)
+  [Ranged] Red 2 -> Blue: range 4, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 37 = max 30 + sink 12 - current 0 - movement 5 - other 0; expected dmg 6.67)
   [Ranged] Red 2 fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 8 (range mod +2, modifiers -3), rolled 5 -> miss
-    ISERMediumLaser: needs 8 (range mod +0, modifiers -1), rolled 11 -> HIT
-    ISERMediumLaser: needs 8 (range mod +0, modifiers -1), rolled 6 -> miss
+    ISMediumPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 1 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1 + R medium range 2), rolled 5 -> miss
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 1 + O targeting computer -1), rolled 11 -> HIT
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 1 + O targeting computer -1), rolled 6 -> miss
   [Resolve] Red 2 -> Blue: ISERMediumLaser
     ISERMediumLaser hit for 5:
       Hit location roll 6 (right table): Right Leg.
@@ -707,7 +707,7 @@ Blue: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 11.
       Current crit slots in Right Leg: ['Hip', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', 'Heat Sink', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 9.
 PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-Blue: Attack Phase PSR: needs 8 (Piloting 5 + +3). Rolled 11.
+Blue: Attack Phase PSR: needs 8 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 1 + O gyro hits from earlier turns 2). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red 2: 0 + movement 5 + weapons 14 + engine 0 - sinks 12 -> 7
   [Heat] Red 2: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -742,11 +742,11 @@ Blue: Attack Phase PSR: needs 8 (Piloting 5 + +3). Rolled 11.
   [Spot] Blue spots Red 2 for indirect fire (p.70) and holds its own fire.
   [Ranged] Blue: spots Red 2 for indirect fire - holds its own fire.
   [Ranged] Red 2 twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red 2 -> Blue: range 1, base TN 7 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 37 = max 30 + sink 12 - current 0 - movement 5 - other 0; expected dmg 12.72)
+  [Ranged] Red 2 -> Blue: range 1, base TN 7 (G gunnery skill 4 + A you jumped 3); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 37 = max 30 + sink 12 - current 0 - movement 5 - other 0; expected dmg 12.72)
   [Ranged] Red 2 fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 4 (range mod +0, modifiers -3), rolled 10 -> HIT
-    ISERMediumLaser: needs 6 (range mod +0, modifiers -1), rolled 5 -> miss
-    ISERMediumLaser: needs 6 (range mod +0, modifiers -1), rolled 6 -> HIT
+    ISMediumPulseLaser: needs 4 (G gunnery skill 4 + A you jumped 3 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1), rolled 10 -> HIT
+    ISERMediumLaser: needs 6 (G gunnery skill 4 + A you jumped 3 + O targeting computer -1), rolled 5 -> miss
+    ISERMediumLaser: needs 6 (G gunnery skill 4 + A you jumped 3 + O targeting computer -1), rolled 6 -> HIT
   [Resolve] Red 2 -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
       Hit location roll 7 (front table): Center Torso.

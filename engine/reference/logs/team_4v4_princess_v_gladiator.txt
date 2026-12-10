@@ -43,46 +43,46 @@
   [Ranged] Firing order: Blue 4 declares next (big guns first: expected 15.4).
   [Ranged] Firing order: Blue 2 declares next (big guns first: expected 13.2).
   [Ranged] Firing order: Blue 3 declares next (big guns first: expected 8.3).
-  [Ranged] Blue 4 -> Red 4: range 1, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLMediumPulseLaser', 'CLERSmallLaser'] (weapon heat 17 of budget 17 = max 9 + sink 20 - current 0 - movement 2 - other 10; expected dmg 20.61)
+  [Ranged] Blue 4 -> Red 4: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2); firing ['CLMicroPulseLaser', 'CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLMediumPulseLaser', 'CLERSmallLaser'] (weapon heat 17 of budget 17 = max 9 + sink 20 - current 0 - movement 2 - other 10; expected dmg 20.61)
   [Ranged] Blue 4 fires in order: ['CLMediumPulseLaser', 'CLMediumPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLERSmallLaser', 'CLMicroPulseLaser'].
-    CLMediumPulseLaser: needs 6 (range mod +0, modifiers -2), rolled 2 -> miss
-    CLMediumPulseLaser: needs 6 (range mod +0, modifiers -2), rolled 6 -> HIT
-    CLERSmallLaser: needs 8 (range mod +0), rolled 12 -> HIT
-    CLERSmallLaser: needs 8 (range mod +0), rolled 8 -> HIT
-    CLERSmallLaser: needs 8 (range mod +0), rolled 4 -> miss
-    CLERSmallLaser: needs 8 (range mod +0), rolled 7 -> miss
-    CLMicroPulseLaser: needs 6 (range mod +0, modifiers -2), rolled 11 -> HIT
+    CLMediumPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + O CLMediumPulseLaser's own modifier -2), rolled 2 -> miss
+    CLMediumPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + O CLMediumPulseLaser's own modifier -2), rolled 6 -> HIT
+    CLERSmallLaser: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 12 -> HIT
+    CLERSmallLaser: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 8 -> HIT
+    CLERSmallLaser: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 4 -> miss
+    CLERSmallLaser: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 7 -> miss
+    CLMicroPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + O CLMicroPulseLaser's own modifier -2), rolled 11 -> HIT
   [Ranged] Red 1 twists its torso 1 hexside right (Blue 2 is in its torso's forward arc after that).
-  [Ranged] Red 1 -> Blue 2: range 15, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; Princess plan utility 18.53, about 9.70 expected dmg)
+  [Ranged] Red 1 -> Blue 2: range 15, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; Princess plan utility 18.53, about 9.70 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 8 (range mod +2), rolled 7 -> miss [ISGauss Ammo: 7 shots left]
-    ISERLargeLaser: needs 10 (range mod +4), rolled 8 -> miss
-    ISLRM20: needs 10 (range mod +4), rolled 8 -> miss [ISLRM20 Ammo: 5 shots left]
-  [Ranged] Blue 2 -> Red 1: range 15, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 13.24)
-    CLERMediumLaser: needs 9 (range mod +4), rolled 8 -> miss
-    CLERMediumLaser: needs 9 (range mod +4), rolled 11 -> HIT
-    CLERMediumLaser: needs 9 (range mod +4), rolled 2 -> miss
-    CLHAG20: needs 7 (range mod +2), rolled 6 -> miss [HAG/20 Ammo: 5 shots left]
-  [Ranged] Red 2 -> Blue 3: range 7, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 12 = max 4 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 31.86, about 14.81 expected dmg)
-    LRM 20: needs 7 (range mod +0), rolled 6 -> miss [IS Ammo LRM-20: 5 shots left]
-    LRM 20: needs 7 (range mod +0), rolled 8 -> HIT [IS Ammo LRM-20: 4 shots left]
-  [Ranged] Blue 3 -> Red 2: range 7, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 8.33)
-    PPC: needs 9 (range mod +2), rolled 11 -> HIT
-    PPC: needs 9 (range mod +2), rolled 5 -> miss
-    PPC: needs 9 (range mod +2), rolled 6 -> miss
+    ISGaussRifle: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 7 -> miss [ISGauss Ammo: 7 shots left]
+    ISERLargeLaser: needs 10 (G gunnery skill 4 + A you ran 2 + R long range 4), rolled 8 -> miss
+    ISLRM20: needs 10 (G gunnery skill 4 + A you ran 2 + R long range 4), rolled 8 -> miss [ISLRM20 Ammo: 5 shots left]
+  [Ranged] Blue 2 -> Red 1: range 15, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 13.24)
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + T target's movement 1 + R long range 4), rolled 8 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + T target's movement 1 + R long range 4), rolled 11 -> HIT
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + T target's movement 1 + R long range 4), rolled 2 -> miss
+    CLHAG20: needs 7 (G gunnery skill 4 + T target's movement 1 + R medium range 2), rolled 6 -> miss [HAG/20 Ammo: 5 shots left]
+  [Ranged] Red 2 -> Blue 3: range 7, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 12 = max 4 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 31.86, about 14.81 expected dmg)
+    LRM 20: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 6 -> miss [IS Ammo LRM-20: 5 shots left]
+    LRM 20: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 8 -> HIT [IS Ammo LRM-20: 4 shots left]
+  [Ranged] Blue 3 -> Red 2: range 7, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 8.33)
+    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 11 -> HIT
+    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 5 -> miss
+    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 6 -> miss
   [Ranged] Red 3 twists its torso 1 hexside right (Blue 2 is in its torso's forward arc after that).
-  [Ranged] Red 3 -> Blue 2: range 17, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISUltraAC5'] (weapon heat 4 of budget 18 = max 4 + sink 16 - current 0 - movement 2 - other 0; Princess plan utility 5.16, about 2.93 expected dmg)
+  [Ranged] Red 3 -> Blue 2: range 17, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISLBXAC10', 'ISUltraAC5'] (weapon heat 4 of budget 18 = max 4 + sink 16 - current 0 - movement 2 - other 0; Princess plan utility 5.16, about 2.93 expected dmg)
     [Red 3 fire control] ISLBXAC10: LB-X cluster rounds; ISUltraAC5: rapid fire x2
   [Ranged] Red 3 fires in order: ['ISUltraAC5', 'ISLBXAC10'].
-    ISUltraAC5 x2: needs 10 (range mod +4), rolled 3 -> miss [ISUltraAC5 Ammo: 18 shots left]
-    ISLBXAC10: needs 9 (range mod +4, modifiers -1), rolled 6 -> miss [ISLBXAC10 CL Ammo: 9 shots left]
-  [Ranged] Blue 1 -> Red 2: range 20, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 1 + heat 0); firing ['ISLRM5'] (weapon heat 2 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.26)
-    ISLRM5: needs 11 (range mod +4), rolled 5 -> miss [ISLRM5 Ammo Narc-capable: 23 shots left]
-  [Ranged] Red 4 -> Blue 4: range 1, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 4 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLStreakSRM6', 'CLLargePulseLaser'] (weapon heat 19 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; Princess plan utility 23.94, about 8.06 expected dmg)
+    ISUltraAC5 x2: needs 10 (G gunnery skill 4 + A you ran 2 + R long range 4), rolled 3 -> miss [ISUltraAC5 Ammo: 18 shots left]
+    ISLBXAC10: needs 9 (G gunnery skill 4 + A you ran 2 + O ammunition: LB-X cluster rounds -1 + R long range 4), rolled 6 -> miss [ISLBXAC10 CL Ammo: 9 shots left]
+  [Ranged] Blue 1 -> Red 2: range 20, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1); firing ['ISLRM5'] (weapon heat 2 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.26)
+    ISLRM5: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R long range 4), rolled 5 -> miss [ISLRM5 Ammo Narc-capable: 23 shots left]
+  [Ranged] Red 4 -> Blue 4: range 1, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4); firing ['CLERMediumLaser', 'CLStreakSRM6', 'CLLargePulseLaser'] (weapon heat 19 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; Princess plan utility 23.94, about 8.06 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser', 'CLStreakSRM6'].
-    CLLargePulseLaser: needs 7 (range mod +0, modifiers -2), rolled 9 -> HIT
-    CLERMediumLaser: needs 9 (range mod +0), rolled 10 -> HIT
-    CLStreakSRM6: needs 9 (range mod +0), rolled 12 -> HIT
+    CLLargePulseLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O CLLargePulseLaser's own modifier -2), rolled 9 -> HIT
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 10 -> HIT
+    CLStreakSRM6: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 12 -> HIT
       [Clan Streak SRM 6 Ammo: 14 shots left]
   [Resolve] Blue 4 -> Red 4: CLMediumPulseLaser
     CLMediumPulseLaser hit for 7:
@@ -156,14 +156,14 @@
 2 damage (MISSILE) incoming to Left Torso (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (13 -> 11 remaining).
 PSR trigger: 29 armor+structure lost this phase (>=20) -> +1.
-Blue 4: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 4.
+Blue 4: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 4.
   Failed - falls.
 FALL (failed Attack Phase PSR): Kontio  takes 4 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 8 -> Left Torso
 4 damage (IMPACT) incoming to Left Torso (armor).
   [STANDARD/IMPACT] 4 armor pts destroyed at armor (11 -> 7 remaining).
   Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
-  [Physical] Red 4 -> Blue 4: kick (Left Leg) needs 6 (piloting 5 + base 3 + attack -2), rolled 6 -> HIT (9 dmg, front side)
+  [Physical] Red 4 -> Blue 4: kick (Left Leg) needs 6 (G piloting skill 5 + A you walked 1 + T target's movement 4 + O target is prone -2 + O kick (Left Leg): its own modifier -2), rolled 6 -> HIT (9 dmg, front side)
     kick (Left Leg) hits Blue 4's Center Torso for 9.
 9 damage (PHYSICAL) incoming to Center Torso (armor).
   [STANDARD/PHYSICAL] 6 armor pts destroyed at armor (6 -> 0 remaining). 3 damage applied to structure [STANDARD] (12 -> 9/12 remaining).
@@ -236,46 +236,46 @@ FALL (failed Attack Phase PSR): Kontio  takes 4 falling damage (1D6 3: front tab
   [Movement] Blue 3: 0517 SE -> 0517 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Red 4: Princess (modern, defend): utility 11.89 = -fall 0.00 + bravery 18.62 [1.00 x 16.29 x 1.5 - taken 5.82] - aggression 0.00 + close range 3.27 - mutual support 10.00 - facing 0 + hold 0.00 [555 of 555 spots; 4 enemies, nearest still to move]
   [Movement] Red 4: 1405 SW -> 1107 NW, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 8 / jump 0)
-Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 6.
+Stand attempt 1: needs 6 (G piloting skill 5 + O gyro hits from earlier turns 2 + O standing up -1). Rolled 6.
   Success - Kontio  is standing (remaining running MP 9).
-Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). Rolled 7.
+Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (G piloting skill 5 + O gyro hits from earlier turns 2). Rolled 7.
   Succeeded - remains standing.
   [Movement select] Blue 4: score 48.048 = dealt 27.01 x1.02 + (HP 225.0 - received 18.61 x0.93 - PSR 0.00) / enemies' future on me 25.29 x my best future 2.50 [enemy held at 1314; 63 spots with LOS]
   [Movement] Blue 4: 1305 SE -> 1312 NW, Run (9 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0; stood up with 9 MP left)
   [Ranged] Firing order: Blue 3 declares next (big guns first: expected 18.3).
   [Ranged] Firing order: Blue 2 declares next (big guns first: expected 17.9).
   [Ranged] Firing order: Blue 1 declares next (big guns first: expected 0.0).
-  [Ranged] Red 1 -> Blue 3: range 8, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 1 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 23 = max 4 + sink 20 - current 1 - movement 0 - other 0; Princess plan utility 43.36, about 20.82 expected dmg)
+  [Ranged] Red 1 -> Blue 3: range 8, base TN 5 (G gunnery skill 4 + O woods on the line 1); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 23 = max 4 + sink 20 - current 1 - movement 0 - other 0; Princess plan utility 43.36, about 20.82 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 7 (range mod +2), rolled 6 -> miss [ISGauss Ammo: 6 shots left]
-    ISERLargeLaser: needs 7 (range mod +2), rolled 5 -> miss
-    ISLRM20: needs 7 (range mod +2), rolled 6 -> miss [ISLRM20 Ammo: 4 shots left]
-  [Ranged] Blue 3 -> Red 2: range 5, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['PPC', 'PPC'] (weapon heat 20 of budget 28 = max 4 + sink 28 - current 4 - movement 0 - other 0; expected dmg 18.33)
-    PPC: needs 4 (range mod +0), rolled 6 -> HIT
-    PPC: needs 4 (range mod +0), rolled 6 -> HIT
-  [Ranged] Red 2 -> Blue 3: range 5, base TN 5 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 9 = max 4 + sink 10 - current 4 - movement 1 - other 0; Princess plan utility 21.86, about 14.81 expected dmg)
-    LRM 20: needs 7 (range mod +2), rolled 4 -> miss [IS Ammo LRM-20: 3 shots left]
-    LRM 20: needs 7 (range mod +2), rolled 2 -> miss [IS Ammo LRM-20: 2 shots left]
-  [Ranged] Blue 2 -> Red 1: range 15, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 17.92)
-    CLERMediumLaser: needs 8 (range mod +4), rolled 7 -> miss
-    CLERMediumLaser: needs 8 (range mod +4), rolled 7 -> miss
-    CLERMediumLaser: needs 8 (range mod +4), rolled 8 -> HIT
-    CLHAG20: needs 6 (range mod +2), rolled 2 -> miss [HAG/20 Ammo: 4 shots left]
+    ISGaussRifle: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 6 -> miss [ISGauss Ammo: 6 shots left]
+    ISERLargeLaser: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 5 -> miss
+    ISLRM20: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 6 -> miss [ISLRM20 Ammo: 4 shots left]
+  [Ranged] Blue 3 -> Red 2: range 5, base TN 4 (G gunnery skill 4); firing ['PPC', 'PPC'] (weapon heat 20 of budget 28 = max 4 + sink 28 - current 4 - movement 0 - other 0; expected dmg 18.33)
+    PPC: needs 4 (G gunnery skill 4), rolled 6 -> HIT
+    PPC: needs 4 (G gunnery skill 4), rolled 6 -> HIT
+  [Ranged] Red 2 -> Blue 3: range 5, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 9 = max 4 + sink 10 - current 4 - movement 1 - other 0; Princess plan utility 21.86, about 14.81 expected dmg)
+    LRM 20: needs 7 (G gunnery skill 4 + A you walked 1 + R inside the weapon's minimum range 2), rolled 4 -> miss [IS Ammo LRM-20: 3 shots left]
+    LRM 20: needs 7 (G gunnery skill 4 + A you walked 1 + R inside the weapon's minimum range 2), rolled 2 -> miss [IS Ammo LRM-20: 2 shots left]
+  [Ranged] Blue 2 -> Red 1: range 15, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 17.92)
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + R long range 4), rolled 7 -> miss
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + R long range 4), rolled 7 -> miss
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + R long range 4), rolled 8 -> HIT
+    CLHAG20: needs 6 (G gunnery skill 4 + R medium range 2), rolled 2 -> miss [HAG/20 Ammo: 4 shots left]
   [Ranged] Red 3 twists its torso 1 hexside right (Blue 4 is in its torso's forward arc after that).
-  [Ranged] Red 3 -> Blue 4: range 2, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 3 + LOS 1 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 32.73, about 10.30 expected dmg)
+  [Ranged] Red 3 -> Blue 4: range 2, base TN 8 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 32.73, about 10.30 expected dmg)
     [Red 3 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 8 (range mod +0), rolled 10 -> HIT [ISLBXAC10 Ammo: 9 shots left]
-    ISMediumLaser: needs 8 (range mod +0), rolled 6 -> miss
-    ISUltraAC5 x2: needs 9 (range mod +1), rolled 7 -> miss [ISUltraAC5 Ammo: 16 shots left]
-    ISMediumLaser: needs 8 (range mod +0), rolled 5 -> miss
+    ISLBXAC10: needs 8 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1), rolled 10 -> HIT [ISLBXAC10 Ammo: 9 shots left]
+    ISMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1), rolled 6 -> miss
+    ISUltraAC5 x2: needs 9 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R inside the weapon's minimum range 1), rolled 7 -> miss [ISUltraAC5 Ammo: 16 shots left]
+    ISMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1), rolled 5 -> miss
   [Ranged] Blue 1: no LOS to Red 4 - holds fire.
   [Ranged] Blue 1 picks up a tree club in 0303 instead of firing (p.79).
   [Ranged] Red 4 twists its torso 1 hexside left (Blue 3 is in its torso's forward arc after that).
-  [Ranged] Red 4 -> Blue 3: range 13, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 1 + heat 0); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; Princess plan utility 16.29, about 5.33 expected dmg)
+  [Ranged] Red 4 -> Blue 3: range 13, base TN 6 (G gunnery skill 4 + A you walked 1 + O woods on the line 1); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; Princess plan utility 16.29, about 5.33 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser'].
-    CLLargePulseLaser: needs 6 (range mod +2, modifiers -2), rolled 8 -> HIT
-    CLERMediumLaser: needs 10 (range mod +4), rolled 9 -> miss
-  [Ranged] Blue 4 -> Red 1: range 1, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 2); firing nothing (weapon heat 0 of budget 0 = max 9 + sink 20 - current 14 - movement 2 - other 15; expected dmg 0.00)
+    CLLargePulseLaser: needs 6 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O CLLargePulseLaser's own modifier -2 + R medium range 2), rolled 8 -> HIT
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + R long range 4), rolled 9 -> miss
+  [Ranged] Blue 4 -> Red 1: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + O your heat 2); firing nothing (weapon heat 0 of budget 0 = max 9 + sink 20 - current 14 - movement 2 - other 15; expected dmg 0.00)
   [Resolve] Blue 3 -> Red 2: PPC
     PPC hit for 10:
       Hit location roll 3 (front table): Right Arm.
@@ -302,10 +302,10 @@ Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). 
 10 damage (ENERGY) incoming to Left Arm (armor).
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (24 -> 14 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Red 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
+Red 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 12.
   Succeeded - remains standing.
-  [Physical] Blue 4 -> Red 1: claw (Left Arm) needs 7 (piloting 5 + base 2 + attack +0), rolled 10 -> HIT (12 dmg, rear side)
-  [Physical] Blue 4 -> Red 1: claw (Right Arm) needs 7 (piloting 5 + base 2 + attack +0), rolled 4 -> miss (12 dmg, rear side)
+  [Physical] Blue 4 -> Red 1: claw (Left Arm) needs 7 (G piloting skill 5 + A you ran 2), rolled 10 -> HIT (12 dmg, rear side)
+  [Physical] Blue 4 -> Red 1: claw (Right Arm) needs 7 (G piloting skill 5 + A you ran 2), rolled 4 -> miss (12 dmg, rear side)
     claw (Left Arm) hits Red 1's Left Arm for 12.
 12 damage (PHYSICAL) incoming to Left Arm (rear_armor).
   [STANDARD/PHYSICAL] 12 armor pts destroyed at armor (34 -> 22 remaining).
@@ -345,7 +345,7 @@ Red 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
     Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 7 - works.
   [Movement select] Blue 4: score 293.554 = dealt 208.37 x1.00 + (HP 215.0 - received 21.01 x1.00 - PSR 1.67) / enemies' future on me 23.96 x my best future 10.61 [two-ply, 269 of 1571 spots (grid search) x 140 replies (short list); modeled reply Red 1 -> 1011 S Walk]
   [Movement] Blue 4: 1312 NW -> 1016 S, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). Rolled 12.
+Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (G piloting skill 5 + O gyro hits from earlier turns 2). Rolled 12.
   Succeeded - remains standing.
   [Movement select] Red 1: Princess (modern, defend): utility 54.86 = -fall 0.00 + bravery 40.50 [1.00 x 45.76 x 1.5 - taken 28.14] - aggression 0.00 + close range 16.36 - mutual support 2.00 - facing 0 + hold 0.00 [140 of 140 spots; 4 enemies, nearest moved]
   [Movement] Red 1: 1212 SW -> 0814 SW, Run (5 MP, 4 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
@@ -353,44 +353,44 @@ Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). 
   [Ranged] Firing order: Blue 2 declares next (big guns first: expected 6.0).
   [Ranged] Firing order: Blue 1 declares next (big guns first: expected 4.9).
   [Ranged] Blue 3 twists its torso 1 hexside right (Red 2 is in its torso's forward arc after that).
-  [Ranged] Blue 3 -> Red 2: range 4, base TN 5 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 25.00)
-    PPC: needs 5 (range mod +0), rolled 8 -> HIT
-    PPC: needs 5 (range mod +0), rolled 7 -> HIT
-    PPC: needs 5 (range mod +0), rolled 9 -> HIT
-  [Ranged] Red 1 -> Blue 3: range 3, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; Princess plan utility 39.21, about 18.73 expected dmg)
+  [Ranged] Blue 3 -> Red 2: range 4, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 25.00)
+    PPC: needs 5 (G gunnery skill 4 + A you walked 1), rolled 8 -> HIT
+    PPC: needs 5 (G gunnery skill 4 + A you walked 1), rolled 7 -> HIT
+    PPC: needs 5 (G gunnery skill 4 + A you walked 1), rolled 9 -> HIT
+  [Ranged] Red 1 -> Blue 3: range 3, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; Princess plan utility 39.21, about 18.73 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 6 (range mod +0), rolled 10 -> HIT [ISGauss Ammo: 5 shots left]
-    ISERLargeLaser: needs 6 (range mod +0), rolled 7 -> HIT
-    ISLRM20: needs 10 (range mod +4), rolled 8 -> miss [ISLRM20 Ammo: 3 shots left]
+    ISGaussRifle: needs 6 (G gunnery skill 4 + A you ran 2), rolled 10 -> HIT [ISGauss Ammo: 5 shots left]
+    ISERLargeLaser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 7 -> HIT
+    ISLRM20: needs 10 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 4), rolled 8 -> miss [ISLRM20 Ammo: 3 shots left]
   [Ranged] Blue 2 twists its torso 1 hexside left (Red 4 is in its torso's forward arc after that).
-  [Ranged] Blue 2 -> Red 4: range 7, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 6.02)
-    CLERMediumLaser: needs 11 (range mod +2), rolled 7 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 11 -> HIT
-    CLERMediumLaser: needs 11 (range mod +2), rolled 8 -> miss
-    CLHAG20: needs 9 (range mod +0), rolled 4 -> miss [HAG/20 Ammo: 3 shots left]
-  [Ranged] Red 2 -> Blue 3: range 4, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['LRM 20', 'Medium Laser'] (weapon heat 9 of budget 7 = max 4 + sink 10 - current 7 - movement 0 - other 0; Princess plan utility 17.97, about 11.02 expected dmg)
-    LRM 20: needs 7 (range mod +3), rolled 11 -> HIT [IS Ammo LRM-20: 1 shots left]
-    Medium Laser: needs 6 (range mod +2), rolled 4 -> miss
-  [Ranged] Blue 1 -> Red 4: range 6, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 3 + heat 0); firing ['ISNarcBeacon', 'ISSRM6', 'ISLRM5', 'ISSRM6', 'ISMediumLaser'] (weapon heat 13 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; expected dmg 4.94)
+  [Ranged] Blue 2 -> Red 4: range 7, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 6.02)
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 11 -> HIT
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 8 -> miss
+    CLHAG20: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 4 -> miss [HAG/20 Ammo: 3 shots left]
+  [Ranged] Red 2 -> Blue 3: range 4, base TN 4 (G gunnery skill 4); firing ['LRM 20', 'Medium Laser'] (weapon heat 9 of budget 7 = max 4 + sink 10 - current 7 - movement 0 - other 0; Princess plan utility 17.97, about 11.02 expected dmg)
+    LRM 20: needs 7 (G gunnery skill 4 + R inside the weapon's minimum range 3), rolled 11 -> HIT [IS Ammo LRM-20: 1 shots left]
+    Medium Laser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 4 -> miss
+  [Ranged] Blue 1 -> Red 4: range 6, base TN 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISNarcBeacon', 'ISSRM6', 'ISLRM5', 'ISSRM6', 'ISMediumLaser'] (weapon heat 13 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; expected dmg 4.94)
   [Ranged] Blue 1 fires in order: ['ISLRM5', 'ISNarcBeacon', 'ISMediumLaser', 'ISSRM6', 'ISSRM6'].
-    ISLRM5: needs 9 (range mod +1), rolled 6 -> miss [ISLRM5 Ammo Narc-capable: 22 shots left]
-    ISNarcBeacon: needs 10 (range mod +2), rolled 10 -> HIT [ISNarc Pods: 5 shots left]
-    ISMediumLaser: needs 10 (range mod +2), rolled 10 -> HIT
-    ISSRM6: needs 10 (range mod +2), rolled 4 -> miss [ISSRM6 Ammo Narc-capable: 14 shots left]
-    ISSRM6: needs 10 (range mod +2), rolled 8 -> miss [ISSRM6 Ammo Narc-capable: 13 shots left]
-  [Ranged] Red 3 -> Blue 3: range 3, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 18 = max 4 + sink 16 - current 0 - movement 2 - other 0; Princess plan utility 37.95, about 19.56 expected dmg)
+    ISLRM5: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R inside the weapon's minimum range 1), rolled 6 -> miss [ISLRM5 Ammo Narc-capable: 22 shots left]
+    ISNarcBeacon: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 10 -> HIT [ISNarc Pods: 5 shots left]
+    ISMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 10 -> HIT
+    ISSRM6: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 4 -> miss [ISSRM6 Ammo Narc-capable: 14 shots left]
+    ISSRM6: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 8 -> miss [ISSRM6 Ammo Narc-capable: 13 shots left]
+  [Ranged] Red 3 -> Blue 3: range 3, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 18 = max 4 + sink 16 - current 0 - movement 2 - other 0; Princess plan utility 37.95, about 19.56 expected dmg)
     [Red 3 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 6 (range mod +0), rolled 9 -> HIT [ISLBXAC10 Ammo: 8 shots left]
-    ISMediumLaser: needs 6 (range mod +0), rolled 4 -> miss
-    ISUltraAC5 x2: needs 6 (range mod +0), rolled 9 -> HIT [ISUltraAC5 Ammo: 14 shots left]
-    ISMediumLaser: needs 6 (range mod +0), rolled 10 -> HIT
-  [Ranged] Blue 4 -> Red 2: range 1, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 1); firing ['CLMicroPulseLaser'] (weapon heat 1 of budget 1 = max 9 + sink 20 - current 11 - movement 2 - other 15; expected dmg 2.50)
-    CLMicroPulseLaser: needs 5 (range mod +0, modifiers -2), rolled 4 -> miss
-  [Ranged] Red 4 -> Blue 1: range 6, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 2 + heat 0); firing ['CLERMediumLaser', 'CLStreakSRM6', 'CLLargePulseLaser'] (weapon heat 19 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; Princess plan utility 33.18, about 15.14 expected dmg)
+    ISLBXAC10: needs 6 (G gunnery skill 4 + A you ran 2), rolled 9 -> HIT [ISLBXAC10 Ammo: 8 shots left]
+    ISMediumLaser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 4 -> miss
+    ISUltraAC5 x2: needs 6 (G gunnery skill 4 + A you ran 2), rolled 9 -> HIT [ISUltraAC5 Ammo: 14 shots left]
+    ISMediumLaser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 10 -> HIT
+  [Ranged] Blue 4 -> Red 2: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + O your heat 1); firing ['CLMicroPulseLaser'] (weapon heat 1 of budget 1 = max 9 + sink 20 - current 11 - movement 2 - other 15; expected dmg 2.50)
+    CLMicroPulseLaser: needs 5 (G gunnery skill 4 + A you ran 2 + O your heat 1 + O CLMicroPulseLaser's own modifier -2), rolled 4 -> miss
+  [Ranged] Red 4 -> Blue 1: range 6, base TN 6 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 1); firing ['CLERMediumLaser', 'CLStreakSRM6', 'CLLargePulseLaser'] (weapon heat 19 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; Princess plan utility 33.18, about 15.14 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser', 'CLStreakSRM6'].
-    CLLargePulseLaser: needs 4 (range mod +0, modifiers -2), rolled 7 -> HIT
-    CLERMediumLaser: needs 8 (range mod +2), rolled 11 -> HIT
-    CLStreakSRM6: needs 8 (range mod +2), rolled 11 -> HIT
+    CLLargePulseLaser: needs 4 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 1 + O CLLargePulseLaser's own modifier -2), rolled 7 -> HIT
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 11 -> HIT
+    CLStreakSRM6: needs 8 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 11 -> HIT
       [Clan Streak SRM 6 Ammo: 13 shots left]
   [Resolve] Blue 3 -> Red 2: PPC
     PPC hit for 10:
@@ -514,7 +514,7 @@ Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (Piloting 5 + +2). 
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (18 -> 16 remaining).
 PSR trigger: 59 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
-Blue 3: Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 7.
+Blue 3: Attack Phase PSR 1/2: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Right Leg this phase 2). Rolled 7.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
@@ -525,13 +525,13 @@ FALL (failed Attack Phase PSR): Awesome AWS-8Q takes 8 falling damage (1D6 4: fr
   [STANDARD/IMPACT] 3 armor pts destroyed at armor (18 -> 15 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
-Red 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Red 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 8.
   Succeeded - remains standing.
 PSR trigger: 29 armor+structure lost this phase (>=20) -> +1.
-Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Blue 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 10.
   Succeeded - remains standing.
-  [Physical] Red 2 -> Blue 4: punch (Right Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 6 -> miss (7 dmg, front side)
-  [Physical] Blue 4 -> Red 2: push needs 6 (piloting 5 + base 2 + attack -1), rolled 5 -> miss (255 dmg, right side)
+  [Physical] Red 2 -> Blue 4: punch (Right Arm) needs 8 (G piloting skill 5 + T target's movement 4 + O punch (Right Arm): its own modifier -1), rolled 6 -> miss (7 dmg, front side)
+  [Physical] Blue 4 -> Red 2: push needs 6 (G piloting skill 5 + A you ran 2 + O push: its own modifier -1), rolled 5 -> miss (255 dmg, right side)
   [Heat] Red 1: 0 + movement 2 + weapons 19 + engine 0 - sinks 20 -> 1
   [Heat] Red 2: 7 + movement 0 + weapons 9 + engine 0 - sinks 10 -> 6
   [Heat] Red 2: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -553,7 +553,7 @@ Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
 
 === TURN 4 ===
   Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 5).
-Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 8.
+Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 8.
   Success - Awesome AWS-8Q is standing (remaining running MP 0).
   [Movement select] Blue 3: score 95.945 = dealt 22.41 x1.00 + (HP 393.0 - received 67.21 x1.00 - PSR 0.00) / enemies' future on me 51.16 x my best future 11.55 [two-ply, 6 spots x 514 replies (short list); modeled reply Red 3 -> 0714 S Run]
   [Movement] Blue 3: 0616 N -> 0616 S, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
@@ -575,47 +575,47 @@ Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 8.
   [Ranged] Firing order: Blue 1 declares next (big guns first: expected 15.9).
   [Ranged] Firing order: Blue 3 declares next (big guns first: expected 12.2).
   [Ranged] Blue 2 twists its torso 1 hexside left (Red 4 is in its torso's forward arc after that).
-  [Ranged] Blue 2 -> Red 4: range 3, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 30.30)
-    CLERMediumLaser: needs 5 (range mod +0), rolled 7 -> HIT
-    CLERMediumLaser: needs 5 (range mod +0), rolled 7 -> HIT
-    CLERMediumLaser: needs 5 (range mod +0), rolled 8 -> HIT
-    CLHAG20: needs 5 (range mod +0), rolled 11 -> HIT [HAG/20 Ammo: 2 shots left]
+  [Ranged] Blue 2 -> Red 4: range 3, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 30.30)
+    CLERMediumLaser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 7 -> HIT
+    CLERMediumLaser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 7 -> HIT
+    CLERMediumLaser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 8 -> HIT
+    CLHAG20: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 11 -> HIT [HAG/20 Ammo: 2 shots left]
   [Ranged] Red 1 twists its torso 1 hexside left (Blue 4 is in its torso's forward arc after that).
-  [Ranged] Red 1 -> Blue 4: range 3, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 23 = max 4 + sink 20 - current 1 - movement 0 - other 0; Princess plan utility 100.03, about 26.37 expected dmg)
+  [Ranged] Red 1 -> Blue 4: range 3, base TN 4 (G gunnery skill 4); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 23 = max 4 + sink 20 - current 1 - movement 0 - other 0; Princess plan utility 100.03, about 26.37 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 4 (range mod +0), rolled 8 -> HIT [ISGauss Ammo: 4 shots left]
-    ISERLargeLaser: needs 4 (range mod +0), rolled 9 -> HIT
-    ISLRM20: needs 8 (range mod +4), rolled 8 -> HIT [ISLRM20 Ammo: 2 shots left]
-  [Ranged] Blue 1 -> Red 4: range 1, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['ISSRM6', 'ISSRM6'] (weapon heat 8 of budget 9 = max 4 + sink 10 - current 4 - movement 1 - other 0; expected dmg 15.93)
+    ISGaussRifle: needs 4 (G gunnery skill 4), rolled 8 -> HIT [ISGauss Ammo: 4 shots left]
+    ISERLargeLaser: needs 4 (G gunnery skill 4), rolled 9 -> HIT
+    ISLRM20: needs 8 (G gunnery skill 4 + R inside the weapon's minimum range 4), rolled 8 -> HIT [ISLRM20 Ammo: 2 shots left]
+  [Ranged] Blue 1 -> Red 4: range 1, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISSRM6', 'ISSRM6'] (weapon heat 8 of budget 9 = max 4 + sink 10 - current 4 - movement 1 - other 0; expected dmg 15.93)
     [Blue 1 fire control] ISSRM6: Narc homing
-    ISSRM6: needs 5 (range mod +0, modifiers -1), rolled 5 -> HIT [ISSRM6 Ammo Narc-capable: 12 shots left]
-    ISSRM6: needs 5 (range mod +0, modifiers -1), rolled 7 -> HIT [ISSRM6 Ammo Narc-capable: 11 shots left]
+    ISSRM6: needs 5 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O ammunition: Narc homing -1), rolled 5 -> HIT [ISSRM6 Ammo Narc-capable: 12 shots left]
+    ISSRM6: needs 5 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O ammunition: Narc homing -1), rolled 7 -> HIT [ISSRM6 Ammo Narc-capable: 11 shots left]
   [Ranged] Red 2 twists its torso 1 hexside left (Blue 4 is in its torso's rear arc after that).
-  [Ranged] Red 2 -> Blue 4: range 1, base TN 5 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 7 = max 4 + sink 10 - current 6 - movement 1 - other 0; Princess plan utility 20.24, about 8.33 expected dmg)
-    Medium Laser: needs 5 (range mod +0), rolled 5 -> HIT
-    Medium Laser: needs 5 (range mod +0), rolled 5 -> HIT
+  [Ranged] Red 2 -> Blue 4: range 1, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 7 = max 4 + sink 10 - current 6 - movement 1 - other 0; Princess plan utility 20.24, about 8.33 expected dmg)
+    Medium Laser: needs 5 (G gunnery skill 4 + A you walked 1), rolled 5 -> HIT
+    Medium Laser: needs 5 (G gunnery skill 4 + A you walked 1), rolled 5 -> HIT
   [Ranged] Blue 3 twists its torso 1 hexside left (Red 2 is in its torso's forward arc after that).
-  [Ranged] Blue 3 -> Red 2: range 3, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['Small Laser', 'PPC', 'PPC'] (weapon heat 21 of budget 27 = max 4 + sink 28 - current 3 - movement 2 - other 0; expected dmg 12.17)
+  [Ranged] Blue 3 -> Red 2: range 3, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Small Laser', 'PPC', 'PPC'] (weapon heat 21 of budget 27 = max 4 + sink 28 - current 3 - movement 2 - other 0; expected dmg 12.17)
   [Ranged] Blue 3 fires in order: ['PPC', 'PPC', 'Small Laser'].
-    PPC: needs 7 (range mod +1), rolled 3 -> miss
-    PPC: needs 7 (range mod +1), rolled 6 -> miss
-    Small Laser: needs 10 (range mod +4), rolled 3 -> miss
-  [Ranged] Red 3 -> Blue 4: range 3, base TN 7 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 16 = max 4 + sink 16 - current 0 - movement 4 - other 0; Princess plan utility 51.26, about 15.80 expected dmg)
+    PPC: needs 7 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 1), rolled 3 -> miss
+    PPC: needs 7 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 1), rolled 6 -> miss
+    Small Laser: needs 10 (G gunnery skill 4 + A you ran 2 + R long range 4), rolled 3 -> miss
+  [Ranged] Red 3 -> Blue 4: range 3, base TN 7 (G gunnery skill 4 + A you jumped 3); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 16 = max 4 + sink 16 - current 0 - movement 4 - other 0; Princess plan utility 51.26, about 15.80 expected dmg)
     [Red 3 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 7 (range mod +0), rolled 3 -> miss [ISLBXAC10 Ammo: 7 shots left]
-    ISMediumLaser: needs 7 (range mod +0), rolled 5 -> miss
-    ISUltraAC5 x2: needs 7 (range mod +0), rolled 7 -> HIT [ISUltraAC5 Ammo: 12 shots left]
-    ISMediumLaser: needs 7 (range mod +0), rolled 7 -> HIT
-  [Ranged] Blue 4 -> Red 2: range 1, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 1); firing ['CLMicroPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser'] (weapon heat 5 of budget 5 = max 9 + sink 20 - current 9 - movement 0 - other 15; expected dmg 11.25)
+    ISLBXAC10: needs 7 (G gunnery skill 4 + A you jumped 3), rolled 3 -> miss [ISLBXAC10 Ammo: 7 shots left]
+    ISMediumLaser: needs 7 (G gunnery skill 4 + A you jumped 3), rolled 5 -> miss
+    ISUltraAC5 x2: needs 7 (G gunnery skill 4 + A you jumped 3), rolled 7 -> HIT [ISUltraAC5 Ammo: 12 shots left]
+    ISMediumLaser: needs 7 (G gunnery skill 4 + A you jumped 3), rolled 7 -> HIT
+  [Ranged] Blue 4 -> Red 2: range 1, base TN 5 (G gunnery skill 4 + O your heat 1); firing ['CLMicroPulseLaser', 'CLERSmallLaser', 'CLERSmallLaser'] (weapon heat 5 of budget 5 = max 9 + sink 20 - current 9 - movement 0 - other 15; expected dmg 11.25)
   [Ranged] Blue 4 fires in order: ['CLERSmallLaser', 'CLERSmallLaser', 'CLMicroPulseLaser'].
-    CLERSmallLaser: needs 5 (range mod +0), rolled 4 -> miss
-    CLERSmallLaser: needs 5 (range mod +0), rolled 10 -> HIT
-    CLMicroPulseLaser: needs 3 (range mod +0, modifiers -2), rolled 3 -> HIT
-  [Ranged] Red 4 -> Blue 2: range 3, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 1 + heat 0); firing ['CLERMediumLaser', 'CLStreakSRM6', 'CLLargePulseLaser'] (weapon heat 19 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; Princess plan utility 42.30, about 20.94 expected dmg)
+    CLERSmallLaser: needs 5 (G gunnery skill 4 + O your heat 1), rolled 4 -> miss
+    CLERSmallLaser: needs 5 (G gunnery skill 4 + O your heat 1), rolled 10 -> HIT
+    CLMicroPulseLaser: needs 3 (G gunnery skill 4 + O your heat 1 + O CLMicroPulseLaser's own modifier -2), rolled 3 -> HIT
+  [Ranged] Red 4 -> Blue 2: range 3, base TN 6 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1); firing ['CLERMediumLaser', 'CLStreakSRM6', 'CLLargePulseLaser'] (weapon heat 19 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; Princess plan utility 42.30, about 20.94 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser', 'CLStreakSRM6'].
-    CLLargePulseLaser: needs 4 (range mod +0, modifiers -2), rolled 4 -> HIT
-    CLERMediumLaser: needs 6 (range mod +0), rolled 7 -> HIT
-    CLStreakSRM6: needs 6 (range mod +0), rolled 7 -> HIT
+    CLLargePulseLaser: needs 4 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O CLLargePulseLaser's own modifier -2), rolled 4 -> HIT
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1), rolled 7 -> HIT
+    CLStreakSRM6: needs 6 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1), rolled 7 -> HIT
       [Clan Streak SRM 6 Ammo: 12 shots left]
   [Resolve] Blue 2 -> Red 4: CLERMediumLaser
     CLERMediumLaser hit for 7:
@@ -887,19 +887,19 @@ Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 8.
 2 damage (MISSILE) incoming to Left Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (18 -> 16 remaining).
 PSR trigger: 29 armor+structure lost this phase (>=20) -> +1.
-Blue 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Blue 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 10.
   Succeeded - remains standing.
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 7.
   Pilot stays conscious.
 PSR trigger: 26 armor+structure lost this phase (>=20) -> +1.
-Red 4: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
+Red 4: Attack Phase PSR: needs 5 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O hardened armor on the legs 1 + O leg AES -2). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hammerhead  takes 5 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
 5 damage (IMPACT) incoming to Right Leg (rear_armor).
   [HARDENED/IMPACT] 2.5 armor pts destroyed at armor (4.5 -> 2 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
-  [Physical] Blue 1 -> Red 4: kick (Left Leg) needs 4 (piloting 5 + base 0 + attack -1), rolled 9 -> HIT (11 dmg, rear side)
+  [Physical] Blue 1 -> Red 4: kick (Left Leg) needs 4 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 9 -> HIT (11 dmg, rear side)
     kick (Left Leg) hits Red 4's Left Leg for 11.
 11 damage (PHYSICAL) incoming to Left Leg (rear_armor).
   [HARDENED/PHYSICAL] 5.5 armor pts destroyed at armor (14 -> 8.5 remaining).
@@ -931,7 +931,7 @@ FALL (failed Attack Phase PSR): Hammerhead  takes 5 falling damage (1D6 1: rear 
   [Movement] Red 2: 0917 NW -> 1215 SW, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Blue 2: score 535.373 = dealt 42.55 x1.00 + (HP 294.0 - received 1.68 x1.00 - PSR 0.00) / enemies' future on me 8.04 x my best future 13.56 [two-ply, 201 of 955 spots (grid search) x 1 replies (short list); modeled reply Red 4 -> 0707 SW Run]
   [Movement] Blue 2: 0407 S -> 0205 NE, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
-Stand attempt 1: needs 3 (Piloting 5 + -2, incl. -1 for standing). Rolled 5.
+Stand attempt 1: needs 3 (G piloting skill 5 + O hardened armor on the legs 1 + O leg AES -2 + O standing up -1). Rolled 5.
   Success - Hammerhead  is standing (remaining running MP 6).
   [Movement select] Red 4: Princess (modern, defend): utility 60.52 = -fall 0.00 + bravery 57.16 [1.00 x 44.60 x 1.5 - taken 9.75] - aggression 0.00 + close range 7.36 - mutual support 4.00 - facing 0 + hold 0.00 [302 of 302 spots; 3 enemies, nearest still to move]
   [Movement] Red 4: 0707 SW -> 0713 S, Run (6 MP, 6 hexes, 2 heat; budget walk 6 / run 8 / jump 0; stood up with 6 MP left)
@@ -939,33 +939,33 @@ Stand attempt 1: needs 3 (Piloting 5 + -2, incl. -1 for standing). Rolled 5.
   [Movement] Blue 1: 0806 S -> 0611 S, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Firing order: Blue 3 declares next (big guns first: expected 17.5).
   [Ranged] Firing order: Blue 1 declares next (big guns first: expected 11.1).
-  [Ranged] Red 1 -> Blue 3: range 2, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['ISGaussRifle', 'ISERLargeLaser', 'ISERLargeLaser'] (weapon heat 25 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; Princess plan utility 62.15, about 27.17 expected dmg)
-    ISGaussRifle: needs 5 (range mod +1), rolled 11 -> HIT [ISGauss Ammo: 3 shots left]
-    ISERLargeLaser: needs 4 (range mod +0), rolled 8 -> HIT
-    ISERLargeLaser: needs 4 (range mod +0), rolled 5 -> HIT
-  [Ranged] Red 2 -> Blue 3: range 6, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 1 + heat 0); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 10 = max 4 + sink 10 - current 3 - movement 1 - other 0; Princess plan utility 31.70, about 14.81 expected dmg)
-    LRM 20: needs 7 (range mod +1), rolled 9 -> HIT [IS Ammo LRM-20: 0 shots left]
-    LRM 20: needs 7 (range mod +1), rolled 6 -> miss [IS Ammo LRM-20: 5 shots left]
+  [Ranged] Red 1 -> Blue 3: range 2, base TN 4 (G gunnery skill 4); firing ['ISGaussRifle', 'ISERLargeLaser', 'ISERLargeLaser'] (weapon heat 25 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; Princess plan utility 62.15, about 27.17 expected dmg)
+    ISGaussRifle: needs 5 (G gunnery skill 4 + R inside the weapon's minimum range 1), rolled 11 -> HIT [ISGauss Ammo: 3 shots left]
+    ISERLargeLaser: needs 4 (G gunnery skill 4), rolled 8 -> HIT
+    ISERLargeLaser: needs 4 (G gunnery skill 4), rolled 5 -> HIT
+  [Ranged] Red 2 -> Blue 3: range 6, base TN 6 (G gunnery skill 4 + A you walked 1 + O woods on the line 1); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 10 = max 4 + sink 10 - current 3 - movement 1 - other 0; Princess plan utility 31.70, about 14.81 expected dmg)
+    LRM 20: needs 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + R inside the weapon's minimum range 1), rolled 9 -> HIT [IS Ammo LRM-20: 0 shots left]
+    LRM 20: needs 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + R inside the weapon's minimum range 1), rolled 6 -> miss [IS Ammo LRM-20: 5 shots left]
   [Ranged] Blue 3 twists its torso 1 hexside left (Red 2 is in its torso's forward arc after that).
-  [Ranged] Blue 3 -> Red 2: range 6, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 1 + heat 0); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 17.50)
-    PPC: needs 7 (range mod +0), rolled 5 -> miss
-    PPC: needs 7 (range mod +0), rolled 3 -> miss
-    PPC: needs 7 (range mod +0), rolled 6 -> miss
-  [Ranged] Red 3 -> Blue 3: range 7, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 1 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 26.36, about 12.74 expected dmg)
+  [Ranged] Blue 3 -> Red 2: range 6, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 17.50)
+    PPC: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1), rolled 5 -> miss
+    PPC: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1), rolled 3 -> miss
+    PPC: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1), rolled 6 -> miss
+  [Ranged] Red 3 -> Blue 3: range 7, base TN 5 (G gunnery skill 4 + O woods on the line 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 26.36, about 12.74 expected dmg)
     [Red 3 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 7 (range mod +2), rolled 12 -> HIT [ISLBXAC10 Ammo: 6 shots left]
-    ISMediumLaser: needs 9 (range mod +4), rolled 9 -> HIT
-    ISUltraAC5 x2: needs 7 (range mod +2), rolled 9 -> HIT [ISUltraAC5 Ammo: 10 shots left]
-    ISMediumLaser: needs 9 (range mod +4), rolled 6 -> miss
-  [Ranged] Blue 1 -> Red 4: range 2, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['ISSRM6', 'ISSRM6'] (weapon heat 8 of budget 9 = max 4 + sink 10 - current 3 - movement 2 - other 0; expected dmg 11.15)
+    ISLBXAC10: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 12 -> HIT [ISLBXAC10 Ammo: 6 shots left]
+    ISMediumLaser: needs 9 (G gunnery skill 4 + O woods on the line 1 + R long range 4), rolled 9 -> HIT
+    ISUltraAC5 x2: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 9 -> HIT [ISUltraAC5 Ammo: 10 shots left]
+    ISMediumLaser: needs 9 (G gunnery skill 4 + O woods on the line 1 + R long range 4), rolled 6 -> miss
+  [Ranged] Blue 1 -> Red 4: range 2, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['ISSRM6', 'ISSRM6'] (weapon heat 8 of budget 9 = max 4 + sink 10 - current 3 - movement 2 - other 0; expected dmg 11.15)
     [Blue 1 fire control] ISSRM6: Narc homing
-    ISSRM6: needs 7 (range mod +0, modifiers -1), rolled 5 -> miss [ISSRM6 Ammo Narc-capable: 10 shots left]
-    ISSRM6: needs 7 (range mod +0, modifiers -1), rolled 11 -> HIT [ISSRM6 Ammo Narc-capable: 9 shots left]
-  [Ranged] Red 4 -> Blue 3: range 3, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['CLERMediumLaser', 'CLStreakSRM6', 'CLLargePulseLaser'] (weapon heat 19 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; Princess plan utility 44.60, about 16.92 expected dmg)
+    ISSRM6: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O ammunition: Narc homing -1), rolled 5 -> miss [ISSRM6 Ammo Narc-capable: 10 shots left]
+    ISSRM6: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O ammunition: Narc homing -1), rolled 11 -> HIT [ISSRM6 Ammo Narc-capable: 9 shots left]
+  [Ranged] Red 4 -> Blue 3: range 3, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing ['CLERMediumLaser', 'CLStreakSRM6', 'CLLargePulseLaser'] (weapon heat 19 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; Princess plan utility 44.60, about 16.92 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser', 'CLStreakSRM6'].
-    CLLargePulseLaser: needs 5 (range mod +0, modifiers -2), rolled 10 -> HIT
-    CLERMediumLaser: needs 7 (range mod +0), rolled 4 -> miss
-    CLStreakSRM6: needs 7 (range mod +0), rolled 5 -> miss
+    CLLargePulseLaser: needs 5 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O CLLargePulseLaser's own modifier -2), rolled 10 -> HIT
+    CLERMediumLaser: needs 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1), rolled 4 -> miss
+    CLStreakSRM6: needs 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1), rolled 5 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Ranged] Blue 2: no LOS to Red 4 - holds fire.
   [Resolve] Red 1 -> Blue 3: ISGaussRifle
@@ -1092,30 +1092,30 @@ Stand attempt 1: needs 3 (Piloting 5 + -2, incl. -1 for standing). Rolled 5.
   [Movement] Red 4: 0713 S -> 0813 N, Walk (6 MP, 1 hexes, 1 heat; budget walk 6 / run 8 / jump 0)
   [Ranged] Firing order: Blue 1 declares next (big guns first: expected 9.0).
   [Ranged] Blue 1 twists its torso 1 hexside left (Red 4 is in its torso's forward arc after that).
-  [Ranged] Blue 1 -> Red 4: range 4, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 2 + heat 0); firing ['ISSRM6', 'ISLRM5', 'ISSRM6'] (weapon heat 10 of budget 10 = max 4 + sink 10 - current 3 - movement 1 - other 0; expected dmg 9.03)
+  [Ranged] Blue 1 -> Red 4: range 4, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2); firing ['ISSRM6', 'ISLRM5', 'ISSRM6'] (weapon heat 10 of budget 10 = max 4 + sink 10 - current 3 - movement 1 - other 0; expected dmg 9.03)
     [Blue 1 fire control] ISLRM5: Narc homing; ISSRM6: Narc homing
   [Ranged] Blue 1 fires in order: ['ISLRM5', 'ISSRM6', 'ISSRM6'].
-    ISLRM5: needs 9 (range mod +3, modifiers -1), rolled 8 -> miss [ISLRM5 Ammo Narc-capable: 21 shots left]
-    ISSRM6: needs 8 (range mod +2, modifiers -1), rolled 9 -> HIT [ISSRM6 Ammo Narc-capable: 8 shots left]
-    ISSRM6: needs 8 (range mod +2, modifiers -1), rolled 7 -> miss [ISSRM6 Ammo Narc-capable: 7 shots left]
-  [Ranged] Red 1 -> Blue 1: range 5, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 18 = max 4 + sink 20 - current 5 - movement 1 - other 0; Princess plan utility 26.79, about 11.70 expected dmg)
+    ISLRM5: needs 9 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O ammunition: Narc homing -1 + R inside the weapon's minimum range 3), rolled 8 -> miss [ISLRM5 Ammo Narc-capable: 21 shots left]
+    ISSRM6: needs 8 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O ammunition: Narc homing -1 + R medium range 2), rolled 9 -> HIT [ISSRM6 Ammo Narc-capable: 8 shots left]
+    ISSRM6: needs 8 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + O ammunition: Narc homing -1 + R medium range 2), rolled 7 -> miss [ISSRM6 Ammo Narc-capable: 7 shots left]
+  [Ranged] Red 1 -> Blue 1: range 5, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 18 = max 4 + sink 20 - current 5 - movement 1 - other 0; Princess plan utility 26.79, about 11.70 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 8 (range mod +0), rolled 2 -> miss [ISGauss Ammo: 2 shots left]
-    ISERLargeLaser: needs 8 (range mod +0), rolled 11 -> HIT
-    ISLRM20: needs 10 (range mod +2), rolled 7 -> miss [ISLRM20 Ammo: 1 shots left]
-  [Ranged] Red 2 -> Blue 1: range 8, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 0); firing ['LRM 20'] (weapon heat 6 of budget 7 = max 4 + sink 10 - current 6 - movement 1 - other 0; Princess plan utility 5.13, about 2.12 expected dmg)
-    LRM 20: needs 10 (range mod +2), rolled 9 -> miss [IS Ammo LRM-20: 4 shots left]
+    ISGaussRifle: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2), rolled 2 -> miss [ISGauss Ammo: 2 shots left]
+    ISERLargeLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2), rolled 11 -> HIT
+    ISLRM20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + R inside the weapon's minimum range 2), rolled 7 -> miss [ISLRM20 Ammo: 1 shots left]
+  [Ranged] Red 2 -> Blue 1: range 8, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2); firing ['LRM 20'] (weapon heat 6 of budget 7 = max 4 + sink 10 - current 6 - movement 1 - other 0; Princess plan utility 5.13, about 2.12 expected dmg)
+    LRM 20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 9 -> miss [IS Ammo LRM-20: 4 shots left]
   [Ranged] Blue 2: no LOS to Red 4 - holds fire.
-  [Ranged] Red 3 -> Blue 1: range 5, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 16 = max 4 + sink 16 - current 0 - movement 4 - other 0; Princess plan utility 19.18, about 8.78 expected dmg)
+  [Ranged] Red 3 -> Blue 1: range 5, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 16 = max 4 + sink 16 - current 0 - movement 4 - other 0; Princess plan utility 19.18, about 8.78 expected dmg)
     [Red 3 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 8 (range mod +0), rolled 5 -> miss [ISLBXAC10 Ammo: 5 shots left]
-    ISMediumLaser: needs 10 (range mod +2), rolled 12 -> HIT
-    ISUltraAC5 x2: needs 8 (range mod +0), rolled 9 -> HIT [ISUltraAC5 Ammo: 8 shots left]
-    ISMediumLaser: needs 10 (range mod +2), rolled 4 -> miss
-  [Ranged] Red 4 -> Blue 1: range 4, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 16 = max 4 + sink 20 - current 2 - movement 1 - other 5; Princess plan utility 30.63, about 12.28 expected dmg)
+    ISLBXAC10: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 5 -> miss [ISLBXAC10 Ammo: 5 shots left]
+    ISMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + R medium range 2), rolled 12 -> HIT
+    ISUltraAC5 x2: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 9 -> HIT [ISUltraAC5 Ammo: 8 shots left]
+    ISMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + R medium range 2), rolled 4 -> miss
+  [Ranged] Red 4 -> Blue 1: range 4, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 16 = max 4 + sink 20 - current 2 - movement 1 - other 5; Princess plan utility 30.63, about 12.28 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser'].
-    CLLargePulseLaser: needs 4 (range mod +0, modifiers -2), rolled 6 -> HIT
-    CLERMediumLaser: needs 6 (range mod +0), rolled 11 -> HIT
+    CLLargePulseLaser: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O CLLargePulseLaser's own modifier -2), rolled 6 -> HIT
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 11 -> HIT
   [Resolve] Blue 1 -> Red 4: ISSRM6
     ISSRM6 hit: cluster roll 4 +2 (Narc homing) on the 6-column table -> 4 connect (8 dmg).
       Group 1/4: Hit location roll 7 (front table): Center Torso.
@@ -1157,7 +1157,7 @@ Stand attempt 1: needs 3 (Piloting 5 + -2, incl. -1 for standing). Rolled 5.
 7 damage (ENERGY) incoming to Center Torso (armor).
   [STANDARD/ENERGY] 7 armor pts destroyed at armor (24 -> 17 remaining).
 PSR trigger: 35 armor+structure lost this phase (>=20) -> +1.
-Blue 1: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 2.
+Blue 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Kintaro KTO-19 takes 6 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
@@ -1193,7 +1193,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement] Red 1: 0814 N -> 0814 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 2 / run 3 / jump 0)
   [Movement select] Red 2: Princess (modern, attack): utility 4.79 = -fall 0.00 + bravery 15.50 [1.00 x 15.00 x 1.5 - taken 7.00] - aggression 20.00 + close range 5.09 - mutual support 4.00 - facing 0 + hold 8.20 [197 of 197 spots; 2 enemies, nearest still to move]
   [Movement] Red 2: 1215 NW -> 1215 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 10.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 10.
   Success - Kintaro KTO-19 is standing (remaining running MP 6).
   [Movement select] Blue 1: score 102.254 = dealt 24.04 x1.00 + (HP 291.0 - received 27.10 x1.00 - PSR 0.00) / enemies' future on me 27.99 x my best future 8.30 [two-ply, 104 of 347 spots (grid search) x 617 replies (short list); modeled reply Red 3 -> 0814 N Walk]
   [Movement] Blue 1: 0710 SW -> 0808 SW, Run (6 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 0; stood up with 6 MP left)
@@ -1203,29 +1203,29 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 10.
   [Movement] Red 4: 0813 N -> 0813 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 6 / run 8 / jump 0)
   [Ranged] Firing order: Blue 1 declares next (big guns first: expected 8.9).
   [Ranged] Blue 1 twists its torso 1 hexside left (Red 3 is in its torso's forward arc after that).
-  [Ranged] Blue 1 -> Red 3: range 6, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['ISNarcBeacon', 'ISSRM6', 'ISSRM6'] (weapon heat 8 of budget 8 = max 4 + sink 10 - current 4 - movement 2 - other 0; expected dmg 8.92)
-    ISNarcBeacon: needs 8 (range mod +2), rolled 7 -> miss [ISNarc Pods: 4 shots left]
-    ISSRM6: needs 8 (range mod +2), rolled 10 -> HIT [ISSRM6 Ammo Narc-capable: 6 shots left]
-    ISSRM6: needs 8 (range mod +2), rolled 10 -> HIT [ISSRM6 Ammo Narc-capable: 5 shots left]
-  [Ranged] Red 1 -> Blue 1: range 6, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 2 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 19 = max 4 + sink 20 - current 5 - movement 0 - other 0; Princess plan utility 48.20, about 18.71 expected dmg)
+  [Ranged] Blue 1 -> Red 3: range 6, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISNarcBeacon', 'ISSRM6', 'ISSRM6'] (weapon heat 8 of budget 8 = max 4 + sink 10 - current 4 - movement 2 - other 0; expected dmg 8.92)
+    ISNarcBeacon: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 7 -> miss [ISNarc Pods: 4 shots left]
+    ISSRM6: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 10 -> HIT [ISSRM6 Ammo Narc-capable: 6 shots left]
+    ISSRM6: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 10 -> HIT [ISSRM6 Ammo Narc-capable: 5 shots left]
+  [Ranged] Red 1 -> Blue 1: range 6, base TN 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 19 = max 4 + sink 20 - current 5 - movement 0 - other 0; Princess plan utility 48.20, about 18.71 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 7 (range mod +0), rolled 5 -> miss [ISGauss Ammo: 1 shots left]
-    ISERLargeLaser: needs 7 (range mod +0), rolled 5 -> miss
-    ISLRM20: needs 8 (range mod +1), rolled 2 -> miss [ISLRM20 Ammo: 0 shots left]
-  [Ranged] Red 2 -> Blue 1: range 9, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 2 + heat 0); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 11 = max 4 + sink 10 - current 3 - movement 0 - other 0; Princess plan utility 18.29, about 7.05 expected dmg)
-    LRM 20: needs 9 (range mod +2), rolled 8 -> miss [IS Ammo LRM-20: 3 shots left]
-    LRM 20: needs 9 (range mod +2), rolled 9 -> HIT [IS Ammo LRM-20: 2 shots left]
+    ISGaussRifle: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 5 -> miss [ISGauss Ammo: 1 shots left]
+    ISERLargeLaser: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 5 -> miss
+    ISLRM20: needs 8 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R inside the weapon's minimum range 1), rolled 2 -> miss [ISLRM20 Ammo: 0 shots left]
+  [Ranged] Red 2 -> Blue 1: range 9, base TN 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 11 = max 4 + sink 10 - current 3 - movement 0 - other 0; Princess plan utility 18.29, about 7.05 expected dmg)
+    LRM 20: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 8 -> miss [IS Ammo LRM-20: 3 shots left]
+    LRM 20: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 9 -> HIT [IS Ammo LRM-20: 2 shots left]
   [Ranged] Blue 2: no LOS to Red 4 - holds fire.
-  [Ranged] Red 3 -> Blue 1: range 6, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 51.67, about 20.07 expected dmg)
+  [Ranged] Red 3 -> Blue 1: range 6, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 51.67, about 20.07 expected dmg)
     [Red 3 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 5 (range mod +0), rolled 9 -> HIT [ISLBXAC10 Ammo: 4 shots left]
-    ISMediumLaser: needs 7 (range mod +2), rolled 9 -> HIT
-    ISUltraAC5 x2: needs 5 (range mod +0), rolled 7 -> HIT [ISUltraAC5 Ammo: 6 shots left]
-    ISMediumLaser: needs 7 (range mod +2), rolled 7 -> HIT
-  [Ranged] Red 4 -> Blue 1: range 5, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 16 = max 4 + sink 20 - current 3 - movement 0 - other 5; Princess plan utility 40.72, about 14.17 expected dmg)
+    ISLBXAC10: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 9 -> HIT [ISLBXAC10 Ammo: 4 shots left]
+    ISMediumLaser: needs 7 (G gunnery skill 4 + T target's movement 1 + R medium range 2), rolled 9 -> HIT
+    ISUltraAC5 x2: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 7 -> HIT [ISUltraAC5 Ammo: 6 shots left]
+    ISMediumLaser: needs 7 (G gunnery skill 4 + T target's movement 1 + R medium range 2), rolled 7 -> HIT
+  [Ranged] Red 4 -> Blue 1: range 5, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 16 = max 4 + sink 20 - current 3 - movement 0 - other 5; Princess plan utility 40.72, about 14.17 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser'].
-    CLLargePulseLaser: needs 3 (range mod +0, modifiers -2), rolled 7 -> HIT
-    CLERMediumLaser: needs 5 (range mod +0), rolled 6 -> HIT
+    CLLargePulseLaser: needs 3 (G gunnery skill 4 + T target's movement 1 + O CLLargePulseLaser's own modifier -2), rolled 7 -> HIT
+    CLERMediumLaser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 6 -> HIT
   [Resolve] Blue 1 -> Red 3: ISSRM6
     ISSRM6 hit: cluster roll 7 on the 6-column table -> 4 connect (8 dmg).
       Group 1/4: Hit location roll 9 (front table): Left Leg.
@@ -1397,26 +1397,26 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 9.
   [Movement select] Red 4: Princess (modern, attack): utility -2.29 = -fall 0.00 + bravery 10.16 [1.00 x 19.73 x 1.5 - taken 19.43] - aggression 10.00 + close range 6.55 - mutual support 9.00 - facing 0 + hold 0.00 [696 of 696 spots; enemy moved]
   [Movement] Red 4: 0813 N -> 0805 N, Run (8 MP, 8 hexes, 2 heat; budget walk 6 / run 8 / jump 0)
   [Spot] Red 2 spots Blue 2 for indirect fire (p.70) and holds its own fire.
-  [Ranged] Blue 2 -> Red 4: range 4, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 14 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 8.16)
-    CLERMediumLaser: needs 9 (range mod +0), rolled 7 -> miss
-    CLERMediumLaser: needs 9 (range mod +0), rolled 9 -> HIT
-    CLHAG20: needs 9 (range mod +0), rolled 10 -> HIT [HAG/20 Ammo: 1 shots left]
-  [Ranged] Red 1 -> Blue 2: range 13, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 2 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 20 = max 4 + sink 20 - current 4 - movement 0 - other 0; Princess plan utility 11.60, about 5.95 expected dmg)
+  [Ranged] Blue 2 -> Red 4: range 4, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 14 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 8.16)
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 7 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 9 -> HIT
+    CLHAG20: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 10 -> HIT [HAG/20 Ammo: 1 shots left]
+  [Ranged] Red 1 -> Blue 2: range 13, base TN 8 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 20 = max 4 + sink 20 - current 4 - movement 0 - other 0; Princess plan utility 11.60, about 5.95 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 10 (range mod +2), rolled 7 -> miss [ISGauss Ammo: 0 shots left]
-    ISERLargeLaser: needs 10 (range mod +2), rolled 8 -> miss
-    ISLRM20: needs 10 (range mod +2), rolled 7 -> miss [ISLRM20 Ammo: 5 shots left]
+    ISGaussRifle: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss [ISGauss Ammo: 0 shots left]
+    ISERLargeLaser: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 8 -> miss
+    ISLRM20: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss [ISLRM20 Ammo: 5 shots left]
   [Ranged] Red 2: spots Blue 2 for indirect fire - holds its own fire.
-  [Ranged] Red 3 -> Blue 2: range 9, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 19 = max 4 + sink 16 - current 0 - movement 1 - other 0; Princess plan utility 10.76, about 5.58 expected dmg)
+  [Ranged] Red 3 -> Blue 2: range 9, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 19 = max 4 + sink 16 - current 0 - movement 1 - other 0; Princess plan utility 10.76, about 5.58 expected dmg)
     [Red 3 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 9 (range mod +2), rolled 6 -> miss [ISLBXAC10 Ammo: 3 shots left]
-    ISMediumLaser: needs 11 (range mod +4), rolled 4 -> miss
-    ISUltraAC5 x2: needs 9 (range mod +2), rolled 7 -> miss [ISUltraAC5 Ammo: 4 shots left]
-    ISMediumLaser: needs 11 (range mod +4), rolled 4 -> miss
-  [Ranged] Red 4 -> Blue 2: range 4, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 14 = max 4 + sink 20 - current 3 - movement 2 - other 5; Princess plan utility 19.73, about 7.08 expected dmg)
+    ISLBXAC10: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R medium range 2), rolled 6 -> miss [ISLBXAC10 Ammo: 3 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R long range 4), rolled 4 -> miss
+    ISUltraAC5 x2: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R medium range 2), rolled 7 -> miss [ISUltraAC5 Ammo: 4 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R long range 4), rolled 4 -> miss
+  [Ranged] Red 4 -> Blue 2: range 4, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 14 = max 4 + sink 20 - current 3 - movement 2 - other 5; Princess plan utility 19.73, about 7.08 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser'].
-    CLLargePulseLaser: needs 6 (range mod +0, modifiers -2), rolled 5 -> miss
-    CLERMediumLaser: needs 8 (range mod +0), rolled 10 -> HIT
+    CLLargePulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O CLLargePulseLaser's own modifier -2), rolled 5 -> miss
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 10 -> HIT
   [Resolve] Blue 2 -> Red 4: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 8 (front table): Left Torso.
@@ -1476,24 +1476,24 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 9.
   [Movement select] Blue 2: score 92.941 = dealt 11.09 x1.00 + (HP 282.0 - received 22.69 x1.00 - PSR 0.00) / enemies' future on me 25.50 x my best future 8.05 [enemy held at 0814; 121 spots with LOS]
   [Movement] Blue 2: 0702 SE -> 0904 S, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
   [Spot] Red 4 spots Blue 2 for indirect fire (p.70) and holds its own fire.
-  [Ranged] Red 1 -> Blue 2: range 11, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 2 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 21 = max 4 + sink 20 - current 3 - movement 0 - other 0; Princess plan utility 7.32, about 5.95 expected dmg)
+  [Ranged] Red 1 -> Blue 2: range 11, base TN 8 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 21 = max 4 + sink 20 - current 3 - movement 0 - other 0; Princess plan utility 7.32, about 5.95 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 10 (range mod +2), rolled 9 -> miss [ISGauss Ammo: 7 shots left]
-    ISERLargeLaser: needs 10 (range mod +2), rolled 7 -> miss
-    ISLRM20: needs 10 (range mod +2), rolled 8 -> miss [ISLRM20 Ammo: 4 shots left]
+    ISGaussRifle: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 9 -> miss [ISGauss Ammo: 7 shots left]
+    ISERLargeLaser: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
+    ISLRM20: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 8 -> miss [ISLRM20 Ammo: 4 shots left]
   [Ranged] Red 2: no LOS to Blue 2 - fires indirectly (indirect +1, spotter Red 4 AMM +2 [Run], terrain from the spotter +0; p.70).
-  [Ranged] Red 2 -> Blue 2: range 10, base TN 9 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 0 + heat 0 + indirect 3); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 14 = max 4 + sink 10 - current 0 - movement 0 - other 0; Princess plan utility 2.70, about 2.12 expected dmg)
-    LRM 20: needs 11 (range mod +2), rolled 3 -> miss [IS Ammo LRM-20: 1 shots left]
-    LRM 20: needs 11 (range mod +2), rolled 5 -> miss [IS Ammo LRM-20: 0 shots left]
-  [Ranged] Red 3 -> Blue 2: range 6, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 18.22, about 16.50 expected dmg)
+  [Ranged] Red 2 -> Blue 2: range 10, base TN 9 (G gunnery skill 4 + T target's movement 2 + O indirect fire through a spotter 3); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 14 = max 4 + sink 10 - current 0 - movement 0 - other 0; Princess plan utility 2.70, about 2.12 expected dmg)
+    LRM 20: needs 11 (G gunnery skill 4 + T target's movement 2 + O indirect fire through a spotter 3 + R medium range 2), rolled 3 -> miss [IS Ammo LRM-20: 1 shots left]
+    LRM 20: needs 11 (G gunnery skill 4 + T target's movement 2 + O indirect fire through a spotter 3 + R medium range 2), rolled 5 -> miss [IS Ammo LRM-20: 0 shots left]
+  [Ranged] Red 3 -> Blue 2: range 6, base TN 6 (G gunnery skill 4 + T target's movement 2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 18.22, about 16.50 expected dmg)
     [Red 3 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 6 (range mod +0), rolled 3 -> miss [ISLBXAC10 Ammo: 2 shots left]
-    ISMediumLaser: needs 8 (range mod +2), rolled 10 -> HIT
-    ISUltraAC5 x2: needs 6 (range mod +0), rolled 10 -> HIT [ISUltraAC5 Ammo: 2 shots left]
-    ISMediumLaser: needs 8 (range mod +2), rolled 6 -> miss
+    ISLBXAC10: needs 6 (G gunnery skill 4 + T target's movement 2), rolled 3 -> miss [ISLBXAC10 Ammo: 2 shots left]
+    ISMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 2 + R medium range 2), rolled 10 -> HIT
+    ISUltraAC5 x2: needs 6 (G gunnery skill 4 + T target's movement 2), rolled 10 -> HIT [ISUltraAC5 Ammo: 2 shots left]
+    ISMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 2 + R medium range 2), rolled 6 -> miss
   [Ranged] Red 4: spots Blue 2 for indirect fire - holds its own fire.
-  [Ranged] Blue 2 -> Red 3: range 6, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['CLHAG20'] (weapon heat 4 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 11.09)
-    CLHAG20: needs 6 (range mod +0), rolled 10 -> HIT [HAG/20 Ammo: 0 shots left]
+  [Ranged] Blue 2 -> Red 3: range 6, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['CLHAG20'] (weapon heat 4 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 11.09)
+    CLHAG20: needs 6 (G gunnery skill 4 + A you ran 2), rolled 10 -> HIT [HAG/20 Ammo: 0 shots left]
   [Resolve] Red 3 -> Blue 2: ISMediumLaser
     ISMediumLaser hit for 5:
       Hit location roll 8 (front table): Left Torso.
@@ -1545,22 +1545,22 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 9.
   [Movement select] Red 4: Princess (modern, attack): utility 25.87 = -fall 0.00 + bravery 25.37 [1.00 x 24.58 x 1.5 - taken 11.50] - aggression 2.50 + close range 9.00 - mutual support 6.00 - facing 0 + hold 0.00 [494 of 494 spots; enemy moved]
   [Movement] Red 4: 0802 NW -> 1201 NE, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 8 / jump 0) - includes a backward move
   [Ranged] Blue 2 twists its torso 1 hexside left (Red 4 is in its torso's forward arc after that).
-  [Ranged] Blue 2 -> Red 4: range 1, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['CLHAG20'] (weapon heat 4 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 4.27)
-    CLHAG20: needs 9 (range mod +2), rolled 7 -> miss [HAG/20 Ammo: 5 shots left]
+  [Ranged] Blue 2 -> Red 4: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['CLHAG20'] (weapon heat 4 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 4.27)
+    CLHAG20: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R inside the weapon's minimum range 2), rolled 7 -> miss [HAG/20 Ammo: 5 shots left]
   [Ranged] Red 1: no LOS to Blue 2 - holds fire.
-  [Ranged] Red 2 -> Blue 2: range 7, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 10 = max 4 + sink 10 - current 2 - movement 2 - other 0; Princess plan utility 10.22, about 10.58 expected dmg)
-    LRM 20: needs 8 (range mod +0), rolled 2 -> miss [IS Ammo LRM-20: 5 shots left]
-    LRM 20: needs 8 (range mod +0), rolled 2 -> miss [IS Ammo LRM-20: 4 shots left]
-  [Ranged] Red 3 -> Blue 2: range 6, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 18 = max 4 + sink 16 - current 0 - movement 2 - other 0; Princess plan utility 12.01, about 8.78 expected dmg)
+  [Ranged] Red 2 -> Blue 2: range 7, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['LRM 20', 'LRM 20'] (weapon heat 12 of budget 10 = max 4 + sink 10 - current 2 - movement 2 - other 0; Princess plan utility 10.22, about 10.58 expected dmg)
+    LRM 20: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 2 -> miss [IS Ammo LRM-20: 5 shots left]
+    LRM 20: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 2 -> miss [IS Ammo LRM-20: 4 shots left]
+  [Ranged] Red 3 -> Blue 2: range 6, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 18 = max 4 + sink 16 - current 0 - movement 2 - other 0; Princess plan utility 12.01, about 8.78 expected dmg)
     [Red 3 fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 8 (range mod +0), rolled 8 -> HIT [ISLBXAC10 Ammo: 1 shots left]
-    ISMediumLaser: needs 10 (range mod +2), rolled 3 -> miss
-    ISUltraAC5 x2: needs 8 (range mod +0), rolled 5 -> miss [ISUltraAC5 Ammo: 0 shots left]
-    ISMediumLaser: needs 10 (range mod +2), rolled 8 -> miss
-  [Ranged] Red 4 -> Blue 2: range 1, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 18 = max 4 + sink 20 - current 0 - movement 1 - other 5; Princess plan utility 18.08, about 9.92 expected dmg)
+    ISLBXAC10: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 8 -> HIT [ISLBXAC10 Ammo: 1 shots left]
+    ISMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R medium range 2), rolled 3 -> miss
+    ISUltraAC5 x2: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 5 -> miss [ISUltraAC5 Ammo: 0 shots left]
+    ISMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R medium range 2), rolled 8 -> miss
+  [Ranged] Red 4 -> Blue 2: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 18 = max 4 + sink 20 - current 0 - movement 1 - other 5; Princess plan utility 18.08, about 9.92 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser'].
-    CLLargePulseLaser: needs 5 (range mod +0, modifiers -2), rolled 5 -> HIT
-    CLERMediumLaser: needs 7 (range mod +0), rolled 8 -> HIT
+    CLLargePulseLaser: needs 5 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O CLLargePulseLaser's own modifier -2), rolled 5 -> HIT
+    CLERMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 8 -> HIT
   [Resolve] Red 3 -> Blue 2: ISLBXAC10
     ISLBXAC10 hit for 10:
       Hit location roll 3 (left table): Left Leg.
@@ -1582,9 +1582,9 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 9.
   Check for possible critical. Roll a 2.
     No critical hit.
 PSR trigger: 27 armor+structure lost this phase (>=20) -> +1.
-Blue 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Blue 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 7.
   Succeeded - remains standing.
-  [Physical] Red 4 -> Blue 2: push needs 7 (piloting 5 + base 3 + attack -1), rolled 4 -> miss (170 dmg, left side)
+  [Physical] Red 4 -> Blue 2: push needs 7 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O push: its own modifier -1), rolled 4 -> miss (170 dmg, left side)
   [Heat] Red 1: 2 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Red 2: 2 + movement 2 + weapons 12 + engine 0 - sinks 10 -> 6
   [Heat] Red 2: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
@@ -1613,21 +1613,21 @@ Blue 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement select] Blue 2: CHARGE (TN 7, P 0.58, 30 dmg) on Red 3: score 55.495 = dealt 17.50 x1.00 + (HP 241.0 - received 32.60 x1.00 - PSR 0.00) / enemies' future on me 37.36 x my best future 6.81 [incl. self-damage] beats 51.634
   [Movement] Blue 2 declares a CHARGE against Red 3 (stops adjacent; 6 hexes counting the target's hex).
   [Movement] Blue 2: 1301 N -> 0803 SW, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red 1 -> Blue 2: range 8, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 0 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; Princess plan utility 23.45, about 14.87 expected dmg)
+  [Ranged] Red 1 -> Blue 2: range 8, base TN 6 (G gunnery skill 4 + T target's movement 2); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; Princess plan utility 23.45, about 14.87 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 8 (range mod +2), rolled 3 -> miss [ISGauss Ammo: 6 shots left]
-    ISERLargeLaser: needs 8 (range mod +2), rolled 8 -> HIT
-    ISLRM20: needs 8 (range mod +2), rolled 7 -> miss [ISLRM20 Ammo: 3 shots left]
+    ISGaussRifle: needs 8 (G gunnery skill 4 + T target's movement 2 + R medium range 2), rolled 3 -> miss [ISGauss Ammo: 6 shots left]
+    ISERLargeLaser: needs 8 (G gunnery skill 4 + T target's movement 2 + R medium range 2), rolled 8 -> HIT
+    ISLRM20: needs 8 (G gunnery skill 4 + T target's movement 2 + R medium range 2), rolled 7 -> miss [ISLRM20 Ammo: 3 shots left]
   [Ranged] Red 2: no LOS to Blue 2 - holds fire.
   [Ranged] Red 2 picks up a tree club in 1207 instead of firing (p.79).
-  [Ranged] Red 3 -> Blue 2: range 1, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISMediumLaser'] (weapon heat 8 of budget 19 = max 4 + sink 16 - current 0 - movement 1 - other 0; Princess plan utility 18.22, about 11.67 expected dmg)
-    ISLBXAC10: needs 7 (range mod +0), rolled 6 -> miss [ISLBXAC10 Ammo: 0 shots left]
-    ISMediumLaser: needs 7 (range mod +0), rolled 3 -> miss
-    ISMediumLaser: needs 7 (range mod +0), rolled 6 -> miss
-  [Ranged] Red 4 -> Blue 2: range 2, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 17 = max 4 + sink 20 - current 1 - movement 1 - other 5; Princess plan utility 19.12, about 9.92 expected dmg)
+  [Ranged] Red 3 -> Blue 2: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISMediumLaser'] (weapon heat 8 of budget 19 = max 4 + sink 16 - current 0 - movement 1 - other 0; Princess plan utility 18.22, about 11.67 expected dmg)
+    ISLBXAC10: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 6 -> miss [ISLBXAC10 Ammo: 0 shots left]
+    ISMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 3 -> miss
+    ISMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 6 -> miss
+  [Ranged] Red 4 -> Blue 2: range 2, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 17 = max 4 + sink 20 - current 1 - movement 1 - other 5; Princess plan utility 19.12, about 9.92 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser'].
-    CLLargePulseLaser: needs 5 (range mod +0, modifiers -2), rolled 5 -> HIT
-    CLERMediumLaser: needs 7 (range mod +0), rolled 3 -> miss
+    CLLargePulseLaser: needs 5 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O CLLargePulseLaser's own modifier -2), rolled 5 -> HIT
+    CLERMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 3 -> miss
   [Ranged] Blue 2: charging Red 3 - no ranged attacks this turn (pp.78-79).
   [Resolve] Red 1 -> Blue 2: ISERLargeLaser
     ISERLargeLaser hit for 8:
@@ -1639,13 +1639,13 @@ Blue 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
       Hit location roll 7 (front table): Center Torso.
 10 damage (ENERGY) incoming to Center Torso (armor).
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (23 -> 13 remaining).
-  [Physical] Red 3 -> Blue 2: kick (Left Leg) needs 7 (piloting 5 + base 3 + attack -1), rolled 10 -> HIT (14 dmg, front side)
+  [Physical] Red 3 -> Blue 2: kick (Left Leg) needs 7 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O kick (Left Leg): its own modifier -1), rolled 10 -> HIT (14 dmg, front side)
   [Physical] Blue 2 -> Red 3: CHARGE needs 7 (piloting 5 + AMM 2 + TMM 0 + terrain 0 + comparative +0), rolled 4 -> miss
     kick (Left Leg) hits Blue 2's Right Leg for 14.
 14 damage (PHYSICAL) incoming to Right Leg (armor).
   [STANDARD/PHYSICAL] 14 armor pts destroyed at armor (20 -> 6 remaining).
 PSR trigger: kicked -> +0.
-Blue 2: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 2.
+Blue 2: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Black Hawk F takes 5 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
@@ -1678,33 +1678,33 @@ FALL (failed Attack Phase PSR): Black Hawk F takes 5 falling damage (1D6 2: fron
   [Movement] Red 4: 0604 NE -> 0604 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 6 / run 8 / jump 0)
   [Movement select] Red 3: Princess (modern, defend): utility 36.25 = -fall 0.00 + bravery 11.25 [1.00 x 7.50 x 1.5 - taken 0.00] - aggression 0.00 + close range 14.00 - facing 0 + hold 11.00 [519 of 519 spots; enemy still to move]
   [Movement] Red 3: 0704 NE -> 0704 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 4)
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 11.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 11.
   Success - Black Hawk F is standing (remaining running MP 6).
   [Movement select] Blue 2: score 30.311 = dealt 11.77 x1.00 + (HP 199.0 - received 39.06 x0.89 - PSR 0.00) / enemies' future on me 49.40 x my best future 5.57 [enemy held at 0811; 77 spots with LOS]
   [Movement] Blue 2: 0803 SW -> 1305 SE, Run (6 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5; stood up with 6 MP left)
-  [Ranged] Red 1 -> Blue 2: range 9, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 2 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; Princess plan utility 9.34, about 5.95 expected dmg)
+  [Ranged] Red 1 -> Blue 2: range 9, base TN 8 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; Princess plan utility 9.34, about 5.95 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 10 (range mod +2), rolled 4 -> miss [ISGauss Ammo: 5 shots left]
-    ISERLargeLaser: needs 10 (range mod +2), rolled 7 -> miss
-    ISLRM20: needs 10 (range mod +2), rolled 8 -> miss [ISLRM20 Ammo: 2 shots left]
+    ISGaussRifle: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 4 -> miss [ISGauss Ammo: 5 shots left]
+    ISERLargeLaser: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
+    ISLRM20: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 8 -> miss [ISLRM20 Ammo: 2 shots left]
   [Ranged] Red 2 twists its torso 1 hexside right (Blue 2 is in its torso's forward arc after that).
-  [Ranged] Red 2 -> Blue 2: range 3, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['LRM 20', 'Medium Laser', 'Medium Laser'] (weapon heat 12 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 11.04, about 6.89 expected dmg)
-    LRM 20: needs 11 (range mod +4), rolled 9 -> miss [IS Ammo LRM-20: 3 shots left]
-    Medium Laser: needs 7 (range mod +0), rolled 7 -> HIT
-    Medium Laser: needs 7 (range mod +0), rolled 6 -> miss
-  [Ranged] Red 3 -> Blue 2: range 6, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISMediumLaser'] (weapon heat 8 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 11.76, about 9.42 expected dmg)
+  [Ranged] Red 2 -> Blue 2: range 3, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['LRM 20', 'Medium Laser', 'Medium Laser'] (weapon heat 12 of budget 13 = max 4 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 11.04, about 6.89 expected dmg)
+    LRM 20: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R inside the weapon's minimum range 4), rolled 9 -> miss [IS Ammo LRM-20: 3 shots left]
+    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 7 -> HIT
+    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 6 -> miss
+  [Ranged] Red 3 -> Blue 2: range 6, base TN 6 (G gunnery skill 4 + T target's movement 2); firing ['ISLBXAC10', 'ISMediumLaser', 'ISMediumLaser'] (weapon heat 8 of budget 20 = max 4 + sink 16 - current 0 - movement 0 - other 0; Princess plan utility 11.76, about 9.42 expected dmg)
     [Red 3 fire control] ISLBXAC10: LB-X cluster rounds
   [Ranged] Red 3 fires in order: ['ISMediumLaser', 'ISMediumLaser', 'ISLBXAC10'].
-    ISMediumLaser: needs 8 (range mod +2), rolled 8 -> HIT
-    ISMediumLaser: needs 8 (range mod +2), rolled 11 -> HIT
-    ISLBXAC10: needs 5 (range mod +0, modifiers -1), rolled 9 -> HIT [ISLBXAC10 CL Ammo: 8 shots left]
-  [Ranged] Red 4 -> Blue 2: range 7, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 17 = max 4 + sink 20 - current 2 - movement 0 - other 5; Princess plan utility 16.27, about 7.08 expected dmg)
+    ISMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 2 + R medium range 2), rolled 8 -> HIT
+    ISMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 2 + R medium range 2), rolled 11 -> HIT
+    ISLBXAC10: needs 5 (G gunnery skill 4 + T target's movement 2 + O ammunition: LB-X cluster rounds -1), rolled 9 -> HIT [ISLBXAC10 CL Ammo: 8 shots left]
+  [Ranged] Red 4 -> Blue 2: range 7, base TN 6 (G gunnery skill 4 + T target's movement 2); firing ['CLERMediumLaser', 'CLLargePulseLaser'] (weapon heat 15 of budget 17 = max 4 + sink 20 - current 2 - movement 0 - other 5; Princess plan utility 16.27, about 7.08 expected dmg)
   [Ranged] Red 4 fires in order: ['CLLargePulseLaser', 'CLERMediumLaser'].
-    CLLargePulseLaser: needs 6 (range mod +2, modifiers -2), rolled 10 -> HIT
-    CLERMediumLaser: needs 8 (range mod +2), rolled 9 -> HIT
+    CLLargePulseLaser: needs 6 (G gunnery skill 4 + T target's movement 2 + O CLLargePulseLaser's own modifier -2 + R medium range 2), rolled 10 -> HIT
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 2 + R medium range 2), rolled 9 -> HIT
   [Ranged] Blue 2 twists its torso 1 hexside right (Red 4 is in its torso's right side arc after that).
-  [Ranged] Blue 2 -> Red 4: range 7, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['CLHAG20'] (weapon heat 4 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 11.09)
-    CLHAG20: needs 6 (range mod +0), rolled 8 -> HIT [HAG/20 Ammo: 4 shots left]
+  [Ranged] Blue 2 -> Red 4: range 7, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['CLHAG20'] (weapon heat 4 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 11.09)
+    CLHAG20: needs 6 (G gunnery skill 4 + A you ran 2), rolled 8 -> HIT [HAG/20 Ammo: 4 shots left]
   [Resolve] Red 2 -> Blue 2: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 5 (right table): Right Arm.
@@ -1806,7 +1806,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 11.
   Right Arm already destroyed - damage transfers to Right Torso.
   [HARDENED/BALLISTIC] 2.5 armor pts destroyed at armor (7 -> 4.5 remaining).
 PSR trigger: 40 armor+structure lost this phase (>=20) -> +1.
-Blue 2: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
+Blue 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Black Hawk F takes 5 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
@@ -1838,23 +1838,23 @@ FALL (failed Attack Phase PSR): Black Hawk F takes 5 falling damage (1D6 5: fron
   [Movement] Red 4: 0604 NE -> 0604 SE, Walk (1 MP, 0 hexes, 1 heat; budget walk 6 / run 8 / jump 0)
   [Movement select] Red 2: Princess (modern, defend): utility 33.45 = -fall 0.00 + bravery 15.00 [1.00 x 10.00 x 1.5 - taken 0.00] - aggression 0.00 + close range 11.45 - mutual support 6.00 - facing 0 + hold 13.00 [230 of 230 spots; enemy still to move]
   [Movement] Red 2: 1207 NW -> 1207 N, Walk (1 MP, 0 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 5.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 5.
   Success - Black Hawk F is standing (remaining running MP 6).
   [Movement select] Blue 2: score 22.185 = dealt 11.09 x1.00 + (HP 144.0 - received 38.50 x0.98 - PSR 0.00) / enemies' future on me 61.96 x my best future 6.47 [enemy held at 0811; 44 spots with LOS]
   [Movement] Blue 2: 1305 SE -> 1409 SE, Run (6 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5; stood up with 6 MP left)
-  [Ranged] Red 1 -> Blue 2: range 6, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; Princess plan utility 33.22, about 18.71 expected dmg)
+  [Ranged] Red 1 -> Blue 2: range 6, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['ISLRM20', 'ISGaussRifle', 'ISERLargeLaser'] (weapon heat 19 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; Princess plan utility 33.22, about 18.71 expected dmg)
   [Ranged] Red 1 fires in order: ['ISGaussRifle', 'ISERLargeLaser', 'ISLRM20'].
-    ISGaussRifle: needs 7 (range mod +0), rolled 3 -> miss [ISGauss Ammo: 4 shots left]
-    ISERLargeLaser: needs 7 (range mod +0), rolled 9 -> HIT
-    ISLRM20: needs 8 (range mod +1), rolled 8 -> HIT [ISLRM20 Ammo: 1 shots left]
-  [Ranged] Red 2 -> Blue 2: range 3, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 10 = max 4 + sink 10 - current 3 - movement 1 - other 0; Princess plan utility 9.99, about 5.83 expected dmg)
-    Medium Laser: needs 7 (range mod +0), rolled 4 -> miss
-    Medium Laser: needs 7 (range mod +0), rolled 10 -> HIT
+    ISGaussRifle: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 3 -> miss [ISGauss Ammo: 4 shots left]
+    ISERLargeLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 9 -> HIT
+    ISLRM20: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R inside the weapon's minimum range 1), rolled 8 -> HIT [ISLRM20 Ammo: 1 shots left]
+  [Ranged] Red 2 -> Blue 2: range 3, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 10 = max 4 + sink 10 - current 3 - movement 1 - other 0; Princess plan utility 9.99, about 5.83 expected dmg)
+    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 4 -> miss
+    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 10 -> HIT
   [Ranged] Red 3: no LOS to Blue 2 - holds fire.
   [Ranged] Red 4: no LOS to Blue 2 - holds fire.
   [Ranged] Blue 2 twists its torso 1 hexside right (Red 1 is in its torso's right side arc after that).
-  [Ranged] Blue 2 -> Red 1: range 6, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['CLHAG20'] (weapon heat 4 of budget 20 = max 4 + sink 28 - current 0 - movement 2 - other 10; expected dmg 11.09)
-    CLHAG20: needs 6 (range mod +0), rolled 2 -> miss [HAG/20 Ammo: 3 shots left]
+  [Ranged] Blue 2 -> Red 1: range 6, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['CLHAG20'] (weapon heat 4 of budget 20 = max 4 + sink 28 - current 0 - movement 2 - other 10; expected dmg 11.09)
+    CLHAG20: needs 6 (G gunnery skill 4 + A you ran 2), rolled 2 -> miss [HAG/20 Ammo: 3 shots left]
   [Resolve] Red 1 -> Blue 2: ISERLargeLaser
     ISERLargeLaser hit for 8:
       Hit location roll 9 (right table): Left Torso.

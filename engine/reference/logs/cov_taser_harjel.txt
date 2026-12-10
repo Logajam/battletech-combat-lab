@@ -11,18 +11,18 @@
   [Movement select] Red: score 465.827 = dealt 7.36 x1.30 + (HP 327.0 - received 1.67 x1.01 - PSR 0.00) / enemy future 3.02 x my future 4.23 [enemy held at 0511; 126 spots with LOS]
   [Movement] Red: 0505 S -> 0411 S, Run (9 MP, 7 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['Mek Taser'] (weapon heat 6 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.67)
-    Mek Taser: needs 9 (range mod +0, modifiers +1), rolled 6 -> miss [Taser Ammo: 4 shots left]
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['Mek Taser'] (weapon heat 6 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.67)
+    Mek Taser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O Mek Taser's own modifier 1), rolled 6 -> miss [Taser Ammo: 4 shots left]
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['Mek Taser'] (weapon heat 6 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.50)
-    Mek Taser: needs 8 (range mod +0, modifiers +1), rolled 10 -> HIT [Taser Ammo: 4 shots left]
+  [Ranged] Red -> Blue: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['Mek Taser'] (weapon heat 6 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.50)
+    Mek Taser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O Mek Taser's own modifier 1), rolled 10 -> HIT [Taser Ammo: 4 shots left]
   [Resolve] Red -> Blue: Mek Taser
     Mek Taser hit for 1:
       Hit location roll 3 (rear table): Right Arm.
 1 damage (BALLISTIC) incoming to Right Arm (rear_armor).
   [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (10 -> 9 remaining).
       Taser effect roll 7 (shutdown needs 8): interference - +2 to Blue's Piloting and Gunnery target numbers and 5 heat a turn through turn 5 (TO:AUE p.158).
-  [Physical] Red -> Blue: IS Flail (Right Arm) needs 8 (piloting 5 + base 3 + attack +0), rolled 10 -> HIT (9 dmg, rear side)
+  [Physical] Red -> Blue: IS Flail (Right Arm) needs 8 (G piloting skill 5 + A you ran 2 + T target's movement 1), rolled 10 -> HIT (9 dmg, rear side)
     IS Flail (Right Arm) hits Blue's Left Leg for 9.
 9 damage (PHYSICAL) incoming to Left Leg (rear_armor).
   [STANDARD/PHYSICAL] 9 armor pts destroyed at armor (10 -> 1 remaining).
@@ -38,17 +38,17 @@
   [Movement select] Red: score 2494.860 = dealt 14.41 x1.26 + (HP 327.0 - received 1.67 x1.01 - PSR 0.00) / enemy future 1.00 x my future 7.61 [enemy held at 0511; 211 spots with LOS]
   [Movement] Red: 0411 S -> 0411 N, Run (9 MP, 6 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 0 + heat 0 + stealth 2); firing ['Mek Taser'] (weapon heat 6 of budget 38 = max 30 + sink 10 - current 2 - movement 0 - other 0; expected dmg 1.67)
-    Mek Taser: needs 9 (range mod +0, modifiers +1), rolled 8 -> miss [Taser Ammo: 3 shots left]
-  [Ranged] Red -> Blue: range 1, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['Mek Taser'] (weapon heat 6 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 3.50)
-    Mek Taser: needs 7 (range mod +0, modifiers +1), rolled 9 -> HIT [Taser Ammo: 3 shots left]
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + T target's movement 2 + O your own stealth equipment 2); firing ['Mek Taser'] (weapon heat 6 of budget 38 = max 30 + sink 10 - current 2 - movement 0 - other 0; expected dmg 1.67)
+    Mek Taser: needs 9 (G gunnery skill 4 + T target's movement 2 + O your own stealth equipment 2 + O Mek Taser's own modifier 1), rolled 8 -> miss [Taser Ammo: 3 shots left]
+  [Ranged] Red -> Blue: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Mek Taser'] (weapon heat 6 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 3.50)
+    Mek Taser: needs 7 (G gunnery skill 4 + A you ran 2 + O Mek Taser's own modifier 1), rolled 9 -> HIT [Taser Ammo: 3 shots left]
   [Resolve] Red -> Blue: Mek Taser
     Mek Taser hit for 1:
       Hit location roll 6 (rear table): Right Torso.
 1 damage (BALLISTIC) incoming to Right Torso (rear_armor).
   [STANDARD/BALLISTIC] 1 armor pts destroyed at rear_armor (3 -> 2 remaining).
       Taser effect roll 9 (needs 8): Blue SHUTS DOWN through turn 6 (TO:AUE p.158).
-  [Physical] Red -> Blue: kick (Left Leg) needs 2 (piloting 5 + base -2 + attack -1), rolled 9 -> HIT (10 dmg, rear side)
+  [Physical] Red -> Blue: kick (Left Leg) needs 2 (G piloting skill 5 + A you ran 2 + T target's movement -4 + O kick (Left Leg): its own modifier -1), rolled 9 -> HIT (10 dmg, rear side)
     kick (Left Leg) hits Blue's Left Leg for 10.
 10 damage (PHYSICAL) incoming to Left Leg (rear_armor).
   [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (1 -> 0 remaining). 8 damage applied to structure [STANDARD] (8 -> 0/8 remaining).
@@ -80,15 +80,15 @@ Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled
   [Movement select] Red: score 3442.374 = dealt 16.46 x1.35 + (HP 327.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 1.00 x my future 10.46 [two-ply, 177 of 755 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0511 NE Stand Still]
   [Movement] Red: 0411 N -> 0411 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 6 / run 9 / jump 0)
   [Movement] Blue: shut down - skips movement (immobile).
-  [Ranged] Red -> Blue: range 1, base TN -2 (gunnery 4 + AMM 0 [Stand Still] + TMM -4 + LOS 0 + heat 0 + prone target -2); firing ['Mek Taser'] (aimed at Center Torso) (weapon heat 6 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 6.00)
-    Mek Taser: needs -1 (range mod +0, modifiers +1) aimed at Center Torso, rolled 6 -> HIT [Taser Ammo: 2 shots left]
+  [Ranged] Red -> Blue: range 1, base TN -2 (G gunnery skill 4 + T target's movement -4 + O target is prone -2); firing ['Mek Taser'] (aimed at Center Torso) (weapon heat 6 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 6.00)
+    Mek Taser: needs -1 (G gunnery skill 4 + T target's movement -4 + O target is prone -2 + O Mek Taser's own modifier 1) aimed at Center Torso, rolled 6 -> HIT [Taser Ammo: 2 shots left]
   [Ranged] Blue: shut down - no attacks.
   [Resolve] Red -> Blue: Mek Taser
     Mek Taser hit for 1: aimed at Center Torso, 1D6 4 - on target.
 1 damage (BALLISTIC) incoming to Center Torso (rear_armor).
   [STANDARD/BALLISTIC] 1 armor pts destroyed at rear_armor (4 -> 3 remaining).
       Taser effect roll 8: Blue is already shut down.
-  [Physical] Red -> Blue: kick (Left Leg) needs -2 (piloting 5 + base -6 + attack -1), rolled 10 -> HIT (10 dmg, rear side)
+  [Physical] Red -> Blue: kick (Left Leg) needs -2 (G piloting skill 5 + T target's movement -4 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 10 -> HIT (10 dmg, rear side)
     kick (Left Leg) hits Blue's Left Arm for 10.
 10 damage (PHYSICAL) incoming to Left Arm (rear_armor).
   [STANDARD/PHYSICAL] 6 armor pts destroyed at armor (6 -> 0 remaining). 4 damage applied to structure [STANDARD] (6 -> 2/6 remaining).
@@ -125,14 +125,14 @@ Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled
   [Movement select] Red: score 3594.344 = dealt 21.53 x1.18 + (HP 327.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 1.00 x my future 10.91 [enemy held at 0511; 212 spots with LOS]
   [Movement] Red: 0411 N -> 0411 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 6 / run 9 / jump 0)
   [Ranged] Blue: shut down - no attacks.
-  [Ranged] Red -> Blue: range 1, base TN -2 (gunnery 4 + AMM 0 [Stand Still] + TMM -4 + LOS 0 + heat 0 + prone target -2); firing ['Mek Taser'] (aimed at Center Torso) (weapon heat 6 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 6.00)
-    Mek Taser: needs -1 (range mod +0, modifiers +1) aimed at Center Torso, rolled 5 -> HIT [Taser Ammo: 1 shots left]
+  [Ranged] Red -> Blue: range 1, base TN -2 (G gunnery skill 4 + T target's movement -4 + O target is prone -2); firing ['Mek Taser'] (aimed at Center Torso) (weapon heat 6 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 6.00)
+    Mek Taser: needs -1 (G gunnery skill 4 + T target's movement -4 + O target is prone -2 + O Mek Taser's own modifier 1) aimed at Center Torso, rolled 5 -> HIT [Taser Ammo: 1 shots left]
   [Resolve] Red -> Blue: Mek Taser
     Mek Taser hit for 1: aimed at Center Torso, 1D6 4 - on target.
 1 damage (BALLISTIC) incoming to Center Torso (rear_armor).
   [STANDARD/BALLISTIC] 1 armor pts destroyed at rear_armor (3 -> 2 remaining).
       Taser effect roll 5 (shutdown needs 8): interference - +2 to Blue's Piloting and Gunnery target numbers and 5 heat a turn through turn 8 (TO:AUE p.158).
-  [Physical] Red -> Blue: kick (Left Leg) needs -2 (piloting 5 + base -6 + attack -1), rolled 6 -> HIT (10 dmg, rear side)
+  [Physical] Red -> Blue: kick (Left Leg) needs -2 (G piloting skill 5 + T target's movement -4 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 6 -> HIT (10 dmg, rear side)
     kick (Left Leg) hits Blue's Right Torso for 10.
 10 damage (PHYSICAL) incoming to Right Torso (rear_armor).
   [STANDARD/PHYSICAL] 2 armor pts destroyed at rear_armor (2 -> 0 remaining). 8 damage applied to structure [STANDARD] (8 -> 0/8 remaining).
