@@ -90,7 +90,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     const log = await page.evaluate(() => window.__bm.log.join('\n'));
     ok(log.includes('-> hex ' + pick.far), 'the Arrow IV declaration on the far hex is in the log');
     ok(log.includes('-> hex ' + pick.near) && /secondary target/.test(log), 'the lasers at the near hex, a secondary target (+1)');
-    ok(new RegExp('at hex ' + pick.far + '.*needs \\d+, rolled \\d+').test(log), 'the Arrow IV shot was rolled');
+    ok(new RegExp('at hex ' + pick.far + '.*needs \\d+( \\(.*?\\))?, rolled \\d+').test(log), 'the Arrow IV shot was rolled');
     ok(/the shell bursts on|Missed by \d+: scatters/.test(log), 'the round burst on a hex or scattered');
     const laserLines = log.split('\n').filter((l) => /laser.* at hex /i.test(l));
     ok(laserLines.length > 0, 'the laser shots were rolled: ' + laserLines.length);

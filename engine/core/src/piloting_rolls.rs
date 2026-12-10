@@ -134,6 +134,55 @@ pub fn special_case_modifier(m: &Mech) -> i64 {
     total
 }
 
+/// `preexisting_modifier` + `special_case_modifier` as named items (Daniel, 2026-12-10: every calculated number shown item by item; tn_parts.rs).
+/// The two lists add up to exactly those two functions (a test pins that).
+pub fn mech_items(m: &Mech) -> crate::tn_parts::Parts {
+    use crate::tn_parts::put;
+    let mut p: crate::tn_parts::Parts = Vec::new();
+    let snap = &m.preexisting_damage_snapshot;
+    if !snap.is_empty() {
+        put(&mut p, "gyro hits from earlier turns", snap["gyro_hits"].as_i64().unwrap() * if has_hd_gyro(m) { HD_GYRO_HIT_MODIFIER } else { PREEXISTING_GYRO_HIT_MODIFIER });
+        let destroyed = snap_strs(&snap["destroyed_legs"]);
+        let mut act = 0;
+        for loc in &m.leg_locations {
+            if !destroyed.contains(loc) {
+                act += snap_actuators(&snap["destroyed_leg_actuators"], loc) * PREEXISTING_ACTUATOR_MODIFIER;
+            }
+        }
+        put(&mut p, "leg actuators destroyed earlier", act);
+        let lost = destroyed.len() as i64;
+        if is_quad(m) {
+            put(&mut p, "legs destroyed earlier", if lost <= 2 { lost * QUAD_LEG_DESTROYED_MODIFIER } else { PREEXISTING_LEG_DESTROYED_MODIFIER });
+            let hips = snap.get("hip_legs").map_or_else(BTreeSet::new, snap_strs);
+            if live_hip_legs_snap(&destroyed, &hips) > 0 {
+                put(&mut p, "a quad with a hip out keeps a leg", -PREEXISTING_ACTUATOR_MODIFIER);
+            }
+        } else {
+            put(&mut p, "legs destroyed earlier", lost * PREEXISTING_LEG_DESTROYED_MODIFIER);
+        }
+    }
+    put(&mut p, "hardened armor on the legs", if m.leg_locations.iter().any(|l| m.armor_type.get(l) == Some(&ArmorType::Hardened)) { 1 } else { 0 });
+    put(&mut p, "quad with every leg", if (m.mech_type == "quad" || m.mech_type == "quadvee") && destroyed_leg_count(m) == 0 { QUAD_PSR_MODIFIER } else { 0 });
+    put(&mut p, "tripod with every leg", if m.mech_type == "tripod" && destroyed_leg_count(m) == 0 { TRIPOD_PSR_MODIFIER } else { 0 });
+    put(&mut p, "tripod pilot", tripod_pilot_modifier(m));
+    put(&mut p, "leg AES", if leg_aes_working(m) { -2 } else { 0 });
+    put(&mut p, "small or torso-mounted cockpit", if has_small_cockpit(m) || has_torso_cockpit(m) { COCKPIT_PSR_MODIFIER } else { 0 });
+    put(&mut p, "damaged torso-cockpit sensors", torso_cockpit_sensor_penalty(m));
+    put(&mut p, "taser interference", if matches!(m.taser_interference_until, Some(Some(_))) { 2 } else { 0 });
+    put(&mut p, "modular armor still on", if m.modular_armor.iter().any(|id| m.items[*id].modular_points.unwrap_or(0) > 0) { 1 } else { 0 });
+    put(&mut p, "pilot unconscious", if pilot_unconscious(m) && m.mech_type != "tripod" { 3 } else { 0 });
+    p
+}
+
+/// Name the items of the next `roll_psrs` for unit `u`: its own standing items and the caller's (`extras`, nothing that is zero is kept).
+pub fn name_psr(b: &mut Battle, u: UnitId, extras: &[(&str, i64)]) {
+    let mut items = mech_items(&b.units[u]);
+    for (l, v) in extras {
+        crate::tn_parts::put(&mut items, l, *v);
+    }
+    b.psr_items = items;
+}
+
 pub fn fall_damage(m: &Mech) -> i64 {
     (m.mass.unwrap() as f64 / 10.0).ceil() as i64
 }
@@ -219,10 +268,19 @@ pub fn roll_psrs(b: &mut Battle, count: i64, modifier: i64, what: &str) -> bool 
         },
         _ => what.to_string(),
     };
+    // the number in its named items: the caller's (`psr_items`), else its whole modifier as one line (callers that have not named theirs yet)
+    let named = std::mem::take(&mut b.psr_items);
+    let mut p: crate::tn_parts::Parts = vec![("piloting skill".to_string(), b.piloting)];
+    if named.is_empty() {
+        crate::tn_parts::put(&mut p, "modifiers for this roll", modifier);
+    } else {
+        p.extend(named);
+    }
+    let tn_text = crate::tn_parts::text(&crate::tn_parts::close(p, needed, "other"));
     for i in 1..=count {
         let roll = b.roll_2d6();
         let idx = if count > 1 { format!(" {}/{}", i, count) } else { String::new() };
-        b.log(format!("{}{}: needs {} (Piloting {} + {:+}). Rolled {}.", what, idx, needed, b.piloting, modifier, roll));
+        b.log(format!("{}{}: needs {} ({}). Rolled {}.", what, idx, needed, tn_text, roll));
         if roll < needed {
             let more = if i < count { format!(" ({} more not rolled.)", count - i) } else { String::new() };
             b.log(format!("  Failed - falls.{}", more));
@@ -326,6 +384,9 @@ pub fn check_movement_psr(b: &mut Battle, u: UnitId, mode: &str, cause: Option<&
     let m = &b.units[u];
     let modifier = preexisting_modifier(m) + special_case_modifier(m) + hd_gyro_jump_adjust(m, mode);
     let count = movement_psr_count(m, mode);
+    let mut items = mech_items(m);
+    crate::tn_parts::put(&mut items, "heavy-duty gyro hit, jumping", hd_gyro_jump_adjust(m, mode));
+    b.psr_items = items;
     if !roll_psrs(b, count, modifier, &format!("Movement Phase PSR ({} mode, {})", mode, trigger)) {
         let c = cause.map(|s| s.to_string()).unwrap_or_else(|| format!("failed Movement Phase PSR ({})", mode));
         resolve_fall(b, u, &c, 0, None);
@@ -390,7 +451,11 @@ fn stand_up_tries(b: &mut Battle, u: UnitId, mp_available: Option<i64>, once: bo
             needed = b.piloting + modifier;
             let r = b.roll_2d6();
             roll = Some(r);
-            b.log(format!("Stand attempt {}: needs {} (Piloting {} + {:+}, incl. -1 for standing). Rolled {}.", attempt, needed, b.piloting, modifier, r));
+            let mut items = vec![("piloting skill".to_string(), b.piloting)];
+            items.extend(mech_items(&b.units[u]));
+            items.push(("standing up".to_string(), STAND_UP_MODIFIER));
+            let text = crate::tn_parts::text(&crate::tn_parts::close(items, needed, "other"));
+            b.log(format!("Stand attempt {}: needs {} ({}). Rolled {}.", attempt, needed, text, r));
             b.ev("STAND_ATTEMPT").unit(u).tn(needed).roll(r).ok(r >= needed).emit(b);
         }
         if let Some(r) = roll {
@@ -447,7 +512,12 @@ pub fn resolve_careful_stand(b: &mut Battle, u: UnitId) -> bool {
         let modifier = preexisting_modifier(m) + special_case_modifier(m) + STAND_UP_MODIFIER + careful;
         let needed = b.piloting + modifier;
         let r = b.roll_2d6();
-        b.log(format!("Careful stand: needs {} (Piloting {} + {:+}, incl. -1 for standing{}). Rolled {}.", needed, b.piloting, modifier, if careful != 0 { " and -2 for taking its time (TO:AR p.22)" } else { "" }, r));
+        let mut items = vec![("piloting skill".to_string(), b.piloting)];
+        items.extend(mech_items(&b.units[u]));
+        items.push(("standing up".to_string(), STAND_UP_MODIFIER));
+        crate::tn_parts::put(&mut items, "taking its time (TO:AR p.22)", careful);
+        let text = crate::tn_parts::text(&crate::tn_parts::close(items, needed, "other"));
+        b.log(format!("Careful stand: needs {} ({}). Rolled {}.", needed, text, r));
         b.ev("STAND_ATTEMPT").unit(u).tn(needed).roll(r).ok(r >= needed).emit(b);
         if r < needed {
             b.log("  Failed to stand.");
@@ -475,6 +545,7 @@ pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(S
         return;
     }
     let mut modifier = 0;
+    let mut trig: crate::tn_parts::Parts = Vec::new();
     let mut rolls = 0;
     let mut automatic_fall = false;
 
@@ -485,6 +556,7 @@ pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(S
     let damage_this_phase = Num::from_json(&snap["total_armor_structure"]) - current_total;
     if damage_this_phase >= Num::I(20) {
         modifier += DAMAGE_20_PLUS_MODIFIER;
+        trig.push(("20 or more armor and structure lost this phase".to_string(), DAMAGE_20_PLUS_MODIFIER));
         rolls += 1;
         b.log(format!("PSR trigger: {} armor+structure lost this phase (>=20) -> {:+}.", damage_this_phase.py_str(), DAMAGE_20_PLUS_MODIFIER));
     }
@@ -512,6 +584,7 @@ pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(S
         }
         if new_actuators > 0 {
             modifier += new_actuators * LEG_ACTUATOR_DESTROYED_MODIFIER;
+            trig.push((format!("leg actuator destroyed at {} this phase", loc), new_actuators * LEG_ACTUATOR_DESTROYED_MODIFIER));
             rolls += 1;
             b.log(format!("PSR trigger: {} leg actuator(s) destroyed at {} this phase -> {:+}, one roll.", new_actuators, loc, new_actuators * LEG_ACTUATOR_DESTROYED_MODIFIER));
         }
@@ -523,14 +596,17 @@ pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(S
             b.log("PSR trigger: Gyro destroyed this phase -> automatic fall.");
         } else if has_hd_gyro(&b.units[u]) {
             modifier += new_gyro_hits * HD_GYRO_HIT_MODIFIER;
+            trig.push(("heavy-duty gyro hit this phase".to_string(), new_gyro_hits * HD_GYRO_HIT_MODIFIER));
             b.log(format!("Heavy-duty gyro hit this phase: no PSR forced, {:+} to any PSR (p.204).", new_gyro_hits * HD_GYRO_HIT_MODIFIER));
         } else {
             modifier += GYRO_HIT_MODIFIER;
+            trig.push(("gyro hit this phase".to_string(), GYRO_HIT_MODIFIER));
             rolls += 1;
             b.log(format!("PSR trigger: Gyro hit this phase -> {:+}.", GYRO_HIT_MODIFIER));
         }
     }
     for (reason, m) in forced_triggers {
+        trig.push((reason.to_string(), *m));
         modifier += m;
         rolls += 1;
         b.log(format!("PSR trigger: {} -> {:+}.", reason, m));
@@ -552,6 +628,9 @@ pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(S
         resolve_fall(b, u, &format!("auto-fail ({})", why), 0, None);
         return;
     }
+    let mut items = trig;
+    items.extend(mech_items(&b.units[u]));
+    b.psr_items = items;
     if !roll_psrs(b, rolls, modifier, "Attack Phase PSR") {
         resolve_fall(b, u, "failed Attack Phase PSR", 0, None);
     }

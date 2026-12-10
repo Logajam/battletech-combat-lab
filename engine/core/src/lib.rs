@@ -69,6 +69,7 @@ pub mod princess_artillery;
 pub mod team_settings;
 pub mod c3;
 pub mod c3rs;
+pub mod tn_parts;
 pub mod princess_fire;
 pub mod princess_geometry;
 pub mod princess_memory;

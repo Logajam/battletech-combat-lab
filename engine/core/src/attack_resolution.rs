@@ -385,34 +385,48 @@ pub fn tn_adjuster(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&st
     }
 }
 
-impl TnAdjust for Adjuster {
-    fn adjust(&self, b: &mut Battle, w: ItemId, bracket: Option<&str>, plan: Option<&ShotPlan>) -> i64 {
+impl Adjuster {
+    /// The weapon's change to the number, item by item (Daniel, 2026-12-10: every separate item): `emit(label, value)` is called for each
+    /// nonzero item, in the order they are added. `adjust` is their sum, so the two can never differ.
+    pub fn parts(&self, b: &mut Battle, w: ItemId, bracket: Option<&str>, plan: Option<&ShotPlan>, emit: &mut dyn FnMut(&str, i64)) {
         let a = self.attacker;
         let empty: Vec<String> = Vec::new();
         let locs = self.locs.get(&w).unwrap_or(&empty);
-        let mut tn = match bracket {
-            Some(br) if !br.is_empty() => self.stealth.iter().find(|(k, _)| *k == br).map_or(0, |(_, v)| *v),
-            _ => 0,
+        let mut put = |label: &str, v: i64| {
+            if v != 0 {
+                emit(label, v);
+            }
         };
-        tn += weapon_rules::weapon_tn_modifier(b, a, w, bracket);
-        if self.mortar != 0 && adv::is_mortar(b, a, w) {
-            tn += self.mortar;
+        put(
+            "target's stealth armor at this range",
+            match bracket {
+                Some(br) if !br.is_empty() => self.stealth.iter().find(|(k, _)| *k == br).map_or(0, |(_, v)| *v),
+                _ => 0,
+            },
+        );
+        let wm = weapon_rules::weapon_tn_modifier(b, a, w, bracket);
+        if wm != 0 {
+            let label = format!("{}'s own modifier", b.units[a].items[w].name);
+            put(&label, wm);
         }
-        tn += arm_actuator_modifier(&b.units[a], locs);
-        tn += arm_aes_modifier(&b.units[a], locs);
+        if self.mortar != 0 && adv::is_mortar(b, a, w) {
+            put("mortar fired indirectly", self.mortar);
+        }
+        put("damaged arm actuators", arm_actuator_modifier(&b.units[a], locs));
+        put("arm AES", arm_aes_modifier(&b.units[a], locs));
         let aiming = self.aim.is_some() && match plan {
             Some(p) => fire_modes::aimable(b, a, w, p),
             None => !weapon_rules::is_cluster(b, a, w),
         };
         if aiming {
-            tn += self.aim_adjust;
+            put("aimed shot", self.aim_adjust);
         }
         let eligible = match plan {
             Some(p) => fire_modes::tc_eligible(b, a, w, p),
             None => weapon_rules::targeting_computer_eligible(b, a, w),
         };
         if self.tc && eligible && !(aiming && (self.aim.as_deref() == Some("Head") || weapon_rules::is_pulse(b, a, w))) {
-            tn -= 1;
+            put("targeting computer", -1);
         }
         // C3 (p.198): the range modifier is read at the closest network member's distance, the weapon still in range at its
         // own; hostile ECM adds +1 for each bracket C3 gained (p.199)
@@ -425,9 +439,9 @@ impl TnAdjust for Adjuster {
             };
             if let (Some(own), Some(net)) = (rank(br), weapon_selection::range_bracket(b, a, w, c3_distance).and_then(rank)) {
                 if net < own {
-                    tn -= own - net;
+                    put("C3 network range", -(own - net));
                     if ecm {
-                        tn += (own - net) / (crate::combat::RANGE_MOD_MEDIUM - crate::combat::RANGE_MOD_SHORT);
+                        put("enemy ECM on the C3 link", (own - net) / (crate::combat::RANGE_MOD_MEDIUM - crate::combat::RANGE_MOD_SHORT));
                     }
                 }
             }
@@ -435,10 +449,17 @@ impl TnAdjust for Adjuster {
         if let Some(under) = &self.underwater {
             if under.contains(&w) {
                 if let Some(br) = bracket {
-                    tn += water::underwater_bracket_tn(br);
+                    put("firing from under water", water::underwater_bracket_tn(br));
                 }
             }
         }
+    }
+}
+
+impl TnAdjust for Adjuster {
+    fn adjust(&self, b: &mut Battle, w: ItemId, bracket: Option<&str>, plan: Option<&ShotPlan>) -> i64 {
+        let mut tn = 0;
+        self.parts(b, w, bracket, plan, &mut |_, v| tn += v);
         tn
     }
     fn underwater_ids(&self) -> Option<&HashSet<ItemId>> {
@@ -468,41 +489,46 @@ pub fn single_attack_tn(b: &mut Battle, attacker: UnitId, target: UnitId, weapon
 /// The parts of `weapon_attack_tns`'s number for one weapon, named, in the order they are added (they sum to that number);
 /// None when that weapon cannot make the attack. For a person's report (TAG's line, bug B16): read only, nothing rolled.
 pub fn weapon_attack_parts(b: &mut Battle, attacker: UnitId, target: UnitId, w: ItemId, at_hex: bool) -> Option<Vec<(String, i64)>> {
+    use crate::tn_parts as tp;
     let (tns, distance, _) = weapon_attack_tns(b, attacker, target, &[w], at_hex)?;
     let tn = tns.first()?.1;
     let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
     let heights = (los_height(&b.units[attacker]), los_height(&b.units[target]));
     let trace = trace_los_path(a_hex, t_hex, &b.board, heights.0, heights.1).unwrap();
-    let (cond_mod, _, _) = firing_conditions(b, attacker)?;
+    let cover = if at_hex { 0 } else { trace.steps.last().unwrap().partial_cover };
+    let mut p: tp::Parts = vec![("gunnery skill".to_string(), b.units[attacker].gunnery)];
     let a = &b.units[attacker];
-    let mut parts: Vec<(String, i64)> = vec![
-        ("gunnery".into(), a.gunnery),
-        (format!("AMM [{}]", a.move_mode), combat::mode_to_amm(&a.move_mode)),
-        ("LOS".into(), if at_hex { trace.result.modifier - trace.steps.last().map_or(0, |st| st.woods_contrib) } else { trace.result.modifier }),
-        ("heat".into(), a.heat_fire_modifier),
-    ];
-    let own_gear = equip::own_attack_modifier(a) + cond_mod;
-    if own_gear != 0 {
-        parts.push(("own condition".into(), own_gear));
-    }
+    tp::put(&mut p, &format!("you {}", match a.move_mode.as_str() { "Stand Still" => "stood still".to_string(), "Walk" => "walked".into(), "Run" => "ran".into(), "Jump" => "jumped".into(), m => m.to_lowercase() }), combat::mode_to_amm(&a.move_mode));
     if at_hex {
-        parts.push(("immobile (hex)".into(), IMMOBILE_TMM));
+        tp::put(&mut p, "a hex is an immobile target", IMMOBILE_TMM);
     } else {
+        tp::put(&mut p, "target's movement", target_tmm(&b.units[target]));
+    }
+    // a hex as the target: the terrain in the target's own hex adds nothing (p.66)
+    let terrain = tp::los_parts(&trace, b, true);
+    p.extend(terrain.into_iter().filter(|(l, _)| !(at_hex && l.ends_with("in the target's hex"))));
+    tp::put(&mut p, "your heat", b.units[attacker].heat_fire_modifier);
+    tp::put(&mut p, "your own stealth equipment", equip::own_attack_modifier(&b.units[attacker]));
+    let cond = tp::condition_parts(b, attacker);
+    p.extend(cond);
+    if !at_hex {
         let t = &b.units[target];
-        parts.push(("TMM".into(), target_tmm(t)));
-        let other = equip::void_signature_modifier(t, None, None) + prone_target_modifier(t, distance);
-        if other != 0 {
-            parts.push(("target state".into(), other));
-        }
+        tp::put(&mut p, "target's stealth or void signature", equip::void_signature_modifier(t, None, None));
+        tp::put(&mut p, "target is prone", prone_target_modifier(t, distance));
     }
-    parts.push(("range".into(), weapon_selection::weapon_range_mod(b, attacker, w, distance).unwrap_or(0)));
-    // whatever is left is the weapon's own adjustments (cover, targeting gear, quirks...): shown as one line so the parts always add up
-    let rest = tn - parts.iter().map(|p| p.1).sum::<i64>();
-    if rest != 0 {
-        parts.push(("other".into(), rest));
-    }
-    Some(parts)
+    let rm = weapon_selection::weapon_range_mod(b, attacker, w, distance).unwrap_or(0);
+    let br = weapon_selection::range_bracket(b, attacker, w, distance);
+    let band = match br { Some("medium") => combat::RANGE_MOD_MEDIUM, Some("long") => combat::RANGE_MOD_LONG, _ => combat::RANGE_MOD_SHORT };
+    tp::put(&mut p, match br { Some("medium") => "medium range", Some("long") => "long range", _ => "short range" }, band);
+    tp::put(&mut p, "inside the weapon's minimum range", rm - band);
+    let a_water = water::state(b, attacker);
+    let adjust = with_range_adjuster(tn_adjuster(b, attacker, target, None, cover), &b.units[attacker], a_water);
+    let mut own: Vec<(String, i64)> = Vec::new();
+    adjust.parts(b, w, br, None, &mut |l, v| own.push((l.to_string(), v)));
+    p.extend(own);
+    tp::put(&mut p, "area weapon against an immobile hex", if at_hex && wp::is_art_cannon(b, attacker, w) { -IMMOBILE_TMM } else { 0 });
+    Some(tp::close(p, tn, "other"))
 }
 
 /// The standard ranged attack TN of each of `weapons` that could fire at the target from where the attacker stands, in
@@ -1232,6 +1258,8 @@ pub struct DeclCtx {
     pub ams_share: f64,
     pub dissipation: i64,
     pub other: i64,
+    /// the base number in its named items, GATOR order, nothing that is zero (tn_parts.rs)
+    pub parts: crate::tn_parts::Parts,
 }
 
 pub use crate::mech_state::ArcAction;
@@ -1443,6 +1471,32 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         b.log(format!("  [Ranged] {}'s active probe sees through the smoke on the line ({}).", a_name, probe_mod));
     }
     let pre_tn = b.units[attacker].gunnery + amm + tmm + los.modifier + heat_mod + stealth_mod + other_mod + probe_mod;
+    // the same number in its named items (Daniel, 2026-12-10: GATOR, every item, none that is nothing)
+    let parts = {
+        use crate::tn_parts as tp;
+        let mut p: tp::Parts = vec![("gunnery skill".to_string(), b.units[attacker].gunnery)];
+        tp::put(&mut p, &format!("you {}", match b.units[attacker].move_mode.as_str() { "Stand Still" => "stood still".to_string(), "Walk" => "walked".into(), "Run" => "ran".into(), "Jump" => "jumped".into(), m => m.to_lowercase() }), amm);
+        tp::put(&mut p, "target's movement", tmm);
+        if !indirect {
+            p.extend(tp::los_parts(&trace, b, true));
+        } else if let Some(sp) = &spotter {
+            tp::put(&mut p, "terrain on the spotter's line", sp.los_modifier);
+        } else {
+            tp::put(&mut p, "terrain in the target's hex", los.modifier);
+        }
+        tp::put(&mut p, "your heat", heat_mod);
+        tp::put(&mut p, "target is prone", prone_mod);
+        tp::put(&mut p, "target's stealth or void signature", equip::void_signature_modifier(&b.units[target], None, None));
+        tp::put(&mut p, "your own stealth equipment", equip::own_attack_modifier(&b.units[attacker]));
+        let cond = tp::condition_parts(b, attacker);
+        p.extend(cond);
+        tp::put(&mut p, "you also spotted this turn", crate::spotting::own_attack_modifier(b, attacker));
+        tp::put(&mut p, "EMP", crate::tac_munitions::emp_modifier(b, attacker));
+        tp::put(&mut p, "indirect fire through a spotter", spot_extra);
+        tp::put(&mut p, "secondary target", sec_mod);
+        tp::put(&mut p, "active probe sees through the smoke", probe_mod);
+        tp::close(p, pre_tn, "other")
+    };
 
     let side = attack_side(b, a_hex, t_hex, hex_geometry::compass_to_facing(&b.units[target].facing).unwrap(), heights.0, heights.1).to_string();
     let mut aim: Option<String> = None;
@@ -1539,6 +1593,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         ams_share: share,
         dissipation,
         other,
+        parts,
     }))
 }
 
@@ -1649,18 +1704,9 @@ pub fn finish_declaration(
         let names: Vec<String> = weapons.iter().map(|w| a.items[*w].name.clone()).collect();
         let firing = if names.is_empty() { "nothing".to_string() } else { crate::damage_resolution::py_str_list(&names) };
         let mut line = format!(
-            "  [Ranged] {} -> {}: range {}, base TN {} (gunnery {} + AMM {} [{}] + TMM {} + LOS {} + heat {}",
-            a_name, t_name, ctx.distance, ctx.pre_tn, a.gunnery, ctx.amm, a.move_mode, ctx.tmm, ctx.los_modifier, ctx.heat_mod
+            "  [Ranged] {} -> {}: range {}, base TN {} ({}",
+            a_name, t_name, ctx.distance, ctx.pre_tn, crate::tn_parts::text(&ctx.parts)
         );
-        if ctx.stealth_mod != 0 {
-            line += &format!(" + stealth {}", ctx.stealth_mod);
-        }
-        if !ctx.cond_note.is_empty() {
-            line += &format!(" + {}", ctx.cond_note);
-        }
-        if ctx.prone_mod != 0 {
-            line += &format!(" + prone target {}", ctx.prone_mod);
-        }
         line += &format!("); firing {}", firing);
         if let Some(aim) = &ctx.aim {
             line += &format!(" (aimed at {})", aim);
@@ -1728,27 +1774,62 @@ pub fn finish_declaration(
         }
         let range_mod;
         let mut extra;
+        // the same sums again as named items for the log line (Daniel, 2026-12-10, GATOR): the bracket the adjuster was asked with, the plan it was
+        // asked with, and the two lumps added beside it
+        let (band_label, adj_br, adj_plan, hex_off, area_fix): (Option<&'static str>, Option<&'static str>, bool, i64, i64);
         if special && plan.hex_attack() {
             range_mod = fire_modes::range_mod(b, attacker, w, &plan, ctx.distance);
+            band_label = fire_modes::bracket(b, attacker, w, &plan, ctx.distance);
+            (adj_br, adj_plan, hex_off, area_fix) = (None, true, ctx.hex_offset, 0);
             extra = ctx.hex_offset + ctx.adjust.adjust(b, w, None, Some(&plan)) + plan.tn();
         } else if special {
             range_mod = fire_modes::range_mod(b, attacker, w, &plan, ctx.distance);
             let br = fire_modes::bracket(b, attacker, w, &plan, ctx.distance);
-            extra = ctx.adjust.adjust(b, w, br, Some(&plan)) + plan.tn() + fire_modes::area_immobile_fix(b, attacker, w, target);
+            band_label = br;
+            area_fix = fire_modes::area_immobile_fix(b, attacker, w, target);
+            (adj_br, adj_plan, hex_off) = (br, true, 0);
+            extra = ctx.adjust.adjust(b, w, br, Some(&plan)) + plan.tn() + area_fix;
         } else {
             range_mod = weapon_selection::weapon_range_mod(b, attacker, w, ctx.distance);
             let br = weapon_selection::range_bracket(b, attacker, w, ctx.distance);
+            band_label = br;
+            (adj_br, adj_plan, hex_off, area_fix) = (br, false, 0, 0);
             extra = ctx.adjust.adjust(b, w, br, None);
         }
+        let bola = crate::tac_munitions::weapon_modifier(b, attacker, ctx.w_locs.get(&w).map(|v| v.as_slice()).unwrap_or(&[]));
         // a Bola pod in this weapon's arm: +1 (TO:AUE p.180)
-        extra += crate::tac_munitions::weapon_modifier(b, attacker, ctx.w_locs.get(&w).map(|v| v.as_slice()).unwrap_or(&[]));
+        extra += bola;
         let mut range_mod = range_mod.expect("a selected weapon is in range");
         let mut w_aim = if ctx.aim.is_some() && fire_modes::aimable(b, attacker, w, &plan) { ctx.aim.clone() } else { None };
+        let kick_cover = if ctx.kick_ids.contains(&w) { ctx.cover } else { 0 };
         if ctx.kick_ids.contains(&w) {
             extra -= ctx.cover;
             w_aim = None;
         }
         let mut tn = ctx.pre_tn + range_mod + extra;
+        // the number in its named items (tn_parts.rs): base items, the range band and a minimum-range penalty, the weapon's own changes, the round's own
+        let tn_text = {
+            use crate::tn_parts as tp;
+            if plan.kind == "homing" {
+                tp::text(&vec![("homing missile: flat number".to_string(), wp::HOMING_TN)])
+            } else {
+                let mut p = ctx.parts.clone();
+                let band = match band_label { Some("medium") => crate::combat::RANGE_MOD_MEDIUM, Some("long") => crate::combat::RANGE_MOD_LONG, _ => crate::combat::RANGE_MOD_SHORT };
+                tp::put(&mut p, match band_label { Some("medium") => "medium range", Some("long") => "long range", _ => "short range" }, band);
+                tp::put(&mut p, "inside the weapon's minimum range", range_mod - band);
+                tp::put(&mut p, "a hex target has no movement or terrain", hex_off);
+                let mut own: Vec<(String, i64)> = Vec::new();
+                ctx.adjust.parts(b, w, adj_br, if adj_plan { Some(&plan) } else { None }, &mut |l, v| own.push((l.to_string(), v)));
+                p.extend(own);
+                if adj_plan {
+                    tp::put(&mut p, &format!("ammunition: {}", plan.label()), plan.tn());
+                }
+                tp::put(&mut p, "area weapon against an immobile target", area_fix);
+                tp::put(&mut p, "Bola pod in the arm", bola);
+                tp::put(&mut p, "firing at a unit behind partial cover (kick table)", -kick_cover);
+                tp::text(&tp::close(p, tn, "other"))
+            }
+        };
         if plan.kind == "homing" {
             range_mod = 0;
             extra = 0;
@@ -1775,12 +1856,11 @@ pub fn finish_declaration(
         let mut hit = roll >= tn;
         let wname = b.units[attacker].items[w].name.clone();
         b.log(format!(
-            "    {}{}: needs {} (range mod +{}{}){}, rolled {} -> {}{}",
+            "    {}{}: needs {} ({}){}, rolled {} -> {}{}",
             wname,
             if plan.shots > 1 { format!(" x{}", plan.shots) } else { String::new() },
             tn,
-            range_mod,
-            if extra != 0 { format!(", modifiers {:+}", extra) } else { String::new() },
+            tn_text,
             w_aim.as_ref().map_or(String::new(), |a| format!(" aimed at {}", a)),
             roll,
             if hit { "HIT" } else { "miss" },

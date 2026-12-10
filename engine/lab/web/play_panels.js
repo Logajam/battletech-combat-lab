@@ -959,17 +959,23 @@ function pageHtml(tab, ctx) {
   return "";
 }
 function reachHas(l) { if (!S.mv) return false; const idx = usesWay() ? S.wrIdx : (S.reachIdx = S.reachIdx || reachIndex(S.mv)); return !!(idx && idx[l]); }
-// the number to hit, line by line (long press a to-hit number: Section 14, I4): the engine's own list
+// the number to hit, line by line (long press a to-hit number: Section 14, I4): the engine's own list, in the G.A.T.O.R. order (Core p.63:
+// Gunnery, Attacker movement, Target movement, Other, Range). Daniel, 2026-12-10: every separate item, and no title for a modifier that is not
+// there. The engine sends `w.parts` = [[label, value, letter]] with nothing that is zero in it; the fallback (an older answer) drops zeros too.
 function tnTableHtml(req, w) {
-  const b = req.breakdown, sgn = (n) => (n > 0 ? "+" : "") + n, line = (label, v) => (v || v === 0 ? `<tr><td>${label}</td><td class="n">${sgn(v)}</td></tr>` : "");
-  const band = String(w.range || "").toLowerCase().replace(/[^a-z]/g, ""), bandKey = Object.keys(RANGE_MOD).find((k) => band.startsWith(k.slice(0, 3)));
-  const bandMod = bandKey != null ? RANGE_MOD[bandKey] : 0, adj = w.adj || 0, rest = adj - bandMod;
-  const mode = b.attacker_mode || "", moved = { "Stand Still": "stood still", Walk: "walked", Run: "ran", Jump: "jumped" }[mode] || mode.toLowerCase();
-  const rows = [`<tr><td>${esc(req.name)}'s gunnery</td><td class="n">${b.gunnery}</td></tr>`, line(`${esc(req.name)} ${esc(moved)}`, b.attacker_movement), line(`${esc(req.target_name)}'s movement (TMM)`, b.target_movement),
-    line("terrain between, and in the target's hex", b.line_of_sight), line("partial cover", b.cover), line("heat", b.heat), line("target prone", b.target_prone), line("stealth", b.stealth),
-    line(`other${b.note ? " (" + esc(b.note) + ")" : b.secondary ? " (secondary target)" : ""}`, b.other),
-    line(`${bandKey || w.range || "range"} range`, bandKey != null ? bandMod : null), line(`${esc(w.name)}'s own modifiers (ammunition, mode, minimum range...)`, bandKey != null ? rest : adj)].filter(Boolean).join("");
-  return `<h4>${esc(w.name)} &rarr; ${esc(req.target_name)} &middot; range ${req.distance}</h4><table class="tnt">${rows}<tr class="tot"><td>To hit</td><td class="n">${w.tn != null ? `${w.tn}+ (${Math.round((oddsOf(w.tn) || 0) * 100)}%)` : "no shot"}</td></tr></table>`;
+  let parts = w.parts;
+  if (!parts) {
+    const b = req.breakdown || {}, mode = b.attacker_mode || "";
+    parts = [["gunnery skill", b.gunnery, "G"], [`you ${{ "Stand Still": "stood still", Walk: "walked", Run: "ran", Jump: "jumped" }[mode] || mode.toLowerCase()}`, b.attacker_movement, "A"], ["target's movement", b.target_movement, "T"],
+      ["terrain on the line", b.line_of_sight, "O"], ["your heat", b.heat, "O"], ["target is prone", b.target_prone, "O"], ["stealth", b.stealth, "O"], [b.note || "other", b.other, "O"], [`weapon and range`, (w.adj || 0), "R"]];
+  }
+  return `<h4>${esc(w.name)} &rarr; ${esc(req.target_name)} &middot; range ${req.distance}</h4>${tnPartsTable(parts, w.tn)}`;
+}
+// the G.A.T.O.R. table itself: letter, item, value; nothing that is zero (the first line, the skill, always stays)
+function tnPartsTable(parts, tn) {
+  const sgn = (n) => (n > 0 ? "+" : "") + n;
+  const rows = parts.filter((p, i) => i === 0 || p[1]).map((p) => `<tr><td class="gl">${p[2] || ""}</td><td class="lb">${esc(p[0])}</td><td class="n">${p[2] === "G" ? p[1] : sgn(p[1])}</td></tr>`).join("");
+  return `<table class="tnt">${rows}<tr class="tot"><td></td><td class="lb">To hit</td><td class="n">${tn != null ? `${Math.max(2, tn)}+ (${Math.round((oddsOf(tn) || 0) * 100)}%)` : "no shot"}</td></tr></table>`;
 }
 
 // ---- PHYSICAL ATTACKS work the same way as weapons (Daniel, 2026-11-26; Section 14, J): punches in each arm section, push in BOTH arm sections,
@@ -1022,7 +1028,7 @@ function togglePhys(key) {
 function physSetTarget(id) { physOpts(); if (!S.phys || !physOpts().some((o) => o.target === id)) return false; S.phys.target = id; UI.last = { kind: "unit", id }; const tu = unit(id), me = activeUnit(); if (tu && me && tu.hex && me.hex) look([me.hex, tu.hex], 3); return true; }
 function physTnHtml() {
   const on = physOn(), list = on.length ? on : physOpts().filter((o) => o.target === physTarget());
-  return `<h4>${esc((activeUnit() || {}).name || "")}: physical attacks</h4><table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${list.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${o.blocked ? "—" : tnText(o.tn)}</td><td class="n">${o.blocked ? esc(o.why) : o.damage}</td></tr>`).join("")}</table><p class="note">Base to-hit ${S.req.base_tn} (Piloting, movement, the target's movement, terrain); each attack adds its own modifier (Core pp.81-83).</p>`;
+  return `<h4>${esc((activeUnit() || {}).name || "")}: physical attacks</h4><table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${list.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${o.blocked ? "—" : tnText(o.tn)}</td><td class="n">${o.blocked ? esc(o.why) : o.damage}</td></tr>`).join("")}</table>${list.filter((o) => o.parts && !o.blocked).map((o) => `<h4>${esc(o.name)} &rarr; ${esc((unit(o.target) || {}).name || "")}</h4>${tnPartsTable(o.parts, o.tn)}`).join("")}`;
 }
 function physCommit() {
   const on = physOn(), r = S.req;

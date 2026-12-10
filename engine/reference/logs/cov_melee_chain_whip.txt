@@ -11,16 +11,16 @@
   [Movement select] Red: score 288.263 = dealt 16.10 x1.32 + (HP 253.0 - received 7.08 x1.00 - PSR 0.00) / enemy future 7.51 x my future 8.15 [enemy held at 0404; 276 spots with LOS]
   [Movement] Red: 0505 S -> 0405 N, Walk (7 MP, 4 hexes, 1 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 43 = max 30 + sink 16 - current 0 - movement 3 - other 0; expected dmg 7.08)
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 43 = max 30 + sink 16 - current 0 - movement 3 - other 0; expected dmg 7.08)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ISStreakSRM6'].
-    ISERMediumLaser: needs 8 (range mod +0), rolled 7 -> miss
-    ISStreakSRM6: needs 8 (range mod +0), rolled 9 -> HIT
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 7 -> miss
+    ISStreakSRM6: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 9 -> HIT
       [IS Streak SRM 6 Ammo: 14 shots left]
-  [Ranged] Red -> Blue: range 1, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 35 = max 30 + sink 6 - current 0 - movement 1 - other 0; expected dmg 10.42)
-    Small Re-engineered Laser: needs 6 (range mod +0, modifiers -1), rolled 7 -> HIT
-    Small Re-engineered Laser: needs 6 (range mod +0, modifiers -1), rolled 3 -> miss
-    Small Re-engineered Laser: needs 6 (range mod +0, modifiers -1), rolled 10 -> HIT
-    ISERSmallLaser: needs 7 (range mod +0), rolled 10 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 35 = max 30 + sink 6 - current 0 - movement 1 - other 0; expected dmg 10.42)
+    Small Re-engineered Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O Small Re-engineered Laser's own modifier -1), rolled 7 -> HIT
+    Small Re-engineered Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O Small Re-engineered Laser's own modifier -1), rolled 3 -> miss
+    Small Re-engineered Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O Small Re-engineered Laser's own modifier -1), rolled 10 -> HIT
+    ISERSmallLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 10 -> HIT
   [Resolve] Blue -> Red: ISStreakSRM6
     ISStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
       Group 1/6: Hit location roll 6 (front table): Right Torso.
@@ -59,8 +59,8 @@
   [STANDARD/ENERGY] 3 armor pts destroyed at rear_armor (5 -> 2 remaining).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   Pilot stays conscious.
-  [Physical] Red -> Blue: punch (Left Arm) needs 7 (piloting 5 + base 3 + attack -1), rolled 4 -> miss (4 dmg, rear side)
-  [Physical] Red -> Blue: punch (Right Arm) needs 7 (piloting 5 + base 3 + attack -1), rolled 11 -> HIT (4 dmg, rear side)
+  [Physical] Red -> Blue: punch (Left Arm) needs 7 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O punch (Left Arm): its own modifier -1), rolled 4 -> miss (4 dmg, rear side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 7 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O punch (Right Arm): its own modifier -1), rolled 11 -> HIT (4 dmg, rear side)
     punch (Right Arm) hits Blue's Left Torso for 4.
 4 damage (PHYSICAL) incoming to Left Torso (rear_armor).
   [STANDARD/PHYSICAL] 2 armor pts destroyed at rear_armor (2 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/12 remaining).
@@ -80,8 +80,8 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 0404 N -> 0205 NE, Walk (3 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 12, base TN 11 (gunnery 4 + AMM 1 [Walk] + TMM 4 + LOS 2 + heat 0); firing ['ISERMediumLaser'] (weapon heat 5 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 0.00)
-    ISERMediumLaser: needs 15 (range mod +4), rolled 11 -> miss
+  [Ranged] Blue -> Red: range 12, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods on the line 2); firing ['ISERMediumLaser'] (weapon heat 5 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 0.00)
+    ISERMediumLaser: needs 15 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods on the line 2 + R long range 4), rolled 11 -> miss
   [Heat] Red: 9 + movement 2 + weapons 0 + engine 0 - sinks 16 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 5 + engine 0 - sinks 16 -> 0
   [End] Red: heat sinks switched off 2 -> 7 of 10 (min_heat 9).
@@ -95,17 +95,17 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement select] Red: no spot deals damage - closing fallback
   [Movement] Red: 1408 NE -> 0610 SW, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 5, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['ER Flamer', 'ISStreakSRM6', 'ISMediumPulseLaser', 'ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 21 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 6.25)
+  [Ranged] Blue -> Red: range 5, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['ER Flamer', 'ISStreakSRM6', 'ISMediumPulseLaser', 'ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 21 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 6.25)
   [Ranged] Blue fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISStreakSRM6', 'ISStreakSRM6', 'ER Flamer'].
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 10 -> HIT
-    ISERMediumLaser: needs 10 (range mod +2), rolled 5 -> miss
-    ISStreakSRM6: needs 10 (range mod +2), rolled 3 -> miss
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 10 -> HIT
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 5 -> miss
+    ISStreakSRM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 3 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-    ISStreakSRM6: needs 10 (range mod +2), rolled 7 -> miss
+    ISStreakSRM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 7 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-    ER Flamer: needs 10 (range mod +2), rolled 5 -> miss
-  [Ranged] Red -> Blue: range 5, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['ISERSmallLaser'] (weapon heat 2 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.25)
-    ISERSmallLaser: needs 11 (range mod +4), rolled 6 -> miss
+    ER Flamer: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 5 -> miss
+  [Ranged] Red -> Blue: range 5, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['ISERSmallLaser'] (weapon heat 2 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.25)
+    ISERSmallLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R long range 4), rolled 6 -> miss
   [Resolve] Blue -> Red: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
       Hit location roll 6 (right table): Right Leg.
@@ -122,7 +122,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Red: 0610 SW -> 1209 N, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 0108 N -> 0208 NW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
-  [Ranged] Red -> Blue: range 10, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 10, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 6 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 0 + engine 0 - sinks 16 -> 0
@@ -135,8 +135,8 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Blue: 0208 NW -> 0210 NE, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Movement select] Red: score 239.384 = dealt 0.00 x1.00 + (HP 235.0 - received 0.00 x1.18 - PSR 0.00) / enemy future 5.95 x my future 6.06 [enemy held at 0210; 245 spots with LOS]
   [Movement] Red: 1209 N -> 1207 NE, Run (12 MP, 6 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Blue -> Red: range 10, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 2 + heat 0); firing ['ISERMediumLaser'] (weapon heat 5 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 0.00)
-    ISERMediumLaser: needs 13 (range mod +4), rolled 12 -> miss
+  [Ranged] Blue -> Red: range 10, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1); firing ['ISERMediumLaser'] (weapon heat 5 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 0.00)
+    ISERMediumLaser: needs 13 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1 + R long range 4), rolled 12 -> miss
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Red picks up a tree club in 1207 instead of firing (p.79).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 6 -> 0
@@ -150,8 +150,8 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Blue: 0210 NE -> 0310 NE, Walk (3 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Movement select] Red: score 239.384 = dealt 0.00 x1.00 + (HP 235.0 - received 0.00 x0.97 - PSR 0.00) / enemy future 5.21 x my future 5.30 [enemy held at 0310; 253 spots with LOS]
   [Movement] Red: 1207 NE -> 0803 N, Run (11 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 1 + heat 0); firing ['ISERMediumLaser'] (weapon heat 5 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 0.00)
-    ISERMediumLaser: needs 13 (range mod +4), rolled 11 -> miss
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1); firing ['ISERMediumLaser'] (weapon heat 5 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 0.00)
+    ISERMediumLaser: needs 13 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 11 -> miss
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 6 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 5 + engine 0 - sinks 16 -> 0
@@ -164,9 +164,9 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Red: 0803 N -> 1504 SE, Run (11 MP, 9 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 0310 NE -> 0409 NE, Walk (3 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
-  [Ranged] Red -> Blue: range 11, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 11, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['ISERMediumLaser'] (weapon heat 5 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 0.00)
-    ISERMediumLaser: needs 14 (range mod +4), rolled 9 -> miss
+  [Ranged] Red -> Blue: range 11, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 11, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['ISERMediumLaser'] (weapon heat 5 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 0.00)
+    ISERMediumLaser: needs 14 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R long range 4), rolled 9 -> miss
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 6 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 5 + engine 0 - sinks 16 -> 0
   -- end of turn 7: Red @ 1504 SE: HP 168, pilot hits 0, engine 0, gyro 0, heat 0
@@ -178,17 +178,17 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Blue: 0409 NE -> 0210 NE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Movement select] Red: no spot deals damage - closing fallback
   [Movement] Red: 1504 SE -> 0708 SW, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Blue -> Red: range 5, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['ER Flamer', 'ISStreakSRM6', 'ISMediumPulseLaser', 'ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 21 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 6.25)
+  [Ranged] Blue -> Red: range 5, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['ER Flamer', 'ISStreakSRM6', 'ISMediumPulseLaser', 'ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 21 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 6.25)
   [Ranged] Blue fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISStreakSRM6', 'ISStreakSRM6', 'ER Flamer'].
-    ISMediumPulseLaser: needs 10 (range mod +4, modifiers -2), rolled 3 -> miss
-    ISERMediumLaser: needs 10 (range mod +2), rolled 6 -> miss
-    ISStreakSRM6: needs 10 (range mod +2), rolled 10 -> HIT
+    ISMediumPulseLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 3 -> miss
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 6 -> miss
+    ISStreakSRM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 10 -> HIT
       [IS Streak SRM 6 Ammo: 13 shots left]
-    ISStreakSRM6: needs 10 (range mod +2), rolled 8 -> miss
+    ISStreakSRM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 8 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-    ER Flamer: needs 10 (range mod +2), rolled 7 -> miss
-  [Ranged] Red -> Blue: range 5, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['ISERSmallLaser'] (weapon heat 2 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.25)
-    ISERSmallLaser: needs 11 (range mod +4), rolled 8 -> miss
+    ER Flamer: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 5, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['ISERSmallLaser'] (weapon heat 2 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.25)
+    ISERSmallLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R long range 4), rolled 8 -> miss
   [Resolve] Blue -> Red: ISStreakSRM6
     ISStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
       Group 1/6: Hit location roll 3 (front table): Right Arm.
@@ -222,16 +222,16 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement select] Red: score 189.103 = dealt 10.05 x1.46 + (HP 223.0 - received 4.72 x0.97 - PSR 0.00) / enemy future 4.83 x my future 3.86 [enemy held at 0308; 318 spots with LOS]
   [Movement] Red: 0708 SW -> 0307 SW, Walk (7 MP, 4 hexes, 1 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 1 + heat 0); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 43 = max 30 + sink 18 - current 2 - movement 3 - other 0; expected dmg 4.72)
+  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 1); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 43 = max 30 + sink 18 - current 2 - movement 3 - other 0; expected dmg 4.72)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ISStreakSRM6'].
-    ISERMediumLaser: needs 9 (range mod +0), rolled 7 -> miss
-    ISStreakSRM6: needs 9 (range mod +0), rolled 10 -> HIT
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 1), rolled 7 -> miss
+    ISStreakSRM6: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 1), rolled 10 -> HIT
       [IS Streak SRM 6 Ammo: 12 shots left]
-  [Ranged] Red -> Blue: range 1, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 2 + heat 0); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 35 = max 30 + sink 6 - current 0 - movement 1 - other 0; expected dmg 5.83)
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 6 -> miss
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 6 -> miss
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 8 -> HIT
-    ISERSmallLaser: needs 9 (range mod +0), rolled 3 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 35 = max 30 + sink 6 - current 0 - movement 1 - other 0; expected dmg 5.83)
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O Small Re-engineered Laser's own modifier -1), rolled 6 -> miss
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O Small Re-engineered Laser's own modifier -1), rolled 6 -> miss
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O Small Re-engineered Laser's own modifier -1), rolled 8 -> HIT
+    ISERSmallLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2), rolled 3 -> miss
   [Resolve] Blue -> Red: ISStreakSRM6
     ISStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
       Group 1/6: Hit location roll 7 (left table): Left Torso.
@@ -257,8 +257,8 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
       Hit location roll 6 (rear table): Right Torso.
 4 damage (ENERGY) incoming to Right Torso (rear_armor).
   [STANDARD/ENERGY] 4 armor pts destroyed at rear_armor (5 -> 1 remaining).
-  [Physical] Red -> Blue: punch (Left Arm) needs 9 (piloting 5 + base 5 + attack -1), rolled 5 -> miss (4 dmg, rear side)
-  [Physical] Red -> Blue: punch (Right Arm) needs 9 (piloting 5 + base 5 + attack -1), rolled 8 -> miss (4 dmg, rear side)
+  [Physical] Red -> Blue: punch (Left Arm) needs 9 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O punch (Left Arm): its own modifier -1), rolled 5 -> miss (4 dmg, rear side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 9 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O punch (Right Arm): its own modifier -1), rolled 8 -> miss (4 dmg, rear side)
   [Heat] Red: 0 + movement 1 + weapons 14 + engine 0 - sinks 6 -> 9
   [Heat] Red: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
   [Heat] Blue: 2 + movement 3 + weapons 9 + engine 0 - sinks 18 -> 0
@@ -274,17 +274,17 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement select] Red: score 199.338 = dealt 19.41 x1.53 + (HP 211.0 - received 4.74 x0.98 - PSR 0.00) / enemy future 5.49 x my future 4.52 [enemy held at 0308; 295 spots with LOS]
   [Movement] Red: 0307 SW -> 0208 S, Walk (9 MP, 5 hexes, 1 heat; budget walk 9 / run 14 / jump 0) - includes a backward move
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 0 + heat 0); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 43 = max 30 + sink 16 - current 0 - movement 3 - other 0; expected dmg 4.72)
+  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 43 = max 30 + sink 16 - current 0 - movement 3 - other 0; expected dmg 4.72)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ISStreakSRM6'].
-    ISERMediumLaser: needs 9 (range mod +0), rolled 7 -> miss
-    ISStreakSRM6: needs 9 (range mod +0), rolled 10 -> HIT
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 7 -> miss
+    ISStreakSRM6: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 10 -> HIT
       [IS Streak SRM 6 Ammo: 11 shots left]
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 1); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 36 = max 30 + sink 16 - current 9 - movement 1 - other 0; expected dmg 5.83)
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 6 -> miss
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 9 -> HIT
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 7 -> miss
-    ISERSmallLaser: needs 9 (range mod +0), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 36 = max 30 + sink 16 - current 9 - movement 1 - other 0; expected dmg 5.83)
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1 + O Small Re-engineered Laser's own modifier -1), rolled 6 -> miss
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1 + O Small Re-engineered Laser's own modifier -1), rolled 9 -> HIT
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1 + O Small Re-engineered Laser's own modifier -1), rolled 7 -> miss
+    ISERSmallLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1), rolled 7 -> miss
   [Resolve] Blue -> Red: ISStreakSRM6
     ISStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
       Group 1/6: Hit location roll 4 (left table): Left Arm.
@@ -310,8 +310,8 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
       Hit location roll 3 (rear table): Right Arm.
 4 damage (ENERGY) incoming to Right Arm (rear_armor).
   [STANDARD/ENERGY] 4 armor pts destroyed at armor (16 -> 12 remaining).
-  [Physical] Red -> Blue: punch (Left Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 6 -> miss (8 dmg, rear side)
-  [Physical] Red -> Blue: punch (Right Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 6 -> miss (8 dmg, rear side)
+  [Physical] Red -> Blue: punch (Left Arm) needs 8 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O punch (Left Arm): its own modifier -1), rolled 6 -> miss (8 dmg, rear side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 8 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O punch (Right Arm): its own modifier -1), rolled 6 -> miss (8 dmg, rear side)
   [Heat] Red: 9 + movement 1 + weapons 14 + engine 0 - sinks 16 -> 8
   [Heat] Red: heat 8 -> next turn -1 Walking MP, +1 to ranged attacks.
   [Heat] Blue: 0 + movement 3 + weapons 9 + engine 0 - sinks 16 -> 0
@@ -326,16 +326,16 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement select] Red: score 134.106 = dealt 12.86 x1.51 + (HP 199.0 - received 7.30 x1.00 - PSR 0.00) / enemy future 6.06 x my future 3.63 [enemy held at 0308; 225 spots with LOS]
   [Movement] Red: 0208 S -> 0309 N, Walk (7 MP, 4 hexes, 1 heat; budget walk 7 / run 11 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 43 = max 30 + sink 16 - current 0 - movement 3 - other 0; expected dmg 7.08)
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 43 = max 30 + sink 16 - current 0 - movement 3 - other 0; expected dmg 7.08)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ISStreakSRM6'].
-    ISERMediumLaser: needs 8 (range mod +0), rolled 7 -> miss
-    ISStreakSRM6: needs 8 (range mod +0), rolled 7 -> miss
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 7 -> miss
+    ISStreakSRM6: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 7 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-  [Ranged] Red -> Blue: range 1, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 1); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 35 = max 30 + sink 14 - current 8 - movement 1 - other 0; expected dmg 5.83)
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 8 -> HIT
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 2 -> miss
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 10 -> HIT
-    ISERSmallLaser: needs 9 (range mod +0), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 35 = max 30 + sink 14 - current 8 - movement 1 - other 0; expected dmg 5.83)
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1 + O Small Re-engineered Laser's own modifier -1), rolled 8 -> HIT
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1 + O Small Re-engineered Laser's own modifier -1), rolled 2 -> miss
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1 + O Small Re-engineered Laser's own modifier -1), rolled 10 -> HIT
+    ISERSmallLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1), rolled 6 -> miss
   [Resolve] Red -> Blue: Small Re-engineered Laser
     Small Re-engineered Laser hit for 4:
       Hit location roll 7 (rear table): Center Torso.
@@ -346,8 +346,8 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
       Hit location roll 5 (rear table): Right Leg.
 4 damage (ENERGY) incoming to Right Leg (rear_armor).
   [STANDARD/ENERGY] 4 armor pts destroyed at armor (24 -> 20 remaining).
-  [Physical] Red -> Blue: punch (Left Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 8 -> HIT (4 dmg, rear side)
-  [Physical] Red -> Blue: punch (Right Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 9 -> HIT (4 dmg, rear side)
+  [Physical] Red -> Blue: punch (Left Arm) needs 8 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O punch (Left Arm): its own modifier -1), rolled 8 -> HIT (4 dmg, rear side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 8 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O punch (Right Arm): its own modifier -1), rolled 9 -> HIT (4 dmg, rear side)
     punch (Left Arm) hits Blue's Right Arm for 4.
 4 damage (PHYSICAL) incoming to Right Arm (rear_armor).
   [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (12 -> 8 remaining).
@@ -381,11 +381,11 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Red: 0309 N -> 0601 NW, Run (14 MP, 10 hexes, 2 heat; budget walk 9 / run 14 / jump 0)
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 0308 N -> 0606 NE, Run (5 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 4)
-  [Ranged] Red -> Blue: range 5, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 1 + heat 1); firing nothing (weapon heat 0 of budget 35 = max 30 + sink 16 - current 9 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 5, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 1 + heat 0); firing ['ER Flamer', 'ISERMediumLaser'] (weapon heat 9 of budget 40 = max 30 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 5, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O your heat 1); firing nothing (weapon heat 0 of budget 35 = max 30 + sink 16 - current 9 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 5, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 1); firing ['ER Flamer', 'ISERMediumLaser'] (weapon heat 9 of budget 40 = max 30 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ER Flamer'].
-    ISERMediumLaser: needs 13 (range mod +2), rolled 12 -> miss
-    ER Flamer: needs 13 (range mod +2), rolled 10 -> miss
+    ISERMediumLaser: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 1 + R medium range 2), rolled 12 -> miss
+    ER Flamer: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 1 + R medium range 2), rolled 10 -> miss
   [Heat] Red: 9 + movement 2 + weapons 0 + engine 0 - sinks 16 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 9 + engine 0 - sinks 12 -> 0
   [End] Red: heat sinks switched off 2 -> 7 of 10 (min_heat 9).
@@ -398,16 +398,16 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Red: 0601 NW -> 0301 SE, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Blue: score 306.773 = dealt 2.46 x1.00 + (HP 290.0 - received 0.00 x0.98 - PSR 0.00) / enemy future 4.61 x my future 4.84 [enemy held at 0301; 48 spots with LOS]
   [Movement] Blue: 0606 NE -> 0903 N, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 4)
-  [Ranged] Red -> Blue: range 6, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 6, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 6, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ER Flamer', 'ISStreakSRM6', 'ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 17 of budget 40 = max 30 + sink 12 - current 0 - movement 2 - other 0; expected dmg 2.42)
+  [Ranged] Blue -> Red: range 6, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ER Flamer', 'ISStreakSRM6', 'ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 17 of budget 40 = max 30 + sink 12 - current 0 - movement 2 - other 0; expected dmg 2.42)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ISStreakSRM6', 'ISStreakSRM6', 'ER Flamer'].
-    ISERMediumLaser: needs 11 (range mod +2), rolled 5 -> miss
-    ISStreakSRM6: needs 11 (range mod +2), rolled 7 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 5 -> miss
+    ISStreakSRM6: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 7 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-    ISStreakSRM6: needs 11 (range mod +2), rolled 12 -> HIT
+    ISStreakSRM6: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 12 -> HIT
       [IS Streak SRM 6 Ammo: 10 shots left]
-    ER Flamer: needs 13 (range mod +4), rolled 8 -> miss
+    ER Flamer: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R long range 4), rolled 8 -> miss
   [Resolve] Blue -> Red: ISStreakSRM6
     ISStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
       Group 1/6: Hit location roll 7 (front table): Center Torso.
@@ -441,16 +441,16 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement select] Red: score 165.407 = dealt 11.59 x1.63 + (HP 187.0 - received 7.49 x0.98 - PSR 0.00) / enemy future 5.30 x my future 4.33 [enemy held at 0503; 201 spots with LOS]
   [Movement] Red: 0301 SE -> 0402 NE, Walk (7 MP, 3 hexes, 1 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 37 = max 30 + sink 14 - current 3 - movement 4 - other 0; expected dmg 7.08)
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 37 = max 30 + sink 14 - current 3 - movement 4 - other 0; expected dmg 7.08)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ISStreakSRM6'].
-    ISERMediumLaser: needs 8 (range mod +0), rolled 11 -> HIT
-    ISStreakSRM6: needs 8 (range mod +0), rolled 4 -> miss
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 11 -> HIT
+    ISStreakSRM6: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 4 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-  [Ranged] Red -> Blue: range 1, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 2 + heat 0); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 35 = max 30 + sink 6 - current 0 - movement 1 - other 0; expected dmg 5.83)
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 6 -> miss
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 10 -> HIT
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 10 -> HIT
-    ISERSmallLaser: needs 9 (range mod +0), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 35 = max 30 + sink 6 - current 0 - movement 1 - other 0; expected dmg 5.83)
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O Small Re-engineered Laser's own modifier -1), rolled 6 -> miss
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O Small Re-engineered Laser's own modifier -1), rolled 10 -> HIT
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O Small Re-engineered Laser's own modifier -1), rolled 10 -> HIT
+    ISERSmallLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2), rolled 4 -> miss
   [Resolve] Blue -> Red: ISERMediumLaser
     ISERMediumLaser hit for 5:
       Hit location roll 8 (right table): Center Torso.
@@ -466,8 +466,8 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
       Hit location roll 4 (rear table): Right Arm.
 4 damage (ENERGY) incoming to Right Arm (rear_armor).
   [STANDARD/ENERGY] 4 armor pts destroyed at armor (8 -> 4 remaining).
-  [Physical] Red -> Blue: punch (Left Arm) needs 9 (piloting 5 + base 5 + attack -1), rolled 9 -> HIT (4 dmg, rear side)
-  [Physical] Red -> Blue: punch (Right Arm) needs 9 (piloting 5 + base 5 + attack -1), rolled 10 -> HIT (4 dmg, rear side)
+  [Physical] Red -> Blue: punch (Left Arm) needs 9 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O punch (Left Arm): its own modifier -1), rolled 9 -> HIT (4 dmg, rear side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 9 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O woods in the target's hex 2 + O punch (Right Arm): its own modifier -1), rolled 10 -> HIT (4 dmg, rear side)
     punch (Left Arm) hits Blue's Right Torso for 4.
 4 damage (PHYSICAL) incoming to Right Torso (rear_armor).
   [STANDARD/PHYSICAL] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (9 -> 5/12 remaining).
@@ -526,7 +526,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 0503 SE -> 0601 NE, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 10, base TN 11 (gunnery 4 + AMM 1 [Walk] + TMM 4 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 41 = max 30 + sink 20 - current 3 - movement 1 - other 5; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 10, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods on the line 2); firing nothing (weapon heat 0 of budget 41 = max 30 + sink 20 - current 3 - movement 1 - other 5; expected dmg 0.00)
   [Heat] Red: 9 + movement 2 + weapons 0 + engine 0 - sinks 16 -> 0
   [Heat] Blue: 3 + movement 1 + weapons 0 + engine 5 - sinks 20 -> 0
   [End] Red: heat sinks switched off 2 -> 7 of 10 (min_heat 9).
@@ -540,9 +540,9 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Blue: 0601 NE -> 0301 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Movement select] Red: score 177.785 = dealt 0.00 x1.00 + (HP 182.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 5.12 x my future 5.00 [enemy held at 0301; 127 spots with LOS]
   [Movement] Red: 1308 SE -> 1106 NE, Run (12 MP, 6 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 2 + heat 0); firing ['ISERMediumLaser'] (weapon heat 5 of budget 40 = max 30 + sink 16 - current 0 - movement 1 - other 5; expected dmg 0.00)
-    ISERMediumLaser: needs 13 (range mod +4), rolled 4 -> miss
-  [Ranged] Red -> Blue: range 9, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1); firing ['ISERMediumLaser'] (weapon heat 5 of budget 40 = max 30 + sink 16 - current 0 - movement 1 - other 5; expected dmg 0.00)
+    ISERMediumLaser: needs 13 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1 + R long range 4), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 9, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 6 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 5 + engine 5 - sinks 16 -> 0
   -- end of turn 16: Red @ 1106 NE: HP 115, pilot hits 0, engine 0, gyro 0, heat 0
@@ -554,11 +554,11 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Blue: 0301 SE -> 0203 SE, Jump (4 MP, 3 hexes, 3 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Red: score 177.785 = dealt 0.00 x1.00 + (HP 182.0 - received 0.00 x0.97 - PSR 0.00) / enemy future 4.85 x my future 4.74 [enemy held at 0203; 143 spots with LOS]
   [Movement] Red: 1106 NE -> 0806 S, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Blue -> Red: range 6, base TN 12 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 2 + heat 0); firing ['ER Flamer', 'ISERMediumLaser'] (weapon heat 9 of budget 38 = max 30 + sink 16 - current 0 - movement 3 - other 5; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 6, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2); firing ['ER Flamer', 'ISERMediumLaser'] (weapon heat 9 of budget 38 = max 30 + sink 16 - current 0 - movement 3 - other 5; expected dmg 0.00)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ER Flamer'].
-    ISERMediumLaser: needs 14 (range mod +2), rolled 2 -> miss
-    ER Flamer: needs 16 (range mod +4), rolled 12 -> miss
-  [Ranged] Red -> Blue: range 6, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
+    ISERMediumLaser: needs 14 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 2 -> miss
+    ER Flamer: needs 16 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2 + R long range 4), rolled 12 -> miss
+  [Ranged] Red -> Blue: range 6, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 6 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 9 + engine 5 - sinks 16 -> 1
   [End] Blue: heat sinks switched off 2 -> 1 of 10 (min_heat 9).
@@ -571,8 +571,8 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Red: 0806 S -> 1308 NW, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 0203 SE -> 0106 SW, Run (6 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 4)
-  [Ranged] Red -> Blue: range 12, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 12, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 40 = max 30 + sink 18 - current 1 - movement 2 - other 5; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 12, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 12, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 40 = max 30 + sink 18 - current 1 - movement 2 - other 5; expected dmg 0.00)
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 6 -> 0
   [Heat] Blue: 1 + movement 2 + weapons 0 + engine 5 - sinks 18 -> 0
   [End] Blue: heat sinks switched off 1 -> 2 of 10 (min_heat 9).
@@ -585,15 +585,15 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Red: 1308 NW -> 1106 S, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Blue: score 275.556 = dealt 0.19 x0.97 + (HP 269.0 - received 0.00 x1.07 - PSR 0.00) / enemy future 4.29 x my future 4.39 [enemy held at 1106; 102 spots with LOS]
   [Movement] Blue: 0106 SW -> 0405 NE, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 4)
-  [Ranged] Red -> Blue: range 7, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 7, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 1 + heat 0); firing ['ER Flamer', 'ISStreakSRM6', 'ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 17 of budget 39 = max 30 + sink 16 - current 0 - movement 2 - other 5; expected dmg 0.14)
+  [Ranged] Red -> Blue: range 7, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing nothing (weapon heat 0 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 7, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1); firing ['ER Flamer', 'ISStreakSRM6', 'ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 17 of budget 39 = max 30 + sink 16 - current 0 - movement 2 - other 5; expected dmg 0.14)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ISStreakSRM6', 'ISStreakSRM6', 'ER Flamer'].
-    ISERMediumLaser: needs 12 (range mod +2), rolled 6 -> miss
-    ISStreakSRM6: needs 14 (range mod +4), rolled 11 -> miss
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + R medium range 2), rolled 6 -> miss
+    ISStreakSRM6: needs 14 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + R long range 4), rolled 11 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-    ISStreakSRM6: needs 14 (range mod +4), rolled 3 -> miss
+    ISStreakSRM6: needs 14 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + R long range 4), rolled 3 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-    ER Flamer: needs 14 (range mod +4), rolled 9 -> miss
+    ER Flamer: needs 14 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1 + R long range 4), rolled 9 -> miss
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 6 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 9 + engine 5 - sinks 16 -> 0
   -- end of turn 19: Red @ 1106 S: HP 115, pilot hits 0, engine 0, gyro 0, heat 0
@@ -605,24 +605,24 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   [Movement] Blue: 0405 NE -> 0308 SE, Jump (4 MP, 3 hexes, 3 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Red: score 179.467 = dealt 5.62 x1.00 + (HP 182.0 - received 3.95 x1.02 - PSR 0.00) / enemy future 4.19 x my future 4.09 [enemy held at 0308; 184 spots with LOS]
   [Movement] Red: 1106 S -> 0408 N, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Blue -> Red: range 1, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 1 + heat 0); firing ['ER Flamer', 'ISStreakSRM6', 'ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 17 of budget 38 = max 30 + sink 16 - current 0 - movement 3 - other 5; expected dmg 2.62)
+  [Ranged] Blue -> Red: range 1, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods in the target's hex 1); firing ['ER Flamer', 'ISStreakSRM6', 'ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 17 of budget 38 = max 30 + sink 16 - current 0 - movement 3 - other 5; expected dmg 2.62)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ISStreakSRM6', 'ISStreakSRM6', 'ER Flamer'].
-    ISERMediumLaser: needs 11 (range mod +0), rolled 8 -> miss
-    ISStreakSRM6: needs 11 (range mod +0), rolled 8 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods in the target's hex 1), rolled 8 -> miss
+    ISStreakSRM6: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods in the target's hex 1), rolled 8 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-    ISStreakSRM6: needs 11 (range mod +0), rolled 9 -> miss
+    ISStreakSRM6: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods in the target's hex 1), rolled 9 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-    ER Flamer: needs 11 (range mod +0), rolled 7 -> miss
-  [Ranged] Red -> Blue: range 1, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 2 + heat 0); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 3.83)
-    Small Re-engineered Laser: needs 9 (range mod +0, modifiers -1), rolled 5 -> miss
-    Small Re-engineered Laser: needs 9 (range mod +0, modifiers -1), rolled 3 -> miss
-    Small Re-engineered Laser: needs 9 (range mod +0, modifiers -1), rolled 7 -> miss
-    ISERSmallLaser: needs 10 (range mod +0), rolled 9 -> miss
-  [Physical] Blue -> Red: kick (Left Leg) needs 11 (piloting 5 + base 7 + attack -1), rolled 6 -> miss (10 dmg, left side)
-  [Physical] Red -> Blue: punch (Left Arm) needs 10 (piloting 5 + base 6 + attack -1), rolled 5 -> miss (4 dmg, front side)
-  [Physical] Red -> Blue: punch (Right Arm) needs 10 (piloting 5 + base 6 + attack -1), rolled 9 -> miss (4 dmg, front side)
+    ER Flamer: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods in the target's hex 1), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 2); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 34 = max 30 + sink 6 - current 0 - movement 2 - other 0; expected dmg 3.83)
+    Small Re-engineered Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 2 + O Small Re-engineered Laser's own modifier -1), rolled 5 -> miss
+    Small Re-engineered Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 2 + O Small Re-engineered Laser's own modifier -1), rolled 3 -> miss
+    Small Re-engineered Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 2 + O Small Re-engineered Laser's own modifier -1), rolled 7 -> miss
+    ISERSmallLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 2), rolled 9 -> miss
+  [Physical] Blue -> Red: kick (Left Leg) needs 11 (G piloting skill 5 + A you jumped 3 + T target's movement 3 + O woods in the target's hex 1 + O kick (Left Leg): its own modifier -1), rolled 6 -> miss (10 dmg, left side)
+  [Physical] Red -> Blue: punch (Left Arm) needs 10 (G piloting skill 5 + A you ran 2 + T target's movement 2 + O woods in the target's hex 2 + O punch (Left Arm): its own modifier -1), rolled 5 -> miss (4 dmg, front side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 10 (G piloting skill 5 + A you ran 2 + T target's movement 2 + O woods in the target's hex 2 + O punch (Right Arm): its own modifier -1), rolled 9 -> miss (4 dmg, front side)
 PSR trigger: missed a kick -> +0.
-Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O missed a kick 0 + O modular armor still on 1). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 14 + engine 0 - sinks 6 -> 10
   [Heat] Red: heat 10 -> next turn -2 Walking MP, +1 to ranged attacks, TSM active (+2 Walking MP).
@@ -639,24 +639,24 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   [Movement select] Red: score 227.463 = dealt 21.67 x1.89 + (HP 182.0 - received 8.47 x0.97 - PSR 0.00) / enemy future 4.01 x my future 4.30 [enemy held at 0308; 307 spots with LOS]
   [Movement] Red: 0408 N -> 0309 SW, Walk (8 MP, 4 hexes, 1 heat; budget walk 8 / run 12 / jump 0) - includes a backward move
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 39 = max 30 + sink 18 - current 1 - movement 3 - other 5; expected dmg 7.08)
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISStreakSRM6', 'ISERMediumLaser'] (weapon heat 9 of budget 39 = max 30 + sink 18 - current 1 - movement 3 - other 5; expected dmg 7.08)
   [Ranged] Blue fires in order: ['ISERMediumLaser', 'ISStreakSRM6'].
-    ISERMediumLaser: needs 8 (range mod +0), rolled 7 -> miss
-    ISStreakSRM6: needs 8 (range mod +0), rolled 7 -> miss
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 7 -> miss
+    ISStreakSRM6: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 7 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 1); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 35 = max 30 + sink 16 - current 10 - movement 1 - other 0; expected dmg 5.83)
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 5 -> miss
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 7 -> miss
-    Small Re-engineered Laser: needs 8 (range mod +0, modifiers -1), rolled 11 -> HIT
-    ISERSmallLaser: needs 9 (range mod +0), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1); firing ['Small Re-engineered Laser', 'Small Re-engineered Laser', 'Small Re-engineered Laser', 'ISERSmallLaser'] (weapon heat 14 of budget 35 = max 30 + sink 16 - current 10 - movement 1 - other 0; expected dmg 5.83)
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1 + O Small Re-engineered Laser's own modifier -1), rolled 5 -> miss
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1 + O Small Re-engineered Laser's own modifier -1), rolled 7 -> miss
+    Small Re-engineered Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1 + O Small Re-engineered Laser's own modifier -1), rolled 11 -> HIT
+    ISERSmallLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 1), rolled 7 -> miss
   [Resolve] Red -> Blue: Small Re-engineered Laser
     Small Re-engineered Laser hit for 4:
       Hit location roll 9 (rear table): Left Leg.
 4 damage (ENERGY) incoming to Left Leg (rear_armor).
   [STANDARD/ENERGY] 4 armor pts destroyed at armor (16 -> 12 remaining).
-  [Physical] Red -> Blue: punch (Left Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 9 -> HIT (8 dmg, rear side)
-  [Physical] Red -> Blue: punch (Right Arm) needs 8 (piloting 5 + base 4 + attack -1), rolled 10 -> HIT (8 dmg, rear side)
+  [Physical] Red -> Blue: punch (Left Arm) needs 8 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O punch (Left Arm): its own modifier -1), rolled 9 -> HIT (8 dmg, rear side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 8 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O punch (Right Arm): its own modifier -1), rolled 10 -> HIT (8 dmg, rear side)
     punch (Left Arm) hits Blue's Center Torso for 8.
 8 damage (PHYSICAL) incoming to Center Torso (rear_armor).
   [STANDARD/PHYSICAL] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 8 damage applied to structure [STANDARD] (15 -> 7/16 remaining).

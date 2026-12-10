@@ -36,17 +36,17 @@
   [Movement] Red: 0308 NW -> 0308 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Blue: score 490.557 = dealt 16.52 x1.02 + (HP 326.0 - received 13.65 x1.00 - PSR 0.00) / enemy future 7.31 x my future 11.09 [enemy held at 0308; 6 spots with LOS]
   [Movement] Blue: 0302 SW -> 0307 S, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red -> Blue: range 1, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 3 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 46 = max 30 + sink 16 - current 0 - movement 0 - other 0; expected dmg 13.63)
+  [Ranged] Red -> Blue: range 1, base TN 7 (G gunnery skill 4 + T target's movement 3); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 46 = max 30 + sink 16 - current 0 - movement 0 - other 0; expected dmg 13.63)
     [Red fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 7 (range mod +0), rolled 9 -> HIT [ISLBXAC10 Ammo: 9 shots left]
-    ISMediumLaser: needs 7 (range mod +0), rolled 4 -> miss
-    ISUltraAC5 x2: needs 9 (range mod +2), rolled 2 -> miss [ISUltraAC5 Ammo: 18 shots left]
-    ISMediumLaser: needs 7 (range mod +0), rolled 8 -> HIT
-  [Ranged] Blue -> Red: range 1, base TN 7 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 53 = max 30 + sink 28 - current 0 - movement 5 - other 0; expected dmg 16.52)
-    CLERMediumLaser: needs 7 (range mod +0), rolled 9 -> HIT
-    CLERMediumLaser: needs 7 (range mod +0), rolled 6 -> miss
-    CLERMediumLaser: needs 7 (range mod +0), rolled 9 -> HIT
-    CLHAG20: needs 9 (range mod +2), rolled 9 -> HIT [HAG/20 Ammo: 5 shots left]
+    ISLBXAC10: needs 7 (G gunnery skill 4 + T target's movement 3), rolled 9 -> HIT [ISLBXAC10 Ammo: 9 shots left]
+    ISMediumLaser: needs 7 (G gunnery skill 4 + T target's movement 3), rolled 4 -> miss
+    ISUltraAC5 x2: needs 9 (G gunnery skill 4 + T target's movement 3 + R inside the weapon's minimum range 2), rolled 2 -> miss [ISUltraAC5 Ammo: 18 shots left]
+    ISMediumLaser: needs 7 (G gunnery skill 4 + T target's movement 3), rolled 8 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 7 (G gunnery skill 4 + A you jumped 3); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 53 = max 30 + sink 28 - current 0 - movement 5 - other 0; expected dmg 16.52)
+    CLERMediumLaser: needs 7 (G gunnery skill 4 + A you jumped 3), rolled 9 -> HIT
+    CLERMediumLaser: needs 7 (G gunnery skill 4 + A you jumped 3), rolled 6 -> miss
+    CLERMediumLaser: needs 7 (G gunnery skill 4 + A you jumped 3), rolled 9 -> HIT
+    CLHAG20: needs 9 (G gunnery skill 4 + A you jumped 3 + R inside the weapon's minimum range 2), rolled 9 -> HIT [HAG/20 Ammo: 5 shots left]
   [Resolve] Red -> Blue: ISLBXAC10
     ISLBXAC10 hit for 10:
       Hit location roll 9 (front table): Left Leg.
@@ -82,7 +82,7 @@
 5 damage (BALLISTIC) incoming to Left Arm (armor).
   [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (22 -> 17 remaining).
 PSR trigger: 34 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Blue: 0 + movement 5 + weapons 19 + engine 0 - sinks 28 -> 0
@@ -95,17 +95,17 @@ Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
   [Movement] Blue: 0307 S -> 0807 SW, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red: score 198.485 = dealt 5.59 x1.00 + (HP 356.0 - received 9.90 x1.06 - PSR 0.00) / enemy future 17.54 x my future 9.79 [enemy held at 0807; 156 spots with LOS]
   [Movement] Red: 0308 NW -> 0311 N, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
-  [Ranged] Blue -> Red: range 6, base TN 8 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 53 = max 30 + sink 28 - current 0 - movement 5 - other 0; expected dmg 9.90)
-    CLERMediumLaser: needs 10 (range mod +2), rolled 8 -> miss
-    CLERMediumLaser: needs 10 (range mod +2), rolled 4 -> miss
-    CLERMediumLaser: needs 10 (range mod +2), rolled 5 -> miss
-    CLHAG20: needs 8 (range mod +0), rolled 8 -> HIT [HAG/20 Ammo: 4 shots left]
-  [Ranged] Red -> Blue: range 6, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 1 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 5.58)
+  [Ranged] Blue -> Red: range 6, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 53 = max 30 + sink 28 - current 0 - movement 5 - other 0; expected dmg 9.90)
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + R medium range 2), rolled 8 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + R medium range 2), rolled 4 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + R medium range 2), rolled 5 -> miss
+    CLHAG20: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1), rolled 8 -> HIT [HAG/20 Ammo: 4 shots left]
+  [Ranged] Red -> Blue: range 6, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 5.58)
     [Red fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 9 (range mod +0), rolled 5 -> miss [ISLBXAC10 Ammo: 8 shots left]
-    ISMediumLaser: needs 11 (range mod +2), rolled 5 -> miss
-    ISUltraAC5 x2: needs 9 (range mod +0), rolled 9 -> HIT [ISUltraAC5 Ammo: 16 shots left]
-    ISMediumLaser: needs 11 (range mod +2), rolled 6 -> miss
+    ISLBXAC10: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1), rolled 5 -> miss [ISLBXAC10 Ammo: 8 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1 + R medium range 2), rolled 5 -> miss
+    ISUltraAC5 x2: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1), rolled 9 -> HIT [ISUltraAC5 Ammo: 16 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1 + R medium range 2), rolled 6 -> miss
   [Resolve] Blue -> Red: CLHAG20
     CLHAG20 hit: cluster roll 8 +2 on the 20-column table -> 16 connect (16 dmg).
       Group 1/4: Hit location roll 6 (right table): Right Leg.
@@ -140,17 +140,17 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement select] Red: score 167.020 = dealt 5.59 x1.05 + (HP 340.0 - received 6.64 x1.09 - PSR 0.00) / enemy future 18.16 x my future 8.80 [enemy held at 0912; 2 spots with LOS]
   [Movement] Red: 0311 N -> 0808 NE, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 4)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 4, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 53 = max 30 + sink 28 - current 0 - movement 5 - other 0; expected dmg 5.83)
-    CLERMediumLaser: needs 9 (range mod +0), rolled 8 -> miss
-    CLERMediumLaser: needs 9 (range mod +0), rolled 8 -> miss
-    CLERMediumLaser: needs 9 (range mod +0), rolled 11 -> HIT
+  [Ranged] Blue -> Red: range 4, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 53 = max 30 + sink 28 - current 0 - movement 5 - other 0; expected dmg 5.83)
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 8 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 8 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 11 -> HIT
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 4, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 5.58)
+  [Ranged] Red -> Blue: range 4, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 5.58)
     [Red fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 9 (range mod +0), rolled 2 -> miss [ISLBXAC10 Ammo: 7 shots left]
-    ISMediumLaser: needs 11 (range mod +2), rolled 6 -> miss
-    ISUltraAC5 x2: needs 9 (range mod +0), rolled 6 -> miss [ISUltraAC5 Ammo: 14 shots left]
-    ISMediumLaser: needs 11 (range mod +2), rolled 8 -> miss
+    ISLBXAC10: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 2 -> miss [ISLBXAC10 Ammo: 7 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 6 -> miss
+    ISUltraAC5 x2: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 6 -> miss [ISUltraAC5 Ammo: 14 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 8 -> miss
   [Resolve] Blue -> Red: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 11 (right table): Left Leg.
@@ -167,18 +167,18 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement] Red: 0808 NE -> 0509 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 4) - includes a backward move
   [Movement select] Blue: score 710.377 = dealt 15.26 x1.00 + (HP 306.0 - received 2.50 x1.00 - PSR 0.00) / enemy future 7.33 x my future 16.79 [enemy held at 0509; 148 spots with LOS]
   [Movement] Blue: 0912 SE -> 1310 NW, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red -> Blue: range 8, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 1 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 3.21)
+  [Ranged] Red -> Blue: range 8, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O partial cover 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 45 = max 30 + sink 16 - current 0 - movement 1 - other 0; expected dmg 3.21)
     [Red fire control] ISLBXAC10: LB-X cluster rounds; ISUltraAC5: rapid fire x2
   [Ranged] Red fires in order: ['ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser', 'ISLBXAC10'].
-    ISMediumLaser: needs 12 (range mod +4), rolled 3 -> miss
-    ISUltraAC5 x2: needs 10 (range mod +2), rolled 6 -> miss [ISUltraAC5 Ammo: 12 shots left]
-    ISMediumLaser: needs 12 (range mod +4), rolled 5 -> miss
-    ISLBXAC10: needs 9 (range mod +2, modifiers -1), rolled 9 -> HIT [ISLBXAC10 CL Ammo: 9 shots left]
-  [Ranged] Blue -> Red: range 8, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 56 = max 30 + sink 28 - current 0 - movement 2 - other 0; expected dmg 14.79)
-    CLERMediumLaser: needs 9 (range mod +2), rolled 10 -> HIT
-    CLERMediumLaser: needs 9 (range mod +2), rolled 12 -> HIT
-    CLERMediumLaser: needs 9 (range mod +2), rolled 3 -> miss
-    CLHAG20: needs 7 (range mod +0), rolled 10 -> HIT [HAG/20 Ammo: 3 shots left]
+    ISMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O partial cover 1 + R long range 4), rolled 3 -> miss
+    ISUltraAC5 x2: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O partial cover 1 + R medium range 2), rolled 6 -> miss [ISUltraAC5 Ammo: 12 shots left]
+    ISMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O partial cover 1 + R long range 4), rolled 5 -> miss
+    ISLBXAC10: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O partial cover 1 + O ammunition: LB-X cluster rounds -1 + R medium range 2), rolled 9 -> HIT [ISLBXAC10 CL Ammo: 9 shots left]
+  [Ranged] Blue -> Red: range 8, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 56 = max 30 + sink 28 - current 0 - movement 2 - other 0; expected dmg 14.79)
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 10 -> HIT
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 12 -> HIT
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 3 -> miss
+    CLHAG20: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 10 -> HIT [HAG/20 Ammo: 3 shots left]
   [Resolve] Red -> Blue: ISLBXAC10
     ISLBXAC10 hit: cluster roll 10 (LB-X cluster rounds) on the 10-column table -> 8 connect (8 dmg).
       Group 1/8: Hit location roll 8 (front table): Left Torso.
@@ -257,7 +257,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (11 -> 10 remaining).
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
-Red: Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 5.
+Red: Attack Phase PSR 1/2: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Right Leg this phase 2). Rolled 5.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
@@ -274,24 +274,24 @@ FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 5:
 
 === TURN 7 ===
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 4, Blue 9).
-Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 7.
+Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 7.
   Success - Cataphract CTF-3D is standing (remaining running MP 1).
   [Movement select] Red: score 71.395 = dealt 0.28 x1.00 + (HP 283.0 - received 20.89 x0.75 - PSR 0.00) / enemy future 23.61 x my future 6.28 [two-ply, 12 spots x 699 replies (short list); modeled reply Blue -> 1105 SW Run]
   [Movement] Red: 0509 SE -> 0509 S, Run (0 MP, 0 hexes, 2 heat; budget walk 2 / run 3 / jump 4; stood up with 1 MP left)
   [Movement select] Blue: score 1131.161 = dealt 31.05 x0.75 + (HP 299.0 - received 4.34 x1.00 - PSR 0.00) / enemy future 6.28 x my future 23.61 [enemy held at 0509; 163 spots with LOS]
   [Movement] Blue: 1310 NW -> 1310 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 8, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 5.58)
+  [Ranged] Red -> Blue: range 8, base TN 7 (G gunnery skill 4 + A you ran 2 + O partial cover 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 5.58)
     [Red fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 9 (range mod +2), rolled 4 -> miss [ISLBXAC10 Ammo: 6 shots left]
-    ISMediumLaser: needs 11 (range mod +4), rolled 6 -> miss
-    ISUltraAC5 x2: needs 9 (range mod +2), rolled 9 -> HIT [ISUltraAC5 Ammo: 10 shots left]
-    ISMediumLaser: needs 11 (range mod +4), rolled 3 -> miss
-  [Ranged] Blue -> Red: range 8, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 58 = max 30 + sink 28 - current 0 - movement 0 - other 0; expected dmg 29.25)
-    CLERMediumLaser: needs 6 (range mod +2), rolled 6 -> HIT
-    CLERMediumLaser: needs 6 (range mod +2), rolled 6 -> HIT
-    CLERMediumLaser: needs 6 (range mod +2), rolled 7 -> HIT
-    CLHAG20: needs 4 (range mod +0), rolled 2 -> miss [HAG/20 Ammo: 2 shots left]
+    ISLBXAC10: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 4 -> miss [ISLBXAC10 Ammo: 6 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R long range 4), rolled 6 -> miss
+    ISUltraAC5 x2: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 9 -> HIT [ISUltraAC5 Ammo: 10 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R long range 4), rolled 3 -> miss
+  [Ranged] Blue -> Red: range 8, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 58 = max 30 + sink 28 - current 0 - movement 0 - other 0; expected dmg 29.25)
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 6 -> HIT
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 6 -> HIT
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 7 -> HIT
+    CLHAG20: needs 4 (G gunnery skill 4), rolled 2 -> miss [HAG/20 Ammo: 2 shots left]
   [Resolve] Red -> Blue: ISUltraAC5
     ISUltraAC5 hit: cluster roll 3 (rapid fire x2) on the 2-column table -> 1 connect (5 dmg).
       Group 1/1: Hit location roll 10 (front table): Left Arm.
@@ -326,7 +326,7 @@ Stand attempt 1: needs 6 (Piloting 5 + +1, incl. -1 for standing). Rolled 7.
 7 damage (ENERGY) incoming to Left Torso (armor).
   [STANDARD/ENERGY] 7 armor pts destroyed at armor (11 -> 4 remaining).
 PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 8 (Piloting 5 + +3). Rolled 5.
+Red: Attack Phase PSR: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuators destroyed earlier 2). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 10 -> Left Arm
@@ -357,20 +357,20 @@ FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 3:
   Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 4).
   [Movement select] Blue: score 1724.227 = dealt 35.03 x1.04 + (HP 294.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 4.35 x my future 24.96 [two-ply, 193 of 699 spots (grid search) x 1 replies (short list); modeled reply Red -> 0509 S Run]
   [Movement] Blue: 1310 NW -> 1310 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 8.
+Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 8.
   Success - Cataphract CTF-3D is standing (remaining running MP 0).
   [Movement select] Red: score 52.219 = dealt 4.14 x1.00 + (HP 242.0 - received 34.06 x1.00 - PSR 0.00) / enemy future 24.96 x my future 5.77 [enemy held at 1310; 6 spots with LOS]
   [Movement] Red: 0509 S -> 0509 SE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 2; stood up with 0 MP left)
-  [Ranged] Blue -> Red: range 8, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 58 = max 30 + sink 28 - current 0 - movement 0 - other 0; expected dmg 29.25)
-    CLERMediumLaser: needs 6 (range mod +2), rolled 9 -> HIT
-    CLERMediumLaser: needs 6 (range mod +2), rolled 12 -> HIT
-    CLERMediumLaser: needs 6 (range mod +2), rolled 5 -> miss
-    CLHAG20: needs 4 (range mod +0), rolled 8 -> HIT [HAG/20 Ammo: 1 shots left]
-  [Ranged] Red -> Blue: range 8, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['ISLBXAC10', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 7 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 5.16)
+  [Ranged] Blue -> Red: range 8, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 58 = max 30 + sink 28 - current 0 - movement 0 - other 0; expected dmg 29.25)
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 9 -> HIT
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 12 -> HIT
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 5 -> miss
+    CLHAG20: needs 4 (G gunnery skill 4), rolled 8 -> HIT [HAG/20 Ammo: 1 shots left]
+  [Ranged] Red -> Blue: range 8, base TN 7 (G gunnery skill 4 + A you ran 2 + O partial cover 1); firing ['ISLBXAC10', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 7 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 5.16)
     [Red fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 9 (range mod +2), rolled 7 -> miss [ISLBXAC10 Ammo: 5 shots left]
-    ISUltraAC5 x2: needs 9 (range mod +2), rolled 5 -> miss [ISUltraAC5 Ammo: 8 shots left]
-    ISMediumLaser: needs 11 (range mod +4), rolled 7 -> miss
+    ISLBXAC10: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 7 -> miss [ISLBXAC10 Ammo: 5 shots left]
+    ISUltraAC5 x2: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 5 -> miss [ISUltraAC5 Ammo: 8 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R long range 4), rolled 7 -> miss
   [Resolve] Blue -> Red: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 12 (front table): Head.

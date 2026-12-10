@@ -82,6 +82,14 @@ fn a_scripted_player_plays_a_battle_to_its_end() {
                 // Daniel, 2026-12-09: a weapon the target is outside every firing arc of (standing, or with any twist) is offered with no number
                 // and cannot be picked: every row that can be picked has the target's hex in its (twisted) arc
                 for w in r["weapons"].as_array().unwrap() {
+                    // Daniel, 2026-12-10 (GATOR): the number is shown as its separate items, none of them nothing, and they add up to it
+                    if let (Some(tn), Some(parts)) = (w["tn"].as_i64(), w["parts"].as_array()) {
+                        let sum: i64 = parts.iter().map(|p| p[1].as_i64().unwrap()).sum();
+                        assert_eq!(sum, tn, "{}: the parts {:?} add up to the number", w["name"], parts);
+                        assert!(parts.iter().skip(1).all(|p| p[1].as_i64() != Some(0)), "{}: a part that is nothing is shown: {:?}", w["name"], parts);
+                        assert!(!parts.iter().any(|p| p[0] == "other"), "{}: a leftover line: {:?}", w["name"], parts);
+                        assert_eq!(parts[0][2], "G", "gunnery comes first: {:?}", parts);
+                    }
                     if w["in_range"] == true {
                         if let (Some(arc), Some(h)) = (w["arc_twist"].as_array(), r["target_hex"].as_str()) {
                             assert!(arc.iter().any(|x| x == h), "{} is offered against hex {} outside its firing arc", w["name"], h);

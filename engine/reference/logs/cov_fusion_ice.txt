@@ -11,17 +11,17 @@
   [Movement select] Red: score 9.215 = dealt 0.83 x1.01 + (HP 166.0 - received 14.54 x1.01 - PSR 0.00) / enemy future 20.18 x my future 1.12 [enemy held at 0309; 5 spots with LOS]
   [Movement] Red: 0505 S -> 0605 SE, Walk (2 MP, 1 hexes, 1 heat; budget walk 2 / run 3 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 5, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 2 + heat 0); firing ['Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'ISERPPC'] (weapon heat 30 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 12.78)
+  [Ranged] Blue -> Red: range 5, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 2); firing ['Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'ISERPPC'] (weapon heat 30 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 12.78)
   [Ranged] Blue fires in order: ['ISERPPC', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser'].
-    ISERPPC: needs 7 (range mod +0), rolled 7 -> HIT
-    Medium Laser: needs 9 (range mod +2), rolled 9 -> HIT
-    Medium Laser: needs 9 (range mod +2), rolled 7 -> miss
-    Medium Laser: needs 9 (range mod +2), rolled 3 -> miss
-    Medium Laser: needs 9 (range mod +2), rolled 10 -> HIT
-    Medium Laser: needs 9 (range mod +2), rolled 10 -> HIT
+    ISERPPC: needs 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 2), rolled 7 -> HIT
+    Medium Laser: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + R medium range 2), rolled 9 -> HIT
+    Medium Laser: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
+    Medium Laser: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + R medium range 2), rolled 3 -> miss
+    Medium Laser: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + R medium range 2), rolled 10 -> HIT
+    Medium Laser: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + R medium range 2), rolled 10 -> HIT
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 5, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 0); firing ['Autocannon/2'] (weapon heat 1 of budget 30 = max 30 + sink 1 - current 0 - movement 1 - other 0; expected dmg 0.83)
-    Autocannon/2: needs 8 (range mod +0), rolled 6 -> miss [IS Ammo AC/2: 44 shots left]
+  [Ranged] Red -> Blue: range 5, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2); firing ['Autocannon/2'] (weapon heat 1 of budget 30 = max 30 + sink 1 - current 0 - movement 1 - other 0; expected dmg 0.83)
+    Autocannon/2: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2), rolled 6 -> miss [IS Ammo AC/2: 44 shots left]
   [Resolve] Blue -> Red: ISERPPC
     ISERPPC hit for 10:
       Hit location roll 3 (right table): Right Leg.

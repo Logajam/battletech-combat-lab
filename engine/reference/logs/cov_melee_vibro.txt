@@ -14,10 +14,10 @@
   [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
   [Ranged] Blue picks up a tree club in 0813 instead of firing (p.79).
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 2, base TN 12 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.42)
-    ISERMediumLaser: needs 12 (range mod +0), rolled 10 -> miss
-    ISERMediumLaser: needs 12 (range mod +0), rolled 3 -> miss
-    ISERMediumLaser: needs 12 (range mod +0), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 2, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.42)
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 2), rolled 10 -> miss
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 2), rolled 3 -> miss
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 2), rolled 7 -> miss
   [Heat] Red: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 8 + weapons 0 + engine 0 - sinks 20 -> 0
   -- end of turn 1: Red @ 1013 N: HP 155, pilot hits 0, engine 0, gyro 0, heat 0
@@ -31,10 +31,10 @@
   [Movement] Red: 1013 N -> 1615 S, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
   [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 3, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.25)
-    ISERMediumLaser: needs 11 (range mod +0), rolled 4 -> miss
-    ISERMediumLaser: needs 11 (range mod +0), rolled 2 -> miss
-    ISERMediumLaser: needs 11 (range mod +0), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 3, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.25)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 4 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 2 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 8 -> miss
   [Heat] Red: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 5 + weapons 0 + engine 0 - sinks 20 -> 0
   -- end of turn 2: Red @ 1615 S: HP 155, pilot hits 0, engine 0, gyro 0, heat 0
@@ -47,14 +47,14 @@
     Red: Supercharger (turn 1 in a row) needs 3, rolled 12 - works.
   [Movement select] Red: score 245.855 = dealt 2.50 x1.01 + (HP 206.0 - received 0.83 x1.01 - PSR 0.00) / enemy future 3.48 x my future 4.12 [enemy held at 0711; 89 spots with LOS]
   [Movement] Red: 1615 S -> 1010 N, Run (14 MP, 11 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Ranged] Blue -> Red: range 3, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 4 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 43 = max 30 + sink 20 - current 0 - movement 7 - other 0; expected dmg 0.83)
-    ISERMediumLaser: needs 11 (range mod +0), rolled 9 -> miss
-    ISERMediumLaser: needs 11 (range mod +0), rolled 10 -> miss
+  [Ranged] Blue -> Red: range 3, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 43 = max 30 + sink 20 - current 0 - movement 7 - other 0; expected dmg 0.83)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4), rolled 9 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4), rolled 10 -> miss
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 3, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.50)
-    ISERMediumLaser: needs 10 (range mod +0), rolled 4 -> miss
-    ISERMediumLaser: needs 10 (range mod +0), rolled 6 -> miss
-    ISERMediumLaser: needs 10 (range mod +0), rolled 10 -> HIT
+  [Ranged] Red -> Blue: range 3, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.50)
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 4 -> miss
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 6 -> miss
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 10 -> HIT
   [Resolve] Red -> Blue: ISERMediumLaser
     ISERMediumLaser hit for 5:
       Hit location roll 6 (left table): Left Leg.
@@ -72,9 +72,9 @@
   [Movement select] Blue: score 122.558 = dealt 2.93 x1.25 + (HP 198.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 4.34 x my future 2.61 [enemy held at 1303; 316 spots with LOS]
   [Movement] Blue: 0711 SE -> 1305 N, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 2, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    ISERMediumLaser: needs 9 (range mod +0), rolled 10 -> HIT
-    ISERMediumLaser: needs 9 (range mod +0), rolled 10 -> HIT
+  [Ranged] Blue -> Red: range 2, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 10 -> HIT
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 10 -> HIT
   [Resolve] Blue -> Red: ISERMediumLaser
     ISERMediumLaser hit for 5:
       Hit location roll 8 (rear table): Left Torso.
@@ -101,8 +101,8 @@
   [Movement] Red: 1303 N -> 0406 SE, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
   [Movement select] Blue: score 301.234 = dealt 0.00 x1.04 + (HP 198.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.48 x my future 5.29 [enemy held at 0406; 352 spots with LOS]
   [Movement] Blue: 1305 N -> 0504 SE, Jump (8 MP, 8 hexes, 8 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red -> Blue: range 3, base TN 13 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 3 + heat 0); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 3, base TN 13 (gunnery 4 + AMM 3 [Jump] + TMM 4 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 20 - current 0 - movement 8 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 3, base TN 13 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 2 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 3, base TN 13 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods on the line 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 20 - current 0 - movement 8 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 8 + weapons 0 + engine 0 - sinks 20 -> 0
   -- end of turn 5: Red @ 0406 SE: HP 145, pilot hits 0, engine 0, gyro 0, heat 0
@@ -114,17 +114,17 @@
   [Movement] Blue: 0504 SE -> 1107 SW, Jump (8 MP, 6 hexes, 6 heat; budget walk 8 / run 12 / jump 8)
   [Movement select] Red: score 127.392 = dealt 3.55 x1.22 + (HP 190.0 - received 2.79 x1.00 - PSR 0.00) / enemy future 4.41 x my future 2.90 [enemy held at 1107; 176 spots with LOS]
   [Movement] Red: 0406 SE -> 1206 SE, Run (11 MP, 8 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-  [Ranged] Blue -> Red: range 1, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 44 = max 30 + sink 20 - current 0 - movement 6 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 1, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3); firing nothing (weapon heat 0 of budget 44 = max 30 + sink 20 - current 0 - movement 6 - other 0; expected dmg 0.00)
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.25)
-    ISERMediumLaser: needs 11 (range mod +0), rolled 7 -> miss
-    ISERMediumLaser: needs 11 (range mod +0), rolled 2 -> miss
-    ISERMediumLaser: needs 11 (range mod +0), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.25)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 7 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 2 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 6 -> miss
   [Physical] Blue twists its torso 1 hexside right to reach Red.
   [Physical] Blue activates its ISMediumVibroblade: +5 heat (p.196).
-  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 9 (piloting 5 + base 6 + attack -2), rolled 12 -> HIT (10 dmg, right side)
+  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 9 (G piloting skill 5 + A you jumped 3 + T target's movement 3 + O ISMediumVibroblade (Right Arm) activated: its own modifier -2), rolled 12 -> HIT (10 dmg, right side)
   [Physical] Red activates its ISSmallVibroBlade: +3 heat (p.196).
-  [Physical] Red -> Blue: ISSmallVibroBlade (Left Arm) activated needs 9 (piloting 5 + base 7 + attack -3), rolled 8 -> miss (7 dmg, rear side)
+  [Physical] Red -> Blue: ISSmallVibroBlade (Left Arm) activated needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2 + O ISSmallVibroBlade (Left Arm) activated: its own modifier -3), rolled 8 -> miss (7 dmg, rear side)
     ISMediumVibroblade (Right Arm) activated hits Red's Right Arm for 10.
       Red's small shield (Right Arm) absorbs 3 of 10 at Right Arm (capacity left 8, p.195).
 7 damage (PHYSICAL) incoming to Right Arm (armor).
@@ -141,9 +141,9 @@
   [Movement] Red: 1206 SE -> 1414 NW, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
   [Movement select] Blue: score 388.588 = dealt 0.00 x1.00 + (HP 198.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 2.48 x my future 4.87 [enemy held at 1414; 279 spots with LOS]
   [Movement] Blue: 1107 SW -> 0912 SE, Jump (8 MP, 6 hexes, 6 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red -> Blue: range 5, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 5, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Ranged] Red picks up a tree club in 1414 instead of firing (p.79).
-  [Ranged] Blue -> Red: range 5, base TN 14 (gunnery 4 + AMM 3 [Jump] + TMM 4 + LOS 3 + heat 0); firing nothing (weapon heat 0 of budget 44 = max 30 + sink 20 - current 0 - movement 6 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 5, base TN 14 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods on the line 2 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 44 = max 30 + sink 20 - current 0 - movement 6 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 6 + weapons 0 + engine 0 - sinks 20 -> 0
   -- end of turn 7: Red @ 1414 NW: HP 138, pilot hits 0, engine 0, gyro 0, heat 0
@@ -156,14 +156,14 @@
   [Movement select] Blue: score 405.549 = dealt 8.36 x2.98 + (HP 198.0 - received 4.08 x1.00 - PSR 0.00) / enemy future 2.17 x my future 4.26 [enemy held at 1315; 372 spots with LOS]
   [Movement] Blue: 0912 SE -> 1415 SW, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 1, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    ISERMediumLaser: needs 9 (range mod +0), rolled 7 -> miss
-    ISERMediumLaser: needs 9 (range mod +0), rolled 3 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 7 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 3 -> miss
   [Physical] Red twists its torso 1 hexside left to reach Blue.
   [Physical] Red activates its ISSmallVibroBlade: +3 heat (p.196).
-  [Physical] Red -> Blue: ISSmallVibroBlade (Left Arm) activated needs 7 (piloting 5 + base 5 + attack -3), rolled 6 -> miss (7 dmg, right side)
+  [Physical] Red -> Blue: ISSmallVibroBlade (Left Arm) activated needs 7 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O ISSmallVibroBlade (Left Arm) activated: its own modifier -3), rolled 6 -> miss (7 dmg, right side)
   [Physical] Blue activates its ISMediumVibroblade: +5 heat (p.196).
-  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 8 (piloting 5 + base 5 + attack -2), rolled 10 -> HIT (10 dmg, rear side)
+  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 8 (G piloting skill 5 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2 + O ISMediumVibroblade (Right Arm) activated: its own modifier -2), rolled 10 -> HIT (10 dmg, rear side)
     ISMediumVibroblade (Right Arm) activated hits Red's Left Torso for 10.
 10 damage (PHYSICAL) incoming to Left Torso (rear_armor).
   [STANDARD/PHYSICAL] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/7 remaining).
@@ -193,11 +193,11 @@
   [Movement] Red: 1315 NW -> 0611 S, Run (14 MP, 9 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
   [Movement select] Blue: score 1286.006 = dealt 0.29 x0.95 + (HP 198.0 - received 0.00 x1.22 - PSR 0.00) / enemy future 1.31 x my future 8.51 [enemy held at 0611; 207 spots with LOS]
   [Movement] Blue: 1415 SW -> 1109 NE, Jump (8 MP, 8 hexes, 8 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red -> Blue: range 5, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 31 = max 30 + sink 14 - current 1 - movement 2 - other 10; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 5, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 31 = max 30 + sink 14 - current 1 - movement 2 - other 10; expected dmg 0.00)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 5, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 20 - current 0 - movement 8 - other 0; expected dmg 0.28)
-    ISERMediumLaser: needs 12 (range mod +2), rolled 7 -> miss
-    ISERMediumLaser: needs 12 (range mod +2), rolled 8 -> miss
+  [Ranged] Blue -> Red: range 5, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 20 - current 0 - movement 8 - other 0; expected dmg 0.28)
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + R medium range 2), rolled 7 -> miss
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + R medium range 2), rolled 8 -> miss
   [Heat] Red: 1 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 8 + weapons 10 + engine 0 - sinks 20 -> 0
   -- end of turn 9: Red @ 0611 S: HP 123, pilot hits 0, engine 2, gyro 0, heat 0
@@ -209,8 +209,8 @@
   [Movement] Red: 0611 S -> 0216 SE, Run (11 MP, 8 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
   [Movement select] Blue: score 1285.733 = dealt 0.00 x0.95 + (HP 198.0 - received 0.00 x1.04 - PSR 0.00) / enemy future 1.18 x my future 7.66 [enemy held at 0216; 420 spots with LOS]
   [Movement] Blue: 1109 NE -> 1011 N, Jump (8 MP, 3 hexes, 3 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red -> Blue: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 32 = max 30 + sink 14 - current 0 - movement 2 - other 10; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 9, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 47 = max 30 + sink 20 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1); firing nothing (weapon heat 0 of budget 32 = max 30 + sink 14 - current 0 - movement 2 - other 10; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 9, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1); firing nothing (weapon heat 0 of budget 47 = max 30 + sink 20 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 3 + weapons 0 + engine 0 - sinks 20 -> 0
   -- end of turn 10: Red @ 0216 SE: HP 123, pilot hits 0, engine 2, gyro 0, heat 0
@@ -223,10 +223,10 @@
   [Movement] Red: 0216 SE -> 0216 NE, Run (14 MP, 7 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
   [Movement select] Blue: score 1286.006 = dealt 0.29 x0.95 + (HP 198.0 - received 0.00 x1.04 - PSR 0.00) / enemy future 1.07 x my future 6.96 [enemy held at 0216; 422 spots with LOS]
   [Movement] Blue: 1011 N -> 0211 SW, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red -> Blue: range 5, base TN 11 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 1 + heat 0); firing nothing (weapon heat 0 of budget 32 = max 30 + sink 14 - current 0 - movement 2 - other 10; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 5, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.28)
-    ISERMediumLaser: needs 12 (range mod +2), rolled 10 -> miss
-    ISERMediumLaser: needs 12 (range mod +2), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 5, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 1); firing nothing (weapon heat 0 of budget 32 = max 30 + sink 14 - current 0 - movement 2 - other 10; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 5, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.28)
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 10 -> miss
+    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 6 -> miss
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
   -- end of turn 11: Red @ 0216 NE: HP 123, pilot hits 0, engine 2, gyro 0, heat 0
@@ -240,9 +240,9 @@
   [Movement] Blue: 0211 SW -> 1016 SE, Run (12 MP, 9 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 2, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    ISERMediumLaser: needs 9 (range mod +0), rolled 3 -> miss
-    ISERMediumLaser: needs 9 (range mod +0), rolled 7 -> miss
+  [Ranged] Blue -> Red: range 2, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 3 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 7 -> miss
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
   -- end of turn 12: Red @ 0915 NW: HP 123, pilot hits 0, engine 2, gyro 0, heat 0
@@ -255,10 +255,10 @@
     Red: Supercharger (turn 1 in a row) needs 3, rolled 5 - works.
   [Movement select] Red: score 26.717 = dealt 2.62 x1.22 + (HP 142.0 - received 3.63 x0.95 - PSR 0.00) / enemy future 5.89 x my future 1.00 [enemy held at 1510; 202 spots with LOS]
   [Movement] Red: 0915 NW -> 1511 NE, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Ranged] Blue -> Red: range 1, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 1, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 32 = max 30 + sink 14 - current 0 - movement 2 - other 10; expected dmg 1.67)
-    ISERMediumLaser: needs 10 (range mod +0), rolled 11 -> HIT
-    ISERMediumLaser: needs 10 (range mod +0), rolled 6 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 32 = max 30 + sink 14 - current 0 - movement 2 - other 10; expected dmg 1.67)
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 11 -> HIT
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 6 -> miss
   [Resolve] Red -> Blue: ISERMediumLaser
     ISERMediumLaser hit for 5:
       Hit location roll 6 (rear table): Right Torso.
@@ -268,8 +268,8 @@
     No critical hit.
   [Physical] Blue twists its torso 1 hexside right to reach Red.
   [Physical] Blue activates its ISMediumVibroblade: +5 heat (p.196).
-  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 9 (piloting 5 + base 6 + attack -2), rolled 8 -> miss (10 dmg, left side)
-  [Physical] Red -> Blue: punch (Right Arm) needs 10 (piloting 5 + base 6 + attack -1), rolled 5 -> miss (4 dmg, rear side)
+  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 4 + O ISMediumVibroblade (Right Arm) activated: its own modifier -2), rolled 8 -> miss (10 dmg, left side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 10 (G piloting skill 5 + A you ran 2 + T target's movement 4 + O punch (Right Arm): its own modifier -1), rolled 5 -> miss (4 dmg, rear side)
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 10 - sinks 14 -> 8
   [Heat] Red: heat 8 -> next turn -1 Walking MP, +1 to ranged attacks.
   [Heat] Blue: 0 + movement 2 + weapons 5 + engine 0 - sinks 20 -> 0
@@ -284,13 +284,13 @@
   [Movement] Blue: 1510 N -> 1008 SW, Walk (7 MP, 5 hexes, 1 heat; budget walk 8 / run 12 / jump 8)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 5.83)
-    ISERMediumLaser: needs 7 (range mod +0), rolled 6 -> miss
-    ISERMediumLaser: needs 7 (range mod +0), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 5.83)
+    ISERMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 1), rolled 6 -> miss
+    ISERMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 1), rolled 5 -> miss
   [Physical] Red twists its torso 1 hexside right to reach Blue.
-  [Physical] Red -> Blue: punch (Right Arm) needs 7 (piloting 5 + base 3 + attack -1), rolled 10 -> HIT (4 dmg, left side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 7 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O punch (Right Arm): its own modifier -1), rolled 10 -> HIT (4 dmg, left side)
   [Physical] Blue activates its ISMediumVibroblade: +5 heat (p.196).
-  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 6 (piloting 5 + base 3 + attack -2), rolled 9 -> HIT (10 dmg, rear side)
+  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 6 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O woods in the target's hex 1 + O ISMediumVibroblade (Right Arm) activated: its own modifier -2), rolled 9 -> HIT (10 dmg, rear side)
     punch (Right Arm) hits Blue's Left Torso for 4.
 4 damage (PHYSICAL) incoming to Left Torso (armor).
   [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (10 -> 6 remaining).
@@ -310,10 +310,10 @@
   [Movement] Red: 1109 SE -> 1516 NW, Run (12 MP, 9 hexes, 2 heat; budget walk 6 / run 12 / jump 0)
   [Movement select] Blue: score 686.039 = dealt 0.90 x1.00 + (HP 186.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.58 x my future 5.81 [enemy held at 1516; 180 spots with LOS]
   [Movement] Blue: 1008 SW -> 1314 SE, Jump (8 MP, 7 hexes, 7 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red -> Blue: range 3, base TN 13 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 3 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 30 + sink 14 - current 5 - movement 2 - other 10; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 3, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 1 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 43 = max 30 + sink 20 - current 0 - movement 7 - other 0; expected dmg 0.83)
-    ISERMediumLaser: needs 11 (range mod +0), rolled 7 -> miss
-    ISERMediumLaser: needs 11 (range mod +0), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 3, base TN 13 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 1 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 27 = max 30 + sink 14 - current 5 - movement 2 - other 10; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 3, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 43 = max 30 + sink 20 - current 0 - movement 7 - other 0; expected dmg 0.83)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1), rolled 7 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1), rolled 6 -> miss
   [Heat] Red: 5 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 3
   [Heat] Blue: 0 + movement 7 + weapons 10 + engine 0 - sinks 20 -> 0
   -- end of turn 15: Red @ 1516 NW: HP 113, pilot hits 0, engine 2, gyro 0, heat 3
@@ -327,13 +327,13 @@
   [Movement] Blue: 1314 SE -> 1408 NE, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    ISERMediumLaser: needs 9 (range mod +0), rolled 6 -> miss
-    ISERMediumLaser: needs 9 (range mod +0), rolled 7 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 6 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 7 -> miss
   [Physical] Red twists its torso 1 hexside right to reach Blue.
-  [Physical] Red -> Blue: punch (Right Arm) needs 9 (piloting 5 + base 5 + attack -1), rolled 2 -> miss (4 dmg, right side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O punch (Right Arm): its own modifier -1), rolled 2 -> miss (4 dmg, right side)
   [Physical] Blue activates its ISMediumVibroblade: +5 heat (p.196).
-  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 8 (piloting 5 + base 5 + attack -2), rolled 3 -> miss (10 dmg, rear side)
+  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 8 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O ISMediumVibroblade (Right Arm) activated: its own modifier -2), rolled 3 -> miss (10 dmg, rear side)
   [Heat] Red: 3 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 1
   [Heat] Blue: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
   -- end of turn 16: Red @ 1409 S: HP 113, pilot hits 0, engine 2, gyro 0, heat 1

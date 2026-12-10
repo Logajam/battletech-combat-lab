@@ -15,18 +15,18 @@
   [Movement] Blue: 0105 SE -> 0607 SE, Walk (5 MP, 5 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red: score 591.717 = dealt 7.31 x1.01 + (HP 416.0 - received 9.90 x1.01 - PSR 0.00) / enemy future 7.58 x my future 10.90 [enemy held at 0607; 63 spots with LOS]
   [Movement] Red: 1609 SW -> 0913 SW, Run (7 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Blue -> Red: range 7, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 9.90)
-    CLERMediumLaser: needs 10 (range mod +2), rolled 10 -> HIT
-    CLERMediumLaser: needs 10 (range mod +2), rolled 10 -> HIT
-    CLERMediumLaser: needs 10 (range mod +2), rolled 6 -> miss
-    CLHAG20: needs 8 (range mod +0), rolled 3 -> miss [HAG/20 Ammo: 5 shots left]
+  [Ranged] Blue -> Red: range 7, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 9.90)
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 10 -> HIT
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 10 -> HIT
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 6 -> miss
+    CLHAG20: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3), rolled 3 -> miss [HAG/20 Ammo: 5 shots left]
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 7, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 7.31)
+  [Ranged] Red -> Blue: range 7, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 7.31)
     [Red fire control] ISMML7: MML LRM rounds
-    ISMML7: needs 8 (range mod +0), rolled 7 -> miss [ISMML7 LRM Ammo: 16 shots left]
-    ISMML7: needs 8 (range mod +0), rolled 6 -> miss [ISMML7 LRM Ammo: 15 shots left]
-    ISMML7: needs 8 (range mod +0), rolled 7 -> miss [ISMML7 LRM Ammo: 14 shots left]
-    ISMML7: needs 8 (range mod +0), rolled 7 -> miss [ISMML7 LRM Ammo: 13 shots left]
+    ISMML7: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 7 -> miss [ISMML7 LRM Ammo: 16 shots left]
+    ISMML7: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 6 -> miss [ISMML7 LRM Ammo: 15 shots left]
+    ISMML7: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 7 -> miss [ISMML7 LRM Ammo: 14 shots left]
+    ISMML7: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 7 -> miss [ISMML7 LRM Ammo: 13 shots left]
   [Resolve] Blue -> Red: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 12 (right table): Head.
@@ -51,8 +51,8 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement] Blue: 0607 SE -> 0503 S, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red: score 356.484 = dealt 0.00 x1.00 + (HP 402.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 9.22 x my future 8.18 [enemy held at 0503; 85 spots with LOS]
   [Movement] Red: 0913 SW -> 1115 SW, Run (8 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Blue -> Red: range 15, base TN 11 (gunnery 4 + AMM 3 [Jump] + TMM 1 + LOS 3 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 4 + sink 28 - current 0 - movement 5 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 15, base TN 13 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 4 + heat 0); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 15, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 27 = max 4 + sink 28 - current 0 - movement 5 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 15, base TN 13 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Ranged] Red picks up a tree club in 1115 instead of firing (p.79).
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 5 + weapons 0 + engine 0 - sinks 28 -> 0
@@ -65,8 +65,8 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement] Blue: 0503 S -> 0503 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red: score 356.227 = dealt 0.00 x1.00 + (HP 402.0 - received 0.28 x1.02 - PSR 0.00) / enemy future 7.38 x my future 6.54 [enemy held at 0503; 129 spots with LOS]
   [Movement] Red: 1115 SW -> 1217 SE, Run (7 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Blue -> Red: range 18, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 2 + heat 0); firing ['CLHAG20'] (weapon heat 4 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 0.28)
-    CLHAG20: needs 12 (range mod +4), rolled 11 -> miss [HAG/20 Ammo: 4 shots left]
+  [Ranged] Blue -> Red: range 18, base TN 8 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2); firing ['CLHAG20'] (weapon heat 4 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 0.28)
+    CLHAG20: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R long range 4), rolled 11 -> miss [HAG/20 Ammo: 4 shots left]
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 4 + engine 0 - sinks 28 -> 0
@@ -80,14 +80,14 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement select] Red: score 359.200 = dealt 4.88 x1.20 + (HP 402.0 - received 3.53 x1.00 - PSR 0.00) / enemy future 6.15 x my future 5.45 [enemy held at 0602; 41 spots with LOS]
   [Movement] Red: 1217 SE -> 1014 N, Run (8 MP, 4 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 14, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 1 + heat 0); firing ['CLHAG20'] (weapon heat 4 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 3.53)
-    CLHAG20: needs 9 (range mod +2), rolled 5 -> miss [HAG/20 Ammo: 3 shots left]
-  [Ranged] Red -> Blue: range 14, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 4.88)
+  [Ranged] Blue -> Red: range 14, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1); firing ['CLHAG20'] (weapon heat 4 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 3.53)
+    CLHAG20: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R medium range 2), rolled 5 -> miss [HAG/20 Ammo: 3 shots left]
+  [Ranged] Red -> Blue: range 14, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 4.88)
     [Red fire control] ISMML7: MML LRM rounds
-    ISMML7: needs 9 (range mod +2), rolled 3 -> miss [ISMML7 LRM Ammo: 12 shots left]
-    ISMML7: needs 9 (range mod +2), rolled 7 -> miss [ISMML7 LRM Ammo: 11 shots left]
-    ISMML7: needs 9 (range mod +2), rolled 5 -> miss [ISMML7 LRM Ammo: 10 shots left]
-    ISMML7: needs 9 (range mod +2), rolled 6 -> miss [ISMML7 LRM Ammo: 9 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R medium range 2), rolled 3 -> miss [ISMML7 LRM Ammo: 12 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R medium range 2), rolled 7 -> miss [ISMML7 LRM Ammo: 11 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R medium range 2), rolled 5 -> miss [ISMML7 LRM Ammo: 10 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R medium range 2), rolled 6 -> miss [ISMML7 LRM Ammo: 9 shots left]
   [Heat] Red: 0 + movement 2 + weapons 16 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 4 + engine 0 - sinks 28 -> 0
   -- end of turn 4: Red @ 1014 N: HP 298, pilot hits 1, engine 0, gyro 0, heat 0
@@ -99,14 +99,14 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement] Red: 1014 N -> 1216 N, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
   [Movement select] Blue: score 369.190 = dealt 2.12 x1.00 + (HP 326.0 - received 0.49 x1.00 - PSR 0.00) / enemy future 4.67 x my future 5.27 [enemy held at 1216; 127 spots with LOS]
   [Movement] Blue: 0602 N -> 0603 S, Walk (5 MP, 1 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red -> Blue: range 16, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 3 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 0.49)
+  [Ranged] Red -> Blue: range 16, base TN 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 0.49)
     [Red fire control] ISMML7: MML LRM rounds
-    ISMML7: needs 12 (range mod +4), rolled 10 -> miss [ISMML7 LRM Ammo: 8 shots left]
-    ISMML7: needs 12 (range mod +4), rolled 7 -> miss [ISMML7 LRM Ammo: 7 shots left]
-    ISMML7: needs 12 (range mod +4), rolled 2 -> miss [ISMML7 LRM Ammo: 6 shots left]
-    ISMML7: needs 12 (range mod +4), rolled 6 -> miss [ISMML7 LRM Ammo: 5 shots left]
-  [Ranged] Blue -> Red: range 16, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 0); firing ['CLHAG20'] (weapon heat 4 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 2.12)
-    CLHAG20: needs 10 (range mod +2), rolled 12 -> HIT [HAG/20 Ammo: 2 shots left]
+    ISMML7: needs 12 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 10 -> miss [ISMML7 LRM Ammo: 8 shots left]
+    ISMML7: needs 12 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 7 -> miss [ISMML7 LRM Ammo: 7 shots left]
+    ISMML7: needs 12 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 2 -> miss [ISMML7 LRM Ammo: 6 shots left]
+    ISMML7: needs 12 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 6 -> miss [ISMML7 LRM Ammo: 5 shots left]
+  [Ranged] Blue -> Red: range 16, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2); firing ['CLHAG20'] (weapon heat 4 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 2.12)
+    CLHAG20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 12 -> HIT [HAG/20 Ammo: 2 shots left]
   [Resolve] Blue -> Red: CLHAG20
     CLHAG20 hit: cluster roll 8 on the 20-column table -> 12 connect (12 dmg).
       Group 1/3: Hit location roll 4 (front table): Right Arm.
@@ -142,13 +142,13 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement] Blue: 1201 NE -> 0704 NW, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red: score 262.423 = dealt 1.46 x1.01 + (HP 390.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 5.43 x my future 3.63 [enemy held at 0704; 55 spots with LOS]
   [Movement] Red: 1415 SE -> 1015 NW, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Blue -> Red: range 13, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 2 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 27 = max 4 + sink 28 - current 0 - movement 5 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 13, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.46)
+  [Ranged] Blue -> Red: range 13, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing nothing (weapon heat 0 of budget 27 = max 4 + sink 28 - current 0 - movement 5 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 13, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.46)
     [Red fire control] ISMML7: MML LRM rounds
-    ISMML7: needs 11 (range mod +2), rolled 2 -> miss [ISMML7 LRM Ammo: 4 shots left]
-    ISMML7: needs 11 (range mod +2), rolled 6 -> miss [ISMML7 LRM Ammo: 3 shots left]
-    ISMML7: needs 11 (range mod +2), rolled 6 -> miss [ISMML7 LRM Ammo: 2 shots left]
-    ISMML7: needs 11 (range mod +2), rolled 8 -> miss [ISMML7 LRM Ammo: 1 shots left]
+    ISMML7: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 2 -> miss [ISMML7 LRM Ammo: 4 shots left]
+    ISMML7: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 6 -> miss [ISMML7 LRM Ammo: 3 shots left]
+    ISMML7: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 6 -> miss [ISMML7 LRM Ammo: 2 shots left]
+    ISMML7: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 8 -> miss [ISMML7 LRM Ammo: 1 shots left]
   [Heat] Red: 0 + movement 2 + weapons 16 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 5 + weapons 0 + engine 0 - sinks 28 -> 0
   -- end of turn 7: Red @ 1015 NW: HP 286, pilot hits 1, engine 0, gyro 0, heat 0
@@ -160,17 +160,17 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement] Blue: 0704 NW -> 0407 S, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red: score 260.728 = dealt 0.49 x1.01 + (HP 390.0 - received 1.06 x1.00 - PSR 0.00) / enemy future 4.89 x my future 3.27 [enemy held at 0407; 99 spots with LOS]
   [Movement] Red: 1015 NW -> 1015 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Blue -> Red: range 11, base TN 9 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 2 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 27 = max 4 + sink 28 - current 0 - movement 5 - other 0; expected dmg 1.06)
-    CLERMediumLaser: needs 13 (range mod +4), rolled 3 -> miss
-    CLERMediumLaser: needs 13 (range mod +4), rolled 3 -> miss
-    CLERMediumLaser: needs 13 (range mod +4), rolled 7 -> miss
-    CLHAG20: needs 11 (range mod +2), rolled 8 -> miss [HAG/20 Ammo: 1 shots left]
-  [Ranged] Red -> Blue: range 11, base TN 10 (gunnery 4 + AMM 0 [Stand Still] + TMM 3 + LOS 3 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; expected dmg 0.49)
+  [Ranged] Blue -> Red: range 11, base TN 9 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 27 = max 4 + sink 28 - current 0 - movement 5 - other 0; expected dmg 1.06)
+    CLERMediumLaser: needs 13 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2 + R long range 4), rolled 3 -> miss
+    CLERMediumLaser: needs 13 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2 + R long range 4), rolled 3 -> miss
+    CLERMediumLaser: needs 13 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2 + R long range 4), rolled 7 -> miss
+    CLHAG20: needs 11 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2 + R medium range 2), rolled 8 -> miss [HAG/20 Ammo: 1 shots left]
+  [Ranged] Red -> Blue: range 11, base TN 10 (G gunnery skill 4 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 24 = max 4 + sink 20 - current 0 - movement 0 - other 0; expected dmg 0.49)
     [Red fire control] ISMML7: MML LRM rounds
-    ISMML7: needs 12 (range mod +2), rolled 8 -> miss [ISMML7 LRM Ammo: 0 shots left]
-    ISMML7: needs 12 (range mod +2), rolled 11 -> miss [ISMML7 LRM Ammo: 16 shots left]
-    ISMML7: needs 12 (range mod +2), rolled 8 -> miss [ISMML7 LRM Ammo: 15 shots left]
-    ISMML7: needs 12 (range mod +2), rolled 7 -> miss [ISMML7 LRM Ammo: 14 shots left]
+    ISMML7: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 8 -> miss [ISMML7 LRM Ammo: 0 shots left]
+    ISMML7: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 11 -> miss [ISMML7 LRM Ammo: 16 shots left]
+    ISMML7: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 8 -> miss [ISMML7 LRM Ammo: 15 shots left]
+    ISMML7: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 7 -> miss [ISMML7 LRM Ammo: 14 shots left]
   [Heat] Red: 0 + movement 0 + weapons 16 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 5 + weapons 19 + engine 0 - sinks 28 -> 0
   -- end of turn 8: Red @ 1015 NW: HP 286, pilot hits 1, engine 0, gyro 0, heat 0
@@ -183,18 +183,18 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement select] Red: score 261.809 = dealt 4.88 x1.01 + (HP 390.0 - received 6.04 x1.01 - PSR 0.00) / enemy future 4.44 x my future 2.97 [enemy held at 0308; 38 spots with LOS]
   [Movement] Red: 1015 NW -> 1008 N, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 7, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 1 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 6.02)
-    CLERMediumLaser: needs 11 (range mod +2), rolled 9 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 6 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 6 -> miss
-    CLHAG20: needs 9 (range mod +0), rolled 6 -> miss [HAG/20 Ammo: 0 shots left]
+  [Ranged] Blue -> Red: range 7, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 6.02)
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 9 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 6 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 6 -> miss
+    CLHAG20: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1), rolled 6 -> miss [HAG/20 Ammo: 0 shots left]
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 7, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 4.88)
+  [Ranged] Red -> Blue: range 7, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 4.88)
     [Red fire control] ISMML7: MML LRM rounds
-    ISMML7: needs 9 (range mod +0), rolled 7 -> miss [ISMML7 LRM Ammo: 13 shots left]
-    ISMML7: needs 9 (range mod +0), rolled 7 -> miss [ISMML7 LRM Ammo: 12 shots left]
-    ISMML7: needs 9 (range mod +0), rolled 7 -> miss [ISMML7 LRM Ammo: 11 shots left]
-    ISMML7: needs 9 (range mod +0), rolled 4 -> miss [ISMML7 LRM Ammo: 10 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 7 -> miss [ISMML7 LRM Ammo: 13 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 7 -> miss [ISMML7 LRM Ammo: 12 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 7 -> miss [ISMML7 LRM Ammo: 11 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 4 -> miss [ISMML7 LRM Ammo: 10 shots left]
   [Heat] Red: 0 + movement 2 + weapons 16 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 19 + engine 0 - sinks 28 -> 0
   -- end of turn 9: Red @ 1008 N: HP 286, pilot hits 1, engine 0, gyro 0, heat 0
@@ -207,18 +207,18 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement select] Red: score 263.960 = dealt 9.75 x1.01 + (HP 390.0 - received 10.17 x1.01 - PSR 0.00) / enemy future 4.07 x my future 2.73 [enemy held at 0308; 71 spots with LOS]
   [Movement] Red: 1008 N -> 0305 NW, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 3, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 1 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 10.10)
-    CLERMediumLaser: needs 9 (range mod +0), rolled 6 -> miss
-    CLERMediumLaser: needs 9 (range mod +0), rolled 5 -> miss
-    CLERMediumLaser: needs 9 (range mod +0), rolled 8 -> miss
-    CLHAG20: needs 9 (range mod +0), rolled 5 -> miss [HAG/20 Ammo: 5 shots left]
+  [Ranged] Blue -> Red: range 3, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 31 = max 4 + sink 28 - current 0 - movement 1 - other 0; expected dmg 10.10)
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1), rolled 6 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1), rolled 5 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1), rolled 8 -> miss
+    CLHAG20: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1), rolled 5 -> miss [HAG/20 Ammo: 5 shots left]
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 3, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 9.75)
+  [Ranged] Red -> Blue: range 3, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 9.75)
     [Red fire control] ISMML7: MML SRM rounds
-    ISMML7: needs 9 (range mod +0), rolled 5 -> miss [ISMML7 SRM Ammo: 13 shots left]
-    ISMML7: needs 9 (range mod +0), rolled 8 -> miss [ISMML7 SRM Ammo: 12 shots left]
-    ISMML7: needs 9 (range mod +0), rolled 5 -> miss [ISMML7 SRM Ammo: 11 shots left]
-    ISMML7: needs 9 (range mod +0), rolled 6 -> miss [ISMML7 SRM Ammo: 10 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 5 -> miss [ISMML7 SRM Ammo: 13 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 8 -> miss [ISMML7 SRM Ammo: 12 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 5 -> miss [ISMML7 SRM Ammo: 11 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 6 -> miss [ISMML7 SRM Ammo: 10 shots left]
   [Heat] Red: 0 + movement 2 + weapons 16 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 19 + engine 0 - sinks 28 -> 0
   -- end of turn 10: Red @ 0305 NW: HP 286, pilot hits 1, engine 0, gyro 0, heat 0
@@ -231,18 +231,18 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement select] Blue: score 492.809 = dealt 9.94 x1.01 + (HP 326.0 - received 2.93 x1.01 - PSR 0.00) / enemy future 2.52 x my future 3.76 [enemy held at 0401; 127 spots with LOS]
   [Movement] Blue: 0308 SE -> 0308 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 7, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 4 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.93)
+  [Ranged] Red -> Blue: range 7, base TN 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.93)
     [Red fire control] ISMML7: MML LRM rounds
-    ISMML7: needs 10 (range mod +0), rolled 6 -> miss [ISMML7 LRM Ammo: 9 shots left]
-    ISMML7: needs 10 (range mod +0), rolled 9 -> miss [ISMML7 LRM Ammo: 8 shots left]
-    ISMML7: needs 10 (range mod +0), rolled 7 -> miss [ISMML7 LRM Ammo: 7 shots left]
-    ISMML7: needs 10 (range mod +0), rolled 7 -> miss [ISMML7 LRM Ammo: 6 shots left]
+    ISMML7: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 2), rolled 6 -> miss [ISMML7 LRM Ammo: 9 shots left]
+    ISMML7: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 2), rolled 9 -> miss [ISMML7 LRM Ammo: 8 shots left]
+    ISMML7: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 2), rolled 7 -> miss [ISMML7 LRM Ammo: 7 shots left]
+    ISMML7: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 2), rolled 7 -> miss [ISMML7 LRM Ammo: 6 shots left]
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 7, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 2 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 9.90)
-    CLERMediumLaser: needs 10 (range mod +2), rolled 4 -> miss
-    CLERMediumLaser: needs 10 (range mod +2), rolled 9 -> miss
-    CLERMediumLaser: needs 10 (range mod +2), rolled 7 -> miss
-    CLHAG20: needs 8 (range mod +0), rolled 4 -> miss [HAG/20 Ammo: 4 shots left]
+  [Ranged] Blue -> Red: range 7, base TN 8 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 9.90)
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 4 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 9 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
+    CLHAG20: needs 8 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2), rolled 4 -> miss [HAG/20 Ammo: 4 shots left]
   [Heat] Red: 0 + movement 2 + weapons 16 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 19 + engine 0 - sinks 28 -> 0
   -- end of turn 11: Red @ 0401 SE: HP 286, pilot hits 1, engine 0, gyro 0, heat 0
@@ -254,17 +254,17 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement] Red: 0401 SE -> 0603 S, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 0)
   [Movement select] Blue: score 487.913 = dealt 15.25 x1.00 + (HP 326.0 - received 9.75 x1.00 - PSR 0.00) / enemy future 2.34 x my future 3.49 [enemy held at 0603; 164 spots with LOS]
   [Movement] Blue: 0308 SE -> 0607 N, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red -> Blue: range 4, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 9.75)
+  [Ranged] Red -> Blue: range 4, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (weapon heat 16 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 9.75)
     [Red fire control] ISMML7: MML SRM rounds
-    ISMML7: needs 9 (range mod +2), rolled 6 -> miss [ISMML7 SRM Ammo: 9 shots left]
-    ISMML7: needs 9 (range mod +2), rolled 6 -> miss [ISMML7 SRM Ammo: 8 shots left]
-    ISMML7: needs 9 (range mod +2), rolled 6 -> miss [ISMML7 SRM Ammo: 7 shots left]
-    ISMML7: needs 9 (range mod +2), rolled 4 -> miss [ISMML7 SRM Ammo: 6 shots left]
-  [Ranged] Blue -> Red: range 4, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 1 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 15.15)
-    CLERMediumLaser: needs 8 (range mod +0), rolled 2 -> miss
-    CLERMediumLaser: needs 8 (range mod +0), rolled 7 -> miss
-    CLERMediumLaser: needs 8 (range mod +0), rolled 7 -> miss
-    CLHAG20: needs 8 (range mod +0), rolled 8 -> HIT [HAG/20 Ammo: 3 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R medium range 2), rolled 6 -> miss [ISMML7 SRM Ammo: 9 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R medium range 2), rolled 6 -> miss [ISMML7 SRM Ammo: 8 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R medium range 2), rolled 6 -> miss [ISMML7 SRM Ammo: 7 shots left]
+    ISMML7: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R medium range 2), rolled 4 -> miss [ISMML7 SRM Ammo: 6 shots left]
+  [Ranged] Blue -> Red: range 4, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 30 = max 4 + sink 28 - current 0 - movement 2 - other 0; expected dmg 15.15)
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 2 -> miss
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 7 -> miss
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 7 -> miss
+    CLHAG20: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 8 -> HIT [HAG/20 Ammo: 3 shots left]
   [Resolve] Blue -> Red: CLHAG20
     CLHAG20 hit: cluster roll 2 +2 on the 20-column table -> 9 connect (9 dmg).
       Group 1/2: Hit location roll 10 (front table): Left Arm.
@@ -284,18 +284,18 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [Movement] Blue: 0607 N -> 1109 NW, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Red: score 221.168 = dealt 8.72 x1.00 + (HP 381.0 - received 5.02 x1.00 - PSR 0.00) / enemy future 3.86 x my future 2.18 [enemy held at 1109; 75 spots with LOS]
   [Movement] Red: 0603 S -> 1008 SE, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Blue -> Red: range 1, base TN 10 (gunnery 4 + AMM 3 [Jump] + TMM 3 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 27 = max 4 + sink 28 - current 0 - movement 5 - other 0; expected dmg 3.93)
-    CLERMediumLaser: needs 10 (range mod +0), rolled 8 -> miss
-    CLERMediumLaser: needs 10 (range mod +0), rolled 9 -> miss
-    CLERMediumLaser: needs 10 (range mod +0), rolled 3 -> miss
-    CLHAG20: needs 12 (range mod +2), rolled 9 -> miss [HAG/20 Ammo: 2 shots left]
-  [Ranged] Red -> Blue: range 1, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 1 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7', 'ISMGA'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 6.65)
+  [Ranged] Blue -> Red: range 1, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 27 = max 4 + sink 28 - current 0 - movement 5 - other 0; expected dmg 3.93)
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3), rolled 8 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3), rolled 9 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3), rolled 3 -> miss
+    CLHAG20: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + R inside the weapon's minimum range 2), rolled 9 -> miss [HAG/20 Ammo: 2 shots left]
+  [Ranged] Red -> Blue: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7', 'ISMGA'] (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 6.65)
     [Red fire control] ISMGA: array of 3; ISMML7: MML SRM rounds
-    ISMML7: needs 10 (range mod +0), rolled 6 -> miss [ISMML7 SRM Ammo: 5 shots left]
-    ISMML7: needs 10 (range mod +0), rolled 9 -> miss [ISMML7 SRM Ammo: 4 shots left]
-    ISMML7: needs 10 (range mod +0), rolled 5 -> miss [ISMML7 SRM Ammo: 3 shots left]
-    ISMML7: needs 10 (range mod +0), rolled 12 -> HIT [ISMML7 SRM Ammo: 2 shots left]
-    ISMGA x3: needs 10 (range mod +0), rolled 10 -> HIT [ISMG Ammo (100): 97 shots left]
+    ISMML7: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1), rolled 6 -> miss [ISMML7 SRM Ammo: 5 shots left]
+    ISMML7: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1), rolled 9 -> miss [ISMML7 SRM Ammo: 4 shots left]
+    ISMML7: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1), rolled 5 -> miss [ISMML7 SRM Ammo: 3 shots left]
+    ISMML7: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1), rolled 12 -> HIT [ISMML7 SRM Ammo: 2 shots left]
+    ISMGA x3: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1), rolled 10 -> HIT [ISMG Ammo (100): 97 shots left]
   [Resolve] Red -> Blue: ISMML7
     ISMML7 hit: cluster roll 4 (MML SRM rounds) on the 7-column table -> 3 connect (6 dmg).
       Group 1/3: Hit location roll 6 (front table): Right Torso.
@@ -319,7 +319,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [STANDARD/BALLISTIC] 2 armor pts destroyed at armor (5 -> 3 remaining).
 Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 4.
   Pilot knocked unconscious.
-  [Physical] Red -> Blue: punch (Left Arm) needs 3 (piloting 5 + base -1 + attack -1), rolled 11 -> HIT (7 dmg, front side)
+  [Physical] Red -> Blue: punch (Left Arm) needs 3 (G piloting skill 5 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O punch (Left Arm): its own modifier -1), rolled 11 -> HIT (7 dmg, front side)
     punch (Left Arm) hits Blue's Center Torso for 7.
 7 damage (PHYSICAL) incoming to Center Torso (armor).
   [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (23 -> 16 remaining).
@@ -334,18 +334,18 @@ Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 4.
   [Movement select] Red: score 632.055 = dealt 55.12 x1.13 + (HP 381.0 - received 17.71 x1.00 - PSR 0.00) / enemy future 2.19 x my future 3.43 [enemy held at 1109; 152 spots with LOS]
   [Movement] Red: 1008 SE -> 1209 S, Run (8 MP, 4 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 17.50)
-    CLERMediumLaser: needs 5 (range mod +0), rolled 8 -> HIT
-    CLERMediumLaser: needs 5 (range mod +0), rolled 11 -> HIT
-    CLERMediumLaser: needs 5 (range mod +0), rolled 9 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 32 = max 4 + sink 28 - current 0 - movement 0 - other 0; expected dmg 17.50)
+    CLERMediumLaser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 8 -> HIT
+    CLERMediumLaser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 11 -> HIT
+    CLERMediumLaser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 9 -> HIT
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
   [Ranged] Red holds ['ISMGA'] back for the Physical phase (plans punch (Left Arm), punch (Right Arm), expected 13.61).
-  [Ranged] Red -> Blue: range 1, base TN 3 (gunnery 4 + AMM 2 [Run] + TMM -4 + LOS 1 + heat 0); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (aimed at Center Torso) (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 34.14)
+  [Ranged] Red -> Blue: range 1, base TN 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7'] (aimed at Center Torso) (weapon heat 16 of budget 22 = max 4 + sink 20 - current 0 - movement 2 - other 0; expected dmg 34.14)
     [Red fire control] ISMML7: MML SRM rounds
-    ISMML7: needs 3 (range mod +0), rolled 7 -> HIT [ISMML7 SRM Ammo: 1 shots left]
-    ISMML7: needs 3 (range mod +0), rolled 7 -> HIT [ISMML7 SRM Ammo: 0 shots left]
-    ISMML7: needs 3 (range mod +0), rolled 7 -> HIT [ISMML7 SRM Ammo: 13 shots left]
-    ISMML7: needs 3 (range mod +0), rolled 6 -> HIT [ISMML7 SRM Ammo: 12 shots left]
+    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 7 -> HIT [ISMML7 SRM Ammo: 1 shots left]
+    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 7 -> HIT [ISMML7 SRM Ammo: 0 shots left]
+    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 7 -> HIT [ISMML7 SRM Ammo: 13 shots left]
+    ISMML7: needs 3 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1), rolled 6 -> HIT [ISMML7 SRM Ammo: 12 shots left]
   [Resolve] Blue -> Red: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 8 (right table): Center Torso.
@@ -429,9 +429,9 @@ FALL (auto-fail (all crew unconscious)): Black Hawk F takes 5 falling damage (1D
   [STANDARD/IMPACT] 5 armor pts destroyed at armor (14 -> 9 remaining).
   Seatbelt check: immobile - pilot takes 1 hit automatically (5/6).
 PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 6.
   Succeeded - remains standing.
-  [Physical] Red -> Blue: tree club needs 1 (piloting 5 + base -3 + attack -1), rolled 7 -> HIT (13 dmg, rear side)
+  [Physical] Red -> Blue: tree club needs 1 (G piloting skill 5 + A you ran 2 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2 + O tree club: its own modifier -1), rolled 7 -> HIT (13 dmg, rear side)
     tree club hits Blue's Right Torso for 13.
 13 damage (PHYSICAL) incoming to Right Torso (rear_armor).
   [STANDARD/PHYSICAL] 2 armor pts destroyed at rear_armor (2 -> 0 remaining). 11 damage applied to structure [STANDARD] (12 -> 1/12 remaining).
@@ -473,13 +473,13 @@ End Phase wake-up check (pilot, 5 pilot hits): needs 11. Rolled 9.
   [Movement select] Red: score 936.841 = dealt 57.20 x3.00 + (HP 360.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 3.29 x my future 7.00 [enemy held at 1109; 177 spots with LOS]
   [Movement] Red: 1209 S -> 1209 N, Walk (5 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
-  [Ranged] Red -> Blue: range 1, base TN 0 (gunnery 4 + AMM 1 [Walk] + TMM -4 + LOS 1 + heat 0 + prone target -2); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7', 'ISMGA'] (aimed at Center Torso) (weapon heat 16 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 39.89)
+  [Ranged] Red -> Blue: range 1, base TN 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2); firing ['ISMML7', 'ISMML7', 'ISMML7', 'ISMML7', 'ISMGA'] (aimed at Center Torso) (weapon heat 16 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 39.89)
     [Red fire control] ISMGA: array of 3; ISMML7: MML SRM rounds
-    ISMML7: needs 0 (range mod +0), rolled 7 -> HIT [ISMML7 SRM Ammo: 11 shots left]
-    ISMML7: needs 0 (range mod +0), rolled 8 -> HIT [ISMML7 SRM Ammo: 10 shots left]
-    ISMML7: needs 0 (range mod +0), rolled 11 -> HIT [ISMML7 SRM Ammo: 9 shots left]
-    ISMML7: needs 0 (range mod +0), rolled 5 -> HIT [ISMML7 SRM Ammo: 8 shots left]
-    ISMGA x3: needs 0 (range mod +0), rolled 2 -> HIT [ISMG Ammo (100): 94 shots left]
+    ISMML7: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 7 -> HIT [ISMML7 SRM Ammo: 11 shots left]
+    ISMML7: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 8 -> HIT [ISMML7 SRM Ammo: 10 shots left]
+    ISMML7: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 11 -> HIT [ISMML7 SRM Ammo: 9 shots left]
+    ISMML7: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 5 -> HIT [ISMML7 SRM Ammo: 8 shots left]
+    ISMGA x3: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2), rolled 2 -> HIT [ISMG Ammo (100): 94 shots left]
   [Resolve] Red -> Blue: ISMML7
     ISMML7 hit: cluster roll 7 (MML SRM rounds) on the 7-column table -> 4 connect (8 dmg).
       Group 1/4: Hit location roll 6 (rear table): Right Torso.

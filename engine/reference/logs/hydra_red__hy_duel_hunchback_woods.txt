@@ -15,14 +15,14 @@
   [Movement] Blue: 0105 SE -> 0607 SE, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Red: Hydra: rate 0.886 = (team 12.6 + gain 0.87 on Blue) / (team 12.6 + cost 2.60 + risk 0.00) (1 of 1 enemies weighed, 167 spots)
   [Movement] Red: 1609 SW -> 1210 NW, Run (6 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 6, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 15 = max 4 + sink 13 - current 0 - movement 2 - other 0; expected dmg 2.50)
-    Autocannon/20: needs 11 (range mod +2), rolled 10 -> miss [IS Ammo AC/20: 4 shots left]
-    Medium Laser: needs 11 (range mod +2), rolled 10 -> miss
-    Medium Laser: needs 11 (range mod +2), rolled 6 -> miss
-  [Ranged] Red -> Blue: range 6, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 2 + heat 0); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 15 = max 4 + sink 13 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    Autocannon/20: needs 12 (range mod +2), rolled 3 -> miss [IS Ammo AC/20: 4 shots left]
-    Medium Laser: needs 12 (range mod +2), rolled 7 -> miss
-    Medium Laser: needs 12 (range mod +2), rolled 6 -> miss
+  [Ranged] Blue -> Red: range 6, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 15 = max 4 + sink 13 - current 0 - movement 2 - other 0; expected dmg 2.50)
+    Autocannon/20: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 10 -> miss [IS Ammo AC/20: 4 shots left]
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 10 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 6, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 15 = max 4 + sink 13 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    Autocannon/20: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 3 -> miss [IS Ammo AC/20: 4 shots left]
+    Medium Laser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
+    Medium Laser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 6 -> miss
   [Heat] Red: 0 + movement 2 + weapons 13 + engine 0 - sinks 13 -> 2
   [Heat] Blue: 0 + movement 2 + weapons 13 + engine 0 - sinks 13 -> 2
   -- end of turn 1: Red @ 1210 NW: HP 243, pilot hits 0, engine 0, gyro 0, heat 2
@@ -35,14 +35,14 @@
   [Movement select] Red: Hydra: rate 1.211 = (team 12.6 + gain 13.16 on Blue) / (team 12.6 + cost 8.67 + risk 0.00) (1 of 1 enemies weighed, 190 spots)
   [Movement] Red: 1210 NW -> 0909 N, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 2, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 13 = max 4 + sink 13 - current 2 - movement 2 - other 0; expected dmg 8.33)
-    Autocannon/20: needs 9 (range mod +0), rolled 8 -> miss [IS Ammo AC/20: 3 shots left]
-    Medium Laser: needs 9 (range mod +0), rolled 6 -> miss
-    Medium Laser: needs 9 (range mod +0), rolled 4 -> miss
-  [Ranged] Red -> Blue: range 2, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 1 + heat 0); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 13 = max 4 + sink 13 - current 2 - movement 2 - other 0; expected dmg 12.50)
-    Autocannon/20: needs 8 (range mod +0), rolled 11 -> HIT [IS Ammo AC/20: 3 shots left]
-    Medium Laser: needs 8 (range mod +0), rolled 9 -> HIT
-    Medium Laser: needs 8 (range mod +0), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 2, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 13 = max 4 + sink 13 - current 2 - movement 2 - other 0; expected dmg 8.33)
+    Autocannon/20: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 8 -> miss [IS Ammo AC/20: 3 shots left]
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 6 -> miss
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 2, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 13 = max 4 + sink 13 - current 2 - movement 2 - other 0; expected dmg 12.50)
+    Autocannon/20: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 11 -> HIT [IS Ammo AC/20: 3 shots left]
+    Medium Laser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 9 -> HIT
+    Medium Laser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 5 -> miss
   [Resolve] Red -> Blue: Autocannon/20
     Autocannon/20 hit for 20:
       Hit location roll 8 (right table): Center Torso.
@@ -54,7 +54,7 @@
 5 damage (ENERGY) incoming to Left Arm (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (16 -> 11 remaining).
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 2 + movement 2 + weapons 13 + engine 0 - sinks 13 -> 4
   [Heat] Blue: 2 + movement 2 + weapons 13 + engine 0 - sinks 13 -> 4
@@ -67,15 +67,15 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
   [Movement] Blue: 0907 NE -> 0907 SE, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Red: Hydra: rate 1.832 = (team 13.3 + gain 30.36 on Blue) / (team 9.8 + cost 14.05 + risk 0.00) (1 of 1 enemies weighed, 88 spots)
   [Movement] Red: 0909 N -> 0909 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 2, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 2 + heat 0); firing ['Small Laser', 'Autocannon/20', 'Medium Laser'] (weapon heat 11 of budget 12 = max 4 + sink 13 - current 4 - movement 1 - other 0; expected dmg 15.42)
+  [Ranged] Blue -> Red: range 2, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2); firing ['Small Laser', 'Autocannon/20', 'Medium Laser'] (weapon heat 11 of budget 12 = max 4 + sink 13 - current 4 - movement 1 - other 0; expected dmg 15.42)
   [Ranged] Blue fires in order: ['Autocannon/20', 'Medium Laser', 'Small Laser'].
-    Autocannon/20: needs 7 (range mod +0), rolled 8 -> HIT [IS Ammo AC/20: 2 shots left]
-    Medium Laser: needs 7 (range mod +0), rolled 4 -> miss
-    Small Laser: needs 9 (range mod +2), rolled 5 -> miss
-  [Ranged] Red -> Blue: range 2, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 1 + heat 0); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 13 = max 4 + sink 13 - current 4 - movement 0 - other 0; expected dmg 25.00)
-    Autocannon/20: needs 5 (range mod +0), rolled 8 -> HIT [IS Ammo AC/20: 2 shots left]
-    Medium Laser: needs 5 (range mod +0), rolled 5 -> HIT
-    Medium Laser: needs 5 (range mod +0), rolled 5 -> HIT
+    Autocannon/20: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 8 -> HIT [IS Ammo AC/20: 2 shots left]
+    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 4 -> miss
+    Small Laser: needs 9 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss
+  [Ranged] Red -> Blue: range 2, base TN 5 (G gunnery skill 4 + O woods in the target's hex 1); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 13 = max 4 + sink 13 - current 4 - movement 0 - other 0; expected dmg 25.00)
+    Autocannon/20: needs 5 (G gunnery skill 4 + O woods in the target's hex 1), rolled 8 -> HIT [IS Ammo AC/20: 2 shots left]
+    Medium Laser: needs 5 (G gunnery skill 4 + O woods in the target's hex 1), rolled 5 -> HIT
+    Medium Laser: needs 5 (G gunnery skill 4 + O woods in the target's hex 1), rolled 5 -> HIT
   [Resolve] Blue -> Red: Autocannon/20
     Autocannon/20 hit for 20:
       Hit location roll 9 (front table): Left Leg.
@@ -99,10 +99,10 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 11.
   Check for possible critical. Roll a 4.
     No critical hit.
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 9.
   Succeeded - remains standing.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 12.
   Succeeded - remains standing.
   [Heat] Red: 4 + movement 0 + weapons 13 + engine 0 - sinks 13 -> 4
   [Heat] Blue: 4 + movement 1 + weapons 11 + engine 0 - sinks 13 -> 3
@@ -115,16 +115,16 @@ Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
   [Movement] Red: 0909 N -> 0909 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: score 168.485 = dealt 25.68 x1.00 + (HP 266.0 - received 31.81 x1.13 - PSR 0.00) / enemy future 21.99 x my future 13.65 [enemy held at 0909; 74 spots with LOS]
   [Movement] Blue: 0907 SE -> 0907 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 2, base TN 5 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 1 + heat 0); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 13 = max 4 + sink 13 - current 4 - movement 0 - other 0; expected dmg 25.00)
-    Autocannon/20: needs 5 (range mod +0), rolled 8 -> HIT [IS Ammo AC/20: 1 shots left]
-    Medium Laser: needs 5 (range mod +0), rolled 12 -> HIT
-    Medium Laser: needs 5 (range mod +0), rolled 6 -> HIT
-  [Ranged] Blue -> Red: range 2, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 2 + heat 0); firing ['Small Laser', 'Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 14 of budget 14 = max 4 + sink 13 - current 3 - movement 0 - other 0; expected dmg 22.92)
+  [Ranged] Red -> Blue: range 2, base TN 5 (G gunnery skill 4 + O woods in the target's hex 1); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 13 = max 4 + sink 13 - current 4 - movement 0 - other 0; expected dmg 25.00)
+    Autocannon/20: needs 5 (G gunnery skill 4 + O woods in the target's hex 1), rolled 8 -> HIT [IS Ammo AC/20: 1 shots left]
+    Medium Laser: needs 5 (G gunnery skill 4 + O woods in the target's hex 1), rolled 12 -> HIT
+    Medium Laser: needs 5 (G gunnery skill 4 + O woods in the target's hex 1), rolled 6 -> HIT
+  [Ranged] Blue -> Red: range 2, base TN 6 (G gunnery skill 4 + O woods in the target's hex 2); firing ['Small Laser', 'Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 14 of budget 14 = max 4 + sink 13 - current 3 - movement 0 - other 0; expected dmg 22.92)
   [Ranged] Blue fires in order: ['Autocannon/20', 'Medium Laser', 'Medium Laser', 'Small Laser'].
-    Autocannon/20: needs 6 (range mod +0), rolled 7 -> HIT [IS Ammo AC/20: 1 shots left]
-    Medium Laser: needs 6 (range mod +0), rolled 9 -> HIT
-    Medium Laser: needs 6 (range mod +0), rolled 8 -> HIT
-    Small Laser: needs 8 (range mod +2), rolled 7 -> miss
+    Autocannon/20: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 7 -> HIT [IS Ammo AC/20: 1 shots left]
+    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 9 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 8 -> HIT
+    Small Laser: needs 8 (G gunnery skill 4 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
   [Resolve] Red -> Blue: Autocannon/20
     Autocannon/20 hit for 20:
       Hit location roll 3 (right table): Right Leg.
@@ -167,7 +167,7 @@ Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 12.
   Check for possible critical. Roll a 3.
     No critical hit.
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 3.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 5 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
@@ -190,10 +190,10 @@ FALL (automatic fall): Hunchback HBK-4G takes 5 falling damage (1D6 5: front tab
 
 === TURN 5 ===
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 10).
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 7.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 7.
   Success - Hunchback HBK-4G is standing (remaining running MP 4).
   [Movement select] Red: Hydra: rate 2.565 = (team 18.8 + gain 34.67 on Blue) / (team 8.9 + cost 11.93 + risk 0.00) (1 of 1 enemies weighed, 46 spots)
-[Movement] Red: water PSR at 0908: needs 5 (Piloting 5 + +0). Rolled 10.
+[Movement] Red: water PSR at 0908: needs 5 (G piloting skill 5). Rolled 10.
   Succeeded - remains standing.
   [Movement] Red: 0909 N -> 0908 NW, Run (4 MP, 1 hexes, 2 heat; budget walk 4 / run 6 / jump 0; stood up with 4 MP left)
 No running MP available - cannot attempt to stand (minimum movement rule). Remains prone.
@@ -205,14 +205,14 @@ No running MP available - cannot attempt to stand (minimum movement rule). Remai
     Heat sink destroyed (Heat Sink) from Left Leg breach - heat dissipation reduced (now 11).
     A breached leg counts as destroyed (p.127).
   [Ranged] Red holds ['Medium Laser'] back for the Physical phase (plans punch (Left Arm), punch (Right Arm), expected 8.33).
-  [Ranged] Red -> Blue: range 1, base TN 5 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0 + prone target -2); firing ['Small Laser', 'Autocannon/20'] (weapon heat 8 of budget 11 = max 4 + sink 13 - current 4 - movement 2 - other 0; expected dmg 19.17)
+  [Ranged] Red -> Blue: range 1, base TN 5 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + O target is prone -2); firing ['Small Laser', 'Autocannon/20'] (weapon heat 8 of budget 11 = max 4 + sink 13 - current 4 - movement 2 - other 0; expected dmg 19.17)
   [Ranged] Red fires in order: ['Autocannon/20', 'Small Laser'].
-    Autocannon/20: needs 5 (range mod +0), rolled 6 -> HIT [IS Ammo AC/20: 0 shots left]
-    Small Laser: needs 5 (range mod +0), rolled 6 -> HIT
-  [Ranged] Blue -> Red: range 1, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 1 + heat 0 + prone +2); firing ['Small Laser', 'Autocannon/20'] (weapon heat 8 of budget 9 = max 4 + sink 11 - current 6 - movement 0 - other 0; expected dmg 13.42)
+    Autocannon/20: needs 5 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + O target is prone -2), rolled 6 -> HIT [IS Ammo AC/20: 0 shots left]
+    Small Laser: needs 5 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + O target is prone -2), rolled 6 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 7 (G gunnery skill 4 + O partial cover 1 + O firing while prone 2); firing ['Small Laser', 'Autocannon/20'] (weapon heat 8 of budget 9 = max 4 + sink 11 - current 6 - movement 0 - other 0; expected dmg 13.42)
   [Ranged] Blue fires in order: ['Autocannon/20', 'Small Laser'].
-    Autocannon/20: needs 7 (range mod +0), rolled 8 -> HIT [IS Ammo AC/20: 0 shots left]
-    Small Laser: needs 7 (range mod +0), rolled 3 -> miss
+    Autocannon/20: needs 7 (G gunnery skill 4 + O partial cover 1 + O firing while prone 2), rolled 8 -> HIT [IS Ammo AC/20: 0 shots left]
+    Small Laser: needs 7 (G gunnery skill 4 + O partial cover 1 + O firing while prone 2), rolled 3 -> miss
   [Resolve] Red -> Blue: Autocannon/20
     Autocannon/20 hit for 20:
       Hit location roll 7 (right table): Right Torso.
@@ -289,7 +289,7 @@ No running MP available - cannot attempt to stand (minimum movement rule). Remai
   Check for possible critical. Roll a 7.
     No critical hit.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 2 falling damage (halved: water, p.115) (1D6 5: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 5 -> Right Leg

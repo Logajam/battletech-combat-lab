@@ -194,6 +194,7 @@ fn enter_hex_inner(b: &mut Battle, u: UnitId, label: &str, jumped: bool, why: Op
 pub fn bog_down_roll(b: &mut Battle, u: UnitId, label: &str, what: &str) -> bool {
     let modifier = crate::piloting_rolls::preexisting_modifier(&b.units[u]) + crate::piloting_rolls::special_case_modifier(&b.units[u]) + psr_modifier(b, Some(label));
     let name = b.units[u].side_name.clone().unwrap_or_default();
+    crate::piloting_rolls::name_psr(b, u, &[("magma in the hex", psr_modifier(b, Some(label)))]);
     let ok = b.with_piloting(u, |b| crate::piloting_rolls::roll_psrs(b, 1, modifier, &format!("[Movement] {}: bog-down roll, {} at {}", name, what, label)));
     if ok {
         return false;
@@ -240,6 +241,7 @@ pub fn free_roll(b: &mut Battle, u: UnitId) {
     let what = if prone_stage { "free itself from the stuck prone position" } else { "break free" };
     let name = b.units[u].side_name.clone().unwrap_or_default();
     let hx = hex.clone().unwrap_or_default();
+    crate::piloting_rolls::name_psr(b, u, &[("magma in the hex", psr_modifier(b, hex.as_deref()))]);
     let ok = b.with_piloting(u, |b| crate::piloting_rolls::roll_psrs(b, 1, modifier, &format!("[Movement] {}: roll to {} at {}", name, what, hx)));
     if !ok {
         b.log(format!("    {} stays stuck at {} (TO:AR p.60; no fall).", name, hx));

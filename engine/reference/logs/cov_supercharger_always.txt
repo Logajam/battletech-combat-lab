@@ -13,16 +13,16 @@
   [Movement select] Red: score 231.822 = dealt 8.36 x1.01 + (HP 253.0 - received 2.62 x1.01 - PSR 0.00) / enemy future 6.29 x my future 5.61 [enemy held at 1214; 190 spots with LOS]
   [Movement] Red: 0505 S -> 0908 SE, Walk (6 MP, 5 hexes, 1 heat; budget walk 6 / run 12 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 8, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['Medium Laser', 'Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 28 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.56)
+  [Ranged] Blue -> Red: range 8, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['Medium Laser', 'Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 28 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.56)
   [Ranged] Blue fires in order: ['Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser'].
-    Blazer Cannon: needs 10 (range mod +2), rolled 7 -> miss
-    Medium Laser: needs 12 (range mod +4), rolled 3 -> miss
-    Medium Laser: needs 12 (range mod +4), rolled 10 -> miss
-    Medium Laser: needs 12 (range mod +4), rolled 10 -> miss
-    Medium Laser: needs 12 (range mod +4), rolled 6 -> miss
-  [Ranged] Red -> Blue: range 8, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 1 + heat 0); firing ['CLERLargeLaser', 'CLERLargeLaser'] (weapon heat 24 of budget 53 = max 30 + sink 24 - current 0 - movement 1 - other 0; expected dmg 8.33)
-    CLERLargeLaser: needs 8 (range mod +0, modifiers -1), rolled 3 -> miss
-    CLERLargeLaser: needs 8 (range mod +0, modifiers -1), rolled 7 -> miss
+    Blazer Cannon: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R medium range 2), rolled 7 -> miss
+    Medium Laser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R long range 4), rolled 3 -> miss
+    Medium Laser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R long range 4), rolled 10 -> miss
+    Medium Laser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R long range 4), rolled 10 -> miss
+    Medium Laser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R long range 4), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 8, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1); firing ['CLERLargeLaser', 'CLERLargeLaser'] (weapon heat 24 of budget 53 = max 30 + sink 24 - current 0 - movement 1 - other 0; expected dmg 8.33)
+    CLERLargeLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1 + O targeting computer -1), rolled 3 -> miss
+    CLERLargeLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 1 + O targeting computer -1), rolled 7 -> miss
   [Heat] Red: 0 + movement 1 + weapons 24 + engine 0 - sinks 24 -> 1
   [Heat] Blue: 0 + movement 2 + weapons 28 + engine 0 - sinks 20 -> 10
   [Heat] Blue: heat 10 -> next turn -2 Walking MP, +1 to ranged attacks.
@@ -37,16 +37,16 @@
     Blue: Supercharger (turn 2 in a row) needs 5, rolled 12 - works.
   [Movement select] Blue: score 199.141 = dealt 8.48 x1.01 + (HP 367.0 - received 14.48 x1.00 - PSR 0.00) / enemy future 8.00 x my future 4.32 [enemy held at 0707; 178 spots with LOS]
   [Movement] Blue: 1214 NE -> 1009 NW, Run (8 MP, 6 hexes, 2 heat; budget walk 4 / run 8 / jump 6)
-  [Ranged] Red -> Blue: range 4, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['CLERLargeLaser', 'CLERLargeLaser'] (weapon heat 24 of budget 52 = max 30 + sink 24 - current 1 - movement 1 - other 0; expected dmg 14.44)
-    CLERLargeLaser: needs 6 (range mod +0, modifiers -1), rolled 9 -> HIT
-    CLERLargeLaser: needs 6 (range mod +0, modifiers -1), rolled 8 -> HIT
-  [Ranged] Blue -> Red: range 4, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 1); firing ['Medium Laser', 'Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 28 of budget 38 = max 30 + sink 20 - current 10 - movement 2 - other 0; expected dmg 8.33)
+  [Ranged] Red -> Blue: range 4, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['CLERLargeLaser', 'CLERLargeLaser'] (weapon heat 24 of budget 52 = max 30 + sink 24 - current 1 - movement 1 - other 0; expected dmg 14.44)
+    CLERLargeLaser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O targeting computer -1), rolled 9 -> HIT
+    CLERLargeLaser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O targeting computer -1), rolled 8 -> HIT
+  [Ranged] Blue -> Red: range 4, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O your heat 1); firing ['Medium Laser', 'Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 28 of budget 38 = max 30 + sink 20 - current 10 - movement 2 - other 0; expected dmg 8.33)
   [Ranged] Blue fires in order: ['Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser'].
-    Blazer Cannon: needs 8 (range mod +0), rolled 6 -> miss
-    Medium Laser: needs 10 (range mod +2), rolled 4 -> miss
-    Medium Laser: needs 10 (range mod +2), rolled 11 -> HIT
-    Medium Laser: needs 10 (range mod +2), rolled 9 -> miss
-    Medium Laser: needs 10 (range mod +2), rolled 5 -> miss
+    Blazer Cannon: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O your heat 1), rolled 6 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O your heat 1 + R medium range 2), rolled 4 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O your heat 1 + R medium range 2), rolled 11 -> HIT
+    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O your heat 1 + R medium range 2), rolled 9 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O your heat 1 + R medium range 2), rolled 5 -> miss
   [Resolve] Red -> Blue: CLERLargeLaser
     CLERLargeLaser hit for 10:
       Hit location roll 8 (front table): Left Torso.
@@ -63,7 +63,7 @@
 5 damage (ENERGY) incoming to Right Leg (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (14 -> 9 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 1 + movement 1 + weapons 24 + engine 0 - sinks 24 -> 2
   [Heat] Blue: 10 + movement 2 + weapons 28 + engine 0 - sinks 20 -> 20
@@ -84,9 +84,9 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 10.
       Engine hit (1/3).
     Red: Supercharger in Left Torso destroyed (failed activation).
   [Ranged] Blue: shut down - no attacks.
-  [Ranged] Red -> Blue: range 1, base TN 2 (gunnery 4 + AMM 2 [Run] + TMM -4 + LOS 0 + heat 0); firing ['CLERLargeLaser', 'CLERLargeLaser'] (aimed at Center Torso) (weapon heat 24 of budget 45 = max 30 + sink 24 - current 2 - movement 2 - other 5; expected dmg 20.00)
-    CLERLargeLaser: needs 1 (range mod +0, modifiers -1) aimed at Center Torso, rolled 5 -> HIT
-    CLERLargeLaser: needs 1 (range mod +0, modifiers -1) aimed at Center Torso, rolled 5 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 2 (G gunnery skill 4 + A you ran 2 + T target's movement -4); firing ['CLERLargeLaser', 'CLERLargeLaser'] (aimed at Center Torso) (weapon heat 24 of budget 45 = max 30 + sink 24 - current 2 - movement 2 - other 5; expected dmg 20.00)
+    CLERLargeLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O targeting computer -1) aimed at Center Torso, rolled 5 -> HIT
+    CLERLargeLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O targeting computer -1) aimed at Center Torso, rolled 5 -> HIT
   [Resolve] Red -> Blue: CLERLargeLaser
     CLERLargeLaser hit for 10: aimed at Center Torso, 1D6 3 - rolls for location.
       Hit location roll 8 (rear table): Left Torso.
@@ -129,7 +129,7 @@ FALL (auto-fail (shut down)): Rook NH-3X takes 6 falling damage (1D6 3: front ta
   Seatbelt check: immobile - pilot takes 1 hit automatically (1/6).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
   Pilot stays conscious.
-  [Physical] Red -> Blue: kick (Left Leg) needs 0 (piloting 5 + base -4 + attack -1), rolled 7 -> HIT (8 dmg, rear side)
+  [Physical] Red -> Blue: kick (Left Leg) needs 0 (G piloting skill 5 + A you ran 2 + T target's movement -4 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 7 -> HIT (8 dmg, rear side)
     kick (Left Leg) hits Blue's Left Arm for 8.
 8 damage (PHYSICAL) incoming to Left Arm (rear_armor).
   [STANDARD/PHYSICAL] 8 armor pts destroyed at armor (8 -> 0 remaining).
@@ -144,18 +144,18 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 8).
   [Movement select] Red: score 1640.082 = dealt 38.19 x1.28 + (HP 248.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 2.28 x my future 14.66 [two-ply, 137 of 501 spots (grid search) x 1 replies (short list); modeled reply Blue -> 1009 NW Run]
   [Movement] Red: 1110 N -> 1110 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 0)
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 8.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 8.
   Success - Rook NH-3X is standing (remaining running MP 7).
   [Movement select] Blue: score 170.948 = dealt 31.47 x1.25 + (HP 309.0 - received 4.13 x0.93 - PSR 0.00) / enemy future 14.66 x my future 6.33 [enemy held at 1110; 103 spots with LOS]
   [Movement] Blue: 1009 NW -> 1111 NW, Run (7 MP, 3 hexes, 2 heat; budget walk 6 / run 9 / jump 6; stood up with 7 MP left)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 1, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['Small Laser', 'Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 26 of budget 43 = max 30 + sink 20 - current 0 - movement 2 - other 5; expected dmg 21.67)
+  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Small Laser', 'Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 26 of budget 43 = max 30 + sink 20 - current 0 - movement 2 - other 5; expected dmg 21.67)
   [Ranged] Blue fires in order: ['Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Small Laser'].
-    Blazer Cannon: needs 6 (range mod +0), rolled 8 -> HIT
-    Medium Laser: needs 6 (range mod +0), rolled 11 -> HIT
-    Medium Laser: needs 6 (range mod +0), rolled 2 -> miss
-    Medium Laser: needs 6 (range mod +0), rolled 6 -> HIT
-    Small Laser: needs 6 (range mod +0), rolled 6 -> HIT
+    Blazer Cannon: needs 6 (G gunnery skill 4 + A you ran 2), rolled 8 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 11 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 2 -> miss
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 6 -> HIT
+    Small Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 6 -> HIT
   [Resolve] Blue -> Red: Blazer Cannon
     Blazer Cannon hit for 12:
       Hit location roll 8 (rear table): Left Torso.
@@ -210,11 +210,11 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 8.
   Check for possible critical. Roll a 5.
     No critical hit.
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 9.
   Succeeded - remains standing.
   [Physical] Red twists its torso 1 hexside left to reach Blue.
-  [Physical] Red -> Blue: punch (Left Arm) needs 5 (piloting 5 + base 1 + attack -1), rolled 10 -> HIT (4 dmg, right side)
-  [Physical] Blue -> Red: kick (Left Leg) needs 6 (piloting 5 + base 2 + attack -1), rolled 12 -> HIT (11 dmg, rear side)
+  [Physical] Red -> Blue: punch (Left Arm) needs 5 (G piloting skill 5 + T target's movement 1 + O punch (Left Arm): its own modifier -1), rolled 10 -> HIT (4 dmg, right side)
+  [Physical] Blue -> Red: kick (Left Leg) needs 6 (G piloting skill 5 + A you ran 2 + O kick (Left Leg): its own modifier -1), rolled 12 -> HIT (11 dmg, rear side)
     punch (Left Arm) hits Blue's Right Torso for 4.
 4 damage (PHYSICAL) incoming to Right Torso (armor).
   [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (20 -> 16 remaining).
@@ -242,8 +242,8 @@ Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 9.
       Leg actuator hit at Right Leg (2 destroyed there) - walk MP now 3.
 PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
 PSR trigger: kicked -> +0.
-Red: Attack Phase PSR 1/2: needs 7 (Piloting 5 + +2). Rolled 8.
-Red: Attack Phase PSR 2/2: needs 7 (Piloting 5 + +2). Rolled 9.
+Red: Attack Phase PSR 1/2: needs 7 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 2 + O kicked 0). Rolled 8.
+Red: Attack Phase PSR 2/2: needs 7 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 2 + O kicked 0). Rolled 9.
   Succeeded - remains standing.
   [Heat] Red: 9 + movement 0 + weapons 0 + engine 10 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 26 + engine 5 - sinks 20 -> 13
@@ -261,13 +261,13 @@ Red: Attack Phase PSR 2/2: needs 7 (Piloting 5 + +2). Rolled 9.
   [Movement] Blue: 1111 NW -> 1109 N, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 8 / jump 6)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Red picks up a tree club in 1107 instead of firing (p.79).
-  [Ranged] Blue -> Red: range 2, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 2); firing ['Small Laser', 'Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 26 of budget 31 = max 30 + sink 20 - current 13 - movement 1 - other 5; expected dmg 4.58)
+  [Ranged] Blue -> Red: range 2, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 2); firing ['Small Laser', 'Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 26 of budget 31 = max 30 + sink 20 - current 13 - movement 1 - other 5; expected dmg 4.58)
   [Ranged] Blue fires in order: ['Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Small Laser'].
-    Blazer Cannon: needs 10 (range mod +0), rolled 7 -> miss
-    Medium Laser: needs 10 (range mod +0), rolled 4 -> miss
-    Medium Laser: needs 10 (range mod +0), rolled 10 -> HIT
-    Medium Laser: needs 10 (range mod +0), rolled 8 -> miss
-    Small Laser: needs 12 (range mod +2), rolled 5 -> miss
+    Blazer Cannon: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 2), rolled 7 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 2), rolled 4 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 2), rolled 10 -> HIT
+    Medium Laser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 2), rolled 8 -> miss
+    Small Laser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 2 + O your heat 2 + R medium range 2), rolled 5 -> miss
   [Resolve] Blue -> Red: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 7 (rear table): Center Torso.
@@ -286,9 +286,9 @@ Red: Attack Phase PSR 2/2: needs 7 (Piloting 5 + +2). Rolled 9.
   [Movement select] Red: score 357.892 = dealt 41.67 x1.26 + (HP 195.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 8.29 x my future 12.97 [enemy held at 1109; 46 spots with LOS]
   [Movement] Red: 1107 N -> 1110 N, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Ranged] Blue: shut down - no attacks.
-  [Ranged] Red -> Blue: range 1, base TN 2 (gunnery 4 + AMM 1 [Walk] + TMM -4 + LOS 1 + heat 0); firing ['CLERLargeLaser', 'CLERLargeLaser'] (aimed at Center Torso) (weapon heat 24 of budget 41 = max 30 + sink 22 - current 0 - movement 1 - other 10; expected dmg 20.00)
-    CLERLargeLaser: needs 1 (range mod +0, modifiers -1) aimed at Center Torso, rolled 5 -> HIT
-    CLERLargeLaser: needs 1 (range mod +0, modifiers -1) aimed at Center Torso, rolled 8 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1); firing ['CLERLargeLaser', 'CLERLargeLaser'] (aimed at Center Torso) (weapon heat 24 of budget 41 = max 30 + sink 22 - current 0 - movement 1 - other 10; expected dmg 20.00)
+    CLERLargeLaser: needs 1 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O targeting computer -1) aimed at Center Torso, rolled 5 -> HIT
+    CLERLargeLaser: needs 1 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O targeting computer -1) aimed at Center Torso, rolled 8 -> HIT
   [Resolve] Red -> Blue: CLERLargeLaser
     CLERLargeLaser hit for 10: aimed at Center Torso, 1D6 3 - rolls for location.
       Hit location roll 6 (rear table): Right Torso.
@@ -332,7 +332,7 @@ FALL (auto-fail (shut down)): Rook NH-3X takes 6 falling damage (1D6 4: front ta
   Seatbelt check: immobile - pilot takes 1 hit automatically (2/6).
 Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 8.
   Pilot stays conscious.
-  [Physical] Red -> Blue: tree club needs 0 (piloting 5 + base -4 + attack -1), rolled 7 -> HIT (8 dmg, rear side)
+  [Physical] Red -> Blue: tree club needs 0 (G piloting skill 5 + A you walked 1 + T target's movement -4 + O woods in the target's hex 1 + O target is prone -2 + O tree club: its own modifier -1), rolled 7 -> HIT (8 dmg, rear side)
     tree club hits Blue's Right Torso for 8.
 8 damage (PHYSICAL) incoming to Right Torso (rear_armor).
   [STANDARD/PHYSICAL] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 8 damage applied to structure [STANDARD] (9 -> 1/13 remaining).
@@ -350,23 +350,23 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 8.
 
 === TURN 7 ===
   Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 5).
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 6.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 6.
   Success - Rook NH-3X is standing (remaining running MP 6).
   [Movement select] Blue: score 248.548 = dealt 39.06 x1.00 + (HP 253.0 - received 24.91 x1.16 - PSR 0.00) / enemy future 15.60 x my future 14.57 [two-ply, 88 of 312 spots (grid search) x 29 replies (short list); modeled reply Red -> 1111 NE Walk]
   [Movement] Blue: 1109 N -> 1210 NW, Run (6 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 6; stood up with 6 MP left)
   [Movement select] Red: score 201.956 = dealt 21.97 x1.00 + (HP 195.0 - received 29.05 x0.92 - PSR 0.00) / enemy future 14.57 x my future 15.60 [enemy held at 1210; 23 spots with LOS]
   [Movement] Red: 1110 N -> 1110 SW, Walk (2 MP, 0 hexes, 1 heat; budget walk 2 / run 3 / jump 0)
-  [Ranged] Blue -> Red: range 1, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['Small Laser', 'Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 26 of budget 33 = max 30 + sink 20 - current 5 - movement 2 - other 10; expected dmg 21.67)
+  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Small Laser', 'Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 26 of budget 33 = max 30 + sink 20 - current 5 - movement 2 - other 10; expected dmg 21.67)
   [Ranged] Blue fires in order: ['Blazer Cannon', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Small Laser'].
-    Blazer Cannon: needs 6 (range mod +0), rolled 6 -> HIT
-    Medium Laser: needs 6 (range mod +0), rolled 6 -> HIT
-    Medium Laser: needs 6 (range mod +0), rolled 4 -> miss
-    Medium Laser: needs 6 (range mod +0), rolled 2 -> miss
-    Small Laser: needs 6 (range mod +0), rolled 7 -> HIT
+    Blazer Cannon: needs 6 (G gunnery skill 4 + A you ran 2), rolled 6 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 6 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 4 -> miss
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 2 -> miss
+    Small Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 7 -> HIT
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 2); firing ['CLERLargeLaser', 'CLERLargeLaser'] (weapon heat 24 of budget 28 = max 30 + sink 22 - current 13 - movement 1 - other 10; expected dmg 11.67)
-    CLERLargeLaser: needs 7 (range mod +0, modifiers -1), rolled 7 -> HIT
-    CLERLargeLaser: needs 7 (range mod +0, modifiers -1), rolled 8 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O your heat 2); firing ['CLERLargeLaser', 'CLERLargeLaser'] (weapon heat 24 of budget 28 = max 30 + sink 22 - current 13 - movement 1 - other 10; expected dmg 11.67)
+    CLERLargeLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O your heat 2 + O targeting computer -1), rolled 7 -> HIT
+    CLERLargeLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O your heat 2 + O targeting computer -1), rolled 8 -> HIT
   [Resolve] Blue -> Red: Blazer Cannon
     Blazer Cannon hit for 12:
       Hit location roll 2 (left table): Left Torso.
@@ -412,7 +412,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 6.
 10 damage (ENERGY) incoming to Right Leg (armor).
   [STANDARD/ENERGY] 10 armor pts destroyed at armor (26 -> 16 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 8 (Piloting 5 + +3). Rolled 11.
+Red: Attack Phase PSR: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuators destroyed earlier 2). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 13 + movement 1 + weapons 24 + engine 10 - sinks 22 -> 26
   [Heat] Red: SHUT DOWN (heat 26, shutdown avoid roll needs 10, rolled 4).

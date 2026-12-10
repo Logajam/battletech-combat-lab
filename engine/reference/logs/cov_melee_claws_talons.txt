@@ -10,22 +10,22 @@
   [Movement] Blue: 0507 N -> 0313 NE, Walk (8 MP, 7 hexes, 1 heat; budget walk 8 / run 12 / jump 0) - includes a backward move
   [Movement select] Red: score 1523.874 = dealt 13.58 x1.01 + (HP 584.0 - received 3.62 x1.01 - PSR 0.00) / enemy future 5.61 x my future 14.59 [enemy held at 0313; 75 spots with LOS]
   [Movement] Red: 0505 S -> 0607 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 7, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 1 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 51 = max 30 + sink 22 - current 0 - movement 1 - other 0; expected dmg 3.61)
+  [Ranged] Blue -> Red: range 7, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 51 = max 30 + sink 22 - current 0 - movement 1 - other 0; expected dmg 3.61)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 9 (range mod +2), rolled 7 -> miss
-    Medium Laser: needs 11 (range mod +4), rolled 9 -> miss
-    Medium Laser: needs 11 (range mod +4), rolled 7 -> miss
+    PPC: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R medium range 2), rolled 7 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R long range 4), rolled 9 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R long range 4), rolled 7 -> miss
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 7, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 1 + heat 0); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 12.98)
+  [Ranged] Red -> Blue: range 7, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 12.98)
     [Red fire control] CLLBXAC20: LB-X cluster rounds; CLLRM20: Artemis IV
   [Ranged] Red fires in order: ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLLRM20', 'CLLBXAC20'].
-    CLERMediumLaser: needs 11 (range mod +2), rolled 3 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 10 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 10 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 6 -> miss
-    CLLRM20: needs 9 (range mod +0), rolled 3 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 5 shots left]
-    CLLRM20: needs 9 (range mod +0), rolled 7 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 4 shots left]
-    CLLBXAC20: needs 10 (range mod +2, modifiers -1), rolled 6 -> miss [Clan LB 20-X Cluster Ammo: 4 shots left]
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 3 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 10 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 10 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 6 -> miss
+    CLLRM20: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1), rolled 3 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 5 shots left]
+    CLLRM20: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1), rolled 7 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 4 shots left]
+    CLLBXAC20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O ammunition: LB-X cluster rounds -1 + R medium range 2), rolled 6 -> miss [Clan LB 20-X Cluster Ammo: 4 shots left]
   [Heat] Red: 0 + movement 1 + weapons 38 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 16 + engine 0 - sinks 22 -> 0
   -- end of turn 1: Red @ 0607 SE: HP 432, pilot hits 0, engine 0, gyro 0, heat 0
@@ -38,15 +38,15 @@
   [Movement select] Red: score 1519.801 = dealt 0.85 x1.01 + (HP 584.0 - received 0.28 x1.01 - PSR 0.00) / enemy future 5.61 x my future 14.59 [enemy held at 1316; 26 spots with LOS]
   [Movement] Red: 0607 SE -> 0712 S, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 7, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 2 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.28)
+  [Ranged] Blue -> Red: range 7, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.28)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 12 (range mod +2), rolled 8 -> miss
-    Medium Laser: needs 14 (range mod +4), rolled 6 -> miss
-    Medium Laser: needs 14 (range mod +4), rolled 4 -> miss
-  [Ranged] Red -> Blue: range 7, base TN 12 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 2 + heat 0); firing ['CLLRM20', 'CLLRM20'] (weapon heat 12 of budget 68 = max 30 + sink 40 - current 0 - movement 2 - other 0; expected dmg 0.85)
+    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 8 -> miss
+    Medium Laser: needs 14 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + R long range 4), rolled 6 -> miss
+    Medium Laser: needs 14 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + R long range 4), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 7, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 2); firing ['CLLRM20', 'CLLRM20'] (weapon heat 12 of budget 68 = max 30 + sink 40 - current 0 - movement 2 - other 0; expected dmg 0.85)
     [Red fire control] CLLRM20: Artemis IV
-    CLLRM20: needs 12 (range mod +0), rolled 11 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 3 shots left]
-    CLLRM20: needs 12 (range mod +0), rolled 9 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 2 shots left]
+    CLLRM20: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 2), rolled 11 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 3 shots left]
+    CLLRM20: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 2), rolled 9 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 2 shots left]
   [Heat] Red: 0 + movement 2 + weapons 12 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 16 + engine 0 - sinks 22 -> 0
   -- end of turn 2: Red @ 0712 S: HP 432, pilot hits 0, engine 0, gyro 0, heat 0
@@ -58,22 +58,22 @@
   [Movement] Red: 0712 S -> 0609 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Blue: score 93.406 = dealt 5.84 x1.01 + (HP 235.0 - received 7.25 x1.01 - PSR 0.00) / enemy future 14.59 x my future 5.61 [enemy held at 0609; 145 spots with LOS]
   [Movement] Blue: 1316 NE -> 0814 NE, Walk (8 MP, 5 hexes, 1 heat; budget walk 8 / run 12 / jump 0) - includes a backward move
-  [Ranged] Red -> Blue: range 6, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 3 + heat 0); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 6.96)
+  [Ranged] Red -> Blue: range 6, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 6.96)
     [Red fire control] CLLBXAC20: LB-X cluster rounds; CLLRM20: Artemis IV
   [Ranged] Red fires in order: ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLLRM20', 'CLLBXAC20'].
-    CLERMediumLaser: needs 12 (range mod +2), rolled 10 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 10 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 8 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 5 -> miss
-    CLLRM20: needs 10 (range mod +0), rolled 8 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 1 shots left]
-    CLLRM20: needs 10 (range mod +0), rolled 4 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 0 shots left]
-    CLLBXAC20: needs 11 (range mod +2, modifiers -1), rolled 5 -> miss [Clan LB 20-X Cluster Ammo: 3 shots left]
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 10 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 10 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 8 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 5 -> miss
+    CLLRM20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1), rolled 8 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 1 shots left]
+    CLLRM20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1), rolled 4 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 0 shots left]
+    CLLBXAC20: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + O ammunition: LB-X cluster rounds -1 + R medium range 2), rolled 5 -> miss [Clan LB 20-X Cluster Ammo: 3 shots left]
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 6, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 2 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 51 = max 30 + sink 22 - current 0 - movement 1 - other 0; expected dmg 5.83)
+  [Ranged] Blue -> Red: range 6, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 51 = max 30 + sink 22 - current 0 - movement 1 - other 0; expected dmg 5.83)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 8 (range mod +0), rolled 8 -> HIT
-    Medium Laser: needs 10 (range mod +2), rolled 5 -> miss
-    Medium Laser: needs 10 (range mod +2), rolled 5 -> miss
+    PPC: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2), rolled 8 -> HIT
+    Medium Laser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 5 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 5 -> miss
   [Resolve] Blue -> Red: PPC
     PPC hit for 10:
       Hit location roll 9 (right table): Left Torso.
@@ -91,17 +91,17 @@
   [Movement select] Blue: score 148.347 = dealt 10.45 x1.22 + (HP 235.0 - received 12.23 x1.01 - PSR 0.00) / enemy future 10.94 x my future 6.66 [enemy held at 1112; 265 spots with LOS]
   [Movement] Blue: 0814 NE -> 1012 N, Walk (8 MP, 5 hexes, 1 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 16 of budget 68 = max 30 + sink 40 - current 0 - movement 2 - other 0; expected dmg 12.23)
+  [Ranged] Red -> Blue: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 16 of budget 68 = max 30 + sink 40 - current 0 - movement 2 - other 0; expected dmg 12.23)
     [Red fire control] CLLRM20: Artemis IV
   [Ranged] Red fires in order: ['CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20'].
-    CLERMediumLaser: needs 8 (range mod +0), rolled 6 -> miss
-    CLERMediumLaser: needs 8 (range mod +0), rolled 4 -> miss
-    CLLRM20: needs 8 (range mod +0), rolled 9 -> HIT [Clan Ammo LRM-20 (Clan) Artemis-capable: 5 shots left]
-  [Ranged] Blue -> Red: range 1, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 51 = max 30 + sink 22 - current 0 - movement 1 - other 0; expected dmg 7.50)
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 6 -> miss
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 4 -> miss
+    CLLRM20: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 9 -> HIT [Clan Ammo LRM-20 (Clan) Artemis-capable: 5 shots left]
+  [Ranged] Blue -> Red: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 51 = max 30 + sink 22 - current 0 - movement 1 - other 0; expected dmg 7.50)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 10 (range mod +3), rolled 12 -> HIT
-    Medium Laser: needs 7 (range mod +0), rolled 3 -> miss
-    Medium Laser: needs 7 (range mod +0), rolled 7 -> HIT
+    PPC: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + R inside the weapon's minimum range 3), rolled 12 -> HIT
+    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 3 -> miss
+    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 7 -> HIT
   [Resolve] Red -> Blue: CLLRM20
     CLLRM20 hit: cluster roll 8 +2 (Artemis IV) on the 20-column table -> 16 connect (16 dmg).
       Group 1/4: Hit location roll 12 (right table): Head.
@@ -129,9 +129,9 @@
   [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (15 -> 10 remaining).
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
   Pilot stays conscious.
-  [Physical] Blue -> Red: kick (Left Leg) needs 7 (piloting 5 + base 3 + attack -1), rolled 6 -> miss (7 dmg, rear side)
+  [Physical] Blue -> Red: kick (Left Leg) needs 7 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O kick (Left Leg): its own modifier -1), rolled 6 -> miss (7 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
+Blue: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled 10.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 16 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 16 + engine 0 - sinks 22 -> 0
@@ -144,9 +144,9 @@ Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   [Movement] Blue: 1012 N -> 0107 N, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: no spot deals damage - closing fallback
   [Movement] Red: 1112 NE -> 1109 N, Run (5 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 10, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 3 + heat 0); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.28)
-    PPC: needs 12 (range mod +2), rolled 8 -> miss
-  [Ranged] Red -> Blue: range 10, base TN 12 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 68 = max 30 + sink 40 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 10, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.28)
+    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 10, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 2); firing nothing (weapon heat 0 of budget 68 = max 30 + sink 40 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 5: Red @ 1109 N: HP 407, pilot hits 0, engine 0, gyro 0, heat 0
@@ -158,13 +158,13 @@ Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   [Movement] Red: 1109 N -> 1109 NW, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Blue: score 150.360 = dealt 0.84 x1.00 + (HP 219.0 - received 0.00 x1.22 - PSR 0.00) / enemy future 10.17 x my future 6.94 [enemy held at 1109; 181 spots with LOS]
   [Movement] Blue: 0107 N -> 0503 NW, Run (12 MP, 6 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Red -> Blue: range 9, base TN 11 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 4 + heat 0); firing nothing (weapon heat 0 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 9, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 0.00)
   [Ranged] Blue reverses its arms (Red is in its torso's rear arc after that).
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 11 (range mod +2), rolled 11 -> HIT
-    Medium Laser: needs 13 (range mod +4), rolled 8 -> miss
-    Medium Laser: needs 13 (range mod +4), rolled 7 -> miss
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 11 -> HIT
+    Medium Laser: needs 13 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 8 -> miss
+    Medium Laser: needs 13 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 7 -> miss
   [Resolve] Blue -> Red: PPC
     PPC hit for 10:
       Hit location roll 10 (front table): Left Arm.
@@ -181,21 +181,21 @@ Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   [Movement] Red: 1109 NW -> 1109 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: score 184.214 = dealt 0.84 x1.00 + (HP 219.0 - received 1.64 x0.99 - PSR 0.00) / enemy future 8.72 x my future 7.35 [enemy held at 1109; 145 spots with LOS]
   [Movement] Blue: 0503 NW -> 0503 S, Run (12 MP, 6 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Red -> Blue: range 9, base TN 10 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 4 + heat 0); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 1.63)
+  [Ranged] Red -> Blue: range 9, base TN 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 1.63)
     [Red fire control] CLLRM20: Artemis IV
   [Ranged] Red fires in order: ['CLLBXAC20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLLRM20'].
-    CLLBXAC20: needs 14 (range mod +4), rolled 6 -> miss [Clan LB 20-X AC Ammo: 4 shots left]
-    CLERMediumLaser: needs 12 (range mod +2), rolled 6 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 6 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 7 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 7 -> miss
-    CLLRM20: needs 12 (range mod +2), rolled 7 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 4 shots left]
-    CLLRM20: needs 12 (range mod +2), rolled 4 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 3 shots left]
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    CLLBXAC20: needs 14 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R long range 4), rolled 6 -> miss [Clan LB 20-X AC Ammo: 4 shots left]
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
+    CLLRM20: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 4 shots left]
+    CLLRM20: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 4 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 3 shots left]
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 11 (range mod +2), rolled 10 -> miss
-    Medium Laser: needs 13 (range mod +4), rolled 8 -> miss
-    Medium Laser: needs 13 (range mod +4), rolled 5 -> miss
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 10 -> miss
+    Medium Laser: needs 13 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 8 -> miss
+    Medium Laser: needs 13 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 5 -> miss
   [Heat] Red: 0 + movement 0 + weapons 38 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 16 + engine 0 - sinks 22 -> 0
   -- end of turn 7: Red @ 1109 NW: HP 397, pilot hits 0, engine 0, gyro 0, heat 0
@@ -207,19 +207,19 @@ Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   [Movement] Blue: 0503 S -> 0302 NE, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 650.506 = dealt 1.64 x1.04 + (HP 549.0 - received 1.67 x0.99 - PSR 0.00) / enemy future 6.43 x my future 7.63 [enemy held at 0302; 35 spots with LOS]
   [Movement] Red: 1109 NW -> 1008 SW, Walk (2 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 10, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 1.67)
-    PPC: needs 10 (range mod +2), rolled 8 -> miss
+  [Ranged] Blue -> Red: range 10, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 1.67)
+    PPC: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 8 -> miss
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 10, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 1.63)
+  [Ranged] Red -> Blue: range 10, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 1.63)
     [Red fire control] CLLRM20: Artemis IV
   [Ranged] Red fires in order: ['CLLBXAC20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLLRM20'].
-    CLLBXAC20: needs 14 (range mod +4), rolled 4 -> miss [Clan LB 20-X AC Ammo: 3 shots left]
-    CLERMediumLaser: needs 12 (range mod +2), rolled 5 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 8 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 6 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 5 -> miss
-    CLLRM20: needs 12 (range mod +2), rolled 10 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 2 shots left]
-    CLLRM20: needs 12 (range mod +2), rolled 9 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 1 shots left]
+    CLLBXAC20: needs 14 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R long range 4), rolled 4 -> miss [Clan LB 20-X AC Ammo: 3 shots left]
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 5 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 8 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 6 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 5 -> miss
+    CLLRM20: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 10 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 2 shots left]
+    CLLRM20: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 9 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 1 shots left]
   [Heat] Red: 0 + movement 1 + weapons 38 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 8: Red @ 1008 SW: HP 397, pilot hits 0, engine 0, gyro 0, heat 0
@@ -231,22 +231,22 @@ Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   [Movement] Red: 1008 SW -> 1109 NW, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Blue: score 184.214 = dealt 0.84 x1.00 + (HP 219.0 - received 1.64 x0.99 - PSR 0.00) / enemy future 6.78 x my future 5.72 [enemy held at 1109; 99 spots with LOS]
   [Movement] Blue: 0302 NE -> 0206 S, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Red -> Blue: range 9, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 1.63)
+  [Ranged] Red -> Blue: range 9, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 1.63)
     [Red fire control] CLLRM20: Artemis IV
   [Ranged] Red fires in order: ['CLLBXAC20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLLRM20'].
-    CLLBXAC20: needs 14 (range mod +4), rolled 7 -> miss [Clan LB 20-X AC Ammo: 2 shots left]
-    CLERMediumLaser: needs 12 (range mod +2), rolled 4 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 9 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 7 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 4 -> miss
-    CLLRM20: needs 12 (range mod +2), rolled 6 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 0 shots left]
-    CLLRM20: needs 12 (range mod +2), rolled 9 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 5 shots left]
+    CLLBXAC20: needs 14 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R long range 4), rolled 7 -> miss [Clan LB 20-X AC Ammo: 2 shots left]
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 4 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 9 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 4 -> miss
+    CLLRM20: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 6 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 0 shots left]
+    CLLRM20: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 9 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 5 shots left]
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 11 (range mod +2), rolled 3 -> miss
-    Medium Laser: needs 13 (range mod +4), rolled 6 -> miss
-    Medium Laser: needs 13 (range mod +4), rolled 6 -> miss
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 3 -> miss
+    Medium Laser: needs 13 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 6 -> miss
+    Medium Laser: needs 13 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 6 -> miss
   [Heat] Red: 0 + movement 1 + weapons 38 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 16 + engine 0 - sinks 22 -> 0
   -- end of turn 9: Red @ 1109 NW: HP 397, pilot hits 0, engine 0, gyro 0, heat 0
@@ -258,19 +258,19 @@ Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   [Movement] Blue: 0206 S -> 0302 SE, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 650.434 = dealt 1.64 x1.00 + (HP 549.0 - received 1.67 x0.99 - PSR 0.00) / enemy future 5.15 x my future 6.10 [enemy held at 0302; 35 spots with LOS]
   [Movement] Red: 1109 NW -> 1008 SW, Walk (2 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 10, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 1.67)
-    PPC: needs 10 (range mod +2), rolled 3 -> miss
+  [Ranged] Blue -> Red: range 10, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 1.67)
+    PPC: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 3 -> miss
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 10, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 1.63)
+  [Ranged] Red -> Blue: range 10, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 1.63)
     [Red fire control] CLLRM20: Artemis IV
   [Ranged] Red fires in order: ['CLLBXAC20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLLRM20'].
-    CLLBXAC20: needs 14 (range mod +4), rolled 10 -> miss [Clan LB 20-X AC Ammo: 1 shots left]
-    CLERMediumLaser: needs 12 (range mod +2), rolled 4 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 7 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 5 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 8 -> miss
-    CLLRM20: needs 12 (range mod +2), rolled 9 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 4 shots left]
-    CLLRM20: needs 12 (range mod +2), rolled 3 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 3 shots left]
+    CLLBXAC20: needs 14 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R long range 4), rolled 10 -> miss [Clan LB 20-X AC Ammo: 1 shots left]
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 4 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 5 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 8 -> miss
+    CLLRM20: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 9 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 4 shots left]
+    CLLRM20: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 3 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 3 shots left]
   [Heat] Red: 0 + movement 1 + weapons 38 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 10: Red @ 1008 SW: HP 397, pilot hits 0, engine 0, gyro 0, heat 0
@@ -283,18 +283,18 @@ Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
   [Movement select] Blue: score 189.329 = dealt 6.66 x1.34 + (HP 219.0 - received 4.93 x1.04 - PSR 0.00) / enemy future 5.55 x my future 4.68 [enemy held at 1008; 104 spots with LOS]
   [Movement] Blue: 0302 SE -> 1305 SE, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
-  [Ranged] Red -> Blue: range 5, base TN 10 (gunnery 4 + AMM 0 [Stand Still] + TMM 4 + LOS 2 + heat 0); firing ['CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 16 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 4.89)
+  [Ranged] Red -> Blue: range 5, base TN 10 (G gunnery skill 4 + T target's movement 4 + O woods on the line 2); firing ['CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 16 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 4.89)
     [Red fire control] CLLRM20: Artemis IV
   [Ranged] Red fires in order: ['CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20'].
-    CLERMediumLaser: needs 10 (range mod +0), rolled 5 -> miss
-    CLERMediumLaser: needs 10 (range mod +0), rolled 5 -> miss
-    CLLRM20: needs 10 (range mod +0), rolled 11 -> HIT [Clan Ammo LRM-20 (Clan) Artemis-capable: 2 shots left]
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + T target's movement 4 + O woods on the line 2), rolled 5 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + T target's movement 4 + O woods on the line 2), rolled 5 -> miss
+    CLLRM20: needs 10 (G gunnery skill 4 + T target's movement 4 + O woods on the line 2), rolled 11 -> HIT [Clan Ammo LRM-20 (Clan) Artemis-capable: 2 shots left]
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 5, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 5.83)
+  [Ranged] Blue -> Red: range 5, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 5.83)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 8 (range mod +0), rolled 4 -> miss
-    Medium Laser: needs 10 (range mod +2), rolled 8 -> miss
-    Medium Laser: needs 10 (range mod +2), rolled 9 -> miss
+    PPC: needs 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2), rolled 4 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 8 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 9 -> miss
   [Resolve] Red -> Blue: CLLRM20
     CLLRM20 hit: cluster roll 12 +2 (Artemis IV) on the 20-column table -> 20 connect (20 dmg).
       Group 1/4: Hit location roll 5 (right table): Right Arm.
@@ -310,7 +310,7 @@ Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 10.
 5 damage (MISSILE) incoming to Right Arm (armor).
   [STANDARD/MISSILE] 5 armor pts destroyed at armor (7 -> 2 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 16 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 16 + engine 0 - sinks 22 -> 0
@@ -324,22 +324,22 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement select] Red: score 898.416 = dealt 15.72 x0.92 + (HP 549.0 - received 3.62 x0.99 - PSR 0.00) / enemy future 4.29 x my future 6.95 [enemy held at 1402; 59 spots with LOS]
   [Movement] Red: 1008 SW -> 0707 NW, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 8, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 3.61)
+  [Ranged] Blue -> Red: range 8, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 3.61)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 9 (range mod +2), rolled 11 -> HIT
-    Medium Laser: needs 11 (range mod +4), rolled 7 -> miss
-    Medium Laser: needs 11 (range mod +4), rolled 7 -> miss
+    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 11 -> HIT
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R long range 4), rolled 7 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R long range 4), rolled 7 -> miss
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 8, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 13.31)
+  [Ranged] Red -> Blue: range 8, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 13.31)
     [Red fire control] CLLBXAC20: LB-X cluster rounds; CLLRM20: Artemis IV
   [Ranged] Red fires in order: ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLLRM20', 'CLLBXAC20'].
-    CLERMediumLaser: needs 10 (range mod +2), rolled 8 -> miss
-    CLERMediumLaser: needs 10 (range mod +2), rolled 8 -> miss
-    CLERMediumLaser: needs 10 (range mod +2), rolled 11 -> HIT
-    CLERMediumLaser: needs 10 (range mod +2), rolled 9 -> miss
-    CLLRM20: needs 10 (range mod +2), rolled 7 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 1 shots left]
-    CLLRM20: needs 10 (range mod +2), rolled 7 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 0 shots left]
-    CLLBXAC20: needs 9 (range mod +2, modifiers -1), rolled 7 -> miss [Clan LB 20-X Cluster Ammo: 2 shots left]
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 8 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 8 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 11 -> HIT
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 9 -> miss
+    CLLRM20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 7 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 1 shots left]
+    CLLRM20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 7 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 0 shots left]
+    CLLBXAC20: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O ammunition: LB-X cluster rounds -1 + R medium range 2), rolled 7 -> miss [Clan LB 20-X Cluster Ammo: 2 shots left]
   [Resolve] Blue -> Red: PPC
     PPC hit for 10:
       Hit location roll 6 (right table): Right Leg.
@@ -361,13 +361,13 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement] Blue: 1402 NW -> 1107 S, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 791.319 = dealt 1.03 x1.09 + (HP 539.0 - received 0.84 x1.03 - PSR 0.00) / enemy future 4.76 x my future 7.00 [enemy held at 1107; 61 spots with LOS]
   [Movement] Red: 0707 NW -> 0407 S, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 7, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    PPC: needs 11 (range mod +2), rolled 10 -> miss
+  [Ranged] Blue -> Red: range 7, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 1); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 10 -> miss
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 7, base TN 12 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 3 + heat 0); firing ['CLLRM20', 'CLLRM20'] (weapon heat 12 of budget 68 = max 30 + sink 40 - current 0 - movement 2 - other 0; expected dmg 0.85)
+  [Ranged] Red -> Blue: range 7, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['CLLRM20', 'CLLRM20'] (weapon heat 12 of budget 68 = max 30 + sink 40 - current 0 - movement 2 - other 0; expected dmg 0.85)
     [Red fire control] CLLRM20: Artemis IV
-    CLLRM20: needs 12 (range mod +0), rolled 8 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 5 shots left]
-    CLLRM20: needs 12 (range mod +0), rolled 5 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 4 shots left]
+    CLLRM20: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 8 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 5 shots left]
+    CLLRM20: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 5 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 4 shots left]
   [Heat] Red: 0 + movement 2 + weapons 12 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 13: Red @ 0407 S: HP 387, pilot hits 0, engine 0, gyro 0, heat 0
@@ -380,21 +380,21 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement select] Red: score 795.601 = dealt 8.68 x1.09 + (HP 539.0 - received 3.62 x1.00 - PSR 0.00) / enemy future 4.42 x my future 6.50 [enemy held at 0813; 111 spots with LOS]
   [Movement] Red: 0407 S -> 0408 SE, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 7, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 3.61)
+  [Ranged] Blue -> Red: range 7, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 3.61)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 9 (range mod +2), rolled 7 -> miss
-    Medium Laser: needs 11 (range mod +4), rolled 11 -> HIT
-    Medium Laser: needs 11 (range mod +4), rolled 11 -> HIT
-  [Ranged] Red -> Blue: range 7, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 6.96)
+    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + R medium range 2), rolled 7 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + R long range 4), rolled 11 -> HIT
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + R long range 4), rolled 11 -> HIT
+  [Ranged] Red -> Blue: range 7, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2); firing ['CLLBXAC20', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 38 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 6.96)
     [Red fire control] CLLBXAC20: LB-X cluster rounds; CLLRM20: Artemis IV
   [Ranged] Red fires in order: ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM20', 'CLLRM20', 'CLLBXAC20'].
-    CLERMediumLaser: needs 12 (range mod +2), rolled 7 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 11 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 11 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 6 -> miss
-    CLLRM20: needs 10 (range mod +0), rolled 4 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 3 shots left]
-    CLLRM20: needs 10 (range mod +0), rolled 4 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 2 shots left]
-    CLLBXAC20: needs 11 (range mod +2, modifiers -1), rolled 10 -> miss [Clan LB 20-X Cluster Ammo: 1 shots left]
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2 + R medium range 2), rolled 11 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2 + R medium range 2), rolled 11 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss
+    CLLRM20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2), rolled 4 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 3 shots left]
+    CLLRM20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2), rolled 4 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 2 shots left]
+    CLLBXAC20: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods in the target's hex 2 + O ammunition: LB-X cluster rounds -1 + R medium range 2), rolled 10 -> miss [Clan LB 20-X Cluster Ammo: 1 shots left]
   [Resolve] Blue -> Red: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 5 (front table): Right Leg.
@@ -416,12 +416,12 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement] Red: 0408 SE -> 0308 SE, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Blue: score 152.416 = dealt 0.84 x1.00 + (HP 192.0 - received 0.98 x1.00 - PSR 0.00) / enemy future 6.06 x my future 4.81 [enemy held at 0308; 241 spots with LOS]
   [Movement] Blue: 0813 SW -> 1510 NW, Walk (8 MP, 7 hexes, 1 heat; budget walk 8 / run 12 / jump 0) - includes a backward move
-  [Ranged] Red -> Blue: range 12, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['CLLRM20', 'CLLRM20'] (weapon heat 12 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 0.85)
+  [Ranged] Red -> Blue: range 12, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['CLLRM20', 'CLLRM20'] (weapon heat 12 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 0.85)
     [Red fire control] CLLRM20: Artemis IV
-    CLLRM20: needs 12 (range mod +2), rolled 6 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 1 shots left]
-    CLLRM20: needs 12 (range mod +2), rolled 11 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 0 shots left]
-  [Ranged] Blue -> Red: range 12, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 4 + heat 0); firing ['PPC'] (weapon heat 10 of budget 51 = max 30 + sink 22 - current 0 - movement 1 - other 0; expected dmg 0.83)
-    PPC: needs 11 (range mod +2), rolled 3 -> miss
+    CLLRM20: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 6 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 1 shots left]
+    CLLRM20: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 11 -> miss [Clan Ammo LRM-20 (Clan) Artemis-capable: 0 shots left]
+  [Ranged] Blue -> Red: range 12, base TN 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 51 = max 30 + sink 22 - current 0 - movement 1 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 3 -> miss
   [Heat] Red: 0 + movement 1 + weapons 12 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 15: Red @ 0308 SE: HP 377, pilot hits 0, engine 0, gyro 0, heat 0
@@ -434,12 +434,12 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement select] Blue: score 182.251 = dealt 0.84 x1.02 + (HP 192.0 - received 0.48 x0.91 - PSR 0.00) / enemy future 4.76 x my future 4.51 [enemy held at 0308; 152 spots with LOS]
   [Movement] Blue: 1510 NW -> 1201 NW, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 11, base TN 9 (gunnery 4 + AMM 0 [Stand Still] + TMM 4 + LOS 1 + heat 0); firing ['CLLBXAC20'] (weapon heat 6 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 0.35)
+  [Ranged] Red -> Blue: range 11, base TN 9 (G gunnery skill 4 + T target's movement 4 + O woods on the line 1); firing ['CLLBXAC20'] (weapon heat 6 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 0.35)
     [Red fire control] CLLBXAC20: LB-X cluster rounds
-    CLLBXAC20: needs 12 (range mod +4, modifiers -1), rolled 9 -> miss [Clan LB 20-X Cluster Ammo: 0 shots left]
+    CLLBXAC20: needs 12 (G gunnery skill 4 + T target's movement 4 + O woods on the line 1 + O ammunition: LB-X cluster rounds -1 + R long range 4), rolled 9 -> miss [Clan LB 20-X Cluster Ammo: 0 shots left]
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 11, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    PPC: needs 11 (range mod +2), rolled 7 -> miss
+  [Ranged] Blue -> Red: range 11, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
   [Heat] Red: 0 + movement 0 + weapons 6 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 16: Red @ 0308 SE: HP 377, pilot hits 0, engine 0, gyro 0, heat 0
@@ -452,15 +452,15 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement select] Blue: score 181.219 = dealt 0.84 x1.02 + (HP 192.0 - received 1.67 x0.91 - PSR 0.00) / enemy future 4.48 x my future 4.25 [enemy held at 0308; 162 spots with LOS]
   [Movement] Blue: 1201 NW -> 1302 N, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 11, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 3 + LOS 1 + heat 0); firing ['CLLBXAC20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 26 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 1.33)
-    CLLBXAC20: needs 12 (range mod +4), rolled 2 -> miss [Clan LB 20-X AC Ammo: 0 shots left]
-    CLERMediumLaser: needs 12 (range mod +4), rolled 7 -> miss
-    CLERMediumLaser: needs 12 (range mod +4), rolled 6 -> miss
-    CLERMediumLaser: needs 12 (range mod +4), rolled 8 -> miss
-    CLERMediumLaser: needs 12 (range mod +4), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 11, base TN 8 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1); firing ['CLLBXAC20', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 26 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 1.33)
+    CLLBXAC20: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 2 -> miss [Clan LB 20-X AC Ammo: 0 shots left]
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 7 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 6 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 8 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 6 -> miss
   [Ranged] Blue reverses its arms (Red is in its torso's rear arc after that).
-  [Ranged] Blue -> Red: range 11, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    PPC: needs 11 (range mod +2), rolled 7 -> miss
+  [Ranged] Blue -> Red: range 11, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
   [Heat] Red: 0 + movement 0 + weapons 26 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 17: Red @ 0308 SE: HP 377, pilot hits 0, engine 0, gyro 0, heat 0
@@ -473,14 +473,14 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement select] Blue: score 213.817 = dealt 0.84 x1.02 + (HP 192.0 - received 0.93 x0.91 - PSR 0.00) / enemy future 3.60 x my future 4.01 [enemy held at 0308; 173 spots with LOS]
   [Movement] Blue: 1302 N -> 1201 NW, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 11, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 3 + LOS 1 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 0.78)
-    CLERMediumLaser: needs 12 (range mod +4), rolled 5 -> miss
-    CLERMediumLaser: needs 12 (range mod +4), rolled 6 -> miss
-    CLERMediumLaser: needs 12 (range mod +4), rolled 7 -> miss
-    CLERMediumLaser: needs 12 (range mod +4), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 11, base TN 8 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 0.78)
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 5 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 6 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 7 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 7 -> miss
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 11, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    PPC: needs 11 (range mod +2), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 11, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss
   [Heat] Red: 0 + movement 0 + weapons 20 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 18: Red @ 0308 SE: HP 377, pilot hits 0, engine 0, gyro 0, heat 0
@@ -492,14 +492,14 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement] Red: 0308 SE -> 0308 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: score 213.817 = dealt 0.84 x1.02 + (HP 192.0 - received 0.93 x0.91 - PSR 0.00) / enemy future 3.41 x my future 3.80 [enemy held at 0308; 162 spots with LOS]
   [Movement] Blue: 1201 NW -> 1403 N, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Red -> Blue: range 11, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 3 + LOS 1 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 0.78)
-    CLERMediumLaser: needs 12 (range mod +4), rolled 11 -> miss
-    CLERMediumLaser: needs 12 (range mod +4), rolled 8 -> miss
-    CLERMediumLaser: needs 12 (range mod +4), rolled 9 -> miss
-    CLERMediumLaser: needs 12 (range mod +4), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 11, base TN 8 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 0.78)
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 11 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 8 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 9 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R long range 4), rolled 8 -> miss
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 11, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    PPC: needs 11 (range mod +2), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 11, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss
   [Heat] Red: 0 + movement 0 + weapons 20 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 19: Red @ 0308 SE: HP 377, pilot hits 0, engine 0, gyro 0, heat 0
@@ -511,13 +511,13 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement] Blue: 1403 N -> 1306 S, Run (11 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 475.201 = dealt 1.03 x1.09 + (HP 529.0 - received 0.84 x1.00 - PSR 0.00) / enemy future 3.61 x my future 3.24 [enemy held at 1306; 38 spots with LOS]
   [Movement] Red: 0308 SE -> 0407 NE, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    PPC: needs 11 (range mod +2), rolled 4 -> miss
-  [Ranged] Red -> Blue: range 9, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 0.78)
-    CLERMediumLaser: needs 12 (range mod +2), rolled 5 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 4 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 2 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 4 -> miss
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 9, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 0.78)
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 5 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 4 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 2 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 4 -> miss
   [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 20: Red @ 0407 NE: HP 377, pilot hits 0, engine 0, gyro 0, heat 0
@@ -529,16 +529,16 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement] Red: 0407 NE -> 0308 SE, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Blue: score 216.428 = dealt 3.62 x1.00 + (HP 192.0 - received 0.98 x1.00 - PSR 0.00) / enemy future 3.08 x my future 3.44 [enemy held at 0308; 194 spots with LOS]
   [Movement] Blue: 1306 S -> 0811 NW, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Red -> Blue: range 6, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 4 + LOS 1 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 0.78)
-    CLERMediumLaser: needs 12 (range mod +2), rolled 8 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 7 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 4 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 3 -> miss
-  [Ranged] Blue -> Red: range 6, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 3.61)
+  [Ranged] Red -> Blue: range 6, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods on the line 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 0.78)
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods on the line 1 + R medium range 2), rolled 8 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods on the line 1 + R medium range 2), rolled 7 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods on the line 1 + R medium range 2), rolled 4 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods on the line 1 + R medium range 2), rolled 3 -> miss
+  [Ranged] Blue -> Red: range 6, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 3.61)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 9 (range mod +0), rolled 11 -> HIT
-    Medium Laser: needs 11 (range mod +2), rolled 4 -> miss
-    Medium Laser: needs 11 (range mod +2), rolled 6 -> miss
+    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2), rolled 11 -> HIT
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 4 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss
   [Resolve] Blue -> Red: PPC
     PPC hit for 10:
       Hit location roll 3 (front table): Right Arm.
@@ -555,16 +555,16 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement] Blue: 0811 NW -> 1306 NW, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 410.264 = dealt 0.93 x0.91 + (HP 519.0 - received 0.84 x1.00 - PSR 0.00) / enemy future 3.73 x my future 2.94 [enemy held at 1306; 38 spots with LOS]
   [Movement] Red: 0308 SE -> 0407 NE, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 3 + heat 0); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1); firing ['Medium Laser', 'Medium Laser', 'PPC'] (weapon heat 16 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.83)
   [Ranged] Blue fires in order: ['PPC', 'Medium Laser', 'Medium Laser'].
-    PPC: needs 11 (range mod +2), rolled 3 -> miss
-    Medium Laser: needs 13 (range mod +4), rolled 7 -> miss
-    Medium Laser: needs 13 (range mod +4), rolled 5 -> miss
-  [Ranged] Red -> Blue: range 9, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 0.78)
-    CLERMediumLaser: needs 12 (range mod +2), rolled 6 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 10 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 10 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 7 -> miss
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 3 -> miss
+    Medium Laser: needs 13 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 7 -> miss
+    Medium Laser: needs 13 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 5 -> miss
+  [Ranged] Red -> Blue: range 9, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 0.78)
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 6 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 10 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 10 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
   [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 16 + engine 0 - sinks 22 -> 0
   -- end of turn 22: Red @ 0407 NE: HP 367, pilot hits 0, engine 0, gyro 0, heat 0
@@ -577,14 +577,14 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement select] Red: score 410.956 = dealt 3.00 x1.03 + (HP 519.0 - received 2.79 x1.00 - PSR 0.00) / enemy future 3.56 x my future 2.82 [enemy held at 1501; 71 spots with LOS]
   [Movement] Red: 0407 NE -> 0707 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 10, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    PPC: needs 9 (range mod +2), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 10, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 2.78)
+    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 5 -> miss
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 10, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 4 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 2.33)
-    CLERMediumLaser: needs 11 (range mod +2), rolled 6 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 8 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 12 -> HIT
-    CLERMediumLaser: needs 11 (range mod +2), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 10, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 69 = max 30 + sink 40 - current 0 - movement 1 - other 0; expected dmg 2.33)
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 6 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 8 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 12 -> HIT
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 6 -> miss
   [Resolve] Red -> Blue: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 3 (rear table): Right Arm.
@@ -620,14 +620,14 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement] Red: 0707 SE -> 0707 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: score 192.798 = dealt 0.83 x1.00 + (HP 180.0 - received 0.89 x0.72 - PSR 0.00) / enemy future 3.09 x my future 3.31 [enemy held at 0707; 124 spots with LOS]
   [Movement] Blue: 1501 NE -> 1405 N, Walk (8 MP, 5 hexes, 1 heat; budget walk 8 / run 12 / jump 0) - includes a backward move
-  [Ranged] Red -> Blue: range 7, base TN 10 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 4 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 0.78)
-    CLERMediumLaser: needs 12 (range mod +2), rolled 6 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 8 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 5 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 6 -> miss
-  [Ranged] Blue -> Red: range 7, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 2 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 51 = max 30 + sink 22 - current 0 - movement 1 - other 0; expected dmg 0.83)
-    Medium Laser: needs 11 (range mod +4), rolled 7 -> miss
-    Medium Laser: needs 11 (range mod +4), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 7, base TN 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 0.78)
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 8 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss
+  [Ranged] Blue -> Red: range 7, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 51 = max 30 + sink 22 - current 0 - movement 1 - other 0; expected dmg 0.83)
+    Medium Laser: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + R long range 4), rolled 7 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + R long range 4), rolled 6 -> miss
   [Heat] Red: 0 + movement 0 + weapons 20 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 1 + weapons 6 + engine 0 - sinks 22 -> 0
   -- end of turn 24: Red @ 0707 SE: HP 367, pilot hits 0, engine 0, gyro 0, heat 0
@@ -639,14 +639,14 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement] Blue: 1405 N -> 0502 SW, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 486.152 = dealt 5.33 x0.72 + (HP 519.0 - received 2.78 x1.00 - PSR 0.00) / enemy future 3.18 x my future 2.97 [enemy held at 0502; 25 spots with LOS]
   [Movement] Red: 0707 SE -> 0904 N, Run (6 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 4, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    Medium Laser: needs 9 (range mod +2), rolled 3 -> miss
-    Medium Laser: needs 9 (range mod +2), rolled 10 -> HIT
-  [Ranged] Red -> Blue: range 4, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 68 = max 30 + sink 40 - current 0 - movement 2 - other 0; expected dmg 4.67)
-    CLERMediumLaser: needs 10 (range mod +0), rolled 4 -> miss
-    CLERMediumLaser: needs 10 (range mod +0), rolled 5 -> miss
-    CLERMediumLaser: needs 10 (range mod +0), rolled 7 -> miss
-    CLERMediumLaser: needs 10 (range mod +0), rolled 7 -> miss
+  [Ranged] Blue -> Red: range 4, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 2.78)
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 3 -> miss
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 10 -> HIT
+  [Ranged] Red -> Blue: range 4, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 68 = max 30 + sink 40 - current 0 - movement 2 - other 0; expected dmg 4.67)
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 4 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 5 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 7 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 7 -> miss
   [Resolve] Blue -> Red: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 10 (left table): Right Arm.
@@ -664,12 +664,12 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
   [Movement select] Blue: score 212.142 = dealt 11.79 x1.30 + (HP 180.0 - received 9.33 x0.72 - PSR 0.00) / enemy future 2.86 x my future 3.24 [enemy held at 0904; 161 spots with LOS]
   [Movement] Blue: 0502 SW -> 0905 NE, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 3 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 8.17)
-    CLERMediumLaser: needs 7 (range mod +0), rolled 6 -> miss
-    CLERMediumLaser: needs 7 (range mod +0), rolled 5 -> miss
-  [Ranged] Blue -> Red: range 1, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 7.22)
-    Medium Laser: needs 6 (range mod +0), rolled 5 -> miss
-    Medium Laser: needs 6 (range mod +0), rolled 8 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 7 (G gunnery skill 4 + T target's movement 3); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 70 = max 30 + sink 40 - current 0 - movement 0 - other 0; expected dmg 8.17)
+    CLERMediumLaser: needs 7 (G gunnery skill 4 + T target's movement 3), rolled 6 -> miss
+    CLERMediumLaser: needs 7 (G gunnery skill 4 + T target's movement 3), rolled 5 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 7.22)
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 5 -> miss
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 8 -> HIT
   [Resolve] Blue -> Red: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 8 (rear table): Left Torso.
@@ -706,12 +706,12 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
     2/2 Criticals: CLDoubleHeatSink slot hit.
       Current crit slots in Left Torso: ['Engine', 'Engine', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'DESTROYED', 'DESTROYED', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Endo Steel', 'Endo Steel']
       Heat sink destroyed (CLDoubleHeatSink) - heat dissipation reduced (now 36).
-  [Physical] Blue -> Red: kick (Left Leg) needs 6 (piloting 5 + base 2 + attack -1), rolled 7 -> HIT (7 dmg, rear side)
+  [Physical] Blue -> Red: kick (Left Leg) needs 6 (G piloting skill 5 + A you ran 2 + O kick (Left Leg): its own modifier -1), rolled 7 -> HIT (7 dmg, rear side)
     kick (Left Leg) hits Red's Right Leg for 7.
 7 damage (PHYSICAL) incoming to Right Leg (rear_armor).
   [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (19 -> 12 remaining).
 PSR trigger: kicked -> +0.
-Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
+Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 9.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 10 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 6 + engine 0 - sinks 22 -> 0
@@ -724,13 +724,13 @@ Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   [Movement] Blue: 0905 NE -> 1312 S, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 366.273 = dealt 2.84 x1.28 + (HP 497.0 - received 0.00 x1.06 - PSR 0.00) / enemy future 3.77 x my future 2.75 [enemy held at 1312; 37 spots with LOS]
   [Movement] Red: 0904 N -> 0605 NE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Ranged] Blue -> Red: range 10, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 10, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 10, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 4 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 2.33)
-    CLERMediumLaser: needs 11 (range mod +2), rolled 10 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 7 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 2 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 5 -> miss
+  [Ranged] Red -> Blue: range 10, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 2.33)
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 10 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 7 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 2 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 5 -> miss
   [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
   -- end of turn 27: Red @ 0605 NE: HP 350, pilot hits 0, engine 0, gyro 0, heat 0
@@ -742,8 +742,8 @@ Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   [Movement] Red: 0605 NE -> 0306 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Blue: score 246.702 = dealt 0.00 x1.00 + (HP 180.0 - received 0.00 x0.72 - PSR 0.00) / enemy future 2.65 x my future 3.63 [enemy held at 0306; 199 spots with LOS]
   [Movement] Blue: 1312 S -> 1408 NE, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Red -> Blue: range 11, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 11, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 11, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 11, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
   -- end of turn 28: Red @ 0306 SE: HP 350, pilot hits 0, engine 0, gyro 0, heat 0
@@ -755,8 +755,8 @@ Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   [Movement] Blue: 1408 NE -> 1405 SW, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: no spot deals damage - closing fallback
   [Movement] Red: 0306 SE -> 0205 SE, Walk (3 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Ranged] Blue -> Red: range 12, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 12, base TN 12 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 4 + heat 0); firing nothing (weapon heat 0 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 12, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 12, base TN 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
   -- end of turn 29: Red @ 0205 SE: HP 350, pilot hits 0, engine 0, gyro 0, heat 0
@@ -768,12 +768,12 @@ Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   [Movement] Blue: 1405 SW -> 1502 NE, Run (12 MP, 9 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 368.310 = dealt 5.63 x1.01 + (HP 497.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.39 x my future 2.48 [enemy held at 1502; 82 spots with LOS]
   [Movement] Red: 0205 SE -> 0507 NE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 10, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 10, base TN 8 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 4.67)
-    CLERMediumLaser: needs 10 (range mod +2), rolled 9 -> miss
-    CLERMediumLaser: needs 10 (range mod +2), rolled 7 -> miss
-    CLERMediumLaser: needs 10 (range mod +2), rolled 8 -> miss
-    CLERMediumLaser: needs 10 (range mod +2), rolled 6 -> miss
+  [Ranged] Blue -> Red: range 10, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 10, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 4.67)
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 9 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 7 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 8 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 6 -> miss
   [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
   -- end of turn 30: Red @ 0507 NE: HP 350, pilot hits 0, engine 0, gyro 0, heat 0
@@ -785,13 +785,13 @@ Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   [Movement] Blue: 1502 NE -> 1605 N, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 363.260 = dealt 0.89 x0.72 + (HP 497.0 - received 0.00 x1.06 - PSR 0.00) / enemy future 3.28 x my future 2.40 [enemy held at 1605; 21 spots with LOS]
   [Movement] Red: 0507 NE -> 0705 N, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 9, base TN 10 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 2 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 0.78)
-    CLERMediumLaser: needs 12 (range mod +2), rolled 6 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 12 -> HIT
-    CLERMediumLaser: needs 12 (range mod +2), rolled 9 -> miss
-    CLERMediumLaser: needs 12 (range mod +2), rolled 9 -> miss
+  [Ranged] Red -> Blue: range 9, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 0.78)
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 6 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 12 -> HIT
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 9 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 9 -> miss
   [Resolve] Red -> Blue: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 6 (left table): Left Leg.
@@ -809,14 +809,14 @@ Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
   [Movement select] Blue: score 218.410 = dealt 11.00 x0.99 + (HP 173.0 - received 8.89 x0.73 - PSR 0.00) / enemy future 2.55 x my future 3.18 [enemy held at 0606; 123 spots with LOS]
   [Movement] Blue: 1605 N -> 0605 SW, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 4 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 7.78)
-    CLERMediumLaser: needs 9 (range mod +0), rolled 10 -> HIT
-    CLERMediumLaser: needs 9 (range mod +0), rolled 4 -> miss
-    CLERMediumLaser: needs 9 (range mod +0), rolled 5 -> miss
-    CLERMediumLaser: needs 9 (range mod +0), rolled 12 -> HIT
-  [Ranged] Blue -> Red: range 1, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 7.22)
-    Medium Laser: needs 6 (range mod +0), rolled 6 -> HIT
-    Medium Laser: needs 6 (range mod +0), rolled 7 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 7.78)
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 10 -> HIT
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 4 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 5 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 12 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 7.22)
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 6 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 7 -> HIT
   [Resolve] Red -> Blue: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 8 (left table): Center Torso.
@@ -839,12 +839,12 @@ Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 9.
       Hit location roll 5 (left table): Left Arm.
 5 damage (ENERGY) incoming to Left Arm (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (17 -> 12 remaining).
-  [Physical] Blue -> Red: kick (Left Leg) needs 6 (piloting 5 + base 2 + attack -1), rolled 6 -> HIT (7 dmg, left side)
+  [Physical] Blue -> Red: kick (Left Leg) needs 6 (G piloting skill 5 + A you ran 2 + O kick (Left Leg): its own modifier -1), rolled 6 -> HIT (7 dmg, left side)
     kick (Left Leg) hits Red's Left Leg for 7.
 7 damage (PHYSICAL) incoming to Left Leg (armor).
   [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (34 -> 27 remaining).
 PSR trigger: kicked -> +0.
-Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
+Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 5.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 6 + engine 0 - sinks 22 -> 0
@@ -857,14 +857,14 @@ Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
   [Movement] Blue: 0605 SW -> 0515 SE, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 407.385 = dealt 6.19 x0.74 + (HP 480.0 - received 1.67 x1.00 - PSR 0.00) / enemy future 3.60 x my future 3.03 [enemy held at 0515; 46 spots with LOS]
   [Movement] Red: 0606 SE -> 0611 S, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 4, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 1.67)
-    Medium Laser: needs 10 (range mod +2), rolled 7 -> miss
-    Medium Laser: needs 10 (range mod +2), rolled 7 -> miss
-  [Ranged] Red -> Blue: range 4, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 4 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 64 = max 30 + sink 36 - current 0 - movement 2 - other 0; expected dmg 4.67)
-    CLERMediumLaser: needs 10 (range mod +0), rolled 8 -> miss
-    CLERMediumLaser: needs 10 (range mod +0), rolled 7 -> miss
-    CLERMediumLaser: needs 10 (range mod +0), rolled 10 -> HIT
-    CLERMediumLaser: needs 10 (range mod +0), rolled 7 -> miss
+  [Ranged] Blue -> Red: range 4, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 1.67)
+    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R medium range 2), rolled 7 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R medium range 2), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 4, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 64 = max 30 + sink 36 - current 0 - movement 2 - other 0; expected dmg 4.67)
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 8 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 7 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 10 -> HIT
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 7 -> miss
   [Resolve] Red -> Blue: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 6 (left table): Left Leg.
@@ -882,20 +882,20 @@ Red: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 5.
   [Movement select] Blue: score 166.381 = dealt 4.59 x1.33 + (HP 150.0 - received 5.69 x0.76 - PSR 0.00) / enemy future 3.17 x my future 3.49 [enemy held at 0813; 257 spots with LOS]
   [Movement] Blue: 0515 SE -> 0713 S, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 64 = max 30 + sink 36 - current 0 - movement 2 - other 0; expected dmg 3.89)
-    CLERMediumLaser: needs 9 (range mod +0), rolled 3 -> miss
-    CLERMediumLaser: needs 9 (range mod +0), rolled 2 -> miss
-  [Ranged] Blue -> Red: range 1, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    Medium Laser: needs 9 (range mod +0), rolled 8 -> miss
-    Medium Laser: needs 9 (range mod +0), rolled 9 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 64 = max 30 + sink 36 - current 0 - movement 2 - other 0; expected dmg 3.89)
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 3 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 2 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 2.78)
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 8 -> miss
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 9 -> HIT
   [Resolve] Blue -> Red: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 7 (rear table): Center Torso.
 5 damage (ENERGY) incoming to Center Torso (rear_armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (10 -> 5 remaining).
-  [Physical] Blue -> Red: kick (Left Leg) needs 9 (piloting 5 + base 5 + attack -1), rolled 2 -> miss (7 dmg, rear side)
+  [Physical] Blue -> Red: kick (Left Leg) needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2 + O kick (Left Leg): its own modifier -1), rolled 2 -> miss (7 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
+Blue: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 6 + engine 0 - sinks 22 -> 0
@@ -909,12 +909,12 @@ Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
   [Movement select] Blue: score 171.685 = dealt 11.87 x1.35 + (HP 150.0 - received 18.79 x0.76 - PSR 0.00) / enemy future 3.08 x my future 3.54 [enemy held at 0813; 311 spots with LOS]
   [Movement] Blue: 0713 S -> 0713 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 66 = max 30 + sink 36 - current 0 - movement 0 - other 0; expected dmg 12.83)
-    CLERMediumLaser: needs 4 (range mod +0), rolled 5 -> HIT
-    CLERMediumLaser: needs 4 (range mod +0), rolled 12 -> HIT
-  [Ranged] Blue -> Red: range 1, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 2 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 52 = max 30 + sink 22 - current 0 - movement 0 - other 0; expected dmg 7.22)
-    Medium Laser: needs 6 (range mod +0), rolled 9 -> HIT
-    Medium Laser: needs 6 (range mod +0), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 66 = max 30 + sink 36 - current 0 - movement 0 - other 0; expected dmg 12.83)
+    CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 5 -> HIT
+    CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 12 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + O woods in the target's hex 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 52 = max 30 + sink 22 - current 0 - movement 0 - other 0; expected dmg 7.22)
+    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 9 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 4 -> miss
   [Resolve] Red -> Blue: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 6 (left table): Left Leg.
@@ -986,7 +986,7 @@ Blue: Attack Phase PSR: needs 5 (Piloting 5 + +0). Rolled 11.
     2/2 Criticals: Clan Ammo LRM-20 (Clan) Artemis-capable slot hit.
       Current crit slots in Left Torso: ['Engine', 'Engine', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Endo Steel', 'Endo Steel']
 PSR trigger: 2 leg actuator(s) destroyed at Left Leg this phase -> +2, one roll.
-Blue: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 7.
+Blue: Attack Phase PSR: needs 7 (G piloting skill 5 + O leg actuator destroyed at Left Leg this phase 2). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 10 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 6 + engine 5 - sinks 22 -> 0
@@ -1001,13 +1001,13 @@ Blue: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 7.
   [Movement select] Blue: score 112.551 = dealt 6.64 x1.47 + (HP 128.0 - received 12.68 x0.91 - PSR 0.00) / enemy future 4.02 x my future 3.55 [enemy held at 0813; 221 spots with LOS]
   [Movement] Blue: 0713 S -> 1012 NE, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 9 / jump 0) - includes a backward move
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 2, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 10.11)
-    CLERMediumLaser: needs 6 (range mod +0), rolled 8 -> HIT
-    CLERMediumLaser: needs 6 (range mod +0), rolled 2 -> miss
+  [Ranged] Red -> Blue: range 2, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 10.11)
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 8 -> HIT
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 2 -> miss
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 2, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 2 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 46 = max 30 + sink 22 - current 0 - movement 1 - other 5; expected dmg 5.83)
-    Medium Laser: needs 7 (range mod +0), rolled 11 -> HIT
-    Medium Laser: needs 7 (range mod +0), rolled 10 -> HIT
+  [Ranged] Blue -> Red: range 2, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 46 = max 30 + sink 22 - current 0 - movement 1 - other 5; expected dmg 5.83)
+    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 11 -> HIT
+    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 10 -> HIT
   [Resolve] Red -> Blue: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 7 (rear table): Center Torso.
@@ -1050,13 +1050,13 @@ Blue: Attack Phase PSR: needs 7 (Piloting 5 + +2). Rolled 7.
   [Movement select] Blue: score 112.795 = dealt 9.63 x1.85 + (HP 119.0 - received 17.87 x0.94 - PSR 0.00) / enemy future 4.15 x my future 3.86 [enemy held at 0813; 222 spots with LOS]
   [Movement] Blue: 1012 NE -> 1012 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 6 / run 9 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 2, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 64 = max 30 + sink 34 - current 0 - movement 0 - other 0; expected dmg 12.83)
-    CLERMediumLaser: needs 4 (range mod +0), rolled 10 -> HIT
-    CLERMediumLaser: needs 4 (range mod +0), rolled 5 -> HIT
+  [Ranged] Red -> Blue: range 2, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 64 = max 30 + sink 34 - current 0 - movement 0 - other 0; expected dmg 12.83)
+    CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 10 -> HIT
+    CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 5 -> HIT
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 2, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 2 + heat 0); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 47 = max 30 + sink 22 - current 0 - movement 0 - other 5; expected dmg 7.22)
-    Medium Laser: needs 6 (range mod +0), rolled 5 -> miss
-    Medium Laser: needs 6 (range mod +0), rolled 2 -> miss
+  [Ranged] Blue -> Red: range 2, base TN 6 (G gunnery skill 4 + O woods in the target's hex 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 47 = max 30 + sink 22 - current 0 - movement 0 - other 5; expected dmg 7.22)
+    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 5 -> miss
+    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 2 -> miss
   [Resolve] Red -> Blue: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 8 (rear table): Left Torso.

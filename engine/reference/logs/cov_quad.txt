@@ -11,14 +11,14 @@
   [Movement select] Red: score 623.436 = dealt 18.24 x1.01 + (HP 366.0 - received 0.83 x1.01 - PSR 0.00) / enemy future 5.53 x my future 9.16 [enemy held at 0804; 251 spots with LOS]
   [Movement] Red: 0505 S -> 0805 NE, Walk (7 MP, 5 hexes, 1 heat; budget walk 7 / run 11 / jump 0)
   [Ranged] Blue turns its turret 1 right (Red is in its torso's right side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['Light PPC', 'Light PPC'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.83)
-    Light PPC: needs 11 (range mod +3), rolled 7 -> miss
-    Light PPC: needs 11 (range mod +3), rolled 9 -> miss
-  [Ranged] Red -> Blue: range 1, base TN 7 (gunnery 4 + AMM 1 [Walk] + TMM 2 + LOS 0 + heat 0); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 12.25)
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['Light PPC', 'Light PPC'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    Light PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R inside the weapon's minimum range 3), rolled 7 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R inside the weapon's minimum range 3), rolled 9 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 12.25)
   [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 7 (range mod +0), rolled 7 -> HIT
-    Medium Laser: needs 7 (range mod +0), rolled 3 -> miss
-    SRM 6: needs 7 (range mod +0), rolled 10 -> HIT [IS Ammo SRM-6: 14 shots left]
+    Large Laser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 7 -> HIT
+    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 3 -> miss
+    SRM 6: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 2), rolled 10 -> HIT [IS Ammo SRM-6: 14 shots left]
   [Resolve] Red -> Blue: Large Laser
     Large Laser hit for 8:
       Hit location roll 10 (right table): Front Left Leg.
@@ -38,12 +38,12 @@
       Group 4/4: Hit location roll 7 (right table): Right Torso.
 2 damage (MISSILE) incoming to Right Torso (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (19 -> 17 remaining).
-  [Physical] Red -> Blue: kick (Front Left Leg) needs 7 (piloting 5 + base 3 + attack -1), rolled 7 -> HIT (11 dmg, right side)
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 7 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O kick (Front Left Leg): its own modifier -1), rolled 7 -> HIT (11 dmg, right side)
     kick (Front Left Leg) hits Blue's Front Right Leg for 11.
 11 damage (PHYSICAL) incoming to Front Right Leg (armor).
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (25 -> 14 remaining).
 PSR trigger: kicked -> +0.
-Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 9.
+Blue: Attack Phase PSR: needs 4 (G piloting skill 5 + O kicked 0 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 9.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 1 + weapons 15 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
@@ -56,16 +56,16 @@ Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 9.
   [Movement] Red: 0805 NE -> 1208 SW, Run (11 MP, 8 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
   [Movement select] Blue: score 126.295 = dealt 9.53 x1.01 + (HP 403.0 - received 8.28 x1.00 - PSR 0.00) / enemy future 14.03 x my future 4.15 [enemy held at 1208; 34 spots with LOS]
   [Movement] Blue: 0804 NE -> 0806 S, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 4, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 1 + heat 0); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 8.28)
+  [Ranged] Red -> Blue: range 4, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 8.28)
   [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 7 (range mod +0), rolled 4 -> miss
-    Medium Laser: needs 9 (range mod +2), rolled 6 -> miss
-    SRM 6: needs 9 (range mod +2), rolled 10 -> HIT [IS Ammo SRM-6: 13 shots left]
-  [Ranged] Blue -> Red: range 4, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 3 + LOS 1 + heat 0); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 8.89)
+    Large Laser: needs 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1), rolled 4 -> miss
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R medium range 2), rolled 6 -> miss
+    SRM 6: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R medium range 2), rolled 10 -> HIT [IS Ammo SRM-6: 13 shots left]
+  [Ranged] Blue -> Red: range 4, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 8.89)
   [Ranged] Blue fires in order: ['ISImprovedHeavyGaussRifle', 'Light PPC', 'Light PPC'].
-    ISImprovedHeavyGaussRifle: needs 9 (range mod +0), rolled 6 -> miss [ISImprovedHeavyGauss Ammo: 3 shots left]
-    Light PPC: needs 9 (range mod +0), rolled 7 -> miss
-    Light PPC: needs 9 (range mod +0), rolled 11 -> HIT
+    ISImprovedHeavyGaussRifle: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1), rolled 6 -> miss [ISImprovedHeavyGauss Ammo: 3 shots left]
+    Light PPC: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1), rolled 7 -> miss
+    Light PPC: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1), rolled 11 -> HIT
   [Resolve] Red -> Blue: SRM 6
     SRM 6 hit: cluster roll 10 on the 6-column table -> 5 connect (10 dmg).
       Group 1/5: Hit location roll 10 (left table): Front Right Leg.
@@ -100,25 +100,25 @@ Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 9.
   [Movement select] Red: score 1057.994 = dealt 14.09 x1.00 + (HP 361.0 - received 0.28 x1.00 - PSR 0.00) / enemy future 4.61 x my future 13.36 [enemy held at 0409; 178 spots with LOS]
   [Movement] Red: 1208 SW -> 0510 N, Run (11 MP, 8 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
   [Ranged] Blue turns its turret 1 left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['Light PPC', 'Light PPC'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.28)
-    Light PPC: needs 12 (range mod +3), rolled 6 -> miss
-    Light PPC: needs 12 (range mod +3), rolled 8 -> miss
-  [Ranged] Red -> Blue: range 1, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 8.75)
+  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['Light PPC', 'Light PPC'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.28)
+    Light PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R inside the weapon's minimum range 3), rolled 6 -> miss
+    Light PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R inside the weapon's minimum range 3), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 8.75)
   [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 8 (range mod +0), rolled 10 -> HIT
-    Medium Laser: needs 8 (range mod +0), rolled 7 -> miss
-    SRM 6: needs 8 (range mod +0), rolled 2 -> miss [IS Ammo SRM-6: 12 shots left]
+    Large Laser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 10 -> HIT
+    Medium Laser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 7 -> miss
+    SRM 6: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 2 -> miss [IS Ammo SRM-6: 12 shots left]
   [Resolve] Red -> Blue: Large Laser
     Large Laser hit for 8:
       Hit location roll 6 (left table): Rear Left Leg.
 8 damage (ENERGY) incoming to Rear Left Leg (armor).
   [STANDARD/ENERGY] 8 armor pts destroyed at armor (25 -> 17 remaining).
-  [Physical] Red -> Blue: kick (Front Left Leg) needs 8 (piloting 5 + base 4 + attack -1), rolled 12 -> HIT (11 dmg, left side)
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 8 (G piloting skill 5 + A you ran 2 + T target's movement 2 + O kick (Front Left Leg): its own modifier -1), rolled 12 -> HIT (11 dmg, left side)
     kick (Front Left Leg) hits Blue's Front Left Leg for 11.
 11 damage (PHYSICAL) incoming to Front Left Leg (armor).
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (13 -> 2 remaining).
 PSR trigger: kicked -> +0.
-Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 3.
+Blue: Attack Phase PSR: needs 4 (G piloting skill 5 + O kicked 0 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
@@ -142,13 +142,13 @@ Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
   [Movement select] Blue: score 94.650 = dealt 11.63 x1.33 + (HP 367.0 - received 8.46 x0.96 - PSR 0.00) / enemy future 17.43 x my future 3.85 [enemy held at 0510; 38 spots with LOS]
   [Movement] Blue: 0409 SW -> 0609 S, Run (4 MP, 2 hexes, 2 heat; budget walk 4 / run 6 / jump 0; stood up with 4 MP left)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue -> Red: range 1, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 3 + LOS 0 + heat 0); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 6.39)
+  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 6.39)
   [Ranged] Blue fires in order: ['ISImprovedHeavyGaussRifle', 'Light PPC', 'Light PPC'].
-    ISImprovedHeavyGaussRifle: needs 9 (range mod +0), rolled 2 -> miss [ISImprovedHeavyGauss Ammo: 2 shots left]
-    Light PPC: needs 12 (range mod +3), rolled 6 -> miss
-    Light PPC: needs 12 (range mod +3), rolled 6 -> miss
-  [Physical] Red -> Blue: mule kick (Rear Left Leg) needs 6 (piloting 5 + base 2 + attack -1), rolled 8 -> HIT (11 dmg, right side)
-  [Physical] Blue -> Red: kick (Front Left Leg) needs 9 (piloting 5 + base 5 + attack -1), rolled 11 -> HIT (14 dmg, rear side)
+    ISImprovedHeavyGaussRifle: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 2 -> miss [ISImprovedHeavyGauss Ammo: 2 shots left]
+    Light PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R inside the weapon's minimum range 3), rolled 6 -> miss
+    Light PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R inside the weapon's minimum range 3), rolled 6 -> miss
+  [Physical] Red -> Blue: mule kick (Rear Left Leg) needs 6 (G piloting skill 5 + A you ran 2 + O mule kick (Rear Left Leg): its own modifier -1), rolled 8 -> HIT (11 dmg, right side)
+  [Physical] Blue -> Red: kick (Front Left Leg) needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O kick (Front Left Leg): its own modifier -1), rolled 11 -> HIT (14 dmg, rear side)
     mule kick (Rear Left Leg) hits Blue's Front Right Leg for 11.
 11 damage (PHYSICAL) incoming to Front Right Leg (armor).
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (12 -> 1 remaining).
@@ -156,10 +156,10 @@ Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
 14 damage (PHYSICAL) incoming to Rear Right Leg (rear_armor).
   [STANDARD/PHYSICAL] 14 armor pts destroyed at armor (21 -> 7 remaining).
 PSR trigger: kicked -> +0.
-Red: Attack Phase PSR: needs 3 (Piloting 5 + -2). Rolled 6.
+Red: Attack Phase PSR: needs 3 (G piloting skill 5 + O kicked 0 + O quad with every leg -2). Rolled 6.
   Succeeded - remains standing.
 PSR trigger: kicked -> +0.
-Blue: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 3.
+Blue: Attack Phase PSR: needs 4 (G piloting skill 5 + O kicked 0 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
@@ -183,14 +183,14 @@ Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
   [Movement select] Red: score 1288.950 = dealt 44.76 x1.01 + (HP 347.0 - received 1.67 x0.97 - PSR 0.00) / enemy future 5.30 x my future 19.09 [enemy held at 0512; 259 spots with LOS]
   [Movement] Red: 0510 SW -> 0611 NW, Walk (6 MP, 3 hexes, 1 heat; budget walk 7 / run 11 / jump 0) - includes a backward move
   [Ranged] Blue turns its turret 1 left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['Light PPC', 'Light PPC'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.67)
-    Light PPC: needs 10 (range mod +3), rolled 10 -> HIT
-    Light PPC: needs 10 (range mod +3), rolled 10 -> HIT
-  [Ranged] Red -> Blue: range 1, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 15.17)
+  [Ranged] Blue -> Red: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['Light PPC', 'Light PPC'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.67)
+    Light PPC: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R inside the weapon's minimum range 3), rolled 10 -> HIT
+    Light PPC: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R inside the weapon's minimum range 3), rolled 10 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 15.17)
   [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 6 (range mod +0), rolled 8 -> HIT
-    Medium Laser: needs 6 (range mod +0), rolled 9 -> HIT
-    SRM 6: needs 6 (range mod +0), rolled 6 -> HIT [IS Ammo SRM-6: 11 shots left]
+    Large Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 8 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 9 -> HIT
+    SRM 6: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 6 -> HIT [IS Ammo SRM-6: 11 shots left]
   [Resolve] Blue -> Red: Light PPC
     Light PPC hit for 5:
       Hit location roll 6 (left table): Rear Left Leg.
@@ -263,7 +263,7 @@ Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
       Leg actuator hit at Front Left Leg (4 destroyed there) - walk MP now 1.
 PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 3 leg actuator(s) destroyed at Front Left Leg this phase -> +3, one roll.
-Blue: Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 5.
+Blue: Attack Phase PSR 1/2: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Front Left Leg this phase 3 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 5.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Rear Right Leg
@@ -276,7 +276,7 @@ FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 3: f
     1 critical hit(s).
     1/1 Criticals: Front Left Leg critical slots exhausted during this round - discarded (no transfer).
   Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
-  [Physical] Red -> Blue: kick (Front Left Leg) needs 4 (piloting 5 + base 0 + attack -1), rolled 10 -> HIT (11 dmg, left side)
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 4 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O target is prone -2 + O kick (Front Left Leg): its own modifier -1), rolled 10 -> HIT (11 dmg, left side)
     kick (Front Left Leg) hits Blue's Rear Left Leg for 11.
 11 damage (PHYSICAL) incoming to Rear Left Leg (armor).
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (17 -> 6 remaining).
@@ -293,16 +293,16 @@ Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
   Success - Barghest BGS-4X is standing (remaining running MP 0).
   [Movement select] Blue: score 72.608 = dealt 22.52 x1.00 + (HP 300.0 - received 45.37 x0.86 - PSR 0.00) / enemy future 26.25 x my future 5.05 [enemy held at 0611; 6 spots with LOS]
   [Movement] Blue: 0512 S -> 0512 N, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
-  [Ranged] Red -> Blue: range 1, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 19.25)
+  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 19.25)
   [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 4 (range mod +0), rolled 7 -> HIT
-    Medium Laser: needs 4 (range mod +0), rolled 6 -> HIT
-    SRM 6: needs 4 (range mod +0), rolled 7 -> HIT [IS Ammo SRM-6: 10 shots left]
-  [Ranged] Blue -> Red: range 1, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 18.67)
+    Large Laser: needs 4 (G gunnery skill 4), rolled 7 -> HIT
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 6 -> HIT
+    SRM 6: needs 4 (G gunnery skill 4), rolled 7 -> HIT [IS Ammo SRM-6: 10 shots left]
+  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 18.67)
   [Ranged] Blue fires in order: ['ISImprovedHeavyGaussRifle', 'Light PPC', 'Light PPC'].
-    ISImprovedHeavyGaussRifle: needs 6 (range mod +0), rolled 6 -> HIT [ISImprovedHeavyGauss Ammo: 1 shots left]
-    Light PPC: needs 9 (range mod +3), rolled 5 -> miss
-    Light PPC: needs 9 (range mod +3), rolled 6 -> miss
+    ISImprovedHeavyGaussRifle: needs 6 (G gunnery skill 4 + A you ran 2), rolled 6 -> HIT [ISImprovedHeavyGauss Ammo: 1 shots left]
+    Light PPC: needs 9 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 3), rolled 5 -> miss
+    Light PPC: needs 9 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 3), rolled 6 -> miss
   [Resolve] Red -> Blue: Large Laser
     Large Laser hit for 8:
       Hit location roll 6 (right table): Rear Right Leg.
@@ -354,10 +354,10 @@ Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
       Leg actuator hit at Front Left Leg (1 destroyed there) - walk MP now 6.
 PSR trigger: 22 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 1 leg actuator(s) destroyed at Front Left Leg this phase -> +1, one roll.
-Red: Attack Phase PSR 1/2: needs 5 (Piloting 5 + +0). Rolled 5.
-Red: Attack Phase PSR 2/2: needs 5 (Piloting 5 + +0). Rolled 5.
+Red: Attack Phase PSR 1/2: needs 5 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Front Left Leg this phase 1 + O quad with every leg -2). Rolled 5.
+Red: Attack Phase PSR 2/2: needs 5 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Front Left Leg this phase 1 + O quad with every leg -2). Rolled 5.
   Succeeded - remains standing.
-  [Physical] Red -> Blue: kick (Front Left Leg) needs 5 (piloting 5 + base 0 + attack +0), rolled 11 -> HIT (11 dmg, right side)
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 5 (G piloting skill 5), rolled 11 -> HIT (11 dmg, right side)
     kick (Front Left Leg) hits Blue's Front Right Leg for 11.
 11 damage (PHYSICAL) incoming to Front Right Leg (armor).
   [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (1 -> 0 remaining). 10 damage applied to structure [STANDARD] (15 -> 5/15 remaining).
@@ -374,8 +374,8 @@ Red: Attack Phase PSR 2/2: needs 5 (Piloting 5 + +0). Rolled 5.
       Leg actuator hit at Front Right Leg (1 destroyed there) - walk MP now 1.
 PSR trigger: 1 leg actuator(s) destroyed at Front Right Leg this phase -> +1, one roll.
 PSR trigger: kicked -> +0.
-Blue: Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 9.
-Blue: Attack Phase PSR 2/2: needs 8 (Piloting 5 + +3). Rolled 12.
+Blue: Attack Phase PSR 1/2: needs 8 (G piloting skill 5 + O leg actuator destroyed at Front Right Leg this phase 1 + O kicked 0 + O leg actuators destroyed earlier 4 + O a quad with a hip out keeps a leg -1 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 9.
+Blue: Attack Phase PSR 2/2: needs 8 (G piloting skill 5 + O leg actuator destroyed at Front Right Leg this phase 1 + O kicked 0 + O leg actuators destroyed earlier 4 + O a quad with a hip out keeps a leg -1 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 12.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 15 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 12 + engine 0 - sinks 20 -> 0
@@ -401,16 +401,16 @@ Blue: Attack Phase PSR 2/2: needs 8 (Piloting 5 + +3). Rolled 12.
   [Movement] Blue: 0611 N -> 0611 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 1 / run 2 / jump 0)
   [Movement select] Red: score 1019.709 = dealt 2.15 x1.00 + (HP 309.0 - received 3.26 x0.92 - PSR 0.00) / enemy future 7.42 x my future 24.67 [enemy held at 0611; 104 spots with LOS]
   [Movement] Red: 0306 NW -> 0403 SE, Run (9 MP, 5 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 3 + heat 0); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 2.67)
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 2.67)
   [Ranged] Blue fires in order: ['ISImprovedHeavyGaussRifle', 'Light PPC', 'Light PPC'].
-    ISImprovedHeavyGaussRifle: needs 11 (range mod +2), rolled 7 -> miss [ISImprovedHeavyGauss Ammo: 0 shots left]
-    Light PPC: needs 11 (range mod +2), rolled 12 -> HIT
-    Light PPC: needs 11 (range mod +2), rolled 8 -> miss
-  [Ranged] Red -> Blue: range 9, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.69)
+    ISImprovedHeavyGaussRifle: needs 11 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 7 -> miss [ISImprovedHeavyGauss Ammo: 0 shots left]
+    Light PPC: needs 11 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 12 -> HIT
+    Light PPC: needs 11 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 9, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.69)
   [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 10 (range mod +2), rolled 7 -> miss
-    Medium Laser: needs 12 (range mod +4), rolled 9 -> miss
-    SRM 6: needs 12 (range mod +4), rolled 10 -> miss [IS Ammo SRM-6: 9 shots left]
+    Large Laser: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
+    Medium Laser: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 9 -> miss
+    SRM 6: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 10 -> miss [IS Ammo SRM-6: 9 shots left]
   [Resolve] Blue -> Red: Light PPC
     Light PPC hit for 5:
       Hit location roll 7 (right table): Right Torso.
@@ -427,16 +427,16 @@ Blue: Attack Phase PSR 2/2: needs 8 (Piloting 5 + +3). Rolled 12.
   [Movement] Blue: 0611 N -> 0611 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 1 / run 2 / jump 0)
   [Movement select] Red: score 924.937 = dealt 2.15 x1.00 + (HP 304.0 - received 6.68 x0.92 - PSR 0.00) / enemy future 7.24 x my future 22.43 [enemy held at 0611; 149 spots with LOS]
   [Movement] Red: 0403 SE -> 0504 SE, Run (8 MP, 3 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
-  [Ranged] Blue -> Red: range 8, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 3 + heat 0); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 5.33)
+  [Ranged] Blue -> Red: range 8, base TN 8 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 5.33)
   [Ranged] Blue fires in order: ['ISImprovedHeavyGaussRifle', 'Light PPC', 'Light PPC'].
-    ISImprovedHeavyGaussRifle: needs 10 (range mod +2), rolled 11 -> HIT [ISImprovedHeavyGauss Ammo: 3 shots left]
-    Light PPC: needs 10 (range mod +2), rolled 8 -> miss
-    Light PPC: needs 10 (range mod +2), rolled 4 -> miss
-  [Ranged] Red -> Blue: range 8, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.69)
+    ISImprovedHeavyGaussRifle: needs 10 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 11 -> HIT [ISImprovedHeavyGauss Ammo: 3 shots left]
+    Light PPC: needs 10 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 8 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 8, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.69)
   [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 10 (range mod +2), rolled 11 -> HIT
-    Medium Laser: needs 12 (range mod +4), rolled 4 -> miss
-    SRM 6: needs 12 (range mod +4), rolled 6 -> miss [IS Ammo SRM-6: 8 shots left]
+    Large Laser: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 11 -> HIT
+    Medium Laser: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 4 -> miss
+    SRM 6: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 6 -> miss [IS Ammo SRM-6: 8 shots left]
   [Resolve] Blue -> Red: ISImprovedHeavyGaussRifle
     ISImprovedHeavyGaussRifle hit for 22:
       Hit location roll 10 (right table): Front Left Leg.
@@ -522,7 +522,7 @@ FALL (automatic fall): Scorpion SCP-1N (Wendall 2) takes 6 falling damage (1D6 6
 
 === TURN 10 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 7).
-Stand attempt 1: needs 10 (Piloting 5 + +5, incl. -1 for standing). Rolled 6.
+Stand attempt 1: needs 10 (G piloting skill 5 + O leg actuators destroyed earlier 5 + O legs destroyed earlier 1 + O a quad with a hip out keeps a leg -1 + O small or torso-mounted cockpit 1 + O standing up -1). Rolled 6.
   Failed to stand.
 FALL (failed to stand): Barghest BGS-4X takes 7 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Front Right Leg
@@ -542,20 +542,20 @@ FALL (failed to stand): Barghest BGS-4X takes 7 falling damage (1D6 3: front tab
   Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Blue: still prone at 0611.
-Stand attempt 1: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 7.
+Stand attempt 1: needs 5 (G piloting skill 5 + O legs destroyed earlier 1 + O standing up -1). Rolled 7.
   Success - Scorpion SCP-1N (Wendall 2) is standing (remaining running MP 7).
   [Movement select] Red: score 598.003 = dealt 17.14 x1.00 + (HP 269.0 - received 5.48 x1.00 - PSR 0.00) / enemy future 8.72 x my future 19.23 [enemy held at 0611; 64 spots with LOS]
   [Movement] Red: 0504 SE -> 0609 S, Run (7 MP, 6 hexes, 2 heat; budget walk 6 / run 9 / jump 0; stood up with 7 MP left)
-  [Ranged] Blue -> Red: range 2, base TN 10 (gunnery 4 + AMM 2 [Run] + TMM 2 + LOS 0 + heat 0 + prone +2); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 3.94)
+  [Ranged] Blue -> Red: range 2, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O firing while prone 2); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 3.94)
   [Ranged] Blue fires in order: ['ISImprovedHeavyGaussRifle', 'Light PPC', 'Light PPC'].
-    ISImprovedHeavyGaussRifle: needs 10 (range mod +0), rolled 7 -> miss [ISImprovedHeavyGauss Ammo: 2 shots left]
-    Light PPC: needs 12 (range mod +2), rolled 8 -> miss
-    Light PPC: needs 12 (range mod +2), rolled 8 -> miss
-  [Ranged] Red -> Blue: range 2, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0 + prone target 1); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 12.25)
+    ISImprovedHeavyGaussRifle: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O firing while prone 2), rolled 7 -> miss [ISImprovedHeavyGauss Ammo: 2 shots left]
+    Light PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O firing while prone 2 + R inside the weapon's minimum range 2), rolled 8 -> miss
+    Light PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O firing while prone 2 + R inside the weapon's minimum range 2), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 2, base TN 7 (G gunnery skill 4 + A you ran 2 + O target is prone 1); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 12.25)
   [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 7 (range mod +0), rolled 6 -> miss
-    Medium Laser: needs 7 (range mod +0), rolled 7 -> HIT
-    SRM 6: needs 7 (range mod +0), rolled 6 -> miss [IS Ammo SRM-6: 7 shots left]
+    Large Laser: needs 7 (G gunnery skill 4 + A you ran 2 + O target is prone 1), rolled 6 -> miss
+    Medium Laser: needs 7 (G gunnery skill 4 + A you ran 2 + O target is prone 1), rolled 7 -> HIT
+    SRM 6: needs 7 (G gunnery skill 4 + A you ran 2 + O target is prone 1), rolled 6 -> miss [IS Ammo SRM-6: 7 shots left]
   [Resolve] Red -> Blue: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 11 (front table): Front Left Leg.
@@ -573,7 +573,7 @@ Stand attempt 1: needs 5 (Piloting 5 + +0, incl. -1 for standing). Rolled 7.
   Initiative: Red lost the roll, moves first (rolled Red 9, Blue 11).
   [Movement select] Red: score 679.616 = dealt 25.60 x1.11 + (HP 269.0 - received 0.33 x0.97 - PSR 0.00) / enemy future 8.05 x my future 19.52 [two-ply, 156 of 770 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0611 N Run]
   [Movement] Red: 0609 S -> 0512 N, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 9 / jump 0) - includes a backward move
-Stand attempt 1: needs 10 (Piloting 5 + +5, incl. -1 for standing). Rolled 8.
+Stand attempt 1: needs 10 (G piloting skill 5 + O leg actuators destroyed earlier 4 + O legs destroyed earlier 2 + O a quad with a hip out keeps a leg -1 + O small or torso-mounted cockpit 1 + O standing up -1). Rolled 8.
   Failed to stand.
 FALL (failed to stand): Barghest BGS-4X takes 7 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
@@ -610,11 +610,11 @@ Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement] Blue: still prone at 0611.
 Movement Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 7.
   Pilot stays conscious.
-  [Ranged] Red -> Blue: range 1, base TN 3 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0 + prone target -2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 20.42)
+  [Ranged] Red -> Blue: range 1, base TN 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 20.42)
   [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 3 (range mod +0), rolled 6 -> HIT
-    Medium Laser: needs 3 (range mod +0), rolled 8 -> HIT
-    SRM 6: needs 3 (range mod +0), rolled 6 -> HIT [IS Ammo SRM-6: 6 shots left]
+    Large Laser: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 6 -> HIT
+    Medium Laser: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 8 -> HIT
+    SRM 6: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 6 -> HIT [IS Ammo SRM-6: 6 shots left]
   [Ranged] Blue: no weapon can bear on Red (left side arc) - can't fire.
   [Resolve] Red -> Blue: Large Laser
     Large Laser hit for 8:

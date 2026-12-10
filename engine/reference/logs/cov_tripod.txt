@@ -11,20 +11,20 @@
   [Movement select] Red: score 585.465 = dealt 24.63 x1.09 + (HP 519.0 - received 19.40 x1.01 - PSR 0.00) / enemy future 14.67 x my future 16.41 [enemy held at 1104; 195 spots with LOS]
   [Movement] Red: 0505 S -> 0505 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue twists its torso 2 hexsides left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 6, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['ISRISCHyperLaser', 'ISRISCHyperLaser', 'CLSRM6', 'CLSRM6'] (weapon heat 56 of budget 58 = max 30 + sink 30 - current 0 - movement 2 - other 0; expected dmg 19.33)
-    ISRISCHyperLaser: needs 8 (range mod +0), rolled 7 -> miss
-    ISRISCHyperLaser: needs 8 (range mod +0), rolled 9 -> HIT
-    CLSRM6: needs 10 (range mod +2), rolled 7 -> miss [Clan Ammo SRM-6: 14 shots left]
-    CLSRM6: needs 10 (range mod +2), rolled 3 -> miss [Clan Ammo SRM-6: 13 shots left]
+  [Ranged] Blue -> Red: range 6, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2); firing ['ISRISCHyperLaser', 'ISRISCHyperLaser', 'CLSRM6', 'CLSRM6'] (weapon heat 56 of budget 58 = max 30 + sink 30 - current 0 - movement 2 - other 0; expected dmg 19.33)
+    ISRISCHyperLaser: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 7 -> miss
+    ISRISCHyperLaser: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 9 -> HIT
+    CLSRM6: needs 10 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss [Clan Ammo SRM-6: 14 shots left]
+    CLSRM6: needs 10 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + R medium range 2), rolled 3 -> miss [Clan Ammo SRM-6: 13 shots left]
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 6, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 3 + LOS 0 + heat 0); firing ['CLLRM15', 'CLLRM15', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 30 of budget 60 = max 30 + sink 30 - current 0 - movement 0 - other 0; expected dmg 22.75)
+  [Ranged] Red -> Blue: range 6, base TN 7 (G gunnery skill 4 + T target's movement 3); firing ['CLLRM15', 'CLLRM15', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 30 of budget 60 = max 30 + sink 30 - current 0 - movement 0 - other 0; expected dmg 22.75)
   [Ranged] Red fires in order: ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM15', 'CLLRM15'].
-    CLERMediumLaser: needs 8 (range mod +2, modifiers -1), rolled 10 -> HIT
-    CLERMediumLaser: needs 8 (range mod +2, modifiers -1), rolled 10 -> HIT
-    CLERMediumLaser: needs 8 (range mod +2, modifiers -1), rolled 6 -> miss
-    CLERMediumLaser: needs 8 (range mod +2, modifiers -1), rolled 3 -> miss
-    CLLRM15: needs 7 (range mod +0), rolled 7 -> HIT [Clan Ammo LRM-15 (Clan) Artemis V-capable: 7 shots left]
-    CLLRM15: needs 7 (range mod +0), rolled 6 -> miss [Clan Ammo LRM-15 (Clan) Artemis V-capable: 6 shots left]
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 3 + O targeting computer -1 + R medium range 2), rolled 10 -> HIT
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 3 + O targeting computer -1 + R medium range 2), rolled 10 -> HIT
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 3 + O targeting computer -1 + R medium range 2), rolled 6 -> miss
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + T target's movement 3 + O targeting computer -1 + R medium range 2), rolled 3 -> miss
+    CLLRM15: needs 7 (G gunnery skill 4 + T target's movement 3), rolled 7 -> HIT [Clan Ammo LRM-15 (Clan) Artemis V-capable: 7 shots left]
+    CLLRM15: needs 7 (G gunnery skill 4 + T target's movement 3), rolled 6 -> miss [Clan Ammo LRM-15 (Clan) Artemis V-capable: 6 shots left]
   [Resolve] Blue -> Red: ISRISCHyperLaser
     ISRISCHyperLaser hit for 20:
       Hit location roll 7 (left table): Left Torso.
@@ -57,7 +57,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 11.
 Attack Phase consciousness check (gunner, 1 pilot hits): needs 3. Rolled 9.
   Gunner stays conscious.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 5.
+Red: Attack Phase PSR: needs 4 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O tripod with every leg -1 + O tripod pilot -1). Rolled 5.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 30 + engine 0 - sinks 30 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 56 + engine 0 - sinks 30 -> 28
@@ -74,15 +74,15 @@ Red: Attack Phase PSR: needs 4 (Piloting 5 + -1). Rolled 5.
   [Movement] Red: 0505 S -> 1004 S, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Blue: shut down - no attacks.
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 2 (gunnery 4 + AMM 2 [Run] + TMM -4 + LOS 0 + heat 0); firing ['CLLRM15', 'CLLRM15', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (aimed at Center Torso) (weapon heat 30 of budget 58 = max 30 + sink 30 - current 0 - movement 2 - other 0; expected dmg 52.83)
+  [Ranged] Red -> Blue: range 1, base TN 2 (G gunnery skill 4 + A you ran 2 + T target's movement -4); firing ['CLLRM15', 'CLLRM15', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (aimed at Center Torso) (weapon heat 30 of budget 58 = max 30 + sink 30 - current 0 - movement 2 - other 0; expected dmg 52.83)
     [Red fire control] CLLRM15: Artemis V
   [Ranged] Red fires in order: ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLLRM15', 'CLLRM15'].
-    CLERMediumLaser: needs 1 (range mod +0, modifiers -1) aimed at Center Torso, rolled 5 -> HIT
-    CLERMediumLaser: needs 1 (range mod +0, modifiers -1) aimed at Center Torso, rolled 8 -> HIT
-    CLERMediumLaser: needs 1 (range mod +0, modifiers -1) aimed at Center Torso, rolled 4 -> HIT
-    CLERMediumLaser: needs 1 (range mod +0, modifiers -1) aimed at Center Torso, rolled 5 -> HIT
-    CLLRM15: needs 1 (range mod +0, modifiers -1), rolled 8 -> HIT [Clan Ammo LRM-15 (Clan) Artemis V-capable: 5 shots left]
-    CLLRM15: needs 1 (range mod +0, modifiers -1), rolled 5 -> HIT [Clan Ammo LRM-15 (Clan) Artemis V-capable: 4 shots left]
+    CLERMediumLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O targeting computer -1) aimed at Center Torso, rolled 5 -> HIT
+    CLERMediumLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O targeting computer -1) aimed at Center Torso, rolled 8 -> HIT
+    CLERMediumLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O targeting computer -1) aimed at Center Torso, rolled 4 -> HIT
+    CLERMediumLaser: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O targeting computer -1) aimed at Center Torso, rolled 5 -> HIT
+    CLLRM15: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O ammunition: Artemis V -1), rolled 8 -> HIT [Clan Ammo LRM-15 (Clan) Artemis V-capable: 5 shots left]
+    CLLRM15: needs 1 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O ammunition: Artemis V -1), rolled 5 -> HIT [Clan Ammo LRM-15 (Clan) Artemis V-capable: 4 shots left]
   [Resolve] Red -> Blue: CLERMediumLaser
     CLERMediumLaser hit for 7: aimed at Center Torso, 1D6 2 - rolls for location.
       Hit location roll 6 (rear table): Right Torso.

@@ -261,3 +261,28 @@ fn a_hex_holding_a_unit_a_friend_spotted_is_spotted_too() {
     // another hex is not spotted by it
     assert!(btsim_core::spotting::best_hex_spotter(&mut b, a, "0410").is_none());
 }
+
+/// Daniel, 2026-12-10 (GATOR): a shot at a hex shows its number as separate items that add up to it, none of them nothing, gunnery first,
+/// the hex an immobile target (-4), and no leftover line.
+#[test]
+fn a_hex_shot_is_shown_as_its_separate_items() {
+    let mut b = battle("parts");
+    place(&mut b, "0510");
+    b.units[0].move_mode = "Walk".into();
+    b.units[0].heat_fire_modifier = 1;
+    let ctx = hex_attack::prepare(&mut b, 0, "0505", false).expect("the hex can be shot at");
+    let rows = hex_attack::weapon_rows(&mut b, &ctx);
+    let mut seen = 0;
+    for r in &rows {
+        let (Some(tn), Some(parts)) = (r["tn"].as_i64(), r["parts"].as_array()) else { continue };
+        seen += 1;
+        let sum: i64 = parts.iter().map(|p| p[1].as_i64().unwrap()).sum();
+        assert_eq!(sum, tn.max(0), "{}: {:?}", r["name"], parts);
+        assert!(parts.iter().skip(1).all(|p| p[1].as_i64() != Some(0)), "a part that is nothing: {:?}", parts);
+        assert!(!parts.iter().any(|p| p[0] == "other"), "a leftover line: {:?}", parts);
+        let label = |l: &str| parts.iter().any(|p| p[0] == l);
+        assert!(label("gunnery skill") && label("you walked") && label("your heat") && label("a hex is an immobile target"), "{:?}", parts);
+        assert!(!parts.iter().any(|p| p[0].as_str().unwrap().contains("stealth")), "no stealth title with no stealth: {:?}", parts);
+    }
+    assert!(seen > 0, "at least one weapon has a number");
+}

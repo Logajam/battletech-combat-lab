@@ -16,20 +16,20 @@
   [Movement select] Red: score 467.491 = dealt 2.38 x1.01 + (HP 555.0 - received 4.90 x1.01 - PSR 0.00) / enemy future 25.73 x my future 21.76 [enemy held at 0307; 54 spots with LOS]
   [Movement] Red: 1609 SW -> 1609 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 13, base TN 8 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 2 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLGaussRifle'] (weapon heat 23 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 4.89)
+  [Ranged] Blue -> Red: range 13, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLGaussRifle'] (weapon heat 23 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 4.89)
     [Blue fire control] CLATM6: ATM ER
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6'].
-    CLGaussRifle: needs 10 (range mod +2), rolled 7 -> miss [Clan Gauss Ammo: 7 shots left]
-    CLERMediumLaser: needs 12 (range mod +4), rolled 10 -> miss
-    CLERMediumLaser: needs 12 (range mod +4), rolled 9 -> miss
-    CLATM6: needs 10 (range mod +2), rolled 4 -> miss [Clan Ammo ATM-6 ER: 9 shots left]
-    CLATM6: needs 10 (range mod +2), rolled 2 -> miss [Clan Ammo ATM-6 ER: 8 shots left]
-    CLATM6: needs 10 (range mod +2), rolled 8 -> miss [Clan Ammo ATM-6 ER: 7 shots left]
-  [Ranged] Red -> Blue: range 13, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 3 + heat 0); firing ['ISMML9', 'ISMML9', 'ISRotaryAC5'] (weapon heat 16 of budget 26 = max 4 + sink 22 - current 0 - movement 0 - other 0; expected dmg 2.38)
+    CLGaussRifle: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss [Clan Gauss Ammo: 7 shots left]
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 10 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 9 -> miss
+    CLATM6: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 4 -> miss [Clan Ammo ATM-6 ER: 9 shots left]
+    CLATM6: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 2 -> miss [Clan Ammo ATM-6 ER: 8 shots left]
+    CLATM6: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 8 -> miss [Clan Ammo ATM-6 ER: 7 shots left]
+  [Ranged] Red -> Blue: range 13, base TN 8 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISMML9', 'ISMML9', 'ISRotaryAC5'] (weapon heat 16 of budget 26 = max 4 + sink 22 - current 0 - movement 0 - other 0; expected dmg 2.38)
     [Red fire control] ISMML9: MML LRM rounds; ISRotaryAC5: rapid fire x6
-    ISMML9: needs 10 (range mod +2), rolled 9 -> miss [ISMML9 LRM Ammo: 12 shots left]
-    ISMML9: needs 10 (range mod +2), rolled 6 -> miss [ISMML9 LRM Ammo: 11 shots left]
-    ISRotaryAC5 x6: needs 12 (range mod +4), rolled 9 -> miss [IS Rotary AC/5 Ammo: 14 shots left]
+    ISMML9: needs 10 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 9 -> miss [ISMML9 LRM Ammo: 12 shots left]
+    ISMML9: needs 10 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 6 -> miss [ISMML9 LRM Ammo: 11 shots left]
+    ISRotaryAC5 x6: needs 12 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 9 -> miss [IS Rotary AC/5 Ammo: 14 shots left]
   [Heat] Red: 0 + movement 0 + weapons 16 + engine 0 - sinks 22 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 23 + engine 0 - sinks 22 -> 3
   -- end of turn 1: Red @ 1609 SW: HP 417, pilot hits 0, engine 0, gyro 0, heat 0
@@ -42,20 +42,20 @@
   [Movement select] Red: score 478.483 = dealt 4.71 x1.01 + (HP 555.0 - received 13.62 x1.01 - PSR 0.00) / enemy future 24.86 x my future 21.76 [enemy held at 0307; 54 spots with LOS]
   [Movement] Red: 1609 SW -> 1609 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 13, base TN 6 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 2 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLGaussRifle'] (weapon heat 23 of budget 23 = max 4 + sink 22 - current 3 - movement 0 - other 0; expected dmg 13.58)
+  [Ranged] Blue -> Red: range 13, base TN 6 (G gunnery skill 4 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLGaussRifle'] (weapon heat 23 of budget 23 = max 4 + sink 22 - current 3 - movement 0 - other 0; expected dmg 13.58)
     [Blue fire control] CLATM6: ATM ER
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6'].
-    CLGaussRifle: needs 8 (range mod +2), rolled 6 -> miss [Clan Gauss Ammo: 6 shots left]
-    CLERMediumLaser: needs 10 (range mod +4), rolled 10 -> HIT
-    CLERMediumLaser: needs 10 (range mod +4), rolled 6 -> miss
-    CLATM6: needs 8 (range mod +2), rolled 7 -> miss [Clan Ammo ATM-6 ER: 6 shots left]
-    CLATM6: needs 8 (range mod +2), rolled 11 -> HIT [Clan Ammo ATM-6 ER: 5 shots left]
-    CLATM6: needs 8 (range mod +2), rolled 10 -> HIT [Clan Ammo ATM-6 ER: 4 shots left]
-  [Ranged] Red -> Blue: range 13, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 3 + heat 0); firing ['ISMML9', 'ISMML9', 'ISRotaryAC5'] (weapon heat 16 of budget 26 = max 4 + sink 22 - current 0 - movement 0 - other 0; expected dmg 4.71)
+    CLGaussRifle: needs 8 (G gunnery skill 4 + O woods on the line 2 + R medium range 2), rolled 6 -> miss [Clan Gauss Ammo: 6 shots left]
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + O woods on the line 2 + R long range 4), rolled 10 -> HIT
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + O woods on the line 2 + R long range 4), rolled 6 -> miss
+    CLATM6: needs 8 (G gunnery skill 4 + O woods on the line 2 + R medium range 2), rolled 7 -> miss [Clan Ammo ATM-6 ER: 6 shots left]
+    CLATM6: needs 8 (G gunnery skill 4 + O woods on the line 2 + R medium range 2), rolled 11 -> HIT [Clan Ammo ATM-6 ER: 5 shots left]
+    CLATM6: needs 8 (G gunnery skill 4 + O woods on the line 2 + R medium range 2), rolled 10 -> HIT [Clan Ammo ATM-6 ER: 4 shots left]
+  [Ranged] Red -> Blue: range 13, base TN 7 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISMML9', 'ISMML9', 'ISRotaryAC5'] (weapon heat 16 of budget 26 = max 4 + sink 22 - current 0 - movement 0 - other 0; expected dmg 4.71)
     [Red fire control] ISMML9: MML LRM rounds; ISRotaryAC5: rapid fire x6
-    ISMML9: needs 9 (range mod +2), rolled 10 -> HIT [ISMML9 LRM Ammo: 10 shots left]
-    ISMML9: needs 9 (range mod +2), rolled 8 -> miss [ISMML9 LRM Ammo: 9 shots left]
-    ISRotaryAC5 x6: needs 11 (range mod +4), rolled 5 -> miss [IS Rotary AC/5 Ammo: 8 shots left]
+    ISMML9: needs 9 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 10 -> HIT [ISMML9 LRM Ammo: 10 shots left]
+    ISMML9: needs 9 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R medium range 2), rolled 8 -> miss [ISMML9 LRM Ammo: 9 shots left]
+    ISRotaryAC5 x6: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 5 -> miss [IS Rotary AC/5 Ammo: 8 shots left]
   [Resolve] Blue -> Red: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 8 (right table): Center Torso.
@@ -88,22 +88,22 @@
   [Movement select] Blue: score 654.230 = dealt 5.59 x1.00 + (HP 535.0 - received 3.00 x1.01 - PSR 0.00) / enemy future 17.52 x my future 21.36 [enemy held at 1407; 41 spots with LOS]
   [Movement] Blue: 0307 S -> 0608 SE, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 8, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['ISMML9', 'ISMML9', 'ISRotaryAC5', 'ISERMediumLaser'] (weapon heat 21 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 3.00)
+  [Ranged] Red -> Blue: range 8, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing ['ISMML9', 'ISMML9', 'ISRotaryAC5', 'ISERMediumLaser'] (weapon heat 21 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 3.00)
     [Red fire control] ISMML9: MML LRM rounds; ISRotaryAC5: rapid fire x6
-    ISMML9: needs 11 (range mod +2), rolled 6 -> miss [ISMML9 LRM Ammo: 8 shots left]
-    ISMML9: needs 11 (range mod +2), rolled 4 -> miss [ISMML9 LRM Ammo: 7 shots left]
-    ISRotaryAC5 x6: needs 11 (range mod +2), rolled 9 -> miss [IS Rotary AC/5 Ammo: 2 shots left]
-    ISERMediumLaser: needs 11 (range mod +2), rolled 12 -> HIT
-  [Ranged] Blue -> Red: range 8, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 19 of budget 20 = max 4 + sink 22 - current 4 - movement 2 - other 0; expected dmg 5.58)
+    ISMML9: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 6 -> miss [ISMML9 LRM Ammo: 8 shots left]
+    ISMML9: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 4 -> miss [ISMML9 LRM Ammo: 7 shots left]
+    ISRotaryAC5 x6: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 9 -> miss [IS Rotary AC/5 Ammo: 2 shots left]
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 12 -> HIT
+  [Ranged] Blue -> Red: range 8, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 19 of budget 20 = max 4 + sink 22 - current 4 - movement 2 - other 0; expected dmg 5.58)
     [Blue fire control] CLATM6: ATM ER
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 11 (range mod +2), rolled 3 -> miss [Clan Gauss Ammo: 5 shots left]
-    CLATM6: needs 9 (range mod +0), rolled 7 -> miss [Clan Ammo ATM-6 ER: 3 shots left]
-    CLATM6: needs 9 (range mod +0), rolled 8 -> miss [Clan Ammo ATM-6 ER: 2 shots left]
-    CLATM6: needs 9 (range mod +0), rolled 12 -> HIT [Clan Ammo ATM-6 ER: 1 shots left]
-    CLAPGaussRifle: needs 13 (range mod +4), rolled 6 -> miss [CLAPGaussRifle Ammo: 39 shots left]
-    CLAPGaussRifle: needs 13 (range mod +4), rolled 7 -> miss [CLAPGaussRifle Ammo: 38 shots left]
-    CLStreakSRM6: needs 11 (range mod +2), rolled 9 -> miss
+    CLGaussRifle: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 3 -> miss [Clan Gauss Ammo: 5 shots left]
+    CLATM6: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2), rolled 7 -> miss [Clan Ammo ATM-6 ER: 3 shots left]
+    CLATM6: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2), rolled 8 -> miss [Clan Ammo ATM-6 ER: 2 shots left]
+    CLATM6: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2), rolled 12 -> HIT [Clan Ammo ATM-6 ER: 1 shots left]
+    CLAPGaussRifle: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R long range 4), rolled 6 -> miss [CLAPGaussRifle Ammo: 39 shots left]
+    CLAPGaussRifle: needs 13 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R long range 4), rolled 7 -> miss [CLAPGaussRifle Ammo: 38 shots left]
+    CLStreakSRM6: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 9 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Resolve] Red -> Blue: ISERMediumLaser
     ISERMediumLaser hit for 5:
@@ -127,21 +127,21 @@
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 0608 SE -> 0605 N, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['ISRotaryAC5', 'ISHeavyPPC'] (weapon heat 21 of budget 23 = max 4 + sink 22 - current 1 - movement 2 - other 0; expected dmg 2.92)
+  [Ranged] Red -> Blue: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing ['ISRotaryAC5', 'ISHeavyPPC'] (weapon heat 21 of budget 23 = max 4 + sink 22 - current 1 - movement 2 - other 0; expected dmg 2.92)
     [Red fire control] ISRotaryAC5: rapid fire x6
   [Ranged] Red fires in order: ['ISHeavyPPC', 'ISRotaryAC5'].
-    ISHeavyPPC: needs 11 (range mod +2), rolled 8 -> miss
-    ISRotaryAC5 x6: needs 11 (range mod +2), rolled 7 -> miss [IS Rotary AC/5 Ammo: 16 shots left]
+    ISHeavyPPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 8 -> miss
+    ISRotaryAC5 x6: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 7 -> miss [IS Rotary AC/5 Ammo: 16 shots left]
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 9, base TN 9 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 2 + heat 0); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLGaussRifle'] (weapon heat 23 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 5.75)
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLGaussRifle'] (weapon heat 23 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 5.75)
     [Blue fire control] CLATM6: ATM ER
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6'].
-    CLGaussRifle: needs 11 (range mod +2), rolled 8 -> miss [Clan Gauss Ammo: 4 shots left]
-    CLERMediumLaser: needs 11 (range mod +2), rolled 3 -> miss
-    CLERMediumLaser: needs 11 (range mod +2), rolled 3 -> miss
-    CLATM6: needs 9 (range mod +0), rolled 7 -> miss [Clan Ammo ATM-6 ER: 0 shots left]
-    CLATM6: needs 9 (range mod +0), rolled 8 -> miss [no ammo]
-    CLATM6: needs 9 (range mod +0), rolled 8 -> miss [no ammo]
+    CLGaussRifle: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 8 -> miss [Clan Gauss Ammo: 4 shots left]
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 3 -> miss
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 3 -> miss
+    CLATM6: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2), rolled 7 -> miss [Clan Ammo ATM-6 ER: 0 shots left]
+    CLATM6: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2), rolled 8 -> miss [no ammo]
+    CLATM6: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2), rolled 8 -> miss [no ammo]
   [Heat] Red: 1 + movement 2 + weapons 21 + engine 0 - sinks 22 -> 2
   [Heat] Blue: 0 + movement 2 + weapons 23 + engine 0 - sinks 22 -> 3
   -- end of turn 4: Red @ 1505 N: HP 399, pilot hits 0, engine 0, gyro 0, heat 2
@@ -153,22 +153,22 @@
   [Movement] Blue: 0605 N -> 0706 NE, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 3) - includes a backward move
   [Movement select] Red: score 428.748 = dealt 20.97 x1.00 + (HP 537.0 - received 24.20 x1.00 - PSR 0.00) / enemy future 15.41 x my future 12.25 [enemy held at 0706; 36 spots with LOS]
   [Movement] Red: 1505 N -> 1502 N, Walk (3 MP, 3 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
-  [Ranged] Blue -> Red: range 8, base TN 6 (gunnery 4 + AMM 1 [Walk] + TMM 1 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLGaussRifle'] (weapon heat 22 of budget 22 = max 4 + sink 22 - current 3 - movement 1 - other 0; expected dmg 24.17)
+  [Ranged] Blue -> Red: range 8, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLGaussRifle'] (weapon heat 22 of budget 22 = max 4 + sink 22 - current 3 - movement 1 - other 0; expected dmg 24.17)
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6'].
-    CLGaussRifle: needs 8 (range mod +2), rolled 7 -> miss [Clan Gauss Ammo: 3 shots left]
-    CLERMediumLaser: needs 8 (range mod +2), rolled 10 -> HIT
-    CLATM6: needs 8 (range mod +2), rolled 7 -> miss [Clan Ammo ATM-6: 9 shots left]
-    CLATM6: needs 8 (range mod +2), rolled 10 -> HIT [Clan Ammo ATM-6: 8 shots left]
-    CLATM6: needs 8 (range mod +2), rolled 6 -> miss [Clan Ammo ATM-6: 7 shots left]
-    CLStreakSRM6: needs 8 (range mod +2), rolled 6 -> miss
+    CLGaussRifle: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R medium range 2), rolled 7 -> miss [Clan Gauss Ammo: 3 shots left]
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R medium range 2), rolled 10 -> HIT
+    CLATM6: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R medium range 2), rolled 7 -> miss [Clan Ammo ATM-6: 9 shots left]
+    CLATM6: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R medium range 2), rolled 10 -> HIT [Clan Ammo ATM-6: 8 shots left]
+    CLATM6: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R medium range 2), rolled 6 -> miss [Clan Ammo ATM-6: 7 shots left]
+    CLStreakSRM6: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R medium range 2), rolled 6 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 8, base TN 5 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0); firing ['ISMML9', 'ISMML9', 'ISRotaryAC5', 'ISERMediumLaser'] (weapon heat 21 of budget 23 = max 4 + sink 22 - current 2 - movement 1 - other 0; expected dmg 20.97)
+  [Ranged] Red -> Blue: range 8, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['ISMML9', 'ISMML9', 'ISRotaryAC5', 'ISERMediumLaser'] (weapon heat 21 of budget 23 = max 4 + sink 22 - current 2 - movement 1 - other 0; expected dmg 20.97)
     [Red fire control] ISMML9: MML LRM rounds; ISRotaryAC5: rapid fire x6
-    ISMML9: needs 7 (range mod +2), rolled 8 -> HIT [ISMML9 LRM Ammo: 6 shots left]
-    ISMML9: needs 7 (range mod +2), rolled 3 -> miss [ISMML9 LRM Ammo: 5 shots left]
-    ISRotaryAC5 x6: needs 7 (range mod +2), rolled 7 -> HIT [IS Rotary AC/5 Ammo: 10 shots left]
-    ISERMediumLaser: needs 7 (range mod +2), rolled 9 -> HIT
+    ISMML9: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 8 -> HIT [ISMML9 LRM Ammo: 6 shots left]
+    ISMML9: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 3 -> miss [ISMML9 LRM Ammo: 5 shots left]
+    ISRotaryAC5 x6: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 7 -> HIT [IS Rotary AC/5 Ammo: 10 shots left]
+    ISERMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 9 -> HIT
   [Resolve] Blue -> Red: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 7 (left table): Left Torso.
@@ -201,7 +201,7 @@
 5 damage (ENERGY) incoming to Left Torso (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (24 -> 19 remaining).
 PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Highlander IIC 2 takes 9 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
@@ -220,7 +220,7 @@ FALL (failed Attack Phase PSR): Highlander IIC 2 takes 9 falling damage (1D6 3: 
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 10).
   [Movement select] Red: score 962.576 = dealt 27.18 x1.00 + (HP 524.0 - received 7.42 x1.01 - PSR 0.00) / enemy future 8.42 x my future 15.24 [two-ply, 77 of 101 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0706 NE Run]
   [Movement] Red: 1502 N -> 1502 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 3.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 3.
   Failed to stand.
 FALL (failed to stand): Highlander IIC 2 takes 9 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
@@ -230,24 +230,24 @@ FALL (failed to stand): Highlander IIC 2 takes 9 falling damage (1D6 6: front ta
 4 damage (IMPACT) incoming to Left Leg (armor).
   [STANDARD/IMPACT] 4 armor pts destroyed at armor (35 -> 31 remaining).
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
-Stand attempt 2: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 4.
+Stand attempt 2: needs 4 (G piloting skill 5 + O standing up -1). Rolled 4.
   Success - Highlander IIC 2 is standing (remaining running MP 1).
   [Movement select] Blue: score 509.619 = dealt 25.20 x1.01 + (HP 487.0 - received 10.89 x1.00 - PSR 0.00) / enemy future 15.22 x my future 15.48 [enemy held at 1502; 12 spots with LOS]
   [Movement] Blue: 0706 NE -> 0806 SE, Run (1 MP, 1 hexes, 2 heat; budget walk 3 / run 5 / jump 3; stood up with 1 MP left)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 8, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['ISHeavyPPC'] (weapon heat 15 of budget 24 = max 4 + sink 22 - current 2 - movement 0 - other 0; expected dmg 10.83)
-    ISHeavyPPC: needs 6 (range mod +2), rolled 6 -> HIT
+  [Ranged] Red -> Blue: range 8, base TN 4 (G gunnery skill 4); firing ['ISHeavyPPC'] (weapon heat 15 of budget 24 = max 4 + sink 22 - current 2 - movement 0 - other 0; expected dmg 10.83)
+    ISHeavyPPC: needs 6 (G gunnery skill 4 + R medium range 2), rolled 6 -> HIT
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 8, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 24 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 25.17)
+  [Ranged] Blue -> Red: range 8, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 24 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 25.17)
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 8 (range mod +2), rolled 9 -> HIT [Clan Gauss Ammo: 2 shots left]
-    CLERMediumLaser: needs 8 (range mod +2), rolled 3 -> miss
-    CLATM6: needs 8 (range mod +2), rolled 6 -> miss [Clan Ammo ATM-6: 6 shots left]
-    CLATM6: needs 8 (range mod +2), rolled 6 -> miss [Clan Ammo ATM-6: 5 shots left]
-    CLATM6: needs 8 (range mod +2), rolled 7 -> miss [Clan Ammo ATM-6: 4 shots left]
-    CLAPGaussRifle: needs 10 (range mod +4), rolled 2 -> miss [CLAPGaussRifle Ammo: 37 shots left]
-    CLAPGaussRifle: needs 10 (range mod +4), rolled 3 -> miss [CLAPGaussRifle Ammo: 36 shots left]
-    CLStreakSRM6: needs 8 (range mod +2), rolled 10 -> HIT
+    CLGaussRifle: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 9 -> HIT [Clan Gauss Ammo: 2 shots left]
+    CLERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 3 -> miss
+    CLATM6: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 6 -> miss [Clan Ammo ATM-6: 6 shots left]
+    CLATM6: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 6 -> miss [Clan Ammo ATM-6: 5 shots left]
+    CLATM6: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 7 -> miss [Clan Ammo ATM-6: 4 shots left]
+    CLAPGaussRifle: needs 10 (G gunnery skill 4 + A you ran 2 + R long range 4), rolled 2 -> miss [CLAPGaussRifle Ammo: 37 shots left]
+    CLAPGaussRifle: needs 10 (G gunnery skill 4 + A you ran 2 + R long range 4), rolled 3 -> miss [CLAPGaussRifle Ammo: 36 shots left]
+    CLStreakSRM6: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 10 -> HIT
       [Clan Streak SRM 6 Ammo: 14 shots left]
   [Resolve] Red -> Blue: ISHeavyPPC
     ISHeavyPPC hit for 15:
@@ -280,7 +280,7 @@ Stand attempt 2: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 4.
 2 damage (MISSILE) incoming to Right Arm (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (23 -> 21 remaining).
 PSR trigger: 27 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 2: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 9 -> Left Leg
@@ -297,30 +297,30 @@ FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 2: fro
 
 === TURN 7 ===
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 12).
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 10.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 10.
   Success - Akuma AKU-2XK is standing (remaining running MP 3).
   [Movement select] Red: score 440.220 = dealt 14.97 x1.00 + (HP 488.0 - received 40.84 x1.00 - PSR 0.00) / enemy future 17.47 x my future 16.62 [two-ply, 36 of 53 spots (grid search) x 371 replies (short list); modeled reply Blue -> 0806 NE Stand Still]
   [Movement] Red: 1502 N -> 1601 S, Run (3 MP, 1 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 3 MP left)
   [Movement select] Blue: score 520.701 = dealt 40.84 x1.00 + (HP 472.0 - received 15.10 x1.04 - PSR 0.00) / enemy future 16.62 x my future 17.47 [enemy held at 1601; 158 spots with LOS]
   [Movement] Blue: 0806 SE -> 0806 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 3)
-  [Ranged] Red -> Blue: range 9, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['ISRotaryAC5', 'ISHeavyPPC'] (weapon heat 21 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 14.58)
+  [Ranged] Red -> Blue: range 9, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISRotaryAC5', 'ISHeavyPPC'] (weapon heat 21 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 14.58)
     [Red fire control] ISRotaryAC5: rapid fire x6
   [Ranged] Red fires in order: ['ISHeavyPPC', 'ISRotaryAC5'].
-    ISHeavyPPC: needs 8 (range mod +2), rolled 4 -> miss
-    ISRotaryAC5 x6: needs 8 (range mod +2), rolled 6 -> miss [IS Rotary AC/5 Ammo: 4 shots left]
+    ISHeavyPPC: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 4 -> miss
+    ISRotaryAC5 x6: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 6 -> miss [IS Rotary AC/5 Ammo: 4 shots left]
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 9, base TN 4 (gunnery 4 + AMM 0 [Stand Still] + TMM 0 + LOS 0 + heat 0); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 22 of budget 22 = max 4 + sink 22 - current 4 - movement 0 - other 0; expected dmg 39.42)
+  [Ranged] Blue -> Red: range 9, base TN 4 (G gunnery skill 4); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 22 of budget 22 = max 4 + sink 22 - current 4 - movement 0 - other 0; expected dmg 39.42)
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 6 (range mod +2), rolled 8 -> HIT [Clan Gauss Ammo: 1 shots left]
-    CLATM6: needs 6 (range mod +2), rolled 5 -> miss [Clan Ammo ATM-6: 3 shots left]
-    CLATM6: needs 6 (range mod +2), rolled 11 -> HIT [Clan Ammo ATM-6: 2 shots left]
-    CLATM6: needs 6 (range mod +2), rolled 12 -> HIT [Clan Ammo ATM-6: 1 shots left]
-    CLAPGaussRifle: needs 8 (range mod +4), rolled 4 -> miss [CLAPGaussRifle Ammo: 35 shots left]
-    CLAPGaussRifle: needs 8 (range mod +4), rolled 11 -> HIT [CLAPGaussRifle Ammo: 34 shots left]
-    CLAPGaussRifle: needs 8 (range mod +4), rolled 7 -> miss [CLAPGaussRifle Ammo: 33 shots left]
-    CLAPGaussRifle: needs 8 (range mod +4), rolled 7 -> miss [CLAPGaussRifle Ammo: 32 shots left]
-    CLAPGaussRifle: needs 8 (range mod +4), rolled 8 -> HIT [CLAPGaussRifle Ammo: 31 shots left]
-    CLStreakSRM6: needs 8 (range mod +4), rolled 8 -> HIT
+    CLGaussRifle: needs 6 (G gunnery skill 4 + R medium range 2), rolled 8 -> HIT [Clan Gauss Ammo: 1 shots left]
+    CLATM6: needs 6 (G gunnery skill 4 + R medium range 2), rolled 5 -> miss [Clan Ammo ATM-6: 3 shots left]
+    CLATM6: needs 6 (G gunnery skill 4 + R medium range 2), rolled 11 -> HIT [Clan Ammo ATM-6: 2 shots left]
+    CLATM6: needs 6 (G gunnery skill 4 + R medium range 2), rolled 12 -> HIT [Clan Ammo ATM-6: 1 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + R long range 4), rolled 4 -> miss [CLAPGaussRifle Ammo: 35 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + R long range 4), rolled 11 -> HIT [CLAPGaussRifle Ammo: 34 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + R long range 4), rolled 7 -> miss [CLAPGaussRifle Ammo: 33 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + R long range 4), rolled 7 -> miss [CLAPGaussRifle Ammo: 32 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + R long range 4), rolled 8 -> HIT [CLAPGaussRifle Ammo: 31 shots left]
+    CLStreakSRM6: needs 8 (G gunnery skill 4 + R long range 4), rolled 8 -> HIT
       [Clan Streak SRM 6 Ammo: 13 shots left]
   [Resolve] Blue -> Red: CLGaussRifle
     CLGaussRifle hit for 15:
@@ -374,7 +374,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 10.
 2 damage (MISSILE) incoming to Right Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (26 -> 24 remaining).
 PSR trigger: 51 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 6.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 2 + weapons 21 + engine 0 - sinks 22 -> 1
   [Heat] Blue: 4 + movement 0 + weapons 22 + engine 0 - sinks 22 -> 4
@@ -387,22 +387,22 @@ Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
   [Movement] Red: 1601 S -> 1601 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Blue: score 738.703 = dealt 15.51 x1.00 + (HP 472.0 - received 5.71 x1.00 - PSR 0.00) / enemy future 14.11 x my future 21.88 [enemy held at 1601; 106 spots with LOS]
   [Movement] Blue: 0806 SE -> 1107 NW, Jump (3 MP, 3 hexes, 3 heat; budget walk 3 / run 5 / jump 3)
-  [Ranged] Red -> Blue: range 8, base TN 8 (gunnery 4 + AMM 0 [Stand Still] + TMM 2 + LOS 2 + heat 0); firing ['ISMML9', 'ISRotaryAC5', 'ISHeavyPPC'] (weapon heat 24 of budget 25 = max 4 + sink 22 - current 1 - movement 0 - other 0; expected dmg 5.61)
+  [Ranged] Red -> Blue: range 8, base TN 8 (G gunnery skill 4 + T target's movement 2 + O woods in the target's hex 2); firing ['ISMML9', 'ISRotaryAC5', 'ISHeavyPPC'] (weapon heat 24 of budget 25 = max 4 + sink 22 - current 1 - movement 0 - other 0; expected dmg 5.61)
     [Red fire control] ISMML9: MML LRM rounds; ISRotaryAC5: rapid fire x4
   [Ranged] Red fires in order: ['ISHeavyPPC', 'ISMML9', 'ISRotaryAC5'].
-    ISHeavyPPC: needs 10 (range mod +2), rolled 7 -> miss
-    ISMML9: needs 10 (range mod +2), rolled 11 -> HIT [ISMML9 LRM Ammo: 4 shots left]
-    ISRotaryAC5 x4: needs 10 (range mod +2), rolled 11 -> HIT [IS Rotary AC/5 Ammo: 0 shots left]
+    ISHeavyPPC: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
+    ISMML9: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods in the target's hex 2 + R medium range 2), rolled 11 -> HIT [ISMML9 LRM Ammo: 4 shots left]
+    ISRotaryAC5 x4: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods in the target's hex 2 + R medium range 2), rolled 11 -> HIT [IS Rotary AC/5 Ammo: 0 shots left]
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 8, base TN 7 (gunnery 4 + AMM 3 [Jump] + TMM 0 + LOS 0 + heat 0); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 19 of budget 19 = max 4 + sink 22 - current 4 - movement 3 - other 0; expected dmg 14.67)
+  [Ranged] Blue -> Red: range 8, base TN 7 (G gunnery skill 4 + A you jumped 3); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 19 of budget 19 = max 4 + sink 22 - current 4 - movement 3 - other 0; expected dmg 14.67)
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 9 (range mod +2), rolled 6 -> miss [Clan Gauss Ammo: 0 shots left]
-    CLATM6: needs 9 (range mod +2), rolled 4 -> miss [Clan Ammo ATM-6: 0 shots left]
-    CLATM6: needs 9 (range mod +2), rolled 4 -> miss [Clan Ammo ATM-6: 9 shots left]
-    CLATM6: needs 9 (range mod +2), rolled 10 -> HIT [Clan Ammo ATM-6: 8 shots left]
-    CLAPGaussRifle: needs 11 (range mod +4), rolled 5 -> miss [CLAPGaussRifle Ammo: 30 shots left]
-    CLAPGaussRifle: needs 11 (range mod +4), rolled 6 -> miss [CLAPGaussRifle Ammo: 29 shots left]
-    CLStreakSRM6: needs 9 (range mod +2), rolled 7 -> miss
+    CLGaussRifle: needs 9 (G gunnery skill 4 + A you jumped 3 + R medium range 2), rolled 6 -> miss [Clan Gauss Ammo: 0 shots left]
+    CLATM6: needs 9 (G gunnery skill 4 + A you jumped 3 + R medium range 2), rolled 4 -> miss [Clan Ammo ATM-6: 0 shots left]
+    CLATM6: needs 9 (G gunnery skill 4 + A you jumped 3 + R medium range 2), rolled 4 -> miss [Clan Ammo ATM-6: 9 shots left]
+    CLATM6: needs 9 (G gunnery skill 4 + A you jumped 3 + R medium range 2), rolled 10 -> HIT [Clan Ammo ATM-6: 8 shots left]
+    CLAPGaussRifle: needs 11 (G gunnery skill 4 + A you jumped 3 + R long range 4), rolled 5 -> miss [CLAPGaussRifle Ammo: 30 shots left]
+    CLAPGaussRifle: needs 11 (G gunnery skill 4 + A you jumped 3 + R long range 4), rolled 6 -> miss [CLAPGaussRifle Ammo: 29 shots left]
+    CLStreakSRM6: needs 9 (G gunnery skill 4 + A you jumped 3 + R medium range 2), rolled 7 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Resolve] Red -> Blue: ISMML9
     ISMML9 hit: cluster roll 7 (MML LRM rounds) on the 9-column table -> 5 connect (5 dmg).
@@ -462,7 +462,7 @@ Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 6.
     2/2 Criticals: ISMML9 slot hit.
       Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'ISMML9', 'DESTROYED', 'ISMML9', 'ISMML9', 'ISGuardianECM', 'ISGuardianECM']
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 1 + movement 0 + weapons 24 + engine 0 - sinks 22 -> 3
   [Heat] Blue: 4 + movement 3 + weapons 15 + engine 0 - sinks 22 -> 0
@@ -475,24 +475,24 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   [Movement] Red: 1601 S -> 1604 S, Walk (3 MP, 3 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Blue: score 774.505 = dealt 37.89 x1.00 + (HP 452.0 - received 5.56 x1.03 - PSR 0.00) / enemy future 13.51 x my future 22.30 [enemy held at 1604; 81 spots with LOS]
   [Movement] Blue: 1107 NW -> 1107 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 3)
-  [Ranged] Red -> Blue: range 5, base TN 9 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 4 + heat 0); firing ['ISMML9', 'ISHeavyPPC'] (weapon heat 20 of budget 22 = max 4 + sink 22 - current 3 - movement 1 - other 0; expected dmg 5.08)
+  [Ranged] Red -> Blue: range 5, base TN 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISMML9', 'ISHeavyPPC'] (weapon heat 20 of budget 22 = max 4 + sink 22 - current 3 - movement 1 - other 0; expected dmg 5.08)
     [Red fire control] ISMML9: MML SRM rounds
   [Ranged] Red fires in order: ['ISHeavyPPC', 'ISMML9'].
-    ISHeavyPPC: needs 9 (range mod +0), rolled 7 -> miss
-    ISMML9: needs 11 (range mod +2), rolled 5 -> miss [ISMML9 SRM Ammo: 10 shots left]
+    ISHeavyPPC: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2), rolled 7 -> miss
+    ISMML9: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss [ISMML9 SRM Ammo: 10 shots left]
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 5, base TN 7 (gunnery 4 + AMM 0 [Stand Still] + TMM 1 + LOS 2 + heat 0); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 26 of budget 26 = max 4 + sink 22 - current 0 - movement 0 - other 0; expected dmg 33.50)
+  [Ranged] Blue -> Red: range 5, base TN 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 26 of budget 26 = max 4 + sink 22 - current 0 - movement 0 - other 0; expected dmg 33.50)
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 7 (range mod +0), rolled 3 -> miss [Clan Gauss Ammo: 7 shots left]
-    CLERMediumLaser: needs 7 (range mod +0), rolled 7 -> HIT
-    CLATM6: needs 7 (range mod +0), rolled 9 -> HIT [Clan Ammo ATM-6: 7 shots left]
-    CLATM6: needs 7 (range mod +0), rolled 6 -> miss [Clan Ammo ATM-6: 6 shots left]
-    CLATM6: needs 7 (range mod +0), rolled 5 -> miss [Clan Ammo ATM-6: 5 shots left]
-    CLAPGaussRifle: needs 9 (range mod +2), rolled 9 -> HIT [CLAPGaussRifle Ammo: 28 shots left]
-    CLAPGaussRifle: needs 9 (range mod +2), rolled 10 -> HIT [CLAPGaussRifle Ammo: 27 shots left]
-    CLAPGaussRifle: needs 9 (range mod +2), rolled 9 -> HIT [CLAPGaussRifle Ammo: 26 shots left]
-    CLAPGaussRifle: needs 9 (range mod +2), rolled 5 -> miss [CLAPGaussRifle Ammo: 25 shots left]
-    CLStreakSRM6: needs 9 (range mod +2), rolled 6 -> miss
+    CLGaussRifle: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 3 -> miss [Clan Gauss Ammo: 7 shots left]
+    CLERMediumLaser: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 7 -> HIT
+    CLATM6: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 9 -> HIT [Clan Ammo ATM-6: 7 shots left]
+    CLATM6: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 6 -> miss [Clan Ammo ATM-6: 6 shots left]
+    CLATM6: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 5 -> miss [Clan Ammo ATM-6: 5 shots left]
+    CLAPGaussRifle: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 9 -> HIT [CLAPGaussRifle Ammo: 28 shots left]
+    CLAPGaussRifle: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 10 -> HIT [CLAPGaussRifle Ammo: 27 shots left]
+    CLAPGaussRifle: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 9 -> HIT [CLAPGaussRifle Ammo: 26 shots left]
+    CLAPGaussRifle: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 5 -> miss [CLAPGaussRifle Ammo: 25 shots left]
+    CLStreakSRM6: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 6 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Resolve] Blue -> Red: CLERMediumLaser
     CLERMediumLaser hit for 7:
@@ -539,7 +539,7 @@ Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
     1/1 Criticals: ISMML9 slot hit.
       Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'ISMML9', 'DESTROYED', 'ISMML9', 'DESTROYED', 'ISGuardianECM', 'ISGuardianECM']
 PSR trigger: 24 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 3 + movement 1 + weapons 20 + engine 0 - sinks 22 -> 2
   [Heat] Blue: 0 + movement 0 + weapons 22 + engine 0 - sinks 22 -> 0
@@ -553,21 +553,21 @@ Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
   [Movement select] Blue: score 905.692 = dealt 57.36 x0.86 + (HP 452.0 - received 4.17 x1.03 - PSR 0.00) / enemy future 12.28 x my future 23.49 [enemy held at 1605; 99 spots with LOS]
   [Movement] Blue: 1107 NW -> 1308 NW, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 3) - includes a backward move
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
-  [Ranged] Red -> Blue: range 4, base TN 5 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0); firing ['ISERMediumLaser'] (weapon heat 5 of budget 23 = max 4 + sink 22 - current 2 - movement 1 - other 0; expected dmg 4.17)
-    ISERMediumLaser: needs 5 (range mod +0), rolled 5 -> HIT
+  [Ranged] Red -> Blue: range 4, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['ISERMediumLaser'] (weapon heat 5 of budget 23 = max 4 + sink 22 - current 2 - movement 1 - other 0; expected dmg 4.17)
+    ISERMediumLaser: needs 5 (G gunnery skill 4 + A you walked 1), rolled 5 -> HIT
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 4, base TN 5 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 25 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 54.58)
+  [Ranged] Blue -> Red: range 4, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 25 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 54.58)
     [Blue fire control] CLATM6: ATM HE
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 5 (range mod +0), rolled 5 -> HIT [Clan Gauss Ammo: 6 shots left]
-    CLERMediumLaser: needs 5 (range mod +0), rolled 3 -> miss
-    CLATM6: needs 7 (range mod +2), rolled 6 -> miss [Clan Ammo ATM-6 HE: 9 shots left]
-    CLATM6: needs 7 (range mod +2), rolled 3 -> miss [Clan Ammo ATM-6 HE: 8 shots left]
-    CLATM6: needs 7 (range mod +2), rolled 3 -> miss [Clan Ammo ATM-6 HE: 7 shots left]
-    CLAPGaussRifle: needs 7 (range mod +2), rolled 5 -> miss [CLAPGaussRifle Ammo: 24 shots left]
-    CLAPGaussRifle: needs 7 (range mod +2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 23 shots left]
-    CLAPGaussRifle: needs 7 (range mod +2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 22 shots left]
-    CLStreakSRM6: needs 5 (range mod +0), rolled 4 -> miss
+    CLGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 5 -> HIT [Clan Gauss Ammo: 6 shots left]
+    CLERMediumLaser: needs 5 (G gunnery skill 4 + A you walked 1), rolled 3 -> miss
+    CLATM6: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 6 -> miss [Clan Ammo ATM-6 HE: 9 shots left]
+    CLATM6: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 3 -> miss [Clan Ammo ATM-6 HE: 8 shots left]
+    CLATM6: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 3 -> miss [Clan Ammo ATM-6 HE: 7 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 5 -> miss [CLAPGaussRifle Ammo: 24 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 23 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 22 shots left]
+    CLStreakSRM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 4 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
   [Resolve] Red -> Blue: ISERMediumLaser
     ISERMediumLaser hit for 5:
@@ -592,7 +592,7 @@ Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 8.
 3 damage (BALLISTIC) incoming to Center Torso (rear_armor).
   [STANDARD/BALLISTIC] 3 armor pts destroyed at rear_armor (12 -> 9 remaining).
 PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 5.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
@@ -613,29 +613,29 @@ FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 4: fro
   Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 4).
   [Movement select] Blue: score 1337.711 = dealt 84.47 x1.21 + (HP 447.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 9.05 x my future 25.00 [two-ply, 130 of 347 spots (grid search) x 1 replies (short list); modeled reply Red -> 1605 NE Run]
   [Movement] Blue: 1308 NW -> 1508 SE, Run (5 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
-Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 4.
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 4.
   Success - Akuma AKU-2XK is standing (remaining running MP 3).
   [Movement select] Red: score 181.932 = dealt 23.12 x1.13 + (HP 354.0 - received 24.31 x0.83 - PSR 0.00) / enemy future 25.00 x my future 11.67 [enemy held at 1508; 26 spots with LOS]
   [Movement] Red: 1605 NE -> 1307 SW, Run (3 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 3 MP left)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 2, base TN 7 (gunnery 4 + AMM 2 [Run] + TMM 1 + LOS 0 + heat 0); firing ['CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle'] (weapon heat 10 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 17.50)
+  [Ranged] Blue -> Red: range 2, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle'] (weapon heat 10 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 17.50)
   [Ranged] Blue fires in order: ['CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLAPGaussRifle: needs 7 (range mod +0), rolled 9 -> HIT [CLAPGaussRifle Ammo: 21 shots left]
-    CLAPGaussRifle: needs 7 (range mod +0), rolled 11 -> HIT [CLAPGaussRifle Ammo: 20 shots left]
-    CLAPGaussRifle: needs 7 (range mod +0), rolled 11 -> HIT [CLAPGaussRifle Ammo: 19 shots left]
-    CLAPGaussRifle: needs 7 (range mod +0), rolled 7 -> HIT [CLAPGaussRifle Ammo: 18 shots left]
-    CLAPGaussRifle: needs 7 (range mod +0), rolled 12 -> HIT [CLAPGaussRifle Ammo: 17 shots left]
-    CLAPGaussRifle: needs 7 (range mod +0), rolled 4 -> miss [CLAPGaussRifle Ammo: 16 shots left]
-    CLStreakSRM6: needs 7 (range mod +0), rolled 8 -> HIT
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 9 -> HIT [CLAPGaussRifle Ammo: 21 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 11 -> HIT [CLAPGaussRifle Ammo: 20 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 11 -> HIT [CLAPGaussRifle Ammo: 19 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 7 -> HIT [CLAPGaussRifle Ammo: 18 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 12 -> HIT [CLAPGaussRifle Ammo: 17 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 4 -> miss [CLAPGaussRifle Ammo: 16 shots left]
+    CLStreakSRM6: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 8 -> HIT
       [Clan Streak SRM 6 Ammo: 12 shots left]
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 2, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMML9', 'ISMediumPulseLaser', 'ISERMediumLaser'] (weapon heat 18 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 22.52)
+  [Ranged] Red -> Blue: range 2, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISMediumPulseLaser', 'ISMML9', 'ISMediumPulseLaser', 'ISERMediumLaser'] (weapon heat 18 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 22.52)
     [Red fire control] ISMML9: MML SRM rounds
   [Ranged] Red fires in order: ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISERMediumLaser', 'ISMML9'].
-    ISMediumPulseLaser: needs 4 (range mod +0, modifiers -2), rolled 4 -> HIT
-    ISMediumPulseLaser: needs 4 (range mod +0, modifiers -2), rolled 11 -> HIT
-    ISERMediumLaser: needs 6 (range mod +0), rolled 11 -> HIT
-    ISMML9: needs 6 (range mod +0), rolled 2 -> miss [ISMML9 SRM Ammo: 9 shots left]
+    ISMediumPulseLaser: needs 4 (G gunnery skill 4 + A you ran 2 + O ISMediumPulseLaser's own modifier -2), rolled 4 -> HIT
+    ISMediumPulseLaser: needs 4 (G gunnery skill 4 + A you ran 2 + O ISMediumPulseLaser's own modifier -2), rolled 11 -> HIT
+    ISERMediumLaser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 11 -> HIT
+    ISMML9: needs 6 (G gunnery skill 4 + A you ran 2), rolled 2 -> miss [ISMML9 SRM Ammo: 9 shots left]
   [Resolve] Blue -> Red: CLAPGaussRifle
     CLAPGaussRifle hit for 3:
       Hit location roll 6 (left table): Left Leg.
@@ -748,7 +748,7 @@ Stand attempt 1: needs 4 (Piloting 5 + -1, incl. -1 for standing). Rolled 4.
   [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (8 -> 3 remaining).
 PSR trigger: 27 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 2 leg actuator(s) destroyed at Left Leg this phase -> +2, one roll.
-Red: Attack Phase PSR 1/2: needs 8 (Piloting 5 + +3). Rolled 5.
+Red: Attack Phase PSR 1/2: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Left Leg this phase 2). Rolled 5.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso
@@ -776,31 +776,31 @@ FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 1: rea
   Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 6).
   [Movement select] Blue: score 1458.344 = dealt 98.85 x1.09 + (HP 428.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 9.92 x my future 31.29 [two-ply, 153 of 281 spots (grid search) x 1 replies (short list); modeled reply Red -> 1307 SW Run]
   [Movement] Blue: 1508 SE -> 1607 SW, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 3) - includes a backward move
-Stand attempt 1: needs 7 (Piloting 5 + +2, incl. -1 for standing). Rolled 11.
+Stand attempt 1: needs 7 (G piloting skill 5 + O leg actuators destroyed earlier 3 + O standing up -1). Rolled 11.
   Success - Akuma AKU-2XK is standing (remaining running MP 0).
   [Movement select] Red: score 99.139 = dealt 23.67 x0.99 + (HP 300.0 - received 95.78 x1.00 - PSR 0.00) / enemy future 31.29 x my future 11.59 [enemy held at 1607; 6 spots with LOS]
   [Movement] Red: 1307 SW -> 1307 SE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
-  [Ranged] Blue -> Red: range 3, base TN 5 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 23 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 67.50)
+  [Ranged] Blue -> Red: range 3, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 23 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 67.50)
     [Blue fire control] CLATM6: ATM HE
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 5 (range mod +0), rolled 3 -> miss [Clan Gauss Ammo: 5 shots left]
-    CLATM6: needs 5 (range mod +0), rolled 9 -> HIT [Clan Ammo ATM-6 HE: 6 shots left]
-    CLATM6: needs 5 (range mod +0), rolled 7 -> HIT [Clan Ammo ATM-6 HE: 5 shots left]
-    CLATM6: needs 5 (range mod +0), rolled 6 -> HIT [Clan Ammo ATM-6 HE: 4 shots left]
-    CLAPGaussRifle: needs 5 (range mod +0), rolled 2 -> miss [CLAPGaussRifle Ammo: 15 shots left]
-    CLAPGaussRifle: needs 5 (range mod +0), rolled 5 -> HIT [CLAPGaussRifle Ammo: 14 shots left]
-    CLAPGaussRifle: needs 5 (range mod +0), rolled 8 -> HIT [CLAPGaussRifle Ammo: 13 shots left]
-    CLAPGaussRifle: needs 5 (range mod +0), rolled 9 -> HIT [CLAPGaussRifle Ammo: 12 shots left]
-    CLAPGaussRifle: needs 5 (range mod +0), rolled 9 -> HIT [CLAPGaussRifle Ammo: 11 shots left]
-    CLAPGaussRifle: needs 5 (range mod +0), rolled 4 -> miss [CLAPGaussRifle Ammo: 10 shots left]
-    CLStreakSRM6: needs 5 (range mod +0), rolled 8 -> HIT
+    CLGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 3 -> miss [Clan Gauss Ammo: 5 shots left]
+    CLATM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 9 -> HIT [Clan Ammo ATM-6 HE: 6 shots left]
+    CLATM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 7 -> HIT [Clan Ammo ATM-6 HE: 5 shots left]
+    CLATM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 6 -> HIT [Clan Ammo ATM-6 HE: 4 shots left]
+    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 2 -> miss [CLAPGaussRifle Ammo: 15 shots left]
+    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 5 -> HIT [CLAPGaussRifle Ammo: 14 shots left]
+    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 8 -> HIT [CLAPGaussRifle Ammo: 13 shots left]
+    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 9 -> HIT [CLAPGaussRifle Ammo: 12 shots left]
+    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 9 -> HIT [CLAPGaussRifle Ammo: 11 shots left]
+    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 4 -> miss [CLAPGaussRifle Ammo: 10 shots left]
+    CLStreakSRM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 8 -> HIT
       [Clan Streak SRM 6 Ammo: 11 shots left]
-  [Ranged] Red -> Blue: range 3, base TN 6 (gunnery 4 + AMM 2 [Run] + TMM 0 + LOS 0 + heat 0); firing ['ISMediumPulseLaser', 'ISMML9', 'ISHeavyPPC'] (weapon heat 24 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 20.99)
+  [Ranged] Red -> Blue: range 3, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISMediumPulseLaser', 'ISMML9', 'ISHeavyPPC'] (weapon heat 24 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 20.99)
     [Red fire control] ISMML9: MML SRM rounds
   [Ranged] Red fires in order: ['ISHeavyPPC', 'ISMediumPulseLaser', 'ISMML9'].
-    ISHeavyPPC: needs 7 (range mod +1), rolled 5 -> miss
-    ISMediumPulseLaser: needs 6 (range mod +2, modifiers -2), rolled 9 -> HIT
-    ISMML9: needs 6 (range mod +0), rolled 9 -> HIT [ISMML9 SRM Ammo: 8 shots left]
+    ISHeavyPPC: needs 7 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 1), rolled 5 -> miss
+    ISMediumPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 9 -> HIT
+    ISMML9: needs 6 (G gunnery skill 4 + A you ran 2), rolled 9 -> HIT [ISMML9 SRM Ammo: 8 shots left]
   [Resolve] Blue -> Red: CLATM6
     CLATM6 hit: cluster roll 7 (ATM HE) on the 6-column table -> 4 connect (12 dmg).
       Group 1/2: Hit location roll 8 (front table): Left Torso.
@@ -987,11 +987,11 @@ Stand attempt 1: needs 7 (Piloting 5 + +2, incl. -1 for standing). Rolled 11.
 2 damage (MISSILE) incoming to Right Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (Piloting 5 + +1). Rolled 7.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 7.
   Succeeded - remains standing.
 PSR trigger: 73 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 1 leg actuator(s) destroyed at Left Leg this phase -> +1, one roll.
-Red: Attack Phase PSR 1/2: needs 10 (Piloting 5 + +5). Rolled 9.
+Red: Attack Phase PSR 1/2: needs 10 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Left Leg this phase 1 + O leg actuators destroyed earlier 3). Rolled 9.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 3 -> Right Arm
@@ -1018,7 +1018,7 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 7.
 
 === TURN 13 ===
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 9).
-Stand attempt 1: needs 8 (Piloting 5 + +3, incl. -1 for standing). Rolled 6.
+Stand attempt 1: needs 8 (G piloting skill 5 + O leg actuators destroyed earlier 4 + O standing up -1). Rolled 6.
   Failed to stand.
 FALL (failed to stand): Akuma AKU-2XK takes 9 falling damage (1D6 4: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 12 -> Head
@@ -1035,20 +1035,20 @@ Insufficient MP (<2) remaining for another stand attempt. Remains prone.
   [Movement select] Blue: score 2215.580 = dealt 189.10 x1.14 + (HP 406.0 - received 0.00 x1.04 - PSR 0.00) / enemy future 9.57 x my future 47.13 [enemy held at 1307; 104 spots with LOS]
   [Movement] Blue: 1607 SW -> 1406 NW, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 3)
   [Ranged] Red: can't make ranged attacks (sensors destroyed, or prone with no arm to prop on).
-  [Ranged] Blue -> Red: range 1, base TN 3 (gunnery 4 + AMM 1 [Walk] + TMM 0 + LOS 0 + heat 0 + prone target -2); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 23 of budget 23 = max 4 + sink 22 - current 2 - movement 1 - other 0; expected dmg 83.47)
+  [Ranged] Blue -> Red: range 1, base TN 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 23 of budget 23 = max 4 + sink 22 - current 2 - movement 1 - other 0; expected dmg 83.47)
     [Blue fire control] CLATM6: ATM Artemis, ATM HE
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 5 (range mod +2), rolled 11 -> HIT [Clan Gauss Ammo: 4 shots left]
-    CLATM6: needs 3 (range mod +0), rolled 4 -> HIT [Clan Ammo ATM-6 HE: 3 shots left]
-    CLATM6: needs 3 (range mod +0), rolled 7 -> HIT [Clan Ammo ATM-6 HE: 2 shots left]
-    CLATM6: needs 3 (range mod +0), rolled 8 -> HIT [Clan Ammo ATM-6 HE: 1 shots left]
-    CLAPGaussRifle: needs 3 (range mod +0), rolled 7 -> HIT [CLAPGaussRifle Ammo: 9 shots left]
-    CLAPGaussRifle: needs 3 (range mod +0), rolled 8 -> HIT [CLAPGaussRifle Ammo: 8 shots left]
-    CLAPGaussRifle: needs 3 (range mod +0), rolled 9 -> HIT [CLAPGaussRifle Ammo: 7 shots left]
-    CLAPGaussRifle: needs 3 (range mod +0), rolled 10 -> HIT [CLAPGaussRifle Ammo: 6 shots left]
-    CLAPGaussRifle: needs 3 (range mod +0), rolled 7 -> HIT [CLAPGaussRifle Ammo: 5 shots left]
-    CLAPGaussRifle: needs 3 (range mod +0), rolled 12 -> HIT [CLAPGaussRifle Ammo: 4 shots left]
-    CLStreakSRM6: needs 3 (range mod +0), rolled 9 -> HIT
+    CLGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1 + O target is prone -2 + R inside the weapon's minimum range 2), rolled 11 -> HIT [Clan Gauss Ammo: 4 shots left]
+    CLATM6: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 4 -> HIT [Clan Ammo ATM-6 HE: 3 shots left]
+    CLATM6: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 7 -> HIT [Clan Ammo ATM-6 HE: 2 shots left]
+    CLATM6: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 8 -> HIT [Clan Ammo ATM-6 HE: 1 shots left]
+    CLAPGaussRifle: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 9 shots left]
+    CLAPGaussRifle: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 8 -> HIT [CLAPGaussRifle Ammo: 8 shots left]
+    CLAPGaussRifle: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 9 -> HIT [CLAPGaussRifle Ammo: 7 shots left]
+    CLAPGaussRifle: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 10 -> HIT [CLAPGaussRifle Ammo: 6 shots left]
+    CLAPGaussRifle: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 5 shots left]
+    CLAPGaussRifle: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 12 -> HIT [CLAPGaussRifle Ammo: 4 shots left]
+    CLStreakSRM6: needs 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2), rolled 9 -> HIT
       [Clan Streak SRM 6 Ammo: 10 shots left]
   [Resolve] Blue -> Red: CLGaussRifle
     CLGaussRifle hit for 15:

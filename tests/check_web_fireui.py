@@ -90,6 +90,18 @@ async function until(page, kind, answers) {
     const cl = res.find((r) => /cluster/i.test(r.mode));
     ok(!!cl && cl.tn === Math.min(...res.map((r) => r.tn)) && new Set(res.map((r) => r.tn)).size === 2, 'picking the cluster bin changes the shot and its target number follows: ' + JSON.stringify(res));
   }
+  // ---- 3b: the to-hit table in G.A.T.O.R. order (Daniel, 2026-12-10): every separate item, no line for a modifier that is not there
+  {
+    const t = await page.evaluate(() => { const D = S.decl, w = D.rows.find((x) => x.tn != null && x.parts); if (!w) return null; const d = document.createElement('div'); d.innerHTML = tnTableHtml(D.req, w); return { tn: w.tn, parts: w.parts, letters: [...d.querySelectorAll('td.gl')].map((x) => x.textContent), rows: [...d.querySelectorAll('tr:not(.tot)')].map((r) => r.textContent), total: d.querySelector('tr.tot').textContent }; });
+    ok(!!t, 'a weapon row carries its to-hit number in parts');
+    if (t) {
+      ok(t.parts.reduce((a, p) => a + p[1], 0) === t.tn, 'the parts add up to the number: ' + JSON.stringify(t.parts));
+      ok(t.letters[0] === 'G' && [...t.letters].join('') === [...t.letters].sort((x, y) => 'GATOR'.indexOf(x) - 'GATOR'.indexOf(y)).join(''), 'the letters run G, A, T, O, R: ' + t.letters.join(''));
+      ok(t.rows.every((r, i) => i === 0 || !/[+-]0$/.test(r)), 'no item that is nothing is listed: ' + JSON.stringify(t.rows));
+      ok(!t.rows.some((r) => /stealth|prone|cover|sensors/i.test(r)), 'no title for a modifier that is not there: ' + JSON.stringify(t.rows));
+      ok(!t.rows.some((r) => /^other/.test(r.slice(1))), 'no leftover "other" line: ' + JSON.stringify(t.rows));
+    }
+  }
   ok(errs.length === 0, 'no page error (LB-X): ' + errs.join(' | '));
   // ---- 4: next unit in the movement phase (two own units)
   ({ page, errs } = await open(b, 'two'));
