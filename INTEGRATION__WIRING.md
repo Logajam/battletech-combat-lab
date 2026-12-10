@@ -54,19 +54,19 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `los_from`
   - sent: play_questions.js:954
   - special-cased: play.js:127
-  - rust: core/src/play_session.rs:129, core/src/play_session.rs:761, core/src/seat_link.rs:100
+  - rust: core/src/play_session.rs:129, core/src/play_session.rs:769, core/src/seat_link.rs:100
 - `path`
   - sent: play_questions.js:510, play_questions.js:511
   - special-cased: -
-  - rust: core/src/play_session.rs:1788
+  - rust: core/src/play_session.rs:1796
 - `phys_look`
   - sent: play_panels.js:817
   - special-cased: play.js:127
-  - rust: core/src/play_session.rs:129, core/src/play_session.rs:787, core/src/seat_link.rs:100
+  - rust: core/src/play_session.rs:129, core/src/play_session.rs:795, core/src/seat_link.rs:100
 - `preview`
   - sent: play_questions.js:724
   - special-cased: -
-  - rust: core/src/play_session.rs:1164
+  - rust: core/src/play_session.rs:1172
 - `reach`
   - sent: play_questions.js:259, play_questions.js:431
   - special-cased: -
@@ -74,15 +74,15 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `set`
   - sent: play_questions.js:1086, play_questions.js:1093
   - special-cased: -
-  - rust: core/src/play_session.rs:1166
+  - rust: core/src/play_session.rs:1174
 - `spot`
   - sent: play_questions.js:352
   - special-cased: -
-  - rust: core/src/play_session.rs:1179
+  - rust: core/src/play_session.rs:1187
 - `switches`
   - sent: play_controls.js:43
   - special-cased: -
-  - rust: core/src/play_session.rs:750
+  - rust: core/src/play_session.rs:758
 - `way`
   - sent: play_controls.js:326, play_questions.js:454, play_questions.js:462
   - special-cased: -
@@ -233,6 +233,6 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `O.labels`: play_controls.js:202, play_map.js:37, play_panels.js:883, play_panels.js:932, play_questions.js:34
 - `O.dice`: play_controls.js:197, play_panels.js:932, play_report.js:191
 - `O.atk`: play_controls.js:196, play_map.js:209, play_panels.js:883, play_panels.js:932
-- `O.fx`: play_controls.js:194, play_fx.js:163, play_map.js:201, play_panels.js:883, play_panels.js:932
+- `O.fx`: play_controls.js:194, play_fx.js:178, play_map.js:201, play_panels.js:883, play_panels.js:932
 - `O.fxb`: play_controls.js:195, play_fx.js:21, play_panels.js:883, play_panels.js:932
 

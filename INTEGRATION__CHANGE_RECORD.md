@@ -1,3 +1,11 @@
+### 2026-12-10 (P38o) - ECM flares for Artemis and Narc attacks (REVIEW PENDING (higher-level model))
+
+Daniel (after P38n): "ECM would also flare if a weapon attack was declared through it that cuts Artemis or blocks Narc."
+- Core p.200 (library `weapons-equipment-part2.md`): ECM spoils Artemis IV / V when the attacker OR the target stands inside the hostile field, and a Narc pod's homing when the pod's target does; "merely drawing LOS through an ECM radius has no effect". So the flare follows that, not a line merely crossing the field: `play_fx.js fxHot` adds, for every attack of the latest turn and the one being declared now, a flare at the field hex where the attack first runs into the field (at the target when both ends are inside).
+- The engine sends `artemis` (a launcher with a working Artemis link) and `narc` (a Narc launcher) on each unit (`play_session.rs units_json`).
+- RULES GAP NOTED, NOT CHANGED (Daniel's call): the engine's own `electronics::artemis_blocked` / `narc_blocked` ask only whether the TARGET carries working ECM itself (`hostile_field(target)`), not whether attacker or target stands inside any hostile field. So the map can flare for an attack the engine did not spoil. Backlog Section 3.
+- Test: `check_web_fx.py` (flare for an Artemis and a Narc attack on an ECM carrier, none for a unit with neither).
+
 ### 2026-12-10 (P38n) - field effects on the map: ECM, Active Probe, still network waves (REVIEW PENDING (higher-level model))
 
 Daniel asked for effects for Active Probes and ECM and a quieter network line, then shaped them over a long mockup session (artifact "Mockup: network, ECM and probe effects on the map"): "Visual effect + border is our language"; "subtle background effects that only brighten when the unit producing them is selected", except that ECM brightens where it cuts a link. He then said "build, merge and publish", and asked for on/off and brightness options ("players can adjust to their own taste").

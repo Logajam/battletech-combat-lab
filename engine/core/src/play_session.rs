@@ -588,6 +588,14 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 // the field effects the map draws (Daniel, 2026-12-10): how far this unit's working ECM and Active Probe reach, in hexes (0 = none)
                 s["ecm_r"] = json!(if crate::electronics::hostile_field(m) { crate::electronics::field_radius(m) } else { 0 });
                 s["probe_r"] = json!(crate::smoke::probe(m).map(|p| p.0).unwrap_or(0));
+                // which attacks ECM can spoil (p.200): a launcher with a working Artemis link, a Narc launcher (the map flares the ECM wall when one is declared across a field)
+                let (mut artemis, mut narc) = (false, false);
+                for w in crate::attack_resolution::weapon_locations(m).keys() {
+                    artemis |= crate::electronics::artemis_kind(m, *w).is_some();
+                    narc |= m.items[*w].category.as_deref() != Some("ammo") && m.items[*w].name.to_uppercase().contains("NARC");
+                }
+                s["artemis"] = json!(artemis);
+                s["narc"] = json!(narc);
                 s
             })
             .collect(),
