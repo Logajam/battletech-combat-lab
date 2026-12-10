@@ -520,12 +520,12 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
   to make this better' list"); they stay in `engine/defaults/config.json` for `btsim --set` A/Bs.
 
 - **Equipment audit, Core p.182-209 (2026-12-10, Daniel asked; the engine follows the book).** Every weapon in the Core weapons
-  table that the equipment data names matches the book's heat, damage and ranges. Gaps found: (1) **Apollo saturation (p.197)**
-  hits only the targeted unit; the book makes it a hex attack on every unit and the building in the hex, friend or foe, with no
-  immobile bonus and AMS counting all units there (`attack_resolution.rs`, `plan.kind == "saturation"`). (2) **Light AC/2 and
-  Light AC/5 (p.183)** are not in `equipment.json`, so a unit carrying one cannot load. (3) Still open from RULES_REVIEW G16/G18:
-  iNarc ECM/haywire/Nemesis pods, Arrow IV homing/inferno/smoke/thunder, Bombast charging, PPC capacitor choice, HAG flak mode.
-  Not yet checked: armour and structure types, cockpits, pods, physical weapons' special rules, MML/ATM modes.
+  table that the equipment data names matches the book's heat, damage and ranges (script comparison of tables vs `equipment.json`; the
+  Light AC/2 and /5 are in the data and fire in a real battle - my first note that they were missing was a name-matching slip).
+  FIXED the same day: Apollo saturation is a hex attack (`hex_attack.rs`, test `apollo_saturation.rs`; Change Record). STILL OPEN:
+  (1) iNarc ECM / haywire / Nemesis pods (RULES_REVIEW G16); (2) bombast charge and PPC capacitor choices, HAG flak mode (G18);
+  (3) Apollo saturation: the defenders' AMS heat and the building / people in it are not charged. NOT YET CHECKED: armour and
+  structure types, cockpits, pods, physical weapons' special rules, MML / ATM modes. (RULES_REVIEW G16 / G18 corrected.)
 
 ---
 
@@ -629,6 +629,8 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s43-p38i) P38i NETWORK LINES, DRAG SET-UP, ARC, PSR LABELS 2026-12-09**: `c3.rs` `map_links`, `play_session.rs` (`c3_to`, `no_arc`), `play_map.js` `drawNetLines`, `lab_options.js` `drawC3`, `play_panels.js` `isTagItem`, `battle.rs` `psr_unit`, `piloting_rolls.rs` `roll_psrs`. Change Record 2026-12-09 P38i.
 - **(s43-p38l) P38l C3 TREE RULES + NOVA BV 2026-12-09**: `c3.rs` `illegal_links`, `master_computers`, `nova_bv_increase`, `degraded`; `tests/c3_rules.rs`, `tests/c3_nova_bv.rs`. Change Record 2026-12-09 P38l.
 - **(s43-p38o) P38o ECM FLARE FOR ARTEMIS / NARC 2026-12-10**: `play_fx.js` (`fxHot`), `play_session.rs` (`artemis`, `narc`), `tests/check_web_fx.py`. Change Record 2026-12-10 P38o.
+- **(s43-p38p) P38p APOLLO SATURATION AS A HEX ATTACK 2026-12-10**: `hex_attack.rs` (`rounds`, `saturation_hit`), `fire_modes.rs`, `attack_resolution.rs`, `tests/apollo_saturation.rs`. Change Record 2026-12-10 P38p.
+- **(s43-p38q) P38q BOMBAST / CAPACITOR AUTO-CHARGE, HAG FLAK, iNARC ECM-HAYWIRE-NEMESIS PODS 2026-12-10**: `bombast.rs`, `capacitor.rs`, `fire_modes.rs`, `electronics.rs`, `ammo.rs`, `artillery.rs`, `play_session.rs`, `play_panels.js`, `play_controls.js`, tests `bombast_charge.rs`, `inarc_pods.rs`. Change Record 2026-12-10 P38q.
 - **(s43-p38n) P38n FIELD EFFECTS 2026-12-10**: `play_fx.js` (new), `play_map.js` (`drawNetLines`), `play_questions.js` (`drawMap`), `play_panels.js` / `play_controls.js` / `play.js` (Options `fx`, `fxb`), `play_session.rs` (`ecm_r`, `probe_r`), `tests/check_web_fx.py`. Change Record 2026-12-10 P38n. Check: the look on a real phone, on bright and cluttered maps; effect strength; the options.
 - **(s43-p38m) P38m NETWORK EDITOR + AUTO-CONFIGURE 2026-12-09**: `lab_options.js` (`drawC3`, `c3e*`), `lab.js` (`c3Increase`), `lab_units.js`, `lab.css`, `describe.rs` (`unit_c3`), `tests/check_web_c3.py`. Change Record 2026-12-09 P38m. Check: the editor on a real phone (drag inside the taller window), Auto-configure on a real company, a two-computer Master from the library.
 - **(s43-p38h) C3 MASTER AS TAG 2026-12-09**: `tag.rs` `is_tag_name` (a master of either kind, not Slave / C3i / Emergency Master), keeper K9, `tests/c3_master_tag.rs`. Change Record 2026-12-09 P38h.

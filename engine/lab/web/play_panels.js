@@ -737,7 +737,10 @@ function tabWeapons(u) {
     { const g = u.team === S.myTeam && ((eq(u) || {}).activated || []).find((x) => x.kind === "item:" + w.id);   // an ACTIVATED weapon: its own on / off button (Core p.180)
       if (g) { const now = g.want == null ? g.on : g.want; modes.push(`<button class="sm ${now ? "on" : ""}" data-act="sw-act" data-u="${u.id}" data-k="${g.kind}" data-v="${now ? 0 : 1}" title="Activated (Core p.180): ${g.want != null && g.want !== g.on ? "changes in the End Phase" : "can be changed in the End Phase, or before the game"}">${now ? "Active" : "Off"}</button>`); } }
     if ((w.rates || []).length > 1) modes.push(`<button class="sm" data-act="rate-w" data-w="${w.id}"${dis}>x${w.shots}</button>`);
-    if (w.chargeable) modes.push(`<button class="sm ${live && src.charge.has(w.name) ? "on" : ""}" data-act="charge-w" data-w="${w.id}"${dis}>&#9889; charge</button>`);
+    if (w.chargeable) {
+      modes.push(`<button class="sm ${live && src.charge.has(w.name) ? "on" : ""}" data-act="charge-w" data-w="${w.id}"${dis} title="Charge it instead of firing it this turn (Core pp.185, 188)">&#9889; charge${w.charged ? " (charged)" : ""}</button>`);
+      modes.push(`<button class="sm ${w.auto_charge ? "on" : ""}" data-act="auto-w" data-w="${w.id}"${dis} title="Auto-charge: charge it on every turn it is not fired and not charged yet">auto</button>`);
+    }
     // DIAL-A-YIELD (TO:AR p.100; NOT being added now, Daniel 2026-12-09, but its UI is kept): a stepper on a line of its own
     const yld = tabYieldOn() && TAB_ENERGY.test(w.name) ? `<div class="l3 yld p38new" title="Dial-down (TO:AR p.100): each point of damage less is 1 heat less, never under 1 heat. Not built.">Yield <button class="sm" disabled>&minus;</button> <b>${w.damage}</b> dmg &middot; ${w.heat} heat <button class="sm" disabled>+</button></div>` : "";
     // one line for the modes ("Mode 1, mode 2"), or one line each when the weapon has many settings

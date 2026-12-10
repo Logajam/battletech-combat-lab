@@ -20,6 +20,7 @@ pub mod armor_rules;
 pub mod hit_location;
 pub mod advanced_equipment;
 pub mod equipment_systems;
+pub mod bombast;
 pub mod capacitor;
 pub mod water;
 pub mod stubs;

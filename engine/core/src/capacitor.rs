@@ -143,7 +143,8 @@ pub fn declare(b: &mut Battle, u: UnitId, firing_weapons: &[ItemId], can_act: bo
         if can_act && !charged && live(b, u, cap) && !firing_weapons.contains(&ppc) {
             let name = b.units[u].side_name.clone().unwrap_or_default();
             let ppc_name = b.units[u].items[ppc].name.clone();
-            if crate::stubs::stub_capacitor_charge(b, &name, &ppc_name) {
+            let auto = b.player.unit(&name).is_some_and(|c| c.auto_charge.contains(&ppc_name));
+            if auto || crate::stubs::stub_capacitor_charge(b, &name, &ppc_name) {
                 b.units[u].items[cap].charging = Some(true);
                 b.log(format!("  {} charges the {}'s capacitor instead of firing it (+{} heat, p.188).", name, ppc_name, CHARGE_HEAT));
             }

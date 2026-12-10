@@ -39,16 +39,20 @@ pub fn variable_damage(b: &mut Battle, u: UnitId, w: ItemId) -> Option<[(&'stati
 }
 
 /// Bombast laser: kind -> (damage, TN, heat).
+/// A CHARGED laser's kind carries a "c" ("8c"): same damage and heat, but no extra to-hit number (Core p.185).
 pub fn bombast(kind: &str) -> (i64, i64, i64) {
-    match kind {
+    let charged = kind.ends_with('c');
+    let (d, tn, h) = match kind.trim_end_matches('c') {
         "8" => (8, 0, 6),
         "12" => (12, 1, 9),
         "16" => (16, 2, 12),
         other => panic!("KeyError: {}", other),
-    }
+    };
+    (d, if charged { 0 } else { tn }, h)
 }
 
 pub const BOMBAST_KINDS: [&str; 3] = ["8", "12", "16"];
+pub const BOMBAST_CHARGED_KINDS: [&str; 3] = ["8c", "12c", "16c"];
 
 pub fn hag_cluster_by_bracket(bracket: &str) -> i64 {
     match bracket {
@@ -96,6 +100,11 @@ pub fn is_infantry_pod(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
 pub fn is_mga(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
     let n = canonical_name(b, u, w);
     n.ends_with("MGA") || n.contains("MACHINEGUNARRAY")
+}
+
+/// Is this item name a bombast laser (when no `Battle` is at hand)?
+pub fn name_is_bombast(name: &str) -> bool {
+    name.to_uppercase().replace([' ', '-'], "").contains("BOMBAST")
 }
 
 pub fn is_bombast(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
