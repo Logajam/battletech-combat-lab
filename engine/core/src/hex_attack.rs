@@ -99,6 +99,9 @@ pub fn effect_word(b: &mut Battle, attacker: UnitId, w: ItemId, round: &HexRound
             _ => "area effect",
         };
     }
+    if round.munition.starts_with("net:") {
+        return "sensor";
+    }
     if round.plan.thunder_missile() {
         return if round.munition == "mine_clearance" { "clears mines" } else { "minefield" };
     }
@@ -114,6 +117,10 @@ pub fn effect_word(b: &mut Battle, attacker: UnitId, w: ItemId, round: &HexRound
 /// The rounds `w` can fire at a hex (one per munition loaded for it), the plain shot for a weapon with no ammunition.
 pub fn rounds(b: &mut Battle, attacker: UnitId, w: ItemId) -> Vec<HexRound> {
     let mut out = Vec::new();
+    // C3 REMOTE SENSOR LAUNCHER (TO:AUE p.111): one round per network a sensor may be slaved to (c3rs.rs); the grid's mode button picks it
+    if crate::c3rs::is_launcher(b, attacker, w) {
+        return crate::c3rs::candidates(b, attacker).into_iter().map(|m| HexRound { munition: crate::c3rs::round_name(b, m), kind: String::new(), plan: ShotPlan::plain() }).collect();
+    }
     let arrow = wp::is_arrow(b, attacker, w);
     for (m, kind) in fire_modes::bin_kinds(&b.units[attacker], w) {
         let plan = if arrow {
@@ -424,7 +431,7 @@ pub fn weapon_rows(b: &mut Battle, ctx: &HexCtx) -> Vec<serde_json::Value> {
                 let br = fire_modes::bracket(b, a, w, &r.plan, ctx.distance);
                 (t.as_ref().ok().copied(), t.err(), Some(h), e, br)
             }
-            None => (None, Some("no round for it".to_string()), iheat, "none", None),
+            None => (None, Some(if crate::c3rs::is_launcher(b, a, w) { "no C3 network with room for a sensor (or no pod left)".to_string() } else { "no round for it".to_string() }), iheat, "none", None),
         };
         let bears = any_bears(b, w);
         let in_range = tn.is_some() && bears;
@@ -577,7 +584,7 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
     let label = ctx.hex.clone();
     let wname = b.units[attacker].items[w].name.clone();
     let needs_ammo = b.units[attacker].items[w].needs_ammo.unwrap_or(false) || b.units[attacker].items[w].one_shot.unwrap_or(false);
-    let note = if needs_ammo { crate::ammo::take(b, attacker, w, Some(&r.munition), if r.kind.is_empty() { None } else { Some(r.kind.as_str()) }).0 } else { String::new() };
+    let note = if needs_ammo { crate::ammo::take(b, attacker, w, Some(if r.munition.starts_with("net:") { "standard" } else { r.munition.as_str() }), if r.kind.is_empty() { None } else { Some(r.kind.as_str()) }).0 } else { String::new() };
     let round = if r.munition == "standard" { String::new() } else { format!(" ({} round)", r.munition) };
     if r.plan.kind == "distant" {
         // p.182: announced now (ammunition and heat spent this turn), rolled and landed next turn
@@ -604,6 +611,13 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         roll,
         if hit { "HIT" } else { "miss" }
     ));
+    if r.munition.starts_with("net:") {
+        crate::c3rs::launch(b, attacker, &r.munition, &label, roll, hit);
+        return;
+    }
+    if hit {
+        crate::c3rs::struck(b, attacker, w, &label, roll - tn);
+    }
     if r.plan.kind == "saturation" {
         // Apollo saturation never scatters (a scatter is in a weapon's own listing, p.181; Apollo's has none): a miss does nothing
         if hit {

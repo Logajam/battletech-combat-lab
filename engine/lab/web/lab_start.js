@@ -166,16 +166,30 @@ async function start() {
 
 // GET RESULTS (bug B21, Daniel 2026-11-22: when the battle is over the commit button becomes "Get Results", which switches to the results
 // tab with all the battle statistics): the play page leaves the finished game here as a one-battle run file; it opens like a saved run.
+// LINGERING RESULTS (Daniel 2026-12-10: "A completed live game should have its results linger in the results tab even after the viewer is
+// closed"): a finished played game is also kept under "bm_last_played"; a plain Lab load with no fresh handover shows that last record in
+// the Results tab (without switching tabs). Only the played game is kept; a batch run's results are not.
 async function openPlayedGame() {
-  let file = null;
+  let file = null, fresh = false;
   try { file = JSON.parse(localStorage.getItem("bm_play_result") || "null"); localStorage.removeItem("bm_play_result"); } catch (e) { file = null; }
+  if (file) {
+    fresh = true;
+    try { localStorage.setItem("bm_last_played", JSON.stringify(file)); }
+    catch (e) { // storage full: keep the results without the replay, which is the bulky part
+      try { const slim = Object.assign({}, file); delete slim.replay; delete slim.played_orders; delete slim.played_setup; localStorage.setItem("bm_last_played", JSON.stringify(slim)); } catch (e2) { /* nothing more to do */ }
+    }
+  } else {
+    try { file = JSON.parse(localStorage.getItem("bm_last_played") || "null"); } catch (e) { file = null; }
+  }
   if (!file) return;
   const r = await api("load_run", { file });
-  if (r.error) { setStatus("The played game could not be opened: " + r.error); return; }
+  if (r.error) { if (fresh) setStatus("The played game could not be opened: " + r.error); return; }
   lab.run = r.run; lab.runSetup = r.setup; lab.filter = {};
   $("results-empty").hidden = true; $("results").hidden = false;
   lab.playedReplay = file.replay ? { record: file.replay, orders: file.played_orders || null, setup: file.played_setup || null } : null;
-  show("results"); drawResults(); setStatus("Your played game: its results (Replay shows your own moves)");
+  drawResults();
+  if (fresh) { show("results"); setStatus("Your played game: its results (Replay shows your own moves)"); }
+  else setStatus("Showing the results of your last played game (open the Results tab)");
 }
 // WATCH REPLAY from the play page: the Replay tab, with the record the play page left in localStorage "bm_replay"
 function openStoredReplay() {

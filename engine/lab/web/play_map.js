@@ -183,6 +183,33 @@ function attacksOfLatestTurn() {
   if (turn > last) return [];
   return all.filter((x) => x.turn === last && x.shots > 0);   // an attacker that fired nothing draws no line
 }
+// the still radio wave between two screen points (Daniel, 2026-12-10: "keep the wave form, but have it be static"); also the remote sensors' link
+function netWave(x1, y1, x2, y2, kind, k) {
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len, nx = -uy, ny = ux;
+  const wl = (kind === "nova" ? 15 : 26) * k, amp = (kind === "c3i" ? 4 : kind === "nova" ? 4.5 : 5.5) * k, n = Math.max(12, Math.floor(len / (3 * k))); let d = "";
+  for (let i = 0; i <= n; i++) {
+    const s = i / n * len, env = Math.min(1, Math.min(s, len - s) / (16 * k)), w = Math.sin(s / wl * Math.PI * 2) * amp * env * (0.75 + 0.25 * Math.sin(s * 0.05 / k));
+    d += (i ? "L" : "M") + (x1 + ux * s + nx * w).toFixed(1) + " " + (y1 + uy * s + ny * w).toFixed(1);
+  }
+  return d;
+}
+// REMOTE C3 SENSORS (TO:AUE p.111; Daniel, 2026-12-10: "Need a symbol and to show its network connection"): a small antenna-on-a-diamond mark in the hex, in the
+// team's colour (faint until it switches on), and the same wave to its Master. The engine's `effects.sensors` lists [hex, master unit, working, team].
+function drawSensors(layer, sel, k) {
+  for (const [hex, mi, on, team] of (S.effects && S.effects.sensors) || []) {
+    if (S.myTeam != null && team !== S.myTeam) continue;
+    const m = S.units.find((u) => u.id === mi); if (!hex || at(hex, 0)[0] < -9000) continue;
+    const [x1, y1] = at(hex, 0), col = m ? teamColour(m) : "#9fe", alpha = (O.fx ? fxO((sel.has(mi) ? 0.83 : 0.4) * (on ? 1 : 0.45)) : (on ? 1 : 0.35)), r = 7 * k;
+    const g = el("g", { "pointer-events": "none", "data-sensor": hex }, layer);
+    if (m && m.hex && at(m.hex, 0)[0] > -9000) {
+      const [x2, y2] = at(m.hex, 0), d = netWave(x1, y1, x2, y2, "c3", k);
+      el("path", { d, fill: "none", stroke: "rgba(12,4,30,.9)", "stroke-width": 3.6 * k, "stroke-opacity": Math.min(1, alpha * 0.9), "stroke-linejoin": "round" }, g);
+      el("path", { d, fill: "none", stroke: col, "stroke-width": 1.8 * k, "stroke-opacity": alpha, "stroke-linejoin": "round" }, g);
+    }
+    el("polygon", { points: `${x1},${y1 - r} ${x1 + r},${y1} ${x1},${y1 + r} ${x1 - r},${y1}`, fill: "rgba(12,4,30,.85)", stroke: col, "stroke-width": 1.6 * k, "stroke-opacity": Math.max(.5, alpha) }, g);
+    el("path", { d: `M${x1} ${y1 + r * 0.45}L${x1} ${y1 - r * 0.75}M${x1 - r * 0.45} ${y1 - r * 0.3}Q${x1} ${y1 - r * 0.95} ${x1 + r * 0.45} ${y1 - r * 0.3}`, fill: "none", stroke: col, "stroke-width": 1.4 * k, "stroke-opacity": Math.max(.6, alpha), "stroke-linecap": "round" }, g);
+  }
+}
 // C3 / C3i / Nova NETWORK LINES (Daniel, 2026-12-09: "lines showing the network between units on the map", MegaMek's way): a line from each unit to the units it
 // is linked to (a unit's `c3_to`, c3.rs `map_links`), in the team's colour with a dark edge; a Master-Slave link is solid, a C3i link dashed long, a Nova link
 // dotted. A link that is not working now (an end shut down, off the board or cut off by stealth) is faint. A person sees their own team's networks only.
@@ -193,19 +220,14 @@ function drawNetLines(layer) {
     for (const [oi, kind, on] of a.c3_to) {
       const b = S.units.find((u) => u.id === oi); if (!b || !b.hex) continue;
       if (at(a.hex, 0)[0] < -9000 || at(b.hex, 0)[0] < -9000) continue;
-      const [x1, y1] = at(a.hex, 0), [x2, y2] = at(b.hex, 0), len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len, nx = -uy, ny = ux;
-      // a still radio wave (Daniel, 2026-12-10: "keep the wave form, but have it be static", a third of full strength; brighter while either end is the unit looked at)
-      const wl = (kind === "nova" ? 15 : 26) * k, amp = (kind === "c3i" ? 4 : kind === "nova" ? 4.5 : 5.5) * k, n = Math.max(12, Math.floor(len / (3 * k))); let d = "";
-      for (let i = 0; i <= n; i++) {
-        const s = i / n * len, env = Math.min(1, Math.min(s, len - s) / (16 * k)), w = Math.sin(s / wl * Math.PI * 2) * amp * env * (0.75 + 0.25 * Math.sin(s * 0.05 / k));
-        d += (i ? "L" : "M") + (x1 + ux * s + nx * w).toFixed(1) + " " + (y1 + uy * s + ny * w).toFixed(1);
-      }
+      const [x1, y1] = at(a.hex, 0), [x2, y2] = at(b.hex, 0), d = netWave(x1, y1, x2, y2, kind, k);
       const hi = sel.has(a.id) || sel.has(oi), alpha = (O.fx ? fxO((hi ? 0.83 : 0.33) * (on ? 1 : 0.45)) : (on ? 1 : 0.3)), dash = "";   // never dashed: a dashed wave falls apart into bits (Daniel, 2026-12-10); the kinds differ by their wave instead
       const g = el("g", { "pointer-events": "none", "data-net": `${a.id}-${oi}` }, layer);
       el("path", { d, fill: "none", stroke: "rgba(12,4,30,.9)", "stroke-width": 3.6 * k, "stroke-opacity": Math.min(1, alpha * 0.9), "stroke-linejoin": "round", "stroke-dasharray": dash }, g);
       el("path", { d, fill: "none", stroke: teamColour(a), "stroke-width": 1.8 * k, "stroke-opacity": alpha, "stroke-linejoin": "round", "stroke-dasharray": dash }, g);
     }
   }
+  drawSensors(layer, sel, k);
 }
 function drawAttackLines(layer) {
   if (!O.atk) return;
