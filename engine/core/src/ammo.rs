@@ -79,7 +79,7 @@ fn improved_row(kind: &str, n: &str) -> String {
 
 /// (weapon entry the bin feeds, munition, kind), or None for (None, None, None).
 pub fn parse_bin(b: &Battle, bin_name: &str) -> Option<(Value, String, String)> {
-    if re!(r"(?i)ArrowIV ?(Cluster|Inferno|Smoke|Thunder)|ECM Pods|Haywire|Nemesis").is_match(bin_name).unwrap() {
+    if re!(r"(?i)ArrowIV ?(Cluster|Inferno|Smoke|Thunder)").is_match(bin_name).unwrap() {
         return None;
     }
     let mut name = bin_name.to_string();
@@ -104,7 +104,18 @@ pub fn parse_bin(b: &Battle, bin_name: &str) -> Option<(Value, String, String)> 
     let u = norm_name(&name);
     if u.contains("NARC") && (u.contains("POD") || u.ends_with("NARC")) {
         let weapon = if u.contains("INARC") { "ISImprovedNarc" } else if u.starts_with("CL") { "CLNarcBeacon" } else { "ISNarcBeacon" };
-        let m = if u.contains("EXPLOSIVE") { "explosive" } else { "homing" };
+        // iNarc specialty pods (Core pp.193-194): ECM, haywire and Nemesis pods are iNarc ammunition; one bin holds one kind
+        let m = if u.contains("EXPLOSIVE") {
+            "explosive"
+        } else if u.contains("ECM") {
+            "ecm"
+        } else if u.contains("HAYWIRE") {
+            "haywire"
+        } else if u.contains("NEMESIS") {
+            "nemesis"
+        } else {
+            "homing"
+        };
         return entry_of(b, weapon).map(|e| (e, m.to_string(), String::new()));
     }
     if let Some(c) = re!(r"(AMMO)?(SC|ARMORPIERCING)?MORTAR(AMMO)?(\d)").captures(&u).unwrap() {
@@ -217,7 +228,7 @@ pub fn attach_ammo(b: &mut Battle, u: UnitId) {
             let _ = e;
         }
         let m = munition.clone().unwrap_or_default();
-        if (m == "homing" || m == "explosive") && feeds.as_deref().is_some_and(|f| narc_pod_damage(f).is_some()) {
+        if matches!(m.as_str(), "homing" | "explosive" | "ecm" | "haywire" | "nemesis") && feeds.as_deref().is_some_and(|f| narc_pod_damage(f).is_some()) {
             let f = feeds.as_deref().unwrap();
             missiles_per_shot = 1;
             shot_damage = if m == "explosive" { explosive_pod_damage(f) } else { narc_pod_damage(f) };
@@ -470,11 +481,12 @@ pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
     }
     let Some(feeds) = e.feeds.as_deref() else { return Vec::new() };
     let base = e.munition.as_deref().unwrap_or("standard");
-    if !matches!(base, "standard" | "narc" | "inferno" | "homing" | "ap" | "precision" | "caseless" | "semiguided" | "ax" | "flak" | "smoke" | "inferno_iv" | "thunder") || e.kind.as_deref().is_some_and(|k| !k.is_empty()) {
+    if !matches!(base, "standard" | "narc" | "inferno" | "homing" | "ap" | "precision" | "caseless" | "semiguided" | "ax" | "flak" | "smoke" | "inferno_iv" | "thunder" | "explosive" | "ecm" | "haywire" | "nemesis") || e.kind.as_deref().is_some_and(|k| !k.is_empty()) {
         return Vec::new();
     }
     if narc_pod_damage(feeds).is_some() {
-        return Vec::new();
+        // NARC / INARC PODS (Core pp.193-194): a Narc beacon carries homing or explosive pods; an iNarc also ECM, haywire and Nemesis pods
+        return if feeds == "ISImprovedNarc" { vec!["homing", "explosive", "ecm", "haywire", "nemesis"] } else { vec!["homing", "explosive"] };
     }
     if re!(r"^(CL)?LRM ?\d+$").is_match(feeds).unwrap() {
         // semi-guided LRMs are Inner Sphere (Core p.193)
@@ -538,6 +550,12 @@ pub fn choose_bin_munition(b: &mut Battle, u: UnitId, location: &str, slot: usiz
     }
     e.munition = Some(munition.to_string());
     e.munition_chosen = Some(true);
+    // a pod bin's damage: explosive pods hit for 4 (6 for an iNarc); any other pod blows up for 2 (3) when its bin is hit
+    if let Some(f) = e.feeds.clone() {
+        if narc_pod_damage(&f).is_some() {
+            e.shot_damage = Some(if munition == "explosive" { explosive_pod_damage(&f) } else { narc_pod_damage(&f) });
+        }
+    }
     update_explosion(&mut b.units[u].items[id]);
     let e = &mut b.units[u].items[id];
     let bin = e.name.clone();

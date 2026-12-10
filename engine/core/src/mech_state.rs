@@ -479,6 +479,8 @@ impl Turret {
 /// An enemy Narc pod stuck to this 'Mech.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NarcPod {
+    /// "homing" (Narc / iNarc), or an iNarc specialty pod: "ecm", "haywire", "nemesis" (Core pp.193-194)
+    pub kind: String,
     pub effective: bool,
     pub location: String,
     pub owner: String,

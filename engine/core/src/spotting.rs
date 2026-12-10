@@ -102,7 +102,7 @@ pub fn sight(b: &Battle, from: UnitId, to: UnitId) -> Option<(bool, i64)> {
 /// May this unit spot at all this turn (p.62: not after declaring a charge or a death from above)?
 pub fn can_spot(b: &mut Battle, u: UnitId) -> bool {
     let m = &b.units[u];
-    if m.hex.is_none() || m.shutdown || all_crew_unconscious(m) || m.charging.is_some() || m.dfa.is_some() {
+    if m.hex.is_none() || m.shutdown || all_crew_unconscious(m) || m.charging.is_some() || m.dfa.is_some() || crate::electronics::haywire_on(m) {
         return false;
     }
     !b.is_destroyed(u)
@@ -337,7 +337,7 @@ pub fn spot_candidates(b: &mut Battle, u: UnitId) -> Vec<(UnitId, usize, i64)> {
 ///   * a unit with no firing plan spots only if it is not unjamming instead (MegaMek: the unjam plan comes first).
 /// MegaMek spots whether or not any friend can fire indirectly at the target; so does this. Its other disqualifiers:
 /// already spotting (the caller skips such a unit), `canSpot` (`can_spot`; sprinting / evading are not in the engine), a
-/// Haywire iNarc pod (not built: G16).
+/// Haywire iNarc pod (built 2026-12-10: `can_spot`).
 pub const MIN_USEFUL_FIRING_DAMAGE: f64 = 1.0;
 
 pub fn princess_spot(b: &mut Battle, u: UnitId, plan_damage: Option<f64>) -> Option<(UnitId, bool)> {

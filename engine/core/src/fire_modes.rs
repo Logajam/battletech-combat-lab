@@ -151,6 +151,8 @@ impl ShotPlan {
                 "lrm" => "MML LRM rounds".to_string(),
                 "srm" => "MML SRM rounds".to_string(),
                 "saturation" => "Apollo saturation".to_string(),
+                "hagflak" => "flak mode (no targeting computer)".to_string(),
+                "8c" | "12c" | "16c" => format!("{} damage (charged)", self.kind.trim_end_matches('c')),
                 "artillery" => "artillery at the hex".to_string(),
                 "distant" => "distant artillery at the hex, lands next turn".to_string(),
                 "array" => format!("array of {}", self.shots),
@@ -170,7 +172,7 @@ impl ShotPlan {
 
 pub const THUNDER_MISSILE_TN: i64 = -4;
 
-const BOMBAST_KINDS_LIST: [&str; 3] = ["8", "12", "16"];
+const BOMBAST_KINDS_LIST: [&str; 6] = ["8", "12", "16", "8c", "12c", "16c"];
 
 /// Flak rounds (Core p.192): a Cluster (and Flak) attack of the autocannon's rating, damage in 5-point groups.
 pub fn is_flak(plan: &ShotPlan) -> bool {
@@ -363,7 +365,7 @@ pub fn aimable(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> bool {
 }
 
 pub fn tc_eligible(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> bool {
-    if plan.hex_attack() || plan.kind == "cluster" || wp::is_mpod(b, u, w) || wp::is_arrow(b, u, w) || wp::is_mga(b, u, w) || wp::is_art_cannon(b, u, w) {
+    if plan.hex_attack() || plan.kind == "cluster" || plan.kind == "hagflak" || wp::is_mpod(b, u, w) || wp::is_arrow(b, u, w) || wp::is_mga(b, u, w) || wp::is_art_cannon(b, u, w) {
         return false;
     }
     wp::is_hag(b, u, w) || weapon_rules::targeting_computer_eligible(b, u, w)
@@ -574,7 +576,9 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
         return kinds.into_iter().map(|m| ShotPlan { guidance: FireControl { munition: m, ..FireControl::plain() }, ..ShotPlan::plain() }).collect();
     }
     if wp::is_bombast(b, attacker, w) {
-        return BOMBAST_KINDS_LIST.iter().map(|k| ShotPlan::with_kind(k)).collect();
+        // a CHARGED laser fires only in its charged form (any Damage Value, no extra to-hit number; Core p.185, bombast.rs)
+        let kinds = if crate::bombast::charged(b, attacker, w) { &wp::BOMBAST_CHARGED_KINDS } else { &wp::BOMBAST_KINDS };
+        return kinds.iter().map(|k| ShotPlan::with_kind(k)).collect();
     }
     if wp::is_arrow(b, attacker, w) {
         let have = bin_kinds(&b.units[attacker], w);
@@ -610,9 +614,12 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
             continue;
         }
         let apollo = is_mrm(b, attacker, w) && apollo_live(&b.units[attacker], w);
+        // Apollo's saturation mode is fired at a HEX, never a unit (Core p.197): hex_attack.rs offers it there
         out.push(ShotPlan { guidance: guidance.clone(), kind: kind.clone(), shots: 1, apollo, bracket: String::new() });
-        if apollo {
-            out.push(ShotPlan { guidance, kind: "saturation".into(), shots: 1, apollo: true, bracket: String::new() });
+        // A HAG's controller may make a FLAK attack with it (Core p.184): a mode choice. Flak is -3 to hit (the usual -2 and the HAG's own -1) against
+        // aerospace, VTOLs and 'Mechs making a combat drop, and may not use a targeting computer. The engine has no such targets yet, so on the ground the mode only gives up the targeting computer (p.184): it is offered, and a bot never has a reason to pick it.
+        if wp::is_hag(b, attacker, w) {
+            out.push(ShotPlan { guidance, kind: "hagflak".into(), shots: 1, apollo: false, bracket: String::new() });
         }
     }
     out

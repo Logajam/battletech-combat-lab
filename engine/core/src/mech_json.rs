@@ -235,7 +235,7 @@ impl Mech {
             put!("pfd_failed", json!(self.pfd_failed));
             put!(
                 "narc_pods",
-                Value::Array(self.narc_pods.iter().map(|p| json!({"effective": p.effective, "location": p.location, "owner": p.owner})).collect())
+                Value::Array(self.narc_pods.iter().map(|p| json!({"kind": p.kind, "effective": p.effective, "location": p.location, "owner": p.owner})).collect())
             );
             put!("ecm_suites", Value::Array(self.ecm_suites.iter().map(|i| self.item_json(*i, 1)).collect()));
             put!("unjamming", Value::Array(self.unjamming.iter().map(|i| self.item_json(*i, 1)).collect()));
@@ -600,7 +600,7 @@ impl Mech {
                 .as_array()
                 .unwrap()
                 .iter()
-                .map(|p| NarcPod { effective: p["effective"].as_bool().unwrap(), location: p["location"].as_str().unwrap().to_string(), owner: p["owner"].as_str().unwrap().to_string() })
+                .map(|p| NarcPod { kind: p["kind"].as_str().unwrap_or("homing").to_string(), effective: p["effective"].as_bool().unwrap(), location: p["location"].as_str().unwrap().to_string(), owner: p["owner"].as_str().unwrap().to_string() })
                 .collect();
             m.ecm_suites = refs(&v["ecm_suites"]);
             m.unjamming = refs(&v["unjamming"]);

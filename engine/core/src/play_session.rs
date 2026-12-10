@@ -631,8 +631,8 @@ fn equipment_json(b: &Battle, u: UnitId) -> Value {
         if it.jammed == Some(true) {
             jammed.push(json!({"id": w, "name": it.name, "unjam": ch.is_some_and(|c| c.unjam.contains(&it.name))}));
         }
-        if it.capacitor.is_some() {
-            ppcs.push(json!({"id": w, "name": it.name, "charge": ch.is_some_and(|c| c.charge.contains(&it.name))}));
+        if it.capacitor.is_some() || crate::weapon_profiles::name_is_bombast(&it.name) {
+            ppcs.push(json!({"id": w, "name": it.name, "bombast": it.capacitor.is_none(), "charged": it.charged == Some(true), "charge": ch.is_some_and(|c| c.charge.contains(&it.name)), "auto": ch.is_some_and(|c| c.auto_charge.contains(&it.name))}));
         }
     }
     json!({
@@ -745,6 +745,10 @@ fn apply_switches(b: &mut Battle, u: UnitId, sw: &Value) {
     if let Some(list) = sw.get("charge").and_then(|v| v.as_array()) {
         let names: HashSet<String> = list.iter().filter_map(|v| v.as_str().map(String::from)).collect();
         b.player.unit_mut(&n).charge = names;
+    }
+    if let Some(list) = sw.get("auto_charge").and_then(|v| v.as_array()) {
+        let names: HashSet<String> = list.iter().filter_map(|v| v.as_str().map(String::from)).collect();
+        b.player.unit_mut(&n).auto_charge = names;
     }
 }
 
@@ -1333,6 +1337,9 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
             let it = &b.units[attacker].items[w];
             (it.name.clone(), it.heat, it.jammed == Some(true), it.capacitor.is_some(), it.rear_mounted)
         };
+        // a PPC with a capacitor or a bombast laser can be charged instead of fired (Core pp.185, 188)
+        let cap = cap || crate::bombast::is_bombast_item(b, attacker, w);
+        let laser_charged = crate::bombast::charged(b, attacker, w);
         // an Arrow IV (any round) is fired at a HEX, never at a unit (p.182; homing at a hex, p.190): its box is greyed on a unit target (Daniel, 2026-12-06)
         // a weapon the target is outside the firing arc of, standing as it is and with every torso twist / arm flip the unit may declare, has no number and
         // cannot be picked (Daniel, 2026-12-09: front torso lasers were offered, with numbers, against a target right behind the unit)
@@ -1416,11 +1423,12 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
             (a1, a2)
         };
         let charge = cap && b.player.unit(&pname).is_some_and(|c| c.charge.contains(&iname));
+        let auto = cap && b.player.unit(&pname).is_some_and(|c| c.auto_charge.contains(&iname));
         rows.push(json!({"id": w, "name": iname, "loc": ctx.w_locs.get(&w), "heat": cand.map(|c| c.heat).or(iheat), "ev": cand.map(|c| c.value),
                          "tn": tn, "adj": tn.map(|t| t - ctx.sel_pre_tn), "range": bracket, "damage": b.units[attacker].items[w].damage_per_shot, "rack": b.units[attacker].items[w].rack_size, "in_range": cand.is_some(), "no_arc": no_arc, "jammed": jammed,
                          "needs_twist": cand.is_some() && per_action.first().is_some_and(|u| u.contains(&w)),
                          "modes": modes, "mode": mode_now, "rates": rates, "shots": shots_now, "bins": bins,
-                         "chargeable": cap, "charge": charge, "rear": rear, "arc": arc_now, "arc_twist": arc_twist,
+                         "chargeable": cap, "charge": charge, "auto_charge": auto, "charged": laser_charged, "rear": rear, "arc": arc_now, "arc_twist": arc_twist,
                          "ranges": b.units[attacker].items[w].weapon_range.as_ref().map(|r| json!({"min": r.min, "short": r.short, "medium": r.medium, "long": r.long}))}));
     }
     (rows, cands, per_action)
@@ -1453,6 +1461,9 @@ fn apply_weapon_settings(b: &mut Battle, attacker: UnitId, target: Option<UnitId
     }
     if let Some(list) = a.get("charge").and_then(|v| v.as_array()) {
         b.player.unit_mut(&n).charge = list.iter().filter_map(|v| v.as_str().map(String::from)).collect();
+    }
+    if let Some(list) = a.get("auto_charge").and_then(|v| v.as_array()) {
+        b.player.unit_mut(&n).auto_charge = list.iter().filter_map(|v| v.as_str().map(String::from)).collect();
     }
     // the artillery aim hexes belong to a unit target (a shot at a hex aims at the hex itself)
     let Some(target) = target else { return };

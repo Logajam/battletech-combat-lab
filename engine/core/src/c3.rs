@@ -337,6 +337,10 @@ pub fn active_network(b: &mut Battle, u: UnitId) -> Vec<UnitId> {
 
 /// Is this unit within the radius of ECM hostile to it (p.200)? `boosted`: only Angel ECM counts (p.199).
 fn in_hostile_ecm(b: &mut Battle, u: UnitId, boosted: bool) -> bool {
+    // an iNarc ECM pod on the unit puts it in a hostile field (Core p.193); it is no Angel ECM
+    if !boosted && (0..b.units.len()).any(|e| e != u && b.units[e].team != b.units[u].team && crate::electronics::ecm_pod_hostile_to(b, e, u)) {
+        return true;
+    }
     let Some(at) = xy(b, u) else { return false };
     let team = b.units[u].team.clone();
     for e in 0..b.units.len() {

@@ -330,7 +330,12 @@ pub fn firing_conditions(b: &mut Battle, attacker: UnitId) -> Option<(i64, HashS
     if gunner != 0 {
         note.push(format!("tripod gunner out +{}", gunner));
     }
-    Some((sensors + prone.0 + gunner, prone.1, note.join(", ")))
+    // a haywire iNarc pod (Core p.193): +1 to every ranged attack
+    let haywire = if electronics::haywire_on(&b.units[attacker]) { 1 } else { 0 };
+    if haywire != 0 {
+        note.push("haywire pod +1".to_string());
+    }
+    Some((sensors + prone.0 + gunner + haywire, prone.1, note.join(", ")))
 }
 
 /// attack_resolution.tn_adjuster (and water.range_adjuster around it): the per-weapon TN change.
@@ -734,6 +739,20 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
     let w = attack.weapon;
     let wname = b.units[attacker].items[w].name.clone();
     let tname = b.units[target].side_name.clone().unwrap_or_default();
+    // NEMESIS PODS (Core p.194): the missiles strike a friendly 'Mech tagged by an enemy Nemesis pod on the line instead
+    if let Some(m) = attack.fire.as_ref().map(|f| f.munition().to_string()) {
+        if let Some(nem) = electronics::nemesis_redirect(b, attacker, target, &m) {
+            let nname = b.units[nem].side_name.clone().unwrap_or_default();
+            b.log(format!("    {}: a Nemesis pod on {} (on the line to {}) draws the missiles - they strike {} instead (p.194).", wname, nname, tname, nname));
+            let facing = hex_geometry::compass_to_facing(&b.units[nem].facing).unwrap();
+            let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
+            let n_hex = hex_geometry::parse_hex_label(b.units[nem].hex.as_deref().unwrap()).unwrap();
+            let side = attack_side(b, a_hex, n_hex, facing, standing(), standing()).to_string();
+            let redirected = DeclaredAttack { target: nem, side, cover: Cover::No, ams: None, apds: None, aimed_at: None, ..attack.clone() };
+            resolve_one_attack(b, attacker, nem, &redirected);
+            return;
+        }
+    }
     if electronics::is_narc(b, attacker, w) {
         resolve_pod(b, attacker, target, attack);
         return;
@@ -857,7 +876,7 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
         let turn = b.units[attacker].turn_number;
         adv::imp_hit(b, target, hits, turn, has_heat_dissipating_armor(&b.units[target]));
     }
-    let mut total = hits * per;
+    let total = hits * per;
     if wp::is_mga(b, attacker, w) {
         let loc = resolve_hit(b, target, per, dtype, &side, "Array: ", false, attack.cover, false);
         for _ in 0..(hits - 1) {
@@ -872,12 +891,6 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
             let d = protected(b, target, &l, per, &side, false);
             apply_damage(b, target, &l, Num::I(d), if side == "rear" { "rear_armor" } else { "armor" }, dtype);
         }
-        return;
-    }
-    if plan.kind == "saturation" {
-        total = fire_modes::third(hits);
-        b.log(format!("      Apollo saturation: {} missiles / 3 = {} area-effect damage (p.197).", hits, total));
-        resolve_area(b, target, total, &side, attack.cover);
         return;
     }
     let size = fire_modes::grouping(b, attacker, w, &plan);
@@ -1077,11 +1090,12 @@ fn resolve_pod(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Declar
         return;
     }
     let owner = b.units[attacker].side_name.clone().unwrap_or_default();
-    electronics::attach_pod(&mut b.units[target], &loc, &owner);
+    electronics::attach_pod(&mut b.units[target], &loc, &owner, if matches!(munition.as_str(), "ecm" | "haywire" | "nemesis") { &munition } else { "homing" });
     let blocked = electronics::narc_blocked(b, attacker, target);
     b.log(format!(
-        "    {} hit: homing pod attached to {}'s {} (location roll {}); works from the next phase{}.",
+        "    {} hit: {} pod attached to {}'s {} (location roll {}); works from the next phase{}.",
         wname,
+        if matches!(munition.as_str(), "ecm" | "haywire" | "nemesis") { munition.as_str() } else { "homing" },
         tname,
         loc,
         roll,
@@ -1642,7 +1656,7 @@ pub fn finish_declaration(
         if wp::is_mga(b, attacker, w) {
             ammo_note = fire_modes::take_array_rounds(b, attacker, w, plan.shots);
         } else if !weapon_rules::is_streak(b, attacker, w) {
-            let kind: Option<String> = if !special || ["8", "12", "16"].contains(&plan.kind.as_str()) || ["saturation", "artillery", "distant", "homing"].contains(&plan.kind.as_str()) { None } else { Some(plan.kind.clone()) };
+            let kind: Option<String> = if !special || ["8", "12", "16", "8c", "12c", "16c"].contains(&plan.kind.as_str()) || ["saturation", "artillery", "distant", "homing"].contains(&plan.kind.as_str()) { None } else { Some(plan.kind.clone()) };
             let mut last = String::new();
             for _ in 0..plan.shots {
                 last = ammo::take(b, attacker, w, Some(plan.munition()), kind.as_deref()).0;
@@ -1991,6 +2005,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         crate::clubs::maybe_pick_up(b, attacker, fired);
         let can_act = !(b.is_destroyed(attacker) || b.units[attacker].shutdown || all_crew_unconscious(&b.units[attacker]));
         crate::capacitor::declare(b, attacker, &firing, can_act);
+        crate::bombast::declare(b, attacker, &firing, can_act);
         b.ranged_acted.push(attacker);
         // distant homing rounds this unit fired on an earlier turn arrive now, after its fire plan is committed (Daniel, 2026-12-06)
         crate::artillery::resolve_homing(b, turn_now, Some(attacker), &mut |b, a, w, c, n, of| bot.homing_target(b, a, w, c, n, of));
@@ -2118,6 +2133,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         electronics::activate_pods(&mut b.units[m]);
         fire_modes::resolve_unjams(b, m);
         crate::capacitor::end_phase(b, m);
+        crate::bombast::end_phase(b, m);
     }
     // hexes that took enough heat or inferno missiles this phase catch fire at its end (Core p.123; hex_attack.rs)
     if !b.hex_ignition.is_empty() {

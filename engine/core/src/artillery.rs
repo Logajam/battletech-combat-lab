@@ -224,13 +224,37 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
         return;
     }
     let k = if cands.len() == 1 { 0 } else { pick(b, attacker, weapon, &cands, number, of).min(cands.len() - 1) };
-    let (t, aim) = (cands[k].target, cands[k].aim.clone());
-    let (t_name, t_xy) = match &cands[k].hex {
+    let (mut t, aim) = (cands[k].target, cands[k].aim.clone());
+    let (mut t_name, mut t_xy) = match &cands[k].hex {
         Some(h) => (format!("hex {}", h), hex_geometry::parse_hex_label(h).unwrap()),
         None => (b.units[t].side_name.clone().unwrap_or_default(), hex_xy(b, t).unwrap()),
     };
     if cands.len() > 1 {
         b.log(format!("    {}'s homing round is assigned to {} (of {} TAG-designated targets in reach).", wname, t_name, cands.len()));
+    }
+    // NEMESIS PODS (Core p.194): a friend of the firer tagged by an enemy Nemesis pod in a hex next to the intended target draws the missile on 1-3 (1D6);
+    // with several such friends each is equally likely
+    if aim != "hex" {
+        let team = b.units[attacker].team.clone();
+        let mut near: Vec<UnitId> = Vec::new();
+        for u in 0..b.units.len() {
+            if u != t && b.units[u].team == team && !b.is_destroyed(u) && crate::electronics::pod_hostile_to(b, "nemesis", &team, u) && hex_xy(b, u).is_some_and(|p| hex_distance(p, t_xy) == 1) {
+                near.push(u);
+            }
+        }
+        if !near.is_empty() {
+            let die = b.pick_number(6);
+            if die <= 3 {
+                let n = near[(b.pick_number(near.len() as i64) - 1) as usize];
+                let nn = b.units[n].side_name.clone().unwrap_or_default();
+                b.log(format!("    {}'s homing round: a Nemesis pod on {} next to {} draws it (1D6 {}, 1-3; p.194).", wname, nn, t_name, die));
+                t = n;
+                t_name = nn;
+                t_xy = hex_xy(b, n).unwrap();
+            } else {
+                b.log(format!("    {}'s homing round: a Nemesis-tagged friend stands next to {} but the round keeps its target (1D6 {}; p.194).", wname, t_name, die));
+            }
+        }
     }
     let dmg = crate::weapon_profiles::homing_damage(b, attacker, weapon);
     let ae = crate::weapon_profiles::HOMING_AE;

@@ -666,6 +666,7 @@ pub fn resolve_slot_hit(b: &mut Battle, u: UnitId, location: &str, slot_idx: usi
             if b.units[u].items[id].linked_ppc.is_some() || b.units[u].items[id].capacitor.is_some() {
                 crate::capacitor::crit_hit(b, u, location, id);
             }
+            crate::bombast::crit_hit(b, u, location, id);
             if norm_name(&b.units[u].items[id].name).contains("BLUESHIELD") {
                 crate::equipment_systems::blue_shield_hit(b, u, location, id);
             }

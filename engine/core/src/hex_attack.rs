@@ -102,6 +102,9 @@ pub fn effect_word(b: &mut Battle, attacker: UnitId, w: ItemId, round: &HexRound
     if round.plan.thunder_missile() {
         return "minefield";
     }
+    if round.plan.kind == "saturation" {
+        return "area effect";
+    }
     if fire_modes::is_inferno(&round.plan) || wp::heat_causing(b, attacker, w) {
         return "fire";
     }
@@ -124,6 +127,10 @@ pub fn rounds(b: &mut Battle, attacker: UnitId, w: ItemId) -> Vec<HexRound> {
                 continue; // under class 10 a thunder rack lays nothing (p.193): shown as standard missiles would be pointless
             }
             ShotPlan { guidance: crate::electronics::control_for(b, attacker, w, attacker, "thunder"), ..ShotPlan::with_kind("artillery") }
+        } else if fire_modes::is_mrm(b, attacker, w) && fire_modes::apollo_live(&b.units[attacker], w) {
+            // APOLLO SATURATION (Core p.197): a linked MRM in saturation mode is fired at a hex, never a unit (its standard-fire mode is the
+            // unit attack); an area-effect attack, so no immobile -4. Standard fire at a hex would only burn ammunition: not offered.
+            ShotPlan { guidance: crate::electronics::control_for(b, attacker, w, attacker, &m), kind: "saturation".into(), shots: 1, apollo: true, bracket: String::new() }
         } else {
             ShotPlan { guidance: crate::electronics::control_for(b, attacker, w, attacker, &m), ..ShotPlan::with_kind(&kind) }
         };
@@ -359,7 +366,7 @@ pub fn weapon_tn(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound) -> R
     let bracket = fire_modes::bracket(b, a, w, plan, ctx.distance);
     let mut tn = ctx.pre_tn + rm + ctx.adjust.adjust(b, w, bracket, Some(plan)) + plan.tn();
     // a hex is an immobile target (-4, p.64): already in a thunder missile's plan (p.193); never for area-effect weapons (artillery cannons)
-    if !plan.thunder_missile() && !wp::is_art_cannon(b, a, w) {
+    if !plan.thunder_missile() && plan.kind != "saturation" && !wp::is_art_cannon(b, a, w) {
         tn += ar::IMMOBILE_TMM;
     }
     // mortars (TO:AUE p.136), as `attack_resolution` does for a unit
@@ -543,7 +550,7 @@ pub fn fire_with(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut 
         if !ctx.cond_note.is_empty() {
             line += &format!(" + {}", ctx.cond_note);
         }
-        line += &format!("; a hex is an immobile target {} on each weapon but artillery, pp.64, 182); firing {} (weapon heat {}", ar::IMMOBILE_TMM, firing, weapon_heat);
+        line += &format!("; a hex is an immobile target {} on each weapon but artillery and Apollo saturation, pp.64, 182, 197); firing {} (weapon heat {}", ar::IMMOBILE_TMM, firing, weapon_heat);
         if surcharge != 0 {
             line += &format!(" +{} damaged radical", surcharge);
         }
@@ -597,6 +604,13 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         roll,
         if hit { "HIT" } else { "miss" }
     ));
+    if r.plan.kind == "saturation" {
+        // Apollo saturation never scatters (a scatter is in a weapon's own listing, p.181; Apollo's has none): a miss does nothing
+        if hit {
+            saturation_hit(b, ctx, w, &r.plan);
+        }
+        return;
+    }
     let arrow = wp::is_arrow(b, attacker, w);
     let cannon = wp::is_art_cannon(b, attacker, w);
     let scatters = arrow || cannon || r.plan.thunder_missile();
@@ -642,6 +656,74 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
     }
     // Daniel, 2026-12-03: "If say a laser is shot it will do nothing ... we say that the ground does not care."
     b.log("      No effect: the ground does not care.".to_string());
+}
+
+/// An Apollo saturation salvo that hit the hex (Core p.197): the cluster roll as usual (no MRM -1), each AMS of any unit in the hex engages
+/// the whole salvo (all units there count as targeted), a third of the missiles that connect (rounded normally) is area-effect damage to
+/// EVERY unit in the hex, friend or foe. NOT BUILT: heat from the defenders' AMS (the unit path charges it to their report), the
+/// building and the people in it (the engine's buildings are passive terrain).
+fn saturation_hit(b: &mut Battle, ctx: &HexCtx, w: ItemId, plan: &ShotPlan) {
+    let attacker = ctx.attacker;
+    let wname = b.units[attacker].items[w].name.clone();
+    let here: Vec<UnitId> = (0..b.units.len())
+        .filter(|&u| !b.is_destroyed(u) && b.units[u].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok()) == Some(ctx.t_hex))
+        .collect();
+    let Some(col) = fire_modes::column(b, attacker, w, plan) else { return };
+    // every AMS covering the attacker, on any unit in the hex, engages once (a laser AMS or an ammunition one with a shot left, 2 a turn)
+    let mut engaged = 0;
+    let mut names: Vec<String> = Vec::new();
+    for &u in &here {
+        if !crate::ams::can_engage(&b.units[u]) {
+            continue;
+        }
+        let used = |b: &Battle, i: ItemId| -> i64 {
+            match &b.units[u].ams_used {
+                Some(serde_json::Value::Object(o)) => o.get(&i.to_string()).and_then(|v| v.as_i64()).unwrap_or(0),
+                _ => 0,
+            }
+        };
+        for i in crate::ams::covering(b, u, ctx.a_hex, None) {
+            if used(b, i) >= crate::ams::ENGAGEMENTS_PER_TURN || crate::ams::shots_left(&b.units[u], i) < 1.0 {
+                continue;
+            }
+            if let Some(serde_json::Value::Object(o)) = &mut b.units[u].ams_used {
+                let n = o.get(&i.to_string()).and_then(|v| v.as_i64()).unwrap_or(0) + 1;
+                o.insert(i.to_string(), serde_json::json!(n));
+            }
+            crate::ammo::spend(b, u, i, None, None);
+            engaged += 1;
+            names.push(format!("{}'s {}", b.units[u].side_name.clone().unwrap_or_default(), b.units[u].items[i].name));
+        }
+    }
+    let modi = fire_modes::cluster_modifier(b, attacker, w, plan) + crate::ams::CLUSTER_MODIFIER * engaged;
+    let raw = b.roll_2d6();
+    if raw + modi < 2 {
+        b.log(format!("      {} saturation: cluster roll {} {:+} (AMS {}) = {} - below 2, every missile destroyed.", wname, raw, modi, names.join(" + "), raw + modi));
+        return;
+    }
+    let hits = crate::damage_resolution::cluster_hits_count(b, col, 12.min(2.max(raw + modi))).unwrap_or(0);
+    let total = fire_modes::third(hits);
+    b.log(format!(
+        "      {} saturation: cluster roll {} {:+}{} on the {}-column table -> {} connect; / 3 = {} area-effect damage to everything in hex {} (p.197).",
+        wname,
+        raw,
+        modi,
+        if engaged > 0 { format!(" (AMS {})", names.join(" + ")) } else { String::new() },
+        col,
+        hits,
+        total,
+        ctx.hex
+    ));
+    if total <= 0 {
+        return;
+    }
+    for u in here {
+        let name = b.units[u].side_name.clone().unwrap_or_default();
+        let facing = hex_geometry::compass_to_facing(&b.units[u].facing).unwrap();
+        let side = ar::attack_side(b, ctx.a_hex, ctx.t_hex, facing, ar::standing(), ar::standing());
+        b.log(format!("      {} is in the hex: {} area-effect damage.", name, total));
+        ar::resolve_area(b, u, total, side, ar::Cover::No);
+    }
 }
 
 /// A missed artillery shell or thunder salvo scatters (pp.182, 193): half the Margin of Failure, rounded up, on the Scatter Diagram, held

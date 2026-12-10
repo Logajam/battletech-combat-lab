@@ -162,6 +162,9 @@ pub fn as_if_jammed(mech: &Mech) -> bool {
 /// unit next to an ECM carrier is covered too (Daniel, 2026-12-10: "The engine should always follow the book ... the guy next to the guy with ECM gets
 /// protection too"). Before this the engine only asked whether the TARGET itself carried ECM.
 pub fn in_ecm_hostile_to(b: &mut Battle, to: UnitId, at: UnitId) -> bool {
+    if ecm_pod_hostile_to(b, to, at) {
+        return true;
+    }
     let Some(p) = b.units[at].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()) else { return false };
     let team = b.units[to].team.clone();
     for e in 0..b.units.len() {
@@ -197,11 +200,38 @@ pub fn live_pod_exists(target: &Mech, owner_side: &str, effective_only: bool) ->
 
 /// A working homing pod from `attacker` on `target` (p.193).
 pub fn homing_working(b: &mut Battle, attacker: UnitId, target: UnitId) -> bool {
-    live_pod_exists(&b.units[target], b.units[attacker].side_name.clone().unwrap_or_default().as_str(), true) && !narc_blocked(b, attacker, target)
+    let owner = b.units[attacker].side_name.clone().unwrap_or_default();
+    live_pods(&b.units[target], &owner, true).iter().any(|p| p.kind == "homing") && !narc_blocked(b, attacker, target)
 }
 
-pub fn attach_pod(target: &mut Mech, location: &str, owner_side: &str) {
-    target.narc_pods.push(NarcPod { effective: false, location: location.to_string(), owner: owner_side.to_string() });
+/// Does `mech` carry a pod of `kind` (ECM, haywire, Nemesis; Core p.193) that has taken effect and sits in a location still standing?
+pub fn has_pod(mech: &Mech, kind: &str) -> bool {
+    mech.narc_pods.iter().any(|p| p.kind == kind && p.effective && !mech.locations[p.location.as_str()].destroyed)
+}
+
+/// An effective ECM pod on unit `at` from a unit hostile to `to` (Core p.193: "treat the target as if within an ECM field hostile to it"; the pod
+/// has no radius and works on its carrier only).
+pub fn ecm_pod_hostile_to(b: &Battle, to: UnitId, at: UnitId) -> bool {
+    pod_hostile_to(b, "ecm", &b.units[to].team, at)
+}
+
+/// Does unit `at` carry a working pod of `kind` fired by a unit NOT on `team`?
+pub fn pod_hostile_to(b: &Battle, kind: &str, team: &Option<String>, at: UnitId) -> bool {
+    b.units[at].narc_pods.iter().any(|p| {
+        p.kind == kind
+            && p.effective
+            && !b.units[at].locations[p.location.as_str()].destroyed
+            && b.units.iter().find(|u| u.side_name.as_deref() == Some(p.owner.as_str())).is_some_and(|o| &o.team != team)
+    })
+}
+
+/// A haywire pod on this unit (Core p.193): +1 to every ranged attack it makes, and it cannot spot for indirect fire.
+pub fn haywire_on(mech: &Mech) -> bool {
+    has_pod(mech, "haywire")
+}
+
+pub fn attach_pod(target: &mut Mech, location: &str, owner_side: &str, kind: &str) {
+    target.narc_pods.push(NarcPod { kind: kind.to_string(), effective: false, location: location.to_string(), owner: owner_side.to_string() });
 }
 
 /// End of the Ranged phase: pods that hit take effect from the next phase (p.193).
@@ -394,4 +424,39 @@ fn attach_laser_insulators(b: &mut Battle, u: UnitId, locs: &[String]) {
             }
         }
     }
+}
+
+/// NEMESIS PODS (Core p.194): an attack with Artemis IV-equipped, Narc-equipped or semi-guided missiles strikes a unit FRIENDLY to the attacker that
+/// carries an enemy Nemesis pod instead of its intended target, when that unit stands on the line of sight between the two and the attacker has
+/// line of sight to it. The nearest such unit is taken (a tie is rolled for). Returns the unit the attack really hits.
+pub fn nemesis_redirect(b: &mut Battle, attacker: UnitId, target: UnitId, munition: &str) -> Option<UnitId> {
+    if !matches!(munition, "narc" | "artemis4" | "semiguided") {
+        return None;
+    }
+    let team = b.units[attacker].team.clone();
+    let mut carriers: Vec<UnitId> = Vec::new();
+    for u in 0..b.units.len() {
+        if u != attacker && u != target && b.units[u].team == team && !b.is_destroyed(u) && pod_hostile_to(b, "nemesis", &team, u) {
+            carriers.push(u);
+        }
+    }
+    if carriers.is_empty() {
+        return None;
+    }
+    let (Some(a), Some(t)) = (b.units[attacker].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()), b.units[target].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok())) else { return None };
+    let line: HashSet<(i64, i64)> = crate::los::hex_line(a, t).into_iter().flatten().collect();
+    let mut found: Vec<(i64, UnitId)> = Vec::new();
+    for u in carriers {
+        let Some(p) = b.units[u].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()) else { continue };
+        if p == a || p == t || !line.contains(&p) {
+            continue;
+        }
+        if crate::los::trace_los_path(a, p, &b.board, crate::attack_resolution::standing(), crate::attack_resolution::standing()).map(|tr| tr.result.los).unwrap_or(false) {
+            found.push((crate::los::hex_distance(a, p), u));
+        }
+    }
+    let nearest = found.iter().map(|f| f.0).min()?;
+    let tied: Vec<UnitId> = found.into_iter().filter(|f| f.0 == nearest).map(|f| f.1).collect();
+    let pick = if tied.len() > 1 { tied[(b.pick_number(tied.len() as i64) - 1) as usize] } else { tied[0] };
+    Some(pick)
 }

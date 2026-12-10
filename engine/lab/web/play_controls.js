@@ -19,7 +19,7 @@ function equipBody(u) {
   if (e.boost.has) rows.push(`<div class="sw"><label>MASC / supercharger</label><span class="msg">chosen with the destination: hexes that need them are tinted orange on the move screen (next roll ${e.boost.tn}+)</span></div>`);
   { const pr = powerRow(e); if (pr) rows.push(pr); }   // voluntary shutdown: set any time, done in the next End Phase (p.105)
   for (const j of e.jammed || []) rows.push(`<div class="sw"><label>${esc(j.name)} jammed</label><button class="sm ${j.unjam ? "on" : ""}" data-act="sw-unjam1" data-name="${esc(j.name)}">${j.unjam ? "Clear it next turn" : "Leave it"}</button></div>`);
-  for (const c of e.capacitors || []) rows.push(`<div class="sw"><label>${esc(c.name)} capacitor</label><button class="sm ${c.charge ? "on" : ""}" data-act="sw-cap" data-name="${esc(c.name)}">&#9889; ${c.charge ? "Charge" : "Fire normally"}</button></div>`);
+  for (const c of e.capacitors || []) rows.push(`<div class="sw"><label>${esc(c.name)} ${c.bombast ? "bombast laser" : "capacitor"}${c.charged ? " (charged)" : ""}</label><button class="sm ${c.charge ? "on" : ""}" data-act="sw-cap" data-name="${esc(c.name)}">&#9889; ${c.charge ? "Charge" : "Fire normally"}</button> <button class="sm ${c.auto ? "on" : ""}" data-act="sw-auto" data-name="${esc(c.name)}" title="Charge it on every turn it is not fired and not charged yet">auto</button></div>`);
   rows.push(`<div class="sw"><label>Auto eject</label><span class="msg">Ejection is not built yet. ${headAmmo ? '<b class="warnt">&#9888; This unit carries ammunition in the head and auto eject is off.</b>' : ""}</span></div>`);
   return rows.join("") + '<div class="msg">A switch stays as you set it and counts from the next Heat Phase. Switches can be set while a question is waiting.</div>';
 }
@@ -168,6 +168,7 @@ function act(t, kind, info = {}) {
     // weapons: modes, rates, capacitors, ammunition feeds, the distant aim, Strike
     case "mode-w": { const w = D.rows.find((x) => x.id === +d.w), i = w.modes.findIndex((m) => m.selected), next = w.modes[(i + 1) % w.modes.length]; setWeapons({ modes: { [w.id]: next.label } }); return; }
     case "rate-w": { const w = D.rows.find((x) => x.id === +d.w), i = w.rates.findIndex((m) => m.selected), next = w.rates[(i + 1) % w.rates.length]; setWeapons({ shots: { [w.id]: next.shots } }); return; }
+    case "auto-w": { const w = D.rows.find((x) => x.id === +d.w), on = new Set(D.rows.filter((x) => x.auto_charge).map((x) => x.name)); on.has(w.name) ? on.delete(w.name) : on.add(w.name); setWeapons({ auto_charge: [...on] }); return; }
     case "charge-w": { const w = D.rows.find((x) => x.id === +d.w); D.charge.has(w.name) ? D.charge.delete(w.name) : (D.charge.add(w.name), D.rows.filter((x) => x.name === w.name).forEach((x) => unassign(x))); setWeapons({}); return; }
     case "bin-pick": setWeapons({ bins: { [+d.w]: d.b === "" ? null : +d.b } }); return;
     case "aim-w": D.aimFor = D.aimFor ? null : +d.id; redraw(); return;
@@ -186,6 +187,7 @@ function act(t, kind, info = {}) {
     case "sw-power": setSwitch({ power: d.v || null }); return;
     case "sw-ams": { const u = unit(d.u != null ? +d.u : S.sel), off = (eq(u).ams || []).filter((x) => (x.id === +d.id ? !x.off : x.off)).map((x) => x.id); setSwitch({ ams_off: off }, u.id); return; }
     case "sw-unjam1": { const u = unit(S.sel), names = (eq(u).jammed || []).filter((x) => (x.name === d.name ? !x.unjam : x.unjam)).map((x) => x.name); setSwitch({ unjam: names }); return; }
+    case "sw-auto": { const u = unit(S.sel), names = (eq(u).capacitors || []).filter((x) => (x.name === d.name ? !x.auto : x.auto)).map((x) => x.name); setSwitch({ auto_charge: names }); return; }
     case "sw-cap": { const u = unit(S.sel), names = (eq(u).capacitors || []).filter((x) => (x.name === d.name ? !x.charge : x.charge)).map((x) => x.name); setSwitch({ charge: names }); return; }
     case "sw-sinks": { const u = unit(S.sel), e = eq(u); if (d.d === "auto") setSwitch({ sinks_off: null }); else setSwitch({ sinks_off: Math.max(0, Math.min(e.sinks.working, e.sinks.off + +d.d)) }); return; }
     // the menu and the options

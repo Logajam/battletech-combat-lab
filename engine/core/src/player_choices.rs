@@ -24,6 +24,9 @@ pub struct UnitChoices {
     pub unjam: HashSet<String>,
     /// PPCs whose capacitor is charged instead of firing (by name)
     pub charge: HashSet<String>,
+    /// weapons (capacitor PPCs and bombast lasers, by name) that charge on their own whenever they are not fired and not charged yet
+    /// (Daniel, 2026-12-10: "an auto charge option that activates whenever you don't fire the weapon")
+    pub auto_charge: HashSet<String>,
     /// labelled systems ("MASC / supercharger", "radical heat sink system") the person switched on (true) or off (false)
     pub escalating: HashMap<String, bool>,
     /// coolant pods: Some(true) = flush a pod in this turn's Heat Phase, Some(false) = hold. A person's units never flush on
