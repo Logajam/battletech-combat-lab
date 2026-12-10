@@ -89,3 +89,13 @@ fn a_critical_hit_explodes_a_charged_laser_that_was_not_fired() {
     assert_eq!(b.units[0].explosions, before + 1);
     assert!(!bombast::charged(&b, 0, w));
 }
+
+#[test]
+fn the_start_setting_lets_a_bombast_laser_begin_charged() {
+    let (mut b, w) = battle();
+    bombast::attach(&mut b, 0);
+    assert!(!bombast::charged(&b, 0, w), "no setting saved (old scenario) or default: begins uncharged");
+    b.cfg.set("STUB_BOMBAST_START", serde_json::json!("charged"));
+    bombast::attach(&mut b, 0);
+    assert!(bombast::charged(&b, 0, w), "STUB_BOMBAST_START = charged: begins charged (p.185)");
+}

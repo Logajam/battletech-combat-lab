@@ -90,3 +90,33 @@ fn a_saturation_hit_damages_every_unit_in_the_hex_friend_and_foe() {
     }
     panic!("no saturation salvo hit in 40 seeds");
 }
+
+#[test]
+fn an_ams_that_engages_a_saturation_salvo_costs_its_heat() {
+    for seed in 1..40 {
+        let (mut b, w) = battle(seed);
+        let target = "0509".to_string();
+        let ws = damage_resolution::get_weapons(&b.units[1]);
+        {
+            let it = &mut b.units[1].items[ws[0]];
+            it.name = "ISLaserAntiMissileSystem".into();
+            it.canonical = Some("ISLASERANTIMISSILESYSTEM".into());
+            it.needs_ammo = Some(false);
+            it.heat = Some(7);
+        }
+        b.units[1].hex = Some(target.clone());
+        b.units[1].facing = "S".into(); // faces the firer, so its AMS arc covers the attacker
+        let ctx = hex_attack::prepare(&mut b, 0, &target, false).unwrap();
+        let mut rep = attack_resolution::SideReport::default();
+        let log0 = b.log.lines.len();
+        hex_attack::fire(&mut b, &ctx, &HexChoice { weapons: vec![w], twist: None }, &mut rep);
+        let text = b.log.lines[log0..].join("\n");
+        if !text.contains("saturation: cluster roll") {
+            continue;
+        }
+        assert!(b.ams_heat_owed.contains(&(1, 7)), "the engaging AMS owes its heat: {:?}\n{}", b.ams_heat_owed, text);
+        return;
+    }
+    panic!("no saturation salvo hit in 40 seeds");
+}
+

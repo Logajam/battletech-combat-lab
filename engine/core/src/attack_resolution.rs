@@ -2148,6 +2148,10 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
     b.split_fire.clear();
     b.indirect_pairs.clear();
     b.fire_declared.clear();
+    // the heat of AMS that engaged an Apollo saturation salvo at a hex (Core p.206: an AMS shot makes its heat; hex_attack.rs)
+    for (u, h) in std::mem::take(&mut b.ams_heat_owed) {
+        reports[idx(u)].weapon_heat += h;
+    }
     reports
 }
 

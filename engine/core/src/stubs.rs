@@ -9,6 +9,13 @@ pub fn stub_capacitor_start(b: &mut Battle, mech_name: &str, ppc_name: &str) -> 
     on
 }
 
+/// Start the battle with this bombast laser charged (Core p.185 allows it)? Knob: STUB_BOMBAST_START (Daniel, 2026-12-10: yes).
+pub fn stub_bombast_start(b: &mut Battle, mech_name: &str, laser_name: &str) -> bool {
+    let on = b.cfg.has("STUB_BOMBAST_START") && b.cfg.s("STUB_BOMBAST_START") == "charged"; // a frozen scenario saved before the knob lacks it: uncharged
+    b.warn_stub("bombast_start", &format!("{}: {} starts {}", mech_name, laser_name, if on { "charged" } else { "uncharged" }));
+    on
+}
+
 /// Charge this PPC's capacitor instead of firing it this turn? Knob: STUB_CAPACITOR_CHARGE.
 pub fn stub_capacitor_charge(b: &mut Battle, mech_name: &str, ppc_name: &str) -> bool {
     if let Some(c) = b.player.unit(mech_name) {

@@ -660,8 +660,8 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
 
 /// An Apollo saturation salvo that hit the hex (Core p.197): the cluster roll as usual (no MRM -1), each AMS of any unit in the hex engages
 /// the whole salvo (all units there count as targeted), a third of the missiles that connect (rounded normally) is area-effect damage to
-/// EVERY unit in the hex, friend or foe. NOT BUILT: heat from the defenders' AMS (the unit path charges it to their report), the
-/// building and the people in it (the engine's buildings are passive terrain).
+/// EVERY unit in the hex, friend or foe. Each AMS that engages costs its heat (`Battle::ams_heat_owed`). NOT BUILT: the building and the people
+/// in it (the engine's buildings are passive terrain; a rules question for later, Daniel 2026-12-10).
 fn saturation_hit(b: &mut Battle, ctx: &HexCtx, w: ItemId, plan: &ShotPlan) {
     let attacker = ctx.attacker;
     let wname = b.units[attacker].items[w].name.clone();
@@ -691,6 +691,8 @@ fn saturation_hit(b: &mut Battle, ctx: &HexCtx, w: ItemId, plan: &ShotPlan) {
                 o.insert(i.to_string(), serde_json::json!(n));
             }
             crate::ammo::spend(b, u, i, None, None);
+            // an AMS that fires makes its heat (p.206), added to its unit's turn (Daniel, 2026-12-10: "if AMS activates it costs heat")
+            b.ams_heat_owed.push((u, b.units[u].items[i].heat.unwrap_or(0)));
             engaged += 1;
             names.push(format!("{}'s {}", b.units[u].side_name.clone().unwrap_or_default(), b.units[u].items[i].name));
         }

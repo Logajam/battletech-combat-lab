@@ -143,6 +143,8 @@ pub struct Battle {
     /// hex_attack.rs: heat and inferno missiles put into each hex this Ranged Attack Phase (hex, heat, missiles), toward setting it alight
     /// at the end of the phase (Core p.123)
     pub hex_ignition: Vec<(String, i64, i64)>,
+    /// heat owed by units whose AMS engaged an Apollo saturation salvo at a hex this phase (hex_attack.rs `saturation_hit`); added to their reports at its end
+    pub ams_heat_owed: Vec<(UnitId, i64)>,
     /// spotting.rs: this turn's spots of a HEX for indirect fire (a person's; Core p.70)
     pub hex_spots: Vec<crate::spotting::HexSpot>,
     /// a person's TAG at a bare hex, handed from the question to `tag::designation_units` (tag.rs)
@@ -261,6 +263,7 @@ impl Battle {
             smoky: IndexSet::default(),
             fires: IndexSet::default(),
             hex_ignition: Vec::new(),
+            ams_heat_owed: Vec::new(),
             hex_spots: Vec::new(),
             tag_hex_pick: None,
             ranged_acted: Vec::new(),
