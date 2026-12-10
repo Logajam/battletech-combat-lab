@@ -14,7 +14,7 @@ Prints one line per decision and the totals (same hex / same hex and facing).
 """
 import argparse, copy, json, os, subprocess
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # parked: parked/megamek_bridge/tools/
 BTSIM = os.path.join(REPO_ROOT, "engine", "target", "release", "btsim")
 COMPASS = ["N", "NE", "SE", "S", "SW", "NW"]
 

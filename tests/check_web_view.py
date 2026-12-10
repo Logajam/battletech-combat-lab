@@ -21,15 +21,15 @@ const SETUPS = {
   gauss: { teams: [
     { name: "Red", colour: "#4b8fd8", bot: "human", units: [{ unit: "meks/3058Uu/Thunder Hawk TDK-7X.mtf", gunnery: 4, piloting: 5 }] },
     { name: "Blue", colour: "#d86a4b", bot: "gladiator", units: [{ unit: "Atlas AS7-K.mtf", gunnery: 4, piloting: 5 }, { unit: "Griffin GRF-1N.mtf", gunnery: 4, piloting: 5 }, { unit: "Hunchback HBK-4G.mtf", gunnery: 4, piloting: 5 }] }],
-    board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
+    options: { DEPLOYMENT_PLACED: true }, board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
   lbx: { teams: [
     { name: "Red", colour: "#4b8fd8", bot: "human", units: [{ unit: "meks/Force Manuals/Davion/Shadow Hawk SHD-2H (Berkowitz).mtf", gunnery: 4, piloting: 5 }] },
     { name: "Blue", colour: "#d86a4b", bot: "gladiator", units: [{ unit: "Atlas AS7-K.mtf", gunnery: 4, piloting: 5 }, { unit: "Griffin GRF-1N.mtf", gunnery: 4, piloting: 5 }] }],
-    board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
+    options: { DEPLOYMENT_PLACED: true }, board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
   two: { teams: [
     { name: "Red", colour: "#4b8fd8", bot: "human", units: [{ unit: "meks/Force Manuals/Davion/Shadow Hawk SHD-2H (Berkowitz).mtf", gunnery: 4, piloting: 5 }, { unit: "Atlas AS7-K.mtf", gunnery: 4, piloting: 5 }] },
     { name: "Blue", colour: "#d86a4b", bot: "gladiator", units: [{ unit: "Atlas AS7-K.mtf", gunnery: 4, piloting: 5 }] }],
-    board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
+    options: { DEPLOYMENT_PLACED: true }, board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 },
 };
 let VW = 420, VH = 800;
 async function open(b, name) {

@@ -1001,7 +1001,7 @@ fn route_rolls<S: AsRef<str>>(b: &Battle, mover: UnitId, steps: &[(S, (i64, i64,
     rolls
 }
 
-fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool) -> Value {
+fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[String]>) -> Value {
     let hexes: Vec<(i64, i64)> = match q["waypoints"].as_array().map(|a| a.iter().map(|h| h.as_str().and_then(hex_geometry_parse)).collect::<Option<Vec<_>>>()) {
         Some(Some(h)) => h,
         _ => return json!({"error": "which waypoints?"}),
@@ -1011,11 +1011,29 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool) -> Value {
     if hexes.is_empty() && !back_reach {
         return json!({"error": "which waypoints?"});
     }
-    let Some(uw) = crate::drawn_route::UnitWalk::of(b, mover) else { return json!({"error": "waypoints need a unit on the map"}) };
+    // A unit still off the map walks on from the cheapest edge hex that makes the route (Daniel, 2026-12-10: walking on is the default,
+    // and it plots a route like any other move); its entering step is the first leg and its cost counts.
+    let (uw, chain) = match entry {
+        Some(edge) => match crate::drawn_route::entry_chain(b, mover, edge, &hexes, &backs) {
+            Ok(x) => x,
+            Err(e) => return json!({"error": e}),
+        },
+        None => {
+            let Some(uw) = crate::drawn_route::UnitWalk::of(b, mover) else { return json!({"error": "waypoints need a unit on the map"}) };
+            match crate::drawn_route::chain_back(b, &uw, &hexes, &backs) {
+                Ok(c) => (uw, c),
+                Err(e) => return json!({"error": e}),
+            }
+        }
+    };
     // `rolls`: the piloting rolls of the finished route (waypoints ending at the destination, `facing`, `mode`), for the confirmation card
     if q["rolls"].as_bool() == Some(true) {
         let Ok(facing) = crate::hex_geometry::compass_to_facing(q["facing"].as_str().unwrap_or("")) else { return json!({"error": "which way does it face?"}) };
-        let d = match crate::drawn_route::finish_back(b, mover, &hexes, &backs, back_reach, facing, q["mode"].as_str().unwrap_or("")) {
+        let finished = match entry {
+            Some(edge) => crate::drawn_route::finish_entry(b, mover, edge, &hexes, &backs, back_reach, facing, q["mode"].as_str().unwrap_or("")),
+            None => crate::drawn_route::finish_back(b, mover, &hexes, &backs, back_reach, facing, q["mode"].as_str().unwrap_or("")),
+        };
+        let d = match finished {
             Ok(d) => d,
             Err(e) => return json!({"error": e}),
         };
@@ -1023,21 +1041,24 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool) -> Value {
         // `boost`: the MASC / supercharger count the finished route needs (the confirmation lists them with their numbers)
         return json!({"rolls": route_rolls(b, mover, &path, d.pick.mode == "Run"), "boost": if boost { boost_needs(b, mover, &d.pick.mode, d.pick.mp_spent).unwrap_or(0) } else { 0 }});
     }
-    let chain = match crate::drawn_route::chain_back(b, &uw, &hexes, &backs) {
-        Ok(c) => c,
-        Err(e) => return json!({"error": e}),
-    };
+    let entered = uw.entered.is_some() as i64;
+    let entry_gate = uw.entry_gate(b);
     let reach: Vec<Value> = crate::drawn_route::reach_back(b, &uw, &chain, back_reach)
         .iter()
         .filter_map(|e| {
             let (x, y, f) = e.state;
             let run = e.mode == "Run";
-            let opt = move_options::prepare_options(b, mover, &[(x, y, f, e.walked.forward_count, e.mode, e.mp)]).into_iter().next()?;
-            Some(json!({"hex": e.hex, "facing": e.facing, "mode": e.mode, "mp": e.mp, "boost": if boost { boost_needs(b, mover, &e.mode, e.mp).unwrap_or(0) } else { 0 }, "hexes": e.walked.forward_count, "tmm": opt.tmm, "heat": opt.move_heat,
-                        "psrs": e.walked.always_psrs + if run { e.walked.run_psrs } else { 0 }, "hazard": e.walked.hazard}))
+            let opt = move_options::prepare_options(b, mover, &[(x, y, f, e.walked.forward_count + entered, e.mode, e.mp)]).into_iter().next()?;
+            Some(json!({"hex": e.hex, "facing": e.facing, "mode": e.mode, "mp": e.mp, "boost": if boost { boost_needs(b, mover, &e.mode, e.mp).unwrap_or(0) } else { 0 }, "hexes": e.walked.forward_count + entered, "tmm": opt.tmm, "heat": opt.move_heat,
+                        "psrs": e.walked.always_psrs + entry_gate.0 + if run { e.walked.run_psrs + entry_gate.1 } else { 0 }, "hazard": e.walked.hazard + entry_gate.2}))
         })
         .collect();
-    let legs: Vec<Value> = chain.path.iter().map(|(_, (x, y, _), mp)| json!({"k": "forward", "hex": crate::hex_geometry::hex_label(*x, *y).unwrap_or_default(), "mp": mp})).collect();
+    // an entering unit's first leg is the step onto its edge hex
+    let mut legs: Vec<Value> = Vec::new();
+    if entered == 1 {
+        legs.push(json!({"k": "forward", "hex": crate::hex_geometry::hex_label(uw.start.0, uw.start.1).unwrap_or_default(), "mp": uw.off}));
+    }
+    legs.extend(chain.path.iter().map(|(_, (x, y, _), mp)| json!({"k": "forward", "hex": crate::hex_geometry::hex_label(*x, *y).unwrap_or_default(), "mp": mp + uw.off})));
     json!({"reach": reach, "legs": legs})
 }
 
@@ -1568,13 +1589,16 @@ impl Screen {
                     }
                     // a route drawn through waypoints is walked exactly as drawn (drawn_route.rs)
                     if let Some(ways) = a["waypoints"].as_array().filter(|w| !w.is_empty() || a["back_reach"].as_bool() == Some(true)) {
-                        if standup_mp.is_some() || entry_edge.is_some() {
+                        if standup_mp.is_some() {
                             return Err("waypoints are not available for this move".to_string());
                         }
                         let hexes: Vec<(i64, i64)> = ways.iter().map(|h| h.as_str().and_then(hex_geometry_parse)).collect::<Option<Vec<_>>>().ok_or("which waypoints?")?;
                         let facing = crate::hex_geometry::compass_to_facing(a["facing"].as_str().unwrap_or("")).map_err(|_| "which way does it face?".to_string())?;
                         let (backs, back_reach) = back_flags(a);
-                        let d = with_boosts(b, mover, boost, |b| crate::drawn_route::finish_back(b, mover, &hexes, &backs, back_reach, facing, a["mode"].as_str().unwrap_or("")))?;
+                        let d = with_boosts(b, mover, boost, |b| match entry_edge {
+                            Some(edge) => crate::drawn_route::finish_entry(b, mover, edge, &hexes, &backs, back_reach, facing, a["mode"].as_str().unwrap_or("")),
+                            None => crate::drawn_route::finish_back(b, mover, &hexes, &backs, back_reach, facing, a["mode"].as_str().unwrap_or("")),
+                        })?;
                         if a["hex"].as_str() != Some(d.pick.hex.as_str()) {
                             return Err("the move must end at the last waypoint".to_string());
                         }
@@ -1593,7 +1617,7 @@ impl Screen {
                 preset,
                 |b, q| {
                     if q["q"].as_str() == Some("way") {
-                        return Some(if standup_mp.is_some() || entry_edge.is_some() { json!({"error": "waypoints are not available for this move"}) } else { with_boosts(b, mover, boost, |b| way_query(b, mover, q, boost)) });
+                        return Some(if standup_mp.is_some() { json!({"error": "waypoints are not available for this move"}) } else { with_boosts(b, mover, boost, |b| way_query(b, mover, q, boost, entry_edge)) });
                     }
                     if q["q"].as_str() != Some("path") {
                         return None;
@@ -1702,7 +1726,7 @@ impl Controller for Screen {
                     return Some(json!({"view": v.req}));
                 }
                 if kind == "way" {
-                    return Some(if edge.is_some() { json!({"error": "waypoints are not available for this move"}) } else { { let boost = boost_possible(b, u, stand_mp); with_move_context(b, u, |b| with_boosts(b, u, boost, |b| way_query(b, u, q, boost))) } });
+                    return Some({ let boost = boost_possible(b, u, stand_mp); with_move_context(b, u, |b| with_boosts(b, u, boost, |b| way_query(b, u, q, boost, edge.as_deref()))) });
                 }
                 let boost = boost_possible(b, u, stand_mp);
                 let r = with_move_context(b, u, |b| with_boosts(b, u, boost, |b| v.route(b, u, q, stand_mp, edge.as_deref(), boost)));

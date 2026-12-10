@@ -37,7 +37,7 @@ WEB = os.path.join(REPO_ROOT, "web_lab")
 SETUP = {"teams": [
     {"name": "Red", "colour": "#4b8fd8", "bot": "human", "units": [{"unit": "Atlas AS7-K.mtf", "gunnery": 4, "piloting": 5}, {"unit": "Griffin GRF-1N.mtf", "gunnery": 4, "piloting": 5}]},
     {"name": "Blue", "colour": "#d86a4b", "bot": "gladiator", "units": [{"unit": "Awesome AWS-8Q.mtf", "gunnery": 4, "piloting": 5}, {"unit": "Hunchback HBK-4G.mtf", "gunnery": 4, "piloting": 5}]}],
-    "board": "16x17_Grassland_1.board", "battles": 1, "seed": 11, "max_turns": 100}
+    "options": {"DEPLOYMENT_PLACED": True}, "board": "16x17_Grassland_1.board", "battles": 1, "seed": 11, "max_turns": 100}
 
 
 def free_port():
@@ -327,7 +327,7 @@ const POLICY = (r) => {
   const SOLO = { teams: [
     { name: "Red", colour: "#4b8fd8", bot: "human", units: [{ unit: "meks/3050U/Raven RVN-3L.mtf", gunnery: 4, piloting: 5 }] },
     { name: "Blue", colour: "#d86a4b", bot: "gladiator", units: [{ unit: "Atlas AS7-K.mtf", gunnery: 4, piloting: 5 }] }],
-    board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 };
+    options: { DEPLOYMENT_PLACED: true }, board: "16x17_Grassland_1.board", battles: 1, seed: 5, max_turns: 10 };
   await page.evaluate((s) => localStorage.setItem("bm_play_setup", JSON.stringify(s)), SOLO);
   await page.goto(base + "/play.html");
   await page.waitForFunction(() => typeof window.send === 'function' && window.__bm);

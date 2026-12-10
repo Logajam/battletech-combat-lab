@@ -99,6 +99,9 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
 
 ## 2. Wishes and features
 
+- RANDOM MAP (Daniel, 2026-12-10, back burner "if its more work than its worth"): a 16x17 "Random map" entry in the map list that rolls a new map for every battle of a bot-on-bot run, or hides the map from a human player. His faster idea: set up a 2x2 grid of maps and assign Random to each place, for results from many environments. Today's "Random map" button fills the stitched grid ONCE. Needs per-battle generation from the battle's seed and the map recorded in the results.
+- MEGAMEK BRIDGE: parked 2026-12-10 in `parked/megamek_bridge/` (README there). MegaMek added a hack that mimics walking onto the board; using the bridge means working out how to deal with it. Back burner.
+
 ### 2a. Play page (BattleROM)
 
 - P33. RULES-FIRST CONTROLS AUDIT (Daniel, 2026-12-08). Go through the rules, page by page, and list EVERY place a player has to make a
@@ -632,6 +635,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s43-p38l) P38l C3 TREE RULES + NOVA BV 2026-12-09**: `c3.rs` `illegal_links`, `master_computers`, `nova_bv_increase`, `degraded`; `tests/c3_rules.rs`, `tests/c3_nova_bv.rs`. Change Record 2026-12-09 P38l.
 - **(s43-p38o) P38o ECM FLARE FOR ARTEMIS / NARC 2026-12-10**: `play_fx.js` (`fxHot`), `play_session.rs` (`artemis`, `narc`), `tests/check_web_fx.py`. Change Record 2026-12-10 P38o.
 - **(s43-p38p) P38p APOLLO SATURATION AS A HEX ATTACK 2026-12-10**: `hex_attack.rs` (`rounds`, `saturation_hit`), `fire_modes.rs`, `attack_resolution.rs`, `tests/apollo_saturation.rs`. Change Record 2026-12-10 P38p.
+- **(s43-p39) P39 DEPLOYMENT REWORK + BRIDGE PARKED 2026-12-10**: `orchestrator.rs` (`deploy_zones`, `place`), `engine/lab/src/runs.rs` (`zones`, `rotation_cycle`, `place_of`, tests), `lab_map.js`, `lab.js`, `index.html`, `config.json` (`DEPLOYMENT_PLACED` false), `parked/megamek_bridge/`, `run_checks.py`. Check: walk-on default vs the 2026-11-19 placed call; Rotate order (see Change Record P39).
 - **(s43-p38r) P38r BOMBAST START-CHARGED SETTING, APOLLO AMS HEAT 2026-12-10**: `bombast.rs` (`attach`), `stubs.rs`, `hex_attack.rs` (`saturation_hit`), `battle.rs`, `attack_resolution.rs`, config + notes + options registry, tests `bombast_charge.rs`, `apollo_saturation.rs`. Change Record 2026-12-10 P38r.
 - **(s43-p38q) P38q BOMBAST / CAPACITOR AUTO-CHARGE, HAG FLAK, iNARC ECM-HAYWIRE-NEMESIS PODS 2026-12-10**: `bombast.rs`, `capacitor.rs`, `fire_modes.rs`, `electronics.rs`, `ammo.rs`, `artillery.rs`, `play_session.rs`, `play_panels.js`, `play_controls.js`, tests `bombast_charge.rs`, `inarc_pods.rs`. Change Record 2026-12-10 P38q.
 - **(s43-p38n) P38n FIELD EFFECTS 2026-12-10**: `play_fx.js` (new), `play_map.js` (`drawNetLines`), `play_questions.js` (`drawMap`), `play_panels.js` / `play_controls.js` / `play.js` (Options `fx`, `fxb`), `play_session.rs` (`ecm_r`, `probe_r`), `tests/check_web_fx.py`. Change Record 2026-12-10 P38n. Check: the look on a real phone, on bright and cluttered maps; effect strength; the options.

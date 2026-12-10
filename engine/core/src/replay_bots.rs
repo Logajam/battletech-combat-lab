@@ -279,6 +279,7 @@ impl BotSet for ReplayBots {
                 charge: p.get("charge").and_then(|x| x.as_bool()).unwrap_or(false),
                 dfa: p.get("dfa").and_then(|x| x.as_bool()).unwrap_or(false),
                 route: None,
+                entry: None,
             })
         };
         if self.check_princess && b.units[mover].bot == "princess" {
