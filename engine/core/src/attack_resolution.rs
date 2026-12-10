@@ -1391,6 +1391,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         return Prep::Done;
     };
     unavailable.extend(ammo::unavailable_weapons(&b.units[attacker]));
+    unavailable.extend(crate::c3rs::launchers(b, attacker)); // a C3 Remote Sensor Launcher targets a hex only (TO:AUE p.111)
     unavailable.extend(fire_modes::jammed_ids(&b.units[attacker]));
     unavailable.extend(wp::array_gun_ids(b, attacker));
     unavailable.extend(shielded_weapon_ids(&b.units[attacker]));

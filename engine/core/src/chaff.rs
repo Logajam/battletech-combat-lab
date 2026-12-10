@@ -28,6 +28,8 @@ pub struct ChaffState {
     pub bola_arms: Vec<(UnitId, String, i64)>,
     /// units owed a piloting roll for a Bola pod in a leg, at the end of the Weapon Attack Phase
     pub bola_psr: Vec<UnitId>,
+    /// remote C3 sensors lying on the board (c3rs.rs)
+    pub sensors: Vec<crate::c3rs::Sensor>,
 }
 
 fn is_pod(b: &Battle, u: UnitId, id: ItemId) -> bool {

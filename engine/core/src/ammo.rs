@@ -233,6 +233,9 @@ pub fn attach_ammo(b: &mut Battle, u: UnitId) {
             missiles_per_shot = 1;
             shot_damage = if m == "explosive" { explosive_pod_damage(f) } else { narc_pod_damage(f) };
         }
+        // C3 Remote Sensor Launcher pods (TO:AUE p.111): the ISC3Sensors "ammo" feeds the launcher; 4 pods a ton, a slot a ton (Daniel) and an explosion of 2 per unfired pod (p.111)
+        let sensor_pod = norm_name(&name).contains("C3SENSORS");
+        let (feeds, shots_left, shot_damage, missiles_per_shot) = if sensor_pod { (Some("ISC3RemoteSensorLauncher".to_string()), Some(crate::c3rs::PODS_PER_TON), Some(crate::c3rs::POD_EXPLOSION), 1) } else { (feeds, shots_left, shot_damage, missiles_per_shot) };
         let it = &mut b.units[u].items[id];
         it.feeds = feeds;
         it.munition = munition;
@@ -252,7 +255,7 @@ pub fn attach_ammo(b: &mut Battle, u: UnitId) {
         let shots = entry.as_ref().and_then(|e| e.get("shots_per_ton").cloned());
         let shots_is_int = shots.as_ref().is_some_and(|v| v.is_i64() || v.is_u64());
         let mml = is_mml(b, u, w);
-        let needs_ammo = !one_shot && (shots_is_int || mml);
+        let needs_ammo = !one_shot && (shots_is_int || mml || crate::c3rs::is_launcher_name(&name));
         let dt = b.units[u].items[w].damage_type.clone();
         let dps = b.units[u].items[w].damage_per_shot.unwrap_or(0);
         let arrow = is_arrow(b, u, w);

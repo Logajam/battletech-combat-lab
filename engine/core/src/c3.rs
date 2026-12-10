@@ -351,8 +351,13 @@ fn in_hostile_ecm(b: &mut Battle, u: UnitId, boosted: bool) -> bool {
     }
     let Some(at) = xy(b, u) else { return false };
     let team = b.units[u].team.clone();
+    in_hostile_ecm_at(b, &team, at, boosted)
+}
+
+/// Is the hex `at` within the radius of ECM hostile to `team` (p.200)?
+fn in_hostile_ecm_at(b: &mut Battle, team: &Option<String>, at: (i64, i64), boosted: bool) -> bool {
     for e in 0..b.units.len() {
-        if b.units[e].team == team || b.is_destroyed(e) {
+        if b.units[e].team == *team || b.is_destroyed(e) {
             continue;
         }
         let field = if boosted { crate::electronics::angel_field(&b.units[e]) } else { crate::electronics::hostile_field(&b.units[e]) };
@@ -501,17 +506,37 @@ pub fn best(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, bo
     // the common case first, cheaply: a unit nobody linked into a network (speed: this is asked for every attack priced)
     if b.units[attacker].c3_parent.is_none() && b.units[attacker].c3_net.is_none() {
         let name = b.units[attacker].side_name.as_deref();
-        if name.is_none() || !b.units.iter().any(|o| o.c3_parent.as_deref() == name && o.team == b.units[attacker].team) {
+        let sensor = b.chaff.sensors.iter().any(|s| s.master == attacker);
+        if !sensor && (name.is_none() || !b.units.iter().any(|o| o.c3_parent.as_deref() == name && o.team == b.units[attacker].team)) {
             return None;
         }
     }
     let net = active_network(b, attacker);
-    if net.len() < 2 {
+    // the working remote sensors of the network (c3rs.rs): stationary Slaves
+    let sensors = if b.chaff.sensors.is_empty() { Vec::new() } else { crate::c3rs::working_for(b, &net, b.units[attacker].turn_number) };
+    if net.len() < 2 && sensors.is_empty() {
         return None;
     }
     let t = xy(b, target)?;
     let own = hex_distance(xy(b, attacker)?, t);
     let mut found: Option<(i64, bool)> = None;
+    for s in &sensors {
+        let Ok(p) = crate::hex_geometry::parse_hex_label(&s.hex) else { continue };
+        let d = hex_distance(p, t);
+        if d >= own {
+            continue;
+        }
+        let th = crate::attack_resolution::los_height(&b.units[target]);
+        if !crate::move_eval::pair_info(b, p, t, crate::los::mech_height(true, false), th).is_some_and(|i| i.los.los) {
+            continue;
+        }
+        let mboost = matches!(kind_of(b, s.master), Some(Kind::Master { boosted: true }));
+        let team = b.units[attacker].team.clone();
+        let deg = in_hostile_ecm_at(b, &team, p, mboost) || degraded(b, s.master);
+        if found.is_none_or(|(fd, fdeg)| d < fd || (d == fd && fdeg && !deg)) {
+            found = Some((d, deg));
+        }
+    }
     for m in net {
         if m == attacker {
             continue;

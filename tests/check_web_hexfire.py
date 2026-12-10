@@ -101,7 +101,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   // FIRE, MINES AND SMOKE ON THE MAP (Daniel, 2026-12-03): the engine sends what lies on the board with every question; the flat map draws a
   // moving sprite for each (SVG animation), and the same set reaches the tabletop
   const eff = await page.evaluate(() => { const e = window.__bm.req && window.__bm.req.effects; return e ? Object.keys(e).join(',') : null; });
-  ok(eff === 'fires,mines,smoke', 'the question carries the board effects: ' + eff);
+  ok(eff === 'fires,mines,smoke,sensors', 'the question carries the board effects: ' + eff);
   // the ammunition loaded for each weapon reaches the unit's weapon list (Daniel, 2026-12-03)
   const am = await page.evaluate(() => { const wl = (typeof S !== 'undefined' && S.wlist) || {}; const w = Object.values(wl).flat().find((x) => /Arrow/i.test(x.name) && x.ammo); return w ? JSON.stringify(w.ammo) : null; });
   ok(am && /munition/.test(am) && /"bins":\d/.test(am), 'the weapon list carries the ammunition loaded: ' + am);
