@@ -228,7 +228,7 @@ pub fn attach_ammo(b: &mut Battle, u: UnitId) {
             let _ = e;
         }
         let m = munition.clone().unwrap_or_default();
-        if matches!(m.as_str(), "homing" | "explosive" | "ecm" | "haywire" | "nemesis" | "heat_seeking" | "ftl" | "arad") && feeds.as_deref().is_some_and(|f| narc_pod_damage(f).is_some()) {
+        if matches!(m.as_str(), "homing" | "explosive" | "ecm" | "haywire" | "nemesis" | "heat_seeking" | "ftl" | "arad" | "bola") && feeds.as_deref().is_some_and(|f| narc_pod_damage(f).is_some()) {
             let f = feeds.as_deref().unwrap();
             missiles_per_shot = 1;
             shot_damage = if m == "explosive" { explosive_pod_damage(f) } else { narc_pod_damage(f) };
@@ -481,18 +481,21 @@ pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
     }
     let Some(feeds) = e.feeds.as_deref() else { return Vec::new() };
     let base = e.munition.as_deref().unwrap_or("standard");
-    if !matches!(base, "standard" | "narc" | "inferno" | "homing" | "ap" | "precision" | "caseless" | "semiguided" | "ax" | "flak" | "smoke" | "inferno_iv" | "thunder" | "explosive" | "ecm" | "haywire" | "nemesis") || e.kind.as_deref().is_some_and(|k| !k.is_empty()) {
+    if !matches!(base, "standard" | "narc" | "inferno" | "homing" | "ap" | "precision" | "caseless" | "semiguided" | "ax" | "flak" | "smoke" | "inferno_iv" | "thunder" | "explosive" | "ecm" | "haywire" | "nemesis" | "tandem" | "swarm" | "swarm_i" | "magnetic_pulse" | "incendiary" | "mine_clearance" | "bola") || e.kind.as_deref().is_some_and(|k| !k.is_empty()) {
         return Vec::new();
     }
     if narc_pod_damage(feeds).is_some() {
         // NARC / INARC PODS (Core pp.193-194): a Narc beacon carries homing or explosive pods; an iNarc also ECM, haywire and Nemesis pods
-        return if feeds == "ISImprovedNarc" { vec!["homing", "explosive", "ecm", "haywire", "nemesis"] } else { vec!["homing", "explosive"] };
+        return if feeds == "ISImprovedNarc" { vec!["homing", "explosive", "ecm", "haywire", "nemesis"] } else if feeds == "ISNarcBeacon" { vec!["homing", "explosive", "bola"] } else { vec!["homing", "explosive"] };
     }
     if re!(r"^(CL)?LRM ?\d+$").is_match(feeds).unwrap() {
         // semi-guided LRMs are Inner Sphere (Core p.193)
         let mut v = if feeds.starts_with("CL") { vec!["standard", "narc"] } else { vec!["standard", "narc", "semiguided"] };
         // Tactical Operations missile rounds (TO:AUE pp.180-181; Daniel, 2026-12-10): heat-seeking, anti-radiation and, for LRMs, follow-the-leader
-        v.extend(["heat_seeking", "arad", "ftl"]);
+        v.extend(["heat_seeking", "arad", "ftl", "magnetic_pulse", "incendiary", "mine_clearance", "swarm"]);
+        if !feeds.starts_with("CL") {
+            v.push("swarm_i");
+        }
         // thunder LRMs lay minefields; a launcher under class 10 cannot (Core p.193)
         if feeds.trim_start_matches("CL").trim_start_matches("LRM").trim().parse::<i64>().is_ok_and(|n| n >= 10) {
             v.push("thunder");
@@ -501,7 +504,7 @@ pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
     }
     if re!(r"^(CL)?SRM ?\d+$").is_match(feeds).unwrap() {
         // acid (AX) missiles are Inner Sphere SRM rounds (Core p.192)
-        return if feeds.starts_with("CL") { vec!["standard", "narc", "inferno", "heat_seeking", "arad"] } else { vec!["standard", "narc", "inferno", "ax", "heat_seeking", "arad"] };
+        return if feeds.starts_with("CL") { vec!["standard", "narc", "inferno", "heat_seeking", "arad", "magnetic_pulse", "mine_clearance"] } else { vec!["standard", "narc", "inferno", "ax", "heat_seeking", "arad", "magnetic_pulse", "mine_clearance", "tandem"] };
     }
     if re!(r"(?i)ARROWIV").is_match(feeds).unwrap() {
         // smoke, inferno and thunder Arrow IV rounds (Core pp.190-191)
@@ -552,6 +555,12 @@ pub fn choose_bin_munition(b: &mut Battle, u: UnitId, location: &str, slot: usiz
     }
     e.munition = Some(munition.to_string());
     e.munition_chosen = Some(true);
+    // tandem-charge warheads explode for 3 a missile (TO:AUE p.184)
+    if munition == "tandem" {
+        if let Some(mps) = e.missiles_per_shot {
+            e.shot_damage = Some(Some(3 * mps));
+        }
+    }
     // a pod bin's damage: explosive pods hit for 4 (6 for an iNarc); any other pod blows up for 2 (3) when its bin is hit
     if let Some(f) = e.feeds.clone() {
         if narc_pod_damage(&f).is_some() {

@@ -526,6 +526,7 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 s["sinks"] = json!(ms::compute_heat_dissipation(m));   // the TOTAL heat shed a turn: double sinks and a partial wing counted (Daniel, 2026-12-03)
                 // the heat its movement made this turn (running, jumping): the fire phase starts its heat count from it (Daniel, 2026-11-27)
                 s["move_heat"] = json!(m.movement_heat);
+                s["other_heat"] = json!(crate::heat::active_system_heat(m));
                 // its target movement modifier as it stands now (the placard shows it for a unit that has moved, Movement Phase only)
                 s["tmm"] = json!(crate::attack_resolution::target_tmm(m));
                 s["move_mode"] = json!(m.move_mode);
@@ -1259,7 +1260,7 @@ fn decl_req_json(b: &Battle, ctx: &DeclCtx, rows: Vec<Value>, attacker: UnitId, 
         twists.push(json!({"twist": act.twist, "flip": act.flip, "out": out}));
     }
     json!({"kind": "declaration", "twists": twists, "unit": attacker, "name": name(b, attacker), "target": target, "target_name": name(b, target), "distance": ctx.distance,
-           "base_tn": ctx.sel_pre_tn, "breakdown": breakdown, "weapons": rows, "heat": u.current_heat, "move_heat": u.movement_heat,
+           "base_tn": ctx.sel_pre_tn, "breakdown": breakdown, "weapons": rows, "heat": u.current_heat, "move_heat": u.movement_heat, "other_heat": crate::heat::active_system_heat(u),
            "dissipation": ctx.dissipation, "max_heat": u.max_heat, "indirect": ctx.indirect, "secondary": ctx.secondary,
            "target_hex": b.units[target].hex, "actions": ctx.arc_choices.len(), "booby": crate::booby::box_json(b, attacker),
            // an aimed shot is open to a person at an immobile target (p.70; Section 14 I7), and the one in force
@@ -2023,6 +2024,14 @@ impl Controller for Screen {
     fn target_aim(&mut self, b: &mut Battle, attacker: UnitId, _inner: &mut GladiatorBots) -> Option<Aim> {
         // a target planned while the unit was being chosen (fire_order's answer) answers this question at once, if it is still legal
         let preset = self.fire_plan.take().filter(|(u, _)| *u == attacker).map(|(_, a)| a);
+        // A UNIT THAT DECLARED A CHARGE OR A DEATH FROM ABOVE in the Movement Phase has nothing to ask in the Weapon Attack Phase: it can only hold fire
+        // (pp.78-79; Daniel, 2026-12-10), so the question is skipped; a booby trap goes with it, Daniel 2026-12-10.
+        if b.units[attacker].charging.is_some() || b.units[attacker].dfa.is_some() {
+            let what = if b.units[attacker].charging.is_some() { "its charge" } else { "its death from above" };
+            let n = name(b, attacker);
+            b.log(format!("  [Ranged] {}: committed to {} - no ranged attacks this turn (pp.78-79).", n, what));
+            return None;
+        }
         let enemies: Vec<UnitId> = crate::forces::enemies_of(b, attacker).into_iter().filter(|&e| b.units[e].hex.is_some() && !b.is_destroyed(e)).collect();
         if enemies.is_empty() {
             return None;

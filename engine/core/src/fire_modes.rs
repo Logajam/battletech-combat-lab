@@ -117,7 +117,7 @@ impl ShotPlan {
     }
     /// A thunder LRM at a hex: the attack is a missile attack at the hex, not artillery.
     pub fn thunder_missile(&self) -> bool {
-        self.guidance.munition == "thunder" && self.kind == "artillery" && self.guidance.note.starts_with("thunder missiles")
+        crate::tac_munitions::is_hex_missile(&self.guidance.munition) && self.kind == "artillery" && (self.guidance.note.starts_with("thunder missiles") || self.guidance.note.starts_with("mine clearance missiles"))
     }
     pub fn tn(&self) -> i64 {
         let mut tn = self.guidance.tn + if self.kind == "cluster" { LBX_CLUSTER_TN } else { 0 };
@@ -181,7 +181,7 @@ pub fn is_flak(plan: &ShotPlan) -> bool {
 
 /// A hex munition that deals no damage (Arrow IV smoke / inferno / thunder, thunder missiles): it lands as an effect on the hex.
 pub fn is_hex_effect(plan: &ShotPlan) -> bool {
-    matches!(plan.munition(), "smoke" | "inferno_iv" | "thunder")
+    matches!(plan.munition(), "smoke" | "inferno_iv" | "thunder" | "mine_clearance")
 }
 
 pub fn is_inferno(plan: &ShotPlan) -> bool {
@@ -306,6 +306,10 @@ pub fn column(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> Option<i
         return None;
     }
     if weapon_rules::is_cluster(b, u, w) {
+        // incendiary missiles fly as a launcher 20% smaller (TO:AUE p.181)
+        if plan.munition() == "incendiary" {
+            return b.units[u].items[w].rack_size.map(crate::tac_munitions::incendiary_column);
+        }
         return b.units[u].items[w].rack_size;
     }
     None
@@ -608,7 +612,7 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
             continue;
         }
         let guidance = electronics::control_for(b, attacker, w, target, &munition);
-        if munition == "thunder" {
+        if crate::tac_munitions::is_hex_missile(&munition) {
             // THUNDER MISSILES (Core p.193): a missile attack at the hex; class 10-15 lays a Light field, 20 a Medium one
             out.push(ShotPlan { guidance, ..ShotPlan::with_kind("artillery") });
             continue;

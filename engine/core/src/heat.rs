@@ -152,6 +152,12 @@ pub fn engine_heat(mech: &Mech) -> i64 {
     engine_heat_by_hits(mech.engine_hits.min(2))
 }
 
+/// Heat the unit makes each turn besides movement and weapons: engine damage, an active Null-Signature / Chameleon / Void / Stealth
+/// system or Nova, Taser interference (Daniel, 2026-12-10: the heat widget in the fire phase counts every active system).
+pub fn active_system_heat(mech: &Mech) -> i64 {
+    engine_heat(mech) + equip::stealth_heat(mech) + crate::advanced_weapons::taser_heat(mech)
+}
+
 pub fn weapon_fire_surcharge(mech: &Mech) -> i64 {
     if equip::radical_destroyed(mech) { RADICAL_DESTROYED_EXTRA_HEAT } else { 0 }
 }
@@ -429,7 +435,7 @@ pub fn try_restart(b: &mut Battle, u: UnitId) {
 // ---- ammunition (p.107) ----------------------------------------------------------------------------------------------
 pub fn is_inferno_bin(m: &Mech, bin: ItemId) -> bool {
     // inferno SRMs and inferno IV Arrow rounds (Core pp.191-192); an Arrow bin carries its kind in `munition`, not its name
-    m.items[bin].name.to_uppercase().contains("INFERNO") || matches!(m.items[bin].munition.as_deref(), Some("inferno") | Some("inferno_iv"))
+    m.items[bin].name.to_uppercase().contains("INFERNO") || matches!(m.items[bin].munition.as_deref(), Some("inferno") | Some("inferno_iv") | Some("incendiary"))
 }
 
 /// (location, bin) for every explosive ammo bin that hasn't exploded or been destroyed; inferno: Some(true/false)

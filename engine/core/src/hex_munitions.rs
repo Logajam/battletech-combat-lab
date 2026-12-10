@@ -216,6 +216,12 @@ pub fn land(b: &mut Battle, attacker: UnitId, weapon: usize, munition: &str, imp
             let owner = b.units[attacker].team.clone().unwrap_or_default();
             lay_minefield(b, &label, &owner, clusters);
         }
+        "mine_clearance" => {
+            // the volley's rated damage: missiles x damage a missile (LRM 1, SRM 2)
+            let rack = b.units[attacker].items[weapon].rack_size.unwrap_or(0);
+            let per = if wname.to_uppercase().contains("SRM") { 2 } else { 1 };
+            crate::tac_munitions::clear_mines(b, &label, rack * per);
+        }
         _ => return false,
     }
     true

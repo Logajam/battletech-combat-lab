@@ -45,7 +45,8 @@ pub fn detonate(b: &mut Battle, u: UnitId) {
         let facing = hex_geometry::compass_to_facing(&b.units[o].facing).unwrap();
         let side = ar::attack_side(b, centre, h, facing, ar::standing(), ar::standing());
         let oname = b.units[o].side_name.clone().unwrap_or_default();
-        b.log(format!("      {} is {} hex(es) away: {} area-effect damage.", oname, d, dmg));
+        let oh = b.units[o].hex.clone().unwrap_or_default();
+        b.log(format!("      {} in {} is at radius {} from the blast in {} ({}): {} area-effect damage.", oname, oh, d, label, ["the same hex, full damage", "adjacent, half", "two hexes, a quarter", "three hexes, an eighth"][d as usize], dmg));
         ar::resolve_area(b, o, dmg, side, ar::Cover::No);
     }
 }

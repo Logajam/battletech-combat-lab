@@ -295,6 +295,9 @@ impl Mech {
         if let Some(v) = self.imp_mp {
             put!("imp_mp", json!(v));
         }
+        if let Some(v) = self.bola_hit_turn {
+            put!("bola_hit_turn", json!(v));
+        }
         if let Some(v) = &self.magma_entered {
             put!("magma_entered", json!(v));
         }
@@ -629,6 +632,7 @@ impl Mech {
         m.console_lost = v.get("console_lost").and_then(|x| x.as_bool());
         m.primary_dead = v.get("primary_dead").and_then(|x| x.as_bool());
         m.imp_mp = v.get("imp_mp").and_then(|x| x.as_i64());
+        m.bola_hit_turn = v.get("bola_hit_turn").and_then(|x| x.as_i64());
         m.magma_entered = v.get("magma_entered").map(|x| x.as_array().unwrap().iter().map(|p| (p[0].as_str().unwrap().to_string(), p[1].as_str().unwrap().to_string())).collect());
         m.other_unit_hexes = v.get("other_unit_hexes").cloned();
         m.outside_heat = v.get("outside_heat").and_then(|x| x.as_i64());

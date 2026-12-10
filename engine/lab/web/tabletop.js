@@ -28,7 +28,7 @@
     const W = board.width, H = board.height, hexes = new Map(), list = [];
     for (const label of Object.keys(board.hexes).sort()) {
       const b = board.hexes[label], f = b.f || {}, [c, r] = parse(label), [x, z] = centre(c, r);
-      const h = { c, r, l: label, lev: b.l || 0, x, z, i: list.length, woods: num(f.woods), foliage: 0, water: num(f.water), road: has(f, "road") ? { mask: null } : null, pav: has(f, "pavement"),
+      const h = { c, r, l: label, lev: b.l || 0, x, z, i: list.length, woods: num(f.woods), foliage: 0, water: num(f.water), wet: has(f, "water"), road: has(f, "road") ? { mask: null } : null, pav: has(f, "pavement"),
         magma: num(f.magma), rough: has(f, "rough"), haz: has(f, "hazardous_liquid"), jungle: num(f.jungle), sand: has(f, "sand"), swamp: has(f, "swamp"), mud: has(f, "mud"),
         rubble: has(f, "rubble"), ice: has(f, "ice"), snow: has(f, "snow"), fire: num(f.fire), smoke: 0, mines: false, limb: false, bldcf: has(f, "bldg_cf") ? num(f.bldg_cf) : 90,
         bld: b.b ? { h: has(f, "bldg_elev") ? num(f.bldg_elev) : 2 } : null, tag: null };
@@ -108,7 +108,7 @@
     const gl = holo ? ST.glass / 100 : 0, solidMats = [new THREE.MeshLambertMaterial({ transparent: gl > 0, opacity: 1 - gl * 0.15 }), new THREE.MeshLambertMaterial({ transparent: gl > 0, opacity: 1 - gl * 0.7, depthWrite: gl < 0.45 })];
     const ghostMats = [new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.26, depthWrite: false }), new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.1, depthWrite: false })];
     V.tilesS = new THREE.InstancedMesh(cg, solidMats, list.length); V.tilesG = new THREE.InstancedMesh(cg, ghostMats, list.length); V.tilesG.renderOrder = 3; V.tilesS.frustumCulled = V.tilesG.frustumCulled = false;
-    const tcol = (h) => { const L = (x) => new THREE.Color(x), c = L(lvCol(h.lev - h.water)); if (h.water) c.lerp(L(0x1d4f78), 0.55); if (h.sand) c.lerp(L(0xe4cd86), 0.8); if (h.swamp) c.lerp(L(0x4f6b4a), 0.65); if (h.mud) c.lerp(L(0x6b4a2f), 0.75); if (h.rubble) c.lerp(L(0x8d8a84), 0.6); if (h.rough) c.lerp(L(0x8a6f4d), 0.45); if (h.ice) c.lerp(L(0xcfeaf5), 0.8); if (h.snow) c.lerp(L(0xf2f6fa), 0.85); if (h.magma) c.lerp(L(h.magma >= 2 ? 0xc8420f : 0x3b2118), 0.85); if (h.haz) c.lerp(L(0x4a2a5e), 0.5); if (h.jungle) c.lerp(L(0x2f7a45), 0.4); if (holo) c.lerp(L(0x7fb5c8), 0.18); return c; };
+    const tcol = (h) => { const L = (x) => new THREE.Color(x), c = L(lvCol(h.lev - h.water)); if (h.water) c.lerp(L(0x1d4f78), 0.55); else if (h.wet) c.lerp(L(0x3f7fb0), 0.35); if (h.sand) c.lerp(L(0xe4cd86), 0.8); if (h.swamp) c.lerp(L(0x4f6b4a), 0.65); if (h.mud) c.lerp(L(0x6b4a2f), 0.75); if (h.rubble) c.lerp(L(0x8d8a84), 0.6); if (h.rough) c.lerp(L(0x8a6f4d), 0.45); if (h.ice) c.lerp(L(0xcfeaf5), 0.8); if (h.snow) c.lerp(L(0xf2f6fa), 0.85); if (h.magma) c.lerp(L(h.magma >= 2 ? 0xc8420f : 0x3b2118), 0.85); if (h.haz) c.lerp(L(0x4a2a5e), 0.5); if (h.jungle) c.lerp(L(0x2f7a45), 0.4); if (holo) c.lerp(L(0x7fb5c8), 0.18); return c; };
     V.tileCol = list.map(tcol); g.add(V.tilesS, V.tilesG);
     V.tall = list.filter((h) => h.top > R * 0.3);
     // the cap of each tile: a thin slab whose top edge slopes down (a bevel) toward every lower neighbour; one shape per pattern of lower edges

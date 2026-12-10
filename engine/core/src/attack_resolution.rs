@@ -86,6 +86,21 @@ pub fn total_hp(mech: &Mech) -> Num {
     sum
 }
 
+/// The part of a ranged attack's number that belongs to the TARGET: its movement modifier, state (prone, void signature) and the terrain on the
+/// line (woods, smoke, the target's own hex). A swarm flight swaps the first target's part for the next target's (TO:AUE p.183). The line of
+/// sight is not needed for the second target: where it is blocked only the woods in the target's hex count.
+pub fn target_side_part(b: &Battle, attacker: UnitId, target: UnitId) -> i64 {
+    let (Some(a), Some(t)) = (b.units[attacker].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok()), b.units[target].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok())) else { return 0 };
+    let distance = hex_distance(a, t);
+    let mut part = target_tmm(&b.units[target]) + equip::void_signature_modifier(&b.units[target], None, None) + prone_target_modifier(&b.units[target], distance);
+    if a != t {
+        if let Ok(trace) = trace_los_path(a, t, &b.board, los_height(&b.units[attacker]), los_height(&b.units[target])) {
+            part += if trace.result.los { trace.result.modifier } else { trace.steps.last().map_or(0, |s| s.woods_contrib) };
+        }
+    }
+    part
+}
+
 /// The target's movement modifier - immobile -4, else its TMM; stuck / size modifiers.
 pub fn target_tmm(m: &Mech) -> i64 {
     let stuck = (if hazards::is_stuck(m) { hazards::STUCK_TO_HIT } else { 0 }) + target_size_modifier(m);
@@ -849,6 +864,7 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
         names.push("chaff cloud".to_string());
     }
     let n_engaged = engaged.len() as i64 + chaff as i64;
+    let mut swarm_attacking: Option<i64> = None;
     let names = names.join(" + ");
     let hits: i64;
     if streak && n_engaged > 0 {
@@ -858,6 +874,15 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
     } else if streak {
         hits = col;
         b.log(format!("    {} hit: Streak - all {} missiles hit ({} dmg).", wname, hits, hits * per));
+    } else if n_engaged > 0 && crate::tac_munitions::is_swarm(plan.munition()) && crate::tac_munitions::swarm_works(b, attacker, target, plan.munition()) {
+        // SWARM against an anti-missile system (TO:AUE p.183): no -4; the number that attack this target comes off the table first (the rest fly on),
+        // then 8 on THAT column (12 less 4 for each system)
+        let raw = b.roll_2d6();
+        let attacking = cluster_hits_count(b, col, 2.max(12.min(raw + modi))).unwrap();
+        let result = 2.max(12 + crate::ams::CLUSTER_MODIFIER * n_engaged);
+        hits = cluster_hits_count(b, attacking, result).unwrap();
+        swarm_attacking = Some(attacking);
+        b.log(format!("    {} hit: swarm, cluster roll {} on the {}-column -> {} attack this target; {} engages: result {} on the {}-column -> {} connect ({} dmg).", wname, raw, col, attacking, names, result, attacking, hits, hits * per));
     } else if n_engaged > 0 {
         let raw = b.roll_2d6();
         modi += crate::ams::CLUSTER_MODIFIER * n_engaged;
@@ -884,6 +909,15 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
     }
     if inferno {
         adv::inferno_hit(b, target, hits, &format!("{} infernos", wname), has_heat_dissipating_armor(&b.units[target]));
+        return;
+    }
+    // TACTICAL OPERATIONS ROUNDS (tac_munitions.rs): a magnetic pulse does no damage; tandem charges check for a critical per warhead
+    if plan.munition() == "magnetic_pulse" {
+        crate::tac_munitions::magnetic_pulse_hit(b, target, hits, per);
+        return;
+    }
+    if plan.munition() == "tandem" {
+        crate::tac_munitions::tandem_hits(b, target, hits, per, dtype, &side, attack.cover);
         return;
     }
     if plan.kind == "imp" {
@@ -914,6 +948,10 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
     }
     let size = fire_modes::grouping(b, attacker, w, &plan);
     apply_groups(b, target, total, size, dtype, &side, attack.cover, "");
+    // SWARM (TO:AUE p.183): the missiles that did not hit go on to the next unit
+    if crate::tac_munitions::is_swarm(plan.munition()) && col > swarm_attacking.unwrap_or(hits) && crate::tac_munitions::swarm_works(b, attacker, target, plan.munition()) {
+        crate::tac_munitions::swarm_on(b, attacker, w, target, attack.tn, col - swarm_attacking.unwrap_or(hits), modi, per, &plan, attack.cover);
+    }
 }
 
 /// A nail / rivet gun hit (MegaMek's rule): 1D6 to a location with no armor left.
@@ -1106,6 +1144,11 @@ fn resolve_pod(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Declar
         loc = crate::physical::location(b, "kick", &attack.side, target);
     } else if attack.cover.truthy() && b.units[target].leg_locations.contains(&loc) {
         b.log(format!("    {} hit: location roll {} -> {}, behind partial cover - the pod strikes the cover.", wname, roll, loc));
+        return;
+    }
+    if munition == "bola" {
+        b.log(format!("    {} hit: Bola pod, location roll {} -> {}.", wname, roll, loc));
+        crate::tac_munitions::bola_hit(b, target, &loc);
         return;
     }
     let owner = b.units[attacker].side_name.clone().unwrap_or_default();
@@ -1381,7 +1424,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     let kick_ids = water::kick_table_weapon_ids(&b.units[attacker], &all_w, &w_locs, a_water, t_water);
     let prone_mod = prone_target_modifier(&b.units[target], distance);
     // p.70: a spotter that also attacks takes +1 on its own attacks; an indirect attack adds the spotter's modifiers
-    let spot_own = crate::spotting::own_attack_modifier(b, attacker);
+    let spot_own = crate::spotting::own_attack_modifier(b, attacker) + crate::tac_munitions::emp_modifier(b, attacker);
     let spot_extra = spotter.as_ref().map_or(0, |s| s.extra);
     if spot_own != 0 {
         cond_note = if cond_note.is_empty() { format!("spotting {}", spot_own) } else { format!("{} + spotting {}", cond_note, spot_own) };
@@ -1696,6 +1739,8 @@ pub fn finish_declaration(
             let br = weapon_selection::range_bracket(b, attacker, w, ctx.distance);
             extra = ctx.adjust.adjust(b, w, br, None);
         }
+        // a Bola pod in this weapon's arm: +1 (TO:AUE p.180)
+        extra += crate::tac_munitions::weapon_modifier(b, attacker, ctx.w_locs.get(&w).map(|v| v.as_slice()).unwrap_or(&[]));
         let mut range_mod = range_mod.expect("a selected weapon is in range");
         let mut w_aim = if ctx.aim.is_some() && fire_modes::aimable(b, attacker, w, &plan) { ctx.aim.clone() } else { None };
         if ctx.kick_ids.contains(&w) {
@@ -2123,6 +2168,16 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
                 resolve_area(b, target, wp::HOMING_AE, &attack.side, attack.cover);
             } else if attack.fire.as_ref().is_some_and(|f| f.kind == "artillery") || wp::is_art_cannon(b, attacker, w) {
                 resolve_area_miss(b, attacker, target, attack);
+            } else if let Some(plan) = attack.fire.clone().filter(|f| crate::tac_munitions::is_swarm(f.munition())) {
+                // a swarm flight that missed its target goes on to those beside it (TO:AUE p.183)
+                if crate::tac_munitions::swarm_works(b, attacker, target, plan.munition()) {
+                    let col = fire_modes::column(b, attacker, w, &plan).unwrap_or(0);
+                    let per = fire_modes::damage_per(b, attacker, w, &plan).unwrap_or(1);
+                    let modi = fire_modes::cluster_modifier(b, attacker, w, &plan);
+                    let a_name = b.units[attacker].side_name.clone().unwrap_or_default();
+                    b.log(format!("  [Resolve] {} -> {}: {} (missed; the swarm flies on)", a_name, tname, wname));
+                    crate::tac_munitions::swarm_on(b, attacker, w, target, attack.tn, col, modi, per, &plan, attack.cover);
+                }
             }
             b.tally.fit(b.units.len());
             let turn_now = b.units[attacker].turn_number;
@@ -2159,7 +2214,8 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         crate::hex_attack::ignite(b);
     }
     for &m in order {
-        b.with_piloting(m, |b| crate::piloting_rolls::resolve_attack_phase_psr(b, m, &[]));
+        let forced_bola = crate::tac_munitions::take_bola_psr(b, m);
+        b.with_piloting(m, |b| crate::piloting_rolls::resolve_attack_phase_psr(b, m, &forced_bola));
         crate::piloting_rolls::resolve_consciousness_checks(b, m, "Attack Phase");
     }
     // this phase's declarations end with it: next turn's firing order is worked out before its phase begins, and must not
@@ -2175,7 +2231,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
 }
 
 /// (location, armor front + rear, structure) of every location: what an armor-piercing hit changed (N10).
-fn armor_and_structure(m: &Mech) -> Vec<(String, f64, f64)> {
+pub fn armor_and_structure(m: &Mech) -> Vec<(String, f64, f64)> {
     let f = |n: Num| match n {
         Num::I(i) => i as f64,
         Num::F(x) => x,

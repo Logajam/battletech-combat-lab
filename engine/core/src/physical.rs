@@ -301,6 +301,10 @@ fn quad_kick_options(m: &Mech, rel: &Reach, fired: &HashSet<ItemId>, table: Opti
 }
 
 fn kick_options(m: &Mech, rel: &Reach, fired: &HashSet<ItemId>, table: Option<&str>) -> Vec<PhysOption> {
+    // a Bola Narc pod in the legs: no kick the turn it hits (TO:AUE p.180)
+    if m.bola_hit_turn == Some(m.turn_number) {
+        return vec![];
+    }
     if matches!(&m.stuck, Some(Some(_))) {
         return vec![];
     }
@@ -490,7 +494,16 @@ pub fn options(b: &mut Battle, u: UnitId, rel: &Reach, diff: i64, target_prone: 
         opts.insert("weapon", weapon_options(b, u, rel, fired, Some("punch")));
         opts.insert("club", club_options(&m, rel, fired, "punch"));
     }
-    keep(opts)
+    let mut opts = keep(opts);
+    // a Bola pod in an arm: +1 to hit with that arm's attacks (TO:AUE p.180)
+    for list in opts.values_mut() {
+        for o in list.iter_mut() {
+            if crate::tac_munitions::weapon_modifier(b, u, &o.limb) > 0 {
+                o.mod_ += 1;
+            }
+        }
+    }
+    opts
 }
 
 /// opts without the attack kinds the water rules out; allowed None = no restriction.

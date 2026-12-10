@@ -296,6 +296,19 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
         note = "acid (AX) missiles: -1 cluster".into();
     } else if munition == "thunder" {
         note = "thunder missiles (lay a minefield)".into();
+    } else if munition == "mine_clearance" {
+        note = "mine clearance missiles (clear a hex of mines)".into();
+    } else if munition == "tandem" {
+        note = "tandem-charge warheads".into();
+    } else if munition == "magnetic_pulse" {
+        note = "magnetic pulse missiles (no damage)".into();
+    } else if munition == "incendiary" {
+        note = "incendiary missiles (flight 20% smaller)".into();
+    } else if crate::tac_munitions::is_swarm(munition) {
+        note = if crate::tac_munitions::swarm_works(b, attacker, target, munition) { "swarm: the misses go on to the next target".into() } else { "swarm in hostile ECM: plain LRMs".into() };
+    } else if munition == "bola" {
+        tn = 1;
+        note = "Bola pod +1".into();
     } else if munition == "semiguided" {
         // SEMI-GUIDED LRMs (Core p.193; N10): -1 on the Cluster Hits Table, unless the target is designated by TAG; then, fired
         // directly, they ignore partial cover, take 2 off the target hex's terrain modifier and +2 on the Cluster Hits Table.

@@ -45,9 +45,10 @@ function moveHeatParts() {
 function fireHeatParts() {
   // the count the unit stands at NOW in the fire phase: what it carried in, plus what its movement made, plus each weapon that is picked to fire
   // (Daniel, 2026-11-27: running 10 double sinks' worth of nothing shows 2; four ER medium lasers then show 7, 12, 17, 22)
-  const D = S.decl; if (!D) { const u = activeUnit() || {}, c = (u.heat || 0) + (u.move_heat || 0); return { cur: c, diss: u.sinks ?? 0, end: Math.max(0, c - (u.sinks ?? 0)), gen: u.move_heat || 0 }; }
+  const D = S.decl; if (!D) { const u = activeUnit() || {}, c = (u.heat || 0) + (u.move_heat || 0) + (u.other_heat || 0); return { cur: c, diss: u.sinks ?? 0, end: Math.max(0, c - (u.sinks ?? 0)), gen: (u.move_heat || 0) + (u.other_heat || 0) }; }
   const r = D.req, w = S.fire ? fireTotals().heat : [...D.sel].reduce((a, id) => a + ((D.rows.find((x) => x.id === id) || {}).heat || 0), 0);
-  return { cur: r.heat + r.move_heat + w, diss: r.dissipation, gen: r.move_heat + w, end: heatIfFired() };
+  const o = r.other_heat || 0;   // active systems (stealth, Nova, engine damage...) count too
+  return { cur: r.heat + r.move_heat + o + w, diss: r.dissipation, gen: r.move_heat + o + w, end: heatIfFired() };
 }
 const heatLimit = (u) => (u && UI.lim[u.id] != null ? UI.lim[u.id] : 4);   // Fire! shows a warning above this end-of-turn heat (the Heat tab sets it; 5 is the scale's first step, Core p.103)
 function mpwHtml() {
@@ -419,7 +420,13 @@ function attackBoxes() {
     return `<div class="wb ${st}${tint}${S.decl.focus === w.id ? " foc" : ""}" data-act="wb" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${w.rear ? " (rear)" : ""} &middot; ${esc(w.range || (w.why ? w.why : "out of range"))}${w.effect ? " &middot; at the hex: " + esc(HEX_EFFECT[w.effect] || w.effect) : ""}${binTag(w) ? " &middot; " + esc(binTag(w)) + " ammunition" : ""}">${esc(weaponLabel(w.name))}${w.rear ? '<span class="n2">r</span>' : ""}${binTag(w) ? `<span class="am">${esc(binTag(w))}</span>` : ""}${to ? `<span class="to">&rarr; ${esc(short(to))}</span>` : ""}<span class="tn" data-act="tn" data-w="${w.id}">${tnText(w.tn)}</span></div>`;
   }), ...boobyBox()];
   if (k === "phys") return [...physBoxesFor().map((b) => physBox(b.o, b.loc)), ...boobyBox()];
-  if (k === "fire") return boobyBox();   // no target picked yet: the booby trap is still on the grid (Daniel, 2026-12-10)
+  if (k === "fire") {
+    // NO SHOT AT THE TARGET IN VIEW (Daniel, 2026-12-10): the grid still shows, with every weapon greyed and its number a dash. The layout is how
+    // the player sees which unit they are controlling; the dash says there is no shot.
+    const id = S.req && S.req.unit != null ? S.req.unit : (activeUnit() || {}).id, list = (id != null && S.wlist[id]) || [];
+    const own = list.filter((w) => !w.device).map((w) => `<div class="wb out" data-act="none" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)} &middot; no shot">${esc(weaponLabel(w.name))}<span class="tn">&mdash;</span></div>`);
+    return [...own, ...boobyBox()];   // and the booby trap is on the grid too, with its hazard mask
+  }
   return [];
 }
 // THE BOOBY TRAP (TO:AUE p.109; Daniel, 2026-12-10: "Booby trap should still appear in the weapons grid, just with a hazard mask"; "Hazard warning only pops up
@@ -430,7 +437,7 @@ const boobyReq = () => (S.decl && S.decl.req && S.decl.req.booby) || (S.req && S
 const boobyJ = () => (boobyReq() ? { booby: !!S.booby } : {});   // what the answers carry about the trap (the engine keeps it armed or not)
 function boobyBox() {
   const b = boobyReq(); if (!b) return [];
-  return [`<div class="wb ${S.booby ? "on" : "rdy"}" data-act="booby" data-loc="CT" style="${BOOBY_STYLE}" title="${esc(b.name)}: destroys this unit and hurts everything near it">BOOBY${S.booby ? "<span class=\"to\">ARMED</span>" : ""}</div>`];
+  return [`<div class="wb ${S.booby ? "on" : "rdy"}" data-act="booby" data-loc="CT" style="${BOOBY_STYLE}" title="${esc(b.name)}: destroys this unit and hurts everything near it"><span style="white-space:normal;line-height:1.05">BOOBY TRAP</span>${S.booby ? "<span class=\"to\">ARMED</span>" : ""}</div>`];
 }
 // THE INSPECTOR AND WING TABS (P38; Daniel, 2026-12-08 / 2026-12-09; built and reviewed as the tabs mockup, then live code, then folded into this
 // file on 2026-12-09, P38d). The tab pages, the wings and the inspector are here; the heat-hazard warnings are in play_questions.js (`tabHazards`,
