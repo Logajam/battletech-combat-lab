@@ -43,15 +43,36 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
         "walk": num("walk mp:"), "jump": num("jump mp:"), "armor": armor, "sinks": sink_n, "sink_kind": sink_kind,
         "engine": field("engine:"), "armor_type": field("armor:"), "structure": field("structure:"),
         "weapons": weapons.into_iter().collect::<Vec<_>>()});
+    let tech_upper = field("techbase:").to_uppercase();
+    let tech_prefix = if tech_upper.starts_with("CLAN") || tech_upper.contains("MIXED (CLAN") { "CL" } else { "IS" };
     let mut out = String::new();
     let parsed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let mut m = btsim_core::mtf_parser::parse_mtf(db, text, &mut out)?;
         // the list's BV is the 4 / 5 pilot's (skill factor 1.00); the page scales it by the skill table for other pilots
         m.gunnery = 4;
         m.piloting = 5;
+        // EVERYTHING the unit carries, for the advanced search (Daniel, 2026-12-09: a search for C3i found about 30 units, not the 180 there are): the
+        // file's Weapons: list holds only the weapons and a few items, but most equipment (a C3 computer, ECM, CASE, jump jets...) is written only
+        // in the critical slots. Each item is counted once however many slots it fills; heat sinks have their own filter, ammunition is not carried
+        // equipment; each is written as the engine's own name for it.
+        let mut seen = std::collections::HashSet::new();
+        let mut carried: std::collections::BTreeMap<String, i64> = Default::default();
+        for slots in m.crits.values() {
+            for sl in slots {
+                let btsim_core::equipment::Slot::Item(id) = sl else { continue };
+                if !seen.insert(*id) { continue }
+                let it = &m.items[*id];
+                if !matches!(it.category.as_deref(), Some("weapon") | Some("misc")) { continue }
+                // a generic name ("ER Medium Laser") is the unit's own tech base's item: the Clan unit's is the Clan one (the file reader does the same for the
+                // Battle Value, mtf_parser.rs TECH_PREFIX); MekBay and MegaMek likewise resolve every mounted item to ONE catalog entry
+                let n = db.lookup_equipment(&it.name).or_else(|| db.lookup_equipment(&format!("{}{}", tech_prefix, it.name))).map(|e| e.canonical_name().to_string()).unwrap_or_else(|| it.name.clone());
+                if n.to_ascii_uppercase().contains("HEATSINK") || n.to_ascii_uppercase().contains("HEAT SINK") || btsim_core::equipment::is_structure_or_armor_slot(&n) { continue }
+                *carried.entry(n).or_insert(0) += 1;
+            }
+        }
         let board = btsim_core::board_parser::Board::from_json(&json!({"width": 1, "height": 1, "hexes": {}}));
         let b = btsim_core::battle::Battle::new(cfg.clone(), board, vec![m], Box::new(btsim_core::battle::TapeDice::new(vec![])));
-        Ok::<i64, String>(btsim_core::battle_value::battle_value(&b, 0))
+        Ok::<(i64, Vec<(String, i64)>), String>((btsim_core::battle_value::battle_value(&b, 0), carried.into_iter().collect()))
     }));
     let mut v = base;
     // the engine's own complaints while reading the file (an armor type it does not know and so reads as standard, a line it
@@ -61,8 +82,11 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
         v["warnings"] = json!(warnings);
     }
     match parsed {
-        Ok(Ok(bv)) => {
+        Ok(Ok((bv, carried))) => {
             v["bv"] = json!(bv);
+            if !carried.is_empty() {
+                v["weapons"] = json!(carried);
+            }
             v["ok"] = json!(true);
         }
         Ok(Err(e)) => {
@@ -139,8 +163,11 @@ pub fn unit_c3(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config
         let master = names.iter().any(|n| n.contains("C3MASTER") || n.contains("C3COMPUTER[MASTER]"));
         let slave = names.iter().any(|n| n.contains("C3SLAVE") || n.contains("C3BOOSTEDSYSTEMSLAVE") || n.contains("C3COMPUTER[SLAVE]"));
         let boosted = names.iter().any(|n| n.contains("C3") && n.contains("BOOSTED"));
-        let kind = if c3i { "c3i" } else if master && slave { "master+slave" } else if master { "master" } else if slave { "slave" } else { return None };
-        Some(json!({"kind": kind, "boosted": boosted}))
+        let nova = names.iter().any(|n| n.contains("NOVACEWS") || n.contains("CLNCEWS"));
+        // the Master computers it carries (a company Master often has two: each spare one runs a lance of its own, c3.rs `illegal_links`)
+        let masters = names.iter().filter(|n| !n.contains("C3I") && !n.contains("EMERGENCY") && (n.contains("C3MASTER") || n.contains("C3COMPUTER[MASTER]"))).count();
+        let kind = if c3i { "c3i" } else if master && slave { "master+slave" } else if master { "master" } else if slave { "slave" } else if nova { "nova" } else { return None };
+        Some(json!({"kind": kind, "boosted": boosted, "masters": masters, "nova": nova, "v": 2}))
     }));
     r.ok().flatten().unwrap_or(Value::Null)
 }

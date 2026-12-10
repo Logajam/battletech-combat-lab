@@ -618,6 +618,8 @@ At the end of every session, add a line here for what was built and mark its Cha
 
 - **(s43-p38b) P38b PHYSICAL ATTACKS AT ANY TIME 2026-12-09**: `play_session.rs` `common_tools` "phys_look" (+ the exemptions in `play_session.rs` / `seat_link.rs` / `play.js` `isLook`), `play_tabs.js` `p38phys` / `p38physLook`, test `a_units_own_physical_attacks_can_be_looked_up_at_any_time`.
 - **(s43-p38i) P38i NETWORK LINES, DRAG SET-UP, ARC, PSR LABELS 2026-12-09**: `c3.rs` `map_links`, `play_session.rs` (`c3_to`, `no_arc`), `play_map.js` `drawNetLines`, `lab_options.js` `drawC3`, `play_panels.js` `isTagItem`, `battle.rs` `psr_unit`, `piloting_rolls.rs` `roll_psrs`. Change Record 2026-12-09 P38i.
+- **(s43-p38l) P38l C3 TREE RULES + NOVA BV 2026-12-09**: `c3.rs` `illegal_links`, `master_computers`, `nova_bv_increase`, `degraded`; `tests/c3_rules.rs`, `tests/c3_nova_bv.rs`. Change Record 2026-12-09 P38l.
+- **(s43-p38m) P38m NETWORK EDITOR + AUTO-CONFIGURE 2026-12-09**: `lab_options.js` (`drawC3`, `c3e*`), `lab.js` (`c3Increase`), `lab_units.js`, `lab.css`, `describe.rs` (`unit_c3`), `tests/check_web_c3.py`. Change Record 2026-12-09 P38m. Check: the editor on a real phone (drag inside the taller window), Auto-configure on a real company, a two-computer Master from the library.
 - **(s43-p38h) C3 MASTER AS TAG 2026-12-09**: `tag.rs` `is_tag_name` (a master of either kind, not Slave / C3i / Emergency Master), keeper K9, `tests/c3_master_tag.rs`. Change Record 2026-12-09 P38h.
 - **(s43-p38g) P38g ADVANCED SEARCH 2026-12-09**: `custom_units.js` (`readFacts`, `factsOf`), `lab_units.js` (`weaponLabel`, `nameKey`, `wlistHtml`, `advNeedsFacts`), `describe.rs` (canonical equipment names), `catalog.rs` list number 10. Change Record 2026-12-09 P38g.
 - **(s43-p38c3) P38c NOVA CEWS 2026-12-09**: `equipment_systems.rs` (`nova_*`, `apply_wanted_nova`), `c3.rs` `Kind::Nova`, `electronics::is_ecm`, `smoke::PROBE_RANGES`, `play_session.rs` (`nova_link` / `nova_reset`, `nova` in `equipment_json`), `play_panels.js` `tabNova`, `play_controls.js` `novaSwitch`. Rules from Daniel's paste + MegaMek; check against Interstellar Operations when indexed. Change Record 2026-12-09 slice 3.
@@ -824,6 +826,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 
 ## 8. PLAY TEST LIST ("Hey Daniel, go test your own game")
 
+- **Network editor and Auto-configure (2026-12-09)**: Configure team -> C3 network. Try: tap or drag Masters, Slaves, C3i and Nova units into the slots; the small x; "Add another network"; Auto-configure (and Undo). Does it feel right on your phone, and does the setup behave in a battle (lines on the map, Battle Value)?
 Built things that only a person at the game can check. Daniel (2026-12-07): "No news is good news": an item stays here until he has tried it once; he
 reports it again if it is wrong. Claude adds an item when it ships something no check can really play, and takes it out when Daniel says it works.
 When an item comes out because it works, it gets a KEEPER (`INTEGRATION__KEEPERS.md`; Daniel, 2026-12-08), if it has none yet: that is how a

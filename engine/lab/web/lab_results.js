@@ -104,7 +104,7 @@ async function drawResults() {
   $("save-run").disabled = false;
   drawCrashes(res.crashed || []);
   reportFlag(res.crashed || []);
-  $("cause-list").innerHTML = (res.causes || []).map(([c, k]) => `<option value="${esc(c)}">${k} unit${k === 1 ? "" : "s"}</option>`).join("");
+  lab.causes = res.causes || [];      // the cause drop-down (attachDrop) reads these: [cause, how many units]
   if ($("unit-stats-box").open) loadUnitStats();
   const tree = $("battle-tree");
   tree.innerHTML = "";
@@ -300,8 +300,9 @@ function addUnitCondition(cond = {}) {
   row.className = "cond";
   row.innerHTML = `<select class="c-unit" aria-label="Unit">${Object.entries(labels).map(([k, v]) => `<option value="${esc(k)}"${k === cond.unit ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>
     <select class="c-state" aria-label="What happened">${[["destroyed", "was destroyed"], ["survived", "survived"], ["", "either"]].map(([v, t]) => `<option value="${v}"${(cond.state ?? "destroyed") === v ? " selected" : ""}>${t}</option>`).join("")}</select>
-    <input type="text" class="c-cause" list="cause-list" placeholder="cause (pick or type a word)" aria-label="Cause of death contains" value="${esc(cond.cause || "")}">
+    <input type="text" class="c-cause" placeholder="cause (pick or type a word)" aria-label="Cause of death contains" value="${esc(cond.cause || "")}">
     <button class="btn small" title="Remove this condition">&times;</button>`;
+  attachDrop(row.querySelector(".c-cause"), () => (lab.causes || []).map(([c, k]) => [c, `${k} unit${k === 1 ? "" : "s"}`]));
   row.querySelector("button").addEventListener("click", () => row.remove());
   // a condition made by clicking a cause matches that cause exactly, until its text is changed by hand (then: every word)
   if (cond.exact) row.dataset.exact = cond.cause;

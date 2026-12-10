@@ -237,8 +237,15 @@ table.leaves tbody tr:hover { background: var(--select); color: var(--title-text
 .adv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 10px; align-items: end; }
 .checks { display: flex; flex-wrap: wrap; gap: 2px 12px; }
 .checks label.row { gap: 4px; }
-.wrow { display: flex; gap: 4px; align-items: center; margin-bottom: 4px; }
+.cond { position: relative; }
+.wrow { position: relative; display: flex; gap: 4px; align-items: center; margin-bottom: 4px; }
 .wrow input[type=text] { flex: 1; min-width: 0; }
+.wdrop { position: absolute; left: 0; top: 100%; z-index: 30; width: min(100%, 360px); max-height: 220px; overflow-y: auto; background: #fff; border: 1px solid #8a94a0; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.wdrop .wopt, .wdrop .wnote { color: #667; font-size: 12px; }
+.wdrop .wnone { padding: 8px 10px; font-size: 15px; }
+.wdrop .wopt { cursor: pointer; }
+.wdrop .wopt:hover, .wdrop .wopt:active { background: #dbe6f3; }
+.wdrop .wnone { color: #667; }
 .wrow input[type=number] { width: 52px; }
 .pair input[type=number] { width: 70px; }
 @media (max-width: 760px) { #adv { margin-left: 0; } }
@@ -400,7 +407,7 @@ details.folder[hidden] { display: none; }
 
 /* Configure team / Configure unit windows (N5) */
 .dialog.teamcfg, .dialog.unitcfg { width: min(560px, calc(100vw - 32px)); margin-left: 0; height: auto; }
-.dialog.teamcfg .dialog-body, .dialog.unitcfg .dialog-body { max-height: min(70vh, 640px); overflow: auto; padding: 8px; }
+.dialog.teamcfg .dialog-body, .dialog.unitcfg .dialog-body { max-height: min(84vh, 900px); overflow: auto; padding: 8px; }
 .dialog.teamcfg .team-head, .dialog.unitcfg .team-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 6px; }
 .opt.sliders .slider { display: grid; grid-template-columns: 12em 1fr 2em; align-items: center; gap: 6px; margin: 2px 0; }
 .opt.sliders .slider output { text-align: right; font-variant-numeric: tabular-nums; }
@@ -626,3 +633,44 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
 /* the caps are the 95th percentile of the library's lengths, rounded up to 5 (Daniel, 2026-12-07): unit 15 (95% = 13), model 20 (95% = 17); the account list's one name column keeps 30 (95% = 27) */
 #ub-list td:nth-child(3) .nm { max-width: 15ch; }
 #ub-list td:nth-child(4) .nm { max-width: 20ch; }
+
+/* the team network editor (lab_options.js c3e*): C3 tree, C3i hexagon, Nova triangle */
+.c3e-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.c3e-warnnote { color: #8a5a00; }
+.c3e-detect { background: #fff; border: 1px solid #9aa3b2; padding: 6px 8px; margin: 6px 0; font-size: 12.5px; color: #20242b; }
+.c3e-sec { border: 1px solid #8b94a4; background: #eceff4; margin: 8px 0; padding: 0 8px 8px; }
+.c3e-sec h4 { margin: 0 -8px 6px; padding: 5px 8px; font-size: 14px; background: #c9d0dc; border-bottom: 1px solid #8b94a4; color: #20242b; }
+.c3e-lbl { font-size: 10px; color: #6a7587; text-transform: uppercase; letter-spacing: .05em; margin: 4px 0 2px; }
+.c3e-pool { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; }
+.c3e-pool.ok { outline: 2px dashed #2a8a3a; }
+.c3e-chip { touch-action: none; user-select: none; display: flex; align-items: center; gap: 5px; background: #fff; border: 2px solid #555; padding: 2px 6px 2px 3px; cursor: grab; font-size: 12px; line-height: 1.15; color: #20242b; }
+.c3e-chip small { display: block; color: #555; font-size: 10.5px; }
+.c3e-badge { background: #8a9a30; color: #fff; font-size: 10px; padding: 0 4px; margin-left: 4px; }
+.c3e-chip.held, .c3e-card.held { outline: 3px solid #f0c43c; }
+.c3e-net { position: relative; background: #1b1d22; color: #e9edf3; padding: 8px; margin-top: 8px; border-radius: 4px; }
+.c3e-net h5 { margin: 0 0 6px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
+.c3e-net .c3e-lbl { color: #9aa6b8; }
+svg.c3e-ln { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
+.c3e-rowco { display: flex; justify-content: center; margin-bottom: 16px; position: relative; z-index: 1; }
+.c3e-rowco > div { width: 62%; }
+.c3e-rowla { display: flex; gap: 8px; position: relative; z-index: 1; }
+.c3e-col { flex: 1; min-width: 0; }
+.c3e-sl { margin: 6px 0 0 9px; }
+.c3e-slot { min-height: 50px; border: 2px dashed #5d6677; background: #262a33; display: flex; align-items: center; justify-content: center; text-align: center; color: #8c97aa; font-size: 11px; padding: 2px; position: relative; }
+.c3e-slot.ok { border-color: #47d36a; background: #203a2b; color: #aef0bf; }
+.c3e-slot.no { opacity: .45; }
+.c3e-slot.full { border: 2px solid var(--team, #e02ad8); background: #3b3f4a; }
+.c3e-slot.ghost { border: 2px dashed #e02ad8; background: #2f2438; }
+.c3e-slot.ghost .c3e-card { opacity: .6; cursor: pointer; }
+.c3e-card { touch-action: none; user-select: none; width: 100%; display: flex; align-items: center; gap: 4px; text-align: left; cursor: grab; color: #fff; font-size: 11px; line-height: 1.15; padding: 2px 16px 2px 3px; }
+.c3e-card b { display: block; font-size: 11.5px; }
+.c3e-card small { color: #c3cad6; font-size: 10px; }
+.c3e-x { position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; line-height: 14px; padding: 0; font-size: 14px; background: #111; color: #fff; border: 1px solid #888; border-radius: 50%; z-index: 3; cursor: pointer; }
+.c3e-hex { position: relative; height: 290px; z-index: 1; }
+.c3e-at { position: absolute; width: 0; height: 0; }
+.c3e-at .c3e-slot { position: absolute; width: 98px; transform: translate(-50%, -50%); }
+.c3e-status { font-size: 12px; margin-top: 6px; position: relative; z-index: 2; }
+.c3e-good { color: #1f7a33; } .c3e-net .c3e-good { color: #7ee08f; }
+.c3e-warn { color: #8a5a00; } .c3e-net .c3e-warn { color: #ffd166; }
+.c3e-add { margin-top: 8px; width: 100%; }
+.c3e-float { position: fixed; z-index: 99999; pointer-events: none; background: #fff; color: #20242b; border: 2px solid #f0c43c; padding: 2px 6px 2px 3px; display: flex; gap: 5px; align-items: center; font-size: 12px; box-shadow: 0 3px 10px #0008; }

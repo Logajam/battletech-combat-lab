@@ -152,7 +152,7 @@ fn signature(data: &Path) -> Value {
     }
     // bump the list number whenever the engine's reading of a unit or its BV changes: the cache does not see code changes
     // (list 8, 2026-11-20: the BV reads its own view of the unit file; list 10, 2026-12-09: equipment named once, by the engine's own name)
-    parts.push(format!("engine {} list 11 bv-megamek", env!("CARGO_PKG_VERSION")));
+    parts.push(format!("engine {} list 14 bv-megamek", env!("CARGO_PKG_VERSION")));
     json!(parts)
 }
 
