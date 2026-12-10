@@ -1,5 +1,9 @@
 //! BattleTech Monte Carlo engine - a step-for-step translation of the Python (INTEGRATION__RUST_PORT.md).
 //! One module per Python module, the same name (the INTEGRATION__ prefix dropped).
+pub mod booby;
+pub mod c3em;
+pub mod chaff;
+pub mod mine_dispenser;
 pub mod fasthash;
 pub mod bot_heat_equipment;
 pub mod bot_aimed_shots;

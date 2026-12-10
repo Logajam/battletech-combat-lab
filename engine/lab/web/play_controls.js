@@ -161,6 +161,9 @@ function act(t, kind, info = {}) {
     case "homing": ask(""); send(d.h ? { target: +d.t, hex: d.h } : { target: +d.t }); return;
     case "tagwb": { if (!S.tag) return; if (S.tag.sel != null || S.tag.free) { S.tag.free = null; S.tag.sel = null; } else { const c = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99))[0]; if (c) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; } } chrome(); redraw(); return; }
     case "tagnext": { if (!S.tag) return; const o = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99)), i = o.findIndex((c) => c.id === S.tag.sel), c = o[(i + 1) % o.length]; if (c) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; toast(c.name); look([(unit(c.id) || {}).hex].filter(Boolean), 3); chrome(); redraw(); } return; }
+    case "booby": if (!boobyReq()) return; S.booby = !S.booby; chrome(); return;
+    case "booby-cfm": ask(""); if (d.v === "1") { S.boobyOk = true; commitNow(); } return;
+    case "devbox": if (S.dev) devBox(+d.w); return;
     case "tag": send(d.id === "" ? { target: null } : { target: +d.id, aim: d.aim }); return;
     case "eject-go": $("card").style.display = "none"; if (S.req && S.req.kind === "movement") send({ eject: true }); return;
     case "end-go": send({}); return;
@@ -305,10 +308,14 @@ function planWarning() { const k = phaseKey(); if (k === "fire") return `the pla
 function warnText() { const t = planWarning(); if (phaseKey() !== "fire") return t; const a = activeUnit(), h = fireHeatParts().end, z = a ? tabHazards(a, h) : []; return z.length ? `heat ${h} at the end of the turn: ${z.join("; ")}` : t; }
 async function commitNow() {
   const r = S.req; if (!r) return; const k = phaseKey();
+  if (r.kind === "device") { const d = S.dev; send({ chaff: d.chaff == null ? null : d.chaff, mines: [...d.mines].map(([id, hex]) => ({ id, hex })) }); return; }
+  // an armed booby trap asks first, with a big red button (the box the MASC question uses; Daniel, 2026-12-10)
+  if (S.booby && boobyReq() && !S.boobyOk && (k === "fire" || k === "phys")) { boobyConfirm(); return; }
+  S.boobyOk = false;
   if (r.kind === "tag") { const c = tagCand(), f = tagFree(); send(f ? { hex: f.hex } : c && tagTn(c) != null ? { target: c.id, aim: S.tag.aim } : { target: null }); return; }
   if (r.kind === "deploy") { if (S.dp && S.dp.hex) send({ hex: S.dp.hex, facing: S.dp.facing }); return; }
   if (k === "end") { send({}); return; }
-  if (k === "fire") { if (S.fire) { if (S.fire.assign.size) fireGo(); else send({ target: null }); return; } if (S.decl) { if (S.decl.sel.size) send({ weapons: [...S.decl.sel], charge: [...S.decl.charge], aim: { ...S.decl.aim }, ...(UI.twist != null ? { twist: UI.twist } : {}) }); else send({ weapons: [] }); } return; }
+  if (k === "fire") { if (S.fire) { if (S.fire.assign.size) fireGo(); else send({ target: null, ...boobyJ() }); return; } if (S.decl) { if (S.decl.sel.size) send({ weapons: [...S.decl.sel], charge: [...S.decl.charge], aim: { ...S.decl.aim }, ...(UI.twist != null ? { twist: UI.twist } : {}), ...boobyJ() }); else send({ weapons: [], ...boobyJ() }); } return; }
   if (k === "phys") { UI.done.add(r.unit); physCommit(); return; }
   if (r.kind === "move_order" && (!S.mv || (S.pstand && !S.dest && !S.attackSel))) { send({ unit: S.sel }); return; }   // nothing planned (a prone unit with no plan): choose it, and its own questions follow
   if (!moving() && !standing()) return;
@@ -353,6 +360,11 @@ function luckLines(rolls) {
   for (const r of rolls || []) out.push(`Piloting roll <b>${r.tn}+</b> (2D6): ${esc(r.cause)} at ${esc(r.hex)}. A failed roll is a fall.`);
   if (o) for (const h of hazardList(o, !!(rolls && rolls.length))) out.push(esc(h));
   return out;
+}
+function boobyConfirm() {
+  const b = boobyReq(), u = activeUnit();
+  ask(`<div class="cfm"><h3>&#9888; Set off the booby trap?</h3><div class="msg">${esc(u ? u.name : "This 'Mech")} is <b>destroyed completely</b> once this phase's attacks are resolved, with nothing left to salvage. The blast does <b>${b.rating}</b> damage in its hex, half that one hex away, a quarter two away and an eighth three away, to friend and foe alike.</div><div class="row"><button class="boom" data-act="booby-cfm" data-v="1">DETONATE</button><button data-act="booby-cfm" data-v="0">Back</button></div></div>`);
+  layoutPanels();
 }
 function confirmMove(ans, luck, bp) {
   S.cfm = ans; S.cfmBoost = bp || null;

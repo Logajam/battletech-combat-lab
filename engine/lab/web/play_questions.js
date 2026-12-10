@@ -72,6 +72,7 @@ function drawMap() {
   if (r && r.kind === "deploy") drawDeploy(gDyn);
   if (r && r.kind === "target") drawTargets(gDyn);
   if (r && r.kind === "tag") { drawPickTargets(gDyn); drawTagLine(gDyn, r); }
+  if (r && r.kind === "device") drawDeviceHexes(gDyn, r);
   if (r && (r.kind === "target" || r.kind === "declaration")) drawSpots(gDyn);
   drawFieldFx(gDyn);   // ECM walls and probe pings (play_fx.js), under the links and the units
   drawNetLines(gDyn);
@@ -218,12 +219,12 @@ function take(r) {
   if (mine && r.kind !== "spot" && !ONL && (!S.myTeam || (typeof TT !== "undefined" && TT.followTeam()))) S.myTeam = mine.team;   // after a meddle or a change of control the question may be another team's
   if (r.unit != null) { if (r.unit !== S.sel) UI.view = null; S.sel = r.unit; }          // a question about another unit: the pages go back to it
   S.dest = null; S.facing = null; S.facingHand = false; S.mode = null; S.decl = null; S.pv = null; S.fire = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.mv = null; S.order = false; S.views = {}; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.prone = null; S.drop = false;
-  S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.atkSel = null; ask("");
+  S.booby = !!(r.booby && r.booby.armed); S.boobyOk = false; S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.atkSel = null; ask("");
   // a new phase: its done marks and its committed attacks start again
   const pk = phaseKey(); if (pk !== UI.phase) { UI.phase = pk; UI.done.clear(); UI.mine = []; if (!UI.wide) UI.wing = { L: 0, R: 0 }; }
   if (r.error && !rem) toast(r.error);
   const turn = (S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1];
-  const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", homing: "Ranged attacks", fire_order: "Ranged attacks", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
+  const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", device: "TAG: devices", homing: "Ranged attacks", fire_order: "Ranged attacks", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
   setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || ({ fire: "Ranged attacks", phys: "Physical attacks", end: "Heat" }[phaseKey_(r.kind)]) || r.kind}${rem ? "" : turnStatus()}`);
   if (Array.isArray(r.declared)) syncDeclared(r.declared);
   if (rem) remoteWait(r); else HANDLERS[r.kind](r);
@@ -333,6 +334,57 @@ HANDLERS.homing = (r) => {
   ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: homing round${r.of > 1 ? ` ${r.number} of ${r.of}` : ""}</h3>${errLine(r)}<div class="msg">${esc(r.weapon)}: which TAG-designated target does this round go to (Core p.190)?${r.of > 1 ? ` ${left} round${left === 1 ? "" : "s"} still to assign.` : ""}</div><div class="col">${rows}</div></div>`);
   look(r.candidates.map((c) => c.bare ? c.hex : (unit(c.id) || {}).hex).filter(Boolean), 3);
 };
+// THE DEVICES STEP (Daniel, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase, the pods before any TAG roll; "I don't want question boxes if
+// they can be avoided"). They sit on the weapons grid like the TAG does: tap a chaff box to select the pod; tap a mine dispenser's box and then a striped hex
+// (or the hex first and then the boxes) to lay a minefield there; the start and end hexes of the unit's move glow with a hazard stripe. A unit with four
+// dispensers can lay two in one hex and two in the other. Commit fires what is selected; with nothing selected it skips. A dispenser is used once a turn and
+// holds two shots in all; a spent device greys out.
+S.dev = null;
+const devSummary = () => { const d = S.dev; if (!d) return ""; const out = []; if (d.chaff != null) out.push("chaff pod"); if (d.mines.size) out.push(`${d.mines.size} mine${d.mines.size > 1 ? "s" : ""}`); return out.join(" + "); };
+HANDLERS.device = (r) => {
+  S.dev = { chaff: null, mines: new Map(), sel: null, hex: r.mine_hexes.length === 1 ? r.mine_hexes[0] : null };
+  ask(""); toast(`${r.name}: tap a striped hex, then a mine dispenser (or a chaff pod), add more if you like, then hold Commit. Nothing selected: skip.`);
+};
+// the device boxes of the grid: each of the unit's devices (chaff, mine dispenser, booby trap), the rest of the weapons greyed
+function devBoxes() {
+  const r = S.req, d = S.dev; if (!r || !d) return [];
+  // only the devices of this step: the booby trap and the ordinary weapons are not shown in the TAG phase (Daniel, 2026-12-10)
+  return (S.wlist[r.unit] || []).filter((w) => w.device === "chaff" || w.device === "mine").map((w) => {
+    const kind = w.device, live = kind === "chaff" ? r.chaff.includes(w.id) : kind === "mine" ? r.mines.includes(w.id) : false;
+    const on = kind === "chaff" ? d.chaff === w.id : kind === "mine" ? d.mines.has(w.id) : false;
+    const st = !live ? "out" : on ? "on" : d.sel === w.id ? "foc" : "rdy";
+    const label = kind === "chaff" ? "CHAFF" : kind === "mine" ? "MINE" : shortName(w.name);
+    const extra = kind === "mine" && on ? `<span class="to">&rarr; ${esc(d.mines.get(w.id))}</span>` : kind === "mine" && w.shots_left != null ? `<span class="to">${w.shots_left}</span>` : "";
+    return `<div class="wb ${st}${d.sel === w.id ? " foc" : ""}" data-act="${live && (kind === "chaff" || kind === "mine") ? "devbox" : "none"}" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${live ? "" : " (used up)"}">${label}${extra}</div>`;
+  });
+}
+// a box of the grid was pressed
+function devBox(id) {
+  const r = S.req, d = S.dev, w = (S.wlist[r.unit] || []).find((x) => x.id === id); if (!w) return;
+  if (w.device === "chaff") d.chaff = d.chaff === id ? null : id;
+  else if (w.device === "mine") {
+    if (d.mines.has(id)) { d.mines.delete(id); d.sel = null; }
+    else if (d.hex) d.mines.set(id, d.hex);
+    else { d.sel = d.sel === id ? null : id; if (d.sel) toast("Now tap a striped hex"); }
+  }
+  chrome(); redraw();
+}
+// a tap on a striped hex: the selected dispenser lays there; with none selected the hex is picked, and the next dispenser boxes go into it
+function devTap(l) {
+  const r = S.req; if (!r || r.kind !== "device" || !S.dev || !r.mine_hexes.includes(l)) return false;
+  const d = S.dev;
+  if (d.sel != null) { d.mines.set(d.sel, l); d.sel = null; d.hex = l; }
+  else d.hex = d.hex === l ? null : l;
+  chrome(); redraw(); return true;
+}
+function drawDeviceHexes(layer, r) {
+  for (const l of r.mine_hexes || []) {
+    const s = sc(l), pts = HP(l, 0.97), sel = S.dev && (S.dev.hex === l || [...S.dev.mines.values()].includes(l));
+    el("polygon", { points: pts, fill: sel ? "#ffd400" : "none", "fill-opacity": ".18", stroke: "#111", "stroke-width": 6 * s, "pointer-events": "none" }, layer);
+    const y = el("polygon", { points: pts, fill: "none", stroke: "#ffd400", "stroke-width": 6 * s, "stroke-dasharray": `${7 * s} ${7 * s}`, style: "filter:drop-shadow(0 0 5px #ffd400)", "pointer-events": "none" }, layer);
+    const tt = el("title", {}, y); tt.textContent = `Mine dispenser: ${l}`;
+  }
+}
 HANDLERS.tag = (r) => {
   const first = r.candidates[0]; S.tag = { sel: first ? first.id : null, aim: first && first.tn_mech != null ? "mech" : "hex" };
   ask(""); toast(`${r.name}: TAG. Tap a target, hold Commit to designate it (or with none selected to skip).`);
@@ -791,7 +843,7 @@ function fireGo() {
   // the committed attacks stay on the field (Section 14, K2): one per target (I8)
   const me = unit(F.unit); for (const e of entries) { const req = (F.pvt.get(e.t) || {}).req || { weapons: [] }; UI.mine.push({ a: me ? me.name : "", aid: F.unit, t: (tgtOf(e.t) || {}).name || "", tid: e.t, w: e.ids.map((id) => { const w = req.weapons.find((x) => x.id === id) || {}; return { n: w.name || id, tn: w.tn }; }) }); }
   S.script = { unit: F.unit, entries, i: 0, at: S.seq };
-  send({ target: entries[0].t });
+  send({ target: entries[0].t, ...boobyJ() });
 }
 // The plan answers ONLY the questions that follow straight on from its own answers (`at` = the last question it answered; the engine numbers
 // every question it asks). The engine asks "another target?" only while the unit has weapons left to split, so a plan that used every weapon
@@ -943,7 +995,7 @@ function losOrigin() {
   const u = activeUnit(); if (!u || !u.hex || !S.req || !O.los) return null;
   const k = S.req.kind;
   if (moving()) return { unit: u.id, hex: S.way && S.way.length ? S.way[S.way.length - 1] : u.hex };
-  if (["declaration", "target", "physical", "tag"].includes(k)) return { unit: u.id, hex: u.hex };
+  if (["declaration", "target", "physical", "tag", "device"].includes(k)) return { unit: u.id, hex: u.hex };
   return null;
 }
 function drawLosShade(layer) {

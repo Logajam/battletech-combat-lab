@@ -549,7 +549,7 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                     // which weapons are gone: a hit slot of THIS item (`instance_id`, so two of one weapon in one location are told apart), or
                     // every location it sits in destroyed (P38a; the page used to guess from the slot names)
                     let dead_ids = crate::equipment_systems::destroyed_ids(m);
-                    let ws: Vec<Value> = m.items.iter().enumerate().filter(|(_, it)| it.category.as_deref() == Some("weapon")).map(|(i, it)| {
+                    let ws: Vec<Value> = m.items.iter().enumerate().filter(|(_, it)| it.category.as_deref() == Some("weapon") || (it.category.as_deref() != Some("ammo") && crate::chaff::device_kind(&it.name).is_some())).map(|(i, it)| {
                         // the ammunition loaded for this weapon, by kind: [{munition, bins, shots}] (Daniel, 2026-12-03: "the alternative ammo should be
                         // shown in game on the mech's weapons list")
                         let mut kinds: Vec<(String, i64, i64)> = Vec::new();
@@ -562,7 +562,11 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                             }
                         }
                         let ammo: Vec<Value> = kinds.iter().map(|(k, n, sh)| json!({"munition": k, "bins": n, "shots": sh})).collect();
-                        json!({"id": i, "name": it.name, "loc": locs.get(&i), "heat": it.heat, "damage": it.damage_per_shot, "rack": it.rack_size, "rear": it.rear_mounted, "ammo": ammo,
+                        // chaff pods, mine dispensers and booby traps sit on the weapons grid like weapons (Daniel, 2026-12-10); a device is in its slot's location
+                        let device = if it.category.as_deref() == Some("weapon") { None } else { crate::chaff::device_kind(&it.name) };
+                        let dev_loc: Option<Vec<String>> = device.map(|_| m.crits.iter().filter(|(_, sl)| sl.iter().any(|s| matches!(s, crate::equipment::Slot::Item(x) if *x == i))).map(|(l, _)| l.clone()).collect());
+                        let shots_left = if device == Some("mine") { Some(crate::mine_dispenser::SHOTS_PER_DISPENSER - b.chaff.spent.iter().filter(|x| **x == (u, i)).count().min(crate::mine_dispenser::SHOTS_PER_DISPENSER)) } else { None };
+                        json!({"id": i, "device": device, "spent": device.is_some() && crate::chaff::spent(b, u, i), "shots_left": shots_left, "name": it.name, "loc": if device.is_some() { json!(dev_loc) } else { json!(locs.get(&i)) }, "heat": it.heat, "damage": it.damage_per_shot, "rack": it.rack_size, "rear": it.rear_mounted, "ammo": ammo,
                                "activatable": crate::equipment_systems::activated_item(m, i).filter(|x| x.1).map(|x| x.0), "off": crate::equipment_systems::item_off(m, i),
                                "want": b.player.unit(&name(b, u)).and_then(|c| c.activated.get(&equip::item_key(i))).copied(),
                                "destroyed": dead_ids.contains(&i) || locs.get(&i).is_some_and(|l| !l.is_empty() && l.iter().all(|x| m.locations.get(x).is_some_and(|v| v.destroyed))),
@@ -1257,7 +1261,7 @@ fn decl_req_json(b: &Battle, ctx: &DeclCtx, rows: Vec<Value>, attacker: UnitId, 
     json!({"kind": "declaration", "twists": twists, "unit": attacker, "name": name(b, attacker), "target": target, "target_name": name(b, target), "distance": ctx.distance,
            "base_tn": ctx.sel_pre_tn, "breakdown": breakdown, "weapons": rows, "heat": u.current_heat, "move_heat": u.movement_heat,
            "dissipation": ctx.dissipation, "max_heat": u.max_heat, "indirect": ctx.indirect, "secondary": ctx.secondary,
-           "target_hex": b.units[target].hex, "actions": ctx.arc_choices.len(),
+           "target_hex": b.units[target].hex, "actions": ctx.arc_choices.len(), "booby": crate::booby::box_json(b, attacker),
            // an aimed shot is open to a person at an immobile target (p.70; Section 14 I7), and the one in force
            "aimable": ms::is_immobile(&b.units[target]) && !ctx.indirect, "aimed": ctx.aim})
 }
@@ -1939,6 +1943,33 @@ impl Controller for Screen {
         None
     }
 
+    /// The Devices step (chaff.rs): chaff pods and mine dispensers, before any TAG roll (Daniel, 2026-12-10). The page shows them on the weapons grid;
+    /// the answer is {"chaff": id|null, "mines": [{"id", "hex"}]}.
+    fn device(&mut self, b: &mut Battle, u: UnitId, offer: &crate::chaff::DeviceOffer) -> Option<crate::chaff::DeviceAnswer> {
+        let req = json!({"kind": "device", "unit": u, "name": name(b, u), "chaff": offer.chaff, "mines": offer.mines, "mine_hexes": offer.mine_hexes});
+        let (pods, dispensers, hexes) = (offer.chaff.clone(), offer.mines.clone(), offer.mine_hexes.clone());
+        let ans = self.ask(b, req, |_, _| None, |_, a| {
+            let chaff = match a["chaff"].as_u64() {
+                Some(i) if pods.contains(&(i as usize)) => Some(i as usize),
+                Some(_) => return Err("that chaff pod is not available".to_string()),
+                None => None,
+            };
+            let mut mines: Vec<(usize, String)> = Vec::new();
+            for m in a["mines"].as_array().map(|v| v.as_slice()).unwrap_or(&[]) {
+                let (Some(i), Some(h)) = (m["id"].as_u64().map(|x| x as usize), m["hex"].as_str()) else { return Err("a mine needs a dispenser and a hex".to_string()) };
+                if !dispensers.contains(&i) || mines.iter().any(|x| x.0 == i) {
+                    return Err("that mine dispenser is not available (one shot a turn from each)".to_string());
+                }
+                if !hexes.iter().any(|x| x == h) {
+                    return Err("lay the mine in the hex where the move started or ended".to_string());
+                }
+                mines.push((i, h.to_string()));
+            }
+            Ok(crate::chaff::DeviceAnswer { chaff, mines })
+        });
+        Some(ans)
+    }
+
     fn tag(&mut self, b: &mut Battle, attacker: UnitId, cands: &[crate::tag::TagCandidate]) -> Option<(UnitId, &'static str)> {
         let list: Vec<Value> = cands.iter().map(|c| json!({"id": c.target, "name": name(b, c.target), "tn_mech": c.tn_mech, "tn_hex": c.tn_hex, "distance": crate::forces::distance(b, attacker, c.target)})).collect();
         // bare hexes the team's artillery, Thunder ammunition, cannons or LRM 15/20s (mines) could use (tag.rs `hex_use`)
@@ -1998,9 +2029,11 @@ impl Controller for Screen {
         }
         let list: Vec<Value> = enemies.iter().map(|&e| json!({"id": e, "name": name(b, e), "distance": crate::forces::distance(b, attacker, e)})).collect();
         let team = b.units[attacker].team.clone().unwrap_or_default();
-        let req = json!({"kind": "target", "unit": attacker, "name": name(b, attacker), "enemies": list, "hexes": true, "spots": crate::spotting::spots_json(b, &team)});
+        let req = json!({"kind": "target", "unit": attacker, "name": name(b, attacker), "enemies": list, "hexes": true, "spots": crate::spotting::spots_json(b, &team), "booby": crate::booby::box_json(b, attacker)});
         // the page may look at the weapons (their arcs and range bands) and the real to-hit numbers before it picks (Daniel, 2026-11-22)
-        self.ask_with(b, req, preset, |b, q| target_query(b, attacker, &enemies, q, None), |b, a| match answer_aim(a) {
+        self.ask_with(b, req, preset, |b, q| target_query(b, attacker, &enemies, q, None), |b, a| {
+            crate::booby::arm_if_asked(b, attacker, a);
+            match answer_aim(a) {
             None => Ok(None),
             Some(Aim::Unit(t)) if enemies.contains(&t) => Ok(Some(Aim::Unit(t))),
             Some(Aim::Unit(_)) => Err("that is not an enemy you can target".to_string()),
@@ -2009,6 +2042,7 @@ impl Controller for Screen {
                 let r = crate::hex_attack::prepare(b, attacker, &h, true);
                 b.log.quiet -= 1;
                 r.map(|_| Some(Aim::Hex(h))).map_err(|why| format!("no attack on that hex: {}", why))
+            }
             }
         })
     }
@@ -2090,6 +2124,7 @@ impl Controller for Screen {
                 },
                 |b, a| {
                     apply_weapon_settings(b, attacker, Some(target), a);
+                    crate::booby::arm_if_asked(b, attacker, a); // the booby trap is a weapon of this phase (TO:AUE p.109)
                     let mut p = planner_cell.borrow_mut();
                     let (_, cands, per_action) = weapon_rows(b, ctx, &mut p, attacker);
                     let ids: Vec<usize> = a["weapons"].as_array().ok_or("which weapons?")?.iter().filter_map(|v| v.as_u64().map(|x| x as usize)).collect();
@@ -2161,7 +2196,8 @@ impl Controller for Screen {
             let base = crate::physical::base_tn_for(b, attacker, e);
             by_target.push((e, base, g));
         }
-        if by_target.iter().all(|(_, _, g)| g.is_empty()) {
+        // a unit with a booby trap is asked even with nothing to hit: the trap is among its weapons (Daniel, 2026-12-10)
+        if by_target.iter().all(|(_, _, g)| g.is_empty()) && crate::booby::box_json(b, attacker).is_none() {
             return None;
         }
         let (groups, base) = by_target.iter().find(|(e, _, _)| *e == target).map(|(_, base, g)| (g.clone(), *base)).unwrap_or_default();
@@ -2186,8 +2222,9 @@ impl Controller for Screen {
                 }
             }
         }
-        let req = json!({"kind": "physical", "unit": attacker, "name": name(b, attacker), "target": target, "target_name": name(b, target), "base_tn": base, "kinds": kinds, "attacks": attacks, "blocked": blocked});
-        let pick: Option<Vec<PhysOption>> = self.ask(b, req, |_, _| None, |_, a| {
+        let req = json!({"kind": "physical", "unit": attacker, "name": name(b, attacker), "target": target, "target_name": name(b, target), "base_tn": base, "kinds": kinds, "attacks": attacks, "blocked": blocked, "booby": crate::booby::box_json(b, attacker)});
+        let pick: Option<Vec<PhysOption>> = self.ask(b, req, |_, _| None, |b, a| {
+            crate::booby::arm_if_asked(b, attacker, a);
             // the overlay page: {"attacks": [{kind, name, target}]}; the older answer {"kind": "punch" | ...} is still taken
             if let Some(list) = a["attacks"].as_array() {
                 if list.is_empty() {

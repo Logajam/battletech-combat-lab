@@ -2762,14 +2762,15 @@
       "range": {
         "short": 7,
         "medium": 15,
-        "long": 22
+        "long": 22,
+        "min": 2
       },
       "battle_value": 198,
       "tonnage": 15.0,
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISSilverBulletGauss.java (main branch, fetched 2026-07-14). | 2026-10-20 (Claude): slots 1 -> 7 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Silver Bullet Gauss' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X.",
+      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISSilverBulletGauss.java (main branch, fetched 2026-07-14). | 2026-10-20 (Claude): slots 1 -> 7 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Silver Bullet Gauss' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X. | 2026-12-10 (Claude): range.min 2 added (Core p.248 row 'Silver Bullet Gauss'; it had none).",
       "rack_size": 15
     },
     "clgaussrifle": {
@@ -2881,14 +2882,15 @@
       "range": {
         "short": 6,
         "medium": 12,
-        "long": 19
+        "long": 19,
+        "min": 3
       },
       "battle_value": 385,
       "tonnage": 20.0,
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
-      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISImpHGaussRifle.java (main branch, fetched 2026-07-14). | 2026-10-20 (Claude): slots 1 -> 11 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Improved Heavy Gauss' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X.",
+      "notes": "Not confirmed | Stats sourced from MegaMek gaussRifles/innerSphere/ISImpHGaussRifle.java (main branch, fetched 2026-07-14). | 2026-10-20 (Claude): slots 1 -> 11 from the Core Rulebook Weapons and Equipment Tables, p.248, IS row 'Improved Heavy Gauss' (a multi-slot weapon listed as fewer slots parsed as several weapons) | 2026-10-28: explosive (Daniel: \"Fix it\") - Core p.184 Gauss Rifles - General: the first critical hit to each activated Gauss rifle is a component explosion (2 x slots, p.96); the p.184 Gauss entries are all type X. | 2026-12-10 (Claude): range.min 3 added (Core p.248 row 'Improved Heavy Gauss'; it had none).",
       "rack_size": null
     },
     "clhag20": {
@@ -24030,7 +24032,7 @@
         "CLReconCamera",
         "ISReconCamera"
       ],
-      "category": "misc",
+      "category": "weapon",
       "tech_base": "IS",
       "slots": 1,
       "crit_eligible": true,
@@ -24038,15 +24040,15 @@
       "explosion_damage": null,
       "damage_type": null,
       "shots_per_ton": null,
-      "damage_per_shot": null,
-      "heat": null,
-      "range": null,
-      "battle_value": null,
+      "damage_per_shot": 0,
+      "heat": 0,
+      "range": {"short": 5, "medium": 9, "long": 15, "min": 0},
+      "battle_value": 0,
       "tonnage": null,
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | 2026-12-10 (Claude): built as a TAG-like spotter (TO:AUE p.150: same hit rules and ranges as TAG; spots for LRM indirect fire, never designates for TAG-guided weapons)"
     },
     "isspaceminedispenser": {
       "canonical_name": "ISSpaceMineDispenser",

@@ -76,7 +76,7 @@ fn is_ecm(m: &Mech, slot: ItemId) -> bool {
         return false;
     }
     let n = norm(&it.name);
-    n.contains("ECM") || n.contains("WATCHDOG") || n.contains("NOVACEWS") || n.contains("CLNCEWS")
+    n.contains("ECM") || n.contains("WATCHDOG") || n.contains("NOVACEWS") || n.contains("CLNCEWS") || n.contains("ELECTRONICWARFARE")
 }
 
 /// Once per battle (fresh clone): link Artemis FCS to launchers, find the ECM suites, clear the pods.
@@ -144,10 +144,11 @@ pub fn hostile_field(mech: &Mech) -> bool {
     !active_stealth(mech).iter().any(|k| *k != "chameleon")
 }
 
-/// How far this unit's ECM reaches: 6 hexes (p.200), but 3 when every working suite is a Nova CEWS (Daniel, 2026-12-09).
+/// How far this unit's ECM reaches: 6 hexes (p.200), but 3 when every working suite is a Nova CEWS (Daniel, 2026-12-09) or an Electronic Warfare
+/// Equipment (TO:AUE p.123: 3 hexes for its probe and its ECM).
 pub fn field_radius(mech: &Mech) -> i64 {
     let live = live_ecm(mech);
-    if !live.is_empty() && live.iter().all(|s| crate::equipment_systems::is_nova(&mech.items[*s])) { crate::equipment_systems::NOVA_RANGE } else { 6 }
+    if !live.is_empty() && live.iter().all(|s| crate::equipment_systems::is_nova(&mech.items[*s]) || crate::equipment_systems::is_ew_equipment(&mech.items[*s])) { crate::equipment_systems::NOVA_RANGE } else { 6 }
 }
 
 pub fn angel_field(mech: &Mech) -> bool {
@@ -162,8 +163,8 @@ pub fn as_if_jammed(mech: &Mech) -> bool {
 /// unit next to an ECM carrier is covered too (Daniel, 2026-12-10: "The engine should always follow the book ... the guy next to the guy with ECM gets
 /// protection too"). Before this the engine only asked whether the TARGET itself carried ECM.
 pub fn in_ecm_hostile_to(b: &mut Battle, to: UnitId, at: UnitId) -> bool {
-    if ecm_pod_hostile_to(b, to, at) {
-        return true;
+    if ecm_pod_hostile_to(b, to, at) || crate::chaff::unit_in_cloud(b, at) {
+        return true; // a chaff cloud is a one-hex ECM field that nothing takes down, hostile to friend and foe (TO:AUE p.111)
     }
     let Some(p) = b.units[at].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()) else { return false };
     let team = b.units[to].team.clone();
@@ -307,6 +308,57 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
         } else {
             cluster = if cluster_weapon { -1 } else { 0 };
             note = "semi-guided, no TAG: -1 cluster".into();
+        }
+    } else if munition == "heat_seeking" {
+        // HEAT-SEEKING MISSILES (TO:AUE p.181): against a unit that is overheated the to-hit modifier equals its heat movement penalty (a
+        // bonus: 12 points over = -2); against a cool one +1. A target standing in a burning hex ("on fire") takes a further -2; a shot fired
+        // into or through a burning hex takes +2 as well. (A burning hex is a fire of this engine's `fires`, Core p.123; the aft-hexside
+        // clause is for aerospace units, which the engine has none of.)
+        let pen = b.units[target].heat_mp_penalty;
+        tn = if pen > 0 { -pen } else { 1 };
+        let mut parts = vec![if pen > 0 { format!("target's heat movement penalty {} -> {}", pen, tn) } else { "cool target +1".to_string() }];
+        if b.units[target].hex.as_ref().is_some_and(|h| b.fires.contains(h)) {
+            tn -= 2;
+            parts.push("target on fire -2".into());
+        }
+        if line_crosses_fire(b, attacker, target) {
+            tn += 2;
+            parts.push("through a burning hex +2".into());
+        }
+        note = format!("heat-seeking: {}", parts.join(", "));
+    } else if munition == "ftl" {
+        // FOLLOW-THE-LEADER LRMs (TO:AUE p.180): +2 to hit, +1 on the Cluster Hits Table, and every missile that hits lands in one location
+        // (attack_resolution.rs); plain LRMs when they pass into or through hostile ECM (`ftl_plain`).
+        if ftl_plain(b, attacker, target) {
+            note = "follow-the-leader: hostile ECM, plain LRMs".into();
+        } else {
+            tn = 2;
+            cluster = if cluster_weapon { 1 } else { 0 };
+            note = "follow-the-leader: +2 to hit, +1 cluster".into();
+        }
+    } else if munition == "arad" {
+        // ANTI-RADIATION MISSILES (TO:AUE p.180): against a target that uses an active probe, Artemis, Blue Shield, C3, ECM (once, however
+        // many) or that a friendly Narc / iNarc homing pod tags: -1 to hit and +1 cluster; against any other target +2 to hit and -2 cluster.
+        // They ignore hostile ECM when the target is tagged by a friendly pod, so a pod always counts here, ECM or not. (Communications gear of 3.5 tons or more: `equipment_systems::comms_tons`.)
+        let owner = b.units[attacker].side_name.clone().unwrap_or_default();
+        // communications gear of 3.5 tons or more counts (TO:AUE p.180)
+        let comms = crate::equipment_systems::comms_tons(b, target) >= 3.5;
+        let t = &b.units[target];
+        let emitter = comms
+            || crate::smoke::probe(t).is_some()
+            || crate::electronics::hostile_field(t)
+            || crate::c3::kind_of(b, target).is_some()
+            || crate::equipment_systems::blue_shield_on(t)
+            || live_pod_exists(t, &owner, true)
+            || t.items.iter().any(|e| e.category.as_deref() != Some("ammo") && crate::equipment_systems::norm(&e.name).contains("ARTEMIS"));
+        if emitter {
+            tn = -1;
+            cluster = if cluster_weapon { 1 } else { 0 };
+            note = "anti-radiation: target emits, -1 to hit, +1 cluster".into();
+        } else {
+            tn = 2;
+            cluster = if cluster_weapon { -2 } else { 0 };
+            note = "anti-radiation: no emitter, +2 to hit, -2 cluster".into();
         }
     } else if munition == "artemis4" || munition == "artemis5" {
         let kind: i64 = munition[munition.len() - 1..].parse().unwrap();
@@ -459,4 +511,18 @@ pub fn nemesis_redirect(b: &mut Battle, attacker: UnitId, target: UnitId, muniti
     let tied: Vec<UnitId> = found.into_iter().filter(|f| f.0 == nearest).map(|f| f.1).collect();
     let pick = if tied.len() > 1 { tied[(b.pick_number(tied.len() as i64) - 1) as usize] } else { tied[0] };
     Some(pick)
+}
+
+/// Do follow-the-leader LRMs fly as plain ones: the shot passes into or through hostile ECM (the attacker or the target in a hostile field).
+pub fn ftl_plain(b: &mut Battle, attacker: UnitId, target: UnitId) -> bool {
+    in_ecm_hostile_to(b, attacker, attacker) || in_ecm_hostile_to(b, attacker, target)
+}
+
+/// Does the line from attacker to target run into or through a burning hex (the target's own hex included)?
+fn line_crosses_fire(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
+    if b.fires.is_empty() {
+        return false;
+    }
+    let (Some(a), Some(t)) = (b.units[attacker].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()), b.units[target].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok())) else { return false };
+    crate::los::hex_line(a, t).into_iter().flatten().skip(0).any(|h| h != a && crate::hex_geometry::hex_label(h.0, h.1).is_ok_and(|l| b.fires.contains(&l)))
 }

@@ -15,8 +15,9 @@ pub fn is_tag(b: &mut Battle, u: UnitId, w: usize) -> bool {
 /// which "duplicates the function of TAG" (Core p.199, p.200; Daniel, 2026-12-09: "C3 masters of any variety include the same functionality of a
 /// TAG allowing them to spot or TAG targets"). Not a Slave, not a C3i computer (p.199: no TAG capability), not the Emergency Master (TO:AUE:
 /// "cannot function as a TAG unit"). The master carries the range brackets of a TAG (5 / 9 / 15).
+/// A Recon Camera (TO:AUE p.150) is handled as a TAG that only spots: same to-hit rules and ranges, spots for LRM indirect fire, designates nothing.
 pub fn is_tag_name(n: &str) -> bool {
-    n.ends_with("TAG") || (n.contains("C3") && n.contains("MASTER") && !n.contains("EMERGENCY") && !n.contains("C3I") && !n.contains("SLAVE"))
+    n.ends_with("TAG") || n.contains("RECONCAMERA") || (n.contains("C3") && n.contains("MASTER") && !n.contains("EMERGENCY") && !n.contains("C3I") && !n.contains("SLAVE"))
 }
 
 pub fn tags(b: &mut Battle, u: UnitId) -> Vec<usize> {
@@ -156,6 +157,20 @@ pub fn candidates(b: &mut Battle, attacker: UnitId) -> Vec<TagCandidate> {
     out
 }
 
+/// The Devices step of the TAG phase, run before the TAG designations (Daniel, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase,
+/// the pods before any TAG roll). `device` lets a person decide for their own units (None: the bot rule decides).
+pub fn device_step(b: &mut Battle, order: &[UnitId], device: &mut dyn FnMut(&mut Battle, UnitId, &crate::chaff::DeviceOffer) -> Option<crate::chaff::DeviceAnswer>) {
+    for &u in order {
+        if let Some(o) = crate::chaff::offer(b, u) {
+            match device(b, u, &o) {
+                Some(ans) => crate::chaff::apply(b, u, &ans),
+                None => crate::chaff::bot_use(b, u),
+            }
+        }
+    }
+    b.chaff.starts.clear();
+}
+
 /// TAG designation for any number of units, in initiative order; `target_of(unit)` is the enemy it designates. `chosen` lets a
 /// person decide for their own units (None: not theirs, the stubs decide as before).
 pub fn designation_units(b: &mut Battle, order: &[UnitId], target_of: &mut dyn FnMut(&mut Battle, UnitId) -> Option<UnitId>, chosen: &mut dyn FnMut(&mut Battle, UnitId, &[TagCandidate]) -> Option<Option<(UnitId, &'static str)>>) {
@@ -243,7 +258,9 @@ fn roll_designation(b: &mut Battle, attacker: UnitId, target: UnitId, aim: &'sta
         })
         .collect::<Vec<_>>()
         .join(" + ");
-    if roll >= tn && b.units[target].tag_designated.as_deref() != Some("mech") {
+    // a Recon Camera only spots: it "never designates targets for TAG-guided weapons" (TO:AUE p.150)
+    let camera = b.units[attacker].items[weapon].name.to_uppercase().replace([' ', '-'], "").contains("RECONCAMERA");
+    if roll >= tn && !camera && b.units[target].tag_designated.as_deref() != Some("mech") {
         b.units[target].tag_designated = Some(aim.to_string());
     }
     if roll >= tn {

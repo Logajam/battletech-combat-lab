@@ -141,6 +141,10 @@ pub trait BotSet {
     fn choose_tag(&mut self, _b: &mut Battle, _attacker: UnitId, _candidates: &[crate::tag::TagCandidate]) -> Option<Option<(UnitId, &'static str)>> {
         None
     }
+    /// The Devices step of the TAG phase (chaff pods, mine dispensers; chaff.rs): None = not a person's unit (the bot rule decides).
+    fn choose_device(&mut self, _b: &mut Battle, _u: UnitId, _offer: &crate::chaff::DeviceOffer) -> Option<crate::chaff::DeviceAnswer> {
+        None
+    }
 }
 
 /// mover.path_psrs[pick] / mover.path_hazard[pick] as the search left them.
@@ -1404,6 +1408,7 @@ pub fn start_battle_with(b: &mut Battle, max_turns: i64, marks: Marks, deploy: D
     b.smoky.clear();
     b.fires.clear();
     b.minefields.clear();
+    b.chaff = Default::default();
     crate::ammo::narc_homing_for_force(b);
     crate::c3::check_networks(b);
     if b.cfg.has("DEPLOY_ZONES") {
@@ -1569,6 +1574,9 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
         let foe = bots.choose_foe(b, mover).expect("a foe to plan against");
         let moves_first = !b.units[foe].moved_this_turn;
         let start_hex = b.units[mover].hex.clone();
+        if let Some(h) = &start_hex {
+            b.chaff.starts.insert(mover, h.clone());
+        }
         phase_movement(b, bots, mover, foe, turn, moves_first);
         b.units[mover].moved_this_turn = true;
         bots.unit_moved(b, mover, start_hex.as_deref());
@@ -1612,11 +1620,17 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
         return true;
     }
 
+    crate::c3em::update(b, turn);
+    crate::booby::bot_launch(b);
     after_phase(b);
     b.event_phase(turn, "ranged");
     let mut fighters = forces::fire_order(b, &order, &mut |_b, c| c[0]);
     {
         let mut target_of = |b: &mut Battle, u: UnitId| forces::choose_target(b, u, true, false);
+        {
+            let mut device = |b: &mut Battle, u: UnitId, o: &crate::chaff::DeviceOffer| bots.choose_device(b, u, o);
+            tag::device_step(b, &fighters, &mut device);
+        }
         let mut chosen = |b: &mut Battle, u: UnitId, c: &[tag::TagCandidate]| bots.choose_tag(b, u, c);
         tag::designation_units(b, &fighters, &mut target_of, &mut chosen);
     }
@@ -1628,6 +1642,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
         let mut adapter = RangedAdapter { bots, marks: &mut *marks, turn };
         ar::run_ranged_phase(b, &fighters, &mut adapter)
     };
+    crate::booby::fire_armed(b); // an armed booby trap goes off once the phase's attacks are resolved (TO:AUE p.109)
     after_phase(b);
     marks(b, turn, "Ranged attacks");
     for (i, &u) in fighters.iter().enumerate() {
@@ -1645,6 +1660,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
         let mut adapter = PhysAdapter { bots, marks: &mut *marks, turn };
         crate::physical::run_physical_units(b, &scrappers, &mut phys_reports, &mut adapter);
     }
+    crate::booby::fire_armed(b);
     after_phase(b);
     marks(b, turn, "Physical attacks");
     b.event_phase(turn, "heat");

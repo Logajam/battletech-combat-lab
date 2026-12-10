@@ -48,6 +48,7 @@ pub fn kind_of(b: &Battle, u: UnitId) -> Option<Kind> {
     let mut master = None;
     let mut slave = None;
     let mut c3i = false;
+    let mut em = false;
     for (id, e) in m.items.iter().enumerate() {
         if dead.contains(&id) {
             continue;
@@ -57,6 +58,10 @@ pub fn kind_of(b: &Battle, u: UnitId) -> Option<Kind> {
             c3i = true;
         } else if n.contains("C3MASTER") || n.contains("C3COMPUTER[MASTER]") {
             master = Some(n.contains("BOOSTED"));
+        } else if n.contains("C3EMERGENCYMASTER") {
+            // TO:AUE p.110: duplicates a Slave until it takes over as Master (c3em.rs)
+            slave = Some(false);
+            em = true;
         } else if n.contains("C3SLAVE") || n.contains("C3BOOSTEDSYSTEMSLAVE") || n.contains("C3COMPUTER[SLAVE]") {
             slave = Some(n.contains("BOOSTED"));
         }
@@ -67,6 +72,9 @@ pub fn kind_of(b: &Battle, u: UnitId) -> Option<Kind> {
     // a Nova CEWS is the unit's network when it is in a Nova network, or when it has no other C3
     if crate::equipment_systems::nova_in_use(m).is_some() && (m.c3_net.is_some() || (master.is_none() && slave.is_none())) {
         return Some(Kind::Nova);
+    }
+    if em && master.is_none() && crate::c3em::is_active(b, u) {
+        return Some(Kind::Master { boosted: false });
     }
     let name = m.side_name.clone();
     let has_children = name.is_some() && b.units.iter().any(|o| o.team == m.team && o.c3_parent == name);

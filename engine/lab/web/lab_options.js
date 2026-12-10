@@ -558,7 +558,7 @@ async function openUnitConfig(ti, ui) {
   const bins = (r && r.bins) || [];
   u.ammo = u.ammo || {};
   const label = { standard: "Standard", narc: "Narc homing", inferno: "Inferno", homing: "Homing (with TAG)",
-    semiguided: "Semi-guided (with TAG)", ap: "Armor-piercing (x0.8 shots)", precision: "Precision (x0.6 shots)", caseless: "Caseless (x2 shots)", ax: "Acid (AX): 3 damage a missile against some armors", flak: "Flak (cluster of the rating, 5-point groups)", smoke: "Smoke IV (heavy smoke on the hex)", inferno_iv: "Inferno IV (fire and 10 heat)", thunder: "Thunder (lays a minefield)" };
+    semiguided: "Semi-guided (with TAG)", ap: "Armor-piercing (x0.8 shots)", precision: "Precision (x0.6 shots)", caseless: "Caseless (x2 shots)", ax: "Acid (AX): 3 damage a missile against some armors", flak: "Flak (cluster of the rating, 5-point groups)", smoke: "Smoke IV (heavy smoke on the hex)", inferno_iv: "Inferno IV (fire and 10 heat)", thunder: "Thunder (lays a minefield)", heat_seeking: "Heat-seeking (better against hot targets)", ftl: "Follow-the-leader (+2 to hit, +1 cluster)", arad: "Anti-radiation (against ECM, probes, C3, Artemis)" };
   body.innerHTML = `<div class="team-head">
       <label>Gunnery <input type="number" min="0" max="8" data-f="gunnery" value="${u.gunnery}"></label>
       <label>Piloting <input type="number" min="0" max="8" data-f="piloting" value="${u.piloting}"></label>

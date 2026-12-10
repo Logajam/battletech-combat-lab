@@ -107,6 +107,7 @@ function unitTap(id) {
   const u = unit(id); if (!u) return;
   if (u.hex) MV.centreOn(u.hex);       // a tap on any unit, in any phase, centres the camera on it (Daniel, 2026-12-06)
   if (S.req && S.req.kind === "tag" && S.tag && u.hex && tagTap(u.hex)) return;
+  if (S.req && S.req.kind === "device" && u.hex && devTap(u.hex)) return;
   if (S.fire && S.req.enemies.some((e) => e.id === id)) { hexTap(u.hex); return; }
   if (S.req && S.req.kind === "physical") { if (!physSetTarget(id)) UI.last = { kind: "unit", id }; redraw(); return; }
   if (moving() || standing()) { onUnitTap(id); return; }
@@ -117,6 +118,7 @@ function unitTap(id) {
 function hexTap(l) {
   if (S.decl && S.decl.aimFor) { setAim(l); return; }
   if (S.req && S.req.kind === "tag" && S.tag && tagTap(l)) return;
+  if (S.req && S.req.kind === "device" && devTap(l)) return;
   if (S.fire) {
     const foes = S.units.filter((u) => u.hex === l && !u.destroyed && S.req.enemies.some((e) => e.id === u.id)).map((u) => u.id), again = UI.cyc && UI.cyc.l === l;
     if (!foes.length) {

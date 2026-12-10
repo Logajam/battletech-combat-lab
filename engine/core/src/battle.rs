@@ -157,6 +157,8 @@ pub struct Battle {
     pub fire_declared: Vec<(UnitId, UnitId, Vec<(String, i64)>)>,
     /// minefields laid by thunder rounds (Core p.156); hex_munitions.rs
     pub minefields: Vec<crate::hex_munitions::Minefield>,
+    /// chaff clouds and fired pods (TO:AUE p.111); chaff.rs
+    pub chaff: crate::chaff::ChaffState,
     /// hazards.py: labels whose magma crust broke this battle (put back at the next battle start)
     pub broken_crust: Vec<String>,
     /// clubs.py: hex label -> severed limbs lying there
@@ -269,6 +271,7 @@ impl Battle {
             ranged_acted: Vec::new(),
             fire_declared: Vec::new(),
             minefields: Vec::new(),
+            chaff: Default::default(),
             broken_crust: Vec::new(),
             limbs_on_ground: IndexMap::default(),
             turn: 0,

@@ -43,14 +43,14 @@ function getResults() {
 // "tag" (bug B16, Daniel 2026-11-22: "since TAG is used in its own sub phase it would be reported before the ranged attack phase
 // begins"): a TAG attack is resolved before any weapon is declared (Core p.200), so its lines are shown as soon as they come.
 const SEC = { move: 0, ranged: 1, phys: 2, heat: 3, tag: -1 };
-const GROUP = { deploy: 0, move_order: 0, movement: 0, stand_up: 0, boost: 0, jump_boost: 0, spot: 1, tag: 1, homing: 1, fire_order: 1, target: 1, declaration: 1, physical: 2, end_phase: 3, over: 9 };
+const GROUP = { deploy: 0, move_order: 0, movement: 0, stand_up: 0, boost: 0, jump_boost: 0, spot: 1, tag: 1, device: 1, homing: 1, fire_order: 1, target: 1, declaration: 1, physical: 2, end_phase: 3, over: 9 };
 S.queue = []; S.shown = []; S.fresh = []; S.lastSec = "move";
 function secOf(l) {
   if (/\[Movement select\]|Firing order/.test(l)) return "hide";
   if (/\[Movement\]|=== TURN|Initiative|Deployment/.test(l)) return "move";
   if (/\[Physical\]/.test(l)) return "phys";
   if (/\[Heat\]|-- end of turn/.test(l)) return "heat";
-  if (/\[TAG\]/.test(l)) return "tag";
+  if (/\[TAG\]|\[CHAFF\]|\[MINES\]/.test(l)) return "tag";
   if (/\[Resolve\]/.test(l)) return "ranged";
   if (/\[Ranged\]|\[Spot|\[Fire\]|\bAMS\b/i.test(l)) return "ranged";
   return S.lastSec;                                         // an indented result line belongs to the line above it
@@ -61,7 +61,7 @@ function releaseLog(kind) {
   while (S.queue.length) {
     const q = S.queue[0], o = SEC[q.s];
     if (o !== 0 && g === o) break;                        // that phase is still going on: hold it (and everything after it)
-    if (q.s === "tag" && kind === "tag") break;          // the TAG step is still going (the next unit's TAG question): its report opens when the step is over (Daniel, 2026-12-07)
+    if (q.s === "tag" && (kind === "tag" || kind === "device")) break;          // the TAG step is still going (the next unit's TAG question): its report opens when the step is over (Daniel, 2026-12-07)
     S.queue.shift(); S.shown.push(q.l); any = true;
     if (q.s === "ranged" || q.s === "phys" || q.s === "tag") { S.fresh.push(q.l); fired = true; }
     // MOVEMENT-PHASE EVENTS (Daniel, 2026-11-29, P18 item 15: "Daniel is falling and cannot see why"): a fall or damage in the movement phase is

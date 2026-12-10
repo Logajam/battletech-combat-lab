@@ -808,6 +808,16 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
     let dtype = if plan.munition() == "ax" { DamageType::Acid } else { dtype };
     let engaged: Vec<ItemId> = [attack.ams, attack.apds].into_iter().flatten().collect();
     let tgt_name = |b: &Battle, i: ItemId| b.units[target].items[i].name.clone();
+    // a chaff cloud over the target engages the hit as one more anti-missile system (TO:AUE p.111)
+    let chaff = crate::chaff::engages(b, attacker, w, target);
+    if chaff && col.is_none() {
+        let die = b.pick_number(6);
+        if die >= crate::ams::SINGLE_MISSILE_KILL {
+            b.log(format!("    {} hit - the chaff cloud rolls 1D6 {}: missile destroyed, no damage (TO:AUE p.111).", wname, die));
+            return;
+        }
+        b.log(format!("    {} hit - the chaff cloud rolls 1D6 {}: the missile gets through.", wname, die));
+    }
     if !engaged.is_empty() && col.is_none() {
         for system in &engaged {
             let die = b.pick_number(6);
@@ -834,19 +844,23 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
         b.log(format!("    {} hit - no guns left to fire.", wname));
         return;
     }
-    let names: Vec<String> = engaged.iter().map(|i| tgt_name(b, *i)).collect();
+    let mut names: Vec<String> = engaged.iter().map(|i| tgt_name(b, *i)).collect();
+    if chaff {
+        names.push("chaff cloud".to_string());
+    }
+    let n_engaged = engaged.len() as i64 + chaff as i64;
     let names = names.join(" + ");
     let hits: i64;
-    if streak && !engaged.is_empty() {
-        let result = 2.max(12 - crate::ams::STREAK_CUT * engaged.len() as i64);
+    if streak && n_engaged > 0 {
+        let result = 2.max(12 - crate::ams::STREAK_CUT * n_engaged);
         hits = cluster_hits_count(b, col, result).unwrap();
         b.log(format!("    {} hit: Streak engaged by {} - result {} on the {}-column table -> {} connect ({} dmg).", wname, names, result, col, hits, hits * per));
     } else if streak {
         hits = col;
         b.log(format!("    {} hit: Streak - all {} missiles hit ({} dmg).", wname, hits, hits * per));
-    } else if !engaged.is_empty() {
+    } else if n_engaged > 0 {
         let raw = b.roll_2d6();
-        modi += crate::ams::CLUSTER_MODIFIER * engaged.len() as i64;
+        modi += crate::ams::CLUSTER_MODIFIER * n_engaged;
         if raw + modi < 2 {
             b.log(format!("    {} hit: cluster roll {} {:+} (AMS {}){} = {} - below 2, every missile destroyed, no damage.", wname, raw, modi, names, note, raw + modi));
             return;
@@ -891,6 +905,11 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
             let d = protected(b, target, &l, per, &side, false);
             apply_damage(b, target, &l, Num::I(d), if side == "rear" { "rear_armor" } else { "armor" }, dtype);
         }
+        return;
+    }
+    // follow-the-leader missiles all strike one location instead of 5-point groups (TO:AUE p.180), unless they flew as plain LRMs in ECM
+    if plan.munition() == "ftl" && total > 0 && !crate::electronics::ftl_plain(b, attacker, target) {
+        resolve_hit(b, target, total, dtype, &side, "FTL: ", false, attack.cover, false);
         return;
     }
     let size = fire_modes::grouping(b, attacker, w, &plan);
