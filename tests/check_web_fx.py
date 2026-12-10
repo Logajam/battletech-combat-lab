@@ -70,6 +70,13 @@ const { chromium } = require('playwright');
     const strengths = (grp) => q('[data-fx^="' + grp + '"]').map((g) => { const ls = [...g.querySelectorAll(':scope > path')].filter((p) => p.getAttribute('stroke') && p.getAttribute('stroke').startsWith('#5f') || p.getAttribute('stroke') === '#ffd630'); return ls.length ? +ls[0].getAttribute('stroke-opacity') : -1; });
     r.ecmLine = strengths('ecm'); r.probeLine = strengths('probe');
     r.netAnimated = q('[data-net] animate, [data-net] animateTransform').length; r.netPaths = q('[data-net] path').length;
+    // an Artemis attack declared on an ECM carrier flares that ECM's wall (Core p.200); a unit with neither Artemis nor Narc does not
+    const a0 = S.units[0], tg = S.units.find((u) => u.team !== a0.team && u.ecm_r > 0), keep = window.attacksOfLatestTurn;
+    window.attacksOfLatestTurn = () => [{ a: a0.name, t: tg.name, kind: 'weapons', shots: 1, hits: 0, lines: [], turn: 1 }];
+    a0.artemis = false; a0.narc = false; redraw(); r.flareNone = q('.fx-hot').length;
+    a0.artemis = true; redraw(); r.flareArtemis = q('[data-fx^="ecm"] .fx-hot').length;
+    a0.artemis = false; a0.narc = true; redraw(); r.flareNarc = q('[data-fx^="ecm"] .fx-hot').length;
+    window.attacksOfLatestTurn = keep; a0.narc = false; redraw();
     await new Promise((res) => setTimeout(res, 700));
     const d2 = q('[data-fx^="ecm"] g[clip-path] path')[0]; r.dashD2 = d2 ? d2.getAttribute('d') : '';
     return r;
@@ -115,6 +122,7 @@ def main():
         check(f["rings"] == 3 * f["probeGroups"], f"[{view}] the probe has its three rings ({f['rings']})")
         check((f["wall"] > 0) == (view == "3d"), f"[{view}] the wall stands up in 3D only ({f['wall']} bands)")
         check(f["netAnimated"] == 0, f"[{view}] the network waves do not animate ({f['netPaths']} paths)")
+        check(f["flareNone"] == 0 and f["flareArtemis"] > 0 and f["flareNarc"] > 0, f"[{view}] ECM flares for an Artemis or Narc attack on an ECM carrier, and not otherwise ({f['flareNone']}, {f['flareArtemis']}, {f['flareNarc']})")
         lv = [x for x in s["ecmLine"] if x >= 0]
         check(lv and min(lv) < 0.25 and max(lv) >= 0.85, f"[{view}] one ECM unit is looked at (full strength) and the other rests at 22% ({lv})")
     return 1 if fails else 0

@@ -59,7 +59,7 @@ function fxTick() {
   for (const e of FX.dash) if (e.el.isConnected) e.el.setAttribute("d", fxDashes(e.bb, e.k, f));
 }
 
-// ---- where hostile ECM cuts a network link: [{ecm: the ECM unit's id, hex: the first hex of the field the link runs into}]
+// ---- where hostile ECM spoils something: a network link, or an Artemis / Narc attack (see below): [{ecm: the ECM unit's id, hex: the first hex of the field the link runs into}]
 function fxCube(l) { const [c, r] = parse(l), x = c - 1, z = (r - 1) - (x - (x & 1)) / 2; return [x, -x - z, z]; }
 function fxLabel(q) { const x = q[0], z = q[2], c = x + 1, r = z + (x - (x & 1)) / 2 + 1; return hexName(c, r); }
 function fxLine(a, b) {
@@ -85,6 +85,21 @@ function fxHot() {
         const from = ia ? b.hex : a.hex, to = ia ? a.hex : b.hex, line = fxLine(from, to);   // walk from the end outside the field in
         out.push({ ecm: e.id, hex: line.find((l) => dist(l, e.hex) <= e.ecm_r) || to });
       }
+    }
+  }
+  // an attack that ECM spoils (Core p.200: only when the attacker or the target STANDS in a hostile field; a line merely drawn through one does nothing):
+  // Artemis IV / V are lost when either end is inside, a Narc pod's homing when the target is. The attacks of the latest turn, and the one being declared now.
+  const pairs = [], byName = (n) => S.units.find((u) => u.name === n), r = S.req;
+  if (typeof attacksOfLatestTurn === "function") for (const x of attacksOfLatestTurn()) { const A = byName(x.a), T = byName(x.t); if (A && T) pairs.push([A, T]); }
+  if (r && (r.kind === "declaration" || r.kind === "target")) { const A = unit(r.unit), tk = r.kind === "target" && S.fire && S.fire.tcur != null ? S.fire.tcur : r.target, T = typeof tk === "number" ? unit(tk) : null; if (A && T) pairs.push([A, T]); }
+  for (const [A, T] of pairs) {
+    if (!A.hex || !T.hex || !(A.artemis || A.narc)) continue;
+    for (const e of ecms) {
+      if (e.team === A.team) continue;
+      const ia = dist(A.hex, e.hex) <= e.ecm_r, it = dist(T.hex, e.hex) <= e.ecm_r;
+      if (!(A.artemis && (ia || it)) && !(A.narc && it)) continue;
+      const line = fxLine(ia ? T.hex : A.hex, ia ? A.hex : T.hex);   // from the end outside the field in; both inside: at the target
+      out.push({ ecm: e.id, hex: (ia && it) ? T.hex : (line.find((l) => dist(l, e.hex) <= e.ecm_r) || T.hex) });
     }
   }
   return out;
