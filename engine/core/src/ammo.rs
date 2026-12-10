@@ -228,7 +228,7 @@ pub fn attach_ammo(b: &mut Battle, u: UnitId) {
             let _ = e;
         }
         let m = munition.clone().unwrap_or_default();
-        if matches!(m.as_str(), "homing" | "explosive" | "ecm" | "haywire" | "nemesis") && feeds.as_deref().is_some_and(|f| narc_pod_damage(f).is_some()) {
+        if matches!(m.as_str(), "homing" | "explosive" | "ecm" | "haywire" | "nemesis" | "heat_seeking" | "ftl" | "arad") && feeds.as_deref().is_some_and(|f| narc_pod_damage(f).is_some()) {
             let f = feeds.as_deref().unwrap();
             missiles_per_shot = 1;
             shot_damage = if m == "explosive" { explosive_pod_damage(f) } else { narc_pod_damage(f) };
@@ -491,6 +491,8 @@ pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
     if re!(r"^(CL)?LRM ?\d+$").is_match(feeds).unwrap() {
         // semi-guided LRMs are Inner Sphere (Core p.193)
         let mut v = if feeds.starts_with("CL") { vec!["standard", "narc"] } else { vec!["standard", "narc", "semiguided"] };
+        // Tactical Operations missile rounds (TO:AUE pp.180-181; Daniel, 2026-12-10): heat-seeking, anti-radiation and, for LRMs, follow-the-leader
+        v.extend(["heat_seeking", "arad", "ftl"]);
         // thunder LRMs lay minefields; a launcher under class 10 cannot (Core p.193)
         if feeds.trim_start_matches("CL").trim_start_matches("LRM").trim().parse::<i64>().is_ok_and(|n| n >= 10) {
             v.push("thunder");
@@ -499,7 +501,7 @@ pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
     }
     if re!(r"^(CL)?SRM ?\d+$").is_match(feeds).unwrap() {
         // acid (AX) missiles are Inner Sphere SRM rounds (Core p.192)
-        return if feeds.starts_with("CL") { vec!["standard", "narc", "inferno"] } else { vec!["standard", "narc", "inferno", "ax"] };
+        return if feeds.starts_with("CL") { vec!["standard", "narc", "inferno", "heat_seeking", "arad"] } else { vec!["standard", "narc", "inferno", "ax", "heat_seeking", "arad"] };
     }
     if re!(r"(?i)ARROWIV").is_match(feeds).unwrap() {
         // smoke, inferno and thunder Arrow IV rounds (Core pp.190-191)

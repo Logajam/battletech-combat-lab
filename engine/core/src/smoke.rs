@@ -7,7 +7,7 @@ use crate::mech_state::Mech;
 pub const LIGHT: &str = "1";
 pub const HEAVY: &str = "2";
 pub const ECM_RADIUS: i64 = 6;
-const PROBE_RANGES: [(&str, i64); 7] = [("NOVACEWS", 3), ("BLOODHOUND", 8), ("BEAGLE", 4), ("CLLIGHTACTIVEPROBE", 3), ("LIGHTACTIVEPROBE", 3), ("WATCHDOG", 5), ("ACTIVEPROBE", 5)];
+const PROBE_RANGES: [(&str, i64); 8] = [("ELECTRONICWARFARE", 3), ("NOVACEWS", 3), ("BLOODHOUND", 8), ("BEAGLE", 4), ("CLLIGHTACTIVEPROBE", 3), ("LIGHTACTIVEPROBE", 3), ("WATCHDOG", 5), ("ACTIVEPROBE", 5)];
 
 /// Smoke in `label` until the End Phase of turn `until`.
 pub fn add(b: &mut Battle, label: &str, density: &str, until: i64, source: &str) {

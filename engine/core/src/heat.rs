@@ -493,6 +493,11 @@ pub fn check_ammo_explosion(b: &mut Battle, u: UnitId, inferno: bool) -> bool {
     let tn = if inferno { inferno_avoid_tn(level) } else { ammo_avoid_tn(level) };
     let Some(mut tn) = tn else { return false };
     tn -= ms::technical_officer_bonus(&b.units[u]);
+    // Laser heat sinks (TO:AUE p.128): +1 on the roll to avoid a heat-induced ammunition explosion. (Their night / dusk effect waits for
+    // the weather and light rules - TO:AR pp.55-56 - which the engine does not have: backlog.)
+    if ms::heat_sink_rate(&b.units[u]) == 2 && b.units[u].heat_sink_type.to_uppercase().contains("LASER") {
+        tn -= 1;
+    }
     let bins = live_ammo_bins(&b.units[u], Some(inferno));
     if bins.is_empty() {
         return false;

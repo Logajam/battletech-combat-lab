@@ -127,6 +127,10 @@ pub trait Controller {
     fn spot_aim(&mut self, b: &mut Battle, u: UnitId, inner: &mut GladiatorBots) -> Option<(Aim, bool)> {
         self.spot(b, u, inner).map(|(t, f)| (Aim::Unit(t), f))
     }
+    /// The Devices step of the TAG phase: which chaff pod to fire and where to lay a mine. None = nothing.
+    fn device(&mut self, _b: &mut Battle, _u: UnitId, _offer: &crate::chaff::DeviceOffer) -> Option<crate::chaff::DeviceAnswer> {
+        None
+    }
     /// TAG designation: None = does not designate.
     fn tag(&mut self, _b: &mut Battle, _attacker: UnitId, _cands: &[crate::tag::TagCandidate]) -> Option<(UnitId, &'static str)> {
         None
@@ -447,6 +451,16 @@ impl<C: Controller> BotSet for HumanBots<C> {
                 self.log.push(Decision::Choice { unit: u, kind: "end_phase", answer: a });
             }
         }
+    }
+
+    fn choose_device(&mut self, b: &mut Battle, u: UnitId, offer: &crate::chaff::DeviceOffer) -> Option<crate::chaff::DeviceAnswer> {
+        if !self.is_h(b, u, "fire") {
+            return None;
+        }
+        // a person's unit never gets the bot rule: no answer is "use nothing"
+        let r = self.ctl.device(b, u, offer).unwrap_or_default();
+        self.log.push(Decision::Choice { unit: u, kind: "device", answer: format!("{:?}", r) });
+        Some(r)
     }
 
     fn choose_tag(&mut self, b: &mut Battle, attacker: UnitId, cands: &[crate::tag::TagCandidate]) -> Option<Option<(UnitId, &'static str)>> {

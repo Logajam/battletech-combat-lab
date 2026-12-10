@@ -8,7 +8,7 @@
 const UI = { wing: { L: 0, R: 0 }, insp: { open: 0, tab: "Context", hex: null, uid: null, why: "" }, menu: false, last: null, wl: pref("wl", "ring"), ins: { l: 0, r: 0, t: 0, b: 0 }, wide: false,
   cyc: null, twist: null, pickHex: null, atkSel: null, lim: {}, aimOpen: false, focusW: null, done: new Set(), aord: [], mine: [] };
 // which phase the question belongs to: "move" (deployment and movement), "fire" (spotting, TAG, weapons), "phys" (physical attacks), "end"
-const phaseKey = () => { const k = S.req && S.req.kind; return ["target", "declaration", "spot", "tag", "homing"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move"; };
+const phaseKey = () => { const k = S.req && S.req.kind; return ["target", "declaration", "spot", "tag", "device", "homing"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move"; };
 const PHASE_LABEL = { move: "Movement", fire: "Weapon Attack", phys: "Physical Attack", end: "End Phase" };
 const activeUnit = () => unit(S.req && S.req.unit != null ? S.req.unit : S.sel);
 // the to-hit number the engine gives for a unit as a target of the active unit right now (the weapon attack's base, or the physical attack's)
@@ -116,6 +116,7 @@ function commitState() {
   if (!r) return S.over ? { lab: "Battle over", col: "#8795a5", dis: true } : { lab: "Working", sub: "the engine", col: "#8795a5", dis: true };
   if (r.kind === "deploy") return S.dp && S.dp.hex ? { lab: "Place", sub: `${S.dp.hex} facing ${S.dp.facing}`, col: "#00e5ff" } : { lab: "Place", sub: "tap a green hex", col: "#8795a5", dis: true };
   if (k === "end") return { lab: "Continue", sub: "hold to commit", col: "#8795a5" };
+  if (r.kind === "device") { const s = devSummary(); return s ? { lab: "Use", sub: s, col: "#e0503c" } : { lab: "Skip devices", sub: "hold to commit", col: "#8795a5" }; }
   if (r.kind === "tag") { const c = tagCand(), tn = tagTn(c), f = tagFree(); if (f) return { lab: "TAG!", sub: `hex ${f.hex} · ${f.tn}+`, col: "#e0503c" }; return c && tn != null ? { lab: "TAG!", sub: `${c.name} · ${S.tag.aim === "hex" ? "hex" : "'Mech"} ${tn}+`, col: "#e0503c" } : { lab: "Skip TAG", sub: "hold to commit", col: "#8795a5" }; }
   if (["boost", "jump_boost", "spot", "homing"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
   if (k === "fire") {
@@ -411,13 +412,25 @@ function attackBoxes() {
       return `<div class="wb ${st}" data-act="${live ? "tagwb" : "none"}" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${live ? (f ? " &middot; hex " + esc(f.hex) : c ? " &middot; " + esc(c.name) + (S.tag.aim === "hex" ? "'s hex" : "") : " &middot; tap a target") : " &middot; not used in the TAG step"}">${esc(weaponLabel(w.name))}<span class="tn">${live ? tnText(tn) : "—"}</span></div>`;
     });
   }
-  if (k === "fire" && S.decl && !(S.fire && S.fire.tcur == null)) return S.decl.rows.map((w) => {
+  if (k === "fire" && S.req && S.req.kind === "device") return devBoxes();
+  if (k === "fire" && S.decl && !(S.fire && S.fire.tcur == null)) return [...S.decl.rows.map((w) => {
     const st = weaponState(w), band = String(w.range || "").toLowerCase(), tint = st === "rdy" || st === "on" ? (band.startsWith("med") ? " med" : band.startsWith("lon") ? " lng" : "") : "";
     const to = st === "else" ? tgtOf(S.fire.assign.get(w.id)) : null;
     return `<div class="wb ${st}${tint}${S.decl.focus === w.id ? " foc" : ""}" data-act="wb" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${w.rear ? " (rear)" : ""} &middot; ${esc(w.range || (w.why ? w.why : "out of range"))}${w.effect ? " &middot; at the hex: " + esc(HEX_EFFECT[w.effect] || w.effect) : ""}${binTag(w) ? " &middot; " + esc(binTag(w)) + " ammunition" : ""}">${esc(weaponLabel(w.name))}${w.rear ? '<span class="n2">r</span>' : ""}${binTag(w) ? `<span class="am">${esc(binTag(w))}</span>` : ""}${to ? `<span class="to">&rarr; ${esc(short(to))}</span>` : ""}<span class="tn" data-act="tn" data-w="${w.id}">${tnText(w.tn)}</span></div>`;
-  });
-  if (k === "phys") return physBoxesFor().map((b) => physBox(b.o, b.loc));
+  }), ...boobyBox()];
+  if (k === "phys") return [...physBoxesFor().map((b) => physBox(b.o, b.loc)), ...boobyBox()];
+  if (k === "fire") return boobyBox();   // no target picked yet: the booby trap is still on the grid (Daniel, 2026-12-10)
   return [];
+}
+// THE BOOBY TRAP (TO:AUE p.109; Daniel, 2026-12-10: "Booby trap should still appear in the weapons grid, just with a hazard mask"; "Hazard warning only pops up
+// when you commit"): a box among the weapons with a hazard-stripe mask. A tap arms it (a second tap puts it away); Commit then asks first, with a big red button
+// (`boobyConfirm` in play_controls.js). It is on the grid even when the unit has nothing to shoot or hit. Armed, it goes off when the phase's attacks are resolved.
+const BOOBY_STYLE = "background-image:repeating-linear-gradient(45deg,#111 0 7px,#ffd400 7px 14px);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000";
+const boobyReq = () => (S.decl && S.decl.req && S.decl.req.booby) || (S.req && S.req.booby) || null;
+const boobyJ = () => (boobyReq() ? { booby: !!S.booby } : {});   // what the answers carry about the trap (the engine keeps it armed or not)
+function boobyBox() {
+  const b = boobyReq(); if (!b) return [];
+  return [`<div class="wb ${S.booby ? "on" : "rdy"}" data-act="booby" data-loc="CT" style="${BOOBY_STYLE}" title="${esc(b.name)}: destroys this unit and hurts everything near it">BOOBY${S.booby ? "<span class=\"to\">ARMED</span>" : ""}</div>`];
 }
 // THE INSPECTOR AND WING TABS (P38; Daniel, 2026-12-08 / 2026-12-09; built and reviewed as the tabs mockup, then live code, then folded into this
 // file on 2026-12-09, P38d). The tab pages, the wings and the inspector are here; the heat-hazard warnings are in play_questions.js (`tabHazards`,
@@ -1006,7 +1019,8 @@ function physTnHtml() {
 }
 function physCommit() {
   const on = physOn(), r = S.req;
-  if (!on.length) { send({ kind: null }); return; }
-  if (r.attacks) { send({ attacks: on.map((o) => ({ kind: o.kind, name: o.name, target: o.target })) }); return; }
-  send({ kind: on[0].kind });
+  const by = boobyJ();
+  if (!on.length) { send({ kind: null, ...by }); return; }
+  if (r.attacks) { send({ attacks: on.map((o) => ({ kind: o.kind, name: o.name, target: o.target })), ...by }); return; }
+  send({ kind: on[0].kind, ...by });
 }

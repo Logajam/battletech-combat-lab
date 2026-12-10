@@ -17,10 +17,13 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
         (Value::Object(x), Value::Object(y)) => {
             // fields are read by name, so their order inside an object does not matter (the roster's order does, and is
             // checked on its own below)
-            if let Some(k) = x.keys().find(|k| !y.contains_key(*k)).or_else(|| y.keys().find(|k| !x.contains_key(*k))) {
+            // 2026-12-10 (Daniel: "Fix the minimum ranges"): the Rust tables now give the Silver Bullet and Improved Heavy Gauss
+            // rifles their minimum range; the frozen Python answer key has none. That one field may be missing on the old side.
+            let known_new = |k: &String| path.ends_with("/weapon_range") && k == "min";
+            if let Some(k) = x.keys().find(|k| !y.contains_key(*k) && !known_new(k)).or_else(|| y.keys().find(|k| !x.contains_key(*k))) {
                 return Some(format!("{}/{}: in one and not the other", path, k));
             }
-            x.iter().find_map(|(k, v)| first_diff(v, &y[k], &format!("{}/{}", path, k)))
+            x.iter().filter(|(k, _)| y.contains_key(*k)).find_map(|(k, v)| first_diff(v, &y[k], &format!("{}/{}", path, k)))
         }
         (Value::Array(x), Value::Array(y)) if x.len() == y.len() => x.iter().zip(y).enumerate().find_map(|(i, (v, w))| first_diff(v, w, &format!("{}[{}]", path, i))),
         _ if a == b => None,

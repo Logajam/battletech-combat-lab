@@ -532,6 +532,63 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
   building and the people in it are not charged (a future rules question for later). NOT YET CHECKED: armour and structure types, cockpits, pods,
   physical weapons' special rules, MML / ATM modes. (RULES_REVIEW G16 / G18 corrected.)
 
+- **TO audit: STATUS after Daniel's calls (2026-12-10).** BUILT and written up in the Change Record (P39a): min ranges, laser heat sinks, Electronic Warfare Equipment, Recon Camera, chaff pod, booby trap, mine dispenser (conventional field only; the other mine kinds wait for TO:AR, on hold), C3 Emergency Master, heat-seeking / follow-the-leader / anti-radiation missiles, communications equipment tonnage, the player controls. NOT NEEDED: compact heat sinks (already built), ELRM half-rack minimum-range rule (DROPPED by Core, Daniel). Daniel, 2026-12-10: add NO more bot rules for these until the bots are taken up (maybe January). STILL TO BUILD (Daniel: "All of those need to be built"): C3 Remote Sensor Launcher (p.111), and the munitions tandem-charge, swarm LRM, magnetic pulse, Bola Narc, smoke LRM/SRM, incendiary LRM, mine clearance. Merge-time work: run --full, expect reference diffs from the min ranges only; Change Record entries; Section 7 REVIEW QUEUE line.
+- **REMEMBER LATER (dropped items, Daniel 2026-12-10: "put on a list so they can be remembered"):** drone operating system and console (24 units), collapsible command module (2), remote sensor dispenser (15), searchlight (42; needs night rules), lift hoist (63), cargo (26), ejection seat (26), environmental sealing (33), liquid storage / sprayer (20), industrial tools (76; Total Warfare p.134, not indexed), laser heat sink night/dusk effect (weather), and the munitions not asked for: tracer AC; mortar airburst / anti-personnel / flare / semi-guided / smoke; fluid-gun fluids; Arrow IV cluster / flechette / illumination / laser-inhibiting / air-defence; mines other than thunder.
+- **Tactical Operations equipment / weapons / ammo audit (2026-12-10, Daniel asked; TO:AUE pp.86-187 and tables pp.216-228, TO:AR
+  combat chapters).** Method: the TO:AUE combat-data table (every 'Mech-usable weapon row) compared with `equipment.json` by script, the
+  4,252 library units counted by what they carry (unit counts below), the engine source searched for each rule. RESULT: every weapon's
+  heat, damage, range and shots a ton match the book, with TWO exceptions found (my 12-10 Core audit missed them, because the data names
+  `ISSBGR` / `ISImprovedHeavyGaussRifle`): the **Silver Bullet Gauss** has no minimum range in the data (book: 2; 11 units) and the
+  **Improved Heavy Gauss** none (book: 3; 15 units). Both are Core-table rows too (Core p.248). Everything else TO:AUE adds that a
+  'Mech can carry is either built (list below) or a gap.
+  BUILT already: active probes (Bloodhound, Watchdog), AES, Angel ECM, Ferro-Lamellor / Hardened / Reflective / Reactive / Modular armour, armoured
+  components, Artemis V, Arrow IV, Thumper / Sniper / Long Tom (cannons and artillery), HVAC, ProtoMech AC, Clan Rotary AC, HarJel, claws /
+  lance / mace / spikes / talons / flail / chain whip / shields / vibroblades, mechanical jump boosters, partial wing, UMU, Blue Shield, C3 /
+  C3i / Nova / C3 Boosted, CASE II, Chameleon LPS, command console / small / torso cockpits, coolant pod, one-shot weapons, ER and heavy
+  flamers, Magshot, M-Pod, Apollo, Taser, TSEMP, Thunderbolt, turrets, supercharger, null / void signature, PPC capacitor, bombast, chemical,
+  ER pulse, improved heavy, VSP and X-pulse lasers, L-AMS, laser insulator, mortars (armour-piercing shells), VGL and fluid gun (no effect on
+  'Mechs), Enhanced and Streak LRM, iATM, plasma, nail gun, rifles, XXL / light / compact / ICE / fuel-cell engines (slot-driven).
+  GAPS, 'Mech gear carried by library units (unit counts), in the order I would build them (Daniel to order):
+  (1) the two Gauss minimum ranges above (data fix, 26 units; it changes results: a Silver Bullet / IHG at range 1-2 / 1-3 is now a
+  legal shot it should not be); (2) **ELRM** (19 units): CORE SUPERSEDES (Daniel, 2026-12-10): Core p.186 allows Artemis IV and no special munitions, so the engine is right there
+  (TO:AUE's bar on Artemis / Narc is overruled). Only the TO rule Core is silent on is open: inside minimum range a hit uses the cluster column for half
+  the rack (an ELRM-15 uses the 8 column) - not built; (3) **Laser heat sinks**
+  (29 units): +1 on the roll to avoid a heat-induced ammo explosion (TO:AUE p.128) - not built (the sinks already count double); the
+  night / dusk part needs light conditions, which the engine does not have; (4) **C3 Emergency Master** (5 units): acts as a slave, and as
+  a master for up to 6 turns after the network's master dies or is jammed (TO:AUE p.110); **C3 Remote Sensor Launcher** (2 units); (5) **Compact
+  heat sinks** (4 units): a crit on a slot that holds two destroys both (p.128; the sinks otherwise work as standard);
+  (6) **Drone Operating System / drone console** (24 units): no engine effect (the book's effects need a carrier and a network);
+  (7) **Booby trap** (3 units, TO:AUE p.109: the unit blows itself up for its engine rating as an area attack), **Chaff pod** (2 units, p.111: a
+  one-hex smoke / ECM / AMS cloud for one turn), **vehicular mine dispenser** (3 units, p.136: lays a minefield of 10-point shots), **EW
+  equipment** (3 units, p.123: Beagle probe + Guardian ECM in one, 3-hex reach), **recon camera** (1), **collapsible command module** (2);
+  (8) **Remote sensor dispenser** (15 units, p.187): lays sensors that spot for LRM indirect fire at +3 - needs spotting that is not line of
+  sight; (9) no rules in the indexed books, nothing to build until they are: the industrial tools (chainsaw, backhoe, mining drill, salvage arm,
+  wrecking ball, pile driver, spot welder: 76 units; their rules are in Total Warfare p.134, not indexed), lift hoist (63), cargo (26),
+  ejection seat (26), environmental sealing (33), liquid storage / sprayer (20). **Searchlight** (42 units) needs the night rules (TO:AR
+  pp.55-56), which are not built (no light conditions at all).
+  GAPS, special ammo (all of it a player's choice before the game; the library files name only standard bins, so no unit "carries" these):
+  built: AC armour-piercing / precision / caseless / flak, LRM / SRM Narc-capable, semi-guided, inferno, acid (AX), thunder LRM, Arrow IV homing /
+  inferno / smoke / thunder, iNarc pods, iATM rounds. NOT built, and a 'Mech duel could use them: **heat-seeking** (LRM / SRM / MML: to-hit =
+  the target's heat MP penalty, +1 against a cool target, p.181), **tandem-charge** (SRM / MML: each warhead rolls for a critical, -2 against
+  armour, p.184), **follow-the-leader** (LRM: +2 to hit, +1 cluster column, all hits in one location, p.180), **magnetic pulse** (LRM / SRM /
+  MML: no damage, +1 to all the target's attacks for a turn, heat on the target, p.182), **swarm / swarm-I** (LRM: the missiles that miss go on to
+  a second target, friend or foe, p.183), **anti-radiation (ARAD)** (-1 to hit, +1 cluster against a target with probes / Artemis / C3 / ECM /
+  Blue Shield, p.180), **Bola Narc** (leg PSR on a hit, p.180), **incendiary LRM** (sets fire; fire rules are thin, p.181), **smoke LRM / SRM**
+  (a smoke hex; the smoke engine exists, p.183), **mine clearance** (p.182), **tracer AC** (-1 damage, helps only at night, p.165), 'Mech mortar
+  airburst / anti-personnel / flare / semi-guided / smoke (pp.185-187; only armour-piercing is built), the fluid-gun / flamer fluids (coolant
+  could cool a friendly 'Mech; corrosive, oil slick, foam, paint, p.172-175), Arrow IV cluster / flechette / illumination / laser-inhibiting /
+  air-defence / copperhead (pp.165-168: mostly for infantry, vehicles, night or aircraft), mines other than thunder (p.176-179). Not for
+  'Mechs at all (no effect on armour of BAR 5+): harpoon, tear gas, flechette.
+  NOT BUILT, TO:AR optional rules that touch weapons (all on hold: Daniel, 2026-12-02, "the Tactical Operations options can stay on hold"):
+  hot-loading missiles (p.101), PPC overcharging and the disengage inhibitor (pp.101-102), energy dial-back / dial-down (p.100, the Lab's
+  help text already says "not built"), AMS as a weapon and enhanced AMS defence (p.98), AC / MG rapid fire and multiple targets (pp.98, 100),
+  linking weapons (p.83), bracing, careful aim, opportunity fire, suppressing fire, extreme range, called shots, glancing / direct blow, expanded
+  critical hits and crit damage (pp.72-85), picking up and throwing physical weapons (pp.90-93), ECCM / ghost targets (pp.98-100), mine rules
+  (pp.175-179), shut-off equipment (p.97), expanded heat scale and coolant rules (pp.102-105), ejection (pp.164-166), searchlights and light /
+  weather conditions (pp.55-59). Out of scope (not 'Mech gear): armour BAR / vehicle / infantry / aero / naval / capital / sub-capital / satellite /
+  mass driver / Sub-Compact K-F items.
+  The 23 units that do not load are all LAMs ("Config 'LAM' is not yet supported"; backlog C3 holds LAMs).
+
 ---
 
 ## 4. Bots
@@ -630,6 +687,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(s43-p39a) P39a TACTICAL OPERATIONS EQUIPMENT BUILD 2026-12-10**: `chaff.rs`, `booby.rs`, `mine_dispenser.rs`, `c3em.rs` (new), `tag.rs` (`device_step`, Recon Camera), `electronics.rs` (`control_for`: heat-seeking / ftl / arad; EW equipment), `equipment_systems.rs` (`comms_tons`), `attack_resolution.rs` (chaff screen, FTL one location), `play_session.rs` (`device`, device rows, booby box), `human_bots.rs`, `orchestrator.rs`, `heat.rs`, `mechsim/equipment.json`, `play_*.js` (devices on the grid, booby confirm), tests `to_missiles.rs`, `to_devices.rs`. Change Record 2026-12-10 P39a. Check: the page itself (stripes, grid boxes, red button) has never been played.
 - **(s43-p38b) P38b PHYSICAL ATTACKS AT ANY TIME 2026-12-09**: `play_session.rs` `common_tools` "phys_look" (+ the exemptions in `play_session.rs` / `seat_link.rs` / `play.js` `isLook`), `play_tabs.js` `p38phys` / `p38physLook`, test `a_units_own_physical_attacks_can_be_looked_up_at_any_time`.
 - **(s43-p38i) P38i NETWORK LINES, DRAG SET-UP, ARC, PSR LABELS 2026-12-09**: `c3.rs` `map_links`, `play_session.rs` (`c3_to`, `no_arc`), `play_map.js` `drawNetLines`, `lab_options.js` `drawC3`, `play_panels.js` `isTagItem`, `battle.rs` `psr_unit`, `piloting_rolls.rs` `roll_psrs`. Change Record 2026-12-09 P38i.
 - **(s43-p38l) P38l C3 TREE RULES + NOVA BV 2026-12-09**: `c3.rs` `illegal_links`, `master_computers`, `nova_bv_increase`, `degraded`; `tests/c3_rules.rs`, `tests/c3_nova_bv.rs`. Change Record 2026-12-09 P38l.

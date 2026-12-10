@@ -485,6 +485,14 @@ pub fn is_nova(it: &crate::equipment::Equipment) -> bool {
     n.contains("NOVACEWS") || n.contains("CLNCEWS")
 }
 
+/// Is this item Electronic Warfare Equipment (TO:AUE p.123): a Beagle-type probe and a Guardian-type ECM in one piece, both reaching 3 hexes?
+pub fn is_ew_equipment(it: &crate::equipment::Equipment) -> bool {
+    if it.category.as_deref() == Some("ammo") {
+        return false;
+    }
+    norm(it.canonical.as_deref().unwrap_or(&it.name)).contains("ELECTRONICWARFARE")
+}
+
 /// The Nova CEWS a unit is using: the first one that is neither destroyed nor switched off (a unit with several may only
 /// use one at a time). None while the unit is shut down.
 pub fn nova_in_use(mech: &Mech) -> Option<ItemId> {
@@ -822,4 +830,31 @@ mod boost_tests {
         // one working system: a second one is not there to count
         assert_eq!(boosters_needed(&[8, 10, 10], 1, 11), None);
     }
+}
+
+/// Communications equipment on the unit, in tons (the data point the Tactical Operations rules ask for: anti-radiation missiles at 3.5 tons or
+/// more, remote sensors at 1 per ton; Daniel, 2026-12-10). Working items only. A mtf names the size in one of three ways: "Communications
+/// Equipment (3 ton)", "Communications Equipment:size:2.0", or a bare "(ton)" with no number: then it is counted as one ton for each slot the item
+/// fills (Daniel, 2026-12-10: "1 crit per ton is right"; no unit in the library carries half a ton).
+pub fn comms_tons(b: &mut Battle, u: UnitId) -> f64 {
+    let dead = crate::electronics::dead(&b.units[u]);
+    let mut total = 0.0;
+    for (id, it) in b.units[u].items.iter().enumerate() {
+        if dead.contains(&id) || it.category.as_deref() == Some("ammo") {
+            continue;
+        }
+        let name = it.name.to_lowercase();
+        if !name.starts_with("communications equipment") && !name.starts_with("commsgear") {
+            continue;
+        }
+        let tons = if let Some(rest) = name.split(":size:").nth(1) {
+            rest.trim().parse::<f64>().ok()
+        } else {
+            name.split('(').nth(1).and_then(|p| p.split_whitespace().next()).and_then(|n| n.parse::<f64>().ok())
+        };
+        total += tons.unwrap_or_else(|| {
+            b.units[u].crits.values().flatten().filter(|s| matches!(s, crate::equipment::Slot::Item(i) if *i == id)).count() as f64
+        });
+    }
+    total
 }
