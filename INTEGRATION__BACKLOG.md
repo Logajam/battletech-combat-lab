@@ -522,10 +522,12 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
 - **Equipment audit, Core p.182-209 (2026-12-10, Daniel asked; the engine follows the book).** Every weapon in the Core weapons
   table that the equipment data names matches the book's heat, damage and ranges (script comparison of tables vs `equipment.json`; the
   Light AC/2 and /5 are in the data and fire in a real battle - my first note that they were missing was a name-matching slip).
-  FIXED the same day: Apollo saturation is a hex attack (`hex_attack.rs`, test `apollo_saturation.rs`; Change Record). STILL OPEN:
-  (1) iNarc ECM / haywire / Nemesis pods (RULES_REVIEW G16); (2) bombast charge and PPC capacitor choices, HAG flak mode (G18);
-  (3) Apollo saturation: the defenders' AMS heat and the building / people in it are not charged. NOT YET CHECKED: armour and
-  structure types, cockpits, pods, physical weapons' special rules, MML / ATM modes. (RULES_REVIEW G16 / G18 corrected.)
+  FIXED the same day (P38p / P38q / P38r): Apollo saturation as a hex attack (with the engaging AMS's heat), iNarc ECM / haywire / Nemesis pods,
+  bombast and capacitor charge with Auto-charge, bombast starting charged (`STUB_BOMBAST_START`), HAG flak mode. STILL OPEN (Daniel, 2026-12-10):
+  (1) Nemesis pod timing: the book does not say whether the redirect comes before or after the attack roll; Daniel is asking the community (built: at the hit);
+  (2) the bots never charge a weapon nor fire the special iNarc pods ("Yes, but we'll deal with it later"); (3) Apollo saturation on a hex with a building: the
+  building and the people in it are not charged (a future rules question for later). NOT YET CHECKED: armour and structure types, cockpits, pods,
+  physical weapons' special rules, MML / ATM modes. (RULES_REVIEW G16 / G18 corrected.)
 
 ---
 
@@ -630,6 +632,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(s43-p38l) P38l C3 TREE RULES + NOVA BV 2026-12-09**: `c3.rs` `illegal_links`, `master_computers`, `nova_bv_increase`, `degraded`; `tests/c3_rules.rs`, `tests/c3_nova_bv.rs`. Change Record 2026-12-09 P38l.
 - **(s43-p38o) P38o ECM FLARE FOR ARTEMIS / NARC 2026-12-10**: `play_fx.js` (`fxHot`), `play_session.rs` (`artemis`, `narc`), `tests/check_web_fx.py`. Change Record 2026-12-10 P38o.
 - **(s43-p38p) P38p APOLLO SATURATION AS A HEX ATTACK 2026-12-10**: `hex_attack.rs` (`rounds`, `saturation_hit`), `fire_modes.rs`, `attack_resolution.rs`, `tests/apollo_saturation.rs`. Change Record 2026-12-10 P38p.
+- **(s43-p38r) P38r BOMBAST START-CHARGED SETTING, APOLLO AMS HEAT 2026-12-10**: `bombast.rs` (`attach`), `stubs.rs`, `hex_attack.rs` (`saturation_hit`), `battle.rs`, `attack_resolution.rs`, config + notes + options registry, tests `bombast_charge.rs`, `apollo_saturation.rs`. Change Record 2026-12-10 P38r.
 - **(s43-p38q) P38q BOMBAST / CAPACITOR AUTO-CHARGE, HAG FLAK, iNARC ECM-HAYWIRE-NEMESIS PODS 2026-12-10**: `bombast.rs`, `capacitor.rs`, `fire_modes.rs`, `electronics.rs`, `ammo.rs`, `artillery.rs`, `play_session.rs`, `play_panels.js`, `play_controls.js`, tests `bombast_charge.rs`, `inarc_pods.rs`. Change Record 2026-12-10 P38q.
 - **(s43-p38n) P38n FIELD EFFECTS 2026-12-10**: `play_fx.js` (new), `play_map.js` (`drawNetLines`), `play_questions.js` (`drawMap`), `play_panels.js` / `play_controls.js` / `play.js` (Options `fx`, `fxb`), `play_session.rs` (`ecm_r`, `probe_r`), `tests/check_web_fx.py`. Change Record 2026-12-10 P38n. Check: the look on a real phone, on bright and cluttered maps; effect strength; the options.
 - **(s43-p38m) P38m NETWORK EDITOR + AUTO-CONFIGURE 2026-12-09**: `lab_options.js` (`drawC3`, `c3e*`), `lab.js` (`c3Increase`), `lab_units.js`, `lab.css`, `describe.rs` (`unit_c3`), `tests/check_web_c3.py`. Change Record 2026-12-09 P38m. Check: the editor on a real phone (drag inside the taller window), Auto-configure on a real company, a two-computer Master from the library.

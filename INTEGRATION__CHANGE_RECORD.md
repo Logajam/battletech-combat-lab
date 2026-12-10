@@ -1,3 +1,10 @@
+### 2026-12-10 (P38r) - bombast lasers may start charged; an AMS that engages an Apollo saturation salvo costs its heat (REVIEW PENDING (higher-level model))
+
+Daniel answered the four open questions of P38q: Nemesis timing "it doesn't say, I'm asking the greater community" (left as is: resolved at the hit); bombast starting charged "Yes"; bots charging and using special pods "Yes, but we'll deal with it later" (not built); "If AMS activates it costs heat. Buildings is a future rule question for later."
+- START CHARGED (Core p.185): the setting `STUB_BOMBAST_START` ("uncharged" default / "charged"; a loud counted stub in `stubs.rs`, on the Options tab) sets each bombast laser's charge when the battle is set up (`bombast::attach`, called beside `capacitor::attach`). A scenario saved before the knob existed counts as uncharged.
+- AMS HEAT (p.206): each AMS that engages an Apollo saturation salvo at a hex now adds its heat to its unit's turn (`Battle::ams_heat_owed`, paid at the end of the ranged phase). Buildings and the people inside them stay unbuilt (Daniel: a future rule question).
+- Tests: `bombast_charge.rs` (start setting), `apollo_saturation.rs` (AMS heat).
+
 ### 2026-12-10 (P38q) - bombast and capacitor charge as a choice with Auto-charge, HAG flak mode, the iNarc ECM / haywire / Nemesis pods (REVIEW PENDING (higher-level model))
 
 Daniel: "bombast charge and capacitor are mode options too. Give an auto charge option that activates whenever you don't fire the weapon as well. Flak mode is also a mode option. We should have what's needed to get the other iNarc ammo working as well. Anything obvious go ahead and build."

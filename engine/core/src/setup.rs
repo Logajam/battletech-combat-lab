@@ -66,6 +66,7 @@ pub fn attach_mech_config(b: &mut Battle, u: UnitId, cfg: &UnitSetup, side_name:
     electronics::attach(b, u);
     fire_modes::attach(b, u);
     capacitor::attach(b, u);
+    crate::bombast::attach(b, u);
     advanced_equipment::attach(b, u);
     b.units[u].tag_designated = None;
     if b.units[u].has_tsm {

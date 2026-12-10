@@ -28,6 +28,18 @@ fn lasers(b: &Battle, u: UnitId) -> Vec<ItemId> {
     crate::damage_resolution::get_weapons(&b.units[u]).into_iter().filter(|&w| is_bombast_item(b, u, w)).collect()
 }
 
+/// Once per battle: set each bombast laser charged or not (a stub, `STUB_BOMBAST_START`; the book lets it begin charged).
+pub fn attach(b: &mut Battle, u: UnitId) {
+    for w in lasers(b, u) {
+        let name = b.units[u].side_name.clone().unwrap_or_default();
+        let wname = b.units[u].items[w].name.clone();
+        let on = crate::stubs::stub_bombast_start(b, &name, &wname);
+        b.units[u].items[w].charged = Some(on);
+        b.units[u].items[w].firing = Some(false);
+        b.units[u].items[w].charging = Some(false);
+    }
+}
+
 /// After the unit's weapons are declared: a charged laser that fires uses its charge; an idle uncharged one may charge.
 pub fn declare(b: &mut Battle, u: UnitId, firing_weapons: &[ItemId], can_act: bool) {
     for w in lasers(b, u) {

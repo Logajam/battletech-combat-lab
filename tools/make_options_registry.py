@@ -48,6 +48,7 @@ CHOICES = {
     "HOME_EDGE_CHOICE": [["random", "Random"], ["N", "North"], ["E", "East"], ["S", "South"], ["W", "West"]],
     "STUB_BLUE_SHIELD": [["on", "On"], ["off", "Off"]],
     "STUB_CAPACITOR_CHARGE": [["never", "Never"], ["when_idle", "When the PPC isn't fired"]],
+    "STUB_BOMBAST_START": [["uncharged", "Uncharged"], ["charged", "Charged"]],
     "STUB_CAPACITOR_START": [["empty", "Empty"], ["charged", "Charged"]],
     "STUB_CONSOLE_SWAP": [["when_needed", "When needed"], ["never", "Never"]],
     "STUB_ESCALATING_USE": [["cycle", "1 turn on, 1 turn off"], ["always", "Always"], ["never", "Never"]],
