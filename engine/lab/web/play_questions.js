@@ -73,6 +73,7 @@ function drawMap() {
   if (r && r.kind === "target") drawTargets(gDyn);
   if (r && r.kind === "tag") { drawPickTargets(gDyn); drawTagLine(gDyn, r); }
   if (r && (r.kind === "target" || r.kind === "declaration")) drawSpots(gDyn);
+  drawFieldFx(gDyn);   // ECM walls and probe pings (play_fx.js), under the links and the units
   drawNetLines(gDyn);
   drawAttackLines(gDyn);
   drawUnits(gDyn);

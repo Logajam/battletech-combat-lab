@@ -191,6 +191,8 @@ function act(t, kind, info = {}) {
     // the menu and the options
     case "look": O.look = d.v; setPref("look", d.v); applyLook(); break;
     case "cvd": O.cvd = !O.cvd; setPref("cvd", O.cvd ? "1" : "0"); break;
+    case "fx": O.fx = !O.fx; setPref("fx", O.fx ? "1" : "0"); break;
+    case "fxb": { const L = ["50", "75", "100", "150", "200"]; O.fxb = L[(L.indexOf(String(O.fxb)) + 1) % L.length]; setPref("fxb", O.fxb); break; }   // field-effect brightness, percent
     case "atk": O.atk = !O.atk; setPref("atk", O.atk ? "1" : "0"); break;
     case "dice": O.dice = !O.dice; setPref("dice", O.dice ? "1" : "0"); if ($("report").firstChild) renderReport(); break;
     case "dbg": O.dbg = !O.dbg; setPref("dbg", O.dbg ? "1" : "0"); break;

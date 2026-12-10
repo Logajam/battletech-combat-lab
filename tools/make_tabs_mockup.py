@@ -13,7 +13,7 @@ import json, os, shutil, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(REPO, "engine", "lab", "web")
 SRC = os.path.join(REPO, "reference_art", "battlerom_ui", "tabs_mockup")
-PAGE_FILES = ["play.html", "boardart.js", "mapview.js", "online.js", "play.js", "play_map.js", "play_panels.js", "play_questions.js",
+PAGE_FILES = ["play.html", "boardart.js", "mapview.js", "online.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js",
               "play_controls.js", "play_report.js", "tt_layer.js", "three.min.js", "tabletop.js", "mechsprites.js", "spritemap.js"]
 SPRITES = ["Rakshasa.png", "Shadowhawk.png", "CREDITS.txt"]   # the two recorded units (MegaMek images, CC BY-NC-SA 4.0)
 COLOURS = {"Red": "#4b8fd8", "Blue": "#d86a4b"}             # the recording's set-up colours

@@ -185,15 +185,23 @@ function attacksOfLatestTurn() {
 // is linked to (a unit's `c3_to`, c3.rs `map_links`), in the team's colour with a dark edge; a Master-Slave link is solid, a C3i link dashed long, a Nova link
 // dotted. A link that is not working now (an end shut down, off the board or cut off by stealth) is faint. A person sees their own team's networks only.
 function drawNetLines(layer) {
+  const sel = typeof fxSelected === "function" ? fxSelected() : new Set(), k = MV.is3d() ? 1 : MV.k();
   for (const a of S.units) {
     if (!a.c3_to || !a.c3_to.length || !a.hex || (S.myTeam != null && a.team !== S.myTeam)) continue;
     for (const [oi, kind, on] of a.c3_to) {
       const b = S.units.find((u) => u.id === oi); if (!b || !b.hex) continue;
       if (at(a.hex, 0)[0] < -9000 || at(b.hex, 0)[0] < -9000) continue;
-      const s = (sc(a.hex) + sc(b.hex)) / 2, [x1, y1] = at(a.hex, 0), [x2, y2] = at(b.hex, 0), dash = kind === "c3i" ? `${9 * s} ${5 * s}` : kind === "nova" ? `${2 * s} ${5 * s}` : "";
-      const g = el("g", { "pointer-events": "none", opacity: on ? "1" : ".3", "data-net": `${a.id}-${oi}` }, layer);
-      el("line", { x1, y1, x2, y2, stroke: "#000", "stroke-width": 5 * s, "stroke-opacity": ".5" }, g);
-      el("line", { x1, y1, x2, y2, stroke: teamColour(a), "stroke-width": 2.6 * s, "stroke-dasharray": dash }, g);
+      const [x1, y1] = at(a.hex, 0), [x2, y2] = at(b.hex, 0), len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len, nx = -uy, ny = ux;
+      // a still radio wave (Daniel, 2026-12-10: "keep the wave form, but have it be static", a third of full strength; brighter while either end is the unit looked at)
+      const wl = 26 * k, amp = 5.5 * k, n = Math.max(12, Math.floor(len / (3 * k))); let d = "";
+      for (let i = 0; i <= n; i++) {
+        const s = i / n * len, env = Math.min(1, Math.min(s, len - s) / (16 * k)), w = Math.sin(s / wl * Math.PI * 2) * amp * env * (0.75 + 0.25 * Math.sin(s * 0.05 / k));
+        d += (i ? "L" : "M") + (x1 + ux * s + nx * w).toFixed(1) + " " + (y1 + uy * s + ny * w).toFixed(1);
+      }
+      const hi = sel.has(a.id) || sel.has(oi), alpha = (O.fx ? fxO((hi ? 0.83 : 0.33) * (on ? 1 : 0.45)) : (on ? 1 : 0.3)), dash = kind === "c3i" ? `${9 * k} ${5 * k}` : kind === "nova" ? `${2 * k} ${5 * k}` : "";
+      const g = el("g", { "pointer-events": "none", "data-net": `${a.id}-${oi}` }, layer);
+      el("path", { d, fill: "none", stroke: "rgba(12,4,30,.9)", "stroke-width": 3.6 * k, "stroke-opacity": Math.min(1, alpha * 0.9), "stroke-linejoin": "round", "stroke-dasharray": dash }, g);
+      el("path", { d, fill: "none", stroke: teamColour(a), "stroke-width": 1.8 * k, "stroke-opacity": alpha, "stroke-linejoin": "round", "stroke-dasharray": dash }, g);
     }
   }
 }
