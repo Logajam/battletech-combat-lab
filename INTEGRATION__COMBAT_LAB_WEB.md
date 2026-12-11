@@ -12,7 +12,8 @@ battle's seed, winner, turns, damage and causes of death identical, in headless 
 ```
  page (lab.js, unchanged pages)        window.LAB_WASM.api(name, body)       <- the same names as the desktop's /api/<name>
    engine.js                            |
-     coordinator: one engine instance on the page; keeps the batch's statistics (the desktop's runs.rs, shared)
+     coordinator: one engine instance in its own worker (worker.js "call"; code review E10, 2026-12-11: it was on the
+                  page); keeps the batch's statistics (the desktop's runs.rs, shared); answers in the order asked
      workers x CPU cores: one engine instance each (worker.js); each plays battles `play(sim)` and sends the line back
    static files: combatlab.wasm, catalog.json, data.pack.gz, defaults.json, the pages
 ```

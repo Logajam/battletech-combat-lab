@@ -1,7 +1,9 @@
 // COMBAT LAB IN THE BROWSER, the page's end. lab.js asks every question of `window.LAB_WASM.api(name, body)` (the same
 // names and answers as the desktop Lab's server, engine/lab/src/main.rs); this file answers them without a server:
 //   - the unit and board lists and files are static files (catalog.json, data.pack.gz), loaded once;
-//   - the batch's statistics are kept by one instance of the engine module on this page (its `push` / `results`);
+//   - the batch's statistics are kept by one instance of the engine module, the coordinator (its `push` / `results`), in a
+//     worker of its own (code review E10, 2026-12-11: it used to run on the page itself, so adding up a big batch's lines
+//     could hold up the page);
 //   - the battles are played by workers, one instance of the module each: by default every core but a quarter of them
 //     (`autoThreads`), so the visitor's other programs keep room to run.
 // So the visitor's own computer does all the work; the host only serves files.
@@ -62,12 +64,33 @@
         loadPack(get),
       ]);
       const pack = indexPack(packBuf);
-      const coord = await makeEngine(module);
-      coord.call("files", { defaults });
+      const coord = await makeCoord(module);
+      await coord.call("files", { defaults });
       S = { module, catalog, defaults, pack, coord };
       return S;
     })();
     return loading;
+  }
+
+  // ------------------------------------------------------------ the coordinator
+  // One instance of the module in its own worker (worker.js "call") that keeps the batches' statistics and checks setups.
+  // call(name, request) -> a promise of the module's answer. The worker answers in the order the calls are sent, so a
+  // `push` is counted before a `progress` sent after it. If the module stops (a panic), the answer is {error} and the
+  // worker starts a fresh instance (the runs it kept are gone).
+  async function makeCoord(module) {
+    const w = new Worker("worker.js");
+    let n = 0;
+    const waiting = new Map();
+    w.onmessage = (e) => { const r = waiting.get(e.data.id); waiting.delete(e.data.id); if (r) r(e.data); };
+    const ask = (cmd, body) => new Promise((resolve) => { const id = ++n; waiting.set(id, resolve); w.postMessage({ id, cmd, ...body }); });
+    const ok = await ask("init", { module });
+    if (ok.error) throw new Error(ok.error);
+    return {
+      async call(name, request) {
+        const r = await ask("call", { name, request: request || {} });
+        return r.error ? { error: r.error } : r.answer;
+      },
+    };
   }
 
   // ------------------------------------------------------------ workers
@@ -148,10 +171,10 @@
   // seconds a batch would take, from a few test battles played side by side now
   async function estimate(setup) {
     const files = filesFor(setup);
-    S.coord.call("files", { files });
-    const check = S.coord.call("run", { setup });          // the setup's mistakes, in words (the run is not used)
+    await S.coord.call("files", { files });
+    const check = await S.coord.call("run", { setup });          // the setup's mistakes, in words (the run is not used)
     if (check.error) return check;
-    S.coord.call("cancel", { run: check.run });
+    await S.coord.call("cancel", { run: check.run });
     const total = Math.max(1, setup.battles || 20);
     const threads = autoThreads(setup.threads, setup.full_power);
     const pilots = Math.max(1, Math.min(threads, 4));
@@ -267,21 +290,21 @@
   };
 
   // the setup's mistakes, in words (the same check a batch's run makes), with the Human teams as bots
-  function playCheck(setup, resume) {
+  async function playCheck(setup, resume) {
     if (!humanTeams(setup).length && !resume) return { error: "No team is set to Human. Set one team's bot to Human, then press Play." };
     const plain = asBots(setup);
-    S.coord.call("files", { files: filesFor(plain) });
-    const r = S.coord.call("run", { setup: plain });
+    await S.coord.call("files", { files: filesFor(plain) });
+    const r = await S.coord.call("run", { setup: plain });
     if (r.error) return r;
-    S.coord.call("cancel", { run: r.run });
+    await S.coord.call("cancel", { run: r.run });
     return { ok: true };
   }
 
-  function playStart(setup, seedAsked, resume, sim) {
+  async function playStart(setup, seedAsked, resume, sim) {
     if (!window.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
       return { error: "Playing needs a browser that allows this site's service worker (it gives the page the shared memory the battle waits in). Reload the page once; if this stays, try another browser, or use the desktop Lab." };
     }
-    const bad = playCheck(setup, resume);
+    const bad = await playCheck(setup, resume);
     if (bad.error) return bad;
     const seed = (seedAsked || setup.seed || 0) || (Math.floor(Math.random() * 0xFFFFFFFF) + 1);
     const id = nextGame++;
@@ -295,7 +318,7 @@
   async function api(name, body) {
     await init();
     switch (name) {
-      case "info": return { ...S.catalog.info, ...S.coord.call("build", {}), cores, project: "", missing_data: false };
+      case "info": return { ...S.catalog.info, ...(await S.coord.call("build", {})), cores, project: "", missing_data: false };
       case "list_units": return { units: S.catalog.units };
       case "list_boards": return { boards: S.catalog.boards };
       case "board": { const text = S.pack.text(body.id); return text == null ? { error: "no board " + body.id } : { id: body.id, text }; }
@@ -303,8 +326,8 @@
       case "run": {
         if (noHuman(body.setup)) return noHuman(body.setup);
         const files = filesFor(body.setup);
-        S.coord.call("files", { files });
-        const r = S.coord.call("run", { setup: body.setup });
+        await S.coord.call("files", { files });
+        const r = await S.coord.call("run", { setup: body.setup });
         if (r.error) return r;
         setups.set(r.run, body.setup);
         runBatch(r.run, body.setup, files);     // plays on in the workers; the page polls `progress`
@@ -315,20 +338,20 @@
           job.cancelled = true;
           for (const w of job.players || []) { w.stop(); const i = players.indexOf(w); if (i >= 0) players.splice(i, 1); }
         }
-        return S.coord.call("cancel", body);
+        return await S.coord.call("cancel", body);
       }
-      case "progress": case "results": return S.coord.call(name, body);
-      case "save_run": return S.coord.call("save_run", body);
+      case "progress": case "results": return await S.coord.call(name, body);
+      case "save_run": return await S.coord.call("save_run", body);
       case "load_run": {
         const f = body.file;
-        if (f && f.setup) S.coord.call("files", { files: filesFor(f.setup) });
-        const r = S.coord.call("load_run", body);
+        if (f && f.setup) await S.coord.call("files", { files: filesFor(f.setup) });
+        const r = await S.coord.call("load_run", body);
         if (!r.error) setups.set(r.run, f.setup);
         return r;
       }
       case "history": return historyOf(body);
-      case "play_check": return playCheck(body.setup);
-      case "play_start": return playStart(body.setup, body.seed, body.resume, body.sim);
+      case "play_check": return await playCheck(body.setup);
+      case "play_start": return await playStart(body.setup, body.seed, body.resume, body.sim);
       // the page left the game (code review S5): its worker and shared memory are let go
       case "play_close": { const g = games.get(body.game); if (g) { g.worker.terminate(); games.delete(body.game); } return { ok: true }; }
       case "play_poll": case "play_answer": case "play_query": {
@@ -342,7 +365,7 @@
       // the unit sheet and editor: the file text comes from the data block, the engine's reading and the equipment list from the module
       case "unit_text": { const text = S.pack.text(body.id); return text == null ? { error: "no unit " + body.id } : { id: body.id, text }; }
       case "unit_eval": return (await getHistorian()).ask("eval", { defaults: S.defaults, text: body.text });
-      case "equipment_list": return equipmentList || (equipmentList = S.coord.call("equipment_list", {}));
+      case "equipment_list": return equipmentList || (equipmentList = await S.coord.call("equipment_list", {}));
       default: return { error: "unknown request '" + name + "'" };
     }
   }

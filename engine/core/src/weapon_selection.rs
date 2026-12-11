@@ -193,7 +193,11 @@ pub fn select_weapons_scaled(b: &mut Battle, attacker: UnitId, distance: i64, pr
         b.fire_ctl = Some(fc);
         return r;
     }
-    let weapons = get_weapons(&b.units[attacker]);
+    let mut planner = planner;
+    let weapons = match planner.as_deref_mut() {
+        Some(p) => p.weapons_of(b, attacker),
+        None => get_weapons(&b.units[attacker]),
+    };
     let (heat_budget, min_weapon_heat) = heat_limits(b.units[attacker].current_heat, min_heat, max_heat, dissipation, movement_heat, other_heat);
     let candidates = fire_candidates(b, attacker, distance, pre_tn, tn_adjust, unavailable, value_scale, &weapons, planner);
     let values: Vec<f64> = candidates.iter().map(|c| c.value).collect();

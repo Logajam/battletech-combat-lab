@@ -64,3 +64,10 @@ pub type HashMap<K, V> = std::collections::HashMap<K, V, FxBuild>;
 pub type HashSet<T> = std::collections::HashSet<T, FxBuild>;
 pub type IndexMap<K, V> = indexmap::IndexMap<K, V, FxBuild>;
 pub type IndexSet<T> = indexmap::IndexSet<T, FxBuild>;
+
+/// True when the BTSIM_CHECK_CACHES environment variable is set: the speed-up caches (E6, E8) then check every answer they
+/// keep against a fresh one and stop the program on a difference. For the identical-results check; off in normal runs.
+pub fn check_caches() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("BTSIM_CHECK_CACHES").is_some())
+}
