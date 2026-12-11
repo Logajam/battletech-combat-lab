@@ -6,10 +6,11 @@
 //     sight to; an attacker WITH line of sight may not fire indirectly at that target. A friendly 'Mech with line of sight
 //     to the target is the spotter. Modifiers, on top of the standard ones: +1 indirect fire; +1 if the spotter also
 //     attacks this phase (and +1 to the spotter's own attacks); terrain counted along the spotter's line, not the firer's;
-//     plus the spotter's attacker movement modifier. No aimed shots, no Artemis bonus; partial cover is ignored (unless
-//     it comes from a building or water - NOT BUILT: the engine has no building partial cover, and water partial cover
-//     is ignored too; a known gap, Change Record). Narc: Narc-equipped missiles may fire indirectly at a Narc-pod
-//     target with no spotter (NOT BUILT yet: listed in the Change Record). TAG: a 'Mech that TAGs a target spots it
+//     plus the spotter's attacker movement modifier. No aimed shots, no Artemis bonus; partial cover is ignored unless
+//     it comes from a building or water: a target standing in Depth 1 water keeps its +1 and its leg protection
+//     (`attack_resolution::indirect_cover`, code review 2026-12-11, A4); building cover is not built (no building partial cover). Narc: Narc-equipped missiles may fire indirectly at a Narc-pod
+//     target with no spotter, and leave out the spotter's modifiers (indirect +1 and the target hex's terrain stay; no direct Narc
+//     bonus): `attack_resolution::prepare_declaration`, `Battle::narc_indirect` (code review 2026-12-11, G-A2). TAG: a 'Mech that TAGs a target spots it
 //     and ignores the spotter-attacking modifier; it may not spot a different target that turn.
 //   p.203 COCKPIT COMMAND CONSOLE: the secondary MechWarrior can spot without incurring any of the Spotter Attacking
 //     modifiers (`console_spots_free`; added 2026-11-20 with Princess's spotting, N2).
@@ -96,7 +97,10 @@ pub fn sight(b: &Battle, from: UnitId, to: UnitId) -> Option<(bool, i64)> {
     let (a, t) = (hex_of(b, from)?, hex_of(b, to)?);
     let h = (crate::attack_resolution::los_height(&b.units[from]), crate::attack_resolution::los_height(&b.units[to]));
     let trace = crate::los::trace_los_path(a, t, &b.board, h.0, h.1).ok()?;
-    Some((trace.result.los, trace.result.modifier))
+    // the spotter's line modifiers leave partial cover out (p.70: indirect fire ignores partial cover; the target's water cover, which it
+    // keeps, is added by the attack itself: `attack_resolution::indirect_cover`; code review 2026-12-11, A4)
+    let cover = trace.steps.last().map_or(0, |s| s.partial_cover);
+    Some((trace.result.los, trace.result.modifier - cover))
 }
 
 /// May this unit spot at all this turn (p.62: not after declaring a charge or a death from above)?

@@ -23,6 +23,14 @@ export const TTL_MS = 15 * 60 * 1000;
 export const GAME_TTL_MS = 3 * 60 * 60 * 1000;   // a room that has been joined lives this long from its last use (a game is longer than a handshake)
 export const MAX_BYTES = 16 * 1024;
 
+// a random number in [0, 1) from the platform's secure generator (code review S11: the host's reconnect token must not be guessable);
+// Math.random only where there is none
+export function secureRandom() {
+  const c = globalThis.crypto;
+  if (!c || !c.getRandomValues) return Math.random();
+  return c.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+}
+
 export function newCode(rand) {
   let c = "";
   for (let i = 0; i < 5; i++) c += ALPHABET[Math.floor(rand() * ALPHABET.length)];
@@ -68,6 +76,9 @@ export async function route(request, roomFor, rand) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const path = new URL(request.url).pathname.replace(/\/+$/, "");
   const body = async () => {
+    // a body that says it is too big is refused before it is read (code review S11); the read text is checked as well
+    const said = Number(request.headers.get("content-length"));
+    if (Number.isFinite(said) && said > MAX_BYTES) return null;
     const text = await request.text();
     if (text.length > MAX_BYTES) return null;
     try { return JSON.parse(text); } catch (e) { return null; }
@@ -76,8 +87,8 @@ export async function route(request, roomFor, rand) {
     const b = await body();
     if (!b || typeof b.offer !== "string" || !b.offer) return json({ error: "no offer" }, 400);
     for (let i = 0; i < 30; i++) {
-      const code = newCode(rand || Math.random);
-      const token = newCode(rand || Math.random) + newCode(rand || Math.random) + newCode(rand || Math.random);   // the host's secret for reconnecting
+      const code = newCode(rand || secureRandom);
+      const token = newCode(rand || secureRandom) + newCode(rand || secureRandom) + newCode(rand || secureRandom);   // the host's secret for reconnecting
       if (await roomFor(code).create({ offer: b.offer, token })) return json({ code, token });
     }
     return json({ error: "no free room code, try again" }, 503);

@@ -311,3 +311,39 @@ pub fn shield_bash(mech: &Mech, arm: &str) -> i64 {
     mech_shields(mech).iter().filter(|(a, _, _)| a == arm).map(|(_, _, size)| shield_bash_for(size)).sum()
 }
 
+
+/// A working retractable blade in this arm (no slot of it hit), the first in the arm's slot list.
+pub fn blade_in_arm(m: &Mech, arm: &str) -> Option<ItemId> {
+    let dead: BTreeSet<ItemId> = m.destroyed_slot_info.values().filter_map(|i| i.instance_id).collect();
+    m.crits.get(arm)?.iter().find_map(|s| match s {
+        Slot::Item(i) if !dead.contains(i) && m.items[*i].name.replace([' ', '-'], "").to_uppercase().contains("RETRACTABLEBLADE") => Some(*i),
+        _ => None,
+    })
+}
+
+/// RETRACTABLE BLADE with a punch (Core p.195; code review G-B2): when a punch from an arm with a blade hits, the blade is extended and
+/// retracted: one critical hit check in the location struck (on top of the usual one when structure was damaged, so two in all), then
+/// 1D6: on a 1 the blade is destroyed (its topmost slot is marked off). The controller may choose not to; every unit here always does.
+pub fn blade_punch(b: &mut Battle, attacker: UnitId, arm: &str, target: UnitId, loc: &str) {
+    let Some(blade) = blade_in_arm(&b.units[attacker], arm) else { return };
+    if b.is_destroyed(target) {
+        return;
+    }
+    let t = &b.units[target];
+    let armor_type = *t.armor_type.get(loc).unwrap_or(&crate::mech_state::ArmorType::Standard);
+    let present = t.locations[loc].armor > Num::I(0);
+    let modifier = crate::armor_rules::crit_roll_modifier(t.structure_type, Some(armor_type), present);
+    let gone = t.locations[loc].destroyed;
+    b.log(format!("      The retractable blade is extended in the punch: a critical hit check in {} (p.195).", loc));
+    crate::damage_resolution::check_critical(b, target, loc, gone, modifier);
+    let roll = b.pick_number(6);
+    if roll != 1 {
+        b.log(format!("      Blade check: rolled {} - the blade holds.", roll));
+        return;
+    }
+    b.log(format!("      Blade check: rolled 1 - the retractable blade in the {} is destroyed (p.195).", arm));
+    if let Some(i) = b.units[attacker].crits[arm].iter().position(|s| matches!(s, Slot::Item(x) if *x == blade)) {
+        let slot = b.units[attacker].crits[arm][i].clone();
+        resolve_slot_hit(b, attacker, arm, i, &slot, 1, 1);
+    }
+}

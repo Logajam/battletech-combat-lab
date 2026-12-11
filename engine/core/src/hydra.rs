@@ -174,7 +174,7 @@ const MAX_STEPS: usize = 60;
 /// first); what is left over after a kill carries on to the next.
 fn pour(fire: f64, targets: &[(f64, f64)], hits: &mut [f64]) {
     let mut order: Vec<usize> = (0..targets.len()).filter(|i| targets[*i].0 > 0.0).collect();
-    order.sort_by(|x, y| (targets[*y].1 / targets[*y].0).partial_cmp(&(targets[*x].1 / targets[*x].0)).unwrap().then(x.cmp(y)));
+    order.sort_by(|x, y| crate::fcmp::fcmp(targets[*y].1 / targets[*y].0, targets[*x].1 / targets[*x].0).then(x.cmp(y)));
     let mut left = fire;
     for i in order {
         if left <= 0.0 {
@@ -831,8 +831,8 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
         }
         ranked.push((rate(g, c, risks[i]), i));
     }
-    ranked.sort_by(|x, y| y.0.partial_cmp(&x.0).unwrap().then(x.1.cmp(&y.1)));
-    scored.sort_by(|x, y| y.0.partial_cmp(&x.0).unwrap().then(x.1.cmp(&y.1)));
+    ranked.sort_by(|x, y| crate::fcmp::fcmp(y.0, x.0).then(x.1.cmp(&y.1)));
+    scored.sort_by(|x, y| crate::fcmp::fcmp(y.0, x.0).then(x.1.cmp(&y.1)));
 
     // THE REPLY: an enemy that has not moved will answer this move. For the best few spots (one per hex), the unmoved
     // enemy that weighs most on them (the rival) is given its best answer, and the spots are scored again against it.
@@ -886,7 +886,7 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
             let (_, p_e, _, table) = tables.iter().find(|t| t.0 == e).unwrap();
             short.iter().map(|i| p_e * table[*i].0 + my_price * table[*i].1).sum()
         };
-        let rival = unmoved.iter().copied().max_by(|x, y| weight_of(*x).partial_cmp(&weight_of(*y)).unwrap().then(y.cmp(x))).unwrap();
+        let rival = unmoved.iter().copied().max_by(|x, y| crate::fcmp::fcmp(weight_of(*x), weight_of(*y)).then(y.cmp(x))).unwrap();
         let p_r = price.get(&rival).copied().unwrap_or(1.0);
         let mut them = Side::new(b, rival, true);
         let rival_exp = soft(them.exposure);
@@ -982,7 +982,7 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
         .copied()
         .max_by(|x, y| {
             let key = |e: UnitId| price.get(&e).copied().unwrap_or(1.0) / (1.0 + m_xy.map_or(0, |m| hex_distance(m, xy(b, e).unwrap())) as f64);
-            key(*x).partial_cmp(&key(*y)).unwrap().then(y.cmp(x))
+            crate::fcmp::fcmp(key(*x), key(*y)).then(y.cmp(x))
         })
         .unwrap();
     let goal_xy = xy(b, goal).unwrap();

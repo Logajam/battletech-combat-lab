@@ -16,7 +16,7 @@ fn board(name: &str) -> Board {
     let text = fs::read_to_string(root().join("_boards").join(name)).unwrap();
     let mut out = String::new();
     let mut b = parse_board_file(&format!("engine/fixtures/_boards/{}", name), &text, &mut out).unwrap();
-    prepare_board(&mut b, true).unwrap();
+    prepare_board(&mut b, true, true).unwrap();
     b
 }
 

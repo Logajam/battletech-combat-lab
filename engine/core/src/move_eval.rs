@@ -58,7 +58,8 @@ struct WetCase {
     bonus: i64,
 }
 
-type Memo = HashMap<(Vec<ItemId>, i64, &'static str, i64, i64, i64, i64, &'static str, C3), f64>;
+/// keyed by the number of the unavailable-weapons list (`FireSide::lists`), not the list itself (code review E4)
+type Memo = HashMap<(u32, i64, &'static str, i64, i64, i64, i64, &'static str, C3), f64>;
 
 /// C3 (p.198; c3.rs): the closest network partner's distance to the target and whether its link is degraded; None = no
 /// network help (always None unless the evaluator was made `with_c3`).
@@ -78,7 +79,30 @@ struct FireSide {
     planners: HashMap<(i64, &'static str, C3), (Rc<Adjuster>, Planner<'static>)>,
     scales: HashMap<&'static str, HashMap<ItemId, f64>>,
     memo: Memo,
-    unavail: HashMap<(ArcKey, Vec<ItemId>, Wet), Vec<ItemId>>,
+    /// (arc key, held weapons, water case) -> the number of its unavailable-weapons list. Found by a hash of the three, with no
+    /// copies made, then checked in full (code review E4: the key, the held list and the answer were copied on every call)
+    unavail: HashMap<u64, Vec<(ArcKey, Vec<ItemId>, Wet, u32)>>,
+    /// the unavailable-weapons lists by content -> number, and by number (sorted)
+    list_ids: HashMap<Vec<ItemId>, u32>,
+    lists: Vec<Vec<ItemId>>,
+}
+
+/// A hash of (arc key, held weapons, water case) that does not depend on the order of the held set (`FireSide::unavail`).
+fn unavail_hash(key: &ArcKey, held: &HashSet<ItemId>, wet: Wet) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    key.hash(&mut h);
+    wet.hash(&mut h);
+    let mut items: u64 = held.len() as u64;
+    for &i in held {
+        // splitmix64 of each id, summed: the same for any order
+        let mut z = (i as u64).wrapping_add(0x9E37_79B9_7F4A_7C15);
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        items = items.wrapping_add(z ^ (z >> 31));
+    }
+    items.hash(&mut h);
+    h.finish()
 }
 
 impl FireSide {
@@ -88,18 +112,17 @@ impl FireSide {
         let torpedoes: HashSet<ItemId> = usable.iter().copied().filter(|w| crate::weapon_rules::is_torpedo(&b.units[who], *w)).collect();
         let dissipation = compute_heat_dissipation(&b.units[who]);
         let other = crate::heat::other_heat(b, who);
-        FireSide { who, target, base_adjust: adjust, blocked, scale_on, usable, torpedoes, dissipation, other, planners: HashMap::default(), scales: HashMap::default(), memo: HashMap::default(), unavail: HashMap::default() }
+        FireSide { who, target, base_adjust: adjust, blocked, scale_on, usable, torpedoes, dissipation, other, planners: HashMap::default(), scales: HashMap::default(), memo: HashMap::default(), unavail: HashMap::default(), list_ids: HashMap::default(), lists: Vec::new() }
     }
 
     /// scorer(key, held, ams_k, wet)(distance, pre_tn, move_heat, side) -> expected damage (worth) of the weapons the
     /// heat-limited choice would fire.
     #[allow(clippy::too_many_arguments)]
     fn score(&mut self, b: &mut Battle, cases: &[WetCase], key: &ArcKey, held: &HashSet<ItemId>, ams_k: i64, wet: Wet, distance: i64, pre_tn: i64, move_heat: i64, side: &'static str, c3: C3) -> f64 {
-        let mut held_sorted: Vec<ItemId> = held.iter().copied().collect();
-        held_sorted.sort();
-        let uk = (key.clone(), held_sorted, wet);
-        let unavailable: Vec<ItemId> = match self.unavail.get(&uk) {
-            Some(u) => u.clone(),
+        let uh = unavail_hash(key, held, wet);
+        let found = self.unavail.get(&uh).and_then(|bucket| bucket.iter().find(|(k, h, w, _)| *w == wet && k == key && h.len() == held.len() && h.iter().all(|i| held.contains(i))).map(|e| e.3));
+        let list_id: u32 = match found {
+            Some(id) => id,
             None => {
                 let mut set: HashSet<ItemId> = self.blocked.clone();
                 set.extend(ar::arc_unavailable(&b.units[self.who], key));
@@ -110,15 +133,22 @@ impl FireSide {
                 }
                 let mut v: Vec<ItemId> = set.into_iter().collect();
                 v.sort();
-                self.unavail.insert(uk, v.clone());
-                v
+                let next = self.lists.len() as u32;
+                let id = *self.list_ids.entry(v.clone()).or_insert(next);
+                if id == next {
+                    self.lists.push(v);
+                }
+                let mut held_sorted: Vec<ItemId> = held.iter().copied().collect();
+                held_sorted.sort();
+                self.unavail.entry(uh).or_default().push((key.clone(), held_sorted, wet, id));
+                id
             }
         };
         let (w_state, bonus) = match wet {
             Wet::Case(i) => (cases[i].state, cases[i].bonus),
             _ => (water::GROUND, 0),
         };
-        let mk = (unavailable.clone(), ams_k, w_state, bonus, distance, pre_tn, move_heat, side, c3);
+        let mk = (list_id, ams_k, w_state, bonus, distance, pre_tn, move_heat, side, c3);
         if let Some(v) = self.memo.get(&mk) {
             return *v;
         }
@@ -142,7 +172,7 @@ impl FireSide {
         let scale = if self.scale_on { self.scales.get(side) } else { None };
         let (adj, planner) = self.planners.get_mut(&pk).unwrap();
         let adj: Rc<Adjuster> = adj.clone();
-        let unavail_set: HashSet<ItemId> = unavailable.iter().copied().collect();
+        let unavail_set: HashSet<ItemId> = self.lists[list_id as usize].iter().copied().collect();
         let (min_heat, max_heat) = (b.units[self.who].min_heat, b.units[self.who].max_heat);
         let got = crate::weapon_selection::select_weapons_scaled(b, self.who, distance, pre_tn, min_heat, max_heat, self.dissipation + bonus, move_heat, self.other, Some(&*adj), &unavail_set, scale, Some(planner), Some(side)).1;
         self.memo.insert(mk, got);
@@ -280,10 +310,21 @@ pub struct MoveEvaluator {
 #[derive(Default)]
 struct Classes {
     by_keys: HashMap<Vec<ArcKey>, (usize, Rc<Vec<ArcKey>>)>,
+    /// the answer by its input (code review E3): one evaluator side always passes the same actions and legs, so (target arcs,
+    /// facing) settles the keys; a repeat costs a lookup, not a fresh list of ArcKeys (each with a set of leg names) and its copy
+    by_input: HashMap<([i64; 6], i64), (usize, Rc<Vec<ArcKey>>)>,
 }
 
 impl Classes {
     fn of(&mut self, actions: &[ArcAction], legs: &[(String, i64)], target_arcs: &[i64; 6], facing: i64) -> (usize, Rc<Vec<ArcKey>>) {
+        if let Some((n, keys)) = self.by_input.get(&(*target_arcs, facing)) {
+            return (*n, keys.clone());
+        }
+        let got = self.classify(actions, legs, target_arcs, facing);
+        self.by_input.insert((*target_arcs, facing), (got.0, got.1.clone()));
+        got
+    }
+    fn classify(&mut self, actions: &[ArcAction], legs: &[(String, i64)], target_arcs: &[i64; 6], facing: i64) -> (usize, Rc<Vec<ArcKey>>) {
         let keys: Vec<ArcKey> = arcs::arc_keys(target_arcs, facing, actions, legs).into_iter().map(|(k, _)| k).collect();
         let n = self.by_keys.len();
         let e = self.by_keys.entry(keys.clone()).or_insert_with(|| (n, Rc::new(keys)));
@@ -443,6 +484,8 @@ impl MoveEvaluator {
         let mover_legs = self.mover_arcs.1.clone();
         let defender_actions = self.defender_arcs.0.clone();
         let defender_legs = self.defender_arcs.1.clone();
+        // the same for every candidate: looked up once (code review E5)
+        let cover_legs = (!b.cfg.has("MOVEMENT_COVER_LEGS") || b.cfg.b("MOVEMENT_COVER_LEGS")) && !b.units[mover].is_princess_family();
         for o in prepared {
             if !per_hex.contains_key(&o.label) {
                 let row = self.hex_row(b, o, def_hex, def_hex_label, def_facing, dealt_base, received_base, prone_def, defender_ams_on, no_return_fire, m_height, d_height, &defender_actions, &defender_legs);
@@ -504,7 +547,6 @@ impl MoveEvaluator {
             // PARTIAL COVER (Core p.66; N8, rules review G9): a leg hit on a target behind partial cover strikes the cover,
             // so only the hits that land elsewhere count (the cover's +1 to hit is already in the line's modifier)
             // Princess / CASPAR reuse this evaluator for their estimates, and MegaMek's Princess does not discount cover: theirs stay
-            let cover_legs = (!b.cfg.has("MOVEMENT_COVER_LEGS") || b.cfg.b("MOVEMENT_COVER_LEGS")) && !b.units[mover].is_princess_family();
             if cover_legs && h.atk_to_def.cover && dealt > 0.0 {
                 dealt *= 1.0 - crate::hit_location::leg_share(&b.units[defender], side_on_def);
             }

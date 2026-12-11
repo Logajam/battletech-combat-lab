@@ -1,7 +1,7 @@
 # scenario cov_hvac
-# seed 1: winner Blue, 17 turns
-#   Red: 80.0 of 322.0 armor + structure left, team destroyed True, units 1, 9 hits of 27 attacks, 70.0 damage dealt
-#   Blue: 386.0 of 456.0 armor + structure left, team destroyed False, units 1, 24 hits of 62 attacks, 172.0 damage dealt
+# seed 1: winner Blue, 34 turns
+#   Red: 100.0 of 322.0 armor + structure left, team destroyed True, units 1, 7 hits of 55 attacks, 57.0 damage dealt
+#   Blue: 399.0 of 456.0 armor + structure left, team destroyed False, units 1, 19 hits of 99 attacks, 172.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -447,329 +447,650 @@ Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and stru
     1/1 Criticals: Foot Actuator hit.
       Current crit slots in Right Leg: ['Hip', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', 'Heat Sink', 'Jump Jet', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 3.
-PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 1). Rolled 4.
-  Failed - falls.
-FALL (failed Attack Phase PSR): Victor VTR-Cr takes 8 falling damage (1D6 6: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (24 -> 19 remaining).
-  Fall cluster (3 dmg): rolled 6 -> Right Torso
-3 damage (IMPACT) incoming to Right Torso (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (15 -> 12/17 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Right Torso:
-    1: IS Ammo HVAC/10 (slot 1)
-    2: IS Ammo HVAC/10 (slot 2)
-    Slot roll: 2 on 1D2 (one die over the 2 slots that can take the hit; p.94).
-    1/1 Criticals: IS Ammo HVAC/10 slot hit.
-      Current crit slots in Right Torso: ['IS Ammo HVAC/10', 'DESTROYED', 'ISCASE', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', '-Empty-']
-    IS Ammo HVAC/10 destroyed at Right Torso - EXPLOSION (70 dmg)! Pilot takes 1 hit (1/6).
-    Explosion reaches Right Torso. CASE present - at most 10 structure damage.
-    10 structure damage taken (2/17 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-    1/2 Criticals: IS Ammo HVAC/10 slot hit.
-      Current crit slots in Right Torso: ['DESTROYED', 'DESTROYED', 'ISCASE', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', '-Empty-']
-    2/2 Criticals: Right Torso critical slots exhausted during this round - discarded (no transfer).
-    CASE vents the excess: Right Torso loses 10 rear armor (0 left).
-    CASE contains the explosion. No further transfer.
-  Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (2/6).
-Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 8.
-  Pilot stays conscious.
   [Heat] Red: 0 + movement 3 + weapons 16 + engine 0 - sinks 14 -> 5
   [Heat] Red: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
   [Heat] Blue: 12 + movement 1 + weapons 17 + engine 0 - sinks 32 -> 0
   [End] The smoke at 0711 clears.
-  -- end of turn 11: Red @ 0503 SW: HP 174, pilot hits 2, engine 0, gyro 0, heat 5 [PRONE]
+  -- end of turn 11: Red @ 0503 SW: HP 202, pilot hits 0, engine 0, gyro 0, heat 5
   -- end of turn 11: Blue @ 0809 SW: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
 
 === TURN 12 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 4).
-  [Movement select] Blue: score 1959.767 = dealt 13.33 x0.87 + (HP 550.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 4.39 x my future 15.54 [two-ply, 84 of 170 spots (grid search) x 1 replies (short list); modeled reply Red -> 0503 SW Run]
-  [Movement] Blue: 0809 SW -> 0809 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
-Stand attempt 1: needs 5 (G piloting skill 5 + O leg actuators destroyed earlier 1 + O standing up -1). Rolled 9.
-  Success - Victor VTR-Cr is standing (remaining running MP 1).
-  [Movement select] Red: score 126.353 = dealt 1.53 x1.02 + (HP 276.0 - received 13.33 x0.87 - PSR 0.00) / enemy future 15.54 x my future 7.34 [enemy held at 0809; 7 spots with LOS]
-  [Movement] Red: 0503 SW -> 0503 SW, Run (0 MP, 0 hexes, 2 heat; budget walk 2 / run 3 / jump 4; stood up with 1 MP left)
-  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 8, base TN 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 27 of budget 62 = max 30 + sink 32 - current 0 - movement 0 - other 0; expected dmg 11.39)
-    Hyper Velocity Auto Cannon/10: needs 9 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 10 -> HIT [IS Ammo HVAC/10: 6 shots left]
-      Heavy smoke fills 0810 (from Blue's HVAC fire; until the End Phase of turn 13).
-    ISSNPPC: needs 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2), rolled 4 -> miss
-    Light PPC: needs 9 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
-    Light PPC: needs 9 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 11 -> HIT
+  Initiative: Red lost the roll, moves first (rolled Red 4, Blue 11).
+  [Movement select] Red: score 185.409 = dealt 10.96 x1.00 + (HP 317.0 - received 13.77 x0.95 - PSR 0.00) / enemy future 12.78 x my future 7.34 [two-ply, 93 of 330 spots (grid search) x 170 replies (short list); modeled reply Blue -> 0809 N Stand Still]
+  [Movement] Red: 0503 SW -> 0503 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 2 / run 3 / jump 4)
+  [Movement select] Blue: score 959.130 = dealt 8.93 x0.95 + (HP 550.0 - received 4.32 x1.00 - PSR 0.00) / enemy future 7.34 x my future 12.78 [enemy held at 0503; 58 spots with LOS]
+  [Movement] Blue: 0809 SW -> 0810 N, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 8, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser'] (weapon heat 9 of budget 37 = max 30 + sink 14 - current 5 - movement 2 - other 0; expected dmg 1.50)
-  [Ranged] Red fires in order: ['Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
-    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R long range 4), rolled 11 -> HIT
-    Medium Laser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R long range 4), rolled 7 -> miss
-    ISStreakSRM4: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R long range 4), rolled 11 -> HIT
-      [IS Streak SRM 4 Ammo: 20 shots left]
-  [Resolve] Blue -> Red: Hyper Velocity Auto Cannon/10
-    Hyper Velocity Auto Cannon/10 hit for 10:
-      Hit location roll 11 (left table): Right Leg.
-10 damage (BALLISTIC) incoming to Right Leg (armor).
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 10 damage applied to structure [STANDARD] (12 -> 2/17 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-  [Resolve] Blue -> Red: Light PPC
-    Light PPC hit for 5:
-      Hit location roll 4 (left table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (13 -> 11/13 remaining).
-  Check for possible critical. Roll a 4.
-    No critical hit.
-  [Resolve] Red -> Blue: Medium Laser
-    Medium Laser hit for 5:
-      Hit location roll 10 (right table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (27 -> 22 remaining).
-  [Resolve] Red -> Blue: ISStreakSRM4
-    ISStreakSRM4 hit: Streak - all 4 missiles hit (8 dmg).
-      Group 1/4: Hit location roll 5 (right table): Right Arm.
-2 damage (MISSILE) incoming to Right Arm (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (30 -> 28 remaining).
-      Group 2/4: Hit location roll 6 (right table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (25 -> 23 remaining).
-      Group 3/4: Hit location roll 7 (right table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (28 -> 26 remaining).
-      Group 4/4: Hit location roll 7 (right table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (26 -> 24 remaining).
-  [Heat] Red: 5 + movement 2 + weapons 9 + engine 0 - sinks 14 -> 2
-  [Heat] Blue: 0 + movement 0 + weapons 27 + engine 0 - sinks 32 -> 0
-  [End] The smoke at 0502 clears.
-  -- end of turn 12: Red @ 0503 SW: HP 159, pilot hits 2, engine 0, gyro 0, heat 2
-  -- end of turn 12: Blue @ 0809 SW: HP 386, pilot hits 1, engine 0, gyro 0, heat 0
+  [Ranged] Red -> Blue: range 9, base TN 7 (G gunnery skill 4 + O woods on the line 1 + O smoke in the target's hex 2); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser', 'Hyper Velocity Auto Cannon/10'] (weapon heat 16 of budget 39 = max 30 + sink 14 - current 5 - movement 0 - other 0; expected dmg 4.28)
+  [Ranged] Red fires in order: ['Hyper Velocity Auto Cannon/10', 'Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
+    Hyper Velocity Auto Cannon/10: needs 9 (G gunnery skill 4 + O woods on the line 1 + O smoke in the target's hex 2 + R medium range 2), rolled 4 -> miss [IS Ammo HVAC/10: 6 shots left]
+      Heavy smoke fills 0502 (from Red's HVAC fire; until the End Phase of turn 13).
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 1 + O smoke in the target's hex 2 + R long range 4), rolled 6 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 1 + O smoke in the target's hex 2 + R long range 4), rolled 10 -> miss
+    ISStreakSRM4: needs 11 (G gunnery skill 4 + O woods on the line 1 + O smoke in the target's hex 2 + R long range 4), rolled 10 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Ranged] Blue -> Red: range 9, base TN 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 27 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 7.50)
+    Hyper Velocity Auto Cannon/10: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 4 -> miss [IS Ammo HVAC/10: 6 shots left]
+      Heavy smoke fills 0811 (from Blue's HVAC fire; until the End Phase of turn 13).
+    ISSNPPC: needs 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2), rolled 8 -> HIT
+    Light PPC: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 9 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 4 -> miss
+  [Resolve] Blue -> Red: ISSNPPC
+    ISSNPPC hit for 10:
+      Hit location roll 9 (left table): Right Torso.
+10 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 10 damage applied to structure [STANDARD] (15 -> 5/17 remaining).
+  Check for possible critical. Roll a 10.
+    2 critical hit(s).
+  Critical hit pool at Right Torso:
+    1: IS Ammo HVAC/10 (slot 1)
+    2: IS Ammo HVAC/10 (slot 2)
+    Slot roll: 1 on 1D2 (one die over the 2 slots that can take the hit; p.94).
+    1/2 Criticals: IS Ammo HVAC/10 slot hit.
+      Current crit slots in Right Torso: ['DESTROYED', 'IS Ammo HVAC/10', 'ISCASE', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', '-Empty-']
+    2/2 Criticals: IS Ammo HVAC/10 slot hit.
+      Current crit slots in Right Torso: ['DESTROYED', 'DESTROYED', 'ISCASE', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', '-Empty-']
+    IS Ammo HVAC/10 destroyed at Right Torso - EXPLOSION (60 dmg)! Pilot takes 1 hit (1/6).
+    Explosion reaches Right Torso. CASE present - at most 10 structure damage.
+    5 structure damage taken (0/17 remaining).
+  Right Torso destroyed with no live explosive components - no critical roll.
+    Right Torso DESTROYED! (explosion)
+  All critical slots in Right Torso marked DESTROYED.
+  Right Arm also destroyed (side torso rule).
+  All critical slots in Right Arm marked DESTROYED.
+    CASE contains the explosion. No further transfer.
+Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
+  Pilot stays conscious.
+  [Heat] Red: 5 + movement 0 + weapons 13 + engine 0 - sinks 14 -> 4
+  [Heat] Blue: 0 + movement 1 + weapons 27 + engine 0 - sinks 32 -> 0
+  [End] Red is now CRIPPLED (BattleMech Manual definition).
+  [End] The smoke at 0810 clears.
+  -- end of turn 12: Red @ 0503 SW: HP 174, pilot hits 1, engine 0, gyro 0, heat 4
+  -- end of turn 12: Blue @ 0810 N: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
 
 === TURN 13 ===
-  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 8; tie re-rolled Red 6, Blue 7).
-  [Movement select] Red: score 115.892 = dealt 5.09 x1.00 + (HP 249.0 - received 13.60 x0.78 - PSR 0.00) / enemy future 16.60 x my future 7.71 [two-ply, 135 of 413 spots (grid search) x 170 replies (short list); modeled reply Blue -> 0809 N Stand Still]
-  [Movement] Red: 0503 SW -> 0503 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 4)
-  [Movement select] Blue: score 1160.223 = dealt 6.00 x0.78 + (HP 537.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 7.71 x my future 16.60 [enemy held at 0503; 36 spots with LOS]
-  [Movement] Blue: 0809 SW -> 1010 NW, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
-  [Ranged] Red -> Blue: range 10, base TN 5 (G gunnery skill 4 + O woods on the line 1); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 2 - movement 0 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 10, base TN 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 27 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 4.67)
-    Hyper Velocity Auto Cannon/10: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss [IS Ammo HVAC/10: 5 shots left]
-      Heavy smoke fills 1111 (from Blue's HVAC fire; until the End Phase of turn 14).
-    ISSNPPC: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 11 -> HIT
-    Light PPC: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 3 -> miss
-    Light PPC: needs 10 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 9 -> miss
+  Initiative: Red lost the roll, moves first (rolled Red 9, Blue 10).
+  [Movement select] Red: score 86.110 = dealt 0.00 x1.00 + (HP 248.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 16.72 x my future 5.80 [two-ply, 174 of 413 spots (grid search) x 168 replies (short list); modeled reply: none with LOS]
+  [Movement] Red: 0503 SW -> 0401 NE, Run (5 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 4)
+  [Movement select] Blue: no spot deals damage - closing fallback
+  [Movement] Blue: 0810 N -> 0509 NW, Run (4 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red: no LOS to Blue - holds fire.
+  [Ranged] Blue: no LOS to Red - holds fire.
+  [Heat] Red: 4 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 32 -> 0
+  [End] The smoke at 0502 clears.
+  [End] The smoke at 0811 clears.
+  -- end of turn 13: Red @ 0401 NE: HP 174, pilot hits 1, engine 0, gyro 0, heat 0
+  -- end of turn 13: Blue @ 0509 NW: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 14 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 11).
+  [Movement select] Red: score 86.110 = dealt 0.00 x1.00 + (HP 248.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 15.67 x my future 5.44 [two-ply, 160 of 298 spots (grid search) x 131 replies (short list); modeled reply: none with LOS]
+  [Movement] Red: 0401 NE -> 0502 S, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 4)
+  [Movement select] Blue: no spot deals damage - closing fallback
+  [Movement] Blue: 0509 NW -> 0308 NW, Run (5 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red: no LOS to Blue - holds fire.
+  [Ranged] Blue: no LOS to Red - holds fire.
+  [Ranged] Blue picks up a tree club in 0308 instead of firing (p.79).
+  [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 32 -> 0
+  -- end of turn 14: Red @ 0502 S: HP 174, pilot hits 1, engine 0, gyro 0, heat 0
+  -- end of turn 14: Blue @ 0308 NW: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 15 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 6).
+  [Movement select] Blue: score 1594.257 = dealt 14.71 x1.00 + (HP 550.0 - received 1.53 x1.02 - PSR 0.00) / enemy future 5.12 x my future 14.75 [two-ply, 62 of 111 spots (grid search) x 356 replies (short list); modeled reply Red -> 0503 S Walk]
+  [Movement] Blue: 0308 NW -> 0308 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Red: score 81.181 = dealt 0.00 x1.02 + (HP 248.0 - received 12.86 x1.00 - PSR 1.33) / enemy future 14.75 x my future 5.12 [enemy held at 0308; 53 spots with LOS]
+  [Movement] Red: 0502 S -> 0803 SW, Jump (4 MP, 3 hexes, 3 heat; budget walk 3 / run 5 / jump 4)
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 5 (G piloting skill 5). Rolled 4.
+  Failed - falls.
+FALL (failed Movement Phase PSR (jump)): Victor VTR-Cr takes 8 falling damage (1D6 5: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 9 -> Left Leg
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (20 -> 15 remaining).
+  Fall cluster (3 dmg): rolled 6 -> Right Torso
+3 damage (IMPACT) incoming to Right Torso (armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (24 -> 21 remaining).
+  Seatbelt check: needs 5. Rolled 2. FAILED - pilot takes 1 hit (2/6).
+Movement Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 12.
+  Pilot stays conscious.
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 7, base TN 8 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O target is prone 1); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 27 of budget 62 = max 30 + sink 32 - current 0 - movement 0 - other 0; expected dmg 7.50)
+    Hyper Velocity Auto Cannon/10: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O target is prone 1 + R medium range 2), rolled 3 -> miss [IS Ammo HVAC/10: 5 shots left]
+      Heavy smoke fills 0208 (from Blue's HVAC fire; until the End Phase of turn 16).
+    ISSNPPC: needs 8 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O target is prone 1), rolled 12 -> HIT
+    Light PPC: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O target is prone 1 + R medium range 2), rolled 5 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + O target is prone 1 + R medium range 2), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 7, base TN 12 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 2 + O firing while prone 2); firing nothing (weapon heat 0 of budget 41 = max 30 + sink 14 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Resolve] Blue -> Red: ISSNPPC
-    ISSNPPC hit for 8:
-      Hit location roll 11 (left table): Right Leg.
-8 damage (ENERGY) incoming to Right Leg (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/17 remaining).
-  Right Leg destroyed with no live explosive components - no critical roll.
-  Right Leg DESTROYED!
+    ISSNPPC hit for 10:
+      Hit location roll 8 (front table): Left Torso.
+10 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 7 damage applied to structure [STANDARD] (17 -> 10/17 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: ISStreakSRM4 (slot 1)
+    2: IS Streak SRM 4 Ammo (slot 2)
+    3: ISC3BoostedSystemSlaveUnit (slot 3)
+    4: ISC3BoostedSystemSlaveUnit (slot 4)
+    Slot roll: 3 on 1D4 (one die over the 4 slots that can take the hit; p.94).
+    1/1 Criticals: ISC3BoostedSystemSlaveUnit slot hit.
+      Current crit slots in Left Torso: ['ISStreakSRM4', 'IS Streak SRM 4 Ammo', 'DESTROYED', 'ISC3BoostedSystemSlaveUnit', 'ISCASE', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', '-Empty-']
+  [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 27 + engine 0 - sinks 32 -> 0
+  -- end of turn 15: Red @ 0803 SW: HP 156, pilot hits 2, engine 0, gyro 0, heat 0 [PRONE]
+  -- end of turn 15: Blue @ 0308 NW: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 16 ===
+  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 9).
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 11.
+  Success - Victor VTR-Cr is standing (remaining running MP 3).
+  [Movement select] Red: score 70.692 = dealt 0.00 x1.00 + (HP 223.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 15.26 x my future 4.84 [two-ply, 42 of 68 spots (grid search) x 111 replies (short list); modeled reply: none with LOS]
+  [Movement] Red: 0803 SW -> 0602 SW, Run (3 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 4; stood up with 3 MP left)
+  [Movement select] Blue: no spot deals damage - closing fallback
+  [Movement] Blue: 0308 NW -> 0509 NW, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Ranged] Red: no LOS to Blue - holds fire.
+  [Ranged] Blue: no LOS to Red - holds fire.
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 0 + engine 0 - sinks 32 -> 0
+  [End] The smoke at 0208 clears.
+  -- end of turn 16: Red @ 0602 SW: HP 156, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 16: Blue @ 0509 NW: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 17 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 7).
+  [Movement select] Blue: score 1737.407 = dealt 2.40 x1.00 + (HP 550.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 4.58 x my future 14.46 [two-ply, 33 of 131 spots (grid search) x 378 replies (short list); modeled reply Red -> 0303 S Jump]
+  [Movement] Blue: 0509 NW -> 0209 NW, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Red: score 69.534 = dealt 0.00 x1.02 + (HP 223.0 - received 2.39 x0.97 - PSR 1.33) / enemy future 14.46 x my future 4.58 [enemy held at 0209; 31 spots with LOS]
+  [Movement] Red: 0602 SW -> 0303 N, Jump (4 MP, 3 hexes, 3 heat; budget walk 3 / run 5 / jump 4)
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 5 (G piloting skill 5). Rolled 8.
+  Succeeded - remains standing.
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 7, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 27 of budget 60 = max 30 + sink 32 - current 0 - movement 2 - other 0; expected dmg 2.22)
+    Hyper Velocity Auto Cannon/10: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 11 -> miss [IS Ammo HVAC/10: 4 shots left]
+      Heavy smoke fills 0210 (from Blue's HVAC fire; until the End Phase of turn 18).
+    ISSNPPC: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1), rolled 5 -> miss
+    Light PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 2 -> miss
+    Light PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 7 -> miss
+  [Ranged] Red -> Blue: range 7, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 1); firing nothing (weapon heat 0 of budget 41 = max 30 + sink 14 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 27 + engine 0 - sinks 32 -> 0
+  -- end of turn 17: Red @ 0303 N: HP 156, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 17: Blue @ 0209 NW: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 18 ===
+  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 8).
+  [Movement select] Red: score 70.005 = dealt 0.00 x1.00 + (HP 223.0 - received 0.83 x1.00 - PSR 1.33) / enemy future 13.73 x my future 4.35 [two-ply, 85 of 374 spots (grid search) x 114 replies (short list); modeled reply Blue -> 0311 N Walk]
+  [Movement] Red: 0303 N -> 0505 S, Jump (4 MP, 3 hexes, 3 heat; budget walk 3 / run 5 / jump 4)
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 5 (G piloting skill 5). Rolled 6.
+  Succeeded - remains standing.
+  [Movement select] Blue: score 1735.836 = dealt 0.83 x1.00 + (HP 550.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 4.35 x my future 13.73 [enemy held at 0505; 27 spots with LOS]
+  [Movement] Blue: 0209 NW -> 0311 N, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Ranged] Red -> Blue: range 7, base TN 9 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 41 = max 30 + sink 14 - current 0 - movement 3 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 7, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC'] (weapon heat 17 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 0.83)
+    Hyper Velocity Auto Cannon/10: needs 13 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss [IS Ammo HVAC/10: 3 shots left]
+      Heavy smoke fills 0312 (from Blue's HVAC fire; until the End Phase of turn 19).
+    ISSNPPC: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2), rolled 8 -> miss
+  [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 17 + engine 0 - sinks 32 -> 0
+  [End] The smoke at 0210 clears.
+  -- end of turn 18: Red @ 0505 S: HP 156, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 18: Blue @ 0311 N: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 19 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 6).
+  [Movement select] Blue: score 1734.169 = dealt 15.23 x1.00 + (HP 550.0 - received 5.09 x1.00 - PSR 0.00) / enemy future 4.15 x my future 13.08 [two-ply, 77 of 139 spots (grid search) x 516 replies (short list); modeled reply Red -> 0508 S Walk]
+  [Movement] Blue: 0311 N -> 0313 N, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Movement select] Red: score 69.395 = dealt 0.00 x1.00 + (HP 223.0 - received 2.84 x0.97 - PSR 1.33) / enemy future 13.08 x my future 4.15 [enemy held at 0313; 61 spots with LOS]
+  [Movement] Red: 0505 S -> 0805 NE, Jump (4 MP, 3 hexes, 3 heat; budget walk 3 / run 5 / jump 4)
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 5 (G piloting skill 5). Rolled 5.
+  Succeeded - remains standing.
+  [Ranged] Blue's active probe sees through the smoke on the line (-1).
+  [Ranged] Blue -> Red: range 10, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O smoke on the line 1 + O active probe sees through the smoke -1); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 27 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 4.67)
+    Hyper Velocity Auto Cannon/10: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O smoke on the line 1 + O active probe sees through the smoke -1 + R medium range 2), rolled 9 -> miss [IS Ammo HVAC/10: 2 shots left]
+      Heavy smoke fills 0314 (from Blue's HVAC fire; until the End Phase of turn 20).
+    ISSNPPC: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O smoke on the line 1 + O active probe sees through the smoke -1 + R medium range 2), rolled 5 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O smoke on the line 1 + O active probe sees through the smoke -1 + R medium range 2), rolled 8 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O smoke on the line 1 + O active probe sees through the smoke -1 + R medium range 2), rolled 7 -> miss
+  [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
+  [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 27 + engine 0 - sinks 32 -> 0
+  [End] The smoke at 0312 clears.
+  -- end of turn 19: Red @ 0805 NE: HP 156, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 19: Blue @ 0313 N: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 20 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 8).
+  [Movement select] Red: score 70.269 = dealt 0.00 x1.00 + (HP 223.0 - received 0.00 x1.00 - PSR 1.33) / enemy future 12.48 x my future 3.96 [two-ply, 113 of 527 spots (grid search) x 129 replies (short list); modeled reply: none with LOS]
+  [Movement] Red: 0805 NE -> 0503 SW, Jump (4 MP, 4 hexes, 4 heat; budget walk 3 / run 5 / jump 4)
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 5 (G piloting skill 5). Rolled 9.
+  Succeeded - remains standing.
+  [Movement select] Blue: no spot deals damage - closing fallback
+  [Movement] Blue: 0313 N -> 0210 NW, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red: no LOS to Blue - holds fire.
+  [Ranged] Blue: no LOS to Red - holds fire.
+  [Heat] Red: 0 + movement 4 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 32 -> 0
+  [End] The smoke at 0314 clears.
+  -- end of turn 20: Red @ 0503 SW: HP 156, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 20: Blue @ 0210 NW: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 21 ===
+  Initiative: Red lost the roll, moves first (rolled Red 9, Blue 10).
+  [Movement select] Red: score 71.388 = dealt 1.53 x1.00 + (HP 223.0 - received 2.42 x1.08 - PSR 0.00) / enemy future 11.94 x my future 3.79 [two-ply, 135 of 413 spots (grid search) x 116 replies (short list); modeled reply Blue -> 0208 N Run]
+  [Movement] Red: 0503 SW -> 0503 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 4)
+  [Movement select] Blue: score 1730.825 = dealt 5.04 x1.08 + (HP 550.0 - received 3.06 x1.00 - PSR 0.00) / enemy future 3.79 x my future 11.94 [enemy held at 0503; 17 spots with LOS]
+  [Movement] Blue: 0210 NW -> 0110 N, Walk (2 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red -> Blue: range 9, base TN 6 (G gunnery skill 4 + O woods on the line 2); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser'] (weapon heat 9 of budget 44 = max 30 + sink 14 - current 0 - movement 0 - other 0; expected dmg 3.00)
+  [Ranged] Red fires in order: ['Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
+    Medium Laser: needs 10 (G gunnery skill 4 + O woods on the line 2 + R long range 4), rolled 5 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + O woods on the line 2 + R long range 4), rolled 6 -> miss
+    ISStreakSRM4: needs 10 (G gunnery skill 4 + O woods on the line 2 + R long range 4), rolled 8 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 27 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 4.44)
+    Hyper Velocity Auto Cannon/10: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 4 -> miss [IS Ammo HVAC/10: 1 shots left]
+      Heavy smoke fills 0111 (from Blue's HVAC fire; until the End Phase of turn 22).
+    ISSNPPC: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2), rolled 4 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 4 -> miss
+  [Heat] Red: 0 + movement 0 + weapons 6 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 27 + engine 0 - sinks 32 -> 0
+  -- end of turn 21: Red @ 0503 SW: HP 156, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 21: Blue @ 0110 N: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 22 ===
+  Initiative: Red lost the roll, moves first (rolled Red 2, Blue 4).
+  [Movement select] Red: score 70.762 = dealt 3.06 x1.00 + (HP 223.0 - received 8.69 x1.08 - PSR 0.00) / enemy future 11.44 x my future 3.63 [two-ply, 135 of 413 spots (grid search) x 108 replies (short list); modeled reply Blue -> 0110 N Stand Still]
+  [Movement] Red: 0503 SW -> 0503 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 4)
+  [Movement select] Blue: score 1734.781 = dealt 8.69 x1.08 + (HP 550.0 - received 3.06 x1.00 - PSR 0.00) / enemy future 3.63 x my future 11.44 [enemy held at 0503; 29 spots with LOS]
+  [Movement] Blue: 0110 N -> 0110 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red -> Blue: range 9, base TN 6 (G gunnery skill 4 + O woods on the line 2); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser'] (weapon heat 9 of budget 44 = max 30 + sink 14 - current 0 - movement 0 - other 0; expected dmg 3.00)
+  [Ranged] Red fires in order: ['Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
+    Medium Laser: needs 10 (G gunnery skill 4 + O woods on the line 2 + R long range 4), rolled 5 -> miss
+    Medium Laser: needs 10 (G gunnery skill 4 + O woods on the line 2 + R long range 4), rolled 6 -> miss
+    ISStreakSRM4: needs 10 (G gunnery skill 4 + O woods on the line 2 + R long range 4), rolled 7 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Ranged] Blue -> Red: range 9, base TN 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 27 of budget 62 = max 30 + sink 32 - current 0 - movement 0 - other 0; expected dmg 7.50)
+    Hyper Velocity Auto Cannon/10: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 8 -> miss [IS Ammo HVAC/10: 0 shots left]
+      Heavy smoke fills 0111 (from Blue's HVAC fire; until the End Phase of turn 23).
+    ISSNPPC: needs 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2), rolled 7 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 4 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 3 -> miss
+  [Heat] Red: 0 + movement 0 + weapons 6 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 27 + engine 0 - sinks 32 -> 0
+  -- end of turn 22: Red @ 0503 SW: HP 156, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 22: Blue @ 0110 N: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 23 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 4).
+  [Movement select] Blue: score 1664.251 = dealt 3.87 x1.00 + (HP 550.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 3.48 x my future 10.51 [two-ply, 65 of 108 spots (grid search) x 413 replies (short list); modeled reply Red -> 0606 SW Jump]
+  [Movement] Blue: 0110 N -> 0111 N, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Movement select] Red: score 72.374 = dealt 0.00 x1.00 + (HP 223.0 - received 3.28 x0.97 - PSR 1.33) / enemy future 10.51 x my future 3.48 [enemy held at 0111; 50 spots with LOS]
+  [Movement] Red: 0503 SW -> 0401 N, Jump (4 MP, 2 hexes, 3 heat; budget walk 3 / run 5 / jump 4)
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 5 (G piloting skill 5). Rolled 3.
+  Failed - falls.
+FALL (failed Movement Phase PSR (jump)): Victor VTR-Cr takes 8 falling damage (1D6 2: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 3 -> Right Arm
+5 damage (IMPACT) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (21 -> 16 remaining).
+  Fall cluster (3 dmg): rolled 5 -> Right Leg
+3 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (12 -> 9/17 remaining).
+  Check for possible critical. Roll a 3.
+    No critical hit.
+  Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
+  [Ranged] Blue -> Red: range 11, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + O target is prone 1); firing ['ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 20 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 1.50)
+    ISSNPPC: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + O target is prone 1 + R medium range 2), rolled 5 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + O target is prone 1 + R medium range 2), rolled 6 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 2 + O target is prone 1 + R medium range 2), rolled 10 -> miss
+  [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
+  [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 20 + engine 0 - sinks 32 -> 0
+  [End] The smoke at 0111 clears.
+  -- end of turn 23: Red @ 0401 N: HP 148, pilot hits 2, engine 0, gyro 0, heat 0 [PRONE]
+  -- end of turn 23: Blue @ 0111 N: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 24 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 7).
+  [Movement select] Blue: score 2480.980 = dealt 8.19 x0.95 + (HP 550.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 2.36 x my future 10.62 [two-ply, 59 of 108 spots (grid search) x 1 replies (short list); modeled reply Red -> 0401 N Run]
+  [Movement] Blue: 0111 N -> 0110 SE, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 12.
+  Success - Victor VTR-Cr is standing (remaining running MP 3).
+  [Movement select] Red: score 65.195 = dealt 0.00 x1.00 + (HP 212.0 - received 5.46 x0.95 - PSR 0.00) / enemy future 10.62 x my future 3.35 [enemy held at 0110; 26 spots with LOS]
+  [Movement] Red: 0401 N -> 0501 N, Run (2 MP, 1 hexes, 2 heat; budget walk 3 / run 5 / jump 4; stood up with 3 MP left)
+  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 11, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 2); firing ['ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 20 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 5.00)
+    ISSNPPC: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + R medium range 2), rolled 4 -> miss
+    Light PPC: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + R medium range 2), rolled 8 -> miss
+    Light PPC: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + R medium range 2), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 11, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 20 + engine 0 - sinks 32 -> 0
+  -- end of turn 24: Red @ 0501 N: HP 148, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 24: Blue @ 0110 SE: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 25 ===
+  Initiative: Red lost the roll, moves first (rolled Red 11, Blue 11; tie re-rolled Red 2, Blue 6).
+  [Movement select] Red: score 66.144 = dealt 0.00 x1.00 + (HP 212.0 - received 0.83 x1.00 - PSR 1.33) / enemy future 10.23 x my future 3.22 [two-ply, 95 of 233 spots (grid search) x 126 replies (short list); modeled reply Blue -> 0311 N Walk]
+  [Movement] Red: 0501 N -> 0505 S, Jump (4 MP, 4 hexes, 4 heat; budget walk 3 / run 5 / jump 4)
+Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 5 (G piloting skill 5). Rolled 8.
+  Succeeded - remains standing.
+  [Movement select] Blue: score 1745.640 = dealt 0.83 x1.00 + (HP 550.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.22 x my future 10.23 [enemy held at 0505; 31 spots with LOS]
+  [Movement] Blue: 0110 SE -> 0311 NE, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red -> Blue: range 7, base TN 9 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 40 = max 30 + sink 14 - current 0 - movement 4 - other 0; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 7, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISSNPPC'] (weapon heat 10 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 0.83)
+    ISSNPPC: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2), rolled 5 -> miss
+  [Heat] Red: 0 + movement 4 + weapons 0 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 10 + engine 0 - sinks 32 -> 0
+  -- end of turn 25: Red @ 0505 S: HP 148, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 25: Blue @ 0311 NE: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 26 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 6).
+  [Movement select] Blue: score 1721.552 = dealt 11.27 x1.00 + (HP 550.0 - received 10.69 x1.02 - PSR 0.00) / enemy future 3.11 x my future 9.86 [two-ply, 80 of 153 spots (grid search) x 516 replies (short list); modeled reply Red -> 0510 SW Run]
+  [Movement] Blue: 0311 NE -> 0312 N, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Movement select] Red: score 67.136 = dealt 1.53 x1.00 + (HP 212.0 - received 3.87 x1.00 - PSR 0.00) / enemy future 9.86 x my future 3.11 [enemy held at 0312; 98 spots with LOS]
+  [Movement] Red: 0505 S -> 0505 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 4)
+  [Ranged] Blue -> Red: range 8, base TN 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 20 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 3.61)
+    ISSNPPC: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2), rolled 8 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 8, base TN 7 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser'] (weapon heat 9 of budget 44 = max 30 + sink 14 - current 0 - movement 0 - other 0; expected dmg 1.50)
+  [Ranged] Red fires in order: ['Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 7 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 6 -> miss
+    ISStreakSRM4: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 7 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Heat] Red: 0 + movement 0 + weapons 6 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 20 + engine 0 - sinks 32 -> 0
+  -- end of turn 26: Red @ 0505 S: HP 148, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 26: Blue @ 0312 N: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 27 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 6).
+  [Movement select] Blue: score 1742.981 = dealt 13.64 x1.05 + (HP 550.0 - received 5.09 x1.00 - PSR 0.00) / enemy future 3.00 x my future 9.52 [two-ply, 81 of 150 spots (grid search) x 516 replies (short list); modeled reply Red -> 0508 S Walk]
+  [Movement] Blue: 0312 N -> 0212 NE, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Movement select] Red: score 67.139 = dealt 1.53 x1.00 + (HP 212.0 - received 3.87 x1.00 - PSR 0.00) / enemy future 9.52 x my future 3.00 [enemy held at 0212; 98 spots with LOS]
+  [Movement] Red: 0505 S -> 0505 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 4)
+  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 20 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 3.61)
+    ISSNPPC: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2), rolled 2 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 3 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 10 -> miss
+  [Ranged] Red -> Blue: range 9, base TN 7 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser'] (weapon heat 9 of budget 44 = max 30 + sink 14 - current 0 - movement 0 - other 0; expected dmg 1.50)
+  [Ranged] Red fires in order: ['Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 4 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 5 -> miss
+    ISStreakSRM4: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 7 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Heat] Red: 0 + movement 0 + weapons 6 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 20 + engine 0 - sinks 32 -> 0
+  -- end of turn 27: Red @ 0505 S: HP 148, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 27: Blue @ 0212 NE: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 28 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 10).
+  [Movement select] Red: score 66.355 = dealt 1.53 x1.00 + (HP 212.0 - received 6.34 x1.00 - PSR 0.00) / enemy future 9.21 x my future 2.90 [two-ply, 152 of 516 spots (grid search) x 133 replies (short list); modeled reply Blue -> 0212 N Stand Still]
+  [Movement] Red: 0505 S -> 0505 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 4)
+  [Movement select] Blue: score 1746.292 = dealt 6.34 x1.00 + (HP 550.0 - received 1.53 x1.00 - PSR 0.00) / enemy future 2.90 x my future 9.21 [enemy held at 0505; 28 spots with LOS]
+  [Movement] Blue: 0212 NE -> 0212 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red -> Blue: range 9, base TN 7 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser'] (weapon heat 9 of budget 44 = max 30 + sink 14 - current 0 - movement 0 - other 0; expected dmg 1.50)
+  [Ranged] Red fires in order: ['Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 3 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 5 -> miss
+    ISStreakSRM4: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 6 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Ranged] Blue -> Red: range 9, base TN 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 20 of budget 62 = max 30 + sink 32 - current 0 - movement 0 - other 0; expected dmg 5.83)
+    ISSNPPC: needs 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2), rolled 5 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 8 -> miss
+  [Heat] Red: 0 + movement 0 + weapons 6 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 20 + engine 0 - sinks 32 -> 0
+  -- end of turn 28: Red @ 0505 S: HP 148, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 28: Blue @ 0212 NE: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 29 ===
+  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 10).
+  [Movement select] Red: score 66.355 = dealt 1.53 x1.00 + (HP 212.0 - received 6.34 x1.00 - PSR 0.00) / enemy future 8.91 x my future 2.81 [two-ply, 152 of 516 spots (grid search) x 133 replies (short list); modeled reply Blue -> 0212 N Stand Still]
+  [Movement] Red: 0505 S -> 0505 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 4)
+  [Movement select] Blue: score 1746.292 = dealt 6.34 x1.00 + (HP 550.0 - received 1.53 x1.00 - PSR 0.00) / enemy future 2.81 x my future 8.91 [enemy held at 0505; 28 spots with LOS]
+  [Movement] Blue: 0212 NE -> 0212 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red -> Blue: range 9, base TN 7 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser'] (weapon heat 9 of budget 44 = max 30 + sink 14 - current 0 - movement 0 - other 0; expected dmg 1.50)
+  [Ranged] Red fires in order: ['Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 6 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 7 -> miss
+    ISStreakSRM4: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 6 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Ranged] Blue -> Red: range 9, base TN 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 20 of budget 62 = max 30 + sink 32 - current 0 - movement 0 - other 0; expected dmg 5.83)
+    ISSNPPC: needs 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2), rolled 12 -> HIT
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 6 -> miss
+  [Resolve] Blue -> Red: ISSNPPC
+    ISSNPPC hit for 10:
+      Hit location roll 10 (front table): Left Arm.
+10 damage (ENERGY) incoming to Left Arm (armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 7 damage applied to structure [STANDARD] (13 -> 6/13 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  [Heat] Red: 0 + movement 0 + weapons 6 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 20 + engine 0 - sinks 32 -> 0
+  -- end of turn 29: Red @ 0505 S: HP 138, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 29: Blue @ 0212 NE: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 30 ===
+  Initiative: Red lost the roll, moves first (rolled Red 2, Blue 5).
+  [Movement select] Red: score 58.832 = dealt 1.53 x1.00 + (HP 195.0 - received 6.48 x1.00 - PSR 0.00) / enemy future 8.95 x my future 2.72 [two-ply, 152 of 516 spots (grid search) x 133 replies (short list); modeled reply Blue -> 0212 N Stand Still]
+  [Movement] Red: 0505 S -> 0505 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 4)
+  [Movement select] Blue: score 1810.822 = dealt 6.48 x1.00 + (HP 550.0 - received 1.53 x1.00 - PSR 0.00) / enemy future 2.72 x my future 8.95 [enemy held at 0505; 28 spots with LOS]
+  [Movement] Blue: 0212 NE -> 0212 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red -> Blue: range 9, base TN 7 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser'] (weapon heat 9 of budget 44 = max 30 + sink 14 - current 0 - movement 0 - other 0; expected dmg 1.50)
+  [Ranged] Red fires in order: ['Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 6 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 9 -> miss
+    ISStreakSRM4: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 8 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Ranged] Blue -> Red: range 9, base TN 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 20 of budget 62 = max 30 + sink 32 - current 0 - movement 0 - other 0; expected dmg 5.83)
+    ISSNPPC: needs 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2), rolled 5 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 9 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 3 -> miss
+  [Heat] Red: 0 + movement 0 + weapons 6 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 20 + engine 0 - sinks 32 -> 0
+  -- end of turn 30: Red @ 0505 S: HP 138, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 30: Blue @ 0212 NE: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 31 ===
+  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 11).
+  [Movement select] Red: score 58.832 = dealt 1.53 x1.00 + (HP 195.0 - received 6.48 x1.00 - PSR 0.00) / enemy future 8.68 x my future 2.64 [two-ply, 152 of 516 spots (grid search) x 133 replies (short list); modeled reply Blue -> 0212 N Stand Still]
+  [Movement] Red: 0505 S -> 0505 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 4)
+  [Movement select] Blue: score 1810.822 = dealt 6.48 x1.00 + (HP 550.0 - received 1.53 x1.00 - PSR 0.00) / enemy future 2.64 x my future 8.68 [enemy held at 0505; 28 spots with LOS]
+  [Movement] Blue: 0212 NE -> 0212 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red -> Blue: range 9, base TN 7 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser'] (weapon heat 9 of budget 44 = max 30 + sink 14 - current 0 - movement 0 - other 0; expected dmg 1.50)
+  [Ranged] Red fires in order: ['Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 8 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 5 -> miss
+    ISStreakSRM4: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 9 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Ranged] Blue -> Red: range 9, base TN 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 20 of budget 62 = max 30 + sink 32 - current 0 - movement 0 - other 0; expected dmg 5.83)
+    ISSNPPC: needs 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2), rolled 6 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 3 -> miss
+  [Heat] Red: 0 + movement 0 + weapons 6 + engine 0 - sinks 14 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 20 + engine 0 - sinks 32 -> 0
+  -- end of turn 31: Red @ 0505 S: HP 138, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 31: Blue @ 0212 NE: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 32 ===
+  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 12).
+  [Movement select] Red: score 58.832 = dealt 1.53 x1.00 + (HP 195.0 - received 6.48 x1.00 - PSR 0.00) / enemy future 8.42 x my future 2.56 [two-ply, 152 of 516 spots (grid search) x 133 replies (short list); modeled reply Blue -> 0212 N Stand Still]
+  [Movement] Red: 0505 S -> 0505 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 4)
+  [Movement select] Blue: score 1810.822 = dealt 6.48 x1.00 + (HP 550.0 - received 1.53 x1.00 - PSR 0.00) / enemy future 2.56 x my future 8.42 [enemy held at 0505; 28 spots with LOS]
+  [Movement] Blue: 0212 NE -> 0212 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Red -> Blue: range 9, base TN 7 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1); firing ['ISStreakSRM4', 'Medium Laser', 'Medium Laser'] (weapon heat 9 of budget 44 = max 30 + sink 14 - current 0 - movement 0 - other 0; expected dmg 1.50)
+  [Ranged] Red fires in order: ['Medium Laser', 'Medium Laser', 'ISStreakSRM4'].
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 9 -> miss
+    Medium Laser: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 9 -> miss
+    ISStreakSRM4: needs 11 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 1 + R long range 4), rolled 6 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Ranged] Blue -> Red: range 9, base TN 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 20 of budget 62 = max 30 + sink 32 - current 0 - movement 0 - other 0; expected dmg 5.83)
+    ISSNPPC: needs 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2), rolled 5 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 11 -> HIT
+    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 10 -> HIT
+  [Resolve] Blue -> Red: Light PPC
+    Light PPC hit for 5:
+      Hit location roll 4 (front table): Right Arm.
+5 damage (ENERGY) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (16 -> 11 remaining).
+  [Resolve] Blue -> Red: Light PPC
+    Light PPC hit for 5:
+      Hit location roll 5 (front table): Right Leg.
+5 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/17 remaining).
+  Check for possible critical. Roll a 12.
+    Roll of 12: Right Leg blown off / destroyed!
     Hip specifically destroyed at Right Leg from Right Leg destruction.
     Heat sink destroyed (Heat Sink) from Right Leg destruction - heat dissipation reduced (now 13).
     Jump jet destroyed (Jump Jet) from Right Leg destruction - jump MP reduced (now 3).
   All critical slots in Right Leg marked DESTROYED.
-  6 damage remains, transfers to Right Torso.
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/17 remaining).
-  Right Torso destroyed with no live explosive components - no critical roll.
-  Right Torso DESTROYED!
-  All critical slots in Right Torso marked DESTROYED.
-  Right Arm also destroyed (side torso rule).
-  All critical slots in Right Arm marked DESTROYED.
-  4 damage remains, transfers to Center Torso.
-  [STANDARD/ENERGY] 4 armor pts destroyed at armor (19 -> 15 remaining).
-PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: Right Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Victor VTR-Cr takes 8 falling damage (1D6 4: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (IMPACT) incoming to Left Leg (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (20 -> 15 remaining).
-  Fall cluster (3 dmg): rolled 7 -> Center Torso
-3 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 3 armor pts destroyed at armor (15 -> 12 remaining).
+  Fall cluster (5 dmg): rolled 5 -> Right Leg
+5 damage (IMPACT) incoming to Right Leg (armor).
+  Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (11 -> 6 remaining).
+  Fall cluster (3 dmg): rolled 6 -> Right Torso
+3 damage (IMPACT) incoming to Right Torso (armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (6 -> 3 remaining).
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
-  [Heat] Red: 2 + movement 0 + weapons 0 + engine 0 - sinks 13 -> 0
-  [Heat] Blue: 0 + movement 1 + weapons 27 + engine 0 - sinks 32 -> 0
-  [End] Red is now CRIPPLED (BattleMech Manual definition).
-  [End] The smoke at 0810 clears.
-  -- end of turn 13: Red @ 0503 SW: HP 130, pilot hits 2, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 13: Blue @ 1010 NW: HP 386, pilot hits 1, engine 0, gyro 0, heat 0
+  [Heat] Red: 0 + movement 0 + weapons 6 + engine 0 - sinks 13 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 20 + engine 0 - sinks 32 -> 0
+  -- end of turn 32: Red @ 0505 S: HP 116, pilot hits 2, engine 0, gyro 0, heat 0 [PRONE]
+  -- end of turn 32: Blue @ 0212 NE: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
 
-=== TURN 14 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 5).
-  [Movement select] Blue: score 2115.634 = dealt 9.46 x1.13 + (HP 537.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 4.65 x my future 18.23 [two-ply, 84 of 168 spots (grid search) x 1 replies (short list); modeled reply Red -> 0503 SW Run]
-  [Movement] Blue: 1010 NW -> 1010 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
-Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 2.
+=== TURN 33 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 6).
+  [Movement select] Blue: score 2898.436 = dealt 6.69 x1.00 + (HP 550.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.76 x my future 9.23 [two-ply, 76 of 133 spots (grid search) x 1 replies (short list); modeled reply Red -> 0505 S Run]
+  [Movement] Blue: 0212 NE -> 0512 SE, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 5.
   Failed to stand.
-FALL (failed to stand): Victor VTR-Cr takes 8 falling damage (1D6 2: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (12 -> 7 remaining).
+FALL (failed to stand): Victor VTR-Cr takes 8 falling damage (1D6 4: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 5 -> Right Leg
+5 damage (IMPACT) incoming to Right Leg (armor).
+  Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (25 -> 23/25 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
   Fall cluster (3 dmg): rolled 9 -> Left Leg
 3 damage (IMPACT) incoming to Left Leg (armor).
   [STANDARD/IMPACT] 3 armor pts destroyed at armor (15 -> 12 remaining).
   Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
 Insufficient MP (<2) remaining for another stand attempt. Remains prone.
-  [Movement] Red: still prone at 0503.
-  [Ranged] Blue -> Red: range 10, base TN 8 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + O target is prone 1); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 27 of budget 62 = max 30 + sink 32 - current 0 - movement 0 - other 0; expected dmg 4.67)
-    Hyper Velocity Auto Cannon/10: needs 10 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + O target is prone 1 + R medium range 2), rolled 5 -> miss [IS Ammo HVAC/10: 4 shots left]
-      Heavy smoke fills 1111 (from Blue's HVAC fire; until the End Phase of turn 15).
-    ISSNPPC: needs 10 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + O target is prone 1 + R medium range 2), rolled 9 -> miss
-    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + O target is prone 1 + R medium range 2), rolled 10 -> HIT
-    Light PPC: needs 10 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + O target is prone 1 + R medium range 2), rolled 9 -> miss
-  [Ranged] Red -> Blue: range 10, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O firing while prone 2); firing nothing (weapon heat 0 of budget 41 = max 30 + sink 13 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Resolve] Blue -> Red: Light PPC
-    Light PPC hit for 5:
-      Hit location roll 5 (left table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (11 -> 6/13 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
+  [Movement] Red: still prone at 0505.
+  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 7, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + O target is prone 1); firing ['ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 20 of budget 60 = max 30 + sink 32 - current 0 - movement 2 - other 0; expected dmg 3.61)
+    ISSNPPC: needs 9 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + O target is prone 1), rolled 7 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + O target is prone 1 + R medium range 2), rolled 7 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + O target is prone 1 + R medium range 2), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 7, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O firing while prone 2); firing nothing (weapon heat 0 of budget 41 = max 30 + sink 13 - current 0 - movement 2 - other 0; expected dmg 0.00)
   [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 13 -> 0
-  [Heat] Blue: 0 + movement 0 + weapons 27 + engine 0 - sinks 32 -> 0
-  -- end of turn 14: Red @ 0503 SW: HP 117, pilot hits 2, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 14: Blue @ 1010 NW: HP 386, pilot hits 1, engine 0, gyro 0, heat 0
+  [Heat] Blue: 0 + movement 2 + weapons 20 + engine 0 - sinks 32 -> 0
+  -- end of turn 33: Red @ 0505 S: HP 108, pilot hits 2, engine 0, gyro 0, heat 0 [PRONE]
+  -- end of turn 33: Blue @ 0512 SE: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
 
-=== TURN 15 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 5, Blue 7).
-Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 11.
-  Success - Victor VTR-Cr is standing (remaining running MP 0).
-  [Movement select] Red: no spot deals damage even before the reply (two-ply, 6 spots) - closing fallback found nothing; nearest reachable spot to the enemy
-  [Movement] Red: 0503 SW -> 0503 NE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 3; stood up with 0 MP left)
-  [Movement select] Blue: score 1680.941 = dealt 9.10 x0.85 + (HP 537.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 5.89 x my future 18.34 [enemy held at 0503; 80 spots with LOS]
-  [Movement] Blue: 1010 NW -> 1010 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
-  [Ranged] Red -> Blue: range 10, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing nothing (weapon heat 0 of budget 41 = max 30 + sink 13 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 10, base TN 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (weapon heat 27 of budget 62 = max 30 + sink 32 - current 0 - movement 0 - other 0; expected dmg 7.78)
-    Hyper Velocity Auto Cannon/10: needs 9 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 11 -> HIT [IS Ammo HVAC/10: 3 shots left]
-      Heavy smoke fills 1111 (from Blue's HVAC fire; until the End Phase of turn 16).
-    ISSNPPC: needs 9 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 8 -> miss
-    Light PPC: needs 9 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 9 -> HIT
-    Light PPC: needs 9 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 8 -> miss
-  [Resolve] Blue -> Red: Hyper Velocity Auto Cannon/10
-    Hyper Velocity Auto Cannon/10 hit for 10:
-      Hit location roll 5 (right table): Right Arm.
-10 damage (BALLISTIC) incoming to Right Arm (armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/BALLISTIC] 7 armor pts destroyed at armor (7 -> 0 remaining). 3 damage applied to structure [STANDARD] (25 -> 22/25 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-  [Resolve] Blue -> Red: Light PPC
-    Light PPC hit for 5:
-      Hit location roll 5 (right table): Right Arm.
-5 damage (ENERGY) incoming to Right Arm (armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (22 -> 17/25 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 13 -> 0
-  [Heat] Blue: 0 + movement 0 + weapons 27 + engine 0 - sinks 32 -> 0
-  -- end of turn 15: Red @ 0503 NE: HP 102, pilot hits 2, engine 0, gyro 0, heat 0
-  -- end of turn 15: Blue @ 1010 NW: HP 386, pilot hits 1, engine 0, gyro 0, heat 0
-
-=== TURN 16 ===
-  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 6).
-  [Movement select] Red: score 44.657 = dealt 0.00 x1.00 + (HP 159.0 - received 0.00 x1.00 - PSR 5.78) / enemy future 19.08 x my future 5.56 [two-ply, 79 of 215 spots (grid search) x 168 replies (short list); modeled reply: none with LOS]
-  [Movement] Red: 0503 NE -> 0402 NE, Jump (3 MP, 1 hexes, 3 heat; budget walk 1 / run 2 / jump 3)
-Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 9 (G piloting skill 5 + O legs destroyed earlier 4). Rolled 2.
-  Failed - falls.
-FALL (failed Movement Phase PSR (jump)): Victor VTR-Cr takes 8 falling damage (1D6 2: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 5 -> Right Leg
-5 damage (IMPACT) incoming to Right Leg (armor).
-  Right Leg already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (17 -> 12/25 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-  Fall cluster (3 dmg): rolled 7 -> Center Torso
-3 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (12 -> 9/25 remaining).
-  Check for possible critical. Roll a 4.
-    No critical hit.
-  Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
-  [Movement select] Blue: no spot deals damage - closing fallback
-  [Movement] Blue: 1010 NW -> 0610 SW, Run (5 MP, 4 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
-  [Ranged] Red: no LOS to Blue - holds fire.
-  [Ranged] Blue: no LOS to Red - holds fire.
-  [Heat] Red: 0 + movement 3 + weapons 0 + engine 0 - sinks 13 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 32 -> 0
-  [End] The smoke at 1111 clears.
-  -- end of turn 16: Red @ 0402 NE: HP 94, pilot hits 2, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 16: Blue @ 0610 SW: HP 386, pilot hits 1, engine 0, gyro 0, heat 0
-
-=== TURN 17 ===
-  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 4).
+=== TURN 34 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 10).
 Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 7.
   Failed to stand.
-FALL (failed to stand): Victor VTR-Cr takes 8 falling damage (1D6 6: front table, 5-pt clusters).
+FALL (failed to stand): Victor VTR-Cr takes 8 falling damage (1D6 3: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
 5 damage (IMPACT) incoming to Right Arm (armor).
   Right Arm already destroyed - damage transfers to Right Torso.
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/25 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-  Fall cluster (3 dmg): rolled 3 -> Right Arm
-3 damage (IMPACT) incoming to Right Arm (armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (4 -> 1/25 remaining).
-  Check for possible critical. Roll a 4.
-    No critical hit.
-  Seatbelt check: needs 5. Rolled 2. FAILED - pilot takes 1 hit (3/6).
-Insufficient MP (<2) remaining for another stand attempt. Remains prone.
-  [Movement] Red: still prone at 0402.
-Movement Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 6.
-  Pilot knocked unconscious.
-  [Movement select] Blue: score 2617.637 = dealt 27.04 x1.20 + (HP 537.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 3.74 x my future 17.99 [enemy held at 0402; 11 spots with LOS]
-  [Movement] Blue: 0610 SW -> 0511 SW, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
-  [Ranged] Red: no weapon can bear on Blue (right side arc) - can't fire.
-  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 9, base TN 4 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 2 + O target is prone 1); firing ['Hyper Velocity Auto Cannon/10', 'ISSNPPC', 'Light PPC', 'Light PPC'] (aimed at Center Torso) (weapon heat 27 of budget 61 = max 30 + sink 32 - current 0 - movement 1 - other 0; expected dmg 23.61)
-    Hyper Velocity Auto Cannon/10: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 2 + O target is prone 1 + R medium range 2) aimed at Center Torso, rolled 7 -> HIT [IS Ammo HVAC/10: 2 shots left]
-      Heavy smoke fills 0512 (from Blue's HVAC fire; until the End Phase of turn 18).
-    ISSNPPC: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 2 + O target is prone 1) aimed at Center Torso, rolled 5 -> HIT
-    Light PPC: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 2 + O target is prone 1 + R medium range 2) aimed at Center Torso, rolled 6 -> HIT
-    Light PPC: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 2 + O target is prone 1 + R medium range 2) aimed at Center Torso, rolled 10 -> HIT
-  [Resolve] Blue -> Red: Hyper Velocity Auto Cannon/10
-    Hyper Velocity Auto Cannon/10 hit for 10: aimed at Center Torso, 1D6 5 - on target.
-10 damage (BALLISTIC) incoming to Center Torso (armor).
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/25 remaining).
-  Center Torso destroyed with no live explosive components - no critical roll.
-  Center Torso DESTROYED!
-    Engine hit (1/3) from Center Torso destruction.
-    Engine hit (2/3) from Center Torso destruction.
-    Engine hit (3/3) from Center Torso destruction.
-    Gyro hit (1/2) from Center Torso destruction.
-    Gyro hit (2/2) from Center Torso destruction.
-    Gyro hit (3/2) from Center Torso destruction.
-    Gyro hit (4/2) from Center Torso destruction.
-    Engine hit (4/3) from Center Torso destruction.
-    Engine hit (5/3) from Center Torso destruction.
-    Engine hit (6/3) from Center Torso destruction.
-    Jump jet destroyed (Jump Jet) from Center Torso destruction - jump MP reduced (now 2).
-    Jump jet destroyed (Jump Jet) from Center Torso destruction - jump MP reduced (now 1).
-  All critical slots in Center Torso marked DESTROYED.
-  9 damage remains, transfers to nowhere (attack finished).
-  [Resolve] Blue -> Red: ISSNPPC
-    ISSNPPC hit for 10: aimed at Center Torso, 1D6 5 - on target.
-10 damage (ENERGY) incoming to Center Torso (armor).
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Blue -> Red: Light PPC
-    Light PPC hit for 5: aimed at Center Torso, 1D6 6 - on target.
-5 damage (ENERGY) incoming to Center Torso (armor).
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Blue -> Red: Light PPC
-    Light PPC hit for 5: aimed at Center Torso, 1D6 1 - rolls for location.
-      Hit location roll 12 (right table): Head.
-      Head hit - pilot takes 1 hit (4/6), regardless of armor.
-5 damage (ENERGY) incoming to Head (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (9 -> 4 remaining).
-  [Heat] Blue: 0 + movement 1 + weapons 27 + engine 0 - sinks 32 -> 0
-  -- end of turn 17: Red @ 0402 NE: HP 80, pilot hits 4, engine 6, gyro 4, heat 0 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 17: Blue @ 0511 SW: HP 386, pilot hits 1, engine 0, gyro 0, heat 0
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (23 -> 18/25 remaining).
+  Check for possible critical. Roll a 12.
+    Roll of 12 on torso: rolling 3 critical hits instead of destruction.
+    3 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
+    9: Engine (slot 9)
+    10: Engine (slot 10)
+    11: Jump Jet (slot 11)
+    12: Jump Jet (slot 12)
+    Slot roll: 5 on 1D12 (one die over the 12 slots that can take the hit; p.94).
+    1/3 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'Jump Jet', 'Jump Jet']
+      Gyro hit (1/2).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 6)
+    6: Gyro (slot 7)
+    7: Engine (slot 8)
+    8: Engine (slot 9)
+    9: Engine (slot 10)
+    10: Jump Jet (slot 11)
+    11: Jump Jet (slot 12)
+    Slot roll: 1 on 1D11 (one die over the 11 slots that can take the hit; p.94).
+    2/3 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'Jump Jet', 'Jump Jet']
+      Engine hit (1/3).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 2)
+    2: Engine (slot 3)
+    3: Gyro (slot 4)
+    4: Gyro (slot 6)
+    5: Gyro (slot 7)
+    6: Engine (slot 8)
+    7: Engine (slot 9)
+    8: Engine (slot 10)
+    9: Jump Jet (slot 11)
+    10: Jump Jet (slot 12)
+    Slot roll: 2 on 1D10 (one die over the 10 slots that can take the hit; p.94).
+    3/3 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'Jump Jet', 'Jump Jet']
+      Engine hit (2/3).
+  Fall cluster (3 dmg): rolled 2 -> Center Torso
+3 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (18 -> 15/25 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 2)
+    2: Gyro (slot 4)
+    3: Gyro (slot 6)
+    4: Gyro (slot 7)
+    5: Engine (slot 8)
+    6: Engine (slot 9)
+    7: Engine (slot 10)
+    8: Jump Jet (slot 11)
+    9: Jump Jet (slot 12)
+    Slot roll: 5 on 1D9 (one die over the 9 slots that can take the hit; p.94).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Jump Jet', 'Jump Jet']
+      Engine hit (3/3).
+  [Movement] Red: still prone at 0505.
+  [Movement select] Blue: score 2996.832 = dealt 11.00 x1.00 + (HP 550.0 - received 0.23 x1.00 - PSR 0.00) / enemy future 1.71 x my future 9.27 [enemy held at 0505; 82 spots with LOS]
+  [Movement] Blue: 0512 SE -> 0512 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
+  [Heat] Blue: 0 + movement 0 + weapons 0 + engine 0 - sinks 32 -> 0
+  -- end of turn 34: Red @ 0505 S: HP 100, pilot hits 2, engine 3, gyro 1, heat 0 [PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 34: Blue @ 0512 SE: HP 399, pilot hits 1, engine 0, gyro 0, heat 0
 
->>> Battle over on turn 17: Red destroyed. <<<
+>>> Battle over on turn 34: Red destroyed. <<<

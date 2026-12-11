@@ -71,14 +71,40 @@ pub fn blocked_xy(b: &mut Battle, unit: UnitId) -> Vec<(i64, i64)> {
 
 /// Every team rolls 2D6 for Initiative (p.39); returns the teams LOWEST roll first. Tied teams re-roll among themselves.
 /// `rolls`, if given, is filled with each team's last (deciding) roll.
-pub fn initiative_order(b: &mut Battle, teams: &[String], mut rolls: Option<&mut crate::fasthash::IndexMap<String, i64>>) -> Vec<String> {
-    fn settle(b: &mut Battle, group: &[String], rolls: &mut Option<&mut crate::fasthash::IndexMap<String, i64>>) -> Vec<String> {
+pub fn initiative_order(b: &mut Battle, teams: &[String], rolls: Option<&mut crate::fasthash::IndexMap<String, i64>>) -> Vec<String> {
+    initiative_order_with(b, teams, rolls, &crate::fasthash::IndexMap::default())
+}
+
+/// The turn's Initiative (p.39) with the optional INITIATIVE DIE (Core p.39, switch INITIATIVE_DIE; code review G-A5): a side
+/// holding the die adds its value to its roll and to any tie re-roll that turn. After the roll the winner (the side that acts
+/// last) gives up its die; the side that lost by the most (the first in the order) gains a die showing 1, or turns its own up
+/// by 1, to at most 6. With two sides this is the book's hand-over. The deployment roll does not use the die.
+pub fn turn_initiative_order(b: &mut Battle, teams: &[String]) -> Vec<String> {
+    if !(b.cfg.has("INITIATIVE_DIE") && b.cfg.b("INITIATIVE_DIE")) {
+        return initiative_order(b, teams, None);
+    }
+    let bonus = b.initiative_die.clone();
+    let order = initiative_order_with(b, teams, None, &bonus);
+    if order.len() > 1 {
+        let winner = order.last().unwrap().clone();
+        b.initiative_die.shift_remove(&winner);
+        let loser = order[0].clone();
+        let v = b.initiative_die.get(&loser).copied().unwrap_or(0);
+        b.initiative_die.insert(loser, (v + 1).min(INITIATIVE_DIE_MAX));
+    }
+    order
+}
+
+pub const INITIATIVE_DIE_MAX: i64 = 6;
+
+fn initiative_order_with(b: &mut Battle, teams: &[String], mut rolls: Option<&mut crate::fasthash::IndexMap<String, i64>>, bonus: &crate::fasthash::IndexMap<String, i64>) -> Vec<String> {
+    fn settle(b: &mut Battle, group: &[String], rolls: &mut Option<&mut crate::fasthash::IndexMap<String, i64>>, bonus: &crate::fasthash::IndexMap<String, i64>) -> Vec<String> {
         if group.len() == 1 {
             return group.to_vec();
         }
         let mut thrown: Vec<(String, i64)> = Vec::new();
         for t in group {
-            let r = b.roll_2d6();
+            let r = b.roll_2d6() + bonus.get(t).copied().unwrap_or(0);
             thrown.push((t.clone(), r));
         }
         b.initiative_throws.push(thrown.clone());
@@ -94,7 +120,7 @@ pub fn initiative_order(b: &mut Battle, teams: &[String], mut rolls: Option<&mut
         for value in values {
             let tied: Vec<String> = group.iter().filter(|t| thrown.iter().find(|(x, _)| x == *t).unwrap().1 == value).cloned().collect();
             if tied.len() > 1 {
-                ordered.extend(settle(b, &tied, rolls));
+                ordered.extend(settle(b, &tied, rolls, bonus));
             } else {
                 ordered.extend(tied);
             }
@@ -102,7 +128,7 @@ pub fn initiative_order(b: &mut Battle, teams: &[String], mut rolls: Option<&mut
         ordered
     }
     b.initiative_throws.clear();
-    settle(b, teams, &mut rolls)
+    settle(b, teams, &mut rolls, bonus)
 }
 
 /// Princess's move index: higher goes first; a unit not on the board goes first.

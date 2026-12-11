@@ -1,7 +1,7 @@
 # scenario cov_mortar_indirect
-# seed 1: winner Red, 16 turns
-#   Red: 187.0 of 318.0 armor + structure left, team destroyed False, units 1, 11 hits of 50 attacks, 145.0 damage dealt
-#   Blue: 146.0 of 296.0 armor + structure left, team destroyed True, units 1, 4 hits of 19 attacks, 42.0 damage dealt
+# seed 1: winner Red, 17 turns
+#   Red: 244.0 of 318.0 armor + structure left, team destroyed False, units 1, 18 hits of 57 attacks, 187.0 damage dealt
+#   Blue: 95.0 of 296.0 armor + structure left, team destroyed True, units 1, 4 hits of 19 attacks, 42.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -490,9 +490,6 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 8.
   All critical slots in Right Arm marked DESTROYED.
   13 damage remains, transfers to Center Torso.
   [STANDARD/ENERGY] 13 armor pts destroyed at armor (24 -> 11 remaining).
-PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 10.
-  Succeeded - remains standing.
   [Heat] Red: 0 + movement 1 + weapons 35 + engine 0 - sinks 24 -> 12
   [Heat] Red: heat 12 -> next turn -2 Walking MP, +1 to ranged attacks.
   [Heat] Blue: 9 + movement 2 + weapons 0 + engine 10 - sinks 20 -> 1
@@ -500,37 +497,34 @@ Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and str
   -- end of turn 14: Blue @ 1304 N: HP 199, pilot hits 1, engine 2, gyro 0, heat 1
 
 === TURN 15 ===
-  Initiative: Red lost the roll, moves first (rolled Red 4, Blue 7).
-  [Movement select] Red: score 658.141 = dealt 38.01 x1.05 + (HP 341.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 5.90 x my future 10.70 [two-ply, 12 of 13 spots (grid search) x 507 replies (short list); modeled reply Blue -> 0707 SW Run]
-  [Movement] Red: 0609 NE -> 0609 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 1 / run 2 / jump 0)
-  [Movement select] Blue: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
+  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 4).
+  [Movement select] Blue: no spot deals damage even before the reply (two-ply, 507 spots) - closing fallback found nothing; nearest reachable spot to the enemy
   [Movement] Blue: 1304 N -> 0707 SW, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Movement select] Red: score 658.141 = dealt 38.01 x1.05 + (HP 341.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 5.90 x my future 10.70 [enemy held at 0707; 12 spots with LOS]
+  [Movement] Red: 0609 NE -> 0609 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 1 / run 2 / jump 0)
+  [Ranged] Blue -> Red: range 3, base TN 6 (G gunnery skill 4 + A you ran 2); firing nothing (weapon heat 0 of budget 37 = max 30 + sink 20 - current 1 - movement 2 - other 10; expected dmg 0.00)
   [Ranged] Red -> Blue: range 3, base TN 7 (G gunnery skill 4 + T target's movement 2 + O your heat 1); firing ['CLStreakSRM6', 'CLSmallPulseLaser', 'CLStreakSRM6', 'CLSmallPulseLaser', 'CLERPPC', 'CLERPPC'] (weapon heat 42 of budget 42 = max 30 + sink 24 - current 12 - movement 0 - other 0; expected dmg 35.00)
   [Ranged] Red fires in order: ['CLERPPC', 'CLERPPC', 'CLSmallPulseLaser', 'CLSmallPulseLaser', 'CLStreakSRM6', 'CLStreakSRM6'].
+    CLERPPC: needs 7 (G gunnery skill 4 + T target's movement 2 + O your heat 1), rolled 7 -> HIT
     CLERPPC: needs 7 (G gunnery skill 4 + T target's movement 2 + O your heat 1), rolled 11 -> HIT
-    CLERPPC: needs 7 (G gunnery skill 4 + T target's movement 2 + O your heat 1), rolled 11 -> HIT
-    CLSmallPulseLaser: needs 7 (G gunnery skill 4 + T target's movement 2 + O your heat 1 + O CLSmallPulseLaser's own modifier -2 + R medium range 2), rolled 7 -> HIT
     CLSmallPulseLaser: needs 7 (G gunnery skill 4 + T target's movement 2 + O your heat 1 + O CLSmallPulseLaser's own modifier -2 + R medium range 2), rolled 11 -> HIT
+    CLSmallPulseLaser: needs 7 (G gunnery skill 4 + T target's movement 2 + O your heat 1 + O CLSmallPulseLaser's own modifier -2 + R medium range 2), rolled 7 -> HIT
     CLStreakSRM6: needs 7 (G gunnery skill 4 + T target's movement 2 + O your heat 1), rolled 11 -> HIT
       [Clan Streak SRM 6 Ammo: 13 shots left]
-    CLStreakSRM6: needs 7 (G gunnery skill 4 + T target's movement 2 + O your heat 1), rolled 6 -> miss
-      Streak missed - launcher doesn't fire: no heat, no ammo.
-  [Ranged] Blue -> Red: range 3, base TN 6 (G gunnery skill 4 + A you ran 2); firing nothing (weapon heat 0 of budget 37 = max 30 + sink 20 - current 1 - movement 2 - other 10; expected dmg 0.00)
+    CLStreakSRM6: needs 7 (G gunnery skill 4 + T target's movement 2 + O your heat 1), rolled 11 -> HIT
+      [Clan Streak SRM 6 Ammo: 12 shots left]
+  [Resolve] Red -> Blue: CLERPPC
+    CLERPPC hit for 15:
+      Hit location roll 6 (left table): Left Leg.
+15 damage (ENERGY) incoming to Left Leg (armor).
+  [STANDARD/ENERGY] 9 armor pts destroyed at armor (9 -> 0 remaining). 6 damage applied to structure [STANDARD] (15 -> 9/15 remaining).
+  Check for possible critical. Roll a 4.
+    No critical hit.
   [Resolve] Red -> Blue: CLERPPC
     CLERPPC hit for 15:
       Hit location roll 4 (left table): Left Arm.
 15 damage (ENERGY) incoming to Left Arm (armor).
   [STANDARD/ENERGY] 15 armor pts destroyed at armor (16 -> 1 remaining).
-  [Resolve] Red -> Blue: CLERPPC
-    CLERPPC hit for 15:
-      Hit location roll 4 (left table): Left Arm.
-15 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 1 armor pts destroyed at armor (1 -> 0 remaining). 10 damage applied to structure [STANDARD] (10 -> 0/10 remaining).
-  Left Arm destroyed with no live explosive components - no critical roll.
-  Left Arm DESTROYED!
-  All critical slots in Left Arm marked DESTROYED.
-  4 damage remains, transfers to Left Torso.
-  [STANDARD/ENERGY] 4 armor pts destroyed at armor (17 -> 13 remaining).
   [Resolve] Red -> Blue: CLSmallPulseLaser
     CLSmallPulseLaser hit for 3:
       Hit location roll 10 (left table): Right Arm.
@@ -542,90 +536,66 @@ Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and str
     CLSmallPulseLaser hit for 3:
       Hit location roll 5 (left table): Left Arm.
 3 damage (ENERGY) incoming to Left Arm (armor).
-  Left Arm already destroyed - damage transfers to Left Torso.
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (13 -> 10 remaining).
+  [STANDARD/ENERGY] 1 armor pts destroyed at armor (1 -> 0 remaining). 2 damage applied to structure [STANDARD] (10 -> 8/10 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
   [Resolve] Red -> Blue: CLStreakSRM6
     CLStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
-      Group 1/6: Hit location roll 6 (left table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (9 -> 7 remaining).
+      Group 1/6: Hit location roll 7 (left table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (17 -> 15 remaining).
       Group 2/6: Hit location roll 7 (left table): Left Torso.
 2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (10 -> 8 remaining).
-      Group 3/6: Hit location roll 7 (left table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (15 -> 13 remaining).
+      Group 3/6: Hit location roll 8 (left table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (8 -> 6 remaining).
       Group 4/6: Hit location roll 8 (left table): Center Torso.
 2 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (8 -> 6 remaining).
-      Group 5/6: Hit location roll 8 (left table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (6 -> 4 remaining).
-      Group 6/6: Hit location roll 6 (left table): Left Leg.
+      Group 5/6: Hit location roll 6 (left table): Left Leg.
 2 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (7 -> 5 remaining).
-PSR trigger: 48 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 7.
-  Succeeded - remains standing.
-  [Heat] Red: 12 + movement 0 + weapons 38 + engine 0 - sinks 24 -> 26
-  [Heat] Red: SHUT DOWN (heat 26, shutdown avoid roll needs 10, rolled 6).
-  [Heat] Red: ammo explosion avoid roll at heat 26: needs 6, rolled 11 - avoided.
-  [Heat] Red: heat 26 -> next turn -5 Walking MP, +4 to ranged attacks.
-  [Heat] Blue: 1 + movement 2 + weapons 0 + engine 10 - sinks 20 -> 0
-  -- end of turn 15: Red @ 0609 NE: HP 244, pilot hits 2, engine 0, gyro 0, heat 26 [SHUT DOWN]
-  -- end of turn 15: Blue @ 0707 SW: HP 151, pilot hits 1, engine 2, gyro 0, heat 0
-
-=== TURN 16 ===
-  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 9).
-  [Movement] Red: shut down - skips movement (immobile).
-  [Movement select] Blue: CHARGE (TN 4, P 0.92, 39 dmg) on Red: score 165.209 = dealt 40.72 x1.63 + (HP 208.0 - received 6.85 x1.00 - PSR 0.00) / enemy future 11.29 x my future 5.55 [incl. self-damage] beats 111.223
-  [Movement] Blue declares a CHARGE against Red (stops adjacent; 5 hexes counting the target's hex).
-  [Movement] Blue: 0707 SW -> 0510 NE, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Ranged] Red: shut down - no attacks.
-  [Ranged] Blue: charging Red - no ranged attacks this turn (pp.78-79).
-  [Physical] Blue -> Red: CHARGE needs 4 (piloting 5 + AMM 2 + TMM -4 + terrain 0 + comparative +1), rolled 10 -> HIT
-    Charge: Red takes 39 (rear), Blue takes 7.
-    Charge: 5 to Red's Left Leg.
-5 damage (PHYSICAL) incoming to Left Leg (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (28 -> 23 remaining).
-    Charge: 5 to Red's Center Torso.
-5 damage (PHYSICAL) incoming to Center Torso (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at rear_armor (9 -> 4 remaining).
-    Charge: 5 to Red's Left Torso.
-5 damage (PHYSICAL) incoming to Left Torso (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at rear_armor (8 -> 3 remaining).
-    Charge: 5 to Red's Left Arm.
-5 damage (PHYSICAL) incoming to Left Arm (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (6 -> 1 remaining).
-    Charge: 5 to Red's Right Leg.
-5 damage (PHYSICAL) incoming to Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (22 -> 17 remaining).
-    Charge: 5 to Red's Center Torso.
-5 damage (PHYSICAL) incoming to Center Torso (rear_armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at rear_armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (22 -> 21/22 remaining).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (9 -> 7/15 remaining).
   Check for possible critical. Roll a 7.
     No critical hit.
-    Charge: 5 to Red's Right Torso.
-5 damage (PHYSICAL) incoming to Right Torso (rear_armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (5 -> 0/15 remaining).
-  Right Torso destroyed with no live explosive components - no critical roll.
-  Right Torso DESTROYED!
-    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 22).
-    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 20).
-    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 18).
-    Heat sink destroyed (CLDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 16).
-  All critical slots in Right Torso marked DESTROYED.
-  Right Arm also destroyed (side torso rule).
-  All critical slots in Right Arm marked DESTROYED.
-  0 damage remains, transfers to Center Torso.
-    Charge: 4 to Red's Left Torso.
-4 damage (PHYSICAL) incoming to Left Torso (rear_armor).
-  [STANDARD/PHYSICAL] 3 armor pts destroyed at rear_armor (3 -> 0 remaining). 1 damage applied to structure [STANDARD] (15 -> 14/15 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-    Charge (attacker): 5 to Blue's Center Torso.
-5 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (21 -> 20/21 remaining).
+      Group 6/6: Hit location roll 6 (left table): Left Leg.
+2 damage (MISSILE) incoming to Left Leg (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/15 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+  Critical hit pool at Left Leg:
+    1: Hip (slot 1)
+    2: Upper Leg Actuator (slot 2)
+    3: Lower Leg Actuator (slot 3)
+    4: Foot Actuator (slot 4)
+    Slot roll: 1 on 1D4 (one die over the 4 slots that can take the hit; p.94).
+    1/2 Criticals: Hip hit.
+      Current crit slots in Left Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Leg actuator hit at Left Leg (1 destroyed there) - walk MP now 4.
+      Hip specifically destroyed at Left Leg - running-mode Movement Phase PSR trigger now active.
+  Critical hit pool at Left Leg:
+    1: Upper Leg Actuator (slot 2)
+    2: Lower Leg Actuator (slot 3)
+    3: Foot Actuator (slot 4)
+    Slot roll: 1 on 1D3 (one die over the 3 slots that can take the hit; p.94).
+    2/2 Criticals: Upper Leg Actuator hit.
+      Current crit slots in Left Leg: ['DESTROYED', 'DESTROYED', 'Lower Leg Actuator', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Leg actuator hit at Left Leg (2 destroyed there) - walk MP now 3.
+  [Resolve] Red -> Blue: CLStreakSRM6
+    CLStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
+      Group 1/6: Hit location roll 9 (left table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
+      Group 2/6: Hit location roll 11 (left table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (26 -> 24 remaining).
+      Group 3/6: Hit location roll 8 (left table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
+      Group 4/6: Hit location roll 8 (left table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (21 -> 19/21 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
   Critical hit pool at Center Torso:
@@ -637,30 +607,194 @@ Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and str
     6: Gyro (slot 7)
     7: Engine (slot 8)
     8: Engine (slot 9)
-    Slot roll: 8 on 1D8 (one die over the 8 slots that can take the hit; p.94).
-    1/1 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'DESTROYED', '-Empty-', '-Empty-']
-      Engine hit (3/3).
-    Red is displaced 0609 -> 0709; Blue advances into 0609.
-PSR trigger: 50 armor+structure lost this phase (>=20) -> +1.
-PSR trigger: charged -> +2.
-Shut down - Attack Phase PSR auto-fails.
-FALL (auto-fail (shut down)): Minsk 2 takes 7 falling damage (1D6 4: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (IMPACT) incoming to Right Torso (armor).
+    Slot roll: 5 on 1D8 (one die over the 8 slots that can take the hit; p.94).
+    1/1 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'DESTROYED', 'Gyro', 'Engine', 'Engine', 'DESTROYED', '-Empty-', '-Empty-']
+      Gyro hit (1/2).
+      Group 5/6: Hit location roll 11 (left table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (24 -> 22 remaining).
+      Group 6/6: Hit location roll 5 (left table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/10 remaining).
+  Check for possible critical. Roll a 2.
+    No critical hit.
+PSR trigger: 60 armor+structure lost this phase (>=20) -> +1.
+PSR trigger: 2 leg actuator(s) destroyed at Left Leg this phase -> +2, one roll.
+PSR trigger: Gyro hit this phase -> +2.
+Blue: Attack Phase PSR 1/3: needs 10 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Left Leg this phase 2 + O gyro hit this phase 2). Rolled 7.
+  Failed - falls. (2 more not rolled.)
+FALL (failed Attack Phase PSR): Crossbow D takes 7 falling damage (1D6 2: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 9 -> Left Leg
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (5 -> 0/15 remaining).
+  Left Leg destroyed with no live explosive components - no critical roll.
+  Left Leg DESTROYED!
+  All critical slots in Left Leg marked DESTROYED.
+  0 damage remains, transfers to Left Torso.
+  Fall cluster (2 dmg): rolled 6 -> Right Torso
+2 damage (IMPACT) incoming to Right Torso (armor).
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (25 -> 20 remaining).
-  Fall cluster (2 dmg): rolled 5 -> Right Leg
-2 damage (IMPACT) incoming to Right Leg (armor).
-  [STANDARD/IMPACT] 2 armor pts destroyed at armor (17 -> 15 remaining).
-  Seatbelt check: immobile - pilot takes 1 hit automatically (3/6).
-Physical Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 9.
-  Pilot stays conscious.
-  [Heat] Red: 26 + movement 0 + weapons 0 + engine 0 - sinks 16 -> 10
-  [Heat] Red: heat 10 is below 14 - power plant restarts automatically.
-  [Heat] Red: heat 10 -> next turn -2 Walking MP, +1 to ranged attacks.
-  [End] Red is now CRIPPLED (BattleMech Manual definition).
-  -- end of turn 16: Red @ 0709 NE: HP 187, pilot hits 3, engine 0, gyro 0, heat 10 [PRONE]
-  -- end of turn 16: Blue @ 0510 NE: HP 146, pilot hits 1, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (19 -> 17/21 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+  Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
+  [Heat] Red: 12 + movement 0 + weapons 42 + engine 0 - sinks 24 -> 30
+  [Heat] Red: SHUT DOWN (heat 30 (30+: automatic)).
+  [Heat] Red: ammo explosion avoid roll at heat 30: needs 8, rolled 10 - avoided.
+  [Heat] Red: heat 30 -> next turn -5 Walking MP, +4 to ranged attacks.
+  [Heat] Blue: 1 + movement 2 + weapons 0 + engine 10 - sinks 20 -> 0
+  -- end of turn 15: Red @ 0609 NE: HP 244, pilot hits 2, engine 0, gyro 0, heat 30 [SHUT DOWN]
+  -- end of turn 15: Blue @ 0707 SW: HP 132, pilot hits 1, engine 2, gyro 1, heat 0 [PRONE]
 
->>> Battle over on turn 16: Blue destroyed. <<<
+=== TURN 16 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 5).
+Stand attempt 1: needs 10 (G piloting skill 5 + O gyro hits taken earlier 2 + O legs destroyed earlier 4 + O standing up -1). Rolled 6.
+  Failed to stand.
+FALL (failed to stand): Crossbow D takes 7 falling damage (1D6 4: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 5 -> Right Leg
+5 damage (IMPACT) incoming to Right Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (22 -> 17 remaining).
+  Fall cluster (2 dmg): rolled 8 -> Left Torso
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (13 -> 11 remaining).
+  Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
+Insufficient MP (<2) remaining for another stand attempt. Remains prone.
+  [Movement] Blue: still prone at 0707.
+  [Movement] Red: shut down - skips movement (immobile).
+  [Ranged] Blue -> Red: range 3, base TN 4 (G gunnery skill 4 + A you ran 2 + T target's movement -4 + O firing while prone 2); firing nothing (aimed at Center Torso) (weapon heat 0 of budget 38 = max 30 + sink 20 - current 0 - movement 2 - other 10; expected dmg 0.00)
+  [Ranged] Red: shut down - no attacks.
+  [Heat] Red: 30 + movement 0 + weapons 0 + engine 0 - sinks 24 -> 6
+  [Heat] Red: heat 6 is below 14 - power plant restarts automatically.
+  [Heat] Red: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 10 - sinks 20 -> 0
+  -- end of turn 16: Red @ 0609 NE: HP 244, pilot hits 2, engine 0, gyro 0, heat 6
+  -- end of turn 16: Blue @ 0707 SW: HP 125, pilot hits 1, engine 2, gyro 1, heat 0 [PRONE]
+
+=== TURN 17 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 8).
+  [Movement select] Red: score 1566.241 = dealt 84.50 x1.07 + (HP 341.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 4.67 x my future 20.20 [two-ply, 28 of 37 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0707 SW Run]
+  [Movement] Red: 0609 NE -> 0609 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 2 / run 3 / jump 0)
+Stand attempt 1: needs 10 (G piloting skill 5 + O gyro hits taken earlier 2 + O legs destroyed earlier 4 + O standing up -1). Rolled 11.
+  Success - Crossbow D is standing (remaining running MP 0).
+  [Movement select] Blue: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Blue: 0707 SW -> 0707 SE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
+  [Ranged] Red -> Blue: range 3, base TN 4 (G gunnery skill 4); firing ['CLStreakSRM6', 'CLSmallPulseLaser', 'Clan Mech Mortar-4', 'CLStreakSRM6', 'CLSmallPulseLaser', 'CLERPPC', 'CLERPPC'] (weapon heat 47 of budget 48 = max 30 + sink 24 - current 6 - movement 0 - other 0; expected dmg 55.44)
+  [Ranged] Red fires in order: ['CLERPPC', 'CLERPPC', 'CLSmallPulseLaser', 'CLSmallPulseLaser', 'CLStreakSRM6', 'CLStreakSRM6', 'Clan Mech Mortar-4'].
+    CLERPPC: needs 4 (G gunnery skill 4), rolled 9 -> HIT
+    CLERPPC: needs 4 (G gunnery skill 4), rolled 10 -> HIT
+    CLSmallPulseLaser: needs 4 (G gunnery skill 4 + O CLSmallPulseLaser's own modifier -2 + R medium range 2), rolled 5 -> HIT
+    CLSmallPulseLaser: needs 4 (G gunnery skill 4 + O CLSmallPulseLaser's own modifier -2 + R medium range 2), rolled 6 -> HIT
+    CLStreakSRM6: needs 4 (G gunnery skill 4), rolled 8 -> HIT
+      [Clan Streak SRM 6 Ammo: 11 shots left]
+    CLStreakSRM6: needs 4 (G gunnery skill 4), rolled 4 -> HIT
+      [Clan Streak SRM 6 Ammo: 10 shots left]
+    Clan Mech Mortar-4: needs 11 (G gunnery skill 4 + O Clan Mech Mortar-4's own modifier 3 + R inside the weapon's minimum range 4), rolled 4 -> miss [Clan Ammo SC Mortar-4: 1 shots left]
+  [Ranged] Blue -> Red: range 3, base TN 6 (G gunnery skill 4 + A you ran 2); firing nothing (weapon heat 0 of budget 38 = max 30 + sink 20 - current 0 - movement 2 - other 10; expected dmg 0.00)
+  [Resolve] Red -> Blue: CLERPPC
+    CLERPPC hit for 15:
+      Hit location roll 5 (right table): Right Arm.
+15 damage (ENERGY) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 15 damage applied to structure [STANDARD] (17 -> 2/21 remaining).
+  Check for possible critical. Roll a 4.
+    No critical hit.
+  [Resolve] Red -> Blue: CLERPPC
+    CLERPPC hit for 15:
+      Hit location roll 2 (right table): Right Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 4 -> Right Arm
+15 damage (ENERGY) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/21 remaining).
+  Center Torso destroyed with no live explosive components - no critical roll.
+  Center Torso DESTROYED!
+    Engine hit (3/3) from Center Torso destruction.
+    Engine hit (4/3) from Center Torso destruction.
+    Gyro hit (2/2) from Center Torso destruction.
+    Gyro hit (3/2) from Center Torso destruction.
+    Gyro hit (4/2) from Center Torso destruction.
+    Engine hit (5/3) from Center Torso destruction.
+    Engine hit (6/3) from Center Torso destruction.
+  All critical slots in Center Torso marked DESTROYED.
+  13 damage remains, transfers to nowhere (attack finished).
+      Additional critical hit due to TAC (at Center Torso: Right Arm was already destroyed).
+  Center Torso destroyed with no live explosive components - no critical roll.
+  [Resolve] Red -> Blue: CLSmallPulseLaser
+    CLSmallPulseLaser hit for 3:
+      Hit location roll 5 (right table): Right Arm.
+3 damage (ENERGY) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+  [Resolve] Red -> Blue: CLSmallPulseLaser
+    CLSmallPulseLaser hit for 3:
+      Hit location roll 6 (right table): Right Leg.
+3 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (17 -> 14 remaining).
+  [Resolve] Red -> Blue: CLStreakSRM6
+    CLStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
+      Group 1/6: Hit location roll 7 (right table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+      Group 2/6: Hit location roll 8 (right table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+      Group 3/6: Hit location roll 7 (right table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+      Group 4/6: Hit location roll 4 (right table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+      Group 5/6: Hit location roll 3 (right table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (14 -> 12 remaining).
+      Group 6/6: Hit location roll 11 (right table): Left Leg.
+2 damage (MISSILE) incoming to Left Leg (armor).
+  Left Leg already destroyed - damage transfers to Left Torso.
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (11 -> 9 remaining).
+  [Resolve] Red -> Blue: CLStreakSRM6
+    CLStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
+      Group 1/6: Hit location roll 4 (right table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+      Group 2/6: Hit location roll 6 (right table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (12 -> 10 remaining).
+      Group 3/6: Hit location roll 3 (right table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (10 -> 8 remaining).
+      Group 4/6: Hit location roll 4 (right table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+      Group 5/6: Hit location roll 2 (right table): Right Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 6 -> Right Leg
+2 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (8 -> 6 remaining).
+      Additional critical hit due to TAC.
+  Check for possible critical. Roll a 6.
+    No critical hit.
+      Group 6/6: Hit location roll 4 (right table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+  [Heat] Red: 6 + movement 0 + weapons 47 + engine 0 - sinks 24 -> 29
+  [Heat] Red: SHUT DOWN (heat 29, shutdown avoid roll needs 10, rolled 4).
+  [Heat] Red: ammo explosion avoid roll at heat 29: needs 8, rolled 9 - avoided.
+  [Heat] Red: heat 29 -> next turn -5 Walking MP, +4 to ranged attacks.
+  -- end of turn 17: Red @ 0609 NE: HP 244, pilot hits 2, engine 0, gyro 0, heat 29 [SHUT DOWN]
+  -- end of turn 17: Blue @ 0707 SE: HP 95, pilot hits 1, engine 6, gyro 4, heat 0 [DESTROYED (Center Torso Destroyed)]
+
+>>> Battle over on turn 17: Blue destroyed. <<<

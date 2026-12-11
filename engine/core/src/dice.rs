@@ -109,3 +109,20 @@ mod tests {
         assert!((0..20).any(|_| a.pick_number(1_000_000) != b.pick_number(1_000_000)));
     }
 }
+
+/// A seed as the pages and the Lab send it (code review S9): a JSON number, or text, since a seed can pass JavaScript's
+/// exact-integer limit. Every entry point reads seeds this one way, so a crash line names a seed that replays the crash.
+pub fn parse_seed(v: &serde_json::Value) -> Option<u64> {
+    v.as_u64().or_else(|| v.as_str().and_then(|t| t.trim().parse().ok()))
+}
+
+/// A battle number (1-based): missing means battle 1; 0 or anything else that is not a battle number is refused.
+pub fn parse_sim(v: &serde_json::Value) -> Result<u64, String> {
+    if v.is_null() {
+        return Ok(1);
+    }
+    match v.as_u64() {
+        Some(n) if n >= 1 => Ok(n),
+        _ => Err("battles are numbered from 1".to_string()),
+    }
+}

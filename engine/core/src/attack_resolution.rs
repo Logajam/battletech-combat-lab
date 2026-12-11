@@ -101,13 +101,14 @@ pub fn target_side_part(b: &Battle, attacker: UnitId, target: UnitId) -> i64 {
     part
 }
 
-/// The target's movement modifier - immobile -4, else its TMM; stuck / size modifiers.
+/// The target's movement modifier: its TMM for the hexes it moved this turn, plus -4 if it is immobile; stuck / size modifiers.
+/// The TMM lasts the whole turn even if the 'Mech goes prone, falls or becomes immobile, and an immobile 'Mech's -4 is ADDED to it
+/// (Core p.63, with its example: ran 7 hexes, made immobile in the Ranged Attack Phase, physical attacks take +3 and -4; p.64).
+/// (Code review 2026-12-11, A1: the -4 used to REPLACE the TMM, up to 6 points too easy to hit.)
 pub fn target_tmm(m: &Mech) -> i64 {
     let stuck = (if hazards::is_stuck(m) { hazards::STUCK_TO_HIT } else { 0 }) + target_size_modifier(m);
-    if is_immobile(m) {
-        return IMMOBILE_TMM + stuck;
-    }
-    combat::fc_to_tmm(m.move_fc, m.move_mode == "Jump").unwrap() + stuck
+    let moved = combat::fc_to_tmm(m.move_fc, m.move_mode == "Jump").unwrap();
+    moved + if is_immobile(m) { IMMOBILE_TMM } else { 0 } + stuck
 }
 
 pub fn side_by_relative_hexside(r: i64) -> &'static str {
@@ -117,6 +118,13 @@ pub fn side_by_relative_hexside(r: i64) -> &'static str {
         3 => "rear",
         _ => "left",
     }
+}
+
+/// Partial cover an INDIRECT attack keeps (Core p.70): none, except a target standing partly in water (Depth 1 for a standard 'Mech; p.66)
+/// keeps its +1 and its leg protection. Building cover would count too; the engine has no building partial cover. (Code review
+/// 2026-12-11, A4: all cover used to be dropped.)
+pub fn indirect_cover(b: &Battle, target: UnitId) -> i64 {
+    if crate::water::state(b, target) == crate::water::PARTIAL { 1 } else { 0 }
 }
 
 /// A 'Mech's height for line of sight (p.57).
@@ -702,7 +710,8 @@ pub fn resolve_hit(b: &mut Battle, target: UnitId, damage: i64, damage_type: Dam
         b.log(format!("      Head hit - pilot takes 1 hit ({}/6), regardless of armor.", ph));
     }
     let floating = b.cfg.b("FLOATING_CRITICALS");
-    if loc_roll == 2 && floating && !b.units[target].locations[&loc].destroyed {
+    // (the first roll's location may already be destroyed: the re-roll says where the shot goes, Core p.95; code review B10)
+    if loc_roll == 2 && floating {
         b.log("      Roll of 2 - Through-Armor Critical (floating) triggered.");
         let tac_side = side;
         let mut tac_roll = b.roll_2d6();
@@ -720,11 +729,21 @@ pub fn resolve_hit(b: &mut Battle, target: UnitId, damage: i64, damage_type: Dam
             let ph = b.units[target].pilot_hits;
             b.log(format!("      Head hit - pilot takes 1 hit ({}/6), regardless of armor.", ph));
         }
+        // the critical goes where the damage lands: inward past locations already destroyed (p.94), and it passes inward again if
+        // this hit destroys that location (as the standard TAC below; code review 2026-12-11, B10)
+        let mut crit_loc = tac_loc.clone();
+        while b.units[target].locations[crit_loc.as_str()].destroyed {
+            match transfer_map(&crit_loc) {
+                Some(n) => crit_loc = n.to_string(),
+                None => break,
+            }
+        }
         let d = protected(b, target, &tac_loc, damage, tac_side, heat_weapon);
-        let armor_before = armor_left(b, target, &tac_loc, tac_armor_field);
+        let armor_before = armor_left(b, target, &crit_loc, tac_armor_field);
         apply_damage(b, target, &tac_loc, Num::I(d), tac_armor_field, damage_type);
-        b.log("      Additional critical hit due to TAC.");
-        tac_check(b, target, &tac_loc, damage_type, false, armor_before, d);
+        b.log(format!("      Additional critical hit due to TAC{}.", if crit_loc != tac_loc { format!(" (at {}: {} was already destroyed)", crit_loc, tac_loc) } else { String::new() }));
+        let destroyed = b.units[target].locations[crit_loc.as_str()].destroyed;
+        tac_check(b, target, &crit_loc, damage_type, destroyed, armor_before, d);
         return Some(tac_loc);
     }
     let mut tac_loc: Option<String> = None;
@@ -1341,16 +1360,38 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     // friendly spotter of this target; with no spotter only 'Mech mortars may (TO:AUE p.136, +2 more).
     let mut spotter: Option<crate::spotting::SpotterUse> = None;
     let mut indirect_ok: Vec<ItemId> = Vec::new();
+    let mut narc_alone = false;
     if !los.los {
         let capable = crate::spotting::indirect_capable(b, attacker);
         if !capable.is_empty() {
             spotter = crate::spotting::best_spotter(b, attacker, target);
         }
-        if let Some(sp) = &spotter {
+        // NARC (Core p.70, p.193; code review G-A2): Narc-equipped missiles that can fire indirectly may do so at a target carrying a
+        // working Narc homing pod with no spotter, ignoring the spotter's line, movement and attacking modifiers (indirect +1 and the
+        // target hex's own terrain stay); they lose the direct -1 and +2 cluster bonuses.
+        let narc_ids: Vec<ItemId> = if capable.is_empty() || !crate::electronics::homing_working(b, attacker, target) {
+            Vec::new()
+        } else {
+            capable.iter().copied().filter(|w| crate::electronics::munitions(&b.units[attacker], *w).iter().any(|m| m == "narc")).collect()
+        };
+        if !narc_ids.is_empty() {
+            let alone = crate::spotting::INDIRECT_MODIFIER + crate::los::target_hex_modifier(t_hex, &b.board).unwrap();
+            let delta = spotter.as_ref().map_or(0, |sp| alone - (sp.los_modifier + sp.extra));
+            b.narc_indirect.retain(|x| (x.0, x.1) != (attacker, target));
+            b.narc_indirect.push((attacker, target, delta, spotter.is_none()));
+        }
+        if spotter.is_none() && !narc_ids.is_empty() {
+            indirect = true;
+            indirect_ok = narc_ids;
+            cover = indirect_cover(b, target);
+            los = LOSResult { los: true, modifier: crate::los::target_hex_modifier(t_hex, &b.board).unwrap() + cover, distance: hex_distance(a_hex, t_hex) };
+            narc_alone = true;
+            b.log(format!("  [Ranged] {}: no LOS to {} - its Narc missiles fire indirectly at the Narc pod with no spotter (indirect +1, target hex terrain only; p.70).", a_name, t_name));
+        } else if let Some(sp) = &spotter {
             indirect = true;
             indirect_ok = capable;
-            los = LOSResult { los: true, modifier: sp.los_modifier, distance: hex_distance(a_hex, t_hex) };
-            cover = 0;
+            cover = indirect_cover(b, target);
+            los = LOSResult { los: true, modifier: sp.los_modifier + cover, distance: hex_distance(a_hex, t_hex) };
             b.log(format!("  [Ranged] {}: no LOS to {} - fires indirectly ({}; p.70).", a_name, t_name, sp.note));
             if !dry && !b.units[attacker].is_princess_family() {
                 // Daniel, 2026-11-20: stub markers for what Gladiator / Hydra can't do yet. They take an indirect shot
@@ -1366,8 +1407,8 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             }
             indirect = true;
             indirect_ok = mortars;
-            los = LOSResult { los: true, modifier: crate::los::target_hex_modifier(t_hex, &b.board).unwrap(), distance: hex_distance(a_hex, t_hex) };
-            cover = 0;
+            cover = indirect_cover(b, target);
+            los = LOSResult { los: true, modifier: crate::los::target_hex_modifier(t_hex, &b.board).unwrap() + cover, distance: hex_distance(a_hex, t_hex) };
             b.log(format!(
                 "  [Ranged] {}: no LOS to {} - only its mortars may fire, indirectly (+{}: indirect +1, no spotter +2; target hex terrain only).",
                 a_name,
@@ -1454,7 +1495,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     let prone_mod = prone_target_modifier(&b.units[target], distance);
     // p.70: a spotter that also attacks takes +1 on its own attacks; an indirect attack adds the spotter's modifiers
     let spot_own = crate::spotting::own_attack_modifier(b, attacker) + crate::tac_munitions::emp_modifier(b, attacker);
-    let spot_extra = spotter.as_ref().map_or(0, |s| s.extra);
+    let spot_extra = spotter.as_ref().map_or(if narc_alone { crate::spotting::INDIRECT_MODIFIER } else { 0 }, |s| s.extra);
     if spot_own != 0 {
         cond_note = if cond_note.is_empty() { format!("spotting {}", spot_own) } else { format!("{} + spotting {}", cond_note, spot_own) };
     }
@@ -1481,8 +1522,10 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             p.extend(tp::los_parts(&trace, b, true));
         } else if let Some(sp) = &spotter {
             tp::put(&mut p, "terrain on the spotter's line", sp.los_modifier);
+            tp::put(&mut p, "target's partial cover in water", cover);
         } else {
-            tp::put(&mut p, "terrain in the target's hex", los.modifier);
+            tp::put(&mut p, "terrain in the target's hex", los.modifier - cover);
+            tp::put(&mut p, "target's partial cover in water", cover);
         }
         tp::put(&mut p, "your heat", heat_mod);
         tp::put(&mut p, "target is prone", prone_mod);
@@ -1492,7 +1535,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         p.extend(cond);
         tp::put(&mut p, "you also spotted this turn", crate::spotting::own_attack_modifier(b, attacker));
         tp::put(&mut p, "EMP", crate::tac_munitions::emp_modifier(b, attacker));
-        tp::put(&mut p, "indirect fire through a spotter", spot_extra);
+        tp::put(&mut p, if narc_alone { "indirect fire at a Narc pod" } else { "indirect fire through a spotter" }, spot_extra);
         tp::put(&mut p, "secondary target", sec_mod);
         tp::put(&mut p, "active probe sees through the smoke", probe_mod);
         tp::close(p, pre_tn, "other")
@@ -2040,6 +2083,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
     }
     // spotting for indirect fire is settled before any attack is rolled (spotting.rs)
     b.indirect_pairs.clear();
+    b.narc_indirect.clear();
     b.split_fire.clear();
     b.ranged_acted.clear();
     crate::spotting::declare_spotting(b, order, bot);
@@ -2296,13 +2340,14 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
     }
     for &m in order {
         let forced_bola = crate::tac_munitions::take_bola_psr(b, m);
-        b.with_piloting(m, |b| crate::piloting_rolls::resolve_attack_phase_psr(b, m, &forced_bola));
+        b.with_piloting(m, |b| crate::piloting_rolls::resolve_weapon_phase_psr(b, m, &forced_bola));
         crate::piloting_rolls::resolve_consciousness_checks(b, m, "Attack Phase");
     }
     // this phase's declarations end with it: next turn's firing order is worked out before its phase begins, and must not
     // see them (split fire's primaries would make its dry runs secondary attacks)
     b.split_fire.clear();
     b.indirect_pairs.clear();
+    b.narc_indirect.clear();
     b.fire_declared.clear();
     // the heat of AMS that engaged an Apollo saturation salvo at a hex (Core p.206: an AMS shot makes its heat; hex_attack.rs)
     for (u, h) in std::mem::take(&mut b.ams_heat_owed) {

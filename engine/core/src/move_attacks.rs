@@ -288,6 +288,6 @@ pub fn scored_options(b: &mut Battle, mover: UnitId, target: UnitId, pose: &Pose
         let kind = if state.charge { "CHARGE" } else { "DFA" };
         out.push((score, cand, state, format!("{} (TN {}, P {}, {} dmg)", kind, tn, crate::pyfmt::Fx(p, 2), dmg)));
     }
-    out.sort_by(|a, c| (-a.0).partial_cmp(&(-c.0)).unwrap());
+    out.sort_by(|a, c| crate::fcmp::fcmp(-a.0, -c.0));
     out
 }

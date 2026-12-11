@@ -119,7 +119,7 @@ impl Scenario {
             let (p, t) = read(cfg.s("DEFAULT_BOARD_PATH"))?;
             crate::board_parser::parse_board_file(&p, &t, &mut out)?
         };
-        crate::terrain_rules::prepare_board(&mut board, cfg.b("PASSIVE_BUILDINGS"))?;
+        crate::terrain_rules::prepare_board(&mut board, cfg.b("PASSIVE_BUILDINGS"), cfg.b("LEVEL_1_FOLIAGE"))?;
         let entries = crate::setup::roster(&cfg);
         let db = crate::equipment::EquipmentDb::load();
         let mut mechs = Vec::new();

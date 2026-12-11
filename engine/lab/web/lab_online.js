@@ -43,7 +43,16 @@
     try { localStorage.setItem(NAME_KEY, userName()); } catch (e) { /* storage off */ }
     if (ON.on) { ON.peer.send({ t: "hello", ...hello() }); resolveNames(); applyNamesToTeams(); window.drawTeams(); status(); schedulePush(true); }
   }
-  const hello = () => ({ name: userName(), proto: window.ONLINE_PROTO, units: lab.units.length, boards: lab.boards.length });
+  // build and engine (code review S3): the two battles stay the same only if both machines run the same engine. The build is the commit the
+  // Lab was made from; "desktop" or "browser" says which engine plays (the desktop Lab's own, or the one in the browser)
+  const hello = () => ({ name: userName(), proto: window.ONLINE_PROTO, units: lab.units.length, boards: lab.boards.length, build: lab.info.build || "unknown", engine: lab.info.engine || "unknown" });
+  // why two players cannot play together, in words, or "" when they can
+  function buildProblem(m) {
+    const mine = lab.info.build || "unknown", theirs = m.build || "unknown";
+    if ((lab.info.engine || "") === (m.engine || "") && mine !== "unknown" && theirs !== "unknown" && mine !== theirs)
+      return `You and ${ON.peerName} run different versions of the Combat Lab (${String(mine).slice(0, 7)} here, ${String(theirs).slice(0, 7)} there). Both players need the same version: reload the page, or update the Lab, and connect again.`;
+    return "";
+  }
 
   // the two players' team names: the host's name as typed, the guest's as typed unless it is the same (then "(2)")
   function resolveNames() {
@@ -252,7 +261,12 @@
         $("run-error").textContent = `Your unit list and ${ON.peerName}'s differ (${lab.units.length} units here, ${m.units} there): both players need the same build of the Combat Lab.`;
         ON.peer.close(); ON.peer = null; return;
       }
+      const why = buildProblem(m);
+      if (why) { $("run-error").textContent = why; ON.peer.close(); ON.peer = null; return; }
       enter();
+      // a desktop Lab and a browser play the battle with two different builds of the engine: allowed, but the two may part (the game says OUT OF STEP)
+      if (m.engine && lab.info.engine && m.engine !== lab.info.engine)
+        $("run-error").textContent = `${ON.peerName} plays in ${m.engine === "browser" ? "a browser" : "the desktop Lab"} and you in ${lab.info.engine === "browser" ? "a browser" : "the desktop Lab"}. The game should work, but if it says OUT OF STEP, play with both on the same one.`;
       return;
     }
     if (!ON.on) return;

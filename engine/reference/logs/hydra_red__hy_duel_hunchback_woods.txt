@@ -289,7 +289,7 @@ No running MP available - cannot attempt to stand (minimum movement rule). Remai
   Check for possible critical. Roll a 7.
     No critical hit.
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 5.
+Red: Attack Phase PSR: needs 10 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O legs destroyed earlier 4). Rolled 5.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 2 falling damage (halved: water, p.115) (1D6 5: front table, 5-pt clusters).
   Fall cluster (2 dmg): rolled 5 -> Right Leg

@@ -356,7 +356,7 @@ fn proposals_for(b: &mut Battle, units: &mut [Unit], unit: usize, opposing: &[us
         }
     }
     let mut v: Vec<(f64, Opt)> = best_by_hex.into_values().collect();
-    v.sort_by(|a, c| (-a.0).partial_cmp(&(-c.0)).unwrap());
+    v.sort_by(|a, c| crate::fcmp::fcmp(-a.0, -c.0));
     v
 }
 
@@ -729,7 +729,7 @@ pub fn tier_of(b: &mut Battle, mover: UnitId) -> Tier {
         ratios.insert(*u, peril_here / move_select::effective_hp(b, *u).max(1.0));
     }
     let mut order = on_board.clone();
-    order.sort_by(|a, c| (-ratios[a]).partial_cmp(&(-ratios[c])).unwrap());
+    order.sort_by(|a, c| crate::fcmp::fcmp(-ratios[a], -ratios[c]));
     let k = ((b.cfg.f("TRIAGE_FRACTION") * order.len() as f64).ceil() as usize).max(1);
     let rank = order.iter().position(|u| *u == mover).unwrap();
     if rank < k {

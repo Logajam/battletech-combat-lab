@@ -182,8 +182,9 @@ async function remoteWait(r) {
     const lost = ONL.peer.state !== "open";
     if (lost !== lostShown || (lost && lostAuto !== ONL.peer.autoActive)) { lostShown = lost; lostAuto = ONL.peer.autoActive; ask(waitMsg(lost)); }
   }, 4000);
-  try { await remoteLoop(seq); } finally { clearInterval(nag); }
-  if (!S.over) loop();
+  let refused = false;
+  try { refused = (await remoteLoop(seq)) === "refused"; } finally { clearInterval(nag); }
+  if (!S.over && !refused) loop();
 }
 async function remoteLoop(seq) {
   for (;;) {
@@ -191,10 +192,25 @@ async function remoteLoop(seq) {
     ONL.peer.note("apply", { seq, ev: ev.q !== undefined ? { q: ev.q } : { a: ev.a } });
     if (S.over) return;
     REMOTE_APPLY = true;
+    let r = null;
     try {
-      if (ev.q !== undefined) { await api("play_query", { query: ev.q }); S.recvApplied = (S.recvApplied || 0) + 1; continue; }
-      if (ev.a !== undefined) { if (SAVE.setup) SAVE.events.push({ answer: ev.a }); S.req = null; await api("play_answer", { seq, answer: ev.a }); S.recvApplied = (S.recvApplied || 0) + 1; saveSoon(); break; }
+      if (ev.q !== undefined) { r = await api("play_query", { query: ev.q }); if (!(r && r.error)) { S.recvApplied = (S.recvApplied || 0) + 1; continue; } }
+      else if (ev.a !== undefined) {
+        if (SAVE.setup) SAVE.events.push({ answer: ev.a }); S.req = null;
+        r = await api("play_answer", { seq, answer: ev.a });
+        if (r && r.error) { if (SAVE.setup) SAVE.events.pop(); }
+        else { S.recvApplied = (S.recvApplied || 0) + 1; saveSoon(); break; }
+      }
     } finally { REMOTE_APPLY = false; }
+    // this machine's engine refused the other player's move (code review S8): stop here and say so, instead of carrying on and
+    // finding out later as a confusing OUT OF STEP
+    if (r && r.error) {
+      window.__desync = { seq: gseq(), refused: ev, error: r.error };
+      console.error("REMOTE MOVE REFUSED", window.__desync);
+      setPhase(`OUT OF STEP at question ${gseq()}`);
+      ask(`<h3>The other player's move could not be applied here</h3><div class="msg">At question ${gseq()} this machine's engine refused it: ${esc(r.error)}. Use Menu, Save game to a file, and send the file with a note of what you did just before.</div>`);
+      return "refused";
+    }
   }
 }
 const HANDLERS = {};
@@ -209,7 +225,7 @@ function take(r) {
     SAVE.marks.push({ at: SAVE.events.length, turn: tn ? +tn : 0, label: `${tn ? "Turn " + tn + " \u00b7 " : ""}${ph} \u00b7 ${r.name || (r.kind === "move_order" ? "who moves next" : r.kind)}${r.name ? " (" + r.kind + ")" : ""}` });
     SAVE.events.push({ post: { kind: r.kind, unit: r.unit === undefined ? null : r.unit } }); saveSoon();
   }
-  S.req = rem ? null : r; S.units = r.units; if (r.effects) { S.effects = r.effects; MV.setEffects(r.effects); }   // fire, mines, smoke on the ground
+  S.req = rem ? null : r; S.theirs = rem; S.units = r.units; if (r.effects) { S.effects = r.effects; MV.setEffects(r.effects); }   // fire, mines, smoke on the ground
   // A TEAM THAT LOST EVERY UNIT in a game that goes on (Daniel, 2026-12-02): the engine plays on until fewer than two teams stand; this person is told once
   // and can keep watching or leave (a game with one person and bots ends for them with "Battle over", so this is for games with several people)
   if (!S.over && S.myTeam && !S.outShown) { const mine = S.units.filter((u) => u.team === S.myTeam); if (mine.length && mine.every((u) => u.destroyed)) { S.outShown = true; showCard('<b>Your team is out</b><div class="msg">Every unit of your team has been destroyed. The battle goes on without you: you can keep watching, or leave.</div><div class="row"><button class="sm" data-act="lab">Leave</button></div>'); } }
@@ -1009,10 +1025,14 @@ function losOrigin() {
 function drawLosShade(layer) {
   const o = losOrigin(); if (!o) return;
   const key = `${o.unit}:${o.hex}`;
+  // answers already had for this question are used again (code review E11: the trace covers every hex of the board, and a route drawn back and
+  // forth asked again for the same waypoints); the board does not change while one question waits
+  if (!S.losCache || S.losCache.seq !== S.seq) S.losCache = { seq: S.seq, m: new Map() };
+  if ((!S.losFor || S.losFor.key !== key) && S.losCache.m.has(key)) S.losFor = { key, unit: o.unit, set: S.losCache.m.get(key) };
   if (!S.losFor || S.losFor.key !== key) {
     if (S.losAsk !== key) {
       S.losAsk = key; const seq = S.seq;
-      query({ q: "los_from", unit: o.unit, hex: o.hex }).then((r) => { if (S.losAsk !== key || seq !== S.seq) return; S.losFor = { key, unit: o.unit, set: r && r.los ? new Set(r.los) : null }; drawMap(); }, () => { S.losAsk = null; });
+      query({ q: "los_from", unit: o.unit, hex: o.hex }).then((r) => { if (S.losAsk !== key || seq !== S.seq) return; S.losFor = { key, unit: o.unit, set: r && r.los ? new Set(r.los) : null }; if (S.losFor.set && S.losCache.seq === seq) { if (S.losCache.m.size > 64) S.losCache.m.clear(); S.losCache.m.set(key, S.losFor.set); } drawMap(); }, () => { S.losAsk = null; });
     }
   }
   const seen = S.losFor && S.losFor.unit === o.unit ? S.losFor.set : null;      // the last answer for this unit stays up until the new one arrives (no flash)

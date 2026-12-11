@@ -70,7 +70,7 @@ def run_test_file(path, args=()):
 # the integration tests of btsim_core that the `cargo test` check runs (not `--tests`: ammo_options.rs does not compile any more, see the backlog).
 # `--profile checks` (engine/Cargo.toml): release code without fat LTO, so the 14 test programs do not each spend a minute linking.
 CARGO_TEST_ARGS = ["cargo", "test", "--profile", "checks", "-q", "-p", "btsim_core", "--lib", "--test", "cl1_setup", "--test", "stage6_attach", "--test", "cl2_history",
-                   "--test", "bv_skills", "--test", "charge_targets", "--test", "zone_entry", "--test", "human_bots", "--test", "play_session", "--test", "seat_link", "--test", "jump_entry", "--test", "step_walk", "--test", "drawn_route", "--test", "bttt", "--test", "hex_attack", "--test", "homing_hex", "--test", "keepers", "--test", "c3_master_tag", "--test", "c3_rules", "--test", "c3_nova_bv", "--test", "ecm_by_radius", "--test", "apollo_saturation", "--test", "bombast_charge", "--test", "inarc_pods", "--test", "entry_route"]
+                   "--test", "bv_skills", "--test", "charge_targets", "--test", "zone_entry", "--test", "human_bots", "--test", "play_session", "--test", "seat_link", "--test", "jump_entry", "--test", "step_walk", "--test", "drawn_route", "--test", "bttt", "--test", "hex_attack", "--test", "homing_hex", "--test", "keepers", "--test", "c3_master_tag", "--test", "c3_rules", "--test", "c3_nova_bv", "--test", "ecm_by_radius", "--test", "apollo_saturation", "--test", "bombast_charge", "--test", "inarc_pods", "--test", "entry_route", "--test", "narc_indirect", "--test", "initiative_die", "--test", "forced_withdrawal"]
 
 # the website checks, the longest first so the long ones start at once (D8, 2026-12-03: their seconds on a quiet machine: online ~385, play ~330,
 # ui ~135, lab ~55, tabletop ~30, the other five ~15 each). Each has its own server on its own port; web_lab/ is made fresh BEFORE they start (build_everything).
@@ -243,7 +243,7 @@ def main(argv):
         heavy.append(("rust       check_events.py",
                       run_test_file, (os.path.join(REPO_ROOT, "tests", "check_events.py"),)))
         # CL1 settings, stage-6 attach, CL2 histories, BV skills, charge targets, walk-on zones
-        heavy.append(("rust       cargo test cl1_setup + stage6_attach + cl2_history + bv_skills + charge_targets + zone_entry + human_bots + play_session + seat_link + jump_entry + step_walk + drawn_route + bttt + hex_attack + homing_hex + keepers + c3_master_tag + c3_rules + c3_nova_bv + ecm_by_radius + apollo_saturation + bombast_charge + inarc_pods + entry_route + core unit tests",
+        heavy.append(("rust       cargo test cl1_setup + stage6_attach + cl2_history + bv_skills + charge_targets + zone_entry + human_bots + play_session + seat_link + jump_entry + step_walk + drawn_route + bttt + hex_attack + homing_hex + keepers + c3_master_tag + c3_rules + c3_nova_bv + ecm_by_radius + apollo_saturation + bombast_charge + inarc_pods + entry_route + narc_indirect + initiative_die + forced_withdrawal + core unit tests",
                       run_command, (CARGO_TEST_ARGS, os.path.join(REPO_ROOT, "engine"))))
         # the Lab's deployment modes (Switch sides, Rotate, the Centre button): `runs.rs` zone_mode_tests
         heavy.append(("rust       cargo test combatlab zone_mode",

@@ -33,13 +33,14 @@ pub fn hit_probability(tn: i64) -> f64 {
     n / 36.0
 }
 
-/// Forward-count -> Target Movement Modifier, +1 if jumped.
+/// Forward-count -> Target Movement Modifier, +1 if jumped (Core pp.68-69, Target Movement: 18-24 hexes +5, 25 or more +6;
+/// code review 2026-12-11, A2: the +6 band was missing).
 pub fn fc_to_tmm(fc: i64, jumped: bool) -> Result<i64, String> {
     if fc < 0 {
         return Err(format!("forward_count must be >= 0, got {}", fc));
     }
-    let mut tmm = 5;
-    for (max_fc, t) in [(2, 0), (4, 1), (6, 2), (9, 3), (17, 4)] {
+    let mut tmm = 6;
+    for (max_fc, t) in [(2, 0), (4, 1), (6, 2), (9, 3), (17, 4), (24, 5)] {
         if fc <= max_fc {
             tmm = t;
             break;
@@ -132,4 +133,18 @@ pub fn build_jump_states(board: &crate::board_parser::Board, start_x: i64, start
         }
     }
     Ok(states)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::fc_to_tmm;
+
+    /// Core pp.68-69, Target Movement: every band of hexes moved, and +1 for jumping (code review 2026-12-11, A2: the +6 band).
+    #[test]
+    fn target_movement_bands() {
+        for (fc, tmm) in [(0, 0), (2, 0), (3, 1), (4, 1), (5, 2), (6, 2), (7, 3), (9, 3), (10, 4), (17, 4), (18, 5), (24, 5), (25, 6), (40, 6)] {
+            assert_eq!(fc_to_tmm(fc, false).unwrap(), tmm, "{} hexes", fc);
+            assert_eq!(fc_to_tmm(fc, true).unwrap(), tmm + 1, "{} hexes jumped", fc);
+        }
+    }
 }

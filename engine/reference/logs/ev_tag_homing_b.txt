@@ -703,7 +703,7 @@ FALL (failed Attack Phase PSR): Legionnaire LGN-2XA takes 5 falling damage (1D6 
 
 === TURN 12 ===
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 11).
-Stand attempt 1: needs 8 (G piloting skill 5 + O gyro hits from earlier turns 2 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 7.
+Stand attempt 1: needs 8 (G piloting skill 5 + O gyro hits taken earlier 2 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 7.
   Failed to stand.
 FALL (failed to stand): Legionnaire LGN-2XA takes 5 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 8 -> Left Torso

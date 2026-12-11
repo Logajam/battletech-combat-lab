@@ -178,7 +178,7 @@ Red: Attack Phase PSR: needs 4 (G piloting skill 5 + O 20 or more armor and stru
       Group 3/3: Hit location roll 6 (rear table): Right Torso.
 2 damage (MISSILE) incoming to Right Torso (rear_armor).
   Right Torso already destroyed - damage transfers to Center Torso.
-  [FERRO_LAMELLOR/MISSILE] (pre-armor damage reduced 2 -> 1) 1 armor pts destroyed at armor (25 -> 24 remaining).
+  [FERRO_LAMELLOR/MISSILE] (pre-armor damage reduced 2 -> 1) 1 armor pts destroyed at rear_armor (5 -> 4 remaining).
 PSR trigger: 61 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): 'Battle Tripod' R/H3L-2X takes 6 falling damage (1D6 2: front table, 5-pt clusters).

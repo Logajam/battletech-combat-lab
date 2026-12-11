@@ -419,51 +419,79 @@ FALL (auto-fail (all crew unconscious)): Griffin GRF-1N takes 6 falling damage (
 1 damage (IMPACT) incoming to Right Leg (rear_armor).
   Right Leg already destroyed - damage transfers to Right Torso.
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/IMPACT] 1 armor pts destroyed at armor (8 -> 7 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (3 -> 2/18 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
+    9: Engine (slot 9)
+    10: Engine (slot 10)
+    11: Heat Sink (slot 11)
+    12: Jump Jet (slot 12)
+    Slot roll: 12 on 1D12 (one die over the 12 slots that can take the hit; p.94).
+    1/2 Criticals: Jump Jet slot hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'Heat Sink', 'DESTROYED']
+      Jump jet destroyed (Jump Jet) - jump MP reduced (now 2).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
+    9: Engine (slot 9)
+    10: Engine (slot 10)
+    11: Heat Sink (slot 11)
+    Slot roll: 10 on 1D11 (one die over the 11 slots that can take the hit; p.94).
+    2/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'DESTROYED', 'Heat Sink', 'DESTROYED']
+      Engine hit (1/3).
   Seatbelt check: immobile - pilot takes 1 hit automatically (3/6).
   [Heat] Red: 5 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 5
   [Heat] Red: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
-  [Heat] Blue: 2 + movement 0 + weapons 0 + engine 0 - sinks 12 -> 0
-End Phase wake-up check (pilot, 3 pilot hits): needs 7. Rolled 11.
-  Pilot wakes up.
+  [Heat] Blue: 2 + movement 0 + weapons 0 + engine 5 - sinks 12 -> 0
+End Phase wake-up check (pilot, 3 pilot hits): needs 7. Rolled 4.
+  Pilot remains unconscious.
   -- end of turn 13: Red @ 1112 S: HP 197, pilot hits 0, engine 0, gyro 0, heat 5
-  -- end of turn 13: Blue @ 1113 NW: HP 79, pilot hits 3, engine 0, gyro 0, heat 0 [PRONE]
+  -- end of turn 13: Blue @ 1113 NW: HP 79, pilot hits 3, engine 1, gyro 0, heat 0 [PRONE, UNCONSCIOUS]
 
 === TURN 14 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 12, Blue 4).
-Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 11.
-  Success - Griffin GRF-1N is standing (remaining running MP 0).
-  [Movement select] Blue: score 21.963 = dealt 0.00 x1.00 + (HP 106.0 - received 2.75 x1.00 - PSR 0.00) / enemy future 15.08 x my future 3.21 [two-ply, 6 spots x 796 replies (short list); modeled reply Red -> 0609 SE Jump]
-  [Movement] Blue: 1113 NW -> 1113 NW, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 3; stood up with 0 MP left)
-  [Movement select] Red: CASPAR (modern, defend): utility 79.05 = -fall 0.00 + bravery 44.80 [1.00 x 43.97 x 1.5 - taken 21.15] - aggression 0.00 + close range 11.00 - facing 0 + hold 23.25 [747 of 747 spots; enemy moved]
+  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 7).
+  [Movement] Blue: all crew unconscious - skips movement (immobile).
+  [Movement select] Red: CASPAR (modern, defend): utility 144.92 = -fall 0.00 + bravery 98.92 [1.00 x 65.94 x 1.5 - taken 0.00] - aggression 0.00 + close range 11.00 - facing 0 + hold 35.00 [778 of 778 spots; enemy moved]
   [Movement] Red: 1112 S -> 1112 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 5)
   [Ranged] Blue: no weapon can bear on Red (forward arc) - can't fire.
-  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['PPC'] (weapon heat 10 of budget 11 = max 4 + sink 12 - current 5 - movement 0 - other 0; Princess plan utility 32.97, about 5.83 expected dmg)
-    PPC: needs 7 (G gunnery skill 4 + R inside the weapon's minimum range 3), rolled 7 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN -2 (G gunnery skill 4 + T target's movement -4 + O target is prone -2); firing ['PPC'] (aimed at Center Torso) (weapon heat 10 of budget 11 = max 4 + sink 12 - current 5 - movement 0 - other 0; Princess plan utility 54.94, about 9.72 expected dmg)
+    PPC: needs 1 (G gunnery skill 4 + T target's movement -4 + O target is prone -2 + R inside the weapon's minimum range 3) aimed at Center Torso, rolled 7 -> HIT
   [Resolve] Red -> Blue: PPC
-    PPC hit for 10:
-      Hit location roll 7 (right table): Right Torso.
-10 damage (ENERGY) incoming to Right Torso (armor).
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (7 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/18 remaining).
+    PPC hit for 10: aimed at Center Torso, 1D6 6 - on target.
+10 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 8 armor pts destroyed at armor (8 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/18 remaining).
   Center Torso destroyed with no live explosive components - no critical roll.
   Center Torso DESTROYED!
-    Engine hit (1/3) from Center Torso destruction.
     Engine hit (2/3) from Center Torso destruction.
     Engine hit (3/3) from Center Torso destruction.
+    Engine hit (4/3) from Center Torso destruction.
     Gyro hit (1/2) from Center Torso destruction.
     Gyro hit (2/2) from Center Torso destruction.
     Gyro hit (3/2) from Center Torso destruction.
     Gyro hit (4/2) from Center Torso destruction.
-    Engine hit (4/3) from Center Torso destruction.
     Engine hit (5/3) from Center Torso destruction.
     Engine hit (6/3) from Center Torso destruction.
     Heat sink destroyed (Heat Sink) from Center Torso destruction - heat dissipation reduced (now 11).
-    Jump jet destroyed (Jump Jet) from Center Torso destruction - jump MP reduced (now 2).
   All critical slots in Center Torso marked DESTROYED.
   0 damage remains, transfers to nowhere (attack finished).
   [Heat] Red: 5 + movement 0 + weapons 10 + engine 0 - sinks 12 -> 3
   -- end of turn 14: Red @ 1112 S: HP 197, pilot hits 0, engine 0, gyro 0, heat 3
-  -- end of turn 14: Blue @ 1113 NW: HP 69, pilot hits 3, engine 6, gyro 4, heat 0 [DESTROYED (Center Torso Destroyed)]
+  -- end of turn 14: Blue @ 1113 NW: HP 69, pilot hits 3, engine 6, gyro 4, heat 0 [PRONE, UNCONSCIOUS, DESTROYED (Center Torso Destroyed)]
 
 >>> Battle over on turn 14: Blue destroyed. <<<

@@ -50,11 +50,23 @@ function saveFile(whenOver) {
 function saveNow() {
   if (SAVE.frozen || SAVE.candidate) return;   // a candidate timeline (REC layer: Meddle here) is not kept until its first answer is held   // leaving for another timeline: the page's pagehide must not write this game over the one just stored
   const f = saveFile(); if (!f) return;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(f)); } catch (e) { /* storage full or off: the game goes on, unsaved */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(f)); saveNow.warned = false; } catch (e) {
+    // storage full or off: the game goes on, unsaved; say so once (code review S10), so a player who relies on the browser's copy knows
+    if (!saveNow.warned) { saveNow.warned = true; try { toast("This browser is no longer keeping this game (its storage is full or off). Menu: Save game to a file keeps it."); } catch (e2) { /* no toast yet */ } }
+  }
 }
 function saveSoon() { if (ONL) { saveNow(); return; } clearTimeout(saveSoon.t); saveSoon.t = setTimeout(saveNow, 250); }   // an online game saves at once: a returning page resumes from it
 function dropSave() { clearTimeout(saveSoon.t); if (SAVE.candidate) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* storage off */ } }
 addEventListener("pagehide", saveNow);
+// LEAVING THE GAME FREES IT (code review S5): the Lab kept every game the page left, each a waiting battle, for as long as it ran. A page put
+// in the back/forward cache (persisted) may come back, so its game is kept.
+addEventListener("pagehide", (e) => {
+  if (e.persisted || !GAME) return;
+  try {
+    if (window.LAB_WASM) window.LAB_WASM.api("play_close", { game: GAME });
+    else fetch("api/play_close", { method: "POST", body: JSON.stringify({ game: GAME }), keepalive: true });
+  } catch (err) { /* the page is going: nothing more to do */ }
+});
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveNow(); });
 // TIME TRAVEL (P4, P15 step 3; Daniel: "Time to start on the ability to meddle"): the REC button lists every question of this game, newest first; "Go back here" makes a
 // NEW TIMELINE: the list cut just before that question, a fresh dice seed written into it ({"reseed": n}, Daniel 2026-11-19: a branch gets its own seed, recorded),
@@ -144,7 +156,8 @@ function api(name, body) {
   return api1(name, body);
 }
 async function api1(name, body) {
-  if (name === "play_query" && SAVE.setup && !isLook(body)) { SAVE.events.push({ query: body.query }); }   // the REC layer's look at the record is not part of the game
+  const queryEvent = name === "play_query" && SAVE.setup && !isLook(body) ? { query: body.query } : null;
+  if (queryEvent) SAVE.events.push(queryEvent);   // the REC layer's look at the record is not part of the game
   // THIS player's answer is written to the save HERE, when the engine is actually asked, not when the button was pressed: in an online game the call
   // waits in a queue behind the look-ups made just before it, and the save must list them in the order the engine took them (the engine refuses a
   // save that is out of step; found by the online return check, 2026-12-02)
@@ -153,6 +166,9 @@ async function api1(name, body) {
   const r = window.LAB_WASM ? await window.LAB_WASM.api(name, { game: GAME, ...body })   // the browser build (engine/wasm): this page plays the battle
     : await (await fetch("api/" + name, { method: "POST", body: JSON.stringify({ game: GAME, ...body }) })).json();
   if (own && r && r.error) SAVE.events.pop();
+  // a query the engine refused did not happen either: take it out of the save, or a resume would replay it (code review S10)
+  // (not after a time-out: the engine may still have taken it)
+  if (queryEvent && r && r.error && r.error !== "the engine did not answer") { const i = SAVE.events.lastIndexOf(queryEvent); if (i >= 0) SAVE.events.splice(i, 1); }
   return r;
 }
 // at the fire-order screen the engine answers fire queries for the unit NAMED in them: default to the unit on screen

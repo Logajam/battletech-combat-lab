@@ -192,6 +192,9 @@ pub struct Battle {
     pub spots: Vec<crate::spotting::Spot>,
     /// spotting.rs: (attacker, target) pairs attacked INDIRECTLY this Ranged Attack Phase (no Artemis bonus, p.70)
     pub indirect_pairs: Vec<(UnitId, UnitId)>,
+    /// Narc-guided indirect fire this phase (Core p.70, p.193; code review G-A2): (attacker, target, the change of number a Narc-munition
+    /// shot takes against the attack's base number, true when ONLY Narc munitions may fire: no spotter)
+    pub narc_indirect: Vec<(UnitId, UnitId, i64, bool)>,
     /// artillery.rs: distant Arrow IV / Thumper / Sniper shots in flight (they land next turn, p.182)
     pub pending_artillery: Vec<crate::artillery::PendingStrike>,
     /// split_fire.rs: each attacker's primary target, weapons and heat declared so far this Ranged Attack Phase
@@ -205,6 +208,8 @@ pub struct Battle {
     /// the last Initiative roll's throws, round by round (a tie re-rolls among the tied teams, p.39): the turn's Initiative log
     /// line shows them (Daniel, 2026-11-24: "The dice rolls to determine initiative every turn should be shown")
     pub initiative_throws: Vec<Vec<(String, i64)>>,
+    /// The optional Initiative Die (Core p.39, switch INITIATIVE_DIE): each holding side's bonus, 1-6 (forces::turn_initiative_order)
+    pub initiative_die: crate::fasthash::IndexMap<String, i64>,
     /// INTEGRATION__los_cache: lines of sight the bots asked about, (from, to, heights) -> answer (None = the line runs
     /// off the board). Speed only: emptied whenever the board changes (`board_changed`).
     /// finished movement tables (`movement_table`); speed only, emptied when the board changes
@@ -290,12 +295,14 @@ impl Battle {
             pushed_this_phase: Vec::new(),
             spots: Vec::new(),
             indirect_pairs: Vec::new(),
+            narc_indirect: Vec::new(),
             pending_artillery: Vec::new(),
             split_fire: Vec::new(),
             distant_aims: Vec::new(),
             player: Default::default(),
             team_cfgs,
             initiative_throws: Vec::new(),
+            initiative_die: Default::default(),
             los_memo: Default::default(),
             table_memo: Default::default(),
         }

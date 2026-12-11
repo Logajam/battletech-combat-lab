@@ -1,3 +1,103 @@
+### 2026-12-11 (CR-E) - Code review group E: speed, results unchanged (REVIEW PENDING (higher-level model))
+
+- Daniel: "... Then Group E, except E1. That planning step gives them the guess they need to plan their first actual move." E1 (skip the bot plan for a person's team) is left as it is.
+- Checked: all 81 scenarios of `engine/reference/scenarios.zip`, 2 battles each, seed 1, with logs: the output is the same as before these changes, line for line. Timing, 4 battles on seed 3 one after another: 12v12 Gladiator 14.4 s to 11.8 s, Hydra 4v4 hills 4.7 s to 4.0 s, Princess v Gladiator 4v4 2.3 s to 2.1 s.
+- **E2** (`physical::options`, `superheavy_options`): the Mech is borrowed, not cloned, on every call. The punch, kick and club lists are made first from the borrowed Mech and the weapon list last, then put in the same order as before (`build_opts`).
+- **E3** (`move_eval::Classes::of`): the answer is kept by its input (target arcs, facing), so a repeat costs a lookup instead of a new list of arc keys.
+- **E4** (`move_eval::FireSide::score`): the unavailable-weapons list is found by a hash of (arc key, held weapons, water case) with no copies, then checked in full; the score memo is keyed by the list's number instead of the list.
+- **E5** (`MoveEvaluator::evaluate`): the leg-cover setting is looked up once per call, not per candidate.
+- **E9** (`tt_layer.js`): the replay layer keeps one log and where it stood after each step, instead of a copy of the log so far at every step.
+- **E11** (`play_questions.js` `drawLosShade`): line-of-sight answers already had for the question waiting are used again. The engine's trace is unchanged: limiting it to weapon range would change which hexes the shade darkens.
+- **E12** (`smoke::end_phase`, `hex_munitions::smoke_iv` / `inferno_iv`): the board's caches are cleared once after a ring or list, not once per hex.
+- Not done: **E6** (cache `get_weapons` per unit) needs a version counter kept by every change to a unit's equipment, the planned FireTable; **E7** (option labels) and **E8** (`Scenario::battle` re-reading the setup) were already in the backlog with small payoffs, and E8 would need a cache that goes stale when a caller changes a Scenario's fields; **E10** (browser batch coordinator in a worker) is a larger rework with an unmeasured payoff.
+
+### 2026-12-11 (CR-S) - Code review group S: stability and speed (REVIEW PENDING (higher-level model))
+
+- Daniel: "... Then group S." No dice draws or batch results change (cov_brawl_4 and hy_2v2_grass, 10 battles, seed 7: same output as before).
+- **S1** (online): a player's switches are greyed out while the other player's question shows (`play_controls.js` `equipBody`, `setSwitch`; `S.theirs` set in `play_questions.js` `take`). A switch set then was applied at a different point of the battle on the other machine.
+- **S2**: every play query carries a number and its reply the same number (`play_session.rs` `Slot`, `Game::query`; `engine.js` `PlayGame`). A query that times out is withdrawn if the engine has not taken it, and its late reply can no longer answer the next query.
+- **S3** (online): `info` now gives `build` (COMBATLAB_BUILD) and `engine` (desktop or browser); the lobby's hello carries them. Two of the same kind with different builds are refused with a message; a desktop Lab with a browser is allowed with a warning (whether their maths differs is unverified). Saved games do not store the build yet (backlog note on a rules/app version).
+- **S4**: zone deployment no longer panics when a zone is full: the units that do not fit walk on (`orchestrator::deploy_zones`), as the home-edge path does.
+- **S5**: leaving the play page closes its game (`pagehide`, not when the page is kept for back/forward). Lab `play_close` and `Game::close` end the waiting battle's thread; browser `play_close` ends the worker. Game numbers come from a counter, so a closed game's number is never reused. Test: `play_session.rs` `a_closed_game_frees_its_battle`.
+- **S6**: float sorts use `fcmp::fcmp` (same order; a NaN sorts last and is reported once) in place of `partial_cmp(..).unwrap()`, which panicked on a NaN.
+- **S7**: a whole-number option refuses 2.5 (`runs.rs` `check_option`).
+- **S8** (online): an answer from the other player that this engine refuses stops the game with a message (OUT OF STEP) instead of going on unnoticed (`play_questions.js` `remoteLoop`).
+- **S9**: seeds and battle numbers are read by one function each (`dice::parse_seed`, `dice::parse_sim`): a seed may be a number or text, battle 0 is refused. The browser worker's default battle is 1.
+- **S10**: a query the engine refused is taken out of the save (a resume replayed it); a failed save to the browser's storage says so once. The save's branch nesting is not changed (it would change the save format).
+- **S11** (relay, code only, not redeployed): room codes and host tokens from `crypto.getRandomValues`; a body whose Content-Length is over the limit is refused before it is read. `tests/check_relay_reconnect.mjs` passes.
+- **S12** (browser): a message too long for the play worker's shared buffer is refused with an error instead of being cut; `wb_alloc` / `wb_free` use the allocator with the exact size.
+- **S13** (Lab server): a lock poisoned by a caught panic is used, not a second panic; a 30 s read timeout on connections.
+- **S14**: the play thread's stack is 8 MB, not 64 MB (the browser plays whole battles on 1 MB).
+
+### 2026-12-11 (CR-GB3) - Forced withdrawal with the Core crippled list, switch off (REVIEW PENDING (higher-level model))
+
+- Daniel, 2026-12-11, on forced withdrawal: "Core list, switch off". New switch FORCED_WITHDRAWAL, false by default; with it off nothing runs and results are identical (checked on cov_brawl_4 and hy_2v2_grass, 10 battles each). Backlog C1.
+- **Crippled** (Core p.228; `withdrawal.rs` `crippled_core`): two engine hits; two destroyed limbs including a leg; a destroyed side torso. A standard or compact fusion engine rolls Piloting (with damage modifiers) the first time a side torso goes: success ignores it for the battle, the torso still counts as one lost limb, a second torso is not ignored, no fall. Checked after every phase (`after_phase`). The End Phase "CRIPPLED" line of the battle summary still uses the BattleMech Manual list (`mech_state::is_crippled`).
+- **Withdrawing** (Core p.230): `move_options::movement_options_snap` cuts the moves down for a withdrawing unit (for every bot and the person's route list): no standing still, at least half the MP of the mode used (rounding up), and ending at least one hex closer to the home edge; if nothing qualifies, a move that ends closer, else any move that is not standing still. It still attacks. A withdrawing unit that starts its move on its home edge and can move leaves the battlefield (destroyed, cause "Withdrew (Forced Withdrawal)"). Two turns in a row without getting closer: it surrenders in the End Phase (destroyed, cause "Surrendered (Forced Withdrawal)").
+- Home edge: a walk-on unit keeps its `home_edge_row`; a placed unit now keeps its edge (or zone border) there too, only when the switch is on. A unit the scenario placed with no edge withdraws toward the board edge farthest from the enemy.
+- Simplifications: "half its MP moving closer" is checked by MP spent and end hex, not step by step; the half Victory Points for getting off the home edge are not counted (no Victory Points in the engine); a "Centre (own ground)" zone's edge is the whole border.
+- Saved state: new `withdrawal` unit field, written only once withdrawal starts (UNIT_FIELDS, mech_json). Dice: the torso roll draws 2D6 only with the switch on.
+- Tests: `engine/core/tests/forced_withdrawal.rs` (4), added to run_checks.py.
+
+### 2026-12-11 (CR-GB) - Code review group G-B: physical weapon table choice, retractable blade punch, explosions in special structure (REVIEW PENDING (higher-level model))
+
+- Daniel: "... Then G-B." Forced withdrawal (G-B3, backlog C1) waits on his call (which crippled list; bot movement) and is not in this entry.
+- **G-B1** (Core p.81 footnote 4; `physical.rs` `weapon_options`, `PHYSICAL_WEAPON_TABLE_CHOICE`): a hatchet, mace, retractable blade, sword or vibroblade attack may be declared on the Punch or the Kick Location Table at +4. Offered as two more options for each such weapon ("... on the punch table" / "... on the kick table"), only when the levels do not already force a table (then no +4, p.77). The bots value them like any option; in a smoke run they kept the standard table.
+- **G-B1, found on the way**: a physical weapon with any of its slots hit is no longer offered (a critical hit destroys the equipment); `weapon_options` used to list it while one of its slots was still unhit.
+- **G-B2** (Core p.195; `physical_gear::blade_punch`, `blade_in_arm`): a punch that hits from an arm carrying a working retractable blade extends it: one critical hit check in the location struck (the usual check from structure damage makes the second), then 1D6: on a 1 the blade is destroyed (its top slot is hit). Simplification: every unit always extends the blade (the book lets the controller choose; no choice is offered yet). 107 unit files in the pack carry one.
+- **G-B4** (Core p.205; `damage_resolution::apply_explosion`, `case_contains`): explosion damage to composite structure removes two pips a point and to reinforced structure one pip per two points, after the cap, through `armor_rules::consume_structure` as other damage does. Standard structure is unchanged. Not built: composite's last-pip rule across two locations.
+- Results change where a punch from a blade arm hits, where a damaged physical weapon used to be offered, and where composite or reinforced structure takes an explosion.
+
+### 2026-12-11 (CR-GA) - Code review group G-A, the rest: Narc indirect fire, Initiative Die; foliage and Gauss ranges checked (REVIEW PENDING (higher-level model))
+
+- Daniel: "... Then group G-A." (G-A1 is its own entry, CR-GA1).
+- **G-A2, Narc-guided indirect fire** (Core p.70 and p.193): with no line of sight and no spotter, an attacker whose indirect-capable launchers carry Narc missiles may fire them at a target with a working Narc homing pod of its own. The number takes indirect +1 and the target hex's own terrain (and water partial cover, as any indirect attack); no spotter modifiers; only Narc missiles fly (`fire_modes::kind_options` drops the other rounds for that pair). With a spotter, a Narc round fired indirectly leaves the spotter's modifiers out too (its number is lowered by the difference). An indirect Narc shot never takes the direct -1 / +2 cluster bonus (`electronics::control_for`). New Battle field `narc_indirect` (in the bridge state), cleared with `indirect_pairs`. Test: `engine/core/tests/narc_indirect.rs` (3), added to `run_checks.py`.
+- **G-A3, Core foliage**: nothing built. No board in the map pack (MegaMek format) marks Core's foliage terrain; all 72 low-foliage hexes are light woods marked `foliage_elev 1`, which play as TO:AR Level 1 Foliage (CR-A3, Daniel's call). Core foliage differs only in giving a standing 'Mech in the hex no +1.
+- **G-A4, Silver Bullet / Improved Heavy Gauss minimum ranges**: already in the data since P39a (2 and 3, Core p.248). Nothing changed.
+- **G-A5, Initiative Die** (Core p.39, optional): new switch `INITIATIVE_DIE`, default false (`config.json`, `config_notes.json`, Options > Rules; `options.json` regenerated). `forces::turn_initiative_order`: the holding side adds its die to its roll and tie re-rolls; the winner gives its die up; the side that lost by the most gains a die at 1 or turns its own up (max 6). The deployment roll does not use it. New Battle field `initiative_die` (in the bridge state); the turn log names the die. Test: `engine/core/tests/initiative_die.rs` (2), added to `run_checks.py`. Off by default: no change to results. Not built: the mission rule that the Attacker wins the first two turns (Core missions chapter), which the engine does not model.
+- Results change only where an attacker with Narc missiles has no line of sight to a Narc-podded target.
+
+### 2026-12-11 (CR-GA1) - Ice, snow and fire on the map (REVIEW PENDING (higher-level model))
+
+- Daniel: "... Then group G-A." (code review item G-A1: map terrain modifications the engine read but did not play). Survey of `data/maps.zip`: 122 `ice:1;water:4` hexes, 306 `snow:1` hexes (MegaMek's thin snow; one board is titled "Thin Snow"), 58 `fire:1` hexes, on five boards.
+- **Ice** (Core p.124 with errata v0.1, p.111 footnote 8): no PSR to enter; any PSR made while standing in an ice hex is +1 (`piloting_rolls::ice_modifier`, added in `roll_psrs` and the stand-up roll, shown as "standing on ice"). Ice over water plays as ground with no depth (`terrain_rules::prepare_board` drops the water feature). Simplification: the water under the ice is not reachable from open water elsewhere (p.124 allows it; no map in the pack needs it).
+- **Snow**: thin snow (`snow:1`, TO:AR) has no effect on 'Mechs and already keeps a hex from burning (`hex_attack`). Deep snow is not built: a map that marks it is refused with a message. Core's snow heat bonus and avalanche are not applied (the maps mark thin snow); backlog.
+- **Fire** (Core pp.123-124): hexes the map marks on fire start the battle burning (`orchestrator::start_battle_with` via new `hex_attack::set_fire`), with the outside heat and the light smoke a burning hex gives. `ignite` now uses `set_fire` too, so a fire started by a weapon also counts as light smoke (it already did for inferno). This changes results where weapons start fires.
+- `board_parser` knows the three feature names (39 now). Smoke test: three battles each on an ice board and a fire board, no crash; the fire board logs 58 hexes burning.
+- Meant to change results on maps with ice or fire, and where fires are started.
+
+### 2026-12-11 (CR-A3) - Level 1 Foliage switch, on by default (REVIEW PENDING (higher-level model))
+
+- Daniel, asked how the 72 woods hexes the map pack marks `foliage_elev 1` should play: "One level, switch on".
+- New switch `LEVEL_1_FOLIAGE` (default true; `config.json`, `config_notes.json`, Options tab under Game setup > Rules): TO:AR p.34's optional Level 1 Foliage. Woods or jungle marked `foliage_elev 1` rise one level, not two (`los.rs` `woods_height`, used where woods block or intervene). Movement cost and to-hit modifiers are unchanged, and such woods never give partial cover (in the engine partial cover comes only from ground level, so nothing more was needed). Off: `prepare_board` drops the mark and every woods hex is two levels high (Core p.57).
+- `prepare_board` takes the switch as a third argument; the tests that call it pass true.
+- Meant to change results on maps with those hexes (line of sight through low woods).
+
+### 2026-12-11 (CR-B) - Code review fixes, group B: piloting rolls, rear transfer, DFA, falls on the head, floating TAC (REVIEW PENDING (higher-level model))
+
+- Daniel: "... Then group B." (the Dec 11 code review, rules repo branch `review/battlerom-code-2026-12-11`).
+- **B1** (`piloting_rolls.rs` `preexisting_modifier`, `DamageState`, `damage_items`): the damage-already-taken modifier now reads the 'Mech as it is NOW, so damage from an earlier phase of the same turn counts (Core p.110 and its example). An Attack Phase PSR reads the damage standing at the START of that phase (`pre_attack_phase_snapshot`); the phase's own new damage is its trigger, not counted twice. `mech_items` keeps naming the same items (the test that pins items = modifiers passes).
+- **B2** (`psr_leg_actuators`, `foot_actuator_hits`): a destroyed foot actuator adds no PSR modifier and forces no Attack Phase PSR (Core p.99; PSR table p.111). `destroyed_leg_actuators` still counts it for MP and the jump trigger. The snapshots store the PSR count.
+- **B3** (`damage_resolution.rs` `keep_rear_on_transfer`): damage from a rear hit transfers to the next location's REAR armor (p.89), both when the struck location is already gone and after it is destroyed. It used to go to front armor.
+- **B4** (`dfa.rs` `to_hit`): -2 against a prone target (p.77; p.80 lists DFA among attacks on prone 'Mechs); shown in the DFA log line.
+- **B5** (`resolve_weapon_phase_psr`, `dfa_holds_fall`, new unit field `dfa_psr_failed`, in UNIT_FIELDS and the JSON): a 'Mech with a DFA declared that fails a PSR in the weapon attack phase does not fall then; its DFA misses in the physical phase and it falls as for a failed DFA, in the target hex (p.79). The DFA also misses when the MechWarrior is unconscious (p.79), not only when all crew are.
+- **B6** (`damage_resolution::head_hit_pilot`): a fall cluster or hazard damage group that hits the head costs the MechWarrior one hit (p.117, any 1+ damage to the head; torso cockpit excepted), as weapon and physical hits already did.
+- **B7** (`stand_up_tries`, `orchestrator.rs`): standing up no longer rolls a running PSR at once; a unit that stood goes through the normal end-of-movement checks, so a damaged gyro or hip PSR comes only if its move is a run (p.51, p.98).
+- **B8** (`note_lost_without_damage`): structure lost when a limb is blown off by a 12 or an arm goes with its side torso is not damage taken and no longer counts toward the 20-damage PSR (p.97, p.88).
+- **B9** (`psr_auto_fail`, `roll_psrs`): an unconscious MechWarrior (non-tripod), all crew unconscious, or a shut-down 'Mech fails every PSR automatically in every path (p.110, p.117). The +3 "pilot unconscious" (that number is TO:AR's ejection table, not a PSR modifier) is gone.
+- **B10** (`attack_resolution.rs` `resolve_hit`, floating criticals): a 2 on an already destroyed location still gets its floating re-roll (p.95), and the TAC's critical check moves inward past destroyed locations and is marked destroyed when this hit destroys it, as the standard TAC does (p.94).
+- Rules fixes meant to change results: dice draws and replays differ; reference battles re-recorded at merge where they changed.
+
+### 2026-12-11 (CR-A) - Code review fixes, group A: target movement, immobile targets, indirect fire in water, water on high ground (REVIEW PENDING (higher-level model))
+
+- Daniel: "Going to assign you the job of fixing battlerom. From the report start with group A." The report is the Dec 11 code review (rules repo, branch `review/battlerom-code-2026-12-11`, `reviews/battlerom-code-review-2026-12-11.md`).
+- **A1** (`attack_resolution.rs` `target_tmm`): an immobile target's -4 is now ADDED to the movement modifier for the hexes it moved this turn, instead of replacing it (Core p.63 and its example: ran 7 hexes, made immobile in the Ranged Attack Phase, physical attacks take +3 and -4; p.64). Affects every attack that uses `target_tmm` (ranged, physical, charge, DFA, domino, electronics). A unit that moved and then became immobile in the same turn was up to 6 points too easy to hit.
+- **A2** (`combat.rs` `fc_to_tmm`): the Target Movement table's last band, 25 or more hexes +6 (18-24 stays +5; Core pp.68-69). Also feeds charge damage (Core p.78 uses the TMM) and the bots' move scoring. Test `combat::tests::target_movement_bands`.
+- **A4** (`attack_resolution.rs` `indirect_cover`, `spotting.rs` `sight`): indirect fire ignores partial cover EXCEPT a target's cover from water (Core p.70): a target standing in Depth 1 water now keeps its +1 and its leg protection against indirect attacks, and the spotter's line modifier no longer carries partial cover (it used to add a hill's cover through the spotter's line). The TN breakdown shows it as "target's partial cover in water". Building cover is still not built.
+- **A5** (`los.rs` `evaluate_as`): a water hex blocks or intervenes at its SURFACE level, not its bed (Core p.57: a hex with a level and a depth has its level at the water surface). Woods, fields and smoke keep their own heights; the units standing in water still measure from the bed.
+- **A3** (MegaMek woods tagged `foliage_elev:1`, 72 hexes in the map pack) is TO:AR p.34's optional Level 1 Foliage, not Core foliage: asked Daniel whether to build it (switch, default) before changing anything.
+- These are rules fixes meant to change results: the reference battles were re-recorded at merge (`check_rust_reference.py --update`) where they changed.
+
 ### 2026-12-11 (P39g) - Start an online game from a saved game (REVIEW PENDING (higher-level model))
 
 - Daniel: "Starting up a multiplayer game from a save would be next." (P32)

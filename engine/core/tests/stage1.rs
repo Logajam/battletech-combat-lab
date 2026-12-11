@@ -90,7 +90,7 @@ fn load_board(file: &str, passive: bool) -> (Result<Board, String>, String) {
     let (display, text) = board_text(file);
     let mut out = String::new();
     let result = parse_board_file(&display, &text, &mut out).and_then(|mut b| {
-        prepare_board(&mut b, passive)?;
+        prepare_board(&mut b, passive, true)?;
         Ok(b)
     });
     (result, out)

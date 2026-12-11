@@ -119,8 +119,8 @@ FALL (failed Attack Phase PSR): Catapult CPLT-C1 takes 7 falling damage (1D6 3: 
   Fall cluster (2 dmg): rolled 12 -> Head
 2 damage (IMPACT) incoming to Head (armor).
   [STANDARD/IMPACT] 2 armor pts destroyed at armor (9 -> 7 remaining).
-  Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (1/6).
-Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 7.
+  Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (2/6).
+Physical Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 7.
   Pilot stays conscious.
   [Heat] Red 1: 0 + movement 3 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Red 2: 0 + movement 2 + weapons 22 + engine 0 - sinks 15 -> 9
@@ -132,7 +132,7 @@ Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled
   -- end of turn 1: Red 1 @ 1107 SE: HP 283, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 1: Red 2 @ 1311 NE: HP 228, pilot hits 0, engine 0, gyro 0, heat 9
   -- end of turn 1: Blue 1 @ 1609 NW: HP 441, pilot hits 0, engine 0, gyro 0, heat 12
-  -- end of turn 1: Blue 2 @ 1207 SW: HP 257, pilot hits 1, engine 0, gyro 0, heat 11 [PRONE]
+  -- end of turn 1: Blue 2 @ 1207 SW: HP 257, pilot hits 2, engine 0, gyro 0, heat 11 [PRONE]
 
 === TURN 2 ===
   Initiative: Red lost the roll, moves first (rolled Red 8, Blue 12).
@@ -243,7 +243,7 @@ Blue 2: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 8.
   -- end of turn 2: Red 1 @ 1107 SE: HP 280, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 2: Red 2 @ 1308 N: HP 215, pilot hits 0, engine 0, gyro 0, heat 14
   -- end of turn 2: Blue 1 @ 1609 NW: HP 436, pilot hits 0, engine 0, gyro 0, heat 23 [SHUT DOWN]
-  -- end of turn 2: Blue 2 @ 1207 S: HP 218, pilot hits 1, engine 0, gyro 0, heat 10
+  -- end of turn 2: Blue 2 @ 1207 S: HP 218, pilot hits 2, engine 0, gyro 0, heat 10
 
 === TURN 3 ===
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
@@ -343,7 +343,7 @@ FALL (failed DFA): Catapult CPLT-C1 takes 21 falling damage (rear table, 5-pt cl
   -- end of turn 3: Red 1 @ 1405 SW: HP 280, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 3: Red 2 @ 1207 SE: HP 184, pilot hits 0, engine 0, gyro 0, heat 2 [PRONE]
   -- end of turn 3: Blue 1 @ 1609 NW: HP 401, pilot hits 1, engine 0, gyro 0, heat 3 [PRONE]
-  -- end of turn 3: Blue 2 @ 1107 S: HP 218, pilot hits 1, engine 0, gyro 0, heat 17
+  -- end of turn 3: Blue 2 @ 1107 S: HP 218, pilot hits 2, engine 0, gyro 0, heat 17
 
 === TURN 4 ===
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 11).
@@ -451,7 +451,7 @@ Blue 2: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Roll
   -- end of turn 4: Red 1 @ 1608 SE: HP 230, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
   -- end of turn 4: Red 2 @ 1509 NE: HP 184, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 4: Blue 1 @ 1410 NW: HP 381, pilot hits 1, engine 0, gyro 0, heat 16
-  -- end of turn 4: Blue 2 @ 1409 NE: HP 218, pilot hits 1, engine 0, gyro 0, heat 18
+  -- end of turn 4: Blue 2 @ 1409 NE: HP 218, pilot hits 2, engine 0, gyro 0, heat 18
 
 === TURN 5 ===
   Initiative: Red lost the roll, moves first (rolled Red 8, Blue 11).
@@ -553,7 +553,7 @@ Blue 2: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Roll
   -- end of turn 5: Red 1 @ 1511 SW: HP 218, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 5: Red 2 @ 1513 SW: HP 184, pilot hits 0, engine 0, gyro 0, heat 6
   -- end of turn 5: Blue 1 @ 1410 NW: HP 327, pilot hits 1, engine 0, gyro 0, heat 4 [PRONE]
-  -- end of turn 5: Blue 2 @ 1512 NE: HP 218, pilot hits 1, engine 0, gyro 0, heat 18
+  -- end of turn 5: Blue 2 @ 1512 NE: HP 218, pilot hits 2, engine 0, gyro 0, heat 18
 
 === TURN 6 ===
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
@@ -640,7 +640,7 @@ Blue 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and s
   -- end of turn 6: Red 1 @ 1310 NE: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 6: Red 2 @ 1311 N: HP 184, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 6: Blue 1 @ 1312 SW: HP 307, pilot hits 1, engine 0, gyro 0, heat 17 [SHUT DOWN]
-  -- end of turn 6: Blue 2 @ 1113 SE: HP 218, pilot hits 1, engine 0, gyro 0, heat 19
+  -- end of turn 6: Blue 2 @ 1113 SE: HP 218, pilot hits 2, engine 0, gyro 0, heat 19
 
 === TURN 7 ===
   Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 3).
@@ -855,7 +855,7 @@ Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 6.
   -- end of turn 7: Red 1 @ 1212 N: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 7: Red 2 @ 1411 SW: HP 184, pilot hits 0, engine 0, gyro 0, heat 3
   -- end of turn 7: Blue 1 @ 1312 SW: HP 178, pilot hits 4, engine 3, gyro 0, heat 17 [SHUT DOWN, PRONE, UNCONSCIOUS, DESTROYED (Engine Destroyed)]
-  -- end of turn 7: Blue 2 @ 1109 S: HP 218, pilot hits 1, engine 0, gyro 0, heat 20
+  -- end of turn 7: Blue 2 @ 1109 S: HP 218, pilot hits 2, engine 0, gyro 0, heat 20
 
 === TURN 8 ===
   Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 3).
@@ -927,7 +927,7 @@ Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 6.
   [Resolve] Red 1 -> Blue 2: ISLBXAC10
     ISLBXAC10 hit for 10:
       Hit location roll 12 (rear table): Head.
-      Head hit - pilot takes 1 hit (2/6), regardless of armor.
+      Head hit - pilot takes 1 hit (3/6), regardless of armor.
 10 damage (BALLISTIC) incoming to Head (rear_armor).
   [STANDARD/BALLISTIC] 7 armor pts destroyed at armor (7 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/3 remaining).
   Head destroyed with no live explosive components - no critical roll.
@@ -947,6 +947,6 @@ Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 6.
   -- end of turn 8: Red 1 @ 1108 NW: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 8: Red 2 @ 0911 NW: HP 179, pilot hits 0, engine 0, gyro 0, heat 7
   -- end of turn 8: Blue 1 @ 1312 SW: HP 178, pilot hits 4, engine 3, gyro 0, heat 17 [SHUT DOWN, PRONE, UNCONSCIOUS, DESTROYED (Engine Destroyed)]
-  -- end of turn 8: Blue 2 @ 1109 S: HP 188, pilot hits 2, engine 0, gyro 0, heat 20 [DESTROYED (Head Destroyed)]
+  -- end of turn 8: Blue 2 @ 1109 S: HP 188, pilot hits 3, engine 0, gyro 0, heat 20 [DESTROYED (Head Destroyed)]
 
 >>> Battle over on turn 8: Blue destroyed. <<<

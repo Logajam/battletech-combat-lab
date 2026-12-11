@@ -326,6 +326,8 @@ pub struct Mech {
     pub imp_mp: Option<i64>,
     /// the turn a Bola Narc pod struck this 'Mech's legs (TO:AUE p.180; tac_munitions.rs): no kick that turn, -1 MP the next
     pub bola_hit_turn: Option<i64>,
+    /// Failed a PSR in the weapon attack phase with a DFA declared: it does not fall then; the DFA misses (Core p.79). Code review B5.
+    pub dfa_psr_failed: bool,
     pub modular_armor: Vec<ItemId>,
     // ---- attached when a battle is set up (orchestrator._attach_mech_config, ammo, electronics, equipment_systems...) ----
     /// false for a freshly parsed mech: the attributes below do not exist yet
@@ -413,6 +415,12 @@ pub struct Mech {
     pub tsemp_interference_until: Option<Option<i64>>,
     pub mech_turret_dir: Option<IndexMap<String, i64>>,
     pub home_edge_row: Option<Vec<String>>,
+    /// forced withdrawal (Core p.230, withdrawal.rs): crippled and withdrawing; turns in a row it could not get closer to its
+    /// home edge; the Core p.228 side-torso Piloting Skill Roll was made / passed
+    pub withdrawing: bool,
+    pub withdraw_fails: i64,
+    pub withdraw_torso_rolled: bool,
+    pub withdraw_torso_saved: bool,
     /// bogged down (TO:AR p.60): the attribute is absent until a 'Mech is first stuck; present-None after it frees itself
     pub stuck: Option<Option<Stuck>>,
     pub tsemp_shutdown_until: Option<Option<i64>>,
@@ -662,6 +670,7 @@ impl Mech {
             primary_dead: None,
             imp_mp: None,
             bola_hit_turn: None,
+            dfa_psr_failed: false,
             modular_armor: Vec::new(),
             attached: false,
             side_name: None,
@@ -737,6 +746,10 @@ impl Mech {
             tsemp_interference_until: None,
             mech_turret_dir: None,
             home_edge_row: None,
+            withdrawing: false,
+            withdraw_fails: 0,
+            withdraw_torso_rolled: false,
+            withdraw_torso_saved: false,
             stuck: None,
             tsemp_shutdown_until: None,
             imp_until: None,

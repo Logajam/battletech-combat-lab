@@ -53,13 +53,15 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   // ---------------------------------------------------------------- the record
   const turnOf = (s) => s.turn || 0;
   function index(rec) {
-    st.rec = rec; st.steps = rec.steps || []; st.byTurn = []; st.turnList = []; st.logs = [];
-    let acc = [];
+    st.rec = rec; st.steps = rec.steps || []; st.byTurn = []; st.turnList = []; st.log = []; st.logEnd = [];
+    // the whole log once, and where it stood after each step (code review E9: a copy of the log so far at every step took time and memory
+    // that grew with the square of the battle's length)
     st.steps.forEach((s, i) => {
       const t = turnOf(s); let k = st.turnList.indexOf(t);
       if (k < 0) { st.turnList.push(t); st.byTurn.push([]); k = st.turnList.length - 1; }
       st.byTurn[k].push(i);
-      acc = acc.concat(s.log || []); st.logs.push(acc);
+      for (const line of s.log || []) st.log.push(line);
+      st.logEnd.push(st.log.length);
     });
   }
   async function load() {
@@ -123,7 +125,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
       const q = { ...u, ...p, moved: false, move_heat: 0 };
       if (p.crit_dead && u.crit_alive) { q.crit_alive = {}; for (const loc of Object.keys(u.crit_alive)) q.crit_alive[loc] = u.crit_alive[loc].map((_, i) => !(p.crit_dead[loc] || []).includes(i)); }
       return q; });
-    S.log = st.logs[i] || [];
+    S.log = st.logEnd[i] != null ? st.log.slice(0, st.logEnd[i]) : [];
     S.req = null;                                        // the live question's controls are not shown over a past board
     return () => { S.units = saved.units; S.log = saved.log; S.req = saved.req; S.effects = saved.fx; };
   }

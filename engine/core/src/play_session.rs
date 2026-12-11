@@ -279,12 +279,18 @@ struct Slot {
     seq: u64,
     answer: Option<Value>,
     /// a query from the page while a question waits, and the reply
-    query: Option<Value>,
-    query_reply: Option<Value>,
+    /// Each query carries a number (code review S2), and the reply the number of the query it answers: a query that timed out
+    /// is dropped if the engine has not taken it yet, and if it has, its late reply can no longer answer the next query.
+    query: Option<(u64, Value)>,
+    query_next: u64,
+    query_taken: u64,
+    query_reply: Option<(u64, Value)>,
     /// the battle's end: result, final units, log
     done: Option<Value>,
     /// the engine's own stop (a panic), as text
     failed: Option<String>,
+    /// the page left the game (code review S5): the waiting battle stops and its thread ends
+    closed: bool,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -305,31 +311,58 @@ impl Link for Game {
     }
     fn wait(&self) -> Incoming {
         let mut s = self.slot.lock().unwrap();
-        s = self.cv.wait_while(s, |s| s.answer.is_none() && s.query.is_none()).unwrap();
+        s = self.cv.wait_while(s, |s| s.answer.is_none() && s.query.is_none() && !s.closed).unwrap();
+        if s.closed && s.answer.is_none() {
+            // the game was closed while it waited: unwind the battle's stack (caught in `start`) without the panic message
+            drop(s);
+            std::panic::resume_unwind(Box::new(CLOSED));
+        }
         match s.answer.take() {
             Some(a) => Incoming::Answer(a),
-            None => Incoming::Query(s.query.take().unwrap()),
+            None => {
+                let (n, q) = s.query.take().unwrap();
+                s.query_taken = n;
+                Incoming::Query(q)
+            }
         }
     }
     fn reply(&self, reply: Value) {
-        self.slot.lock().unwrap().query_reply = Some(reply);
+        let mut s = self.slot.lock().unwrap();
+        s.query_reply = Some((s.query_taken, reply));
+        drop(s);
         self.cv.notify_all();
     }
 }
 
+/// What a closed game's battle unwinds with (see `Game::close`).
+#[cfg(not(target_arch = "wasm32"))]
+const CLOSED: &str = "the game was closed";
+
 #[cfg(not(target_arch = "wasm32"))]
 impl Game {
+    /// The page left the game (code review S5): a battle waiting on the person stops, its thread ends and its memory is freed.
+    /// A battle that is still working (bots moving) stops at its next question. Closing twice does nothing.
+    pub fn close(&self) {
+        self.slot.lock().unwrap_or_else(|e| e.into_inner()).closed = true;
+        self.cv.notify_all();
+    }
+
     /// Start a battle on `seed`; the units of `human_teams` are the person's. Returns at once.
     pub fn start(scenario: Arc<Scenario>, seed: u64, human_teams: Vec<String>, colours: Value, resume: Option<Value>) -> Arc<Game> {
         let game = Arc::new(Game { slot: Mutex::new(Slot::default()), cv: Condvar::new() });
         let g = game.clone();
         std::thread::Builder::new()
             .name("battlerom-game".into())
-            .stack_size(64 << 20)
+            // 8 MB (code review S14; it was 64 MB with no reason written down). The browser build plays whole battles on the default
+            // 1 MB wasm stack, so no path of the engine needs more; 8 MB, the usual main-thread size, leaves room to spare
+            .stack_size(8 << 20)
             .spawn(move || {
                 let g2 = g.clone();
                 let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(move || play(&g2, &scenario, seed, &human_teams, &colours, resume.as_ref())));
                 if let Err(e) = r {
+                    if e.downcast_ref::<&str>() == Some(&CLOSED) {
+                        return;
+                    }
                     let msg = e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|m| m.to_string())).unwrap_or_else(|| "the engine stopped".into());
                     g.slot.lock().unwrap().failed = Some(msg);
                     g.cv.notify_all();
@@ -376,11 +409,22 @@ impl Game {
         if s.pending.is_none() || s.query.is_some() {
             return json!({"error": "no question is waiting"});
         }
-        s.query = Some(q);
+        s.query_next += 1;
+        let n = s.query_next;
+        s.query = Some((n, q));
         s.query_reply = None;
         self.cv.notify_all();
-        let (mut s, _) = self.cv.wait_timeout_while(s, wait, |s| s.query_reply.is_none()).unwrap();
-        s.query_reply.take().unwrap_or_else(|| json!({"error": "the engine did not answer"}))
+        let (mut s, _) = self.cv.wait_timeout_while(s, wait, |s| !s.query_reply.as_ref().is_some_and(|(r, _)| *r == n)).unwrap();
+        match s.query_reply.take() {
+            Some((r, reply)) if r == n => reply,
+            _ => {
+                // not answered in time: a query the engine has not taken yet is withdrawn, so it is never applied
+                if s.query.as_ref().is_some_and(|(q, _)| *q == n) {
+                    s.query = None;
+                }
+                json!({"error": "the engine did not answer"})
+            }
+        }
     }
 }
 
@@ -2302,7 +2346,7 @@ impl Controller for Screen {
                 Some(k) if groups.contains_key(k) => {
                     let opts = groups.get(k).unwrap().clone();
                     // punches may use both arms; any other kind swings once (the best of its options by damage)
-                    Ok(Some(if k == "punch" { opts } else { vec![opts.iter().max_by(|x, y| x.damage.f().partial_cmp(&y.damage.f()).unwrap()).unwrap().clone()] }))
+                    Ok(Some(if k == "punch" { opts } else { vec![opts.iter().max_by(|x, y| crate::fcmp::fcmp(x.damage.f(), y.damage.f())).unwrap().clone()] }))
                 }
                 Some(k) => Err(format!("no '{}' attack is possible", k)),
             }

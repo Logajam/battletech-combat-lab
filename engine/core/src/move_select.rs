@@ -661,7 +661,7 @@ pub fn grid_search<R>(b: &mut Battle, prepared: &[Opt], score_hex: &mut dyn FnMu
         look(b, *by_hex.keys().next().unwrap(), &mut hex_best, &mut scored);
     }
     let mut order: Vec<(i64, i64)> = hex_best.keys().copied().collect();
-    order.sort_by(|x, y| (-hex_best[x]).partial_cmp(&(-hex_best[y])).unwrap());
+    order.sort_by(|x, y| crate::fcmp::fcmp(-hex_best[x], -hex_best[y]));
     for mut h in order.into_iter().take(starts) {
         loop {
             let nbrs: Vec<(i64, i64)> = hex_geometry::FACING_DELTAS.iter().map(|(dx, dy)| (h.0 + dx, h.1 + dy)).collect();
@@ -710,7 +710,7 @@ fn damage_drops(b: &mut Battle, u: UnitId, count: usize) -> HashSet<i64> {
     }
     let top = *by_distance.keys().max().unwrap();
     let mut drops: Vec<(f64, i64)> = (1..=top).map(|d| (by_distance.get(&d).copied().unwrap_or(0.0) - by_distance.get(&(d + 1)).copied().unwrap_or(0.0), d)).collect();
-    drops.sort_by(|x, y| y.partial_cmp(x).unwrap());
+    drops.sort_by(|x, y| crate::fcmp::fcmp(y.0, x.0).then(y.1.cmp(&x.1)));
     drops.into_iter().take(count).filter(|(drop, _)| *drop > 0.0).map(|(_, d)| d).collect()
 }
 

@@ -131,15 +131,19 @@ pub extern "C" fn wb_init() {
 
 #[no_mangle]
 pub extern "C" fn wb_alloc(len: usize) -> *mut u8 {
-    let mut v = Vec::<u8>::with_capacity(len.max(1));
-    let p = v.as_mut_ptr();
-    std::mem::forget(v);
+    // the allocator itself, with the exact size: `wb_free` gives back the same size (code review S12; a Vec's capacity may be more
+    // than was asked for, and freeing it with the asked-for size was only right by luck)
+    let layout = std::alloc::Layout::array::<u8>(len.max(1)).expect("a buffer size");
+    let p = unsafe { std::alloc::alloc(layout) };
+    if p.is_null() {
+        std::alloc::handle_alloc_error(layout);
+    }
     p
 }
 
 #[no_mangle]
 pub extern "C" fn wb_free(ptr: *mut u8, len: usize) {
-    unsafe { drop(Vec::from_raw_parts(ptr, 0, len.max(1))) }
+    unsafe { std::alloc::dealloc(ptr, std::alloc::Layout::array::<u8>(len.max(1)).expect("a buffer size")) }
 }
 
 /// Runs request `name` (UTF-8 at name_ptr) with the JSON at req_ptr; returns the answer's length, the answer is at
@@ -254,12 +258,12 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
         "prepare" => {
             let plan = plan_of(&req["setup"])?;
             let max_turns = plan.max_turns;
-            let seed = req["setup"]["seed"].as_u64().unwrap_or(1);
+            let seed = btsim_core::dice::parse_seed(&req["setup"]["seed"]).unwrap_or(1);
             STATE.with(|s| s.borrow_mut().prepared = Some((plan, seed)));
             Ok(json!({"ok": true, "max_turns": max_turns}))
         }
         "play" => {
-            let sim = req["sim"].as_u64().ok_or("which battle?")?;
+            let sim = btsim_core::dice::parse_sim(&req["sim"])?;
             STATE.with(|s| {
                 let s = s.borrow();
                 let (plan, seed) = s.prepared.as_ref().ok_or("no batch prepared")?;
@@ -280,13 +284,13 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
                 return Err("No team is set to Human. Set one team's bot to Human, then press Play.".into());
             }
             // a seed may arrive as text: a battle's seed passes JavaScript's exact-integer limit
-            let seed = req["seed"].as_u64().or_else(|| req["seed"].as_str().and_then(|t| t.parse().ok())).filter(|s| *s != 0).unwrap_or(1);
+            let seed = btsim_core::dice::parse_seed(&req["seed"]).filter(|s| *s != 0).unwrap_or(1);
             let colours: serde_json::Map<String, Value> = setup["teams"].as_array().into_iter().flatten()
                 .filter_map(|t| Some((t["name"].as_str()?.to_string(), json!(t["colour"].as_str()?))))
                 .collect();
             let colours = Value::Object(colours);
             let plan = plan_of(&setup)?;
-            let scenario = plan.scenario_for(req["sim"].as_u64().filter(|n| *n >= 1).unwrap_or(1), seed).0;
+            let scenario = plan.scenario_for(btsim_core::dice::parse_sim(&req["sim"])?, seed).0;
             // no borrow of STATE is held from here on: the battle may be waiting for hours
             let end = btsim_core::play_session::play_blocking(Arc::new(PageLink), &scenario, seed, &human, &colours, req.get("resume").filter(|v| v.is_object()));
             Ok(json!({"end": end}))
@@ -299,11 +303,13 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
             let db = btsim_core::equipment::EquipmentDb::shared();
             Ok(json!({"unit": describe::describe_unit(db, &cfg, "(edited)", "custom", text), "structure": describe::unit_structure(db, text), "bins": describe::unit_bins(db, &cfg, text), "c3": describe::unit_c3(db, &cfg, text)}))
         }
+        // the build stamp (the commit, set by build_web_lab.py): the online handshake compares it (code review S3)
+        "build" => Ok(json!({"build": option_env!("COMBATLAB_BUILD").unwrap_or("unknown"), "engine": "browser"})),
         "equipment_list" => Ok(json!({"equipment": describe::equipment_list(btsim_core::equipment::EquipmentDb::shared())})),
         "history" => history(req),
         "page" => Ok(json!({"html": btsim_core::history::page(&req["record"])})),
         // the seed battle `sim` of a batch on run seed `run_seed` is played on (for a crash the worker could not report)
-        "seed" => Ok(json!({"seed": btsim_core::dice::PcgDice::battle_seed(req["run_seed"].as_u64().unwrap_or(1), req["sim"].as_u64().unwrap_or(1)).to_string()})),
+        "seed" => Ok(json!({"seed": btsim_core::dice::PcgDice::battle_seed(btsim_core::dice::parse_seed(&req["run_seed"]).unwrap_or(1), btsim_core::dice::parse_sim(&req["sim"])?).to_string()})),
         _ => Err(format!("unknown request '{}'", name)),
     }
 }
@@ -312,10 +318,10 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
 /// run seed), or the setup on an explicit `seed`.
 fn history(req: &Value) -> Result<Value, String> {
     let plan = plan_of(&req["setup"])?;
-    let sim = req["sim"].as_u64().unwrap_or(1);
-    let seed = match req["seed"].as_u64().or_else(|| req["seed"].as_str().and_then(|s| s.parse().ok())) {
+    let sim = btsim_core::dice::parse_sim(&req["sim"])?;
+    let seed = match btsim_core::dice::parse_seed(&req["seed"]) {
         Some(s) => s,
-        None => btsim_core::dice::PcgDice::battle_seed(req["setup"]["seed"].as_u64().unwrap_or(1), sim),
+        None => btsim_core::dice::PcgDice::battle_seed(btsim_core::dice::parse_seed(&req["setup"]["seed"]).unwrap_or(1), sim),
     };
     let mut record = plan.scenario_for(sim, seed).0.run_history(sim, seed).1;
     let colours: serde_json::Map<String, Value> = req["setup"]["teams"].as_array().into_iter().flatten()

@@ -351,7 +351,7 @@ fn sustained_damage(b: &mut Battle, u: UnitId, distance: i64, capacity: i64) -> 
         firing.push((dmg, b.units[u].items[w].heat.unwrap_or(0)));
     }
     let key = |f: &(f64, i64)| if f.1 > 0 { -(f.0 / f.1 as f64) } else { f64::NEG_INFINITY };
-    firing.sort_by(|a, c| key(a).partial_cmp(&key(c)).unwrap());
+    firing.sort_by(|a, c| crate::fcmp::fcmp(key(a), key(c)));
     let (mut total, mut budget) = (0.0, capacity);
     for (dmg, heat) in firing {
         if heat <= 0 {

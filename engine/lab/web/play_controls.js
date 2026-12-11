@@ -8,6 +8,9 @@ const rangeText = (r) => (r ? `${r.min ?? "-"}/${r.short}/${r.medium}/${r.long}`
 const dmgText = (w) => (w.damage ? w.damage : w.rack ? w.rack + " msl" : "-");
 function equipBody(u) {
   const e = eq(u), mine = u.team === S.myTeam; if (!mine) return '<div class="msg">The switches of an enemy unit are not yours to set.</div>';
+  // online (S1, 2026-12-11): a switch set while the other player's question shows would be applied at a different point of the battle on
+  // their machine, so the switches wait for this player's own question
+  if (S.theirs) return '<div class="msg">The switches can be set when the next question is yours. The other player is answering now.</div>';
   const headAmmo = ((S.critNames[u.id] || {}).Head || []).some((n) => /ammo/i.test(n));
   const rows = [];
   rows.push(`<div class="sw"><label>Heat sinks off</label><button class="sm" data-act="sw-sinks" data-d="-1">&minus;</button><b>${e.sinks.off}</b> of ${e.sinks.working}<button class="sm" data-act="sw-sinks" data-d="1">+</button><button class="sm" data-act="sw-sinks" data-d="auto">Automatic</button><span class="msg">${e.sinks.chosen ? "set by you" : "automatic"}</span></div>`);
@@ -21,7 +24,7 @@ function equipBody(u) {
   for (const j of e.jammed || []) rows.push(`<div class="sw"><label>${esc(j.name)} jammed</label><button class="sm ${j.unjam ? "on" : ""}" data-act="sw-unjam1" data-name="${esc(j.name)}">${j.unjam ? "Clear it next turn" : "Leave it"}</button></div>`);
   for (const c of e.capacitors || []) rows.push(`<div class="sw"><label>${esc(c.name)} ${c.bombast ? "bombast laser" : "capacitor"}${c.charged ? " (charged)" : ""}</label><button class="sm ${c.charge ? "on" : ""}" data-act="sw-cap" data-name="${esc(c.name)}">&#9889; ${c.charge ? "Charge" : "Fire normally"}</button> <button class="sm ${c.auto ? "on" : ""}" data-act="sw-auto" data-name="${esc(c.name)}" title="Charge it on every turn it is not fired and not charged yet">auto</button></div>`);
   rows.push(`<div class="sw"><label>Auto eject</label><span class="msg">Ejection is not built yet. ${headAmmo ? '<b class="warnt">&#9888; This unit carries ammunition in the head and auto eject is off.</b>' : ""}</span></div>`);
-  return rows.join("") + '<div class="msg">A switch stays as you set it and counts from the next Heat Phase. Switches can be set while a question is waiting.</div>';
+  return rows.join("") + `<div class="msg">A switch stays as you set it and counts from the next Heat Phase. Switches can be set while a question is waiting${ONL ? " (online, while the question is yours)" : ""}.</div>`;
 }
 // a coolant pod line: Hold, or flush one pod (by location) in this turn's Heat Phase
 function coolantRow(e, uid) {
@@ -40,6 +43,7 @@ async function novaSwitch(sw, uid) {
   for (const m of ((eq(unit(uid)) || {}).nova || { mates: [] }).mates) await setSwitch({}, m.id);
 }
 async function setSwitch(sw, uid) {
+  if (S.theirs) { toast("The switches can be set when the next question is yours."); return null; }
   const id = uid ?? S.sel, r = await query({ q: "switches", unit: id, switches: sw });
   if (r.error) { toast(r.error); return null; }
   const u = unit(id); if (u) u.equipment = r.equipment;
