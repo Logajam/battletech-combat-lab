@@ -1,7 +1,7 @@
 # scenario cov_arrow_tag, BTTT drives Red,Blue
 # seed 1: winner Red, 9 turns
 #   Red: 322.0 of 406.0 armor + structure left, team destroyed False, units 2, 17 hits of 27 attacks, 76.0 damage dealt
-#   Blue: 116.0 of 296.0 armor + structure left, team destroyed True, units 1, 9 hits of 14 attacks, 57.0 damage dealt
+#   Blue: 118.0 of 296.0 armor + structure left, team destroyed True, units 1, 9 hits of 14 attacks, 57.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -569,7 +569,7 @@ Physical Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled
   Right Arm DESTROYED!
   All critical slots in Right Arm marked DESTROYED.
   4 damage remains, transfers to Right Torso.
-  [STANDARD/PHYSICAL] 2 armor pts destroyed at armor (2 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/15 remaining).
+  [STANDARD/PHYSICAL] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/15 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
   Right Torso DESTROYED!
@@ -579,7 +579,7 @@ Physical Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled
   All critical slots in Right Torso marked DESTROYED.
   Right Arm also destroyed (side torso rule).
   All critical slots in Right Arm marked DESTROYED.
-  1 damage remains, transfers to Center Torso.
+  3 damage remains, transfers to Center Torso.
     kick (Left Leg) hits Blue's Right Leg for 8.
 8 damage (PHYSICAL) incoming to Right Leg (armor).
   [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (7 -> 0 remaining). 1 damage applied to structure [STANDARD] (15 -> 14/15 remaining).
@@ -610,6 +610,6 @@ Physical Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled
   [Heat] Red 2: 0 + movement 0 + weapons 9 + engine 0 - sinks 20 -> 0
   -- end of turn 9: Red 1 @ 0403 NE: HP 175, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 9: Red 2 @ 0603 SW: HP 147, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 9: Blue @ 0503 NE: HP 116, pilot hits 2, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 9: Blue @ 0503 NE: HP 118, pilot hits 2, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
 
 >>> Battle over on turn 9: Blue destroyed. <<<

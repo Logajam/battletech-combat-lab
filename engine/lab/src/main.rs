@@ -175,6 +175,8 @@ fn open_browser(url: &str) {
 // =====================================================================================================================
 
 fn serve(stream: TcpStream, lab: &Lab) -> std::io::Result<()> {
+    // a request that stops half way (a closed tab, a stalled client) must not hold its thread for ever
+    stream.set_read_timeout(Some(std::time::Duration::from_secs(30)))?;
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut first = String::new();
     reader.read_line(&mut first)?;
@@ -271,7 +273,7 @@ fn page(lab: &Lab, name: &str) -> Option<(&'static str, Vec<u8>)> {
 
 fn run_of(lab: &Lab, req: &Value) -> Result<Arc<runs::Run>, String> {
     let id = req["run"].as_u64().ok_or("which run?")?;
-    lab.runs.lock().unwrap().get(&id).cloned().ok_or_else(|| format!("no run {}", id))
+    lab.runs.lock().unwrap_or_else(|e| e.into_inner()).get(&id).cloned().ok_or_else(|| format!("no run {}", id))
 }
 
 fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
@@ -284,9 +286,12 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
             "project": lab.paths.root.display().to_string(),
             "skill_table": btsim_core::battle_value::SKILL_TABLE,
             "missing_data": lab.catalog.units.is_empty() || lab.catalog.boards.is_empty(),
+            // the build stamp and the kind of engine: the online handshake compares them (code review S3)
+            "build": option_env!("COMBATLAB_BUILD").unwrap_or("unknown"),
+            "engine": "desktop",
         })),
         "list_units" => {
-            let added = lab.added.lock().unwrap();
+            let added = lab.added.lock().unwrap_or_else(|e| e.into_inner());
             Ok(json!({"units": lab.catalog.units.iter().map(|u| &u.json).chain(added.iter()).collect::<Vec<_>>()}))
         }
         "add_unit" => add_unit(lab, req),
@@ -342,6 +347,13 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
             let g = game_of(lab, req)?;
             Ok(g.poll(std::time::Duration::from_millis(req["wait_ms"].as_u64().unwrap_or(25000).min(60000))))
         }
+        // the page left the game (code review S5): its battle stops and the game is forgotten
+        "play_close" => {
+            if let Some(g) = req["game"].as_u64().and_then(|id| lab.games.lock().unwrap_or_else(|e| e.into_inner()).remove(&id)) {
+                g.close();
+            }
+            Ok(json!({"ok": true}))
+        }
         "play_query" => Ok(game_of(lab, req)?.query(req["query"].clone(), std::time::Duration::from_secs(60))),
         "play_answer" => {
             game_of(lab, req)?.answer(req["seq"].as_u64().ok_or("which question?")?, req["answer"].clone())?;
@@ -351,12 +363,12 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
             no_human(&req["setup"])?;
             let s = runs::scenario_of(&req["setup"], &lab.catalog, &lab.paths)?;
             let id = {
-                let mut n = lab.next_run.lock().unwrap();
+                let mut n = lab.next_run.lock().unwrap_or_else(|e| e.into_inner());
                 *n += 1;
                 *n - 1
             };
             let run = runs::Run::start(id, req["setup"].clone(), s);
-            lab.runs.lock().unwrap().insert(id, run);
+            lab.runs.lock().unwrap_or_else(|e| e.into_inner()).insert(id, run);
             Ok(json!({"run": id}))
         }
         "progress" => Ok(run_of(lab, req)?.progress()),
@@ -403,12 +415,12 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
             }
             let plan = runs::scenario_of(&f["setup"], &lab.catalog, &lab.paths)?;
             let id = {
-                let mut n = lab.next_run.lock().unwrap();
+                let mut n = lab.next_run.lock().unwrap_or_else(|e| e.into_inner());
                 *n += 1;
                 *n - 1
             };
             let run = runs::Run::restore(id, f["setup"].clone(), plan, f["lines"].as_array().cloned().unwrap_or_default(), f["crashed"].as_array().cloned().unwrap_or_default(), f["seconds"].as_f64().unwrap_or(0.0));
-            lab.runs.lock().unwrap().insert(id, run);
+            lab.runs.lock().unwrap_or_else(|e| e.into_inner()).insert(id, run);
             Ok(json!({"run": id, "setup": f["setup"]}))
         }
         // a battle that crashes replays into the same crash: say so in words instead of dropping the request
@@ -431,7 +443,7 @@ fn no_human(setup: &Value) -> Result<(), String> {
 
 fn game_of(lab: &Lab, req: &Value) -> Result<Arc<btsim_core::play_session::Game>, String> {
     let id = req["game"].as_u64().ok_or("which game?")?;
-    lab.games.lock().unwrap().get(&id).cloned().ok_or_else(|| "no such game (the Lab was restarted?)".to_string())
+    lab.games.lock().unwrap_or_else(|e| e.into_inner()).get(&id).cloned().ok_or_else(|| "no such game (the Lab was restarted?)".to_string())
 }
 
 /// Start a battle with a person in it (BattleROM): the teams whose bot is "human" are played by the page; the rest by their bots.
@@ -451,15 +463,17 @@ fn play_start(lab: &Lab, req: &Value) -> Result<Value, String> {
         return Err("No team is set to Human. Set one team's bot to Human, then press Play.".into());
     }
     // a seed may arrive as text: a battle's seed passes JavaScript's exact-integer limit
-    let asked = req["seed"].as_u64().or_else(|| req["seed"].as_str().and_then(|t| t.parse().ok()));
-    let seed = asked.or_else(|| setup["seed"].as_u64()).filter(|s| *s != 0).unwrap_or_else(|| {
+    let asked = btsim_core::dice::parse_seed(&req["seed"]);
+    let seed = asked.or_else(|| btsim_core::dice::parse_seed(&setup["seed"])).filter(|s| *s != 0).unwrap_or_else(|| {
         std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64 & 0xFFFF_FFFF)
     });
     let plan = runs::scenario_of(&setup, &lab.catalog, &lab.paths)?;
-    let scenario = plan.scenario_for(req["sim"].as_u64().filter(|n| *n >= 1).unwrap_or(1), seed).0;
+    let scenario = plan.scenario_for(btsim_core::dice::parse_sim(&req["sim"])?, seed).0;
     let id = {
-        let mut games = lab.games.lock().unwrap();
-        let id = games.len() as u64 + 1;
+        let mut games = lab.games.lock().unwrap_or_else(|e| e.into_inner());
+        // a counter, not the count: a closed game's number is never given to a new game (code review S5)
+        static NEXT_GAME: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        let id = NEXT_GAME.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         games.insert(id, btsim_core::play_session::Game::start(scenario, seed, human, colours(&setup), req.get("resume").filter(|v| v.is_object()).cloned()));
         id
     };
@@ -483,7 +497,7 @@ fn add_unit(lab: &Lab, req: &Value) -> Result<Value, String> {
     if copied {
         std::fs::write(&target, &text).map_err(|e| e.to_string())?;
     }
-    let mut added = lab.added.lock().unwrap();
+    let mut added = lab.added.lock().unwrap_or_else(|e| e.into_inner());
     if !lab.catalog.units.iter().any(|u| u.id == name) && !added.iter().any(|u| u["id"] == name.as_str()) {
         added.push(unit.clone());
     }
@@ -508,17 +522,17 @@ fn history(lab: &Lab, req: &Value) -> Result<Value, String> {
 }
 
 fn history_bare(lab: &Lab, req: &Value) -> Result<Value, String> {
-    let seed_of = |v: &Value| v.as_u64().or_else(|| v.as_str().and_then(|s| s.parse().ok()));
     if req.get("run").is_some_and(|r| !r.is_null()) {
         let run = run_of(lab, req)?;
-        let sim = req["sim"].as_u64().ok_or("which battle?")?;
+        let sim = btsim_core::dice::parse_sim(&req["sim"])?;
         let seed = btsim_core::dice::PcgDice::battle_seed(run.seed, sim);
         return Ok(run.plan.scenario_for(sim, seed).0.run_history(sim, seed).1);
     }
-    let seed = seed_of(&req["seed"]).ok_or("which seed?")?;
-    let s = runs::scenario_of(&req["setup"], &lab.catalog, &lab.paths)?.scenario_for(req["sim"].as_u64().unwrap_or(1), seed).0;
-    *lab.last_setup.lock().unwrap() = Some(req["setup"].clone());
-    Ok(s.run_history(req["sim"].as_u64().unwrap_or(1), seed).1)
+    let seed = btsim_core::dice::parse_seed(&req["seed"]).ok_or("which seed?")?;
+    let sim = btsim_core::dice::parse_sim(&req["sim"])?;
+    let s = runs::scenario_of(&req["setup"], &lab.catalog, &lab.paths)?.scenario_for(sim, seed).0;
+    *lab.last_setup.lock().unwrap_or_else(|e| e.into_inner()) = Some(req["setup"].clone());
+    Ok(s.run_history(sim, seed).1)
 }
 
 fn replay_page(lab: &Lab, q: &HashMap<String, String>) -> Result<String, String> {
@@ -526,7 +540,7 @@ fn replay_page(lab: &Lab, q: &HashMap<String, String>) -> Result<String, String>
     let record = if let Some(run) = num("run") {
         history(lab, &json!({"run": run, "sim": num("sim").ok_or("which battle?")?}))?
     } else {
-        let setup = lab.last_setup.lock().unwrap().clone().ok_or("no setup to replay")?;
+        let setup = lab.last_setup.lock().unwrap_or_else(|e| e.into_inner()).clone().ok_or("no setup to replay")?;
         history(lab, &json!({"setup": setup, "seed": num("seed").ok_or("which seed?")?, "sim": num("sim").unwrap_or(1)}))?
     };
     Ok(btsim_core::history::page(&record))

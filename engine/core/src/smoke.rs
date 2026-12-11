@@ -35,9 +35,10 @@ pub fn end_phase(b: &mut Battle, turn: i64) {
     thin.retain(|l| !leaving.contains(l));
     let mut gone: Vec<String> = b.smoky.iter().filter(|l| b.board.hexes[l.as_str()].smoke.as_ref().unwrap().until <= turn).cloned().collect();
     gone.sort();
+    // the board's caches are cleared once, after both lists (code review E12)
+    let changed = !gone.is_empty() || !thin.is_empty();
     for label in gone {
         b.board.hexes.get_mut(&label).unwrap().smoke = None;
-        b.board_changed();
         b.smoky.shift_remove(&label);
         b.log(format!("  [End] The smoke at {} clears.", label));
     }
@@ -46,8 +47,10 @@ pub fn end_phase(b: &mut Battle, turn: i64) {
             s.density = LIGHT.to_string();
             s.thin_at = 0;
         }
-        b.board_changed();
         b.log(format!("  [End] The heavy smoke at {} thins to light.", label));
+    }
+    if changed {
+        b.board_changed();
     }
 }
 

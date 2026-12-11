@@ -327,10 +327,20 @@ pub fn transition_cost(current_level: i64, dest_level: i64, dest_features: &Feat
 
 /// Checks a parsed board for terrain the simulator can't play yet and sets up water and buildings; call once when a
 /// map loads. Err = Python's ValueError text.
-pub fn prepare_board(board: &mut Board, passive_buildings: bool) -> Result<(), String> {
+/// `level_1_foliage` (switch LEVEL_1_FOLIAGE, TO:AR p.34): woods and jungle the map marks `foliage_elev 1` rise one level, not two.
+/// With the switch off the mark is dropped here, so every woods hex is two levels high (Core p.57).
+pub fn prepare_board(board: &mut Board, passive_buildings: bool, level_1_foliage: bool) -> Result<(), String> {
     let mut problems: BTreeMap<String, i64> = BTreeMap::new(); // sorted(problems.items()) = key order, so a BTreeMap
     let mut building_hexes = 0;
     for (_label, info) in board.hexes.iter_mut() {
+        if !level_1_foliage {
+            info.features.0.shift_remove("foliage_elev");
+        }
+        // ICE over water (Core p.124): 'Mechs move on it as ground with no depth, at the water's surface. The water under it is not
+        // reachable here (no unit in this engine moves underwater from elsewhere), so the hex simply stops being water.
+        if info.features.has("ice") && info.features.has("water") {
+            info.features.0.shift_remove("water");
+        }
         let features = info.features.clone();
         for f in features.0.keys() {
             if let Some(why) = unsupported_reason(f) {
@@ -350,6 +360,13 @@ pub fn prepare_board(board: &mut Board, passive_buildings: bool) -> Result<(), S
         }
         if features.has("impassable") {
             info.impassable = true;
+        }
+        // SNOW: MegaMek's snow 1 is TO:AR's thin snow (TO:AR p.50: no effect on 'Mechs; it keeps a hex from burning, Core p.123).
+        // Deep snow (snow 2, TO:AR p.39) is not built: such a map is refused rather than played as clear ground.
+        if let Some(p) = features.first_param("snow") {
+            if p != "1" {
+                *problems.entry(format!("snow {} (deep snow, TO:AR p.39 - not built yet)", p)).or_insert(0) += 1;
+            }
         }
         if features.has("magma") && magma_state(&features).and_then(magma_cost).is_none() {
             let params = py_list(features.get("magma").unwrap());

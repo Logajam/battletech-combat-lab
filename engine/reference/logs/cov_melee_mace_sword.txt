@@ -1,7 +1,7 @@
 # scenario cov_melee_mace_sword
-# seed 1: winner Blue, 19 turns
-#   Red: 36.0 of 123.0 armor + structure left, team destroyed True, units 1, 4 hits of 20 attacks, 16.0 damage dealt
-#   Blue: 283.0 of 299.0 armor + structure left, team destroyed False, units 1, 9 hits of 47 attacks, 64.0 damage dealt
+# seed 1: winner Draw, 19 turns
+#   Red: 32.0 of 123.0 armor + structure left, team destroyed True, units 1, 4 hits of 20 attacks, 16.0 damage dealt
+#   Blue: 257.0 of 299.0 armor + structure left, team destroyed True, units 1, 9 hits of 47 attacks, 68.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -439,7 +439,6 @@ Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled 
   Right Arm also destroyed (side torso rule).
   All critical slots in Right Arm marked DESTROYED.
   0 damage remains, transfers to Center Torso.
-PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: Right Leg destroyed this phase -> automatic fall.
 PSR trigger: missed a kick -> +0.
 Automatic fall this phase.
@@ -509,12 +508,31 @@ Cannot stand (destroyed gyro, or too many legs / arms lost - pp.51, 98). Remains
   [Resolve] Blue -> Red: ISMediumLaser
     ISMediumLaser hit for 5:
       Hit location roll 2 (right table): Right Torso.
-5 damage (ENERGY) incoming to Right Torso (armor).
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 12 -> Head
+      Head hit - pilot takes 1 hit (1/6), regardless of armor.
+5 damage (ENERGY) incoming to Head (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (8 -> 3 remaining).
+      Additional critical hit due to TAC.
+  Check for possible critical. Roll a 3.
+    No critical hit.
+  [Resolve] Blue -> Red: ISSRM4
+    ISSRM4 hit: cluster roll 12 on the 4-column table -> 4 connect (8 dmg).
+      Group 1/4: Hit location roll 5 (right table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
   Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (8 -> 7/8 remaining).
-  Check for possible critical. Roll a 12.
-    Roll of 12 on torso: rolling 3 critical hits instead of destruction.
-    3 critical hit(s).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
+      Group 2/4: Hit location roll 6 (right table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
+      Group 3/4: Hit location roll 8 (right table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/8 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
@@ -527,80 +545,35 @@ Cannot stand (destroyed gyro, or too many legs / arms lost - pp.51, 98). Remains
     9: Engine (slot 9)
     10: Engine (slot 10)
     11: ISERMediumLaser (slot 11)
-    Slot roll: 2 on 1D11 (one die over the 11 slots that can take the hit; p.94).
-    1/3 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'ISERMediumLaser', '-Empty-']
+    Slot roll: 9 on 1D11 (one die over the 11 slots that can take the hit; p.94).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'ISERMediumLaser', '-Empty-']
       Engine hit (1/3).
+      Group 4/4: Hit location roll 3 (right table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (6 -> 4/8 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
-    2: Engine (slot 3)
-    3: Gyro (slot 4)
-    4: Gyro (slot 5)
-    5: Gyro (slot 6)
-    6: Gyro (slot 7)
-    7: Engine (slot 8)
-    8: Engine (slot 9)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
     9: Engine (slot 10)
     10: ISERMediumLaser (slot 11)
-    Slot roll: 3 on 1D10 (one die over the 10 slots that can take the hit; p.94).
-    2/3 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'ISERMediumLaser', '-Empty-']
-      Gyro hit (1/2).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 3)
-    3: Gyro (slot 5)
-    4: Gyro (slot 6)
-    5: Gyro (slot 7)
-    6: Engine (slot 8)
-    7: Engine (slot 9)
-    8: Engine (slot 10)
-    9: ISERMediumLaser (slot 11)
-    Slot roll: 9 on 1D9 (one die over the 9 slots that can take the hit; p.94).
-    3/3 Criticals: ISERMediumLaser slot hit.
-      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'DESTROYED', '-Empty-']
-  [Resolve] Blue -> Red: ISSRM4
-    ISSRM4 hit: cluster roll 8 on the 4-column table -> 3 connect (6 dmg).
-      Group 1/3: Hit location roll 6 (right table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  Right Leg already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/8 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-      Group 2/3: Hit location roll 6 (right table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  Right Leg already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (5 -> 3/8 remaining).
-  Check for possible critical. Roll a 11.
-    2 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 3)
-    3: Gyro (slot 5)
-    4: Gyro (slot 6)
-    5: Gyro (slot 7)
-    6: Engine (slot 8)
-    7: Engine (slot 9)
-    8: Engine (slot 10)
-    Slot roll: 1 on 1D8 (one die over the 8 slots that can take the hit; p.94).
-    1/2 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'DESTROYED', '-Empty-']
+    Slot roll: 8 on 1D10 (one die over the 10 slots that can take the hit; p.94).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'DESTROYED', 'Engine', 'ISERMediumLaser', '-Empty-']
       Engine hit (2/3).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 3)
-    2: Gyro (slot 5)
-    3: Gyro (slot 6)
-    4: Gyro (slot 7)
-    5: Engine (slot 8)
-    6: Engine (slot 9)
-    7: Engine (slot 10)
-    Slot roll: 2 on 1D7 (one die over the 7 slots that can take the hit; p.94).
-    2/2 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'DESTROYED', 'Engine', 'DESTROYED', 'DESTROYED', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'DESTROYED', '-Empty-']
-      Gyro hit (2/2).
-      Group 3/3: Hit location roll 9 (right table): Left Torso.
+  [Resolve] Blue -> Red: ISSRM2
+    ISSRM2 hit: cluster roll 10 on the 2-column table -> 2 connect (4 dmg).
+      Group 1/2: Hit location roll 9 (right table): Left Torso.
 2 damage (MISSILE) incoming to Left Torso (armor).
   [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/6 remaining).
   Left Torso destroyed with no live explosive components - no critical roll.
@@ -613,41 +586,56 @@ Cannot stand (destroyed gyro, or too many legs / arms lost - pp.51, 98). Remains
   Left Arm also destroyed (side torso rule).
   All critical slots in Left Arm marked DESTROYED.
   1 damage remains, transfers to Center Torso.
-  [Resolve] Blue -> Red: ISSRM2
-    ISSRM2 hit: cluster roll 11 on the 2-column table -> 2 connect (4 dmg).
-      Group 1/2: Hit location roll 8 (right table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (3 -> 1/8 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 3)
-    2: Gyro (slot 6)
-    3: Gyro (slot 7)
-    4: Engine (slot 8)
-    5: Engine (slot 9)
-    6: Engine (slot 10)
-    Slot roll: 4 on 1D6 (one die over the 6 slots that can take the hit; p.94).
-    1/1 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'DESTROYED', 'Engine', 'DESTROYED', 'DESTROYED', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'DESTROYED', '-Empty-']
-      Engine hit (3/3).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (4 -> 3/8 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
       Group 2/2: Hit location roll 8 (right table): Center Torso.
 2 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/8 remaining).
-  Center Torso destroyed with no live explosive components - no critical roll.
-  Center Torso DESTROYED!
-    Engine hit (4/3) from Center Torso destruction.
-    Gyro hit (3/2) from Center Torso destruction.
-    Gyro hit (4/2) from Center Torso destruction.
-    Engine hit (5/3) from Center Torso destruction.
-    Engine hit (6/3) from Center Torso destruction.
-  All critical slots in Center Torso marked DESTROYED.
-  1 damage remains, transfers to nowhere (attack finished).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (3 -> 1/8 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 10)
+    9: ISERMediumLaser (slot 11)
+    Slot roll: 1 on 1D9 (one die over the 9 slots that can take the hit; p.94).
+    1/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'DESTROYED', 'Engine', 'ISERMediumLaser', '-Empty-']
+      Engine hit (3/3).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 2)
+    2: Engine (slot 3)
+    3: Gyro (slot 4)
+    4: Gyro (slot 5)
+    5: Gyro (slot 6)
+    6: Gyro (slot 7)
+    7: Engine (slot 10)
+    8: ISERMediumLaser (slot 11)
+    Slot roll: 5 on 1D8 (one die over the 8 slots that can take the hit; p.94).
+    2/2 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'DESTROYED', 'Gyro', 'DESTROYED', 'DESTROYED', 'Engine', 'ISERMediumLaser', '-Empty-']
+      Gyro hit (1/2).
   [Heat] Blue: 15 + movement 0 + weapons 35 + engine 0 - sinks 20 -> 30
   [Heat] Blue: SHUT DOWN (heat 30 (30+: automatic)).
-  [Heat] Blue: ammo explosion avoid roll at heat 30: needs 8, rolled 11 - avoided.
-  [Heat] Blue: heat 30 -> next turn -5 Walking MP, +4 to ranged attacks, TSM active (+2 Walking MP).
-  -- end of turn 19: Red @ 1107 NW: HP 36, pilot hits 0, engine 6, gyro 4, heat 10 [PRONE, DESTROYED (Gyro Destroyed)]
-  -- end of turn 19: Blue @ 1106 SW: HP 283, pilot hits 0, engine 0, gyro 0, heat 30 [SHUT DOWN]
+  [Heat] Blue: ammo explosion avoid roll at heat 30: needs 8, rolled 2 - ISMRM20 Ammo in Right Torso EXPLODES.
+    ISMRM20 Ammo destroyed at Right Torso - EXPLOSION (240 dmg)! Pilot takes 1 hit (1/6).
+    Explosion reaches Right Torso. No CASE present - 20 damage to structure.
+    15 structure damage taken (0/15 remaining).
+  Right Torso destroyed with no live explosive components - no critical roll.
+    Right Torso DESTROYED! (explosion)
+    Engine hit (1/3) from Right Torso destruction.
+    Engine hit (2/3) from Right Torso destruction.
+    Engine hit (3/3) from Right Torso destruction.
+  All critical slots in Right Torso marked DESTROYED.
+  Right Arm also destroyed (side torso rule).
+  All critical slots in Right Arm marked DESTROYED.
+  -- end of turn 19: Red @ 1107 NW: HP 32, pilot hits 1, engine 3, gyro 1, heat 10 [PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 19: Blue @ 1106 SW: HP 257, pilot hits 1, engine 3, gyro 0, heat 30 [SHUT DOWN, DESTROYED (Engine Destroyed)]
 
->>> Battle over on turn 19: Red destroyed. <<<
+>>> Battle over on turn 19: Both destroyed. <<<

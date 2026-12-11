@@ -305,6 +305,24 @@ fn slot_loss_effects(b: &mut Battle, u: UnitId, location: &str, slot: &Slot, why
     }
 }
 
+/// A hit of 1+ damage on the head costs the MechWarrior one hit, whatever caused it (Core p.117, Head Hits), unless the 'Mech has a
+/// torso-mounted cockpit. For damage paths that have no head check of their own: falls and hazards. (Code review 2026-12-11, B6.)
+pub fn head_hit_pilot(b: &mut Battle, u: UnitId, loc: &str, dmg: i64, why: &str) {
+    if loc == "Head" && dmg > 0 && head_hit_hurts_pilot(&b.units[u]) {
+        pilot_hit(&mut b.units[u], 1, true);
+        b.pilot_hit_ev(u, why);
+    }
+}
+
+/// The armor a transfer goes on to: a hit that struck rear armor transfers to the REAR armor of the next location (Core p.89; a location
+/// with no rear armor takes it on its front armor, as `apply_damage` already does). Anything else goes to the next location's armor.
+/// (Code review 2026-12-11, B3: this used to reset to front armor, so rear shots carried on into the thicker front CT armor.)
+fn keep_rear_on_transfer(field: &mut String) {
+    if field != "rear_armor" {
+        *field = "armor".to_string();
+    }
+}
+
 /// The damage grouping: armor, structure, criticals, destruction and transfer. `armor_field` "armor" / "rear_armor".
 pub fn apply_damage(b: &mut Battle, u: UnitId, location: &str, damage: Num, armor_field: &str, damage_type: DamageType) {
     let mut remaining = damage;
@@ -326,7 +344,7 @@ pub fn apply_damage(b: &mut Battle, u: UnitId, location: &str, damage: Num, armo
             let nxt = transfer_map(&cur);
             b.log(format!("  {} already destroyed - damage transfers to {}.", cur, nxt.unwrap_or("nowhere (attack finished)")));
             current = nxt.map(|s| s.to_string());
-            current_armor_field = "armor".to_string();
+            keep_rear_on_transfer(&mut current_armor_field);
             continue;
         }
         let armor_key: String = if current_armor_field == "rear_armor" && b.units[u].locations[cur.as_str()].rear_armor.is_some() {
@@ -412,6 +430,7 @@ pub fn apply_damage(b: &mut Battle, u: UnitId, location: &str, damage: Num, armo
             mark_all_crits_destroyed(b, u, &cur);
             if let Some(child) = b.units[u].side_torso_child.get(&cur).cloned() {
                 {
+                    crate::piloting_rolls::note_lost_without_damage(&mut b.units[u], child.as_str());
                     let l = b.units[u].locations.get_mut(child.as_str()).unwrap();
                     l.destroyed = true;
                     l.structure = Num::I(0);
@@ -423,7 +442,7 @@ pub fn apply_damage(b: &mut Battle, u: UnitId, location: &str, damage: Num, armo
             let nxt = transfer_map(&cur);
             b.log(format!("  {} damage remains, transfers to {}.", remaining.py_str(), nxt.unwrap_or("nowhere (attack finished)")));
             current = nxt.map(|s| s.to_string());
-            current_armor_field = "armor".to_string();
+            keep_rear_on_transfer(&mut current_armor_field);
         }
         if b.is_destroyed(u) {
             return;
@@ -456,6 +475,7 @@ pub fn check_critical(b: &mut Battle, u: UnitId, location: &str, location_destro
         if NON_TORSO_LOCATIONS.contains(&location) {
             b.log(format!("    Roll of 12: {} blown off / destroyed!", location));
             b.units[u].severed_limbs.get_or_insert_with(Vec::new).push(location.to_string());
+            crate::piloting_rolls::note_lost_without_damage(&mut b.units[u], location);
             {
                 let l = b.units[u].locations.get_mut(location).unwrap();
                 l.destroyed = true;
@@ -857,12 +877,13 @@ pub fn apply_explosion(b: &mut Battle, u: UnitId, component: ItemId, location: &
             return;
         }
         b.log(format!("    Explosion reaches {}. No CASE present - {} damage to structure.", cur, remaining.py_str()));
-        let struct_dmg = py_min(remaining, b.units[u].locations[cur.as_str()].structure);
+        // composite structure loses two pips a point, reinforced one pip per two points, after the cap (Core p.205; code review G-B4)
+        let (struct_dmg, overflow) = armor_rules::consume_structure(b.units[u].structure_type, remaining, b.units[u].locations[cur.as_str()].structure);
         let destroyed_this_hit = explosion_structure(b, u, &cur, struct_dmg, 0);
         if struct_dmg > Num::I(0) {
             last_hit = Some(cur.clone());
         }
-        remaining = remaining - struct_dmg;
+        remaining = overflow;
         incoming = remaining;
         if b.is_destroyed(u) {
             return;
@@ -884,7 +905,7 @@ pub fn apply_explosion(b: &mut Battle, u: UnitId, component: ItemId, location: &
 
 fn case_contains(b: &mut Battle, u: UnitId, location: &str, tier: &str, incoming: Num) {
     let is_cap = case_is_cap(tier);
-    let struct_dmg = py_min(py_min(incoming, Num::I(is_cap)), b.units[u].locations[location].structure);
+    let struct_dmg = armor_rules::consume_structure(b.units[u].structure_type, py_min(incoming, Num::I(is_cap)), b.units[u].locations[location].structure).0;
     b.log(format!("    Explosion reaches {}. {} present - at most {} structure damage.", location, tier, is_cap));
     let destroyed = explosion_structure(b, u, location, struct_dmg, if tier == "CASE II" { CASE_II_CRIT_MODIFIER } else { 0 });
     let excess = incoming - Num::I(is_cap);
@@ -913,6 +934,7 @@ pub fn explosion_structure(b: &mut Battle, u: UnitId, location: &str, struct_dmg
         mark_all_crits_destroyed(b, u, location);
         if let Some(child) = b.units[u].side_torso_child.get(location).cloned() {
             {
+                crate::piloting_rolls::note_lost_without_damage(&mut b.units[u], child.as_str());
                 let l = b.units[u].locations.get_mut(child.as_str()).unwrap();
                 l.destroyed = true;
                 l.structure = Num::I(0);

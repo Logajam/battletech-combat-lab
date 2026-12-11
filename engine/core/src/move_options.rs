@@ -132,7 +132,11 @@ pub fn movement_options(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
 pub type Yielded = (StateKey, i64, f64);
 
 pub fn movement_options_snap(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, backward: bool, notes: &mut PathNotes) -> Vec<Yielded> {
-    let states = movement_options_all(b, u, standup_mp, entry_edge, backward, notes);
+    let mut states = movement_options_all(b, u, standup_mp, entry_edge, backward, notes);
+    if entry_edge.is_none() && standup_mp.is_none() && crate::withdrawal::on(b) {
+        let m = &b.units[u];
+        states = crate::withdrawal::allowed(b, u, states, compute_walk_mp(m), compute_running_mp(m), crate::water::jump_mp(b, u));
+    }
     if crate::fire_modes::walk_only_for_unjam(&b.units[u]) {
         return states.into_iter().filter(|st| st.0 .4 == "Stand Still" || st.0 .4 == "Walk").collect();
     }

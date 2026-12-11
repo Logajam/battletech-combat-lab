@@ -117,6 +117,9 @@ fn norm(name: &str) -> String {
     name.replace([' ', '-'], "").to_uppercase()
 }
 
+/// Core p.81 footnote 4: declaring a physical weapon's attack on the Punch or Kick Location Table
+pub const PHYSICAL_WEAPON_TABLE_CHOICE: i64 = 4;
+
 /// Physical Weapon Attacks Table, p.81: (TN modifier, tons per point or None = fixed, +damage, table)
 fn physical_weapon_spec(n: &str) -> Option<(i64, Option<i64>, i64, &'static str)> {
     const T: [(&str, (i64, Option<i64>, i64, &str)); 9] = [
@@ -357,9 +360,11 @@ fn weapon_options(b: &mut Battle, u: UnitId, rel: &Reach, fired: &HashSet<ItemId
             continue;
         }
         let mut seen: Vec<ItemId> = Vec::new();
+        // a physical weapon with any slot hit is destroyed (Core p.90: a critical hit destroys the equipment)
+        let dead: HashSet<ItemId> = m.destroyed_slot_info.values().filter_map(|i| i.instance_id).collect();
         for s in &m.crits[arm] {
             if let Slot::Item(i) = s {
-                if weapon_kind(m, s).is_some() && !seen.contains(i) {
+                if weapon_kind(m, s).is_some() && !seen.contains(i) && !dead.contains(i) {
                     seen.push(*i);
                 }
             }
@@ -398,7 +403,25 @@ fn weapon_options(b: &mut Battle, u: UnitId, rel: &Reach, fired: &HashSet<ItemId
             o.blade = if active { Some(sname.clone()) } else { None };
             o.flail = n.contains("FLAIL");
             o.whip = n.contains("CHAINWHIP");
+            // Core p.81 footnote 4 (code review G-B1): a hatchet, mace, retractable blade, sword or vibroblade may instead be declared on
+            // the Punch or Kick Location Table at +4. Not when the levels already force a table (p.77): then no +4 and no choice.
+            let option_table = ["HATCHET", "MACE", "RETRACTABLEBLADE", "SWORD", "VIBROBLADE"].iter().any(|k| n.contains(k));
+            let alts: Vec<PhysOption> = if option_table && table.is_none() {
+                ["punch", "kick"]
+                    .iter()
+                    .map(|t| {
+                        let mut a = o.clone();
+                        a.name = format!("{} on the {} table", o.name, t);
+                        a.mod_ += PHYSICAL_WEAPON_TABLE_CHOICE;
+                        a.table = t.to_string();
+                        a
+                    })
+                    .collect()
+            } else {
+                Vec::new()
+            };
             out.push(o);
+            out.extend(alts);
         }
     }
     out
@@ -434,66 +457,66 @@ fn keep(opts: Opts) -> Opts {
 }
 
 fn superheavy_options(b: &mut Battle, u: UnitId, rel: &Reach, diff: i64, target_prone: bool, fired: &HashSet<ItemId>) -> Opts {
-    let mut opts: Opts = IndexMap::default();
-    let m = b.units[u].clone();
-    if !target_prone {
-        if diff == 1 {
-            opts.insert("punch", punch_options(&m, rel, fired, Some("kick")));
-            opts.insert("weapon", weapon_options(b, u, rel, fired, Some("kick")));
-            opts.insert("club", club_options(&m, rel, fired, "kick"));
-        } else if diff == -1 {
-            opts.insert("punch", punch_options(&m, rel, fired, None));
-            opts.insert("kick", kick_options(&m, rel, fired, None));
-            opts.insert("weapon", weapon_options(b, u, rel, fired, None));
-            opts.insert("club", club_options(&m, rel, fired, "standard"));
-        } else if diff == -2 {
-            opts.insert("kick", kick_options(&m, rel, fired, Some("punch")));
-            opts.insert("weapon", weapon_options(b, u, rel, fired, Some("punch")));
-            opts.insert("club", club_options(&m, rel, fired, "punch"));
+    let plan: &[(&str, Option<&str>)] = if !target_prone {
+        match diff {
+            1 => &[("punch", Some("kick")), ("weapon", Some("kick")), ("club", Some("kick"))],
+            -1 => &[("punch", None), ("kick", None), ("weapon", None), ("club", Some("standard"))],
+            -2 => &[("kick", Some("punch")), ("weapon", Some("punch")), ("club", Some("punch"))],
+            _ => &[],
         }
-    } else if diff == 1 {
-        opts.insert("punch", punch_options(&m, rel, fired, None));
-        opts.insert("weapon", weapon_options(b, u, rel, fired, None));
-        opts.insert("club", club_options(&m, rel, fired, "standard"));
-    } else if diff == -1 {
-        opts.insert("punch", punch_options(&m, rel, fired, None));
-        opts.insert("kick", kick_options(&m, rel, fired, Some("standard")));
-        opts.insert("weapon", weapon_options(b, u, rel, fired, None));
-        opts.insert("club", club_options(&m, rel, fired, "standard"));
-    }
-    keep(opts)
+    } else {
+        match diff {
+            1 => &[("punch", None), ("weapon", None), ("club", Some("standard"))],
+            -1 => &[("punch", None), ("kick", Some("standard")), ("weapon", None), ("club", Some("standard"))],
+            _ => &[],
+        }
+    };
+    keep(build_opts(b, u, rel, fired, plan))
 }
-
+/// The options of each kind in `plan` (kind, table), in that order. The punch, kick and club lists read the Mech borrowed, before
+/// the weapon list is made (it takes the battle mutably), so they see it exactly as the copy they were once given did (code
+/// review E2: the whole Mech was cloned on every call).
+fn build_opts(b: &mut Battle, u: UnitId, rel: &Reach, fired: &HashSet<ItemId>, plan: &[(&str, Option<&str>)]) -> Opts {
+    let mut made: Vec<(&'static str, Vec<PhysOption>)> = Vec::with_capacity(plan.len());
+    let mut weapon_at = None;
+    {
+        let m = &b.units[u];
+        for (i, &(k, t)) in plan.iter().enumerate() {
+            let (name, v) = match k {
+                "punch" => ("punch", punch_options(m, rel, fired, t)),
+                "kick" => ("kick", kick_options(m, rel, fired, t)),
+                "club" => ("club", club_options(m, rel, fired, t.unwrap_or("standard"))),
+                _ => {
+                    weapon_at = Some((i, t));
+                    ("weapon", Vec::new())
+                }
+            };
+            made.push((name, v));
+        }
+    }
+    if let Some((i, t)) = weapon_at {
+        made[i].1 = weapon_options(b, u, rel, fired, t);
+    }
+    made.into_iter().collect()
+}
 pub fn options(b: &mut Battle, u: UnitId, rel: &Reach, diff: i64, target_prone: bool, fired: &HashSet<ItemId>, target_superheavy: bool) -> Opts {
     if target_superheavy && diff != 0 {
         return superheavy_options(b, u, rel, diff, target_prone, fired);
     }
-    let mut opts: Opts = IndexMap::default();
-    let m = b.units[u].clone();
-    if target_prone {
-        if diff == 0 {
-            opts.insert("kick", kick_options(&m, rel, fired, Some("standard")));
-            opts.insert("weapon", weapon_options(b, u, rel, fired, None));
-            opts.insert("club", club_options(&m, rel, fired, "standard"));
-        } else if diff == 1 {
-            opts.insert("punch", punch_options(&m, rel, fired, None));
-            opts.insert("weapon", weapon_options(b, u, rel, fired, None));
-            opts.insert("club", club_options(&m, rel, fired, "standard"));
+    let plan: &[(&str, Option<&str>)] = if target_prone {
+        match diff {
+            0 => &[("kick", Some("standard")), ("weapon", None), ("club", Some("standard"))],
+            1 => &[("punch", None), ("weapon", None), ("club", Some("standard"))],
+            _ => &[],
         }
     } else if diff == 0 {
-        opts.insert("punch", punch_options(&m, rel, fired, None));
-        opts.insert("kick", kick_options(&m, rel, fired, None));
-        opts.insert("weapon", weapon_options(b, u, rel, fired, None));
-        opts.insert("club", club_options(&m, rel, fired, "standard"));
+        &[("punch", None), ("kick", None), ("weapon", None), ("club", Some("standard"))]
     } else if diff == 1 {
-        opts.insert("punch", punch_options(&m, rel, fired, Some("kick")));
-        opts.insert("weapon", weapon_options(b, u, rel, fired, Some("kick")));
-        opts.insert("club", club_options(&m, rel, fired, "kick"));
+        &[("punch", Some("kick")), ("weapon", Some("kick")), ("club", Some("kick"))]
     } else {
-        opts.insert("kick", kick_options(&m, rel, fired, Some("punch")));
-        opts.insert("weapon", weapon_options(b, u, rel, fired, Some("punch")));
-        opts.insert("club", club_options(&m, rel, fired, "punch"));
-    }
+        &[("kick", Some("punch")), ("weapon", Some("punch")), ("club", Some("punch"))]
+    };
+    let opts = build_opts(b, u, rel, fired, plan);
     let mut opts = keep(opts);
     // a Bola pod in an arm: +1 to hit with that arm's attacks (TO:AUE p.180)
     for list in opts.values_mut() {
@@ -862,6 +885,9 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
             if o.lance && gear::armor_only(&b.units[target], &loc, before) {
                 gear::lance_ap_check(b, target, &loc, gear::LANCE_AP_TN, &o.name);
             }
+            if o.name.starts_with("punch (") && !o.push && o.limb.len() == 1 {
+                gear::blade_punch(b, attacker, &o.limb[0].clone(), target, &loc);
+            }
             if spiked && !(o.club || o.weapon) {
                 let l: Vec<&str> = o.limb.iter().map(|s| s.as_str()).collect();
                 gear::spike_retaliation(b, attacker, &l);
@@ -1046,7 +1072,7 @@ pub fn plans(b: &Battle, options: &Opts, base: i64, mut worth: Option<&mut Worth
             }
         }
     }
-    out.sort_by(|x, y| (-x.value).partial_cmp(&(-y.value)).unwrap());
+    out.sort_by(|x, y| crate::fcmp::fcmp(-x.value, -y.value));
     out
 }
 

@@ -82,6 +82,7 @@ pub fn magma_burn(b: &mut Battle, u: UnitId, why: &str) {
             }
             let dmg = b.roll_2d6();
             rolls.push(format!("{}{} {}", loc, if *field == "rear_armor" { " (rear)" } else { "" }, dmg));
+            crate::damage_resolution::head_hit_pilot(b, u, loc, dmg, "head hit by a hazard");
             apply_damage(b, u, loc, crate::pyfmt::Num::I(dmg), field, DamageType::Hazard);
         }
         let name = b.units[u].side_name.clone().unwrap_or_default();
@@ -132,6 +133,7 @@ pub fn pool_damage(b: &mut Battle, u: UnitId, why: &str) {
                 let r = b.roll_2d6();
                 loc = resolve_hit_location(b, u, r, "front");
             }
+            crate::damage_resolution::head_hit_pilot(b, u, &loc, group, "head hit by a hazard");
             apply_damage(b, u, &loc, crate::pyfmt::Num::I(group), "armor", DamageType::Hazard);
         }
     });

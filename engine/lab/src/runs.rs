@@ -185,6 +185,8 @@ fn check_option(defaults: &Value, key: &str, value: &Value) -> Result<(), String
         }
         let same_kind = match default {
             Value::Bool(_) => value.is_boolean(),
+            // a whole-number setting is read with as_i64, so 2.5 (or 2.0) would stop the battle: it needs a whole number
+            Value::Number(d) if d.is_i64() || d.is_u64() => value.is_i64() || value.is_u64(),
             Value::Number(_) => value.is_number(),
             Value::String(_) => value.is_string(),
             Value::Array(_) => value.is_array(),
@@ -192,7 +194,7 @@ fn check_option(defaults: &Value, key: &str, value: &Value) -> Result<(), String
             _ => true,
         };
         if !same_kind {
-            return Err(format!("option {}: wrong kind of value (expected {})", key, match default { Value::Bool(_) => "on/off", Value::Number(_) => "a number", Value::String(_) => "text", Value::Array(_) => "a list", _ => "a table" }));
+            return Err(format!("option {}: wrong kind of value (expected {})", key, match default { Value::Bool(_) => "on/off", Value::Number(d) if d.is_i64() || d.is_u64() => "a whole number", Value::Number(_) => "a number", Value::String(_) => "text", Value::Array(_) => "a list", _ => "a table" }));
         }
     }
     Ok(())
@@ -277,7 +279,7 @@ pub fn scenario_of(setup: &Value, catalog: &Catalog, paths: &SetupPaths) -> Resu
         boards.push((label, Arc::new(scenario_one(setup, catalog, paths, first_zones.as_ref().map(|z| &z.0))?)));
     }
     let max_turns = boards[0].1.max_turns;
-    Ok(Plan { setup: setup.clone(), max_turns, seed: setup["seed"].as_u64().unwrap_or(1), boards, shuffle, cache: Mutex::new(HashMap::new()) })
+    Ok(Plan { setup: setup.clone(), max_turns, seed: btsim_core::dice::parse_seed(&setup["seed"]).unwrap_or(1), boards, shuffle, cache: Mutex::new(HashMap::new()) })
 }
 
 impl Plan {
@@ -350,7 +352,7 @@ impl Plan {
         let (zones, labels) = Plan::zones(&self.setup, sim, seed);
         variant["zones"] = labels;
         let key = format!("{}|{}", idx, zones);
-        let mut cache = self.cache.lock().unwrap();
+        let mut cache = self.cache.lock().unwrap_or_else(|e| e.into_inner());
         let s = cache.entry(key).or_insert_with(|| {
             let mut s = (**base).clone();
             s.config["DEPLOY_ZONES"] = zones;
@@ -415,7 +417,7 @@ impl Run {
         let battles = setup["battles"].as_u64().unwrap_or(20).clamp(1, 100_000);
         Arc::new(Run {
             id,
-            seed: setup["seed"].as_u64().unwrap_or(1),
+            seed: btsim_core::dice::parse_seed(&setup["seed"]).unwrap_or(1),
             setup,
             plan: Arc::new(plan),
             battles,
@@ -433,14 +435,14 @@ impl Run {
     #[allow(dead_code)]
     pub fn add(&self, lines: Vec<Value>, crashed: Vec<Value>) {
         self.done.fetch_add((lines.len() + crashed.len()) as u64, Ordering::Relaxed);
-        self.lines.lock().unwrap().extend(lines);
-        self.crashed.lock().unwrap().extend(crashed);
+        self.lines.lock().unwrap_or_else(|e| e.into_inner()).extend(lines);
+        self.crashed.lock().unwrap_or_else(|e| e.into_inner()).extend(crashed);
     }
 
     /// The elsewhere-played batch is over: its time (the page's, else ours so far).
     #[allow(dead_code)]
     pub fn finish(&self, seconds: Option<f64>) {
-        *self.seconds.lock().unwrap() = Some(seconds.unwrap_or_else(|| self.started.elapsed().as_secs_f64()));
+        *self.seconds.lock().unwrap_or_else(|e| e.into_inner()) = Some(seconds.unwrap_or_else(|| self.started.elapsed().as_secs_f64()));
         self.finished.store(true, Ordering::SeqCst);
     }
 
@@ -448,7 +450,7 @@ impl Run {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn start(id: u64, setup: Value, plan: Plan) -> Arc<Run> {
         let battles = setup["battles"].as_u64().unwrap_or(20).clamp(1, 100_000);
-        let seed = setup["seed"].as_u64().unwrap_or(1);
+        let seed = btsim_core::dice::parse_seed(&setup["seed"]).unwrap_or(1);
         let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
         let threads = threads_for(setup["threads"].as_u64().unwrap_or(0) as usize, cores, setup["full_power"].as_bool().unwrap_or(false));
         let run = Arc::new(Run {
@@ -478,16 +480,16 @@ impl Run {
                     // a panic in one battle is that battle's line, not the end of the batch
                     let (scenario, variant) = r.plan.scenario_for(sim, s);
                     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| scenario.run(s, false))) {
-                        Ok((result, _)) => r.lines.lock().unwrap().push(battle_line(sim, s, &result, t.elapsed().as_secs_f64(), &variant)),
+                        Ok((result, _)) => r.lines.lock().unwrap_or_else(|e| e.into_inner()).push(battle_line(sim, s, &result, t.elapsed().as_secs_f64(), &variant)),
                         Err(e) => {
                             let msg = e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|m| m.to_string())).unwrap_or_else(|| "panic".into());
-                            r.crashed.lock().unwrap().push(json!({"sim": sim, "seed": s.to_string(), "crashed": msg, "board": variant["board"], "zones": variant["zones"]}));
+                            r.crashed.lock().unwrap_or_else(|e| e.into_inner()).push(json!({"sim": sim, "seed": s.to_string(), "crashed": msg, "board": variant["board"], "zones": variant["zones"]}));
                         }
                     }
                     r.done.fetch_add(1, Ordering::Relaxed);
                 });
             });
-            *r.seconds.lock().unwrap() = Some(r.started.elapsed().as_secs_f64());
+            *r.seconds.lock().unwrap_or_else(|e| e.into_inner()) = Some(r.started.elapsed().as_secs_f64());
             r.finished.store(true, Ordering::SeqCst);
         });
         run
@@ -499,7 +501,7 @@ impl Run {
         let battles = setup["battles"].as_u64().unwrap_or(lines.len() as u64).clamp(1, 100_000);
         Arc::new(Run {
             id,
-            seed: setup["seed"].as_u64().unwrap_or(1),
+            seed: btsim_core::dice::parse_seed(&setup["seed"]).unwrap_or(1),
             setup,
             plan: Arc::new(plan),
             battles,
@@ -517,9 +519,9 @@ impl Run {
     /// needed to PLAY THE BATTLES AGAIN (build, setup, batch seed, the seeds of the crashed and the turn-capped battles:
     /// what a bug report wants); the per-battle statistics (`lines`, what "Open a run file" shows) come after.
     pub fn export(&self, unit_files: serde_json::Map<String, Value>) -> Value {
-        let mut lines = self.lines.lock().unwrap().clone();
+        let mut lines = self.lines.lock().unwrap_or_else(|e| e.into_inner()).clone();
         lines.sort_by_key(|l| l["sim"].as_u64());
-        let mut crashed = self.crashed.lock().unwrap().clone();
+        let mut crashed = self.crashed.lock().unwrap_or_else(|e| e.into_inner()).clone();
         crashed.sort_by_key(|l| l["sim"].as_u64());
         let capped: Vec<Value> = lines.iter().filter(|l| l["capped"] == true).map(|l| json!({"sim": l["sim"], "seed": l["seed"], "board": l["board"], "zones": l["zones"]})).collect();
         json!({"combatlab_run": 1, "version": env!("CARGO_PKG_VERSION"),
@@ -529,12 +531,12 @@ impl Run {
                "seed_rule": "battle n is played on battle_seed(batch_seed, n): battle 1 on the batch seed itself, the others on a fixed mix of the batch seed and n. Each battle's own seed is its `seed` in `lines`, `crashed` and `capped`.",
                "batch_seed": self.seed, "battles": self.battles, "setup": self.setup,
                "crashed": crashed, "capped": capped,
-               "seconds": self.seconds.lock().unwrap().unwrap_or(0.0), "lines": lines,
+               "seconds": self.seconds.lock().unwrap_or_else(|e| e.into_inner()).unwrap_or(0.0), "lines": lines,
                "unit_files": unit_files})
     }
 
     pub fn progress(&self) -> Value {
-        let elapsed = self.seconds.lock().unwrap().unwrap_or_else(|| self.started.elapsed().as_secs_f64());
+        let elapsed = self.seconds.lock().unwrap_or_else(|e| e.into_inner()).unwrap_or_else(|| self.started.elapsed().as_secs_f64());
         json!({"run": self.id, "done": self.done.load(Ordering::Relaxed), "battles": self.battles, "finished": self.finished.load(Ordering::SeqCst), "cancelled": self.cancel.load(Ordering::Relaxed), "seconds": elapsed})
     }
 
@@ -544,7 +546,7 @@ impl Run {
     /// 500), and with `bucket` = B, `buckets` = how many kept battles each run of B battle numbers in from..=to holds
     /// (the page shows a long list as nested ranges: "Battles 1-100 (37)").
     pub fn results(&self, req: &Value) -> Value {
-        let mut lines = self.lines.lock().unwrap().clone();
+        let mut lines = self.lines.lock().unwrap_or_else(|e| e.into_inner()).clone();
         lines.sort_by_key(|l| l["sim"].as_u64());
         let filter = &req["filter"];
         let kept: Vec<&Value> = lines.iter().filter(|l| matches(l, filter)).collect();
@@ -560,7 +562,7 @@ impl Run {
             "battles": in_range.iter().take(500).map(|l| slim(l)).collect::<Vec<_>>(),
             "causes": causes_of(&lines.iter().collect::<Vec<_>>()),
             "units": lines.first().map_or(json!({}), |l| l["units"].as_object().map(|u| u.iter().map(|(k, v)| (k.clone(), v["name"].clone())).collect::<serde_json::Map<_, _>>()).map_or(json!({}), Value::Object)),
-            "crashed": self.crashed.lock().unwrap().clone(),
+            "crashed": self.crashed.lock().unwrap_or_else(|e| e.into_inner()).clone(),
         });
         if req["unit_stats"] == true {
             out["unit_stats"] = self.unit_stats(&kept);

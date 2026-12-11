@@ -611,6 +611,10 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
         if is_mml(b, attacker, w) && mml_kind(&kind).is_none() {
             continue;
         }
+        // Narc-guided indirect fire with no spotter (Core p.70): only Narc missiles may fly
+        if munition != "narc" && b.narc_indirect.iter().any(|x| (x.0, x.1) == (attacker, target) && x.3) {
+            continue;
+        }
         let guidance = electronics::control_for(b, attacker, w, target, &munition);
         if crate::tac_munitions::is_hex_missile(&munition) {
             // THUNDER MISSILES (Core p.193): a missile attack at the hex; class 10-15 lays a Light field, 20 a Medium one

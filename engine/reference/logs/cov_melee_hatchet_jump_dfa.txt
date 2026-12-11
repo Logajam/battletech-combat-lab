@@ -775,77 +775,89 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 6.
 === TURN 38 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 4).
   [Movement] Blue: shut down - skips movement (immobile).
-  [Movement select] Red: score 837.564 = dealt 52.14 x1.08 + (HP 287.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.00 x my future 2.72 [enemy held at 0505; 275 spots with LOS]
-  [Movement] Red: 0407 NE -> 0605 N, Walk (4 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Red: score 846.312 = dealt 62.35 x1.04 + (HP 287.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.00 x my future 2.72 [enemy held at 0505; 260 spots with LOS]
+  [Movement] Red: 0407 NE -> 0604 N, Walk (5 MP, 4 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
   [Ranged] Blue: shut down - no attacks.
+  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
   [Ranged] Red -> Blue: range 1, base TN 3 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2); firing ['ISMediumXPulseLaser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (aimed at Center Torso) (weapon heat 24 of budget 52 = max 30 + sink 24 - current 1 - movement 1 - other 0; expected dmg 36.00)
-    ISMediumXPulseLaser: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O ISMediumXPulseLaser's own modifier -2 + O arm AES -1) aimed at Center Torso, rolled 9 -> HIT
-    Medium Laser: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O arm AES -1) aimed at Center Torso, rolled 10 -> HIT
-    Medium Laser: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O arm AES -1) aimed at Center Torso, rolled 5 -> HIT
+    ISMediumXPulseLaser: needs 0 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O ISMediumXPulseLaser's own modifier -2 + O arm AES -1) aimed at Center Torso, rolled 5 -> HIT
+    Medium Laser: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O arm AES -1) aimed at Center Torso, rolled 12 -> HIT
     Medium Laser: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O arm AES -1) aimed at Center Torso, rolled 6 -> HIT
+    Medium Laser: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O arm AES -1) aimed at Center Torso, rolled 7 -> HIT
     Medium Laser: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O arm AES -1) aimed at Center Torso, rolled 8 -> HIT
-    Medium Laser: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O arm AES -1) aimed at Center Torso, rolled 8 -> HIT
-    Medium Laser: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O arm AES -1) aimed at Center Torso, rolled 6 -> HIT
+    Medium Laser: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O arm AES -1) aimed at Center Torso, rolled 7 -> HIT
+    Medium Laser: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods in the target's hex 2 + O arm AES -1) aimed at Center Torso, rolled 7 -> HIT
   [Resolve] Red -> Blue: ISMediumXPulseLaser
-    ISMediumXPulseLaser hit for 6: aimed at Center Torso, 1D6 3 - rolls for location.
-      Hit location roll 5 (rear table): Right Leg.
-6 damage (ENERGY) incoming to Right Leg (rear_armor).
-  [STANDARD/ENERGY] 6 armor pts destroyed at armor (18 -> 12 remaining).
+    ISMediumXPulseLaser hit for 6: aimed at Center Torso, 1D6 2 - rolls for location.
+      Hit location roll 7 (right table): Right Torso.
+6 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 6 armor pts destroyed at armor (6 -> 0 remaining).
   [Resolve] Red -> Blue: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 4 - on target.
-5 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (7 -> 2 remaining).
-  [Resolve] Red -> Blue: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 2 - rolls for location.
-      Hit location roll 7 (rear table): Center Torso.
-5 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 2 armor pts destroyed at rear_armor (2 -> 0 remaining). 3 damage applied to structure [STANDARD] (20 -> 17/20 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
+    Medium Laser hit for 5: aimed at Center Torso, 1D6 1 - rolls for location.
+      Hit location roll 6 (right table): Right Leg.
+5 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (18 -> 13 remaining).
   [Resolve] Red -> Blue: Medium Laser
     Medium Laser hit for 5: aimed at Center Torso, 1D6 3 - rolls for location.
-      Hit location roll 6 (rear table): Right Torso.
-5 damage (ENERGY) incoming to Right Torso (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (6 -> 1 remaining).
-  [Resolve] Red -> Blue: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 4 - on target.
-5 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (17 -> 12/20 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
+      Hit location roll 5 (right table): Right Arm.
+5 damage (ENERGY) incoming to Right Arm (armor).
+  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (10 -> 9/10 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Right Arm:
+    1: Shoulder (slot 1)
+    2: Upper Arm Actuator (slot 2)
+    3: Lower Arm Actuator (slot 3)
+    4: Hand Actuator (slot 4)
+    5: ISDoubleHeatSinkPrototype (slot 5)
+    6: ISDoubleHeatSinkPrototype (slot 6)
+    7: ISDoubleHeatSinkPrototype (slot 7)
+    8: PPC (slot 8)
+    9: PPC (slot 9)
+    10: PPC (slot 10)
+    Slot roll: 1 on 1D10 (one die over the 10 slots that can take the hit; p.94).
+    1/1 Criticals: Shoulder hit.
+      Current crit slots in Right Arm: ['DESTROYED', 'Upper Arm Actuator', 'Lower Arm Actuator', 'Hand Actuator', 'ISDoubleHeatSinkPrototype', 'ISDoubleHeatSinkPrototype', 'ISDoubleHeatSinkPrototype', 'PPC', 'PPC', 'PPC', '-Empty-', '-Empty-']
   [Resolve] Red -> Blue: Medium Laser
     Medium Laser hit for 5: aimed at Center Torso, 1D6 5 - on target.
-5 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (12 -> 7/20 remaining).
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (24 -> 19 remaining).
+  [Resolve] Red -> Blue: Medium Laser
+    Medium Laser hit for 5: aimed at Center Torso, 1D6 4 - on target.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (19 -> 14 remaining).
+  [Resolve] Red -> Blue: Medium Laser
+    Medium Laser hit for 5: aimed at Center Torso, 1D6 3 - rolls for location.
+      Hit location roll 7 (right table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (14 -> 9/14 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 8)
-    9: Engine (slot 9)
-    10: Engine (slot 10)
-    11: Small Laser (slot 11)
-    Slot roll: 8 on 1D11 (one die over the 11 slots that can take the hit; p.94).
-    1/1 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Small Laser', '-Empty-']
-      Engine hit (1/3).
+  Critical hit pool at Right Torso:
+    1: ISDoubleHeatSinkPrototype (slot 1)
+    2: ISDoubleHeatSinkPrototype (slot 2)
+    3: ISDoubleHeatSinkPrototype (slot 3)
+    4: ISPrototypeImprovedJumpJet (slot 4)
+    5: ISPrototypeImprovedJumpJet (slot 5)
+    6: ISPrototypeImprovedJumpJet (slot 6)
+    7: LRM 10 (slot 7)
+    8: LRM 10 (slot 8)
+    9: IS Ammo LRM-10 (slot 9)
+    10: IS Ammo LRM-10 (slot 10)
+    Slot roll: 8 on 1D10 (one die over the 10 slots that can take the hit; p.94).
+    1/1 Criticals: LRM 10 slot hit.
+      Current crit slots in Right Torso: ['ISDoubleHeatSinkPrototype', 'ISDoubleHeatSinkPrototype', 'ISDoubleHeatSinkPrototype', 'ISPrototypeImprovedJumpJet', 'ISPrototypeImprovedJumpJet', 'ISPrototypeImprovedJumpJet', 'LRM 10', 'DESTROYED', 'IS Ammo LRM-10', 'IS Ammo LRM-10', '-Empty-', '-Empty-']
   [Resolve] Red -> Blue: Medium Laser
     Medium Laser hit for 5: aimed at Center Torso, 1D6 2 - rolls for location.
-      Hit location roll 10 (rear table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (rear_armor).
+      Hit location roll 10 (right table): Left Arm.
+5 damage (ENERGY) incoming to Left Arm (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (14 -> 9 remaining).
 PSR trigger: 36 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): Super-Griffin GRF-2N-X takes 6 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 4 -> Right Arm
 5 damage (IMPACT) incoming to Right Arm (armor).
-  [STANDARD/IMPACT] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (10 -> 9/10 remaining).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/10 remaining).
   Check for possible critical. Roll a 4.
     No critical hit.
   Fall cluster (1 dmg): rolled 12 -> Head
@@ -857,8 +869,9 @@ FALL (auto-fail (shut down)): Super-Griffin GRF-2N-X takes 6 falling damage (1D6
     Heat sink destroyed (Heat Sink) from Head destruction - heat dissipation reduced (now 14).
   All critical slots in Head marked DESTROYED.
   0 damage remains, transfers to nowhere (attack finished).
+  Blue drops its tree club in 0505 (p.79).
   [Heat] Red: 1 + movement 1 + weapons 24 + engine 0 - sinks 24 -> 2
-  -- end of turn 38: Red @ 0605 N: HP 212, pilot hits 0, engine 0, gyro 0, heat 2
-  -- end of turn 38: Blue @ 0505 NW: HP 170, pilot hits 2, engine 1, gyro 0, heat 23 [SHUT DOWN, PRONE, DESTROYED (Head Destroyed)]
+  -- end of turn 38: Red @ 0604 N: HP 212, pilot hits 0, engine 0, gyro 0, heat 2
+  -- end of turn 38: Blue @ 0505 NW: HP 170, pilot hits 3, engine 0, gyro 0, heat 23 [SHUT DOWN, PRONE, DESTROYED (Head Destroyed)]
 
 >>> Battle over on turn 38: Blue destroyed. <<<

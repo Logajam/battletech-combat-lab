@@ -298,6 +298,9 @@ impl Mech {
         if let Some(v) = self.bola_hit_turn {
             put!("bola_hit_turn", json!(v));
         }
+        if self.dfa_psr_failed {
+            put!("dfa_psr_failed", json!(true));
+        }
         if let Some(v) = &self.magma_entered {
             put!("magma_entered", json!(v));
         }
@@ -372,6 +375,10 @@ impl Mech {
         }
         if let Some(v) = &self.home_edge_row {
             put!("home_edge_row", json!(v));
+        }
+        // forced withdrawal: written only once it has started, so a battle without it writes what it always did
+        if self.withdrawing || self.withdraw_torso_rolled {
+            put!("withdrawal", json!([self.withdrawing, self.withdraw_fails, self.withdraw_torso_rolled, self.withdraw_torso_saved]));
         }
         if let Some(v) = &self.tsemp_shutdown_until {
             put!("tsemp_shutdown_until", json!(v));
@@ -633,6 +640,7 @@ impl Mech {
         m.primary_dead = v.get("primary_dead").and_then(|x| x.as_bool());
         m.imp_mp = v.get("imp_mp").and_then(|x| x.as_i64());
         m.bola_hit_turn = v.get("bola_hit_turn").and_then(|x| x.as_i64());
+        m.dfa_psr_failed = v.get("dfa_psr_failed").and_then(|x| x.as_bool()).unwrap_or(false);
         m.magma_entered = v.get("magma_entered").map(|x| x.as_array().unwrap().iter().map(|p| (p[0].as_str().unwrap().to_string(), p[1].as_str().unwrap().to_string())).collect());
         m.other_unit_hexes = v.get("other_unit_hexes").cloned();
         m.outside_heat = v.get("outside_heat").and_then(|x| x.as_i64());
@@ -658,6 +666,12 @@ impl Mech {
         m.tsemp_interference_until = v.get("tsemp_interference_until").map(|x| x.as_i64());
         m.mech_turret_dir = v.get("mech_turret_dir").map(ints);
         m.home_edge_row = v.get("home_edge_row").map(strs);
+        if let Some(w) = v.get("withdrawal").and_then(|x| x.as_array()) {
+            m.withdrawing = w.first().and_then(|x| x.as_bool()).unwrap_or(false);
+            m.withdraw_fails = w.get(1).and_then(|x| x.as_i64()).unwrap_or(0);
+            m.withdraw_torso_rolled = w.get(2).and_then(|x| x.as_bool()).unwrap_or(false);
+            m.withdraw_torso_saved = w.get(3).and_then(|x| x.as_bool()).unwrap_or(false);
+        }
         m.tsemp_shutdown_until = v.get("tsemp_shutdown_until").map(|x| x.as_i64());
         m.imp_until = v.get("imp_until").map(|x| x.as_i64());
         m.imp_level = v.get("imp_level").and_then(|x| x.as_i64());

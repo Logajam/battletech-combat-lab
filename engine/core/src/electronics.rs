@@ -286,6 +286,10 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
             cluster = ATM_CLUSTER;
             note = "ATM Artemis".into();
         }
+    } else if munition == "narc" && indirect && homing_working(b, attacker, target) {
+        // Core p.70 / p.193: fired indirectly at a Narc pod: no -1 and no +2 cluster, and the spotter's modifiers are left out
+        tn = b.narc_indirect.iter().find(|x| (x.0, x.1) == (attacker, target)).map_or(0, |x| x.2);
+        note = "Narc homing, indirect (no spotter needed)".into();
     } else if munition == "narc" && homing_working(b, attacker, target) {
         tn = NARC_TN;
         cluster = if cluster_weapon { NARC_CLUSTER } else { 0 };

@@ -205,14 +205,14 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 7.
     2/2 Criticals: Foot Actuator hit.
       Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (2 destroyed there) - walk MP now 5.
-PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
-Red: Attack Phase PSR: needs 7 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 2). Rolled 7.
+PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 1). Rolled 7.
   Succeeded - remains standing.
   [Physical] Blue raises its Left Arm shield (p.195).
   [Physical] Red raises its Right Arm shield (p.195).
   [Physical] Red -> Blue: kick (Left Leg) needs 12 (G piloting skill 5 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2 + O kick (Left Leg): its own modifier 2), rolled 8 -> miss (3 dmg, rear side)
 PSR trigger: missed a kick -> +0.
-Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled 3.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O missed a kick 0 + O leg actuators destroyed earlier 1). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Valiant VLN-3T takes 3 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 6 -> Right Torso
@@ -229,7 +229,7 @@ FALL (failed Attack Phase PSR): Valiant VLN-3T takes 3 falling damage (1D6 1: re
 
 === TURN 6 ===
   Initiative: Red lost the roll, moves first (rolled Red 10, Blue 12).
-Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 3.
+Stand attempt 1: needs 5 (G piloting skill 5 + O leg actuators destroyed earlier 1 + O standing up -1). Rolled 3.
   Failed to stand.
 FALL (failed to stand): Valiant VLN-3T takes 3 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (3 dmg): rolled 10 -> Left Arm
@@ -239,7 +239,7 @@ FALL (failed to stand): Valiant VLN-3T takes 3 falling damage (1D6 6: front tabl
   Check for possible critical. Roll a 7.
     No critical hit.
   Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
-Stand attempt 2: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 6.
+Stand attempt 2: needs 5 (G piloting skill 5 + O leg actuators destroyed earlier 1 + O standing up -1). Rolled 6.
   Success - Valiant VLN-3T is standing (remaining running MP 4).
   [Movement select] Red: score 19.601 = dealt 0.00 x1.02 + (HP 101.0 - received 54.71 x0.79 - PSR 0.00) / enemy future 12.27 x my future 4.15 [two-ply, 23 of 86 spots (grid search) x 319 replies (short list); modeled reply Blue -> 1205 SE Walk]
   [Movement] Red: 1206 S -> 1408 S, Run (4 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 0; stood up with 4 MP left)

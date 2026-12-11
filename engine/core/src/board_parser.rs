@@ -8,12 +8,12 @@ use serde_json::{json, Map, Value};
 use crate::pyfmt::{py_is_space, py_repr_str, py_strip};
 
 /// Feature names this parser has seen and won't warn about.
-pub const KNOWN_FEATURE_NAMES: [&str; 36] = [
+pub const KNOWN_FEATURE_NAMES: [&str; 39] = [
     "woods", "jungle", "rough", "rubble", "sand", "mud", "swamp", "water", "road", "pavement", "building",
     "bldg_elev", "bldg_cf", "bldg_class", "bldg_armor", "bldg_basement_type", "bridge", "bridge_cf", "bridge_elev",
     "fuel_tank", "fuel_tank_cf", "fuel_tank_elev", "fuel_tank_magn", "magma", "hazardous_liquid", "fortified",
     "impassable", "elevator", "planted_fields", "arms", "legs", "ground_fluff", "foliage_elev", "fluff",
-    "bldg_fluff", "road_fluff",
+    "bldg_fluff", "road_fluff", "ice", "snow", "fire",
 ];
 
 /// {name: [params]} in file order; a repeated name overwrites in place (a Python dict).

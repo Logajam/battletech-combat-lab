@@ -158,7 +158,7 @@ fn do_engage(b: &mut Battle, defender: UnitId, attacker: UnitId, attacks: &mut [
     };
     let shared = matches!(b.units[defender].ams_used, Some(serde_json::Value::Object(_)));
     let mut order: Vec<(usize, f64)> = hits.iter().map(|i| (*i, attack_prevented(b, attacker, &attacks[*i]))).collect();
-    order.sort_by(|x, y| y.1.partial_cmp(&x.1).unwrap());
+    order.sort_by(|x, y| crate::fcmp::fcmp(y.1, x.1));
     for (ai, _) in order {
         for &w in &ams_list {
             if used.get(&w).copied().unwrap_or(0) >= ENGAGEMENTS_PER_TURN || shots_left(&b.units[defender], w) < 1.0 {

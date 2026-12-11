@@ -649,3 +649,21 @@ fn a_units_own_physical_attacks_can_be_looked_up_at_any_time() {
     }
     panic!("no unit question in 2000 polls");
 }
+
+// code review S5: a game the page leaves is closed; its waiting battle stops and its thread lets go of the game
+#[test]
+fn a_closed_game_frees_its_battle() {
+    let sc = two_v_two("close");
+    let team = sc.battle(Box::new(PcgDice::new(1))).units[0].team.clone().unwrap();
+    let game = Game::start(Arc::new(sc), 3, vec![team], json!({}), None);
+    assert_eq!(game.poll(Duration::from_secs(60))["state"], "pending");
+    assert!(Arc::strong_count(&game) > 1, "the battle's thread holds the game while it waits");
+    game.close();
+    for _ in 0..200 {
+        if Arc::strong_count(&game) == 1 {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    panic!("the closed game's thread did not end");
+}

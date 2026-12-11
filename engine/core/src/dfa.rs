@@ -34,9 +34,10 @@ pub fn miss_fall_damage(a: &Mech) -> i64 {
     ceil_div(a.mass.unwrap_or(0), 10) * (MISS_FALL_LEVELS + 1)
 }
 
+/// p.79 DFA to-hit. A prone target counts as adjacent: -2 (p.80 and p.77, prone 'Mechs; code review 2026-12-11, B4).
 pub fn to_hit(b: &Battle, attacker: UnitId, target: UnitId, ttmm: i64) -> i64 {
     let a = &b.units[attacker];
-    a.piloting + JUMP_MODIFIER + ttmm + ma::comparative_modifier(a, &b.units[target]) + crate::advanced_weapons::own_attack_modifier(a, true) + torso_cockpit_sensor_penalty(a) + physical_attacker_modifier(a)
+    a.piloting + JUMP_MODIFIER + ttmm + crate::attack_resolution::prone_target_modifier(&b.units[target], 1) + ma::comparative_modifier(a, &b.units[target]) + crate::advanced_weapons::own_attack_modifier(a, true) + torso_cockpit_sensor_penalty(a) + physical_attacker_modifier(a)
 }
 
 /// The attacker lands in the target's hex, facing as it was (p.80). Returns True if the attacker fell.
@@ -75,20 +76,23 @@ pub fn declare(b: &mut Battle, attacker: UnitId, target: UnitId) -> Declared {
     }
     let ttmm = target_tmm(&b.units[target]);
     let tn = to_hit(b, attacker, target, ttmm);
-    if b.units[attacker].prone || all_crew_unconscious(&b.units[attacker]) {
-        b.log(format!("  [Physical] {}'s DFA misses: it is {} (p.79).", a_name, if b.units[attacker].prone { "down" } else { "unconscious" }));
+    let a = &b.units[attacker];
+    if a.prone || a.dfa_psr_failed || all_crew_unconscious(a) || (pilot_unconscious(a) && a.mech_type != "tripod") {
+        let why = if a.prone { "down" } else if a.dfa_psr_failed { "failed a PSR in the weapon attack phase" } else { "unconscious" };
+        b.log(format!("  [Physical] {}'s DFA misses: it is {} (p.79).", a_name, why));
         return Declared::Going(tn, false);
     }
     let roll = b.roll_2d6();
     let hit = tn <= 12 && roll >= tn;
     let line = format!(
-        "  [Physical] {} -> {}: DEATH FROM ABOVE needs {} (piloting {} + jump {} + TMM {} + comparative {:+}), rolled {} -> {}",
+        "  [Physical] {} -> {}: DEATH FROM ABOVE needs {} (piloting {} + jump {} + TMM {}{} + comparative {:+}), rolled {} -> {}",
         a_name,
         t_name,
         tn,
         b.units[attacker].piloting,
         JUMP_MODIFIER,
         ttmm,
+        if b.units[target].prone { " + prone target -2" } else { "" },
         ma::comparative_modifier(&b.units[attacker], &b.units[target]),
         roll,
         if hit { "HIT" } else { "miss" }

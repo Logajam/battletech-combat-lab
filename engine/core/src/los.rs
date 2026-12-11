@@ -210,6 +210,13 @@ pub fn mech_height(prone: bool, superheavy: bool) -> Height {
 pub const STANDING: Height = Height { levels: 2, standing: true, superheavy: false };
 
 pub const WOODS_HEIGHT: i64 = 2;
+
+/// How high a hex's woods or jungle rise: 2 levels (Core p.57), or 1 for Level 1 Foliage (TO:AR p.34), which the map marks
+/// `foliage_elev 1` and `prepare_board` keeps only while the switch LEVEL_1_FOLIAGE is on. Level 1 foliage never gives a 'Mech
+/// partial cover (p.34): partial cover here comes only from the ground level, so nothing more is needed for that.
+pub fn woods_height(info: &HexInfo) -> i64 {
+    if info.features.first_param("foliage_elev") == Some("1") { 1 } else { WOODS_HEIGHT }
+}
 pub const WOODS_BLOCK_POINTS: i64 = 3;
 pub const WOODS_FEATURES: [&str; 2] = ["woods", "jungle"];
 pub const ULTRA_HEAVY: &str = "3";
@@ -329,11 +336,13 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
             let after = blocked_at.is_some();
             let (mut contrib, mut blocks, mut smoke) = (0i64, false, 0i64);
             if !after {
-                blocks = intervenes(level, *h);
+                // a water hex's own level for blocking is its SURFACE, not its bed (Core p.57: in a hex with a level and a depth, the
+                // level is the water surface; code review 2026-12-11, A5). Woods, fields and the target's LOS level keep `level`.
+                blocks = intervenes(info.surface_level.unwrap_or(level), *h);
                 let density = woods_density(info);
                 if !blocks && density.as_deref() == Some(ULTRA_HEAVY) {
                     blocks = intervenes(level + ULTRA_HEAVY_HEIGHT, *h);
-                } else if !blocks && density.is_some() && intervenes(level + WOODS_HEIGHT, *h) {
+                } else if !blocks && density.is_some() && intervenes(level + woods_height(info), *h) {
                     contrib = woods_points(density.as_deref().unwrap());
                     woods += contrib;
                     blocks = woods >= WOODS_BLOCK_POINTS;

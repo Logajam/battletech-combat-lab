@@ -15,7 +15,7 @@ fn board(name: &str) -> Option<Board> {
     let text = fs::read_to_string(dir.join(name)).expect("run python tools/unpack_answer_key.py");
     let mut out = String::new();
     let mut b = parse_board_file(name, &text, &mut out).ok()?;
-    prepare_board(&mut b, true).ok()?;
+    prepare_board(&mut b, true, true).ok()?;
     Some(b)
 }
 

@@ -187,19 +187,25 @@
   // being answered, and answers play_poll / play_answer / play_query in the same words. The shared buffer needs the
   // page to be cross-origin isolated (coi.js), so without it Play says so.
   const games = new Map();
+  let nextGame = 1;   // a counter, not the count: a closed game's number is never given to a new game (code review S5)
   const humanTeams = (setup) => (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name);
   const asBots = (setup) => ({ ...setup, teams: (setup.teams || []).map((t) => (t.bot === "human" ? { ...t, bot: "gladiator" } : t)) });
 
   class PlayGame {
     constructor(id, setup, seed, resume, sim) {
-      this.id = id; this.seq = 0; this.pending = null; this.end = null; this.failed = null; this.waiters = []; this.outbox = []; this.qwait = null;
+      this.id = id; this.seq = 0; this.pending = null; this.end = null; this.failed = null; this.waiters = []; this.outbox = []; this.qwait = null; this.qsent = 0; this.qgot = 0; this.qn = 0;
       this.sab = new SharedArrayBuffer(8 + (1 << 20));
       this.ctl = new Int32Array(this.sab, 0, 2); this.data = new Uint8Array(this.sab, 8);
       this.worker = new Worker("playworker.js");
       this.worker.onmessage = (e) => {
         const m = e.data;
         if (m.ev === "post") { this.seq++; this.pending = m.request; }
-        else if (m.ev === "qreply") { if (this.qwait) { this.qwait(m.reply); this.qwait = null; } }
+        else if (m.ev === "qreply") {
+          // the engine answers queries in the order they were sent: a reply is the answer to query number ++qgot, and only the
+          // query still waiting for that number takes it (a reply to a query that timed out is dropped, code review S2)
+          this.qgot++;
+          if (this.qwait && this.qn === this.qgot) { this.qwait(m.reply); this.qwait = null; }
+        }
         else if (m.ev === "done") this.end = m.end;
         else if (m.ev === "failed") this.failed = m.error;
         const w = this.waiters; this.waiters = []; w.forEach((f) => f());
@@ -211,7 +217,14 @@
     pump() {
       if (!this.outbox.length) return;
       if (Atomics.load(this.ctl, 0) !== 0) { setTimeout(() => this.pump(), 5); return; }
-      const bytes = new TextEncoder().encode(JSON.stringify(this.outbox.shift()));
+      const msg = this.outbox.shift(), bytes = new TextEncoder().encode(JSON.stringify(msg));
+      if (bytes.length > this.data.length) {
+        // too long for the shared buffer (code review S12): not sent. A query gets an error; an answer stops the game with one
+        if (msg.k === "q") { this.qgot++; if (this.qwait && this.qn === this.qgot) { this.qwait({ error: "that request is too long for the engine" }); this.qwait = null; } }
+        else { this.failed = "an answer was too long for the engine (" + bytes.length + " bytes)"; const w = this.waiters; this.waiters = []; w.forEach((f) => f()); }
+        if (this.outbox.length) setTimeout(() => this.pump(), 5);
+        return;
+      }
       this.data.set(bytes); Atomics.store(this.ctl, 1, bytes.length); Atomics.store(this.ctl, 0, 1); Atomics.notify(this.ctl, 0);
       if (this.outbox.length) setTimeout(() => this.pump(), 5);
     }
@@ -241,6 +254,7 @@
       return new Promise((resolve) => {
         const t = setTimeout(() => { this.qwait = null; resolve({ error: "the engine did not answer" }); }, 60000);
         this.qwait = (r) => { clearTimeout(t); resolve(r); };
+        this.qn = ++this.qsent;
         this.send({ k: "q", v: q });
       });
     }
@@ -270,7 +284,7 @@
     const bad = playCheck(setup, resume);
     if (bad.error) return bad;
     const seed = (seedAsked || setup.seed || 0) || (Math.floor(Math.random() * 0xFFFFFFFF) + 1);
-    const id = games.size + 1;
+    const id = nextGame++;
     games.set(id, new PlayGame(id, setup, seed, resume, sim));
     const colours = {};
     for (const t of setup.teams || []) if (t.name && t.colour) colours[t.name] = t.colour;
@@ -281,7 +295,7 @@
   async function api(name, body) {
     await init();
     switch (name) {
-      case "info": return { ...S.catalog.info, cores, project: "", missing_data: false };
+      case "info": return { ...S.catalog.info, ...S.coord.call("build", {}), cores, project: "", missing_data: false };
       case "list_units": return { units: S.catalog.units };
       case "list_boards": return { boards: S.catalog.boards };
       case "board": { const text = S.pack.text(body.id); return text == null ? { error: "no board " + body.id } : { id: body.id, text }; }
@@ -315,6 +329,8 @@
       case "history": return historyOf(body);
       case "play_check": return playCheck(body.setup);
       case "play_start": return playStart(body.setup, body.seed, body.resume, body.sim);
+      // the page left the game (code review S5): its worker and shared memory are let go
+      case "play_close": { const g = games.get(body.game); if (g) { g.worker.terminate(); games.delete(body.game); } return { ok: true }; }
       case "play_poll": case "play_answer": case "play_query": {
         const g = games.get(body.game);
         if (!g) return { error: "no such game (the page was reloaded?)" };

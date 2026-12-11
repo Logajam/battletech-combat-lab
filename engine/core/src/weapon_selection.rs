@@ -159,7 +159,7 @@ pub fn finish_choice(b: &Battle, attacker: UnitId, candidates: &[Candidate], wea
             .filter(|c| !selected.contains(&c.w) && b.units[attacker].items[c.w].damage_type.as_deref() == Some("Energy") && b.units[attacker].items[c.w].heat.unwrap() <= remaining_budget)
             .map(|c| (c.w, c.value))
             .collect();
-        leftovers.sort_by(|a, c| c.1.partial_cmp(&a.1).unwrap()); // reverse=True, stable
+        leftovers.sort_by(|a, c| crate::fcmp::fcmp(c.1, a.1)); // reverse=True, stable
         for (w, ed) in leftovers {
             if total_heat >= min_weapon_heat {
                 break;

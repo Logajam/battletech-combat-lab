@@ -7,7 +7,7 @@
 "kind": "int",
 "default": 0,
 "short": "How far in from its home edge a mech may start its movement (Daniel, 2026-10-21: \"Its value is the number of hexes in from the edge that a mech can start its movement\"): 0 = the edge hexes only (Co...",
-"text": "How far in from its home edge a mech may start its movement (Daniel, 2026-10-21: \"Its value is the number of hexes in from the edge that a mech can start its movement\"): 0 = the edge hexes only (Core p.37). Read here as hexes 0..N in, so 3 = the edge row and the three rows behind it.",
+"text": "How far in from its home edge a mech may start its movement (Daniel, 2026-10-21: \"Its value is the number of hexes in from the edge that a mech can start its movement\"): 0 = the edge hexes only (Core p.37). Read here as hexes 0..N in, so 3 = the edge row and the three rows behind it. With walking on the default, a unit only starts deeper than this when terrain stops it entering (DEPLOYMENT_STUCK_DEPTH).",
 "active": true
 },
 {
@@ -16,9 +16,9 @@
 "top": "Game setup",
 "folder": "Deployment",
 "kind": "bool",
-"default": true,
-"short": "Placed or walking on (Daniel, 2026-11-19: \"that formation logic is supposed to be standard kit\").",
-"text": "Placed or walking on (Daniel, 2026-11-19: \"that formation logic is supposed to be standard kit\"). True (the default): before turn 1 each unit is PLACED in a hex of its home-edge row (up to DEPLOYMENT_DEPTH in), standing where its bot would put it (Princess and CASPAR: MegaMek's deployment logic; Gladiator and Hydra: the shared placement), as MegaMek deploys. False: the rule book's walk-on (Core p.37): each 'Mech moves onto the board from its home edge when its turn to move comes, its movement counted from the first full hex. A unit with no free hex on the edge still walks on. Rust engine only.",
+"default": false,
+"short": "Placed or walking on.",
+"text": "Placed or walking on. Walking on is the default (Daniel, 2026-12-10: \"core rules walking onto the board is the default\"; it reverses the 2026-11-19 call that placed starts were standard kit): the rule book's walk-on (Core p.37): each 'Mech moves onto the board from its home edge when its turn to move comes, its movement counted from the first full hex. A unit with no free hex on the edge still walks on. True: before turn 1 each unit is PLACED in a hex of its home-edge row (up to DEPLOYMENT_DEPTH in), standing where its bot would put it (Princess and CASPAR: MegaMek's deployment logic; Gladiator and Hydra: the shared placement), as MegaMek deploys. Rust engine only.",
 "active": true
 },
 {
@@ -99,6 +99,17 @@
 "active": true
 },
 {
+"key": "FORCED_WITHDRAWAL",
+"label": "Forced withdrawal",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": false,
+"short": "Forced Withdrawal (Core p.230, optional rule; code review 2026-12-11, G-B3; Daniel chose the Core list, switch off).",
+"text": "Forced Withdrawal (Core p.230, optional rule; code review 2026-12-11, G-B3; Daniel chose the Core list, switch off). True: a 'Mech that takes crippling damage by the Core list (p.228: two engine hits; two destroyed limbs including a leg; a destroyed side torso, which a standard or compact fusion engine may ignore once on a Piloting Skill Roll) withdraws: each turn it may not stand still, must spend at least half its MP and end at least one hex closer to its home edge if it can, still attacks, leaves the battlefield when it starts a move on its home edge (counts as destroyed), and surrenders (counts as destroyed) after two turns in a row it could not get closer. False (default): units fight on however damaged. The battle summary's CRIPPLED line keeps the BattleMech Manual list either way.",
+"active": true
+},
+{
 "key": "HOMING_BLIND_FIRE",
 "label": "Homing blind fire",
 "top": "Game setup",
@@ -107,6 +118,28 @@
 "default": true,
 "short": "Homing Arrow IV rounds at a hex nobody sees (Core p.190; Daniel, 2026-12-06: \"they can be fired towards a hex that the firing unit can not see, without needing that hex to be spotted\").",
 "text": "Homing Arrow IV rounds at a hex nobody sees (Core p.190; Daniel, 2026-12-06: \"they can be fired towards a hex that the firing unit can not see, without needing that hex to be spotted\"). True: an Arrow IV carrying homing ammunition may be fired at any hex in range even with no line of sight and no friend spotting it; only the homing round may (a standard round still needs the spotter, p.70). False: every Arrow IV round at a hex without line of sight needs a spotter, as the other rounds do. On by default; the reading may be errata'd.",
+"active": true
+},
+{
+"key": "INITIATIVE_DIE",
+"label": "Initiative die",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": false,
+"short": "Initiative Die (Core p.39, optional rule; code review 2026-12-11, G-A5).",
+"text": "Initiative Die (Core p.39, optional rule; code review 2026-12-11, G-A5). True: the side that loses Initiative keeps a die showing 1 and adds it to its next Initiative roll (and any tie re-rolls that turn); each further loss turns it up by 1, to at most +6; when it wins, it gives up the die and the other side starts one at 1. With more than two sides, the side that lost by the most gains or turns up its die. The deployment roll does not use it. False (default): plain 2D6 Initiative.",
+"active": true
+},
+{
+"key": "LEVEL_1_FOLIAGE",
+"label": "Level 1 foliage",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": true,
+"short": "Level 1 Foliage (Tactical Operations: Advanced Rules p.34, optional; Daniel 2026-12-11: \"One level, switch on\").",
+"text": "Level 1 Foliage (Tactical Operations: Advanced Rules p.34, optional; Daniel 2026-12-11: \"One level, switch on\"). True: woods and jungle hexes the map marks foliage_elev 1 (72 hexes in the map pack) rise one level above the ground instead of two, so they block or intervene in line of sight only at that height; their movement cost and to-hit modifiers are unchanged, and they never give a 'Mech partial cover. False: every woods hex is two levels high (Core p.57).",
 "active": true
 },
 {

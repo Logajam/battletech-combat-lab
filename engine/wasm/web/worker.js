@@ -34,7 +34,7 @@ onmessage = async (e) => {
         // the engine stopped inside this battle
         const msg = engine.panic || String(err);
         await fresh();
-        const seed = engine.call("seed", { run_seed: prepared.setup.seed || 1, sim: e.data.sim }).seed;
+        const seed = engine.call("seed", { run_seed: prepared.setup.seed ?? 1, sim: e.data.sim }).seed;
         reply({ crash: true, line: { sim: e.data.sim, seed, crashed: msg, board: null, zones: null } });
       }
     } else if (cmd === "eval") {

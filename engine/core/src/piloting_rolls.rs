@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 use serde_json::{json, Value};
 
 use crate::battle::{Battle, UnitId};
+use crate::fasthash::IndexMap;
 use crate::damage_resolution::apply_damage;
 use crate::hit_location::resolve_hit_location;
 use crate::mech_state::*;
@@ -36,10 +37,23 @@ fn destroyed_legs_set(m: &Mech) -> BTreeSet<String> {
     m.leg_locations.iter().filter(|l| m.locations[l.as_str()].destroyed).cloned().collect()
 }
 
+/// Destroyed FOOT actuators in a leg (from the record of destroyed slots).
+pub fn foot_actuator_hits(m: &Mech, loc: &str) -> i64 {
+    m.destroyed_slot_info.iter().filter(|((l, _), info)| l == loc && info.name == "Foot Actuator").count() as i64
+}
+
+/// The leg actuators that count for piloting rolls: hip, upper and lower leg, NOT the foot (Core p.99: a destroyed foot actuator forces
+/// no PSR and adds no PSR modifier; it costs 1 Walking MP, +1 to kicks, and a PSR at 0 when the 'Mech jumps; Piloting Skill Roll Table
+/// p.111, "Jumped with foot actuator hit": 0). `destroyed_leg_actuators` counts all four (it also drives MP and the jump trigger).
+/// (Code review 2026-12-11, B2.)
+pub fn psr_leg_actuators(m: &Mech) -> IndexMap<String, i64> {
+    m.leg_locations.iter().map(|l| (l.clone(), (m.destroyed_leg_actuators.get(l).copied().unwrap_or(0) - foot_actuator_hits(m, l)).max(0))).collect()
+}
+
 pub fn snapshot_preexisting_damage(m: &mut Mech) {
     let mut snap = crate::fasthash::IndexMap::default();
     snap.insert("gyro_hits".to_string(), json!(m.gyro_hits));
-    snap.insert("destroyed_leg_actuators".to_string(), json!(m.destroyed_leg_actuators));
+    snap.insert("destroyed_leg_actuators".to_string(), json!(psr_leg_actuators(m)));
     snap.insert("destroyed_legs".to_string(), sorted_set_json(destroyed_legs_set(m).into_iter()));
     snap.insert("hip_legs".to_string(), sorted_set_json(m.destroyed_hip_locations.iter().cloned()));
     m.preexisting_damage_snapshot = snap;
@@ -51,6 +65,21 @@ fn full_points(n: Num) -> Num {
     match n { Num::I(i) => Num::I(i), Num::F(f) => Num::I(f.ceil() as i64) }
 }
 
+/// A limb lost without being damaged (blown off by a 12 on the critical roll, or an arm lost with its side torso: Core p.88) loses its
+/// structure, but that is not damage taken: it doesn't count toward the 20-damage PSR (p.97). Its structure goes into the phase
+/// snapshot's "lost_without_damage", which `resolve_attack_phase_psr` takes off. (Code review 2026-12-11, B8.)
+pub fn note_lost_without_damage(m: &mut Mech, loc: &str) {
+    if m.pre_attack_phase_snapshot.is_empty() {
+        return;
+    }
+    let left = m.locations[loc].structure;
+    if left <= Num::I(0) {
+        return;
+    }
+    let before = m.pre_attack_phase_snapshot.get("lost_without_damage").map_or(Num::I(0), Num::from_json);
+    m.pre_attack_phase_snapshot.insert("lost_without_damage".to_string(), (before + left).to_json());
+}
+
 pub fn snapshot_pre_attack_phase(m: &mut Mech) {
     let mut total = Num::I(0);
     for v in m.locations.values() {
@@ -59,7 +88,7 @@ pub fn snapshot_pre_attack_phase(m: &mut Mech) {
     let mut snap = crate::fasthash::IndexMap::default();
     snap.insert("total_armor_structure".to_string(), total.to_json());
     snap.insert("gyro_hits".to_string(), json!(m.gyro_hits));
-    snap.insert("destroyed_leg_actuators".to_string(), json!(m.destroyed_leg_actuators));
+    snap.insert("destroyed_leg_actuators".to_string(), json!(psr_leg_actuators(m)));
     snap.insert("destroyed_legs".to_string(), sorted_set_json(destroyed_legs_set(m).into_iter()));
     snap.insert("hip_legs".to_string(), sorted_set_json(m.destroyed_hip_locations.iter().cloned()));
     m.pre_attack_phase_snapshot = snap;
@@ -78,29 +107,64 @@ fn live_hip_legs_snap(destroyed: &BTreeSet<String>, hips: &BTreeSet<String>) -> 
     hips.iter().filter(|l| !destroyed.contains(*l)).count()
 }
 
-pub fn preexisting_modifier(m: &Mech) -> i64 {
-    let snap = &m.preexisting_damage_snapshot;
-    if snap.is_empty() {
-        return 0;
+/// The damage a 'Mech carries, as the piloting-roll modifiers read it: gyro hits, PSR-counting leg actuators (no foot), destroyed
+/// legs, legs with a destroyed hip.
+struct DamageState {
+    gyro_hits: i64,
+    actuators: IndexMap<String, i64>,
+    destroyed: BTreeSet<String>,
+    hips: BTreeSet<String>,
+}
+
+impl DamageState {
+    fn now(m: &Mech) -> DamageState {
+        DamageState { gyro_hits: m.gyro_hits, actuators: psr_leg_actuators(m), destroyed: destroyed_legs_set(m), hips: m.destroyed_hip_locations.iter().cloned().collect() }
     }
-    let mut total = snap["gyro_hits"].as_i64().unwrap() * if has_hd_gyro(m) { HD_GYRO_HIT_MODIFIER } else { PREEXISTING_GYRO_HIT_MODIFIER };
-    let destroyed = snap_strs(&snap["destroyed_legs"]);
+    /// From a snapshot (`snapshot_pre_attack_phase`); None if no snapshot was taken.
+    fn of(snap: &IndexMap<String, Value>) -> Option<DamageState> {
+        if snap.is_empty() {
+            return None;
+        }
+        let actuators = snap["destroyed_leg_actuators"].as_object().map_or_else(IndexMap::default, |o| o.iter().map(|(k, v)| (k.clone(), v.as_i64().unwrap_or(0))).collect());
+        Some(DamageState { gyro_hits: snap["gyro_hits"].as_i64().unwrap(), actuators, destroyed: snap_strs(&snap["destroyed_legs"]), hips: snap.get("hip_legs").map_or_else(BTreeSet::new, snap_strs) })
+    }
+}
+
+/// The damage modifiers of a damage state, as named items: gyro, leg actuators, legs (Core p.111, Preexisting Damage).
+fn damage_items(m: &Mech, d: &DamageState) -> crate::tn_parts::Parts {
+    use crate::tn_parts::put;
+    let mut p: crate::tn_parts::Parts = Vec::new();
+    put(&mut p, "gyro hits taken earlier", d.gyro_hits * if has_hd_gyro(m) { HD_GYRO_HIT_MODIFIER } else { PREEXISTING_GYRO_HIT_MODIFIER });
+    let mut act = 0;
     for loc in &m.leg_locations {
-        if !destroyed.contains(loc) {
-            total += snap_actuators(&snap["destroyed_leg_actuators"], loc) * PREEXISTING_ACTUATOR_MODIFIER;
+        if !d.destroyed.contains(loc) {
+            act += d.actuators.get(loc).copied().unwrap_or(0) * PREEXISTING_ACTUATOR_MODIFIER;
         }
     }
-    let lost = destroyed.len() as i64;
+    put(&mut p, "leg actuators destroyed earlier", act);
+    let lost = d.destroyed.len() as i64;
     if is_quad(m) {
-        total += if lost <= 2 { lost * QUAD_LEG_DESTROYED_MODIFIER } else { PREEXISTING_LEG_DESTROYED_MODIFIER };
-        let hips = snap.get("hip_legs").map_or_else(BTreeSet::new, snap_strs);
-        if live_hip_legs_snap(&destroyed, &hips) > 0 {
-            total -= PREEXISTING_ACTUATOR_MODIFIER;
+        put(&mut p, "legs destroyed earlier", if lost <= 2 { lost * QUAD_LEG_DESTROYED_MODIFIER } else { PREEXISTING_LEG_DESTROYED_MODIFIER });
+        if live_hip_legs_snap(&d.destroyed, &d.hips) > 0 {
+            put(&mut p, "a quad with a hip out keeps a leg", -PREEXISTING_ACTUATOR_MODIFIER);
         }
     } else {
-        total += lost * PREEXISTING_LEG_DESTROYED_MODIFIER;
+        put(&mut p, "legs destroyed earlier", lost * PREEXISTING_LEG_DESTROYED_MODIFIER);
     }
-    total
+    p
+}
+
+/// The modifier for the damage the 'Mech carries NOW (Core p.110: damage already taken adds its modifier to every later PSR, the
+/// same turn included; the p.110 example adds an earlier gyro hit to a later kick's roll). Code review 2026-12-11, B1: this used to
+/// read the turn-start snapshot, so damage from an earlier phase of the same turn added nothing.
+pub fn preexisting_modifier(m: &Mech) -> i64 {
+    damage_items(m, &DamageState::now(m)).iter().map(|(_, v)| v).sum()
+}
+
+/// The damage modifier for an Attack Phase PSR: the damage carried at the START of the phase (`pre_attack_phase_snapshot`); this
+/// phase's new damage is counted by its own triggers (`resolve_attack_phase_psr`), not twice.
+fn phase_start_items(m: &Mech) -> crate::tn_parts::Parts {
+    DamageState::of(&m.pre_attack_phase_snapshot).map_or_else(Vec::new, |d| damage_items(m, &d))
 }
 
 pub fn special_case_modifier(m: &Mech) -> i64 {
@@ -128,39 +192,37 @@ pub fn special_case_modifier(m: &Mech) -> i64 {
     if m.modular_armor.iter().any(|id| m.items[*id].modular_points.unwrap_or(0) > 0) {
         total += 1;
     }
-    if pilot_unconscious(m) && m.mech_type != "tripod" {
-        total += 3;
-    }
     total
+}
+
+/// May the 'Mech's piloting roll be made at all? A shut-down 'Mech, or one whose MechWarrior is unconscious, fails every PSR automatically
+/// (Core p.110 / p.117; other-actions "auto_fail"; TW p.59). A tripod's gunner takes over the piloting at its own modifier
+/// (`tripod_pilot_modifier`). A command console's second warrior can take the controls only by swapping in the End Phase (p.203).
+/// (Code review 2026-12-11, B9: an unconscious pilot used to give +3, the TO:AR ejection table's item, and some paths rolled anyway.)
+pub fn psr_auto_fail(m: &Mech) -> Option<&'static str> {
+    if m.shutdown {
+        Some("shut down")
+    } else if all_crew_unconscious(m) {
+        Some("all crew unconscious")
+    } else if pilot_unconscious(m) && m.mech_type != "tripod" {
+        Some("MechWarrior unconscious")
+    } else {
+        None
+    }
 }
 
 /// `preexisting_modifier` + `special_case_modifier` as named items (Daniel, 2026-12-10: every calculated number shown item by item; tn_parts.rs).
 /// The two lists add up to exactly those two functions (a test pins that).
 pub fn mech_items(m: &Mech) -> crate::tn_parts::Parts {
+    let mut p = damage_items(m, &DamageState::now(m));
+    p.extend(special_items(m));
+    p
+}
+
+/// `special_case_modifier` as named items.
+fn special_items(m: &Mech) -> crate::tn_parts::Parts {
     use crate::tn_parts::put;
     let mut p: crate::tn_parts::Parts = Vec::new();
-    let snap = &m.preexisting_damage_snapshot;
-    if !snap.is_empty() {
-        put(&mut p, "gyro hits from earlier turns", snap["gyro_hits"].as_i64().unwrap() * if has_hd_gyro(m) { HD_GYRO_HIT_MODIFIER } else { PREEXISTING_GYRO_HIT_MODIFIER });
-        let destroyed = snap_strs(&snap["destroyed_legs"]);
-        let mut act = 0;
-        for loc in &m.leg_locations {
-            if !destroyed.contains(loc) {
-                act += snap_actuators(&snap["destroyed_leg_actuators"], loc) * PREEXISTING_ACTUATOR_MODIFIER;
-            }
-        }
-        put(&mut p, "leg actuators destroyed earlier", act);
-        let lost = destroyed.len() as i64;
-        if is_quad(m) {
-            put(&mut p, "legs destroyed earlier", if lost <= 2 { lost * QUAD_LEG_DESTROYED_MODIFIER } else { PREEXISTING_LEG_DESTROYED_MODIFIER });
-            let hips = snap.get("hip_legs").map_or_else(BTreeSet::new, snap_strs);
-            if live_hip_legs_snap(&destroyed, &hips) > 0 {
-                put(&mut p, "a quad with a hip out keeps a leg", -PREEXISTING_ACTUATOR_MODIFIER);
-            }
-        } else {
-            put(&mut p, "legs destroyed earlier", lost * PREEXISTING_LEG_DESTROYED_MODIFIER);
-        }
-    }
     put(&mut p, "hardened armor on the legs", if m.leg_locations.iter().any(|l| m.armor_type.get(l) == Some(&ArmorType::Hardened)) { 1 } else { 0 });
     put(&mut p, "quad with every leg", if (m.mech_type == "quad" || m.mech_type == "quadvee") && destroyed_leg_count(m) == 0 { QUAD_PSR_MODIFIER } else { 0 });
     put(&mut p, "tripod with every leg", if m.mech_type == "tripod" && destroyed_leg_count(m) == 0 { TRIPOD_PSR_MODIFIER } else { 0 });
@@ -170,7 +232,6 @@ pub fn mech_items(m: &Mech) -> crate::tn_parts::Parts {
     put(&mut p, "damaged torso-cockpit sensors", torso_cockpit_sensor_penalty(m));
     put(&mut p, "taser interference", if matches!(m.taser_interference_until, Some(Some(_))) { 2 } else { 0 });
     put(&mut p, "modular armor still on", if m.modular_armor.iter().any(|id| m.items[*id].modular_points.unwrap_or(0) > 0) { 1 } else { 0 });
-    put(&mut p, "pilot unconscious", if pilot_unconscious(m) && m.mech_type != "tripod" { 3 } else { 0 });
     p
 }
 
@@ -214,6 +275,7 @@ pub fn resolve_fall(b: &mut Battle, u: UnitId, cause: &str, levels: i64, side: O
         let loc_roll = b.roll_2d6();
         let loc = resolve_hit_location(b, u, loc_roll, &side);
         b.log(format!("  Fall cluster ({} dmg): rolled {} -> {}", cluster, loc_roll, loc));
+        crate::damage_resolution::head_hit_pilot(b, u, &loc, cluster, "head hit in a fall");
         apply_damage(b, u, &loc, Num::I(cluster), if side == "rear" { "rear_armor" } else { "armor" }, DamageType::Impact);
         remaining -= cluster;
         if b.is_destroyed(u) {
@@ -258,8 +320,26 @@ pub fn resolve_fall(b: &mut Battle, u: UnitId, cause: &str, levels: i64, side: O
 }
 
 /// p.110 Multiple Rolls: `count` PSRs one at a time at Piloting + modifier; the first failure is a fall.
+/// +1 to any PSR the 'Mech makes while in an ice hex (Core p.124 with errata v0.1: no PSR for entering ice, but every PSR made in the
+/// hex is harder; Piloting Skill Roll Table p.111). Added by `roll_psrs` and the stand-up roll. (Code review 2026-12-11, G-A1.)
+pub fn ice_modifier(b: &Battle, u: UnitId) -> i64 {
+    match b.units[u].hex.as_ref().and_then(|h| b.board.hexes.get(h)) {
+        Some(info) if info.features.has("ice") => 1,
+        _ => 0,
+    }
+}
+
 pub fn roll_psrs(b: &mut Battle, count: i64, modifier: i64, what: &str) -> bool {
-    let needed = b.piloting + modifier;
+    // no roll for a shut-down 'Mech or an unconscious MechWarrior: it fails (psr_auto_fail; B9)
+    if let Some(why) = b.psr_unit.and_then(|u| psr_auto_fail(&b.units[u])) {
+        b.psr_items.clear();
+        let name = b.psr_unit.and_then(|u| b.units[u].side_name.clone()).unwrap_or_default();
+        b.log(format!("{}{}: {} - fails automatically (p.110).", if name.is_empty() || what.contains(&name) { String::new() } else { format!("{}: ", name) }, what, why));
+        b.log("  Failed - falls.");
+        return false;
+    }
+    let ice = b.psr_unit.map_or(0, |u| ice_modifier(b, u));
+    let needed = b.piloting + modifier + ice;
     // the line says WHOSE roll it is (a label already naming the unit is left alone); a leading "[Tag]" stays first
     let what = &match b.psr_unit.and_then(|u| b.units[u].side_name.clone()) {
         Some(n) if !what.contains(&n) => match what.strip_prefix('[').and_then(|r| r.split_once("] ")) {
@@ -276,6 +356,7 @@ pub fn roll_psrs(b: &mut Battle, count: i64, modifier: i64, what: &str) -> bool 
     } else {
         p.extend(named);
     }
+    crate::tn_parts::put(&mut p, "standing on ice", ice);
     let tn_text = crate::tn_parts::text(&crate::tn_parts::close(p, needed, "other"));
     for i in 1..=count {
         let roll = b.roll_2d6();
@@ -447,13 +528,14 @@ fn stand_up_tries(b: &mut Battle, u: UnitId, mp_available: Option<i64>, once: bo
             needed = 0;
         } else {
             let m = &b.units[u];
-            let modifier = preexisting_modifier(m) + special_case_modifier(m) + STAND_UP_MODIFIER;
+            let modifier = preexisting_modifier(m) + special_case_modifier(m) + STAND_UP_MODIFIER + ice_modifier(b, u);
             needed = b.piloting + modifier;
             let r = b.roll_2d6();
             roll = Some(r);
             let mut items = vec![("piloting skill".to_string(), b.piloting)];
             items.extend(mech_items(&b.units[u]));
             items.push(("standing up".to_string(), STAND_UP_MODIFIER));
+            crate::tn_parts::put(&mut items, "standing on ice", ice_modifier(b, u));
             let text = crate::tn_parts::text(&crate::tn_parts::close(items, needed, "other"));
             b.log(format!("Stand attempt {}: needs {} ({}). Rolled {}.", attempt, needed, text, r));
             b.ev("STAND_ATTEMPT").unit(u).tn(needed).roll(r).ok(r >= needed).emit(b);
@@ -474,13 +556,9 @@ fn stand_up_tries(b: &mut Battle, u: UnitId, mp_available: Option<i64>, once: bo
         b.units[u].prone = false;
         let (chassis, model) = (b.units[u].chassis.clone(), b.units[u].model.clone());
         b.log(format!("  Success - {} {} is standing (remaining running MP {}).", chassis, model, running_mp));
-        if running_mp > 0 {
-            b.units[u].movement_mode_this_turn = "running".to_string();
-            if !check_movement_psr(b, u, "running", Some("fell again after standing")) {
-                b.log("  Will not attempt to stand again this round.");
-                return (0, false);
-            }
-        }
+        // Standing is part of the unit's walk or run (Core p.51): a run's PSR (damaged gyro or hip, p.98) comes with the end-of-movement
+        // checks, and only if the unit's move is a run. (Code review 2026-12-11, B7: a running PSR was rolled here at once, before any
+        // move, and then the end-of-movement checks were skipped.)
         return (running_mp, true);
     }
 }
@@ -537,6 +615,15 @@ pub const CAREFUL_STAND_MODIFIER: i64 = -2;
 
 /// After each attack phase. forced_triggers: extra (reason, modifier) PSR triggers that aren't damage.
 pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(String, i64)]) {
+    attack_phase_psr(b, u, forced_triggers, false)
+}
+
+/// The weapon attack phase's PSRs: as `resolve_attack_phase_psr`, but a 'Mech with a DFA declared does not fall here (p.79; B5).
+pub fn resolve_weapon_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(String, i64)]) {
+    attack_phase_psr(b, u, forced_triggers, true)
+}
+
+fn attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(String, i64)], weapon_phase: bool) {
     if b.is_destroyed(u) || b.units[u].prone {
         return;
     }
@@ -553,7 +640,7 @@ pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(S
     for v in b.units[u].locations.values() {
         current_total = current_total + full_points(v.armor) + full_points(v.rear_armor.unwrap_or(Num::I(0))) + v.structure;
     }
-    let damage_this_phase = Num::from_json(&snap["total_armor_structure"]) - current_total;
+    let damage_this_phase = Num::from_json(&snap["total_armor_structure"]) - current_total - snap.get("lost_without_damage").map_or(Num::I(0), Num::from_json);
     if damage_this_phase >= Num::I(20) {
         modifier += DAMAGE_20_PLUS_MODIFIER;
         trig.push(("20 or more armor and structure lost this phase".to_string(), DAMAGE_20_PLUS_MODIFIER));
@@ -577,7 +664,8 @@ pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(S
         if snap_destroyed.contains(loc) || newly_destroyed.contains(loc) {
             continue;
         }
-        let mut new_actuators = b.units[u].destroyed_leg_actuators.get(loc).copied().unwrap_or(0) - snap_actuators(&snap["destroyed_leg_actuators"], loc);
+        // hip, upper and lower leg only: a foot actuator forces no PSR (B2), and the snapshot counts the same way
+        let mut new_actuators = psr_leg_actuators(&b.units[u]).get(loc).copied().unwrap_or(0) - snap_actuators(&snap["destroyed_leg_actuators"], loc);
         let snap_hips = snap.get("hip_legs").map_or_else(BTreeSet::new, snap_strs);
         if is_quad(&b.units[u]) && new_actuators > 0 && b.units[u].destroyed_hip_locations.contains(loc) && !snap_hips.contains(loc) && live_hip_legs(&b.units[u]).len() == 1 {
             new_actuators -= 1;
@@ -614,26 +702,42 @@ pub fn resolve_attack_phase_psr(b: &mut Battle, u: UnitId, forced_triggers: &[(S
     if rolls == 0 && !automatic_fall {
         return;
     }
-    modifier += preexisting_modifier(&b.units[u]) + special_case_modifier(&b.units[u]);
+    let earlier = phase_start_items(&b.units[u]);
+    modifier += earlier.iter().map(|(_, v)| v).sum::<i64>() + special_case_modifier(&b.units[u]);
     if automatic_fall {
         b.log("Automatic fall this phase.");
         resolve_fall(b, u, "automatic fall", 0, None);
         return;
     }
-    if all_crew_unconscious(&b.units[u]) || b.units[u].shutdown {
-        let why = if b.units[u].shutdown { "shut down" } else { "all crew unconscious" };
+    if let Some(why) = psr_auto_fail(&b.units[u]) {
         let mut cap = why.to_string();
         cap = cap[..1].to_uppercase() + &cap[1..].to_lowercase();
         b.log(format!("{} - Attack Phase PSR auto-fails.", cap));
-        resolve_fall(b, u, &format!("auto-fail ({})", why), 0, None);
+        if !(weapon_phase && dfa_holds_fall(b, u)) {
+            resolve_fall(b, u, &format!("auto-fail ({})", why), 0, None);
+        }
         return;
     }
     let mut items = trig;
-    items.extend(mech_items(&b.units[u]));
+    items.extend(earlier);
+    items.extend(special_items(&b.units[u]));
     b.psr_items = items;
-    if !roll_psrs(b, rolls, modifier, "Attack Phase PSR") {
+    if !roll_psrs(b, rolls, modifier, "Attack Phase PSR") && !(weapon_phase && dfa_holds_fall(b, u)) {
         resolve_fall(b, u, "failed Attack Phase PSR", 0, None);
     }
+}
+
+/// A 'Mech that has declared a DFA and fails a PSR in the weapon attack phase does not fall then: its DFA is resolved in the
+/// physical attack phase as a miss, and it falls as for a failed DFA, in the target's hex (Core p.79-80). Returns true when that
+/// applies (the fall is held for the DFA). (Code review 2026-12-11, B5: it used to fall at once, in its own hex.)
+fn dfa_holds_fall(b: &mut Battle, u: UnitId) -> bool {
+    if b.units[u].dfa.is_none() {
+        return false;
+    }
+    b.units[u].dfa_psr_failed = true;
+    let n = b.units[u].side_name.clone().unwrap_or_default();
+    b.log(format!("  {} has a DFA declared: it does not fall now - the DFA will miss and it falls as for a failed DFA (p.79).", n));
+    true
 }
 
 fn capitalize(s: &str) -> String {

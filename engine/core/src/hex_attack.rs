@@ -849,6 +849,19 @@ pub fn ignition_need(b: &Battle, hex: &str) -> Result<i64, &'static str> {
     Ok(FIRE_THRESHOLD)
 }
 
+/// A hex catches fire (or starts the battle burning): it burns for the rest of the game and counts as light smoke (Core pp.123-124).
+pub fn set_fire(b: &mut Battle, label: &str) -> bool {
+    if !b.fires.insert(label.to_string()) {
+        return false;
+    }
+    if b.board.hexes.get(label).is_some_and(|h| h.smoke.is_none()) {
+        b.board.hexes.get_mut(label).unwrap().smoke = Some(crate::board_parser::Smoke { density: crate::smoke::LIGHT.to_string(), until: i64::MAX / 2, thin_at: 0 });
+        b.board_changed();
+        b.smoky.insert(label.to_string());
+    }
+    true
+}
+
 /// End of the Ranged Attack Phase (p.123): every hex that took enough heat or inferno missiles this phase catches fire now.
 pub fn ignite(b: &mut Battle) {
     let tally = std::mem::take(&mut b.hex_ignition);
@@ -859,7 +872,7 @@ pub fn ignite(b: &mut Battle) {
         match ignition_need(b, &hex) {
             Ok(need) if heat >= need || infernos >= FIRE_THRESHOLD => {
                 b.log(format!("  [Fire] Hex {} catches fire ({} heat, {} inferno missile{} this phase; it needed {} heat or {} missiles; p.123).", hex, heat, infernos, if infernos == 1 { "" } else { "s" }, need, FIRE_THRESHOLD));
-                b.fires.insert(hex);
+                set_fire(b, &hex);
             }
             Ok(need) => b.log(format!("  [Fire] Hex {} does not catch fire: {} heat and {} inferno missile{} this phase, it needs {} heat or {} missiles (p.123).", hex, heat, infernos, if infernos == 1 { "" } else { "s" }, need, FIRE_THRESHOLD)),
             Err(why) => b.log(format!("  [Fire] Hex {} cannot be set alight: {} (p.123).", hex, why)),

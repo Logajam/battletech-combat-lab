@@ -236,12 +236,12 @@ FALL (failed Attack Phase PSR): Kontio  takes 4 falling damage (1D6 3: front tab
   [Movement] Blue 3: 0517 SE -> 0517 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Red 4: Princess (modern, defend): utility 11.89 = -fall 0.00 + bravery 18.62 [1.00 x 16.29 x 1.5 - taken 5.82] - aggression 0.00 + close range 3.27 - mutual support 10.00 - facing 0 + hold 0.00 [555 of 555 spots; 4 enemies, nearest still to move]
   [Movement] Red 4: 1405 SW -> 1107 NW, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 8 / jump 0)
-Stand attempt 1: needs 6 (G piloting skill 5 + O gyro hits from earlier turns 2 + O standing up -1). Rolled 6.
+Stand attempt 1: needs 6 (G piloting skill 5 + O gyro hits taken earlier 2 + O standing up -1). Rolled 6.
   Success - Kontio  is standing (remaining running MP 9).
-Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (G piloting skill 5 + O gyro hits from earlier turns 2). Rolled 7.
-  Succeeded - remains standing.
   [Movement select] Blue 4: score 48.048 = dealt 27.01 x1.02 + (HP 225.0 - received 18.61 x0.93 - PSR 0.00) / enemies' future on me 25.29 x my best future 2.50 [enemy held at 1314; 63 spots with LOS]
   [Movement] Blue 4: 1305 SE -> 1312 NW, Run (9 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0; stood up with 9 MP left)
+Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (G piloting skill 5 + O gyro hits taken earlier 2). Rolled 7.
+  Succeeded - remains standing.
   [Ranged] Firing order: Blue 3 declares next (big guns first: expected 18.3).
   [Ranged] Firing order: Blue 2 declares next (big guns first: expected 17.9).
   [Ranged] Firing order: Blue 1 declares next (big guns first: expected 0.0).
@@ -345,7 +345,7 @@ Red 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and st
     Blue 4: Supercharger (turn 1 in a row) needs 3, rolled 7 - works.
   [Movement select] Blue 4: score 293.554 = dealt 208.37 x1.00 + (HP 215.0 - received 21.01 x1.00 - PSR 1.67) / enemies' future on me 23.96 x my best future 10.61 [two-ply, 269 of 1571 spots (grid search) x 140 replies (short list); modeled reply Red 1 -> 1011 S Walk]
   [Movement] Blue 4: 1312 NW -> 1016 S, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (G piloting skill 5 + O gyro hits from earlier turns 2). Rolled 12.
+Blue 4: Movement Phase PSR (running mode, gyro hit): needs 7 (G piloting skill 5 + O gyro hits taken earlier 2). Rolled 12.
   Succeeded - remains standing.
   [Movement select] Red 1: Princess (modern, defend): utility 54.86 = -fall 0.00 + bravery 40.50 [1.00 x 45.76 x 1.5 - taken 28.14] - aggression 0.00 + close range 16.36 - mutual support 2.00 - facing 0 + hold 0.00 [140 of 140 spots; 4 enemies, nearest moved]
   [Movement] Red 1: 1212 SW -> 0814 SW, Run (5 MP, 4 hexes, 2 heat; budget walk 3 / run 5 / jump 0)

@@ -257,6 +257,7 @@ pub fn reset_movement_state(m: &mut Mech) {
     m.movement_heat = 0;
     m.charging = None;
     m.dfa = None;
+    m.dfa_psr_failed = false;
     m.deferred_end_of_move = Some(serde_json::Value::Null);
 }
 
@@ -483,7 +484,16 @@ pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
     b.units[mover].other_unit_hexes = Some(serde_json::json!(occ));
     hazards::start_of_movement(b, mover);
     if !b.is_destroyed(mover) {
+        // forced withdrawal (Core p.230): a withdrawing unit that starts on its home edge and can move leaves the battlefield
+        if !is_immobile(&b.units[mover]) && crate::withdrawal::leaves_battlefield(b, mover) {
+            b.units[mover].blocked_hex = Some(serde_json::Value::Null);
+            b.units[mover].other_unit_hexes = Some(serde_json::Value::Null);
+            b.units[mover].jump_only = Some(false);
+            return;
+        }
+        let from = b.units[mover].hex.clone();
         do_move(b, bots, mover, other, turn_number, moves_first);
+        crate::withdrawal::after_move(b, mover, from.as_deref());
     }
     b.units[mover].blocked_hex = Some(serde_json::Value::Null);
     b.units[mover].other_unit_hexes = Some(serde_json::Value::Null);
@@ -700,10 +710,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         drop_to_ground(b, mover);
     }
 
-    if standup_mp.is_some() {
-        pr::resolve_consciousness_checks(b, mover, "Movement Phase");
-        return;
-    }
+    // (a unit that stood up this turn goes through the same end-of-movement checks: B7)
     let mut psr_mode: Option<&str> = match b.units[mover].move_mode.as_str() {
         "Run" => Some("running"),
         "Jump" => Some("jump"),
@@ -1055,6 +1062,7 @@ fn phase_end(b: &mut Battle, turn: i64, stats: &mut IndexMap<String, SideStats>)
             crate::tac_munitions::end_phase(b, turn);
         }
         arcs::end_turn(&mut b.units[u]);
+        crate::withdrawal::end_phase(b, u);
         let nm = name(b, u);
         if stats[&nm].crippled_at.is_none() && !b.is_destroyed(u) && is_crippled(&b.units[u]) {
             stats.get_mut(&nm).unwrap().crippled_at = Some(turn);
@@ -1098,7 +1106,7 @@ fn status_line(b: &mut Battle, u: UnitId) -> String {
 }
 
 // ---- deployment -------------------------------------------------------------------------------------------------------
-fn edge_hexes(b: &Battle, edge: &str) -> Vec<String> {
+pub(crate) fn edge_hexes(b: &Battle, edge: &str) -> Vec<String> {
     let (w, h) = (b.board.width, b.board.height);
     let labels: Vec<String> = if edge == "N" || edge == "S" {
         let row = if edge == "N" { 1 } else { h };
@@ -1256,6 +1264,11 @@ fn place_in_turns(b: &mut Battle, mut parts: Vec<Placing>, deploy: DeployHook) -
                         b.units[u].hex = Some(h.clone());
                         b.units[u].home_edge = None;
                         b.units[u].home_edge_row = None;
+                        // forced withdrawal (Core p.230) needs the home edge of a unit that was placed on the map
+                        if crate::withdrawal::on(b) {
+                            let row = match &parts[i].spots { Spots::Edge(e) => edge_hexes(b, e), Spots::Zone(_) => deployment::zone_edge_row(b, &boxes) };
+                            b.units[u].home_edge_row = Some(row);
+                        }
                         taken.push(h.clone());
                         let place = if parts[i].label.is_empty() { String::new() } else { format!(" in zone {}", parts[i].label) };
                         if note.is_empty() {
@@ -1359,10 +1372,24 @@ fn deploy_zones(b: &mut Battle, deploy: DeployHook) {
         parts.sort_by_key(|(t, _)| order.iter().position(|o| o == t).unwrap());
     }
     let labels: Vec<String> = parts.iter().map(|(_, p)| p.label.clone()).collect();
+    let part_boxes: Vec<[bool; 9]> = parts.iter().map(|(_, p)| p.boxes).collect();
     let unplaced = place_in_turns(b, parts.into_iter().map(|(_, p)| p).collect(), deploy);
-    if let Some((i, u)) = unplaced.first() {
-        let nm = name(b, *u);
-        panic!("deployment: no free hex in zone {} for {}", labels[*i], nm);
+    // A unit the zone has no free hex for walks on along the zone's border instead (as the home-edge path does), so a crowded
+    // zone no longer stops the battle. If even the zone's border has no usable entry hex, it walks on anywhere along the board edge.
+    for (i, u) in unplaced {
+        let mut boxes = part_boxes[i];
+        let mut start = deployment::zone_walk_on(b, u, &boxes);
+        if start.hexes.is_empty() {
+            boxes = [true; 9];
+            start = deployment::zone_walk_on(b, u, &boxes);
+        }
+        let row = deployment::zone_edge_row(b, &boxes);
+        b.units[u].home_edge = Some(start.hexes.clone());
+        b.units[u].home_edge_row = Some(row);
+        b.units[u].hex = None;
+        b.units[u].facing = "N".into();
+        let nm = name(b, u);
+        b.log(format!("  Deployment: {} has no free hex in zone {} and walks on ({} entry hexes).", nm, labels[i], start.hexes.len()));
     }
 }
 
@@ -1373,6 +1400,7 @@ fn after_phase(b: &mut Battle) {
             water::auto_breaches(b, u);
         }
     }
+    crate::withdrawal::check_all(b);
     b.sweep_destroyed();
 }
 
@@ -1412,6 +1440,14 @@ pub fn start_battle_with(b: &mut Battle, max_turns: i64, marks: Marks, deploy: D
     b.limbs_on_ground.clear();
     b.smoky.clear();
     b.fires.clear();
+    // hexes the map marks on fire start the battle burning (Core p.123: a fire hex has that status from the start; code review G-A1)
+    let burning: Vec<String> = b.board.hexes.iter().filter(|(_, h)| h.features.has("fire")).map(|(l, _)| l.clone()).collect();
+    for l in &burning {
+        crate::hex_attack::set_fire(b, l);
+    }
+    if !burning.is_empty() {
+        b.log(format!("[Fire] {} hex{} on the map start the battle burning (each also counts as light smoke; Core pp.123-124).", burning.len(), if burning.len() == 1 { "" } else { "es" }));
+    }
     b.minefields.clear();
     b.chaff = Default::default();
     crate::ammo::narc_homing_for_force(b);
@@ -1513,7 +1549,12 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
         equip::start_turn(b, u, turn);
     }
     let alive_teams = forces::team_names(b, &alive);
-    let order = forces::initiative_order(b, &alive_teams, None);
+    let die_before = b.initiative_die.clone();
+    let order = forces::turn_initiative_order(b, &alive_teams);
+    if !die_before.is_empty() {
+        let held: Vec<String> = die_before.iter().map(|(t, v)| format!("{} +{}", t, v)).collect();
+        b.log(format!("  Initiative Die (p.39): {} (in the rolls below).", held.join(", ")));
+    }
     log_initiative(b, &order);
     // a replay step of its own (REC layer): a cut at the turn's first move must come AFTER the Initiative throw, or a new seed would throw it again
     if b.log.ev.on {

@@ -16,7 +16,7 @@ fn setup() -> (btsim_core::battle::Battle, String) {
     let text = std::fs::read_to_string(root.join("_boards").join(name)).unwrap();
     let mut out = String::new();
     let mut board = parse_board_file(name, &text, &mut out).unwrap();
-    prepare_board(&mut board, true).unwrap();
+    prepare_board(&mut board, true, true).unwrap();
     b.board = board;
     b.board_changed();
     // a hex with level ground round it: the start, and the hexes SW, S, SW-then-S of it

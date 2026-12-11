@@ -1,7 +1,7 @@
 # scenario cov_melee_vibro
-# seed 1: winner Blue, 17 turns
-#   Red: 113.0 of 155.0 armor + structure left, team destroyed True, units 1, 2 hits of 14 attacks, 11.0 damage dealt
-#   Blue: 137.0 of 152.0 armor + structure left, team destroyed False, units 1, 2 hits of 18 attacks, 10.0 damage dealt
+# seed 1: winner Blue, 15 turns
+#   Red: 112.0 of 155.0 armor + structure left, team destroyed True, units 1, 2 hits of 18 attacks, 10.0 damage dealt
+#   Blue: 142.0 of 152.0 armor + structure left, team destroyed False, units 1, 3 hits of 18 attacks, 15.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -178,7 +178,9 @@
   Left Arm also destroyed (side torso rule).
   All critical slots in Left Arm marked DESTROYED.
   9 damage remains, transfers to Center Torso.
-  [STANDARD/PHYSICAL] 9 armor pts destroyed at armor (14 -> 5 remaining).
+  [STANDARD/PHYSICAL] 5 armor pts destroyed at rear_armor (5 -> 0 remaining). 4 damage applied to structure [STANDARD] (10 -> 6/10 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
   Red drops its tree club in 1315 (p.79).
   [Heat] Red: 0 + movement 2 + weapons 3 + engine 10 - sinks 14 -> 1
   [Heat] Blue: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
@@ -187,175 +189,162 @@
   -- end of turn 8: Blue @ 1415 SW: HP 147, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 9 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 8).
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 3).
+  [Movement select] Blue: score 1320.378 = dealt 2.98 x1.00 + (HP 198.0 - received 1.31 x1.22 - PSR 0.00) / enemy future 1.31 x my future 8.79 [two-ply, 235 of 1364 spots (grid search) x 1131 replies (short list); modeled reply Red -> 1208 SW Run]
+  [Movement] Blue: 1415 SW -> 1109 SW, Jump (8 MP, 8 hexes, 8 heat; budget walk 8 / run 12 / jump 8)
     Red: Supercharger (turn 1 in a row) needs 3, rolled 3 - works.
-  [Movement select] Red: score 21.826 = dealt 0.00 x1.00 + (HP 142.0 - received 0.29 x0.95 - PSR 0.00) / enemy future 8.51 x my future 1.31 [two-ply, 203 of 1108 spots (grid search) x 1383 replies (short list); modeled reply Blue -> 1109 SW Jump]
-  [Movement] Red: 1315 NW -> 0611 S, Run (14 MP, 9 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Movement select] Blue: score 1286.006 = dealt 0.29 x0.95 + (HP 198.0 - received 0.00 x1.22 - PSR 0.00) / enemy future 1.31 x my future 8.51 [enemy held at 0611; 207 spots with LOS]
-  [Movement] Blue: 1415 SW -> 1109 NE, Jump (8 MP, 8 hexes, 8 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red -> Blue: range 5, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 31 = max 30 + sink 14 - current 1 - movement 2 - other 10; expected dmg 0.00)
-  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 5, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 20 - current 0 - movement 8 - other 0; expected dmg 0.28)
-    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + R medium range 2), rolled 7 -> miss
-    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + R medium range 2), rolled 8 -> miss
-  [Heat] Red: 1 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 0
-  [Heat] Blue: 0 + movement 8 + weapons 10 + engine 0 - sinks 20 -> 0
-  -- end of turn 9: Red @ 0611 S: HP 123, pilot hits 0, engine 2, gyro 0, heat 0
-  -- end of turn 9: Blue @ 1109 NE: HP 147, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 10 ===
-  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 11).
-  [Movement select] Red: score 21.826 = dealt 0.00 x1.00 + (HP 142.0 - received 0.29 x0.95 - PSR 0.00) / enemy future 7.66 x my future 1.18 [two-ply, 209 of 1286 spots (grid search) x 2717 replies (short list); modeled reply Blue -> 0312 S Jump]
-  [Movement] Red: 0611 S -> 0216 SE, Run (11 MP, 8 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-  [Movement select] Blue: score 1285.733 = dealt 0.00 x0.95 + (HP 198.0 - received 0.00 x1.04 - PSR 0.00) / enemy future 1.18 x my future 7.66 [enemy held at 0216; 420 spots with LOS]
-  [Movement] Blue: 1109 NE -> 1011 N, Jump (8 MP, 3 hexes, 3 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red -> Blue: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1); firing nothing (weapon heat 0 of budget 32 = max 30 + sink 14 - current 0 - movement 2 - other 10; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 9, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1); firing nothing (weapon heat 0 of budget 47 = max 30 + sink 20 - current 0 - movement 3 - other 0; expected dmg 0.00)
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 0
-  [Heat] Blue: 0 + movement 3 + weapons 0 + engine 0 - sinks 20 -> 0
-  -- end of turn 10: Red @ 0216 SE: HP 123, pilot hits 0, engine 2, gyro 0, heat 0
-  -- end of turn 10: Blue @ 1011 N: HP 147, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 11 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 10).
-    Red: Supercharger (turn 1 in a row) needs 3, rolled 7 - works.
-  [Movement select] Red: score 21.823 = dealt 0.00 x1.00 + (HP 142.0 - received 0.29 x1.00 - PSR 0.00) / enemy future 6.96 x my future 1.07 [two-ply, 194 of 833 spots (grid search) x 2832 replies (short list); modeled reply Blue -> 1115 SW Walk]
-  [Movement] Red: 0216 SE -> 0216 NE, Run (14 MP, 7 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Movement select] Blue: score 1286.006 = dealt 0.29 x0.95 + (HP 198.0 - received 0.00 x1.04 - PSR 0.00) / enemy future 1.07 x my future 6.96 [enemy held at 0216; 422 spots with LOS]
-  [Movement] Blue: 1011 N -> 0211 SW, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red -> Blue: range 5, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 1); firing nothing (weapon heat 0 of budget 32 = max 30 + sink 14 - current 0 - movement 2 - other 10; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 5, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.28)
-    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 10 -> miss
-    ISERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 6 -> miss
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
-  -- end of turn 11: Red @ 0216 NE: HP 123, pilot hits 0, engine 2, gyro 0, heat 0
-  -- end of turn 11: Blue @ 0211 SW: HP 147, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 12 ===
-  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 8).
-  [Movement select] Red: score 22.015 = dealt 0.71 x1.00 + (HP 142.0 - received 5.67 x1.06 - PSR 0.00) / enemy future 6.38 x my future 1.00 [two-ply, 143 of 637 spots (grid search) x 1778 replies (short list); modeled reply Blue -> 1015 NW Jump]
-  [Movement] Red: 0216 NE -> 0915 NW, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-  [Movement select] Blue: score 1266.216 = dealt 2.87 x0.95 + (HP 198.0 - received 0.00 x1.04 - PSR 0.00) / enemy future 1.00 x my future 6.38 [enemy held at 0915; 175 spots with LOS]
-  [Movement] Blue: 0211 SW -> 1016 SE, Run (12 MP, 9 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 2, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 3 -> miss
-    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 7 -> miss
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
-  -- end of turn 12: Red @ 0915 NW: HP 123, pilot hits 0, engine 2, gyro 0, heat 0
-  -- end of turn 12: Blue @ 1016 SE: HP 147, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 13 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 7).
-  [Movement select] Blue: score 1151.110 = dealt 3.63 x1.00 + (HP 198.0 - received 2.62 x1.22 - PSR 0.00) / enemy future 1.00 x my future 5.89 [two-ply, 303 of 1700 spots (grid search) x 1431 replies (short list); modeled reply Red -> 1511 N Run]
-  [Movement] Blue: 1016 SE -> 1510 N, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
-    Red: Supercharger (turn 1 in a row) needs 3, rolled 5 - works.
-  [Movement select] Red: score 26.717 = dealt 2.62 x1.22 + (HP 142.0 - received 3.63 x0.95 - PSR 0.00) / enemy future 5.89 x my future 1.00 [enemy held at 1510; 202 spots with LOS]
-  [Movement] Red: 0915 NW -> 1511 NE, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Ranged] Blue -> Red: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 32 = max 30 + sink 14 - current 0 - movement 2 - other 10; expected dmg 1.67)
-    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 11 -> HIT
-    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 6 -> miss
+  [Movement select] Red: score 21.869 = dealt 1.67 x1.04 + (HP 138.0 - received 2.93 x1.00 - PSR 0.00) / enemy future 8.79 x my future 1.31 [enemy held at 1109; 187 spots with LOS]
+  [Movement] Red: 1315 NW -> 1210 N, Walk (7 MP, 5 hexes, 1 heat; budget walk 7 / run 14 / jump 0)
+  [Ranged] Blue -> Red: range 2, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 20 - current 0 - movement 8 - other 0; expected dmg 2.78)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 7 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 2, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 32 = max 30 + sink 14 - current 1 - movement 1 - other 10; expected dmg 1.67)
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods in the target's hex 1), rolled 8 -> miss
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods in the target's hex 1), rolled 11 -> HIT
   [Resolve] Red -> Blue: ISERMediumLaser
     ISERMediumLaser hit for 5:
-      Hit location roll 6 (rear table): Right Torso.
-5 damage (ENERGY) incoming to Right Torso (rear_armor).
-  [STANDARD/ENERGY] 4 armor pts destroyed at rear_armor (4 -> 0 remaining). 2 damage applied to structure [COMPOSITE] (7 -> 5/7 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-  [Physical] Blue twists its torso 1 hexside right to reach Red.
-  [Physical] Blue activates its ISMediumVibroblade: +5 heat (p.196).
-  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 4 + O ISMediumVibroblade (Right Arm) activated: its own modifier -2), rolled 8 -> miss (10 dmg, left side)
-  [Physical] Red -> Blue: punch (Right Arm) needs 10 (G piloting skill 5 + A you ran 2 + T target's movement 4 + O punch (Right Arm): its own modifier -1), rolled 5 -> miss (4 dmg, rear side)
-  [Heat] Red: 0 + movement 2 + weapons 10 + engine 10 - sinks 14 -> 8
+      Hit location roll 8 (left table): Center Torso.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (14 -> 9 remaining).
+  [Heat] Red: 1 + movement 1 + weapons 10 + engine 10 - sinks 14 -> 8
   [Heat] Red: heat 8 -> next turn -1 Walking MP, +1 to ranged attacks.
-  [Heat] Blue: 0 + movement 2 + weapons 5 + engine 0 - sinks 20 -> 0
-  -- end of turn 13: Red @ 1511 NE: HP 123, pilot hits 0, engine 2, gyro 0, heat 8
-  -- end of turn 13: Blue @ 1510 N: HP 141, pilot hits 0, engine 0, gyro 0, heat 0
+  [Heat] Blue: 0 + movement 8 + weapons 10 + engine 0 - sinks 20 -> 0
+  -- end of turn 9: Red @ 1210 N: HP 123, pilot hits 0, engine 2, gyro 0, heat 8
+  -- end of turn 9: Blue @ 1109 SW: HP 142, pilot hits 0, engine 0, gyro 0, heat 0
 
-=== TURN 14 ===
-  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 8).
-  [Movement select] Red: score 31.894 = dealt 2.48 x1.00 + (HP 142.0 - received 16.37 x1.06 - PSR 0.00) / enemy future 5.47 x my future 1.29 [two-ply, 102 of 520 spots (grid search) x 2005 replies (short list); modeled reply Blue -> 1008 SE Walk]
-  [Movement] Red: 1511 NE -> 1109 SE, Walk (6 MP, 4 hexes, 1 heat; budget walk 6 / run 9 / jump 0) - includes a backward move
-  [Movement select] Blue: score 811.915 = dealt 16.37 x1.06 + (HP 190.0 - received 2.35 x1.04 - PSR 0.00) / enemy future 1.29 x my future 5.47 [enemy held at 1109; 365 spots with LOS]
-  [Movement] Blue: 1510 N -> 1008 SW, Walk (7 MP, 5 hexes, 1 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
-  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 5.83)
-    ISERMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 1), rolled 6 -> miss
-    ISERMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods in the target's hex 1), rolled 5 -> miss
-  [Physical] Red twists its torso 1 hexside right to reach Blue.
-  [Physical] Red -> Blue: punch (Right Arm) needs 7 (G piloting skill 5 + A you walked 1 + T target's movement 2 + O punch (Right Arm): its own modifier -1), rolled 10 -> HIT (4 dmg, left side)
-  [Physical] Blue activates its ISMediumVibroblade: +5 heat (p.196).
-  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 6 (G piloting skill 5 + A you walked 1 + T target's movement 1 + O woods in the target's hex 1 + O ISMediumVibroblade (Right Arm) activated: its own modifier -2), rolled 9 -> HIT (10 dmg, rear side)
-    punch (Right Arm) hits Blue's Left Torso for 4.
-4 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (10 -> 6 remaining).
-    ISMediumVibroblade (Right Arm) activated hits Red's Left Leg for 10.
-10 damage (PHYSICAL) incoming to Left Leg (rear_armor).
-  [STANDARD/PHYSICAL] 10 armor pts destroyed at armor (14 -> 4 remaining).
-  [Heat] Red: 8 + movement 1 + weapons 0 + engine 10 - sinks 14 -> 5
-  [Heat] Red: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
-  [Heat] Blue: 0 + movement 1 + weapons 15 + engine 0 - sinks 20 -> 0
-  -- end of turn 14: Red @ 1109 SE: HP 113, pilot hits 0, engine 2, gyro 0, heat 5
-  -- end of turn 14: Blue @ 1008 SW: HP 137, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 15 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 4, Blue 9).
-    Red: Supercharger (turn 1 in a row) needs 3, rolled 7 - works.
-  [Movement select] Red: score 35.754 = dealt 0.00 x1.00 + (HP 132.0 - received 0.30 x1.00 - PSR 0.00) / enemy future 5.81 x my future 1.58 [two-ply, 214 of 1231 spots (grid search) x 2962 replies (short list); modeled reply Blue -> 1115 SE Jump]
-  [Movement] Red: 1109 SE -> 1516 NW, Run (12 MP, 9 hexes, 2 heat; budget walk 6 / run 12 / jump 0)
-  [Movement select] Blue: score 686.039 = dealt 0.90 x1.00 + (HP 186.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.58 x my future 5.81 [enemy held at 1516; 180 spots with LOS]
-  [Movement] Blue: 1008 SW -> 1314 SE, Jump (8 MP, 7 hexes, 7 heat; budget walk 8 / run 12 / jump 8)
-  [Ranged] Red -> Blue: range 3, base TN 13 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 1 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 27 = max 30 + sink 14 - current 5 - movement 2 - other 10; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 3, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 43 = max 30 + sink 20 - current 0 - movement 7 - other 0; expected dmg 0.83)
-    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1), rolled 7 -> miss
-    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1), rolled 6 -> miss
-  [Heat] Red: 5 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 3
-  [Heat] Blue: 0 + movement 7 + weapons 10 + engine 0 - sinks 20 -> 0
-  -- end of turn 15: Red @ 1516 NW: HP 113, pilot hits 0, engine 2, gyro 0, heat 3
-  -- end of turn 15: Blue @ 1314 SE: HP 137, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 16 ===
-  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
-  [Movement select] Red: score 34.391 = dealt 1.19 x1.00 + (HP 132.0 - received 9.15 x1.06 - PSR 0.00) / enemy future 5.44 x my future 1.48 [two-ply, 107 of 579 spots (grid search) x 1820 replies (short list); modeled reply Blue -> 1408 S Run]
-  [Movement] Red: 1516 NW -> 1409 S, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-  [Movement select] Blue: score 690.570 = dealt 9.15 x1.06 + (HP 186.0 - received 1.16 x0.99 - PSR 0.00) / enemy future 1.48 x my future 5.44 [enemy held at 1409; 360 spots with LOS]
-  [Movement] Blue: 1314 SE -> 1408 NE, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
+=== TURN 10 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 10).
+  [Movement select] Red: score 23.557 = dealt 1.17 x1.00 + (HP 138.0 - received 10.32 x1.96 - PSR 0.00) / enemy future 7.91 x my future 1.50 [two-ply, 126 of 800 spots (grid search) x 2863 replies (short list); modeled reply Blue -> 1104 NE Run]
+  [Movement] Red: 1210 N -> 1203 NE, Run (9 MP, 7 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
+  [Movement select] Blue: score 1029.486 = dealt 10.32 x1.96 + (HP 193.0 - received 1.19 x0.99 - PSR 0.00) / enemy future 1.50 x my future 7.91 [enemy held at 1203; 367 spots with LOS]
+  [Movement] Blue: 1109 SW -> 1104 NW, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
   [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 6 -> miss
-    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 7 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 8 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 9 -> HIT
+  [Resolve] Blue -> Red: ISERMediumLaser
+    ISERMediumLaser hit for 5:
+      Hit location roll 6 (rear table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (rear_armor).
+  [STANDARD/ENERGY] 4 armor pts destroyed at rear_armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (7 -> 6/7 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
   [Physical] Red twists its torso 1 hexside right to reach Blue.
-  [Physical] Red -> Blue: punch (Right Arm) needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O punch (Right Arm): its own modifier -1), rolled 2 -> miss (4 dmg, right side)
+  [Physical] Red -> Blue: punch (Right Arm) needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O punch (Right Arm): its own modifier -1), rolled 6 -> miss (4 dmg, right side)
   [Physical] Blue activates its ISMediumVibroblade: +5 heat (p.196).
-  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 8 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O ISMediumVibroblade (Right Arm) activated: its own modifier -2), rolled 3 -> miss (10 dmg, rear side)
-  [Heat] Red: 3 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 1
+  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 8 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O ISMediumVibroblade (Right Arm) activated: its own modifier -2), rolled 7 -> miss (10 dmg, rear side)
+  [Heat] Red: 8 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 6
+  [Heat] Red: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
   [Heat] Blue: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
-  -- end of turn 16: Red @ 1409 S: HP 113, pilot hits 0, engine 2, gyro 0, heat 1
-  -- end of turn 16: Blue @ 1408 NE: HP 137, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 10: Red @ 1203 NE: HP 118, pilot hits 0, engine 2, gyro 0, heat 6
+  -- end of turn 10: Blue @ 1104 NW: HP 142, pilot hits 0, engine 0, gyro 0, heat 0
 
-=== TURN 17 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 4).
-  [Movement select] Blue: score 677.957 = dealt 2.99 x1.00 + (HP 186.0 - received 2.78 x0.99 - PSR 0.00) / enemy future 1.39 x my future 5.12 [two-ply, 383 of 2033 spots (grid search) x 1489 replies (short list); modeled reply Red -> 1404 N Walk]
-  [Movement] Blue: 1408 NE -> 1301 SE, Jump (8 MP, 8 hexes, 8 heat; budget walk 8 / run 12 / jump 8)
-    Red: Supercharger (turn 1 in a row) needs 3, rolled 2 - FAILS.
-  [Movement select] Red: score 37.007 = dealt 1.67 x0.99 + (HP 132.0 - received 1.79 x1.00 - PSR 0.00) / enemy future 5.12 x my future 1.39 [enemy held at 1301; 157 spots with LOS]
-  [Movement] Red: 1409 S -> 1304 NE, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-    Red: supercharger failure - critical check 10: 2 critical hit(s).
-    1/2 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'IS Super Charger', '-Empty-']
-      Engine hit (3/3).
-    2/2 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'DESTROYED', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'IS Super Charger', '-Empty-']
-      Engine hit (4/3).
-    Red: IS Super Charger in Center Torso destroyed (failed activation).
-  [Heat] Blue: 0 + movement 8 + weapons 0 + engine 0 - sinks 20 -> 0
-  -- end of turn 17: Red @ 1304 NE: HP 113, pilot hits 0, engine 4, gyro 0, heat 1 [DESTROYED (Engine Destroyed)]
-  -- end of turn 17: Blue @ 1301 SE: HP 137, pilot hits 0, engine 0, gyro 0, heat 0
+=== TURN 11 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 4, Blue 10).
+    Red: Supercharger (turn 1 in a row) needs 3, rolled 8 - works.
+  [Movement select] Red: score 25.715 = dealt 0.00 x1.00 + (HP 132.0 - received 0.90 x1.08 - PSR 0.00) / enemy future 7.74 x my future 1.52 [two-ply, 155 of 857 spots (grid search) x 2117 replies (short list); modeled reply Blue -> 1405 S Run]
+  [Movement] Red: 1203 NE -> 1510 NW, Run (12 MP, 8 hexes, 2 heat; budget walk 6 / run 12 / jump 0)
+  [Movement select] Blue: score 983.431 = dealt 0.00 x1.08 + (HP 193.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 1.52 x my future 7.74 [enemy held at 1510; 377 spots with LOS]
+  [Movement] Blue: 1104 NW -> 1403 NE, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
+  [Ranged] Red -> Blue: range 7, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 26 = max 30 + sink 14 - current 6 - movement 2 - other 10; expected dmg 0.00)
+  [Ranged] Blue -> Red: range 7, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Heat] Red: 6 + movement 2 + weapons 0 + engine 10 - sinks 14 -> 4
+  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 20 -> 0
+  -- end of turn 11: Red @ 1510 NW: HP 118, pilot hits 0, engine 2, gyro 0, heat 4
+  -- end of turn 11: Blue @ 1403 NE: HP 142, pilot hits 0, engine 0, gyro 0, heat 0
 
->>> Battle over on turn 17: Red destroyed. <<<
+=== TURN 12 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 5).
+  [Movement select] Blue: score 981.005 = dealt 1.76 x1.00 + (HP 193.0 - received 0.83 x0.99 - PSR 0.00) / enemy future 1.39 x my future 7.09 [two-ply, 295 of 1511 spots (grid search) x 1030 replies (short list); modeled reply Red -> 0806 N Run]
+  [Movement] Blue: 1403 NE -> 0603 NE, Jump (8 MP, 8 hexes, 8 heat; budget walk 8 / run 12 / jump 8)
+  [Movement select] Red: score 26.413 = dealt 0.83 x0.99 + (HP 132.0 - received 1.72 x0.93 - PSR 0.00) / enemy future 7.09 x my future 1.39 [enemy held at 0603; 135 spots with LOS]
+  [Movement] Red: 1510 NW -> 0805 N, Run (10 MP, 8 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 3, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 20 - current 0 - movement 8 - other 0; expected dmg 1.67)
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3), rolled 8 -> miss
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3), rolled 4 -> miss
+  [Ranged] Red -> Blue: range 3, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 28 = max 30 + sink 14 - current 4 - movement 2 - other 10; expected dmg 0.83)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 1), rolled 5 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods in the target's hex 1), rolled 8 -> miss
+  [Heat] Red: 4 + movement 2 + weapons 10 + engine 10 - sinks 14 -> 12
+  [Heat] Red: heat 12 -> next turn -2 Walking MP, +1 to ranged attacks.
+  [Heat] Blue: 0 + movement 8 + weapons 10 + engine 0 - sinks 20 -> 0
+  -- end of turn 12: Red @ 0805 N: HP 118, pilot hits 0, engine 2, gyro 0, heat 12
+  -- end of turn 12: Blue @ 0603 NE: HP 142, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 13 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 5).
+  [Movement select] Blue: score 1089.495 = dealt 1.76 x1.00 + (HP 193.0 - received 0.83 x1.00 - PSR 0.00) / enemy future 1.16 x my future 6.55 [two-ply, 320 of 2021 spots (grid search) x 828 replies (short list); modeled reply Red -> 0205 S Run]
+  [Movement] Blue: 0603 NE -> 0209 N, Jump (8 MP, 8 hexes, 8 heat; budget walk 8 / run 12 / jump 8)
+    Red: Supercharger (turn 1 in a row) needs 3, rolled 10 - works.
+  [Movement select] Red: score 23.986 = dealt 0.83 x0.99 + (HP 132.0 - received 0.88 x1.00 - PSR 0.00) / enemy future 6.55 x my future 1.16 [enemy held at 0209; 102 spots with LOS]
+  [Movement] Red: 0805 N -> 0308 SW, Run (10 MP, 5 hexes, 2 heat; budget walk 5 / run 10 / jump 0)
+  [Ranged] Blue -> Red: range 2, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods in the target's hex 2); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 42 = max 30 + sink 20 - current 0 - movement 8 - other 0; expected dmg 0.83)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods in the target's hex 2), rolled 9 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods in the target's hex 2), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 2, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O your heat 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 20 = max 30 + sink 14 - current 12 - movement 2 - other 10; expected dmg 0.83)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O your heat 1), rolled 10 -> miss
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O your heat 1), rolled 3 -> miss
+  [Heat] Red: 12 + movement 2 + weapons 10 + engine 10 - sinks 14 -> 20
+  [Heat] Red: shutdown avoid roll at heat 20: needs 6, rolled 7 - avoided.
+  [Heat] Red: heat 20 -> next turn -4 Walking MP, +3 to ranged attacks.
+  [Heat] Blue: 0 + movement 8 + weapons 10 + engine 0 - sinks 20 -> 0
+  -- end of turn 13: Red @ 0308 SW: HP 118, pilot hits 0, engine 2, gyro 0, heat 20
+  -- end of turn 13: Blue @ 0209 N: HP 142, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 14 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 7).
+  [Movement select] Blue: score 1310.824 = dealt 2.99 x1.08 + (HP 193.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.00 x my future 6.78 [two-ply, 368 of 1955 spots (grid search) x 115 replies (short list); modeled reply Red -> 0207 NW Walk]
+  [Movement] Blue: 0209 N -> 0303 S, Jump (8 MP, 7 hexes, 7 heat; budget walk 8 / run 12 / jump 8)
+  [Movement select] Red: no spot deals damage - closing fallback
+  [Movement] Red: 0308 SW -> 0207 NW, Walk (2 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Blue -> Red: range 5, base TN 7 (G gunnery skill 4 + A you jumped 3); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 43 = max 30 + sink 20 - current 0 - movement 7 - other 0; expected dmg 2.78)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + R medium range 2), rolled 4 -> miss
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + R medium range 2), rolled 6 -> miss
+  [Ranged] Red -> Blue: range 5, base TN 13 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + O woods in the target's hex 1 + O your heat 3); firing nothing (weapon heat 0 of budget 13 = max 30 + sink 14 - current 20 - movement 1 - other 10; expected dmg 0.00)
+  [Heat] Red: 20 + movement 1 + weapons 0 + engine 10 - sinks 14 -> 17
+  [Heat] Red: shutdown avoid roll at heat 17: needs 4, rolled 9 - avoided.
+  [Heat] Red: heat 17 -> next turn -3 Walking MP, +3 to ranged attacks.
+  [Heat] Blue: 0 + movement 7 + weapons 10 + engine 0 - sinks 20 -> 0
+  -- end of turn 14: Red @ 0207 NW: HP 118, pilot hits 0, engine 2, gyro 0, heat 17
+  -- end of turn 14: Blue @ 0303 S: HP 142, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 15 ===
+  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 6).
+    Red: Supercharger (turn 1 in a row) needs 3, rolled 6 - works.
+  [Movement select] Red: score 17.776 = dealt 1.17 x1.00 + (HP 132.0 - received 15.34 x2.11 - PSR 0.00) / enemy future 6.00 x my future 1.00 [two-ply, 66 of 287 spots (grid search) x 1476 replies (short list); modeled reply Blue -> 0309 NE Run]
+  [Movement] Red: 0207 NW -> 0408 NE, Run (8 MP, 3 hexes, 2 heat; budget walk 4 / run 8 / jump 0)
+  [Movement select] Blue: score 1183.102 = dealt 15.34 x2.11 + (HP 193.0 - received 1.17 x1.00 - PSR 0.00) / enemy future 1.00 x my future 6.00 [enemy held at 0408; 262 spots with LOS]
+  [Movement] Blue: 0303 S -> 0309 NE, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 8)
+  [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1); firing ['ISERMediumLaser', 'ISERMediumLaser'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 4.17)
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 4 -> miss
+    ISERMediumLaser: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 2 -> miss
+  [Physical] Red twists its torso 1 hexside right to reach Blue.
+  [Physical] Red -> Blue: punch (Right Arm) needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O punch (Right Arm): its own modifier -1), rolled 7 -> miss (4 dmg, front side)
+  [Physical] Blue activates its ISMediumVibroblade: +5 heat (p.196).
+  [Physical] Blue -> Red: ISMediumVibroblade (Right Arm) activated needs 7 (G piloting skill 5 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1 + O ISMediumVibroblade (Right Arm) activated: its own modifier -2), rolled 7 -> HIT (10 dmg, rear side)
+    ISMediumVibroblade (Right Arm) activated hits Red's Left Torso for 10.
+10 damage (PHYSICAL) incoming to Left Torso (rear_armor).
+  Left Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/PHYSICAL] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (6 -> 0/10 remaining).
+  Center Torso destroyed with no live explosive components - no critical roll.
+  Center Torso DESTROYED!
+    Engine hit (3/3) from Center Torso destruction.
+    Engine hit (4/3) from Center Torso destruction.
+    Engine hit (5/3) from Center Torso destruction.
+    Gyro hit (1/2) from Center Torso destruction.
+    Gyro hit (2/2) from Center Torso destruction.
+    Gyro hit (3/2) from Center Torso destruction.
+    Gyro hit (4/2) from Center Torso destruction.
+    Engine hit (6/3) from Center Torso destruction.
+    Engine hit (7/3) from Center Torso destruction.
+    Engine hit (8/3) from Center Torso destruction.
+  All critical slots in Center Torso marked DESTROYED.
+  4 damage remains, transfers to nowhere (attack finished).
+  [Heat] Blue: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
+  -- end of turn 15: Red @ 0408 NE: HP 112, pilot hits 0, engine 8, gyro 4, heat 17 [DESTROYED (Center Torso Destroyed)]
+  -- end of turn 15: Blue @ 0309 NE: HP 142, pilot hits 0, engine 0, gyro 0, heat 0
+
+>>> Battle over on turn 15: Red destroyed. <<<

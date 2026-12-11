@@ -75,19 +75,25 @@ fn unit_xy(b: &Battle, u: UnitId) -> Option<(i64, i64)> {
 
 /// Smoke IV rounds land on `impact`: heavy smoke in it and the ring (p.190).
 pub fn smoke_iv(b: &mut Battle, impact: (i64, i64), turn: i64) {
-    for label in hex_and_ring(b, impact) {
+    let labels = hex_and_ring(b, impact);
+    let changed = !labels.is_empty();
+    for label in labels {
         let old = b.board.hexes[&label].smoke.clone();
         let until = old.as_ref().map_or(turn + 2, |o| o.until.max(turn + 2));
         b.board.hexes.get_mut(&label).unwrap().smoke = Some(crate::board_parser::Smoke { density: crate::smoke::HEAVY.to_string(), until, thin_at: turn + 1 });
-        b.board_changed();
         b.smoky.insert(label.clone());
         b.log(format!("      Smoke IV: heavy smoke fills {} (thins to light in the End Phase of turn {}, gone in turn {}; p.190).", label, turn + 1, turn + 2));
+    }
+    // the board's caches are cleared once, after the whole ring (code review E12)
+    if changed {
+        b.board_changed();
     }
 }
 
 /// Inferno IV rounds land on `impact`: fire in the hex and its ring, and 10 heat to every unit in them (p.190).
 pub fn inferno_iv(b: &mut Battle, impact: (i64, i64)) {
     let labels = hex_and_ring(b, impact);
+    let mut changed = false;
     for label in &labels {
         if b.fires.insert(label.clone()) {
             b.log(format!("      Inferno IV: {} is on fire (it burns for the rest of the game; p.123).", label));
@@ -95,9 +101,13 @@ pub fn inferno_iv(b: &mut Battle, impact: (i64, i64)) {
         // a hex on fire counts as light smoke (p.124)
         if b.board.hexes[label].smoke.is_none() {
             b.board.hexes.get_mut(label).unwrap().smoke = Some(crate::board_parser::Smoke { density: crate::smoke::LIGHT.to_string(), until: i64::MAX / 2, thin_at: 0 });
-            b.board_changed();
+            changed = true;
             b.smoky.insert(label.clone());
         }
+    }
+    // once, after the whole ring (code review E12)
+    if changed {
+        b.board_changed();
     }
     for u in 0..b.units.len() {
         if b.is_destroyed(u) {
