@@ -178,6 +178,23 @@ const AUTO = `(() => {
   console.log("DANA RETURNED, SEQ " + await pa2.evaluate(() => window.__bm.seq));
   pa = pa2;
   await pa.evaluate(AUTO);
+  // ---- the connection is cut in the middle of the battle: both sides come back by themselves through the same relay room, with nothing typed
+  // (P31; Daniel, 2026-12-11), and the battle then goes on and ends the same on both (the checks below)
+  {
+    const s0 = await pa.evaluate(() => window.__bm.seq);
+    await pa.waitForFunction((n) => window.__bm.seq >= n + 4 || window.__bm.over, s0, { timeout: 120000 });
+    for (const x of [A, B]) await x.p.evaluate(() => { window.__autoSeen = 0; __online.peer.on((m) => { if (m.t === "auto" && m.on) window.__autoSeen++; }); });
+    await A.p.evaluate(() => { __online.peer.pc.close(); });
+    const t0 = Date.now();
+    for (const x of [A, B]) {
+      await x.p.waitForFunction(() => __online.peer.state === "open" && __online.peer.room && __online.peer.room.gen >= 1, null, { timeout: 120000, polling: 500 })
+        .catch(async () => { console.log(x.name + " NOT RECONNECTED " + JSON.stringify(await x.p.evaluate(() => ({ st: __online.peer.state, room: __online.peer.room && { gen: __online.peer.room.gen, role: __online.peer.room.role }, auto: __online.peer.autoActive, log: __online.peer.log.slice(-12) })))); throw new Error("no automatic reconnect"); });
+    }
+    const seen = [await A.p.evaluate(() => window.__autoSeen), await B.p.evaluate(() => window.__autoSeen)];
+    if (!seen[0] || !seen[1]) fail("a side never started an automatic reconnect: " + seen);
+    console.log("AUTO RECONNECT OK in " + Math.round((Date.now() - t0) / 1000) + " s");
+    await pa.evaluate(() => { __bm.__afterCut = __bm.seq; });
+  }
   const dump = async () => { for (const [p, n] of [[pa, "Dana"], [pb, "Sam"]]) console.log(n + " STUCK " + JSON.stringify(await p.evaluate(() => ({ seq: __bm.seq, req: __bm.req && __bm.req.kind, phase: __bm.phaseText, log: __bm.log.length, last: __bm.log.slice(-2), asked: window.__asked.length, state: window.opener && window.opener.__online.peer.state, q: window.opener.__online.peer.gameQ.length, got: window.opener.__online.peer.gotGame, sent: window.opener.__online.peer.outbox.length })))); };
   await Promise.all([pa, pb].map((p) => p.waitForFunction(() => window.__bm.over, null, { timeout: 420000, polling: 500 }))).catch(async (e) => { await dump(); throw e; });
   const ends = [];
@@ -194,6 +211,63 @@ const AUTO = `(() => {
     await x.p.waitForFunction(() => !window.__online.started, null, { timeout: 20000 }).catch(() => fail(x.name + ": the lobby still says in a game"));
   }
   for (const p of [pa, pb]) { const d = await p.evaluate(() => window.__desync || null); if (d) fail("the pages reported being out of step: " + JSON.stringify(d)); }
+  // ---- STARTING FROM A SAVED GAME (P32; Daniel, 2026-12-11): a one-person game against a bot is played a little way and saved; the host loads the file
+  // into the lobby, the guest takes the bot's team over from the saved point, and the battle then ends the same on both machines
+  {
+    const Z = await lab("Zed", false);
+    const setup = await Z.p.evaluate(() => {
+      lab.teams[0].units = []; lab.teams[1].units = [];
+      addUnits(lab.teams[0], ["Atlas AS7-K.mtf", "Griffin GRF-1N.mtf"]); addUnits(lab.teams[1], ["Awesome AWS-8Q.mtf", "Hunchback HBK-4G.mtf"]);
+      lab.teams[0].name = "Rook"; lab.teams[0].bot = "human"; lab.teams[1].name = "Pawn"; lab.teams[1].bot = "gladiator";
+      const s = setup(); s.seed = 4711; s.battles = 1; return s;
+    });
+    await Z.p.evaluate((st) => localStorage.setItem("bm_play_setup", JSON.stringify(st)), setup);
+    await Z.p.goto(base + "/play.html");
+    await Z.p.waitForFunction(() => window.__bm && window.__bm.req, null, { timeout: 90000 });
+    await Z.p.evaluate(AUTO.replace(/if \(r\.unit != null\) \{ query.*\n/, ""));       // one person alone: no look-ups racing the answer (online they go through one line)
+    await Z.p.waitForFunction(() => window.__bm.seq >= 14 || window.__bm.over, null, { timeout: 120000 });
+    // the page's own look-ups (reach, preview) are left out of the list: a look-up the page fires the instant an answer goes can be written down before the
+    // question it belongs to (the page learns of a question a moment after the engine posts it), and a list in that order is not played back. Nothing here needs them.
+    const file = await Z.p.evaluate(() => { const f = saveFile(true); if (f) f.orders.events = f.orders.events.filter((e) => !e.query); return f && JSON.stringify(f); });
+    if (!file) throw new Error("the one-person game gave no save");
+    const path = require("path").join(require("os").tmpdir(), "p32_" + process.pid + ".json");
+    require("fs").writeFileSync(path, file);
+    await Z.ctx.close();
+    console.log("SAVE MADE, " + file.length + " bytes");
+    for (const x of [A, B]) await x.p.evaluate(() => window.closeGameFrame());          // the finished game is still shown over the lobby
+    await A.p.click("#online-btn");
+    await A.p.waitForSelector("#saved-ui:not([hidden])", { timeout: 10000 }).catch(() => fail("the host sees no 'start from a saved game' choice"));
+    await A.p.setInputFiles("#saved-file", path);
+    await B.p.waitForFunction(() => window.__online.save && lab.teams.map((t) => t.name).join() === "Rook,Pawn", null, { timeout: 30000 })
+      .catch(async () => { console.log("SAVE NOT RECEIVED " + JSON.stringify(await B.p.evaluate(() => ({ save: !!__online.save, names: lab.teams.map((t) => t.name), err: document.getElementById("run-error").textContent })))); throw new Error("the saved game did not reach the guest"); });
+    const seats = await Promise.all([A, B].map((x) => x.p.evaluate(() => ({ seat: __online.seat, st: document.getElementById("online-status").textContent, inert: [0, 1].map((i) => document.getElementById("wt-" + i).closest(".win.team").inert) }))));
+    console.log("SAVED SEATS " + JSON.stringify(seats));
+    if (!/you play Rook/.test(seats[0].st) || !/you play Pawn/.test(seats[1].st)) fail("the seats are not Rook for the host and Pawn for the guest: " + seats.map((x) => x.st));
+    if (!seats.every((x) => x.inert.every(Boolean))) fail("a saved game's teams are not locked: " + JSON.stringify(seats.map((x) => x.inert)));
+    await A.p.keyboard.press("Escape");
+    // Ready on both sides, then the game
+    await A.p.click("#ready-btn"); await B.p.click("#ready-btn");
+    const fa = await gameFrame(A), fb = await gameFrame(B);
+    for (const p of [fa, fb]) await p.waitForFunction(() => window.__bm && window.__bm.setup && window.__bm.units && window.__bm.units.length, null, { timeout: 90000 })
+      .catch(async () => { console.log("SAVED START STUCK " + JSON.stringify(await p.evaluate(() => ({ phase: __bm.phaseText, ask: (document.getElementById("ask") || {}).innerText })))); throw new Error("a page never started the saved game"); });
+    console.log("SAVED GAME STARTED, host question " + await fa.evaluate(() => window.__bm.seq));
+    for (const p of [fa, fb]) await p.evaluate(AUTO);
+    await Promise.all([fa, fb].map((p) => p.waitForFunction(() => window.__bm.over, null, { timeout: 420000, polling: 500 }))).catch(async (e) => {
+      for (const [p, n] of [[fa, "Dana"], [fb, "Sam"]]) console.log(n + " SAVED STUCK " + JSON.stringify(await p.evaluate(() => ({ seq: __bm.seq, req: __bm.req && __bm.req.kind, phase: __bm.phaseText, asked: window.__asked.length, desync: window.__desync || null }))));
+      throw e; });
+    const ee = [];
+    for (const p of [fa, fb]) ee.push(await p.evaluate(() => ({ log: __bm.log, units: JSON.stringify(__bm.units), asked: window.__asked, desync: window.__desync || null })));
+    console.log("SAVED GAME ENDED: asked " + ee[0].asked.length + " / " + ee[1].asked.length);
+    if (JSON.stringify(ee[0].log) !== JSON.stringify(ee[1].log) || ee[0].units !== ee[1].units) fail("the two battles of the saved start differ");
+    if (!ee[0].asked.length || !ee[1].asked.length) fail("a player of the saved start was never asked anything: " + ee.map((x) => x.asked.length));
+    if (ee[0].asked.some((x) => !x.endsWith(":Rook"))) fail("the host was asked about the wrong team: " + ee[0].asked.filter((x) => !x.endsWith(":Rook")).slice(0, 3));
+    if (ee[1].asked.some((x) => !x.endsWith(":Pawn"))) fail("the guest was asked about the wrong team: " + ee[1].asked.filter((x) => !x.endsWith(":Pawn")).slice(0, 3));
+    if (ee.some((x) => x.desync)) fail("the saved start went out of step: " + JSON.stringify(ee.map((x) => x.desync)));
+    for (const x of [A, B]) await x.p.waitForFunction(() => !window.__online.started && !window.__online.save, null, { timeout: 20000 }).catch(() => fail(x.name + ": the lobby still holds the saved game"));
+    console.log("SAVED START OK");
+    try { require("fs").unlinkSync(path); } catch (e) { /* gone */ }
+    await A.p.evaluate(() => window.closeGameFrame()); await B.p.evaluate(() => window.closeGameFrame());
+  }
   // Leave puts the lobby bar away (it used to stay up with a Lobby button that no longer closed it)
   await B.p.evaluate(() => window.closeGameFrame());          // the finished game is still shown over the lobby
   await B.p.click("#online-btn");

@@ -41,10 +41,10 @@ const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag)
 const SAVE_KEY = "bm_save";
 try { sessionStorage.setItem("lab-seen", "1"); } catch (e) { /* storage off */ }   // coming back to the Lab from here is not a fresh visit: no automatic resume (lab.js autoResume)
 const phaseKey_ = (k) => (["target", "declaration", "spot", "tag", "device", "homing", "fire_order"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move");
-const SAVE = { events: [], seed: null, setup: null, human: [], marks: [], parent: null, child: null };
+const SAVE = { events: [], seed: null, baseline: 0, setup: null, human: [], marks: [], parent: null, child: null };
 function saveFile(whenOver) {
   if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver)) return null;
-  return { combatlab_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0 } } : {}), marks: SAVE.marks, parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
+  return { combatlab_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0 } } : {}), marks: SAVE.marks, parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
            orders: { order_format: 1, engine: "browser", seed: String(SAVE.seed), human: SAVE.human, events: SAVE.events } };
 }
 function saveNow() {
@@ -124,7 +124,7 @@ let ENGINE_LINE = Promise.resolve();
 // out was refused at random; the look-ups of the game now wait their turn on their own line (answers go as before).
 let QUERY_LINE = Promise.resolve();
 // a LOOK at the game (the REC layer's "history", the map's line-of-sight "los_from") changes nothing: it is not written into the save, not queued, not sent to the other player
-const isLook = (body) => !!(body.query && (body.query.q === "history" || body.query.q === "los_from" || body.query.q === "phys_look"));
+const isLook = (body) => !!(body.query && (body.query.q === "history" || body.query.q === "los_from" || body.query.q === "phys_look" || body.query.q === "takeover"));
 function api(name, body) {
   if (ONL && !REMOTE_APPLY && (name === "play_answer" || (name === "play_query" && !(body.query && body.query.q === "history")))) {
     const run = async () => {

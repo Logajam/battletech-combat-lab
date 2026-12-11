@@ -386,6 +386,44 @@ fn control_changes_hand_a_team_to_a_bot_or_to_the_person() {
     assert!(a["replay"] != b["replay"]);
 }
 
+/// P32 (Daniel, 2026-12-11: starting a multiplayer game from a save): a `branch` with `at_resume` hands a team over at the point where the saved
+/// part ends, whatever step that is. The bot team asks its person from the first decision after the replay; the engine says at which step
+/// (`{"q": "takeover"}`) so the page can write it as an ordinary `after_step`, and the list written that way plays back to the same game.
+#[test]
+fn a_team_can_be_handed_over_at_the_saved_point() {
+    let sc = Arc::new(two_v_two("at_resume"));
+    let team = sc.battle(Box::new(PcgDice::new(1))).units[0].team.clone().unwrap();
+    let whole = play_scripted(&Game::start(sc.clone(), 7, vec![team.clone()], json!({}), None));
+    let steps = whole["replay"]["steps"].as_array().unwrap();
+    let other_team = whole["replay"]["team_order"].as_array().unwrap().iter().map(|t| t.as_str().unwrap().to_string()).find(|t| *t != team).unwrap();
+    let j = steps.iter().position(|s| s["k"] == "fire" && s["turn"].as_i64().unwrap() >= 2).unwrap();
+    let (prefix, _after) = cut_before(&whole, j);
+    let mut saved = whole["orders"].clone();
+    let mut ev = prefix.clone();
+    ev.push(json!({"branch": {"at_resume": true, "control": [{"team": other_team, "by": "human"}]}}));
+    saved["events"] = json!(ev);
+    // drive by hand until the first question, ask where the takeover happened, then finish by the scripted player's rules
+    let g = Game::start(sc.clone(), 7, vec![team.clone()], json!({}), Some(saved.clone()));
+    let at = loop {
+        let p = g.poll(Duration::from_secs(60));
+        if p["state"] == "waiting" { continue; }
+        assert_eq!(p["state"], "pending");
+        break g.query(json!({"q": "takeover"}), Duration::from_secs(60))["takeover_at"].clone();
+    };
+    assert!(at.as_u64().is_some(), "the engine says the step of the takeover: {:?}", at);
+    drop(g);
+    let b = play_scripted(&Game::start(sc.clone(), 7, vec![team.clone()], json!({}), Some(saved)));
+    let asked = b["asked"].as_array().unwrap();
+    assert!(asked.iter().any(|q| q["team"] == json!(other_team)), "the other team now asks its person: {:?}", asked);
+    // the same list with the step written in (what the page does) is the same game
+    let mut ev2 = prefix.clone();
+    ev2.push(json!({"branch": {"after_step": at, "control": [{"team": other_team, "by": "human"}]}}));
+    let mut saved2 = whole["orders"].clone();
+    saved2["events"] = json!(ev2);
+    let c = play_scripted(&Game::start(sc.clone(), 7, vec![team], json!({}), Some(saved2)));
+    assert_eq!(b["replay"], c["replay"], "an at_resume takeover and the same takeover at its step are one game");
+}
+
 /// MEDDLE: one decision of a bot team in one phase is the person's, whoever owns the team; then the team is the bot's again.
 #[test]
 fn a_meddle_asks_once_and_gives_the_team_back() {

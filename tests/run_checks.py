@@ -228,6 +228,9 @@ def main(argv):
     if "pages" in want:
         # crossed wires (2026-12-06): a top-level name declared twice on a page, or INTEGRATION__WIRING.md out of date; takes a second
         light.append(("wiring     tools/web_wiring.py --check", run_test_file, (os.path.join(REPO_ROOT, "tools", "web_wiring.py"), ["--check"])))
+        # the online relay's reconnect rooms (P31): a joined room lives on, the host's token buys a new offer, a stale reply is refused
+        if shutil.which("node"):
+            light.append(("relay      check_relay_reconnect.mjs", run_command, (["node", os.path.join(REPO_ROOT, "tests", "check_relay_reconnect.mjs")], REPO_ROOT)))
     has_cargo = shutil.which("cargo") is not None
     if want & {"engine", "pages"} and not has_cargo:
         print("NOTE: no cargo on this machine - the Rust and website checks were not run")

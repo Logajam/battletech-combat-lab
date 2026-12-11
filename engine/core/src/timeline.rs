@@ -32,10 +32,13 @@ pub struct Branch {
     pub reseed: Option<u64>,
     pub control: Vec<(String, String)>,
     pub meddle: Option<(String, String, Option<String>)>,
+    /// TAKEOVER AT THE SAVED POINT (P32): the branch has no step; its `control` applies the moment the replay of the list ends and a person
+    /// is on the other end (`Control::check_resume`), whatever step that is
+    pub at_resume: bool,
 }
 
 /// The branches of a list and where the battle is among them.
-#[derive(Default, Debug)]
+#[derive(Default)]
 pub struct Control {
     /// replay steps completed so far (`on_mark` counts them)
     pub steps_done: usize,
@@ -45,6 +48,11 @@ pub struct Control {
     team_by: HashMap<String, String>,
     /// (team, phase "move" | "fire" | "phys", unit label) waiting for its one decision
     meddle: Option<(String, String, Option<String>)>,
+    /// P32: teams to hand over when the replay ends, and the link that says when it has
+    resume_control: Vec<(String, String)>,
+    probe: Option<std::sync::Arc<dyn crate::play_session::Link>>,
+    /// the step the takeover happened at (the page writes it into its copy of the list as an ordinary `after_step`)
+    pub took_over_at: Option<usize>,
 }
 
 /// The `branch` events of an order list (in the order they stand), whatever their place in it.
@@ -55,7 +63,7 @@ pub fn branches_of(orders: &Value) -> Vec<Branch> {
         let num = |v: &Value| v.as_u64().or_else(|| v.as_str().and_then(|t| t.parse().ok()));
         let control = br["control"].as_array().into_iter().flatten().filter_map(|c| Some((c["team"].as_str()?.to_string(), c["by"].as_str()?.to_string()))).collect();
         let meddle = br["meddle"].as_object().and_then(|m| Some((m.get("team")?.as_str()?.to_string(), m.get("phase")?.as_str()?.to_string(), m.get("unit").and_then(|u| u.as_str()).map(String::from))));
-        out.push(Branch { after_step: br["after_step"].as_u64().unwrap_or(0) as usize, reseed: num(&br["reseed"]), control, meddle });
+        out.push(Branch { after_step: br["after_step"].as_u64().unwrap_or(0) as usize, reseed: num(&br["reseed"]), control, meddle, at_resume: br["at_resume"].as_bool().unwrap_or(false) });
     }
     out.sort_by_key(|b| b.after_step); // stable: branches at the same step keep their order
     out
@@ -63,7 +71,27 @@ pub fn branches_of(orders: &Value) -> Vec<Branch> {
 
 impl Control {
     pub fn from_orders(orders: Option<&Value>) -> Control {
-        Control { branches: orders.map(branches_of).unwrap_or_default(), ..Control::default() }
+        let (resume, branches): (Vec<Branch>, Vec<Branch>) = orders.map(branches_of).unwrap_or_default().into_iter().partition(|b| b.at_resume);
+        Control { branches, resume_control: resume.into_iter().flat_map(|b| b.control).collect(), ..Control::default() }
+    }
+
+    /// P32: the link to ask whether the saved part of the game has been played back (`Link::live`)
+    pub fn watch_link(&mut self, link: std::sync::Arc<dyn crate::play_session::Link>) {
+        self.probe = Some(link);
+    }
+
+    /// P32 (Daniel, 2026-12-11: starting a multiplayer game from a save): the first time a decision comes after the saved part has been played
+    /// back, the teams the list names are handed over (to a person, or to a bot) and the step is kept. Both machines of an online game reach the
+    /// same point of the same list, so both do it at the same decision.
+    pub fn check_resume(&mut self, b: &mut Battle) {
+        if self.resume_control.is_empty() || !self.probe.as_ref().is_some_and(|l| l.live()) {
+            return;
+        }
+        self.took_over_at = Some(self.steps_done);
+        for (team, by) in std::mem::take(&mut self.resume_control) {
+            self.team_by.insert(team.clone(), by.clone());
+            self.give_team(b, &team, &by);
+        }
     }
 
     pub fn is_empty(&self) -> bool {

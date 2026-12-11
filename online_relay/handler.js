@@ -9,8 +9,18 @@
 //   GET  /room/CODE                 -> {offer}       the guest reads the host's code (404 once it has expired)
 //   POST /room/CODE/answer {answer} -> {ok: true}    the guest leaves its reply
 //   GET  /room/CODE/answer          -> {answer}      the host polls for it (404 until there is one)
+//
+// RECONNECT (P31; Daniel, 2026-12-10: "Go for automatic reconnect"): when a game's link drops, the SAME room is used again so nobody types a thing.
+// The host's first POST also returns a secret `token` its page keeps. To reconnect, the host leaves a NEW offer with that token; the room counts
+// the offers (`gen`), forgets the old reply and lives on for a game's length (GAME_TTL_MS from the last use). The guest polls the room until
+// `gen` is higher than the one it joined, then leaves its reply for that `gen`.
+//   POST /room/CODE/offer  {offer, token}  -> {gen}         the host's new offer for a reconnect (403 with the wrong token)
+//   GET  /room/CODE                        -> {offer, gen}  (gen 0 is the first offer)
+//   POST /room/CODE/answer {answer, gen}   -> {ok: true}    (409 if `gen` is not the room's latest)
+//   GET  /room/CODE/answer                 -> {answer, gen}
 export const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no I, O, 0 or 1
 export const TTL_MS = 15 * 60 * 1000;
+export const GAME_TTL_MS = 3 * 60 * 60 * 1000;   // a room that has been joined lives this long from its last use (a game is longer than a handshake)
 export const MAX_BYTES = 16 * 1024;
 
 export function newCode(rand) {
@@ -22,11 +32,32 @@ export function newCode(rand) {
 // One room's memory: `storage` has async get / put / delete (a Durable Object's storage, or a Map wrapper in tests).
 export class Room {
   constructor(storage, now) { this.s = storage; this.now = now || Date.now; }
-  async _live() { const r = await this.s.get("room"); if (r && this.now() - r.at > TTL_MS) { await this.s.delete("room"); return null; } return r || null; }
-  async create(offer) { if (await this._live()) return false; await this.s.put("room", { offer, answer: null, at: this.now() }); return true; }
-  async offer() { const r = await this._live(); return r ? r.offer : null; }
-  async setAnswer(answer) { const r = await this._live(); if (!r || r.answer !== null) return false; r.answer = answer; await this.s.put("room", r); return true; }
-  async answer() { const r = await this._live(); return r ? r.answer : null; }
+  async _live() {
+    const r = await this.s.get("room");
+    if (r && this.now() - r.at > (r.joined ? GAME_TTL_MS : TTL_MS)) { await this.s.delete("room"); return null; }
+    return r || null;
+  }
+  // `arg` = {offer, token}
+  async create(arg) { if (await this._live()) return false; await this.s.put("room", { offer: arg.offer, token: arg.token, gen: 0, answer: null, answerGen: null, joined: false, at: this.now() }); return true; }
+  async offer() { const r = await this._live(); return r ? { offer: r.offer, gen: r.gen } : null; }
+  // the host's new offer for a reconnect: only with the token the room gave it; the old reply is forgotten
+  async reoffer(arg) {
+    const r = await this._live();
+    if (!r) return null;
+    if (!r.token || arg.token !== r.token) return false;
+    r.offer = arg.offer; r.gen += 1; r.answer = null; r.answerGen = null; r.at = this.now();
+    await this.s.put("room", r);
+    return { gen: r.gen };
+  }
+  // `arg` = {answer, gen}: one reply for each offer
+  async setAnswer(arg) {
+    const r = await this._live();
+    if (!r || r.answer !== null || (arg.gen !== undefined && arg.gen !== r.gen)) return false;
+    r.answer = arg.answer; r.answerGen = r.gen; r.joined = true; r.at = this.now();
+    await this.s.put("room", r);
+    return true;
+  }
+  async answer() { const r = await this._live(); return r && r.answer !== null ? { answer: r.answer, gen: r.answerGen } : null; }
 }
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "cache-control": "no-store" };
@@ -46,19 +77,26 @@ export async function route(request, roomFor, rand) {
     if (!b || typeof b.offer !== "string" || !b.offer) return json({ error: "no offer" }, 400);
     for (let i = 0; i < 30; i++) {
       const code = newCode(rand || Math.random);
-      if (await roomFor(code).create(b.offer)) return json({ code });
+      const token = newCode(rand || Math.random) + newCode(rand || Math.random) + newCode(rand || Math.random);   // the host's secret for reconnecting
+      if (await roomFor(code).create({ offer: b.offer, token })) return json({ code, token });
     }
     return json({ error: "no free room code, try again" }, 503);
   }
-  const m = /^\/room\/([A-Za-z0-9]{4,8})(\/answer)?$/.exec(path);
+  const m = /^\/room\/([A-Za-z0-9]{4,8})(\/answer|\/offer)?$/.exec(path);
   if (!m) return json({ error: "not found" }, 404);
   const code = m[1].toUpperCase(), room = roomFor(code);
-  if (!m[2] && request.method === "GET") { const o = await room.offer(); return o ? json({ offer: o }) : json({ error: "no such room (it may have expired)" }, 404); }
-  if (m[2] && request.method === "POST") {
+  if (!m[2] && request.method === "GET") { const o = await room.offer(); return o ? json(o) : json({ error: "no such room (it may have expired)" }, 404); }
+  if (m[2] === "/offer" && request.method === "POST") {
+    const b = await body();
+    if (!b || typeof b.offer !== "string" || !b.offer || typeof b.token !== "string") return json({ error: "no offer" }, 400);
+    const r = await room.reoffer({ offer: b.offer, token: b.token });
+    return r === null ? json({ error: "no such room (it may have expired)" }, 404) : r === false ? json({ error: "wrong token" }, 403) : json(r);
+  }
+  if (m[2] === "/answer" && request.method === "POST") {
     const b = await body();
     if (!b || typeof b.answer !== "string" || !b.answer) return json({ error: "no answer" }, 400);
-    return (await room.setAnswer(b.answer)) ? json({ ok: true }) : json({ error: "no such room, or it already has a reply" }, 409);
+    return (await room.setAnswer({ answer: b.answer, gen: typeof b.gen === "number" ? b.gen : undefined })) ? json({ ok: true }) : json({ error: "no such room, it already has a reply, or the offer has changed" }, 409);
   }
-  if (m[2] && request.method === "GET") { const a = await room.answer(); return a ? json({ answer: a }) : json({ error: "no reply yet" }, 404); }
+  if (m[2] === "/answer" && request.method === "GET") { const a = await room.answer(); return a ? json(a) : json({ error: "no reply yet" }, 404); }
   return json({ error: "not found" }, 404);
 }

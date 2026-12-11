@@ -126,7 +126,7 @@ impl Link for RecordingLink {
             Incoming::Answer(a) => json!({"answer": a}),
             // the page's look at the replay record so far changes nothing and is not part of the game
             // (and so is "los_from", the map's line-of-sight shade: a look at the board, asked again at every waypoint)
-            Incoming::Query(q) if q["q"] == "history" || q["q"] == "los_from" || q["q"] == "phys_look" => return got,
+            Incoming::Query(q) if q["q"] == "history" || q["q"] == "los_from" || q["q"] == "phys_look" || q["q"] == "takeover" => return got,
             Incoming::Query(q) => json!({"query": q}),
         };
         self.events.lock().unwrap().push(ev);
@@ -424,6 +424,7 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
     // the branches of a resumed list (timeline.rs): who decides from which step, and the new seed; applied by the step counter
     let control = std::rc::Rc::new(std::cell::RefCell::new(crate::timeline::Control::from_orders(resume)));
     control.borrow_mut().apply_due(&mut b);
+    control.borrow_mut().watch_link(link.clone());
     let mut marks = {
         let (history, control, rec) = (history.clone(), control.clone(), rec.clone());
         move |b: &mut Battle, turn: i64, label: &str| {
@@ -436,7 +437,7 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
             control.borrow_mut().on_mark(b, &info);
         }
     };
-    let screen = Screen { link, history: Some(history.clone()), sent_log: 0, first: true, plan: None, fire_plan: None, stand_plan: None, prone_facing: None, drop: None, eject: None, careful: None, boost_failed: Vec::new(), boost_rolled: None };
+    let screen = Screen { link, history: Some(history.clone()), control: Some(control.clone()), sent_log: 0, first: true, plan: None, fire_plan: None, stand_plan: None, prone_facing: None, drop: None, eject: None, careful: None, boost_failed: Vec::new(), boost_rolled: None };
     let mut bots = HumanBots::new(screen, human);
     bots.timeline = control.clone();
     // a person's units are placed by the person when the deployment rules place units before turn 1 (walk-on units enter during movement)
@@ -465,6 +466,15 @@ fn history_tool(h: &Option<std::rc::Rc<std::cell::RefCell<crate::history::Histor
     let h = h.as_ref()?;
     let snap = h.borrow().snapshot(b);
     Some(json!({"history": snap}))
+}
+
+/// P32: {"q": "takeover"} -> {"takeover_at": n}: the replay step at which the teams the list names (a `branch` with `at_resume`) were handed over, or null
+/// if nothing was handed over (yet). The page writes it into its copy of the list as an ordinary `after_step`, so a later save replays exactly.
+fn takeover_tool(c: &Option<std::rc::Rc<std::cell::RefCell<crate::timeline::Control>>>, q: &Value) -> Option<Value> {
+    if q["q"] != "takeover" {
+        return None;
+    }
+    Some(json!({"takeover_at": c.as_ref().and_then(|c| c.borrow().took_over_at)}))
 }
 
 fn name(b: &Battle, u: UnitId) -> String {
@@ -824,6 +834,8 @@ struct Screen {
     link: Arc<dyn Link>,
     /// the replay record being made, for the page's "history" query while the game waits (REC layer)
     history: Option<std::rc::Rc<std::cell::RefCell<crate::history::History>>>,
+    /// the branches of the list, for the page's "takeover" query (P32)
+    control: Option<std::rc::Rc<std::cell::RefCell<crate::timeline::Control>>>,
     sent_log: usize,
     first: bool,
     /// a move the person planned while choosing the unit to move (`move_order`'s "plan"): the unit and the movement answer, used
@@ -1136,7 +1148,7 @@ impl Screen {
                 match self.link.wait() {
                     Incoming::Answer(a) => break a,
                     Incoming::Query(q) => {
-                        let reply = tools(b, &q).or_else(|| common_tools(b, &q)).or_else(|| history_tool(&self.history, b, &q)).unwrap_or_else(|| json!({"error": "unknown query"}));
+                        let reply = tools(b, &q).or_else(|| common_tools(b, &q)).or_else(|| history_tool(&self.history, b, &q)).or_else(|| takeover_tool(&self.control, &q)).unwrap_or_else(|| json!({"error": "unknown query"}));
                         self.link.reply(reply);
                     }
                 }

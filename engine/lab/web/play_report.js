@@ -269,7 +269,9 @@ function onlineBoot() {
   setPhase("Online: waiting for both players to press Ready");
   ask(`<h3>Online game</h3><div class="msg">Waiting for you and <b>${esc(ONL.peerName || "the other player")}</b> to press Ready in the Combat Lab tab. Keep that tab open: it holds the connection.</div>`);
   ONL.peer.on((m) => { if (m.t === "fp") { FP.theirs.set(m.seq, m); fpCompare(m.seq); return; } if (m.t === "state") { drawMenu(); if (!S.over && GAME) setPhase(S.phaseText.replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); } });
-  window.startOnline = async (setup, seed, myTeam, slot, resume) => {
+  // `saved` (P32, Daniel 2026-12-11: "Starting up a multiplayer game from a save"): the saved game FILE this online game starts from. Both machines play its order
+  // list back to where it stopped (the engine does, silently), then the teams its list names (a `branch` with `at_resume`) are handed to the two players
+  window.startOnline = async (setup, seed, myTeam, slot, resume, saved) => {
     S.setup = setup; S.myTeam = myTeam; setPhase(resume ? "Returning to the battle..." : "Starting the battle...");
     let f = null;
     if (resume) {
@@ -279,11 +281,17 @@ function onlineBoot() {
       if (!f || !f.online || !f.orders || String(f.seed) !== String(seed)) { setPhase("could not return"); ask('<h3>Could not return</h3><div class="msg">This browser holds no saved copy of this online game. The game cannot be taken up here.</div>'); return; }
       S.recvApplied = f.online.recv || 0; ONL.peer.rewindTo(S.recvApplied);
     }
-    const r = await api("play_start", resume ? { setup, seed, resume: f.orders } : { setup, seed });
+    const r = await api("play_start", resume ? { setup, seed, resume: f.orders } : saved ? { setup, seed, resume: saved.orders } : { setup, seed });
     if (r.error) { setPhase("could not start"); ask(`<div class="err">${esc(r.error)}</div>`); return; }
     GAME = r.game; COLOURS = r.colours || {};
-    SAVE.setup = setup; SAVE.seed = r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name); SAVE.events = resume ? f.orders.events.slice() : [];
-    if (resume) { SAVE.marks = (f.marks || []).slice(); while (SAVE.events.length && SAVE.events[SAVE.events.length - 1].query) SAVE.events.pop(); if (SAVE.events.length && SAVE.events[SAVE.events.length - 1].post) SAVE.events.pop(); SAVE.marks = SAVE.marks.filter((m) => m.at < SAVE.events.length); S.seqBase = SAVE.events.filter((e) => e.post).length; S.fpSkipFirst = true; }
+    SAVE.setup = setup; SAVE.seed = r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name); SAVE.events = resume ? f.orders.events.slice() : saved ? saved.orders.events.slice() : [];
+    if (resume) { SAVE.marks = (f.marks || []).slice(); while (SAVE.events.length && SAVE.events[SAVE.events.length - 1].query) SAVE.events.pop(); if (SAVE.events.length && SAVE.events[SAVE.events.length - 1].post) SAVE.events.pop(); SAVE.marks = SAVE.marks.filter((m) => m.at < SAVE.events.length); SAVE.baseline = (f.online && f.online.base) || 0; S.seqBase = SAVE.events.filter((e) => e.post).length - SAVE.baseline; S.fpSkipFirst = true; }
+    else if (saved) {
+      // the list as the engine takes it up: the waiting question is asked again. The questions already in it are not counted in the numbers the two machines compare
+      SAVE.marks = (saved.marks || []).slice(); while (SAVE.events.length && SAVE.events[SAVE.events.length - 1].query) SAVE.events.pop(); if (SAVE.events.length && SAVE.events[SAVE.events.length - 1].post) SAVE.events.pop(); SAVE.marks = SAVE.marks.filter((m) => m.at < SAVE.events.length);
+      SAVE.baseline = SAVE.events.filter((e) => e.post).length;
+      S.takeover = SAVE.events.some((e) => e.branch && e.branch.at_resume);   // the first question tells where the teams were handed over (play_questions.js `loop`)
+    }
     loop();
   };
   // an online game is not left by accident: the browser asks before this page closes or goes elsewhere (the lobby tab can bring a closed page back, but the other player waits)
