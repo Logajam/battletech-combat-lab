@@ -159,7 +159,8 @@ pub struct HumanBots<C: Controller> {
 
 impl<C: Controller> HumanBots<C> {
     /// Does the person decide for unit `u` in `phase` ("move", "fire", "phys")? The person's own units, as a branch of the order list changes it.
-    fn is_h(&self, b: &Battle, u: UnitId, phase: &str) -> bool {
+    fn is_h(&self, b: &mut Battle, u: UnitId, phase: &str) -> bool {
+        self.timeline.borrow_mut().check_resume(b);
         self.timeline.borrow().is_human(b, u, phase, self.human.contains(&u))
     }
 

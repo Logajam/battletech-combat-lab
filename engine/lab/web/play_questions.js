@@ -125,7 +125,15 @@ async function loop() {
     if (p.state === "failed") { setPhase("the engine stopped"); ask(`<div class="err">The engine stopped: ${esc(p.error)}</div>`); S.over = true; return; }
     if (p.state === "done") { finish(p.end); return; }
     if (p.seq === S.seq && S.req) { await new Promise((r) => setTimeout(r, 300)); continue; }
-    S.seq = p.seq; take(p.request); return;
+    S.seq = p.seq;
+    // P32: the first question after a saved game was played back says at which step the teams were handed over; the list this page keeps says it as an
+    // ordinary `after_step` from here on (a list that still said "at the end of the replay" would hand them over again at the end of a longer one)
+    if (S.takeover) {
+      S.takeover = false;
+      const t = await api("play_query", { query: { q: "takeover" } });
+      if (t && t.takeover_at != null) SAVE.events = SAVE.events.map((e) => (e.branch && e.branch.at_resume ? { branch: { after_step: t.takeover_at, ...Object.fromEntries(Object.entries(e.branch).filter(([k]) => k !== "at_resume")) } } : e));
+    }
+    take(p.request); return;
   }
 }
 // ARE THE TWO BATTLES THE SAME? Each machine sends a fingerprint of every question it is asked (its kind, unit and every unit's state); the other
@@ -165,14 +173,14 @@ function onlineLogDownload() {
 async function remoteWait(r) {
   const seq = S.seq, who = (unit(r.unit ?? (r.candidates || [])[0]) || {}).team || "the other player";
   // when the link is lost the waiting message says so and carries the Reconnect button (2026-12-05: the Menu's Reconnect was hard to find on a phone)
-  const waitMsg = (lost) => `<div class="msg">Waiting for <b>${esc(who)}</b>...${lost ? `<br><b>The connection to the other player is lost.</b> <button class="sm" data-act="online-reconnect">Reconnect</button>` : ""}</div>`;
-  let lostShown = false;
+  const waitMsg = (lost) => `<div class="msg">Waiting for <b>${esc(who)}</b>...${lost ? `<br><b>The connection to the other player is lost.</b>${ONL.peer.autoActive ? " Reconnecting by itself (up to 5 minutes)..." : ""} <button class="sm" data-act="online-reconnect">Reconnect</button>` : ""}</div>`;
+  let lostShown = false, lostAuto = false;
   ask(waitMsg(false)); setPhase(S.phaseText + ` · waiting for ${who}`);
   // a lost event is asked for again every 4 s (online.js `resync`; it sends only while the channel is open, so it is tried whatever the link's state says)
   const nag = setInterval(() => {
     ONL.peer.resync();
     const lost = ONL.peer.state !== "open";
-    if (lost !== lostShown) { lostShown = lost; ask(waitMsg(lost)); }
+    if (lost !== lostShown || (lost && lostAuto !== ONL.peer.autoActive)) { lostShown = lost; lostAuto = ONL.peer.autoActive; ask(waitMsg(lost)); }
   }, 4000);
   try { await remoteLoop(seq); } finally { clearInterval(nag); }
   if (!S.over) loop();

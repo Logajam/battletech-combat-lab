@@ -301,6 +301,12 @@
     <div class="online-box" id="online-box">
       <div class="online-roster" id="online-roster" aria-live="polite"></div>
       <label for="user-name">Your name <input type="text" id="user-name" maxlength="24" placeholder="e.g. Dana" title="Your name: it becomes your team's name in an online game"></label>
+      <span id="saved-ui" hidden class="saved-ui">
+        <label class="btn small" title="Start the game from a game saved to a file (Menu, Save game to a file): both players continue it from where it stopped">Start from a saved game&hellip;<input type="file" id="saved-file" accept=".json,application/json" hidden></label>
+        <button class="btn small" id="saved-mem" hidden title="Start from the game kept in this browser">From this browser's saved game</button>
+        <label>You play <select id="saved-seat" hidden></select></label>
+        <button class="btn small" id="saved-clear" hidden>Back to the Units tab</button>
+      </span>
       <button class="btn" id="online-leave" hidden>Leave</button><span class="note" id="online-status"></span>
     </div>
     <div class="runs-pop" id="runs-pop" hidden>
