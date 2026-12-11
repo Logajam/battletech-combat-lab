@@ -302,6 +302,8 @@
 
   async function playStart(setup, seedAsked, resume, sim) {
     if (!window.crossOriginIsolated || typeof SharedArrayBuffer === "undefined") {
+      // an app's built-in browser (Messenger and the like, coi.js): the notice with the way to the phone's own browser comes up again
+      if (window.BTINAPP) { window.BTINAPP.notice(); return { error: `Battles can't run inside ${window.BTINAPP.app}'s built-in browser. Open BattleROM in your phone's own browser (Chrome, Safari or your usual one) to play.` }; }
       return { error: "Playing needs a browser that allows this site's service worker (it gives the page the shared memory the battle waits in). Reload the page once; if this stays, try another browser, or use the desktop Lab." };
     }
     const bad = await playCheck(setup, resume);
