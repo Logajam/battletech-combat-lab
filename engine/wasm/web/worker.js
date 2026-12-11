@@ -2,10 +2,13 @@
 // batch (`prepare`) and then battle numbers (`play`); it answers each with the battle's line for the results.
 // A battle that crashes the engine stops the instance (a WebAssembly panic cannot be caught); the worker records the
 // crash with its seed, starts a fresh instance, prepares it again and carries on, as the desktop Lab does with a thread.
+// The same file runs the page's coordinator (engine.js `makeCoord`, code review E10): its "call" asks the module any question
+// by name and answers with {answer}.
 "use strict";
 importScripts("wasmio.js");
 
 let module = null, engine = null, prepared = null;
+let coordDefaults = null;   // the coordinator's defaults.json, sent again to a fresh instance after a panic
 
 async function fresh() {
   engine = await makeEngine(module);
@@ -15,7 +18,11 @@ async function fresh() {
   }
 }
 
-onmessage = async (e) => {
+// one message at a time, in the order they came: a message that arrives while a fresh instance is being started waits for it
+let queue = Promise.resolve();
+onmessage = (e) => { queue = queue.then(() => handle(e)); };
+
+async function handle(e) {
   const { id, cmd } = e.data;
   const reply = (body) => postMessage({ id, ...body });
   try {
@@ -27,6 +34,18 @@ onmessage = async (e) => {
       prepared = { defaults: e.data.defaults, files: e.data.files, setup: e.data.setup };
       engine.call("files", { defaults: prepared.defaults, files: prepared.files });
       reply(engine.call("prepare", { setup: prepared.setup }));
+    } else if (cmd === "call") {
+      // the coordinator: one question by name; a panic loses this instance's runs, and a fresh one is started
+      const { name, request } = e.data;
+      if (name === "files" && request && request.defaults) coordDefaults = request.defaults;
+      try {
+        reply({ answer: engine.call(name, request) });
+      } catch (err) {
+        const msg = engine.panic || String(err);
+        engine = await makeEngine(module);
+        if (coordDefaults) engine.call("files", { defaults: coordDefaults });
+        reply({ answer: { error: "the engine stopped while answering '" + name + "': " + msg } });
+      }
     } else if (cmd === "play") {
       try {
         reply(engine.call("play", { sim: e.data.sim }));
@@ -61,4 +80,4 @@ onmessage = async (e) => {
   } catch (err) {
     reply({ error: String(err && err.message || err) });
   }
-};
+}

@@ -741,21 +741,44 @@ pub struct Planner<'a> {
     pub hex_offset: Option<i64>,
     kinds_cache: HashMap<ItemId, Vec<ShotPlan>>,
     memo: HashMap<(ItemId, i64, i64), Option<(f64, i64, ShotPlan)>>,
+    /// E6 (speed, 2026-12-11): the attacker's live weapons (`get_weapons`), read once for a planner made by `new_shared`. Those
+    /// planners belong to one movement decision's scoring, during which no weapon is hit or switched off; other planners read the
+    /// list afresh every time.
+    keep_weapons: bool,
+    weapons: Option<Vec<ItemId>>,
 }
 
 impl<'a> Planner<'a> {
     pub fn new(attacker: UnitId, target: UnitId, adjust: &'a dyn TnAdjust, ams_share: f64, pod_values: HashMap<ItemId, f64>, hex_offset: Option<i64>) -> Planner<'a> {
-        Planner { attacker, target, adjust: AdjustRef::Borrowed(adjust), ams_share, pod_values, hex_offset, kinds_cache: HashMap::default(), memo: HashMap::default() }
+        Planner { attacker, target, adjust: AdjustRef::Borrowed(adjust), ams_share, pod_values, hex_offset, kinds_cache: HashMap::default(), memo: HashMap::default(), keep_weapons: false, weapons: None }
     }
 
     /// A planner that shares its adjuster (movement scoring keeps one adjuster for many planners).
     pub fn new_shared(attacker: UnitId, target: UnitId, adjust: std::rc::Rc<dyn TnAdjust>, ams_share: f64) -> Planner<'static> {
-        Planner { attacker, target, adjust: AdjustRef::Shared(adjust), ams_share, pod_values: HashMap::default(), hex_offset: None, kinds_cache: HashMap::default(), memo: HashMap::default() }
+        Planner { attacker, target, adjust: AdjustRef::Shared(adjust), ams_share, pod_values: HashMap::default(), hex_offset: None, kinds_cache: HashMap::default(), memo: HashMap::default(), keep_weapons: true, weapons: None }
     }
 
     /// Forget what was priced (a person changed a weapon's mode or ammunition: the next question is priced afresh).
     pub fn forget(&mut self) {
         self.memo.clear();
+        self.weapons = None;
+    }
+
+    /// The attacker's live weapons (`damage_resolution::get_weapons`), kept for a `new_shared` planner (see `weapons`).
+    /// With BTSIM_CHECK_CACHES set, every kept answer is checked against a fresh one.
+    pub fn weapons_of(&mut self, b: &Battle, attacker: UnitId) -> Vec<ItemId> {
+        if !self.keep_weapons || attacker != self.attacker {
+            return crate::damage_resolution::get_weapons(&b.units[attacker]);
+        }
+        if let Some(w) = &self.weapons {
+            if crate::fasthash::check_caches() {
+                assert_eq!(*w, crate::damage_resolution::get_weapons(&b.units[attacker]), "kept weapon list went stale (unit {})", attacker);
+            }
+            return w.clone();
+        }
+        let w = crate::damage_resolution::get_weapons(&b.units[attacker]);
+        self.weapons = Some(w.clone());
+        w
     }
 
     /// The bracket the shot's damage uses: an energy weapon firing from under water fires one bracket longer.

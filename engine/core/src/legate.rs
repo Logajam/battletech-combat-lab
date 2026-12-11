@@ -223,25 +223,29 @@ type Row = (f64, Opt, (f64, f64));
 /// combine: score each of `states` for `me` against several foes: damage taken adds up over the foes, damage dealt is
 /// the best (both with the exposure factors); a state with no line of sight to any foe is left out.
 fn combine(b: &mut Battle, units: &mut [Unit], me: usize, entries: &[(usize, State5)], states: &[Opt], objective: &Objective) -> Vec<Row> {
-    let mut per_foe: Vec<(usize, HashMap<Key5, Option<Candidate>>)> = Vec::new();
+    // E7: read only the four numbers each state needs from the memo, rather than copying the whole memo table per foe.
+    type Cell = (f64, &'static str, f64, &'static str);
+    let keys: Vec<Key5> = states.iter().map(key_of).collect();
+    let mut per_foe: Vec<(usize, Vec<Option<Cell>>)> = Vec::with_capacity(entries.len());
     for (f, st) in entries {
         let fid = units[*f].id;
-        let rows = units[me].rows(b, fid, st, states).clone();
-        per_foe.push((*f, rows));
+        let rows = units[me].rows(b, fid, st, states);
+        let cells = keys.iter().map(|k| rows.get(k).and_then(|c| c.as_ref()).map(|c| (c.dealt, c.side_on_defender, c.received, c.side_on_mover))).collect();
+        per_foe.push((*f, cells));
     }
     let mut out = Vec::new();
-    for o in states {
+    for (i, o) in states.iter().enumerate() {
         let (mut dealt, mut received) = (0.0f64, 0.0f64);
         let mut seen = false;
-        for (f, rows) in &per_foe {
-            let Some(Some(cand)) = rows.get(&key_of(o)) else { continue };
+        for (f, cells) in &per_foe {
+            let Some((c_dealt, side_on_defender, c_received, side_on_mover)) = cells[i] else { continue };
             seen = true;
-            let v = cand.dealt * units[*f].side.exp(cand.side_on_defender);
+            let v = c_dealt * units[*f].side.exp(side_on_defender);
             if v > dealt {
                 dealt = v;
             }
             let share = now_share(b, units[*f].id, units[me].id);
-            received += cand.received * units[me].side.exp(cand.side_on_mover) * share;
+            received += c_received * units[me].side.exp(side_on_mover) * share;
         }
         if seen {
             let psr = units[me].side.psr_for_opt(b, o);

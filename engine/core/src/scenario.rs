@@ -26,6 +26,29 @@ pub struct Scenario {
     pub caspar_teams: Vec<String>,
     /// teams whose every unit is driven by BTTT's bot (bttt.rs; btsim --bttt TEAM[,TEAM])
     pub bttt_teams: Vec<String>,
+    /// E8 (speed, 2026-12-11): config, board and units as last parsed, for `battle` to copy rather than parse again.
+    parsed: Parsed,
+}
+
+/// What `Scenario::battle` parsed, with the JSON it was parsed from. The fields above are public and callers change them
+/// after loading (btsim --set, the lab's deploy zones), so a kept parse is used only while that JSON is still equal to the
+/// scenario's; otherwise it is parsed again. A copied Scenario starts with nothing kept.
+#[derive(Default)]
+struct Parsed(std::sync::Mutex<Option<std::sync::Arc<ParsedParts>>>);
+
+struct ParsedParts {
+    config: Value,
+    board: Value,
+    units: Value,
+    cfg: Config,
+    board_parsed: Board,
+    mechs: Vec<Mech>,
+}
+
+impl Clone for Parsed {
+    fn clone(&self) -> Parsed {
+        Parsed::default()
+    }
 }
 
 fn read(p: &Path) -> Value {
@@ -142,22 +165,18 @@ impl Scenario {
             units.insert(n.clone(), b.units[i].to_json(&name_of));
         }
         config.as_object_mut().unwrap().remove("_ACTIVE_RNG");
-        Ok(Scenario { hydra_teams: Vec::new(), caspar_teams: Vec::new(), bttt_teams: Vec::new(), config, board: board_json, units: Value::Object(units), max_turns: STANDARD_MAX_TURNS })
+        Ok(Scenario { hydra_teams: Vec::new(), caspar_teams: Vec::new(), bttt_teams: Vec::new(), config, board: board_json, units: Value::Object(units), max_turns: STANDARD_MAX_TURNS, parsed: Parsed::default() })
     }
 
     pub fn load(dir: &Path) -> Scenario {
         // THE TURN CAP: STANDARD_MAX_TURNS for every scenario (btsim --max-turns changes it for a run). A meta.json's
         // max_turns is the Python's old 50 (config.MAX_TURNS, written by the export) and is not read.
-        Scenario { hydra_teams: Vec::new(), caspar_teams: Vec::new(), bttt_teams: Vec::new(), config: read(&dir.join("config.json")), board: read(&dir.join("board.json")), units: read(&dir.join("units.json")), max_turns: STANDARD_MAX_TURNS }
+        Scenario { hydra_teams: Vec::new(), caspar_teams: Vec::new(), bttt_teams: Vec::new(), config: read(&dir.join("config.json")), board: read(&dir.join("board.json")), units: read(&dir.join("units.json")), max_turns: STANDARD_MAX_TURNS, parsed: Parsed::default() }
     }
 
     /// Builds the battle (units, board, config) around a dice source.
     pub fn battle(&self, dice: Box<dyn Dice>) -> Battle {
-        let cfg = Config::from_json(&self.config);
-        let board = Board::from_json(&self.board);
-        let names: Vec<String> = self.units.as_object().unwrap().keys().cloned().collect();
-        let idx = |n: &str| names.iter().position(|x| x == n).unwrap();
-        let mut units: Vec<Mech> = names.iter().map(|n| Mech::from_json(&self.units[n], &idx)).collect();
+        let (cfg, board, mut units) = self.parsed_parts();
         for m in units.iter_mut() {
             if m.team.as_ref().is_some_and(|t| self.hydra_teams.contains(t)) {
                 m.bot = "hydra".to_string();
@@ -170,6 +189,34 @@ impl Scenario {
             }
         }
         Battle::new(cfg, board, units, dice)
+    }
+
+    /// Config, board and units parsed from this scenario's JSON (E8): parsed once and copied for each battle while the JSON
+    /// stays the same. With BTSIM_CHECK_CACHES set, every copy is checked against a fresh parse (by their debug print).
+    fn parsed_parts(&self) -> (Config, Board, Vec<Mech>) {
+        let fresh = || {
+            let cfg = Config::from_json(&self.config);
+            let board = Board::from_json(&self.board);
+            let names: Vec<String> = self.units.as_object().unwrap().keys().cloned().collect();
+            let idx = |n: &str| names.iter().position(|x| x == n).unwrap();
+            let units: Vec<Mech> = names.iter().map(|n| Mech::from_json(&self.units[n], &idx)).collect();
+            (cfg, board, units)
+        };
+        let kept = self.parsed.0.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        if let Some(p) = kept {
+            if p.config == self.config && p.board == self.board && p.units == self.units {
+                let got = (p.cfg.clone(), p.board_parsed.clone(), p.mechs.clone());
+                if crate::fasthash::check_caches() {
+                    let f = fresh();
+                    assert_eq!(format!("{:?}", (&got.0, &got.1, &got.2)), format!("{:?}", (&f.0, &f.1, &f.2)), "kept scenario parse differs from a fresh one");
+                }
+                return got;
+            }
+        }
+        let (cfg, board, units) = fresh();
+        let parts = ParsedParts { config: self.config.clone(), board: self.board.clone(), units: self.units.clone(), cfg: cfg.clone(), board_parsed: board.clone(), mechs: units.clone() };
+        *self.parsed.0.lock().unwrap_or_else(|e| e.into_inner()) = Some(std::sync::Arc::new(parts));
+        (cfg, board, units)
     }
 
     /// One battle on `seed`, with a LEDGER SNAPSHOT at the end of every turn and once more when the battle is over

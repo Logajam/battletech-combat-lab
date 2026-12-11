@@ -852,10 +852,8 @@ pub fn mech_shields(mech: &Mech) -> Vec<(String, ItemId, &'static str)> {
             for s in slots {
                 if let Slot::Item(id) = s {
                     // most slots are not shields: say so without building the upper-case name
-                    if let Some((buf, len)) = norm_ascii(&mech.items[*id].name, false) {
-                        if !has_bytes(&buf[..len], b"SHIELD") {
-                            continue;
-                        }
+                    if ascii_has_spaceless(&mech.items[*id].name, b"SHIELD") == Some(false) {
+                        continue;
                     }
                     let n = norm_name(&mech.items[*id].name);
                     if n.contains("SHIELD") && !n.contains("BLUESHIELD") && !seen.contains(id) {
@@ -1156,6 +1154,41 @@ pub fn running_mp_at(mech: &Mech, multiplier: f64) -> i64 {
 }
 
 fn is_aes(name: &str) -> bool {
+    // E6 (speed, 2026-12-11): the same answer without building the upper-case copy for the usual slot name. For a plain-ASCII
+    // name, "ends in AES" is read off its last three letters (spaces and hyphens skipped), and "ACTUATORENHANCEMENT" cannot be
+    // in it unless it is at least 19 letters long and has an H, an M and a U somewhere; only a name passing that check takes the full test below.
+    if name.is_ascii() {
+        let mut tail = [0u8; 3];
+        let mut got = 0;
+        for c in name.bytes().rev() {
+            if c == b' ' || c == b'-' {
+                continue;
+            }
+            tail[got] = c.to_ascii_uppercase();
+            got += 1;
+            if got == 3 {
+                break;
+            }
+        }
+        if got == 3 && tail == *b"SEA" {
+            return true;
+        }
+        if name.len() < b"ACTUATORENHANCEMENT".len() {
+            return false;
+        }
+        let (mut h, mut m, mut u) = (false, false, false);
+        for c in name.bytes() {
+            match c.to_ascii_uppercase() {
+                b'H' => h = true,
+                b'M' => m = true,
+                b'U' => u = true,
+                _ => {}
+            }
+        }
+        if !(h && m && u) {
+            return false;
+        }
+    }
     match norm_ascii(name, true) {
         Some((buf, n)) => {
             let t = &buf[..n];
@@ -1188,6 +1221,48 @@ pub fn norm_ascii(name: &str, hyphens: bool) -> Option<([u8; 96], usize)> {
         n += 1;
     }
     Some((buf, n))
+}
+
+/// `has_bytes(norm_ascii(name, false), needle)` without the buffer (E6 speed, 2026-12-11): whether upper-case `needle` is in
+/// `name` with its spaces dropped and in upper case. None exactly where `norm_ascii` gives None (not plain ASCII, or more than
+/// 96 letters once the spaces are dropped), so a caller falls back the same way.
+pub fn ascii_has_spaceless(name: &str, needle: &[u8]) -> Option<bool> {
+    if !name.is_ascii() {
+        return None;
+    }
+    let bytes = name.as_bytes();
+    let mut kept = 0usize;
+    let mut found = false;
+    // each kept letter that matches the needle's first is tried as a start: plain, and short for slot names
+    for (i, &c) in bytes.iter().enumerate() {
+        if c == b' ' {
+            continue;
+        }
+        kept += 1;
+        if found || c.to_ascii_uppercase() != needle[0] {
+            continue;
+        }
+        let mut k = 1;
+        for &d in &bytes[i + 1..] {
+            if k == needle.len() {
+                break;
+            }
+            if d == b' ' {
+                continue;
+            }
+            if d.to_ascii_uppercase() != needle[k] {
+                break;
+            }
+            k += 1;
+        }
+        if k == needle.len() {
+            found = true;
+        }
+    }
+    if kept > 96 {
+        return None;
+    }
+    Some(found)
 }
 
 pub fn has_bytes(text: &[u8], needle: &[u8]) -> bool {
@@ -1259,4 +1334,59 @@ pub fn compute_mechanical_jump_booster_mp(mech: &Mech) -> i64 {
 
 pub fn display_crits(mech: &Mech, location: &str) -> Vec<String> {
     mech.crits[location].iter().map(|s| slot_name(mech, s).to_string()).collect()
+}
+
+#[cfg(test)]
+mod name_check_tests {
+    use super::*;
+
+    /// The name checks before E6's quick tests (2026-12-11), kept here to hold the quick ones to the same answers.
+    fn is_aes_before(name: &str) -> bool {
+        match norm_ascii(name, true) {
+            Some((buf, n)) => {
+                let t = &buf[..n];
+                t.ends_with(b"AES") || has_bytes(t, b"ACTUATORENHANCEMENT")
+            }
+            None => {
+                let n = name.replace([' ', '-'], "").to_uppercase();
+                n.ends_with("AES") || n.contains("ACTUATORENHANCEMENT")
+            }
+        }
+    }
+
+    fn names() -> Vec<String> {
+        let db = crate::equipment::EquipmentDb::shared();
+        let mut v: Vec<String> = db.entries.keys().cloned().chain(db.alias_map.keys().cloned()).chain(db.alias_map.values().cloned()).collect();
+        for s in [
+            "", "A", "AES", "aes", "A E S", "A-E-S", "ISAES", "Clan AES", "AES ", " a-e s ", "Actuator Enhancement System", "actuator enhancement",
+            "ACTUATOR-ENHANCEMENT", "Actuator  Enhancement", "Shield", "Small Shield", "S H I E L D", "sshield", "SHIELDS", "SHIEL D", "SHIE-LD",
+            "Blue Shield Particle Field Damper", "Medium Shield", "Large Shield", "Shoulder", "Hand Actuator", "Upper Arm Actuator", "Heat Sink",
+            "Medium Laser", "-Empty-", "Lower Arm Actuator", "Éshield", "AÉS", "Hümanum actuator enhancement",
+        ] {
+            v.push(s.to_string());
+        }
+        let long = "X".repeat(95);
+        for tail in ["SHIELD", " SHIELD", "AES", "A ES", "ACTUATOR ENHANCEMENT"] {
+            v.push(format!("{}{}", long, tail));
+            v.push(format!("{}{}", &long[..90], tail));
+        }
+        v
+    }
+
+    #[test]
+    fn quick_aes_check_matches_the_full_one() {
+        for n in names() {
+            assert_eq!(is_aes(&n), is_aes_before(&n), "is_aes({:?})", n);
+        }
+    }
+
+    #[test]
+    fn spaceless_search_matches_the_buffer_one() {
+        for n in names() {
+            for needle in [&b"SHIELD"[..], b"AES", b"S", b"BLUESHIELD"] {
+                let before = norm_ascii(&n, false).map(|(buf, len)| has_bytes(&buf[..len], needle));
+                assert_eq!(ascii_has_spaceless(&n, needle), before, "{:?} in {:?}", std::str::from_utf8(needle), n);
+            }
+        }
+    }
 }
