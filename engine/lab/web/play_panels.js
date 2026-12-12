@@ -198,6 +198,17 @@ function chromeDraw() {
 // THE DEBUG INFO (Daniel, 2026-12-06: "The information is for you so when I send a screen shot you have more details"): window and map-area size in
 // pixels, the orientation, the panel insets, the phase and question, and in 3D the camera (where it looks, its angles and distance, where it stands)
 // with the on-screen scale at the active unit (what sizes dashes and lines). Menu: "Debug info", on by default.
+// frames per second, counted by a requestAnimationFrame loop that runs only while the Debug info is on (the screenshot shows the last second's count)
+let dbgFrames = 0, dbgFps = null, dbgT0 = 0;
+function dbgTick(t) {
+  if (!O.dbg) { dbgFps = null; dbgT0 = 0; dbgLoop = false; return; }
+  dbgFrames++; if (!dbgT0) dbgT0 = t;
+  if (t - dbgT0 >= 1000) { dbgFps = Math.round(dbgFrames * 1000 / (t - dbgT0)); dbgFrames = 0; dbgT0 = t; }
+  requestAnimationFrame(dbgTick);
+}
+let dbgLoop = false;
+// the browser's renderer and WebGL version, read once from a scratch canvas (the unmasked names where the browser allows them)
+const dbgGl = (() => { let t; return () => t || (t = (() => { try { const g = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl"); if (!g) return "no WebGL"; const x = g.getExtension("WEBGL_debug_renderer_info"); return `${g.getParameter(g.VERSION)}  ${x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER)}`; } catch (e) { return "WebGL unreadable"; } })()); })();
 function drawDebug() {
   const d = $("dbg"); if (!d) return; d.hidden = !O.dbg; if (!O.dbg) return;
   const app = $("app"), I = UI.ins, cam = MV.camInfo && MV.camInfo(), u = activeUnit(), f = (x) => (typeof x === "number" ? Math.round(x * 10) / 10 : x);
@@ -205,6 +216,10 @@ function drawDebug() {
     `insets l${I.l} r${I.r} t${I.t} b${I.b}  wings L${UI.wing.L} R${UI.wing.R}  ${MV.is3d() ? "3D" : "flat"}  seq ${S.seq}`,
     `phase ${phaseKey()}  question ${S.req ? S.req.kind : "-"}  active ${u ? u.name + " " + (u.hex || "") : "-"}  scale@active ${u && u.hex ? f(sc(u.hex)) : "-"}`];
   if (cam) L.push(`camera looks at x${f(cam.tx)} z${f(cam.tz)}  yaw ${f(cam.yaw)}  tilt ${f(cam.tilt)}  dist ${f(cam.dist)}  persp ${f(cam.persp)}`, `camera at x${f(cam.x)} y${f(cam.y)} z${f(cam.z)}`);
+  if (!dbgLoop) { dbgLoop = true; requestAnimationFrame(dbgTick); }
+  // effects on the map: the field effects (fire, smoke, mines...) and the fire-shot effects drawn this moment, and the page's drawn nodes
+  const fxN = document.querySelectorAll("#app [class*='fx'], #app [data-fx]").length, nodes = document.getElementById("app").getElementsByTagName("*").length;
+  L.push(`fps ${dbgFps == null ? "-" : dbgFps}  effects ${fxN}  nodes ${nodes}`, `GL ${dbgGl()}`);
   d.textContent = L.join("\n");
 }
 // THE LABEL OVERLAY (Daniel, 2026-12-06: "Overlay the UI with labels (except the Menu) so I can more clearly define what I'm talking about"): a small tag
@@ -376,7 +391,7 @@ const locOf = (w) => LOC2[[].concat(w.loc || [])[0]] || "CT";
 // a weapon's short name, five characters at most (Daniel, 2026-11-26: "a 5 letter cap works for now"): known names, else the initials and the number
 // an item that works as a TAG: a TAG, and a C3 master of either kind (Core p.199: it duplicates TAG; not a Slave, a C3i or the Emergency Master; tag.rs `is_tag_name`)
 const isTagItem = (n) => /TAG\s*$/i.test(n || "") || (/c3/i.test(n || "") && /master/i.test(n || "") && !/emergency|slave|c3i/i.test(n || ""));
-const SHORT = { "machine gun": "MG", "flamer": "Flmr", "gauss rifle": "Gauss", "ppc": "PPC", "er ppc": "ERPPC", "tag": "TAG", "narc": "Narc", "anti-missile system": "AMS", "anti missile system": "AMS", "plasma rifle": "Plsma", "arrow iv": "ArwIV" };
+const SHORT = { "machine gun": "MG", "flamer": "Flmr", "gauss rifle": "Gauss", "ppc": "PPC", "er ppc": "ERPPC", "tag": "TAG", "narc": "Narc", "anti-missile system": "AMS", "anti missile system": "AMS", "plasma rifle": "Plsma", "arrow iv": "ArwIV", "improved narc": "iNarc" };
 // how much bigger than a phone the weapon boxes are drawn (1 to 1.7, by the clear area's short side); a bigger box has room for a longer name
 const wsScale = () => { const r = $("ring"); return Math.max(1, Math.min(1.7, Math.min(r.clientWidth, r.clientHeight) / 430)); };
 const LONGER = { medium: "Med", small: "Sm", large: "Lg", pulse: "Pls", heavy: "Hvy", light: "Lt", machine: "M.", "anti-missile": "AMS", system: "Sys" };
@@ -391,12 +406,15 @@ function weaponLabel(n) {   // the box's text: the short form on a phone, the fu
   return full.slice(0, Math.round(7 + 4 * (ws - 1.25) / 0.45));
 }
 function shortName(n) {
-  const s = plainName(n), k = s.toLowerCase();
+  // spellings of one weapon are one name first ("Light Auto Cannon/5" = "LAC/5", "Machine Gun" = "MG", "i Narc" = "Improved Narc", "Mek" = "Mech")
+  const s = plainName(n).replace(/\bAuto ?Cannon\b/gi, "AC").replace(/\bMachine Gun\b/gi, "MG").replace(/\bMek\b/g, "Mech").replace(/^i ?Narc\b/i, "Improved Narc"), k = s.toLowerCase();
   if (SHORT[k]) return SHORT[k];
   const num = (s.match(/(\d+)(?!.*\d)/) || [""])[0], words = s.replace(/[\/\-]/g, " ").replace(/\d+/g, " ").split(/\s+/).filter(Boolean);
-  if (words.length === 1 && !num) return words[0].slice(0, 5);
-  const ini = words.map((w) => (/^(ER|LB|AC|SRM|LRM|MRM|ATM|MML|UAC|RAC|LAC|HAG|MG|X)$/i.test(w) ? w.toUpperCase() : w[0].toUpperCase())).join("");
-  return (ini + num).slice(0, 5);
+  if (words.length === 1 && !num) return words[0].slice(0, 8);
+  // initials, the known letter groups whole, a long capital word whole (TSEMP), "Micro" as Mc so it never takes Medium's M (Daniel, 2026-12-12: the 5-letter cap
+  // cost the numbers off "Streak LRM 15" and made "Medium Pulse Laser" and "Micro Pulse Laser" the same box; eight characters now, clashes gone)
+  const ini = words.map((w) => (/^micro$/i.test(w) ? "Mc" : /^(ER|LB|AC|SRM|LRM|MRM|ATM|MML|UAC|RAC|LAC|HAG|MG|X)$/i.test(w) || /^[A-Z]{3,}$/.test(w) ? w.toUpperCase() : w[0].toUpperCase())).join("");
+  return (ini + num).slice(0, 8);
 }
 // the weapon rows shown: the declaration's (the target in view); each weapon keeps ITS target (split fire)
 function weaponState(w) {
@@ -938,15 +956,20 @@ function pageHtml(tab, ctx) {
       ${acts.length ? `<h4>Special actions</h4><div class="acts">${acts.join("")}</div>` : ""}`;
   }
   if (tab === "To-hit") {
+    // the base number of one of the person's own units (a long press on the to-hit box on its placard): the engine's items, from the active unit
+    const fr = UI.tnFriend != null && S.fire && S.fire.friends && S.fire.friends.get(UI.tnFriend);
+    if (fr) return `<h4>${esc((unit(fr.id) || {}).name || "")} &middot; range ${fr.distance} &middot; base number</h4>${tnPartsTable(fr.parts, fr.base_tn)}`;
     const D = S.decl, w = D && D.rows.find((x) => x.id === (UI.focusW ?? D.focus));
     if (S.req && S.req.kind === "physical") return physTnHtml();
+    // no weapon in focus (a long press on a target's to-hit box): the BASE number, before any weapon's range band or own change, from the engine's breakdown
+    if (D && !w && D.req && D.req.breakdown && D.req.base_tn != null) return tnTableHtml(D.req, { name: "Base number (before range)", parts: null, adj: 0, tn: D.req.base_tn });
     if (!D || !w) return '<p class="msg">No weapon is being aimed now.</p>';
     return tnTableHtml(D.req, w);
   }
   if (tab === "Attack") {
     const sel = UI.atkSel;
     if (sel && sel.kind === "past") { const x = (S.atkList || [])[sel.i]; if (x) return `<h4>${esc(x.a)} &rarr; ${esc(x.t)}</h4><p class="msg">turn ${x.turn}, ${x.hits} of ${x.shots} hit</p><div class="cardrep">${reportHtml(x.lines)}</div>`; }
-    if (sel && sel.kind === "mine") { const x = UI.mine[sel.i]; if (x) return `<h4>${esc(x.a)} &rarr; ${esc(x.t)} (committed)</h4><table><tr><th>Weapon</th><th>TN</th></tr>${x.w.map((y) => `<tr><td>${esc(y.n)}</td><td class="n">${tnText(y.tn)}</td></tr>`).join("")}</table>`; }
+    if (sel && sel.kind === "mine") { const x = UI.mine[sel.i]; if (x) return `<h4>${esc(x.a)} &rarr; ${esc(x.t)} (committed)</h4><table><tr><th>Weapon</th><th>TN</th></tr>${x.w.map((y) => `<tr><td>${esc(y.n)}</td><td class="n">${tnText(y.tn)}</td></tr>`).join("")}</table>${x.w.filter((y) => y.parts).map((y) => `<h4>${esc(y.n)}</h4>${tnPartsTable(y.parts, y.tn)}`).join("")}`; }
     if (S.fire && S.decl) { const T = fireTotals(), F = S.fire;
       if (!T.n) return '<p class="msg">No weapon is on yet.</p>';
       return [...T.per].map(([t, v]) => { const req = (F.pvt.get(t) || {}).req || { weapons: [] }; return `<h4>${esc((unit(t) || {}).name || t)} &middot; range ${req.distance ?? "?"}${t === primaryOf() ? " &middot; primary" : " &middot; secondary (+1)"}</h4><table><tr><th>Weapon</th><th>TN</th><th>Heat</th></tr>${[...F.assign].filter(([, x]) => x === t).map(([wid]) => { const w = req.weapons.find((x) => x.id === wid) || {}; return `<tr><td>${esc(w.name || wid)}</td><td class="n">${tnText(w.tn)}</td><td class="n">${w.heat ?? ""}</td></tr>`; }).join("")}</table><p class="note">about ${v.ev.toFixed(1)} damage</p>`; }).join("");

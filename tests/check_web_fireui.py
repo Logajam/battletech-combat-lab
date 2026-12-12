@@ -114,7 +114,7 @@ async function until(page, kind, answers) {
     const calm = await page.evaluate(() => ({ n: S.decl.sel.size, h: heatIfFired(), risk: fireHeatRisk() }));
     ok(calm.n > 0 && calm.h < 14 && calm.risk === null, 'a plan that ends the turn below the first roll asks nothing: ' + JSON.stringify(calm));
     // the same plan with the unit carrying heat in: heat 20 at the end of the turn (shutdown 6+, ammunition 4+)
-    const hot = await page.evaluate(() => { S.decl.req.heat += 20 - heatIfFired(); return { h: heatIfFired(), risk: fireHeatRisk() }; });
+    const hot = await page.evaluate(() => { S.decl.req.heat = 1000; S.decl.req.heat -= heatIfFired() - 20; return { h: heatIfFired(), risk: fireHeatRisk() }; });
     ok(hot.h === 20 && hot.risk && JSON.stringify(hot.risk.z) === JSON.stringify(['shutdown: avoid on 6+', 'ammunition explosion: avoid on 4+']), 'heat 20 calls for the shutdown and ammunition rolls: ' + JSON.stringify(hot));
     await page.locator('[data-act="commit"]').click(); await page.waitForTimeout(400);
     const box = await page.evaluate(() => { const b = document.querySelector('[data-act="heat-cfm"][data-v="1"]'), c = b && b.closest('.cfm'); return { up: !!b, text: c ? c.textContent : '', sent: window.__sent }; });

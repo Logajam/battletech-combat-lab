@@ -846,7 +846,7 @@ HANDLERS.target = async (r) => {
   redraw();
   await refreshPreview(true);
 };
-function ingest(pv) { const F = S.fire; F.pvt = new Map((pv.targets || []).map((t) => [t.id, t])); F.arcs = pv.arcs || F.arcs; }
+function ingest(pv) { const F = S.fire; F.pvt = new Map((pv.targets || []).map((t) => [t.id, t])); F.friends = new Map((pv.friends || []).map((f) => [f.id, f])); F.arcs = pv.arcs || F.arcs; }
 async function refreshPreview(first) {
   const F = S.fire, seq = S.seq, p = primaryOf();
   const pv = await query({ q: "preview", unit: F.unit, hexes: F.hexes, ...(p != null ? { primary: p } : {}), ...(S.aim ? { aimed: { [F.tcur]: S.aim.loc } } : {}) });
@@ -918,7 +918,7 @@ function fireGo() {
   const p = primaryOf(), order = [p, ...F.order.filter((t) => t !== p)];
   const entries = order.map((t, i) => ({ twist: i === 0 ? UI.twist : null, flip: i === 0 && UI.flip, t, ids: [...F.assign].filter(([, x]) => x === t).map(([w]) => w), charge: D ? [...D.charge] : [], aim: D ? { ...D.aim } : {}, aimed: S.aim && t === F.tcur ? S.aim.loc : null }));
   // the committed attacks stay on the field (Section 14, K2): one per target (I8)
-  const me = unit(F.unit); for (const e of entries) { const req = (F.pvt.get(e.t) || {}).req || { weapons: [] }; UI.mine.push({ a: me ? me.name : "", aid: F.unit, t: (tgtOf(e.t) || {}).name || "", tid: e.t, w: e.ids.map((id) => { const w = req.weapons.find((x) => x.id === id) || {}; return { n: w.name || id, tn: w.tn }; }) }); }
+  const me = unit(F.unit); for (const e of entries) { const req = (F.pvt.get(e.t) || {}).req || { weapons: [] }; UI.mine.push({ a: me ? me.name : "", aid: F.unit, t: (tgtOf(e.t) || {}).name || "", tid: e.t, w: e.ids.map((id) => { const w = req.weapons.find((x) => x.id === id) || {}; return { n: w.name || id, tn: w.tn, parts: w.parts }; }) }); }
   const ps = planStance(entries);
   if (ps) { entries[0].twist = ps.flip ? null : ps.twist; entries[0].flip = !!ps.flip; toast(`${stanceText(ps)} for this turn's fire, so the most of the planned weapons can bear`); }
   S.script = { unit: F.unit, entries, i: 0, at: S.seq };
@@ -1065,6 +1065,10 @@ const plannedFlip = (u) => !!(plannedStance(u) || {}).flip;
 function drawTnPill(layer, u, x, y, k, cardH) {
   const F = S.fire, D = S.decl, w = D && D.rows.find((q) => q.id === D.focus), e = F.pvt.get(u.id), req = e && e.req, cur = u.id === F.tcur, me = activeUnit();
   let tn = null, live = false;
+  // one of the person's own units (Daniel, 2026-12-12): the same two boxes, the base number a shot at it would need and the range from the active unit;
+  // never dim, and a tap only opens the math (a friend is not a target)
+  const fr = !req && F.friends && F.friends.get(u.id);
+  if (fr) { tn = fr.base_tn; live = true; }
   // the BASE number, before any weapon's range band or own modifier (Daniel, 2026-11-28: with a short-range weapon in focus the box looked as if
   // no shot was possible); it dims only when no weapon at all can reach that enemy
   if (req) { tn = req.base_tn; live = req.weapons.some((q) => q.in_range && q.tn != null); }
@@ -1074,7 +1078,7 @@ function drawTnPill(layer, u, x, y, k, cardH) {
   const g = el("g", { style: "cursor:pointer", "data-tn-pill": u.id, opacity: dim }, layer);
   el("rect", { x, y, width: bw, height: bh, rx: 3 * k, fill: "#f4f7fa", stroke: cur ? "#ffb000" : "#0c0f13", "stroke-width": (cur ? 2 : 1.2) * k, "stroke-dasharray": live ? "" : `${3 * k} ${2 * k}` }, g);
   const tx = el("text", { x: x + bw / 2, y: y + bh / 2 + 4 * k, "text-anchor": "middle", "font-size": 12 * k, "font-weight": 800, fill: tn == null ? "#667" : "#0c0f13", "pointer-events": "none" }, g); tx.textContent = tn == null ? "-" : tn + "+";
-  g.addEventListener("click", (ev) => { ev.stopPropagation(); if (u.id !== F.tcur) setTcur(u.id); else openInsp("To-hit", null, null, "a to-hit number"); });
+  g.addEventListener("click", (ev) => { ev.stopPropagation(); if (fr) { UI.tnFriend = u.id; openInsp("To-hit", null, null, "a to-hit number"); return; } UI.tnFriend = null; if (u.id !== F.tcur) setTcur(u.id); else openInsp("To-hit", null, null, "a to-hit number"); });
   if (me && me.hex && u.hex) {
     const d = dist(me.hex, u.hex), ry = y + bh + gap, rb = el("g", { opacity: dim, "pointer-events": "none" }, layer);
     el("rect", { x, y: ry, width: bw, height: bh, rx: 3 * k, fill: "#cfe4f7", stroke: "#0c0f13", "stroke-width": 1.2 * k }, rb);

@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BattleROM</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#12161b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root,[data-theme="slhisd"]{--bg:#12161b;--panel:#1a1f26;--face:#252c35;--hi:#39434f;--sh:#0c0f13;--bd:#6d7a88;--tx:#e6ebf0;--title:#3f5f80;--titletx:#dfe8f1;--ok:#6fbf86;--warn:#dba94a;--err:#e07468;--muted:#a3b2c1;--field:#1d242c;--dis:#8795a5;--link:#8fb2d4;--map:#0f1318;--go:#2f6a49;--rad:2px}
 [data-theme="slhis"]{--bg:#e8ebee;--panel:#f3f5f7;--face:#dfe3e8;--hi:#ffffff;--sh:#9aa3ab;--bd:#6b757f;--tx:#1d252d;--title:#516c88;--titletx:#fff;--ok:#2f7d4b;--warn:#8a5a00;--err:#a63b32;--muted:#4a545e;--field:#ffffff;--dis:#6b757f;--link:#2f5a85;--map:#cfd5db;--go:#2f7d4b;--rad:2px}
@@ -191,7 +197,7 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 #app .commit .fill{border-radius:14px}
 .mpw .big{white-space:nowrap}.mpw .hint.on{display:block;color:#ffd0c8;grid-column:1/span 2}
 /* weapon names smaller; the boxes hold their own over a placard */
-.wb{font-size:10px;gap:4px;padding:2px 3px 2px 6px;background-color:rgba(10,14,18,.7);backdrop-filter:blur(2px);z-index:3}
+.wb{font-size:11px;gap:4px;padding:2px 3px 2px 6px;background-color:rgba(10,14,18,.7);backdrop-filter:blur(2px);z-index:3}
 .wb .tn{font-size:11px;padding:2px 4px}
 /* scale with the screen: --ws is set on #ring by placeOverlay (1 on a phone, up to 1.7 on a desktop window) */
 #ring .wb{font-size:calc(10px*var(--ws,1));gap:calc(4px*var(--ws,1));padding:calc(2px*var(--ws,1)) calc(3px*var(--ws,1)) calc(2px*var(--ws,1)) calc(6px*var(--ws,1))}

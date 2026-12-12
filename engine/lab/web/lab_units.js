@@ -376,7 +376,10 @@ function weaponLabel(id) {
   return clan ? `${s} (Clan)` : s;
 }
 // a name as it is compared: capitals, spaces and hyphens do not matter, so "C 3", "c3" and "C3" all find the C3 items
-const nameKey = (s) => String(s ?? "").toLowerCase().replace(/[\s\-_]+/g, "");
+// spellings of one weapon are one key ("Light Auto Cannon/5" = "LAC/5", "Machine Gun Array" = "MGA", "i Narc" = "Improved Narc"; soon plan Batch 1 item 4), so the
+// unit filter and the weapon list find one entry for each
+const NAME_ALIAS = [[/autocannon/g, "ac"], [/machinegun/g, "mg"], [/antimissilesystem/g, "ams"], [/^inarc/, "improvednarc"], [/^mek/, "mech"], [/^lightmgarray$/, "lmga"], [/^heavymgarray$/, "hmga"], [/^mgarray$/, "mga"], [/silverbulletgaussrifle/, "sbgr"], [/^lightac/, "lac"], [/^hypervelocityac/, "hvac"]];
+const nameKey = (s) => NAME_ALIAS.reduce((k, [re, to]) => k.replace(re, to), String(s ?? "").toLowerCase().replace(/[\s\-_]+/g, ""));
 // does the advanced search ask for anything a linked unit's file must be read for
 const advNeedsFacts = () => Object.keys(adv.ranges).some((k) => k !== "tons" && k !== "bv") || ["tech", "book", "armor_type", "structure"].some((k) => adv[k]) ||
   Object.values(adv.sets).some((l) => l.length) || adv.weapons.some((w) => w.name.trim());
