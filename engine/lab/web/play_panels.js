@@ -95,7 +95,7 @@ function ctxBtnHtml() {
   // THE SPOT TOGGLE (Daniel, 2026-12-03): the unit firing now spots the target in view; again to stop. Only when a friend could use it
   if (S.req && S.req.kind === "target" && S.fire && (spotting(S.fire.unit, S.fire.tcur) || spotCount(S.fire.tcur))) {
     const on = spotting(S.fire.unit, S.fire.tcur);
-    return `<button class="more ctx${on ? " on" : ""}" data-act="spot" title="${on ? "Stop spotting this target" : "Spot this target for a friend's indirect fire"}">Spot</button>`; // on = yellow (the label stays short: the bar is phone-wide)
+    return `<button class="more ctx${on ? " on" : ""}" data-act="spot" title="${on ? "Stop spotting this target" : "Spot this target"}">Spot</button>`; // on = yellow (the label stays short: the bar is phone-wide)
   }
   return `<button class="more ctx idle" disabled aria-hidden="true" tabindex="-1"></button>`;   // idle: the slot stays, so the heat widget never grows into it
 }
@@ -231,7 +231,7 @@ function drawSelCard() {
   const f = fracs(u), mine = u.team === S.myTeam, col = teamColour(u), open = UI.selOpen != null ? UI.selOpen : UI.wide;
   // the unit's state flags, the twist and flipped arms included (Daniel, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)")
   const pl = plannedStance(u);   // a twist or flip picked for the shot being planned shows at once (Daniel, 2026-12-12)
-  const st = [u.destroyed ? "destroyed" : "", u.shutdown ? "shut down" : "", u.prone ? "prone" : "", (pl && !pl.flip ? pl.twist : u.twist) ? `torso twisted ${(pl && !pl.flip ? pl.twist : u.twist) > 0 ? "right" : "left"}` : "", u.flip || (pl && pl.flip) ? "arms flipped" : "", u.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready";
+  const st = [u.destroyed ? "destroyed" : "", u.shutdown ? "shut down" : "", u.prone ? "prone" : "", (pl && !pl.flip ? pl.twist : u.twist) ? `torso twisted ${(pl && !pl.flip ? pl.twist : u.twist) > 0 ? "right" : "left"}` : "", u.flip || (pl && pl.flip) ? "arms flipped" : "", ...podsOf(u).map(([kind, on]) => `${POD_FLAG[kind][0].toLowerCase().replace(" pod", "")} pod${on ? "" : " (works next phase)"}`), u.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready";
   // the same LEFT / RIGHT bars as the placards (play_map.js `sideFrac`): armour and structure split at the middle, each side wearing in from its
   // outer edge (Daniel, 2026-12-06: "do the Armor and structure bars inside it use the double sided HP bars the placards do?" They did not)
   const half = (v, cl) => `<div class="bar2"><i class="l"><b style="width:${Math.round(v.l * 100)}%;background:${cl(v.l)}"></b></i><i class="r"><b style="width:${Math.round(v.r * 100)}%;background:${cl(v.r)}"></b></i></div>`;
@@ -404,12 +404,13 @@ function weaponState(w) {
   if (t != null && t !== cur) return "else";
   if (t === cur && t != null) return "on";
   if (!w.in_range || w.jammed || w.tn == null) return "out";
+  if (D && D.charge.has(w.name)) return "out";   // set to charge by hand this turn: greyed (Daniel, 2026-12-12); auto-charge does not grey it
   if (UI.twist != null && D && D.req.twists) { const tw = D.req.twists.find((x) => x.twist === UI.twist && !x.flip); if (tw && tw.out.includes(w.id)) return "out"; }   // it cannot bear with the torso twisted that way
   if (UI.flip && D && D.req.twists) { const tw = D.req.twists.find((x) => x.flip); if (tw && tw.out.includes(w.id)) return "out"; }   // nor with the arms flipped (Core p.62)
   return "rdy";
 }
 // what a hit does to a hex (hex_attack.rs): shown on a weapon's box when the target is a hex
-const HEX_EFFECT = { none: "no effect (the ground does not care)", fire: "heat toward a fire (4 in a phase lights woods, p.123)", minefield: "lays a minefield", "area effect": "area-effect damage", smoke: "smoke", inferno: "inferno fire", homing: "homes on a TAG-designated target within 8 hexes of the hex when it arrives; fails if there is none" };
+const HEX_EFFECT = { "nemesis pod": "Nemesis pod", none: "nothing", fire: "fire", minefield: "minefield", "area effect": "area effect", smoke: "smoke", inferno: "inferno", homing: "homing round" };
 // the round the weapon will draw from, when it is not standard (a small tag on its box in the fire phase)
 const binTag = (w) => { const sel = (w.bins || []).find((b) => b.selected) || (w.bins || [])[0]; return sel && sel.munition && sel.munition !== "standard" ? munName(sel.munition) : ""; };
 function attackBoxes() {
@@ -420,21 +421,21 @@ function attackBoxes() {
     const c = tagCand(), f = tagFree(), tn = f ? f.tn : tagTn(c), list = S.wlist[S.req.unit] || [], isTag = (w) => isTagItem(w.name);
     return list.map((w) => {
       const live = isTag(w), st = !live ? "out" : (c || f) && tn != null ? "on" : "rdy";
-      return `<div class="wb ${st}" data-act="${live ? "tagwb" : "none"}" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${live ? (f ? " &middot; hex " + esc(f.hex) : c ? " &middot; " + esc(c.name) + (S.tag.aim === "hex" ? "'s hex" : "") : " &middot; tap a target") : " &middot; not used in the TAG step"}">${esc(weaponLabel(w.name))}<span class="tn">${live ? tnText(tn) : "—"}</span></div>`;
+      return `<div class="wb ${st}" data-act="${live ? "tagwb" : "none"}" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${live ? (f ? " &middot; hex " + esc(f.hex) : c ? " &middot; " + esc(c.name) + (S.tag.aim === "hex" ? "'s hex" : "") : " &middot; tap a target") : ""}">${esc(weaponLabel(w.name))}<span class="tn">${live ? tnText(tn) : "—"}</span></div>`;
     });
   }
   if (k === "fire" && S.req && S.req.kind === "device") return devBoxes();
   if (k === "fire" && S.decl && !(S.fire && S.fire.tcur == null)) return [...S.decl.rows.map((w) => {
     const st = weaponState(w), band = String(w.range || "").toLowerCase(), tint = st === "rdy" || st === "on" ? (band.startsWith("med") ? " med" : band.startsWith("lon") ? " lng" : "") : "";
     const to = st === "else" ? tgtOf(S.fire.assign.get(w.id)) : null;
-    return `<div class="wb ${st}${tint}${S.decl.focus === w.id ? " foc" : ""}" data-act="wb" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${w.rear ? " (rear)" : ""} &middot; ${esc(w.range || (w.why ? w.why : "out of range"))}${w.effect ? " &middot; at the hex: " + esc(HEX_EFFECT[w.effect] || w.effect) : ""}${binTag(w) ? " &middot; " + esc(binTag(w)) + " ammunition" : ""}">${esc(weaponLabel(w.name))}${w.rear ? '<span class="n2">r</span>' : ""}${binTag(w) ? `<span class="am">${esc(binTag(w))}</span>` : ""}${to ? `<span class="to">&rarr; ${esc(short(to))}</span>` : ""}<span class="tn" data-act="tn" data-w="${w.id}">${tnText(w.tn)}</span></div>`;
+    return `<div class="wb ${st}${tint}${S.decl.focus === w.id ? " foc" : ""}" data-act="wb" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}${w.rear ? " (rear)" : ""}${w.range ? " &middot; " + esc(w.range) : ""}${w.effect ? " &middot; at the hex: " + esc(HEX_EFFECT[w.effect] || w.effect) : ""}${binTag(w) ? " &middot; " + esc(binTag(w)) + " ammunition" : ""}">${esc(weaponLabel(w.name))}${w.rear ? '<span class="n2">r</span>' : ""}${binTag(w) ? `<span class="am">${esc(binTag(w))}</span>` : ""}${to ? `<span class="to">&rarr; ${esc(short(to))}</span>` : ""}<span class="tn" data-act="tn" data-w="${w.id}">${tnText(w.tn)}</span></div>`;
   }), ...boobyBox()];
   if (k === "phys") return [...physBoxesFor().map((b) => physBox(b.o, b.loc)), ...boobyBox()];
   if (k === "fire") {
     // NO SHOT AT THE TARGET IN VIEW (Daniel, 2026-12-10): the grid still shows, with every weapon greyed and its number a dash. The layout is how
     // the player sees which unit they are controlling; the dash says there is no shot.
     const id = S.req && S.req.unit != null ? S.req.unit : (activeUnit() || {}).id, list = (id != null && S.wlist[id]) || [];
-    const own = list.filter((w) => !w.device).map((w) => `<div class="wb out" data-act="none" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)} &middot; no shot">${esc(weaponLabel(w.name))}<span class="tn">&mdash;</span></div>`);
+    const own = list.filter((w) => !w.device).map((w) => `<div class="wb out" data-act="none" data-w="${w.id}" data-loc="${locOf(w)}" title="${esc(w.name)}">${esc(weaponLabel(w.name))}<span class="tn">&mdash;</span></div>`);
     return [...own, ...boobyBox()];   // and the booby trap is on the grid too, with its hazard mask
   }
   return [];
@@ -447,7 +448,7 @@ const boobyReq = () => (S.decl && S.decl.req && S.decl.req.booby) || (S.req && S
 const boobyJ = () => (boobyReq() ? { booby: !!S.booby } : {});   // what the answers carry about the trap (the engine keeps it armed or not)
 function boobyBox() {
   const b = boobyReq(); if (!b) return [];
-  return [`<div class="wb ${S.booby ? "on" : "rdy"}" data-act="booby" data-loc="CT" style="${BOOBY_STYLE}" title="${esc(b.name)}: destroys this unit and hurts everything near it"><span style="white-space:normal;line-height:1.05">BOOBY TRAP</span>${S.booby ? "<span class=\"to\">ARMED</span>" : ""}</div>`];
+  return [`<div class="wb ${S.booby ? "on" : "rdy"}" data-act="booby" data-loc="CT" style="${BOOBY_STYLE}" title="${esc(b.name)}"><span style="white-space:normal;line-height:1.05">BOOBY TRAP</span>${S.booby ? "<span class=\"to\">ARMED</span>" : ""}</div>`];
 }
 // THE INSPECTOR AND WING TABS (P38; Daniel, 2026-12-08 / 2026-12-09; built and reviewed as the tabs mockup, then live code, then folded into this
 // file on 2026-12-09, P38d). The tab pages, the wings and the inspector are here; the heat-hazard warnings are in play_questions.js (`tabHazards`,
@@ -616,11 +617,11 @@ function tabCrits(u) {
     const hit = (i) => !!(alive[loc] && alive[loc][i] === false), dead = (u.locs && u.locs[loc] && u.locs[loc][3]);
     // a weapon's run of slots: one hit anywhere in it destroys the item (systems keep their own counts: engine 3, gyro 2...)
     const runHit = (i) => { const n = list[i]; if (TAB_SYS.test(tabName(n)) || TAB_NOCRIT.test(n)) return false; let a = i, b = i; while (a > 0 && list[a - 1] === n) a--; while (b < list.length - 1 && list[b + 1] === n) b++; for (let k = a; k <= b; k++) if (hit(k)) return true; return false; };
-    const li = list.map((n, i) => TAB_EMPTY(n) ? "" : TAB_NOCRIT.test(n) ? `<li class="n" title="cannot take a critical hit (Core p.94)">${esc(tabName(n))}</li>`
+    const li = list.map((n, i) => TAB_EMPTY(n) ? "" : TAB_NOCRIT.test(n) ? `<li class="n">${esc(tabName(n))}</li>`
       : `<li class="${hit(i) || dead ? "x" : runHit(i) ? "d" : ""}">${esc(tabName(n))}${/Ammo/i.test(n) ? " ammo" : ""}</li>`).join("");
     return `<div class="a-${TAB_AREA[loc]}"><b>${TAB_LOCNAME(loc)}${dead ? ' <span class="err">destroyed</span>' : ""}</b><ul>${li}</ul></div>`; };
   return `<div class="p38crit">${Object.keys(TAB_AREA).map(col).join("")}</div>
-    <div class="msg hlp">Red, struck through: hit. Red: part of an item a hit destroyed. Grey: cannot take a critical hit.</div>`;
+    <div class="msg hlp">Red, struck through: hit. Red: part of an item a hit destroyed.</div>`;
 }
 // Status: the critical hits TAKEN, one line each (Daniel, 2026-12-09: "just a list of critical slots that have already been hit, listed individually")
 function tabHits(u) {
@@ -657,7 +658,7 @@ function tabHeat(u) {
   // what the heat does now: only the HIGHEST step of each effect applies (Core p.104: not cumulative)
   const mp = tabAt([[25, 5], [20, 4], [15, 3], [10, 2], [5, 1]], u.heat), th = tabAt([[24, 4], [17, 3], [13, 2], [8, 1]], u.heat), now = [mp ? `−${mp} MP` : "", th ? `+${th} to hit` : ""].filter(Boolean);
   const zEnd = end != null ? tabHazards(u, end) : [];
-  return `<div class="p38heat">${T.map(([n, t]) => `<span class="tk" style="left:${pc(n)}%" title="${n}: ${t}"></span>`).join("")}${[0, 5, 10, 15, 20, 25, 30].map((n) => `<span class="tl" style="left:${pc(n)}%">${n}</span>`).join("")}
+  return `<div class="p38heat">${T.map(([n, t]) => `<span class="tk" style="left:${pc(n)}%"></span>`).join("")}${[0, 5, 10, 15, 20, 25, 30].map((n) => `<span class="tl" style="left:${pc(n)}%">${n}</span>`).join("")}
     ${end != null && end !== u.heat ? `<span class="pl" style="left:${pc(Math.min(u.heat, end))}%;width:${Math.abs(pc(end) - pc(u.heat))}%" title="end of this turn: ${end}"></span>` : ""}<span class="mk" style="left:calc(${pc(u.heat)}% - 1px)"></span></div>
     <div class="msg">Heat <b>${u.heat}</b>${u.sinks != null ? ` &middot; cooling ${u.sinks}` : ""}${end != null ? ` &middot; end of this turn <b>${end}</b>` : ""}${now.length ? ` &middot; now: <b class="err">${now.join(", ")}</b>` : ""}</div>
     ${zEnd.length ? `<div class="p38haz">&#9888; At heat ${end}: ${zEnd.map(esc).join("; ")}</div>` : ""}`;
@@ -668,10 +669,10 @@ function tabFlags(u) {
   if (u.destroyed) f.push(["destroyed", "err"]); if (u.shutdown) f.push(["shut down", "err"]); if (u.prone) f.push(["prone", "warn"]);
   if (u.moved) f.push([`${u.move_mode || "moved"}${u.tmm != null ? " · TMM +" + u.tmm : ""}`, ""]); else f.push(["not moved yet", ""]);
   f.push([`faces ${u.facing}${u.twist ? " · torso twisted" : ""}`, ""]);
-  if (u.flip) f.push(["arms flipped (rear arc)", "warn"]);   // Core p.62: arm weapons fire into the rear arc, no punches, until the End Phase
+  if (u.flip) f.push(["arms flipped", "warn"]);   // Core p.62: arm weapons fire into the rear arc, no punches, until the End Phase
   if (u.heat >= 5) f.push([`heat ${u.heat}`, "warn"]);
   if (u.pilot_hits) f.push([`pilot hit ${u.pilot_hits}×`, "warn"]);
-  return `<div class="p38flags">${f.map(([t, c]) => `<span class="p38flag ${c}">${esc(t)}</span>`).join("")}<span class="p38flag p38new">Carrying: nothing</span></div>`;
+  return `<div class="p38flags">${f.map(([t, c]) => `<span class="p38flag ${c}">${esc(t)}</span>`).join("")}</div>`;
 }
 // ---- the Hex tab's "IN THIS HEX YOU CAN ALSO" (Daniel, 2026-12-09: the Actions tab goes; the actions that need an extra decision are offered
 // where they happen). The audit (INTEGRATION__BACKLOG.md P38 v3): own hex = the unit's own actions (drop prone, eject, stand up, pick up a club,
@@ -686,23 +687,19 @@ function tabAlso(l) {
     if (k === "move" && S.mv) {
       // BACK UP (Daniel, 2026-11-27: "a Back up movement action is missing in the inspector"): it was a button of the old Move page and was lost
       // when the tabs went live; walking points only, and not while standing up or jumping
-      if (!S.mv.entry && S.mv.walk > 0 && !standing() && !jumpOn()) it.push(`<button data-act="opt" data-k="back" class="${S.backOn ? "on" : ""}" title="walking points only">Back up</button>`);
+      if (!S.mv.entry && S.mv.walk > 0 && !standing() && !jumpOn()) it.push(`<button data-act="opt" data-k="back" class="${S.backOn ? "on" : ""}">Back up</button>`);
       if (typeof standing === "function" && standing()) it.push(b(`Stand up (${S.req.tn}+)`, 'data-act="standup"'));
-      else { if (dropOk(null)) it.push(b("Drop prone (+1 MP)", 'data-act="opt" data-k="drop"', "Core p.51")); it.push(b("Eject", 'data-act="opt" data-k="eject"', "TO:AR p.164")); }
+      else { if (dropOk(null)) it.push(b("Drop prone (+1 MP)", 'data-act="opt" data-k="drop"')); it.push(b("Eject", 'data-act="opt" data-k="eject"')); }
     }
     if (k === "fire") {
-      const n = S.critNames[a.id] || {}, has = (loc, re) => (n[loc] || []).some((x) => re.test(x)), f = ((S.board.hexes[l] || {}).f) || {};
-      const arms = has("Left Arm", /^Hand/) && has("Right Arm", /^Hand/) && has("Left Arm", /^Shoulder/) && has("Right Arm", /^Shoulder/), tree = Object.keys(f).some((x) => /wood|jungle|rubble/i.test(x));
-      it.push(off("Pick up a club", !arms ? "needs a hand and a shoulder actuator in both arms (Core p.79)" : !tree ? "only in a woods, jungle or rubble hex, or where a severed limb lies (Core p.79)" : "not offered yet"));
+      // PICK UP A CLUB is not built (backlog P8 (b)): its greyed placeholder button was taken out in the help text pass (2026-12-12)
     }
-    for (const j of (eq(a).jammed || [])) it.push(off(`Unjam ${esc(tabName(j.name))}`, "instead of firing it this turn: the switch is in the Weapons tab's equipment list"));
+    for (const j of (eq(a).jammed || [])) it.push(off(`Unjam ${esc(tabName(j.name))}`, "the switch is in the Weapons tab's equipment list"));
   } else if (foe) {
     const at = (S.mv && S.mv.attacks || []).filter((x) => x.target === foe.id);
-    if (k === "move" && at.some((x) => x.kind === "charge")) it.push(b("Charge", `data-act="ctx" data-do="charge" data-u="${foe.id}"`, "Core p.78"));
-    if (k === "move" && at.some((x) => x.kind === "dfa")) it.push(b("Death from above", `data-act="ctx" data-do="dfa" data-u="${foe.id}"`, "Core p.80"));
-    if (k === "fire" && list.some((w) => isTagItem(w.name))) it.push(off("TAG it", "in the TAG step before the weapon attacks (Core p.198)"));
+    if (k === "move" && at.some((x) => x.kind === "charge")) it.push(b("Charge", `data-act="ctx" data-do="charge" data-u="${foe.id}"`));
+    if (k === "move" && at.some((x) => x.kind === "dfa")) it.push(b("Death from above", `data-act="ctx" data-do="dfa" data-u="${foe.id}"`));
   } else if (k === "fire") {
-    if (list.some((w) => isTagItem(w.name))) it.push(off("TAG this hex", "in the TAG step before the weapon attacks"));
     if (list.some((w) => /Arrow|Thumper|Sniper|Long Tom/i.test(w.name || ""))) it.push(off("Artillery at this hex", "pick the hex as the target in the fire phase"));
   }
   return it.length ? `<h4>In this hex you can also</h4><div class="acts p38also">${it.join("")}</div>` : "";
@@ -766,14 +763,14 @@ function tabWeapons(u) {
     const modes = [];
     if ((w.modes || []).length > 1) modes.push(`<button class="sm" data-act="mode-w" data-w="${w.id}"${dis}>${esc(w.mode || "mode")}</button>`);
     { const g = u.team === S.myTeam && ((eq(u) || {}).activated || []).find((x) => x.kind === "item:" + w.id);   // an ACTIVATED weapon: its own on / off button (Core p.180)
-      if (g) { const now = g.want == null ? g.on : g.want; modes.push(`<button class="sm ${now ? "on" : ""}" data-act="sw-act" data-u="${u.id}" data-k="${g.kind}" data-v="${now ? 0 : 1}" title="Activated (Core p.180): ${g.want != null && g.want !== g.on ? "Changes in the End Phase" : "Changes in the End Phase, or set it before the game"}">${now ? "Active" : "Off"}</button>`); } }
+      if (g) { const now = g.want == null ? g.on : g.want; modes.push(`<button class="sm ${now ? "on" : ""}" data-act="sw-act" data-u="${u.id}" data-k="${g.kind}" data-v="${now ? 0 : 1}">${now ? "Active" : "Off"}${g.want != null && g.want !== g.on ? " (pending)" : ""}</button>`); } }
     if ((w.rates || []).length > 1) modes.push(`<button class="sm" data-act="rate-w" data-w="${w.id}"${dis}>x${w.shots}</button>`);
     if (w.chargeable) {
-      modes.push(`<button class="sm ${live && src.charge.has(w.name) ? "on" : ""}" data-act="charge-w" data-w="${w.id}"${dis} title="Charge it instead of firing it this turn (Core pp.185, 188)">&#9889; charge${w.charged ? " (charged)" : ""}</button>`);
-      modes.push(`<button class="sm ${w.auto_charge ? "on" : ""}" data-act="auto-w" data-w="${w.id}"${dis} title="Auto-charge: charge it on every turn it is not fired and not charged yet">auto</button>`);
+      modes.push(`<button class="sm ${live && src.charge.has(w.name) ? "on" : ""}" data-act="charge-w" data-w="${w.id}"${dis}>&#9889; charge${w.charged ? " (charged)" : ""}</button>`);
+      modes.push(`<button class="sm ${w.auto_charge ? "on" : ""}" data-act="auto-w" data-w="${w.id}"${dis}>auto</button>`);
     }
     // DIAL-A-YIELD (TO:AR p.100; NOT being added now, Daniel 2026-12-09, but its UI is kept): a stepper on a line of its own
-    const yld = tabYieldOn() && TAB_ENERGY.test(w.name) ? `<div class="l3 yld p38new" title="Dial-down (TO:AR p.100): less damage, less heat: 1 heat per point, at least 1.">Yield <button class="sm" disabled>&minus;</button> <b>${w.damage}</b> dmg &middot; ${w.heat} heat <button class="sm" disabled>+</button></div>` : "";
+    const yld = tabYieldOn() && TAB_ENERGY.test(w.name) ? `<div class="l3 yld p38new">Yield <button class="sm" disabled>&minus;</button> <b>${w.damage}</b> dmg &middot; ${w.heat} heat <button class="sm" disabled>+</button></div>` : "";
     // one line for the modes ("Mode 1, mode 2"), or one line each when the weapon has many settings
     const stack = modes.length > 2 || (yld && modes.length);
     const modeHtml = !modes.length ? "" : stack ? modes.map((m) => `<div class="l3">${m}</div>`).join("") : `<div class="l3">${modes.join(" ")}</div>`;
@@ -799,44 +796,42 @@ function tabNova(u, e, first) {
   const nets = {}; for (const x of list) if (x.net) (nets[x.net] = nets[x.net] || []).push(x.name);
   const shown = Object.keys(nets).map((k) => `${esc(nets[k].join(" + "))}`).join("; ") || "no network";
   const wait = e.nova.want !== undefined && e.nova.want !== e.nova.net;
-  return `<div class="p38eqs"><div class="p38eq"><span>Nova network (max 3)</span><span class="why">${shown}${wait ? " &middot; from the End Phase" : ""}</span></div>
+  return `<div class="p38eqs"><div class="p38eq"><span>Nova network (max 3)</span><span class="why">${shown}${wait ? " &middot; pending" : ""}</span></div>
     <div class="p38eq"><select id="novaA" data-u="${u.id}">${opts(u.id)}</select><select id="novaB" data-u="${u.id}">${opts((e.nova.mates[0] || {}).id)}</select>
-    <button class="sm" data-act="nova-link" data-u="${u.id}">Connect</button><button class="sm" data-act="nova-reset" data-u="${u.id}">Reset network</button></div></div>
-    <p class="msg">${first ? "Set before the first move, the network is there from the start. " : ""}A link made now works from next turn; it stays until changed. Only an enemy Nova CEWS jams it.</p>`;
+    <button class="sm" data-act="nova-link" data-u="${u.id}">Connect</button><button class="sm" data-act="nova-reset" data-u="${u.id}">Reset network</button></div></div>`;
 }
 function tabActivated(u) {
   const e = u.team === S.myTeam ? eq(u) : null, mine = !!e;
   const first = !u.moved && (+((/Turn (\d+)/.exec(S.phaseText || "") || [])[1]) || 1) === 1;
   const real = ((e && e.activated) || []).map((g) => { const now = g.want == null ? g.on : g.want, wait = g.want != null && g.want !== g.on;
-    return `<div class="p38eq"><span>${esc(tabName(g.name))}${g.weapon && g.loc ? ` &middot; ${esc(locOf(g))}` : ""}</span><button class="sm ${now ? "on" : ""}" data-act="sw-act" data-u="${u.id}" data-k="${g.kind}" data-v="${now ? 0 : 1}">${now ? "On" : "Off"}</button><span class="why">${wait ? `will switch ${g.want ? "on" : "off"} in the End Phase` : "can be changed in the End Phase"} (Core p.180, ${g.page})</span></div>`; });
+    return `<div class="p38eq"><span>${esc(tabName(g.name))}${g.weapon && g.loc ? ` &middot; ${esc(locOf(g))}` : ""}</span><button class="sm ${now ? "on" : ""}" data-act="sw-act" data-u="${u.id}" data-k="${g.kind}" data-v="${now ? 0 : 1}">${now ? "On" : "Off"}</button><span class="why">${wait ? "pending" : ""}</span></div>`; });
   // Blue Shield (p.207) and each anti-missile system (p.206) have their own switches in the engine; they sit in this list too
-  if (e && e.blue_shield && e.blue_shield.has) real.push(`<div class="p38eq"><span>Blue Shield</span><button class="sm ${e.blue_shield.on ? "on" : ""}" data-act="sw-blue" data-u="${u.id}" data-v="${e.blue_shield.on ? 0 : 1}">${e.blue_shield.on ? "On" : "Off"}</button><span class="why">can be changed in the End Phase (Core p.180, p.207)</span></div>`);
-  for (const a of (e && e.ams) || []) real.push(`<div class="p38eq"><span>${esc(a.name)}</span><button class="sm ${a.off ? "" : "on"}" data-act="sw-ams" data-u="${u.id}" data-id="${a.id}">${a.off ? "Off" : "On"}</button><span class="why">engages the most damaging attacks first (Core p.206)</span></div>`);
+  if (e && e.blue_shield && e.blue_shield.has) real.push(`<div class="p38eq"><span>Blue Shield</span><button class="sm ${e.blue_shield.on ? "on" : ""}" data-act="sw-blue" data-u="${u.id}" data-v="${e.blue_shield.on ? 0 : 1}">${e.blue_shield.on ? "On" : "Off"}</button><span class="why"></span></div>`);
+  for (const a of (e && e.ams) || []) real.push(`<div class="p38eq"><span>${esc(a.name)}</span><button class="sm ${a.off ? "" : "on"}" data-act="sw-ams" data-u="${u.id}" data-id="${a.id}">${a.off ? "Off" : "On"}</button><span class="why"></span></div>`);
   const rows = real.join("");
-  return tabNova(u, e, first) + (rows ? `<div class="p38eqs">${rows}</div>` : "") + (rows && first && mine ? `<p class="msg">Set now to start the battle this way. Later changes wait for the End Phase.</p>` : "");
+  return tabNova(u, e, first) + (rows ? `<div class="p38eqs">${rows}</div>` : "");
 }
 // Status: the physical attacks. In the Physical Attack Phase they are the engine's own list; at other times the base numbers from the book (an
 // engine field to add): punch 1 per 10 tons or part, per arm (Core p.82); kick 1 per 5 tons (p.81); both Piloting - 1 before other modifiers
 function tabPhys(u) {
   const r = S.req;
   if (r && r.kind === "physical" && r.unit === u.id && r.attacks) {
-    const all = [...r.attacks.map((x) => [x.name, tnText(x.tn), x.damage, ""]), ...(r.blocked || []).map((x) => [x.name, "—", "", x.why])];
-    return `<div class="p38w ro"><div class="hd ph"><span>Attack</span><span>TN</span><span>Dmg</span><span></span></div>${all.map(([n, tn, d, why]) => `<div class="w"><div class="l1 ph"><b>${esc(n)}</b><span>${tn}</span><span>${d}</span><span class="why">${esc(why)}</span></div></div>`).join("")}</div>`;
+    // an attack the unit cannot make is greyed, with no reason given (Daniel, 2026-12-12: grey out illegal actions rather than explain them)
+    const all = [...r.attacks.map((x) => [x.name, tnText(x.tn), x.damage, ""]), ...(r.blocked || []).map((x) => [x.name, "—", "", " dry"])];
+    return `<div class="p38w ro"><div class="hd ph"><span>Attack</span><span>TN</span><span>Dmg</span><span></span></div>${all.map(([n, tn, d, c]) => `<div class="w${c}"><div class="l1 ph"><b>${esc(n)}</b><span>${tn}</span><span>${d}</span><span></span></div></div>`).join("")}</div>`;
   }
   // outside the phase: the engine's own list against a made-up standing 'Mech in the hex ahead (query "phys_look", P38b): the unit's own numbers
   // (actuator damage, piloting, heat and the like), nothing that belongs to a real target. Asked again when the unit's state changes.
   const look = tabPhysLook(u);
   if (look && look.attacks) {
     const rows = look.attacks.length ? look.attacks.map((x) => `<div class="w"><div class="l1 ph"><b>${esc(x.name)}</b><span>${x.tn}</span><span>${x.damage}</span><span></span></div></div>`).join("") : '<div class="msg">None possible now.</div>';
-    return `<div class="p38w ro"><div class="hd ph"><span>Attack</span><span>Own TN</span><span>Dmg</span><span></span></div>${rows}</div>
-      <div class="msg">The unit's own numbers: the target's movement, terrain and the arcs are added when it is a real target (Physical Attack Phase).</div>`;
+    return `<div class="p38w ro"><div class="hd ph"><span>Attack</span><span>Own TN</span><span>Dmg</span><span></span></div>${rows}</div>`;
   }
   // an enemy unit, or the answer not here yet: the book's base numbers worked out on the page
   const t = u.tons || 0, pt = (u.piloting ?? 5) - 1;
-  return `<div class="p38w ro p38new" title="The full numbers come in the Physical Attack Phase"><div class="hd ph"><span>Attack</span><span>Base TN</span><span>Dmg</span><span></span></div>
-    <div class="w"><div class="l1 ph"><b>Punch (each arm)</b><span>${pt}</span><span>${Math.ceil(t / 10)}</span><span class="why">Core p.82</span></div></div>
-    <div class="w"><div class="l1 ph"><b>Kick (each leg)</b><span>${pt}</span><span>${Math.floor(t / 5)}</span><span class="why">Core p.81</span></div></div></div>
-    <div class="msg hlp">Base numbers. Damaged actuators and terrain change them.</div>`;
+  return `<div class="p38w ro p38new"><div class="hd ph"><span>Attack</span><span>Base TN</span><span>Dmg</span><span></span></div>
+    <div class="w"><div class="l1 ph"><b>Punch (each arm)</b><span>${pt}</span><span>${Math.ceil(t / 10)}</span><span></span></div></div>
+    <div class="w"><div class="l1 ph"><b>Kick (each leg)</b><span>${pt}</span><span>${Math.floor(t / 5)}</span><span></span></div></div></div>`;
 }
 // the last answer of "phys_look" for a unit, kept with the state it was asked in
 const tabPhysSeen = {};
@@ -1020,11 +1015,11 @@ function physBoxesFor() {
 function physBox(o, loc) {
   const on = S.phys.on.has(o.key), t = physTarget(), away = on && o.target !== t, anyOn = physOn();
   let st = o.blocked ? "blk" : away ? "else" : on ? "on" : anyOn.some((x) => x.kind !== o.kind || o.kind === "kick") ? "gry" : "rdy";
-  return `<div class="wb ${st}" data-act="pb" data-key="${esc(o.key)}" data-loc="${loc}" title="${esc(o.name)}${o.blocked ? ": " + esc(o.why) : ` · ${o.damage} damage`}">${esc(PH_SHORT[o.kind] || shortName(o.name))}${away ? `<span class="to">&rarr; ${esc(short(unit(o.target) || {}))}</span>` : ""}<span class="tn" data-act="ptn" data-key="${esc(o.key)}">${o.blocked ? "×" : tnText(o.tn)}</span></div>`;
+  return `<div class="wb ${st}" data-act="pb" data-key="${esc(o.key)}" data-loc="${loc}" title="${esc(o.name)}${o.blocked ? "" : ` · ${o.damage} damage`}">${esc(PH_SHORT[o.kind] || shortName(o.name))}${away ? `<span class="to">&rarr; ${esc(short(unit(o.target) || {}))}</span>` : ""}<span class="tn" data-act="ptn" data-key="${esc(o.key)}">${o.blocked ? "×" : tnText(o.tn)}</span></div>`;
 }
 function togglePhys(key) {
   physOpts(); const P = S.phys, o = P.list.find((x) => x.key === key); if (!o) return;
-  if (o.blocked) { toast(`${PH_SHORT[o.kind] || o.name}: ${o.why}`); return; }
+  if (o.blocked) return;   // greyed: no reason given (Daniel, 2026-12-12)
   if (P.on.has(key)) { if (o.kind === "push") P.list.filter((x) => x.kind === "push").forEach((x) => P.on.delete(x.key)); else P.on.delete(key); return; }
   // one TYPE a turn (Core p.77): another type clears the rest; a kick is one leg
   for (const k of [...P.on]) { const x = P.list.find((y) => y.key === k); if (!x || x.kind !== o.kind || o.kind === "kick" || o.kind === "push") P.on.delete(k); }
@@ -1039,7 +1034,7 @@ function togglePhys(key) {
 function physSetTarget(id) { physOpts(); if (!S.phys || !physOpts().some((o) => o.target === id)) return false; S.phys.target = id; UI.last = { kind: "unit", id }; const tu = unit(id), me = activeUnit(); if (tu && me && tu.hex && me.hex) look([me.hex, tu.hex], 3); return true; }
 function physTnHtml() {
   const on = physOn(), list = on.length ? on : physOpts().filter((o) => o.target === physTarget());
-  return `<h4>${esc((activeUnit() || {}).name || "")}: physical attacks</h4><table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${list.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${o.blocked ? "—" : tnText(o.tn)}</td><td class="n">${o.blocked ? esc(o.why) : o.damage}</td></tr>`).join("")}</table>${list.filter((o) => o.parts && !o.blocked).map((o) => `<h4>${esc(o.name)} &rarr; ${esc((unit(o.target) || {}).name || "")}</h4>${tnPartsTable(o.parts, o.tn)}`).join("")}`;
+  return `<h4>${esc((activeUnit() || {}).name || "")}: physical attacks</h4><table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${list.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${o.blocked ? "—" : tnText(o.tn)}</td><td class="n">${o.blocked ? "" : o.damage}</td></tr>`).join("")}</table>${list.filter((o) => o.parts && !o.blocked).map((o) => `<h4>${esc(o.name)} &rarr; ${esc((unit(o.target) || {}).name || "")}</h4>${tnPartsTable(o.parts, o.tn)}`).join("")}`;
 }
 function physCommit() {
   const on = physOn(), r = S.req;

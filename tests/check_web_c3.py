@@ -38,6 +38,8 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   const nets = () => page.evaluate(() => JSON.stringify(lab.teams[0].c3nets));
   const links = () => page.evaluate(() => lab.teams[0].units.map((u) => u.c3 || null));
   const msg = () => page.evaluate(() => document.querySelector('.c3msg').textContent);
+  // a slot the held unit cannot fill is greyed (class "no") and a drop there does nothing, with no refusal sentence (Daniel, 2026-12-12)
+  const greyed = (slot) => page.evaluate((s) => document.querySelector(`[data-cs="${s}"]`).classList.contains('no') && document.querySelector('.c3msg').textContent === '', slot);
   const tapPlace = async (u, slot) => { if (await page.evaluate((u) => document.querySelector('.teamcfg-c3')._c3held === u, u)) { await page.click(`[data-cs="${slot}"]`); return; } await page.click(`.c3e-chip[data-cu="${u}"], .c3e-slot [data-cu="${u}"]`); await page.click(`[data-cs="${slot}"]`); };
   const bv = (u) => page.evaluate((u) => unitBv(lab.teams[0].units[u]), u);
   // ---- 1-3: a hand-made C3 network. units: 0-4 Masters, 5-18 Slaves
@@ -54,14 +56,14 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   let L = await links();
   ok(JSON.stringify(L[1]) === '{"parent_ui":0}' && JSON.stringify(L[5]) === '{"parent_ui":1}' && L[0] === null, 'Company 0, lance Master 1 (dragged), Slave 5 under it: ' + JSON.stringify(L.slice(0, 6)));
   await tapPlace(6, 'c3:0:sl:1:0');
-  ok(/Lance Master/.test(await msg()), 'a Slave under an empty lance is refused: ' + await msg());
+  ok(await greyed('c3:0:sl:1:0') && (await links())[6] === null, 'a Slave under an empty lance is refused (greyed slot): ' + await msg());
   await tapPlace(2, 'c3:0:sl:0:1');
-  ok(/Slaves/.test(await msg()) && (await links())[2] === null, 'a Master into a lance that holds Slaves is refused: ' + await msg());
+  ok(await greyed('c3:0:sl:0:1') && (await links())[2] === null, 'a Master into a lance that holds Slaves is refused (greyed slot): ' + await msg());
   await tapPlace(2, 'c3:0:la:1'); await tapPlace(3, 'c3:0:sl:1:0'); await tapPlace(4, 'c3:0:sl:1:1');
   L = await links();
   ok(JSON.stringify(L[3]) === '{"parent_ui":2}' && JSON.stringify(L[4]) === '{"parent_ui":2}' && JSON.stringify(L[2]) === '{"parent_ui":0}', 'an all-Master lance under the Company Master is accepted: ' + JSON.stringify(L.slice(2, 5)));
   await tapPlace(7, 'c3:0:sl:1:2');
-  ok(/Masters/.test(await msg()) && (await links())[7] === null, 'a Slave into a lance of Masters is refused: ' + await msg());
+  ok(await greyed('c3:0:sl:1:2') && (await links())[7] === null, 'a Slave into a lance of Masters is refused (greyed slot): ' + await msg());
   await page.click('[data-cx="1"]');
   L = await links();
   ok(L[1] === null && L[5] === null, 'x on a Lance Master takes it out and its Slave goes back to the list: ' + JSON.stringify(L.slice(0, 6)));
@@ -70,7 +72,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   await tapPlace(0, 'c3:0:co'); for (let a = 1; a <= 3; a++) await tapPlace(a, `c3:0:la:${a - 1}`);
   for (let i = 0; i < 9; i++) await tapPlace(4 + i, `c3:0:sl:${Math.floor(i / 3)}:${i % 3}`);
   const full = await page.evaluate(() => c3eNetUnits(lab.teams[0].c3nets.c3[0]).size);
-  ok(full === 12 && /12/.test(await msg()), 'the thirteenth unit in one network is refused (' + full + ' placed): ' + await msg());
+  ok(full === 12 && await greyed('c3:0:sl:2:2'), 'the thirteenth unit in one network is refused (' + full + ' placed, greyed slot): ' + await msg());
   // ---- 4: spare Master computer
   await open([...sel.m, ...sel.s.slice(0, 4)]);
   await page.evaluate(() => { lab.teams[0].units[0].c3info.masters = 3; c3eDraw(lab.teams[0], document.querySelector('.teamcfg-c3')); });
@@ -95,7 +97,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   for (let i = 0; i < 3; i++) await tapPlace(8 + i, `nv:0:hx:${i}`);
   L = await links(); ok([8, 9, 10].every((i) => L[i] && L[i].net === 'N1'), 'three Nova units make network N1: ' + JSON.stringify(L.slice(8, 12)));
   await tapPlace(11, 'ci:0:hx:5');
-  ok(/C3i/.test(await msg()), 'a Nova unit in a C3i socket is refused: ' + await msg());
+  ok(await greyed('ci:0:hx:5') && !((await links())[11] && (await links())[11].net === 'A'), 'a Nova unit in a C3i socket is refused (greyed socket): ' + await msg());
   // ---- 6: auto-configure
   await open([...sel.m, ...sel.s.slice(0, 14), ...sel.c.slice(0, 7), ...sel.n.slice(0, 4)]);
   await page.evaluate(() => { lab.teams[0].units[3].c3info.masters = 2; c3eDraw(lab.teams[0], document.querySelector('.teamcfg-c3')); });

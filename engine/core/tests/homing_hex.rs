@@ -184,3 +184,32 @@ fn a_tag_unit_on_an_artillery_team_has_bare_hexes_to_designate() {
     btsim_core::tag::designate_hex(&mut b, u, &hex);
     assert!(b.log.lines.iter().any(|l| l.contains("[TAG]") && l.contains(&hex)), "the TAG roll is logged");
 }
+
+#[test]
+fn a_nemesis_pod_lying_next_to_the_target_draws_the_homing_round_on_one_to_three() {
+    // Daniel, 2026-12-12 (a forum ruling): a Nemesis pod fired at a hex still attracts fire; next to the intended target it draws an Arrow IV homing
+    // round as a Nemesis-tagged 'Mech would (Core p.194: 1D6, 1-3), and the round bursts in that hex
+    let (mut drawn, mut kept) = (0, 0);
+    for seed in 40..60 {
+        let (mut b, a, w, t) = arrow_battle(seed);
+        let (from, at) = place(&mut b, a, t);
+        b.units[t].tag_designated = Some("mech".into());
+        b.spots.push(Spot { spotter: a, target: t, fires: true, tag: true });
+        let mut keys: Vec<String> = b.board.hexes.keys().cloned().collect();
+        keys.sort();
+        let next = keys.into_iter().find(|k| btsim_core::los::hex_distance(hex_geometry::parse_hex_label(k).unwrap(), at) == 1).unwrap();
+        btsim_core::electronics::place_hex_pod(&mut b, t, &next);
+        btsim_core::electronics::activate_hex_pods(&mut b);
+        let before = hp(&b, t);
+        btsim_core::artillery::homing_payload(&mut b, a, w, at, from, 1, 1, &mut btsim_core::artillery::nearest_pick);
+        if b.log.lines.iter().any(|l| l.contains(&format!("lying in hex {}", next))) {
+            drawn += 1;
+            assert_eq!(hp(&b, t), before, "seed {}: drawn away, the target is not hurt", seed);
+        } else {
+            kept += 1;
+            assert!(b.log.lines.iter().any(|l| l.contains("keeps its target")), "seed {}: the 4-6 is logged", seed);
+            assert!(hp(&b, t) < before, "seed {}: kept, the target is hurt", seed);
+        }
+    }
+    assert!(drawn > 0 && kept > 0, "both outcomes over 20 seeds (drawn {}, kept {})", drawn, kept);
+}

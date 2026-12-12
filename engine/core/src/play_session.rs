@@ -535,26 +535,26 @@ fn physical_blocked_why(b: &Battle, attacker: UnitId, target: UnitId, kind: &str
         return "the limb is gone".into();
     }
     if t.prone && same_level && kind != "kick" {
-        return "a prone 'Mech at the same level can only be kicked, clubbed or hit by a death from above (p.77)".into();
+        return "a prone 'Mech at the same level can only be kicked, clubbed or hit by a death from above".into();
     }
     let fired: Vec<ItemId> = a.weapons_fired_this_turn.clone().map(|s| s.into_iter().collect()).unwrap_or_default();
     let locs = crate::attack_resolution::weapon_locations(a);
     let fired_in = |l: &str| fired.iter().any(|w| locs.get(w).is_some_and(|ls| ls.iter().any(|x| x == l)));
     match kind {
-        "punch" if fired_in(limbs[0]) => return "this arm fired a weapon this turn (p.82)".into(),
-        "kick" if fired_in(limbs[0]) => return "this leg fired a weapon this turn (p.81)".into(),
-        "push" if fired_in("Left Arm") || fired_in("Right Arm") => return "an arm-mounted weapon fired this turn (p.83)".into(),
+        "punch" if fired_in(limbs[0]) => return "this arm fired a weapon this turn".into(),
+        "kick" if fired_in(limbs[0]) => return "this leg fired a weapon this turn".into(),
+        "push" if fired_in("Left Arm") || fired_in("Right Arm") => return "an arm-mounted weapon fired this turn".into(),
         _ => {}
     }
     let (Ok(a_xy), Ok(t_xy), Ok(f)) = (crate::hex_geometry::parse_hex_label(&ah), crate::hex_geometry::parse_hex_label(&th), crate::hex_geometry::compass_to_facing(&a.facing)) else { return "not possible here".into() };
     let arc = crate::arcs::arcs_between(a_xy, t_xy)[f as usize];
     match kind {
         "punch" if arc == crate::arcs::REAR || (arc == crate::arcs::LEFT && limbs[0] == "Right Arm") || (arc == crate::arcs::RIGHT && limbs[0] == "Left Arm") =>
-            "the target is not in this arm's arc: the forward arc, or its own side (p.82)".into(),
-        "kick" if arc != crate::arcs::FORWARD => "a kick needs the target in the forward arc (p.81)".into(),
-        "push" if crate::combat::direction_facing(a_xy, t_xy).ok() != Some(f) => "a push needs the target directly in front (p.83)".into(),
-        "push" if !same_level || t.prone => "a push needs a standing target at the same level (p.83)".into(),
-        _ => "not possible from here: a level difference, damaged actuators or the target's state (pp.77, 81-83)".into(),
+            "the target is not in this arm's arc: the forward arc, or its own side".into(),
+        "kick" if arc != crate::arcs::FORWARD => "a kick needs the target in the forward arc".into(),
+        "push" if crate::combat::direction_facing(a_xy, t_xy).ok() != Some(f) => "a push needs the target directly in front".into(),
+        "push" if !same_level || t.prone => "a push needs a standing target at the same level".into(),
+        _ => "not possible from here: a level difference, damaged actuators or the target's state".into(),
     }
 }
 
@@ -644,6 +644,10 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 }
                 s["equipment"] = equipment_json(b, u);
                 s["c3_to"] = json!(links[u].iter().map(|(o, k, on)| json!([o, k, on])).collect::<Vec<_>>());
+                // Narc / iNarc pods stuck to this unit, for the map's flags and the unit card (Daniel, 2026-12-12: "Might need an icon for something
+                // with a narc pod attached to it"): [kind ("homing", "ecm", "haywire", "nemesis"), working now, the side that fired it], one per pod in a
+                // location still standing
+                s["pods"] = json!(m.narc_pods.iter().filter(|p| m.locations.get(p.location.as_str()).is_some_and(|l| !l.destroyed)).map(|p| json!([p.kind, p.effective, p.owner])).collect::<Vec<_>>());
                 // the field effects the map draws (Daniel, 2026-12-10): how far this unit's working ECM and Active Probe reach, in hexes (0 = none)
                 s["ecm_r"] = json!(if crate::electronics::hostile_field(m) { crate::electronics::field_radius(m) } else { 0 });
                 s["probe_r"] = json!(crate::smoke::probe(m).map(|p| p.0).unwrap_or(0));
@@ -2380,7 +2384,7 @@ impl Controller for Screen {
                 // one type of physical attack a turn, except punching with one or both arms (Core p.77)
                 let first = list[0]["kind"].as_str().unwrap_or("");
                 if list.iter().any(|x| x["kind"].as_str() != Some(first)) || (first != "punch" && out.len() > 1) {
-                    return Err("only one type of physical attack a turn, except punching with both arms (p.77)".into());
+                    return Err("only one type of physical attack a turn, except punching with both arms".into());
                 }
                 return Ok(Some(out));
             }

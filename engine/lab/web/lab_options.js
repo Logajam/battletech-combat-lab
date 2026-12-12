@@ -220,19 +220,19 @@ function c3eWhy(t, ui, s) {
   if (!need.some((x) => ty.includes(x))) {
     return l.t === "co" || l.t === "la" ? "Only a unit with a C3 Master goes there."
       : l.t === "sl" ? "A Slave slot takes a C3 Slave (or, in a lance of all Masters, a Master)."
-      : l.k === "ci" ? "Only C3i units go in a C3i network; C3i never mixes with C3 (p.199)." : "Only a unit with a Nova CEWS goes in a Nova network.";
+      : l.k === "ci" ? "Only C3i units go in a C3i network; C3i never mixes with C3." : "Only a unit with a Nova CEWS goes in a Nova network.";
   }
   if (l.t === "sl") {
     if (l.net.la[l.a] == null) return "Put a Lance Master at the top of this column first.";
     const role = (x) => (c3eTypes(t.units[x]).includes("slave") ? "slave" : "master");
     const col = l.net.sl[l.a].filter((x, i) => i !== l.b && typeof x === "number").map(role);
     const mine = ty.includes("slave") ? "slave" : "master";
-    if (mine === "master" && col.includes("slave")) return "This lance has Slaves: a Master controls Masters or Slaves, never both (p.198).";
-    if (mine === "slave" && col.includes("master") && !ty.includes("master")) return "This lance is all Masters: a Master controls Masters or Slaves, never both (p.198).";
+    if (mine === "master" && col.includes("slave")) return "This lance has Slaves: a Master controls Masters or Slaves, never both.";
+    if (mine === "slave" && col.includes("master") && !ty.includes("master")) return "This lance is all Masters: a Master controls Masters or Slaves, never both.";
   }
   if (l.k === "c3") {
     const have = c3eNetUnits(l.net);
-    if (!have.has(ui) && have.size - (typeof v === "number" ? 1 : 0) >= 12) return "A C3 network never holds more than 12 'Mechs (p.198).";
+    if (!have.has(ui) && have.size - (typeof v === "number" ? 1 : 0) >= 12) return "A C3 network holds at most 12 units.";
   }
   return "";
 }
@@ -376,16 +376,14 @@ function c3eStatusC3(t, n) {
   if (n.co != null && lanes === 0) notes.push("The Company Master has no Lance Masters under it.");
   if (n.co == null && lanes > 1) notes.push("These lances are separate networks until a Company Master joins them.");
   n.la.forEach((v, a) => { if (v != null && !n.sl[a].some((x) => x != null)) notes.push(`Lance ${a + 1} has a Master but no Slaves.`); });
-  const info = [];
-  n.la.forEach((v, a) => { if (v != null && n.sl[a].some((x) => typeof x === "number" && !c3eTypes(t.units[x]).includes("slave"))) info.push(`Lance ${a + 1} is all Masters (allowed, p.198): those Masters have no units of their own.`); });
-  const k = units.size, bonus = k >= 2 ? Math.min(40, 10 + 5 * (k - 2)) : 0;
-  return (notes.length ? notes.map((x) => `<div class="c3e-warn">&#9888; ${esc(x)}</div>`).join("") : `<div class="c3e-good">&#10003; Legal.</div>`) + info.map((x) => `<div>${esc(x)}</div>`).join("") + `<div>${k} of 12 units: Battle Value +${bonus}% (Core p.220)</div>`;
+  const k = units.size;
+  return (notes.length ? notes.map((x) => `<div class="c3e-warn">&#9888; ${esc(x)}</div>`).join("") : `<div class="c3e-good">&#10003; Legal.</div>`) + `<div>${k} of 12 units</div>`;
 }
 function c3eStatusHx(n, size) {
   const k = n.hx.filter((x) => x != null).length;
   if (!k) return `<span class="c3e-warn">Empty network.</span>`;
   if (k === 1) return `<div class="c3e-warn">&#9888; One unit alone is not a network.</div>`;
-  return `<div class="c3e-good">&#10003; Legal.</div><div>${k} units${size === 6 ? `, ${k * (k - 1) / 2} links: Battle Value +${Math.min(40, 10 + 5 * (k - 2))}% (Core p.220)` : " linked (a Nova network holds three)"}</div>`;
+  return `<div class="c3e-good">&#10003; Legal.</div><div>${k} units linked</div>`;
 }
 function c3eDraw(t, box) {
   c3eEnsure(t);
@@ -432,15 +430,14 @@ function c3eDraw(t, box) {
     h += `<button class="btn small c3e-add" data-cact="addci">+ Add another C3i network</button></div>`;
   }
   if (has("nova")) {
-    const nn = cnt((i) => c3eTypes(t.units[i]).includes("nova"));
-    h += `<div class="c3e-sec"><h4>Nova networks</h4>${pool("nova", "Nova units waiting")}<p class="note">Battle Value: every Nova unit gets +5% for each Nova unit on the team (here ${nn}: +${nn < 2 ? 0 : Math.min(35, 5 * nn)}%, at most +35%; one alone earns nothing), linked or not. Linking only shares targeting and the Nova ECM.</p>`;
+    h += `<div class="c3e-sec"><h4>Nova networks</h4>${pool("nova", "Nova units waiting")}`;
     N.nv.forEach((n, i) => { const p = `nv:${i}:hx:`;
       h += `<div class="c3e-net" data-cnet="nv:${i}"><svg class="c3e-ln"></svg><h5><span>Nova network ${i + 1}</span>${N.nv.length > 1 ? `<button class="btn small" data-crm="nv:${i}">Remove</button>` : ""}</h5><div class="c3e-hex" style="height:230px">`;
       [-90, 30, 150].forEach((d, a) => { const ang = d * Math.PI / 180; h += `<div class="c3e-at" style="left:${(50 + 32 * Math.cos(ang)).toFixed(1)}%;top:${(52 + 36 * Math.sin(ang)).toFixed(1)}%">${slot(p + a, "Nova socket")}</div>`; });
       h += `</div><div class="c3e-status">${c3eStatusHx(n, 3)}</div></div>`; });
     h += `<button class="btn small c3e-add" data-cact="addnv">+ Add another Nova network</button></div>`;
   }
-  h += `<p class="note">Drag a unit into a slot, or tap a unit (it glows) and then tap a slot. Drop a unit on its list, or tap its small x, to take it out. A Master controls up to three Slaves or up to three Masters, never both; a Master with a spare Master computer runs a lance of its own (the dashed copy). A C3 network never holds more than 12 units; C3i holds six, Nova three. The engine checks the links again when the battle starts.</p>`;
+  h += `<p class="note">Drag a unit into a slot, or tap a unit (it glows) and then tap a slot. Drop a unit on its list, or tap its small x, to take it out. A dashed copy is a Master's spare Master computer: it runs a lance of its own.</p>`;
   box.innerHTML = h;
   c3eDecorate(t, box);
   requestAnimationFrame(() => c3eLines(t, box));
@@ -489,7 +486,7 @@ async function drawC3(t, box, redraw) {
   const say = (m) => { const e = box.querySelector(".c3msg"); if (e) e.textContent = m || ""; };
   const dropOn = (ui, target) => {
     const sl = target && target.closest && target.closest("[data-cs]"), pl = target && target.closest && target.closest("[data-cpool]");
-    if (sl) { const why = c3ePlace(t, ui, sl.dataset.cs); if (why) { say(why); return false; } return true; }
+    if (sl) return !c3ePlace(t, ui, sl.dataset.cs);   // a slot the unit cannot fill is greyed while it is held; a drop there does nothing (Daniel, 2026-12-12)
     if (pl) { c3eRemove(t, ui); return true; }
     return null;
   };
@@ -574,7 +571,7 @@ async function openUnitConfig(ti, ui) {
       const key = `${b.loc}:${b.slot}`, cur = u.ammo[key] || b.munition || "standard";
       return `<tr><td>${esc(b.loc)} ${b.slot + 1}</td><td>${esc(pretty(b.name))}</td><td><select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${b.choices.map((c) => { const n = nameOf(b, c); return `<option value="${c}"${c === cur ? " selected" : ""}${n.tip ? ` title="${esc(n.tip)}"` : ""}>${esc(n.lab)}</option>`; }).join("")}</select></td></tr>`;
     }).join("")}</tbody></table>` : `<p class="note">No bin of this unit has a choice of ammunition yet.</p>`}
-    <p class="note">The Narc homing rule (Options, Rules) loads a Narc team's standard LRM / SRM bins with Narc missiles; a bin chosen here keeps its choice.</p>`;
+    <p class="note">With Narc homing ammo for the force on (Options, Rules), a Narc team's standard LRM / SRM bins load Narc missiles; a bin chosen here keeps its choice.</p>`;
   const num = (f) => body.querySelector(`[data-f="${f}"]`);
   num("gunnery").addEventListener("change", (e) => { u.gunnery = Math.max(0, Math.min(8, +e.target.value)); save(); drawTeams(); });
   num("piloting").addEventListener("change", (e) => { u.piloting = Math.max(0, Math.min(8, +e.target.value)); save(); drawTeams(); });
@@ -588,7 +585,7 @@ async function openUnitConfig(ti, ui) {
 
 function drawOptions() {
   // the bots' settings moved to each team's Configure team window (N5): the Bot features pane only says so
-  $("opt-folders-bots").innerHTML = `<p class="note">Bot settings are now set per team: on the Units page, press a team's <b>Configure team</b> button.</p>`;
+  $("opt-folders-bots").innerHTML = `<p class="note">Bot settings are set per team: on the Units page, press a team's <b>Configure team</b> button.</p>`;
   for (const [top, id] of [["Game setup", "opt-folders-game"]]) {
     const box = $(id); box.innerHTML = "";
     const folders = [...new Set(lab.registry.filter((o) => o.top === top).map((o) => o.folder))];

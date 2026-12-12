@@ -86,7 +86,7 @@ impl History {
             _ => "other",
         }.to_string());
         step["k"] = json!(k);
-        if !b.fires.is_empty() || !b.minefields.is_empty() || !b.chaff.sensors.is_empty() || b.board.hexes.values().any(|h| h.smoke.is_some()) {
+        if !b.fires.is_empty() || !b.minefields.is_empty() || !b.chaff.sensors.is_empty() || !b.chaff.hex_pods.is_empty() || b.board.hexes.values().any(|h| h.smoke.is_some()) {
             step["fx"] = effects(b);   // fire, mines and smoke on the board at this step (the replay draws them)
         }
         if let Some(u) = unit {
@@ -267,6 +267,8 @@ pub fn effects(b: &Battle) -> Value {
         "smoke": smoke,
         // remote C3 sensors (c3rs.rs): [hex, its Master's unit id, working now, team]
         "sensors": b.chaff.sensors.iter().map(|s| json!([s.hex, s.master, b.units.get(s.master).is_some_and(|m| s.works(m.turn_number)), s.team])).collect::<Vec<_>>(),
+        // iNarc Nemesis pods lying in hexes (electronics.rs `HexPod`): [hex, the side that fired it, working now, its team]
+        "pods": b.chaff.hex_pods.iter().map(|p| json!([p.hex, p.owner, p.effective, p.team])).collect::<Vec<_>>(),
     })
 }
 

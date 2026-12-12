@@ -76,6 +76,7 @@ function drawMap() {
   if (r && (r.kind === "target" || r.kind === "declaration")) drawSpots(gDyn);
   drawFieldFx(gDyn);   // ECM walls and probe pings (play_fx.js), under the links and the units
   drawNetLines(gDyn);
+  drawHexPods(gDyn);   // Nemesis pods lying in hexes (play_map.js)
   drawAttackLines(gDyn);
   drawUnits(gDyn);
   if (r && (r.kind === "declaration" || r.kind === "target")) drawTwistArrows(gTop);
@@ -290,13 +291,13 @@ async function standPlan() {
 }
 HANDLERS.boost = (r) => {
   const u = unit(r.unit), e = eq(u), b = (e.boost || {});
-  ask(`<h3>${esc(r.name)}: ${e.masc && e.supercharger ? "MASC and supercharger" : e.masc ? "MASC" : "supercharger"}</h3>${errLine(r)}<div class="msg">Using it this turn raises the running speed; each use needs a roll of <b>${b.tn}</b> or more, and a failure costs criticals and may force a fall. The roll gets harder each turn in a row. Your choice stays until you change it.</div><div class="row"><button class="${b.on ? "go" : ""}" data-act="boost" data-v="1">Use it</button><button class="${b.on ? "" : "go"}" data-act="boost" data-v="0">Not this turn</button></div>`);
+  ask(`<h3>${esc(r.name)}: ${e.masc && e.supercharger ? "MASC and supercharger" : e.masc ? "MASC" : "supercharger"}</h3>${errLine(r)}<div class="msg">Next roll <b>${b.tn}+</b>. Your choice stays until you change it.</div><div class="row"><button class="${b.on ? "go" : ""}" data-act="boost" data-v="1">Use it</button><button class="${b.on ? "" : "go"}" data-act="boost" data-v="0">Not this turn</button></div>`);
 };
 // MECHANICAL JUMP BOOSTERS (TO:AUE p.105; engine pass 2026-11-25): jump on them this turn instead of the jets. No heat, may be used under
 // water, but the 'Mech lands facing the way it took off, cannot make a Death From Above, and cannot use boosters and jets in the same turn.
 HANDLERS.jump_boost = (r) => {
   const e = eq(unit(r.unit)), j = e.jump_boosters || {};
-  ask(`<h3>${esc(r.name)}: mechanical jump boosters</h3>${errLine(r)}<div class="msg">Jumping on the boosters gives <b>${j.mp}</b> jump MP${j.jets ? ` (the jets give ${j.jets})` : ""}, makes no heat and works under water. The 'Mech lands facing the way it took off, cannot make a Death From Above, and cannot use boosters and jets in the same turn.</div><div class="row"><button class="${j.on ? "go" : ""}" data-act="jump-boost" data-v="1">Jump on the boosters</button><button class="${j.on ? "" : "go"}" data-act="jump-boost" data-v="0">${j.jets ? "Jets / ground move" : "Not this turn"}</button></div>`);
+  ask(`<h3>${esc(r.name)}: mechanical jump boosters</h3>${errLine(r)}<div class="msg">Boosters: <b>${j.mp}</b> jump MP${j.jets ? ` (jets: ${j.jets})` : ""}.</div><div class="row"><button class="${j.on ? "go" : ""}" data-act="jump-boost" data-v="1">Jump on the boosters</button><button class="${j.on ? "" : "go"}" data-act="jump-boost" data-v="0">${j.jets ? "Jets / ground move" : "Not this turn"}</button></div>`);
 };
 // FIRE ORDER (Core p.56, Declaration Order; P21 (b), Daniel 2026-12-03). It works like the Movement Phase: the side whose turn it is picks ANY of its
 // units that has not declared (a tap on the unit, its placard or its team-list chip; the unit first in line is selected to begin with), looks at its
@@ -356,7 +357,7 @@ function drawTagLine(layer, r) {
 HANDLERS.homing = (r) => {
   const rows = r.candidates.map((c) => `<button data-act="homing" data-t="${c.id}"${c.bare ? ` data-h="${esc(c.hex)}"` : ""}>${c.aim === "hex" ? `Hex ${esc(c.hex || "")}` : esc(c.name)} &middot; ${c.distance} hex${c.distance === 1 ? "" : "es"} away</button>`).join("");
   const left = r.of - r.number + 1;
-  ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: homing round${r.of > 1 ? ` ${r.number} of ${r.of}` : ""}</h3>${errLine(r)}<div class="msg">${esc(r.weapon)}: which TAG-designated target does this round go to (Core p.190)?${r.of > 1 ? ` ${left} round${left === 1 ? "" : "s"} still to assign.` : ""}</div><div class="col">${rows}</div></div>`);
+  ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: homing round${r.of > 1 ? ` ${r.number} of ${r.of}` : ""}</h3>${errLine(r)}<div class="msg">${esc(r.weapon)}: which TAG-designated target does this round go to?${r.of > 1 ? ` ${left} round${left === 1 ? "" : "s"} still to assign.` : ""}</div><div class="col">${rows}</div></div>`);
   look(r.candidates.map((c) => c.bare ? c.hex : (unit(c.id) || {}).hex).filter(Boolean), 3);
 };
 // THE DEVICES STEP (Daniel, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase, the pods before any TAG roll; "I don't want question boxes if
@@ -412,7 +413,7 @@ function drawDeviceHexes(layer, r) {
 }
 HANDLERS.tag = (r) => {
   const first = r.candidates[0]; S.tag = { sel: first ? first.id : null, aim: first && first.tn_mech != null ? "mech" : "hex", st: null, base: { candidates: r.candidates, hexes: r.hexes || [] } };
-  ask(""); toast(`${r.name}: TAG. Tap a target, hold Commit to designate it (or with none selected to skip).${(r.stances || []).length ? ` The amber arrows twist the torso${(r.stances || []).some((x) => x.flip) ? " or flip the arms" : ""} first (Core p.53).` : ""}`);
+  ask(""); toast(`${r.name}: TAG. Tap a target, hold Commit to designate it (or with none selected to skip).`);
 };
 // TWIST OR FLIP BEFORE TAG (Core p.53; P34, Daniel 2026-12-12): the engine lists each twist / arm flip the unit may declare first (`stances`, each with
 // what it could TAG then). Amber arrows on the unit's hex, as in the fire phase: a twist arrow turns the torso, the curved arrow flips the arms; tap
@@ -439,10 +440,10 @@ function drawTagStanceArrows(layer, r) {
   const reach = (st) => st.candidates.length + (st.hexes || []).length;
   arrowRing(layer, u.hex, [u.facing, ...Object.keys(byFacing)], cur, () => "#ffb000", (f) => {
     const i = f === u.facing ? null : byFacing[f]; tagStance(i);
-    toast(i == null ? "Torso: as it stands" : `Torso twisted ${r.stances[i].twist > 0 ? "right" : "left"} for the TAG: ${reach(r.stances[i])} target${reach(r.stances[i]) === 1 ? "" : "s"} in reach; it stands for the rest of the turn`);
+    toast(i == null ? "Torso: as it stands" : `Torso twisted ${r.stances[i].twist > 0 ? "right" : "left"} for the TAG: ${reach(r.stances[i])} target${reach(r.stances[i]) === 1 ? "" : "s"} in reach`);
   }, true, () => toast(now ? (now.flip ? "Arms flipped for the TAG" : `Torso twisted ${now.twist > 0 ? "right" : "left"} for the TAG`) : "Torso: as it stands"));
   const fi = r.stances.findIndex((st) => st.flip);
-  if (fi >= 0) flipArrow(layer, u, !!(now && now.flip), () => { const on = !(now && now.flip); tagStance(on ? fi : null); toast(on ? `Arms flipped for the TAG: ${reach(r.stances[fi])} target${reach(r.stances[fi]) === 1 ? "" : "s"} in reach; it stands for the rest of the turn` : "Arms: as they stand"); }, Object.keys(byFacing));
+  if (fi >= 0) flipArrow(layer, u, !!(now && now.flip), () => { const on = !(now && now.flip); tagStance(on ? fi : null); toast(on ? `Arms flipped for the TAG: ${reach(r.stances[fi])} target${reach(r.stances[fi]) === 1 ? "" : "s"} in reach` : "Arms: as they stand"); }, Object.keys(byFacing));
 }
 // THE SPOT TOGGLE (Daniel, 2026-12-03: "When a spot button is pressed the target you have selected now becomes spotted. Push it again to
 // unspot"). The unit firing now spots the target in view (enemy or hex) for its friends' indirect fire; the button is the action bar's context
@@ -463,7 +464,7 @@ async function spotToggle(t) {
   const who = (unit(u) || {}).name || "", tn = (tgtOf(t) || {}).name || "";
   if (!off && before.size) {
     const lines = [...before].map(([w, b]) => { const row = ((F.pvt.get(b.tg) || {}).req || { weapons: [] }).weapons.find((x) => x.id === w) || {}; return `<div>${esc(b.n)}: ${b.tn ?? "-"}+ &rarr; <b>${row.tn ?? "-"}+</b></div>`; }).join("");
-    ask(`<div class="cfm"><h3>&#9888; ${esc(who)} spots ${esc(tn)}</h3><div class="msg">A spotter that also attacks this phase takes +1 on its own attacks (Core p.70). The weapons already assigned now need:</div>${lines}<div class="row"><button class="go" data-act="spot-ok">OK</button><button data-act="spot" data-t="${t}">Unspot</button></div></div>`);
+    ask(`<div class="cfm"><h3>&#9888; ${esc(who)} spots ${esc(tn)}</h3><div class="msg">Its weapons already assigned now need:</div>${lines}<div class="row"><button class="go" data-act="spot-ok">OK</button><button data-act="spot" data-t="${t}">Unspot</button></div></div>`);
   } else toast(off ? `${who} no longer spots ${tn}` : `${who} spots ${tn}`);
   chrome(); redraw();
 }
@@ -583,7 +584,7 @@ async function setWay(way) {
 }
 async function pickDest(h) {
   if (!S.mv) return;
-  if (standing() && !S.standOn) { S.standOn = true; toast(`Stand up added: a Piloting roll of ${S.req.tn}+ first`); }
+  if (standing() && !S.standOn) { S.standOn = true; toast(`Stand up added (${S.req.tn}+)`); }
   S.reachIdx = S.reachIdx || reachIndex(S.mv);
   const idx = usesWay() ? S.wrIdx : S.reachIdx, os = idx && idx[h]; if (!os) return;
   // a unit walking on from its edge draws a route like any other move (Daniel, 2026-12-10: walking on is the default); the engine finds the edge hex
@@ -790,7 +791,7 @@ async function chooseAttack(a) {
 HANDLERS.deploy = (r) => {
   S.sel = r.unit; S.dp = S.dp && S.dp.seq === S.seq ? S.dp : { seq: S.seq, hex: null, facing: r.facing || "N" };
   const dp = S.dp, u = unit(r.unit) || {};
-  ask(`<h3>Place ${esc(r.name)} ${esc(u.mech || "")}</h3>${errLine(r)}<div class="msg">${dp.hex ? `Placing at <b>${dp.hex}</b> facing <b>${dp.facing}</b>. Tap an arrow to turn it, or another hex to move it.` : "Tap one of the green hexes: your deployment area under this game's deployment rules. Units already placed are on the map."}</div>`);
+  ask(`<h3>Place ${esc(r.name)} ${esc(u.mech || "")}</h3>${errLine(r)}<div class="msg">${dp.hex ? `Placing at <b>${dp.hex}</b> facing <b>${dp.facing}</b>. Tap an arrow to turn it, or another hex to move it.` : "Tap one of the green hexes."}</div>`);
 };
 function drawDeploy(layer) {
   const r = S.req, dp = S.dp; if (!r || r.kind !== "deploy") return;
@@ -854,7 +855,7 @@ function fireRebuild() {
   if (!e || !e.req) {                                       // nothing can be declared at this one (no line of sight, a secondary target the book refuses)
     S.decl = null;
     const tu = tgtOf(F.tcur) || {};
-    toast(`${tu.name || ""}: no shot. ${e && e.why ? e.why : "No weapon can be declared at this target (no line of sight, or out of every weapon's range)."}`);
+    toast(`${tu.name || ""}: no shot`);
     redraw(); return;
   }
   const rows = e.req.weapons.map((w) => ({ ...w, ...(F.arcs[w.id] || {}) }));
@@ -900,7 +901,7 @@ function setTcur(id) {
   const was = F.tcur; F.tcur = id; UI.last = hk ? { kind: "hex", l: hk } : { kind: "unit", id }; UI.pickHex = null;
   if (was !== id) { UI.aimOpen = false; if (S.aim) { S.aim = null; if (!hk) refreshPreview(false); } }
   // a hex the screen has not looked at yet: the engine works out its weapon rows (the preview asks for every hex in F.hexes)
-  if (hk && !F.pvt.has(id)) { if (!F.hexes.includes(hk)) F.hexes.push(hk); refreshPreview(false).then(() => { if (S.fire === F && F.tcur === id) { lookAtTarget(); const e = F.pvt.get(id); if (e && e.req) toast(`Hex ${hk}: base to-hit ${e.req.base_tn} (an immobile target, -4 on each weapon but artillery)`); } }); return true; }
+  if (hk && !F.pvt.has(id)) { if (!F.hexes.includes(hk)) F.hexes.push(hk); refreshPreview(false).then(() => { if (S.fire === F && F.tcur === id) { lookAtTarget(); const e = F.pvt.get(id); if (e && e.req) toast(`Hex ${hk}: base to-hit ${e.req.base_tn}`); } }); return true; }
   fireRebuild(); lookAtTarget(); return true;
 }
 function cycleTcur(dir) { const o = nearestFirst(); if (!o.length) return; const i = Math.max(0, o.findIndex((e) => e.id === S.fire.tcur)); setTcur(o[(i + dir + o.length) % o.length].id); }
@@ -1005,7 +1006,7 @@ function twistReq() {
 // the stance the unit's fire is planned with now: what the person picked on the arrows, else what the unit already declared this turn
 const stanceNow = (u) => (UI.flip ? { twist: 0, flip: true } : UI.twist != null ? { twist: UI.twist, flip: false } : { twist: u.twist || 0, flip: !!u.flip });
 const twistLocked = (q) => !!(S.req && S.req.secondary) || !q.twists.some((t) => t.twist !== (q.twists[0] || {}).twist || t.flip !== (q.twists[0] || {}).flip);
-function stanceText(st) { return st.flip ? "Arms flipped: arm weapons fire into the rear arc" : st.twist ? `Torso twisted ${st.twist > 0 ? "right" : "left"}` : "Torso facing ahead"; }
+function stanceText(st) { return st.flip ? "Arms flipped" : st.twist ? `Torso twisted ${st.twist > 0 ? "right" : "left"}` : "Torso facing ahead"; }
 function drawTwistArrows(layer) {
   const u = activeUnit(), q = twistReq(); if (!u || !u.hex || !q) return;
   // THE SAME ARROWS AS THE TURN ARROWS (Daniel, 2026-12-01: "They should be using the same style of arrow used for facing changes"): one for each way the
@@ -1022,7 +1023,7 @@ function drawTwistArrows(layer) {
   // THE ARM-FLIP ARROW, pointing to the unit's REAR (Daniel, 2026-12-12), when the unit may flip; once declared it is shown, and stands
   const fl = q.twists.find((x) => x.flip);
   if (locked) { if (st.flip) flipArrow(layer, u, true, says, Object.keys(byFacing)); return; }
-  if (fl) flipArrow(layer, u, UI.flip, () => { UI.flip = !UI.flip; if (UI.flip) UI.twist = null; toast(UI.flip ? `Arms flipped: arm weapons fire into the rear arc${fl.out.length ? ` (${fl.out.length} weapon${fl.out.length > 1 ? "s" : ""} cannot bear)` : ""}` : "Arms: automatic"); redraw(); }, Object.keys(byFacing));
+  if (fl) flipArrow(layer, u, UI.flip, () => { UI.flip = !UI.flip; if (UI.flip) UI.twist = null; toast(UI.flip ? `Arms flipped${fl.out.length ? ` (${fl.out.length} weapon${fl.out.length > 1 ? "s" : ""} cannot bear)` : ""}` : "Arms: automatic"); redraw(); }, Object.keys(byFacing));
 }
 // THE ARM-FLIP ARROW (Core p.62): a STRAIGHT arrow in the ring of twist arrows, pointing at the unit's REAR, the way flipped arms point (Daniel,
 // 2026-12-12: the curved arrow that swept round from the front read as "some sort of weird arrow indicating turningness ... should be removed"; what he
@@ -1039,7 +1040,7 @@ function flipArrow(layer, u, on, onPick, taken) {
   const g = el("g", { "data-arrow": "flip", style: "cursor:pointer" }, layer);
   el("circle", { cx: tap[0], cy: tap[1], r: R * 0.5 * s, fill: "transparent" }, g);
   el("polygon", { points: `${tip} ${c1} ${c2}`, fill, stroke: edge, "stroke-width": 1.4 * s, "stroke-linejoin": "round" }, g);
-  const t = el("title", {}, g); t.textContent = on ? "arms flipped: tap to put them back" : "flip the arms: arm weapons fire into the rear arc (Core p.62)";
+  const t = el("title", {}, g); t.textContent = on ? "Arms flipped: tap to put them back" : "Flip the arms";
   g.addEventListener("click", (e) => { e.stopPropagation(); onPick(); });
 }
 // the twist and arm flip the person has picked for the unit firing now, before the engine has them (the TAG step's stance, or the fire screen's arrows)
@@ -1294,11 +1295,11 @@ HANDLERS.physical = (r) => {
 HANDLERS.end_phase = (r) => {
   S.sel = r.unit;
   const e = r.equipment, h = r.heat;
-  const jam = (e.jammed || []).map((j) => `<label class="sw"><input type="checkbox" data-act="sw-unjam" data-name="${esc(j.name)}" ${j.unjam ? "checked" : ""}> Try to clear the jam on ${esc(j.name)} next turn (it does not fire that turn)</label>`).join("");
+  const jam = (e.jammed || []).map((j) => `<label class="sw"><input type="checkbox" data-act="sw-unjam" data-name="${esc(j.name)}" ${j.unjam ? "checked" : ""}> Try to clear the jam on ${esc(j.name)} next turn</label>`).join("");
   // asked about cooling only when heat nobody could plan for (outside heat, a new engine hit) arrived after the firing phase began and
   // pushes the unit above its heat tolerance (Daniel, 2026-12-09); otherwise the Flush flag in the firing phase is the place to choose
   const surprise = h.unforeseen > 0 && h.projected > h.tolerance && !h.flushed;
-  sheet(`<h3>${esc(r.name)}: before the Heat Phase</h3>${errLine(r)}${surprise ? `<div class="msg"><b class="warnt">Unexpected heat: +${h.unforeseen}</b> this turn (outside heat or a new engine hit). Expected heat at the end of the turn: <b class="${h.projected >= 14 ? "err" : "warnt"}">${h.projected}</b>, above your tolerance of ${h.tolerance}.</div>
+  sheet(`<h3>${esc(r.name)}: before the Heat Phase</h3>${errLine(r)}${surprise ? `<div class="msg"><b class="warnt">Unexpected heat: +${h.unforeseen}</b> this turn. Expected heat at the end of the turn: <b class="${h.projected >= 14 ? "err" : "warnt"}">${h.projected}</b>, above your tolerance of ${h.tolerance}.</div>
     ${e.coolant.pods ? coolantRow(e) : ""}${e.radical.has ? radicalRow(e) : ""}` : ""}
     ${jam}
     ${powerRow(e)}
@@ -1310,5 +1311,5 @@ function powerRow(e) {
   const p = e.power; if (!p) return "";
   if (p.shutdown && p.by_choice) return `<div class="sw"><label>Shut down by choice</label><button class="sm ${p.request === "on" ? "go" : ""}" data-act="sw-power" data-v="${p.request === "on" ? "" : "on"}">${p.request === "on" ? "&#10003; Restart this End Phase" : "Restart this End Phase"}</button></div>`;
   if (p.shutdown) return "";
-  return `<div class="sw"><label>Power plant</label><button class="sm ${p.request === "off" ? "go" : ""}" data-act="sw-power" data-v="${p.request === "off" ? "" : "off"}">${p.request === "off" ? "&#10003; Shut down this End Phase" : "Shut down this End Phase"}</button><span class="msg">it stays down until you restart it</span></div>`;
+  return `<div class="sw"><label>Power plant</label><button class="sm ${p.request === "off" ? "go" : ""}" data-act="sw-power" data-v="${p.request === "off" ? "" : "off"}">${p.request === "off" ? "&#10003; Shut down this End Phase" : "Shut down this End Phase"}</button></div>`;
 }

@@ -801,7 +801,15 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
     let tname = b.units[target].side_name.clone().unwrap_or_default();
     // NEMESIS PODS (Core p.194): the missiles strike a friendly 'Mech tagged by an enemy Nemesis pod on the line instead
     if let Some(m) = attack.fire.as_ref().map(|f| f.munition().to_string()) {
-        if let Some(nem) = electronics::nemesis_redirect(b, attacker, target, &m) {
+        if let Some(pull) = electronics::nemesis_redirect(b, attacker, target, &m) {
+            let nem = match pull {
+                electronics::NemesisPull::Unit(u) => u,
+                electronics::NemesisPull::Hex(h) => {
+                    // a Nemesis pod lying in a hex (Daniel, 2026-12-12, a forum ruling: electronics.rs `HexPod`): the missiles go into the ground there
+                    b.log(format!("    {}: a Nemesis pod lying in hex {} (on the line to {}) draws the missiles - they strike the ground there: no effect (p.194; Daniel 2026-12-12, forum ruling).", wname, h, tname));
+                    return;
+                }
+            };
             let nname = b.units[nem].side_name.clone().unwrap_or_default();
             b.log(format!("    {}: a Nemesis pod on {} (on the line to {}) draws the missiles - they strike {} instead (p.194).", wname, nname, tname, nname));
             let facing = hex_geometry::compass_to_facing(&b.units[nem].facing).unwrap();
@@ -2334,6 +2342,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         crate::capacitor::end_phase(b, m);
         crate::bombast::end_phase(b, m);
     }
+    electronics::activate_hex_pods(b);
     // hexes that took enough heat or inferno missiles this phase catch fire at its end (Core p.123; hex_attack.rs)
     if !b.hex_ignition.is_empty() {
         crate::hex_attack::ignite(b);

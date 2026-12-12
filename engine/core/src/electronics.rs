@@ -235,6 +235,51 @@ pub fn attach_pod(target: &mut Mech, location: &str, owner_side: &str, kind: &st
     target.narc_pods.push(NarcPod { kind: kind.to_string(), effective: false, location: location.to_string(), owner: owner_side.to_string() });
 }
 
+/// A NEMESIS POD LYING IN A HEX. Daniel, 2026-12-12: "weapons can fire at any target. And in the case of Inarc, Nemesis pods that are fired at a hex
+/// still attract fire." The ruling comes from the BattleTech forums, per Daniel; the rulebooks say "'Mech" for the tagged unit (Core p.194), and
+/// Daniel reads that wording as any unit or target ("the writers were lazy and just substituted in mech as the most common case"). An iNarc Nemesis
+/// pod that hits a hex stays there for the battle and, from the next phase, draws the missiles of the pod's ENEMIES as a tagged unit would: Narc,
+/// Artemis IV and semi-guided missiles whose line runs through the hex, and Arrow IV homing rounds aimed next to it (`nemesis_redirect`,
+/// artillery.rs `homing_payload`). Missiles drawn into an empty pod hex strike the ground: no effect (a homing round bursts there, area effect).
+/// Daniel, 2026-12-12: any pod can technically sit in a hex, but Nemesis is the only one likely to do anything; Narc and ECM pods in a hex
+/// "would be edge cases for a set of rules we haven't added yet", so only Nemesis pods are kept here. Drawn missiles doing nothing even with a
+/// unit standing in the hex, and pods lasting the whole battle, both stand as built (Daniel, 2026-12-12: "Both stand").
+#[derive(Clone, Debug, PartialEq)]
+pub struct HexPod {
+    pub hex: String,
+    /// the side that fired it, and that side's team (a pod is hostile to every other team)
+    pub owner: String,
+    pub team: Option<String>,
+    /// works from the phase after it lands, like a pod on a unit (p.193)
+    pub effective: bool,
+}
+
+/// What a Nemesis pod draws an attack onto: a unit carrying one, or a hex where one lies.
+#[derive(Clone, Debug, PartialEq)]
+pub enum NemesisPull {
+    Unit(UnitId),
+    Hex(String),
+}
+
+/// An iNarc Nemesis pod hit hex `hex`: it lies there from now on.
+pub fn place_hex_pod(b: &mut Battle, attacker: UnitId, hex: &str) {
+    let owner = b.units[attacker].side_name.clone().unwrap_or_default();
+    let team = b.units[attacker].team.clone();
+    b.chaff.hex_pods.push(HexPod { hex: hex.to_string(), owner, team, effective: false });
+}
+
+/// The working Nemesis pods lying in hexes that are hostile to `team`.
+pub fn hex_pods_hostile_to<'a>(b: &'a Battle, team: &'a Option<String>) -> impl Iterator<Item = &'a HexPod> + 'a {
+    b.chaff.hex_pods.iter().filter(move |p| p.effective && &p.team != team)
+}
+
+/// End of the Ranged phase: Nemesis pods that landed in hexes this phase take effect from the next one.
+pub fn activate_hex_pods(b: &mut Battle) {
+    for p in b.chaff.hex_pods.iter_mut() {
+        p.effective = true;
+    }
+}
+
 /// End of the Ranged phase: pods that hit take effect from the next phase (p.193).
 pub fn activate_pods(mech: &mut Mech) {
     for p in mech.narc_pods.iter_mut() {
@@ -498,7 +543,7 @@ fn attach_laser_insulators(b: &mut Battle, u: UnitId, locs: &[String]) {
 /// NEMESIS PODS (Core p.194): an attack with Artemis IV-equipped, Narc-equipped or semi-guided missiles strikes a unit FRIENDLY to the attacker that
 /// carries an enemy Nemesis pod instead of its intended target, when that unit stands on the line of sight between the two and the attacker has
 /// line of sight to it. The nearest such unit is taken (a tie is rolled for). Returns the unit the attack really hits.
-pub fn nemesis_redirect(b: &mut Battle, attacker: UnitId, target: UnitId, munition: &str) -> Option<UnitId> {
+pub fn nemesis_redirect(b: &mut Battle, attacker: UnitId, target: UnitId, munition: &str) -> Option<NemesisPull> {
     if !matches!(munition, "narc" | "artemis4" | "semiguided") {
         return None;
     }
@@ -509,25 +554,32 @@ pub fn nemesis_redirect(b: &mut Battle, attacker: UnitId, target: UnitId, muniti
             carriers.push(u);
         }
     }
-    if carriers.is_empty() {
+    // Nemesis pods lying in hexes (Daniel, 2026-12-12, a forum ruling: see `HexPod`)
+    let pod_hexes: Vec<String> = hex_pods_hostile_to(b, &team).map(|p| p.hex.clone()).collect();
+    if carriers.is_empty() && pod_hexes.is_empty() {
         return None;
     }
     let (Some(a), Some(t)) = (b.units[attacker].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()), b.units[target].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok())) else { return None };
     let line: HashSet<(i64, i64)> = crate::los::hex_line(a, t).into_iter().flatten().collect();
-    let mut found: Vec<(i64, UnitId)> = Vec::new();
-    for u in carriers {
-        let Some(p) = b.units[u].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()) else { continue };
-        if p == a || p == t || !line.contains(&p) {
+    let mut found: Vec<(i64, NemesisPull)> = Vec::new();
+    let places: Vec<(Option<(i64, i64)>, NemesisPull)> = carriers
+        .into_iter()
+        .map(|u| (b.units[u].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()), NemesisPull::Unit(u)))
+        .chain(pod_hexes.into_iter().map(|h| (crate::hex_geometry::parse_hex_label(&h).ok(), NemesisPull::Hex(h))))
+        .collect();
+    for (p, pull) in places {
+        let Some(p) = p else { continue };
+        if p == a || p == t || !line.contains(&p) || found.iter().any(|f| f.1 == pull) {
             continue;
         }
         if crate::los::trace_los_path(a, p, &b.board, crate::attack_resolution::standing(), crate::attack_resolution::standing()).map(|tr| tr.result.los).unwrap_or(false) {
-            found.push((crate::los::hex_distance(a, p), u));
+            found.push((crate::los::hex_distance(a, p), pull));
         }
     }
     let nearest = found.iter().map(|f| f.0).min()?;
-    let tied: Vec<UnitId> = found.into_iter().filter(|f| f.0 == nearest).map(|f| f.1).collect();
-    let pick = if tied.len() > 1 { tied[(b.pick_number(tied.len() as i64) - 1) as usize] } else { tied[0] };
-    Some(pick)
+    let mut tied: Vec<NemesisPull> = found.into_iter().filter(|f| f.0 == nearest).map(|f| f.1).collect();
+    let k = if tied.len() > 1 { (b.pick_number(tied.len() as i64) - 1) as usize } else { 0 };
+    Some(tied.swap_remove(k))
 }
 
 /// Do follow-the-leader LRMs fly as plain ones: the shot passes into or through hostile ECM (the attacker or the target in a hostile field).

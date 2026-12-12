@@ -1,11 +1,13 @@
 //! iNarc specialty pods (Core pp.193-194; Daniel, 2026-12-10: "We should have what's needed to get the other iNarc ammo working"): an ECM pod puts
 //! its carrier in a hostile ECM field, a haywire pod adds +1 to the carrier's ranged attacks and stops it spotting, a Nemesis pod draws Artemis IV /
-//! Narc / semi-guided missiles onto the tagged friend standing on the line.
+//! Narc / semi-guided missiles onto the tagged friend standing on the line. A Nemesis pod lying in a HEX does the same (Daniel, 2026-12-12: "Nemesis pods
+//! that are fired at a hex still attract fire", a forum ruling).
 //! Input: the 2 v 2 mirror (Red 1, Red 2 against Blue 1, Blue 2) from engine/reference/scenarios.zip.
 use btsim_core::attack_resolution;
 use btsim_core::battle::Battle;
 use btsim_core::dice::PcgDice;
 use btsim_core::electronics;
+use btsim_core::electronics::NemesisPull;
 use btsim_core::mech_state::NarcPod;
 use btsim_core::scenario::Scenario;
 use std::path::PathBuf;
@@ -76,10 +78,56 @@ fn a_nemesis_pod_on_a_friend_in_the_line_draws_artemis_narc_and_semi_guided_miss
     for p in b.units[1].narc_pods.iter_mut() {
         p.effective = true;
     }
-    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "narc"), Some(1));
-    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "artemis4"), Some(1));
-    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "semiguided"), Some(1));
+    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "narc"), Some(NemesisPull::Unit(1)));
+    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "artemis4"), Some(NemesisPull::Unit(1)));
+    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "semiguided"), Some(NemesisPull::Unit(1)));
     assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "standard"), None, "plain missiles are not drawn");
     b.units[1].hex = Some("0610".into()); // off the line
     assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "narc"), None, "the tagged friend must be on the line of sight");
+}
+
+fn hex_pod(b: &mut Battle, hex: &str, owner: usize) {
+    electronics::place_hex_pod(b, owner, hex);
+}
+
+#[test]
+fn a_nemesis_pod_lying_in_a_hex_on_the_line_draws_the_missiles_into_that_hex() {
+    let mut b = battle();
+    b.units[0].hex = Some("0512".into());
+    b.units[2].hex = Some("0508".into());
+    b.units[1].hex = Some("1501".into());
+    b.units[3].hex = Some("1502".into());
+    hex_pod(&mut b, "0510", 2);
+    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "narc"), None, "a pod in a hex works from the phase after it lands, too");
+    electronics::activate_hex_pods(&mut b);
+    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "narc"), Some(NemesisPull::Hex("0510".into())));
+    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "artemis4"), Some(NemesisPull::Hex("0510".into())));
+    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "standard"), None, "plain missiles are not drawn");
+    // Blue's own missiles are not drawn by Blue's pod
+    b.units[2].hex = Some("0512".into());
+    b.units[0].hex = Some("0508".into());
+    assert_eq!(electronics::nemesis_redirect(&mut b, 2, 0, "narc"), None, "a pod draws only its enemies' missiles");
+}
+
+#[test]
+fn a_hex_pod_off_the_line_draws_nothing_and_the_nearest_pod_on_the_line_wins() {
+    let mut b = battle();
+    b.units[0].hex = Some("0512".into());
+    b.units[2].hex = Some("0506".into());
+    b.units[3].hex = Some("1502".into());
+    hex_pod(&mut b, "0611", 2);
+    electronics::activate_hex_pods(&mut b);
+    b.units[1].hex = Some("1501".into());
+    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "narc"), None, "the pod's hex is off the line");
+    // a tagged friend at 0508 and a pod lying at 0510: the pod is nearer the attacker
+    b.units[1].hex = Some("0508".into());
+    pod(&mut b, 1, 2, "nemesis", true);
+    hex_pod(&mut b, "0510", 2);
+    electronics::activate_hex_pods(&mut b);
+    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "narc"), Some(NemesisPull::Hex("0510".into())));
+    // the pod moved further than the friend: the friend is drawn
+    b.chaff.hex_pods.retain(|p| p.hex != "0510");
+    hex_pod(&mut b, "0507", 2);
+    electronics::activate_hex_pods(&mut b);
+    assert_eq!(electronics::nemesis_redirect(&mut b, 0, 2, "narc"), Some(NemesisPull::Unit(1)));
 }
