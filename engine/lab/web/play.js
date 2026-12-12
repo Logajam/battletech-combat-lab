@@ -20,7 +20,7 @@ const LOCAB = { "Head": "H", "Center Torso": "CT", "Left Torso": "LT", "Right To
 const LOOKS = { slhisd: "SL-HIS Dark", slhis: "SL-HIS Light", w95: "Windows 95", modern: "Modern" };
 const pref = (k, d) => { try { const v = localStorage.getItem("bm_" + k); return v == null ? d : v; } catch (e) { return d; } };
 const setPref = (k, v) => { try { localStorage.setItem("bm_" + k, v); } catch (e) { /* storage off */ } };
-const O = { look: pref("look", "slhisd"), cvd: pref("cvd", "0") === "1", rings: pref("rings", "1") === "1", los: pref("los", "1") === "1", dbg: pref("dbg", "1") === "1", ids: pref("ids", "0") === "1", labels: pref("labels", "1") === "1", dice: pref("dice", "1") === "1", atk: pref("atk", "1") === "1", fx: pref("fx", "1") === "1", fxb: pref("fxb", "100") };
+const O = { look: pref("look", "slhisd"), cvd: pref("cvd", "0") === "1", rings: pref("rings", "1") === "1", los: pref("los", "1") === "1", dbg: pref("dbg", "1") === "1", ids: pref("ids", "0") === "1", labels: pref("labels", "1") === "1", dice: pref("dice", "1") === "1", atk: pref("atk", "1") === "1", fx: pref("fx", "1") === "1", fxb: pref("fxb", "100"), help: pref("help", "0") === "1" };   // help: the help notes on the panels (P39), off by default
 // movement colours follow MegaMek's (walk cyan, run yellow, jump red, MASC orange: verified 2026-12-02 against MegaMek GUIPreferences); the colour-blind set
 // (Okabe-Ito) also gives each mode its own line pattern
 // hexes that need MASC / a supercharger: MegaMek's own MASC colour (GUIPreferences BOARD_MOVE_MASC_COLOR, rgb 248,140,0); colour-blind palette: orange of the Okabe-Ito set
@@ -48,7 +48,7 @@ function saveFile(whenOver) {
            orders: { order_format: 1, engine: "browser", seed: String(SAVE.seed), human: SAVE.human, events: SAVE.events } };
 }
 function saveNow() {
-  if (SAVE.frozen || SAVE.candidate) return;   // a candidate timeline (REC layer: Meddle here) is not kept until its first answer is held   // leaving for another timeline: the page's pagehide must not write this game over the one just stored
+  if (SAVE.frozen || SAVE.candidate) return;   // a candidate timeline (REC layer: Modify here) is not kept until its first answer is held   // leaving for another timeline: the page's pagehide must not write this game over the one just stored
   const f = saveFile(); if (!f) return;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(f)); saveNow.warned = false; } catch (e) {
     // storage full or off: the game goes on, unsaved; say so once (code review S10), so a player who relies on the browser's copy knows
@@ -109,6 +109,25 @@ function saveToFile() {
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: "application/json" }));
   a.download = `${(f.title || "game").replace(/[^A-Za-z0-9_.-]+/g, "_")}_turn_save.combatlab-game.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+// REPORT A PROBLEM (Daniel, 2026-12-11: the report button "needs to come back ... with as much automation of data collection as we can manage"):
+// Menu > Game > Report a problem. A card with a link to a new GitHub issue filled in by bug_report.js (build, browser, screen, recent errors) and
+// by this page (game mode, turn and phase, the dice seed, answers recorded). The game file is the battle record: too big for the issue's
+// address, so the card offers it as a download to drag into the issue. Team names are left out (an online team is named after its player).
+function problemCard() {
+  const rows = [["Page", "play page" + (FRAMED ? " (in the Lab's frame)" : "")],
+    ["Game mode", ONL ? `online, ${ONL.role || "?"}, link ${ONL.peer ? ONL.peer.state : "?"}` : "local"],
+    ["Turn and phase", S.over ? "battle over" : String(S.phaseText || "starting").replace(/<[^>]*>/g, "")],
+    ["Dice seed", SAVE.seed != null ? String(SAVE.seed) : "none yet"],
+    ["Answers recorded", `${SAVE.events.length}${SAVE.parent ? ", on a branch (time travel)" : ""}`],
+    ["View", `${typeof MV !== "undefined" && MV.mode === "3d" ? "tabletop (3D)" : "map"}, look ${O.look || "?"}`]];
+  const has = !!saveFile(true);
+  PROBLEM = { title: "Problem in a game: ", extra: rows, attach: has ? "(Drag the game file here: it plays the battle again exactly. Menu: Save game to a file, or the button on the Report a problem card.)" : "(Drag a screenshot here if it helps.)" };
+  const url = window.BUGREPORT ? BUGREPORT.url(PROBLEM) : "https://github.com/Logajam/battletech-combat-lab/issues/new";
+  showCard(`<b>Report a problem</b><div class="msg">This opens a new issue on BattleROM's GitHub page (a free GitHub account is needed) with the build, your browser and screen, the turn, the dice seed and the page's recent errors filled in. Nothing personal is included, and nothing is sent until you press Submit there.</div>${has ? '<div class="msg">The game file lets the battle be played again exactly: download it and drag it into the issue.</div>' : ""}
+    <div class="row"><a class="go" href="${esc(url)}" target="_blank" rel="noopener">Open the report on GitHub</a>${has ? '<button data-act="save-file">Download the game file</button>' : ""}${ONL ? '<button data-act="online-log">Download the online log</button>' : ""}</div>
+    ${window.BUGREPORT ? '<div class="msg"><b>No GitHub account?</b> Copy the report or download it, then send it to the person who invited you to play, along with the game file.</div><div class="row"><button data-act="report-copy">Copy report</button><button data-act="report-download">Download report</button></div>' : ""}`);
+}
+let PROBLEM = null;   // the last report's details, for Copy report and Download report (no GitHub account): the same text, uncut
 // ONLINE PLAY (P6, Daniel 2026-12-01): this page was opened by the Lab's lobby (lab_online.js) with ?online=1; the Lab page keeps the connection
 // (window.opener.__online.peer, an OnlinePeer from online.js). Both machines play the WHOLE battle (both teams are Human on both) and trade only the
 // answers: my answers and my state-changing queries go to the other machine (`sendGame`), and a question about THEIR team waits for their answers

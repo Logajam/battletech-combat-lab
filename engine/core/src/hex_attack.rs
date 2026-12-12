@@ -75,12 +75,17 @@ pub struct HexCtx {
     pub other_heat: i64,
 }
 
-/// What a person fires at the hex: the weapons, and a torso twist chosen by hand (hexsides to the right, negative to the left).
+/// What a person fires at the hex: the weapons, and a torso twist chosen by hand (hexsides to the right, negative to the left), or
+/// `ARM_FLIP` for an arm flip chosen by hand.
 #[derive(Clone, Debug, Default)]
 pub struct HexChoice {
     pub weapons: Vec<ItemId>,
     pub twist: Option<i64>,
 }
+
+/// `HexChoice::twist` = ARM_FLIP: the person chose to FLIP the arms by hand (the page's flip arrow, Daniel 2026-12-12; Core p.62). A value no
+/// twist can have (twists run -2..=3), so the struct keeps its two fields (the keeper tests build it).
+pub const ARM_FLIP: i64 = 99;
 
 /// One way a weapon can fire at a hex: the round (munition and kind) and its plan.
 #[derive(Clone, Debug)]
@@ -444,6 +449,11 @@ fn item_parts(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound, tn: i64
 /// The arc action the shot is made with: the twist asked for, else the first that lets every chosen weapon bear, else the one that lets
 /// most bear (as a unit target's declaration does).
 fn pick_action(b: &Battle, ctx: &HexCtx, weapons: &[ItemId], twist: Option<i64>) -> (ArcKey, ArcAction) {
+    if twist == Some(ARM_FLIP) {
+        if let Some(c) = ctx.arc_choices.iter().chain(ctx.arc_extra.iter()).find(|(_, a)| a.flip) {
+            return c.clone();
+        }
+    }
     if let Some(t) = twist {
         if let Some(c) = ctx.arc_choices.iter().chain(ctx.arc_extra.iter()).find(|(_, a)| a.twist == t && !a.flip) {
             return c.clone();

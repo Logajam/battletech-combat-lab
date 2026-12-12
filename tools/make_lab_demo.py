@@ -86,8 +86,10 @@ def main(argv):
     body = page.split("<!--LAB-BODY-->")[1].split("<!--LAB-SCRIPT-->")[0]
     with open(os.path.join(WEB, "lab.css"), encoding="utf-8") as f:
         css = f.read()
+    with open(os.path.join(WEB, "bug_report.js"), encoding="utf-8") as f:
+        js = f.read() + "\n"      # Report a problem (the issue's details), first: it keeps the page's errors from the start
     with open(os.path.join(WEB, "boardart.js"), encoding="utf-8") as f:
-        js = f.read() + "\n"      # the shared map painting, ahead of lab.js
+        js += f.read() + "\n"      # the shared map painting, ahead of lab.js
     for part in ("lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js"):   # lab.js and its parts, in the page's order
         with open(os.path.join(WEB, part), encoding="utf-8") as f:
             js += f.read() + "\n"

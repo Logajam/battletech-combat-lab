@@ -1104,23 +1104,32 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[
     }
     let entered = uw.entered.is_some() as i64;
     let entry_gate = uw.entry_gate(b);
+    // the route drawn, as the page's legs; an entering unit's first leg is the step onto its edge hex
+    let legs_of = |path: &crate::drawn_route::Path| -> Vec<Value> {
+        let mut legs: Vec<Value> = Vec::new();
+        if entered == 1 {
+            legs.push(json!({"k": "forward", "hex": crate::hex_geometry::hex_label(uw.start.0, uw.start.1).unwrap_or_default(), "mp": uw.off}));
+        }
+        legs.extend(path.iter().map(|(_, (x, y, _), mp)| json!({"k": "forward", "hex": crate::hex_geometry::hex_label(*x, *y).unwrap_or_default(), "mp": mp + uw.off})));
+        legs
+    };
     let reach: Vec<Value> = crate::drawn_route::reach_back(b, &uw, &chain, back_reach)
         .iter()
         .filter_map(|e| {
             let (x, y, f) = e.state;
             let run = e.mode == "Run";
             let opt = move_options::prepare_options(b, mover, &[(x, y, f, e.walked.forward_count + entered, e.mode, e.mp)]).into_iter().next()?;
-            Some(json!({"hex": e.hex, "facing": e.facing, "mode": e.mode, "mp": e.mp, "boost": if boost { boost_needs(b, mover, &e.mode, e.mp).unwrap_or(0) } else { 0 }, "hexes": e.walked.forward_count + entered, "tmm": opt.tmm, "heat": opt.move_heat,
-                        "psrs": e.walked.always_psrs + entry_gate.0 + if run { e.walked.run_psrs + entry_gate.1 } else { 0 }, "hazard": e.walked.hazard + entry_gate.2}))
+            let mut o = json!({"hex": e.hex, "facing": e.facing, "mode": e.mode, "mp": e.mp, "boost": if boost { boost_needs(b, mover, &e.mode, e.mp).unwrap_or(0) } else { 0 }, "hexes": e.walked.forward_count + entered, "tmm": opt.tmm, "heat": opt.move_heat,
+                        "psrs": e.walked.always_psrs + entry_gate.0 + if run { e.walked.run_psrs + entry_gate.1 } else { 0 }, "hazard": e.walked.hazard + entry_gate.2});
+            // at the last waypoint each facing may arrive by its own route (bug B2: back, turn, back v a back-lateral shift): the page
+            // draws the route of the facing picked there
+            if (x, y) == chain.at {
+                o["legs"] = Value::from(legs_of(&e.path));
+            }
+            Some(o)
         })
         .collect();
-    // an entering unit's first leg is the step onto its edge hex
-    let mut legs: Vec<Value> = Vec::new();
-    if entered == 1 {
-        legs.push(json!({"k": "forward", "hex": crate::hex_geometry::hex_label(uw.start.0, uw.start.1).unwrap_or_default(), "mp": uw.off}));
-    }
-    legs.extend(chain.path.iter().map(|(_, (x, y, _), mp)| json!({"k": "forward", "hex": crate::hex_geometry::hex_label(*x, *y).unwrap_or_default(), "mp": mp + uw.off})));
-    json!({"reach": reach, "legs": legs})
+    json!({"reach": reach, "legs": legs_of(&chain.path)})
 }
 
 /// The Back up flags of a `way` query or an answer: `backs` (a true for each waypoint whose leg may back up) and `back_reach`.
@@ -2052,29 +2061,54 @@ impl Controller for Screen {
     }
 
     fn tag(&mut self, b: &mut Battle, attacker: UnitId, cands: &[crate::tag::TagCandidate]) -> Option<(UnitId, &'static str)> {
-        let list: Vec<Value> = cands.iter().map(|c| json!({"id": c.target, "name": name(b, c.target), "tn_mech": c.tn_mech, "tn_hex": c.tn_hex, "distance": crate::forces::distance(b, attacker, c.target)})).collect();
+        let cand_json = |b: &Battle, cs: &[crate::tag::TagCandidate]| -> Vec<Value> {
+            cs.iter().map(|c| json!({"id": c.target, "name": name(b, c.target), "tn_mech": c.tn_mech, "tn_hex": c.tn_hex, "distance": crate::forces::distance(b, attacker, c.target)})).collect()
+        };
+        let hex_json = |b: &Battle, hs: &[crate::tag::TagHex]| -> Vec<Value> { hs.iter().map(|h| json!({"hex": h.hex, "tn": h.tn, "weapon": b.units[attacker].items[h.weapon].name})).collect() };
+        let list = cand_json(b, cands);
         // bare hexes the team's artillery, Thunder ammunition, cannons or LRM 15/20s (mines) could use (tag.rs `hex_use`)
         let ground = crate::tag::hex_targets(b, attacker);
-        let hexes: Vec<Value> = ground.iter().map(|h| json!({"hex": h.hex, "tn": h.tn, "weapon": b.units[attacker].items[h.weapon].name})).collect();
-        let req = json!({"kind": "tag", "unit": attacker, "name": name(b, attacker), "candidates": list, "hexes": hexes});
-        let cs: Vec<(UnitId, bool, bool)> = cands.iter().map(|c| (c.target, c.tn_mech.is_some(), c.tn_hex.is_some())).collect();
-        let labels: Vec<String> = ground.into_iter().map(|h| h.hex).collect();
-        self.ask(b, req, |_, _| None, |b, a| match a["target"].as_u64() {
-            None => match a["hex"].as_str() {
-                Some(h) if labels.iter().any(|l| l == h) => {
-                    b.tag_hex_pick = Some(h.to_string());
-                    Ok(None)
+        let hexes = hex_json(b, &ground);
+        // TWIST OR FLIP BEFORE TAG (Core p.53; P34, Daniel 2026-12-12): each twist / arm flip the unit may declare first, with what it could TAG
+        // then. The page draws them as arrows on the unit's hex; the answer's `twist` / `flip` picks one, declared before the roll.
+        let stances = crate::tag::twist_stances(b, attacker);
+        let stance_json: Vec<Value> = stances.iter().map(|st| json!({"twist": st.action.twist, "flip": st.action.flip, "candidates": cand_json(b, &st.cands), "hexes": hex_json(b, &st.hexes)})).collect();
+        let req = json!({"kind": "tag", "unit": attacker, "name": name(b, attacker), "candidates": list, "hexes": hexes, "stances": stance_json});
+        // what may be designated in each stance: the unit as it stands first (None), then each twist / flip
+        let mut offers: Vec<(Option<crate::mech_state::ArcAction>, Vec<(UnitId, bool, bool)>, Vec<String>)> =
+            vec![(None, cands.iter().map(|c| (c.target, c.tn_mech.is_some(), c.tn_hex.is_some())).collect(), ground.into_iter().map(|h| h.hex).collect())];
+        for st in stances {
+            offers.push((Some(st.action), st.cands.iter().map(|c| (c.target, c.tn_mech.is_some(), c.tn_hex.is_some())).collect(), st.hexes.into_iter().map(|h| h.hex).collect()));
+        }
+        self.ask(b, req, |_, _| None, |b, a| {
+            let twist = a["twist"].as_i64().unwrap_or(0);
+            let flip = a["flip"].as_bool() == Some(true);
+            let (action, cs, labels) = if twist == 0 && !flip {
+                &offers[0]
+            } else {
+                offers.iter().find(|o| o.0.as_ref().is_some_and(|x| x.twist == twist && x.flip == flip)).ok_or_else(|| "it cannot twist or flip that way before its TAG".to_string())?
+            };
+            let pick: Option<(UnitId, &'static str)> = match a["target"].as_u64() {
+                None => match a["hex"].as_str() {
+                    Some(h) if labels.iter().any(|l| l == h) => {
+                        b.tag_hex_pick = Some(h.to_string());
+                        None
+                    }
+                    Some(_) => return Err("TAG cannot designate that hex".to_string()),
+                    None => return Ok(None), // no TAG this turn: no twist or flip is declared either
+                },
+                Some(t) => {
+                    let aim = if a["aim"].as_str() == Some("hex") { "hex" } else { "mech" };
+                    match cs.iter().find(|c| c.0 == t as usize) {
+                        Some(c) if (aim == "hex" && c.2) || (aim == "mech" && c.1) => Some((t as usize, aim)),
+                        _ => return Err("TAG cannot designate that".to_string()),
+                    }
                 }
-                Some(_) => Err("TAG cannot designate that hex".to_string()),
-                None => Ok(None),
-            },
-            Some(t) => {
-                let aim = if a["aim"].as_str() == Some("hex") { "hex" } else { "mech" };
-                match cs.iter().find(|c| c.0 == t as usize) {
-                    Some(c) if (aim == "hex" && c.2) || (aim == "mech" && c.1) => Ok(Some((t as usize, aim))),
-                    _ => Err("TAG cannot designate that".to_string()),
-                }
+            };
+            if let Some(act) = action {
+                crate::tag::declare_stance(b, attacker, act);
             }
+            Ok(pick)
         })
     }
 
@@ -2190,7 +2224,9 @@ impl Controller for Screen {
                         return Err(format!("weapon {} cannot fire at this hex", id));
                     }
                 }
-                Ok(crate::hex_attack::HexChoice { weapons: ids, twist: a["twist"].as_i64() })
+                // the page's flip arrow sends `flip` (Core p.62): carried as the ARM_FLIP twist
+                let twist = if a["flip"].as_bool() == Some(true) { Some(crate::hex_attack::ARM_FLIP) } else { a["twist"].as_i64() };
+                Ok(crate::hex_attack::HexChoice { weapons: ids, twist })
             },
         )
     }
@@ -2222,8 +2258,15 @@ impl Controller for Screen {
                             return Err(format!("weapon {} cannot fire at this target", id));
                         }
                     }
+                    // an ARM FLIP the person chose by hand (the answer's `flip`; the page's flip arrow, Daniel 2026-12-12): the flip action, whose
+                    // arcs the choices list (Core p.62)
+                    let flip_pick = if a["flip"].as_bool() == Some(true) {
+                        Some(ctx.arc_choices.iter().position(|(_, act)| act.flip).ok_or_else(|| "it cannot flip its arms now".to_string())?)
+                    } else {
+                        None
+                    };
                     // a torso twist the person chose by hand (the answer's `twist`: hexsides to the right, negative to the left)
-                    let forced = match a["twist"].as_i64() {
+                    let forced = match a["twist"].as_i64().filter(|_| flip_pick.is_none()) {
                         Some(t) => Some((
                             ctx.arc_choices
                                 .iter()
@@ -2233,7 +2276,7 @@ impl Controller for Screen {
                                 .ok_or_else(|| "it cannot twist that way".to_string())?,
                             t,
                         )),
-                        None => None,
+                        None => flip_pick.map(|i| (i, 0)),
                     };
                     Ok((ids, cands, per_action, forced))
                 },

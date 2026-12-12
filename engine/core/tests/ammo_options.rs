@@ -5,6 +5,7 @@ use btsim_core::dice::PcgDice;
 use btsim_core::electronics::{self, FireControl};
 use btsim_core::fire_modes::{self, ShotPlan};
 use btsim_core::hex_geometry;
+use btsim_core::{attack_resolution, hex_attack};
 use btsim_core::hex_munitions as hm;
 use btsim_core::mech_state::{ArmorType, DamageType};
 use btsim_core::pyfmt::Num;
@@ -195,55 +196,68 @@ fn an_arrow_iv_launcher_lays_smoke_fire_and_a_minefield_on_the_targets_hex() {
     }
 }
 
-// ---- firing at a hex (hex_fire.rs) -----------------------------------------------------------------------------------------
-fn deploy_for_hex_fire(b: &mut Battle, a: usize) -> String {
-    use btsim_core::hex_fire;
+// ---- firing at a hex (hex_attack.rs; T1, 2026-12-12: these two were written for hex_fire.rs, removed with the hex-attack rework, P20) --
+/// A hex 7 to 17 hexes from unit `a` that `w` can be fired at with `round` (in range, arc and line of sight), with its attack context.
+fn hex_for(b: &mut Battle, a: usize, w: usize, round: &str) -> (String, hex_attack::HexCtx) {
     let c = xy(b, a);
-    let _ = c;
     let mut keys: Vec<String> = b.board.hexes.keys().cloned().collect();
     keys.sort();
-    let w = hex_fire::options(b, a)[0].weapon;
     for k in keys {
-        let p = hex_geometry::parse_hex_label(&k).unwrap();
-        let d = btsim_core::los::hex_distance(c, p);
-        if (7..=17).contains(&d) && btsim_core::attack_resolution::in_firing_arc(b, a, w, p) {
-            return k;
+        let d = btsim_core::los::hex_distance(c, hex_geometry::parse_hex_label(&k).unwrap());
+        if !(7..=17).contains(&d) {
+            continue;
+        }
+        let Ok(ctx) = hex_attack::prepare(b, a, &k, false) else { continue };
+        let Some(r) = hex_attack::rounds(b, a, w).into_iter().find(|r| r.munition == round) else { continue };
+        if hex_attack::weapon_tn(b, &ctx, w, &r).is_ok() {
+            return (k, ctx);
         }
     }
-    panic!("no hex in range and arc");
+    panic!("no hex in range, arc and sight");
 }
 
 #[test]
 fn a_person_can_fire_an_arrow_iv_at_an_empty_hex_and_the_round_has_its_effect() {
-    use btsim_core::hex_fire::{self, HexShot};
     for munition in ["standard", "smoke", "inferno_iv", "thunder"] {
         let (mut b, a, w, _t) = arrow_battle(21);
-        // load the launcher's first bin with the round under test (the second, homing, bin stays)
+        // load the launcher's first bin with the round under test (the second, homing, bin stays) and pick it, as the weapon grid's mode does
         for it in b.units[a].items.iter_mut() {
             if it.category.as_deref() == Some("ammo") && it.munition.as_deref() == Some("standard") {
                 it.munition = Some(munition.to_string());
             }
         }
-        let opts = hex_fire::options(&mut b, a);
-        assert!(opts.iter().any(|o| o.munition == munition && o.weapon == w), "{} is offered", munition);
-        let hex = deploy_for_hex_fire(&mut b, a);
-        let heat = hex_fire::resolve(&mut b, a, &HexShot { weapon: w, hex: hex.clone(), munition: munition.to_string() });
-        assert!(heat >= 0);
-        assert!(b.hex_fired.contains(&(a, w)), "the weapon is spent for the phase");
-        assert!(!hex_fire::options(&mut b, a).iter().any(|o| o.weapon == w), "and no longer offered");
+        let name = b.units[a].side_name.clone().unwrap_or_default();
+        b.player.unit_mut(&name).munition.insert(w, munition.to_string());
+        assert!(hex_attack::rounds(&mut b, a, w).iter().any(|r| r.munition == munition), "{} is offered", munition);
+        assert_eq!(hex_attack::chosen_round(&mut b, a, w).map(|r| r.munition), Some(munition.to_string()), "the pick is the round fired");
+        let (hex, ctx) = hex_for(&mut b, a, w, munition);
+        let mut rep = attack_resolution::SideReport::default();
+        let fired = hex_attack::fire(&mut b, &ctx, &hex_attack::HexChoice { weapons: vec![w], twist: None }, &mut rep);
+        assert_eq!(fired, vec![w], "{} is fired", munition);
+        assert!(rep.weapon_heat >= 0);
+        // the weapon is spent for the phase: the hex is the unit's primary target and the launcher is used
+        let st = btsim_core::split_fire::state_of(&b, a).unwrap();
+        assert_eq!(st.primary, btsim_core::split_fire::Aim::Hex(hex.clone()));
+        assert!(st.used.contains(&w));
         let log = b.log.lines.join("\n");
-        assert!(log.contains(&format!("at hex {}", hex)), "{}", log);
+        assert!(log.contains(&format!("-> hex {}", hex)), "{}", log);
     }
 }
 
 #[test]
 fn a_hex_shot_out_of_range_is_refused() {
-    use btsim_core::hex_fire::{self, HexShot};
     let (mut b, a, w, _t) = arrow_battle(22);
-    let here = b.units[a].hex.clone().unwrap_or_else(|| { xy(&mut b, a); b.units[a].hex.clone().unwrap() });
-    let heat = hex_fire::resolve(&mut b, a, &HexShot { weapon: w, hex: here, munition: "standard".into() });
-    assert_eq!(heat, 0);
-    assert!(b.hex_fired.is_empty(), "no shot was made");
+    let here = b.units[a].hex.clone().unwrap_or_else(|| {
+        xy(&mut b, a);
+        b.units[a].hex.clone().unwrap()
+    });
+    // the unit's own hex is inside the launcher's minimum range: no round can be fired there
+    let refused = match hex_attack::prepare(&mut b, a, &here, true) {
+        Err(_) => true,
+        Ok(ctx) => hex_attack::rounds(&mut b, a, w).iter().all(|r| hex_attack::weapon_tn(&mut b, &ctx, w, r).is_err()),
+    };
+    assert!(refused, "a shot at the unit's own hex is refused");
+    assert!(btsim_core::split_fire::state_of(&b, a).is_none_or(|s| s.used.is_empty()), "no shot was made");
 }
 
 /// What lies on the board is reported for the pages (and each replay step) as three lists: fires, minefields (hex, clusters) and smoke (hex, density).

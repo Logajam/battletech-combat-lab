@@ -232,7 +232,7 @@ pub fn unit_state(b: &Battle, u: usize) -> Value {
             if dead.is_empty() { None } else { Some((loc.clone(), json!(dead))) }
         })
         .collect();
-    json!({
+    let mut out = json!({
         "hex": m.hex,
         "facing": m.facing,
         "crit_dead": crit_dead,
@@ -245,7 +245,13 @@ pub fn unit_state(b: &Battle, u: usize) -> Value {
         "hp": crate::attack_resolution::total_hp(m).to_json(),
         "pilot_hits": m.pilot_hits,
         "locs": locs,
-    })
+    });
+    // ARMS FLIPPED (Core p.62; Daniel, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)"): only when
+    // they are, so the records of every other step stay as they were
+    if crate::arcs::current_action(m).flip {
+        out["flip"] = json!(true);
+    }
+    out
 }
 
 /// Width, height and each hex's level and terrain features (`_board`): a water hex shows its surface, a building its

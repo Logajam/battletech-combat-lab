@@ -290,8 +290,14 @@ def kit_game(lab, kinds):
                     pending.append((r["unit"], o["facing"], "drop"))
                     kinds.add("drop_sent")
         elif k == "tag":
-            c = r["candidates"][0]
-            ans = {"target": c["id"], "aim": "mech" if c["tn_mech"] is not None else "hex"}
+            # P34 (2026-12-12): a person is also asked when only a twist or arm flip would bring a target into reach (r["stances"]);
+            # with nothing in reach as the unit stands, this script declines (no TAG, no twist), as before
+            if r["candidates"]:
+                c = r["candidates"][0]
+                ans = {"target": c["id"], "aim": "mech" if c["tn_mech"] is not None else "hex"}
+            else:
+                kinds.add("tag_stance_only")
+                ans = {"target": None}
         elif k == "target":
             # THE SPOTTING ACTION (Daniel, 2026-12-03): no spot question; while a unit is asked its target, a spotter is set by query
             if "spot" not in kinds and not r.get("secondary"):

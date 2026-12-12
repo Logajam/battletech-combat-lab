@@ -7,7 +7,7 @@ const munName = (m) => { const t = String(m || "standard").replace(/_/g, " "); r
 const rangeText = (r) => (r ? `${r.min ?? "-"}/${r.short}/${r.medium}/${r.long}` : "?");
 const dmgText = (w) => (w.damage ? w.damage : w.rack ? w.rack + " msl" : "-");
 function equipBody(u) {
-  const e = eq(u), mine = u.team === S.myTeam; if (!mine) return '<div class="msg">The switches of an enemy unit are not yours to set.</div>';
+  const e = eq(u), mine = u.team === S.myTeam; if (!mine) return '<div class="msg">Enemy unit: view only.</div>';
   // online (S1, 2026-12-11): a switch set while the other player's question shows would be applied at a different point of the battle on
   // their machine, so the switches wait for this player's own question
   if (S.theirs) return '<div class="msg">The switches can be set when the next question is yours. The other player is answering now.</div>';
@@ -19,12 +19,13 @@ function equipBody(u) {
   rows.push(`<div id="flushsec"></div>`);
   if (e.coolant.pods) rows.push(coolantRow(e));
   if (e.radical.has) rows.push(radicalRow(e));
-  if (e.boost.has) rows.push(`<div class="sw"><label>MASC / supercharger</label><span class="msg">chosen with the destination: hexes that need them are tinted orange on the move screen (next roll ${e.boost.tn}+)</span></div>`);
+  if (e.boost.has) rows.push(`<div class="sw"><label>MASC / supercharger</label><span class="msg"><span class="hlp">Used when the route needs it (orange hexes). </span>Next roll ${e.boost.tn}+.</span></div>`);
   { const pr = powerRow(e); if (pr) rows.push(pr); }   // voluntary shutdown: set any time, done in the next End Phase (p.105)
   for (const j of e.jammed || []) rows.push(`<div class="sw"><label>${esc(j.name)} jammed</label><button class="sm ${j.unjam ? "on" : ""}" data-act="sw-unjam1" data-name="${esc(j.name)}">${j.unjam ? "Clear it next turn" : "Leave it"}</button></div>`);
   for (const c of e.capacitors || []) rows.push(`<div class="sw"><label>${esc(c.name)} ${c.bombast ? "bombast laser" : "capacitor"}${c.charged ? " (charged)" : ""}</label><button class="sm ${c.charge ? "on" : ""}" data-act="sw-cap" data-name="${esc(c.name)}">&#9889; ${c.charge ? "Charge" : "Fire normally"}</button> <button class="sm ${c.auto ? "on" : ""}" data-act="sw-auto" data-name="${esc(c.name)}" title="Charge it on every turn it is not fired and not charged yet">auto</button></div>`);
-  rows.push(`<div class="sw"><label>Auto eject</label><span class="msg">Ejection is not built yet. ${headAmmo ? '<b class="warnt">&#9888; This unit carries ammunition in the head and auto eject is off.</b>' : ""}</span></div>`);
-  return rows.join("") + `<div class="msg">A switch stays as you set it and counts from the next Heat Phase. Switches can be set while a question is waiting${ONL ? " (online, while the question is yours)" : ""}.</div>`;
+  // AUTO EJECT: no row until ejection is built (P39 item 18); the warning for ammunition in the head stays
+  if (headAmmo) rows.push(`<div class="sw"><label>Auto eject</label><span class="msg"><b class="warnt">&#9888; This unit carries ammunition in the head and auto eject is off.</b></span></div>`);
+  return rows.join("") + `<div class="msg hlp">Switches take effect in the next Heat Phase.</div>`;
 }
 // a coolant pod line: Hold, or flush one pod (by location) in this turn's Heat Phase
 function coolantRow(e, uid) {
@@ -101,7 +102,7 @@ function act(t, kind, info = {}) {
     }
     case "reset-controls": resetControls(); UI.menu = false; drawMenu(); return;
     case "menu": if (kind === "long") openInsp("Options", null, null, "a long press on Menu"); else { UI.menu = !UI.menu; drawMenu(); layoutPanels(); } return;
-    case "rec": TT.toggle(); return;   // the REC layer (tt_layer.js); the old card list (timeTravelCard) is kept for the branch test until meddling replaces it
+    case "rec": TT.toggle(); return;   // the REC layer (tt_layer.js); the old card list (timeTravelCard) is kept for the branch test until Modify replaces it
     case "branch": $("card").style.display = "none"; branchFrom(+d.at); return;
     case "fwd-child": UI.menu = false; drawMenu(); forwardToChild(); return;
     case "back-parent": UI.menu = false; drawMenu(); backToParent(); return;
@@ -112,6 +113,7 @@ function act(t, kind, info = {}) {
     case "inspect": if (UI.insp && UI.insp.open) { UI.insp.open = 0; chrome(); return; }   // a second press closes it (prompt 2.2)
       if (UI.last) { const L = UI.last; openInsp(L.kind === "unit" ? "Unit" : "Hex", L.kind === "unit" ? (unit(L.id) || {}).hex : L.l, L.kind === "unit" ? L.id : null, "the Last line"); } return;
     case "report": UI.menu = false; toggleReport(); return;
+    case "bug-report": UI.menu = false; drawMenu(); if (window.BUGREPORT) BUGREPORT.ready().then(problemCard); else problemCard(); return;
     case "report-close": closeReport(); return;
     case "card-close": $("card").style.display = "none"; return;
     // ---- the action buttons
@@ -206,6 +208,7 @@ function act(t, kind, info = {}) {
     case "dice": O.dice = !O.dice; setPref("dice", O.dice ? "1" : "0"); if ($("report").firstChild) renderReport(); break;
     case "dbg": O.dbg = !O.dbg; setPref("dbg", O.dbg ? "1" : "0"); break;
     case "ids": O.ids = !O.ids; setPref("ids", O.ids ? "1" : "0"); break;
+    case "help": O.help = !O.help; setPref("help", O.help ? "1" : "0"); applyLook(); break;   // the help notes (class hlp): off by default (P39)
     case "los": O.los = !O.los; setPref("los", O.los ? "1" : "0"); break;
     case "rings": O.rings = !O.rings; setPref("rings", O.rings ? "1" : "0"); break;
     case "labels": O.labels = !O.labels; setPref("labels", O.labels ? "1" : "0"); if (S.board) buildMap(); break;
@@ -220,6 +223,8 @@ function act(t, kind, info = {}) {
     case "save-file": UI.menu = false; drawMenu(); saveToFile(); return;
     case "online-info": return;
     case "online-log": onlineLogDownload(); return;
+    case "report-copy": if (window.BUGREPORT && PROBLEM) BUGREPORT.copy(BUGREPORT.text(PROBLEM)).then((ok) => toast(ok ? "Report copied: paste it into a message" : "Could not copy here: use Download report")); return;
+    case "report-download": if (window.BUGREPORT && PROBLEM) BUGREPORT.download(BUGREPORT.text(PROBLEM)); return;
     case "online-reconnect": UI.menu = false; drawMenu(); window.onlineConnectDialog(ONL.peer, { only: ONL.role === "host" ? "host" : "join", title: "Reconnect" }); return;
     case "online-leave": UI.menu = false; drawMenu(); if (confirm("Leave the online game? The other player is told the connection closed.")) { ONL.peer.close(); toLab("index.html", "close"); } return;
     case "get-results": getResults(); return;
@@ -316,10 +321,10 @@ async function commitNow() {
   // an armed booby trap asks first, with a big red button (the box the MASC question uses; Daniel, 2026-12-10)
   if (S.booby && boobyReq() && !S.boobyOk && (k === "fire" || k === "phys")) { boobyConfirm(); return; }
   S.boobyOk = false;
-  if (r.kind === "tag") { const c = tagCand(), f = tagFree(); send(f ? { hex: f.hex } : c && tagTn(c) != null ? { target: c.id, aim: S.tag.aim } : { target: null }); return; }
+  if (r.kind === "tag") { const c = tagCand(), f = tagFree(), st = tagStanceAnswer(); send(f ? { hex: f.hex, ...st } : c && tagTn(c) != null ? { target: c.id, aim: S.tag.aim, ...st } : { target: null }); return; }
   if (r.kind === "deploy") { if (S.dp && S.dp.hex) send({ hex: S.dp.hex, facing: S.dp.facing }); return; }
   if (k === "end") { send({}); return; }
-  if (k === "fire") { if (S.fire) { if (S.fire.assign.size) fireGo(); else send({ target: null, ...boobyJ() }); return; } if (S.decl) { if (S.decl.sel.size) send({ weapons: [...S.decl.sel], charge: [...S.decl.charge], aim: { ...S.decl.aim }, ...(UI.twist != null ? { twist: UI.twist } : {}), ...boobyJ() }); else send({ weapons: [], ...boobyJ() }); } return; }
+  if (k === "fire") { if (S.fire) { if (S.fire.assign.size) fireGo(); else send({ target: null, ...boobyJ() }); return; } if (S.decl) { if (S.decl.sel.size) send({ weapons: [...S.decl.sel], charge: [...S.decl.charge], aim: { ...S.decl.aim }, ...(UI.flip ? { flip: true } : UI.twist != null ? { twist: UI.twist } : {}), ...boobyJ() }); else send({ weapons: [], ...boobyJ() }); } return; }
   if (k === "phys") { UI.done.add(r.unit); physCommit(); return; }
   if (r.kind === "move_order" && (!S.mv || (S.pstand && !S.dest && !S.attackSel))) { send({ unit: S.sel }); return; }   // nothing planned (a prone unit with no plan): choose it, and its own questions follow
   if (!moving() && !standing()) return;

@@ -149,7 +149,10 @@ function wireCommit() {
 // double-clicking the title docks it again. Positions are kept in the browser (localStorage), "Reset layout" clears them.
 const LAYOUT_KEY = "combatlab.layout.v1";
 let zTop = 30;
-const raiseWindow = (el) => { el.style.zIndex = ++zTop; };         // a window that opens, or is clicked, goes on top of the others
+// a window that opens, or is clicked, goes on top of the others. A window that must clear the Viewer (z-index 50) names its floor in
+// data-z-min (the report: it opens from the Viewer's bar); the counter climbs to it, so windows raised later stay above it. An inline
+// z-index beats the stylesheet, so the floor has to be here, not only in lab.css (the report opened UNDER the Viewer: keeper K10).
+const raiseWindow = (el) => { el.style.zIndex = zTop = Math.max(zTop + 1, +el.dataset.zMin || 0); };
 try { lab.layout = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "{}") || {}; } catch (e) { lab.layout = {}; }
 function saveLayout() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(lab.layout)); } catch (e) { /* storage off */ } }
 const narrow = () => window.matchMedia("(max-width: 900px)").matches;

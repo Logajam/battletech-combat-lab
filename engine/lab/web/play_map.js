@@ -303,6 +303,8 @@ function drawUnits(layer) {
     if (u.twist) { const F = ["N", "NE", "SE", "S", "SW", "NW"], tf = F[(F.indexOf(u.facing) + u.twist + 6) % 6], t = DIR[tf] || DIR.N;
       tri(t, 0.62, 0.36, 5, "#ffb000", 1);
       const tt = el("title", {}, g); tt.textContent = `torso twisted to face ${tf}`; }
+    // ARMS FLIPPED: a small amber arrow to the REAR on the base (the way the arm weapons point now), beside the FLIP flag
+    if (u.flip) { const F = ["N", "NE", "SE", "S", "SW", "NW"], rf = F[(F.indexOf(u.facing) + 3) % 6]; tri(DIR[rf] || DIR.S, 0.62, 0.36, 5, "#ffb000", 1); const tt = el("title", {}, g); tt.textContent = "arms flipped: arm weapons face the rear"; }
     // moved this turn: a check mark on the hex base
     if (movedMark(u)) { const [mx, my] = P(u.hex, -0.55, -0.55, uh); el("circle", { cx: mx, cy: my, r: 7 * s, fill: "#2e7d4f", stroke: "#fff", "stroke-width": 1.2 * s, "pointer-events": "none" }, g); const ck = el("text", { x: mx, y: my + 3.5 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); ck.textContent = "\u2713"; }
     // placard: the first spot that does not cover a sprite or another placard
@@ -338,8 +340,10 @@ function drawUnits(layer) {
       el("rect", { x: bx + hw, y: by, width: hw * v.r, height: bh, fill: cf(v.r) }, gp);
       el("line", { x1: bx + hw, y1: by, x2: bx + hw, y2: by + bh, stroke: "#000", "stroke-width": 0.9 * k }, gp);
     });
-    if (u.prone) { const p = el("text", { x: x + 16 * s, y: y - 18 * s, "font-size": 8 * s, fill: "#ffd400", "font-weight": 700, stroke: "#000", "stroke-width": 2 * s, "paint-order": "stroke" }, g); p.textContent = "PRONE"; }
-    if (u.shutdown) { const p = el("text", { x: x + 16 * s, y: y - 8 * s, "font-size": 8 * s, fill: "#e07468", "font-weight": 700, stroke: "#000", "stroke-width": 2 * s, "paint-order": "stroke" }, g); p.textContent = "OFF"; }
+    // STATE FLAGS by the unit, stacked (Daniel, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)"):
+    // PRONE, OFF (shut down) and FLIP (arms reversed, Core p.62: arm weapons fire into the rear arc until the End Phase). A torso twist has its arrow.
+    const flags = [[u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip, "FLIP", "#ffb000"]].filter((x) => x[0]);
+    flags.forEach(([, txt, fc], i) => { const p = el("text", { x: x + 16 * s, y: y - (18 - 10 * i) * s, "font-size": 8 * s, fill: fc, "font-weight": 700, stroke: "#000", "stroke-width": 2 * s, "paint-order": "stroke", "data-flag": txt }, g); p.textContent = txt; });
   }
 }
 // the units at the centre of attention: the active one, the target, the last clicked

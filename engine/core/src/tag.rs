@@ -3,6 +3,7 @@ use crate::attack_resolution::single_attack_tn;
 use crate::battle::{Battle, UnitId};
 use crate::damage_resolution::get_weapons;
 use crate::fire_modes::bin_kinds;
+use crate::mech_state::ArcAction;
 use crate::mech_state::all_crew_unconscious;
 use crate::weapon_profiles::is_arrow;
 use crate::weapon_rules::canonical_name;
@@ -157,6 +158,54 @@ pub fn candidates(b: &mut Battle, attacker: UnitId) -> Vec<TagCandidate> {
     out
 }
 
+/// TWIST OR FLIP BEFORE TAG (Core p.53; backlog P34, Daniel 2026-12-12): "immediately prior to firing TAG" a 'Mech may torso-twist or flip its
+/// arms (pp.61-62); it then cannot do either again that turn, so the twist / flip stands for its fire and physical attacks. One stance the unit
+/// could take for its TAG, with the enemies and the bare hexes it could designate standing that way.
+#[derive(Clone, Debug)]
+pub struct TagStance {
+    pub action: ArcAction,
+    pub cands: Vec<TagCandidate>,
+    pub hexes: Vec<TagHex>,
+}
+
+/// The twists and the arm flip `attacker` may declare just before its TAG, each with what it could designate then (the unit as it stands is
+/// `candidates` / `hex_targets`, not listed here). Empty when it cannot designate, has already declared a twist or flip this turn (p.61: one a
+/// turn), or can do neither (a quad, a prone 'Mech: p.62). Read only: the unit's arcs are put back as they were. Asked for a PERSON's unit only
+/// (human_bots.rs, play_session.rs); the bots designate as they stand, as before.
+pub fn twist_stances(b: &mut Battle, attacker: UnitId) -> Vec<TagStance> {
+    if !can_designate(b, attacker) || b.units[attacker].arc_action_locked.unwrap_or(false) {
+        return Vec::new();
+    }
+    let m = &b.units[attacker];
+    let turret = crate::arcs::current_action(m).turret;
+    let mut acts: Vec<ArcAction> = crate::arcs::twist_offsets(m).into_iter().filter(|t| *t != 0).map(|t| ArcAction { twist: t, flip: false, turret: turret.clone() }).collect();
+    if !m.prone && crate::arcs::can_flip_arms(m) {
+        acts.push(ArcAction { twist: 0, flip: true, turret: turret.clone() });
+    }
+    let saved = (m.arc_action.clone(), m.torso_twist, m.arms_flipped);
+    let mut out = Vec::new();
+    for action in acts {
+        let u = &mut b.units[attacker];
+        u.arc_action = Some(action.clone());
+        u.torso_twist = Some(action.twist);
+        u.arms_flipped = Some(action.flip);
+        let cands = candidates(b, attacker);
+        let hexes = hex_targets(b, attacker);
+        out.push(TagStance { action, cands, hexes });
+    }
+    let u = &mut b.units[attacker];
+    (u.arc_action, u.torso_twist, u.arms_flipped) = saved;
+    out
+}
+
+/// A person's twist or arm flip just before their TAG (p.53): declared now, so it stands for the rest of the turn (arcs.rs `declare` locks it;
+/// the fire and physical phases then offer only this stance) and the TAG's number is taken with it.
+pub fn declare_stance(b: &mut Battle, attacker: UnitId, action: &ArcAction) {
+    crate::arcs::declare(&mut b.units[attacker], action.clone());
+    let a_name = b.units[attacker].side_name.clone().unwrap_or_default();
+    b.log(format!("  [TAG] {} {} before firing TAG; it stands for the rest of the turn (Core p.53).", a_name, crate::arcs::describe(action)));
+}
+
 /// The Devices step of the TAG phase, run before the TAG designations (Daniel, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase,
 /// the pods before any TAG roll). `device` lets a person decide for their own units (None: the bot rule decides).
 pub fn device_step(b: &mut Battle, order: &[UnitId], device: &mut dyn FnMut(&mut Battle, UnitId, &crate::chaff::DeviceOffer) -> Option<crate::chaff::DeviceAnswer>) {
@@ -185,7 +234,9 @@ pub fn designation_units(b: &mut Battle, order: &[UnitId], target_of: &mut dyn F
         let cands = candidates(b, attacker);
         // a bare hex is on offer too (hex_use); only a person's choice can take it, a bot's answer is None for it (gladiator_bots.rs) and goes on below
         let ground = hex_targets(b, attacker);
-        if !cands.is_empty() || !ground.is_empty() {
+        // a person may also be asked when nothing is in reach as the unit stands: a twist or flip before the TAG may bring a target into its arc
+        // (p.53; human_bots.rs asks only then). The bots' answer to that is None and they go on below as before.
+        if !cands.is_empty() || !ground.is_empty() || can_designate(b, attacker) {
             b.tag_hex_pick = None;
             if let Some(choice) = chosen(b, attacker, &cands) {
                 if let Some((target, aim)) = choice {

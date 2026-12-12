@@ -116,6 +116,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
 
   // ---------------------------------------------------------------- the board at a past step (one draw at a time)
   function enter() {
+    if (st.entered) return null;                         // already drawing from the past state (chrome called inside redraw): the outer draw puts it back
     const EMPTY = { fires: [], mines: [], smoke: [] };
     const i = pastIndex(); if (i == null) { MV.setEffects(S.effects || EMPTY); return null; }   // the live board's own fire, mines and smoke
     const stp = st.steps[i], saved = { units: S.units, log: S.log, req: S.req, fx: S.effects };
@@ -127,7 +128,8 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
       return q; });
     S.log = st.logEnd[i] != null ? st.log.slice(0, st.logEnd[i]) : [];
     S.req = null;                                        // the live question's controls are not shown over a past board
-    return () => { S.units = saved.units; S.log = saved.log; S.req = saved.req; S.effects = saved.fx; };
+    st.entered = true;
+    return () => { st.entered = false; S.units = saved.units; S.log = saved.log; S.req = saved.req; S.effects = saved.fx; };
   }
   const hexesOf = (w) => String(w || "").split(/\s+/).filter(Boolean).map((e) => e.split("/")[0]);
   const evs = () => (st.rec && st.rec.events) || [];
@@ -282,11 +284,11 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const i = pastIndex(), shown = i == null ? st.steps.length - 1 : i, d = describe(shown), s = st.steps[shown];
     const turnIdx = st.turnList.indexOf(turnOf(s)), list = st.byTurn[turnIdx] || [];
     const ctx = list.map((j) => `<div class="${j === shown ? "cur" : ""}" data-tt-go="${j}">${esc(st.steps[j].phase)}</div>`).join("");
-    const can = i != null && meddleSpec(i);
-    const banner = SAVE.candidate ? '<div class="tt-l crit">A NEW TIMELINE, not kept yet. Hold Meddle on your first answer to keep it. Live, or closing REC, goes back to the game you left.</div>' : "";
+    const can = i != null && modifySpec(i);
+    const banner = SAVE.candidate ? '<div class="tt-l crit">A NEW TIMELINE, not kept yet. Hold Modify on your first answer to keep it. Live, or closing REC, goes back to the game you left.</div>' : "";
     return nameHtml(`${banner}<div class="tt-h">${i == null ? "Live: the latest action was" : esc(KIND[s.k] || "")}</div>${d.html}
-      <div class="tt-do"><button data-tt-do="live" class="${i == null ? "on" : ""}">${st.replay ? "End" : "Live"}</button>${st.replay && i != null ? '<button data-tt-do="from" class="go">Play from here</button>' : ""}${can ? '<button data-tt-do="meddle">Meddle here</button>' : ""}</div>
-      ${i != null && !can ? '<div class="tt-l miss">Meddle is for a unit\'s move, shot or physical attack.</div>' : ""}${i == null && !SAVE.candidate ? '<div class="tt-l miss">Move a slider back to an action, then press Meddle here to take it over.</div>' : ""}
+      <div class="tt-do"><button data-tt-do="live" class="${i == null ? "on" : ""}">${st.replay ? "End" : "Live"}</button>${st.replay && i != null ? '<button data-tt-do="from" class="go">Play from here</button>' : ""}${can ? '<button data-tt-do="modify">Modify here</button>' : ""}</div>
+      ${i != null && !can ? '<div class="tt-l miss">Modify is for a unit\'s move, shot or physical attack.</div>' : ""}${i == null && !SAVE.candidate ? '<div class="tt-l miss">Move a slider back to an action, then press Modify here to take it over.</div>' : ""}
       <div class="tt-ctx"><b>This turn</b>${ctx}</div>${d.raw ? `<div class="tt-raw">${esc(d.raw)}</div>` : ""}`);
   }
   function timelinesHtml() {
@@ -296,7 +298,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   }
   function doAction(a) {
     if (a === "live") { if (SAVE.candidate) return abandon(); live(); }
-    else if (a === "meddle") meddleHere();
+    else if (a === "modify") modifyHere();
     else if (a === "apply") { if (st.replay) playFromHere(true); else applyTeams(); }
     else if (a === "from") playFromHere(false);
     else if (a === "keep") { commitCandidate(); toast("Kept: this is the game now."); }
@@ -341,7 +343,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     copyOf("tt-inspcopy", !!(UI.insp && UI.insp.open), document.querySelector('#app [data-act="inspect"]'), "inspect", "Close");
   }
 
-  // ---------------------------------------------------------------- meddling: a candidate timeline (prompt Section 3)
+  // ---------------------------------------------------------------- Modify: a candidate timeline (prompt Section 3)
   // The step the person looks at, as a cut in the order list. A move is one decision, so the cut is just before it. All fire declarations (and all
   // physical ones) are made before any is resolved, so the cut for a fire / physical step is at the start of that phase and the person takes over
   // THAT unit's decisions. `flow` = how many list events (not branch events) had been written when the step before the cut was marked.
@@ -351,7 +353,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     if (s.k === "fire" || s.k === "phys") { const f = st.steps.findIndex((x) => turnOf(x) === turnOf(s) && x.k === s.k); if (f >= 0) j = f; }
     return { after: j, flow: j === 0 ? 0 : st.steps[j - 1].orders };
   }
-  function meddleSpec(i) {
+  function modifySpec(i) {
     const s = st.steps[i]; if (!s || !s.unit || !["move", "fire", "phys"].includes(s.k)) return null;
     const team = teamOf(s.unit); if (!team) return null;
     return s.k === "move" ? { team, phase: "move" } : { team, phase: s.k, unit: s.unit };
@@ -407,9 +409,9 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     setPhase("Replay: " + ((S.setup && S.setup.teams) ? S.setup.teams.map((t) => t.name).join(" vs ") : "battle"));
     live(true); reopenReport(); chrome(); redraw(); MV.fit();
   }
-  function meddleHere() {
+  function modifyHere() {
     const i = pastIndex(); if (i == null) return;
-    const m = meddleSpec(i); if (!m) return;
+    const m = modifySpec(i); if (!m) return;
     if (st.replay) { const meta = st.meta, setup = meta.setup, rec = st.rec;
       const file = { combatlab_game: 1, saved: new Date().toISOString(), title: (setup.teams || []).map((t) => t.name).join(" vs "), setup, seed: String(rec.seed), sim: rec.sim || 1, orders: { order_format: 1, engine: "browser", seed: String(rec.seed), human: (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name), events: [] }, marks: [], parent: null, child: null };
       return makeBranch({ meddle: m }, cutFor(i), "meddle", { file, events: (meta.orders && meta.orders.events) || [] }); }
@@ -472,7 +474,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   async function toggle() {
     if (st.replay) return;                               // the replay page is always open
     if (st.open) {
-      if (SAVE.candidate) return abandon();   // REC closed before Meddle was held: nothing is written, back to the game you left
+      if (SAVE.candidate) return abandon();   // REC closed before Modify was held: nothing is written, back to the game you left
       st.open = false; live(true);
       if (st.openedReport) { closeReport(); st.openedReport = false; }
       sync(); redraw(); return;

@@ -579,7 +579,7 @@ function slotClick(locName, k) {
 // "Use this design": the modified unit goes into the team as it is, temporary, carrying its own text
 async function useDesign(step = 0) {
   const S = SHEET, m = S.mtf;
-  if (!/Modified in Combat Lab/.test(m.lines.slice(0, 3).join(" "))) m.lines.unshift("# Modified in Combat Lab: a temporary unit, not a published design.");
+  if (!/Modified in (Combat Lab|BattleROM)/.test(m.lines.slice(0, 3).join(" "))) m.lines.unshift("# Modified in BattleROM: a temporary unit, not a published design.");
   const name = `${m.get("chassis")} ${m.get("model")}`.trim();
   const r = await api("unit_eval", { text: m.text() });
   const demoBv = DEMO && r.error;          // the demo has no engine to ask: the unit is used with no BV

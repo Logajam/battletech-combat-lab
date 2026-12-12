@@ -16,7 +16,7 @@ const lab = { addTo: 0,
   info: null, units: [], boards: [], byId: new Map(), boardById: new Map(),
   teams: [],
   map: { mode: "one", one: null, cols: 2, rows: 1, cells: [null, null], cell: 0, playlist: [], order: "sequence" },
-  deploy: { mode: "switch", opposite: false },   // starting zones (CL14): "rulebook" = the Core Rulebook deployment, else switch (the default since 2026-12-10) / fixed / rotating / random
+  deploy: { mode: "switch", opposite: false },   // starting zones (CL14): "rulebook" = the Core Rulebook walk-on from each team's own side, else switch (the default since 2026-12-10) / fixed / rotating / random
   run: null, runSetup: null, filter: {}, poll: null,
   picked: new Set(),            // units selected in the unit browser
   cur: 0,                       // the team the Units page shows
@@ -110,8 +110,9 @@ function setup() {
       units: t.units.map((u) => ({ ...(u.mtf ? { unit: u.base || u.id, mtf_text: u.mtf } : { unit: u.id }), ...(u.custom ? { custom: u.src || "custom" } : {}), gunnery: u.gunnery, piloting: u.piloting,
         ...(u.ammo && Object.keys(u.ammo).length ? { ammo: u.ammo } : {}),
         ...(u.c3 && u.c3.net ? { c3: { net: u.c3.net } } : u.c3 && u.c3.parent_ui != null ? { c3: { parent: sideName(t, u.c3.parent_ui) } } : {}) })),
-      ...(lab.deploy.mode !== "rulebook" ? { zone: zoneOf(t, ti) } : {}) })),
-    ...(lab.deploy.mode !== "rulebook" ? { zone_mode: lab.deploy.mode, zone_opposite: lab.deploy.mode === "random" && lab.deploy.opposite && live.length === 2 } : {}),
+      zone: zoneOf(t, ti) })),
+    // the Core Rulebook mode walks every team on from its own chosen side too (Daniel, 2026-12-12: "Would still be constrained by the starting sides chosen per team")
+    zone_mode: lab.deploy.mode, zone_opposite: lab.deploy.mode === "random" && lab.deploy.opposite && live.length === 2,
     board: boardOfSetup(),
     battles: +$("battles").value || 20,
     seed: +$("seed").value || 0,

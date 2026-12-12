@@ -50,7 +50,7 @@
   function buildProblem(m) {
     const mine = lab.info.build || "unknown", theirs = m.build || "unknown";
     if ((lab.info.engine || "") === (m.engine || "") && mine !== "unknown" && theirs !== "unknown" && mine !== theirs)
-      return `You and ${ON.peerName} run different versions of the Combat Lab (${String(mine).slice(0, 7)} here, ${String(theirs).slice(0, 7)} there). Both players need the same version: reload the page, or update the Lab, and connect again.`;
+      return `You and ${ON.peerName} run different versions of BattleROM (${String(mine).slice(0, 7)} here, ${String(theirs).slice(0, 7)} there). Both players need the same version: reload the page, or update the Lab, and connect again.`;
     return "";
   }
 
@@ -258,7 +258,7 @@
       if (!ON.role) return;   // the connect window has not told us who hosts yet: `connect` replays this message
       if (ON.on) { resolveNames(); applyNamesToTeams(); window.drawTeams(); status(); return; }
       if (m.units !== lab.units.length || m.boards !== lab.boards.length) {
-        $("run-error").textContent = `Your unit list and ${ON.peerName}'s differ (${lab.units.length} units here, ${m.units} there): both players need the same build of the Combat Lab.`;
+        $("run-error").textContent = `Your unit list and ${ON.peerName}'s differ (${lab.units.length} units here, ${m.units} there): both players need the same build of BattleROM.`;
         ON.peer.close(); ON.peer = null; return;
       }
       const why = buildProblem(m);

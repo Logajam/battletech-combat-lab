@@ -278,14 +278,10 @@ forward arc, kicks included, never into a side arc.
   after movement (p.61). `physical.Planner` caches the options per reach case
   (cost: about 2.5 s a turn on the default battle, was ~1.9).
 
-**Not modeled / not reachable:**
-- TAG designation (p.53) uses up the turn's twist/flip, but TAG never fires
-  yet (`stubs.unconfirmed_weapon_data`); `arcs.declare` is the hook if it does.
-- Shoulder / head turrets are Tactical Operations equipment, not Core: their
-  "(T)" weapons are treated as fixed forward.
-- Primary target in the forward arc (p.64) and hidden-unit point-blank shots
-  (p.230) need more than one enemy / hidden units - the sim has neither.
-- Push (p.83) ignores twists - pushes aren't built.
+**Not modeled / not reachable** (re-checked 2026-12-12, gripe list audit: TAG designation with its own twist / flip,
+split fire with the primary target in the forward arc (p.64), pushes (p.83, `physical::push_option`, by the 'Mech's
+facing) and shoulder / quad turrets (`arcs::mech_turrets`) are all built now):
+- Hidden-unit point-blank shots (p.230) need hidden units, which the sim does not have (backlog Section 6, P33 (d)).
 
 **Claude's calls (not settled by the rules - Daniel may overrule):**
 - A rear-mounted weapon in a flipped arm still fires only to the rear.

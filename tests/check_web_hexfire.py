@@ -138,6 +138,24 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(fh.t1 && fh.f1 === "0505" && !fh.t2 && !fh.f2, 'a tap on a listed bare hex picks it for TAG, a tap elsewhere is not the TAG step\'s, a second tap puts it away ' + JSON.stringify(fh));
   ok(fh.held && fh.freed, 'the TAG report is held while TAG questions go on and released at the next kind of question ' + JSON.stringify(fh));
   // KEEPER K1 end
+  // KEEPER K11 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs Daniel)
+  // TWIST OR FLIP BEFORE TAG (Core p.53; Daniel, 2026-12-12): the TAG step draws a twist arrow per twist on offer and the curved arm-flip arrow; picking
+  // one makes the step's targets that stance's and Commit carries its twist / flip; FLIP shows by a unit whose arms are reversed
+  const tw = await page.evaluate(() => {
+    const keep = [S.req, S.tag], u = S.units.find((x) => x.hex) || S.units[0], e = S.units.find((x) => x.hex && x.id !== u.id) || u;
+    const r = { kind: "tag", unit: u.id, name: u.name, candidates: [], hexes: [], stances: [{ twist: 1, flip: false, candidates: [{ id: e.id, name: e.name, tn_mech: 7, tn_hex: null, distance: 3 }], hexes: [] }, { twist: 0, flip: true, candidates: [], hexes: [{ hex: "0505", tn: 6, weapon: "TAG" }] }] };
+    S.req = r; HANDLERS.tag(r); redraw();
+    const arrows = document.querySelectorAll('[data-arrow]').length, flipA = document.querySelectorAll('[data-arrow="flip"]').length;
+    tagStance(0); const t1 = { n: S.req.candidates.length, sel: S.tag.sel === e.id, ans: JSON.stringify(tagStanceAnswer()) };
+    tagStance(1); const f1 = { n: S.req.candidates.length, hexes: S.req.hexes.length, ans: JSON.stringify(tagStanceAnswer()) };
+    tagStance(null); const back = { n: S.req.candidates.length, ans: JSON.stringify(tagStanceAnswer()) };
+    [S.req, S.tag] = keep; u.flip = true; redraw(); const flag = !!document.querySelector('[data-flag="FLIP"]'); delete u.flip; redraw();
+    return { arrows, flipA, t1, f1, back, flag };
+  });
+  ok(tw.arrows >= 2 && tw.flipA === 1, 'the TAG step draws the twist arrows and one arm-flip arrow when the engine offers them ' + JSON.stringify(tw));
+  ok(tw.t1.n === 1 && tw.t1.sel && tw.t1.ans === '{"twist":1}' && tw.f1.n === 0 && tw.f1.hexes === 1 && tw.f1.ans === '{"flip":true}' && tw.back.n === 0 && tw.back.ans === '{}', 'a twist or flip before TAG makes its targets the step\'s and Commit carries it ' + JSON.stringify(tw));
+  ok(tw.flag, 'a unit with its arms flipped shows FLIP by it on the map');
+  // KEEPER K11 end
   const bk = await page.evaluate(() => { const u = S.units.find((x) => x.team === S.myTeam && x.walk > 0) || S.units[0]; const keep = [S.req, S.mv, S.myTeam, S.sel]; S.myTeam = u.team; S.sel = u.id; S.req = { kind: "move_order", candidates: [u.id] }; S.mv = { unit: u.id, walk: 4, run: 6, jump: 0, entry: false, options: [] }; let html = ""; try { html = tabPage("Hex", u.id, u.hex, false); } catch (e) { html = "ERR " + e.message; } [S.req, S.mv, S.myTeam, S.sel] = keep; return html; });
   ok(/Back up/.test(bk), 'the Hex tab offers Back up while a unit is looked over, before its move question (it was a Move page button until the tabs went live) ' + bk.slice(0, 120));
   ok(errs.length === 0, 'no page error ' + errs.join(' '));

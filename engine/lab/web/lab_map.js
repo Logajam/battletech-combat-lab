@@ -201,7 +201,7 @@ function zoneGrid(ti, mini) {
   wrap.innerHTML = `<div class="zname" data-zname></div>
     <div class="zone-grid">${BOX_LABELS.map((n, k) => `<button type="button" data-box="${k}" title="${k === 4 ? "Manual placement: the units start wherever the team likes on the map" : "Zone " + n}">${k === 4 ? "Place" : n}</button>`).join("")}</div>
     <div class="zone-tools">${mini ? "" : `<button class="btn small" type="button" data-edge>Edge</button><button class="btn small" type="button" data-any>Anywhere</button><button class="btn small" type="button" data-none>Clear</button>`}</div>`;
-  wrap.querySelectorAll("[data-box]").forEach((b) => b.addEventListener("click", () => { if (lab.deploy.mode === "rulebook") return; set((z) => { const k = +b.dataset.box; if (k === 4) { z.place = !z.place; z.walk_on = !z.place; } else z.boxes[k] = !z.boxes[k]; }); }));
+  wrap.querySelectorAll("[data-box]").forEach((b) => b.addEventListener("click", () => { if (lab.deploy.mode === "rulebook" && +b.dataset.box === 4) return; set((z) => { const k = +b.dataset.box; if (k === 4) { z.place = !z.place; z.walk_on = !z.place; } else z.boxes[k] = !z.boxes[k]; }); }));
   if (!mini) {
     wrap.querySelector("[data-edge]").addEventListener("click", () => set((z) => { z.boxes = [true, true, true, true, false, true, true, true, true]; }));
     wrap.querySelector("[data-any]").addEventListener("click", () => set((z) => { z.boxes = [true, true, true, true, false, true, true, true, true]; z.place = false; z.walk_on = true; }));
@@ -216,19 +216,18 @@ function paintZoneGrids() {
     const ti = +w.dataset.zteam, t = lab.teams[ti];
     if (!t) return;
     const z = zoneOf(t, ti);
-    const grid = w.querySelector(".zone-grid"); if (grid) grid.classList.toggle("off", off);
     w.querySelectorAll("[data-box]").forEach((b) => {
       const on = +b.dataset.box === 4 ? !!z.place : z.boxes[+b.dataset.box];
-      if (b.type === "checkbox") { b.checked = on; b.disabled = off; return; }       // the one-line version on a team panel
+      if (b.type === "checkbox") { b.checked = on; b.disabled = off && +b.dataset.box === 4; return; }   // the Core Rulebook mode: the sides stay, Place is off (everyone walks on)       // the one-line version on a team panel
       b.classList.toggle("on", on); b.style.background = on ? t.colour : "";
     });
     const zn = w.querySelector("[data-zname]"); if (zn) { zn.textContent = `Team ${ti + 1}: ${t.name}`; zn.style.borderLeftColor = t.colour; }
-    w.querySelectorAll("button.btn").forEach((b) => { b.disabled = off; });
+    w.querySelectorAll("[data-box='4']").forEach((b) => { if (b.type !== "checkbox") b.disabled = off; });
   });
 }
 function zonesProblem() {
-  if (lab.deploy.mode === "rulebook") return "";
-  const t = lab.teams.findIndex((x, i) => !zoneOf(x, i).place && !zoneOf(x, i).boxes.some(Boolean));
+  const rb = lab.deploy.mode === "rulebook";   // the Core Rulebook mode walks on: a team needs a side, Place does not count
+  const t = lab.teams.findIndex((x, i) => (rb || !zoneOf(x, i).place) && !zoneOf(x, i).boxes.some(Boolean));
   return t >= 0 ? `${lab.teams[t].name} has no starting zone chosen.` : "";
 }
 function zonesChanged() {
@@ -239,7 +238,7 @@ function zonesChanged() {
 }
 function zoneNote() {
   const n = lab.teams.length;
-  return { rulebook: "The Core Rulebook's deployment: the sides roll for initiative and the loser picks a home edge; every unit walks on from its team's edge. Zones below are not used.",
+  return { rulebook: "The Core Rulebook's deployment: every unit walks on during its first Movement Phase, from its own team's side below (Place is not used).",
     switch: n === 2 ? "Each battle the two teams trade zone setups (battle 2 gives team 1 team 2's limits, then they trade back), so a map's bias cancels out." : `Each battle the zone setups move one team along: battle 2 gives team 2 team 1's setup, and after ${n} battles each team has its own again.`,
     fixed: "Each team starts in its own zone every battle.",
     rotating: "Each team cycles through the boxes it has highlighted, one per battle, clockwise from its default side (west for team 1, east for team 2), so every combination of the teams' boxes comes up.",
@@ -255,7 +254,7 @@ function drawZones() {
   $("zone-opposite-tag").hidden = two;
   zonesChanged();
 }
-lab.zonesOverlay = () => (lab.deploy.mode === "rulebook" ? null : lab.teams.map((t, ti) => ({ boxes: zoneOf(t, ti).place ? [false, false, false, false, true, false, false, false, false] : zoneOf(t, ti).boxes, place: !!zoneOf(t, ti).place, walk_on: !zoneOf(t, ti).place, colour: t.colour, label: t.name })));
+lab.zonesOverlay = () => (lab.deploy.mode === "rulebook" ? lab.teams.map((t, ti) => ({ boxes: zoneOf(t, ti).boxes, place: false, walk_on: true, colour: t.colour, label: t.name })) : lab.teams.map((t, ti) => ({ boxes: zoneOf(t, ti).place ? [false, false, false, false, true, false, false, false, false] : zoneOf(t, ti).boxes, place: !!zoneOf(t, ti).place, walk_on: !zoneOf(t, ti).place, colour: t.colour, label: t.name })));
 
 // the stitched map: a grid of places; the chosen place gets the next board clicked in the list
 function drawStitch() {
