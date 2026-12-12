@@ -245,7 +245,7 @@ function take(r) {
   if (mine && r.kind !== "spot" && !ONL && (!S.myTeam || (typeof TT !== "undefined" && TT.followTeam()))) S.myTeam = mine.team;   // after a meddle or a change of control the question may be another team's
   if (r.unit != null) { if (r.unit !== S.sel) UI.view = null; S.sel = r.unit; }          // a question about another unit: the pages go back to it
   S.dest = null; S.facing = null; S.facingHand = false; S.mode = null; S.decl = null; S.pv = null; S.fire = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.mv = null; S.order = false; S.views = {}; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.prone = null; S.drop = false;
-  S.booby = !!(r.booby && r.booby.armed); S.boobyOk = false; S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.flip = false; UI.atkSel = null; ask("");
+  S.booby = !!(r.booby && r.booby.armed); S.boobyOk = false; S.heatOk = false; S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.flip = false; UI.atkSel = null; ask("");
   // a new phase: its done marks and its committed attacks start again
   const pk = phaseKey(); if (pk !== UI.phase) { UI.phase = pk; UI.done.clear(); UI.mine = []; if (!UI.wide) UI.wing = { L: 0, R: 0 }; }
   if (r.error && !rem) toast(r.error);
@@ -735,17 +735,25 @@ function routeHazards(o, noPsr) {
 // other risk the player takes. Core p.103 (the heat scale) and p.192 (inferno ammunition has its own table); a damaged life support costs the
 // MechWarrior hits at 10+ heat (p.105). The page warns in the Movement and Weapon Attack phases, from the heat the plan ends the turn at (not
 // when the unit holds its fire); coolant pods and the radical heat sink are chosen in the End Phase, where the heat scale's own numbers apply.
-const TAB_SHUT = [[30, 0], [26, 10], [22, 8], [18, 6], [14, 4]], TAB_AMMO = [[28, 8], [23, 6], [19, 4]], TAB_INF = [[28, 12], [23, 10], [19, 8], [14, 6], [10, 4]];
-const tabAt = (T, h) => { const r = T.find(([n]) => h >= n); return r ? r[1] : null; };
+// THE NUMBERS ARE THE ENGINE'S (2026-12-12): each unit carries `heat_risks` (heat.rs `heat_risks`), the heat scale's steps with that unit's own
+// numbers applied (technical officer, laser heat sinks, which ammunition is left, a hit life support, a torso cockpit), so the page keeps no copy.
+const tabAt = (T, h) => { const r = (T || []).find(([n]) => h >= n); return r ? r[1] : null; };
 function tabHazards(u, h) {
-  const all = Object.entries(S.critNames[u.id] || {}), alive = u.crit_alive || {}, out = [];
-  const has = (re) => all.some(([l, list]) => list.some((n, i) => re.test(n) && !(alive[l] && alive[l][i] === false) && !(u.locs && u.locs[l] && u.locs[l][3])));
-  const lsHit = all.some(([l, list]) => list.some((n, i) => /Life Support/i.test(n) && alive[l] && alive[l][i] === false));
-  const sd = tabAt(TAB_SHUT, h); if (sd === 0) out.push("shuts down (automatic at 30)"); else if (sd) out.push(`shutdown: avoid on ${sd}+`);
-  const am = tabAt(TAB_AMMO, h); if (am && has(/Ammo/i)) out.push(`ammunition explosion: avoid on ${am}+`);
-  const inf = tabAt(TAB_INF, h); if (inf && has(/Inferno/i)) out.push(`inferno ammunition explosion: avoid on ${inf}+`);
-  if (lsHit && h >= 10) out.push(`life support damaged: the MechWarrior takes ${h >= 20 ? 2 : 1} hit${h >= 20 ? "s" : ""}`);
+  const R = u.heat_risks, out = []; if (!R) return out;
+  if (R.shutdown_auto != null && h >= R.shutdown_auto) out.push(`shuts down (automatic at ${R.shutdown_auto})`);
+  else { const sd = tabAt(R.shutdown, h); if (sd) out.push(`shutdown: avoid on ${sd}+`); }
+  const am = tabAt(R.ammo, h); if (am) out.push(`ammunition explosion: avoid on ${am}+`);
+  const inf = tabAt(R.inferno, h); if (inf) out.push(`inferno ammunition explosion: avoid on ${inf}+`);
+  const ls = tabAt(R.life_support, h); if (ls) out.push(`life support damaged: the MechWarrior takes ${ls} hit${ls > 1 ? "s" : ""}`);
   return out;
+}
+// THE HEAT ROLL POP-UP (Daniel, 2026-12-12: "If your overheat level after firing weapons is high enough that a Dice roll is needed to determine what
+// happens, it needs a hazard warning pop up"): when the weapons picked would end the turn at a heat that calls for a roll, Fire! asks first, with the
+// heat and each roll's number. Null when nothing is picked or no roll is called for. People only: the bots never come through the page's Commit.
+function fireHeatRisk() {
+  const a = activeUnit(), n = S.fire ? S.fire.assign.size : S.decl ? S.decl.sel.size : 0; if (!a || !n || !S.decl) return null;
+  const h = heatIfFired(), z = tabHazards(a, h);
+  return z.length ? { h, z } : null;
 }
 // the move's hazard list with the heat hazards added
 function hazardList(o, noPsr) { const out = routeHazards(o, noPsr), a = activeUnit(); if (o && a) { const h = Math.max(0, (a.heat || 0) + (o.heat || 0) - (a.sinks ?? 0)); for (const z of tabHazards(a, h)) out.push(`heat ${h} at the end of the turn: ${z}`); } return out; }

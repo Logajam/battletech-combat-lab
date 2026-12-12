@@ -580,6 +580,8 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 s["sinks"] = json!(ms::compute_heat_dissipation(m));   // the TOTAL heat shed a turn: double sinks and a partial wing counted (Daniel, 2026-12-03)
                 // the heat its movement made this turn (running, jumping): the fire phase starts its heat count from it (Daniel, 2026-11-27)
                 s["move_heat"] = json!(m.movement_heat);
+                // the rolls the Heat Phase would make at each heat level, with this unit's own numbers (the page's heat hazard warnings)
+                s["heat_risks"] = crate::heat::heat_risks(m);
                 s["other_heat"] = json!(crate::heat::active_system_heat(m));
                 // its target movement modifier as it stands now (the placard shows it for a unit that has moved, Movement Phase only)
                 s["tmm"] = json!(crate::attack_resolution::target_tmm(m));
