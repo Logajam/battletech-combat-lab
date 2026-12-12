@@ -12,7 +12,8 @@ Starts engine/target/release/combatlab on a free port, then:
      comes up and is answered, an illegal answer is asked again with an error, and the battle ends with a winner or a draw;
   5. the same seed with the same answers gives the same battle;
   6. a stand planned together with its move (bug A2): the moves after standing are shown before the roll, turning in place is free,
-     and the stand and the move go in one answer.
+     and the stand and the move go in one answer;
+  7. every unit carries the engine's heat rolls (`heat_risks`, 2026-12-12), the numbers the page's heat warnings use.
 Exit code 0 = every check passed.
 """
 import json
@@ -46,6 +47,15 @@ def play(lab, seed, kinds, wrong_once):
         r, seq = p["request"], p["seq"]
         k = r["kind"]
         kinds.add(k)
+        if "heat_risks_seen" not in kinds and r.get("units"):
+            # THE HEAT ROLLS ON EACH UNIT (2026-12-12): the page's heat warnings read the engine's own numbers. The Atlas carries explosive
+            # ammunition and no technical officer or laser sinks: the plain heat scale (Core p.103), no life support hit yet
+            kinds.add("heat_risks_seen")
+            atlas = next((x for x in r["units"] if "AS7-K" in x.get("mech", "")), None)
+            hr = (atlas or {}).get("heat_risks") or {}
+            if hr.get("shutdown") == [[26, 10], [22, 8], [18, 6], [14, 4]] and hr.get("shutdown_auto") == 30 and hr.get("ammo") == [[28, 8], [23, 6], [19, 4]] \
+                    and hr.get("inferno") == [] and hr.get("life_support") == [] and all("heat_risks" in x for x in r["units"]):
+                kinds.add("heat_risks_ok")
         if browse_unit and browse_unit[0] != -1:
             # the question right after a planned move is not that unit's movement question again
             assert not (k == "movement" and r["unit"] == browse_unit[0]), "a planned move is not asked again"
@@ -356,6 +366,7 @@ def main():
         kinds, wrong = set(), [False]
         end, ans1 = play(lab, 11, kinds, wrong)
         check({"move_order", "fire_order", "movement", "target", "declaration"} <= kinds, f"the questions that came up: {sorted(kinds)}", failures)
+        check("heat_risks_ok" in kinds, "every unit carries the engine's heat rolls (the play page's heat warnings; 2026-12-12)", failures)
         check(len(wrong) == 2 and bool(wrong[1]), "an illegal answer is asked again with an error", failures)
         check("drawn" in kinds, "a route drawn through a waypoint is accepted when it ends at the waypoint, refused in words when it does not, and its way entries carry the route's numbers (2026-11-24)", failures)
         check(end["winner"] in ("Red", "Blue", "Draw") and end["turns"] > 0, f"the battle ends: {end['winner']} after {end['turns']} turns, {end['decisions']} decisions", failures)

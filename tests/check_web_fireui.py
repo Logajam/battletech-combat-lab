@@ -9,6 +9,7 @@ The real play page (play.html, the browser build, a phone-sized window) with a p
   2. STRIKE: a 'Mech with three Gauss rifles, only one of which bears on the target without a twist-free line: tiers 1 and 2 pick weapons
      (they did nothing and only tier 3 fired) and tier 3 still does;
   3. AMMUNITION: picking the LB-X's cluster bin switches the shot to cluster rounds and the weapon's target number follows (-1);
+  3c. HEAT ROLL POP-UP (2026-12-12): weapons that would end the turn at a heat calling for a roll make Commit ask first, with each roll's number;
   4. NEXT UNIT (context button 3, movement phase): it steps through the units that still have to move and the camera goes to each.
 Needs node + Playwright + cargo and a built web_lab/. Exit 0 = pass, 77 = skipped.
 """
@@ -101,6 +102,32 @@ async function until(page, kind, answers) {
       ok(!t.rows.some((r) => /stealth|prone|cover|sensors/i.test(r)), 'no title for a modifier that is not there: ' + JSON.stringify(t.rows));
       ok(!t.rows.some((r) => /^other/.test(r.slice(1))), 'no leftover "other" line: ' + JSON.stringify(t.rows));
     }
+  }
+  // ---- 3c: THE HEAT ROLL POP-UP (Daniel, 2026-12-12): weapons picked that would end the turn at a heat that calls for a roll make Fire! ask first,
+  // a tap or a hold alike, with each roll's number from the engine's own `heat_risks`; Back to planning sends nothing, Fire sends the fire
+  {
+    const risks = await page.evaluate(() => { const a = activeUnit(); return a && a.heat_risks; });
+    ok(!!risks && JSON.stringify(risks.shutdown) === '[[26,10],[22,8],[18,6],[14,4]]' && risks.shutdown_auto === 30 && risks.ammo.length === 3 && risks.life_support.length === 0,
+      'the engine sends the unit its heat rolls (shutdown steps, automatic at 30, ammunition while a live bin is left, no life support hit): ' + JSON.stringify(risks));
+    await page.locator('[data-act="strike"]').first().click(); await page.waitForTimeout(700);
+    await page.evaluate(() => { window.__sent = 0; const o = window.send; window.send = (...x) => { window.__sent++; return o(...x); }; });
+    const calm = await page.evaluate(() => ({ n: S.decl.sel.size, h: heatIfFired(), risk: fireHeatRisk() }));
+    ok(calm.n > 0 && calm.h < 14 && calm.risk === null, 'a plan that ends the turn below the first roll asks nothing: ' + JSON.stringify(calm));
+    // the same plan with the unit carrying heat in: heat 20 at the end of the turn (shutdown 6+, ammunition 4+)
+    const hot = await page.evaluate(() => { S.decl.req.heat += 20 - heatIfFired(); return { h: heatIfFired(), risk: fireHeatRisk() }; });
+    ok(hot.h === 20 && hot.risk && JSON.stringify(hot.risk.z) === JSON.stringify(['shutdown: avoid on 6+', 'ammunition explosion: avoid on 4+']), 'heat 20 calls for the shutdown and ammunition rolls: ' + JSON.stringify(hot));
+    await page.locator('[data-act="commit"]').click(); await page.waitForTimeout(400);
+    const box = await page.evaluate(() => { const b = document.querySelector('[data-act="heat-cfm"][data-v="1"]'), c = b && b.closest('.cfm'); return { up: !!b, text: c ? c.textContent : '', sent: window.__sent }; });
+    ok(box.up && /Heat 20 at the end of the turn/.test(box.text) && /Shutdown: avoid on 6\+/.test(box.text) && /Ammunition explosion: avoid on 4\+/.test(box.text) && box.sent === 0,
+      'a tap on Commit opens the pop-up with the heat and each roll, and sends nothing: ' + JSON.stringify(box));
+    await page.locator('[data-act="heat-cfm"][data-v="0"]').click(); await page.waitForTimeout(300);
+    const back = await page.evaluate(() => ({ up: !!document.querySelector('[data-act="heat-cfm"]'), sent: window.__sent, n: S.decl && S.decl.sel.size }));
+    ok(!back.up && back.sent === 0 && back.n === calm.n, 'Back to planning closes it, sends nothing and keeps the weapons picked: ' + JSON.stringify(back));
+    await page.evaluate(() => commitNow()); await page.waitForTimeout(300);   // the hold
+    const held = await page.evaluate(() => ({ up: !!document.querySelector('[data-act="heat-cfm"]'), sent: window.__sent }));
+    ok(held.up && held.sent === 0, 'holding Commit asks too: ' + JSON.stringify(held));
+    await page.locator('[data-act="heat-cfm"][data-v="1"]').click(); await page.waitForTimeout(300);
+    ok(await page.evaluate(() => window.__sent) > 0, 'Fire in the pop-up sends the fire');
   }
   ok(errs.length === 0, 'no page error (LB-X): ' + errs.join(' | '));
   // ---- 4: next unit in the movement phase (two own units)

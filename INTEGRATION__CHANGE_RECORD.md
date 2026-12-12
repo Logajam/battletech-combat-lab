@@ -1,3 +1,29 @@
+### 2026-12-12 (CR-LSCITE) - Life support heat threshold checked against the rules library (comment only)
+
+- Daniel asked for the heat roll pop-up's life support line to be checked in the rules library. Core Rulebook p.98 ("Head: Life Support") and
+  p.107 ("Damage to MechWarriors"): 1 MechWarrior hit at heat 10-19, 2 at 20+; torso-mounted cockpit 1 at 1-14, 2 at 15+; the hits are
+  automatic, no roll to avoid them. The engine already does this. Total Warfare's short warrior-damage overview (pp.36-43) says 15+ and 26+;
+  the Core Rulebook is followed. Only comments in `heat.rs` changed; no result changes.
+
+### 2026-12-12 (CR-HEATCFM) - Fire! asks first when the plan ends the turn in a heat roll (REVIEW PENDING (higher-level model))
+
+- Daniel, 2026-12-12: "If your overheat level after firing weapons is high enough that a Dice roll is needed to determine what happens, it needs a
+  hazard warning pop up." With weapons picked whose heat would end the turn at a level that calls for a roll, Commit (a tap or a hold) opens a
+  box above it: "Heat N at the end of the turn", one line per roll ("Shutdown: avoid on 6+", "Ammunition explosion: avoid on 4+", "Inferno
+  ammunition explosion: avoid on ...", "Shuts down (automatic at 30)", "Life support damaged: the MechWarrior takes N hits"), and two buttons,
+  Fire and Back to planning (keeps the weapons picked). People only: bots never come through Commit. Holding fire asks nothing. An armed booby
+  trap still asks first; a yes there is kept for the heat question.
+- The numbers are the engine's: `heat.rs` `heat_risks` gives each unit (in `units_json`, every question) the heat scale's steps with the
+  unit's own numbers already applied, as the Heat Phase rolls them: technical officer, laser heat sinks on the ammunition roll, ammunition
+  only while a live explosive bin of that kind is left (so Gauss ammunition and spent bins no longer raise a warning, and inferno bins no
+  longer count as ordinary ammunition), life support only once hit, the torso cockpit's own table. The page's copy of the heat scale
+  (`TAB_SHUT`, `TAB_AMMO`, `TAB_INF`, and its guess at live bins from the slot names) is gone; `tabHazards` reads `heat_risks`, so the Heat
+  tab, the move warnings and the Fire! warning use the same numbers. End-of-turn heat is the page's existing projection (`heatIfFired`: heat
+  carried in, movement heat, active systems, the weapons picked, less the unit's dissipation from the engine's question).
+- Code: `play_questions.js` `tabHazards`, `fireHeatRisk`; `play_controls.js` `heatConfirm`, `commitNow`, the Commit tap and `heat-cfm`.
+- Test: `tests/check_web_fireui.py` part 3c (the engine's numbers on the unit, no question below the first roll, the box on a tap and a hold,
+  Back to planning sends nothing, Fire sends the fire).
+
 ### 2026-12-12 (CR-HELP) - Help text pass: no page numbers, no rule justifications, only how-to (REVIEW PENDING (higher-level model))
 
 - Daniel, 2026-12-12: "Page numbers are removed. 'Why' in terms of 'We're following this rule' is removed. Any remaining help text should be more
@@ -44,6 +70,9 @@
   person or bot, so a person's unit that fires nothing in a woods, rubble or severed-limb hex picks a club up by itself. Building the button: a
   person choice in `UnitChoices`, `maybe_pick_up` obeying it for person units, and a "Pick up a club" button in the Hex tab's "In this hex you
   can also" in the fire phase when `found_here` is not empty and the unit can wield one.
+- PUBLISHED 2026-12-12 (Daniel: "Go ahead publish then", "Install and publish"): private main cd3b947 (PR 458, with the hex Nemesis pods of
+  PR 456 / 457) went to the public repository (`publish_public.py --push`, sync commit 917316ad) and the site to gh-pages
+  (`publish_web_lab.py --push`, "from main cd3b9475"). The relay was not redeployed.
 
 ### 2026-12-12 (CR-HEXPOD) - Nemesis pods fired at a hex lie there and draw fire; pod flags on units and a pod mark in hexes (REVIEW PENDING (higher-level model))
 

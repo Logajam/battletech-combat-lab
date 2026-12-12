@@ -130,6 +130,7 @@ function act(t, kind, info = {}) {
       if (kind === "hold") { commitNow(); return; }
       // a tap: the warning pops up just above the Commit button with the choices (Daniel, 2026-11-28 / 2026-12-02), Go there or hold the button
       { const c = commitState();
+        if (phaseKey() === "fire" && fireHeatRisk()) { heatConfirm(fireHeatRisk()); return; }   // a plan that ends the turn in a heat roll asks, as Fire! held does
         if (c.warn && moving() && (S.dest || S.attackSel) && !standing()) { moveLuck().then((m) => { if (m && (m.luck.length || m.boost)) { confirmMove(m.ans, m.luck, m.boost); layoutPanels(); } else toast(`Hold to commit. ⚠ ${warnText()}`); }); return; }
         toast(c.warn ? `Hold to commit. ⚠ ${warnText()}` : "Hold to commit"); }
       return;
@@ -169,6 +170,7 @@ function act(t, kind, info = {}) {
     case "tagnext": { if (!S.tag) return; const o = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99)), i = o.findIndex((c) => c.id === S.tag.sel), c = o[(i + 1) % o.length]; if (c) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; toast(c.name); look([(unit(c.id) || {}).hex].filter(Boolean), 3); chrome(); redraw(); } return; }
     case "booby": if (!boobyReq()) return; S.booby = !S.booby; chrome(); return;
     case "booby-cfm": ask(""); if (d.v === "1") { S.boobyOk = true; commitNow(); } return;
+    case "heat-cfm": ask(""); if (d.v === "1") { S.heatOk = true; commitNow(); } return;
     case "devbox": if (S.dev) devBox(+d.w); return;
     case "tag": send(d.id === "" ? { target: null } : { target: +d.id, aim: d.aim }); return;
     case "eject-go": $("card").style.display = "none"; if (S.req && S.req.kind === "movement") send({ eject: true }); return;
@@ -321,7 +323,9 @@ async function commitNow() {
   if (r.kind === "device") { const d = S.dev; send({ chaff: d.chaff == null ? null : d.chaff, mines: [...d.mines].map(([id, hex]) => ({ id, hex })) }); return; }
   // an armed booby trap asks first, with a big red button (the box the MASC question uses; Daniel, 2026-12-10)
   if (S.booby && boobyReq() && !S.boobyOk && (k === "fire" || k === "phys")) { boobyConfirm(); return; }
-  S.boobyOk = false;
+  // fire that ends the turn in a heat roll asks first (Daniel, 2026-12-12); after the booby trap's question, so a yes there is kept for this one
+  if (k === "fire" && !S.heatOk) { const hr = fireHeatRisk(); if (hr) { heatConfirm(hr); return; } }
+  S.boobyOk = false; S.heatOk = false;
   if (r.kind === "tag") { const c = tagCand(), f = tagFree(), st = tagStanceAnswer(); send(f ? { hex: f.hex, ...st } : c && tagTn(c) != null ? { target: c.id, aim: S.tag.aim, ...st } : { target: null }); return; }
   if (r.kind === "deploy") { if (S.dp && S.dp.hex) send({ hex: S.dp.hex, facing: S.dp.facing }); return; }
   if (k === "end") { send({}); return; }
@@ -374,6 +378,12 @@ function luckLines(rolls) {
 function boobyConfirm() {
   const b = boobyReq(), u = activeUnit();
   ask(`<div class="cfm"><h3>&#9888; Set off the booby trap?</h3><div class="msg">${esc(u ? u.name : "This 'Mech")}: blast <b>${b.rating}</b>. This cannot be undone.</div><div class="row"><button class="boom" data-act="booby-cfm" data-v="1">DETONATE</button><button data-act="booby-cfm" data-v="0">Back</button></div></div>`);
+  layoutPanels();
+}
+// the heat roll question: the heat the plan ends the turn at and each roll with its number; Fire goes ahead, Back to planning keeps the plan
+function heatConfirm(hr) {
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  ask(`<div class="cfm"><h3>&#9888; Heat ${hr.h} at the end of the turn</h3><ul>${hr.z.map((t) => `<li>${esc(cap(t))}</li>`).join("")}</ul><div class="row"><button data-act="heat-cfm" data-v="1">Fire</button><button data-act="heat-cfm" data-v="0">Back to planning</button></div></div>`);
   layoutPanels();
 }
 function confirmMove(ans, luck, bp) {

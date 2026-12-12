@@ -17,12 +17,16 @@ pub const SHUTDOWN_AVOID_BY_HEAT: [(i64, i64); 4] = [(26, 10), (22, 8), (18, 6),
 pub const SHUTDOWN_AUTOMATIC_HEAT: i64 = 30;
 pub const RESTART_MAX_HEAT: i64 = 29;
 pub const AMMO_AVOID_BY_HEAT: [(i64, i64); 3] = [(28, 8), (23, 6), (19, 4)];
+// A hit life support costs the MechWarrior hits, with no roll to avoid them: 1 at heat 10-19, 2 at 20 or more, at the end of the Heat Phase
+// (Core Rulebook p.98 "Head: Life Support" and p.107 "Damage to MechWarriors"; checked against the rules library 2026-12-12). Total Warfare's
+// short overview of warrior damage (pp.36-43) gives 15 and 26 instead; the Core Rulebook's own rule is the one followed.
 pub const LIFE_SUPPORT_HITS_BY_HEAT: [(i64, i64); 2] = [(20, 2), (10, 1)];
 pub const OVERFLOW_HEAT: i64 = 30;
 pub const OUTSIDE_HEAT_CAP: i64 = 15;
 pub const INFERNO_AVOID_BY_HEAT: [(i64, i64); 5] = [(28, 12), (23, 10), (19, 8), (14, 6), (10, 4)];
 pub const INFERNO_HEAT_PER_MISSILE: i64 = 2;
 pub const INFERNO_MAX_HEAT: i64 = 30;
+// a torso-mounted cockpit: 1 hit at heat 1-14, 2 at 15 or more (Core Rulebook pp.98 and 107)
 pub const TORSO_COCKPIT_LIFE_SUPPORT_HITS_BY_HEAT: [(i64, i64); 2] = [(15, 2), (1, 1)];
 pub const WALK_HEAT: i64 = 1;
 pub const RUN_HEAT: i64 = 2;
@@ -546,6 +550,27 @@ fn destroy_bin_slots(m: &mut Mech, bin: ItemId) {
 // ---- life support (p.107) --------------------------------------------------------------------------------------------
 pub fn has_life_support_hit(m: &Mech) -> bool {
     m.destroyed_slot_info.values().any(|i| i.name == "Life Support")
+}
+
+// ---- the heat risks as the play page shows them -------------------------------------------------------------------
+/// What the Heat Phase would roll for this unit at each heat level, as it stands now: the heat scale's steps (Core p.103) with the
+/// unit's own numbers already applied, exactly as `check_shutdown`, `check_ammo_explosion` and `life_support_hits` use them (the
+/// technical officer's bonus, laser heat sinks on the ammunition roll, ammunition only while a live bin of that kind is left, life
+/// support only once it is hit, the torso cockpit's own table). The play page reads it to warn before a plan ends the turn in a roll
+/// (Daniel, 2026-12-12: "if your overheat level after firing weapons is high enough that a Dice roll is needed ... it needs a hazard
+/// warning pop up"), so the page carries no copy of the heat scale. Each list is [heat, number] pairs, highest step first; an empty
+/// list means no roll of that kind.
+pub fn heat_risks(m: &Mech) -> serde_json::Value {
+    let officer = ms::technical_officer_bonus(m);
+    let laser = if ms::heat_sink_rate(m) == 2 && m.heat_sink_type.to_uppercase().contains("LASER") { 1 } else { 0 };
+    let less = |t: &[(i64, i64)], by: i64| -> Vec<[i64; 2]> { t.iter().map(|(h, tn)| [*h, tn - by]).collect() };
+    let ammo = if live_ammo_bins(m, Some(false)).is_empty() { Vec::new() } else { less(&AMMO_AVOID_BY_HEAT, officer + laser) };
+    let inferno = if live_ammo_bins(m, Some(true)).is_empty() { Vec::new() } else { less(&INFERNO_AVOID_BY_HEAT, officer + laser) };
+    let life: &[(i64, i64)] = if !has_life_support_hit(m) { &[] } else if m.torso_cockpit { &TORSO_COCKPIT_LIFE_SUPPORT_HITS_BY_HEAT } else { &LIFE_SUPPORT_HITS_BY_HEAT };
+    serde_json::json!({
+        "shutdown": less(&SHUTDOWN_AVOID_BY_HEAT, officer), "shutdown_auto": SHUTDOWN_AUTOMATIC_HEAT,
+        "ammo": ammo, "inferno": inferno, "life_support": less(life, 0),
+    })
 }
 
 pub fn life_support_hits(b: &mut Battle, u: UnitId) {
