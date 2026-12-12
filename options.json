@@ -1,0 +1,198 @@
+[
+{
+"key": "DEPLOYMENT_DEPTH",
+"label": "Deployment depth",
+"top": "Game setup",
+"folder": "Deployment",
+"kind": "int",
+"default": 0,
+"short": "How many hexes in from its home edge a unit may start (0: the edge hexes only).",
+"text": "How many hexes in from its home edge a unit may start (0: the edge hexes only).",
+"active": true
+},
+{
+"key": "DEPLOYMENT_PLACED",
+"label": "Deployment placed",
+"top": "Game setup",
+"folder": "Deployment",
+"kind": "bool",
+"default": false,
+"short": "Place every unit before turn 1 instead of walking it on.",
+"text": "Place every unit before turn 1 instead of walking it on. Each unit starts where its bot would put it.",
+"active": true
+},
+{
+"key": "DEPLOYMENT_STUCK_DEPTH",
+"label": "Deployment stuck depth",
+"top": "Game setup",
+"folder": "Deployment",
+"kind": "int",
+"default": 3,
+"short": "How far in a unit may start when no hex within Deployment depth gives it a way across the map.",
+"text": "How far in a unit may start when no hex within Deployment depth gives it a way across the map.",
+"active": true
+},
+{
+"key": "HOME_EDGE_CHOICE",
+"label": "Home edge choice",
+"top": "Game setup",
+"folder": "Deployment",
+"kind": "text",
+"default": "random",
+"short": "The edge the loser of the deployment roll takes.",
+"text": "The edge the loser of the deployment roll takes.",
+"active": true,
+"choices": [
+[
+"random",
+"Random"
+],
+[
+"N",
+"North"
+],
+[
+"E",
+"East"
+],
+[
+"S",
+"South"
+],
+[
+"W",
+"West"
+]
+]
+},
+{
+"key": "DOMINO_DODGE",
+"label": "Domino dodge",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": false,
+"short": "",
+"text": "",
+"active": true
+},
+{
+"key": "FIGHT_TO_THE_DEATH",
+"label": "Fight to the death",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": false,
+"short": "Off: a 'Mech that can never move again counts as destroyed.",
+"text": "Off: a 'Mech that can never move again counts as destroyed.",
+"active": true
+},
+{
+"key": "FLOATING_CRITICALS",
+"label": "Floating criticals",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": true,
+"short": "",
+"text": "",
+"active": true
+},
+{
+"key": "FORCED_WITHDRAWAL",
+"label": "Forced withdrawal",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": false,
+"short": "",
+"text": "",
+"active": true
+},
+{
+"key": "HOMING_BLIND_FIRE",
+"label": "Homing blind fire",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": true,
+"short": "Arrow IV homing rounds may fire at a hex out of sight with no spotter.",
+"text": "Arrow IV homing rounds may fire at a hex out of sight with no spotter.",
+"active": true
+},
+{
+"key": "INITIATIVE_DIE",
+"label": "Initiative die",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": false,
+"short": "",
+"text": "",
+"active": true
+},
+{
+"key": "LEVEL_1_FOLIAGE",
+"label": "Level 1 foliage",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": true,
+"short": "",
+"text": "",
+"active": true
+},
+{
+"key": "NARC_HOMING_FOR_FORCE",
+"label": "Narc homing for force",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": true,
+"short": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
+"text": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
+"active": true
+},
+{
+"key": "PASSIVE_BUILDINGS",
+"label": "Passive buildings",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": true,
+"short": "Buildings are solid terrain that nothing damages.",
+"text": "Buildings are solid terrain that nothing damages.",
+"active": true,
+"locked": "Buildings are always passive terrain."
+},
+{
+"key": "VERBOSE",
+"label": "Verbose",
+"top": "Game setup",
+"folder": "Technical and debugging",
+"kind": "bool",
+"default": true,
+"short": "",
+"text": "",
+"active": true
+},
+{
+"key": "PRINCESS_BEHAVIOR",
+"label": "Princess behavior",
+"top": "Bot features",
+"folder": "Princess",
+"kind": "json",
+"default": {
+"fall_shame": 5,
+"bravery": 5,
+"hyper_aggression": 5,
+"self_preservation": 5,
+"mutual_support": 5,
+"anti_crowding": 0,
+"facing_enemies": 4
+},
+"short": "Princess's behavior sliders (MegaMek BehaviorSettings, each 0-10); 5 is MegaMek's default behavior.",
+"text": "Princess's behavior sliders (MegaMek BehaviorSettings, each 0-10); 5 is MegaMek's default behavior.",
+"active": true
+}
+]

@@ -1,0 +1,452 @@
+// COMBAT LAB page, part 5 of 7: Run, Results, bug report, unit statistics, Replay, tabs, the demo. The parts: see the top of lab.js.
+// ---------------------------------------------------------------- RUN and RESULTS
+// BATTLEROM: play a battle. The teams whose bot is Human are played from the play page; the rest by their bots.
+// RESUME BATTLE (P15): the play page keeps the game in this browser (localStorage "bm_save"); this button opens it again, "Open game file" first
+// puts a file's game there. Only a button in the Lab: the play page does the work.
+// a game kept in this browser: an ONLINE game's save is not resumed here (it needs the other player and the lobby's connection: play.js, lab_online.js)
+function savedGame() { try { const g = JSON.parse(localStorage.getItem("bm_save") || "null"); return g && !g.online ? g : null; } catch (e) { return null; } }
+function refreshResume() { $("resume-btn").hidden = !savedGame(); }
+function resumeGame() { window.open("play.html?resume=1", "_blank"); }
+function openGameFile(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const f = JSON.parse(rd.result);
+      if (!f.combatlab_game || !f.orders || !f.setup) throw new Error("not a saved game");
+      localStorage.setItem("bm_save", JSON.stringify(f));
+    } catch (e) { $("run-error").textContent = "That file is not a saved game of this Lab (" + (e.message || e) + ")."; return; }
+    refreshResume(); resumeGame();
+  };
+  rd.readAsText(file);
+}
+async function playGame() {
+  $("run-error").textContent = "";
+  if (!mapCheck().ok) { $("run-error").textContent = "The map is not ready: see the Map page."; return; }
+  const zp = zonesProblem();
+  if (zp) { $("run-error").textContent = zp + " See the Map page."; return; }
+  const chosen = setup();
+  if (!$("seed").value.trim()) chosen.seed = freshSeed();
+  if (window.LAB_WASM) {
+    // the browser build: this page only checks the setup; the play page (its own tab) starts the battle in its own worker
+    const c = await api("play_check", { setup: chosen });
+    if (c.error) { $("run-error").textContent = c.error; return; }
+    try { localStorage.setItem("bm_play_setup", JSON.stringify(chosen)); } catch (e) { $("run-error").textContent = "This browser will not let the page hand the game over (storage is off)."; return; }
+    window.open("play.html", "_blank");
+    return;
+  }
+  // the desktop Lab: no game is started here; like the browser build, the play page starts it from the setup left in localStorage (REC layer, Phase F)
+  const c = await api("play_check", { setup: chosen });
+  if (c && c.error) { $("run-error").textContent = c.error; return; }
+  try { localStorage.setItem("bm_play_setup", JSON.stringify(chosen)); } catch (e) { $("run-error").textContent = "This browser will not let the page hand the game over (storage is off)."; return; }
+  window.open("play.html", "_blank");
+}
+
+async function runBatch() {
+  $("run-error").textContent = "";
+  if (!mapCheck().ok) { $("run-error").textContent = "The map is not ready: see the Map page."; return; }
+  const zp = zonesProblem();
+  if (zp) { $("run-error").textContent = zp + " See the Map page."; return; }
+  const chosen = setup();
+  if (!DEMO && !$("seed").value.trim()) chosen.seed = freshSeed();   // an empty seed box: a new starting seed for this run, written into the setup (so the saved file replays it)
+  const r = await api("run", { setup: chosen });
+  if (r.error) { $("run-error").textContent = r.error; return; }
+  lab.run = r.run;
+  lab.runSetup = DEMO ? DEMO.setup : chosen;     // the demo's canned battles belong to the setup they were recorded from
+  lab.filter = {};
+  $("results-empty").hidden = true;
+  $("results").hidden = false;
+  drawFilterForm(null);
+  show("results");
+  clearInterval(lab.poll);
+  let ticks = 0;
+  lab.poll = setInterval(async () => {
+    const p = await api("progress", { run: lab.run });
+    $("bar").style.width = pct(p.done / p.battles);
+    // ETA countdown (Daniel, 2026-11-20): the time so far per finished battle, times the battles still to play
+    const eta = !p.finished && !p.cancelled && p.done > 0 && p.seconds > 0 ? ` &middot; ETA ${fmtSecs(p.seconds / p.done * (p.battles - p.done))}` : "";
+    $("progress-text").innerHTML = `${p.done} / ${p.battles} battles, ${fmtSecs(p.seconds)}${eta}, seed ${esc(String(lab.runSetup.seed))}${p.cancelled ? " (cancelled)" : ""}`;
+    $("cancel-btn").disabled = p.finished;
+    $("cancel-btn-2").hidden = p.finished;
+    setStatus(p.finished ? "Batch finished" : "Running...", `${p.done} / ${p.battles}`);
+    if (p.finished || ticks++ % 5 === 0) await drawResults();
+    if (p.finished) clearInterval(lab.poll);
+  }, 400);
+}
+
+async function drawResults() {
+  const total = lab.runSetup.battles;
+  const res = await api("results", { run: lab.run, filter: lab.filter, from: 1, to: total, bucket: bucketFor(total) });
+  if (res.error) { setStatus(res.error); return; }
+  drawFilterForm(res);
+  const s = res.summary, all = res.all;
+  const filtered = Object.keys(lab.filter).length > 0;
+  $("filter-note").textContent = filtered ? `${res.matching} of ${all.battles} battles match: the statistics below are theirs.` : `${all.battles} battles.`;
+  const n = Math.max(1, s.battles);
+  const teams = Object.entries(s.teams);
+  $("winbar").innerHTML = teams.map(([name, t]) => `<div style="width:${100 * t.wins / n}%;background:${colourOf(name)}" title="${esc(name)}: ${t.wins} wins"></div>`).join("")
+    + `<div style="width:${100 * s.draws / n}%;background:var(--face)" title="Draws: ${s.draws}"></div>`;
+  $("stats").innerHTML = teams.map(([name, t]) => `<fieldset><legend><span style="color:${colourOf(name)}">&#9632;</span> ${esc(name)}</legend><dl>
+      <dt>Wins</dt><dd>${t.wins} (${pct(t.win_rate)})</dd>
+      <dt>Losses</dt><dd>${s.battles - t.wins - s.draws}</dd>
+      <dt>Damage dealt, average</dt><dd>${t.mean_damage_dealt.toFixed(1)}</dd>
+      <dt>Units lost, average</dt><dd>${t.mean_units_lost.toFixed(2)}</dd>
+      <dt>Armor left</dt><dd>${t.max_armor ? pct(t.mean_armor_left / t.max_armor) : "n/a"}</dd>
+      <dt>Structure left</dt><dd>${t.max_structure ? pct(t.mean_structure_left / t.max_structure) : "n/a"}</dd>
+      <dt>Shots that hit</dt><dd>${pct(t.hit_rate)}</dd></dl></fieldset>`).join("")
+    + `<fieldset><legend>${filtered ? "Matching battles" : "All battles"}</legend><dl>
+      <dt>Battles</dt><dd>${s.battles}</dd>
+      <dt>Draws</dt><dd>${s.draws}</dd>
+      <dt>Turns, average</dt><dd>${s.mean_turns.toFixed(1)}</dd>
+      <dt>Reached the turn cap (${s.max_turns})</dt><dd>${s.hit_turn_cap}</dd>
+      <dt>Runtime</dt><dd>${fmtSecs(res.progress.seconds)}</dd>
+      <dt>Seconds a battle</dt><dd>${s.mean_battle_seconds.toFixed(2)}</dd>
+      ${res.crashed.length ? `<dt class="err">Crashed</dt><dd class="err">${res.crashed.length}</dd>` : ""}</dl></fieldset>`;
+  $("save-run").disabled = false;
+  drawCrashes(res.crashed || []);
+  reportFlag(res.crashed || []);
+  lab.causes = res.causes || [];      // the cause drop-down (attachDrop) reads these: [cause, how many units]
+  if ($("unit-stats-box").open) loadUnitStats();
+  const tree = $("battle-tree");
+  tree.innerHTML = "";
+  fillRange(tree, 1, total, res);
+}
+
+// A new starting seed: random bits mixed with the clock (Daniel, 2026-11-14: "starter seed + time ... is a more random plan"),
+// kept under 2^52 so it stays an exact whole number in JSON. The battles' own seeds follow from it (runs.rs, PcgDice::battle_seed).
+function freshSeed() {
+  const r = new Uint32Array(2);
+  crypto.getRandomValues(r);
+  const mixed = (BigInt(r[0]) << 20n) ^ BigInt(r[1]) ^ (BigInt(Date.now()) * 0x9E3779B1n);
+  return Number(mixed % (1n << 52n)) || 1;
+}
+
+// ---------------------------------------------------------------- REPORT A PROBLEM
+// The button on the info line (its place before the 2026-12-02 front page; Daniel, 2026-12-11: "It needs to come back"), the Menu item and the
+// Viewer's bar all open this dialog. Its two links are new GitHub issues filled in by bug_report.js (build, browser, screen, recent errors)
+// with what this page adds: the tab, the game mode, the open run's seeds and crashed battles, the battle in the Viewer. The report button and
+// the Menu button flash while the open run has crashed battles.
+let reportCrashes = [];
+function reportFlag(crashed) {
+  reportCrashes = crashed;
+  for (const id of ["report-btn", "report-mi", "menu-btn"]) { const b = $(id); if (b) b.classList.toggle("flash", crashed.length > 0); }
+}
+function labReportFacts(fromViewer) {
+  const ON = window.__online || {};
+  const shown = ["units", "map", "options", "results"].find((pg) => $("page-" + pg) && !$("page-" + pg).hidden) || "?";
+  const rows = [["Lab tab", fromViewer ? "Viewer (over " + shown + ")" : shown],
+    ["Game mode", ON.on ? `online, ${ON.role || "?"}${ON.peer ? ", link " + ON.peer.state : ""}` : "local"]];
+  if (lab.runSetup) rows.push(["Open run", `batch seed ${lab.runSetup.seed ?? "default"}, ${lab.runSetup.battles} battles, ${(lab.runSetup.teams || []).map((t, i) => `team ${i + 1}: ${(t.units || []).length} units, ${t.bot || "human"}`).join("; ")}`]);
+  const w = lab.replayWhich;
+  if (fromViewer && w) rows.push(["Battle in the Viewer", w.run ? `battle ${w.sim} of the open run (batch seed ${lab.runSetup ? lab.runSetup.seed ?? "default" : "?"})` : `the current setup on seed ${w.seed}`]);
+  return rows;
+}
+function openReport(e) {
+  const fromViewer = !!(e && e.currentTarget && e.currentTarget.id === "viewer-report");
+  const n = reportCrashes.length;
+  // the setup as the engine plays it, minus what could be personal: team names (an online team is named after its player), a custom unit's
+  // account source and full file (the run file has those, attached by the player's choice)
+  const setupText = lab.runSetup ? JSON.stringify({ ...lab.runSetup, teams: (lab.runSetup.teams || []).map(({ name, units, ...t }, i) => ({ team: i + 1, ...t,
+    units: (units || []).map((u) => ({ unit: u.unit, gunnery: u.gunnery, piloting: u.piloting, ...(u.ammo ? { ammo: u.ammo } : {}), ...(u.custom || u.mtf_text ? { custom: true } : {}) })) })) }) : "";
+  const crashes = reportCrashes.slice(0, 10).map((c) => `- battle ${c.sim}, seed ${c.seed}${c.board ? ", map " + c.board : ""}: ${String(c.crashed || "").slice(0, 160)}`).join("\n");
+  const more = [n ? `**Crashed battles (${n})**\n\n${crashes}${n > 10 ? "\n- ... and " + (n - 10) + " more (see the run file)" : ""}` : "",
+    setupText ? `<details><summary>Run setup</summary>\n\n\`\`\`json\n${setupText}\n\`\`\`\n</details>` : ""];   // the setup goes first when the address is too long
+  const attach = lab.runSetup ? "(Drag the saved run file here: Save run to a file, in this dialog or the Menu.)" : "(Drag any file here: a screenshot, the diagnostic log, a saved game.)";
+  const go = () => {
+    const extra = labReportFacts(fromViewer);
+    const title = n ? `Problem: ${n} battle${n === 1 ? "" : "s"} crashed` : fromViewer && lab.replayWhich ? `Problem in the Viewer: ` : "Problem: ";
+    $("report-bug").href = window.BUGREPORT ? BUGREPORT.url({ title, extra, more, attach }) : "https://github.com/Logajam/battletech-combat-lab/issues/new";
+    $("report-idea").href = window.BUGREPORT ? BUGREPORT.url({ kind: "idea", extra: extra.slice(0, 2) }) : "https://github.com/Logajam/battletech-combat-lab/issues/new";
+    lab.reportOpts = { title, extra, more, attach };       // Copy report and Download report (no GitHub account) use the same, uncut
+  };
+  go();
+  if (window.BUGREPORT) BUGREPORT.ready().then(go);       // the build's name arrives with build.json
+  $("report-crash").hidden = !n;
+  $("report-crash").textContent = n ? `${n} battle${n === 1 ? "" : "s"} crashed in this run. That is a bug in the engine: please report it.` : "";
+  $("report-save-run").hidden = !lab.runSetup || $("save-run").disabled;
+  $("report-log").hidden = !window.LOG;
+  $("report-nogh").hidden = !window.BUGREPORT;
+  $("report").hidden = false;
+}
+
+// crashed battles stay visible: seed, what happened, where; "Replay" plays the same battle again (it crashes again, and says so)
+function drawCrashes(list) {
+  const box = $("crashes");
+  box.hidden = !list.length;
+  if (!list.length) return;
+  box.innerHTML = `<fieldset><legend class="err">Crashed battles (${list.length})</legend><table class="leaves"><thead><tr><th class="num">#</th><th>Seed</th><th>Map</th><th>Zones</th><th>What happened</th><th></th></tr></thead><tbody>${list.map((c) => `<tr><td class="num">${c.sim}</td><td>${esc(c.seed)}</td><td>${esc(String(c.board || "").replace(/\.board$/, "").replace(/_/g, " "))}</td><td>${c.zones ? esc(Object.entries(c.zones).map(([k, v]) => `${k}: ${v}`).join("; ")) : ""}</td><td>${esc(c.crashed)}</td>
+    <td><button class="btn small" data-replay="${c.sim}">Replay</button> <button class="btn small" data-repro="${esc(c.seed)}" title="Copy what is needed to play it again on the command line">Copy seed</button></td></tr>`).join("")}</tbody></table></fieldset>`;
+  box.querySelectorAll("[data-replay]").forEach((b) => b.addEventListener("click", async () => {
+    const r = await api("history", { run: lab.run, sim: +b.dataset.replay });
+    setStatus(r.error ? r.error : "That battle did not crash this time");
+    if (!r.error) openReplay({ run: lab.run, sim: +b.dataset.replay });
+  }));
+  box.querySelectorAll("[data-repro]").forEach((b) => b.addEventListener("click", () => { try { navigator.clipboard.writeText(b.dataset.repro); } catch (e) { /* no clipboard */ } setStatus(`Seed ${b.dataset.repro} (battle seed: use it with Load by seed, or btsim --seed with the run's seed and battle number)`); }));
+}
+
+// a saved run's setup back into the Units, Map and Options pages
+function applySetup(s) {
+  lab.teams = s.teams.map((t, i) => ({ name: t.name, colour: t.colour || defaultColour(i), bot: t.bot, zone: t.zone, ...(t.settings ? { settings: t.settings } : {}),
+    units: t.units.map((u) => withAmmo(u.mtf_text ? modifiedEntry(u.mtf_text, u.unit, u.gunnery ?? 4, u.piloting ?? 5, u.custom ? { custom: true, src: u.custom } : undefined) : unitEntry(u.unit, u.gunnery ?? 4, u.piloting ?? 5), u.ammo, c3FromSetup(t, u.c3))).filter(Boolean) }));
+  const m = lab.map;
+  if (typeof s.board === "string") { m.mode = "one"; m.one = s.board; }
+  else if (s.board && s.board.playlist) { m.mode = "playlist"; m.playlist = [...s.board.playlist]; m.order = s.board.order || "sequence"; }
+  else if (s.board && s.board.grid) { const g = s.board.grid; Object.assign(m, { mode: "stitch", rows: g.length, cols: g[0].length, cells: g.flat(), cell: 0 }); }
+  lab.deploy = { mode: s.zone_mode || "rulebook", opposite: !!s.zone_opposite };
+  lab.options = s.options || {};
+  $("battles").value = s.battles; $("seed").value = s.seed; $("threads").value = s.threads || 0; $("max-turns").value = s.max_turns || 100; $("full-power").checked = !!s.full_power; $("threads").disabled = $("full-power").checked;
+  $("team-count").value = lab.teams.length;
+  save(); drawTeams(); drawZones(); drawBoards(); drawOptions();
+}
+
+// ---- unit statistics: team folders, unit folders inside them, the numbers inside those
+async function loadUnitStats() {
+  if (!lab.run) return;
+  const res = await api("results", { run: lab.run, filter: lab.filter, from: 1, to: 1, unit_stats: true });
+  if (res.error || !res.unit_stats) { $("unit-stats").textContent = res.error || "No statistics yet."; return; }
+  const openKeys = new Set([...document.querySelectorAll("#unit-stats details[open]")].map((d) => d.dataset.key));
+  const f1 = (x) => x.toFixed(1), p = (a, m) => (m > 0 ? pct(a / m) : "n/a");
+  const html = Object.entries(res.unit_stats).map(([team, units]) => `<details class="folder" data-key="${esc(team)}" ${openKeys.has(team) || !openKeys.size ? "open" : ""}>
+    <summary><span style="color:${colourOf(team)}">&#9632;</span> <b>${esc(team)}</b></summary>
+    ${Object.entries(units).map(([label, u]) => {
+      const n = u.battles || 1;
+      const rows = [["Survived", u.survived], ...Object.entries(u.causes).sort((a, b) => b[1] - a[1])];
+      return `<details class="folder" data-key="${esc(label)}" ${openKeys.has(label) ? "open" : ""}>
+        <summary>${esc(u.name)} <span class="note">survived ${pct(u.survived / n)} &middot; armor left ${p(u.armor_left, u.armor_max)} &middot; structure left ${p(u.structure_left, u.structure_max)} &middot; ${u.kills.toFixed(2)} kills</span></summary>
+        <div class="ustat">
+          <table class="leaves"><thead><tr><th>How it ended (share of battles)</th><th class="num">%</th></tr></thead><tbody>${rows.map(([c, k], i) => `<tr class="cause-row" data-unit="${esc(label)}" data-cause="${i === 0 ? "" : esc(c)}" title="Show the battles where it ${i === 0 ? "survived" : "ended this way"}"><td><a href="#">${esc(c)}</a></td><td class="num">${pct(k / n)}</td></tr>`).join("")}</tbody></table>
+          <table class="leaves wide"><thead><tr><th>Location</th><th class="num">Front armor left (avg)</th><th class="num">%</th><th class="num">Rear armor left (avg)</th><th class="num">%</th><th class="num">Structure left (avg)</th><th class="num">%</th></tr></thead><tbody>
+            ${Object.entries(u.locations).map(([loc, v]) => `<tr><td>${esc(loc)}</td><td class="num">${f1(v.armor)} / ${f1(v.armor_max)}</td><td class="num">${p(v.armor, v.armor_max)}</td>${v.rear_max > 0 ? `<td class="num">${f1(v.rear)} / ${f1(v.rear_max)}</td><td class="num">${p(v.rear, v.rear_max)}</td>` : `<td class="num">-</td><td class="num"></td>`}<td class="num">${f1(v.structure)} / ${f1(v.structure_max)}</td><td class="num">${p(v.structure, v.structure_max)}</td></tr>`).join("")}
+            <tr><td><b>Whole unit</b></td>${(() => { const L = Object.values(u.locations), sum = (k) => L.reduce((t, v) => t + (v[k] || 0), 0); return `<td class="num">${f1(sum("armor"))} / ${f1(sum("armor_max"))}</td><td class="num">${p(sum("armor"), sum("armor_max"))}</td><td class="num">${f1(sum("rear"))} / ${f1(sum("rear_max"))}</td><td class="num">${p(sum("rear"), sum("rear_max"))}</td>`; })()}<td class="num">${f1(u.structure_left)} / ${f1(u.structure_max)}</td><td class="num">${p(u.structure_left, u.structure_max)}</td></tr></tbody></table>
+          <table class="leaves"><thead><tr><th>Movement and spacing (per turn standing)</th><th class="num">Average</th></tr></thead><tbody>
+            ${[["Hexes moved", "hexes_moved", "Straight-line hexes from where its move began to where it ended"], ["Distance to nearest opponent", "nearest_enemy", "Hexes, once every unit has moved"], ["Distance to its target", "target", "Hexes, to the unit it fired on (turns it fired on someone)"], ["Distance to its allies", "allies", "Hexes: the mean over its living allies (turns it had any)"]].map(([lab_, k, tip]) => `<tr title="${esc(tip)}"><td>${lab_}</td><td class="num">${u.track && u.track[k] != null ? u.track[k].toFixed(2) : "n/a"}</td></tr>`).join("")}</tbody></table>
+          <p><button class="btn small" data-crit="${esc(label)}" title="Show every critical slot, shaded by how often it was still working">&#128065; Critical slot survival&hellip;</button></p>
+          <table class="leaves"><thead><tr><th>Weapon</th><th class="num">Shots a battle</th><th class="num">Accuracy</th><th class="num">Damage a turn</th><th class="num" title="Share of its turns standing in which the weapon fired">Used</th></tr></thead><tbody>
+            ${Object.entries(u.weapons).map(([w, v]) => `<tr><td>${esc(weaponLabel(w))}</td><td class="num">${f1(v.fired_per_battle)}</td><td class="num">${pct(v.accuracy)}</td><td class="num">${v.damage_per_turn.toFixed(2)}</td><td class="num">${pct(v.utilization)}</td></tr>`).join("") || `<tr><td colspan="5" class="note">No weapons.</td></tr>`}</tbody></table>
+          <p class="note">Standing ${u.turns_alive.toFixed(1)} turns a battle on average. Damage a turn = damage dealt by that weapon over every turn the unit stood.</p>
+        </div></details>`;
+    }).join("")}</details>`).join("");
+  $("unit-stats").innerHTML = html;
+  lab.unitStats = res.unit_stats;
+  $("unit-stats").querySelectorAll("[data-crit]").forEach((btn) => btn.addEventListener("click", () => showCritMap(btn.dataset.crit)));
+  $("unit-stats").querySelectorAll(".cause-row").forEach((tr) => tr.addEventListener("click", (e) => { e.preventDefault(); filterByCause(tr.dataset.unit, tr.dataset.cause); }));
+}
+
+// The critical slot diagram of one unit (Daniel, 2026-11-20: "an eye button and a critical diagram pop up for each unit"): the unit
+// sheet's grid, but every slot shows the share of the battles in which it was still working at the end. A location lost takes its
+// slots with it, so a torso that is often destroyed shows red all down its column.
+function showCritMap(label) {
+  let u = null;
+  for (const units of Object.values(lab.unitStats || {})) if (units[label]) u = units[label];
+  if (!u) return;
+  const shade = (s) => `hsl(${Math.round(120 * s)}, 55%, ${s > 0.5 ? 82 : 78}%)`;
+  const grid = Object.entries(u.crits || {}).map(([loc, c]) => {
+    const slots = c.names.map((nm, i) => { const s = c.survival[i] ?? 0; if (/^-?empty-?$/i.test(nm.trim())) return `<div class="crit-slot empty">(empty)</div>`; return `<div class="crit-slot surv" style="background:${shade(s)}" title="${esc(nm)}: working at the end in ${pct(s)} of the battles"><span>${esc(pretty(nm))}</span><b>${Math.round(s * 100)}%</b></div>`; }).join("");
+    const pos = SHEET_POS[loc] || [3, 3];
+    return `<div class="crit-loc" style="grid-row:${pos[0]};grid-column:${pos[1]}"><h4><span>${esc(loc)}</span></h4>${slots}</div>`;
+  }).join("");
+  $("critmap-title-text").textContent = `Critical slot survival: ${u.name} (${u.battles} battles)`;
+  $("critmap-body").innerHTML = `<p class="note">Each slot: the share of battles it was still working when the battle ended (empty slots are not listed as parts; a lost location loses all its slots).</p><div class="crit-grid">${grid}</div>`;
+  $("critmap").hidden = false;
+}
+
+// A click on a "How it ended" row (Daniel, 2026-11-17): the battle list and statistics show only the battles where that unit
+// ended that way (the "Survived" row: where it survived). It is an ordinary unit condition in the Find battles form, so it
+// can be read, changed, added to, or cleared with Show all.
+function filterByCause(unit, cause) {
+  $("f-units").innerHTML = "";
+  addUnitCondition(cause ? { unit, state: "destroyed", cause, exact: true } : { unit, state: "survived" });
+  lab.filter = readFilter();
+  drawResults();
+  const list = $("battle-tree");
+  if (list && list.scrollIntoView) list.scrollIntoView({ block: "start" });
+}
+
+// A long battle list is nested: a range with more than 100 battles to show is split into at most 100 smaller ranges,
+// each opened on demand ("Battles 1-100 (37)"), so no level of the list is ever long.
+function bucketFor(count) {
+  if (count <= 100) return 1;
+  let b = 100;
+  while (Math.ceil(count / b) > 100) b *= 10;
+  return b;
+}
+
+async function fillRange(box, from, to, res) {
+  const bucket = bucketFor(to - from + 1);
+  res = res || await api("results", { run: lab.run, filter: lab.filter, from, to, bucket });
+  if (res.in_range <= 100 || bucket === 1) {
+    if (!res.battles.length) { box.innerHTML = `<div class="note leaf">No battles here${Object.keys(lab.filter).length ? " match" : " yet"}.</div>`; return; }
+    const table = document.createElement("table");
+    table.className = "leaves";
+    table.innerHTML = `<thead><tr><th class="num">#</th><th>Seed</th><th>Winner</th><th class="num">Turns</th><th class="num">Seconds</th><th>Map</th><th>Zones</th></tr></thead><tbody>` +
+      res.battles.map((b) => `<tr data-sim="${b.sim}"><td class="num">${b.sim}</td><td>${b.seed}</td><td><span style="color:${colourOf(b.winner)}">&#9632;</span> ${esc(b.winner)}${b.capped ? " (turn cap)" : ""}</td><td class="num">${b.turns}</td><td class="num">${b.seconds.toFixed(2)}</td><td>${esc(String(b.board || "").replace(/\.board$/, "").replace(/_/g, " "))}</td><td>${b.zones ? esc(Object.entries(b.zones).map(([k, v]) => `${k}: ${v}`).join("; ")) : ""}</td></tr>`).join("") + "</tbody>";
+    table.querySelectorAll("tbody tr").forEach((tr) => tr.addEventListener("click", () => openReplay({ run: lab.run, sim: +tr.dataset.sim })));
+    box.appendChild(table);
+    return;
+  }
+  (res.buckets || []).forEach((count, i) => {
+    if (!count) return;
+    const a = from + i * bucket, b = Math.min(to, a + bucket - 1);
+    const node = document.createElement("div");
+    node.className = "branch";
+    node.innerHTML = `<button class="twig" aria-expanded="false"><span class="sign">+</span> Battles ${a}&ndash;${b} <span class="note">(${count})</span></button><div class="kids" hidden></div>`;
+    const btn = node.querySelector(".twig"), kids = node.querySelector(".kids");
+    btn.addEventListener("click", async () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      btn.querySelector(".sign").textContent = open ? "−" : "+";
+      kids.hidden = !open;
+      if (open && !kids.childElementCount) await fillRange(kids, a, b);
+    });
+    box.appendChild(node);
+  });
+}
+
+// the "Find battles" form: winner, turn cap, turns, and any number of unit conditions
+function drawFilterForm(res) {
+  const teams = lab.runSetup ? lab.runSetup.teams.map((t) => t.name) : [];
+  const w = $("f-winner");
+  const keepW = w.value;
+  w.innerHTML = `<option value="">Any</option>` + teams.map((t) => `<option>${esc(t)}</option>`).join("") + `<option>Draw</option>`;
+  w.value = keepW;
+  if (res && res.units) lab.unitLabels = res.units;
+}
+
+function addUnitCondition(cond = {}) {
+  const labels = lab.unitLabels || {};
+  const row = document.createElement("div");
+  row.className = "cond";
+  row.innerHTML = `<select class="c-unit" aria-label="Unit">${Object.entries(labels).map(([k, v]) => `<option value="${esc(k)}"${k === cond.unit ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>
+    <select class="c-state" aria-label="What happened">${[["destroyed", "was destroyed"], ["survived", "survived"], ["", "either"]].map(([v, t]) => `<option value="${v}"${(cond.state ?? "destroyed") === v ? " selected" : ""}>${t}</option>`).join("")}</select>
+    <input type="text" class="c-cause" placeholder="cause (pick or type a word)" aria-label="Cause of death contains" value="${esc(cond.cause || "")}">
+    <button class="btn small" title="Remove this condition">&times;</button>`;
+  attachDrop(row.querySelector(".c-cause"), () => (lab.causes || []).map(([c, k]) => [c, `${k} unit${k === 1 ? "" : "s"}`]));
+  row.querySelector("button").addEventListener("click", () => row.remove());
+  // a condition made by clicking a cause matches that cause exactly, until its text is changed by hand (then: every word)
+  if (cond.exact) row.dataset.exact = cond.cause;
+  $("f-units").appendChild(row);
+}
+
+function readFilter() {
+  const f = {};
+  if ($("f-winner").value) f.winner = $("f-winner").value;
+  if ($("f-capped").value) f.capped = $("f-capped").value === "yes";
+  if ($("f-tmin").value !== "") f.min_turns = +$("f-tmin").value;
+  if ($("f-tmax").value !== "") f.max_turns = +$("f-tmax").value;
+  const units = [...document.querySelectorAll("#f-units .cond")].map((r) => {
+    const cause = r.querySelector(".c-cause").value, state = r.querySelector(".c-state").value;
+    return r.dataset.exact !== undefined && r.dataset.exact === cause && state === "destroyed" ? { unit: r.querySelector(".c-unit").value, state, cause_is: cause } : { unit: r.querySelector(".c-unit").value, state, cause };
+  });
+  if (units.length) f.units = units;
+  return f;
+}
+
+// ---------------------------------------------------------------- REPLAY page
+async function openReplay(which) {
+  lab.replayWhich = which;        // for Report a problem in the Viewer's bar
+  show("replay");
+  const frame = $("replay-frame");
+  if (which.run) {
+    $("replay-what").textContent = `Battle ${which.sim}`;
+  } else {
+    $("replay-what").textContent = `The current setup on seed ${which.seed}`;
+  }
+  setStatus("Playing the battle again for its replay...");
+  if (DEMO) {
+    const rec = which.run ? DEMO.histories[which.sim] : null;
+    if (rec) rec.colours = Object.fromEntries(lab.teams.map((t) => [t.name, t.colour]));
+    frame.srcdoc = rec ? DEMO.viewer.replace("__REPLAY_JSON__", JSON.stringify(rec).replace(/<\//g, "<\\/"))
+      : `<p style="font:13px Tahoma,sans-serif;padding:12px">This demo carries the replays of battles ${Object.keys(DEMO.histories).join(", ")} only. In the full BattleROM any battle replays.</p>`;
+  } else {
+    // THE REPLAY IS THE PLAY PAGE'S REC LAYER (play.html?replay=1; prompt Phase D): the record of the battle is handed over in localStorage "bm_replay".
+    // A played game replays its own record (your moves); any other battle is played again from its seed.
+    let rec, meta;
+    if (which.run && lab.playedReplay && which.run === lab.run) { rec = lab.playedReplay.record; meta = { record: rec, setup: lab.playedReplay.setup || lab.runSetup, orders: lab.playedReplay.orders, seed: rec.seed }; }
+    else {
+      const sim = which.run ? which.sim : Math.max(1, +$("replay-sim").value || 1);
+      rec = await api("history", which.run ? { run: which.run, sim: which.sim } : { setup: setup(), seed: which.seed, sim });
+      if (rec.error) { setStatus(rec.error); return; }
+      meta = { record: rec, setup: which.run ? lab.runSetup || setup() : setup(), orders: null, seed: rec.seed };
+    }
+    try { localStorage.setItem("bm_replay", JSON.stringify(meta)); } catch (e) { setStatus("This browser will not hand the replay over (storage is full or off)."); return; }
+    frame.removeAttribute("srcdoc");
+    frame.src = `play.html?replay=1&t=${Date.now()}`;
+  }
+  frame.onload = () => setStatus("Replay ready");
+}
+
+// ---------------------------------------------------------------- tabs
+function show(page) {
+  if (page === "map" && typeof drawPreview === "function") setTimeout(drawPreview, 0);     // the deployment depths may have changed on the Options page
+  if (page === "replay") { $("page-replay").hidden = false; return; }     // the Viewer: a layer over the window, closed by its Back button
+  lab.page = page; setTimeout(drawSpare, 0);
+  $("page-replay").hidden = true;
+  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.page === page)));
+  document.querySelectorAll(".page").forEach((p) => { p.hidden = p.id !== "page-" + page; });
+}
+
+// ---------------------------------------------------------------- the demo's canned answers
+// (the same filter and pieces as the server's `results`, engine/lab/src/runs.rs, over the recorded battles)
+let demoDone = 0;
+function demoMatches(l, f) {
+  if (f.winner && l.winner !== f.winner) return false;
+  if (f.capped !== undefined && l.capped !== f.capped) return false;
+  if (f.min_turns !== undefined && l.turns < f.min_turns) return false;
+  if (f.max_turns !== undefined && l.turns > f.max_turns) return false;
+  return (f.units || []).every((c) => {
+    const u = l.units[c.unit] || {};
+    if (c.state === "destroyed" && !u.destroyed) return false;
+    if (c.state === "survived" && u.destroyed) return false;
+    if (c.cause_is !== undefined && (!u.destroyed || (u.cause || "unknown") !== c.cause_is)) return false;
+    const cause = (u.cause || "").toLowerCase();
+    return (c.cause || "").toLowerCase().split(/\s+/).filter(Boolean).every((w) => cause.includes(w));
+  });
+}
+function demoSummary(lines) {
+  const n = Math.max(1, lines.length);
+  const teams = {};
+  for (const t of DEMO.setup.teams.map((x) => x.name)) {
+    const wins = lines.filter((l) => l.winner === t).length;
+    const mean = (k) => lines.reduce((s, l) => s + (l.teams[t][k] || 0), 0) / n;
+    const at = lines.reduce((s, l) => s + l.teams[t].attacks, 0), hi = lines.reduce((s, l) => s + l.teams[t].hits, 0);
+    teams[t] = { wins, win_rate: wins / n, mean_damage_dealt: mean("damage_dealt"), mean_units_lost: mean("units_lost"), mean_hp_left: mean("final_hp"), max_hp: mean("max_hp"), hit_rate: at ? hi / at : 0 };
+  }
+  return { battles: lines.length, teams, draws: lines.filter((l) => l.winner === "Draw").length, hit_turn_cap: lines.filter((l) => l.capped).length,
+    max_turns: DEMO.setup.max_turns, mean_turns: lines.reduce((s, l) => s + l.turns, 0) / n, mean_battle_seconds: lines.reduce((s, l) => s + l.seconds, 0) / n };
+}
+function demoApi(name, body) {
+  const d = DEMO;
+  const total = d.lines.length;
+  switch (name) {
+    case "info": return d.info;
+    case "list_units": return { units: d.units };
+    case "list_boards": return { boards: d.boards };
+    case "equipment_list": return { equipment: d.equipment || [] };
+    case "unit_text": return d.unit_texts && d.unit_texts[body.id] ? { id: body.id, text: d.unit_texts[body.id] } : { error: "this demo carries the sheets of a few units only; the full BattleROM has them all" };
+    case "unit_eval": return { error: "the demo cannot work out a Battle Value" };
+    case "board": return d.board_texts && d.board_texts[body.id] ? { id: body.id, text: d.board_texts[body.id] } : { error: "this board is not in the demo" };
+    case "estimate": return { ...d.estimate, seconds: d.estimate.per_battle * Math.ceil((body.setup.battles || 20) / d.estimate.threads) };
+    case "run": demoDone = 0; return { run: 1 };
+    case "progress": {
+      demoDone = Math.min(total, demoDone + Math.ceil(total / 8));
+      return { run: 1, done: demoDone, battles: total, finished: demoDone >= total, cancelled: false, seconds: d.seconds * demoDone / total };
+    }
+    case "results": {
+      const lines = d.lines.filter((l) => l.sim <= demoDone);
+      const kept = lines.filter((l) => demoMatches(l, body.filter || {}));
+      const from = body.from || 1, to = body.to || total;
+      const inRange = kept.filter((l) => l.sim >= from && l.sim <= to);
+      const out = { progress: { seconds: d.seconds * demoDone / total }, all: demoSummary(lines), summary: demoSummary(kept), matching: kept.length,
+        in_range: inRange.length, battles: inRange.slice(0, 500), units: d.unitLabels, crashed: [] };
+      if (body.bucket) { out.buckets = new Array(Math.ceil((to - from + 1) / body.bucket)).fill(0); inRange.forEach((l) => out.buckets[Math.floor((l.sim - from) / body.bucket)]++); }
+      return out;
+    }
+    case "cancel": return { run: 1 };
+    case "add_unit": {
+      // the demo reads the file's own name and weight; Combat Lab also copies it into the project and works out its BV
+      const field = (k) => ((body.text.match(new RegExp(`^${k}:(.*)$`, "im")) || [])[1] || "").trim();
+      const unit = { id: body.file, name: `${field("chassis")} ${field("model")}`.trim() || body.file, tons: +field("mass") || null, bv: null, source: "project", ok: true };
+      return { unit, copied: true };
+    }
+    default: return { error: "not in the demo: " + name };
+  }
+}
