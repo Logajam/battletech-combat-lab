@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Combat Lab</title>
+<title>BattleROM</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="lab.css">
 </head>
@@ -28,7 +28,7 @@
     <hr>
     <button class="mi" id="log-btn" role="menuitem" title="Saves what this page has been doing (scrolls, redraws, messages) as a text file, to hand to the developer when something misbehaves">Diagnostic log: download</button>
     <button class="mi" id="log-copy-btn" role="menuitem">Diagnostic log: copy</button>
-    <button class="mi" id="report-btn" role="menuitem">Suggestion / bug report</button>
+    <button class="mi" id="report-mi" role="menuitem">Report a problem or suggest something&hellip;</button>
     <button class="mi" id="about-btn" role="menuitem">About</button>
   </div>
   <div class="banner" id="banner" hidden></div>
@@ -116,7 +116,7 @@
       <fieldset id="zones-box">
         <legend>Starting zones</legend>
         <div class="filters">
-          <label for="zone-mode">Deployment <select id="zone-mode"><option value="rulebook">Core Rulebook (initiative roll, home edge)</option><option value="switch">Switch sides each battle</option><option value="fixed">Fixed zones</option><option value="rotating">Rotate through zones</option><option value="random">Random zone each battle</option></select></label>
+          <label for="zone-mode">Deployment <select id="zone-mode"><option value="rulebook">Core Rulebook (walk on from each team's side)</option><option value="switch">Switch sides each battle</option><option value="fixed">Fixed zones</option><option value="rotating">Rotate through zones</option><option value="random">Random zone each battle</option></select></label>
           <label class="row" for="zone-opposite"><input type="checkbox" id="zone-opposite"> Keep teams opposite <span class="tag off" id="zone-opposite-tag" hidden>2 teams only</span></label>
         </div>
         <div class="zone-grids" id="zone-grids"></div>
@@ -128,7 +128,7 @@
         <div id="board-chosen"></div>
         <canvas id="map-preview" class="sunken" width="10" height="10" aria-label="Preview of the whole map"></canvas>
         <div class="legend" id="map-legend"></div>
-        <p class="note">Colours show height: each level is a step in the ramp above. Each team deploys along its own home edge. Boards from the map pack are unpacked into the project's data folder the first time they are used.</p>
+        <p class="note">Colours show height: each level is a step in the ramp above. Each team deploys along its own home edge.</p>
       </fieldset>
       </div>
     </div>
@@ -211,7 +211,7 @@
     <div class="viewer-bar"><button class="btn" id="viewer-close">&larr; Back</button><b id="viewer-title">Viewer</b>
       <span class="replay-bar"><label for="replay-seed">Seed <input type="text" id="replay-seed" inputmode="numeric" placeholder="e.g. 7"></label>
       <label for="replay-sim">Battle number <input type="text" id="replay-sim" inputmode="numeric" placeholder="1" size="4"></label>
-      <button class="btn" id="replay-seed-btn">Load by seed</button></span><span class="note" id="replay-what"></span></div>
+      <button class="btn" id="replay-seed-btn">Load by seed</button></span><span class="note" id="replay-what"></span><button class="btn small report-btn" id="viewer-report" title="Report a problem with this battle: opens a GitHub issue with its seed filled in">Report a problem</button></div>
     <iframe class="replay-frame" id="replay-frame" title="Battle viewer"></iframe>
   </section>
 
@@ -267,12 +267,12 @@
 
   <!-- ABOUT: credits and licences (CREDITS.md has them in full) -->
   <div class="dialog about" id="about" role="dialog" aria-labelledby="about-title-text" hidden>
-    <div class="titlebar"><span class="box" aria-hidden="true"></span><span class="name" id="about-title-text">About Combat Lab</span><button class="closebox" id="about-close" aria-label="Close">&times;</button></div>
+    <div class="titlebar"><span class="box" aria-hidden="true"></span><span class="name" id="about-title-text">About BattleROM</span><button class="closebox" id="about-close" aria-label="Close">&times;</button></div>
     <div class="dialog-body about-body">
-      <p><b>Combat Lab</b>, part of the BattleTech Monte Carlo simulator. Copyright &copy; 2026 Daniel (Logajam).<br>
+      <p><b>BattleROM</b>, part of the BattleTech Monte Carlo simulator. Copyright &copy; 2026 Daniel (Logajam).<br>
       By <b>Daniel</b> (design, direction, rules calls) and <b>Claude</b>, an AI model made by Anthropic (implementation).</p>
       <p><b>Status: alpha.</b> This is an early, unfinished version. Rules are still being checked against the book, some rules and options are not built, and there are bugs. Treat its numbers as work in progress, and please report what you find (Suggestion / bug report, bottom right).</p>
-      <p>Free software under the <b>GNU General Public License v3</b> or later: anyone may use, study, change and share it, and what is shared that is built on it stays under the same licence. No warranty. See <code>LICENSE</code> and <code>CREDITS.md</code> in the Combat Lab folder.</p>
+      <p>Free software under the <b>GNU General Public License v3</b> or later: anyone may use, study, change and share it, and what is shared that is built on it stays under the same licence. No warranty. See <code>LICENSE</code> and <code>CREDITS.md</code> in the BattleROM folder.</p>
       <p>With thanks to <b>the MegaMek Team</b> (megamek.org). The units and boards are MegaMek Data, &copy; 2025 The MegaMek Team, under <b>CC BY-NC-SA 4.0</b> (non-commercial). The "princess" bot is a translation of MegaMek's Princess, and the "caspar" bot of its CASPAR (both GPL v3). The "bttt" bot is written from scratch after studying the computer opponent of <b>BTTT: BattleTech TableTop</b> by Raptor007 (Blair Sherman); none of its code or files is used.</p>
       <p class="note">An unofficial fan project, not affiliated with, endorsed by, or licensed by Microsoft Corporation, The Topps Company, Inc., or Catalyst Game Labs. MechWarrior, BattleMech, 'Mech and AeroTech are registered trademarks of The Topps Company, Inc. Catalyst Game Labs and its logo are trademarks of InMediaRes Productions, LLC. The BattleTech name for electronic games is a trademark of Microsoft Corporation.</p>
       <p class="note">Built with open-source Rust libraries: their licences are in <code>THIRD_PARTY_LICENSES.txt</code>.</p>
@@ -280,23 +280,25 @@
   </div>
 
   <!-- SUGGESTION / BUG REPORT: opens a prefilled issue on the project's GitHub page; flashes when a battle crashed -->
-  <div class="dialog about" id="report" role="dialog" aria-labelledby="report-title-text" hidden>
-    <div class="titlebar"><span class="box" aria-hidden="true"></span><span class="name" id="report-title-text">Suggestion / bug report</span><button class="closebox" id="report-close" aria-label="Close">&times;</button></div>
+  <div class="dialog about" id="report" data-z-min="70" role="dialog" aria-labelledby="report-title-text" hidden>
+    <div class="titlebar"><span class="box" aria-hidden="true"></span><span class="name" id="report-title-text">Report a problem</span><button class="closebox" id="report-close" aria-label="Close">&times;</button></div>
     <div class="dialog-body about-body">
       <p id="report-crash" class="err" hidden></p>
-      <p>Reports and suggestions go to the project's issue page on GitHub (a free GitHub account is needed). The form opens with the batch's setup and seeds already filled in, so the battles can be played again exactly.</p>
+      <p>Reports and suggestions go to the project's issue page on GitHub (a free GitHub account is needed; without one, see below). The page opens with the details already filled in: the build, your browser and screen, what this page was doing, its recent errors, and the seeds of the battles in question. Nothing personal is included.</p>
       <ol>
-        <li id="report-step-save">On the <b>Results</b> page press <b>Save run to a file...</b>. The file holds the exact setup, the batch seed and the seed of every battle that crashed.</li>
-        <li>Press the button below. A page opens with the details filled in; add what you saw.</li>
-        <li>Drag the saved file into the box on that page (it is saved as <code>.txt</code>, which GitHub accepts) and press Submit.</li>
+        <li id="report-step-save">If a run is open, press <b>Save run to a file</b> below. The file holds the exact setup, the batch seed and the seed of every battle that crashed.</li>
+        <li>Press <b>Report a problem</b>. A page opens with the details filled in; add what you saw.</li>
+        <li>Drag any file you saved into the box on that page and press Submit.</li>
       </ol>
-      <p><a class="btn" id="report-bug" href="#" target="_blank" rel="noopener">Report a bug</a> <a class="btn" id="report-idea" href="#" target="_blank" rel="noopener">Make a suggestion</a></p>
-      <p class="note">Nothing is sent until you press Submit on GitHub, and you can edit everything first.</p>
+      <p><a class="btn" id="report-bug" href="#" target="_blank" rel="noopener">Report a problem</a> <a class="btn" id="report-idea" href="#" target="_blank" rel="noopener">Make a suggestion</a></p>
+      <p><button class="btn small" id="report-save-run" hidden>Save run to a file&hellip;</button> <button class="btn small" id="report-log" title="What this page has been doing, as a text file to attach">Download the diagnostic log</button></p>
+      <p id="report-nogh"><b>No GitHub account?</b> Copy the report or download it, then send it to the person who invited you to play, along with any file you saved. <button class="btn small" id="report-copy">Copy report</button> <button class="btn small" id="report-download">Download report</button></p>
+      <p class="note">Nothing is sent until you press Submit on GitHub or send the report yourself, and you can edit everything first.</p>
     </div>
   </div>
 
   <div class="infobar" id="infobar">
-    <div class="info-line"><span id="status">Ready</span><span class="status-right"><span id="status-right"></span><button class="btn small" id="cancel-btn-2" hidden>Cancel run</button></span></div>
+    <div class="info-line"><span id="status">Ready</span><span class="status-right"><span id="status-right"></span><button class="btn small" id="cancel-btn-2" hidden>Cancel run</button><button class="btn small report-btn" id="report-btn" title="Report a problem or make a suggestion: opens a GitHub issue with the details filled in">Report a problem</button></span></div>
     <div class="info-line"><span class="readout" id="estimate">Press Estimate</span><span class="note" id="where"></span><span class="err" id="run-error" role="alert"></span></div>
     <div class="online-box" id="online-box">
       <div class="online-roster" id="online-roster" aria-live="polite"></div>
@@ -324,6 +326,7 @@
 </div>
 <!--LAB-SCRIPT-->
 <script src="lab_log.js"></script>
+<script src="bug_report.js"></script>
 <script src="boardart.js"></script>
 <script src="lab.js"></script>
 <script src="lab_units.js"></script>

@@ -150,6 +150,11 @@ pub struct Chain {
     pub facing: i64,
     pub spent: i64,
     pub path: Path,
+    /// EVERY facing the route can arrive at the last waypoint in, the cheapest route for each, lowest facing first: (facing, MP spent,
+    /// route). `facing` / `spent` / `path` above are the cheapest of them. The way on from the last waypoint is searched from all of them
+    /// (bug B2, Daniel 2026-12-07: "back one hex, turn right, back another" arrives facing the other way at the same cost as a back-lateral
+    /// shift; searching on only from the cheapest arrival lost that facing, so its turn buttons never appeared).
+    pub ends: Vec<(i64, i64, Path)>,
 }
 
 /// The cheapest route from the unit's start through every waypoint in turn (any facing at each; the cheapest total wins, the lowest facing
@@ -191,8 +196,9 @@ pub fn chain_back(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[
         cur = next;
         at = (wx, wy);
     }
-    let (facing, (spent, path)) = cur.into_iter().min_by_key(|(_, (spent, _))| *spent).expect("a route");
-    Ok(Chain { at, facing, spent, path })
+    let ends: Vec<(i64, i64, Path)> = cur.into_iter().map(|(f, (spent, path))| (f, spent, path)).collect();
+    let (facing, spent, path) = ends.iter().min_by_key(|(_, spent, _)| *spent).cloned().expect("a route");
+    Ok(Chain { at, facing, spent, path, ends })
 }
 
 /// The numbers of one way to end the move.
@@ -214,24 +220,32 @@ pub fn reach(b: &Battle, uw: &UnitWalk, chain: &Chain) -> Vec<End> {
     reach_back(b, uw, chain, false)
 }
 
-/// `reach`, with the way on from the chain's end allowed to back up (`back`).
+/// `reach`, with the way on from the chain's end allowed to back up (`back`). The way on is searched from every facing the chain can arrive
+/// in (`Chain::ends`): each (hex, facing, mode) keeps the cheapest total over all of them (the lowest arrival facing on a tie, the order
+/// `finish_with` picks in too, so what the page shows is what the unit walks).
 pub fn reach_back(b: &Battle, uw: &UnitWalk, chain: &Chain, back: bool) -> Vec<End> {
-    let Some(t) = uw.table_back(b, chain.at.0, chain.at.1, chain.facing, uw.run - uw.off - chain.spent, if back { uw.walk - uw.off - chain.spent } else { 0 }) else { return vec![] };
-    let mut best: BTreeMap<(i64, i64, i64, &'static str), (i64, State, i64)> = BTreeMap::new();
-    for (&(x, y, f2), col) in &t.entries {
-        for &mp in col.keys() {
-            let total = chain.spent + mp;
-            let mode = crate::combat::classify_movement_mode(total + uw.off, uw.walk);
-            let e = best.entry((x, y, f2, mode)).or_insert((i64::MAX, (x, y, f2), mp));
-            if total < e.0 {
-                *e = (total, (x, y, f2), mp);
+    let tables: Vec<Option<MovementTable>> = chain.ends.iter().map(|(f, spent, _)| uw.table_back(b, chain.at.0, chain.at.1, *f, uw.run - uw.off - spent, if back { uw.walk - uw.off - spent } else { 0 })).collect();
+    // (hex x, y, facing, mode) -> (total MP, end state, MP of the way on, which arrival)
+    let mut best: BTreeMap<(i64, i64, i64, &'static str), (i64, State, i64, usize)> = BTreeMap::new();
+    for (k, t) in tables.iter().enumerate() {
+        let Some(t) = t else { continue };
+        let spent = chain.ends[k].1;
+        for (&(x, y, f2), col) in &t.entries {
+            for &mp in col.keys() {
+                let total = spent + mp;
+                let mode = crate::combat::classify_movement_mode(total + uw.off, uw.walk);
+                let e = best.entry((x, y, f2, mode)).or_insert((i64::MAX, (x, y, f2), mp, k));
+                if total < e.0 {
+                    *e = (total, (x, y, f2), mp, k);
+                }
             }
         }
     }
     let mut out = Vec::with_capacity(best.len());
-    for (&(x, y, f2, mode), &(total, state, leg_mp)) in &best {
-        let mut path = chain.path.clone();
-        path.extend(t.path(state, leg_mp).into_iter().map(|(name, st, mm)| (name, st, chain.spent + mm)));
+    for (&(x, y, f2, mode), &(total, state, leg_mp, k)) in &best {
+        let (Some(t), (_, spent, route)) = (&tables[k], &chain.ends[k]) else { continue };
+        let mut path = route.clone();
+        path.extend(t.path(state, leg_mp).into_iter().map(|(name, st, mm)| (name, st, spent + mm)));
         let Some((walked, steps)) = replay(b, uw, &path) else { continue };
         let (Ok(hex), Ok(facing)) = (hex_geometry::hex_label(x, y), hex_geometry::facing_to_compass(f2)) else { continue };
         out.push(End { state, hex, facing, mode, mp: total + uw.off, path, walked, steps });
@@ -262,16 +276,20 @@ pub fn finish_back(b: &Battle, mover: UnitId, waypoints: &[(i64, i64)], backs: &
 /// `finish_back` from a given walk (a unit on the map, or one entering at a chosen edge hex).
 fn finish_with(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[bool], back_reach: bool, facing: i64, mode: &str) -> Result<Drawn, String> {
     let ch = chain_back(b, uw, waypoints, backs)?;
-    let t = uw.table_back(b, ch.at.0, ch.at.1, ch.facing, uw.run - uw.off - ch.spent, if back_reach { uw.walk - uw.off - ch.spent } else { 0 }).ok_or("no way on from the last waypoint")?;
     let state = (ch.at.0, ch.at.1, facing);
-    // the cheapest way to end here facing that way whose total puts the move in the mode asked for (a longer one spins on the spot)
-    let mp = t
-        .entries
-        .get(&state)
-        .and_then(|col| col.keys().copied().filter(|mp| crate::combat::classify_movement_mode(uw.off + ch.spent + mp, uw.walk) == mode).min())
-        .ok_or_else(|| format!("that facing in {} mode is not possible on this route", mode))?;
-    let mut path = ch.path.clone();
-    path.extend(t.path(state, mp).into_iter().map(|(name, st, mm)| (name, st, ch.spent + mm)));
+    // the cheapest way to end here facing that way whose total puts the move in the mode asked for (a longer one spins on the spot), over
+    // every facing the route can arrive in (`Chain::ends`; the lowest arrival facing on a tie, as `reach_back` picks)
+    let mut best: Option<(i64, i64, &Path, MovementTable)> = None;
+    for (f, spent, route) in &ch.ends {
+        let Some(t) = uw.table_back(b, ch.at.0, ch.at.1, *f, uw.run - uw.off - spent, if back_reach { uw.walk - uw.off - spent } else { 0 }) else { continue };
+        let Some(mp) = t.entries.get(&state).and_then(|col| col.keys().copied().filter(|mp| crate::combat::classify_movement_mode(uw.off + spent + mp, uw.walk) == mode).min()) else { continue };
+        if best.as_ref().is_none_or(|(total, ..)| spent + mp < *total) {
+            best = Some((spent + mp, *spent, route, t));
+        }
+    }
+    let (total, spent, route, t) = best.ok_or_else(|| format!("that facing in {} mode is not possible on this route", mode))?;
+    let mut path = route.clone();
+    path.extend(t.path(state, total - spent).into_iter().map(|(name, st, mm)| (name, st, spent + mm)));
     let (walked, steps) = replay(b, uw, &path).ok_or("the route is not walkable")?;
     let total = walked.mp + uw.off;
     let mode_name = crate::combat::classify_movement_mode(total, uw.walk);

@@ -333,7 +333,26 @@ const { chromium } = require('playwright');
     // the Replay tab is the play page's REC layer (play.html?replay=1) since the REC build: its record is read when the page inside has loaded
     await p.waitForFunction(() => { const f = document.getElementById("replay-frame"); try { return !!(f && /replay=1/.test(f.getAttribute("src") || "") && f.contentWindow.eval('typeof TT !== "undefined" && TT._st.steps.length')); } catch (e) { return false; } }, null, { timeout: 120000 });
     check("a click on a battle opens its replay", await p.isVisible("#page-replay"));
+    // KEEPER K10 begin: Report a problem on the front page, in the Viewer's bar and in the play page's Menu, opening a filled-in GitHub issue
+    const issueOf = (href) => ({ ok: /^https:\/\/github\.com\/Logajam\/battletech-combat-lab\/issues\/new\?title=/.test(href || "") && (href || "").length < 7100, body: decodeURIComponent(((href || "").split("&body=")[1]) || "") });
+    check("K10: the Viewer's bar has Report a problem", await p.isVisible("#viewer-report"));
+    await p.click("#viewer-report"); await p.waitForTimeout(300);
+    const vrep = issueOf(await p.getAttribute("#report-bug", "href"));
+    check("K10: from the Viewer it opens the report, filled in with the battle in the Viewer", await p.isVisible("#report") && vrep.ok && /\| Battle in the Viewer \| battle \d+/.test(vrep.body) && /\| Browser \|/.test(vrep.body), vrep.body.slice(0, 300));
+    await p.click("#report-close");
+    const prep = await p.evaluate(() => { const w = document.getElementById("replay-frame").contentWindow; return w.eval('UI.menu = true; drawMenu(); const has = !!document.querySelector("#menu [data-act=bug-report]"); UI.menu = false; drawMenu(); problemCard(); ({ has, href: (document.querySelector("#card a.go") || {}).href || "" })'); });
+    const pbody = issueOf(prep.href);
+    check("K10: the play page's Menu has Report a problem, and its card links a filled-in issue with the dice seed", prep.has && pbody.ok && /\| Dice seed \|/.test(pbody.body) && /\| Screen \|/.test(pbody.body), pbody.body.slice(0, 300));
     await p.click("#viewer-close");
+    check("K10: Report a problem shows on the front page's info line (Daniel, 2026-12-11: \"It needs to come back\")", await p.isVisible("#report-btn"));
+    await p.click("#report-btn"); await p.waitForTimeout(300);
+    const frep = issueOf(await p.getAttribute("#report-bug", "href"));
+    check("K10: it opens a GitHub issue filled in with the build, browser, screen and game mode", await p.isVisible("#report") && frep.ok && /\| Build \| \w/.test(frep.body) && /\| Browser \|/.test(frep.body) && /\| Game mode \| local/.test(frep.body), frep.body.slice(0, 300));
+    await p.click("#report-close");
+    // KEEPER K10 end
+    await p.click("#report-btn"); await p.waitForTimeout(200);
+    check("Report a problem offers Copy report and Download report for a player without a GitHub account", await p.isVisible("#report-copy") && await p.isVisible("#report-download") && await p.evaluate(() => /\| Build \|/.test(BUGREPORT.text(lab.reportOpts))));
+    await p.click("#report-close");
     check("Back closes the Viewer", !(await p.isVisible("#page-replay")));
     await ctx.close();
     // a phone: the Map tab's spare slot is "Preview map" and it opens the chosen map as a sheet

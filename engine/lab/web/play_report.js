@@ -74,7 +74,11 @@ function releaseLog(kind) {
     }
   }
   if (any) renderReport();
-  if (fired) openReport(true);
+  // NOT OVER THE PERSON'S OWN FIRE-PHASE QUESTION (bug PP1, Daniel 2026-12-03: "Not sure why the combat report popped up"; 2026-12-07: "the report
+  // popped up before he could assign the round"): while a question of the fire phase is open for this person (TAG, spot, homing, declaration, ...)
+  // the report does not cover it; the new lines wait (S.fresh keeps them) and the Report button is marked, so they are one tap away. At the end of
+  // the fire phase (the first question of a later phase) the report opens by itself as before, with these lines in it.
+  if (fired) { if (S.req && GROUP[kind] === 1) { S.repNew = true; syncRepBtn(); } else openReport(true); }
 }
 const esc2 = (s) => esc(s).replace(/AMM/g, "attacker movement").replace(/TMM/g, "target movement").replace(/LOS/g, "line of sight");
 const RAN = { Run: "ran", Walk: "walked", Jump: "jumped", "Stand Still": "stood still" };
@@ -195,20 +199,21 @@ function renderReport() {
   $("rbody").scrollTop = fresh || !last ? 0 : last.offsetTop - $("rbody").offsetTop;
 }
 // the Report button is the report's Close button while it is open (chrome() writes the same two states when it redraws the panel)
-function syncRepBtn() { const b = $("rep-btn"), open = repOpen(); if (b) { b.textContent = open ? "Close" : "Report"; b.dataset.act = open ? "report-close" : "report"; }
+function syncRepBtn() { const b = $("rep-btn"), open = repOpen(); if (b) { b.textContent = open ? "Close" : "Report"; b.dataset.act = open ? "report-close" : "report"; b.classList.toggle("fresh", !open && !!S.repNew); }
   // the report's title rides on the Active bar while it is open (its own title bar is gone, Daniel 2026-12-09)
   const t = document.querySelector("#app .line.act .t"); if (t) { let rt = t.querySelector(".rt"); if (open && !rt) { t.insertAdjacentHTML("beforeend", ' &middot; <b class="rt"></b>'); rt = t.querySelector(".rt"); }
     if (rt) { if (open) rt.textContent = S.repTitle || "Report"; else { rt.previousSibling && rt.previousSibling.nodeType === 3 && (rt.previousSibling.textContent = rt.previousSibling.textContent.replace(/ \u00b7 $/, "")); rt.remove(); } } } }
 function openReport(fire) {
   // upright, the report and the wings share the room between the two bars: the report closes them (and a wing opened closes the report)
   if (!UI.wide && (UI.wing.L || UI.wing.R)) { UI.wing = { L: 0, R: 0 }; drawWings(); }
+  S.repNew = false;   // the marked Report button (new lines held back during a fire-phase question) is answered by opening it
   const r = $("report"); r.dataset.mode = fire ? "fire" : "all"; renderReport(); r.style.display = "block"; syncRepBtn();
   if (typeof TT !== "undefined") TT.sync();
 }
 // the combat report's lines are kept until it is CLOSED: clearing them on opening made the next redraw show "Nothing to report yet" (found 2026-12-01)
 function closeReport() { S.fresh = []; $("report").style.display = "none"; $("report").dataset.full = ""; syncRepBtn(); if (typeof TT !== "undefined") TT.sync(); }
-function toggleReport() { const r = $("report"); if (r.style.display === "block") closeReport(); else openReport(false); }
-function applyLook() { document.documentElement.setAttribute("data-theme", O.look); document.body.setAttribute("data-theme", O.look); }
+function toggleReport() { const r = $("report"); if (r.style.display === "block") closeReport(); else openReport(!!S.repNew); }   // a marked button opens on the new lines
+function applyLook() { document.documentElement.setAttribute("data-theme", O.look); document.body.setAttribute("data-theme", O.look); document.body.classList.toggle("help", !!O.help); }   // body.help shows the help notes (P39)
 window.addEventListener("resize", () => { if (S.board) { chrome(); refocus(); } else chrome(); });
 applyLook();
 // THE TABLETOP VIEW (P10, build step 2: a board preview, no units yet): chosen in the Menu, remembered on this device, or forced with ?view=3d / ?view=top
@@ -231,7 +236,7 @@ async function boot() {
   // left unfinished it is resumed here, straight to the question, not through the Lab's front page.
   if (!GAME && !resume) { try { if (!localStorage.getItem("bm_play_setup") && localStorage.getItem(SAVE_KEY)) resume = "1"; } catch (e) { /* storage off */ } }
   // the desktop Lab starts a game the same way the browser build does (the Lab leaves the setup in localStorage, this page starts the battle): saves,
-  // REC, meddling and resuming are then the same page code in both builds; ?game=N (a game the desktop server started itself) still works
+  // REC, Modify and resuming are then the same page code in both builds; ?game=N (a game the desktop server started itself) still works
   let hasSetup = false; try { hasSetup = !!localStorage.getItem("bm_play_setup"); } catch (e) { /* storage off */ }
   if (!GAME && (window.LAB_WASM || resume || hasSetup)) {
     let setup = null, seed, orders = null, savedFile = null, sim = 1;
@@ -265,9 +270,9 @@ async function boot() {
   }
 }
 function onlineBoot() {
-  if (!ONL) { setPhase("No online game"); ask('<h3>No online game</h3><div class="msg">An online game is started from the Combat Lab\'s Units tab (Play online) and this page must stay open beside that tab: it keeps the connection.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
+  if (!ONL) { setPhase("No online game"); ask('<h3>No online game</h3><div class="msg">An online game is started from the Units tab (Play online) and this page must stay open beside that tab: it keeps the connection.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
   setPhase("Online: waiting for both players to press Ready");
-  ask(`<h3>Online game</h3><div class="msg">Waiting for you and <b>${esc(ONL.peerName || "the other player")}</b> to press Ready in the Combat Lab tab. Keep that tab open: it holds the connection.</div>`);
+  ask(`<h3>Online game</h3><div class="msg">Waiting for you and <b>${esc(ONL.peerName || "the other player")}</b> to press Ready in the lobby tab. Keep that tab open: it holds the connection.</div>`);
   ONL.peer.on((m) => { if (m.t === "fp") { FP.theirs.set(m.seq, m); fpCompare(m.seq); return; } if (m.t === "state") { drawMenu(); if (!S.over && GAME) setPhase(S.phaseText.replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); } });
   // `saved` (P32, Daniel 2026-12-11: "Starting up a multiplayer game from a save"): the saved game FILE this online game starts from. Both machines play its order
   // list back to where it stopped (the engine does, silently), then the teams its list names (a `branch` with `at_resume`) are handed to the two players

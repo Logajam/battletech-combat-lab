@@ -120,34 +120,51 @@ function freshSeed() {
   return Number(mixed % (1n << 52n)) || 1;
 }
 
-// ---------------------------------------------------------------- SUGGESTION / BUG REPORT
-// The project's issue page (the public repository). The report button flashes while the open run has crashed battles.
-const ISSUES_URL = "https://github.com/Logajam/battletech-combat-lab/issues/new";
+// ---------------------------------------------------------------- REPORT A PROBLEM
+// The button on the info line (its place before the 2026-12-02 front page; Daniel, 2026-12-11: "It needs to come back"), the Menu item and the
+// Viewer's bar all open this dialog. Its two links are new GitHub issues filled in by bug_report.js (build, browser, screen, recent errors)
+// with what this page adds: the tab, the game mode, the open run's seeds and crashed battles, the battle in the Viewer. The report button and
+// the Menu button flash while the open run has crashed battles.
 let reportCrashes = [];
 function reportFlag(crashed) {
   reportCrashes = crashed;
-  $("report-btn").classList.toggle("flash", crashed.length > 0);
-  $("menu-btn").classList.toggle("flash", crashed.length > 0);        // the report button is inside the Menu: the Menu flashes to say so
+  for (const id of ["report-btn", "report-mi", "menu-btn"]) { const b = $(id); if (b) b.classList.toggle("flash", crashed.length > 0); }
 }
-// a link to a new issue with its title and text filled in (the address has a size limit, so the text stays short)
-function issueLink(title, body) {
-  return `${ISSUES_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+function labReportFacts(fromViewer) {
+  const ON = window.__online || {};
+  const shown = ["units", "map", "options", "results"].find((pg) => $("page-" + pg) && !$("page-" + pg).hidden) || "?";
+  const rows = [["Lab tab", fromViewer ? "Viewer (over " + shown + ")" : shown],
+    ["Game mode", ON.on ? `online, ${ON.role || "?"}${ON.peer ? ", link " + ON.peer.state : ""}` : "local"]];
+  if (lab.runSetup) rows.push(["Open run", `batch seed ${lab.runSetup.seed ?? "default"}, ${lab.runSetup.battles} battles, ${(lab.runSetup.teams || []).map((t, i) => `team ${i + 1}: ${(t.units || []).length} units, ${t.bot || "human"}`).join("; ")}`]);
+  const w = lab.replayWhich;
+  if (fromViewer && w) rows.push(["Battle in the Viewer", w.run ? `battle ${w.sim} of the open run (batch seed ${lab.runSetup ? lab.runSetup.seed ?? "default" : "?"})` : `the current setup on seed ${w.seed}`]);
+  return rows;
 }
-function openReport() {
-  const setupText = lab.runSetup ? JSON.stringify(lab.runSetup) : "";
+function openReport(e) {
+  const fromViewer = !!(e && e.currentTarget && e.currentTarget.id === "viewer-report");
   const n = reportCrashes.length;
-  const seeds = reportCrashes.slice(0, 10).map((c) => `- battle ${c.sim}, seed ${c.seed}${c.board ? ", map " + c.board : ""}: ${String(c.crashed || "").slice(0, 160)}`).join("\n");
-  const where = `${window.LAB_WASM ? "browser" : "desktop"}; ${navigator.userAgent}`;
-  let bug = `**What happened**\n\n(Describe what you saw.)\n\n**Saved run file**\n\n(Drag the saved .txt file here.)\n\n---\n`;
-  if (lab.runSetup) bug += `Batch seed: ${lab.runSetup.seed ?? "default"}, battles: ${lab.runSetup.battles}\n`;
-  if (n) bug += `\nCrashed battles (${n}):\n${seeds}${n > 10 ? "\n- ... and " + (n - 10) + " more (see the file)" : ""}\n`;
-  bug += `\nRunning on: ${where}\n`;
-  if (setupText && encodeURIComponent(bug + setupText).length < 5500) bug += `\nSetup:\n\`\`\`json\n${setupText}\n\`\`\`\n`;
-  else if (setupText) bug += `\n(The setup is in the saved file.)\n`;
-  $("report-bug").href = issueLink(n ? `Bug: ${n} battle${n === 1 ? "" : "s"} crashed` : "Bug: ", bug);
-  $("report-idea").href = issueLink("Suggestion: ", `**What would you like to see?**\n\n(Describe it.)\n\n---\nRunning on: ${where}\n`);
+  // the setup as the engine plays it, minus what could be personal: team names (an online team is named after its player), a custom unit's
+  // account source and full file (the run file has those, attached by the player's choice)
+  const setupText = lab.runSetup ? JSON.stringify({ ...lab.runSetup, teams: (lab.runSetup.teams || []).map(({ name, units, ...t }, i) => ({ team: i + 1, ...t,
+    units: (units || []).map((u) => ({ unit: u.unit, gunnery: u.gunnery, piloting: u.piloting, ...(u.ammo ? { ammo: u.ammo } : {}), ...(u.custom || u.mtf_text ? { custom: true } : {}) })) })) }) : "";
+  const crashes = reportCrashes.slice(0, 10).map((c) => `- battle ${c.sim}, seed ${c.seed}${c.board ? ", map " + c.board : ""}: ${String(c.crashed || "").slice(0, 160)}`).join("\n");
+  const more = [n ? `**Crashed battles (${n})**\n\n${crashes}${n > 10 ? "\n- ... and " + (n - 10) + " more (see the run file)" : ""}` : "",
+    setupText ? `<details><summary>Run setup</summary>\n\n\`\`\`json\n${setupText}\n\`\`\`\n</details>` : ""];   // the setup goes first when the address is too long
+  const attach = lab.runSetup ? "(Drag the saved run file here: Save run to a file, in this dialog or the Menu.)" : "(Drag any file here: a screenshot, the diagnostic log, a saved game.)";
+  const go = () => {
+    const extra = labReportFacts(fromViewer);
+    const title = n ? `Problem: ${n} battle${n === 1 ? "" : "s"} crashed` : fromViewer && lab.replayWhich ? `Problem in the Viewer: ` : "Problem: ";
+    $("report-bug").href = window.BUGREPORT ? BUGREPORT.url({ title, extra, more, attach }) : "https://github.com/Logajam/battletech-combat-lab/issues/new";
+    $("report-idea").href = window.BUGREPORT ? BUGREPORT.url({ kind: "idea", extra: extra.slice(0, 2) }) : "https://github.com/Logajam/battletech-combat-lab/issues/new";
+    lab.reportOpts = { title, extra, more, attach };       // Copy report and Download report (no GitHub account) use the same, uncut
+  };
+  go();
+  if (window.BUGREPORT) BUGREPORT.ready().then(go);       // the build's name arrives with build.json
   $("report-crash").hidden = !n;
   $("report-crash").textContent = n ? `${n} battle${n === 1 ? "" : "s"} crashed in this run. That is a bug in the engine: please report it.` : "";
+  $("report-save-run").hidden = !lab.runSetup || $("save-run").disabled;
+  $("report-log").hidden = !window.LOG;
+  $("report-nogh").hidden = !window.BUGREPORT;
   $("report").hidden = false;
 }
 
@@ -325,6 +342,7 @@ function readFilter() {
 
 // ---------------------------------------------------------------- REPLAY page
 async function openReplay(which) {
+  lab.replayWhich = which;        // for Report a problem in the Viewer's bar
   show("replay");
   const frame = $("replay-frame");
   if (which.run) {
@@ -337,7 +355,7 @@ async function openReplay(which) {
     const rec = which.run ? DEMO.histories[which.sim] : null;
     if (rec) rec.colours = Object.fromEntries(lab.teams.map((t) => [t.name, t.colour]));
     frame.srcdoc = rec ? DEMO.viewer.replace("__REPLAY_JSON__", JSON.stringify(rec).replace(/<\//g, "<\\/"))
-      : `<p style="font:13px Tahoma,sans-serif;padding:12px">This demo carries the replays of battles ${Object.keys(DEMO.histories).join(", ")} only. In Combat Lab any battle replays.</p>`;
+      : `<p style="font:13px Tahoma,sans-serif;padding:12px">This demo carries the replays of battles ${Object.keys(DEMO.histories).join(", ")} only. In the full BattleROM any battle replays.</p>`;
   } else {
     // THE REPLAY IS THE PLAY PAGE'S REC LAYER (play.html?replay=1; prompt Phase D): the record of the battle is handed over in localStorage "bm_replay".
     // A played game replays its own record (your moves); any other battle is played again from its seed.
@@ -403,7 +421,7 @@ function demoApi(name, body) {
     case "list_units": return { units: d.units };
     case "list_boards": return { boards: d.boards };
     case "equipment_list": return { equipment: d.equipment || [] };
-    case "unit_text": return d.unit_texts && d.unit_texts[body.id] ? { id: body.id, text: d.unit_texts[body.id] } : { error: "this demo carries the sheets of a few units only; Combat Lab has them all" };
+    case "unit_text": return d.unit_texts && d.unit_texts[body.id] ? { id: body.id, text: d.unit_texts[body.id] } : { error: "this demo carries the sheets of a few units only; the full BattleROM has them all" };
     case "unit_eval": return { error: "the demo cannot work out a Battle Value" };
     case "board": return d.board_texts && d.board_texts[body.id] ? { id: body.id, text: d.board_texts[body.id] } : { error: "this board is not in the demo" };
     case "estimate": return { ...d.estimate, seconds: d.estimate.per_battle * Math.ceil((body.setup.battles || 20) / d.estimate.threads) };

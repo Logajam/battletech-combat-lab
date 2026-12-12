@@ -91,6 +91,28 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Status: built
 - Re-stamped (pending -> ca5fa8dd8f9b): Daniel, 2026-12-09: C3 masters of any variety include the same functionality of a TAG allowing them to spot or TAG targets
 
+### K10 - Report a problem is on the front page, in the Viewer and in the game's Menu
+- Daniel (2026-12-11): "Report a problem button disappeared when we changed the front page look. It needs to come back. Preferably with as
+  much automation of data collection as we can manage to put into the github issue report." Lost once already: the 2026-12-02 front page
+  moved it from the status bar into the Menu, and no check pinned it.
+- Promise: a Report a problem button on the front page's info line and in the Viewer's bar, and Menu > Game > Report a problem on the play
+  page; each opens a new GitHub issue (Logajam/battletech-combat-lab) with the build, browser, screen, game mode, recent errors and the
+  battle's seed filled in, short enough for GitHub's address limit, and nothing personal (no names, account keys or join codes).
+- Test: web tests/check_web_ui.py::K10
+- Fingerprint: e0e91cb2730c
+- Status: built; on the PLAY TEST LIST
+
+### K11 - A person may twist the torso or flip the arms just before firing TAG
+- Daniel (2026-12-12): "P34 is just a build. We should also add a "twist arrow" for flipping arms." Core p.53 lets a TAG designator twist or
+  flip just before it fires the TAG, and that twist or flip then stands for the rest of the turn.
+- Promise: a person's TAG step offers the twists and the arm flip their unit may make (twist arrows plus the curved arm-flip arrow), with each
+  stance's targets and empty hexes; the chosen twist or flip is logged, stands for the fire phase (no other twist or flip that turn), and a
+  unit with flipped arms shows FLIP by it on the map. Bots do not twist before TAG, so their battles stay as they were.
+- Test: rust engine/core/tests/keepers.rs::keeper_k11_a_person_twists_before_tag
+- Test: web tests/check_web_hexfire.py::K11
+- Fingerprint: 6cfcee744832
+- Status: built; on the PLAY TEST LIST
+
 ## Tombstones
 
 ### T1 - The Mech / Hex toggle button in the TAG step

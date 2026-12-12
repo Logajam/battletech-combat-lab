@@ -79,6 +79,7 @@ function drawMap() {
   drawAttackLines(gDyn);
   drawUnits(gDyn);
   if (r && (r.kind === "declaration" || r.kind === "target")) drawTwistArrows(gTop);
+  if (r && r.kind === "tag") drawTagStanceArrows(gTop, r);
   if (moving()) { drawGhost(gDyn); drawDestHex(gDyn); drawPath(gDyn); drawWayMarks(gDyn); drawAttackStops(gDyn); if (!standing() || S.standOn) drawTurnArrows(gTop); }
   if (r && r.kind === "deploy") { drawDeployMarker(gDyn, false); drawDeployMarker(gTop, true); }
   if (r && r.kind === "stand_up" && S.prone && !S.standOn) drawProneArrows(gTop);
@@ -110,7 +111,7 @@ function ask(html) { $("ask").innerHTML = html; }
 const sheet = ask;
 async function send(answer) {
   if (S.req && S.req.fo && answer.unit == null) answer = { ...answer, unit: S.req.unit };   // a pick in the fire order: the answer names its unit (play_session.rs fire_order)
-  if (SAVE.candidate && typeof TT !== "undefined") TT.commitCandidate();   // holding Meddle: the new timeline is written now
+  if (SAVE.candidate && typeof TT !== "undefined") TT.commitCandidate();   // holding Modify: the new timeline is written now
   const seq = S.seq; if (S.req && S.req.unit != null && phaseKey() !== "move") UI.done.add(S.req.unit);
   S.req = null; S.decl = null; S.pv = null; S.fire = null; S.phys = null; ask(""); redraw();
   const r = await api("play_answer", { seq, answer });
@@ -243,7 +244,7 @@ function take(r) {
   if (mine && r.kind !== "spot" && !ONL && (!S.myTeam || (typeof TT !== "undefined" && TT.followTeam()))) S.myTeam = mine.team;   // after a meddle or a change of control the question may be another team's
   if (r.unit != null) { if (r.unit !== S.sel) UI.view = null; S.sel = r.unit; }          // a question about another unit: the pages go back to it
   S.dest = null; S.facing = null; S.facingHand = false; S.mode = null; S.decl = null; S.pv = null; S.fire = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.mv = null; S.order = false; S.views = {}; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.prone = null; S.drop = false;
-  S.booby = !!(r.booby && r.booby.armed); S.boobyOk = false; S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.atkSel = null; ask("");
+  S.booby = !!(r.booby && r.booby.armed); S.boobyOk = false; S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.flip = false; UI.atkSel = null; ask("");
   // a new phase: its done marks and its committed attacks start again
   const pk = phaseKey(); if (pk !== UI.phase) { UI.phase = pk; UI.done.clear(); UI.mine = []; if (!UI.wide) UI.wing = { L: 0, R: 0 }; }
   if (r.error && !rem) toast(r.error);
@@ -307,7 +308,7 @@ const foReq = (r, id) => { const q = { ...r, ...r.fire[id], kind: "target", fo: 
 HANDLERS.fire_order = (r) => { S.req = foReq(r, r.candidates[0]); S.fo = r; HANDLERS.target(S.req); };
 function foSelect(id) {
   const r = S.fo; if (!r || !S.req || !S.req.fo || !r.candidates.includes(id) || id === S.req.unit) return;
-  S.script = null; S.fire = null; S.decl = null; S.pv = null; S.aim = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.atkSel = null;
+  S.script = null; S.fire = null; S.decl = null; S.pv = null; S.aim = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.flip = false; UI.atkSel = null;
   S.req = foReq(r, id); S.sel = id; UI.view = id; UI.last = { kind: "unit", id };
   HANDLERS.target(S.req);
 }
@@ -410,9 +411,39 @@ function drawDeviceHexes(layer, r) {
   }
 }
 HANDLERS.tag = (r) => {
-  const first = r.candidates[0]; S.tag = { sel: first ? first.id : null, aim: first && first.tn_mech != null ? "mech" : "hex" };
-  ask(""); toast(`${r.name}: TAG. Tap a target, hold Commit to designate it (or with none selected to skip).`);
+  const first = r.candidates[0]; S.tag = { sel: first ? first.id : null, aim: first && first.tn_mech != null ? "mech" : "hex", st: null, base: { candidates: r.candidates, hexes: r.hexes || [] } };
+  ask(""); toast(`${r.name}: TAG. Tap a target, hold Commit to designate it (or with none selected to skip).${(r.stances || []).length ? ` The amber arrows twist the torso${(r.stances || []).some((x) => x.flip) ? " or flip the arms" : ""} first (Core p.53).` : ""}`);
 };
+// TWIST OR FLIP BEFORE TAG (Core p.53; P34, Daniel 2026-12-12): the engine lists each twist / arm flip the unit may declare first (`stances`, each with
+// what it could TAG then). Amber arrows on the unit's hex, as in the fire phase: a twist arrow turns the torso, the curved arrow flips the arms; tap
+// the one picked (or the body's facing) to stand as it is again. The lists the TAG step reads (`candidates`, `hexes`) become that stance's, and
+// Commit sends its `twist` / `flip` with the target. Declared with the TAG, it stands for the rest of the turn (the fire phase offers no other).
+function tagStance(i) {
+  const r = S.req, T = S.tag; if (!r || r.kind !== "tag" || !T) return;
+  T.st = i; const L = i == null ? T.base : r.stances[i];
+  r.candidates = L.candidates; r.hexes = L.hexes || [];
+  if (T.free && !r.hexes.some((h) => h.hex === T.free)) T.free = null;
+  const c = r.candidates.find((x) => x.id === T.sel) || null;
+  if (!c) { const f = r.candidates[0]; T.sel = f && !T.free ? f.id : null; T.aim = f && f.tn_mech != null ? "mech" : "hex"; }
+  else if (tagTn(c) == null) T.aim = T.aim === "hex" ? "mech" : "hex";
+  chrome(); redraw();
+}
+const tagStanceNow = () => (S.tag && S.tag.st != null && S.req && S.req.stances ? S.req.stances[S.tag.st] : null);
+function tagStanceAnswer() { const s = tagStanceNow(); return !s ? {} : s.flip ? { flip: true } : { twist: s.twist }; }
+function tagStanceText() { const s = tagStanceNow(); return !s ? "" : s.flip ? " · arms flipped" : ` · torso ${s.twist > 0 ? "right" : "left"}`; }
+function drawTagStanceArrows(layer, r) {
+  const u = unit(r.unit); if (!u || !u.hex || !S.tag || !(r.stances || []).length) return;
+  const f0 = COMPASS.indexOf(u.facing), byFacing = {};
+  r.stances.forEach((st, i) => { if (!st.flip) byFacing[COMPASS[(f0 + st.twist + 12) % 6]] = i; });
+  const now = tagStanceNow(), cur = COMPASS[(f0 + (now && !now.flip ? now.twist : 0) + 12) % 6];
+  const reach = (st) => st.candidates.length + (st.hexes || []).length;
+  arrowRing(layer, u.hex, [u.facing, ...Object.keys(byFacing)], cur, () => "#ffb000", (f) => {
+    const i = f === u.facing ? null : byFacing[f]; tagStance(i);
+    toast(i == null ? "Torso: as it stands" : `Torso twisted ${r.stances[i].twist > 0 ? "right" : "left"} for the TAG: ${reach(r.stances[i])} target${reach(r.stances[i]) === 1 ? "" : "s"} in reach; it stands for the rest of the turn`);
+  }, true);
+  const fi = r.stances.findIndex((st) => st.flip);
+  if (fi >= 0) flipArrow(layer, u, !!(now && now.flip), () => { const on = !(now && now.flip); tagStance(on ? fi : null); toast(on ? `Arms flipped for the TAG: ${reach(r.stances[fi])} target${reach(r.stances[fi]) === 1 ? "" : "s"} in reach; it stands for the rest of the turn` : "Arms: as they stand"); });
+}
 // THE SPOT TOGGLE (Daniel, 2026-12-03: "When a spot button is pressed the target you have selected now becomes spotted. Push it again to
 // unspot"). The unit firing now spots the target in view (enemy or hex) for its friends' indirect fire; the button is the action bar's context
 // button (option 1) and is there only when a friend could use the spot (the preview's `spotters` count). A spotter that fires takes +1 on its own
@@ -546,6 +577,7 @@ async function setWay(way) {
   if (!os.some((o) => o.mode === S.mode)) S.mode = cheapest.mode;
   const same = os.filter((o) => o.mode === S.mode), cur = unit(S.mv.unit);
   S.facing = naturalFacing(same, cur);
+  const o = optNow(); if (o && o.legs) S.path = o.legs.map((l, i, a) => ({ ...l, k: i && a[i - 1].hex === l.hex ? "turn" : "forward" }));   // that facing's own route (bug B2)
   redraw();
   return true;
 }
@@ -582,7 +614,13 @@ function naturalFacing(same, cur) {
 const destOpts = () => (usesWay() ? (S.wrIdx || {})[S.dest] : (S.reachIdx || {})[S.dest]) || [];
 const optNow = () => destOpts().find((o) => o.mode === S.mode && o.facing === S.facing);
 async function loadPath() {
-  if (usesWay() && !S.attackSel && S.way.length) return;      // the route through the waypoints is already drawn
+  if (usesWay() && !S.attackSel && S.way.length) {             // the route through the waypoints is already drawn,
+    // unless the facing picked at the last waypoint arrives by a route of its own (bug B2, Daniel 2026-12-07: back, turn, back instead of
+    // a back-lateral shift): the way query gives each facing there its legs
+    const o = S.dest === S.way[S.way.length - 1] && optNow();
+    if (o && o.legs) { S.path = o.legs.map((l, i, a) => ({ ...l, k: i && a[i - 1].hex === l.hex ? "turn" : "forward" })); redraw(); }
+    return;
+  }
   const seq = S.seq; let q;
   if (S.attackSel) q = { q: "path", unit: S.mv.unit, attack: S.attackSel };
   else if (S.dest) q = { q: "path", unit: S.mv.unit, hex: S.dest, facing: S.facing, mode: S.mode };
@@ -863,7 +901,7 @@ function cycleTcur(dir) { const o = nearestFirst(); if (!o.length) return; const
 function fireGo() {
   const F = S.fire, D = S.decl; if (!F || !F.assign.size) return;
   const p = primaryOf(), order = [p, ...F.order.filter((t) => t !== p)];
-  const entries = order.map((t, i) => ({ twist: i === 0 ? UI.twist : null, t, ids: [...F.assign].filter(([, x]) => x === t).map(([w]) => w), charge: D ? [...D.charge] : [], aim: D ? { ...D.aim } : {}, aimed: S.aim && t === F.tcur ? S.aim.loc : null }));
+  const entries = order.map((t, i) => ({ twist: i === 0 ? UI.twist : null, flip: i === 0 && UI.flip, t, ids: [...F.assign].filter(([, x]) => x === t).map(([w]) => w), charge: D ? [...D.charge] : [], aim: D ? { ...D.aim } : {}, aimed: S.aim && t === F.tcur ? S.aim.loc : null }));
   // the committed attacks stay on the field (Section 14, K2): one per target (I8)
   const me = unit(F.unit); for (const e of entries) { const req = (F.pvt.get(e.t) || {}).req || { weapons: [] }; UI.mine.push({ a: me ? me.name : "", aid: F.unit, t: (tgtOf(e.t) || {}).name || "", tid: e.t, w: e.ids.map((id) => { const w = req.weapons.find((x) => x.id === id) || {}; return { n: w.name || id, tn: w.tn }; }) }); }
   S.script = { unit: F.unit, entries, i: 0, at: S.seq };
@@ -883,7 +921,7 @@ function scriptDecl(r) {
   const sc = S.script; if (!sc || !scriptLive(r)) return false;
   const e = sc.entries[sc.i];
   if (!e || e.t !== r.target) { S.script = null; return false; }
-  sc.i++; sc.at = S.seq; send({ weapons: e.ids, charge: e.charge, aim: e.aim, ...(e.aimed ? { aimed: e.aimed } : {}), ...(e.twist != null ? { twist: e.twist } : {}) }); return true;
+  sc.i++; sc.at = S.seq; send({ weapons: e.ids, charge: e.charge, aim: e.aim, ...(e.aimed ? { aimed: e.aimed } : {}), ...(e.flip ? { flip: true } : e.twist != null ? { twist: e.twist } : {}) }); return true;
 }
 // THE FIRING ARCS (Daniel, 2026-11-27: "the active unit's firing arc dividing lines should be clearly marked on the map"): four lines from the
 // active unit's hex along the grid rays at 60 and 120 degrees either side of where its torso faces (Core p.102: front 120 degrees, each side 60,
@@ -939,9 +977,32 @@ function drawTwistArrows(layer) {
   for (const tw of D.req.twists) { if (tw.flip) continue; const f = COMPASS[(f0 + tw.twist + 12) % 6]; if (!(f in byFacing)) { byFacing[f] = tw.twist; outOf[f] = tw.out || []; } }
   const cur = COMPASS[(f0 + (UI.twist != null ? UI.twist : 0) + 12) % 6];
   arrowRing(layer, u.hex, Object.keys(byFacing), cur, () => "#ffb000", (f) => {
-    const t = byFacing[f]; UI.twist = t === 0 ? null : t;
+    const t = byFacing[f]; UI.twist = t === 0 ? null : t; UI.flip = false;   // one or the other a turn (Core p.61)
     toast(UI.twist == null ? "Torso: automatic" : `Torso twisted ${UI.twist > 0 ? "right" : "left"}${outOf[f].length ? ` (${outOf[f].length} weapon${outOf[f].length > 1 ? "s" : ""} cannot bear)` : ""}`); redraw();
   }, true);
+  // THE ARM-FLIP ARROW beside the twist arrows (Daniel, 2026-12-12: "We should also add a 'twist arrow' for flipping arms"), when the unit may flip
+  const fl = D.req.twists.find((x) => x.flip);
+  if (fl) flipArrow(layer, u, UI.flip, () => { UI.flip = !UI.flip; if (UI.flip) UI.twist = null; toast(UI.flip ? `Arms flipped: arm weapons fire into the rear arc${fl.out.length ? ` (${fl.out.length} weapon${fl.out.length > 1 ? "s" : ""} cannot bear)` : ""}` : "Arms: automatic"); redraw(); });
+}
+// THE ARM-FLIP ARROW (Daniel, 2026-12-12; Core p.62): a curved amber arrow inside the twist arrows that sweeps from the unit's front round one side
+// to its REAR, the way flipped arms point; a straight arrow would read as one more twist. Amber like the twist arrows (a choice to make); black
+// with a white edge once chosen, like the arrow of the way the unit faces now. Tap it to flip (it clears a twist: one or the other a turn, p.61), tap
+// again to put it away.
+function flipArrow(layer, u, on, onPick) {
+  const hex = u.hex, s = sc(hex), d = DIR[u.facing] || DIR.N, n = [-d[1], d[0]];
+  const p0 = P(hex, 0, 0), p1 = P(hex, 1, 0), rpx = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, m = Math.max(1, Math.min(6, 38 / rpx)), r = 0.5 * Math.min(m, 1.6);
+  // a half circle round the hex centre, front -> right side -> rear, with the head at the rear pointing on round the turn
+  const at = (a, rr = r) => P(hex, (d[0] * Math.cos(a) + n[0] * Math.sin(a)) * rr, (d[1] * Math.cos(a) + n[1] * Math.sin(a)) * rr);
+  let path = ""; for (let i = 0; i <= 12; i++) { const q = at(Math.PI * 0.12 + i / 12 * Math.PI * 0.68); path += (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); }
+  const baseA = Math.PI * 0.8, w = 0.17 * Math.min(m, 1.6), tip = at(Math.PI * 1.02), b1 = at(baseA, r + w), b2 = at(baseA, r - w);
+  const fill = on ? "#000" : "#ffb000", edge = on ? "#fff" : "#000";
+  const g = el("g", { "data-arrow": "flip", style: "cursor:pointer" }, layer);
+  const tap = at(Math.PI * 0.5); el("circle", { cx: tap[0], cy: tap[1], r: R * 0.45 * s, fill: "transparent" }, g);
+  el("path", { d: path, fill: "none", stroke: edge, "stroke-width": 6.4 * s, "stroke-linecap": "round" }, g);
+  el("path", { d: path, fill: "none", stroke: fill, "stroke-width": 3.6 * s, "stroke-linecap": "round" }, g);
+  el("polygon", { points: `${tip} ${b1} ${b2}`, fill, stroke: edge, "stroke-width": 1.4 * s, "stroke-linejoin": "round" }, g);
+  const t = el("title", {}, g); t.textContent = on ? "arms flipped: tap to put them back" : "flip the arms: arm weapons fire into the rear arc (Core p.62)";
+  g.addEventListener("click", (e) => { e.stopPropagation(); onPick(); });
 }
 // THE TO-HIT BOX AND THE RANGE BOX (Daniel, 2026-11-27): the white to-hit number of an enemy sits on the RIGHT side of its placard, with the
 // current range from the active unit in a box beside it. The to-hit box goes dim and dashed when the weapon in focus (or, with none in focus, every
@@ -1138,7 +1199,7 @@ function bestTwist() {
 // they did nothing and only the third tier fired (Daniel, 2026-12-05: "Strike Tier 1 and 2 did nothing"): now they use the best twist, as tier 3 does
 function strikeTwisted(level) {
   const D = S.decl, best = bestTwist(); if (!D || !best) return false;
-  UI.twist = best.twist !== 0 ? best.twist : null;
+  UI.twist = best.twist !== 0 ? best.twist : null; UI.flip = false;
   strikePick(level, new Set(best.out));
   if (D.sel.size) toast("No weapon bears on this target without a torso twist: the strike uses the best twist");
   return D.sel.size > 0;
@@ -1147,7 +1208,7 @@ function alphaTwist() {
   const D = S.decl; if (!D || !D.req.twists) return;
   const usable = D.rows.filter((w) => w.in_range && !w.jammed && bears(w, true));
   const best = bestTwist();
-  UI.twist = best && best.twist !== 0 ? best.twist : null;
+  UI.twist = best && best.twist !== 0 ? best.twist : null; UI.flip = false;
   D.sel.clear(); for (const w of usable) if (!(best && best.out.includes(w.id)) && !assignedElsewhere(w)) D.sel.add(w.id);
 }
 function strikePick(level, twistOut) {

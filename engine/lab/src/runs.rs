@@ -297,8 +297,18 @@ impl Plan {
         for (i, t) in teams.iter().enumerate() {
             let from = (i + n - ((sim as usize - 1) % n)) % n;
             let src = if mode == "switch" || mode == "swap" { from } else { i };
-            let (mut boxes, walk_on) = zone_of(&teams[src], src);
-            let place = place_of(&teams[src]);
+            let (mut boxes, mut walk_on) = zone_of(&teams[src], src);
+            let mut place = place_of(&teams[src]);
+            if mode == "rulebook" {
+                // the Core Rulebook walk-on (p.37): every unit walks on, from its own team's chosen side (Daniel, 2026-12-12: "Would still
+                // be constrained by the starting sides chosen per team"); a team with no side ticked takes its default one
+                walk_on = true;
+                place = false;
+                if !boxes.iter().enumerate().any(|(k, on)| *on && k != 4) {
+                    boxes = zone_of(&Value::Null, i).0;
+                }
+                boxes[4] = false;
+            }
             if mode == "rotating" && !place {
                 let cycle = rotation_cycle(&boxes, i);
                 if !cycle.is_empty() {
@@ -810,5 +820,19 @@ mod zone_mode_tests {
         assert_eq!(z["One"]["place"], json!(true));
         assert_eq!(labels["One"], json!("Centre (own ground)"));
         assert_eq!(z["Two"]["place"], json!(false), "the other team still walks on");
+    }
+
+    #[test]
+    fn the_core_rulebook_mode_walks_each_team_on_from_its_own_side_every_battle() {
+        // Daniel, 2026-12-12: "Core rulebook walk on option. Would still be constrained by the starting sides chosen per team."
+        let mut s = setup("rulebook");
+        s["teams"][0]["zone"] = json!({"boxes": [false, false, false, true, false, false, false, false, false], "walk_on": false, "place": true});
+        s["teams"][1]["zone"] = json!({"boxes": vec![false; 9], "walk_on": true});
+        for sim in 1..=4u64 {
+            let (z, _) = Plan::zones(&s, sim, sim);
+            assert_eq!(boxes_of(&z, "One"), vec![3], "team 1 keeps its west side, battle {sim}");
+            assert_eq!((z["One"]["walk_on"].clone(), z["One"]["place"].clone()), (json!(true), json!(false)), "it walks on, Place is not used");
+            assert_eq!(boxes_of(&z, "Two"), vec![5], "a team with no side ticked takes its default (east)");
+        }
     }
 }

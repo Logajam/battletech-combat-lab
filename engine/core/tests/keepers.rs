@@ -164,3 +164,98 @@ fn keeper_k3_an_arrow_iv_at_18_hexes_lands_next_turn() {
     assert!(b.pending_artillery.is_empty(), "it lands on the next turn");
     assert!(b.log.lines.iter().any(|l| l.contains("[Artillery]") && l.contains("distant")), "the landing is in the log");
 }
+
+/// A person who, in the TAG step, takes the first TORSO TWIST that brings an enemy into reach and TAGs it (as the play page sends
+/// `{target, aim, twist}`: play_session.rs `tag` declares the twist with `tag::declare_stance`, then the roll is made).
+struct TwistsForTag {
+    asked: usize,
+    twisted: Option<i64>,
+}
+
+impl Controller for TwistsForTag {
+    fn tag(&mut self, b: &mut Battle, attacker: UnitId, _cands: &[tag::TagCandidate]) -> Option<(UnitId, &'static str)> {
+        self.asked += 1;
+        let st = tag::twist_stances(b, attacker).into_iter().find(|s| !s.action.flip && s.cands.iter().any(|c| c.tn_mech.is_some()))?;
+        tag::declare_stance(b, attacker, &st.action);
+        self.twisted = Some(st.action.twist);
+        st.cands.iter().find(|c| c.tn_mech.is_some()).map(|c| (c.target, "mech"))
+    }
+    fn move_order(&mut self, b: &mut Battle, c: &[UnitId], inner: &mut GladiatorBots) -> UnitId {
+        PassThrough.move_order(b, c, inner)
+    }
+    fn movement(&mut self, b: &mut Battle, m: UnitId, o: UnitId, first: bool, s: Option<i64>, e: Option<&[String]>, inner: &mut GladiatorBots) -> (Option<Pick>, String, PathGate) {
+        PassThrough.movement(b, m, o, first, s, e, inner)
+    }
+    fn target(&mut self, b: &mut Battle, a: UnitId, inner: &mut GladiatorBots) -> Option<UnitId> {
+        PassThrough.target(b, a, inner)
+    }
+    fn declaration(&mut self, b: &mut Battle, ctx: &DeclCtx, p: &mut Planner, a: UnitId, t: UnitId, inner: &mut GladiatorBots) -> DeclChoice {
+        PassThrough.declaration(b, ctx, p, a, t, inner)
+    }
+    fn physical(&mut self, b: &mut Battle, a: UnitId, t: UnitId, inner: &mut GladiatorBots) -> PhysicalChoice {
+        PassThrough.physical(b, a, t, inner)
+    }
+}
+
+/// The Patriot (Blue, a TAG) alone with the Hermes II (Red 2) on a flat, open field, the Hermes placed beside it: outside its forward arc as it
+/// stands, inside it with a one-hexside torso twist. Returns (battle, Blue, Red 2).
+fn enemy_beside_the_tag(seed: u64) -> (Battle, UnitId, UnitId) {
+    let mut b = arrow_tag(seed);
+    let a = b.unit_index("Blue");
+    let t = b.unit_index("Red 2");
+    for u in 0..b.units.len() {
+        if u != a && u != t {
+            b.units[u].hex = None;
+        }
+    }
+    for h in b.board.hexes.values_mut() {
+        h.level = 0;
+        h.features.0.clear();
+    }
+    b.board_changed();
+    b.units[a].hex = Some("0809".into());
+    let mut keys: Vec<String> = b.board.hexes.keys().cloned().collect();
+    keys.sort();
+    for k in keys {
+        if k == "0809" {
+            continue;
+        }
+        b.units[t].hex = Some(k.clone());
+        if tag::candidates(&mut b, a).is_empty() && tag::twist_stances(&mut b, a).iter().any(|s| !s.action.flip && s.cands.iter().any(|c| c.target == t && c.tn_mech.is_some())) {
+            return (b, a, t);
+        }
+    }
+    panic!("no hex beside the Patriot needs a twist for its TAG: the scenario changed");
+}
+
+/// K11 (Daniel, 2026-12-12: "P34 is just a build", Core p.53): a person may torso-twist (or flip the arms) just before firing TAG, so an enemy
+/// outside the forward arc can be TAG'd, and that twist then stands for the rest of the turn (no other twist or flip). The bots TAG as they stand.
+#[test]
+fn keeper_k11_a_person_twists_before_tag() {
+    let mut rolled = 0;
+    for seed in 1..=10 {
+        let (mut b, a, t) = enemy_beside_the_tag(seed);
+        let mut person = HumanBots::new(TwistsForTag { asked: 0, twisted: None }, [a]);
+        let mut target_of = |_: &mut Battle, _: UnitId| -> Option<UnitId> { None };
+        let mut chosen = |b: &mut Battle, u: UnitId, c: &[tag::TagCandidate]| person.choose_tag(b, u, c);
+        tag::designation_units(&mut b, &[a], &mut target_of, &mut chosen);
+        assert_eq!(person.ctl.asked, 1, "seed {}: nothing in reach as it stands, but a twist reaches the enemy: the person must be asked", seed);
+        let tw = person.ctl.twisted.expect("the person was offered no twist that reaches the enemy");
+        let t_name = b.units[t].side_name.clone().unwrap();
+        assert!(b.log.lines.iter().any(|l| l.contains("[TAG]") && l.contains("before firing TAG")), "seed {}: the twist is not in the log", seed);
+        assert!(b.log.lines.iter().any(|l| l.contains("[TAG]") && l.contains(&t_name) && l.contains("rolled")), "seed {}: no TAG roll at the enemy beside it", seed);
+        rolled += 1;
+        let m = &b.units[a];
+        assert_eq!(btsim_core::arcs::current_action(m).twist, tw, "seed {}: the twist does not stand after the TAG", seed);
+        let later = btsim_core::arcs::arc_options(m, "ranged");
+        assert!(later.iter().all(|x| x.twist == tw && !x.flip), "seed {}: after a twist for TAG the unit may still twist or flip again: {:?}", seed, later);
+        // a bot's unit in the same spot: no twist, the TAG is not made at the enemy beside it
+        let (mut b, a, t) = enemy_beside_the_tag(seed);
+        let mut bot_target = |_: &mut Battle, _: UnitId| -> Option<UnitId> { Some(t) };
+        let mut gb = GladiatorBots;
+        let mut bot_chosen = |b: &mut Battle, u: UnitId, c: &[tag::TagCandidate]| gb.choose_tag(b, u, c);
+        tag::designation_units(&mut b, &[a], &mut bot_target, &mut bot_chosen);
+        assert_eq!(btsim_core::arcs::current_action(&b.units[a]).twist, 0, "seed {}: a bot twisted for its TAG", seed);
+    }
+    assert!(rolled > 0);
+}

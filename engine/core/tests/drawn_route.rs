@@ -166,3 +166,57 @@ fn the_unit_walks_the_route_as_drawn() {
     assert_eq!((mv["k"].as_str(), mv["w"].as_str(), mv["n"].as_i64()), (Some("MOVE"), Some(hex.as_str()), Some(mp)), "the unit ended where the drawn route ends, having spent its MP");
     eprintln!("drawn_route: the drawn route {} was walked", text);
 }
+
+/// BUG B2 (Daniel, 2026-12-07): "step back one hex, turn right, then step back another hex". For a quad that costs the same (3 MP) as a step
+/// back and a back-lateral shift to the same hex, which ends facing the other way. The route through the waypoint arrived by the cheapest
+/// facing only (the lowest on a tie), so the other arrival's facing was missing from the way on: no Walk turn button for it. Every arrival
+/// facing is now searched on from (`Chain::ends`), and the facing picked walks its own route.
+#[test]
+fn back_turn_back_keeps_its_facing_beside_a_back_lateral_shift() {
+    use btsim_core::movement_attacks::neighbour;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../fixtures");
+    let mut b = Scenario::load(&root.join("ref_Asymptote_vs_Asymptote_seed12345")).battle(Box::new(PcgDice::new(1)));
+    let board = fixture_board("AGoAC Maps__16x17 Desert 2.board").expect("run python tools/unpack_answer_key.py");
+    b.board = board;
+    b.board_changed();
+    b.units[0].mech_type = "quad".to_string();
+    let clear = |b: &Battle, h: &str| b.board.hexes.get(h).is_some_and(|x| !x.impassable && !x.building && x.level == 0);
+    // facing S: a step back goes N (0); turned right the unit faces SW (4), and its step back goes NE (1)
+    let (start, back1, dest) = b
+        .board
+        .hexes
+        .keys()
+        .filter_map(|k| {
+            let n = neighbour(k, 0)?;
+            let ne = neighbour(&n, 1)?;
+            let mut ring: Vec<String> = (0..6).filter_map(|d| neighbour(&n, d)).collect();
+            ring.extend([k.clone(), n.clone(), ne.clone()]);
+            (ring.len() == 9 && ring.iter().all(|h| clear(&b, h))).then(|| (k.clone(), n, ne))
+        })
+        .next()
+        .expect("clear ground");
+    let p = |l: &str| hex_geometry::parse_hex_label(l).unwrap();
+    b.units[0].hex = Some(start.clone());
+    b.units[0].facing = "S".to_string();
+    let uw = UnitWalk::of(&b, 0).unwrap();
+    assert_eq!(uw.walk, 3, "the Asymptote walks 3");
+    for way in [vec![p(&dest)], vec![p(&back1), p(&dest)]] {
+        let backs = vec![true; way.len()];
+        let ch = chain_back(&b, &uw, &way, &backs).expect("a route that backs up");
+        // both arrivals cost the unit's whole walk
+        let cost = |f: i64| ch.ends.iter().find(|(g, ..)| *g == f).map(|(_, s, _)| *s);
+        assert_eq!((cost(3), cost(4)), (Some(3), Some(3)), "facing S by the shift, SW by back-turn-back, 3 MP each: {:?}", ch.ends.iter().map(|(f, s, _)| (*f, *s)).collect::<Vec<_>>());
+        // the page's turn buttons: a Walk end facing SW at the last waypoint
+        let reach = reach_back(&b, &uw, &ch, true);
+        let at = hex_geometry::hex_label(p(&dest).0, p(&dest).1).unwrap();
+        assert!(reach.iter().any(|e| e.hex == at && e.facing == "SW" && e.mode == "Walk" && e.mp == 3), "facing SW at {} for 3 MP walking", at);
+        // and the unit walks back, turn, back: no lateral step
+        let d = finish_back(&b, 0, &way, &backs, true, 4, "Walk").expect("facing SW walking");
+        let steps: Vec<&str> = d.pick.route.as_ref().unwrap().iter().map(|s| s.name()).collect();
+        assert_eq!((d.pick.mp_spent, d.pick.facing.as_str()), (3, "SW"));
+        assert!(steps.iter().filter(|s| s.contains("lateral")).count() == 0 && steps.iter().filter(|s| s.starts_with("backward")).count() == 2, "back, turn, back: {:?}", steps);
+        // facing S is still the back-lateral shift
+        let d2 = finish_back(&b, 0, &way, &backs, true, 3, "Walk").expect("facing S walking");
+        assert_eq!((d2.pick.mp_spent, d2.pick.facing.as_str()), (3, "S"));
+    }
+}

@@ -468,8 +468,15 @@ impl<C: Controller> BotSet for HumanBots<C> {
         if !self.is_h(b, attacker, "fire") {
             return None;
         }
+        // nothing to TAG as the unit stands, nor with any twist or arm flip it may declare first (p.53): not asked, the engine goes on as it
+        // did before twists were offered (tag.rs designation_units asks a person's unit even when nothing is in reach as it stands)
+        let stances = crate::tag::twist_stances(b, attacker);
+        let ground_now = crate::tag::hex_targets(b, attacker);
+        if cands.is_empty() && ground_now.is_empty() && stances.iter().all(|s| s.cands.is_empty() && s.hexes.is_empty()) {
+            return None;
+        }
         // TAG is offered only when it could help the team (Daniel, 2026-12-03); otherwise the person's unit simply does not designate
-        if !crate::spotting::tag_helps_team(b, attacker) && crate::tag::hex_targets(b, attacker).is_empty() {
+        if !crate::spotting::tag_helps_team(b, attacker) && ground_now.is_empty() && stances.iter().all(|s| s.hexes.is_empty()) {
             return Some(None);
         }
         let r = self.ctl.tag(b, attacker, cands);

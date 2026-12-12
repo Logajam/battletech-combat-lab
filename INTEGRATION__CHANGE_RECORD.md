@@ -1,3 +1,161 @@
+### 2026-12-12 (CR-K10Z) - Report a problem opens above the Viewer again: the window's z-index floor (keeper K10) (REVIEW PENDING (higher-level model))
+
+- Found by the full run before the merge: `tests/check_web_ui.py` (keeper K10) failed on `main` since the report button came back: from the
+  Viewer, the report window opened UNDER the Viewer, so its close button could not be clicked ("element not stable" was Playwright's way of
+  saying it was covered; `elementsFromPoint` showed the Viewer's frame on top). Cause: `lab_editor.js` `wireRaise` gives every dialog an
+  inline `z-index` from a counter that starts at 31 (`raiseWindow`, `lab_units.js`); an inline value beats `#report { z-index: 70 }` in
+  `lab.css`, so the report got 44, below the Viewer's 50. Real bug for a player too: the report was invisible behind the Viewer.
+- Now: a window can name a floor in `data-z-min` (the report: 70); `raiseWindow` uses the larger of the counter and the floor, and the
+  counter climbs to it so windows raised later stay above. No test was changed; no engine change.
+- Checks: `check_web_ui.py` 101 checks pass (it was 1 failed), `node --check`, `web_wiring.py --check`; full run below.
+
+### 2026-12-12 (CR-PODS) - Ammunition names in the Configure unit window: Narc pods named as pods, "(with TAG)" moved to a tooltip (REVIEW PENDING (higher-level model))
+
+- Daniel: "lots of things seem to have a "With tag" attached to them, even a narc ammo type. This seems either incorrect or redundant", then
+  "Make that fix". The label map in `lab_options.js` (Configure unit, Ammunition) keyed names by the choice alone, and `ammo.rs`
+  `bin_choices` gives a Narc / iNarc launcher's bins the key "homing" too, so the Narc homing pod read "Homing (with TAG)".
+- Now: a bin that carries pods (its choices include "explosive") names them Homing pod, Explosive pod, ECM pod, Haywire pod, Nemesis pod
+  (the last four showed their bare keys before); the Arrow IV homing round and semi-guided LRMs read "Homing" and "Semi-guided", with the
+  TAG need in the option's tooltip. Names only: the saved choice keys and the engine are unchanged.
+- Checks: `node --check`, `web_wiring.py --check`. The browser checks could not run in this session (no Playwright browser here).
+
+### 2026-12-12 (CR-BETA) - The immediate closed-beta items: back-turn-back routes, the report over a fire question, REC panels, the ammunition tests, help notes, the BattleROM name (REVIEW PENDING (higher-level model))
+
+- Daniel, on the 12 immediate items of the trimmed gripe list: "See what you can solve of that 13. Then well see what needs my input."
+- **B2, lateral shift overrides a back-turn-back path** (`drawn_route.rs`, `play_session.rs` `way_query`, `play_questions.js`): a drawn route
+  kept only the cheapest arrival facing at its last waypoint, so stepping back, turning and stepping back again was always flattened into a
+  back-lateral shift (same hex, wrong facing). `Chain` now keeps every arrival facing (`ends`); `reach_back` and `finish_with` search from
+  each, so the turned facing is offered at its own cost and walks back-turn-back. The `way` answer carries each reach entry's legs at the
+  destination, and the page draws the route of the facing picked. Person-drawn routes only: the bots do not use this code. New test
+  `back_turn_back_keeps_its_facing_beside_a_back_lateral_shift` (fails on the old code).
+- **PP1, the combat report opens over a fire-phase question** (`play_report.js` `releaseLog`, `play_panels.js`, `play.html`): while a fire-phase
+  question of the person is open, new report lines no longer open the report; the Report button turns yellow with a dot instead, and the
+  report still opens by itself at the next phase. Keeper K1 (queue release) is unchanged.
+- **REC-b, a past REC step still showed live data** (`play_panels.js`, `tt_layer.js`): every `chrome()` redraw now runs inside `TT.enter()`
+  when REC is on a past step, so the panels read that step's units, not the live ones. `TT.enter()` no longer nests. Left in the backlog: the
+  page reload on entering a candidate timeline, and the localStorage size.
+- **T1, `ammo_options.rs` did not compile**: its hex shots are ported from the removed `hex_fire` to `hex_attack.rs` (`prepare`, `fire`,
+  the split-fire state); 11 tests pass and the program is back in `run_checks.py`'s cargo test list.
+- **P39 (first part), developer notes on the play page**: Menu > View > "Help notes" (`O.help`, off by default) shows the notes marked `hlp`;
+  the first wording pass shortened or hid items 2, 3, 5-8, 12-16, 18, 28, 29 and two tooltips that named the engine or a P-number. The Auto
+  eject row now shows only its head-ammunition warning. Daniel's editing pass and the front page's own help notes are still open (backlog P39).
+- **The BattleROM name** (Daniel, BATTLEROM_UI: remove "Combat Lab" and "Meddle" except the slogan): the front page's title and About box,
+  the user-facing "Combat Lab" strings in the Lab, Results, online and editor messages, and the REC layer's "Meddle here" / "Hold Meddle"
+  / commit label now read BattleROM and Modify (`data-tt-do="modify"`, `modifySpec` / `modifyHere`). Kept: the slogan "Meddle.", the
+  program name CombatLab.exe, the save format's `meddle` key and the engine's Rust names (old saved games must still load).
+- Front page: the map list's DEV sentence (map pack unpacking) is gone.
+- Not done here, waiting on Daniel: the homing "goes back to the unit" bug and the Arrow IV ammunition choice (not reproduced from the code;
+  his saved games are needed), the real two-device test and the relay redeploy (the relay's own check passes; a script for the device test is
+  in the project's shared files, `battlerom/two-device-test-2026-12-12.md`), the phone passes for Accounts / Options / Results.
+- Checks: `run_checks.py --full`: build, the 62 reference battles (unchanged), events, every cargo test program (with `ammo_options`), the Lab
+  server, play, wiring, relay and keepers pass. The browser checks could not run in this session (no Playwright browser here): they need a
+  run on a machine with one before this is published.
+
+### 2026-12-12 (CR-WALKON) - The Core Rulebook deployment walks each team on from its own chosen side (REVIEW PENDING (higher-level model))
+
+- Daniel: "Core rulebook walk on option. Would still be constrained by the starting sides chosen per team. The other 4 options are mostly
+  to control how bot on bot battles are run (My team is set to west. I just started in the south, and in the East in the last 2 games.)"
+- Cause: in the "rulebook" mode the page sent no zones (`lab.js` `setup`), so the engine fell back to `DEPLOYMENT` home_edge
+  (`orchestrator.rs` `deploy_teams`): the deployment roll and `HOME_EDGE_CHOICE` (random) picked the edges, whatever the team's side.
+- Now: the page always sends each team's zone and the mode; `runs.rs` `Plan::zones` in "rulebook" mode keeps the team's own boxes every
+  battle, forces walk-on and drops Place (a team with no side ticked takes its default: team 1 west, 2 east, 3 north, 4 south). The Map
+  page's zone grids stay live in that mode (only Place is off), the map preview shows the walk-on zones, and the mode's note and name say
+  so. Switch / Fixed / Rotate / Random are unchanged. New test `the_core_rulebook_mode_walks_each_team_on_from_its_own_side_every_battle`.
+- Battle results: the 62 reference battles are unchanged (they use the btsim configs, not the Lab). Lab batches run in the Core Rulebook
+  mode now start from the teams' chosen sides instead of rolled edges, so their numbers differ from earlier runs in that mode.
+- Checks: `run_checks.py` (build, reference, events, cargo tests, `combatlab zone_mode`, Lab server, play, wiring, keepers) pass; the
+  browser checks could not run in this session (no Playwright browser here).
+
+### 2026-12-12 (CR-AUDIT) - Gripe list audit and trim: the backlog checked item by item against main (REVIEW PENDING (higher-level model))
+
+- Daniel: "Ok, audit time. How many gripe list items are actually relevant." Then, on the counts: "Trim it". Every open item in
+  Sections 1-6 of `INTEGRATION__BACKLOG.md` (234 items; the REVIEW QUEUE and PLAY TEST LIST were not part of it) was checked against the
+  CODE on main (3b56507, with PR #448), not against its own text. Verdicts: 109 relevant, 36 partly done, 45 done, 33 stale (a duplicate,
+  overtaken or overruled), 11 that the code cannot settle (Daniel's calls, real-device tests, unreproduced bugs). The per-item table, with
+  the evidence for each verdict (file, function, commit), is kept outside the repo in the project's shared files
+  (`battlerom/gripe-list-audit-2026-12-12.md`).
+- **Removed, done:** Section 1: PSR log labels (B3), the combat log close button and the PC landscape report, the TAG question format (the
+  TAG step is its own weapons phase, #396), a prone 'Mech one level tall, the REC copy buttons, the lobby Ready notice and resuming a left
+  game, backward steps in a drawn route, the two inspector slips seen 2026-12-08. 2a: P26 and P28 (the P38 tabs), P31 and P32 (built
+  2026-12-11; only the relay redeploy is left, now under P6), P37 (e) (= P38c), the 2026-11-22 list items (12), (22), (6-8), and the
+  design-record items (8), (11), (15). 2b-2e: the saved game's order-format version, the run file's Lab version, distant Arrow IV at a hex,
+  inferno SRMs setting woods alight, the iNarc pods, G18, C1 (forced withdrawal), the Initiative Die, the three MECHSIM leftovers, the
+  unit icon (MegaMek sprites). Sections 3-6: P21 (e) one spot a unit, the TO audit status and its gap lists (1)-(5) and (7), the special
+  ammunition gaps list.
+- **Removed, stale:** the overruled "report covers Commit" (REC), GLADIATOR WALK-ON (deployment rewritten 2026-12-10), the MegaMek bridge
+  bugs (bridge parked), TURN CAP (kept as H4), the `equipment.json` category reader's note, P33 (the audit is complete; its gaps live in
+  P35-P37 and Section 6), P38e (the tabs are live), the 2026-11-22 items (9), (23), (28), design-record items (1), (6), (12), (17), (21),
+  P15c (= P15a), P17c and E2a (3) (= C6), N10g (= Section 4 B), E-bench's BV predictor (= Section 5 R), E3 / E3a (= TOKEN / SHELL ART),
+  the TO gap items (6), (8), (9) (= REMEMBER LATER), A7 (= the STUBS line and S3-4), H5 (its first-pass code is gone), C7 (b) (= N7), G21
+  (kept as A8's clause), E4 folded into P7.
+- **Cut to what is left:** TN breakdowns, the report opening by itself, the REC layer, RECONNECT (the manual path test), AMS for a
+  person (the heat line), DEPLOYMENT (depth, stuck depth, home edge), DRAWN ROUTES (jumps, stand-up, charges), P35 (c) and (f), P36, P38c,
+  P27, P29, P21 (a), P22 / P3d, the design-record audit (2), (4), (7), (19), (23), (24), O1, NOT OFFERED, P6, P11, P2 / E7 (a), N10, C3,
+  E2a (2), CL18, the equipment audit's NOT YET CHECKED, A8, A9, T16, R, P33 (d), C4, C7 (f). C5 / T9 (b) now names what it gated (the
+  unit editor's construction rules), since the rules library has the TechManual. P39 drops its notes 20-24 and 26 (gone with the Actions
+  tab). The STUBS line notes `stub_distant_artillery` has no caller.
+- **PROJECT_MAP Section 4a** "Not modeled": TAG, the forward-arc primary target, pushes and turrets are built; only hidden-unit
+  point-blank shots stay.
+- Not changed (found on the way, left for Daniel to ask): `play_controls.js` still says "Ejection is not built yet" (manual ejection is
+  built); the `hex_munitions.rs` header still says inferno fires in woods are not built; the `drawn_route.rs` header is out of date;
+  `stub_distant_artillery` is dead code. Docs only: no checks run (CLAUDE.md, "only run the suite if the code changed").
+
+### 2026-12-12 (CR-P34) - Twist or flip just before TAG, an arm-flip arrow, and a FLIP flag (REVIEW PENDING (higher-level model))
+
+- Daniel: "P34 is just a build. We should also add a "twist arrow" for flipping arms. Do we have state flags on the placards (like a prone
+  flag. Or a flipped flag.)" Rules: Core p.53 (a TAG designator may twist the torso or flip the arms just before it fires the TAG, and may not
+  twist or flip again that turn); pp.61-62 (one twist or one flip a turn; flipping needs no hand or lower arm actuators and no weapons split
+  across arm and torso; not while prone; flipped arm weapons fire into the rear arc).
+- **Engine** (`tag.rs` `TagStance`, `twist_stances`, `declare_stance`): for a person's unit that may designate and has not locked a twist
+  or flip, each twist and the flip is tried in turn and gives its own TAG targets and hexes. The `tag` question (`play_session.rs`) carries
+  them as `stances`; the answer may add `twist` or `flip: true`, which is declared and logged before the TAG roll and then stands for the fire
+  phase (`arcs::declare` locks it). `human_bots::choose_tag` asks a person even when only a twist or flip would bring a target into reach.
+  Bots never twist before TAG, so their battles are as before.
+- **Arm-flip arrow** (`play_questions.js` `flipArrow`): a curved amber arrow inside the twist arrows, sweeping from the unit's front round
+  its side to the rear; black once chosen. Drawn wherever twists are offered (the fire step, and the TAG step with `drawTagStanceArrows`).
+  The fire declaration accepts `flip: true` (`hex_attack::ARM_FLIP` stands for the flip in a hex shot's choice). The weapon list greys the arm
+  weapons a flip cannot bring to bear.
+- **Flags** (`play_map.js`, `play_panels.js`, `history.rs` `unit_state` `flip`): PRONE and OFF now stack with a new FLIP flag by the unit,
+  a small amber rear marker sits on the base of a unit with flipped arms, and the selected unit's card lists the torso twist and "arms
+  flipped". Replay records gain `flip` only when the arms are flipped.
+- Tests: keeper K11 (`engine/core/tests/keepers.rs::keeper_k11_a_person_twists_before_tag`, and a page half in `tests/check_web_hexfire.py`
+  that was written but not run: the session had no browser).
+
+### 2026-12-11 (CR-REPORT) - Report a problem is back, and fills in the GitHub issue by itself (REVIEW PENDING (higher-level model))
+
+- Daniel: "Report a problem button disappeared when we changed the front page look. It needs to come back. Preferably with as much automation
+  of data collection as we can manage to put into the github issue report. Think the viewer version can either put it in the menu, or we turn
+  the logo into a button." Why it went: the 2026-12-02 front page (ebb99f9) moved the old status-bar button (12051d8, 2026-11-14) into the Menu,
+  where it was easy to miss, and no check pinned it. Keeper K10 pins it now.
+- **`web/bug_report.js`** (new, both pages, loaded early): keeps the page's last 12 errors (uncaught errors, failed promises, `console.error`)
+  and builds a new-issue address for Logajam/battletech-combat-lab: the player's questions first, then a table of the build (`build.json`), the
+  page address without its query or hash (a `?join=` code rides there), engine (browser / desktop / demo), browser and system read from the user
+  agent, an app's built-in browser (`BTINAPP` from `coi.js`, or the same list), screen, window and visible size, touch, installed-app mode,
+  cross-origin isolation, time open, and what the page adds; the recent errors; extra blocks; the user agent. Web addresses in error text are cut
+  to their path. Nothing personal: no names, account keys or ids, language, time zone. GitHub refuses long addresses, so it stays under 7,000
+  characters: extra blocks go first (from the last), then the user agent, then the oldest errors.
+- **No GitHub account** (Daniel, 2026-12-11: "Add fallback, then merge"): a pre-filled issue only works for a player signed in to GitHub, and
+  most closed-beta players will not be. Both pages now offer Copy report and Download report under the GitHub links (`BUGREPORT.text`, `.copy`,
+  `.download`): the same report as plain text, whole (nothing cut to fit an address), to send to the person who invited them, with the game
+  file. Copy falls back to the old copy command where the clipboard is refused (an app's built-in browser). Web check (not a keeper) in
+  `check_web_ui.py` after K10.
+- **Front page**: a Report a problem button back on the info line (its old place, beside Cancel run), the Menu item (now `report-mi`), and one at
+  the right of the Viewer's bar (`viewer-report`; the dialog now opens above the Viewer, z-index 70). The dialog (`openReport`) adds the tab, game
+  mode (local / online role and link), the open run (team sizes and bots, batch seed), the battle in the Viewer, crashed battles with seeds, and
+  the run setup with team names, custom unit files and their account sources taken out. Its buttons: Save run to a file, Download the diagnostic
+  log. The crash flash covers the new button and the Menu item.
+- **Play page** (also the Viewer's REC replay, which is this page): Menu > Game > Report a problem opens a card (`problemCard`): a link to the
+  filled-in issue (game mode, turn and phase, dice seed, answers recorded, branch, view) and buttons to download the game file (the battle
+  record, too big for the address) and, online, the online log. Team names are left out (an online team is named after its player).
+- Viewer choice: the Menu, not the logo. The play page's title bar shows the word BattleROM, not the logo, and its Menu already holds the
+  game's other file actions; the front page's logo is left as it is.
+- File lists: `engine/lab/src/main.rs` PAGES (32), `tools/build_web_lab.py`, `tools/publish_web_lab.py`, `tools/make_lab_demo.py` (inlined first).
+  Wiring regenerated.
+- Checked: `bug_report.js` in Node with a fake Android Messenger phone and a `?join=` query: the code never appears, errors are deduplicated, a
+  20,000-character extra block is cut with a note, 30 long errors still fit (4,407 characters). Website check K10 (`check_web_ui.py`) written,
+  NOT run here (no Chromium in this session): to be run with `--full` before the merge.
+- Review: the user-agent parsing in `browser()`, what `labReportFacts` / `problemCard` include, and the cut order in `url()`.
+
 ### 2026-12-11 (CR-INAPP) - Open-in-your-browser notice for apps' built-in browsers (REVIEW PENDING (higher-level model))
 
 - Daniel: a game link sent in Facebook Messenger opened in Messenger's own browser; the front page worked, but the play page said it could not work. Likely cause: a battle needs a shared buffer, which the site (GitHub Pages, no isolation headers) gets only through the `coi-sw.js` service worker, and an app's built-in browser often cannot run it (iPhone in-app browsers reportedly cannot register service workers). Offered: the notice alone, the notice plus a host that sends the headers, or a play mode without the shared buffer. Daniel: "Id just go for the prompt to use a real browser".

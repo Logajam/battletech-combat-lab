@@ -246,7 +246,7 @@
         const known = cat.get(id);
         if (!known) { notes.push(`${id}: a unit this table of MekBay's units does not have (a vehicle, or newer than the table)`); continue; }
         const lu = labUnitByName(known.name, known.tons);
-        if (!lu) { notes.push(`${known.name}: not in the Combat Lab's unit list`); continue; }
+        if (!lu) { notes.push(`${known.name}: not in BattleROM's unit list`); continue; }
         entry = unitEntry(lu.id, g, p);
       }
       if (u.destroyed) notes.push(`${entry.name}: was marked destroyed in MekBay; added at full strength`);

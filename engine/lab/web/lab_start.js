@@ -27,12 +27,12 @@ async function start() {
     lab.info = await api("info");
   } catch (e) {
     $("banner").hidden = false;
-    $("banner").textContent = "Combat Lab's program is not running: start CombatLab, then reload this page.";
+    $("banner").textContent = "BattleROM's program is not running: start CombatLab, then reload this page.";
     return;
   }
   if (lab.info.missing_data) {
     $("banner").hidden = false;
-    $("banner").innerHTML = `<b>No units or boards found.</b> Combat Lab comes in two parts: unzip the data part into the same folder as CombatLab.exe (the folder <code>data</code> must sit beside it), then close the black window and start CombatLab again.`;
+    $("banner").innerHTML = `<b>No units or boards found.</b> BattleROM comes in two parts: unzip the data part into the same folder as CombatLab.exe (the folder <code>data</code> must sit beside it), then close the black window and start CombatLab again.`;
   }
   if (DEMO) {
     $("mode").textContent = "DEMO";
@@ -103,7 +103,14 @@ async function start() {
   $("opt-reset-all").addEventListener("click", () => { lab.options = {}; save(); drawOptions(); });
   $("about-btn").addEventListener("click", () => { $("about").hidden = false; });
   $("about-close").addEventListener("click", () => { $("about").hidden = true; });
-  $("report-btn").addEventListener("click", openReport);
+  for (const id of ["report-btn", "report-mi", "viewer-report"]) $(id).addEventListener("click", openReport);
+  $("report-save-run").addEventListener("click", () => $("save-run").click());
+  $("report-log").addEventListener("click", () => { if (window.LOG) window.LOG.download(); });
+  $("report-copy").addEventListener("click", () => {
+    const b = $("report-copy");
+    BUGREPORT.copy(BUGREPORT.text(lab.reportOpts)).then((ok) => { b.textContent = ok ? "Copied" : "Could not copy: use Download report"; setTimeout(() => (b.textContent = "Copy report"), 2500); });
+  });
+  $("report-download").addEventListener("click", () => BUGREPORT.download(BUGREPORT.text(lab.reportOpts)));
   $("log-btn").addEventListener("click", () => { $("menu").hidden = true; window.LOG.download(); });
   $("log-copy-btn").addEventListener("click", async () => { $("menu").hidden = true; setStatus((await window.LOG.copy()) ? "Diagnostic log copied: paste it into a message" : "Could not copy: use Diagnostic log: download"); });
   $("report-close").addEventListener("click", () => { $("report").hidden = true; });

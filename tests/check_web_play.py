@@ -508,7 +508,7 @@ const POLICY = (r) => {
   rec.shut = await page.evaluate(() => ({ strip: getComputedStyle(document.getElementById('tt-strip')).display, tabs: document.getElementById('tt-tabs').classList.contains('on'), rbody: document.getElementById('rbody').style.display, report: document.getElementById('report').style.display, open: TT.isOpen() }));
   out.rec = rec;
   // ---- 9: MEDDLING (prompt Section 3). Take over the Atlas's (the bot's) move at a past step: the page goes into a candidate timeline, the original save is
-  // untouched, the first question is the Atlas's, the commit button reads "Meddle"; Live goes back to the first game exactly where it was; holding the answer
+  // untouched, the first question is the Atlas's, the commit button reads "Modify"; Live goes back to the first game exactly where it was; holding the answer
   // writes the branch (a reseed and a meddle in its list, the old game as its parent). Then a team handed to a bot (Teams tab) plays to the end and can be kept.
   await page.close();
   page = await ctx.newPage();
@@ -529,13 +529,13 @@ const POLICY = (r) => {
     for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } }
     return { i, unit: st.steps[i].unit, turn: st.steps[i].turn }; });
   await page.evaluate(() => document.querySelector('#tt-tabs [data-tt-tab="log"]').click());
-  med.button = await page.evaluate(() => !!document.querySelector('#tt-pane [data-tt-do="meddle"]'));
-  await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="meddle"]').click());
+  med.button = await page.evaluate(() => !!document.querySelector('#tt-pane [data-tt-do="modify"]'));
+  await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="modify"]').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && SAVE.candidate, null, { timeout: 120000 }).catch(() => {});
   await page.waitForFunction(() => document.getElementById('tt-strip') && document.getElementById('tt-strip').classList.contains('on'), null, { timeout: 30000 }).catch(() => {});
   med.cand = await page.evaluate(() => ({ kind: (__bm.req || {}).kind, unit: (__bm.req || {}).unit === undefined ? null : (__bm.req || {}).unit, team: __bm.myTeam, who: (__bm.units.find((u) => u.id === ((__bm.req || {}).unit ?? ((__bm.req || {}).candidates || [])[0])) || {}).team, phase: document.getElementById('phase').innerText, url: location.search, label: (document.querySelector('.commit .lab') || {}).textContent, strip: document.getElementById('tt-strip') && document.getElementById('tt-strip').classList.contains('on'), saveN: JSON.parse(localStorage.getItem("bm_save")).orders.events.length, try: !!localStorage.getItem("bm_try"), tryBranch: JSON.parse(localStorage.getItem("bm_try")).orders.events.filter((e) => e.branch).map((e) => e.branch) }));
-  // Live before holding Meddle: back to the first game, the save untouched
+  // Live before holding Modify: back to the first game, the save untouched
   await page.evaluate(() => document.querySelector('#tt-strip [data-tt="live"]').click());
   await page.waitForURL(/resume=1/, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && !SAVE.candidate, null, { timeout: 120000 }).catch(() => {});
@@ -546,7 +546,7 @@ const POLICY = (r) => {
   await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit && /Atlas|Blue/.test(s.unit + (S.units.find((u) => u.name === s.unit) || {}).mech));
     for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
   await page.evaluate(() => document.querySelector('#tt-tabs [data-tt-tab="log"]').click());
-  await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="meddle"]').click());
+  await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="modify"]').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && SAVE.candidate, null, { timeout: 120000 }).catch(() => {});
   const mseq = await seqNow(); await stepOnce(page);
@@ -624,7 +624,7 @@ const POLICY = (r) => {
   rp.bc = await page.evaluate(() => ({ kind: (__bm.req || {}).kind, cand: SAVE.candidate, events: JSON.parse(localStorage.getItem("bm_try")).orders.events.length }));
   out.rp = rp;
   // ---- 12: THE DESKTOP LAB (Phase F). The same page code against the desktop server (no wasm): the Lab leaves the setup, the play page starts the game, saves it,
-  // closing and opening the page resumes it, REC reads the record over the server's history query, and Meddle here opens a candidate and holds it.
+  // closing and opening the page resumes it, REC reads the record over the server's history query, and Modify here opens a candidate and holds it.
   await page.close();
   page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -646,7 +646,7 @@ const POLICY = (r) => {
   dk.rec = await page.evaluate(() => ({ strip: document.getElementById('tt-strip').classList.contains('on'), steps: TT._st.steps.length }));
   await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit && (S.units.find((u) => u.name === s.unit) || {}).team === "Blue");
     for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
-  await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="meddle"]').click());
+  await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="modify"]').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && SAVE.candidate, null, { timeout: 120000 }).catch(() => {});
   dk.cand = await page.evaluate(() => ({ team: __bm.myTeam, cand: SAVE.candidate, label: (document.querySelector('.commit .lab') || {}).textContent }));
@@ -776,9 +776,9 @@ def main():
         report(lv.get("now") and not lv.get("past") and sh.get("strip") == "none" and not sh.get("tabs") and not sh.get("open") and sh.get("report") == "none", f"Live comes back to the present and REC closes the layer ({lv}, {sh})")
         md = out.get("med") or {}
         cd2 = md.get("cand") or {}
-        report(md.get("button") and cd2.get("who") and cd2.get("who") == cd2.get("team") and cd2.get("who") != "Red" and cd2.get("label") == "Meddle" and cd2.get("strip") and cd2.get("try") and cd2.get("saveN") == md["orig"]["n"], f"Meddle here at the bot's move opens a candidate timeline: the first question is the bot team's, the commit button reads Meddle, the original save is untouched ({md.get('step')}, {cd2})")
+        report(md.get("button") and cd2.get("who") and cd2.get("who") == cd2.get("team") and cd2.get("who") != "Red" and cd2.get("label") == "Modify" and cd2.get("strip") and cd2.get("try") and cd2.get("saveN") == md["orig"]["n"], f"Modify here at the bot's move opens a candidate timeline: the first question is the bot team's, the commit button reads Modify, the original save is untouched ({md.get('step')}, {cd2})")
         bk = md.get("back") or {}
-        report(bk.get("kind") == md["orig"]["kind"] and bk.get("unit") == md["orig"]["unit"] and bk.get("saveN") == md["orig"]["n"] and not bk.get("try"), f"Live before holding Meddle goes back to the first game exactly where it was ({bk} vs {md.get('orig')})")
+        report(bk.get("kind") == md["orig"]["kind"] and bk.get("unit") == md["orig"]["unit"] and bk.get("saveN") == md["orig"]["n"] and not bk.get("try"), f"Live before holding Modify goes back to the first game exactly where it was ({bk} vs {md.get('orig')})")
         kp = md.get("kept") or {}
         report(not kp.get("cand") and not kp.get("hasTry") and kp.get("parent") and any(b.get("meddle") and b.get("reseed") for b in kp.get("branch", [])), f"holding the answer keeps the new timeline: a reseed and the meddle in its list, the old game as its parent ({kp})")
         tmx = out.get("tm") or {}
@@ -794,7 +794,7 @@ def main():
         report(rbc.get("cand") and rbc.get("kind") and rbc.get("events", 0) > 5, f"Play from here in a human game's replay resumes its earlier answers and asks the next question ({rbc})")
         dkx = out.get("dk") or {}
         report((dkx.get("resumed") or {}).get("kind") == (dkx.get("orig") or {}).get("kind") and dkx["resumed"].get("n") == dkx["orig"].get("n") and (dkx.get("rec") or {}).get("strip") and dkx["rec"].get("steps", 0) > 20, f"the desktop Lab: the play page saves, closing and opening it resumes the game, REC reads the record from the server ({dkx.get('orig')}, {dkx.get('resumed')}, {dkx.get('rec')})")
-        report((dkx.get("cand") or {}).get("cand") and dkx["cand"].get("team") == "Blue" and dkx["cand"].get("label") == "Meddle" and (dkx.get("kept") or {}).get("parent") and dkx["kept"].get("branch") == 1 and not dkx["kept"].get("cand"), f"the desktop Lab: Meddle here opens a candidate (the bot team's question, Meddle label) and holding the answer keeps it ({dkx.get('cand')}, {dkx.get('kept')})")
+        report((dkx.get("cand") or {}).get("cand") and dkx["cand"].get("team") == "Blue" and dkx["cand"].get("label") == "Modify" and (dkx.get("kept") or {}).get("parent") and dkx["kept"].get("branch") == 1 and not dkx["kept"].get("cand"), f"the desktop Lab: Modify here opens a candidate (the bot team's question, Modify label) and holding the answer keeps it ({dkx.get('cand')}, {dkx.get('kept')})")
         aw = out["page"].get("aware") or {}
         report(aw.get("title") and aw.get("moved") and not aw.get("atk") and aw.get("jump"), f"the turn line counts the units still to move, moved units carry a check, attack lines are gone in the Movement Phase (Daniel, 2026-11-28) and a jumper's MP display offers Jump ({aw})")
         ph = out["page"].get("phys")

@@ -314,8 +314,8 @@ details.folder[hidden] { display: none; }
 
 /* the report button flashes when a battle crashed (reduced motion: stays highlighted instead) */
 @keyframes flash { 0%, 100% { background: var(--face); color: inherit; } 50% { background: var(--bad); color: #fff; } }
-#report-btn.flash, #menu-btn.flash { animation: flash 1s steps(1, end) infinite; font-weight: bold; }
-@media (prefers-reduced-motion: reduce) { #report-btn.flash, #menu-btn.flash { animation: none; background: var(--bad); color: #fff; } }
+#report-btn.flash, #report-mi.flash, #menu-btn.flash { animation: flash 1s steps(1, end) infinite; font-weight: bold; }
+@media (prefers-reduced-motion: reduce) { #report-btn.flash, #report-mi.flash, #menu-btn.flash { animation: none; background: var(--bad); color: #fff; } }
 
 /* sizes (2026-11-15): half a line under the last unit, a pull-down corner on docked teams, column handles, sort triangles */
 .team .list { padding-bottom: .5em; }
@@ -514,6 +514,9 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
 .viewer-bar .btn { background: var(--face); }
 .viewer-bar label, .viewer-bar .note { color: #fff; }
 .viewer-bar .replay-bar { margin: 0; }
+/* Report a problem: at the right of the Viewer's bar; its dialog opens above the Viewer (which sits over the window at z-index 50) */
+.viewer-bar .report-btn { margin-left: auto; }
+#report { z-index: 70; }
 .viewer .replay-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--field); }
 
 @media (max-width: 760px) {

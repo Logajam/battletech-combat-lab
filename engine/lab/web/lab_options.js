@@ -557,8 +557,14 @@ async function openUnitConfig(ti, ui) {
   const r = await api("unit_eval", { text });
   const bins = (r && r.bins) || [];
   u.ammo = u.ammo || {};
-  const label = { standard: "Standard", narc: "Narc homing", inferno: "Inferno", homing: "Homing (with TAG)",
-    semiguided: "Semi-guided (with TAG)", ap: "Armor-piercing (x0.8 shots)", precision: "Precision (x0.6 shots)", caseless: "Caseless (x2 shots)", ax: "Acid (AX): 3 damage a missile against some armors", flak: "Flak (cluster of the rating, 5-point groups)", smoke: "Smoke IV (heavy smoke on the hex)", inferno_iv: "Inferno IV (fire and 10 heat)", thunder: "Thunder (lays a minefield)", heat_seeking: "Heat-seeking (better against hot targets)", ftl: "Follow-the-leader (+2 to hit, +1 cluster)", arad: "Anti-radiation (against ECM, probes, C3, Artemis)", tandem: "Tandem-charge (a critical check per warhead)", swarm: "Swarm (misses go on to the next unit)", swarm_i: "Swarm-I (misses go on; +2 against friends)", magnetic_pulse: "Magnetic pulse (no damage; +1 to hit against it, heat)", incendiary: "Incendiary (20% smaller flight; starts fires)", mine_clearance: "Mine clearance (cuts minefield density in a hex)", bola: "Bola pod (leg: fall roll; arm: +1 to hit)" };
+  const label = { standard: "Standard", narc: "Narc homing", inferno: "Inferno", homing: "Homing",
+    semiguided: "Semi-guided", ap: "Armor-piercing (x0.8 shots)", precision: "Precision (x0.6 shots)", caseless: "Caseless (x2 shots)", ax: "Acid (AX): 3 damage a missile against some armors", flak: "Flak (cluster of the rating, 5-point groups)", smoke: "Smoke IV (heavy smoke on the hex)", inferno_iv: "Inferno IV (fire and 10 heat)", thunder: "Thunder (lays a minefield)", heat_seeking: "Heat-seeking (better against hot targets)", ftl: "Follow-the-leader (+2 to hit, +1 cluster)", arad: "Anti-radiation (against ECM, probes, C3, Artemis)", tandem: "Tandem-charge (a critical check per warhead)", swarm: "Swarm (misses go on to the next unit)", swarm_i: "Swarm-I (misses go on; +2 against friends)", magnetic_pulse: "Magnetic pulse (no damage; +1 to hit against it, heat)", incendiary: "Incendiary (20% smaller flight; starts fires)", mine_clearance: "Mine clearance (cuts minefield density in a hex)", bola: "Bola pod (leg: fall roll; arm: +1 to hit)" };
+  // a Narc / iNarc launcher's bin carries pods, not missiles: its "homing" is the Narc beacon pod (Core pp.193-194), not the Arrow IV
+  // homing round, so pod bins get pod names; the rounds that need a TAG say so in a tooltip (Daniel, 2026-12-12: "With TAG" was wrong on
+  // a Narc pod and redundant elsewhere)
+  const POD = { homing: "Homing pod", explosive: "Explosive pod", ecm: "ECM pod", haywire: "Haywire pod", nemesis: "Nemesis pod" };
+  const TIP = { homing: "Homes on a TAG-designated target", semiguided: "Uses a TAG designation" };
+  const nameOf = (b, c) => { const pod = b.choices.includes("explosive"); return { lab: (pod && POD[c]) || label[c] || c, tip: pod ? "" : TIP[c] || "" }; };
   body.innerHTML = `<div class="team-head">
       <label>Gunnery <input type="number" min="0" max="8" data-f="gunnery" value="${u.gunnery}"></label>
       <label>Piloting <input type="number" min="0" max="8" data-f="piloting" value="${u.piloting}"></label>
@@ -566,7 +572,7 @@ async function openUnitConfig(ti, ui) {
     <h4>Ammunition</h4>
     ${bins.length ? `<table class="ammo"><thead><tr><th>Location</th><th>Bin</th><th>Load with</th></tr></thead><tbody>${bins.map((b) => {
       const key = `${b.loc}:${b.slot}`, cur = u.ammo[key] || b.munition || "standard";
-      return `<tr><td>${esc(b.loc)} ${b.slot + 1}</td><td>${esc(pretty(b.name))}</td><td><select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${b.choices.map((c) => `<option value="${c}"${c === cur ? " selected" : ""}>${esc(label[c] || c)}</option>`).join("")}</select></td></tr>`;
+      return `<tr><td>${esc(b.loc)} ${b.slot + 1}</td><td>${esc(pretty(b.name))}</td><td><select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${b.choices.map((c) => { const n = nameOf(b, c); return `<option value="${c}"${c === cur ? " selected" : ""}${n.tip ? ` title="${esc(n.tip)}"` : ""}>${esc(n.lab)}</option>`; }).join("")}</select></td></tr>`;
     }).join("")}</tbody></table>` : `<p class="note">No bin of this unit has a choice of ammunition yet.</p>`}
     <p class="note">The Narc homing rule (Options, Rules) loads a Narc team's standard LRM / SRM bins with Narc missiles; a bin chosen here keeps its choice.</p>`;
   const num = (f) => body.querySelector(`[data-f="${f}"]`);
