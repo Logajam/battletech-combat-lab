@@ -162,13 +162,24 @@ pub fn blind_homing_weapons(b: &mut Battle, attacker: UnitId) -> Vec<ItemId> {
     all.into_iter().filter(|&w| wp::is_arrow(b, attacker, w) && rounds(b, attacker, w).iter().any(|r| r.munition == "homing")).collect()
 }
 
-/// The round a person has picked for `w` (the weapon grid's mode, by munition name), else the first.
+/// The round a person has picked for `w`: the ammunition bin they picked first (the round comes out of that bin), else the weapon grid's mode
+/// (by munition name), else the standard round, else the first.
 pub fn chosen_round(b: &mut Battle, attacker: UnitId, w: ItemId) -> Option<HexRound> {
     let rs = rounds(b, attacker, w);
     let name = b.units[attacker].side_name.clone().unwrap_or_default();
     let pick = b.player.unit(&name).and_then(|c| c.munition.get(&w).cloned());
+    // A PICKED BIN DECIDES THE ROUND, as it does at a unit (fire_modes.rs `decide`). Daniel, 2026-12-12: an iNarc aimed at a hex showed Nemesis
+    // from the second bin but fired Haywire: the hex shot went by the mode alone, and the ammunition then came from a bin of that mode.
+    let from_bin = b.player.unit(&name).and_then(|c| c.bin.get(&w)).copied().and_then(|i| {
+        let it = b.units[attacker].items.get(i)?;
+        let (m, k) = (it.munition.clone().unwrap_or_else(|| "standard".into()), it.kind.clone().unwrap_or_default());
+        rs.iter().find(|r| r.munition == m && r.kind == k).cloned()
+    });
     // with no pick, the standard round when there is one (the rounds come in the bins' alphabetical order: homing would come first)
-    pick.and_then(|p| rs.iter().find(|r| r.munition == p).cloned()).or_else(|| rs.iter().find(|r| r.munition == "standard").cloned()).or_else(|| rs.into_iter().next())
+    from_bin
+        .or_else(|| pick.and_then(|p| rs.iter().find(|r| r.munition == p).cloned()))
+        .or_else(|| rs.iter().find(|r| r.munition == "standard").cloned())
+        .or_else(|| rs.into_iter().next())
 }
 
 fn xy(label: &str) -> Option<(i64, i64)> {

@@ -273,7 +273,11 @@ function onlineBoot() {
   if (!ONL) { setPhase("No online game"); ask('<h3>No online game</h3><div class="msg">An online game is started from the Units tab (Play online) and this page must stay open beside that tab: it keeps the connection.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
   setPhase("Online: waiting for both players to press Ready");
   ask(`<h3>Online game</h3><div class="msg">Waiting for you and <b>${esc(ONL.peerName || "the other player")}</b> to press Ready in the lobby tab. Keep that tab open: it holds the connection.</div>`);
-  ONL.peer.on((m) => { if (m.t === "fp") { FP.theirs.set(m.seq, m); fpCompare(m.seq); return; } if (m.t === "state") { drawMenu(); if (!S.over && GAME) setPhase(S.phaseText.replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); } });
+  ONL.peer.on((m) => {
+    // REJOIN: the other machine holds moves of this side that this browser did not keep: the two games cannot be put back in step from here
+    if (m.t === "ahead") { setPhase("OUT OF STEP: this browser lost its last move"); ask(`<h3>This browser lost its last move</h3><div class="msg">${esc(ONL.peerName || "The other player")} already has ${m.have} of your moves, but this browser kept only ${m.mine}, so the game cannot go on from here. Use Menu, Download the online log, and send it with a note of what happened just before (a closed tab, a crash).</div>`); return; }
+    if (m.t === "room-gone") { setPhase(S.phaseText + " · the game's room has closed"); return; }
+    if (m.t === "fp") { FP.theirs.set(m.seq, m); fpCompare(m.seq); return; } if (m.t === "state") { drawMenu(); if (!S.over && GAME) setPhase(S.phaseText.replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); } });
   // `saved` (P32, Daniel 2026-12-11: "Starting up a multiplayer game from a save"): the saved game FILE this online game starts from. Both machines play its order
   // list back to where it stopped (the engine does, silently), then the teams its list names (a `branch` with `at_resume`) are handed to the two players
   window.startOnline = async (setup, seed, myTeam, slot, resume, saved) => {

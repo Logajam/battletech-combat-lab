@@ -105,9 +105,12 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 ### K11 - A person may twist the torso or flip the arms just before firing TAG
 - Daniel (2026-12-12): "P34 is just a build. We should also add a "twist arrow" for flipping arms." Core p.53 lets a TAG designator twist or
   flip just before it fires the TAG, and that twist or flip then stands for the rest of the turn.
-- Promise: a person's TAG step offers the twists and the arm flip their unit may make (twist arrows plus the curved arm-flip arrow), with each
+- Promise: a person's TAG step offers the twists and the arm flip their unit may make (twist arrows plus the arm-flip arrow), with each
   stance's targets and empty hexes; the chosen twist or flip is logged, stands for the fire phase (no other twist or flip that turn), and a
   unit with flipped arms shows FLIP by it on the map. Bots do not twist before TAG, so their battles stay as they were.
+- Changed (Daniel, 2026-12-12, CR-TWIST): the arm-flip arrow is now a straight arrow pointing to the unit's rear, not the curved one ("some
+  sort of weird arrow indicating turningness ... should be removed"; he asked for "the arrow pointed to the rear" and the FLIP flag when it is
+  pushed). The promise is the same; its tests did not change.
 - Test: rust engine/core/tests/keepers.rs::keeper_k11_a_person_twists_before_tag
 - Test: web tests/check_web_hexfire.py::K11
 - Fingerprint: 6cfcee744832

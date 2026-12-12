@@ -149,7 +149,7 @@ const AUTO = `(() => {
   if (!flagB[1].includes("Not")) fail("the guest's own flag should say Not ready: " + flagB);
   const bb = await (await B.p.$("#commit-btn")).boundingBox();
   await B.p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await B.p.mouse.down(); await B.p.waitForTimeout(2500); await B.p.mouse.up();
-  let pa = await gameFrame(A); const pb = await gameFrame(B);
+  let pa = await gameFrame(A); let pb = await gameFrame(B);
   if (A.p.context().pages().length !== 1) fail("a new tab opened for the game");
   for (const p of [pa, pb]) await p.waitForFunction(() => typeof window.startOnline === "function", null, { timeout: 60000 });
   for (const p of [pa, pb]) await p.waitForFunction(() => window.__bm && window.__bm.setup, null, { timeout: 60000 });
@@ -194,6 +194,34 @@ const AUTO = `(() => {
     if (!seen[0] || !seen[1]) fail("a side never started an automatic reconnect: " + seen);
     console.log("AUTO RECONNECT OK in " + Math.round((Date.now() - t0) / 1000) + " s");
     await pa.evaluate(() => { __bm.__afterCut = __bm.seq; });
+  }
+  // ---- REJOIN (Daniel, 2026-12-12: "Real trick is to have both players disconnect at the same time and still reconnect 30 minutes later"): BOTH players
+  // close the whole page (lobby and game, not just the game) in the middle of the battle. The guest opens BattleROM again first, the host some seconds
+  // later: each page goes back into the lobby and the game by itself, reconnects through the SAME room with nothing typed, and the battle goes on and
+  // ends the same on both. (A reload stands in for closing and reopening: the browser's storage stays, the page's memory does not. The long wait is
+  // the relay's part: tests/check_relay_reconnect.mjs keeps a room through half an hour and a day.)
+  {
+    const cut = await pa.evaluate(() => __bm.__afterCut);
+    await pa.waitForFunction((n) => window.__bm.seq >= n + 4 || window.__bm.over, cut, { timeout: 120000 });
+    if (!(await pa.evaluate(() => window.__bm.over))) {
+      const genBefore = await A.p.evaluate(() => __online.peer.room.gen);
+      const codeBefore = await A.p.evaluate(() => __online.peer.room.code);
+      for (const x of [A, B]) x.p.on("dialog", (d) => d.accept().catch(() => {}));     // "leave this page?" (the game page asks): yes
+      await B.p.reload();
+      await sleep(8000);
+      await A.p.reload();
+      const t0 = Date.now();
+      for (const x of [A, B]) {
+        await x.p.waitForFunction((g) => window.__online && __online.on && __online.peer && __online.peer.state === "open" && __online.peer.room && __online.peer.room.gen > g, genBefore, { timeout: 180000, polling: 500 })
+          .catch(async () => { console.log(x.name + " NOT REJOINED " + JSON.stringify(await x.p.evaluate(() => ({ on: window.__online && __online.on, st: __online.peer && __online.peer.state, room: __online.peer && __online.peer.room, rec: localStorage.getItem("combatlab.online.game") && "kept", log: __online.peer ? __online.peer.log.slice(-12) : [], err: document.getElementById("run-error").textContent })))); throw new Error("no rejoin after both pages closed"); });
+      }
+      for (const x of [A, B]) if ((await x.p.evaluate(() => __online.peer.room.code)) !== codeBefore) fail(x.name + " rejoined through another room");
+      pa = await gameFrame(A); pb = await gameFrame(B);
+      for (const p of [pa, pb]) await p.waitForFunction(() => window.__bm && window.__bm.units && window.__bm.units.length && typeof window.__bm.seq === "number", null, { timeout: 90000 })
+        .catch(async () => { console.log("REJOIN GAME STUCK " + JSON.stringify(await p.evaluate(() => ({ phase: window.__bm && window.__bm.phaseText, ask: (document.getElementById("ask") || {}).innerText })))); throw new Error("a rejoined page never loaded the game"); });
+      for (const p of [pa, pb]) await p.evaluate(AUTO);
+      console.log("REJOIN OK in " + Math.round((Date.now() - t0) / 1000) + " s, at question " + await pa.evaluate(() => window.__bm.seq));
+    }
   }
   const dump = async () => { for (const [p, n] of [[pa, "Dana"], [pb, "Sam"]]) console.log(n + " STUCK " + JSON.stringify(await p.evaluate(() => ({ seq: __bm.seq, req: __bm.req && __bm.req.kind, phase: __bm.phaseText, log: __bm.log.length, last: __bm.log.slice(-2), asked: window.__asked.length, state: window.opener && window.opener.__online.peer.state, q: window.opener.__online.peer.gameQ.length, got: window.opener.__online.peer.gotGame, sent: window.opener.__online.peer.outbox.length })))); };
   await Promise.all([pa, pb].map((p) => p.waitForFunction(() => window.__bm.over, null, { timeout: 420000, polling: 500 }))).catch(async (e) => { await dump(); throw e; });

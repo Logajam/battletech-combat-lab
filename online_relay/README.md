@@ -1,7 +1,8 @@
 # Online play relay (signalling only)
 
 Gives the two players of an online game a SHORT room code (5 characters) instead of two long pasted codes. It only passes the two connection
-codes between the browsers; game moves go directly between the players. Nothing is kept past 15 minutes. GPL v3 or later like the rest of the project.
+codes between the browsers; game moves go directly between the players. A room nobody joined is gone after 15 minutes; a game's room a day after
+its last use (an open game page touches it now and then), so both players can close everything and come back later (REJOIN, 2026-12-12). GPL v3 or later like the rest of the project.
 
 Files: `handler.js` (the logic), `worker.js` (Cloudflare Worker + Durable Object), `wrangler.toml` (its settings), `dev_server.js` (the same logic as a
 local server, used by `tests/check_web_online.py`).
@@ -17,5 +18,6 @@ Try it without Cloudflare: `node online_relay/dev_server.js 8787`, then open the
 
 ## What it sees
 
-The host's connection code and the guest's reply (they contain the two computers' network addresses, as any video call does), for up to 15 minutes.
+The host's connection code and the guest's reply (they contain the two computers' network addresses, as any video call does): a room nobody joined
+for up to 15 minutes, a game's room for a day after its last use.
 It does not see names, units, moves or dice. A room code is 5 characters from a 32-letter alphabet; a code only works once (one guest).

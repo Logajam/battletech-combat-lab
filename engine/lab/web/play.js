@@ -44,7 +44,7 @@ const phaseKey_ = (k) => (["target", "declaration", "spot", "tag", "device", "ho
 const SAVE = { events: [], seed: null, baseline: 0, setup: null, human: [], marks: [], parent: null, child: null };
 function saveFile(whenOver) {
   if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver)) return null;
-  return { combatlab_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0 } } : {}), marks: SAVE.marks, parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
+  return { combatlab_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0, out: ONL.peer.outbox } } : {}), marks: SAVE.marks, parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
            orders: { order_format: 1, engine: "browser", seed: String(SAVE.seed), human: SAVE.human, events: SAVE.events } };
 }
 function saveNow() {
@@ -160,7 +160,12 @@ function api(name, body) {
   if (ONL && !REMOTE_APPLY && (name === "play_answer" || (name === "play_query" && !(body.query && body.query.q === "history")))) {
     const run = async () => {
       const r = await api1(name, body);
-      if (!(r && r.error) && !isLook(body)) ONL.peer.sendGame(name === "play_answer" ? { a: body.answer } : { q: body.query });
+      if (!(r && r.error) && !isLook(body)) {
+        ONL.peer.sendGame(name === "play_answer" ? { a: body.answer } : { q: body.query });
+        // REJOIN (2026-12-12): the move just sent and the save are written together, at once, so a page that is closed now comes back with the
+        // same moves the other player has (online.out in the save)
+        saveNow();
+      }
       return r;
     };
     const p = ENGINE_LINE.then(run, run);
@@ -175,13 +180,15 @@ function api(name, body) {
   return api1(name, body);
 }
 async function api1(name, body) {
-  const queryEvent = name === "play_query" && SAVE.setup && !isLook(body) ? { query: body.query } : null;
+  // A COPY of the query, not the object itself (Daniel's two saves of one game, 2026-12-12: the PC's listed the fire screen's later target hexes in
+  // its earlier previews, the phone's did not): the fire screen keeps adding to the very list it sent, so the save showed what the list became
+  const queryEvent = name === "play_query" && SAVE.setup && !isLook(body) ? { query: JSON.parse(JSON.stringify(body.query)) } : null;
   if (queryEvent) SAVE.events.push(queryEvent);   // the REC layer's look at the record is not part of the game
   // THIS player's answer is written to the save HERE, when the engine is actually asked, not when the button was pressed: in an online game the call
   // waits in a queue behind the look-ups made just before it, and the save must list them in the order the engine took them (the engine refuses a
   // save that is out of step; found by the online return check, 2026-12-02)
   const own = name === "play_answer" && SAVE.setup && !REMOTE_APPLY;
-  if (own) SAVE.events.push({ answer: body.answer });
+  if (own) SAVE.events.push({ answer: JSON.parse(JSON.stringify(body.answer)) });
   const r = window.LAB_WASM ? await window.LAB_WASM.api(name, { game: GAME, ...body })   // the browser build (engine/wasm): this page plays the battle
     : await (await fetch("api/" + name, { method: "POST", body: JSON.stringify({ game: GAME, ...body }) })).json();
   if (own && r && r.error) SAVE.events.pop();

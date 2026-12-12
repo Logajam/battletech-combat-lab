@@ -435,6 +435,12 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
   special iNarc pods ("Yes, but we'll deal with it later"); (3) Apollo saturation on a hex with a building: the building and the people
   in it are not charged (a future rules question for later). NOT YET CHECKED: armour and structure types, cockpits, pods, MML / ATM
   modes (part of the physical weapons and the composite / reinforced structure explosions were checked in CR-GB).
+- **iNarc at an empty hex (2026-12-12, CR-TWIST):** the engine lets a person fire an iNarc (or a Narc) at a hex; a pod needs a unit to stick
+  to, so the shot can do nothing. Daniel (2026-12-12): "Yes. weapons can fire at any target." So firing at a hex stays allowed.
+  He also said Nemesis pods fired at a hex still attract fire, and a pod icon may be needed. The rules library (Core p.194, TW p.142,
+  TacOps AUE) only describes Nemesis on a tagged unit, and the engine keeps no pod state on hexes. Daniel (2026-12-12): the books'
+  "'Mech" wording covers any unit or target, and the hex ruling comes from a forum ruling. Note that in the code. Waits on his word to
+  start, then do it on its own branch (hex pod state, redirect and Arrow IV homing toward a podded hex, and a pod icon on units and hexes).
 
 - **TO audit (2026-12-10): built, Change Record P39a / P39b / P39d.** Daniel, 2026-12-10: add NO more bot rules for these until the
   bots are taken up (maybe January); no bot uses the new rounds yet (Section 4 B). Incendiary fires use the inferno count as a stand-in
@@ -551,6 +557,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- (cr-twist) Torso twist and arm flip kept as the unit's state on the play page, the black twist arrow taking its own taps, the rear flip arrow, the plan's twist across targets, the iNarc bin at a hex, query copies in the save: Change Record CR-TWIST. Review: `hex_attack.rs` `chosen_round` (bin first), `play_questions.js` `arrowRing` (`onNow`), `twistReq` / `twistLocked` / `planStance`, `flipArrow`, `plannedStance`; check in a real browser on a PC (far-back camera) and a phone.
 - (cr-beta) The immediate closed-beta items (back-turn-back routes, the report over a fire question, REC panels at a past step, `ammo_options.rs` ported, the Help notes switch, the BattleROM / Modify names): Change Record CR-BETA. Review: `drawn_route.rs` `chain_back` / `reach_back` / `finish_with` (every arrival facing kept: cost on long routes), the `TT.enter()` wrapper around `chrome()`, the browser checks (not run in the session that built it).
 - (cr-pods) Ammunition names in Configure unit (Narc pods named as pods, the TAG note in a tooltip): Change Record CR-PODS. Review: `lab_options.js` `nameOf` (a pod bin is told by its "explosive" choice).
 - (cr-walkon) The Core Rulebook deployment walks each team on from its own side: Change Record CR-WALKON. Review: `runs.rs` `Plan::zones` "rulebook", `lab_map.js` (zone grids live in that mode, Place off), old saved runs with no `zone_mode` (`lab_results.js` reads them as "rulebook").
@@ -799,6 +806,7 @@ Built things that only a person at the game can check. Daniel (2026-12-07): "No 
 reports it again if it is wrong. Claude adds an item when it ships something no check can really play, and takes it out when Daniel says it works.
 When an item comes out because it works, it gets a KEEPER (`INTEGRATION__KEEPERS.md`; Daniel, 2026-12-08), if it has none yet: that is how a
 confirmed feature is kept from quietly disappearing later.
+- Online rejoin (2026-12-12; needs the relay redeployed AND the site published): start an online game, play a turn, then close the browser on BOTH devices (swipe it away on the phone, close all on the PC). Wait (30 minutes is the real test), open BattleROM on one, later on the other: each should go back into the game by itself and reconnect with nothing typed. Also try: Leave in the Menu, then Host / Join (it should offer to go back); a second tab of the same game (it should leave the game alone).
 - Twist or flip before TAG (2026-12-12): a TAG unit with an enemy just outside its front arc; at the TAG step tap a twist arrow or the curved arm-flip arrow, TAG, then check the fire phase keeps that twist or flip and offers no other. A unit with flipped arms shows FLIP and a small rear marker; does the arrow read as "flip arms"?
 - Report a problem (2026-12-11): the button on the front page's info line, in the Viewer's bar and in the game's Menu (Game > Report a problem). Press it on a phone and a PC: does GitHub open with the details filled in, and does the game file download? Without a GitHub account: do Copy report and Download report work, including inside Messenger?
 - TAG at an empty hex (published 2026-12-07 after two fixes): with an Arrow IV, artillery cannons, Thunder ammo or LRM 15/20 on the team; tap a hex, Commit, then fire a homing round at it.

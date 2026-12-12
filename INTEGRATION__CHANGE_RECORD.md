@@ -1,3 +1,68 @@
+### 2026-12-12 (CR-REJOIN) - Online games survive closed browsers: rejoin through the same room, on both sides, after a long gap (REVIEW PENDING (higher-level model))
+
+- Daniel (after closing the browser with "close all" ended a game): "Probably need the real rejoin ... Real trick is to have both players disconnect at
+  the same time and still reconnect 30 minutes later ... Immediate goal is an incredibly robust system to keep a game going despite the efforts of the
+  idiots who will find all the wrong buttons to press on accident. And yes, we are resource limited."
+- Hosting: the relay is a Cloudflare Worker with one SQLite Durable Object per room, on the free plan (100,000 Durable Object requests a day,
+  100,000 rows written a day, 5 GB stored; over a limit, calls fail until 00:00 UTC). It carries only the connection handshake; moves go
+  browser to browser. Nothing here needs a paid feature.
+- Relay (`online_relay/handler.js`, `worker.js`): a joined room lives a DAY from its last use (was 3 hours); new `POST /room/CODE/touch` (host token
+  or guest secret) restarts that day; the first reply gives the guest its own secret, and every later reply needs it (a third person with the code,
+  or the host's own second tab, cannot take the guest's seat). The Worker no longer passes `Math.random`, so codes and secrets come from the secure
+  generator (code review S11 meant this, but `worker.js` overrode it).
+- Page (`online.js`): once a game is under way the automatic reconnect never gives up while the page is open: 5 minutes of fast tries, then slow
+  ones (host: a fresh offer every 3 minutes, polled every 5 s; guest: the room polled every 6 s). This replaces Daniel's 2026-12-11 "5 minute
+  reconnect limit" for games under way (the lobby keeps it). A room the relay says is gone stops the tries and says so. `restore` / `touch` /
+  `retry`; a `sync` that shows the other side holds more of our moves than we kept is reported (OUT OF STEP card), not hidden.
+- Lobby (`lab_online.js`): when a game starts, the browser keeps a record (`combatlab.online.game`: room, secret, seat, names, setup, seed). A page
+  that opens with it and the game's save goes straight back into the lobby and the game and reconnects through the same room. Guards: Leave in a
+  game asks first and keeps the record; Host / Join with an unfinished game offers to go back, and starting a new one is asked twice; the
+  Reconnect button tries the same room first (the connect window only when the room is gone); one page at a time (`navigator.locks`), so a second
+  tab leaves the game alone. The record goes when the game ends.
+- Play page (`play.js`): the moves this side sent are written into the save at once (`online.out`), with the move, so a page that comes back
+  sends again exactly what the other side lacks.
+- Checks: `tests/check_relay_reconnect.mjs` (half an hour and a day away, touch, the guest secret), new `tests/check_online_rejoin.mjs` (no browser:
+  restore, resend, ahead, touch, room gone, an older relay), `check_web_online.py` gains a both-pages-closed rejoin (needs a Playwright browser,
+  not on the machine that built this). Long term (play where both sides are not online together): the relay would keep the moves themselves
+  (a room's event log), and a page would post and fetch them instead of a live link; the room, secrets, record and outbox here carry over.
+
+### 2026-12-12 (CR-TWIST) - Torso twist and arm flip as the unit's state, the arrow under the twist arrows, the iNarc bin at a hex, the save's query copies (REVIEW PENDING (higher-level model))
+
+- Daniel, from a two-device online game (PC and phone saves of the same battle): the twist arrows "did not appear until after a weapons shot had
+  been declared"; for a secondary target "the Torso twist reset. It should not. It is a state that exists regardless of weapons fire. It is
+  supposed to automate to support what the player is trying to do, not fight against it"; "on the PC the targets were both in the side arc";
+  a "weird arrow indicating turningness" to remove, with "the flipped Flag showing up on the placard when you push the arrow pointed to the
+  rear"; an iNarc "loaded with Nemesis from the 2nd bin, but was firing Haywire".
+- **iNarc fired Haywire with the Nemesis bin picked** (`hex_attack.rs` `chosen_round`): the save shows the iNarc's first shot of turns 1 to 3
+  went at an empty hex. A shot at a hex took its round from the weapon grid's mode alone (Haywire), and `ammo::take` then drew from a bin of
+  that mode, so the bin picked (Nemesis) was shown but not used. A picked bin now decides the round at a hex, as `fire_modes::decide` does at
+  a unit. Replaying the PC save at turn 3: the hex row now reads nemesis, and the log has the Nemesis pod fired. New test
+  `ammo_options.rs::a_picked_bin_decides_the_round_fired_at_a_hex` (fails on the old code).
+- **The arrow of the way the torso points let taps through** (`play_questions.js` `arrowRing`, `play_map.js` tap filter): it had
+  `pointer-events:none`, and on a far-back camera (the PC) the twist arrows grow up to six times, so the black arrow lies over the hexes just
+  ahead; two taps on it made that empty hex the target. The save fits that: each turn's first target was an empty hex one or two hexes ahead
+  (0615, 0914, 0412), no twist was ever sent, and the two enemies stayed in the side and rear arcs. In the twist rings (fire phase, TAG
+  step) it now takes its own taps and says the stance. The turn arrows of Movement are unchanged.
+- **Twist arrows from the start of the unit's fire** (`twistReq`): they were drawn only from the target in view; a first target in view with
+  no shot left none. They now come from any target the screen has numbers for.
+- **The twist stands for the secondary targets** (`drawTwistArrows`, `stanceNow`, `twistLocked`): the engine already kept the first
+  declaration's twist or flip for the other targets (p.64), but the page drew the black arrow at the body's facing, so the twist looked gone.
+  It now shows the declared stance and takes no new one ("it stands for the rest of this turn's fire"). The arc lines already followed it.
+- **The plan's twist** (`planStance`, in `fireGo`): with weapons on more than one target and no twist or flip picked by hand, the stance that
+  leaves the fewest planned weapons out of arc, from each target's numbers as a first target, goes with the first declaration. With none
+  better than the unit as it stands, the engine picks for the first target as before; a twist picked by hand is never overruled.
+- **The arm-flip arrow** (`flipArrow`): the curved arrow is gone; the flip is a straight arrow in the ring pointing to the unit's rear (no twist
+  points there). Pushed, the unit shows FLIP by it on the map and "arms flipped" on the selected-unit card at once (`plannedStance`), as
+  does a twist picked by hand. Keeper K11's promise text changed with Daniel's words; its tests did not.
+- **The two saves differed** (`play.js` `api1`): the save recorded each query by reference, and the fire screen keeps adding target hexes to
+  the list it sent, so the PC's earlier previews listed later hexes. A copy is recorded now. Harmless to the battle (the hexes only shape a
+  preview's numbers); the phone's copy, sent over the link, was right.
+- Not changed, a rules question: whether an iNarc may be fired at an empty hex at all (BACKLOG section 3).
+- Checks: `run_checks.py --full`: build, the 62 reference battles, `check_events`, every cargo test (with the new one), `check_lab_server`,
+  `check_play`, wiring, relay and keepers pass. The 15 website checks could not start here (no Chromium in this session: "Executable doesn't
+  exist"), so the play page is not checked in a real browser; its new logic was checked with a scratch harness (arrows from the start, the
+  black arrow's tap, the rear arrow, a secondary target's locked stance, the plan's twist).
+
 ### 2026-12-12 (CR-K10Z) - Report a problem opens above the Viewer again: the window's z-index floor (keeper K10) (REVIEW PENDING (higher-level model))
 
 - Found by the full run before the merge: `tests/check_web_ui.py` (keeper K10) failed on `main` since the report button came back: from the
