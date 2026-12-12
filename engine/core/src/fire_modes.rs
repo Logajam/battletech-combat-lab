@@ -888,7 +888,9 @@ impl<'a> Planner<'a> {
         let chosen = b.player.unit(&name).and_then(|c| c.munition.get(&w)).and_then(|l| options.iter().find(|(p, _)| &p.label() == l)).map(|(p, _)| p.clone());
         // an ammunition bin the person picked decides the kind of shot (Daniel, 2026-12-05: "Target numbers ... are not updating when ammo selection is
         // changed"): the round is drawn from that bin, so the number shown must be that round's. The page clears a bin pick when the mode is changed.
-        let from_bin = b.player.unit(&name).and_then(|c| c.bin.get(&w)).copied().and_then(|i| {
+        // A picked bin that has run dry no longer decides (the soon plan, Batch 1 item 1: the pick "holds until empty or changed"); the weapon
+        // goes back to the mode or automatic choice, as `ammo::bins_for` already drops an empty bin from the list.
+        let from_bin = b.player.unit(&name).and_then(|c| c.bin.get(&w)).copied().filter(|&i| b.units[a].items[i].shots_left.map_or(true, |n| n > 0)).and_then(|i| {
             let it = &b.units[a].items[i];
             let (m, k) = (it.munition.clone().unwrap_or_else(|| "standard".into()), it.kind.clone().unwrap_or_default());
             options.iter().find(|(p, _)| p.munition() == m && p.kind == k).map(|(p, _)| p.clone())

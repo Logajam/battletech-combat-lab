@@ -62,6 +62,9 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
     if (ptrs.size === 1) {
       const al = e.target.closest("[data-atk],[data-mine]");
       if (al) { timer = setTimeout(() => { timer = null; moved = true; UI.atkSel = al.dataset.atk != null ? { kind: "past", i: +al.dataset.atk } : { kind: "mine", i: +al.dataset.mine }; openInsp("Attack", null, null, "an attack line"); }, LONG_MS); return; }
+      // a long press on an enemy's to-hit box opens the inspector at the number's math (Daniel, 2026-12-12), on that enemy as the target
+      const pill = e.target.closest("[data-tn-pill]");
+      if (pill && S.fire) { timer = setTimeout(() => { timer = null; moved = true; const pid = +pill.dataset.tnPill; UI.tnFriend = S.fire.friends && S.fire.friends.has(pid) && !S.fire.pvt.has(pid) ? pid : null; if (UI.tnFriend == null && pid !== S.fire.tcur) setTcur(pid); openInsp("To-hit", null, null, "a long press on a to-hit number"); }, LONG_MS); return; }
       const t = e.target.closest("[data-unit],[data-hex],[data-reach]");
       const uid = t && t.dataset.unit != null ? +t.dataset.unit : null;
       const hex = (t && (t.dataset.hex || t.dataset.reach)) || (MV.mode === "3d" && uid == null ? MV.hexAt(e.clientX, e.clientY) : null);   // the 3D view has no hex elements: ask it which hex is there
@@ -344,16 +347,19 @@ function drawUnits(layer) {
     // PLACARDS STEP BACK when they are not the centre of attention (Daniel, 2026-11-26; Section 14, L1): the active unit, the target and the last
     // clicked at full strength, the rest at half; all faint while the weapons (or physical attacks) are up
     const foc = placardFocus(), boxesUp = attackBoxes().length > 0 && UI.wl === "ring", pop = boxesUp ? (foc.has(u.id) ? 0.5 : 0.2) : inMovement() ? (u.moved && !u.destroyed ? 0.4 : 1) : foc.has(u.id) ? 1 : 0.5;   // Movement: who has still to move stands out (solid), who has moved steps back (Daniel, 2026-11-27)
-    const gp = el("g", { opacity: pop }, g);
+    // the unit last selected stays solid in every phase, even one that has moved or while the weapons are up (Daniel, 2026-12-12: "The placard for the last thing you selected should stop being transparent")
+    const lastSel = !!(UI.last && UI.last.kind === "unit" && UI.last.id === u.id);
+    const gp = el("g", { opacity: lastSel ? 1 : pop }, g);
     if (far) el("line", { x1: x, y1: y, x2: px + W / 2, y2: py + (spot[1] < 0 ? H : 0), stroke: col, "stroke-width": 1.4 * k, "pointer-events": "none" }, gp);
     const cardH = small ? 17 * k : H;
     el("rect", { x: px, y: py, width: W, height: cardH, rx: 3 * k, fill: "#0c0f13", "fill-opacity": ".88", stroke: col, "stroke-width": 1.6 * k }, gp);
     const t = el("text", { x: px + 5 * k, y: py + 13 * k, "font-size": 11 * k, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, gp); t.textContent = short(u) + (u.name ? " " + u.name.replace(/^\D*/, "") : "");
-    if (S.fire && S.req && S.req.kind === "target" && S.req.enemies.some((e) => e.id === u.id)) drawTnPill(layer, u, px + W + 2 * k, py, k, cardH);
+    if (S.fire && S.req && S.req.kind === "target" && (S.req.enemies.some((e) => e.id === u.id) || (S.fire.friends && S.fire.friends.has(u.id)))) drawTnPill(layer, u, px + W + 2 * k, py, k, cardH);
     // a unit that has moved shows its TMM where an enemy's to-hit number goes, until the fire phase begins (Daniel, 2026-11-27)
-    if (movedMark(u) && u.tmm != null) { const bw = 36 * k, bh = 15 * k, tg = el("g", { "pointer-events": "none" }, layer);
-      el("rect", { x: px + W + 3 * k, y: py, width: bw, height: bh, rx: 3 * k, fill: "#0c0f13", "fill-opacity": ".88", stroke: "#8fb2d4", "stroke-width": 1.2 * k }, tg);
-      const tx = el("text", { x: px + W + 3 * k + bw / 2, y: py + 11 * k, "text-anchor": "middle", "font-size": 9.5 * k, "font-weight": 700, fill: "#cfe3f6" }, tg); tx.textContent = "TMM " + (u.tmm > 0 ? "+" : "") + u.tmm; }
+    // its outline and number wear the colour of the movement mode used this turn, the move arrows' own (modeCol, colour-blind palette included; P24, Daniel 2026-12-07)
+    if (movedMark(u) && u.tmm != null) { const bw = 36 * k, bh = 15 * k, tg = el("g", { "pointer-events": "none" }, layer), mc = modeCol(u.move_mode);
+      el("rect", { x: px + W + 3 * k, y: py, width: bw, height: bh, rx: 3 * k, fill: "#0c0f13", "fill-opacity": ".88", stroke: mc === "#99a" ? "#8fb2d4" : mc, "stroke-width": 1.6 * k }, tg);
+      const tx = el("text", { x: px + W + 3 * k + bw / 2, y: py + 11 * k, "text-anchor": "middle", "font-size": 9.5 * k, "font-weight": 700, fill: mc === "#99a" ? "#cfe3f6" : mc }, tg); tx.textContent = "TMM " + (u.tmm > 0 ? "+" : "") + u.tmm; }
     // LEFT / RIGHT BARS (Section 24 item 24; the mockup's lrBar): armour and structure split at the centre, the unit's left side on the left
     // half and its right on the right, each wearing in from its outer edge, so the damaged side shows; heat stays one bar
     const sa = { l: sideFrac(u, "a", "Left"), r: sideFrac(u, "a", "Right") }, ss = { l: sideFrac(u, "s", "Left"), r: sideFrac(u, "s", "Right") };

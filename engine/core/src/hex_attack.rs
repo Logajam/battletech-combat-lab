@@ -56,6 +56,10 @@ pub struct HexCtx {
     /// a 'Mech mortar through a spotter: how much lower its number is when it ignores the spotter and fires alone (indirect +1, no
     /// spotter +2; the hex's own terrain adds nothing, p.66), 0 when the spotter is as good or better (TO:AUE p.136; Daniel, 2026-12-03)
     pub mortar_alone: i64,
+    /// a 'Mech mortar that SEES the hex (so it fires directly, +3) may still fire through a friend's spot when that gives the lower number
+    /// (TO:AUE p.136: the firer chooses; the lower is the better pick; as at a unit, `attack_resolution` `mortar_spot`): by how much lower
+    /// (negative), 0 when the direct shot is as good. Soon plan Batch 1 item 3 (Daniel: "Mortar at a hex takes its best TN").
+    pub mortar_spot: i64,
     pub los_modifier: i64,
     pub amm: i64,
     pub heat_mod: i64,
@@ -255,6 +259,12 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
             only = Some(capable);
         }
     }
+    let mut mortar_spot = 0;
+    if !indirect && !crate::advanced_weapons::indirect_weapons(b, attacker).is_empty() {
+        if let Some(sp) = crate::spotting::best_hex_spotter(b, attacker, hex) {
+            mortar_spot = (sp.los_modifier + sp.extra - los_modifier - crate::advanced_weapons::MORTAR_DIRECT_MODIFIER).min(0);
+        }
+    }
     let Some((cond_mod, mut unavailable, mut cond_note)) = ar::firing_conditions(b, attacker) else {
         return Err("can't make ranged attacks (sensors destroyed, or prone with no arm to prop on)".into());
     };
@@ -351,6 +361,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
         secondary,
         indirect,
         spotter,
+        mortar_spot,
         mortar_alone: if spotter.is_some() { (crate::advanced_weapons::MORTAR_INDIRECT_MODIFIER - (los_modifier + spot_extra)).min(0) } else { 0 },
         los_modifier,
         amm,
@@ -419,6 +430,8 @@ pub fn weapon_tn(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound) -> R
     } else if ctx.spotter.is_some() && crate::advanced_weapons::is_mortar(b, a, w) {
         tn -= crate::advanced_weapons::MORTAR_DIRECT_MODIFIER;
         tn += ctx.mortar_alone;
+    } else if ctx.mortar_spot < 0 && crate::advanced_weapons::indirect_weapons(b, a).contains(&w) {
+        tn += ctx.mortar_spot;
     }
     Ok(tn)
 }
@@ -455,6 +468,8 @@ fn item_parts(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound, tn: i64
             tp::put(&mut p, "mortar fired indirectly with no spotter", crate::advanced_weapons::MORTAR_INDIRECT_MODIFIER - crate::advanced_weapons::MORTAR_DIRECT_MODIFIER);
         } else if ctx.spotter.is_some() && crate::advanced_weapons::is_mortar(b, a, w) {
             tp::put(&mut p, "mortar fired through a spotter", ctx.mortar_alone - crate::advanced_weapons::MORTAR_DIRECT_MODIFIER);
+        } else if ctx.mortar_spot < 0 && crate::advanced_weapons::indirect_weapons(b, a).contains(&w) {
+            tp::put(&mut p, "mortar fired through a spotter (better than its own line)", ctx.mortar_spot);
         }
     }
     tp::put(&mut p, &format!("ammunition: {}", plan.label()), plan.tn());

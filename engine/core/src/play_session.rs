@@ -1395,6 +1395,20 @@ fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], hexes: &
             Err(why) => targets.push(json!({"id": format!("hex:{}", h), "hex": h, "req": Value::Null, "forward": forward, "why": why})),
         }
     }
+    // THE PERSON'S OWN UNITS (Daniel, 2026-12-12: "the base to hit and range numbers for your own units should be shown"): the same base number a
+    // unit of this team would need to hit each friend, with its items, so the placard can wear the to-hit and range boxes too. Numbers only: no
+    // weapon rows, and no friend is ever offered as a target.
+    let my_team = b.units[attacker].team.clone();
+    let mut friends: Vec<Value> = Vec::new();
+    // the units still standing (the list the enemies come from): never `is_destroyed`, which marks a unit and writes an event, and a preview changes nothing
+    for f in crate::forces::standing(b) {
+        if f == attacker || b.units[f].team != my_team || b.units[f].hex.is_none() {
+            continue;
+        }
+        if let crate::attack_resolution::Prep::Ready(ctx) = crate::attack_resolution::prepare_declaration(b, attacker, f, true) {
+            friends.push(json!({"id": f, "base_tn": ctx.sel_pre_tn, "distance": ctx.distance, "parts": crate::tn_parts::json(&ctx.parts)}));
+        }
+    }
     b.split_fire = saved;
     // how many of the person's units could spot each target for a friend (the page's Spot button shows only then; Daniel, 2026-12-03)
     let team = b.units[attacker].team.clone().unwrap_or_default();
@@ -1407,7 +1421,7 @@ fn target_preview(b: &mut Battle, attacker: UnitId, enemies: &[UnitId], hexes: &
         }
     }
     b.log.quiet -= 1;
-    json!({"targets": targets, "arcs": arcs, "spots": crate::spotting::spots_json(b, &team)})
+    json!({"targets": targets, "friends": friends, "arcs": arcs, "spots": crate::spotting::spots_json(b, &team)})
 }
 
 /// The shot's number in its named items for the weapon row (Daniel, 2026-12-10, GATOR: every separate item, none that is nothing): the base

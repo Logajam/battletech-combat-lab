@@ -18,8 +18,29 @@ through the lists and purge any task that has already been completed.").
 - The merge and purge of 2026-12-03 is in the Change Record ("THE BACKLOG IN ONE FILE"); the lists as they were before it are in
   git history (main at `df62a86`).
 
-Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharing; engine rules; Lab and tools; art).
+Contents: 0. NEXT (the soon list and plan). 1. Bugs. 2. Wishes and features (play page; website, online and sharing; engine rules; Lab and tools; art).
 3. Rules checks and readings Daniel may overrule. 4. Bots. 5. Research. 6. Parked or waiting on Daniel. 7. REVIEW QUEUE.
+
+---
+
+## 0. NEXT: the "soon" list and its build plan (2026-12-12, waiting on Daniel)
+
+Daniel sorted the gripe list into tiers on 2026-12-12 and answered the 41 "soon" items line by line. Every item was checked
+against main at `95e42dd`. The full record (answers, revised list with KEEP / DROP / MERGED / NEW statuses, the plan, the open
+calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and gave the go-ahead on 2026-12-12 (its Part 5); building goes batch by batch.
+- **New from Daniel's reply:** ammo bin choice holds until empty or changed (fix: an emptied picked bin still sets the round,
+  `fire_modes.rs` ~891; add a turn-to-turn keeper test); keep the crashing step and its error in the saved game (today
+  `play.js` 194-197 removes it); faint moved-path lines for units that already moved, brighter when selected; Debug info
+  overlay adds FPS, renderer, WebGL version and effect counts (his ECM "solid blue wall" report on a laptop).
+- **Dropped in that review (purge their lines here when next touched):** B8a blind fire (the player switches rounds), AMS
+  heat line (parked), superheavy split items (illegal design only), REC-d timeline reload, REC-e replay size, RECON-3 automatic
+  reconnect test (exists), P17b Mordel.Net terms, P38f open questions (guesses stand), deployment open calls, DR 14 Esc, C7h
+  TMM on the unit strip. Moved: B8b to Bots, P36 MegaMek comparison and S3-9 equipment reading to Research.
+- **Batches:** 1 quick fixes (no rules calls); 2 firing choices; 3 movement and physical; 4 unit setup; 5 saves, online and
+  the paranoia check. Order, sizes and dependencies are in the plan file, Part 3.
+- **Open calls for Daniel (plan file, Part 4):** A aimed location per target or per weapon; B TC switch greying; C shield as a
+  mode or a pop-up; D which weapon choice a charge needs; E C3 setup in game; F command console now or with tripod crews;
+  G secret declarations per phase or per initiative step, local games too or online only.
 
 ---
 
@@ -564,6 +585,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - (cr-heatcfm) Fire! asks first when the plan ends the turn in a heat roll, with the engine's own heat-roll numbers on each unit: Change Record CR-HEATCFM. Review: `heat.rs` `heat_risks` (each modifier against `check_shutdown` / `check_ammo_explosion` / `life_support_hits`), `play_questions.js` `tabHazards` / `fireHeatRisk`, `play_controls.js` `commitNow` (order with the booby trap question).
 - (cr-hexpod) Nemesis pods lying in hexes (Daniel's forum ruling) and the pod flags / hex mark on the play page: Change Record CR-HEXPOD. Review: `electronics.rs` `HexPod` / `nemesis_redirect` (`NemesisPull`), `artillery.rs` `homing_payload` (the hex draw), `hex_attack.rs` `shot` (Narc at a hex), `play_map.js` `POD_FLAG` / `podsOf` / `drawHexPods`; check in a real browser.
 - (cr-twist) Torso twist and arm flip kept as the unit's state on the play page, the black twist arrow taking its own taps, the rear flip arrow, the plan's twist across targets, the iNarc bin at a hex, query copies in the save: Change Record CR-TWIST. Review: `hex_attack.rs` `chosen_round` (bin first), `play_questions.js` `arrowRing` (`onNow`), `twistReq` / `twistLocked` / `planStance`, `flipArrow`, `plannedStance`; check in a real browser on a PC (far-back camera) and a phone.
+- (cr-soon1) Soon plan Batch 1 (ammo bin that runs dry, mortar at a hex, weapon box names, placard boxes incl. own units, TMM colour, Debug info, install manifest and icons): Change Record CR-SOON1. Review: `fire_modes.rs` `decide` bin filter (no test yet), `play_panels.js` `drawDebug` rAF loop, the icons on the published site (a phone install).
 - (cr-beta) The immediate closed-beta items (back-turn-back routes, the report over a fire question, REC panels at a past step, `ammo_options.rs` ported, the Help notes switch, the BattleROM / Modify names): Change Record CR-BETA. Review: `drawn_route.rs` `chain_back` / `reach_back` / `finish_with` (every arrival facing kept: cost on long routes), the `TT.enter()` wrapper around `chrome()`, the browser checks (not run in the session that built it).
 - (cr-pods) Ammunition names in Configure unit (Narc pods named as pods, the TAG note in a tooltip): Change Record CR-PODS. Review: `lab_options.js` `nameOf` (a pod bin is told by its "explosive" choice).
 - (cr-walkon) The Core Rulebook deployment walks each team on from its own side: Change Record CR-WALKON. Review: `runs.rs` `Plan::zones` "rulebook", `lab_map.js` (zone grids live in that mode, Place off), old saved runs with no `zone_mode` (`lab_results.js` reads them as "rulebook").
