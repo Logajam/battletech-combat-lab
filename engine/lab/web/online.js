@@ -15,7 +15,11 @@
   const PROTO = 1;
   // AUTOMATIC RECONNECT (P31; Daniel, 2026-12-11: "I'd give it only a 5 minute reconnect limit. After that they can reload from a saved game"):
   // after that the manual Reconnect window and a saved game are what is left
+  // REJOIN (Daniel, 2026-12-12: "Probably need the real rejoin ... Real trick is to have both players disconnect at the same time and still reconnect
+  // 30 minutes later"): once a GAME is under way (`keepTrying`, set by the lobby), the tries do not stop after AUTO_MS: they go on, slower, for as long as
+  // the page is open and the relay keeps the room (a day from its last use). The 5 minutes are the FAST tries; after them a try every few seconds.
   const AUTO_MS = 5 * 60 * 1000;
+  const SLOW_HOST_POLL_MS = 5000, SLOW_HOST_OFFER_MS = 3 * 60 * 1000, SLOW_GUEST_POLL_MS = 6000;   // the slow tries: few relay requests (free plan: 100,000 a day)
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const ICE = { iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.google.com:19302" }] };
   const enc = new TextEncoder(), dec = new TextDecoder();
@@ -60,8 +64,11 @@
       this.listeners = []; this.state = "new"; this.pc = null; this.dc = null;
       this.outbox = []; this.gotGame = 0; this.gameQ = []; this.gameWait = [];
       this.lastIn = 0; this.lastTick = 0; this.grace = null; this.beat = null;      // the link's health: see `_wire` (heartbeat) and `_newPc` (grace)
-      this.room = null;            // the relay room this link was made through, kept to reconnect through it: {code, role, gen, token (host only)}
-      this.autoActive = false; this.autoUntil = 0; this.left = false;
+      this.room = null;            // the relay room this link was made through, kept to reconnect through it: {code, role, gen, token (host only), guest (guest only)}
+      this.autoActive = false; this.autoUntil = 0; this.autoStop = false; this.left = false;
+      this.keepTrying = false;     // a game is under way: the automatic tries never give up while the page is open (REJOIN, above)
+      this.roomGone = false;       // the relay no longer has the room (expired, or not ours): only a new room and a saved game are left
+      this.onRoom = null;          // called when `room` changes (its gen, the guest's secret): the lobby keeps it in the browser (lab_online.js)
       this.log = [];   // a record of what happened on this connection, for a bug report (play.js: Menu, Online, Download the online log)
     }
     // one line of the record: the time, what it was, and a little data (kept to the last 4000)
@@ -149,7 +156,12 @@
       if (this.state === "closed" && this.dc && this.dc.readyState === "open") this.setState("open");      // the link mended
       if (m.t === "ping") { this._raw({ t: "pong" }); return; }
       if (m.t === "pong") return;
-      if (m.t === "sync") { this.note("sync", { they_have: m.have || 0, i_have: this.gotGame, mine: this.outbox.length }); for (const ev of this.outbox.slice(m.have || 0)) this._raw(ev); return; }
+      if (m.t === "sync") {
+        this.note("sync", { they_have: m.have || 0, i_have: this.gotGame, mine: this.outbox.length });
+        // they hold more of MY moves than this page kept (a save older than the last move sent): the two games cannot be put back in step here
+        if ((m.have || 0) > this.outbox.length) { this.note("they-are-ahead", { they_have: m.have, mine: this.outbox.length }); this.emit({ t: "ahead", have: m.have, mine: this.outbox.length }); return; }
+        for (const ev of this.outbox.slice(m.have || 0)) this._raw(ev); return;
+      }
       if (m.t === "g") {
         if (m.n !== this.gotGame) { this.note("recv-skipped", { n: m.n, expected: this.gotGame }); return; }          // a repeat after a reconnect
         this.note("recv", { n: m.n, ev: m.q !== undefined ? { q: m.q } : { a: m.a } }); this.gotGame++; this.gameQ.push(m);
@@ -169,59 +181,79 @@
     // the guest watches the room for a newer offer and answers it; the data channel opens again and the game events are re-synced by number
     // (`sync`: nothing is lost or doubled). Tries again, with a growing pause, for AUTO_MS; then the manual Reconnect window is what is left.
     async _auto() {
-      if (this.autoActive || !this.room || this.left) return;
-      this.autoActive = true; this.autoUntil = Date.now() + AUTO_MS; this.note("auto-start", { role: this.room.role });
+      if (this.autoActive || !this.room || this.left || this.roomGone) return;
+      this.autoActive = true; this.autoStop = false; this.autoUntil = Date.now() + AUTO_MS; this.note("auto-start", { role: this.room.role, keep: this.keepTrying });
       this.emit({ t: "auto", on: true, until: this.autoUntil });
       let tries = 0;
       try {
-        while (this.state !== "open" && Date.now() < this.autoUntil && !this.left && this.room) {
+        while (this.state !== "open" && !this.autoStop && !this.left && this.room && !this.roomGone && (Date.now() < this.autoUntil || this.keepTrying)) {
           tries++;
-          try { await (this.room.role === "host" ? this._autoHost() : this._autoGuest()); } catch (e) { this.note("auto-error", { try: tries, e: String(e && e.message || e) }); }
+          const slow = Date.now() >= this.autoUntil;
+          try { await (this.room.role === "host" ? this._autoHost(slow) : this._autoGuest(slow)); } catch (e) { this.note("auto-error", { try: tries, slow, e: String(e && e.message || e) }); }
           if (this.state === "open") break;
           await sleep(Math.min(1000 * tries, 5000));
         }
       } finally {
         this.autoActive = false;
-        this.note("auto-end", { ok: this.state === "open", tries });
-        this.emit({ t: "auto", on: false, ok: this.state === "open" });
+        this.note("auto-end", { ok: this.state === "open", tries, gone: this.roomGone });
+        this.emit({ t: "auto", on: false, ok: this.state === "open", gone: this.roomGone });
       }
     }
+    // try again now (the Reconnect button): the fast tries start over through the same room
+    retry() { if (!this.room || this.roomGone || this.left) return false; this.autoStop = true; const go = () => { if (this.autoActive) return setTimeout(go, 200); if (this.state !== "open") this._auto(); }; go(); return true; }
+    _gone(why) { this.roomGone = true; this.autoStop = true; this.note("room-gone", { why }); this.emit({ t: "room-gone", why }); }
+    _roomChanged() { if (this.onRoom) { try { this.onRoom(this.room); } catch (e) { console.error(e); } } }
+    // "this game is still being played": the relay keeps the room another day (REJOIN). Cheap: one request; the lobby calls it now and then
+    async touch() {
+      const room = this.room; if (!room || this.roomGone || !(room.role === "host" ? room.token : room.guest)) return false;
+      try {
+        const r = await relayCall("POST", "/room/" + room.code + "/touch", room.role === "host" ? { token: room.token } : { guest: room.guest });
+        // only the relay's own word that the room is gone counts (an older relay has no /touch at all: its "not found" changes nothing)
+        if ((r.status === 404 || r.status === 403) && /no such room|wrong token/.test(r.json.error || "")) { this._gone("touch " + r.status); return false; }
+        return r.ok;
+      } catch (e) { return false; }   // no network now: the next touch, or a reconnect, tries again
+    }
+    // a page that came back (REJOIN): the room and the moves this side sent, as the browser kept them
+    restore(room, outbox) { this.room = { ...room }; this.outbox = (outbox || []).slice(); this.note("restored", { role: room.role, gen: room.gen, sent: this.outbox.length }); }
     async _waitOpen(ms) { const end = Date.now() + ms; while (Date.now() < end && this.state !== "open" && !this.left) await sleep(300); return this.state === "open"; }
-    async _autoHost() {
+    async _autoHost(slow) {
       const room = this.room;
       this._newPc();
       this._wire(this.pc.createDataChannel("game", { ordered: true }));
       await this.pc.setLocalDescription(await this.pc.createOffer());
       await this._gathered();
       const put = await relayCall("POST", "/room/" + room.code + "/offer", { offer: await pack(this.pc.localDescription), token: room.token });
-      if (!put.ok) { if (put.status === 404 || put.status === 403) this.autoUntil = 0; throw new Error("the relay said " + put.status); }   // the room is gone: nothing to come back to
-      room.gen = put.json.gen;
-      // the other side's reply to THIS offer (a reply to an older one is not what we wait for)
-      for (let i = 0; i < 20 && this.state !== "open" && !this.left; i++) {
-        await sleep(1500);
+      if (!put.ok) { if (put.status === 404 || put.status === 403) this._gone("offer " + put.status); throw new Error("the relay said " + put.status); }   // the room is gone: nothing to come back to
+      room.gen = put.json.gen; this._roomChanged();
+      // the other side's reply to THIS offer (a reply to an older one is not what we wait for). Slow tries: the offer waits longer, polled less often
+      const polls = slow ? Math.round(SLOW_HOST_OFFER_MS / SLOW_HOST_POLL_MS) : 20, gap = slow ? SLOW_HOST_POLL_MS : 1500;
+      for (let i = 0; i < polls && this.state !== "open" && !this.left && !this.autoStop; i++) {
+        await sleep(gap);
         let a = null; try { a = await relayCall("GET", "/room/" + room.code + "/answer"); } catch (e) { continue; }
         if (a.ok && a.json.answer && a.json.gen === room.gen) { await this.acceptAnswer(a.json.answer); await this._waitOpen(20000); return; }
       }
     }
-    async _autoGuest() {
+    async _autoGuest(slow) {
       const room = this.room;
-      // wait for an offer newer than the one this side last joined (the host leaves it as soon as it sees the link is lost)
+      // wait for an offer newer than the one this side last joined (the host leaves it as soon as it sees the link is lost, or when its page comes back)
       let got = null;
-      for (let i = 0; i < 30 && this.state !== "open" && !this.left && Date.now() < this.autoUntil; i++) {
-        let r = null; try { r = await relayCall("GET", "/room/" + room.code); } catch (e) { await sleep(2000); continue; }
-        if (r.status === 404) { this.autoUntil = 0; throw new Error("the room is gone"); }
+      const gap = slow ? SLOW_GUEST_POLL_MS : 2000;
+      for (let i = 0; i < 30 && this.state !== "open" && !this.left && !this.autoStop && (slow || Date.now() < this.autoUntil); i++) {
+        let r = null; try { r = await relayCall("GET", "/room/" + room.code); } catch (e) { await sleep(gap); continue; }
+        if (r.status === 404) { this._gone("room 404"); throw new Error("the room is gone"); }
         if (r.ok && typeof r.json.gen === "number" && r.json.gen > room.gen) { got = r.json; break; }
-        await sleep(2000);
+        await sleep(gap);
       }
-      if (!got || this.state === "open") return;
+      if (!got || this.state === "open" || this.autoStop) return;
       this._newPc();
       this.pc.ondatachannel = (e) => this._wire(e.channel);
       await this.pc.setRemoteDescription(await unpack(got.offer));
       await this.pc.setLocalDescription(await this.pc.createAnswer());
       await this._gathered();
-      const put = await relayCall("POST", "/room/" + room.code + "/answer", { answer: await pack(this.pc.localDescription), gen: got.gen });
+      const put = await relayCall("POST", "/room/" + room.code + "/answer", { answer: await pack(this.pc.localDescription), gen: got.gen, guest: room.guest });
+      if (put.status === 403) { this._gone("seat taken"); throw new Error("the guest seat belongs to another player"); }
       if (!put.ok) throw new Error("the relay said " + put.status);        // a newer offer came meanwhile: the next try takes it
-      room.gen = got.gen;
+      room.gen = got.gen; this._roomChanged();
       await this._waitOpen(25000);
     }
     // the next game event from the other machine, in order (waits for it)
@@ -261,7 +293,7 @@
       const text = (s) => { const p = el("p", { textContent: s }); p.style.margin = "6px 0"; return p; };
       const copy = (t) => btn("Copy", async () => { try { await navigator.clipboard.writeText(t.value); say.textContent = "Copied."; } catch (e) { t.select(); say.textContent = "Select the text and copy it."; } });
       async function hostFlow() {
-        peer.autoUntil = 0;   // a person is reconnecting by hand: the automatic tries stop
+        peer.autoStop = true;   // a person is connecting by hand: the automatic tries stop
         role = "host"; body.innerHTML = ""; say.textContent = "Making the code (a few seconds)...";
         let code; try { code = await peer.host(); } catch (e) { say.textContent = "Could not start: " + (e.message || e); return; }
         const mine = area(true); mine.value = code;
@@ -280,6 +312,7 @@
             if (!r.ok) throw new Error(r.json.error || "the relay said " + r.status);
             const room = r.json.code;
             peer.room = r.json.token ? { code: room, token: r.json.token, role: "host", gen: 0 } : null;     // an older relay gives no token: no automatic reconnect
+            peer.roomGone = false; peer._roomChanged();
             body.innerHTML = "";
             const big = el("div", { id: "online-short", textContent: room }); big.style.cssText = "font:700 40px monospace;letter-spacing:.2em;text-align:center;margin:10px 0;user-select:all";
             body.append(text("Tell the other player this code (they press Play online, Join a game, and type it):"), big, copy({ get value() { return room; }, select() {} }),
@@ -299,7 +332,7 @@
         say.textContent = "";
       }
       async function joinFlow(code) {
-        peer.autoUntil = 0;
+        peer.autoStop = true;
         role = "guest"; body.innerHTML = "";
         const theirs = area(false); theirs.value = code || "";
         const out = area(true);
@@ -316,7 +349,9 @@
               const reply = await peer.join(offer);
               const put = await relayCall("POST", "/room/" + code2(theirs.value) + "/answer", { answer: reply, gen: r.json.gen });
               if (!put.ok) throw new Error(put.json.error || "the relay said " + put.status);
-              peer.room = typeof r.json.gen === "number" ? { code: code2(theirs.value), role: "guest", gen: r.json.gen } : null;
+              // the guest's secret (REJOIN): only this player can take the guest's seat again
+              peer.room = typeof r.json.gen === "number" ? { code: code2(theirs.value), role: "guest", gen: r.json.gen, guest: put.json.guest || null } : null;
+              peer.roomGone = false; peer._roomChanged();
               say.textContent = "Connecting...";
               return;
             }

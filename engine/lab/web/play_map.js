@@ -94,7 +94,7 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
   svg.addEventListener("wheel", (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
   // a tap: a unit (its base, its placard) or a hex; the marks that answer a tap themselves (lit hexes, arrows, deployment hexes, pills) are left alone
   svg.addEventListener("click", (e) => {
-    if (e.target.closest("[data-reach],[data-arrow],[data-deploy],[data-tn-pill],[data-atk],[data-mine],[data-stop],[data-aimhex]")) return;
+    if (e.target.closest("[data-reach],[data-arrow],[data-arrow-now],[data-deploy],[data-tn-pill],[data-atk],[data-mine],[data-stop],[data-aimhex]")) return;
     const un = e.target.closest("[data-unit]"); if (un) { unitTap(+un.dataset.unit); return; }
     const hx = e.target.closest("[data-hex]"), hex = hx ? hx.dataset.hex : MV.is3d() ? MV.hexAt(e.clientX, e.clientY) : null;
     if (hex) hexTap(hex);
@@ -342,7 +342,9 @@ function drawUnits(layer) {
     });
     // STATE FLAGS by the unit, stacked (Daniel, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)"):
     // PRONE, OFF (shut down) and FLIP (arms reversed, Core p.62: arm weapons fire into the rear arc until the End Phase). A torso twist has its arrow.
-    const flags = [[u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip, "FLIP", "#ffb000"]].filter((x) => x[0]);
+    // FLIP also while the person has the arms flipped for the shot being planned (Daniel, 2026-12-12: "the flipped Flag showing up on the placard when you
+    // push the arrow pointed to the rear"), before the engine has the declaration
+    const flags = [[u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
     flags.forEach(([, txt, fc], i) => { const p = el("text", { x: x + 16 * s, y: y - (18 - 10 * i) * s, "font-size": 8 * s, fill: fc, "font-weight": 700, stroke: "#000", "stroke-width": 2 * s, "paint-order": "stroke", "data-flag": txt }, g); p.textContent = txt; });
   }
 }

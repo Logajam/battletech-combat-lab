@@ -230,7 +230,8 @@ function drawSelCard() {
   if (!u || !u.hex || !S.board) { c.hidden = true; return; }
   const f = fracs(u), mine = u.team === S.myTeam, col = teamColour(u), open = UI.selOpen != null ? UI.selOpen : UI.wide;
   // the unit's state flags, the twist and flipped arms included (Daniel, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)")
-  const st = [u.destroyed ? "destroyed" : "", u.shutdown ? "shut down" : "", u.prone ? "prone" : "", u.twist ? `torso twisted ${u.twist > 0 ? "right" : "left"}` : "", u.flip ? "arms flipped" : "", u.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready";
+  const pl = plannedStance(u);   // a twist or flip picked for the shot being planned shows at once (Daniel, 2026-12-12)
+  const st = [u.destroyed ? "destroyed" : "", u.shutdown ? "shut down" : "", u.prone ? "prone" : "", (pl && !pl.flip ? pl.twist : u.twist) ? `torso twisted ${(pl && !pl.flip ? pl.twist : u.twist) > 0 ? "right" : "left"}` : "", u.flip || (pl && pl.flip) ? "arms flipped" : "", u.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready";
   // the same LEFT / RIGHT bars as the placards (play_map.js `sideFrac`): armour and structure split at the middle, each side wearing in from its
   // outer edge (Daniel, 2026-12-06: "do the Armor and structure bars inside it use the double sided HP bars the placards do?" They did not)
   const half = (v, cl) => `<div class="bar2"><i class="l"><b style="width:${Math.round(v.l * 100)}%;background:${cl(v.l)}"></b></i><i class="r"><b style="width:${Math.round(v.r * 100)}%;background:${cl(v.r)}"></b></i></div>`;

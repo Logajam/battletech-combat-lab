@@ -276,3 +276,26 @@ fn the_board_effects_are_reported_for_the_pages_and_the_replay() {
     assert_eq!(e["fires"][0], "0404");
     assert_eq!((e["smoke"][0][0].as_str(), e["smoke"][0][1].as_i64()), (Some("0505"), Some(2)));
 }
+
+/// The bin a person picks decides the round fired at a hex, as it does at a unit (Daniel, 2026-12-12: an iNarc aimed at a hex showed Nemesis from its
+/// second bin but fired Haywire). Here the launcher's mode says standard while the bin picked holds homing rounds: the homing round is the one fired,
+/// and its shot comes out of that bin.
+#[test]
+fn a_picked_bin_decides_the_round_fired_at_a_hex() {
+    let (mut b, a, w, _t) = arrow_battle(23);
+    let bins = btsim_core::ammo::bins_for(&b.units[a], w);
+    let homing = *bins.iter().find(|&&i| b.units[a].items[i].munition.as_deref() == Some("homing")).expect("a homing bin");
+    let name = b.units[a].side_name.clone().unwrap_or_default();
+    b.player.unit_mut(&name).munition.insert(w, "standard".to_string());
+    assert_eq!(hex_attack::chosen_round(&mut b, a, w).map(|r| r.munition), Some("standard".to_string()), "with no bin picked the mode decides");
+    b.player.unit_mut(&name).bin.insert(w, homing);
+    assert_eq!(hex_attack::chosen_round(&mut b, a, w).map(|r| r.munition), Some("homing".to_string()), "the picked bin decides");
+    // the weapon row the page shows says the same round as the bin it marks
+    let (hex, _ctx) = hex_for(&mut b, a, w, "homing");
+    let ctx = hex_attack::prepare(&mut b, a, &hex, true).unwrap();
+    let decl = hex_attack::decl_json(&mut b, &ctx);
+    let row = decl["weapons"].as_array().unwrap().iter().find(|r| r["id"] == serde_json::json!(w)).expect("the launcher's row").clone();
+    assert_eq!(row["mode"], serde_json::json!("homing"), "{}", row);
+    let marked: Vec<_> = row["bins"].as_array().unwrap().iter().filter(|x| x["selected"] == serde_json::json!(true)).map(|x| x["munition"].clone()).collect();
+    assert_eq!(marked, vec![serde_json::json!("homing")], "{}", row);
+}

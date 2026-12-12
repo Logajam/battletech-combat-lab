@@ -231,6 +231,8 @@ def main(argv):
         # the online relay's reconnect rooms (P31): a joined room lives on, the host's token buys a new offer, a stale reply is refused
         if shutil.which("node"):
             light.append(("relay      check_relay_reconnect.mjs", run_command, (["node", os.path.join(REPO_ROOT, "tests", "check_relay_reconnect.mjs")], REPO_ROOT)))
+            # REJOIN (2026-12-12): a page that came back puts its moves back, says when the other side is ahead, keeps the room and knows when it is gone
+            light.append(("rejoin     check_online_rejoin.mjs", run_command, (["node", os.path.join(REPO_ROOT, "tests", "check_online_rejoin.mjs")], REPO_ROOT)))
     has_cargo = shutil.which("cargo") is not None
     if want & {"engine", "pages"} and not has_cargo:
         print("NOTE: no cargo on this machine - the Rust and website checks were not run")
