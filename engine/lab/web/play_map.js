@@ -210,6 +210,34 @@ function drawSensors(layer, sel, k) {
     el("path", { d: `M${x1} ${y1 + r * 0.45}L${x1} ${y1 - r * 0.75}M${x1 - r * 0.45} ${y1 - r * 0.3}Q${x1} ${y1 - r * 0.95} ${x1 + r * 0.45} ${y1 - r * 0.3}`, fill: "none", stroke: col, "stroke-width": 1.4 * k, "stroke-opacity": Math.max(.6, alpha), "stroke-linecap": "round" }, g);
   }
 }
+// NARC / iNARC PODS (Daniel, 2026-12-12): the flag each kind shows by a unit carrying one, its colour and what it does
+const POD_FLAG = {
+  homing: ["NARC", "#6fd3ff", "Narc homing pod: Narc-equipped missiles home on it"],
+  ecm: ["ECM POD", "#b48cff", "iNarc ECM pod: the unit counts as inside a hostile ECM field"],
+  haywire: ["HAYWIRE", "#ff9a5c", "iNarc haywire pod: +1 to the unit's ranged attacks, and it cannot spot"],
+  nemesis: ["NEMESIS", "#ff5ec4", "iNarc Nemesis pod: draws its enemies' Narc, Artemis IV and semi-guided missiles, and Arrow IV homing rounds"],
+};
+// the unit's pods, one a kind (a working one wins): [kind, working, fired by]
+function podsOf(u) {
+  const by = new Map();
+  for (const [kind, on, owner] of u.pods || []) { if (!POD_FLAG[kind]) continue; const o = by.get(kind); if (!o || (on && !o[1])) by.set(kind, [kind, on, owner]); }
+  return [...by.values()];
+}
+// NEMESIS PODS LYING IN HEXES (Daniel, 2026-12-12: "Nemesis pods that are fired at a hex still attract fire", a forum ruling; engine electronics.rs `HexPod`):
+// a small pod mark in a corner of the hex, in the colour of the team that fired it, faint until it works. The engine's `effects.pods` lists
+// [hex, the side that fired it, working, team]. Everyone sees them (a pod on the ground is no secret).
+function drawHexPods(layer) {
+  const k = MV.is3d() ? 1 : MV.k();
+  for (const [hex, owner, on, team] of (S.effects && S.effects.pods) || []) {
+    if (!hex || at(hex, 0)[0] < -9000) continue;
+    const m = S.units.find((u) => u.name === owner) || S.units.find((u) => u.team === team), col = m ? teamColour(m) : POD_FLAG.nemesis[1];
+    const [x, y] = P(hex, -0.5, 0.42), r = 6 * k, op = on ? 1 : 0.5;
+    const g = el("g", { "pointer-events": "none", "data-hex-pod": hex, opacity: op }, layer);
+    el("rect", { x: x - r, y: y - r * 0.62, width: 2 * r, height: 1.24 * r, rx: r * 0.62, fill: "rgba(12,4,30,.85)", stroke: POD_FLAG.nemesis[1], "stroke-width": 1.6 * k }, g);
+    el("circle", { cx: x, cy: y, r: r * 0.36, fill: col }, g);
+    const t = el("title", {}, g); t.textContent = `Nemesis pod in hex ${hex} (fired by ${owner})${on ? "" : ", works from the next phase"}: draws the enemy's Narc, Artemis IV and semi-guided missiles on a line through it, and Arrow IV homing rounds aimed next to it`;
+  }
+}
 // C3 / C3i / Nova NETWORK LINES (Daniel, 2026-12-09: "lines showing the network between units on the map", MegaMek's way): a line from each unit to the units it
 // is linked to (a unit's `c3_to`, c3.rs `map_links`), in the team's colour with a dark edge; a Master-Slave link is solid, a C3i link dashed long, a Nova link
 // dotted. A link that is not working now (an end shut down, off the board or cut off by stealth) is faint. A person sees their own team's networks only.
@@ -345,7 +373,10 @@ function drawUnits(layer) {
     // FLIP also while the person has the arms flipped for the shot being planned (Daniel, 2026-12-12: "the flipped Flag showing up on the placard when you
     // push the arrow pointed to the rear"), before the engine has the declaration
     const flags = [[u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
-    flags.forEach(([, txt, fc], i) => { const p = el("text", { x: x + 16 * s, y: y - (18 - 10 * i) * s, "font-size": 8 * s, fill: fc, "font-weight": 700, stroke: "#000", "stroke-width": 2 * s, "paint-order": "stroke", "data-flag": txt }, g); p.textContent = txt; });
+    // NARC / iNARC PODS stuck to the unit (Daniel, 2026-12-12: "Might need an icon for something with a narc pod attached to it"): one flag a kind, in the
+    // pod's colour, faint until the pod works (the phase after it hit, p.193); the flag's tip names the kind and who fired it
+    for (const [kind, on, owner] of podsOf(u)) flags.push([true, POD_FLAG[kind][0], POD_FLAG[kind][1], on ? 1 : 0.5, `${POD_FLAG[kind][2]} (fired by ${owner})${on ? "" : ": works from the next phase"}`]);
+    flags.forEach(([, txt, fc, op, tip], i) => { const p = el("text", { x: x + 16 * s, y: y - (18 - 10 * i) * s, "font-size": 8 * s, fill: fc, "fill-opacity": op == null ? 1 : op, "font-weight": 700, stroke: "#000", "stroke-width": 2 * s, "paint-order": "stroke", "data-flag": txt }, g); p.textContent = txt; if (tip) { const t = el("title", {}, p); t.textContent = tip; } });
   }
 }
 // the units at the centre of attention: the active one, the target, the last clicked

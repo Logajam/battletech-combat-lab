@@ -75,7 +75,9 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
   them to the todo list"). Rules from the library, pages cited.
   - (a) PROP ARM when firing prone (R11, Core p.67): matters only when BOTH arms have weapons. No question: once a weapon in one arm fires,
     the other arm's weapons grey out. That covers the choice.
-  - (b) PICK UP A CLUB (R15, pp.56, 79): an extra action button in the inspector.
+  - (b) PICK UP A CLUB (R15, pp.56, 79): an extra action button in the inspector. NOT BUILT (checked 2026-12-12, CR-HELP round 2): the engine picks a club up
+    by itself for ANY unit that fires nothing in a woods / rubble / limb hex (`clubs::maybe_pick_up`), a person's too. Needs a person choice,
+    the engine obeying it, and the button in the Hex tab's "In this hex you can also" (no explanation on it).
   - (c) EQUIPMENT SETTINGS, what is left (the list at the bottom of the Weapons tab is built, with the bombast laser / capacitor
     charge and Blue Shield): spikes P6 and the vibroblade P7 are still stubs (`stub_charge_spikes`, `stub_vibroblade`). The SHIELD
     (P9, p.195, `stub_raise_shield`) is the problem child: it may need the dreaded "Choice" pop-up.
@@ -101,6 +103,8 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
   - (d) RETRACTABLE BLADE, THE CHOICE ONLY (P8, pp.82, 194-195): whether to extend the blade, made before the attack is committed. The blade
     punch itself is built (CR-GB, G-B2) and today always extends; the punch / kick table at +4 (old (b)) is built too (CR-GB, G-B1).
 - P39. NOTES ON THE PLAY PAGE: HELP TOGGLE + EDITING PASS (Daniel, 2026-12-09: "Most of them need to be hidden behind a help text toggle before
+  Help text pass done 2026-12-12 (CR-HELP, Daniel's three rules: no page numbers, no rule "why", only how-to). Open: battle log lines still
+  cite pages (Daniel's call whether they go too); F2 (tone) and F8 (drop the Bot features tab?) are still his.
   In since 2026-12-12 (CR-BETA): the play page's Menu > View > "Help notes" switch (off by default; class `hlp`) and a first wording pass on items 2, 3, 5-8, 12-16, 18, 28, 29 and two tooltips. LEFT: Daniel's editing pass on every line; the front page has no help switch yet (F1, F3, F5, F7, F9-F11 still show); F2 (tone) and F8 (the Bot features tab holds only that notice: drop the tab?) are his calls; F1's DEV sentence is gone.
   release. They'll also need an editing pass. Many of them read as reminders to yourself why a thing is the way it is."). The notes of the six
   P38 tabs (mockup + today's page), each marked: KEEP (game information, stays visible), HELP (behind the toggle), DEV (a note to ourselves:
@@ -439,8 +443,8 @@ Contents: 1. Bugs. 2. Wishes and features (play page; website, online and sharin
   to, so the shot can do nothing. Daniel (2026-12-12): "Yes. weapons can fire at any target." So firing at a hex stays allowed.
   He also said Nemesis pods fired at a hex still attract fire, and a pod icon may be needed. The rules library (Core p.194, TW p.142,
   TacOps AUE) only describes Nemesis on a tagged unit, and the engine keeps no pod state on hexes. Daniel (2026-12-12): the books'
-  "'Mech" wording covers any unit or target, and the hex ruling comes from a forum ruling. Note that in the code. Waits on his word to
-  start, then do it on its own branch (hex pod state, redirect and Arrow IV homing toward a podded hex, and a pod icon on units and hexes).
+  "'Mech" wording covers any unit or target, and the hex ruling comes from a forum ruling. BUILT 2026-12-12 (Change Record CR-HEXPOD): a Nemesis
+  pod lies in the hex it hits and draws fire; pod flags on units and a pod mark in hexes. Open questions for Daniel in CR-HEXPOD.
 
 - **TO audit (2026-12-10): built, Change Record P39a / P39b / P39d.** Daniel, 2026-12-10: add NO more bot rules for these until the
   bots are taken up (maybe January); no bot uses the new rounds yet (Section 4 B). Incendiary fires use the inferno count as a stand-in
@@ -557,6 +561,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- (cr-hexpod) Nemesis pods lying in hexes (Daniel's forum ruling) and the pod flags / hex mark on the play page: Change Record CR-HEXPOD. Review: `electronics.rs` `HexPod` / `nemesis_redirect` (`NemesisPull`), `artillery.rs` `homing_payload` (the hex draw), `hex_attack.rs` `shot` (Narc at a hex), `play_map.js` `POD_FLAG` / `podsOf` / `drawHexPods`; check in a real browser.
 - (cr-twist) Torso twist and arm flip kept as the unit's state on the play page, the black twist arrow taking its own taps, the rear flip arrow, the plan's twist across targets, the iNarc bin at a hex, query copies in the save: Change Record CR-TWIST. Review: `hex_attack.rs` `chosen_round` (bin first), `play_questions.js` `arrowRing` (`onNow`), `twistReq` / `twistLocked` / `planStance`, `flipArrow`, `plannedStance`; check in a real browser on a PC (far-back camera) and a phone.
 - (cr-beta) The immediate closed-beta items (back-turn-back routes, the report over a fire question, REC panels at a past step, `ammo_options.rs` ported, the Help notes switch, the BattleROM / Modify names): Change Record CR-BETA. Review: `drawn_route.rs` `chain_back` / `reach_back` / `finish_with` (every arrival facing kept: cost on long routes), the `TT.enter()` wrapper around `chrome()`, the browser checks (not run in the session that built it).
 - (cr-pods) Ammunition names in Configure unit (Narc pods named as pods, the TAG note in a tooltip): Change Record CR-PODS. Review: `lab_options.js` `nameOf` (a pod bin is told by its "explosive" choice).

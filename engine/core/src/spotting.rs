@@ -442,12 +442,12 @@ pub fn spot_users(b: &mut Battle, spotter: UnitId, aim: &Aim) -> Vec<UnitId> {
 /// modifier comes on top. A TAG spot of the same target carries no Spotter Attacking modifier.
 pub fn spot_terms(b: &mut Battle, spotter: UnitId, aim: &Aim, fires: bool) -> Result<(i64, i64, i64), String> {
     if !can_spot(b, spotter) {
-        return Err("it cannot spot now (shut down, out of the fight, or it declared a charge or a death from above, p.62)".into());
+        return Err("it cannot spot now (shut down, out of the fight, or it declared a charge or a death from above)".into());
     }
     let tag = spot_of(b, spotter).filter(|s| s.tag).map(|s| s.target);
     if let Some(t) = tag {
         if *aim != Aim::Unit(t) {
-            return Err("it hit with TAG this turn, so that target is its spot (p.70)".into());
+            return Err("it hit with TAG this turn, so that target is its spot".into());
         }
     }
     if let Aim::Unit(t) = aim {
@@ -455,7 +455,7 @@ pub fn spot_terms(b: &mut Battle, spotter: UnitId, aim: &Aim, fires: bool) -> Re
             return Err("only an enemy on the map (or a hex) can be spotted".into());
         }
     }
-    let Some((true, los)) = aim_sight(b, spotter, aim) else { return Err("it has no line of sight to that target (p.62)".into()) };
+    let Some((true, los)) = aim_sight(b, spotter, aim) else { return Err("it has no line of sight to that target".into()) };
     let amm = crate::combat::mode_to_amm(&b.units[spotter].move_mode);
     let attacking = if fires && tag.is_none() && !console_spots_free(b, spotter) { SPOTTER_ATTACKING_MODIFIER } else { 0 };
     Ok((los, amm, attacking))
@@ -524,7 +524,7 @@ pub fn spotters_json(b: &mut Battle, team: &str, aim: &Aim) -> serde_json::Value
 pub fn set_person_spot(b: &mut Battle, spotter: UnitId, aim: Option<Aim>, fires: bool) -> Result<(), String> {
     let name = b.units[spotter].side_name.clone().unwrap_or_default();
     if has_fired(b, spotter) {
-        return Err(format!("{} has fired this phase: a spotter that attacks takes +1 on its own attacks (p.70), so it spots before it fires", name));
+        return Err(format!("{} has fired this phase: spot before firing", name));
     }
     let Some(aim) = aim else {
         let had = b.spots.iter().any(|s| s.spotter == spotter && !s.tag) || b.hex_spots.iter().any(|s| s.spotter == spotter && !s.tag);
@@ -536,7 +536,7 @@ pub fn set_person_spot(b: &mut Battle, spotter: UnitId, aim: Option<Aim>, fires:
         return Ok(());
     };
     if spot_of(b, spotter).is_some_and(|s| s.tag && Aim::Unit(s.target) == aim) {
-        return Err(format!("{} already spots that target with its TAG hit (no Spotter Attacking modifier, p.70)", name));
+        return Err(format!("{} already spots that target with its TAG hit", name));
     }
     // a unit whose turn is over without firing does not attack this phase
     let fires = fires && !b.ranged_acted.contains(&spotter);

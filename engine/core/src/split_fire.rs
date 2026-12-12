@@ -104,11 +104,11 @@ pub fn refusal_aim(b: &Battle, attacker: UnitId, target: &Aim) -> Option<String>
     let s = state_of(b, attacker)?;
     if let Aim::Unit(t) = target {
         if crate::equipment_systems::active_stealth(&b.units[*t]).contains(&"stealth_armor") {
-            return Some("its active stealth armor means it can't be a secondary target (pp.64, 202)".to_string());
+            return Some("its active stealth armor means it can't be a secondary target".to_string());
         }
     }
     if aim_in_forward_arc(b, attacker, target) && !aim_in_forward_arc(b, attacker, &s.primary) {
-        return Some("it is in the forward arc and the primary target is not: the primary must be a forward-arc target (p.64)".to_string());
+        return Some("it is in the forward arc and the primary target is not: the primary must be a forward-arc target".to_string());
     }
     None
 }

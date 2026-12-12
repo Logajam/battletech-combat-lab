@@ -194,7 +194,7 @@ function teamPanel(t, ti) {
       <thead><tr><th data-ck="ico"></th><th data-ck="name">Unit</th><th data-ck="tons" class="num">Tons</th><th data-ck="bv" class="num">BV</th><th data-ck="g" title="Gunnery skill">G</th><th data-ck="p" title="Piloting skill">P</th><th data-ck="x"></th></tr></thead>
       <tbody>${t.units.length ? t.units.map((u, ui) => `<tr data-ui="${ui}" title="Press and hold for this unit's details and editing">
         <td class="ico">${classIcon(u.tons)}</td>
-        <td class="name">${esc(u.name)}</td><td class="num">${u.tons ?? ""}</td><td class="num" id="bv-${ti}-${ui}" ${c3Increase(t, ui) ? `title="C3 network +${Math.round(100 * c3Increase(t, ui))}% (p.220)"` : ""}>${unitBv(u) == null ? "" : Math.floor(unitBv(u) * (1 + c3Increase(t, ui)) + 0.5)}${c3Increase(t, ui) ? "&#8314;" : ""}</td>
+        <td class="name">${esc(u.name)}</td><td class="num">${u.tons ?? ""}</td><td class="num" id="bv-${ti}-${ui}">${unitBv(u) == null ? "" : Math.floor(unitBv(u) * (1 + c3Increase(t, ui)) + 0.5)}</td>
         <td><input type="number" min="0" max="8" value="${u.gunnery}" id="g-${ti}-${ui}" aria-label="Gunnery"></td>
         <td><input type="number" min="0" max="8" value="${u.piloting}" id="p-${ti}-${ui}" aria-label="Piloting"></td>
         <td class="acts"><button class="btn small" data-config="${ui}" title="Configure this unit: pilot, ammunition, and its stats and equipment">&#9881;${u.ammo && Object.keys(u.ammo).length ? "*" : ""}</button><button class="btn small" data-remove="${ui}" title="Remove">&times;</button></td></tr>`).join("")

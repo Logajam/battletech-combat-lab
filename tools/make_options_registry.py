@@ -34,8 +34,7 @@ TECHNICAL = ("VERBOSE",)
 RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "PASSIVE_BUILDINGS", "LEVEL_1_FOLIAGE", "INITIATIVE_DIE", "FORCED_WITHDRAWAL", "NARC_HOMING_FOR_FORCE", "HOMING_BLIND_FIRE", "DOMINO_DODGE"}
 # Shown greyed out with an "only choice for now" tag (the engine reads them, but only one value works): setting -> why
 # (Daniel, 2026-12-03: passive buildings stay visible, greyed out, "since its not really a choice").
-LOCKED = {"PASSIVE_BUILDINGS": "The full building rules (entering, damage, collapse; Core pp.130-136) aren't built yet, so buildings are "
-                               "always passive terrain."}
+LOCKED = {"PASSIVE_BUILDINGS": "Buildings are always passive terrain."}
 GLADIATOR = ("MOVEMENT_", "TRIAGE", "GLADIATOR_", "STUB_GLADIATOR_TARGET",
              "TARGET_HEAT_WORTH", "TASER_EFFECT_WORTH", "TSEMP_EFFECT_WORTH", "IMP_EFFECT_WORTH")
 
@@ -95,6 +94,28 @@ def comments():
     return json.load(open(NOTES, encoding="utf-8"))
 
 
+# The words a PLAYER reads on the Options tab (Daniel, 2026-12-12, help text pass: no page numbers, no "why we follow this rule", only
+# how the setting changes the game). config_notes.json keeps the developers' notes (history, sources, Daniel's calls) and is the fallback
+# for a setting not listed here. The first sentence is the one shown under the setting; the rest is its tooltip.
+PLAYER_TEXT = {
+    # Player text (help text pass, Daniel 2026-12-12): players know the BattleTech rules, so a book rule's switch shows its title only ("");
+    # a setting that is the program's own (deployment, house rules) says in a line what it does.
+    "DEPLOYMENT_DEPTH": "How many hexes in from its home edge a unit may start (0: the edge hexes only).",
+    "DEPLOYMENT_PLACED": "Place every unit before turn 1 instead of walking it on. Each unit starts where its bot would put it.",
+    "DEPLOYMENT_STUCK_DEPTH": "How far in a unit may start when no hex within Deployment depth gives it a way across the map.",
+    "HOME_EDGE_CHOICE": "The edge the loser of the deployment roll takes.",
+    "DOMINO_DODGE": "",
+    "FIGHT_TO_THE_DEATH": "Off: a 'Mech that can never move again counts as destroyed.",
+    "FLOATING_CRITICALS": "",
+    "FORCED_WITHDRAWAL": "",
+    "HOMING_BLIND_FIRE": "Arrow IV homing rounds may fire at a hex out of sight with no spotter.",
+    "INITIATIVE_DIE": "",
+    "LEVEL_1_FOLIAGE": "",
+    "NARC_HOMING_FOR_FORCE": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
+    "PASSIVE_BUILDINGS": "Buildings are solid terrain that nothing damages.",
+}
+
+
 # where the comment above a setting is shared with its neighbour, the words are given here instead
 OVERRIDES = {
     "PRINCESS_BEHAVIOR": "Princess's behavior sliders (MegaMek BehaviorSettings, each 0-10); 5 is MegaMek's default behavior.",
@@ -127,7 +148,7 @@ def main():
         top, sub = folder(key)
         if sub in HIDDEN_FOLDERS or key in HIDDEN:
             continue
-        text = OVERRIDES.get(key) or words.get(key, "")
+        text = PLAYER_TEXT[key] if key in PLAYER_TEXT else (OVERRIDES.get(key) or words.get(key, ""))
         registry.append({"key": key, "label": humanise(key), "top": top, "folder": sub, "kind": kind, "default": value,
                          "short": short(text) if text else "", "text": text, "active": f'"{key}"' in src})
         if key in CHOICES:

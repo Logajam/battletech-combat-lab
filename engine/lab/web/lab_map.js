@@ -238,7 +238,7 @@ function zonesChanged() {
 }
 function zoneNote() {
   const n = lab.teams.length;
-  return { rulebook: "The Core Rulebook's deployment: every unit walks on during its first Movement Phase, from its own team's side below (Place is not used).",
+  return { rulebook: "Every unit walks on during its first Movement Phase, from its own team's side below (Place is not used).",
     switch: n === 2 ? "Each battle the two teams trade zone setups (battle 2 gives team 1 team 2's limits, then they trade back), so a map's bias cancels out." : `Each battle the zone setups move one team along: battle 2 gives team 2 team 1's setup, and after ${n} battles each team has its own again.`,
     fixed: "Each team starts in its own zone every battle.",
     rotating: "Each team cycles through the boxes it has highlighted, one per battle, clockwise from its default side (west for team 1, east for team 2), so every combination of the teams' boxes comes up.",

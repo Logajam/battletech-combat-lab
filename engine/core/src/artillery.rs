@@ -242,17 +242,38 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
                 near.push(u);
             }
         }
-        if !near.is_empty() {
+        // Nemesis pods lying in hexes next to the intended target draw it too (Daniel, 2026-12-12, a forum ruling: electronics.rs `HexPod`)
+        let mut pod_hexes: Vec<(String, (i64, i64))> = Vec::new();
+        for p in crate::electronics::hex_pods_hostile_to(b, &team) {
+            if let Ok(xy) = hex_geometry::parse_hex_label(&p.hex) {
+                if hex_distance(xy, t_xy) == 1 && !pod_hexes.iter().any(|q| q.0 == p.hex) {
+                    pod_hexes.push((p.hex.clone(), xy));
+                }
+            }
+        }
+        if !near.is_empty() || !pod_hexes.is_empty() {
             let die = b.pick_number(6);
             if die <= 3 {
-                let n = near[(b.pick_number(near.len() as i64) - 1) as usize];
+                let k = near.len() + pod_hexes.len();
+                let pick = (b.pick_number(k as i64) - 1) as usize;
+                if pick >= near.len() {
+                    let (h, xy) = pod_hexes[pick - near.len()].clone();
+                    b.log(format!("    {}'s homing round: a Nemesis pod lying in hex {} next to {} draws it (1D6 {}, 1-3; p.194; Daniel 2026-12-12, forum ruling): {} area-effect damage to everything in that hex.", wname, h, t_name, die, crate::weapon_profiles::HOMING_AE));
+                    area_strike(b, from, xy, crate::weapon_profiles::HOMING_AE, 0, None);
+                    return;
+                }
+                let n = near[pick];
                 let nn = b.units[n].side_name.clone().unwrap_or_default();
                 b.log(format!("    {}'s homing round: a Nemesis pod on {} next to {} draws it (1D6 {}, 1-3; p.194).", wname, nn, t_name, die));
                 t = n;
                 t_name = nn;
                 t_xy = hex_xy(b, n).unwrap();
             } else {
-                b.log(format!("    {}'s homing round: a Nemesis-tagged friend stands next to {} but the round keeps its target (1D6 {}; p.194).", wname, t_name, die));
+                if near.is_empty() {
+                    b.log(format!("    {}'s homing round: a Nemesis pod lies next to {} but the round keeps its target (1D6 {}; p.194).", wname, t_name, die));
+                } else {
+                    b.log(format!("    {}'s homing round: a Nemesis-tagged friend stands next to {} but the round keeps its target (1D6 {}; p.194).", wname, t_name, die));
+                }
             }
         }
     }

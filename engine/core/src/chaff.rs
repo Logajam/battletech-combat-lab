@@ -30,6 +30,8 @@ pub struct ChaffState {
     pub bola_psr: Vec<UnitId>,
     /// remote C3 sensors lying on the board (c3rs.rs)
     pub sensors: Vec<crate::c3rs::Sensor>,
+    /// iNarc Nemesis pods lying in hexes (electronics.rs `HexPod`)
+    pub hex_pods: Vec<crate::electronics::HexPod>,
 }
 
 fn is_pod(b: &Battle, u: UnitId, id: ItemId) -> bool {

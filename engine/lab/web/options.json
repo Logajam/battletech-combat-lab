@@ -6,8 +6,8 @@
 "folder": "Deployment",
 "kind": "int",
 "default": 0,
-"short": "How far in from its home edge a mech may start its movement (Daniel, 2026-10-21: \"Its value is the number of hexes in from the edge that a mech can start its movement\"): 0 = the edge hexes only (Co...",
-"text": "How far in from its home edge a mech may start its movement (Daniel, 2026-10-21: \"Its value is the number of hexes in from the edge that a mech can start its movement\"): 0 = the edge hexes only (Core p.37). Read here as hexes 0..N in, so 3 = the edge row and the three rows behind it. With walking on the default, a unit only starts deeper than this when terrain stops it entering (DEPLOYMENT_STUCK_DEPTH).",
+"short": "How many hexes in from its home edge a unit may start (0: the edge hexes only).",
+"text": "How many hexes in from its home edge a unit may start (0: the edge hexes only).",
 "active": true
 },
 {
@@ -17,8 +17,8 @@
 "folder": "Deployment",
 "kind": "bool",
 "default": false,
-"short": "Placed or walking on.",
-"text": "Placed or walking on. Walking on is the default (Daniel, 2026-12-10: \"core rules walking onto the board is the default\"; it reverses the 2026-11-19 call that placed starts were standard kit): the rule book's walk-on (Core p.37): each 'Mech moves onto the board from its home edge when its turn to move comes, its movement counted from the first full hex. A unit with no free hex on the edge still walks on. True: before turn 1 each unit is PLACED in a hex of its home-edge row (up to DEPLOYMENT_DEPTH in), standing where its bot would put it (Princess and CASPAR: MegaMek's deployment logic; Gladiator and Hydra: the shared placement), as MegaMek deploys. Rust engine only.",
+"short": "Place every unit before turn 1 instead of walking it on.",
+"text": "Place every unit before turn 1 instead of walking it on. Each unit starts where its bot would put it.",
 "active": true
 },
 {
@@ -28,8 +28,8 @@
 "folder": "Deployment",
 "kind": "int",
 "default": 3,
-"short": "Daniel's \"I can't enter / stuck terrain\" override: when no hex within DEPLOYMENT_DEPTH lets this mech enter AND still reach the far side of the map (by walking or jumping - \"stuck\" is no path to th...",
-"text": "Daniel's \"I can't enter / stuck terrain\" override: when no hex within DEPLOYMENT_DEPTH lets this mech enter AND still reach the far side of the map (by walking or jumping - \"stuck\" is no path to the other side for this unit), it may start this many hexes in instead. INTEGRATION__deployment.",
+"short": "How far in a unit may start when no hex within Deployment depth gives it a way across the map.",
+"text": "How far in a unit may start when no hex within Deployment depth gives it a way across the map.",
 "active": true
 },
 {
@@ -39,8 +39,8 @@
 "folder": "Deployment",
 "kind": "text",
 "default": "random",
-"short": "Which edge the deployment-roll loser picks: \"random\", or \"N\"/\"E\"/\"S\"/\"W\".",
-"text": "Which edge the deployment-roll loser picks: \"random\", or \"N\"/\"E\"/\"S\"/\"W\".",
+"short": "The edge the loser of the deployment roll takes.",
+"text": "The edge the loser of the deployment roll takes.",
 "active": true,
 "choices": [
 [
@@ -72,8 +72,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": false,
-"short": "A 'Mech that passes its domino-effect PSR may step one hex forward or back out of the way instead of being pushed on (Core p.114).",
-"text": "A 'Mech that passes its domino-effect PSR may step one hex forward or back out of the way instead of being pushed on (Core p.114). MegaMek's bots never do (\"TODO: Bots should figure out how to step out\", BotClient) - so neither does this one. True: it steps aside whenever a legal hex is open (forward first).",
+"short": "",
+"text": "",
 "active": true
 },
 {
@@ -83,8 +83,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": false,
-"short": "Fight to the death (Daniel, 2026-10-20).",
-"text": "Fight to the death (Daniel, 2026-10-20). False (default, Daniel's rule - kept 2026-10-21: \"fight to the death is set to off because it saves time when the situation is hopeless\"): the fight is over when a mech is rendered immobile for good - a destroyed gyro or both legs destroyed counts as destroyed. True (the rules as written): a destroyed gyro means a fall and no standing up (p.98) but the mech fights on from the ground; both legs destroyed makes it immobile (pp.49, 90) and it fights on propped up (p.67); a mech is destroyed when immobile with no ranged weapons left (p.99). (Crippled / forced withdrawal: a later option.)",
+"short": "Off: a 'Mech that can never move again counts as destroyed.",
+"text": "Off: a 'Mech that can never move again counts as destroyed.",
 "active": true
 },
 {
@@ -94,8 +94,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": true,
-"short": "Floating Criticals (Core p.95, optional): a Hit Location roll of 2 re-rolls where the shot lands and the critical-hit chance goes there.",
-"text": "Floating Criticals (Core p.95, optional): a Hit Location roll of 2 re-rolls where the shot lands and the critical-hit chance goes there. False = the standard Through-Armor Critical (p.91): the damage stays on the torso the 2 hit, plus one extra critical-hit check there.",
+"short": "",
+"text": "",
 "active": true
 },
 {
@@ -105,8 +105,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": false,
-"short": "Forced Withdrawal (Core p.230, optional rule; code review 2026-12-11, G-B3; Daniel chose the Core list, switch off).",
-"text": "Forced Withdrawal (Core p.230, optional rule; code review 2026-12-11, G-B3; Daniel chose the Core list, switch off). True: a 'Mech that takes crippling damage by the Core list (p.228: two engine hits; two destroyed limbs including a leg; a destroyed side torso, which a standard or compact fusion engine may ignore once on a Piloting Skill Roll) withdraws: each turn it may not stand still, must spend at least half its MP and end at least one hex closer to its home edge if it can, still attacks, leaves the battlefield when it starts a move on its home edge (counts as destroyed), and surrenders (counts as destroyed) after two turns in a row it could not get closer. False (default): units fight on however damaged. The battle summary's CRIPPLED line keeps the BattleMech Manual list either way.",
+"short": "",
+"text": "",
 "active": true
 },
 {
@@ -116,8 +116,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": true,
-"short": "Homing Arrow IV rounds at a hex nobody sees (Core p.190; Daniel, 2026-12-06: \"they can be fired towards a hex that the firing unit can not see, without needing that hex to be spotted\").",
-"text": "Homing Arrow IV rounds at a hex nobody sees (Core p.190; Daniel, 2026-12-06: \"they can be fired towards a hex that the firing unit can not see, without needing that hex to be spotted\"). True: an Arrow IV carrying homing ammunition may be fired at any hex in range even with no line of sight and no friend spotting it; only the homing round may (a standard round still needs the spotter, p.70). False: every Arrow IV round at a hex without line of sight needs a spotter, as the other rounds do. On by default; the reading may be errata'd.",
+"short": "Arrow IV homing rounds may fire at a hex out of sight with no spotter.",
+"text": "Arrow IV homing rounds may fire at a hex out of sight with no spotter.",
 "active": true
 },
 {
@@ -127,8 +127,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": false,
-"short": "Initiative Die (Core p.39, optional rule; code review 2026-12-11, G-A5).",
-"text": "Initiative Die (Core p.39, optional rule; code review 2026-12-11, G-A5). True: the side that loses Initiative keeps a die showing 1 and adds it to its next Initiative roll (and any tie re-rolls that turn); each further loss turns it up by 1, to at most +6; when it wins, it gives up the die and the other side starts one at 1. With more than two sides, the side that lost by the most gains or turns up its die. The deployment roll does not use it. False (default): plain 2D6 Initiative.",
+"short": "",
+"text": "",
 "active": true
 },
 {
@@ -138,8 +138,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": true,
-"short": "Level 1 Foliage (Tactical Operations: Advanced Rules p.34, optional; Daniel 2026-12-11: \"One level, switch on\").",
-"text": "Level 1 Foliage (Tactical Operations: Advanced Rules p.34, optional; Daniel 2026-12-11: \"One level, switch on\"). True: woods and jungle hexes the map marks foliage_elev 1 (72 hexes in the map pack) rise one level above the ground instead of two, so they block or intervene in line of sight only at that height; their movement cost and to-hit modifiers are unchanged, and they never give a 'Mech partial cover. False: every woods hex is two levels high (Core p.57).",
+"short": "",
+"text": "",
 "active": true
 },
 {
@@ -149,8 +149,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": true,
-"short": "Narc homing ammo for the force (Daniel, 2026-11-20; Rust engine only, the Python ignores it): \"if a team has Narc or iNarc with homing beacon ammo on its side, all standard LRM and SRM ammo in thei...",
-"text": "Narc homing ammo for the force (Daniel, 2026-11-20; Rust engine only, the Python ignores it): \"if a team has Narc or iNarc with homing beacon ammo on its side, all standard LRM and SRM ammo in their force is replaced with Narc homing ammo.\" True: when the battle starts, every standard LRM / SRM bin of such a team fires Narc-capable missiles (Core pp.188, 193). False: rules as written, each bin as the unit file says. A scenario without the setting plays False. False HERE on purpose: every setting of this file goes into the Python's fixtures, and the frozen Python never applies the rule; the Rust engine's own default (engine/defaults/config.json, the Combat Lab and btsim) is True.",
+"short": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
+"text": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
 "active": true
 },
 {
@@ -160,10 +160,10 @@
 "folder": "Rules",
 "kind": "bool",
 "default": true,
-"short": "Passive buildings (Daniel, 2026-10-21: \"treat buildings as passive terrain.",
-"text": "Passive buildings (Daniel, 2026-10-21: \"treat buildings as passive terrain. Blocks LOS. Can't be entered. Can be jumped onto\"). True: a building hex is a block as tall as its roof - it blocks LOS like a hill (p.135), ground movement can't enter it, a 'Mech can jump onto the roof (p.50) and walk roof to roof (same level or one lower) but not off a roof (p.134); nothing damages it. False: the full building rules (forced entry, moving inside, damage, collapse - Core pp.130-136) - not built yet, so a map with buildings refuses to load.",
+"short": "Buildings are solid terrain that nothing damages.",
+"text": "Buildings are solid terrain that nothing damages.",
 "active": true,
-"locked": "The full building rules (entering, damage, collapse; Core pp.130-136) aren't built yet, so buildings are always passive terrain."
+"locked": "Buildings are always passive terrain."
 },
 {
 "key": "VERBOSE",

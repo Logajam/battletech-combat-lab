@@ -285,7 +285,7 @@ function expectedStructSlots() {
 
 // ---- items that still need a place: made by a choice (equipment picked, MASC, armor / structure types) and dragged into the slots
 // {name: what is written in a slot, size: slots in a row, count: how many of them, label}
-const MASC_PLACEHOLDER = "MASC size is a PLACEHOLDER (tons / 20 inner sphere, tons / 25 clan, rounded) until the TechManual is indexed.";
+const MASC_PLACEHOLDER = "MASC size is an estimate.";
 function addToTray(name, size, count, label) {
   const t = SHEET.tray.find((x) => x.name === name && x.size === size);
   if (t) t.count += count; else SHEET.tray.push({ name, size, count, label: label || pretty(name) });

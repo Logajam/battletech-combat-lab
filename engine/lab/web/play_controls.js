@@ -22,10 +22,10 @@ function equipBody(u) {
   if (e.boost.has) rows.push(`<div class="sw"><label>MASC / supercharger</label><span class="msg"><span class="hlp">Used when the route needs it (orange hexes). </span>Next roll ${e.boost.tn}+.</span></div>`);
   { const pr = powerRow(e); if (pr) rows.push(pr); }   // voluntary shutdown: set any time, done in the next End Phase (p.105)
   for (const j of e.jammed || []) rows.push(`<div class="sw"><label>${esc(j.name)} jammed</label><button class="sm ${j.unjam ? "on" : ""}" data-act="sw-unjam1" data-name="${esc(j.name)}">${j.unjam ? "Clear it next turn" : "Leave it"}</button></div>`);
-  for (const c of e.capacitors || []) rows.push(`<div class="sw"><label>${esc(c.name)} ${c.bombast ? "bombast laser" : "capacitor"}${c.charged ? " (charged)" : ""}</label><button class="sm ${c.charge ? "on" : ""}" data-act="sw-cap" data-name="${esc(c.name)}">&#9889; ${c.charge ? "Charge" : "Fire normally"}</button> <button class="sm ${c.auto ? "on" : ""}" data-act="sw-auto" data-name="${esc(c.name)}" title="Charge it on every turn it is not fired and not charged yet">auto</button></div>`);
+  for (const c of e.capacitors || []) rows.push(`<div class="sw"><label>${esc(c.name)} ${c.bombast ? "bombast laser" : "capacitor"}${c.charged ? " (charged)" : ""}</label><button class="sm ${c.charge ? "on" : ""}" data-act="sw-cap" data-name="${esc(c.name)}">&#9889; ${c.charge ? "Charge" : "Fire normally"}</button> <button class="sm ${c.auto ? "on" : ""}" data-act="sw-auto" data-name="${esc(c.name)}">auto</button></div>`);
   // AUTO EJECT: no row until ejection is built (P39 item 18); the warning for ammunition in the head stays
   if (headAmmo) rows.push(`<div class="sw"><label>Auto eject</label><span class="msg"><b class="warnt">&#9888; This unit carries ammunition in the head and auto eject is off.</b></span></div>`);
-  return rows.join("") + `<div class="msg hlp">Switches take effect in the next Heat Phase.</div>`;
+  return rows.join("");
 }
 // a coolant pod line: Hold, or flush one pod (by location) in this turn's Heat Phase
 function coolantRow(e, uid) {
@@ -36,7 +36,7 @@ function coolantRow(e, uid) {
 function radicalRow(e, uid) {
   const r = e.radical, us = uid != null ? ` data-u="${uid}"` : "";
   if (!r.live) return `<div class="sw"><label>Radical heat sinks</label><span class="msg">destroyed</span></div>`;
-  return `<div class="sw"><label>Radical heat sinks</label><button class="sm ${r.on ? "on" : ""}" data-act="sw-rad" data-v="${r.on ? 0 : 1}"${us}>${r.on ? "On this turn" : "Off"}</button>${r.on ? `<span class="msg">needs <b>${r.tn}+</b> on 2D6 or the system is destroyed</span>` : ""}</div>`;
+  return `<div class="sw"><label>Radical heat sinks</label><button class="sm ${r.on ? "on" : ""}" data-act="sw-rad" data-v="${r.on ? 0 : 1}"${us}>${r.on ? "On this turn" : "Off"}</button>${r.on ? `<span class="msg">needs <b>${r.tn}+</b></span>` : ""}</div>`;
 }
 // a Nova network change touches several units: ask again for each of the team's Nova units so every tab shows the same network
 async function novaSwitch(sw, uid) {
@@ -125,7 +125,7 @@ function act(t, kind, info = {}) {
       if (S.mv && S.mv.jump > 0 && !standing()) { S.jumpPref[S.mv.unit] = !jumpOn(); clearPlan(); moveIntro(); redraw(); toast(jumpOn() ? "Jump: only the jumps are lit" : "Back on the ground: walking and running"); return; }
       toast(S.mv && S.mv.jump > 0 ? "Stand up first to jump" : "Hold for more moves"); return; }
     case "more": openInsp(k === "fire" ? "Weapons" : k === "phys" ? "Attack" : k === "end" ? "Heat" : "Move", null, (activeUnit() || {}).id, "the ⋯ button"); return;
-    case "standup": if (standing()) { S.standOn = !S.standOn; if (!S.standOn) { clearPlan(); } toast(S.standOn ? `Stand up: a Piloting roll of ${S.req.tn}+ first` : "Stays prone"); redraw(); } return;
+    case "standup": if (standing()) { S.standOn = !S.standOn; if (!S.standOn) { clearPlan(); } toast(S.standOn ? `Stand up (${S.req.tn}+)` : "Stays prone"); redraw(); } return;
     case "commit":
       if (kind === "hold") { commitNow(); return; }
       // a tap: the warning pops up just above the Commit button with the choices (Daniel, 2026-11-28 / 2026-12-02), Go there or hold the button
@@ -303,11 +303,11 @@ function ctxAct(d) {
 function optAct(d) {
   const k = d.k;
   if (k === "jump") { S.jumpPref[S.mv.unit] = !jumpOn(); clearPlan(); moveIntro(); return; }
-  if (k === "back") { S.backOn = !S.backOn; if (S.backOn) { S.facingHand = false; toast("Back up: tap the hex to back into (walking points only)"); } refreshBack(); return; }
+  if (k === "back") { S.backOn = !S.backOn; if (S.backOn) { S.facingHand = false; toast("Back up: tap the hex to back into"); } refreshBack(); return; }
   if (k === "mode") { S.mode = d.m; const os = destOpts().filter((x) => x.mode === S.mode); if (!os.some((x) => x.facing === S.facing)) S.facing = os[0].facing; loadPath(); return; }
   if (k === "drop") { S.drop = !S.drop; return; }
   if (k === "careful") { send({ stand: true, careful: true }); return; }
-  if (k === "eject") { showCard(`<b>Eject?</b><div class="msg">The MechWarrior ejects instead of moving and lands behind the 'Mech (a piloting roll; a hard landing costs hits). The 'Mech is abandoned and out of the battle. This cannot be undone.</div><div class="row"><button class="go" data-act="eject-go">Eject</button><button data-act="card-close">Stay in the cockpit</button></div>`); return; }
+  if (k === "eject") { showCard(`<b>Eject?</b><div class="msg">This cannot be undone.</div><div class="row"><button class="go" data-act="eject-go">Eject</button><button data-act="card-close">Stay in the cockpit</button></div>`); return; }
   if (k === "lim") { const u = activeUnit(); UI.lim[u.id] = Math.max(0, heatLimit(u) + +d.d); if (u.team === S.myTeam) setSwitch({ tolerance: UI.lim[u.id] }, u.id); return; }   // the engine asks at the End Phase only above it
   if (k === "tgtunit") { UI.insp.open = 0; chipTap(+d.u); return; }
   if (k === "tgthex") { UI.insp.open = 0; if (S.fire) setTcur("hex:" + d.l); else toast("A hex is targeted in the fire phase: pick it there"); chrome(); return; }
@@ -373,12 +373,12 @@ function luckLines(rolls) {
 }
 function boobyConfirm() {
   const b = boobyReq(), u = activeUnit();
-  ask(`<div class="cfm"><h3>&#9888; Set off the booby trap?</h3><div class="msg">${esc(u ? u.name : "This 'Mech")} is <b>destroyed completely</b> once this phase's attacks are resolved, with nothing left to salvage. The blast does <b>${b.rating}</b> damage in its hex, half that one hex away, a quarter two away and an eighth three away, to friend and foe alike.</div><div class="row"><button class="boom" data-act="booby-cfm" data-v="1">DETONATE</button><button data-act="booby-cfm" data-v="0">Back</button></div></div>`);
+  ask(`<div class="cfm"><h3>&#9888; Set off the booby trap?</h3><div class="msg">${esc(u ? u.name : "This 'Mech")}: blast <b>${b.rating}</b>. This cannot be undone.</div><div class="row"><button class="boom" data-act="booby-cfm" data-v="1">DETONATE</button><button data-act="booby-cfm" data-v="0">Back</button></div></div>`);
   layoutPanels();
 }
 function confirmMove(ans, luck, bp) {
   S.cfm = ans; S.cfmBoost = bp || null;
-  const fail = bp ? `<div class="msg">If a roll fails, the 'Mech runs only its normal speed and you choose the move again.</div>` : "";
+  const fail = bp ? `<div class="msg">If a roll fails, you choose the move again.</div>` : "";
   ask(`<div class="cfm"><h3>${bp ? "Boost and run this move?" : "Run this move?"}</h3>${boostHtml(bp)}${fail}${luck.length ? `<ul>${luck.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}<div class="row"><button data-act="cfm" data-v="1">Go</button><button data-act="cfm" data-v="0">Back to planning</button></div></div>`);
   layoutPanels();
 }
@@ -396,8 +396,8 @@ function toggleWeapon(w) {
   const D = S.decl, F = S.fire; D.focus = w.id;
   const st = weaponState(w);
   if (st === "on") { unassign(w); afterAssign(); return; }
-  if (!w.in_range || w.tn == null || w.jammed || weaponState(w) === "out") { toast(`${shortName(w.name)}: ${w.jammed ? "jammed" : "cannot fire at " + D.req.target_name + (w.no_arc ? " (the target is outside its firing arc)" : w.range ? "" : ` (${w.why || "out of range or arc"})`)}`); redraw(); return; }
-  if (D.charge.has(w.name)) { toast(`${shortName(w.name)} is charging its capacitor this turn`); return; }
+  // greyed (no shot, jammed, or set to charge by hand this turn): nothing happens and no reason is given (Daniel, 2026-12-12)
+  if (!w.in_range || w.tn == null || w.jammed || weaponState(w) === "out") { redraw(); return; }
   D.sel.add(w.id); if (F) F.assign.set(w.id, F.tcur);
   UI.aord = UI.aord.filter((x) => x !== w.id); UI.aord.push(w.id);
   afterAssign();

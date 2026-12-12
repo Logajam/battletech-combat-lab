@@ -109,6 +109,10 @@ pub fn effect_word(b: &mut Battle, attacker: UnitId, w: ItemId, round: &HexRound
     if round.munition.starts_with("net:") {
         return "sensor";
     }
+    // an iNarc Nemesis pod that hits the hex lies there and draws enemy fire (Daniel, 2026-12-12, a forum ruling: electronics.rs `HexPod`)
+    if round.munition == "nemesis" && crate::electronics::is_narc(b, attacker, w) {
+        return "nemesis pod";
+    }
     if round.plan.thunder_missile() {
         return if round.munition == "mine_clearance" { "clears mines" } else { "minefield" };
     }
@@ -202,7 +206,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
     }
     let m = &b.units[attacker];
     if m.charging.is_some() || m.dfa.is_some() {
-        return Err("charging or in a death from above: no ranged attacks this turn (pp.78-79)".into());
+        return Err("charging or in a death from above: no ranged attacks this turn".into());
     }
     if crate::spotting::holds_fire_to_spot(b, attacker) {
         return Err("it spots for indirect fire and holds its own fire".into());
@@ -280,7 +284,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
     let w_locs = ar::weapon_locations(&b.units[attacker]);
     match crate::water::blocked_weapon_ids(&b.units[attacker], &all, &w_locs, a_water, crate::water::GROUND, false) {
         Some(blocked) => unavailable.extend(blocked),
-        None => return Err("it can't attack across the water line (p.62)".into()),
+        None => return Err("it can't attack across the water line".into()),
     }
     let a_facing = hex_geometry::compass_to_facing(&b.units[attacker].facing).unwrap();
     let pair_arcs = arcs::arcs_between(a_hex, t_hex);
@@ -697,6 +701,22 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         // Apollo saturation never scatters (a scatter is in a weapon's own listing, p.181; Apollo's has none): a miss does nothing
         if hit {
             saturation_hit(b, ctx, w, &r.plan);
+        }
+        return;
+    }
+    // NARC / iNARC PODS AT A HEX: a Nemesis pod that hits lies in the hex and draws enemy fire from the next phase (Daniel, 2026-12-12: "weapons can fire
+    // at any target. And in the case of Inarc, Nemesis pods that are fired at a hex still attract fire", a forum ruling: electronics.rs `HexPod`);
+    // Any pod can technically sit in a hex (Daniel, 2026-12-12), but only a Nemesis pod does anything there yet: Narc and ECM pods in a hex belong to
+    // rules not added yet ("Narc and ECM would be edge cases for a set of rules we haven't added yet"), so those land with no effect
+    if crate::electronics::is_narc(b, attacker, w) {
+        if !hit {
+            return;
+        }
+        if r.munition == "nemesis" {
+            crate::electronics::place_hex_pod(b, attacker, &label);
+            b.log(format!("      The Nemesis pod lies in hex {}: from the next phase it draws enemy Narc, Artemis IV and semi-guided missiles on a line through it, and Arrow IV homing rounds aimed next to it (p.194; Daniel 2026-12-12, forum ruling).", label));
+        } else {
+            b.log("      The pod lies in the hex with no effect: only a Nemesis pod does anything in a hex.".to_string());
         }
         return;
     }

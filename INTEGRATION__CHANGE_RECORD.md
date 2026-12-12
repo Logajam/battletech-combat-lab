@@ -1,3 +1,79 @@
+### 2026-12-12 (CR-HELP) - Help text pass: no page numbers, no rule justifications, only how-to (REVIEW PENDING (higher-level model))
+
+- Daniel, 2026-12-12: "Page numbers are removed. 'Why' in terms of 'We're following this rule' is removed. Any remaining help text should be more
+  along the lines of instructions on how to use a function built into the program." Applied to what a player reads: tooltips, notes, question
+  texts, the Options tab and the engine's refusal reasons. Battle log lines are NOT changed (they are the battle's record, not help text; they
+  still cite pages): an open question for Daniel.
+- Play page: page citations gone from tooltips, the Hex tab's actions (drop prone, eject, charge, DFA, TAG), the crit list, the activated-gear
+  and AMS rows (the engine's `page` field is no longer shown), the charge / yield buttons, the punch / kick base numbers, the homing-round, TAG and
+  spotting questions and the arm-flip arrow; the hex effect "(forum ruling)" is gone; "Only an enemy Nova CEWS jams it" is cut; the spotting
+  warning now says what the +1 does to this unit. Two placeholders for unbuilt features are gone: the "Carrying: nothing" status flag and the
+  greyed "Pick up a club" button (backlog P8 (b)).
+- Lab: C3 editor refusals and status lines lose their page numbers; its footer keeps the how-to (drag, tap, the dashed copy) and drops the rule
+  list and "the engine checks the links again"; the Nova Battle Value note is shorter; the Narc ammo note names the option as the Options tab
+  shows it; the MASC "PLACEHOLDER ... until the TechManual is indexed" note reads "an estimate"; the walk-on zone note and the battle-logs note
+  lose their "why".
+- Options tab: `tools/make_options_registry.py` `PLAYER_TEXT` holds the words players read for the 13 listed settings (first sentence under
+  the setting, the rest its tooltip): what the setting changes, with no dates, names, page numbers or config keys. `config_notes.json` is
+  unchanged and stays the developers' notes. The locked Passive buildings tag now reads "Buildings are always passive terrain."
+- Engine (`play_session.rs` physical-attack reasons, `spotting.rs`, `hex_attack.rs`, `split_fire.rs`): the refusal texts shown on the page lose
+  their page numbers; "has fired this phase: spot before firing" replaces the rule's reason. No roll or result changes.
+- Kept, with judgement: a greyed button's requirement ("needs ...", "in the TAG step before the weapon attacks") reads as how to use it, so it
+  stays, without its page; question texts keep the numbers a choice depends on (MASC roll, booby trap blast, ejection).
+- Checks: see the PR.
+- ROUND 2 (Daniel's review of the list, 2026-12-12): "Assume that the player knows the battletech rules. We don't need help text or reminders
+  for that. What we need are instructions for how the program, its controls, or its features work." And: "Better to grey out controls so that
+  illegal moves can not be attempted then to explain why you can't do something illegal. This applies to what I'm seeing of the lab pages as well."
+  Cut every rules paraphrase and reminder that was left: the hex-effect words on a weapon box are short labels; greyed crit slots, weapon boxes and
+  physical attacks carry no reason (a greyed weapon or attack does nothing when tapped, no toast); the "TAG it" / "TAG this hex" buttons are gone
+  (TAG has its own step); the End Phase wording on activated gear, Blue Shield, AMS, the Nova network and the "Later changes wait" line is gone
+  (a waiting change shows "pending"); the charge / auto / yield tooltips are gone; the heat-scale tick tooltips, the arm-flip and twist-arrow
+  explanations, the spotting "+1" sentence, the MASC / jump-booster rule texts, the eject and booby-trap rule texts, the jam "(it does not fire
+  that turn)", the radical heat sink "or the system is destroyed" and "Switches take effect in the next Heat Phase" are gone; numbers a choice
+  depends on stay (next MASC roll, booster jump MP, blast rating, stand-up roll).
+  CHARGE GREYS THE WEAPON: a weapon set to charge by hand this turn is greyed in the fire grid (`weaponState` in `play_panels.js`); auto-charge
+  does not grey it.
+  Lab: the C3 editor greys the slots a held unit cannot fill (it already did) and a drop there does nothing, with no refusal sentence; Battle
+  Value explanations are gone (C3 / Nova "+N%" status lines, the Nova BV note, the C3 tooltip and the small ⁺ on the unit's BV: the BV shown
+  already includes the bonus). Options tab: a book rule's switch shows its title only; the program's own settings say in a line what they do
+  (`PLAYER_TEXT` "" now means no text, not the developer note).
+  Kept: how-to for controls (Strike order, Next target order, heat limit, ammo bins, the C3 drag-and-drop footer, Auto-configure's warning),
+  the homing-round question (Daniel: "It is the question"), the crit legend's colours, "Unjam" and "Artillery at this hex" pointers to where the
+  control is. Engine refusal strings (spotting, physical) stay as they are: the Spot button already shows only when the unit can spot.
+  PICK UP A CLUB (backlog P8 (b)): not built for a person. As the code reads, `clubs::maybe_pick_up` runs after every unit's ranged declaration,
+  person or bot, so a person's unit that fires nothing in a woods, rubble or severed-limb hex picks a club up by itself. Building the button: a
+  person choice in `UnitChoices`, `maybe_pick_up` obeying it for person units, and a "Pick up a club" button in the Hex tab's "In this hex you
+  can also" in the fire phase when `found_here` is not empty and the unit can wield one.
+
+### 2026-12-12 (CR-HEXPOD) - Nemesis pods fired at a hex lie there and draw fire; pod flags on units and a pod mark in hexes (REVIEW PENDING (higher-level model))
+
+- Daniel, 2026-12-12: "weapons can fire at any target. And in the case of Inarc, Nemesis pods that are fired at a hex still attract fire. (Might need an
+  icon for something with a narc pod attached to it." Its source, per Daniel: "The actual ruling is from the forums"; the core rulebooks' "'Mech" "can
+  describe any type of unit or target ... the writers were lazy and just substituted in mech as the most common case." The rules library (Core p.194,
+  TW p.142, TacOps AUE) describes Nemesis on a tagged 'Mech only, so this follows Daniel's word, not a page.
+- Engine (`electronics.rs` `HexPod`, kept in `b.chaff.hex_pods`): an iNarc Nemesis pod that hits a hex (`hex_attack.rs` `shot`; a miss goes nowhere)
+  lies there for the battle, works from the next phase (`activate_hex_pods` at the end of the Weapon Attack Phase, as on a unit), and is hostile to
+  every team but the one that fired it. Any other Narc / iNarc pod at a hex: "The pod lies in the hex with no effect". The weapon's hex effect
+  reads "nemesis pod".
+- What it draws: (1) `nemesis_redirect` now returns `NemesisPull::Unit` or `NemesisPull::Hex`; a pod hex on the line between an enemy attacker and its
+  target (not either end), in the attacker's line of sight, competes with Nemesis-tagged friends by distance (nearest wins, a tie rolled). Narc,
+  Artemis IV and semi-guided missiles drawn into the hex strike the ground: no effect. (2) `artillery.rs` `homing_payload`: a pod hex next to the
+  intended target joins the 1D6 1-3 draw; drawn, the round bursts in that hex (5 area-effect damage to everything there, like a TAG-designated hex).
+  With no pod in a hex every roll and log line is as before (the 62 reference battles are unchanged).
+- Page: the unit's live pods come with each unit (`pods`: [kind, working, fired by]); the map shows a state flag a kind by the unit (NARC, ECM POD,
+  HAYWIRE, NEMESIS; faint until it works; its tip names the kind and who fired it), the unit card lists them with the other state flags.
+  `effects.pods` ([hex, fired by, working, team]) draws a small pod mark in the hex's lower-left corner in the firing team's colour (`drawHexPods`).
+- Your PC game's save, replayed: the three iNarc Nemesis shots at hexes 0615, 0914 and 0412 now leave three working pods.
+- Daniel settled the three choices on 2026-12-12: missiles drawn into a pod hex do nothing, even with a unit standing there, and a hex pod lasts
+  the battle ("Both stand, merge"). On other pods: "Technically any of them could sit in a hex. But Nemesis is the only one likely to do anything.
+  Narc and ECM would be edge cases for a set of rules we haven't added yet." So only Nemesis does anything in a hex; the code says so, and the log
+  for another pod at a hex now reads "The pod lies in the hex with no effect: only a Nemesis pod does anything in a hex."
+- Checks: new tests in `inarc_pods.rs` (a hex pod draws only its enemies' Nemesis-affected missiles, from the next phase, on the line, nearest wins
+  against a tagged friend) and `homing_hex.rs` (a pod hex next to the target draws the homing round on 1-3 over 20 seeds). `run_checks.py --full`:
+  build, the 62 reference battles (unchanged), check_events, every cargo test, combatlab zone_mode, check_lab_server, check_play, wiring, relay,
+  rejoin and keepers pass. The 15 website checks could not start (no Chromium here: this machine blocks browser downloads); the new map code was
+  checked with a scratch harness (one flag a kind, a working pod wins, a faint mark until the pod works, the firing team's colour).
+
 ### 2026-12-12 (CR-REJOIN) - Online games survive closed browsers: rejoin through the same room, on both sides, after a long gap (REVIEW PENDING (higher-level model))
 
 - Daniel (after closing the browser with "close all" ended a game): "Probably need the real rejoin ... Real trick is to have both players disconnect at
