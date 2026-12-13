@@ -106,6 +106,19 @@ fn scenario_one(setup: &Value, catalog: &Catalog, paths: &SetupPaths, zones: Opt
                 }
                 entry["ammo"] = Value::Object(ammo.clone());
             }
+            // the command console's second warrior ({"gunnery": g, "piloting": p}; setup.rs `crew2`)
+            if let Some(c) = u["crew2"].as_object() {
+                if let (Some(g), Some(p)) = (c.get("gunnery").and_then(|v| v.as_i64()), c.get("piloting").and_then(|v| v.as_i64())) {
+                    entry["crew2"] = json!({"gunnery": g.clamp(0, 8), "piloting": p.clamp(0, 8)});
+                }
+            }
+            // the starting states chosen in the Configure unit window ({"<key>": true | false}; setup.rs `start`)
+            if let Some(st) = u["start"].as_object().filter(|a| !a.is_empty()) {
+                if st.values().any(|v| !v.is_boolean()) {
+                    return Err(format!("team {}: a starting state is on or off", name));
+                }
+                entry["start"] = Value::Object(st.clone());
+            }
             // the C3 link set in the Configure team window ({"parent": "<side name>"} or {"net": "<C3i network>"}; c3.rs)
             if let Some(c3) = u["c3"].as_object().filter(|c| !c.is_empty()) {
                 if c3.iter().any(|(k, v)| !["parent", "net"].contains(&k.as_str()) || !v.is_string()) {

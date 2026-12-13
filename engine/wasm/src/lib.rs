@@ -301,7 +301,7 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
             let defaults: Value = STATE.with(|s| serde_json::from_str(&s.borrow().paths.memory.as_ref().unwrap().defaults)).map_err(|e| e.to_string())?;
             let cfg = btsim_core::config::Config::from_json(&defaults);
             let db = btsim_core::equipment::EquipmentDb::shared();
-            Ok(json!({"unit": describe::describe_unit(db, &cfg, "(edited)", "custom", text), "structure": describe::unit_structure(db, text), "bins": describe::unit_bins(db, &cfg, text), "c3": describe::unit_c3(db, &cfg, text)}))
+            Ok(json!({"unit": describe::describe_unit(db, &cfg, "(edited)", "custom", text), "structure": describe::unit_structure(db, text), "bins": describe::unit_bins(db, &cfg, text), "start": describe::unit_start(db, &cfg, text), "console": describe::unit_console(db, text), "c3": describe::unit_c3(db, &cfg, text)}))
         }
         // the build stamp (the commit, set by build_web_lab.py): the online handshake compares it (code review S3)
         "build" => Ok(json!({"build": option_env!("COMBATLAB_BUILD").unwrap_or("unknown"), "engine": "browser"})),

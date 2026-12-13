@@ -197,7 +197,7 @@ function teamPanel(t, ti) {
         <td class="name">${esc(u.name)}</td><td class="num">${u.tons ?? ""}</td><td class="num" id="bv-${ti}-${ui}">${unitBv(u) == null ? "" : Math.floor(unitBv(u) * (1 + c3Increase(t, ui)) + 0.5)}</td>
         <td><input type="number" min="0" max="8" value="${u.gunnery}" id="g-${ti}-${ui}" aria-label="Gunnery"></td>
         <td><input type="number" min="0" max="8" value="${u.piloting}" id="p-${ti}-${ui}" aria-label="Piloting"></td>
-        <td class="acts"><button class="btn small" data-config="${ui}" title="Configure this unit: pilot, ammunition, and its stats and equipment">&#9881;${u.ammo && Object.keys(u.ammo).length ? "*" : ""}</button><button class="btn small" data-remove="${ui}" title="Remove">&times;</button></td></tr>`).join("")
+        <td class="acts"><button class="btn small" data-config="${ui}" title="Configure this unit: pilot, ammunition, and its stats and equipment">&#9881;${(u.ammo && Object.keys(u.ammo).length) || (u.start && Object.keys(u.start).length) ? "*" : ""}</button><button class="btn small" data-remove="${ui}" title="Remove">&times;</button></td></tr>`).join("")
         : `<tr class="empty"><td colspan="7">No units yet. Press Add unit.</td></tr>`}</tbody>
     </table></div>
     <div class="team-buttons"><button class="btn" id="tadd-${ti}">+ Add unit</button></div>

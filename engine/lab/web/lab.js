@@ -109,6 +109,8 @@ function setup() {
       ...(t.settings && Object.keys(t.settings).length ? { settings: t.settings } : {}),
       units: t.units.map((u) => ({ ...(u.mtf ? { unit: u.base || u.id, mtf_text: u.mtf } : { unit: u.id }), ...(u.custom ? { custom: u.src || "custom" } : {}), gunnery: u.gunnery, piloting: u.piloting,
         ...(u.ammo && Object.keys(u.ammo).length ? { ammo: u.ammo } : {}),
+        ...(u.start && Object.keys(u.start).length ? { start: u.start } : {}),
+        ...(u.crew2 ? { crew2: u.crew2 } : {}),
         ...(u.c3 && u.c3.net ? { c3: { net: u.c3.net } } : u.c3 && u.c3.parent_ui != null ? { c3: { parent: sideName(t, u.c3.parent_ui) } } : {}) })),
       zone: zoneOf(t, ti) })),
     // the Core Rulebook mode walks every team on from its own chosen side too (Daniel, 2026-12-12: "Would still be constrained by the starting sides chosen per team")
@@ -138,7 +140,7 @@ function c3FromSetup(t, c3) {
   return i >= 0 ? { parent_ui: i } : undefined;
 }
 // a unit entry keeps the ammunition chosen for its bins (N5)
-const withAmmo = (entry, ammo, c3) => (entry ? { ...entry, ...(ammo && Object.keys(ammo).length ? { ammo } : {}), ...(c3 ? { c3 } : {}) } : entry);
+const withAmmo = (entry, ammo, c3, start, crew2) => (entry ? { ...entry, ...(crew2 ? { crew2 } : {}), ...(ammo && Object.keys(ammo).length ? { ammo } : {}), ...(c3 ? { c3 } : {}), ...(start && Object.keys(start).length ? { start } : {}) } : entry);
 
 function unitEntry(id, g = 4, p = 5) {
   const u = lab.byId.get(id);
@@ -150,7 +152,7 @@ function restore() {
   try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { saved = null; }
   if (DEMO) saved = null;     // the demo always opens on the setup its results came from
   if (saved && saved.teams && saved.teams.length >= 2) {
-    lab.teams = saved.teams.map((t) => ({ ...t, units: t.units.map((u) => withAmmo(u.mtf ? modifiedEntry(u.mtf, u.base || u.id, u.gunnery, u.piloting, { bv: u.bv, custom: u.custom, src: u.src }) : unitEntry(u.id, u.gunnery, u.piloting), u.ammo, u.c3)).filter(Boolean) }));
+    lab.teams = saved.teams.map((t) => ({ ...t, units: t.units.map((u) => withAmmo(u.mtf ? modifiedEntry(u.mtf, u.base || u.id, u.gunnery, u.piloting, { bv: u.bv, custom: u.custom, src: u.src }) : unitEntry(u.id, u.gunnery, u.piloting), u.ammo, u.c3, u.start, u.crew2)).filter(Boolean) }));
     lab.map = { ...lab.map, ...saved.map };
     lab.options = saved.options || {};
     lab.deploy = { ...lab.deploy, ...(saved.deploy || {}) };

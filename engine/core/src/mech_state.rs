@@ -322,6 +322,10 @@ pub struct Mech {
     // attributes other modules add (read with getattr(.., default) in the Python)
     pub secondary_hits: Option<i64>,
     pub console_lost: Option<bool>,
+    /// The command console's second warrior (Core p.203; Batch 4, Daniel 2026-12-13): the OTHER warrior's (gunnery, piloting), swapped with `gunnery` /
+    /// `piloting` when the two change seats; `console_b_pilots` says warrior B is the pilot now (A is the one the setup's skills name first).
+    pub secondary_skills: Option<(i64, i64)>,
+    pub console_b_pilots: bool,
     pub primary_dead: Option<bool>,
     pub imp_mp: Option<i64>,
     /// the turn a Bola Narc pod struck this 'Mech's legs (TO:AUE p.180; tac_munitions.rs): no kick that turn, -1 MP the next
@@ -667,6 +671,8 @@ impl Mech {
             tech_base: None,
             secondary_hits: None,
             console_lost: None,
+            secondary_skills: None,
+            console_b_pilots: false,
             primary_dead: None,
             imp_mp: None,
             bola_hit_turn: None,
@@ -943,6 +949,10 @@ pub fn pilot_hit(mech: &mut Mech, n: i64, head: bool) {
 /// The secondary warrior becomes the pilot for good (p.203). Returns the log line.
 pub fn console_takes_over(mech: &mut Mech, why: &str) -> String {
     mech.pilot_hits = mech.secondary_hits.unwrap_or(0);
+    if let Some((g, p)) = mech.secondary_skills.take() {
+        mech.gunnery = g;
+        mech.piloting = p;
+    }
     mech.console_lost = Some(true);
     mech.primary_dead = Some(false);
     for state in mech.crew.values_mut() {
@@ -956,6 +966,12 @@ pub fn swap_warriors(mech: &mut Mech) {
     let (a, b) = (mech.secondary_hits.unwrap_or(0), mech.pilot_hits);
     mech.pilot_hits = a;
     mech.secondary_hits = Some(b);
+    if let Some((g, p)) = mech.secondary_skills {
+        mech.secondary_skills = Some((mech.gunnery, mech.piloting));
+        mech.gunnery = g;
+        mech.piloting = p;
+    }
+    mech.console_b_pilots = !mech.console_b_pilots;
     let dead = mech.primary_dead.unwrap_or(false);
     mech.primary_dead = Some(false);
     if dead {

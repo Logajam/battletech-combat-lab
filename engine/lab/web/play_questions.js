@@ -361,6 +361,12 @@ HANDLERS.homing = (r) => {
   ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: homing round${r.of > 1 ? ` ${r.number} of ${r.of}` : ""}</h3>${errLine(r)}<div class="msg">${esc(r.weapon)}: which TAG-designated target does this round go to?${r.of > 1 ? ` ${left} round${left === 1 ? "" : "s"} still to assign.` : ""}</div><div class="col">${rows}</div></div>`);
   look(r.candidates.map((c) => c.bare ? c.hex : (unit(c.id) || {}).hex).filter(Boolean), 3);
 };
+// THE TIED AMMO BINS (Core p.107; Batch 4, Daniel 2026-12-13): heat sets off an explosion and several bins tie on damage value and shots left, so the
+// controlling player says which one goes. Rare: two bins of the same kind and the same load.
+HANDLERS.bin_tie = (r) => {
+  const rows = r.bins.map((b, k) => `<button data-act="bin" data-k="${k}">${esc(b.name)} &middot; ${esc(b.loc)}</button>`).join("");
+  ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: ammunition explosion</h3>${errLine(r)}<div class="msg">Heat sets off an ammunition explosion, and these bins tie on damage and shots left. Which one explodes?</div><div class="col">${rows}</div></div>`);
+};
 // THE SHIELD QUESTION (Core p.195; Daniel, 2026-12-12: "question pop-up for shields"): asked at the start of an attack phase when the unit has a shield
 // with capacity left and its Weapons-tab shield mode is "Choose" (the default). "Automatic" raises the first arm without asking.
 HANDLERS.shield = (r) => {

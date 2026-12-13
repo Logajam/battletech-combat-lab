@@ -8,7 +8,7 @@
 const UI = { wing: { L: 0, R: 0 }, insp: { open: 0, tab: "Context", hex: null, uid: null, why: "" }, menu: false, last: null, wl: pref("wl", "ring"), ins: { l: 0, r: 0, t: 0, b: 0 }, wide: false,
   cyc: null, twist: null, flip: false, pickHex: null, atkSel: null, lim: {}, aimOpen: false, focusW: null, done: new Set(), aord: [], mine: [] };
 // which phase the question belongs to: "move" (deployment and movement), "fire" (spotting, TAG, weapons), "phys" (physical attacks), "end"
-const phaseKey = () => { const k = S.req && S.req.kind; if (k === "shield") return S.req.phase === "Physical" ? "phys" : S.req.phase === "Movement" ? "move" : "fire"; return ["target", "declaration", "spot", "tag", "device", "homing"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move"; };
+const phaseKey = () => { const k = S.req && S.req.kind; if (k === "shield") return S.req.phase === "Physical" ? "phys" : S.req.phase === "Movement" ? "move" : "fire"; return ["target", "declaration", "spot", "tag", "device", "homing"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" || k === "bin_tie" ? "end" : "move"; };
 const PHASE_LABEL = { move: "Movement", fire: "Weapon Attack", phys: "Physical Attack", end: "End Phase" };
 const activeUnit = () => unit(S.req && S.req.unit != null ? S.req.unit : S.sel);
 // the to-hit number the engine gives for a unit as a target of the active unit right now (the weapon attack's base, or the physical attack's)
@@ -119,7 +119,7 @@ function commitState() {
   if (k === "end") return { lab: "Continue", sub: "hold to commit", col: "#8795a5" };
   if (r.kind === "device") { const s = devSummary(); return s ? { lab: "Use", sub: s, col: "#e0503c" } : { lab: "Skip devices", sub: "hold to commit", col: "#8795a5" }; }
   if (r.kind === "tag") { const c = tagCand(), tn = tagTn(c), f = tagFree(); if (f) return { lab: "TAG!", sub: `hex ${f.hex} · ${f.tn}+${tagStanceText()}`, col: "#e0503c" }; return c && tn != null ? { lab: "TAG!", sub: `${c.name} · ${S.tag.aim === "hex" ? "hex" : "'Mech"} ${tn}+${tagStanceText()}`, col: "#e0503c" } : { lab: "Skip TAG", sub: "hold to commit", col: "#8795a5" }; }
-  if (["boost", "jump_boost", "spot", "homing", "shield"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
+  if (["boost", "jump_boost", "spot", "homing", "shield", "bin_tie"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
   if (k === "fire") {
     if (!S.decl && !S.fire) return { lab: "Hold fire", sub: "hold to commit", col: "#8795a5" };
     const n = S.fire ? S.fire.assign.size : S.decl.sel.size, t = S.fire ? fireTotals().per.size : 1, hp = fireHeatParts();
@@ -840,6 +840,12 @@ function tabActivated(u) {
   if (e && e.modes && e.modes.blade && e.modes.blade.has) real.push(`<div class="p38eq"><span>Retractable blade</span><button class="sm ${e.modes.blade.extend ? "on" : ""}" data-act="sw-blade" data-u="${u.id}" data-v="${e.modes.blade.extend ? 0 : 1}">${e.modes.blade.extend ? "Extend on a hit" : "Keep retracted"}</button><span class="why"></span></div>`);
   if (e && e.modes && e.modes.shield && e.modes.shield.has) real.push(`<div class="p38eq"><span>Shield</span><button class="sm ${e.modes.shield.mode === "auto" ? "on" : ""}" data-act="sw-shield" data-u="${u.id}" data-v="${e.modes.shield.mode === "auto" ? "choose" : "auto"}">${e.modes.shield.mode === "auto" ? "Automatic" : "Choose"}</button><span class="why">${e.modes.shield.mode === "auto" ? "raised every attack phase" : "asked each attack phase"}</span></div>`);
   for (const a of (e && e.ams) || []) real.push(`<div class="p38eq"><span>${esc(a.name)}</span><button class="sm ${a.off ? "" : "on"}" data-act="sw-ams" data-u="${u.id}" data-id="${a.id}">${a.off ? "Off" : "On"}</button><span class="why"></span></div>`);
+  // THE COMMAND CONSOLE (Core p.203; Daniel, 2026-12-12): "a spot in the weapon's tab with a dropdown letting you pick which pilot. Show each pilot's skill and
+  // hits in that list". The swap happens in the End Phase (before the first move: at once); the one in the back seat takes no ammunition-explosion damage.
+  if (e && e.crew) {
+    const want = e.crew.want || e.crew.pilot, wait = want !== e.crew.pilot;
+    real.push(`<div class="p38eq"><span>Pilot (command console)</span><select class="p38crew" data-u="${u.id}">${e.crew.warriors.map((w) => `<option value="${w.id}"${w.id === want ? " selected" : ""}>${w.id}: Gunnery ${w.gunnery}, Piloting ${w.piloting}, ${w.hits} hit${w.hits === 1 ? "" : "s"}${w.pilot ? " (pilot now)" : ""}</option>`).join("")}</select><span class="why">${wait ? "swaps in the End Phase" : ""}</span></div>`);
+  }
   const rows = real.join("");
   return tabNova(u, e, first) + (rows ? `<div class="p38eqs">${rows}</div>` : "");
 }
@@ -894,7 +900,7 @@ function tabPhysLook(u) {
   return got ? got.r : null;     // the previous answer stays up until the new one arrives (no flash)
 }
 // the ammunition drop-down sends what the bin buttons sent (play_controls.js "bin-pick")
-document.addEventListener("change", (e) => { const s = e.target.closest && e.target.closest("select.p38bin"); if (!s) return; act({ dataset: { act: "bin-pick", w: s.dataset.w, b: s.value } }, "tap"); });
+document.addEventListener("change", (e) => { const c = e.target.closest && e.target.closest("select.p38crew"); if (c) { act({ dataset: { act: "sw-crew", u: c.dataset.u, v: c.value } }, "tap"); return; } const s = e.target.closest && e.target.closest("select.p38bin"); if (!s) return; act({ dataset: { act: "bin-pick", w: s.dataset.w, b: s.value } }, "tap"); });
 
 // ---- 1 + 2. the wings
 function drawWings() {

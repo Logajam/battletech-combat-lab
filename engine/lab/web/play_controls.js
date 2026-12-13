@@ -168,6 +168,7 @@ function act(t, kind, info = {}) {
     case "spot-ok": ask(""); return;
     case "shield": ask(""); send(d.arm ? { arm: d.arm } : { arm: null }); return;
     case "sw-shield": setSwitch({ shield_mode: d.v }, +d.u); return;               // SHIELD MODE (Daniel, 2026-12-12): "choose" (asks each phase) or "auto"
+    case "bin": ask(""); send({ bin: +d.k }); return;
     case "homing": ask(""); send(d.h ? { target: +d.t, hex: d.h } : { target: +d.t }); return;
     case "tagwb": { if (!S.tag) return; if (S.tag.sel != null || S.tag.free) { S.tag.free = null; S.tag.sel = null; } else { const c = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99))[0]; if (c) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; } } chrome(); redraw(); return; }
     case "tagnext": { if (!S.tag) return; const o = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99)), i = o.findIndex((c) => c.id === S.tag.sel), c = o[(i + 1) % o.length]; if (c) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; toast(c.name); look([(unit(c.id) || {}).hex].filter(Boolean), 3); chrome(); redraw(); } return; }
@@ -200,6 +201,7 @@ function act(t, kind, info = {}) {
     case "sw-club": setSwitch({ club: d.v === "1" }, +d.u); return;               // PICK UP A CLUB (Daniel, 2026-12-12): instead of firing this turn
     case "sw-vibro": setSwitch({ vibro: d.v === "1" }, +d.u); return;               // EQUIPMENT MODES (Daniel, 2026-12-12): a vibroblade on / off
     case "sw-blade": setSwitch({ blade_extend: d.v === "1" }, +d.u); return;         // a retractable blade extended on a hit / kept retracted
+    case "sw-crew": setSwitch({ console_pilot: d.v }, +d.u); return;           // THE COMMAND CONSOLE (Core p.203): which warrior pilots, from the End Phase
     case "sw-act": setSwitch({ activated: { [d.k]: d.v === "1" } }, +d.u); return;
     case "sw-power": setSwitch({ power: d.v || null }); return;
     case "sw-ams": { const u = unit(d.u != null ? +d.u : S.sel), off = (eq(u).ams || []).filter((x) => (x.id === +d.id ? !x.off : x.off)).map((x) => x.id); setSwitch({ ams_off: off }, u.id); return; }

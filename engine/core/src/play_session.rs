@@ -684,6 +684,21 @@ fn escalating_tn(m: &ms::Mech, key: &str) -> i64 {
     equip::escalating_avoid_tn(m.escalating_turns.get(key).copied().unwrap_or(0) + 1)
 }
 
+/// The command console's two warriors for the Weapons tab: [{id "A" / "B", gunnery, piloting, hits, pilot: is it the pilot now}], who pilots, and the wish.
+fn crew_json(m: &crate::mech_state::Mech, want: Option<String>) -> Value {
+    let (sg, sp) = m.secondary_skills.unwrap_or((m.gunnery, m.piloting));
+    let sec_hits = m.secondary_hits.unwrap_or(0);
+    let (pilot, other) = (json!({"gunnery": m.gunnery, "piloting": m.piloting, "hits": m.pilot_hits}), json!({"gunnery": sg, "piloting": sp, "hits": sec_hits}));
+    let (a, b2) = if m.console_b_pilots { (other, pilot) } else { (pilot, other) };
+    let mut a = a;
+    let mut b2 = b2;
+    a["id"] = json!("A");
+    b2["id"] = json!("B");
+    a["pilot"] = json!(!m.console_b_pilots);
+    b2["pilot"] = json!(m.console_b_pilots);
+    json!({"warriors": [a, b2], "pilot": if m.console_b_pilots { "B" } else { "A" }, "want": want})
+}
+
 fn equipment_json(b: &Battle, u: UnitId) -> Value {
     let m = &b.units[u];
     let n = name(b, u);
@@ -731,6 +746,10 @@ fn equipment_json(b: &Battle, u: UnitId) -> Value {
                      let want = b.player.unit(&nm).and_then(|c| c.nova_net.clone()).unwrap_or_else(|| b.units[o].c3_net.clone());
                      json!({"id": o, "name": nm, "net": want})
                  }).collect::<Vec<_>>()},
+        // THE COMMAND CONSOLE (Core p.203; Daniel, 2026-12-12: "Command console gets a spot in the weapon's tab with a dropdown letting you pick which
+        // pilot. Show each pilot's skill and hits in that list"): warriors A and B with their skills and hits, who pilots now, and the wish (the swap
+        // happens in the End Phase; before the first move at once)
+        "crew": if ms::has_command_console(m) && !m.console_lost.unwrap_or(false) { crew_json(m, ch.and_then(|c| c.console_pilot.clone())) } else { Value::Null },
         "blue_shield": {"has": equip::has_system(m, "blue_shield"), "on": ch.and_then(|c| c.blue_shield).unwrap_or(false)},
         // EQUIPMENT MODES (Daniel, 2026-12-12): standing choices for gear used in a physical attack (spikes and lances need none: a charge always uses them)
         "modes": {"club": {"can": !matches!(&m.club, Some(Some(_))) && !m.prone && !m.shutdown && crate::clubs::can_wield(m) && !crate::clubs::found_here(b, u).is_empty(), "kind": crate::clubs::found_here(b, u).first().copied(), "on": ch.and_then(|c| c.club_pick).unwrap_or(false)},
@@ -785,6 +804,14 @@ fn apply_switches(b: &mut Battle, u: UnitId, sw: &Value) {
         }
         if b.turn <= 1 && !b.units[u].moved_this_turn {
             equip::apply_wanted_activated(b, u, "before the game");
+        }
+    }
+    // THE COMMAND CONSOLE'S PILOT ("A" / "B"; Core p.203): taken at once before the unit's first move, else in the End Phase (`console_swap`)
+    if let Some(w) = sw.get("console_pilot").and_then(|v| v.as_str()).filter(|w| *w == "A" || *w == "B") {
+        b.player.unit_mut(&n).console_pilot = Some(w.to_string());
+        if b.turn <= 1 && !b.units[u].moved_this_turn && crate::mech_state::console_active(&b.units[u]) && (w == "B") != b.units[u].console_b_pilots {
+            crate::mech_state::swap_warriors(&mut b.units[u]);
+            b.log(format!("  {}: warrior {} takes the pilot's seat before the game (p.203).", n, w));
         }
     }
     // NOVA CEWS NETWORK: {"nova_link": other unit id} joins this unit with another of the team's Nova units; "nova_reset" clears the team's links
@@ -2264,6 +2291,18 @@ impl Controller for Screen {
         self.ask(b, req, |_, _| None, |_, a| match a["target"].as_u64().and_then(|t| ids.iter().position(|i| i.0 == t as usize && i.1.as_deref() == a["hex"].as_str())) {
             Some(k) => Ok(k),
             None => Err("pick one of the listed targets".to_string()),
+        })
+    }
+
+    /// The tied ammo bins (Core p.107; Batch 4, Daniel 2026-12-13: "the rare pick for a person"): when heat sets off an explosion and several bins tie on damage
+    /// value and shots left, the controlling player chooses which one explodes.
+    fn pick_bin(&mut self, b: &mut Battle, u: UnitId, tied: &[(String, String)]) -> usize {
+        let list: Vec<Value> = tied.iter().map(|(l, n)| json!({"loc": l, "name": n})).collect();
+        let n = tied.len();
+        let req = json!({"kind": "bin_tie", "unit": u, "name": name(b, u), "bins": list});
+        self.ask(b, req, |_, _| None, move |_, a| match a["bin"].as_u64() {
+            Some(k) if (k as usize) < n => Ok(k as usize),
+            _ => Err("pick one of the listed bins".to_string()),
         })
     }
 
