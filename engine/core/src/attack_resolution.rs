@@ -169,15 +169,20 @@ pub fn person_aim(b: &Battle, attacker: UnitId, target: UnitId, partial_cover: b
     let name = b.units[attacker].side_name.clone()?;
     let (t, loc) = b.player.unit(&name)?.aimed.clone()?;
     let m = &b.units[target];
-    if t != target || !is_immobile(m) || !m.locations.contains_key(&loc) || m.locations[&loc].destroyed || (partial_cover && m.leg_locations.contains(&loc)) {
+    // a MOBILE target only with a targeting computer, and never at the head (Core pp.200-201; soon plan Batch 2 item 1, Daniel 2026-12-12)
+    let allowed = is_immobile(m) || (has_targeting_computer(&b.units[attacker]) && loc != "Head");
+    if t != target || !allowed || !m.locations.contains_key(&loc) || m.locations[&loc].destroyed || (partial_cover && m.leg_locations.contains(&loc)) {
         return None;
     }
     Some(loc)
 }
 
-pub fn aimed_tn_adjust(aim: &str, cover_modifier: i64) -> i64 {
-    -cover_modifier + if aim == "Head" { AIMED_HEAD_ADJUST } else { 0 }
+pub fn aimed_tn_adjust(aim: &str, cover_modifier: i64, target_immobile: bool) -> i64 {
+    // a targeting computer's aimed shot at a MOBILE 'Mech is +3 (Core p.200); at an immobile one the target's -4 stands, except at the head (+3 net)
+    -cover_modifier + if aim == "Head" { AIMED_HEAD_ADJUST } else if !target_immobile { AIMED_MOBILE_ADJUST } else { 0 }
 }
+/// The aimed-shot modifier for a targeting computer's shot at a mobile target (Core p.200).
+pub const AIMED_MOBILE_ADJUST: i64 = 3;
 
 /// {weapon: locations its slots sit in} - live and destroyed slots; locations sorted.
 pub fn weapon_locations(mech: &Mech) -> WeaponLocs {
@@ -368,6 +373,8 @@ pub struct Adjuster {
     pub stealth: [(&'static str, i64); 3],
     pub aim: Option<String>,
     pub aim_adjust: i64,
+    /// the aim is a targeting computer's at a MOBILE target: only weapons the computer serves aim, pulse weapons do not, and its -1 is not taken
+    pub aim_mobile: bool,
     pub tc: bool,
     pub locs: WeaponLocs,
     pub underwater: Option<HashSet<ItemId>>,
@@ -384,7 +391,8 @@ pub fn tn_adjuster(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&st
         attacker,
         stealth: equip::range_stealth_bonus(&b.units[target]),
         aim: aim.map(|s| s.to_string()),
-        aim_adjust: aim.map_or(0, |a| aimed_tn_adjust(a, cover_modifier)),
+        aim_adjust: aim.map_or(0, |a| aimed_tn_adjust(a, cover_modifier, is_immobile(&b.units[target]))),
+        aim_mobile: aim.is_some() && !is_immobile(&b.units[target]),
         tc: has_targeting_computer(&b.units[attacker]),
         locs: weapon_locations(&b.units[attacker]),
         underwater: None,
@@ -423,17 +431,17 @@ impl Adjuster {
         put("damaged arm actuators", arm_actuator_modifier(&b.units[a], locs));
         put("arm AES", arm_aes_modifier(&b.units[a], locs));
         let aiming = self.aim.is_some() && match plan {
-            Some(p) => fire_modes::aimable(b, a, w, p),
-            None => !weapon_rules::is_cluster(b, a, w),
+            Some(p) => fire_modes::aimable(b, a, w, p) && (!self.aim_mobile || (fire_modes::tc_eligible(b, a, w, p) && !weapon_rules::is_pulse(b, a, w))),
+            None => !weapon_rules::is_cluster(b, a, w) && (!self.aim_mobile || (weapon_rules::targeting_computer_eligible(b, a, w) && !weapon_rules::is_pulse(b, a, w))),
         };
         if aiming {
-            put("aimed shot", self.aim_adjust);
+            put(if self.aim_mobile { "aimed shot at a moving target (targeting computer)" } else { "aimed shot" }, self.aim_adjust);
         }
         let eligible = match plan {
             Some(p) => fire_modes::tc_eligible(b, a, w, p),
             None => weapon_rules::targeting_computer_eligible(b, a, w),
         };
-        if self.tc && eligible && !(aiming && (self.aim.as_deref() == Some("Head") || weapon_rules::is_pulse(b, a, w))) {
+        if self.tc && eligible && !(aiming && (self.aim_mobile || self.aim.as_deref() == Some("Head") || weapon_rules::is_pulse(b, a, w))) {
             put("targeting computer", -1);
         }
         // C3 (p.198): the range modifier is read at the closest network member's distance, the weapon still in range at its
@@ -1851,7 +1859,7 @@ pub fn finish_declaration(
         // a Bola pod in this weapon's arm: +1 (TO:AUE p.180)
         extra += bola;
         let mut range_mod = range_mod.expect("a selected weapon is in range");
-        let mut w_aim = if ctx.aim.is_some() && fire_modes::aimable(b, attacker, w, &plan) { ctx.aim.clone() } else { None };
+        let mut w_aim = if ctx.aim.is_some() && fire_modes::aimable(b, attacker, w, &plan) && (is_immobile(&b.units[target]) || (fire_modes::tc_eligible(b, attacker, w, &plan) && !weapon_rules::is_pulse(b, attacker, w))) { ctx.aim.clone() } else { None };
         let kick_cover = if ctx.kick_ids.contains(&w) { ctx.cover } else { 0 };
         if ctx.kick_ids.contains(&w) {
             extra -= ctx.cover;
@@ -2046,6 +2054,10 @@ pub trait RangedBot {
     fn homing_target(&mut self, _b: &mut Battle, _attacker: UnitId, _weapon: ItemId, _cands: &[crate::artillery::HomingCand], _number: usize, _of: usize) -> usize {
         0
     }
+    /// A person's shield question (p.195): `Some(arm)` raises it, `Some(None)`... see `PlayCtl`. Default: no opinion (bots follow STUB_RAISE_SHIELD).
+    fn raise_shield(&mut self, _b: &mut Battle, _u: UnitId, _arms: &[String], _phase: &str) -> Option<Option<String>> {
+        None
+    }
     /// `choose_spot` for any target, a hex included (a person's spot of a hex; spotting.rs).
     fn choose_spot_aim(&mut self, b: &mut Battle, u: UnitId) -> Option<(Aim, bool)> {
         self.choose_spot(b, u).map(|(t, f)| (Aim::Unit(t), f))
@@ -2110,7 +2122,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
             c.fire_outside_heat = Some(outside);
         }
         if !b.is_destroyed(m) {
-            gear::declare_raise(b, m, "Ranged");
+            gear::declare_raise(b, m, "Ranged", &mut |b, u, a| bot.raise_shield(b, u, a, "Ranged"));
         }
     }
     let mut pairs: Vec<(UnitId, UnitId)> = Vec::new();

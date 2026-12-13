@@ -223,7 +223,7 @@ function take(r) {
   if (SAVE.setup) {
     // a MARK for time travel: this question's place in the list, and where the game was (turn, phase, unit)
     const tn = (S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1];
-    const ph = { move: "Move", fire: "Fire", phys: "Physical", end: "Heat" }[phaseKey_(r.kind)];
+    const ph = { move: "Move", fire: "Fire", phys: "Physical", end: "Heat" }[phaseKey_(r.kind, r)];
     SAVE.marks.push({ at: SAVE.events.length, turn: tn ? +tn : 0, label: `${tn ? "Turn " + tn + " \u00b7 " : ""}${ph} \u00b7 ${r.name || (r.kind === "move_order" ? "who moves next" : r.kind)}${r.name ? " (" + r.kind + ")" : ""}` });
     SAVE.events.push({ post: { kind: r.kind, unit: r.unit === undefined ? null : r.unit } }); saveSoon();
   }
@@ -251,7 +251,7 @@ function take(r) {
   if (r.error && !rem) toast(r.error);
   const turn = (S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1];
   const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", device: "TAG: devices", homing: "Ranged attacks", fire_order: "Ranged attacks", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
-  setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || ({ fire: "Ranged attacks", phys: "Physical attacks", end: "Heat" }[phaseKey_(r.kind)]) || r.kind}${rem ? "" : turnStatus()}`);
+  setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || ({ fire: "Ranged attacks", phys: "Physical attacks", end: "Heat" }[phaseKey_(r.kind, r)]) || r.kind}${rem ? "" : turnStatus()}`);
   if (Array.isArray(r.declared)) syncDeclared(r.declared);
   if (rem) remoteWait(r); else HANDLERS[r.kind](r);
   redraw();
@@ -359,6 +359,12 @@ HANDLERS.homing = (r) => {
   const left = r.of - r.number + 1;
   ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: homing round${r.of > 1 ? ` ${r.number} of ${r.of}` : ""}</h3>${errLine(r)}<div class="msg">${esc(r.weapon)}: which TAG-designated target does this round go to?${r.of > 1 ? ` ${left} round${left === 1 ? "" : "s"} still to assign.` : ""}</div><div class="col">${rows}</div></div>`);
   look(r.candidates.map((c) => c.bare ? c.hex : (unit(c.id) || {}).hex).filter(Boolean), 3);
+};
+// THE SHIELD QUESTION (Core p.195; Daniel, 2026-12-12: "question pop-up for shields"): asked at the start of an attack phase when the unit has a shield
+// with capacity left and its Weapons-tab shield mode is "Choose" (the default). "Automatic" raises the first arm without asking.
+HANDLERS.shield = (r) => {
+  const rows = r.arms.map((a) => `<button data-act="shield" data-arm="${esc(a)}">Raise the ${esc(a)} shield</button>`).join("");
+  ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: shield</h3>${errLine(r)}<div class="msg">${esc(r.phase)} attack phase: raise a shield? A raised shield covers its arm's locations (they cannot attack) and takes hits meant for them.</div><div class="col">${rows}<button data-act="shield">Keep the shield lowered</button></div></div>`);
 };
 // THE DEVICES STEP (Daniel, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase, the pods before any TAG roll; "I don't want question boxes if
 // they can be avoided"). They sit on the weapons grid like the TAG does: tap a chaff box to select the pod; tap a mine dispenser's box and then a striped hex

@@ -120,6 +120,10 @@ pub trait Controller {
         crate::hex_attack::HexChoice::default()
     }
     /// A person assigns one homing round to one of the TAG-designated targets in reach (index into `cands`). Default: the nearest.
+    /// A person's shield question (p.195): the arm to raise, or None to keep it lowered. Default: lowered.
+    fn raise_shield(&mut self, _b: &mut Battle, _u: UnitId, _arms: &[String], _phase: &str) -> Option<String> {
+        None
+    }
     fn homing_target(&mut self, _b: &mut Battle, _attacker: UnitId, _weapon: usize, _cands: &[crate::artillery::HomingCand], _number: usize, _of: usize) -> usize {
         0
     }
@@ -231,6 +235,18 @@ impl<C: Controller> BotSet for HumanBots<C> {
         let c = self.ctl.hex_declaration(b, ctx);
         self.log.push(Decision::Choice { unit: ctx.attacker, kind: "hex weapons", answer: format!("{} at hex {}", c.weapons.len(), ctx.hex) });
         c
+    }
+
+    fn raise_shield(&mut self, b: &mut Battle, u: UnitId, arms: &[String], phase: &str) -> Option<Option<String>> {
+        let key = if phase == "Physical" { "phys" } else { "fire" };
+        if !self.is_h(b, u, key) {
+            return None;
+        }
+        let side = b.units[u].side_name.clone().unwrap_or_default();
+        let auto = b.player.unit(&side).and_then(|c| c.shield_mode.clone()).as_deref() == Some("auto");
+        let arm = if auto { arms.first().cloned() } else { self.ctl.raise_shield(b, u, arms, phase) };
+        self.log.push(Decision::Choice { unit: u, kind: "shield", answer: arm.clone().unwrap_or_else(|| "lowered".to_string()) });
+        Some(arm)
     }
 
     fn homing_target(&mut self, b: &mut Battle, attacker: UnitId, weapon: usize, cands: &[crate::artillery::HomingCand], number: usize, of: usize) -> usize {

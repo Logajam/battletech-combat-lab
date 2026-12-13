@@ -223,7 +223,7 @@ pub fn covered(mech: &Mech, arm: &str) -> BTreeSet<String> {
 }
 
 /// Start of an attack phase: raise a shield? Sets mech.shield_raised for this phase and returns it.
-pub fn declare_raise(b: &mut Battle, u: UnitId, phase: &str) -> Option<String> {
+pub fn declare_raise(b: &mut Battle, u: UnitId, phase: &str, ask: &mut dyn FnMut(&mut Battle, UnitId, &[String]) -> Option<Option<String>>) -> Option<String> {
     b.units[u].shield_raised = Some(Value::Null);
     let mut shields: Vec<String> = Vec::new();
     for (arm, s, size) in mech_shields(&b.units[u]) {
@@ -233,7 +233,13 @@ pub fn declare_raise(b: &mut Battle, u: UnitId, phase: &str) -> Option<String> {
     }
     if !shields.is_empty() && !b.units[u].prone {
         let name = b.units[u].side_name.clone().unwrap_or_default();
-        if let Some(arm) = crate::stubs::stub_raise_shield(b, &name, phase, &shields) {
+        // a person's unit: the page answers (mode "auto" raises, "choose" asks); None = no opinion, the stub decides (bots)
+        let said = ask(b, u, &shields);
+        let arm = match said {
+            Some(a) => a,
+            None => crate::stubs::stub_raise_shield(b, &name, phase, &shields),
+        };
+        if let Some(arm) = arm {
             b.units[u].shield_raised = Some(Value::String(arm.clone()));
             b.log(format!("  [{}] {} raises its {} shield (p.195).", phase, name, arm));
         }
@@ -312,6 +318,14 @@ pub fn shield_bash(mech: &Mech, arm: &str) -> i64 {
 }
 
 
+/// Does the unit carry a vibroblade / a retractable blade (the equipment modes' rows)?
+pub fn has_vibroblade(m: &Mech) -> bool {
+    m.items.iter().any(|i| norm(&i.name).contains("VIBROBLADE"))
+}
+pub fn has_retractable_blade(m: &Mech) -> bool {
+    m.items.iter().any(|i| i.name.replace([' ', '-'], "").to_uppercase().contains("RETRACTABLEBLADE"))
+}
+
 /// A working retractable blade in this arm (no slot of it hit), the first in the arm's slot list.
 pub fn blade_in_arm(m: &Mech, arm: &str) -> Option<ItemId> {
     let dead: BTreeSet<ItemId> = m.destroyed_slot_info.values().filter_map(|i| i.instance_id).collect();
@@ -327,6 +341,12 @@ pub fn blade_in_arm(m: &Mech, arm: &str) -> Option<ItemId> {
 pub fn blade_punch(b: &mut Battle, attacker: UnitId, arm: &str, target: UnitId, loc: &str) {
     let Some(blade) = blade_in_arm(&b.units[attacker], arm) else { return };
     if b.is_destroyed(target) {
+        return;
+    }
+    // the person's choice for the unit (Daniel, 2026-12-12): kept retracted, no critical check and no blade roll
+    let name = b.units[attacker].side_name.clone().unwrap_or_default();
+    if b.player.unit(&name).and_then(|c| c.blade_extend) == Some(false) {
+        b.log(format!("      The retractable blade in the {} stays retracted (the controller's choice, p.195).", arm));
         return;
     }
     let t = &b.units[target];
