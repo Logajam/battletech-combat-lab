@@ -166,6 +166,17 @@
 "locked": "Buildings are always passive terrain."
 },
 {
+"key": "SECRET_DECLARATIONS",
+"label": "Secret declarations",
+"top": "Game setup",
+"folder": "Rules",
+"kind": "bool",
+"default": false,
+"short": "Off (the book): declarations go one unit at a time and later ones see earlier ones.",
+"text": "Off (the book): declarations go one unit at a time and later ones see earlier ones. On: each player sees only their own team's declared attacks until the phase's declarations are all made.",
+"active": true
+},
+{
 "key": "VERBOSE",
 "label": "Verbose",
 "top": "Game setup",

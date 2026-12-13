@@ -253,7 +253,13 @@ function take(r) {
   const turn = (S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1];
   const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", device: "TAG: devices", homing: "Ranged attacks", fire_order: "Ranged attacks", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
   setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || ({ fire: "Ranged attacks", phys: "Physical attacks", end: "Heat" }[phaseKey_(r.kind, r)]) || r.kind}${rem ? "" : turnStatus()}`);
-  if (Array.isArray(r.declared)) syncDeclared(r.declared, r.hex_declared);
+  if (Array.isArray(r.declared)) {
+    // SECRET DECLARATIONS (house rule, Daniel 2026-12-12; Batch 5): until every attack of the phase is declared a player sees only their own team's. It hides the
+    // data from the page, it does not seal it: a modified page could read the other player's answer (paranoia check F7; true commit-then-reveal needs an engine
+    // that can declare both sides before either is applied)
+    const mineOnly = (x) => !r.secret || ((unit(x.a) || {}).team === S.myTeam);
+    syncDeclared(r.declared.filter(mineOnly), (r.hex_declared || []).filter(mineOnly));
+  }
   if (rem) remoteWait(r); else HANDLERS[r.kind](r);
   redraw();
   if (typeof TT !== "undefined") TT.afterTake();

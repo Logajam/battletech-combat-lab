@@ -43,7 +43,19 @@
   // ---- the codes: JSON, deflated when the browser can, as URL-safe base64 ("BR1-" deflated, "BR0-" plain)
   const toB64u = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
   const fromB64u = (t) => { t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; return Uint8Array.from(atob(t), (c) => c.charCodeAt(0)); };
+  const MAX_MSG = 8 * 1024 * 1024;   // one message from the other player (a setup with unit files in it is the biggest): anything larger is dropped (paranoia check F4)
   async function pipe(u8, stream) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+  // A CODE FROM OUTSIDE IS INFLATED WITH A LIMIT (paranoia check F3, 2026-12-13): a few hundred bytes can inflate to gigabytes, and the code is whatever a
+  // stranger left in a room or a friend pasted. Read the stream chunk by chunk and stop past `max` bytes. A real code is a few KB (an SDP offer).
+  async function inflateCapped(u8, format, max) {
+    const reader = new Blob([u8]).stream().pipeThrough(new DecompressionStream(format)).getReader(), parts = []; let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      n += value.length; if (n > max) { reader.cancel().catch(() => {}); throw new Error("That code is far too large to be an online play code."); }
+      parts.push(value);
+    }
+    const out = new Uint8Array(n); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out;
+  }
   async function pack(desc) {
     const j = enc.encode(JSON.stringify({ t: desc.type, s: desc.sdp, p: PROTO }));
     try { return "BR1-" + toB64u(await pipe(j, new CompressionStream("deflate-raw"))); } catch (e) { return "BR0-" + toB64u(j); }
@@ -53,7 +65,7 @@
     const tag = code.slice(0, 4);
     if (tag !== "BR1-" && tag !== "BR0-") throw new Error("That is not an online play code.");
     let raw = fromB64u(code.slice(4));
-    if (tag === "BR1-") raw = await pipe(raw, new DecompressionStream("deflate-raw"));
+    if (tag === "BR1-") raw = await inflateCapped(raw, "deflate-raw", 256 * 1024);
     const o = JSON.parse(dec.decode(raw));
     if (o.p !== PROTO) throw new Error("That code comes from a different version of online play.");
     return { type: o.t, sdp: o.s };
@@ -129,7 +141,7 @@
       this.dc = dc;
       dc.onopen = () => { this.lastIn = Date.now(); this.lastTick = Date.now(); this.setState("open"); this._raw({ t: "sync", have: this.gotGame }); this._startBeat(); };
       dc.onclose = () => { if (dc === this.dc) this.setState("closed"); };
-      dc.onmessage = (e) => { let m = null; try { m = JSON.parse(e.data); } catch (err) { return; } this._in(m); };
+      dc.onmessage = (e) => { let m = null; if (typeof e.data !== "string" || e.data.length > MAX_MSG) return; try { m = JSON.parse(e.data); } catch (err) { return; } this._in(m); };
     }
     // HEARTBEAT: a link can die without either side being told (a NAT forgets it, a phone sleeps): the data channel stays "open" for minutes and the
     // game just waits. Every 5 s a ping goes out and the other side answers; 20 s with nothing heard marks the link lost, so the Reconnect choice

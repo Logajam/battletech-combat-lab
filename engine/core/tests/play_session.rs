@@ -696,3 +696,32 @@ fn a_closed_game_frees_its_battle() {
     }
     panic!("the closed game's thread did not end");
 }
+
+/// The secret-declarations house rule (Daniel, 2026-12-12; Batch 5): with the switch on every request that lists declared fire says `secret`, so the page
+/// shows each player only their own team's; off (the book) it says nothing.
+#[test]
+fn the_secret_declarations_switch_marks_the_requests_that_list_declared_fire() {
+    for on in [false, true] {
+        let mut sc = two_v_two(if on { "secret_on" } else { "secret_off" });
+        sc.config["SECRET_DECLARATIONS"] = json!(on);
+        let team = sc.battle(Box::new(PcgDice::new(1))).units[0].team.clone().unwrap();
+        let game = Game::start(Arc::new(sc), 3, vec![team], Value::Null, None);
+        let mut seen_declared = false;
+        for _ in 0..20000 {
+            let p = game.poll(Duration::from_secs(60));
+            match p["state"].as_str().unwrap() {
+                "done" | "failed" => break,
+                "waiting" => continue,
+                _ => {}
+            }
+            let (seq, r) = (p["seq"].as_u64().unwrap(), p["request"].clone());
+            if r["declared"].is_array() {
+                seen_declared = true;
+                assert_eq!(r["secret"] == json!(true), on, "secret flag with the switch {}", on);
+                break;
+            }
+            game.answer(seq, plain_answer(&r)).unwrap();
+        }
+        assert!(seen_declared, "a request listing declared fire was asked");
+    }
+}

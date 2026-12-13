@@ -31,7 +31,7 @@ LEFT_OUT = {"DATA_DIR", "NUM_SIMULATIONS", "MAX_TURNS", "SEED", "WORKERS", "DEFA
 HIDDEN_FOLDERS = {"Gladiator", "Legate", "Hydra", "Placeholders (stubs)"}
 HIDDEN = {"PRINCESS_GROUP"}
 TECHNICAL = ("VERBOSE",)
-RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "PASSIVE_BUILDINGS", "LEVEL_1_FOLIAGE", "INITIATIVE_DIE", "FORCED_WITHDRAWAL", "NARC_HOMING_FOR_FORCE", "HOMING_BLIND_FIRE", "DOMINO_DODGE"}
+RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "PASSIVE_BUILDINGS", "LEVEL_1_FOLIAGE", "INITIATIVE_DIE", "FORCED_WITHDRAWAL", "NARC_HOMING_FOR_FORCE", "HOMING_BLIND_FIRE", "DOMINO_DODGE", "SECRET_DECLARATIONS"}
 # Shown greyed out with an "only choice for now" tag (the engine reads them, but only one value works): setting -> why
 # (Daniel, 2026-12-03: passive buildings stay visible, greyed out, "since its not really a choice").
 LOCKED = {"PASSIVE_BUILDINGS": "Buildings are always passive terrain."}
@@ -105,6 +105,7 @@ PLAYER_TEXT = {
     "DEPLOYMENT_STUCK_DEPTH": "How far in a unit may start when no hex within Deployment depth gives it a way across the map.",
     "HOME_EDGE_CHOICE": "The edge the loser of the deployment roll takes.",
     "DOMINO_DODGE": "",
+    "SECRET_DECLARATIONS": "Off (the book): declarations go one unit at a time and later ones see earlier ones. On: each player sees only their own team's declared attacks until the phase's declarations are all made.",
     "FIGHT_TO_THE_DEATH": "Off: a 'Mech that can never move again counts as destroyed.",
     "FLOATING_CRITICALS": "",
     "FORCED_WITHDRAWAL": "",
