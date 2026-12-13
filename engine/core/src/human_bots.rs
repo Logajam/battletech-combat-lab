@@ -238,7 +238,7 @@ impl<C: Controller> BotSet for HumanBots<C> {
     }
 
     fn raise_shield(&mut self, b: &mut Battle, u: UnitId, arms: &[String], phase: &str) -> Option<Option<String>> {
-        let key = if phase == "Physical" { "phys" } else { "fire" };
+        let key = if phase == "Physical" { "phys" } else if phase == "Movement" { "move" } else { "fire" };
         if !self.is_h(b, u, key) {
             return None;
         }

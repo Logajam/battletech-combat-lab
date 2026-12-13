@@ -1205,7 +1205,23 @@ impl Screen {
         request["units"] = units_json(b, self.first);
         request["effects"] = crate::history::effects(b);
         // the fire declared so far this phase, for the board's arrows (weapons and target numbers; never rolls or results)
-        request["declared"] = json!(b.fire_declared.iter().map(|(a, t, ws)| json!({"a": a, "t": t, "w": ws.iter().map(|(n, tn)| json!({"name": n, "tn": tn})).collect::<Vec<_>>()})).collect::<Vec<_>>());
+        // each weapon carries its number in named items (`decl_math`): the information box shows other units' attacks in full (Daniel, 2026-12-12)
+        let math_of = |a: usize, tgt: &crate::battle::DeclTarget, n: &str| -> Value { b.decl_math.iter().find(|m| m.0 == a && &m.1 == tgt && m.2 == n).map_or(Value::Null, |m| crate::tn_parts::json(&m.4)) };
+        request["declared"] = json!(b.fire_declared.iter().map(|(a, t, ws)| json!({"a": a, "t": t, "w": ws.iter().map(|(n, tn)| json!({"name": n, "tn": tn, "parts": math_of(*a, &crate::battle::DeclTarget::Unit(*t), n)})).collect::<Vec<_>>()})).collect::<Vec<_>>());
+        // and the fire at hexes, with the same
+        let mut hex_decl: Vec<Value> = Vec::new();
+        let mut seen: Vec<(usize, String)> = Vec::new();
+        for m in &b.decl_math {
+            if let crate::battle::DeclTarget::Hex(h) = &m.1 {
+                if seen.contains(&(m.0, h.clone())) {
+                    continue;
+                }
+                seen.push((m.0, h.clone()));
+                let ws: Vec<Value> = b.decl_math.iter().filter(|x| x.0 == m.0 && x.1 == m.1).map(|x| json!({"name": x.2, "tn": x.3, "parts": crate::tn_parts::json(&x.4)})).collect();
+                hex_decl.push(json!({"a": m.0, "hex": h, "w": ws}));
+            }
+        }
+        request["hex_declared"] = json!(hex_decl);
         // while a saved game is played up to where it stopped nobody sees the requests: the log and the board wait for the first live one
         if self.link.live() {
             request["log"] = json!(new_log(b, &mut self.sent_log));

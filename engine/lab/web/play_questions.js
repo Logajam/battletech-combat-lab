@@ -252,7 +252,7 @@ function take(r) {
   const turn = (S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1];
   const PH = { deploy: "Deployment", move_order: "Movement", movement: "Movement", stand_up: "Movement", boost: "Movement", jump_boost: "Movement", spot: "Ranged attacks", tag: "TAG", device: "TAG: devices", homing: "Ranged attacks", fire_order: "Ranged attacks", target: "Ranged attacks", declaration: "Ranged attacks", physical: "Physical attacks", end_phase: "Heat" };
   setPhase(r.kind === "deploy" ? "Deployment" : `Turn ${turn || "?"} · ${PH[r.kind] || ({ fire: "Ranged attacks", phys: "Physical attacks", end: "Heat" }[phaseKey_(r.kind, r)]) || r.kind}${rem ? "" : turnStatus()}`);
-  if (Array.isArray(r.declared)) syncDeclared(r.declared);
+  if (Array.isArray(r.declared)) syncDeclared(r.declared, r.hex_declared);
   if (rem) remoteWait(r); else HANDLERS[r.kind](r);
   redraw();
   if (typeof TT !== "undefined") TT.afterTake();
@@ -1185,9 +1185,11 @@ function drawShotLine(layer, from, to, range) {
 // FIRE AS IT IS DECLARED (Daniel, 2026-12-03: "attack arrows should start filling the board as units fire"): every question carries the fire declared
 // so far this phase, both sides', with the weapons and their target numbers, never rolls or results (those wait until every unit has declared).
 // The list is the engine's; the plan this page is playing for a unit that has not finished declaring keeps its arrow until the engine lists it.
-function syncDeclared(list) {
+function syncDeclared(list, hexList) {
   const keep = UI.mine.filter((m) => S.script && m.aid === S.script.unit && !list.some((x) => x.a === m.aid));
-  UI.mine = list.map((x) => ({ a: (unit(x.a) || {}).name || "", aid: x.a, t: (tgtOf(x.t) || {}).name || "", tid: x.t, w: x.w.map((y) => ({ n: y.name, tn: y.tn })) })).concat(keep);
+  // fire at hexes comes as its own list (Daniel, 2026-12-12: arrows, numbers and the full math for attacks at hexes too); each weapon carries its parts
+  const hexes = (hexList || []).map((x) => ({ a: (unit(x.a) || {}).name || "", aid: x.a, t: "hex " + x.hex, tid: "hex:" + x.hex, w: x.w.map((y) => ({ n: y.name, tn: y.tn, parts: y.parts })) }));
+  UI.mine = list.map((x) => ({ a: (unit(x.a) || {}).name || "", aid: x.a, t: (tgtOf(x.t) || {}).name || "", tid: x.t, w: x.w.map((y) => ({ n: y.name, tn: y.tn, parts: y.parts })) })).concat(hexes, keep);
 }
 // the attacks declared in this phase stay on the field (Section 14, K2): muted, unless the attacker or the target is the one selected
 function drawMyAttacks(layer) {
@@ -1197,8 +1199,8 @@ function drawMyAttacks(layer) {
     const hi = focus.has(m.aid) || focus.has(m.tid), s = (sc(A.hex) + sc(T.hex)) / 2, [x1, y1] = at(A.hex, 0), [x2, y2] = at(T.hex, 0), col = hi ? "#ffd400" : A.team !== S.myTeam ? "#e07468" : "#ffffff";
     const g = el("g", { "data-mine": i, style: "cursor:pointer" }, layer);
     el("line", { x1, y1, x2, y2, stroke: col, "stroke-width": 2.2, "stroke-opacity": hi ? ".85" : ".25", "pointer-events": "none" }, g);
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, txt = `\u25b8 ${m.w.length}`;
-    el("rect", { x: mx - 14 * s, y: my - 8 * s, width: 28 * s, height: 16 * s, rx: 8 * s, fill: "#000", "fill-opacity": hi ? ".85" : ".4", stroke: col, "stroke-opacity": hi ? "1" : ".4", "stroke-width": 1.2 * s }, g);
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, tns = m.w.map((y) => y.tn).filter((v) => v != null), txt = `\u25b8 ${m.w.length}${tns.length ? ` \u00b7 ${Math.min(...tns)}+` : ""}`;
+    el("rect", { x: mx - 22 * s, y: my - 8 * s, width: 44 * s, height: 16 * s, rx: 8 * s, fill: "#000", "fill-opacity": hi ? ".85" : ".4", stroke: col, "stroke-opacity": hi ? "1" : ".4", "stroke-width": 1.2 * s }, g);
     const tx = el("text", { x: mx, y: my + 4 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "fill-opacity": hi ? "1" : ".5", "pointer-events": "none" }, g); tx.textContent = txt;
   });
 }

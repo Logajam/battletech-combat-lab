@@ -222,15 +222,47 @@ pub fn covered(mech: &Mech, arm: &str) -> BTreeSet<String> {
     locs.into_iter().filter(|l| mech.locations.contains_key(*l)).map(|s| s.to_string()).collect()
 }
 
-/// Start of an attack phase: raise a shield? Sets mech.shield_raised for this phase and returns it.
-pub fn declare_raise(b: &mut Battle, u: UnitId, phase: &str, ask: &mut dyn FnMut(&mut Battle, UnitId, &[String]) -> Option<Option<String>>) -> Option<String> {
-    b.units[u].shield_raised = Some(Value::Null);
+/// The arms whose shield could be raised now (capacity left).
+pub fn raisable(b: &mut Battle, u: UnitId) -> Vec<String> {
     let mut shields: Vec<String> = Vec::new();
     for (arm, s, size) in mech_shields(&b.units[u]) {
         if capacity(b, u, s, size) > 0 {
             shields.push(arm);
         }
     }
+    shields
+}
+
+/// End of a person's move: raise a shield in the Movement Phase? Only a person is asked (`ask` says None for a bot: nothing changes).
+pub fn raise_in_movement(b: &mut Battle, u: UnitId, ask: &mut dyn FnMut(&mut Battle, UnitId, &[String]) -> Option<Option<String>>) {
+    b.shield_moved.retain(|x| *x != u);
+    b.units[u].shield_raised = Some(Value::Null);
+    let shields = raisable(b, u);
+    if shields.is_empty() || b.units[u].prone || b.is_destroyed(u) {
+        return;
+    }
+    if let Some(Some(arm)) = ask(b, u, &shields) {
+        let name = b.units[u].side_name.clone().unwrap_or_default();
+        b.units[u].shield_raised = Some(Value::String(arm.clone()));
+        b.shield_moved.push(u);
+        b.log(format!("  [Movement] {} raises its {} shield (p.195).", name, arm));
+    }
+}
+
+/// Start of an attack phase: raise a shield? Sets mech.shield_raised for this phase and returns it.
+pub fn declare_raise(b: &mut Battle, u: UnitId, phase: &str, ask: &mut dyn FnMut(&mut Battle, UnitId, &[String]) -> Option<Option<String>>) -> Option<String> {
+    // a shield raised in the Movement Phase stays up through the ranged phase; a unit that declared a charge or a death from above
+    // has no new say in either phase (a charge counts the shield only if it was raised in Movement; Daniel, 2026-12-12)
+    let moved = b.shield_moved.contains(&u);
+    let committed = b.units[u].charging.is_some() || b.units[u].dfa.is_some();
+    if (moved && phase == "Ranged") || committed {
+        if !moved {
+            b.units[u].shield_raised = Some(Value::Null);
+        }
+        return raised_arm(&b.units[u]);
+    }
+    b.units[u].shield_raised = Some(Value::Null);
+    let shields = raisable(b, u);
     if !shields.is_empty() && !b.units[u].prone {
         let name = b.units[u].side_name.clone().unwrap_or_default();
         // a person's unit: the page answers (mode "auto" raises, "choose" asks); None = no opinion, the stub decides (bots)
