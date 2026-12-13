@@ -99,7 +99,8 @@ function folderOf(e) {
 const FOLDERS = ["Energy", "Ballistic", "Missile", "Physical", "Other", "Ammo"];
 // does this ammo belong to a weapon on the unit: the ammo's name (without IS / CL and "Ammo") is the weapon's, or starts it
 // (and the next letter is not a digit, so AC/2 ammo is not AC/20's)
-const ammoBase = (a) => normName(a).replace(/^(is|cl|clan)/, "").replace(/ammo/g, "").replace(/[^a-z0-9]/g, "");
+// 'Mech mortar ammo is named by its round ("SC Mortar-8", "AB Mortar-8"), the weapon "Mech Mortar-8" / "Mek Mortar 8" / "ISMekMortar8": one base for all
+const ammoBase = (a) => normName(a).replace(/^(is|cl|clan)/, "").replace(/ammo/g, "").replace(/[^a-z0-9]/g, "").replace(/^(sc|ab|ap|fl|sg|sm|armorpiercing|mek)(?=mortar)/, "mech");
 function ammoFits(ammo, present) {
   const b = ammoBase(ammo.k); if (!b) return false;
   return present.some((w) => (w.al || []).some((a) => { const x = ammoBase(a); return x === b || (x.startsWith(b) && !/\d/.test(x[b.length] || "")); }));

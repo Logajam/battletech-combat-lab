@@ -97,7 +97,7 @@ pub fn announce_at(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i6
 /// The distant shots landing in this Ranged Attack Phase: those announced on an earlier turn.
 pub fn resolve_pending(b: &mut Battle, turn: i64) {
     // a homing round is not rolled here: it arrives when its firer's own fire slot is done (`resolve_homing`; Daniel, 2026-12-06)
-    let (due, keep): (Vec<PendingStrike>, Vec<PendingStrike>) = std::mem::take(&mut b.pending_artillery).into_iter().partition(|s| s.fired_turn < turn && s.munition != "homing");
+    let (due, keep): (Vec<PendingStrike>, Vec<PendingStrike>) = std::mem::take(&mut b.pending_artillery).into_iter().partition(|s| s.fired_turn < turn && !crate::weapon_profiles::is_homing_round(&s.munition));
     b.pending_artillery = keep;
     for s in due {
         let wname = b.units[s.attacker].items[s.weapon].name.clone();
@@ -143,7 +143,7 @@ pub fn resolve_pending(b: &mut Battle, turn: i64) {
 /// `attacker` None: every one still waiting (the end of the phase's sweep for a firer that had no slot).
 pub fn resolve_homing(b: &mut Battle, turn: i64, attacker: Option<UnitId>, pick: HomingPick) {
     let (due, keep): (Vec<PendingStrike>, Vec<PendingStrike>) =
-        std::mem::take(&mut b.pending_artillery).into_iter().partition(|s| s.fired_turn < turn && s.munition == "homing" && attacker.is_none_or(|a| a == s.attacker));
+        std::mem::take(&mut b.pending_artillery).into_iter().partition(|s| s.fired_turn < turn && crate::weapon_profiles::is_homing_round(&s.munition) && attacker.is_none_or(|a| a == s.attacker));
     b.pending_artillery = keep;
     let of = due.len();
     for (n, s) in due.into_iter().enumerate() {

@@ -68,6 +68,25 @@ pub fn weapon_entry_for_ammo(b: &Battle, bin_name: &str) -> Option<Value> {
     if cat_is(&entry, "weapon") { Some(entry) } else { None }
 }
 
+/// The munition a mortar bin's two-letter code names (TO:AUE pp.185-187). Only the shaped-charge round (the default) and airburst are built; the
+/// other four keep their own names so a unit that carries them is told apart from one that carries shaped charge (they fire as shaped charge, loudly:
+/// `stubs::stub_mortar_round`).
+pub fn mortar_munition(code: &str) -> &'static str {
+    match code {
+        "AB" => "airburst",
+        "AP" => "mortar_ap",
+        "FL" => "flare",
+        "SG" => "mortar_semiguided",
+        "SM" => "mortar_smoke",
+        _ => "standard",
+    }
+}
+
+/// A mortar round TO describes but the engine does not build yet (anti-personnel, flare, semi-guided, smoke).
+pub fn mortar_round_unbuilt(munition: &str) -> bool {
+    matches!(munition, "mortar_ap" | "flare" | "mortar_semiguided" | "mortar_smoke")
+}
+
 fn improved_row(kind: &str, n: &str) -> String {
     match kind {
         "GAUSS" => "Improved Gauss Rifle".to_string(),
@@ -85,11 +104,12 @@ pub fn parse_bin(b: &Battle, bin_name: &str) -> Option<(Value, String, String)> 
     let mut name = bin_name.to_string();
     let mut munition = "standard".to_string();
     let mut kind = String::new();
-    let suffixes: [(&Regex, &str); 5] = [
+    let suffixes: [(&Regex, &str); 6] = [
         (re!(r"(?i)\s*Artemis V-capable"), "artemis5"),
         (re!(r"(?i)\s*Artemis-capable"), "artemis4"),
         (re!(r"(?i)\s*Narc-capable"), "narc"),
         (re!(r"(?i)\s*Homing(?=\s*Ammo|\s*$)"), "homing"),
+        (re!(r"(?i)\s*Copperhead"), "copperhead"),
         (re!(r"(?i)\s*\(?Inferno\)?"), "inferno"),
     ];
     for (pattern, guidance) in suffixes {
@@ -118,9 +138,12 @@ pub fn parse_bin(b: &Battle, bin_name: &str) -> Option<(Value, String, String)> 
         };
         return entry_of(b, weapon).map(|e| (e, m.to_string(), String::new()));
     }
-    if let Some(c) = re!(r"(AMMO)?(SC|ARMORPIERCING)?MORTAR(AMMO)?(\d)").captures(&u).unwrap() {
-        c.get(2)?;
+    if let Some(c) = re!(r"(AMMO)?(SC|AB|AP|FL|SG|SM|ARMORPIERCING)?MORTAR(AMMO)?(\d)").captures(&u).unwrap() {
+        // a mortar bin names its round by a two-letter code (MegaMek / TO:AUE pp.185-187): SC shaped charge (armor-piercing, the round a mortar
+        // fires when none is named, p.185), AB airburst, AP anti-personnel, FL flare, SG semi-guided, SM smoke
+        let code = c.get(2)?.as_str();
         let tech = if u.starts_with("CL") || u.starts_with("CLAN") { "Clan" } else { "IS" };
+        let munition = mortar_munition(code).to_string();
         return entry_of(b, &format!("{} Mech Mortar-{}", tech, &c[4])).map(|e| (e, munition, String::new()));
     }
     if let Some(c) = re!(r"^(?:CL|CLAN)IMP(?:ROVED)?(?:AMMO)?(GAUSS|AC|SRM|LRM)(\d*)(?:AMMO)?$").captures(&norm_name(&name)).unwrap() {
@@ -484,8 +507,25 @@ pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
     }
     let Some(feeds) = e.feeds.as_deref() else { return Vec::new() };
     let base = e.munition.as_deref().unwrap_or("standard");
-    if !matches!(base, "standard" | "narc" | "inferno" | "homing" | "ap" | "precision" | "caseless" | "semiguided" | "ax" | "flak" | "smoke" | "inferno_iv" | "thunder" | "explosive" | "ecm" | "haywire" | "nemesis" | "tandem" | "swarm" | "swarm_i" | "magnetic_pulse" | "incendiary" | "mine_clearance" | "bola") || e.kind.as_deref().is_some_and(|k| !k.is_empty()) {
+    // MULTI-MISSILE LAUNCHERS (Core p.190-193, TO:AUE pp.180-184): an MML bin is an LRM bin or an SRM bin (its kind), and takes the rounds of
+    // that launcher (Daniel, 2026-12-13: "MML rounds are the same as SRM and LRM rounds. Just need to connect the right wiring")
+    if re!(r"^ISMML\d$").is_match(feeds).unwrap() && matches!(base, "standard" | "narc") {
+        return match e.kind.as_deref() {
+            Some("lrm") => vec!["standard", "narc", "semiguided", "heat_seeking", "arad", "ftl", "magnetic_pulse", "incendiary", "mine_clearance", "swarm", "swarm_i"],
+            Some("srm") => vec!["standard", "narc", "inferno", "ax", "heat_seeking", "arad", "magnetic_pulse", "mine_clearance", "tandem"],
+            _ => Vec::new(),
+        };
+    }
+    if !matches!(base, "standard" | "narc" | "inferno" | "homing" | "ap" | "precision" | "caseless" | "semiguided" | "ax" | "flak" | "smoke" | "inferno_iv" | "thunder" | "explosive" | "ecm" | "haywire" | "nemesis" | "tandem" | "swarm" | "swarm_i" | "magnetic_pulse" | "incendiary" | "mine_clearance" | "bola" | "airburst" | "copperhead") || e.kind.as_deref().is_some_and(|k| !k.is_empty()) {
         return Vec::new();
+    }
+    // 'MECH MORTARS (TO:AUE pp.185-187): shaped charge (armor-piercing, the default) or airburst. The other four rounds are not built.
+    if re!(r"^(IS|Clan) Mech Mortar-\d$").is_match(feeds).unwrap() {
+        return vec!["standard", "airburst"];
+    }
+    // COPPERHEAD (TO:AUE p.167): a Sniper or Thumper artillery piece (not its cannon) may load shells that home on a TAG-designated target
+    if re!(r"^IS(Sniper|Thumper)$").is_match(feeds).unwrap() {
+        return vec!["standard", "copperhead"];
     }
     if narc_pod_damage(feeds).is_some() {
         // NARC / INARC PODS (Core pp.193-194): a Narc beacon carries homing or explosive pods; an iNarc also ECM, haywire and Nemesis pods

@@ -104,7 +104,7 @@ pub fn effect_word(b: &mut Battle, attacker: UnitId, w: ItemId, round: &HexRound
     if wp::is_arrow(b, attacker, w) || wp::is_art_cannon(b, attacker, w) {
         return match round.munition.as_str() {
             "smoke" => "smoke",
-            "homing" => "homing",
+            "homing" | "copperhead" => "homing",
             "inferno_iv" => "inferno",
             "thunder" => "minefield",
             _ => "area effect",
@@ -116,6 +116,9 @@ pub fn effect_word(b: &mut Battle, attacker: UnitId, w: ItemId, round: &HexRound
     // an iNarc Nemesis pod that hits the hex lies there and draws enemy fire (Daniel, 2026-12-12, a forum ruling: electronics.rs `HexPod`)
     if round.munition == "nemesis" && crate::electronics::is_narc(b, attacker, w) {
         return "nemesis pod";
+    }
+    if round.munition == "airburst" {
+        return "area effect";
     }
     if round.plan.thunder_missile() {
         return if round.munition == "mine_clearance" { "clears mines" } else { "minefield" };
@@ -140,7 +143,7 @@ pub fn rounds(b: &mut Battle, attacker: UnitId, w: ItemId) -> Vec<HexRound> {
     for (m, kind) in fire_modes::bin_kinds(&b.units[attacker], w) {
         let plan = if arrow {
             // homing is a round for a hex like the others (p.190): its payload finds the TAG-designated target when it arrives (artillery.rs `homing_payload`)
-            if !kind.is_empty() || !matches!(m.as_str(), "standard" | "smoke" | "inferno_iv" | "thunder" | "homing") {
+            if !kind.is_empty() || !matches!(m.as_str(), "standard" | "smoke" | "inferno_iv" | "thunder" | "homing" | "copperhead") {
                 continue;
             }
             if m == "standard" { ShotPlan::with_kind("artillery") } else { ShotPlan { guidance: crate::electronics::control_for(b, attacker, w, attacker, &m), ..ShotPlan::with_kind("artillery") } }
@@ -167,7 +170,7 @@ pub fn blind_homing_weapons(b: &mut Battle, attacker: UnitId) -> Vec<ItemId> {
         return Vec::new();
     }
     let all = crate::damage_resolution::get_weapons(&b.units[attacker]);
-    all.into_iter().filter(|&w| wp::is_arrow(b, attacker, w) && rounds(b, attacker, w).iter().any(|r| r.munition == "homing")).collect()
+    all.into_iter().filter(|&w| wp::is_arrow(b, attacker, w) && rounds(b, attacker, w).iter().any(|r| wp::is_homing_round(&r.munition))).collect()
 }
 
 /// The round a person has picked for `w`: the ammunition bin they picked first (the round comes out of that bin), else the weapon grid's mode
@@ -409,7 +412,7 @@ pub fn weapon_tn(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound) -> R
             return Err(format!("an artillery shot at a hex here is {}-{} hexes", lo, hi));
         }
         // a homing round rolls only when it arrives, on a flat 4+ (p.190): that is its number
-        if round.munition == "homing" {
+        if wp::is_homing_round(&round.munition) {
             return Ok(wp::HOMING_TN);
         }
         // a hex nobody sees and no friend spots: only a homing round may go there (HOMING_BLIND_FIRE)
@@ -422,7 +425,8 @@ pub fn weapon_tn(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound) -> R
     let bracket = fire_modes::bracket(b, a, w, plan, ctx.distance);
     let mut tn = ctx.pre_tn + rm + ctx.adjust.adjust(b, w, bracket, Some(plan)) + plan.tn();
     // a hex is an immobile target (-4, p.64): already in a thunder missile's plan (p.193); never for area-effect weapons (artillery cannons)
-    if !plan.thunder_missile() && plan.kind != "saturation" && !wp::is_art_cannon(b, a, w) {
+    // airburst mortars never take it either (TO:AUE p.185: "regardless of whether the target is a hex")
+    if !plan.thunder_missile() && plan.kind != "saturation" && !wp::is_art_cannon(b, a, w) && round.munition != "airburst" {
         tn += ar::IMMOBILE_TMM;
     }
     // mortars (TO:AUE p.136), as `attack_resolution` does for a unit
@@ -449,7 +453,7 @@ fn item_parts(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound, tn: i64
     let round = &effective_round(b, ctx, w, round);
     let plan = &round.plan;
     let mut p = ctx.parts.clone();
-    if round.munition == "homing" && wp::is_arrow(b, a, w) {
+    if wp::is_homing_round(&round.munition) && wp::is_arrow(b, a, w) {
         return vec![("homing missile: flat number".to_string(), tn)];
     }
     if !wp::is_arrow(b, a, w) {
@@ -461,7 +465,7 @@ fn item_parts(b: &mut Battle, ctx: &HexCtx, w: ItemId, round: &HexRound, tn: i64
         let mut own: Vec<(String, i64)> = Vec::new();
         ctx.adjust.parts(b, w, bracket, Some(plan), &mut |l, v| own.push((l.to_string(), v)));
         p.extend(own);
-        if !plan.thunder_missile() && plan.kind != "saturation" && !wp::is_art_cannon(b, a, w) {
+        if !plan.thunder_missile() && plan.kind != "saturation" && !wp::is_art_cannon(b, a, w) && round.munition != "airburst" {
             tp::put(&mut p, "a hex is an immobile target", ar::IMMOBILE_TMM);
         }
         // mortars (TO:AUE p.136), as `weapon_tn` does
@@ -660,10 +664,10 @@ pub fn fire_with(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut 
     report.weapon_heat += weapon_heat + surcharge;
     crate::split_fire::record_aim(b, attacker, Aim::Hex(label.clone()), &weapons, weapon_heat + surcharge);
     // the close homing rounds of this plan arrive now: a person assigns them one by one (Daniel, 2026-12-06)
-    let homing_of = shots.iter().filter(|(_, r, _)| r.munition == "homing" && r.plan.kind != "distant").count();
+    let homing_of = shots.iter().filter(|(_, r, _)| wp::is_homing_round(&r.munition) && r.plan.kind != "distant").count();
     let mut homing_n = 0;
     for (w, r, tn) in shots {
-        if r.munition == "homing" && r.plan.kind != "distant" {
+        if wp::is_homing_round(&r.munition) && r.plan.kind != "distant" {
             homing_n += 1;
         }
         shot(b, ctx, w, &r, tn, (homing_n, homing_of), &mut *pick);
@@ -686,7 +690,7 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         crate::artillery::announce_at(b, attacker, w, ctx.t_hex, tn, dmg, splash, &r.munition);
         return;
     }
-    if r.munition == "homing" {
+    if wp::is_homing_round(&r.munition) {
         // a close homing round arrives at once; no roll to hit the hex and no scatter: the payload looks for the TAG-designated target (p.190)
         b.log(format!("    {}{} at hex {}{}: the round arrives (p.190).", wname, round, label, if note.is_empty() { String::new() } else { format!(" [{}]", note) }));
         crate::artillery::homing_payload(b, attacker, w, ctx.t_hex, ctx.a_hex, homing.0, homing.1, pick);
@@ -763,6 +767,10 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
     }
     if r.plan.thunder_missile() {
         crate::hex_munitions::land(b, attacker, w, &r.munition, at);
+        return;
+    }
+    if r.munition == "airburst" {
+        crate::hex_munitions::airburst(b, attacker, w, at);
         return;
     }
     // A MISSILE VOLLEY OF 15+ DAMAGE at a hex with minefields in it clears them (p.156): declared at the hex, on a hit, no Cluster Hits Table roll
