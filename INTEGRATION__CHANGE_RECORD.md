@@ -1,3 +1,11 @@
+### 2026-12-12 (CR-SOON2) - Soon plan, Batch 2 (part): targeting-computer aimed shots, vibroblade and retractable blade modes, spikes on charges, shield question (REVIEW PENDING (higher-level model))
+
+- **Aimed shot with a targeting computer (item 1, Daniel's call B):** `attack_resolution.rs` `person_aim` / `aimed_tn_adjust` / `Adjuster.aim_mobile`: a unit with a targeting computer may aim at a MOVING target (not the Head, not pulse weapons, +3 for a mobile target, the TC's -1 dropped); `decl_req_json` says `aimable` / `aim_tc`; the Weapons tab has a "Targeting computer" row that toggles aim for every weapon that can aim (`play_controls.js` `tcaim`; the Head button is hidden). Test `tc_aim.rs`.
+- **Equipment modes (item 2, calls D and part of E):** `player_choices.rs` `vibro`, `blade_extend`; `stubs.rs`: a person's charge always uses spikes; `physical_gear.rs` `blade_punch` honours "keep retracted"; Weapons tab rows for Vibroblade and Retractable blade. Test `equipment_modes.rs`.
+- **Shield question (item 2, call C):** new person decision `raise_shield` (`BotSet` / `RangedBot` / `PhysicalBot`, `HumanBots`, `PlayCtl`, kind `shield` on the page); `physical_gear::declare_raise` asks first and falls back to the `STUB_RAISE_SHIELD` stub (bots unchanged). `UnitChoices.shield_mode`: "choose" (default, pop-up each attack phase) or "auto" (raises the first arm); a Shield row in the Weapons tab.
+- **Not built yet (carried to the next batch):** the rule that a shield counts on a charge only if raised in the Movement phase; lances on charges (not yet checked); item 3 charge call-off choice (the engine already calls a 13+ charge off and the unit attacks another way, `charge.rs`; the page does not grey it or let the person call it off sooner); item 4 hex-attack arrows, numbers and math (needs the declared record extended); item 5 semi-guided indirect fire and the partial-cover leg rule.
+- Checks: `--full` at merge (see the PR).
+
 ### 2026-12-12 (CR-SOON1) - Soon plan, Batch 1: ammo bin, mortar at a hex, weapon box names, placard boxes, TMM colour, Debug info, install icon (REVIEW PENDING (higher-level model))
 
 - Daniel answered calls A-G and said to work through the lists (`INTEGRATION__SOON_PLAN_2026-12-12.md` Part 5).

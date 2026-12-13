@@ -8,7 +8,7 @@
 const UI = { wing: { L: 0, R: 0 }, insp: { open: 0, tab: "Context", hex: null, uid: null, why: "" }, menu: false, last: null, wl: pref("wl", "ring"), ins: { l: 0, r: 0, t: 0, b: 0 }, wide: false,
   cyc: null, twist: null, flip: false, pickHex: null, atkSel: null, lim: {}, aimOpen: false, focusW: null, done: new Set(), aord: [], mine: [] };
 // which phase the question belongs to: "move" (deployment and movement), "fire" (spotting, TAG, weapons), "phys" (physical attacks), "end"
-const phaseKey = () => { const k = S.req && S.req.kind; return ["target", "declaration", "spot", "tag", "device", "homing"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move"; };
+const phaseKey = () => { const k = S.req && S.req.kind; if (k === "shield") return S.req.phase === "Physical" ? "phys" : "fire"; return ["target", "declaration", "spot", "tag", "device", "homing"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" ? "end" : "move"; };
 const PHASE_LABEL = { move: "Movement", fire: "Weapon Attack", phys: "Physical Attack", end: "End Phase" };
 const activeUnit = () => unit(S.req && S.req.unit != null ? S.req.unit : S.sel);
 // the to-hit number the engine gives for a unit as a target of the active unit right now (the weapon attack's base, or the physical attack's)
@@ -119,7 +119,7 @@ function commitState() {
   if (k === "end") return { lab: "Continue", sub: "hold to commit", col: "#8795a5" };
   if (r.kind === "device") { const s = devSummary(); return s ? { lab: "Use", sub: s, col: "#e0503c" } : { lab: "Skip devices", sub: "hold to commit", col: "#8795a5" }; }
   if (r.kind === "tag") { const c = tagCand(), tn = tagTn(c), f = tagFree(); if (f) return { lab: "TAG!", sub: `hex ${f.hex} · ${f.tn}+${tagStanceText()}`, col: "#e0503c" }; return c && tn != null ? { lab: "TAG!", sub: `${c.name} · ${S.tag.aim === "hex" ? "hex" : "'Mech"} ${tn}+${tagStanceText()}`, col: "#e0503c" } : { lab: "Skip TAG", sub: "hold to commit", col: "#8795a5" }; }
-  if (["boost", "jump_boost", "spot", "homing"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
+  if (["boost", "jump_boost", "spot", "homing", "shield"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
   if (k === "fire") {
     if (!S.decl && !S.fire) return { lab: "Hold fire", sub: "hold to commit", col: "#8795a5" };
     const n = S.fire ? S.fire.assign.size : S.decl.sel.size, t = S.fire ? fireTotals().per.size : 1, hp = fireHeatParts();
@@ -374,7 +374,7 @@ function placeOverlay() {
 function ctxHtml() {
   const b = [];
   if (S.fire && S.decl && S.fire.tcur != null) { const t = unit(S.fire.tcur);
-    if (t && aimable(t)) { if (!UI.aimOpen) b.push(`<button data-act="ctx" data-do="aimed">Aimed shot</button>`); else for (const l of AIM_LOCS) if (t.locs && t.locs[l] && !t.locs[l][3]) b.push(`<button data-act="ctx" data-do="aimloc" data-loc="${esc(l)}" class="${S.aim && S.aim.loc === l ? "on" : ""}">${LOCAB[l]}</button>`); } }
+    if (t && aimable(t)) { if (!UI.aimOpen) b.push(`<button data-act="ctx" data-do="aimed">Aimed shot</button>`); else for (const l of AIM_LOCS) if (t.locs && t.locs[l] && !t.locs[l][3] && !(l === "Head" && aimTc(t))) b.push(`<button data-act="ctx" data-do="aimloc" data-loc="${esc(l)}" class="${S.aim && S.aim.loc === l ? "on" : ""}">${LOCAB[l]}</button>`); } }
   if (moving() && !standing() && UI.last && UI.last.kind === "unit" && S.mv && S.mv.attacks) { const id = UI.last.id, list = S.mv.attacks.filter((a) => a.target === id);
     if (list.some((a) => a.kind === "charge")) b.push(`<button data-act="ctx" data-do="charge" data-u="${id}" class="${S.attackSel && S.attackSel.kind === "charge" ? "on" : ""}">Charge</button>`);
     if (list.some((a) => a.kind === "dfa")) b.push(`<button data-act="ctx" data-do="dfa" data-u="${id}" class="${S.attackSel && S.attackSel.kind === "dfa" ? "on" : ""}">Death from above</button>`); }
@@ -382,6 +382,10 @@ function ctxHtml() {
 }
 const AIM_LOCS = ["Head", "Center Torso", "Left Torso", "Right Torso", "Left Arm", "Right Arm", "Left Leg", "Right Leg"];
 // an aimed shot needs an immobile target (Core p.70): shut down or its MechWarrior out; the engine says so in the preview (aimable)
+// a targeting computer's aimed shot at a MOBILE target (Core p.200): no head shots (the engine says so in the preview, aim_tc)
+const aimTc = (t) => { const e = S.fire && S.fire.pvt.get(t.id); return !!(e && e.req && e.req.aim_tc); };
+// the unit carries a targeting computer: the Weapons tab's one switch (Daniel, 2026-12-12) turns every weapon it can serve to aim at once
+const hasTc = (u) => Object.values(S.critNames[u.id] || {}).some((l) => l.some((n) => /targeting ?computer/i.test(n)));
 const aimable = (t) => { const e = S.fire && S.fire.pvt.get(t.id); return !!(e && e.req && e.req.aimable); };
 
 // ---- the attack boxes: weapons in the Weapon Attack Phase, physical attacks in the Physical Attack Phase
@@ -797,7 +801,10 @@ function tabWeapons(u) {
     return `<div class="w${w.id === f ? " foc" : ""}${live ? "" : " stale"}${gone ? " gone" : dry ? " dry" : ""}"><div class="l1"><b>${esc(tabName(w.name))}${w.rear ? " (rear)" : ""}${flag}</b><span>${esc(locOf(w))}</span></div>
       ${gone ? "" : (ctl.length ? `<div class="l3">${ctl.join("")}</div>` : "") + modeHtml + yld}</div>`;
   }).join("");
-  return `<div class="p38w ctl"><div class="hd"><span>Weapon</span><span>Loc</span></div>${rows}</div>
+  // THE TARGETING COMPUTER ROW (Daniel, 2026-12-12): "Turning the Targeting computer on, just toggles all weapons that can aim to their aim mode ... Aim mode
+  // automatically toggles off at the end of the turn" (a new question clears S.aim); weapons that cannot aim fire as they do. The place is the target's (Aimed shot).
+  const tcRow = live && S.fire && hasTc(u) ? `<div class="l3"><button class="sm ${S.aim ? "on" : ""}" data-act="ctx" data-do="tcaim">Targeting computer: aim${S.aim ? " at " + esc(LOCAB[S.aim.loc] || S.aim.loc) : ""}</button></div>` : "";
+  return `<div class="p38w ctl">${tcRow}<div class="hd"><span>Weapon</span><span>Loc</span></div>${rows}</div>
     ${live ? `<div class="acts"><button data-act="strike">${STRIKE_LABEL[src.strike % 3]}</button></div>` : src ? `<p class="msg hlp">Set these when this unit fires.</p>` : ""}`;
 }
 // THE "ACTIVATED" GEAR of Core p.180 (Daniel, 2026-12-09): "If the mech has equipment that is activated it shows up at the bottom of the weapons tab so
@@ -825,6 +832,10 @@ function tabActivated(u) {
     return `<div class="p38eq"><span>${esc(tabName(g.name))}${g.weapon && g.loc ? ` &middot; ${esc(locOf(g))}` : ""}</span><button class="sm ${now ? "on" : ""}" data-act="sw-act" data-u="${u.id}" data-k="${g.kind}" data-v="${now ? 0 : 1}">${now ? "On" : "Off"}</button><span class="why">${wait ? "pending" : ""}</span></div>`; });
   // Blue Shield (p.207) and each anti-missile system (p.206) have their own switches in the engine; they sit in this list too
   if (e && e.blue_shield && e.blue_shield.has) real.push(`<div class="p38eq"><span>Blue Shield</span><button class="sm ${e.blue_shield.on ? "on" : ""}" data-act="sw-blue" data-u="${u.id}" data-v="${e.blue_shield.on ? 0 : 1}">${e.blue_shield.on ? "On" : "Off"}</button><span class="why"></span></div>`);
+  // EQUIPMENT MODES (Daniel, 2026-12-12): standing choices for the gear a physical attack uses. Spikes and lances need none (a charge always uses them).
+  if (e && e.modes && e.modes.vibro && e.modes.vibro.has) real.push(`<div class="p38eq"><span>Vibroblade</span><button class="sm ${e.modes.vibro.on ? "on" : ""}" data-act="sw-vibro" data-u="${u.id}" data-v="${e.modes.vibro.on ? 0 : 1}">${e.modes.vibro.on ? "Active" : "Off"}</button><span class="why">${e.modes.vibro.on ? "full damage, heat per attack" : "reduced damage, no heat"}</span></div>`);
+  if (e && e.modes && e.modes.blade && e.modes.blade.has) real.push(`<div class="p38eq"><span>Retractable blade</span><button class="sm ${e.modes.blade.extend ? "on" : ""}" data-act="sw-blade" data-u="${u.id}" data-v="${e.modes.blade.extend ? 0 : 1}">${e.modes.blade.extend ? "Extend on a hit" : "Keep retracted"}</button><span class="why"></span></div>`);
+  if (e && e.modes && e.modes.shield && e.modes.shield.has) real.push(`<div class="p38eq"><span>Shield</span><button class="sm ${e.modes.shield.mode === "auto" ? "on" : ""}" data-act="sw-shield" data-u="${u.id}" data-v="${e.modes.shield.mode === "auto" ? "choose" : "auto"}">${e.modes.shield.mode === "auto" ? "Automatic" : "Choose"}</button><span class="why">${e.modes.shield.mode === "auto" ? "raised every attack phase" : "asked each attack phase"}</span></div>`);
   for (const a of (e && e.ams) || []) real.push(`<div class="p38eq"><span>${esc(a.name)}</span><button class="sm ${a.off ? "" : "on"}" data-act="sw-ams" data-u="${u.id}" data-id="${a.id}">${a.off ? "Off" : "On"}</button><span class="why"></span></div>`);
   const rows = real.join("");
   return tabNova(u, e, first) + (rows ? `<div class="p38eqs">${rows}</div>` : "");

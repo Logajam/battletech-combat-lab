@@ -14,6 +14,8 @@ use crate::fasthash::{HashMap, HashSet};
 
 #[derive(Clone, Debug, Default)]
 pub struct UnitChoices {
+    /// the shield rule (p.195): "auto" raises it every attack phase, anything else asks (Daniel, 2026-12-12: default "choose")
+    pub shield_mode: Option<String>,
     /// weapon -> the label of the shot option (munition / guidance / kind) to fire, as `ShotPlan::label` says it
     pub munition: HashMap<ItemId, String>,
     /// weapon -> shots of an Ultra / Rotary AC
@@ -45,6 +47,10 @@ pub struct UnitChoices {
     /// how many heat sinks to leave switched off, when the person set it
     pub sinks_off: Option<i64>,
     pub blue_shield: Option<bool>,
+    /// EQUIPMENT MODES (Daniel, 2026-12-12, soon plan Batch 2 item 2): the person's vibroblades on (true) or off (false), and whether a retractable
+    /// blade is extended in a punch that hits (true, the book's choice made once for the unit) or kept retracted. None = the stub's rule / always extend.
+    pub vibro: Option<bool>,
+    pub blade_extend: Option<bool>,
     /// ACTIVATED GEAR (Core p.180; P38c, Daniel 2026-12-09): the state the person WANTS for each switchable system, by kind
     /// (`equipment_systems::ACTIVATED`). Before the unit's first move it applies at once (the game starts that way); afterwards it
     /// applies in the End Phase, when the rules let a system change.

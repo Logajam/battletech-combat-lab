@@ -44,6 +44,10 @@ pub fn stub_escalating_use(b: &mut Battle, mech_name: &str, label: &str, cycle_o
 
 /// Declare torso spikes for a charge? Knob: STUB_CHARGE_SPIKES.
 pub fn stub_charge_spikes(b: &mut Battle, mech_name: &str, clusters: i64) -> bool {
+    // a person's spikes (and lances) always count in a charge (Daniel, 2026-12-12: "Spikes and Lances are applied to Charges automatically")
+    if b.player.is_player(mech_name) {
+        return true;
+    }
     let used = b.cfg.b("STUB_CHARGE_SPIKES");
     b.warn_stub("charge_spikes", &format!("{}'s {} torso spike cluster(s): {} in the charge", mech_name, clusters, if used { "used" } else { "not used" }));
     used
@@ -51,6 +55,9 @@ pub fn stub_charge_spikes(b: &mut Battle, mech_name: &str, clusters: i64) -> boo
 
 /// Activate a vibroblade for this attack? Knob: STUB_VIBROBLADE.
 pub fn stub_vibroblade(b: &mut Battle, mech_name: &str, blade: &str, warn: bool) -> bool {
+    if let Some(on) = b.player.unit(mech_name).and_then(|c| c.vibro) {
+        return on;
+    }
     let on = b.cfg.s("STUB_VIBROBLADE") == "on";
     if warn {
         b.warn_stub("vibroblade", &format!("{}'s {}: {}", mech_name, blade, if on { "activated" } else { "not activated" }));

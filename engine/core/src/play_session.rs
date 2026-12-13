@@ -728,6 +728,10 @@ fn equipment_json(b: &Battle, u: UnitId) -> Value {
                      json!({"id": o, "name": nm, "net": want})
                  }).collect::<Vec<_>>()},
         "blue_shield": {"has": equip::has_system(m, "blue_shield"), "on": ch.and_then(|c| c.blue_shield).unwrap_or(false)},
+        // EQUIPMENT MODES (Daniel, 2026-12-12): standing choices for gear used in a physical attack (spikes and lances need none: a charge always uses them)
+        "modes": {"vibro": {"has": crate::physical_gear::has_vibroblade(m), "on": ch.and_then(|c| c.vibro).unwrap_or(false)},
+                  "shield": {"has": !crate::mech_state::mech_shields(m).is_empty(), "mode": ch.and_then(|c| c.shield_mode.clone()).unwrap_or_else(|| "choose".to_string())},
+                  "blade": {"has": crate::physical_gear::has_retractable_blade(m), "extend": ch.and_then(|c| c.blade_extend).unwrap_or(true)}},
         // voluntary shutdown (p.105): shut down now (by choice), the request for this End Phase ("off" / "on" / null)
         "power": {"shutdown": m.shutdown, "by_choice": ch.is_some_and(|c| c.held_off), "request": match ch.and_then(|c| c.power_request) { Some(true) => json!("off"), Some(false) => json!("on"), None => Value::Null }},
         // ejection is not built (a known shortfall); the switch is kept so the screen has a place for it
@@ -753,6 +757,12 @@ fn apply_switches(b: &mut Battle, u: UnitId, sw: &Value) {
     }
     if let Some(v) = sw.get("boost").and_then(|v| v.as_bool()) {
         b.player.unit_mut(&n).escalating.insert(BOOST_LABEL.to_string(), v);
+    }
+    if let Some(v) = sw.get("vibro").and_then(|v| v.as_bool()) {
+        b.player.unit_mut(&n).vibro = Some(v);
+    }
+    if let Some(v) = sw.get("blade_extend").and_then(|v| v.as_bool()) {
+        b.player.unit_mut(&n).blade_extend = Some(v);
     }
     if sw.get("sinks_off").is_some() {
         b.player.unit_mut(&n).sinks_off = sw["sinks_off"].as_i64();
@@ -789,6 +799,9 @@ fn apply_switches(b: &mut Battle, u: UnitId, sw: &Value) {
                 equip::apply_wanted_activated(b, x, "before the game");
             }
         }
+    }
+    if let Some(v) = sw.get("shield_mode").and_then(|v| v.as_str()) {
+        b.player.unit_mut(&n).shield_mode = Some(if v == "auto" { "auto" } else { "choose" }.to_string());
     }
     if let Some(v) = sw.get("blue_shield").and_then(|v| v.as_bool()) {
         b.player.unit_mut(&n).blue_shield = Some(v);
@@ -1335,7 +1348,7 @@ fn decl_req_json(b: &Battle, ctx: &DeclCtx, rows: Vec<Value>, attacker: UnitId, 
            "dissipation": ctx.dissipation, "max_heat": u.max_heat, "indirect": ctx.indirect, "secondary": ctx.secondary,
            "target_hex": b.units[target].hex, "actions": ctx.arc_choices.len(), "booby": crate::booby::box_json(b, attacker),
            // an aimed shot is open to a person at an immobile target (p.70; Section 14 I7), and the one in force
-           "aimable": ms::is_immobile(&b.units[target]) && !ctx.indirect, "aimed": ctx.aim})
+           "aimable": (ms::is_immobile(&b.units[target]) || crate::attack_resolution::has_targeting_computer(&b.units[attacker])) && !ctx.indirect, "aim_tc": !ms::is_immobile(&b.units[target]), "aimed": ctx.aim})
 }
 
 /// The target question's `preview` query (and the answer to a `set` there): everything the fire screen needs to plan a whole turn's fire
@@ -2147,6 +2160,17 @@ impl Controller for Screen {
         self.ask(b, req, |_, _| None, |_, a| match a["target"].as_u64().and_then(|t| ids.iter().position(|i| i.0 == t as usize && i.1.as_deref() == a["hex"].as_str())) {
             Some(k) => Ok(k),
             None => Err("pick one of the listed targets".to_string()),
+        })
+    }
+
+    /// The shield question (Core p.195; Daniel, 2026-12-12): raise a shield this attack phase, and which arm's. Asked in "choose" mode.
+    fn raise_shield(&mut self, b: &mut Battle, u: UnitId, arms: &[String], phase: &str) -> Option<String> {
+        let req = json!({"kind": "shield", "unit": u, "name": name(b, u), "phase": phase, "arms": arms});
+        let arms = arms.to_vec();
+        self.ask(b, req, |_, _| None, |_, a| match a["arm"].as_str() {
+            None => Ok(None),
+            Some(x) if arms.iter().any(|y| y == x) => Ok(Some(x.to_string())),
+            Some(_) => Err("pick one of the listed arms, or keep the shield lowered".to_string()),
         })
     }
 

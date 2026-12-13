@@ -607,6 +607,10 @@ use crate::movement_attacks as ma;
 
 /// What the Physical Attack Phase asks of a bot (stages 7-8; Stage 6 reads decisions.json).
 pub trait PhysicalBot {
+    /// A person's shield question (p.195): `Some(arm)` raises it, `Some(None)`... see `PlayCtl`. Default: no opinion (bots follow STUB_RAISE_SHIELD).
+    fn raise_shield(&mut self, _b: &mut Battle, _u: UnitId, _arms: &[String], _phase: &str) -> Option<Option<String>> {
+        None
+    }
     /// The one enemy a unit attacks (None: nobody to hit).
     fn target_of(&mut self, b: &mut Battle, attacker: UnitId) -> Option<UnitId>;
     /// bots.choose_physical: (base TN, picked options, arc action) or None.
@@ -746,7 +750,7 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
         b.units[m].weapons_fired_this_turn = Some(fired);
         crate::piloting_rolls::snapshot_pre_attack_phase(&mut b.units[m]);
         if !b.is_destroyed(m) {
-            gear::declare_raise(b, m, "Physical");
+            gear::declare_raise(b, m, "Physical", &mut |b, u, a| bot.raise_shield(b, u, a, "Physical"));
         }
     }
     b.pushed_this_phase.clear();

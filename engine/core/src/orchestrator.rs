@@ -47,6 +47,10 @@ pub trait BotSet {
     fn choose_spot_aim(&mut self, b: &mut Battle, u: UnitId) -> Option<(crate::split_fire::Aim, bool)> {
         self.choose_spot(b, u).map(|(t, f)| (crate::split_fire::Aim::Unit(t), f))
     }
+    /// A person's shield question; see `RangedBot::raise_shield`. Default: no opinion.
+    fn raise_shield(&mut self, _b: &mut Battle, _u: usize, _arms: &[String], _phase: &str) -> Option<Option<String>> {
+        None
+    }
     /// The target of a homing round when several are in reach; see `RangedBot::homing_target`. Default: the nearest.
     fn homing_target(&mut self, _b: &mut Battle, _attacker: UnitId, _weapon: usize, _cands: &[crate::artillery::HomingCand], _number: usize, _of: usize) -> usize {
         0
@@ -161,6 +165,9 @@ struct RangedAdapter<'a, 'm> {
 }
 
 impl RangedBot for RangedAdapter<'_, '_> {
+    fn raise_shield(&mut self, b: &mut Battle, u: UnitId, arms: &[String], phase: &str) -> Option<Option<String>> {
+        self.bots.raise_shield(b, u, arms, phase)
+    }
     fn reset_assigned(&mut self, b: &mut Battle) {
         self.bots.reset_assigned(b);
     }
@@ -225,6 +232,9 @@ struct PhysAdapter<'a, 'm> {
 }
 
 impl PhysicalBot for PhysAdapter<'_, '_> {
+    fn raise_shield(&mut self, b: &mut Battle, u: UnitId, arms: &[String], phase: &str) -> Option<Option<String>> {
+        self.bots.raise_shield(b, u, arms, phase)
+    }
     fn declare_first(&self, b: &Battle) -> Option<UnitId> {
         self.bots.declare_first(b, "phys")
     }

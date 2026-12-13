@@ -340,6 +340,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
             stealth: [("short", 0), ("medium", 0), ("long", 0)],
             aim: None,
             aim_adjust: 0,
+            aim_mobile: false,
             tc: ar::has_targeting_computer(&b.units[attacker]),
             locs: w_locs,
             underwater: None,

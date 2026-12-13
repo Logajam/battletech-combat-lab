@@ -165,6 +165,8 @@ function act(t, kind, info = {}) {
     case "jump-boost": send({ use: d.v === "1" }); return;
     case "spot": ask(""); spotToggle(d.t == null || d.t === "" ? null : isHexKey(d.t) ? d.t : +d.t); return;
     case "spot-ok": ask(""); return;
+    case "shield": ask(""); send(d.arm ? { arm: d.arm } : { arm: null }); return;
+    case "sw-shield": setSwitch({ shield_mode: d.v }, +d.u); return;               // SHIELD MODE (Daniel, 2026-12-12): "choose" (asks each phase) or "auto"
     case "homing": ask(""); send(d.h ? { target: +d.t, hex: d.h } : { target: +d.t }); return;
     case "tagwb": { if (!S.tag) return; if (S.tag.sel != null || S.tag.free) { S.tag.free = null; S.tag.sel = null; } else { const c = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99))[0]; if (c) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; } } chrome(); redraw(); return; }
     case "tagnext": { if (!S.tag) return; const o = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99)), i = o.findIndex((c) => c.id === S.tag.sel), c = o[(i + 1) % o.length]; if (c) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; toast(c.name); look([(unit(c.id) || {}).hex].filter(Boolean), 3); chrome(); redraw(); } return; }
@@ -194,6 +196,8 @@ function act(t, kind, info = {}) {
     case "nova-link": { const x = document.getElementById("novaA"), y = document.getElementById("novaB"); if (!x || !y || x.value === y.value) { toast("Pick two different units"); return; }
       novaSwitch({ nova_link: +y.value }, +x.value); return; }
     case "nova-reset": novaSwitch({ nova_reset: true }, +d.u); return;
+    case "sw-vibro": setSwitch({ vibro: d.v === "1" }, +d.u); return;               // EQUIPMENT MODES (Daniel, 2026-12-12): a vibroblade on / off
+    case "sw-blade": setSwitch({ blade_extend: d.v === "1" }, +d.u); return;         // a retractable blade extended on a hit / kept retracted
     case "sw-act": setSwitch({ activated: { [d.k]: d.v === "1" } }, +d.u); return;
     case "sw-power": setSwitch({ power: d.v || null }); return;
     case "sw-ams": { const u = unit(d.u != null ? +d.u : S.sel), off = (eq(u).ams || []).filter((x) => (x.id === +d.id ? !x.off : x.off)).map((x) => x.id); setSwitch({ ams_off: off }, u.id); return; }
@@ -293,6 +297,11 @@ function chipTap(id) {
 }
 function ctxAct(d) {
   if (d.do === "aimed") { UI.aimOpen = true; redraw(); return; }
+  if (d.do === "tcaim") {   // one switch for every weapon the computer serves: the aimed shot at the target in view, default the centre torso
+    const t = S.fire && unit(S.fire.tcur);
+    if (!t || !aimable(t)) { toast("The target in view cannot be aimed at (no weapon can bear, or it fires indirectly)."); return; }
+    S.aim = S.aim ? null : { loc: "Center Torso" }; setWeapons({}); return;
+  }
   if (d.do === "aimloc") { S.aim = S.aim && S.aim.loc === d.loc ? null : { loc: d.loc }; setWeapons({}); return; }
   if (d.do === "charge" || d.do === "dfa") {
     const id = +d.u, kind = d.do, list = S.mv.attacks.filter((a) => a.target === id && a.kind === kind);
