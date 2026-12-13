@@ -157,6 +157,12 @@ pub fn arrow_damage(b: &mut Battle, u: UnitId, w: ItemId) -> i64 {
     artillery_profile(artillery_kind(b, u, w).expect("an arrow weapon")).0
 }
 
+/// A round that homes on a TAG-designated target: Arrow IV homing (Core p.190) and Copperhead shells (TO:AUE p.167: "function as Arrow IV homing missiles",
+/// the direct-fire damage from the piece that fires them). Not a Narc pod's "homing".
+pub fn is_homing_round(m: &str) -> bool {
+    m == "homing" || m == "copperhead"
+}
+
 pub fn homing_damage(b: &mut Battle, u: UnitId, w: ItemId) -> i64 {
     match artillery_kind(b, u, w).expect("an arrow weapon") {
         "ARROWIV" => 20,

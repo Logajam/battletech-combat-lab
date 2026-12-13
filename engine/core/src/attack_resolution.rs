@@ -1091,6 +1091,11 @@ pub fn resolve_area(b: &mut Battle, target: UnitId, damage: i64, side: &str, cov
     apply_groups(b, target, damage, wp::AREA_GROUPING, DamageType::AreaEffect, side, cover, "AE ");
 }
 
+/// An AIRBURST mortar volley's damage to one unit in the hex (TO:AUE p.185): one point a shell, delivered in 1-point clusters.
+pub fn resolve_airburst(b: &mut Battle, target: UnitId, shells: i64, side: &str, cover: Cover) {
+    apply_groups(b, target, shells, 1, DamageType::AreaEffect, side, cover, "AB ");
+}
+
 pub fn in_firing_arc(b: &Battle, attacker: UnitId, weapon: ItemId, xy: (i64, i64)) -> bool {
     let a = &b.units[attacker];
     let key = arcs::key_for(

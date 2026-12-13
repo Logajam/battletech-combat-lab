@@ -206,6 +206,11 @@ pub fn stub_ammo_data(b: &mut Battle, mech_name: &str, weapon_name: &str) {
     b.warn_stub("ammo_data", &format!("{}'s {} fired with unlimited ammo (no shots-per-ton data)", mech_name, weapon_name));
 }
 
+/// A 'Mech mortar carries a round TO:AUE pp.185-187 describes that is not built (anti-personnel, flare, semi-guided, smoke): it fires as shaped charge.
+pub fn stub_mortar_round(b: &mut Battle, mech_name: &str, weapon_name: &str, munition: &str) {
+    b.warn_stub("mortar_round", &format!("{}'s {} carries {} mortar rounds, which are not built: fired as shaped charge (armor-piercing)", mech_name, weapon_name, munition));
+}
+
 /// Which ammo bin explodes from heat among the tied ones: a seeded random pick. `tied`: (location, bin name) pairs;
 /// returns the index picked.
 pub fn stub_heat_explosion_bin(b: &mut Battle, mech_name: &str, tied: &[(String, String)], damage_value: i64, unknown_names: &[String]) -> usize {

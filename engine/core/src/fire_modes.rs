@@ -593,8 +593,10 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
         // A PERSON fires homing at a HEX (hex_attack.rs, 2026-12-06; its payload finds the designated target on arrival, p.190) and the page greys the launcher
         // out on a unit (play_session.rs). The BOTS keep this shortcut: homing straight at the designated unit, the same 4+ / 20 (the reference battles
         // `ev_tag_homing_*` play it)
-        if have.contains(&("homing".to_string(), String::new())) && b.units[target].tag_designated.is_some() {
-            plans.push(ShotPlan { guidance: FireControl { munition: "homing".into(), note: "homing".into(), ..FireControl::plain() }, ..ShotPlan::with_kind("homing") });
+        if let Some((m, _)) = have.iter().find(|(m, k)| wp::is_homing_round(m) && k.is_empty()) {
+            if b.units[target].tag_designated.is_some() {
+                plans.push(ShotPlan { guidance: FireControl { munition: m.clone(), note: "homing".into(), ..FireControl::plain() }, ..ShotPlan::with_kind("homing") });
+            }
         }
         return plans;
     }
@@ -611,6 +613,22 @@ pub fn kind_options(b: &mut Battle, attacker: UnitId, w: ItemId, target: UnitId)
         if is_mml(b, attacker, w) && mml_kind(&kind).is_none() {
             continue;
         }
+        // AIRBURST MORTARS (TO:AUE p.185) are fired at a hex, never at a unit (hex_attack.rs)
+        if munition == "airburst" {
+            continue;
+        }
+        // a mortar round TO describes but the engine does not build (anti-personnel, flare, semi-guided, smoke) flies as shaped charge, loudly
+        let munition = if ammo::mortar_round_unbuilt(&munition) {
+            let side = b.units[attacker].side_name.clone().unwrap_or_default();
+            let wname = b.units[attacker].items[w].name.clone();
+            crate::stubs::stub_mortar_round(b, &side, &wname, &munition);
+            if out.iter().any(|p: &ShotPlan| p.munition() == "standard" && p.kind == kind) {
+                continue;
+            }
+            "standard".to_string()
+        } else {
+            munition
+        };
         // Narc-guided indirect fire with no spotter (Core p.70): only Narc missiles may fly
         if munition != "narc" && b.narc_indirect.iter().any(|x| (x.0, x.1) == (attacker, target) && x.3) {
             continue;

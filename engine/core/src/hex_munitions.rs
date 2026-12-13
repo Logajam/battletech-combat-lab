@@ -241,6 +241,34 @@ pub fn land(b: &mut Battle, attacker: UnitId, weapon: usize, munition: &str, imp
 /// CLEARING MINEFIELDS by a blast (Core p.156; Daniel, 2026-12-12): a hex struck by artillery (or a missile volley of 15+ damage declared at the
 /// hex to clear it) - each minefield controller in the hex rolls 2D6 separately, and any 5+ removes every minefield there, friend's and foe's
 /// alike. Only the struck hex counts, whatever the radius; the minefields removed this way do not explode.
+/// AIRBURST MORTARS (TO:AUE p.185): the whole volley goes off over the hex, no Cluster Hits roll: one point a shell to EVERY unit in the hex
+/// (friend or foe), delivered in 1-point clusters; only a unit inside a building escapes (the building takes the damage: not built, buildings
+/// do not take area damage here yet). `shells` is the mortar's rack. The minefields in the hex are untouched (the shells are not mine-clearing).
+pub fn airburst(b: &mut Battle, attacker: UnitId, weapon: usize, impact: (i64, i64)) {
+    let shells = b.units[attacker].items[weapon].rack_size.unwrap_or(1).max(1);
+    let from = b.units[attacker].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok());
+    let label = hex_geometry::hex_label(impact.0, impact.1).unwrap_or_default();
+    let mut any = false;
+    for u in 0..b.units.len() {
+        if b.is_destroyed(u) {
+            continue;
+        }
+        let Some(xy) = b.units[u].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok()) else { continue };
+        if xy != impact {
+            continue;
+        }
+        any = true;
+        let name = b.units[u].side_name.clone().unwrap_or_default();
+        let facing = hex_geometry::compass_to_facing(&b.units[u].facing).unwrap();
+        let side = crate::attack_resolution::attack_side(b, from.unwrap_or(impact), xy, facing, crate::attack_resolution::standing(), crate::attack_resolution::standing());
+        b.log(format!("      {} is under the airburst over {}: {} shells, 1 damage each in 1-point clusters (TO:AUE p.185).", name, label, shells));
+        crate::attack_resolution::resolve_airburst(b, u, shells, &side, crate::attack_resolution::Cover::No);
+    }
+    if !any {
+        b.log(format!("      The airburst over {} finds nothing there.", label));
+    }
+}
+
 pub fn clear_by_blast(b: &mut Battle, label: &str) {
     let mut owners: Vec<String> = Vec::new();
     for m in b.minefields.iter().filter(|m| m.hex == label) {
