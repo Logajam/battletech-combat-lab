@@ -161,6 +161,7 @@ function act(t, kind, info = {}) {
     case "options": UI.menu = false; openInsp("Options", null, null, "the menu"); return;
     // ---- the questions' own buttons (the question box, cards)
     case "stand": send({ stand: d.v === "1" }); return;
+    case "stand-eject": send({ stand: false, eject: true }); return;     // EJECT from a prone 'Mech (Daniel, 2026-12-12)
     case "boost": send({ use: d.v === "1" }); return;
     case "jump-boost": send({ use: d.v === "1" }); return;
     case "spot": ask(""); spotToggle(d.t == null || d.t === "" ? null : isHexKey(d.t) ? d.t : +d.t); return;
@@ -196,6 +197,7 @@ function act(t, kind, info = {}) {
     case "nova-link": { const x = document.getElementById("novaA"), y = document.getElementById("novaB"); if (!x || !y || x.value === y.value) { toast("Pick two different units"); return; }
       novaSwitch({ nova_link: +y.value }, +x.value); return; }
     case "nova-reset": novaSwitch({ nova_reset: true }, +d.u); return;
+    case "sw-club": setSwitch({ club: d.v === "1" }, +d.u); return;               // PICK UP A CLUB (Daniel, 2026-12-12): instead of firing this turn
     case "sw-vibro": setSwitch({ vibro: d.v === "1" }, +d.u); return;               // EQUIPMENT MODES (Daniel, 2026-12-12): a vibroblade on / off
     case "sw-blade": setSwitch({ blade_extend: d.v === "1" }, +d.u); return;         // a retractable blade extended on a hit / kept retracted
     case "sw-act": setSwitch({ activated: { [d.k]: d.v === "1" } }, +d.u); return;

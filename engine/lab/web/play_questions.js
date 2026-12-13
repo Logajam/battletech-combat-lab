@@ -84,6 +84,7 @@ function drawMap() {
   if (moving()) { drawGhost(gDyn); drawDestHex(gDyn); drawPath(gDyn); drawWayMarks(gDyn); drawAttackStops(gDyn); if (!standing() || S.standOn) drawTurnArrows(gTop); }
   if (r && r.kind === "deploy") { drawDeployMarker(gDyn, false); drawDeployMarker(gTop, true); }
   if (r && r.kind === "stand_up" && S.prone && !S.standOn) drawProneArrows(gTop);
+  drawMoved(gDyn);
   if (UI.mine.length) drawMyAttacks(gDyn);
   if (r && r.kind === "physical") drawPhysTargets(gDyn);
   if (r && r.kind === "declaration") { drawAim(gDyn); drawShotLine(gTop, r.unit, r.target, r.distance); }
@@ -671,7 +672,7 @@ function drawDestHex(layer) {
 // The turn arrows: a ring of triangles hugging the hex, one for each facing the unit could end in, none on the side it already faces,
 // each coloured by the movement mode that facing needs. Drawn on the TOP layer with a generous tap area so that a unit standing in
 // the hex a turn points at can never take the tap.
-function arrowRing(layer, hex, facings, current, colourOf, onPick, grow, onNow) {
+function arrowRing(layer, hex, facings, current, colourOf, onPick, grow, onNow, labelOf) {
   const s = sc(hex);
   // never smaller than a thumb (P18, Daniel 2026-12-01): with the camera far back the hex is a dozen pixels across, so the arrows grow with m (1 when the hex is big)
   const p0 = P(hex, 0, 0), p1 = P(hex, 1, 0), rpx = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, m = grow ? Math.max(1, Math.min(6, 38 / rpx)) : 1;   // `grow`: the torso-twist arrows only (the turn arrows keep their size; a test taps them with a real mouse)
@@ -694,6 +695,9 @@ function arrowRing(layer, hex, facings, current, colourOf, onPick, grow, onNow) 
     el("circle", { cx: a.tap[0], cy: a.tap[1], r: R * 0.5 * s, fill: "transparent" }, g);   // the tap circle keeps its size (a bigger one covered its neighbours); the grown arrow itself takes taps too
     el("polygon", { points: `${a.tip} ${a.c1} ${a.c2}`, fill: col, stroke: "#000", "stroke-width": 1.4 * s, "stroke-linejoin": "round" }, g);
     g.addEventListener("click", (e) => { e.stopPropagation(); onPick(f); });
+    // each facing shows its MP cost (DR 18; Daniel, 2026-12-12)
+    const lab = labelOf ? labelOf(f) : null;
+    if (lab != null) { const tx = el("text", { x: a.tap[0], y: a.tap[1] + 3 * s, "text-anchor": "middle", "font-size": 9 * s, "font-weight": 700, fill: "#fff", stroke: "#000", "stroke-width": 2.4 * s, "paint-order": "stroke", "pointer-events": "none" }, g); tx.textContent = lab; }
   }
 }
 function drawTurnArrows(layer) {
@@ -706,7 +710,7 @@ function drawTurnArrows(layer) {
       await pickDest(u.hex);
       const os = destOpts(), o = os.find((x) => x.facing === f && x.mode === S.mode) || os.filter((x) => x.facing === f).sort((a, b) => a.mp - b.mp)[0];
       if (o) { S.facing = f; S.facingHand = true; S.mode = o.mode; redraw(); loadPath(); }
-    });
+    }, false, null, (f) => cheap[f].mp + " MP");
     return;
   }
   const os = destOpts(), cheap = {};
@@ -715,7 +719,7 @@ function drawTurnArrows(layer) {
     const same = os.find((o) => o.facing === f && o.mode === S.mode);
     S.facing = f; S.facingHand = true; if (!same) S.mode = cheap[f].mode;
     redraw(); loadPath();
-  });
+  }, false, null, (f) => ((os.find((o) => o.facing === f && o.mode === S.mode) || cheap[f]).mp) + " MP");
 }
 function drawAttackStops(layer) {
   if (!S.attackSel && !S.attackTarget) return;
@@ -1190,6 +1194,17 @@ function syncDeclared(list, hexList) {
   // fire at hexes comes as its own list (Daniel, 2026-12-12: arrows, numbers and the full math for attacks at hexes too); each weapon carries its parts
   const hexes = (hexList || []).map((x) => ({ a: (unit(x.a) || {}).name || "", aid: x.a, t: "hex " + x.hex, tid: "hex:" + x.hex, w: x.w.map((y) => ({ n: y.name, tn: y.tn, parts: y.parts })) }));
   UI.mine = list.map((x) => ({ a: (unit(x.a) || {}).name || "", aid: x.a, t: (tgtOf(x.t) || {}).name || "", tid: x.t, w: x.w.map((y) => ({ n: y.name, tn: y.tn, parts: y.parts })) })).concat(hexes, keep);
+}
+// FAINT MOVED-PATH LINES (Daniel, 2026-12-12): every unit that moved this turn keeps the line of its move, brighter when it is the one selected
+function drawMoved(layer) {
+  const focus = new Set([(activeUnit() || {}).id, UI.last && UI.last.kind === "unit" ? UI.last.id : -1]);
+  for (const u of S.units) {
+    if (u.destroyed || !u.route || u.route.length < 2 || !u.moved) continue;
+    const pts = [...u.route.filter((h) => S.board.hexes[h]), ...(u.hex && u.route[u.route.length - 1] !== u.hex ? [u.hex] : [])].map((h) => at(h, 0));
+    if (pts.length < 2) continue;
+    const hi = focus.has(u.id), col = u.team !== S.myTeam ? "#e07468" : "#8fd1ff";
+    el("polyline", { points: pts.map((p) => p.join(",")).join(" "), fill: "none", stroke: col, "stroke-width": hi ? 3 : 1.8, "stroke-opacity": hi ? ".8" : ".28", "stroke-linejoin": "round", "stroke-dasharray": hi ? "" : "5 4", "pointer-events": "none" }, layer);
+  }
 }
 // the attacks declared in this phase stay on the field (Section 14, K2): muted, unless the attacker or the target is the one selected
 function drawMyAttacks(layer) {

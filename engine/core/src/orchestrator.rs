@@ -493,6 +493,7 @@ pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
     let occ = forces::occupied_labels(b, mover);
     b.units[mover].other_unit_hexes = Some(serde_json::json!(occ));
     b.shield_moved.retain(|x| *x != mover);
+    b.moved_route.remove(&mover);
     hazards::start_of_movement(b, mover);
     if !b.is_destroyed(mover) {
         // forced withdrawal (Core p.230): a withdrawing unit that starts on its home edge and can move leaves the battlefield
@@ -574,6 +575,11 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         let stays = tries && !bots.wants_stand_up(b, mover);
         if stays {
             b.log(format!("  [Movement] {}: stays prone (chosen).", nm));
+            // a person may eject instead (the stand-up question's Eject button)
+            if bots.eject(b, mover) {
+                eject_pilot(b, mover);
+                return;
+            }
             if let Some(to) = bots.prone_turn(b, mover) {
                 prone_turn(b, mover, &to);
             }
@@ -636,7 +642,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
     }
     let from_hex = b.units[mover].hex.clone();
     // the route, for the MOVE_PATH event: found BEFORE the unit moves (the search starts from where it stands) and only when events are on
-    let route = if b.ev("MOVE_PATH").live() { move_route(b, mover, pick.as_ref(), standup_mp, entry_edge.as_deref()) } else { None };
+    let route = if b.ev("MOVE_PATH").live() || !b.player.units.is_empty() { move_route(b, mover, pick.as_ref(), standup_mp, entry_edge.as_deref()) } else { None };
 
     let mut fell: Option<(String, String, i64, i64, &'static str)> = None;
     let mut start = String::new();
@@ -710,6 +716,14 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         }
     }
     move_terrain_events(b, mover, from_hex.as_deref());
+    // no route kept (a jump, a charge, a stand-up): the line joins where it began and where it ended
+    if !b.player.units.is_empty() && b.moved_route.get(&mover).is_none_or(|r| r.is_empty()) {
+        if let (Some(f), Some(t)) = (from_hex.clone(), b.units[mover].hex.clone()) {
+            if f != t {
+                b.moved_route.insert(mover, vec![f, t]);
+            }
+        }
+    }
 
     // EJECTION (TO:AR p.164-165): the person chose to eject instead of moving (the unit stood still)
     if bots.eject(b, mover) {
@@ -840,6 +854,11 @@ fn move_route(b: &Battle, mover: UnitId, pick: Option<&Pick>, standup_mp: Option
 /// finish the planned route (bogged down, destroyed by a hazard): the route is cut there, and left out if it never passes through that
 /// hex at that cost (never a wrong route).
 fn emit_move_path(b: &mut Battle, mover: UnitId, mode: &str, route: Option<String>, stopped: Option<(&str, i64)>) {
+    // a game with a person in it keeps the route for the page's faint moved-path lines (a jump has none: the page joins its two ends)
+    if !b.player.units.is_empty() {
+        let hexes: Vec<String> = route.as_deref().map(|t| t.split(' ').filter_map(|s| s.split('/').next()).map(|s| s.to_string()).collect()).unwrap_or_default();
+        b.moved_route.insert(mover, hexes);
+    }
     let Some(text) = route else { return };
     let mut steps: Vec<&str> = text.split(' ').collect();
     if let Some((hex, mp)) = stopped {

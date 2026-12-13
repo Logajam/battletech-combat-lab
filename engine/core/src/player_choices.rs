@@ -14,6 +14,8 @@ use crate::fasthash::{HashMap, HashSet};
 
 #[derive(Clone, Debug, Default)]
 pub struct UnitChoices {
+    /// pick up a club in this hex instead of firing (R15, pp.56, 79; Daniel, 2026-12-12): a person's unit never picks one up by itself
+    pub club_pick: Option<bool>,
     /// the shield rule (p.195): "auto" raises it every attack phase, anything else asks (Daniel, 2026-12-12: default "choose")
     pub shield_mode: Option<String>,
     /// weapon -> the label of the shot option (munition / guidance / kind) to fire, as `ShotPlan::label` says it

@@ -126,7 +126,7 @@ impl Link for RecordingLink {
             Incoming::Answer(a) => json!({"answer": a}),
             // the page's look at the replay record so far changes nothing and is not part of the game
             // (and so is "los_from", the map's line-of-sight shade: a look at the board, asked again at every waypoint)
-            Incoming::Query(q) if q["q"] == "history" || q["q"] == "los_from" || q["q"] == "phys_look" || q["q"] == "takeover" => return got,
+            Incoming::Query(q) if q["q"] == "history" || q["q"] == "los_from" || q["q"] == "phys_look" || q["q"] == "entry_look" || q["q"] == "takeover" => return got,
             Incoming::Query(q) => json!({"query": q}),
         };
         self.events.lock().unwrap().push(ev);
@@ -588,6 +588,10 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 s["move_mode"] = json!(m.move_mode);
                 // has it moved this turn (the map's moved mark and the title bar's count of units still to move)
                 s["moved"] = json!(m.moved_this_turn);
+                // the hexes of its move this turn, for the faint moved-path lines
+                if let Some(r) = b.moved_route.get(&u) {
+                    s["route"] = json!(r);
+                }
                 s["gunnery"] = json!(m.gunnery);
                 s["piloting"] = json!(m.piloting);
                 // the armor and structure kinds as the unit file names them ("Ferro-Fibrous(Inner Sphere)" -> "Ferro-Fibrous"; the Armor tab
@@ -729,7 +733,8 @@ fn equipment_json(b: &Battle, u: UnitId) -> Value {
                  }).collect::<Vec<_>>()},
         "blue_shield": {"has": equip::has_system(m, "blue_shield"), "on": ch.and_then(|c| c.blue_shield).unwrap_or(false)},
         // EQUIPMENT MODES (Daniel, 2026-12-12): standing choices for gear used in a physical attack (spikes and lances need none: a charge always uses them)
-        "modes": {"vibro": {"has": crate::physical_gear::has_vibroblade(m), "on": ch.and_then(|c| c.vibro).unwrap_or(false)},
+        "modes": {"club": {"can": !matches!(&m.club, Some(Some(_))) && !m.prone && !m.shutdown && crate::clubs::can_wield(m) && !crate::clubs::found_here(b, u).is_empty(), "kind": crate::clubs::found_here(b, u).first().copied(), "on": ch.and_then(|c| c.club_pick).unwrap_or(false)},
+                  "vibro": {"has": crate::physical_gear::has_vibroblade(m), "on": ch.and_then(|c| c.vibro).unwrap_or(false)},
                   "shield": {"has": !crate::mech_state::mech_shields(m).is_empty(), "mode": ch.and_then(|c| c.shield_mode.clone()).unwrap_or_else(|| "choose".to_string())},
                   "blade": {"has": crate::physical_gear::has_retractable_blade(m), "extend": ch.and_then(|c| c.blade_extend).unwrap_or(true)}},
         // voluntary shutdown (p.105): shut down now (by choice), the request for this End Phase ("off" / "on" / null)
@@ -757,6 +762,9 @@ fn apply_switches(b: &mut Battle, u: UnitId, sw: &Value) {
     }
     if let Some(v) = sw.get("boost").and_then(|v| v.as_bool()) {
         b.player.unit_mut(&n).escalating.insert(BOOST_LABEL.to_string(), v);
+    }
+    if let Some(v) = sw.get("club").and_then(|v| v.as_bool()) {
+        b.player.unit_mut(&n).club_pick = Some(v);
     }
     if let Some(v) = sw.get("vibro").and_then(|v| v.as_bool()) {
         b.player.unit_mut(&n).vibro = Some(v);
@@ -885,6 +893,35 @@ fn common_tools(b: &mut Battle, q: &Value) -> Option<Value> {
             let groups = if b.units[u].prone || b.is_destroyed(u) { Default::default() } else { crate::physical::options_at(b, u, a_xy, facing, level, ahead, level, false, &fired, &act, false) };
             let attacks: Vec<Value> = groups.iter().flat_map(|(k, os)| os.iter().map(move |o| json!({"kind": k, "name": o.name, "limb": o.limb, "tn": base + o.mod_, "damage": o.damage.f(), "heat": o.heat}))).collect();
             Some(json!({"phys": {"base": base, "attacks": attacks}}))
+        }
+        // WHAT ENTERING A HEX COSTS THIS UNIT, and its risks (Daniel, 2026-12-12; the Hex tab): from the unit's own hex if it is next to it, else from
+        // the neighbour of that hex nearest the unit; the same `step_cost` the move search uses, so the two never disagree. A look: changes nothing.
+        "entry_look" => {
+            let (Some(ah), Some(target)) = (b.units[u].hex.clone(), q["hex"].as_str().map(|s| s.to_string())) else { return Some(json!({"error": "not on the board"})) };
+            let (a_xy, t_xy) = (hex_of(&ah)?, hex_of(&target)?);
+            let to = b.board.hexes.get(&target)?;
+            let from_xy = (0..6)
+                .map(|d| crate::princess_geometry::neighbor(t_xy, d))
+                .filter(|n| hex_of(&crate::hex_geometry::hex_label(n.0, n.1).unwrap_or_default()).is_some() && b.board.hexes.contains_key(&crate::hex_geometry::hex_label(n.0, n.1).unwrap_or_default()))
+                .min_by_key(|n| crate::los::hex_distance(*n, a_xy))
+                .unwrap_or(a_xy);
+            let from_label = crate::hex_geometry::hex_label(from_xy.0, from_xy.1).unwrap_or(ah.clone());
+            let m = &b.units[u];
+            let limit = crate::mech_state::ground_limit(m);
+            let cost = crate::terrain_rules::step_cost(b.board.hexes.get(&from_label), to, limit, false);
+            let mut risks: Vec<String> = Vec::new();
+            let depth = crate::water::depth_at(&b.board, Some(&target));
+            if depth >= 1 {
+                risks.push(format!("water depth {}: a unit that jumps in rolls a PSR; depth 2+ floods a 'Mech's heat sinks and cripples movement", depth));
+            }
+            if b.board.hexes[&target].features.has("rubble") {
+                risks.push("rubble: a PSR (+0) when a jump lands in it".to_string());
+            }
+            let magma = crate::hazards::psr_modifier(b, Some(&target));
+            if magma != 0 {
+                risks.push(format!("magma: PSR {:+} on entering", magma));
+            }
+            Some(json!({"entry": {"hex": target, "from": from_label, "cost": cost, "risks": risks}}))
         }
         _ => None,
     }
@@ -1965,7 +2002,7 @@ impl Controller for Screen {
                 None
             }
         };
-        let (stand, plan, facing, careful) = self.ask_with(
+        let (stand, plan, facing, careful, eject) = self.ask_with(
             b,
             req,
             preset,
@@ -1975,7 +2012,9 @@ impl Controller for Screen {
                 _ => None,
             },
             |b, a| {
-                let stand = a["stand"].as_bool().ok_or_else(|| "stand up, or stay prone?".to_string())?;
+                // EJECT from the ground (Daniel, 2026-12-12; LATER-g): the unit stays prone and the pilot goes
+                let eject = a["eject"].as_bool() == Some(true);
+                let stand = if eject { false } else { a["stand"].as_bool().ok_or_else(|| "stand up, or stay prone?".to_string())? };
                 // staying prone, it may turn (p.51)
                 let facing = match a["facing"].as_str().filter(|_| !stand) {
                     Some(f) if f != b.units[mover].facing => {
@@ -1984,12 +2023,13 @@ impl Controller for Screen {
                     }
                     _ => None,
                 };
-                Ok((stand, a.get("plan").filter(|p| stand && p.is_object()).cloned(), facing, stand && a["careful"].as_bool() == Some(true)))
+                Ok((stand, a.get("plan").filter(|p| stand && p.is_object()).cloned(), facing, stand && a["careful"].as_bool() == Some(true), eject))
             },
         );
         self.stand_plan = plan.map(|p| (mover, p));
         self.prone_facing = facing.map(|f| (mover, f));
         self.careful = if careful { Some(mover) } else { None };
+        self.eject = if eject { Some(mover) } else { None };
         stand
     }
 
