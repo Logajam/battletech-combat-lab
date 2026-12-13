@@ -78,6 +78,16 @@ pub fn stub_raise_shield(b: &mut Battle, mech_name: &str, phase: &str, arms: &[S
 
 /// End Phase: swap the pilot and the command console's warrior? Knob: STUB_CONSOLE_SWAP.
 pub fn stub_console_swap(b: &mut Battle, mech_name: &str, pilot_hits: i64, secondary_hits: i64, pilot_out: bool) -> bool {
+    // a person's choice from the Weapons tab: the warrior they named pilots (unless that one is out, then the swap happens by need)
+    if let Some(want) = b.player.unit(mech_name).and_then(|c| c.console_pilot.clone()) {
+        let b_now = b.units.iter().find(|m| m.side_name.as_deref() == Some(mech_name)).is_some_and(|m| m.console_b_pilots);
+        if (want == "B") != b_now && secondary_hits < 6 {
+            return true;
+        }
+        if !pilot_out {
+            return false;
+        }
+    }
     let swap = b.cfg.s("STUB_CONSOLE_SWAP") == "when_needed" && (pilot_out || pilot_hits > secondary_hits) && secondary_hits < 6;
     b.warn_stub(
         "console_swap",

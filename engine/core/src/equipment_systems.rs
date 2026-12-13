@@ -237,7 +237,7 @@ pub fn item_off(mech: &Mech, id: ItemId) -> bool {
 
 /// Items that are "Activated" (Core p.180) and that a person can switch, each by its item id: (page, is it a weapon). Weapons: every Gauss rifle
 /// (p.184), the improved heavy laser and the machine gun array (p.185). Gear: active probes (p.196), Apollo (p.197), Artemis IV / V (p.197), ECM
-/// suites and the Angel ECM (p.200), the Watchdog CEWS (p.201). (C3 is not switched: it is networked, Backlog P38c; AMS and Blue Shield have their
+/// suites and the Angel ECM (p.200), the Watchdog CEWS (p.201). (C3 computers too, since 2026-12-13: off, a unit drops out of its network and returns to it when switched on; AMS and Blue Shield have their
 /// own switches.) A deactivated item has no effect.
 pub fn activated_item(mech: &Mech, id: ItemId) -> Option<(&'static str, bool)> {
     let it = &mech.items[id];
@@ -263,6 +263,10 @@ pub fn activated_item(mech: &Mech, id: ItemId) -> Option<(&'static str, bool)> {
         Some(("p.200", false))
     } else if n.contains("PROBE") {
         Some(("p.196", false))
+    } else if n.contains("C3") {
+        // C3 Master / Slave / Boosted / C3i / Emergency Master computers (Daniel, 2026-12-13: switched off in the Weapons tab, "when they turn on
+        // again they return to their network": the setup's links stay, `electronics::dead` and so `c3.rs` just stop counting the unit while it is off)
+        Some(("p.198", false))
     } else if n.contains("ARTEMISIV") || n.contains("ARTEMISV") || n.contains("APOLLO") {
         Some(("p.197", false))
     } else {

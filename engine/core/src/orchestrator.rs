@@ -55,6 +55,11 @@ pub trait BotSet {
     fn homing_target(&mut self, _b: &mut Battle, _attacker: UnitId, _weapon: usize, _cands: &[crate::artillery::HomingCand], _number: usize, _of: usize) -> usize {
         0
     }
+    /// A person's pick of the exploding ammo bin when heat sets one off and several bins tie on damage value AND shots left (p.107): an index into
+    /// `tied` ((location, bin name)); None = not asked (a bot: the engine's seeded random pick, `stub_heat_explosion_bin`).
+    fn pick_bin(&mut self, _b: &mut Battle, _u: UnitId, _tied: &[(String, String)]) -> Option<usize> {
+        None
+    }
     /// A person's further targets after the primary (split fire, p.64): None = not asked (a bot); see `RangedBot::next_secondary`.
     fn next_secondary(&mut self, _b: &mut Battle, _attacker: UnitId, _primary: UnitId, _done: &[UnitId]) -> Option<Option<UnitId>> {
         None
@@ -1056,7 +1061,7 @@ fn phase_heat(b: &mut Battle, bots: &mut dyn BotSet, reports: &[(UnitId, SideRep
         }
         let wh = reports.iter().find(|(x, _)| *x == u).map_or(0, |(_, r)| r.weapon_heat);
         bots.end_phase(b, u, wh);
-        heat::resolve_heat_phase(b, u, wh);
+        heat::resolve_heat_phase(b, bots, u, wh);
         if b.ev("HEAT_LEVEL").live() {
             let h = b.units[u].current_heat;
             let bracket = crate::events::HEAT_BRACKETS.iter().rev().find(|t| **t <= h).copied().unwrap_or(0);

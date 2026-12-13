@@ -151,6 +151,43 @@ pub fn unit_bins(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::conf
     json!(r.ok().flatten().unwrap_or_default())
 }
 
+/// Does the unit carry a command console (Core p.203: a second MechWarrior)? For the Configure unit window's second set of skills.
+pub fn unit_console(db: &btsim_core::equipment::EquipmentDb, text: &str) -> bool {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| btsim_core::mtf_parser::parse_mtf(db, text, &mut String::new()).ok().is_some_and(|m| btsim_core::mech_state::has_command_console(&m)))).unwrap_or(false)
+}
+
+/// The starting states a unit offers in the Configure unit window (Batch 4): [{"key", "label", "kind": "gear" | "weapon" | "bombast",
+/// "on"}], `on` being how it begins when nothing is chosen. Keys are what a FORCES entry's "start" names (setup.rs). Gear: the activated
+/// systems and items of Core p.180; bombast lasers begin charged or not (p.185). Empty when the file does not parse.
+pub fn unit_start(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config::Config, text: &str) -> Value {
+    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let m = btsim_core::mtf_parser::parse_mtf(db, text, &mut String::new()).ok()?;
+        let board = btsim_core::board_parser::Board::from_json(&json!({"width": 1, "height": 1, "hexes": {}}));
+        let mut b = btsim_core::battle::Battle::new(cfg.clone(), board, vec![m], Box::new(btsim_core::battle::TapeDice::new(vec![])));
+        let mut out = Vec::new();
+        for (kind, label, page) in btsim_core::equipment_systems::ACTIVATED {
+            if btsim_core::equipment_systems::has_activated(&b.units[0], kind) {
+                out.push(json!({"key": kind, "label": format!("{} ({})", label, page), "kind": "gear", "on": true}));
+            }
+        }
+        for id in 0..b.units[0].items.len() {
+            if let Some((page, weapon)) = btsim_core::equipment_systems::activated_item(&b.units[0], id) {
+                let e = &b.units[0].items[id];
+                out.push(json!({"key": format!("item:{}", id), "label": format!("{} ({})", e.name, page), "kind": if weapon { "weapon" } else { "gear" }, "on": true}));
+            }
+        }
+        let on = cfg.has("STUB_BOMBAST_START") && cfg.s("STUB_BOMBAST_START") == "charged";
+        for id in 0..b.units[0].items.len() {
+            if btsim_core::bombast::is_bombast_item(&b, 0, id) {
+                out.push(json!({"key": format!("bombast:{}", id), "label": format!("{} starts charged (p.185)", b.units[0].items[id].name), "kind": "bombast", "on": on}));
+            }
+        }
+        let _ = &mut b;
+        Some(out)
+    }));
+    json!(r.ok().flatten().unwrap_or_default())
+}
+
 /// The C3 a unit carries, for the Configure team window (N6): "master", "slave", "master+slave", "c3i", boosted marked
 /// "(boosted)", or null.
 pub fn unit_c3(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config::Config, text: &str) -> Value {

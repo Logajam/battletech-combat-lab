@@ -127,6 +127,10 @@ pub trait Controller {
     fn homing_target(&mut self, _b: &mut Battle, _attacker: UnitId, _weapon: usize, _cands: &[crate::artillery::HomingCand], _number: usize, _of: usize) -> usize {
         0
     }
+    /// The tied ammo bins (p.107): which one explodes (an index into `tied`). Default: the first.
+    fn pick_bin(&mut self, _b: &mut Battle, _u: UnitId, _tied: &[(String, String)]) -> usize {
+        0
+    }
     /// A spot of a unit or a hex. Default: `spot`.
     fn spot_aim(&mut self, b: &mut Battle, u: UnitId, inner: &mut GladiatorBots) -> Option<(Aim, bool)> {
         self.spot(b, u, inner).map(|(t, f)| (Aim::Unit(t), f))
@@ -247,6 +251,15 @@ impl<C: Controller> BotSet for HumanBots<C> {
         let arm = if auto { arms.first().cloned() } else { self.ctl.raise_shield(b, u, arms, phase) };
         self.log.push(Decision::Choice { unit: u, kind: "shield", answer: arm.clone().unwrap_or_else(|| "lowered".to_string()) });
         Some(arm)
+    }
+
+    fn pick_bin(&mut self, b: &mut Battle, u: UnitId, tied: &[(String, String)]) -> Option<usize> {
+        if !self.is_h(b, u, "heat") {
+            return None;
+        }
+        let k = self.ctl.pick_bin(b, u, tied).min(tied.len().saturating_sub(1));
+        self.log.push(Decision::Choice { unit: u, kind: "ammo bin", answer: format!("{}", k) });
+        Some(k)
     }
 
     fn homing_target(&mut self, b: &mut Battle, attacker: UnitId, weapon: usize, cands: &[crate::artillery::HomingCand], number: usize, of: usize) -> usize {

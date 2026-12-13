@@ -33,6 +33,12 @@ pub struct UnitSetup {
     /// C3 (FORCES "c3": {"parent": "<side name of its Master>"} or {"net": "<C3i network>"}; N6, c3.rs)
     pub c3_parent: Option<String>,
     pub c3_net: Option<String>,
+    /// starting states (FORCES "start": {"<key>": true | false}; Batch 4, Daniel 2026-12-13): a key of `equipment_systems::ACTIVATED` or
+    /// "item:<id>" says whether that gear begins the game switched on (Core p.180); "bombast:<id>" whether that bombast laser begins
+    /// charged (p.185). Nothing named keeps the default (gear on, bombast per STUB_BOMBAST_START).
+    pub start: Vec<(String, bool)>,
+    /// The command console's second warrior (FORCES "crew2": {"gunnery": g, "piloting": p}; Core p.203): skills of the OTHER warrior. None = the same as the pilot's.
+    pub crew2: Option<(i64, i64)>,
 }
 
 pub fn attach_mech_config(b: &mut Battle, u: UnitId, cfg: &UnitSetup, side_name: &str) {
@@ -67,6 +73,11 @@ pub fn attach_mech_config(b: &mut Battle, u: UnitId, cfg: &UnitSetup, side_name:
     fire_modes::attach(b, u);
     capacitor::attach(b, u);
     crate::bombast::attach(b, u);
+    apply_start_states(b, u, &cfg.start);
+    // only when the setup names the second warrior's skills: otherwise both warriors share the pilot's (nothing to swap)
+    if cfg.crew2.is_some() && crate::mech_state::has_command_console(&b.units[u]) {
+        b.units[u].secondary_skills = cfg.crew2;
+    }
     advanced_equipment::attach(b, u);
     b.units[u].tag_designated = None;
     if b.units[u].has_tsm {
@@ -81,6 +92,26 @@ pub fn attach_mech_config(b: &mut Battle, u: UnitId, cfg: &UnitSetup, side_name:
     reset_movement_state(&mut b.units[u]);
     heat::choose_heat_sink_deactivation(b, u, Some(1));
     let _ = equip::reset_movement_boost;
+}
+
+/// A unit's starting states from the setup (`UnitSetup::start`): gear switched off before the game, bombast lasers charged or not.
+/// A key the unit does not carry is ignored (a unit edited after the choice was made).
+pub fn apply_start_states(b: &mut Battle, u: UnitId, start: &[(String, bool)]) {
+    for (key, on) in start {
+        if let Some(id) = key.strip_prefix("bombast:").and_then(|n| n.parse::<usize>().ok()) {
+            if id < b.units[u].items.len() && crate::bombast::is_bombast_item(b, u, id) {
+                b.units[u].items[id].charged = Some(*on);
+            }
+            continue;
+        }
+        let valid = match key.strip_prefix("item:").and_then(|n| n.parse::<usize>().ok()) {
+            Some(id) => id < b.units[u].items.len() && crate::equipment_systems::activated_item(&b.units[u], id).is_some(),
+            None => crate::equipment_systems::has_activated(&b.units[u], key),
+        };
+        if valid {
+            crate::equipment_systems::set_activated(b, u, key, *on, "starting state");
+        }
+    }
 }
 
 /// (mtf file name, label, settings) in roster order, as config.load_roster builds them: MECH_RED_* / MECH_BLUE_* for a
@@ -112,6 +143,8 @@ pub fn roster(cfg: &Config) -> Vec<(String, String, UnitSetup)> {
         }),
         c3_parent: c.get("c3").and_then(|x| x.get("parent")).and_then(|x| x.as_str()).map(|x| x.to_string()),
         c3_net: c.get("c3").and_then(|x| x.get("net")).and_then(|x| x.as_str()).map(|x| x.to_string()),
+        crew2: c.get("crew2").and_then(|x| Some((x.get("gunnery")?.as_i64()?, x.get("piloting")?.as_i64()?))),
+        start: c.get("start").and_then(|a| a.as_object()).map_or(Vec::new(), |a| a.iter().filter_map(|(k, v)| Some((k.clone(), v.as_bool()?))).collect()),
     };
     if cfg.get("FORCES").is_null() {
         return vec![

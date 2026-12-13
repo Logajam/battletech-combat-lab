@@ -286,6 +286,12 @@ impl Mech {
         if let Some(v) = self.secondary_hits {
             put!("secondary_hits", json!(v));
         }
+        if let Some((g, p)) = self.secondary_skills {
+            put!("secondary_skills", json!([g, p]));
+        }
+        if self.console_b_pilots {
+            put!("console_b_pilots", json!(true));
+        }
         if let Some(v) = self.console_lost {
             put!("console_lost", json!(v));
         }
@@ -637,6 +643,8 @@ impl Mech {
         m.jump_only = v.get("jump_only").and_then(|x| x.as_bool());
         m.secondary_hits = v.get("secondary_hits").and_then(|x| x.as_i64());
         m.console_lost = v.get("console_lost").and_then(|x| x.as_bool());
+        m.secondary_skills = v.get("secondary_skills").and_then(|x| x.as_array()).and_then(|a| Some((a.first()?.as_i64()?, a.get(1)?.as_i64()?)));
+        m.console_b_pilots = v.get("console_b_pilots").and_then(|x| x.as_bool()).unwrap_or(false);
         m.primary_dead = v.get("primary_dead").and_then(|x| x.as_bool());
         m.imp_mp = v.get("imp_mp").and_then(|x| x.as_i64());
         m.bola_hit_turn = v.get("bola_hit_turn").and_then(|x| x.as_i64());

@@ -552,8 +552,8 @@ async function openUnitConfig(ti, ui) {
   let text = u.mtf;
   if (!text) { const r = await api("unit_text", { id: u.id }); if (r.error) { body.innerHTML = `<p class="note">${esc(r.error)}</p>`; return; } text = r.text; }
   const r = await api("unit_eval", { text });
-  const bins = (r && r.bins) || [];
-  u.ammo = u.ammo || {};
+  const bins = (r && r.bins) || [], start = (r && r.start) || [];
+  u.ammo = u.ammo || {}; u.start = u.start || {};
   const label = { standard: "Standard", narc: "Narc homing", inferno: "Inferno", homing: "Homing",
     semiguided: "Semi-guided", ap: "Armor-piercing (x0.8 shots)", precision: "Precision (x0.6 shots)", caseless: "Caseless (x2 shots)", ax: "Acid (AX): 3 damage a missile against some armors", flak: "Flak (cluster of the rating, 5-point groups)", smoke: "Smoke IV (heavy smoke on the hex)", inferno_iv: "Inferno IV (fire and 10 heat)", thunder: "Thunder (lays a minefield)", heat_seeking: "Heat-seeking (better against hot targets)", ftl: "Follow-the-leader (+2 to hit, +1 cluster)", arad: "Anti-radiation (against ECM, probes, C3, Artemis)", tandem: "Tandem-charge (a critical check per warhead)", swarm: "Swarm (misses go on to the next unit)", swarm_i: "Swarm-I (misses go on; +2 against friends)", magnetic_pulse: "Magnetic pulse (no damage; +1 to hit against it, heat)", incendiary: "Incendiary (20% smaller flight; starts fires)", mine_clearance: "Mine clearance (cuts minefield density in a hex)", bola: "Bola pod (leg: fall roll; arm: +1 to hit)" };
   // a Narc / iNarc launcher's bin carries pods, not missiles: its "homing" is the Narc beacon pod (Core pp.193-194), not the Arrow IV
@@ -565,17 +565,29 @@ async function openUnitConfig(ti, ui) {
   body.innerHTML = `<div class="team-head">
       <label>Gunnery <input type="number" min="0" max="8" data-f="gunnery" value="${u.gunnery}"></label>
       <label>Piloting <input type="number" min="0" max="8" data-f="piloting" value="${u.piloting}"></label>
+      ${(r && r.console) ? `<label title="The command console's second MechWarrior (Core p.203); the two can swap seats in the End Phase">Console warrior: Gunnery <input type="number" min="0" max="8" data-f="gunnery2" value="${(u.crew2 || {}).gunnery ?? u.gunnery}"></label>
+      <label>Piloting <input type="number" min="0" max="8" data-f="piloting2" value="${(u.crew2 || {}).piloting ?? u.piloting}"></label>` : ""}
       <button class="btn" data-f="edit" title="Edit this unit's stats and equipment">Edit unit stats...</button></div>
     <h4>Ammunition</h4>
     ${bins.length ? `<table class="ammo"><thead><tr><th>Location</th><th>Bin</th><th>Load with</th></tr></thead><tbody>${bins.map((b) => {
       const key = `${b.loc}:${b.slot}`, cur = u.ammo[key] || b.munition || "standard";
       return `<tr><td>${esc(b.loc)} ${b.slot + 1}</td><td>${esc(pretty(b.name))}</td><td><select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${b.choices.map((c) => { const n = nameOf(b, c); return `<option value="${c}"${c === cur ? " selected" : ""}${n.tip ? ` title="${esc(n.tip)}"` : ""}>${esc(n.lab)}</option>`; }).join("")}</select></td></tr>`;
     }).join("")}</tbody></table>` : `<p class="note">No bin of this unit has a choice of ammunition yet.</p>`}
+    <h4>Starting states</h4>
+    ${start.length ? `<table class="ammo"><tbody>${start.map((x) => `<tr><td>${esc(x.label)}</td><td><select data-start="${esc(x.key)}" data-def="${x.on}"><option value="1"${(u.start[x.key] ?? x.on) ? " selected" : ""}>${x.kind === "bombast" ? "Charged" : "On"}</option><option value="0"${(u.start[x.key] ?? x.on) ? "" : " selected"}>${x.kind === "bombast" ? "Uncharged" : "Off"}</option></select></td></tr>`).join("")}</tbody></table>
+    <p class="note">How each begins the game (Core p.180, p.185). Gear switched off here can be switched on later by the player, in the End Phase.</p>` : `<p class="note">This unit has no gear with a starting state.</p>`}
     <p class="note">With Narc homing ammo for the force on (Options, Rules), a Narc team's standard LRM / SRM bins load Narc missiles; a bin chosen here keeps its choice.</p>`;
   const num = (f) => body.querySelector(`[data-f="${f}"]`);
   num("gunnery").addEventListener("change", (e) => { u.gunnery = Math.max(0, Math.min(8, +e.target.value)); save(); drawTeams(); });
   num("piloting").addEventListener("change", (e) => { u.piloting = Math.max(0, Math.min(8, +e.target.value)); save(); drawTeams(); });
+  const setCrew2 = () => { const g = +num("gunnery2").value, p = +num("piloting2").value; if (g === u.gunnery && p === u.piloting) delete u.crew2; else u.crew2 = { gunnery: Math.max(0, Math.min(8, g)), piloting: Math.max(0, Math.min(8, p)) }; save(); drawTeams(); };
+  if (num("gunnery2")) { num("gunnery2").addEventListener("change", setCrew2); num("piloting2").addEventListener("change", setCrew2); }
   num("edit").addEventListener("click", () => openSheet(u.id, ti, ui));
+  body.querySelectorAll("[data-start]").forEach((sel) => sel.addEventListener("change", () => {
+    // a state set back to the default is no choice at all
+    if ((sel.value === "1") === (sel.dataset.def === "true")) delete u.start[sel.dataset.start]; else u.start[sel.dataset.start] = sel.value === "1";
+    save(); drawTeams();
+  }));
   body.querySelectorAll("[data-bin]").forEach((sel) => sel.addEventListener("change", () => {
     // a bin set back to what the file loads is no choice at all
     if (sel.value === sel.dataset.file) delete u.ammo[sel.dataset.bin]; else u.ammo[sel.dataset.bin] = sel.value;

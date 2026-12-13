@@ -185,7 +185,7 @@ pub fn weapon_heat_budget(b: &mut Battle, u: UnitId, move_heat: i64) -> i64 {
 
 // ---- heat phase -----------------------------------------------------------------------------------------------------
 /// One mech's Heat Phase - steps 1-5. weapon_heat already includes any destroyed-radical surcharge.
-pub fn resolve_heat_phase(b: &mut Battle, u: UnitId, weapon_heat: i64) {
+pub fn resolve_heat_phase(b: &mut Battle, bots: &mut dyn crate::orchestrator::BotSet, u: UnitId, weapon_heat: i64) {
     let name = b.units[u].side_name.clone().unwrap_or_default();
     let was_shut_down = b.units[u].shutdown;
     let eng = engine_heat(&b.units[u]);
@@ -246,7 +246,7 @@ pub fn resolve_heat_phase(b: &mut Battle, u: UnitId, weapon_heat: i64) {
     }
     b.log(line);
 
-    overheat_checks(b, u, was_shut_down);
+    overheat_checks(b, bots, u, was_shut_down);
     if b.is_destroyed(u) {
         return;
     }
@@ -314,7 +314,7 @@ pub fn apply_heat_effects(b: &mut Battle, u: UnitId) {
     }
 }
 
-fn overheat_checks(b: &mut Battle, u: UnitId, was_shut_down: bool) {
+fn overheat_checks(b: &mut Battle, bots: &mut dyn crate::orchestrator::BotSet, u: UnitId, was_shut_down: bool) {
     // VOLUNTARY SHUTDOWN (Core p.105): a person may shut a 'Mech down in any End Phase and restart it in a later one, passing
     // the heat's shutdown-avoid check if one is due. Only a person's units carry these choices (player_choices.rs).
     let n = b.units[u].side_name.clone().unwrap_or_default();
@@ -339,7 +339,7 @@ fn overheat_checks(b: &mut Battle, u: UnitId, was_shut_down: bool) {
         b.player.unit_mut(&n).held_off = true;
     }
     let mut done = [threshold_reached(&SHUTDOWN_THRESHOLDS, b.units[u].current_heat), 0, 0]; // shutdown, ammo, inferno
-    let mut inferno_blew = ammo_step(b, u, &mut done);
+    let mut inferno_blew = ammo_step(b, bots, u, &mut done);
     while inferno_blew && !b.is_destroyed(u) {
         let level = b.units[u].current_heat;
         let reached = threshold_reached(&SHUTDOWN_THRESHOLDS, level);
@@ -349,15 +349,15 @@ fn overheat_checks(b: &mut Battle, u: UnitId, was_shut_down: bool) {
             check_shutdown(b, u);
         }
         done[0] = done[0].max(reached);
-        inferno_blew = ammo_step(b, u, &mut done);
+        inferno_blew = ammo_step(b, bots, u, &mut done);
     }
 }
 
-fn ammo_step(b: &mut Battle, u: UnitId, done: &mut [i64; 3]) -> bool {
+fn ammo_step(b: &mut Battle, bots: &mut dyn crate::orchestrator::BotSet, u: UnitId, done: &mut [i64; 3]) -> bool {
     let level = b.units[u].current_heat;
     if threshold_reached(&AMMO_THRESHOLDS, level) > done[1] {
         done[1] = threshold_reached(&AMMO_THRESHOLDS, level);
-        check_ammo_explosion(b, u, false);
+        check_ammo_explosion(b, bots, u, false);
         if b.is_destroyed(u) {
             return false;
         }
@@ -365,7 +365,7 @@ fn ammo_step(b: &mut Battle, u: UnitId, done: &mut [i64; 3]) -> bool {
     }
     if threshold_reached(&INFERNO_THRESHOLDS, level) > done[2] {
         done[2] = threshold_reached(&INFERNO_THRESHOLDS, level);
-        let blew = check_ammo_explosion(b, u, true);
+        let blew = check_ammo_explosion(b, bots, u, true);
         if b.is_destroyed(u) {
             return false;
         }
@@ -470,7 +470,12 @@ pub fn ammo_bin_damage_value(b: &Battle, u: UnitId, bin: ItemId) -> Option<i64> 
 
 /// The bin with the most destructive ammo per shot explodes (p.107); ties go to the bin with the most shots left, then
 /// the controller's choice (stub).
-pub fn choose_exploding_bin(b: &mut Battle, u: UnitId, bins: &[(String, ItemId)]) -> (String, ItemId) {
+pub fn choose_exploding_bin(b: &mut Battle, bots: &mut dyn crate::orchestrator::BotSet, u: UnitId, bins: &[(String, ItemId)]) -> (String, ItemId) {
+    choose_exploding_bin_with(b, u, bins, &mut |b, u, tied| bots.pick_bin(b, u, tied))
+}
+
+/// `choose_exploding_bin` with the person's pick as a closure ((location, bin name) of the tied bins -> index, or None for the seeded stub).
+pub fn choose_exploding_bin_with(b: &mut Battle, u: UnitId, bins: &[(String, ItemId)], pick: &mut dyn FnMut(&mut Battle, UnitId, &[(String, String)]) -> Option<usize>) -> (String, ItemId) {
     let mut scored: Vec<(i64, f64, String, ItemId)> = Vec::new();
     let mut unknown: Vec<String> = Vec::new();
     for (location, bin) in bins {
@@ -492,13 +497,20 @@ pub fn choose_exploding_bin(b: &mut Battle, u: UnitId, bins: &[(String, ItemId)]
     if !unknown.is_empty() || tied.len() > 1 {
         let named: Vec<(String, String)> = tied.iter().map(|(l, i)| (l.clone(), b.units[u].items[*i].name.clone())).collect();
         let side = b.units[u].side_name.clone().unwrap_or_default();
+        // a person's unit: the player picks among the tied bins (p.107); a bot's: the stub's seeded random pick
+        if unknown.is_empty() && tied.len() > 1 {
+            if let Some(k) = pick(b, u, &named) {
+                b.log(format!("  [Heat] {}: {} bins tie at damage value {} and shots left - the player picks {} in {}.", side, tied.len(), best.0, named[k].1, named[k].0));
+                return tied[k.min(tied.len() - 1)].clone();
+            }
+        }
         let k = crate::stubs::stub_heat_explosion_bin(b, &side, &named, best.0, &unknown);
         return tied[k].clone();
     }
     tied[0].clone()
 }
 
-pub fn check_ammo_explosion(b: &mut Battle, u: UnitId, inferno: bool) -> bool {
+pub fn check_ammo_explosion(b: &mut Battle, bots: &mut dyn crate::orchestrator::BotSet, u: UnitId, inferno: bool) -> bool {
     let level = b.units[u].current_heat;
     let tn = if inferno { inferno_avoid_tn(level) } else { ammo_avoid_tn(level) };
     let Some(mut tn) = tn else { return false };
@@ -519,7 +531,7 @@ pub fn check_ammo_explosion(b: &mut Battle, u: UnitId, inferno: bool) -> bool {
         b.log(format!("  [Heat] {}: {} explosion avoid roll at heat {}: needs {}, rolled {} - avoided.", name, kind, level, tn, roll));
         return false;
     }
-    let (location, bin) = choose_exploding_bin(b, u, &bins);
+    let (location, bin) = choose_exploding_bin(b, bots, u, &bins);
     let bin_name = b.units[u].items[bin].name.clone();
     b.log(format!("  [Heat] {}: {} explosion avoid roll at heat {}: needs {}, rolled {} - {} in {} EXPLODES.", name, kind, level, tn, roll, bin_name, location));
     destroy_bin_slots(&mut b.units[u], bin);
