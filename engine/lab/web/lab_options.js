@@ -570,9 +570,9 @@ async function openUnitConfig(ti, ui) {
       <label>Piloting <input type="number" min="0" max="8" data-f="piloting2" value="${(u.crew2 || {}).piloting ?? u.piloting}"></label>` : ""}
       <button class="btn" data-f="edit" title="Edit this unit's stats and equipment">Edit unit stats...</button></div>
     <h4>Ammunition</h4>
-    ${bins.length ? `<table class="ammo"><thead><tr><th>Location</th><th>Bin</th><th>Load with</th></tr></thead><tbody>${bins.map((b) => {
+    ${bins.length ? `<table class="ammo"><thead><tr><th>Location</th><th>Ammunition</th></tr></thead><tbody>${bins.map((b) => {
       const key = `${b.loc}:${b.slot}`, cur = u.ammo[key] || b.munition || "standard";
-      return `<tr><td>${esc(b.loc)} ${b.slot + 1}</td><td>${esc(pretty(b.name))}</td><td><select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${b.choices.map((c) => { const n = nameOf(b, c); return `<option value="${c}"${c === cur ? " selected" : ""}${n.tip ? ` title="${esc(n.tip)}"` : ""}>${esc(n.lab)}</option>`; }).join("")}</select></td></tr>`;
+      return `<tr><td>${esc(b.loc)} ${b.slot + 1}</td><td><select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${b.choices.map((c) => { const n = nameOf(b, c); return `<option value="${c}"${c === cur ? " selected" : ""}${n.tip ? ` title="${esc(n.tip)}"` : ""}>${esc(pretty(b.name))}: ${esc(n.lab)}</option>`; }).join("")}</select></td></tr>`;
     }).join("")}</tbody></table>` : `<p class="note">No bin of this unit has a choice of ammunition yet.</p>`}
     <h4>Starting states</h4>
     ${start.length ? `<table class="ammo"><tbody>${start.map((x) => `<tr><td>${esc(x.label)}</td><td><select data-start="${esc(x.key)}" data-def="${x.on}"><option value="1"${(u.start[x.key] ?? x.on) ? " selected" : ""}>${x.kind === "bombast" ? "Charged" : "On"}</option><option value="0"${(u.start[x.key] ?? x.on) ? "" : " selected"}>${x.kind === "bombast" ? "Uncharged" : "Off"}</option></select></td></tr>`).join("")}</tbody></table>

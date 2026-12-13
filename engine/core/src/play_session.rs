@@ -603,7 +603,7 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 let alive: serde_json::Map<String, Value> = m.crits.iter().map(|(loc, slots)| (loc.clone(), json!(slots.iter().map(|sl| !sl.is_name("DESTROYED")).collect::<Vec<_>>()))).collect();
                 s["crit_alive"] = Value::Object(alive);
                 if with_names {
-                    let names: serde_json::Map<String, Value> = m.crits.keys().map(|loc| (loc.clone(), json!(ms::display_crits(m, loc)))).collect();
+                    let names: serde_json::Map<String, Value> = m.crits.keys().map(|loc| (loc.clone(), json!(ms::display_crits_loaded(m, loc)))).collect();
                     s["crit_names"] = Value::Object(names);
                     // the unit's weapons for the detail sheet's Weapons tab (read-only for an enemy): where, damage, heat, ranges
                     let locs = crate::attack_resolution::weapon_locations(m);
@@ -1657,7 +1657,7 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
             let drawn = forced.or_else(|| if counted.is_empty() { None } else { Some(crate::ammo::auto_bin(&b.units[attacker], &counted)) });
             for i in &bins_all {
                 let e = &b.units[attacker].items[*i];
-                bins.push(json!({"id": i, "name": e.name, "loc": crate::ammo::bin_location(&b.units[attacker], *i), "munition": e.munition, "shots": e.shots_left, "selected": Some(*i) == drawn, "chosen": Some(*i) == forced}));
+                bins.push(json!({"id": i, "name": ms::loaded_name(e), "loc": crate::ammo::bin_location(&b.units[attacker], *i), "munition": e.munition, "shots": e.shots_left, "selected": Some(*i) == drawn, "chosen": Some(*i) == forced}));
             }
         }
         // the hexes this weapon can bear on: as the unit stands (no twist) and with any torso twist / arm flip it may declare

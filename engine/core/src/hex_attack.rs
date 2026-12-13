@@ -546,7 +546,7 @@ pub fn weapon_rows(b: &mut Battle, ctx: &HexCtx) -> Vec<serde_json::Value> {
             .iter()
             .map(|i| {
                 let e = &b.units[a].items[*i];
-                json!({"id": i, "name": e.name, "loc": crate::ammo::bin_location(&b.units[a], *i), "munition": e.munition, "shots": e.shots_left, "selected": Some(*i) == forced, "chosen": Some(*i) == forced})
+                json!({"id": i, "name": crate::mech_state::loaded_name(e), "loc": crate::ammo::bin_location(&b.units[a], *i), "munition": e.munition, "shots": e.shots_left, "selected": Some(*i) == forced, "chosen": Some(*i) == forced})
             })
             .collect();
         // an Arrow IV has no range table: its bands for the page's rings are the close shot's (minimum 6, 7-17) and the distant shot beyond (p.182)
