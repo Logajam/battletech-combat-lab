@@ -123,7 +123,8 @@ pub fn equipment_list(db: &btsim_core::equipment::EquipmentDb) -> Vec<Value> {
 }
 
 /// The unit's ammunition bins and what each may be loaded with (backlog N5, the Configure unit window): [{"loc", "slot"
-/// (its first slot, from 0), "name", "munition" (as the file loads it), "choices"}], only the bins with a choice. The keys
+/// (its first slot, from 0), "name", "munition" (as the file loads it), "shots" (rounds in the bin), "choices"}], every bin;
+/// "choices" is empty for a fixed bin. The keys
 /// are what a FORCES entry's "ammo" names ("<loc>:<slot>"; setup.rs). Empty when the file does not parse.
 pub fn unit_bins(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config::Config, text: &str) -> Value {
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -139,11 +140,15 @@ pub fn unit_bins(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::conf
                 if !seen.insert(*id) {
                     continue;
                 }
-                let choices = btsim_core::ammo::bin_choices(&b, 0, *id);
-                if choices.len() > 1 {
-                    let e = &b.units[0].items[*id];
-                    out.push(json!({"loc": loc, "slot": i, "name": e.name, "munition": e.munition, "choices": choices}));
+                let e = &b.units[0].items[*id];
+                if e.category.as_deref() != Some("ammo") || e.torpedo == Some(true) {
+                    continue;
                 }
+                // every ammunition bin is listed with its rounds; "choices" is empty when the bin is fixed (an ATM's standard, ER
+                // and HE bins are three bins, not one bin with a choice)
+                let choices = btsim_core::ammo::bin_choices(&b, 0, *id);
+                out.push(json!({"loc": loc, "slot": i, "name": e.name, "munition": e.munition, "shots": e.shots_left,
+                                "choices": if choices.len() > 1 { choices } else { Vec::new() }}));
             }
         }
         Some(out)

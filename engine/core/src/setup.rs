@@ -66,7 +66,11 @@ pub fn attach_mech_config(b: &mut Battle, u: UnitId, cfg: &UnitSetup, side_name:
     }
     heat::attach_heat_traits(b, u);
     ammo::attach_ammo(b, u);
-    for (loc, slot, munition) in &cfg.ammo {
+    // half loads first: the book applies a special munition's multiplier only after the half load (Core p.37)
+    for (loc, slot, _) in cfg.ammo.iter().filter(|a| a.2 == "half") {
+        ammo::halve_bin(b, u, loc, *slot);
+    }
+    for (loc, slot, munition) in cfg.ammo.iter().filter(|a| a.2 != "half") {
         ammo::choose_bin_munition(b, u, loc, *slot, munition);
     }
     electronics::attach(b, u);
@@ -136,6 +140,14 @@ pub fn roster(cfg: &Config) -> Vec<(String, String, UnitSetup)> {
         ammo: c.get("ammo").and_then(|a| a.as_object()).map_or(Vec::new(), |a| {
             a.iter()
                 .filter_map(|(k, v)| {
+                    // "<loc>:<slot>:half" with a true-ish value is a half load; "<loc>:<slot>" names a munition
+                    if let Some(k) = k.strip_suffix(":half") {
+                        let (loc, slot) = k.rsplit_once(':')?;
+                        if v.as_str() != Some("1") && v.as_bool() != Some(true) {
+                            return None;
+                        }
+                        return Some((loc.to_string(), slot.parse().ok()?, "half".to_string()));
+                    }
                     let (loc, slot) = k.rsplit_once(':')?;
                     Some((loc.to_string(), slot.parse().ok()?, v.as_str()?.to_string()))
                 })

@@ -570,10 +570,11 @@ async function openUnitConfig(ti, ui) {
       <label>Piloting <input type="number" min="0" max="8" data-f="piloting2" value="${(u.crew2 || {}).piloting ?? u.piloting}"></label>` : ""}
       <button class="btn" data-f="edit" title="Edit this unit's stats and equipment">Edit unit stats...</button></div>
     <h4>Ammunition</h4>
-    ${bins.length ? `<table class="ammo"><thead><tr><th>Location</th><th>Ammunition</th></tr></thead><tbody>${bins.map((b) => {
+    ${bins.length ? `<table class="ammo"><thead><tr><th>Location</th><th>Ammunition</th><th>Rounds</th><th>Half load</th></tr></thead><tbody>${bins.map((b) => {
       const key = `${b.loc}:${b.slot}`, cur = u.ammo[key] || b.munition || "standard";
-      return `<tr><td>${esc(b.loc)} ${b.slot + 1}</td><td><select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${b.choices.map((c) => { const n = nameOf(b, c); return `<option value="${c}"${c === cur ? " selected" : ""}${n.tip ? ` title="${esc(n.tip)}"` : ""}>${esc(pretty(b.name))}: ${esc(n.lab)}</option>`; }).join("")}</select></td></tr>`;
-    }).join("")}</tbody></table>` : `<p class="note">No bin of this unit has a choice of ammunition yet.</p>`}
+      const pick = b.choices.length ? `<select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${b.choices.map((c) => { const n = nameOf(b, c); return `<option value="${c}"${c === cur ? " selected" : ""}${n.tip ? ` title="${esc(n.tip)}"` : ""}>${esc(pretty(b.name))}: ${esc(n.lab)}</option>`; }).join("")}</select>` : esc(pretty(b.name));
+      return `<tr><td>${esc(b.loc)} ${b.slot + 1}</td><td>${pick}</td><td>${b.shots ?? ""}</td><td><input type="checkbox" data-half="${esc(key)}"${u.ammo[key + ":half"] ? " checked" : ""} title="Carry half the rounds (Core p.37), rounded down"></td></tr>`;
+    }).join("")}</tbody></table>` : `<p class="note">This unit carries no ammunition.</p>`}
     <h4>Starting states</h4>
     ${start.length ? `<table class="ammo"><tbody>${start.map((x) => `<tr><td>${esc(x.label)}</td><td><select data-start="${esc(x.key)}" data-def="${x.on}"><option value="1"${(u.start[x.key] ?? x.on) ? " selected" : ""}>${x.kind === "bombast" ? "Charged" : "On"}</option><option value="0"${(u.start[x.key] ?? x.on) ? "" : " selected"}>${x.kind === "bombast" ? "Uncharged" : "Off"}</option></select></td></tr>`).join("")}</tbody></table>
     <p class="note">How each begins the game (Core p.180, p.185). Gear switched off here can be switched on later by the player, in the End Phase.</p>` : `<p class="note">This unit has no gear with a starting state.</p>`}
@@ -587,6 +588,10 @@ async function openUnitConfig(ti, ui) {
   body.querySelectorAll("[data-start]").forEach((sel) => sel.addEventListener("change", () => {
     // a state set back to the default is no choice at all
     if ((sel.value === "1") === (sel.dataset.def === "true")) delete u.start[sel.dataset.start]; else u.start[sel.dataset.start] = sel.value === "1";
+    save(); drawTeams();
+  }));
+  body.querySelectorAll("[data-half]").forEach((c) => c.addEventListener("change", () => {
+    if (c.checked) u.ammo[`${c.dataset.half}:half`] = "1"; else delete u.ammo[`${c.dataset.half}:half`];
     save(); drawTeams();
   }));
   body.querySelectorAll("[data-bin]").forEach((sel) => sel.addEventListener("change", () => {
