@@ -829,12 +829,12 @@ type Fell = (String, String, i64, i64, &'static str);
 /// end hex), a charge (its pick counts the target's hex too), no route found, or no step to take. Reads only.
 fn move_route(b: &Battle, mover: UnitId, pick: Option<&Pick>, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> Option<String> {
     let p = pick?;
-    if p.mode == "Jump" || p.charge || p.dfa {
+    if p.mode == "Jump" || p.dfa || (p.charge && p.route.is_none()) {
         return None;
     }
-    let text = if let (Some(steps), None, None) = (&p.route, standup_mp, entry_edge) {
-        // the route the person drew: the steps it carries
-        let uw = crate::drawn_route::UnitWalk::of(b, mover)?;
+    let text = if let (Some(steps), None) = (&p.route, entry_edge) {
+        // the route the person drew (a stand-up move's from the facing it stood in, a charge's to its stop hex): the steps it carries
+        let uw = crate::drawn_route::UnitWalk::of_pick(b, mover, p)?;
         crate::step_walk::route_text(&crate::drawn_route::path_of_steps(b, &uw, steps)?, uw.start.2)
     } else if entry_edge.is_some() {
         // a route the person drew onto the board is walked as drawn; any other entry takes the search's best route
@@ -907,7 +907,7 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
     let nm = name(b, mover);
     // a route drawn by a person is walked exactly as drawn (drawn_route.rs); any other pick takes the search's best route to its end state
     let found = match (&pick.route, standup_mp, entry_edge) {
-        (Some(steps), None, None) => crate::drawn_route::UnitWalk::of(b, mover).and_then(|uw| crate::drawn_route::path_of_steps(b, &uw, steps)),
+        (Some(steps), _, None) => crate::drawn_route::UnitWalk::of_pick(b, mover, pick).and_then(|uw| crate::drawn_route::path_of_steps(b, &uw, steps)),
         (Some(_), None, Some(_)) if pick.entry.is_some() => crate::drawn_route::route_path(b, mover, pick),
         _ => path_to(b, mover, pick, standup_mp, entry_edge),
     };

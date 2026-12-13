@@ -308,7 +308,7 @@ function ctxAct(d) {
   if (d.do === "charge" || d.do === "dfa") {
     const id = +d.u, kind = d.do, list = S.mv.attacks.filter((a) => a.target === id && a.kind === kind);
     if (S.attackSel && S.attackSel.kind === kind && S.attackSel.target === id) { S.attackSel = null; S.attackTarget = null; S.path = null; S.rolls = null; redraw(); return; }
-    S.attackTarget = id; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null;
+    S.attackTarget = id; S.dest = null;
     const best = list.reduce((x, y) => (y.mp < x.mp ? y : x), list[0]); chooseAttack(best);
     toast(`${kind === "charge" ? "Charge" : "Death from above"} on ${unit(id).name}: to hit ${best.tn}+, ${best.damage} damage, you take ${best.self_damage}. The black hexes are the other places to stop. Hold Commit.`);
   }
@@ -345,7 +345,7 @@ async function commitNow() {
   if (r.kind === "move_order" && (!S.mv || (S.pstand && !S.dest && !S.attackSel))) { send({ unit: S.sel }); return; }   // nothing planned (a prone unit with no plan): choose it, and its own questions follow
   if (!moving() && !standing()) return;
   if (standing() && !S.standOn) { send(S.prone && S.prone.facing ? { stand: false, facing: S.prone.facing } : { stand: false }); return; }
-  if (S.attackSel) { const bp = boostPlan(S.attackSel); if (bp) { confirmMove({ attack: S.attackSel }, [], bp); return; } commitMove({ attack: S.attackSel }); return; }
+  if (S.attackSel) { const bp = boostPlan(S.attackSel); if (bp) { confirmMove(chargeAns(), [], bp); return; } commitMove(chargeAns()); return; }
   if (!S.dest) { commitMove({ stay: true }); return; }
   const m = await moveLuck(); if (!m) return;
   if ((m.luck.length || m.boost) && !S.cfmGo) { confirmMove(m.ans, m.luck, m.boost); return; }
@@ -353,9 +353,11 @@ async function commitNow() {
 }
 // The planned move as an answer, with what leaves it to luck (the piloting rolls and hazards) and the MASC / supercharger it needs. Null when
 // the plan changed while the route was being asked for.
+// the answer for a charge: its target and stop, and the waypoints drawn to it (none: the shortest path)
+const chargeAns = () => ({ attack: S.attackSel, ...(S.way.length ? { waypoints: S.way.slice(), backs: S.backs.slice() } : {}) });
 async function moveLuck() {
   const o = S.attackSel ? S.attackSel : S.dest ? optNow() : null;
-  const ans = S.attackSel ? { attack: S.attackSel } : { hex: S.dest, facing: S.facing, mode: S.mode, ...(S.way.length ? { waypoints: S.way.slice(), backs: S.backs.slice(), back_reach: S.backOn } : {}) };
+  const ans = S.attackSel ? chargeAns() : { hex: S.dest, facing: S.facing, mode: S.mode, ...(S.way.length ? { waypoints: S.way.slice(), backs: S.backs.slice(), back_reach: S.backOn } : {}) };
   let rolls = S.rolls || [];
   if (!S.attackSel && S.way.length) { const seq = S.seq, w = await query({ q: "way", unit: S.mv.unit, waypoints: S.way, backs: S.backs, back_reach: S.backOn, rolls: true, facing: S.facing, mode: S.mode }); if (seq !== S.seq || !S.req) return null; rolls = w.rolls || []; }
   return { ans, luck: S.attackSel ? [] : luckLines(rolls), boost: boostPlan(o) };

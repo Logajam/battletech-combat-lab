@@ -1,3 +1,12 @@
+### 2026-12-13 (CR-SOON4) - Soon plan, Batch 3 item 1: stand-up moves and charges drawn from waypoints (REVIEW PENDING (higher-level model))
+
+Daniel: "Go ahead and get standing and charge routes drawn from waypoints. Jumping at least uses the shortest path. (For now.)"
+
+- Engine: `Pick.stand` (the facing stood in, MP left after the stand). `drawn_route.rs`: `UnitWalk::of_standup` (a stand-up move is a run on the MP left), `of_pick`, `stand_chain`/`finish_stand` (tries the six facings), `finish_charge` (the drawn walk, then the charge step from the last waypoint). A charge's cost is walk + charge step; `orchestrator.rs` `move_route`/`walk_path` follow the drawn route for both.
+- Query: `way` takes `attack` (a charge) and, in the stand-up question, answers for the MP left after the stand. `chosen_of` accepts waypoints with a stand-up move and with a charge.
+- Page: stand-up moves allow waypoints; a charge keeps the waypoints already drawn (`chargeAns` sends them) and previews its path and MP through the `way` query. A jump keeps the destination alone (shortest path).
+- Test: `engine/core/tests/drawn_stand_charge.rs` (2 tests), added to `run_checks.py`.
+
 ### 2026-12-13 (CR-SOON3) - Soon plan, Batch 3 (part): club pick-up, eject from the ground, MP on facing arrows, entry cost in the Hex tab, minefield clearing, moved-path lines (REVIEW PENDING (higher-level model))
 
 - **Pick up a club (item 3):** `UnitChoices.club_pick`, `clubs::maybe_pick_up`: a person's unit never picks one up by itself now; the Hex tab's "Pick up the <kind>" button (`sw-club`) asks for it, it replaces firing that turn, and the wish lasts one turn. `equipment.modes.club` says whether one lies here. Bots unchanged.

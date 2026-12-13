@@ -42,6 +42,10 @@ pub struct UnitWalk {
     pub off: i64,
     /// Some(start) for a unit entering the board (a drawn route then carries it: `Pick::entry`)
     pub entered: Option<State>,
+    /// a unit that stood up this move (Daniel, 2026-12-13): the walk is the MP left after standing, counted from the stand, and the move is a Run
+    pub stand: bool,
+    /// a charge's last step, into the target's hex (not walked: the unit stops next to it, but its MP count): taken off the budget, added to the total
+    pub tail: i64,
 }
 
 impl UnitWalk {
@@ -57,7 +61,34 @@ impl UnitWalk {
             start,
             off: 0,
             entered: None,
+            stand: false,
+            tail: 0,
         })
+    }
+
+    /// A prone unit that has just stood up in `facing` (free, p.51) with `left` MP to walk (the MP after the stand; its walk counts from there).
+    pub fn of_standup(b: &Battle, u: UnitId, facing: i64, left: i64) -> Option<UnitWalk> {
+        let m = &b.units[u];
+        let (x, y, _) = hex_geometry::state_from_label(m.hex.as_deref()?, &m.facing).ok()?;
+        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: crate::mech_state::ground_limit(m), walk: 0, run: left, start: (x, y, facing), off: 0, entered: None, stand: true, tail: 0 })
+    }
+
+    /// The mode of a move that has cost `total` MP (the whole move, the entering step and a charge's last step counted): a stand-up move is a Run.
+    pub fn mode_of(&self, total: i64) -> &'static str {
+        if self.stand {
+            "Run"
+        } else {
+            crate::combat::classify_movement_mode(total + self.off + self.tail, self.walk)
+        }
+    }
+
+    /// The walk a pick's route was drawn for: from where the unit stands, from its edge hex, or from the facing it stood in.
+    pub fn of_pick(b: &Battle, u: UnitId, pick: &Pick) -> Option<UnitWalk> {
+        match (pick.entry, pick.stand) {
+            (Some(start), _) => UnitWalk::at_entry(b, u, start),
+            (None, Some((f, left))) => UnitWalk::of_standup(b, u, f, left),
+            _ => UnitWalk::of(b, u),
+        }
     }
 
     /// A unit that has not entered the board, walking on at edge hex and facing `start` (Core p.37, p.224: its MP are counted from
@@ -70,7 +101,7 @@ impl UnitWalk {
         if off > run {
             return None;
         }
-        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: crate::mech_state::ground_limit(m), walk: compute_walk_mp(m), run, start, off, entered: Some(start) })
+        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: crate::mech_state::ground_limit(m), walk: compute_walk_mp(m), run, start, off, entered: Some(start), stand: false, tail: 0 })
     }
 
     /// Every edge hex and facing the unit could walk on at (not a blocked hex, the step in affordable).
@@ -103,7 +134,7 @@ impl UnitWalk {
 
     /// The walker for this unit's move (the same limits `ranged_combat::path_to` searches with).
     pub fn walker<'a>(&'a self, b: &'a Battle) -> Walker<'a> {
-        Walker { board: &b.board, blocked: &self.blocked, level_limit: self.level_limit, budget: self.run - self.off, backward_mp: if self.walk - self.off > 0 { Some(self.walk - self.off) } else { None } }
+        Walker { board: &b.board, blocked: &self.blocked, level_limit: self.level_limit, budget: self.run - self.off - self.tail, backward_mp: if self.walk - self.off > 0 { Some(self.walk - self.off) } else { None } }
     }
 
     /// The table for a leg that may back up (Core p.51: backward steps use walking points only, so the leg's backward steps stop at the
@@ -177,7 +208,7 @@ pub fn chain_back(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[
         let back = backs.get(i).copied().unwrap_or(false);
         let mut next: BTreeMap<i64, (i64, Path)> = BTreeMap::new();
         for (f, (spent, route)) in &cur {
-            let Some(t) = uw.table_back(b, at.0, at.1, *f, uw.run - uw.off - spent, if back { uw.walk - uw.off - spent } else { 0 }) else { continue };
+            let Some(t) = uw.table_back(b, at.0, at.1, *f, uw.run - uw.off - uw.tail - spent, if back { uw.walk - uw.off - spent } else { 0 }) else { continue };
             for f2 in 0..6 {
                 let state = (wx, wy, f2);
                 let Some(col) = t.entries.get(&state) else { continue };
@@ -224,7 +255,7 @@ pub fn reach(b: &Battle, uw: &UnitWalk, chain: &Chain) -> Vec<End> {
 /// in (`Chain::ends`): each (hex, facing, mode) keeps the cheapest total over all of them (the lowest arrival facing on a tie, the order
 /// `finish_with` picks in too, so what the page shows is what the unit walks).
 pub fn reach_back(b: &Battle, uw: &UnitWalk, chain: &Chain, back: bool) -> Vec<End> {
-    let tables: Vec<Option<MovementTable>> = chain.ends.iter().map(|(f, spent, _)| uw.table_back(b, chain.at.0, chain.at.1, *f, uw.run - uw.off - spent, if back { uw.walk - uw.off - spent } else { 0 })).collect();
+    let tables: Vec<Option<MovementTable>> = chain.ends.iter().map(|(f, spent, _)| uw.table_back(b, chain.at.0, chain.at.1, *f, uw.run - uw.off - uw.tail - spent, if back { uw.walk - uw.off - spent } else { 0 })).collect();
     // (hex x, y, facing, mode) -> (total MP, end state, MP of the way on, which arrival)
     let mut best: BTreeMap<(i64, i64, i64, &'static str), (i64, State, i64, usize)> = BTreeMap::new();
     for (k, t) in tables.iter().enumerate() {
@@ -233,7 +264,7 @@ pub fn reach_back(b: &Battle, uw: &UnitWalk, chain: &Chain, back: bool) -> Vec<E
         for (&(x, y, f2), col) in &t.entries {
             for &mp in col.keys() {
                 let total = spent + mp;
-                let mode = crate::combat::classify_movement_mode(total + uw.off, uw.walk);
+                let mode = uw.mode_of(total);
                 let e = best.entry((x, y, f2, mode)).or_insert((i64::MAX, (x, y, f2), mp, k));
                 if total < e.0 {
                     *e = (total, (x, y, f2), mp, k);
@@ -281,8 +312,8 @@ fn finish_with(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[boo
     // every facing the route can arrive in (`Chain::ends`; the lowest arrival facing on a tie, as `reach_back` picks)
     let mut best: Option<(i64, i64, &Path, MovementTable)> = None;
     for (f, spent, route) in &ch.ends {
-        let Some(t) = uw.table_back(b, ch.at.0, ch.at.1, *f, uw.run - uw.off - spent, if back_reach { uw.walk - uw.off - spent } else { 0 }) else { continue };
-        let Some(mp) = t.entries.get(&state).and_then(|col| col.keys().copied().filter(|mp| crate::combat::classify_movement_mode(uw.off + spent + mp, uw.walk) == mode).min()) else { continue };
+        let Some(t) = uw.table_back(b, ch.at.0, ch.at.1, *f, uw.run - uw.off - uw.tail - spent, if back_reach { uw.walk - uw.off - spent } else { 0 }) else { continue };
+        let Some(mp) = t.entries.get(&state).and_then(|col| col.keys().copied().filter(|mp| mode.is_empty() || uw.mode_of(spent + mp) == mode).min()) else { continue };
         if best.as_ref().is_none_or(|(total, ..)| spent + mp < *total) {
             best = Some((spent + mp, *spent, route, t));
         }
@@ -291,8 +322,8 @@ fn finish_with(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[boo
     let mut path = route.clone();
     path.extend(t.path(state, total - spent).into_iter().map(|(name, st, mm)| (name, st, spent + mm)));
     let (walked, steps) = replay(b, uw, &path).ok_or("the route is not walkable")?;
-    let total = walked.mp + uw.off;
-    let mode_name = crate::combat::classify_movement_mode(total, uw.walk);
+    let total = walked.mp + uw.off + uw.tail;
+    let mode_name = uw.mode_of(walked.mp);
     let run = mode_name == "Run";
     let (ea, er, eh) = uw.entry_gate(b);
     Ok(Drawn {
@@ -301,12 +332,13 @@ fn finish_with(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[boo
             facing: hex_geometry::facing_to_compass(facing)?.to_string(),
             mode: mode_name.to_string(),
             // an entering unit's first hex counts as a hex moved (the same count `entry_options` makes)
-            fc: walked.forward_count + uw.entered.is_some() as i64,
+            fc: walked.forward_count + uw.entered.is_some() as i64 + (uw.tail > 0) as i64,
             mp_spent: total,
-            charge: false,
+            charge: uw.tail > 0,
             dfa: false,
             route: Some(steps),
             entry: uw.entered,
+            stand: if uw.stand { Some((uw.start.2, uw.run)) } else { None },
         },
         psrs: walked.always_psrs + ea + if run { walked.run_psrs + er } else { 0 },
         hazard: walked.hazard + eh,
@@ -361,10 +393,7 @@ pub fn finish_entry(b: &Battle, mover: UnitId, edge: &[String], waypoints: &[(i6
 /// A route that enters the board begins with the "enter" step onto its edge hex, and its MP count that step.
 pub fn route_path(b: &Battle, mover: UnitId, pick: &Pick) -> Option<Path> {
     let steps = pick.route.as_ref()?;
-    let uw = match pick.entry {
-        Some(start) => UnitWalk::at_entry(b, mover, start)?,
-        None => UnitWalk::of(b, mover)?,
-    };
+    let uw = UnitWalk::of_pick(b, mover, pick)?;
     let path = path_of_steps(b, &uw, steps)?;
     if uw.entered.is_none() {
         return Some(path);
@@ -378,13 +407,68 @@ pub fn route_path(b: &Battle, mover: UnitId, pick: &Pick) -> Option<Path> {
 /// the search's cheapest to the same end.
 pub fn route_gate(b: &Battle, mover: UnitId, pick: &Pick) -> Option<(i64, f64)> {
     let steps = pick.route.as_ref()?;
-    let uw = match pick.entry {
-        Some(start) => UnitWalk::at_entry(b, mover, start)?,
-        None => UnitWalk::of(b, mover)?,
-    };
+    let uw = UnitWalk::of_pick(b, mover, pick)?;
     let path = path_of_steps(b, &uw, steps)?;
     let (walked, _) = replay(b, &uw, &path)?;
     let (ea, er, eh) = uw.entry_gate(b);
     let run = pick.mode == "Run";
     Some((walked.always_psrs + ea + if run { walked.run_psrs + er } else { 0 }, walked.hazard + eh))
+}
+
+/// A prone unit standing up with `left` MP to walk after the stand: the chain through `waypoints`, tried from each of the six facings it may
+/// stand in (any facing is free, Core p.51); the cheapest wins, the lowest facing on a tie. Daniel, 2026-12-13: stand-up moves take waypoints.
+pub fn stand_chain(b: &Battle, mover: UnitId, left: i64, waypoints: &[(i64, i64)], backs: &[bool]) -> Result<(UnitWalk, Chain), String> {
+    if waypoints.is_empty() {
+        return Err("which waypoints?".to_string());
+    }
+    let mut best: Option<(i64, UnitWalk, Chain)> = None;
+    let mut why = "that hex cannot be reached through the waypoints with the points you have".to_string();
+    for f in 0..6 {
+        let Some(uw) = UnitWalk::of_standup(b, mover, f, left) else { continue };
+        match chain_back(b, &uw, waypoints, backs) {
+            Ok(c) => {
+                if best.as_ref().is_none_or(|x| c.spent < x.0) {
+                    best = Some((c.spent, uw, c));
+                }
+            }
+            Err(e) => why = e,
+        }
+    }
+    best.map(|(_, uw, c)| (uw, c)).ok_or(why)
+}
+
+/// `finish_back` for a unit that stood up: tried from each standing facing, the cheapest finished route wins (the mode is always Run).
+pub fn finish_stand(b: &Battle, mover: UnitId, left: i64, waypoints: &[(i64, i64)], backs: &[bool], facing: i64) -> Result<Drawn, String> {
+    if waypoints.is_empty() {
+        return Err("which waypoints?".to_string());
+    }
+    let mut best: Option<Drawn> = None;
+    let mut why = "that hex cannot be reached through the waypoints with the points you have".to_string();
+    for f in 0..6 {
+        let Some(uw) = UnitWalk::of_standup(b, mover, f, left) else { continue };
+        match finish_with(b, &uw, waypoints, backs, false, facing, "Run") {
+            Ok(d) => {
+                if best.as_ref().is_none_or(|x| d.pick.mp_spent < x.pick.mp_spent) {
+                    best = Some(d);
+                }
+            }
+            Err(e) => why = e,
+        }
+    }
+    best.ok_or(why)
+}
+
+/// A charge on a drawn route (Daniel, 2026-12-13): the unit walks `waypoints` to the stop hex (the last one), ends facing the target, and the
+/// step into the target's hex (`tail` MP, not walked) counts in its total, its mode and its hexes moved. The pick is a charge.
+pub fn finish_charge(b: &Battle, mover: UnitId, waypoints: &[(i64, i64)], backs: &[bool], facing: i64, tail: i64) -> Result<Drawn, String> {
+    let mut uw = UnitWalk::of(b, mover).ok_or("the unit is not on the map")?;
+    uw.tail = tail;
+    if uw.run - uw.tail < 0 {
+        return Err("the charge costs more than the points you have".to_string());
+    }
+    let d = finish_with(b, &uw, waypoints, backs, false, facing, "")?;
+    if d.pick.mp_spent > uw.run {
+        return Err("the charge costs more than the points you have".to_string());
+    }
+    Ok(d)
 }
