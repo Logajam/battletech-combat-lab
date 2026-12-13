@@ -361,12 +361,18 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
     } else if munition == "semiguided" {
         // SEMI-GUIDED LRMs (Core p.193; N10): -1 on the Cluster Hits Table, unless the target is designated by TAG; then, fired
         // directly, they ignore partial cover, take 2 off the target hex's terrain modifier and +2 on the Cluster Hits Table.
-        // (Indirect: the target hex's terrain and the spotter's modifiers would go - NOT BUILT: indirect SG fires as plain.)
+        // (Indirect, Daniel 2026-12-12: the spotter's modifiers and the target hex's terrain go, below.)
         if b.units[target].tag_designated.is_some() && !indirect {
             let (cover, hex_mod) = semi_guided_relief(b, attacker, target);
             tn = -(cover + hex_mod);
             cluster = if cluster_weapon { 2 } else { 0 };
             note = format!("semi-guided on TAG: -{} to hit, +2 cluster", cover + hex_mod);
+        } else if b.units[target].tag_designated.is_some() && indirect {
+            // INDIRECT at a TAG-designated target (Core p.193, p.70; Daniel, 2026-12-12): the spotter's line, movement and attacking modifiers
+            // and the target hex's terrain are ignored (the +1 for indirect fire stays); no cluster bonus, and the -1 is lost too
+            let sp_mods = crate::spotting::best_spotter(b, attacker, target).map_or(0, |sp| sp.los_modifier + sp.extra - crate::spotting::INDIRECT_MODIFIER);
+            tn = -sp_mods;
+            note = format!("semi-guided indirect on TAG: spotter and hex terrain ignored ({:+} to hit)", -sp_mods);
         } else {
             cluster = if cluster_weapon { -1 } else { 0 };
             note = "semi-guided, no TAG: -1 cluster".into();

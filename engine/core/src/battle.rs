@@ -122,6 +122,13 @@ impl Tally {
     }
 }
 
+/// What a declared attack is at: a unit, or a hex (`decl_math`).
+#[derive(Clone, Debug, PartialEq)]
+pub enum DeclTarget {
+    Unit(UnitId),
+    Hex(String),
+}
+
 pub struct Battle {
     pub cfg: Config,
     pub tally: Tally,
@@ -152,9 +159,14 @@ pub struct Battle {
     /// attack_resolution.rs: the units whose turn in this Ranged Attack Phase is over (fired or held fire); a person's spotting
     /// action (spotting.rs) reads it
     pub ranged_acted: Vec<UnitId>,
+    /// units whose shield was raised in this turn's Movement Phase (p.195; Daniel, 2026-12-12): it stays up through the ranged phase, and a charge counts a shield only then
+    pub shield_moved: Vec<UnitId>,
     /// this Ranged Attack Phase's declarations so far, for the board's arrows: (attacker, target, [(weapon, target number)]). No rolls, no
     /// results: those wait until every unit has declared. Cleared when the phase ends.
     pub fire_declared: Vec<(UnitId, UnitId, Vec<(String, i64)>)>,
+    /// every weapon declared this phase with its number in named items (Daniel, 2026-12-12: the full math of other units' attacks and of
+    /// attacks at hexes): (attacker, target unit or hex label, weapon name, number, parts). Never rolls.
+    pub decl_math: Vec<(UnitId, DeclTarget, String, i64, crate::tn_parts::Parts)>,
     /// minefields laid by thunder rounds (Core p.156); hex_munitions.rs
     pub minefields: Vec<crate::hex_munitions::Minefield>,
     /// chaff clouds and fired pods (TO:AUE p.111); chaff.rs
@@ -276,7 +288,9 @@ impl Battle {
             hex_spots: Vec::new(),
             tag_hex_pick: None,
             ranged_acted: Vec::new(),
+            shield_moved: Vec::new(),
             fire_declared: Vec::new(),
+            decl_math: Vec::new(),
             minefields: Vec::new(),
             chaff: Default::default(),
             broken_crust: Vec::new(),

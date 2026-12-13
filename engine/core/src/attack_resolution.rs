@@ -1008,7 +1008,10 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
         return;
     }
     let size = fire_modes::grouping(b, attacker, w, &plan);
-    apply_groups(b, target, total, size, dtype, &side, attack.cover, "");
+    // SEMI-GUIDED missiles at a TAG-designated target ignore partial cover (Core p.193), so a leg hit is not lost to it (the partial-cover leg
+    // rule, p.66; Daniel, 2026-12-12). Unlike the line's to-hit part (`electronics::semi_guided_relief`), this reaches the location roll.
+    let cover = if plan.munition() == "semiguided" && b.units[target].tag_designated.is_some() && attack.cover == Cover::Partial { Cover::No } else { attack.cover };
+    apply_groups(b, target, total, size, dtype, &side, cover, "");
     // SWARM (TO:AUE p.183): the missiles that did not hit go on to the next unit
     if crate::tac_munitions::is_swarm(plan.munition()) && col > swarm_attacking.unwrap_or(hits) && crate::tac_munitions::swarm_works(b, attacker, target, plan.munition()) {
         crate::tac_munitions::swarm_on(b, attacker, w, target, attack.tn, col - swarm_attacking.unwrap_or(hits), modi, per, &plan, attack.cover);
@@ -1867,10 +1870,11 @@ pub fn finish_declaration(
         }
         let mut tn = ctx.pre_tn + range_mod + extra;
         // the number in its named items (tn_parts.rs): base items, the range band and a minimum-range penalty, the weapon's own changes, the round's own
-        let tn_text = {
+        let (tn_text, tn_closed) = {
             use crate::tn_parts as tp;
             if plan.kind == "homing" {
-                tp::text(&vec![("homing missile: flat number".to_string(), wp::HOMING_TN)])
+                let p = vec![("homing missile: flat number".to_string(), wp::HOMING_TN)];
+                (tp::text(&p), p)
             } else {
                 let mut p = ctx.parts.clone();
                 let band = match band_label { Some("medium") => crate::combat::RANGE_MOD_MEDIUM, Some("long") => crate::combat::RANGE_MOD_LONG, _ => crate::combat::RANGE_MOD_SHORT };
@@ -1886,9 +1890,13 @@ pub fn finish_declaration(
                 tp::put(&mut p, "area weapon against an immobile target", area_fix);
                 tp::put(&mut p, "Bola pod in the arm", bola);
                 tp::put(&mut p, "firing at a unit behind partial cover (kick table)", -kick_cover);
-                tp::text(&tp::close(p, tn, "other"))
+                let p = tp::close(p, tn, "other");
+                (tp::text(&p), p)
             }
         };
+        // the declared number in its items, for the board's information box (never the roll)
+        let wnm = b.units[attacker].items[w].name.clone();
+        b.decl_math.push((attacker, crate::battle::DeclTarget::Unit(target), wnm, tn, tn_closed));
         if plan.kind == "homing" {
             range_mod = 0;
             extra = 0;
@@ -2370,6 +2378,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
     b.indirect_pairs.clear();
     b.narc_indirect.clear();
     b.fire_declared.clear();
+    b.decl_math.clear();
     // the heat of AMS that engaged an Apollo saturation salvo at a hex (Core p.206: an AMS shot makes its heat; hex_attack.rs)
     for (u, h) in std::mem::take(&mut b.ams_heat_owed) {
         reports[idx(u)].weapon_heat += h;

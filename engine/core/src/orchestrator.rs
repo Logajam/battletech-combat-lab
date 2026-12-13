@@ -492,6 +492,7 @@ pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
     b.units[mover].blocked_hex = Some(serde_json::Value::Array(blocked));
     let occ = forces::occupied_labels(b, mover);
     b.units[mover].other_unit_hexes = Some(serde_json::json!(occ));
+    b.shield_moved.retain(|x| *x != mover);
     hazards::start_of_movement(b, mover);
     if !b.is_destroyed(mover) {
         // forced withdrawal (Core p.230): a withdrawing unit that starts on its home edge and can move leaves the battlefield
@@ -750,6 +751,10 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         b.with_piloting(mover, |b| pr::resolve_attack_phase_psr(b, mover, &[]));
     }
     pr::resolve_consciousness_checks(b, mover, "Movement Phase");
+    // the shield, raised now or in the attack phases (a charge counts only one raised here)
+    if !b.is_destroyed(mover) {
+        crate::physical_gear::raise_in_movement(b, mover, &mut |b, u, a| bots.raise_shield(b, u, a, "Movement"));
+    }
 }
 
 /// Log helper: True if the picked Walk end state can only be reached with a backward move (Core p.46): it isn't among

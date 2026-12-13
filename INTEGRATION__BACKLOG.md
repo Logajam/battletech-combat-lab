@@ -90,6 +90,12 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 - RANDOM MAP (Daniel, 2026-12-10, back burner "if its more work than its worth"): a 16x17 "Random map" entry in the map list that rolls a new map for every battle of a bot-on-bot run, or hides the map from a human player. His faster idea: set up a 2x2 grid of maps and assign Random to each place, for results from many environments. Today's "Random map" button fills the stitched grid ONCE. Needs per-battle generation from the battle's seed and the map recorded in the results.
 
+### 2a-refine. "We have the basics but need to refine it" (Daniel, 2026-12-13)
+
+- **Targeting computer: one aimed-shot button per weapon.** Each weapon that can make an aimed shot with the computer needs its own aimed-shot mode button in the Weapons tab (today there is one Targeting computer row that sets aim for all of them).
+- **Aimed-shot button needs a Cancel.** Pressing it opens the location list, and there is no way to close it again. Add a cancel button.
+- **Shield in the Movement phase (call D).** The shield question is asked only in the Weapon Attack and Physical Attack phases. A charge counts a shield only if it was raised in the Movement phase when the charge was declared (and it stays up through the ranged phase): ask there, and make "Automatic" back off when a declared action prevents it.
+
 ### 2a. Play page (BattleROM)
 
 - P35. GROUP 2 CONTROLS: STUBS A PERSON CANNOT OVERRIDE YET (from P33 (b); Daniel's design, 2026-12-08; "Not fixing these now, just adding

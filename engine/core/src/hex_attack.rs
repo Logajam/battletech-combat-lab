@@ -694,7 +694,9 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
     }
     let roll = b.roll_2d6();
     let hit = roll >= tn;
-    let tn_text = crate::tn_parts::text(&item_parts(b, ctx, w, r, tn));
+    let tn_parts = item_parts(b, ctx, w, r, tn);
+    let tn_text = crate::tn_parts::text(&tn_parts);
+    b.decl_math.push((attacker, crate::battle::DeclTarget::Hex(label.clone()), wname.clone(), tn, tn_parts));
     b.log(format!(
         "    {}{} at hex {}{}: needs {} ({}), rolled {} - {}.",
         wname,
