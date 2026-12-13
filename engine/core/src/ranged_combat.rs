@@ -28,6 +28,9 @@ pub struct Pick {
     /// A drawn route of a unit that has not entered the board yet: the edge hex and facing it enters at (the route's steps go on
     /// from there; the entering step's cost is that hex's). None for every other pick.
     pub entry: Option<State>,
+    /// A drawn route of a unit that stood up this move: (the facing it stood in, the MP it had left after standing). The route's steps go on
+    /// from there, and its MP count from the stand (Daniel, 2026-12-13: stand-up moves take waypoints). None for every other pick.
+    pub stand: Option<(i64, i64)>,
 }
 
 /// pathfinder._blocked_set(mover.blocked_hex): None, one (x, y), or a set of them.

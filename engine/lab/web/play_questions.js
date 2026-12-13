@@ -595,8 +595,8 @@ async function pickDest(h) {
   S.reachIdx = S.reachIdx || reachIndex(S.mv);
   const idx = usesWay() ? S.wrIdx : S.reachIdx, os = idx && idx[h]; if (!os) return;
   // a unit walking on from its edge draws a route like any other move (Daniel, 2026-12-10: walking on is the default); the engine finds the edge hex
-  const canWay = S.mv.standup_mp == null && os.some((o) => o.mode !== "Jump");
-  if (!usesWay() && !canWay) {   // a jump or a stand-up move: the destination alone
+  const canWay = os.some((o) => o.mode !== "Jump");
+  if (!usesWay() && !canWay) {   // a jump: the destination alone, by the shortest path (Daniel, 2026-12-13: for now)
     const cheapest = os.reduce((a, b) => (a.mp <= b.mp ? a : b));
     S.dest = h; S.mode = cheapest.mode; S.attackSel = null;
     const same = os.filter((o) => o.mode === S.mode), cur = unit(S.mv.unit);
@@ -630,6 +630,13 @@ async function loadPath() {
     return;
   }
   const seq = S.seq; let q;
+  S.drawnMp = null;
+  if (S.attackSel && S.way.length) {   // a charge drawn through waypoints: the way query prices the whole walk plus the charge step
+    const w = await query({ q: "way", unit: S.mv.unit, waypoints: S.way, backs: S.backs, back_reach: S.backOn, rolls: true, attack: S.attackSel });
+    if (seq !== S.seq || !S.req) return;
+    if (w.error) { toast(w.error); S.way = []; S.backs = []; S.wrIdx = null; S.backOn = false; loadPath(); return; }
+    S.path = w.legs.map((l, i, a) => ({ ...l, k: i && a[i - 1].hex === l.hex ? "turn" : "forward" })); S.rolls = w.rolls || []; S.drawnMp = w.mp; redraw(); return;
+  }
   if (S.attackSel) q = { q: "path", unit: S.mv.unit, attack: S.attackSel };
   else if (S.dest) q = { q: "path", unit: S.mv.unit, hex: S.dest, facing: S.facing, mode: S.mode };
   else { S.path = null; S.rolls = null; return; }
@@ -802,7 +809,9 @@ function onUnitTap(id) {
 // a charge or a death from above, planned: the path to the stop, Commit says Charge (the stops to choose from are the black hexes)
 async function chooseAttack(a) {
   if (!a) return;
-  S.attackTarget = a.target; S.attackSel = a; S.attackConfirm = true; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null;
+  S.attackTarget = a.target; S.attackSel = a; S.attackConfirm = true; S.dest = null;
+  // waypoints already drawn stay: the charge walks through them to its stop hex (Daniel, 2026-12-13); without any it takes the shortest path
+  if (!S.way.length) { S.wrIdx = null; S.backOn = false; S.backs = []; }
   redraw(); loadPath();
 }
 // ---- deployment: the units that are placed before turn 1 go on free hexes of the player's own deployment area

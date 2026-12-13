@@ -1118,7 +1118,17 @@ fn route_rolls<S: AsRef<str>>(b: &Battle, mover: UnitId, steps: &[(S, (i64, i64,
     rolls
 }
 
-fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[String]>) -> Value {
+/// A charge's stop and its last step (Daniel, 2026-12-13): the facing the unit ends in, and the MP of the step from the stop hex into the target's
+/// hex (not walked, but counted). Err: in words.
+fn charge_tail(b: &Battle, mover: UnitId, attack: &Value) -> Result<(i64, i64), String> {
+    let target = attack["target"].as_u64().map(|t| t as usize).filter(|t| *t < b.units.len()).ok_or("which target?")?;
+    let (stop, t_label) = (attack["hex"].as_str().ok_or("which hex?")?, b.units[target].hex.clone().ok_or("the target is not on the map")?);
+    let facing = crate::hex_geometry::compass_to_facing(attack["facing"].as_str().unwrap_or("")).map_err(|_| "which way does it face?".to_string())?;
+    let cost = crate::terrain_rules::step_cost(b.board.hexes.get(stop), b.board.hexes.get(&t_label).ok_or("the target is off the board")?, crate::mech_state::ground_limit(&b.units[mover]), false).ok_or("the charge cannot enter that hex")?;
+    Ok((facing, cost))
+}
+
+fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[String]>, standup: Option<i64>) -> Value {
     let hexes: Vec<(i64, i64)> = match q["waypoints"].as_array().map(|a| a.iter().map(|h| h.as_str().and_then(hex_geometry_parse)).collect::<Option<Vec<_>>>()) {
         Some(Some(h)) => h,
         _ => return json!({"error": "which waypoints?"}),
@@ -1128,10 +1138,29 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[
     if hexes.is_empty() && !back_reach {
         return json!({"error": "which waypoints?"});
     }
+    // A CHARGE on a drawn route (Daniel, 2026-12-13): the waypoints end at the stop hex; the answer is the route, its cost with the step into the
+    // target's hex, the mode and the piloting rolls of the walk.
+    if let Some(at) = q.get("attack").filter(|a| a.is_object()) {
+        let (facing, tail) = match charge_tail(b, mover, at) {
+            Ok(x) => x,
+            Err(e) => return json!({"error": e}),
+        };
+        let d = match crate::drawn_route::finish_charge(b, mover, &hexes, &backs, facing, tail) {
+            Ok(d) => d,
+            Err(e) => return json!({"error": e}),
+        };
+        let Some(path) = crate::drawn_route::route_path(b, mover, &d.pick) else { return json!({"error": "no route"}) };
+        let legs: Vec<Value> = path.iter().map(|(_, (x, y, _), mp)| json!({"k": "forward", "hex": crate::hex_geometry::hex_label(*x, *y).unwrap_or_default(), "mp": mp})).collect();
+        return json!({"legs": legs, "mp": d.pick.mp_spent, "mode": d.pick.mode, "hexes": d.pick.fc, "rolls": route_rolls(b, mover, &path, d.pick.mode == "Run"), "boost": if boost { boost_needs(b, mover, &d.pick.mode, d.pick.mp_spent).unwrap_or(0) } else { 0 }});
+    }
     // A unit still off the map walks on from the cheapest edge hex that makes the route (Daniel, 2026-12-10: walking on is the default,
     // and it plots a route like any other move); its entering step is the first leg and its cost counts.
     let (uw, chain) = match entry {
         Some(edge) => match crate::drawn_route::entry_chain(b, mover, edge, &hexes, &backs) {
+            Ok(x) => x,
+            Err(e) => return json!({"error": e}),
+        },
+        None if standup.is_some() => match crate::drawn_route::stand_chain(b, mover, standup.unwrap_or(0), &hexes, &backs) {
             Ok(x) => x,
             Err(e) => return json!({"error": e}),
         },
@@ -1148,6 +1177,7 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[
         let Ok(facing) = crate::hex_geometry::compass_to_facing(q["facing"].as_str().unwrap_or("")) else { return json!({"error": "which way does it face?"}) };
         let finished = match entry {
             Some(edge) => crate::drawn_route::finish_entry(b, mover, edge, &hexes, &backs, back_reach, facing, q["mode"].as_str().unwrap_or("")),
+            None if standup.is_some() => crate::drawn_route::finish_stand(b, mover, standup.unwrap_or(0), &hexes, &backs, facing),
             None => crate::drawn_route::finish_back(b, mover, &hexes, &backs, back_reach, facing, q["mode"].as_str().unwrap_or("")),
         };
         let d = match finished {
@@ -1755,6 +1785,24 @@ impl Screen {
                         return Ok(Chosen::Stay);
                     }
                     if let Some(at) = a.get("attack").filter(|x| x.is_object()) {
+                        // a charge on a drawn route (Daniel, 2026-12-13): the waypoints end at the stop hex, and the route is walked as drawn
+                        if let Some(ways) = a["waypoints"].as_array().filter(|w| !w.is_empty()) {
+                            if at["kind"] != "charge" || standup_mp.is_some() || entry_edge.is_some() {
+                                return Err("waypoints are for a charge on the ground".to_string());
+                            }
+                            attacks_ref
+                                .iter()
+                                .find(|(j, _)| j["target"] == at["target"] && j["kind"] == at["kind"] && j["hex"] == at["hex"] && j["facing"] == at["facing"])
+                                .ok_or_else(|| "that charge is not possible".to_string())?;
+                            let hexes: Vec<(i64, i64)> = ways.iter().map(|h| h.as_str().and_then(hex_geometry_parse)).collect::<Option<Vec<_>>>().ok_or("which waypoints?")?;
+                            let (facing, tail) = charge_tail(b, mover, at)?;
+                            let (backs, _) = back_flags(a);
+                            let d = with_boosts(b, mover, boost, |b| crate::drawn_route::finish_charge(b, mover, &hexes, &backs, facing, tail))?;
+                            if at["hex"].as_str() != Some(d.pick.hex.as_str()) {
+                                return Err("the charge route must end at the stop hex".to_string());
+                            }
+                            return Ok(Chosen::Drawn(d.pick, d.psrs, d.hazard));
+                        }
                         return attacks_ref
                             .iter()
                             .find(|(j, _)| j["target"] == at["target"] && j["kind"] == at["kind"] && j["hex"] == at["hex"] && j["facing"] == at["facing"])
@@ -1769,14 +1817,12 @@ impl Screen {
                     }
                     // a route drawn through waypoints is walked exactly as drawn (drawn_route.rs)
                     if let Some(ways) = a["waypoints"].as_array().filter(|w| !w.is_empty() || a["back_reach"].as_bool() == Some(true)) {
-                        if standup_mp.is_some() {
-                            return Err("waypoints are not available for this move".to_string());
-                        }
                         let hexes: Vec<(i64, i64)> = ways.iter().map(|h| h.as_str().and_then(hex_geometry_parse)).collect::<Option<Vec<_>>>().ok_or("which waypoints?")?;
                         let facing = crate::hex_geometry::compass_to_facing(a["facing"].as_str().unwrap_or("")).map_err(|_| "which way does it face?".to_string())?;
                         let (backs, back_reach) = back_flags(a);
                         let d = with_boosts(b, mover, boost, |b| match entry_edge {
                             Some(edge) => crate::drawn_route::finish_entry(b, mover, edge, &hexes, &backs, back_reach, facing, a["mode"].as_str().unwrap_or("")),
+                            None if standup_mp.is_some() => crate::drawn_route::finish_stand(b, mover, standup_mp.unwrap_or(0), &hexes, &backs, facing),
                             None => crate::drawn_route::finish_back(b, mover, &hexes, &backs, back_reach, facing, a["mode"].as_str().unwrap_or("")),
                         })?;
                         if a["hex"].as_str() != Some(d.pick.hex.as_str()) {
@@ -1797,7 +1843,7 @@ impl Screen {
                 preset,
                 |b, q| {
                     if q["q"].as_str() == Some("way") {
-                        return Some(if standup_mp.is_some() { json!({"error": "waypoints are not available for this move"}) } else { with_boosts(b, mover, boost, |b| way_query(b, mover, q, boost, entry_edge)) });
+                        return Some(with_boosts(b, mover, boost, |b| way_query(b, mover, q, boost, entry_edge, standup_mp)));
                     }
                     if q["q"].as_str() != Some("path") {
                         return None;
@@ -1906,7 +1952,7 @@ impl Controller for Screen {
                     return Some(json!({"view": v.req}));
                 }
                 if kind == "way" {
-                    return Some({ let boost = boost_possible(b, u, stand_mp); with_move_context(b, u, |b| with_boosts(b, u, boost, |b| way_query(b, u, q, boost, edge.as_deref()))) });
+                    return Some({ let boost = boost_possible(b, u, stand_mp); with_move_context(b, u, |b| with_boosts(b, u, boost, |b| way_query(b, u, q, boost, edge.as_deref(), None))) });
                 }
                 let boost = boost_possible(b, u, stand_mp);
                 let r = with_move_context(b, u, |b| with_boosts(b, u, boost, |b| v.route(b, u, q, stand_mp, edge.as_deref(), boost)));
@@ -2009,6 +2055,8 @@ impl Controller for Screen {
             |b, q| match q["q"].as_str() {
                 Some("reach") if q["unit"].as_u64().is_none_or(|u| u as usize == mover) => Some(json!({"view": view.req})),
                 Some("path") => Some(view.route(b, mover, q, Some((run - 2).max(0)), None, false).unwrap_or_else(|| json!({"error": "no route"}))),
+                // waypoints for the move after standing (Daniel, 2026-12-13): the MP left after the first attempt, from any facing it may stand in
+                Some("way") if q["unit"].as_u64().is_none_or(|u| u as usize == mover) => Some(way_query(b, mover, q, false, None, Some((run - 2).max(0)))),
                 _ => None,
             },
             |b, a| {

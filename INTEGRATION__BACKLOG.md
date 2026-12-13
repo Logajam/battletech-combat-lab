@@ -76,8 +76,7 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
   option (off) until then.
 
 **Engine and bots**
-- DRAWN ROUTES, what is left (2026-11-25; backward steps and entry moves built since): jumps and stand-up take no
-  waypoints; charges. (Batch 3 item 1, still to build: stand-up moves with waypoints, a jump's choice among its equally short paths, a drawn route for a charge; the moved-path lines draw a straight line for these until then.)
+- DRAWN ROUTES, what is left (2026-12-13; stand-up moves and charges now take waypoints, CR-SOON4): a jump still takes the shortest path (Daniel: "for now"); a jump's choice among its equally short paths is not built.
 - SPLIT ITEMS IN A SHARED LOCATION (Daniel, 2026-10-21; cleanup sweep): `mtf_parser.rs` `join_split_items` joins an item's
   parts by name and slot count; two of the same item both putting slots in one location (two Thumpers in the centre torso of
   a superheavy) run together, so both stay short (a WARNING, not a silent mix-up). The Uni ATAE-70 is an illegal design.
@@ -593,6 +592,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - (cr-twist) Torso twist and arm flip kept as the unit's state on the play page, the black twist arrow taking its own taps, the rear flip arrow, the plan's twist across targets, the iNarc bin at a hex, query copies in the save: Change Record CR-TWIST. Review: `hex_attack.rs` `chosen_round` (bin first), `play_questions.js` `arrowRing` (`onNow`), `twistReq` / `twistLocked` / `planStance`, `flipArrow`, `plannedStance`; check in a real browser on a PC (far-back camera) and a phone.
 - (cr-soon1) Soon plan Batch 1 (ammo bin that runs dry, mortar at a hex, weapon box names, placard boxes incl. own units, TMM colour, Debug info, install manifest and icons): Change Record CR-SOON1. Review: `fire_modes.rs` `decide` bin filter (no test yet), `play_panels.js` `drawDebug` rAF loop, the icons on the published site (a phone install).
 - (cr-soon3) Soon plan Batch 3 (part): club pick-up, eject from the ground, facing MP, entry_look, minefield clearing, moved-path lines: Change Record CR-SOON3. Review: `entry_look` (new look query), `Battle.moved_route`, `clear_by_blast`.
+- (cr-soon4) Soon plan Batch 3 item 1: stand-up moves and charges drawn from waypoints: Change Record CR-SOON4. Review: `drawn_route.rs` `of_standup`/`of_pick`/`finish_stand`/`finish_charge`, `play_session.rs` `charge_tail`/`way_query`, the page's `chooseAttack`/`chargeAns`. REVIEW PENDING.
 - (cr-soon2) Soon plan Batch 2 (part): TC aimed shots at moving targets, vibroblade / retractable blade modes, spikes on person charges, shield question and Automatic mode: Change Record CR-SOON2. Review: `declare_raise` ask-then-stub order, `Adjuster.aim_mobile`.
 - (cr-beta) The immediate closed-beta items (back-turn-back routes, the report over a fire question, REC panels at a past step, `ammo_options.rs` ported, the Help notes switch, the BattleROM / Modify names): Change Record CR-BETA. Review: `drawn_route.rs` `chain_back` / `reach_back` / `finish_with` (every arrival facing kept: cost on long routes), the `TT.enter()` wrapper around `chrome()`, the browser checks (not run in the session that built it).
 - (cr-pods) Ammunition names in Configure unit (Narc pods named as pods, the TAG note in a tooltip): Change Record CR-PODS. Review: `lab_options.js` `nameOf` (a pod bin is told by its "explosive" choice).
