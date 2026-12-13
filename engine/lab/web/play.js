@@ -41,10 +41,10 @@ const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag)
 const SAVE_KEY = "bm_save";
 try { sessionStorage.setItem("lab-seen", "1"); } catch (e) { /* storage off */ }   // coming back to the Lab from here is not a fresh visit: no automatic resume (lab.js autoResume)
 const phaseKey_ = (k, r) => (k === "shield" ? (r && r.phase === "Physical" ? "phys" : r && r.phase === "Movement" ? "move" : "fire") : ["target", "declaration", "spot", "tag", "device", "homing", "fire_order"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" || k === "bin_tie" ? "end" : "move");
-const SAVE = { events: [], seed: null, baseline: 0, setup: null, human: [], marks: [], parent: null, child: null };
+const SAVE = { crash: null, events: [], seed: null, baseline: 0, setup: null, human: [], marks: [], parent: null, child: null };
 function saveFile(whenOver) {
   if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver)) return null;
-  return { combatlab_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0, out: ONL.peer.outbox } } : {}), marks: SAVE.marks, parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
+  return { combatlab_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0, out: ONL.peer.outbox } } : {}), marks: SAVE.marks, ...(SAVE.crash ? { crash: SAVE.crash } : {}), parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
            orders: { order_format: 1, engine: "browser", seed: String(SAVE.seed), human: SAVE.human, events: SAVE.events } };
 }
 function saveNow() {
@@ -118,6 +118,7 @@ function problemCard() {
     ["Game mode", ONL ? `online, ${ONL.role || "?"}, link ${ONL.peer ? ONL.peer.state : "?"}` : "local"],
     ["Turn and phase", S.over ? "battle over" : String(S.phaseText || "starting").replace(/<[^>]*>/g, "")],
     ["Dice seed", SAVE.seed != null ? String(SAVE.seed) : "none yet"],
+    ["Crash recorded", SAVE.crash ? `${SAVE.crash.kind} refused after ${SAVE.crash.after} answers: ${SAVE.crash.error.slice(0, 120)}` : "none"],
     ["Answers recorded", `${SAVE.events.length}${SAVE.parent ? ", on a branch (time travel)" : ""}`],
     ["View", `${typeof MV !== "undefined" && MV.mode === "3d" ? "tabletop (3D)" : "map"}, look ${O.look || "?"}`]];
   const has = !!saveFile(true);
@@ -191,10 +192,14 @@ async function api1(name, body) {
   if (own) SAVE.events.push({ answer: JSON.parse(JSON.stringify(body.answer)) });
   const r = window.LAB_WASM ? await window.LAB_WASM.api(name, { game: GAME, ...body })   // the browser build (engine/wasm): this page plays the battle
     : await (await fetch("api/" + name, { method: "POST", body: JSON.stringify({ game: GAME, ...body }) })).json();
-  if (own && r && r.error) SAVE.events.pop();
+  // THE CRASH RECORD (Soon plan Batch 5, Daniel 2026-12-12: "keep the crashing step and its error in the saved game for issue reports"): a step the engine
+  // refused leaves the event list (a resume must not replay it) but is kept here, with the error, as a separate record that is never replayed; the next step
+  // the engine takes clears it. Report a problem plus the saved file then holds the very moment that broke.
+  if (own && r && r.error) { SAVE.events.pop(); SAVE.crash = { step: JSON.parse(JSON.stringify(body.answer)), kind: "answer", error: String(r.error).slice(0, 500), after: SAVE.events.length }; saveSoon(); }
+  else if (own && r && !r.error && SAVE.crash) { SAVE.crash = null; }
   // a query the engine refused did not happen either: take it out of the save, or a resume would replay it (code review S10)
   // (not after a time-out: the engine may still have taken it)
-  if (queryEvent && r && r.error && r.error !== "the engine did not answer") { const i = SAVE.events.lastIndexOf(queryEvent); if (i >= 0) SAVE.events.splice(i, 1); }
+  if (queryEvent && r && r.error && r.error !== "the engine did not answer") { const i = SAVE.events.lastIndexOf(queryEvent); if (i >= 0) SAVE.events.splice(i, 1); SAVE.crash = { step: queryEvent.query, kind: "query", error: String(r.error).slice(0, 500), after: SAVE.events.length }; saveSoon(); }
   return r;
 }
 // at the fire-order screen the engine answers fire queries for the unit NAMED in them: default to the unit on screen

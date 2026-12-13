@@ -127,7 +127,14 @@
   // base64 (standard alphabet) of zlib-deflated bytes -> the bytes (the browser's "deflate" stream is the zlib format)
   async function inflateB64(data) {
     const bin = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-    return new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+    // with a limit (paranoia check F3, 2026-12-13): the design is checked for size AFTER inflating, so a few KB of "zip bomb" must stop here
+    const reader = new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate")).getReader(), parts = []; let n = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      n += value.length; if (n > 16 * 1024 * 1024) { reader.cancel().catch(() => {}); throw new Error("a design is far too large to be real (over 16 MB inflated)"); }
+      parts.push(value);
+    }
+    const out = new Uint8Array(n); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out;
   }
   // a design's `data`: base64 (standard alphabet) of zlib-deflated UTF-8 text (models/custom-design-policy.ts inflateText, pako). The
   // browser's own "deflate" stream is the zlib format. Checked against `hash`, as MekBay's own page does.
@@ -279,6 +286,8 @@
 
   // a failed load is LOUD (Daniel, 2026-12-04: "let the load fail loudly"): the page's alert line and the picker's status say which account and why,
   // not only the status line inside the accounts dialog (which is closed). It stays until a load works or Refresh is pressed.
+  // TRUST BUT VERIFY (Daniel, 2026-12-02; text written from the paranoia check, INTEGRATION__PARANOIA_FINDINGS_2026-12-13.md)
+  el("cu-trust-btn").addEventListener("click", () => { const p = el("cu-trust"); p.hidden = !p.hidden; el("cu-trust-btn").setAttribute("aria-expanded", String(!p.hidden)); });
   const loud = (who, msg) => { const t = `${who} could not be loaded: ${msg} (Accounts: Refresh tries again.)`; el("run-error").textContent = t; el("cu-status").textContent = t; };
   const quiet = (who) => { const t = el("run-error").textContent; if (t.startsWith(who)) el("run-error").textContent = ""; };
   async function loadMordel(force) {

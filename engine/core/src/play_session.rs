@@ -1316,6 +1316,11 @@ impl Screen {
             }
         }
         request["hex_declared"] = json!(hex_decl);
+        // THE SECRET DECLARATIONS HOUSE RULE (Daniel, 2026-12-12: "Simultaneous declaration is a house rule in options"; Batch 5): the page shows each player only
+        // their own team's declared attacks until the phase's declarations are complete
+        if b.cfg.has("SECRET_DECLARATIONS") && b.cfg.b("SECRET_DECLARATIONS") {
+            request["secret"] = json!(true);
+        }
         // while a saved game is played up to where it stopped nobody sees the requests: the log and the board wait for the first live one
         if self.link.live() {
             request["log"] = json!(new_log(b, &mut self.sent_log));

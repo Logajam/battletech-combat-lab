@@ -257,7 +257,7 @@ async function boot() {
       GAME = r.game; COLOURS = r.colours || {};
       // from here the page writes the save: a resumed game carries on the list it was resumed from
       SAVE.setup = setup; SAVE.seed = seed != null ? seed : r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name);
-      SAVE.events = orders ? orders.events.slice() : [];
+      SAVE.events = orders ? orders.events.slice() : []; SAVE.crash = (savedFile && savedFile.crash) || null;
       if (resume === "try") SAVE.candidate = true;   // a new timeline on trial: nothing is written to the save until the first answer is held (tt_layer.js)
       if (orders) { SAVE.marks = (savedFile.marks || []).slice(); SAVE.parent = savedFile.parent || null; SAVE.child = savedFile.child || null; }
       if (orders) { while (SAVE.events.length && SAVE.events[SAVE.events.length - 1].query) SAVE.events.pop(); if (SAVE.events.length && SAVE.events[SAVE.events.length - 1].post) SAVE.events.pop(); SAVE.marks = SAVE.marks.filter((m) => m.at < SAVE.events.length); }   // as the engine does: the waiting question comes again

@@ -201,6 +201,8 @@ const POLICY = (r) => {
     const st = await page.evaluate(() => ({ kind: window.__bm.req && window.__bm.req.kind, over: window.__bm.over, seq: window.__bm.seq }));
     if (st.over) { over = true; break; }
     kinds.add(st.kind);
+    // THE CRASH RECORD (Soon plan Batch 5): a step the engine refuses leaves the event list but is kept, with its error, as a separate record in the save
+    if (step === 2 && !out.crashRec) out.crashRec = await page.evaluate(async () => { const n = SAVE.events.length, r = await api1("play_answer", { answer: { __no_such_answer: 1 } }); const f = saveFile(true); return { err: !!(r && r.error), same: SAVE.events.length === n, rec: !!SAVE.crash, kind: SAVE.crash && SAVE.crash.kind, inFile: !!(f && f.crash), notReplayed: !(f && JSON.stringify(f.orders.events).includes("__no_such_answer")) }; });
     // the combat report covers the action bar now (Daniel, 2026-12-05): close it before acting (its Close is the Report button)
     if (st.kind !== 'target' && await page.evaluate(() => document.getElementById('report').style.display === 'block') && !(out.pop === undefined)) { await page.locator('[data-act="report-close"]').first().click(); await page.waitForTimeout(150); }
     // situational awareness (Daniel's session 35 work order): the turn line's count of units to move, the done mark, attack lines, Jump on the MP display
@@ -802,6 +804,8 @@ def main():
             report(ph.get("boxes", 0) > 0, f"the Physical Attack Phase shows its attacks as boxes in the limbs' places ({ph})")
         pg = out["page"]
         report(pg["over"] and {"deploy", "target"} <= set(pg["kinds"]) and bool({"movement", "move_order"} & set(pg["kinds"])), f"the real play page played a whole battle by taps (questions seen: {sorted(pg['kinds'])}; at the end: {pg.get('lastKind')})")
+        cr = out.get("crashRec") or {}
+        report(cr.get("err") and cr.get("same") and cr.get("rec") and cr.get("inFile") and cr.get("notReplayed"), f"a step the engine refuses is kept in the saved game as a crash record, not as an answer to replay (Batch 5) ({cr})")
         report(not out["errors"], "no page error" + (": " + "; ".join(out["errors"][:3]) if out["errors"] else ""))
         print(f"(the browser played two battles in {took:.0f} s)")
     finally:

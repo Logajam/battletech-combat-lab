@@ -238,7 +238,16 @@
   <div class="dialog about custom" id="custom" role="dialog" aria-labelledby="custom-title-text" hidden>
     <div class="titlebar"><span class="box" aria-hidden="true"></span><span class="name" id="custom-title-text">Accounts and custom units</span><button class="closebox" id="cu-close" aria-label="Close">&times;</button></div>
     <div class="dialog-body about-body">
-      <p class="note"><b>From this device:</b> <button class="btn" id="cu-files">Pick .mtf files&hellip;</button> (works on a phone too).</p>
+      <p class="note"><b>From this device:</b> <button class="btn" id="cu-files">Pick .mtf files&hellip;</button> (works on a phone too). <button class="btn" id="cu-trust-btn" aria-expanded="false">Trust but verify&hellip;</button></p>
+      <div class="note" id="cu-trust" hidden>
+        <p><b>What you are trusting.</b> Linking an account means trusting four things: this website's code (the page you loaded), your browser, Mordel.Net and MekBay. This page cannot prove that the code the website serves is the code in the public source; if that matters to you, use an account you would not mind losing.</p>
+        <p><b>What is stored, and where.</b> Your Mordel.Net key (<code>combatlab.mordel.key</code>) and your MekBay user id (<code>combatlab.mekbay.id</code>) are in this browser's local storage. Copies are also inside the saved-list records in the browser's IndexedDB (<code>combatlab-custom</code>). Nothing is kept on a server of ours. Forget key / Forget id removes them.</p>
+        <p><b>Where it is sent.</b> The Mordel key goes only to mordel.net, in a request header (never in the web address). The MekBay id goes only to mekbay.com, over its WebSocket. Online play also talks to the relay (to swap the short room code for the connection details) and to two public STUN servers (Cloudflare and Google), which see your network address like in any peer-to-peer game; no key is ever sent there.</p>
+        <p><b>How to check it yourself.</b> Open your browser's developer tools. <i>Application</i> (or <i>Storage</i>): look under Local Storage and IndexedDB for the names above. <i>Network</i>: filter by mordel.net and mekbay.com and read the requests' addresses and headers; look at every other host the page contacts.</p>
+        <p><b>The public source.</b> github.com/Logajam/battletech-combat-lab (search <code>custom_units.js</code> for everything that touches a key).</p>
+        <p><b>Taking a key back.</b> Mordel.Net: make a new API key on your profile page, which cancels the old one. MekBay: the user id works like a password, so ask MekBay, or stop using that account's saved units.</p>
+        <p><b>Known limits.</b> In an online game both machines know the dice seed, so a modified page on one side could foresee the dice. The relay's five-character room code can be guessed by a determined stranger (a longer code and a guess limit are planned). The pages carry no Content Security Policy yet.</p>
+      </div>
       <fieldset class="acct" id="acct-mordel">
         <legend>Mordel.Net</legend>
         <p class="note" id="mo-status">Not linked.</p>

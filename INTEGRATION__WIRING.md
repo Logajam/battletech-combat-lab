@@ -51,50 +51,50 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 
 - `entry_look`
   - sent: play_panels.js:882
-  - special-cased: play.js:158
+  - special-cased: play.js:159
   - rust: core/src/play_session.rs:129, core/src/play_session.rs:926, core/src/seat_link.rs:100
 - `history`
   - sent: tt_layer.js:74
-  - special-cased: play.js:158, play.js:160, play.js:175
+  - special-cased: play.js:159, play.js:161, play.js:176
   - rust: core/src/play_session.rs:129, core/src/play_session.rs:507, core/src/seat_link.rs:100, lab/src/main.rs:428, wasm/src/lib.rs:309
 - `los_from`
-  - sent: play_questions.js:1180
-  - special-cased: play.js:158
+  - sent: play_questions.js:1186
+  - special-cased: play.js:159
   - rust: core/src/play_session.rs:129, core/src/play_session.rs:886, core/src/seat_link.rs:100
 - `path`
-  - sent: play_questions.js:646, play_questions.js:647
+  - sent: play_questions.js:652, play_questions.js:653
   - special-cased: -
-  - rust: core/src/play_session.rs:2084
+  - rust: core/src/play_session.rs:2089
 - `phys_look`
   - sent: play_panels.js:895
-  - special-cased: play.js:158
+  - special-cased: play.js:159
   - rust: core/src/play_session.rs:129, core/src/play_session.rs:912, core/src/seat_link.rs:100
 - `preview`
-  - sent: play_questions.js:877
+  - sent: play_questions.js:883
   - special-cased: -
-  - rust: core/src/play_session.rs:1396
+  - rust: core/src/play_session.rs:1401
 - `reach`
-  - sent: play_questions.js:287, play_questions.js:552
+  - sent: play_questions.js:293, play_questions.js:558
   - special-cased: -
   - rust: -
 - `set`
-  - sent: play_questions.js:1325, play_questions.js:1332
+  - sent: play_questions.js:1331, play_questions.js:1338
   - special-cased: -
-  - rust: core/src/play_session.rs:1398
+  - rust: core/src/play_session.rs:1403
 - `spot`
-  - sent: play_questions.js:473
+  - sent: play_questions.js:479
   - special-cased: -
-  - rust: core/src/play_session.rs:1411
+  - rust: core/src/play_session.rs:1416
 - `switches`
   - sent: play_controls.js:48
   - special-cased: -
   - rust: core/src/play_session.rs:875
 - `takeover`
   - sent: play_questions.js:136
-  - special-cased: play.js:158
+  - special-cased: play.js:159
   - rust: core/src/play_session.rs:129, core/src/play_session.rs:518, core/src/seat_link.rs:100
 - `way`
-  - sent: play_controls.js:364, play_questions.js:575, play_questions.js:583, play_questions.js:641
+  - sent: play_controls.js:364, play_questions.js:581, play_questions.js:589, play_questions.js:647
   - special-cased: -
   - rust: -
 
@@ -107,11 +107,11 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `atk-pick`: handler play_controls.js:182; sent -
 - `auto-w`: handler play_controls.js:186; sent play_panels.js:795
 - `back-parent`: handler play_controls.js:108; sent -
-- `bin`: handler play_controls.js:171; sent play_questions.js:367
+- `bin`: handler play_controls.js:171; sent play_questions.js:373
 - `bin-pick`: handler play_controls.js:188; sent -
 - `booby`: handler play_controls.js:175; sent play_panels.js:474
 - `booby-cfm`: handler play_controls.js:176; sent play_controls.js:395
-- `boost`: handler play_controls.js:165; sent play_questions.js:295
+- `boost`: handler play_controls.js:165; sent play_questions.js:301
 - `branch`: handler play_controls.js:106; sent play.js:77
 - `bug-report`: handler play_controls.js:116; sent -
 - `card-close`: handler play_controls.js:118; sent play_controls.js:325, play_map.js:145
@@ -127,7 +127,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `dice`: handler play_controls.js:218; sent -
 - `edge`: handler play_controls.js:148; sent play.html:470, play.html:471
 - `eject-go`: handler play_controls.js:180; sent play_controls.js:325
-- `end-go`: handler play_controls.js:181; sent play_questions.js:1356
+- `end-go`: handler play_controls.js:181; sent play_questions.js:1362
 - `flush`: handler play_controls.js:193; sent play_panels.js:78
 - `fwd-child`: handler play_controls.js:107; sent -
 - `fx`: handler play_controls.js:215; sent -
@@ -135,14 +135,14 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `get-results`: handler play_controls.js:241; sent play_report.js:14
 - `heat-cfm`: handler play_controls.js:177; sent play_controls.js:401
 - `help`: handler play_controls.js:221; sent -
-- `homing`: handler play_controls.js:172; sent play_questions.js:359
+- `homing`: handler play_controls.js:172; sent play_questions.js:365
 - `iclose`: handler play_controls.js:152; sent play.html:477
 - `ictx`  **NO HANDLER**: handler -; sent play_panels.js:737
 - `ids`: handler play_controls.js:220; sent -
 - `ihead`: handler play_controls.js:153; sent play.html:477, play.html:478
 - `inspect`: handler play_controls.js:113; sent play_panels.js:171, tt_layer.js:343
 - `itab`  **NO HANDLER**: handler -; sent play_panels.js:942
-- `jump-boost`: handler play_controls.js:166; sent play_questions.js:301
+- `jump-boost`: handler play_controls.js:166; sent play_questions.js:307
 - `lab`: handler play_controls.js:228; sent play_questions.js:234, play_report.js:14, play_report.js:246, play_report.js:247 (+3)
 - `labels`: handler play_controls.js:224; sent -
 - `look`: handler play_controls.js:213; sent -
@@ -158,7 +158,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `nova-reset`: handler play_controls.js:200; sent play_panels.js:829
 - `online-info`: handler play_controls.js:234; sent -
 - `online-leave`: handler play_controls.js:240; sent -
-- `online-log`: handler play_controls.js:235; sent play.js:127
+- `online-log`: handler play_controls.js:235; sent play.js:128
 - `online-reconnect`: handler play_controls.js:239; sent play_questions.js:179
 - `opt`: handler play_controls.js:159; sent play_panels.js:674, play_panels.js:713, play_panels.js:715, play_panels.js:978 (+2)
 - `options`: handler play_controls.js:161; sent -
@@ -169,16 +169,16 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `rec`: handler play_controls.js:105; sent play_panels.js:168, play_report.js:14
 - `report`: handler play_controls.js:115; sent play_report.js:14
 - `report-close`: handler play_controls.js:117; sent -
-- `report-copy`: handler play_controls.js:236; sent play.js:128
-- `report-download`: handler play_controls.js:237; sent play.js:128
+- `report-copy`: handler play_controls.js:236; sent play.js:129
+- `report-download`: handler play_controls.js:237; sent play.js:129
 - `reset-controls`: handler play_controls.js:103; sent -
 - `rgrip`: handler play_controls.js:155; sent play_report.js:192
 - `rings`: handler play_controls.js:223; sent -
-- `save-file`: handler play_controls.js:233; sent play.js:127
+- `save-file`: handler play_controls.js:233; sent play.js:128
 - `selcard`: handler play_controls.js:151; sent play.html:468
-- `shield`: handler play_controls.js:169; sent play_questions.js:373, play_questions.js:374
-- `spot`: handler play_controls.js:167; sent play_panels.js:98, play_panels.js:982, play_panels.js:983, play_questions.js:480
-- `spot-ok`: handler play_controls.js:168; sent play_questions.js:480
+- `shield`: handler play_controls.js:169; sent play_questions.js:379, play_questions.js:380
+- `spot`: handler play_controls.js:167; sent play_panels.js:98, play_panels.js:982, play_panels.js:983, play_questions.js:486
+- `spot-ok`: handler play_controls.js:168; sent play_questions.js:486
 - `stand`: handler play_controls.js:163; sent -
 - `stand-eject`: handler play_controls.js:164; sent play_panels.js:714
 - `standup`: handler play_controls.js:128; sent play_panels.js:92, play_panels.js:714
@@ -195,11 +195,11 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `sw-cool`: handler play_controls.js:194; sent -
 - `sw-crew`: handler play_controls.js:204; sent -
 - `sw-pod`  **NO HANDLER**: handler -; sent play_controls.js:33
-- `sw-power`: handler play_controls.js:206; sent play_questions.js:1362, play_questions.js:1364
+- `sw-power`: handler play_controls.js:206; sent play_questions.js:1368, play_questions.js:1370
 - `sw-rad`: handler play_controls.js:195; sent play_controls.js:39
 - `sw-shield`: handler play_controls.js:170; sent play_panels.js:841
 - `sw-sinks`: handler play_controls.js:211; sent play_controls.js:16
-- `sw-unjam`  **NO HANDLER**: handler -; sent play_controls.js:88, play_questions.js:1348
+- `sw-unjam`  **NO HANDLER**: handler -; sent play_controls.js:88, play_questions.js:1354
 - `sw-unjam1`: handler play_controls.js:208; sent play_controls.js:24
 - `sw-vibro`: handler play_controls.js:202; sent play_panels.js:839
 - `t3`: handler play_controls.js:225; sent play_panels.js:1018
@@ -255,10 +255,10 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 
 ## 6. Play page options (`O.NAME`, stored by `pref`)
 
-- `O.look`: play.js:122, play_controls.js:213, play_panels.js:960, play_panels.js:1016, play_report.js:216
+- `O.look`: play.js:123, play_controls.js:213, play_panels.js:960, play_panels.js:1016, play_report.js:216
 - `O.cvd`: play.js:27, play.js:28, play.js:29, play.js:30, play_controls.js:214, play_map.js:148, play_panels.js:961, play_panels.js:1017 (+3)
-- `O.rings`: play_controls.js:223, play_panels.js:961, play_panels.js:1017, play_questions.js:1138
-- `O.los`: play_controls.js:222, play_panels.js:961, play_panels.js:1017, play_questions.js:1164
+- `O.rings`: play_controls.js:223, play_panels.js:961, play_panels.js:1017, play_questions.js:1144
+- `O.los`: play_controls.js:222, play_panels.js:961, play_panels.js:1017, play_questions.js:1170
 - `O.dbg`: play_controls.js:219, play_panels.js:204, play_panels.js:213, play_panels.js:961, play_panels.js:1017
 - `O.ids`: play_controls.js:220, play_panels.js:229, play_panels.js:961, play_panels.js:1017
 - `O.labels`: play_controls.js:224, play_map.js:37, play_panels.js:961, play_panels.js:1017, play_questions.js:34
