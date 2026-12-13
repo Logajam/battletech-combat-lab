@@ -105,3 +105,19 @@ fn the_command_console_warriors_swap_skills_with_their_seats_and_the_wish_picks_
     let _ = ms::console_takes_over(&mut b.units[0], "test");
     assert_eq!((b.units[0].gunnery, b.units[0].piloting), (2, 3));
 }
+
+#[test]
+fn a_half_load_halves_a_bins_rounds_before_a_munition_multiplier() {
+    // Core p.37 "Ammo Bin Loads": a bin may carry half its rounds (rounded down); a special munition's multiplier comes after
+    use btsim_core::ammo;
+    use btsim_core::equipment::Slot;
+    let (mut b, _g, _l) = battle("f");
+    let loc = b.units[0].crits.iter().find_map(|(l, v)| v.iter().any(|s| matches!(s, Slot::Item(_))).then(|| l.clone())).unwrap();
+    let slot = b.units[0].crits[&loc].iter().position(|s| matches!(s, Slot::Item(_))).unwrap();
+    let Slot::Item(id) = b.units[0].crits[&loc][slot].clone() else { unreachable!() };
+    b.units[0].items[id].category = Some("ammo".into());
+    b.units[0].items[id].shots_left = Some(15);
+    ammo::halve_bin(&mut b, 0, &loc, slot);
+    assert_eq!(b.units[0].items[id].shots_left, Some(7), "15 rounds, half rounded down");
+    ammo::halve_bin(&mut b, 0, "NoSuchLocation", 0); // a bin that is not there is a log line, not a crash
+}

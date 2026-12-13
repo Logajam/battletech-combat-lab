@@ -1,3 +1,12 @@
+### 2026-12-13 (CR-AMMO1) - Configure unit window lists every ammo bin, with rounds and a half-load box (REVIEW PENDING (higher-level model))
+
+Daniel, looking at a Crossbow C: "6 tons of ammo for its ATMs. The configuration window is saying it has none." Cause: the window listed only bins that offer a choice of munition, and an ATM's standard / ER / HE rounds are three bins (Core, the ATM entry: each munition type requires its own bin), so it printed "No bin ... has a choice". Not an engine loss: the ammo was always there in play.
+- `describe.rs` `unit_bins` now returns EVERY ammunition bin with its rounds (`shots`); `choices` is empty for a fixed bin. (`torpedo` is `Some(false)` on ordinary bins after `attach_ammo`; the test is `== Some(true)`.)
+- `lab_options.js`: the table has Location, Ammunition (a select where the bin has a choice, else the bin's name), Rounds and Half load (checkbox); merged with CR-AMMOUI's no-Bin-column layout. Message when none: "This unit carries no ammunition."
+- Half loads (Core p.37 "Ammo Bin Loads", Daniel's checkbox idea): FORCES "ammo" key `"<loc>:<slot>:half": "1"`; `ammo::halve_bin` halves the rounds rounded down, run BEFORE a munition choice so the multiplier applies after the half load, as the book says (`setup.rs`).
+- Sweep of all 4,227 unit files' bin kinds: ATM, LB-X (cluster is its own bin), MML (LRM and SRM bins) and Streak / Ultra / Gauss / MG / Thunderbolt / MRM bins have no choice, by design or by the current table. OPEN QUESTION for Daniel (backlog): "Artemis-capable" LRM / SRM bins and MML bins also show no munition choice, because `bin_choices` ignores any bin with a kind; the book (pp.192-193) lets LRM / SRM launchers use special munitions.
+- Test: `start_states.rs` `a_half_load_halves_a_bins_rounds_before_a_munition_multiplier`.
+
 ### 2026-12-13 (CR-AMMOUI) - Ammo names on the play page, Configure unit, the unit sheet's overlap, the phone team list (REVIEW PENDING (higher-level model))
 
 Daniel (play test of CR-TOAMMO): a unit configured with several ammo types kept the file's bin name "in the weapons tab or the critical tab. It should" show the round; "in the configuration window the 'Bin' column is redundant. The selected ammo is the bin"; on an upright phone the team window's Configure and Remove buttons "need to be scrolled to"; in the edit unit stats window "the weapons list at the bottom is overlapping with the other and ammo zones".

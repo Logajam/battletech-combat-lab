@@ -574,6 +574,22 @@ pub fn munition_multiplier(munition: &str) -> f64 {
     }
 }
 
+/// A unit's setup chose a half load for this bin (FORCES "ammo" key "<loc>:<slot>:half"; Core p.37 "Ammo Bin Loads"): the rounds are
+/// halved, rounded down. Applied BEFORE a special munition's multiplier, which the book applies only after the half load.
+pub fn halve_bin(b: &mut Battle, u: UnitId, location: &str, slot: usize) {
+    let name = b.units[u].side_name.clone().unwrap_or_default();
+    let Some(Slot::Item(id)) = b.units[u].crits.get(location).and_then(|v| v.get(slot)).cloned() else {
+        b.log(format!("  {}: half load for {} slot {} ignored - no bin there.", name, location, slot + 1));
+        return;
+    };
+    let e = &mut b.units[u].items[id];
+    let Some(s) = e.shots_left.filter(|_| e.category.as_deref() == Some("ammo")) else { return };
+    e.shots_left = Some(s.div_euclid(2));
+    update_explosion(e);
+    let bin = e.name.clone();
+    b.log(format!("  {}: {} carries a half load (chosen in the unit's setup).", name, bin));
+}
+
 /// A unit's setup chose this bin's ammunition (FORCES "ammo"): the bin at `location`, `slot` (any slot of it) is loaded
 /// with `munition` if `bin_choices` allows it; anything else is a log line, not a silent default.
 pub fn choose_bin_munition(b: &mut Battle, u: UnitId, location: &str, slot: usize, munition: &str) {
