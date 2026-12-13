@@ -310,6 +310,10 @@ fn land_round(b: &mut Battle, s: &PendingStrike, at: (i64, i64)) {
 /// in the six hexes next to it, friend or foe, roster order. The hit-location side is taken from `from` (the launcher)
 /// for the impact hex and from the impact hex for its ring. `skip`: a unit the caller has already dealt with.
 pub fn area_strike(b: &mut Battle, from: (i64, i64), impact: (i64, i64), damage: i64, splash: i64, skip: Option<UnitId>) {
+    // an artillery strike clears minefields in the struck hex (p.156)
+    if let Ok(label) = hex_geometry::hex_label(impact.0, impact.1) {
+        crate::hex_munitions::clear_by_blast(b, &label);
+    }
     for u in 0..b.units.len() {
         if Some(u) == skip || b.is_destroyed(u) {
             continue;

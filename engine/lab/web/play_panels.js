@@ -711,11 +711,13 @@ function tabAlso(l) {
       // BACK UP (Daniel, 2026-11-27: "a Back up movement action is missing in the inspector"): it was a button of the old Move page and was lost
       // when the tabs went live; walking points only, and not while standing up or jumping
       if (!S.mv.entry && S.mv.walk > 0 && !standing() && !jumpOn()) it.push(`<button data-act="opt" data-k="back" class="${S.backOn ? "on" : ""}">Back up</button>`);
-      if (typeof standing === "function" && standing()) it.push(b(`Stand up (${S.req.tn}+)`, 'data-act="standup"'));
+      if (typeof standing === "function" && standing()) { it.push(b(`Stand up (${S.req.tn}+)`, 'data-act="standup"')); it.push(b("Eject", 'data-act="stand-eject"')); }
       else { if (dropOk(null)) it.push(b("Drop prone (+1 MP)", 'data-act="opt" data-k="drop"')); it.push(b("Eject", 'data-act="opt" data-k="eject"')); }
     }
     if (k === "fire") {
-      // PICK UP A CLUB is not built (backlog P8 (b)): its greyed placeholder button was taken out in the help text pass (2026-12-12)
+      // PICK UP A CLUB (R15, pp.56, 79): instead of firing; the engine obeys the button (a person's unit never picks one up by itself)
+      const cl = eq(a).modes && eq(a).modes.club;
+      if (cl && (cl.can || cl.on)) it.push(`<button data-act="sw-club" data-u="${a.id}" data-v="${cl.on ? 0 : 1}" class="${cl.on ? "on" : ""}" title="Picks up the ${esc(cl.kind || "club")} here instead of firing this turn (pp.56, 79)">${cl.on ? "Will pick up the " : "Pick up the "}${esc(cl.kind || "club")}</button>`);
     }
     for (const j of (eq(a).jammed || [])) it.push(off(`Unjam ${esc(tabName(j.name))}`, "the switch is in the Weapons tab's equipment list"));
   } else if (foe) {
@@ -863,6 +865,17 @@ function tabPhys(u) {
     <div class="w"><div class="l1 ph"><b>Punch (each arm)</b><span>${pt}</span><span>${Math.ceil(t / 10)}</span><span></span></div></div>
     <div class="w"><div class="l1 ph"><b>Kick (each leg)</b><span>${pt}</span><span>${Math.floor(t / 5)}</span><span></span></div></div></div>`;
 }
+// what entering a hex costs the active unit and its risks (query "entry_look", Daniel 2026-12-12: the Hex tab), kept with the state it was asked in
+const tabEntrySeen = {};
+function tabEntry(u, l) {
+  if (!u || u.team !== S.myTeam || !u.hex || !l) return null;
+  const key = JSON.stringify([u.id, u.hex, l, u.prone, u.crit_alive]), got = tabEntrySeen[key];
+  if (got) return got === "wait" ? null : got;
+  tabEntrySeen[key] = "wait";
+  const seq = S.seq;
+  query({ q: "entry_look", unit: u.id, hex: l }).then((r) => { if (seq !== S.seq || !r || r.error || !r.entry) { delete tabEntrySeen[key]; return; } tabEntrySeen[key] = r.entry; drawWings(); if (typeof drawInsp === "function") drawInsp(); }, () => { delete tabEntrySeen[key]; });
+  return null;
+}
 // the last answer of "phys_look" for a unit, kept with the state it was asked in
 const tabPhysSeen = {};
 function tabPhysLook(u) {
@@ -963,7 +976,9 @@ function pageHtml(tab, ctx) {
       here.filter((x) => spotting(me, x.id) || spotCount(x.id)).forEach((x) => acts.push(`<button data-act="spot" data-t="${x.id}">${spotting(me, x.id) ? "Unspot" : "Spot"} ${esc(x.name)}</button>`));
       if (spotting(me, "hex:" + l) || spotCount("hex:" + l) !== 0) acts.push(`<button data-act="spot" data-t="hex:${l}">${spotting(me, "hex:" + l) ? "Unspot" : "Spot"} this hex</button>`); }
     if (moving() && !here.length && reachHas(l)) acts.push(`<button data-act="opt" data-k="moveto" data-l="${l}">Plan a move here</button>`);
-    return `<h4>Hex ${l}</h4><div class="kv"><span>Level</span><span>${h.l || 0}</span><span>Terrain</span><span>${esc(terrainText(h))}</span>${a && a.hex ? `<span>Range</span><span>${dist(a.hex, l)} hex${dist(a.hex, l) === 1 ? "" : "es"} from ${esc(a.name)}</span>` : ""}</div>
+    const en = !here.length && a && a.team === S.myTeam ? tabEntry(a, l) : null;
+    const enRow = en ? `<span>Entering</span><span>${en.cost == null ? "not allowed from " + esc(en.from) : en.cost + " MP from " + esc(en.from)}</span>${(en.risks || []).map((x) => `<span>Risk</span><span>${esc(x)}</span>`).join("")}` : "";
+    return `<h4>Hex ${l}</h4><div class="kv"><span>Level</span><span>${h.l || 0}</span><span>Terrain</span><span>${esc(terrainText(h))}</span>${enRow}${a && a.hex ? `<span>Range</span><span>${dist(a.hex, l)} hex${dist(a.hex, l) === 1 ? "" : "es"} from ${esc(a.name)}</span>` : ""}</div>
       <h4>In this hex</h4>${here.length ? here.map((x) => `<div>${esc(x.name)} ${esc(x.mech || "")}${x.shutdown ? " (shut down)" : ""}${x.prone ? " (prone)" : ""}</div>`).join("") : '<p class="msg">Nothing.</p>'}
       ${acts.length ? `<h4>Special actions</h4><div class="acts">${acts.join("")}</div>` : ""}`;
   }

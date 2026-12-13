@@ -650,6 +650,35 @@ fn a_units_own_physical_attacks_can_be_looked_up_at_any_time() {
     panic!("no unit question in 2000 polls");
 }
 
+/// The Hex tab's "entering costs N MP" (Batch 3): a look at what a hex costs the unit, from the engine's own step cost. Changes nothing.
+#[test]
+fn what_entering_a_hex_costs_can_be_looked_up() {
+    let sc = two_v_two("entry_look");
+    let team = sc.battle(Box::new(PcgDice::new(1))).units[0].team.clone().unwrap();
+    let game = Game::start(Arc::new(sc), 3, vec![team], Value::Null, None);
+    let wait = Duration::from_secs(60);
+    for _ in 0..2000 {
+        let p = game.poll(wait);
+        match p["state"].as_str().unwrap() {
+            "done" | "failed" => panic!("no question came to look from"),
+            "waiting" => continue,
+            _ => {}
+        }
+        let r = &p["request"];
+        let (Some(u), Some(hex)) = (r["unit"].as_u64(), r["hex"].as_str()) else {
+            game.answer(p["seq"].as_u64().unwrap(), plain_answer(r)).unwrap();
+            continue;
+        };
+        let look = game.query(json!({"q": "entry_look", "unit": u, "hex": hex}), wait);
+        let e = &look["entry"];
+        assert!(e.is_object(), "entry_look answered: {}", look);
+        assert!(e["risks"].is_array() && e["from"].is_string(), "{}", look);
+        assert_eq!(game.poll(wait)["seq"], p["seq"], "a look changes nothing");
+        return;
+    }
+    panic!("no unit question in 2000 polls");
+}
+
 // code review S5: a game the page leaves is closed; its waiting battle stops and its thread lets go of the game
 #[test]
 fn a_closed_game_frees_its_battle() {

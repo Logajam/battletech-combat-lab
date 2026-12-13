@@ -155,7 +155,7 @@ let ENGINE_LINE = Promise.resolve();
 // out was refused at random; the look-ups of the game now wait their turn on their own line (answers go as before).
 let QUERY_LINE = Promise.resolve();
 // a LOOK at the game (the REC layer's "history", the map's line-of-sight "los_from") changes nothing: it is not written into the save, not queued, not sent to the other player
-const isLook = (body) => !!(body.query && (body.query.q === "history" || body.query.q === "los_from" || body.query.q === "phys_look" || body.query.q === "takeover"));
+const isLook = (body) => !!(body.query && (body.query.q === "history" || body.query.q === "los_from" || body.query.q === "phys_look" || body.query.q === "entry_look" || body.query.q === "takeover"));
 function api(name, body) {
   if (ONL && !REMOTE_APPLY && (name === "play_answer" || (name === "play_query" && !(body.query && body.query.q === "history")))) {
     const run = async () => {

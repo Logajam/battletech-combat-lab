@@ -18,7 +18,7 @@
 //     its Target Number, every field there on its own (friend or foe). A hit rolls the Kick Location Table front column for
 //     each damage grouping, 5 points each, and the field loses one grouping; a miss changes nothing. Minefields stay
 //     visible: no hidden-information rules.
-//   NOT BUILT: clearing minefields by artillery or a 15-damage missile (p.156); popup emplacements; infantry / hover / VTOL
+//   Clearing minefields by artillery or a 15-damage missile (p.156): `clear_by_blast`. NOT BUILT: popup emplacements; infantry / hover / VTOL
 //     (which never trigger them; the engine has only 'Mechs).
 use crate::battle::{Battle, UnitId};
 use crate::hex_geometry;
@@ -235,4 +235,30 @@ pub fn land(b: &mut Battle, attacker: UnitId, weapon: usize, munition: &str, imp
         _ => return false,
     }
     true
+}
+
+
+/// CLEARING MINEFIELDS by a blast (Core p.156; Daniel, 2026-12-12): a hex struck by artillery (or a missile volley of 15+ damage declared at the
+/// hex to clear it) - each minefield controller in the hex rolls 2D6 separately, and any 5+ removes every minefield there, friend's and foe's
+/// alike. Only the struck hex counts, whatever the radius; the minefields removed this way do not explode.
+pub fn clear_by_blast(b: &mut Battle, label: &str) {
+    let mut owners: Vec<String> = Vec::new();
+    for m in b.minefields.iter().filter(|m| m.hex == label) {
+        if !owners.contains(&m.owner) {
+            owners.push(m.owner.clone());
+        }
+    }
+    if owners.is_empty() {
+        return;
+    }
+    let mut cleared = false;
+    for o in &owners {
+        let roll = b.roll_2d6();
+        b.log(format!("      Minefield in {} ({}): clearing roll {} ({}; p.156).", label, o, roll, if roll >= 5 { "5+: cleared" } else { "stays" }));
+        cleared |= roll >= 5;
+    }
+    if cleared {
+        b.minefields.retain(|m| m.hex != label);
+        b.log(format!("      Every minefield in {} is cleared (p.156).", label));
+    }
 }

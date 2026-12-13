@@ -60,6 +60,14 @@ pub fn found_here(b: &Battle, u: UnitId) -> Vec<&'static str> {
 
 /// Ranged phase, after declarations: the bot's pick-up rule. Returns the kind picked up, or None.
 pub fn maybe_pick_up(b: &mut Battle, u: UnitId, fired_anything: bool) -> Option<&'static str> {
+    // a person's unit picks one up only when asked to (the Hex tab's button); the wish lasts one turn
+    let side = b.units[u].side_name.clone().unwrap_or_default();
+    if b.player.is_player(&side) {
+        let wish = b.player.unit_mut(&side).club_pick.take();
+        if wish != Some(true) {
+            return None;
+        }
+    }
     let m = &b.units[u];
     if matches!(&m.club, Some(Some(_))) || fired_anything || m.prone || m.shutdown {
         return None;

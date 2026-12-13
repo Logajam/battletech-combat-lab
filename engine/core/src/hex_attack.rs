@@ -765,6 +765,16 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         crate::hex_munitions::land(b, attacker, w, &r.munition, at);
         return;
     }
+    // A MISSILE VOLLEY OF 15+ DAMAGE at a hex with minefields in it clears them (p.156): declared at the hex, on a hit, no Cluster Hits Table roll
+    if r.munition == "standard" && b.units[attacker].items[w].damage_type.as_deref() == Some("Missile") && b.minefields.iter().any(|m| m.hex == at_label) {
+        let rack = b.units[attacker].items[w].rack_size.unwrap_or(0);
+        let per = if b.units[attacker].items[w].name.to_uppercase().contains("SRM") { 2 } else { 1 };
+        if rack * per >= 15 {
+            b.log(format!("      {} rated damage {}: aimed at clearing the minefields in {} (p.156).", b.units[attacker].items[w].name, rack * per, at_label));
+            crate::hex_munitions::clear_by_blast(b, &at_label);
+            return;
+        }
+    }
     // FIRE (p.123): inferno missiles by the missile, heat-causing weapons by the heat they would put on a BattleMech
     if fire_modes::is_inferno(&r.plan) || r.munition == "incendiary" {   // incendiary missiles count as inferno ones toward a fire (stand-in: TO:AR Starting Fires table, on hold)
         let rack = b.units[attacker].items[w].rack_size.unwrap_or(1);

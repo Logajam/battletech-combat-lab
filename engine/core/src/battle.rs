@@ -163,6 +163,8 @@ pub struct Battle {
     pub shield_moved: Vec<UnitId>,
     /// this Ranged Attack Phase's declarations so far, for the board's arrows: (attacker, target, [(weapon, target number)]). No rolls, no
     /// results: those wait until every unit has declared. Cleared when the phase ends.
+    /// the hexes each unit passed through in this turn's move, kept only in a game with a person in it (the page draws them as faint lines)
+    pub moved_route: std::collections::BTreeMap<UnitId, Vec<String>>,
     pub fire_declared: Vec<(UnitId, UnitId, Vec<(String, i64)>)>,
     /// every weapon declared this phase with its number in named items (Daniel, 2026-12-12: the full math of other units' attacks and of
     /// attacks at hexes): (attacker, target unit or hex label, weapon name, number, parts). Never rolls.
@@ -289,6 +291,7 @@ impl Battle {
             tag_hex_pick: None,
             ranged_acted: Vec::new(),
             shield_moved: Vec::new(),
+            moved_route: Default::default(),
             fire_declared: Vec::new(),
             decl_math: Vec::new(),
             minefields: Vec::new(),
