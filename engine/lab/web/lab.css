@@ -679,3 +679,14 @@ svg.c3e-ln { position: absolute; left: 0; top: 0; pointer-events: none; z-index:
 .c3e-float { position: fixed; z-index: 99999; pointer-events: none; background: #fff; color: #20242b; border: 2px solid #f0c43c; padding: 2px 6px 2px 3px; display: flex; gap: 5px; align-items: center; font-size: 12px; box-shadow: 0 3px 10px #0008; }
 .saved-ui { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; flex: 1 1 100%; }
 .saved-ui[hidden] { display: none; }
+
+/* the unit sheet's equipment picker shares the class with the Units page's unit picker, whose fixed height (and z-index, background) it must not take: its folders would spill over the weapons list below it (Daniel, 2026-12-13) */
+.sheet-scroll .picker { height: auto; min-height: 0; z-index: auto; background: none; flex: none; }
+/* an upright phone: the team list's Configure and Remove buttons must show without scrolling sideways (Daniel, 2026-12-13): the skill boxes are one digit wide, the columns have no spare padding */
+@media (max-width: 600px) {
+  .team .list th, .team .list td { padding-left: 2px; padding-right: 2px; }
+  .team .list input[type=number] { width: 2.3em; padding: 0 1px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+  .team .list input[type=number]::-webkit-inner-spin-button, .team .list input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .team .list td.num, .team .list th.num { width: 5ch; }
+  .team .list td.acts .btn.small { padding-left: 6px; padding-right: 6px; min-width: 0; }
+}

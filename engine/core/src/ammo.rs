@@ -441,7 +441,7 @@ pub fn take(b: &mut Battle, u: UnitId, weapon: ItemId, munition: Option<&str>, k
     let it = &mut b.units[u].items[best];
     it.shots_left = it.shots_left.map(|n| n - 1);
     update_explosion(it);
-    let note = format!("{}: {} shots left", it.name, it.shots_left.unwrap());
+    let note = format!("{}: {} shots left", crate::mech_state::loaded_name(it), it.shots_left.unwrap());
     (note, mun_of(b, best))
 }
 

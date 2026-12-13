@@ -247,3 +247,19 @@ fn an_airburst_shot_at_a_hex_is_four_higher_than_shaped_charge_and_a_hit_burns_t
     }
     assert!(hit_once, "a hit in 20 seeds");
 }
+
+// ---- what the play page shows (Daniel, 2026-12-13: "the name of the ammo bin did not update in the weapons tab or the critical tab") --------
+
+#[test]
+fn a_bin_loaded_with_a_special_round_is_named_for_it_on_the_play_page_and_a_plain_bin_keeps_its_name() {
+    let b = battle("to_mortar", 1);
+    let all = bins(&b, 0, "Clan Mech Mortar-8");
+    let ab = all.iter().find(|x| x.1 == "airburst").unwrap().0;
+    let sc = all.iter().find(|x| x.1 == "standard").unwrap().0;
+    let named = btsim_core::mech_state::loaded_name(&b.units[0].items[ab]);
+    assert!(named.starts_with(&b.units[0].items[ab].name) && named.ends_with("(Airburst)"), "{}", named);
+    assert_eq!(btsim_core::mech_state::loaded_name(&b.units[0].items[sc]), b.units[0].items[sc].name, "a standard bin keeps the file's name");
+    // the Crits tab's slot names carry it too
+    let any = b.units[0].crits.keys().any(|l| btsim_core::mech_state::display_crits_loaded(&b.units[0], l).iter().any(|n| n.ends_with("(Airburst)")));
+    assert!(any, "an airburst bin's slot reads as airburst");
+}

@@ -532,7 +532,7 @@ pub fn check_ammo_explosion(b: &mut Battle, bots: &mut dyn crate::orchestrator::
         return false;
     }
     let (location, bin) = choose_exploding_bin(b, bots, u, &bins);
-    let bin_name = b.units[u].items[bin].name.clone();
+    let bin_name = crate::mech_state::loaded_name(&b.units[u].items[bin]);
     b.log(format!("  [Heat] {}: {} explosion avoid roll at heat {}: needs {}, rolled {} - {} in {} EXPLODES.", name, kind, level, tn, roll, bin_name, location));
     destroy_bin_slots(&mut b.units[u], bin);
     b.units[u].items[bin].exploded = true;

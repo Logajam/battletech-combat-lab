@@ -1349,7 +1349,27 @@ pub fn compute_mechanical_jump_booster_mp(mech: &Mech) -> i64 {
 }
 
 pub fn display_crits(mech: &Mech, location: &str) -> Vec<String> {
-    mech.crits[location].iter().map(|s| slot_name(mech, s).to_string()).collect()
+    display_crits_loaded(mech, location)
+}
+
+/// An ammo bin's name with the round it is loaded with: "ISAmmoLRM10 (Semiguided)". A bin of the file's own (standard) round keeps its name.
+/// The play page's bin lists and Crits tab use it, so a bin set in Configure unit shows what it holds (Daniel, 2026-12-13); the battle log
+/// and the results' critical-slot map use it too (Daniel, 2026-12-13: "Battle Logs and the results should also use the correct name").
+pub fn loaded_name(it: &Equipment) -> String {
+    match it.munition.as_deref() {
+        // Artemis and Narc are capabilities the file's own name already states ("ISLRM15 Ammo Artemis-capable", "ISNarc Pods"), not a changed round
+        Some(m) if it.category.as_deref() == Some("ammo") && m != "standard" && !matches!(m, "artemis4" | "artemis5") && !it.name.to_lowercase().replace(|c: char| !c.is_ascii_alphanumeric(), "").contains(&m.replace('_', "")) && !(it.name.to_lowercase().contains("narc") && matches!(m, "narc" | "homing" | "explosive" | "ecm" | "haywire" | "nemesis")) => {
+            let t = m.replace('_', " ");
+            let mut c = t.chars();
+            format!("{} ({}{})", it.name, c.next().map(|f| f.to_uppercase().to_string()).unwrap_or_default(), c.as_str())
+        }
+        _ => it.name.clone(),
+    }
+}
+
+/// `display_crits` with each ammo slot named by `loaded_name`
+pub fn display_crits_loaded(mech: &Mech, location: &str) -> Vec<String> {
+    mech.crits[location].iter().map(|s| match s { Slot::Item(id) => loaded_name(&mech.items[*id]), Slot::Name(n) => n.clone() }).collect()
 }
 
 #[cfg(test)]

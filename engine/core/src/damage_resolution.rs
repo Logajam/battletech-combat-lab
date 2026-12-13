@@ -652,7 +652,7 @@ pub fn resolve_slot_hit(b: &mut Battle, u: UnitId, location: &str, slot_idx: usi
             let name = b.units[u].items[id].name.clone();
             b.units[u].destroyed_slot_info.insert((location.to_string(), slot_idx), SlotInfo { name: name.clone(), instance_id: Some(id) });
             b.units[u].crits.get_mut(location).unwrap()[slot_idx] = Slot::name("DESTROYED");
-            b.log(format!("    {}/{} Criticals: {} slot hit.", idx, total, name));
+            b.log(format!("    {}/{} Criticals: {} slot hit.", idx, total, crate::mech_state::loaded_name(&b.units[u].items[id])));
             if b.ev("CRIT").live() {
                 let kind = {
                     let m = &b.units[u];

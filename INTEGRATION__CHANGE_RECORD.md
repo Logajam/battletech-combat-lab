@@ -1,3 +1,13 @@
+### 2026-12-13 (CR-AMMOUI) - Ammo names on the play page, Configure unit, the unit sheet's overlap, the phone team list (REVIEW PENDING (higher-level model))
+
+Daniel (play test of CR-TOAMMO): a unit configured with several ammo types kept the file's bin name "in the weapons tab or the critical tab. It should" show the round; "in the configuration window the 'Bin' column is redundant. The selected ammo is the bin"; on an upright phone the team window's Configure and Remove buttons "need to be scrolled to"; in the edit unit stats window "the weapons list at the bottom is overlapping with the other and ammo zones".
+
+- **Bin names carry the round.** `mech_state::loaded_name` gives "<file name> (Airburst)" for a bin loaded with anything but the standard round; `display_crits_loaded` does it for a location's slots. The play session uses them for the Crits tab and the weapon bin lists, and `display_crits` itself now does too, so the battle log (slot hits, "Current crit slots", ammo explosions, "shots left" notes) and the results' critical-slot map name the round (Daniel, 2026-12-13: "Battle Logs and the results should also use the correct name"). No suffix where the file's own name already says it (Artemis-capable, Narc-capable, Inferno, Homing). The 62 reference battles are identical: no reference unit carries a changed round, so no `--update` was needed.
+- **Configure unit:** the Bin column is gone; each bin is one drop-down whose entries read "<bin>: <round>" (`lab_options.js`).
+- **Unit sheet overlap:** the sheet's equipment picker shares the class `.picker` with the Units page's unit picker and took its fixed height (58vh, up to 480px), so its folders spilled onto the Weapons and equipment list; `.sheet-scroll .picker` now resets it (`lab.css`).
+- **Phone team list** (600px and narrower): skill boxes one digit wide, no spin buttons, tighter cell padding, BV column 5 characters; the Configure and Remove buttons show without scrolling (checked at 390px wide).
+- Test: `to_ammo.rs` (13 now).
+
 ### 2026-12-13 (CR-TOAMMO) - TO:AUE ammunition: 'Mech mortar rounds, MML rounds, Copperhead shells (REVIEW PENDING (higher-level model))
 
 Daniel: "MML's, Copperhead, and Mech Mortars: Air burst and armor piercing. Get those built and published please." He had just tried to field a 'Mech mortar design: "It said it had no ammo, and wouldn't even let me configure the ammo."
