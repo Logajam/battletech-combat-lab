@@ -177,7 +177,7 @@
     mv.hexPts = (l, k = 1, up = 0) => {
       if (!is3d()) { const c = mv.centre(l); return mv.pts(c[0], c[1], k); }
       const ps = [0, 1, 2, 3, 4, 5].map((i) => tt.project(l, k * Math.cos(Math.PI / 3 * i), k * Math.sin(Math.PI / 3 * i), up));
-      return ps.every(good) ? ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ") : "0,0 0,0 0,0";
+      return ps.every(good) ? ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ") : "0,0 0,0 0,0 0,0 0,0 0,0";   // six corners, all at 0,0 (a hex off the 3D view): callers index all six
     };
     // the 3D camera, for the debug readout (Daniel, 2026-12-06): where it looks, its angles and distance, and where it stands in the world
     mv.camInfo = () => { if (!is3d() || !tt.three) return null; const c = tt.camera, p = tt.three.camera.position; return { tx: c.tx, tz: c.tz, yaw: c.yaw, tilt: c.tilt, dist: c.dist, persp: c.persp, x: p.x, y: p.y, z: p.z }; };

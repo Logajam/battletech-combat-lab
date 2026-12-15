@@ -21,7 +21,7 @@
   <div class="menu" id="menu" role="menu" hidden>
     <button class="mi" id="resume-btn" role="menuitem" hidden>Resume game</button>
     <button class="mi" id="open-game-btn" role="menuitem">Open game file&hellip;</button><input type="file" id="open-game-file" accept=".json,application/json" hidden>
-    <button class="mi" id="open-run" role="menuitem">Open run file&hellip;</button><input type="file" id="open-run-input" accept=".json,.combatlab" hidden>
+    <button class="mi" id="open-run" role="menuitem">Open run file&hellip;</button><input type="file" id="open-run-input" accept=".json,.battlerom,.combatlab" hidden>
     <button class="mi" id="save-run" role="menuitem" disabled>Save run to a file&hellip;</button>
     <hr>
     <button class="mi" id="cu-open" role="menuitem">Accounts and custom units&hellip;</button>
@@ -69,7 +69,7 @@
           <button class="btn" id="ub-adv-btn">Advanced search&hellip;</button>
         </div>
         <div class="list sunken ub-list" id="ub-lib"><table id="ub-list"><thead></thead><tbody></tbody></table></div>
-        <div class="list sunken ub-list" id="cu-wrap" hidden><table id="cu-list" class="leaves"><thead><tr><th class="eyeh" title="Click an eye to open that unit's sheet"></th><th>Type</th><th>Name</th><th>Tons</th><th>BV</th><th>By</th></tr></thead><tbody></tbody></table></div>
+        <div class="list sunken ub-list" id="cu-wrap" hidden><table id="cu-list" class="leaves"><thead><tr><th class="eyeh" title="Click an eye to open that unit's sheet"></th><th>Type</th><th>Unit</th><th>Model</th><th>Tons</th><th>BV</th><th>By</th></tr></thead><tbody></tbody></table></div>
         <div class="note" id="cu-count"></div><div class="note" id="cu-status" role="status"></div>
         <div class="note" id="ub-picked"></div>
         <div class="note" id="ub-count"></div>
@@ -241,12 +241,12 @@
       <p class="note"><b>From this device:</b> <button class="btn" id="cu-files">Pick .mtf files&hellip;</button> (works on a phone too). <button class="btn" id="cu-trust-btn" aria-expanded="false">Trust but verify&hellip;</button></p>
       <div class="note" id="cu-trust" hidden>
         <p><b>What you are trusting.</b> Linking an account means trusting four things: this website's code (the page you loaded), your browser, Mordel.Net and MekBay. This page cannot prove that the code the website serves is the code in the public source; if that matters to you, use an account you would not mind losing.</p>
-        <p><b>What is stored, and where.</b> Your Mordel.Net key (<code>combatlab.mordel.key</code>) and your MekBay user id (<code>combatlab.mekbay.id</code>) are in this browser's local storage. Copies are also inside the saved-list records in the browser's IndexedDB (<code>combatlab-custom</code>). Nothing is kept on a server of ours. Forget key / Forget id removes them.</p>
+        <p><b>What is stored, and where.</b> Your Mordel.Net key (<code>battlerom.mordel.key</code>) and your MekBay user id (<code>battlerom.mekbay.id</code>) are in this browser's local storage. Copies are also inside the saved-list records in the browser's IndexedDB (<code>combatlab-custom</code>). Nothing is kept on a server of ours. Forget key / Forget id removes them.</p>
         <p><b>Where it is sent.</b> The Mordel key goes only to mordel.net, in a request header (never in the web address). The MekBay id goes only to mekbay.com, over its WebSocket. Online play also talks to the relay (to swap the short room code for the connection details) and to two public STUN servers (Cloudflare and Google), which see your network address like in any peer-to-peer game; no key is ever sent there.</p>
         <p><b>How to check it yourself.</b> Open your browser's developer tools. <i>Application</i> (or <i>Storage</i>): look under Local Storage and IndexedDB for the names above. <i>Network</i>: filter by mordel.net and mekbay.com and read the requests' addresses and headers; look at every other host the page contacts.</p>
         <p><b>The public source.</b> github.com/Logajam/battletech-combat-lab (search <code>custom_units.js</code> for everything that touches a key).</p>
         <p><b>Taking a key back.</b> Mordel.Net: make a new API key on your profile page, which cancels the old one. MekBay: the user id works like a password, so ask MekBay, or stop using that account's saved units.</p>
-        <p><b>Known limits.</b> In an online game both machines know the dice seed, so a modified page on one side could foresee the dice. The relay's five-character room code can be guessed by a determined stranger (a longer code and a guess limit are planned). The pages carry no Content Security Policy yet.</p>
+        <p><b>Known limits.</b> In an online game both machines know the dice seed, so a modified page on one side could foresee the dice. The relay's room code is seven characters, and each network address may give only a few wrong codes a minute before it is locked out for a while. The pages carry no Content Security Policy yet.</p>
       </div>
       <fieldset class="acct" id="acct-mordel">
         <legend>Mordel.Net</legend>

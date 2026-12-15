@@ -11,7 +11,7 @@ pub const SHOTS_PER_DISPENSER: usize = 2;
 pub const GROUPS_PER_SHOT: i64 = 2;
 pub const MINE_KIND: &str = "conventional";
 
-fn is_dispenser(b: &Battle, u: UnitId, id: ItemId) -> bool {
+pub fn is_dispenser(b: &Battle, u: UnitId, id: ItemId) -> bool {
     let it = &b.units[u].items[id];
     it.category.as_deref() != Some("ammo") && crate::equipment_systems::norm(it.canonical.as_deref().unwrap_or(&it.name)).contains("MINEDISPENSER")
 }

@@ -94,13 +94,13 @@ const AUTO = `(() => {
     await X.ctx.close(); await Y.ctx.close();
   }
 
-  // ---- 2. the short room code (through the relay): the host reads out five characters, the guest types them, nothing is pasted
+  // ---- 2. the short room code (through the relay): the host reads out seven characters, the guest types them, nothing is pasted
   const A = await lab("Dana", true), B = await lab("Sam", true);
   await A.p.click("#online-btn"); await btn(A.p, "Host a game");
   await A.p.waitForSelector("#online-short", { timeout: 30000 });
   const room = (await A.p.textContent("#online-short")).trim();
   console.log("ROOM CODE " + room);
-  if (!/^[A-Z2-9]{5}$/.test(room)) fail("the room code is not five characters: " + room);
+  if (!/^[A-Z2-9]{7}$/.test(room)) fail("the room code is not seven characters: " + room);
   await B.p.click("#online-btn"); await btn(B.p, "Join a game");
   await B.p.locator("textarea:not([readonly])").first().fill(room); await btn(B.p, "Join");
   await waitOn(A); await waitOn(B);
@@ -213,7 +213,7 @@ const AUTO = `(() => {
       const t0 = Date.now();
       for (const x of [A, B]) {
         await x.p.waitForFunction((g) => window.__online && __online.on && __online.peer && __online.peer.state === "open" && __online.peer.room && __online.peer.room.gen > g, genBefore, { timeout: 180000, polling: 500 })
-          .catch(async () => { console.log(x.name + " NOT REJOINED " + JSON.stringify(await x.p.evaluate(() => ({ on: window.__online && __online.on, st: __online.peer && __online.peer.state, room: __online.peer && __online.peer.room, rec: localStorage.getItem("combatlab.online.game") && "kept", log: __online.peer ? __online.peer.log.slice(-12) : [], err: document.getElementById("run-error").textContent })))); throw new Error("no rejoin after both pages closed"); });
+          .catch(async () => { console.log(x.name + " NOT REJOINED " + JSON.stringify(await x.p.evaluate(() => ({ on: window.__online && __online.on, st: __online.peer && __online.peer.state, room: __online.peer && __online.peer.room, rec: localStorage.getItem("battlerom.online.game") && "kept", log: __online.peer ? __online.peer.log.slice(-12) : [], err: document.getElementById("run-error").textContent })))); throw new Error("no rejoin after both pages closed"); });
       }
       for (const x of [A, B]) if ((await x.p.evaluate(() => __online.peer.room.code)) !== codeBefore) fail(x.name + " rejoined through another room");
       pa = await gameFrame(A); pb = await gameFrame(B);
@@ -316,7 +316,7 @@ def main():
     a = ap.parse_args()
     if not shutil.which("node"):
         print("SKIPPED: no node"); return 77
-    if a.rebuild or not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
+    if a.rebuild or not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")])
     handler = lambda *args, **kw: Isolated(*args, directory=WEB, **kw)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)

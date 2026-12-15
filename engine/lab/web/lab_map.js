@@ -1,4 +1,4 @@
-// COMBAT LAB page, part 4 of 7: Map page, map preview, starting zones. The parts: see the top of lab.js.
+// BATTLEROM page, part 4 of 7: Map page, map preview, starting zones. The parts: see the top of lab.js.
 // ---------------------------------------------------------------- MAP page
 function drawBoards() {
   const words = $("board-search").value.toLowerCase().split(/\s+/).filter(Boolean);

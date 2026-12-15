@@ -34,7 +34,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `bug_report.js` (0): 
 - `boardart.js` (0): 
 - `lab.js` (26): `DEMO`, `$`, `NAMED`, `STORE`, `CLASSES`, `lab`, `api`, `setStatus`, `fmtSecs`, `pct`, `esc`, `c3Members`, `c3Increase`, `sideName`, `unitBv`, `colourOf`, `defaultColour`, `freshTeamName`, `boardOfSetup`, `liveTeams`, `setup`, `save`, `c3FromSetup`, `withAmmo`, `unitEntry`, `restore`
-- `lab_units.js` (73): `drawTeams`, `teamBv`, `drawStrip`, `drawSpare`, `selectTeam`, `addTeam`, `updatePickerTitle`, `placePicker`, `openPicker`, `closePicker`, `COARSE`, `HOLD_MS`, `HOLD_SLOP`, `hintOnce`, `onLongPress`, `commitMode`, `drawCommit`, `startNow`, `readyFlag`, `paintReadyFlags`, `wireCommit`, `LAYOUT_KEY`, `zTop`, `raiseWindow`, `saveLayout`, `narrow`, `clampNum`, `classOf`, `CLASS_SHAPES`, `classIcon`, `teamPanel`, `addUnits`, `addFiles`, `colResize`, `fitZoneLines`, `drawAddTo`, `setTeamCount`, `estimate`, `browse`, `ADV_KEY`, `PRESET_KEY`, `ADV_EMPTY`, `adv`, `availability`, `RANGES`, `store`, `fetchStore`, `weaponLabel`, `NAME_ALIAS`, `nameKey`, `advNeedsFacts`, `typeKey`, `uniqueTypes`, `unique`, `selectHtml`, `checksHtml`, `wlistLabels`, `attachDrop`, `buildAdvanced`, `drawAdvWeapons`, `loadAvailability`, `wantOf`, `passes`, `advCount`, `advPresets`, `initBrowser`, `COLS`, `EYE`, `STRING_SORTS`, `drawBrowser`, `pickedChanged`, `wireDialogMove`, `wireBrowserWindow`
+- `lab_units.js` (79): `drawTeams`, `teamBv`, `drawStrip`, `drawSpare`, `selectTeam`, `addTeam`, `updatePickerTitle`, `placePicker`, `openPicker`, `closePicker`, `COARSE`, `HOLD_MS`, `HOLD_SLOP`, `hintOnce`, `onLongPress`, `commitMode`, `drawCommit`, `startNow`, `readyFlag`, `paintReadyFlags`, `wireCommit`, `LAYOUT_KEY`, `zTop`, `raiseWindow`, `saveLayout`, `narrow`, `clampNum`, `classOf`, `CLASS_SHAPES`, `classIcon`, `UNIT_PARTS`, `unitParts`, `SKILL_MIN`, `SKILL_MAX`, `skillStepper`, `wireSteppers`, `teamPanel`, `addUnits`, `addFiles`, `colResize`, `fitZoneLines`, `drawAddTo`, `setTeamCount`, `estimate`, `browse`, `ADV_KEY`, `PRESET_KEY`, `ADV_EMPTY`, `adv`, `availability`, `RANGES`, `store`, `fetchStore`, `weaponLabel`, `NAME_ALIAS`, `nameKey`, `advNeedsFacts`, `typeKey`, `uniqueTypes`, `unique`, `selectHtml`, `checksHtml`, `wlistLabels`, `attachDrop`, `buildAdvanced`, `drawAdvWeapons`, `loadAvailability`, `wantOf`, `passes`, `advCount`, `advPresets`, `initBrowser`, `COLS`, `EYE`, `STRING_SORTS`, `drawBrowser`, `pickedChanged`, `wireDialogMove`, `wireBrowserWindow`
 - `lab_options.js` (45): `loadOptions`, `OPTIONS_STORE`, `optValue`, `optionRow`, `BOT_FOLDERS`, `botLabel`, `isBotOption`, `SLIDER_LABELS`, `behaviourSliders`, `openDialog`, `openTeamConfig`, `C3E_NAMES`, `C3E_COL`, `c3eBlank`, `c3eNetName`, `c3eTypes`, `c3eComputers`, `c3eLoc`, `c3eGet`, `c3eSet`, `c3eSlots`, `c3ePlaced`, `c3eNetUnits`, `c3eClean`, `c3eRemove`, `c3eSpawn`, `c3eWhy`, `c3ePlace`, `c3eSync`, `c3eUnitRemoved`, `c3eFromLinks`, `c3eEnsure`, `c3eAuto`, `c3eSprite`, `c3eStatusC3`, `c3eStatusHx`, `c3eDraw`, `c3eDecorate`, `c3eLines`, `drawC3`, `openUnitConfig`, `drawOptions`, `optionCounts`, `filterOptions`, `showOptionPane`
 - `lab_map.js` (24): `drawBoards`, `levelColour`, `boardCache`, `parseBoardText`, `getBoard`, `mapParts`, `paintMap`, `deployDepths`, `entryHexes`, `previewToken`, `drawPreview`, `drawPlaylist`, `BOX_LABELS`, `zoneOf`, `zoneGrid`, `paintZoneGrids`, `zonesProblem`, `zonesChanged`, `zoneNote`, `drawZones`, `drawStitch`, `mapCheck`, `resizeStitch`, `randomMap`
 - `lab_results.js` (28): `savedGame`, `refreshResume`, `resumeGame`, `openGameFile`, `playGame`, `runBatch`, `drawResults`, `freshSeed`, `reportCrashes`, `reportFlag`, `labReportFacts`, `openReport`, `drawCrashes`, `applySetup`, `loadUnitStats`, `showCritMap`, `filterByCause`, `bucketFor`, `fillRange`, `drawFilterForm`, `addUnitCondition`, `readFilter`, `openReplay`, `show`, `demoDone`, `demoMatches`, `demoSummary`, `demoApi`
@@ -220,6 +220,9 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 ## 5. Stored preferences and saves (`pref` / `setPref` / `localStorage`)
 
 - `atk`: play.js:23, play_controls.js:217
+- `battlerom.mekbay.id`: lab_log.js:96
+- `battlerom.mordel.key`: lab_log.js:96
+- `battlerom.relay`: online.js:42
 - `bm_`: play.js:21, play.js:22
 - `bm_last_played`: lab_start.js:184, lab_start.js:186, lab_start.js:189
 - `bm_play_result`: lab_start.js:181, play_report.js:36
@@ -227,9 +230,6 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_replay`: lab_results.js:370, lab_start.js:204, play_report.js:22, tt_layer.js:398
 - `bm_save`: lab_online.js:47, lab_online.js:520, lab_results.js:7, lab_results.js:16, tt_layer.js:444
 - `bm_try`: tt_layer.js:373, tt_layer.js:440, tt_layer.js:445
-- `combatlab.mekbay.id`: lab_log.js:96
-- `combatlab.mordel.key`: lab_log.js:96
-- `combatlab.relay`: online.js:32
 - `cvd`: play.js:23, play_controls.js:214
 - `dbg`: play.js:23, play_controls.js:219
 - `dice`: play.js:23, play_controls.js:218

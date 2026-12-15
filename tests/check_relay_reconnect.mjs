@@ -1,28 +1,41 @@
 // The relay's reconnect rooms (P31): a joined room lives on, the host's token buys a new offer, the old reply is forgotten, a stale reply is refused.
-import { route, Room } from "../online_relay/handler.js";
+// And the guess limit (2026-12-15): 7-character codes, a joined room read only with a secret, 5 wrong codes a minute per address, a growing lockout.
+import { route, Room, memoryGuard, CODE_LEN } from "../online_relay/handler.js";
 import assert from "node:assert/strict";
 const rooms = new Map(); let t = 0;
 const roomFor = (c) => { if (!rooms.has(c)) { const m = new Map(); rooms.set(c, new Room({ get: async (k) => m.get(k), put: async (k, v) => void m.set(k, v), delete: async (k) => void m.delete(k) }, () => t)); } return rooms.get(c); };
-const call = async (method, path, body) => { const r = await route(new Request("http://x" + path, { method, body: body ? JSON.stringify(body) : undefined }), roomFor, Math.random); return [r.status, await r.json()]; };
+const guard = memoryGuard(() => t);
+const call = async (method, path, body, ip) => {
+  const r = await route(new Request("http://x" + path, { method, headers: { "cf-connecting-ip": ip || "10.0.0.1" }, body: body ? JSON.stringify(body) : undefined }), roomFor, Math.random, guard);
+  return [r.status, await r.json()];
+};
 const [s0, j0] = await call("POST", "/room", { offer: "O0" });
 assert.equal(s0, 200); assert.ok(j0.token && j0.code);
 const { code, token } = j0;
-assert.deepEqual((await call("GET", "/room/" + code))[1], { offer: "O0", gen: 0 });
+assert.equal(code.length, CODE_LEN); assert.equal(CODE_LEN, 7);
+assert.deepEqual((await call("GET", "/room/" + code))[1], { offer: "O0", gen: 0 }, "a waiting room's offer is open to its code");
+assert.equal((await call("GET", `/room/${code}/answer`))[0], 404, "the reply poll needs the host's token");
+assert.deepEqual(await call("GET", `/room/${code}/answer?t=${token}`), [404, { error: "no reply yet" }]);
 const [sa, ja] = await call("POST", `/room/${code}/answer`, { answer: "A0", gen: 0 });
 assert.equal(sa, 200); assert.ok(ja.guest, "the first reply gives the guest its secret");
 const guest = ja.guest;
+assert.equal((await call("GET", "/room/" + code))[0], 404, "a joined room's offer: not without a secret");
+assert.equal((await call("GET", `/room/${code}?g=WRONG`))[0], 404, "nor with a wrong one");
+assert.deepEqual((await call("GET", `/room/${code}?g=${guest}`))[1], { offer: "O0", gen: 0 }, "the guest's secret reads it");
+assert.deepEqual((await call("GET", `/room/${code}?t=${token}`))[1], { offer: "O0", gen: 0 }, "and so does the host's");
 assert.equal((await call("POST", `/room/${code}/offer`, { offer: "O1", token: "wrong" }))[0], 403, "a wrong token is refused");
 t = 60 * 60 * 1000;   // an hour into the game: the room is still there
 assert.deepEqual((await call("POST", `/room/${code}/offer`, { offer: "O1", token }))[1], { gen: 1 });
-assert.equal((await call("GET", `/room/${code}/answer`))[0], 404, "the old reply is forgotten");
+assert.deepEqual(await call("GET", `/room/${code}/answer?t=${token}`), [404, { error: "no reply yet" }], "the old reply is forgotten");
 assert.equal((await call("POST", `/room/${code}/answer`, { answer: "Ax", gen: 0 }))[0], 409, "a reply to the old offer is refused");
 assert.equal((await call("POST", `/room/${code}/answer`, { answer: "Ay", gen: 1 }))[0], 403, "a reply without the guest's secret is refused (a third player, the host's second tab)");
 assert.equal((await call("POST", `/room/${code}/answer`, { answer: "Az", gen: 1, guest: "WRONG" }))[0], 403);
 assert.deepEqual(await call("POST", `/room/${code}/answer`, { answer: "A1", gen: 1, guest }), [200, { ok: true }]);
-assert.deepEqual((await call("GET", `/room/${code}/answer`))[1], { answer: "A1", gen: 1 });
+assert.deepEqual((await call("GET", `/room/${code}/answer?t=${token}`))[1], { answer: "A1", gen: 1 });
+assert.equal((await call("GET", `/room/${code}/answer?t=WRONG`))[0], 404, "a wrong token reads no reply");
 // REJOIN: both players close everything; the room waits for them. Half an hour later (and many hours later, if a page touched it) it is still there
 t += 30 * 60 * 1000;
-assert.equal((await call("GET", "/room/" + code))[0], 200, "both gone half an hour: the room is still there");
+assert.equal((await call("GET", `/room/${code}?g=${guest}`))[0], 200, "both gone half an hour: the room is still there");
 assert.equal((await call("POST", `/room/${code}/touch`, { token: "WRONG" }))[0], 403, "a touch needs a secret");
 assert.deepEqual(await call("POST", `/room/${code}/touch`, { guest }), [200, { gen: 1, joined: true }]);
 t += 20 * 3600 * 1000;
@@ -31,10 +44,37 @@ t += 20 * 3600 * 1000;
 assert.deepEqual((await call("POST", `/room/${code}/offer`, { offer: "O2", token }))[1], { gen: 2 }, "the host comes back the next day: a new offer");
 assert.deepEqual(await call("POST", `/room/${code}/answer`, { answer: "A2", gen: 2, guest }), [200, { ok: true }], "and the guest takes its seat again");
 t += 25 * 3600 * 1000;
-assert.equal((await call("GET", "/room/" + code))[0], 404, "a room nobody used for a day is gone");
+assert.equal((await call("GET", `/room/${code}?g=${guest}`))[0], 404, "a room nobody used for a day is gone");
 assert.equal((await call("POST", `/room/${code}/touch`, { token }))[0], 404, "and a touch cannot bring it back");
 // a room nobody joined is gone after 15 minutes, as before
 const [, k] = await call("POST", "/room", { offer: "Z" });
 t += 16 * 60 * 1000;
 assert.equal((await call("GET", "/room/" + k.code))[0], 404);
+
+// THE GUESS LIMIT. Every request above came from 10.0.0.1, which has given wrong codes and secrets now and then: a fresh address for this part.
+const G = "10.9.9.9", wrong = (n) => "ZZZZZZ" + "23456789"[n % 8];
+const [, live] = await call("POST", "/room", { offer: "L0" }, "10.1.1.1");   // a real room, waiting for its guest
+for (let i = 0; i < 4; i++) assert.equal((await call("GET", "/room/" + wrong(i), null, G))[0], 404, "a wrong code: not found");
+const [s5, j5] = await call("GET", "/room/" + wrong(4), null, G);
+assert.equal(s5, 429, "the 5th wrong code inside a minute locks the address out"); assert.equal(j5.retry, 60);
+assert.equal((await call("GET", "/room/" + live.code, null, G))[0], 429, "locked: even the right code is not looked at");
+assert.equal((await call("POST", `/room/${live.code}/answer`, { answer: "X" }, G))[0], 429, "nor a reply");
+assert.equal((await call("GET", "/room/" + live.code, null, "10.2.2.2"))[0], 200, "another address is not held up");
+t += 61 * 1000;
+assert.equal((await call("GET", "/room/" + live.code, null, G))[0], 200, "a minute on: free again");
+for (let i = 0; i < 4; i++) await call("GET", "/room/" + wrong(i), null, G);
+assert.equal((await call("GET", "/room/" + wrong(5), null, G))[1].retry, 120, "the second lockout is twice as long");
+t += 121 * 1000;
+for (let i = 0; i < 5; i++) await call("GET", "/room/" + wrong(i), null, G);
+assert.equal((await call("GET", "/room/" + wrong(1), null, G))[1].retry, 240, "then 4 minutes");
+t += 2 * 3600 * 1000;
+for (let i = 0; i < 4; i++) await call("GET", "/room/" + wrong(i), null, G);
+assert.equal((await call("GET", "/room/" + wrong(2), null, G))[1].retry, 60, "an hour with no lockout: back to one minute");
+// misses spread out (fewer than 5 inside any minute) never lock
+const S = "10.8.8.8";
+for (let i = 0; i < 20; i++) { assert.equal((await call("GET", "/room/" + wrong(i), null, S))[0], 404); t += 15 * 1000; }
+// a guest still waiting for the host's reply is not a wrong code; a wrong guest secret is
+const W = "10.7.7.7", [, live2] = await call("POST", "/room", { offer: "L1" }, W);   // (the first one has long run out)
+for (let i = 0; i < 10; i++) assert.equal((await call("GET", `/room/${live2.code}/answer?t=${live2.token}`, null, W))[0], 404);
+assert.equal((await call("GET", "/room/" + live2.code, null, W))[0], 200, "ten 'no reply yet' polls do not lock the host out");
 console.log("RELAY RECONNECT OK");

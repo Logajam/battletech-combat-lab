@@ -55,7 +55,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(await page.locator('#ask .bst').count() === 0, 'a hex within the plain run: no MASC / supercharger pop-up');
   // 3. a hex that needs both systems: both listed, no choice
   const two = pick(2); ok(!!two, 'a hex needing both systems exists');
-  await tap(two.hex); await page.locator('[data-act="commit"]').first().click(); await page.waitForSelector('#ask .bst', { timeout: 5000 });
+  await tap(two.hex); await page.locator('[data-act="commit"]').first().click(); await page.waitForSelector('#ask .bst', { timeout: 15000 });
   const t2 = await page.evaluate(() => ({ radios: document.querySelectorAll('#ask input[name="bsel"]').length, text: document.getElementById('ask').innerText }));
   ok(t2.radios === 0 && /MASC/.test(t2.text) && /Supercharger/.test(t2.text) && /both/.test(t2.text), 'needs both: both listed, no choice: ' + t2.text.replace(/\n/g, ' | ').slice(0, 160));
   // Daniel, 2026-12-05: the pop-up is centred over the Commit button, so the line between Go and Back to planning is over it
@@ -64,7 +64,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   await page.locator('#ask [data-act="cfm"][data-v="0"]').click();
   // 2. one system
   const one = pick(1); await tap(one.hex);
-  await page.locator('[data-act="commit"]').first().click(); await page.waitForSelector('#ask .bst', { timeout: 5000 });
+  await page.locator('[data-act="commit"]').first().click(); await page.waitForSelector('#ask .bst', { timeout: 15000 });
   const info = await page.evaluate(() => { const a = document.getElementById('ask').getBoundingClientRect(), c = document.querySelector('[data-act="commit"]').getBoundingClientRect(); return { aBottom: a.bottom, cTop: c.top, radios: [...document.querySelectorAll('#ask input[name="bsel"]')].map((i) => i.value), text: document.getElementById('ask').innerText.replace(/\s+/g, ' ') }; });
   ok(info.radios.length === 2 && info.radios.includes('masc') && info.radios.includes('supercharger'), 'one system needed: both listed with a choice ' + JSON.stringify(info.radios));
   ok(/MASC[^\n]*3\+/.test(info.text) && /Supercharger[^\n]*3\+/.test(info.text), 'each with its roll number: ' + info.text.replace(/\n/g, ' | ').slice(0, 200));

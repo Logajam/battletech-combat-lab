@@ -359,12 +359,39 @@ const { chromium } = require('playwright');
     const mctx = await b.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
     const mp = await mctx.newPage();
     await mp.goto(url); await mp.waitForFunction(() => window.LAB_WASM && document.getElementById("status").textContent === "Ready", null, { timeout: 120000 });
-    await mp.click("#tab-map"); await mp.waitForTimeout(400);
+    await mp.click("#tab-map");
+    await mp.waitForFunction(() => { const l = document.querySelector("#ready-btn .l"); return l && l.textContent === "Preview map"; }, null, { timeout: 15000 }).catch(() => {});   // a slow machine (CI) relabels later than 400 ms
+    await mp.waitForTimeout(200);
     check("on a phone's Map tab the spare slot reads Preview map", (await mp.textContent("#ready-btn .l")) === "Preview map" && await mp.isVisible("#ready-btn"));
     await mp.click("#ready-btn"); await mp.waitForTimeout(500);
     check("Preview map opens the chosen map as a sheet", await mp.evaluate(() => document.getElementById("chosen-box").classList.contains("open")));
     await mp.click("#map-peek-close"); await mp.click("#tab-units"); await mp.waitForTimeout(300);
     check("on the Units tab the spare slot is empty again", !(await mp.isVisible("#ready-btn")));
+    // THE TEAM LIST ON AN UPRIGHT PHONE (Daniel, 2026-12-15): unit and model in their own columns; Gunnery and Piloting have up and down arrows,
+    // and their columns are exactly the box plus its arrows wide, so Configure and Remove show without scrolling sideways. Tried with the
+    // library's longest unit name in the team, at the common phone widths.
+    await mp.evaluate(() => { const t = lab.teams[lab.cur], long = lab.units.filter((u) => u.ok).sort((a, b) => b.name.length - a.name.length)[0]; t.units.push(unitEntry(long.id)); save(); drawTeams(); });
+    const heads = await mp.evaluate(() => [...document.querySelectorAll(".tcol.cur .list thead th")].map((th) => th.textContent.trim()));
+    check("the team list has Unit and Model in their own columns", heads.includes("Unit") && heads.includes("Model"), JSON.stringify(heads));
+    for (const w of [360, 390, 412]) {
+      await mp.setViewportSize({ width: w, height: 780 }); await mp.waitForTimeout(300);
+      const fit = await mp.evaluate(() => {
+        const col = document.querySelector(".tcol.cur"), l = col && col.querySelector(".list"); if (!l) return { ok: false, why: "no team list" };
+        const rights = [...col.querySelectorAll("[data-config], [data-remove]")].map((b) => b.getBoundingClientRect().right);
+        const th = col.querySelector("th.skill").getBoundingClientRect().width, step = col.querySelector(".step").getBoundingClientRect().width;
+        const box = col.querySelector(".step input").getBoundingClientRect().width, arr = col.querySelector(".step .arr").getBoundingClientRect().width;
+        return { ok: rights.length > 0 && rights.every((r) => r <= window.innerWidth) && l.scrollWidth <= l.clientWidth + 1, exact: Math.abs(th - (box + arr)) < 0.6 && Math.abs(step - (box + arr)) < 0.6,
+          vw: window.innerWidth, maxRight: Math.max(...rights), sw: l.scrollWidth, cw: l.clientWidth, th, box, arr };
+      });
+      check(`an upright phone ${w} px wide shows every Configure and Remove button without scrolling sideways`, fit.ok, JSON.stringify(fit));
+      check(`at ${w} px the Gunnery and Piloting columns are exactly the box plus its arrows wide`, fit.exact, JSON.stringify(fit));
+    }
+    const g0 = await mp.evaluate(() => lab.teams[lab.cur].units[0].gunnery);
+    await mp.click(`.tcol.cur button[data-step="g-${await mp.evaluate(() => lab.cur)}-0"][data-by="${g0 >= 8 ? -1 : 1}"]`); await mp.waitForTimeout(200);
+    const g1 = await mp.evaluate(() => lab.teams[lab.cur].units[0].gunnery);
+    check("a Gunnery arrow moves the skill by one (the team list redraws with it)", g1 === g0 + (g0 >= 8 ? -1 : 1), `${g0} -> ${g1}`);
+    const greyed = await mp.evaluate(() => { const u = lab.teams[lab.cur].units[0]; u.piloting = 0; drawTeams(); const ti = lab.cur; return { dn: document.querySelector(`button[data-step="p-${ti}-0"][data-by="-1"]`).disabled, up: document.querySelector(`button[data-step="p-${ti}-0"][data-by="1"]`).disabled }; });
+    check("an arrow that would pass 0 or 8 is greyed out", greyed.dn && !greyed.up, JSON.stringify(greyed));
     await mctx.close();
     // AN ABANDONED GAME COMES BACK BY ITSELF (Daniel, 2026-12-02): a game kept in the browser, a fresh visit -> straight back into it; asking for the Lab again in that tab stays
     const rctx = await b.newContext({ viewport: { width: 800, height: 700 } });
@@ -388,7 +415,7 @@ const { chromium } = require('playwright');
 def stale():
     """True when web_lab/ is missing or older than any file it is built from (the engine, the Lab's code and pages, the
     browser glue, the build script), so the check never passes on an old build."""
-    built = os.path.join(WEB, "combatlab.wasm")
+    built = os.path.join(WEB, "battlerom.wasm")
     if not os.path.exists(built):
         return True
     when = os.path.getmtime(built)

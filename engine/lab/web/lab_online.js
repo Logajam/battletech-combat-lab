@@ -23,7 +23,7 @@
     r: null, nonce: null, commit: null, peerCommit: null, peerR: null, revealed: false, started: false, win: null, applying: false, pendingJoin: null, save: null, seat: 0, rx: null };
   window.__online = ON;
   const $ = (id) => document.getElementById(id);
-  const NAME_KEY = "combatlab.username";
+  const NAME_KEY = "battlerom.username";
 
   // ---- REJOIN (Daniel, 2026-12-12: "It already attempts to restore your last game when you return to the site, may as well do that in a network game
   // and have it try to reconnect ... Immediate goal is an incredibly robust system to keep a game going despite the efforts of the idiots who will find
@@ -34,7 +34,7 @@
   // page touches it). The record goes when the game ends, or when the player starts a new online game on purpose (two questions first).
   // ONE PAGE AT A TIME: a second tab of the same browser must not take the game over from the first (each would reconnect and push the other out):
   // the page playing the game holds a browser lock (navigator.locks), and a page that cannot get it leaves the game alone.
-  const GAME_KEY = "combatlab.online.game";
+  const GAME_KEY = "battlerom.online.game";
   const TOUCH_MS = 20 * 60 * 1000;
   function readRec() { try { const r = JSON.parse(localStorage.getItem(GAME_KEY) || "null"); return r && r.v === 1 && r.room && r.room.code && r.seed ? r : null; } catch (e) { return null; } }
   function writeRec() {
@@ -184,7 +184,7 @@
     if (closed) {
       showReady("Reconnect");
       st.textContent = ON.peer.roomGone ? `The connection to ${who} cannot be made again (the game's room has closed). Host a new game and start it "From this browser's saved game".`
-        : ON.peer.autoActive ? `Connection to ${who} lost: reconnecting by itself${ON.peer.keepTrying ? " (it keeps trying while this page is open; the game waits)" : " (up to 5 minutes)"}...` : `Connection to ${who} lost.`;
+        : ON.peer.autoActive ? `Connection to ${who} lost: reconnecting by itself${ON.peer.keepTrying ? " (up to 15 minutes; the game waits)" : " (up to 5 minutes)"}...` : `Connection to ${who} lost.`;
       return;
     }
     if (ON.started) {
@@ -228,7 +228,7 @@
   }
   function takeSaved(text) {
     let f = null; try { f = JSON.parse(text); } catch (e) { f = null; }
-    if (!f || !f.combatlab_game || !f.orders || !Array.isArray(f.orders.events) || !f.setup || !Array.isArray(f.setup.teams)) return savedErr("That is not a saved game of this Lab.");
+    if (!f || !(f.battlerom_game || f.combatlab_game) || !f.orders || !Array.isArray(f.orders.events) || !f.setup || !Array.isArray(f.setup.teams)) return savedErr("That is not a BattleROM saved game.");
     if (f.setup.teams.length !== 2) return savedErr("An online game has two teams: this saved game has " + f.setup.teams.length + ".");
     delete f.online;                                  // a save made in an online game: the other player's events are in its list, the connection's own counts are not wanted
     if (!f.title) f.title = f.setup.teams.map((t) => t.name).join(" vs ");
@@ -470,7 +470,7 @@
   }
   async function launch(setupObj, seed, saved) {
     ON.started = true; ON.game = { setup: setupObj, seed, saved: !!saved, myTeam: myTeamName() };
-    ON.peer.keepTrying = true; takeLock(); writeRec(); ON.peer.touch(); status();
+    ON.peer.keepTrying = true; ON.peer.afterGame = false; takeLock(); writeRec(); ON.peer.touch(); status();
     const want = Date.now() + 20000;
     openGame("play.html?online=1");
     while (!frameAlive() || typeof ON.frame.contentWindow.startOnline !== "function") {
@@ -480,7 +480,7 @@
     ON.frame.contentWindow.startOnline(setupObj, seed, ON.game.myTeam, ON.slot, false, saved ? ON.save : null);
   }
   // the play page tells the lobby the game is over
-  ON.gameOver = () => { ON.started = false; ON.save = null; dropRec(); if (ON.peer) ON.peer.keepTrying = false; clearReady(); window.drawTeams(); status(); };
+  ON.gameOver = () => { ON.started = false; ON.save = null; dropRec(); if (ON.peer) { ON.peer.keepTrying = false; ON.peer.afterGame = true; } clearReady(); window.drawTeams(); status(); };
   // the game page's Menu, Leave the online game (it asked already)
   ON.leaveGame = () => leave(true);
 

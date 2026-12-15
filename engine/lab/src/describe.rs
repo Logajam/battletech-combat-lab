@@ -123,8 +123,9 @@ pub fn equipment_list(db: &btsim_core::equipment::EquipmentDb) -> Vec<Value> {
 }
 
 /// The unit's ammunition bins and what each may be loaded with (backlog N5, the Configure unit window): [{"loc", "slot"
-/// (its first slot, from 0), "name", "munition" (as the file loads it), "shots" (rounds in the bin), "choices"}], every bin;
-/// "choices" is empty for a fixed bin. The keys
+/// (its first slot, from 0), "name", "munition" (what it is loaded with now; an ATM bin's kind), "shots" (rounds in the bin), "choices"}],
+/// "whole" (true for a one-shot weapon or a dispenser: no half load), every bin, every one-shot weapon (its own bin, Core p.182) and every vehicular mine dispenser (one mine type for both its shots,
+/// TO:AUE p.136); "choices" always holds at least the loaded round, so every one shows a choice. The keys
 /// are what a FORCES entry's "ammo" names ("<loc>:<slot>"; setup.rs). Empty when the file does not parse.
 pub fn unit_bins(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config::Config, text: &str) -> Value {
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -141,14 +142,24 @@ pub fn unit_bins(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::conf
                     continue;
                 }
                 let e = &b.units[0].items[*id];
-                if e.category.as_deref() != Some("ammo") || e.torpedo == Some(true) {
+                // a vehicular mine dispenser: both shots are one mine type, chosen before play (TO:AUE p.136); only conventional
+                // mines are built (mine_dispenser.rs)
+                if btsim_core::mine_dispenser::is_dispenser(&b, 0, *id) {
+                    let k = btsim_core::mine_dispenser::MINE_KIND;
+                    out.push(json!({"loc": loc, "slot": i, "name": e.name, "munition": k, "shots": btsim_core::mine_dispenser::SHOTS_PER_DISPENSER, "choices": [k], "whole": true}));
                     continue;
                 }
-                // every ammunition bin is listed with its rounds; "choices" is empty when the bin is fixed (an ATM's standard, ER
-                // and HE bins are three bins, not one bin with a choice)
-                let choices = btsim_core::ammo::bin_choices(&b, 0, *id);
-                out.push(json!({"loc": loc, "slot": i, "name": e.name, "munition": e.munition, "shots": e.shots_left,
-                                "choices": if choices.len() > 1 { choices } else { Vec::new() }}));
+                let one_shot = e.one_shot == Some(true) && e.category.as_deref() != Some("ammo");
+                if !one_shot && (e.category.as_deref() != Some("ammo") || e.torpedo == Some(true)) {
+                    continue;
+                }
+                let current = btsim_core::ammo::bin_current(&b, 0, *id);
+                let mut choices: Vec<String> = btsim_core::ammo::bin_choices(&b, 0, *id).into_iter().map(String::from).collect();
+                if !choices.contains(&current) {
+                    choices.insert(0, current.clone());
+                }
+                let shots = if one_shot { Some(1) } else { e.shots_left };
+                out.push(json!({"loc": loc, "slot": i, "name": e.name, "munition": current, "shots": shots, "choices": choices, "whole": one_shot}));
             }
         }
         Some(out)
@@ -231,4 +242,101 @@ fn c3_master_name(raw: &str) -> String {
     let k = raw.to_ascii_lowercase();
     if !k.contains("c3") || !k.contains("master") || k.contains("slave") || k.contains("emergency") { return raw.to_string(); }
     if k.contains("boost") { "ISC3MasterBoostedSystemUnit" } else { "ISC3MasterUnit" }.to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::Value;
+
+    /// A unit file out of the unit pack (data/meks.zip), by the end of its path (read with unzip, as the core tests read their
+    /// packs, so this file needs no zip crate where the browser build includes it).
+    fn unit(path_end: &str) -> String {
+        let pack = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/meks.zip");
+        let list = std::process::Command::new("unzip").args(["-Z1", pack]).output().unwrap();
+        let list = String::from_utf8_lossy(&list.stdout).to_string();
+        let name = list.lines().find(|n| n.ends_with(path_end)).unwrap_or_else(|| panic!("{} not in the pack", path_end)).to_string();
+        let out = std::process::Command::new("unzip").args(["-p", pack, &name]).output().unwrap();
+        String::from_utf8_lossy(&out.stdout).to_string()
+    }
+
+    fn bins(path_end: &str) -> Vec<Value> {
+        let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../defaults/config.json")).unwrap();
+        let cfg = btsim_core::config::Config::from_json(&serde_json::from_str(&text).unwrap());
+        super::unit_bins(btsim_core::equipment::EquipmentDb::shared(), &cfg, &unit(path_end)).as_array().unwrap().clone()
+    }
+
+    fn choices(v: &Value) -> Vec<&str> {
+        v["choices"].as_array().unwrap().iter().map(|c| c.as_str().unwrap()).collect()
+    }
+
+    #[test]
+    fn every_bin_offers_a_choice_and_atm_bins_take_any_kind() {
+        let b = bins("/Crossbow C.mtf");
+        assert!(!b.is_empty());
+        assert!(b.iter().all(|x| !choices(x).is_empty()), "every bin shows a choice: {:?}", b);
+        let atm: Vec<&Value> = b.iter().filter(|x| x["name"].as_str().unwrap().contains("ATM")).collect();
+        assert!(atm.len() >= 3);
+        assert!(atm.iter().all(|x| choices(x) == vec!["standard", "er", "he"]), "Core p.186: {:?}", atm);
+        let kinds: Vec<&str> = atm.iter().map(|x| x["munition"].as_str().unwrap()).collect();
+        assert!(kinds.contains(&"er") && kinds.contains(&"he") && kinds.contains(&"standard"), "{:?}", kinds);
+        let hmg = b.iter().find(|x| x["name"].as_str().unwrap().contains("Machine Gun")).unwrap();
+        assert_eq!(choices(hmg), vec!["standard"], "a bin with one round still shows it");
+    }
+
+    #[test]
+    fn a_one_shot_launcher_is_its_own_bin_with_its_launchers_rounds() {
+        let b = bins("/Commando COM-9S.mtf");
+        let os: Vec<&Value> = b.iter().filter(|x| x["name"].as_str().unwrap().contains("OS")).collect();
+        assert!(!os.is_empty(), "{:?}", b);
+        for x in os {
+            assert_eq!(x["shots"], 1);
+            assert_eq!(x["munition"], "standard");
+            assert!(choices(x).contains(&"inferno"), "Core p.182: any munition its launcher takes: {:?}", x);
+        }
+    }
+
+    #[test]
+    fn a_mine_dispenser_offers_one_mine_type_for_both_shots() {
+        let b = bins("/Vandal LI-OB.mtf");
+        let d = b.iter().find(|x| x["name"].as_str().unwrap().contains("MineDispenser")).unwrap_or_else(|| panic!("{:?}", b));
+        assert_eq!(choices(d), vec!["conventional"], "TO:AUE p.136: one mine type, chosen before play");
+        assert_eq!(d["shots"], 2);
+    }
+
+    fn battle(path_end: &str) -> btsim_core::battle::Battle {
+        let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../defaults/config.json")).unwrap();
+        let cfg = btsim_core::config::Config::from_json(&serde_json::from_str(&text).unwrap());
+        let db = btsim_core::equipment::EquipmentDb::shared();
+        let m = btsim_core::mtf_parser::parse_mtf(db, &unit(path_end), &mut String::new()).unwrap();
+        let board = btsim_core::board_parser::Board::from_json(&serde_json::json!({"width": 1, "height": 1, "hexes": {}}));
+        let mut b = btsim_core::battle::Battle::new(cfg, board, vec![m], Box::new(btsim_core::battle::TapeDice::new(vec![])));
+        btsim_core::ammo::attach_ammo(&mut b, 0);
+        b
+    }
+
+    #[test]
+    fn an_atm_bin_switched_to_high_explosive_fires_and_explodes_as_one() {
+        let bins = bins("/Crossbow C.mtf");
+        let er = bins.iter().find(|x| x["munition"] == "er").unwrap();
+        let (loc, slot) = (er["loc"].as_str().unwrap().to_string(), er["slot"].as_u64().unwrap() as usize);
+        let mut b = battle("/Crossbow C.mtf");
+        btsim_core::ammo::choose_bin_munition(&mut b, 0, &loc, slot, "he");
+        let btsim_core::equipment::Slot::Item(id) = b.units[0].crits[&loc][slot].clone() else { panic!() };
+        let e = &b.units[0].items[id];
+        assert_eq!(e.kind.as_deref(), Some("he"));
+        assert!(e.name.ends_with("ATM-6 HE") || e.name.contains("ATM-6 HE"), "{}", e.name);
+        assert_eq!(e.shot_damage, Some(Some(18)), "3 a missile, 6 missiles (Core p.186)");
+        assert_eq!(e.explosion_damage, 18 * e.shots_left.unwrap());
+    }
+
+    #[test]
+    fn a_one_shot_launcher_loaded_with_inferno_fires_inferno() {
+        let os = bins("/Commando COM-9S.mtf").into_iter().find(|x| x["name"].as_str().unwrap().contains("OS")).unwrap();
+        let (loc, slot) = (os["loc"].as_str().unwrap().to_string(), os["slot"].as_u64().unwrap() as usize);
+        let mut b = battle("/Commando COM-9S.mtf");
+        btsim_core::ammo::choose_bin_munition(&mut b, 0, &loc, slot, "inferno");
+        let btsim_core::equipment::Slot::Item(w) = b.units[0].crits[&loc][slot].clone() else { panic!() };
+        assert_eq!(btsim_core::fire_modes::bin_kinds(&b.units[0], w), vec![("inferno".to_string(), String::new())]);
+        assert_eq!(btsim_core::ammo::take(&mut b, 0, w, Some("inferno"), None).1, "inferno");
+    }
 }

@@ -501,6 +501,10 @@ pub fn attach(b: &mut Battle, u: UnitId) {
 
 /// {(munition, kind)} of the live bins that feed `weapon` ({("standard", "")} for a weapon without ammo), sorted.
 pub fn bin_kinds(mech: &crate::mech_state::Mech, weapon: ItemId) -> Vec<(String, String)> {
+    // a one-shot launcher fires the round its setup loaded (Core p.182)
+    if mech.items[weapon].one_shot.unwrap_or(false) {
+        return vec![(mech.items[weapon].munition.clone().unwrap_or_else(|| "standard".into()), String::new())];
+    }
     if !mech.items[weapon].needs_ammo.unwrap_or(false) {
         return vec![("standard".into(), String::new())];
     }

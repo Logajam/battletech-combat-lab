@@ -136,9 +136,9 @@ def main():
     node_path = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
     if not os.path.isdir(os.path.join(node_path, "playwright")):
         print("SKIP: Playwright is not installed"); return 77
-    stale = os.path.exists(os.path.join(WEB, "combatlab.wasm")) and any(
-        os.path.getmtime(os.path.join(REPO_ROOT, "engine", "lab", "web", n)) > os.path.getmtime(os.path.join(WEB, "combatlab.wasm")) for n in ("tabletop.js", "mapview.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_controls.js", "play_report.js", "tt_layer.js", "spritemap.js", "play.html", "../../../INTEGRATION__replay_viewer.html"))
-    if a.rebuild or stale or not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
+    stale = os.path.exists(os.path.join(WEB, "battlerom.wasm")) and any(
+        os.path.getmtime(os.path.join(REPO_ROOT, "engine", "lab", "web", n)) > os.path.getmtime(os.path.join(WEB, "battlerom.wasm")) for n in ("tabletop.js", "mapview.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_controls.js", "play_report.js", "tt_layer.js", "spritemap.js", "play.html", "../../../INTEGRATION__replay_viewer.html"))
+    if a.rebuild or stale or not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         r = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")], capture_output=True, text=True)
         if r.returncode != 0:
             print("SKIP: the web build failed here (no wasm32 target?)\n", r.stderr[-400:]); return 77

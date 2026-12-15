@@ -152,7 +152,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(listCall && /type=bm,im|type=bm%2Cim/.test(listCall.path) && listCall.path.includes('owner=me'), 'the list asks for mechs only, the player\'s own: ' + (listCall && listCall.path));
   check(seen.every((s) => !/key|mn_/i.test(s.path)), 'the key never appears in an address');
   check(seen.filter((s) => s.path.startsWith('/api/v1/units?')).length === 1, 'one list request, nothing else of Mordel.Net is searched');
-  check(await p.evaluate(() => localStorage.getItem('combatlab.mordel.key')) === KEY, 'the key is kept in this browser');
+  check(await p.evaluate(() => localStorage.getItem('battlerom.mordel.key')) === KEY, 'the key is kept in this browser');
   await p.click('#cu-close');
   // the picker offers the account as a Source
   await p.click('#tadd-0');
@@ -277,7 +277,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(!/0000000004/.test(mbNotes), 'a deleted unit is not asked for');
   await p.waitForTimeout(400);
   check(mbClosed === mbOpened && mbOpened === 2, 'each connection is closed after its list (opened ' + mbOpened + ', closed ' + mbClosed + ')');
-  check(await p.evaluate(() => localStorage.getItem('combatlab.mekbay.id')) === MB_ID, 'the user id is kept in this browser');
+  check(await p.evaluate(() => localStorage.getItem('battlerom.mekbay.id')) === MB_ID, 'the user id is kept in this browser');
   await p.click('#cu-close');
   // both accounts at once in the picker
   await p.click('#tadd-0');
@@ -285,7 +285,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(['library', 'mordel', 'mekbay-units', 'mekbay-forces'].every((v) => srcs.includes(v)), 'both accounts are in the picker at once: ' + JSON.stringify(srcs));
   await p.selectOption('#ub-source', 'mekbay-units');
   const rowsText = await rowsOf(p);
-  check(rowsText.length === 2 && rowsText[0].includes('Mekbayone MB-1|') && rowsText[0].endsWith('mine') && rowsText[1].endsWith('subscribed'), 'the list shows the two designs with their names: ' + JSON.stringify(rowsText));
+  check(rowsText.length === 2 && rowsText[0].includes('Mekbayone|MB-1|') && rowsText[0].endsWith('mine') && rowsText[1].endsWith('subscribed'), 'the list shows the two designs with their names, unit and model in their own columns: ' + JSON.stringify(rowsText));
   await p.locator('#cu-list tbody tr').nth(0).click();
   await p.click('#ub-add');
   await p.waitForFunction(() => lab.teams[lab.addTo].units.some((u) => u.src && u.src.startsWith('MekBay ')), null, { timeout: 30000 });
@@ -295,8 +295,8 @@ let FORCES = null;      // set once the page has told which table units its own 
   mbSeen.length = 0;
   await p.selectOption('#ub-source', 'mekbay-forces');
   const frows = await rowsOf(p);
-  check(frows.length === 2 && frows[0].startsWith('|FORCE|Test Lance|4|3000') && frows[1].startsWith('|FORCE|Unnamed force (1 unit)|1'), 'the list shows the forces with their unit counts: ' + JSON.stringify(frows));
-  check(await p.evaluate(() => document.querySelector('#cu-list thead th:nth-child(4)').textContent) === 'Units', 'the column says Units for forces');
+  check(frows.length === 2 && frows[0].startsWith('|FORCE|Test Lance||4|3000') && frows[1].startsWith('|FORCE|Unnamed force (1 unit)||1'), 'the list shows the forces with their unit counts: ' + JSON.stringify(frows));
+  check(await p.evaluate(() => document.querySelector('#cu-list thead th:nth-child(5)').textContent) === 'Units', 'the column says Units for forces');
   const before6 = await p.evaluate(() => lab.teams[lab.addTo].units.length);
   await p.locator('#cu-list tbody tr').nth(0).click();
   await p.click('#ub-add');
@@ -329,8 +329,8 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(mbOpened === mbOpen0 + 2, 'MekBay\'s Refresh now asks MekBay again (opened ' + mbOpened + ', was ' + mbOpen0 + ')');
   // ---- forget both
   await p.click('#mo-forget'); await p.click('#mb-forget');
-  check(await p.evaluate(() => localStorage.getItem('combatlab.mordel.key')) === null, 'Forget key removes the Mordel key');
-  check(await p.evaluate(() => localStorage.getItem('combatlab.mekbay.id')) === null, 'Forget removes the MekBay user id');
+  check(await p.evaluate(() => localStorage.getItem('battlerom.mordel.key')) === null, 'Forget key removes the Mordel key');
+  check(await p.evaluate(() => localStorage.getItem('battlerom.mekbay.id')) === null, 'Forget removes the MekBay user id');
   check((await sources(p)).join() === 'library', 'with nothing linked the picker offers only the Library');
   check(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();
@@ -345,7 +345,7 @@ def main():
     a = ap.parse_args()
     if not shutil.which("node"):
         print("SKIPPED: no node"); return 77
-    if a.rebuild or not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
+    if a.rebuild or not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")])
     handler = lambda *args, **kw: Isolated(*args, directory=WEB, **kw)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)

@@ -15,27 +15,41 @@
   const PROTO = 1;
   // AUTOMATIC RECONNECT (P31; Daniel, 2026-12-11: "I'd give it only a 5 minute reconnect limit. After that they can reload from a saved game"):
   // after that the manual Reconnect window and a saved game are what is left
-  // REJOIN (Daniel, 2026-12-12: "Probably need the real rejoin ... Real trick is to have both players disconnect at the same time and still reconnect
-  // 30 minutes later"): once a GAME is under way (`keepTrying`, set by the lobby), the tries do not stop after AUTO_MS: they go on, slower, for as long as
-  // the page is open and the relay keeps the room (a day from its last use). The 5 minutes are the FAST tries; after them a try every few seconds.
-  const AUTO_MS = 5 * 60 * 1000;
-  const SLOW_HOST_POLL_MS = 5000, SLOW_HOST_OFFER_MS = 3 * 60 * 1000, SLOW_GUEST_POLL_MS = 6000;   // the slow tries: few relay requests (free plan: 100,000 a day)
+  // REJOIN (Daniel, 2026-12-12): both players may close everything and come back later: a page that comes back starts its tries afresh, and the relay
+  // keeps the game's room a day from its last use (the lobby touches it, TOUCH_MS).
+  // RETRY SCHEDULE (Daniel, 2026-12-15: "Game in progress. Give up after 15 minutes of retries. Fast retries for the first 2 minutes, slower to the 5
+  // minute mark, occasional to 15"). A lost link during a game is tried for 15 minutes, before a game starts for 5, after a finished game not at all
+  // (`afterGame`); then the Reconnect button (the same schedule again) and a saved game are what is left. Each window: how often the guest looks for a
+  // new offer, how often the host looks for the guest's reply, and how long one host offer waits before the host leaves a fresh one.
+  // About 160 relay requests (host) or 120 (guest) for 15 minutes, then none. A connected page sends only the keep-alive (3 an hour during a game).
+  const MIN = 60 * 1000;
+  const RETRY = [
+    { until: 2 * MIN, host: 5000, guest: 5000, offer: 30 * 1000 },     // fast
+    { until: 5 * MIN, host: 15000, guest: 15000, offer: 60 * 1000 },     // slower
+    { until: 15 * MIN, host: 30000, guest: 30000, offer: 2 * MIN },    // occasional
+  ];
+  const AUTO_MS = 5 * MIN, GAME_AUTO_MS = 15 * MIN;
+  const retryWindow = (ms) => RETRY.find((w) => ms < w.until) || RETRY[RETRY.length - 1];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const ICE = { iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }, { urls: "stun:stun.l.google.com:19302" }] };
   const enc = new TextEncoder(), dec = new TextDecoder();
 
   // ---- the relay: a small mailbox (online_relay/) that turns the two long codes into ONE SHORT ROOM CODE. Empty = not set up: the long codes are used.
-  // Put the relay's address here once it is online; `?relay=ADDRESS` (and the browser's "combatlab.relay") override it, for trying one.
+  // Put the relay's address here once it is online; `?relay=ADDRESS` (and the browser's "battlerom.relay") override it, for trying one.
   const DEFAULT_RELAY = "https://play.battlerom.com";
   function relayUrl() {
     let r = new URLSearchParams(location.search).get("relay") || "";
-    if (!r) { try { r = localStorage.getItem("combatlab.relay") || ""; } catch (e) { r = ""; } }
+    if (!r) { try { r = localStorage.getItem("battlerom.relay") || ""; } catch (e) { r = ""; } }
     if (r === "off") return "";   // `?relay=off`: no relay, the long codes (the test of that way, and a way round a relay that is down)
     return (r || DEFAULT_RELAY).replace(/\/+$/, "");
   }
+  // METERING (2026-12-15): no custom header, so the browser sends each call as it is, with no extra "may I?" request first (half the relay requests
+  // were those). The relay reads the body as JSON whatever its type says.
   async function relayCall(method, path, body) {
-    const r = await fetch(relayUrl() + path, { method, headers: { "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+    const r = await fetch(relayUrl() + path, body ? { method, headers: { "content-type": "text/plain" }, body: JSON.stringify(body) } : { method });
     let j = null; try { j = await r.json(); } catch (e) { /* no body */ }
+    // a busy or broken relay answers with Cloudflare's own page, not ours (the free plan's daily limit, an outage): say so plainly (release A3)
+    if (!r.ok && !(j && j.error) && (r.status === 429 || r.status >= 500)) j = { error: "Online play is busy right now. Try again later, or use the long codes." };
     return { ok: r.ok, status: r.status, json: j || {} };
   }
   const isShortCode = (t) => /^[A-Za-z0-9]{4,8}$/.test(String(t || "").trim());
@@ -78,7 +92,8 @@
       this.lastIn = 0; this.lastTick = 0; this.grace = null; this.beat = null;      // the link's health: see `_wire` (heartbeat) and `_newPc` (grace)
       this.room = null;            // the relay room this link was made through, kept to reconnect through it: {code, role, gen, token (host only), guest (guest only)}
       this.autoActive = false; this.autoUntil = 0; this.autoStop = false; this.left = false;
-      this.keepTrying = false;     // a game is under way: the automatic tries never give up while the page is open (REJOIN, above)
+      this.keepTrying = false;     // a game is under way: the automatic tries go on for GAME_AUTO_MS, not AUTO_MS (RETRY SCHEDULE, above)
+      this.afterGame = false;      // the game is over: a lost link is not tried again by itself (METERING)
       this.roomGone = false;       // the relay no longer has the room (expired, or not ours): only a new room and a saved game are left
       this.onRoom = null;          // called when `room` changes (its gen, the guest's secret): the lobby keeps it in the browser (lab_online.js)
       this.log = [];   // a record of what happened on this connection, for a bug report (play.js: Menu, Online, Download the online log)
@@ -90,7 +105,7 @@
     setState(s) {
       if (this.state === s) return;
       this.note("state", { from: this.state, to: s }); this.state = s; this.emit({ t: "state", state: s });
-      if (s === "closed" && this.room && !this.left) this._auto();     // a link lost: try to come back through the same room, by itself
+      if (s === "closed" && this.room && !this.left && !this.afterGame) this._auto();     // a link lost: try to come back through the same room, by itself
     }
     _newPc() {
       if (this.pc) { try { this.pc.close(); } catch (e) { /* already closed */ } }
@@ -191,17 +206,17 @@
     rewindTo(n) { this.gotGame = n; this.gameQ = []; this.gameWait = []; this.resync(); }
     // ---- AUTOMATIC RECONNECT through the relay room the link was made in. The host leaves a NEW offer in the room (its token proves it is the host);
     // the guest watches the room for a newer offer and answers it; the data channel opens again and the game events are re-synced by number
-    // (`sync`: nothing is lost or doubled). Tries again, with a growing pause, for AUTO_MS; then the manual Reconnect window is what is left.
+    // (`sync`: nothing is lost or doubled). Tries again on the RETRY schedule (above); then the manual Reconnect window is what is left.
     async _auto() {
       if (this.autoActive || !this.room || this.left || this.roomGone) return;
-      this.autoActive = true; this.autoStop = false; this.autoUntil = Date.now() + AUTO_MS; this.note("auto-start", { role: this.room.role, keep: this.keepTrying });
+      this.autoActive = true; this.autoStop = false; this.autoStart = Date.now(); this.autoUntil = this.autoStart + (this.keepTrying ? GAME_AUTO_MS : AUTO_MS); this.note("auto-start", { role: this.room.role, keep: this.keepTrying });
       this.emit({ t: "auto", on: true, until: this.autoUntil });
       let tries = 0;
       try {
-        while (this.state !== "open" && !this.autoStop && !this.left && this.room && !this.roomGone && (Date.now() < this.autoUntil || this.keepTrying)) {
+        while (this.state !== "open" && !this.autoStop && !this.left && this.room && !this.roomGone && Date.now() < this.autoUntil) {
           tries++;
-          const slow = Date.now() >= this.autoUntil;
-          try { await (this.room.role === "host" ? this._autoHost(slow) : this._autoGuest(slow)); } catch (e) { this.note("auto-error", { try: tries, slow, e: String(e && e.message || e) }); }
+          const w = retryWindow(Date.now() - this.autoStart);
+          try { await (this.room.role === "host" ? this._autoHost(w) : this._autoGuest()); } catch (e) { this.note("auto-error", { try: tries, e: String(e && e.message || e) }); }
           if (this.state === "open") break;
           await sleep(Math.min(1000 * tries, 5000));
         }
@@ -228,7 +243,7 @@
     // a page that came back (REJOIN): the room and the moves this side sent, as the browser kept them
     restore(room, outbox) { this.room = { ...room }; this.outbox = (outbox || []).slice(); this.note("restored", { role: room.role, gen: room.gen, sent: this.outbox.length }); }
     async _waitOpen(ms) { const end = Date.now() + ms; while (Date.now() < end && this.state !== "open" && !this.left) await sleep(300); return this.state === "open"; }
-    async _autoHost(slow) {
+    async _autoHost(w) {
       const room = this.room;
       this._newPc();
       this._wire(this.pc.createDataChannel("game", { ordered: true }));
@@ -237,21 +252,21 @@
       const put = await relayCall("POST", "/room/" + room.code + "/offer", { offer: await pack(this.pc.localDescription), token: room.token });
       if (!put.ok) { if (put.status === 404 || put.status === 403) this._gone("offer " + put.status); throw new Error("the relay said " + put.status); }   // the room is gone: nothing to come back to
       room.gen = put.json.gen; this._roomChanged();
-      // the other side's reply to THIS offer (a reply to an older one is not what we wait for). Slow tries: the offer waits longer, polled less often
-      const polls = slow ? Math.round(SLOW_HOST_OFFER_MS / SLOW_HOST_POLL_MS) : 20, gap = slow ? SLOW_HOST_POLL_MS : 1500;
-      for (let i = 0; i < polls && this.state !== "open" && !this.left && !this.autoStop; i++) {
+      // the other side's reply to THIS offer (a reply to an older one is not what we wait for). Later windows: the offer waits longer, polled less often
+      const gap = w.host, polls = Math.round(w.offer / gap);
+      for (let i = 0; i < polls && this.state !== "open" && !this.left && !this.autoStop && Date.now() < this.autoUntil; i++) {
         await sleep(gap);
-        let a = null; try { a = await relayCall("GET", "/room/" + room.code + "/answer"); } catch (e) { continue; }
+        let a = null; try { a = await relayCall("GET", "/room/" + room.code + "/answer?t=" + encodeURIComponent(room.token)); } catch (e) { continue; }
         if (a.ok && a.json.answer && a.json.gen === room.gen) { await this.acceptAnswer(a.json.answer); await this._waitOpen(20000); return; }
       }
     }
-    async _autoGuest(slow) {
+    async _autoGuest() {
       const room = this.room;
       // wait for an offer newer than the one this side last joined (the host leaves it as soon as it sees the link is lost, or when its page comes back)
       let got = null;
-      const gap = slow ? SLOW_GUEST_POLL_MS : 2000;
-      for (let i = 0; i < 30 && this.state !== "open" && !this.left && !this.autoStop && (slow || Date.now() < this.autoUntil); i++) {
-        let r = null; try { r = await relayCall("GET", "/room/" + room.code); } catch (e) { await sleep(gap); continue; }
+      for (let i = 0; i < 30 && this.state !== "open" && !this.left && !this.autoStop && Date.now() < this.autoUntil; i++) {
+        const gap = retryWindow(Date.now() - this.autoStart).guest;
+        let r = null; try { r = await relayCall("GET", "/room/" + room.code + (room.guest ? "?g=" + encodeURIComponent(room.guest) : "")); } catch (e) { await sleep(gap); continue; }
         if (r.status === 404) { this._gone("room 404"); throw new Error("the room is gone"); }
         if (r.ok && typeof r.json.gen === "number" && r.json.gen > room.gen) { got = r.json; break; }
         await sleep(gap);
@@ -318,7 +333,7 @@
           say.textContent = "";
         };
         if (relayUrl()) {
-          // the short way: leave the code with the relay, show the 5-character room code, take the reply when it arrives
+          // the short way: leave the code with the relay, show the room code, take the reply when it arrives
           try {
             const r = await relayCall("POST", "/room", { offer: code });
             if (!r.ok) throw new Error(r.json.error || "the relay said " + r.status);
@@ -326,14 +341,15 @@
             peer.room = r.json.token ? { code: room, token: r.json.token, role: "host", gen: 0 } : null;     // an older relay gives no token: no automatic reconnect
             peer.roomGone = false; peer._roomChanged();
             body.innerHTML = "";
-            const big = el("div", { id: "online-short", textContent: room }); big.style.cssText = "font:700 40px monospace;letter-spacing:.2em;text-align:center;margin:10px 0;user-select:all";
+            const big = el("div", { id: "online-short", textContent: room }); big.style.cssText = "font:700 min(40px,9vw) monospace;letter-spacing:.2em;text-align:center;margin:10px 0;user-select:all";
             body.append(text("Tell the other player this code (they press Play online, Join a game, and type it):"), big, copy({ get value() { return room; }, select() {} }),
               btn("Use the long codes instead", manual));
             say.textContent = "Waiting for the other player...";
-            for (let i = 0; i < 400 && !done && role === "host" && peer.state !== "open"; i++) {
-              await new Promise((res) => setTimeout(res, 1500));
+            // ask often for the first minute (a friend at hand), then every 4 seconds until the room's 15 minutes are up (METERING)
+            for (let i = 0; i < 250 && !done && role === "host" && peer.state !== "open"; i++) {
+              await new Promise((res) => setTimeout(res, i < 40 ? 1500 : 4000));
               if (done) return;
-              let a = null; try { a = await relayCall("GET", "/room/" + room + "/answer"); } catch (e) { continue; }
+              let a = null; try { a = await relayCall("GET", "/room/" + room + "/answer" + (r.json.token ? "?t=" + encodeURIComponent(r.json.token) : "")); } catch (e) { continue; }
               if (a.ok && a.json.answer) { await peer.acceptAnswer(a.json.answer); say.textContent = "Connecting..."; break; }
             }
             return;
@@ -385,6 +401,7 @@
   }
 
   window.OnlinePeer = OnlinePeer;
+  OnlinePeer.RETRY = RETRY; OnlinePeer.GAME_AUTO_MS = GAME_AUTO_MS; OnlinePeer.AUTO_MS = AUTO_MS;   // for the tests
   window.onlineConnectDialog = connectDialog;
   window.ONLINE_PROTO = PROTO;
 })();

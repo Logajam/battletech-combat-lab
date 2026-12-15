@@ -148,7 +148,7 @@ const POLICY = (r) => {
   const out = { errors };
   // ---- 1 and 2: the api, scripted
   let page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(base + "/index.html");
   await page.waitForFunction(() => window.LAB_WASM && window.crossOriginIsolated, null, { timeout: 60000 });
@@ -184,7 +184,7 @@ const POLICY = (r) => {
   // ---- 3: the real play page, started as the Lab page starts it, tapped through. THE OVERLAY UI (INTEGRATION__UI_SYNC.md Section 14): the
   // map fills the screen, the panels lie over it, Commit is held, the inspector opens on a long press.
   page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(base + "/index.html");
   await page.evaluate((s) => localStorage.setItem("bm_play_setup", JSON.stringify(s)), SETUP);
@@ -283,8 +283,9 @@ const POLICY = (r) => {
         await tapAt('[data-act="step"][data-team="f"][data-d="1"]'); await page.waitForTimeout(250);
         const base = await page.evaluate((b) => ({ rows: document.querySelectorAll('#ring .wb').length, tn: document.querySelectorAll('#ring .wb .tn').length, pills: document.querySelectorAll('#map [data-tn-pill]').length, moved: __bm.fire.tcur !== b || __bm.req.enemies.length === 1, hold: /Hold fire/.test(document.querySelector('.commit .lab').textContent) }), before);
         // a long press on a to-hit number opens the inspector with its line items, on top of everything
-        await pressAt('#ring .wb .tn', 700); await page.waitForTimeout(250);
-        const card = await page.evaluate(() => { const c = document.getElementById('insp'); const r = c.getBoundingClientRect(); const top = document.elementFromPoint(r.x + 30, r.y + r.height / 2); return { shown: c.classList.contains('open'), rows: c.querySelectorAll('.ib tr').length, total: !!c.querySelector('.ib tr.tot'), onTop: !!top && c.contains(top), tab: (c.querySelector('.it button.on') || {}).textContent }; });
+        await pressAt('#ring .wb .tn', 700);
+        await page.waitForFunction(() => { const c = document.getElementById('insp'); if (!c || !c.classList.contains('open')) return false; const r = c.getBoundingClientRect(), k = r.x + ',' + r.y + ',' + r.width + ',' + r.height; const same = window.__inspRect === k; window.__inspRect = k; return same && r.width > 0 && r.height > 0; }, null, { timeout: 5000, polling: 100 }).catch(() => {}); await page.waitForTimeout(150);   // opened and done moving (a slow machine was still animating it in)
+        const card = await page.evaluate(() => { const c = document.getElementById('insp'); const r = c.getBoundingClientRect(); const px = Math.min(Math.max(r.x + 30, 1), innerWidth - 2), py = Math.min(Math.max(r.y + r.height / 2, 1), innerHeight - 2); const top = document.elementFromPoint(px, py); return { shown: c.classList.contains('open'), rows: c.querySelectorAll('.ib tr').length, total: !!c.querySelector('.ib tr.tot'), onTop: !!top && c.contains(top), topEl: top && !c.contains(top) ? (top.id || String(top.className) || top.tagName) + (top.parentElement ? ' in ' + (top.parentElement.id || String(top.parentElement.className)) : '') : null, tab: (c.querySelector('.it button.on') || {}).textContent, rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), innerWidth, innerHeight] }; });
         await page.keyboard.press('Escape'); await page.waitForFunction(() => { const i = document.getElementById('insp'); return !i || !i.classList.contains('open'); }, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(300);   // the inspector is really closed before the next tap (a slow page swallowed the tap)
         // two targets: a weapon at this one, then another weapon at the next
         await tapAt('#ring .wb.rdy'); await page.waitForTimeout(200);
@@ -324,7 +325,7 @@ const POLICY = (r) => {
   // target question with "hold fire" by itself. Every answer the page sends is logged with whether a tap made it.
   await page.close();
   page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   await page.goto(base + "/index.html");
   const SOLO = { teams: [
     { name: "Red", colour: "#4b8fd8", bot: "human", units: [{ unit: "meks/3050U/Raven RVN-3L.mtf", gunnery: 4, piloting: 5 }] },
@@ -389,6 +390,7 @@ const POLICY = (r) => {
       await page.locator('[data-act="get-results"]').click();
       await page.waitForURL(/index\.html/, { timeout: 30000 }).catch(() => {});
       await page.waitForFunction(() => document.getElementById('results') && !document.getElementById('results').hidden, null, { timeout: 60000 }).catch(() => {});
+      await page.waitForFunction(() => document.getElementById('results').innerText.includes('1 battles'), null, { timeout: 30000 }).catch(() => {});   // the tab shows before its numbers fill in on a slow machine
       solo.results = await page.evaluate(() => ({ shown: !document.getElementById('results').hidden, battles: document.getElementById('results').innerText.includes('1 battles') }));
     }
   }
@@ -399,7 +401,7 @@ const POLICY = (r) => {
   // end and the save is dropped (a finished game is not resumed).
   await page.close();
   page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   await page.goto(base + "/index.html");
   await page.evaluate((s) => localStorage.setItem("bm_play_setup", JSON.stringify(s)), SOLO);
   await page.evaluate(() => localStorage.removeItem("bm_save"));
@@ -416,13 +418,13 @@ const POLICY = (r) => {
   await page.waitForTimeout(600);   // the save is written a moment after each answer
   const saved = await page.evaluate(() => { const f = JSON.parse(localStorage.getItem("bm_save") || "null"); return f && { n: f.orders.events.length, fmt: f.orders.order_format, last: f.orders.events[f.orders.events.length - 1] }; });
   const page2 = await ctx.newPage();
-  page2.on('pageerror', (e) => errors.push(String(e)));
+  page2.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   await page2.goto(base + "/play.html?resume=1");
   await page2.waitForFunction(() => window.__bm && window.__bm.req, null, { timeout: 120000 });
   const back = await page2.evaluate(() => ({ kind: __bm.req.kind, unit: __bm.req.unit === undefined ? null : __bm.req.unit, hexes: Object.fromEntries(__bm.units.map((u) => [u.id, u.hex])), board: !!(__bm.board && Object.keys(__bm.board.hexes).length) }));
   // coming back with no address but this page (a dropped tab, a phone switched off): the unfinished game is resumed by itself
   const page3 = await ctx.newPage();
-  page3.on('pageerror', (e) => errors.push(String(e)));
+  page3.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   await page3.goto(base + "/play.html");
   await page3.waitForFunction(() => window.__bm && window.__bm.req, null, { timeout: 120000 }).catch(() => {});
   const bare = await page3.evaluate(() => ({ kind: __bm.req && __bm.req.kind, unit: __bm.req && __bm.req.unit === undefined ? null : __bm.req && __bm.req.unit }));
@@ -436,7 +438,7 @@ const POLICY = (r) => {
   // returns to the question the first game was waiting on.
   await page.close();
   page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   await page.goto(base + "/index.html");
   await page.evaluate((s) => localStorage.setItem("bm_play_setup", JSON.stringify(s)), SOLO);
   await page.evaluate(() => localStorage.removeItem("bm_save"));
@@ -470,7 +472,7 @@ const POLICY = (r) => {
   // answered); the Report button, on top of the panel, closes it and a slider reopens it; REC again closes the layer.
   await page.close();
   page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   await page.goto(base + "/index.html");
   await page.evaluate((s) => localStorage.setItem("bm_play_setup", JSON.stringify(s)), SOLO);
   await page.evaluate(() => localStorage.removeItem("bm_save"));
@@ -514,7 +516,7 @@ const POLICY = (r) => {
   // writes the branch (a reseed and a meddle in its list, the old game as its parent). Then a team handed to a bot (Teams tab) plays to the end and can be kept.
   await page.close();
   page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   await page.goto(base + "/index.html");
   await page.evaluate((s) => localStorage.setItem("bm_play_setup", JSON.stringify(s)), SOLO);
   await page.evaluate(() => { localStorage.removeItem("bm_save"); localStorage.removeItem("bm_try"); });
@@ -560,7 +562,7 @@ const POLICY = (r) => {
   // "Keep this timeline" writes it (a control entry in its list, the old game as its parent).
   await page.close();
   page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   await page.goto(base + "/index.html");
   await page.evaluate((s) => localStorage.setItem("bm_play_setup", JSON.stringify(s)), SOLO);
   await page.evaluate(() => { localStorage.removeItem("bm_save"); localStorage.removeItem("bm_try"); });
@@ -590,7 +592,7 @@ const POLICY = (r) => {
   // game's own steps; Play from here there resumes the human's earlier answers and asks the next question.
   await page.close();
   page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   await page.goto(base + "/index.html");
   await page.waitForFunction(() => window.LAB_WASM && window.crossOriginIsolated, null, { timeout: 60000 });
   const BOTS = JSON.parse(JSON.stringify(SOLO)); BOTS.teams[0].bot = "gladiator"; BOTS.teams[1].bot = "princess"; BOTS.seed = 11;
@@ -629,7 +631,7 @@ const POLICY = (r) => {
   // closing and opening the page resumes it, REC reads the record over the server's history query, and Modify here opens a candidate and holds it.
   await page.close();
   page = await ctx.newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   await page.goto(labBase + "/index.html");
   await page.evaluate((s) => { localStorage.setItem("bm_play_setup", JSON.stringify(s)); localStorage.removeItem("bm_save"); localStorage.removeItem("bm_try"); }, SOLO);
   await page.goto(labBase + "/play.html");
@@ -673,7 +675,7 @@ def main():
     node_path = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
     if not os.path.isdir(os.path.join(node_path, "playwright")):
         print("SKIP: Playwright is not installed"); return 77
-    if a.rebuild or not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
+    if a.rebuild or not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")])
     lab_port, web_port = free_port(), free_port()
     lab = subprocess.Popen([LAB, "--no-browser", "--port", str(lab_port)], env={**os.environ, "BTSIM_ROOT": REPO_ROOT}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

@@ -1,4 +1,4 @@
-// COMBAT LAB page, part 5 of 7: Run, Results, bug report, unit statistics, Replay, tabs, the demo. The parts: see the top of lab.js.
+// BATTLEROM page, part 5 of 7: Run, Results, bug report, unit statistics, Replay, tabs, the demo. The parts: see the top of lab.js.
 // ---------------------------------------------------------------- RUN and RESULTS
 // BATTLEROM: play a battle. The teams whose bot is Human are played from the play page; the rest by their bots.
 // RESUME BATTLE (P15): the play page keeps the game in this browser (localStorage "bm_save"); this button opens it again, "Open game file" first
@@ -12,7 +12,7 @@ function openGameFile(file) {
   rd.onload = () => {
     try {
       const f = JSON.parse(rd.result);
-      if (!f.combatlab_game || !f.orders || !f.setup) throw new Error("not a saved game");
+      if (!(f.battlerom_game || f.combatlab_game) || !f.orders || !f.setup) throw new Error("not a saved game");
       localStorage.setItem("bm_save", JSON.stringify(f));
     } catch (e) { $("run-error").textContent = "That file is not a saved game of this Lab (" + (e.message || e) + ")."; return; }
     refreshResume(); resumeGame();
@@ -442,7 +442,7 @@ function demoApi(name, body) {
     }
     case "cancel": return { run: 1 };
     case "add_unit": {
-      // the demo reads the file's own name and weight; Combat Lab also copies it into the project and works out its BV
+      // the demo reads the file's own name and weight; the desktop program also copies it into the project and works out its BV
       const field = (k) => ((body.text.match(new RegExp(`^${k}:(.*)$`, "im")) || [])[1] || "").trim();
       const unit = { id: body.file, name: `${field("chassis")} ${field("model")}`.trim() || body.file, tons: +field("mass") || null, bv: null, source: "project", ok: true };
       return { unit, copied: true };

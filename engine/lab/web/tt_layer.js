@@ -380,7 +380,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const i = pastIndex(); if (i == null) { toast("Move a slider to the action you want to play from."); return; }
     const meta = st.meta, rec = st.rec; if (!meta || !meta.setup) { toast("This replay has no setup to play from."); return; }
     const setup = meta.setup, humanNow = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name);
-    const file = { combatlab_game: 1, saved: new Date().toISOString(), title: (setup.teams || []).map((t) => t.name).join(" vs "), setup, seed: String(rec.seed), sim: rec.sim || 1,
+    const file = { battlerom_game: 1, saved: new Date().toISOString(), title: (setup.teams || []).map((t) => t.name).join(" vs "), setup, seed: String(rec.seed), sim: rec.sim || 1,
       orders: { order_format: 1, engine: "browser", seed: String(rec.seed), human: humanNow, events: [] }, marks: [], parent: null, child: null };
     const ch = []; const want = useTeams ? st.teamPick || {} : {};
     for (const t of (setup.teams || []).map((x) => x.name)) { const w = want[t]; if (w && w !== currentByMeta(t)) ch.push({ team: t, by: w }); }
@@ -413,7 +413,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const i = pastIndex(); if (i == null) return;
     const m = modifySpec(i); if (!m) return;
     if (st.replay) { const meta = st.meta, setup = meta.setup, rec = st.rec;
-      const file = { combatlab_game: 1, saved: new Date().toISOString(), title: (setup.teams || []).map((t) => t.name).join(" vs "), setup, seed: String(rec.seed), sim: rec.sim || 1, orders: { order_format: 1, engine: "browser", seed: String(rec.seed), human: (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name), events: [] }, marks: [], parent: null, child: null };
+      const file = { battlerom_game: 1, saved: new Date().toISOString(), title: (setup.teams || []).map((t) => t.name).join(" vs "), setup, seed: String(rec.seed), sim: rec.sim || 1, orders: { order_format: 1, engine: "browser", seed: String(rec.seed), human: (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name), events: [] }, marks: [], parent: null, child: null };
       return makeBranch({ meddle: m }, cutFor(i), "meddle", { file, events: (meta.orders && meta.orders.events) || [] }); }
     makeBranch({ meddle: m }, cutFor(i), "meddle");
   }

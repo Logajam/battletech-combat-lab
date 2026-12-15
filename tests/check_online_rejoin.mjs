@@ -86,4 +86,19 @@ assert.ok(joined.guest);
   p.room.gen = 3; p._roomChanged();
   assert.equal(seen && seen.gen, 3);
 }
+// 5. RETRY SCHEDULE (Daniel, 2026-12-15): fast for 2 minutes, slower to 5, occasional to 15, then nothing; a finished game not at all.
+{
+  const R = OnlinePeer.RETRY, MIN = 60 * 1000;
+  assert.equal(JSON.stringify(R.map((w) => w.until)), JSON.stringify([2 * MIN, 5 * MIN, 15 * MIN])); assert.equal(OnlinePeer.GAME_AUTO_MS, 15 * MIN); assert.equal(OnlinePeer.AUTO_MS, 5 * MIN);
+  assert.ok(R[0].host < R[1].host && R[1].host < R[2].host && R[0].guest < R[1].guest && R[1].guest <= R[2].guest, "each window asks less often");
+  // the requests one page sends in a game's 15 minutes when the other side never comes back (a host's offer, then its reply polls; the guest's looks)
+  const count = (role) => { let n = 0, t = 0; for (const w of R) { while (t < w.until) { if (role === "host") { n++; const polls = Math.round(w.offer / w.host); n += polls; t += polls * w.host; } else { n++; t += w.guest; } } } return n; };
+  const host = count("host"), guest = count("guest");
+  assert.ok(host < 200 && guest < 200, `a game's 15 minutes of tries: host ${host}, guest ${guest}`);
+  console.log(`RETRY SCHEDULE 15 minutes, then nothing: host ${host} requests, guest ${guest}`);
+  // a finished game's page does not reconnect by itself
+  const p = new OnlinePeer(); p.room = { code: "ABCDEFG", role: "host", gen: 0, token: "T" }; p.afterGame = true;
+  let started = false; p._auto = () => { started = true; }; p.state = "open"; p.setState("closed");
+  assert.equal(started, false, "a lost link after the game is over is not tried again by itself");
+}
 console.log("ONLINE REJOIN OK");

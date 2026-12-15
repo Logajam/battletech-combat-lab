@@ -99,7 +99,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--rebuild", action="store_true"); a = ap.parse_args()
     if shutil_which("node") is None:
         print("SKIP: no node"); return 77
-    if a.rebuild or not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
+    if a.rebuild or not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")])
     port = free_port(); os.chdir(WEB); srv = Quiet(("127.0.0.1", port), Isolated); threading.Thread(target=srv.serve_forever, daemon=True).start()
     d = tempfile.mkdtemp(); js = os.path.join(d, "t.js"); sf = os.path.join(d, "s.json"); open(js, "w").write(NODE); json.dump(SETUP, open(sf, "w"))
