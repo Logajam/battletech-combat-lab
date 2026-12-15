@@ -1,7 +1,7 @@
 // ONLINE PLAY RELAY, the logic (P6; Daniel, 2026-12-01: "those codes are long and annoying"). Used by worker.js (Cloudflare) and dev_server.js (tests).
 //
 // WHAT IT IS: a tiny SIGNALLING mailbox, nothing more. The host's page leaves its (long) connection code here and gets back a SHORT room code
-// (7 characters, no look-alikes); the guest types the short code, fetches the host's code, and leaves its reply; the host's page picks the
+// (5 characters, no look-alikes); the guest types the short code, fetches the host's code, and leaves its reply; the host's page picks the
 // reply up. Then the two browsers talk directly (WebRTC) and this server is not used again. No game data passes through it, nothing is kept
 // after 15 minutes (a game's room: a day after its last use), there are no accounts and no logs of what was said.
 //
@@ -27,8 +27,9 @@
 //   POST /room/CODE/answer {answer, gen, guest}     -> {ok: true}          a later one (403 without the right secret)
 //   POST /room/CODE/touch  {token | guest}          -> {gen, joined}       "this game is still being played": the room's day starts again (403 / 404)
 //
-// GUESS LIMIT (paranoia check F2; Daniel, 2026-12-15: "What's a good guess limit and how do we decide?"). Room codes are 7 characters (32^7, about
-// 34 billion; were 5, about 33.5 million). Once a guest has joined, the room's two codes are read only with a secret: the host's reply poll carries
+// GUESS LIMIT (paranoia check F2; Daniel, 2026-12-15: "What's a good guess limit and how do we decide?"). Room codes are 5 characters (32^5, about
+// 33.5 million; 7 for a few hours on 2026-12-15, then back to 5, Daniel: "we're not protecting anything important, just
+// discouraging casual interlopers"). Once a guest has joined, the room's two codes are read only with a secret: the host's reply poll carries
 // `?t=TOKEN`, the guest's reconnect poll `?g=GUEST` (a GET with no custom header, so no extra CORS request). The only reads open to anyone with the
 // room code are a waiting room's offer and its first reply, for 15 minutes. Those go past a GUARD per network address (`guard(ip)`, a Durable
 // Object on Cloudflare): every room code that turns out wrong is a MISS; GUARD_MISSES misses inside GUARD_WINDOW_MS lock that address out for
@@ -40,7 +41,7 @@ export const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no I, O, 0 or 1
 export const TTL_MS = 15 * 60 * 1000;
 export const GAME_TTL_MS = 24 * 60 * 60 * 1000;   // a room that has been joined lives this long from its last use or touch (a game can stop overnight)
 export const MAX_BYTES = 16 * 1024;
-export const CODE_LEN = 7, SECRET_LEN = 15;
+export const CODE_LEN = 5, SECRET_LEN = 15;
 export const GUARD_MISSES = 5, GUARD_WINDOW_MS = 60 * 1000, GUARD_LOCK_MS = 60 * 1000, GUARD_LOCK_MAX_MS = 60 * 60 * 1000, GUARD_FORGET_MS = 60 * 60 * 1000;
 
 // The guard's rule, on its own so the tests and the Durable Object share it. `v` = {misses: [times], lockUntil, strikes, lastStrike}.

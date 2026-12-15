@@ -21,7 +21,7 @@ import os, re, shutil, subprocess, sys, tempfile
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC_URL = "https://github.com/Logajam/battletech-combat-lab"
 WEB = os.path.join(REPO_ROOT, "web_lab")
-SITE_DOMAIN = ""
+SITE_DOMAIN = "battlerom.com"
 AUTHOR = ["-c", "user.name=Logajam", "-c", "user.email=56737113+Logajam@users.noreply.github.com"]
 
 

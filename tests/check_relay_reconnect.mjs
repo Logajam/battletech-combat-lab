@@ -1,5 +1,5 @@
 // The relay's reconnect rooms (P31): a joined room lives on, the host's token buys a new offer, the old reply is forgotten, a stale reply is refused.
-// And the guess limit (2026-12-15): 7-character codes, a joined room read only with a secret, 5 wrong codes a minute per address, a growing lockout.
+// And the guess limit (2026-12-15): 5-character codes, a joined room read only with a secret, 5 wrong codes a minute per address, a growing lockout.
 import { route, Room, memoryGuard, CODE_LEN } from "../online_relay/handler.js";
 import assert from "node:assert/strict";
 const rooms = new Map(); let t = 0;
@@ -12,7 +12,7 @@ const call = async (method, path, body, ip) => {
 const [s0, j0] = await call("POST", "/room", { offer: "O0" });
 assert.equal(s0, 200); assert.ok(j0.token && j0.code);
 const { code, token } = j0;
-assert.equal(code.length, CODE_LEN); assert.equal(CODE_LEN, 7);
+assert.equal(code.length, CODE_LEN); assert.equal(CODE_LEN, 5);
 assert.deepEqual((await call("GET", "/room/" + code))[1], { offer: "O0", gen: 0 }, "a waiting room's offer is open to its code");
 assert.equal((await call("GET", `/room/${code}/answer`))[0], 404, "the reply poll needs the host's token");
 assert.deepEqual(await call("GET", `/room/${code}/answer?t=${token}`), [404, { error: "no reply yet" }]);

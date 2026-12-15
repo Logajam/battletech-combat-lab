@@ -94,13 +94,13 @@ const AUTO = `(() => {
     await X.ctx.close(); await Y.ctx.close();
   }
 
-  // ---- 2. the short room code (through the relay): the host reads out seven characters, the guest types them, nothing is pasted
+  // ---- 2. the short room code (through the relay): the host reads out five characters, the guest types them, nothing is pasted
   const A = await lab("Dana", true), B = await lab("Sam", true);
   await A.p.click("#online-btn"); await btn(A.p, "Host a game");
   await A.p.waitForSelector("#online-short", { timeout: 30000 });
   const room = (await A.p.textContent("#online-short")).trim();
   console.log("ROOM CODE " + room);
-  if (!/^[A-Z2-9]{7}$/.test(room)) fail("the room code is not seven characters: " + room);
+  if (!/^[A-Z2-9]{5}$/.test(room)) fail("the room code is not five characters: " + room);
   await B.p.click("#online-btn"); await btn(B.p, "Join a game");
   await B.p.locator("textarea:not([readonly])").first().fill(room); await btn(B.p, "Join");
   await waitOn(A); await waitOn(B);
