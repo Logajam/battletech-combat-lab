@@ -398,7 +398,9 @@ pub fn auto_bin(mech: &Mech, bins: &[ItemId]) -> ItemId {
 pub fn take(b: &mut Battle, u: UnitId, weapon: ItemId, munition: Option<&str>, kind: Option<&str>) -> (String, String) {
     if b.units[u].items[weapon].one_shot.unwrap_or(false) {
         b.units[u].items[weapon].fired_once = Some(true);
-        return ("one-shot: now spent".into(), "standard".into());
+        // the single shot is whatever munition the unit's setup loaded (Core p.182)
+        let m = b.units[u].items[weapon].munition.clone().unwrap_or_else(|| "standard".into());
+        return ("one-shot: now spent".into(), m);
     }
     if b.units[u].items[weapon].ammo_unknown.unwrap_or(false) {
         let side = b.units[u].side_name.clone().unwrap_or_default();
@@ -502,11 +504,25 @@ pub fn narc_homing_for_force(b: &mut Battle) -> usize {
 /// munitions). The bin's own kind (an Artemis-capable bin, a Narc pod, MML / ATM rounds...) stays as the unit file says.
 pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
     let e = &b.units[u].items[id];
+    // ONE-SHOT LAUNCHERS (Core p.182): "the single shot carried by an OS launcher can be of any munition type available to that
+    // launcher type", so a one-shot weapon is its own bin and takes its base launcher's rounds
+    if e.one_shot == Some(true) && e.category.as_deref() != Some("ammo") {
+        return e.ammo_key.as_deref().map(|k| feed_choices(&one_shot_base(k))).unwrap_or_default();
+    }
     if e.category.as_deref() != Some("ammo") {
         return Vec::new();
     }
     let Some(feeds) = e.feeds.as_deref() else { return Vec::new() };
     let base = e.munition.as_deref().unwrap_or("standard");
+    // ADVANCED TACTICAL MISSILES (Core p.186): standard, extended-range and high-explosive rounds, one kind to a bin; every kind holds
+    // the same shots a ton (p.252), so a bin may be loaded with any of them. The improved ATM adds IMP and IIW rounds (MegaMek; the
+    // rulebooks in the library do not cover the iATM).
+    if re!(r"^CLATM\d+$").is_match(feeds).unwrap() {
+        return vec!["standard", "er", "he"];
+    }
+    if re!(r"(?i)^CLIATM\d+$").is_match(feeds).unwrap() {
+        return vec!["standard", "er", "he", "imp", "iiw"];
+    }
     // MULTI-MISSILE LAUNCHERS (Core p.190-193, TO:AUE pp.180-184): an MML bin is an LRM bin or an SRM bin (its kind), and takes the rounds of
     // that launcher (Daniel, 2026-12-13: "MML rounds are the same as SRM and LRM rounds. Just need to connect the right wiring")
     if re!(r"^ISMML\d$").is_match(feeds).unwrap() && matches!(base, "standard" | "narc") {
@@ -519,6 +535,36 @@ pub fn bin_choices(b: &Battle, u: UnitId, id: ItemId) -> Vec<&'static str> {
     if !matches!(base, "standard" | "narc" | "inferno" | "homing" | "ap" | "precision" | "caseless" | "semiguided" | "ax" | "flak" | "smoke" | "inferno_iv" | "thunder" | "explosive" | "ecm" | "haywire" | "nemesis" | "tandem" | "swarm" | "swarm_i" | "magnetic_pulse" | "incendiary" | "mine_clearance" | "bola" | "airburst" | "copperhead") || e.kind.as_deref().is_some_and(|k| !k.is_empty()) {
         return Vec::new();
     }
+    feed_choices(feeds)
+}
+
+/// Is `feeds` an ATM or improved ATM launcher? Its bins' choice is the round's kind (`atm_kind`), not its munition.
+pub fn is_atm_feed(feeds: &str) -> bool {
+    re!(r"(?i)^CLI?ATM\d+$").is_match(feeds).unwrap()
+}
+
+/// A one-shot launcher's base launcher, spelled as a bin's `feeds` names it: "ISSRM2OS" -> "SRM2", "LRM 5 (OS)" -> "LRM 5",
+/// "ISNarcBeacon (OS)" -> "ISNarcBeacon".
+pub fn one_shot_base(key: &str) -> String {
+    let k = re!(r"\s*\((I-?)?OS\)$|I?OS$").replace(key, "").to_string();
+    if re!(r"^IS(SRM|LRM)").is_match(&k).unwrap() { k[2..].to_string() } else { k }
+}
+
+/// What a bin (or a one-shot weapon) is loaded with now, as the Configure unit window shows it: an ATM bin's kind ("standard",
+/// "er", "he", "imp", "iiw"), else its munition; a one-shot weapon the setup has not changed carries its launcher's first round.
+pub fn bin_current(b: &Battle, u: UnitId, id: ItemId) -> String {
+    let e = &b.units[u].items[id];
+    if e.feeds.as_deref().is_some_and(is_atm_feed) {
+        return e.kind.clone().filter(|k| !k.is_empty()).unwrap_or_else(|| "standard".into());
+    }
+    if e.one_shot == Some(true) && e.category.as_deref() != Some("ammo") && e.munition.is_none() {
+        return bin_choices(b, u, id).first().copied().unwrap_or("standard").to_string();
+    }
+    e.munition.clone().unwrap_or_else(|| "standard".into())
+}
+
+/// The rounds a launcher (a bin's `feeds`) may load beyond its own fixed kind.
+fn feed_choices(feeds: &str) -> Vec<&'static str> {
     // 'MECH MORTARS (TO:AUE pp.185-187): shaped charge (armor-piercing, the default) or airburst. The other four rounds are not built.
     if re!(r"^(IS|Clan) Mech Mortar-\d$").is_match(feeds).unwrap() {
         return vec!["standard", "airburst"];
@@ -601,9 +647,42 @@ pub fn choose_bin_munition(b: &mut Battle, u: UnitId, location: &str, slot: usiz
             return;
         }
     };
+    if bin_current(b, u, id) == munition {
+        return; // already loaded so: nothing changes
+    }
     if !bin_choices(b, u, id).contains(&munition) {
         let bin = b.units[u].items[id].name.clone();
         b.log(format!("  {}: ammunition choice '{}' for {} ignored - not a choice for that bin.", name, munition, bin));
+        return;
+    }
+    // a one-shot weapon's single shot (Core p.182): the round it fires; it holds no bin to resize
+    if b.units[u].items[id].category.as_deref() != Some("ammo") {
+        let e = &mut b.units[u].items[id];
+        e.munition = Some(munition.to_string());
+        e.munition_chosen = Some(true);
+        let w = e.name.clone();
+        b.log(format!("  {}: {} loaded with {} rounds (chosen in the unit's setup).", name, w, munition));
+        return;
+    }
+    // an ATM bin (Core p.186): the kind changes, and with it the damage a missile does and so the bin's explosion; the shots stay (p.252)
+    if b.units[u].items[id].feeds.as_deref().is_some_and(is_atm_feed) {
+        let e = &mut b.units[u].items[id];
+        let k = if munition == "standard" { String::new() } else { munition.to_string() };
+        let old = e.name.clone();
+        let plain = re!(r"(?i)(ATM-?\d+)\s+(ER|HE|IMP|IIW)\b").replace_all(&old, "$1").to_string();
+        e.name = if k.is_empty() {
+            plain
+        } else {
+            re!(r"(?i)(ATM-?\d+)").replace(&plain, format!("$1 {}", k.to_uppercase()).as_str()).to_string()
+        };
+        if let Some((per, _)) = atm_kind(munition) {
+            e.shot_damage = Some(Some(per * e.missiles_per_shot.unwrap_or(1)));
+        }
+        e.kind = Some(k);
+        e.munition_chosen = Some(true);
+        update_explosion(&mut b.units[u].items[id]);
+        let bin = b.units[u].items[id].name.clone();
+        b.log(format!("  {}: {} (was {}) chosen in the unit's setup.", name, bin, old));
         return;
     }
     let e = &mut b.units[u].items[id];

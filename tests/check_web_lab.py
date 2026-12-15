@@ -114,7 +114,7 @@ def main():
     node_path = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
     if not os.path.isdir(os.path.join(node_path, "playwright")):
         print("SKIP: Playwright is not installed"); return 77
-    if a.rebuild or not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
+    if a.rebuild or not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")])
     all_setups = setups(a.battles)
     lab_port, web_port = free_port(), free_port()

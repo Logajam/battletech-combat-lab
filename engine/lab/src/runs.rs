@@ -547,7 +547,7 @@ impl Run {
         let mut crashed = self.crashed.lock().unwrap_or_else(|e| e.into_inner()).clone();
         crashed.sort_by_key(|l| l["sim"].as_u64());
         let capped: Vec<Value> = lines.iter().filter(|l| l["capped"] == true).map(|l| json!({"sim": l["sim"], "seed": l["seed"], "board": l["board"], "zones": l["zones"]})).collect();
-        json!({"combatlab_run": 1, "version": env!("CARGO_PKG_VERSION"),
+        json!({"battlerom_run": 1, "version": env!("CARGO_PKG_VERSION"),
                "build": option_env!("COMBATLAB_BUILD").unwrap_or("unknown"),
                "platform": if cfg!(target_arch = "wasm32") { "browser" } else { "desktop" },
                "replay_with": "the setup below and the batch seed play the same battles again, on any machine with the same build",

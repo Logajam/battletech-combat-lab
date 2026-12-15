@@ -1,5 +1,5 @@
 "use strict";
-// BATTLEROM play page. Talks to the Combat Lab server: play_poll / play_answer / play_query (engine/core/src/play_session.rs).
+// BATTLEROM play page. Talks to the BattleROM engine: play_poll / play_answer / play_query (engine/core/src/play_session.rs).
 // One question at a time: the engine waits. This page shows what it asks (move order, stand up, MASC, move, spot, TAG, target,
 // weapons, physical attack, End Phase switches) and sends the answer; while a question waits it can also ask the engine for
 // a route, re-price a weapon after a mode / ammunition change, and set equipment switches.
@@ -44,7 +44,7 @@ const phaseKey_ = (k, r) => (k === "shield" ? (r && r.phase === "Physical" ? "ph
 const SAVE = { crash: null, events: [], seed: null, baseline: 0, setup: null, human: [], marks: [], parent: null, child: null };
 function saveFile(whenOver) {
   if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver)) return null;
-  return { combatlab_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0, out: ONL.peer.outbox } } : {}), marks: SAVE.marks, ...(SAVE.crash ? { crash: SAVE.crash } : {}), parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
+  return { battlerom_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0, out: ONL.peer.outbox } } : {}), marks: SAVE.marks, ...(SAVE.crash ? { crash: SAVE.crash } : {}), parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
            orders: { order_format: 1, engine: "browser", seed: String(SAVE.seed), human: SAVE.human, events: SAVE.events } };
 }
 function saveNow() {
@@ -107,7 +107,7 @@ function forwardToChild() {
 function saveToFile() {
   saveNow(); const f = saveFile(); if (!f) { toast("Nothing to save yet."); return; }
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: "application/json" }));
-  a.download = `${(f.title || "game").replace(/[^A-Za-z0-9_.-]+/g, "_")}_turn_save.combatlab-game.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  a.download = `${(f.title || "game").replace(/[^A-Za-z0-9_.-]+/g, "_")}_turn_save.battlerom-game.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 // REPORT A PROBLEM (Daniel, 2026-12-11: the report button "needs to come back ... with as much automation of data collection as we can manage"):
 // Menu > Game > Report a problem. A card with a link to a new GitHub issue filled in by bug_report.js (build, browser, screen, recent errors) and

@@ -1,4 +1,4 @@
-// COMBAT LAB IN THE BROWSER, the page's end. lab.js asks every question of `window.LAB_WASM.api(name, body)` (the same
+// BATTLEROM IN THE BROWSER, the page's end. lab.js asks every question of `window.LAB_WASM.api(name, body)` (the same
 // names and answers as the desktop Lab's server, engine/lab/src/main.rs); this file answers them without a server:
 //   - the unit and board lists and files are static files (catalog.json, data.pack.gz), loaded once;
 //   - the batch's statistics are kept by one instance of the engine module, the coordinator (its `push` / `results`), in a
@@ -58,7 +58,7 @@
       status("Loading the engine and the unit list...");
       const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ": " + r.status); return r; });
       const [module, catalog, defaults, packBuf] = await Promise.all([
-        get("combatlab.wasm").then((r) => WebAssembly.compileStreaming ? WebAssembly.compileStreaming(r) : r.arrayBuffer().then(WebAssembly.compile)),
+        get("battlerom.wasm").then((r) => WebAssembly.compileStreaming ? WebAssembly.compileStreaming(r) : r.arrayBuffer().then(WebAssembly.compile)),
         get("catalog.json").then((r) => r.json()),
         get("defaults.json").then((r) => r.text()),
         loadPack(get),

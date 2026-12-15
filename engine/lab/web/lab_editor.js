@@ -1,4 +1,4 @@
-// COMBAT LAB page, part 6 of 7: unit sheet and editor. The parts: see the top of lab.js.
+// BATTLEROM page, part 6 of 7: unit sheet and editor. The parts: see the top of lab.js.
 // ---------------------------------------------------------------- unit sheet and editor (Daniel, 2026-11-15)
 // A unit from the browser opens as a read-only sheet; a unit on a team opens the same sheet with its values editable. This is a
 // .mtf editor feeding the engine, not a designer: nothing is checked for being a legal design, the aim is only that whatever

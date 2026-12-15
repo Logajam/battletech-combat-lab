@@ -61,13 +61,17 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       await page.waitForTimeout(400);
       const before = await page.evaluate(() => S.seq);
       await page.waitForSelector('[data-act="commit"]:not([disabled])'); await hold(); await page.waitForTimeout(800);
-      await page.waitForFunction((s) => S.seq > s, before, { timeout: 20000 }).catch(() => {});
+      await page.waitForFunction((s) => S.seq > s && !!S.req, before, { timeout: 20000 }).catch(() => {});   // the next question has arrived (a slow machine sits between questions longer)
       // the next question (or the same phase) carries what has been declared: arrows are on the board
       const st = await page.evaluate(() => ({ decl: (S.req && S.req.declared) || [], mine: document.querySelectorAll('#map [data-mine]').length }));
       ok(st.decl.length >= 1 && st.mine >= 1, 'declared fire fills the board with arrows: ' + JSON.stringify(st));
       ok(await page.evaluate(() => (S.req.declared || []).every((d) => d.w.every((w) => w.name && 'tn' in w && !('roll' in w) && !('hit' in w)))), 'the engine list holds weapons and target numbers, no rolls');
       await page.locator('#map [data-mine]').first().dispatchEvent('pointerdown', { bubbles: true, button: 0 }).catch(() => {});
-      const box = await page.locator('#map [data-mine]').first().boundingBox();
+      const mine = page.locator('#map [data-mine]').first();
+      await mine.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
+      await mine.scrollIntoViewIfNeeded().catch(() => {});
+      const box = await mine.boundingBox();
+      if (!box) { ok(false, 'the planned shot arrow is on screen (' + await page.locator('#map [data-mine]').count() + ' arrows)'); done = true; continue; }
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up(); await page.waitForTimeout(400);
       const insp = await page.evaluate(() => (document.querySelector('#insp') || document.body).innerText);
       ok(/(Autocannon|Laser|MML|SRM|LRM|PPC|Gauss)[^\n]*\t\d+/.test(insp), 'a long press on an arrow lists the weapons and their target numbers');   // any number: the play path (and so the range) differs between builds

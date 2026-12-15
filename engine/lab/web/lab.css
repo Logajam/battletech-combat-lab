@@ -1,4 +1,4 @@
-/* BattleROM / Combat Lab pages (INTEGRATION__COMBAT_LAB_SPECS.md CL4, INTEGRATION__BATTLEROM_UI.md Section 9). Look: SL-HIS 7.2 Light,
+/* BattleROM pages (INTEGRATION__COMBAT_LAB_SPECS.md CL4, INTEGRATION__BATTLEROM_UI.md Section 9). Look: SL-HIS 7.2 Light,
    the Viewer's own palette (Daniel, 2026-12-02: the end product of 500 years of operating-system refinement, played straight).
    Layout: a window with a title bar and menu, four tabs, one scrolling page, and a fixed action bar (Host/Join, spare, Play, Runs,
    Estimate) under it on every tab. The Units page shows one team at a time (chips and arrows) or all of them side by side when wide. */
@@ -530,9 +530,8 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
 .picker { flex: none; }
 .actionbar { padding-inline: max(8px, calc((100% - 760px) / 2)); }
 @media (max-width: 900px) {
-  .team .list th[data-ck="ico"], .team .list td.ico, .team .list th[data-ck="tons"], .team .list td:nth-child(3) { display: none; }
-  .team .list td.name { min-width: 0; white-space: normal; }
-  .team .list input[type=number] { width: 34px; }
+  .team .list th[data-ck="ico"], .team .list td.ico, .team .list th[data-ck="tons"], .team .list td.tons { display: none; }
+  .team .list td.name, .team .list td.model { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
   .team .list td.acts { white-space: nowrap; }
 }
 .picker .add-to .btn { padding: 3px 8px; font-size: 12px; min-height: 30px; }
@@ -685,8 +684,21 @@ svg.c3e-ln { position: absolute; left: 0; top: 0; pointer-events: none; z-index:
 /* an upright phone: the team list's Configure and Remove buttons must show without scrolling sideways (Daniel, 2026-12-13): the skill boxes are one digit wide, the columns have no spare padding */
 @media (max-width: 600px) {
   .team .list th, .team .list td { padding-left: 2px; padding-right: 2px; }
-  .team .list input[type=number] { width: 2.3em; padding: 0 1px; text-align: center; -moz-appearance: textfield; appearance: textfield; }
-  .team .list input[type=number]::-webkit-inner-spin-button, .team .list input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   .team .list td.num, .team .list th.num { width: 5ch; }
   .team .list td.acts .btn.small { padding-left: 6px; padding-right: 6px; min-width: 0; }
 }
+
+/* the team list: unit and model in their own columns (Daniel, 2026-12-15) */
+.team .list td.model { white-space: normal; min-width: 70px; }
+/* Gunnery and Piloting: a one-digit box with its own up and down arrows (Daniel, 2026-12-15). The column is EXACTLY the box plus its arrows wide
+   (--step-w = box + arrows; no padding), so an upright phone shows Configure and Remove without scrolling sideways. The browser's own spin
+   buttons are hidden: they do not show on a phone, and on a computer they would be a second pair. */
+.team .list { --step-box: 24px; --step-arr: 16px; --step-w: calc(var(--step-box) + var(--step-arr)); }
+.team .list th.skill, .team .list td.skill { width: var(--step-w); min-width: var(--step-w); max-width: var(--step-w); padding: 0; text-align: center; box-sizing: border-box; }
+.team .list .step { display: inline-flex; width: var(--step-w); height: 100%; min-height: 24px; vertical-align: middle; }
+.team .list .step input[type=number] { width: var(--step-box); min-width: 0; flex: none; padding: 0; text-align: center; box-sizing: border-box; -moz-appearance: textfield; appearance: textfield; }
+.team .list .step input[type=number]::-webkit-inner-spin-button, .team .list .step input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.team .list .step .arr { display: flex; flex-direction: column; width: var(--step-arr); flex: none; }
+.team .list .step .arr button { flex: 1 1 0; min-height: 0; width: var(--step-arr); padding: 0; margin: 0; font-size: 8px; line-height: 1; border: 1px solid var(--bd); background: var(--face); color: var(--dark); cursor: pointer; touch-action: manipulation; }
+.team .list .step .arr button + button { border-top: 0; }
+.team .list .step .arr button:disabled { color: var(--shadow); cursor: default; }

@@ -1,3 +1,69 @@
+### 2026-12-15 (CR-TEAMLIST) - Team list: Unit and Model columns, skill arrows, fits a phone; every bin configurable
+
+Daniel, 2026-12-15: "a units Name and its Model are still not in separate columns in the team list or the add unit list. The Gunnery and pilot
+values should have up down arrows ... Every ammo bin should be configurable, even if the only option is the one ammo type that is available to the
+weapon. This includes One shot weapons ... A Mine dispenser gets 2 ammo bins so it can carry multiple ammo types as per the rules."
+- **Team list** (`lab_units.js`, `lab.css`): Unit and Model are their own columns (from the unit file's chassis and model; a changed unit's model
+  says "(modified)"); Gunnery and Piloting are a small number box with up and down arrows (greyed at 0 and 8), and those two columns are exactly
+  box plus arrows wide (`--step-w`) with no resize handle, so Configure and Remove stay on screen on a phone held upright (360 to 412 px).
+- **Add unit / account list** (`custom_units.js`, `index.html`): Unit and Model columns (a saved force keeps one name column).
+- **Ammunition** (`ammo.rs`, `describe.rs`, `fire_modes.rs`, `lab_options.js`): the Configure window shows a menu for every bin, one-shot weapon and
+  mine dispenser, even with one round to pick; no half-load box for a one-shot weapon or a dispenser.
+  - ATM bins (Core p.186): standard, ER or HE in any bin (the same shots a ton, p.252); an improved ATM adds IMP and IIW (MegaMek; not in the
+    rulebook library). The bin's name, damage a missile and explosion follow the choice.
+  - One-shot launchers (Core p.182: "any munition type available to that launcher type"): the base launcher's rounds; the single shot fires the
+    round chosen (`take`, `bin_kinds`). Streak and rocket launchers have standard only.
+  - Mine dispenser: one choice, Conventional. **The book differs from the ask:** TO:AUE p.136 gives a dispenser 2 shots "of the same mine type",
+    chosen before play, so a dispenser is one menu, not 2 bins; and only conventional mines are built (`mine_dispenser.rs`). Daniel to confirm.
+- Tests: `describe.rs` tests (Crossbow C, Commando COM-9S, Vandal LI-OB from the unit pack); `check_web_ui.py` phone check (columns fit at 360, 390,
+  412 px; the arrows step and grey out); `check_web_custom.py` expects the new columns.
+
+### 2026-12-15 (CR-METER) - A lost or finished game's page asks the relay far less, and a busy relay says so (release Batch A2-A3)
+
+Daniel: "How would we reduce the request metering even more? Like, why is a finished game sending requests at all?"
+- Before: a page whose link was lost kept asking the relay every 5-6 seconds for as long as it stayed open, game over or not (about 17,800 requests a
+  day as host, 14,400 as guest).
+- Now (Daniel: "Game in progress. Give up after 15 minutes of retries. Fast retries for the first 2 minutes, slower to the 5 minute mark, occasional
+  to 15"; then "5 seconds, 15 seconds, 30 seconds seems about right"): `online.js` `RETRY`. 0-2 min: host and guest every 5 s, the host with a fresh
+  offer each 30 s; 2-5 min: every 15 s, an offer each minute; 5-15 min: every 30 s, an offer each 2 minutes; then nothing, and the page shows
+  Reconnect (the same schedule again). Before a game
+  starts the same schedule stops at 5 minutes. A FINISHED game's page does not reconnect by itself at all (`afterGame`, set by the lobby's game-over).
+  A page whose partner never comes back sends 68 requests (host) or 56 (guest) in a game, 43 or 36 before one, then none. A connected page sends only the room's keep-alive,
+  3 an hour during a game. If one player comes back after the 15 minutes, the other presses Reconnect.
+- A relay that answers with Cloudflare's own page (the free plan's daily limit or an outage: 429 or 5xx with no JSON) shows "Online play is busy right
+  now. Try again later, or use the long codes." The host falls back to the long codes as before.
+- Test: `check_online_rejoin.mjs` part 5 (the three windows, the 15 minutes under 200 requests, no reconnect after the game).
+### 2026-12-15 (CR-RELGUARD) - Relay guess limit, 7-character room codes, fewer relay requests (release Batch A1-A2)
+
+Daniel, 2026-12-15: "What's a good guess limit and how do we decide?" (paranoia check F2: 5-character codes, no limit).
+- **Codes:** 7 characters from the same 32-letter alphabet (34.4 billion codes, was 33.5 million). Host and guest secrets stay 15 characters.
+- **Secret-only reads:** once a guest has joined, a room's offer is read only with `?g=` (guest) or `?t=` (host); the reply poll always needs `?t=`.
+  Open to anyone with the code: a waiting room's offer and its first reply, for 15 minutes.
+- **Guard per network address** (`handler.js` `guardMiss`/`guardCheck`, `worker.js` `GuardDO`, migration tag v2): a wrong code or wrong secret is a
+  miss; 5 misses inside a minute lock the address for 1 minute, doubling each lock up to an hour, forgotten after an hour without one. Locked: 429
+  with Retry-After. "No reply yet" is not a miss. The local relay (`dev_server.js`) uses the same rule in memory.
+- **Sizing:** with 100 rooms waiting at once (generous), one address gets about 150 guesses a day (about 35 the first hour, then about 5 an hour);
+  each guess hits 1 in 344 million, so about 1 in 2.3 million a day per address. Even the free plan's whole 100,000 requests a day spent on guesses
+  is about 1 hit in 3,400 days. Before: about 0.3 hits a day at that rate. A hit shows a waiting host's connection code or takes the guest seat in
+  the 15 minutes; it cannot read a game. Left: someone spending the free quota (100,000 a day) to stop online play; the guard does not stop that.
+- **Metering (`online.js`):** relay calls carry no JSON header, so the browser sends no extra preflight request (about half of all relay requests
+  before); the host's reply poll asks every 1.5 s for the first minute, then every 4 s until the room's 15 minutes are up (was 1.5 s for 10 minutes).
+- **Order for going live:** publish the site first, then redeploy the relay (an old page's reply polls carry no secret). README says so.
+- Tests: `check_relay_reconnect.mjs` (secret-only reads, the lockout and its doubling and reset, spread-out misses, waiting polls); `check_web_online.py`
+  expects 7 characters. Trust panel "Known limits" updated.
+
+### 2026-12-15 (CR-NAMES) - The game's leftover "Combat Lab" names become BattleROM; CI on GitHub Actions (release Batch A4, B1)
+
+Daniel, 2026-12-15: "Step 1 of that is to make sure any vestiges of 'Combat Lab' are removed."
+- Browser storage keys `combatlab.*` are `battlerom.*` (moved once on first load, `bug_report.js`); the custom units store is `battlerom-custom`
+  (copied from `combatlab-custom` once, `custom_units.js`); the module is `battlerom.wasm`; saved games, runs and online logs are written as
+  `battlerom_*` and both names are read; download names, the diagnostic log header and messages say BattleROM; the publish commit message too.
+- Kept on purpose: the desktop program (crate `combatlab`, CombatLab.exe and its packaging), links to the repo github.com/Logajam/battletech-combat-lab
+  (its real name), the editor's match for files "Modified in Combat Lab", and history in these records.
+- battlerom.com: the steps for Daniel's session are in INTEGRATION__BATTLEROM_DOMAIN.md; `publish_web_lab.py` writes a CNAME once `SITE_DOMAIN` is set.
+- `.github/workflows/checks.yml`: `tests/run_checks.py` (`--full` when code changed) with Playwright Chromium, on every pull request; a website check
+  that skips fails the run.
+
 ### 2026-12-13 (CR-AMMO1) - Configure unit window lists every ammo bin, with rounds and a half-load box (REVIEW PENDING (higher-level model))
 
 Daniel, looking at a Crossbow C: "6 tons of ammo for its ATMs. The configuration window is saying it has none." Cause: the window listed only bins that offer a choice of munition, and an ATM's standard / ER / HE rounds are three bins (Core, the ATM entry: each munition type requires its own bin), so it printed "No bin ... has a choice". Not an engine loss: the ammo was always there in play.

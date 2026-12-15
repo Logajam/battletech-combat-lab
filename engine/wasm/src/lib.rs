@@ -242,7 +242,7 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
         }
         "load_run" => {
             let f = &req["file"];
-            if f["combatlab_run"] != 1 {
+            if f["battlerom_run"] != 1 && f["combatlab_run"] != 1 {
                 return Err("this is not a Combat Lab run file".into());
             }
             let plan = plan_of(&f["setup"])?;

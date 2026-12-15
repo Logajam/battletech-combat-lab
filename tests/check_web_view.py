@@ -127,7 +127,7 @@ def main():
     if not shutil.which("node"):
         print("SKIPPED: no node"); return 77
     node_path = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
-    if a.rebuild or not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
+    if a.rebuild or not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         subprocess.check_call([sys.executable, os.path.join(REPO, "tools", "build_web_lab.py")])
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), lambda *x, **k: H(*x, directory=WEB, **k))
     threading.Thread(target=srv.serve_forever, daemon=True).start()

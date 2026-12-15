@@ -1,4 +1,4 @@
-// Combat Lab pages (INTEGRATION__COMBAT_LAB_SPECS.md CL4 and CL5's first step): Units, Map, Options, Results, Replay.
+// BattleROM pages (INTEGRATION__COMBAT_LAB_SPECS.md CL4 and CL5's first step): Units, Map, Options, Results, Replay.
 // Everything the engine does is asked of the Lab server (engine/lab/src/main.rs) as JSON; this script only shows and
 // collects. With `window.LAB_DEMO` set (tools/make_lab_demo.py builds that page) the answers are canned ones recorded
 // from a real Lab run, so the pages can be looked at without the program.
@@ -9,7 +9,7 @@
 const DEMO = window.LAB_DEMO || null;
 const $ = (id) => document.getElementById(id);
 const NAMED = [["Red", "#c00000"], ["Blue", "#0000c0"], ["Green", "#007000"], ["Yellow", "#b89000"], ["Purple", "#800080"], ["Orange", "#d05800"], ["Teal", "#007878"], ["Grey", "#606060"]];
-const STORE = "combatlab.setup.v2";
+const STORE = "battlerom.setup.v2";
 const CLASSES = { light: [20, 35], medium: [40, 55], heavy: [60, 75], assault: [80, 100], superheavy: [101, 999] };
 
 const lab = { addTo: 0,

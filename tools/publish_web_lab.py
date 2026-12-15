@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publishes COMBAT LAB IN THE BROWSER as a public website (GitHub Pages) from this private repository (Daniel,
+"""Publishes BATTLEROM (the game in the browser) as a public website (GitHub Pages) from this private repository (Daniel,
 2026-11-14: "push the website based version of the simulator onto it, and have it be accessible as a public website").
 
     python tools/publish_web_lab.py [--push] [--skip-build]
@@ -12,12 +12,16 @@ changes with every build, so keeping every version would only grow the repositor
 published by tools/publish_public.py: publish that FIRST so the site's code is public too.
 Checks before pushing: the build holds no `rules/` text, no unit or board outside the packs, and no email address.
 Without --push it builds and checks only.
+SITE_DOMAIN: the site's own name (battlerom.com, 2026-12-15). Empty until the name's DNS points at GitHub Pages: then set it, and every publish
+writes the CNAME file GitHub Pages needs (a publish replaces the whole branch, so a CNAME set any other way would be lost on the next one).
+See INTEGRATION__BATTLEROM_DOMAIN.md.
 """
 import os, re, shutil, subprocess, sys, tempfile
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC_URL = "https://github.com/Logajam/battletech-combat-lab"
 WEB = os.path.join(REPO_ROOT, "web_lab")
+SITE_DOMAIN = ""
 AUTHOR = ["-c", "user.name=Logajam", "-c", "user.email=56737113+Logajam@users.noreply.github.com"]
 
 
@@ -42,10 +46,10 @@ def main(argv):
             raise SystemExit("NOT PUBLISHED: --push builds afresh (a kept web_lab/ may be an older build)")
     if "--skip-build" not in argv:
         subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")])
-    if not os.path.exists(os.path.join(WEB, "combatlab.wasm")):
+    if not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         raise SystemExit("no build: run tools/build_web_lab.py")
     # the checks: text files carry no email address; nothing but the expected files
-    expected = {"manifest.json", "icon-192.png", "icon-512.png", "index.html", "play.html", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_controls.js", "play_report.js", "tt_layer.js", "boardart.js", "lab_log.js", "bug_report.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "sprites", "three.min.js", "playworker.js", "coi.js", "coi-sw.js", "lab.css", "lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js", "custom_units.js", "online.js", "lab_online.js", "engine.js", "wasmio.js", "worker.js", "combatlab.wasm", "catalog.json", "data.pack.gz",
+    expected = {"manifest.json", "icon-192.png", "icon-512.png", "index.html", "play.html", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_controls.js", "play_report.js", "tt_layer.js", "boardart.js", "lab_log.js", "bug_report.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "sprites", "three.min.js", "playworker.js", "coi.js", "coi-sw.js", "lab.css", "lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js", "custom_units.js", "online.js", "lab_online.js", "engine.js", "wasmio.js", "worker.js", "battlerom.wasm", "catalog.json", "data.pack.gz",
                 "data.pack.b64.txt", "defaults.json", "options.json", "mekbay_units.json", "availability.json", "build.json"}
     names = set(os.listdir(WEB))
     if names - expected:
@@ -62,10 +66,13 @@ def main(argv):
     if not os.path.exists(os.path.join(work, "data.pack.gz")):
         raise SystemExit("NOT PUBLISHED: no data.pack.gz (build without --b64 only, or restore it)")
     open(os.path.join(work, ".nojekyll"), "w").close()          # no Jekyll processing: serve the files as they are
+    if SITE_DOMAIN:
+        with open(os.path.join(work, "CNAME"), "w") as f:
+            f.write(SITE_DOMAIN + "\n")                          # GitHub Pages serves the site at this name
     run(["git", "init", "-q", "-b", "gh-pages"], work)
     run(["git", "add", "-A"], work)
     stamp = run(["git", "rev-parse", "--short", "HEAD"], REPO_ROOT).stdout.strip()
-    run(["git"] + AUTHOR + ["commit", "-q", "-m", f"Combat Lab web build (alpha), from main {stamp}"], work)
+    run(["git"] + AUTHOR + ["commit", "-q", "-m", f"BattleROM web build, from main {stamp}"], work)
     size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(work) if ".git" not in dp for f in fs) / 1e6
     print(f"site ready in {work}: {len(os.listdir(work))} files, {size:.1f} MB")
     if "--push" in argv:
@@ -75,7 +82,7 @@ def main(argv):
         if out.returncode:
             raise SystemExit("push failed")
         shutil.rmtree(work)
-        print("published: https://logajam.github.io/battletech-combat-lab/ (once Pages is switched on for the gh-pages branch)")
+        print("published: " + (f"https://{SITE_DOMAIN}/" if SITE_DOMAIN else "https://logajam.github.io/battletech-combat-lab/"))
 
 
 if __name__ == "__main__":

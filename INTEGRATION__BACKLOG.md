@@ -23,6 +23,13 @@ Contents: 0. NEXT (the soon list and plan). 1. Bugs. 2. Wishes and features (pla
 
 ---
 
+## 0a. RELEASE PLAN for 2026-12-25 (Daniel, 2026-12-14)
+
+The dated plan to the public release (batches, days, budgets, freeze on 12/22) is `INTEGRATION__RELEASE_PLAN_2026-12-25.md`.
+Its items are worked from that file; finished items go to the Change Record as usual.
+
+---
+
 ## 0. NEXT: the "soon" list and its build plan (2026-12-12, waiting on Daniel)
 
 Daniel sorted the gripe list into tiers on 2026-12-12 and answered the 41 "soon" items line by line. Every item was checked
@@ -434,6 +441,11 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 ## 3. Rules checks, and readings Daniel may overrule
 
+- MINE DISPENSER TYPES (Claude, 2026-12-15; CR-TEAMLIST): Daniel asked for 2 bins so a dispenser carries more than one mine type; TO:AUE p.136
+  says both shots are "of the same mine type", chosen before play. Built as the book says (one menu, Conventional only until the other mine kinds
+  of the TO:AR rules are built). Waiting on Daniel's call.
+- PLAY PAGE ATM KINDS (Claude, 2026-12-15): the play page's ammo choice groups a weapon's rounds by munition only (`play_session.rs`), so an ATM
+  with ER and HE bins does not show the kinds apart. The engine fires the kind the plan names; the picker needs the kind added.
 - AMS READINGS (Claude, 2026-10-20): p.206 "the attack direction covered by the firing arc of the location": read as the
   attacker standing inside the AMS's arc, worked out like a weapon there (twist, flipped arms, rear-mounted). "Cannot be
   engaged if the MechWarrior controlling it is unconscious": read as the whole crew; a shut-down 'Mech can't engage either

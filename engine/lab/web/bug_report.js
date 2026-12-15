@@ -13,6 +13,19 @@
 // downloads and drags into the issue (the game file on the play page, the run file in the Lab, the diagnostic log).
 // Loaded early on both pages: from then on it keeps the page's last few errors.
 "use strict";
+// RENAME (Daniel, 2026-12-15: remove every vestige of "Combat Lab"): this browser's saved settings moved from "combatlab.*" to
+// "battlerom.*". Copy each old one across once (a newer value is never overwritten), then drop the old. Runs first on both pages.
+(function () {
+  try {
+    const old = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("combatlab.")) old.push(k); }
+    for (const k of old) {
+      const n = "battlerom." + k.slice(10);
+      if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k));
+      localStorage.removeItem(k);
+    }
+  } catch (e) { /* storage blocked: nothing to move */ }
+})();
 (function () {
   const ISSUES = "https://github.com/Logajam/battletech-combat-lab/issues/new";
   const MAX_URL = 7000;

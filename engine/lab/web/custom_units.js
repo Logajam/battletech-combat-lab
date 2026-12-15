@@ -20,13 +20,33 @@
 // (at most once a day each; "Refresh now" per account) and appear in the Add units picker under its Source choice.
 (() => {
   const MORDEL = "https://www.mordel.net/api/v1";
-  const KEY = "combatlab.mordel.key";
-  const KEY_MB = "combatlab.mekbay.id";
+  const KEY = "battlerom.mordel.key";
+  const KEY_MB = "battlerom.mekbay.id";
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const el = (id) => document.getElementById(id);
 
   // ---- a small key/value store in IndexedDB (a few thousand list rows do not fit localStorage's 5 MB on a phone)
-  const dbOpen = () => new Promise((res, rej) => { const r = indexedDB.open("combatlab-custom", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  // The store was "combatlab-custom" before the rename (2026-12-15): a new store copies the old one's rows once, then the old one is deleted.
+  const copyOld = (db) => new Promise((res) => {
+    const o = indexedDB.open("combatlab-custom");
+    o.onupgradeneeded = () => { o.transaction.abort(); };   // no old store here: opening must not create one
+    o.onerror = () => res();
+    o.onsuccess = () => {
+      const odb = o.result;
+      if (!odb.objectStoreNames.contains("kv")) { odb.close(); return res(); }
+      const rows = [], c = odb.transaction("kv").objectStore("kv").openCursor();
+      c.onsuccess = () => { const cur = c.result; if (cur) { rows.push([cur.key, cur.value]); cur.continue(); return; }
+        odb.close();
+        const t = db.transaction("kv", "readwrite"), st = t.objectStore("kv");
+        for (const [k, v] of rows) st.put(v, k);
+        t.oncomplete = () => { indexedDB.deleteDatabase("combatlab-custom"); res(); }; t.onerror = () => res(); };
+      c.onerror = () => { odb.close(); res(); };
+    };
+  });
+  let dbP = null;
+  const dbOpen = () => dbP || (dbP = new Promise((res, rej) => { let fresh = false; const r = indexedDB.open("battlerom-custom", 1);
+    r.onupgradeneeded = () => { fresh = true; r.result.createObjectStore("kv"); };
+    r.onsuccess = () => (fresh ? copyOld(r.result) : Promise.resolve()).then(() => res(r.result)); r.onerror = () => { dbP = null; rej(r.error); }; }));
   async function kvGet(k) {
     try { const db = await dbOpen(); return await new Promise((res) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); } catch (e) { return undefined; }
   }
@@ -104,7 +124,7 @@
         opened = true;
         // the same message MekBay's page sends first (ws.service.ts registerSession); appVersion / buildBranch / buildCommitNumber are build
         // numbers of MekBay's own page, which this page does not have: it says what it is
-        ws.send(JSON.stringify({ action: "register", sessionId, requestId: crypto.randomUUID(), uuid, version: MEKBAY_PROTOCOL, forcePersistenceRevision: MEKBAY_FORCE_REV, appVersion: "combat-lab", buildBranch: "next", buildCommitNumber: 0 }));
+        ws.send(JSON.stringify({ action: "register", sessionId, requestId: crypto.randomUUID(), uuid, version: MEKBAY_PROTOCOL, forcePersistenceRevision: MEKBAY_FORCE_REV, appVersion: "battlerom", buildBranch: "next", buildCommitNumber: 0 }));
         resolve(api);
       };
       ws.onmessage = (e) => {
@@ -147,7 +167,7 @@
     return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
   }
   const mtfField = (text, key) => ((text.match(new RegExp(`^${key}:(.*)$`, "im")) || [])[1] || "").trim();
-  const mekbayRow = (m, text) => ({ t: "mb", id: m.uuid, name: `${mtfField(text, "chassis")} ${mtfField(text, "model")}`.trim() || m.uuid, tons: +mtfField(text, "mass") || null, bv: null,
+  const mekbayRow = (m, text) => ({ t: "mb", id: m.uuid, name: `${mtfField(text, "chassis")} ${mtfField(text, "model")}`.trim() || m.uuid, chassis: mtfField(text, "chassis"), model: mtfField(text, "model"), tons: +mtfField(text, "mass") || null, bv: null,
     by: m.owned ? "mine" : "subscribed", priv: "public", canon: false, upd: m.hash, text });
   // the account's custom units: the list (owned and subscribed, not deleted), then the designs in batches of 20 (a reply may leave some in
   // `remaining`, which are asked for again), each cached by its hash. Returns the rows and what was left out and why.
@@ -281,7 +301,7 @@
   const KEY_OK = /^mn_[0-9a-f]{64}$/;
   const rowKey = (u) => `${u.t}:${u.id}`;
   // "All" (Daniel, 2026-12-03: first option, above Library): every linked account's mechs, then the whole Library, in one list
-  const libRows = () => (lab.units || []).filter((u) => u.ok).map((u) => ({ t: "lib", id: u.id, name: u.name, tons: u.tons, bv: u.bv, canon: true, priv: "public" }));
+  const libRows = () => (lab.units || []).filter((u) => u.ok).map((u) => ({ t: "lib", id: u.id, name: u.name, chassis: u.chassis, model: u.model, tons: u.tons, bv: u.bv, canon: true, priv: "public" }));
   const rowsOf = () => (S.src === "all" ? [...A.mordel.rows, ...A.mekbay.units, ...libRows()] : S.src === "mordel" ? A.mordel.rows : S.src === "mekbay-units" ? A.mekbay.units : S.src === "mekbay-forces" ? A.mekbay.forces : []);
 
   // a failed load is LOUD (Daniel, 2026-12-04: "let the load fail loudly"): the page's alert line and the picker's status say which account and why,
@@ -398,11 +418,16 @@
       }
     } finally { factsBusy = false; el("cu-status").textContent = ""; draw(); }
   }
+  const rowParts = (u) => {
+    if (u.t === "force") return { unit: u.name, model: "" };
+    const f = u.chassis ? u : (factsOf(u) || {});
+    return f.chassis ? { unit: f.chassis, model: f.model || "" } : { unit: u.name, model: "" };
+  };
   function draw() {
     if (S.src === "library") return;
     const forces = S.src === "mekbay-forces", all = rowsOf();
     const words = el("ub-name").value.toLowerCase().split(/\s+/).filter(Boolean), cls = el("ub-class").value;
-    ["Type", "Name", forces ? "Units" : "Tons", "BV", forces ? "Saved" : "By"].forEach((t, i) => { el("cu-list").tHead.rows[0].cells[i + 1].textContent = t; });
+    ["Type", forces ? "Force" : "Unit", forces ? "" : "Model", forces ? "Units" : "Tons", "BV", forces ? "Saved" : "By"].forEach((t, i) => { el("cu-list").tHead.rows[0].cells[i + 1].textContent = t; });
     el("cu-list").tHead.rows[0].cells[0].innerHTML = EYE;
     // the ADVANCED SEARCH applies here too (Daniel, 2026-12-07: "the custom units just sit on top of the filtered list"): a Library row is tested as the unit it is,
     // a linked unit with what the list knows of it (name, tons, BV); a filter on anything it has no data for turns it away
@@ -422,10 +447,14 @@
     for (const u of shown) {
       const tr = document.createElement("tr");
       tr.className = S.sel.has(rowKey(u)) ? "picked" : "";
-      tr.innerHTML = `<td class="eye"></td><td></td><td></td><td></td><td></td><td></td>`;
+      tr.innerHTML = `<td class="eye"></td><td></td><td></td><td></td><td></td><td></td><td></td>`;
       tr.cells[1].textContent = u.t === "force" ? "FORCE" : u.t === "im" ? "IM" : "BM";
-      { const nm = u.name + (u.priv !== "public" ? ` (${u.priv.replace("_", "-")})` : ""), sp = document.createElement("span"); sp.className = "nm"; sp.textContent = nm; tr.cells[2].title = nm; tr.cells[2].appendChild(sp); }
-      tr.cells[3].textContent = u.tons; tr.cells[4].textContent = u.bv == null ? "" : u.bv; tr.cells[5].textContent = u.canon ? "Official" : u.by;
+      // unit and model in their own columns, as the library list has them (Daniel, 2026-12-15): known from the list (library, MekBay) or from
+      // the unit's file once the engine has read it (a Mordel.Net unit); until then the whole name stands in the unit column
+      { const parts = rowParts(u), tag = u.priv !== "public" ? ` (${u.priv.replace("_", "-")})` : "";
+        const cell = (c, text) => { const sp = document.createElement("span"); sp.className = "nm"; sp.textContent = text; tr.cells[c].title = text; tr.cells[c].appendChild(sp); };
+        cell(2, parts.unit + (parts.model ? "" : tag)); if (parts.model) cell(3, parts.model + tag); }
+      tr.cells[4].textContent = u.tons; tr.cells[5].textContent = u.bv == null ? "" : u.bv; tr.cells[6].textContent = u.canon ? "Official" : u.by;
       // the same ways of working as the library list (Daniel, 2026-12-07): an eye previews the unit's sheet, a long press does too, a double click
       // (a double tap on a touch screen) adds the unit
       if (u.t !== "force") { tr.cells[0].innerHTML = `<span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span>`; tr.cells[0].firstChild.addEventListener("click", (e) => { e.stopPropagation(); previewRow(u); }); }

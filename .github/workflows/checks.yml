@@ -1,0 +1,78 @@
+# The project's checks on GitHub's own machines (Daniel, 2026-12-15: "It sounds like we're offloading compute, so probably a
+# good idea."). Runs tests/run_checks.py on every pull request to main: `--full` when anything but docs changed (CLAUDE.md:
+# --full before a merge when code changed), the change-picked level otherwise. The website checks need headless Chromium,
+# which Claude's cloud sessions cannot download; here they run for real, and a skipped website check FAILS the job instead of
+# passing quietly (run_checks prints "NOTE: ... skipped" for a check that exits 77).
+# Minutes: GitHub Free includes 2,000 a month for private repositories. Kept low by: pull requests only (no run per push to a
+# branch without a PR), a newer push to the same PR cancels the older run, docs-only PRs run only the keepers guard, and the
+# Rust build is cached between runs.
+name: checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rust with the WebAssembly target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python packages
+        run: python -m pip install -r requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Playwright and headless Chromium
+        run: |
+          npm install -g playwright
+          npx playwright install --with-deps chromium
+
+      - name: Pick the level
+        id: level
+        run: |
+          git fetch --no-tags origin main
+          if git diff --name-only origin/main...HEAD | grep -qvE '\.md$|^trial_records/|^licenses/|^LICENSE|^THIRD_PARTY_LICENSES\.txt$'; then
+            echo "args=--full" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checks
+        run: |
+          set -o pipefail
+          python tests/run_checks.py ${{ steps.level.outputs.args }} 2>&1 | tee checks.log
+
+      - name: No website check may be skipped
+        if: steps.level.outputs.args == '--full'
+        run: |
+          if grep -E '^NOTE: .*check_web[a-z_]*\.py skipped' checks.log; then
+            echo "A website check was skipped (see above): this run does not count as passing."
+            exit 1
+          fi

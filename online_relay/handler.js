@@ -1,7 +1,7 @@
 // ONLINE PLAY RELAY, the logic (P6; Daniel, 2026-12-01: "those codes are long and annoying"). Used by worker.js (Cloudflare) and dev_server.js (tests).
 //
 // WHAT IT IS: a tiny SIGNALLING mailbox, nothing more. The host's page leaves its (long) connection code here and gets back a SHORT room code
-// (5 characters, no look-alikes); the guest types the short code, fetches the host's code, and leaves its reply; the host's page picks the
+// (7 characters, no look-alikes); the guest types the short code, fetches the host's code, and leaves its reply; the host's page picks the
 // reply up. Then the two browsers talk directly (WebRTC) and this server is not used again. No game data passes through it, nothing is kept
 // after 15 minutes (a game's room: a day after its last use), there are no accounts and no logs of what was said.
 //
@@ -26,10 +26,43 @@
 //   POST /room/CODE/answer {answer, gen: 0}         -> {ok: true, guest}   the first reply: the guest's secret comes back
 //   POST /room/CODE/answer {answer, gen, guest}     -> {ok: true}          a later one (403 without the right secret)
 //   POST /room/CODE/touch  {token | guest}          -> {gen, joined}       "this game is still being played": the room's day starts again (403 / 404)
+//
+// GUESS LIMIT (paranoia check F2; Daniel, 2026-12-15: "What's a good guess limit and how do we decide?"). Room codes are 7 characters (32^7, about
+// 34 billion; were 5, about 33.5 million). Once a guest has joined, the room's two codes are read only with a secret: the host's reply poll carries
+// `?t=TOKEN`, the guest's reconnect poll `?g=GUEST` (a GET with no custom header, so no extra CORS request). The only reads open to anyone with the
+// room code are a waiting room's offer and its first reply, for 15 minutes. Those go past a GUARD per network address (`guard(ip)`, a Durable
+// Object on Cloudflare): every room code that turns out wrong is a MISS; GUARD_MISSES misses inside GUARD_WINDOW_MS lock that address out for
+// GUARD_LOCK_MS, doubling with each lock (up to GUARD_LOCK_MAX_MS) and forgotten after GUARD_FORGET_MS without one. A locked address gets 429.
+// A request that brings a secret skips the check (it cannot read anything without the right one) but a wrong one still counts as a miss.
+//   GET  /room/CODE?g=GUEST | ?t=TOKEN  -> {offer, gen}   a joined room's offer: only with a secret
+//   GET  /room/CODE/answer?t=TOKEN      -> {answer, gen}  the reply: only with the host's token
 export const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no I, O, 0 or 1
 export const TTL_MS = 15 * 60 * 1000;
 export const GAME_TTL_MS = 24 * 60 * 60 * 1000;   // a room that has been joined lives this long from its last use or touch (a game can stop overnight)
 export const MAX_BYTES = 16 * 1024;
+export const CODE_LEN = 7, SECRET_LEN = 15;
+export const GUARD_MISSES = 5, GUARD_WINDOW_MS = 60 * 1000, GUARD_LOCK_MS = 60 * 1000, GUARD_LOCK_MAX_MS = 60 * 60 * 1000, GUARD_FORGET_MS = 60 * 60 * 1000;
+
+// The guard's rule, on its own so the tests and the Durable Object share it. `v` = {misses: [times], lockUntil, strikes, lastStrike}.
+export const guardFresh = () => ({ misses: [], lockUntil: 0, strikes: 0, lastStrike: 0 });
+export function guardCheck(v, now) { return v.lockUntil > now ? { locked: true, retry: Math.ceil((v.lockUntil - now) / 1000) } : { locked: false }; }
+// returns [the new state or null when nothing changed, the verdict]
+export function guardMiss(v, now) {
+  if (v.lockUntil > now) return [null, guardCheck(v, now)];
+  const misses = v.misses.filter((t) => now - t < GUARD_WINDOW_MS).concat(now);
+  if (misses.length < GUARD_MISSES) return [{ ...v, misses }, { locked: false }];
+  const strikes = now - v.lastStrike > GUARD_FORGET_MS ? 1 : v.strikes + 1;
+  const n = { misses: [], strikes, lastStrike: now, lockUntil: now + Math.min(GUARD_LOCK_MS * 2 ** (strikes - 1), GUARD_LOCK_MAX_MS) };
+  return [n, guardCheck(n, now)];
+}
+// an in-memory guard (the local dev server and the tests); on Cloudflare a Durable Object per address keeps the same state
+export function memoryGuard(now) {
+  const by = new Map(), clock = now || Date.now;
+  return (ip) => ({
+    check: async () => guardCheck(by.get(ip) || guardFresh(), clock()),
+    miss: async () => { const [n, out] = guardMiss(by.get(ip) || guardFresh(), clock()); if (n) by.set(ip, n); return out; },
+  });
+}
 
 // a random number in [0, 1) from the platform's secure generator (code review S11: the host's reconnect token must not be guessable);
 // Math.random only where there is none
@@ -39,9 +72,9 @@ export function secureRandom() {
   return c.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 }
 
-export function newCode(rand) {
+export function newCode(rand, n) {
   let c = "";
-  for (let i = 0; i < 5; i++) c += ALPHABET[Math.floor(rand() * ALPHABET.length)];
+  for (let i = 0; i < (n || CODE_LEN); i++) c += ALPHABET[Math.floor(rand() * ALPHABET.length)];
   return c;
 }
 
@@ -55,7 +88,15 @@ export class Room {
   }
   // `arg` = {offer, token}
   async create(arg) { if (await this._live()) return false; await this.s.put("room", { offer: arg.offer, token: arg.token, gen: 0, answer: null, answerGen: null, joined: false, at: this.now() }); return true; }
-  async offer() { const r = await this._live(); return r ? { offer: r.offer, gen: r.gen } : null; }
+  // `arg` = {token, guest}: a joined room's offer is read only with a secret; one that is brought must be right (else null, as if no room)
+  async offer(arg) {
+    const r = await this._live();
+    if (!r) return null;
+    const a = arg || {}, has = a.token !== undefined || a.guest !== undefined;
+    const ok = (r.token && a.token === r.token) || (r.guest && a.guest === r.guest);
+    if ((has || r.joined) && !ok) return null;
+    return { offer: r.offer, gen: r.gen };
+  }
   // the host's new offer for a reconnect: only with the token the room gave it; the old reply is forgotten
   async reoffer(arg) {
     const r = await this._live();
@@ -69,7 +110,8 @@ export class Room {
   // one must bring it back. Returns false (refused), "denied" (wrong secret) or {guest} (the secret, on the first reply only)
   async setAnswer(arg) {
     const r = await this._live();
-    if (!r || r.answer !== null || (arg.gen !== undefined && arg.gen !== r.gen)) return false;
+    if (!r) return "none";
+    if (r.answer !== null || (arg.gen !== undefined && arg.gen !== r.gen)) return false;
     if (r.guest && arg.guest !== r.guest) return "denied";
     const first = !r.guest && !!arg.newGuest;
     if (first) r.guest = arg.newGuest;
@@ -87,16 +129,28 @@ export class Room {
     await this.s.put("room", r);
     return { gen: r.gen, joined: !!r.joined };
   }
-  async answer() { const r = await this._live(); return r && r.answer !== null ? { answer: r.answer, gen: r.answerGen } : null; }
+  // only with the host's token: null = no room or the wrong token; {wait: true} = no reply yet
+  async answer(arg) {
+    const r = await this._live();
+    if (!r || !r.token || (arg || {}).token !== r.token) return null;
+    return r.answer !== null ? { answer: r.answer, gen: r.answerGen } : { wait: true };
+  }
 }
 
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "cache-control": "no-store" };
 const json = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: { ...CORS, "content-type": "application/json" } });
 
-// `roomFor(code)` gives an object with the Room methods (create, offer, setAnswer, answer), each async.
-export async function route(request, roomFor, rand) {
+// `roomFor(code)` gives an object with the Room methods (create, offer, setAnswer, answer), each async. `guardFor(ip)` gives {check, miss}
+// (the guess limit); without one (old tests) nothing is limited.
+export async function route(request, roomFor, rand, guardFor) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-  const path = new URL(request.url).pathname.replace(/\/+$/, "");
+  const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "");
+  const q = (k) => { const v = url.searchParams.get(k); return v === null ? undefined : v; };
+  const guard = guardFor ? guardFor(request.headers.get("cf-connecting-ip") || "local") : { check: async () => ({ locked: false }), miss: async () => ({ locked: false }) };
+  const locked = (g) => new Response(JSON.stringify({ error: "too many wrong room codes from this network: try again later", retry: g.retry }),
+    { status: 429, headers: { ...CORS, "content-type": "application/json", "retry-after": String(g.retry) } });
+  const gone = (msg) => json({ error: msg || "no such room (it may have expired)" }, 404);
+  const missed = async (msg) => { const g = await guard.miss(); return g.locked ? locked(g) : gone(msg); };
   const body = async () => {
     // a body that says it is too big is refused before it is read (code review S11); the read text is checked as well
     const said = Number(request.headers.get("content-length"));
@@ -110,7 +164,7 @@ export async function route(request, roomFor, rand) {
     if (!b || typeof b.offer !== "string" || !b.offer) return json({ error: "no offer" }, 400);
     for (let i = 0; i < 30; i++) {
       const code = newCode(rand || secureRandom);
-      const token = newCode(rand || secureRandom) + newCode(rand || secureRandom) + newCode(rand || secureRandom);   // the host's secret for reconnecting
+      const token = newCode(rand || secureRandom, SECRET_LEN);   // the host's secret for reconnecting and for reading the reply
       if (await roomFor(code).create({ offer: b.offer, token })) return json({ code, token });
     }
     return json({ error: "no free room code, try again" }, 503);
@@ -118,7 +172,12 @@ export async function route(request, roomFor, rand) {
   const m = /^\/room\/([A-Za-z0-9]{4,8})(\/answer|\/offer|\/touch)?$/.exec(path);
   if (!m) return json({ error: "not found" }, 404);
   const code = m[1].toUpperCase(), room = roomFor(code);
-  if (!m[2] && request.method === "GET") { const o = await room.offer(); return o ? json(o) : json({ error: "no such room (it may have expired)" }, 404); }
+  if (!m[2] && request.method === "GET") {
+    const token = q("t"), guest = q("g");
+    if (token === undefined && guest === undefined) { const g = await guard.check(); if (g.locked) return locked(g); }
+    const o = await room.offer({ token, guest });
+    return o ? json(o) : missed();
+  }
   if (m[2] === "/offer" && request.method === "POST") {
     const b = await body();
     if (!b || typeof b.offer !== "string" || !b.offer || typeof b.token !== "string") return json({ error: "no offer" }, 400);
@@ -128,9 +187,12 @@ export async function route(request, roomFor, rand) {
   if (m[2] === "/answer" && request.method === "POST") {
     const b = await body();
     if (!b || typeof b.answer !== "string" || !b.answer) return json({ error: "no answer" }, 400);
-    const newGuest = newCode(rand || secureRandom) + newCode(rand || secureRandom) + newCode(rand || secureRandom);
-    const r = await room.setAnswer({ answer: b.answer, gen: typeof b.gen === "number" ? b.gen : undefined, guest: typeof b.guest === "string" ? b.guest : undefined, newGuest });
-    if (r === "denied") return json({ error: "this game's guest seat belongs to another player" }, 403);
+    const guest = typeof b.guest === "string" ? b.guest : undefined;
+    if (guest === undefined) { const g = await guard.check(); if (g.locked) return locked(g); }
+    const newGuest = newCode(rand || secureRandom, SECRET_LEN);
+    const r = await room.setAnswer({ answer: b.answer, gen: typeof b.gen === "number" ? b.gen : undefined, guest, newGuest });
+    if (r === "none") return missed();
+    if (r === "denied") { const g = await guard.miss(); return g.locked ? locked(g) : json({ error: "this game's guest seat belongs to another player" }, 403); }
     return r ? json({ ok: true, ...r }) : json({ error: "no such room, it already has a reply, or the offer has changed" }, 409);
   }
   if (m[2] === "/touch" && request.method === "POST") {
@@ -139,6 +201,11 @@ export async function route(request, roomFor, rand) {
     const r = await room.touch({ token: typeof b.token === "string" ? b.token : undefined, guest: typeof b.guest === "string" ? b.guest : undefined });
     return r === null ? json({ error: "no such room (it may have expired)" }, 404) : r === false ? json({ error: "wrong token" }, 403) : json(r);
   }
-  if (m[2] === "/answer" && request.method === "GET") { const a = await room.answer(); return a ? json(a) : json({ error: "no reply yet" }, 404); }
+  if (m[2] === "/answer" && request.method === "GET") {
+    const token = q("t");
+    if (token === undefined) { const g = await guard.check(); if (g.locked) return locked(g); }
+    const a = await room.answer({ token });
+    return !a ? missed() : a.wait ? json({ error: "no reply yet" }, 404) : json(a);
+  }
   return json({ error: "not found" }, 404);
 }

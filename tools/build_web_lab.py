@@ -181,7 +181,7 @@ def main():
     shutil.rmtree(os.path.join(out, "sprites"), ignore_errors=True); shutil.copytree(os.path.join(engine, "lab", "web", "sprites"), os.path.join(out, "sprites"))
     for n in ("wasmio.js", "engine.js", "worker.js", "playworker.js", "coi.js", "coi-sw.js"):
         shutil.copy(os.path.join(engine, "wasm", "web", n), os.path.join(out, n))
-    shutil.copy(wasm, os.path.join(out, "combatlab.wasm"))
+    shutil.copy(wasm, os.path.join(out, "battlerom.wasm"))
     # "Last updated" in the title bar (Daniel, 2026-12-07, P25; P30, 2026-12-09: down to the minute): the BUILD time in UTC (two builds the same
     # day differ), and the code's short name; the page shows it in the reader's own time zone (lab_start.js)
     import datetime

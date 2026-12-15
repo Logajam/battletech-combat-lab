@@ -9,8 +9,17 @@ routes = [{ pattern = "play.battlerom.com", custom_domain = true }]
 name = "ROOMS"
 class_name = "RoomDO"
 
+# the guess limit: one per network address that gives wrong room codes (handler.js GUARD_*)
+[[durable_objects.bindings]]
+name = "GUARDS"
+class_name = "GuardDO"
+
 # the free plan needs the SQLite kind of Durable Object
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RoomDO"]
 
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["GuardDO"]

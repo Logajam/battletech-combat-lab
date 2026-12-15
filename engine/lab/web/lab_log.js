@@ -1,4 +1,4 @@
-// COMBAT LAB DIAGNOSTIC LOG (Daniel, 2026-12-05: "How can we get a log of what exactly is happening ... I can give to you?").
+// BATTLEROM DIAGNOSTIC LOG (Daniel, 2026-12-05: "How can we get a log of what exactly is happening ... I can give to you?").
 // Always on, kept in memory only (the last 6000 lines), sent nowhere: Menu > "Diagnostic log: download" saves it as a text file to hand over.
 // It answers the questions a bug like "the list springs back to the top" raises: WHAT moved (every scroll position, with the time), WHO redrew
 // (every redraw of the team lists, the picker and the drop-downs, with the function that called it), WHEN a timer or a message from the other
@@ -90,16 +90,16 @@
   // ---- handing it over
   function report() {
     const ON = window.__online || {};
-    const head = [`COMBAT LAB DIAGNOSTIC LOG  ${new Date().toISOString()}`, `page: ${location.origin + location.pathname}`, `agent: ${navigator.userAgent}`,
+    const head = [`BATTLEROM DIAGNOSTIC LOG  ${new Date().toISOString()}`, `page: ${location.origin + location.pathname}`, `agent: ${navigator.userAgent}`,
       `screen: ${innerWidth}x${innerHeight} dpr=${devicePixelRatio} touch=${navigator.maxTouchPoints}`,
       `online: ${ON.on ? `connected as ${ON.role}, link ${ON.peer && ON.peer.state}` : "not connected"}  ready: me=${!!ON.meReady} them=${!!ON.peerReady}`,
-      `accounts linked: Mordel=${!!(localStorage.getItem("combatlab.mordel.key"))} MekBay=${!!(localStorage.getItem("combatlab.mekbay.id"))}`,
+      `accounts linked: Mordel=${!!(localStorage.getItem("battlerom.mordel.key"))} MekBay=${!!(localStorage.getItem("battlerom.mekbay.id"))}`,
       `lines: ${lines.length} (time in ms since the page opened)`, ""];
     return head.concat(lines).join("\n");
   }
   window.LOG.report = report;
   window.LOG.download = () => {
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([report()], { type: "text/plain" })); a.download = `combatlab-log-${Date.now()}.txt`;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([report()], { type: "text/plain" })); a.download = `battlerom-log-${Date.now()}.txt`;
     document.body.appendChild(a); a.click(); a.remove(); st(() => URL.revokeObjectURL(a.href), 5000);
   };
   window.LOG.copy = async () => { try { await navigator.clipboard.writeText(report()); return true; } catch (e) { return false; } };

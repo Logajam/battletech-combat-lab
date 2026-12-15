@@ -1,4 +1,4 @@
-// COMBAT LAB page, part 7 of 7: start-up, resume, Get Results, Watch replay. The parts: see the top of lab.js.
+// BATTLEROM page, part 7 of 7: start-up, resume, Get Results, Watch replay. The parts: see the top of lab.js.
 // ---------------------------------------------------------------- start
 // AN ABANDONED GAME COMES BACK BY ITSELF (Daniel, 2026-12-02: "an open game that was abandoned should be returned to automatically"): a visit
 // that starts with a game kept in this browser (localStorage "bm_save"; the play page drops it when the game ends) goes straight back into it.
@@ -140,7 +140,7 @@ async function start() {
     if (file.error) { setStatus(file.error); return; }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
-    a.download = `combatlab-run-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json.txt`;   // .txt: GitHub issues accept it, and not .json
+    a.download = `battlerom-run-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json.txt`;   // .txt: GitHub issues accept it, and not .json
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     setStatus(`Saved ${file.lines.length} battles, ${file.crashed.length} crashes`);
   });

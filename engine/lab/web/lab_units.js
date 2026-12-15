@@ -1,4 +1,4 @@
-// COMBAT LAB page, part 2 of 7: Units page, windows, sizes, Unit Browser. The parts: see the top of lab.js.
+// BATTLEROM page, part 2 of 7: Units page, windows, sizes, Unit Browser. The parts: see the top of lab.js.
 // ---------------------------------------------------------------- UNITS page
 function drawTeams() {
   const box = $("teams");
@@ -147,7 +147,7 @@ function wireCommit() {
 // ---------------------------------------------------------------- windows (CL11)
 // A panel docks in its column; dragging its title bar pulls it out into a floating window (resize at the corner);
 // double-clicking the title docks it again. Positions are kept in the browser (localStorage), "Reset layout" clears them.
-const LAYOUT_KEY = "combatlab.layout.v1";
+const LAYOUT_KEY = "battlerom.layout.v1";
 let zTop = 30;
 // a window that opens, or is clicked, goes on top of the others. A window that must clear the Viewer (z-index 50) names its floor in
 // data-z-min (the report: it opens from the Viewer's bar); the counter climbs to it, so windows raised later stay above it. An inline
@@ -173,6 +173,46 @@ function classIcon(tons) {
   return `<span class="grip">&#8942;&#8942;</span><svg class="cls cls-${c}" viewBox="0 0 20 20" role="img" aria-label="${c}"><title>${c[0].toUpperCase() + c.slice(1)} (${c === "superheavy" ? "over 100" : lo + "-" + hi} t)</title>${CLASS_SHAPES[c]}</svg>`;
 }
 
+// a unit's name in two parts, as the unit file writes them (Daniel, 2026-12-15: "a units Name and its Model ... in separate columns"): the
+// library's list carries chassis and model; a unit that carries its own text (custom, modified) is read from that text, and a modified one
+// keeps "(modified)" on its model
+const UNIT_PARTS = new Map();         // unit text or id -> { unit, model }
+function unitParts(u) {
+  const key = u.mtf || `id:${u.id}`;
+  if (UNIT_PARTS.has(key)) return UNIT_PARTS.get(key);
+  let unit = "", model = "";
+  if (u.mtf) {
+    const field = (k) => ((u.mtf.match(new RegExp(`^${k}:(.*)$`, "im")) || [])[1] || "").trim();
+    unit = field("chassis"); model = field("model");
+    if (u.modified && unit && !/modified/i.test(model)) model = `${model} (modified)`.trim();
+  } else {
+    const lib = lab.byId.get(u.id) || {};
+    unit = lib.chassis || ""; model = lib.model || "";
+  }
+  const out = unit ? { unit, model } : { unit: u.name || "", model: "" };
+  UNIT_PARTS.set(key, out);
+  return out;
+}
+// a skill box with its own up and down arrows (Daniel, 2026-12-15: "The Gunnery and pilot values should have up down arrows next to them"). The
+// column is exactly as wide as the box and its arrows (lab.css --step-w), so an upright phone shows Configure and Remove without scrolling sideways.
+// An arrow that would go past 0 or 8 is greyed out.
+const SKILL_MIN = 0, SKILL_MAX = 8;
+function skillStepper(id, v, label) {
+  return `<span class="step"><input type="number" min="${SKILL_MIN}" max="${SKILL_MAX}" value="${v}" id="${id}" aria-label="${label}" inputmode="numeric"><span class="arr">` +
+    `<button type="button" class="up" data-step="${id}" data-by="1" aria-label="${label} up" tabindex="-1"${v >= SKILL_MAX ? " disabled" : ""}>&#9650;</button>` +
+    `<button type="button" class="dn" data-step="${id}" data-by="-1" aria-label="${label} down" tabindex="-1"${v <= SKILL_MIN ? " disabled" : ""}>&#9660;</button></span></span>`;
+}
+// an arrow moves its box by one and fires the box's own change, so the arrows and typing take the same road (the team redraws with the new BV)
+function wireSteppers(root) {
+  root.querySelectorAll("button[data-step]").forEach((b) => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const box = root.querySelector(`#${b.dataset.step}`); if (!box) return;
+    const v = Math.max(SKILL_MIN, Math.min(SKILL_MAX, (+box.value || 0) + +b.dataset.by));
+    if (v === +box.value) return;
+    box.value = v; box.dispatchEvent(new Event("change", { bubbles: true }));
+  }));
+}
+
 function teamPanel(t, ti) {
   const el = document.createElement("div");
   el.className = "win team";
@@ -191,14 +231,14 @@ function teamPanel(t, ti) {
     </div>
     <div class="team-zone" id="zmini-${ti}"></div>
     <div class="list sunken" id="list-${ti}" data-dense="${t.units.length >= 9 ? 2 : t.units.length >= 5 ? 1 : 0}"><table>
-      <thead><tr><th data-ck="ico"></th><th data-ck="name">Unit</th><th data-ck="tons" class="num">Tons</th><th data-ck="bv" class="num">BV</th><th data-ck="g" title="Gunnery skill">G</th><th data-ck="p" title="Piloting skill">P</th><th data-ck="x"></th></tr></thead>
+      <thead><tr><th data-ck="ico"></th><th data-ck="name">Unit</th><th data-ck="model">Model</th><th data-ck="tons" class="num tons">Tons</th><th data-ck="bv" class="num">BV</th><th data-ck="g" class="skill" title="Gunnery skill">G</th><th data-ck="p" class="skill" title="Piloting skill">P</th><th data-ck="x"></th></tr></thead>
       <tbody>${t.units.length ? t.units.map((u, ui) => `<tr data-ui="${ui}" title="Press and hold for this unit's details and editing">
         <td class="ico">${classIcon(u.tons)}</td>
-        <td class="name">${esc(u.name)}</td><td class="num">${u.tons ?? ""}</td><td class="num" id="bv-${ti}-${ui}">${unitBv(u) == null ? "" : Math.floor(unitBv(u) * (1 + c3Increase(t, ui)) + 0.5)}</td>
-        <td><input type="number" min="0" max="8" value="${u.gunnery}" id="g-${ti}-${ui}" aria-label="Gunnery"></td>
-        <td><input type="number" min="0" max="8" value="${u.piloting}" id="p-${ti}-${ui}" aria-label="Piloting"></td>
+        <td class="name">${esc(unitParts(u).unit)}</td><td class="model">${esc(unitParts(u).model)}</td><td class="num tons">${u.tons ?? ""}</td><td class="num" id="bv-${ti}-${ui}">${unitBv(u) == null ? "" : Math.floor(unitBv(u) * (1 + c3Increase(t, ui)) + 0.5)}</td>
+        <td class="skill">${skillStepper(`g-${ti}-${ui}`, u.gunnery, "Gunnery")}</td>
+        <td class="skill">${skillStepper(`p-${ti}-${ui}`, u.piloting, "Piloting")}</td>
         <td class="acts"><button class="btn small" data-config="${ui}" title="Configure this unit: pilot, ammunition, and its stats and equipment">&#9881;${(u.ammo && Object.keys(u.ammo).length) || (u.start && Object.keys(u.start).length) ? "*" : ""}</button><button class="btn small" data-remove="${ui}" title="Remove">&times;</button></td></tr>`).join("")
-        : `<tr class="empty"><td colspan="7">No units yet. Press Add unit.</td></tr>`}</tbody>
+        : `<tr class="empty"><td colspan="8">No units yet. Press Add unit.</td></tr>`}</tbody>
     </table></div>
     <div class="team-buttons"><button class="btn" id="tadd-${ti}">+ Add unit</button></div>
     </div>`;
@@ -241,6 +281,7 @@ function teamPanel(t, ti) {
     el.querySelector(`#g-${ti}-${ui}`).addEventListener("change", (e) => { u.gunnery = Math.max(0, Math.min(8, +e.target.value)); redraw(); });
     el.querySelector(`#p-${ti}-${ui}`).addEventListener("change", (e) => { u.piloting = Math.max(0, Math.min(8, +e.target.value)); redraw(); });
   });
+  wireSteppers(el);
   el.querySelector(`#zmini-${ti}`).replaceWith(zoneGrid(ti, true));
   colResize(el.querySelector(".list table"), "team");
   const files = (list) => addFiles(t, list);
@@ -293,15 +334,18 @@ function colResize(table, kind) {
   const saved = (lab.layout.cols && lab.layout.cols[kind]) || {};
   const total = () => ths.reduce((n, th) => n + (parseFloat(th.style.width) || 0), 0);
   const fix = (widths) => { table.style.tableLayout = "fixed"; ths.forEach((th, i) => { th.style.width = `${widths[i]}px`; }); table.style.width = `${total()}px`; };
-  if (ths.some((th) => saved[th.dataset.ck])) fix(ths.map((th) => saved[th.dataset.ck] || (th.dataset.ck === "name" ? 170 : th.dataset.ck === "model" ? 110 : th.dataset.ck === "ico" ? 40 : 60)));
+  // a skill column (the team list's G and P) is never resized: it is exactly the box and its arrows wide (lab.css --step-w)
+  const stepW = () => parseFloat(getComputedStyle(table).getPropertyValue("--step-w")) || 40;
+  const isSkill = (th) => th.classList.contains("skill");
+  if (ths.some((th) => saved[th.dataset.ck])) fix(ths.map((th) => (isSkill(th) ? stepW() : saved[th.dataset.ck] || (th.dataset.ck === "name" ? 170 : th.dataset.ck === "model" ? 110 : th.dataset.ck === "ico" ? 40 : 60))));
   ths.forEach((th, i) => {
-    if (th.dataset.ck === "ico" || th.dataset.ck === "eye") return;
+    if (th.dataset.ck === "ico" || th.dataset.ck === "eye" || isSkill(th)) return;
     const h = document.createElement("span"); h.className = "rz"; h.title = "Drag to resize the column; double-click to reset all widths";
     h.addEventListener("click", (e) => e.stopPropagation());
     h.addEventListener("dblclick", (e) => { e.stopPropagation(); if (lab.layout.cols) delete lab.layout.cols[kind]; saveLayout(); table.style.tableLayout = ""; table.style.width = ""; ths.forEach((t) => { t.style.width = ""; }); });
     h.addEventListener("pointerdown", (e) => {
       e.preventDefault(); e.stopPropagation();
-      if (table.style.tableLayout !== "fixed") fix(ths.map((t) => t.getBoundingClientRect().width));
+      if (table.style.tableLayout !== "fixed") fix(ths.map((t) => (isSkill(t) ? stepW() : t.getBoundingClientRect().width)));
       const x0 = e.clientX, w0 = parseFloat(th.style.width);
       const move = (m) => { th.style.width = `${Math.max(22, w0 + m.clientX - x0)}px`; table.style.width = `${total()}px`; };
       const up = () => {
@@ -359,7 +403,7 @@ async function estimate() {
 const browse = { sort: "name", dir: 1, shown: [] };
 
 // ---- advanced search (CL13): Mekbay-style filters. `adv` holds them; drawBrowser applies them.
-const ADV_KEY = "combatlab.adv.v1", PRESET_KEY = "combatlab.advpresets.v1";
+const ADV_KEY = "battlerom.adv.v1", PRESET_KEY = "battlerom.advpresets.v1";
 const ADV_EMPTY = () => ({ ranges: {}, tech: "", source: "", book: "", armor_type: "", structure: "", sets: { config: [], role: [], rules: [] }, playable: true, weapons: [], faction: "", fyear: "" });
 let adv = ADV_EMPTY();
 let availability = null;          // availability.json (who fielded what, when): loaded the first time a faction is chosen

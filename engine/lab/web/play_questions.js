@@ -168,7 +168,7 @@ function fpCompare(seq) {
 function reqTeam(r) { const id = r.unit != null ? r.unit : (r.candidates || [])[0]; const u = (r.units || []).find((x) => x.id === id); return u ? u.team : null; }
 // the online record as a file, for a bug report: what this machine sent, received and was asked, in order, with the clock
 function onlineLogDownload() {
-  const P = ONL.peer, d = { combatlab_online_log: 1, saved: new Date().toISOString(), role: ONL.role || null, me: S.myTeam, peer: ONL.peerName || null, state: P.state, seq: S.seq, sent: P.outbox.length, got: P.gotGame, queued: P.gameQ.length, desync: window.__desync || null, log: P.log };
+  const P = ONL.peer, d = { battlerom_online_log: 1, saved: new Date().toISOString(), role: ONL.role || null, me: S.myTeam, peer: ONL.peerName || null, state: P.state, seq: S.seq, sent: P.outbox.length, got: P.gotGame, queued: P.gameQ.length, desync: window.__desync || null, log: P.log };
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" }));
   a.download = `online_log_${(S.myTeam || "me").replace(/[^A-Za-z0-9_.-]+/g, "_")}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
@@ -176,7 +176,7 @@ function onlineLogDownload() {
 async function remoteWait(r) {
   const seq = S.seq, who = (unit(r.unit ?? (r.candidates || [])[0]) || {}).team || "the other player";
   // when the link is lost the waiting message says so and carries the Reconnect button (2026-12-05: the Menu's Reconnect was hard to find on a phone)
-  const waitMsg = (lost) => `<div class="msg">Waiting for <b>${esc(who)}</b>...${lost ? `<br><b>The connection to the other player is lost.</b>${ONL.peer.roomGone ? " The game's room has closed: host a new game and start it from this browser's saved game." : ONL.peer.autoActive ? (ONL.peer.keepTrying ? " Reconnecting by itself (it keeps trying while this page is open: the other player may have closed theirs; it reconnects when they open BattleROM again)..." : " Reconnecting by itself (up to 5 minutes)...") : ""} <button class="sm" data-act="online-reconnect">Reconnect</button>` : ""}</div>`;
+  const waitMsg = (lost) => `<div class="msg">Waiting for <b>${esc(who)}</b>...${lost ? `<br><b>The connection to the other player is lost.</b>${ONL.peer.roomGone ? " The game's room has closed: host a new game and start it from this browser's saved game." : ONL.peer.autoActive ? (ONL.peer.keepTrying ? " Reconnecting by itself (up to 15 minutes; if the other player comes back later, press Reconnect)..." : " Reconnecting by itself (up to 5 minutes)...") : ""} <button class="sm" data-act="online-reconnect">Reconnect</button>` : ""}</div>`;
   let lostShown = false, lostAuto = false;
   ask(waitMsg(false)); setPhase(S.phaseText + ` · waiting for ${who}`);
   // a lost event is asked for again every 4 s (online.js `resync`; it sends only while the channel is open, so it is tried whatever the link's state says)
