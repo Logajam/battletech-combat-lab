@@ -1,3 +1,17 @@
+### 2026-12-15 (CR-DOMAIN) - battlerom.com points at the game (REVIEW PENDING (higher-level model))
+
+Daniel: "Domain has been verified. Go ahead and continue on your own." Done in Cloudflare (zone battlerom.com, DNS only): A x4 and AAAA x4 for the apex to GitHub Pages, CNAME www to logajam.github.io, TXT `_github-pages-challenge-logajam` for GitHub's domain verification. The relay's own record (`play`) was not touched. `tools/publish_web_lab.py` `SITE_DOMAIN = "battlerom.com"`: every publish writes the CNAME file, which is how the Pages custom domain is set (the session's GitHub proxy does not allow the Pages settings API). The Cloudflare token needed Zone > DNS > Edit added (Daniel did that). See INTEGRATION__BATTLEROM_DOMAIN.md.
+
+### 2026-12-15 (CR-ROOM5) - Room codes back to 5 characters (not yet live: rides with the next publish and relay update)
+
+Daniel: "I'd drop it back down to 5 characters. we're not protecting anything important, just discouraging casual interlopers."
+- `online_relay/handler.js` `CODE_LEN` 5 (was 7 since CR-RELGUARD); README, the Trust panel text and the tests say five. The 32-letter alphabet,
+  the secrets on a joined room and the lockout (5 wrong codes a minute, 1 minute doubling to an hour) are unchanged.
+- Odds with 100 rooms waiting: each guess hits about 1 in 335,000; one address gets about 150 guesses a day, about 1 in 2,200 a day.
+- Not done on purpose: counting a guess the moment it arrives (guesses sent at the same time can each pass the check before the
+  earlier misses are counted, so a few slip past the 5-a-minute limit). Daniel's call: casual interlopers only.
+- Tests: `check_relay_reconnect.mjs`, `check_web_online.py`.
+
 ### 2026-12-15 (CR-TEAMLIST) - Team list: Unit and Model columns, skill arrows, fits a phone; every bin configurable
 
 Daniel, 2026-12-15: "a units Name and its Model are still not in separate columns in the team list or the add unit list. The Gunnery and pilot

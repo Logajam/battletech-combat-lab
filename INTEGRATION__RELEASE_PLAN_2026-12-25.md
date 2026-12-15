@@ -56,7 +56,13 @@ Sources: https://developers.cloudflare.com/workers/platform/limits/ and https://
 STATUS 12/15: A1 done (CR-RELGUARD; relay redeploy waits on the site publish and Daniel's session). A2 partly done (no preflights, slower
 host poll); hidden-tab pause, per-room cap and the request-count test still open. A4: names done (CR-NAMES), DNS steps in
 INTEGRATION__BATTLEROM_DOMAIN.md for Daniel's session.
-1. Room-code guess limit (paranoia F2): per-address limit and a short lock after repeated misses at the relay; 7-character codes.
+
+PENDING FOR THE NEXT PUBLISH AND RELAY UPDATE (12/15, Daniel: "I'd drop it back down to 5 characters ... Just a minor change to impliment the next
+time we update everything"): room codes back to 5 characters (CR-ROOM5, on main). The relay makes the codes, so the length changes with whichever
+relay deploy comes next; the page takes a code of any length, and the Trust panel's "five characters" goes live with the next site publish.
+The lockout stays as built; counting a guess on arrival (guesses sent at once slip a few past the 5-a-minute limit) was declined.
+
+1. Room-code guess limit (paranoia F2): per-address limit and a short lock after repeated misses at the relay; 5-character codes (7 briefly on 12/15).
 2. Connection metering: stop relay polling while the tab is hidden; a hard cap on tries per room; back off on errors; no relay call until a
    player actually opens an online game; consider limiting CORS to the site's own addresses. A test that counts relay requests per game.
 3. Decide the route's fail mode (fail closed shows an error page; our pages should catch it and say "online play is busy, try later").
