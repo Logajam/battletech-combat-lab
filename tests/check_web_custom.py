@@ -136,7 +136,8 @@ let FORCES = null;      // set once the page has told which table units its own 
   };
   const p = await open(ctx);
 
-  const dlg = async (pg) => { await pg.click('#menu-btn'); await pg.click('#cu-open'); };
+  // the item sits in a Menu section that opens with a tap on its title (2026-12-15); the section stays open once opened
+  const dlg = async (pg) => { await pg.click('#menu-btn'); if (!(await pg.evaluate(() => document.getElementById('cu-open').closest('details').open))) await pg.click('#menu .msec:has(#cu-open) > summary'); await pg.click('#cu-open'); };
   const rowsOf = (pg) => pg.evaluate(() => [...document.querySelectorAll('#cu-list tbody tr')].map((r) => [...r.cells].map((c) => c.textContent).join('|')));
   const sources = (pg) => pg.evaluate(() => [...document.querySelectorAll('#ub-source option')].map((o) => o.value));
   // ---- 1. Mordel.Net: the key is linked in the Accounts box (a section of its own); the player's own mechs load by themselves

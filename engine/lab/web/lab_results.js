@@ -6,7 +6,12 @@
 // a game kept in this browser: an ONLINE game's save is not resumed here (it needs the other player and the lobby's connection: play.js, lab_online.js)
 function savedGame() { try { const g = JSON.parse(localStorage.getItem("bm_save") || "null"); return g && !g.online ? g : null; } catch (e) { return null; } }
 function refreshResume() { $("resume-btn").hidden = !savedGame(); }
-function resumeGame() { window.open("play.html?resume=1", "_blank"); }
+// A GAME OFF THE NETWORK OPENS IN THIS TAB, not a new one (Daniel, 2026-12-15: "Non networked games need to stop making pop ups"; a tab a run,
+// and every return to the setup came back as a page of its own). The play page's Return to setup comes back to this page, on the tab that
+// was open (lab-page, sessionStorage). An installed app (home screen / desktop) needs it too: a new tab would leave the app's own window.
+// Online games still run in the lobby's frame (lab_online.js).
+function openPlay(url) { location.href = url; }
+function resumeGame() { openPlay("play.html?resume=1"); }
 function openGameFile(file) {
   const rd = new FileReader();
   rd.onload = () => {
@@ -14,7 +19,7 @@ function openGameFile(file) {
       const f = JSON.parse(rd.result);
       if (!(f.battlerom_game || f.combatlab_game) || !f.orders || !f.setup) throw new Error("not a saved game");
       localStorage.setItem("bm_save", JSON.stringify(f));
-    } catch (e) { $("run-error").textContent = "That file is not a saved game of this Lab (" + (e.message || e) + ")."; return; }
+    } catch (e) { $("run-error").textContent = "That file is not a saved BattleROM game (" + (e.message || e) + ")."; return; }
     refreshResume(); resumeGame();
   };
   rd.readAsText(file);
@@ -31,14 +36,14 @@ async function playGame() {
     const c = await api("play_check", { setup: chosen });
     if (c.error) { $("run-error").textContent = c.error; return; }
     try { localStorage.setItem("bm_play_setup", JSON.stringify(chosen)); } catch (e) { $("run-error").textContent = "This browser will not let the page hand the game over (storage is off)."; return; }
-    window.open("play.html", "_blank");
+    openPlay("play.html");
     return;
   }
   // the desktop Lab: no game is started here; like the browser build, the play page starts it from the setup left in localStorage (REC layer, Phase F)
   const c = await api("play_check", { setup: chosen });
   if (c && c.error) { $("run-error").textContent = c.error; return; }
   try { localStorage.setItem("bm_play_setup", JSON.stringify(chosen)); } catch (e) { $("run-error").textContent = "This browser will not let the page hand the game over (storage is off)."; return; }
-  window.open("play.html", "_blank");
+  openPlay("play.html");
 }
 
 async function runBatch() {
@@ -133,7 +138,7 @@ function reportFlag(crashed) {
 function labReportFacts(fromViewer) {
   const ON = window.__online || {};
   const shown = ["units", "map", "options", "results"].find((pg) => $("page-" + pg) && !$("page-" + pg).hidden) || "?";
-  const rows = [["Lab tab", fromViewer ? "Viewer (over " + shown + ")" : shown],
+  const rows = [["Setup tab", fromViewer ? "Viewer (over " + shown + ")" : shown],
     ["Game mode", ON.on ? `online, ${ON.role || "?"}${ON.peer ? ", link " + ON.peer.state : ""}` : "local"]];
   if (lab.runSetup) rows.push(["Open run", `batch seed ${lab.runSetup.seed ?? "default"}, ${lab.runSetup.battles} battles, ${(lab.runSetup.teams || []).map((t, i) => `team ${i + 1}: ${(t.units || []).length} units, ${t.bot || "human"}`).join("; ")}`]);
   const w = lab.replayWhich;
@@ -240,7 +245,7 @@ function showCritMap(label) {
   if (!u) return;
   const shade = (s) => `hsl(${Math.round(120 * s)}, 55%, ${s > 0.5 ? 82 : 78}%)`;
   const grid = Object.entries(u.crits || {}).map(([loc, c]) => {
-    const slots = c.names.map((nm, i) => { const s = c.survival[i] ?? 0; if (/^-?empty-?$/i.test(nm.trim())) return `<div class="crit-slot empty">(empty)</div>`; return `<div class="crit-slot surv" style="background:${shade(s)}" title="${esc(nm)}: working at the end in ${pct(s)} of the battles"><span>${esc(pretty(nm))}</span><b>${Math.round(s * 100)}%</b></div>`; }).join("");
+    const slots = c.names.map((nm, i) => { const s = c.survival[i] ?? 0; if (/^-?empty-?$/i.test(nm.trim())) return `<div class="crit-slot empty">(empty)</div>`; return `<div class="crit-slot surv" style="background:${shade(s)}" title="${esc(nm)}: working at the end in ${pct(s)} of the battles"><span${typeof wnRow === "function" && wnRow(nm) ? ` data-wn="${esc(nm)}"` : ""}>${esc(pretty(nm))}</span><b>${Math.round(s * 100)}%</b></div>`; }).join("");
     const pos = SHEET_POS[loc] || [3, 3];
     return `<div class="crit-loc" style="grid-row:${pos[0]};grid-column:${pos[1]}"><h4><span>${esc(loc)}</span></h4>${slots}</div>`;
   }).join("");
@@ -379,6 +384,7 @@ function show(page) {
   if (page === "map" && typeof drawPreview === "function") setTimeout(drawPreview, 0);     // the deployment depths may have changed on the Options page
   if (page === "replay") { $("page-replay").hidden = false; return; }     // the Viewer: a layer over the window, closed by its Back button
   lab.page = page; setTimeout(drawSpare, 0);
+  try { sessionStorage.setItem("lab-page", page); } catch (e) { /* storage off: the page opens on Units */ }
   $("page-replay").hidden = true;
   document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.page === page)));
   document.querySelectorAll(".page").forEach((p) => { p.hidden = p.id !== "page-" + page; });

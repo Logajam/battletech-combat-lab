@@ -210,6 +210,7 @@ function act(t, kind, info = {}) {
     case "sw-cap": { const u = unit(S.sel), names = (eq(u).capacitors || []).filter((x) => (x.name === d.name ? !x.charge : x.charge)).map((x) => x.name); setSwitch({ charge: names }); return; }
     case "sw-sinks": { const u = unit(S.sel), e = eq(u); if (d.d === "auto") setSwitch({ sinks_off: null }); else setSwitch({ sinks_off: Math.max(0, Math.min(e.sinks.working, e.sinks.off + +d.d)) }); return; }
     // the menu and the options
+    case "menu-sec": if (MENU_OPEN.has(d.v)) MENU_OPEN.delete(d.v); else MENU_OPEN.add(d.v); drawMenu(); return;   // a section of the Menu opens or closes
     case "look": O.look = d.v; setPref("look", d.v); applyLook(); break;
     case "cvd": O.cvd = !O.cvd; setPref("cvd", O.cvd ? "1" : "0"); break;
     case "fx": O.fx = !O.fx; setPref("fx", O.fx ? "1" : "0"); break;
@@ -228,7 +229,7 @@ function act(t, kind, info = {}) {
     case "lab":
       // an online game: the connection lives in the lobby tab, so the way to it is to switch to that tab; this page stays and goes on
       if (ONL && !S.over && FRAMED) { UI.menu = false; drawMenu(); toLab("index.html", "hide"); return; }      // the game goes on behind the lobby; Return to game shows it again
-      if (ONL && !S.over) { try { window.opener.focus(); } catch (e) { /* no opener */ } UI.menu = false; drawMenu(); showCard('<b>The game goes on here</b><div class="msg">An online game is not left from this page. Switch to the lobby tab to reach the Lab; this page stays open, and the lobby can bring it back if it is closed.</div>'); return; }
+      if (ONL && !S.over) { try { window.opener.focus(); } catch (e) { /* no opener */ } UI.menu = false; drawMenu(); showCard('<b>The game goes on here</b><div class="msg">An online game is not left from this page. Switch to the lobby tab to reach the setup; this page stays open, and the lobby can bring it back if it is closed.</div>'); return; }
       toLab("index.html", "close"); return;
     case "save-file": UI.menu = false; drawMenu(); saveToFile(); return;
     case "online-info": return;

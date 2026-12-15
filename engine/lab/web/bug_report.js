@@ -87,7 +87,7 @@
   let build = null;
   function loadBuild() {
     if (build) return Promise.resolve(build);
-    return fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (build = j || { build: window.LAB_WASM ? "unknown" : "desktop Lab" }));
+    return fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => (build = j || { build: window.LAB_WASM ? "unknown" : "desktop program" }));
   }
   loadBuild();
   const mq = (q) => { try { return matchMedia(q).matches; } catch (e) { return false; } };
@@ -97,7 +97,7 @@
     const rows = [
       ["Build", bl.build ? `${bl.build}${bl.updated ? " (" + bl.updated + ")" : ""}` : "not known yet"],
       ["Page", location.origin + location.pathname + (location.search ? "  (with a query, left out)" : "")],
-      ["Engine", window.LAB_WASM ? "in the browser" : window.LAB_DEMO ? "demo page" : "desktop Lab"],
+      ["Engine", window.LAB_WASM ? "in the browser" : window.LAB_DEMO ? "demo page" : "desktop program"],
       ["Browser", b.name + (app ? `, inside ${app}` : "")],
       ["System", b.os],
       ["Screen", `${screen.width}x${screen.height}, window ${innerWidth}x${innerHeight}${vv ? `, visible ${Math.round(vv.width)}x${Math.round(vv.height)}` : ""}, pixel ratio ${devicePixelRatio}, ${innerWidth >= innerHeight ? "landscape" : "upright"}`],

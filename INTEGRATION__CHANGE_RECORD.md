@@ -1,3 +1,88 @@
+### 2026-12-15 (CR-ABBREV) - Short names from the width sheet, no MP on the turn arrows, action bar on the bottom, Runs arrows, tabs, Debug info off (REVIEW PENDING (higher-level model))
+
+Daniel, 2026-12-15: "Go ahead and work on the abbreviation pass and the just added MP label removal. All buttons on the action bar should be aligned
+bottom. The Runs button on the front page needs up and down arrows to help bring attention to that is a setting. Main Tabs need higher contrast,
+they're kinda grey on grey if they're not selected. ... The Debug info option in the menu should be default off. (Friend couldn't figure out how to
+make it go away.) Go ahead and work on these, merge and publish when they're done." And earlier: "The MP counts next to the turn arrows during the
+movement phase are to be removed."
+- **Short names from the sheet** (`tools/weapon_name_widths/make_web_names.py` -> `engine/lab/web/weapon_names.js`, GENERATED): every row of
+  `weapon_name_widths_v3.xlsx` (Weapons & Equipment) at each width 35..6, tied to its equipment entries (equipment.json aliases, so "ISERLargeLaser",
+  "IS ER Large Laser" and "CLERLargeLaser" all find their row; "Clan/IS" rows serve both); five rows tied by hand (aPDS, C3 Master, C3 Master
+  (Boosted), Enhanced PPC, Prototype AC/2). One-shot launchers the sheet has no row for take their base row with the sheet's rule 6 marker
+  (" (OS)", "OS", "o"). `wnFit(name, width)` gives the sheet's form for a width; `<span data-wn>` is fitted to its box (longest form that fits,
+  refitted on new content, clicks and resize). `run_checks` checks the file matches the sheet where openpyxl is installed.
+- **Where**: the weapon boxes (8 characters on a phone, up to 11 on a big screen, by the old scale), `shortName` (8: physical boxes, device boxes),
+  the record sheet's crit lists, destroyed list and weapon lists (fitted to their box), the Lab's unit sheet crit slots and the crit survival map,
+  the combat report (the sheet's full names in place of "ISERLargeLaser"). A name the sheet has not got keeps the page's old short form.
+- **Ammo tags** (play_panels.js `ammoTag`): the Ammo types tab's grid tags (Heat, SG, MagP, T-Std ...), with the sheet's per-family exceptions
+  (MML Thndr / SwrmI, Clan or MML MineC, Narc Home, Clan Narc Expl, artillery HE). Shown when the round is not standard, and always for the families
+  the sheet tags always (ATM, iATM, Arrow IV, artillery, mortars): those boxes now show "Std" with standard rounds.
+- **Turn arrows** (play_questions.js `arrowRing`): the MP labels are gone (backlog item 18 withdrawn); path step labels stay.
+- **Action bar** (play.html): the left and right groups, the round icon buttons, the MP readout and the centre column align to the bottom.
+- **Runs** (index.html, lab_start.js `runsStep`, lab.css): up and down arrows beside the number step through 1, 2, 5, 10, 20, 50, 100 ... 100000;
+  a tap elsewhere on the button opens the box to type a number, as before.
+- **Main tabs** (lab.css `.tab`): unselected tabs are the button face colour with dark text and a border, a lighter hover; the selected tab as before.
+- **Debug info** (play.js): off by default; the Menu switch still turns it on. check_web_view.py now checks it starts off and still shows the window size when on.
+- **Menu sections** (Daniel, 2026-12-15: "Menu probably needs drop down sections that open when you click on the catagory title. (The ones with arrows
+  that point at the title, and then point down when the catagory is expanded."; "Add the sections. Figure out defaults later."): the game's Menu
+  (play_panels.js `drawMenu`, `MENU_OPEN`) has its five headings as titles that open and close: Weapons in the fire phase, Look, View, Online (online
+  games), Game. The setup page's Menu (index.html `details.msec`) has Resume game on top and three sections: Files (open game, open run, save run),
+  App and accounts (Add to home screen, Accounts and custom units, About), Diagnostic log (download, copy); Report a problem stays outside the
+  sections at the bottom of both menus, one tap away (keeper K10 checks the game's Menu has it). The arrow
+  points right at the title when closed, down when open. Default for now: every section starts closed; the game's Menu keeps open ones open until the
+  page is closed. The menus still scroll (their max height and overflow are unchanged). Tests that open an item now open its section first.
+- Not checked in a browser here (no browser in this container); the GitHub checks run the page tests.
+
+### 2026-12-15 (CR-INSTALLFIX) - Add to home screen: whole on the screen, one clear line per browser (REVIEW PENDING (higher-level model))
+
+Daniel, 2026-12-15 (on a PC, Firefox): ""Add to homescreen" is appearing just below the menu button, half off the screen. Its instructions are
+unclear when using firefox." and "be nice if it could just install with a Yes/No prompt in the pop up."
+- **Half off the screen** (`lab.css` `.dialog.install`): the general `.dialog` rule's `margin-left: -190px` (for dialogs centred with
+  `left: 50%`) moved the box 190 px left of where openDialog placed it (60 px), so half of it was off the left edge. Margin 0, no resize.
+- **Yes/No prompt**: where the browser has its own install window (Chrome, Edge, Samsung Internet: beforeinstallprompt) the Menu item
+  already opens it directly, with no instructions (CR-HEXLOGO). Firefox and Safari have no such window that a page can open.
+- **One line per browser** (`lab_start.js`): Firefox on Windows (143 and later): the web apps button in the address bar; Firefox on
+  Android: Add app to Home screen; Edge: Apps > Install this site as an app; Chrome: Cast, save, and share > Install page as app (Android:
+  Add to Home screen > Install); Safari on a Mac: File > Add to Dock; iPhone / iPad: Share > Add to Home Screen. Firefox on a Mac or Linux
+  cannot install web apps (Mozilla's support page, "Use web apps in Firefox for Windows"), so the item is hidden there.
+- **Brave and other browsers** (Daniel: "Brave and other browsers?"): no browser is named to decide whether the Yes/No window opens; any
+  browser that fires beforeinstallprompt gets it (Chrome, Edge, Opera, Samsung Internet per caniuse; Brave and Vivaldi are Chromium but not
+  confirmed). For the fallback line Chrome and Edge are named only from `navigator.userAgentData.brands` (Brave, Opera, Vivaldi also say
+  "Chrome" in the user agent); any other browser gets the general line, which adds that Chrome and Edge can install BattleROM.
+
+### 2026-12-15 (CR-HEXLOGO) - Hex logo, installable app, games in the same tab, help text and "Lab" out (REVIEW PENDING (higher-level model))
+
+Daniel, 2026-12-15: "Take the Battlerom SVG already in use and place it over a chamfered hexagon based on the top of our level hexes on the map.
+Color should be light, possibly a metallic gray ... slightly taller then the Battlerom (maybe 15% taller?) ... For the purposes of my button put
+those over a black background with the "Holo tables" grid running through it. For the logo the black background is excluded." Also: a home
+screen / desktop button like Mekbay's that opens full screen; "get rid of the yellow alpha banner"; "Kill all the help text again ... just the
+name"; "Non networked games need to stop making pop ups"; "Not return to Lab. you missed a combat lab reference."
+- **Logo** (`tools/make_brand_icons.py`, the only source of these files): the BRM-5 box over a flat-top hex (first 15% taller than the box, now 7.5%; see below), its top face
+  set in 0.17 of the radius as a bevelled level hex is (tabletop.js), six chamfer facets lit from the upper left, light metallic gray, a soft
+  shadow. `logo.svg` (transparent; the favicon) and the title bar's data URI in `lab.css` (the lockup box widened to 60x52).
+- **App icon**: black, the holotable grid (cyan, every third line stronger), a faint glow, the hex logo: `icon-192/512.png` (any),
+  `icon-maskable-192/512.png` (the whole hex inside the 0.4 safe circle), `apple-touch-icon.png` (180), `favicon-32.png`. PNGs need `pip install resvg-py`.
+- **Installable** (`manifest.json`, both pages' heads): start at the setup page (`./`, was play.html), fullscreen then standalone, the icons above,
+  iOS home-screen tags (status bar black). No new service worker (coi-sw.js only adds headers; nothing is cached, so a publish is never stale).
+- **Same tab** (`lab_results.js` `openPlay`): Play and Resume open the play page in this tab, not a new one; Return to setup comes back to the
+  tab that was open (`lab-page` in sessionStorage, `lab_start.js`). An installed app needs this too: a new tab would leave the app's window,
+  and on an iPhone a home-screen app's storage is its own, so the setup could not be handed over. Online games keep the lobby's frame.
+- **Help text** (`lab_options.js` Configure window): munition names only (no "(x0.8 shots)", no effects), no TAG tooltips, no Core page
+  tooltips on the console warrior and half load, the starting-states and Narc notes gone. **Alpha banner** gone (the ALPHA tag stays).
+- **Box on the hex's bottom edge** (Daniel, 2026-12-15: "Align the bottom of the hex with the bottom of the box, as if both are sitting on the
+  same surface"); its shadow falls beside it. Then "keep the current top margin constant": the margin above the box stays 7.5% of its
+  height, so the hex is now 7.5% taller than the box. "The hex should fill the button, but its the box that gives the visual highlights":
+  the hex's corners reach 0.49 of the icon's size from the centre (any, apple). "if possible keep the hex inside the non cropped area too":
+  the maskable icon's corners at 0.39, inside the 0.4 circle no phone crops.
+- **Add to home screen** (Daniel: "Probably the menu for now"): a Menu item on the setup page of the browser build, hidden in the installed
+  app; it opens the browser's own install window where there is one (beforeinstallprompt), and otherwise says where the command is (iPhone /
+  iPad: Share > Add to Home Screen; Mac Safari: File > Add to Dock; others: the browser's menu).
+- **Menu scrolls on a short screen** (Daniel: "Menu does not scroll down in wide screen phone mode"): the setup page's Menu gets a height
+  limit under its button and scrolls (`lab.css`, `lab_start.js`); the play page's menu (already scrolling) holds the touch to itself.
+- **"Lab" in what the player reads**: Back to the Lab -> Return to setup (play menu, Report, end card, no-game cards); time travel, Get Results,
+  replay, bug report and online texts say setup / Results tab / desktop program. Left: the desktop build's "start CombatLab" messages (its
+  program file is still combatlab.exe) and old save-file keys read for compatibility.
+
 ### 2026-12-15 (CR-DOMAIN) - battlerom.com points at the game (REVIEW PENDING (higher-level model))
 
 Daniel: "Domain has been verified. Go ahead and continue on your own." Done in Cloudflare (zone battlerom.com, DNS only): A x4 and AAAA x4 for the apex to GitHub Pages, CNAME www to logajam.github.io, TXT `_github-pages-challenge-logajam` for GitHub's domain verification. The relay's own record (`play`) was not touched. `tools/publish_web_lab.py` `SITE_DOMAIN = "battlerom.com"`: every publish writes the CNAME file, which is how the Pages custom domain is set (the session's GitHub proxy does not allow the Pages settings API). The Cloudflare token needed Zone > DNS > Edit added (Daniel did that). See INTEGRATION__BATTLEROM_DOMAIN.md.

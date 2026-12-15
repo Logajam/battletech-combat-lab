@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BattleROM</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#12161b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="BattleROM">
 <style>
 :root,[data-theme="slhisd"]{--bg:#12161b;--panel:#1a1f26;--face:#252c35;--hi:#39434f;--sh:#0c0f13;--bd:#6d7a88;--tx:#e6ebf0;--title:#3f5f80;--titletx:#dfe8f1;--ok:#6fbf86;--warn:#dba94a;--err:#e07468;--muted:#a3b2c1;--field:#1d242c;--dis:#8795a5;--link:#8fb2d4;--map:#0f1318;--go:#2f6a49;--rad:2px}
 [data-theme="slhis"]{--bg:#e8ebee;--panel:#f3f5f7;--face:#dfe3e8;--hi:#ffffff;--sh:#9aa3ab;--bd:#6b757f;--tx:#1d252d;--title:#516c88;--titletx:#fff;--ok:#2f7d4b;--warn:#8a5a00;--err:#a63b32;--muted:#4a545e;--field:#ffffff;--dis:#6b757f;--link:#2f5a85;--map:#cfd5db;--go:#2f7d4b;--rad:2px}
@@ -154,8 +157,11 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 .pg .bars{display:grid;grid-template-columns:auto 1fr 1fr;gap:3px 6px;align-items:center;font-size:11px;max-width:320px}
 .pg .bars i{display:block;height:7px;background:var(--sh)}.pg .bars i b{display:block;height:100%}
 /* menu, toast */
-.menu{position:absolute;z-index:12;width:min(260px,calc(100% - 12px));max-height:calc(100% - 50px);overflow:auto;background:var(--panel);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px}
+.menu{position:absolute;z-index:12;width:min(260px,calc(100% - 12px));max-height:calc(100% - 50px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;background:var(--panel);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px}
 .menu .f{padding:5px 8px 2px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--link)}
+/* the Menu's sections: the title opens and closes its items; the arrow points at the title when closed, down when open (Daniel, 2026-12-15) */
+.menu .f.sec{display:flex;align-items:center;gap:6px;min-height:34px;padding:4px 8px;font-size:11px;cursor:pointer;border-top:1px solid var(--bd)}.menu .f.sec:first-child{border-top:0}
+.menu .f.sec:hover{background:var(--face)}.menu .f.sec .ar{width:1em;text-align:center;font-size:12px}
 .menu .item{padding:7px 8px;cursor:pointer;min-height:32px}.menu .item:hover{background:var(--face)}.menu .item.on::before{content:"\2713 ";color:var(--ok)}
 .ids{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden}.ids span{position:absolute;font:600 9px/1.1 ui-monospace,monospace;background:#ffe14a;color:#000;border:1px solid #000;padding:0 2px;white-space:nowrap;opacity:.92}
 .dbg{position:absolute;left:4px;bottom:2px;z-index:30;margin:0;padding:3px 6px;font:10px/1.25 ui-monospace,monospace;background:rgba(0,0,0,.72);color:#9fe3a8;border:1px solid #2c4;pointer-events:none;max-width:60%;white-space:pre-wrap}
@@ -188,7 +194,7 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 /* Undo and Clear: icons, the size of the camera buttons */
 #app button.ic{width:32px;min-width:32px;min-height:30px;padding:0;font-size:16px;font-weight:700;border-radius:6px}
 .br .ud{justify-content:flex-end}.br .ud button{flex:none}
-#app .afloat .r button.ic{min-width:32px;min-height:30px;align-self:center}
+#app .afloat .r button.ic{min-width:32px;min-height:30px;align-self:flex-end}
 /* the action buttons look like buttons: rounded, raised, shiny (Commit: the big shiny button) */
 #app .commit,#app .mpw,#app .more{border-radius:14px;border:1px solid rgba(0,0,0,.55);background-image:linear-gradient(to bottom,rgba(255,255,255,.42),rgba(255,255,255,.1) 46%,rgba(0,0,0,0) 54%,rgba(0,0,0,.16));
   box-shadow:0 3px 0 rgba(0,0,0,.5),0 6px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -5px 9px rgba(0,0,0,.16)}
@@ -242,7 +248,9 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 .afloat .cc{display:flex;flex-direction:column;gap:4px;align-items:stretch;justify-self:center}
 /* THE ACTION BAR'S ORDER (Daniel, 2026-12-03): widget, option 1, COMMIT (always in the centre, the biggest), option 2, Undo over Clear.
    Strike belongs to the weapons, not to the bar: it floats just above Commit and takes no room in the bar */
-.afloat .l,.afloat .r{justify-self:stretch;justify-content:space-between;align-items:center;min-width:0}
+.afloat .l,.afloat .r{justify-self:stretch;justify-content:space-between;align-items:flex-end;min-width:0}
+/* EVERY BUTTON ON THE BAR SITS ON ONE BOTTOM LINE (Daniel, 2026-12-15: "All buttons on the action bar should be aligned bottom"): the rows above
+   are flex-end, the widget keeps its own height (its folder tab stays on its top edge) and Commit's column sits on the bottom too */
 #app .afloat{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 #app .afloat .l .mpw{min-width:0;flex:0 1 auto;overflow:hidden}
 #app .afloat .l .mpw .big.two{font-size:13px;line-height:1.15}
@@ -252,7 +260,7 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 #app .afloat .commit{min-height:56px;min-width:104px}
 #app .afloat .more.ctx.on{background:#ffd400;border-color:#111;color:#111}
 /* the widget keeps its own size: option 1 and option 3 are slots that stay when idle (Daniel, 2026-12-03) */
-.afloat .l .mpwrap{position:relative;display:flex;flex:0 1 auto;min-width:0;align-self:stretch}   /* its own width, not the bar's spare room (Daniel, 2026-12-09: "overly wide") */
+.afloat .l .mpwrap{position:relative;display:flex;flex:0 1 auto;min-width:0;align-self:flex-end}   /* its own width, not the bar's spare room (Daniel, 2026-12-09: "overly wide") */
 #app .afloat .l .mpwrap .mpw{flex:0 1 auto;max-width:150px}
 .afloat .l .opt{flex:0 0 auto;min-width:36px}.afloat .opt:empty{display:none}
 #app .afloat .more.ctx.idle{opacity:.28;background:transparent;border-style:dashed;pointer-events:none}
@@ -267,7 +275,7 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 #app .mtab.flush.on{background:#1f8f3a;border-color:#5be07a;color:#fff}
 #app .mtab.haz{color:#111;border-color:#111;background:repeating-linear-gradient(135deg,#ffd400 0 6px,#111 6px 9px);text-shadow:0 0 3px #ffd400,0 0 3px #ffd400}
 #app .mtab.off{opacity:.55}
-.afloat .cc{position:relative;justify-content:center}
+.afloat .cc{position:relative;justify-content:flex-end;align-self:end}
 #app .afloat .cc .strike{position:absolute;left:0;right:0;bottom:calc(100% + 4px)}
 #app .afloat .strike{min-height:34px;padding:0 10px;font-size:13px;font-weight:700;border-radius:10px;background:#6b4f17;border-color:var(--warn);color:#fff}
 #app.wide .wing{position:absolute;z-index:7;transform:none;transition:none;box-shadow:none;border-top:1px solid var(--sh)}
@@ -484,6 +492,7 @@ td.w{white-space:normal}
   <div class="ids" id="ids" hidden></div>
 </div>
 <script src="bug_report.js"></script>
+<script src="weapon_names.js"></script>
 <script src="boardart.js"></script>
 <script src="mapview.js"></script>
 <script src="online.js"></script>

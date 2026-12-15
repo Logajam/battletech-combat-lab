@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BattleROM</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#12161b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="BattleROM">
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
@@ -20,16 +29,23 @@
   </div>
   <div class="menu" id="menu" role="menu" hidden>
     <button class="mi" id="resume-btn" role="menuitem" hidden>Resume game</button>
-    <button class="mi" id="open-game-btn" role="menuitem">Open game file&hellip;</button><input type="file" id="open-game-file" accept=".json,application/json" hidden>
-    <button class="mi" id="open-run" role="menuitem">Open run file&hellip;</button><input type="file" id="open-run-input" accept=".json,.battlerom,.combatlab" hidden>
-    <button class="mi" id="save-run" role="menuitem" disabled>Save run to a file&hellip;</button>
-    <hr>
-    <button class="mi" id="cu-open" role="menuitem">Accounts and custom units&hellip;</button>
-    <hr>
-    <button class="mi" id="log-btn" role="menuitem" title="Saves what this page has been doing (scrolls, redraws, messages) as a text file, to hand to the developer when something misbehaves">Diagnostic log: download</button>
-    <button class="mi" id="log-copy-btn" role="menuitem">Diagnostic log: copy</button>
+    <!-- the Menu's sections (Daniel, 2026-12-15): a tap on a title opens or closes it, the arrow points at the title when closed and down when open;
+         every section starts closed ("Figure out defaults later"). Resume game (top) and Report a problem (bottom) stay outside them. -->
+    <details class="msec"><summary>Files</summary>
+      <button class="mi" id="open-game-btn" role="menuitem">Open game file&hellip;</button><input type="file" id="open-game-file" accept=".json,application/json" hidden>
+      <button class="mi" id="open-run" role="menuitem">Open run file&hellip;</button><input type="file" id="open-run-input" accept=".json,.battlerom,.combatlab" hidden>
+      <button class="mi" id="save-run" role="menuitem" disabled>Save run to a file&hellip;</button>
+    </details>
+    <details class="msec"><summary>App and accounts</summary>
+      <button class="mi" id="install-btn" role="menuitem" hidden>Add to home screen&hellip;</button>
+      <button class="mi" id="cu-open" role="menuitem">Accounts and custom units&hellip;</button>
+      <button class="mi" id="about-btn" role="menuitem">About</button>
+    </details>
+    <details class="msec"><summary>Diagnostic log</summary>
+      <button class="mi" id="log-btn" role="menuitem" title="Saves what this page has been doing (scrolls, redraws, messages) as a text file, to hand to the developer when something misbehaves">Diagnostic log: download</button>
+      <button class="mi" id="log-copy-btn" role="menuitem">Diagnostic log: copy</button>
+    </details>
     <button class="mi" id="report-mi" role="menuitem">Report a problem or suggest something&hellip;</button>
-    <button class="mi" id="about-btn" role="menuitem">About</button>
   </div>
   <div class="banner" id="banner" hidden></div>
   <div class="tabs" role="tablist">
@@ -329,13 +345,14 @@
     <button class="ab" id="online-btn" title="Host or join a network game"><span class="l">Host / Join</span></button>
     <button class="ab spare" id="ready-btn" disabled aria-hidden="true" tabindex="-1" title="Ready: both players press it to start a network game"><span class="l">Ready</span></button>
     <button class="commit" id="commit-btn" title="Press and hold to start"><span class="fill"></span><span class="lab">Run 20</span><span class="sub">hold to start</span></button>
-    <button class="ab" id="runs-btn" title="How many battles to run"><span class="big" id="runs-val">20</span><span class="l">Runs</span></button>
+    <button class="ab" id="runs-btn" title="How many battles to run: the arrows step it, a tap on the number types one"><span class="rv"><span class="big" id="runs-val">20</span><span class="arr" aria-hidden="true"><span class="up" data-runs="1">&#9650;</span><span class="dn" data-runs="-1">&#9660;</span></span></span><span class="l">Runs</span></button>
     <button class="ab" id="estimate-btn" title="Play a few test battles to estimate the run time"><span class="l">Estimate</span></button>
   </div>
 </div>
 <!--LAB-SCRIPT-->
 <script src="lab_log.js"></script>
 <script src="bug_report.js"></script>
+<script src="weapon_names.js"></script>
 <script src="boardart.js"></script>
 <script src="lab.js"></script>
 <script src="lab_units.js"></script>

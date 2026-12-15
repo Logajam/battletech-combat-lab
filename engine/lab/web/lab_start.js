@@ -13,6 +13,47 @@ function lastUpdated(v) {
   const p = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+// ADD TO HOME SCREEN (Daniel, 2026-12-15: "Where to put the 'Do you want to add a button to your homescreen' button. Probably the menu for now."):
+// a Menu item of the browser build, hidden once the page runs as the installed app. Where the browser offers its own install window
+// (Chrome, Edge, Samsung Internet: beforeinstallprompt) the item opens it; elsewhere it names the browser's own command in one line
+// (Daniel, 2026-12-15: "Its instructions are unclear when using firefox"). Firefox installs web apps only on Windows (143 and later: the
+// web apps button in the address bar) and on Android; on a Mac or Linux it cannot, so the item is hidden there.
+// The listener is set as the script loads: the browser may offer the install before start() runs.
+(() => {
+  let offer = null;
+  const installed = () => ["fullscreen", "standalone", "minimal-ui"].some((m) => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
+  const ua = navigator.userAgent, firefox = /Firefox\//.test(ua), android = /Android/.test(ua);
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const cannot = firefox && !android && !/Windows/.test(ua); // Firefox on a Mac or Linux: no install at all
+  const refresh = () => { const b = document.getElementById("install-btn"); if (b) b.hidden = !window.LAB_WASM || !!window.LAB_DEMO || installed() || (cannot && !offer); };
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); offer = e; refresh(); });
+  addEventListener("appinstalled", () => { offer = null; refresh(); });
+  addEventListener("DOMContentLoaded", () => {
+    refresh();
+    const b = document.getElementById("install-btn"); if (!b) return;
+    b.addEventListener("click", () => {
+      if (offer) { const o = offer; offer = null; o.prompt(); o.userChoice.then(refresh, refresh); return; }
+      // name a browser's own menu only when the page is sure which browser it is: Brave, Opera, Vivaldi and others also say "Chrome" in
+      // their user agent, so go by the brand list where the browser gives one (Chromium browsers do), and otherwise give the general line.
+      // Any browser that offers its own install window has already taken the branch above, whatever its name (Daniel: "Brave and other browsers?")
+      const brands = ((navigator.userAgentData && navigator.userAgentData.brands) || []).map((x) => x.brand);
+      const edge = brands.length ? brands.includes("Microsoft Edge") : /Edg\//.test(ua);
+      const chrome = brands.length ? brands.includes("Google Chrome")
+        : !edge && /Chrome\//.test(ua) && !/OPR\/|SamsungBrowser|Vivaldi|YaBrowser/.test(ua) && !navigator.brave;
+      const macSafari = !ios && /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
+      const how = ios ? "Tap the Share button, then <b>Add to Home Screen</b>."
+        : macSafari ? "In Safari's menu bar, pick <b>File &gt; Add to Dock</b>."
+        : firefox && android ? "Open Firefox's menu and tap <b>Add app to Home screen</b>."
+        : firefox ? "Click the web apps button at the right end of Firefox's address bar (Firefox 143 or later)."
+        : edge ? "Open Edge's menu and pick <b>Apps &gt; Install this site as an app</b>."
+        : chrome && android ? "Open Chrome's menu and tap <b>Add to Home screen</b>, then <b>Install</b>."
+        : chrome ? "Open Chrome's menu and pick <b>Cast, save, and share &gt; Install page as app</b>."
+        : "Open your browser's menu and look for <b>Install</b> or <b>Add to Home screen</b>. If it has neither, this browser can't install BattleROM; Chrome and Edge can.";
+      const d = openDialog("Add to home screen", "install");
+      d.querySelector(".dialog-body").innerHTML = `<p>${how}</p>`;
+    });
+  });
+})();
 function autoResume() {
   try {
     const seen = sessionStorage.getItem("lab-seen");
@@ -44,11 +85,7 @@ async function start() {
     $("mode").textContent = "ALPHA";
     // "LAST UPDATED" beside the status (Daniel, 2026-12-07, P25; down to the minute in the reader's own time zone, P30): build.json is written by tools/build_web_lab.py; the desktop Lab has none and shows only ALPHA
     fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.updated) { $("mode").textContent = `ALPHA \u00b7 LAST UPDATED ${lastUpdated(j.updated)}`; $("mode").title = `build ${j.build} (${j.updated})`; } }).catch(() => {});
-    if ($("banner").hidden) {
-      $("banner").hidden = false;
-      $("banner").innerHTML = `<span><b>Alpha:</b> unfinished, expect bugs.</span><button class="btn small" id="banner-x">Hide</button>`;
-      $("banner-x").addEventListener("click", () => { $("banner").hidden = true; });
-    }
+    // the yellow "Alpha: unfinished, expect bugs" banner is gone (Daniel, 2026-12-15); the ALPHA tag in the title bar stays
   }
   setStatus("Loading the unit and board lists...");
   const [u, b] = await Promise.all([api("list_units"), api("list_boards")]);
@@ -75,14 +112,23 @@ async function start() {
   $("team-prev").addEventListener("click", () => selectTeam(lab.cur - 1));
   $("team-next").addEventListener("click", () => (lab.cur >= lab.teams.length - 1 ? addTeam() : selectTeam(lab.cur + 1)));
   $("picker-close").addEventListener("click", closePicker);
-  $("runs-btn").addEventListener("click", () => { const p = $("runs-pop"); p.hidden = !p.hidden; if (!p.hidden) $("battles").focus(); });
+  // THE RUNS ARROWS (Daniel, 2026-12-15: "The Runs button on the front page needs up and down arrows to help bring attention to that is a setting"):
+  // an arrow steps the count along RUNS_STEPS (one at a time would take long to reach a hundred); a tap anywhere else opens the box to type a number
+  $("runs-btn").addEventListener("click", (e) => {
+    const arrow = e.target.closest("[data-runs]");
+    if (arrow) { const v = runsStep(+$("battles").value || 20, +arrow.dataset.runs); if (v !== +$("battles").value) { $("battles").value = v; $("battles").dispatchEvent(new Event("change")); drawCommit(); } return; }
+    const p = $("runs-pop"); p.hidden = !p.hidden; if (!p.hidden) $("battles").focus();
+  });
   $("battles").addEventListener("input", drawCommit);
   // Host / Join: the first press opens the name box (the online module needs a name); after that it does what it always did
   $("online-btn").addEventListener("click", (e) => { const box = $("online-box"); if (!box.classList.contains("open") && !$("user-name").value.trim()) { e.stopImmediatePropagation(); box.classList.add("open"); $("user-name").focus(); } }, true);
   // the menu
   const setMenu = (open) => {
     $("menu").hidden = !open; $("menu-btn").setAttribute("aria-expanded", String(open));
-    if (open) { const r = $("menu-btn").getBoundingClientRect(); $("menu").style.left = `${Math.max(4, Math.min(r.left, innerWidth - $("menu").offsetWidth - 4))}px`; $("menu").style.top = `${r.bottom + 4}px`; }
+    if (open) { const r = $("menu-btn").getBoundingClientRect(); $("menu").style.left = `${Math.max(4, Math.min(r.left, innerWidth - $("menu").offsetWidth - 4))}px`; $("menu").style.top = `${r.bottom + 4}px`;
+      // a short screen (a phone held sideways): the menu scrolls inside the room under its button (Daniel, 2026-12-15: "Menu does not scroll down
+      // in wide screen phone mode")
+      $("menu").style.maxHeight = `${Math.max(120, (window.visualViewport ? visualViewport.height : innerHeight) - r.bottom - 10)}px`; }
   };
   $("menu-btn").addEventListener("click", (e) => { e.stopPropagation(); setMenu($("menu").hidden); });
   $("menu").addEventListener("click", (e) => { if (e.target.closest(".mi")) setMenu(false); });
@@ -166,6 +212,8 @@ async function start() {
     const seed = $("replay-seed").value.trim();
     if (/^\d+$/.test(seed)) openReplay({ seed }); else setStatus("A seed is a whole number");
   });
+  // back from a game played in this tab (Return to setup, or the browser's Back): the tab that was open when it started (show() keeps it)
+  try { const pg = sessionStorage.getItem("lab-page"); if (pg && pg !== "units" && $("page-" + pg)) show(pg); } catch (e) { /* storage off */ }
   if (DEMO && DEMO.autorun) runBatch();
   openPlayedGame();
   openStoredReplay();
@@ -209,3 +257,10 @@ function openStoredReplay() {
 }
 
 start();
+
+// the counts the Runs arrows step through; a typed count in between steps to its neighbours on the list
+const RUNS_STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+function runsStep(n, by) {
+  if (by > 0) return RUNS_STEPS.find((x) => x > n) ?? RUNS_STEPS[RUNS_STEPS.length - 1];
+  return [...RUNS_STEPS].reverse().find((x) => x < n) ?? RUNS_STEPS[0];
+}

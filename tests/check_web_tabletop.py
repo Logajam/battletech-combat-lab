@@ -100,7 +100,7 @@ const { chromium } = require('playwright');
     const tl = (() => { const d = document.createElement('div'); d.innerHTML = pageHtml('Options', {}); return d.querySelectorAll('[data-act="t3"]').length; })(); localStorage.setItem('bm_t_relief', '400'); MV.setting({ relief: 400 }); await new Promise((r) => setTimeout(r, 200));
     return { looks: tl, relief: MV.tabletop().settings.relief, pieces: n0, sprites: Object.keys(window.MECH_SPRITES || {}).length, at, east: p[0] - at[0], scale: MV.scale('0909'), k: MV.k(), hexPts: MV.hexPts('0909').split(' ').length };
   });
-  await page.click('#pnE [data-act="menu"]'); await page.locator('#menu [data-act="view3d"]').click(); await page.waitForTimeout(600);
+  await page.click('#pnE [data-act="menu"]'); await page.locator('#menu [data-act="menu-sec"][data-v="View"]').click(); await page.locator('#menu [data-act="view3d"]').click(); await page.waitForTimeout(600);
   out.back = await page.evaluate(() => ({ mode: MV.mode, canvas: !!document.getElementById('tabletop'), flatShown: MV.layers.map.style.display !== 'none', pref: localStorage.getItem('bm_view') }));
   await page.close();
   // ---- 4: no WebGL
@@ -137,7 +137,7 @@ def main():
     if not os.path.isdir(os.path.join(node_path, "playwright")):
         print("SKIP: Playwright is not installed"); return 77
     stale = os.path.exists(os.path.join(WEB, "battlerom.wasm")) and any(
-        os.path.getmtime(os.path.join(REPO_ROOT, "engine", "lab", "web", n)) > os.path.getmtime(os.path.join(WEB, "battlerom.wasm")) for n in ("tabletop.js", "mapview.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_controls.js", "play_report.js", "tt_layer.js", "spritemap.js", "play.html", "../../../INTEGRATION__replay_viewer.html"))
+        os.path.getmtime(os.path.join(REPO_ROOT, "engine", "lab", "web", n)) > os.path.getmtime(os.path.join(WEB, "battlerom.wasm")) for n in ("weapon_names.js", "tabletop.js", "mapview.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_controls.js", "play_report.js", "tt_layer.js", "spritemap.js", "play.html", "../../../INTEGRATION__replay_viewer.html"))
     if a.rebuild or stale or not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         r = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")], capture_output=True, text=True)
         if r.returncode != 0:
