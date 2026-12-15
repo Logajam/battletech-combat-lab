@@ -272,7 +272,7 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
   band inside the outer line is not; (3) stacks shrink the sprites; (4) hex card: the Hex tab is built, move cost and risks are
   not; (7) the three Strike steps are built, the "personality" wordings and a step indicator are not; (10) Terminal and Amber
   looks; (13) type floor 11 px, tap targets 32 px; (14) Esc falls through to deselect; (16) move by DRAGGING a 'Mech with a
-  live path; (18) facing choices show their MP cost; (19) placard: G/P and movement on the map placards, heat colour steps, a
+  live path; (18) withdrawn: the MP counts on the turn arrows were removed (Daniel, 2026-12-15); (19) placard: G/P and movement on the map placards, heat colour steps, a
   warning mark that opens the Inspector (see P24); (22) several overlays at once with one colour scale and a legend; (23)
   keyboard shortcuts (only WASD panning and Esc exist); (24) open questions: the cut-off line for fire resolving after the
   turn, and which looks stay (the "assigned elsewhere" cue is built).
@@ -599,6 +599,8 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- (cr-installfix) Add to home screen box whole on the screen (.dialog.install margin 0); one instruction line per browser; hidden in Firefox on a Mac or Linux. Check the browser tests in lab_start.js.
+- (cr-hexlogo) Hex logo and app icons (tools/make_brand_icons.py), manifest start at setup, same-tab play (openPlay, lab-page), Configure help text, "Lab" wording: Change Record CR-HEXLOGO.
 - (cr-toammo) 'Mech mortar ammo (the editor and configure window now find it; airburst; shaped charge as the default), MML rounds, Copperhead shells: Change Record CR-TOAMMO. Review: `ammo.rs` `parse_bin` (mortar code regex) / `bin_choices` (MML lists), `hex_munitions.rs` `airburst`, `hex_attack.rs` (the no-immobile test, airburst landing), the `is_homing_round` swaps in `hex_attack.rs` / `artillery.rs` / `fire_modes.rs`, `lab_editor.js` `ammoBase`. Check on the page: a mortar design built in the editor; an airburst volley at a hex with two units in it; a Sniper with a Copperhead bin.
 - (cr-ammoui) Ammo names on the play page (Crits tab, bin lists), Configure unit without the Bin column, unit sheet picker overlap, phone team list: Change Record CR-AMMOUI. Review: `mech_state.rs` `loaded_name`, `lab.css` the `.sheet-scroll .picker` reset.
 - (cr-heatcfm) Fire! asks first when the plan ends the turn in a heat roll, with the engine's own heat-roll numbers on each unit: Change Record CR-HEATCFM. Review: `heat.rs` `heat_risks` (each modifier against `check_shutdown` / `check_ammo_explosion` / `life_support_hits`), `play_questions.js` `tabHazards` / `fireHeatRisk`, `play_controls.js` `commitNow` (order with the booby trap question).

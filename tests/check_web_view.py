@@ -65,7 +65,11 @@ async function until(page, kind, answers) {
   const shut = await page.evaluate(() => ({ l: UI.ins.l, r: UI.ins.r, h: $("pnE").offsetHeight, g: $("pnF").offsetHeight }));
   ok(openIns.l > 100 && shut.l === 0 && shut.r === 0 && shut.h < openIns.h && shut.g < 600, 'a closed wing gives its column back: ' + JSON.stringify([openIns, shut]));
   // ---- the debug box and the labels
-  ok(await page.evaluate(() => !$("dbg").hidden && /window 1000x600/.test($("dbg").textContent)), 'the debug box is on by default and shows the window size');
+  // the Debug info is OFF by default (Daniel, 2026-12-15); switched on, it shows the window size
+  ok(await page.evaluate(() => !O.dbg && $("dbg").hidden), 'the debug box is off by default');
+  await page.evaluate(() => { O.dbg = true; chrome(); });
+  ok(await page.evaluate(() => !$("dbg").hidden && /window 1000x600/.test($("dbg").textContent)), 'switched on, the debug box shows the window size');
+  await page.evaluate(() => { O.dbg = false; chrome(); });
   await page.evaluate(() => { O.ids = true; chrome(); });
   const labs = await page.evaluate(() => [...$("ids").children].map((x) => x.textContent));
   ok(labs.length > 5 && !labs.some((t) => /menu/i.test(t)) && labs.includes('afloat'), 'the label overlay names the widgets, not the Menu: ' + labs.slice(0, 12).join(','));

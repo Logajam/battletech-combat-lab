@@ -396,7 +396,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   }
   async function replayBoot() {
     let meta = null; try { meta = JSON.parse(localStorage.getItem("bm_replay") || "null"); } catch (e) { meta = null; }
-    if (!meta || !meta.record || !meta.record.steps) { setPhase("no replay"); ask('<h3>No replay</h3><div class="msg">Open a battle from the Lab\'s Results page.</div>'); return; }
+    if (!meta || !meta.record || !meta.record.steps) { setPhase("no replay"); ask('<h3>No replay</h3><div class="msg">Open a battle from the Results tab.</div>'); return; }
     const rec = meta.record; st.meta = meta; st.replay = true; document.body.classList.add("tt-replay");
     S.setup = meta.setup || null; COLOURS = rec.colours || {};
     const last = rec.steps[rec.steps.length - 1].state, labels = Object.keys(rec.mechs);

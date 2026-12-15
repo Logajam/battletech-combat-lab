@@ -554,19 +554,22 @@ async function openUnitConfig(ti, ui) {
   const r = await api("unit_eval", { text });
   const bins = (r && r.bins) || [], start = (r && r.start) || [];
   u.ammo = u.ammo || {}; u.start = u.start || {};
-  const label = { standard: "Standard", narc: "Narc homing", inferno: "Inferno", homing: "Homing",
-    semiguided: "Semi-guided", ap: "Armor-piercing (x0.8 shots)", precision: "Precision (x0.6 shots)", caseless: "Caseless (x2 shots)", ax: "Acid (AX): 3 damage a missile against some armors", flak: "Flak (cluster of the rating, 5-point groups)", smoke: "Smoke IV (heavy smoke on the hex)", inferno_iv: "Inferno IV (fire and 10 heat)", thunder: "Thunder (lays a minefield)", heat_seeking: "Heat-seeking (better against hot targets)", ftl: "Follow-the-leader (+2 to hit, +1 cluster)", arad: "Anti-radiation (against ECM, probes, C3, Artemis)", tandem: "Tandem-charge (a critical check per warhead)", swarm: "Swarm (misses go on to the next unit)", swarm_i: "Swarm-I (misses go on; +2 against friends)", magnetic_pulse: "Magnetic pulse (no damage; +1 to the target's attacks)", incendiary: "Incendiary (a smaller flight; sets hexes alight)", mine_clearance: "Mine clearance (cuts the minefields in a hex)", airburst: "Airburst (fired at a hex: 1 damage a shell to everything in it)", copperhead: "Copperhead (homes on a TAG-designated target)", magnetic_pulse: "Magnetic pulse (no damage; +1 to hit against it, heat)", incendiary: "Incendiary (20% smaller flight; starts fires)", mine_clearance: "Mine clearance (cuts minefield density in a hex)", bola: "Bola pod (leg: fall roll; arm: +1 to hit)", er: "Extended-range (ER)", he: "High-explosive (HE)", imp: "IMP", iiw: "IIW", conventional: "Conventional mines" };
+  // munition NAMES only, no description of what each does (Daniel, 2026-12-15: "We're not actively trying to teach people to play")
+  const label = { standard: "Standard", narc: "Narc homing", inferno: "Inferno", homing: "Homing", semiguided: "Semi-guided", ap: "Armor-piercing",
+    precision: "Precision", caseless: "Caseless", ax: "Acid (AX)", flak: "Flak", smoke: "Smoke IV", inferno_iv: "Inferno IV", thunder: "Thunder",
+    heat_seeking: "Heat-seeking", ftl: "Follow-the-leader", arad: "Anti-radiation", tandem: "Tandem-charge", swarm: "Swarm", swarm_i: "Swarm-I",
+    magnetic_pulse: "Magnetic pulse", incendiary: "Incendiary", mine_clearance: "Mine clearance", airburst: "Airburst", copperhead: "Copperhead",
+    bola: "Bola pod", er: "Extended-range (ER)", he: "High-explosive (HE)", imp: "IMP", iiw: "IIW", conventional: "Conventional mines" };
   // a Narc / iNarc launcher's bin carries pods, not missiles: its "homing" is the Narc beacon pod (Core pp.193-194), not the Arrow IV
-  // homing round, so pod bins get pod names; the rounds that need a TAG say so in a tooltip (Daniel, 2026-12-12: "With TAG" was wrong on
-  // a Narc pod and redundant elsewhere)
+  // homing round, so pod bins get pod names (Daniel, 2026-12-12: "With TAG" was wrong on a Narc pod and redundant elsewhere; the TAG
+  // tooltips went with the other descriptions, 2026-12-15)
   const POD = { homing: "Homing pod", explosive: "Explosive pod", ecm: "ECM pod", haywire: "Haywire pod", nemesis: "Nemesis pod" };
-  const TIP = { homing: "Homes on a TAG-designated target", copperhead: "Needs a TAG designation, as an Arrow IV homing round does", semiguided: "Uses a TAG designation" };
   // a mortar bin's plain round is shaped charge, TO:AUE p.185 (armor-piercing: 2 damage a shell, in 2-point groups)
-  const nameOf = (b, c) => { const pod = b.choices.includes("explosive"); return { lab: (pod && POD[c]) || (c === "standard" && b.choices.includes("airburst") && "Shaped charge (armor-piercing)") || label[c] || c, tip: pod ? "" : TIP[c] || "" }; };
+  const nameOf = (b, c) => { const pod = b.choices.includes("explosive"); return { lab: (pod && POD[c]) || (c === "standard" && b.choices.includes("airburst") && "Shaped charge") || label[c] || c }; };
   body.innerHTML = `<div class="team-head">
       <label>Gunnery <input type="number" min="0" max="8" data-f="gunnery" value="${u.gunnery}"></label>
       <label>Piloting <input type="number" min="0" max="8" data-f="piloting" value="${u.piloting}"></label>
-      ${(r && r.console) ? `<label title="The command console's second MechWarrior (Core p.203); the two can swap seats in the End Phase">Console warrior: Gunnery <input type="number" min="0" max="8" data-f="gunnery2" value="${(u.crew2 || {}).gunnery ?? u.gunnery}"></label>
+      ${(r && r.console) ? `<label>Console warrior: Gunnery <input type="number" min="0" max="8" data-f="gunnery2" value="${(u.crew2 || {}).gunnery ?? u.gunnery}"></label>
       <label>Piloting <input type="number" min="0" max="8" data-f="piloting2" value="${(u.crew2 || {}).piloting ?? u.piloting}"></label>` : ""}
       <button class="btn" data-f="edit" title="Edit this unit's stats and equipment">Edit unit stats...</button></div>
     <h4>Ammunition</h4>
@@ -575,15 +578,13 @@ async function openUnitConfig(ti, ui) {
       // every bin, one-shot weapon and mine dispenser is a menu, even with one round to pick (Daniel, 2026-12-15); an ATM bin's name
       // drops its kind, which the menu now says
       const shown = pretty(b.choices.includes("er") ? b.name.replace(/(ATM-?\d+)\s+(ER|HE|IMP|IIW)\b/i, "$1") : b.name);
-      const pick = `<select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${(b.choices.length ? b.choices : [cur]).map((c) => { const n = nameOf(b, c); return `<option value="${c}"${c === cur ? " selected" : ""}${n.tip ? ` title="${esc(n.tip)}"` : ""}>${esc(shown)}: ${esc(n.lab)}</option>`; }).join("")}</select>`;
+      const pick = `<select data-bin="${esc(key)}" data-file="${esc(b.munition || "standard")}">${(b.choices.length ? b.choices : [cur]).map((c) => { const n = nameOf(b, c); return `<option value="${c}"${c === cur ? " selected" : ""}>${esc(shown)}: ${esc(n.lab)}</option>`; }).join("")}</select>`;
       // a one-shot weapon and a mine dispenser hold no ton of rounds to halve (Core p.37)
-      const half = b.whole ? "" : `<input type="checkbox" data-half="${esc(key)}"${u.ammo[key + ":half"] ? " checked" : ""} title="Carry half the rounds (Core p.37), rounded down">`;
+      const half = b.whole ? "" : `<input type="checkbox" data-half="${esc(key)}"${u.ammo[key + ":half"] ? " checked" : ""}>`;
       return `<tr><td>${esc(b.loc)} ${b.slot + 1}</td><td>${pick}</td><td>${b.shots ?? ""}</td><td>${half}</td></tr>`;
     }).join("")}</tbody></table>` : `<p class="note">This unit carries no ammunition.</p>`}
     <h4>Starting states</h4>
-    ${start.length ? `<table class="ammo"><tbody>${start.map((x) => `<tr><td>${esc(x.label)}</td><td><select data-start="${esc(x.key)}" data-def="${x.on}"><option value="1"${(u.start[x.key] ?? x.on) ? " selected" : ""}>${x.kind === "bombast" ? "Charged" : "On"}</option><option value="0"${(u.start[x.key] ?? x.on) ? "" : " selected"}>${x.kind === "bombast" ? "Uncharged" : "Off"}</option></select></td></tr>`).join("")}</tbody></table>
-    <p class="note">How each begins the game (Core p.180, p.185). Gear switched off here can be switched on later by the player, in the End Phase.</p>` : `<p class="note">This unit has no gear with a starting state.</p>`}
-    <p class="note">With Narc homing ammo for the force on (Options, Rules), a Narc team's standard LRM / SRM bins load Narc missiles; a bin chosen here keeps its choice.</p>`;
+    ${start.length ? `<table class="ammo"><tbody>${start.map((x) => `<tr><td>${esc(x.label)}</td><td><select data-start="${esc(x.key)}" data-def="${x.on}"><option value="1"${(u.start[x.key] ?? x.on) ? " selected" : ""}>${x.kind === "bombast" ? "Charged" : "On"}</option><option value="0"${(u.start[x.key] ?? x.on) ? "" : " selected"}>${x.kind === "bombast" ? "Uncharged" : "Off"}</option></select></td></tr>`).join("")}</tbody></table>` : `<p class="note">This unit has no gear with a starting state.</p>`}`;
   const num = (f) => body.querySelector(`[data-f="${f}"]`);
   num("gunnery").addEventListener("change", (e) => { u.gunnery = Math.max(0, Math.min(8, +e.target.value)); save(); drawTeams(); });
   num("piloting").addEventListener("change", (e) => { u.piloting = Math.max(0, Math.min(8, +e.target.value)); save(); drawTeams(); });

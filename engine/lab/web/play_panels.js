@@ -197,7 +197,7 @@ function chromeDraw() {
 }
 // THE DEBUG INFO (Daniel, 2026-12-06: "The information is for you so when I send a screen shot you have more details"): window and map-area size in
 // pixels, the orientation, the panel insets, the phase and question, and in 3D the camera (where it looks, its angles and distance, where it stands)
-// with the on-screen scale at the active unit (what sizes dashes and lines). Menu: "Debug info", on by default.
+// with the on-screen scale at the active unit (what sizes dashes and lines). Menu: "Debug info", off by default (Daniel, 2026-12-15: a friend could not find how to hide it).
 // frames per second, counted by a requestAnimationFrame loop that runs only while the Debug info is on (the screenshot shows the last second's count)
 let dbgFrames = 0, dbgFps = null, dbgT0 = 0;
 function dbgTick(t) {
@@ -406,11 +406,16 @@ function plainName(n) {
   return String(n || "").replace(/\s*\((?:R|Rear|OS|I-OS)\)\s*/gi, "").replace(/^(IS|CL)(?=[A-Z0-9])/, "").replace(/([a-z])([A-Z0-9])/g, "$1 $2").replace(/([A-Z]{2,})([A-Z][a-z])/g, "$1 $2").replace(/^(IS|CL|Clan|Inner Sphere)\s+/i, "").trim();
 }
 function weaponLabel(n) {   // the box's text: the short form on a phone, the fuller name when the box has grown
-  const ws = wsScale(); if (ws < 1.25) return shortName(n);
+  const ws = wsScale(), room = ws < 1.25 ? 8 : Math.max(8, Math.round(7 + 4 * (ws - 1.25) / 0.45));
+  // THE SHEET'S FORMS FIRST (Daniel, 2026-12-15, the abbreviation pass): the longest form of the weapon name width sheet that fits the box's room
+  // (8 characters on a phone, up to 11 on a big screen); a name the sheet has not got keeps the page's own short form below
+  const wn = wnFit(n, room); if (wn) return wn;
+  if (ws < 1.25) return shortName(n);
   const full = plainName(n).replace(/\b[A-Za-z-]+\b/g, (w) => LONGER[w.toLowerCase()] || w).trim();
   return full.slice(0, Math.round(7 + 4 * (ws - 1.25) / 0.45));
 }
 function shortName(n) {
+  const wn = wnFit(n, 8); if (wn) return wn;   // the weapon name width sheet's form for 8 characters, when the sheet has the name (2026-12-15)
   // spellings of one weapon are one name first ("Light Auto Cannon/5" = "LAC/5", "Machine Gun" = "MG", "i Narc" = "Improved Narc", "Mek" = "Mech")
   const s = plainName(n).replace(/\bAuto ?Cannon\b/gi, "AC").replace(/\bMachine Gun\b/gi, "MG").replace(/\bMek\b/g, "Mech").replace(/^i ?Narc\b/i, "Improved Narc"), k = s.toLowerCase();
   if (SHORT[k]) return SHORT[k];
@@ -435,7 +440,26 @@ function weaponState(w) {
 // what a hit does to a hex (hex_attack.rs): shown on a weapon's box when the target is a hex
 const HEX_EFFECT = { "nemesis pod": "Nemesis pod", none: "nothing", fire: "fire", minefield: "minefield", "area effect": "area effect", smoke: "smoke", inferno: "inferno", homing: "homing round" };
 // the round the weapon will draw from, when it is not standard (a small tag on its box in the fire phase)
-const binTag = (w) => { const sel = (w.bins || []).find((b) => b.selected) || (w.bins || [])[0]; return sel && sel.munition && sel.munition !== "standard" ? munName(sel.munition) : ""; };
+// THE SHEET'S AMMO TAGS (Daniel, 2026-12-15, the abbreviation pass): the "Grid tag" column of the weapon name width sheet's Ammo types tab. The tag shows
+// only when the round is not the standard one, except for the families the sheet tags always (ATM, iATM, Arrow IV, artillery, mortars); the sheet gives
+// some families their own tag for one round (an MML's Thunder is Thndr, a Clan launcher's mine clearance is MineC, a Narc's homing pod is Home)
+const AMMO_TAG = { standard: "Std", narc: "Narc", semiguided: "SG", heat_seeking: "Heat", arad: "ARAD", ftl: "FTL", magnetic_pulse: "MagP", incendiary: "Incen", mine_clearance: "Clear",
+  swarm: "Swarm", swarm_i: "Swrm-I", thunder: "T-Std", inferno: "Inf", inferno_iv: "Inf", ax: "Acid", tandem: "Tndm", er: "ER", he: "HE", iiw: "Inf", imp: "IMP", ap: "AP",
+  precision: "Prec", flak: "Flak", homing: "Homing", smoke: "Smoke", copperhead: "Homing", airburst: "AB", explosive: "Exp", bola: "Bola", ecm: "ECM", haywire: "Hywr",
+  nemesis: "Nems", caseless: "", artemis4: "ArtIV", artemis5: "ArtV" };
+function ammoTag(w, m) {
+  const n = String(w.name || ""), clan = /^(CL|Clan)/i.test(n), mml = /MML/i.test(n), arrow = /arrow/i.test(n), arty = /sniper|thumper|long ?tom/i.test(n);
+  const always = /\bi?ATM/.test(n) || arrow || arty || /mortar/i.test(n);
+  if (m === "standard" && !always) return "";
+  if (m === "standard" && arty) return "HE";
+  if (m === "mine_clearance" && (clan || mml)) return "MineC";
+  if (m === "swarm_i" && mml) return "SwrmI";
+  if (m === "thunder" && (mml || arrow)) return "Thndr";
+  if (m === "homing" && /narc/i.test(n)) return "Home";
+  if (m === "explosive" && clan && /narc/i.test(n) && !/improved|^(CL|Clan)\s*i/i.test(n)) return "Expl";
+  return m in AMMO_TAG ? AMMO_TAG[m] : munName(m);
+}
+const binTag = (w) => { const sel = (w.bins || []).find((b) => b.selected) || (w.bins || [])[0]; return sel && sel.munition ? ammoTag(w, sel.munition) : ""; };
 function attackBoxes() {
   const k = phaseKey();
   // THE TAG STEP IS A TAG-ONLY WEAPONS PHASE (Daniel, 2026-12-06): the same grid as the Weapon Attack Phase; the TAG is the one live box (its number is the
@@ -618,6 +642,9 @@ function tabArmor(u) {
 const TAB_SHORT = [[/^(?:Fusion |XL |Light |Compact )?Engine$/i, "Engine"], [/^Upper Arm Actuator$/, "Upper arm"], [/^Lower Arm Actuator$/, "Lower arm"], [/^Hand Actuator$/, "Hand"],
   [/^Upper Leg Actuator$/, "Upper leg"], [/^Lower Leg Actuator$/, "Lower leg"], [/^Foot Actuator$/, "Foot"], [/^Shoulder$/, "Shoulder"], [/^Hip$/, "Hip"], [/^Life Support$/, "Life support"],
   [/^Endo Steel$/, "Endo steel"], [/^Ferro-Fibrous$/, "Ferro-fibrous"], [/^ISArtemisIV$/, "Artemis IV"], [/^Jump Jet$/, "Jump jet"], [/^Heat Sink$/, "Heat sink"], [/^Double Heat Sink$|^ISDoubleHeatSink$/, "Double heat sink"]];
+// the record sheet's name of an item, fitted to its box: a <span data-wn> that weapon_names.js steps down through the sheet's forms until it fits
+// (the crits and the weapon lists cut long names off with "..."; Daniel, 2026-12-15, the abbreviation pass)
+const tabNameFit = (n) => (wnRow(n) ? `<span data-wn="${esc(n)}">${esc(tabName(n))}</span>` : esc(tabName(n)));
 function tabName(n) {
   const t = String(n || "").trim(), am = /^(?:IS|CL|Clan)?\s*Ammo\s+(.+?)\s*$/i.exec(t);
   if (am) return am[1].replace(/\s*Artemis[- ]?(?:IV\s*)?[Cc]apable/, " Artemis").replace(/\s+/g, " ");
@@ -640,8 +667,8 @@ function tabCrits(u) {
     const hit = (i) => !!(alive[loc] && alive[loc][i] === false), dead = (u.locs && u.locs[loc] && u.locs[loc][3]);
     // a weapon's run of slots: one hit anywhere in it destroys the item (systems keep their own counts: engine 3, gyro 2...)
     const runHit = (i) => { const n = list[i]; if (TAB_SYS.test(tabName(n)) || TAB_NOCRIT.test(n)) return false; let a = i, b = i; while (a > 0 && list[a - 1] === n) a--; while (b < list.length - 1 && list[b + 1] === n) b++; for (let k = a; k <= b; k++) if (hit(k)) return true; return false; };
-    const li = list.map((n, i) => TAB_EMPTY(n) ? "" : TAB_NOCRIT.test(n) ? `<li class="n">${esc(tabName(n))}</li>`
-      : `<li class="${hit(i) || dead ? "x" : runHit(i) ? "d" : ""}">${esc(tabName(n))}${/Ammo/i.test(n) ? " ammo" : ""}</li>`).join("");
+    const li = list.map((n, i) => TAB_EMPTY(n) ? "" : TAB_NOCRIT.test(n) ? `<li class="n">${tabNameFit(n)}</li>`
+      : `<li class="${hit(i) || dead ? "x" : runHit(i) ? "d" : ""}">${tabNameFit(n)}${/Ammo/i.test(n) ? " ammo" : ""}</li>`).join("");
     return `<div class="a-${TAB_AREA[loc]}"><b>${TAB_LOCNAME(loc)}${dead ? ' <span class="err">destroyed</span>' : ""}</b><ul>${li}</ul></div>`; };
   return `<div class="p38crit">${Object.keys(TAB_AREA).map(col).join("")}</div>
     <div class="msg hlp">Red, struck through: hit. Red: part of an item a hit destroyed.</div>`;
@@ -651,7 +678,7 @@ function tabHits(u) {
   const names = S.critNames[u.id] || {}, alive = u.crit_alive || {}, out = [];
   for (const loc of Object.keys(TAB_AREA)) {
     if (u.locs && u.locs[loc] && u.locs[loc][3]) { out.push(`<li class="x">${TAB_LOCNAME(loc)} destroyed</li>`); continue; }
-    (names[loc] || []).forEach((n, i) => { if (alive[loc] && alive[loc][i] === false && !TAB_EMPTY(n)) out.push(`<li>${LOCAB[loc]} &middot; ${esc(tabName(n))}${/Ammo/i.test(n) ? " ammo" : ""}</li>`); });
+    (names[loc] || []).forEach((n, i) => { if (alive[loc] && alive[loc][i] === false && !TAB_EMPTY(n)) out.push(`<li>${LOCAB[loc]} &middot; ${tabNameFit(n)}${/Ammo/i.test(n) ? " ammo" : ""}</li>`); });
   }
   return out.length ? `<ul class="p38hits">${out.join("")}</ul>` : '<div class="msg">No critical hits yet.</div>';
 }
@@ -755,7 +782,7 @@ function tabPage(tab, uid, hex, inInsp) {
 function tabWlist(u) {
   const list = S.wlist[u.id] || []; if (!list.length) return '<div class="msg">No weapons listed.</div>';
   return `<div class="p38w ro"><div class="hd"><span>Weapon</span><span>Loc</span><span>Dmg</span><span>Heat</span><span>Min/S/M/L</span></div>${list.map((w) => `<div class="w${tabWDead(u, w) ? " gone" : tabNoAmmo(w) ? " dry" : ""}">
-    <div class="l1"><b>${esc(tabName(w.name))}${w.rear ? " (rear)" : ""}</b><span>${esc([].concat(w.loc || []).map((l) => LOCAB[l] || l).join("/"))}</span><span>${dmgText(w)}</span><span>${w.heat ?? "-"}</span><span>${rangeText(w.ranges)}</span></div>
+    <div class="l1"><b>${tabNameFit(w.name)}${w.rear ? " (rear)" : ""}</b><span>${esc([].concat(w.loc || []).map((l) => LOCAB[l] || l).join("/"))}</span><span>${dmgText(w)}</span><span>${w.heat ?? "-"}</span><span>${rangeText(w.ranges)}</span></div>
     ${w.ammo && w.ammo.length || w.note ? `<div class="l2">${w.ammo && w.ammo.length ? tabAmmo(w) : ""}${w.note ? " " + esc(w.note) : ""}</div>` : ""}</div>`).join("")}</div>`;
 }
 const TAB_MUN = { artemis4: "Artemis IV", artemis5: "Artemis V", standard: "Standard" };
@@ -801,7 +828,7 @@ function tabWeapons(u) {
     const modeHtml = !modes.length ? "" : stack ? modes.map((m) => `<div class="l3">${m}</div>`).join("") : `<div class="l3">${modes.join(" ")}</div>`;
     const gone = tabWDead(u, w), dry = !gone && (w.bins && w.bins.length ? w.bins.every((b) => !b.shots) : tabNoAmmo(w));
     const flag = w.jammed ? ' <b class="err">jammed</b>' : gone ? ' <span class="err">destroyed</span>' : dry ? ' <span class="msg">no ammo</span>' : "";
-    return `<div class="w${w.id === f ? " foc" : ""}${live ? "" : " stale"}${gone ? " gone" : dry ? " dry" : ""}"><div class="l1"><b>${esc(tabName(w.name))}${w.rear ? " (rear)" : ""}${flag}</b><span>${esc(locOf(w))}</span></div>
+    return `<div class="w${w.id === f ? " foc" : ""}${live ? "" : " stale"}${gone ? " gone" : dry ? " dry" : ""}"><div class="l1"><b>${tabNameFit(w.name)}${w.rear ? " (rear)" : ""}${flag}</b><span>${esc(locOf(w))}</span></div>
       ${gone ? "" : (ctl.length ? `<div class="l3">${ctl.join("")}</div>` : "") + modeHtml + yld}</div>`;
   }).join("");
   // THE TARGETING COMPUTER ROW (Daniel, 2026-12-12): "Turning the Targeting computer on, just toggles all weapons that can aim to their aim mode ... Aim mode
@@ -953,14 +980,21 @@ function tabAct(t) {
   return false;
 }
 
+// THE MENU IN SECTIONS THAT OPEN AND CLOSE (Daniel, 2026-12-15: "Menu probably needs drop down sections that open when you click on the catagory title. (The ones
+// with arrows that point at the title, and then point down when the catagory is expanded."; "Figure out defaults later"): a tap on a section's title opens
+// or closes it; every section starts closed, and the ones opened stay open until the page is closed. Report a problem stays outside them, one tap away
+const MENU_OPEN = new Set();
 function drawMenu() {
   const m = $("menu"); m.hidden = !UI.menu; if (!UI.menu) return;
   const it = (label, act, extra, on) => `<div class="item ${on ? "on" : ""}" data-act="${act}" ${extra || ""}>${label}</div>`;
-  m.innerHTML = `<div class="f">Weapons in the fire phase</div>${it("Around the target", "wl", 'data-v="ring"', UI.wl === "ring")}${it("List", "wl", 'data-v="list"', UI.wl === "list")}
-    <div class="f">Look</div>${Object.entries(LOOKS).map(([k, n]) => it(n, "look", `data-v="${k}"`, O.look === k)).join("")}
-    <div class="f">View</div>${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range rings for the weapon", "rings", "", O.rings)}${it("Line-of-sight shade", "los", "", O.los)}${it("Help notes", "help", "", O.help)}${it("Debug info", "dbg", "", O.dbg)}${it("Label the widgets", "ids", "", O.ids)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}${it("Field effects (ECM, probes, network waves)", "fx", "", O.fx)}${it("Effect brightness: " + O.fxb + "%", "fxb", "", false)}
-    ${ONL ? `<div class="f">Online</div>${it(ONL.peer.state === "open" ? "Connected to " + esc(ONL.peerName || "the other player") : ONL.peer.autoActive ? "Connection lost: reconnecting by itself" : "Connection lost", "online-info")}${it(ONL.peer.state === "open" ? "Reconnect (if the game is stuck)" : "Reconnect", "online-reconnect")}${it("Download the online log", "online-log")}${it("Leave the online game", "online-leave")}` : ""}
-    <div class="f">Game</div>${it("Report", "report")}${it("Report a problem&hellip;", "bug-report")}${it("Reset controls (also: tap with two fingers)", "reset-controls")}${it("Save game to a file", "save-file")}${SAVE.parent ? it("Back to the earlier timeline", "back-parent") : ""}${SAVE.child ? it("On to the later timeline", "fwd-child") : ""}${it("Game options (also: long press Menu)", "options")}${it("Back to the Lab", "lab")}`;
+  const sec = (title, items) => { const open = MENU_OPEN.has(title);
+    return `<div class="f sec${open ? " open" : ""}" data-act="menu-sec" data-v="${esc(title)}" role="button" aria-expanded="${open}"><span class="ar" aria-hidden="true">${open ? "&#9662;" : "&#9656;"}</span>${esc(title)}</div>${open ? items : ""}`; };
+  m.innerHTML = `${sec("Weapons in the fire phase", it("Around the target", "wl", 'data-v="ring"', UI.wl === "ring") + it("List", "wl", 'data-v="list"', UI.wl === "list"))}
+    ${sec("Look", Object.entries(LOOKS).map(([k, n]) => it(n, "look", `data-v="${k}"`, O.look === k)).join(""))}
+    ${sec("View", `${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range rings for the weapon", "rings", "", O.rings)}${it("Line-of-sight shade", "los", "", O.los)}${it("Help notes", "help", "", O.help)}${it("Debug info", "dbg", "", O.dbg)}${it("Label the widgets", "ids", "", O.ids)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}${it("Field effects (ECM, probes, network waves)", "fx", "", O.fx)}${it("Effect brightness: " + O.fxb + "%", "fxb", "", false)}`)}
+    ${ONL ? sec("Online", `${it(ONL.peer.state === "open" ? "Connected to " + esc(ONL.peerName || "the other player") : ONL.peer.autoActive ? "Connection lost: reconnecting by itself" : "Connection lost", "online-info")}${it(ONL.peer.state === "open" ? "Reconnect (if the game is stuck)" : "Reconnect", "online-reconnect")}${it("Download the online log", "online-log")}${it("Leave the online game", "online-leave")}`) : ""}
+    ${sec("Game", `${it("Report", "report")}${it("Reset controls (also: tap with two fingers)", "reset-controls")}${it("Save game to a file", "save-file")}${SAVE.parent ? it("Back to the earlier timeline", "back-parent") : ""}${SAVE.child ? it("On to the later timeline", "fwd-child") : ""}${it("Game options (also: long press Menu)", "options")}${it("Return to setup", "lab")}`)}
+    ${it("Report a problem&hellip;", "bug-report")}`;   // outside the sections, so it is one tap from the Menu (keeper K10)
 }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), msg.length > 60 ? 4200 : 2600); }
 
@@ -1016,7 +1050,7 @@ function pageHtml(tab, ctx) {
       <h4>Look</h4><div class="acts">${Object.entries(LOOKS).map(([k2, n]) => b("look", k2, n, O.look === k2)).join("")}</div>
       <h4>View</h4><div class="acts">${b("view3d", null, "Tabletop view (3D)", MV.mode === "3d")}${b("cvd", null, "Colour-blind mode", O.cvd)}${b("rings", null, "Range rings", O.rings)}${b("los", null, "Line-of-sight shade", O.los)}${b("dbg", null, "Debug info", O.dbg)}${b("ids", null, "Label the widgets", O.ids)}${b("labels", null, "Hex numbers", O.labels)}${b("atk", null, "Attack lines", O.atk)}${b("fx", null, "Field effects (ECM, probes, network waves)", O.fx)}${b("fxb", null, "Effect brightness: " + O.fxb + "%", false)}${b("dice", null, "Dice details in the report", O.dice)}</div>
       <h4>Tabletop looks</h4><div class="acts">${["relief", "glass", "trees", "skin"].map((k2) => `<button data-act="t3" data-k="${k2}">${{ relief: "Height of a level", glass: "Glass of raised tiles", trees: "Trees", skin: "Table" }[k2]}: ${t3name(k2)}</button>`).join("")}${b("t3", null, "Bevel toward lower hexes", t3get().bevel).replace('data-act="t3"', 'data-act="t3" data-k="bevel"')}</div>
-      <h4>Game</h4><div class="acts">${b("report", null, "Report", false)}${b("lab", null, "Back to the Lab", false)}</div>`;
+      <h4>Game</h4><div class="acts">${b("report", null, "Report", false)}${b("lab", null, "Return to setup", false)}</div>`;
   }
   return "";
 }

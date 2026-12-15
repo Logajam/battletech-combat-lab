@@ -44,6 +44,7 @@ Every check runs in its own process, so how they are scheduled changes no result
 under its line. The benchmark runs last and alone, because its time only means something on a quiet machine.
 """
 
+import importlib.util
 import glob
 import os
 import shutil
@@ -228,6 +229,9 @@ def main(argv):
     if "pages" in want:
         # crossed wires (2026-12-06): a top-level name declared twice on a page, or INTEGRATION__WIRING.md out of date; takes a second
         light.append(("wiring     tools/web_wiring.py --check", run_test_file, (os.path.join(REPO_ROOT, "tools", "web_wiring.py"), ["--check"])))
+        # the weapon name width sheet's short names (weapon_names.js, 2026-12-15) match the sheet; needs openpyxl, so skipped where it is not installed
+        if importlib.util.find_spec("openpyxl"):
+            light.append(("wn names   make_web_names.py --check", run_test_file, (os.path.join(REPO_ROOT, "tools", "weapon_name_widths", "make_web_names.py"), ["--check"])))
         # the online relay's reconnect rooms (P31): a joined room lives on, the host's token buys a new offer, a stale reply is refused
         if shutil.which("node"):
             light.append(("relay      check_relay_reconnect.mjs", run_command, (["node", os.path.join(REPO_ROOT, "tests", "check_relay_reconnect.mjs")], REPO_ROOT)))

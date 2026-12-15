@@ -88,6 +88,8 @@ def main(argv):
         css = f.read()
     with open(os.path.join(WEB, "bug_report.js"), encoding="utf-8") as f:
         js = f.read() + "\n"      # Report a problem (the issue's details), first: it keeps the page's errors from the start
+    with open(os.path.join(WEB, "weapon_names.js"), encoding="utf-8") as f:
+        js += f.read() + "\n"      # the weapon name width sheet's short names (the unit sheet's crit slots use them)
     with open(os.path.join(WEB, "boardart.js"), encoding="utf-8") as f:
         js += f.read() + "\n"      # the shared map painting, ahead of lab.js
     for part in ("lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js"):   # lab.js and its parts, in the page's order

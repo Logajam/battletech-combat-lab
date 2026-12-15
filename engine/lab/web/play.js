@@ -20,7 +20,7 @@ const LOCAB = { "Head": "H", "Center Torso": "CT", "Left Torso": "LT", "Right To
 const LOOKS = { slhisd: "SL-HIS Dark", slhis: "SL-HIS Light", w95: "Windows 95", modern: "Modern" };
 const pref = (k, d) => { try { const v = localStorage.getItem("bm_" + k); return v == null ? d : v; } catch (e) { return d; } };
 const setPref = (k, v) => { try { localStorage.setItem("bm_" + k, v); } catch (e) { /* storage off */ } };
-const O = { look: pref("look", "slhisd"), cvd: pref("cvd", "0") === "1", rings: pref("rings", "1") === "1", los: pref("los", "1") === "1", dbg: pref("dbg", "1") === "1", ids: pref("ids", "0") === "1", labels: pref("labels", "1") === "1", dice: pref("dice", "1") === "1", atk: pref("atk", "1") === "1", fx: pref("fx", "1") === "1", fxb: pref("fxb", "100"), help: pref("help", "0") === "1" };   // help: the help notes on the panels (P39), off by default
+const O = { look: pref("look", "slhisd"), cvd: pref("cvd", "0") === "1", rings: pref("rings", "1") === "1", los: pref("los", "1") === "1", dbg: pref("dbg", "0") === "1", ids: pref("ids", "0") === "1", labels: pref("labels", "1") === "1", dice: pref("dice", "1") === "1", atk: pref("atk", "1") === "1", fx: pref("fx", "1") === "1", fxb: pref("fxb", "100"), help: pref("help", "0") === "1" };   // help: the help notes on the panels (P39), off by default
 // movement colours follow MegaMek's (walk cyan, run yellow, jump red, MASC orange: verified 2026-12-02 against MegaMek GUIPreferences); the colour-blind set
 // (Okabe-Ito) also gives each mode its own line pattern
 // hexes that need MASC / a supercharger: MegaMek's own MASC colour (GUIPreferences BOARD_MOVE_MASC_COLOR, rgb 248,140,0); colour-blind palette: orange of the Okabe-Ito set
@@ -73,7 +73,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 // and the game resumed from there, so the same question is asked again and you can answer it differently. The game you leave is kept as the branch's
 // "parent": Menu > "Back to the earlier timeline" returns to it (where it stood when you left).
 function timeTravelCard() {
-  if (!SAVE.setup) { toast("Time travel needs a game started from this browser's Lab."); return; }
+  if (!SAVE.setup) { toast("Time travel needs a game started from this browser's setup page."); return; }
   const rows = SAVE.marks.filter((m) => m.at < SAVE.events.length).slice().reverse().map((m) => `<div class="row"><span class="msg">${esc(m.label)}</span> <button class="sm" data-act="branch" data-at="${m.at}">Go back here</button></div>`).join("");
   showCard(`<b>Time travel</b><div class="msg">Pick a question to answer again. The game from there on is a new timeline with new dice; this one is kept (Menu: Back to the earlier timeline).${SAVE.parent ? " This game is already a branch." : ""}</div><div style="max-height:46vh;overflow:auto">${rows || '<div class="msg">No questions recorded yet.</div>'}</div>`);
 }
@@ -114,7 +114,7 @@ function saveToFile() {
 // by this page (game mode, turn and phase, the dice seed, answers recorded). The game file is the battle record: too big for the issue's
 // address, so the card offers it as a download to drag into the issue. Team names are left out (an online team is named after its player).
 function problemCard() {
-  const rows = [["Page", "play page" + (FRAMED ? " (in the Lab's frame)" : "")],
+  const rows = [["Page", "play page" + (FRAMED ? " (in the setup page's frame)" : "")],
     ["Game mode", ONL ? `online, ${ONL.role || "?"}, link ${ONL.peer ? ONL.peer.state : "?"}` : "local"],
     ["Turn and phase", S.over ? "battle over" : String(S.phaseText || "starting").replace(/<[^>]*>/g, "")],
     ["Dice seed", SAVE.seed != null ? String(SAVE.seed) : "none yet"],

@@ -395,7 +395,8 @@ function drawSheet() {
         cls += raw === act ? " fixed" : " empty";
       } else {
         if (raw === EMPTY) { cls += " empty"; freeN++; } else if (isFixed(raw)) { cls += " fixed"; title = "A built-in part of the 'Mech: it cannot be taken out"; }
-        inner = raw === EMPTY ? "(empty)" : esc(pretty(raw));
+        // a weapon's name fits its slot with the weapon name width sheet's forms (weapon_names.js; Daniel, 2026-12-15, the abbreviation pass)
+        inner = raw === EMPTY ? "(empty)" : wnRow(raw) ? `<span data-wn="${esc(raw)}">${esc(pretty(raw))}</span>` : esc(pretty(raw));
       }
       return `<div class="${cls}" data-loc="${esc(loc.name)}" data-k="${k}" title="${esc(title)}">${inner}</div>`;
     }).join("");

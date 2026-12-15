@@ -1,27 +1,41 @@
 {
+ "id": "./",
  "name": "BattleROM",
  "short_name": "BattleROM",
- "start_url": "play.html",
+ "description": "BattleTech battles in the browser.",
+ "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
  "display_override": [
   "fullscreen",
   "standalone"
  ],
- "background_color": "#12161b",
+ "background_color": "#000000",
  "theme_color": "#12161b",
  "icons": [
   {
    "src": "icon-192.png",
    "sizes": "192x192",
    "type": "image/png",
-   "purpose": "any maskable"
+   "purpose": "any"
   },
   {
    "src": "icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
-   "purpose": "any maskable"
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
   }
  ]
 }

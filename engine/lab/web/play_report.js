@@ -11,7 +11,7 @@ function finish(end) {
   S.end = end; dropSave();
   redraw();
   if (typeof TT !== "undefined") setTimeout(() => TT.candidateOver(), 0);
-  ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns. ${end.decisions} decisions recorded.</div><div class="row"><button class="go" data-act="get-results">Get Results</button>${end.replay_html ? '<button class="go" data-act="watch-replay">Watch replay</button>' : ""}<button data-act="rec">Go back in time</button><button data-act="report">Show the report</button><button data-act="lab">Back to the Lab</button></div>`);
+  ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns. ${end.decisions} decisions recorded.</div><div class="row"><button class="go" data-act="get-results">Get Results</button>${end.replay_html ? '<button class="go" data-act="watch-replay">Watch replay</button>' : ""}<button data-act="rec">Go back in time</button><button data-act="report">Show the report</button><button data-act="lab">Return to setup</button></div>`);
 }
 // WATCH REPLAY (Daniel, 2026-11-27, P15 step 1): the game just played, in the Lab's replay viewer. The engine recorded it as it was
 // played (play_session.rs, "replay_html"), YOUR moves included; the viewer page is shown over the game in a frame, with a way back.
@@ -27,7 +27,7 @@ function watchReplay() {
 function getResults() {
   const end = S.end; if (!end || !end.line) return;
   let setup = S.setup || null; if (!setup) try { setup = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); } catch (e) { setup = null; }
-  if (!setup) { showCard('<b>Get Results</b><div class="msg">This game was not started from this browser\'s Lab, so its setup is not here to open the results with.</div>'); return; }
+  if (!setup) { showCard('<b>Get Results</b><div class="msg">This game was not started from this browser\'s setup page, so its setup is not here to open the results with.</div>'); return; }
   // a run's setup names bots only: the person's team is filed under the default bot (the statistics come from the battle line; a replay
   // opened from the Results tab would be the bots' battle, not this game: recording the person's game is the saved-game work, P2 / P11)
   const teams = (setup.teams || []).map((t) => (t.bot === "human" ? { ...t, bot: "gladiator" } : t));
@@ -82,16 +82,19 @@ function releaseLog(kind) {
 }
 const esc2 = (s) => esc(s).replace(/AMM/g, "attacker movement").replace(/TMM/g, "target movement").replace(/LOS/g, "line of sight");
 const RAN = { Run: "ran", Walk: "walked", Jump: "jumped", "Stand Still": "stood still" };
+// a weapon as the report names it: the weapon name width sheet's full name ("ISERLargeLaser" -> "ER Large Laser"; Daniel, 2026-12-15, the abbreviation pass);
+// a name the sheet has not got, or a line that is not a bare weapon name, stays as the engine wrote it
+const repWeapon = (n) => { const t = String(n).trim(), r = /\s*\((?:R|Rear)\)$/i.exec(t), f = wnFit(t, 35); return f ? f + (r ? " (rear)" : "") : t; };
 function fmtLine(l) {
   let m;
   if ((m = /\[Movement\] (.+?): (\S+) (\S+) -> (\S+) (\S+), (Run|Walk|Jump|Stand Still) \((\d+) MP, (\d+) hex(?:es)?, (\d+) heat; budget walk (\d+) \/ run (\d+) \/ jump (\d+)\)/.exec(l)))
     return `<div class="rm"><b>${esc(m[1])}</b> ${RAN[m[6]]}${m[6] === "Stand Still" ? "" : ` to ${m[4]} (facing ${m[5]})`} &middot; ${m[7]} movement points (of ${m[6] === "Run" ? m[11] : m[6] === "Jump" ? m[12] : m[10]}), ${m[8]} hex${m[8] === "1" ? "" : "es"} moved &middot; movement heat ${m[9]}</div>`;
   if ((m = /\[Movement\] (.+)/.exec(l))) return `<div class="rm">${esc(m[1])}</div>`;
   if ((m = /\[Ranged\] (.+?) -> (.+?): range (\d+), base TN (\d+) \((.*?)\); (firing nothing|firing (\[.*?\]))/.exec(l)))
-    return `<div class="rh"><b>${esc(m[1])} &rarr; ${esc(m[2])}</b> &middot; range ${m[3]} &middot; base to-hit ${m[4]} <small>(${esc2(m[5])})</small><br>${m[7] ? "firing " + esc(m[7].replace(/[\[\]']/g, "")) : "fires nothing"}</div>`;
+    return `<div class="rh"><b>${esc(m[1])} &rarr; ${esc(m[2])}</b> &middot; range ${m[3]} &middot; base to-hit ${m[4]} <small>(${esc2(m[5])})</small><br>${m[7] ? "firing " + esc(m[7].replace(/[\[\]']/g, "").split(",").map(repWeapon).join(", ")) : "fires nothing"}</div>`;
   if ((m = /^\s{4}(.+?): needs (\d+)(.*?), rolled (\d+) -> (.+)$/.exec(l))) {
     const hit = /\bhit\b/i.test(m[5]) && !/miss/i.test(m[5]);
-    return `<div class="rs ${hit ? "hit" : "miss"}"><b>${esc(m[1])}</b> needs ${m[2]}${esc(m[3])}, rolled ${m[4]}: ${hit ? "HIT" : "miss"} <small>${hit ? esc(m[5].replace(/^hit\W*/i, "")) : ""}</small></div>`;
+    return `<div class="rs ${hit ? "hit" : "miss"}"><b>${esc(repWeapon(m[1]))}</b> needs ${m[2]}${esc(m[3])}, rolled ${m[4]}: ${hit ? "HIT" : "miss"} <small>${hit ? esc(m[5].replace(/^hit\W*/i, "")) : ""}</small></div>`;
   }
   if ((m = /\[TAG\] (.+?)'s (.+?) -> (.+?): needs (\d+) \((.*?)\), rolled (\d+) -> (.+)$/.exec(l))) {
     const hit = /DESIGNATED/.test(m[7]);
@@ -243,8 +246,8 @@ async function boot() {
     if (resume) {
       // RESUME BATTLE: the saved game (this browser's, or a file the Lab opened), played back to where it stopped
       let f = null; try { f = JSON.parse(localStorage.getItem(resume === "try" ? "bm_try" : SAVE_KEY) || "null"); } catch (e) { f = null; }
-      if (f && f.online) { setPhase("online game"); ask('<h3>An online game</h3><div class="msg">This game was played against another person. It can only be taken up again from the lobby: open the Lab\'s Units tab on the device that holds the connection and press Return to game.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
-      if (!f || !(f.battlerom_game || f.combatlab_game) || !f.orders) { setPhase("no saved game"); ask('<h3>No saved game</h3><div class="msg">This browser holds no game to resume.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
+      if (f && f.online) { setPhase("online game"); ask('<h3>An online game</h3><div class="msg">This game was played against another person. It can only be taken up again from the lobby: open the Units tab on the device that holds the connection and press Return to game.</div><div class="row"><button data-act="lab">Return to setup</button></div>'); return; }
+      if (!f || !(f.battlerom_game || f.combatlab_game) || !f.orders) { setPhase("no saved game"); ask('<h3>No saved game</h3><div class="msg">This browser holds no game to resume.</div><div class="row"><button data-act="lab">Return to setup</button></div>'); return; }
       setup = f.setup; seed = f.seed; orders = f.orders; S.setup = setup; savedFile = f; sim = f.sim || 1;   // the seed stays text: a battle's seed passes JavaScript's exact-integer limit
       setPhase("Resuming the battle...");
     } else {
@@ -263,14 +266,14 @@ async function boot() {
       if (orders) { while (SAVE.events.length && SAVE.events[SAVE.events.length - 1].query) SAVE.events.pop(); if (SAVE.events.length && SAVE.events[SAVE.events.length - 1].post) SAVE.events.pop(); SAVE.marks = SAVE.marks.filter((m) => m.at < SAVE.events.length); }   // as the engine does: the waiting question comes again
     }
   }
-  if (!GAME) { setPhase("No game"); ask('<h3>No game</h3><div class="msg">Start one from the Lab (set a team to Human, then Play).</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); } else {
+  if (!GAME) { setPhase("No game"); ask('<h3>No game</h3><div class="msg">Start one from the setup (set a team to Human, then Play).</div><div class="row"><button data-act="lab">Return to setup</button></div>'); } else {
     loop();
     // an abandoned game that came back by itself (the Lab's automatic resume): said once, with a way to the main menu
     if (qs.get("back")) { history.replaceState(null, "", location.pathname + "?resume=1"); showCard('<b>Welcome back</b><div class="msg">Your game was left unfinished and has been picked up where it stopped. Close this to keep playing, or go to the main menu.</div><div class="row"><button class="sm" data-act="lab">Main menu</button></div>'); }
   }
 }
 function onlineBoot() {
-  if (!ONL) { setPhase("No online game"); ask('<h3>No online game</h3><div class="msg">An online game is started from the Units tab (Play online) and this page must stay open beside that tab: it keeps the connection.</div><div class="row"><button data-act="lab">Back to the Lab</button></div>'); return; }
+  if (!ONL) { setPhase("No online game"); ask('<h3>No online game</h3><div class="msg">An online game is started from the Units tab (Play online) and this page must stay open beside that tab: it keeps the connection.</div><div class="row"><button data-act="lab">Return to setup</button></div>'); return; }
   setPhase("Online: waiting for both players to press Ready");
   ask(`<h3>Online game</h3><div class="msg">Waiting for you and <b>${esc(ONL.peerName || "the other player")}</b> to press Ready in the lobby tab. Keep that tab open: it holds the connection.</div>`);
   ONL.peer.on((m) => {

@@ -347,7 +347,7 @@
       enter();
       // a desktop Lab and a browser play the battle with two different builds of the engine: allowed, but the two may part (the game says OUT OF STEP)
       if (m.engine && lab.info.engine && m.engine !== lab.info.engine)
-        $("run-error").textContent = `${ON.peerName} plays in ${m.engine === "browser" ? "a browser" : "the desktop Lab"} and you in ${lab.info.engine === "browser" ? "a browser" : "the desktop Lab"}. The game should work, but if it says OUT OF STEP, play with both on the same one.`;
+        $("run-error").textContent = `${ON.peerName} plays in ${m.engine === "browser" ? "a browser" : "the desktop program"} and you in ${lab.info.engine === "browser" ? "a browser" : "the desktop program"}. The game should work, but if it says OUT OF STEP, play with both on the same one.`;
       return;
     }
     if (!ON.on) return;
