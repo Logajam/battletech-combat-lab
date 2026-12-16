@@ -219,6 +219,13 @@ function act(t, kind, info = {}) {
     case "dice": O.dice = !O.dice; setPref("dice", O.dice ? "1" : "0"); if ($("report").firstChild) renderReport(); break;
     case "dbg": O.dbg = !O.dbg; setPref("dbg", O.dbg ? "1" : "0"); break;
     case "ids": O.ids = !O.ids; setPref("ids", O.ids ? "1" : "0"); break;
+    // the performance recorder (perf_rec.js): the same item starts it and stops it; stopping shows the report
+    case "perf-rec": if (!window.PERFREC) return; UI.menu = false; drawMenu();
+      if (PERFREC.on()) { PERFREC.stop(); perfCard(); } else { PERFREC.start(); toast("Recording performance. To stop it and see the report: Menu, Troubleshooting."); }
+      break;
+    case "perf-show": UI.menu = false; drawMenu(); perfCard(); return;
+    case "perf-copy": if (window.PERFREC && window.BUGREPORT) BUGREPORT.copy(PERFREC.text()).then((ok) => toast(ok ? "Performance report copied: paste it into a message" : "Could not copy here: use Download report")); return;
+    case "perf-download": if (window.PERFREC && window.BUGREPORT) BUGREPORT.download(PERFREC.text(), `battlerom-performance-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.txt`); return;
     case "help": O.help = !O.help; setPref("help", O.help ? "1" : "0"); applyLook(); break;   // the help notes (class hlp): off by default (P39)
     case "los": O.los = !O.los; setPref("los", O.los ? "1" : "0"); break;
     case "rings": O.rings = !O.rings; setPref("rings", O.rings ? "1" : "0"); break;

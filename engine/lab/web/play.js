@@ -126,8 +126,14 @@ function problemCard() {
   PROBLEM = { title: "Problem in a game: ", extra: rows, attach: has ? "(Drag the game file here: it plays the battle again exactly. Menu: Save game to a file, or the button on the Report a problem card.)" : "(Drag a screenshot here if it helps.)" };
   const url = window.BUGREPORT ? BUGREPORT.url(PROBLEM) : "https://github.com/Logajam/battletech-combat-lab/issues/new";
   showCard(`<b>Report a problem</b><div class="msg">This opens a new issue on BattleROM's GitHub page (a free GitHub account is needed) with the build, your browser and screen, the turn, the dice seed and the page's recent errors filled in. Nothing personal is included, and nothing is sent until you press Submit there.</div>${has ? '<div class="msg">The game file lets the battle be played again exactly: download it and drag it into the issue.</div>' : ""}
-    <div class="row"><a class="go" href="${esc(url)}" target="_blank" rel="noopener">Open the report on GitHub</a>${has ? '<button data-act="save-file">Download the game file</button>' : ""}${ONL ? '<button data-act="online-log">Download the online log</button>' : ""}</div>
+    <div class="row"><a class="go" href="${esc(url)}" target="_blank" rel="noopener">Open the report on GitHub</a>${has ? '<button data-act="save-file">Download the game file</button>' : ""}${ONL ? '<button data-act="online-log">Download the online log</button>' : ""}${window.PERFREC && PERFREC.has() ? '<button data-act="perf-download">Download the performance report</button>' : ""}</div>
     ${window.BUGREPORT ? '<div class="msg"><b>No GitHub account?</b> Copy the report or download it, then send it to the person who invited you to play, along with the game file.</div><div class="row"><button data-act="report-copy">Copy report</button><button data-act="report-download">Download report</button></div>' : ""}`);
+}
+// THE PERFORMANCE REPORT (perf_rec.js; Menu > Troubleshooting): its first lines on a card, the whole report to copy or download
+function perfCard() {
+  if (!window.PERFREC || !PERFREC.has()) return;
+  const head = PERFREC.text().split("\n").slice(0, 22).join("\n");
+  showCard(`<b>Performance report</b><div class="msg">Copy the report and paste it into a message, or download it.</div><div class="row"><button data-act="perf-copy">Copy report</button><button data-act="perf-download">Download report</button></div><pre class="perfpre">${esc(head)}</pre>`);
 }
 let PROBLEM = null;   // the last report's details, for Copy report and Download report (no GitHub account): the same text, uncut
 // ONLINE PLAY (P6, Daniel 2026-12-01): this page was opened by the Lab's lobby (lab_online.js) with ?online=1; the Lab page keeps the connection
