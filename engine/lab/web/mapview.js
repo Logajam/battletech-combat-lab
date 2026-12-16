@@ -186,6 +186,7 @@
       return ps.every(good) ? ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ") : "0,0 0,0 0,0 0,0 0,0 0,0";   // six corners, all at 0,0 (a hex off the 3D view): callers index all six
     };
     // the 3D camera, for the debug readout (Daniel, 2026-12-06): where it looks, its angles and distance, and where it stands in the world
+    mv.three = () => (is3d() && tt ? tt.three : null);   // the 3D view's internals (its renderer): the performance recorder, perf_rec.js
     mv.camInfo = () => { if (!is3d() || !tt.three) return null; const c = tt.camera, p = tt.three.camera.position; return { tx: c.tx, tz: c.tz, yaw: c.yaw, tilt: c.tilt, dist: c.dist, persp: c.persp, x: p.x, y: p.y, z: p.z }; };
     mv.scale = (l) => { if (!is3d()) return 1; const p = tt.project(l, 0, 0, 0); return p ? p.scale : 1; };
     mv.unitHeight = () => (is3d() ? tt.unitHeight() : 0);                         // the height of a unit's base above its tile (world units)

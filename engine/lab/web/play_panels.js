@@ -986,6 +986,13 @@ function tabAct(t) {
 // with arrows that point at the title, and then point down when the catagory is expanded."; "Figure out defaults later"): a tap on a section's title opens
 // or closes it; every section starts closed, and the ones opened stay open until the page is closed. Report a problem stays outside them, one tap away
 const MENU_OPEN = new Set();
+// TROUBLESHOOTING (Daniel, 2026-12-16: "add another category to menu. 'Trouble shooting' add the new tool there, and move debug info and widget labels
+// into that category"): the debug box, the widget labels and the performance recorder (perf_rec.js)
+function perfItem(it) {
+  if (!window.PERFREC) return "";
+  if (PERFREC.on()) return it(`Stop recording performance (${PERFREC.fmt(PERFREC.elapsed())})`, "perf-rec", "", true);
+  return it("Record performance", "perf-rec") + (PERFREC.has() ? it("Show the last performance report", "perf-show") : "");
+}
 function drawMenu() {
   const m = $("menu"); m.hidden = !UI.menu; if (!UI.menu) return;
   const it = (label, act, extra, on) => `<div class="item ${on ? "on" : ""}" data-act="${act}" ${extra || ""}>${label}</div>`;
@@ -993,9 +1000,10 @@ function drawMenu() {
     return `<div class="f sec${open ? " open" : ""}" data-act="menu-sec" data-v="${esc(title)}" role="button" aria-expanded="${open}"><span class="ar" aria-hidden="true">${open ? "&#9662;" : "&#9656;"}</span>${esc(title)}</div>${open ? items : ""}`; };
   m.innerHTML = `${sec("Weapons in the fire phase", it("Around the target", "wl", 'data-v="ring"', UI.wl === "ring") + it("List", "wl", 'data-v="list"', UI.wl === "list"))}
     ${sec("Look", Object.entries(LOOKS).map(([k, n]) => it(n, "look", `data-v="${k}"`, O.look === k)).join(""))}
-    ${sec("View", `${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range rings for the weapon", "rings", "", O.rings)}${it("Line-of-sight shade", "los", "", O.los)}${it("Help notes", "help", "", O.help)}${it("Debug info", "dbg", "", O.dbg)}${it("Label the widgets", "ids", "", O.ids)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}${it("Field effects (ECM, probes, network waves)", "fx", "", O.fx)}${it("Effect brightness: " + O.fxb + "%", "fxb", "", false)}`)}
+    ${sec("View", `${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range rings for the weapon", "rings", "", O.rings)}${it("Line-of-sight shade", "los", "", O.los)}${it("Help notes", "help", "", O.help)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}${it("Field effects (ECM, probes, network waves)", "fx", "", O.fx)}${it("Effect brightness: " + O.fxb + "%", "fxb", "", false)}`)}
     ${ONL ? sec("Online", `${it(ONL.peer.state === "open" ? "Connected to " + esc(ONL.peerName || "the other player") : ONL.peer.autoActive ? "Connection lost: reconnecting by itself" : "Connection lost", "online-info")}${it(ONL.peer.state === "open" ? "Reconnect (if the game is stuck)" : "Reconnect", "online-reconnect")}${it("Download the online log", "online-log")}${it("Leave the online game", "online-leave")}`) : ""}
     ${sec("Game", `${it("Report", "report")}${it("Reset controls (also: tap with two fingers)", "reset-controls")}${it("Save game to a file", "save-file")}${SAVE.parent ? it("Back to the earlier timeline", "back-parent") : ""}${SAVE.child ? it("On to the later timeline", "fwd-child") : ""}${it("Game options (also: long press Menu)", "options")}${it("Return to setup", "lab")}`)}
+    ${sec("Troubleshooting", `${it("Debug info", "dbg", "", O.dbg)}${it("Label the widgets", "ids", "", O.ids)}${perfItem(it)}`)}
     ${it("Report a problem&hellip;", "bug-report")}`;   // outside the sections, so it is one tap from the Menu (keeper K10)
 }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), msg.length > 60 ? 4200 : 2600); }
@@ -1050,7 +1058,8 @@ function pageHtml(tab, ctx) {
     const b = (act, v, l, on) => `<button data-act="${act}" ${v != null ? `data-v="${v}"` : ""} class="${on ? "on" : ""}">${l}</button>`;
     return `<h4>Weapons in the fire phase</h4><div class="acts">${b("wl", "ring", "Around the target", UI.wl === "ring")}${b("wl", "list", "List", UI.wl === "list")}</div>
       <h4>Look</h4><div class="acts">${Object.entries(LOOKS).map(([k2, n]) => b("look", k2, n, O.look === k2)).join("")}</div>
-      <h4>View</h4><div class="acts">${b("view3d", null, "Tabletop view (3D)", MV.mode === "3d")}${b("cvd", null, "Colour-blind mode", O.cvd)}${b("rings", null, "Range rings", O.rings)}${b("los", null, "Line-of-sight shade", O.los)}${b("dbg", null, "Debug info", O.dbg)}${b("ids", null, "Label the widgets", O.ids)}${b("labels", null, "Hex numbers", O.labels)}${b("atk", null, "Attack lines", O.atk)}${b("fx", null, "Field effects (ECM, probes, network waves)", O.fx)}${b("fxb", null, "Effect brightness: " + O.fxb + "%", false)}${b("dice", null, "Dice details in the report", O.dice)}</div>
+      <h4>View</h4><div class="acts">${b("view3d", null, "Tabletop view (3D)", MV.mode === "3d")}${b("cvd", null, "Colour-blind mode", O.cvd)}${b("rings", null, "Range rings", O.rings)}${b("los", null, "Line-of-sight shade", O.los)}${b("labels", null, "Hex numbers", O.labels)}${b("atk", null, "Attack lines", O.atk)}${b("fx", null, "Field effects (ECM, probes, network waves)", O.fx)}${b("fxb", null, "Effect brightness: " + O.fxb + "%", false)}${b("dice", null, "Dice details in the report", O.dice)}</div>
+      <h4>Troubleshooting</h4><div class="acts">${b("dbg", null, "Debug info", O.dbg)}${b("ids", null, "Label the widgets", O.ids)}${window.PERFREC ? b("perf-rec", null, PERFREC.on() ? "Stop recording performance" : "Record performance", PERFREC.on()) : ""}</div>
       <h4>Tabletop looks</h4><div class="acts">${["relief", "glass", "trees", "skin"].map((k2) => `<button data-act="t3" data-k="${k2}">${{ relief: "Height of a level", glass: "Glass of raised tiles", trees: "Trees", skin: "Table" }[k2]}: ${t3name(k2)}</button>`).join("")}${b("t3", null, "Bevel toward lower hexes", t3get().bevel).replace('data-act="t3"', 'data-act="t3" data-k="bevel"')}</div>
       <h4>Game</h4><div class="acts">${b("report", null, "Report", false)}${b("lab", null, "Return to setup", false)}</div>`;
   }

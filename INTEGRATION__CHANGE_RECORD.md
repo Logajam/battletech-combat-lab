@@ -1,3 +1,27 @@
+### 2026-12-16 (CR-PERF1) - The performance recorder, and a Troubleshooting section in the Menu (REVIEW PENDING (higher-level model))
+
+Daniel, 2026-12-16, after the frame rate fell to 1 while he watched two bots in the 3D view: "Could we add such a think to watch a game and
+generate a report on whats going on? Then give the report to you?" and "add another category to menu. 'Trouble shooting' add the new tool
+there, and move debug info and widget labels into that category."
+
+- `perf_rec.js` (new, play page): Menu > Troubleshooting > Record performance starts it, the same item stops it and shows the report (Copy /
+  Download, bug_report.js). While it records: every frame's length; the page's own work by name (redraw, drawMap, chrome, syncTabletop,
+  drawUnits, drawSelCard, drawDebug, renderReport, feedLog, buildMap, pbApply, take: wrapped at start, put back at stop; the 3D view's render and
+  its WebGL draw call through the new `MV.three()`); a 50 ms heartbeat timer and how late it fires (page thread busy vs the browser waiting on
+  drawing); a graphics probe every 2 s (one pixel read back after a 3D draw: the wait for the chip); per second: frames, worst frame, element
+  count, overlay marks, draw calls, triangles; markers for questions, engine steps fed (kinds, turn, size) and page errors. The report: device
+  and options, frame summary, where the time went, by what the page was doing (playback with the camera following or still, waiting on the
+  engine, a question waiting), the 12 longest frames with their scripts, a 5 s timeline, markers. No team, unit or player names.
+- The earlier sync log (Menu > Online > Download the online log, `onlineLogDownload`) is unchanged: it records network events, not frames.
+- Menu: new section Troubleshooting (Debug info, Label the widgets moved from View, Record performance / Show the last performance report).
+  The Options tab has the same three under a Troubleshooting heading. Report a problem offers the performance report as a download when one exists.
+- Found while building (not fixed here, for the report to confirm): the engine already plays in a Web Worker (playworker.js), so its thinking
+  does not hold up the drawing; per frame of playback the page rebuilds the whole SVG overlay (drawMap, also on every camera frame through
+  `onCamera`), and drawMap calls drawDebug, which with Debug info on reads the layout and counts every element; a watched battle re-renders the
+  whole battle report on every step (`pbApply` -> `renderReport`), which grows with the battle.
+- `tests/check_web_perf.py` (new, in the website checks): a watched 2-turn battle in 3D at 1x with the camera following, recorded through the
+  Menu action; checks the section, the report's parts, the counts, that stopping restores everything, no names; prints the whole report.
+
 ### 2026-12-16 (CR-WATCH3) - Playback: the camera follows by turning where it stands (pan and tilt), not by moving (REVIEW PENDING (higher-level model))
 
 Daniel, 2026-12-16: "using movie technical terms. I want to Pan and Tilt to follow the action. What is currently happening is Dolly and Truck. The
