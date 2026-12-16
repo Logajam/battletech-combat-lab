@@ -157,6 +157,9 @@ async function pbMove(it) {
       hops.push({ hex, facing: f >= 0 ? PB_FACES[f] : end.facing, turn: code === "L" || code === "R" });
     }
   } else if (end.hex && end.hex !== me.hex) hops = [{ hex: end.hex, facing: end.facing, turn: false, jump: true }];
+  // A PRONE UNIT THAT STANDS (Daniel, 2026-12-16: "I saw a unit move while the prone tag stayed on for the movement"): the stand comes first, so the
+  // PRONE flag goes before the first hop, not when the step's end state lands. A failed stand leaves it; a drop at the end comes with the end state.
+  if (me.prone && es.some((e) => e.k === "STAND_ATTEMPT" && e.ok)) { pbSet(st.unit, { prone: false }); redraw(); }
   if (!hops.length) return;
   hops[hops.length - 1].facing = end.facing || hops[hops.length - 1].facing;   // a tripod's several hexsides are one entry: the end says where it faces
   PB.aim = { a: me.hex || hops[0].hex, t: 0 };

@@ -9,6 +9,8 @@ following, the way Daniel watched when the frame rate fell. Menu > Troubleshooti
 pressed again at the battle's end. Checked: the Troubleshooting section holds Debug info, Label the widgets and the recorder; the report has its
 parts (frames, where the time went, what the page was doing, the longest frames, the timeline, markers) with frames, 3D renders and engine steps
 counted; stopping puts every wrapped function back; the report names no team; the page has no error.
+Then the 3D view's own economy (2026-12-16): a settled camera follow asks for no new frames, and the automatic quality steps down on slow
+frames, makes a new canvas without smoothing that still draws, and steps back up on quick ones but not to a level it left for being slow.
 The whole report is PRINTED, so the CI log shows how this build behaves on a software-drawn 3D view (not a real graphics chip).
 Needs node + Playwright + cargo. Exit 0 = pass, 77 = skipped.
 """
@@ -65,7 +67,38 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(/engine sent \d+ step/.test(T) && /playback, camera following/.test(T), 'engine steps and the playback with the camera following are marked');
   ok(!/Redteamname|Blueteamname|Hunchback|Griffin/.test(T), 'the report names no team and no unit');
   ok(T.length < 60000, 'the report is small enough to paste: ' + T.length + ' characters');
+  ok(/3D quality \(set automatically\): (level|.* at the start)/.test(T), 'the report gives the 3D quality level');
+  // DRAW ONLY ON CHANGE: the playback's camera follow, once settled, asks for no more 3D frames
+  const settle = await page.evaluate(() => { const V = MV.three(), h = S.units.find((u) => u.hex).hex; MV.followStart();
+    for (let i = 0; i < 400; i++) MV.follow(h, h, 0, 0.1);
+    let n = 0; const rq = V.request; V.request = () => { n++; rq(); };
+    for (let i = 0; i < 30; i++) MV.follow(h, h, 0, 0.1);
+    V.request = rq; MV.followEnd(false); return n; });
+  ok(settle === 0, 'a settled camera follow asks for no new 3D frames: ' + settle);
+  // AUTOMATIC 3D QUALITY: a slow judgement steps down; the smoothing-off level makes a new canvas that still draws; quick frames step back up,
+  // but not to a level left for being slow
+  const q = await page.evaluate(async () => {
+    const V = MV.three(), o = {}, wait = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    V.qNote = () => {};   // no judgement from the page's own frames while this part steps the levels by hand
+    o.levels = V.levels.map((l) => l.join('/')); o.start = V.q.level;
+    V.setQuality(0, 'check'); V.q.left.clear(); V.qJudge(300); o.afterSlow = V.q.level;
+    const noAA = V.levels.findIndex((l) => !l[1]); V.setQuality(noAA, 'check'); await wait();
+    const gl = V.renderer.getContext(); o.aa = gl.getContextAttributes().antialias; o.canvases = document.querySelectorAll('.tabletop-gl').length;
+    V.render(); o.calls = V.renderer.info.render.calls; const px = new Uint8Array(4); gl.readPixels(gl.drawingBufferWidth >> 1, gl.drawingBufferHeight >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); o.alpha = px[3];
+    o.ratio = V.renderer.getPixelRatio(); o.want = V.levels[noAA][0];
+    for (let i = 0; i < 3; i++) V.qJudge(5); o.quickBlocked = V.q.level;
+    V.q.left.clear(); for (let i = 0; i < 3; i++) V.qJudge(5); o.quickUp = V.q.level; o.noAA = noAA;
+    o.pics = 0; if (V.units) V.units.traverse((m) => { if (m.material && m.material.map) o.pics++; }); o.onMap = S.units.filter((u) => u.hex && !u.destroyed).length;
+    drawDebug(); o.dbg = /3D quality \d\/\d/.test(document.getElementById('dbg').textContent);
+    return o; });
+  ok(q.afterSlow === 1 && q.levels.length >= 3, 'slow frames step the quality down one level: ' + JSON.stringify(q.levels) + ' -> ' + q.afterSlow);
+  ok(q.aa === false && q.canvases === 1 && q.calls > 0 && q.alpha > 0 && q.ratio === q.want, 'with smoothing off the view makes one new canvas that still draws the board: ' + JSON.stringify(q));
+  ok(q.quickBlocked === q.noAA && q.quickUp === q.noAA - 1, 'quick frames step back up, but not to a level left for being slow: ' + q.quickBlocked + ', ' + q.quickUp);
+  ok(q.dbg, 'Debug info shows the 3D quality level');
+  ok(q.pics >= q.onMap && q.onMap > 0, 'every unit on the map has its picture in the 3D scene: ' + q.pics + ' of ' + q.onMap);
   ok(errs.length === 0, 'no page error ' + errs.join(' '));
+  const num = (re) => ((re.exec(T) || [])[1] || '?');
+  console.log('TIMES: perf recorder, software-drawn 3D: ' + num(/Average ([\d.]+) frames a second/) + ' fps, median frame ' + num(/median ([\d.]+) ms, 95th/) + ' ms; ' + num(/3D quality \(set automatically\): ([^\n]+)/));
   console.log(out.join('\n'));
   console.log('----- THE REPORT (software-drawn 3D in a headless browser, not a real graphics chip) -----\n' + T + '\n----- END OF THE REPORT -----');
   await b.close();

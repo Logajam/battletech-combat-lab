@@ -220,6 +220,9 @@ function drawDebug() {
   // effects on the map: the field effects (fire, smoke, mines...) and the fire-shot effects drawn this moment, and the page's drawn nodes
   const fxN = document.querySelectorAll("#app [class*='fx'], #app [data-fx]").length, nodes = document.getElementById("app").getElementsByTagName("*").length;
   L.push(`fps ${dbgFps == null ? "-" : dbgFps}  effects ${fxN}  nodes ${nodes}`, `GL ${dbgGl()}`);
+  // the 3D view's automatic quality (tabletop.js): level, pixel ratio, smoothing
+  const V3 = MV.three && MV.three(), q = V3 && V3.qInfo ? V3.qInfo() : null;
+  if (q) L.push(`3D quality ${q.level + 1}/${q.of}  pixel ratio ${q.ratio}  antialias ${q.aa ? "on" : "off"}`);
   d.textContent = L.join("\n");
 }
 // THE LABEL OVERLAY (Daniel, 2026-12-06: "Overlay the UI with labels (except the Menu) so I can more clearly define what I'm talking about"): a small tag

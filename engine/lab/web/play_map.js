@@ -288,7 +288,7 @@ function drawAttackLines(layer) {
 const cardF = (s) => Math.max(0.45, Math.min(1.1, s / 1.2));
 // MEGAMEK SPRITES IN THE FLAT MAP TOO (Daniel, 2026-12-01: "sprites should be used in 2d mode too"): the same picture the tabletop view uses (the exact model
 // in sprites/ by spritemap.js, else its chassis, else one of the few packed ones in mechsprites.js), turned to the unit's facing; a unit with none keeps
-// the plain stand-in figure. The two script files are loaded the first time the flat map is drawn, and the map is drawn again when they are in.
+// the plain stand-in figure. A torso twist turns the picture with the torso (torsoFacing; the base's arrow stays with the legs). The two script files are loaded the first time the flat map is drawn, and the map is drawn again when they are in.
 const SPRITE_FACE = { N: 0, NE: 60, SE: 120, S: 180, SW: 240, NW: 300 };
 let spritesAsked = false;
 function loadSprites() {
@@ -316,7 +316,7 @@ function drawUnits(layer) {
     // the hex base: drawn here in the flat map; in 3D the base is a solid piece of the scene and only its outline is drawn
     el("polygon", { points: d3 ? HP(u.hex, 0.8, uh) : pts(x, y, 0.8), fill: d3 ? "transparent" : col, "fill-opacity": ".5", stroke: S.sel === u.id ? "#fff" : col, "stroke-width": (S.sel === u.id ? 3 : 1.8) * s, "stroke-dasharray": mine ? "" : `${5 * s} ${3 * s}` }, g);
     const pic = !d3 ? (loadSprites(), spriteHref(u.mech || u.name)) : null;
-    if (pic) { const w = R * 1.6, h = w * 72 / 84; el("image", { href: pic, x: x - w / 2, y: y - h / 2, width: w, height: h, transform: `rotate(${SPRITE_FACE[u.facing] || 0} ${x} ${y})`, "pointer-events": "none" }, g); }
+    if (pic) { const w = R * 1.6, h = w * 72 / 84; el("image", { href: pic, x: x - w / 2, y: y - h / 2, width: w, height: h, transform: `rotate(${SPRITE_FACE[torsoFacing(u)] || 0} ${x} ${y})`, "pointer-events": "none" }, g); }
     else if (!d3) { // no picture for this unit: the plain stand-in figure (head, torso, arms, legs)
       const sp = el("g", { transform: `translate(${x},${y - 1}) scale(${R / 34})`, fill: "#f4f6f8", stroke: "#0c0f13", "stroke-width": 1, "pointer-events": "none" }, g);
       el("circle", { cx: 0, cy: -13, r: 4.2 }, sp); el("rect", { x: -7, y: -8, width: 14, height: 12, rx: 2 }, sp);

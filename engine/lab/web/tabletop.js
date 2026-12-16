@@ -45,12 +45,61 @@
     opts = opts || {};
     const ST = Object.assign({}, DEFAULTS, opts.settings || {});
     const V = { host, w: 1, h: 1, ins: { l: 0, r: 0, t: 0, b: 0 }, baseH: R * 0.22, cam: Object.assign({ tx: 0, tz: 0, yaw: 0, dist: 1000 }, PRESETS.seat), pending: false, ghostKey: "", disposed: false, occupied: null, focus: null };
-    V.canvas = document.createElement("canvas"); V.canvas.className = "tabletop-gl"; V.canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none"; host.appendChild(V.canvas);
-    V.renderer = new THREE.WebGLRenderer({ canvas: V.canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-    V.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); V.renderer.setClearColor(0x000000, 0);
+    // THE CANVAS AND ITS RENDERER. Smoothing (antialias) is fixed when a WebGL canvas is made, so turning it off (the automatic quality below)
+    // makes a new canvas and renderer in the old one's place; the scene, its shapes and its pictures carry over (each renderer loads them itself).
+    V.makeRenderer = (aa) => {
+      const old = V.renderer, oc = V.canvas, c = document.createElement("canvas");
+      c.className = "tabletop-gl"; c.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none";
+      if (oc && oc.parentNode === host) host.insertBefore(c, oc); else host.appendChild(c);
+      V.canvas = c; V.aa = aa;
+      V.renderer = new THREE.WebGLRenderer({ canvas: c, antialias: aa, alpha: true, powerPreference: "high-performance" }); V.renderer.setClearColor(0x000000, 0);
+      if (old) { old.dispose(); try { old.forceContextLoss(); } catch (e) { /* already lost */ } oc.remove(); }
+    };
+    // AUTOMATIC 3D QUALITY (Daniel, 2026-12-16, after his performance report showed 76% of the time in the 3D draw on an Intel HD Graphics 400:
+    // "Some of those go into the why would this even be a setting? ... In this case, I think automation is the way to go."). No setting: the view
+    // measures its own frames and, when they stay slow, steps down one level: first fewer pixels (pixel ratio 1 on a scaled screen), then no
+    // smoothing, then fewer pixels again. It steps back up when frames are quick, but never to a level it already left for being slow this visit.
+    // The level reached is remembered on this device (localStorage bm_q3d) so the next visit starts there. Debug info and the recorder show it.
+    const QTOP = Math.min(window.devicePixelRatio || 1, 2);
+    V.levels = [[QTOP, true], [Math.min(QTOP, 1), true], [Math.min(QTOP, 1), false], [Math.min(QTOP, 0.75), false], [Math.min(QTOP, 0.5), false]]
+      .filter((l, i, a) => i === 0 || l[0] !== a[i - 1][0] || l[1] !== a[i - 1][1]);
+    const Q_SLOW = 50, Q_QUICK = 20;          // ms a frame: slower than 20 frames a second steps down; quicker than 50 (three times running) steps up
+    V.q = { level: 0, iv: [], ms: [], t0: 0, skip: 3, good: 0, left: new Set(), changes: [], prevStart: 0, prevEnd: 0, cont: false };
+    try { const k = +localStorage.getItem("bm_q3d"); if (k > 0) V.q.level = Math.min(k, V.levels.length - 1); } catch (e) { /* no storage */ }
+    V.makeRenderer(V.levels[V.q.level][1]); V.renderer.setPixelRatio(V.levels[V.q.level][0]);
+    V.setQuality = (lv, why) => {
+      const Q = V.q, L = V.levels[lv]; if (!L || lv === Q.level) return;
+      if (lv > Q.level) Q.left.add(Q.level);
+      Q.changes.push({ t: performance.now(), from: Q.level, to: lv, why }); if (Q.changes.length > 20) Q.changes.shift();
+      Q.level = lv; Q.iv = []; Q.ms = []; Q.skip = 3; Q.good = 0; Q.t0 = 0;
+      try { localStorage.setItem("bm_q3d", String(lv)); } catch (e) { /* no storage */ }
+      if (L[1] !== V.aa) V.makeRenderer(L[1]);
+      V.renderer.setPixelRatio(L[0]); if (V.w > 1) V.size(); V.request();
+    };
+    // one judgement: cost = how long a frame of continuous drawing took (ms)
+    V.qJudge = (cost) => {
+      const Q = V.q;
+      if (cost > Q_SLOW) { Q.good = 0; if (Q.level < V.levels.length - 1) V.setQuality(Q.level + 1, `frames took ${Math.round(cost)} ms`); return; }
+      if (cost < Q_QUICK && Q.level > 0 && !Q.left.has(Q.level - 1)) { if (++Q.good >= 3) V.setQuality(Q.level - 1, `frames took ${Math.round(cost)} ms`); return; }
+      Q.good = 0;
+    };
+    // after each render: only frames drawn one after another count (a camera turning, a unit moving), not a single redraw after a click.
+    // The frame's cost is the longer of the time between two such renders and the render's own time (on some browsers the draw call waits for the chip).
+    const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
+    V.qNote = (t0, t1) => {
+      const Q = V.q, cont = Q.cont && t0 - Q.prevStart < 5000; Q.cont = false;
+      const iv = t0 - Q.prevStart; Q.prevStart = t0; Q.prevEnd = t1;
+      if (document.hidden) return;
+      if (Q.skip > 0) { Q.skip--; return; }                     // the first frames after a change load shaders and pictures again
+      if (!cont) return;
+      if (!Q.t0) Q.t0 = t0;
+      Q.iv.push(iv); Q.ms.push(t1 - t0);
+      if (Q.iv.length >= 24 || (Q.iv.length >= 6 && t1 - Q.t0 > 3000)) { const cost = Math.max(med(Q.iv), med(Q.ms)); Q.iv = []; Q.ms = []; Q.t0 = 0; V.qJudge(cost); }
+    };
+    V.qInfo = () => { const L = V.levels[V.q.level]; return { level: V.q.level, of: V.levels.length, ratio: L[0], aa: L[1], changes: V.q.changes.slice() }; };
     V.scene = new THREE.Scene(); V.camera = new THREE.PerspectiveCamera(40, 1, 1, 100000); V.ray = new THREE.Raycaster(); V.plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     V.scene.add(new THREE.AmbientLight(0xffffff, 0.62)); const dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(-300, 600, -200); V.scene.add(dl);
-    V.request = () => { if (V.pending || V.disposed) return; V.pending = true; requestAnimationFrame(() => { V.pending = false; if (!V.disposed) V.render(); }); };
+    V.request = () => { if (V.pending || V.disposed) return; V.pending = true; if (V.q && performance.now() - V.q.prevEnd < 40) V.q.cont = true; requestAnimationFrame(() => { V.pending = false; if (!V.disposed) V.render(); }); };
     const fovOf = (p) => 6 + p * 0.5;
     // a point of the table (x, z board units, y up) on the screen, in host pixels; ok = in front of the camera
     V.P = (x, y, z, out) => { const o = out || {}; tmpW.set(x, y, z); o.ok = tmpW.clone().applyMatrix4(V.camera.matrixWorldInverse).z < -V.camera.near; tmpV.set(x, y, z).project(V.camera); o.x = (tmpV.x * 0.5 + 0.5) * V.w; o.y = (1 - (tmpV.y * 0.5 + 0.5)) * V.h; o.d = V.camera.position.distanceTo(tmpW); return o; };
@@ -263,7 +312,7 @@
         const base = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col, transparent: !!u.ghost, opacity: u.ghost ? 0.4 : 1, depthWrite: !u.ghost })); base.position.set(h.x, h.top + bh / 2, h.z); g.add(base); if (!u.ghost) frontFace(g, h, u, r, bh);   // u.ghost: the preview of a move (P18), see-through, no front stripes
         const key = spriteFor(u.mech) || "_generic", w = r * 2.1, pg = new THREE.PlaneGeometry(w, w * 72 / 84); pg.rotateX(-Math.PI / 2);
         const pic = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: texOf(key), transparent: true, opacity: u.ghost ? 0.6 : u.prone ? 0.55 : 1, depthWrite: false }));
-        pic.position.set(h.x, h.top + bh + 0.6, h.z); pic.rotation.y = -(FACE[u.facing] || 0) * D2R; pic.renderOrder = 4; g.add(pic);
+        pic.position.set(h.x, h.top + bh + 0.6, h.z); pic.rotation.y = -(FACE[u.torso || u.facing] || 0) * D2R; pic.renderOrder = 4; g.add(pic);   // the picture turns with a torso twist (u.torso), the base with the legs
         if (u.sel) { const rg = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.12, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); rg.geometry.rotateZ(Math.PI / 6); rg.rotation.x = -Math.PI / 2; rg.position.set(h.x, h.top + bh + 0.4, h.z); g.add(rg); } } };
     // THE BASE'S FRONT (Daniel, 2026-11-26: "texture the facings of the hex bases to say this side front"; 2026-11-28: "'This way front'. Black and
     // white downward pointing chevron pattern. At the ground the pattern makes a right turn and continues a bit in front of the unit"): a black and
@@ -289,7 +338,7 @@
     // THE GRID FADES as the map zooms out, so the lines do not take over (Daniel, 2026-11-26; Section 14, L4)
     const gridFade = () => { if (!V.gridMat) return; const o1 = {}, o2 = {}; V.P(V.cam.tx, 0, V.cam.tz, o1); V.P(V.cam.tx + R, 0, V.cam.tz, o2); const rpx = Math.hypot(o2.x - o1.x, o2.y - o1.y);
       V.gridMat.opacity = V.gridOp0 * Math.max(0.12, Math.min(1, (rpx - 6) / 26)); };
-    V.render = () => { V.applyCam(); gridFade(); if (V.M && V.unitList && !V.units) V.buildUnits(); const gk = V.computeGhost(); V.applyGhost(gk); V.renderer.render(V.scene, V.camera); V.lastInfo = V.renderer.info.render; if (tt.onRender) tt.onRender(); };
+    V.render = () => { V.applyCam(); gridFade(); if (V.M && V.unitList && !V.units) V.buildUnits(); const gk = V.computeGhost(); V.applyGhost(gk); const t0 = performance.now(); V.renderer.render(V.scene, V.camera); V.lastInfo = V.renderer.info.render; if (tt.onRender) tt.onRender(); V.qNote(t0, performance.now()); };
 
     // ---- the public calls (the map view, mapview.js, forwards to these). Client coordinates in, host pixels inside.
     const local = (x, y) => { const r = host.getBoundingClientRect(); return { x: x - r.left, y: y - r.top }; };
@@ -306,7 +355,9 @@
       const A = V.aim, c = V.cam, th = tilt * D2R, ps = yaw * D2R, out = A.ey * Math.tan(th);
       c.yaw = yaw; c.tilt = tilt; c.tx = A.ex - out * Math.sin(ps); c.tz = A.ez - out * Math.cos(ps); c.dist = A.ey / Math.cos(th);
       // no clampT here: its limit on where the target may lie would move the eye when the look runs off the table's edge (tilt is kept to 0..70 by aimStep)
-      A.sig = aimSig(); V.request();
+      // DRAW ONLY ON CHANGE: once the camera has turned to the action, the playback's follow keeps calling this every frame; a look that moved
+      // the camera by less than the signature shows (0.001) asks for no new frame, so a settled camera leaves the graphics chip idle
+      const sig = aimSig(), moved = sig !== A.sig; A.sig = sig; if (moved) V.request();
     };
     const tt = {
       settings: ST, onRender: null,
@@ -409,7 +460,7 @@
         return null; },
       // a point of a hex on the screen: dx, dy in hex radii from its centre (east, south), up in world units above the tile top. Host pixels, the scale of the hex there (pixels per board unit).
       project(label, dx, dy, up) { const h = V.M && V.M.hexes.get(label); if (!h) return null; V.applyCam(); const o = V.P(h.x + (dx || 0) * R, h.top + (up || 0), h.z + (dy || 0) * R), e = V.P(h.x + (dx || 0) * R + R, h.top + (up || 0), h.z + (dy || 0) * R); o.scale = Math.hypot(e.x - o.x, e.y - o.y) / R; return o; },
-      // the units: [{id, hex, facing, tons, colour, mech, mine, prone, sel}]. Each stands on a hex base (a hex, bigger for a heavier 'Mech, as thick as
+      // the units: [{id, hex, facing, torso, tons, colour, mech, mine, prone, sel}] (torso: the way a twisted torso faces, else left out). Each stands on a hex base (a hex, bigger for a heavier 'Mech, as thick as
       // unitHeight()) in its team colour with MegaMek's top-down picture on top, turned to the facing. The page draws the placard, outline and arrows.
       setUnits(list) { V.unitList = list || []; V.buildUnits(); V.request(); },
       // the thickness of a unit's base (world units): marks that belong on top of a unit are drawn this far above its tile
@@ -418,7 +469,7 @@
       dropDepth(label) { const h = V.M && V.M.hexes.get(label); return h ? Math.max(0, h.top - V.bot) : 0; },
       top(label) { const h = V.M && V.M.hexes.get(label); return h ? h.top : 0; },   // the tile top's height (world units): lines meant to run level are drawn at one height, not one per tile
       raised(label) { const h = V.M && V.M.hexes.get(label); return !!h && h.top > R * 0.3; },
-      render() { V.render(); }, resize() { V.size(); V.request(); }, info() { return V.lastInfo; },
+      render() { V.render(); }, resize() { V.size(); V.request(); }, info() { return V.lastInfo; }, quality() { return V.qInfo(); },
       camera: V.cam, three: V,
       dispose() { V.disposed = true; V.animOn = false; ro.disconnect(); V.disposeGroup(V.stat); V.disposeGroup(V.units); V.renderer.dispose(); try { V.renderer.forceContextLoss(); } catch (e) { /* already lost */ } V.canvas.remove(); },
     };
