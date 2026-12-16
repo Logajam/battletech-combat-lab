@@ -37,11 +37,21 @@
 // A request that brings a secret skips the check (it cannot read anything without the right one) but a wrong one still counts as a miss.
 //   GET  /room/CODE?g=GUEST | ?t=TOKEN  -> {offer, gen}   a joined room's offer: only with a secret
 //   GET  /room/CODE/answer?t=TOKEN      -> {answer, gen}  the reply: only with the host's token
+//
+// WATCHERS (Daniel, 2026-12-15: "you can have players without forces watch a game between humans as well. This means the game needs to accept
+// starting with more players then there are teams"; 2026-12-16: "Build it."). A room has up to MAX_WATCHERS watch SEATS besides the guest's. The
+// WATCHER makes the offer (the host does not know it is there); the host's page looks for seats waiting for a reply and answers each. The watcher's
+// own secret (`watcher`) is needed to read its reply or to leave a new offer (a reconnect); the host's token is needed to list the seats and answer.
+//   POST /room/CODE/watch              {offer}                  -> {seat, watcher}   a watcher takes a seat (the guess limit applies, as for a guest)
+//   POST /room/CODE/watch/N/offer      {offer, watcher}         -> {gen}             the watcher's new offer for a reconnect (403 with the wrong secret)
+//   GET  /room/CODE/watch?t=TOKEN                               -> {seats: [{seat, offer, gen}]}   the seats whose latest offer has no reply yet
+//   POST /room/CODE/watch/N/answer     {answer, gen, token}     -> {ok: true}        the host's reply (409 if `gen` is not the seat's latest)
+//   GET  /room/CODE/watch/N/answer?w=WATCHER                    -> {answer, gen}     the watcher polls for it (404 until there is one)
 export const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no I, O, 0 or 1
 export const TTL_MS = 15 * 60 * 1000;
 export const GAME_TTL_MS = 24 * 60 * 60 * 1000;   // a room that has been joined lives this long from its last use or touch (a game can stop overnight)
 export const MAX_BYTES = 16 * 1024;
-export const CODE_LEN = 5, SECRET_LEN = 15;
+export const CODE_LEN = 5, SECRET_LEN = 15, MAX_WATCHERS = 8;
 export const GUARD_MISSES = 5, GUARD_WINDOW_MS = 60 * 1000, GUARD_LOCK_MS = 60 * 1000, GUARD_LOCK_MAX_MS = 60 * 60 * 1000, GUARD_FORGET_MS = 60 * 60 * 1000;
 
 // The guard's rule, on its own so the tests and the Durable Object share it. `v` = {misses: [times], lockUntil, strikes, lastStrike}.
@@ -130,6 +140,49 @@ export class Room {
     await this.s.put("room", r);
     return { gen: r.gen, joined: !!r.joined };
   }
+  // ---- WATCH SEATS (the module comment, WATCHERS). `r.watch` is a list of {offer, gen, answer, answerGen, secret}; a seat's number is its place.
+  // a watcher takes a seat: null = no room, false = the room is full; else {seat, watcher}
+  async watchSit(arg) {
+    const r = await this._live();
+    if (!r) return null;
+    r.watch = r.watch || [];
+    if (r.watch.length >= MAX_WATCHERS) return false;
+    r.watch.push({ offer: arg.offer, gen: 0, answer: null, answerGen: null, secret: arg.secret });
+    r.at = this.now();
+    await this.s.put("room", r);
+    return { seat: r.watch.length - 1, watcher: arg.secret };
+  }
+  // the watcher's new offer (a reconnect): null = no such seat, false = the wrong secret
+  async watchReoffer(arg) {
+    const r = await this._live(), w = r && r.watch && r.watch[arg.seat];
+    if (!w) return null;
+    if (arg.secret !== w.secret) return false;
+    w.offer = arg.offer; w.gen += 1; w.answer = null; w.answerGen = null; r.at = this.now();
+    await this.s.put("room", r);
+    return { gen: w.gen };
+  }
+  // the host lists the seats waiting for a reply: null = no room or the wrong token
+  async watchList(arg) {
+    const r = await this._live();
+    if (!r || !r.token || (arg || {}).token !== r.token) return null;
+    return { seats: (r.watch || []).map((w, seat) => ({ seat, offer: w.offer, gen: w.gen, waiting: w.answer === null })).filter((w) => w.waiting).map(({ seat, offer, gen }) => ({ seat, offer, gen })) };
+  }
+  // the host's reply to a seat's latest offer: null = no room or seat, false = the wrong token, "old" = not the seat's latest offer (or answered)
+  async watchSetAnswer(arg) {
+    const r = await this._live(), w = r && r.watch && r.watch[arg.seat];
+    if (!w) return null;
+    if (!r.token || arg.token !== r.token) return false;
+    if (w.answer !== null || arg.gen !== w.gen) return "old";
+    w.answer = arg.answer; w.answerGen = w.gen; r.at = this.now();
+    await this.s.put("room", r);
+    return {};
+  }
+  // the watcher reads the host's reply: null = no seat or the wrong secret; {wait: true} = no reply yet
+  async watchAnswer(arg) {
+    const r = await this._live(), w = r && r.watch && r.watch[arg.seat];
+    if (!w || arg.secret !== w.secret) return null;
+    return w.answer !== null ? { answer: w.answer, gen: w.answerGen } : { wait: true };
+  }
   // only with the host's token: null = no room or the wrong token; {wait: true} = no reply yet
   async answer(arg) {
     const r = await this._live();
@@ -170,6 +223,8 @@ export async function route(request, roomFor, rand, guardFor) {
     }
     return json({ error: "no free room code, try again" }, 503);
   }
+  const w = /^\/room\/([A-Za-z0-9]{4,8})\/watch(?:\/(\d{1,2})(\/offer|\/answer))?$/.exec(path);
+  if (w) return watchRoute(w[1].toUpperCase(), w[2] === undefined ? null : +w[2], w[3] || "");
   const m = /^\/room\/([A-Za-z0-9]{4,8})(\/answer|\/offer|\/touch)?$/.exec(path);
   if (!m) return json({ error: "not found" }, 404);
   const code = m[1].toUpperCase(), room = roomFor(code);
@@ -209,4 +264,37 @@ export async function route(request, roomFor, rand, guardFor) {
     return !a ? missed() : a.wait ? json({ error: "no reply yet" }, 404) : json(a);
   }
   return json({ error: "not found" }, 404);
+
+  // ---- the watch seats (the module comment, WATCHERS)
+  async function watchRoute(code, seat, what) {
+    const room = roomFor(code);
+    if (seat === null && request.method === "POST") {
+      const b = await body();
+      if (!b || typeof b.offer !== "string" || !b.offer) return json({ error: "no offer" }, 400);
+      const g = await guard.check(); if (g.locked) return locked(g);
+      const r = await room.watchSit({ offer: b.offer, secret: newCode(rand || secureRandom, SECRET_LEN) });
+      return r === null ? missed() : r === false ? json({ error: "this game has no room for more watchers" }, 409) : json(r);
+    }
+    if (seat === null && request.method === "GET") {
+      const r = await room.watchList({ token: q("t") });
+      return r ? json(r) : missed();
+    }
+    if (what === "/offer" && request.method === "POST") {
+      const b = await body();
+      if (!b || typeof b.offer !== "string" || !b.offer || typeof b.watcher !== "string") return json({ error: "no offer" }, 400);
+      const r = await room.watchReoffer({ seat, offer: b.offer, secret: b.watcher });
+      return r === null ? json({ error: "no such seat (the game may have ended)" }, 404) : r === false ? missed("wrong secret") : json(r);
+    }
+    if (what === "/answer" && request.method === "POST") {
+      const b = await body();
+      if (!b || typeof b.answer !== "string" || !b.answer || typeof b.token !== "string" || typeof b.gen !== "number") return json({ error: "no answer" }, 400);
+      const r = await room.watchSetAnswer({ seat, answer: b.answer, gen: b.gen, token: b.token });
+      return r === null ? json({ error: "no such seat" }, 404) : r === false ? json({ error: "wrong token" }, 403) : r === "old" ? json({ error: "that offer has changed or has a reply" }, 409) : json({ ok: true });
+    }
+    if (what === "/answer" && request.method === "GET") {
+      const r = await room.watchAnswer({ seat, secret: q("w") });
+      return !r ? missed() : r.wait ? json({ error: "no reply yet" }, 404) : json(r);
+    }
+    return json({ error: "not found" }, 404);
+  }
 }

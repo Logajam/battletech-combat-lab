@@ -4,7 +4,7 @@
 //
 // The shared buffer (made by the page, engine.js): `ctl` = Int32Array [flag, length], `data` = bytes. flag 0: nothing sent;
 // flag 1: the page has put a message of `length` bytes in `data` ({"k": "a" | "q", "v": ...}). The worker takes it and sets
-// the flag back to 0. The worker's own messages to the page: {ev: "post", request} (a question), {ev: "qreply", reply},
+// the flag back to 0. The worker's own messages to the page: {ev: "post", request} (a question), {ev: "feed", item} (a replay step), {ev: "qreply", reply},
 // {ev: "done", end}, {ev: "failed", error}.
 "use strict";
 importScripts("wasmio.js");
@@ -21,7 +21,8 @@ onmessage = async (e) => {
     engine = await makeEngine(module, (m) => {
       mem = m;
       return {
-        host_play_post: (ptr, len) => postMessage({ ev: "post", request: JSON.parse(text(ptr, len)) }),
+        // a replay step as it happens comes through the same door as a question, as {"feed": step} (spectator playback)
+        host_play_post: (ptr, len) => { const m = JSON.parse(text(ptr, len)); if (m.feed && !m.kind) postMessage({ ev: "feed", item: m.feed }); else postMessage({ ev: "post", request: m }); },
         host_play_reply: (ptr, len) => postMessage({ ev: "qreply", reply: JSON.parse(text(ptr, len)) }),
         host_play_wait: () => {
           while (Atomics.load(ctl, 0) === 0) Atomics.wait(ctl, 0, 0);       // sleeps until the page sends and notifies

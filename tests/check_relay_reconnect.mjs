@@ -77,4 +77,33 @@ for (let i = 0; i < 20; i++) { assert.equal((await call("GET", "/room/" + wrong(
 const W = "10.7.7.7", [, live2] = await call("POST", "/room", { offer: "L1" }, W);   // (the first one has long run out)
 for (let i = 0; i < 10; i++) assert.equal((await call("GET", `/room/${live2.code}/answer?t=${live2.token}`, null, W))[0], 404);
 assert.equal((await call("GET", "/room/" + live2.code, null, W))[0], 200, "ten 'no reply yet' polls do not lock the host out");
+// WATCHERS (2026-12-16): a watcher takes a seat with its own offer; the host lists the seats waiting for a reply and answers; only the watcher's
+// secret reads the reply or leaves a new offer; a room has at most MAX_WATCHERS seats; a seat lives as long as its room.
+{
+  const V = "10.6.6.6", [, wr] = await call("POST", "/room", { offer: "H0" }, V);
+  assert.equal((await call("POST", "/room/ZZZZ9/watch", { offer: "W0" }, V))[0], 404, "no seat in a room that is not there");
+  const [ws, wj] = await call("POST", `/room/${wr.code}/watch`, { offer: "W0" }, V);
+  assert.equal(ws, 200); assert.equal(wj.seat, 0); assert.ok(wj.watcher, "the watcher gets its own secret");
+  assert.equal((await call("GET", `/room/${wr.code}/watch`, null, V))[0], 404, "listing the seats needs the host's token");
+  assert.deepEqual((await call("GET", `/room/${wr.code}/watch?t=${wr.token}`, null, V))[1], { seats: [{ seat: 0, offer: "W0", gen: 0 }] });
+  assert.deepEqual(await call("GET", `/room/${wr.code}/watch/0/answer?w=${wj.watcher}`, null, V), [404, { error: "no reply yet" }]);
+  assert.equal((await call("GET", `/room/${wr.code}/watch/0/answer?w=WRONG`, null, V))[0], 404, "a wrong secret reads nothing");
+  assert.equal((await call("POST", `/room/${wr.code}/watch/0/answer`, { answer: "R0", gen: 0, token: "WRONG" }, V))[0], 403, "only the host answers");
+  assert.deepEqual(await call("POST", `/room/${wr.code}/watch/0/answer`, { answer: "R0", gen: 0, token: wr.token }, V), [200, { ok: true }]);
+  assert.equal((await call("POST", `/room/${wr.code}/watch/0/answer`, { answer: "R9", gen: 0, token: wr.token }, V))[0], 409, "one reply an offer");
+  assert.deepEqual((await call("GET", `/room/${wr.code}/watch/0/answer?w=${wj.watcher}`, null, V))[1], { answer: "R0", gen: 0 });
+  assert.deepEqual((await call("GET", `/room/${wr.code}/watch?t=${wr.token}`, null, V))[1], { seats: [] }, "an answered seat is not listed");
+  // the watcher's link drops: a new offer on its seat, which the host sees and answers
+  assert.equal((await call("POST", `/room/${wr.code}/watch/0/offer`, { offer: "W1", watcher: "WRONG" }, V))[0], 404, "a new offer needs the seat's secret");
+  assert.deepEqual((await call("POST", `/room/${wr.code}/watch/0/offer`, { offer: "W1", watcher: wj.watcher }, V))[1], { gen: 1 });
+  assert.deepEqual((await call("GET", `/room/${wr.code}/watch?t=${wr.token}`, null, V))[1], { seats: [{ seat: 0, offer: "W1", gen: 1 }] });
+  assert.equal((await call("POST", `/room/${wr.code}/watch/0/answer`, { answer: "Rx", gen: 0, token: wr.token }, V))[0], 409, "a reply to the old offer is refused");
+  assert.deepEqual(await call("POST", `/room/${wr.code}/watch/0/answer`, { answer: "R1", gen: 1, token: wr.token }, V), [200, { ok: true }]);
+  // the guest's seat is not touched by the watchers
+  assert.ok((await call("POST", `/room/${wr.code}/answer`, { answer: "G0", gen: 0 }, V))[1].guest, "the guest still joins");
+  for (let i = 1; i < 8; i++) assert.equal((await call("POST", `/room/${wr.code}/watch`, { offer: "W" + i }, V))[1].seat, i);
+  assert.equal((await call("POST", `/room/${wr.code}/watch`, { offer: "W8" }, V))[0], 409, "eight watchers at most");
+  t += 20 * 3600 * 1000;
+  assert.deepEqual((await call("GET", `/room/${wr.code}/watch/0/answer?w=${wj.watcher}`, null, V))[1], { answer: "R1", gen: 1 }, "a seat lives as long as its game's room");
+}
 console.log("RELAY RECONNECT OK");

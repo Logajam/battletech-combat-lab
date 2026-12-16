@@ -100,6 +100,11 @@ impl btsim_core::play_session::Link for PageLink {
         let t = reply.to_string();
         unsafe { host_play_reply(t.as_ptr(), t.len()) };
     }
+    // spectator playback: a replay step goes out through the same door as a question, wrapped so the worker tells them apart
+    fn feed(&self, item: Value) {
+        let t = serde_json::json!({ "feed": item }).to_string();
+        unsafe { host_play_post(t.as_ptr(), t.len()) };
+    }
 }
 
 struct State {
@@ -273,13 +278,8 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
         }
         "play_run" => {
             let mut setup = req["setup"].clone();
-            let mut human: Vec<String> = Vec::new();
-            for t in setup["teams"].as_array_mut().into_iter().flatten() {
-                if t["bot"].as_str() == Some("human") {
-                    human.push(t["name"].as_str().unwrap_or("").to_string());
-                    t["bot"] = json!("gladiator"); // the engine builds the team with a bot; the person answers in its place
-                }
-            }
+            // the engine builds a person's team with a bot and the person answers in its place; a person with no units only watches
+            let human = btsim_core::play_session::take_human_teams(&mut setup);
             if human.is_empty() && !req.get("resume").is_some_and(|v| v.is_object()) {
                 return Err("No team is set to Human. Set one team's bot to Human, then press Play.".into());
             }

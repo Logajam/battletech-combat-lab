@@ -137,6 +137,28 @@ const AUTO = `(() => {
   await A.p.waitForFunction(() => lab.teams[1].name === "Sam", null, { timeout: 20000 }).catch(() => fail("the name did not go back"));
   console.log("LOBBY ROSTER AND RENAME OK");
 
+  // ---- A WATCHER (Daniel, 2026-12-15: "players without forces watch a game between humans ... more players then there are teams. (still need a
+  // ready check from everyone.)"): a third person types the same room code under "Watch a game"; the host's page lets them in; they see both teams,
+  // locked, and the people; the game waits for their Ready too; their page shows the battle the host's page sends and ends with the same result
+  const W = await lab("Wren", true);
+  await W.p.click("#online-btn"); await btn(W.p, "Watch a game");
+  await W.p.locator("textarea:not([readonly])").first().fill(room); await btn(W.p, "Watch");
+  await waitOn(W);
+  await W.p.waitForFunction(() => __online.role === "watcher" && lab.teams.length === 2 && lab.teams[0].units.length === 2 && lab.teams[1].units.length === 2 && __online.roster, null, { timeout: 60000 })
+    .catch(async () => { console.log("WREN STATE " + JSON.stringify(await W.p.evaluate(() => ({ teams: lab.teams.map((t) => [t.name, t.units.length]), role: __online.role, roster: __online.roster })))); throw new Error("the watcher did not get the setup"); });
+  {
+    const st = await W.p.evaluate(() => ({ names: lab.teams.map((t) => t.name), inert: [0, 1].map((i) => document.getElementById("wt-" + i).closest(".win.team").inert), map: document.getElementById("page-map").inert }));
+    console.log("Wren sees " + JSON.stringify(st));
+    if (st.names.join() !== "Dana,Sam") fail("the watcher's team names are " + st.names);
+    if (!st.inert[0] || !st.inert[1] || !st.map) fail("the watcher can change the setup: " + JSON.stringify(st));
+  }
+  for (const x of [A, B]) await x.p.waitForFunction(() => document.getElementById("online-roster").textContent.includes("Wren"), null, { timeout: 30000 }).catch(() => fail(x.name + " does not list the watcher"));
+  {
+    const wr = await W.p.evaluate(() => [...document.querySelectorAll("#online-roster .roster-row")].map((r) => r.textContent));
+    if (wr.length !== 3 || !wr[0].includes("Dana") || !wr[1].includes("Sam") || !wr[2].includes("Wren") || !wr[2].includes("(you)")) fail("the watcher's roster is wrong: " + JSON.stringify(wr));
+  }
+  console.log("WATCHER JOINED");
+
   // ---- Ready on both sides (each click opens the play page), then the game
   // (the game is a frame over the lobby page, not a new tab: a phone put the lobby's background tab to sleep and the game stopped receiving)
   const gameFrame = async (x) => { await x.p.waitForSelector("#game-frame", { state: "attached", timeout: 60000 }); return (await (await x.p.$("#game-frame")).contentFrame()); };
@@ -149,7 +171,13 @@ const AUTO = `(() => {
   if (!flagB[1].includes("Not")) fail("the guest's own flag should say Not ready: " + flagB);
   const bb = await (await B.p.$("#commit-btn")).boundingBox();
   await B.p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await B.p.mouse.down(); await B.p.waitForTimeout(2500); await B.p.mouse.up();
+  // both players are ready, the watcher is not: no game yet
+  await sleep(4000);
+  if (await A.p.$("#game-frame")) fail("the game started before the watcher was ready");
+  if (!/Wren/.test(await A.p.textContent("#online-status"))) fail("the host's status does not say who is not ready: " + await A.p.textContent("#online-status"));
+  await W.p.click("#ready-btn");
   let pa = await gameFrame(A); let pb = await gameFrame(B);
+  let pw = await gameFrame(W);
   if (A.p.context().pages().length !== 1) fail("a new tab opened for the game");
   for (const p of [pa, pb]) await p.waitForFunction(() => typeof window.startOnline === "function", null, { timeout: 60000 });
   for (const p of [pa, pb]) await p.waitForFunction(() => window.__bm && window.__bm.setup, null, { timeout: 60000 });
@@ -237,6 +265,22 @@ const AUTO = `(() => {
   if (ends[1].asked.some((x) => !x.endsWith(":Sam"))) fail("Sam's page was asked about another team: " + ends[1].asked.filter((x) => !x.endsWith(":Sam")).slice(0, 3));
   for (const x of [A, B]) {
     await x.p.waitForFunction(() => !window.__online.started, null, { timeout: 20000 }).catch(() => fail(x.name + ": the lobby still says in a game"));
+  }
+  // the watcher's page (opened again from the host's new stream after the host's reload) ends with the same result
+  {
+    pw = await gameFrame(W);
+    await pw.waitForFunction(() => window.__bm && window.__bm.over, null, { timeout: 180000, polling: 500 })
+      .catch(async () => { console.log("WREN STUCK " + JSON.stringify(await W.p.evaluate(() => ({ st: __online.peer.state, room: __online.peer.room && __online.peer.room.gen, got: __online.peer.gotGame, q: __online.peer.gameQ.length, feed: __online.feedId, log: __online.peer.log.slice(-10) })))); throw new Error("the watcher's page never saw the end"); });
+    const we = await pw.evaluate(() => ({ winner: __bm.end && __bm.end.winner, units: JSON.stringify(__bm.units), board: !!__bm.board, watch: PB.watch, got: PB.got }));
+    const he = await pa.evaluate(() => ({ winner: __bm.end && __bm.end.winner, units: JSON.stringify(__bm.units) }));
+    console.log("WATCHER SAW " + we.got + " steps, winner " + we.winner);
+    if (!we.board || !we.watch || !we.got) fail("the watcher's page did not show the battle: " + JSON.stringify({ board: we.board, watch: we.watch, got: we.got }));
+    if (we.winner !== he.winner || we.units !== he.units) fail("the watcher's end differs from the host's");
+    if (await W.p.evaluate(() => localStorage.getItem("bm_save"))) fail("the watcher's page wrote a saved game");
+    await W.p.evaluate(() => window.closeGameFrame());
+    await W.p.click("#online-btn"); await W.p.click("#online-leave");
+    await W.ctx.close();
+    console.log("WATCHER OK");
   }
   for (const p of [pa, pb]) { const d = await p.evaluate(() => window.__desync || null); if (d) fail("the pages reported being out of step: " + JSON.stringify(d)); }
   // ---- STARTING FROM A SAVED GAME (P32; Daniel, 2026-12-11): a one-person game against a bot is played a little way and saved; the host loads the file

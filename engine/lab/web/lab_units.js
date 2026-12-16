@@ -120,7 +120,7 @@ const startNow = () => { if (window.__online && window.__online.on) return windo
 // the Ready flag on each team box's title bar (Daniel, 2026-12-05): who has pressed Ready; painted by the lobby whenever its status changes
 function readyFlag(ti) {
   const ON = window.__online; if (!ON || !ON.on || ON.started) return "";
-  const on = ti === ON.slot ? ON.meReady : ti === 1 - ON.slot ? ON.peerReady : false;
+  const on = ON.readyOf ? ON.readyOf(ti) : ti === ON.slot ? ON.meReady : ti === 1 - ON.slot ? ON.peerReady : false;
   return `<span class="rflag${on ? " on" : ""}">${on ? "&#10003; Ready" : "Not ready"}</span>`;
 }
 function paintReadyFlags() { lab.teams.forEach((_, ti) => { const f = $(`rf-${ti}`); if (f) f.innerHTML = readyFlag(ti); const c = $(`cf-${ti}`); if (c) c.innerHTML = readyFlag(ti); }); }

@@ -242,6 +242,8 @@ function drawIds() {
 // it is the unit last clicked, else the active one. A tap opens or folds it; a long press on it opens the inspector's Summary.
 function drawSelCard() {
   const c = $("selcard"), id = UI.last && UI.last.kind === "unit" ? UI.last.id : (activeUnit() || {}).id, u = id != null ? unit(id) : null;
+  // spectator playback (play_playback.js): while another team's attack is shown, the card lists its weapons
+  if (PB.card) { c.style.borderTop = "3px solid #ff5a4a"; c.innerHTML = PB.card; c.hidden = false; return; }
   if (!u || !u.hex || !S.board) { c.hidden = true; return; }
   const f = fracs(u), mine = u.team === S.myTeam, col = teamColour(u), open = UI.selOpen != null ? UI.selOpen : UI.wide;
   // the unit's state flags, the twist and flipped arms included (Daniel, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)")

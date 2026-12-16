@@ -315,6 +315,10 @@
       setInsets(ins) { const I = V.ins, n = { l: Math.round(ins.l || 0), r: Math.round(ins.r || 0), t: Math.round(ins.t || 0), b: Math.round(ins.b || 0) }; if (n.l === I.l && n.r === I.r && n.t === I.t && n.b === I.b) return false; V.ins = n; V.request(); return true; },
       // bring a hex to the middle of the clear area, keeping the zoom (a weapon turned on: Section 14, I3)
       centreOn(label) { const h = V.M && V.M.hexes.get(label); if (!h) return; V.glide(() => { V.cam.tx = h.x; V.cam.tz = h.z; clampT(); }); V.request(); },
+      // spectator playback: the point a fraction t of the way from hex a to hex b, at once (every frame while an attack line grows)
+      lookBetween(a, b, t) { const A = V.M && V.M.hexes.get(a), B = V.M && V.M.hexes.get(b); if (!A || !B) return; V.stopAnim(); V.cam.tx = A.x + (B.x - A.x) * t; V.cam.tz = A.z + (B.z - A.z) * t; clampT(); V.request(); },
+      camGet() { const c = V.cam; return { tx: c.tx, tz: c.tz, dist: c.dist }; },
+      camSet(c) { V.glide(() => { V.cam.tx = c.tx; V.cam.tz = c.tz; V.cam.dist = c.dist; clampT(); }); V.request(); },
       // fit the hexes (labels) with a margin of marginHexes, never closer than about twelve hexes across
       focusOn(labels, marginHexes) {
         if (!V.M || !labels.length) return tt.fit();

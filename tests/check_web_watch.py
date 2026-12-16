@@ -1,0 +1,81 @@
+"""
+tests/check_web_watch.py - WATCHING TWO BOTS FIGHT (Daniel, 2026-12-15: "The base idea is to be able to watch 2 bots fight, which means slowing
+down their actions to something that can be followed").
+
+    python tests/check_web_watch.py
+
+The Lab's Watch is a team set to Human with no units: that person only watches, and the bots' battle is shown on the play page as it is played
+(engine: play_session.rs `take_human_teams` and the live step feed; page: play_playback.js). A battle of two bot teams is started on the real
+engine with a watcher, at the fastest playback speed, and the page is followed to the end: the map is built from the feed, the playback bar
+shows, a unit is seen moving hex by hex, an attack line is drawn with its weapons listed in the unit card, and the battle ends with no page error.
+Needs node + Playwright + cargo. Exit 0 = pass, 77 = skipped.
+"""
+import json, os, shutil, socket, subprocess, sys, tempfile
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ENGINE = os.path.join(REPO, "engine")
+LAB = os.path.join(ENGINE, "target", "release", "combatlab")
+SETUP = {"teams": [
+    {"name": "Watcher", "bot": "human", "units": []},
+    {"name": "Red", "colour": "#4b8fd8", "bot": "gladiator", "units": [{"unit": "Hunchback HBK-4G.mtf", "gunnery": 4, "piloting": 5}, {"unit": "Griffin GRF-1N.mtf", "gunnery": 4, "piloting": 5}]},
+    {"name": "Blue", "colour": "#d86a4b", "bot": "princess", "units": [{"unit": "Awesome AWS-8Q.mtf", "gunnery": 4, "piloting": 5}, {"unit": "Jenner JR7-D.mtf", "gunnery": 4, "piloting": 5}]}],
+    "board": "16x17_Grassland_1.board", "battles": 1, "seed": 7, "max_turns": 3}
+
+NODE = r"""
+const { chromium } = require('playwright');
+const PORT = +process.argv[2], SETUP = process.argv[3];
+const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
+(async () => {
+  const b = await chromium.launch(); const page = await (await b.newContext({ viewport: { width: 1100, height: 750 } })).newPage();
+  const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+  await page.goto(`http://127.0.0.1:${PORT}/play.html?view=top&none=1`);
+  await page.evaluate((s) => { localStorage.setItem('bm_play_setup', s); localStorage.setItem('bm_playback', '1'); localStorage.setItem('bm_pbspeed', '4'); localStorage.setItem('bm_view', 'top'); }, SETUP);
+  await page.goto(`http://127.0.0.1:${PORT}/play.html?view=top`);
+  // what playback showed, noted every 30 ms while the battle runs
+  await page.evaluate(() => {
+    const seen = (window.__seen = { bar: false, moveSteps: 0, line: false, lineGrew: false, card: 0, hexes: {} });
+    setInterval(() => {
+      if (typeof PB === 'undefined') return;
+      const bar = document.getElementById('pbbar'); if (bar && bar.offsetParent !== null) seen.bar = true;
+      if (PB.anim) { seen.line = true; if (PB.anim.t > 0 && PB.anim.t < 1) seen.lineGrew = true; }
+      const c = document.querySelectorAll('.selcard .pbw').length; if (c > seen.card) seen.card = c;
+      for (const u of (S.units || [])) { const h = (seen.hexes[u.label] = seen.hexes[u.label] || []); if (u.hex && h[h.length - 1] !== u.hex) h.push(u.hex); }
+    }, 30);
+  });
+  await page.waitForFunction(() => typeof PB !== 'undefined' && PB.watch && S.board && S.units && S.units.length === 4, null, { timeout: 60000 });
+  ok(true, 'the watched battle builds its map from the live feed');
+  await page.waitForFunction(() => S.over, null, { timeout: 240000 });
+  const r = await page.evaluate(() => ({ seen: window.__seen, phase: S.phaseText, log: S.log.length, follow: PB.follow, speed: PB.speed, footstep: 'footstep' in PB, sound: 'attackSound' in PB }));
+  ok(r.seen.bar, 'the playback bar shows while the bots play');
+  const most = Math.max(...Object.values(r.seen.hexes).map((h) => h.length));
+  ok(most >= 5, 'a unit is seen moving hex by hex (most hexes one unit passed through: ' + most + ')');
+  ok(r.seen.line && r.seen.lineGrew, 'an attack line is drawn and grows toward its target');
+  ok(r.seen.card >= 1, 'the unit card lists the weapons of an attack (' + r.seen.card + ' rows at most)');
+  ok(r.footstep && r.sound, 'the footstep and weapon sound hooks are there');
+  ok(/Battle over/.test(r.phase) && r.log > 10, 'the battle ends and its log is shown: ' + r.phase);
+  ok(errs.length === 0, 'no page error ' + errs.join(' '));
+  console.log(out.join('\n')); await b.close();
+})().catch((e) => { console.log(out.join('\n')); console.log('FAIL script: ' + e); process.exit(1); });
+"""
+
+
+def main():
+    if not shutil.which("node"):
+        print("SKIPPED: no node"); return 77
+    subprocess.run(["cargo", "build", "--release", "-q", "-p", "combatlab"], cwd=ENGINE, check=True, capture_output=True)
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+    proc = subprocess.Popen([LAB, "--no-browser", "--port", str(port), "--web", os.path.join(ENGINE, "lab", "web")], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=dict(os.environ, BTSIM_ROOT=REPO))
+    try:
+        if "running" not in proc.stdout.readline():
+            print("FAIL: combatlab did not start"); return 1
+        d = tempfile.mkdtemp(); js = os.path.join(d, "w.js"); open(js, "w").write(NODE)
+        env = dict(os.environ, NODE_PATH=subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip())
+        q = subprocess.run(["node", js, str(port), json.dumps(SETUP)], capture_output=True, text=True, env=env, timeout=400)
+        print(q.stdout.strip()); print(q.stderr.strip()[-600:])
+        return 0 if q.returncode == 0 and "FAIL" not in q.stdout else 1
+    finally:
+        proc.kill()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

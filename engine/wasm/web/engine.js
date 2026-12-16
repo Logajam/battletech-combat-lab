@@ -212,17 +212,20 @@
   const games = new Map();
   let nextGame = 1;   // a counter, not the count: a closed game's number is never given to a new game (code review S5)
   const humanTeams = (setup) => (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name);
-  const asBots = (setup) => ({ ...setup, teams: (setup.teams || []).map((t) => (t.bot === "human" ? { ...t, bot: "gladiator" } : t)) });
+  // a person's team as a bot team (the person answers in its place); a person's team with no units only watches, and is left out (play_session.rs `take_human_teams`)
+  const asBots = (setup) => ({ ...setup, teams: (setup.teams || []).filter((t) => t.bot !== "human" || (t.units || []).length).map((t) => (t.bot === "human" ? { ...t, bot: "gladiator" } : t)) });
 
   class PlayGame {
     constructor(id, setup, seed, resume, sim) {
       this.id = id; this.seq = 0; this.pending = null; this.end = null; this.failed = null; this.waiters = []; this.outbox = []; this.qwait = null; this.qsent = 0; this.qgot = 0; this.qn = 0;
+      this.feed = [];   // the replay steps as they happened (spectator playback): play_poll's "feed_from" asks for those after it
       this.sab = new SharedArrayBuffer(8 + (1 << 20));
       this.ctl = new Int32Array(this.sab, 0, 2); this.data = new Uint8Array(this.sab, 8);
       this.worker = new Worker("playworker.js");
       this.worker.onmessage = (e) => {
         const m = e.data;
         if (m.ev === "post") { this.seq++; this.pending = m.request; }
+        else if (m.ev === "feed") this.feed.push(m.item);
         else if (m.ev === "qreply") {
           // the engine answers queries in the order they were sent: a reply is the answer to query number ++qgot, and only the
           // query still waiting for that number takes it (a reply to a query that timed out is dropped, code review S2)
@@ -257,12 +260,18 @@
       if (this.pending) return { state: "pending", seq: this.seq, request: this.pending };
       return null;
     }
-    poll(waitMs) {
+    // with `from` (a number), also the replay steps fed after the first `from`; a new step ends the wait too (the desktop Lab's `poll_feed`)
+    poll(waitMs, from) {
+      const fresh = () => from != null && this.feed.length > from;
+      const out = (r) => (from == null ? r : { ...r, feed: this.feed.slice(from), feed_from: from });
       const now = this.state();
-      if (now) return Promise.resolve(now);
+      if (now || fresh()) return Promise.resolve(out(now || { state: "waiting" }));
       return new Promise((resolve) => {
-        const t = setTimeout(() => { this.waiters = this.waiters.filter((f) => f !== wake); resolve({ state: "waiting" }); }, waitMs);
-        const wake = () => { clearTimeout(t); resolve(this.state() || { state: "waiting" }); };
+        const t = setTimeout(() => { this.waiters = this.waiters.filter((f) => f !== wake); resolve(out({ state: "waiting" })); }, waitMs);
+        const wake = () => {
+          if (!this.state() && !fresh()) { this.waiters.push(wake); return; }
+          clearTimeout(t); resolve(out(this.state() || { state: "waiting" }));
+        };
         this.waiters.push(wake);
       });
     }
@@ -359,7 +368,7 @@
       case "play_poll": case "play_answer": case "play_query": {
         const g = games.get(body.game);
         if (!g) return { error: "no such game (the page was reloaded?)" };
-        if (name === "play_poll") return g.poll(Math.min(body.wait_ms || 25000, 60000));
+        if (name === "play_poll") return g.poll(Math.min(body.wait_ms || 25000, 60000), body.feed_from);
         if (name === "play_answer") return g.answer(body.seq, body.answer);
         return g.query(body.query);
       }

@@ -216,7 +216,7 @@
         while (this.state !== "open" && !this.autoStop && !this.left && this.room && !this.roomGone && Date.now() < this.autoUntil) {
           tries++;
           const w = retryWindow(Date.now() - this.autoStart);
-          try { await (this.room.role === "host" ? this._autoHost(w) : this._autoGuest()); } catch (e) { this.note("auto-error", { try: tries, e: String(e && e.message || e) }); }
+          try { await (this.room.role === "host" ? this._autoHost(w) : this.room.role === "watcher" ? this._autoWatcher(w) : this._autoGuest()); } catch (e) { this.note("auto-error", { try: tries, e: String(e && e.message || e) }); }
           if (this.state === "open") break;
           await sleep(Math.min(1000 * tries, 5000));
         }
@@ -283,6 +283,24 @@
       room.gen = got.gen; this._roomChanged();
       await this._waitOpen(25000);
     }
+    // A WATCHER'S RECONNECT (WATCHERS, below): the watcher leaves a new offer on its own seat (its secret proves the seat is its own) and waits for
+    // the host's page to answer it (the host looks for waiting seats now and then: lab_online.js `watchPoll`)
+    async _autoWatcher(w) {
+      const room = this.room;
+      this._newPc();
+      this._wire(this.pc.createDataChannel("game", { ordered: true }));
+      await this.pc.setLocalDescription(await this.pc.createOffer());
+      await this._gathered();
+      const put = await relayCall("POST", `/room/${room.code}/watch/${room.seat}/offer`, { offer: await pack(this.pc.localDescription), watcher: room.watcher });
+      if (!put.ok) { if (put.status === 404) this._gone("watch offer " + put.status); throw new Error("the relay said " + put.status); }
+      room.gen = put.json.gen; this._roomChanged();
+      const gap = w.host, polls = Math.round(w.offer / gap) + 6;
+      for (let i = 0; i < polls && this.state !== "open" && !this.left && !this.autoStop && Date.now() < this.autoUntil; i++) {
+        await sleep(gap);
+        let a = null; try { a = await relayCall("GET", `/room/${room.code}/watch/${room.seat}/answer?w=${encodeURIComponent(room.watcher)}`); } catch (e) { continue; }
+        if (a.ok && a.json.answer && a.json.gen === room.gen) { await this.acceptAnswer(a.json.answer); await this._waitOpen(20000); return; }
+      }
+    }
     // the next game event from the other machine, in order (waits for it)
     nextGame() {
       return new Promise((res) => { const take = () => res(this.gameQ.shift()); if (this.gameQ.length) take(); else this.gameWait.push(take); });
@@ -315,7 +333,7 @@
       const head = el("h3", { textContent: opts.title || "Play online" }); head.style.margin = "0 0 8px";
       const body = el("div");
       box.append(head, body, say);
-      const cancel = btn("Cancel", () => { if (role === "host" || role === "guest") peer.close(); finish(null); });
+      const cancel = btn("Cancel", () => { if (role) peer.close(); finish(null); });
       box.append(cancel);
       const text = (s) => { const p = el("p", { textContent: s }); p.style.margin = "6px 0"; return p; };
       const copy = (t) => btn("Copy", async () => { try { await navigator.clipboard.writeText(t.value); say.textContent = "Copied."; } catch (e) { t.select(); say.textContent = "Select the text and copy it."; } });
@@ -390,17 +408,49 @@
         body.append(text("Type the short code the host gave you (or paste their long code):"), theirs, btn("Join", go), text("Long codes only: send this reply code back to the host:"), out, copy(out));
         if (code) go();
       }
+      // WATCH A GAME (WATCHERS): the watcher types the same short room code; its page leaves an offer on a watch seat and waits for the host's page
+      // to answer it (the host's page looks every few seconds while the lobby is open). Short codes only: a watcher needs the relay.
+      async function watchFlow() {
+        peer.autoStop = true;
+        role = "watcher"; body.innerHTML = "";
+        const theirs = area(false); theirs.rows = 1;
+        const go = async () => {
+          const code = String(theirs.value).trim().toUpperCase();
+          if (!isShortCode(code)) { say.textContent = "Type the short room code the host gave you."; return; }
+          if (!relayUrl()) { say.textContent = "Watching needs the relay, which is not set up on this page."; return; }
+          say.textContent = "Joining as a watcher (a few seconds)...";
+          try {
+            const offer = await peer.host();
+            const r = await relayCall("POST", `/room/${code}/watch`, { offer });
+            if (!r.ok) throw new Error(r.json.error === "not found" ? "Watching is not available on this server yet." : r.json.error || "the relay said " + r.status);   // an older relay has no watch seats
+            peer.room = { code, role: "watcher", seat: r.json.seat, watcher: r.json.watcher, gen: 0 };
+            peer.roomGone = false; peer._roomChanged();
+            say.textContent = "Waiting for the host's page to let you in...";
+            for (let i = 0; i < 300 && !done && peer.state !== "open"; i++) {
+              await sleep(i < 40 ? 1500 : 4000);
+              if (done) return;
+              let a = null; try { a = await relayCall("GET", `/room/${code}/watch/${r.json.seat}/answer?w=${encodeURIComponent(r.json.watcher)}`); } catch (e) { continue; }
+              if (a.ok && a.json.answer) { await peer.acceptAnswer(a.json.answer); say.textContent = "Connecting..."; return; }
+            }
+            if (!done) say.textContent = "The host's page did not answer. Check the code and try again.";
+          } catch (e) { say.textContent = e.message || String(e); }
+        };
+        body.append(text("Type the short code of the game you want to watch:"), theirs, btn("Watch", go));
+      }
       if (opts.joinCode) joinFlow(opts.joinCode);
+      else if (opts.only === "watch") watchFlow();
       else if (opts.only === "host") hostFlow();
       else if (opts.only === "join") joinFlow("");
       else {
         body.append(text("Play a battle against another person. One of you hosts, the other joins; each trades one code with the other (no account, no server)."),
-          btn("Host a game", hostFlow), btn("Join a game", () => joinFlow("")));
+          btn("Host a game", hostFlow), btn("Join a game", () => joinFlow("")), btn("Watch a game", watchFlow));
       }
     });
   }
 
   window.OnlinePeer = OnlinePeer;
+  // the relay, for the lobby's host side of the watch seats (lab_online.js `watchPoll`)
+  window.onlineRelay = { call: relayCall, url: relayUrl };
   OnlinePeer.RETRY = RETRY; OnlinePeer.GAME_AUTO_MS = GAME_AUTO_MS; OnlinePeer.AUTO_MS = AUTO_MS;   // for the tests
   window.onlineConnectDialog = connectDialog;
   window.ONLINE_PROTO = PROTO;

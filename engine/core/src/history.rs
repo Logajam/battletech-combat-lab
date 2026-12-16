@@ -105,6 +105,22 @@ impl History {
         self.heat.push(heat_now(b));
     }
 
+    /// SPECTATOR PLAYBACK: the step just marked, for the page while the battle goes on: {"i": its number, "step", "events": the event
+    /// records of its "ev" slice}; with `head`, also {"head": units, teams, team order, board} (what a page with no units of its own
+    /// draws the map from). Reads only.
+    pub fn feed_item(&self, b: &Battle, head: bool) -> Value {
+        let Some(step) = self.steps.last() else { return Value::Null };
+        let mut item = json!({"i": self.steps.len() - 1, "step": step});
+        if let (Some(f), Some(t)) = (step["ev"][0].as_u64(), step["ev"][1].as_u64()) {
+            let list = &b.log.ev.list;
+            item["events"] = Value::Array(list[(f as usize).min(list.len())..(t as usize).min(list.len())].iter().map(|e| crate::events::event_json(b, e)).collect());
+        }
+        if head {
+            item["head"] = json!({"mechs": self.data.get("mechs"), "teams": self.data.get("teams"), "team_order": self.data.get("team_order"), "board": self.data.get("board"), "seed": self.data.get("seed")});
+        }
+        item
+    }
+
     /// The record SO FAR, without ending it (REC layer: a game parked at a question; the replay overlay reads this). Changes nothing.
     pub fn snapshot(&self, b: &Battle) -> Value {
         let mut data = self.data.clone();
