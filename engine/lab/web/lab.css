@@ -37,7 +37,7 @@ button, input, select { font: inherit; color: var(--dark); }
 .raised { background: var(--face); border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); box-shadow: inset -1px -1px 0 var(--shadow); }
 .sunken { background: var(--field); border: 2px solid; border-color: var(--shadow) var(--light) var(--light) var(--shadow); box-shadow: inset 1px 1px 0 var(--dark); }
 
-.window { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--face); }
+.window { height: 100vh; height: 100dvh; height: var(--app-h, 100dvh); display: flex; flex-direction: column; background: var(--face); }
 .titlebar { display: flex; align-items: center; gap: 8px; background: var(--title); color: var(--title-text); font-weight: bold; padding: 3px 4px 3px 6px; }
 .titlebar .box { width: 18px; height: 16px; background: var(--face); border: 1px solid var(--dark); box-shadow: inset 1px 1px 0 var(--light), inset -1px -1px 0 var(--shadow); flex: none; }
 .titlebar .name { flex: 1; text-align: center; letter-spacing: .02em; }
@@ -544,7 +544,7 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
   .logo { width: 34px; height: 34px; }
   .brand .name { font-size: 16px; }
   .picker { height: min(60vh, 480px); }
-  .dialog.about, .dialog.custom { max-height: calc(100dvh - 24px); }
+  .dialog.about, .dialog.custom { max-height: calc(100dvh - 24px); max-height: calc(var(--app-h, 100dvh) - 24px); }
   .dialog-body { overflow: auto; }
 }
 .win.team:not(.float) { resize: none; }
@@ -583,7 +583,7 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
   .info-line { gap: 6px; }
   .actionbar { padding-top: 3px; padding-bottom: calc(3px + env(safe-area-inset-bottom, 0px)); }
   .ab, .commit { min-height: 44px; }
-  .picker { height: calc(100dvh - 130px); }
+  .picker { height: calc(100dvh - 130px); height: calc(var(--app-h, 100dvh) - 130px); }
   .chip { min-height: 34px; padding: 2px 8px; }
   .menu { top: 40px; }
 }

@@ -13,6 +13,27 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="BattleROM">
+<script>
+// THE PAGE'S HEIGHT FROM THE WINDOW ITSELF (Daniel, 2026-12-16: opened from the home screen icon, "the bottom of the screen is out of bounds.
+// Rotating to landscape and back fixes it"): a full-screen app's window can settle to its final size after the page has laid itself out, and the
+// browser's viewport units (100dvh) keep the first size until a rotation. --app-h is the window's real height, measured again on every resize,
+// rotation and return to the page, and a few times while the app settles after it opens; the layout's heights use it (100dvh until it is set).
+(function () {
+  let last = 0;
+  const fit = (nudge) => {
+    const h = Math.round(window.innerHeight || document.documentElement.clientHeight || 0); if (!h || h === last) return;
+    const first = !last; last = h; document.documentElement.style.setProperty("--app-h", h + "px");
+    if (nudge && !first) window.dispatchEvent(new Event("resize"));   // the page's own layout code listens for resize; a quiet change gets one
+  };
+  fit(false);
+  addEventListener("resize", () => fit(false)); addEventListener("orientationchange", () => setTimeout(() => fit(true), 300)); addEventListener("pageshow", () => fit(true));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) fit(true); });
+  if (window.visualViewport) visualViewport.addEventListener("resize", () => fit(true));
+  if (window.matchMedia) for (const m of ["fullscreen", "standalone"]) { const q = matchMedia("(display-mode: " + m + ")"); if (q.addEventListener) q.addEventListener("change", () => fit(true)); }
+  if (window.ResizeObserver) new ResizeObserver(() => fit(true)).observe(document.documentElement);
+  for (const ms of [0, 100, 300, 700, 1500, 3000]) setTimeout(() => fit(true), ms);
+})();
+</script>
 <style>
 :root,[data-theme="slhisd"]{--bg:#12161b;--panel:#1a1f26;--face:#252c35;--hi:#39434f;--sh:#0c0f13;--bd:#6d7a88;--tx:#e6ebf0;--title:#3f5f80;--titletx:#dfe8f1;--ok:#6fbf86;--warn:#dba94a;--err:#e07468;--muted:#a3b2c1;--field:#1d242c;--dis:#8795a5;--link:#8fb2d4;--map:#0f1318;--go:#2f6a49;--rad:2px}
 [data-theme="slhis"]{--bg:#e8ebee;--panel:#f3f5f7;--face:#dfe3e8;--hi:#ffffff;--sh:#9aa3ab;--bd:#6b757f;--tx:#1d252d;--title:#516c88;--titletx:#fff;--ok:#2f7d4b;--warn:#8a5a00;--err:#a63b32;--muted:#4a545e;--field:#ffffff;--dis:#6b757f;--link:#2f5a85;--map:#cfd5db;--go:#2f7d4b;--rad:2px}
@@ -30,8 +51,8 @@ button.sm{min-height:26px;padding:0 7px;font-size:12px}
    reference_art/battlerom_ui/battlerom_frame_mockup.html). The map layer fills the screen; the page's parts lie on top of it in two panels:
    sideways = your enemy's side on the left, yours on the right; upright = bands above and below. The square between them is kept clear
    unless a wing or the inspector covers it. ===== */
-#app{--pg-bd:transparent;position:fixed;inset:0;height:100dvh}
-#app{position:relative;background:var(--bg);color:var(--tx);font:13px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid var(--pg-bd);overflow:hidden;min-width:0;width:100%;height:100%;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{--pg-bd:transparent;position:fixed;inset:0;height:100dvh;height:var(--app-h,100dvh)}
+#app{position:relative;background:var(--bg);color:var(--tx);font:13px/1.35 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid var(--pg-bd);overflow:hidden;min-width:0;width:100%;height:100%;height:var(--app-h,100%);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #app button.go{background:var(--go);border-color:var(--ok);color:#fff;font-weight:600}
 #app button.on{outline:2px solid var(--link)}
 #app button:disabled{opacity:.45;cursor:default}

@@ -53,7 +53,7 @@ function drawDropLines(layer) {
 function syncTabletop() {
   const live = S.units.filter((u) => u.hex && !u.destroyed);
   const gs = ghostSpot();
-  MV.setUnits(live.map((u) => ({ id: u.id, hex: u.hex, facing: u.facing, tons: u.tons, colour: teamColour(u), mech: u.mech, prone: !!u.prone, sel: S.sel === u.id }))
+  MV.setUnits(live.map((u) => ({ id: u.id, hex: u.hex, facing: u.facing, torso: torsoFacing(u), tons: u.tons, colour: teamColour(u), mech: u.mech, prone: !!u.prone, sel: S.sel === u.id }))
     .concat(gs ? [{ id: "ghost", hex: gs.hex, facing: gs.facing, tons: gs.u.tons, colour: teamColour(gs.u), mech: gs.u.mech, ghost: true }] : []));
   MV.setOccupied(live.map((u) => u.hex));
   const f = live.map((u) => ({ label: u.hex, up: 24 })); if (S.path) for (const st of S.path) f.push({ label: st.hex, up: 12 }); if (S.dest) f.push({ label: S.dest, up: 12 });
@@ -1093,6 +1093,14 @@ function plannedStance(u) {
   return UI.flip ? { twist: 0, flip: true } : UI.twist != null ? { twist: UI.twist, flip: false } : null;
 }
 const plannedFlip = (u) => !!(plannedStance(u) || {}).flip;
+// THE WAY THE TORSO FACES (Daniel, 2026-12-16: "When a mech torso twists the sprite on top should change its facing to match"): the twist picked
+// for the shot being planned, else the one the engine has, turned from the legs' facing. The sprite on the base turns with it; the base and its
+// front stripes stay with the legs.
+function torsoFacing(u) {
+  const f = COMPASS.indexOf(u.facing); if (f < 0) return u.facing;
+  const pl = plannedStance(u), tw = pl && !pl.flip ? pl.twist : u.twist || 0;
+  return COMPASS[(f + tw + 12) % 6];
+}
 // THE TO-HIT BOX AND THE RANGE BOX (Daniel, 2026-11-27): the white to-hit number of an enemy sits on the RIGHT side of its placard, with the
 // current range from the active unit in a box beside it. The to-hit box goes dim and dashed when the weapon in focus (or, with none in focus, every
 // weapon) cannot reach that enemy, so a long shot no longer looks like a live one. Tap it for the line items, as before.

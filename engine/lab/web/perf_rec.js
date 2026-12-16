@@ -57,26 +57,35 @@
   }
 
   // ---- the 3D view's renderer (mapview.js `three`): its render and its draw call are wrapped while recording
-  let three = null;
+  let three = null, threeR = null;
+  // the automatic quality (tabletop.js) can swap the renderer for a new one (smoothing off): the per-second sample hooks the new one too
   function hookThree() {
     const V = typeof MV !== "undefined" && MV.three ? MV.three() : null;
-    if (V === three) return; unhookThree(); three = V; if (!V) return;
-    V.render = span("tt.render", V.render);
-    const rd = (V.__perfRd = V.renderer.render);
-    V.renderer.render = span("gl.draw", function (scene, camera) {
-      rd.call(V.renderer, scene, camera);
+    if (V !== three) { unhookThree(); three = V; if (!V) return; V.render = span("tt.render", V.render); }
+    if (!V || V.renderer === threeR) return;
+    if (threeR && threeR.__perfRd) { threeR.render = threeR.__perfRd; delete threeR.__perfRd; }
+    const rr = (threeR = V.renderer), rd = (rr.__perfRd = rr.render);
+    rr.render = span("gl.draw", function (scene, camera) {
+      rd.call(rr, scene, camera);
       // THE GRAPHICS PROBE: once every 2 s, wait for this frame to be drawn by reading one pixel back
       if (R && now() - R.probeAt > 2000) {
         R.probeAt = now();
-        try { const gl = V.renderer.getContext(), px = new Uint8Array(4), t = now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); R.probe.push(now() - t); } catch (e) { /* no probe on this browser */ }
+        try { const gl = rr.getContext(), px = new Uint8Array(4), t = now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); R.probe.push(now() - t); } catch (e) { /* no probe on this browser */ }
       }
     });
   }
   function unhookThree() {
+    if (threeR && threeR.__perfRd) { threeR.render = threeR.__perfRd; delete threeR.__perfRd; }
+    threeR = null;
     if (!three) return;
     if (three.render && three.render.__perfOrig) three.render = three.render.__perfOrig;
-    if (three.__perfRd) { three.renderer.render = three.__perfRd; delete three.__perfRd; }
     three = null;
+  }
+  // the 3D quality level (tabletop.js qInfo), as a line of the report
+  function quality(V) {
+    if (!V || !V.qInfo) return "";
+    const q = V.qInfo();
+    return `level ${q.level + 1} of ${q.of} (pixel ratio ${r1(q.ratio)}, antialias ${q.aa ? "on" : "off"})`;
   }
 
   // ---- the frame loop, the heartbeat and the per-second sample
@@ -99,6 +108,7 @@
   function sample() {
     if (!R) return;
     hookThree();
+    if (three && three.q) for (const c of three.q.changes) if (c.t > R.qSeen) { R.qSeen = c.t; mark(`3D quality to level ${c.to + 1} (${c.why})`); }
     const app = document.getElementById("app"), info = three && three.lastInfo;
     const marks = (typeof gDyn !== "undefined" && gDyn ? gDyn.childElementCount : 0) + (typeof gTop !== "undefined" && gTop ? gTop.childElementCount : 0);
     R.secs.push({ t: sinceStart(), n: R.sec.n, worst: R.sec.worst, lag: R.sec.lag, nodes: app ? app.getElementsByTagName("*").length : 0, marks,
@@ -136,7 +146,7 @@
   function start() {
     if (R && R.on) return;
     const t = now();
-    R = { on: true, t0: t, last: t, end: 0, frames: [], dropped: 0, lags: [], secs: [], marks: [], tot: {}, probe: [], probeAt: 0, sec: { n: 0, worst: 0, lag: 0 },
+    R = { on: true, t0: t, last: t, end: 0, qSeen: performance.now(), frames: [], dropped: 0, lags: [], secs: [], marks: [], tot: {}, probe: [], probeAt: 0, sec: { n: 0, worst: 0, lag: 0 },
       beatDue: t + 50, errAt: Date.now() };
     cur = {}; topMs = 0; depth = 0;
     R.startState = settings();
@@ -169,7 +179,7 @@
     const b = typeof S !== "undefined" && S.board ? `${S.board.width}x${S.board.height} hexes` : "no board yet";
     return { view: typeof MV !== "undefined" && MV.is3d && MV.is3d() ? "3D tabletop" : "flat map", gl, board: b, units: typeof S !== "undefined" ? (S.units || []).filter((u) => u.hex && !u.destroyed).length : 0,
       watch: !!pb.watch, online: typeof ONL !== "undefined" && !!ONL, speed: pb.speed, follow: pb.follow, dbg: !!o.dbg, ids: !!o.ids, fx: !!o.fx, los: !!o.los, look: o.look,
-      log: typeof S !== "undefined" ? (S.log || []).length : 0, glName: typeof dbgGl === "function" ? dbgGl() : "" };
+      log: typeof S !== "undefined" ? (S.log || []).length : 0, glName: typeof dbgGl === "function" ? dbgGl() : "", q: quality(V) };
   }
 
   // ---- THE REPORT: plain text, a few pages long at most, the answers first
@@ -181,6 +191,7 @@
     if (window.BUGREPORT) for (const [k, v] of BUGREPORT.facts()) if (["Build", "Browser", "System", "Screen", "Input", "Isolated (shared memory)"].includes(k)) out.push(`${k}: ${v}`);
     out.push(`Graphics: ${en.glName || st.glName || "unknown"}`);
     if (en.gl || st.gl) out.push(`3D: ${en.gl || st.gl}`);
+    if (st.q || en.q) out.push(`3D quality (set automatically): ${st.q === en.q ? en.q : `${st.q || "?"} at the start, ${en.q || "?"} at the end`}`);
     out.push(`View: ${en.view}; board ${en.board}; ${en.units} units on the map; ${en.watch ? "watching bots" : en.online ? "online game" : "local game"}; playback speed ${en.speed}x, camera follows ${en.follow ? "on" : "off"}`,
       `Options: debug info ${en.dbg ? "on" : "off"}, widget labels ${en.ids ? "on" : "off"}, field effects ${en.fx ? "on" : "off"}, line-of-sight shade ${en.los ? "on" : "off"}, look ${en.look}`,
       `Battle report lines: ${st.log} at the start, ${en.log} at the end`, "");

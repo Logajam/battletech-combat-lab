@@ -1,3 +1,40 @@
+### 2026-12-16 (CR-PERF2) - The 3D view sets its own quality, and a settled camera stops drawing (REVIEW PENDING (higher-level model))
+- Daniel's performance report (Firefox, Intel HD Graphics 400, 150% screen scaling, bot watch, 2.5 frames a second): 76% of the time was the 3D
+  draw call (307 ms a frame) on a 1917x922 smoothed canvas, 161 draw calls, 84k triangles; playback logic under 1 ms. His call on the fix
+  (2026-12-16): "Some of those go into the why would this even be a setting? Not drawing when nothing happens seems like a duh. In this case,
+  I think automation is the way to go."
+- tabletop.js, AUTOMATIC 3D QUALITY: five levels (pixel ratio up to 2 with smoothing; ratio 1 with smoothing; ratio 1 without; 0.75; 0.5;
+  repeats dropped on an unscaled screen). Only frames drawn one after another are judged (camera turning, a unit moving), over 24 frames or 3 s;
+  slower than 50 ms a frame steps down one level, quicker than 20 ms three times running steps up, never to a level left for being slow this
+  visit. The level is remembered on the device (localStorage bm_q3d). Smoothing is fixed when a WebGL canvas is made, so V.makeRenderer puts a new
+  canvas and renderer in the old one's place (the scene carries over). No setting in the Menu; Debug info and the recorder report show the level.
+- tabletop.js, DRAW ONLY ON CHANGE: the view already drew only on request; the playback's camera follow asked for a frame every frame even after
+  the camera had arrived. aimApply now asks only when the camera moved (by its 0.001 signature).
+- perf_rec.js follows a swapped renderer, marks each quality change and adds a "3D quality (set automatically)" line.
+- Not done: merging more draw calls. Trees, rocks and the other props are already instanced (one draw per kind); whether the remaining draws
+  matter on Daniel's chip shows in his next report, once the pixels are fewer.
+- tests/check_web_perf.py: a settled follow asks for no frames; a slow judgement steps down; the no-smoothing level makes one new canvas that still
+  draws; quick frames step up but not to a level left for being slow; Debug info shows the level. It prints a TIMES line (fps, median frame,
+  quality reached) that the CI log keeps.
+- Fixed while merging main: CR-FIX3's comment on the torso twist ran over `pic.renderOrder = 4; g.add(pic);`, so no unit picture was added to
+  the 3D scene (caught before it was published). The code is back in front of the comment, and check_web_perf.py now checks every unit on the
+  map has its picture in the scene.
+### 2026-12-16 (CR-FIX3) - Torso twist turns the sprite, the PRONE flag clears when a unit stands in playback, the home screen app fits its window
+
+Daniel, 2026-12-16: "When a mech torso twists the sprite on top should change its facing to match. I saw a unit move while the prone tag stayed
+on for the movement. When using the widget to open battlerom, the bottom of the screen is out of bounds. Rotating to landscape and back fixes it."
+
+- Torso twist: `torsoFacing(u)` (play_questions.js) is the legs' facing turned by the twist picked for the shot being planned, else the engine's
+  `twist`. The flat map's sprite (play_map.js) and the 3D picture (tabletop.js, new unit field `torso`) turn to it; the hex base, its white
+  arrow and its front stripes stay with the legs, and the amber twist arrow is unchanged.
+- Prone in playback: a move step's state landed only after the hops, so a unit that stood up hopped along its route still flagged PRONE (and on
+  the half-height 3D base). `pbMove` now clears `prone` before the first hop when the step's events hold a successful STAND_ATTEMPT.
+- Home screen app: the Lab's `.window` (and the phone picker, the About and custom dialogs) and the play page's `#app` were sized by 100dvh / 100%,
+  which a full-screen app can keep at its first size when the window settles after launch. A small inline script in both pages' heads sets
+  `--app-h` to `innerHeight`, measured again on resize, rotation, return to the page, display-mode change, and a few times in the first 3 s
+  (a quiet change also sends one `resize` so the play page's own layout follows); the heights use `var(--app-h, 100dvh)`. Not seen on a phone
+  from here: Daniel's home screen launch is the test.
+
 ### 2026-12-16 (CR-PERF1) - The performance recorder, and a Troubleshooting section in the Menu (REVIEW PENDING (higher-level model))
 
 Daniel, 2026-12-16, after the frame rate fell to 1 while he watched two bots in the 3D view: "Could we add such a think to watch a game and
