@@ -115,6 +115,27 @@ STATUS 12/15: B1 workflow added (CR-NAMES). The $0 spending limit is a GitHub bi
 - 12/24: YouTube upload: title, description, timestamps, repo and site links drafted for Daniel; he publishes (a public post).
 - 12/25: final publish, release.
 
+## Where it stands (Wed 12/16, 15:45Z)
+- Done: A1 guess limit, A2/A3 metering, A4 names and battlerom.com (CR-DOMAIN, every publish writes the CNAME); B1 CI on GitHub Actions (green,
+  about 25 min a run; slow-runner timing still fails a website check now and then); C2 hex logo and installable app (CR-HEXLOGO); C3 abbreviations
+  (CR-ABBREV); D1 watching a bots' battle (CR-WATCH); D2 paced playback (Pause, Step, 0.5x to 4x); D3 in part (placards, arcs, CR-PLACARD2).
+  Site published 12/16 13:34Z from main 65f28198. Relay redeployed 12/16 (version fc71352f, per Daniel's session); it must hold main's
+  online_relay as of 823fa432 for the 5-character codes (CR-ROOM5) and the watch seats (CR-WATCH).
+- Release focus (Daniel, 12/16): "human interaction, program stability, and accurate implementation of the rules. And most of that is the
+  human interaction side of things."
+- C1 changed (Daniel, 12/15, project file battlerom/batch-c-fiddly-bits-2026-12-15.md): no one-tap Quick game. Setup is required, it is
+  prefilled, and holding Run replays the last game against a bot. What is left of C1: a more balanced default prefill.
+- D3 bots' "why" (and heat maps) is OUT for release (Daniel, 12/16: "wasn't planning on worrying about that yet"). Batch D is then done
+  apart from polish: D1 watching and D2 paced playback are in, and the D3 cues that stay (arcs, placards) are in. Bot behaviour (Hydra and
+  the rest) is not in any batch; it stays in the backlog for after release.
+- Open before the freeze: C1 balanced default prefill; C4 sounds (only the hooks, `PB.footstep`, `PB.attackSound`); C5 polish (the play
+  page, phone and desktop); B2 smoke set; E1 review of 45 REVIEW PENDING entries since 12/11 (11 of them 12/15-16); E2 rules pass.
+- Not in the batches yet: the move to a BattleROM repo for the public release (Daniel, 12/15: point battlerom.com at it once a release is
+  stable, keep this repo's site as the experimental build), with the About page cleaned up for it. About a day's work; best done 12/21-12/22
+  so the release candidate is published from the new repo.
+- Cut first if short: C4 sounds, then B2 down to start/move/fire/online on CI. Keep C5 polish, E1 review, E2 rules and the repo move:
+  they are the release focus.
+
 ## Day by day
 
 | Day | Work | Budget |
@@ -133,6 +154,7 @@ STATUS 12/15: B1 workflow added (CR-NAMES). The $0 spending limit is a GitHub bi
 | Fri 12/25 | Release | Duet |
 
 If something slips, cut in this order: C4 sounds, D3 "why" reasons, C3 abbreviations, D2 slower speeds. A1, A2, A4 and B are not cut.
+(12/16: D3 "why" is out, C3 and D2 are done; see Where it stands.)
 
 ## After release (stays in the backlog)
 Content Security Policy (F1), crate scan (F8), sealed fire declarations online (true commit-then-reveal, backlog), bot behaviour work

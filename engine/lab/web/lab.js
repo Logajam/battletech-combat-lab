@@ -131,7 +131,7 @@ function setup() {
 }
 
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify({ teams: lab.teams, map: lab.map, battles: $("battles").value, seed: $("seed").value, threads: $("threads").value, fullPower: $("full-power").checked, maxTurns: $("max-turns").value, options: lab.options, deploy: lab.deploy })); } catch (e) { /* storage off: nothing kept */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ teams: lab.teams, map: lab.map, battles: $("battles").value, seed: $("seed").value, threads: $("threads").value, fullPower: $("full-power").checked, maxTurns: $("max-turns").value, options: lab.options, deploy: lab.deploy, spectate: !!lab.spectate })); } catch (e) { /* storage off: nothing kept */ }
   $("estimate").textContent = "Press Estimate";
   drawCommit();
 }
@@ -161,6 +161,7 @@ function restore() {
     lab.map = { ...lab.map, ...saved.map };
     lab.options = saved.options || {};
     lab.deploy = { ...lab.deploy, ...(saved.deploy || {}) };
+    lab.spectate = !!saved.spectate;
     $("battles").value = saved.battles || 20; $("seed").value = "";   // blank on every visit = a new seed each run (Daniel, 2026-12-03: "Blank should be the default"); a fixed seed is typed in, or comes with a loaded setup, for that visit only
     $("threads").value = saved.threads || 0; $("max-turns").value = saved.maxTurns || 100;
     $("full-power").checked = !!saved.fullPower; $("threads").disabled = $("full-power").checked;

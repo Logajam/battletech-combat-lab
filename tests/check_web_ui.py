@@ -248,6 +248,19 @@ const { chromium } = require('playwright');
       check("the Runs counter greys out and shows 1", await p.isDisabled("#runs-btn") && (await p.textContent("#runs-val")) === "1");
       await p.selectOption("#tbot-1", "gladiator");
       check("a bot again: Run N and the counter is back", /^Run /.test(await p.textContent("#commit-btn .lab")) && !(await p.isDisabled("#runs-btn")));
+      // SPECTATE (Daniel, 2026-12-16): with only bots, the spare slot is a Spectate toggle; on, the big button reads Watch, Runs shows 1, and the game
+      // handed to the play page carries an empty person's team (no Team 3 on the setup page); off, Run N and the count come back
+      check("only bots: the spare slot is Spectate", (await p.textContent("#ready-btn .l")) === "Spectate" && !(await p.isDisabled("#ready-btn")));
+      await p.click("#ready-btn");
+      check("Spectate on: Watch, the Runs counter shows 1, the button stays pressed", (await p.textContent("#commit-btn .lab")) === "Watch" && await p.isDisabled("#runs-btn") && (await p.textContent("#runs-val")) === "1" && (await p.getAttribute("#ready-btn", "aria-pressed")) === "true");
+      check("Spectate adds no team to the setup page", (await p.evaluate(() => lab.teams.length)) === 2);
+      const handed = await p.evaluate(async () => { const o = window.openPlay; window.openPlay = () => {}; try { localStorage.removeItem("bm_play_setup"); await playGame(); } finally { window.openPlay = o; } const s = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); return s && { n: s.teams.length, watch: s.teams.filter((t) => t.bot === "human" && !t.units.length).length, battles: s.battles, err: document.getElementById("run-error").textContent }; });
+      check("the watched game carries an empty person's team and one battle", !!handed && handed.watch === 1 && handed.n === 3 && handed.battles === 1, JSON.stringify(handed));
+      await p.click("#ready-btn");
+      check("Spectate off: Run N and the counter is back", /^Run /.test(await p.textContent("#commit-btn .lab")) && !(await p.isDisabled("#runs-btn")) && (await p.getAttribute("#ready-btn", "aria-pressed")) === "false");
+      await p.selectOption("#tbot-1", "human");
+      check("a person's team: no Spectate in the spare slot", (await p.getAttribute("#ready-btn", "data-mode")) !== "spectate");
+      await p.selectOption("#tbot-1", "gladiator");
     }
     // a short press does not start a run (the button needs a hold)
     const bx = await p.locator("#commit-btn").boundingBox();
@@ -366,7 +379,8 @@ const { chromium } = require('playwright');
     await mp.click("#ready-btn"); await mp.waitForTimeout(500);
     check("Preview map opens the chosen map as a sheet", await mp.evaluate(() => document.getElementById("chosen-box").classList.contains("open")));
     await mp.click("#map-peek-close"); await mp.click("#tab-units"); await mp.waitForTimeout(300);
-    check("on the Units tab the spare slot is empty again", !(await mp.isVisible("#ready-btn")));
+    // off the Map tab it goes back to what it is there: with only bots in the game, Spectate (Daniel, 2026-12-16)
+    check("on the Units tab the spare slot is Spectate again (only bots play)", await mp.isVisible("#ready-btn") && (await mp.textContent("#ready-btn .l")) === "Spectate", await mp.textContent("#ready-btn .l"));
     // THE TEAM LIST ON AN UPRIGHT PHONE (Daniel, 2026-12-15): unit and model in their own columns; Gunnery and Piloting have up and down arrows,
     // and their columns are exactly the box plus its arrows wide, so Configure and Remove show without scrolling sideways. Tried with the
     // library's longest unit name in the team, at the common phone widths.

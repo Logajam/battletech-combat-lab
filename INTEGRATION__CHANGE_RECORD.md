@@ -11,6 +11,19 @@ Daniel, 2026-12-16: "Activation sequence should go in the same order as was decl
 - play_questions.js `ACT`: the page notes the order the person's units moved, and declared fire, each turn; at the next turn's move order and fire order questions the unit selected to begin with is the first candidate in last turn's order (a unit that did not act comes after). Turn 1, or a page reloaded mid-game, keeps the old default.
 - tests/check_web_fireui.py: 1b (the automatic twist turns the sprite; a planned weapon it leaves out greys, is not counted and comes off the plan with a tap) and 4b (activation order).
 
+### 2026-12-16 (CR-SPECTATE1) - A Spectate toggle in the action bar when only bots play
+
+Daniel, 2026-12-16: "If team 1 and 2 are bots, Context button slot 1 can become a Spectate button. Toggling it will set the run counter to 1. The refined
+method is to not need to add the Human Team 3... (Adding a 3rd team to view a game is a non obvious solution. This fixes that problem.)"
+
+- lab_units.js: the action bar's spare slot reads Spectate when no team is a person's and two teams have units (canSpectate). It is a toggle (pressed
+  look, aria-pressed); on, the big button reads Watch and the Runs counter shows 1 and greys out, as for a game with a person; off, Run N and the count
+  come back. The phone Map tab's Preview map still takes the slot on that tab; a lobby's Ready takes it while one is open.
+- lab_results.js playGame: with Spectate on, the game handed to the play page gets an empty person's team ("Spectator") and one battle; the setup page
+  shows no Team 3. lab.js keeps the toggle with the saved setup.
+- Checks: check_web_ui.py asserts the toggle, Watch, the counter, the handed-over setup, the way back, and that a person's team takes Spectate away;
+  its phone check expects Spectate in the spare slot off the Map tab.
+
 ### 2026-12-16 (CR-PLACARD2) - Placards sit outside the base with leader lines and always show bars; declared attack boxes show the weapon count; arc zig-zags on the ground
 
 Daniel, 2026-12-16: "transparent placards are too transparent. Placards should not be in the same space as the unit they represent... draw a line connecting
@@ -30,6 +43,18 @@ and structure bars to a placard regardless of how far away it is... red fills in
   each tile's top, so they stay connected across level changes; the overlay draws over the tabletop, so they show through raised terrain.
 - Checks: check_web_view.py asserts every unit has one placard, no placard covers a unit's base or another placard, no leader lines cross, each placard
   has three bars with the lost colours; check_web_fireorder.py asserts the declared arrow's box is a bare number and its line is wider than 3.
+
+### 2026-12-16 (CR-WATCH5) - A published build loads whole; a browser check of per-declaration playback against a bot
+- Asked: Daniel, 2026-12-16 14:17 UTC: "The attack animation is now waiting until everything has been declared and then playing everything in order.
+  ... I declare, it plays the animation. The enemy declares, it plays the animation for that attack." His game ran 18 minutes after the publish
+  that carried CR-WATCH4 (per-declaration playback).
+- Found: the engine sends each declaration before the next question (CR-WATCH4); a scripted human-vs-bot run shows it. The site's files were
+  each cached for 10 minutes on their own and loaded by plain names, so a page opened soon after a publish could run new scripts with the old
+  engine or the reverse; the old page played every attack at the phase's end, as he saw.
+- Changed: `tools/build_web_lab.py` `stamp_build`: every script, style sheet and engine file the built pages load (the lazily loaded 3D view
+  and 'Mech pictures included) is asked for as `name?v=<build>`, so a page runs one build whole. coi-sw.js keeps its plain name.
+- Test: `tests/check_web_declplay.py` (new, in the web group): a person against a bot; in a weapon attack phase the bot's declaration plays
+  between two of the person's declarations, and the person's own plays before their next question.
 
 ### 2026-12-16 (CR-TMM1) - The moved unit's TMM box shows the number alone
 

@@ -515,6 +515,8 @@ select, input[type=text], input[type=number], input[type=search] { min-height: 3
 .runs-pop { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
 .actionbar { flex: none; display: grid; grid-template-columns: 1fr 1fr 1.8fr 1fr 1fr; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--face); border-top: 1px solid var(--bd); }
 .ab { min-height: 58px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 12px; line-height: 1.15; text-align: center; cursor: pointer; background: var(--face); color: var(--dark); min-width: 0; }
+/* Spectate pressed in (Daniel, 2026-12-16): a toggle, so it stays down while it is on */
+.ab.on { background: var(--select); color: var(--title-text); box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--light); }
 .ab .big { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* the Runs button's arrows (Daniel, 2026-12-15): beside the number, stacked, so the button reads as a setting */
 .ab .rv { display: flex; align-items: center; gap: 4px; }
