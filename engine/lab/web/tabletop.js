@@ -298,6 +298,16 @@
     // the game's effects onto the hexes: a hex on fire in the board file stays on fire; smoke and mines come only from the game
     const applyEff = () => { const e = V.eff || {}; if (!V.M) return; const fires = new Set(e.fires || []), mines = new Set((e.mines || []).map((m) => m[0])), sm = new Map(e.smoke || []);
       for (const h of V.M.list) { if (h.fire0 === undefined) h.fire0 = h.fire; h.fire = h.fire0 || (fires.has(h.l) ? 1 : 0); h.mines = mines.has(h.l); h.smoke = sm.get(h.l) || 0; } };
+    // the playback aim (tt.aimStart): the camera looking from the fixed eye (V.aim) at yaw, tilt (degrees); its target is where that look meets the
+    // ground, so the eye does not move. aimSig says whether anyone else (the player's hand) has moved the camera since the aim last set it.
+    const AIM_NEAR = 2 * R * SQ3, AIM_RATE = 240, AIM_LAG = 0.12;
+    const aimSig = () => { const c = V.cam; return [c.tx, c.tz, c.dist, c.yaw, c.tilt].map((v) => v.toFixed(3)).join(","); };
+    const aimApply = (yaw, tilt) => {
+      const A = V.aim, c = V.cam, th = tilt * D2R, ps = yaw * D2R, out = A.ey * Math.tan(th);
+      c.yaw = yaw; c.tilt = tilt; c.tx = A.ex - out * Math.sin(ps); c.tz = A.ez - out * Math.cos(ps); c.dist = A.ey / Math.cos(th);
+      // no clampT here: its limit on where the target may lie would move the eye when the look runs off the table's edge (tilt is kept to 0..70 by aimStep)
+      A.sig = aimSig(); V.request();
+    };
     const tt = {
       settings: ST, onRender: null,
       // the board: build it and look at all of it
@@ -319,6 +329,44 @@
       lookBetween(a, b, t) { const A = V.M && V.M.hexes.get(a), B = V.M && V.M.hexes.get(b); if (!A || !B) return; V.stopAnim(); V.cam.tx = A.x + (B.x - A.x) * t; V.cam.tz = A.z + (B.z - A.z) * t; clampT(); V.request(); },
       camGet() { const c = V.cam; return { tx: c.tx, tz: c.tz, dist: c.dist }; },
       camSet(c) { V.glide(() => { V.cam.tx = c.tx; V.cam.tz = c.tz; V.cam.dist = c.dist; clampT(); }); V.request(); },
+      // SPECTATOR PLAYBACK FOLLOWS BY TURNING, NOT BY MOVING (Daniel, 2026-12-16: "I want to Pan and Tilt to follow the action. What is currently
+      // happening is Dolly and Truck. The location of the camera stays constant (Unless moved by the player.), It's angle is the variable that
+      // changes to track motion."). `aimStart` notes where the camera's eye is; each `aimStep` turns (yaw) and tilts it, from that same eye, toward
+      // a point of the table, and `aimBack` turns it back to the angles it started at. No zoom: the lens stays as it is, so far action looks smaller.
+      //  - the camera tilts up only as far as it is allowed to (clampT, 70 degrees from straight down): action past that sits above the middle;
+      //  - it turns the short way round, at most PB_TURN_RATE degrees a second, and eases in (the aim lags a little, so hex-by-hex hops don't jerk);
+      //  - within AIM_NEAR of the spot right under the eye it only tilts, keeping its heading (a point passing under the eye would spin it round);
+      //  - a hand on the camera (pan, zoom, turn) between two steps ends the following: the camera stays where the player put it and does not go back.
+      aimStart() {
+        V.stopAnim();                        // a glide still under way would read as a hand on the camera
+        const c = V.cam, th = c.tilt * D2R, ps = c.yaw * D2R;
+        V.aim = { ex: c.tx + Math.sin(th) * Math.sin(ps) * c.dist, ey: Math.cos(th) * c.dist, ez: c.tz + Math.sin(th) * Math.cos(ps) * c.dist, yaw: c.yaw, tilt: c.tilt, off: false, sig: "" };
+        V.aim.sig = aimSig();
+      },
+      // one frame toward the hex point a fraction t of the way from hex a to hex b; dt = seconds of playback; returns how far (degrees) it still has to turn
+      aimStep(a, b, t, dt) {
+        const A = V.aim, P = V.M && V.M.hexes.get(a), Q = V.M && V.M.hexes.get(b || a); if (!A || A.off || !P || !Q) return 0;
+        if (aimSig() !== A.sig) { A.off = true; return 0; }   // the player moved the camera
+        const c = V.cam, x = P.x + (Q.x - P.x) * t, z = P.z + (Q.z - P.z) * t, dx = A.ex - x, dz = A.ez - z, h = Math.hypot(dx, dz);
+        let yaw = c.yaw, tilt;
+        if (h > AIM_NEAR) { yaw = Math.atan2(dx, dz) / D2R; tilt = Math.atan2(h, A.ey) / D2R; }
+        else { const ps = c.yaw * D2R, along = dx * Math.sin(ps) + dz * Math.cos(ps); tilt = Math.max(0, Math.atan2(along, A.ey) / D2R); }
+        tilt = Math.max(0, Math.min(70, tilt));
+        let dy = ((yaw - c.yaw) % 360 + 540) % 360 - 180;     // the short way round
+        const dtl = tilt - c.tilt, left = Math.hypot(dy, dtl), ease = 1 - Math.exp(-dt / AIM_LAG), cap = AIM_RATE * dt;
+        const go = left > 1e-6 ? Math.min(left * ease, cap) / left : 0;
+        aimApply(c.yaw + dy * go, c.tilt + dtl * go);
+        return left * (1 - go);
+      },
+      // turn back to where the camera looked when aimStart was called, over a quarter of a second (not if the player took the camera)
+      aimBack() {
+        const A = V.aim; V.aim = null; if (!A || A.off || aimSig() !== A.sig) return;
+        V.aim = A; const y0 = V.cam.yaw, t0 = V.cam.tilt, dy = ((A.yaw - y0) % 360 + 540) % 360 - 180, dtl = A.tilt - t0, s0 = performance.now(), D = 250;
+        V.stopAnim();
+        const step = (now) => { if (V.aim !== A || aimSig() !== A.sig) { V.camAnim = null; if (V.aim === A) V.aim = null; return; } const p = Math.min(1, (now - s0) / D), e = 1 - Math.pow(1 - p, 3);
+          aimApply(y0 + dy * e, t0 + dtl * e); V.camAnim = p < 1 ? requestAnimationFrame(step) : null; if (p >= 1) V.aim = null; };
+        V.camAnim = requestAnimationFrame(step);
+      },
       // fit the hexes (labels) with a margin of marginHexes, never closer than about twelve hexes across
       focusOn(labels, marginHexes) {
         if (!V.M || !labels.length) return tt.fit();

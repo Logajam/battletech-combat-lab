@@ -1,3 +1,40 @@
+### 2026-12-16 (CR-WATCH3) - Playback: the camera follows by turning where it stands (pan and tilt), not by moving (REVIEW PENDING (higher-level model))
+
+Daniel, 2026-12-16: "using movie technical terms. I want to Pan and Tilt to follow the action. What is currently happening is Dolly and Truck. The
+location of the camera stays constant (Unless moved by the player.), It's angle is the variable that changes to track motion." The plan (no zoom;
+far action may sit above the middle; big swings at a capped speed; no spin near the spot under the camera; the flat view slides only as needed;
+a hand on the camera ends the following) went to him first; he answered "Build and publish. This is turning iterative based on feel."
+
+- `tabletop.js` `aimStart` / `aimStep` / `aimBack`: the eye's place is noted at the start of an action; each frame sets yaw and tilt so the look
+  from that same eye meets the action's point, and the target and distance follow from them, so the eye never moves. Turning eases in (0.12 s lag)
+  and is capped at 240 degrees a second (times the playback speed), the short way round; tilt stays within 0..70 degrees (past that the action
+  sits above the middle); within 2 hexes of the spot under the eye only the tilt changes. No clampT on the target while aiming (it would move the
+  eye at the table's edge). At the end it turns back to its first angles in 0.25 s. Any other change to the camera (the player's hand) ends the
+  following for that action and there is no turning back.
+- `mapview.js` `followStart` / `follow` / `followEnd`: the same calls for both views. The flat view, seen from above, has no angle: it keeps still
+  while the point is inside the middle of the clear area (18% margins), slides only as far as needed, and glides back at the end.
+- `play_playback.js`: `pbFollow` turns the camera toward `PB.aim` (the moving piece's hex, the jump's or the line's tip) every frame; before a move
+  or an attack it waits up to 0.9 s for the camera to get there (`pbSettle`), so a swing round to something behind reads as a turn. Replaces the
+  centreOn / lookBetween / camGet / camSet calls (kept in mapview.js, no longer used by playback).
+- Checked: the aim arithmetic in Node (the eye stays at the same place to 0.01 for targets on every side and past the tilt limit). Not checked in
+  a browser here (no Chromium in this container); `check_web_watch.py` runs the playback in CI.
+
+### 2026-12-16 (CR-WATCH2) - Playback: every attack lists its weapons; held fire is not shown; the attack line draws twice as fast (REVIEW PENDING (higher-level model))
+
+Daniel, 2026-12-16, on the live playback: "Also the attack information is not consistently being shown in the SelCard. Attack draw can be faster.
+(Though linger time seems good so far.)"
+
+- FOUND: the engine rolls every attack of a phase before it resolves the first (attack_resolution.rs), so the phase's ATTACK records all come in its
+  FIRST attack step's event slice and the later steps carry only HIT records. The page took each attack's weapons from its own step, so in 3 bot
+  battles (seed 7) 243 of 327 attack steps showed an empty card. Of those, 98 were held fire (HOLD_FIRE: no line of sight, no weapon can bear):
+  a line was drawn though nothing was declared.
+- FIX (`play_playback.js`): `PB.decl` keeps the phase's ATTACK and PHYS_ records from every fed step, shown or not (any step that is not an attack
+  ends the phase); an attack takes its own from them. An attack with none (held fire) is not shown. Checked against the 3 recorded battles: no
+  attack step that fired is left without weapons; physical attacks were already right.
+- Line: 0.05 s a hex, 0.2 to 0.6 s (was 0.1 s, 0.4 to 1.2 s). The time on screen after the line lands is what the first pacing gave (0.3 to 1.1 s).
+- `tests/check_web_watch.py`: every attack shown lists its weapons.
+- Not changed yet: the camera turning in place (pan and tilt) instead of sliding; the plan waits for Daniel.
+
 ### 2026-12-16 (CR-WATCH) - Watching a bots' battle: a player with no units watches, the engine feeds each step live, the page plays the other side's moves and attacks back at a pace that can be followed; online watchers (REVIEW PENDING (higher-level model))
 
 Daniel, 2026-12-15: "The base idea is to be able to watch 2 bots fight, which means slowing down their actions to something that can be followed. The

@@ -199,6 +199,33 @@
     // where the camera is, to go back to it after a spectator playback (`camSet` glides there; a view of the other kind is left alone)
     mv.camGet = () => (is3d() ? { d3: true, ...tt.camGet() } : mv.view ? { d3: false, ...mv.view } : null);
     mv.camSet = (c) => { if (!c || c.d3 !== is3d()) return; if (c.d3) tt.camSet(c); else glideTo({ x: c.x, y: c.y, w: c.w, h: c.h }); };
+    // SPECTATOR PLAYBACK FOLLOWS THE ACTION BY TURNING (Daniel, 2026-12-16: pan and tilt, not dolly and truck; the camera's place stays put unless
+    // the player moves it). The tabletop turns in place (tabletop.js `aimStart`). The flat view, seen from straight above, has no angle to turn: it
+    // stays still while the action is well inside the clear area, slides only as far as it must to keep it there, and slides back at the end.
+    // A hand on the camera ends the following for that action, and the camera stays where the player put it.
+    // followStart(); then follow(a, b, t, dt) every frame (a point t of the way from hex a to hex b; dt seconds): returns how far it still has to go
+    // (0 when it is there); followEnd(back): back = return to where it started.
+    let fl = null;
+    const viewSig = () => (mv.view ? [mv.view.x, mv.view.y, mv.view.w].map((v) => v.toFixed(2)).join(",") : "");
+    mv.followStart = () => { if (is3d()) return tt.aimStart(); stopGlide(); fl = mv.view ? { from: { ...mv.view }, sig: viewSig(), off: false } : null; };
+    mv.follow = (a, b, t, dt) => {
+      if (is3d()) return tt.aimStep(a, b, t, dt);
+      if (!fl || fl.off || !mv.view) return 0;
+      if (viewSig() !== fl.sig) { fl.off = true; return 0; }
+      const pa = mv.centre(a), pb = mv.centre(b || a); if (!pa || !pb) return 0;
+      const c = clearRect(), k = mv.view.w / c.W, px = pa[0] + (pb[0] - pa[0]) * t, py = pa[1] + (pb[1] - pa[1]) * t;
+      const x0 = mv.view.x + c.l * k, y0 = mv.view.y + c.t * k, w = c.w * k, h = c.h * k, mx = w * 0.18, my = h * 0.18;
+      const dx = px < x0 + mx ? px - (x0 + mx) : px > x0 + w - mx ? px - (x0 + w - mx) : 0;
+      const dy = py < y0 + my ? py - (y0 + my) : py > y0 + h - my ? py - (y0 + h - my) : 0;
+      if (!dx && !dy) return 0;
+      const go = 1 - Math.exp(-dt / 0.12);
+      mv.view = { ...mv.view, x: mv.view.x + dx * go, y: mv.view.y + dy * go }; applyView(); fl.sig = viewSig();
+      return Math.hypot(dx, dy) * (1 - go) / k;           // screen pixels still to go
+    };
+    mv.followEnd = (back) => {
+      if (is3d()) return back ? tt.aimBack() : null;
+      const f = fl; fl = null; if (back && f && !f.off && viewSig() === f.sig) glideTo(f.from);
+    };
     // the panels' reach over the map (pixels from each edge of the map's box); true when it changed
     mv.setInsets = (ins) => { const n = { l: Math.round(ins.l || 0), r: Math.round(ins.r || 0), t: Math.round(ins.t || 0), b: Math.round(ins.b || 0) }, o = mv.ins;
       const changed = n.l !== o.l || n.r !== o.r || n.t !== o.t || n.b !== o.b; mv.ins = n; if (tt) tt.setInsets(n); return changed; };
