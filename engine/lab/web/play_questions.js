@@ -115,6 +115,9 @@ const sheet = ask;
 async function send(answer) {
   if (S.req && S.req.fo && answer.unit == null) answer = { ...answer, unit: S.req.unit };   // a pick in the fire order: the answer names its unit (play_session.rs fire_order)
   if (SAVE.candidate && typeof TT !== "undefined") TT.commitCandidate();   // holding Modify: the new timeline is written now
+  // the order the person's units act in, for next turn's first pick (ACT)
+  if (S.req && (S.req.kind === "move_order" || S.req.kind === "movement")) actNote("move", S.req.kind === "move_order" ? answer.unit : S.req.unit);
+  if (S.req && (S.req.fo || S.req.kind === "fire_order" || (S.req.kind === "target" && !S.req.secondary))) actNote("fire", answer.unit != null ? answer.unit : S.req.unit);
   const seq = S.seq; if (S.req && S.req.unit != null && phaseKey() !== "move") UI.done.add(S.req.unit);
   S.req = null; S.decl = null; S.pv = null; S.fire = null; S.phys = null; ask(""); redraw();
   const r = await api("play_answer", { seq, answer });
@@ -317,7 +320,7 @@ HANDLERS.jump_boost = (r) => {
 // shows the unit chosen as if the engine had asked its target question, and the answer is {unit, target}: the pick and the plan's first target
 // together (the rest of the plan plays on as after any target question).
 const foReq = (r, id) => { const q = { ...r, ...r.fire[id], kind: "target", fo: true }; delete q.fire; return q; };
-HANDLERS.fire_order = (r) => { S.req = foReq(r, r.candidates[0]); S.fo = r; HANDLERS.target(S.req); };
+HANDLERS.fire_order = (r) => { const first = actFirst("fire", r.candidates); S.req = foReq(r, first != null ? first : r.candidates[0]); S.fo = r; HANDLERS.target(S.req); };
 function foSelect(id) {
   const r = S.fo; if (!r || !S.req || !S.req.fo || !r.candidates.includes(id) || id === S.req.unit) return;
   S.script = null; S.fire = null; S.decl = null; S.pv = null; S.aim = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.flip = false; UI.atkSel = null;
@@ -549,9 +552,24 @@ HANDLERS.movement = (r) => {
 };
 HANDLERS.move_order = (r) => {
   S.order = true; S.cands = r.candidates; S.views = S.views || {};
-  if (!r.candidates.includes(S.sel)) S.sel = r.candidates[0];
+  const first = actFirst("move", r.candidates);
+  if (first != null) S.sel = first; else if (!r.candidates.includes(S.sel)) S.sel = r.candidates[0];
   selectMover(S.sel);
 };
+// ACTIVATION ORDER (Daniel, 2026-12-16: "Activation sequence should go in the same order as was declared last turn ... So if I moved the atlas then
+// the Griffen this turn, next turn should start with the atlas. If I switch to the griffen then the turn after that it would start with the griffen.
+// The same logic applies to the Firing phase, tracked separately"). The page notes the order the person's units moved, and declared fire, each turn;
+// at the next turn's who-goes-next questions the unit selected to begin with is the first of the candidates in last turn's order (a unit that did
+// not act last turn comes after). With no last turn to go by, the old default stands.
+const ACT = { move: { turn: -1, now: [], last: [] }, fire: { turn: -1, now: [], last: [] } };
+function actTurn() { return +((S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1] || 0); }
+function actRoll(ph) { const a = ACT[ph], t = actTurn(); if (t !== a.turn) { if (a.now.length) a.last = a.now; a.now = []; a.turn = t; } return a; }
+function actNote(ph, id) { if (id == null) return; const a = actRoll(ph); if (!a.now.includes(id)) a.now.push(id); }
+function actFirst(ph, cands) {
+  const a = actRoll(ph), at = (id) => { const i = a.last.indexOf(id); return i < 0 ? Infinity : i; };
+  if (!a.last.length || !cands || !cands.length) return null;
+  return cands.slice().sort((x, y) => at(x) - at(y))[0];
+}
 async function selectMover(id) {
   const mu = unit(id); if (mu && mu.hex) MV.centreOn(mu.hex);      // the selected unit becomes the centre of the view (Daniel, 2026-12-05)
   S.sel = id; S.dest = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = [];
@@ -917,8 +935,8 @@ function syncAssign() {
 }
 const assignedElsewhere = (w) => S.fire && S.fire.assign.has(w.id) && S.fire.assign.get(w.id) !== S.fire.tcur;
 function fireTotals() {
-  const F = S.fire, per = new Map();
-  for (const [wid, t] of F.assign) { const row = ((F.pvt.get(t) || {}).req || { weapons: [] }).weapons.find((x) => x.id === wid) || {}; const p = per.get(t) || { n: 0, ev: 0, heat: 0 }; p.n++; p.ev += row.ev || 0; p.heat += row.heat || 0; per.set(t, p); }
+  const F = S.fire, per = new Map(), st = fireStance();   // a weapon the stance leaves out of arc does not fire, so it is not counted
+  for (const [wid, t] of F.assign) { if (st && stanceOut(t, st).includes(wid)) continue; const row = ((F.pvt.get(t) || {}).req || { weapons: [] }).weapons.find((x) => x.id === wid) || {}; const p = per.get(t) || { n: 0, ev: 0, heat: 0 }; p.n++; p.ev += row.ev || 0; p.heat += row.heat || 0; per.set(t, p); }
   let n = 0, ev = 0, heat = 0; for (const p of per.values()) { n += p.n; ev += p.ev; heat += p.heat; }
   return { per, n, ev, heat };
 }
@@ -950,11 +968,20 @@ function cycleTcur(dir) { const o = nearestFirst(); if (!o.length) return; const
 function fireGo() {
   const F = S.fire, D = S.decl; if (!F || !F.assign.size) return;
   const p = primaryOf(), order = [p, ...F.order.filter((t) => t !== p)];
-  const entries = order.map((t, i) => ({ twist: i === 0 ? UI.twist : null, flip: i === 0 && UI.flip, t, ids: [...F.assign].filter(([, x]) => x === t).map(([w]) => w), charge: D ? [...D.charge] : [], aim: D ? { ...D.aim } : {}, aimed: S.aim && t === F.tcur ? S.aim.loc : null }));
-  // the committed attacks stay on the field (Section 14, K2): one per target (I8)
-  const me = unit(F.unit); for (const e of entries) { const req = (F.pvt.get(e.t) || {}).req || { weapons: [] }; UI.mine.push({ a: me ? me.name : "", aid: F.unit, t: (tgtOf(e.t) || {}).name || "", tid: e.t, w: e.ids.map((id) => { const w = req.weapons.find((x) => x.id === id) || {}; return { n: w.name || id, tn: w.tn, parts: w.parts }; }) }); }
+  let entries = order.map((t, i) => ({ twist: i === 0 ? UI.twist : null, flip: i === 0 && UI.flip, t, ids: [...F.assign].filter(([, x]) => x === t).map(([w]) => w), charge: D ? [...D.charge] : [], aim: D ? { ...D.aim } : {}, aimed: S.aim && t === F.tcur ? S.aim.loc : null }));
   const ps = planStance(entries);
   if (ps) { entries[0].twist = ps.flip ? null : ps.twist; entries[0].flip = !!ps.flip; toast(`${stanceText(ps)} for this turn's fire, so the most of the planned weapons can bear`); }
+  // the weapons the stance leaves out of arc are not sent (the grid has them greyed); a target left with none drops out, and the stance goes with
+  // the new first declaration
+  const st = fireStance();
+  if (st) {
+    const lead = { twist: entries[0].twist, flip: entries[0].flip };
+    entries = entries.map((e) => ({ ...e, ids: e.ids.filter((w) => !stanceOut(e.t, st).includes(w)) })).filter((e) => e.ids.length);
+    if (!entries.length) return;
+    entries.forEach((e, i) => { e.twist = i === 0 ? lead.twist : null; e.flip = i === 0 && lead.flip; });
+  }
+  // the committed attacks stay on the field (Section 14, K2): one per target (I8)
+  const me = unit(F.unit); for (const e of entries) { const req = (F.pvt.get(e.t) || {}).req || { weapons: [] }; UI.mine.push({ a: me ? me.name : "", aid: F.unit, t: (tgtOf(e.t) || {}).name || "", tid: e.t, w: e.ids.map((id) => { const w = req.weapons.find((x) => x.id === id) || {}; return { n: w.name || id, tn: w.tn, parts: w.parts }; }) }); }
   S.script = { unit: F.unit, entries, i: 0, at: S.seq };
   send({ target: entries[0].t, ...boobyJ() });
 }
@@ -972,6 +999,32 @@ function planStance(entries) {
   let best = null;
   for (const c of lists[0]) { const n = lost(c); if (n != null && (best == null || n < best.n)) best = { c, n }; }
   return best && asIs != null && best.n < asIs ? { twist: best.c.flip ? 0 : best.c.twist, flip: !!best.c.flip } : null;
+}
+// THE AUTOMATIC TWIST, SHOWN WHILE PLANNING (Daniel, 2026-12-16: with front and rear weapons planned at one target, "when one was declared and the
+// automatic torso twist activated: The Sprite should show the torso twist, weapons that are no longer valid to be shot would change their state in
+// the weapon's grid"). With no twist or flip picked by hand, the stance the shot will take is worked out from the plan as it stands: the plan's
+// stance (planStance) for weapons on more than one target, else the engine's own pick for the first target (the first stance that leaves the
+// fewest of its planned weapons out, as play_session's declaration does). The sprite and the arc lines turn with it, and a planned weapon it leaves
+// out of arc greys on the grid (a tap takes it off the plan) and is not sent.
+function fireStance() {
+  const F = S.fire; if (!F || !S.req || S.req.kind !== "target") return null;
+  if (UI.flip) return { twist: 0, flip: true };
+  if (UI.twist != null) return { twist: UI.twist, flip: false };
+  if (!F.assign.size) return null;
+  const p = primaryOf(), order = [p, ...F.order.filter((t) => t !== p)];
+  const entries = order.map((t) => ({ t, ids: [...F.assign].filter(([, x]) => x === t).map(([w]) => w) }));
+  const ps = planStance(entries); if (ps) return ps;
+  const list = stanceList(entries[0].t); if (!list || !list.length) return null;
+  let best = null;
+  for (const c of list) { const n = entries[0].ids.filter((w) => (c.out || []).includes(w)).length; if (best == null || n < best.n) best = { c, n }; }
+  return { twist: best.c.flip ? 0 : best.c.twist, flip: !!best.c.flip };
+}
+// a target's stances as a first target (the plan's own numbers), else as the preview gives them now
+function stanceList(t) { const F = S.fire; return (F && F.full && F.full.get(t)) || (((F && F.pvt.get(t)) || {}).req || {}).twists || null; }
+// the planned weapons a stance leaves unable to fire at target `t`
+function stanceOut(t, st) {
+  const list = stanceList(t), m = list && list.find((x) => x.twist === (st.flip ? x.twist : st.twist) && !!x.flip === !!st.flip);
+  return m ? m.out || [] : [];
 }
 // The plan answers ONLY the questions that follow straight on from its own answers (`at` = the last question it answered; the engine numbers
 // every question it asks). The engine asks "another target?" only while the unit has weapons left to split, so a plan that used every weapon
@@ -993,7 +1046,7 @@ function scriptDecl(r) {
 // active unit's hex along the grid rays at 60 and 120 degrees either side of where its torso faces (Core p.102: front 120 degrees, each side 60,
 // rear 120), solid white between front and sides, amber between sides and rear; with a torso twist picked, the lines turn with it
 const COMPASS = ["N", "NE", "SE", "S", "SW", "NW"], NB_OF = { N: 4, NE: 5, SE: 0, S: 1, SW: 2, NW: 3 };   // neighbours(l)[NB_OF[facing]] is the hex that way
-function torsoIdx(u) { return (COMPASS.indexOf(u.facing) + (UI.twist != null ? UI.twist : u.twist || 0) + 12) % 6; }
+function torsoIdx(u) { const pl = plannedStance(u); return (COMPASS.indexOf(u.facing) + (pl ? (pl.flip ? 0 : pl.twist) : u.twist || 0) + 12) % 6; }
 // The four arc borders now run ALONG THE HEX EDGES, a zig-zag between the hexes of two sectors (Daniel, 2026-12-06: "zig-zag that follows the hex
 // borders"). A hex's sector comes from the angle of its centre against where the torso faces; a hex exactly on a ray belongs to the sector
 // nearer the front, so the line runs on the outer side of the ray's hexes.
@@ -1007,15 +1060,18 @@ function sectorOf(from, l, f) {
   const m = Math.abs(d), k = m <= 60 + e ? "F" : m <= 120 + e ? "S" : "R";
   return k === "F" ? "F" : k + (d > 0 ? "r" : "l");
 }
-// the hex-edge segment (a path piece) of hex `l` towards neighbour index `i`: corners i and i+1 of its outline (neighbours() is in that order)
-function edgePath(l, i, up) {
-  const q = HP(l, 1, up).split(" "), a = q[i].split(","), b = q[(i + 1) % 6].split(",");
+// the hex-edge segment (a path piece) of hex `l` towards neighbour index `i`: corners i and i+1 of its outline (neighbours() is in that order).
+// ON THE GROUND LAYER (Daniel, 2026-12-16: "The firing arc zig zags should stay on the ground layer of the map rather then be displayed on top of
+// terrain... They should still be visible under terrain"): in 3D every edge is drawn at the board's ground level (level 0), not on its tile's top, so
+// the zig-zag stays one connected line across level changes; the overlay draws over the tabletop, so the line shows through hills and buildings.
+function edgePath(l, i) {
+  const q = HP(l, 1, -MV.top(l)).split(" "), a = q[i].split(","), b = q[(i + 1) % 6].split(",");
   return a[0] === "0" && a[1] === "0" ? "" : `M${a[0]},${a[1]}L${b[0]},${b[1]}`;
 }
 // every edge between a hex where `inA(l)` holds and a board hex where it does not (a closed outline of the set, drawn on the set's side)
-function boundaryPath(labels, inA, up) {
+function boundaryPath(labels, inA) {
   let d = "";
-  for (const l of labels) { if (!inA(l)) continue; const nb = neighbours(l); for (let i = 0; i < 6; i++) if (S.board.hexes[nb[i]] && !inA(nb[i])) d += edgePath(l, i, up); }
+  for (const l of labels) { if (!inA(l)) continue; const nb = neighbours(l); for (let i = 0; i < 6; i++) if (S.board.hexes[nb[i]] && !inA(nb[i])) d += edgePath(l, i); }
   return d;
 }
 function drawArcLines(layer) {
@@ -1046,7 +1102,7 @@ function twistReq() {
   return all.find((r) => !r.secondary && r.twists.length > 1) || all[0] || null;
 }
 // the stance the unit's fire is planned with now: what the person picked on the arrows, else what the unit already declared this turn
-const stanceNow = (u) => (UI.flip ? { twist: 0, flip: true } : UI.twist != null ? { twist: UI.twist, flip: false } : { twist: u.twist || 0, flip: !!u.flip });
+const stanceNow = (u) => (UI.flip ? { twist: 0, flip: true } : UI.twist != null ? { twist: UI.twist, flip: false } : fireStance() || { twist: u.twist || 0, flip: !!u.flip });
 const twistLocked = (q) => !!(S.req && S.req.secondary) || !q.twists.some((t) => t.twist !== (q.twists[0] || {}).twist || t.flip !== (q.twists[0] || {}).flip);
 function stanceText(st) { return st.flip ? "Arms flipped" : st.twist ? `Torso twisted ${st.twist > 0 ? "right" : "left"}` : "Torso facing ahead"; }
 function drawTwistArrows(layer) {
@@ -1059,13 +1115,14 @@ function drawTwistArrows(layer) {
   const says = () => toast(locked ? `${stanceText(st)}: it stands for the rest of this turn's fire` : UI.twist == null && !UI.flip ? `${stanceText(st)} (automatic: the shot picks the best twist)` : stanceText(st));
   if (!locked) for (const tw of q.twists) { if (tw.flip) continue; const f = COMPASS[(f0 + tw.twist + 12) % 6]; if (!(f in byFacing)) { byFacing[f] = tw.twist; outOf[f] = tw.out || []; } }
   arrowRing(layer, u.hex, Object.keys(byFacing), cur, () => "#ffb000", (f) => {
-    const t = byFacing[f]; UI.twist = t === 0 ? null : t; UI.flip = false;   // one or the other a turn (Core p.61)
-    toast(UI.twist == null ? "Torso: automatic" : `Torso twisted ${UI.twist > 0 ? "right" : "left"}${outOf[f].length ? ` (${outOf[f].length} weapon${outOf[f].length > 1 ? "s" : ""} cannot bear)` : ""}`); redraw();
+    // tapping the body's facing goes back to automatic, unless the automatic stance is the twisted one shown: then it holds the torso ahead
+    const t = byFacing[f], auto = UI.twist == null && !UI.flip; UI.twist = t === 0 && !(auto && (st.twist || st.flip)) ? null : t; UI.flip = false;   // one or the other a turn (Core p.61)
+    toast(UI.twist == null ? "Torso: automatic" : UI.twist === 0 ? "Torso facing ahead" : `Torso twisted ${UI.twist > 0 ? "right" : "left"}${outOf[f].length ? ` (${outOf[f].length} weapon${outOf[f].length > 1 ? "s" : ""} cannot bear)` : ""}`); redraw();
   }, true, says);
   // THE ARM-FLIP ARROW, pointing to the unit's REAR (Daniel, 2026-12-12), when the unit may flip; once declared it is shown, and stands
   const fl = q.twists.find((x) => x.flip);
   if (locked) { if (st.flip) flipArrow(layer, u, true, says, Object.keys(byFacing)); return; }
-  if (fl) flipArrow(layer, u, UI.flip, () => { UI.flip = !UI.flip; if (UI.flip) UI.twist = null; toast(UI.flip ? `Arms flipped${fl.out.length ? ` (${fl.out.length} weapon${fl.out.length > 1 ? "s" : ""} cannot bear)` : ""}` : "Arms: automatic"); redraw(); }, Object.keys(byFacing));
+  if (fl) flipArrow(layer, u, UI.flip || !!st.flip, () => { UI.flip = !UI.flip; if (UI.flip) UI.twist = null; toast(UI.flip ? `Arms flipped${fl.out.length ? ` (${fl.out.length} weapon${fl.out.length > 1 ? "s" : ""} cannot bear)` : ""}` : "Arms: automatic"); redraw(); }, Object.keys(byFacing));
 }
 // THE ARM-FLIP ARROW (Core p.62): a STRAIGHT arrow in the ring of twist arrows, pointing at the unit's REAR, the way flipped arms point (Daniel,
 // 2026-12-12: the curved arrow that swept round from the front read as "some sort of weird arrow indicating turningness ... should be removed"; what he
@@ -1089,7 +1146,8 @@ function flipArrow(layer, u, on, onPick, taken) {
 function plannedStance(u) {
   if (!u || !S.req || (activeUnit() || {}).id !== u.id) return null;
   if (S.req.kind === "tag") { const st = tagStanceNow(); return st ? { twist: st.flip ? 0 : st.twist, flip: !!st.flip } : null; }
-  if (S.req.kind !== "target" && S.req.kind !== "declaration") return null;
+  if (S.req.kind === "target") return fireStance();   // the twist picked by hand, else the one the plan will take
+  if (S.req.kind !== "declaration") return null;
   return UI.flip ? { twist: 0, flip: true } : UI.twist != null ? { twist: UI.twist, flip: false } : null;
 }
 const plannedFlip = (u) => !!(plannedStance(u) || {}).flip;
@@ -1163,14 +1221,14 @@ function drawRings(layer) {
   if (rg.min) brackets.push(["min", rg.min]);
   for (const [band, n] of brackets) {
     if (!(n >= 1)) continue;
-    const d = boundaryPath(all, (l) => dist(me.hex, l) <= n && inTwist.has(l), 0);
+    const d = boundaryPath(all, (l) => dist(me.hex, l) <= n && inTwist.has(l));
     // a dark underlay so the darker greens (long range above all) still show on green ground (Daniel, 2026-12-06: no line was seen at long range's edge)
     if (d) el("path", { d, fill: "none", stroke: "#000", "stroke-opacity": ".55", "stroke-width": 4.6 * sw, "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
     if (d) el("path", { d, fill: "none", stroke: col[band], "stroke-width": 2.4 * sw, "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
   }
   // the weapon's own arc: the edges between a hex it can bear on and one it cannot, within its longest range
   const within = Object.keys(S.board.hexes).filter((l) => l !== me.hex && dist(me.hex, l) <= rg.long + 1);
-  const arcNow = boundaryPath(within, (l) => inNow.has(l), 0), arcAny = boundaryPath(within, (l) => inTwist.has(l), 0);
+  const arcNow = boundaryPath(within, (l) => inNow.has(l)), arcAny = boundaryPath(within, (l) => inTwist.has(l));
   if (arcAny) el("path", { d: arcAny, fill: "none", stroke: "#fff", "stroke-width": 2 * sw, "stroke-linejoin": "round", "pointer-events": "none" }, layer);
   if (arcNow && arcNow !== arcAny) el("path", { d: arcNow, fill: "none", stroke: "#fff", "stroke-width": 1.4 * sw, "stroke-dasharray": `${4 * sw} ${3 * sw}`, "pointer-events": "none" }, layer);   // the arc as it stands: the edge of what needs a twist
   if (O.cvd) for (const [band, n] of brackets) { if (band === "min") continue; const h = Object.keys(S.board.hexes).find((l) => dist(me.hex, l) === n && inTwist.has(l)); if (!h) continue; const [x, y] = at(h); const t = el("text", { x, y: y + 3 * sw, "text-anchor": "middle", "font-size": 9 * sw, "font-weight": 700, fill: col[band], "pointer-events": "none" }, layer); t.textContent = band[0].toUpperCase(); }
@@ -1248,10 +1306,14 @@ function drawMyAttacks(layer) {
   UI.mine.forEach((m, i) => {
     const A = unit(m.aid), T = tgtOf(m.tid); if (!A || !T || !A.hex || !T.hex) return;
     const hi = focus.has(m.aid) || focus.has(m.tid), s = (sc(A.hex) + sc(T.hex)) / 2, [x1, y1] = at(A.hex, 0), [x2, y2] = at(T.hex, 0), col = hi ? "#ffd400" : A.team !== S.myTeam ? "#e07468" : "#ffffff";
+    // a declared attack's arrow is wider than the plan's, with a dark edge, and its box holds the number of weapons alone (Daniel, 2026-12-16: the box
+    // with the to-hit number covered the Atlas's torso twist arrow; "Simplify the attack arrow's box to just the number of weapons in the attack. Make the
+    // attack arrows of previously declared attacks a bit wider."). The weapons and their numbers are a tap (or a long press) on it.
     const g = el("g", { "data-mine": i, style: "cursor:pointer" }, layer);
-    el("line", { x1, y1, x2, y2, stroke: col, "stroke-width": 2.2, "stroke-opacity": hi ? ".85" : ".25", "pointer-events": "none" }, g);
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, tns = m.w.map((y) => y.tn).filter((v) => v != null), txt = `\u25b8 ${m.w.length}${tns.length ? ` \u00b7 ${Math.min(...tns)}+` : ""}`;
-    el("rect", { x: mx - 22 * s, y: my - 8 * s, width: 44 * s, height: 16 * s, rx: 8 * s, fill: "#000", "fill-opacity": hi ? ".85" : ".4", stroke: col, "stroke-opacity": hi ? "1" : ".4", "stroke-width": 1.2 * s }, g);
+    el("line", { x1, y1, x2, y2, stroke: "#000", "stroke-width": 5.6, "stroke-opacity": hi ? ".5" : ".2", "pointer-events": "none" }, g);
+    el("line", { x1, y1, x2, y2, stroke: col, "stroke-width": 3.6, "stroke-opacity": hi ? ".85" : ".35", "pointer-events": "none", "data-mine-line": i }, g);
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, txt = String(m.w.length);
+    el("rect", { x: mx - (6 + txt.length * 3) * s, y: my - 8 * s, width: (12 + txt.length * 6) * s, height: 16 * s, rx: 8 * s, fill: "#000", "fill-opacity": hi ? ".85" : ".5", stroke: col, "stroke-opacity": hi ? "1" : ".5", "stroke-width": 1.2 * s, "data-mine-box": i }, g);
     const tx = el("text", { x: mx, y: my + 4 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "fill-opacity": hi ? "1" : ".5", "pointer-events": "none" }, g); tx.textContent = txt;
   });
 }

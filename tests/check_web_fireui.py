@@ -6,11 +6,13 @@ tests/check_web_fireui.py - THE FIRING AND MOVEMENT CONTROLS OF THE PLAY PAGE (D
 The real play page (play.html, the browser build, a phone-sized window) with a person's team:
   1. NEXT TARGET (action bar, context button 3, firing phase): it steps through the enemies lowest base to-hit number first, a clockwise sweep
      among equals, and the camera is sent to each one (`MV.centreOn`, the view's own angle and distance), not framed with the shooter;
+  1b. THE AUTOMATIC TWIST (2026-12-16): planning a weapon that needs a twist turns the sprite; a planned weapon the stance leaves out greys;
   2. STRIKE: a 'Mech with three Gauss rifles, only one of which bears on the target without a twist-free line: tiers 1 and 2 pick weapons
      (they did nothing and only tier 3 fired) and tier 3 still does;
   3. AMMUNITION: picking the LB-X's cluster bin switches the shot to cluster rounds and the weapon's target number follows (-1);
   3c. HEAT ROLL POP-UP (2026-12-12): weapons that would end the turn at a heat calling for a roll make Commit ask first, with each roll's number;
-  4. NEXT UNIT (context button 3, movement phase): it steps through the units that still have to move and the camera goes to each.
+  4. NEXT UNIT (context button 3, movement phase): it steps through the units that still have to move and the camera goes to each;
+  4b. ACTIVATION ORDER (2026-12-16): the first unit selected each phase follows last turn's order, movement and fire apart.
 Needs node + Playwright + cargo and a built web_lab/. Exit 0 = pass, 77 = skipped.
 """
 import argparse, http.server, os, shutil, subprocess, sys, tempfile, threading
@@ -75,6 +77,41 @@ async function until(page, kind, answers) {
   for (let i = 0; i < 4; i++) { await page.evaluate(() => { window.__centred.length = 0; }); await page.locator('[data-act="nexttarget"]').click(); await page.waitForTimeout(500); seen.push(await page.evaluate(() => ({ t: S.fire.tcur, c: window.__centred.slice(-1)[0], h: tgtOf(S.fire.tcur).hex }))); }
   ok(JSON.stringify(seen.slice(0, 3).map((x) => x.t).sort()) === JSON.stringify(order.slice().sort()) && seen[3].t === seen[0].t, 'the button visits every enemy once and wraps round: ' + JSON.stringify(seen.map((x) => x.t)));
   ok(seen.every((x) => x.c === x.h), 'the camera is sent to the selected enemy each time: ' + JSON.stringify(seen));
+  // ---- 1b: THE AUTOMATIC TWIST, SHOWN WHILE PLANNING (Daniel, 2026-12-16): a weapon that bears only with a twist turns the sprite's torso when it is
+  // planned; a second weapon the stance cannot also bring to bear greys on the grid, is not counted, and a tap takes it off the plan
+  {
+    const r = await page.evaluate(() => {
+      UI.twist = null; UI.flip = false; clearAll();
+      // The stances are set here, in the engine's twists shape ({twist, flip, out}), so the check does not depend on where the units stand:
+      // as the unit stands w is out of arc; a right twist brings w to bear and leaves v out; a left twist leaves both out.
+      const ok = (w) => w.in_range && w.tn != null && !w.jammed;
+      for (const e of S.req.enemies) {
+        setTcur(e.id); const D = S.decl; if (!D || !S.fire.pvt.get(e.id)) continue;
+        const rows = D.rows.filter(ok); if (rows.length < 2) continue;
+        const w = rows[0], v = rows[1];
+        S.fire.full.set(e.id, [{ twist: 0, flip: false, out: [w.id] }, { twist: 1, flip: false, out: [v.id] }, { twist: -1, flip: false, out: [w.id, v.id] }]);
+        const me = activeUnit(), legs = me.facing;
+        toggleWeapon(w);
+        const one = { st: fireStance(), torso: torsoFacing(activeUnit()), legs, wst: weaponState(w), n: fireTotals().n };
+        toggleWeapon(v);
+        const two = { st: fireStance(), torso: torsoFacing(activeUnit()), wst: weaponState(w), vst: weaponState(v), n: fireTotals().n, planned: S.fire.assign.size };
+        toggleWeapon(w);
+        const three = { wst: weaponState(w), planned: S.fire.assign.size, has: S.fire.assign.has(w.id) };
+        clearAll(); S.fire.full.delete(e.id);
+        return { target: e.id, w: w.name, v: v.name, one, two, three };
+      }
+      return null;
+    });
+    ok(!!r, 'a target with two weapons that can be planned');
+    if (r) {
+      ok(r.one.st && (r.one.st.twist || r.one.st.flip) && r.one.torso !== r.one.legs && r.one.wst === 'on' && r.one.n === 1,
+        'planning the weapon that needs a twist turns the sprite with the automatic twist, before anything is declared: ' + JSON.stringify(r));
+      ok(r.two.wst === 'out' && r.two.vst === 'on' && r.two.n === 1 && r.two.planned === 2,
+        'planning a second weapon the twist cannot also bring to bear: the stance the shot will take leaves the first greyed and uncounted: ' + JSON.stringify(r));
+      ok(!r.three.has && r.three.planned === 1, 'a tap on the greyed planned weapon takes it off the plan: ' + JSON.stringify(r));
+    }
+    await page.evaluate(() => { UI.twist = null; UI.flip = false; clearAll(); });
+  }
   // strike tiers
   const tiers = [];
   for (let t = 0; t < 3; t++) { await page.locator('[data-act="strike"]').first().click(); await page.waitForTimeout(700); tiers.push(await page.evaluate(() => S.decl && S.decl.sel.size)); }
@@ -139,6 +176,23 @@ async function until(page, kind, answers) {
   for (let i = 0; i < 3; i++) { await page.evaluate(() => { window.__centred.length = 0; }); await page.locator('[data-act="nextunit"]').click(); await page.waitForTimeout(800); sels.push(await page.evaluate(() => ({ s: S.sel, c: window.__centred.slice(-1)[0], h: (unit(S.sel) || {}).hex }))); }
   ok(new Set(sels.map((x) => x.s)).size === 2 && sels[2].s === sels[0].s, 'Next unit cycles through the two units: ' + JSON.stringify(sels.map((x) => x.s)));
   ok(sels.every((x) => x.c === x.h && x.h), 'the camera goes to each unit as it is selected: ' + JSON.stringify(sels));
+  // ---- 4b: ACTIVATION ORDER (Daniel, 2026-12-16): next turn begins with the unit that went first last turn, movement and fire each by its own order
+  {
+    const r = await page.evaluate(() => {
+      const c = S.req.candidates.slice(); if (c.length < 2) return null;
+      S.log.push('\n=== TURN 7 ==='); actNote('move', c[1]); actNote('move', c[0]); actNote('fire', c[0]); actNote('fire', c[1]);
+      S.log.push('\n=== TURN 8 ===');
+      const firsts = { move: actFirst('move', c), fire: actFirst('fire', c), onlyLeft: actFirst('move', [c[0]]) };
+      HANDLERS.move_order(S.req);
+      return { c, firsts, sel: S.sel };
+    });
+    ok(!!r, 'two units to order');
+    if (r) {
+      ok(r.firsts.move === r.c[1] && r.sel === r.c[1], 'the movement phase begins with the unit that moved first last turn: ' + JSON.stringify(r));
+      ok(r.firsts.fire === r.c[0], 'the firing phase keeps its own order: ' + JSON.stringify(r));
+      ok(r.firsts.onlyLeft === r.c[0], 'once that unit has gone, the next in last turn\'s order is first: ' + JSON.stringify(r));
+    }
+  }
   ok(errs.length === 0, 'no page error (movement): ' + errs.join(' | '));
   // ---- walking on is the default (Core p.37; Daniel, 2026-12-10): a unit still off the map draws a route through waypoints
   {

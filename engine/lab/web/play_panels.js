@@ -122,7 +122,7 @@ function commitState() {
   if (["boost", "jump_boost", "spot", "homing", "shield", "bin_tie"].includes(r.kind)) return { lab: "Answer", sub: "the question above", col: "#8795a5", dis: true };
   if (k === "fire") {
     if (!S.decl && !S.fire) return { lab: "Hold fire", sub: "hold to commit", col: "#8795a5" };
-    const n = S.fire ? S.fire.assign.size : S.decl.sel.size, t = S.fire ? fireTotals().per.size : 1, hp = fireHeatParts();
+    const T = S.fire ? fireTotals() : null, n = T ? T.n : S.decl.sel.size, t = T ? T.per.size : 1, hp = fireHeatParts();
     return n ? { lab: "Fire!", sub: `${n} weapon${n > 1 ? "s" : ""}${t > 1 ? ` · ${t} targets` : ""}${S.aim && S.aim.loc ? " · aimed " + LOCAB[S.aim.loc] : ""}`, col: "#e0503c", warn: hp.end > heatLimit(u) } : { lab: "Hold fire", sub: "hold to commit", col: "#8795a5" };
   }
   if (k === "phys") { const n = physOn().length; return n ? { lab: "Attack!", sub: `${n} attack${n > 1 ? "s" : ""}`, col: "#e0503c" } : { lab: "No attack", sub: "hold to commit", col: "#8795a5" }; }
@@ -254,8 +254,9 @@ function drawSelCard() {
   const st = [u.destroyed ? "destroyed" : "", u.shutdown ? "shut down" : "", u.prone ? "prone" : "", (pl && !pl.flip ? pl.twist : u.twist) ? `torso twisted ${(pl && !pl.flip ? pl.twist : u.twist) > 0 ? "right" : "left"}` : "", u.flip || (pl && pl.flip) ? "arms flipped" : "", ...podsOf(u).map(([kind, on]) => `${POD_FLAG[kind][0].toLowerCase().replace(" pod", "")} pod${on ? "" : " (works next phase)"}`), u.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready";
   // the same LEFT / RIGHT bars as the placards (play_map.js `sideFrac`): armour and structure split at the middle, each side wearing in from its
   // outer edge (Daniel, 2026-12-06: "do the Armor and structure bars inside it use the double sided HP bars the placards do?" They did not)
-  const half = (v, cl) => `<div class="bar2"><i class="l"><b style="width:${Math.round(v.l * 100)}%;background:${cl(v.l)}"></b></i><i class="r"><b style="width:${Math.round(v.r * 100)}%;background:${cl(v.r)}"></b></i></div>`;
-  const aCol = (v) => (v > 0.5 ? "#6fbf86" : v > 0.25 ? "#dba94a" : "#e07468"), sCol = (v) => (v > 0.5 ? "#8fb2d4" : "#e07468");
+  // what is lost fills in red, light for armour and dark for structure, as on the placards (play_map.js `BAR`; Daniel, 2026-12-16)
+  const half = (v, cl, lost) => `<div class="bar2"><i class="l" style="background:${lost}"><b style="width:${Math.round(v.l * 100)}%;background:${cl(v.l)}"></b></i><i class="r" style="background:${lost}"><b style="width:${Math.round(v.r * 100)}%;background:${cl(v.r)}"></b></i></div>`;
+  const aCol = () => BAR.a, sCol = () => BAR.s;
   const sa = { l: sideFrac(u, "a", "Left"), r: sideFrac(u, "a", "Right") }, ss = { l: sideFrac(u, "s", "Left"), r: sideFrac(u, "s", "Right") };
   // the to-hit number and the range from the ACTIVE unit, in the placard's two light boxes, to the right of the Pilot / Move / Heat lines
   const me = activeUnit(), tn = me && me.id !== u.id ? targetTn(u.id) : null, rng = me && me.hex && me.id !== u.id ? dist(me.hex, u.hex) : null;
@@ -263,7 +264,7 @@ function drawSelCard() {
   c.style.borderTop = `3px solid ${col}`;
   c.innerHTML = `<div class="nm" style="color:${col}"><span class="car" title="${open ? "Tap to fold this card" : "Tap to open this card"}">${open ? "&#9662;" : "&#9656;"}</span> ${esc(u.name || "")} ${esc(u.mech || "")}</div>` + (open ? `<div class="sub">${mine ? "yours" : "enemy"} &middot; ${st} &middot; faces ${esc(u.facing || "?")}</div>
     <div class="kvw"><div class="kv2"><span>Pilot</span><span>${u.gunnery ?? "?"} / ${u.piloting ?? "?"}${u.pilot_hits ? ` (${u.pilot_hits} hit${u.pilot_hits > 1 ? "s" : ""})` : ""}</span><span>Move</span><span>${u.walk}/${u.run}${u.jump ? "/" + u.jump : ""}</span><span>Heat</span><span>${u.heat || 0}${u.sinks != null ? ` (sinks ${u.sinks})` : ""}</span></div>${boxes}</div>
-    <div class="kv2" style="grid-template-columns:auto 1fr"><span>Armor ${Math.round(f.a * 100)}%</span><span>${half(sa, aCol)}</span><span>Struct ${Math.round(f.s * 100)}%</span><span>${half(ss, sCol)}</span></div>` : "");
+    <div class="kv2" style="grid-template-columns:auto 1fr"><span>Armor ${Math.round(f.a * 100)}%</span><span>${half(sa, aCol, BAR.aLost)}</span><span>Struct ${Math.round(f.s * 100)}%</span><span>${half(ss, sCol, BAR.sLost)}</span></div>` : "");
   c.hidden = false;
 }
 function layoutPanels() {
@@ -435,7 +436,7 @@ function shortName(n) {
 function weaponState(w) {
   const F = S.fire, D = S.decl, t = F ? F.assign.get(w.id) : D && D.sel.has(w.id) ? D.req.target : undefined, cur = F ? F.tcur : D && D.req.target;
   if (t != null && t !== cur) return "else";
-  if (t === cur && t != null) return "on";
+  if (t === cur && t != null) { const st = F && fireStance(); return st && stanceOut(cur, st).includes(w.id) ? "out" : "on"; }   // planned, but the stance leaves it out of arc
   if (!w.in_range || w.jammed || w.tn == null) return "out";
   if (D && D.charge.has(w.name)) return "out";   // set to charge by hand this turn: greyed (Daniel, 2026-12-12); auto-charge does not grey it
   if (UI.twist != null && D && D.req.twists) { const tw = D.req.twists.find((x) => x.twist === UI.twist && !x.flip); if (tw && tw.out.includes(w.id)) return "out"; }   // it cannot bear with the torso twisted that way
@@ -1050,9 +1051,9 @@ function pageHtml(tab, ctx) {
     const sel = UI.atkSel;
     if (sel && sel.kind === "past") { const x = (S.atkList || [])[sel.i]; if (x) return `<h4>${esc(x.a)} &rarr; ${esc(x.t)}</h4><p class="msg">turn ${x.turn}, ${x.hits} of ${x.shots} hit</p><div class="cardrep">${reportHtml(x.lines)}</div>`; }
     if (sel && sel.kind === "mine") { const x = UI.mine[sel.i]; if (x) return `<h4>${esc(x.a)} &rarr; ${esc(x.t)} (committed)</h4><table><tr><th>Weapon</th><th>TN</th></tr>${x.w.map((y) => `<tr><td>${esc(y.n)}</td><td class="n">${tnText(y.tn)}</td></tr>`).join("")}</table>${x.w.filter((y) => y.parts).map((y) => `<h4>${esc(y.n)}</h4>${tnPartsTable(y.parts, y.tn)}`).join("")}`; }
-    if (S.fire && S.decl) { const T = fireTotals(), F = S.fire;
+    if (S.fire && S.decl) { const T = fireTotals(), F = S.fire, st = fireStance();
       if (!T.n) return '<p class="msg">No weapon is on yet.</p>';
-      return [...T.per].map(([t, v]) => { const req = (F.pvt.get(t) || {}).req || { weapons: [] }; return `<h4>${esc((unit(t) || {}).name || t)} &middot; range ${req.distance ?? "?"}${t === primaryOf() ? " &middot; primary" : " &middot; secondary (+1)"}</h4><table><tr><th>Weapon</th><th>TN</th><th>Heat</th></tr>${[...F.assign].filter(([, x]) => x === t).map(([wid]) => { const w = req.weapons.find((x) => x.id === wid) || {}; return `<tr><td>${esc(w.name || wid)}</td><td class="n">${tnText(w.tn)}</td><td class="n">${w.heat ?? ""}</td></tr>`; }).join("")}</table><p class="note">about ${v.ev.toFixed(1)} damage</p>`; }).join("");
+      return [...T.per].map(([t, v]) => { const req = (F.pvt.get(t) || {}).req || { weapons: [] }; return `<h4>${esc((unit(t) || {}).name || t)} &middot; range ${req.distance ?? "?"}${t === primaryOf() ? " &middot; primary" : " &middot; secondary (+1)"}</h4><table><tr><th>Weapon</th><th>TN</th><th>Heat</th></tr>${[...F.assign].filter(([wid, x]) => x === t && !(st && stanceOut(t, st).includes(wid))).map(([wid]) => { const w = req.weapons.find((x) => x.id === wid) || {}; return `<tr><td>${esc(w.name || wid)}</td><td class="n">${tnText(w.tn)}</td><td class="n">${w.heat ?? ""}</td></tr>`; }).join("")}</table><p class="note">about ${v.ev.toFixed(1)} damage</p>`; }).join("");
     }
     if (S.req && S.req.kind === "physical") { const on = physOn(); return on.length ? `<table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${on.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${tnText(o.tn)}</td><td class="n">${o.damage}</td></tr>`).join("")}</table>` : '<p class="msg">No attack is on yet.</p>'; }
     return '<p class="msg">No attack.</p>';
