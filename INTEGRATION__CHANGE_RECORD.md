@@ -1,3 +1,50 @@
+### 2026-12-16 (CR-PERF3) - Rebuilding the 3D board no longer throws away its shader programs; a unit's move rebuilds only what it touches (REVIEW PENDING (higher-level model))
+- Daniel's second performance report (build 717cb6d2, camera follows off): median frame 16.7 ms and 11.3 frames a second on average (was 2.5),
+  but a ~1 s frame about every second, still there at the lowest quality (639x307 pixels, pixel ratio 0.5), so not the screen size. Every long
+  frame held "redraw (everything)" and "3D units sync"; the quick ones did not. The automatic quality had judged those frames and gone to level 5.
+- Cause (tabletop.js): every unit move changed the occupied hexes, and setOccupied rebuilt the whole board (buildStatic); every units sync
+  rebuilt the units. Both disposed the old group at once, and three.js deletes a shader program as soon as no material uses it, so the next draw
+  compiled every program again. Compiling shaders is slow on Windows graphics (ANGLE over Direct3D), and the time shows in the draw call.
+- tabletop.js: V.retire takes an old group out of the scene and disposes it after the next draw (V.flushRetired in V.render), when the new
+  materials hold the same programs. The trees, jungle, rocks, rubble, dunes and buildings are a group of their own (V.buildProps); setOccupied
+  rebuilds only that group, and only when a hex whose holder changed has woods, jungle, rough, rubble or sand (the props that stand back around a
+  unit). The floor picture and the mine and lost-limb symbols are drawn once and kept across rebuilds (spriteTex).
+  setUnits keeps the last list's key and rebuilds the units only when a unit changed (the page sends them on every redraw).
+- Automatic quality: the two frames after a rebuild (V.rebuilt) are not judged. A level left for being slow can be tried again after ten quick
+  judgements in a row (about 30 s of quick drawing); a level left twice stays left this visit. A device that stored a low level starts there and
+  steps back up on quick frames.
+- Daniel's third report (human vs bot, still build 717cb6d2): 44 frames a second while a question waited, but the view stayed at level 5, the
+  level remembered from the slow session, because it draws only now and then while he decides and judged only continuous drawing. Now a visit
+  starts one level better than the remembered one, and 36 single redraws drawn in under 10 ms each (12 at a time, three judgements) try the level
+  above, once a visit and never one already left. The same report showed about 1000 line-of-sight shade polygons made again with every 3D frame
+  (drawMap up to 173 ms): the shade is one path now, a subpath per shaded hex, for the hexes on screen only (play_questions.js drawLosShade);
+  check_web_view.py counts the subpaths.
+- perf_rec.js: the board, props and units rebuilds are measured ("3D board rebuild", "3D trees and rocks rebuild", "3D units rebuild"); every
+  row of WHERE THE TIME WENT says how many times it ran; the report counts the new shader programs built while recording (and how many in frames
+  over 250 ms), a long frame says how many it built, and the timeline shows the programs, geometries and textures the graphics chip holds.
+- tests/check_web_perf.py: rebuilding the board and units builds no new program and loses none; the old groups are disposed after the next draw;
+  a rebuild's frames are skipped by the judge; a move on clear ground rebuilds nothing of the board, into woods or rough only the props; stepping
+  back up to a level left once takes the longer run, to one left twice never; the report has the new counts.
+- Daniel, 2026-12-16: "Get that done, plus whatever you can on keeping the frame rate and graphics decent. Merge and publish all of them when ready."
+- Found by the speed check (2026-12-16): the playback's camera follow took a frame's time stamp that lay before the loop began as a negative step, and a negative step turned the camera away from the action without bound (tilt in the billions of degrees after a recorded bot battle). The step is now never below 0, in the playback loop, the 3D follow and the flat follow. check_web_perf checks the camera stays within its limits after the recorded playback, and waits for the follow to settle before counting frames; it reads the whole canvas for a drawn pixel.
+### 2026-12-16 (CR-FLIP1) - The FLIP tag clears when the arms come back
+
+Daniel, 2026-12-16: "check to see if the "Flip" tag lingers. That should only show up for a moment during the firing phase and then reset. So either the bots keep flipping their arms for no reason, or something is odd."
+
+- Cause: a step's unit record (history.rs `unit_state`) carries `flip` only while the arms are flipped. Playback (`pbApply`, play_playback.js) and the REC layer's past board (tt_layer.js `enter`) laid the step's record over the unit as it was, so a `flip: true` once seen was never taken off: in a watched battle it stayed for the rest of the game, in a played one until the next question, and REC showed it at steps before the flip.
+- Fix: both start the unit from `flip: false` before the step's record. The engine was right (arcs.rs `end_turn` puts the arms back in the End Phase).
+- The bots are not flipping without reason: across the reference logs they reverse arms 34 times against 1318 torso twists, each with a target in the rear arc.
+- The other flags, checked the same way (Daniel: "Are there any other things that will bug out similarly?"). A step names every other field each time (hex, facing, twist, prone, shutdown, destroyed, heat, pilot hits, armour, crits), so PRONE, OFF, the twist arrow and sprite, heat and destroyed set and clear with the steps; `flip` was the only field a step leaves out when off. Moved, move mode, TMM and the Narc / iNarc pods are not in a step at all: the live game takes them from each question's full state, so they are right at every question and are not drawn in a watched battle or on a past REC step. One wrong line came out of that: the Unit tab's flags said "not moved yet" for every unit in a watched battle and at every past REC step, where whether it moved is not known. Those units now carry `moved: null` (pbBoot, replayBoot, REC's past board) and the line is left out (`tabFlags`).
+- Guard: tests/check_step_state.py (a second, no browser; run by run_checks.py on every change) reads the fields history.rs `unit_state` adds only sometimes and fails if pbApply or REC's past board lays a step over a unit without resetting each one first.
+### 2026-12-16 (CR-FOLD1) - Unit search ignores accents
+
+Daniel, 2026-12-16: "Gùn is the name of one of the mechs. Problem is, I don't have that kind of U on my keyboard. Can we normalize letters so
+that searching for gun returns Gùn?"
+
+- `foldText` (lab.js): lower case, NFD with the combining marks dropped, and the letters that do not come apart (ø, æ, œ, ß, đ, ł, þ, ð, ı)
+  spelled out. Used on both sides of the Unit Browser's name search (chassis, model and name), the custom units list's name search
+  (custom_units.js), and the advanced search's tech and book fields. "gun" now finds Gùn GN-2O and its variants.
+
 ### 2026-12-16 (CR-PERF2) - The 3D view sets its own quality, and a settled camera stops drawing (REVIEW PENDING (higher-level model))
 - Daniel's performance report (Firefox, Intel HD Graphics 400, 150% screen scaling, bot watch, 2.5 frames a second): 76% of the time was the 3D
   draw call (307 ms a frame) on a 1917x922 smoothed canvas, 161 draw calls, 84k triangles; playback logic under 1 ms. His call on the fix
@@ -58,6 +105,26 @@ there, and move debug info and widget labels into that category."
   whole battle report on every step (`pbApply` -> `renderReport`), which grows with the battle.
 - `tests/check_web_perf.py` (new, in the website checks): a watched 2-turn battle in 3D at 1x with the camera following, recorded through the
   Menu action; checks the section, the report's parts, the counts, that stopping restores everything, no names; prints the whole report.
+
+### 2026-12-16 (CR-WATCH4) - Playback follows the declarations as they are made, a held fire included (REVIEW PENDING (higher-level model))
+
+Daniel, 2026-12-16 (human vs bot): "I'd fire 1 unit. One of there's would reply. My next 3 units skipped fire due to no LOS. Then all 3 of the
+enemies units fired in a row. Turns and thus the animation should happen when a unit declares its action. (So I fire 1. It fires 1. I don't fire 1.
+It fires 1.)" The engine's order was right (sides alternate, loser of initiative first); the page was shown the attacks only as RESOLVED, after the
+whole phase was declared, and a unit that held fire had no step, so the other side's remaining attacks came one after another. No rule changed.
+
+- `Battle::decl_feed` / `history::decl_item`: in a play session each fire slot, as it is declared, makes an item {"step": {"k": "decl", "of":
+  "fire", "unit", "targets", "fired"}, "events": the records it wrote (its ATTACK rolls, a HOLD_FIRE)}; a slot that holds has no targets. A
+  physical attack that is made has one too ("of": "phys"; a unit with none is not shown in that phase). Not a replay step: the replay, its step
+  numbers and the branches addressed by them are unchanged.
+- `play_session.rs` `flush_decl`: the items go to the page before the person's next question and before the next replay step, numbered by the
+  step they follow ("i") and their place after it ("d"). With secret declarations they wait for the phase's last declaration (the first
+  resolved attack's step sends them). `lab_online.js` `feedOut` sorts them by (i, d), so a host sending a game again repeats none.
+- `play_playback.js`: an attack plays from its declaration item (each target in turn, its weapons from its own records); a held fire turns the
+  camera to the unit and its card reads "Holds fire" with the engine's reason for 0.6 s (PB_HOLD); the resolved fire and physical steps are not
+  shown again. The phase-wide ATTACK buffer (PB.decl, CR-WATCH2) is gone: each item carries its own.
+- Checks: `core/tests/play_session.rs` (declarations sent in order, holds included, with their weapons, before the attacks are resolved, and
+  matching the resolved attacks in order); `tests/check_web_watch.py` (a held fire is shown).
 
 ### 2026-12-16 (CR-WATCH3) - Playback: the camera follows by turning where it stands (pan and tilt), not by moving (REVIEW PENDING (higher-level model))
 

@@ -58,20 +58,23 @@
     // AUTOMATIC 3D QUALITY (Daniel, 2026-12-16, after his performance report showed 76% of the time in the 3D draw on an Intel HD Graphics 400:
     // "Some of those go into the why would this even be a setting? ... In this case, I think automation is the way to go."). No setting: the view
     // measures its own frames and, when they stay slow, steps down one level: first fewer pixels (pixel ratio 1 on a scaled screen), then no
-    // smoothing, then fewer pixels again. It steps back up when frames are quick, but never to a level it already left for being slow this visit.
+    // smoothing, then fewer pixels again. It steps back up when frames are quick: at once to a level it never left, after a longer run (about 30 s of
+    // quick drawing) to a level it left once, and not this visit to one it left twice. The frames that draw a rebuilt board or units are not judged
+    // (V.rebuilt): their cost is the rebuild, not the screen size, and judging them sent a slow chip to the lowest level (Daniel's second report).
     // The level reached is remembered on this device (localStorage bm_q3d) so the next visit starts there. Debug info and the recorder show it.
     const QTOP = Math.min(window.devicePixelRatio || 1, 2);
     V.levels = [[QTOP, true], [Math.min(QTOP, 1), true], [Math.min(QTOP, 1), false], [Math.min(QTOP, 0.75), false], [Math.min(QTOP, 0.5), false]]
       .filter((l, i, a) => i === 0 || l[0] !== a[i - 1][0] || l[1] !== a[i - 1][1]);
     const Q_SLOW = 50, Q_QUICK = 20;          // ms a frame: slower than 20 frames a second steps down; quicker than 50 (three times running) steps up
-    V.q = { level: 0, iv: [], ms: [], t0: 0, skip: 3, good: 0, left: new Set(), changes: [], prevStart: 0, prevEnd: 0, cont: false };
-    try { const k = +localStorage.getItem("bm_q3d"); if (k > 0) V.q.level = Math.min(k, V.levels.length - 1); } catch (e) { /* no storage */ }
+    V.q = { level: 0, iv: [], ms: [], t0: 0, skip: 3, good: 0, left: new Map(), lone: [], changes: [], prevStart: 0, prevEnd: 0, cont: false };
+    // a visit starts one level better than the one remembered, so a level reached on a bad day (or before a fix) is tried again
+    try { const k = +localStorage.getItem("bm_q3d"); if (k > 1) V.q.level = Math.min(k - 1, V.levels.length - 1); } catch (e) { /* no storage */ }
     V.makeRenderer(V.levels[V.q.level][1]); V.renderer.setPixelRatio(V.levels[V.q.level][0]);
     V.setQuality = (lv, why) => {
       const Q = V.q, L = V.levels[lv]; if (!L || lv === Q.level) return;
-      if (lv > Q.level) Q.left.add(Q.level);
+      if (lv > Q.level) Q.left.set(Q.level, (Q.left.get(Q.level) || 0) + 1);
       Q.changes.push({ t: performance.now(), from: Q.level, to: lv, why }); if (Q.changes.length > 20) Q.changes.shift();
-      Q.level = lv; Q.iv = []; Q.ms = []; Q.skip = 3; Q.good = 0; Q.t0 = 0;
+      Q.level = lv; Q.iv = []; Q.ms = []; Q.lone = []; Q.skip = 3; Q.good = 0; Q.t0 = 0;
       try { localStorage.setItem("bm_q3d", String(lv)); } catch (e) { /* no storage */ }
       if (L[1] !== V.aa) V.makeRenderer(L[1]);
       V.renderer.setPixelRatio(L[0]); if (V.w > 1) V.size(); V.request();
@@ -80,7 +83,8 @@
     V.qJudge = (cost) => {
       const Q = V.q;
       if (cost > Q_SLOW) { Q.good = 0; if (Q.level < V.levels.length - 1) V.setQuality(Q.level + 1, `frames took ${Math.round(cost)} ms`); return; }
-      if (cost < Q_QUICK && Q.level > 0 && !Q.left.has(Q.level - 1)) { if (++Q.good >= 3) V.setQuality(Q.level - 1, `frames took ${Math.round(cost)} ms`); return; }
+      const tries = Q.left.get(Q.level - 1) || 0;   // how often this visit left the level above for being slow
+      if (cost < Q_QUICK && Q.level > 0 && tries < 2) { if (++Q.good >= (tries ? 10 : 3)) V.setQuality(Q.level - 1, `frames took ${Math.round(cost)} ms`); return; }
       Q.good = 0;
     };
     // after each render: only frames drawn one after another count (a camera turning, a unit moving), not a single redraw after a click.
@@ -91,7 +95,10 @@
       const iv = t0 - Q.prevStart; Q.prevStart = t0; Q.prevEnd = t1;
       if (document.hidden) return;
       if (Q.skip > 0) { Q.skip--; return; }                     // the first frames after a change load shaders and pictures again
-      if (!cont) return;
+      // A SINGLE REDRAW (a click, a question set up) says little about the chip, but when 36 of them each draw in under 10 ms the view tries the
+      // level above, once a visit: while a question waits the view draws only now and then, and a low level would otherwise never be left
+      // (Daniel's third report, 2026-12-16: 44 fps waiting for him, still at the lowest level remembered from the slow session).
+      if (!cont) { Q.lone.push(t1 - t0); if (Q.lone.length >= 12) { const c = med(Q.lone); Q.lone = []; if (c < Q_QUICK / 2 && Q.level > 0 && !Q.left.get(Q.level - 1)) V.qJudge(c); } return; }
       if (!Q.t0) Q.t0 = t0;
       Q.iv.push(iv); Q.ms.push(t1 - t0);
       if (Q.iv.length >= 24 || (Q.iv.length >= 6 && t1 - Q.t0 > 3000)) { const cost = Math.max(med(Q.iv), med(Q.ms)); Q.iv = []; Q.ms = []; Q.t0 = 0; V.qJudge(cost); }
@@ -141,9 +148,16 @@
     };
 
     // ---- the board and everything that stays still while the camera moves
+  // RETIRE, DON'T DISPOSE AT ONCE (Daniel's second report, 2026-12-16: a ~1 s draw after every rebuild, at any resolution): three.js deletes a
+  // shader program as soon as no material uses it, so disposing the old board before the new one is drawn threw away every program the board
+  // used and the next frame compiled them all again (slow on Windows graphics, ANGLE over Direct3D). A retired group leaves the scene now and is
+  // disposed after the next draw, when the new materials hold the same programs. V.rebuilt() also tells the automatic quality not to judge by it.
+  V.retire = (g) => { if (!g) return; if (g.parent) g.parent.remove(g); (V.retired = V.retired || []).push(g); if (V.retired.length > 12) V.disposeGroup(V.retired.shift()); };
+  V.flushRetired = () => { if (!V.retired || !V.retired.length) return; const r = V.retired; V.retired = []; r.forEach(V.disposeGroup); };
+  V.rebuilt = () => { V.rebuilds = (V.rebuilds || 0) + 1; if (V.q) V.q.skip = Math.max(V.q.skip, 2); };
   V.disposeGroup = (g) => { if (!g) return; g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.map && m.map !== null && !Object.values(spriteTex).includes(m.map)) m.map.dispose(); m.dispose(); }); }); V.scene.remove(g); };
   V.buildStatic = () => {
-    V.disposeGroup(V.stat); const g = (V.stat = new THREE.Group()); V.scene.add(g); const holo = ST.skin === "holo", HZh = R * 0.17 * ST.relief / 100, list = V.M.list; let bot = -R * 0.6;
+    V.retire(V.stat); V.rebuilt(); const g = (V.stat = new THREE.Group()); V.scene.add(g); const holo = ST.skin === "holo", HZh = R * 0.17 * ST.relief / 100, list = V.M.list; let bot = -R * 0.6;
     // water is an anti-hill: the ground lies below the level by the depth, the surface sits at the level
     const minT = Math.min(0, ...list.map((h) => (h.lev - h.water) * HZh)); bot = Math.min(bot, minT - R * 0.3);
     V.bot = bot; V.maxTop = 0; for (const h of list) { h.ground = (h.lev - h.water) * HZh; h.surf = h.lev * HZh; h.top = Math.max(bot + R * 0.2, h.ground); h.ov = h.water ? Math.max(h.surf, h.top) : h.top; if (h.top > V.maxTop) V.maxTop = h.top; if (h.bld) { const bh = Math.max(R * 0.4, Math.max(1, h.bld.h) * Math.max(R * 0.12, HZh)); if (h.top + bh > V.maxTop) V.maxTop = h.top + bh; } }
@@ -212,6 +226,38 @@
     // hex grid lines on the tile tops
     const lp = [], lpw = []; for (const h of list) for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i, b = Math.PI / 3 * (i + 1); const yy = (h.water ? h.surf : h.top) + 0.3 - (!h.water && (h.mask >> i) & 1 ? D0 : 0); (h.water ? lpw : lp).push(h.x + R * Math.cos(a), yy, h.z + R * Math.sin(a), h.x + R * Math.cos(b), yy, h.z + R * Math.sin(b)); }
     const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(lp, 3)); const lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial(holo ? { color: 0xa8cfdc, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false } : { color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false })); lines.frustumCulled = false; lines.renderOrder = 2; g.add(lines); V.gridMat = lines.material; V.gridOp0 = lines.material.opacity; lineMesh(lpw, 0xcfe6ff, 0.07, false);
+    // standing props: a group of their own inside the board, so a unit moving onto or off a wooded hex rebuilds only them (V.buildProps)
+    const HZt = Math.max(R * 0.12, HZh); V.propCtx = { list, HZh, gl }; V.props = null; V.buildProps();
+    // effects: fire and smoke move slowly (a low-poly flicker, a drifting fade); mines and a lost limb are flat symbols laid on the hex
+    const symTex = (key, draw) => { if (spriteTex[key]) return spriteTex[key]; const cv2 = document.createElement("canvas"); cv2.width = cv2.height = 128; draw(cv2.getContext("2d")); const tx = new THREE.CanvasTexture(cv2); spriteTex[key] = tx; return tx; };   // drawn once, kept across rebuilds
+    const mineTex = symTex("_mine", (c2) => { c2.fillStyle = "rgba(200,40,40,.22)"; c2.beginPath(); c2.arc(64, 64, 60, 0, 7); c2.fill(); c2.strokeStyle = "#ff5a4a"; c2.lineWidth = 6; c2.setLineDash([14, 9]); c2.beginPath(); c2.arc(64, 64, 58, 0, 7); c2.stroke(); c2.setLineDash([]); for (const [x, y] of [[44, 50], [84, 48], [64, 84]]) { c2.fillStyle = "#15171b"; c2.beginPath(); c2.arc(x, y, 15, 0, 7); c2.fill(); c2.strokeStyle = "#15171b"; c2.lineWidth = 4; for (let k = 0; k < 8; k++) { const a2 = k * Math.PI / 4; c2.beginPath(); c2.moveTo(x + Math.cos(a2) * 15, y + Math.sin(a2) * 15); c2.lineTo(x + Math.cos(a2) * 22, y + Math.sin(a2) * 22); c2.stroke(); } c2.fillStyle = "#ff4b3a"; c2.beginPath(); c2.arc(x, y, 6, 0, 7); c2.fill(); } });
+    const limbTex = symTex("_limb", (c2) => { c2.fillStyle = "rgba(16,18,22,.9)"; c2.beginPath(); c2.arc(64, 64, 58, 0, 7); c2.fill(); c2.strokeStyle = "#ffb000"; c2.lineWidth = 7; c2.stroke(); c2.fillStyle = "#ffb000"; c2.beginPath(); c2.moveTo(34, 86); c2.lineTo(62, 58); c2.lineTo(74, 70); c2.lineTo(46, 98); c2.closePath(); c2.fill(); c2.beginPath(); c2.moveTo(70, 52); c2.lineTo(96, 40); c2.lineTo(100, 52); c2.lineTo(80, 66); c2.closePath(); c2.fill(); c2.strokeStyle = "#ffe08a"; c2.lineWidth = 4; c2.beginPath(); c2.moveTo(58, 42); c2.lineTo(66, 54); c2.lineTo(58, 60); c2.lineTo(66, 70); c2.stroke(); });
+    const flameG = new THREE.ConeGeometry(1, 1, 5); flameG.translate(0, 0.5, 0); const puffG = new THREE.IcosahedronGeometry(1, 1);
+    for (const h of list) {
+      if (h.fire) { const glow = []; fanAt(glow, h, 0.8, h.top + 0.9); mkFlat(glow, 0xff5a14, 0.4, 5);
+        [[0, 0.24, 0xe8420e, 0.17, 0.9], [2.1, 0.24, 0xf0560f, 0.15, 0.8], [4.2, 0.22, 0xf26a14, 0.14, 0.75], [1, 0, 0xffa11e, 0.12, 0.6], [3.4, 0.12, 0xffd23a, 0.09, 0.45]].forEach(([an, rad, col, rr, hh], k) => { const m = new THREE.Mesh(flameG, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.92, depthWrite: false })); m.renderOrder = 6; g.add(m); const ph = hash(h.c + k, h.r) * 6.28;
+          V.fx.push((tm) => { m.position.set(h.x + Math.cos(an) * R * rad, h.top, h.z + Math.sin(an) * R * rad); const f = 0.78 + 0.3 * Math.sin(tm * 6.5 + ph) + 0.1 * Math.sin(tm * 11 + ph * 2); m.scale.set(R * rr * (1.05 - 0.15 * f), HZt * (hh / 0.9) * 1.15 * f, R * rr * (1.05 - 0.15 * f)); m.rotation.z = 0.14 * Math.sin(tm * 3 + ph); m.rotation.y = tm * 1.2 + ph; }); }); }
+      if (h.smoke) { const heavy = h.smoke >= 2, n = heavy ? 8 : 4, cap = 2 * HZt; for (let k = 0; k < n; k++) { const m = new THREE.Mesh(puffG, new THREE.MeshBasicMaterial({ color: heavy ? 0x6f747c : 0x9ea4ac, transparent: true, opacity: 0, depthWrite: false })); m.renderOrder = 7; g.add(m); const ol = new THREE.Mesh(puffG, new THREE.MeshBasicMaterial({ color: heavy ? 0x2c3036 : 0x4b5560, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false })); ol.renderOrder = 7; g.add(ol); const ph = k / n + hash(h.c, k) * 0.1;   // ol: a dark rim round the puff (a back-facing copy a little larger), stronger on light smoke
+          V.fx.push((tm) => { const f = (tm * 0.1 + ph) % 1, s2 = R * (0.3 + 0.2 * f) * (heavy ? 1.2 : 1); m.position.set(h.x + Math.sin(tm * 0.5 + ph * 9) * R * 0.2 + f * R * 0.25 + (k % 2 ? 0.2 : -0.15) * R, h.top + s2 * 0.45 + f * Math.max(0, cap - s2 * 1.3), h.z + Math.cos(tm * 0.4 + ph * 7) * R * 0.18); m.scale.set(s2, s2 * 0.7, s2); m.material.opacity = (heavy ? 0.82 : 0.55) * Math.min(1, 3.2 * Math.sin(Math.PI * f)) * (0.8 + 0.2 * Math.sin(tm * 1.7 + ph * 11)); ol.position.copy(m.position); ol.scale.copy(m.scale).multiplyScalar(heavy ? 1.06 : 1.08); ol.material.opacity = Math.min(1, m.material.opacity * (heavy ? 0.8 : 1.1)); }); } }
+      if (h.haz) for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(puffG, new THREE.MeshBasicMaterial({ color: 0xe1a6ff, transparent: true, opacity: 0.7, depthWrite: false })); m.renderOrder = 7; g.add(m); const ph = hash(h.c + k, h.r) * 6.28; V.fx.push((tm) => { const f = (tm * 0.35 + ph) % 1; m.position.set(h.x + Math.cos(ph * 3 + k * 2) * R * 0.45, h.top + R * 0.07 + f * R * 0.35, h.z + Math.sin(ph * 5 + k) * R * 0.4); const s2 = R * 0.07 * (1 - 0.4 * f); m.scale.set(s2, s2, s2); m.material.opacity = 0.75 * (1 - f); }); }
+      if (h.mines) { const m = new THREE.Mesh(new THREE.PlaneGeometry(R * 1.6, R * 1.6), new THREE.MeshBasicMaterial({ map: mineTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.rotation.x = -Math.PI / 2; m.position.set(h.x, h.top + 1.4, h.z); m.renderOrder = 6; g.add(m); }
+      if (h.limb) { const m = new THREE.Mesh(new THREE.PlaneGeometry(R * 0.55, R * 0.55), new THREE.MeshBasicMaterial({ map: limbTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.rotation.x = -Math.PI / 2; m.position.set(h.x + R * 0.52, h.top + 1.6, h.z - R * 0.42); m.renderOrder = 6; g.add(m); } }
+    // the floor
+    const ext = Math.max(V.M.BW, V.M.BH), fkey = holo ? "_floor1" : "_floor0"; let ft = spriteTex[fkey];   // the floor's picture is drawn once a look, kept across rebuilds
+    if (!ft) { const fl = document.createElement("canvas"); fl.width = fl.height = 256; const f2 = fl.getContext("2d");
+    if (holo) { f2.fillStyle = "rgba(0,0,0,0)"; f2.clearRect(0, 0, 256, 256); f2.strokeStyle = "rgba(120,200,230,.28)"; f2.lineWidth = 2; f2.strokeRect(1, 1, 254, 254); f2.strokeStyle = "rgba(120,200,230,.1)"; f2.lineWidth = 1; for (let i = 64; i < 256; i += 64) { f2.beginPath(); f2.moveTo(i, 0); f2.lineTo(i, 256); f2.moveTo(0, i); f2.lineTo(256, i); f2.stroke(); } }
+    else { for (let y = 0; y < 256; y += 32) { f2.fillStyle = ["#6b4a30", "#5a3d27", "#74533a", "#62432b"][(y / 32) % 4]; f2.fillRect(0, y, 256, 32); f2.fillStyle = "rgba(0,0,0,.45)"; f2.fillRect(0, y, 256, 2); for (let k = 0; k < 40; k++) { f2.fillStyle = `rgba(0,0,0,${0.03 + 0.05 * Math.random()})`; f2.fillRect(Math.random() * 256, y + 3 + Math.random() * 27, 20 + Math.random() * 60, 1); } } }
+    ft = spriteTex[fkey] = new THREE.CanvasTexture(fl); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; }
+    const fs = ext * 5, rep = fs / (holo ? 190 : 260); ft.repeat.set(rep, rep);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(fs, fs), holo ? new THREE.MeshBasicMaterial({ map: ft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }) : new THREE.MeshLambertMaterial({ map: ft })); floor.rotation.x = -Math.PI / 2; floor.position.set(V.M.BW / 2, bot - R * 0.35, V.M.BH / 2); floor.renderOrder = 0; g.add(floor);
+    if (holo) { const rim = [[-R, -R], [V.M.BW + R, -R], [V.M.BW + R, V.M.BH + R], [-R, V.M.BH + R]], rp = []; for (let i = 0; i < 4; i++) { const a = rim[i], b = rim[(i + 1) % 4]; rp.push(a[0], bot - R * 0.3, a[1], b[0], bot - R * 0.3, b[1]); } const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(rp, 3)); g.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0x8fe0ff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending }))); }
+    else { const sl = new THREE.Mesh(new THREE.BoxGeometry(V.M.BW + 2 * R * 0.55, R * 0.3, V.M.BH + 2 * R * 0.55), new THREE.MeshLambertMaterial({ color: 0x3b4a3a })); sl.position.set(V.M.BW / 2, bot - R * 0.15, V.M.BH / 2); g.add(sl); }
+    V.ghostKey = "#"; V.applyGhost(new Set()); V.fxTick(1.3); if (ST.fx) V.startAnim();
+  };
+  // the standing props (trees, jungle, rocks, rubble, dunes, buildings): where a hex holds a unit they stand in a ring around its edge (V.occupied),
+  // so they are rebuilt when units move, but nothing else of the board is (Daniel's report 2026-12-16: a whole-board rebuild on every move cost ~1 s a frame)
+  V.buildProps = () => {
+    if (V.props) V.retire(V.props); const g = (V.props = new THREE.Group()); V.stat.add(g); const { list, HZh, gl } = V.propCtx; V.rebuilt();
     // standing props, instanced; each knows its hex so a tile that fades to glass takes them with it
     V.propSets = []; const addProps = (geo, mat, items) => { if (!items.length) return; const mesh = new THREE.InstancedMesh(geo, mat, items.length); mesh.frustumCulled = false; g.add(mesh); V.propSets.push({ mesh, items }); return mesh; };
     const occ = (V.occupied || new Set()), HZt = Math.max(R * 0.12, HZh), Cc = (x) => new THREE.Color(x);
@@ -250,29 +296,7 @@
       addProps(plateG, new THREE.MeshLambertMaterial({}), plates); addProps(boxG, new THREE.MeshBasicMaterial({}), wins); addProps(boxG, new THREE.MeshLambertMaterial({}), bands);
       const be = []; for (const b of blds) { const y = b.y + b.sy + 0.4, h = b.h; for (let i = 0; i < 6; i++) { const t0 = Math.PI / 3 * i, t1 = Math.PI / 3 * (i + 1); be.push(h.x + R * 0.995 * Math.cos(t0), y, h.z + R * 0.995 * Math.sin(t0), h.x + R * 0.995 * Math.cos(t1), y, h.z + R * 0.995 * Math.sin(t1)); } }
       if (be.length) { const eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.Float32BufferAttribute(be, 3)); const ln = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0xe3e8ef, transparent: true, opacity: 0.8 })); ln.frustumCulled = false; g.add(ln); } }
-    // effects: fire and smoke move slowly (a low-poly flicker, a drifting fade); mines and a lost limb are flat symbols laid on the hex
-    const symTex = (draw) => { const cv2 = document.createElement("canvas"); cv2.width = cv2.height = 128; draw(cv2.getContext("2d")); const tx = new THREE.CanvasTexture(cv2); return tx; };
-    const mineTex = symTex((c2) => { c2.fillStyle = "rgba(200,40,40,.22)"; c2.beginPath(); c2.arc(64, 64, 60, 0, 7); c2.fill(); c2.strokeStyle = "#ff5a4a"; c2.lineWidth = 6; c2.setLineDash([14, 9]); c2.beginPath(); c2.arc(64, 64, 58, 0, 7); c2.stroke(); c2.setLineDash([]); for (const [x, y] of [[44, 50], [84, 48], [64, 84]]) { c2.fillStyle = "#15171b"; c2.beginPath(); c2.arc(x, y, 15, 0, 7); c2.fill(); c2.strokeStyle = "#15171b"; c2.lineWidth = 4; for (let k = 0; k < 8; k++) { const a2 = k * Math.PI / 4; c2.beginPath(); c2.moveTo(x + Math.cos(a2) * 15, y + Math.sin(a2) * 15); c2.lineTo(x + Math.cos(a2) * 22, y + Math.sin(a2) * 22); c2.stroke(); } c2.fillStyle = "#ff4b3a"; c2.beginPath(); c2.arc(x, y, 6, 0, 7); c2.fill(); } });
-    const limbTex = symTex((c2) => { c2.fillStyle = "rgba(16,18,22,.9)"; c2.beginPath(); c2.arc(64, 64, 58, 0, 7); c2.fill(); c2.strokeStyle = "#ffb000"; c2.lineWidth = 7; c2.stroke(); c2.fillStyle = "#ffb000"; c2.beginPath(); c2.moveTo(34, 86); c2.lineTo(62, 58); c2.lineTo(74, 70); c2.lineTo(46, 98); c2.closePath(); c2.fill(); c2.beginPath(); c2.moveTo(70, 52); c2.lineTo(96, 40); c2.lineTo(100, 52); c2.lineTo(80, 66); c2.closePath(); c2.fill(); c2.strokeStyle = "#ffe08a"; c2.lineWidth = 4; c2.beginPath(); c2.moveTo(58, 42); c2.lineTo(66, 54); c2.lineTo(58, 60); c2.lineTo(66, 70); c2.stroke(); });
-    const flameG = new THREE.ConeGeometry(1, 1, 5); flameG.translate(0, 0.5, 0); const puffG = new THREE.IcosahedronGeometry(1, 1);
-    for (const h of list) {
-      if (h.fire) { const glow = []; fanAt(glow, h, 0.8, h.top + 0.9); mkFlat(glow, 0xff5a14, 0.4, 5);
-        [[0, 0.24, 0xe8420e, 0.17, 0.9], [2.1, 0.24, 0xf0560f, 0.15, 0.8], [4.2, 0.22, 0xf26a14, 0.14, 0.75], [1, 0, 0xffa11e, 0.12, 0.6], [3.4, 0.12, 0xffd23a, 0.09, 0.45]].forEach(([an, rad, col, rr, hh], k) => { const m = new THREE.Mesh(flameG, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.92, depthWrite: false })); m.renderOrder = 6; g.add(m); const ph = hash(h.c + k, h.r) * 6.28;
-          V.fx.push((tm) => { m.position.set(h.x + Math.cos(an) * R * rad, h.top, h.z + Math.sin(an) * R * rad); const f = 0.78 + 0.3 * Math.sin(tm * 6.5 + ph) + 0.1 * Math.sin(tm * 11 + ph * 2); m.scale.set(R * rr * (1.05 - 0.15 * f), HZt * (hh / 0.9) * 1.15 * f, R * rr * (1.05 - 0.15 * f)); m.rotation.z = 0.14 * Math.sin(tm * 3 + ph); m.rotation.y = tm * 1.2 + ph; }); }); }
-      if (h.smoke) { const heavy = h.smoke >= 2, n = heavy ? 8 : 4, cap = 2 * HZt; for (let k = 0; k < n; k++) { const m = new THREE.Mesh(puffG, new THREE.MeshBasicMaterial({ color: heavy ? 0x6f747c : 0x9ea4ac, transparent: true, opacity: 0, depthWrite: false })); m.renderOrder = 7; g.add(m); const ol = new THREE.Mesh(puffG, new THREE.MeshBasicMaterial({ color: heavy ? 0x2c3036 : 0x4b5560, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false })); ol.renderOrder = 7; g.add(ol); const ph = k / n + hash(h.c, k) * 0.1;   // ol: a dark rim round the puff (a back-facing copy a little larger), stronger on light smoke
-          V.fx.push((tm) => { const f = (tm * 0.1 + ph) % 1, s2 = R * (0.3 + 0.2 * f) * (heavy ? 1.2 : 1); m.position.set(h.x + Math.sin(tm * 0.5 + ph * 9) * R * 0.2 + f * R * 0.25 + (k % 2 ? 0.2 : -0.15) * R, h.top + s2 * 0.45 + f * Math.max(0, cap - s2 * 1.3), h.z + Math.cos(tm * 0.4 + ph * 7) * R * 0.18); m.scale.set(s2, s2 * 0.7, s2); m.material.opacity = (heavy ? 0.82 : 0.55) * Math.min(1, 3.2 * Math.sin(Math.PI * f)) * (0.8 + 0.2 * Math.sin(tm * 1.7 + ph * 11)); ol.position.copy(m.position); ol.scale.copy(m.scale).multiplyScalar(heavy ? 1.06 : 1.08); ol.material.opacity = Math.min(1, m.material.opacity * (heavy ? 0.8 : 1.1)); }); } }
-      if (h.haz) for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(puffG, new THREE.MeshBasicMaterial({ color: 0xe1a6ff, transparent: true, opacity: 0.7, depthWrite: false })); m.renderOrder = 7; g.add(m); const ph = hash(h.c + k, h.r) * 6.28; V.fx.push((tm) => { const f = (tm * 0.35 + ph) % 1; m.position.set(h.x + Math.cos(ph * 3 + k * 2) * R * 0.45, h.top + R * 0.07 + f * R * 0.35, h.z + Math.sin(ph * 5 + k) * R * 0.4); const s2 = R * 0.07 * (1 - 0.4 * f); m.scale.set(s2, s2, s2); m.material.opacity = 0.75 * (1 - f); }); }
-      if (h.mines) { const m = new THREE.Mesh(new THREE.PlaneGeometry(R * 1.6, R * 1.6), new THREE.MeshBasicMaterial({ map: mineTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.rotation.x = -Math.PI / 2; m.position.set(h.x, h.top + 1.4, h.z); m.renderOrder = 6; g.add(m); }
-      if (h.limb) { const m = new THREE.Mesh(new THREE.PlaneGeometry(R * 0.55, R * 0.55), new THREE.MeshBasicMaterial({ map: limbTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.rotation.x = -Math.PI / 2; m.position.set(h.x + R * 0.52, h.top + 1.6, h.z - R * 0.42); m.renderOrder = 6; g.add(m); } }
-    // the floor
-    const ext = Math.max(V.M.BW, V.M.BH), fl = document.createElement("canvas"); fl.width = fl.height = 256; const f2 = fl.getContext("2d");
-    if (holo) { f2.fillStyle = "rgba(0,0,0,0)"; f2.clearRect(0, 0, 256, 256); f2.strokeStyle = "rgba(120,200,230,.28)"; f2.lineWidth = 2; f2.strokeRect(1, 1, 254, 254); f2.strokeStyle = "rgba(120,200,230,.1)"; f2.lineWidth = 1; for (let i = 64; i < 256; i += 64) { f2.beginPath(); f2.moveTo(i, 0); f2.lineTo(i, 256); f2.moveTo(0, i); f2.lineTo(256, i); f2.stroke(); } }
-    else { for (let y = 0; y < 256; y += 32) { f2.fillStyle = ["#6b4a30", "#5a3d27", "#74533a", "#62432b"][(y / 32) % 4]; f2.fillRect(0, y, 256, 32); f2.fillStyle = "rgba(0,0,0,.45)"; f2.fillRect(0, y, 256, 2); for (let k = 0; k < 40; k++) { f2.fillStyle = `rgba(0,0,0,${0.03 + 0.05 * Math.random()})`; f2.fillRect(Math.random() * 256, y + 3 + Math.random() * 27, 20 + Math.random() * 60, 1); } } }
-    const ft = new THREE.CanvasTexture(fl); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; const fs = ext * 5, rep = fs / (holo ? 190 : 260); ft.repeat.set(rep, rep);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(fs, fs), holo ? new THREE.MeshBasicMaterial({ map: ft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }) : new THREE.MeshLambertMaterial({ map: ft })); floor.rotation.x = -Math.PI / 2; floor.position.set(V.M.BW / 2, bot - R * 0.35, V.M.BH / 2); floor.renderOrder = 0; g.add(floor);
-    if (holo) { const rim = [[-R, -R], [V.M.BW + R, -R], [V.M.BW + R, V.M.BH + R], [-R, V.M.BH + R]], rp = []; for (let i = 0; i < 4; i++) { const a = rim[i], b = rim[(i + 1) % 4]; rp.push(a[0], bot - R * 0.3, a[1], b[0], bot - R * 0.3, b[1]); } const rg = new THREE.BufferGeometry(); rg.setAttribute("position", new THREE.Float32BufferAttribute(rp, 3)); g.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0x8fe0ff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending }))); }
-    else { const sl = new THREE.Mesh(new THREE.BoxGeometry(V.M.BW + 2 * R * 0.55, R * 0.3, V.M.BH + 2 * R * 0.55), new THREE.MeshLambertMaterial({ color: 0x3b4a3a })); sl.position.set(V.M.BW / 2, bot - R * 0.15, V.M.BH / 2); g.add(sl); }
-    V.ghostKey = "#"; V.applyGhost(new Set()); V.fxTick(1.3); if (ST.fx) V.startAnim();
+    V.ghostKey = "#";   // the next render places the new props (applyGhost)
   };
   // tiles: solid, or glass where they hide a unit, the route or the target
   V.applyGhost = (ghost) => {
@@ -302,7 +326,7 @@
       for (const r of [[34, 8, 16, 10], [26, 26, 8, 26], [50, 26, 8, 26], [34, 24, 16, 30], [34, 54, 6, 14], [44, 54, 6, 14]]) { x.fillRect(...r); x.strokeRect(...r); } return c.toDataURL(); };
     V.buildUnits = () => {
       V.baseH = 2 * R * 0.17 * ST.relief / 100;   // a 'Mech stands two levels tall (Daniel, 2026-11-27: "Mech bases ... need to be 2 levels tall"): the base is as tall as two levels of terrain
-      if (V.units) { V.scene.remove(V.units); V.disposeGroup(V.units); V.units = null; }
+      if (V.units) { V.retire(V.units); V.units = null; V.rebuilt(); }
       if (!V.M || !V.unitList || !V.unitList.length) return;
       const g = (V.units = new THREE.Group()); V.scene.add(g);
       for (const u of V.unitList) { const h = V.M.hexes.get(u.hex); if (!h) continue;
@@ -338,7 +362,7 @@
     // THE GRID FADES as the map zooms out, so the lines do not take over (Daniel, 2026-11-26; Section 14, L4)
     const gridFade = () => { if (!V.gridMat) return; const o1 = {}, o2 = {}; V.P(V.cam.tx, 0, V.cam.tz, o1); V.P(V.cam.tx + R, 0, V.cam.tz, o2); const rpx = Math.hypot(o2.x - o1.x, o2.y - o1.y);
       V.gridMat.opacity = V.gridOp0 * Math.max(0.12, Math.min(1, (rpx - 6) / 26)); };
-    V.render = () => { V.applyCam(); gridFade(); if (V.M && V.unitList && !V.units) V.buildUnits(); const gk = V.computeGhost(); V.applyGhost(gk); const t0 = performance.now(); V.renderer.render(V.scene, V.camera); V.lastInfo = V.renderer.info.render; if (tt.onRender) tt.onRender(); V.qNote(t0, performance.now()); };
+    V.render = () => { V.applyCam(); gridFade(); if (V.M && V.unitList && !V.units) V.buildUnits(); const gk = V.computeGhost(); V.applyGhost(gk); const t0 = performance.now(); V.renderer.render(V.scene, V.camera); V.flushRetired(); V.lastInfo = V.renderer.info.render; if (tt.onRender) tt.onRender(); V.qNote(t0, performance.now()); };
 
     // ---- the public calls (the map view, mapview.js, forwards to these). Client coordinates in, host pixels inside.
     const local = (x, y) => { const r = host.getBoundingClientRect(); return { x: x - r.left, y: y - r.top }; };
@@ -368,7 +392,10 @@
       // set a setting (relief, glass, bevel, trees, skin, props, fx, cut) and rebuild what depends on it
       set(patch) { Object.assign(ST, patch); V.baseH = 2 * R * 0.17 * ST.relief / 100; if (V.M) { V.size(); V.buildStatic(); V.request(); } },
       // hexes (labels) with a unit on them: a woods hex then gets a ring of small trees round the base (step 3 fills this)
-      setOccupied(labels) { V.occupied = new Set(labels); if (V.M) { V.buildStatic(); V.request(); } },
+      // a unit moved: only the props of a hex whose holder changed can change (trees stand back around a unit), and only on such terrain
+      setOccupied(labels) { const was = V.occupied || new Set(), now = new Set(labels); V.occupied = now; if (!V.M || !V.propCtx || !ST.props) return;
+        const moved = [...now].filter((l) => !was.has(l)).concat([...was].filter((l) => !now.has(l)));
+        if (moved.some((l) => { const h = V.M.hexes.get(l); return h && (h.woods || h.jungle || h.rough || h.rubble || h.sand); })) { V.buildProps(); V.request(); } },
       // points the cut-away keeps visible: tiles in front of them fade to glass (step 3 fills this)
       setFocus(list) { V.focus = (list || []).map((f) => { const h = V.M.hexes.get(f.label); return h ? { x: h.x, y: h.top + (f.up || 0), z: h.z, hex: f.label } : null; }).filter(Boolean); V.request(); },
       fit() { if (!V.M) return; V.size(); V.fitAll(); V.request(); },
@@ -397,6 +424,7 @@
       // one frame toward the hex point a fraction t of the way from hex a to hex b; dt = seconds of playback; returns how far (degrees) it still has to turn
       aimStep(a, b, t, dt) {
         const A = V.aim, P = V.M && V.M.hexes.get(a), Q = V.M && V.M.hexes.get(b || a); if (!A || A.off || !P || !Q) return 0;
+        dt = Math.max(0, +dt || 0);                           // a negative step would turn away from the point, further each frame
         if (aimSig() !== A.sig) { A.off = true; return 0; }   // the player moved the camera
         const c = V.cam, x = P.x + (Q.x - P.x) * t, z = P.z + (Q.z - P.z) * t, dx = A.ex - x, dz = A.ez - z, h = Math.hypot(dx, dz);
         let yaw = c.yaw, tilt;
@@ -462,7 +490,8 @@
       project(label, dx, dy, up) { const h = V.M && V.M.hexes.get(label); if (!h) return null; V.applyCam(); const o = V.P(h.x + (dx || 0) * R, h.top + (up || 0), h.z + (dy || 0) * R), e = V.P(h.x + (dx || 0) * R + R, h.top + (up || 0), h.z + (dy || 0) * R); o.scale = Math.hypot(e.x - o.x, e.y - o.y) / R; return o; },
       // the units: [{id, hex, facing, torso, tons, colour, mech, mine, prone, sel}] (torso: the way a twisted torso faces, else left out). Each stands on a hex base (a hex, bigger for a heavier 'Mech, as thick as
       // unitHeight()) in its team colour with MegaMek's top-down picture on top, turned to the facing. The page draws the placard, outline and arrows.
-      setUnits(list) { V.unitList = list || []; V.buildUnits(); V.request(); },
+      // the page sends the units on every redraw; the same units in the same places, facings and states rebuild nothing
+      setUnits(list) { const k = JSON.stringify(list || []); if (k === V.unitKey && V.units) return; V.unitKey = k; V.unitList = list || []; V.buildUnits(); V.request(); },
       // the thickness of a unit's base (world units): marks that belong on top of a unit are drawn this far above its tile
       unitHeight() { return V.baseH; },
       // how far a hex's tile top stands above the table floor (world units): the length of its drop-line
@@ -471,7 +500,7 @@
       raised(label) { const h = V.M && V.M.hexes.get(label); return !!h && h.top > R * 0.3; },
       render() { V.render(); }, resize() { V.size(); V.request(); }, info() { return V.lastInfo; }, quality() { return V.qInfo(); },
       camera: V.cam, three: V,
-      dispose() { V.disposed = true; V.animOn = false; ro.disconnect(); V.disposeGroup(V.stat); V.disposeGroup(V.units); V.renderer.dispose(); try { V.renderer.forceContextLoss(); } catch (e) { /* already lost */ } V.canvas.remove(); },
+      dispose() { V.disposed = true; V.animOn = false; ro.disconnect(); V.flushRetired(); V.disposeGroup(V.stat); V.disposeGroup(V.units); V.renderer.dispose(); try { V.renderer.forceContextLoss(); } catch (e) { /* already lost */ } V.canvas.remove(); },
     };
     return tt;
   }

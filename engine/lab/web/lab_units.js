@@ -546,11 +546,11 @@ function passes(u) {
     const v = u[k]; if (v === null || v === undefined) return false;
     if (lo !== null && v < lo) return false; if (hi !== null && v > hi) return false;
   }
-  if (adv.tech && !(u.tech || "").toLowerCase().includes(adv.tech.toLowerCase())) return false;
+  if (adv.tech && !foldText(u.tech).includes(foldText(adv.tech))) return false;
   if (adv.source && u.source !== adv.source) return false;
   if (adv.armor_type && typeKey(u.armor_type) !== typeKey(adv.armor_type)) return false;
   if (adv.structure && typeKey(u.structure) !== typeKey(adv.structure)) return false;
-  if (adv.book && !(u.book || "").toLowerCase().includes(adv.book.toLowerCase())) return false;
+  if (adv.book && !foldText(u.book).includes(foldText(adv.book))) return false;
   for (const k of ["config", "role", "rules"]) if (adv.sets[k].length && !adv.sets[k].includes(String(u[k]))) return false;
   for (const w of adv.weapons) {
     if (!w.name.trim()) continue;
@@ -613,10 +613,10 @@ const EYE = '<svg class="eye" viewBox="0 0 20 12" width="16" height="10" aria-la
 const STRING_SORTS = new Set(["name", "model", "role", "config", "tech", "armor_type", "structure", "book"]);
 
 function drawBrowser() {
-  const words = $("ub-name").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = foldText($("ub-name").value).split(/\s+/).filter(Boolean);
   const cls = CLASSES[$("ub-class").value];
   // the name search reads the chassis AND the model (Daniel, 2026-12-09: "if I search as7 I get an atlas back")
-  const hay = (u) => `${u.chassis || ""} ${u.model || ""} ${u.name}`.toLowerCase();
+  const hay = (u) => foldText(`${u.chassis || ""} ${u.model || ""} ${u.name}`);   // accents ignored (foldText, lab.js)
   const list = lab.units.filter((u) => words.every((w) => hay(u).includes(w)) && (!cls || (u.tons >= cls[0] && u.tons <= cls[1])) && passes(u));
   const cols = COLS.filter((c) => c.on());
   // a sort on a column that has gone away falls back to the name

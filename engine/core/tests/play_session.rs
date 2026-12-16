@@ -748,9 +748,35 @@ fn a_watched_battle_feeds_its_steps_as_they_happen() {
     assert!(feed.len() > 10, "only {} steps fed", feed.len());
     assert!(feed[0]["head"]["mechs"].is_object() && feed[0]["head"]["board"].is_object(), "the first step carries the units and the board");
     assert!(feed[1..].iter().all(|f| f.get("head").is_none()), "only the first step carries them");
-    for (n, f) in feed.iter().enumerate() {
+    // the replay steps (a declaration item carries "d" too) come in order
+    let steps: Vec<&Value> = feed.iter().filter(|f| f.get("d").is_none()).collect();
+    for (n, f) in steps.iter().enumerate() {
         assert_eq!(f["i"].as_u64(), Some(n as u64), "the steps come in order");
     }
+    // PLAYBACK BY DECLARATION (Daniel, 2026-12-16: "So I fire 1. It fires 1. I don't fire 1. It fires 1."): every fire slot is sent as it is declared,
+    // numbered by the step it follows, a hold included, with its own weapons; the attacks resolved later are the same pairs in the same order
+    let decls: Vec<&Value> = feed.iter().filter(|f| f["step"]["k"] == "decl").collect();
+    assert!(decls.iter().all(|f| f["d"].as_u64().is_some_and(|d| d >= 1)), "a declaration item has its place after its step");
+    let mut last = (0u64, 0u64);
+    for f in feed.iter() {
+        let key = (f["i"].as_u64().unwrap(), f["d"].as_u64().unwrap_or(0));
+        assert!(key > last || last == (0, 0), "items come in order: {:?} after {:?}", key, last);
+        last = key;
+    }
+    let fire_decl: Vec<&&Value> = decls.iter().filter(|f| f["step"]["of"] == "fire").collect();
+    assert!(fire_decl.iter().any(|f| f["step"]["targets"].as_array().is_some_and(|t| t.is_empty()) && f["step"]["fired"] == false), "no unit's held fire was sent");
+    assert!(fire_decl.iter().any(|f| f["events"].as_array().is_some_and(|e| e.iter().any(|e| e["k"] == "ATTACK" && e["w"].is_string() && e["u"] == f["step"]["unit"]))), "no declaration carries its weapons");
+    let declared_pairs: Vec<(String, String)> = fire_decl.iter().flat_map(|f| f["step"]["targets"].as_array().unwrap().iter().map(|t| (f["step"]["unit"].as_str().unwrap().to_string(), t.as_str().unwrap().to_string())).collect::<Vec<_>>()).collect();
+    let resolved_pairs: Vec<(String, String)> = steps.iter().filter(|f| f["step"]["k"] == "fire").map(|f| (f["step"]["unit"].as_str().unwrap().to_string(), f["step"]["target"].as_str().unwrap().to_string())).collect();
+    // (a resolved step whose attacker found no shot when it declared, no line of sight say, was sent as a hold: the rest match in order)
+    let mut rest = resolved_pairs.iter();
+    for p in &declared_pairs {
+        assert!(rest.any(|r| r == p), "the declaration {:?} is not resolved in the same order", p);
+    }
+    assert!(declared_pairs.len() * 2 > resolved_pairs.len(), "most resolved attacks were declared with weapons");
+    // a declaration of the phase comes before the phase's first resolved attack
+    let first_fire = feed.iter().position(|f| f["step"]["k"] == "fire").unwrap();
+    assert!(feed[..first_fire].iter().any(|f| f["step"]["k"] == "decl"), "the declarations come before the attacks are resolved");
     let path = feed.iter().find(|f| f["step"]["k"] == "move" && f["events"].as_array().is_some_and(|e| e.iter().any(|e| e["k"] == "MOVE_PATH")));
     assert!(path.is_some(), "no move step carries its route");
     let fire = feed.iter().find(|f| f["step"]["k"] == "fire" && f["events"].as_array().is_some_and(|e| e.iter().any(|e| e["k"] == "ATTACK" && e["w"].is_string())));

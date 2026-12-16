@@ -8,6 +8,11 @@
 
 const DEMO = window.LAB_DEMO || null;
 const $ = (id) => document.getElementById(id);
+// SEARCH IGNORES ACCENTS (Daniel, 2026-12-16: "Gùn is the name of one of the mechs. Problem is, I don't have that kind of U on my keyboard. Can we
+// normalize letters so that searching for gun returns Gùn?"): lower case with the accents taken off (NFD, the combining marks dropped) and the few
+// letters that do not come apart spelled out, used on both the words typed and the names searched
+const FOLD_LETTERS = { "ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "đ": "d", "ł": "l", "þ": "th", "ð": "d", "ı": "i" };
+const foldText = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[øæœßđłþðı]/g, (c) => FOLD_LETTERS[c]);
 const NAMED = [["Red", "#c00000"], ["Blue", "#0000c0"], ["Green", "#007000"], ["Yellow", "#b89000"], ["Purple", "#800080"], ["Orange", "#d05800"], ["Teal", "#007878"], ["Grey", "#606060"]];
 const STORE = "battlerom.setup.v2";
 const CLASSES = { light: [20, 35], medium: [40, 55], heavy: [60, 75], assault: [80, 100], superheavy: [101, 999] };

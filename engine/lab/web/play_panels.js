@@ -722,7 +722,7 @@ function tabHeat(u) {
 function tabFlags(u) {
   const f = [];
   if (u.destroyed) f.push(["destroyed", "err"]); if (u.shutdown) f.push(["shut down", "err"]); if (u.prone) f.push(["prone", "warn"]);
-  if (u.moved) f.push([`${u.move_mode || "moved"}${u.tmm != null ? " · TMM +" + u.tmm : ""}`, ""]); else f.push(["not moved yet", ""]);
+  if (u.moved) f.push([`${u.move_mode || "moved"}${u.tmm != null ? " · TMM +" + u.tmm : ""}`, ""]); else if (u.moved != null) f.push(["not moved yet", ""]);   // null: not known (a watched battle, a past step of REC)
   f.push([`faces ${u.facing}${u.twist ? " · torso twisted" : ""}`, ""]);
   if (u.flip) f.push(["arms flipped", "warn"]);   // Core p.62: arm weapons fire into the rear arc, no punches, until the End Phase
   if (u.heat >= 5) f.push([`heat ${u.heat}`, "warn"]);

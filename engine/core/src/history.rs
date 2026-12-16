@@ -121,6 +121,16 @@ impl History {
         item
     }
 
+    /// How many replay steps have been marked.
+    pub fn len(&self) -> usize {
+        self.steps.len()
+    }
+
+    /// Has no step been marked yet?
+    pub fn is_empty(&self) -> bool {
+        self.steps.is_empty()
+    }
+
     /// The record SO FAR, without ending it (REC layer: a game parked at a question; the replay overlay reads this). Changes nothing.
     pub fn snapshot(&self, b: &Battle) -> Value {
         let mut data = self.data.clone();
@@ -221,6 +231,17 @@ fn heat_now(b: &Battle) -> Value {
         }
     }
     json!({"maps": maps, "reach": reach})
+}
+
+/// SPECTATOR PLAYBACK BY DECLARATION: one attack phase slot as it is declared, for the page (`Battle::decl_feed`; not a replay step, so the
+/// replay, its step numbers and the branches addressed by them are unchanged). `of` is "fire" or "phys"; `targets` the units it declared on
+/// (none: it holds, or fires only at hexes, `fired`); "events" the records written while it declared (its ATTACK rolls, a HOLD_FIRE).
+pub fn decl_item(b: &Battle, of: &str, unit: usize, targets: &[usize], fired: bool, ev_from: usize) -> Value {
+    let list = &b.log.ev.list;
+    let events: Vec<Value> = list[ev_from.min(list.len())..].iter().map(|e| crate::events::event_json(b, e)).collect();
+    let phase = if of == "phys" { "Physical attacks" } else { "Ranged attacks" };
+    json!({"step": {"k": "decl", "of": of, "phase": phase, "turn": b.units[unit].turn_number, "unit": label(b, unit),
+        "targets": targets.iter().map(|&t| label(b, t)).collect::<Vec<String>>(), "fired": fired}, "events": events})
 }
 
 fn label(b: &Battle, u: usize) -> String {

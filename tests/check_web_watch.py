@@ -33,14 +33,14 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   await page.goto(`http://127.0.0.1:${PORT}/play.html?view=top`);
   // what playback showed, noted every 30 ms while the battle runs
   await page.evaluate(() => {
-    const seen = (window.__seen = { bar: false, moveSteps: 0, line: false, lineGrew: false, card: 0, hexes: {}, cards: 0, bare: 0, lastCard: null });
+    const seen = (window.__seen = { bar: false, moveSteps: 0, line: false, lineGrew: false, card: 0, hexes: {}, cards: 0, bare: 0, holds: 0, lastCard: null });
     setInterval(() => {
       if (typeof PB === 'undefined') return;
       const bar = document.getElementById('pbbar'); if (bar && bar.offsetParent !== null) seen.bar = true;
       if (PB.anim) { seen.line = true; if (PB.anim.t > 0 && PB.anim.t < 1) seen.lineGrew = true; }
       const c = document.querySelectorAll('.selcard .pbw').length; if (c > seen.card) seen.card = c;
       // every attack shown lists its weapons (the phase's later attacks once showed an empty card: their records come with the first)
-      if (PB.card && PB.card !== seen.lastCard) { seen.cards++; if (!PB.card.includes('class="pbw"')) seen.bare++; } seen.lastCard = PB.card;
+      if (PB.card && PB.card !== seen.lastCard) { if (PB.card.includes('class="pbh"')) seen.holds++; else { seen.cards++; if (!PB.card.includes('class="pbw"')) seen.bare++; } } seen.lastCard = PB.card;
       for (const u of (S.units || [])) { const h = (seen.hexes[u.label] = seen.hexes[u.label] || []); if (u.hex && h[h.length - 1] !== u.hex) h.push(u.hex); }
     }, 30);
   });
@@ -54,6 +54,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(r.seen.line && r.seen.lineGrew, 'an attack line is drawn and grows toward its target');
   ok(r.seen.card >= 1, 'the unit card lists the weapons of an attack (' + r.seen.card + ' rows at most)');
   ok(r.seen.cards >= 3 && r.seen.bare === 0, 'every attack shown lists its weapons (' + r.seen.cards + ' attacks seen, ' + r.seen.bare + ' with none)');
+  ok(r.seen.holds >= 1, 'a unit that holds fire gets its turn in the declarations (' + r.seen.holds + ' seen)');
   ok(r.footstep && r.sound, 'the footstep and weapon sound hooks are there');
   ok(/Battle over/.test(r.phase) && r.log > 10, 'the battle ends and its log is shown: ' + r.phase);
   ok(errs.length === 0, 'no page error ' + errs.join(' '));

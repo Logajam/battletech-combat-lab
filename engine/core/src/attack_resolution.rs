@@ -2151,8 +2151,14 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         }
         let attacker = seq[next];
         next += 1;
+        let ev0 = b.log.ev.list.len();
         // the primary target: a unit, or a hex (a person's; hex_attack.rs)
         let Some(aim) = bot.aim_of(b, attacker) else {
+            // a slot that holds fire is still a turn of the declarations (Daniel, 2026-12-16: "I don't fire 1. It fires 1."; history::decl_item)
+            if b.decl_feed.is_some() {
+                let it = crate::history::decl_item(b, "fire", attacker, &[], false, ev0);
+                b.decl_feed.as_mut().unwrap().push(it);
+            }
             b.ranged_acted.push(attacker);
             // a unit that holds fire still has its distant homing rounds arrive (Daniel, 2026-12-06)
             crate::artillery::resolve_homing(b, turn_now, Some(attacker), &mut |b, a, w, c, n, of| bot.homing_target(b, a, w, c, n, of));
@@ -2229,6 +2235,17 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         crate::capacitor::declare(b, attacker, &firing, can_act);
         crate::bombast::declare(b, attacker, &firing, can_act);
         b.ranged_acted.push(attacker);
+        // this slot's declaration, for the page as it is made (history::decl_item): the units it declared on, in order
+        if b.decl_feed.is_some() {
+            let mut on: Vec<UnitId> = Vec::new();
+            for a in &reports[idx(attacker)].attacks_list {
+                if !on.contains(&a.target) {
+                    on.push(a.target);
+                }
+            }
+            let it = crate::history::decl_item(b, "fire", attacker, &on, fired, ev0);
+            b.decl_feed.as_mut().unwrap().push(it);
+        }
         // distant homing rounds this unit fired on an earlier turn arrive now, after its fire plan is committed (Daniel, 2026-12-06)
         crate::artillery::resolve_homing(b, turn_now, Some(attacker), &mut |b, a, w, c, n, of| bot.homing_target(b, a, w, c, n, of));
         // p.70: the Spotter Attacking +1 applies only if the spotter attacks this phase; a spotter that did not fire spots with no +1 for
