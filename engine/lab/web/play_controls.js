@@ -237,8 +237,8 @@ function act(t, kind, info = {}) {
     case "report-copy": if (window.BUGREPORT && PROBLEM) BUGREPORT.copy(BUGREPORT.text(PROBLEM)).then((ok) => toast(ok ? "Report copied: paste it into a message" : "Could not copy here: use Download report")); return;
     case "report-download": if (window.BUGREPORT && PROBLEM) BUGREPORT.download(BUGREPORT.text(PROBLEM)); return;
     // the same room first (REJOIN: nothing to type); the connect window only when the room is gone
-    case "online-reconnect": UI.menu = false; drawMenu(); if (!ONL.peer.retry()) window.onlineConnectDialog(ONL.peer, { only: ONL.role === "host" ? "host" : "join", title: "Reconnect" }); return;
-    case "online-leave": UI.menu = false; drawMenu(); if (confirm("Leave the online game? The other player waits.\n\nYou can come back to it: press Host / Join, or open BattleROM again on this device.")) { try { ONL.leaveGame(); } catch (e) { ONL.peer.close(); } toLab("index.html", "close"); } return;
+    case "online-reconnect": UI.menu = false; drawMenu(); if (!ONL.peer.retry()) window.onlineConnectDialog(ONL.peer, { only: ONL.role === "host" ? "host" : ONL.role === "watcher" ? "watch" : "join", title: "Reconnect" }); return;
+    case "online-leave": UI.menu = false; drawMenu(); if (confirm(ONL.role === "watcher" ? "Stop watching this game?" : "Leave the online game? The other player waits.\n\nYou can come back to it: press Host / Join, or open BattleROM again on this device.")) { try { ONL.leaveGame(); } catch (e) { ONL.peer.close(); } toLab("index.html", "close"); } return;
     case "get-results": getResults(); return;
     case "watch-replay": watchReplay(); return;
     default: return;

@@ -725,3 +725,54 @@ fn the_secret_declarations_switch_marks_the_requests_that_list_declared_fire() {
         assert!(seen_declared, "a request listing declared fire was asked");
     }
 }
+
+/// SPECTATOR PLAYBACK (Daniel, 2026-12-15): a battle with no person's units in it (the Lab's Watch) feeds every replay step to the page as it
+/// happens: the first one carries the units and the board, the steps come in order, and the bots' moves carry their route and their
+/// attacks their weapons, so the page can show them one at a time.
+#[test]
+fn a_watched_battle_feeds_its_steps_as_they_happen() {
+    let sc = two_v_two("feed");
+    let game = Game::start(Arc::new(sc), 5, vec!["nobody".into()], serde_json::Value::Null, None);
+    let mut feed: Vec<Value> = Vec::new();
+    for _ in 0..20000 {
+        let p = game.poll_feed(Duration::from_secs(60), Some(feed.len()));
+        assert_eq!(p["feed_from"].as_u64(), Some(feed.len() as u64));
+        feed.extend(p["feed"].as_array().unwrap().iter().cloned());
+        match p["state"].as_str().unwrap() {
+            "done" => break,
+            "failed" => panic!("the engine stopped: {}", p["error"]),
+            "pending" => panic!("a watched battle asks nobody anything"),
+            _ => {}
+        }
+    }
+    assert!(feed.len() > 10, "only {} steps fed", feed.len());
+    assert!(feed[0]["head"]["mechs"].is_object() && feed[0]["head"]["board"].is_object(), "the first step carries the units and the board");
+    assert!(feed[1..].iter().all(|f| f.get("head").is_none()), "only the first step carries them");
+    for (n, f) in feed.iter().enumerate() {
+        assert_eq!(f["i"].as_u64(), Some(n as u64), "the steps come in order");
+    }
+    let path = feed.iter().find(|f| f["step"]["k"] == "move" && f["events"].as_array().is_some_and(|e| e.iter().any(|e| e["k"] == "MOVE_PATH")));
+    assert!(path.is_some(), "no move step carries its route");
+    let fire = feed.iter().find(|f| f["step"]["k"] == "fire" && f["events"].as_array().is_some_and(|e| e.iter().any(|e| e["k"] == "ATTACK" && e["w"].is_string())));
+    assert!(fire.is_some(), "no fire step carries its weapons");
+    // a plain poll is unchanged: no feed in it
+    assert!(game.poll(Duration::from_millis(10)).get("feed").is_none());
+}
+
+#[test]
+fn a_watcher_with_no_units_counts_as_a_person_and_leaves_the_battle() {
+    // Daniel 2026-12-15: "the game needs to accept starting with more players then there are teams". A human team with no units is a
+    // watcher: it is taken out of the battle but still counted among the people, and the human teams with units are played by the page.
+    let mut setup = json!({"teams": [
+        {"name": "Watcher", "bot": "human", "units": []},
+        {"name": "Red", "bot": "human", "units": [{"mech": "x"}]},
+        {"name": "Blue", "bot": "princess", "units": [{"mech": "y"}]},
+        {"name": "Also watching", "bot": "human"}
+    ]});
+    let human = btsim_core::play_session::take_human_teams(&mut setup);
+    assert_eq!(human, vec!["Watcher", "Also watching", "Red"]);
+    let names: Vec<&str> = setup["teams"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
+    assert_eq!(names, vec!["Red", "Blue"]);
+    assert_eq!(setup["teams"][0]["bot"], "gladiator");
+    assert_eq!(setup["teams"][1]["bot"], "princess");
+}

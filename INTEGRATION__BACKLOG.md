@@ -599,6 +599,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- (cr-watch) Watching a bots' battle: `take_human_teams`, the live step feed (`feed_item`, `poll_feed`, playworker feed), `play_playback.js` (pacing, camera, bar, sound hooks): Change Record CR-WATCH; online watchers (relay watch seats, lab_online.js WATCHERS, `onlineWatchBoot`).
 - (cr-installfix) Add to home screen box whole on the screen (.dialog.install margin 0); one instruction line per browser; hidden in Firefox on a Mac or Linux. Check the browser tests in lab_start.js.
 - (cr-hexlogo) Hex logo and app icons (tools/make_brand_icons.py), manifest start at setup, same-tab play (openPlay, lab-page), Configure help text, "Lab" wording: Change Record CR-HEXLOGO.
 - (cr-toammo) 'Mech mortar ammo (the editor and configure window now find it; airburst; shaped charge as the default), MML rounds, Copperhead shells: Change Record CR-TOAMMO. Review: `ammo.rs` `parse_bin` (mortar code regex) / `bin_choices` (MML lists), `hex_munitions.rs` `airburst`, `hex_attack.rs` (the no-immobile test, airburst landing), the `is_homing_round` swaps in `hex_attack.rs` / `artillery.rs` / `fire_modes.rs`, `lab_editor.js` `ammoBase`. Check on the page: a mortar design built in the editor; an airburst volley at a hex with two units in it; a Sniper with a Copperhead bin.

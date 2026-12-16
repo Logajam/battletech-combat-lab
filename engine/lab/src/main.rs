@@ -40,7 +40,7 @@ use serde_json::{json, Value};
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 /// The pages, built into the program.
-const PAGES: [(&str, &str, &str); 33] = [
+const PAGES: [(&str, &str, &str); 34] = [
     ("three.min.js", "text/javascript; charset=utf-8", include_str!("../web/three.min.js")),
     ("tabletop.js", "text/javascript; charset=utf-8", include_str!("../web/tabletop.js")),
     ("mechsprites.js", "text/javascript; charset=utf-8", include_str!("../web/mechsprites.js")),
@@ -54,6 +54,7 @@ const PAGES: [(&str, &str, &str); 33] = [
     ("play.js", "text/javascript; charset=utf-8", include_str!("../web/play.js")),
     ("play_map.js", "text/javascript; charset=utf-8", include_str!("../web/play_map.js")),
     ("play_fx.js", "text/javascript; charset=utf-8", include_str!("../web/play_fx.js")),
+    ("play_playback.js", "text/javascript; charset=utf-8", include_str!("../web/play_playback.js")),
     ("play_panels.js", "text/javascript; charset=utf-8", include_str!("../web/play_panels.js")),
     ("play_questions.js", "text/javascript; charset=utf-8", include_str!("../web/play_questions.js")),
     ("play_controls.js", "text/javascript; charset=utf-8", include_str!("../web/play_controls.js")),
@@ -330,15 +331,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
         // the Lab's Play button asks whether the setup can be played before it opens the play page (which starts the game itself, as in the browser build)
         "play_check" => {
             let mut setup = req["setup"].clone();
-            let mut humans = 0;
-            if let Some(teams) = setup["teams"].as_array_mut() {
-                for t in teams {
-                    if t["bot"].as_str() == Some("human") {
-                        humans += 1;
-                        t["bot"] = json!("gladiator");
-                    }
-                }
-            }
+            let humans = btsim_core::play_session::take_human_teams(&mut setup).len();
             if humans == 0 {
                 return Err("No team is set to Human. Set one team's bot to Human, then press Play.".into());
             }
@@ -347,7 +340,8 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
         }
         "play_poll" => {
             let g = game_of(lab, req)?;
-            Ok(g.poll(std::time::Duration::from_millis(req["wait_ms"].as_u64().unwrap_or(25000).min(60000))))
+            // "feed_from": the page also wants the replay steps after that many (spectator playback)
+            Ok(g.poll_feed(std::time::Duration::from_millis(req["wait_ms"].as_u64().unwrap_or(25000).min(60000)), req["feed_from"].as_u64().map(|f| f as usize)))
         }
         // the page left the game (code review S5): its battle stops and the game is forgotten
         "play_close" => {
@@ -451,15 +445,8 @@ fn game_of(lab: &Lab, req: &Value) -> Result<Arc<btsim_core::play_session::Game>
 /// Start a battle with a person in it (BattleROM): the teams whose bot is "human" are played by the page; the rest by their bots.
 fn play_start(lab: &Lab, req: &Value) -> Result<Value, String> {
     let mut setup = req["setup"].clone();
-    let mut human: Vec<String> = Vec::new();
-    if let Some(teams) = setup["teams"].as_array_mut() {
-        for t in teams {
-            if t["bot"].as_str() == Some("human") {
-                human.push(t["name"].as_str().unwrap_or("").to_string());
-                t["bot"] = json!("gladiator"); // the engine builds the team with a bot; the person answers in its place
-            }
-        }
-    }
+    // the engine builds a person's team with a bot and the person answers in its place; a person with no units only watches
+    let human = btsim_core::play_session::take_human_teams(&mut setup);
     // a game resumed from a list with a `branch` may start with nobody human (a team is handed to the person at the cut: Play from here on a bot battle)
     if human.is_empty() && !req.get("resume").is_some_and(|v| v.is_object()) {
         return Err("No team is set to Human. Set one team's bot to Human, then press Play.".into());

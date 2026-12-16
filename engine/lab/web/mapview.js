@@ -92,6 +92,12 @@
     };
     // bring a hex to the middle of the clear area at the same zoom
     mv.centreOn = (l) => { if (!mv.view) return; const c = clearRect(), k = mv.view.w / c.W, p = mv.centre(l); glideTo({ ...mv.view, x: p[0] - (c.l + c.w / 2) * k, y: p[1] - (c.t + c.h / 2) * k }); };
+    // SPECTATOR PLAYBACK: the point a fraction t of the way from hex a to hex b in the middle of the clear area, at once (called every frame while
+    // an attack line grows, so the camera follows its tip)
+    mv.lookBetween = (a, b, t) => {
+      if (!mv.view) return; stopGlide(); const c = clearRect(), k = mv.view.w / c.W, pa = mv.centre(a), pb = mv.centre(b);
+      mv.view = { ...mv.view, x: pa[0] + (pb[0] - pa[0]) * t - (c.l + c.w / 2) * k, y: pa[1] + (pb[1] - pa[1]) * t - (c.t + c.h / 2) * k }; applyView();
+    };
     // zoom by factor f (below 1 zooms in) about a client point (the middle of the map when none is given)
     mv.zoom = (f, cx, cy) => {
       stopGlide(); const v = mv.view, r = svg.getBoundingClientRect();
@@ -107,7 +113,7 @@
     };
 
     // ---- the two views behind one set of calls. The flat view's camera is above; the tabletop's is tabletop.js.
-    const flat = { fit: mv.fit, focusOn: mv.focusOn, zoom: mv.zoom, panBy: mv.panBy, centreOn: mv.centreOn };
+    const flat = { fit: mv.fit, focusOn: mv.focusOn, zoom: mv.zoom, panBy: mv.panBy, centreOn: mv.centreOn, lookBetween: mv.lookBetween };
     const is3d = () => mv.mode === "3d" && !!tt;
     const hideFlat = () => { if (mv.layers) { mv.layers.map.style.display = "none"; mv.layers.fx.style.display = "none"; } };   // (the tabletop draws its own fire, mines and smoke)   // the flat terrain image and hex hit polygons; the layers the page draws into stay and are drawn projected
     // ---- geometry for the page's drawing, the same calls in both views. Flat: board units (a hex is R = 34 across the middle). Tabletop: screen
@@ -189,6 +195,10 @@
     mv.syncView = () => { if (!is3d()) return; const r = svg.getBoundingClientRect(); svg.setAttribute("viewBox", `0 0 ${Math.max(1, r.width)} ${Math.max(1, r.height)}`); };
     mv.fit = () => (is3d() ? tt.fit() : flat.fit());
     mv.centreOn = (l) => (is3d() ? tt.centreOn(l) : flat.centreOn(l));
+    mv.lookBetween = (a, b, t) => (is3d() ? tt.lookBetween(a, b, t) : flat.lookBetween(a, b, t));
+    // where the camera is, to go back to it after a spectator playback (`camSet` glides there; a view of the other kind is left alone)
+    mv.camGet = () => (is3d() ? { d3: true, ...tt.camGet() } : mv.view ? { d3: false, ...mv.view } : null);
+    mv.camSet = (c) => { if (!c || c.d3 !== is3d()) return; if (c.d3) tt.camSet(c); else glideTo({ x: c.x, y: c.y, w: c.w, h: c.h }); };
     // the panels' reach over the map (pixels from each edge of the map's box); true when it changed
     mv.setInsets = (ins) => { const n = { l: Math.round(ins.l || 0), r: Math.round(ins.r || 0), t: Math.round(ins.t || 0), b: Math.round(ins.b || 0) }, o = mv.ins;
       const changed = n.l !== o.l || n.r !== o.r || n.t !== o.t || n.b !== o.b; mv.ins = n; if (tt) tt.setInsets(n); return changed; };

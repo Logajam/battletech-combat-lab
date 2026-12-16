@@ -1,3 +1,46 @@
+### 2026-12-16 (CR-WATCH) - Watching a bots' battle: a player with no units watches, the engine feeds each step live, the page plays the other side's moves and attacks back at a pace that can be followed; online watchers (REVIEW PENDING (higher-level model))
+
+Daniel, 2026-12-15: "The base idea is to be able to watch 2 bots fight, which means slowing down their actions to something that can be followed. The
+side benefit is you can have players without forces watch a game between humans as well. This means the game needs to accept starting with more
+players then there are teams." Camera: "when the other team takes an action, you see what action is taken by tilting the camera to focus on it and
+then returning to camera's original position", a unit's base hopping hex to hex and turning, an attack line growing from the attacker with the
+camera on its front, the weapons listed in the unit card; "Maybe .3 seconds per movement action ... no movement takes longer then 5 seconds";
+"Eventually I'd like an audible 'Foot step' sound per hex moved". 2026-12-16: "Attack arrows being animated ... longer arrows should take a bit longer
+to get to the target. But there should be a minimum time on screen so the attacks list can be recognized. Think max time is 2 seconds, maybe."
+- **More people than teams** (`play_session.rs` `take_human_teams`, used by the Lab's play_check / play_start and the browser build's play_run and
+  engine.js `asBots`): a Human team with no units is a watcher. It leaves the battle and still counts as a person. The Lab's Watch button had never
+  worked ("team Watcher has no units"); it does now. Test: `a_watcher_with_no_units_counts_as_a_person_and_leaves_the_battle`.
+- **The live step feed** (`history.rs` `feed_item`, `Link::feed`, `Game::poll_feed`, play_poll's `feed_from`; browser build: playworker.js posts
+  `{ev: "feed"}`, engine.js keeps it): every step of the battle (its state, its events: MOVE_PATH, ATTACK, HIT ...) reaches the page as it is played;
+  the first carries the board, units and teams. Test: `a_watched_battle_feeds_its_steps_as_they_happen`.
+- **Playback** (`play_playback.js`, new; Daniel's answers 2026-12-16: "Declarations." / "Yes, play out your own actions." / "Camera tilt happens every
+  time the opponent declares an action, then returns to you as you plan your own action."): every move and attack plays, his own too. A move hops
+  along its path, 0.3 s a hex, 5 s at most for the whole move; a jump is one 0.8 s arc. An attack is shown as declared: its line grows from the
+  attacker, 0.1 s a hex (0.4 to 1.2 s), the weapons with their to-hit numbers in the unit card, 1.5 to 2 s on screen in all (longer for more
+  weapons); what hit shows at the phase's end as before (a fire or physical step changes nothing on the map). Physical attacks the same. For the
+  other side's actions the camera follows and goes back after each one; his own actions play where he is looking; a watched battle follows
+  throughout. A bar: Pause, Step, speed 0.5x to 4x, Skip, Camera follows. Hooks for later sounds: `PB.footstep` (one call a hex) and
+  `PB.attackSound` (one call an attack). Page tests run at full speed unless `bm_playback` is 1.
+- **Camera calls** (mapview.js / tabletop.js `lookBetween`, `camGet`, `camSet`).
+- Test: `tests/check_web_watch.py` (a watched bots' battle to its end: map from the feed, the bar, a unit moving hex by hex, a growing attack line, the
+  weapon rows, the sound hooks, no page error). Not run here (no browser in this container); the GitHub checks run it.
+- **Online watchers** (Daniel, 2026-12-16: "Build it."; the brief: "more players than teams, ready check from everyone"). A third person types the
+  room's short code under "Watch a game" (online.js `watchFlow`). The relay (`online_relay/handler.js`, WATCHERS) has up to 8 WATCH SEATS per room:
+  the watcher leaves an offer on a seat, the host's page lists the waiting seats with its token and answers each (lab_online.js `watchPoll`: every
+  5 s in the lobby's first 10 minutes, then 20 s; in a game 15 s while a watcher's link is lost or in the first 3 minutes, else 90 s; an older relay
+  is not asked again). Each watcher is linked to the host's page only. The watcher sees both teams, the map and the options, all locked, and the
+  people (`roster`, from the host, also shown to the guest); it has its own Ready, and the host starts the game only when both players and every
+  connected watcher are ready. The host's game page sends its battle's steps (play_playback.js `pbTake` -> `ON.feedOut`) and the end
+  (`ON.feedEnd`) as numbered game events on each watcher's link, so a dropped link loses nothing (`sync`); a watcher who joins late gets the whole
+  battle so far, shown without animation until it has caught up (`PB.behind`). The watcher's game page (play.html?online=1&watch=1,
+  play_report.js `onlineWatchBoot`) runs no engine and plays the steps as the Lab's Watch does. A watcher's lost link comes back by itself on its
+  own seat (online.js `_autoWatcher`). A host page that was reloaded starts a new stream (`feedId`), and the watcher's page starts again from it;
+  steps a returning host page shows again are sent once (`i`). A watched battle never writes this browser's saved game (`SAVE.watching`; the
+  Lab's Watch too, which used to). Tests: the relay part in `tests/check_relay_reconnect.mjs`; a watcher in `tests/check_web_online.py` (joins,
+  sees the setup locked, holds the start until ready, ends with the host's result through the cut, the reload and the rejoin).
+  **Needs a relay redeploy** (worker.js and handler.js: the watch seats) before "Watch a game" works on the live site; until then "Watch a game" says
+  "Watching is not available on this server yet.", and the host's page stops asking after one try.
+
 ### 2026-12-15 (CR-ABBREV) - Short names from the width sheet, no MP on the turn arrows, action bar on the bottom, Runs arrows, tabs, Debug info off (REVIEW PENDING (higher-level model))
 
 Daniel, 2026-12-15: "Go ahead and work on the abbreviation pass and the just added MP label removal. All buttons on the action bar should be aligned

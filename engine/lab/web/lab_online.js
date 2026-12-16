@@ -17,10 +17,22 @@
 // STARTING: each side pressing Ready sends a COMMIT (a hash of a random number); when both are ready each reveals its number, the checks must
 // match, and the seed is the two numbers combined (neither player picks the dice). The host then sends the final setup and the seed, and both
 // pages hand them to the play page (a frame over the lobby, opened when the game starts): `startOnline` in play.js.
+//
+// WATCHERS (Daniel, 2026-12-15: "you can have players without forces watch a game between humans as well. This means the game needs to accept
+// starting with more players then there are teams. (still need a ready check from everyone.)"; 2026-12-16: "Build it."). A third person joins with
+// "Watch a game" and the room's short code (the relay's watch seats: online_relay/handler.js). Each watcher is linked to the HOST's page only (a
+// star): the host's page looks for waiting watchers now and then (`watchPoll`) and answers them. A watcher sees the lobby (both teams, the map, the
+// options; nothing it can change) and has its own Ready: the game starts when both players AND every connected watcher are ready. It runs no
+// engine: the host's game page sends its battle's steps (play_playback.js `pbTake` -> `feedOut`) as numbered game events on each watcher's link (a
+// start, the steps, the end: a dropped link loses nothing), and the watcher's game page plays them as the Lab's Watch does (play_report.js
+// `onlineWatchBoot`). A watcher who joins late gets the whole battle so far (shown without the animations until it has caught up). The host's
+// page tells each watcher which run of the battle it streams (`feedId`): a host page that was reloaded starts a new stream, and the watcher's
+// page starts again from it. The host sends everyone the list of people (`roster`).
 "use strict";
 (function () {
   const ON = { on: false, peer: null, role: null, slot: 0, names: ["", ""], peerName: "", peerHello: null, meReady: false, peerReady: false,
-    r: null, nonce: null, commit: null, peerCommit: null, peerR: null, revealed: false, started: false, win: null, applying: false, pendingJoin: null, save: null, seat: 0, rx: null };
+    r: null, nonce: null, commit: null, peerCommit: null, peerR: null, revealed: false, started: false, win: null, applying: false, pendingJoin: null, save: null, seat: 0, rx: null,
+    watchers: new Map(), wstream: [], feedId: null, roster: null };
   window.__online = ON;
   const $ = (id) => document.getElementById(id);
   const NAME_KEY = "battlerom.username";
@@ -38,6 +50,7 @@
   const TOUCH_MS = 20 * 60 * 1000;
   function readRec() { try { const r = JSON.parse(localStorage.getItem(GAME_KEY) || "null"); return r && r.v === 1 && r.room && r.room.code && r.seed ? r : null; } catch (e) { return null; } }
   function writeRec() {
+    if (ON.role === "watcher") return;            // a watcher keeps no record: it joins again with the code
     if (!ON.on || !ON.started || !ON.game || !ON.peer || !ON.peer.room) return;
     const rec = { v: 1, room: ON.peer.room, role: ON.role, slot: ON.slot, names: ON.names, peerName: ON.peerName, myTeam: ON.game.myTeam, seed: String(ON.game.seed), setup: ON.game.setup, at: Date.now() };
     try { localStorage.setItem(GAME_KEY, JSON.stringify(rec)); } catch (e) { /* storage off: no rejoin after a close, the in-page reconnect still works */ }
@@ -62,7 +75,7 @@
     peer.on(onMessage);
     peer.on((m) => {
       if (m.t === "state" && m.state === "open") peer.send({ t: "hello", ...hello() });
-      if (m.t === "room-gone") dropRec();        // nothing to rejoin: the next visit does not try again (the save stays, for "From this browser's saved game")
+      if (m.t === "room-gone" && ON.role !== "watcher") dropRec();        // nothing to rejoin: the next visit does not try again (the save stays, for "From this browser's saved game")
       if (m.t === "auto" || m.t === "room-gone") status();
     });
     peer.onRoom = () => writeRec();
@@ -136,7 +149,7 @@
     const host = ON.role === "host" ? mine : theirs, guest = ON.role === "host" ? theirs : mine;
     ON.names = [host, guest.toLowerCase() === host.toLowerCase() ? guest.slice(0, 20) + " (2)" : guest];
   }
-  function applyNamesToTeams() { if (ON.save) return; for (let i = 0; i < 2; i++) if (lab.teams[i]) lab.teams[i].name = ON.names[i]; }
+  function applyNamesToTeams() { if (ON.save || ON.role === "watcher") return; for (let i = 0; i < 2; i++) if (lab.teams[i]) lab.teams[i].name = ON.names[i]; }
 
   // ---- the game page: an overlay INSIDE this page, not a new tab (Daniel, 2026-12-05, from the logs of a phone game)
   // The connection lives in this page. A game page in a second tab sent fine but stopped RECEIVING a minute in, because the phone put this
@@ -163,14 +176,23 @@
     if (!ON.on) { box.innerHTML = ""; return; }
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const open = ON.peer && ON.peer.state === "open";
+    const state = (ready) => (ON.started ? "in the game" : ready ? "ready" : "not ready");
+    // the watchers: the host's own list, or the host's word for it (`roster`)
+    const mySeat = ON.role === "watcher" && ON.peer && ON.peer.room ? ON.peer.room.seat : -1;
+    const watchRows = peopleWatching().map((w) => `<div class="roster-row${w.seat === mySeat ? " me" : ""}${w.on ? "" : " lost"}"><b>${esc(w.name || "Watcher")}</b>${w.seat === mySeat ? " (you)" : ""} <span class="note">watching &middot; ${w.on ? "connected" : "connection lost"} &middot; ${state(w.ready)}</span></div>`).join("");
+    if (ON.role === "watcher") {
+      const pl = (ON.roster && ON.roster.players) || [];
+      box.innerHTML = [0, 1].map((i) => { const p = pl[i] || {}; return `<div class="roster-row"><b>${esc(p.name || "Player")}</b> <span class="note">${i === 0 ? "host" : "guest"} &middot; ${state(p.ready)}</span></div>`; }).join("") + watchRows;
+      return;
+    }
     box.innerHTML = [0, 1].map((i) => {
       const me = i === ON.slot, ready = me ? ON.meReady : ON.peerReady;
       const link = me ? "connected" : (open ? "connected" : "connection lost");
       const state = ON.started ? "in the game" : ready ? "ready" : "not ready";
       return `<div class="roster-row${me ? " me" : ""}${!me && !open ? " lost" : ""}"><b>${esc(ON.names[i] || "Player")}</b>${me ? " (you)" : ""} <span class="note">${i === 0 ? "host" : "guest"}${ON.save ? ` &middot; plays ${esc(ON.save.setup.teams[teamOf(i)].name)}` : ""} &middot; ${link} &middot; ${state}</span></div>`;
-    }).join("");
+    }).join("") + watchRows;
   }
-  function status() { try { statusBody(); } finally { savedUi(); renderRoster(); if (window.paintReadyFlags) window.paintReadyFlags(); if (window.drawCommit) window.drawCommit(); } }
+  function status() { try { statusBody(); if (ON.role === "host") hostTellsWatchers(); } finally { savedUi(); renderRoster(); if (window.paintReadyFlags) window.paintReadyFlags(); if (window.drawCommit) window.drawCommit(); } }
   function statusBody() {
     const b = $("online-btn"), st = $("online-status"), leave = $("online-leave"), rd = $("ready-btn");
     // the spare slot of the action bar is the lobby's Ready button (Daniel, 2026-12-02); Host / Join becomes Lobby once connected
@@ -187,6 +209,17 @@
         : ON.peer.autoActive ? `Connection to ${who} lost: reconnecting by itself${ON.peer.keepTrying ? " (up to 15 minutes; the game waits)" : " (up to 5 minutes)"}...` : `Connection to ${who} lost.`;
       return;
     }
+    if (ON.role === "watcher") {
+      const pl = (ON.roster && ON.roster.players) || [], names = pl.map((p) => p.name || "Player").join(" vs ") || "the game";
+      if (ON.started) {
+        const gone = !frameShown();
+        showReady(gone ? "Return to game" : "Watching", !gone); rd.dataset.mode = gone ? "return" : "ready";
+        st.textContent = gone ? `The game is not on screen. Press Return to game to go on watching ${names}.` : `Watching ${names}.`; return;
+      }
+      showReady(ON.meReady ? "Not ready" : "Ready");
+      st.textContent = `Watching ${names}. You: ${ON.meReady ? "ready" : "not ready"}. The game starts when everyone is ready.`;
+      return;
+    }
     if (ON.started) {
       // the game page is gone (closed by accident, or left): the lobby can bring it back, from this browser's save of the game (Daniel, 2026-12-02)
       const gone = !frameShown();
@@ -195,7 +228,9 @@
     }
     showReady(ON.meReady ? "Not ready" : "Ready");
     if (ON.save) { st.textContent = `Starting from the saved game "${ON.save.title || "saved game"}": you play ${myTeamName()}, ${who} plays ${ON.save.setup.teams[teamOf(1 - ON.slot)].name}. You: ${ON.meReady ? "ready" : "not ready"} · ${who}: ${ON.peerReady ? "ready" : "not ready"}.`; return; }
-    st.textContent = `Connected to ${who}. You: ${ON.meReady ? "ready" : "not ready"} · ${who}: ${ON.peerReady ? "ready" : "not ready"}. The game starts when both are ready.`;
+    const late = peopleWatching().filter((w) => w.on && !w.ready).map((w) => w.name || "a watcher");
+    st.textContent = `Connected to ${who}. You: ${ON.meReady ? "ready" : "not ready"} · ${who}: ${ON.peerReady ? "ready" : "not ready"}.` +
+      (late.length ? ` Watching: ${late.join(", ")} (not ready). The game starts when everyone is ready.` : peopleWatching().length ? " The game starts when everyone is ready." : " The game starts when both are ready.");
   }
   function clearReady() { ON.meReady = ON.peerReady = ON.revealed = false; ON.r = ON.nonce = ON.commit = ON.peerCommit = ON.peerR = null; }
 
@@ -276,11 +311,12 @@
     document.querySelectorAll('[id^="trm-"]').forEach((b) => { b.disabled = true; });
     for (let i = 0; i < 2; i++) {
       const t = $(`wt-${i}`); const panel = t && t.closest(".win.team"); if (!panel) continue;
-      panel.inert = ON.save ? true : i === other; panel.style.opacity = ON.save || i === other ? "0.85" : "";
+      const ro = !!ON.save || ON.role === "watcher" || i === other;
+      panel.inert = ro; panel.style.opacity = ro ? "0.85" : "";
       if (i === ON.slot) { const n = $(`tname-${i}`), bt = $(`tbot-${i}`); if (n) n.title = "Your name: the other player sees it too"; if (bt) bt.disabled = true; }
     }
     const sel = $("ub-addto"); if (sel) { sel.value = lab.addTo; sel.disabled = true; }
-    const guest = ON.role === "guest" || !!ON.save;      // a saved game's map and options are the save's: nobody changes them
+    const guest = ON.role !== "host" || !!ON.save;      // a saved game's map and options are the save's: nobody changes them
     for (const id of ["page-map", "page-options"]) if ($(id)) $(id).inert = guest;
     const tc = $("team-count"); if (tc) { tc.disabled = true; const fs = tc.closest("fieldset"); if (fs) fs.inert = guest; }
   }
@@ -295,7 +331,7 @@
   const selectTeam0 = window.selectTeam;
   window.selectTeam = function (i) { selectTeam0.apply(this, arguments); if (ON.on && lab.cur !== ON.slot && typeof window.closePicker === "function") window.closePicker(); };
   const mine = (t) => !ON.on || t === lab.teams[ON.slot];
-  const refuse = () => { $("run-error").textContent = `That is ${ON.peerName || "the other player"}'s team: only they can change it. Press your own team's chip first.`; };
+  const refuse = () => { if (ON.role === "watcher") { $("run-error").textContent = "You are watching this game: the teams are the players'."; return; } $("run-error").textContent = `That is ${ON.peerName || "the other player"}'s team: only they can change it. Press your own team's chip first.`; };
   const addUnits0 = window.addUnits; window.addUnits = function (t) { if (!mine(t)) { refuse(); return; } return addUnits0.apply(this, arguments); };
   const addFiles0 = window.addFiles; if (addFiles0) window.addFiles = function (t) { if (!mine(t)) { refuse(); return; } return addFiles0.apply(this, arguments); };
   // after every redraw of the teams
@@ -305,7 +341,7 @@
   // ---- sending my side
   let pushTimer = null;
   function schedulePush(now) {
-    if (!ON.on || ON.applying || ON.started || lab.quiet || ON.save) return;
+    if (!ON.on || ON.applying || ON.started || lab.quiet || ON.save || ON.role === "watcher") return;
     // an edit while either side was Ready takes both Ready marks off: the message must go even if the team came out the same (edited and put back),
     // so the other page clears its marks too
     const clearing = !!(ON.meReady || ON.peerReady);
@@ -314,7 +350,7 @@
     pushTimer = setTimeout(() => push(clearing), now ? 0 : 300);
   }
   function push(force) {
-    if (!ON.on || ON.peer.state !== "open") return;
+    if (!ON.on || ON.peer.state !== "open" || ON.role === "watcher") return;
     if (ON.save) { sendSaved(); return; }
     const s = window.setup();
     const msg = ON.role === "host" ? { t: "setup", setup: s } : { t: "team", team: s.teams[1] };
@@ -351,6 +387,8 @@
       return;
     }
     if (!ON.on) return;
+    if (m.t === "roster") { ON.roster = m; status(); return; }
+    if (ON.role === "watcher") { watcherMessage(m); return; }
     if (m.t === "saved") { receiveSaved(m); return; }
     if (m.t === "nosaved") { if (ON.save) { ON.save = null; ON.rx = null; clearReady(); window.drawTeams(); status(); push(true); } return; }
     if (m.t === "seat" && ON.save) { ON.seat = m.seat; clearReady(); status(); return; }
@@ -381,8 +419,14 @@
 
   // ---- entering and leaving online mode
   function enter() {
-    ON.on = true; ON.slot = ON.role === "host" ? 0 : 1;
+    ON.on = true; ON.onAt = Date.now(); ON.slot = ON.role === "host" ? 0 : ON.role === "guest" ? 1 : -1;
     $("online-box").classList.remove("open");     // the name box (opened to ask for a name) floats over the page: put it away once connected
+    if (ON.role === "watcher") {                 // the host's page sends the setup and the people (`setup`, `roster`) as soon as the link opens
+      ON.applying = true;
+      try { lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); window.selectTeam(0); } finally { ON.applying = false; }
+      ON.peer.send({ t: "wsync" });            // what came before this page knew it was a watcher was not taken: the host's page sends it again
+      status(); return;
+    }
     resolveNames();
     ON.applying = true;
     try { window.setTeamCount(2); applyNamesToTeams(); lab.teams.forEach((t) => { t.bot = "human"; }); lab.addTo = ON.slot; window.drawTeams(); window.selectTeam(ON.slot); } finally { ON.applying = false; }
@@ -391,13 +435,15 @@
   }
   // LEAVE during an unfinished game (REJOIN): asked first; the game is not lost: its record stays, so Host / Join (or opening the page again) goes back to it
   function leave(asked) {
-    const inGame = ON.on && ON.started && ON.game;
+    const inGame = ON.on && ON.started && ON.game && ON.role !== "watcher";
     if (inGame && asked !== true && !confirm(`Leave the online game with ${ON.peerName || "the other player"}?\n\nYou can come back to it: press Host / Join, or open BattleROM again on this device.`)) return;
     if (inGame) writeRec();
     if (frameAlive()) window.closeGameFrame();
     if (ON.peer) ON.peer.close();
+    for (const w of ON.watchers.values()) w.peer.close();
     $("online-box").classList.remove("open");       // the box must not stay up with nothing to close it (the Lobby button only starts a new connection now)
-    ON.on = false; ON.peer = null; ON.started = false; ON.save = null; ON.rx = null; clearReady(); unlock(); window.drawTeams(); status();
+    ON.on = false; ON.peer = null; ON.started = false; ON.save = null; ON.rx = null; ON.watchers = new Map(); ON.wstream = []; ON.feedId = null; ON.roster = null; ON.role = null;
+    clearReady(); unlock(); window.drawTeams(); status();
   }
   async function connect(joinCode) {
     if (!userName()) { $("run-error").textContent = "Type your name in the Online box first: it becomes your team's name."; $("user-name").focus(); return; }
@@ -422,7 +468,7 @@
   async function reconnect() {
     const peer = ON.peer;
     if (peer && !peer.left && peer.retry()) { status(); return; }       // the same room, at once: nothing to type (REJOIN)
-    const role = await window.onlineConnectDialog(peer, { only: ON.role === "host" ? "host" : "join", title: "Reconnect" });
+    const role = await window.onlineConnectDialog(peer, { only: ON.role === "host" ? "host" : ON.role === "watcher" ? "watch" : "join", title: "Reconnect" });
     if (role) { status(); if (!ON.started) push(true); }
   }
 
@@ -430,6 +476,8 @@
   const sha = async (text) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))).map((b) => b.toString(16).padStart(2, "0")).join("");
   async function toggleReady() {
     if (ON.peer.state !== "open") return reconnect();
+    // a watcher has no dice to settle: its Ready only says it is there
+    if (ON.role === "watcher") { ON.meReady = !ON.meReady; ON.peer.send({ t: "ready", on: ON.meReady }); status(); return; }
     if (ON.meReady) { clearReady(); ON.peer.send({ t: "ready", on: false }); status(); return; }
     const err = problem();
     if (err) { $("run-error").textContent = err; return; }
@@ -455,6 +503,7 @@
   }
   function checkStart() {
     if (!(ON.revealed && ON.peerR != null) || ON.role !== "host" || ON.started) return;
+    if (peopleWatching().some((w) => w.on && !w.ready)) return;          // everyone connected must be ready: a watcher's Ready comes back here
     if (ON.save) {            // the dice are the save's own: no seed is made
       const seed = String(ON.save.seed);
       ON.peer.send({ t: "start", seed, saved: true });
@@ -470,6 +519,7 @@
   }
   async function launch(setupObj, seed, saved) {
     ON.started = true; ON.game = { setup: setupObj, seed, saved: !!saved, myTeam: myTeamName() };
+    if (ON.role === "host") { for (const w of ON.watchers.values()) w.ready = false; newStream(); }   // the watchers' Ready is for one game
     ON.peer.keepTrying = true; ON.peer.afterGame = false; takeLock(); writeRec(); ON.peer.touch(); status();
     const want = Date.now() + 20000;
     openGame("play.html?online=1");
@@ -480,12 +530,128 @@
     ON.frame.contentWindow.startOnline(setupObj, seed, ON.game.myTeam, ON.slot, false, saved ? ON.save : null);
   }
   // the play page tells the lobby the game is over
-  ON.gameOver = () => { ON.started = false; ON.save = null; dropRec(); if (ON.peer) { ON.peer.keepTrying = false; ON.peer.afterGame = true; } clearReady(); window.drawTeams(); status(); };
+  ON.gameOver = () => { if (ON.role === "watcher") { ON.started = false; clearReady(); status(); return; } ON.started = false; ON.save = null; dropRec(); if (ON.peer) { ON.peer.keepTrying = false; ON.peer.afterGame = true; } clearReady(); window.drawTeams(); status(); };
   // the game page's Menu, Leave the online game (it asked already)
   ON.leaveGame = () => leave(true);
 
+  // ---- WATCHERS (the module comment)
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const WATCH_LOST_SHOWN_MS = 5 * 60 * 1000;      // a watcher whose link is lost stays on the list this long (a reload joins again on a new seat)
+  // the people watching: the host's own list, or the host's word for it
+  function peopleWatching() {
+    if (ON.role === "host") {
+      const now = Date.now();
+      return [...ON.watchers.values()].filter((w) => w.hello && (w.peer.state === "open" || now - (w.lostAt || now) < WATCH_LOST_SHOWN_MS))
+        .map((w) => ({ seat: w.seat, name: w.name, ready: w.ready, on: w.peer.state === "open" }));
+    }
+    return (ON.roster && ON.roster.watchers) || [];
+  }
+  // a player's Ready, for the team boxes' flags (lab_units.js `readyFlag`)
+  ON.readyOf = (ti) => (ON.role === "watcher" ? !!(ON.roster && ON.roster.players && ON.roster.players[ti] && ON.roster.players[ti].ready) : ti === ON.slot ? ON.meReady : ti === 1 - ON.slot ? ON.peerReady : false);
+  const newFeedId = () => { const a = new Uint32Array(2); crypto.getRandomValues(a); return a[0].toString(36) + a[1].toString(36); };
+  // HOST: a new stream (a new game, or a host page that was reloaded): every watcher's link starts its game events again from the first
+  function newStream() {
+    ON.feedId = newFeedId(); ON.lastI = -1;
+    ON.wstream = [{ w: "start", setup: ON.game.setup, seed: String(ON.game.seed), names: ON.names }];
+    for (const w of ON.watchers.values()) { w.peer.outbox = []; w.peer.sendGame(ON.wstream[0]); w.peer.send({ t: "whost", feedId: ON.feedId, started: true }); }
+  }
+  function streamOut(m) { if (ON.role !== "host" || !ON.started || !ON.wstream.length) return; ON.wstream.push(m); for (const w of ON.watchers.values()) w.peer.sendGame(m); }
+  // a game page that came back (the lobby's Return to game) plays the save back silently and then shows again the steps after the last answer it
+  // saved: those are in the stream already (a step's number, `i`, is the same in every run of the battle)
+  ON.feedOut = (items) => { for (const it of items) { if (typeof it.i === "number") { if (it.i <= ON.lastI) continue; ON.lastI = it.i; } streamOut({ f: it }); } };
+  ON.feedEnd = (end) => streamOut({ e: end });
+  // HOST: what the guest and the watchers are told when it changes: the people, and (to the watchers, before the game) the setup
+  let rosterSig = "", setupSig = "";
+  function hostTellsWatchers(force) {
+    if (!ON.on || ON.role !== "host") return;
+    const roster = { t: "roster", players: [0, 1].map((i) => ({ name: ON.names[i] || "", ready: i === 0 ? ON.meReady : ON.peerReady })), watchers: peopleWatching() };
+    const rs = JSON.stringify(roster);
+    if (rs !== rosterSig || force) {
+      rosterSig = rs;
+      if (ON.peer && ON.peer.state === "open") ON.peer.send(roster);
+      for (const w of ON.watchers.values()) if (w.peer.state === "open") w.peer.send(roster);
+    }
+    if (ON.started || !ON.watchers.size) return;
+    const setupMsg = { t: "setup", setup: ON.save ? ON.save.setup : window.setup() };
+    const ss = JSON.stringify(setupMsg);
+    if (ss !== setupSig || force) { setupSig = ss; for (const w of ON.watchers.values()) if (w.peer.state === "open") w.peer.send(setupMsg); }
+  }
+  function onWatcher(w, m) {
+    if (m.t === "state") {
+      if (m.state === "open") {
+        w.lostAt = 0;
+        w.peer.send({ t: "hello", ...hello() });
+        w.peer.send({ t: "whost", feedId: ON.feedId, started: !!ON.started });
+        hostTellsWatchers(true);
+      } else if (m.state === "closed" && !w.lostAt) w.lostAt = Date.now();
+      status(); return;
+    }
+    if (m.t === "hello") { w.hello = true; w.name = String(m.name || "Watcher").slice(0, 24); status(); return; }
+    if (m.t === "wsync") { w.peer.send({ t: "whost", feedId: ON.feedId, started: !!ON.started }); hostTellsWatchers(true); return; }
+    if (m.t === "ready") { w.ready = !!m.on; status(); checkStart(); }
+  }
+  function watcherFor(seat) {
+    let w = ON.watchers.get(seat);
+    if (w) return w;
+    w = { seat, peer: new window.OnlinePeer(), name: "", ready: false, hello: false, lostAt: 0, gen: -1 };
+    for (const m of ON.wstream) w.peer.sendGame(m);          // a watcher who joins late gets the whole battle so far (sent when its link opens)
+    w.peer.on((m) => onWatcher(w, m));
+    ON.watchers.set(seat, w);
+    return w;
+  }
+  // HOST: look for watchers waiting for a reply, and answer them (METERING: every look is one request to the relay). Every 5 s in the lobby's
+  // first 10 minutes, then every 20 s; in a game now and then (every 15 s while a watcher's link is lost, and in the game's first 3 minutes, when
+  // a late watcher is most likely; every 90 s after). A relay that does not know the room or its watch seats (an older relay) is not asked again.
+  let pollRun = false;
+  async function watchPoll() {
+    if (pollRun) return; pollRun = true;
+    let lastStart = 0, dead = "";
+    for (;;) {
+      if (ON.started && !lastStart) lastStart = Date.now(); else if (!ON.started) lastStart = 0;
+      const anyLost = [...ON.watchers.values()].some((w) => w.peer.state !== "open" && w.hello);
+      await sleep(!ON.started ? (Date.now() - (ON.onAt || 0) < 600000 ? 5000 : 20000) : anyLost || Date.now() - lastStart < 180000 ? 15000 : 90000);
+      const room = ON.on && ON.role === "host" && ON.peer && ON.peer.room;
+      if (!room || !room.token || room.code === dead || ON.peer.roomGone || !window.onlineRelay || !window.onlineRelay.url()) continue;
+      let r = null; try { r = await window.onlineRelay.call("GET", `/room/${room.code}/watch?t=${encodeURIComponent(room.token)}`); } catch (e) { continue; }
+      if (r && (r.status === 404 || r.status === 403)) { dead = room.code; continue; }
+      if (!r || !r.ok || !Array.isArray(r.json.seats)) continue;
+      for (const s of r.json.seats) {
+        const w = watcherFor(s.seat);
+        if (w.gen === s.gen) continue;            // answered already: the relay has not seen it yet
+        try {
+          const answer = await w.peer.join(s.offer);
+          const put = await window.onlineRelay.call("POST", `/room/${room.code}/watch/${s.seat}/answer`, { answer, gen: s.gen, token: room.token });
+          if (put.ok) w.gen = s.gen;
+        } catch (e) { console.error(e); }
+      }
+    }
+  }
+  // WATCHER: what the host's page says
+  function watcherMessage(m) {
+    if (m.t === "setup") {
+      ON.applying = true;
+      try { window.applySetup(m.setup); lab.teams.forEach((t) => { t.bot = "human"; }); window.drawTeams(); } finally { ON.applying = false; }
+      status(); return;
+    }
+    if (m.t === "whost") {
+      // a different stream (a new game, or the host's page was reloaded): the battle is shown again from its start
+      const fresh = ON.feedId != null && m.feedId !== ON.feedId;
+      ON.feedId = m.feedId;
+      if (fresh && frameAlive()) window.closeGameFrame();
+      if (m.started) { ON.started = true; ON.peer.keepTrying = true; ON.peer.afterGame = false; if (!frameAlive()) launchWatch(); }
+      status();
+    }
+  }
+  // WATCHER: the game page, which plays the host's stream from its first event (play_report.js `onlineWatchBoot`)
+  function launchWatch() {
+    ON.peer.rewindTo(0);
+    openGame("play.html?online=1&watch=1");
+    status();
+  }
+
   // ---- wiring
   initName();
+  watchPoll();
   $("online-btn").addEventListener("click", () => {
     if (!ON.on) return connect(ON.pendingJoin);
     $("online-box").classList.toggle("open");           // Lobby: the name, the status and Leave
@@ -496,7 +662,9 @@
   // RETURN TO GAME: the game page that is only hidden (it went on behind the lobby) is shown again; one that is gone is replaced by a new one
   // that resumes the game from this browser's save and takes the connection this page holds
   async function returnToGame() {
+    if (ON.role === "watcher") { if (frameAlive()) { ON.frame.style.display = ""; status(); } else launchWatch(); return; }
     if (!ON.game) return;
+    if (ON.role === "host" && !ON.wstream.length) newStream();          // a host page that was reloaded: its watchers start again from here
     if (frameAlive()) { ON.frame.style.display = ""; status(); return; }
     openGame("play.html?online=1&resume=1");
     const want = Date.now() + 20000;

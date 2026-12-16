@@ -2,7 +2,11 @@
 // BATTLEROM play page, part 6 of 6: the end, menu, report, tabletop view. The parts: see the top of play.js.
 // ---------------------------------------------------------------- the end, the menu, the look
 function finish(end) {
-  if (ONL) { try { ONL.gameOver(); } catch (e) { /* the Lab tab is gone */ } }
+  if (ONL) {
+    // ONLINE WATCHERS: the host's lobby sends the end on to everyone watching (what this page's end shows: no replay record, no order list)
+    if (ONL.feedEnd && !PB.watch) { try { ONL.feedEnd({ units: end.units, effects: end.effects, log: end.log, winner: end.winner, turns: end.turns, decisions: end.decisions }); } catch (e) { console.error(e); } }
+    try { ONL.gameOver(); } catch (e) { /* the Lab tab is gone */ }
+  }
   S.over = true; S.units = end.units; if (end.effects) { S.effects = end.effects; MV.setEffects(end.effects); } S.req = null; S.decl = null;
   if (end.log) feedLog(end.log);
   releaseLog("over");
@@ -11,6 +15,7 @@ function finish(end) {
   S.end = end; dropSave();
   redraw();
   if (typeof TT !== "undefined") setTimeout(() => TT.candidateOver(), 0);
+  if (S.watchOnline) { ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns.</div><div class="row"><button data-act="report">Show the report</button><button data-act="lab">Return to the lobby</button></div>`); return; }
   ask(`<h3>Battle over</h3><div class="msg">${end.winner === "Draw" ? "A draw" : esc(end.winner) + " wins"} after ${end.turns} turns. ${end.decisions} decisions recorded.</div><div class="row"><button class="go" data-act="get-results">Get Results</button>${end.replay_html ? '<button class="go" data-act="watch-replay">Watch replay</button>' : ""}<button data-act="rec">Go back in time</button><button data-act="report">Show the report</button><button data-act="lab">Return to setup</button></div>`);
 }
 // WATCH REPLAY (Daniel, 2026-11-27, P15 step 1): the game just played, in the Lab's replay viewer. The engine recorded it as it was
@@ -253,6 +258,8 @@ async function boot() {
     } else {
       try { setup = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); localStorage.removeItem("bm_play_setup"); } catch (e) { /* storage off */ }
       if (setup) { S.setup = setup; setPhase("Starting the battle..."); }   // kept for Get Results (the stored copy is used up here so a reload does not start a second battle)
+      // WATCH (the Lab's Watch: a team set to Human with no units): the bots' battle is shown as it is played (play_playback.js)
+      if (setup && (setup.teams || []).some((t) => t.bot === "human") && !(setup.teams || []).some((t) => t.bot === "human" && (t.units || []).length)) PB.watch = SAVE.watching = true;
     }
     if (setup) {
       const r = await api("play_start", { setup, seed, resume: orders, sim });
@@ -272,7 +279,30 @@ async function boot() {
     if (qs.get("back")) { history.replaceState(null, "", location.pathname + "?resume=1"); showCard('<b>Welcome back</b><div class="msg">Your game was left unfinished and has been picked up where it stopped. Close this to keep playing, or go to the main menu.</div><div class="row"><button class="sm" data-act="lab">Main menu</button></div>'); }
   }
 }
+// AN ONLINE WATCHER (play.html?online=1&watch=1, opened by the lobby of a page that joined with "Watch a game"): no engine runs here. The host's
+// page sends its battle's steps (lab_online.js `feedOut`) as numbered game events: a start, the steps, the end; they are shown as the Lab's Watch
+// shows a bots' battle (play_playback.js). A page that joined late, or fell behind, shows the steps without animating them until it has caught up.
+function onlineWatchBoot() {
+  PB.watch = SAVE.watching = true; S.watchOnline = true;
+  PB.behind = () => PB.q.length + ONL.peer.gameQ.length > 50;
+  setPhase("Watching · waiting for the battle");
+  ONL.peer.on((m) => { if (m.t === "state" && !S.over) setPhase(String(S.phaseText || "Watching").replace(/ · connection lost$/, "") + (m.state === "open" ? "" : " · connection lost")); });
+  (async () => {
+    for (;;) {
+      const ev = await ONL.peer.nextGame();
+      if (!ev) continue;
+      if (ev.w === "start") { S.setup = ev.setup; continue; }
+      if (ev.f) { PB.got++; PB.q.push(ev.f); pbDrain(); continue; }
+      if (ev.e) {
+        while (PB.busy || PB.q.length) await new Promise((r) => setTimeout(r, 200));
+        S.log = []; S.shown = []; S.queue = []; S.fresh = [];   // the end's log is the whole battle's, shown again from the start
+        finish(ev.e); return;
+      }
+    }
+  })();
+}
 function onlineBoot() {
+  if (ONL && new URLSearchParams(location.search).get("watch")) { onlineWatchBoot(); return; }
   if (!ONL) { setPhase("No online game"); ask('<h3>No online game</h3><div class="msg">An online game is started from the Units tab (Play online) and this page must stay open beside that tab: it keeps the connection.</div><div class="row"><button data-act="lab">Return to setup</button></div>'); return; }
   setPhase("Online: waiting for both players to press Ready");
   ask(`<h3>Online game</h3><div class="msg">Waiting for you and <b>${esc(ONL.peerName || "the other player")}</b> to press Ready in the lobby tab. Keep that tab open: it holds the connection.</div>`);

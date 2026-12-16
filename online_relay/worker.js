@@ -9,7 +9,7 @@ export class RoomDO {
     const out = await this.room[m](arg);
     // the room is wiped after its time: a handshake's, or a game's once the guest has replied (each use pushes it back)
     if (m === "create" && out) await this.state.storage.setAlarm(Date.now() + TTL_MS + 60000);
-    if ((m === "setAnswer" || m === "reoffer" || m === "touch") && out && out !== "denied") await this.state.storage.setAlarm(Date.now() + GAME_TTL_MS + 60000);
+    if ((m === "setAnswer" || m === "reoffer" || m === "touch" || m === "watchSit" || m === "watchReoffer" || m === "watchSetAnswer") && out && out !== "denied" && out !== "old") await this.state.storage.setAlarm(Date.now() + GAME_TTL_MS + 60000);
     return Response.json(out);
   }
   async alarm() { await this.state.storage.deleteAll(); }

@@ -3,8 +3,8 @@
 // One question at a time: the engine waits. This page shows what it asks (move order, stand up, MASC, move, spot, TAG, target,
 // weapons, physical attack, End Phase switches) and sends the answer; while a question waits it can also ask the engine for
 // a route, re-price a weapon after a mode / ammunition change, and set equipment switches.
-// THIS PAGE'S CODE IS IN 6 FILES, loaded in this order by the page (house cleaning, 2026-12-03; plain scripts sharing one
-// global scope, exactly as the one file did): play.js (start, saved game, time travel, online), play_map.js (geometry, the map, units on the map), play_panels.js (the overlay UI: panels, placard, attack boxes, inspector, pages), play_questions.js (the questions: movement, fire, end phase), play_controls.js (unit pages, the press system, keys, confirmations), play_report.js (the end, menu, report, tabletop view).
+// THIS PAGE'S CODE IS IN 7 FILES, loaded in this order by the page (house cleaning, 2026-12-03; plain scripts sharing one
+// global scope, exactly as the one file did): play.js (start, saved game, time travel, online), play_map.js (geometry, the map, units on the map), play_panels.js (the overlay UI: panels, placard, attack boxes, inspector, pages), play_questions.js (the questions: movement, fire, end phase), play_playback.js (spectator playback: the other team's actions shown one at a time), play_controls.js (unit pages, the press system, keys, confirmations), play_report.js (the end, menu, report, tabletop view).
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 let GAME = +qs.get("game");
@@ -48,7 +48,8 @@ function saveFile(whenOver) {
            orders: { order_format: 1, engine: "browser", seed: String(SAVE.seed), human: SAVE.human, events: SAVE.events } };
 }
 function saveNow() {
-  if (SAVE.frozen || SAVE.candidate) return;   // a candidate timeline (REC layer: Modify here) is not kept until its first answer is held   // leaving for another timeline: the page's pagehide must not write this game over the one just stored
+  // SAVE.watching: a battle this page only watches (the Lab's Watch, an online watcher) is never kept: it must not write over this browser's own saved game
+  if (SAVE.frozen || SAVE.candidate || SAVE.watching) return;   // a candidate timeline (REC layer: Modify here) is not kept until its first answer is held   // leaving for another timeline: the page's pagehide must not write this game over the one just stored
   const f = saveFile(); if (!f) return;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(f)); saveNow.warned = false; } catch (e) {
     // storage full or off: the game goes on, unsaved; say so once (code review S10), so a player who relies on the browser's copy knows
@@ -56,7 +57,7 @@ function saveNow() {
   }
 }
 function saveSoon() { if (ONL) { saveNow(); return; } clearTimeout(saveSoon.t); saveSoon.t = setTimeout(saveNow, 250); }   // an online game saves at once: a returning page resumes from it
-function dropSave() { clearTimeout(saveSoon.t); if (SAVE.candidate) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* storage off */ } }
+function dropSave() { clearTimeout(saveSoon.t); if (SAVE.candidate || SAVE.watching) return; try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* storage off */ } }
 addEventListener("pagehide", saveNow);
 // LEAVING THE GAME FREES IT (code review S5): the Lab kept every game the page left, each a waiting battle, for as long as it ran. A page put
 // in the back/forward cache (persisted) may come back, so its game is kept.

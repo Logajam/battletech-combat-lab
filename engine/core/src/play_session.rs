@@ -64,6 +64,23 @@ pub enum Incoming {
     Query(Value),
 }
 
+/// The teams of a play setup that a person plays (bot "human"), each turned into a bot team for the engine to build (the person answers in its
+/// place). A human team with NO units is a person who only watches (the Lab's Watch; spectator mode, Daniel 2026-12-15): it is taken out of
+/// the setup, so the battle is the other teams', and still counted, so the game is played (and shown) rather than refused as having nobody in it.
+pub fn take_human_teams(setup: &mut Value) -> Vec<String> {
+    let mut human = Vec::new();
+    if let Some(teams) = setup["teams"].as_array_mut() {
+        teams.retain(|t| !(t["bot"].as_str() == Some("human") && t["units"].as_array().is_none_or(|u| u.is_empty()) && { human.push(t["name"].as_str().unwrap_or("").to_string()); true }));
+        for t in teams {
+            if t["bot"].as_str() == Some("human") {
+                human.push(t["name"].as_str().unwrap_or("").to_string());
+                t["bot"] = json!("gladiator");
+            }
+        }
+    }
+    human
+}
+
 /// How a waiting battle reaches the person (see the module comment): `post` shows a question, `wait` blocks until the page
 /// answers it or asks something about it, `reply` answers such a query.
 pub trait Link {
@@ -81,6 +98,9 @@ pub trait Link {
     fn take_reseed(&self) -> Option<u64> {
         None
     }
+    /// SPECTATOR PLAYBACK (Daniel, 2026-12-15): one replay step as it happens, so the page can show the bots' moves and attacks paced, one
+    /// at a time (`History::feed_item`). Sent only while a person is on the other end (`live`); a link that shows nothing drops it.
+    fn feed(&self, _item: Value) {}
 }
 
 /// THE ORDER RECORD (P15 step 2 / P11 first slice; INTEGRATION__ORDER_FORMAT.md): a `Link` that wraps another and writes down
@@ -137,6 +157,10 @@ impl Link for RecordingLink {
     }
     fn live(&self) -> bool {
         self.inner.live()
+    }
+    // the feed is a view of the battle, not part of the order list: passed on, never recorded
+    fn feed(&self, item: Value) {
+        self.inner.feed(item);
     }
     fn take_reseed(&self) -> Option<u64> {
         let seed = self.inner.take_reseed();
@@ -263,6 +287,11 @@ impl Link for ResumeLink {
     fn live(&self) -> bool {
         !self.replaying()
     }
+    fn feed(&self, item: Value) {
+        if !self.replaying() {
+            self.live.feed(item);
+        }
+    }
     fn take_reseed(&self) -> Option<u64> {
         if !self.replaying() {
             return self.live.take_reseed();
@@ -291,6 +320,8 @@ struct Slot {
     failed: Option<String>,
     /// the page left the game (code review S5): the waiting battle stops and its thread ends
     closed: bool,
+    /// the replay steps so far, as they happened (`Link::feed`): the page asks for those after the ones it has
+    feed: Vec<Value>,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -330,6 +361,10 @@ impl Link for Game {
         let mut s = self.slot.lock().unwrap();
         s.query_reply = Some((s.query_taken, reply));
         drop(s);
+        self.cv.notify_all();
+    }
+    fn feed(&self, item: Value) {
+        self.slot.lock().unwrap().feed.push(item);
         self.cv.notify_all();
     }
 }
@@ -374,20 +409,32 @@ impl Game {
 
     /// The question now waiting (or the end, or the engine's failure), waiting up to `wait` for one.
     pub fn poll(&self, wait: Duration) -> Value {
+        self.poll_feed(wait, None)
+    }
+
+    /// `poll`, and with `from` also the replay steps fed after the first `from` (spectator playback): {"feed": [...], "feed_from": from}.
+    /// A new step ends the wait too, so the page can show the bots' actions while the battle goes on.
+    pub fn poll_feed(&self, wait: Duration, from: Option<usize>) -> Value {
         let mut s = self.slot.lock().unwrap();
-        if s.pending.is_none() && s.done.is_none() && s.failed.is_none() {
-            s = self.cv.wait_timeout_while(s, wait, |s| s.pending.is_none() && s.done.is_none() && s.failed.is_none()).unwrap().0;
+        let fresh = |s: &Slot| from.is_some_and(|f| s.feed.len() > f);
+        if s.pending.is_none() && s.done.is_none() && s.failed.is_none() && !fresh(&s) {
+            s = self.cv.wait_timeout_while(s, wait, |s| s.pending.is_none() && s.done.is_none() && s.failed.is_none() && !fresh(s)).unwrap().0;
         }
-        if let Some(f) = &s.failed {
-            return json!({"state": "failed", "error": f});
+        let mut out = if let Some(f) = &s.failed {
+            json!({"state": "failed", "error": f})
+        } else if let Some(d) = &s.done {
+            json!({"state": "done", "end": d})
+        } else {
+            match &s.pending {
+                Some(p) => json!({"state": "pending", "seq": s.seq, "request": p}),
+                None => json!({"state": "waiting"}),
+            }
+        };
+        if let Some(f) = from {
+            out["feed"] = json!(s.feed.get(f..).unwrap_or(&[]));
+            out["feed_from"] = json!(f);
         }
-        if let Some(d) = &s.done {
-            return json!({"state": "done", "end": d});
-        }
-        match &s.pending {
-            Some(p) => json!({"state": "pending", "seq": s.seq, "request": p}),
-            None => json!({"state": "waiting"}),
-        }
+        out
     }
 
     /// Answer question `seq`.
@@ -471,12 +518,18 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
     control.borrow_mut().watch_link(link.clone());
     let mut marks = {
         let (history, control, rec) = (history.clone(), control.clone(), rec.clone());
+        let mut head_sent = false;
         move |b: &mut Battle, turn: i64, label: &str| {
             let info = b.step_info.clone();
             {
                 let mut h = history.borrow_mut();
                 h.orders = rec.count();
                 h.mark(b, turn, label);
+                // spectator playback: the step just marked goes to the page as it happens (the first one carries the units and the board)
+                if rec.live() {
+                    rec.feed(h.feed_item(b, !head_sent));
+                    head_sent = true;
+                }
             }
             control.borrow_mut().on_mark(b, &info);
         }
