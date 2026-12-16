@@ -164,8 +164,51 @@ function fracOf(u) {
   return Math.max(0, Math.min(1, u.hp / m.hp));
 }
 // A 'Mech sprite (a plain silhouette, not MegaMek's art) on a tinted hex base, a placard (name and the three bars: armour, structure,
-// heat) joined to the unit by a leader line. Placards are placed one at a time on the first spot that does not cover another.
-const SPOTS = [[0, 0.7], [0, -0.8], [1.15, 0.2], [-1.15, 0.2], [1.1, -0.7], [-1.1, -0.7], [1.1, 1.0], [-1.1, 1.0], [0, 1.5], [0, -1.6], [1.7, 0.2], [-1.7, 0.2], [1.6, -1.1], [-1.6, -1.1], [1.6, 1.3], [-1.6, 1.3]];
+// heat) joined to the unit by a leader line.
+// WHERE A PLACARD GOES (Daniel, 2026-12-16: "Placards should not be in the same space as the unit they represent. You can have them sit just outside
+// the unit's base, or if you need to move them farther away to maintain clarity, draw a line connecting the base to the placard. They should not be
+// in the hex of another unit as well. Lines should avoid crossing, and they should not cover each other."): the spots tried are rings around the
+// base, the first just touching it, each further one farther out, in twelve directions (below first). Each spot costs: covering a unit (its own
+// included: its base or, in 3D, its figure) or another placard most, then a leader line crossing another, then a line over a unit, then distance.
+// The cheapest wins; placards are placed one at a time, so the later ones keep clear of the earlier.
+const PL_DIRS = [90, 270, 0, 180, 45, 135, 315, 225, 60, 120, 300, 240].map((a) => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]);
+const PL_RINGS = [0.06, 0.55, 1.15, 1.9];   // the gap between the base and the placard, in base radii
+// does a segment cross another? (proper crossings only: two lines from one point do not)
+function segCross(a, b, c, d) {
+  const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = o(c, d, a), d2 = o(c, d, b), d3 = o(a, b, c), d4 = o(a, b, d);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+// a rectangle and a circle overlap
+const rectCirc = (r, c) => { const nx = Math.max(r.x, Math.min(c.x, r.x + r.w)), ny = Math.max(r.y, Math.min(c.y, r.y + r.h)); return (nx - c.x) ** 2 + (ny - c.y) ** 2 < c.r * c.r; };
+// a segment and a circle overlap
+const segCirc = (a, b, c) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((c.x - a[0]) * dx + (c.y - a[1]) * dy) / L)); return (a[0] + dx * t - c.x) ** 2 + (a[1] + dy * t - c.y) ** 2 < c.r * c.r; };
+// the screen circles a unit takes up: its base (the whole hex) and, in 3D, its figure standing above the base
+function unitCircles(u, d3, uh) {
+  const [x, y] = at(u.hex, uh), pts = HP(u.hex, 1, uh).trim().split(/\s+/).map((q) => q.split(",").map(Number));
+  const r = Math.max(...pts.map(([a, b]) => Math.hypot(a - x, b - y))) || R * sc(u.hex);
+  const out = [{ x, y, r: r * 0.98, id: u.id }];
+  if (d3) out.push({ x, y: y - r * 0.9, r: r * 0.75, id: u.id });
+  return out;
+}
+// the cheapest spot for a placard W x H (plus `extra` to its right for the to-hit or TMM box) of the unit with base circle `base`
+function placeCard(base, W, H, extra, blocks, placed, lines) {
+  let best = null;
+  PL_RINGS.forEach((gap, ri) => PL_DIRS.forEach(([ux, uy], di) => {
+    const reach = Math.min(W / 2 / Math.max(1e-6, Math.abs(ux)), H / 2 / Math.max(1e-6, Math.abs(uy))), d = base.r * (1 + gap) + reach;
+    const cx = base.x + ux * d, cy = base.y + uy * d, r = { x: cx - W / 2, y: cy - H / 2, w: W + extra, h: H };
+    const from = [base.x + ux * base.r, base.y + uy * base.r], to = [cx - ux * reach, cy - uy * reach], line = ri > 0;
+    let cost = ri * 60 + di * 2;
+    for (const c of blocks) if (rectCirc(r, c)) cost += 10000;
+    for (const p of placed) if (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h) cost += 10000;
+    if (line) {
+      for (const l of lines) if (segCross(from, to, l[0], l[1])) cost += 2000;
+      for (const c of blocks) if (c.id !== base.id && segCirc(from, to, c)) cost += 400;
+    }
+    if (!best || cost < best.cost) best = { cost, r, from, to, line };
+  }));
+  return best;
+}
 // ATTACK LINES, both sides (Daniel, 2026-11-24: "Attack lines drawn for both sides (So you can see what is shooting at you. Long press on the attack
 // line to get details of that attack.)"): the latest turn's attacks from the report lines already released (no spoilers), a line from the
 // attacker to its target in the attacker's colour with hits / shots; a tap or a long press opens that attack's report.
@@ -284,8 +327,8 @@ function drawAttackLines(layer) {
   });
 }
 // 3D: the placard is a flat card of a fixed size in the world, so it shrinks as the camera pulls back (s = screen pixels per board unit there);
-// its text drops to the name alone when it would be too small to read the bars
-const cardF = (s) => Math.max(0.45, Math.min(1.1, s / 1.2));
+// it keeps its bars at any distance (never smaller than 0.6 of its full size)
+const cardF = (s) => Math.max(0.6, Math.min(1.1, s / 1.2));
 // MEGAMEK SPRITES IN THE FLAT MAP TOO (Daniel, 2026-12-01: "sprites should be used in 2d mode too"): the same picture the tabletop view uses (the exact model
 // in sprites/ by spritemap.js, else its chassis, else one of the few packed ones in mechsprites.js), turned to the unit's facing; a unit with none keeps
 // the plain stand-in figure. A torso twist turns the picture with the torso (torsoFacing; the base's arrow stays with the legs). The two script files are loaded the first time the flat map is drawn, and the map is drawn again when they are in.
@@ -302,15 +345,16 @@ function spriteHref(mech) {
   const P = window.MECH_SPRITES || {}; let best = null; for (const k of Object.keys(P)) { const q = norm(k); if (q && n.startsWith(q) && (!best || q.length > norm(best).length)) best = k; }
   return best ? P[best] : null;
 }
+// the placard bars' colours: what is left (armour green, structure blue, heat orange) and what is lost (armour light red, structure dark red)
+const BAR = { a: "#6fbf86", aLost: "#f28b82", s: "#8fb2d4", sLost: "#a3262a", h: "#ff7a3c" };
 function drawUnits(layer) {
-  const placed = [], hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const placed = [], lines = [];
   const list = S.units.filter((u) => u.hex && !u.destroyed);
   // a placard is the same size on the screen at any zoom in the flat map: k = map units per screen pixel
   const d3 = MV.is3d(), uh = MV.unitHeight(), k0 = MV.k(); MV.markScale();
-  for (const u of list) { const [x, y] = at(u.hex, uh), r = R * sc(u.hex); placed.push({ x: x - r * 0.7, y: y - r * 0.7, w: r * 1.4, h: r * 1.4 }); } // the sprites
-  const baseCount = placed.length;
+  const circ = new Map(list.filter((u) => at(u.hex, uh)[0] > -9000).map((u) => [u.id, unitCircles(u, d3, uh)])), blocks = [...circ.values()].flat();
   for (const u of MV.order(list.map((v) => v.hex)).map((h) => list.find((v) => v.hex === h))) {
-    const s = sc(u.hex), Rs = R * s, k = d3 ? cardF(s) : k0, W = 92 * k, H = 38 * k, small = d3 && k < 0.6;
+    const s = sc(u.hex), k = d3 ? cardF(s) : k0, W = 92 * k, H = 38 * k;
     const [x, y] = at(u.hex, uh), col = teamColour(u), mine = u.team === S.myTeam, fr = fracs(u);
     const g = el("g", { "data-unit": u.id, style: "cursor:pointer" }, layer);
     // the hex base: drawn here in the flat map; in 3D the base is a solid piece of the scene and only its outline is drawn
@@ -338,36 +382,42 @@ function drawUnits(layer) {
     if (u.flip) { const F = ["N", "NE", "SE", "S", "SW", "NW"], rf = F[(F.indexOf(u.facing) + 3) % 6]; tri(DIR[rf] || DIR.S, 0.62, 0.36, 5, "#ffb000", 1); const tt = el("title", {}, g); tt.textContent = "arms flipped: arm weapons face the rear"; }
     // moved this turn: a check mark on the hex base
     if (movedMark(u)) { const [mx, my] = P(u.hex, -0.55, -0.55, uh); el("circle", { cx: mx, cy: my, r: 7 * s, fill: "#2e7d4f", stroke: "#fff", "stroke-width": 1.2 * s, "pointer-events": "none" }, g); const ck = el("text", { x: mx, y: my + 3.5 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); ck.textContent = "\u2713"; }
-    // placard: the first spot that does not cover a sprite or another placard
-    let spot = SPOTS[0];
-    for (const sp of SPOTS) { const r = { x: x + sp[0] * Rs - W / 2, y: y + sp[1] * Rs - (sp[1] < 0 ? H : 0), w: W, h: H }; if (!placed.slice(baseCount).some((p) => hit(p, r)) && !placed.slice(0, baseCount).some((p) => hit(p, r) && !(Math.abs(sp[0]) < 0.01 && Math.abs(sp[1]) < 0.9))) { spot = sp; break; } }
-    const px = x + spot[0] * Rs - W / 2, py = y + spot[1] * Rs - (spot[1] < 0 ? H : 0);
-    placed.push({ x: px, y: py, w: W, h: H });
-    const far = Math.abs(spot[0]) > 0.5 || Math.abs(spot[1]) > 0.8;
+    // placard: just outside the base, or farther out on a leader line (placeCard)
+    const base = (circ.get(u.id) || [{ x, y, r: R * s, id: u.id }])[0], spot = placeCard(base, W, H, 26 * k, blocks, placed, lines);
+    const px = spot.r.x, py = spot.r.y;
+    placed.push(spot.r);
+    if (spot.line) lines.push([spot.from, spot.to]);
     // PLACARDS STEP BACK when they are not the centre of attention (Daniel, 2026-11-26; Section 14, L1): the active unit, the target and the last
-    // clicked at full strength, the rest at half; all faint while the weapons (or physical attacks) are up
-    const foc = placardFocus(), boxesUp = attackBoxes().length > 0 && UI.wl === "ring", pop = boxesUp ? (foc.has(u.id) ? 0.5 : 0.2) : inMovement() ? (u.moved && !u.destroyed ? 0.4 : 1) : foc.has(u.id) ? 1 : 0.5;   // Movement: who has still to move stands out (solid), who has moved steps back (Daniel, 2026-11-27)
+    // clicked at full strength, the rest a little faded; more faded while the weapons (or physical attacks) are up. Never far: "transparent placards are
+    // too transparent" (Daniel, 2026-12-16; they were at a fifth to a half)
+    const foc = placardFocus(), boxesUp = attackBoxes().length > 0 && UI.wl === "ring", pop = boxesUp ? (foc.has(u.id) ? 0.9 : 0.7) : inMovement() ? (u.moved && !u.destroyed ? 0.8 : 1) : foc.has(u.id) ? 1 : 0.85;   // Movement: who has still to move stands out (solid), who has moved steps back (Daniel, 2026-11-27)
     // the unit last selected stays solid in every phase, even one that has moved or while the weapons are up (Daniel, 2026-12-12: "The placard for the last thing you selected should stop being transparent")
     const lastSel = !!(UI.last && UI.last.kind === "unit" && UI.last.id === u.id);
     const gp = el("g", { opacity: lastSel ? 1 : pop }, g);
-    if (far) el("line", { x1: x, y1: y, x2: px + W / 2, y2: py + (spot[1] < 0 ? H : 0), stroke: col, "stroke-width": 1.4 * k, "pointer-events": "none" }, gp);
-    const cardH = small ? 17 * k : H;
-    el("rect", { x: px, y: py, width: W, height: cardH, rx: 3 * k, fill: "#0c0f13", "fill-opacity": ".88", stroke: col, "stroke-width": 1.6 * k }, gp);
+    if (spot.line) {   // the leader line from the edge of the base to the placard, with a dark edge so it shows on any ground
+      el("line", { x1: spot.from[0], y1: spot.from[1], x2: spot.to[0], y2: spot.to[1], stroke: "#000", "stroke-opacity": ".6", "stroke-width": 3 * k, "pointer-events": "none" }, gp);
+      el("line", { x1: spot.from[0], y1: spot.from[1], x2: spot.to[0], y2: spot.to[1], stroke: col, "stroke-width": 1.5 * k, "pointer-events": "none", "data-leader": u.id }, gp);
+      el("circle", { cx: spot.from[0], cy: spot.from[1], r: 2.2 * k, fill: col, stroke: "#000", "stroke-width": 0.8 * k, "pointer-events": "none" }, gp);
+    }
+    const cardH = H;
+    el("rect", { x: px, y: py, width: W, height: cardH, rx: 3 * k, fill: "#0c0f13", "fill-opacity": ".96", stroke: col, "stroke-width": 1.6 * k, "data-placard": u.id }, gp);
     const t = el("text", { x: px + 5 * k, y: py + 13 * k, "font-size": 11 * k, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, gp); t.textContent = short(u) + (u.name ? " " + u.name.replace(/^\D*/, "") : "");
     if (S.fire && S.req && S.req.kind === "target" && (S.req.enemies.some((e) => e.id === u.id) || (S.fire.friends && S.fire.friends.has(u.id)))) drawTnPill(layer, u, px + W + 2 * k, py, k, cardH);
     // a unit that has moved shows its TMM where an enemy's to-hit number goes, until the fire phase begins (Daniel, 2026-11-27)
     // its outline and number wear the colour of the movement mode used this turn, the move arrows' own (modeCol, colour-blind palette included; P24, Daniel 2026-12-07)
-    if (movedMark(u) && u.tmm != null) { const bw = 36 * k, bh = 15 * k, tg = el("g", { "pointer-events": "none" }, layer), mc = modeCol(u.move_mode);
+    if (movedMark(u) && u.tmm != null) { const bw = 22 * k, bh = 15 * k, tg = el("g", { "pointer-events": "none" }, layer), mc = modeCol(u.move_mode);
       el("rect", { x: px + W + 3 * k, y: py, width: bw, height: bh, rx: 3 * k, fill: "#0c0f13", "fill-opacity": ".88", stroke: mc === "#99a" ? "#8fb2d4" : mc, "stroke-width": 1.6 * k }, tg);
-      const tx = el("text", { x: px + W + 3 * k + bw / 2, y: py + 11 * k, "text-anchor": "middle", "font-size": 9.5 * k, "font-weight": 700, fill: mc === "#99a" ? "#cfe3f6" : mc }, tg); tx.textContent = "TMM " + (u.tmm > 0 ? "+" : "") + u.tmm; }
+      const tx = el("text", { x: px + W + 3 * k + bw / 2, y: py + 11 * k, "text-anchor": "middle", "font-size": 9.5 * k, "font-weight": 700, fill: mc === "#99a" ? "#cfe3f6" : mc }, tg); tx.textContent = (u.tmm >= 0 ? "+" : "") + u.tmm; }   // the number alone, no "TMM" label (Daniel, 2026-12-16)
     // LEFT / RIGHT BARS (Section 24 item 24; the mockup's lrBar): armour and structure split at the centre, the unit's left side on the left
-    // half and its right on the right, each wearing in from its outer edge, so the damaged side shows; heat stays one bar
+    // half and its right on the right, each wearing in from its outer edge, so the damaged side shows; heat stays one bar. On every placard at
+    // any distance, and what is LOST fills in red (Daniel, 2026-12-16: "they don't just get shorter, red fills in the space where they got shorter.
+    // Could use a light red/dark red for armor/structure")
     const sa = { l: sideFrac(u, "a", "Left"), r: sideFrac(u, "a", "Right") }, ss = { l: sideFrac(u, "s", "Left"), r: sideFrac(u, "s", "Right") };
-    const aCol = (v) => (v > 0.5 ? "#6fbf86" : v > 0.25 ? "#dba94a" : "#e07468"), sCol = (v) => (v > 0.5 ? "#8fb2d4" : "#e07468");
-    if (!small) [["A", sa, aCol], ["S", ss, sCol], ["H", fr.h, () => "#ff7a3c"]].forEach(([lab, v, cf], i) => {
+    [["A", sa, BAR.a, BAR.aLost], ["S", ss, BAR.s, BAR.sLost], ["H", fr.h, BAR.h, "#2b333d"]].forEach(([lab, v, fill, lost], i) => {
+      const cf = () => fill;
       const by = py + (17 + i * 6.8) * k, bx = px + 14 * k, bw = W - 19 * k, bh = 5.4 * k;
       const l = el("text", { x: px + 5 * k, y: by + 5.4 * k, "font-size": 7.5 * k, fill: "#aab", "pointer-events": "none" }, gp); l.textContent = lab;
-      el("rect", { x: bx, y: by, width: bw, height: bh, fill: "#2b333d" }, gp);
+      el("rect", { x: bx, y: by, width: bw, height: bh, fill: lost, "data-bar": lab }, gp);
       if (typeof v === "number") { el("rect", { x: bx, y: by, width: bw * v, height: bh, fill: cf(v) }, gp); return; }
       const hw = bw / 2;
       el("rect", { x: bx + hw * (1 - v.l), y: by, width: hw * v.l, height: bh, fill: cf(v.l) }, gp);

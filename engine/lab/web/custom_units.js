@@ -416,7 +416,10 @@
         FACTS.set(k, f);
         if (++n % 10 === 0) { draw(); }
       }
-    } finally { factsBusy = false; el("cu-status").textContent = ""; draw(); }
+    } finally {
+      // clear only its own "Reading..." line: a message written meanwhile ("2 units added", a load error) stays (it was wiped when the read ended after an Add; check_web_custom, 2026-12-16)
+      factsBusy = false; if (/^Reading \d+ linked designs/.test(el("cu-status").textContent)) el("cu-status").textContent = ""; draw();
+    }
   }
   const rowParts = (u) => {
     if (u.t === "force") return { unit: u.name, model: "" };

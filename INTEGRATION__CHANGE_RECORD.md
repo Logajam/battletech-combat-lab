@@ -1,3 +1,43 @@
+### 2026-12-16 (CR-TWIST2, CR-ORDER1) - The automatic torso twist shows while planning; each phase starts in last turn's order
+
+Daniel, 2026-12-16: "Without being able to manually torso twist, the engine allowed me to plan fire on the awesome with both front and rear mounted weapons. When one was declared and the automatic torso twist activated: The Sprite should show the torso twist, weapons that are no longer valid to be shot would change their state in the weapon's grid. (The logs show that the rear weapons did not fire.)"
+
+- play_questions.js `fireStance`: with no twist or flip picked by hand, the stance the shot will take is worked out from the plan as it stands (the plan's stance for several targets, else the engine's own pick: the first stance that leaves the fewest planned weapons out). `plannedStance` returns it in the target step, so the sprite, the arc lines, the twist arrows and the FLIP tag follow it before anything is declared. Tapping the body's facing while the automatic stance is twisted holds the torso ahead (a manual 0).
+- play_panels.js `weaponState`: a planned weapon the stance leaves out of arc is greyed (manual twists too, where it stayed lit); a tap takes it off the plan (play_controls.js). The Fire! count, heat and the attack card leave it out, and `fireGo` does not send it (a target left with none drops out; the stance goes with the new first declaration).
+- Daniel's line of sight question (Griffin to Awesome through the 1108/1109/1208 corner): Core p.57, Intervening Terrain, counts a hex the line barely touches at a corner. The engine follows it; Daniel: "Keep it by the book". No change.
+
+Daniel, 2026-12-16: "Activation sequence should go in the same order as was declared last turn. (Its currently having the last unit moved activate first.) ... The same logic applies to the Firing phase, tracked separately, for activation order."
+
+- play_questions.js `ACT`: the page notes the order the person's units moved, and declared fire, each turn; at the next turn's move order and fire order questions the unit selected to begin with is the first candidate in last turn's order (a unit that did not act comes after). Turn 1, or a page reloaded mid-game, keeps the old default.
+- tests/check_web_fireui.py: 1b (the automatic twist turns the sprite; a planned weapon it leaves out greys, is not counted and comes off the plan with a tap) and 4b (activation order).
+
+### 2026-12-16 (CR-PLACARD2) - Placards sit outside the base with leader lines and always show bars; declared attack boxes show the weapon count; arc zig-zags on the ground
+
+Daniel, 2026-12-16: "transparent placards are too transparent. Placards should not be in the same space as the unit they represent... draw a line connecting
+the base to the placard. They should not be in the hex of another unit as well. Lines should avoid crossing, and they should not cover each other. Add the armor
+and structure bars to a placard regardless of how far away it is... red fills in the space where they got shorter... light red/dark red for armor/structure."
+"Simplify the attack arrow's box to just the number of weapons in the attack. Make the attack arrows of previously declared attacks a bit wider."
+"The firing arc zig zags should stay on the ground layer of the map rather then be displayed on top of terrain... They should still be visible under terrain."
+
+- play_map.js: each placard is placed by a small search (12 directions, 4 distances from the base) that costs overlap with any unit's base (and its
+  figure in 3D) or another placard as forbidden, and a leader line that crosses another line or passes over another unit as expensive; placards
+  further out than the base edge get a leader line (dark under-stroke, team colour, a dot at the base). Card fill opacity .96; the bars are always
+  drawn (the small-card cut-off is gone, the card is never scaled below 0.6). Each bar's track is its lost colour: light red #f28b82 for armor,
+  dark red #a3262a for structure (BAR in play_map.js; the Unit card's armor diagram uses the same colours).
+- play_questions.js drawMyAttacks: the declared attack's box shows only the number of weapons; the arrow is wider (3.6 with a dark 5.6 under-line).
+  The planning arrow (the shot being set up) keeps its "count · to-hit" box.
+- play_questions.js edgePath: firing-arc borders, range rings and a weapon's arc outline are drawn at the board's ground level (level 0) in 3D, not on
+  each tile's top, so they stay connected across level changes; the overlay draws over the tabletop, so they show through raised terrain.
+- Checks: check_web_view.py asserts every unit has one placard, no placard covers a unit's base or another placard, no leader lines cross, each placard
+  has three bars with the lost colours; check_web_fireorder.py asserts the declared arrow's box is a bare number and its line is wider than 3.
+
+### 2026-12-16 (CR-TMM1) - The moved unit's TMM box shows the number alone
+
+Daniel, 2026-12-16: "The TMM information next to the placard during the movement phase does not need the "TMM" label. Just say +#, whatever the # is."
+
+- play_map.js: the box beside a moved unit's placard reads "+2" (was "TMM +2"), a zero as "+0"; the box is narrower to fit. The Unit tab's flag line keeps "TMM +N".
+- Found on this PR's checks: custom_units.js `readFacts` cleared the picker's status line when its background read of linked designs ended, so "2 units added" could vanish if the read finished just after an Add (check_web_custom "the picker says what was added"). It now clears only its own "Reading N linked designs..." line.
+
 ### 2026-12-16 (CR-PERF3) - Rebuilding the 3D board no longer throws away its shader programs; a unit's move rebuilds only what it touches (REVIEW PENDING (higher-level model))
 - Daniel's second performance report (build 717cb6d2, camera follows off): median frame 16.7 ms and 11.3 frames a second on average (was 2.5),
   but a ~1 s frame about every second, still there at the lowest quality (639x307 pixels, pixel ratio 0.5), so not the screen size. Every long

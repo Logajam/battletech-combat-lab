@@ -428,7 +428,7 @@ function clearAll() {
 function toggleWeapon(w) {
   const D = S.decl, F = S.fire; D.focus = w.id;
   const st = weaponState(w);
-  if (st === "on") { unassign(w); afterAssign(); return; }
+  if (st === "on" || (F && F.assign.get(w.id) === F.tcur)) { unassign(w); afterAssign(); return; }   // a planned weapon greyed by the stance comes off the plan
   // greyed (no shot, jammed, or set to charge by hand this turn): nothing happens and no reason is given (Daniel, 2026-12-12)
   if (!w.in_range || w.tn == null || w.jammed || weaponState(w) === "out") { redraw(); return; }
   D.sel.add(w.id); if (F) F.assign.set(w.id, F.tcur);

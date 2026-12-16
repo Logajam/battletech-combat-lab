@@ -66,6 +66,9 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       const st = await page.evaluate(() => ({ decl: (S.req && S.req.declared) || [], mine: document.querySelectorAll('#map [data-mine]').length }));
       ok(st.decl.length >= 1 && st.mine >= 1, 'declared fire fills the board with arrows: ' + JSON.stringify(st));
       ok(await page.evaluate(() => (S.req.declared || []).every((d) => d.w.every((w) => w.name && 'tn' in w && !('roll' in w) && !('hit' in w)))), 'the engine list holds weapons and target numbers, no rolls');
+      // the declared arrow's box holds the number of weapons alone, and its line is wider than the plan's (Daniel, 2026-12-16)
+      const ab = await page.evaluate(() => { const b = document.querySelector('#map [data-mine-box]'), l = document.querySelector('#map [data-mine-line]'); return { txt: b ? b.parentNode.querySelector('text').textContent : null, w: l ? +l.getAttribute('stroke-width') : 0 }; });
+      ok(/^\d+$/.test(ab.txt || '') && ab.w > 3, "a declared arrow's box shows the number of weapons alone, on a wide line: " + JSON.stringify(ab));
       await page.locator('#map [data-mine]').first().dispatchEvent('pointerdown', { bubbles: true, button: 0 }).catch(() => {});
       const mine = page.locator('#map [data-mine]').first();
       await mine.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});

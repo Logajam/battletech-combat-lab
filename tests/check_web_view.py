@@ -5,7 +5,8 @@ tests/check_web_view.py - THE PLAY PAGE'S VIEW ROUND (Daniel, 2026-12-06).
 
 The real play page, one scenario, checking: a closed wing in landscape gives its column back; a tap on a unit centres the camera (every phase);
 the debug box and the widget labels; the line-of-sight query (`los_from`) and the shade's origin (the last waypoint); the range rings (MegaMek's colours,
-no weapon-range darkening); the fire line's width does not change with the camera; the target card's boxes, caret and left/right bars.
+no weapon-range darkening); the fire line's width does not change with the camera; the target card's boxes, caret and left/right bars; the placards' places (off every unit and each other, leader lines
+not crossing) and their bars.
 Needs node + Playwright + cargo and a built web_lab/. Exit 0 = pass, 77 = skipped.
 """
 import argparse, http.server, os, shutil, subprocess, sys, tempfile, threading
@@ -106,6 +107,20 @@ async function until(page, kind, answers) {
   ok(lw[0] && lw[0] === lw[1], 'the fire line keeps its width and dashes when the camera moves: ' + JSON.stringify(lw));
   const card = await page.evaluate(() => { const u = S.units.find((x) => x.team !== S.myTeam && x.hex); setTcur(u.id); UI.selOpen = true; chrome(); const c = $("selcard"); return { bars: c.querySelectorAll('.bar2').length, boxes: [...c.querySelectorAll('.bx')].map((x) => x.textContent), car: !!c.querySelector('.car') }; });
   ok(card.bars === 2 && card.boxes.length === 2 && /h$/.test(card.boxes[1]) && card.car, 'the target card has left/right bars, the to-hit and range boxes and a caret: ' + JSON.stringify(card));
+  // PLACARDS (Daniel, 2026-12-16): outside every unit's base (its own included) and off every other unit's hex, not on each other, leader lines that do
+  // not cross, and the armour, structure and heat bars on every placard, what is lost of armour and structure filled in red
+  const pl = await page.evaluate(() => {
+    drawMap(); const d3 = MV.is3d(), uh = MV.unitHeight(), circ = S.units.filter((u) => u.hex && !u.destroyed).flatMap((u) => unitCircles(u, d3, uh));
+    const cards = [...document.querySelectorAll('#map [data-placard]')].map((r) => ({ id: +r.getAttribute('data-placard'), x: +r.getAttribute('x'), y: +r.getAttribute('y'), w: +r.getAttribute('width'), h: +r.getAttribute('height'), bars: r.parentNode.querySelectorAll('[data-bar]').length, lost: [...r.parentNode.querySelectorAll('[data-bar]')].map((b) => b.getAttribute('fill')) }));
+    const lines = [...document.querySelectorAll('#map [data-leader]')].map((l) => [[+l.getAttribute('x1'), +l.getAttribute('y1')], [+l.getAttribute('x2'), +l.getAttribute('y2')]]);
+    const shrink = (c) => ({ ...c, r: c.r * 0.9 });
+    let onUnit = 0, onCard = 0, cross = 0;
+    for (const c of cards) { if (circ.some((u) => rectCirc(c, shrink(u)))) onUnit++; for (const o of cards) if (o !== c && c.x < o.x + o.w - 0.5 && o.x < c.x + c.w - 0.5 && c.y < o.y + o.h - 0.5 && o.y < c.y + c.h - 0.5) onCard++; }
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) if (segCross(lines[i][0], lines[i][1], lines[j][0], lines[j][1])) cross++;
+    return { n: cards.length, units: S.units.filter((u) => u.hex && !u.destroyed).length, onUnit, onCard, cross, bars: cards.every((c) => c.bars === 3), lost: cards[0] ? cards[0].lost : [], d3 };
+  });
+  ok(pl.n === pl.units && pl.onUnit === 0 && pl.onCard === 0 && pl.cross === 0, 'every placard sits off every unit and every other placard, its leader line crossing none: ' + JSON.stringify(pl));
+  ok(pl.bars && pl.lost[0] === '#f28b82' && pl.lost[1] === '#a3262a', 'every placard has its three bars, lost armour light red and lost structure dark red: ' + JSON.stringify(pl.lost));
   // the tap cycle on a hex with an enemy 'Mech in it: the unit, then the HEX ITSELF (so an Arrow IV can be aimed at the hex)
   const cyc = await page.evaluate(() => { const foe = S.req.enemies[0], hx = unit(foe.id).hex; UI.cyc = null; UI.pickHex = null; hexTap(hx); const a = S.fire.tcur; hexTap(hx); const b = S.fire.tcur; hexTap(hx); const c = S.fire.tcur; return { a, b, c, foe: foe.id, hx }; });
   ok(cyc.a === cyc.foe && cyc.b === 'hex:' + cyc.hx && cyc.c === cyc.foe, 'tapping a hex with an enemy in it cycles unit, hex, unit: ' + JSON.stringify(cyc));
