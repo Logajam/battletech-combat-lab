@@ -138,6 +138,12 @@ pub struct Battle {
     /// What the next replay step is about ({"k": "fire", "unit", "target"}): set just before a mark, taken by `history::History::mark` (REC layer: every
     /// unit's action is its own step). Recording only: nothing reads it back.
     pub step_info: Option<serde_json::Value>,
+    /// SPECTATOR PLAYBACK BY DECLARATION (Daniel, 2026-12-16: "Turns and thus the animation should happen when a unit declares its action. (So I fire 1.
+    /// It fires 1. I don't fire 1. It fires 1.)"): each attack phase slot as it is declared, a hold included (`history::decl_item`), waiting for the play
+    /// session to send it to the page (play_session.rs `flush_decl`). None (the default) outside a play session: nothing is collected.
+    pub decl_feed: Option<Vec<serde_json::Value>>,
+    /// (the replay step the items sent so far follow, how many have followed it): the numbers `flush_decl` gives them
+    pub decl_at: (usize, usize),
     pub dice: std::cell::RefCell<Box<dyn Dice>>,
     pub units: Vec<Mech>,
     pub board: Board,
@@ -279,6 +285,8 @@ impl Battle {
             db: EquipmentDb::shared(),
             log: Log::default(),
             step_info: None,
+            decl_feed: None,
+            decl_at: (0, 0),
             dice: std::cell::RefCell::new(dice),
             units,
             board,

@@ -426,7 +426,7 @@
   function draw() {
     if (S.src === "library") return;
     const forces = S.src === "mekbay-forces", all = rowsOf();
-    const words = el("ub-name").value.toLowerCase().split(/\s+/).filter(Boolean), cls = el("ub-class").value;
+    const words = foldText(el("ub-name").value).split(/\s+/).filter(Boolean), cls = el("ub-class").value;
     ["Type", forces ? "Force" : "Unit", forces ? "" : "Model", forces ? "Units" : "Tons", "BV", forces ? "Saved" : "By"].forEach((t, i) => { el("cu-list").tHead.rows[0].cells[i + 1].textContent = t; });
     el("cu-list").tHead.rows[0].cells[0].innerHTML = EYE;
     // the ADVANCED SEARCH applies here too (Daniel, 2026-12-07: "the custom units just sit on top of the filtered list"): a Library row is tested as the unit it is,
@@ -434,7 +434,7 @@
     // a linked unit is tested with what the engine read from its file (facts: equipment, armor, tech...), which fills in a moment after the list
     // (Daniel, 2026-12-09: a search for equipment found none of his own units); until then it is turned away by any filter on those
     const advOk = (u) => forces || (typeof passes === "function" && passes(u.t === "lib" ? (lab.byId.get(u.id) || { ...u, ok: true }) : { ...(factsOf(u) || {}), ...u, ok: true }));
-    const named = all.filter((u) => words.every((w) => u.name.toLowerCase().includes(w)) && (!cls || forces || classOf(u.tons) === cls));
+    const named = all.filter((u) => words.every((w) => foldText(u.name).includes(w)) && (!cls || forces || classOf(u.tons) === cls));
     const hit = named.filter(advOk);
     if (!forces && typeof advNeedsFacts === "function" && advNeedsFacts()) wantFacts(named.filter((u) => u.t !== "lib" && !factsOf(u)));
     const shown = hit.slice(0, 200), body = el("cu-list").tBodies[0];

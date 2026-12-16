@@ -1199,7 +1199,11 @@ function drawLosShade(layer) {
   }
   const seen = S.losFor && S.losFor.unit === o.unit ? S.losFor.set : null;      // the last answer for this unit stays up until the new one arrives (no flash)
   if (!seen) return;
-  for (const label of MV.order(Object.keys(S.board.hexes))) if (!seen.has(label)) el("polygon", { points: HP(label, 0.98), fill: "#000", "fill-opacity": ".45", "pointer-events": "none" }, layer);
+  // ONE PATH for all the shaded hexes, those on screen only (Daniel's third report, 2026-12-16: about 1000 shade polygons made again with every 3D
+  // frame cost up to 173 ms a frame on his laptop). One fill for the whole path, so where two shaded hexes overlap in 3D the shade is not doubled.
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height; let d = "";
+  for (const label of Object.keys(S.board.hexes)) { if (seen.has(label)) continue; const [x, y] = P(label, 0, 0); if (x < -80 || y < -80 || x > W + 80 || y > H + 80) continue; d += "M" + HP(label, 0.98).trim().split(/\s+/).join("L") + "Z"; }
+  if (d) el("path", { d, fill: "#000", "fill-opacity": ".45", "pointer-events": "none" }, layer);
 }
 // the dashes of the shot line, in screen pixels (Daniel, 2026-12-06: 5 4 was too small to see; 8 to 10 to start with; the one place to tune it)
 const SHOT_DASH = "10 6";

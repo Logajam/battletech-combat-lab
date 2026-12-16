@@ -511,6 +511,8 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
         b.player.unit_mut(&n); // a unit a person controls has an entry: the stubs look there first
     }
     b.events_on();
+    // each attack declaration goes to the page as it is made (spectator playback by declaration, `flush_decl`)
+    b.decl_feed = Some(Vec::new());
     let history = std::rc::Rc::new(std::cell::RefCell::new(crate::history::History::new(1, seed)));
     // the branches of a resumed list (timeline.rs): who decides from which step, and the new seed; applied by the step counter
     let control = std::rc::Rc::new(std::cell::RefCell::new(crate::timeline::Control::from_orders(resume)));
@@ -522,6 +524,9 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
         move |b: &mut Battle, turn: i64, label: &str| {
             let info = b.step_info.clone();
             {
+                // the declarations made since the last step come first: they were made before this step happened
+                let done = history.borrow().len();
+                flush_decl(b, &*rec, done);
                 let mut h = history.borrow_mut();
                 h.orders = rec.count();
                 h.mark(b, turn, label);
@@ -552,6 +557,30 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
     // "line": the battle as the Lab's run files keep it, so Get Results can open it in the Results tab (bug B21)
     let line = crate::results::battle_line(1, seed, r, 0.0, &Value::Null, &Value::Null);
     json!({"winner": r.winner, "turns": r.turns_taken, "destroyed": r.destroyed, "units": units_json(&b, false), "effects": crate::history::effects(&b), "log": sent_log, "decisions": decisions, "line": line, "seed": seed.to_string(), "replay": record, "replay_html": replay_html, "orders": rec.orders(seed, human_teams)})
+}
+
+/// SPECTATOR PLAYBACK BY DECLARATION: sends the page the attack declarations collected since the last call (`Battle::decl_feed`), each numbered by
+/// the replay step it follows ("i": the step's number, `done` steps having been marked) and its place after it ("d": 1, 2, ...), so an online host
+/// that sends a game's items again can tell them apart (lab_online.js `feedOut`). A link that shows nothing (a saved game played back) drops them.
+fn flush_decl(b: &mut Battle, link: &dyn Link, done: usize) {
+    let Some(list) = b.decl_feed.as_mut() else { return };
+    if list.is_empty() {
+        return;
+    }
+    let items = std::mem::take(list);
+    let i = done.saturating_sub(1);
+    let live = link.live();
+    for mut it in items {
+        if b.decl_at.0 != i {
+            b.decl_at = (i, 0);
+        }
+        b.decl_at.1 += 1;
+        it["i"] = json!(i);
+        it["d"] = json!(b.decl_at.1);
+        if live {
+            link.feed(it);
+        }
+    }
 }
 
 /// The page's look at the game so far: {"q": "history"} -> {"history": the replay record up to this question, "steps_done": n, "orders": n}. Reads only: the
@@ -1373,6 +1402,12 @@ impl Screen {
         // their own team's declared attacks until the phase's declarations are complete
         if b.cfg.has("SECRET_DECLARATIONS") && b.cfg.b("SECRET_DECLARATIONS") {
             request["secret"] = json!(true);
+        }
+        // the declarations made since the last step reach the page before the question, so it shows them in turn first (Daniel, 2026-12-16: "So I fire 1.
+        // It fires 1."); with secret declarations they wait for the phase's last one (the first resolved attack's step sends them)
+        if !(b.cfg.has("SECRET_DECLARATIONS") && b.cfg.b("SECRET_DECLARATIONS")) {
+            let done = self.history.as_ref().map_or(0, |h| h.borrow().len());
+            flush_decl(b, &*self.link, done);
         }
         // while a saved game is played up to where it stopped nobody sees the requests: the log and the board wait for the first live one
         if self.link.live() {

@@ -272,6 +272,8 @@ def main(argv):
     # keeper's test exists, is run by this suite and is unchanged since Daniel's stamp, and that no replaced method has come back
     # (INTEGRATION__KEEPERS.md, tests/check_keepers.py). The keeper tests themselves run with the cargo tests and the website checks.
     light.append(("keepers    check_keepers.py", run_test_file, (os.path.join(REPO_ROOT, "tests", "check_keepers.py"),)))
+    # a unit flag a step names only while it is on (history.rs unit_state, e.g. `flip`) is reset where the pages lay a step over a unit (Daniel, 2026-12-16: the FLIP tag stuck); a second
+    light.append(("step state check_step_state.py", run_test_file, (os.path.join(REPO_ROOT, "tests", "check_step_state.py"),)))
     if not light and not heavy and not web:
         print("\nNothing to run for this change.")
         return 0

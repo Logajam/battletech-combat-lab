@@ -558,7 +558,8 @@
   function streamOut(m) { if (ON.role !== "host" || !ON.started || !ON.wstream.length) return; ON.wstream.push(m); for (const w of ON.watchers.values()) w.peer.sendGame(m); }
   // a game page that came back (the lobby's Return to game) plays the save back silently and then shows again the steps after the last answer it
   // saved: those are in the stream already (a step's number, `i`, is the same in every run of the battle)
-  ON.feedOut = (items) => { for (const it of items) { if (typeof it.i === "number") { if (it.i <= ON.lastI) continue; ON.lastI = it.i; } streamOut({ f: it }); } };
+  // a declaration (history.rs `decl_item`) is numbered by the step it follows and its place after it, `d`: it sorts between that step and the next
+  ON.feedOut = (items) => { for (const it of items) { if (typeof it.i === "number") { const k = it.i * 1000 + (it.d || 0); if (k <= ON.lastI) continue; ON.lastI = k; } streamOut({ f: it }); } };
   ON.feedEnd = (end) => streamOut({ e: end });
   // HOST: what the guest and the watchers are told when it changes: the people, and (to the watchers, before the game) the setup
   let rosterSig = "", setupSig = "";

@@ -123,7 +123,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     S.effects = stp.fx || EMPTY; MV.setEffects(S.effects);   // the fire, mines and smoke of that step (the map keeps them until the next draw says otherwise)
     S.units = S.units.map((u) => { const p = stp.state && stp.state[u.name]; if (!p) return u;
       // what the wings and the inspector read must be the unit as it was at this step, not as it is now: the slots destroyed then, the sinks working then
-      const q = { ...u, ...p, moved: false, move_heat: 0 };
+      const q = { ...u, flip: false, ...p, moved: null, move_heat: 0 };   // `flip` is in a step only while the arms are flipped
       if (p.crit_dead && u.crit_alive) { q.crit_alive = {}; for (const loc of Object.keys(u.crit_alive)) q.crit_alive[loc] = u.crit_alive[loc].map((_, i) => !(p.crit_dead[loc] || []).includes(i)); }
       return q; });
     S.log = st.logEnd[i] != null ? st.log.slice(0, st.logEnd[i]) : [];
@@ -401,7 +401,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     S.setup = meta.setup || null; COLOURS = rec.colours || {};
     const last = rec.steps[rec.steps.length - 1].state, labels = Object.keys(rec.mechs);
     S.units = labels.map((label, i) => { const m = rec.mechs[label];
-      return { id: i, name: label, mech: m.name, team: rec.teams[label], tons: m.tons, walk: 0, run: 0, jump: 0, max_heat: 30, sinks: 0, moved: false, crit_alive: {}, equipment: {}, weapons: [], ...last[label] }; });
+      return { id: i, name: label, mech: m.name, team: rec.teams[label], tons: m.tons, walk: 0, run: 0, jump: 0, max_heat: 30, sinks: 0, moved: null, crit_alive: {}, equipment: {}, weapons: [], ...last[label] }; });
     S.board = rec.board; S.myTeam = (rec.team_order || [])[0]; S.over = true; S.end = { replay: rec };
     for (const u of S.units) { S.maxLoc[u.id] = JSON.parse(JSON.stringify(rec.mechs[u.name].max || {})); }
     buildMap(); S.needFocus = false;

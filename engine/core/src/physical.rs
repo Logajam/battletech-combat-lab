@@ -758,6 +758,7 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
     let mut charges: Vec<(UnitId, UnitId)> = Vec::new();
     let mut dfas: Vec<(UnitId, UnitId, bool)> = Vec::new();
     for attacker in crate::attack_resolution::first_of(order, bot.declare_first(b)) {
+        let ev0 = b.log.ev.list.len();
         let Some(target) = bot.target_of(b, attacker) else { continue };
         if b.units[attacker].charging.is_some() {
             match charge::declare(b, attacker, target) {
@@ -853,6 +854,19 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
                 e.emit(b);
             }
             declared.push((attacker, target, o, hit, side));
+        }
+        // the attack as it is declared, for the page (history::decl_item; a unit that makes none is not shown in this phase)
+        if b.decl_feed.is_some() {
+            let mut on: Vec<UnitId> = Vec::new();
+            for d in declared.iter().filter(|d| d.0 == attacker) {
+                if !on.contains(&d.1) {
+                    on.push(d.1);
+                }
+            }
+            if !on.is_empty() {
+                let it = crate::history::decl_item(b, "phys", attacker, &on, true, ev0);
+                b.decl_feed.as_mut().unwrap().push(it);
+            }
         }
     }
     let mut triggers: Triggers = crate::fasthash::IndexMap::default();

@@ -219,7 +219,7 @@
       const dx = px < x0 + mx ? px - (x0 + mx) : px > x0 + w - mx ? px - (x0 + w - mx) : 0;
       const dy = py < y0 + my ? py - (y0 + my) : py > y0 + h - my ? py - (y0 + h - my) : 0;
       if (!dx && !dy) return 0;
-      const go = 1 - Math.exp(-dt / 0.12);
+      const go = 1 - Math.exp(-Math.max(0, +dt || 0) / 0.12);   // never a negative step (it would push the view away)
       mv.view = { ...mv.view, x: mv.view.x + dx * go, y: mv.view.y + dy * go }; applyView(); fl.sig = viewSig();
       return Math.hypot(dx, dy) * (1 - go) / k;           // screen pixels still to go
     };

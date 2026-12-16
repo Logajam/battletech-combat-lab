@@ -19,12 +19,16 @@
   const WRAP = ["redraw", "drawMap", "chrome", "syncTabletop", "drawUnits", "drawSelCard", "drawDebug", "renderReport", "feedLog", "buildMap", "pbApply"];
   const LABEL = { redraw: "redraw (everything)", drawMap: "map marks (drawMap)", chrome: "panels (chrome)", syncTabletop: "3D units sync", drawUnits: "unit marks",
     drawSelCard: "unit card", drawDebug: "debug info box", renderReport: "battle report", feedLog: "report lines", buildMap: "map build", pbApply: "playback step",
-    take: "question set-up", "tt.render": "3D render (camera, units, draw)", "gl.draw": "3D draw call (WebGL)", pbTake: "engine steps received" };
+    take: "question set-up", "tt.render": "3D render (camera, units, draw)", "gl.draw": "3D draw call (WebGL)", pbTake: "engine steps received",
+    "tt.buildStatic": "3D board rebuild", "tt.buildProps": "3D trees and rocks rebuild", "tt.buildUnits": "3D units rebuild" };
+  const THREE_WRAP = { render: "tt.render", buildStatic: "tt.buildStatic", buildProps: "tt.buildProps", buildUnits: "tt.buildUnits" };
   const MAX_FRAMES = 60000, MAX_MARKS = 400;
   let R = null;            // the recording: null when none was made
   let orig = {};           // the wrapped functions' originals, to put back
   let cur = {}, depth = 0; // this frame's work by name (ms) and the nesting of the wrapped calls
   let topMs = 0;           // this frame's page work, the outermost wrapped calls only (no double count)
+  let newProg = 0;         // this frame's new shader programs (each one is compiled by the graphics driver, which can take long)
+  const progSeen = new WeakSet();
 
   const now = () => performance.now();
   const sinceStart = () => (R ? now() - R.t0 : 0);
@@ -39,7 +43,7 @@
       try { return fn.apply(this, arguments); } finally {
         depth--; const d = now() - t;
         cur[name] = (cur[name] || 0) + d; if (!depth) topMs += d;
-        if (R) R.tot[name] = (R.tot[name] || 0) + d;
+        if (R) { R.tot[name] = (R.tot[name] || 0) + d; R.calls[name] = (R.calls[name] || 0) + 1; }
       }
     };
     w.__perfOrig = fn; return w;
@@ -61,12 +65,15 @@
   // the automatic quality (tabletop.js) can swap the renderer for a new one (smoothing off): the per-second sample hooks the new one too
   function hookThree() {
     const V = typeof MV !== "undefined" && MV.three ? MV.three() : null;
-    if (V !== three) { unhookThree(); three = V; if (!V) return; V.render = span("tt.render", V.render); }
+    if (V !== three) { unhookThree(); three = V; if (!V) return; for (const [k, n] of Object.entries(THREE_WRAP)) if (typeof V[k] === "function") V[k] = span(n, V[k]); }
     if (!V || V.renderer === threeR) return;
     if (threeR && threeR.__perfRd) { threeR.render = threeR.__perfRd; delete threeR.__perfRd; }
     const rr = (threeR = V.renderer), rd = (rr.__perfRd = rr.render);
     rr.render = span("gl.draw", function (scene, camera) {
       rd.call(rr, scene, camera);
+      // the shader programs this draw had to build: a rebuilt scene whose materials need new programs waits for the driver to compile them
+      const ps = rr.info.programs; if (ps) for (const pr of ps) if (!progSeen.has(pr)) { progSeen.add(pr); if (R && R.progReady) newProg++; }
+      if (R) R.progReady = true;   // the programs that were there when the recording began are not counted
       // THE GRAPHICS PROBE: once every 2 s, wait for this frame to be drawn by reading one pixel back
       if (R && now() - R.probeAt > 2000) {
         R.probeAt = now();
@@ -78,7 +85,7 @@
     if (threeR && threeR.__perfRd) { threeR.render = threeR.__perfRd; delete threeR.__perfRd; }
     threeR = null;
     if (!three) return;
-    if (three.render && three.render.__perfOrig) three.render = three.render.__perfOrig;
+    for (const k of Object.keys(THREE_WRAP)) if (three[k] && three[k].__perfOrig) three[k] = three[k].__perfOrig;
     three = null;
   }
   // the 3D quality level (tabletop.js qInfo), as a line of the report
@@ -92,9 +99,10 @@
   function frame(t) {
     if (!R) return;
     const dt = t - R.last; R.last = t;
-    if (R.frames.length < MAX_FRAMES) R.frames.push({ t: t - R.t0, dt, js: topMs, w: cur, s: state() });
+    if (R.frames.length < MAX_FRAMES) R.frames.push({ t: t - R.t0, dt, js: topMs, w: cur, s: state(), np: newProg });
     else R.dropped++;
-    cur = {}; topMs = 0;
+    if (newProg) { R.progs += newProg; if (dt > 250) R.progSlow += newProg; }
+    cur = {}; topMs = 0; newProg = 0;
     R.sec.n++; if (dt > R.sec.worst) R.sec.worst = dt;
     requestAnimationFrame(frame);
   }
@@ -109,10 +117,11 @@
     if (!R) return;
     hookThree();
     if (three && three.q) for (const c of three.q.changes) if (c.t > R.qSeen) { R.qSeen = c.t; mark(`3D quality to level ${c.to + 1} (${c.why})`); }
-    const app = document.getElementById("app"), info = three && three.lastInfo;
+    const app = document.getElementById("app"), info = three && three.lastInfo, mem = threeR && threeR.info ? threeR.info : null;
     const marks = (typeof gDyn !== "undefined" && gDyn ? gDyn.childElementCount : 0) + (typeof gTop !== "undefined" && gTop ? gTop.childElementCount : 0);
     R.secs.push({ t: sinceStart(), n: R.sec.n, worst: R.sec.worst, lag: R.sec.lag, nodes: app ? app.getElementsByTagName("*").length : 0, marks,
-      calls: info ? info.calls : null, tris: info ? info.triangles : null, s: state(), hidden: document.hidden });
+      calls: info ? info.calls : null, tris: info ? info.triangles : null, s: state(), hidden: document.hidden,
+      gpu: mem ? `${mem.programs ? mem.programs.length : "?"}/${mem.memory.geometries}/${mem.memory.textures}` : null });
     R.sec = { n: 0, worst: 0, lag: 0 };
     const errs = window.BUGREPORT ? BUGREPORT.errors() : [];
     for (const e of errs) if (e.at > R.errAt) { R.errAt = e.at; mark("page error: " + e.text.slice(0, 160)); }
@@ -146,9 +155,9 @@
   function start() {
     if (R && R.on) return;
     const t = now();
-    R = { on: true, t0: t, last: t, end: 0, qSeen: performance.now(), frames: [], dropped: 0, lags: [], secs: [], marks: [], tot: {}, probe: [], probeAt: 0, sec: { n: 0, worst: 0, lag: 0 },
+    R = { on: true, t0: t, last: t, end: 0, qSeen: performance.now(), frames: [], dropped: 0, lags: [], secs: [], marks: [], tot: {}, calls: {}, progs: 0, progSlow: 0, progReady: false, probe: [], probeAt: 0, sec: { n: 0, worst: 0, lag: 0 },
       beatDue: t + 50, errAt: Date.now() };
-    cur = {}; topMs = 0; depth = 0;
+    cur = {}; topMs = 0; depth = 0; newProg = 0;
     R.startState = settings();
     wrapAll(); hookThree();
     mark("recording started: " + state());
@@ -206,12 +215,13 @@
     out.push(`Page thread (the 50 ms timer): late by median ${r1(pct(lags, 0.5))} ms, 95th percentile ${r1(pct(lags, 0.95))} ms, worst ${Math.round(most(lags))} ms; late over 100 ms ${lags.filter((x) => x > 100).length} times.`);
     if (rec.probe.length) out.push(`Graphics probe (wait for the chip to finish a 3D frame, every 2 s): median ${r1(pct(rec.probe, 0.5))} ms, worst ${Math.round(most(rec.probe))} ms (${rec.probe.length} probes).`);
     else out.push("Graphics probe: none (no 3D frame was drawn, or the browser did not allow it).");
+    out.push(`New 3D shader programs built while recording: ${rec.progs}${rec.progs ? ` (${rec.progSlow} of them in frames over 250 ms)` : ""}.`);
     out.push("");
 
     // where the time went
     out.push("WHERE THE TIME WENT (whole recording; nested items are inside the one above them, so they do not add up)");
     const rows = Object.entries(rec.tot).sort((a, b) => b[1] - a[1]);
-    for (const [k, v] of rows) out.push(`  ${(LABEL[k] || k).padEnd(34)} ${(v / 1000).toFixed(2).padStart(7)} s  ${String(Math.round(100 * v / sum)).padStart(3)}%  (${r1(v / F.length)} ms a frame)`);
+    for (const [k, v] of rows) out.push(`  ${(LABEL[k] || k).padEnd(34)} ${(v / 1000).toFixed(2).padStart(7)} s  ${String(Math.round(100 * v / sum)).padStart(3)}%  (${r1(v / F.length)} ms a frame, ${rec.calls[k] || 0} times)`);
     out.push(`  ${"page scripts measured, outermost".padEnd(34)} ${(js / 1000).toFixed(2).padStart(7)} s  ${String(Math.round(100 * js / sum)).padStart(3)}%`,
       `  ${"everything else".padEnd(34)} ${((sum - js) / 1000).toFixed(2).padStart(7)} s  ${String(Math.round(100 * (sum - js) / sum)).padStart(3)}%  (browser layout and paint, the graphics chip, garbage collection, unmeasured scripts, idle)`, "");
 
@@ -227,17 +237,17 @@
     out.push("THE 12 LONGEST FRAMES (when; length; the page scripts in it; what the page was doing)");
     for (const f of F.slice().sort((a, b) => b.dt - a.dt).slice(0, 12)) {
       const parts = Object.entries(f.w).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${LABEL[k] || k} ${Math.round(v)}`);
-      out.push(`  ${fmtT(f.t).padStart(9)}  ${String(Math.round(f.dt)).padStart(6)} ms  scripts ${Math.round(f.js)} ms${parts.length ? " (" + parts.join(", ") + ")" : ""}; ${f.s}`);
+      out.push(`  ${fmtT(f.t).padStart(9)}  ${String(Math.round(f.dt)).padStart(6)} ms  scripts ${Math.round(f.js)} ms${parts.length ? " (" + parts.join(", ") + ")" : ""}${f.np ? `; ${f.np} new shader programs` : ""}; ${f.s}`);
     }
     out.push("");
 
     // the timeline, 5 s a line
-    out.push("TIMELINE (5 s a line: frames a second, worst frame, worst timer delay, page elements, map marks, 3D draw calls and triangles, what the page was doing)");
+    out.push("TIMELINE (5 s a line: frames a second, worst frame, worst timer delay, page elements, map marks, 3D draw calls and triangles, 3D shader programs/geometries/textures held by the graphics chip, what the page was doing)");
     const secs = rec.secs, step = Math.max(5, Math.ceil(secs.length / 120 / 5) * 5);
     for (let i = 0; i < secs.length; i += step) {
       const g = secs.slice(i, i + step), n = g.reduce((a, s) => a + s.n, 0), sts = {}; g.forEach((s) => (sts[s.s] = (sts[s.s] || 0) + 1));
       const top = Object.entries(sts).sort((a, b) => b[1] - a[1])[0][0], l = g[g.length - 1];
-      out.push(`  ${fmtT(g[0].t - 1000).padStart(9)}  ${String(r1(n / g.length)).padStart(5)} fps  worst ${String(Math.round(Math.max(...g.map((s) => s.worst)))).padStart(5)} ms  timer ${String(Math.round(Math.max(...g.map((s) => s.lag)))).padStart(5)} ms  elements ${l.nodes}  marks ${l.marks}${l.calls != null ? `  draws ${l.calls}  tris ${l.tris}` : ""}  ${top}${g.some((s) => s.hidden) ? " (page hidden)" : ""}`);
+      out.push(`  ${fmtT(g[0].t - 1000).padStart(9)}  ${String(r1(n / g.length)).padStart(5)} fps  worst ${String(Math.round(Math.max(...g.map((s) => s.worst)))).padStart(5)} ms  timer ${String(Math.round(Math.max(...g.map((s) => s.lag)))).padStart(5)} ms  elements ${l.nodes}  marks ${l.marks}${l.calls != null ? `  draws ${l.calls}  tris ${l.tris}` : ""}${l.gpu ? `  held ${l.gpu}` : ""}  ${top}${g.some((s) => s.hidden) ? " (page hidden)" : ""}`);
     }
     out.push("");
     out.push(`MARKERS (the last ${Math.min(rec.marks.length, MAX_MARKS)})`);

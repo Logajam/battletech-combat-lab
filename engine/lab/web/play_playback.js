@@ -9,6 +9,11 @@
 // by moving (Daniel, 2026-12-16: "I want to Pan and Tilt to follow the action. What is currently happening is Dolly and Truck."): mapview.js
 // `followStart`, tabletop.js `aimStart`. A bar pauses, steps, changes the speed, skips the rest, and lets the camera alone.
 //
+// IN DECLARATION ORDER (Daniel, 2026-12-16: "Turns and thus the animation should happen when a unit declares its action. (So I fire 1. It fires 1. I
+// don't fire 1. It fires 1.)"): an attack is shown from the engine's DECLARATION item (k "decl", history.rs `decl_item`), sent as each unit declares,
+// before the person's next question; a unit that holds fire has one too and is shown briefly. The resolved attack steps that follow the declarations
+// (k "fire", "phys") change nothing on the map and are not shown again.
+//
 // PACING (Daniel left it to us): a hex or a turn takes 0.3 s, and one unit's whole move at most 5 s (a fast unit's hops get shorter); a jump is one
 // 0.8 s hop. An attack line travels 0.05 s a hex (0.2 s at least, 0.6 s at most; Daniel, 2026-12-16: "Attack draw can be faster. (Though linger
 // time seems good so far.)"), then stays on screen as long as before: the linger is what the first pacing left after the line landed, 0.3 to
@@ -21,7 +26,6 @@ const PB = {
   speed: +pref("pbspeed", "1") || 1, paused: false, stepping: false, skip: false, follow: pref("pbfollow", "1") !== "0",
   anim: null,        // the attack line being drawn: {a, b, t, fire, done, hits}
   card: null,        // the selcard's content while an attack is shown
-  decl: [],          // this phase's declared attacks so far (ATTACK and PHYS_ events): see pbDrain
   aim: null,         // where the following camera looks: {a, b, t} = the point t of the way from hex a to hex b (the moving piece, the line's tip)
   aimLeft: 0,        // how far the camera still has to turn to get there (degrees; screen pixels in the flat view)
   // the page checks (Playwright: navigator.webdriver) play their battles at full speed unless they ask for playback (localStorage bm_playback = 1)
@@ -33,6 +37,8 @@ const PB = {
 const PB_HEX = 300, PB_MOVE_CAP = 5000, PB_JUMP = 800, PB_LEAD = 250, PB_SPEEDS = [0.5, 1, 2, 4];
 // before an action starts, the camera turns to it: at most this long (ms at 1x), so a swing round to something behind reads as a turn, not a jump
 const PB_SWING_MAX = 900;
+// a unit that holds fire: its card stays this long (ms at 1x) once the camera has turned to it
+const PB_HOLD = 600;
 const PB_LINE_HEX = 50, PB_LINE_MIN = 200, PB_LINE_MAX = 600;
 // the first pacing (its line 0.1 s a hex, 0.4 to 1.2 s; on screen 1.5 to 2 s): only its linger, the time after the line landed, is kept
 const PB_OLD_LINE_HEX = 100, PB_OLD_LINE_MIN = 400, PB_OLD_LINE_MAX = 1200, PB_SHOW_MIN = 1500, PB_SHOW_MAX = 2000, PB_SHOW_WEAPON = 80;
@@ -52,7 +58,8 @@ function pbFollow() {
   let on = true, last = performance.now(); PB.aimLeft = 0;
   const tick = (now) => {
     if (!on) return;
-    const dt = Math.min(0.1, (now - last) / 1000) * (pbHeld() ? 1 : PB.speed); last = now;
+    // never below 0: a frame's time stamp can lie before the moment the loop began, and a negative step turned the camera away without bound
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)) * (pbHeld() ? 1 : PB.speed); last = now;
     if (PB.aim) PB.aimLeft = MV.follow(PB.aim.a, PB.aim.b, PB.aim.t, dt) || 0;
     requestAnimationFrame(tick);
   };
@@ -87,16 +94,11 @@ async function pbDrain() {
     while (PB.q.length) {
       const it = PB.q.shift(), st = it.step || {};
       if (PB.watch && it.head && !S.board) pbBoot(it);
-      // THE WEAPONS OF AN ATTACK: the engine rolls every attack of the phase before it resolves the first, so all of the phase's ATTACK records
-      // come with its FIRST attack step and the later steps carry only what hit (attack_resolution.rs). The phase's records are kept here
-      // (every step, shown or not) and each attack takes its own from them; any step that is not an attack ends the phase.
-      if (st.k === "fire" || st.k === "phys") PB.decl.push(...(it.events || []).filter((e) => e.k === "ATTACK" || /^PHYS_/.test(e.k)));
-      else PB.decl = [];
       const actor = st.unit ? pbUnit(st.unit) : null;
       // EVERY ACTION PLAYS, the person's own too (Daniel, 2026-12-16: "Yes, play out your own actions. (I think this is more a grounding action to
       // give the game weight.)"). The camera goes to the OTHER side's actions only, and back after each one (Daniel: "Camera tilt happens every
       // time the opponent declares an action, then returns to you as you plan your own action."); a watched battle has no view of its own to go back to.
-      const show = PB.on && !PB.skip && !!S.board && !!actor && (st.k === "move" || st.k === "fire" || st.k === "phys") && !(PB.behind && PB.behind());
+      const show = PB.on && !PB.skip && !!S.board && !!actor && (st.k === "move" || st.k === "decl") && !(PB.behind && PB.behind());
       if (show) {
         if (!shown) { shown = true; pbBar(true); }
         PB.track = PB.follow && (PB.watch || actor.team !== S.myTeam);
@@ -105,7 +107,7 @@ async function pbDrain() {
         try {
           await pbGate();
           if (PB.watch) setPhase(`Watching · Turn ${st.turn || 0} · ${st.phase || ""}`);
-          if (st.k === "move") await pbMove(it); else await pbAttack(it);
+          if (st.k === "move") await pbMove(it); else await pbDecl(it);
         } finally {
           // the camera turns back to the player's own view (a watched battle has none: it stays on the last action)
           if (stop) { stop(); MV.followEnd(!PB.watch); }
@@ -125,8 +127,8 @@ async function pbDrain() {
 // a step's units as the step left them (the next question, or the end, brings the full state). An attack is a DECLARATION (Daniel, 2026-12-16):
 // what it did is not shown until the phase's end (fire_end, phys_end), so a fire or physical step changes nothing on the map
 function pbApply(it) {
-  const st = it.step || {}, state = st.k === "fire" || st.k === "phys" ? {} : st.state || {};
-  S.units = S.units.map((u) => { const p = state[u.name]; return p ? { ...u, ...p } : u; });
+  const st = it.step || {}, state = st.k === "fire" || st.k === "phys" || st.k === "decl" ? {} : st.state || {};
+  S.units = S.units.map((u) => { const p = state[u.name]; return p ? { ...u, flip: false, ...p } : u; });   // a step's unit carries `flip` only while the arms are flipped, so its absence clears the FLIP tag
   if (st.fx || PB.watch) { S.effects = st.fx || { fires: [], mines: [], smoke: [] }; MV.setEffects(S.effects); }
   if (PB.watch && st.log && st.log.length) { feedLog(st.log); while (S.queue.length) S.shown.push(S.queue.shift().l); renderReport(); }
 }
@@ -135,7 +137,7 @@ function pbApply(it) {
 function pbBoot(it) {
   const h = it.head, state = (it.step && it.step.state) || {};
   S.units = Object.keys(h.mechs || {}).map((label, i) => { const m = h.mechs[label];
-    return { id: i, name: label, mech: m.name, team: h.teams[label], tons: m.tons, walk: 0, run: 0, jump: 0, max_heat: 30, sinks: 0, moved: false, crit_alive: {}, equipment: {}, weapons: [], ...(state[label] || {}) }; });
+    return { id: i, name: label, mech: m.name, team: h.teams[label], tons: m.tons, walk: 0, run: 0, jump: 0, max_heat: 30, sinks: 0, moved: null, crit_alive: {}, equipment: {}, weapons: [], ...(state[label] || {}) }; });
   for (const u of S.units) S.maxLoc[u.id] = JSON.parse(JSON.stringify(h.mechs[u.name].max || {}));
   S.board = h.board; buildMap();
   setPhase("Watching · " + (h.team_order || []).join(" vs "));
@@ -188,21 +190,41 @@ async function pbGrow(anim, ms) {
   }
   PB.anim.t = 1; PB.anim.done = true; drawMap();
 }
+// A DECLARATION (history.rs `decl_item`): each unit it declared on in turn, its weapons from the records it wrote as it declared; a unit that
+// declared on none holds (or fired only at hexes) and is shown briefly
+async function pbDecl(it) {
+  const st = it.step, fire = st.of !== "phys", es = it.events || [];
+  const mine = (t) => es.filter((e) => e.u === st.unit && e.o === t && (fire ? e.k === "ATTACK" : /^PHYS_/.test(e.k)));
+  let shown = 0;
+  for (const t of st.targets || []) {
+    if (PB.skip) return;
+    const shots = mine(t);
+    if (shots.length) { shown++; await pbAttack(st.unit, t, shots, fire); }
+  }
+  if (!shown && !PB.skip) await pbHold(it);
+}
 // AN ATTACK, AS DECLARED (Daniel, 2026-12-16: "Declarations."): the line grows out of the attacker towards the target, the camera on its tip; the
 // card lists the weapons with their to-hit numbers. What hit is shown at the phase's end, as before.
-async function pbAttack(it) {
-  const st = it.step, A = pbUnit(st.unit), T = st.target ? pbUnit(st.target) : null;
+async function pbAttack(a, t, shots, fire) {
+  const A = pbUnit(a), T = pbUnit(t);
   if (!A || !T || !A.hex || !T.hex) return;
-  const fire = st.k === "fire";
-  const shots = PB.decl.filter((e) => e.u === st.unit && e.o === st.target && (fire ? e.k === "ATTACK" : /^PHYS_/.test(e.k)));
-  if (!shots.length) return;            // held fire (no line of sight, no weapon could bear): nothing was declared, so nothing is shown
   PB.card = pbCardHtml(A, T, shots, fire); drawSelCard();
   const tm = pbAttackTimes(dist(A.hex, T.hex), shots.length);
   PB.aim = { a: A.hex, t: 0 }; await pbSettle(PB_SWING_MAX);
-  if (typeof PB.attackSound === "function") try { PB.attackSound({ unit: st.unit, target: st.target, weapons: shots.map((e) => e.w || e.k), fire }); } catch (e) { /* a sound hook must never stop the game */ }
+  if (typeof PB.attackSound === "function") try { PB.attackSound({ unit: a, target: t, weapons: shots.map((e) => e.w || e.k), fire }); } catch (e) { /* a sound hook must never stop the game */ }
   await pbGrow({ a: A.hex, b: T.hex, kind: fire ? "fire" : "phys" }, tm.line);
   if (!PB.skip) await pbWait(tm.show - tm.line);
   PB.anim = null; PB.card = null; drawSelCard();
+}
+// A UNIT THAT HOLDS FIRE: its turn in the declarations, so the camera turns to it and its card says so for a moment (with why, when the engine said)
+async function pbHold(it) {
+  const st = it.step, A = pbUnit(st.unit); if (!A || !A.hex) return;
+  const why = (it.events || []).find((e) => e.k === "HOLD_FIRE" && e.u === st.unit);
+  const shots = (it.events || []).filter((e) => e.k === "ATTACK" && e.u === st.unit);
+  PB.card = pbHoldHtml(A, st.fired ? null : why ? why.w : "", st.fired ? shots : []); drawSelCard();
+  PB.aim = { a: A.hex, t: 0 }; await pbSettle(PB_SWING_MAX);
+  if (!PB.skip) await pbWait(st.fired ? pbAttackTimes(0, shots.length).show : PB_HOLD);
+  PB.card = null; drawSelCard();
 }
 const PB_PHYS = { PHYS_CHARGE: "Charge", PHYS_DFA: "Death from above", PHYS_PUSH: "Push", PHYS_KICK: "Kick", PHYS_PUNCH: "Punch", PHYS_CLUB: "Club" };
 // the card: who fires at whom, one line per weapon with its to-hit number
@@ -212,6 +234,12 @@ function pbCardHtml(A, T, shots, fire) {
     return `<div class="pbw"><span>${nm}</span><b>${e.tn != null ? tnText(e.tn) + "+" : ""}</b></div>`;
   }).join("");
   return `<div class="nm" style="color:${teamColour(A)}">${esc(A.name)} &rarr; ${esc(T.name)}</div><div class="sub">${esc(A.mech || "")} &rarr; ${esc(T.mech || "")}</div>${rows}`;
+}
+// the card of a unit that holds fire (why: the engine's reason, or none), or that fired only at hexes (its weapons)
+function pbHoldHtml(A, why, shots) {
+  const rows = shots.map((e) => `<div class="pbw"><span>${tabNameFit(e.w || "")}</span><b>${e.tn != null ? tnText(e.tn) + "+" : ""}</b></div>`).join("");
+  const line = shots.length ? "" : `<div class="pbh">Holds fire${why ? ` · ${esc(why)}` : ""}</div>`;
+  return `<div class="nm" style="color:${teamColour(A)}">${esc(A.name)}</div><div class="sub">${esc(A.mech || "")}</div>${line}${rows}`;
 }
 // the attack line, drawn by `drawMap` (it is drawn again on every frame and every camera move)
 function drawPbLine(layer) {
