@@ -5,13 +5,15 @@
 // route, turning where it turns; a jump is one arc; an attack, AS DECLARED, draws its line out of the attacker towards the target while the unit card
 // (the selcard) lists its weapons with their to-hit numbers (what hit shows at the phase's end, as before). For the OTHER side's actions the camera
 // follows (the unit, the line's tip) and goes back to where it was after each one (Daniel: "Camera tilt happens every time the opponent declares an
-// action, then returns to you as you plan your own action"); a person who only watches keeps following. A bar pauses, steps, changes the speed,
-// skips the rest, and lets the camera alone.
+// action, then returns to you as you plan your own action"); a person who only watches keeps following. It follows by TURNING where it stands, not
+// by moving (Daniel, 2026-12-16: "I want to Pan and Tilt to follow the action. What is currently happening is Dolly and Truck."): mapview.js
+// `followStart`, tabletop.js `aimStart`. A bar pauses, steps, changes the speed, skips the rest, and lets the camera alone.
 //
 // PACING (Daniel left it to us): a hex or a turn takes 0.3 s, and one unit's whole move at most 5 s (a fast unit's hops get shorter); a jump is one
-// 0.8 s hop. An attack line travels 0.1 s a hex (0.4 s at least, 1.2 s at most), and the whole attack stays on screen 1.5 to 2 s (Daniel, 2026-12-16:
-// "longer arrows should take a bit longer ... a minimum time on screen so the attacks list can be recognized ... max time is 2 seconds"): the
-// time left after the line lands grows with the length of the weapon list. The speed button multiplies all of these.
+// 0.8 s hop. An attack line travels 0.05 s a hex (0.2 s at least, 0.6 s at most; Daniel, 2026-12-16: "Attack draw can be faster. (Though linger
+// time seems good so far.)"), then stays on screen as long as before: the linger is what the first pacing left after the line landed, 0.3 to
+// 1.1 s, longer for a longer weapon list (Daniel, 2026-12-16: "longer arrows should take a bit longer ... a minimum time on screen so the attacks
+// list can be recognized ... max time is 2 seconds"). The speed button multiplies all of these.
 const PB = {
   got: 0,            // how many fed steps this page has taken (play_poll's "feed_from")
   q: [],             // the steps not shown yet
@@ -19,6 +21,9 @@ const PB = {
   speed: +pref("pbspeed", "1") || 1, paused: false, stepping: false, skip: false, follow: pref("pbfollow", "1") !== "0",
   anim: null,        // the attack line being drawn: {a, b, t, fire, done, hits}
   card: null,        // the selcard's content while an attack is shown
+  decl: [],          // this phase's declared attacks so far (ATTACK and PHYS_ events): see pbDrain
+  aim: null,         // where the following camera looks: {a, b, t} = the point t of the way from hex a to hex b (the moving piece, the line's tip)
+  aimLeft: 0,        // how far the camera still has to turn to get there (degrees; screen pixels in the flat view)
   // the page checks (Playwright: navigator.webdriver) play their battles at full speed unless they ask for playback (localStorage bm_playback = 1)
   on: !navigator.webdriver || pref("playback", "") === "1",
   behind: null,      // a function: true while an online watcher's page is far behind the game (it joined late, or the link stalled): steps are not animated
@@ -26,13 +31,40 @@ const PB = {
   attackSound: null, // WEAPON SOUND HOOK (Daniel, 2026-12-16: "accompanied by weapon sound effects someday"): a function({unit, target, weapons, fire}) as each line starts
 };
 const PB_HEX = 300, PB_MOVE_CAP = 5000, PB_JUMP = 800, PB_LEAD = 250, PB_SPEEDS = [0.5, 1, 2, 4];
-const PB_LINE_HEX = 100, PB_LINE_MIN = 400, PB_LINE_MAX = 1200, PB_SHOW_MIN = 1500, PB_SHOW_MAX = 2000, PB_SHOW_WEAPON = 80;
+// before an action starts, the camera turns to it: at most this long (ms at 1x), so a swing round to something behind reads as a turn, not a jump
+const PB_SWING_MAX = 900;
+const PB_LINE_HEX = 50, PB_LINE_MIN = 200, PB_LINE_MAX = 600;
+// the first pacing (its line 0.1 s a hex, 0.4 to 1.2 s; on screen 1.5 to 2 s): only its linger, the time after the line landed, is kept
+const PB_OLD_LINE_HEX = 100, PB_OLD_LINE_MIN = 400, PB_OLD_LINE_MAX = 1200, PB_SHOW_MIN = 1500, PB_SHOW_MAX = 2000, PB_SHOW_WEAPON = 80;
 // an attack's line time and its whole time on screen (ms at 1x) for a distance in hexes and a number of weapons
-const pbAttackTimes = (hexes, weapons) => { const line = Math.max(PB_LINE_MIN, Math.min(PB_LINE_MAX, hexes * PB_LINE_HEX)); return { line, show: Math.max(PB_SHOW_MIN, Math.min(PB_SHOW_MAX, line + 800 + weapons * PB_SHOW_WEAPON)) }; };
+const pbAttackTimes = (hexes, weapons) => {
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const line = clamp(hexes * PB_LINE_HEX, PB_LINE_MIN, PB_LINE_MAX), old = clamp(hexes * PB_OLD_LINE_HEX, PB_OLD_LINE_MIN, PB_OLD_LINE_MAX);
+  const linger = clamp(old + 800 + weapons * PB_SHOW_WEAPON, PB_SHOW_MIN, PB_SHOW_MAX) - old;
+  return { line, show: line + linger };
+};
 const PB_FACES = ["N", "NE", "SE", "S", "SW", "NW"];
 const pbUnit = (label) => S.units.find((u) => u.name === label);
 const pbHeld = () => PB.paused && !PB.stepping;
 const pbFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+// THE FOLLOWING CAMERA: every frame of an action it turns toward PB.aim (mapview.js `follow`), at the playback's speed; returns the stop
+function pbFollow() {
+  let on = true, last = performance.now(); PB.aimLeft = 0;
+  const tick = (now) => {
+    if (!on) return;
+    const dt = Math.min(0.1, (now - last) / 1000) * (pbHeld() ? 1 : PB.speed); last = now;
+    if (PB.aim) PB.aimLeft = MV.follow(PB.aim.a, PB.aim.b, PB.aim.t, dt) || 0;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  return () => { on = false; };
+}
+// waits for the camera to turn to the action before it starts (at most ms of playback)
+async function pbSettle(ms) {
+  if (!PB.track) return;
+  let done = 0, last = performance.now(); await pbFrame(); await pbFrame();
+  while (done < ms && !PB.skip && PB.aimLeft > 3) { await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now; }
+}
 // waits ms of playback time: longer at a slower speed, not at all when skipping, and not while paused
 async function pbWait(ms) {
   let done = 0, last = performance.now();
@@ -55,6 +87,11 @@ async function pbDrain() {
     while (PB.q.length) {
       const it = PB.q.shift(), st = it.step || {};
       if (PB.watch && it.head && !S.board) pbBoot(it);
+      // THE WEAPONS OF AN ATTACK: the engine rolls every attack of the phase before it resolves the first, so all of the phase's ATTACK records
+      // come with its FIRST attack step and the later steps carry only what hit (attack_resolution.rs). The phase's records are kept here
+      // (every step, shown or not) and each attack takes its own from them; any step that is not an attack ends the phase.
+      if (st.k === "fire" || st.k === "phys") PB.decl.push(...(it.events || []).filter((e) => e.k === "ATTACK" || /^PHYS_/.test(e.k)));
+      else PB.decl = [];
       const actor = st.unit ? pbUnit(st.unit) : null;
       // EVERY ACTION PLAYS, the person's own too (Daniel, 2026-12-16: "Yes, play out your own actions. (I think this is more a grounding action to
       // give the game weight.)"). The camera goes to the OTHER side's actions only, and back after each one (Daniel: "Camera tilt happens every
@@ -63,12 +100,18 @@ async function pbDrain() {
       if (show) {
         if (!shown) { shown = true; pbBar(true); }
         PB.track = PB.follow && (PB.watch || actor.team !== S.myTeam);
-        const cam = PB.track && !PB.watch ? MV.camGet() : null;
-        await pbGate();
-        if (PB.watch) setPhase(`Watching · Turn ${st.turn || 0} · ${st.phase || ""}`);
-        if (st.k === "move") await pbMove(it); else await pbAttack(it);
+        PB.aim = null;
+        const stop = PB.track ? (MV.followStart(), pbFollow()) : null;
+        try {
+          await pbGate();
+          if (PB.watch) setPhase(`Watching · Turn ${st.turn || 0} · ${st.phase || ""}`);
+          if (st.k === "move") await pbMove(it); else await pbAttack(it);
+        } finally {
+          // the camera turns back to the player's own view (a watched battle has none: it stays on the last action)
+          if (stop) { stop(); MV.followEnd(!PB.watch); }
+          PB.aim = null;
+        }
         PB.stepping = false;
-        if (cam) MV.camSet(cam);
       }
       pbApply(it);
       if (show) redraw();
@@ -116,8 +159,8 @@ async function pbMove(it) {
   } else if (end.hex && end.hex !== me.hex) hops = [{ hex: end.hex, facing: end.facing, turn: false, jump: true }];
   if (!hops.length) return;
   hops[hops.length - 1].facing = end.facing || hops[hops.length - 1].facing;   // a tripod's several hexsides are one entry: the end says where it faces
-  if (PB.track) MV.centreOn(me.hex || hops[0].hex);
-  await pbWait(PB_LEAD);
+  PB.aim = { a: me.hex || hops[0].hex, t: 0 };
+  await pbWait(PB_LEAD); await pbSettle(PB_SWING_MAX);
   const per = path ? Math.min(PB_HEX, PB_MOVE_CAP / hops.length) : PB_JUMP;
   let n = 0;
   for (const h of hops) {
@@ -126,7 +169,7 @@ async function pbMove(it) {
     if (h.jump && me.hex) { await pbGrow({ a: me.hex, b: h.hex, kind: "jump" }, PB_JUMP); PB.anim = null; if (PB.skip) return; }
     pbSet(st.unit, { hex: h.hex, facing: h.facing });
     if (!h.turn) { n++; if (typeof PB.footstep === "function") try { PB.footstep({ unit: st.unit, hex: h.hex, n, mode }); } catch (e) { /* a sound hook must never stop the game */ } }
-    redraw(); if (PB.track) MV.centreOn(h.hex);
+    redraw(); PB.aim = { a: h.hex, t: 0 };
     if (!h.jump) await pbWait(per);
   }
 }
@@ -137,7 +180,7 @@ async function pbGrow(anim, ms) {
   while (done < ms && !PB.skip) {
     await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now;
     PB.anim.t = Math.min(1, done / ms);
-    if (PB.track) MV.lookBetween(anim.a, anim.b, PB.anim.t);
+    PB.aim = { a: anim.a, b: anim.b, t: PB.anim.t };
     drawMap();
   }
   PB.anim.t = 1; PB.anim.done = true; drawMap();
@@ -147,10 +190,12 @@ async function pbGrow(anim, ms) {
 async function pbAttack(it) {
   const st = it.step, A = pbUnit(st.unit), T = st.target ? pbUnit(st.target) : null;
   if (!A || !T || !A.hex || !T.hex) return;
-  const fire = st.k === "fire", evs = it.events || [];
-  const shots = evs.filter((e) => e.u === st.unit && e.o === st.target && (fire ? e.k === "ATTACK" : /^PHYS_/.test(e.k)));
+  const fire = st.k === "fire";
+  const shots = PB.decl.filter((e) => e.u === st.unit && e.o === st.target && (fire ? e.k === "ATTACK" : /^PHYS_/.test(e.k)));
+  if (!shots.length) return;            // held fire (no line of sight, no weapon could bear): nothing was declared, so nothing is shown
   PB.card = pbCardHtml(A, T, shots, fire); drawSelCard();
   const tm = pbAttackTimes(dist(A.hex, T.hex), shots.length);
+  PB.aim = { a: A.hex, t: 0 }; await pbSettle(PB_SWING_MAX);
   if (typeof PB.attackSound === "function") try { PB.attackSound({ unit: st.unit, target: st.target, weapons: shots.map((e) => e.w || e.k), fire }); } catch (e) { /* a sound hook must never stop the game */ }
   await pbGrow({ a: A.hex, b: T.hex, kind: fire ? "fire" : "phys" }, tm.line);
   if (!PB.skip) await pbWait(tm.show - tm.line);
