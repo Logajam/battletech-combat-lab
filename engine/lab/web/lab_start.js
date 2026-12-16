@@ -136,7 +136,7 @@ async function start() {
   addEventListener("keydown", (e) => { if (e.key === "Escape") { setMenu(false); closePicker(); } });
   // the phone's map preview: the Chosen board panel as a sheet under the tabs
   const peek = (open) => { const c = $("chosen-box"); c.classList.toggle("open", open); if (open) { c.style.top = `${$("page-map").getBoundingClientRect().top}px`; drawPreview(); } };
-  $("ready-btn").addEventListener("click", () => { if ($("ready-btn").dataset.mode === "peek") peek(true); });
+  $("ready-btn").addEventListener("click", () => { const m = $("ready-btn").dataset.mode; if (m === "peek") peek(true); else if (m === "spectate") { lab.spectate = !lab.spectate; save(); } });
   window.addEventListener("resize", drawSpare);
   $("map-peek-close").addEventListener("click", () => peek(false));
   $("viewer-close").addEventListener("click", () => { $("page-replay").hidden = true; });

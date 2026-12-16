@@ -31,6 +31,8 @@ async function playGame() {
   if (zp) { $("run-error").textContent = zp + " See the Map page."; return; }
   const chosen = setup();
   if (!$("seed").value.trim()) chosen.seed = freshSeed();
+  // Spectate (lab_units.js): only bots play, so a person's team with no units is added to the game handed over; the play page watches it
+  if (spectating()) { chosen.teams = [...chosen.teams, { name: "Spectator", bot: "human", units: [] }]; chosen.battles = 1; }
   if (window.LAB_WASM) {
     // the browser build: this page only checks the setup; the play page (its own tab) starts the battle in its own worker
     const c = await api("play_check", { setup: chosen });

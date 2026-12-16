@@ -47,14 +47,21 @@ function drawStrip() {
   if (on) { const l = on.getBoundingClientRect().left - chips.getBoundingClientRect().left + chips.scrollLeft, r = l + on.offsetWidth; if (l < chips.scrollLeft) chips.scrollLeft = l; else if (r > chips.scrollLeft + chips.clientWidth) chips.scrollLeft = r - chips.clientWidth; }
 }
 // the action bar's spare slot (Daniel, 2026-12-02): the lobby's Ready button when a lobby is open (lab_online.js owns it then); otherwise, on a
-// phone's Map tab, "Preview map"; otherwise empty
+// phone's Map tab, "Preview map"; otherwise Spectate when only bots play, else empty
+// SPECTATE (Daniel, 2026-12-16: "If team 1 and 2 are bots, Context button slot 1 can become a Spectate button. Toggling it will set the run counter to
+// 1"): a toggle; while it is on, the big button reads Watch and starts one watched battle (no Team 3 to add: `playGame` adds an empty person's team
+// to the setup it hands over). Off again, the Runs counter shows the count it had.
+const canSpectate = () => !lab.teams.some((t) => t.bot === "human") && lab.teams.filter((t) => t.units.length).length >= 2;
+const spectating = () => !!lab.spectate && canSpectate();
 function drawSpare() {
   const rd = $("ready-btn"); if (!rd) return;
   if (window.__online && window.__online.on) return;
-  const peekNow = lab.page === "map" && narrow();
-  rd.dataset.mode = peekNow ? "peek" : "";
-  rd.classList.toggle("spare", !peekNow); rd.disabled = !peekNow;
-  if (peekNow) { rd.removeAttribute("aria-hidden"); rd.removeAttribute("tabindex"); rd.querySelector(".l").textContent = "Preview map"; }
+  const peekNow = lab.page === "map" && narrow(), spec = !peekNow && canSpectate();
+  rd.dataset.mode = peekNow ? "peek" : spec ? "spectate" : "";
+  rd.classList.toggle("spare", !peekNow && !spec); rd.disabled = !peekNow && !spec;
+  rd.classList.toggle("on", spec && !!lab.spectate);
+  if (spec) rd.setAttribute("aria-pressed", lab.spectate ? "true" : "false"); else rd.removeAttribute("aria-pressed");
+  if (peekNow || spec) { rd.removeAttribute("aria-hidden"); rd.removeAttribute("tabindex"); rd.querySelector(".l").textContent = peekNow ? "Preview map" : "Spectate"; }
   else { rd.setAttribute("aria-hidden", "true"); rd.tabIndex = -1; }
 }
 function selectTeam(i) {
@@ -100,7 +107,7 @@ function commitMode() {
   // networked game, you should stay in that game"); its wording and whether it is off follow the lobby's Ready button
   const ON = window.__online;
   if (ON && ON.on) { const rd = $("ready-btn"); return { lab: rd.querySelector(".l").textContent, sub: "hold to confirm", off: rd.disabled, human: true, online: true }; }
-  const human = lab.teams.some((t) => t.bot === "human");
+  const human = lab.teams.some((t) => t.bot === "human") || spectating();
   const n = Math.max(1, +$("battles").value || 20);
   if (lab.teams.filter((t) => t.units.length).length < 2) return { lab: "Add units", sub: "two teams need units", off: true, human };
   const plays = lab.teams.some((t) => t.bot === "human" && t.units.length);
@@ -115,6 +122,7 @@ function drawCommit() {
   rb.disabled = m.human;
   $("runs-why").textContent = m.human ? "A game with a person in it is one battle." : "";
   if (m.human) $("runs-pop").hidden = true;
+  drawSpare();
 }
 const startNow = () => { if (window.__online && window.__online.on) return window.__online.press(); return commitMode().human ? playGame() : runBatch(); };
 // the Ready flag on each team box's title bar (Daniel, 2026-12-05): who has pressed Ready; painted by the lobby whenever its status changes

@@ -199,7 +199,7 @@
     const showReady = (text, off) => { rd.classList.remove("spare"); rd.removeAttribute("aria-hidden"); rd.removeAttribute("tabindex"); rd.disabled = !!off; rd.querySelector(".l").textContent = text; };
     leave.hidden = !ON.on;
     if (!ON.on) { b.querySelector(".l").textContent = "Host / Join"; b.disabled = false; st.textContent = ""; rd.dataset.mode = ""; if (window.drawSpare) window.drawSpare(); else { rd.classList.add("spare"); rd.disabled = true; } return; }
-    rd.dataset.mode = "ready";
+    rd.dataset.mode = "ready"; rd.classList.remove("on"); rd.removeAttribute("aria-pressed");   // the slot's Spectate toggle (lab_units.js) is not the lobby's
     b.querySelector(".l").textContent = "Lobby";
     const closed = ON.peer.state !== "open";
     const who = ON.peerName || "the other player";

@@ -201,8 +201,39 @@ def main():
     play = open(os.path.join(out, "play.html"), encoding="utf-8").read()
     play = play.replace('<script src="play.js"></script>', '<script src="coi.js"></script>\n<script src="wasmio.js"></script>\n<script src="engine.js"></script>\n<script src="play.js"></script>')
     open(os.path.join(out, "play.html"), "w", encoding="utf-8").write(play)
+    stamp_build(out, sha)
     for n in sorted(os.listdir(out)):
         print(f"  {n:20} {os.path.getsize(os.path.join(out, n))/1e6:7.2f} MB")
+
+
+# ONE BUILD AT A TIME IN THE BROWSER (Daniel, 2026-12-16: a fix published at 7:34 AM did not show in his game at 7:52 AM). The host lets a browser
+# keep each file for 10 minutes, and each file was cached on its own: a page loaded soon after a publish could run new scripts with the old engine,
+# or old scripts with the new one. Every script, style sheet and engine file the pages load is asked for with the build's name after it
+# ("?v=<sha>"), so a page runs one build whole. coi-sw.js keeps its plain name (a service worker's address is its identity).
+STAMPED = ("battlerom.wasm", "data.pack.gz", "data.pack.b64.txt", "catalog.json", "defaults.json", "playworker.js", "worker.js", "wasmio.js")
+
+
+def stamp_build(out, sha):
+    import re
+    v = "?v=" + (re.sub(r"[^0-9A-Za-z]", "", sha or "") or "x")
+    for page in ("index.html", "play.html"):
+        p = os.path.join(out, page)
+        html = open(p, encoding="utf-8").read()
+        html = re.sub(r'(<script src=")([\w.-]+\.js)(")', lambda m: m.group(1) + m.group(2) + v + m.group(3), html)
+        html = re.sub(r'(<link rel="stylesheet" href=")([\w.-]+\.css)(")', lambda m: m.group(1) + m.group(2) + v + m.group(3), html)
+        open(p, "w", encoding="utf-8").write(html)
+    for js in ("engine.js", "playworker.js", "worker.js"):
+        p = os.path.join(out, js)
+        text = open(p, encoding="utf-8").read()
+        for n in STAMPED:
+            text = text.replace('"' + n + '"', '"' + n + v + '"')
+        open(p, "w", encoding="utf-8").write(text)
+    # the scripts the pages load later by themselves (the 3D view and the 'Mech pictures)
+    for js in ("mapview.js", "play_map.js"):
+        p = os.path.join(out, js)
+        text = open(p, encoding="utf-8").read()
+        text = re.sub(r'((?:loadScript|add)\(")([\w.-]+\.js)("\))', lambda m: m.group(1) + m.group(2) + v + m.group(3), text)
+        open(p, "w", encoding="utf-8").write(text)
 
 
 if __name__ == "__main__":
