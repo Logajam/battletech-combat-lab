@@ -111,7 +111,8 @@ const { chromium } = require('playwright');
   out.nowebgl = await page.evaluate(() => ({ mode: MV.mode, canvas: !!document.getElementById('tabletop'), card: /needs WebGL/.test(document.getElementById('card').textContent), hexes: document.querySelectorAll('#map [data-hex]').length }));
   await page.close();
   // ---- 5: the replay page gets the same tabletop (the Lab shows a replay in an iframe built from the page's text, files taken from beside the Lab)
-  { const ctx = await b.newContext({ viewport: { width: 1100, height: 800 } }); const rp = await ctx.newPage(); rp.on('pageerror', (e) => out.errors.push('replay: ' + String(e)));
+/* the standalone replay page below (srcdoc, inline scripts) is not a site page: it would inherit the site's policy, so this one context bypasses it */
+  { const ctx = await b.newContext({ bypassCSP: true, viewport: { width: 1100, height: 800 } }); const rp = await ctx.newPage(); rp.on('pageerror', (e) => out.errors.push('replay: ' + String(e)));
     await rp.goto(base + '/index.html'); await rp.waitForFunction(() => window.crossOriginIsolated, null, { timeout: 20000 }).catch(() => {}); await rp.waitForLoadState('load');
     out.replay = await rp.evaluate(async (setup) => {
       const html = await LAB_WASM.replayHtml({ setup: { ...setup, teams: setup.teams.map((x) => ({ ...x, bot: 'gladiator' })) }, seed: 7, sim: 1 })   /* a replay is played by the bots: nobody plays the human seat */; const fr = document.createElement('iframe'); fr.style.cssText = 'width:1100px;height:800px'; fr.srcdoc = html; document.body.appendChild(fr);
