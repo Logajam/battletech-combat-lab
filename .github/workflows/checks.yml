@@ -33,10 +33,16 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal
           rustup target add wasm32-unknown-unknown
+          rustup component add clippy
 
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: engine
+
+      # Clippy's deny-level lints only (errors, not its ~150 style warnings): 2026-12-17 one of them (`iter_skip_zero`,
+      # core/src/electronics.rs) had sat unseen since the last manual pass, 2026-12-01.
+      - name: Clippy (errors only)
+        run: cd engine && cargo clippy --workspace --all-targets
 
       - uses: actions/setup-python@v5
         with:

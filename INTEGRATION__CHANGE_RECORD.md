@@ -1,3 +1,15 @@
+### 2026-12-17 (CR-REDRAW-CLIPPY) - Clippy run and the engine profiled; joined redraws landed - REVIEW PENDING (higher-level model)
+
+Daniel (through the review session), 2026-12-17: "sic claude code on redraws"; "when's the last time clippy was run to check rust for inefficiencies?". No rule and no battle result changes (the 62 reference battles are identical).
+
+REDRAWS (play_questions.js)
+- **Cause of the three failures that made me take joining out of CR-HARDEN:** not the joining, but checks that forced `redraw()` and then read the page in the same script turn (a joined draw happens at the end of the turn). The fix is `redrawNow()` (draw at once) in play_questions.js and the same name in the checks' forced draws, plus one draw between setting two sliders in check_web_play. Measured (declplay game): 190 `redraw()` calls -> 147 draws; `chrome` 192 -> 147 calls, 871 -> 716 ms.
+- **Keeper K11:** its test (check_web_hexfire.py::K11) is one of those forced draws, so its fingerprint changed (6cfcee744832 -> 3ab320b61376); only `redraw()` -> `redrawNow()`. Re-stamped on Daniel's word, 2026-12-17: "Also update the keeper to unblock that."
+
+CLIPPY AND THE RUST CORE
+- **Last run before today: 2026-12-01** (Change Record "Clippy pass": 248 -> 111 warnings), by hand, not in CI. Today: one deny-level lint had crept in (`iter_skip_zero`, electronics.rs: harmless, `h != a` already excluded the origin) and is fixed; CI now runs `cargo clippy --workspace --all-targets` (errors only) so a deny-level lint cannot sit unseen. About 150 style warnings remain (47 very_complex_type, 15 too_many_arguments, ...): left for a tidy-up, none is a bug (the six identical-branch warnings mirror rule text and were read one by one).
+- **Profile** (callgrind, `hy_4v4_lance_woods`, 12.7 G instructions): two causes fixed, both speed only: `move_eval::unavail_hash` hashed with std's SipHash (3.6 M calls, 1.8%) while every other map uses FxHasher (fasthash.rs); the value only picks a bucket that is compared in full. `hit_location::leg_share` scanned the hit table for "Leg" on every call (332 k calls): now the six possible answers are worked out once, by the same sum. Left, with numbers, for Daniel: `mech_state::is_aes` 3.2% (called 3.6 M times from `leg_aes_working` for the piloting modifier; the slot layout never changes, so a per-mech flag set at construction would remove it), `weapon_range` / `canonical_name(..).contains("ATM")` 0.8%, memcpy 8% from 1.3 M vector growths (`realloc`, 4.5%).
+
 ### 2026-12-17 (CR-HARDEN) - Code review's findings fixed at their causes: worker pool, unbounded waits, redraws, saves, relay seats - REVIEW PENDING (higher-level model)
 
 Daniel (through the review session), 2026-12-17: fix the review's findings (robustness, efficiency, speed), root causes first, Estimate / batch worker issue first.

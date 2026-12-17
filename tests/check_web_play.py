@@ -240,7 +240,7 @@ const POLICY = (r) => {
             const DIRS = { N: 4, NE: 5, SE: 0, S: 1, SW: 2, NW: 3 }; const facing = f.dataset.arrow;
             const target = neighbours(__bm.dest)[DIRS[facing]];
             const friend = __bm.units.find((u) => u.id !== __bm.mv.unit && u.team === __bm.myTeam && !u.destroyed);
-            if (friend) { friend.hex = target; redraw(); }
+            if (friend) { friend.hex = target; redrawNow(); }
             const g = document.querySelector(`[data-arrow="${facing}"]`).getBoundingClientRect();
             return { facing, x: g.x + g.width / 2, y: g.y + g.height / 2, before: __bm.facing, blocked: !!friend };
           });
@@ -357,14 +357,14 @@ const POLICY = (r) => {
         return { live, grey, t1, picked, a1, a2: S.tag.aim, both: c.tn_mech != null && c.tn_hex != null, line: gDyn.querySelectorAll('line').length }; });
       const canTag = await page.evaluate(() => { const c = tagCand(); return !!(c && tagTn(c) != null); });
       if (solo.tags === 2 && canTag) { solo.designated = true; await holdCommit(); }
-      else { await page.evaluate(() => { S.tag.sel = null; redraw(); }); await holdCommit(); }
+      else { await page.evaluate(() => { S.tag.sel = null; redrawNow(); }); await holdCommit(); }
     }
     else if (st.kind === 'target') {
       if (solo.designated && solo.tagShown === undefined) solo.tagShown = await page.evaluate(() => ({ line: __bm.shown.some((l) => /\[TAG\].*gunnery skill \d/.test(l)), html: /TAG: .*needs \d+/.test(document.getElementById('rbody') ? document.getElementById('rbody').innerText : "") }));
       if (await page.evaluate(() => document.getElementById('report').style.display === 'block')) await page.locator('[data-act="report-close"]').first().click();
       await page.waitForFunction(() => !__bm.req || __bm.req.kind !== 'target' || (__bm.fire && __bm.fire.pvt.size), null, { timeout: 20000 }).catch(() => {});
       const ok = await page.evaluate(() => { const F = __bm.fire; if (!F) return false; for (const [id, t] of F.pvt) { const w = t.req && t.req.weapons.find((x) => x.in_range); if (w) { setTcur(id); __bm.decl.sel.add(w.id); syncAssign(); return true; } } return false; });
-      if (ok) { solo.fired++; await page.evaluate(() => redraw()); await holdCommit(); } else if (await page.evaluate(() => !!(__bm.req && __bm.req.kind === 'target'))) await holdCommit();
+      if (ok) { solo.fired++; await page.evaluate(() => redrawNow()); await holdCommit(); } else if (await page.evaluate(() => !!(__bm.req && __bm.req.kind === 'target'))) await holdCommit();
     }
     else await page.evaluate(() => { window.__tap = true; const r = __bm.req, k = r.kind;
       if (k === "deploy") send({ hex: r.hexes[0], facing: "N" });
@@ -487,13 +487,13 @@ const POLICY = (r) => {
   rec.open = await page.evaluate(() => { const r = document.getElementById('report').getBoundingClientRect(), H = window.innerHeight; return { strip: getComputedStyle(document.getElementById('tt-strip')).display !== 'none', report: document.getElementById('report').style.display, bottomHalf: r.top >= H * 0.3 && r.bottom > H * 0.6 && r.bottom <= H, tabs: [...document.querySelectorAll('#tt-tabs button')].map((b) => b.textContent), repOnTop: (() => { const b = document.getElementById('rep-btn'); if (!b) return document.getElementById('tt-repcopy').classList.contains('on'); const q = b.getBoundingClientRect(), t = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); return t === b || b.contains(t) || document.getElementById('tt-repcopy').classList.contains('on'); })(), steps: TT._st.steps.length, turns: TT._st.turnList.length }; });
   // a past movement step: the sliders, the log, the unit's place in the record
   rec.move = await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit);
-    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } }
+    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } }
     const s = st.steps[i]; return { i, unit: s.unit, hex: s.state[s.unit].hex, past: TT.past(), log: document.getElementById('tt-pane').innerText, readout: document.getElementById('tt-read').innerText, orders: s.orders }; });
   await page.waitForTimeout(500);
   rec.pastDraw = await page.evaluate(() => ({ path: !!document.querySelector('#map polyline'), ring: !!document.querySelector('#map polygon[stroke="#fff"]') }));
   // a past fire step: an arrow with its result
   rec.fire = await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "fire" && s.unit && s.target);
-    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } }
+    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } }
     return { i }; });
   await page.waitForTimeout(500);
   rec.fireDraw = await page.evaluate(() => ({ arrow: [...document.querySelectorAll('#map text')].some((t) => /^\d+\/\d+/.test(t.textContent)), log: document.getElementById('tt-pane').innerText }));
@@ -530,9 +530,10 @@ const POLICY = (r) => {
   await page.evaluate(() => document.querySelector('[data-act="rec"]').click());
   await page.waitForFunction(() => document.getElementById('tt-strip') && document.getElementById('tt-strip').classList.contains('on'), null, { timeout: 30000 });
   med.step = await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit && /Atlas|Blue/.test(s.unit + (S.units.find((u) => u.name === s.unit) || {}).mech));
-    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } }
+    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } }
     return { i, unit: st.steps[i].unit, turn: st.steps[i].turn }; });
   await page.evaluate(() => document.querySelector('#tt-tabs [data-tt-tab="log"]').click());
+  await page.waitForSelector('#tt-pane [data-tt-do="modify"]', { timeout: 5000 }).catch(() => {});
   med.button = await page.evaluate(() => !!document.querySelector('#tt-pane [data-tt-do="modify"]'));
   await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="modify"]').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
@@ -548,7 +549,7 @@ const POLICY = (r) => {
   await page.evaluate(() => document.querySelector('[data-act="rec"]').click());
   await page.waitForFunction(() => document.getElementById('tt-strip').classList.contains('on'), null, { timeout: 30000 });
   await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit && /Atlas|Blue/.test(s.unit + (S.units.find((u) => u.name === s.unit) || {}).mech));
-    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
+    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
   await page.evaluate(() => document.querySelector('#tt-tabs [data-tt-tab="log"]').click());
   await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="modify"]').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
@@ -575,7 +576,7 @@ const POLICY = (r) => {
   await page.evaluate(() => document.querySelector('[data-act="rec"]').click());
   await page.waitForFunction(() => document.getElementById('tt-strip') && document.getElementById('tt-strip').classList.contains('on'), null, { timeout: 30000 });
   await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit && (S.units.find((u) => u.name === s.unit) || {}).team === "Red");
-    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
+    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
   await page.evaluate(() => document.querySelector('#tt-tabs [data-tt-tab="teams"]').click());
   tm.selects = await page.evaluate(() => [...document.querySelectorAll('#tt-pane select[data-tt-team]')].map((s) => [s.dataset.ttTeam, s.value]));
   await page.evaluate(() => { const s = document.querySelector('#tt-pane select[data-tt-team="Red"]'); s.value = "gladiator"; s.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -602,7 +603,7 @@ const POLICY = (r) => {
   await page.waitForFunction(() => typeof TT !== 'undefined' && TT._st.steps.length > 0 && document.getElementById('tt-strip').classList.contains('on'), null, { timeout: 60000 }).catch(() => {});
   rp.a = await page.evaluate(() => ({ strip: document.getElementById('tt-strip').classList.contains('on'), steps: TT._st.steps.length, replay: TT._st.replay, units: __bm.units.map((u) => u.hex).filter(Boolean).length, rec: getComputedStyle(document.querySelector('.tbar .rec')).display }));
   await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit);
-    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
+    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
   rp.btn = await page.evaluate(() => [...document.querySelectorAll('#tt-pane [data-tt-do]')].map((b) => b.textContent));
   await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="from"]').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
@@ -621,7 +622,7 @@ const POLICY = (r) => {
   await page.waitForFunction(() => { const f = document.getElementById('replay-frame'); try { return !!(f && f.contentWindow && f.contentWindow.eval('typeof TT !== "undefined" && TT._st.steps.length')); } catch (e) { return false; } }, null, { timeout: 90000 }).catch(() => {});
   rp.b = await page.evaluate(() => { const f = document.getElementById('replay-frame'), w = f.contentWindow; return { tab: !document.getElementById('page-replay').hidden, src: f.getAttribute('src'), steps: w.eval('TT._st.steps.length'), hasOrders: !!(JSON.parse(localStorage.getItem("bm_replay")).orders), setup: !!JSON.parse(localStorage.getItem("bm_replay")).setup }; });
   await page.evaluate(() => { const w = document.getElementById('replay-frame').contentWindow; w.eval(`(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 3 && s.unit);
-    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } })()`); });
+    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } })()`); });
   await page.evaluate(() => document.getElementById('replay-frame').contentDocument.querySelector('#tt-pane [data-tt-do="from"]').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && SAVE.candidate, null, { timeout: 120000 }).catch(() => {});
@@ -649,7 +650,7 @@ const POLICY = (r) => {
   await page.waitForFunction(() => document.getElementById('tt-strip') && document.getElementById('tt-strip').classList.contains('on'), null, { timeout: 60000 }).catch(() => {});
   dk.rec = await page.evaluate(() => ({ strip: document.getElementById('tt-strip').classList.contains('on'), steps: TT._st.steps.length }));
   await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit && (S.units.find((u) => u.name === s.unit) || {}).team === "Blue");
-    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
+    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
   await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="modify"]').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && SAVE.candidate, null, { timeout: 120000 }).catch(() => {});

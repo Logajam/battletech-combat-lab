@@ -599,5 +599,5 @@ fn line_crosses_fire(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
         return false;
     }
     let (Some(a), Some(t)) = (b.units[attacker].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()), b.units[target].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok())) else { return false };
-    crate::los::hex_line(a, t).into_iter().flatten().skip(0).any(|h| h != a && crate::hex_geometry::hex_label(h.0, h.1).is_ok_and(|l| b.fires.contains(&l)))
+    crate::los::hex_line(a, t).into_iter().flatten().any(|h| h != a && crate::hex_geometry::hex_label(h.0, h.1).is_ok_and(|l| b.fires.contains(&l)))
 }

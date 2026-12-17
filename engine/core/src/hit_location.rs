@@ -114,10 +114,28 @@ pub fn once_pure(b: &Battle, u: UnitId, loc_roll: i64, facing: &str) -> String {
 /// the bots' expected damage keeps only the rest (backlog N8, rules review G9). The floating critical's re-roll is not
 /// counted (a 2 is 1 in 36).
 pub fn leg_share(m: &crate::mech_state::Mech, facing: &str) -> f64 {
+    // Speed (2026-12-17 profile: 332k calls and 0.7% of a 4 v 4 Hydra battle, each one scanning the table for "Leg" with a
+    // substring search): the answer depends only on (quad or not, which of the three tables), so each of the six is worked out
+    // once, by the same sum in the same order, and read back.
+    static SHARES: std::sync::OnceLock<[f64; 6]> = std::sync::OnceLock::new();
     let quad = m.mech_type == "quad" || m.mech_type == "quadvee";
-    table_for(facing)
-        .iter()
-        .filter(|(_, loc)| loc.contains("Leg") || (quad && loc.contains("Arm")))
-        .map(|(roll, _)| (6 - (roll - 7).abs()) as f64 / 36.0)
-        .sum()
+    let shares = SHARES.get_or_init(|| {
+        let mut out = [0.0; 6];
+        for (q, quad) in [false, true].into_iter().enumerate() {
+            for (t, facing) in ["left", "right", "front"].into_iter().enumerate() {
+                out[q * 3 + t] = table_for(facing)
+                    .iter()
+                    .filter(|(_, loc)| loc.contains("Leg") || (quad && loc.contains("Arm")))
+                    .map(|(roll, _)| (6 - (roll - 7).abs()) as f64 / 36.0)
+                    .sum();
+            }
+        }
+        out
+    });
+    let t = match facing {
+        "left" => 0,
+        "right" => 1,
+        _ => 2,
+    };
+    shares[usize::from(quad) * 3 + t]
 }
