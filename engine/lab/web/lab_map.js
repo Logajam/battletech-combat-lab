@@ -189,18 +189,17 @@ function zoneOf(t, ti) {
 function zoneGrid(ti, mini) {
   const t = lab.teams[ti], z = zoneOf(t, ti);
   const wrap = document.createElement("div");
-  wrap.className = mini ? "zone-mini" : "zone-team";
+  wrap.className = mini ? "zone-team zone-mini" : "zone-team";
   wrap.dataset.zteam = ti;
   const set = (fn) => { fn(zoneOf(lab.teams[ti], ti)); zonesChanged(); };
-  if (mini) {
-    // on a team panel: one line, "Start: NW N NE W C E SW S SE [walk on]", a checkbox each (Daniel, 2026-11-15)
-    wrap.innerHTML = `<span class="zl-head" title="Where this team starts: tick the boxes of the 3 x 3 cut of the board">Start:</span>${BOX_LABELS.map((n, k) => `<label class="zl" title="${k === 4 ? "Manual placement: the units start wherever the team likes on the map" : "Zone " + n}"><input type="checkbox" data-box="${k}">${k === 4 ? "Place" : n}</label>`).join("")}`;
-    wrap.querySelectorAll("[data-box]").forEach((b) => b.addEventListener("change", () => { const k = +b.dataset.box; set((z) => { if (k === 4) { z.place = b.checked; z.walk_on = !b.checked; } else z.boxes[k] = b.checked; }); }));
-    return wrap;
-  }
-  wrap.innerHTML = `<div class="zname" data-zname></div>
-    <div class="zone-grid">${BOX_LABELS.map((n, k) => `<button type="button" data-box="${k}" title="${k === 4 ? "Manual placement: the units start wherever the team likes on the map" : "Zone " + n}">${k === 4 ? "Place" : n}</button>`).join("")}</div>
-    <div class="zone-tools">${mini ? "" : `<button class="btn small" type="button" data-edge>Edge</button><button class="btn small" type="button" data-any>Anywhere</button><button class="btn small" type="button" data-none>Clear</button>`}</div>`;
+  // ONE grid for both places (the owner, 2026-12-17: "Replace with the 3x3 grid used on the map tab"): the Map page's grid and the small one on a
+  // team box are this same code and the same buttons; the small one only drops the team name and the Edge / Anywhere / Clear row, and writes the
+  // centre box as "P" (its full name is the tooltip) so the box can stay finger-sized.
+  const label = (n, k) => (k === 4 ? (mini ? "P" : "Place") : n);
+  const tip = (n, k) => (k === 4 ? "Manual placement: the units start wherever the team likes on the map" : "Zone " + n);
+  wrap.innerHTML = `${mini ? "" : `<div class="zname" data-zname></div>`}
+    <div class="zone-grid" role="group" aria-label="Where this team starts">${BOX_LABELS.map((n, k) => `<button type="button" data-box="${k}" title="${tip(n, k)}">${label(n, k)}</button>`).join("")}</div>
+    ${mini ? "" : `<div class="zone-tools"><button class="btn small" type="button" data-edge>Edge</button><button class="btn small" type="button" data-any>Anywhere</button><button class="btn small" type="button" data-none>Clear</button></div>`}`;
   wrap.querySelectorAll("[data-box]").forEach((b) => b.addEventListener("click", () => { if (lab.deploy.mode === "rulebook" && +b.dataset.box === 4) return; set((z) => { const k = +b.dataset.box; if (k === 4) { z.place = !z.place; z.walk_on = !z.place; } else z.boxes[k] = !z.boxes[k]; }); }));
   if (!mini) {
     wrap.querySelector("[data-edge]").addEventListener("click", () => set((z) => { z.boxes = [true, true, true, true, false, true, true, true, true]; }));
@@ -217,12 +216,12 @@ function paintZoneGrids() {
     if (!t) return;
     const z = zoneOf(t, ti);
     w.querySelectorAll("[data-box]").forEach((b) => {
-      const on = +b.dataset.box === 4 ? !!z.place : z.boxes[+b.dataset.box];
-      if (b.type === "checkbox") { b.checked = on; b.disabled = off && +b.dataset.box === 4; return; }   // the Core Rulebook mode: the sides stay, Place is off (everyone walks on)       // the one-line version on a team panel
+      const k = +b.dataset.box, on = k === 4 ? !!z.place : z.boxes[k];
       b.classList.toggle("on", on); b.style.background = on ? t.colour : "";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (k === 4) b.disabled = off;   // the Core Rulebook mode: the sides stay, Place is off (everyone walks on)
     });
     const zn = w.querySelector("[data-zname]"); if (zn) { zn.textContent = `Team ${ti + 1}: ${t.name}`; zn.style.borderLeftColor = t.colour; }
-    w.querySelectorAll("[data-box='4']").forEach((b) => { if (b.type !== "checkbox") b.disabled = off; });
   });
 }
 function zonesProblem() {
@@ -268,7 +267,7 @@ function drawStitch() {
   g.querySelectorAll(".cell").forEach((c) => c.addEventListener("click", () => { m.cell = +c.dataset.i; drawBoards(); }));
   const { text, ok } = mapCheck();
   $("board-chosen").innerHTML = text;
-  $("where").textContent = ok ? `Board: ${ok}` : "Board: not ready (see Map)";
+  $("where").textContent = ok ? `Board: ${ok}` : "Board: not ready (see Map)"; $("where").title = $("where").textContent;
   drawPreview();
 }
 

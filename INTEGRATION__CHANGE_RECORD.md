@@ -1,3 +1,13 @@
+### 2026-12-17 (CR-SETUP-FRONT) - Front page: team box, phone landscape and one-line status bar - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-17: team box edits (X instead of Remove team, summary centred, the 3x3 start grid instead of the checkboxes, the Colour label in line with Name and Bot), a landscape phone layout, and the status bar cut down to one line. Nothing here changes a rule or a battle.
+
+- **Team box:** a standard X at the right of the title bar (still `trm-N`, still off with two teams or online); the unit count, tonnage and BV sit in the centre of the title; the Ready flag stays beside the name. Every head field is now a label over its box, so Colour, Name and Bot labels share one line. Upright phone: Name and Bot first, Colour and Configure on the second row.
+- **Cause of the checkbox look and the odd labels:** the team box had its own second copy of the start-zone control (checkboxes, `zone-mini`, three CSS blocks) beside the Map page's grid, and the head mixed inline labels with inputs of different heights. Now one `zoneGrid` builds both (the small one drops the name and the Edge / Anywhere / Clear row and writes the centre box as "P"); `paintZoneGrids` lost its checkbox branch.
+- **Phone landscape** (height <= 520, width >= 600): the team list is a narrow rail down the left; in the team box the settings stack on the left (Colour, Name, Bot, Configure, start grid) and the unit list fills the right.
+- **Status bar:** the idle "Ready" word and "Press Estimate" are gone. One line on every screen: board in use, "N units loaded", then a message / the estimate / an error only while there is one (messages fade after 8 s), then Cancel run and Report a problem. The board name shortens first. The Ready flag for a network game is already in the team chips and title bars.
+- Tests: `check_web_ui.py` waits on `#loaded` instead of the "Ready" text. `INTEGRATION__WIRING.md` regenerated.
+
 ### 2026-12-17 (CR-AUDIT-FIXES) - Standards audit items 1 to 4: room limits, security contact, dependency alerts, branch protection - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-17: "Fix 1 to 4" of the standards audit.

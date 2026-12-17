@@ -228,16 +228,17 @@ function teamPanel(t, ti) {
   const tons = t.units.reduce((s, u) => s + (u.tons || 0), 0);
   const bv = t.units.reduce((s, u, ui) => s + Math.floor((unitBv(u) || 0) * (1 + c3Increase(t, ui)) + 0.5), 0);
   el.innerHTML = `
-    <div class="wtitle" id="wt-${ti}" style="border-left-color:${t.colour}" ><span class="name">Team ${ti + 1}</span><span id="rf-${ti}">${readyFlag(ti)}</span><span class="note" style="color:inherit;font-weight:normal">${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; ${tons} t &middot; BV ${bv}</span></div>
+    <div class="wtitle" id="wt-${ti}" style="border-left-color:${t.colour}"><span class="tl"><span class="name">Team ${ti + 1}</span><span id="rf-${ti}">${readyFlag(ti)}</span></span><span class="tsum">${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; ${tons} t &middot; BV ${bv}</span><button type="button" class="closebox tx" id="trm-${ti}" aria-label="Remove team ${ti + 1}" title="Take this team out of the game"${lab.teams.length <= 2 || lab.locked ? " disabled" : ""}>&times;</button></div>
     <div class="wbody">
     <div class="team-head">
-      <label for="tcol-${ti}">Colour <input type="color" id="tcol-${ti}" value="${t.colour}"></label>
-      <label for="tname-${ti}">Name <input type="text" id="tname-${ti}" value="${esc(t.name)}" maxlength="24"></label>
-      <label for="tbot-${ti}">Bot <select id="tbot-${ti}">${bots}</select></label>
-      <button class="btn small" id="tcfg-${ti}" title="This team's bot settings (name, colour, bot and every setting the bot has)">Configure team${t.settings && Object.keys(t.settings).length ? " *" : ""}</button>
-      <button class="btn small" id="trm-${ti}" title="Take this team out of the game"${lab.teams.length <= 2 || lab.locked ? " disabled" : ""}>Remove team</button>
+      <div class="th-fields">
+        <label class="fld f-col" for="tcol-${ti}"><span>Colour</span><input type="color" id="tcol-${ti}" value="${t.colour}"></label>
+        <label class="fld f-name" for="tname-${ti}"><span>Name</span><input type="text" id="tname-${ti}" value="${esc(t.name)}" maxlength="24"></label>
+        <label class="fld f-bot" for="tbot-${ti}"><span>Bot</span><select id="tbot-${ti}">${bots}</select></label>
+        <button class="btn small f-cfg" id="tcfg-${ti}" title="This team's bot settings (name, colour, bot and every setting the bot has)">Configure team${t.settings && Object.keys(t.settings).length ? " *" : ""}</button>
+      </div>
+      <div class="team-zone" id="zmini-${ti}"></div>
     </div>
-    <div class="team-zone" id="zmini-${ti}"></div>
     <div class="list sunken" id="list-${ti}" data-dense="${t.units.length >= 9 ? 2 : t.units.length >= 5 ? 1 : 0}"><table>
       <thead><tr><th data-ck="ico"></th><th data-ck="name">Unit</th><th data-ck="model">Model</th><th data-ck="tons" class="num tons">Tons</th><th data-ck="bv" class="num">BV</th><th data-ck="g" class="skill" title="Gunnery skill">G</th><th data-ck="p" class="skill" title="Piloting skill">P</th><th data-ck="x"></th></tr></thead>
       <tbody>${t.units.length ? t.units.map((u, ui) => `<tr data-ui="${ui}" title="Press and hold for this unit's details and editing">
@@ -404,7 +405,7 @@ function setTeamCount(n) {
 async function estimate() {
   $("estimate").textContent = "Playing a few test battles...";
   const r = await api("estimate", { setup: setup() });
-  $("estimate").textContent = r.error ? r.error : `About ${fmtSecs(r.seconds)}\n(${r.per_battle.toFixed(2)} s a battle, ${r.threads} at a time)`;
+  $("estimate").textContent = r.error ? r.error : `About ${fmtSecs(r.seconds)} (${r.per_battle.toFixed(2)} s a battle, ${r.threads} at a time)`;
 }
 
 // ---------------------------------------------------------------- the UNIT BROWSER window
