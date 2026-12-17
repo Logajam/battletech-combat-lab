@@ -128,4 +128,21 @@ for (const [method, path] of [["POST", "/room"], ["GET", "/room/NOPE0"], ["OPTIO
   assert.match(r.headers.get("content-security-policy"), /frame-ancestors 'none'/, method + " " + path + ": CSP");
   assert.equal(r.headers.get("referrer-policy"), "no-referrer", method + " " + path + ": referrer policy");
 }
+// ROOM CREATION LIMITS (audit 2026-12-17): an address may start 12 rooms an hour, the 13th is refused with a wait; other addresses and wrong-code
+// guessing are not affected; the lock ends by itself; the whole relay has its own cap
+{
+  const V = "10.20.0.1", other = "10.20.0.2", start = t;
+  for (let i = 0; i < 12; i++) assert.equal((await call("POST", "/room", { offer: "M" + i }, V))[0], 200, "room " + (i + 1) + " is allowed");
+  const [s13, j13] = await call("POST", "/room", { offer: "M13" }, V);
+  assert.equal(s13, 429, "the 13th room in an hour is refused"); assert.ok(j13.retry > 0 && /rooms/.test(j13.error), "it says to wait: " + JSON.stringify(j13));
+  assert.equal((await call("POST", "/room", { offer: "O" }, other))[0], 200, "another address is not affected");
+  assert.equal((await call("GET", "/room/NOPE1", null, V))[0], 404, "the locked address can still look for a code (the guess limit is separate)");
+  t = start + 16 * 60 * 1000;
+  assert.equal((await call("POST", "/room", { offer: "again" }, V))[0], 200, "the lock ends by itself");
+}
+{
+  const gl = memoryGuard(() => t), rl = (ip) => ip;   // the whole-relay cap, on its own guard
+  let last = 0; for (let i = 0; i < 3001; i++) last = (await gl("*all*").makeAll()).locked ? 1 : 0;
+  assert.equal(last, 1, "the 3001st room of the hour locks the whole relay");
+}
 console.log("RELAY RECONNECT OK");
