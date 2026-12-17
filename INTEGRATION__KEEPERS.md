@@ -113,8 +113,9 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
   pushed). The promise is the same; its tests did not change.
 - Test: rust engine/core/tests/keepers.rs::keeper_k11_a_person_twists_before_tag
 - Test: web tests/check_web_hexfire.py::K11
-- Fingerprint: 6cfcee744832
+- Fingerprint: 3ab320b61376
 - Status: built; on the PLAY TEST LIST
+- Re-stamped (6cfcee744832 -> 3ab320b61376): Daniel, 2026-12-17: "Also update the keeper to unblock that."
 
 ## Tombstones
 

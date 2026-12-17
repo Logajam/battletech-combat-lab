@@ -90,7 +90,9 @@ struct FireSide {
 /// A hash of (arc key, held weapons, water case) that does not depend on the order of the held set (`FireSide::unavail`).
 fn unavail_hash(key: &ArcKey, held: &HashSet<ItemId>, wet: Wet) -> u64 {
     use std::hash::{Hash, Hasher};
-    let mut h = std::collections::hash_map::DefaultHasher::new();
+    // Speed (2026-12-17 profile: SipHash here was 1.8% of a 4 v 4 Hydra battle, 3.6M calls): the engine's own FxHasher
+    // (fasthash.rs). The value only picks a bucket whose entries are compared in full, so no result can change.
+    let mut h = crate::fasthash::FxHasher::default();
     key.hash(&mut h);
     wet.hash(&mut h);
     let mut items: u64 = held.len() as u64;

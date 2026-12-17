@@ -45,7 +45,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       // the farthest lit hex that is not a back-up-only hex (tapping one of those switches Back up on and the unit keeps its facing)
       for (let t = 1; t <= Math.min(nreach, 12); t++) { await page.locator('[data-reach]').nth(nreach - t).dispatchEvent('click'); await page.waitForTimeout(400); const bo = await page.evaluate(() => ({ on: S.backOn, way: S.way.length, dest: !!S.dest })); if (!bo.on) break;
         // Daniel, 2026-12-07: a hex lit because the unit can back into it, tapped with Back up off, is gone to by backing up (it did nothing)
-        ok(bo.way === 1 && bo.dest, 'tapping a hex only reachable by backing up switches Back up on and plans the move ' + JSON.stringify(bo)); await page.evaluate(() => { clearPlan(); redraw(); }); }
+        ok(bo.way === 1 && bo.dest, 'tapping a hex only reachable by backing up switches Back up on and plans the move ' + JSON.stringify(bo)); await page.evaluate(() => { clearPlan(); redrawNow(); }); }
       // face into the board: the launcher's arc must have hexes in it (a unit deployed on the edge looks off the map)
       if (await page.locator('[data-arrow="S"]').count()) { await page.locator('[data-arrow="S"]').first().dispatchEvent('click'); await page.waitForTimeout(300); }
       await page.waitForSelector('[data-act="commit"]:not([disabled])'); await hold(); await page.waitForTimeout(500); continue;
@@ -144,12 +144,12 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   const tw = await page.evaluate(() => {
     const keep = [S.req, S.tag], u = S.units.find((x) => x.hex) || S.units[0], e = S.units.find((x) => x.hex && x.id !== u.id) || u;
     const r = { kind: "tag", unit: u.id, name: u.name, candidates: [], hexes: [], stances: [{ twist: 1, flip: false, candidates: [{ id: e.id, name: e.name, tn_mech: 7, tn_hex: null, distance: 3 }], hexes: [] }, { twist: 0, flip: true, candidates: [], hexes: [{ hex: "0505", tn: 6, weapon: "TAG" }] }] };
-    S.req = r; HANDLERS.tag(r); redraw();
+    S.req = r; HANDLERS.tag(r); redrawNow();
     const arrows = document.querySelectorAll('[data-arrow]').length, flipA = document.querySelectorAll('[data-arrow="flip"]').length;
     tagStance(0); const t1 = { n: S.req.candidates.length, sel: S.tag.sel === e.id, ans: JSON.stringify(tagStanceAnswer()) };
     tagStance(1); const f1 = { n: S.req.candidates.length, hexes: S.req.hexes.length, ans: JSON.stringify(tagStanceAnswer()) };
     tagStance(null); const back = { n: S.req.candidates.length, ans: JSON.stringify(tagStanceAnswer()) };
-    [S.req, S.tag] = keep; u.flip = true; redraw(); const flag = !!document.querySelector('[data-flag="FLIP"]'); delete u.flip; redraw();
+    [S.req, S.tag] = keep; u.flip = true; redrawNow(); const flag = !!document.querySelector('[data-flag="FLIP"]'); delete u.flip; redrawNow();
     return { arrows, flipA, t1, f1, back, flag };
   });
   ok(tw.arrows >= 2 && tw.flipA === 1, 'the TAG step draws the twist arrows and one arm-flip arrow when the engine offers them ' + JSON.stringify(tw));

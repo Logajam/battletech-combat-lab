@@ -1,7 +1,17 @@
 "use strict";
 // BATTLEROM play page, part 4 of 6: the questions: movement, fire, end phase. The parts: see the top of play.js.
 // ---------------------------------------------------------------- drawing for the question
+// REDRAWS ARE JOINED (code review 2026-12-17; measured by tools/measure_redraws.py: in a played game 192 calls of redraw() came in 148 turns of the script,
+// so 44 draws, about a quarter of the draw time, were made for nothing). The calls made in one turn of the script are ONE draw, made when that turn ends
+// (a microtask: before the browser paints, so nothing shows late). Code that must read the page at once after a change calls `redrawNow()`, the draw itself.
+let redrawQueued = false;
 function redraw() {
+  if (redrawQueued) return;
+  redrawQueued = true;
+  queueMicrotask(() => { redrawQueued = false; redrawNow(); });
+}
+function redrawNow() {
+  redrawQueued = false;   // a draw made at once covers the calls waiting
   if (!gDyn) return;
   // REC layer: at a past step the board is drawn from the replay's state for this one draw (tt_layer.js); with REC closed this does nothing
   const back = typeof TT !== "undefined" ? TT.enter() : null;
