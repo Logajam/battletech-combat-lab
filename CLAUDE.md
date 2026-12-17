@@ -49,6 +49,7 @@ GitHub logistics.
 
 ## Working rules (details in PROJECT_MAP Section 7)
 
+- **Checks run on the PUBLIC repo** (the owner, 2026-12-17: stop running or waiting on GitHub Actions in the private repo; sync to `Logajam/battletech-combat-lab` and run the checks there). Copy the tree (minus `rules/`, `reference_art/`) to a branch of the public clone, open a PR there, let its checks pass, merge it, then merge the private PR. Local `run_checks.py --full` still runs before.
 - **Never name the owner** (the owner, 2026-12-17: names and email addresses are to be scrubbed "just to avoid being casually scraped"; the hard scrub of existing text follows before the move to the BattleROM repo). In NEW docs, code comments, commit messages and PR text write "the owner", never a personal name or an email address. Quote his decisions with a date and his words, attributed to "the owner". Existing text keeps its names until that scrub.
 - **The rulebook beats house rules** (Daniel, 2026-10-21: "Follow the rules,
   not my calls"): where the Core Rulebook answers it and an earlier call of
