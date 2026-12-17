@@ -170,7 +170,7 @@ fn pack_files(pack: &Path, ext: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for i in 0..z.len() {
         let Ok(mut e) = z.by_index(i) else { continue };
-        let name = e.name().to_string();
+        let Ok(name) = e.name().map(|n| n.to_string()) else { continue };   // zip 9: a name that is not valid text is an error, the entry is skipped
         if !name.ends_with(ext) {
             continue;
         }
