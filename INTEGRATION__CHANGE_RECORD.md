@@ -1,3 +1,9 @@
+### 2026-12-17 (CR-RELAY-HEADERS) - The relay's answers carry browser-safety headers - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-17: yes to adding the two relay security headers and redeploying the relay (framing protection through Cloudflare left for later).
+Every relay answer (data, refusals, the preflight) now carries `x-content-type-options: nosniff`, `content-security-policy: default-src 'none'; frame-ancestors 'none'` and `referrer-policy: no-referrer` (handler.js `CORS`). The relay only answers JSON, so no page needs any of what these forbid. tests/check_relay_reconnect.mjs asserts all three on a POST, a 404 and an OPTIONS. Deployed with `npx wrangler deploy` (the site was published first, per online_relay/README.md).
+Standing order from the owner, same day: GitHub Actions checks are no longer run or waited on in the private repository (its minutes are spent); changes are synced to the public repository and checked there.
+
 ### 2026-12-17 (CR-HARDEN2) - Hardening against hijack: content security policy, relay link guard, invitation prompt - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-17: "Add hardening to prevent being hijacked." Nothing here changes a rule or a battle.
