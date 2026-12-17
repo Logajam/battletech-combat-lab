@@ -1,3 +1,11 @@
+### 2026-12-17 (CR-LAST-ZONE) - A team's last start box stays on - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-17, after finding that no start zone was ticked on his phone: "Last box stays on."
+
+- **Rule:** a team always has somewhere to start. A tap on a team's only lit box does nothing, on the team box's grid and on the Map page's (one shared `toggleZoneBox`). Place alone counts as a start (outside the Core Rulebook mode, where Place is ignored and a side is needed). The Map page's Clear button is gone, because it was the one control whose whole job was to leave a team with none.
+- **Every other way to none, same fix at the source:** `zoneOf`, which every reader of a team's zone goes through (the setup sent to the engine, the overlays, the grids, `zonesProblem`), puts the team's default side back (W, E, N, S for teams 1 to 4; later teams along the whole edge) when it finds none: a saved page or setup from before this rule, a malformed saved zone, switching to the Core Rulebook mode with only Place ticked.
+- **Check (`check_web_ui.py`, phone section):** a tap on the only lit box does nothing; with two lit one can go and then the last stays; Place alone is a valid start and then stays; a team found with none (both ways above) is healed and nothing is refused; the Map grid has no Clear. The hold checks now use "the map is not ready" as their refusal.
+
 ### 2026-12-17 (CR-HOLD-TOUCH) - The hold-to-start button was dropped by real phones (pointercancel) - REVIEW PENDING (higher-level model)
 
 The owner's diagnostic log from his Android phone (Chrome 158, Android 10), relayed 2026-12-17: some holds on Run / Watch got `pointercancel` about 26 ms in, then the window resized (the address bar moving) and blurred.
