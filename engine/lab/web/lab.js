@@ -37,8 +37,12 @@ async function api(name, body) {
   return r.json();
 }
 
+let statusTimer = 0;
 function setStatus(text, right) {
-  $("status").textContent = text;
+  $("status").textContent = text; $("status").title = text;
+  // the status bar is one line (the owner, 2026-12-17): a message about a finished action fades after a few seconds so it does not crowd the board and the loaded count; a run's own progress text stays while it runs
+  clearTimeout(statusTimer);
+  if (text && !/^Running|^Cancelling/.test(text)) statusTimer = setTimeout(() => { $("status").textContent = ""; $("status").title = ""; }, 8000);
   if (right !== undefined) $("status-right").textContent = right;
 }
 
@@ -132,7 +136,7 @@ function setup() {
 
 function save() {
   try { localStorage.setItem(STORE, JSON.stringify({ teams: lab.teams, map: lab.map, battles: $("battles").value, seed: $("seed").value, threads: $("threads").value, fullPower: $("full-power").checked, maxTurns: $("max-turns").value, options: lab.options, deploy: lab.deploy, spectate: !!lab.spectate })); } catch (e) { /* storage off: nothing kept */ }
-  $("estimate").textContent = "Press Estimate";
+  $("estimate").textContent = "";           // an edit makes the last estimate stale
   drawCommit();
 }
 

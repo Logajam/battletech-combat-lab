@@ -250,10 +250,6 @@ table.leaves tbody tr:hover { background: var(--select); color: var(--title-text
 .pair input[type=number] { width: 70px; }
 @media (max-width: 760px) { #adv { margin-left: 0; } }
 .team-zone { min-height: 1px; }
-/* the starting zone as one line of text and checkboxes (team panel) */
-.zone-mini { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; font-size: 12px; }
-.zone-mini .zl { display: inline-flex; flex-direction: row; gap: 2px; align-items: center; white-space: nowrap; }
-.zone-mini .zl-head { font-weight: bold; }
 
 /* CL15: the Options tab - sub-tabs, folders, one row per option */
 .subtabs { display: flex; gap: 2px; margin-bottom: 8px; flex: none; }
@@ -295,9 +291,6 @@ details.folder[hidden] { display: none; }
 .zone-grid button.on { color: #fff; font-weight: bold; border-color: var(--dark) var(--light) var(--light) var(--dark); }
 .zone-grid.off button { opacity: .45; cursor: default; }
 .zone-tools { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; }
-.zone-mini { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.zone-mini .zone-grid { grid-template-columns: repeat(3, 20px); grid-template-rows: repeat(3, 16px); }
-.zone-mini .zone-grid button { font-size: 8px; border-width: 1px; }
 /* the map list: a table, so the up / down / remove buttons line up in their own columns (Daniel, 2026-11-17) */
 .playlist { margin: 0 0 8px; max-height: 180px; overflow: auto; }
 #playlist td.n { color: var(--shadow); width: 2em; text-align: right; }
@@ -331,8 +324,6 @@ details.folder[hidden] { display: none; }
 .rz:hover { background: var(--select); opacity: .5; }
 #ub-list th.sorted[data-dir="1"]::after { content: " \25B2"; font-size: 9px; }
 #ub-list th.sorted[data-dir="-1"]::after { content: " \25BC"; font-size: 9px; }
-.zone-mini { flex-wrap: nowrap; min-width: 0; overflow: hidden; gap: 0 .6em; }
-.zone-mini .zl input { width: 1em; height: 1em; margin: 0 .1em 0 0; }
 
 /* the unit sheet / editor */
 .dialog.sheet { left: 40px; top: 60px; margin-left: 0; width: min(1180px, calc(100vw - 80px)); height: calc(100vh - 100px); }
@@ -725,3 +716,78 @@ svg.c3e-ln { position: absolute; left: 0; top: 0; pointer-events: none; z-index:
 .team .list .step .arr button { flex: 1 1 0; min-height: 0; width: var(--step-arr); padding: 0; margin: 0; font-size: 8px; line-height: 1; border: 1px solid var(--bd); background: var(--face); color: var(--dark); cursor: pointer; touch-action: manipulation; }
 .team .list .step .arr button + button { border-top: 0; }
 .team .list .step .arr button:disabled { color: var(--shadow); cursor: default; }
+
+/* ---- the team box (the owner, 2026-12-17) ----------------------------------------------------------------------------------------------
+   Title bar: the team's name (and its Ready flag) at the left, the unit count, tonnage and BV in the CENTRE, a standard X at the right
+   (Remove team). Head: every field is a label over its box, so the labels share one line by construction; the start-zone grid, the same
+   3 x 3 grid as the Map page's, sits at the right. An upright phone puts Name and Bot on the first row, Colour and Configure on the second. */
+.win.team .wtitle { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; padding: 1px 2px 1px 6px; min-height: 30px; }
+.win.team .wtitle .tl { display: flex; align-items: center; min-width: 0; }
+.win.team .wtitle .tl .name { flex: none; }
+.win.team .wtitle .tsum { font-weight: normal; text-align: center; white-space: nowrap; }
+.win.team .wtitle .tx { justify-self: end; width: 30px; height: 26px; font-size: 20px; line-height: 20px; }
+.win.team .wtitle .tx:disabled { color: var(--dis); opacity: .5; cursor: default; }
+.win.team .team-head { display: flex; flex-wrap: nowrap; gap: 8px; align-items: flex-start; justify-content: space-between; }
+.win.team .th-fields { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto; gap: 4px 8px; align-items: start; flex: 1 1 auto; min-width: 0; }
+.win.team .fld { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: 12px; }
+.win.team .fld > span { line-height: 1.2; }
+.win.team .fld input[type=text], .win.team .fld select { width: 100%; height: 26px; }
+.win.team .fld input[type=color] { width: 44px; height: 26px; }
+.win.team .f-cfg { height: 26px; white-space: nowrap; align-self: end; }
+.win.team .fld input[type=color] { display: block; box-sizing: border-box; margin: 0; }
+.win.team .team-zone { flex: none; }
+.win.team .zone-mini .zone-grid { grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 22px); gap: 2px; }
+.win.team .zone-mini .zone-grid button { font-size: 10px; border-width: 1px; border-style: solid; min-height: 0; }
+@media (max-width: 900px) {
+  /* an upright phone: Name and Bot on the first row, Colour and Configure under them, the grid at the right */
+  .win.team .th-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .win.team .f-name { order: 1; } .win.team .f-bot { order: 2; } .win.team .f-col { order: 3; } .win.team .f-cfg { order: 4; justify-self: start; }
+}
+
+/* ---- the status bar: one line on every screen (the owner, 2026-12-17) ----------------------------------------------------------------
+   Left to right: the board in use, the units loaded, then a message / the estimate / an error (each only while it has text), then Cancel run
+   and Report a problem. The board name is the one that gives way when the line is short; the line itself never wraps. */
+.infobar .info-line { flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 4px 12px; min-width: 0; }
+.infobar .info-line > span, .infobar .info-line .status-right > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.infobar .info-line > :empty { display: none; }
+.infobar .info-line .readout { font: inherit; white-space: nowrap; }
+.infobar .info-line .err { white-space: nowrap; }
+.infobar #where { flex: 0 1 auto; }
+.infobar #loaded { flex: none; }
+.infobar #status, .infobar #estimate, .infobar #run-error { flex: 0 10 auto; }
+.infobar .status-right { margin-left: auto; flex: none; gap: 8px; }
+
+/* ---- a phone turned sideways (the owner, 2026-12-17) ---------------------------------------------------------------------------------
+   Little height, plenty of width. The team list becomes a narrow rail down the left of the page; in the team box the settings stack in a
+   column on the left (Colour, Name, Bot, Configure, the start grid, each label beside its box so the labels share one column) and the unit
+   list takes the whole right side, so it has the full height. */
+@media (max-height: 520px) and (min-width: 600px) {
+  #page-units { display: grid; grid-template-columns: 104px minmax(0, 1fr); grid-auto-rows: min-content; column-gap: 8px; align-content: start; }
+  #page-units > * { grid-column: 2; }
+  #page-units > .strip { grid-column: 1; grid-row: 1 / span 6; flex-direction: column; position: sticky; top: 0; align-self: start; max-height: 100%; }
+  #page-units .strip .arrow { display: none; }
+  #page-units .chips { flex-direction: column; overflow-x: hidden; overflow-y: auto; padding: 0; }
+  #page-units .chip { min-width: 0; width: 100%; min-height: 0; padding: 3px 6px; }
+  #page-units .chip b { max-width: 100%; }
+  #page-units .chip small { white-space: normal; font-size: 10px; }
+  .win.team .wbody { display: grid; grid-template-columns: 168px minmax(0, 1fr); grid-template-areas: "head list" "head add"; gap: 4px 8px; align-items: start; }
+  .win.team .team-head { grid-area: head; flex-direction: column; align-items: stretch; gap: 6px; }
+  .win.team .list { grid-area: list; }
+  .win.team .team-buttons { grid-area: add; }
+  .win.team .th-fields { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+  .win.team .fld { flex-direction: row; align-items: center; gap: 6px; }
+  .win.team .fld > span { width: 44px; flex: none; }
+  .win.team .fld input[type=text], .win.team .fld select { flex: 1; min-width: 0; width: auto; }
+  .win.team .f-col, .win.team .f-name, .win.team .f-bot, .win.team .f-cfg { order: 0; }
+  .win.team .f-col { order: 1; } .win.team .f-name { order: 2; } .win.team .f-bot { order: 3; } .win.team .f-cfg { order: 4; align-self: stretch; }
+  .win.team .team-zone { align-self: flex-start; }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+  .win.team .wtitle { min-height: 24px; }
+  .win.team .wtitle .tx { height: 20px; width: 26px; font-size: 18px; line-height: 16px; }
+  .win.team .wbody { padding: 4px 6px; }
+  .win.team .th-fields { gap: 3px; }
+  .win.team .fld input[type=text], .win.team .fld select, .win.team .f-cfg, .win.team .fld input[type=color] { height: 22px; min-height: 0; padding-top: 0; padding-bottom: 0; }
+  .win.team .team-head { gap: 4px; }
+  .win.team .zone-mini .zone-grid { grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 20px); }
+}

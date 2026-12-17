@@ -48,7 +48,7 @@ const { chromium } = require('playwright');
       await ctx.addInitScript((c) => Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => c }), cores);
       const p = await ctx.newPage();
       await p.goto(url); await p.waitForFunction(() => window.crossOriginIsolated, null, { timeout: 20000 }).catch(() => {}); await p.waitForLoadState('load');
-      await p.waitForFunction(() => window.LAB_WASM && document.getElementById("status").textContent.length > 0, null, { timeout: 120000 });
+      await p.waitForFunction(() => window.LAB_WASM && document.getElementById("loaded").textContent.length > 0, null, { timeout: 120000 });
       const r = await p.evaluate(async () => {
         const units = (await LAB_WASM.api("list_units", {})).units;
         const id = (n) => units.find((u) => u.id === n) ? n : units[0].id;
@@ -371,7 +371,7 @@ const { chromium } = require('playwright');
     // a phone: the Map tab's spare slot is "Preview map" and it opens the chosen map as a sheet
     const mctx = await b.newContext({ bypassCSP: true, viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
     const mp = await mctx.newPage();
-    await mp.goto(url); await mp.waitForFunction(() => window.LAB_WASM && document.getElementById("status").textContent === "Ready", null, { timeout: 120000 });
+    await mp.goto(url); await mp.waitForFunction(() => window.LAB_WASM && document.getElementById("loaded").textContent.length > 0, null, { timeout: 120000 });
     await mp.click("#tab-map");
     await mp.waitForFunction(() => { const l = document.querySelector("#ready-btn .l"); return l && l.textContent === "Preview map"; }, null, { timeout: 15000 }).catch(() => {});   // a slow machine (CI) relabels later than 400 ms
     await mp.waitForTimeout(200);
