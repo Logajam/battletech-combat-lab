@@ -65,8 +65,15 @@ async function runBatch() {
   drawFilterForm(null);
   show("results");
   clearInterval(lab.poll);
-  let ticks = 0;
+  let ticks = 0, inTick = false, failedTicks = 0;
   lab.poll = setInterval(async () => {
+    // ONE TICK AT A TIME, and a failing one counted (code review 2026-12-17): a tick that took longer than 400 ms was joined by the next, and a call that
+    // threw left the timer running for ever
+    if (inTick) return;
+    inTick = true;
+    try { await pollTick(); failedTicks = 0; } catch (e) { if (++failedTicks >= 10) { clearInterval(lab.poll); setStatus("The run's progress could not be read: " + (e && e.message || e)); } } finally { inTick = false; }
+  }, 400);
+  async function pollTick() {
     const p = await api("progress", { run: lab.run });
     $("bar").style.width = pct(p.done / p.battles);
     // ETA countdown (Daniel, 2026-11-20): the time so far per finished battle, times the battles still to play
@@ -77,7 +84,7 @@ async function runBatch() {
     setStatus(p.finished ? "Batch finished" : "Running...", `${p.done} / ${p.battles}`);
     if (p.finished || ticks++ % 5 === 0) await drawResults();
     if (p.finished) clearInterval(lab.poll);
-  }, 400);
+  }
 }
 
 async function drawResults() {

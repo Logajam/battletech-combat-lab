@@ -47,7 +47,7 @@ function sndUnlock() {
       for (const [k, url] of Object.entries(SND_FILES)) if (url) fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
         .then((b) => SND.ctx.decodeAudioData(b)).then((buf) => { SND.bufs[k] = buf; }).catch(() => { /* the placeholder stays */ });
     }
-    if (SND.ctx.state === "suspended") SND.ctx.resume();
+    if (SND.ctx.state !== "running") { const p = SND.ctx.resume(); if (p && p.catch) p.catch(() => { /* the next touch tries again */ }); }   // "suspended", and iOS's "interrupted" (a call, the lock screen)
   } catch (e) { SND.allowed = false; }
 }
 document.addEventListener("pointerdown", sndUnlock, true);
@@ -61,7 +61,11 @@ function sndPlay(name, x = {}) {
   SND.seq++;
   try {
     if (!SND.allowed || !SND.on || !SND.ctx || SND.ctx.state !== "running" || document.hidden) return;
-    const now = performance.now(); if (now - (SND.last[name] || -1e9) < (SND_GAP[name] || 40) || SND.voices >= SND_VOICES) return;
+    const now = performance.now();
+    // a voice whose end never came (the context was stopped under it) must not take the place for good: with none played for 3 s, the count starts again
+    if (SND.voices >= SND_VOICES && now - (SND.any || 0) > 3000) SND.voices = 0;
+    if (now - (SND.last[name] || -1e9) < (SND_GAP[name] || 40) || SND.voices >= SND_VOICES) return;
+    SND.any = now;
     SND.last[name] = now;
     const t = SND.ctx.currentTime + 0.005, out = SND.ctx.createGain(); out.connect(SND.master);
     let end;

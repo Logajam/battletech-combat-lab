@@ -47,11 +47,29 @@ function saveFile(whenOver) {
   return { battlerom_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0, out: ONL.peer.outbox } } : {}), marks: SAVE.marks, ...(SAVE.crash ? { crash: SAVE.crash } : {}), parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
            orders: { order_format: 1, engine: "browser", seed: String(SAVE.seed), human: SAVE.human, events: SAVE.events } };
 }
+// THE SAVE'S TEXT, WITHOUT WRITING THE WHOLE GAME AGAIN (code review 2026-12-17): every answer wrote the saved game, and an online game writes at once, so
+// the work of a game was quadratic: each of n answers stringified all n events (and the whole of the other player's moves, `online.out`, beside them).
+// An event, the setup and the earlier timelines never change after they are made (an event is a copy, `api1`), so each is turned into text ONCE and the
+// pieces are joined. The result is the same text JSON.stringify would give.
+const SAVE_TEXT = new WeakMap();
+const textOf = (o) => { if (o === null || typeof o !== "object") return JSON.stringify(o); let t = SAVE_TEXT.get(o); if (t === undefined) { t = JSON.stringify(o); SAVE_TEXT.set(o, t); } return t; };
+const listText = (a) => "[" + a.map(textOf).join(",") + "]";
+function saveText(f) {
+  const hold = { setup: "\u0001S", events: "\u0001E", out: "\u0001O", parent: "\u0001P", child: "\u0001C" }, join = {};
+  const head = { ...f, setup: hold.setup, orders: { ...f.orders, events: hold.events } };
+  join[hold.setup] = textOf(f.setup); join[hold.events] = listText(f.orders.events);
+  if (f.online) { head.online = { ...f.online, out: hold.out }; join[hold.out] = listText(f.online.out || []); }
+  if (f.parent) { head.parent = hold.parent; join[hold.parent] = textOf(f.parent); }
+  if (f.child) { head.child = hold.child; join[hold.child] = textOf(f.child); }
+  let text = JSON.stringify(head);
+  for (const k in join) text = text.replace(JSON.stringify(k), () => join[k]);
+  return text;
+}
 function saveNow() {
   // SAVE.watching: a battle this page only watches (the Lab's Watch, an online watcher) is never kept: it must not write over this browser's own saved game
   if (SAVE.frozen || SAVE.candidate || SAVE.watching) return;   // a candidate timeline (REC layer: Modify here) is not kept until its first answer is held   // leaving for another timeline: the page's pagehide must not write this game over the one just stored
   const f = saveFile(); if (!f) return;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(f)); saveNow.warned = false; } catch (e) {
+  try { localStorage.setItem(SAVE_KEY, saveText(f)); saveNow.warned = false; } catch (e) {
     // storage full or off: the game goes on, unsaved; say so once (code review S10), so a player who relies on the browser's copy knows
     if (!saveNow.warned) { saveNow.warned = true; try { toast("This browser is no longer keeping this game (its storage is full or off). Menu: Save game to a file keeps it."); } catch (e2) { /* no toast yet */ } }
   }
@@ -181,7 +199,9 @@ function api(name, body) {
     return p;
   }
   if (name === "play_query" && !(body.query && body.query.q === "history")) {   // every query but the record look waits its turn (one at a time at the engine), los_from included
-    const run = () => api1(name, body), p = QUERY_LINE.then(run, run);
+    // A LOOK-UP FOR A QUESTION THAT HAS GONE is dropped, not sent (code review 2026-12-17, the root of the stalls of check_web_declplay.py): it waited
+    // in this line while the answer went by, and the engine then had no question to answer it for (or, worse, answered it for the next one)
+    const asked = S.seq, run = () => (S.seq !== asked ? { error: "no question is waiting" } : api1(name, body)), p = QUERY_LINE.then(run, run);
     QUERY_LINE = p.catch(() => {});
     return p;
   }

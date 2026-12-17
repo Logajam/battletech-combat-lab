@@ -88,6 +88,14 @@ const { chromium } = require('playwright');
       const saved = await LAB_WASM.api("save_run", { run: r.run });
       res[name] = { lines: saved.lines, crashed: saved.crashed };
     }
+    // THE WORKER POOL HAS ONE USER (review 2026-12-17): while a batch plays, an estimate or a second run is refused in words, and the batch finishes
+    // on its own setup
+    const first = all[Object.keys(all)[0]];
+    const big = await LAB_WASM.api("run", { setup: { ...first, battles: 40 } });
+    const busyEst = await LAB_WASM.api("estimate", { setup: first });
+    const busyRun = await LAB_WASM.api("run", { setup: first });
+    await LAB_WASM.api("cancel", { run: big.run });
+    const pool = { busyEst: busyEst.error || null, busyRun: busyRun.error || null };
     const text = (await LAB_WASM.api("unit_text", { id: "Atlas AS7-K.mtf" })).text || "";
     const editor = { text: text.length, base: await LAB_WASM.api("unit_eval", { text }),
       jumped: await LAB_WASM.api("unit_eval", { text: text.replace("Jump MP:0", "Jump MP:3") }),
@@ -95,7 +103,7 @@ const { chromium } = require('playwright');
       equipment: ((await LAB_WASM.api("equipment_list", {})).equipment || []).length };
     const bad = await LAB_WASM.api("run", { setup: { teams: [], board: "x" } });
     const html = await LAB_WASM.replayHtml({ setup: all[Object.keys(all)[0]], seed: 7, sim: 1 });
-    return { res, editor, bad, replay: typeof html === "string" ? html.length : html };
+    return { res, pool, editor, bad, replay: typeof html === "string" ? html.length : html };
   }, all);
   out.errors = errors;
   console.log("RESULT " + JSON.stringify(out));
@@ -154,6 +162,8 @@ def main():
                 failures += 1
                 for x, y in zip(nk, wk):
                     if x != y: print("   desktop", x, "\n   browser", y); break
+        for what, ok in [("an estimate while a batch plays is refused", bool(out["pool"]["busyEst"])), ("a second run while a batch plays is refused", bool(out["pool"]["busyRun"]))]:
+            print(f"{'ok  ' if ok else 'FAIL'} worker pool: {what}"); failures += 0 if ok else 1
         ed = out["editor"]
         for what, good in [("unit_text gives the file", ed["text"] > 1000), ("unit_eval gives the listed BV", ed["base"].get("unit", {}).get("bv") == 2175),
                            ("an edited jump MP changes the BV", ed["jumped"].get("unit", {}).get("bv") not in (None, 2175)),

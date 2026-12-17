@@ -24,6 +24,16 @@
 
     // ---- the board: empty layers, the terrain painted once into an image, one transparent hit polygon (and number) for every hex.
     // board = { width, height, hexes: { label: { l: level, f: features, b: building } } }; opts.labels = print the hex numbers
+    const hexLabel = (g, label, x, y) => { const t = el("text", { x, y: y - R * 0.62, "text-anchor": "middle", "font-size": 8, fill: "#000", "fill-opacity": ".55", "font-family": "ui-monospace,monospace", "pointer-events": "none", class: "hexlbl" }, g); t.textContent = label; };
+    // the hex numbers of the flat map on or off without painting the board again (the picture was made again, and encoded, for every press of Labels)
+    mv.setLabels = (on) => {
+      if (!mv.layers) return;
+      for (const g of mv.layers.map.querySelectorAll("g[data-hex]")) {
+        const t = g.querySelector("text.hexlbl");
+        if (!on) { if (t) t.remove(); continue; }
+        if (!t) { const [x, y] = mv.centre(g.getAttribute("data-hex")); hexLabel(g, g.getAttribute("data-hex"), x, y); }
+      }
+    };
     mv.setBoard = (brd, opts) => {
       board = brd; svg.innerHTML = "";
       const W = brd.width, H = brd.height;
@@ -37,7 +47,10 @@
         if (h.b) f.building = [];
         hexes.set(`${+label.slice(0, 2)},${+label.slice(2)}`, { level: h.l || 0, f });
       }
-      const SC = 2, cv = document.createElement("canvas");
+      // THE PICTURE'S SIZE IS CAPPED (code review 2026-12-17): at 2x a 4x4 splice is about 53 million pixels, more than a phone's browser will make a
+      // canvas of (iOS: 16.7 million) and a long stop for the PNG; the scale falls so that the picture keeps to MAX_PIXELS and MAX_SIDE
+      const MAX_PIXELS = 16e6, MAX_SIDE = 8192;
+      const SC = Math.min(2, Math.sqrt(MAX_PIXELS / (mv.bounds[2] * mv.bounds[3])), MAX_SIDE / Math.max(mv.bounds[2], mv.bounds[3])), cv = document.createElement("canvas");
       cv.width = Math.ceil(mv.bounds[2] * SC); cv.height = Math.ceil(mv.bounds[3] * SC);
       const g2 = cv.getContext("2d"); g2.scale(SC, SC);
       BoardArt.paintHexes(g2, [{ board: { hexes }, ox: 0, oy: 0 }], R);
@@ -45,7 +58,7 @@
       for (const label of Object.keys(brd.hexes).sort()) {
         const [x, y] = mv.centre(label), g = el("g", { "data-hex": label }, mv.layers.map);
         el("polygon", { points: mv.pts(x, y), fill: "transparent" }, g);
-        if (opts && opts.labels) { const t = el("text", { x, y: y - R * 0.62, "text-anchor": "middle", "font-size": 8, fill: "#000", "fill-opacity": ".55", "font-family": "ui-monospace,monospace", "pointer-events": "none" }, g); t.textContent = label; }
+        if (opts && opts.labels) hexLabel(g, label, x, y);
       }
       if (tt) { hideFlat(); tt.setBoard(brd); } else mv.fit();
       if (mv.keepEff) mv.setEffects(mv.keepEff, true);

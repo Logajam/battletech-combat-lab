@@ -45,9 +45,16 @@
   }
   // METERING (2026-12-15): no custom header, so the browser sends each call as it is, with no extra "may I?" request first (half the relay requests
   // were those). The relay reads the body as JSON whatever its type says.
+  const RELAY_TIMEOUT_MS = 15000;
   async function relayCall(method, path, body) {
-    const r = await fetch(relayUrl() + path, body ? { method, headers: { "content-type": "text/plain" }, body: JSON.stringify(body) } : { method });
-    let j = null; try { j = await r.json(); } catch (e) { /* no body */ }
+    // A TIME LIMIT (code review 2026-12-17: no request in the page had one, and the reconnect loop waits for each call in turn, so one dead request
+    // held it for as long as the browser cared to wait): 15 s, then the call fails like any other network error and the loop tries again
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), RELAY_TIMEOUT_MS);
+    let r, j = null;
+    try {
+      r = await fetch(relayUrl() + path, { ...(body ? { method, headers: { "content-type": "text/plain" }, body: JSON.stringify(body) } : { method }), signal: ctl.signal });
+      try { j = await r.json(); } catch (e) { /* no body */ }
+    } finally { clearTimeout(timer); }
     // a busy or broken relay answers with Cloudflare's own page, not ours (the free plan's daily limit, an outage): say so plainly (release A3)
     if (!r.ok && !(j && j.error) && (r.status === 429 || r.status >= 500)) j = { error: "Online play is busy right now. Try again later, or use the long codes." };
     return { ok: r.ok, status: r.status, json: j || {} };
@@ -99,6 +106,8 @@
       this.log = [];   // a record of what happened on this connection, for a bug report (play.js: Menu, Online, Download the online log)
     }
     // one line of the record: the time, what it was, and a little data (kept to the last 4000)
+    // an event for the log in a short form (code review 2026-12-17: the whole event, a battle step with its board, was kept for 4000 lines on each link)
+    static brief(m) { try { const t = JSON.stringify(m); return t.length > 240 ? t.slice(0, 240) + "...(" + t.length + " chars)" : t; } catch (e) { return "?"; } }
     note(what, data) { this.log.push({ ms: Date.now(), what, ...(data || {}) }); if (this.log.length > 4000) this.log.splice(0, 500); }
     on(fn) { this.listeners.push(fn); }
     emit(m) { for (const f of this.listeners) { try { f(m); } catch (e) { console.error(e); } } }
@@ -156,12 +165,30 @@
       this.dc = dc;
       dc.onopen = () => { this.lastIn = Date.now(); this.lastTick = Date.now(); this.setState("open"); this._raw({ t: "sync", have: this.gotGame }); this._startBeat(); };
       dc.onclose = () => { if (dc === this.dc) this.setState("closed"); };
-      dc.onmessage = (e) => { let m = null; if (typeof e.data !== "string" || e.data.length > MAX_MSG) return; try { m = JSON.parse(e.data); } catch (err) { return; } this._in(m); };
+      dc.onmessage = (e) => {
+        let m = null; if (typeof e.data !== "string" || e.data.length > MAX_MSG) return;
+        try { m = JSON.parse(e.data); } catch (err) { return; }
+        if (m && m.t === "part") { m = this._part(m); if (!m) return; }
+        this._in(m);
+      };
     }
     // HEARTBEAT: a link can die without either side being told (a NAT forgets it, a phone sleeps): the data channel stays "open" for minutes and the
     // game just waits. Every 5 s a ping goes out and the other side answers; 20 s with nothing heard marks the link lost, so the Reconnect choice
     // appears. Any message that arrives afterwards (the link mended) marks it open again. A page that was asleep (its timer did not run for
     // 12 s) starts the count again instead of blaming the link.
+    // the parts of a long message (`_raw`): the whole message once the last part is here (null before). Parts of one message come in order on this ordered
+    // channel; a message that stops half way is dropped when the next one starts, and the total is held to MAX_MSG
+    _part(p) {
+      if (typeof p.d !== "string" || !(p.n > 0) || !(p.i >= 0) || p.i >= p.n) return null;
+      let a = this.parts;
+      if (!a || a.id !== p.id) a = this.parts = { id: p.id, n: p.n, next: 0, size: 0, s: [] };
+      if (p.i !== a.next) { this.parts = null; return null; }
+      a.s.push(p.d); a.next++; a.size += p.d.length;
+      if (a.size > MAX_MSG) { this.parts = null; return null; }
+      if (a.next < a.n) return null;
+      this.parts = null;
+      try { return JSON.parse(a.s.join("")); } catch (e) { return null; }
+    }
     _startBeat() {
       clearInterval(this.beat);
       this.beat = setInterval(() => {
@@ -173,11 +200,25 @@
         if (this.state === "open" && now - this.lastIn > 20000) { this.note("stalled", { silent_ms: now - this.lastIn }); this.setState("closed"); }
       }, 5000);
     }
-    _raw(m) { if (this.dc && this.dc.readyState === "open") this.dc.send(JSON.stringify(m)); }
+    // A MESSAGE IS SENT WHOLE OR IN PIECES, NEVER THROWN (code review 2026-12-17): a data channel refuses a message over the other side's limit (Chrome's
+    // is 256 KB: the first step of a battle carries the whole board, and a large board is more), and the throw ended the sending of every watcher's stream
+    // after it. A long message goes as numbered parts that `_wire` puts together; whatever `send` still refuses is noted, not thrown.
+    _raw(m) {
+      const dc = this.dc;
+      if (!dc || dc.readyState !== "open") return;
+      let text;
+      try {
+        text = JSON.stringify(m);
+        const max = (this.pc && this.pc.sctp && this.pc.sctp.maxMessageSize) || 65536, piece = Math.max(1000, Math.floor(Math.min(max, 200000) / 3));   // /3: a character is up to 3 bytes
+        if (text.length <= piece) { dc.send(text); return; }
+        const id = (this.partId = (this.partId || 0) + 1), n = Math.ceil(text.length / piece);
+        for (let i = 0; i < n; i++) dc.send(JSON.stringify({ t: "part", id, i, n, d: text.slice(i * piece, (i + 1) * piece) }));
+      } catch (e) { this.note("send-error", { size: text ? text.length : -1, e: String(e && e.message || e) }); }
+    }
     // a lobby message (not kept: the lobby sends its whole state again when it needs to)
     send(m) { this._raw(m); }
     // a game event: numbered and kept, so a dropped connection loses nothing
-    sendGame(m) { const ev = { ...m, t: "g", n: this.outbox.length }; this.outbox.push(ev); this.note("send", { n: ev.n, ev: m, open: !!(this.dc && this.dc.readyState === "open") }); this._raw(ev); }
+    sendGame(m) { const ev = { ...m, t: "g", n: this.outbox.length }; this.outbox.push(ev); this.note("send", { n: ev.n, ev: OnlinePeer.brief(m), open: !!(this.dc && this.dc.readyState === "open") }); this._raw(ev); }
     _in(m) {
       this.lastIn = Date.now();
       if (this.state === "closed" && this.dc && this.dc.readyState === "open") this.setState("open");      // the link mended
@@ -191,7 +232,7 @@
       }
       if (m.t === "g") {
         if (m.n !== this.gotGame) { this.note("recv-skipped", { n: m.n, expected: this.gotGame }); return; }          // a repeat after a reconnect
-        this.note("recv", { n: m.n, ev: m.q !== undefined ? { q: m.q } : { a: m.a } }); this.gotGame++; this.gameQ.push(m);
+        this.note("recv", { n: m.n, ev: OnlinePeer.brief(m.q !== undefined ? { q: m.q } : m.a !== undefined ? { a: m.a } : { f: 1 }) }); this.gotGame++; this.gameQ.push(m);
         const w = this.gameWait.shift(); if (w) w();
         return;
       }

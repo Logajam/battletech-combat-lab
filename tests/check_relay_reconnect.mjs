@@ -85,7 +85,7 @@ assert.equal((await call("GET", "/room/" + live2.code, null, W))[0], 200, "ten '
   const [ws, wj] = await call("POST", `/room/${wr.code}/watch`, { offer: "W0" }, V);
   assert.equal(ws, 200); assert.equal(wj.seat, 0); assert.ok(wj.watcher, "the watcher gets its own secret");
   assert.equal((await call("GET", `/room/${wr.code}/watch`, null, V))[0], 404, "listing the seats needs the host's token");
-  assert.deepEqual((await call("GET", `/room/${wr.code}/watch?t=${wr.token}`, null, V))[1], { seats: [{ seat: 0, offer: "W0", gen: 0 }] });
+  assert.deepEqual((await call("GET", `/room/${wr.code}/watch?t=${wr.token}`, null, V))[1], { seats: [{ seat: 0, offer: "W0", gen: 0, era: 0 }] });
   assert.deepEqual(await call("GET", `/room/${wr.code}/watch/0/answer?w=${wj.watcher}`, null, V), [404, { error: "no reply yet" }]);
   assert.equal((await call("GET", `/room/${wr.code}/watch/0/answer?w=WRONG`, null, V))[0], 404, "a wrong secret reads nothing");
   assert.equal((await call("POST", `/room/${wr.code}/watch/0/answer`, { answer: "R0", gen: 0, token: "WRONG" }, V))[0], 403, "only the host answers");
@@ -96,7 +96,7 @@ assert.equal((await call("GET", "/room/" + live2.code, null, W))[0], 200, "ten '
   // the watcher's link drops: a new offer on its seat, which the host sees and answers
   assert.equal((await call("POST", `/room/${wr.code}/watch/0/offer`, { offer: "W1", watcher: "WRONG" }, V))[0], 404, "a new offer needs the seat's secret");
   assert.deepEqual((await call("POST", `/room/${wr.code}/watch/0/offer`, { offer: "W1", watcher: wj.watcher }, V))[1], { gen: 1 });
-  assert.deepEqual((await call("GET", `/room/${wr.code}/watch?t=${wr.token}`, null, V))[1], { seats: [{ seat: 0, offer: "W1", gen: 1 }] });
+  assert.deepEqual((await call("GET", `/room/${wr.code}/watch?t=${wr.token}`, null, V))[1], { seats: [{ seat: 0, offer: "W1", gen: 1, era: 0 }] });
   assert.equal((await call("POST", `/room/${wr.code}/watch/0/answer`, { answer: "Rx", gen: 0, token: wr.token }, V))[0], 409, "a reply to the old offer is refused");
   assert.deepEqual(await call("POST", `/room/${wr.code}/watch/0/answer`, { answer: "R1", gen: 1, token: wr.token }, V), [200, { ok: true }]);
   // the guest's seat is not touched by the watchers
@@ -105,5 +105,20 @@ assert.equal((await call("GET", "/room/" + live2.code, null, W))[0], 200, "ten '
   assert.equal((await call("POST", `/room/${wr.code}/watch`, { offer: "W8" }, V))[0], 409, "eight watchers at most");
   t += 20 * 3600 * 1000;
   assert.deepEqual((await call("GET", `/room/${wr.code}/watch/0/answer?w=${wj.watcher}`, null, V))[1], { answer: "R1", gen: 1 }, "a seat lives as long as its game's room");
+  // A FULL ROOM HANDS ON AN IDLE SEAT (review 2026-12-17): the seats are 20 hours idle, so a new watcher takes the oldest in place, its gen goes on rising
+  // (the host answers a seat once per gen), and the old watcher's secret no longer reads anything
+  const [ns, nj] = await call("POST", `/room/${wr.code}/watch`, { offer: "WN" }, V);
+  assert.equal(ns, 200); assert.equal(nj.seat, 0, "the oldest idle seat is the one handed on");
+  assert.deepEqual((await call("GET", `/room/${wr.code}/watch?t=${wr.token}`, null, V))[1].seats.find((x) => x.seat === 0), { seat: 0, offer: "WN", gen: 2, era: 1 });
+  assert.equal((await call("GET", `/room/${wr.code}/watch/0/answer?w=${wj.watcher}`, null, V))[0], 404, "the old watcher's secret reads nothing now");
+  // seats in use are not taken: a room whose seats were all touched a minute ago is full
+  for (let i = 1; i < 8; i++) await call("POST", `/room/${wr.code}/watch/${i}/offer`, { offer: "X" + i, watcher: "?" }, V);
+}
+// a waiting room (nobody has joined) is not kept alive by watchers
+{
+  const V = "10.7.7.7", before = t, [, wr] = await call("POST", "/room", { offer: "H1" }, V);
+  t = before + 10 * 60 * 1000; await call("POST", `/room/${wr.code}/watch`, { offer: "W0" }, V);
+  t = before + 16 * 60 * 1000;
+  assert.equal((await call("GET", `/room/${wr.code}`, null, V))[0], 404, "a watcher does not stretch a waiting room's 15 minutes");
 }
 console.log("RELAY RECONNECT OK");

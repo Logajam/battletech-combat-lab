@@ -52,6 +52,11 @@ export const TTL_MS = 15 * 60 * 1000;
 export const GAME_TTL_MS = 24 * 60 * 60 * 1000;   // a room that has been joined lives this long from its last use or touch (a game can stop overnight)
 export const MAX_BYTES = 16 * 1024;
 export const CODE_LEN = 5, SECRET_LEN = 15, MAX_WATCHERS = 8;
+// A WATCH SEAT NOBODY USES IS GIVEN TO THE NEXT WATCHER (code review 2026-12-17: seats were never freed, a watcher who reloaded took a new one, and after
+// 8 the room had no place for a watcher for a day). A seat is idle when the host has not answered it for WATCH_UNANSWERED_MS, or has answered it and
+// nothing has come to the relay for it (no reconnect offer, no poll) for WATCH_IDLE_MS. A full room hands the oldest idle seat on, in place, so seat
+// numbers stay; its `gen` goes on rising so the host (which answers a seat only once per `gen`) sees a new offer.
+export const WATCH_UNANSWERED_MS = 15 * 60 * 1000, WATCH_IDLE_MS = 30 * 60 * 1000;
 export const GUARD_MISSES = 5, GUARD_WINDOW_MS = 60 * 1000, GUARD_LOCK_MS = 60 * 1000, GUARD_LOCK_MAX_MS = 60 * 60 * 1000, GUARD_FORGET_MS = 60 * 60 * 1000;
 
 // The guard's rule, on its own so the tests and the Durable Object share it. `v` = {misses: [times], lockUntil, strikes, lastStrike}.
@@ -146,18 +151,29 @@ export class Room {
     const r = await this._live();
     if (!r) return null;
     r.watch = r.watch || [];
-    if (r.watch.length >= MAX_WATCHERS) return false;
-    r.watch.push({ offer: arg.offer, gen: 0, answer: null, answerGen: null, secret: arg.secret });
-    r.at = this.now();
+    const now = this.now();
+    let seat;
+    if (r.watch.length < MAX_WATCHERS) {
+      seat = r.watch.length;
+      r.watch.push({ offer: arg.offer, gen: 0, answer: null, answerGen: null, secret: arg.secret, at: now });
+    } else {
+      const idle = (w) => now - (w.at || 0) > (w.answer === null ? WATCH_UNANSWERED_MS : WATCH_IDLE_MS);
+      let oldest = -1;
+      r.watch.forEach((w, i) => { if (idle(w) && (oldest < 0 || (w.at || 0) < (r.watch[oldest].at || 0))) oldest = i; });
+      if (oldest < 0) return false;
+      seat = oldest;
+      r.watch[seat] = { offer: arg.offer, gen: r.watch[seat].gen + 1, answer: null, answerGen: null, secret: arg.secret, at: now, era: (r.watch[seat].era || 0) + 1 };
+    }
+    if (r.joined) r.at = now;   // a watcher keeps a GAME's room alive; it does not stretch a waiting room's 15 minutes
     await this.s.put("room", r);
-    return { seat: r.watch.length - 1, watcher: arg.secret };
+    return { seat, watcher: arg.secret };
   }
   // the watcher's new offer (a reconnect): null = no such seat, false = the wrong secret
   async watchReoffer(arg) {
     const r = await this._live(), w = r && r.watch && r.watch[arg.seat];
     if (!w) return null;
     if (arg.secret !== w.secret) return false;
-    w.offer = arg.offer; w.gen += 1; w.answer = null; w.answerGen = null; r.at = this.now();
+    w.offer = arg.offer; w.gen += 1; w.answer = null; w.answerGen = null; w.at = this.now(); r.at = this.now();
     await this.s.put("room", r);
     return { gen: w.gen };
   }
@@ -165,7 +181,7 @@ export class Room {
   async watchList(arg) {
     const r = await this._live();
     if (!r || !r.token || (arg || {}).token !== r.token) return null;
-    return { seats: (r.watch || []).map((w, seat) => ({ seat, offer: w.offer, gen: w.gen, waiting: w.answer === null })).filter((w) => w.waiting).map(({ seat, offer, gen }) => ({ seat, offer, gen })) };
+    return { seats: (r.watch || []).map((w, seat) => ({ seat, offer: w.offer, gen: w.gen, era: w.era || 0, waiting: w.answer === null })).filter((w) => w.waiting).map(({ seat, offer, gen, era }) => ({ seat, offer, gen, era })) };
   }
   // the host's reply to a seat's latest offer: null = no room or seat, false = the wrong token, "old" = not the seat's latest offer (or answered)
   async watchSetAnswer(arg) {
@@ -173,7 +189,7 @@ export class Room {
     if (!w) return null;
     if (!r.token || arg.token !== r.token) return false;
     if (w.answer !== null || arg.gen !== w.gen) return "old";
-    w.answer = arg.answer; w.answerGen = w.gen; r.at = this.now();
+    w.answer = arg.answer; w.answerGen = w.gen; w.at = this.now(); r.at = this.now();
     await this.s.put("room", r);
     return {};
   }
