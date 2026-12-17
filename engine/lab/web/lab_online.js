@@ -591,10 +591,12 @@
     if (m.t === "wsync") { w.peer.send({ t: "whost", feedId: ON.feedId, started: !!ON.started }); hostTellsWatchers(true); return; }
     if (m.t === "ready") { w.ready = !!m.on; status(); checkStart(); }
   }
-  function watcherFor(seat) {
+  function watcherFor(seat, era) {
     let w = ON.watchers.get(seat);
+    // the relay handed an idle seat to a NEW watcher (handler.js watchSit: its `era` rose): the old watcher's link, name and numbered events are not its
+    if (w && era !== undefined && w.era !== undefined && w.era !== era) { try { w.peer.close(); } catch (e) { /* already closed */ } ON.watchers.delete(seat); w = null; }
     if (w) return w;
-    w = { seat, peer: new window.OnlinePeer(), name: "", ready: false, hello: false, lostAt: 0, gen: -1 };
+    w = { seat, era, peer: new window.OnlinePeer(), name: "", ready: false, hello: false, lostAt: 0, gen: -1 };
     for (const m of ON.wstream) w.peer.sendGame(m);          // a watcher who joins late gets the whole battle so far (sent when its link opens)
     w.peer.on((m) => onWatcher(w, m));
     ON.watchers.set(seat, w);
@@ -617,7 +619,7 @@
       if (r && (r.status === 404 || r.status === 403)) { dead = room.code; continue; }
       if (!r || !r.ok || !Array.isArray(r.json.seats)) continue;
       for (const s of r.json.seats) {
-        const w = watcherFor(s.seat);
+        const w = watcherFor(s.seat, s.era || 0);
         if (w.gen === s.gen) continue;            // answered already: the relay has not seen it yet
         try {
           const answer = await w.peer.join(s.offer);

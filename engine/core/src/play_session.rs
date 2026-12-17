@@ -554,21 +554,17 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
                     // paths, TMM, skills and attack lines were "issues" of one problem: the watching page had none of a question's state). After the
                     // first step only the units a step changed are sent ("units" holds those; the page keeps the rest), so a long battle stays small.
                     if !matches!(it["step"]["k"].as_str(), Some("fire" | "phys")) {
-                        for (k, v) in board_state(b, !head_sent) {
-                            match k {
-                                "units" => {
-                                    let all = v.as_array().cloned().unwrap_or_default();
-                                    let changed: Vec<Value> = all.iter().enumerate().filter(|(i, u)| !head_sent || sent_units.get(*i) != Some(*u)).map(|(_, u)| u.clone()).collect();
-                                    // the first step's units carry their slot names and weapons, which later ones leave out: keep the comparison like for like
-                                    sent_units = if head_sent { all } else { units_json(b, false).as_array().cloned().unwrap_or_default() };
-                                    if !changed.is_empty() || !head_sent {
-                                        it["units"] = json!(changed);
-                                    }
-                                }
-                                "declared" | "hex_declared" => {}
-                                _ => it[k] = v,
-                            }
+                        // the units once, with the names the first time; the next step's comparison is made on the same form (the first step's
+                        // units carry their slot names and weapons, which later ones leave out, so they are made again without: code review
+                        // 2026-12-17: the declared fire, which a step does not carry, used to be built for every step and thrown away)
+                        let all_full = units_json(b, !head_sent);
+                        let all = all_full.as_array().cloned().unwrap_or_default();
+                        let changed: Vec<Value> = all.iter().enumerate().filter(|(i, u)| !head_sent || sent_units.get(*i) != Some(*u)).map(|(_, u)| u.clone()).collect();
+                        sent_units = if head_sent { all } else { units_json(b, false).as_array().cloned().unwrap_or_default() };
+                        if !changed.is_empty() || !head_sent {
+                            it["units"] = json!(changed);
                         }
+                        it["effects"] = crate::history::effects(b);
                     }
                     rec.feed(it);
                     head_sent = true;
@@ -721,13 +717,16 @@ fn declared_json(b: &Battle, only: Option<usize>) -> (Value, Value) {
 
 fn units_json(b: &Battle, with_names: bool) -> Value {
     // the network lines (c3.rs `map_links`): a unit's `c3_to` lists [other unit, "c3" | "c3i" | "nova", working] for each link to a later unit
-    let gone: Vec<bool> = (0..b.units.len()).map(|u| crate::history::unit_state(b, u)["destroyed"].as_bool().unwrap_or(false)).collect();
+    // each unit's state is made ONCE (code review 2026-12-17: it was made twice, here for the destroyed flags and again below, and this runs for every
+    // replay step of every game with a person in it)
+    let mut states: Vec<Value> = (0..b.units.len()).map(|u| crate::history::unit_state(b, u)).collect();
+    let gone: Vec<bool> = states.iter().map(|s| s["destroyed"].as_bool().unwrap_or(false)).collect();
     let links = crate::c3::map_links(b, &gone);
     Value::Array(
         (0..b.units.len())
             .map(|u| {
                 let m = &b.units[u];
-                let mut s = crate::history::unit_state(b, u);
+                let mut s = std::mem::take(&mut states[u]);
                 s["id"] = json!(u);
                 s["name"] = json!(m.side_name);
                 s["mech"] = json!(format!("{} {}", m.chassis, m.model).trim());

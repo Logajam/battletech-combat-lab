@@ -34,8 +34,10 @@ function drawHexNumbers(layer) {
   if (!O.labels || !S.board) return;
   const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
   for (const label of Object.keys(S.board.hexes)) {
-    const s = sc(label); if (s < 0.75) return;
+    // the place first, the scale only for a hex that is on the screen (code review 2026-12-17: the scale was worked out for every hex of the board on
+    // every camera frame, and a small far hex ended the whole loop with `return`, so the numbers of the rest were missing: it is `continue`)
     const [x, y] = P(label, 0, -0.62); if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
+    const s = sc(label); if (s < 0.75) continue;
     const t = el("text", { x, y, "text-anchor": "middle", "font-size": 8 * s, fill: "#000", "fill-opacity": ".55", "font-family": "ui-monospace,monospace", "pointer-events": "none" }, layer); t.textContent = label;
   }
 }
@@ -199,7 +201,7 @@ async function remoteWait(r) {
 async function remoteLoop(seq) {
   for (;;) {
     const ev = await ONL.peer.nextGame();
-    ONL.peer.note("apply", { seq, ev: ev.q !== undefined ? { q: ev.q } : { a: ev.a } });
+    ONL.peer.note("apply", { seq, ev: OnlinePeer.brief(ev.q !== undefined ? { q: ev.q } : { a: ev.a }) });
     if (S.over) return;
     REMOTE_APPLY = true;
     let r = null;

@@ -236,7 +236,7 @@ function act0(t, kind, info = {}) {
     case "help": O.help = !O.help; setPref("help", O.help ? "1" : "0"); applyLook(); break;   // the help notes (class hlp): off by default (P39)
     case "los": O.los = !O.los; setPref("los", O.los ? "1" : "0"); break;
     case "rings": O.rings = !O.rings; setPref("rings", O.rings ? "1" : "0"); break;
-    case "labels": O.labels = !O.labels; setPref("labels", O.labels ? "1" : "0"); if (S.board) buildMap(); break;
+    case "labels": O.labels = !O.labels; setPref("labels", O.labels ? "1" : "0"); if (S.board) MV.setLabels(O.labels); break;   // the flat map's numbers on or off; the board is not painted again
     case "t3": { const k2 = d.k; if (k2 === "bevel") setPref("t_bevel", t3get().bevel ? "0" : "1"); else setPref("t_" + k2, String(t3next(k2))); MV.setting(t3get()); break; }
     case "view3d": { UI.menu = false; const want = MV.mode === "3d" ? "top" : "3d";
       MV.setMode(want, t3get()).then((got) => { setPref("view", got); if (want === "3d" && got !== "3d") showCard("<b>The tabletop view needs WebGL</b><div class=\"msg\">This browser or device could not start it, so the flat map stays.</div>"); redraw(); refocus(); }); return; }

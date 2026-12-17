@@ -199,6 +199,11 @@ GitHub logistics.
   model)", so a stronger model can review it when there are spare cycles.
 - **Keep going.** Don't pause at natural checkpoints. Stop only for a rules or
   scope call that is Daniel's.
+- **Fix the cause, not the symptom** (Daniel, 2026-12-17: "How do we get you to look for problems and not
+  issues in the future?"; "Add it to the repo"). When fixing a bug, find its root cause before patching
+  anything. When several symptoms are reported together, assume one shared cause first. Search the code for
+  other symptoms of that same cause and fix them at the source. In the PR, the Change Record and the report
+  to Daniel, state the cause in a sentence or two.
 - **Placeholders** are loud, counted stubs in `engine/core/src/stubs.rs`, never
   silent defaults. New bot decisions get a Section 6 row. A decision Daniel
   calls "research" (rate of fire, MASC, ammo kind...) is built as options

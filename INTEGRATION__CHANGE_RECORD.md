@@ -1,3 +1,42 @@
+### 2026-12-17 (CR-HARDEN) - Code review's findings fixed at their causes: worker pool, unbounded waits, redraws, saves, relay seats - REVIEW PENDING (higher-level model)
+
+Daniel (through the review session), 2026-12-17: fix the review's findings (robustness, efficiency, speed), root causes first, Estimate / batch worker issue first.
+The review is in that session's reply; nothing here changes a rule or a result of any battle.
+
+ROBUSTNESS
+- **Worker pool has one user (engine.js).** A worker keeps ONE prepared setup, so Estimate (own setup and seed) or a second Run while a batch played swapped
+  the batch's setup under it: its remaining battles were played and counted on the wrong one. `estimate` and `run` are now refused in words while a batch
+  (or an estimate) holds the pool, re-checked after the awaits. check_web_lab.py asserts both refusals.
+- **Waits have limits.** `relayCall` aborts after 15 s (the reconnect loop waits for each call in turn); the browser engine's query wait is 15 s (was 60) and
+  refuses at once when the game has ended, failed or been closed; the page's look-up line (`QUERY_LINE`) drops a look-up whose question has gone (the root
+  of the check_web_declplay stalls: the native-only fix of 3e64060 stays); a closed game's `pump` timer stops.
+- **Online link.** `_raw` never throws and sends a long message (the first step carries the whole board) as numbered parts that `_part` joins (a data
+  channel refuses a message over the other side's limit); the peer log keeps a 240-character form of an event, not the event.
+- **Relay watch seats** (needs a relay redeploy to take effect): a full room hands the oldest IDLE seat (unanswered 15 min / answered and unused 30 min) to a
+  new watcher in place, its `gen` rising and an `era` counter telling the host (lab_online.js `watcherFor`) to drop the old watcher's link; a watcher no longer
+  stretches a waiting room's 15 minutes. tests/check_relay_reconnect.mjs covers both.
+- Sound: resumes from any state but "running" (iOS "interrupted"), and a voice whose end never came no longer holds a place for good.
+- Lab results poll: one tick at a time, stops after 10 failed ticks. Hex numbers in 3D: `continue`, not `return` (one small hex hid the rest).
+EFFICIENCY
+- `units_json` makes each unit's state once (was twice) and the replay step no longer builds the declared fire it threw away; the saved game's text is made
+  from per-event pieces (`saveText`, play.js), so a save no longer stringifies the whole game again (the same text); the Labels toggle no longer paints
+  and PNG-encodes the board again (`MV.setLabels`); the ECM timer stops when nothing animates.
+SPEED
+- Hex numbers in 3D are placed first and scaled only when on the
+  screen; the board picture is capped at 16 million pixels and 8192 a side (a 4x4 splice was about 53 million: more than a phone makes a canvas of).
+NOT DONE (judged too small or too risky to do blind): JOINING REDRAWS (a microtask `redraw`: tried, and check_web_play / check_web_hexfire / check_web_fx, which read the page right after a click, failed, so it was taken out; it needs those checks to wait one turn first, and a measurement of what it saves);
+the online question fingerprint (a stringify of a few KB, measured by reading only), shrinking the worker pool
+after a batch, `wasm-opt` / strip for the wasm build (needs the tool and a size measurement), a `viewTeam()` accessor for the hot-seat team, the host's watch poll
+loop after the game, the relay's single-key room (128 KiB limit, not near in practice). Nothing was timed: the speed items are from reading, to be measured with Menu > Troubleshooting.
+
+### 2026-12-17 (CR-ROOTCAUSE) - CLAUDE.md: fix the cause, not the symptom
+
+Daniel, 2026-12-17: "How do we get you to look for problems and not issues in the future?" then "Add it to the repo".
+
+- CLAUDE.md, Working rules: new rule "Fix the cause, not the symptom": find a bug's root cause before patching; when
+  several symptoms come together, assume one shared cause first; search for other symptoms of that cause and fix them
+  at the source; state the cause in a sentence or two in the PR, the Change Record and the report. Docs only.
+
 ### 2026-12-17 (CR-SOUND2) - Sound wiring: select on every Last change, reselect, a press for every button; the list of sound spots - REVIEW PENDING (higher-level model)
 
 Daniel, 2026-12-17: "the "You selected something" click is being inconsistent. It plays when selecting things during the movement phase but did not

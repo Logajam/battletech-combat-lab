@@ -189,4 +189,5 @@ function drawFieldFx(layer) {
   for (const u of S.units) if (u.hex && !u.destroyed && u.probe_r > 0 && mineOnly(u)) fxProbe(layer, u, sel);
   for (const u of S.units) if (u.hex && !u.destroyed && u.ecm_r > 0) fxEcm(layer, u, sel, hot);
   if (FX.dash.length && !FX.timer) FX.timer = setInterval(fxTick, 200);
+  else if (!FX.dash.length && FX.timer) { clearInterval(FX.timer); FX.timer = null; }   // nothing to animate: no timer (it ran for the page's life)
 }

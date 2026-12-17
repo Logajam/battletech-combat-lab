@@ -169,7 +169,17 @@
   }
 
   // seconds a batch would take, from a few test battles played side by side now
+  // THE WORKER POOL HAS ONE USER AT A TIME (code review 2026-12-17): a worker keeps ONE prepared setup, so an estimate (its own setup and seed)
+  // or a second batch preparing the same workers while a batch plays would swap the batch's setup under it, and its remaining battles would be
+  // played, and counted, on the wrong setup. `poolBusy` says which one holds the pool; the other is refused in words.
+  let estimating = false;
   async function estimate(setup) {
+    if (job) return { error: "A batch is running: its workers cannot also play test battles. Estimate again when it has finished, or cancel it." };
+    if (estimating) return { error: "An estimate is already being made." };
+    estimating = true;
+    try { return await estimate1(setup); } finally { estimating = false; }
+  }
+  async function estimate1(setup) {
     const files = filesFor(setup);
     await S.coord.call("files", { files });
     const check = await S.coord.call("run", { setup });          // the setup's mistakes, in words (the run is not used)
@@ -241,7 +251,7 @@
     // a message for the sleeping worker; one at a time: the next goes in once the worker has taken the last
     send(msg) { this.outbox.push(msg); this.pump(); }
     pump() {
-      if (!this.outbox.length) return;
+      if (!this.outbox.length || this.dead) return;   // a closed game's worker is gone: nothing will ever take what is waiting
       if (Atomics.load(this.ctl, 0) !== 0) { setTimeout(() => this.pump(), 5); return; }
       const msg = this.outbox.shift(), bytes = new TextEncoder().encode(JSON.stringify(msg));
       if (bytes.length > this.data.length) {
@@ -282,9 +292,9 @@
       return { ok: true };
     }
     query(q) {
-      if (!this.pending || this.qwait) return Promise.resolve({ error: "no question is waiting" });
+      if (!this.pending || this.qwait || this.failed || this.end || this.dead) return Promise.resolve({ error: "no question is waiting" });
       return new Promise((resolve) => {
-        const t = setTimeout(() => { this.qwait = null; resolve({ error: "the engine did not answer" }); }, 60000);
+        const t = setTimeout(() => { this.qwait = null; resolve({ error: "the engine did not answer" }); }, 15000);   // 15 s (was 60): every look-up waits behind this one
         this.qwait = (r) => { clearTimeout(t); resolve(r); };
         this.qn = ++this.qsent;
         this.send({ k: "q", v: q });
@@ -336,10 +346,14 @@
       case "estimate": return noHuman(body.setup) || estimate(body.setup);
       case "run": {
         if (noHuman(body.setup)) return noHuman(body.setup);
+        if (estimating) return { error: "An estimate is being made with the workers: try again in a moment." };
+        if (job && !job.cancelled) return { error: "A batch is already running. Cancel it, or wait for it to finish, before starting another." };
         const files = filesFor(body.setup);
         await S.coord.call("files", { files });
         const r = await S.coord.call("run", { setup: body.setup });
         if (r.error) return r;
+        // the checks above came before two awaits: look again, since another run may have taken the pool meanwhile
+        if (estimating || (job && !job.cancelled)) { await S.coord.call("cancel", { run: r.run }); return { error: "The workers were taken by another run a moment ago: press Run again." }; }
         setups.set(r.run, body.setup);
         runBatch(r.run, body.setup, files);     // plays on in the workers; the page polls `progress`
         return r;
@@ -364,7 +378,7 @@
       case "play_check": return await playCheck(body.setup);
       case "play_start": return await playStart(body.setup, body.seed, body.resume, body.sim);
       // the page left the game (code review S5): its worker and shared memory are let go
-      case "play_close": { const g = games.get(body.game); if (g) { g.worker.terminate(); games.delete(body.game); } return { ok: true }; }
+      case "play_close": { const g = games.get(body.game); if (g) { g.dead = true; g.outbox = []; g.worker.terminate(); games.delete(body.game); } return { ok: true }; }
       case "play_poll": case "play_answer": case "play_query": {
         const g = games.get(body.game);
         if (!g) return { error: "no such game (the page was reloaded?)" };

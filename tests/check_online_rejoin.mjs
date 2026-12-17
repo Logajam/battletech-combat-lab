@@ -23,7 +23,7 @@ const store = new Map();
 const window = {};
 const ctx = vm.createContext({
   window, console, setTimeout, clearTimeout, setInterval, clearInterval, TextEncoder, TextDecoder, URLSearchParams, Blob, Response,
-  btoa, atob, Uint8Array, JSON, Math, Date, Promise, Error, String, Number, Array, Object,
+  btoa, atob, AbortController, Uint8Array, JSON, Math, Date, Promise, Error, String, Number, Array, Object,
   location: { search: "?relay=http://relay" },
   localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
   fetch: fetchStub,
