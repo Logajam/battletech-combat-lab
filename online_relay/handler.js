@@ -207,7 +207,9 @@ export class Room {
   }
 }
 
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "cache-control": "no-store" };
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "cache-control": "no-store",
+  // HARDENING (2026-12-17): the relay only ever answers JSON, so a browser must never sniff it into something else, show it in a frame or send a referrer.
+  "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; frame-ancestors 'none'", "referrer-policy": "no-referrer" };
 const json = (obj, status) => new Response(JSON.stringify(obj), { status: status || 200, headers: { ...CORS, "content-type": "application/json" } });
 
 // `roomFor(code)` gives an object with the Room methods (create, offer, setAnswer, answer), each async. `guardFor(ip)` gives {check, miss}

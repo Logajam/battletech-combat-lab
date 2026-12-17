@@ -121,4 +121,11 @@ assert.equal((await call("GET", "/room/" + live2.code, null, W))[0], 200, "ten '
   t = before + 16 * 60 * 1000;
   assert.equal((await call("GET", `/room/${wr.code}`, null, V))[0], 404, "a watcher does not stretch a waiting room's 15 minutes");
 }
+// HARDENING (2026-12-17): every answer, a refusal and the preflight included, carries the browser-safety headers
+for (const [method, path] of [["POST", "/room"], ["GET", "/room/NOPE0"], ["OPTIONS", "/room"]]) {
+  const r = await route(new Request("http://x" + path, { method, headers: { "cf-connecting-ip": "10.9.9.9" }, body: method === "POST" ? JSON.stringify({ offer: "O" }) : undefined }), roomFor, Math.random, guard);
+  assert.equal(r.headers.get("x-content-type-options"), "nosniff", method + " " + path + ": nosniff");
+  assert.match(r.headers.get("content-security-policy"), /frame-ancestors 'none'/, method + " " + path + ": CSP");
+  assert.equal(r.headers.get("referrer-policy"), "no-referrer", method + " " + path + ": referrer policy");
+}
 console.log("RELAY RECONNECT OK");
