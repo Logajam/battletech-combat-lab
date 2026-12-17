@@ -164,20 +164,23 @@ pub fn is_armored(raw_name: &str) -> bool {
     raw_name.to_uppercase().contains("(ARMORED)")
 }
 
-/// The fragments the Python's parser groups from the .mtf lines (physical weapons, shields and talons): the units the engine builds.
-const VARIABLE_SIZE_FRAGMENTS: [&str; 9] = ["HATCHET", "SWORD", "MACE", "LANCE", "CLAW", "RETRACTABLEBLADE", "VIBROBLADE", "SHIELD", "TALONS"];
-// The Battle Value's reading (2026-11-20, BV check against MegaMek): CHAINSAW .. HYPERLASER fill 2-7 slots but the equipment table gives
-// them 1, so every line of one became its own item and the BV counted it that many times; MegaMek reads talons line by line. (The table's
-// slot counts of the weapons that split across locations, like the Long Tom, were corrected instead, so that join_split_items can put
-// their parts together.) Only `BvReading` uses this list: the frozen Python's units keep the list above.
-const BV_VARIABLE_SIZE_FRAGMENTS: [&str; 19] = ["HATCHET", "SWORD", "MACE", "LANCE", "CLAW", "RETRACTABLEBLADE", "VIBROBLADE", "SHIELD",
+/// Items whose lines the loader puts together into ONE item, so one critical hit disables the whole thing (Core p.92: hitting one slot
+/// of a multi-slot item disables the item; its other slots only absorb further hits). The unit file lists such an item once per slot;
+/// the equipment table says how many slots it takes (a row left at the placeholder 1 made every line its own item: 2026-12-17, N1-N3 of
+/// the Core Rules audit, double heat sinks, probes, saws, the targeting computer). This list is for items whose size depends on the unit
+/// (a physical weapon or targeting computer grows with tonnage; a shield by type) or that the table does not size: the run of identical
+/// lines IS the item. Fixed-size items belong in the table (`mechsim/equipment.json` "slots"), and `tests/check_equipment_slots.py`
+/// fails when a table row disagrees with the unit files.
+const VARIABLE_SIZE_FRAGMENTS: [&str; 20] = ["HATCHET", "SWORD", "MACE", "LANCE", "CLAW", "RETRACTABLEBLADE", "VIBROBLADE", "SHIELD",
     "CHAINSAW", "DUALSAW", "ROCKCUTTER", "COMBINE", "BUZZSAW", "BEAGLEACTIVEPROBE", "BLOODHOUNDACTIVEPROBE",
-    "NULLSIGNATURE", "VOIDSIGNATURE", "CHAMELEON", "HYPERLASER"];
+    "NULLSIGNATURE", "VOIDSIGNATURE", "CHAMELEON", "HYPERLASER", "TARGETINGCOMPUTER"];
+
+/// Talons: the play game builds one unit from the lines; MegaMek's Battle Value reads them line by line, so `BvReading` leaves them out.
+const PLAY_ONLY_VARIABLE_FRAGMENTS: [&str; 1] = ["TALONS"];
 
 fn variable_size(canonical_name: &str) -> bool {
     let n = canonical_name.replace([' ', '-'], "").to_uppercase();
-    let fragments: &[&str] = if bv_reading() { &BV_VARIABLE_SIZE_FRAGMENTS } else { &VARIABLE_SIZE_FRAGMENTS };
-    fragments.iter().any(|f| n.contains(f)) && !n.contains("BLUESHIELD")
+    (VARIABLE_SIZE_FRAGMENTS.iter().any(|f| n.contains(f)) || (!bv_reading() && PLAY_ONLY_VARIABLE_FRAGMENTS.iter().any(|f| n.contains(f)))) && !n.contains("BLUESHIELD")
 }
 
 /// Join each set of same-named short parts of a split item whose slots add up to the item's size into ONE instance.
@@ -235,6 +238,35 @@ fn join_split_items(mech: &mut Mech, out: &mut String) {
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/// A 'Mech mounts ONE targeting computer, whose slots the book lets sit in several locations (Core p.200: its size grows with the weapons
+/// it serves): the parts a unit file lists in different locations are one item, so one critical hit to any of them disables the whole
+/// computer (Core p.92). Without this the parts in the other locations kept working.
+fn join_targeting_computer(mech: &mut Mech) {
+    let is_tc = |m: &Mech, id: ItemId| m.items[id].name.replace([' ', '-'], "").to_uppercase().ends_with("TARGETINGCOMPUTER");
+    let mut ids: Vec<ItemId> = Vec::new();
+    for slots in mech.crits.values() {
+        for s in slots {
+            if let Slot::Item(id) = s {
+                if is_tc(mech, *id) && !ids.contains(id) {
+                    ids.push(*id);
+                }
+            }
+        }
+    }
+    let Some((&first, rest)) = ids.split_first() else { return };
+    for &p in rest {
+        let add = mech.items[p].slots_occupied;
+        mech.items[first].slots_occupied += add;
+        for slots in mech.crits.values_mut() {
+            for s in slots.iter_mut() {
+                if *s == Slot::Item(p) {
+                    *s = Slot::Item(first);
                 }
             }
         }
@@ -849,6 +881,7 @@ fn parse_mtf_as_python(db: &EquipmentDb, text: &str, out: &mut String) -> Result
         }
     }
     join_split_items(&mut mech, out);
+    join_targeting_computer(&mut mech);
 
     mech.partial_wing_active = mech.crits.values().any(|slots| slots.iter().any(|s| matches!(s, Slot::Item(id) if is_partial_wing(&mech, *id))));
 
