@@ -182,9 +182,26 @@ function drawPlaylist() {
 // manual placement: the team's units start wherever they like before the first movement phase, and the engine does not limit them.
 // Every team has its own; the one dropdown (Switch sides / Fixed / Rotating / Random) is for a bot-on-bot run.
 const BOX_LABELS = ["NW", "N", "NE", "W", "C", "E", "SW", "S", "SE"];
+// THE LAST START BOX STAYS ON (the owner, 2026-12-17: a team with no box ticked refused to start; "Last box stays on"). A team always has somewhere to start: a tap
+// that would turn off its last box does nothing, the Clear button is gone, and `zoneOf`, which every reader of a team's zone goes through, puts a team's default
+// side back if it finds none (a saved game or setup from before this rule, an older browser's saved page, the Core Rulebook mode, where Place does not count).
+const rulebookZones = () => !!lab.deploy && lab.deploy.mode === "rulebook";
+const zoneEmpty = (z, rb) => !z.boxes.some(Boolean) && (rb || !z.place);   // no side ticked, and (Place not counting or off)
+const defaultSide = (ti) => [3, 5, 1, 7][ti];   // W, E, N, S: team 1 .. 4; later teams start anywhere along the edge
 function zoneOf(t, ti) {
-  if (!t.zone) { const boxes = new Array(9).fill(false); const d = [3, 5, 1, 7][ti]; if (d === undefined) boxes.fill(true); else boxes[d] = true; t.zone = { boxes, walk_on: d !== undefined, place: false }; }
-  return t.zone;
+  if (!t.zone) { const boxes = new Array(9).fill(false); const d = defaultSide(ti); if (d === undefined) boxes.fill(true); else boxes[d] = true; t.zone = { boxes, walk_on: d !== undefined, place: false }; }
+  const z = t.zone;
+  if (!Array.isArray(z.boxes) || z.boxes.length !== 9) z.boxes = new Array(9).fill(false);
+  if (zoneEmpty(z, rulebookZones())) { const d = defaultSide(ti); if (d === undefined) z.boxes = [true, true, true, true, false, true, true, true, true]; else z.boxes[d] = true; }
+  return z;
+}
+// a tap on one box of a team's grid: false (and nothing changes) when it would leave the team with none
+function toggleZoneBox(z, k) {
+  const next = { boxes: z.boxes.slice(), place: !!z.place };
+  if (k === 4) next.place = !next.place; else next.boxes[k] = !next.boxes[k];
+  if (zoneEmpty(next, rulebookZones())) return false;
+  z.boxes = next.boxes; if (k === 4) { z.place = next.place; z.walk_on = !next.place; }
+  return true;
 }
 function zoneGrid(ti, mini) {
   const t = lab.teams[ti], z = zoneOf(t, ti);
@@ -193,18 +210,17 @@ function zoneGrid(ti, mini) {
   wrap.dataset.zteam = ti;
   const set = (fn) => { fn(zoneOf(lab.teams[ti], ti)); zonesChanged(); };
   // ONE grid for both places (the owner, 2026-12-17: "Replace with the 3x3 grid used on the map tab"): the Map page's grid and the small one on a
-  // team box are this same code and the same buttons; the small one only drops the team name and the Edge / Anywhere / Clear row, and writes the
+  // team box are this same code and the same buttons; the small one only drops the team name and the Edge / Anywhere row, and writes the
   // centre box as "P" (its full name is the tooltip) so the box can stay finger-sized.
   const label = (n, k) => (k === 4 ? (mini ? "P" : "Place") : n);
   const tip = (n, k) => (k === 4 ? "Manual placement: the units start wherever the team likes on the map" : "Zone " + n);
   wrap.innerHTML = `${mini ? "" : `<div class="zname" data-zname></div>`}
     <div class="zone-grid" role="group" aria-label="Where this team starts">${BOX_LABELS.map((n, k) => `<button type="button" data-box="${k}" title="${tip(n, k)}">${label(n, k)}</button>`).join("")}</div>
-    ${mini ? "" : `<div class="zone-tools"><button class="btn small" type="button" data-edge>Edge</button><button class="btn small" type="button" data-any>Anywhere</button><button class="btn small" type="button" data-none>Clear</button></div>`}`;
-  wrap.querySelectorAll("[data-box]").forEach((b) => b.addEventListener("click", () => { if (lab.deploy.mode === "rulebook" && +b.dataset.box === 4) return; set((z) => { const k = +b.dataset.box; if (k === 4) { z.place = !z.place; z.walk_on = !z.place; } else z.boxes[k] = !z.boxes[k]; }); }));
+    ${mini ? "" : `<div class="zone-tools"><button class="btn small" type="button" data-edge>Edge</button><button class="btn small" type="button" data-any>Anywhere</button></div>`}`;
+  wrap.querySelectorAll("[data-box]").forEach((b) => b.addEventListener("click", () => { if (lab.deploy.mode === "rulebook" && +b.dataset.box === 4) return; set((z) => { toggleZoneBox(z, +b.dataset.box); }); }));
   if (!mini) {
     wrap.querySelector("[data-edge]").addEventListener("click", () => set((z) => { z.boxes = [true, true, true, true, false, true, true, true, true]; }));
     wrap.querySelector("[data-any]").addEventListener("click", () => set((z) => { z.boxes = [true, true, true, true, false, true, true, true, true]; z.place = false; z.walk_on = true; }));
-    wrap.querySelector("[data-none]").addEventListener("click", () => set((z) => { z.boxes = new Array(9).fill(false); }));
   }
   return wrap;
 }
