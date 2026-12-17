@@ -52,13 +52,25 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   // the question last answered: the loop waits for a NEW one (a held Commit can leave the answered question in place while the person's own action
   // plays, and the next question may come only after the bot has thought and its moves have played; the first CI run stopped on such a stale question)
   let last = -1;
+  // a run that has not ended by 360 s (a passing one takes about 30) stops here and prints what the page held, before the 420 s limit kills it unseen
+  const T0 = Date.now(), seen = [];
+  // and if the page itself stops answering (a script that never returns), this still says where it was
+  setTimeout(() => { console.log('STUCK (the page did not answer) after 380 s; questions seen: ' + seen.slice(-30).join(' ') + '\npage errors: ' + errs.join(' | ').slice(0, 800)); process.exit(1); }, 380000).unref();
+  const stuck = async (why) => {
+    const st = await page.evaluate(() => { const S = window.__bm || {}; return { kind: S.req && S.req.kind, unit: S.req && S.req.unit, seq: S.seq, over: !!S.over, phase: S.phaseText,
+      pb: typeof PB !== 'undefined' ? { on: PB.on, busy: PB.busy, paused: PB.paused, skip: PB.skip, queue: PB.queue && PB.queue.length } : null,
+      commit: document.querySelectorAll('[data-act="commit"]:not([disabled])').length, report: document.getElementById('report').style.display, timeline: (window.__tl || []).slice(-10) }; }).catch((e) => String(e));
+    console.log('STUCK (' + why + ') after ' + Math.round((Date.now() - T0) / 1000) + ' s; questions seen: ' + seen.slice(-30).join(' ') + '\n' + JSON.stringify(st).slice(0, 2500) + '\npage errors: ' + errs.join(' | ').slice(0, 800));
+    process.exit(1);
+  };
   for (let i = 0; i < 300; i++) {
+    if (Date.now() - T0 > 360000) await stuck('time');
     await page.waitForFunction((l) => window.__bm && (window.__bm.over || (window.__bm.req && window.__bm.seq !== l)), last, { timeout: 90000 }).catch(() => {});
-    await page.waitForFunction(() => window.__bm && (window.__bm.req || window.__bm.over), null, { timeout: 90000 });
+    await page.waitForFunction(() => window.__bm && (window.__bm.req || window.__bm.over), null, { timeout: 90000 }).catch(() => stuck('no question for 90 s'));
     last = await page.evaluate(() => window.__bm.seq);
     if (await page.evaluate(() => !!window.__bm.over)) break;
     if (await page.evaluate(() => document.getElementById('report').style.display === 'block')) { await page.locator('[data-act="report-close"]').first().click(); await page.waitForTimeout(150); }
-    const k = await page.evaluate(() => window.__bm.req && window.__bm.req.kind);
+    const k = await page.evaluate(() => window.__bm.req && window.__bm.req.kind); seen.push(k + '@' + Math.round((Date.now() - T0) / 1000));
     if (k === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForSelector('[data-act="commit"]:not([disabled])'); await hold(); await page.waitForTimeout(300); continue; }
     if (k === 'movement' || k === 'move_order') {
       // the lit hexes, or the unit's move view without any (a unit that cannot move this turn: its reach query answers an error and Commit keeps it
@@ -87,6 +99,8 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       if (planned && await page.locator('[data-act="commit"]:not([disabled])').count()) { await hold(); await page.waitForTimeout(300); continue; }
       await page.evaluate(() => send({ target: null })); await page.waitForTimeout(300); continue;
     }
+    // a fallen unit's turn opens with the stand-up question: stand (the loop did not answer it, so a run where a unit fell waited 90 s at a time until the limit)
+    if (k === 'stand_up') { await page.evaluate(() => send({ stand: true })); await page.waitForTimeout(300); continue; }
     if (k === 'tag') { await page.evaluate(() => send({ target: null })); await page.waitForTimeout(300); continue; }
     if (k === 'declaration') { await page.evaluate(() => send({ weapons: [] })); await page.waitForTimeout(300); continue; }
     if (k === 'physical') { await page.evaluate(() => send({ attacks: [] })); await page.waitForTimeout(300); continue; }

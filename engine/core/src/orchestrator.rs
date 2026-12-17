@@ -722,7 +722,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
     }
     move_terrain_events(b, mover, from_hex.as_deref());
     // no route kept (a jump, a charge, a stand-up): the line joins where it began and where it ended
-    if !b.player.units.is_empty() && b.moved_route.get(&mover).is_none_or(|r| r.is_empty()) {
+    if keeps_routes(b) && b.moved_route.get(&mover).is_none_or(|r| r.is_empty()) {
         if let (Some(f), Some(t)) = (from_hex.clone(), b.units[mover].hex.clone()) {
             if f != t {
                 b.moved_route.insert(mover, vec![f, t]);
@@ -855,12 +855,18 @@ fn move_route(b: &Battle, mover: UnitId, pick: Option<&Pick>, standup_mp: Option
     (!text.is_empty()).then_some(text)
 }
 
+/// The page draws each moved unit's route: a game with a person's units in it, and a played game that only watches (the Lab's Spectate: a
+/// Human team with no units, Daniel 2026-12-16: "The unit's path was not shown"). A batch run keeps none.
+fn keeps_routes(b: &Battle) -> bool {
+    !b.player.units.is_empty() || b.decl_feed.is_some()
+}
+
 /// MOVE_PATH, written right after the MOVE it belongs to. `stopped`: the hex and MP where the unit actually ended when it did not
 /// finish the planned route (bogged down, destroyed by a hazard): the route is cut there, and left out if it never passes through that
 /// hex at that cost (never a wrong route).
 fn emit_move_path(b: &mut Battle, mover: UnitId, mode: &str, route: Option<String>, stopped: Option<(&str, i64)>) {
     // a game with a person in it keeps the route for the page's faint moved-path lines (a jump has none: the page joins its two ends)
-    if !b.player.units.is_empty() {
+    if keeps_routes(b) {
         let hexes: Vec<String> = route.as_deref().map(|t| t.split(' ').filter_map(|s| s.split('/').next()).map(|s| s.to_string()).collect()).unwrap_or_default();
         b.moved_route.insert(mover, hexes);
     }

@@ -127,12 +127,33 @@ async function pbDrain() {
   }
 }
 // a step's units as the step left them (the next question, or the end, brings the full state). An attack is a DECLARATION (Daniel, 2026-12-16):
-// what it did is not shown until the phase's end (fire_end, phys_end), so a fire or physical step changes nothing on the map
+// what it did is not shown until the phase's end (fire_end, phys_end), so a fire or physical step changes nothing on the map. A page that only
+// watches has no questions: each step that changes the board brings what a question would (play_session.rs `board_state`; `takeBoard`), its
+// units only those the step changed
 function pbApply(it) {
-  const st = it.step || {}, state = st.k === "fire" || st.k === "phys" || st.k === "decl" ? {} : st.state || {};
-  S.units = S.units.map((u) => { const p = state[u.name]; return p ? { ...u, flip: false, ...p } : u; });   // a step's unit carries `flip` only while the arms are flipped, so its absence clears the FLIP tag
-  if (st.fx || PB.watch) { S.effects = st.fx || { fires: [], mines: [], smoke: [] }; MV.setEffects(S.effects); }
+  const st = it.step || {};
+  if (PB.watch && it.units) takeBoard(it, true);
+  else {
+    const state = st.k === "fire" || st.k === "phys" || st.k === "decl" ? {} : st.state || {};
+    S.units = S.units.map((u) => { const p = state[u.name]; return p ? { ...u, flip: false, ...p } : u; });   // a step's unit carries `flip` only while the arms are flipped, so its absence clears the FLIP tag
+    if (st.fx || PB.watch) { S.effects = st.fx || S.effects || { fires: [], mines: [], smoke: [] }; MV.setEffects(S.effects); }
+  }
+  if (PB.watch) pbWatchDecl(it);
   if (PB.watch && st.log && st.log.length) { feedLog(st.log); while (S.queue.length) S.shown.push(S.queue.shift().l); renderReport(); }
+}
+// A WATCHED BATTLE'S DECLARED FIRE (Daniel, 2026-12-16: "the persistent attack lines that can be long clicked to see details of the attack are not"
+// drawn): each fire declaration brings its unit's attacks as a question's "declared" would (play_session.rs `declared_json`); they stay on the board
+// through the phase's results, as a player's do, and go when the next phase begins. PB.inMove: the movement phase, for the placards' TMM.
+function pbWatchDecl(it) {
+  const st = it.step || {};
+  PB.inMove = st.k === "move";
+  if (st.k === "decl" && st.of === "fire") {
+    const u = pbUnit(st.unit), id = u ? u.id : -1;
+    PB.dl = [...(PB.dl || []).filter((x) => x.a !== id), ...(it.declared || [])];
+    PB.hl = [...(PB.hl || []).filter((x) => x.a !== id), ...(it.hex_declared || [])];
+  } else if (st.k !== "fire" && st.k !== "fire_end") { PB.dl = []; PB.hl = []; }
+  else return;
+  syncDeclared(PB.dl, PB.hl);
 }
 // A GAME THAT ONLY WATCHES (the Lab's Watch: a Human team with no units): the first fed step carries the units and the board (as the replay
 // mode builds them, tt_layer.js `replayBoot`)
@@ -141,6 +162,7 @@ function pbBoot(it) {
   S.units = Object.keys(h.mechs || {}).map((label, i) => { const m = h.mechs[label];
     return { id: i, name: label, mech: m.name, team: h.teams[label], tons: m.tons, walk: 0, run: 0, jump: 0, max_heat: 30, sinks: 0, moved: null, crit_alive: {}, equipment: {}, weapons: [], ...(state[label] || {}) }; });
   for (const u of S.units) S.maxLoc[u.id] = JSON.parse(JSON.stringify(h.mechs[u.name].max || {}));
+  if (it.units) takeBoard(it, true);   // the units as a question brings them: skills, MP, heat, weapons, slot names
   S.board = h.board; buildMap();
   setPhase("Watching · " + (h.team_order || []).join(" vs "));
   MV.fit(); chrome(); redraw();

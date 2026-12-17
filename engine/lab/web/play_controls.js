@@ -88,7 +88,9 @@ document.addEventListener("change", (e) => { const t = e.target; if (t.dataset &
 function sendUnjam() { const names = [...document.querySelectorAll('[data-act="sw-unjam"]')].filter((c) => c.checked).map((c) => c.dataset.name); setSwitch({ unjam: names }, S.req ? S.req.unit : S.sel); }
 // a touch on the uncovered map while the inspector is open ONLY closes it (no move, no target)
 $("icatch").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); UI.insp.open = 0; chrome(); });
-function act(t, kind, info = {}) {
+// every press of a control makes a sound (play_sound.js): its own (a switch...) or, once handled, `select` when it changed the Last line, else `press`
+function act(t, kind, info = {}) { const after = sndBefore(t, kind); try { return act0(t, kind, info); } finally { after(); } }
+function act0(t, kind, info = {}) {
   if (tabAct(t)) return;   // the tabs' own presses (play_panels.js)
   const d = t.dataset, a = d.act, D = S.decl, k = phaseKey(), side = d.side;
   // the Menu's on / off items flip a switch (play_sound.js): up when it turns on, down when it turns off (the item is lit while on)
@@ -111,7 +113,7 @@ function act(t, kind, info = {}) {
     case "step": stepStrip(d.team, +d.d); break;
     case "nexttarget": nextTarget(); break;
     case "nextunit": stepStrip("m", 1); break;
-    case "chip": { const id = +d.u, u = unit(id); if (!u) return; if (kind === "long") { openInsp("Unit", u.hex, id, `${u.name} in the strip`); return; } sndPlay("click"); chipTap(id); return; }
+    case "chip": { const id = +d.u, u = unit(id); if (!u) return; if (kind === "long") { openInsp("Unit", u.hex, id, `${u.name} in the strip`); return; } chipTap(id); return; }
     case "inspect": if (UI.insp && UI.insp.open) { UI.insp.open = 0; chrome(); return; }   // a second press closes it (prompt 2.2)
       if (UI.last) { const L = UI.last; openInsp(L.kind === "unit" ? "Unit" : "Hex", L.kind === "unit" ? (unit(L.id) || {}).hex : L.l, L.kind === "unit" ? L.id : null, "the Last line"); } return;
     case "report": UI.menu = false; toggleReport(); return;
@@ -223,7 +225,7 @@ function act(t, kind, info = {}) {
     case "ids": O.ids = !O.ids; setPref("ids", O.ids ? "1" : "0"); break;
     // SOUND (play_sound.js): the switch for every sound, and the volume in steps; turning it on plays the switch, so the level is heard
     case "snd": sndSet(!SND.on); if (SND.on) sndPlay("toggle_on"); break;
-    case "sndv": sndNextVol(); sndPlay("click"); break;
+    case "sndv": sndNextVol(); sndPlay("press"); break;
     // the performance recorder (perf_rec.js): the same item starts it and stops it; stopping shows the report
     case "perf-rec": if (!window.PERFREC) return; UI.menu = false; drawMenu();
       if (PERFREC.on()) { PERFREC.stop(); perfCard(); } else { PERFREC.start(); toast("Recording performance. To stop it and see the report: Menu, Troubleshooting."); }

@@ -1,3 +1,81 @@
+### 2026-12-17 (CR-SOUND2) - Sound wiring: select on every Last change, reselect, a press for every button; the list of sound spots - REVIEW PENDING (higher-level model)
+
+Daniel, 2026-12-17: "the "You selected something" click is being inconsistent. It plays when selecting things during the movement phase but did not
+during the attack phase. in some respects its a sound that should play whenever "Last" changes. (Note, add a different sound for clicking the same
+hex a second time.) toggle switch works on weapons. Other buttons did not have sound, such as the tabs in the wings. ... Go ahead and fix the wiring
+side of things but leave the sound choices alone for now." The placeholder sounds themselves are unchanged (he finds them "too digital"; choosing
+real ones, or a player's own, is for later).
+
+- Cause of the missing click: the map's tap listener skips the marks that answer a tap themselves (an enemy's to-hit box, a lit hex, an attack
+  line...), and the attack phase's taps all land on those. Now one capture listener on the map (play_map.js, after the drag check) plays the sound
+  for every tap, whatever handles it: `select`, or `reselect` when the same unit or hex is tapped again for the same question (play_sound.js
+  `sndMapTap`).
+- Every control: `act` (play_controls.js) is now a wrapper round the old body (`act0`). A press that made no sound of its own plays, once handled,
+  `select` if it changed the Last line (a unit chip, a pick in the inspector), else `press` (tabs, Commit, Undo, Menu, the ⋯ button). Buttons outside
+  that system (the playback bar, zoom, tilt) play `press` from one document click listener. A long press plays nothing extra. Last lines changed by
+  the game itself (a new question) make no sound: only the person's own taps do.
+- Sound names now: select (was click), reselect, press, toggle_on, toggle_off, step, turn, rocket, land. `SND.seq` counts sound calls so a press
+  never makes two.
+- THE SOUND SPOTS (for a later sound-choice section; not built): wired with placeholders: select, reselect, press, switch on / off, footstep,
+  facing tick, jump takeoff, jump landing. Not wired yet: weapon fire as each attack plays (PB.attackSound hook, silent), a physical attack as it
+  plays, a question waiting for you (your turn), a new turn or phase, Commit sent, a unit destroyed, a fall, heat shutdown or an ammo explosion, the
+  end of the game, an online opponent joining or leaving, a long press opening the inspector.
+- Checks: the page checks run silent (navigator.webdriver), so no check hears these; a node stub check of the choice logic (chip = select, button =
+  press, same hex twice = select then reselect, a switch alone = its own sound only).
+- `tests/check_web_declplay.py`: when the stall dump came in (CI, 2026-12-17) it showed the loop never answered `stand_up`: a run where a unit
+  fell waited 90 s per try until the time limit. That is the intermittent declplay hang seen on several branches. The loop now stands the unit up
+  (`send({ stand: true })`, as check_web_play.py does).
+
+### 2026-12-17 (CR-HOTSEAT1) - Two human teams in one browser: the wings and tabs follow the team being asked
+
+Daniel, 2026-12-17: "Playing both teams as a human. The engine is considering one side to be the enemy and won't show me that side's weapon tab in
+the wings, even though its that team's turn."
+
+- Cause: the play page set "my" team (`S.myTeam`) from the FIRST question of the game and kept it (it changed only after a meddle or a change of
+  control). With both teams human in one browser, the second team was "the enemy" all game: its Weapons tab read "Enemy unit: view only", and the
+  colours, the Selected bar's TN and range and the other "mine" checks treated it as the other side.
+- play_questions.js: when the game has two or more human teams and is not online, every question (except a spot) makes the asked unit's team
+  "my" team, so the wings, the tabs and the controls follow whichever human team is acting. Online play (the other team really is remote) keeps a
+  fixed team; a game with one human team never changes team; bot battles and spectating ask no questions, so nothing changes there.
+- tests/check_web_play.py section 13: a two-human game: every question's team is the player's own, and both teams' Weapons tabs are their controls.
+
+### 2026-12-17 (CR-QUERYSTALL) - A look-up overtaken by the answer is refused at once, not left to time out - REVIEW PENDING (higher-level model)
+
+check_web_declplay.py stalled at random on every open pull request (a 420 s time-out, or "no hex to move to": the next unit's lit hexes never came).
+THE CAUSE (native Lab, play_session.rs `Game`): the battle takes a waiting answer before a waiting query (`wait`), so a query sent for a question
+just before that question was answered (a Commit overtaking the fire screen's last preview) was never taken; the next question cleared it without a
+reply, and its sender waited out the full minute. The page's queries wait in one line (play.js `QUERY_LINE`), so every look-up after it waited too.
+`Slot::drop_query`: answering a question, or posting the next one, refuses a query not yet taken ("no question is waiting", which the page already
+treats as a query that did not happen). The browser build (wasm/web/engine.js) hands its worker each query and answer in the order sent, so it never had this. Test: `query_tests` (20 s wait before, 0 s
+after).
+
+### 2026-12-17 (CR-WATCH6) - A watched battle gets the unit state a player's page gets: move path, TMM, pilot skills, weapons, slot names, heat, attack lines - REVIEW PENDING (higher-level model)
+
+Daniel, 2026-12-16, watching a bot battle with Spectate: "A unit moved. I paused and selected that unit. The unit's path was not shown, the units TMM
+on the placard was not shown. For some reason the Piloting and gunnery on the selcard show ?/? ... Shooting phase, similar issue. Attack lines are
+drawn, but the persistent attack lines that can be long clicked to see details of the attack are not." 2026-12-17: "the spectator issues may not be
+all inclusive. You might be fixing issues, but not the problem that caused the issues."
+
+THE CAUSE: a player's page learns everything about the units from its questions (each carries `units_json`, the fire, mines and smoke, and the fire
+declared so far). A page that only watches (Spectate, an online watcher) gets no questions: it built its units from the replay file's header with
+placeholders (MP 0, max heat 30, no skills, no weapons, no slot names, no heat sinks) and then took only each replay step's damage and position. So
+every display that reads a question's unit state was blank or wrong there, the four reported and also the Weapons tab ("No weapons listed."), the
+Criticals tab's slot names, the heat numbers (sinks, heat from moving, heat risks), the armour pip kinds, the C3 lines and the ammunition counts;
+the fire and smoke on the ground were also cleared at every declaration.
+
+- Engine (play_session.rs): `board_state` is what a question carries of the board (units, effects, declared, hex_declared; `declared_json` builds
+  the fire lists, now shared). Every question uses it, and each fed step (but an attack's own result, which a player's page also sees only at the
+  phase's end) carries its units and effects: the first step all units with their slot names and weapons, later steps only the units the step
+  changed (about half the size). Each fed fire declaration carries its unit's declared attacks, the to-hit parts included. orchestrator.rs
+  `keeps_routes`: a played game that only watches keeps the moved routes (a game with a person's units did already; batch runs keep none). Replay
+  files are unchanged.
+- Page: play_questions.js `takeBoard` is the one place a page takes the board's state, from a question or (play_playback.js `pbApply`, `pbBoot`) a
+  watched step; a watched battle collects the declared attacks into the board's attack lines (`pbWatchDecl`, `syncDeclared`, long press for the
+  numbers) through the fire phase and clears them when the next phase starts; play_map.js `inMovement` counts a watched movement phase, so the
+  placards show the TMM of the units that moved.
+- tests/check_web_watch.py: the path, the TMM, every unit's skills and MP, weapons, slot names, heat sinks and armour kind, the lasting attack lines
+  with their numbers, and their clearing.
+
 ### 2026-12-17 (CR-MENURETURN) - Return to setup on the Menu's top level (REVIEW PENDING (higher-level model))
 
 Daniel, 2026-12-17: ""Return to setup" in the menu should be in the top level of the menu, below report a problem. (I use it the most, may as well

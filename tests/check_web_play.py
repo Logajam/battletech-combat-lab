@@ -659,6 +659,27 @@ const POLICY = (r) => {
   await page.waitForTimeout(700);
   dk.kept = await page.evaluate(() => { const f = JSON.parse(localStorage.getItem("bm_save")); return { cand: SAVE.candidate, parent: !!f.parent, branch: f.orders.events.filter((e) => e.branch).length }; });
   out.dk = dk;
+  // ---- 13: TWO HUMAN TEAMS IN ONE BROWSER (Daniel, 2026-12-17: "Playing both teams as a human. The engine is considering one side to be the enemy and
+  // won't show me that side's weapon tab in the wings, even though its that team's turn."): "my" team follows the team being asked, every question, and
+  // the acting unit's Weapons tab is its controls (not "Enemy unit: view only") for BOTH teams
+  await page.close();
+  page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
+  await page.goto(base + "/index.html");
+  const HOT = JSON.parse(JSON.stringify(SOLO)); HOT.teams[1].bot = "human";
+  await page.evaluate((s) => { localStorage.setItem("bm_play_setup", JSON.stringify(s)); localStorage.removeItem("bm_save"); localStorage.removeItem("bm_try"); }, HOT);
+  await page.goto(base + "/play.html");
+  await page.waitForFunction(() => typeof window.send === 'function' && window.__bm);
+  const hot = { asked: {}, wrong: [], weapons: {}, enemyTab: [] };
+  for (let i = 0; i < 160; i++) {
+    await page.waitForFunction(() => window.__bm.req || window.__bm.over, null, { timeout: 120000 }); if (await page.evaluate(() => window.__bm.over)) break;
+    const q = await page.evaluate(() => { const r = __bm.req, team = reqTeam(r), a = activeUnit(), fire = r.kind === "target" || r.kind === "declaration";
+      return { kind: r.kind, team, my: __bm.myTeam, fire, wtab: fire && a ? !/Enemy unit/.test(tabWeapons(a)) : null }; });
+    if (q.team && q.kind !== "spot") { hot.asked[q.team] = (hot.asked[q.team] || 0) + 1; if (q.my !== q.team) hot.wrong.push(q); }
+    if (q.fire && q.team) { if (q.wtab) hot.weapons[q.team] = (hot.weapons[q.team] || 0) + 1; else hot.enemyTab.push(q); }
+    const before = await seqNow(); await stepOnce(page); await page.waitForFunction((b) => (window.__bm.req && window.__bm.seq !== b) || window.__bm.over, before, { timeout: 120000 });
+  }
+  out.hot = hot;
   out.solo = solo;
   console.log("RESULT " + JSON.stringify(out));
   await b.close();
@@ -799,6 +820,8 @@ def main():
         dkx = out.get("dk") or {}
         report((dkx.get("resumed") or {}).get("kind") == (dkx.get("orig") or {}).get("kind") and dkx["resumed"].get("n") == dkx["orig"].get("n") and (dkx.get("rec") or {}).get("strip") and dkx["rec"].get("steps", 0) > 20, f"the desktop Lab: the play page saves, closing and opening it resumes the game, REC reads the record from the server ({dkx.get('orig')}, {dkx.get('resumed')}, {dkx.get('rec')})")
         report((dkx.get("cand") or {}).get("cand") and dkx["cand"].get("team") == "Blue" and dkx["cand"].get("label") == "Modify" and (dkx.get("kept") or {}).get("parent") and dkx["kept"].get("branch") == 1 and not dkx["kept"].get("cand"), f"the desktop Lab: Modify here opens a candidate (the bot team's question, Modify label) and holding the answer keeps it ({dkx.get('cand')}, {dkx.get('kept')})")
+        hx = out.get("hot") or {}
+        report(len(hx.get("asked") or {}) == 2 and not hx.get("wrong") and len(hx.get("weapons") or {}) == 2 and not hx.get("enemyTab"), f"two human teams in one browser: each question makes the asked team the player's own, and both teams' Weapons tabs are their controls on their own turn ({hx})")
         aw = out["page"].get("aware") or {}
         report(aw.get("title") and aw.get("moved") and not aw.get("atk") and aw.get("jump"), f"the turn line counts the units still to move, moved units carry a check, attack lines are gone in the Movement Phase (Daniel, 2026-11-28) and a jumper's MP display offers Jump ({aw})")
         ph = out["page"].get("phys")
