@@ -37,10 +37,20 @@
   // ---- the relay: a small mailbox (online_relay/) that turns the two long codes into ONE SHORT ROOM CODE. Empty = not set up: the long codes are used.
   // Put the relay's address here once it is online; `?relay=ADDRESS` (and the browser's "battlerom.relay") override it, for trying one.
   const DEFAULT_RELAY = "https://play.battlerom.com";
+  // HIJACK GUARD (2026-12-17 hardening): `?relay=ADDRESS` came from the page address, so a link someone else wrote could point every room code and
+  // connection offer (which carries the player's network address) at THEIR server. Only the project's own relay and a relay on this machine
+  // (localhost / 127.0.0.1, for trying one) are taken from the address or from the stored setting; anything else is ignored, the default relay is
+  // used, and the player is told once. The page's content security policy (connect-src) would refuse any other host anyway.
+  const relayAllowed = (u) => { try { const x = new URL(u); return x.origin === DEFAULT_RELAY || ((x.protocol === "http:" || x.protocol === "https:") && (x.hostname === "localhost" || x.hostname === "127.0.0.1")); } catch (e) { return false; } };
+  let relayWarned = false;
   function relayUrl() {
     let r = new URLSearchParams(location.search).get("relay") || "";
     if (!r) { try { r = localStorage.getItem("battlerom.relay") || ""; } catch (e) { r = ""; } }
     if (r === "off") return "";   // `?relay=off`: no relay, the long codes (the test of that way, and a way round a relay that is down)
+    if (r && !relayAllowed(r.replace(/\/+$/, ""))) {
+      if (!relayWarned) { relayWarned = true; try { alert("This link asked for the relay at " + r.replace(/^[a-z]+:\/\//i, "").split("/")[0].slice(0, 80) + ", which is not one of BattleROM's. It was ignored and the normal relay is used. To use your own relay, host your own copy of the site (see the project's README)."); } catch (e) { /* no dialogs */ } }
+      r = "";
+    }
     return (r || DEFAULT_RELAY).replace(/\/+$/, "");
   }
   // METERING (2026-12-15): no custom header, so the browser sends each call as it is, with no extra "may I?" request first (half the relay requests

@@ -44,7 +44,7 @@ const { chromium } = require('playwright');
   try {
     // ---- the thread rule, at several core counts (navigator.hardwareConcurrency set before the page's scripts run)
     for (const cores of [1, 2, 4, 8, 16]) {
-      const ctx = await b.newContext();
+      const ctx = await b.newContext({ bypassCSP: true });
       await ctx.addInitScript((c) => Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => c }), cores);
       const p = await ctx.newPage();
       await p.goto(url); await p.waitForFunction(() => window.crossOriginIsolated, null, { timeout: 20000 }).catch(() => {}); await p.waitForLoadState('load');
@@ -69,7 +69,7 @@ const { chromium } = require('playwright');
     }
 
     // ---- the page as a visitor uses it
-    const ctx = await b.newContext({ viewport: { width: 1600, height: 1000 } });
+    const ctx = await b.newContext({ bypassCSP: true, viewport: { width: 1600, height: 1000 } });
     const p = await ctx.newPage();
     p.on("pageerror", (e) => out.errors.push(e.message));
     await p.goto(url); await p.waitForFunction(() => window.crossOriginIsolated, null, { timeout: 20000 }).catch(() => {}); await p.waitForLoadState('load');
@@ -369,7 +369,7 @@ const { chromium } = require('playwright');
     check("Back closes the Viewer", !(await p.isVisible("#page-replay")));
     await ctx.close();
     // a phone: the Map tab's spare slot is "Preview map" and it opens the chosen map as a sheet
-    const mctx = await b.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
+    const mctx = await b.newContext({ bypassCSP: true, viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
     const mp = await mctx.newPage();
     await mp.goto(url); await mp.waitForFunction(() => window.LAB_WASM && document.getElementById("status").textContent === "Ready", null, { timeout: 120000 });
     await mp.click("#tab-map");
@@ -408,7 +408,7 @@ const { chromium } = require('playwright');
     check("an arrow that would pass 0 or 8 is greyed out", greyed.dn && !greyed.up, JSON.stringify(greyed));
     await mctx.close();
     // AN ABANDONED GAME COMES BACK BY ITSELF (Daniel, 2026-12-02): a game kept in the browser, a fresh visit -> straight back into it; asking for the Lab again in that tab stays
-    const rctx = await b.newContext({ viewport: { width: 800, height: 700 } });
+    const rctx = await b.newContext({ bypassCSP: true, viewport: { width: 800, height: 700 } });
     await rctx.addInitScript(() => { try { if (!localStorage.getItem("bm_seeded")) { localStorage.setItem("bm_seeded", "1"); localStorage.setItem("bm_save", "{}"); } } catch (e) { /* no storage */ } });
     const rp = await rctx.newPage();
     await rp.goto(url);

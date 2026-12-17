@@ -181,7 +181,7 @@ function fpCompare(seq) {
   window.__desync = { seq, mine: a, theirs: b };
   console.error("OUT OF STEP", window.__desync);
   setPhase(`OUT OF STEP at question ${seq}`);
-  ask(`<h3>The two games have drifted apart</h3><div class="msg">At question ${seq} this machine was asked <b>${esc(a.kind)}</b> (unit ${a.unit}); the other machine was asked <b>${esc(b.kind)}</b> (unit ${b.unit}). Use Menu, Save game to a file, and send the file with a note of what you did just before.</div>`);
+  ask(`<h3>The two games have drifted apart</h3><div class="msg">At question ${seq} this machine was asked <b>${esc(a.kind)}</b> (unit ${esc(a.unit)}); the other machine was asked <b>${esc(b.kind)}</b> (unit ${esc(b.unit)}). Use Menu, Save game to a file, and send the file with a note of what you did just before.</div>`);
 }
 // the team a question is about: its unit's, or (the move order) its first candidate's
 function reqTeam(r) { const id = r.unit != null ? r.unit : (r.candidates || [])[0]; const u = (r.units || []).find((x) => x.id === id); return u ? u.team : null; }

@@ -693,7 +693,7 @@
   $("saved-clear").addEventListener("click", () => clearSaved(true));
   // a link with a code ("index.html?join=BR1-...") opens the join window after the name is typed
   const code = new URLSearchParams(location.search).get("join");
-  if (code) { ON.pendingJoin = code; $("online-status").textContent = "You were invited to a game: type your name, then press Play online."; if (userName()) setTimeout(() => connect(code), 400); }
+  if (code) { ON.pendingJoin = code; $("online-status").textContent = "You were invited to a game: type your name, then press Play online."; if (userName() && confirm("This link invites you to an online game. Join it now? Only press OK if you know who sent it.")) setTimeout(() => connect(code), 400); }   // asked first (2026-12-17 hardening): a link must not join a stranger's game by itself
   status();
   autoRejoin();
 })();
