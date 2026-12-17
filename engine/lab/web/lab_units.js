@@ -132,25 +132,34 @@ function readyFlag(ti) {
   return `<span class="rflag${on ? " on" : ""}">${on ? "&#10003; Ready" : "Not ready"}</span>`;
 }
 function paintReadyFlags() { lab.teams.forEach((_, ti) => { const f = $(`rf-${ti}`); if (f) f.innerHTML = readyFlag(ti); const c = $(`cf-${ti}`); if (c) c.innerHTML = readyFlag(ti); }); }
+// The press-and-hold start button. A real Android phone (the owner's diagnostic log, 2026-12-17) sent `pointercancel` about 26 ms into a hold: with
+// `touch-action: manipulation` the browser may take a touch over as a page scroll (the address bar slides and the window resizes), and the hold
+// was dropped without a word. So the button takes `touch-action: none` (lab.css), its inner spans pass touches through to it, a hold that wanders
+// is allowed HOLD_STRAY pixels, and a cancel the page cannot prevent now says so. What happens at the end of a hold goes in the diagnostic log.
+const HOLD_STRAY = 90;
 function wireCommit() {
   const b = $("commit-btn"), fill = b.querySelector(".fill");
-  let t0 = 0, raf = 0;
+  let t0 = 0, raf = 0, x0 = 0, y0 = 0;
+  const note = (t) => { try { if (window.LOG) window.LOG("HOLD", t); } catch (e) { /* the log is optional */ } };
   const cancel = () => { cancelAnimationFrame(raf); t0 = 0; fill.style.width = "0"; };
   const step = () => {
     if (!t0) return;
     const p = Math.min(1, (performance.now() - t0) / HOLD_MS);
     fill.style.width = `${p * 100}%`;
-    if (p >= 1) { cancel(); startNow(); } else raf = requestAnimationFrame(step);
+    if (p >= 1) { note("hold complete: starting"); cancel(); startNow(); } else raf = requestAnimationFrame(step);
   };
   const begin = () => { if (b.disabled || t0) return; $("run-error").textContent = ""; t0 = performance.now(); raf = requestAnimationFrame(step); };
-  const early = () => { if (t0) { cancel(); $("run-error").textContent = "Press and hold the button to start."; } };
-  b.addEventListener("pointerdown", (e) => { if (e.button > 0) return; try { b.setPointerCapture(e.pointerId); } catch (x) { /* no capture */ } begin(); });
+  const early = () => { if (t0) { note("released early"); cancel(); $("run-error").textContent = "Press and hold the button to start."; } };
+  b.addEventListener("pointerdown", (e) => { if (e.button > 0) return; x0 = e.clientX; y0 = e.clientY; try { b.setPointerCapture(e.pointerId); } catch (x) { /* no capture */ } begin(); });
+  b.addEventListener("pointermove", (e) => { if (t0 && Math.hypot(e.clientX - x0, e.clientY - y0) > HOLD_STRAY) { note("finger strayed"); cancel(); $("run-error").textContent = "Keep your finger on the button until it fills."; } });
   b.addEventListener("pointerup", early);
-  b.addEventListener("pointercancel", cancel);
+  b.addEventListener("pointercancel", () => { if (t0) { note("pointercancel (the phone took the touch)"); cancel(); $("run-error").textContent = "The phone took the touch away. Hold the button again and keep your finger on it."; } });
   b.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); begin(); } });
   b.addEventListener("keyup", (e) => { if (e.key === "Enter" || e.key === " ") early(); });
   b.addEventListener("contextmenu", (e) => e.preventDefault());
   $("run-error").addEventListener("click", () => { $("run-error").textContent = ""; });   // the error toast over the status bar: a tap clears it
+  // every message the start path gives goes in the diagnostic log too, so a log from a phone says why a start was refused
+  new MutationObserver(() => { const t = $("run-error").textContent; if (t) note("message: " + t); }).observe($("run-error"), { childList: true, characterData: true, subtree: true });
 }
 
 // ---------------------------------------------------------------- windows (CL11)

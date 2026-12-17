@@ -1,3 +1,11 @@
+### 2026-12-17 (CR-HOLD-TOUCH) - The hold-to-start button was dropped by real phones (pointercancel) - REVIEW PENDING (higher-level model)
+
+The owner's diagnostic log from his Android phone (Chrome 158, Android 10), relayed 2026-12-17: some holds on Run / Watch got `pointercancel` about 26 ms in, then the window resized (the address bar moving) and blurred.
+
+- **Cause:** `.commit` had `touch-action: manipulation`, which lets the browser take a touch over as a page scroll; on a real phone a finger that moves a little starts one, the browser cancels the pointer, and `wireCommit`'s `pointercancel` handler dropped the hold with no message. Reproduced in headless Chromium: a hold that drifts 20 px gets `pointercancel` with the old style. Separate from, and in addition to, CR-STATUS-HIDES-ERRORS (a hold that DID fill and was then refused had its message hidden).
+- **Fix:** the button has `touch-action: none` (no scroll or zoom starts on it), no long-press callout or tap highlight, and its inner spans let touches through, so every hold begins on the button itself. A hold may wander 90 px (`HOLD_STRAY`) before it is dropped; a `pointercancel` or a stray finger now says so in words. The end of a hold (complete, early, strayed, cancelled) and every start-path message go into the diagnostic log (kind HOLD), so the next log from a phone shows what happened.
+- **Checks (`check_web_ui.py`, phone section):** touch-action is none; a touch hold that starts on the button's own text and drifts 40 px completes (these fail with the old style); the refusal a hold ends in reaches the log; a `pointercancel` stops the hold in words and starts nothing.
+
 ### 2026-12-17 (CR-STATUS-HIDES-ERRORS) - Run and Watch looked dead on a phone: the new status bar hid every refusal - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-17, on an Android phone: "Game isnt starting when I hold down run or watch." No rule or battle changes.
