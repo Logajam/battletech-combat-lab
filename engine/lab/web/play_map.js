@@ -98,9 +98,9 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
   // a tap: a unit (its base, its placard) or a hex; the marks that answer a tap themselves (lit hexes, arrows, deployment hexes, pills) are left alone
   svg.addEventListener("click", (e) => {
     if (e.target.closest("[data-reach],[data-arrow],[data-arrow-now],[data-deploy],[data-tn-pill],[data-atk],[data-mine],[data-stop],[data-aimhex]")) return;
-    const un = e.target.closest("[data-unit]"); if (un) { unitTap(+un.dataset.unit); return; }
+    const un = e.target.closest("[data-unit]"); if (un) { sndPlay("click"); unitTap(+un.dataset.unit); return; }   // the click of a selection (play_sound.js)
     const hx = e.target.closest("[data-hex]"), hex = hx ? hx.dataset.hex : MV.is3d() ? MV.hexAt(e.clientX, e.clientY) : null;
-    if (hex) hexTap(hex);
+    if (hex) { sndPlay("click"); hexTap(hex); }
   });
 })();
 $("zin").onclick = () => zoom(1 / 1.3); $("zout").onclick = () => zoom(1.3); $("zfit").onclick = () => { S.lastFocus = null; fit(); };

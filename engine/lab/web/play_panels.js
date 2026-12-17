@@ -1005,6 +1005,7 @@ function drawMenu() {
   m.innerHTML = `${sec("Weapons in the fire phase", it("Around the target", "wl", 'data-v="ring"', UI.wl === "ring") + it("List", "wl", 'data-v="list"', UI.wl === "list"))}
     ${sec("Look", Object.entries(LOOKS).map(([k, n]) => it(n, "look", `data-v="${k}"`, O.look === k)).join(""))}
     ${sec("View", `${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range rings for the weapon", "rings", "", O.rings)}${it("Line-of-sight shade", "los", "", O.los)}${it("Help notes", "help", "", O.help)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}${it("Field effects (ECM, probes, network waves)", "fx", "", O.fx)}${it("Effect brightness: " + O.fxb + "%", "fxb", "", false)}`)}
+    ${sec("Sound", `${it("Sound", "snd", "", SND.on)}${it("Volume: " + SND.vol + "%", "sndv", "", false)}`)}
     ${ONL ? sec("Online", `${it(ONL.peer.state === "open" ? "Connected to " + esc(ONL.peerName || "the other player") : ONL.peer.autoActive ? "Connection lost: reconnecting by itself" : "Connection lost", "online-info")}${it(ONL.peer.state === "open" ? "Reconnect (if the game is stuck)" : "Reconnect", "online-reconnect")}${it("Download the online log", "online-log")}${it("Leave the online game", "online-leave")}`) : ""}
     ${sec("Game", `${it("Report", "report")}${it("Reset controls (also: tap with two fingers)", "reset-controls")}${it("Save game to a file", "save-file")}${SAVE.parent ? it("Back to the earlier timeline", "back-parent") : ""}${SAVE.child ? it("On to the later timeline", "fwd-child") : ""}${it("Game options (also: long press Menu)", "options")}${it("Return to setup", "lab")}`)}
     ${sec("Troubleshooting", `${it("Debug info", "dbg", "", O.dbg)}${it("Label the widgets", "ids", "", O.ids)}${perfItem(it)}`)}
@@ -1125,6 +1126,7 @@ function physBox(o, loc) {
 function togglePhys(key) {
   physOpts(); const P = S.phys, o = P.list.find((x) => x.key === key); if (!o) return;
   if (o.blocked) return;   // greyed: no reason given (Daniel, 2026-12-12)
+  sndPlay(P.on.has(key) ? "toggle_off" : "toggle_on");   // the switch flips (play_sound.js)
   if (P.on.has(key)) { if (o.kind === "push") P.list.filter((x) => x.kind === "push").forEach((x) => P.on.delete(x.key)); else P.on.delete(key); return; }
   // one TYPE a turn (Core p.77): another type clears the rest; a kick is one leg
   for (const k of [...P.on]) { const x = P.list.find((y) => y.key === k); if (!x || x.kind !== o.kind || o.kind === "kick" || o.kind === "push") P.on.delete(k); }

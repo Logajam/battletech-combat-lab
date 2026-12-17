@@ -91,6 +91,8 @@ $("icatch").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopP
 function act(t, kind, info = {}) {
   if (tabAct(t)) return;   // the tabs' own presses (play_panels.js)
   const d = t.dataset, a = d.act, D = S.decl, k = phaseKey(), side = d.side;
+  // the Menu's on / off items flip a switch (play_sound.js): up when it turns on, down when it turns off (the item is lit while on)
+  if (kind === "tap" && SND_MENU_TOGGLES.has(a) && t.closest("#menu")) sndPlay(t.classList.contains("on") ? "toggle_off" : "toggle_on");
   switch (a) {
     // ---- the title line and the panels
     case "cfm": {
@@ -109,7 +111,7 @@ function act(t, kind, info = {}) {
     case "step": stepStrip(d.team, +d.d); break;
     case "nexttarget": nextTarget(); break;
     case "nextunit": stepStrip("m", 1); break;
-    case "chip": { const id = +d.u, u = unit(id); if (!u) return; if (kind === "long") { openInsp("Unit", u.hex, id, `${u.name} in the strip`); return; } chipTap(id); return; }
+    case "chip": { const id = +d.u, u = unit(id); if (!u) return; if (kind === "long") { openInsp("Unit", u.hex, id, `${u.name} in the strip`); return; } sndPlay("click"); chipTap(id); return; }
     case "inspect": if (UI.insp && UI.insp.open) { UI.insp.open = 0; chrome(); return; }   // a second press closes it (prompt 2.2)
       if (UI.last) { const L = UI.last; openInsp(L.kind === "unit" ? "Unit" : "Hex", L.kind === "unit" ? (unit(L.id) || {}).hex : L.l, L.kind === "unit" ? L.id : null, "the Last line"); } return;
     case "report": UI.menu = false; toggleReport(); return;
@@ -122,10 +124,10 @@ function act(t, kind, info = {}) {
       if (kind === "long") { openInsp(k === "move" ? "Move" : "Heat", null, u.id, "the MP / heat display"); return; }
       if (k === "fire") { const e = eq(u), h = fireHeatParts(); if (h.gen > h.diss && e.coolant && e.coolant.pods) setSwitch({ coolant: e.coolant.mode === "now" ? "auto" : "now" }, u.id).then(() => chrome()); else toast("Hold for the Heat tab"); return; }
       if (k !== "move") { toast("Hold for the Heat tab"); return; }
-      if (S.mv && S.mv.jump > 0 && !standing()) { S.jumpPref[S.mv.unit] = !jumpOn(); clearPlan(); moveIntro(); redraw(); toast(jumpOn() ? "Jump: only the jumps are lit" : "Back on the ground: walking and running"); return; }
+      if (S.mv && S.mv.jump > 0 && !standing()) { S.jumpPref[S.mv.unit] = !jumpOn(); sndPlay(jumpOn() ? "toggle_on" : "toggle_off"); clearPlan(); moveIntro(); redraw(); toast(jumpOn() ? "Jump: only the jumps are lit" : "Back on the ground: walking and running"); return; }
       toast(S.mv && S.mv.jump > 0 ? "Stand up first to jump" : "Hold for more moves"); return; }
     case "more": openInsp(k === "fire" ? "Weapons" : k === "phys" ? "Attack" : k === "end" ? "Heat" : "Move", null, (activeUnit() || {}).id, "the ⋯ button"); return;
-    case "standup": if (standing()) { S.standOn = !S.standOn; if (!S.standOn) { clearPlan(); } toast(S.standOn ? `Stand up (${S.req.tn}+)` : "Stays prone"); redraw(); } return;
+    case "standup": if (standing()) { S.standOn = !S.standOn; sndPlay(S.standOn ? "toggle_on" : "toggle_off"); if (!S.standOn) { clearPlan(); } toast(S.standOn ? `Stand up (${S.req.tn}+)` : "Stays prone"); redraw(); } return;
     case "commit":
       if (kind === "hold") { commitNow(); return; }
       // a tap: the warning pops up just above the Commit button with the choices (Daniel, 2026-11-28 / 2026-12-02), Go there or hold the button
@@ -219,6 +221,9 @@ function act(t, kind, info = {}) {
     case "dice": O.dice = !O.dice; setPref("dice", O.dice ? "1" : "0"); if ($("report").firstChild) renderReport(); break;
     case "dbg": O.dbg = !O.dbg; setPref("dbg", O.dbg ? "1" : "0"); break;
     case "ids": O.ids = !O.ids; setPref("ids", O.ids ? "1" : "0"); break;
+    // SOUND (play_sound.js): the switch for every sound, and the volume in steps; turning it on plays the switch, so the level is heard
+    case "snd": sndSet(!SND.on); if (SND.on) sndPlay("toggle_on"); break;
+    case "sndv": sndNextVol(); sndPlay("click"); break;
     // the performance recorder (perf_rec.js): the same item starts it and stops it; stopping shows the report
     case "perf-rec": if (!window.PERFREC) return; UI.menu = false; drawMenu();
       if (PERFREC.on()) { PERFREC.stop(); perfCard(); } else { PERFREC.start(); toast("Recording performance. To stop it and see the report: Menu, Troubleshooting."); }
@@ -428,10 +433,10 @@ function clearAll() {
 function toggleWeapon(w) {
   const D = S.decl, F = S.fire; D.focus = w.id;
   const st = weaponState(w);
-  if (st === "on" || (F && F.assign.get(w.id) === F.tcur)) { unassign(w); afterAssign(); return; }   // a planned weapon greyed by the stance comes off the plan
+  if (st === "on" || (F && F.assign.get(w.id) === F.tcur)) { sndPlay("toggle_off"); unassign(w); afterAssign(); return; }   // a planned weapon greyed by the stance comes off the plan
   // greyed (no shot, jammed, or set to charge by hand this turn): nothing happens and no reason is given (Daniel, 2026-12-12)
   if (!w.in_range || w.tn == null || w.jammed || weaponState(w) === "out") { redraw(); return; }
-  D.sel.add(w.id); if (F) F.assign.set(w.id, F.tcur);
+  sndPlay("toggle_on"); D.sel.add(w.id); if (F) F.assign.set(w.id, F.tcur);
   UI.aord = UI.aord.filter((x) => x !== w.id); UI.aord.push(w.id);
   afterAssign();
   const t = unit(F ? F.tcur : D.req.target); if (t && t.hex) MV.centreOn(t.hex);
