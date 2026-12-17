@@ -800,3 +800,8 @@ svg.c3e-ln { position: absolute; left: 0; top: 0; pointer-events: none; z-index:
 .infobar .info-line:has(#status:not(:empty), #estimate:not(:empty)) :is(#where, #loaded) { display: none; }
 .infobar #status, .infobar #estimate { flex: 1 1 auto; }
 .infobar #run-error:not(:empty) { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 26; flex: none; white-space: normal; overflow: visible; padding: 8px 10px; font-size: 13px; font-weight: 600; background: var(--face); border-top: 1px solid var(--bd); box-shadow: 0 -6px 14px rgba(26,26,26,.25); cursor: pointer; }
+
+/* the press-and-hold start button on a real phone (the owner's log, 2026-12-17: pointercancel 26 ms into a hold): no scrolling or zooming starts on it,
+   no long-press menu or highlight, and its inner texts pass the touch through so every hold begins on the button itself */
+.commit { touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.commit > * { pointer-events: none; }
