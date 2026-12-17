@@ -143,7 +143,7 @@ const POLICY = (r) => {
 };
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ bypassCSP: true, viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 });
   const errors = [];
   const out = { errors };
   // ---- 1 and 2: the api, scripted

@@ -15,6 +15,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 
 ### play.html
 
+- `app_height.js` (0): 
 - `bug_report.js` (0): 
 - `weapon_names.js` (8): `WN_FORMS`, `WN_KEYS`, `wnRow`, `wnFit`, `wnFitEl`, `wnFitAll`, `wnQueued`, `wnSoon`
 - `boardart.js` (0): 
@@ -34,6 +35,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 
 ### index.html
 
+- `app_height.js` (0): 
 - `lab_log.js` (0): 
 - `bug_report.js` (0): 
 - `weapon_names.js` (8): `WN_FORMS`, `WN_KEYS`, `wnRow`, `wnFit`, `wnFitEl`, `wnFitAll`, `wnQueued`, `wnSoon`
@@ -61,7 +63,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `history`
   - sent: tt_layer.js:74
   - special-cased: play.js:184, play.js:186, play.js:201
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:633, core/src/seat_link.rs:100, lab/src/main.rs:425, wasm/src/lib.rs:309
+  - rust: core/src/play_session.rs:149, core/src/play_session.rs:633, core/src/seat_link.rs:100, lab/src/main.rs:426, wasm/src/lib.rs:309
 - `los_from`
   - sent: play_questions.js:1278
   - special-cased: play.js:184
@@ -130,7 +132,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `dbg`: handler play_controls.js:224; sent -
 - `devbox`: handler play_controls.js:182; sent -
 - `dice`: handler play_controls.js:223; sent -
-- `edge`: handler play_controls.js:152; sent play.html:504, play.html:505
+- `edge`: handler play_controls.js:152; sent play.html:485, play.html:486
 - `eject-go`: handler play_controls.js:184; sent play_controls.js:340
 - `end-go`: handler play_controls.js:185; sent play_questions.js:1462
 - `flush`: handler play_controls.js:197; sent play_panels.js:78
@@ -141,10 +143,10 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `heat-cfm`: handler play_controls.js:181; sent play_controls.js:416
 - `help`: handler play_controls.js:236; sent -
 - `homing`: handler play_controls.js:176; sent play_questions.js:395
-- `iclose`: handler play_controls.js:156; sent play.html:511
+- `iclose`: handler play_controls.js:156; sent play.html:492
 - `ictx`  **NO HANDLER**: handler -; sent play_panels.js:770
 - `ids`: handler play_controls.js:225; sent -
-- `ihead`: handler play_controls.js:157; sent play.html:511, play.html:512
+- `ihead`: handler play_controls.js:157; sent play.html:492, play.html:493
 - `inspect`: handler play_controls.js:117; sent play_panels.js:171, tt_layer.js:343
 - `itab`  **NO HANDLER**: handler -; sent play_panels.js:975
 - `jump-boost`: handler play_controls.js:170; sent play_questions.js:337
@@ -185,7 +187,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `rgrip`: handler play_controls.js:159; sent play_report.js:200
 - `rings`: handler play_controls.js:238; sent -
 - `save-file`: handler play_controls.js:248; sent play.js:147
-- `selcard`: handler play_controls.js:155; sent play.html:502
+- `selcard`: handler play_controls.js:155; sent play.html:483
 - `shield`: handler play_controls.js:173; sent play_questions.js:409, play_questions.js:410
 - `snd`: handler play_controls.js:227; sent -
 - `sndv`: handler play_controls.js:228; sent -
@@ -223,10 +225,10 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `view3d`: handler play_controls.js:241; sent -
 - `watch-replay`: handler play_controls.js:257; sent play_report.js:19
 - `wb`: handler play_controls.js:144; sent play_panels.js:484
-- `wclose`: handler play_controls.js:153; sent play.html:507, play.html:509
-- `whead`  **NO HANDLER**: handler -; sent play.html:506, play.html:508
+- `wclose`: handler play_controls.js:153; sent play.html:488, play.html:490
+- `whead`  **NO HANDLER**: handler -; sent play.html:487, play.html:489
 - `wl`: handler play_controls.js:164; sent -
-- `wmore`: handler play_controls.js:154; sent play.html:507, play.html:509
+- `wmore`: handler play_controls.js:154; sent play.html:488, play.html:490
 - `wtab`  **NO HANDLER**: handler -; sent play_panels.js:944
 
 ## 5. Stored preferences and saves (`pref` / `setPref` / `localStorage`)
@@ -234,7 +236,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `atk`: play.js:23, play_controls.js:222
 - `battlerom.mekbay.id`: lab_log.js:96
 - `battlerom.mordel.key`: lab_log.js:96
-- `battlerom.relay`: online.js:42
+- `battlerom.relay`: online.js:48
 - `bm_`: play.js:21, play.js:22
 - `bm_last_played`: lab_start.js:232, lab_start.js:234, lab_start.js:237
 - `bm_play_result`: lab_start.js:229, play_report.js:41
