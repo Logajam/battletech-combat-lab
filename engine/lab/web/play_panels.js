@@ -1007,9 +1007,10 @@ function drawMenu() {
     ${sec("View", `${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range rings for the weapon", "rings", "", O.rings)}${it("Line-of-sight shade", "los", "", O.los)}${it("Help notes", "help", "", O.help)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}${it("Field effects (ECM, probes, network waves)", "fx", "", O.fx)}${it("Effect brightness: " + O.fxb + "%", "fxb", "", false)}`)}
     ${sec("Sound", `${it("Sound", "snd", "", SND.on)}${it("Volume: " + SND.vol + "%", "sndv", "", false)}`)}
     ${ONL ? sec("Online", `${it(ONL.peer.state === "open" ? "Connected to " + esc(ONL.peerName || "the other player") : ONL.peer.autoActive ? "Connection lost: reconnecting by itself" : "Connection lost", "online-info")}${it(ONL.peer.state === "open" ? "Reconnect (if the game is stuck)" : "Reconnect", "online-reconnect")}${it("Download the online log", "online-log")}${it("Leave the online game", "online-leave")}`) : ""}
-    ${sec("Game", `${it("Report", "report")}${it("Reset controls (also: tap with two fingers)", "reset-controls")}${it("Save game to a file", "save-file")}${SAVE.parent ? it("Back to the earlier timeline", "back-parent") : ""}${SAVE.child ? it("On to the later timeline", "fwd-child") : ""}${it("Game options (also: long press Menu)", "options")}${it("Return to setup", "lab")}`)}
+    ${sec("Game", `${it("Report", "report")}${it("Reset controls (also: tap with two fingers)", "reset-controls")}${it("Save game to a file", "save-file")}${SAVE.parent ? it("Back to the earlier timeline", "back-parent") : ""}${SAVE.child ? it("On to the later timeline", "fwd-child") : ""}${it("Game options (also: long press Menu)", "options")}`)}
     ${sec("Troubleshooting", `${it("Debug info", "dbg", "", O.dbg)}${it("Label the widgets", "ids", "", O.ids)}${perfItem(it)}`)}
-    ${it("Report a problem&hellip;", "bug-report")}`;   // outside the sections, so it is one tap from the Menu (keeper K10)
+    ${it("Report a problem&hellip;", "bug-report")}${it("Return to setup", "lab")}`;   // outside the sections, so each is one tap from the Menu (keeper K10;
+    // Daniel, 2026-12-17: "Return to setup" in the top level, below Report a problem, "I use it the most")
 }
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), msg.length > 60 ? 4200 : 2600); }
 
