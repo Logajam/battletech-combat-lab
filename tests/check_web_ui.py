@@ -397,12 +397,32 @@ const { chromium } = require('playwright');
     check("a short tap on Run says why nothing started, in words a phone can read", /hold/i.test(sn.text) && sn.w > 150 && sn.left >= 0 && sn.right <= sn.vw && sn.top >= 0 && sn.bottom <= sn.vh, JSON.stringify(sn));
     await mp.click("#run-error"); sn = await seen();
     check("a tap on the message clears it", sn.text === "", JSON.stringify(sn));
-    await mp.evaluate(() => { lab.teams[0].zone = { boxes: new Array(9).fill(false), walk_on: true, place: false }; save(); paintZoneGrids(); });
+    // LAST START BOX STAYS ON (the owner, 2026-12-17: a team with none ticked was refused at the start, and "Last box stays on"): a tap on a team's only lit box does nothing,
+    // on the team box's grid and on the Map page's; every other way to a team with none (an old saved page, the Core Rulebook mode, where Place does not count) puts its side back.
+    const zs = () => mp.evaluate(() => ({ boxes: lab.teams[0].zone.boxes.slice(), place: !!lab.teams[0].zone.place, lit: [...document.querySelectorAll('#teams [data-zteam="0"] [data-box].on')].map((b) => +b.dataset.box) }));
+    await mp.evaluate(() => { lab.teams[0].zone = null; zoneOf(lab.teams[0], 0); save(); paintZoneGrids(); });
+    await mp.tap('#teams [data-zteam="0"] [data-box="3"]'); await mp.waitForTimeout(200);
+    let z0 = await zs();
+    check("a tap on a team's only lit start box (team box) does nothing", z0.boxes[3] === true && z0.boxes.filter(Boolean).length === 1 && z0.lit.includes(3), JSON.stringify(z0));
+    await mp.tap('#teams [data-zteam="0"] [data-box="1"]'); await mp.tap('#teams [data-zteam="0"] [data-box="3"]'); await mp.waitForTimeout(200); z0 = await zs();
+    check("with two lit, one can be turned off", !z0.boxes[3] && z0.boxes[1], JSON.stringify(z0));
+    await mp.tap('#teams [data-zteam="0"] [data-box="1"]'); await mp.waitForTimeout(200); z0 = await zs();
+    check("and then the last one stays on", z0.boxes[1] === true && z0.boxes.filter(Boolean).length === 1, JSON.stringify(z0));
+    await mp.tap('#teams [data-zteam="0"] [data-box="4"]'); await mp.tap('#teams [data-zteam="0"] [data-box="1"]'); await mp.waitForTimeout(200); z0 = await zs();
+    check("Place alone counts as a start: with Place on, the last side box can go", z0.place === true && z0.boxes.filter(Boolean).length === 0, JSON.stringify(z0));
+    await mp.tap('#teams [data-zteam="0"] [data-box="4"]'); await mp.waitForTimeout(200); z0 = await zs();
+    check("and then Place, now the last, stays on", z0.place === true && z0.boxes.filter(Boolean).length === 0, JSON.stringify(z0));
+    const healed = await mp.evaluate(() => { lab.teams[0].zone = { boxes: new Array(9).fill(false), walk_on: true, place: false }; const sent = setup().teams[0].zone; const a = sent.boxes.some(Boolean); lab.teams[0].zone = { boxes: new Array(9).fill(false), walk_on: false, place: true }; lab.deploy.mode = "rulebook"; const b = setup().teams[0].zone.boxes.some(Boolean); lab.deploy.mode = "switch"; lab.teams[0].zone = null; zoneOf(lab.teams[0], 0); return { a, b, p: zonesProblem() }; });
+    check("a team found with no box (an old saved page, or only Place in the Core Rulebook mode) gets its side back, so nothing is refused", healed.a && healed.b && healed.p === "", JSON.stringify(healed));
+    await mp.evaluate(() => { save(); drawZones(); paintZoneGrids(); const g = document.querySelector('#zone-grids [data-zteam="0"]'); window.__mapGrid = !!g && !g.querySelector("[data-none]"); });
+    check("the Map page's grid has no Clear button", await mp.evaluate(() => window.__mapGrid));
+    // a hold's refusal for the checks below: the map is not ready (a state the page can still be in)
+    const mapWas = await mp.evaluate(() => { const o = JSON.stringify(lab.map); lab.map.mode = "one"; lab.map.one = "no-such.board"; return o; });
     await hold(mp); await mp.waitForTimeout(600); sn = await seen();
-    check("Run with a team's start boxes all unticked is refused in words you can read, on the Lab page", /no starting zone/i.test(sn.text) && sn.w > 150 && sn.right <= sn.vw && sn.path.indexOf("play") < 0, JSON.stringify(sn));
+    check("a refused start gives words you can read, on the Lab page", /map is not ready/i.test(sn.text) && sn.w > 150 && sn.right <= sn.vw && sn.path.indexOf("play") < 0, JSON.stringify(sn));
     // THE HOLD ON A REAL PHONE (the owner's log, 2026-12-17: a hold sent pointercancel 26 ms in, because the button let the browser take the touch as a scroll; others began on
     // the button's inner text): the button takes no scroll or zoom, a hold that starts on its own text and drifts 40 px still completes, and a hold the phone takes over is stopped in
-    // words. The start boxes are still unticked here, so a completed hold ends in the "no starting zone" refusal instead of starting a run.
+    // words. The map is still not ready here, so a completed hold ends in that refusal instead of starting a run.
     check("the Run button takes no browser scroll or zoom (touch-action none)", (await mp.evaluate(() => getComputedStyle(document.getElementById("commit-btn")).touchAction)) === "none");
     await mp.evaluate(() => { window.__hl = []; const o = window.LOG; window.LOG = (k, t) => { window.__hl.push(k + ": " + t); return o && o(k, t); }; document.getElementById("run-error").textContent = ""; });
     const lb = await mp.locator("#commit-btn .lab").boundingBox(), cdp = await mp.context().newCDPSession(mp), lx = lb.x + lb.width / 2, ly = lb.y + lb.height / 2;
@@ -410,14 +430,14 @@ const { chromium } = require('playwright');
     for (let i = 1; i <= 9; i++) { await mp.waitForTimeout(120); await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: lx, y: ly - 4.5 * i }] }); }
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await mp.waitForTimeout(500);
     sn = await seen(); let hl = await mp.evaluate(() => window.__hl);
-    check("a touch hold that starts on the button's own text and drifts 40 px still completes", hl.some((x) => /hold complete/.test(x)) && /no starting zone/i.test(sn.text), JSON.stringify({ hl, text: sn.text }));
-    check("the refusal a hold ends in is written to the diagnostic log", hl.some((x) => /message: .*no starting zone/i.test(x)), JSON.stringify(hl));
+    check("a touch hold that starts on the button's own text and drifts 40 px still completes", hl.some((x) => /hold complete/.test(x)) && /map is not ready/i.test(sn.text), JSON.stringify({ hl, text: sn.text }));
+    check("the refusal a hold ends in is written to the diagnostic log", hl.some((x) => /message: .*map is not ready/i.test(x)), JSON.stringify(hl));
     await mp.evaluate(() => { window.__hl.length = 0; const b = document.getElementById("commit-btn"); document.getElementById("run-error").textContent = ""; b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 9, button: 0, clientX: 10, clientY: 10 })); });
     await mp.waitForTimeout(60);
     await mp.evaluate(() => document.getElementById("commit-btn").dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 9 })));
     await mp.waitForTimeout(900); sn = await seen(); hl = await mp.evaluate(() => window.__hl);
     check("a hold the phone takes over (pointercancel) is stopped in words and starts nothing", /took the touch/i.test(sn.text) && !hl.some((x) => /hold complete/.test(x)), JSON.stringify({ hl, text: sn.text }));
-    await mp.evaluate(() => { lab.teams[0].zone = null; zoneOf(lab.teams[0], 0); save(); paintZoneGrids(); document.getElementById("run-error").textContent = ""; });
+    await mp.evaluate((was) => { lab.map = JSON.parse(was); save(); drawBoards(); document.getElementById("run-error").textContent = ""; }, mapWas);
     // THE TEAM LIST ON AN UPRIGHT PHONE (Daniel, 2026-12-15): unit and model in their own columns; Gunnery and Piloting have up and down arrows,
     // and their columns are exactly the box plus its arrows wide, so Configure and Remove show without scrolling sideways. Tried with the
     // library's longest unit name in the team, at the common phone widths.
