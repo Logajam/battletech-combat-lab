@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data: https://play.battlerom.com http://localhost:* http://127.0.0.1:* https://mordel.net https://www.mordel.net wss://mekbay.com; worker-src 'self' blob:; frame-src 'self' blob:; media-src 'self' blob: data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BattleROM</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -14,27 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="BattleROM">
-<script>
-// THE PAGE'S HEIGHT FROM THE WINDOW ITSELF (Daniel, 2026-12-16: opened from the home screen icon, "the bottom of the screen is out of bounds.
-// Rotating to landscape and back fixes it"): a full-screen app's window can settle to its final size after the page has laid itself out, and the
-// browser's viewport units (100dvh) keep the first size until a rotation. --app-h is the window's real height, measured again on every resize,
-// rotation and return to the page, and a few times while the app settles after it opens; the layout's heights use it (100dvh until it is set).
-(function () {
-  let last = 0;
-  const fit = (nudge) => {
-    const h = Math.round(window.innerHeight || document.documentElement.clientHeight || 0); if (!h || h === last) return;
-    const first = !last; last = h; document.documentElement.style.setProperty("--app-h", h + "px");
-    if (nudge && !first) window.dispatchEvent(new Event("resize"));   // the page's own layout code listens for resize; a quiet change gets one
-  };
-  fit(false);
-  addEventListener("resize", () => fit(false)); addEventListener("orientationchange", () => setTimeout(() => fit(true), 300)); addEventListener("pageshow", () => fit(true));
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) fit(true); });
-  if (window.visualViewport) visualViewport.addEventListener("resize", () => fit(true));
-  if (window.matchMedia) for (const m of ["fullscreen", "standalone"]) { const q = matchMedia("(display-mode: " + m + ")"); if (q.addEventListener) q.addEventListener("change", () => fit(true)); }
-  if (window.ResizeObserver) new ResizeObserver(() => fit(true)).observe(document.documentElement);
-  for (const ms of [0, 100, 300, 700, 1500, 3000]) setTimeout(() => fit(true), ms);
-})();
-</script>
+<script src="app_height.js"></script>
 <link rel="stylesheet" href="lab.css">
 </head>
 <body>
