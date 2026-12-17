@@ -791,3 +791,12 @@ svg.c3e-ln { position: absolute; left: 0; top: 0; pointer-events: none; z-index:
   .win.team .team-head { gap: 4px; }
   .win.team .zone-mini .zone-grid { grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 20px); }
 }
+
+/* ---- the status bar must never hide what it is telling you (the owner, 2026-12-17: "Game isnt starting when I hold down run or watch") ------
+   CAUSE: the one-line bar gave a message, the estimate and an error a share of the line AFTER the board name, the loaded count and the buttons
+   had taken theirs, so on a phone they got no width at all: a refusal ("Red has no starting zone chosen", "The map is not ready", "Press and hold
+   the button to start") was set but could not be seen, and Run / Watch looked dead. Now an error is a toast above the bar (the bar itself stays one
+   line; a tap on the toast clears it), and a message or the estimate takes the line from the board name and the loaded count while it shows. */
+.infobar .info-line:has(#status:not(:empty), #estimate:not(:empty)) :is(#where, #loaded) { display: none; }
+.infobar #status, .infobar #estimate { flex: 1 1 auto; }
+.infobar #run-error:not(:empty) { position: absolute; left: 0; right: 0; bottom: 100%; z-index: 26; flex: none; white-space: normal; overflow: visible; padding: 8px 10px; font-size: 13px; font-weight: 600; background: var(--face); border-top: 1px solid var(--bd); box-shadow: 0 -6px 14px rgba(26,26,26,.25); cursor: pointer; }
