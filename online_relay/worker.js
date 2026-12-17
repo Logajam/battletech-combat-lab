@@ -1,5 +1,5 @@
 // ONLINE PLAY RELAY on Cloudflare Workers (see handler.js for what it does and README.md for how to put it online).
-import { route, Room, TTL_MS, GAME_TTL_MS, guardFresh, guardCheck, guardMiss, GUARD_FORGET_MS } from "./handler.js";
+import { route, Room, TTL_MS, GAME_TTL_MS, guardFresh, guardCheck, guardMiss, GUARD_FORGET_MS, RULES } from "./handler.js";
 
 // one Durable Object per room code: the room's memory, which a plain Worker cannot keep between requests
 export class RoomDO {
@@ -21,10 +21,14 @@ export class GuardDO {
   constructor(state) { this.state = state; }
   async fetch(request) {
     const { m } = await request.json();
-    const now = Date.now(), v = (await this.state.storage.get("v")) || guardFresh();
+    // one state per kind: "miss" (a wrong room code; the key stays "v" so a state kept before 2026-12-17 still counts), "make" (an address starting
+    // a room) and "makeAll" (the whole relay): a lock for one kind never locks another
+    const key = m === "make" || m === "makeAll" ? "v:" + m : "v";
+    const now = Date.now(), v = (await this.state.storage.get(key)) || guardFresh();
     if (m === "check") return Response.json(guardCheck(v, now));
-    const [n, out] = guardMiss(v, now);
-    if (n) { await this.state.storage.put("v", n); await this.state.storage.setAlarm(Math.max(n.lockUntil, now) + GUARD_FORGET_MS + 60000); }
+    const rule = RULES[m] || RULES.miss;
+    const [n, out] = guardMiss(v, now, rule);
+    if (n) { await this.state.storage.put(key, n); await this.state.storage.setAlarm(Math.max(n.lockUntil, now) + rule.forget + 60000); }
     return Response.json(out);
   }
   async alarm() { await this.state.storage.deleteAll(); }

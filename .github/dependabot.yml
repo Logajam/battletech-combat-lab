@@ -1,0 +1,9 @@
+# Dependabot (2026-12-17 audit): weekly checks for known holes in the Rust packages, the workflow's actions and the relay's tools.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /engine
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

@@ -62,21 +62,33 @@ export const GUARD_MISSES = 5, GUARD_WINDOW_MS = 60 * 1000, GUARD_LOCK_MS = 60 *
 // The guard's rule, on its own so the tests and the Durable Object share it. `v` = {misses: [times], lockUntil, strikes, lastStrike}.
 export const guardFresh = () => ({ misses: [], lockUntil: 0, strikes: 0, lastStrike: 0 });
 export function guardCheck(v, now) { return v.lockUntil > now ? { locked: true, retry: Math.ceil((v.lockUntil - now) / 1000) } : { locked: false }; }
-// returns [the new state or null when nothing changed, the verdict]
-export function guardMiss(v, now) {
+// returns [the new state or null when nothing changed, the verdict]. `cfg` = {n, win, lock, lockMax, forget}: how many events inside the window lock the
+// address, for how long (doubling with each lock up to lockMax) and how long a clean spell is needed to be forgiven. Wrong room codes use GUESS_RULE.
+export const GUESS_RULE = { n: GUARD_MISSES, win: GUARD_WINDOW_MS, lock: GUARD_LOCK_MS, lockMax: GUARD_LOCK_MAX_MS, forget: GUARD_FORGET_MS };
+// ROOM CREATION LIMITS (audit 2026-12-17: only wrong codes were limited, so one script could create rooms without end and use up the free plan's daily
+// cap for everyone): one address may start 12 rooms an hour (the 13th, n below, is refused) (a household starts one or two; the lock lasts 15 minutes, doubling to 2 hours), and the
+// whole relay MAKE_ALL an hour (a lock of 5 minutes, up to 30). The same lock-out shape as the guess limit, in the same Durable Object.
+export const MAKE_EACH_RULE = { n: 13, win: 60 * 60 * 1000, lock: 15 * 60 * 1000, lockMax: 2 * 60 * 60 * 1000, forget: 2 * 60 * 60 * 1000 };
+export const MAKE_ALL_RULE = { n: 3001, win: 60 * 60 * 1000, lock: 5 * 60 * 1000, lockMax: 30 * 60 * 1000, forget: 60 * 60 * 1000 };
+export const RULES = { miss: GUESS_RULE, make: MAKE_EACH_RULE, makeAll: MAKE_ALL_RULE };
+export function guardMiss(v, now, cfg) {
+  const r = cfg || GUESS_RULE;
   if (v.lockUntil > now) return [null, guardCheck(v, now)];
-  const misses = v.misses.filter((t) => now - t < GUARD_WINDOW_MS).concat(now);
-  if (misses.length < GUARD_MISSES) return [{ ...v, misses }, { locked: false }];
-  const strikes = now - v.lastStrike > GUARD_FORGET_MS ? 1 : v.strikes + 1;
-  const n = { misses: [], strikes, lastStrike: now, lockUntil: now + Math.min(GUARD_LOCK_MS * 2 ** (strikes - 1), GUARD_LOCK_MAX_MS) };
+  const misses = v.misses.filter((t) => now - t < r.win).concat(now);
+  if (misses.length < r.n) return [{ ...v, misses }, { locked: false }];
+  const strikes = now - v.lastStrike > r.forget ? 1 : v.strikes + 1;
+  const n = { misses: [], strikes, lastStrike: now, lockUntil: now + Math.min(r.lock * 2 ** (strikes - 1), r.lockMax) };
   return [n, guardCheck(n, now)];
 }
 // an in-memory guard (the local dev server and the tests); on Cloudflare a Durable Object per address keeps the same state
 export function memoryGuard(now) {
   const by = new Map(), clock = now || Date.now;
+  const hit = (key, rule) => { const [n, out] = guardMiss(by.get(key) || guardFresh(), clock(), rule); if (n) by.set(key, n); return out; };
   return (ip) => ({
     check: async () => guardCheck(by.get(ip) || guardFresh(), clock()),
-    miss: async () => { const [n, out] = guardMiss(by.get(ip) || guardFresh(), clock()); if (n) by.set(ip, n); return out; },
+    miss: async () => hit(ip, GUESS_RULE),
+    make: async () => hit("make:" + ip, MAKE_EACH_RULE),       // one address starting a room (ip is "*all*" for the whole relay: makeAll)
+    makeAll: async () => hit("makeAll:" + ip, MAKE_ALL_RULE),
   });
 }
 
@@ -218,9 +230,10 @@ export async function route(request, roomFor, rand, guardFor) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   const url = new URL(request.url), path = url.pathname.replace(/\/+$/, "");
   const q = (k) => { const v = url.searchParams.get(k); return v === null ? undefined : v; };
-  const guard = guardFor ? guardFor(request.headers.get("cf-connecting-ip") || "local") : { check: async () => ({ locked: false }), miss: async () => ({ locked: false }) };
+  const guard = guardFor ? guardFor(request.headers.get("cf-connecting-ip") || "local") : { check: async () => ({ locked: false }), miss: async () => ({ locked: false }), make: async () => ({ locked: false }), makeAll: async () => ({ locked: false }) };
   const locked = (g) => new Response(JSON.stringify({ error: "too many wrong room codes from this network: try again later", retry: g.retry }),
     { status: 429, headers: { ...CORS, "content-type": "application/json", "retry-after": String(g.retry) } });
+  const tooMany = (msg, g) => new Response(JSON.stringify({ error: msg, retry: g.retry }), { status: 429, headers: { ...CORS, "content-type": "application/json", "retry-after": String(g.retry) } });
   const gone = (msg) => json({ error: msg || "no such room (it may have expired)" }, 404);
   const missed = async (msg) => { const g = await guard.miss(); return g.locked ? locked(g) : gone(msg); };
   const body = async () => {
@@ -234,6 +247,9 @@ export async function route(request, roomFor, rand, guardFor) {
   if (request.method === "POST" && path === "/room") {
     const b = await body();
     if (!b || typeof b.offer !== "string" || !b.offer) return json({ error: "no offer" }, 400);
+    // the creation limits (MAKE_*): this address first, then the whole relay (a locked address is not counted against the relay)
+    const mine = await guard.make(); if (mine.locked) return tooMany("too many rooms started from this network: try again later", mine);
+    const all = guardFor ? await guardFor("*all*").makeAll() : { locked: false }; if (all.locked) return tooMany("online play is very busy right now: try again in a few minutes, or use the long codes", all);
     for (let i = 0; i < 30; i++) {
       const code = newCode(rand || secureRandom);
       const token = newCode(rand || secureRandom, SECRET_LEN);   // the host's secret for reconnecting and for reading the reply
