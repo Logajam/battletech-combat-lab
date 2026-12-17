@@ -150,6 +150,7 @@ function wireCommit() {
   b.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) { e.preventDefault(); begin(); } });
   b.addEventListener("keyup", (e) => { if (e.key === "Enter" || e.key === " ") early(); });
   b.addEventListener("contextmenu", (e) => e.preventDefault());
+  $("run-error").addEventListener("click", () => { $("run-error").textContent = ""; });   // the error toast over the status bar: a tap clears it
 }
 
 // ---------------------------------------------------------------- windows (CL11)
