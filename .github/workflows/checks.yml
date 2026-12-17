@@ -41,6 +41,10 @@ jobs:
 
       # Clippy's deny-level lints only (errors, not its ~150 style warnings): 2026-12-17 one of them (`iter_skip_zero`,
       # core/src/electronics.rs) had sat unseen since the last manual pass, 2026-12-01.
+      # Known holes in the Rust packages (2026-12-17 audit: nothing checked them). Fails the job on an advisory against a package in Cargo.lock.
+      - name: Cargo audit (known holes in the Rust packages)
+        run: cargo install cargo-audit --locked && cd engine && cargo audit
+
       - name: Clippy (errors only)
         run: cd engine && cargo clippy --workspace --all-targets
 
