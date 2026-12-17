@@ -325,8 +325,9 @@
   </div>
 
   <div class="infobar" id="infobar">
-    <div class="info-line"><span id="status">Ready</span><span class="status-right"><span id="status-right"></span><button class="btn small" id="cancel-btn-2" hidden>Cancel run</button><button class="btn small report-btn" id="report-btn" title="Report a problem or make a suggestion: opens a GitHub issue with the details filled in">Report a problem</button></span></div>
-    <div class="info-line"><span class="readout" id="estimate">Press Estimate</span><span class="note" id="where"></span><span class="err" id="run-error" role="alert"></span></div>
+    <!-- ONE line on every screen (the owner, 2026-12-17): the board in use, the units loaded, then whatever the page has to say (a message, the
+         estimate, an error; each shows only while it has text), then Cancel run and Report a problem at the right. The board name gives way first. -->
+    <div class="info-line"><span class="note" id="where"></span><span id="loaded"></span><span id="status" role="status"></span><span class="readout" id="estimate"></span><span class="err" id="run-error" role="alert"></span><span class="status-right"><span id="status-right"></span><button class="btn small" id="cancel-btn-2" hidden>Cancel run</button><button class="btn small report-btn" id="report-btn" title="Report a problem or make a suggestion: opens a GitHub issue with the details filled in">Report a problem</button></span></div>
     <div class="online-box" id="online-box">
       <div class="online-roster" id="online-roster" aria-live="polite"></div>
       <label for="user-name">Your name <input type="text" id="user-name" maxlength="24" placeholder="e.g. Dana" title="Your name: it becomes your team's name in an online game"></label>
