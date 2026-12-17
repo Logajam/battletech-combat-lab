@@ -381,6 +381,26 @@ const { chromium } = require('playwright');
     await mp.click("#map-peek-close"); await mp.click("#tab-units"); await mp.waitForTimeout(300);
     // off the Map tab it goes back to what it is there: with only bots in the game, Spectate (Daniel, 2026-12-16)
     check("on the Units tab the spare slot is Spectate again (only bots play)", await mp.isVisible("#ready-btn") && (await mp.textContent("#ready-btn .l")) === "Spectate", await mp.textContent("#ready-btn .l"));
+    // THE STATUS BAR NEVER HIDES WHAT IT SAYS (the owner, 2026-12-17: "Game isnt starting when I hold down run or watch"): the one-line bar once gave the
+    // board name and the loaded count the whole line, so on a phone every refusal was set but had no width and Run looked dead. On an upright phone: the bar
+    // is ONE line, a short tap on Run answers in words that can be READ (width, inside the screen), and a start with a team's start boxes all unticked is
+    // refused in words, still on the Lab page.
+    const seen = () => mp.evaluate(() => { const e = document.getElementById("run-error"), r = e.getBoundingClientRect(); return { text: e.textContent, w: r.width, left: r.left, right: r.right, top: r.top, bottom: r.bottom, vw: window.innerWidth, vh: window.innerHeight, bar: document.getElementById("infobar").getBoundingClientRect().height, path: location.pathname }; });
+    for (const w of [360, 390, 412]) {
+      await mp.setViewportSize({ width: w, height: 780 }); await mp.waitForTimeout(200);
+      const bar = await mp.evaluate(() => document.getElementById("infobar").getBoundingClientRect().height);
+      check(`the status bar is one line on a ${w} px phone`, bar < 40, bar);
+    }
+    await mp.setViewportSize({ width: 390, height: 780 }); await mp.waitForTimeout(200);
+    const cb = await mp.locator("#commit-btn").boundingBox(); await mp.touchscreen.tap(cb.x + cb.width / 2, cb.y + cb.height / 2); await mp.waitForTimeout(300);
+    let sn = await seen();
+    check("a short tap on Run says why nothing started, in words a phone can read", /hold/i.test(sn.text) && sn.w > 150 && sn.left >= 0 && sn.right <= sn.vw && sn.top >= 0 && sn.bottom <= sn.vh, JSON.stringify(sn));
+    await mp.click("#run-error"); sn = await seen();
+    check("a tap on the message clears it", sn.text === "", JSON.stringify(sn));
+    await mp.evaluate(() => { lab.teams[0].zone = { boxes: new Array(9).fill(false), walk_on: true, place: false }; save(); paintZoneGrids(); });
+    await hold(mp); await mp.waitForTimeout(600); sn = await seen();
+    check("Run with a team's start boxes all unticked is refused in words you can read, on the Lab page", /no starting zone/i.test(sn.text) && sn.w > 150 && sn.right <= sn.vw && sn.path.indexOf("play") < 0, JSON.stringify(sn));
+    await mp.evaluate(() => { lab.teams[0].zone = null; zoneOf(lab.teams[0], 0); save(); paintZoneGrids(); document.getElementById("run-error").textContent = ""; });
     // THE TEAM LIST ON AN UPRIGHT PHONE (Daniel, 2026-12-15): unit and model in their own columns; Gunnery and Piloting have up and down arrows,
     // and their columns are exactly the box plus its arrows wide, so Configure and Remove show without scrolling sideways. Tried with the
     // library's longest unit name in the team, at the common phone widths.

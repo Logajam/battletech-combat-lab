@@ -102,7 +102,7 @@ async function start() {
   await initBrowser();
   await loadOptions();
   pickedChanged();
-  $("loaded").textContent = `${lab.units.length} units loaded`; $("loaded").title = `${lab.units.length} units, ${lab.boards.length} boards, ${lab.info.cores} cores`;
+  setStatus(""); $("loaded").textContent = `${lab.units.length} units loaded`; $("loaded").title = `${lab.units.length} units, ${lab.boards.length} boards, ${lab.info.cores} cores`;
 
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => show(t.dataset.page)));
   $("team-count").addEventListener("change", (e) => setTeamCount(+e.target.value));

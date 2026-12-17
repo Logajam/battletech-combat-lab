@@ -1,3 +1,13 @@
+### 2026-12-17 (CR-STATUS-HIDES-ERRORS) - Run and Watch looked dead on a phone: the new status bar hid every refusal - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-17, on an Android phone: "Game isnt starting when I hold down run or watch." No rule or battle changes.
+
+- **Cause (mine, from CR-SETUP-FRONT):** the one-line status bar let the board name, the loaded count and the buttons take their width first, so the error (and any message or estimate) got ZERO width on a phone. A start that is refused (for example "Red has no starting zone chosen" after a tap on the new start grid turned off a team's only box, "The map is not ready", "Press and hold the button to start") set its message, but nobody could see it. Reproduced on the live site at 390 px: the message was in the page with a width of 0. Run and Watch share those checks, hence both.
+- **Fix:** an error is now a toast over the bar (the bar stays one line; a tap on the toast clears it); a message or the estimate takes the line from the board name and loaded count while it shows; the leftover "Loading..." message is cleared when loading ends.
+- **Same cause, other symptoms:** the status message, the estimate result and the progress text were squeezed the same way; all are covered by the same rule.
+- **Check that would have caught it:** `check_web_ui.py` (phone section): the bar is one line at 360 / 390 / 412 px; a short tap on Run gives a message with real width inside the screen; Run with a team's start boxes all unticked is refused in readable words on the Lab page.
+- Open question for the owner (not changed): a tap on a lit start box turns it off, so a team can be left with none. The toast now says so; say if the last box should refuse to turn off.
+
 ### 2026-12-17 (CR-SETUP-FRONT) - Front page: team box, phone landscape and one-line status bar - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-17: team box edits (X instead of Remove team, summary centred, the 3x3 start grid instead of the checkboxes, the Colour label in line with Name and Bot), a landscape phone layout, and the status bar cut down to one line. Nothing here changes a rule or a battle.
