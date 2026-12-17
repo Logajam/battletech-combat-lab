@@ -1,3 +1,9 @@
+### 2026-12-17 (CR-MENURETURN) - Return to setup on the Menu's top level (REVIEW PENDING (higher-level model))
+
+Daniel, 2026-12-17: ""Return to setup" in the menu should be in the top level of the menu, below report a problem. (I use it the most, may as well
+make it easy to push.)" The game page's Menu (play_panels.js `drawMenu`): Return to setup leaves the Game section and sits under Report a problem,
+outside the sections, one tap from the Menu.
+
 ### 2026-12-16 (CR-SOUND1) - Basic sounds: click, switch, step, facing tick, jump (placeholders) - REVIEW PENDING (higher-level model)
 
 Daniel, 2026-12-16: "Lets get basic sounds wired in too. click for selecting an object ... Switch being flipped for a button that toggles. (Like
