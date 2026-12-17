@@ -400,6 +400,23 @@ const { chromium } = require('playwright');
     await mp.evaluate(() => { lab.teams[0].zone = { boxes: new Array(9).fill(false), walk_on: true, place: false }; save(); paintZoneGrids(); });
     await hold(mp); await mp.waitForTimeout(600); sn = await seen();
     check("Run with a team's start boxes all unticked is refused in words you can read, on the Lab page", /no starting zone/i.test(sn.text) && sn.w > 150 && sn.right <= sn.vw && sn.path.indexOf("play") < 0, JSON.stringify(sn));
+    // THE HOLD ON A REAL PHONE (the owner's log, 2026-12-17: a hold sent pointercancel 26 ms in, because the button let the browser take the touch as a scroll; others began on
+    // the button's inner text): the button takes no scroll or zoom, a hold that starts on its own text and drifts 40 px still completes, and a hold the phone takes over is stopped in
+    // words. The start boxes are still unticked here, so a completed hold ends in the "no starting zone" refusal instead of starting a run.
+    check("the Run button takes no browser scroll or zoom (touch-action none)", (await mp.evaluate(() => getComputedStyle(document.getElementById("commit-btn")).touchAction)) === "none");
+    await mp.evaluate(() => { window.__hl = []; const o = window.LOG; window.LOG = (k, t) => { window.__hl.push(k + ": " + t); return o && o(k, t); }; document.getElementById("run-error").textContent = ""; });
+    const lb = await mp.locator("#commit-btn .lab").boundingBox(), cdp = await mp.context().newCDPSession(mp), lx = lb.x + lb.width / 2, ly = lb.y + lb.height / 2;
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: lx, y: ly }] });
+    for (let i = 1; i <= 9; i++) { await mp.waitForTimeout(120); await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: lx, y: ly - 4.5 * i }] }); }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await mp.waitForTimeout(500);
+    sn = await seen(); let hl = await mp.evaluate(() => window.__hl);
+    check("a touch hold that starts on the button's own text and drifts 40 px still completes", hl.some((x) => /hold complete/.test(x)) && /no starting zone/i.test(sn.text), JSON.stringify({ hl, text: sn.text }));
+    check("the refusal a hold ends in is written to the diagnostic log", hl.some((x) => /message: .*no starting zone/i.test(x)), JSON.stringify(hl));
+    await mp.evaluate(() => { window.__hl.length = 0; const b = document.getElementById("commit-btn"); document.getElementById("run-error").textContent = ""; b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 9, button: 0, clientX: 10, clientY: 10 })); });
+    await mp.waitForTimeout(60);
+    await mp.evaluate(() => document.getElementById("commit-btn").dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 9 })));
+    await mp.waitForTimeout(900); sn = await seen(); hl = await mp.evaluate(() => window.__hl);
+    check("a hold the phone takes over (pointercancel) is stopped in words and starts nothing", /took the touch/i.test(sn.text) && !hl.some((x) => /hold complete/.test(x)), JSON.stringify({ hl, text: sn.text }));
     await mp.evaluate(() => { lab.teams[0].zone = null; zoneOf(lab.teams[0], 0); save(); paintZoneGrids(); document.getElementById("run-error").textContent = ""; });
     // THE TEAM LIST ON AN UPRIGHT PHONE (Daniel, 2026-12-15): unit and model in their own columns; Gunnery and Piloting have up and down arrows,
     // and their columns are exactly the box plus its arrows wide, so Configure and Remove show without scrolling sideways. Tried with the
