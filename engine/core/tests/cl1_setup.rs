@@ -31,7 +31,22 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
         // rivet gun, TSEMPs, reactive armor and the 'Mech Taser lost the "special rules not yet fully modeled" mark that the frozen
         // Python answer key still carries. A mark taken off (rust false, python true) is that change, not a difference.
         (Value::Bool(false), Value::Bool(true)) if path.ends_with("/special_rules") => None,
+        // 2026-12-17 (the owner: "Check and fix. Solve problems, not issues."): a multi-slot item (double heat sink, probe, saw,
+        // targeting computer ...) is ONE item that fills its slots; the frozen Python answer key makes one item of 1 slot per line.
+        // The same item now says how many slots it fills (rust more than python's 1), and the Inner Sphere machine gun array weighs 0.5 (Core p.253).
+        (Value::Number(x), Value::Number(y)) if (path.contains("/crits/") || path.contains("/equipment_systems/")) && (path.ends_with("/slots_occupied") || path.ends_with("/slots_needed")) && y.as_i64() == Some(1) && x.as_i64().is_some_and(|n| n > 1) => None,
+        // (an item is addressed by its FIRST slot, "Left Torso#2", so a later slot of it names the first, not its own line)
+        (Value::String(x), Value::String(y)) if path.ends_with("/_addr") && addr_of_first_slot(x, y) => None,
+        (Value::Number(x), Value::Number(y)) if path.contains("/crits/") && path.ends_with("/tonnage") && x.as_f64() == Some(0.5) && y.as_f64() == Some(0.25) => None,
         _ => Some(format!("{}: rust {} python {}", path, a.to_string().chars().take(120).collect::<String>(), b.to_string().chars().take(120).collect::<String>())),
+    }
+}
+
+/// "Left Torso#2" (rust) against "Left Torso#4" (python): the same location, rust's slot index at or before python's.
+fn addr_of_first_slot(rust: &str, python: &str) -> bool {
+    match (rust.rsplit_once('#'), python.rsplit_once('#')) {
+        (Some((l1, i1)), Some((l2, i2))) => l1 == l2 && matches!((i1.parse::<usize>(), i2.parse::<usize>()), (Ok(a), Ok(b)) if a < b),
+        _ => false,
     }
 }
 

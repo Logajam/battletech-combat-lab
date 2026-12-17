@@ -20960,7 +20960,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 3,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -20974,7 +20974,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "isdoubleheatsinkfreezer": {
       "canonical_name": "ISDoubleHeatSinkFreezer",
@@ -21009,7 +21009,7 @@
       ],
       "category": "misc",
       "tech_base": "Clan",
-      "slots": 1,
+      "slots": 2,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -21023,7 +21023,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "iscase": {
       "canonical_name": "ISCASE",
@@ -21185,7 +21185,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 2,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -21199,7 +21199,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "isc3iunit": {
       "canonical_name": "ISC3iUnit",
@@ -21210,7 +21210,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 2,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -21224,7 +21224,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "isartemisiv": {
       "canonical_name": "ISArtemisIV",
@@ -21455,7 +21455,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 2,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -21469,7 +21469,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "bloodhoundactiveprobe": {
       "canonical_name": "BloodhoundActiveProbe",
@@ -21481,7 +21481,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 3,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -21495,7 +21495,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "clactiveprobe": {
       "canonical_name": "CLActiveProbe",
@@ -21808,7 +21808,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 2,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -21822,7 +21822,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "spotwelder": {
       "canonical_name": "Spot Welder",
@@ -21855,7 +21855,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 3,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -21869,7 +21869,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "tracks": {
       "canonical_name": "Tracks",
@@ -22400,7 +22400,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 7,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -22414,7 +22414,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "chainsaw": {
       "canonical_name": "Chainsaw",
@@ -22423,7 +22423,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 5,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -22437,7 +22437,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "rockcutter": {
       "canonical_name": "Rock Cutter",
@@ -22446,7 +22446,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 5,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -22460,7 +22460,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "combine": {
       "canonical_name": "Combine",
@@ -22469,7 +22469,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 4,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -22483,7 +22483,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "heavy-dutypiledriver": {
       "canonical_name": "Heavy-Duty Pile Driver",
@@ -24083,7 +24083,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 2,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -24097,7 +24097,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "novacews": {
       "canonical_name": "NovaCEWS",
@@ -24614,7 +24614,7 @@
       ],
       "category": "misc",
       "tech_base": "IS",
-      "slots": 1,
+      "slots": 3,
       "crit_eligible": true,
       "explosive": false,
       "explosion_damage": null,
@@ -24628,7 +24628,7 @@
       "special_rules": false,
       "special_rules_ref": null,
       "verified": false,
-      "notes": "Not confirmed"
+      "notes": "Not confirmed | slots set 2026-12-17 so the loader groups the lines of one item (Core pp.250-254; else from the unit files)"
     },
     "lamfueltank": {
       "canonical_name": "LAM Fuel Tank",
@@ -26077,7 +26077,7 @@
         "min": 0
       },
       "battle_value": 0,
-      "tonnage": 0.25,
+      "tonnage": 0.5,
       "special_rules": false,
       "special_rules_ref": null,
       "verified": true,
