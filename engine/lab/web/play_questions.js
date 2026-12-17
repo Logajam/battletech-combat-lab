@@ -224,6 +224,18 @@ async function remoteLoop(seq) {
   }
 }
 const HANDLERS = {};
+// WHAT A PAGE KNOWS OF THE BOARD (play_session.rs `board_state`): every question brings it, and so does each step fed to a page that only watches
+// (play_playback.js `pbApply`), so a watched battle shows what a player's page does (Daniel, 2026-12-17). `part`: a fed step's "units" holds only the
+// units it changed; the rest stay as they were
+function takeBoard(r, part) {
+  if (part) { const by = new Map(r.units.map((u) => [u.id, u])); S.units = S.units.map((u) => by.get(u.id) || u); } else S.units = r.units;
+  if (r.effects) { S.effects = r.effects; MV.setEffects(r.effects); }   // fire, mines, smoke on the ground
+  for (const u of S.units) { // first sight of a unit: its full armour, structure and slot names (for the bars and the criticals tab)
+    if (!S.maxLoc[u.id]) S.maxLoc[u.id] = JSON.parse(JSON.stringify(u.locs || {}));
+    if (u.crit_names) S.critNames[u.id] = u.crit_names;
+    if (u.weapons) S.wlist[u.id] = u.weapons;
+  }
+}
 function take(r) {
   if (ONL) { syncCheck(r); ONL.peer.note("ask", { seq: S.seq, kind: r.kind, unit: r.unit === undefined ? null : r.unit, team: reqTeam(r), mine: reqTeam(r) === S.myTeam }); }
   const rem = !!(ONL && reqTeam(r) !== S.myTeam);   // a question about the other player's team: shown read-only while their answer comes over the connection
@@ -235,22 +247,21 @@ function take(r) {
     SAVE.marks.push({ at: SAVE.events.length, turn: tn ? +tn : 0, label: `${tn ? "Turn " + tn + " \u00b7 " : ""}${ph} \u00b7 ${r.name || (r.kind === "move_order" ? "who moves next" : r.kind)}${r.name ? " (" + r.kind + ")" : ""}` });
     SAVE.events.push({ post: { kind: r.kind, unit: r.unit === undefined ? null : r.unit } }); saveSoon();
   }
-  S.req = rem ? null : r; S.theirs = rem; S.units = r.units; if (r.effects) { S.effects = r.effects; MV.setEffects(r.effects); }   // fire, mines, smoke on the ground
+  S.req = rem ? null : r; S.theirs = rem; takeBoard(r);
   // A TEAM THAT LOST EVERY UNIT in a game that goes on (Daniel, 2026-12-02): the engine plays on until fewer than two teams stand; this person is told once
   // and can keep watching or leave (a game with one person and bots ends for them with "Battle over", so this is for games with several people)
   if (!S.over && S.myTeam && !S.outShown) { const mine = S.units.filter((u) => u.team === S.myTeam); if (mine.length && mine.every((u) => u.destroyed)) { S.outShown = true; showCard('<b>Your team is out</b><div class="msg">Every unit of your team has been destroyed. The battle goes on without you: you can keep watching, or leave.</div><div class="row"><button class="sm" data-act="lab">Leave</button></div>'); } }
   if (r.kind !== "fire_order") S.fo = null;
   if (r.kind !== "target" && r.kind !== "declaration") S.script = null;   // a plan never reaches past its own unit's fire questions
-  for (const u of S.units) { // first sight of a unit: its full armour, structure and slot names (for the bars and the criticals tab)
-    if (!S.maxLoc[u.id]) S.maxLoc[u.id] = JSON.parse(JSON.stringify(u.locs || {}));
-    if (u.crit_names) S.critNames[u.id] = u.crit_names;
-    if (u.weapons) S.wlist[u.id] = u.weapons;
-  }
   if (r.board && !S.board) { S.board = r.board; buildMap(); S.needFocus = true; }
   if (r.log && r.log.length) feedLog(r.log);
   releaseLog(r.kind);
   const mine = unit(r.unit ?? (r.candidates || [])[0]);
-  if (mine && r.kind !== "spot" && !ONL && (!S.myTeam || (typeof TT !== "undefined" && TT.followTeam()))) S.myTeam = mine.team;   // after a meddle or a change of control the question may be another team's
+  // after a meddle or a change of control the question may be another team's. TWO OR MORE HUMAN TEAMS IN ONE BROWSER (Daniel, 2026-12-17: "Playing both
+  // teams as a human. The engine is considering one side to be the enemy and won't show me that side's weapon tab in the wings, even though its that
+  // team's turn."): "my" team is whichever human team is being asked now, so the wings, the tabs and the controls follow the acting team. Online, the
+  // other team really is remote and S.myTeam stays fixed; a game with one human team never changes team, so it is untouched
+  if (mine && r.kind !== "spot" && !ONL && (!S.myTeam || SAVE.human.length > 1 || (typeof TT !== "undefined" && TT.followTeam()))) S.myTeam = mine.team;
   if (r.unit != null) { if (r.unit !== S.sel) UI.view = null; S.sel = r.unit; }          // a question about another unit: the pages go back to it
   S.dest = null; S.facing = null; S.facingHand = false; S.mode = null; S.decl = null; S.pv = null; S.fire = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.mv = null; S.order = false; S.views = {}; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.prone = null; S.drop = false;
   S.booby = !!(r.booby && r.booby.armed); S.boobyOk = false; S.heatOk = false; S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.flip = false; UI.atkSel = null; ask("");

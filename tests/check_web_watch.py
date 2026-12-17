@@ -7,7 +7,9 @@ down their actions to something that can be followed").
 The Lab's Watch is a team set to Human with no units: that person only watches, and the bots' battle is shown on the play page as it is played
 (engine: play_session.rs `take_human_teams` and the live step feed; page: play_playback.js). A battle of two bot teams is started on the real
 engine with a watcher, at the fastest playback speed, and the page is followed to the end: the map is built from the feed, the playback bar
-shows, a unit is seen moving hex by hex, an attack line is drawn with its weapons listed in the unit card, and the battle ends with no page error.
+shows, a unit is seen moving hex by hex, an attack line is drawn with its weapons listed in the unit card, a moved unit shows its path and TMM, every unit
+its pilot's skills, weapons, slot names and heat sinks (all of a player's unit state: play_session.rs `board_state`), the declared attack
+lines stay through the fire phase, and the battle ends with no page error.
 Needs node + Playwright + cargo. Exit 0 = pass, 77 = skipped.
 """
 import json, os, shutil, socket, subprocess, sys, tempfile
@@ -42,6 +44,17 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       // every attack shown lists its weapons (the phase's later attacks once showed an empty card: their records come with the first)
       if (PB.card && PB.card !== seen.lastCard) { if (PB.card.includes('class="pbh"')) seen.holds++; else { seen.cards++; if (!PB.card.includes('class="pbw"')) seen.bare++; } } seen.lastCard = PB.card;
       for (const u of (S.units || [])) { const h = (seen.hexes[u.label] = seen.hexes[u.label] || []); if (u.hex && h[h.length - 1] !== u.hex) h.push(u.hex); }
+      // what a player's page shows of the battle, here too (Daniel, 2026-12-16, watching bots): the moved unit's path and its TMM on the placard in
+      // the movement phase, the pilots' skills, and the declared attack lines that stay through the fire phase (long press for their numbers)
+      const us = S.units || [];
+      if (us.some((u) => u.moved && u.route && u.route.length >= 2)) seen.route = true;
+      if (typeof movedMark === 'function' && us.some((u) => movedMark(u) && u.tmm != null)) seen.tmm = true;
+      if (us.length && us.every((u) => u.gunnery != null && u.piloting != null && u.walk > 0)) seen.skills = true;
+      if (UI.mine.length && document.querySelector('[data-mine-line]')) { seen.mine = Math.max(seen.mine || 0, UI.mine.length); if (UI.mine.some((m) => m.w.length && m.w[0].parts)) seen.mineParts = true; }
+      if (PB.inMove && UI.mine.length) seen.mineInMove = (seen.mineInMove || 0) + 1;
+      // the rest of what a player's questions bring of each unit (Daniel, 2026-12-17: the issues may share one cause; play_session.rs `board_state`):
+      // its weapons and slot names (Weapons and Criticals tabs), its heat sinks and its armour kind
+      if (us.length && us.every((u) => (S.wlist[u.id] || []).length && Object.keys(S.critNames[u.id] || {}).length && u.sinks > 0 && u.armor_kind)) seen.sheet = true;
     }, 30);
   });
   await page.waitForFunction(() => typeof PB !== 'undefined' && PB.watch && S.board && S.units && S.units.length === 4, null, { timeout: 60000 });
@@ -55,6 +68,12 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(r.seen.card >= 1, 'the unit card lists the weapons of an attack (' + r.seen.card + ' rows at most)');
   ok(r.seen.cards >= 3 && r.seen.bare === 0, 'every attack shown lists its weapons (' + r.seen.cards + ' attacks seen, ' + r.seen.bare + ' with none)');
   ok(r.seen.holds >= 1, 'a unit that holds fire gets its turn in the declarations (' + r.seen.holds + ' seen)');
+  ok(!!r.seen.route, 'a moved unit carries the path of its move');
+  ok(!!r.seen.tmm, 'a moved unit shows its TMM on the placard in the movement phase');
+  ok(!!r.seen.skills, 'every unit has its gunnery, piloting and MP (the unit card showed ?/?)');
+  ok(r.seen.mine >= 2 && r.seen.mineParts, 'declared attack lines stay on the board with their numbers (' + (r.seen.mine || 0) + ' at most)');
+  ok(!r.seen.mineInMove, 'the attack lines go when the next phase begins');
+  ok(!!r.seen.sheet, 'every unit has its weapons, slot names, heat sinks and armour kind, as a player\'s page has them');
   ok(r.footstep && r.sound, 'the footstep and weapon sound hooks are there');
   ok(/Battle over/.test(r.phase) && r.log > 10, 'the battle ends and its log is shown: ' + r.phase);
   ok(errs.length === 0, 'no page error ' + errs.join(' '));

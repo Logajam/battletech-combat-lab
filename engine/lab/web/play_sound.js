@@ -1,7 +1,11 @@
 "use strict";
 // BATTLEROM play page: SOUNDS (Daniel, 2026-12-16). "sounds needs to be a background element. Its best if its not noticed, it just provides audio
 // feedback that something is happening." The events he named:
-//   click  - selecting an object ("Basic feedback that you have clicked an object"): a tap on a unit or a hex on the map, a unit chip in the strip
+//   select   - selecting an object ("Basic feedback that you have clicked an object"; 2026-12-17: "in some respects its a sound that should play
+//              whenever "Last" changes"): every tap on the map (a unit, a hex, a lit hex, a target's box, an attack line), in every phase, and any
+//              control whose press changes the Last line (a unit chip, a pick in the inspector)
+//   reselect - "add a different sound for clicking the same hex a second time": the same unit or hex tapped again on the map, same question
+//   press    - every other button (2026-12-17: "Other buttons did not have sound, such as the tabs in the wings"): tabs, Commit, Undo, Menu...
 //   toggle - "Switch being flipped for a button that toggles. (Like selecting a weapon in the weapons grid)": the weapon and physical-attack boxes,
 //            the jump and stand-up toggles, the Menu's on / off items. A switch turned on clicks up, turned off clicks down.
 //   step   - "Walking sound (I personally think a bass drum type sound) It activates ever hex the unit moves into"
@@ -18,11 +22,11 @@
 // hops or 4x playback do not pile up), at most a few at once, nothing while the page is hidden. The page checks (Playwright) play no sound.
 // A sound must never stop the game: every call is wrapped.
 const SND_FILES = {
-  // click: "sounds/click.ogg", toggle_on: "sounds/toggle_on.ogg", toggle_off: "sounds/toggle_off.ogg", step: "sounds/step.ogg", turn: "sounds/turn.ogg",
+  // select: "sounds/select.ogg", reselect: "sounds/reselect.ogg", press: "sounds/press.ogg", toggle_on: "sounds/toggle_on.ogg", toggle_off: "sounds/toggle_off.ogg", step: "sounds/step.ogg", turn: "sounds/turn.ogg",
   // rocket: "sounds/rocket.ogg", land: "sounds/land.ogg",
 };
 // each sound's shortest gap (ms) from the last time it played: closer calls are dropped, not queued
-const SND_GAP = { click: 40, toggle_on: 40, toggle_off: 40, step: 60, turn: 60, rocket: 150, land: 60 };
+const SND_GAP = { select: 40, reselect: 40, press: 40, toggle_on: 40, toggle_off: 40, step: 60, turn: 60, rocket: 150, land: 60 };
 const SND_VOICES = 6;                         // at most this many sounds at once
 const SND_LEVELS = ["10", "25", "50", "75", "100"];   // the Menu's volume steps, percent
 const SND = {
@@ -30,6 +34,8 @@ const SND = {
   vol: SND_LEVELS.includes(pref("sndv", "25")) ? pref("sndv", "25") : "25",   // percent, saved
   allowed: !navigator.webdriver,              // the page checks run silent
   ctx: null, master: null, bufs: {}, last: {}, voices: 0,
+  seq: 0,                                     // counts every call of sndPlay (played or not): a press that already made its own sound makes no other
+  tap: null,                                  // the last map tap: {key, seq} (S.seq: the same question), for `reselect`
 };
 // the browser lets a page make sound only after a touch or a click on it: the first one starts the audio (and loads any files)
 function sndUnlock() {
@@ -52,6 +58,7 @@ function sndSet(on) { SND.on = on; setPref("snd", on ? "1" : "0"); sndLevel(); }
 function sndNextVol() { SND.vol = SND_LEVELS[(SND_LEVELS.indexOf(SND.vol) + 1) % SND_LEVELS.length]; setPref("sndv", SND.vol); sndLevel(); }
 // PLAY ONE SOUND by name; `x` = {ms: a jump's flight time}. Dropped (never queued) when muted, hidden, too soon after the same sound, or too many play.
 function sndPlay(name, x = {}) {
+  SND.seq++;
   try {
     if (!SND.allowed || !SND.on || !SND.ctx || SND.ctx.state !== "running" || document.hidden) return;
     const now = performance.now(); if (now - (SND.last[name] || -1e9) < (SND_GAP[name] || 40) || SND.voices >= SND_VOICES) return;
@@ -59,7 +66,7 @@ function sndPlay(name, x = {}) {
     const t = SND.ctx.currentTime + 0.005, out = SND.ctx.createGain(); out.connect(SND.master);
     let end;
     if (SND.bufs[name]) { const s = SND.ctx.createBufferSource(); s.buffer = SND.bufs[name]; s.connect(out); s.start(t); end = s; }
-    else end = (SND_SYNTH[name] || SND_SYNTH.click)(SND.ctx, out, t, x);
+    else end = (SND_SYNTH[name] || SND_SYNTH.select)(SND.ctx, out, t, x);
     SND.voices++; end.onended = () => { SND.voices = Math.max(0, SND.voices - 1); try { out.disconnect(); } catch (e) { /* gone */ } };
   } catch (e) { /* a sound must never stop the game */ }
 }
@@ -84,7 +91,11 @@ function sndThump(c, out, t, k) {
   return sndTone(c, out, t, { f0: 95 * k.pitch, f1: 42 * k.pitch, dur: 0.22 * k.len, peak: 0.9 * k.gain });
 }
 const SND_SYNTH = {
-  click: (c, out, t) => sndTone(c, out, t, { type: "triangle", f0: 1900, f1: 1500, dur: 0.035, peak: 0.25 }),
+  select: (c, out, t) => sndTone(c, out, t, { type: "triangle", f0: 1900, f1: 1500, dur: 0.035, peak: 0.25 }),
+  // the same thing again: two quick lower ticks
+  reselect: (c, out, t) => { sndTone(c, out, t, { type: "triangle", f0: 1300, f1: 1100, dur: 0.025, peak: 0.18 }); return sndTone(c, out, t + 0.045, { type: "triangle", f0: 1300, f1: 1100, dur: 0.025, peak: 0.18 }); },
+  // a plain button: a soft, short knock, quieter than a selection
+  press: (c, out, t) => sndTone(c, out, t, { type: "sine", f0: 700, f1: 500, dur: 0.03, peak: 0.18 }),
   toggle_on: (c, out, t) => { sndTone(c, out, t, { type: "square", f0: 1100, dur: 0.018, peak: 0.08 }); return sndTone(c, out, t + 0.03, { type: "square", f0: 1650, dur: 0.022, peak: 0.1 }); },
   toggle_off: (c, out, t) => { sndTone(c, out, t, { type: "square", f0: 1650, dur: 0.018, peak: 0.08 }); return sndTone(c, out, t + 0.03, { type: "square", f0: 1100, dur: 0.022, peak: 0.1 }); },
   step: (c, out, t) => sndThump(c, out, t, { pitch: 1, gain: 1, len: 1 }),
@@ -103,3 +114,31 @@ PB.turnstep = () => sndPlay("turn");
 PB.jumpstart = (e) => sndPlay("rocket", { ms: e.ms });
 // the Menu's on / off items that click like a switch (play_controls.js `act`); Sound itself plays its own, once it is on
 const SND_MENU_TOGGLES = new Set(["cvd", "rings", "los", "help", "labels", "atk", "fx", "dbg", "ids", "view3d"]);
+
+// ---- WHICH SOUND A PRESS MAKES (2026-12-17). A press that played nothing of its own (a switch, a weapon box...) plays, once it has been handled:
+// `select` when it changed the Last line, else `press`. A tap on the map plays `select`, or `reselect` for the same unit or hex as the last map tap.
+const sndLastKey = () => { const L = typeof UI !== "undefined" && UI.last; return L ? L.kind + ":" + (L.kind === "unit" ? L.id : L.l) : ""; };
+// play_controls.js `act`: called before the press is handled; returns the function to call after it
+function sndBefore(t, kind) {
+  const s0 = SND.seq, l0 = sndLastKey();
+  return () => { try {
+    if (!t || t.disabled || kind === "long") return;   // a long press opens the inspector: its own sound is the select of what it shows, if any
+    setTimeout(() => { if (SND.seq === s0) sndPlay(sndLastKey() !== l0 && UI.last ? "select" : "press"); }, 0);   // after any work the press set off
+  } catch (e) { /* never stops the game */ } };
+}
+// play_map.js: a click on the map (not a drag): which unit or hex it hit, then the sound once every handler of the click has run
+function sndMapTap(e) {
+  try {
+    const s0 = SND.seq, el = e.target.closest && e.target.closest("[data-unit],[data-tn-pill],[data-hex],[data-reach],[data-deploy],[data-aimhex],[data-stop],[data-arrow],[data-arrow-now],[data-atk],[data-mine]");
+    const d = el ? el.dataset : {}, uid = d.unit != null ? d.unit : d.tnPill;
+    const hx = el ? (d.hex || d.reach || d.deploy || d.aimhex || d.stop) : MV.is3d() ? MV.hexAt(e.clientX, e.clientY) : null;
+    const key = uid != null ? "u" + uid : hx ? "h" + hx : el ? JSON.stringify(d) : null; if (!key) return;
+    const again = !!SND.tap && SND.tap.key === key && SND.tap.seq === S.seq; SND.tap = { key, seq: S.seq };
+    setTimeout(() => { if (SND.seq === s0) sndPlay(again ? "reselect" : "select"); }, 0);
+  } catch (err) { /* never stops the game */ }
+}
+// the buttons outside that press system (the playback bar, the zoom and tilt buttons): `press`, unless the click made a sound of its own
+document.addEventListener("click", (e) => { try {
+  const b = e.target.closest && e.target.closest("button"); if (!b || b.disabled || b.closest("[data-act]") || b.closest("svg")) return;
+  const s0 = SND.seq; setTimeout(() => { if (SND.seq === s0) sndPlay("press"); }, 0);
+} catch (err) { /* never stops the game */ } }, true);

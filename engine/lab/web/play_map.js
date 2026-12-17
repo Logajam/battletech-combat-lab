@@ -93,14 +93,16 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
   const reset = () => { ptrs.clear(); MV.pinchEnd(); cancel(); };
   window.addEventListener("blur", reset); document.addEventListener("visibilitychange", () => { if (document.hidden) reset(); });
   svg.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  // the sound of a tap on the map, in every phase (play_sound.js): after the drag check above, so a pan makes none
+  svg.addEventListener("click", (e) => { if (!e.defaultPrevented) sndMapTap(e); }, true);
   svg.addEventListener("contextmenu", (e) => { if (MV.mode === "3d") e.preventDefault(); });   // right-drag orbits the 3D view: no browser menu there
   svg.addEventListener("wheel", (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
   // a tap: a unit (its base, its placard) or a hex; the marks that answer a tap themselves (lit hexes, arrows, deployment hexes, pills) are left alone
   svg.addEventListener("click", (e) => {
     if (e.target.closest("[data-reach],[data-arrow],[data-arrow-now],[data-deploy],[data-tn-pill],[data-atk],[data-mine],[data-stop],[data-aimhex]")) return;
-    const un = e.target.closest("[data-unit]"); if (un) { sndPlay("click"); unitTap(+un.dataset.unit); return; }   // the click of a selection (play_sound.js)
+    const un = e.target.closest("[data-unit]"); if (un) { unitTap(+un.dataset.unit); return; }
     const hx = e.target.closest("[data-hex]"), hex = hx ? hx.dataset.hex : MV.is3d() ? MV.hexAt(e.clientX, e.clientY) : null;
-    if (hex) { sndPlay("click"); hexTap(hex); }
+    if (hex) hexTap(hex);
   });
 })();
 $("zin").onclick = () => zoom(1 / 1.3); $("zout").onclick = () => zoom(1.3); $("zfit").onclick = () => { S.lastFocus = null; fit(); };
@@ -454,5 +456,5 @@ function fracs(u) {
   return { a: am ? Math.max(0, a / am) : 1, s: sm ? Math.max(0, st / sm) : 1, h: Math.min(1, (u.heat || 0) / Math.max(1, u.max_heat || 30)) };
 }
 // MOVED THIS TURN (Section 24 item 3): during the Movement Phase a unit that has moved carries a check mark (map, placard, strip)
-const inMovement = () => !!S.req && ["move_order", "movement", "stand_up", "boost", "jump_boost"].includes(S.req.kind);
+const inMovement = () => (!!S.req && ["move_order", "movement", "stand_up", "boost", "jump_boost"].includes(S.req.kind)) || (typeof PB !== "undefined" && PB.watch && !!PB.inMove);
 const movedMark = (u) => inMovement() && !!u.moved && !u.destroyed;

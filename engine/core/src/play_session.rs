@@ -325,6 +325,16 @@ struct Slot {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+impl Slot {
+    /// A query not yet taken by the battle is refused at once ("no question is waiting"), so its sender does not wait out its time.
+    fn drop_query(&mut self) {
+        if let Some((n, _)) = self.query.take() {
+            self.query_reply = Some((n, json!({"error": "no question is waiting"})));
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub struct Game {
     slot: Mutex<Slot>,
     cv: Condvar,
@@ -337,7 +347,7 @@ impl Link for Game {
         s.seq += 1;
         s.pending = Some(request.clone());
         s.answer = None;
-        s.query = None;
+        s.drop_query();
         self.cv.notify_all();
     }
     fn wait(&self) -> Incoming {
@@ -445,6 +455,10 @@ impl Game {
         }
         s.pending = None;
         s.answer = Some(answer);
+        // a query sent for this question that the battle has not taken yet never will be (it takes the answer first): it is refused now, not left
+        // to time out. Its sender waited a minute, and the page's queries wait in one line, so every look-up after it (the next unit's lit hexes)
+        // waited too: the stalls of check_web_declplay.py (2026-12-17), where a Commit overtook the fire screen's last preview
+        s.drop_query();
         self.cv.notify_all();
         Ok(())
     }
@@ -521,6 +535,8 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
     let mut marks = {
         let (history, control, rec) = (history.clone(), control.clone(), rec.clone());
         let mut head_sent = false;
+        // each unit as the page last got it (`units_json`): a step sends only the units it changed
+        let mut sent_units: Vec<Value> = Vec::new();
         move |b: &mut Battle, turn: i64, label: &str| {
             let info = b.step_info.clone();
             {
@@ -532,7 +548,29 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
                 h.mark(b, turn, label);
                 // spectator playback: the step just marked goes to the page as it happens (the first one carries the units and the board)
                 if rec.live() {
-                    rec.feed(h.feed_item(b, !head_sent));
+                    let mut it = h.feed_item(b, !head_sent);
+                    // a page that only watches gets no questions: each step brings what a question would of the board (`board_state`), except
+                    // an attack's own result, which a player's page also sees only at the phase's end (Daniel, 2026-12-17: the spectator's missing
+                    // paths, TMM, skills and attack lines were "issues" of one problem: the watching page had none of a question's state). After the
+                    // first step only the units a step changed are sent ("units" holds those; the page keeps the rest), so a long battle stays small.
+                    if !matches!(it["step"]["k"].as_str(), Some("fire" | "phys")) {
+                        for (k, v) in board_state(b, !head_sent) {
+                            match k {
+                                "units" => {
+                                    let all = v.as_array().cloned().unwrap_or_default();
+                                    let changed: Vec<Value> = all.iter().enumerate().filter(|(i, u)| !head_sent || sent_units.get(*i) != Some(*u)).map(|(_, u)| u.clone()).collect();
+                                    // the first step's units carry their slot names and weapons, which later ones leave out: keep the comparison like for like
+                                    sent_units = if head_sent { all } else { units_json(b, false).as_array().cloned().unwrap_or_default() };
+                                    if !changed.is_empty() || !head_sent {
+                                        it["units"] = json!(changed);
+                                    }
+                                }
+                                "declared" | "hex_declared" => {}
+                                _ => it[k] = v,
+                            }
+                        }
+                    }
+                    rec.feed(it);
                     head_sent = true;
                 }
             }
@@ -577,6 +615,16 @@ fn flush_decl(b: &mut Battle, link: &dyn Link, done: usize) {
         b.decl_at.1 += 1;
         it["i"] = json!(i);
         it["d"] = json!(b.decl_at.1);
+        // a fire declaration carries its unit's declared attacks as a question's "declared" / "hex_declared" do (`declared_json`), so a page that
+        // only watches keeps the board's attack lines through the phase, long press for the numbers (Daniel, 2026-12-16)
+        if live && it["step"]["of"] == "fire" {
+            let name = it["step"]["unit"].as_str().unwrap_or("").to_string();
+            if let Some(u) = (0..b.units.len()).find(|&u| b.units[u].side_name.as_deref() == Some(name.as_str())) {
+                let (units, hexes) = declared_json(b, Some(u));
+                it["declared"] = units;
+                it["hex_declared"] = hexes;
+            }
+        }
         if live {
             link.feed(it);
         }
@@ -638,6 +686,37 @@ fn physical_blocked_why(b: &Battle, attacker: UnitId, target: UnitId, kind: &str
         "push" if !same_level || t.prone => "a push needs a standing target at the same level".into(),
         _ => "not possible from here: a level difference, damaged actuators or the target's state".into(),
     }
+}
+
+/// WHAT A PAGE KNOWS OF THE BOARD: every question carries it, and so does each step fed to a page that only watches (a Spectate game, an online
+/// watcher), so both pages show the same units, skills, moves, heat, weapons and attack lines (Daniel, 2026-12-17). "units" (`units_json`, with the
+/// critical slot names and weapons the first time), "effects" (fire, mines, smoke) and the fire declared so far this phase.
+fn board_state(b: &Battle, with_names: bool) -> Vec<(&'static str, Value)> {
+    let (declared, hexes) = declared_json(b, None);
+    vec![("units", units_json(b, with_names)), ("effects", crate::history::effects(b)), ("declared", declared), ("hex_declared", hexes)]
+}
+
+/// The fire declared so far this phase, for the board's arrows (weapons and target numbers; never rolls or results): ([{a, t, w: [{name, tn, parts}]}],
+/// [{a, hex, w}]); each weapon carries its number in named items (`decl_math`): the information box shows other units' attacks in full (Daniel,
+/// 2026-12-12). `only`: one unit's (a fed fire declaration).
+fn declared_json(b: &Battle, only: Option<usize>) -> (Value, Value) {
+    let keep = |a: usize| only.is_none_or(|u| u == a);
+    let math_of = |a: usize, tgt: &crate::battle::DeclTarget, n: &str| -> Value { b.decl_math.iter().find(|m| m.0 == a && &m.1 == tgt && m.2 == n).map_or(Value::Null, |m| crate::tn_parts::json(&m.4)) };
+    let units: Vec<Value> = b.fire_declared.iter().filter(|(a, _, _)| keep(*a)).map(|(a, t, ws)| json!({"a": a, "t": t, "w": ws.iter().map(|(n, tn)| json!({"name": n, "tn": tn, "parts": math_of(*a, &crate::battle::DeclTarget::Unit(*t), n)})).collect::<Vec<_>>()})).collect();
+    // and the fire at hexes, with the same
+    let mut hexes: Vec<Value> = Vec::new();
+    let mut seen: Vec<(usize, String)> = Vec::new();
+    for m in b.decl_math.iter().filter(|m| keep(m.0)) {
+        if let crate::battle::DeclTarget::Hex(h) = &m.1 {
+            if seen.contains(&(m.0, h.clone())) {
+                continue;
+            }
+            seen.push((m.0, h.clone()));
+            let ws: Vec<Value> = b.decl_math.iter().filter(|x| x.0 == m.0 && x.1 == m.1).map(|x| json!({"name": x.2, "tn": x.3, "parts": crate::tn_parts::json(&x.4)})).collect();
+            hexes.push(json!({"a": m.0, "hex": h, "w": ws}));
+        }
+    }
+    (json!(units), json!(hexes))
 }
 
 fn units_json(b: &Battle, with_names: bool) -> Value {
@@ -1378,26 +1457,10 @@ impl Screen {
                 Err(e) => request["error"] = json!(format!("What you planned is no longer possible ({}). Plan it again.", e)),
             }
         }
-        request["units"] = units_json(b, self.first);
-        request["effects"] = crate::history::effects(b);
-        // the fire declared so far this phase, for the board's arrows (weapons and target numbers; never rolls or results)
-        // each weapon carries its number in named items (`decl_math`): the information box shows other units' attacks in full (Daniel, 2026-12-12)
-        let math_of = |a: usize, tgt: &crate::battle::DeclTarget, n: &str| -> Value { b.decl_math.iter().find(|m| m.0 == a && &m.1 == tgt && m.2 == n).map_or(Value::Null, |m| crate::tn_parts::json(&m.4)) };
-        request["declared"] = json!(b.fire_declared.iter().map(|(a, t, ws)| json!({"a": a, "t": t, "w": ws.iter().map(|(n, tn)| json!({"name": n, "tn": tn, "parts": math_of(*a, &crate::battle::DeclTarget::Unit(*t), n)})).collect::<Vec<_>>()})).collect::<Vec<_>>());
-        // and the fire at hexes, with the same
-        let mut hex_decl: Vec<Value> = Vec::new();
-        let mut seen: Vec<(usize, String)> = Vec::new();
-        for m in &b.decl_math {
-            if let crate::battle::DeclTarget::Hex(h) = &m.1 {
-                if seen.contains(&(m.0, h.clone())) {
-                    continue;
-                }
-                seen.push((m.0, h.clone()));
-                let ws: Vec<Value> = b.decl_math.iter().filter(|x| x.0 == m.0 && x.1 == m.1).map(|x| json!({"name": x.2, "tn": x.3, "parts": crate::tn_parts::json(&x.4)})).collect();
-                hex_decl.push(json!({"a": m.0, "hex": h, "w": ws}));
-            }
+        // what every question carries of the board (`board_state`): the units, the fire, mines and smoke, the fire declared so far
+        for (k, v) in board_state(b, self.first) {
+            request[k] = v;
         }
-        request["hex_declared"] = json!(hex_decl);
         // THE SECRET DECLARATIONS HOUSE RULE (Daniel, 2026-12-12: "Simultaneous declaration is a house rule in options"; Batch 5): the page shows each player only
         // their own team's declared attacks until the phase's declarations are complete
         if b.cfg.has("SECRET_DECLARATIONS") && b.cfg.b("SECRET_DECLARATIONS") {
@@ -2715,5 +2778,29 @@ impl Controller for Screen {
             Ok(())
         });
         Some(format!("projected heat {}", projected))
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod query_tests {
+    use super::*;
+
+    /// A query sent just before the question is answered, which the battle never takes, is refused at once instead of timing out
+    /// (check_web_declplay.py's stalls, 2026-12-17). No battle runs here, so nothing takes the query.
+    #[test]
+    fn a_query_overtaken_by_the_answer_is_refused_at_once() {
+        let g = Arc::new(Game { slot: Mutex::new(Slot::default()), cv: Condvar::new() });
+        g.post(&json!({"kind": "target"}));
+        let seq = g.slot.lock().unwrap().seq;
+        let g2 = g.clone();
+        let t0 = std::time::Instant::now();
+        let q = std::thread::spawn(move || g2.query(json!({"q": "reach", "unit": 0}), Duration::from_secs(20)));
+        while g.slot.lock().unwrap().query.is_none() {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        g.answer(seq, json!({"target": null})).unwrap();
+        let r = q.join().unwrap();
+        assert_eq!(r["error"], "no question is waiting");
+        assert!(t0.elapsed() < Duration::from_secs(5), "the query waited {:?}", t0.elapsed());
     }
 }
