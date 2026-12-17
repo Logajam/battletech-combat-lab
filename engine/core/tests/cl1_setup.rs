@@ -27,6 +27,10 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
         }
         (Value::Array(x), Value::Array(y)) if x.len() == y.len() => x.iter().zip(y).enumerate().find_map(|(i, (v, w))| first_diff(v, w, &format!("{}[{}]", path, i))),
         _ if a == b => None,
+        // 2026-12-16 (Daniel: "The weapons have basic functionality, they should be included"): the 'Mech mortars, HVACs, iATMs, nail /
+        // rivet gun, TSEMPs, reactive armor and the 'Mech Taser lost the "special rules not yet fully modeled" mark that the frozen
+        // Python answer key still carries. A mark taken off (rust false, python true) is that change, not a difference.
+        (Value::Bool(false), Value::Bool(true)) if path.ends_with("/special_rules") => None,
         _ => Some(format!("{}: rust {} python {}", path, a.to_string().chars().take(120).collect::<String>(), b.to_string().chars().take(120).collect::<String>())),
     }
 }

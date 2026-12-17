@@ -3,8 +3,8 @@
 // One question at a time: the engine waits. This page shows what it asks (move order, stand up, MASC, move, spot, TAG, target,
 // weapons, physical attack, End Phase switches) and sends the answer; while a question waits it can also ask the engine for
 // a route, re-price a weapon after a mode / ammunition change, and set equipment switches.
-// THIS PAGE'S CODE IS IN 7 FILES, loaded in this order by the page (house cleaning, 2026-12-03; plain scripts sharing one
-// global scope, exactly as the one file did): play.js (start, saved game, time travel, online), play_map.js (geometry, the map, units on the map), play_panels.js (the overlay UI: panels, placard, attack boxes, inspector, pages), play_questions.js (the questions: movement, fire, end phase), play_playback.js (spectator playback: the other team's actions shown one at a time), play_controls.js (unit pages, the press system, keys, confirmations), play_report.js (the end, menu, report, tabletop view).
+// THIS PAGE'S CODE IS IN 8 FILES, loaded in this order by the page (house cleaning, 2026-12-03; plain scripts sharing one
+// global scope, exactly as the one file did): play.js (start, saved game, time travel, online), play_map.js (geometry, the map, units on the map), play_panels.js (the overlay UI: panels, placard, attack boxes, inspector, pages), play_questions.js (the questions: movement, fire, end phase), play_playback.js (spectator playback: the other team's actions shown one at a time), play_sound.js (the sounds: clicks, switches, steps, jumps; Daniel 2026-12-16), play_controls.js (unit pages, the press system, keys, confirmations), play_report.js (the end, menu, report, tabletop view).
 const $ = (id) => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 let GAME = +qs.get("game");

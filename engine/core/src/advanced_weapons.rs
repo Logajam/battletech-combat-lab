@@ -1,7 +1,7 @@
 // Translated from INTEGRATION__advanced_weapons.py (session 22): TO:AUE / Interstellar Operations weapons - HVAC,
 // Taser, TSEMP, iATM IMP, inferno missiles, nail guns, mortars.
-// Not yet translated (they need modules that come with attack resolution): hvac_smoke (smoke, combat direction),
-// nail_worth (expected_damage), and outside_heat's heat-dissipating-armor test (attack_resolution).
+// Not yet translated (they need modules that come with attack resolution): nail_worth (expected_damage), and
+// outside_heat's heat-dissipating-armor test (attack_resolution). hvac_smoke is translated and attack_resolution calls it.
 use crate::battle::{Battle, UnitId};
 use crate::damage_resolution::{apply_explosion, get_weapons};
 use crate::equipment::{ItemId, Slot};

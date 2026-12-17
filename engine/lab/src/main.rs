@@ -40,7 +40,7 @@ use serde_json::{json, Value};
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 /// The pages, built into the program.
-const PAGES: [(&str, &str, &str); 35] = [
+const PAGES: [(&str, &str, &str); 36] = [
     ("three.min.js", "text/javascript; charset=utf-8", include_str!("../web/three.min.js")),
     ("tabletop.js", "text/javascript; charset=utf-8", include_str!("../web/tabletop.js")),
     ("mechsprites.js", "text/javascript; charset=utf-8", include_str!("../web/mechsprites.js")),
@@ -55,6 +55,7 @@ const PAGES: [(&str, &str, &str); 35] = [
     ("play_map.js", "text/javascript; charset=utf-8", include_str!("../web/play_map.js")),
     ("play_fx.js", "text/javascript; charset=utf-8", include_str!("../web/play_fx.js")),
     ("play_playback.js", "text/javascript; charset=utf-8", include_str!("../web/play_playback.js")),
+    ("play_sound.js", "text/javascript; charset=utf-8", include_str!("../web/play_sound.js")),
     ("play_panels.js", "text/javascript; charset=utf-8", include_str!("../web/play_panels.js")),
     ("play_questions.js", "text/javascript; charset=utf-8", include_str!("../web/play_questions.js")),
     ("play_controls.js", "text/javascript; charset=utf-8", include_str!("../web/play_controls.js")),

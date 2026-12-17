@@ -51,6 +51,9 @@ fn first_diff(a: &Value, b: &Value, path: &str) -> Option<String> {
             None
         }
         _ if a == b => None,
+        // 2026-12-16 (Daniel: "The weapons have basic functionality, they should be included"): a "special rules not yet fully
+        // modeled" mark taken off since the Python answer key froze (rust false, python true) is that change, not a difference.
+        (Value::Bool(false), Value::Bool(true)) if path.ends_with("/special_rules") => None,
         _ => Some(format!("{}: rust {} python {}", path, a.to_string().chars().take(100).collect::<String>(), b.to_string().chars().take(100).collect::<String>())),
     }
 }

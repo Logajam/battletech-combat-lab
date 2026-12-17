@@ -1,3 +1,39 @@
+### 2026-12-16 (CR-SOUND1) - Basic sounds: click, switch, step, facing tick, jump (placeholders) - REVIEW PENDING (higher-level model)
+
+Daniel, 2026-12-16: "Lets get basic sounds wired in too. click for selecting an object ... Switch being flipped for a button that toggles. (Like
+selecting a weapon in the weapons grid) Walking sound (I personally think a bass drum type sound) It activates ever hex the unit moves into, muted
+version when it spends a tick changing facing. Rocket and thump sound for jumping. sounds needs to be a background element. Its best if its not
+noticed, it just provides audio feedback that something is happening."
+
+- play_sound.js (new, loaded after play_playback.js): `sndPlay(name)` plays click, toggle_on / toggle_off, step, turn, rocket, land. All are
+  PLACEHOLDERS made by Web Audio on the spot (no files, nothing to license) until Daniel picks real sounds; a file named in `SND_FILES` (folder
+  `sounds/`) replaces its placeholder once loaded. Quiet by default (25% volume, heard as percent squared), each sound dropped if it comes too soon
+  after itself (40-150 ms), at most 6 at once, nothing while the page is hidden, nothing under the page checks (navigator.webdriver). The audio
+  starts on the first touch or key (browser rule). A sound can never stop the game (every call wrapped).
+- Where they play: a tap on a unit or hex on the map and a unit chip (click); the weapon boxes, the physical attack boxes, the jump and stand-up
+  toggles, the Menu's on / off items (switch up when it turns on, down when off); every hex a move enters (step), every facing tick (turn, quieter),
+  a jump's arc (rocket) and landing (land). Movement uses play_playback.js hooks, so the person's own moves and the other side's sound the same;
+  new hooks `PB.turnstep`, `PB.jumpstart` beside `PB.footstep` (now with `jump`), all through `pbHook`.
+- Menu: a new Sound section (closed like the others): Sound on / off, Volume 10 / 25 / 50 / 75 / 100% (saved: prefs `snd`, `sndv`).
+- The new file is in play.html, the Lab server (main.rs), build_web_lab.py, publish_web_lab.py, make_tabs_mockup.py and check_web_tabletop.py.
+  Weapon sounds (`PB.attackSound`) are not part of this.
+
+### 2026-12-16 (CR-MORTARWEB) - 'Mech mortar units, and five more kinds of equipment, are on the website
+
+Daniel, 2026-12-16 (issue 1 on the public repo, from the in-game report button): "I filtered by Mech Mortar 8, I expected to find the Crossbow D, I did not." Then: "The weapons have basic functionality, they should be included. (Also I have custom units with mech mortars and they were not being filtered out)"
+
+- Cause: the eight 'Mech mortars (IS and Clan, 1/2/4/8) still had `special_rules: true` in mechsim/equipment.json, so the engine's unit notes said "equipment with special rules not yet fully modeled", and tools/build_web_lab.py leaves every such unit off the website (Daniel, 2026-11-15). Six stock units were hidden: Crossbow D, Osteon A, Woodsman D, Ha Otoko-HR, Minsk 2, Antlion LK-3D. Shaped charge and airburst rounds are built (CR-TOAMMO, 2026-12-13); anti-personnel, flare, semi-guided and smoke rounds fire as shaped charge and are not offered as a choice.
+- mechsim/equipment.json: `special_rules` false on the eight mortars (the `special_rules_ref` page note is kept).
+- Why custom units were not filtered: the website's filter runs once, when the stock unit list is built (build_web_lab.py). A custom unit (custom_units.js) is checked in the browser only for whether the engine can read it; the engine's notes are shown to the player, and nothing is left out for them. The stock list and custom units now agree on mortars.
+
+Daniel, 2026-12-16, on the list of what else the website hides: "1-6. Fix HVAC's along the way."
+
+- mechsim/equipment.json: `special_rules` false on the HVACs (/2, /5, /10), the iATMs (3, 6, 9, 12), the Nail/Rivet Gun, the three TSEMPs (cannon, one-shot, repeating), IS and Clan reactive armor and the Mek Taser. Each one's rules are built: HVAC misfeed and the heavy smoke behind the firer (attack_resolution.rs calls advanced_weapons.rs `hvac_misfeed` and `hvac_smoke`; reference/logs/cov_hvac.txt), iATM IMP rounds, nail gun, TSEMP effects roll, reactive armor, Taser. Smoke is drawn on both maps (tabletop.js, mapview.js).
+- 67 stock units come back to the website in all, the six mortar units included: Antlion LK-3D, Aquagladius AQS-3, Ares ARS-V1 Hades, Atlas AS-700 Jurn, Black Hawk (Nova) X, Blade BLD-XR, Catapult II CPLT-L7, Celerity CLR-04-R, Cephalus B, Crossbow D, Doloire DLR-OD, Dragonfly (Viper) Z, Ebony MEB-12, Gauntlet GTL-1OC, Gyrfalcon 4, Ha Otoko-HR, Hauptmann HA1-OT, Hellion G, Huron Warrior HUR-WO-RX4, Icarus II ICR-2R and ICR-2X, Koshi (Mist Lynx) Z, Mad Cat (Timber Wolf) Z, Man O' War (Gargoyle) X, Marshal MHL-3MC, Mauler MAL-4X 'Todesbote', Men Shen MS1-OG, Minsk 2, Mongrel MGL-T1 and T2, Morrigan 3 and 4, Mortis MS-1P, Nova Cat I, Osteon A and Prime, Owens OW-1G, Pariah (Septicemia) A-Z and Z, Phoenix Hawk L PXH-11K, Poseidon PSD-V2, Prefect PRF-3R, Raptor II RPT-2X and 2X2, Raven II RVN-5X, Ryoken (Stormcrow) Z, Ryoken III-XP C, Savage Coyote Z, Shadow Cat F, Sunder SD1-OG, Templar TLR1-ORISC, Tenshi TN-10-OB, Thor (Summoner) Z, Trebuchet TBT-K7R, Turkina Z, Victor VTR-Cr, Vindicator VND-3LD (Dao), Warwolf (Prime, A, B, C, H), Woodsman D, Yinghuochong YHC-3Y, Zeus X ZEU-X, X2 and X4.
+- Still hidden (Daniel left groups 7-11): fluid guns and the vehicular grenade launcher (no effect on 'Mechs yet), units with cargo, industrial or primitive armor and structure, other unrecognized components, and LAMs.
+- engine/core/tests/cl1_setup.rs, stage6_attach.rs, cl2_history.rs: a `special_rules` mark taken off since the Python answer key froze (rust false, python true) is that change, not a difference.
+- advanced_weapons.rs header: no longer lists hvac_smoke as untranslated (it was built and wired; the note was stale).
+
 ### 2026-12-16 (CR-TWIST2, CR-ORDER1) - The automatic torso twist shows while planning; each phase starts in last turn's order
 
 Daniel, 2026-12-16: "Without being able to manually torso twist, the engine allowed me to plan fire on the awesome with both front and rear mounted weapons. When one was declared and the automatic torso twist activated: The Sprite should show the torso twist, weapons that are no longer valid to be shot would change their state in the weapon's grid. (The logs show that the rear weapons did not fire.)"

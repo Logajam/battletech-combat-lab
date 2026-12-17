@@ -31,7 +31,9 @@ const PB = {
   // the page checks (Playwright: navigator.webdriver) play their battles at full speed unless they ask for playback (localStorage bm_playback = 1)
   on: !navigator.webdriver || pref("playback", "") === "1",
   behind: null,      // a function: true while an online watcher's page is far behind the game (it joined late, or the link stalled): steps are not animated
-  footstep: null,    // FOOTSTEP SOUND HOOK (Daniel: "Eventually I'd like an audible 'Foot step' sound per hex moved"): a function({unit, hex, n, mode}) called per hex
+  footstep: null,    // FOOTSTEP SOUND HOOK (Daniel: "Eventually I'd like an audible 'Foot step' sound per hex moved"): a function({unit, hex, n, mode, jump}) called per hex (jump: a jump's landing)
+  turnstep: null,    // FACING SOUND HOOK (Daniel, 2026-12-16: "muted version when it spends a tick changing facing"): a function({unit, hex, mode}) per facing tick
+  jumpstart: null,   // JUMP SOUND HOOK (Daniel, 2026-12-16: "Rocket and thump sound for jumping"): a function({unit, from, to, mode, ms}) as a jump's arc starts
   attackSound: null, // WEAPON SOUND HOOK (Daniel, 2026-12-16: "accompanied by weapon sound effects someday"): a function({unit, target, weapons, fire}) as each line starts
 };
 const PB_HEX = 300, PB_MOVE_CAP = 5000, PB_JUMP = 800, PB_LEAD = 250, PB_SPEEDS = [0.5, 1, 2, 4];
@@ -171,13 +173,19 @@ async function pbMove(it) {
   for (const h of hops) {
     if (PB.skip) return;
     // A JUMP (Daniel, 2026-12-16: jumps hop) is one arc from where it took off to where it lands, the camera along it, then the piece lands
-    if (h.jump && me.hex) { await pbGrow({ a: me.hex, b: h.hex, kind: "jump" }, PB_JUMP); PB.anim = null; if (PB.skip) return; }
+    const jumped = !!h.jump && /jump/i.test(mode);   // an arc with no route that is not a jump (a charge's end) lands as a step
+    if (h.jump && me.hex) {
+      if (jumped) pbHook(PB.jumpstart, { unit: st.unit, from: me.hex, to: h.hex, mode, ms: PB_JUMP / PB.speed });
+      await pbGrow({ a: me.hex, b: h.hex, kind: "jump" }, PB_JUMP); PB.anim = null; if (PB.skip) return; }
     pbSet(st.unit, { hex: h.hex, facing: h.facing });
-    if (!h.turn) { n++; if (typeof PB.footstep === "function") try { PB.footstep({ unit: st.unit, hex: h.hex, n, mode }); } catch (e) { /* a sound hook must never stop the game */ } }
+    if (!h.turn) { n++; pbHook(PB.footstep, { unit: st.unit, hex: h.hex, n, mode, jump: jumped }); }
+    else pbHook(PB.turnstep, { unit: st.unit, hex: h.hex, mode });
     redraw(); PB.aim = { a: h.hex, t: 0 };
     if (!h.jump) await pbWait(per);
   }
 }
+// a sound hook (play_sound.js), if one is set: it must never stop the game
+function pbHook(fn, info) { if (typeof fn === "function") try { fn(info); } catch (e) { /* a sound hook must never stop the game */ } }
 // a line (an attack) or an arc (a jump) that grows from `a` to `b` over `ms`, the camera on its tip when it follows
 async function pbGrow(anim, ms) {
   PB.anim = { t: 0, done: false, ...anim };

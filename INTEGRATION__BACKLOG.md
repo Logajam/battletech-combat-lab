@@ -431,8 +431,8 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 - C7 (c) DYNAMIC REPLAY (after "3D models worth a damn"): units shooting while they move, each shot timed to the step where
   it becomes possible, misses scorching the terrain (needs a per-step line-of-sight query).
-- C7 (d) SOUNDS, original only (never BTTT's): lasers, PPCs, autocannon, missiles, impacts, explosions, footsteps, heat
-  warning. C7 (e) JOKE SOUNDS as an opt-in switch ("Authentic 1987 Sound Mode"), the good set the default.
+- C7 (d) SOUNDS, original only (never BTTT's): lasers, PPCs, autocannon, missiles, impacts, explosions, heat
+  warning. (Clicks, switches, footsteps and jumps are built as placeholders, CR-SOUND1; the real files wait for Daniel's picks.) C7 (e) JOKE SOUNDS as an opt-in switch ("Authentic 1987 Sound Mode"), the good set the default.
 - E3b. LOW-POLY REFERENCE MODELS (`reference_art/`, PRIVATE): next T15c (the per-unit pipeline) for the rest of the
   taxonomy's blocks, then retrofit the three models, then the other 31 (T15). Daniel's calls waiting: should an old unit
   look old; the 20 merges of `prune_1`; whether the common dozen look right.
@@ -600,6 +600,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 (higher-level model)".
 
 - (cr-watch) Watching a bots' battle: `take_human_teams`, the live step feed (`feed_item`, `poll_feed`, playworker feed), `play_playback.js` (pacing, camera, bar, sound hooks): Change Record CR-WATCH; online watchers (relay watch seats, lab_online.js WATCHERS, `onlineWatchBoot`).
+- (cr-sound1) Basic sounds, play_sound.js and its calls (play_map.js taps, play_controls.js toggles and Menu, play_panels.js `togglePhys`, play_playback.js hooks): Change Record CR-SOUND1.
 - (cr-installfix) Add to home screen box whole on the screen (.dialog.install margin 0); one instruction line per browser; hidden in Firefox on a Mac or Linux. Check the browser tests in lab_start.js.
 - (cr-hexlogo) Hex logo and app icons (tools/make_brand_icons.py), manifest start at setup, same-tab play (openPlay, lab-page), Configure help text, "Lab" wording: Change Record CR-HEXLOGO.
 - (cr-toammo) 'Mech mortar ammo (the editor and configure window now find it; airburst; shaped charge as the default), MML rounds, Copperhead shells: Change Record CR-TOAMMO. Review: `ammo.rs` `parse_bin` (mortar code regex) / `bin_choices` (MML lists), `hex_munitions.rs` `airburst`, `hex_attack.rs` (the no-immobile test, airburst landing), the `is_homing_round` swaps in `hex_attack.rs` / `artillery.rs` / `fire_modes.rs`, `lab_editor.js` `ammoBase`. Check on the page: a mortar design built in the editor; an airburst volley at a hex with two units in it; a Sniper with a Copperhead bin.
@@ -862,6 +863,7 @@ Built things that only a person at the game can check. Daniel (2026-12-07): "No 
 reports it again if it is wrong. Claude adds an item when it ships something no check can really play, and takes it out when Daniel says it works.
 When an item comes out because it works, it gets a KEEPER (`INTEGRATION__KEEPERS.md`; Daniel, 2026-12-08), if it has none yet: that is how a
 confirmed feature is kept from quietly disappearing later.
+- Sounds (2026-12-16; needs the site published): Menu > Sound. Tap units and hexes (click), weapon boxes and Menu switches (switch), watch a move (a thump each hex, a softer one each facing change) and a jump (rocket, then a thump). Loud enough? Noticed too much? Try 4x playback too.
 - Heat roll warning (2026-12-12; needs the site published): run hot, pick weapons until the Heat display's end figure reaches 14 or more, then tap or hold Commit: a box should list each roll with its number (shutdown, ammunition), with Fire and Back to planning. Does it read right, and is it in the way when you meant to run hot?
 - Online rejoin (2026-12-12; needs the relay redeployed AND the site published): start an online game, play a turn, then close the browser on BOTH devices (swipe it away on the phone, close all on the PC). Wait (30 minutes is the real test), open BattleROM on one, later on the other: each should go back into the game by itself and reconnect with nothing typed. Also try: Leave in the Menu, then Host / Join (it should offer to go back); a second tab of the same game (it should leave the game alone).
 - Twist or flip before TAG (2026-12-12): a TAG unit with an enemy just outside its front arc; at the TAG step tap a twist arrow or the curved arm-flip arrow, TAG, then check the fire phase keeps that twist or flip and offers no other. A unit with flipped arms shows FLIP and a small rear marker; does the arrow read as "flip arms"?
