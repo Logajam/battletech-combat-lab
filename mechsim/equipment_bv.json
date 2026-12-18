@@ -12587,6 +12587,98 @@
 "shots": 10.0,
 "tonnage": null
 },
+"islightplasmarifle": {
+"ammo_type": "PLASMA",
+"bv": 96.0,
+"bv_formula": null,
+"damage": 4.0,
+"flags": [
+"F_AERO_WEAPON",
+"F_DIRECT_FIRE",
+"F_ENERGY",
+"F_MEK_WEAPON",
+"F_PLASMA",
+"F_TANK_WEAPON"
+],
+"heat": 4.0,
+"heat_adjust": 0.0,
+"internal": "ISLightPlasmaRifle",
+"kind": "weapon",
+"name": "Light Plasma Rifle",
+"names": [
+"Light Plasma Rifle",
+"ISLightPlasmaRifle"
+],
+"rack_size": 1.0,
+"shots": null,
+"tonnage": 3.0
+},
+"islightplasmarifleammo": {
+"ammo_type": "PLASMA",
+"bv": 12.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "ISLightPlasmaRifleAmmo",
+"kind": "ammo",
+"name": "Light Plasma Rifle Ammo",
+"names": [
+"Light Plasma Rifle Ammo",
+"ISLightPlasmaRifleAmmo",
+"ISLightPlasmaRifle Ammo"
+],
+"rack_size": 1.0,
+"shots": 20.0,
+"tonnage": null
+},
+"isheavyplasmarifle": {
+"ammo_type": "PLASMA",
+"bv": 278.0,
+"bv_formula": null,
+"damage": 12.0,
+"flags": [
+"F_AERO_WEAPON",
+"F_DIRECT_FIRE",
+"F_ENERGY",
+"F_MEK_WEAPON",
+"F_PLASMA",
+"F_TANK_WEAPON"
+],
+"heat": 12.0,
+"heat_adjust": 0.0,
+"internal": "ISHeavyPlasmaRifle",
+"kind": "weapon",
+"name": "Heavy Plasma Rifle",
+"names": [
+"Heavy Plasma Rifle",
+"ISHeavyPlasmaRifle"
+],
+"rack_size": 1.0,
+"shots": null,
+"tonnage": 9.0
+},
+"isheavyplasmarifleammo": {
+"ammo_type": "PLASMA",
+"bv": 35.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "ISHeavyPlasmaRifleAmmo",
+"kind": "ammo",
+"name": "Heavy Plasma Rifle Ammo",
+"names": [
+"Heavy Plasma Rifle Ammo",
+"ISHeavyPlasmaRifleAmmo",
+"ISHeavyPlasmaRifle Ammo"
+],
+"rack_size": 1.0,
+"shots": 8.0,
+"tonnage": null
+},
 "isquadturret": {
 "ammo_type": null,
 "bv": 0.0,
