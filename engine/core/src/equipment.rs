@@ -107,6 +107,8 @@ pub struct Equipment {
     /// modular armor (TO:AUE p.93): points of armor left in the module (set by equipment_systems)
     pub modular_points: Option<i64>,
     pub shield_dc: Option<i64>,
+    /// A shield's Damage Absorbance left (Core p.195-196): starts at its size's value, falls with actuator and slot hits.
+    pub shield_da: Option<i64>,
     pub tsemp_recharge_until: Option<Option<i64>>,
     /// a machine gun array's guns
     pub mga_guns: Option<Vec<ItemId>>,
@@ -206,6 +208,7 @@ impl Equipment {
             modular_location: None,
             modular_points: None,
             shield_dc: None,
+            shield_da: None,
             tsemp_recharge_until: None,
             mga_guns: None,
             memo: NameMemo::default(),
@@ -298,6 +301,7 @@ impl Equipment {
         opt!("modular_location", self.modular_location);
         opt!("modular_points", self.modular_points);
         opt!("shield_dc", self.shield_dc);
+        opt!("shield_da", self.shield_da);
         if let Some(i) = self.partner {
             m.insert("partner".into(), ref_json(i, depth + 1));
         }
@@ -369,6 +373,7 @@ impl Equipment {
         e.modular_location = gs("modular_location");
         e.modular_points = gi("modular_points");
         e.shield_dc = gi("shield_dc");
+        e.shield_da = gi("shield_da");
         e.partner = nested("partner");
         e.partner_of_slot = nested("partner_of_slot");
         e.tsemp_recharge_until = v.get("tsemp_recharge_until").map(|x| x.as_i64());

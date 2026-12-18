@@ -23,6 +23,48 @@ pub fn punch_table(side: &str) -> [&'static str; 6] {
     }
 }
 
+/// Quad 'Mech Kick Location Table (Core p.239), 1D6: the 'Mech's own side takes its front leg on 1-3 and its rear leg on 4-6; from the front or
+/// rear the right-hand legs come up on 1-3 and the left-hand legs on 4-6 (front legs for a front attack, rear legs for a rear one).
+pub fn quad_kick_location(side: &str, die: i64) -> &'static str {
+    let low = die <= 3;
+    match (side, low) {
+        ("left", true) => "Front Left Leg",
+        ("left", false) => "Rear Left Leg",
+        ("right", true) => "Front Right Leg",
+        ("right", false) => "Rear Right Leg",
+        ("rear", true) => "Rear Right Leg",
+        ("rear", false) => "Rear Left Leg",
+        (_, true) => "Front Right Leg",
+        (_, false) => "Front Left Leg",
+    }
+}
+
+/// Quad 'Mech Punch Location Table (Core p.239), 1D6. The side tables hold both legs of that side (4 front, 5 rear); the front / rear table
+/// holds the right leg on 1 and the left leg on 5, both of the attacked end. (Cause of the old gap: the biped table's arms were turned into
+/// front legs, so a rear leg could not be hit by a side punch and a rear punch struck front legs.)
+pub fn quad_punch_location(side: &str, die: i64) -> &'static str {
+    match (side, die) {
+        (_, 3) => "Center Torso",
+        (_, 6) => "Head",
+        ("left", 1 | 2) => "Left Torso",
+        ("right", 1 | 2) => "Right Torso",
+        ("left", 4) => "Front Left Leg",
+        ("left", _) => "Rear Left Leg",
+        ("right", 4) => "Front Right Leg",
+        ("right", _) => "Rear Right Leg",
+        ("rear", 1) => "Rear Right Leg",
+        ("rear", 5) => "Rear Left Leg",
+        (_, 1) => "Front Right Leg",
+        (_, 5) => "Front Left Leg",
+        (_, 2) => "Right Torso",
+        _ => "Left Torso",
+    }
+}
+
+fn is_quad(mech_type: &str) -> bool {
+    mech_type == "quad" || mech_type == "quadvee"
+}
+
 /// The location a physical attack's hit strikes: the standard table (2D6), or the kick / punch table (1D6).
 pub fn location(b: &mut Battle, table: &str, side: &str, target: UnitId) -> String {
     if table == "standard" {
@@ -30,26 +72,19 @@ pub fn location(b: &mut Battle, table: &str, side: &str, target: UnitId) -> Stri
         return resolve_hit_location(b, target, roll, side);
     }
     let die = b.pick_number(6);
-    let mut loc: String;
+    let quad = is_quad(&b.units[target].mech_type);
     if table == "kick" {
-        let k = kick_table(side);
-        loc = (if die <= 3 { k.0 } else { k.1 }).to_string();
-    } else {
-        loc = punch_table(side)[(die - 1) as usize].to_string();
-        while loc == "Head" && b.units[target].locations["Head"].destroyed && has_torso_cockpit(&b.units[target]) {
-            let die = b.pick_number(6);
-            loc = punch_table(side)[(die - 1) as usize].to_string();
+        if quad {
+            return quad_kick_location(side, die).to_string();
         }
+        let k = kick_table(side);
+        return (if die <= 3 { k.0 } else { k.1 }).to_string();
     }
-    let t = &b.units[target];
-    if t.mech_type == "quad" || t.mech_type == "quadvee" {
-        loc = match loc.as_str() {
-            "Left Arm" => "Front Left Leg".to_string(),
-            "Right Arm" => "Front Right Leg".to_string(),
-            "Left Leg" => if side == "rear" { "Rear Left Leg" } else { "Front Left Leg" }.to_string(),
-            "Right Leg" => if side == "rear" { "Rear Right Leg" } else { "Front Right Leg" }.to_string(),
-            _ => loc,
-        };
+    let punch = |die: i64| -> String { if quad { quad_punch_location(side, die).to_string() } else { punch_table(side)[(die - 1) as usize].to_string() } };
+    let mut loc = punch(die);
+    while loc == "Head" && b.units[target].locations["Head"].destroyed && has_torso_cockpit(&b.units[target]) {
+        let die = b.pick_number(6);
+        loc = punch(die);
     }
     loc
 }
@@ -143,29 +178,23 @@ fn weapon_kind(m: &Mech, slot: &Slot) -> Option<(i64, Option<i64>, i64, &'static
     }
 }
 
-fn quad_location(loc: &str, side: &str) -> String {
-    match loc {
-        "Left Arm" => "Front Left Leg".into(),
-        "Right Arm" => "Front Right Leg".into(),
-        "Left Leg" | "Right Leg" => format!("{}{}", if side == "rear" { "Rear " } else { "Front " }, loc),
-        other => other.to_string(),
-    }
-}
-
 /// [(probability, location)] of the Punch (1D6) or Kick (1D6: 1-3 / 4-6) Location Table, None for the standard table.
 pub fn table_rolls(table: &str, side: &str, target: &Mech) -> Option<Vec<(f64, String)>> {
-    let mut rolls: Vec<(f64, String)> = match table {
-        "punch" => punch_table(side).iter().map(|l| (1.0 / 6.0, l.to_string())).collect(),
+    if is_quad(&target.mech_type) {
+        return match table {
+            "punch" => Some((1..=6).map(|d| (1.0 / 6.0, quad_punch_location(side, d).to_string())).collect()),
+            "kick" => Some(vec![(0.5, quad_kick_location(side, 1).to_string()), (0.5, quad_kick_location(side, 4).to_string())]),
+            _ => None,
+        };
+    }
+    match table {
+        "punch" => Some(punch_table(side).iter().map(|l| (1.0 / 6.0, l.to_string())).collect()),
         "kick" => {
             let k = kick_table(side);
-            vec![(0.5, k.0.to_string()), (0.5, k.1.to_string())]
+            Some(vec![(0.5, k.0.to_string()), (0.5, k.1.to_string())])
         }
-        _ => return None,
-    };
-    if target.mech_type == "quad" || target.mech_type == "quadvee" {
-        rolls = rolls.into_iter().map(|(p, l)| (p, quad_location(&l, side))).collect();
+        _ => None,
     }
-    Some(rolls)
 }
 
 fn has_part(m: &Mech, loc: &str, part: &str) -> bool {
@@ -749,6 +778,7 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
         };
         b.units[m].weapons_fired_this_turn = Some(fired);
         crate::piloting_rolls::snapshot_pre_attack_phase(&mut b.units[m]);
+        crate::grapple::maintain(b, m);
         if !b.is_destroyed(m) {
             gear::declare_raise(b, m, "Physical", &mut |b, u, a| bot.raise_shield(b, u, a, "Physical"));
         }
@@ -919,6 +949,11 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
             }
             if o.whip && b.units[target].leg_locations.contains(&loc) && !b.units[target].locations[&loc].destroyed {
                 whip_trip(b, attacker, target, &o, &mut triggers);
+            }
+            // an arm hit that leaves the arm standing: a bonus attack to entangle it (TO:AUE p.101)
+            if o.whip && matches!(loc.as_str(), "Left Arm" | "Right Arm") && !b.units[target].locations[&loc].destroyed && !o.limb.is_empty() {
+                let tn = o.tn.unwrap() + if b.units[attacker].tsm_active && !b.units[target].tsm_active { WHIP_TSM_BONUS } else { 0 };
+                crate::grapple::try_grapple(b, attacker, target, &o.limb[0], &loc, tn);
             }
         } else if o.kick {
             add_trigger(&mut triggers, &an, "missed a kick", 0);
@@ -1122,7 +1157,9 @@ pub fn attack_options(b: &mut Battle, attacker: UnitId, target: UnitId, action: 
     }
     let allowed = crate::water::physical_allowed(crate::water::state(b, attacker), crate::water::state(b, target));
     opts = water_filter(opts, allowed.as_deref());
-    let blocked = gear::raised_blocks(&b.units[attacker]);
+    let mut blocked = gear::raised_blocks(&b.units[attacker]);
+    // the whip's arm, or the arm the whip holds, cannot strike the unit it is grappled to (TO:AUE p.101)
+    blocked.extend(crate::grapple::blocked_arm(b, attacker, target));
     if !blocked.is_empty() {
         let free = |o: &PhysOption| !o.limb.iter().any(|l| blocked.contains(l));
         opts = opts.into_iter().map(|(k, v)| (k, v.into_iter().filter(|o| free(o)).collect::<Vec<_>>())).filter(|(_, v)| !v.is_empty()).collect();
@@ -1152,7 +1189,7 @@ pub fn base_tn_for(b: &Battle, attacker: UnitId, target: UnitId) -> i64 {
         crate::attack_resolution::target_tmm(&b.units[target]),
         modifier,
         crate::attack_resolution::prone_target_modifier(&b.units[target], 1),
-    )
+    ) + crate::grapple::attack_modifier(b, attacker, target)
 }
 
 /// `base_tn_for` in its named items (Daniel, 2026-12-10, GATOR: every separate item, none that is nothing; tn_parts.rs). Core p.76.
@@ -1169,6 +1206,7 @@ pub fn base_parts_for(b: &Battle, attacker: UnitId, target: UnitId) -> crate::tn
         p.extend(tp::los_parts(&trace, b, true));
     }
     tp::put(&mut p, "target is prone", crate::attack_resolution::prone_target_modifier(&b.units[target], 1));
+    tp::put(&mut p, "grappled by a chain whip", crate::grapple::attack_modifier(b, attacker, target));
     tp::put(&mut p, "taser or implant interference", crate::advanced_weapons::own_attack_modifier(a, true));
     tp::put(&mut p, "damaged torso-cockpit sensors", torso_cockpit_sensor_penalty(a));
     tp::put(&mut p, "tripod pilot or superheavy 'Mech", physical_attacker_modifier(a));

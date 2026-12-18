@@ -285,6 +285,8 @@ pub struct Mech {
     pub base_mechanical_jump_booster_mp: i64,
     pub mechanical_jump_booster_disabled: bool,
     pub partial_wing_active: bool,
+    /// Critical hits the Partial Wing has taken: each cuts its jump and heat bonuses by 1, to a minimum of 0 (Core p.204).
+    pub partial_wing_hits: i64,
     /// This turn a person's unit jumps on its MECHANICAL JUMP BOOSTERS (TO:AUE p.105, 'Mech Mechanical Jump Boosters), not its jets: set before the move
     /// (`play_session::before_move`), cleared by `reset_movement_state`. While set the jump budget is the booster MP, makes no heat, keeps the
     /// facing and cannot be a DFA.
@@ -403,6 +405,8 @@ pub struct Mech {
     pub other_unit_hexes: Option<Value>,
     pub outside_heat: Option<i64>,
     pub shield_raised: Option<Value>,
+    /// A chain whip grapple this unit is in, if any (TO:AUE p.101; grapple.rs).
+    pub grapple: Option<crate::grapple::Grapple>,
     pub started_in_liquid: Option<bool>,
     pub torso_twist: Option<i64>,
     pub weapons_fired_this_turn: Option<IndexSet<ItemId>>,
@@ -642,6 +646,7 @@ impl Mech {
             base_mechanical_jump_booster_mp: 0,
             mechanical_jump_booster_disabled: false,
             partial_wing_active: false,
+            partial_wing_hits: 0,
             jump_boosters_on: false,
             pilot_hits: 0,
             crew,
@@ -736,6 +741,7 @@ impl Mech {
             other_unit_hexes: None,
             outside_heat: None,
             shield_raised: None,
+            grapple: None,
             started_in_liquid: None,
             torso_twist: None,
             weapons_fired_this_turn: None,
@@ -1316,7 +1322,23 @@ pub fn compute_jump_mp(mech: &Mech) -> i64 {
     if jet_mp == 0 || !mech.partial_wing_active {
         return jet_mp;
     }
-    jet_mp + if mech.mass.unwrap_or(0) >= 60 { 1 } else { 2 }
+    jet_mp + partial_wing_jump_bonus(mech)
+}
+
+/// The Partial Wing's jump bonus now: +1 (60 t and up) or +2, less 1 per critical hit it has taken (Core p.204).
+pub fn partial_wing_jump_bonus(mech: &Mech) -> i64 {
+    if !mech.partial_wing_active {
+        return 0;
+    }
+    0.max(if mech.mass.unwrap_or(0) >= 60 { 1 } else { 2 } - mech.partial_wing_hits)
+}
+
+/// The Partial Wing's heat dissipation now: 3, less 1 per critical hit it has taken (Core p.204).
+pub fn partial_wing_heat_bonus(mech: &Mech) -> i64 {
+    if !mech.partial_wing_active {
+        return 0;
+    }
+    0.max(3 - mech.partial_wing_hits)
 }
 
 pub fn heat_sink_rate(mech: &Mech) -> i64 {
@@ -1337,7 +1359,7 @@ pub fn active_heat_sinks(mech: &Mech) -> i64 {
 }
 
 pub fn compute_heat_dissipation(mech: &Mech) -> i64 {
-    active_heat_sinks(mech) * heat_sink_rate(mech) + if mech.partial_wing_active { 3 } else { 0 }
+    active_heat_sinks(mech) * heat_sink_rate(mech) + partial_wing_heat_bonus(mech)
 }
 
 pub fn compute_mechanical_jump_booster_mp(mech: &Mech) -> i64 {

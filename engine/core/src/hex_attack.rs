@@ -349,6 +349,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
             underwater: None,
             c3: None,
             mortar: 0,
+            grapple: 0,
         },
         &b.units[attacker],
         a_water,

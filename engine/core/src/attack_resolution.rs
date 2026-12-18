@@ -384,6 +384,8 @@ pub struct Adjuster {
     /// weapon's own modifier): with no spotter +0 (indirect +1 and no spotter +2 = the +3), through a spotter -3 (the spotter's modifiers are
     /// in the base number), and, for a mortar that SEES the target, the spotter's line against its own when that is lower (Daniel, 2026-12-03)
     pub mortar: i64,
+    /// The chain whip grapple modifier between attacker and target (TO:AUE p.101): -2, else 0.
+    pub grapple: i64,
 }
 
 pub fn tn_adjuster(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&str>, cover_modifier: i64) -> Adjuster {
@@ -398,6 +400,7 @@ pub fn tn_adjuster(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&st
         underwater: None,
         c3: None,
         mortar: 0,
+        grapple: crate::grapple::attack_modifier(b, attacker, target),
     }
 }
 
@@ -420,6 +423,7 @@ impl Adjuster {
                 _ => 0,
             },
         );
+        put("grappled by a chain whip", self.grapple);
         let wm = weapon_rules::weapon_tn_modifier(b, a, w, bracket);
         if wm != 0 {
             let label = format!("{}'s own modifier", b.units[a].items[w].name);
@@ -577,6 +581,7 @@ pub fn weapon_attack_tns(b: &mut Battle, attacker: UnitId, target: UnitId, weapo
     unavailable.extend(blocked);
     unavailable.extend(arc_unavailable(&b.units[attacker], &key));
     unavailable.extend(shielded_weapon_ids(&b.units[attacker]));
+    unavailable.extend(crate::grapple::blocked_weapon_ids(b, attacker, target));
     let distance = hex_distance(a_hex, t_hex);
     // AIMED AT THE HEX (Core p.64-66): a hex is an immobile target (-4), and the terrain in the target hex adds nothing (its woods
     // and smoke come back out of the line-of-sight sum); area-effect weapons never take the -4 (p.180). Engine pass, 2026-11-24
@@ -750,6 +755,10 @@ pub fn resolve_hit(b: &mut Battle, target: UnitId, damage: i64, damage_type: Dam
         let armor_before = armor_left(b, target, &crit_loc, tac_armor_field);
         apply_damage(b, target, &tac_loc, Num::I(d), tac_armor_field, damage_type);
         b.log(format!("      Additional critical hit due to TAC{}.", if crit_loc != tac_loc { format!(" (at {}: {} was already destroyed)", crit_loc, tac_loc) } else { String::new() }));
+        // a floating critical aimed at a location a shield protects is dealt to the shield instead (Core p.196)
+        if gear::floating_crit(b, target, &crit_loc) {
+            return Some(tac_loc);
+        }
         let destroyed = b.units[target].locations[crit_loc.as_str()].destroyed;
         tac_check(b, target, &crit_loc, damage_type, destroyed, armor_before, d);
         return Some(tac_loc);
@@ -1488,6 +1497,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     unavailable.extend(fire_modes::jammed_ids(&b.units[attacker]));
     unavailable.extend(wp::array_gun_ids(b, attacker));
     unavailable.extend(shielded_weapon_ids(&b.units[attacker]));
+    unavailable.extend(crate::grapple::blocked_weapon_ids(b, attacker, target));
     unavailable.extend(adv::no_effect_ids(b, attacker));
     if secondary {
         // weapons already fired at another target this phase

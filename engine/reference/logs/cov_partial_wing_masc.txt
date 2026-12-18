@@ -1,7 +1,7 @@
 # scenario cov_partial_wing_masc
-# seed 1: winner Red, 19 turns
-#   Red: 223.0 of 243.0 armor + structure left, team destroyed False, units 1, 9 hits of 47 attacks, 45.0 damage dealt
-#   Blue: 31.0 of 83.0 armor + structure left, team destroyed True, units 1, 2 hits of 12 attacks, 16.0 damage dealt
+# seed 1: winner Red, 7 turns
+#   Red: 224.0 of 243.0 armor + structure left, team destroyed False, units 1, 7 hits of 21 attacks, 36.0 damage dealt
+#   Blue: 45.0 of 83.0 armor + structure left, team destroyed True, units 1, 1 hits of 5 attacks, 6.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -29,11 +29,11 @@
   [Movement select] Blue: score 19.834 = dealt 0.00 x1.00 + (HP 118.0 - received 0.53 x1.01 - PSR 0.00) / enemy future 7.94 x my future 1.34 [two-ply, 211 of 877 spots (grid search) x 1480 replies (short list); modeled reply Red -> 1114 NE Jump]
   [Movement] Blue: 1414 SW -> 1512 NW, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
   [Movement select] Red: score 1931.039 = dealt 0.28 x1.00 + (HP 326.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 1.34 x my future 7.94 [enemy held at 1512; 229 spots with LOS]
-  [Movement] Red: 0510 S -> 0907 NE, Jump (7 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 7)
+  [Movement] Red: 0510 S -> 0907 NE, Jump (7 MP, 5 hexes, 3 heat; budget walk 5 / run 8 / jump 7)
   [Ranged] Blue -> Red: range 8, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 8, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2); firing ['ISSNPPC'] (weapon heat 10 of budget 48 = max 30 + sink 23 - current 0 - movement 5 - other 0; expected dmg 0.28)
+  [Ranged] Red -> Blue: range 8, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2); firing ['ISSNPPC'] (weapon heat 10 of budget 50 = max 30 + sink 23 - current 0 - movement 3 - other 0; expected dmg 0.28)
     ISSNPPC: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2), rolled 2 -> miss
-  [Heat] Red: 0 + movement 5 + weapons 10 + engine 0 - sinks 23 -> 0
+  [Heat] Red: 0 + movement 3 + weapons 10 + engine 0 - sinks 23 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
   -- end of turn 2: Red @ 0907 NE: HP 243, pilot hits 0, engine 0, gyro 0, heat 0
   -- end of turn 2: Blue @ 1512 NW: HP 83, pilot hits 0, engine 0, gyro 0, heat 0
@@ -41,11 +41,11 @@
 === TURN 3 ===
   Initiative: Red lost the roll, moves first (rolled Red 8, Blue 9).
   [Movement select] Red: score 1928.121 = dealt 0.50 x1.00 + (HP 326.0 - received 0.53 x1.01 - PSR 0.00) / enemy future 1.34 x my future 7.94 [two-ply, 258 of 1534 spots (grid search) x 1823 replies (short list); modeled reply Blue -> 0701 SW Run]
-  [Movement] Red: 0907 NE -> 0503 S, Jump (7 MP, 6 hexes, 6 heat; budget walk 5 / run 8 / jump 7)
+  [Movement] Red: 0907 NE -> 0503 S, Jump (7 MP, 6 hexes, 4 heat; budget walk 5 / run 8 / jump 7)
     Blue: MASC (turn 1 in a row) needs 3, rolled 6 - works.
   [Movement select] Blue: score 20.300 = dealt 0.80 x1.01 + (HP 118.0 - received 2.56 x1.00 - PSR 0.00) / enemy future 7.94 x my future 1.34 [enemy held at 0503; 145 spots with LOS]
   [Movement] Blue: 1512 NW -> 0603 NW, Run (16 MP, 13 hexes, 2 heat; budget walk 8 / run 16 / jump 0)
-  [Ranged] Red -> Blue: range 1, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods in the target's hex 1); firing ['ISSmallXPulseLaser', 'ISMML5', 'ISMML5', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSNPPC'] (weapon heat 25 of budget 47 = max 30 + sink 23 - current 0 - movement 6 - other 0; expected dmg 2.13)
+  [Ranged] Red -> Blue: range 1, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods in the target's hex 1); firing ['ISSmallXPulseLaser', 'ISMML5', 'ISMML5', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSNPPC'] (weapon heat 25 of budget 49 = max 30 + sink 23 - current 0 - movement 4 - other 0; expected dmg 2.13)
     [Red fire control] ISMML5: MML SRM rounds
   [Ranged] Red fires in order: ['ISSNPPC', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISMML5', 'ISMML5'].
     ISSNPPC: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods in the target's hex 1), rolled 9 -> miss
@@ -71,501 +71,150 @@ PSR trigger: kicked -> +0.
 Red: Attack Phase PSR 1/2: needs 5 (G piloting skill 5 + O missed a kick 0 + O kicked 0). Rolled 11.
 Red: Attack Phase PSR 2/2: needs 5 (G piloting skill 5 + O missed a kick 0 + O kicked 0). Rolled 10.
   Succeeded - remains standing.
-  [Heat] Red: 0 + movement 6 + weapons 25 + engine 0 - sinks 23 -> 8
-  [Heat] Red: heat 8 -> next turn -1 Walking MP, +1 to ranged attacks.
+  [Heat] Red: 0 + movement 4 + weapons 25 + engine 0 - sinks 23 -> 6
+  [Heat] Red: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
   [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 3: Red @ 0503 S: HP 239, pilot hits 0, engine 0, gyro 0, heat 8
+  -- end of turn 3: Red @ 0503 S: HP 239, pilot hits 0, engine 0, gyro 0, heat 6
   -- end of turn 3: Blue @ 0603 NW: HP 80, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 4 ===
   Initiative: Red lost the roll, moves first (rolled Red 4, Blue 10).
-  [Movement select] Red: score 814.020 = dealt 0.28 x1.00 + (HP 322.0 - received 0.53 x1.00 - PSR 0.00) / enemy future 2.02 x my future 5.12 [two-ply, 142 of 756 spots (grid search) x 1176 replies (short list); modeled reply Blue -> 0809 NW Walk]
-  [Movement] Red: 0503 S -> 0308 NE, Jump (7 MP, 6 hexes, 6 heat; budget walk 4 / run 6 / jump 7)
-  [Movement select] Blue: score 45.750 = dealt 0.53 x1.00 + (HP 115.0 - received 0.53 x1.00 - PSR 0.00) / enemy future 5.12 x my future 2.02 [enemy held at 0308; 202 spots with LOS]
-  [Movement] Blue: 0603 NW -> 0610 N, Walk (8 MP, 7 hexes, 1 heat; budget walk 8 / run 12 / jump 0) - includes a backward move
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 4, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1 + O your heat 1); firing ['ISSmallXPulseLaser', 'ISMML5', 'ISMML5', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSNPPC'] (weapon heat 25 of budget 39 = max 30 + sink 23 - current 8 - movement 6 - other 0; expected dmg 0.53)
-    [Red fire control] ISMML5: MML LRM rounds
-  [Ranged] Red fires in order: ['ISSNPPC', 'ISMML5', 'ISMML5', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser'].
-    ISSNPPC: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1 + O your heat 1), rolled 4 -> miss
-    ISMML5: needs 15 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1 + O your heat 1 + R inside the weapon's minimum range 3), rolled 5 -> miss [IS Ammo MML-5 LRM: 21 shots left]
-    ISMML5: needs 15 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1 + O your heat 1 + R inside the weapon's minimum range 3), rolled 8 -> miss [IS Ammo MML-5 LRM: 20 shots left]
-    ISSmallXPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1 + O your heat 1 + O ISSmallXPulseLaser's own modifier -2 + R medium range 2), rolled 5 -> miss
-    ISSmallXPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1 + O your heat 1 + O ISSmallXPulseLaser's own modifier -2 + R medium range 2), rolled 5 -> miss
-    ISSmallXPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1 + O your heat 1 + O ISSmallXPulseLaser's own modifier -2 + R medium range 2), rolled 9 -> miss
-  [Ranged] Blue -> Red: range 4, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['CLLRM10'] (weapon heat 4 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; expected dmg 0.53)
-    CLLRM10: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 6 -> miss [Clan Ammo LRM-10: 9 shots left]
-  [Heat] Red: 8 + movement 6 + weapons 25 + engine 0 - sinks 23 -> 16
-  [Heat] Red: shutdown avoid roll at heat 16: needs 4, rolled 8 - avoided.
-  [Heat] Red: heat 16 -> next turn -3 Walking MP, +2 to ranged attacks.
-  [Heat] Blue: 0 + movement 1 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 4: Red @ 0308 NE: HP 239, pilot hits 0, engine 0, gyro 0, heat 16
-  -- end of turn 4: Blue @ 0610 N: HP 80, pilot hits 0, engine 0, gyro 0, heat 0
+  [Movement select] Red: score 1053.933 = dealt 0.83 x1.00 + (HP 322.0 - received 0.53 x1.00 - PSR 0.00) / enemy future 2.02 x my future 6.63 [two-ply, 142 of 756 spots (grid search) x 1176 replies (short list); modeled reply Blue -> 0809 NW Walk]
+  [Movement] Red: 0503 S -> 0308 NE, Jump (7 MP, 6 hexes, 4 heat; budget walk 4 / run 6 / jump 7)
+  [Movement select] Blue: score 35.312 = dealt 0.75 x1.29 + (HP 115.0 - received 2.50 x1.00 - PSR 0.00) / enemy future 6.63 x my future 2.02 [enemy held at 0308; 174 spots with LOS]
+  [Movement] Blue: 0603 NW -> 0208 NE, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
+  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
+  [Ranged] Red -> Blue: range 1, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3); firing ['ISSmallXPulseLaser', 'ISSmallXPulseLaser'] (weapon heat 6 of budget 43 = max 30 + sink 23 - current 6 - movement 4 - other 0; expected dmg 2.50)
+    ISSmallXPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O ISSmallXPulseLaser's own modifier -2), rolled 5 -> miss
+    ISSmallXPulseLaser: needs 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O ISSmallXPulseLaser's own modifier -2), rolled 3 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.53)
+    CLLRM10: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 7 -> miss [Clan Ammo LRM-10: 9 shots left]
+  [Physical] Blue -> Red: kick (Front Left Leg) needs 11 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2 + O kick (Front Left Leg): its own modifier -1), rolled 5 -> miss (4 dmg, rear side)
+PSR trigger: missed a kick -> +0.
+Blue: Attack Phase PSR: needs 3 (G piloting skill 5 + O missed a kick 0 + O quad with every leg -2). Rolled 6.
+  Succeeded - remains standing.
+  [Heat] Red: 6 + movement 4 + weapons 6 + engine 0 - sinks 23 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
+  -- end of turn 4: Red @ 0308 NE: HP 239, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 4: Blue @ 0208 NE: HP 80, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 5 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 4).
-    Blue: MASC (turn 1 in a row) needs 3, rolled 9 - works.
-  [Movement select] Blue: score 61.475 = dealt 2.63 x1.00 + (HP 115.0 - received 0.28 x1.00 - PSR 0.00) / enemy future 3.16 x my future 1.62 [two-ply, 364 of 2208 spots (grid search) x 737 replies (short list); modeled reply Red -> 0507 NE Run]
-  [Movement] Blue: 0610 N -> 1411 NW, Run (16 MP, 11 hexes, 2 heat; budget walk 8 / run 16 / jump 0)
-  [Movement select] Red: no spot deals damage - closing fallback
-  [Movement] Red: 0308 NE -> 0507 NE, Run (3 MP, 2 hexes, 2 heat; budget walk 2 / run 3 / jump 7)
-  [Ranged] Blue -> Red: range 9, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 2.63)
-    CLLRM10: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 12 -> HIT [Clan Ammo LRM-10: 8 shots left]
-  [Ranged] Red -> Blue: range 9, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O your heat 2); firing ['ISMML5', 'ISMML5', 'ISSNPPC'] (weapon heat 16 of budget 35 = max 30 + sink 23 - current 16 - movement 2 - other 0; expected dmg 0.28)
-    [Red fire control] ISMML5: MML LRM rounds
-  [Ranged] Red fires in order: ['ISSNPPC', 'ISMML5', 'ISMML5'].
-    ISSNPPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O your heat 2), rolled 3 -> miss
-    ISMML5: needs 14 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O your heat 2 + R medium range 2), rolled 7 -> miss [IS Ammo MML-5 LRM: 19 shots left]
-    ISMML5: needs 14 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O your heat 2 + R medium range 2), rolled 8 -> miss [IS Ammo MML-5 LRM: 18 shots left]
-  [Resolve] Blue -> Red: CLLRM10
-    CLLRM10 hit: cluster roll 12 on the 10-column table -> 10 connect (10 dmg).
-      Group 1/2: Hit location roll 6 (right table): Right Leg.
-5 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (22 -> 17 remaining).
-      Group 2/2: Hit location roll 7 (right table): Right Torso.
-5 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (18 -> 13 remaining).
-  [Heat] Red: 16 + movement 2 + weapons 16 + engine 0 - sinks 23 -> 11
-  [Heat] Red: heat 11 -> next turn -2 Walking MP, +1 to ranged attacks.
+  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 8).
+  [Movement select] Red: score 1053.316 = dealt 1.67 x1.00 + (HP 322.0 - received 0.75 x1.29 - PSR 0.00) / enemy future 1.62 x my future 5.30 [two-ply, 207 of 1139 spots (grid search) x 1712 replies (short list); modeled reply Blue -> 0502 S Run]
+  [Movement] Red: 0308 NE -> 0503 S, Jump (7 MP, 6 hexes, 4 heat; budget walk 5 / run 8 / jump 7)
+    Blue: MASC (turn 1 in a row) needs 3, rolled 10 - works.
+  [Movement select] Blue: score 35.566 = dealt 0.75 x1.29 + (HP 115.0 - received 1.67 x1.00 - PSR 0.00) / enemy future 5.30 x my future 1.62 [enemy held at 0503; 193 spots with LOS]
+  [Movement] Blue: 0208 NE -> 0502 S, Run (16 MP, 11 hexes, 2 heat; budget walk 8 / run 16 / jump 0)
+  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
+  [Ranged] Red -> Blue: range 1, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4); firing ['ISSmallXPulseLaser', 'ISSmallXPulseLaser'] (weapon heat 6 of budget 49 = max 30 + sink 23 - current 0 - movement 4 - other 0; expected dmg 1.67)
+    ISSmallXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O ISSmallXPulseLaser's own modifier -2), rolled 7 -> miss
+    ISSmallXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O ISSmallXPulseLaser's own modifier -2), rolled 2 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.53)
+    CLLRM10: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 6 -> miss [Clan Ammo LRM-10: 8 shots left]
+  [Physical] Blue -> Red: kick (Front Left Leg) needs 11 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2 + O kick (Front Left Leg): its own modifier -1), rolled 12 -> HIT (4 dmg, rear side)
+    kick (Front Left Leg) hits Red's Left Leg for 4.
+4 damage (PHYSICAL) incoming to Left Leg (rear_armor).
+  [STANDARD/PHYSICAL] 4 armor pts destroyed at armor (18 -> 14 remaining).
+PSR trigger: kicked -> +0.
+Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 3.
+  Failed - falls.
+FALL (failed Attack Phase PSR): Eris ERS-2N takes 5 falling damage (1D6 3: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 7 -> Center Torso
+5 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (23 -> 18 remaining).
+  Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
+  [Heat] Red: 0 + movement 4 + weapons 6 + engine 0 - sinks 23 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 5: Red @ 0507 NE: HP 229, pilot hits 0, engine 0, gyro 0, heat 11
-  -- end of turn 5: Blue @ 1411 NW: HP 80, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 5: Red @ 0503 S: HP 230, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
+  -- end of turn 5: Blue @ 0502 S: HP 80, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 6 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 8).
-  [Movement select] Blue: score 101.858 = dealt 0.00 x1.00 + (HP 115.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 3.42 x my future 3.03 [two-ply, 275 of 1417 spots (grid search) x 982 replies (short list); modeled reply Red -> 1206 S Jump]
-  [Movement] Blue: 1411 NW -> 1314 NW, Run (12 MP, 5 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Movement select] Red: score 352.257 = dealt 0.00 x1.03 + (HP 312.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.03 x my future 3.42 [enemy held at 1314; 119 spots with LOS]
-  [Movement] Red: 0507 NE -> 1203 NW, Jump (7 MP, 7 hexes, 7 heat; budget walk 3 / run 5 / jump 7)
-  [Ranged] Blue -> Red: range 11, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 2); firing nothing (weapon heat 0 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 11, base TN 14 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2 + O your heat 1); firing nothing (weapon heat 0 of budget 35 = max 30 + sink 23 - current 11 - movement 7 - other 0; expected dmg 0.00)
-  [Heat] Red: 11 + movement 7 + weapons 0 + engine 0 - sinks 23 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
-  -- end of turn 6: Red @ 1203 NW: HP 229, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 6: Blue @ 1314 NW: HP 80, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 7 ===
-  Initiative: Red lost the roll, moves first (rolled Red 2, Blue 6).
-  [Movement select] Red: score 454.451 = dealt 0.50 x1.00 + (HP 312.0 - received 1.05 x1.25 - PSR 0.00) / enemy future 2.59 x my future 3.79 [two-ply, 188 of 1169 spots (grid search) x 1822 replies (short list); modeled reply Blue -> 0305 SE Run]
-  [Movement] Red: 1203 NW -> 0507 SE, Jump (7 MP, 7 hexes, 7 heat; budget walk 5 / run 8 / jump 7)
-    Blue: MASC (turn 1 in a row) needs 3, rolled 6 - works.
-  [Movement select] Blue: score 79.572 = dealt 1.05 x1.00 + (HP 115.0 - received 0.28 x1.00 - PSR 0.00) / enemy future 3.79 x my future 2.59 [enemy held at 0507; 303 spots with LOS]
-  [Movement] Blue: 1314 NW -> 1006 SW, Run (15 MP, 10 hexes, 2 heat; budget walk 8 / run 16 / jump 0)
-  [Ranged] Red -> Blue: range 5, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods in the target's hex 1); firing ['ISSmallXPulseLaser', 'ISMML5', 'ISMML5', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSNPPC'] (weapon heat 25 of budget 46 = max 30 + sink 23 - current 0 - movement 7 - other 0; expected dmg 0.28)
-    [Red fire control] ISMML5: MML LRM rounds
-  [Ranged] Red fires in order: ['ISSNPPC', 'ISMML5', 'ISMML5', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser'].
-    ISSNPPC: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods in the target's hex 1), rolled 8 -> miss
-    ISMML5: needs 14 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods in the target's hex 1 + R inside the weapon's minimum range 2), rolled 11 -> miss [IS Ammo MML-5 LRM: 17 shots left]
-    ISMML5: needs 14 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods in the target's hex 1 + R inside the weapon's minimum range 2), rolled 5 -> miss [IS Ammo MML-5 LRM: 16 shots left]
-    ISSmallXPulseLaser: needs 14 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods in the target's hex 1 + O ISSmallXPulseLaser's own modifier -2 + R long range 4), rolled 6 -> miss
-    ISSmallXPulseLaser: needs 14 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods in the target's hex 1 + O ISSmallXPulseLaser's own modifier -2 + R long range 4), rolled 3 -> miss
-    ISSmallXPulseLaser: needs 14 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods in the target's hex 1 + O ISSmallXPulseLaser's own modifier -2 + R long range 4), rolled 6 -> miss
-  [Ranged] Blue -> Red: range 5, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 1.05)
-    CLLRM10: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 5 -> miss [Clan Ammo LRM-10: 7 shots left]
-  [Heat] Red: 0 + movement 7 + weapons 25 + engine 0 - sinks 23 -> 9
-  [Heat] Red: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks.
-  [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 7: Red @ 0507 SE: HP 229, pilot hits 0, engine 0, gyro 0, heat 9
-  -- end of turn 7: Blue @ 1006 SW: HP 80, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 8 ===
-  Initiative: Red lost the roll, moves first (rolled Red 9, Blue 10).
-  [Movement select] Red: score 351.070 = dealt 0.00 x1.00 + (HP 312.0 - received 1.05 x1.00 - PSR 0.00) / enemy future 2.27 x my future 2.56 [two-ply, 178 of 1107 spots (grid search) x 1693 replies (short list); modeled reply Blue -> 0813 NE Run]
-  [Movement] Red: 0507 SE -> 1210 SW, Jump (7 MP, 7 hexes, 7 heat; budget walk 4 / run 6 / jump 7)
-  [Movement select] Blue: score 102.571 = dealt 1.75 x1.25 + (HP 115.0 - received 1.67 x1.00 - PSR 0.00) / enemy future 2.56 x my future 2.27 [enemy held at 1210; 285 spots with LOS]
-  [Movement] Blue: 1006 SW -> 1508 SW, Walk (8 MP, 5 hexes, 1 heat; budget walk 8 / run 12 / jump 0) - includes a backward move
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 8).
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 8.
+  Success - Eris ERS-2N is standing (remaining running MP 6).
+  [Movement select] Red: score 479.120 = dealt 5.83 x1.00 + (HP 313.0 - received 5.39 x1.26 - PSR 0.00) / enemy future 2.86 x my future 4.42 [two-ply, 58 of 215 spots (grid search) x 944 replies (short list); modeled reply Blue -> 0402 SE Walk]
+  [Movement] Red: 0503 S -> 0503 SE, Run (0 MP, 0 hexes, 2 heat; budget walk 5 / run 8 / jump 7; stood up with 6 MP left)
+  [Movement select] Blue: score 77.401 = dealt 5.39 x1.26 + (HP 115.0 - received 5.83 x1.00 - PSR 0.00) / enemy future 4.42 x my future 2.86 [enemy held at 0503; 220 spots with LOS]
+  [Movement] Blue: 0502 S -> 0402 SE, Walk (7 MP, 3 hexes, 1 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
-  [Ranged] Red -> Blue: range 4, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O your heat 1); firing ['ISSNPPC'] (weapon heat 10 of budget 37 = max 30 + sink 23 - current 9 - movement 7 - other 0; expected dmg 1.67)
-    ISSNPPC: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O your heat 1), rolled 12 -> HIT
-  [Ranged] Blue -> Red: range 4, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4); firing ['CLLRM10'] (weapon heat 4 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.75)
-    CLLRM10: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 3 -> miss [Clan Ammo LRM-10: 6 shots left]
+  [Ranged] Red -> Blue: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['ISSNPPC'] (weapon heat 10 of budget 51 = max 30 + sink 23 - current 0 - movement 2 - other 0; expected dmg 5.83)
+    ISSNPPC: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 8 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2); firing ['CLLRM10'] (weapon heat 4 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; expected dmg 3.68)
+    CLLRM10: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 11 -> HIT [Clan Ammo LRM-10: 7 shots left]
   [Resolve] Red -> Blue: ISSNPPC
     ISSNPPC hit for 10:
-      Hit location roll 10 (front table): Front Left Leg.
-10 damage (ENERGY) incoming to Front Left Leg (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining). 4 damage applied to structure [STANDARD] (4 -> 0/4 remaining).
-  Front Left Leg destroyed with no live explosive components - no critical roll.
-  Front Left Leg DESTROYED!
-    Hip specifically destroyed at Front Left Leg from Front Left Leg destruction.
-  All critical slots in Front Left Leg marked DESTROYED.
-  1 damage remains, transfers to Left Torso.
-  [STANDARD/ENERGY] 1 armor pts destroyed at armor (6 -> 5 remaining).
-PSR trigger: Front Left Leg destroyed this phase -> automatic fall.
-Automatic fall this phase.
-FALL (automatic fall): Snow Fox 2 takes 2 falling damage (1D6 6: front table, 5-pt clusters).
-  Fall cluster (2 dmg): rolled 7 -> Center Torso
-2 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 2 armor pts destroyed at armor (6 -> 4 remaining).
-  Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
-  [Heat] Red: 9 + movement 7 + weapons 10 + engine 0 - sinks 23 -> 3
-  [Heat] Blue: 0 + movement 1 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 8: Red @ 1210 SW: HP 229, pilot hits 0, engine 0, gyro 0, heat 3
-  -- end of turn 8: Blue @ 1508 SW: HP 68, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
-
-=== TURN 9 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 6; tie re-rolled Red 8, Blue 3).
-Stand attempt 1: needs 5 (G piloting skill 5 + O legs destroyed earlier 1 + O standing up -1). Rolled 7.
-  Success - Snow Fox 2 is standing (remaining running MP 9).
-  [Movement select] Blue: score 37.004 = dealt 0.53 x1.02 + (HP 99.0 - received 6.33 x1.00 - PSR 0.00) / enemy future 4.69 x my future 1.85 [two-ply, 127 of 564 spots (grid search) x 1469 replies (short list); modeled reply Red -> 1405 N Jump]
-  [Movement] Blue: 1508 SW -> 1602 SW, Run (9 MP, 6 hexes, 2 heat; budget walk 7 / run 11 / jump 0; stood up with 9 MP left)
-  [Movement select] Red: score 798.968 = dealt 8.80 x1.00 + (HP 312.0 - received 1.05 x1.00 - PSR 0.00) / enemy future 1.85 x my future 4.69 [enemy held at 1602; 183 spots with LOS]
-  [Movement] Red: 1210 SW -> 1304 NE, Jump (7 MP, 7 hexes, 7 heat; budget walk 5 / run 8 / jump 7)
-  [Ranged] Blue -> Red: range 3, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 1.05)
-    CLLRM10: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 7 -> miss [Clan Ammo LRM-10: 5 shots left]
-  [Ranged] Red -> Blue: range 3, base TN 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2); firing ['ISSmallXPulseLaser', 'ISMML5', 'ISMML5', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSNPPC'] (weapon heat 25 of budget 43 = max 30 + sink 23 - current 3 - movement 7 - other 0; expected dmg 8.80)
-    [Red fire control] ISMML5: MML SRM rounds
-  [Ranged] Red fires in order: ['ISSNPPC', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISMML5', 'ISMML5'].
-    ISSNPPC: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 4 -> miss
-    ISSmallXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISSmallXPulseLaser's own modifier -2 + R medium range 2), rolled 10 -> HIT
-    ISSmallXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISSmallXPulseLaser's own modifier -2 + R medium range 2), rolled 8 -> miss
-    ISSmallXPulseLaser: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O ISSmallXPulseLaser's own modifier -2 + R medium range 2), rolled 5 -> miss
-    ISMML5: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 7 -> miss [IS Ammo MML-5 SRM: 17 shots left]
-    ISMML5: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 2), rolled 5 -> miss [IS Ammo MML-5 SRM: 16 shots left]
-  [Resolve] Red -> Blue: ISSmallXPulseLaser
-    ISSmallXPulseLaser hit for 3:
-      Hit location roll 8 (front table): Left Torso.
-3 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (5 -> 2 remaining).
-  [Heat] Red: 3 + movement 7 + weapons 25 + engine 0 - sinks 23 -> 12
-  [Heat] Red: heat 12 -> next turn -2 Walking MP, +1 to ranged attacks.
-  [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 9: Red @ 1304 NE: HP 229, pilot hits 0, engine 0, gyro 0, heat 12
-  -- end of turn 9: Blue @ 1602 SW: HP 65, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 10 ===
-  Initiative: Red lost the roll, moves first (rolled Red 4, Blue 5).
-  [Movement select] Red: score 753.100 = dealt 2.29 x1.00 + (HP 312.0 - received 1.75 x1.00 - PSR 0.00) / enemy future 1.66 x my future 4.02 [two-ply, 137 of 753 spots (grid search) x 680 replies (short list); modeled reply Blue -> 1004 SW Walk]
-  [Movement] Red: 1304 NE -> 0708 NE, Jump (7 MP, 7 hexes, 7 heat; budget walk 3 / run 5 / jump 7)
-  [Movement select] Blue: score 40.514 = dealt 1.75 x1.00 + (HP 96.0 - received 2.19 x1.00 - PSR 0.00) / enemy future 4.02 x my future 1.66 [enemy held at 0708; 185 spots with LOS]
-  [Movement] Blue: 1602 SW -> 1104 SW, Walk (7 MP, 5 hexes, 1 heat; budget walk 7 / run 11 / jump 0)
-  [Ranged] Red -> Blue: range 6, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O your heat 1); firing ['ISMML5', 'ISMML5', 'ISSNPPC'] (weapon heat 16 of budget 34 = max 30 + sink 23 - current 12 - movement 7 - other 0; expected dmg 2.19)
-    [Red fire control] ISMML5: MML LRM rounds
-  [Ranged] Red fires in order: ['ISSNPPC', 'ISMML5', 'ISMML5'].
-    ISSNPPC: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O your heat 1), rolled 5 -> miss
-    ISMML5: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O your heat 1 + R inside the weapon's minimum range 1), rolled 6 -> miss [IS Ammo MML-5 LRM: 15 shots left]
-    ISMML5: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O your heat 1 + R inside the weapon's minimum range 1), rolled 7 -> miss [IS Ammo MML-5 LRM: 14 shots left]
-  [Ranged] Blue -> Red: range 6, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4); firing ['CLLRM10'] (weapon heat 4 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; expected dmg 1.75)
-    CLLRM10: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 10 -> HIT [Clan Ammo LRM-10: 4 shots left]
+      Hit location roll 2 (front table): Center Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 6 -> Right Torso
+10 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 5 damage applied to structure [STANDARD] (5 -> 0/5 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+  Right Torso DESTROYED!
+    Heat sink destroyed (Heat Sink) from Right Torso destruction - heat dissipation reduced (now 9).
+    Heat sink destroyed (Heat Sink) from Right Torso destruction - heat dissipation reduced (now 8).
+  All critical slots in Right Torso marked DESTROYED.
+  Front Right Leg also destroyed (side torso rule).
+    Hip specifically destroyed at Front Right Leg from Front Right Leg destruction.
+  All critical slots in Front Right Leg marked DESTROYED.
+  2 damage remains, transfers to Center Torso.
+  [STANDARD/ENERGY] 2 armor pts destroyed at armor (6 -> 4 remaining).
+      Additional critical hit due to TAC.
+  Right Torso destroyed with no live explosive components - no critical roll.
   [Resolve] Blue -> Red: CLLRM10
-    CLLRM10 hit: cluster roll 6 on the 10-column table -> 6 connect (6 dmg).
-      Group 1/2: Hit location roll 9 (front table): Left Leg.
-5 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (18 -> 13 remaining).
-      Group 2/2: Hit location roll 7 (front table): Center Torso.
-1 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 1 armor pts destroyed at armor (23 -> 22 remaining).
-  [Heat] Red: 12 + movement 7 + weapons 16 + engine 0 - sinks 23 -> 12
-  [Heat] Red: heat 12 -> next turn -2 Walking MP, +1 to ranged attacks.
-  [Heat] Blue: 0 + movement 1 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 10: Red @ 0708 NE: HP 223, pilot hits 0, engine 0, gyro 0, heat 12
-  -- end of turn 10: Blue @ 1104 SW: HP 65, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 11 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 4).
-    Blue: MASC (turn 1 in a row) needs 3, rolled 9 - works.
-  [Movement select] Blue: score 53.675 = dealt 0.18 x1.00 + (HP 96.0 - received 0.83 x1.03 - PSR 0.00) / enemy future 3.66 x my future 2.06 [two-ply, 257 of 1499 spots (grid search) x 1127 replies (short list); modeled reply Red -> 1207 N Jump]
-  [Movement] Blue: 1104 SW -> 1501 SW, Run (14 MP, 8 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Movement select] Red: score 544.686 = dealt 0.83 x1.00 + (HP 306.0 - received 0.18 x1.00 - PSR 0.00) / enemy future 2.06 x my future 3.66 [enemy held at 1501; 133 spots with LOS]
-  [Movement] Red: 0708 NE -> 0701 SE, Jump (7 MP, 7 hexes, 7 heat; budget walk 3 / run 5 / jump 7)
-  [Ranged] Blue -> Red: range 8, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.18)
-    CLLRM10: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + R medium range 2), rolled 6 -> miss [Clan Ammo LRM-10: 3 shots left]
-  [Ranged] Red -> Blue: range 8, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O your heat 1); firing ['ISMML5', 'ISMML5', 'ISSNPPC'] (weapon heat 16 of budget 34 = max 30 + sink 23 - current 12 - movement 7 - other 0; expected dmg 0.83)
-    [Red fire control] ISMML5: MML LRM rounds
-  [Ranged] Red fires in order: ['ISSNPPC', 'ISMML5', 'ISMML5'].
-    ISSNPPC: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O your heat 1), rolled 7 -> miss
-    ISMML5: needs 13 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O your heat 1 + R medium range 2), rolled 6 -> miss [IS Ammo MML-5 LRM: 13 shots left]
-    ISMML5: needs 13 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O your heat 1 + R medium range 2), rolled 5 -> miss [IS Ammo MML-5 LRM: 12 shots left]
-  [Heat] Red: 12 + movement 7 + weapons 16 + engine 0 - sinks 23 -> 12
-  [Heat] Red: heat 12 -> next turn -2 Walking MP, +1 to ranged attacks.
-  [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 11: Red @ 0701 SE: HP 223, pilot hits 0, engine 0, gyro 0, heat 12
-  -- end of turn 11: Blue @ 1501 SW: HP 65, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 12 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 6; tie re-rolled Red 6, Blue 4).
-  [Movement select] Blue: score 54.003 = dealt 0.18 x1.00 + (HP 96.0 - received 0.28 x1.00 - PSR 0.00) / enemy future 3.35 x my future 1.89 [two-ply, 137 of 617 spots (grid search) x 578 replies (short list); modeled reply Red -> 0603 SE Jump]
-  [Movement] Blue: 1501 SW -> 1407 NW, Run (11 MP, 8 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-  [Movement select] Red: score 544.164 = dealt 0.00 x1.00 + (HP 306.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 1.89 x my future 3.35 [enemy held at 1407; 108 spots with LOS]
-  [Movement] Red: 0701 SE -> 0504 N, Jump (7 MP, 4 hexes, 4 heat; budget walk 3 / run 5 / jump 7)
-  [Ranged] Blue -> Red: range 9, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 9, base TN 13 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2 + O your heat 1); firing nothing (weapon heat 0 of budget 37 = max 30 + sink 23 - current 12 - movement 4 - other 0; expected dmg 0.00)
-  [Heat] Red: 12 + movement 4 + weapons 0 + engine 0 - sinks 23 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
-  -- end of turn 12: Red @ 0504 N: HP 223, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 12: Blue @ 1407 NW: HP 65, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 13 ===
-  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 10).
-  [Movement select] Red: score 628.052 = dealt 0.00 x1.00 + (HP 306.0 - received 0.18 x1.24 - PSR 0.00) / enemy future 1.74 x my future 3.57 [two-ply, 199 of 1081 spots (grid search) x 1388 replies (short list); modeled reply Blue -> 0607 NE Run]
-  [Movement] Red: 0504 N -> 1107 NE, Jump (7 MP, 6 hexes, 6 heat; budget walk 5 / run 8 / jump 7)
-    Blue: MASC (turn 1 in a row) needs 3, rolled 8 - works.
-  [Movement select] Blue: score 46.957 = dealt 0.18 x1.24 + (HP 96.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 3.57 x my future 1.74 [enemy held at 1107; 283 spots with LOS]
-  [Movement] Blue: 1407 NW -> 0608 SE, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Ranged] Red -> Blue: range 5, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods on the line 1); firing nothing (weapon heat 0 of budget 47 = max 30 + sink 23 - current 0 - movement 6 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 5, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.18)
-    CLLRM10: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 5 -> miss [Clan Ammo LRM-10: 2 shots left]
-  [Heat] Red: 0 + movement 6 + weapons 0 + engine 0 - sinks 23 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 13: Red @ 1107 NE: HP 223, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 13: Blue @ 0608 SE: HP 65, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 14 ===
-  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 9).
-  [Movement select] Red: score 628.498 = dealt 0.00 x1.00 + (HP 306.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 1.62 x my future 3.32 [two-ply, 229 of 1383 spots (grid search) x 1386 replies (short list); modeled reply Blue -> 1107 NW Run]
-  [Movement] Red: 1107 NE -> 0503 NE, Jump (7 MP, 7 hexes, 7 heat; budget walk 5 / run 8 / jump 7)
-  [Movement select] Blue: score 46.740 = dealt 0.00 x1.01 + (HP 96.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 3.32 x my future 1.62 [enemy held at 0503; 157 spots with LOS]
-  [Movement] Blue: 0608 SE -> 1109 NE, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-  [Ranged] Red -> Blue: range 9, base TN 13 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 46 = max 30 + sink 23 - current 0 - movement 7 - other 0; expected dmg 0.00)
-  [Ranged] Blue: no weapon can bear on Red (left side arc) - can't fire.
-  [Heat] Red: 0 + movement 7 + weapons 0 + engine 0 - sinks 23 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
-  -- end of turn 14: Red @ 0503 NE: HP 223, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 14: Blue @ 1109 NE: HP 65, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 15 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 10).
-  [Movement select] Red: score 628.052 = dealt 0.00 x1.00 + (HP 306.0 - received 0.18 x1.24 - PSR 0.00) / enemy future 1.51 x my future 3.10 [two-ply, 178 of 1007 spots (grid search) x 1787 replies (short list); modeled reply Blue -> 0403 S Run]
-  [Movement] Red: 0503 NE -> 0308 S, Jump (7 MP, 6 hexes, 6 heat; budget walk 5 / run 8 / jump 7)
-    Blue: MASC (turn 1 in a row) needs 3, rolled 5 - works.
-  [Movement select] Blue: score 46.918 = dealt 0.18 x1.02 + (HP 96.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.10 x my future 1.51 [enemy held at 0308; 266 spots with LOS]
-  [Movement] Blue: 1109 NE -> 0705 SW, Run (14 MP, 11 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Ranged] Red -> Blue: range 5, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O woods on the line 1); firing nothing (weapon heat 0 of budget 47 = max 30 + sink 23 - current 0 - movement 6 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 5, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.18)
-    CLLRM10: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 9 -> miss [Clan Ammo LRM-10: 1 shots left]
-  [Heat] Red: 0 + movement 6 + weapons 0 + engine 0 - sinks 23 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 15: Red @ 0308 S: HP 223, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 15: Blue @ 0705 SW: HP 65, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 16 ===
-  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 9).
-  [Movement select] Red: score 628.239 = dealt 0.83 x1.00 + (HP 306.0 - received 0.53 x1.01 - PSR 0.00) / enemy future 1.41 x my future 2.90 [two-ply, 204 of 1169 spots (grid search) x 1220 replies (short list); modeled reply Blue -> 0307 N Walk]
-  [Movement] Red: 0308 S -> 0503 NE, Jump (7 MP, 6 hexes, 6 heat; budget walk 5 / run 8 / jump 7)
-  [Movement select] Blue: score 46.740 = dealt 0.00 x1.01 + (HP 96.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 2.90 x my future 1.41 [enemy held at 0503; 218 spots with LOS]
-  [Movement] Blue: 0705 SW -> 0308 SE, Run (11 MP, 6 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-  [Ranged] Red -> Blue: range 6, base TN 13 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 2 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 47 = max 30 + sink 23 - current 0 - movement 6 - other 0; expected dmg 0.00)
-  [Ranged] Blue: no weapon can bear on Red (left side arc) - can't fire.
-  [Heat] Red: 0 + movement 6 + weapons 0 + engine 0 - sinks 23 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
-  -- end of turn 16: Red @ 0503 NE: HP 223, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 16: Blue @ 0308 SE: HP 65, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 17 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 12, Blue 10).
-    Blue: MASC (turn 1 in a row) needs 3, rolled 4 - works.
-  [Movement select] Blue: score 46.740 = dealt 0.00 x1.00 + (HP 96.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 2.73 x my future 1.33 [two-ply, 260 of 1472 spots (grid search) x 1007 replies (short list); modeled reply Red -> 0805 S Run]
-  [Movement] Blue: 0308 SE -> 0814 SW, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Movement select] Red: no spot deals damage - closing fallback
-  [Movement] Red: 0503 NE -> 0805 S, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 7)
-  [Ranged] Blue: no weapon can bear on Red (right side arc) - can't fire.
-  [Ranged] Red -> Blue: range 9, base TN 13 (G gunnery skill 4 + A you ran 2 + T target's movement 4 + O woods on the line 2 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 51 = max 30 + sink 23 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 23 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 10 -> 0
-  -- end of turn 17: Red @ 0805 S: HP 223, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 17: Blue @ 0814 SW: HP 65, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 18 ===
-  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 8).
-  [Movement select] Red: score 628.892 = dealt 0.40 x0.99 + (HP 306.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.26 x my future 2.58 [two-ply, 275 of 1517 spots (grid search) x 1066 replies (short list); modeled reply Blue -> 1211 S Walk]
-  [Movement] Red: 0805 S -> 0502 SE, Jump (7 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 7)
-  [Movement select] Blue: score 46.721 = dealt 0.18 x1.00 + (HP 96.0 - received 0.40 x1.00 - PSR 0.00) / enemy future 2.58 x my future 1.26 [enemy held at 0502; 10 spots with LOS]
-  [Movement] Blue: 0814 SW -> 1211 NW, Run (11 MP, 6 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
-  [Ranged] Red -> Blue: range 13, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1); firing ['ISMML5', 'ISMML5', 'ISSNPPC'] (weapon heat 16 of budget 48 = max 30 + sink 23 - current 0 - movement 5 - other 0; expected dmg 0.40)
-    [Red fire control] ISMML5: MML LRM rounds
-  [Ranged] Red fires in order: ['ISSNPPC', 'ISMML5', 'ISMML5'].
-    ISSNPPC: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 7 -> miss
-    ISMML5: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 12 -> HIT [IS Ammo MML-5 LRM: 11 shots left]
-    ISMML5: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 8 -> miss [IS Ammo MML-5 LRM: 10 shots left]
-  [Ranged] Blue -> Red: range 13, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1); firing ['CLLRM10'] (weapon heat 4 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.18)
-    CLLRM10: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 7 -> miss [Clan Ammo LRM-10: 0 shots left]
-  [Resolve] Red -> Blue: ISMML5
-    ISMML5 hit: cluster roll 9 (MML LRM rounds) on the 5-column table -> 4 connect (4 dmg).
-      Group 1/1: Hit location roll 10 (front table): Front Left Leg.
-4 damage (MISSILE) incoming to Front Left Leg (armor).
-  Front Left Leg already destroyed - damage transfers to Left Torso.
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining). 2 damage applied to structure [STANDARD] (5 -> 3/5 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-  [Heat] Red: 0 + movement 5 + weapons 16 + engine 0 - sinks 23 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 10 -> 0
-  -- end of turn 18: Red @ 0502 SE: HP 223, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 18: Blue @ 1211 NW: HP 61, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 19 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 7).
-    Blue: MASC (turn 1 in a row) needs 3, rolled 11 - works.
-  [Movement select] Blue: no spot deals damage even before the reply (two-ply, 1764 spots) - closing fallback found nothing; nearest reachable spot to the enemy
-  [Movement] Blue: 1211 NW -> 0602 NW, Run (14 MP, 12 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
-  [Movement select] Red: score 862.860 = dealt 25.00 x1.00 + (HP 306.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.05 x my future 2.88 [enemy held at 0602; 206 spots with LOS]
-  [Movement] Red: 0502 SE -> 0502 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 7)
-  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing nothing (weapon heat 0 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 1, base TN 8 (G gunnery skill 4 + T target's movement 4); firing ['ISSmallXPulseLaser', 'ISMML5', 'ISMML5', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSNPPC'] (weapon heat 25 of budget 53 = max 30 + sink 23 - current 0 - movement 0 - other 0; expected dmg 15.94)
-    [Red fire control] ISMML5: MML SRM rounds
-  [Ranged] Red fires in order: ['ISSNPPC', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISMML5', 'ISMML5'].
-    ISSNPPC: needs 8 (G gunnery skill 4 + T target's movement 4), rolled 7 -> miss
-    ISSmallXPulseLaser: needs 6 (G gunnery skill 4 + T target's movement 4 + O ISSmallXPulseLaser's own modifier -2), rolled 7 -> HIT
-    ISSmallXPulseLaser: needs 6 (G gunnery skill 4 + T target's movement 4 + O ISSmallXPulseLaser's own modifier -2), rolled 7 -> HIT
-    ISSmallXPulseLaser: needs 6 (G gunnery skill 4 + T target's movement 4 + O ISSmallXPulseLaser's own modifier -2), rolled 6 -> HIT
-    ISMML5: needs 8 (G gunnery skill 4 + T target's movement 4), rolled 8 -> HIT [IS Ammo MML-5 SRM: 15 shots left]
-    ISMML5: needs 8 (G gunnery skill 4 + T target's movement 4), rolled 10 -> HIT [IS Ammo MML-5 SRM: 14 shots left]
-  [Resolve] Red -> Blue: ISSmallXPulseLaser
-    ISSmallXPulseLaser hit for 3:
-      Hit location roll 5 (front table): Rear Right Leg.
-3 damage (ENERGY) incoming to Rear Right Leg (armor).
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (5 -> 2 remaining).
-  [Resolve] Red -> Blue: ISSmallXPulseLaser
-    ISSmallXPulseLaser hit for 3:
-      Hit location roll 5 (front table): Rear Right Leg.
-3 damage (ENERGY) incoming to Rear Right Leg (armor).
-  [STANDARD/ENERGY] 2 armor pts destroyed at armor (2 -> 0 remaining). 1 damage applied to structure [STANDARD] (4 -> 3/4 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Rear Right Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    4: Foot Actuator (slot 4)
-    Slot roll: 4 on 1D4 (one die over the 4 slots that can take the hit; p.94).
-    1/2 Criticals: Foot Actuator hit.
-      Current crit slots in Rear Right Leg: ['Hip', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Rear Right Leg (1 destroyed there) - walk MP now 6.
-  Critical hit pool at Rear Right Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    Slot roll: 2 on 1D3 (one die over the 3 slots that can take the hit; p.94).
-    2/2 Criticals: Upper Leg Actuator hit.
-      Current crit slots in Rear Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Rear Right Leg (2 destroyed there) - walk MP now 5.
-  [Resolve] Red -> Blue: ISSmallXPulseLaser
-    ISSmallXPulseLaser hit for 3:
-      Hit location roll 5 (front table): Rear Right Leg.
-3 damage (ENERGY) incoming to Rear Right Leg (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/4 remaining).
-  Rear Right Leg destroyed with no live explosive components - no critical roll.
-  Rear Right Leg DESTROYED!
-    Hip specifically destroyed at Rear Right Leg from Rear Right Leg destruction.
-  All critical slots in Rear Right Leg marked DESTROYED.
-  0 damage remains, transfers to Right Torso.
-  [Resolve] Red -> Blue: ISMML5
-    ISMML5 hit: cluster roll 11 (MML SRM rounds) on the 5-column table -> 5 connect (10 dmg).
-      Group 1/5: Hit location roll 6 (front table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (3 -> 1 remaining).
-      Group 2/5: Hit location roll 6 (front table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (5 -> 4/5 remaining).
-  Check for possible critical. Roll a 9.
-    1 critical hit(s).
-  Critical hit pool at Right Torso:
-    1: Heat Sink (slot 1)
-    2: Heat Sink (slot 2)
-    3: Clan Ammo LRM-10 (slot 3)
-    Slot roll: 3 on 1D3 (one die over the 3 slots that can take the hit; p.94).
-    1/1 Criticals: Clan Ammo LRM-10 slot hit.
-      Current crit slots in Right Torso: ['Heat Sink', 'Heat Sink', 'DESTROYED', 'Ferro-Fibrous', 'Ferro-Fibrous', 'Ferro-Fibrous', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Group 3/5: Hit location roll 11 (front table): Front Left Leg.
-2 damage (MISSILE) incoming to Front Left Leg (armor).
-  Front Left Leg already destroyed - damage transfers to Left Torso.
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (3 -> 1/5 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-      Group 4/5: Hit location roll 11 (front table): Front Left Leg.
-2 damage (MISSILE) incoming to Front Left Leg (armor).
-  Front Left Leg already destroyed - damage transfers to Left Torso.
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/5 remaining).
-  Left Torso destroyed with no live explosive components - no critical roll.
-  Left Torso DESTROYED!
-    Heat sink destroyed (Heat Sink) from Left Torso destruction - heat dissipation reduced (now 9).
-    Heat sink destroyed (Heat Sink) from Left Torso destruction - heat dissipation reduced (now 8).
-  All critical slots in Left Torso marked DESTROYED.
-  Front Left Leg also destroyed (side torso rule).
-  All critical slots in Front Left Leg marked DESTROYED.
-  1 damage remains, transfers to Center Torso.
-  [STANDARD/MISSILE] 1 armor pts destroyed at armor (4 -> 3 remaining).
-      Group 5/5: Hit location roll 11 (front table): Front Left Leg.
-2 damage (MISSILE) incoming to Front Left Leg (armor).
-  Front Left Leg already destroyed - damage transfers to Left Torso.
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (3 -> 1 remaining).
-  [Resolve] Red -> Blue: ISMML5
-    ISMML5 hit: cluster roll 6 (MML SRM rounds) on the 5-column table -> 3 connect (6 dmg).
-      Group 1/3: Hit location roll 4 (front table): Front Right Leg.
-2 damage (MISSILE) incoming to Front Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (5 -> 3 remaining).
-      Group 2/3: Hit location roll 4 (front table): Front Right Leg.
-2 damage (MISSILE) incoming to Front Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (3 -> 1 remaining).
-      Group 3/3: Hit location roll 10 (front table): Front Left Leg.
-2 damage (MISSILE) incoming to Front Left Leg (armor).
-  Front Left Leg already destroyed - damage transfers to Left Torso.
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (6 -> 5/6 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-PSR trigger: 25 armor+structure lost this phase (>=20) -> +1.
-PSR trigger: Rear Right Leg destroyed this phase -> automatic fall.
+    CLLRM10 hit: cluster roll 8 on the 10-column table -> 6 connect (6 dmg).
+      Group 1/2: Hit location roll 11 (rear table): Left Arm.
+5 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [STANDARD/MISSILE] 5 armor pts destroyed at armor (15 -> 10 remaining).
+      Group 2/2: Hit location roll 5 (rear table): Right Leg.
+1 damage (MISSILE) incoming to Right Leg (rear_armor).
+  [STANDARD/MISSILE] 1 armor pts destroyed at armor (22 -> 21 remaining).
+PSR trigger: Front Right Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Snow Fox 2 takes 2 falling damage (1D6 5: front table, 5-pt clusters).
-  Fall cluster (2 dmg): rolled 2 -> Center Torso
-2 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (5 -> 3/6 remaining).
-  Check for possible critical. Roll a 12.
-    Roll of 12 on torso: rolling 3 critical hits instead of destruction.
-    3 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 8)
-    9: Engine (slot 9)
-    10: Engine (slot 10)
-    11: CLMASC (slot 11)
-    Slot roll: 2 on 1D11 (one die over the 11 slots that can take the hit; p.94).
-    1/3 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'CLMASC', 'Ferro-Fibrous']
-      Engine hit (1/3).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 3)
-    3: Gyro (slot 4)
-    4: Gyro (slot 5)
-    5: Gyro (slot 6)
-    6: Gyro (slot 7)
-    7: Engine (slot 8)
-    8: Engine (slot 9)
-    9: Engine (slot 10)
-    10: CLMASC (slot 11)
-    Slot roll: 3 on 1D10 (one die over the 10 slots that can take the hit; p.94).
-    2/3 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'CLMASC', 'Ferro-Fibrous']
-      Gyro hit (1/2).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 3)
-    3: Gyro (slot 5)
-    4: Gyro (slot 6)
-    5: Gyro (slot 7)
-    6: Engine (slot 8)
-    7: Engine (slot 9)
-    8: Engine (slot 10)
-    9: CLMASC (slot 11)
-    Slot roll: 9 on 1D9 (one die over the 9 slots that can take the hit; p.94).
-    3/3 Criticals: CLMASC slot hit.
-      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'DESTROYED', 'Ferro-Fibrous']
-  Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
-  [Physical] Red -> Blue: kick (Left Leg) needs 6 (G piloting skill 5 + T target's movement 4 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 6 -> HIT (10 dmg, front side)
-    kick (Left Leg) hits Blue's Center Torso for 10.
-10 damage (PHYSICAL) incoming to Center Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/6 remaining).
+  Fall cluster (2 dmg): rolled 3 -> Front Right Leg
+2 damage (IMPACT) incoming to Front Right Leg (armor).
+  Front Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (4 -> 2 remaining).
+  Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (1/6).
+Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 7.
+  Pilot stays conscious.
+  [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 23 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 4 + engine 0 - sinks 8 -> 0
+  [End] Blue is now CRIPPLED (BattleMech Manual definition).
+  -- end of turn 6: Red @ 0503 SE: HP 224, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 6: Blue @ 0402 SE: HP 64, pilot hits 1, engine 0, gyro 0, heat 0 [PRONE]
+
+=== TURN 7 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 8; tie re-rolled Red 11, Blue 8).
+Stand attempt 1: needs 5 (G piloting skill 5 + O legs destroyed earlier 1 + O standing up -1). Rolled 7.
+  Success - Snow Fox 2 is standing (remaining running MP 9).
+  [Movement select] Blue: no spot deals damage even before the reply (two-ply, 370 spots) - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Blue: 0402 SE -> 0602 N, Run (9 MP, 4 hexes, 2 heat; budget walk 7 / run 11 / jump 0; stood up with 9 MP left)
+  [Movement select] Red: score 995.734 = dealt 36.40 x1.17 + (HP 307.0 - received 0.00 x0.97 - PSR 0.00) / enemy future 2.71 x my future 8.43 [enemy held at 0602; 238 spots with LOS]
+  [Movement] Red: 0503 SE -> 0603 NW, Walk (5 MP, 1 hexes, 1 heat; budget walk 5 / run 8 / jump 7)
+  [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
+  [Ranged] Red -> Blue: range 1, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISSmallXPulseLaser', 'ISMML5', 'ISMML5', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSNPPC'] (weapon heat 25 of budget 52 = max 30 + sink 23 - current 0 - movement 1 - other 0; expected dmg 24.62)
+    [Red fire control] ISMML5: MML SRM rounds
+  [Ranged] Red fires in order: ['ISSNPPC', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISSmallXPulseLaser', 'ISMML5', 'ISMML5'].
+    ISSNPPC: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 7 -> HIT
+    ISSmallXPulseLaser: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O ISSmallXPulseLaser's own modifier -2), rolled 10 -> HIT
+    ISSmallXPulseLaser: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O ISSmallXPulseLaser's own modifier -2), rolled 6 -> HIT
+    ISSmallXPulseLaser: needs 4 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O ISSmallXPulseLaser's own modifier -2), rolled 6 -> HIT
+    ISMML5: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 8 -> HIT [IS Ammo MML-5 SRM: 17 shots left]
+    ISMML5: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 3 -> miss [IS Ammo MML-5 SRM: 16 shots left]
+  [Resolve] Red -> Blue: ISSNPPC
+    ISSNPPC hit for 10:
+      Hit location roll 7 (rear table): Center Torso.
+10 damage (ENERGY) incoming to Center Torso (rear_armor).
+  [STANDARD/ENERGY] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 6 damage applied to structure [STANDARD] (6 -> 0/6 remaining).
   Center Torso destroyed with no live explosive components - no critical roll.
   Center Torso DESTROYED!
+    Engine hit (1/3) from Center Torso destruction.
     Engine hit (2/3) from Center Torso destruction.
     Engine hit (3/3) from Center Torso destruction.
+    Gyro hit (1/2) from Center Torso destruction.
     Gyro hit (2/2) from Center Torso destruction.
     Gyro hit (3/2) from Center Torso destruction.
     Gyro hit (4/2) from Center Torso destruction.
@@ -573,9 +222,56 @@ FALL (automatic fall): Snow Fox 2 takes 2 falling damage (1D6 5: front table, 5-
     Engine hit (5/3) from Center Torso destruction.
     Engine hit (6/3) from Center Torso destruction.
   All critical slots in Center Torso marked DESTROYED.
-  7 damage remains, transfers to nowhere (attack finished).
-  [Heat] Red: 0 + movement 0 + weapons 25 + engine 0 - sinks 23 -> 2
-  -- end of turn 19: Red @ 0502 SE: HP 223, pilot hits 0, engine 0, gyro 0, heat 2
-  -- end of turn 19: Blue @ 0602 NW: HP 31, pilot hits 0, engine 6, gyro 4, heat 0 [PRONE, DESTROYED (Center Torso Destroyed)]
+  3 damage remains, transfers to nowhere (attack finished).
+  [Resolve] Red -> Blue: ISSmallXPulseLaser
+    ISSmallXPulseLaser hit for 3:
+      Hit location roll 9 (rear table): Rear Left Leg.
+3 damage (ENERGY) incoming to Rear Left Leg (rear_armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (5 -> 2 remaining).
+  [Resolve] Red -> Blue: ISSmallXPulseLaser
+    ISSmallXPulseLaser hit for 3:
+      Hit location roll 7 (rear table): Center Torso.
+3 damage (ENERGY) incoming to Center Torso (rear_armor).
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+  [Resolve] Red -> Blue: ISSmallXPulseLaser
+    ISSmallXPulseLaser hit for 3:
+      Hit location roll 5 (rear table): Rear Right Leg.
+3 damage (ENERGY) incoming to Rear Right Leg (rear_armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (5 -> 2 remaining).
+  [Resolve] Red -> Blue: ISMML5
+    ISMML5 hit: cluster roll 11 (MML SRM rounds) on the 5-column table -> 5 connect (10 dmg).
+      Group 1/5: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+      Group 2/5: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  Center Torso already destroyed - damage transfers to nowhere (attack finished).
+      Group 3/5: Hit location roll 5 (rear table): Rear Right Leg.
+2 damage (MISSILE) incoming to Rear Right Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
+      Group 4/5: Hit location roll 8 (rear table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (rear_armor).
+  [STANDARD/MISSILE] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (5 -> 4/5 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+      Group 5/5: Hit location roll 5 (rear table): Rear Right Leg.
+2 damage (MISSILE) incoming to Rear Right Leg (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/4 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Rear Right Leg:
+    1: Hip (slot 1)
+    2: Upper Leg Actuator (slot 2)
+    3: Lower Leg Actuator (slot 3)
+    4: Foot Actuator (slot 4)
+    Slot roll: 2 on 1D4 (one die over the 4 slots that can take the hit; p.94).
+    1/1 Criticals: Upper Leg Actuator hit.
+      Current crit slots in Rear Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Leg actuator hit at Rear Right Leg (1 destroyed there) - walk MP now 6.
+  [Heat] Red: 0 + movement 1 + weapons 25 + engine 0 - sinks 23 -> 3
+  -- end of turn 7: Red @ 0603 NW: HP 224, pilot hits 0, engine 0, gyro 0, heat 3
+  -- end of turn 7: Blue @ 0602 N: HP 45, pilot hits 1, engine 6, gyro 4, heat 0 [DESTROYED (Center Torso Destroyed)]
 
->>> Battle over on turn 19: Blue destroyed. <<<
+>>> Battle over on turn 7: Blue destroyed. <<<

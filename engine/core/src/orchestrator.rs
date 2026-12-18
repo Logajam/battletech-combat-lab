@@ -539,6 +539,15 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
     b.units[mover].turn_number = turn_number;
     let nm = name(b, mover);
     reset_movement_state(&mut b.units[mover]);
+    crate::grapple::check_broken(b, mover);
+    if b.units[mover].grapple.is_some() {
+        // a chain whip grapple holds both units in their hexes this turn (TO:AUE p.101)
+        let h = b.units[mover].hex.clone().unwrap_or_default();
+        b.log(format!("  [Movement] {}: grappled by a chain whip - stays at {} (TO:AUE p.101).", nm, h));
+        let (mode, fc) = (b.units[mover].move_mode.clone(), b.units[mover].move_fc);
+        b.units[mover].movement_heat = heat::movement_heat(&b.units[mover], &mode, fc);
+        return;
+    }
 
     if is_immobile(&b.units[mover]) {
         let m = &b.units[mover];
