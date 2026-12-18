@@ -467,6 +467,8 @@
   }
   async function reconnect() {
     const peer = ON.peer;
+    // the Leave button lives in the Lobby box, which is shut: a Reconnect that has nothing new to try opens it, so there is always a way out (2026-12-18)
+    if (peer && peer.autoActive) { $("online-box").classList.add("open"); }
     if (peer && !peer.left && peer.retry()) { status(); return; }       // the same room, at once: nothing to type (REJOIN)
     const role = await window.onlineConnectDialog(peer, { only: ON.role === "host" ? "host" : ON.role === "watcher" ? "watch" : "join", title: "Reconnect" });
     if (role) { status(); if (!ON.started) push(true); }
