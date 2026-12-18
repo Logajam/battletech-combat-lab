@@ -111,14 +111,15 @@ def run_command(cmd, cwd):
     return proc.returncode == 0, time.time() - start, proc.stdout + proc.stderr
 
 
-def build_everything():
+def build_everything(with_tests=True, with_site=True):
     """Builds, once and before any check starts, everything the Rust and website checks use, so each check's own `cargo build` finds it fresh
     and does nothing (D8). Returns (passed, seconds, output). COMBATLAB_BUILD is set in os.environ first: the Lab binary bakes it in (runs.rs),
     so every later build, tools/build_web_lab.py's included, must see the same value or it recompiles the binary (a fat-LTO link, ~2 min).
     Two chains run side by side, because cargo locks one build folder at a time: `target/release` (A) and `target/checks` (B) are two folders.
       A. `btsim` + `combatlab` in one cargo call (their two links run side by side), then web_lab/ (the browser module and its pages) when it
          is out of date; the site is skipped here when the wasm32 target is missing (its checks then say so themselves).
-      B. the `cargo test` programs, compile only (CARGO_TEST_ARGS runs them later)."""
+      B. the `cargo test` programs, compile only (CARGO_TEST_ARGS runs them later).
+    `with_tests` / `with_site` leave out chain B / the browser module for a CI job that runs only the other half (`--only`, below)."""
     start = time.time()
     try:
         stamp = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, text=True).strip()
@@ -132,7 +133,7 @@ def build_everything():
         if not ok:
             return ok, text
         installed = subprocess.run(["rustup", "target", "list", "--installed"], capture_output=True, text=True).stdout if shutil.which("rustup") else ""
-        if "wasm32-unknown-unknown" in installed and shutil.which("node"):
+        if with_site and "wasm32-unknown-unknown" in installed and shutil.which("node"):
             import check_web_ui                    # tests/ is on sys.path: its stale() is the rule for "web_lab/ is out of date"
             if check_web_ui.stale():
                 ok, _, more = run_command([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")], REPO_ROOT)
@@ -140,6 +141,8 @@ def build_everything():
         return ok, text
 
     def chain_b():
+        if not with_tests:
+            return True, ""
         ok, _, text = run_command(CARGO_TEST_ARGS[:4] + ["--no-run"] + CARGO_TEST_ARGS[4:], engine)
         return ok, text
 
@@ -276,6 +279,15 @@ def main(argv):
     # the equipment table's slot counts against the unit files (2026-12-17: a row left at 1 slot made every line of a multi-slot item its own item); a second
     light.append(("slots      check_equipment_slots.py", run_test_file, (os.path.join(REPO_ROOT, "tests", "check_equipment_slots.py"),)))
     light.append(("step state check_step_state.py", run_test_file, (os.path.join(REPO_ROOT, "tests", "check_step_state.py"),)))
+    # --only rust | web (CI, 2026-12-18, the owner: "Do 1, 2 and 3"): one half of the suite per machine, so the Rust checks and the website
+    # checks run at the same time on two runners instead of one after the other on one. `web` = the website group alone; `rust` = everything else.
+    only = argv[argv.index("--only") + 1] if "--only" in argv and argv.index("--only") + 1 < len(argv) else None
+    if only not in (None, "rust", "web"):
+        print("--only takes rust or web"); return 2
+    if only == "web":
+        heavy, light = [], []
+    elif only == "rust":
+        web = []
     if not light and not heavy and not web:
         print("\nNothing to run for this change.")
         return 0
@@ -286,11 +298,13 @@ def main(argv):
         # the frozen answer key (the retired Python's recordings) must be unpacked before any Rust check reads it
         subprocess.run([sys.executable, os.path.join(REPO_ROOT, "tools", "unpack_answer_key.py")], cwd=REPO_ROOT, check=True)
     if (heavy or web) and has_cargo:
-        ok, seconds, output = build_everything()
+        ok, seconds, output = build_everything(with_tests=bool(heavy), with_site=bool(web))
         print(f"\n{'PASS' if ok else 'FAIL'}  {seconds:5.1f}s  build      btsim + combatlab + the cargo-test programs + web_lab/, once", flush=True)
         if not ok:
             print("    " + output.strip().replace("\n", "\n    "))
             return 1
+    if "--build-only" in argv:           # CI's cache warmer (cache-warm.yml): build what the checks use, run none, so the next pull request starts warm
+        return 0
     # the heavy Rust checks (each already using every core) one at a time, then the website group; the light ones side by side alongside
     failed = 0
     with ThreadPoolExecutor(max_workers=1) as one, ThreadPoolExecutor(max_workers=1) as site, ThreadPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 1)) as pool:

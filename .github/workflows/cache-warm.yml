@@ -1,0 +1,45 @@
+# Warms the build caches of checks.yml (2026-12-18). A pull request can read the cache of main but not of another pull request, and the checks
+# run only on pull requests, so main never had one: every new PR built the whole engine from nothing. This builds, on every push to main,
+# what each half of the checks builds (run_checks.py --build-only), under the same cache keys. It runs no check.
+name: cache-warm
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    strategy:
+      matrix:
+        half: [rust, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rust with the WebAssembly target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: engine
+          shared-key: ${{ matrix.half }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build what the checks build
+        run: python tests/run_checks.py --full --only ${{ matrix.half }} --build-only
