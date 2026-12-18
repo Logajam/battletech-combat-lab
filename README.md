@@ -42,7 +42,7 @@ in this repository's history); its recorded answers are kept as the frozen answe
 | `tests/` | `run_checks.py` (the checks a change needs, in one command), `check_rust_reference.py` (the engine's reference battles), `check_bridge_parity.py` (the MegaMek bridge), `check_events.py` (the event records and their search), `check_bv_megamek.py` (Battle Value v MegaMek), `check_lab_server.py`, `check_web_ui.py`, `check_web_lab.py` (the Lab and the website), and the art tests (`test_token_*.py`, `test_lowpoly_ref.py`) |
 
 After a change, from the repo root: `python tests/run_checks.py` (it picks the checks from what changed; `--full` runs them
-all, `--list` says what it would run).
+all, `--list` says what it would run; a change to website files only runs the website checks, and publishing runs `--full`).
 
 Anything not yet a real rule is a loud **stub**: it prints `STUB: ...` to
 stderr and appears in the summary banner.

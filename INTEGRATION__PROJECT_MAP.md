@@ -96,7 +96,7 @@ and the GitHub logistics (Section 7).
 - MegaMek's source, when a rule or the Princess clone needs it: `git clone --depth 1 --filter=blob:none --sparse
   https://github.com/MegaMek/megamek.git` works through the proxy (Section 6, "Princess clone").
 - **After any change:** `python tests/run_checks.py` picks the checks from what changed since origin/main (levels:
-  docs / art / Lab pages / engine; `--list` says why); `--full` before every merge of code. The engine level: the Rust reference set
+  docs / art / Lab pages / engine; `--list` says why); `--full` before every merge of engine, tool or check code (a web-files-only change runs the targeted level; every publish runs `--full`: the owner, 2026-12-18). The engine level: the Rust reference set
   (`check_rust_reference.py`: the 68 battles (62 chosen for event coverage, 6 for BTTT's bot) of the reference LIST `engine/reference/battles.txt` (chosen 2026-11-24 for event coverage; every event type in at least 3, the check fails at zero) from the pool in `engine/reference/scenarios.zip`, logs in `engine/reference/logs/`, events in `engine/reference/events/`;
   `--update` for a Rust change meant to alter results; `--parity` also runs every battle in full under the bridge's
   parity check, a thorough but slower run), the bridge's `check_bridge_parity.py --quick`, the engine's cargo tests (some read the
