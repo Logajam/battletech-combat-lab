@@ -4,6 +4,8 @@ tests/run_checks.py - the project's checks in one command, chosen by WHAT CHANGE
     python tests/run_checks.py            # the checks this change needs (from the files changed since origin/main)
     python tests/run_checks.py --full     # every Rust and website check: ALWAYS before a merge (CLAUDE.md)
     python tests/run_checks.py --list     # print what would run and why, run nothing
+    python tests/run_checks.py --full --only rust    # CI (checks.yml): the Rust half alone; `--only web` = the website group alone. They run on two machines at once
+    python tests/run_checks.py --full --only web --build-only   # CI's cache warmer (cache-warm.yml): build what that half uses, run no check
     python tests/run_checks.py --full --web-beside   # the website group alongside the Rust checks: ~300 s faster, but timing-sensitive pages flaked (D8)
 
 Added 2026-10-20 (Claude) after Daniel: "probably need to establish a briefer way to get a clean baseline." Pruned
