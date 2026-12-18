@@ -164,16 +164,11 @@ pub fn max_level_change(hip_destroyed: bool, superheavy: bool) -> GroundLimit {
     GroundLimit { value: if hip_destroyed { MAX_LEVEL_CHANGE_HIP_DESTROYED } else { MAX_LEVEL_CHANGE }, superheavy, lateral: false, free_facing: false }
 }
 
-/// MP for a ground 'Mech WALKING onto the board from off it (Core p.37, p.224), or None. A building hex (a passive building, a roof) can
-/// not be walked into from the ground, and off the board is the ground: the roof of an edge building is no door (the owner,
-/// 2026-10-21: "Can't be entered. Can be jumped onto"). `step_cost(None, ..)` lets a roof through because a unit PLACED at the start
-/// of the game may sit on one (RULES_REVIEW F31: "a mech's level before it enters is undefined"); that is a different question from a
-/// walk-on, and sharing the one call let a 'Mech walk on along a roof row (2026-12-18, a live game on the Scrapyard board).
-/// A JUMP onto the edge roof is another matter (p.50) and does not come here.
+/// MP for a ground 'Mech WALKING onto the board from off it (Core p.37, p.224), or None. A roof is a legal landing, the same as for a
+/// unit PLACED at the start (the owner, 2026-12-18: "Allow walk-on roofs"; RULES_REVIEW F31). A building's interior is never entered:
+/// a passive building hex IS its roof level (`prepare_board`), so `step_cost(None, ..)` lands on the roof or refuses on the level change.
+/// Kept as the one named seam for every walk-on site (move options, drawn route, ranged combat, deployment).
 pub fn walk_on_cost(info: &Hex, level_limit: GroundLimit, backward: bool) -> Option<i64> {
-    if info.building {
-        return None;
-    }
     step_cost(None, info, level_limit, backward)
 }
 
