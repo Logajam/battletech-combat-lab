@@ -146,6 +146,9 @@ const POLICY = (r) => {
   const ctx = await b.newContext({ bypassCSP: true, viewport: { width: 390, height: 780 }, deviceScaleFactor: 1 });
   const errors = [];
   const out = { errors };
+  const T0 = Date.now(), marks = [];                      // where the time goes: each section's start, in seconds (printed as SECTIONS)
+  const mark = (n) => marks.push([n, Math.round((Date.now() - T0) / 1000)]);
+  mark("1-2 api");
   // ---- 1 and 2: the api, scripted
   let page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
@@ -181,13 +184,16 @@ const POLICY = (r) => {
   }, [SETUP, POLICY.toString()]);
   if (out.game.extras) out.game.extras = { set: !!(out.game.extras.set && out.game.extras.set.weapons), switches: !!(out.game.extras.switches && out.game.extras.switches.equipment) };
   await page.close();
+  mark("3 page tapped");
   // ---- 3: the real play page, started as the Lab page starts it, tapped through. THE OVERLAY UI (INTEGRATION__UI_SYNC.md Section 14): the
   // map fills the screen, the panels lie over it, Commit is held, the inspector opens on a long press.
   page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(String(e) + (e.stack ? ' @ ' + e.stack.split('\n').slice(1, 3).join(' < ').trim() : '')));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(base + "/index.html");
-  await page.evaluate((s) => localStorage.setItem("bm_play_setup", JSON.stringify(s)), SETUP);
+  // the page's own battle is tapped through question by question (about 4 s each), so it is capped at 6 turns, as the solo battle below is at 10;
+  // the browser-v-desktop comparison above still plays the whole 15-turn battle (CI speed-up, 2026-12-18: this section was 610 of the script's 720 s)
+  await page.evaluate((s) => localStorage.setItem("bm_play_setup", JSON.stringify({ ...s, max_turns: 6 })), SETUP);
   await page.goto(base + "/play.html");
   const kinds = new Set();
   let over = false;
@@ -319,6 +325,7 @@ const POLICY = (r) => {
   }
   out.steps = kinds.size; out.lastKind = await page.evaluate(() => ({ kind: window.__bm.req && window.__bm.req.kind, seq: window.__bm.seq, over: window.__bm.over, phase: document.getElementById('phase').innerText }));
   out.page = { lastKind: out.lastKind, aware: out.aware, pop: out.pop, leak: out.leak, over, kinds: [...kinds], arrow: out.arrow, panel: out.panel, way: out.way, target: out.target, tapIgnored: out.tapIgnored, stand: out.stand, phys: out.phys, fireorder: out.fireorder };
+  mark("5 solo");
   // ---- 5: a Fire! plan never answers a LATER question by itself (Daniel's bugs B10 / B15, 2026-11-22: "skip TAG ended my firing
   // phase"). One Raven (it carries TAG) against one Atlas: each turn the real "Skip TAG" button, then a weapon and the real Fire!
   // button. With one enemy the engine never asks "another target?", so the old page kept the plan and answered the Raven's NEXT
@@ -396,6 +403,7 @@ const POLICY = (r) => {
   }
   // a target answer nobody tapped is right only as the plan's "no more targets" straight after its own declaration
   solo.auto = sent.filter((x, i) => x.kind === 'target' && !x.tap && !(i > 0 && sent[i - 1].kind === 'declaration' && sent[i - 1].unit === x.unit)).length;
+  mark("6 resume");
   // ---- 6: SAVE AND RESUME (P15). Play a dozen answers, read the save the page keeps in this browser, open play.html?resume=1 in a NEW page: the
   // battle is played back to where it stopped and the SAME question is asked again, the units where they were; then the game is played to its
   // end and the save is dropped (a finished game is not resumed).
@@ -433,6 +441,7 @@ const POLICY = (r) => {
   for (let i = 0; i < 400 && !endOver; i++) { const before = await page2.evaluate(() => window.__bm.seq); if ((await stepOnce(page2)) === "over") break; await page2.waitForFunction((b) => (window.__bm.req && window.__bm.seq !== b) || window.__bm.over, before, { timeout: 120000 }); endOver = await page2.evaluate(() => !!window.__bm.over); }
   await page2.waitForTimeout(600);
   out.resume = { bare, mid, back, saved, over: endOver, dropped: await page2.evaluate(() => localStorage.getItem("bm_save") === null) };
+  mark("7 timetravel");
   // ---- 7: TIME TRAVEL (P4). Play a dozen answers, open the time-travel list, go back to an earlier question: a NEW page resumes with that question
   // asked again, the list before it unchanged, a reseed where the timeline starts, the old game kept as the parent; Back to the earlier timeline
   // returns to the question the first game was waiting on.
@@ -467,6 +476,7 @@ const POLICY = (r) => {
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && SAVE.parent && SAVE.events.some((e) => e.reseed), null, { timeout: 120000 }).catch(() => {});
   tt.childAsked = await page.evaluate(() => ({ kind: __bm.req.kind, unit: __bm.req.unit === undefined ? null : __bm.req.unit, hasReseed: SAVE.events.some((e) => e.reseed) }));
   out.tt = tt;
+  mark("8 rec");
   // ---- 8: THE REC LAYER, view part (prompt 2.1-2.4). REC opens the strip and the report panel (the bottom half, with its tabs); the sliders and
   // arrows move the board to the right sub-phase without touching the live game (the live units and question are the same afterwards, nothing is
   // answered); the Report button, on top of the panel, closes it and a slider reopens it; REC again closes the layer.
@@ -511,6 +521,7 @@ const POLICY = (r) => {
   await page.evaluate(() => document.querySelector('[data-act="rec"]').click());
   rec.shut = await page.evaluate(() => ({ strip: getComputedStyle(document.getElementById('tt-strip')).display, tabs: document.getElementById('tt-tabs').classList.contains('on'), rbody: document.getElementById('rbody').style.display, report: document.getElementById('report').style.display, open: TT.isOpen() }));
   out.rec = rec;
+  mark("9 meddle");
   // ---- 9: MEDDLING (prompt Section 3). Take over the Atlas's (the bot's) move at a past step: the page goes into a candidate timeline, the original save is
   // untouched, the first question is the Atlas's, the commit button reads "Modify"; Live goes back to the first game exactly where it was; holding the answer
   // writes the branch (a reseed and a meddle in its list, the old game as its parent). Then a team handed to a bot (Teams tab) plays to the end and can be kept.
@@ -559,6 +570,7 @@ const POLICY = (r) => {
   await page.waitForTimeout(700);
   med.kept = await page.evaluate(() => { const f = JSON.parse(localStorage.getItem("bm_save")); return { cand: SAVE.candidate, hasTry: !!localStorage.getItem("bm_try"), parent: !!f.parent, branch: f.orders.events.filter((e) => e.branch).map((e) => e.branch) }; });
   out.med = med;
+  mark("10 teams");
   // ---- 10: THE TEAMS TAB. Hand the human team (Red) to a bot from a past step of its own: the new timeline plays to the end without asking anything, and
   // "Keep this timeline" writes it (a control entry in its list, the old game as its parent).
   await page.close();
@@ -588,6 +600,7 @@ const POLICY = (r) => {
   await page.waitForTimeout(500);
   tm.kept = await page.evaluate(() => { const f = JSON.parse(localStorage.getItem("bm_save") || "null"); return f && { parent: !!f.parent, control: f.orders.events.filter((e) => e.branch && e.branch.control).map((e) => e.branch.control), cand: SAVE.candidate }; });
   out.tm = tm;
+  mark("11 replay");
   // ---- 11: THE REPLAY TAB = THE REC LAYER (Phase D). (a) A bot battle's record opens in the view-only replay page; Play from here at a move starts a candidate
   // game in which the chosen team is the person's. (b) A played human game: Watch replay opens the Lab's Replay tab with the page inside it, showing the human
   // game's own steps; Play from here there resumes the human's earlier answers and asks the next question.
@@ -628,6 +641,7 @@ const POLICY = (r) => {
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && SAVE.candidate, null, { timeout: 120000 }).catch(() => {});
   rp.bc = await page.evaluate(() => ({ kind: (__bm.req || {}).kind, cand: SAVE.candidate, events: JSON.parse(localStorage.getItem("bm_try")).orders.events.length }));
   out.rp = rp;
+  mark("12 desktop");
   // ---- 12: THE DESKTOP LAB (Phase F). The same page code against the desktop server (no wasm): the Lab leaves the setup, the play page starts the game, saves it,
   // closing and opening the page resumes it, REC reads the record over the server's history query, and Modify here opens a candidate and holds it.
   await page.close();
@@ -660,6 +674,7 @@ const POLICY = (r) => {
   await page.waitForTimeout(700);
   dk.kept = await page.evaluate(() => { const f = JSON.parse(localStorage.getItem("bm_save")); return { cand: SAVE.candidate, parent: !!f.parent, branch: f.orders.events.filter((e) => e.branch).length }; });
   out.dk = dk;
+  mark("13 two humans");
   // ---- 13: TWO HUMAN TEAMS IN ONE BROWSER (Daniel, 2026-12-17: "Playing both teams as a human. The engine is considering one side to be the enemy and
   // won't show me that side's weapon tab in the wings, even though its that team's turn."): "my" team follows the team being asked, every question, and
   // the acting unit's Weapons tab is its controls (not "Enemy unit: view only") for BOTH teams
@@ -682,6 +697,7 @@ const POLICY = (r) => {
   }
   out.hot = hot;
   out.solo = solo;
+  mark("end"); out.marks = marks;
   console.log("RESULT " + JSON.stringify(out));
   await b.close();
 })();
@@ -834,6 +850,7 @@ def main():
         report(cr.get("err") and cr.get("same") and cr.get("rec") and cr.get("inFile") and cr.get("notReplayed"), f"a step the engine refuses is kept in the saved game as a crash record, not as an answer to replay (Batch 5) ({cr})")
         report(not out["errors"], "no page error" + (": " + "; ".join(out["errors"][:3]) if out["errors"] else ""))
         print(f"(the browser played two battles in {took:.0f} s)")
+        print("SECTIONS (start, s): " + ", ".join(f"{n} {t}" for n, t in out.get("marks", [])))
     finally:
         lab.terminate(); httpd.shutdown()
     print("ALL PASSED" if not failures else f"{failures} FAILED")
