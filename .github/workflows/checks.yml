@@ -137,12 +137,12 @@ jobs:
         if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         run: |
           set -o pipefail
-          python tests/run_checks.py ${{ steps.level.outputs.args }} --only web 2>&1 | tee checks.log
+          python tests/run_checks.py ${{ steps.level.outputs.args }} --only web 2>&1 | tee "$RUNNER_TEMP/checks.log"
 
       - name: No website check may be skipped
         if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         run: |
-          if grep -E '^NOTE: .*check_web[a-z_]*\.py skipped' checks.log; then
+          if grep -E '^NOTE: .*check_web[a-z_]*\.py skipped' "$RUNNER_TEMP/checks.log"; then
             echo "A website check was skipped (see above): this run does not count as passing."
             exit 1
           fi
