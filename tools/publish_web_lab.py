@@ -2,7 +2,7 @@
 """Publishes BATTLEROM (the game in the browser) as a public website (GitHub Pages) from this private repository (Daniel,
 2026-11-14: "push the website based version of the simulator onto it, and have it be accessible as a public website").
 
-    python tools/publish_web_lab.py [--push] [--skip-build]
+    python tools/publish_web_lab.py [--push] [--skip-build] [--skip-checks]
 
 The site is the build tools/build_web_lab.py makes (`web_lab/`: static files). It goes to the `gh-pages` branch of the
 PUBLIC repository (github.com/Logajam/battletech-combat-lab), which GitHub Pages serves at
@@ -44,6 +44,14 @@ def main(argv):
                              "git checkout --detach origin/main, then publish")
         if "--skip-build" in argv:
             raise SystemExit("NOT PUBLISHED: --push builds afresh (a kept web_lab/ may be an older build)")
+        # EVERY PUBLISH RUNS THE WHOLE SUITE (the owner, 2026-12-18: web-only pull requests run the targeted level, so the full one is run here instead).
+        # --skip-checks only where the same commit's full run just passed (a public `checks` run on this very main, or run_checks.py --full a minute ago).
+        if "--skip-checks" in argv:
+            print("WARNING: --skip-checks: the full suite was NOT run by this publish")
+        else:
+            print("Running the full checks before publishing (python tests/run_checks.py --full) ...", flush=True)
+            if subprocess.run([sys.executable, os.path.join(REPO_ROOT, "tests", "run_checks.py"), "--full"], cwd=REPO_ROOT).returncode != 0:
+                raise SystemExit("NOT PUBLISHED: the full checks failed")
     if "--skip-build" not in argv:
         subprocess.check_call([sys.executable, os.path.join(REPO_ROOT, "tools", "build_web_lab.py")])
     if not os.path.exists(os.path.join(WEB, "battlerom.wasm")):

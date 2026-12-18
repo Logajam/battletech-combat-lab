@@ -4,6 +4,7 @@ tests/run_checks.py - the project's checks in one command, chosen by WHAT CHANGE
     python tests/run_checks.py            # the checks this change needs (from the files changed since origin/main)
     python tests/run_checks.py --full     # every Rust and website check: ALWAYS before a merge (CLAUDE.md)
     python tests/run_checks.py --list     # print what would run and why, run nothing
+    python tests/run_checks.py --print-level   # CI: full / pages / art / docs (pages = only website files changed: the targeted level)
     python tests/run_checks.py --full --only rust    # CI (checks.yml): the Rust half alone; `--only web` = the website group alone. They run on two machines at once
     python tests/run_checks.py --full --only web --build-only   # CI's cache warmer (cache-warm.yml): build what that half uses, run no check
     python tests/run_checks.py --full --web-beside   # the website group alongside the Rust checks: ~300 s faster, but timing-sensitive pages flaked (D8)
@@ -81,11 +82,28 @@ WEB_CHECKS = (("check_web_online.py", []), ("check_web_csp.py", []), ("check_web
 WEB_WORKERS = 3   # browser checks at once (the machine has 4 cores)
 
 
-def _web_one(script, args):
-    t0 = time.time()
+# A check allowed ONE retry (the owner, 2026-12-18, "I'd be happy to include 4 and 5 too"): check_web_online.py plays a whole online game between two
+# pages in one browser and failed under load on a busy machine (three times in a day), then passed alone. The first failure is NEVER hidden: its last
+# lines are printed on every run as "NOTE: RETRY ..." lines (a passing check prints its NOTE lines), so an intermittent real bug shows up as a count.
+RETRIED = ("check_web_online.py",)
+
+
+def _web_run(script, args):
     proc = subprocess.run([sys.executable, os.path.join(REPO_ROOT, "tests", script), *args], cwd=REPO_ROOT,
                           capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
-    return script, proc.returncode, proc.stdout + proc.stderr, time.time() - t0
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+def _web_one(script, args):
+    t0 = time.time()
+    code, text = _web_run(script, args)
+    if code not in (0, 77) and script in RETRIED:
+        tail = [l for l in text.strip().splitlines() if l.strip()][-12:]
+        code2, text2 = _web_run(script, args)
+        notes = [f"NOTE: RETRY {script} FAILED the first time (exit {code}); the second run {'PASSED' if code2 == 0 else 'FAILED too'}. First failure, last lines:"]
+        notes += ["NOTE: RETRY   | " + l for l in tail]
+        code, text = code2, "\n".join(notes) + "\n" + text2
+    return script, code, text, time.time() - t0
 
 
 def run_web_checks():
@@ -224,7 +242,23 @@ def plan(argv):
     return want, why
 
 
+def print_level():
+    """What kind of change this is, for CI (checks.yml): `full` when anything but the website files, art or documents changed (the engine, tools,
+    checks: the whole suite), `pages` when only website files changed (the targeted level: the website checks and the Lab server, no reference
+    battles or cargo tests), `art`, or `docs`. The owner, 2026-12-18: web-only changes run the targeted level; the engine and every publish run --full."""
+    files = changed_files()
+    if files is None:
+        return "full"
+    kinds = {kind_of(f) for f in files}
+    for k in ("engine", "pages", "art"):
+        if k in kinds:
+            return "full" if k == "engine" else k
+    return "docs"
+
+
 def main(argv):
+    if "--print-level" in argv:
+        print(print_level()); return 0
     start = time.time()
     want, why = plan(argv)
     print("Checks chosen by what changed:\n  " + "\n  ".join(why))

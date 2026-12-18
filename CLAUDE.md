@@ -105,8 +105,13 @@ GitHub logistics.
     (`tests/check_bridge_parity.py --quick`) run one after the other
     (`check_rust_reference.py --parity` does both in one run, every battle
     in full: thorough, but 2.5x slower). `--list` shows the choice and why. **Before a merge: `--full`**
-    (every Rust and website check) **only if code changed**; a merge of docs, records or
-    task write-ups alone runs nothing (Daniel, 2026-11-20: "only run the suite if the code
+    (every Rust and website check) **if the engine, tools or checks changed**; a pull request that changes
+    ONLY website files (`engine/lab/web`, `engine/wasm/web`, the page checks) runs the targeted level (the website checks and
+    the Lab server: no reference battles, no cargo tests; the owner, 2026-12-18: "I'd be happy to include 4 and 5 too"),
+    which is what the public `checks` workflow picks by itself (`run_checks.py --print-level`). **Every publish runs `--full`**
+    (`tools/publish_web_lab.py --push` runs it first; `--skip-checks` only when the same commit's full run just passed).
+    `check_web_online.py` gets ONE retry; the first failure is printed as `NOTE: RETRY` lines on every run, never hidden.
+    A merge of docs, records or task write-ups alone runs nothing (Daniel, 2026-11-20: "only run the suite if the code
     changed"). All must pass. A new bot call (`BotSet`
     method) must be added to `bridge.rs` too, or the parity check misses it.
     Reference battles stop at the turn cap, 100 (the standard game since
