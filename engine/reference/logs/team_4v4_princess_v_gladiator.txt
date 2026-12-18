@@ -892,7 +892,7 @@ Blue 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and s
 Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 7.
   Pilot stays conscious.
 PSR trigger: 26 armor+structure lost this phase (>=20) -> +1.
-Red 4: Attack Phase PSR: needs 5 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O hardened armor on the legs 1 + O leg AES -2). Rolled 2.
+Red 4: Attack Phase PSR: needs 5 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O hardened armor 1 + O leg AES -2). Rolled 2.
   Failed - falls.
 FALL (failed Attack Phase PSR): Hammerhead  takes 5 falling damage (1D6 1: rear table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 5 -> Right Leg
@@ -931,7 +931,7 @@ FALL (failed Attack Phase PSR): Hammerhead  takes 5 falling damage (1D6 1: rear 
   [Movement] Red 2: 0917 NW -> 1215 SW, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Movement select] Blue 2: score 535.373 = dealt 42.55 x1.00 + (HP 294.0 - received 1.68 x1.00 - PSR 0.00) / enemies' future on me 8.04 x my best future 13.56 [two-ply, 201 of 955 spots (grid search) x 1 replies (short list); modeled reply Red 4 -> 0707 SW Run]
   [Movement] Blue 2: 0407 S -> 0205 NE, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
-Stand attempt 1: needs 3 (G piloting skill 5 + O hardened armor on the legs 1 + O leg AES -2 + O standing up -1). Rolled 5.
+Stand attempt 1: needs 3 (G piloting skill 5 + O hardened armor 1 + O leg AES -2 + O standing up -1). Rolled 5.
   Success - Hammerhead  is standing (remaining running MP 6).
   [Movement select] Red 4: Princess (modern, defend): utility 60.52 = -fall 0.00 + bravery 57.16 [1.00 x 44.60 x 1.5 - taken 9.75] - aggression 0.00 + close range 7.36 - mutual support 4.00 - facing 0 + hold 0.00 [302 of 302 spots; 3 enemies, nearest still to move]
   [Movement] Red 4: 0707 SW -> 0713 S, Run (6 MP, 6 hexes, 2 heat; budget walk 6 / run 8 / jump 0; stood up with 6 MP left)
