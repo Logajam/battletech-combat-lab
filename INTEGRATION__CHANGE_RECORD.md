@@ -1,3 +1,11 @@
+### 2026-12-18 (CR-ROOF-DRAWN) - Units on a roof were drawn INSIDE the building (3D tabletop) - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-18, of the walk-on game (CR-WALKON-ROOF): "Thats the odd part. Visually the mechs were inside the buildings, not on top of them. Starting on the roofs should ve allowed, as is walking along roofs." (So placed units may start on a roof and walk roof to roof: nothing was added against that.)
+
+- **Cause (one):** the engine raises a passive building to its roof (`prepare_board`: level = ground + `bldg_elev`), and the board export (`history::board`) sends that roof level as the hex's `l`. The 3D tabletop (`tabletop.js`) read `l` as the GROUND and stood the building body on it, rising `bldg_elev` levels ABOVE it. A unit stands at the hex's `l` (the roof, as the rules have it), so it stood at the floor of a body drawn up from there: inside the building, and the building was drawn twice as tall as it is.
+- **Fix (the page, not the engine: `l` = the roof is what the rules and every unit height use):** the body is drawn DOWN from the roof: base at roof minus its height, the roof plate on the roof, windows and bands from the new base; the tallest point of the board no longer adds the body on top. Other symptoms of the same cause: lines of sight and shot lines drawn at unit height, a unit that jumped onto a roof, and a unit placed on a roof, all use the same hex top and are now right with no further change. The flat map and the replay page draw no height, so they were not affected.
+- **Check:** `check_web_tabletop.py` (section 5): on ModCan03 (9 building hexes) no part of a building rises above its roof and the body goes below the roof line; it fails on the old page (128 of 128 pieces above the roof).
+
 ### 2026-12-18 (CR-WALKON-ROOF) - A 'Mech could walk on along a building roof row - REVIEW PENDING (higher-level model)
 
 A live online game (seed 3211963716; board [ModCan11, City (Skyscraper)] over [Scrapyard (Lava), ModCan03]; walk-on) was reported: the Crusader, Griffin and Hussar seemed to move through building hexes, and the Crusader's shot traced through them. Relayed 2026-12-18; no words of the owner on the cause.
