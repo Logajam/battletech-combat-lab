@@ -156,6 +156,9 @@ impl Mech {
         put!("base_mechanical_jump_booster_mp", json!(self.base_mechanical_jump_booster_mp));
         put!("mechanical_jump_booster_disabled", json!(self.mechanical_jump_booster_disabled));
         put!("partial_wing_active", json!(self.partial_wing_active));
+        if self.partial_wing_hits != 0 {
+            put!("partial_wing_hits", json!(self.partial_wing_hits));
+        }
         // `jump_boosters_on` is a per-move choice, reset every turn: not part of the saved state (the frozen fixtures have no such key)
         put!("pilot_hits", json!(self.pilot_hits));
         put!(
@@ -329,6 +332,9 @@ impl Mech {
         }
         if let Some(v) = &self.shield_raised {
             put!("shield_raised", v.clone());
+        }
+        if let Some(g) = &self.grapple {
+            put!("grapple", json!({"partner": g.partner, "holder": g.holder, "whip_arm": g.whip_arm, "held_arm": g.held_arm, "tn": g.tn, "made_turn": g.made_turn}));
         }
         if let Some(v) = self.started_in_liquid {
             put!("started_in_liquid", json!(v));
@@ -550,6 +556,7 @@ impl Mech {
         m.base_mechanical_jump_booster_mp = v["base_mechanical_jump_booster_mp"].as_i64().unwrap();
         m.mechanical_jump_booster_disabled = v["mechanical_jump_booster_disabled"].as_bool().unwrap();
         m.partial_wing_active = v["partial_wing_active"].as_bool().unwrap();
+        m.partial_wing_hits = v["partial_wing_hits"].as_i64().unwrap_or(0);
         m.jump_boosters_on = v.get("jump_boosters_on").and_then(|x| x.as_bool()).unwrap_or(false);
         m.pilot_hits = v["pilot_hits"].as_i64().unwrap();
         m.crew = v["crew"]
@@ -653,6 +660,14 @@ impl Mech {
         m.other_unit_hexes = v.get("other_unit_hexes").cloned();
         m.outside_heat = v.get("outside_heat").and_then(|x| x.as_i64());
         m.shield_raised = v.get("shield_raised").cloned();
+        m.grapple = v.get("grapple").map(|g| crate::grapple::Grapple {
+            partner: g["partner"].as_u64().unwrap() as usize,
+            holder: g["holder"].as_bool().unwrap(),
+            whip_arm: g["whip_arm"].as_str().unwrap().to_string(),
+            held_arm: g["held_arm"].as_str().unwrap().to_string(),
+            tn: g["tn"].as_i64().unwrap(),
+            made_turn: g["made_turn"].as_i64().unwrap(),
+        });
         m.heat_managed = v.get("heat_managed").and_then(|x| x.as_bool()).unwrap_or(false);
         m.c3_parent = v.get("c3_parent").and_then(|x| x.as_str()).map(|s| s.to_string());
         m.c3_net = v.get("c3_net").and_then(|x| x.as_str()).map(|s| s.to_string());

@@ -126,7 +126,7 @@
   [Physical] Red activates its ISSmallVibroBlade: +3 heat (p.196).
   [Physical] Red -> Blue: ISSmallVibroBlade (Left Arm) activated needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2 + O ISSmallVibroBlade (Left Arm) activated: its own modifier -3), rolled 8 -> miss (7 dmg, rear side)
     ISMediumVibroblade (Right Arm) activated hits Red's Right Arm for 10.
-      Red's small shield (Right Arm) absorbs 3 of 10 at Right Arm (capacity left 8, p.195).
+      Red's small shield (Right Arm) absorbs 3 of 10 at Right Arm (absorbance 3, capacity 11 -> 10, p.195).
 7 damage (PHYSICAL) incoming to Right Arm (armor).
   [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (10 -> 3 remaining).
   [Heat] Red: 0 + movement 2 + weapons 18 + engine 0 - sinks 20 -> 0

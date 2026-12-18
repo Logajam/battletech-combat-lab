@@ -268,9 +268,10 @@ fn slot_loss_effects(b: &mut Battle, u: UnitId, location: &str, slot: &Slot, why
                 b.log(format!("    Mechanical Jump Booster disabled (system-wide) from {} {} - jump booster MP now {}.", location, why, now));
             }
             if is_partial_wing(&b.units[u], id) && b.units[u].partial_wing_active {
-                b.units[u].partial_wing_active = false;
+                // each lost wing slot cuts the jump and heat bonuses by 1 (Core p.204), not the whole wing at once
+                b.units[u].partial_wing_hits += 1;
                 let now = compute_jump_mp(&b.units[u]);
-                b.log(format!("    Partial Wing disabled (system-wide) from {} {} - jump MP now {}.", location, why, now));
+                b.log(format!("    Partial Wing hit ({}) from {} {} - bonuses cut by 1, jump MP now {}.", b.units[u].partial_wing_hits, location, why, now));
             }
         }
         Slot::Name(n) => {
@@ -679,9 +680,9 @@ pub fn resolve_slot_hit(b: &mut Battle, u: UnitId, location: &str, slot_idx: usi
                 b.log(format!("      Mechanical Jump Booster disabled (system-wide, all-or-nothing) - jump booster MP now {}.", now));
             }
             if is_partial_wing(&b.units[u], id) && b.units[u].partial_wing_active {
-                b.units[u].partial_wing_active = false;
+                b.units[u].partial_wing_hits += 1;
                 let now = compute_jump_mp(&b.units[u]);
-                b.log(format!("      Partial Wing disabled (system-wide, all-or-nothing) - jump MP now {}.", now));
+                b.log(format!("      Partial Wing hit ({}) - bonuses cut by 1 (Core p.204), jump MP now {}.", b.units[u].partial_wing_hits, now));
             }
             if b.units[u].items[id].linked_ppc.is_some() || b.units[u].items[id].capacitor.is_some() {
                 crate::capacitor::crit_hit(b, u, location, id);
@@ -689,6 +690,9 @@ pub fn resolve_slot_hit(b: &mut Battle, u: UnitId, location: &str, slot_idx: usi
             crate::bombast::crit_hit(b, u, location, id);
             if norm_name(&b.units[u].items[id].name).contains("BLUESHIELD") {
                 crate::equipment_systems::blue_shield_hit(b, u, location, id);
+            } else if norm_name(&b.units[u].items[id].name).contains("SHIELD") {
+                // a hit to a slot of a (physical) shield: -1 DA and -5 DC (Core p.196)
+                crate::physical_gear::slot_crit(b, u, location, id);
             }
             if b.units[u].items[id].modular_points.unwrap_or(0) != 0 {
                 crate::advanced_equipment::slot_hit(b, u, id);
@@ -718,6 +722,8 @@ pub fn resolve_slot_hit(b: &mut Battle, u: UnitId, location: &str, slot_idx: usi
             }
             let crits_now = display_crits(&b.units[u], location);
             b.log(format!("      Current crit slots in {}: {}", location, py_str_list(&crits_now)));
+            // an arm actuator of a shield arm: the shield wears (Core p.196)
+            crate::physical_gear::actuator_hit(b, u, location, n);
             let n = n.as_str();
             if n == "Engine" {
                 b.units[u].engine_hits += 1;

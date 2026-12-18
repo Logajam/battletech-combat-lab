@@ -291,44 +291,99 @@ pub fn raised_blocks(mech: &Mech) -> BTreeSet<String> {
     }
 }
 
-/// Damage from outside to `loc` after the target's shields (p.195). Rear-hit-zone attacks bypass them.
+/// The shield's Damage Absorbance left (kept on the Equipment instance).
+fn absorbance(b: &mut Battle, u: UnitId, shield: ItemId, size: &str) -> i64 {
+    if b.units[u].items[shield].shield_da.is_none() {
+        b.units[u].items[shield].shield_da = Some(shield_row(size).1);
+    }
+    b.units[u].items[shield].shield_da.unwrap()
+}
+
+/// The shield that protects `loc` right now: the one on that arm, or a raised one that covers it (Core p.195).
+pub fn protecting_shield(b: &Battle, u: UnitId, loc: &str) -> Option<(String, ItemId, &'static str)> {
+    let raised = raised_arm(&b.units[u]);
+    mech_shields(&b.units[u]).into_iter().find(|(arm, _, _)| loc == arm || (raised.as_deref() == Some(arm.as_str()) && covered(&b.units[u], arm).contains(loc)))
+}
+
+/// Damage from outside to `loc` after the target's shields (Core pp.195-196). Rear-hit-zone attacks bypass them. Each hit (one cluster of
+/// damage) loses the shield's Damage Absorbance in points, and the shield loses 1 Damage Capacity for every cluster it blocks - so many small
+/// hits do nothing to the 'Mech but wear the shield down fast (the owner, 2026-12-18). What it blocks does not count toward PSRs.
 pub fn shield_absorb(b: &mut Battle, target: UnitId, loc: &str, damage: i64, side: &str) -> i64 {
     if damage <= 0 || side == "rear" {
         return damage;
     }
-    let raised = raised_arm(&b.units[target]);
-    for (arm, shield, size) in mech_shields(&b.units[target]) {
-        if loc != arm && !(raised.as_deref() == Some(arm.as_str()) && covered(&b.units[target], &arm).contains(loc)) {
-            continue;
-        }
-        let dc = capacity(b, target, shield, size);
-        if dc <= 0 {
-            continue;
-        }
-        let took = damage.min(shield_row(size).1).min(dc);
-        b.units[target].items[shield].shield_dc = Some(dc - took);
-        let line = format!(
-            "      {}'s {} shield ({}) absorbs {} of {} at {} (capacity left {}, p.195).",
-            b.units[target].side_name.clone().unwrap_or_default(),
-            size.to_lowercase(),
-            arm,
-            took,
-            damage,
-            loc,
-            dc - took
-        );
-        b.log(line);
-        if dc - took <= 0 {
-            wreck(b, target, &arm, shield);
-        }
-        return damage - took;
+    let Some((arm, shield, size)) = protecting_shield(b, target, loc) else { return damage };
+    let dc = capacity(b, target, shield, size);
+    let da = absorbance(b, target, shield, size);
+    if dc <= 0 || da <= 0 {
+        return damage;
     }
-    damage
+    let took = damage.min(da);
+    b.units[target].items[shield].shield_dc = Some(dc - 1);
+    let line = format!(
+        "      {}'s {} shield ({}) absorbs {} of {} at {} (absorbance {}, capacity {} -> {}, p.195).",
+        b.units[target].side_name.clone().unwrap_or_default(),
+        size.to_lowercase(),
+        arm,
+        took,
+        damage,
+        loc,
+        da,
+        dc,
+        dc - 1
+    );
+    b.log(line);
+    if dc - 1 <= 0 {
+        wreck(b, target, &arm, shield);
+    }
+    damage - took
 }
 
-/// A shield whose Damage Capacity is used up is gone (its slots destroyed).
+/// Wear on a shield: `da` off its Damage Absorbance and `dc` off its Damage Capacity (Core p.196). At 0 in either it stops absorbing and
+/// its Mobility Modifier goes, which here means it is gone (`wreck`).
+fn wear(b: &mut Battle, u: UnitId, arm: &str, shield: ItemId, size: &str, da: i64, dc: i64, why: &str) {
+    let (old_da, old_dc) = (absorbance(b, u, shield, size), capacity(b, u, shield, size));
+    let (new_da, new_dc) = ((old_da - da).max(0), (old_dc - dc).max(0));
+    b.units[u].items[shield].shield_da = Some(new_da);
+    b.units[u].items[shield].shield_dc = Some(new_dc);
+    let line = format!("      {}'s {} shield: {} - absorbance {} -> {}, capacity {} -> {} (p.196).", b.units[u].side_name.clone().unwrap_or_default(), arm, why, old_da, new_da, old_dc, new_dc);
+    b.log(line);
+    if new_da <= 0 || new_dc <= 0 {
+        wreck(b, u, arm, shield);
+    }
+}
+
+/// A critical hit to an actuator of the arm that mounts a shield: -1 DA and -1 DC, double for the shoulder (Core p.196).
+pub fn actuator_hit(b: &mut Battle, u: UnitId, location: &str, slot_name: &str) {
+    let shield = mech_shields(&b.units[u]).into_iter().find(|(arm, _, _)| arm == location);
+    let Some((arm, id, size)) = shield else { return };
+    let loss = match slot_name {
+        "Shoulder" => 2,
+        "Upper Arm Actuator" | "Lower Arm Actuator" | "Hand Actuator" => 1,
+        _ => return,
+    };
+    wear(b, u, &arm, id, size, loss, loss, &format!("{} destroyed", slot_name));
+}
+
+/// A critical hit to a slot of the shield itself: the slot is lost (the caller marks it), -1 DA and -5 DC (Core p.196).
+pub fn slot_crit(b: &mut Battle, u: UnitId, location: &str, shield: ItemId) {
+    let found = mech_shields(&b.units[u]).into_iter().find(|(arm, id, _)| arm == location && *id == shield);
+    if let Some((arm, id, size)) = found {
+        wear(b, u, &arm, id, size, 1, 5, "a slot is destroyed");
+    }
+}
+
+/// A floating critical hit (Core p.95) to a location a shield protects goes to the shield: no slot marked off, but -1 DA and -5 DC as if one
+/// were (Core p.196). True if a shield took it.
+pub fn floating_crit(b: &mut Battle, u: UnitId, loc: &str) -> bool {
+    let Some((arm, id, size)) = protecting_shield(b, u, loc) else { return false };
+    wear(b, u, &arm, id, size, 1, 5, &format!("a floating critical hit at {} is dealt to it", loc));
+    true
+}
+
+/// A shield with no Damage Absorbance or Capacity left is gone (its slots destroyed).
 fn wreck(b: &mut Battle, u: UnitId, arm: &str, shield: ItemId) {
-    let line = format!("      {}'s {} shield is destroyed (capacity used up).", b.units[u].side_name.clone().unwrap_or_default(), arm);
+    let line = format!("      {}'s {} shield is spent - it no longer absorbs damage and its mobility penalty is gone.", b.units[u].side_name.clone().unwrap_or_default(), arm);
     b.log(line);
     let name = b.units[u].items[shield].name.clone();
     let m = &mut b.units[u];

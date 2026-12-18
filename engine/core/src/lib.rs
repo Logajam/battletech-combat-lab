@@ -82,6 +82,7 @@ pub mod move_options;
 pub mod move_select;
 pub mod movement_attacks;
 pub mod domino;
+pub mod grapple;
 pub mod charge;
 pub mod dfa;
 pub mod deployment;
