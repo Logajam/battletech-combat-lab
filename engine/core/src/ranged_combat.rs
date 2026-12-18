@@ -124,7 +124,7 @@ pub fn path_to_cached(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64
         let run = compute_running_mp(m);
         for label in edge {
             let info = b.board.hexes.get(label);
-            let cost = info.and_then(|i| terrain_rules::step_cost(None, i, terrain_rules::max_level_change(false, false), false));
+            let cost = info.and_then(|i| terrain_rules::walk_on_cost(i, terrain_rules::max_level_change(false, false), false));
             let Some(cost) = cost.filter(|c| *c <= mp) else { continue };
             let (ex, ey) = hex_geometry::parse_hex_label(label).unwrap();
             if blocked.contains(&(ex, ey)) {
@@ -198,7 +198,7 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
             if blocked.contains(&(ex, ey)) {
                 continue;
             }
-            let cost = terrain_rules::step_cost(None, info, terrain_rules::max_level_change(false, false), false);
+            let cost = terrain_rules::walk_on_cost(info, terrain_rules::max_level_change(false, false), false);
             let Some(cost) = cost.filter(|c| *c <= run) else { continue };
             let (ea, er) = terrain_rules::step_psrs(None, info, false);
             let eh = terrain_rules::step_hazard(info, 2);

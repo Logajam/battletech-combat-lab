@@ -243,7 +243,7 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
         if blocked.contains(&(ex, ey)) {
             continue;
         }
-        let Some(cost) = terrain_rules::step_cost(None, info, terrain_rules::max_level_change(false, false), false).filter(|c| *c <= run) else { continue };
+        let Some(cost) = terrain_rules::walk_on_cost(info, terrain_rules::max_level_change(false, false), false).filter(|c| *c <= run) else { continue };
         let (ea, er) = terrain_rules::step_psrs(None, info, false);
         let eh = terrain_rules::step_hazard(info, 2);
         for f0 in 0..6 {
