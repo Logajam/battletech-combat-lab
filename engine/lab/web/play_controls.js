@@ -242,6 +242,9 @@ function act0(t, kind, info = {}) {
       MV.setMode(want, t3get()).then((got) => { setPref("view", got); if (want === "3d" && got !== "3d") showCard("<b>The tabletop view needs WebGL</b><div class=\"msg\">This browser or device could not start it, so the flat map stays.</div>"); redraw(); refocus(); }); return; }
     case "lab":
       // an online game: the connection lives in the lobby tab, so the way to it is to switch to that tab; this page stays and goes on
+      // THE LINK IS DOWN (the owner, 2026-12-18: after an online game that would not reconnect, "Return to setup" went on reconnecting and a new game could
+      // not be set up until the app was closed and Leave pressed): Return to setup asks whether to LEAVE, the one way that ends the session and its reconnect loop
+      if (ONL && !S.over && ONL.peer.state !== "open" && ONL.role !== "watcher" && confirm("The connection to the other player is lost.\n\nOK: leave the online game, so a new game can be set up (you can come back to this one: press Host / Join, or open BattleROM again on this device).\nCancel: keep trying to reconnect in the background.")) { UI.menu = false; drawMenu(); try { ONL.leaveGame(); } catch (e) { ONL.peer.close(); } toLab("index.html", "close"); return; }
       if (ONL && !S.over && FRAMED) { UI.menu = false; drawMenu(); toLab("index.html", "hide"); return; }      // the game goes on behind the lobby; Return to game shows it again
       if (ONL && !S.over) { try { window.opener.focus(); } catch (e) { /* no opener */ } UI.menu = false; drawMenu(); showCard('<b>The game goes on here</b><div class="msg">An online game is not left from this page. Switch to the lobby tab to reach the setup; this page stays open, and the lobby can bring it back if it is closed.</div>'); return; }
       toLab("index.html", "close"); return;
