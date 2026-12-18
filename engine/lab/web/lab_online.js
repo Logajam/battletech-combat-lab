@@ -699,3 +699,4 @@
   status();
   autoRejoin();
 })();
+// (CI timing probe, 2026-12-18: a comment-only website change; this PR is closed unmerged)
