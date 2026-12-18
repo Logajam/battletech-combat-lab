@@ -50,11 +50,11 @@ const { chromium } = require('playwright');
   const [base, setupFile] = process.argv.slice(2); const setup = JSON.parse(require('fs').readFileSync(setupFile));
   const out = { errors: [] };
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
-  const open = async (query, noWebgl) => {
+  const open = async (query, noWebgl, st) => {
     const ctx = await b.newContext({ viewport: { width: 1000, height: 760 } });
     if (noWebgl) await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/i.test(t) ? null : g.call(this, t, ...a); }; });
     const page = await ctx.newPage(); page.on('pageerror', (e) => out.errors.push(String(e))); page.on('console', (m) => { if (m.type() === 'error' && !/WebGL|GPU/i.test(m.text())) out.errors.push(m.text().slice(0, 160)); });
-    await page.goto(base + '/index.html'); await page.evaluate((s) => localStorage.setItem('bm_play_setup', JSON.stringify(s)), setup);
+    await page.goto(base + '/index.html'); await page.evaluate((s) => localStorage.setItem('bm_play_setup', JSON.stringify(s)), st || setup);
     await page.goto(base + '/play.html' + query);
     await page.waitForFunction(() => window.__bm && (window.__bm.req || window.__bm.over), null, { timeout: 120000 });
     return page;
@@ -102,6 +102,14 @@ const { chromium } = require('playwright');
   });
   await page.click('#pnE [data-act="menu"]'); await page.locator('#menu [data-act="menu-sec"][data-v="View"]').click(); await page.locator('#menu [data-act="view3d"]').click(); await page.waitForTimeout(600);
   out.back = await page.evaluate(() => ({ mode: MV.mode, canvas: !!document.getElementById('tabletop'), flatShown: MV.layers.map.style.display !== 'none', pref: localStorage.getItem('bm_view') }));
+  await page.close();
+  // ---- 5 (2026-12-18): a building is drawn DOWN from its roof. The engine's `l` of a building hex IS the roof level (a unit on it stands on it);
+  // the page drew the body up from there, so a 'Mech on a roof was drawn inside the building. Nothing of a building may rise above its roof.
+  page = await open('?view=3d', false, Object.assign({}, setup, { board: 'maps/buildingsnobasement/ModCan03 16x17.board' }));
+  await page.waitForFunction(() => document.querySelector('#tabletop canvas'), null, { timeout: 30000 }); await page.waitForTimeout(1500);
+  out.bld = await page.evaluate(() => { const V = MV.tabletop().three, R = V.propCtx ? V.propCtx.HZh : 0; let n = 0, over = 0, worst = 0, below = 0;
+    for (const set of V.propSets) for (const it of set.items) { if (!it.h || !it.h.bld) continue; const top = it.y + (it.sy || 0); n++; if (top > it.h.top + R * 0.5 + 1) { over++; worst = Math.max(worst, top - it.h.top); } if (it.y < it.h.top - 0.5) below++; }
+    return { hexes: V.M.list.filter((h) => h.bld).length, pieces: n, over, worst, below, hz: R }; });
   await page.close();
   // ---- 4: no WebGL
   page = await open('?view=3d', true); await page.waitForTimeout(1500);
@@ -172,6 +180,8 @@ def main():
     ck(o["tiltBtn"][1] != o["tiltBtn"][0], f"the tilt button cycles {o['tiltBtn']}")
     ck(o["fit"]["dist"] > 100, f"the fit button fits ({o['fit']['dist']:.0f})")
     ck(o["hexAt"] is not None and o["card"] and o["card"].startswith("Hex "), f"the view finds the hex under a point and a long press opens the inspector on it ({o['hexAt']}, {o['card']})")
+    bl = o["bld"]
+    ck(bl["hexes"] > 5 and bl["pieces"] > 5 and bl["over"] == 0 and bl["below"] > 0, f"a building is drawn down from its roof, nothing of it above the roof, where a 'Mech on the roof stands ({bl})")
     rp = o["replay"]
     ck(rp.get("shown") and rp.get("canvas") and rp["marks"] > 0 and rp["vb"].startswith("0 0 ") and not rp["back"]["canvas"] and rp["back"]["hexes"] > 100, f"the replay page's 3D button opens the tabletop and goes back ({rp})")
     u = o["units"]
