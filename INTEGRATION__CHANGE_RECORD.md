@@ -1,3 +1,9 @@
+### 2026-12-18 (CR-CLAN-CASE-PIN) - Free Clan CASE pinned by a test (no code change) - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-18 (rules audit F-1, RUL-17): "Clan CASE is applied any unit with Clan based structure.  So Clan and Mixed Clan."
+- **Finding:** the code already did this. `damage_resolution::get_case_tier` gives free CASE when the tech base starts with CLAN or contains "MIXED (CLAN", and `battle_value.rs` (`clan_mech`) uses the same test, as MegaMek's `Mek.addClanCase` does. No cause to fix; nothing differed.
+- **Test:** `engine/core/tests/clan_case.rs`: one Griffin per tech base line (Clan, Mixed (Clan Chassis), Inner Sphere, Mixed (IS Chassis)): CASE in the torsos for the first two only; the battle value agrees between the two Clan kinds and between the two Inner Sphere kinds.
+
 ### 2026-12-18 (CR-QUADVEE-OUT) - QuadVees refused at load, like LAMs - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-18: "Lets leave quadvee's out for the moment."
