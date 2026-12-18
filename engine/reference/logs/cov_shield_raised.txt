@@ -55,7 +55,7 @@
   [Resolve] Blue -> Red: ISMediumXPulseLaser
     ISMediumXPulseLaser hit for 6:
       Hit location roll 9 (left table): Right Torso.
-      Red's small shield (Right Arm) absorbs 3 of 6 at Right Torso (capacity left 8, p.195).
+      Red's small shield (Right Arm) absorbs 3 of 6 at Right Torso (absorbance 3, capacity 11 -> 10, p.195).
 3 damage (ENERGY) incoming to Right Torso (armor).
   [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining).
   [Physical] Red raises its Right Arm shield (p.195).
@@ -183,7 +183,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 7.
   [Resolve] Blue -> Red: ISLargeXPulseLaser
     ISLargeXPulseLaser hit for 9:
       Hit location roll 6 (right table): Right Leg.
-      Red's small shield (Right Arm) absorbs 3 of 9 at Right Leg (capacity left 5, p.195).
+      Red's small shield (Right Arm) absorbs 3 of 9 at Right Leg (absorbance 3, capacity 10 -> 9, p.195).
 6 damage (ENERGY) incoming to Right Leg (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining). 1 damage applied to structure [STANDARD] (7 -> 6/7 remaining).
   Check for possible critical. Roll a 10.
@@ -254,7 +254,7 @@ Stand attempt 2: needs 5 (G piloting skill 5 + O leg actuators destroyed earlier
   [Resolve] Blue -> Red: ISLargeXPulseLaser
     ISLargeXPulseLaser hit for 9:
       Hit location roll 7 (right table): Right Torso.
-      Red's small shield (Right Arm) absorbs 3 of 9 at Right Torso (capacity left 2, p.195).
+      Red's small shield (Right Arm) absorbs 3 of 9 at Right Torso (absorbance 3, capacity 9 -> 8, p.195).
 6 damage (ENERGY) incoming to Right Torso (armor).
   [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (5 -> 0/7 remaining).
   Right Torso destroyed with no live explosive components - no critical roll.

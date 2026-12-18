@@ -1,7 +1,7 @@
 # scenario cov_turrets
-# seed 1: winner Red, 29 turns
-#   Red: 265.0 of 300.0 armor + structure left, team destroyed False, units 1, 9 hits of 25 attacks, 130.0 damage dealt
-#   Blue: 63.0 of 227.0 armor + structure left, team destroyed True, units 1, 10 hits of 54 attacks, 35.0 damage dealt
+# seed 1: winner Red, 24 turns
+#   Red: 282.5 of 300.0 armor + structure left, team destroyed False, units 1, 9 hits of 21 attacks, 124.0 damage dealt
+#   Blue: 54.0 of 227.0 armor + structure left, team destroyed True, units 1, 5 hits of 48 attacks, 17.5 damage dealt
 # log
 
 === TURN 1 ===
@@ -355,9 +355,9 @@
 
 === TURN 19 ===
   Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 5).
-  [Movement select] Blue: score 77.350 = dealt 8.75 x1.00 + (HP 257.0 - received 20.55 x1.06 - PSR 0.00) / enemy future 3.99 x my future 1.17 [two-ply, 156 of 590 spots (grid search) x 451 replies (short list); modeled reply Red -> 1103 S Run]
-  [Movement] Blue: 0706 N -> 1104 SE, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Red: score 1305.287 = dealt 3.16 x1.00 + (HP 381.5 - received 1.75 x1.00 - PSR 0.00) / enemy future 1.17 x my future 3.99 [enemy held at 1104; 151 spots with LOS]
+  [Movement select] Blue: score 77.350 = dealt 8.75 x1.00 + (HP 257.0 - received 20.55 x1.06 - PSR 0.00) / enemy future 3.99 x my future 1.17 [two-ply, 156 of 590 spots (grid search) x 451 replies (short list); modeled reply Red -> 1203 SW Run]
+  [Movement] Blue: 0706 N -> 1104 S, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
+  [Movement select] Red: score 1305.624 = dealt 3.30 x1.06 + (HP 381.5 - received 1.75 x1.00 - PSR 0.00) / enemy future 1.17 x my future 3.99 [enemy held at 1104; 151 spots with LOS]
   [Movement] Red: 1501 SW -> 1506 NW, Jump (5 MP, 5 hexes, 10 heat; budget walk 5 / run 7 / jump 5)
   [Ranged] Blue -> Red: range 4, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 40 = max 30 + sink 15 - current 3 - movement 2 - other 0; expected dmg 1.75)
     CLERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2), rolled 10 -> miss
@@ -367,16 +367,16 @@
     CLERPPC: needs 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 2 + O targeting computer -1), rolled 11 -> HIT
   [Resolve] Red -> Blue: CLERPPC
     CLERPPC hit for 15:
-      Hit location roll 4 (front table): Front Right Leg.
-15 damage (ENERGY) incoming to Front Right Leg (armor).
+      Hit location roll 4 (left table): Front Left Leg.
+15 damage (ENERGY) incoming to Front Left Leg (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining). 10 damage applied to structure [STANDARD] (10 -> 0/10 remaining).
-  Front Right Leg destroyed with no live explosive components - no critical roll.
-  Front Right Leg DESTROYED!
-    Hip specifically destroyed at Front Right Leg from Front Right Leg destruction.
-    Heat sink destroyed (Heat Sink) from Front Right Leg destruction - heat dissipation reduced (now 14).
-  All critical slots in Front Right Leg marked DESTROYED.
-  0 damage remains, transfers to Right Torso.
-PSR trigger: Front Right Leg destroyed this phase -> automatic fall.
+  Front Left Leg destroyed with no live explosive components - no critical roll.
+  Front Left Leg DESTROYED!
+    Hip specifically destroyed at Front Left Leg from Front Left Leg destruction.
+    Heat sink destroyed (Heat Sink) from Front Left Leg destruction - heat dissipation reduced (now 14).
+  All critical slots in Front Left Leg marked DESTROYED.
+  0 damage remains, transfers to Left Torso.
+PSR trigger: Front Left Leg destroyed this phase -> automatic fall.
 Automatic fall this phase.
 FALL (automatic fall): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 6: front table, 5-pt clusters).
   Fall cluster (4 dmg): rolled 5 -> Rear Right Leg
@@ -388,155 +388,107 @@ FALL (automatic fall): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 6:
   [Heat] Blue: 3 + movement 2 + weapons 15 + engine 0 - sinks 14 -> 6
   [Heat] Blue: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
   -- end of turn 19: Red @ 1506 NW: HP 282.5, pilot hits 0, engine 0, gyro 0, heat 6
-  -- end of turn 19: Blue @ 1104 SE: HP 163, pilot hits 0, engine 0, gyro 0, heat 6 [PRONE]
+  -- end of turn 19: Blue @ 1104 S: HP 163, pilot hits 0, engine 0, gyro 0, heat 6 [PRONE]
 
 === TURN 20 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 4).
 Stand attempt 1: needs 5 (G piloting skill 5 + O legs destroyed earlier 1 + O standing up -1). Rolled 6.
   Success - Araña ARA-S-1 MilitiaMech is standing (remaining running MP 3).
-  [Movement select] Blue: score 41.943 = dealt 0.58 x1.00 + (HP 228.0 - received 6.86 x0.94 - PSR 0.00) / enemy future 5.36 x my future 1.00 [two-ply, 43 of 68 spots (grid search) x 548 replies (short list); modeled reply Red -> 1309 N Jump]
-  [Movement] Blue: 1104 SE -> 1003 NE, Run (3 MP, 1 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 3 MP left)
-  [Movement select] Red: score 2046.053 = dealt 2.75 x0.94 + (HP 381.5 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.00 x my future 5.36 [enemy held at 1003; 109 spots with LOS]
-  [Movement] Red: 1506 NW -> 1410 NE, Jump (5 MP, 5 hexes, 10 heat; budget walk 4 / run 5 / jump 5)
-  [Ranged] Blue -> Red: range 9, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 36 = max 30 + sink 14 - current 6 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 9, base TN 9 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2); firing ['CLERPPC'] (weapon heat 15 of budget 36 = max 30 + sink 22 - current 6 - movement 10 - other 0; expected dmg 2.50)
-    CLERPPC: needs 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2 + O targeting computer -1 + R medium range 2), rolled 5 -> miss
+  [Movement select] Blue: score 41.845 = dealt 1.75 x1.00 + (HP 228.0 - received 12.90 x1.03 - PSR 0.00) / enemy future 5.36 x my future 1.00 [two-ply, 44 of 68 spots (grid search) x 548 replies (short list); modeled reply Red -> 1401 SW Jump]
+  [Movement] Blue: 1104 S -> 0905 S, Run (3 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 3 MP left)
+  [Movement select] Red: score 2047.671 = dealt 7.33 x1.00 + (HP 381.5 - received 0.58 x1.00 - PSR 0.00) / enemy future 1.00 x my future 5.36 [enemy held at 0905; 78 spots with LOS]
+  [Movement] Red: 1506 NW -> 1109 N, Jump (5 MP, 5 hexes, 10 heat; budget walk 4 / run 5 / jump 5)
+  [Ranged] Blue -> Red: range 5, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 36 = max 30 + sink 14 - current 6 - movement 2 - other 0; expected dmg 0.58)
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1), rolled 8 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1), rolled 5 -> miss
+    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1), rolled 11 -> miss
+  [Ranged] Red -> Blue: range 5, base TN 9 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2); firing ['CLERPPC'] (weapon heat 15 of budget 36 = max 30 + sink 22 - current 6 - movement 10 - other 0; expected dmg 6.25)
+    CLERPPC: needs 8 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2 + O targeting computer -1), rolled 12 -> HIT
+  [Resolve] Red -> Blue: CLERPPC
+    CLERPPC hit for 15:
+      Hit location roll 4 (front table): Front Right Leg.
+15 damage (ENERGY) incoming to Front Right Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining). 10 damage applied to structure [STANDARD] (10 -> 0/10 remaining).
+  Front Right Leg destroyed with no live explosive components - no critical roll.
+  Front Right Leg DESTROYED!
+    Hip specifically destroyed at Front Right Leg from Front Right Leg destruction.
+    Heat sink destroyed (Heat Sink) from Front Right Leg destruction - heat dissipation reduced (now 13).
+  All critical slots in Front Right Leg marked DESTROYED.
+  0 damage remains, transfers to Right Torso.
+PSR trigger: Front Right Leg destroyed this phase -> automatic fall.
+Automatic fall this phase.
+FALL (automatic fall): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 5: front table, 5-pt clusters).
+  Fall cluster (4 dmg): rolled 9 -> Rear Left Leg
+4 damage (IMPACT) incoming to Rear Left Leg (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (5 -> 1 remaining).
+  Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
   [Heat] Red: 6 + movement 10 + weapons 15 + engine 0 - sinks 22 -> 9
   [Heat] Red: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks.
-  [Heat] Blue: 6 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
-  -- end of turn 20: Red @ 1410 NE: HP 282.5, pilot hits 0, engine 0, gyro 0, heat 9
-  -- end of turn 20: Blue @ 1003 NE: HP 163, pilot hits 0, engine 0, gyro 0, heat 0
+  [Heat] Blue: 6 + movement 2 + weapons 15 + engine 0 - sinks 13 -> 10
+  [Heat] Blue: heat 10 -> next turn -2 Walking MP, +1 to ranged attacks.
+  -- end of turn 20: Red @ 1109 N: HP 282.5, pilot hits 0, engine 0, gyro 0, heat 9
+  -- end of turn 20: Blue @ 0905 S: HP 144, pilot hits 0, engine 0, gyro 0, heat 10 [PRONE]
 
 === TURN 21 ===
-  Initiative: Red lost the roll, moves first (rolled Red 11, Blue 12).
-  [Movement select] Red: score 1880.101 = dealt 0.49 x1.00 + (HP 381.5 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.00 x my future 4.93 [two-ply, 115 of 637 spots (grid search) x 297 replies (short list); modeled reply Blue -> 1306 S Run]
-  [Movement] Red: 1410 NE -> 1415 NE, Jump (5 MP, 5 hexes, 10 heat; budget walk 4 / run 5 / jump 5)
-  [Movement select] Blue: no spot deals damage - closing fallback
-  [Movement] Blue: 1003 NE -> 1306 S, Run (6 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 10, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O your heat 1); firing ['CLERPPC'] (weapon heat 15 of budget 33 = max 30 + sink 22 - current 9 - movement 10 - other 0; expected dmg 0.42)
-    CLERPPC: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O your heat 1 + O targeting computer -1 + R medium range 2), rolled 7 -> miss
-  [Ranged] Blue -> Red: range 10, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 42 = max 30 + sink 14 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 8).
+  [Movement select] Red: score 2479.689 = dealt 22.13 x1.10 + (HP 381.5 - received 0.58 x1.00 - PSR 0.00) / enemy future 1.00 x my future 6.45 [two-ply, 118 of 744 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0905 S Run]
+  [Movement] Red: 1109 N -> 1004 SW, Jump (5 MP, 5 hexes, 10 heat; budget walk 4 / run 5 / jump 5)
+Stand attempt 1: needs 6 (G piloting skill 5 + O legs destroyed earlier 2 + O standing up -1). Rolled 7.
+  Success - Araña ARA-S-1 MilitiaMech is standing (remaining running MP 0).
+  [Movement select] Blue: score 32.178 = dealt 3.50 x1.00 + (HP 199.0 - received 15.00 x0.94 - PSR 0.00) / enemy future 6.45 x my future 1.00 [enemy held at 1004; 6 spots with LOS]
+  [Movement] Blue: 0905 S -> 0905 NW, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
+  [Ranged] Red -> Blue: range 1, base TN 8 (G gunnery skill 4 + A you jumped 3 + O your heat 1); firing ['CLERPPC'] (weapon heat 15 of budget 33 = max 30 + sink 22 - current 9 - movement 10 - other 0; expected dmg 8.75)
+    CLERPPC: needs 7 (G gunnery skill 4 + A you jumped 3 + O your heat 1 + O targeting computer -1), rolled 9 -> HIT
+  [Ranged] Blue turns its turret 1 right (Red is in its torso's right side arc after that).
+  [Ranged] Blue -> Red: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O your heat 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 31 = max 30 + sink 13 - current 10 - movement 2 - other 0; expected dmg 3.50)
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O your heat 1), rolled 7 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O your heat 1), rolled 7 -> miss
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O your heat 1), rolled 7 -> miss
+  [Resolve] Red -> Blue: CLERPPC
+    CLERPPC hit for 15:
+      Hit location roll 6 (right table): Rear Right Leg.
+15 damage (ENERGY) incoming to Rear Right Leg (armor).
+  [STANDARD/ENERGY] 15 armor pts destroyed at armor (16 -> 1 remaining).
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 7 (G piloting skill 5 + A you jumped 3 + O kick (Front Left Leg): its own modifier -1), rolled 8 -> HIT (11 dmg, right side)
+    kick (Front Left Leg) hits Blue's Rear Right Leg for 11.
+11 damage (PHYSICAL) incoming to Rear Right Leg (armor).
+  [STANDARD/PHYSICAL] 1 armor pts destroyed at armor (1 -> 0 remaining). 10 damage applied to structure [STANDARD] (10 -> 0/10 remaining).
+  Rear Right Leg destroyed with no live explosive components - no critical roll.
+  Rear Right Leg DESTROYED!
+    Hip specifically destroyed at Rear Right Leg from Rear Right Leg destruction.
+    Heat sink destroyed (Heat Sink) from Rear Right Leg destruction - heat dissipation reduced (now 12).
+  All critical slots in Rear Right Leg marked DESTROYED.
+  0 damage remains, transfers to Right Torso.
+PSR trigger: Rear Right Leg destroyed this phase -> automatic fall.
+PSR trigger: kicked -> +0.
+Automatic fall this phase.
+FALL (automatic fall): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 6: front table, 5-pt clusters).
+  Fall cluster (4 dmg): rolled 5 -> Rear Right Leg
+4 damage (IMPACT) incoming to Rear Right Leg (armor).
+  Rear Right Leg already destroyed - damage transfers to Right Torso.
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (15 -> 11 remaining).
+  Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
   [Heat] Red: 9 + movement 10 + weapons 15 + engine 0 - sinks 22 -> 12
   [Heat] Red: heat 12 -> next turn -2 Walking MP, +1 to ranged attacks.
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 14 -> 0
-  -- end of turn 21: Red @ 1415 NE: HP 282.5, pilot hits 0, engine 0, gyro 0, heat 12
-  -- end of turn 21: Blue @ 1306 S: HP 163, pilot hits 0, engine 0, gyro 0, heat 0
+  [Heat] Blue: 10 + movement 2 + weapons 15 + engine 0 - sinks 12 -> 15
+  [Heat] Blue: shutdown avoid roll at heat 15: needs 4, rolled 10 - avoided.
+  [Heat] Blue: heat 15 -> next turn -3 Walking MP, +2 to ranged attacks.
+  [End] Blue is now CRIPPLED (BattleMech Manual definition).
+  -- end of turn 21: Red @ 1004 SW: HP 282.5, pilot hits 0, engine 0, gyro 0, heat 12
+  -- end of turn 21: Blue @ 0905 NW: HP 114, pilot hits 0, engine 0, gyro 0, heat 15 [PRONE]
 
 === TURN 22 ===
-  Initiative: Red lost the roll, moves first (rolled Red 9, Blue 10).
-  [Movement select] Red: score 1786.434 = dealt 0.49 x1.00 + (HP 381.5 - received 1.75 x1.00 - PSR 0.00) / enemy future 1.00 x my future 4.70 [two-ply, 97 of 415 spots (grid search) x 253 replies (short list); modeled reply Blue -> 1208 S Walk]
-  [Movement] Red: 1415 NE -> 1116 N, Jump (5 MP, 3 hexes, 6 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: score 50.108 = dealt 1.75 x1.00 + (HP 228.0 - received 0.53 x1.09 - PSR 0.00) / enemy future 4.70 x my future 1.00 [enemy held at 1116; 33 spots with LOS]
-  [Movement] Blue: 1306 S -> 1208 SW, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 8, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O your heat 1); firing ['CLERPPC'] (weapon heat 15 of budget 34 = max 30 + sink 22 - current 12 - movement 6 - other 0; expected dmg 0.42)
-    CLERPPC: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O your heat 1 + O targeting computer -1 + R medium range 2), rolled 7 -> miss
-  [Ranged] Blue -> Red: range 8, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 43 = max 30 + sink 14 - current 0 - movement 1 - other 0; expected dmg 1.75)
-    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 8 -> miss
-    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
-    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 11 -> HIT
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 8 (front table): Left Torso.
-7 damage (ENERGY) incoming to Left Torso (armor).
-  [HARDENED/ENERGY] 3.5 armor pts destroyed at armor (17.5 -> 14 remaining).
-  [Heat] Red: 12 + movement 6 + weapons 15 + engine 0 - sinks 22 -> 11
-  [Heat] Red: heat 11 -> next turn -2 Walking MP, +1 to ranged attacks.
-  [Heat] Blue: 0 + movement 1 + weapons 15 + engine 0 - sinks 14 -> 2
-  -- end of turn 22: Red @ 1116 N: HP 279, pilot hits 0, engine 0, gyro 0, heat 11
-  -- end of turn 22: Blue @ 1208 SW: HP 163, pilot hits 0, engine 0, gyro 0, heat 2
-
-=== TURN 23 ===
-  Initiative: Red lost the roll, moves first (rolled Red 4, Blue 11).
-  [Movement select] Red: score 1693.040 = dealt 0.49 x1.00 + (HP 378.0 - received 1.75 x1.00 - PSR 0.00) / enemy future 1.00 x my future 4.50 [two-ply, 144 of 481 spots (grid search) x 247 replies (short list); modeled reply Blue -> 0810 SE Run]
-  [Movement] Red: 1116 N -> 1316 NW, Jump (5 MP, 2 hexes, 6 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: no spot deals damage - closing fallback
-  [Movement] Blue: 1208 SW -> 1211 S, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red: no LOS to Blue - holds fire.
-  [Ranged] Blue: no LOS to Red - holds fire.
-  [Heat] Red: 11 + movement 6 + weapons 0 + engine 0 - sinks 22 -> 0
-  [Heat] Blue: 2 + movement 1 + weapons 0 + engine 0 - sinks 14 -> 0
-  -- end of turn 23: Red @ 1316 NW: HP 279, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 23: Blue @ 1211 S: HP 163, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 24 ===
-  Initiative: Red lost the roll, moves first (rolled Red 4, Blue 6).
-  [Movement select] Red: score 1673.929 = dealt 12.70 x1.00 + (HP 378.0 - received 5.83 x1.00 - PSR 0.00) / enemy future 1.00 x my future 4.46 [two-ply, 126 of 663 spots (grid search) x 266 replies (short list); modeled reply Blue -> 1211 SW Stand Still]
-  [Movement] Red: 1316 NW -> 0813 NE, Jump (5 MP, 5 hexes, 10 heat; budget walk 5 / run 7 / jump 5)
-  [Movement select] Blue: score 54.403 = dealt 5.83 x1.00 + (HP 228.0 - received 11.90 x0.94 - PSR 0.00) / enemy future 4.46 x my future 1.00 [enemy held at 0813; 111 spots with LOS]
-  [Movement] Blue: 1211 S -> 1211 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 4, base TN 7 (G gunnery skill 4 + A you jumped 3); firing ['CLERPPC'] (weapon heat 15 of budget 42 = max 30 + sink 22 - current 0 - movement 10 - other 0; expected dmg 10.83)
-    CLERPPC: needs 6 (G gunnery skill 4 + A you jumped 3 + O targeting computer -1), rolled 10 -> HIT
-  [Ranged] Blue -> Red: range 4, base TN 9 (G gunnery skill 4 + T target's movement 3 + O woods in the target's hex 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 44 = max 30 + sink 14 - current 0 - movement 0 - other 0; expected dmg 5.83)
-    CLERMediumLaser: needs 9 (G gunnery skill 4 + T target's movement 3 + O woods in the target's hex 2), rolled 10 -> HIT
-    CLERMediumLaser: needs 9 (G gunnery skill 4 + T target's movement 3 + O woods in the target's hex 2), rolled 4 -> miss
-    CLERMediumLaser: needs 9 (G gunnery skill 4 + T target's movement 3 + O woods in the target's hex 2), rolled 8 -> miss
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
+No running MP available - cannot attempt to stand (minimum movement rule). Remains prone.
+  [Movement] Blue: still prone at 0905.
+  [Movement select] Red: score 3137.420 = dealt 40.97 x1.41 + (HP 381.5 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.00 x my future 8.07 [enemy held at 0905; 173 spots with LOS]
+  [Movement] Red: 1004 SW -> 1005 N, Walk (3 MP, 1 hexes, 4 heat; budget walk 3 / run 4 / jump 5) - includes a backward move
+  [Ranged] Blue: can't make ranged attacks (sensors destroyed, or prone with no arm to prop on).
+  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4 + A you walked 1 + O your heat 1 + O target is prone -2); firing ['CLERPPC'] (weapon heat 15 of budget 36 = max 30 + sink 22 - current 12 - movement 4 - other 0; expected dmg 14.58)
+    CLERPPC: needs 3 (G gunnery skill 4 + A you walked 1 + O your heat 1 + O target is prone -2 + O targeting computer -1), rolled 10 -> HIT
   [Resolve] Red -> Blue: CLERPPC
     CLERPPC hit for 15:
-      Hit location roll 9 (right table): Left Torso.
-15 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 15 armor pts destroyed at armor (15 -> 0 remaining).
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 4 (front table): Front Right Leg.
-7 damage (ENERGY) incoming to Front Right Leg (armor).
-  [HARDENED/ENERGY] 3.5 armor pts destroyed at armor (22.5 -> 19 remaining).
-  [Heat] Red: 0 + movement 10 + weapons 15 + engine 0 - sinks 22 -> 3
-  [Heat] Blue: 0 + movement 0 + weapons 15 + engine 0 - sinks 14 -> 1
-  -- end of turn 24: Red @ 0813 NE: HP 275.5, pilot hits 0, engine 0, gyro 0, heat 3
-  -- end of turn 24: Blue @ 1211 S: HP 148, pilot hits 0, engine 0, gyro 0, heat 1
-
-=== TURN 25 ===
-  Initiative: Red lost the roll, moves first (rolled Red 9, Blue 10).
-  [Movement select] Red: score 1814.594 = dealt 11.69 x1.00 + (HP 374.5 - received 3.50 x1.00 - PSR 0.00) / enemy future 1.00 x my future 4.86 [two-ply, 171 of 985 spots (grid search) x 266 replies (short list); modeled reply Blue -> 1214 SE Walk]
-  [Movement] Red: 0813 NE -> 1315 NW, Jump (5 MP, 5 hexes, 10 heat; budget walk 5 / run 7 / jump 5)
-  [Movement select] Blue: score 44.432 = dealt 1.75 x1.03 + (HP 213.0 - received 6.34 x0.92 - PSR 0.00) / enemy future 4.86 x my future 1.00 [enemy held at 1315; 38 spots with LOS]
-  [Movement] Blue: 1211 S -> 1314 SE, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 1, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 2); firing ['CLERPPC'] (weapon heat 15 of budget 39 = max 30 + sink 22 - current 3 - movement 10 - other 0; expected dmg 4.17)
-    CLERPPC: needs 9 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 2 + O targeting computer -1), rolled 4 -> miss
-  [Ranged] Blue -> Red: range 1, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 41 = max 30 + sink 14 - current 1 - movement 2 - other 0; expected dmg 1.75)
-    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 7 -> miss
-    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 11 -> HIT
-    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 2), rolled 11 -> HIT
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 7 (right table): Right Torso.
-7 damage (ENERGY) incoming to Right Torso (armor).
-  [HARDENED/ENERGY] 3.5 armor pts destroyed at armor (21 -> 17.5 remaining).
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 11 (right table): Rear Left Leg.
-7 damage (ENERGY) incoming to Rear Left Leg (armor).
-  [HARDENED/ENERGY] 3.5 armor pts destroyed at armor (26 -> 22.5 remaining).
-  [Physical] Red -> Blue: kick (Front Left Leg) needs 10 (G piloting skill 5 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 2 + O kick (Front Left Leg): its own modifier -1), rolled 11 -> HIT (11 dmg, right side)
-    kick (Front Left Leg) hits Blue's Front Right Leg for 11.
-11 damage (PHYSICAL) incoming to Front Right Leg (armor).
-  Front Right Leg already destroyed - damage transfers to Right Torso.
-  [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (15 -> 4 remaining).
-PSR trigger: kicked -> +0.
-Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O kicked 0 + O legs destroyed earlier 1). Rolled 6.
-  Succeeded - remains standing.
-  [Heat] Red: 3 + movement 10 + weapons 15 + engine 0 - sinks 22 -> 6
-  [Heat] Red: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
-  [Heat] Blue: 1 + movement 2 + weapons 15 + engine 0 - sinks 14 -> 4
-  -- end of turn 25: Red @ 1315 NW: HP 268.5, pilot hits 0, engine 0, gyro 0, heat 6
-  -- end of turn 25: Blue @ 1314 SE: HP 137, pilot hits 0, engine 0, gyro 0, heat 4
-
-=== TURN 26 ===
-  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 7).
-  [Movement select] Red: score 1626.379 = dealt 6.04 x1.00 + (HP 367.5 - received 3.50 x1.00 - PSR 0.00) / enemy future 1.21 x my future 5.39 [two-ply, 96 of 527 spots (grid search) x 181 replies (short list); modeled reply Blue -> 1314 NW Stand Still]
-  [Movement] Red: 1315 NW -> 0813 SE, Jump (5 MP, 5 hexes, 10 heat; budget walk 4 / run 5 / jump 5)
-  [Movement select] Blue: score 47.423 = dealt 3.50 x1.00 + (HP 202.0 - received 6.58 x0.98 - PSR 0.00) / enemy future 5.39 x my future 1.21 [enemy held at 0813; 47 spots with LOS]
-  [Movement] Blue: 1314 SE -> 1314 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Red -> Blue: range 5, base TN 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['CLERPPC'] (weapon heat 15 of budget 36 = max 30 + sink 22 - current 6 - movement 10 - other 0; expected dmg 4.17)
-    CLERPPC: needs 9 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 2 + O targeting computer -1), rolled 9 -> HIT
-  [Ranged] Blue turns its turret 2 right (Red is in its torso's rear arc after that).
-  [Ranged] Blue -> Red: range 5, base TN 10 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 15 of budget 40 = max 30 + sink 14 - current 4 - movement 0 - other 0; expected dmg 3.50)
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 6 -> miss
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 2 -> miss
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 12 -> HIT
-  [Resolve] Red -> Blue: CLERPPC
-    CLERPPC hit for 15:
-      Hit location roll 3 (rear table): Front Right Leg.
+      Hit location roll 4 (rear table): Front Right Leg.
 15 damage (ENERGY) incoming to Front Right Leg (rear_armor).
   Front Right Leg already destroyed - damage transfers to Right Torso.
   [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (5 -> 0 remaining). 10 damage applied to structure [STANDARD] (10 -> 0/10 remaining).
@@ -546,138 +498,82 @@ Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O kicked 0 + O legs destro
   Front Right Leg also destroyed (side torso rule).
   All critical slots in Front Right Leg marked DESTROYED.
   0 damage remains, transfers to Center Torso.
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 12 (front table): Head.
-7 damage (ENERGY) incoming to Head (armor).
-  [HARDENED/ENERGY] 3.5 armor pts destroyed at armor (9 -> 5.5 remaining).
-  [Heat] Red: 6 + movement 10 + weapons 15 + engine 0 - sinks 22 -> 9
-  [Heat] Red: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks.
-  [Heat] Blue: 4 + movement 0 + weapons 15 + engine 0 - sinks 14 -> 5
-  [Heat] Blue: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
-  [End] Blue is now CRIPPLED (BattleMech Manual definition).
-  -- end of turn 26: Red @ 0813 SE: HP 265, pilot hits 0, engine 0, gyro 0, heat 9
-  -- end of turn 26: Blue @ 1314 SE: HP 122, pilot hits 0, engine 0, gyro 0, heat 5
-
-=== TURN 27 ===
-  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
-  [Movement select] Red: score 1654.208 = dealt 17.11 x1.14 + (HP 364.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 1.30 x my future 5.82 [two-ply, 150 of 730 spots (grid search) x 92 replies (short list); modeled reply Blue -> 1012 SE Walk]
-  [Movement] Red: 0813 SE -> 0712 NE, Walk (4 MP, 2 hexes, 4 heat; budget walk 4 / run 5 / jump 5) - includes a backward move
-  [Movement select] Blue: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
-  [Movement] Blue: 1314 SE -> 1012 SE, Walk (3 MP, 3 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
-  [Ranged] Red -> Blue: range 3, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O your heat 1); firing ['CLERPPC'] (weapon heat 15 of budget 39 = max 30 + sink 22 - current 9 - movement 4 - other 0; expected dmg 10.83)
-    CLERPPC: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O your heat 1 + O targeting computer -1), rolled 6 -> HIT
-  [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
-  [Resolve] Red -> Blue: CLERPPC
-    CLERPPC hit for 15:
-      Hit location roll 11 (rear table): Front Left Leg.
-15 damage (ENERGY) incoming to Front Left Leg (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining). 10 damage applied to structure [STANDARD] (10 -> 0/10 remaining).
-  Front Left Leg destroyed with no live explosive components - no critical roll.
-  Front Left Leg DESTROYED!
-    Hip specifically destroyed at Front Left Leg from Front Left Leg destruction.
-    Heat sink destroyed (Heat Sink) from Front Left Leg destruction - heat dissipation reduced (now 13).
-  All critical slots in Front Left Leg marked DESTROYED.
-  0 damage remains, transfers to Left Torso.
-PSR trigger: Front Left Leg destroyed this phase -> automatic fall.
-Automatic fall this phase.
-FALL (automatic fall): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 1: rear table, 5-pt clusters).
-  Fall cluster (4 dmg): rolled 5 -> Rear Right Leg
-4 damage (IMPACT) incoming to Rear Right Leg (rear_armor).
-  [STANDARD/IMPACT] 4 armor pts destroyed at armor (16 -> 12 remaining).
-  Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
-  [Heat] Red: 9 + movement 4 + weapons 15 + engine 0 - sinks 22 -> 6
-  [Heat] Red: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
-  [Heat] Blue: 5 + movement 1 + weapons 0 + engine 0 - sinks 13 -> 0
-  -- end of turn 27: Red @ 0712 NE: HP 265, pilot hits 0, engine 0, gyro 0, heat 6
-  -- end of turn 27: Blue @ 1012 SE: HP 103, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
-
-=== TURN 28 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 9).
-Stand attempt 1: needs 6 (G piloting skill 5 + O legs destroyed earlier 2 + O standing up -1). Rolled 7.
-  Success - Araña ARA-S-1 MilitiaMech is standing (remaining running MP 3).
-  [Movement select] Blue: no spot deals damage even before the reply (two-ply, 65 spots) - closing fallback found nothing; nearest reachable spot to the enemy
-  [Movement] Blue: 1012 SE -> 0811 SW, Run (3 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 3 MP left)
-Blue: Movement Phase PSR (running mode, a quad's leg damage): needs 7 (G piloting skill 5 + O legs destroyed earlier 2). Rolled 9.
-  Succeeded - remains standing.
-  [Movement select] Red: score 2079.731 = dealt 45.14 x1.16 + (HP 364.0 - received 0.00 x1.31 - PSR 0.00) / enemy future 1.25 x my future 6.96 [enemy held at 0811; 196 spots with LOS]
-  [Movement] Red: 0712 NE -> 0812 S, Walk (3 MP, 1 hexes, 4 heat; budget walk 4 / run 5 / jump 5)
-  [Ranged] Blue: no weapon can bear on Red (forward arc) - can't fire.
-  [Ranged] Red -> Blue: range 1, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['CLERPPC'] (weapon heat 15 of budget 42 = max 30 + sink 22 - current 6 - movement 4 - other 0; expected dmg 13.75)
-    CLERPPC: needs 4 (G gunnery skill 4 + A you walked 1 + O targeting computer -1), rolled 5 -> HIT
-  [Resolve] Red -> Blue: CLERPPC
-    CLERPPC hit for 15:
-      Hit location roll 2 (left table): Left Torso.
-      Roll of 2 - Through-Armor Critical (floating) triggered.
-      Floating TAC re-roll: 7 -> Left Torso
-15 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 10 damage applied to structure [STANDARD] (10 -> 0/10 remaining).
-  Left Torso destroyed with no live explosive components - no critical roll.
-  Left Torso DESTROYED!
-    Heat sink destroyed (Heat Sink) from Left Torso destruction - heat dissipation reduced (now 12).
-  All critical slots in Left Torso marked DESTROYED.
-  Front Left Leg also destroyed (side torso rule).
-  All critical slots in Front Left Leg marked DESTROYED.
-  5 damage remains, transfers to Center Torso.
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (18 -> 13 remaining).
-      Additional critical hit due to TAC.
-  Left Torso destroyed with no live explosive components - no critical roll.
-  [Physical] Red -> Blue: mule kick (Rear Left Leg) needs 5 (G piloting skill 5 + A you walked 1 + O mule kick (Rear Left Leg): its own modifier -1), rolled 6 -> HIT (11 dmg, left side)
-    mule kick (Rear Left Leg) hits Blue's Front Left Leg for 11.
-11 damage (PHYSICAL) incoming to Front Left Leg (armor).
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 3 (G piloting skill 5 + A you walked 1 + O target is prone -2 + O kick (Front Left Leg): its own modifier -1), rolled 7 -> HIT (11 dmg, rear side)
+    kick (Front Left Leg) hits Blue's Front Left Leg for 11.
+11 damage (PHYSICAL) incoming to Front Left Leg (rear_armor).
   Front Left Leg already destroyed - damage transfers to Left Torso.
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (13 -> 2 remaining).
-PSR trigger: kicked -> +0.
-Blue: Attack Phase PSR: needs 7 (G piloting skill 5 + O kicked 0 + O legs destroyed earlier 2). Rolled 6.
-  Failed - falls.
-FALL (failed Attack Phase PSR): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 3: front table, 5-pt clusters).
-  Fall cluster (4 dmg): rolled 7 -> Center Torso
-4 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 2 armor pts destroyed at armor (2 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/12 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 8)
-    9: Engine (slot 9)
-    10: Engine (slot 10)
-    11: Heat Sink (slot 11)
-    12: Heat Sink (slot 12)
-    Slot roll: 11 on 1D12 (one die over the 12 slots that can take the hit; p.94).
-    1/1 Criticals: Heat Sink slot hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'DESTROYED', 'Heat Sink']
+  [STANDARD/PHYSICAL] 5 armor pts destroyed at rear_armor (5 -> 0 remaining). 6 damage applied to structure [STANDARD] (10 -> 4/10 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+    1/2 Criticals: Heat Sink slot hit.
+      Current crit slots in Left Torso: ['DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Heat sink destroyed (Heat Sink) - heat dissipation reduced (now 11).
-  Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
-  [Heat] Red: 6 + movement 4 + weapons 15 + engine 0 - sinks 22 -> 3
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 11 -> 0
-  -- end of turn 28: Red @ 0812 S: HP 265, pilot hits 0, engine 0, gyro 0, heat 3
-  -- end of turn 28: Blue @ 0811 SW: HP 73, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
+    2/2 Criticals: Left Torso critical slots exhausted during this round - discarded (no transfer).
+  [Heat] Red: 12 + movement 4 + weapons 15 + engine 0 - sinks 22 -> 9
+  [Heat] Red: heat 9 -> next turn -1 Walking MP, +1 to ranged attacks.
+  [Heat] Blue: 15 + movement 0 + weapons 0 + engine 0 - sinks 11 -> 4
+  -- end of turn 22: Red @ 1005 N: HP 282.5, pilot hits 0, engine 0, gyro 0, heat 9
+  -- end of turn 22: Blue @ 0905 NW: HP 88, pilot hits 0, engine 0, gyro 0, heat 4 [PRONE]
 
-=== TURN 29 ===
-  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
-  [Movement select] Red: score 2660.832 = dealt 45.12 x1.00 + (HP 364.0 - received 0.00 x1.31 - PSR 0.00) / enemy future 1.21 x my future 8.67 [two-ply, 235 of 964 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0811 SW Run]
-  [Movement] Red: 0812 S -> 0812 S, Stand Still (0 MP, 0 hexes, 2 heat; budget walk 5 / run 7 / jump 5)
-Stand attempt 1: needs 6 (G piloting skill 5 + O legs destroyed earlier 2 + O standing up -1). Rolled 7.
-  Success - Araña ARA-S-1 MilitiaMech is standing (remaining running MP 3).
-  [Movement select] Blue: CHARGE (TN 7, P 0.58, 8 dmg) on Red: score 12.536 = dealt 4.67 x1.31 + (HP 97.0 - received 50.93 x1.00 - PSR 0.00) / enemy future 8.67 x my future 1.21 [incl. self-damage] beats nothing
-  [Movement] Blue declares a CHARGE against Red (stops adjacent; 1 hexes counting the target's hex).
-  [Movement] Blue: 0811 SW -> 0811 S, Run (1 MP, 1 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 3 MP left)
-  [Movement] Blue's end-of-movement PSRs wait for the Physical Attack Phase (its movement ends with the charge, pp.78, 80).
-  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['CLERPPC'] (weapon heat 15 of budget 47 = max 30 + sink 22 - current 3 - movement 2 - other 0; expected dmg 14.58)
-    CLERPPC: needs 3 (G gunnery skill 4 + O targeting computer -1), rolled 8 -> HIT
-  [Ranged] Blue: charging Red - no ranged attacks this turn (pp.78-79).
+=== TURN 23 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 11).
+  [Movement select] Red: score 3878.790 = dealt 32.43 x2.50 + (HP 381.5 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.00 x my future 9.95 [two-ply, 190 of 728 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0905 NW Run]
+  [Movement] Red: 1005 N -> 1005 N, Stand Still (0 MP, 0 hexes, 2 heat; budget walk 4 / run 5 / jump 5)
+Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 11.
+  Success - Araña ARA-S-1 MilitiaMech is standing (remaining running MP 0).
+  [Movement select] Blue: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Blue: 0905 NW -> 0905 N, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
+  [Ranged] Red -> Blue: range 1, base TN 5 (G gunnery skill 4 + O your heat 1); firing ['CLERPPC'] (weapon heat 15 of budget 41 = max 30 + sink 22 - current 9 - movement 2 - other 0; expected dmg 13.75)
+    CLERPPC: needs 4 (G gunnery skill 4 + O your heat 1 + O targeting computer -1), rolled 6 -> HIT
+  [Ranged] Blue: no weapon can bear on Red (right side arc) - can't fire.
   [Resolve] Red -> Blue: CLERPPC
     CLERPPC hit for 15:
-      Hit location roll 7 (front table): Center Torso.
-15 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 10 damage applied to structure [STANDARD] (10 -> 0/12 remaining).
+      Hit location roll 5 (right table): Front Right Leg.
+15 damage (ENERGY) incoming to Front Right Leg (armor).
+  Front Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/ENERGY] 15 armor pts destroyed at armor (18 -> 3 remaining).
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 4 (G piloting skill 5 + O kick (Front Left Leg): its own modifier -1), rolled 7 -> HIT (11 dmg, right side)
+    kick (Front Left Leg) hits Blue's Rear Right Leg for 11.
+11 damage (PHYSICAL) incoming to Rear Right Leg (armor).
+  Rear Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/PHYSICAL] 3 armor pts destroyed at armor (3 -> 0 remaining). 8 damage applied to structure [STANDARD] (12 -> 4/12 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+PSR trigger: kicked -> +0.
+Blue: Attack Phase PSR: needs 9 (G piloting skill 5 + O kicked 0 + O legs destroyed earlier 4). Rolled 6.
+  Failed - falls.
+FALL (failed Attack Phase PSR): Araña ARA-S-1 MilitiaMech takes 4 falling damage (1D6 1: rear table, 5-pt clusters).
+  Fall cluster (4 dmg): rolled 12 -> Head
+4 damage (IMPACT) incoming to Head (rear_armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (9 -> 5 remaining).
+  Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (2/6).
+Physical Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 12.
+  Pilot stays conscious.
+  [Heat] Red: 9 + movement 2 + weapons 15 + engine 0 - sinks 22 -> 4
+  [Heat] Blue: 4 + movement 2 + weapons 0 + engine 0 - sinks 11 -> 0
+  -- end of turn 23: Red @ 1005 N: HP 282.5, pilot hits 0, engine 0, gyro 0, heat 4
+  -- end of turn 23: Blue @ 0905 N: HP 58, pilot hits 2, engine 0, gyro 0, heat 0 [PRONE]
+
+=== TURN 24 ===
+  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
+  [Movement select] Red: score 4389.563 = dealt 35.26 x1.15 + (HP 381.5 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.00 x my future 11.40 [two-ply, 236 of 972 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0905 N Run]
+  [Movement] Red: 1005 N -> 1005 N, Stand Still (0 MP, 0 hexes, 2 heat; budget walk 5 / run 7 / jump 5)
+Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 8.
+  Success - Araña ARA-S-1 MilitiaMech is standing (remaining running MP 0).
+  [Movement select] Blue: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Blue: 0905 N -> 0905 NE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
+  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['CLERPPC'] (weapon heat 15 of budget 46 = max 30 + sink 22 - current 4 - movement 2 - other 0; expected dmg 14.58)
+    CLERPPC: needs 3 (G gunnery skill 4 + O targeting computer -1), rolled 11 -> HIT
+  [Ranged] Blue: no weapon can bear on Red (forward arc) - can't fire.
+  [Resolve] Red -> Blue: CLERPPC
+    CLERPPC hit for 15:
+      Hit location roll 3 (right table): Rear Right Leg.
+15 damage (ENERGY) incoming to Rear Right Leg (armor).
+  Rear Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (4 -> 0/12 remaining).
   Center Torso destroyed with no live explosive components - no critical roll.
   Center Torso DESTROYED!
     Engine hit (1/3) from Center Torso destruction.
@@ -691,10 +587,11 @@ Stand attempt 1: needs 6 (G piloting skill 5 + O legs destroyed earlier 2 + O st
     Engine hit (5/3) from Center Torso destruction.
     Engine hit (6/3) from Center Torso destruction.
     Heat sink destroyed (Heat Sink) from Center Torso destruction - heat dissipation reduced (now 10).
+    Heat sink destroyed (Heat Sink) from Center Torso destruction - heat dissipation reduced (now 9).
   All critical slots in Center Torso marked DESTROYED.
-  5 damage remains, transfers to nowhere (attack finished).
-  [Heat] Red: 3 + movement 2 + weapons 15 + engine 0 - sinks 22 -> 0
-  -- end of turn 29: Red @ 0812 S: HP 265, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 29: Blue @ 0811 S: HP 63, pilot hits 0, engine 6, gyro 4, heat 0 [DESTROYED (Center Torso Destroyed)]
+  11 damage remains, transfers to nowhere (attack finished).
+  [Heat] Red: 4 + movement 2 + weapons 15 + engine 0 - sinks 22 -> 0
+  -- end of turn 24: Red @ 1005 N: HP 282.5, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 24: Blue @ 0905 NE: HP 54, pilot hits 2, engine 6, gyro 4, heat 0 [DESTROYED (Center Torso Destroyed)]
 
->>> Battle over on turn 29: Blue destroyed. <<<
+>>> Battle over on turn 24: Blue destroyed. <<<
