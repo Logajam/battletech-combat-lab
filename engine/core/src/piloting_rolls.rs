@@ -167,9 +167,16 @@ fn phase_start_items(m: &Mech) -> crate::tn_parts::Parts {
     DamageState::of(&m.pre_attack_phase_snapshot).map_or_else(Vec::new, |d| damage_items(m, &d))
 }
 
+/// Hardened armor on ANY location makes every piloting roll +1 (the owner, 2026-12-18, rules audit F-2: "+1 piloting applies if its anywhere";
+/// the -1 Running MP is the leg-only one, `mech_state::running_mp_at`). The check used to look at the leg locations only: the one cause behind
+/// a 'Mech with hardened torso armor and plain legs rolling at the plain target number.
+pub fn has_hardened_armor_anywhere(m: &Mech) -> bool {
+    m.armor_type.values().any(|t| *t == ArmorType::Hardened)
+}
+
 pub fn special_case_modifier(m: &Mech) -> i64 {
     let mut total = 0;
-    if m.leg_locations.iter().any(|l| m.armor_type.get(l) == Some(&ArmorType::Hardened)) {
+    if has_hardened_armor_anywhere(m) {
         total += 1;
     }
     if (m.mech_type == "quad" || m.mech_type == "quadvee") && destroyed_leg_count(m) == 0 {
@@ -223,7 +230,7 @@ pub fn mech_items(m: &Mech) -> crate::tn_parts::Parts {
 fn special_items(m: &Mech) -> crate::tn_parts::Parts {
     use crate::tn_parts::put;
     let mut p: crate::tn_parts::Parts = Vec::new();
-    put(&mut p, "hardened armor on the legs", if m.leg_locations.iter().any(|l| m.armor_type.get(l) == Some(&ArmorType::Hardened)) { 1 } else { 0 });
+    put(&mut p, "hardened armor", if has_hardened_armor_anywhere(m) { 1 } else { 0 });
     put(&mut p, "quad with every leg", if (m.mech_type == "quad" || m.mech_type == "quadvee") && destroyed_leg_count(m) == 0 { QUAD_PSR_MODIFIER } else { 0 });
     put(&mut p, "tripod with every leg", if m.mech_type == "tripod" && destroyed_leg_count(m) == 0 { TRIPOD_PSR_MODIFIER } else { 0 });
     put(&mut p, "tripod pilot", tripod_pilot_modifier(m));
