@@ -211,7 +211,7 @@ pub fn zone_walk_on(b: &Battle, u: UnitId, boxes: &[bool; 9]) -> StartHexes {
     let mut usable = |depth: i64| -> (Vec<String>, Vec<String>) {
         let (mut ok, mut stuck) = (Vec::new(), Vec::new());
         for label in zone_entry_band(b, boxes, depth) {
-            if terrain_rules::step_cost(None, &b.board.hexes[&label], terrain_rules::max_level_change(false, false), false).is_none() {
+            if terrain_rules::walk_on_cost(&b.board.hexes[&label], terrain_rules::max_level_change(false, false), false).is_none() {
                 continue;
             }
             let g = *good_cache.entry(label.clone()).or_insert_with(|| reaches(b, u, &label, &goal, &mut moves_cache));
