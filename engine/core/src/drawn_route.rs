@@ -96,7 +96,7 @@ impl UnitWalk {
     pub fn at_entry(b: &Battle, u: UnitId, start: State) -> Option<UnitWalk> {
         let m = &b.units[u];
         let info = b.board.hexes.get(&hex_geometry::hex_label(start.0, start.1).ok()?)?;
-        let off = crate::terrain_rules::step_cost(None, info, crate::terrain_rules::max_level_change(false, false), false)?;
+        let off = crate::terrain_rules::walk_on_cost(info, crate::terrain_rules::max_level_change(false, false), false)?;
         let run = compute_running_mp(m);
         if off > run {
             return None;
