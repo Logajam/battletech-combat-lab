@@ -68,15 +68,16 @@ jobs:
         with:
           node-version: "22"
 
+      # The level comes from run_checks.py itself (--print-level): `full` when the engine, tools or checks changed (the whole suite), `pages` when only
+      # website files changed (the targeted level: the website checks and the Lab server, no reference battles or cargo tests; the owner, 2026-12-18),
+      # `art` or `docs` otherwise. Every publish runs the full suite itself (tools/publish_web_lab.py --push).
       - name: Pick the level
         id: level
         run: |
           git fetch --no-tags origin main
-          if git diff --name-only origin/main...HEAD | grep -qvE '\.md$|^trial_records/|^licenses/|^LICENSE|^THIRD_PARTY_LICENSES\.txt$'; then
-            echo "args=--full" >> "$GITHUB_OUTPUT"
-          else
-            echo "args=" >> "$GITHUB_OUTPUT"
-          fi
+          level=$(python tests/run_checks.py --print-level)
+          echo "level=$level" >> "$GITHUB_OUTPUT"
+          if [ "$level" = "full" ]; then echo "args=--full" >> "$GITHUB_OUTPUT"; else echo "args=" >> "$GITHUB_OUTPUT"; fi
 
       - name: Checks (the Rust half)
         run: python tests/run_checks.py ${{ steps.level.outputs.args }} --only rust
@@ -89,57 +90,57 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The level comes from run_checks.py itself (--print-level): `full` when the engine, tools or checks changed (the whole suite), `pages` when only
+      # website files changed (the targeted level: the website checks and the Lab server, no reference battles or cargo tests; the owner, 2026-12-18),
+      # `art` or `docs` otherwise. Every publish runs the full suite itself (tools/publish_web_lab.py --push).
       - name: Pick the level
         id: level
         run: |
           git fetch --no-tags origin main
-          if git diff --name-only origin/main...HEAD | grep -qvE '\.md$|^trial_records/|^licenses/|^LICENSE|^THIRD_PARTY_LICENSES\.txt$'; then
-            echo "args=--full" >> "$GITHUB_OUTPUT"
-          else
-            echo "args=" >> "$GITHUB_OUTPUT"
-          fi
+          level=$(python tests/run_checks.py --print-level)
+          echo "level=$level" >> "$GITHUB_OUTPUT"
+          if [ "$level" = "full" ]; then echo "args=--full" >> "$GITHUB_OUTPUT"; else echo "args=" >> "$GITHUB_OUTPUT"; fi
 
-      # a documents-only change has no website check: the rest of this job is skipped (the `rust` job still runs the light ones)
+      # a documents-only or art-only change has no website check: the rest of this job is skipped (the `rust` job still runs the light ones)
       - name: Rust with the WebAssembly target
-        if: steps.level.outputs.args == '--full'
+        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         run: |
           rustup toolchain install stable --profile minimal
           rustup target add wasm32-unknown-unknown
 
       - uses: Swatinem/rust-cache@v2
-        if: steps.level.outputs.args == '--full'
+        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         with:
           workspaces: engine
           shared-key: web
 
-      - uses: actions/setup-python@v5
-        if: steps.level.outputs.args == '--full'
-        with:
-          python-version: "3.12"
-
       - name: Python packages
-        if: steps.level.outputs.args == '--full'
+        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         run: python -m pip install -r requirements.txt
 
       - uses: actions/setup-node@v4
-        if: steps.level.outputs.args == '--full'
+        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         with:
           node-version: "22"
 
       - name: Playwright and headless Chromium
-        if: steps.level.outputs.args == '--full'
+        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         run: |
           npm install -g playwright
           npx playwright install --with-deps chromium
 
       - name: Checks (the website half)
-        if: steps.level.outputs.args == '--full'
+        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         run: |
           set -o pipefail
-          python tests/run_checks.py --full --only web 2>&1 | tee checks.log
+          python tests/run_checks.py ${{ steps.level.outputs.args }} --only web 2>&1 | tee checks.log
 
       - name: No website check may be skipped
-        if: steps.level.outputs.args == '--full'
+        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         run: |
           if grep -E '^NOTE: .*check_web[a-z_]*\.py skipped' checks.log; then
             echo "A website check was skipped (see above): this run does not count as passing."

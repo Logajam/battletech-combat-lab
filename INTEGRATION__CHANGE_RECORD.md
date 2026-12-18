@@ -1,3 +1,10 @@
+### 2026-12-18 (CR-CI-LEVELS) - Web-only pull requests run the targeted level; publishing runs --full; one retry for check_web_online - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-18: "I'd be happy to include 4 and 5 too." (picks 4 and 5 of the check-speed plan, CR-CI-SPEED.)
+- **4:** `run_checks.py --print-level` says `full` (engine, tools or checks changed), `pages` (only website files), `art` or `docs`; `checks.yml` runs `--full` for `full` and the targeted level otherwise (the website checks and the Lab server: no reference battles, no cargo tests). `tools/publish_web_lab.py --push` now runs `run_checks.py --full` first and refuses to publish if it fails (`--skip-checks` only when the same commit's full run just passed; it prints a warning). CLAUDE.md, PROJECT_MAP and README say so. **Coverage given up:** a web-only PR no longer re-runs the reference battles and cargo tests; a web file cannot change them, and the publish runs everything.
+- **5:** `check_web_online.py` is run again once if it fails (`run_checks.py` `RETRIED`); the first failure's last 12 lines are printed as `NOTE: RETRY` lines on every run, passing or not, so a real intermittent bug shows up as a count in the logs; a second failure fails the check.
+- **Test:** the retry was exercised with a stubbed runner (fails once then passes; fails twice; a non-retried check is not retried).
+
 ### 2026-12-18 (CR-CI-SPEED) - Checks on two machines at once, prebuilt cargo-audit, a shorter tapped battle - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-18: checks "are taking forever again. How can we consolidate them for faster turn around?", then "Do 1, 2 and 3" (split the long web script, a prebuilt cargo-audit, the website checks on a second machine). Measured first (public `checks` runs, 13 runs: 161-1,594 s, mean 1,272 s; the `Checks` step 1,278 s plus cargo-audit 193 s):
