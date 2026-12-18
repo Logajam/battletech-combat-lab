@@ -117,6 +117,8 @@ pub fn movement_heat(mech: &Mech, mode: &str, hexes_moved: i64) -> i64 {
     let ijj = mech.has_improved_jump_jets;
     let xxl = mech.has_xxl_engine;
     if mode == "Jump" {
+        // the Partial Wing's bonus MP does not count toward jump heat (Core p.204): take it off the distance, never below the minimum
+        let hexes_moved = hexes_moved - ms::partial_wing_jump_bonus(mech);
         // mechanical jump boosters make no heat (TO:AUE p.105, Mechanical Jump Boosters)
         if mech.jump_boosters_on {
             return extra;
@@ -656,7 +658,7 @@ pub fn choose_heat_sink_deactivation(b: &mut Battle, u: UnitId, next_turn: Optio
             + engine_heat_by_hits(m.engine_hits.min(2))
             + stealth_next_turn(&mut b.units[u]).iter().map(|k| equip::stealth_heat_of(k)).sum::<i64>()
             + if weapons != 0 { weapon_fire_surcharge(&b.units[u]) } else { 0 };
-        let fixed_cooling = if b.units[u].partial_wing_active { 3 } else { 0 };
+        let fixed_cooling = ms::partial_wing_heat_bonus(&b.units[u]);
         let per_sink = ms::heat_sink_rate(&b.units[u]) + if equip::radical_planned(b, u, next_turn, false) { 1 } else { 0 };
         let keep_on = 0.max(working.min((potential - b.units[u].min_heat - fixed_cooling).div_euclid(per_sink)));
         wanted_off = working - keep_on;

@@ -156,6 +156,12 @@ fn dist_labels(a: &str, b: &str) -> i64 {
     hex_distance(hex_geometry::parse_hex_label(a).unwrap(), hex_geometry::parse_hex_label(b).unwrap())
 }
 
+/// p.116: the damage a 'Mech does to the one it falls on: its tons / 10 (rounded up) times the levels it fell minus the target's HEIGHT
+/// (2 levels standing, 1 prone, p.57), at least 1. (Cause of the old error: the target's height was taken one level short.)
+pub fn fall_from_above_damage(mass: i64, levels_fallen: i64, target_height: i64) -> i64 {
+    -((-mass).div_euclid(10)) * 1.max(levels_fallen - target_height)
+}
+
 /// p.116: `falling` is displaced `levels` down into `label`, where `target` stands. Returns True.
 fn fall_from_above(b: &mut Battle, falling: UnitId, target: UnitId, origin: &str, label: &str, levels: i64) -> bool {
     let (fname, tname) = (name(b, falling), name(b, target));
@@ -200,9 +206,11 @@ fn fall_from_above(b: &mut Battle, falling: UnitId, target: UnitId, origin: &str
         }
         return true;
     }
-    let height = crate::attack_resolution::los_height(&b.units[target]).levels - 1;
-    let mass = b.units[falling].mass.unwrap_or(0);
-    let damage = -((-mass).div_euclid(10)) * 1.max(levels - height);
+    let mut damage = fall_from_above_damage(b.units[falling].mass.unwrap_or(0), levels, crate::attack_resolution::los_height(&b.units[target]).levels);
+    // a fully submerged target takes half (rounded down; the falling 'Mech's own half comes with its fall in the water) - p.116
+    if crate::water::state(b, target) == crate::water::SUBMERGED {
+        damage /= 2;
+    }
     let tf = hex_geometry::compass_to_facing(&b.units[target].facing).unwrap();
     let side = crate::attack_resolution::attack_side(b, a_xy, t_xy, tf, crate::attack_resolution::standing(), crate::attack_resolution::standing());
     let table = if b.units[target].prone { "standard" } else { "punch" };

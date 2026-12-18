@@ -14,6 +14,8 @@ use crate::weapon_profiles::is_arrow;
 use crate::weapon_rules::is_torpedo;
 
 pub const TASER_AMMO_EXPLOSION: i64 = 6;
+/// A heavy flamer bin explodes for 5 per shot left (Core p.184), not for the weapon's 4 damage a shot.
+pub const HEAVY_FLAMER_AMMO_EXPLOSION: i64 = 5;
 
 pub fn narc_pod_damage(name: &str) -> Option<i64> {
     match name {
@@ -249,6 +251,9 @@ pub fn attach_ammo(b: &mut Battle, u: UnitId) {
                 shot_damage = Some(per * rack.filter(|r| *r != 0).unwrap_or(1));
             }
             let _ = e;
+        }
+        if feeds.as_deref().is_some_and(|f| norm_name(f) == "HEAVYFLAMER" || norm_name(f) == "CLHEAVYFLAMER") {
+            shot_damage = Some(HEAVY_FLAMER_AMMO_EXPLOSION);
         }
         let m = munition.clone().unwrap_or_default();
         if matches!(m.as_str(), "homing" | "explosive" | "ecm" | "haywire" | "nemesis" | "heat_seeking" | "ftl" | "arad" | "bola") && feeds.as_deref().is_some_and(|f| narc_pod_damage(f).is_some()) {

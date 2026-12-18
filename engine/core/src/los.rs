@@ -420,7 +420,10 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
     let (mut target_woods, mut target_smoke) = (0, 0);
     // a hex as the target: the terrain in it adds nothing to an attack on it (Core p.66, "Hexes as Targets")
     if blocked_at.is_none() && !hex_target {
-        target_woods = target_woods_modifier(woods_density(b_info).as_deref());
+        // a superheavy is never hidden by Level 1 foliage, even prone (it is 2+ levels tall, Core p.240); woods, jungle and smoke, two
+        // levels tall, still count for it (p.240, "Terrain Modifiers")
+        let foliage_too_low = target_height.superheavy && woods_height(b_info) < WOODS_HEIGHT;
+        target_woods = if foliage_too_low { 0 } else { target_woods_modifier(woods_density(b_info).as_deref()) };
         target_smoke = smoke_share(b_info, target_woods);
         modifier += target_woods + target_smoke;
     }
