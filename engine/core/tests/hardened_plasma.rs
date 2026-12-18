@@ -83,3 +83,20 @@ fn a_unit_with_a_light_and_a_heavy_plasma_rifle_loads_with_the_core_rules_number
     assert_eq!(expected_target_heat(&mut b, 0, heavy), 7.0);
     assert_eq!(expected_target_heat(&mut b, 0, light), 2.0);
 }
+
+/// The unit MegaMek Suite 0.51.01.15 saved with both rifles (the owner sent it, 2026-12-18, to settle the names): the weapon names are
+/// `ISLightPlasmaRifle` / `ISHeavyPlasmaRifle`, the ammunition `...Ammo` with NO space, and the Weapons block says "Light Plasma Rifle".
+/// Cause of the earlier doubt: nothing in the pack carried either rifle, so the spelling was a guess; a name the table does not know is
+/// reported in the load log, not dropped silently, which is what this test reads.
+#[test]
+fn the_megamek_file_with_both_plasma_rifles_loads_weapons_and_ammunition() {
+    let text = fs::read_to_string(root().join("engine/core/tests/fixtures/rifle_mek.mtf")).unwrap();
+    let (b, log) = load(&text);
+    assert!(!log.contains("WARNING") && !log.to_lowercase().contains("unknown") && !log.to_lowercase().contains("unrecogni"), "the file did not load cleanly: {log}");
+    let names: Vec<String> = b.units[0].items.iter().map(|i| i.name.replace(' ', "")).collect();
+    for n in ["ISLightPlasmaRifle", "ISHeavyPlasmaRifle", "ISLightPlasmaRifleAmmo", "ISHeavyPlasmaRifleAmmo"] {
+        assert_eq!(names.iter().filter(|x| *x == n).count(), 1, "{n} is one item: {names:?}");
+    }
+    // the Weapons block's display names resolve to the same two weapons
+    assert_eq!(b.units[0].items.iter().filter(|i| i.name.replace(' ', "").ends_with("PlasmaRifle")).count(), 2, "{names:?}");
+}
