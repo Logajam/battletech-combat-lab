@@ -103,14 +103,19 @@ pub fn determine_mech_type(config_str: &str, cockpit_str: &str) -> Result<&'stat
     let cfg = py_strip(config_str).to_lowercase();
     let cockpit = py_strip(cockpit_str).to_lowercase();
     if cfg.contains("quad") {
-        Ok(if cockpit.contains("quadvee") { "quadvee" } else { "quad" })
+        // QUADVEES ARE LEFT OUT FOR NOW (the owner, 2026-12-18: "Lets leave quadvee's out for the moment"): they loaded as `quadvee` and played as
+        // plain quads with no way to change mode, so the file is refused like a LAM's. The `quadvee` branches elsewhere stay for the day they return.
+        if cockpit.contains("quadvee") || cfg.contains("quadvee") {
+            return Err(format!("Config '{}' is not yet supported by this simulator (QuadVees are left out for now: the owner, 2026-12-18).", config_str));
+        }
+        Ok("quad")
     } else if cfg.contains("tripod") {
         Ok("tripod")
     } else if cfg.contains("biped") {
         Ok("biped")
     } else {
         Err(format!(
-            "Config '{}' is not yet supported by this simulator (only Biped, Tripod, Quad, and QuadVee are implemented - LAM/etc. still on the backlog).",
+            "Config '{}' is not yet supported by this simulator (only Biped, Tripod and Quad are implemented - LAM, QuadVee, etc. still on the backlog).",
             config_str
         ))
     }

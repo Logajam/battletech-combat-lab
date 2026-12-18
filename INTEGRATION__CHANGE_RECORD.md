@@ -1,3 +1,10 @@
+### 2026-12-18 (CR-QUADVEE-OUT) - QuadVees refused at load, like LAMs - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-18: "Lets leave quadvee's out for the moment."
+- **Cause of the oddity:** `determine_mech_type` accepted a QuadVee (a quad whose cockpit says so) as `quadvee`, but the game has no mode change, so all 13 files played as plain quads. Now the file is refused with a reason (`mtf_parser.rs`), the same path a LAM takes; the web catalog and the Lab's lists keep only units that load, so none shows in a picker. The `quadvee` branches in the rules code stay for the day they come back.
+- **Test:** `engine/core/tests/quadvee_out.rs` (two QuadVee files refused; a plain quad loads). No reference battle used one.
+- **Known edge:** a game saved with a QuadVee will not load its unit any more.
+
 ### 2026-12-18 (CR-HARDENED-PLASMA) - Hardened armor piloting +1 anywhere; Light and Heavy Plasma Rifle rows - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-18 (rules audit F-2, F-3): "+1 piloting applies if its anywhere.  -1 Running only applies if its on the leg." and "stats for light and heavy plasma rifles are in core rules.  Add them, and make sure we're using the naming convention megamek would use for mtf's with them in them."
