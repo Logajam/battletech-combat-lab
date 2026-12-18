@@ -1,3 +1,9 @@
+### 2026-12-18 (CR-WALKON-ROOF-UNDONE) - Walk-on onto a roof allowed again - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-18, asked whether a walk-on from the board edge may land on a roof like a start placement: "Allow walk-on roofs". The block CR-WALKON-ROOF added (`terrain_rules::walk_on_cost` refusing every building hex) is taken out; `walk_on_cost` stays as the one named seam over `step_cost(None, ..)`, so a walk-on lands on a roof or refuses on the level change, and a building's interior is never entered (a passive building hex IS its roof level).
+- **Cause of the whole report:** not the movement. The roof rows were legal; the 3D tabletop drew buildings up from the roof (CR-ROOF-DRAWN), so units on them looked inside.
+- **Test:** `building_entry.rs` now asserts a walking Crusader and Hussar may end a walk-on on a roof (it was the opposite). Results of the 62 reference battles must be unchanged by this undo.
+
 ### 2026-12-18 (CR-ROOF-DRAWN) - Units on a roof were drawn INSIDE the building (3D tabletop) - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-18, of the walk-on game (CR-WALKON-ROOF): "Thats the odd part. Visually the mechs were inside the buildings, not on top of them. Starting on the roofs should ve allowed, as is walking along roofs." (So placed units may start on a roof and walk roof to roof: nothing was added against that.)

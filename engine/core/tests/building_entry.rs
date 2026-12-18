@@ -1,8 +1,8 @@
 //! Passive buildings (the owner, 2026-10-21: "Can't be entered. Blocks LOS. Can be jumped onto").
 //! A live game on the 2x2 board ModCan11 / City (Skyscraper) over Scrapyard (Lava) / ModCan03 (2026-12-18) had a Crusader and a Hussar
-//! walk on along the Scrapyard's row of 5-level buildings and shoot from the roof. Cause: a roof let a walk-on in because the one
-//! `terrain_rules::step_cost(None, ..)` call served both a unit PLACED at the start (a roof is allowed, RULES_REVIEW F31) and a unit
-//! WALKING onto the board (it is not: the Python had a line for it that the 2026-10-21 deployment change turned off for both).
+//! walk on along the Scrapyard's row of 5-level buildings and shoot from the roof. The owner then ruled (2026-12-18, "Allow walk-on
+//! roofs") that landing and walking on a roof is right; the units only LOOKED inside the buildings (a drawing fault, CR-ROOF-DRAWN).
+//! The block on walk-ons that CR-WALKON-ROOF added was taken out again (CR-WALKON-ROOF-UNDONE).
 use std::fs;
 use std::path::PathBuf;
 
@@ -57,19 +57,18 @@ fn the_reported_board_has_its_buildings() {
 }
 
 #[test]
-fn a_walking_mech_cannot_walk_on_over_a_building() {
-    // the Crusader and the Hussar of the report; a Crusader runs 6
+fn a_walking_mech_may_walk_on_to_a_roof() {
+    // the owner, 2026-12-18: "Allow walk-on roofs". The Crusader and the Hussar of the report.
     for unit in ["meks/Rec Guides ilClan/Vol 17/Crusader CRD-7D.mtf", "meks/3050U/Hussar HSR-900-D.mtf"] {
         let b = battle_with(unit);
         let edge = west_edge(&b);
-        assert!(edge.iter().any(|l| b.board.hexes[l].building), "the west edge has building hexes");
         let mut notes = PathNotes::default();
         let states = movement_options(&b, 0, None, Some(&edge), false, &mut notes);
         assert!(!states.is_empty(), "{unit}: the mech can walk on");
-        for k in &states {
-            let label = hex_label(k.0, k.1).unwrap();
-            assert!(!b.board.hexes[&label].building || k.4 == "Jump", "{unit}: walked on to {label} (a building roof), mode {}", k.4);
-        }
+        assert!(
+            states.iter().any(|k| k.4 != "Jump" && b.board.hexes[&hex_label(k.0, k.1).unwrap()].building),
+            "{unit}: a walk-on may end on a roof"
+        );
     }
 }
 
