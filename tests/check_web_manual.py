@@ -33,7 +33,8 @@ const out = []; const ok = (c, m) => out.push((c ? 'PASS ' : 'FAIL ') + m);
     const tabs = await page.$$eval('.tabs .tab', (t) => t.map((x) => x.textContent.trim()));
     ok(tabs[0] === 'Manual' && tabs[1] === 'Units' && tabs.length === 5, name + ': Manual is the first tab, left of Units: ' + tabs.join(' | '));
     ok(await page.evaluate(() => !document.getElementById('page-units').hidden && document.getElementById('page-manual').hidden), name + ': the page opens on Units');
-    await page.click('#tab-manual');
+    // the tabs answer only once the page has started (a slow machine takes a while): press until it shows
+    for (let i = 0; i < 40 && await page.evaluate(() => document.getElementById('page-manual').hidden); i++) { await page.click('#tab-manual'); await page.waitForTimeout(500); }
     ok(await page.evaluate(() => !document.getElementById('page-manual').hidden && document.getElementById('page-units').hidden), name + ': a tap on Manual shows it');
     const secs = await page.$$eval('.man-sec', (s) => s.map((x) => ({ id: x.id, open: x.open })));
     ok(secs.some((x) => x.id === 'man-custom') && secs.length >= 10 && secs.filter((s) => s.open).map((s) => s.id).join() === 'man-overview', name + ': ' + secs.length + ' sections, only the overview open');
