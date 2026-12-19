@@ -19,6 +19,14 @@ use crate::{arcs, hex_geometry};
 
 pub const CLUSTER_MODIFIER: i64 = -4;
 pub const STREAK_RESULT: i64 = 7;
+
+/// The fixed Cluster Hits result when `n` anti-missile systems engage and no roll is made (a swarm's second table, TO:AUE p.183: 12 less 4
+/// per system). Below 2 every missile is destroyed (Core p.206: the rule is the same for any form of AMS), so it is `None`, never a result
+/// clamped up to 2 (the clamp let a third system leave a few missiles alive).
+pub fn fixed_result(n: i64) -> Option<i64> {
+    let r = 12 + CLUSTER_MODIFIER * n;
+    if r < 2 { None } else { Some(r) }
+}
 pub const STREAK_CUT: i64 = 5;
 pub const SINGLE_MISSILE_KILL: i64 = 4;
 pub const ENGAGEMENTS_PER_TURN: i64 = 2;

@@ -1,3 +1,11 @@
+### 2026-12-19 (CR-AMS-WIPEOUT) - Every anti-missile path destroys the attack when the result is below 2; RAMS answered - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-19: "Any form of AMS should be wiping out the attack if the cluster roll goes below 2. Is RAMS active?"
+- **Cause:** two paths that work out a FIXED result (a Swarm LRM salvo against an anti-missile system, `attack_resolution.rs` and the Swarm branch of `tac_munitions.rs`) took `max(2, 12 - 4 x systems)`, clamping a result below 2 UP to 2, so with three systems (AMS + APDS + chaff) a few missiles still connected. The paths that roll (standard attack, Apollo saturation at a hex, the bots' expected-damage estimate) already tested `roll + modifier < 2` and destroy everything; laser AMS and AMS share those paths (Core p.206: "standard anti-missile system rules apply"). Streak is a fixed result of 7 by the rule (and 12 less 5 a system when an APDS joins, p.206 / APDS entry), not a roll, so it is unchanged.
+- **Fix:** `ams::fixed_result(n)` is now the one place: `None` (every missile destroyed) below 2. Both Swarm paths use it and log "below 2".
+- **Test:** `engine/core/tests/ams_wipeout.rs` (in `run_checks.py`'s cargo list).
+- **RAMS:** the name is a BattleForce special (Interstellar Operations: "RAMS if the element carries one or more RISC Advanced Point Defense Systems"). BattleROM has no BattleForce play, so RAMS itself does not exist; the thing it stands for, the RISC Advanced Point Defense System (APDS, `isapds`, 2 slots + ammo), IS in the equipment table, is built (`ams.rs`, one APDS plus one AMS may engage the same flight), and unit files that carry it use it in play.
+
 ### 2026-12-19 (CR-CORE-EXPLOSIONS) - Component explosions checked against Core p.96: already 2 per slot; pinned by a test - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-19 (asked to check): which explosion rule the Magshot, Silver Bullet and Improved Heavy Gauss use, and "Boosted C3 had a 'The master had to be boosted' requirement? that was dropped. And command console's tac ops effects are either superceeded or may become optional rules someday."
