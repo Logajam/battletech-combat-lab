@@ -13,7 +13,12 @@ const T3 = { relief: [["Low", 170], ["Table", 280], ["Tall", 400]], glass: [["So
 const t3get = () => ({ relief: +pref("t_relief", 280), glass: +pref("t_glass", 40), bevel: pref("t_bevel", "1") === "1", trees: pref("t_trees", "cone"), skin: pref("t_skin", "holo") });
 const t3name = (k) => { const v = t3get()[k]; return (T3[k].find((x) => x[1] === v) || [v])[0]; };
 const t3next = (k) => { const v = t3get()[k], i = T3[k].findIndex((x) => x[1] === v); return T3[k][(i + 1) % T3[k].length][1]; };
-const at = (l, up) => MV.at(l, up), P = (l, dx, dy, up) => MV.pt(l, dx, dy, up), HP = (l, k, up) => MV.hexPts(l, k, up), sc = (l) => MV.scale(l);   // where a hex is, and its six corners (the map view, mapview.js)
+// LINES ON THE GROUND STAY LINES (2026-12-19, the owner: "Range and firing arc lines blow up if you bring the camera too close"): a width worked out from the
+// hex's own scale (`sc`) grows without limit as the camera comes in (a ring's line was 25 pixels wide, its dark underlay 50). `lsc` is the scale for a
+// line's width and dashes: the hex's scale, but never more than LINE_SCALE_MAX, so a line is as thick as it is at the usual distance and no thicker.
+// Sizes of marks that should grow with the hex (placards, text) keep `sc`.
+const LINE_SCALE_MAX = 1.6;
+const at = (l, up) => MV.at(l, up), P = (l, dx, dy, up) => MV.pt(l, dx, dy, up), HP = (l, k, up) => MV.hexPts(l, k, up), sc = (l) => MV.scale(l), lsc = (l) => Math.min(MV.scale(l), LINE_SCALE_MAX);   // where a hex is, and its six corners (the map view, mapview.js)
 const hexName = (c, r) => String(c).padStart(2, "0") + String(r).padStart(2, "0");
 function neighbours(l) { // in the order of polygon edges 0..5 (SE, S, SW, NW, N, NE)
   const [c, r] = parse(l), low = c % 2 === 0;
@@ -99,7 +104,9 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
   svg.addEventListener("wheel", (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
   // a tap: a unit (its base, its placard) or a hex; the marks that answer a tap themselves (lit hexes, arrows, deployment hexes, pills) are left alone
   svg.addEventListener("click", (e) => {
-    if (e.target.closest("[data-reach],[data-arrow],[data-arrow-now],[data-deploy],[data-tn-pill],[data-atk],[data-mine],[data-stop],[data-aimhex]")) return;
+    // a lit hex (play_questions.js drawReach makes them without a listener each): one listener here takes the tap
+    const lit = e.target.closest("[data-reach]"); if (lit) { pickDest(lit.dataset.reach); return; }
+    if (e.target.closest("[data-arrow],[data-arrow-now],[data-deploy],[data-tn-pill],[data-atk],[data-mine],[data-stop],[data-aimhex]")) return;
     const un = e.target.closest("[data-unit]"); if (un) { unitTap(+un.dataset.unit); return; }
     const hx = e.target.closest("[data-hex]"), hex = hx ? hx.dataset.hex : MV.is3d() ? MV.hexAt(e.clientX, e.clientY) : null;
     if (hex) hexTap(hex);

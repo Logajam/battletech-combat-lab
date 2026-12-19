@@ -92,7 +92,7 @@
   function quality(V) {
     if (!V || !V.qInfo) return "";
     const q = V.qInfo();
-    return `level ${q.level + 1} of ${q.of} (pixel ratio ${r1(q.ratio)}, antialias ${q.aa ? "on" : "off"})`;
+    return `level ${q.level + 1} of ${q.of}${q.level === 0 ? " (best picture)" : q.level === q.of - 1 ? " (lowest picture)" : ""}: 1 is the best, ${q.of} the lowest (pixel ratio ${r1(q.ratio)}, antialias ${q.aa ? "on" : "off"})`;
   }
 
   // ---- the frame loop, the heartbeat and the per-second sample

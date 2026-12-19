@@ -152,7 +152,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   }
   function draw(layerDyn, layerTop) {
     const i = pastIndex(); if (i == null) return;
-    const stp = st.steps[i], uh = MV.unitHeight(), ringOf = (hex, col) => hex && el("polygon", { points: HP(hex, 0.96, uh), fill: "none", stroke: col, "stroke-width": 3 * sc(hex), "pointer-events": "none" }, layerDyn);
+    const stp = st.steps[i], uh = MV.unitHeight(), ringOf = (hex, col) => hex && el("polygon", { points: HP(hex, 0.96, uh), fill: "none", stroke: col, "stroke-width": 3 * lsc(hex), "pointer-events": "none" }, layerDyn);
     const unitHex = (label) => { const u = S.units.find((x) => x.name === label); return u && u.hex; };
     if (stp.k === "move" && stp.unit) {
       const m = moveInfo(i), col = "#00e5ff";
