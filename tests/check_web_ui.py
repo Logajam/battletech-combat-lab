@@ -397,6 +397,21 @@ const { chromium } = require('playwright');
     check("a short tap on Run says why nothing started, in words a phone can read", /hold/i.test(sn.text) && sn.w > 150 && sn.left >= 0 && sn.right <= sn.vw && sn.top >= 0 && sn.bottom <= sn.vh, JSON.stringify(sn));
     await mp.click("#run-error"); sn = await seen();
     check("a tap on the message clears it", sn.text === "", JSON.stringify(sn));
+    // THE WARNING NEVER COVERS THE BOX IT IS ABOUT (the owner, 2026-12-19: joining an online game, the warning that asks for a name hid the "Your name" box):
+    // the toast and the online box both float at the bottom edge of the bar, and the toast (z-index above) sat on the box. It now rises above an open box.
+    for (const [w, h] of [[390, 780], [1280, 800]]) {
+      await mp.setViewportSize({ width: w, height: h }); await mp.waitForTimeout(200);
+      const cover = await mp.evaluate(async () => {
+        document.getElementById("online-box").classList.add("open"); document.getElementById("run-error").textContent = "Type your name in the Online box first: it becomes your team's name.";
+        await new Promise((r) => setTimeout(r, 300));
+        const e = document.getElementById("run-error").getBoundingClientRect(), n = document.getElementById("user-name").getBoundingClientRect();
+        const out = { toastBottom: e.bottom, nameTop: n.top, nameBottom: n.bottom, toastTop: e.top, covers: e.bottom > n.top + 1 && e.top < n.bottom - 1 };
+        document.getElementById("online-box").classList.remove("open"); document.getElementById("run-error").textContent = "";
+        return out;
+      });
+      check(`the name warning does not cover the "Your name" box (${w} px wide)`, !cover.covers && cover.nameBottom > cover.nameTop, JSON.stringify(cover));
+    }
+    await mp.setViewportSize({ width: 390, height: 780 }); await mp.waitForTimeout(200);
     // LAST START BOX STAYS ON (the owner, 2026-12-17: a team with none ticked was refused at the start, and "Last box stays on"): a tap on a team's only lit box does nothing,
     // on the team box's grid and on the Map page's; every other way to a team with none (an old saved page, the Core Rulebook mode, where Place does not count) puts its side back.
     const zs = () => mp.evaluate(() => ({ boxes: lab.teams[0].zone.boxes.slice(), place: !!lab.teams[0].zone.place, lit: [...document.querySelectorAll('#teams [data-zteam="0"] [data-box].on')].map((b) => +b.dataset.box) }));

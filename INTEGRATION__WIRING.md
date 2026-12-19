@@ -243,7 +243,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:34, play_report.js:245, play_report.js:248, play_report.js:259
 - `bm_q3d`: tabletop.js:71, tabletop.js:78
 - `bm_replay`: lab_results.js:384, lab_start.js:252, play_report.js:27, tt_layer.js:398
-- `bm_save`: lab_online.js:60, lab_online.js:693, lab_results.js:7, lab_results.js:21, tt_layer.js:444
+- `bm_save`: lab_online.js:60, lab_online.js:700, lab_results.js:7, lab_results.js:21, tt_layer.js:444
 - `bm_try`: tt_layer.js:373, tt_layer.js:440, tt_layer.js:445
 - `cvd`: play.js:23, play_controls.js:219
 - `dbg`: play.js:23, play_controls.js:224
