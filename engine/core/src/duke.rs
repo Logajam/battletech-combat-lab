@@ -39,14 +39,18 @@
 //! this turn + the weapons taken) less its dissipation over the heat limit (5); a weapon that needs ammunition fires only if its
 //! chance to hit is at least 3 / (shots left + 3).
 //!
+//! SHUTTING DOWN (`EndPhaseEngine`), through the voluntary shutdown a person has (Core p.105, `heat.rs` `overheat_checks`; the owner,
+//! 2026-12-19: "We have a shutdown button for humans, may as well let the bot use it."): after the heat is counted, a running Duke at
+//! heat 25 or more, or 23 or more with ammunition left, shuts down; a shut-down Duke tries to restart only when the roll is automatic
+//! (heat under 14) or needs 7 or less (a 50% chance or better), and otherwise stays shut down. A Duke shut down by heat follows the same
+//! restart rule (MakaMek's applies to every shut-down unit).
+//!
 //! WHERE IT DIFFERS FROM MAKAMEK, on purpose or because the engine differs (say so here when changing it):
 //! - Deployment is the engine's own (MakaMek's bot deploys on a random edge hex, facing the nearest enemy).
 //! - The side an attack hits is the book's attack direction (Core p.73), where MakaMek reads its firing arcs; a hexside on the edge
 //!   of an arc may count a different bonus.
 //! - The enemy's return fire may use its own torso twist (MakaMek counts its facing only); partial cover's leg hits are discounted
 //!   (Core p.66), as for every non-Princess bot.
-//! - MakaMek's End Phase (shut down above heat 26, or 23 with ammunition; restart at 50% or better) is not translated: this engine has
-//!   no voluntary shutdown for a bot.
 //! - (Not a difference: no physical attacks, as in MakaMek, whose physical tactics are planned but not built, and so no club picked up
 //!   either, `clubs::maybe_pick_up`. The owner, 2026-12-19: "Lets keep it code compliant with the original as much as possible. So no
 //!   physical attacks.")
@@ -126,6 +130,32 @@ pub fn settings(b: &Battle) -> Settings {
         rear_arc_first: switch("DUKE_REAR_ARC_FIRST", d.rear_arc_first),
         flank_bonus: switch("DUKE_FLANK_BONUS", d.flank_bonus),
     }
+}
+
+/// `EndPhaseEngine.ShouldShutdown`: heat 26+ always, 23+ with ammunition, 25+ in any case (so 23+ with ammunition, 25+ without)
+const SHUTDOWN_WITH_AMMO: i64 = 23;
+const SHUTDOWN_ANY: i64 = 25;
+/// `EndPhaseEngine.ShouldAttemptStartup`: a restart is tried at a chance of 50% or better
+const RESTART_MIN_CHANCE: f64 = 0.5;
+
+/// Duke's power choice for the Heat Phase's voluntary shutdown (`heat::overheat_checks`; MakaMek's `EndPhaseEngine`): Some(true) shut
+/// down, Some(false) restart, None nothing. `was_shut_down`: the unit was shut down before this Heat Phase.
+pub fn power_request(b: &Battle, u: UnitId, was_shut_down: bool) -> Option<bool> {
+    let m = &b.units[u];
+    let heat = m.current_heat;
+    if was_shut_down {
+        // ShouldAttemptStartup: never with an unconscious pilot or an impossible roll; always when automatic; else at 50% or better
+        if crate::mech_state::pilot_unconscious(m) || heat > crate::heat::RESTART_MAX_HEAT {
+            return None;
+        }
+        return match crate::heat::shutdown_avoid_tn(heat) {
+            None => Some(false),
+            Some(tn) => (crate::combat::hit_probability(tn) >= RESTART_MIN_CHANCE).then_some(false),
+        };
+    }
+    // ShouldShutdown
+    let has_ammo = get_weapons(m).into_iter().any(|w| m.items[w].needs_ammo.unwrap_or(false) && !crate::ammo::bins_for(m, w).is_empty());
+    (heat >= SHUTDOWN_ANY || (has_ammo && heat >= SHUTDOWN_WITH_AMMO)).then_some(true)
 }
 
 /// MakaMek's arc bonus for the side of the target an attack hits (1 for every side with the flank bonus off).

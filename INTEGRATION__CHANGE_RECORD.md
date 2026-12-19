@@ -1,3 +1,9 @@
+### 2026-12-19 (CR-DUKE-SHUTDOWN) - Duke shuts down and restarts as MakaMek's bot does, through the person's shutdown - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-19, on the list of Duke's departures from MakaMek: "2. We have a shutdown button for humans, may as well let the bot use it. 3. Aren't we using the books attack direction already? 1 and 4 can be left out." (3: yes, Duke uses the book's attack direction; MakaMek reads its firing arcs. It stays as it is.)
+- **Built:** `duke::power_request` (MakaMek's `EndPhaseEngine`: shut down at heat 25+, or 23+ with ammunition; restart only when automatic or at a 50%+ chance) answers the same question a person's power button does, in `heat::overheat_checks` (Core p.105): the same shutdown, restart roll, log lines and events. Duke decides afresh each turn, so it keeps no held-off mark and never writes a person's choices (writing one would make its unit count as a person's). A Duke shut down by heat follows the same restart rule, as MakaMek's does.
+- **Tests:** `engine/core/tests/duke.rs`: the thresholds and the 50% restart rule; a hot Duke shuts down "by choice, p.105" through a real Heat Phase and restarts in a later one. Reference battles unchanged (no Duke in them).
+
 ### 2026-12-19 (CR-DUKE) - Duke: MakaMek's bot, translated, as a sixth selectable bot - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-19: "We have permission to kidnap makamek's bot. Who the author insists is not princess derived. ... start making a translation into our code." Then: "Creator names it Duke. Give it configuration toggles like princess. Default .5 works." and "Lets keep it code compliant with the original as much as possible. So no physical attacks."
