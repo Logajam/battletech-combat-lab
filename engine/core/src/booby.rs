@@ -32,6 +32,7 @@ pub fn detonate(b: &mut Battle, u: UnitId) {
     b.units[u].destroyed = true;
     b.units[u].cause_of_death = Some("Booby trap".into());
     b.ev("BOOBY_TRAP").unit(u).n(rating).emit(b);
+    b.ev("BLAST").unit(u).sub("big").what(&label).n(3).emit(b); // the explosion graphic: one blast out to the damage radius (3 hexes)
     for o in 0..b.units.len() {
         if o == u || b.is_destroyed(o) {
             continue;
