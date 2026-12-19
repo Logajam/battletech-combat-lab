@@ -68,6 +68,10 @@ pub fn maybe_pick_up(b: &mut Battle, u: UnitId, fired_anything: bool) -> Option<
             return None;
         }
     }
+    // Duke (MakaMek's bot) makes no physical attacks, so it never picks up a club (duke.rs; the owner, 2026-12-19: "no physical attacks")
+    if crate::duke::is_duke(b, u) {
+        return None;
+    }
     let m = &b.units[u];
     if matches!(&m.club, Some(Some(_))) || fired_anything || m.prone || m.shutdown {
         return None;

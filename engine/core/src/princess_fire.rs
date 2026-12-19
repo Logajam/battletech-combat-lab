@@ -219,13 +219,22 @@ pub struct FireControl {
     pub self_mech: Option<UnitId>,
     target: HashMap<UnitId, (f64, f64)>,
     pub last: Option<(f64, f64)>,
+    /// Duke's movement estimate (duke.rs, MakaMek's bot): every weapon that can fire counts, summed, with no heat limit and no
+    /// utility (MakaMek's OffensiveValueEvaluator and WeaponThreatEvaluator add up each weapon's chance to hit x damage). Off for
+    /// Princess and CASPAR.
+    pub sum_all: bool,
 }
 
 type Plan = (HashSet<ItemId>, f64, f64, f64, i64);
 
 impl FireControl {
     pub fn new(guess: bool, self_mech: Option<UnitId>) -> FireControl {
-        FireControl { guess, self_mech, target: HashMap::default(), last: None }
+        FireControl { guess, self_mech, target: HashMap::default(), last: None, sum_all: false }
+    }
+
+    /// Duke's estimate (`sum_all`): what every weapon that can fire would do, summed.
+    pub fn sum_all() -> FireControl {
+        FireControl { sum_all: true, ..FireControl::new(true, None) }
     }
 
     fn target_terms(&mut self, b: &mut Battle, target: UnitId) -> (f64, f64) {
@@ -260,6 +269,21 @@ impl FireControl {
     /// The choice from candidates (weapon, expected damage, heat, to-hit number) -> (weapons, utility, heat).
     #[allow(clippy::too_many_arguments)]
     pub fn choose(&mut self, b: &mut Battle, mech: UnitId, candidates: &[(ItemId, f64, i64, i64)], dissipation: i64, other_heat: i64, target: Option<UnitId>, side: &str, movement_heat: i64) -> (Vec<ItemId>, f64, i64) {
+        if self.sum_all {
+            // MakaMek: chance to hit x whole damage (duke::total_damage) of every weapon that can hit, added up (no heat limit, no plan)
+            let mut ids = Vec::new();
+            let (mut value, mut heat) = (0.0, 0);
+            for &(w, expected, h, tn) in candidates {
+                if tn > 12 || expected <= 0.0 {
+                    continue;
+                }
+                let Some(dmg) = crate::duke::total_damage(b, mech, w) else { continue };
+                ids.push(w);
+                value += crate::combat::hit_probability(tn) * dmg;
+                heat += h;
+            }
+            return (ids, value, heat);
+        }
         let (tolerance, limit, unavoidable) = self.limits(b, mech, dissipation, other_heat, movement_heat);
         let (mult, hp) = match target {
             Some(t) => self.target_terms(b, t),

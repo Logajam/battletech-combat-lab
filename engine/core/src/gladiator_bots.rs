@@ -42,6 +42,9 @@ impl BotSet for GladiatorBots {
             if b.units[attacker].bot == "bttt" {
                 return crate::bttt::choose_target(b, attacker);
             }
+            if crate::duke::is_duke(b, attacker) {
+                return crate::duke::choose_target(b, attacker);
+            }
             crate::bot_targets::gladiator_choose_target(b, attacker)
         })
     }
@@ -51,12 +54,20 @@ impl BotSet for GladiatorBots {
     }
 
     fn fire_pick(&mut self, b: &mut Battle, candidates: &[UnitId]) -> UnitId {
+        // Duke declares in roster order (MakaMek's WeaponsEngine takes the first unit that has not declared)
+        if !candidates.is_empty() && candidates.iter().all(|u| crate::duke::is_duke(b, *u)) {
+            return candidates[0];
+        }
         crate::bot_targets::fire_pick(b, candidates)
     }
 
     fn move_pick(&mut self, b: &mut Battle, candidates: &[UnitId]) -> Option<UnitId> {
         // BTTT picks the unit to move at random (a hash of the turn and the candidates: bttt.rs)
         if let Some(u) = crate::bttt::move_pick(b, candidates) {
+            return Some(u);
+        }
+        // Duke's move order, MakaMek's roles (duke.rs), when every unit to choose from is Duke's
+        if let Some(u) = crate::duke::move_pick(b, candidates) {
             return Some(u);
         }
         crate::hydra::picks_move_order(b, candidates).then(|| crate::hydra::move_pick(b, candidates))
@@ -72,6 +83,9 @@ impl BotSet for GladiatorBots {
             if b.units[attacker].bot == "bttt" {
                 return crate::bttt::choose_declaration(b, ctx, attacker, target);
             }
+            if crate::duke::is_duke(b, attacker) {
+                return crate::duke::choose_declaration(b, ctx, attacker, target);
+            }
             crate::gladiator::choose_declaration(b, ctx, planner, attacker, target)
         })
     }
@@ -82,6 +96,9 @@ impl BotSet for GladiatorBots {
         crate::team_settings::with_unit(b, attacker, |b| {
             if b.units[attacker].is_princess_family() {
                 return crate::princess_fire::choose_physical(b, attacker, target);
+            }
+            if crate::duke::is_duke(b, attacker) {
+                return None; // Duke (MakaMek's bot) declares no physical attacks yet (duke.rs)
             }
             crate::physical::choose_attack(b, attacker, target)
         })
@@ -94,6 +111,8 @@ impl BotSet for GladiatorBots {
             let mut ties = Ties { recorded: None, missed: false };
             let (pick, note) = if b.units[mover].bot == "hydra" {
                 crate::hydra::choose_movement(b, mover, other, moves_first, standup_mp, entry_edge)
+            } else if crate::duke::is_duke(b, mover) {
+                crate::duke::choose_movement(b, mover, other, moves_first, standup_mp, entry_edge, &mut ties)
             } else if let Some(r) = (b.units[mover].bot == "bttt").then(|| crate::bttt::choose_movement(b, mover, standup_mp, entry_edge)).flatten() {
                 // BTTT's own walk (bttt.rs); a move it does not make itself (entering the map) falls to Gladiator's below
                 r
@@ -158,6 +177,9 @@ impl BotSet for GladiatorBots {
             }
             if b.units[u].bot == "bttt" {
                 return crate::bttt::choose_spot(b, u); // BTTT spots when it has nothing to shoot (bttt.rs)
+            }
+            if crate::duke::is_duke(b, u) {
+                return None; // Duke (MakaMek's bot) spots for no one (duke.rs)
             }
             if !b.units[u].is_princess_family() {
                 return crate::stubs::stub_spot(b, u); // Gladiator: the stub (Daniel: stub markers for what it can't do yet)
