@@ -115,6 +115,11 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     // single redraws that draw quickly try the level above once a visit (a question waiting draws only now and then), not one already left
     V.setQuality(3, 'check'); V.q.left.clear(); V.q.skip = 0; let t = 1e6; const lone = () => { for (let i = 0; i < 36; i++) { V.q.cont = false; qNote0(t, t + 2); t += 1000; } };
     lone(); o.loneUp = V.q.level; V.q.left.set(V.q.level - 1, 1); V.q.good = 0; lone(); o.loneStay = V.q.level;
+    // THE PAGE'S OWN DRAWING IS NOT THE CHIP'S (2026-12-19): 30 continuous frames 120 ms apart, 110 ms of each the page's marks (MV.busy), leave the level
+    // alone; the same gaps with no page work are slow frames and step it down
+    V.setQuality(0, 'check'); V.q.left.clear(); V.q.skip = 0; V.q.good = 0; V.q.busy = 0; let tb = 2e6;
+    for (let i = 0; i < 30; i++) { V.q.cont = true; MV.busy(110); qNote0(tb, tb + 2); tb += 120; } o.busyLevel = V.q.level;
+    for (let i = 0; i < 30; i++) { V.q.cont = true; qNote0(tb, tb + 2); tb += 120; } o.gapLevel = V.q.level;
     { syncTabletop(); const bu = V.buildUnits; let nu = 0; V.buildUnits = function () { nu++; return bu.apply(this, arguments); }; syncTabletop(); syncTabletop(); o.sameUnits = nu; V.buildUnits = bu; }
     o.pics = 0; if (V.units) V.units.traverse((m) => { if (m.material && m.material.map) o.pics++; }); o.onMap = S.units.filter((u) => u.hex && !u.destroyed).length;
     drawDebug(); o.dbg = /3D quality \d\/\d/.test(document.getElementById('dbg').textContent);
@@ -127,6 +132,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(q.skip >= 2, 'the frames that draw a rebuild are not judged by the automatic quality: skip ' + q.skip);
   ok(q.sameUnits === 0, 'syncing the same units again rebuilds nothing: ' + q.sameUnits);
   ok(q.loneUp === 2 && q.loneStay === 2, 'quick single redraws try the level above, but not one already left: ' + q.loneUp + ', ' + q.loneStay);
+  ok(q.busyLevel === 0 && q.gapLevel >= 1, 'the page\'s own drawing time between two frames is not blamed on the chip, an empty gap that long is: ' + q.busyLevel + ', ' + q.gapLevel);
   ok(q.clearMove[0] === 0 && q.clearMove[1] === 0, 'a unit moving on clear ground rebuilds nothing of the board: ' + q.clearMove);
   ok(q.woodMove === 'no such hex' || (q.woodMove[0] === 0 && q.woodMove[1] === 1), 'a unit moving into woods or rough rebuilds only the trees and rocks: ' + q.woodMove);
   ok(/3D units rebuild .* times\)/.test(T) && /New 3D shader programs built while recording: \d+/.test(T) && /held \d+\/\d+\/\d+/.test(T), 'the report counts rebuilds, new shader programs and what the graphics chip holds');
