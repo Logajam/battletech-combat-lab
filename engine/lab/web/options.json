@@ -188,6 +188,43 @@
 "active": true
 },
 {
+"key": "DUKE_BEHAVIOR",
+"label": "Duke behavior",
+"top": "Bot features",
+"folder": "Duke",
+"kind": "json",
+"default": {
+"aggressiveness": 5,
+"heat_limit": 5,
+"ammo_thrift": 3
+},
+"short": "Duke's sliders, each 0-10.",
+"text": "Duke's sliders, each 0-10. Aggressiveness: how much it weighs damage dealt against damage taken when it moves (5 is even). Heat limit: the most heat over its sinks a volley may leave. Ammo thrift: higher saves ammunition for better shots.",
+"active": true
+},
+{
+"key": "DUKE_FLANK_BONUS",
+"label": "Duke flank bonus",
+"top": "Bot features",
+"folder": "Duke",
+"kind": "bool",
+"default": true,
+"short": "On: shots into the rear count double and into a side 1.5 times, both ways.",
+"text": "On: shots into the rear count double and into a side 1.5 times, both ways. Off: every side counts the same.",
+"active": true
+},
+{
+"key": "DUKE_REAR_ARC_FIRST",
+"label": "Duke rear arc first",
+"top": "Bot features",
+"folder": "Duke",
+"kind": "bool",
+"default": true,
+"short": "On: a spot with fewer enemies behind it always wins.",
+"text": "On: a spot with fewer enemies behind it always wins. Off: it ignores who is behind it.",
+"active": true
+},
+{
 "key": "PRINCESS_BEHAVIOR",
 "label": "Princess behavior",
 "top": "Bot features",

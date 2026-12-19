@@ -155,6 +155,10 @@ GitHub logistics.
   asks for a full run.
 - **A fifth, "bttt"** (Rust only, session 36, Daniel 2026-11-24): a from-scratch re-implementation of the computer opponent of Raptor007's BTTT (no licence: nothing copied; `engine/core/src/bttt.rs`, `INTEGRATION__BOTS.md`, PROJECT_MAP P16;
   `btsim --bttt TEAM`; six `bttt_*` reference battles). A weak BASELINE opponent for A/Bs, not a bot to improve unless Daniel asks.
+- **A sixth, "duke"** (Rust only, 2026-12-19): MakaMek's rule-based bot (Anton Makarevich, GPL-3.0, ported with its author's permission;
+  its creator named it Duke), `engine/core/src/duke.rs`. The owner: "Lets keep it code compliant with the original as much as possible."
+  So: MakaMek's decisions as written (no physical attacks), the engine's rules under them; every departure is listed at the top of
+  `duke.rs`. Team settings `DUKE_BEHAVIOR` sliders + two switches, MakaMek's values by default. Bot "duke" in `units.json` / the team window.
 - **Four bots now:** "caspar" (Rust only, session 29, Daniel 2026-11-18) is MegaMek's CASPAR: the Princess clone with the Mutual Support
   movement ranker and zone deployment swapped in (`engine/core/src/caspar.rs`, `princess_modern::choose_as`; `btsim --caspar TEAM`; in
   the Lab / website team bot list). Anywhere that asks "is this Princess?" uses `Mech::is_princess_family`. Reviewed against MegaMek's
