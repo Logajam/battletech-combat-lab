@@ -112,12 +112,11 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 .wb .lc{font-size:8px;color:#cfd6de;font-weight:700}
 .wcap{position:absolute;left:0;top:0;font:700 9px/1 Inter,sans-serif;letter-spacing:.06em;color:#cfd6de;text-shadow:0 0 3px #000;pointer-events:none}
 /* THE WEAPONS LIST is a window of its own in the left wing's area (play_panels.js chromeDraw, layoutPanels), under the wing: an open wing covers it. The window has
-   no background (the map shows through); each row keeps its own faint dark tint and text shadow so it reads over bright ground. Only the rows take the pointer */
+   no background (the map shows through); the rows look exactly as the weapons grid's boxes do (the owner, 2026-12-19: no added tint or shadow). Only the rows take the pointer */
 .wlistbox{position:absolute;z-index:6;display:flex;flex-direction:column;pointer-events:none;background:transparent}
 .wlistbox[hidden]{display:none}
 .wlist{display:flex;flex-direction:column;gap:5px;padding:6px;overflow:auto;flex:1;min-height:0;pointer-events:none}
 .wlist .wb{position:static;pointer-events:auto}
-.wlist .wb:not(.on):not(.out){background-color:rgba(10,14,18,.42)}
 .ctxbox{position:absolute;left:0;top:0;display:flex;gap:4px;pointer-events:auto}
 #app .ctxbox button{min-height:30px;font-size:12px;padding:0 9px;background:#6b4f17;border-color:#dba94a;color:#fff;font-weight:600}
 .mk.hit{pointer-events:auto;cursor:pointer}
