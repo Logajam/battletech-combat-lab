@@ -9,7 +9,7 @@
 // player's MekBay user id (a client-made UUID, the only thing MekBay checks) is sent over MekBay's own WebSocket (wss://mekbay.com/ws),
 // the way MekBay's own page does it. Drake (MekBay's author) blessed this but cannot help (neutrality), so the protocol below comes from
 // reading MekBay's public source (GPL-3.0-or-later; branch `next`: src/app/services/ws.service.ts, custom-unit-sync.service.ts,
-// models/custom-design-policy.ts, utils/sha1.util.ts) and is checked here only against a scripted stand-in until tried on the real server.
+// models/custom-design-policy.ts, utils/sha1.util.ts) and was first checked only against a scripted stand-in; the owner has since tried it on the real MekBay server (2026-12-19: "Yes, it works").
 // Saved forces (C2, 2026-12-02): `listForces` / `getForce` (type "cbt" only); a force names its stock units by catalog UUID, which
 // mekbay_units.json (tools/make_mekbay_units.py, from MekBay's public catalog) turns into names that are matched against the Lab's own
 // unit list; its custom designs travel inside the force record (deflated JSON); a pilot is crew[0] ({g, p}, defaults 4 and 5).
