@@ -1,3 +1,7 @@
+### 2026-12-19 (CR-MEKBAY-WORDING) - MekBay link no longer called experimental; the stale CSP line fixed - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-19, asked whether the MekBay link had worked on the real MekBay: "Yes, it works". The Manual no longer calls it experimental, the `custom_units.js` header says it was tried on the real server, and the Accounts window's "Trust but verify" note no longer says the pages have no Content Security Policy (they have carried one since 2026-12-17). Wording only.
+
 ### 2026-12-19 (CR-MANUAL-MM-VERSION) - Manual: Princess and Caspar show the MegaMek version they follow - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-19: "princess and CASPAR could just use the MM version they come from instead of the date." `manual.js` `BOTS`: both say "MegaMek 0.51.01.14 (checked up to date against it on 2026-11-25)", from the wellness check recorded in this file (2026-11-25, session 36: both clones current against `v0.51.01.14`; before that read from MegaMek main `0cc7d65` and `7fa46c5`, commits, not releases). This text is by hand: **update it when a later wellness check is done.** The other four bots keep the build's date. Nothing records a MegaMek version after 0.51.01.14.
