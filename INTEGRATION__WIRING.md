@@ -58,15 +58,15 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 
 - `entry_look`
   - sent: play_panels.js:915
-  - special-cased: play.js:184
+  - special-cased: play.js:195
   - rust: core/src/play_session.rs:149, core/src/play_session.rs:1086, core/src/seat_link.rs:100
 - `history`
   - sent: tt_layer.js:74
-  - special-cased: play.js:184, play.js:186, play.js:201
+  - special-cased: play.js:195, play.js:197, play.js:212
   - rust: core/src/play_session.rs:149, core/src/play_session.rs:633, core/src/seat_link.rs:100, lab/src/main.rs:426, wasm/src/lib.rs:309
 - `los_from`
   - sent: play_questions.js:1278
-  - special-cased: play.js:184
+  - special-cased: play.js:195
   - rust: core/src/play_session.rs:149, core/src/play_session.rs:1046, core/src/seat_link.rs:100
 - `path`
   - sent: play_questions.js:697, play_questions.js:698
@@ -74,7 +74,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
   - rust: core/src/play_session.rs:2239
 - `phys_look`
   - sent: play_panels.js:928
-  - special-cased: play.js:184
+  - special-cased: play.js:195
   - rust: core/src/play_session.rs:149, core/src/play_session.rs:1072, core/src/seat_link.rs:100
 - `preview`
   - sent: play_questions.js:927
@@ -98,7 +98,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
   - rust: core/src/play_session.rs:1035
 - `takeover`
   - sent: play_questions.js:155
-  - special-cased: play.js:184
+  - special-cased: play.js:195
   - rust: core/src/play_session.rs:149, core/src/play_session.rs:644, core/src/seat_link.rs:100
 - `way`
   - sent: play_controls.js:382, play_questions.js:626, play_questions.js:634, play_questions.js:692
@@ -243,7 +243,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:34, play_report.js:245, play_report.js:248, play_report.js:259
 - `bm_q3d`: tabletop.js:71, tabletop.js:78
 - `bm_replay`: lab_results.js:384, lab_start.js:252, play_report.js:27, tt_layer.js:398
-- `bm_save`: lab_online.js:60, lab_online.js:700, lab_results.js:7, lab_results.js:21, tt_layer.js:444
+- `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:444
 - `bm_try`: tt_layer.js:373, tt_layer.js:440, tt_layer.js:445
 - `cvd`: play.js:23, play_controls.js:219
 - `dbg`: play.js:23, play_controls.js:224
