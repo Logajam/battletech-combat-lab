@@ -68,7 +68,16 @@
     { id: "files", title: "Saving, files, custom units and accounts", html:
       UL(["<b>Menu, Files:</b> open a game file, open a run file, save a run to a file.",
         "<b>Menu, App and accounts:</b> add the page to the home screen (phones), accounts and custom units, and About (credits and licences).",
-        "<b>Custom units</b> can be loaded and kept with an account; the Unit Browser also takes a unit from a file."]) },
+        "<b>Custom units:</b> see the next section."]) },
+    { id: "custom", title: "Custom units: your own 'Mechs, Mordel.Net and MekBay", html:
+      P("A custom unit is one that is not in the built-in unit library. It goes into a team like any other unit.")
+      + UL(["<b>From a file:</b> in the Unit Browser press <i>From file&hellip;</i>, or open <i>Menu, App and accounts, Accounts and custom units</i> and press <i>Pick .mtf files&hellip;</i>. The files are MegaMek-style unit files (.mtf). It works on a phone too.",
+        "<b>Mordel.Net:</b> in <i>Accounts and custom units</i>, paste your own Mordel.Net API key (on your Mordel.Net profile, API Key) and press Link. Your own mechs, private ones included, load by themselves when the page opens (at most once a day; <i>Refresh now</i> loads them at once). Only BattleMechs and industrial mechs are read. A single unit, even someone else's, can be added by its Mordel.Net id or web address. Mordel.Net limits how fast units can be fetched; if it says to wait, wait.",
+        "<b>MekBay:</b> in the same window, paste your MekBay user id and press Link. Your custom units and your saved Classic BattleTech forces load the same way. A force comes in with its units and pilot skills (4 and 5 when the force gives none). Alpha Strike forces, vehicles and ProtoMechs are left out. The window says to use the experimental next.mekbay.com for now, because custom units are not on the main MekBay site yet. This link is experimental: if MekBay does not answer, the window says so.",
+        "<b>Where they show up:</b> in the Unit Browser, the <i>Source</i> menu lists Library, All (the library and your accounts), <i>Mordel.Net: my mechs</i>, <i>MekBay: my custom units</i> and <i>MekBay: my saved forces</i> once the account is linked. Select units and press Add, as with the library.",
+        "<b>Editing a unit:</b> a unit that is on a team opens its sheet with the values editable. The edit is temporary: it belongs to that team and is never added to the library. The editor makes sure equipment fits the critical slots; it does not check that a design is legal.",
+        "<b>They travel with the game:</b> a custom or edited unit is stored inside the team, so a saved run or saved game holds it, and in an online game it is sent to the other player so both play the same unit.",
+        "<b>Your keys:</b> the Mordel.Net key and the MekBay id stay in this browser only and are sent only to Mordel.Net and MekBay. <i>Forget key</i> and <i>Forget id</i> remove them. The window's 'Trust but verify' note says exactly what is stored and where; the MekBay id works like a password for your MekBay account, so treat it like one."]) },
     { id: "help", title: "Troubleshooting and reporting problems", html:
       UL(["<b>Report a problem or suggest something</b> is in the Menu on every page. It collects what the page has been doing so a problem can be understood.",
         "<b>Menu, Diagnostic log</b> saves or copies the page's log as text.",
