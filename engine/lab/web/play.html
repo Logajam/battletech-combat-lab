@@ -111,8 +111,13 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 .wb .tn{font:700 12px/1 ui-monospace,"IBM Plex Mono",monospace;background:rgba(255,255,255,.14);border-radius:3px;padding:3px 4px;min-width:22px;text-align:center}
 .wb .lc{font-size:8px;color:#cfd6de;font-weight:700}
 .wcap{position:absolute;left:0;top:0;font:700 9px/1 Inter,sans-serif;letter-spacing:.06em;color:#cfd6de;text-shadow:0 0 3px #000;pointer-events:none}
-.wlist{display:flex;flex-direction:column;gap:5px;padding:6px;overflow:auto;flex:1;min-height:0}
-.wlist .wb{position:static}
+/* THE WEAPONS LIST is a window of its own in the left wing's area (play_panels.js chromeDraw, layoutPanels), under the wing: an open wing covers it. The window has
+   no background (the map shows through); each row keeps its own faint dark tint and text shadow so it reads over bright ground. Only the rows take the pointer */
+.wlistbox{position:absolute;z-index:6;display:flex;flex-direction:column;pointer-events:none;background:transparent}
+.wlistbox[hidden]{display:none}
+.wlist{display:flex;flex-direction:column;gap:5px;padding:6px;overflow:auto;flex:1;min-height:0;pointer-events:none}
+.wlist .wb{position:static;pointer-events:auto}
+.wlist .wb:not(.on):not(.out){background-color:rgba(10,14,18,.42)}
 .ctxbox{position:absolute;left:0;top:0;display:flex;gap:4px;pointer-events:auto}
 #app .ctxbox button{min-height:30px;font-size:12px;padding:0 9px;background:#6b4f17;border-color:#dba94a;color:#fff;font-weight:600}
 .mk.hit{pointer-events:auto;cursor:pointer}
@@ -284,7 +289,6 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 #app.wide .wing.L{left:0;border-right:1px solid var(--sh)}#app.wide .wing.R{right:0;border-left:1px solid var(--sh)}
 #app.wide .wing:not(.open){display:none}
 #app.wide .wing .grip .mo{display:none}
-#app.wide .wlist{flex:none;max-height:40%}
 #app.wide .wing .wbody{padding:8px 24px 12px 8px}#app.wide .wing.R .wbody{padding:8px 8px 12px 24px}
 #app #zmore{width:32px;min-width:32px;padding:0;font-size:16px}#app #zmore.off{opacity:.7}
 .insp .ib>*{max-width:520px}   /* the to-hit math and the other pages stay compact, not the full screen width (P18 item 9) */
@@ -488,6 +492,7 @@ td.w{white-space:normal}
     <div class="grip"><button class="mo" data-act="wmore" data-side="L" data-flick="1" aria-label="Cover the whole screen"></button><button class="cl" data-act="wclose" data-side="L" data-flick="1" aria-label="Close the wing"></button></div></div>
   <div class="wing R" id="wingR"><div class="wh" data-act="whead" data-side="R" data-flick="1"></div><div class="wbody pg"></div>
     <div class="grip"><button class="mo" data-act="wmore" data-side="R" data-flick="1" aria-label="Cover the whole screen"></button><button class="cl" data-act="wclose" data-side="R" data-flick="1" aria-label="Close the wing"></button></div></div>
+  <div class="wlistbox" id="wlistbox" hidden></div>
   <div class="icatch" id="icatch"></div>
   <div class="insp" id="insp"><div class="ih" data-act="ihead" data-flick="1"><div class="tt"><div class="t1"></div><div class="t2"></div></div><button data-act="iclose" aria-label="Close the inspector">&times;</button></div>
     <div class="it"></div><div class="ib pg"></div><div class="ig" data-act="ihead" data-flick="1"><span class="gbar"></span><span class="gtx">tap or pull down: full height &middot; up, or touch the map: close</span></div></div>
