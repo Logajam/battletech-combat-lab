@@ -77,6 +77,10 @@ pub struct HexCtx {
     pub adjust: Adjuster,
     pub dissipation: i64,
     pub other_heat: i64,
+    /// the hex holds a BUILDING, which is a target of its own (Core p.56; the owner, 2026-12-19): its Construction Factor, for the log and the page.
+    /// The ranged rules for it are applied (adjacent attacks always hit, a cluster weapon rolls its best result); damage to the building itself
+    /// is NOT applied yet (buildings are passive terrain in this engine, backlog C2): `shot` says what the hit would do.
+    pub building: Option<i64>,
 }
 
 /// What a person fires at the hex: the weapons, and a torso twist chosen by hand (hexsides to the right, negative to the left), or
@@ -382,6 +386,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
         adjust,
         dissipation,
         other_heat,
+        building: building_cf(b, hex),
     })
 }
 
@@ -588,7 +593,7 @@ pub fn decl_json(b: &mut Battle, ctx: &HexCtx) -> serde_json::Value {
     let breakdown = json!({"gunnery": u.gunnery, "attacker_movement": ctx.amm, "attacker_mode": u.move_mode, "target_movement": 0, "line_of_sight": ctx.los_modifier, "cover": 0,
                            "heat": ctx.heat_mod, "target_prone": 0, "stealth": 0, "other": ctx.other_mod, "base": ctx.pre_tn, "immobile": ar::IMMOBILE_TMM,
                            "secondary": ctx.secondary, "indirect": ctx.indirect, "note": ctx.cond_note});
-    json!({"kind": "declaration", "hex_target": ctx.hex, "twists": twists, "unit": a, "name": u.side_name, "target": format!("hex:{}", ctx.hex), "target_name": format!("hex {}", ctx.hex),
+    json!({"kind": "declaration", "hex_target": ctx.hex, "twists": twists, "unit": a, "name": u.side_name, "target": format!("hex:{}", ctx.hex), "target_name": if ctx.building.is_some() { format!("building in hex {}", ctx.hex) } else { format!("hex {}", ctx.hex) }, "building": ctx.building,
            "distance": ctx.distance, "base_tn": ctx.pre_tn, "breakdown": breakdown, "weapons": rows, "heat": u.current_heat, "move_heat": u.movement_heat,
            "dissipation": ctx.dissipation, "max_heat": u.max_heat, "indirect": ctx.indirect, "secondary": ctx.secondary, "target_hex": ctx.hex,
            "actions": ctx.arc_choices.len(), "aimable": false, "aimed": serde_json::Value::Null})
@@ -698,7 +703,9 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         return;
     }
     let roll = b.roll_2d6();
-    let hit = roll >= tn;
+    // a ranged attack on a BUILDING from an adjacent hex always hits (Core p.56)
+    let auto = ctx.building.is_some() && ctx.distance <= 1;
+    let hit = auto || roll >= tn;
     let tn_parts = item_parts(b, ctx, w, r, tn);
     let tn_text = crate::tn_parts::text(&tn_parts);
     b.decl_math.push((attacker, crate::battle::DeclTarget::Hex(label.clone()), wname.clone(), tn, tn_parts));
@@ -711,7 +718,7 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         tn,
         tn_text,
         roll,
-        if hit { "HIT" } else { "miss" }
+        if auto { "HIT (a building next to the firer is always hit, p.56)" } else if hit { "HIT" } else { "miss" }
     ));
     if r.munition.starts_with("net:") {
         crate::c3rs::launch(b, attacker, &r.munition, &label, roll, hit);
@@ -784,6 +791,15 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
             return;
         }
     }
+    // A BUILDING is hit as a target of its own (Core p.56): a cluster weapon that hits rolls its BEST Cluster Hits result (p.136), so every missile
+    // counts. The damage is worked out and logged; it is not applied to the building's Construction Factor yet (passive terrain, backlog C2).
+    if let Some(cf) = ctx.building {
+        if !fire_modes::is_inferno(&r.plan) {
+            let per = fire_modes::damage_per(b, attacker, w, &r.plan).unwrap_or(0);
+            let missiles = fire_modes::column(b, attacker, w, &r.plan).unwrap_or(1);
+            b.log(format!("      The building in {} (Construction Factor {}) is struck: {} damage{} (not applied yet: buildings are passive terrain).", label, cf, per * missiles, if missiles > 1 { " (best cluster result, p.136)" } else { "" }));
+        }
+    }
     // FIRE (p.123): inferno missiles by the missile, heat-causing weapons by the heat they would put on a BattleMech
     if fire_modes::is_inferno(&r.plan) || r.munition == "incendiary" {   // incendiary missiles count as inferno ones toward a fire (stand-in: TO:AR Starting Fires table, on hold)
         let rack = b.units[attacker].items[w].rack_size.unwrap_or(1);
@@ -801,7 +817,9 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         return;
     }
     // Daniel, 2026-12-03: "If say a laser is shot it will do nothing ... we say that the ground does not care."
-    b.log("      No effect: the ground does not care.".to_string());
+    if ctx.building.is_none() {
+        b.log("      No effect: the ground does not care.".to_string());
+    }
 }
 
 /// An Apollo saturation salvo that hit the hex (Core p.197): the cluster roll as usual (no MRM -1), each AMS of any unit in the hex engages
@@ -905,6 +923,15 @@ fn add_fire(b: &mut Battle, hex: &str, heat: i64, infernos: i64) {
     } else {
         b.hex_ignition.push((hex.to_string(), heat, infernos));
     }
+}
+
+/// The Construction Factor of the building in `hex` (the board's `bldg_cf`, 90 when the file gives none), None when there is no building.
+pub fn building_cf(b: &Battle, hex: &str) -> Option<i64> {
+    let f = &b.board.hexes.get(hex)?.features;
+    if !f.has("building") {
+        return None;
+    }
+    Some(f.get("bldg_cf").and_then(|v| v.first()).and_then(|s| s.trim().parse::<i64>().ok()).unwrap_or(90))
 }
 
 /// The heat a hex needs in one phase to catch fire, or why it cannot burn (p.123; a building hex, p.136).

@@ -1,3 +1,12 @@
+### 2026-12-19 (CR-BUILDING-TARGET) - A building hex is a target of its own, in the first steps; the P list brought up to date - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-19, going through the P list: "Can we target buildings separately? If not should build it in to be prepared for later." Also: P38f "lets make the switch automatic", P37c "supposed to be auto", P37d "a mode setting for retractable blades".
+- **Finding (no build needed): P38f, P37c, P37d were already as he wants them.** Direct / indirect fire switches by itself (no button); `charge::declare` calls a charge off at 13+ and a person's spikes always count; the retractable blade has its Weapons-tab mode (`blade_extend`). The backlog text was stale (it still described them as open); it now says so. P35 b, c, d, e are built too (club button, vibroblade / blade / shield modes, the `bin_tie` question, the command console pilot list); only (f) starting states is open.
+- **Not closed although the owner called them done:** P37a (the Weapons tab still has ONE targeting computer switch for all weapons; see the open wish in 2a-refine) and P17 (no `.MUL` force-file loader; Mordel.Net's terms unread). P21a was taken on his word (not re-checked in code).
+- **Cause of "no":** a building hex was only a hex (`hex_attack.rs`): same number, nothing says it is a building, and the adjacent auto-hit of Core p.56 did not exist.
+- **Built:** `HexCtx::building` (its Construction Factor from `bldg_cf`, 90 when the file gives none); a ranged attack from an adjacent hex always hits a building (p.56); the declaration names it ("building in hex ..."); a hit logs the damage it would do to the building, a cluster weapon counting its best result (p.136). **Not built:** the damage itself (buildings are passive terrain; needs C2), a third `Aim` for split fire, a building choice on the page, bots targeting buildings.
+- **Test:** `engine/core/tests/building_target.rs` (in `run_checks.py`'s cargo list).
+
 ### 2026-12-19 (CR-TALL-WINDOWS) - Windows and floor bands on the exposed part of a wall beside a shorter building - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-19: "Que up a tall window fix." then "Build it now". Earlier the same day he had seen windows on touching facings; those could not be reproduced (the old code skipped the whole face toward any building hex), so this is the other half of the same rule.
