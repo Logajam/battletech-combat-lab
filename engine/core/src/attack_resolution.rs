@@ -949,8 +949,9 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
         // then 8 on THAT column (12 less 4 for each system)
         let raw = b.roll_2d6();
         let attacking = cluster_hits_count(b, col, 2.max(12.min(raw + modi))).unwrap();
-        let result = 2.max(12 + crate::ams::CLUSTER_MODIFIER * n_engaged);
-        hits = cluster_hits_count(b, attacking, result).unwrap();
+        let result = crate::ams::fixed_result(n_engaged);
+        hits = result.map_or(0, |r| cluster_hits_count(b, attacking, r).unwrap());
+        let result = result.map_or("below 2".to_string(), |r| r.to_string());
         swarm_attacking = Some(attacking);
         b.log(format!("    {} hit: swarm, cluster roll {} on the {}-column -> {} attack this target; {} engages: result {} on the {}-column -> {} connect ({} dmg).", wname, raw, col, attacking, names, result, attacking, hits, hits * per));
     } else if n_engaged > 0 {

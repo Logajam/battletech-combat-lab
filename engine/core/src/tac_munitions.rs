@@ -198,8 +198,8 @@ pub fn swarm_on(b: &mut Battle, attacker: UnitId, w: ItemId, first: UnitId, tn: 
         let systems = atk.ams.is_some() as i64 + atk.apds.is_some() as i64 + crate::chaff::engages(b, attacker, w, sec) as i64;
         let raw = b.roll_2d6();
         let attacking = crate::damage_resolution::cluster_hits_count(b, remaining, 2.max(12.min(raw + cluster_mod))).unwrap_or(remaining);
-        let hits = if systems > 0 { crate::damage_resolution::cluster_hits_count(b, attacking, 2.max(12 + crate::ams::CLUSTER_MODIFIER * systems)).unwrap_or(attacking) } else { attacking };
-        b.log(format!("        cluster roll {} on the {}-column table -> {} attack {}{}: {} connect ({} dmg).", raw, remaining, attacking, sname, if systems > 0 { format!(" (anti-missile: result {} on the {}-column)", 2.max(12 + crate::ams::CLUSTER_MODIFIER * systems), attacking) } else { String::new() }, hits, hits * per));
+        let hits = if systems > 0 { crate::ams::fixed_result(systems).map_or(0, |r| crate::damage_resolution::cluster_hits_count(b, attacking, r).unwrap_or(attacking)) } else { attacking };
+        b.log(format!("        cluster roll {} on the {}-column table -> {} attack {}{}: {} connect ({} dmg).", raw, remaining, attacking, sname, if systems > 0 { format!(" (anti-missile: result {} on the {}-column)", crate::ams::fixed_result(systems).map_or("below 2".to_string(), |r| r.to_string()), attacking) } else { String::new() }, hits, hits * per));
         crate::attack_resolution::apply_groups(b, sec, hits * per, 5, crate::mech_state::DamageType::Missile, &side, cover, "Swarm: ");
         remaining -= attacking;
         last = sec;
