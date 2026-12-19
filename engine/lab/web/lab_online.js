@@ -661,6 +661,13 @@
     if (!ON.on) return connect(ON.pendingJoin);
     $("online-box").classList.toggle("open");           // Lobby: the name, the status and Leave
   });
+  // The error toast (#run-error) and the online box / runs pop-up all float at the bottom edge of the info bar; the toast sat ON TOP of the box
+  // (the owner, 2026-12-19: "Add your name" was covered by the warning that asks for a name). The toast now rises above whichever box is open.
+  if (typeof ResizeObserver === "function") {
+    const lift = () => { let h = 0; for (const id of ["online-box", "runs-pop"]) { const e = $(id); if (e) h = Math.max(h, e.offsetHeight); } document.documentElement.style.setProperty("--float-lift", h + "px"); };
+    const ro = new ResizeObserver(lift); for (const id of ["online-box", "runs-pop"]) { const e = $(id); if (e) ro.observe(e); }
+    lift();
+  }
   // the box floats over the bottom of the page: a click anywhere else, or Escape, puts it away
   document.addEventListener("pointerdown", (e) => { const bx = $("online-box"); if (bx.classList.contains("open") && !bx.contains(e.target) && !$("online-btn").contains(e.target)) bx.classList.remove("open"); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("online-box").classList.remove("open"); });
