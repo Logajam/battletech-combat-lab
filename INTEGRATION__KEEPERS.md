@@ -117,6 +117,16 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Status: built; on the PLAY TEST LIST
 - Re-stamped (6cfcee744832 -> 3ab320b61376): Daniel, 2026-12-17: "Also update the keeper to unblock that."
 
+### K12 - Duke stays MakaMek's bot: no physical attacks, aggressiveness 0.5 by default
+- The owner (2026-12-19): "Creator names it Duke. Give it configuration toggles like princess. Default .5 works." and "Lets keep it code
+  compliant with the original as much as possible. So no physical attacks."
+- Promise: a team driven by Duke plays a whole battle with Duke's own movement notes, fires, and never makes a physical attack; its
+  settings default to MakaMek's values (aggressiveness 0.5, heat limit 5, ammo thrift 3, rear-arc caution and flank bonus on).
+- Test: rust engine/core/tests/duke.rs::a_duke_team_plays_a_whole_battle_with_its_own_notes_and_no_physical_attack
+- Test: rust engine/core/tests/duke.rs::settings_default_to_makameks_values
+- Fingerprint: ce29789ee527
+- Status: built
+
 ## Tombstones
 
 ### T1 - The Mech / Hex toggle button in the TAG step

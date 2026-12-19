@@ -78,19 +78,21 @@ function optionRow(o, store = OPTIONS_STORE) {
 // option. Put the Princess/CASPAR control sliders in there plus any other options or switches a bot may have. That will let us
 // remove those options from the options tab." Each team keeps its own bot settings (t.settings); a unit its ammunition per bin
 // (u.ammo = {"<location>:<slot>": munition}). The engine reads them as TEAM_SETTINGS and a FORCES entry's "ammo".
-const BOT_FOLDERS = { gladiator: ["Gladiator", "Legate"], princess: ["Princess"], caspar: ["Princess"], hydra: ["Hydra"], bttt: [] };
+const BOT_FOLDERS = { gladiator: ["Gladiator", "Legate"], princess: ["Princess"], caspar: ["Princess"], hydra: ["Hydra"], bttt: [], duke: ["Duke"] };
 // a bot's name for the team window: BTTT is an acronym (a re-implementation of the computer opponent of BTTT: BattleTech TableTop, bttt.rs)
 const botLabel = (b) => (b === "bttt" ? "BTTT" : b[0].toUpperCase() + b.slice(1));
 const isBotOption = (o) => o.top === "Bot features";
-// Princess's behaviour sliders (MegaMek's 0-10 scales), shown as sliders rather than a line of JSON
+// Princess's behaviour sliders (MegaMek's 0-10 scales) and Duke's (MakaMek's bot, duke.rs), shown as sliders rather than a line of JSON
 const SLIDER_LABELS = { fall_shame: "Piloting caution (fall shame)", bravery: "Bravery", hyper_aggression: "Aggression", self_preservation: "Self-preservation",
-  mutual_support: "Herding (mutual support)", anti_crowding: "Anti-crowding", facing_enemies: "Facing enemies" };
+  mutual_support: "Herding (mutual support)", anti_crowding: "Anti-crowding", facing_enemies: "Facing enemies",
+  aggressiveness: "Aggressiveness", heat_limit: "Heat limit", ammo_thrift: "Ammo thrift" };
+const SLIDER_SETTINGS = new Set(["PRINCESS_BEHAVIOR", "DUKE_BEHAVIOR"]);
 function behaviourSliders(o, store) {
   const row = document.createElement("div");
   row.className = "opt sliders";
   const vals = store.values();
   const cur = () => ({ ...o.default, ...(vals[o.key] || {}) });
-  row.innerHTML = `<div class="opt-main"><span class="label">${esc(o.label)}</span><button class="btn small" data-reset title="Back to MegaMek's defaults">Reset</button></div>
+  row.innerHTML = `<div class="opt-main"><span class="label">${esc(o.label)}</span><button class="btn small" data-reset title="Back to the defaults">Reset</button></div>
     ${Object.keys(o.default).map((k) => `<label class="slider"><span>${esc(SLIDER_LABELS[k] || k)}</span><input type="range" min="0" max="10" step="1" data-k="${k}" value="${cur()[k]}"><output>${cur()[k]}</output></label>`).join("")}
     ${o.short ? `<p class="note desc" title="${esc(o.text)}">${esc(o.short)}</p>` : ""}`;
   row.querySelectorAll("input[type=range]").forEach((r) => r.addEventListener("input", () => {
@@ -146,7 +148,7 @@ function openTeamConfig(ti) {
       const det = document.createElement("details");
       det.className = "folder"; det.open = true;
       det.innerHTML = `<summary>${esc(f)}</summary>`;
-      items.forEach((o) => det.appendChild(o.key === "PRINCESS_BEHAVIOR" && o.default && typeof o.default === "object" ? behaviourSliders(o, store) : optionRow(o, store)));
+      items.forEach((o) => det.appendChild(SLIDER_SETTINGS.has(o.key) && o.default && typeof o.default === "object" ? behaviourSliders(o, store) : optionRow(o, store)));
       box.appendChild(det);
     }
     if (!box.children.length) box.innerHTML = `<p class="note">This bot has no settings to change here.</p>`;
