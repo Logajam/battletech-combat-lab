@@ -863,6 +863,9 @@ fn saturation_hit(b: &mut Battle, ctx: &HexCtx, w: ItemId, plan: &ShotPlan) {
     }
     let modi = fire_modes::cluster_modifier(b, attacker, w, plan) + crate::ams::CLUSTER_MODIFIER * engaged;
     let raw = b.roll_2d6();
+    if raw + modi >= 2 {
+        b.ev("BLAST").unit(attacker).sub("ripple").what(&ctx.hex).n(0).emit(b); // the explosion graphic: a ripple of small bursts, when any missile survives the AMS
+    }
     if raw + modi < 2 {
         b.log(format!("      {} saturation: cluster roll {} {:+} (AMS {}) = {} - below 2, every missile destroyed.", wname, raw, modi, names.join(" + "), raw + modi));
         return;
