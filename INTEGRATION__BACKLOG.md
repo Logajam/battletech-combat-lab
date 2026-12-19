@@ -104,37 +104,24 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 ### 2a. Play page (BattleROM)
 
-- P35. GROUP 2 CONTROLS: STUBS A PERSON CANNOT OVERRIDE YET (from P33 (b); Daniel's design, 2026-12-08; "Not fixing these now, just adding
-  them to the todo list"). Rules from the library, pages cited.
-  - (a) PROP ARM when firing prone (R11, Core p.67): matters only when BOTH arms have weapons. No question: once a weapon in one arm fires,
-    the other arm's weapons grey out. That covers the choice.
-  - (b) PICK UP A CLUB (R15, pp.56, 79): an extra action button in the inspector. NOT BUILT (checked 2026-12-12, CR-HELP round 2): the engine picks a club up
-    by itself for ANY unit that fires nothing in a woods / rubble / limb hex (`clubs::maybe_pick_up`), a person's too. Needs a person choice,
-    the engine obeying it, and the button in the Hex tab's "In this hex you can also" (no explanation on it).
-  - (c) EQUIPMENT SETTINGS, what is left (the list at the bottom of the Weapons tab is built, with the bombast laser / capacitor
-    charge and Blue Shield): spikes P6 and the vibroblade P7 are still stubs (`stub_charge_spikes`, `stub_vibroblade`). The SHIELD
-    (P9, p.195, `stub_raise_shield`) is the problem child: it may need the dreaded "Choice" pop-up.
-  - (d) TIED AMMO BINS (H4, p.107): the book's order is the bin with the most damaging shots (one turn's worth), then the one with the most
-    shots left, and only if still tied the controller picks. The engine already applies the first two (`heat.rs`); only the last tie is
-    a random stub (`stub_heat_explosion_bin`). Rare: two bins of the same weapon kind with the same shots left. A pop-up only then.
-  - (e) COMMAND CONSOLE (H6, p.203): in the equipment tab, "which MechWarrior is in charge". Daniel's note: this may open a problem of
-    units needing MORE THAN ONE set of Piloting / Gunnery skills (the console's second warrior; tripods' two or three-person crews, Core p.236),
-    which units and the setup screen do not hold today.
-  - (f) STARTING STATES, what is left (S4, pp.103, 180, 185, 188; activated gear and Nova already take their start state before the first
-    move, Change Record P38c): the other settings per unit (a charged bombast start is only the global `STUB_BOMBAST_START` knob), and an
-    entry in the setup's "configure unit" option.
+- P35. GROUP 2 CONTROLS (from P33 (b); Daniel's design, 2026-12-08). Checked against the code 2026-12-19 (the owner: "Some of these were built I think"):
+  BUILT: (a) prop arm (no question, the other arm greys out); (b) pick up a club (`sw-club` button in the Hex tab, the engine obeys it: `clubs::maybe_pick_up`);
+  (c) vibroblade, retractable blade and shield modes (Weapons tab list; spikes need none: a person's spikes always count in a charge); (d) tied ammo bins
+  (`pick_bin`, the `bin_tie` question); (e) command console ("Pilot (command console)" in the Weapons tab, `console_pilot`).
+  STILL OPEN: (f) STARTING STATES (S4, pp.103, 180, 185, 188): the other per-unit starting settings (a charged bombast start is only the global
+  `STUB_BOMBAST_START` knob) and an entry in the setup's "configure unit" option. Rules from the library, pages cited.
 - P36. GROUP 1: THE DEFENDER'S MID-PHASE CHOICES (from P33 (a); Daniel, 2026-12-08: "Fairly sure megamek already has stubs that pick.
   we'll use their system (Still.)"). No question to the other player: each is decided the way MegaMek decides it, from MegaMek's
   source (cite "MegaMek" in the code). LOS exactly on a hex border R12 (Core pp.56, 73); failed-DFA displacement P10 (pp.80-81); the
   domino step H7 (p.114); which attacks AMS takes R22 (p.206). The engine already decides each one (2026-12-12 audit: `los.rs`,
   `dfa.rs`, `domino.rs`, `ams.rs`); left: check each against MegaMek's source and record where ours matches.
-- P37. GROUP 3: CHOICES NOT MODELLED YET (from P33 (c); Daniel's design, 2026-12-08).
-  - (a) AIMED SHOTS WITH A TARGETING COMPUTER (R10, pp.70, 200): declared PER WEAPON (weapon A aimed, B and C not), so it is a per-weapon
-    MODE in the equipment list, not a whole-attack switch.
-  - (c) CHARGE (P5, p.78): the dreaded "Choice" question, asked in the Physical Attack Phase: FIRST call the charge off when its TN is 13+
-    (and attack another way), THEN which physical weapon counts.
-  - (d) RETRACTABLE BLADE, THE CHOICE ONLY (P8, pp.82, 194-195): whether to extend the blade, made before the attack is committed. The blade
-    punch itself is built (CR-GB, G-B2) and today always extends; the punch / kick table at +4 (old (b)) is built too (CR-GB, G-B1).
+- P37. GROUP 3: CHOICES NOT MODELLED YET (from P33 (c); Daniel's design, 2026-12-08). Checked 2026-12-19:
+  - (a) AIMED SHOTS WITH A TARGETING COMPUTER, per weapon (R10, pp.70, 200). The owner calls it built; NOT closed: the Weapons tab still has ONE targeting
+    computer switch for every weapon (`play_panels.js`, and the open wish "Targeting computer: one aimed-shot button per weapon" in 2a-refine).
+  - (c) CHARGE (P5, p.78): BUILT as the owner wants it, automatic (2026-12-19: "That's supposed to be auto"): `charge::declare` calls the charge off when its number is
+    13+ and a person's spikes always count. Nothing left.
+  - (d) RETRACTABLE BLADE: BUILT as a mode setting (the "Retractable blade" row in the Weapons tab, `blade_extend`, kept retracted = no blade critical check and
+    no blade roll), set any time before the punch is committed. Nothing left.
 - P39. NOTES ON THE PLAY PAGE: HELP TOGGLE + EDITING PASS (Daniel, 2026-12-09: "Most of them need to be hidden behind a help text toggle before
   Help text pass done 2026-12-12 (CR-HELP, Daniel's three rules: no page numbers, no rule "why", only how-to). Open: battle log lines still
   cite pages (Daniel's call whether they go too); F2 (tone) and F8 (drop the Bot features tab?) are still his.
@@ -229,44 +216,24 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
     (Setting a weapon's mode or ammo outside the fire phase is NOT wanted: only what is committed with the fire plan matters.)
     BUILT (2026-12-09, Change Record P38c and P38m): the list at the bottom of the Weapons tab, C3 by networks, AMS and Blue Shield in it.
     STILL TO DO:
-    - C3 / C3i PRE-GAME SETUP already exists in the Lab's team Configure window ("C3 network" folder: `lab_options.js` `drawC3`; FORCES entry
-      `"c3"`; `c3.rs` checks the links when the battle starts). Ask Daniel whether he wants it reachable from the game itself too (Nova already is,
-      in the Weapons tab). Nova CEWS is built (Change Record 2026-12-09); its rule text is only Daniel's paste (Interstellar Operations is not
-      indexed): when IO is indexed, check the engine against the page.
+    - C3 / C3i PRE-GAME SETUP: the owner, 2026-12-19: "Team configure seems fine, and non nova c3 cant connect mid game. We'll leave it as is." (The Lab's Configure team window
+      stays the only place; Nova is in the Weapons tab.) Nova CEWS rule text is only the owner's paste (Interstellar Operations is not indexed): when IO is indexed, check the engine against the page.
     - Check each switched item against the bots / Hydra: bots never get a wish, so their battles are unchanged (reference battles).
     Dumping ammo before the game is a separate wish (no switch exists; ask Daniel when the rules allow it).
-  - P38f. QUESTIONS FOR DANIEL (from mockup v2.1, unanswered): (1) indirect fire is automatic (Core p.70): a mode button, or just a
-    state shown? (2) the guesses: the default tab of each wing per phase, the rules for which tab the inspector opens on, and whether
-    "Mine / Selected" should be a switch.
-- P27. NORMALIZATION OF NAMES PASS (Daniel, 2026-12-07): show the common name of equipment, not the .mtf name: not "IS Ammo MML-7 LRM Artemis Capable 17" but "LRM-Artemis (17)" in the drop-down; the precise name is redundant. Applies to all equipment. The play page's tabs, ammo menus and crits already shorten names (`play_panels.js` `tabName` / `plainName`); left: the "LRM-Artemis (17)" form itself, and the Lab pages and the combat report.
+  - P38f. DECIDED (the owner, 2026-12-19: "lets make the switch automatic"): no indirect-fire mode button; the engine switches between direct and indirect fire by itself
+    (Core p.70). Built that way already (`fire_modes`, `hex_attack`); nothing left. The tab-default guesses stand.
 - P29. ARTILLERY LEFTOVERS (Daniel, 2026-12-03; the 18+ hex shot works, and artillery already fires only at hexes): the TO special case that lets artillery target a UNIT (not now); the TAG and spotting interplay Daniel started to describe.
-- P24. PLACARD TMM / BASE TN BOX COLOUR (Daniel, 2026-12-07): colour-code the TMM / base target-number box on the placard by the movement mode the unit used THIS turn (same colours as the move arrows, `modeCol` in `play.js`, colour-blind palette included).
 - P22b. LATER (from P22, Daniel 2026-12-06): the target detail card as the placard's CLOSE-RANGE INSPECTION MODE (items 1-7 of P22 are built: Change Record 2026-12-06).
 - P21. SPOTTING / TAG / FIRE-PHASE TODO LIST (Daniel, 2026-12-03; "We'll let Sonnet work on them later"). Rules first from
   the library (Core pp.62, 70, 198-199, 203; TO:AUE p.136), cite pages.
-  - (a) ACTION BAR IDEAS, what is left (Undo above Clear is built; modes and ammunition now live in the Weapons tab, P38): move Spot
-    to the RIGHT side (it is still the left context button). The heat widget doubles as a FIRING MODE button, and the left context
-    button cycles the selected weapon's AMMO choices. Alternative: a third context button on the right for mode and ammo.
-    (Older, not ruled on, 2026-12-01: a bigger commit button.)
+  - (a) ACTION BAR IDEAS: the owner (2026-12-19) says "seems fixed"; not re-checked in code (Spot is still a left context button, `play_panels.js` line 98).
   - (b) leftovers (the order itself is built, Change Record 2026-12-03 FIRE ORDER): the declared-fire arrows do not cover attacks
     aimed at a HEX (no target numbers for hex weapons); spot toggles made while looking at one unit stay if another is then picked.
   - (c) A 'MECH MORTAR THAT SEES A HEX TARGET MAY STILL USE A SPOTTER (unit targets do it since 2026-12-03, `mortar_spot`;
     `hex_attack.rs` uses a spotter only without line of sight). It takes its best shot of all its options (direct +3,
     alone +1+2, each spotter).
-- P20 FOLLOW-UP, A BUILDING IS ITS OWN TARGET (Daniel, 2026-12-03: "Technically a building is a different target then the
-  hex, even though it has terrain like qualities."). Core p.56: a target is a building, a unit or a hex; each building hex
-  is a separate target, seen if any level of it is seen, immobile -4, no attack direction; from an adjacent hex a ranged
-  attack always hits; cluster weapons that hit roll the best Cluster Hits result (p.136). Today `hex_attack.rs` treats a
-  building hex as a hex. To build: a third `Aim` (building), damage to its Construction Factor, the adjacent auto-hit and
-  the full cluster, the page offering the building as a target. Needs C2 for the rest of the building rules.
-- P22. SITUATIONAL AWARENESS PASS (Daniel, 2026-12-03; NOT YET SCHEDULED: today is gameplay problem hunting). One pass over
-  what the player sees and keeps in view. It takes in the open items of P3d (P18 removed, Daniel 2026-12-09; the REC layer
-  already steps back through the phases with the camera on each event and its attack arrows):
-  - P3d. UI IDEAS FOR LATER (Daniel, 2026-11-26; `INTEGRATION__UI_SYNC.md` Sections 13 / 13a): vibration and sounds;
-  enemy-turn replay played AUTOMATICALLY with the camera following the enemy's move (step by step, a trail) and its shots (the
-  arrow followed, a pop-up with what fired and the to-hit numbers), then back to the player's view; VARIABLE replay speed;
-  movement animation (bases hop hex to hex, jump over the map); the hexes along an attack line that change the to-hit number
-  highlighted (= C7 (g)).
+- P20 FOLLOW-UP, A BUILDING IS ITS OWN TARGET (the owner, 2026-12-03: "Technically a building is a different target then the hex, even though it has terrain like qualities."; 2026-12-19: "build it in to be prepared for later"). Core p.56. BUILT (CR-BUILDING-TARGET): a building hex is known as a building (`HexCtx::building`, its Construction Factor), a ranged attack from an adjacent hex always hits it, the declaration names it, and a hit logs the damage it WOULD do (a cluster weapon counts its best result). NOT BUILT: the damage itself (buildings are passive terrain; needs C2), a separate "building" Aim in split fire (it is still a hex Aim), the page's own building choice (a building hex is picked as a hex), bots targeting buildings.
+- P22. SITUATIONAL AWARENESS PASS (Daniel, 2026-12-03). The owner, 2026-12-19: "Camera work is done. Still need better sounds." Left: BETTER SOUNDS (and vibration; P3d, `INTEGRATION__UI_SYNC.md` Sections 13 / 13a). The rest of the old P3d list (variable replay speed, movement animation, the line-of-sight highlight C7 (g)) was not mentioned: not re-checked.
 - DESIGN-RECORD AUDIT, still open (2026-11-24, `INTEGRATION__PLAYER_DECISIONS.md` Section 25; re-checked against the page
   2026-12-12, done and stale items removed, numbers kept): (2) range display as MegaMek's: the rings are built, the translucent
   band inside the outer line is not; (3) stacks shrink the sprites; (4) hex card: the Hex tab is built, move cost and risks are
@@ -292,7 +259,7 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
   `check_web_online.py`). Left: the real two-device test (the online bugs in Section 1); commit-then-reveal for simultaneous
   declarations; redeploying the relay so the live site has the reconnect (Daniel's go), then a real-device reconnect test. One team per player; bot
   allies and more than two players wait for a joint design (DECISION_HOMES Section 9a, rows O1-O9).
-- P17 (rest). BRING YOUR OWN UNITS AND FORCES: works (Daniel, 2026-12-03): `.mtf` file picks, Mordel.Net units, MekBay
+- P17 (rest). BRING YOUR OWN UNITS AND FORCES: the owner calls it done (2026-12-19, with the Mordel and MekBay links); NOT closed: route (b), a `.MUL` force file loader, is not built (nothing reads `.mul`), and Mordel.Net's terms were never read. Works (Daniel, 2026-12-03): `.mtf` file picks, Mordel.Net units, MekBay
   custom units and saved forces (Change Record 2026-12-01 / 2026-12-02). Left, found by a code search 2026-12-03: route (b), a
   `.MUL` FORCE FILE loader (nothing in the code reads `.mul`; MekBay forces arrive through MekBay's own service; MekBay's
   `mul-file.util.ts` is the format to read, credit MegaMek in `CREDITS.md`); Mordel.Net's terms of use were never read (ask
