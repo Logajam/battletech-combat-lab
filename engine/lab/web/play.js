@@ -163,6 +163,17 @@ let PROBLEM = null;   // the last report's details, for Copy report and Download
 const FRAMED = window.parent !== window;
 const OWNER = FRAMED ? window.parent : window.opener;
 const ONL = (() => { try { return new URLSearchParams(location.search).get("online") && OWNER && OWNER.__online && OWNER.__online.peer ? OWNER.__online : null; } catch (e) { return null; } })();
+// THE LINK TELLS BOTH PLAYERS WHEN IT DROPS (the owner, 2026-12-19: "make sure both the host and the joiner get a connection lost message"): the waiting message
+// only showed while waiting for the other player's move, so a player whose turn it was heard nothing. A note now shows on either side, when the link goes and when it is back.
+(function watchLink() {
+  if (!ONL || ONL.role === "watcher") return;
+  let was = ONL.peer.state;
+  setInterval(() => {
+    const now = ONL.peer.state; if (now === was) return; was = now;
+    const who = ONL.peerName || "the other player";
+    toast(now === "open" ? `The connection to ${who} is back.` : `The connection to ${who} is lost. ${ONL.peer.autoActive ? "Reconnecting by itself..." : "Menu > Reconnect, or Leave the online game."}`);
+  }, 1000);
+})();
 // Leaving for the Lab. In a frame the Lab is the page underneath: `how` is "close" (take the frame away), "hide" (the game goes on behind the lobby)
 // or "tab" (hand a page of the Lab, a replay or results, to a NEW tab: this page navigating itself would put a second Lab inside the frame, and
 // reloading the Lab underneath would drop the connection). Not in a frame: the page goes there itself, as before.

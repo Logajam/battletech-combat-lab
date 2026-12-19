@@ -75,6 +75,7 @@
     peer.on(onMessage);
     peer.on((m) => {
       if (m.t === "state" && m.state === "open") peer.send({ t: "hello", ...hello() });
+      if (m.t === "bye" && ON.on && ON.role !== "watcher" && peer === ON.peer) { peerLeft(); return; }
       if (m.t === "room-gone" && ON.role !== "watcher") dropRec();        // nothing to rejoin: the next visit does not try again (the save stays, for "From this browser's saved game")
       if (m.t === "auto" || m.t === "room-gone") status();
     });
@@ -200,8 +201,9 @@
     leave.hidden = !ON.on;
     if (!ON.on) { b.querySelector(".l").textContent = "Host / Join"; b.disabled = false; st.textContent = ""; rd.dataset.mode = ""; if (window.drawSpare) window.drawSpare(); else { rd.classList.add("spare"); rd.disabled = true; } return; }
     rd.dataset.mode = "ready"; rd.classList.remove("on"); rd.removeAttribute("aria-pressed");   // the slot's Spectate toggle (lab_units.js) is not the lobby's
-    b.querySelector(".l").textContent = "Lobby";
     const closed = ON.peer.state !== "open";
+    b.querySelector(".l").textContent = closed ? "Leave online" : "Lobby";
+    b.title = closed ? "The link to the other player is down: leave the online game and go back to a normal offline setup" : "";
     const who = ON.peerName || "the other player";
     if (closed) {
       showReady("Reconnect");
@@ -438,12 +440,24 @@
     const inGame = ON.on && ON.started && ON.game && ON.role !== "watcher";
     if (inGame && asked !== true && !confirm(`Leave the online game with ${ON.peerName || "the other player"}?\n\nYou can come back to it: press Host / Join, or open BattleROM again on this device.`)) return;
     if (inGame) writeRec();
+    teardown(true);
+  }
+  // everything of the online side put away: the game page, the link (with a goodbye when it is our choice), the boxes, the teams back to a normal setup
+  function teardown(sayBye) {
     if (frameAlive()) window.closeGameFrame();
-    if (ON.peer) ON.peer.close();
+    if (ON.peer) { if (sayBye && ON.role !== "watcher") ON.peer.bye(); else ON.peer.close(); }
     for (const w of ON.watchers.values()) w.peer.close();
     $("online-box").classList.remove("open");       // the box must not stay up with nothing to close it (the Lobby button only starts a new connection now)
     ON.on = false; ON.peer = null; ON.started = false; ON.save = null; ON.rx = null; ON.watchers = new Map(); ON.wstream = []; ON.feedId = null; ON.roster = null; ON.role = null;
     clearReady(); unlock(); window.drawTeams(); status();
+  }
+  // THE OTHER PLAYER LEFT THE GAME ON PURPOSE ("bye"): nobody is coming back to this room, so the online side ends here at once and the lobby is a normal offline
+  // setup again (the owner, 2026-12-19). The game's save stays: it can be continued from "From this browser's saved game".
+  function peerLeft() {
+    const who = ON.peerName || "The other player", wasStarted = ON.started;
+    dropRec();
+    teardown(false);
+    $("run-error").textContent = `${who} left the game${wasStarted ? ". The online game is over here" : ""}. You are back in a normal offline setup${wasStarted ? "; the game is kept in this browser's saved game" : ""}.`;
   }
   async function connect(joinCode) {
     if (!userName()) { $("run-error").textContent = "Type your name in the Online box first: it becomes your team's name."; $("user-name").focus(); return; }
@@ -659,6 +673,8 @@
   watchPoll();
   $("online-btn").addEventListener("click", () => {
     if (!ON.on) return connect(ON.pendingJoin);
+    // the link is down: this button is the way out (Leave), so a dead game never locks the front page (the owner, 2026-12-19)
+    if (ON.peer && ON.peer.state !== "open") return leave();
     $("online-box").classList.toggle("open");           // Lobby: the name, the status and Leave
   });
   // The error toast (#run-error) and the online box / runs pop-up all float at the bottom edge of the info bar; the toast sat ON TOP of the box
