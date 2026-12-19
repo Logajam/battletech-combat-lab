@@ -74,6 +74,7 @@ A battle's file also carries `teams` ({unit: team}) so a search can say "a Blue 
 | `HEAT_LEVEL` | heat at the end of the Heat Phase: n = heat now, sub = the highest heat-scale step at or below it (0, 5, 8, 10, 13, 14, 15, 17, 18, 19, 20, 22, 23, 24, 25, 26, 28, 30) |
 | `TARGET_CHOSEN` | a unit's declared target: unit picks other |
 | `MOVE_CHOSEN` | the move a unit chose: sub = mode, what = destination hex, n = MP |
+| `BLAST` | an area-effect detonation, for the play page's explosion graphic: what = the centre hex, sub = style (ripple, big, mine), n = the radius in hexes, unit = who set it off |
 | `HOLD_FIRE` | a unit that could not or would not fire: what = the reason |
 
 ### What is and is not recorded (known limits)

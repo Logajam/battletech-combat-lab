@@ -34,6 +34,8 @@ const PB = {
   footstep: null,    // FOOTSTEP SOUND HOOK (Daniel: "Eventually I'd like an audible 'Foot step' sound per hex moved"): a function({unit, hex, n, mode, jump}) called per hex (jump: a jump's landing)
   turnstep: null,    // FACING SOUND HOOK (Daniel, 2026-12-16: "muted version when it spends a tick changing facing"): a function({unit, hex, mode}) per facing tick
   jumpstart: null,   // JUMP SOUND HOOK (Daniel, 2026-12-16: "Rocket and thump sound for jumping"): a function({unit, from, to, mode, ms}) as a jump's arc starts
+  blasts: [],        // the explosions being shown: {hex, style, n, t, seed} (t 0..1 through the blast; drawPbBlasts)
+  blast: null,       // EXPLOSION SOUND HOOK (the owner, 2026-12-19: "an explosion graphic ... as well as an explosion sound"): a function({hex, style, n, ms}) as a blast starts
   attackSound: null, // WEAPON SOUND HOOK (Daniel, 2026-12-16: "accompanied by weapon sound effects someday"): a function({unit, target, weapons, fire}) as each line starts
 };
 const PB_HEX = 300, PB_MOVE_CAP = 5000, PB_JUMP = 800, PB_LEAD = 250, PB_SPEEDS = [0.5, 1, 2, 4];
@@ -116,6 +118,10 @@ async function pbDrain() {
           PB.aim = null;
         }
         PB.stepping = false;
+      }
+      else if (PB.on && !PB.skip && S.board && st.k !== "decl") {
+        const bs = (it.events || []).filter((e) => e.k === "BLAST" && e.w && !e.o).map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0 }));
+        if (bs.length) { if (!shown) { shown = true; pbBar(true); } PB.track = false; PB.aim = null; await pbGate(); await pbBlast(bs); }
       }
       pbApply(it);
       if (show) redraw();
@@ -232,6 +238,53 @@ async function pbDecl(it) {
     if (shots.length) { shown++; await pbAttack(st.unit, t, shots, fire); }
   }
   if (!shown && !PB.skip) await pbHold(it);
+  await pbHexBlasts(it, shown > 0);
+}
+// THE EXPLOSIONS (the owner, 2026-12-19: "Weapons that produce AE damage should have an explosion graphic when they go off as well as an explosion
+// sound. Size should be based on the blast radius, and how the attack is delivered."). Three styles: "ripple" (airburst mortars, Apollo saturation)
+// is a handful of small bursts, "mine" the same at ground level, "big" (artillery, booby traps) one blast that grows to the radius. The engine
+// sends a BLAST event wherever the blast lands (a scatter lands where it landed: events.rs); a hit on a unit target has none, its ATTACK event
+// is the blast, at the target's hex.
+const PB_BLAST_MS = { big: 900, ripple: 800, mine: 700 };
+function pbShotBlasts(shots, hex) {
+  const out = [], seen = new Set();
+  for (const e of shots) {
+    if (!e.ok || (e.s !== "artillery" && e.s !== "homing" && e.s !== "area_effect")) continue;
+    const style = e.s === "area_effect" ? "ripple" : "big";
+    if (seen.has(style)) continue; seen.add(style);
+    out.push({ hex, style, n: style === "big" ? 1 : 0 });
+  }
+  return out;
+}
+// the blasts of a declaration's events that have no unit-target arrow: a hex shot (an arrow from the attacker to the hex first), a booby trap, a mine
+async function pbHexBlasts(it, hadArrow) {
+  const st = it.step, es = (it.events || []).filter((e) => e.k === "BLAST" && e.w);
+  if (!es.length || PB.skip) return;
+  const A = pbUnit(st.unit);
+  const list = es.map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0, by: e.u }));
+  // the arrow from the shooter to the first hex, as a unit shot's arrow, when the shooter fired it
+  const first = list.find((x) => x.by === st.unit && A && A.hex && x.hex !== A.hex);
+  if (first && st.of !== "phys") {
+    const tm = pbAttackTimes(dist(A.hex, first.hex), 1);
+    PB.aim = { a: A.hex, t: 0 }; await pbSettle(PB_SWING_MAX);
+    await pbGrow({ a: A.hex, b: first.hex, kind: "fire" }, tm.line);
+  }
+  if (PB.skip) { PB.anim = null; return; }
+  PB.aim = { a: list[0].hex, t: 0 };
+  await pbBlast(list); PB.anim = null;
+}
+// plays blasts together (all start at once; a ripple's bursts are staggered inside it); resolves when the longest is over
+async function pbBlast(list) {
+  const ms = Math.max(...list.map((b) => PB_BLAST_MS[b.style] || 800));
+  PB.blasts = list.map((b, i) => ({ ...b, t: 0, seed: i * 7 + 3 }));
+  for (const b of list) pbHook(PB.blast, { hex: b.hex, style: b.style, n: b.n, ms: (PB_BLAST_MS[b.style] || 800) / PB.speed });
+  let done = 0, last = performance.now();
+  while (done < ms && !PB.skip) {
+    await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now;
+    for (const b of PB.blasts) b.t = Math.min(1, done / (PB_BLAST_MS[b.style] || 800));
+    drawMap();
+  }
+  PB.blasts = []; drawMap();
 }
 // AN ATTACK, AS DECLARED (Daniel, 2026-12-16: "Declarations."): the line grows out of the attacker towards the target, the camera on its tip; the
 // card lists the weapons with their to-hit numbers. What hit is shown at the phase's end, as before.
@@ -243,7 +296,10 @@ async function pbAttack(a, t, shots, fire) {
   PB.aim = { a: A.hex, t: 0 }; await pbSettle(PB_SWING_MAX);
   if (typeof PB.attackSound === "function") try { PB.attackSound({ unit: a, target: t, weapons: shots.map((e) => e.w || e.k), fire }); } catch (e) { /* a sound hook must never stop the game */ }
   await pbGrow({ a: A.hex, b: T.hex, kind: fire ? "fire" : "phys" }, tm.line);
-  if (!PB.skip) await pbWait(tm.show - tm.line);
+  // an area-effect hit at the target explodes WHEN THE ARROW ARRIVES, inside the linger (the owner, 2026-12-19)
+  const bl = fire ? pbShotBlasts(shots, T.hex) : [];
+  if (!PB.skip && bl.length) await Promise.all([pbBlast(bl), pbWait(tm.show - tm.line)]);
+  else if (!PB.skip) await pbWait(tm.show - tm.line);
   PB.anim = null; PB.card = null; drawSelCard();
 }
 // A UNIT THAT HOLDS FIRE: its turn in the declarations, so the camera turns to it and its card says so for a moment (with why, when the engine said)
@@ -291,6 +347,42 @@ function drawPbLine(layer) {
   el("line", { ...line, stroke: col, "stroke-width": 4.5 * s, "stroke-dasharray": fire ? "" : `${3 * s} ${3 * s}` }, layer);
   el("circle", { cx: xe, cy: ye, r: 5 * s, fill: "#fff", stroke: col, "stroke-width": 2 * s, "pointer-events": "none" }, layer);
   if (a.done) el("polygon", { points: HP(a.b, 0.96, uh), fill: "none", stroke: col, "stroke-width": 3 * s, "pointer-events": "none" }, layer);
+}
+// the pieces of a blast at progress t (0..1), in hex radii around its hex: {dx, dz, up, r, a, ring}. dx, dz: an offset in hex radii; up: height in hex
+// radii (a mine bursts from below the ground); r: radius in hex radii; a: opacity; ring: a ground ring (the shock wave) instead of a ball. One generic
+// animation (the owner: "a single generic animation"), scaled by the style
+function blastPieces(b) {
+  const t = b.t, out = [], e = (u) => 1 - (1 - u) * (1 - u);
+  if (b.style === "big") {
+    const R = 1 + b.n * 1.73, g = e(Math.min(1, t * 1.15));
+    out.push({ dx: 0, dz: 0, up: 0.35 * g, r: R * g, a: 0.85 * (1 - t) ** 1.5, ring: false, core: 1 - t });
+    out.push({ dx: 0, dz: 0, up: 0, r: R * e(Math.min(1, t * 1.4)), a: 0.9 * (1 - t), ring: true });
+    return out;
+  }
+  const mine = b.style === "mine", n = mine ? 3 : 5;
+  for (let i = 0; i < n; i++) {
+    const h = Math.sin((b.seed + i + 1) * 12.9898) * 43758.5453, f1 = h - Math.floor(h), f2 = (h * 7.1) - Math.floor(h * 7.1);
+    const t0 = i * (mine ? 0.18 : 0.15), u = (t - t0) / 0.45; if (u <= 0 || u >= 1) continue;
+    out.push({ dx: (f1 - 0.5) * 1.1, dz: (f2 - 0.5) * 1.1, up: mine ? -0.15 + 0.35 * e(u) : 0.2 * e(u), r: (mine ? 0.3 : 0.5) * e(u), a: 0.9 * (1 - u), ring: false, core: 1 - u });
+  }
+  return out;
+}
+// the explosions being shown, drawn by `drawMap` after the attack line: a bright ball that fades, with a ring on the ground; flat view: seen from above
+function drawPbBlasts(layer) {
+  if (!PB.blasts || !PB.blasts.length) return;
+  for (const b of PB.blasts) {
+    const [cx, cy] = at(b.hex, 0); if (cx == null) continue;
+    const [px] = P(b.hex, 1, 0), hr = Math.abs(px - cx) || sc(b.hex) * 30, three = typeof MV !== "undefined" && MV.is3d && MV.is3d();
+    for (const p of blastPieces(b)) {
+      const x = cx + p.dx * hr, y = cy + p.dz * hr * (three ? 0.5 : 1) - (three ? p.up * hr : 0), r = Math.max(0.5, p.r * hr);
+      if (p.ring) el("ellipse", { cx: x, cy: y, rx: r, ry: three ? r * 0.5 : r, fill: "none", stroke: "#ffd98a", "stroke-opacity": p.a, "stroke-width": Math.max(1.5, hr * 0.08), "pointer-events": "none" }, layer);
+      else {
+        el("circle", { cx: x, cy: y, r, fill: "#ff7a1a", "fill-opacity": p.a * 0.55, "pointer-events": "none" }, layer);
+        el("circle", { cx: x, cy: y, r: r * 0.55, fill: "#ffd24a", "fill-opacity": p.a * 0.8, "pointer-events": "none" }, layer);
+        el("circle", { cx: x, cy: y, r: r * 0.22, fill: "#fff", "fill-opacity": p.a * (p.core || 0), "pointer-events": "none" }, layer);
+      }
+    }
+  }
 }
 // THE PLAYBACK BAR: pause / play, one action at a time while paused, the speed, skip the rest, and whether the camera follows
 function pbBar(on) {

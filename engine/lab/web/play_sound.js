@@ -26,7 +26,7 @@ const SND_FILES = {
   // rocket: "sounds/rocket.ogg", land: "sounds/land.ogg",
 };
 // each sound's shortest gap (ms) from the last time it played: closer calls are dropped, not queued
-const SND_GAP = { select: 40, reselect: 40, press: 40, toggle_on: 40, toggle_off: 40, step: 60, turn: 60, rocket: 150, land: 60 };
+const SND_GAP = { select: 40, reselect: 40, press: 40, toggle_on: 40, toggle_off: 40, step: 60, turn: 60, rocket: 150, land: 60, blast_big: 200, blast_ripple: 200, blast_mine: 200 };
 const SND_VOICES = 6;                         // at most this many sounds at once
 const SND_LEVELS = ["10", "25", "50", "75", "100"];   // the Menu's volume steps, percent
 const SND = {
@@ -111,11 +111,29 @@ const SND_SYNTH = {
     f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(900, t + dur * 0.3); f.frequency.linearRampToValueAtTime(400, t + dur);
     return sndNoise(c, out, t, dur, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + dur * 0.25); g.gain.setValueAtTime(0.35, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); });
   },
+  // THE EXPLOSIONS (placeholders, the owner, 2026-12-19: look and sound are ours to pick): a big blast is a low boom with a noise crack that
+  // rumbles out; a ripple is a few staggered small pops; a mine is the same pops, lower and duller
+  blast_big: (c, out, t) => {
+    sndTone(c, out, t, { f0: 90, f1: 30, dur: 0.7, peak: 1 });
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(180, t + 0.8);
+    return sndNoise(c, out, t, 0.85, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85); });
+  },
+  blast_ripple: (c, out, t) => {
+    let end = t;
+    for (let i = 0; i < 5; i++) { const at = t + i * 0.11 + (i % 2) * 0.02; sndTone(c, out, at, { f0: 160, f1: 60, dur: 0.14, peak: 0.45 }); end = sndNoise(c, out, at, 0.16, (() => { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1500; return f; })(), (g) => { g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.3, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.16); }); }
+    return end;
+  },
+  blast_mine: (c, out, t) => {
+    let end = t;
+    for (let i = 0; i < 3; i++) { const at = t + i * 0.13; end = sndTone(c, out, at, { f0: 110, f1: 40, dur: 0.2, peak: 0.6 }); }
+    return end;
+  },
 };
 // the playback's movement hooks (play_playback.js): a hex entered steps (a jump's landing thumps), a facing tick is the muted step, a jump's arc roars
 PB.footstep = (e) => sndPlay(e.jump ? "land" : "step");
 PB.turnstep = () => sndPlay("turn");
 PB.jumpstart = (e) => sndPlay("rocket", { ms: e.ms });
+PB.blast = (e) => sndPlay("blast_" + (e.style === "ripple" || e.style === "mine" ? e.style : "big"));
 // the Menu's on / off items that click like a switch (play_controls.js `act`); Sound itself plays its own, once it is on
 const SND_MENU_TOGGLES = new Set(["cvd", "rings", "los", "help", "labels", "atk", "fx", "dbg", "ids", "view3d"]);
 
