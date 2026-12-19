@@ -124,7 +124,7 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
   settings default to MakaMek's values (aggressiveness 0.5, heat limit 5, ammo thrift 3, rear-arc caution and flank bonus on).
 - Test: rust engine/core/tests/duke.rs::a_duke_team_plays_a_whole_battle_with_its_own_notes_and_no_physical_attack
 - Test: rust engine/core/tests/duke.rs::settings_default_to_makameks_values
-- Fingerprint: ce29789ee527
+- Fingerprint: 24437e860c76
 - Status: built
 
 ## Tombstones

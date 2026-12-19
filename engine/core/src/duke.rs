@@ -19,16 +19,20 @@
 //! - DEFENSIVE: for each enemy, its chance to hit x damage of every weapon it could fire back, added up, times the arc bonus of the side
 //!   of this unit it would hit; summed over the enemies.
 //! - ARC BONUS (`FiringArcExtensions.GetArcMultiplier`): rear 2, either side 1.5, front 1.
+//!
 //! The spot with the FEWEST ENEMIES IN ITS REAR ARC wins; among those, the highest  A x offensive - (1 - A) x defensive  (A = the
 //! team's aggressiveness, 0 = fully cautious, 1 = fully aggressive); then the path that moves more hexes; then walk before run before
 //! jump.
+//!
 //! SETTINGS (the team's Configure window; MakaMek's own values are the defaults): `DUKE_BEHAVIOR` sliders 0-10: aggressiveness
 //! (A = slider / 10; MakaMek's slider, 5 = 0.5 by the owner's call), heat limit (5) and ammo thrift (3, the 3 of 3 / (shots + 3));
 //! `DUKE_REAR_ARC_FIRST` (on: the rear-arc count decides first; off: it is ignored) and `DUKE_FLANK_BONUS` (on: the arc bonus
 //! above; off: every side counts 1).
+//!
 //! WHICH UNIT MOVES NEXT (`UnitPriorityCalculator`): by role (`GetTacticalRole`): an LRM boat (20 or more LRM tubes) 90, a scout
 //! (walk 6+) 20, a brawler (walk under 4) 30, a jumper (walk 4-5 with jump jets) 25, any other 50; +30 when no enemy is left to move,
 //! and a brawler -30 while enemies are still to move; a prone unit 0. The highest moves first.
+//!
 //! FIRING (`WeaponsEngine`, `WeaponSelectionEvaluator`): units declare in roster order (the first that has not declared). The target
 //! is the enemy whose best torso twist scores most (the same offensive sum, with the arc bonus). Weapons are taken by chance to hit,
 //! then damage, both highest first; one is skipped if it would take the unit's projected heat (heat now + movement heat + other heat
@@ -381,9 +385,7 @@ fn with_action<T>(b: &mut Battle, u: UnitId, action: &ArcAction, f: impl FnOnce(
 
 /// The target: the enemy whose best torso action scores most (`WeaponsEngine`); None when no weapon could hit any.
 pub fn choose_target(b: &mut Battle, attacker: UnitId) -> Option<UnitId> {
-    if b.units[attacker].hex.is_none() {
-        return None;
-    }
+    b.units[attacker].hex.as_ref()?; // not on the map
     let unavailable = crate::ammo::unavailable_weapons(&b.units[attacker]);
     let actions = arcs::arc_options(&b.units[attacker], "ranged");
     let mut best: Option<(f64, UnitId)> = None;
