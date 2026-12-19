@@ -175,7 +175,7 @@ def main():
                "info": {"bots": info["bots"], "default_board": info["default_board"], "skill_table": info["skill_table"]}}
     json.dump(catalog, open(os.path.join(out, "catalog.json"), "w"), separators=(",", ":"))
     shutil.copy(os.path.join(engine, "defaults", "config.json"), os.path.join(out, "defaults.json"))
-    for n in ("manifest.json", "icon-192.png", "icon-512.png", "logo.svg", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "index.html", "play.html", "app_height.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "boardart.js", "lab_log.js", "bug_report.js", "weapon_names.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "three.min.js", "lab.css", "lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js", "custom_units.js", "online.js", "lab_online.js", "options.json", "mekbay_units.json", "availability.json"):
+    for n in ("manifest.json", "icon-192.png", "icon-512.png", "logo.svg", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "index.html", "play.html", "app_height.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "boardart.js", "lab_log.js", "bug_report.js", "weapon_names.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "three.min.js", "lab.css", "lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js", "manual.js", "custom_units.js", "online.js", "lab_online.js", "options.json", "mekbay_units.json", "availability.json"):
         shutil.copy(os.path.join(engine, "lab", "web", n), os.path.join(out, n))
     # MegaMek's own picture of every stock 'Mech (tools/make_mechsprites_all.py), loaded one at a time by the 3D view; unchanged, with their credit file
     shutil.rmtree(os.path.join(out, "sprites"), ignore_errors=True); shutil.copytree(os.path.join(engine, "lab", "web", "sprites"), os.path.join(out, "sprites"))
@@ -191,6 +191,9 @@ def main():
     except Exception:
         sha = "unknown"
     open(os.path.join(out, "build.json"), "w").write(json.dumps({"updated": updated, "build": sha}))
+    # the Manual tab's "last updated" date of each bot (manual.js): from the code's own history, so it cannot go stale
+    sys.path.insert(0, os.path.join(ROOT, "tools")); import make_manual_dates
+    open(os.path.join(out, "manual_dates.json"), "w").write(json.dumps(make_manual_dates.dates(ROOT)))
     # the page loads the glue before lab.js
     html = open(os.path.join(out, "index.html"), encoding="utf-8").read()
     # coi.js first: it makes the page cross-origin isolated (a service worker adds the headers), which BattleROM's play worker

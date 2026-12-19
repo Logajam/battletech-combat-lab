@@ -1,6 +1,20 @@
+### 2026-12-19 (CR-MANUAL-TAB) - The Manual tab on the front page - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-19: "The 5th tab on the front page. Put it to the left of units. 'Manual' Gives a description of the features in BattleROM, how they're supposed to work. Controls, and descriptions and sources for the bots (Including the last time they were updated.) Units is still the primary tab that is open when you load the page." and, for the layout, "Build it that way": one page of short sections, each a heading that opens on tap, closed but the overview.
+- **Built:** `engine/lab/web/manual.js` (the sections, written from the current code; native `<details>`, so find-in-page searches closed sections), a `page-manual` section and first tab in `index.html`, `.man-*` styles in `lab.css`. Sections: overview (open), Units tab, Map tab, Options tab, Results tab, playing and watching, controls (desktop and phone), the map views and overlays, online play, saving and files, troubleshooting, the six bots (description, source, last updated), credits. Features and controls only, no rules text.
+- **Bot dates:** not typed: `tools/make_manual_dates.py` takes the date of the last commit that touched each bot's code (`BOT_FILES`: add a new bot's files there); `tools/build_web_lab.py` writes it into the site as `manual_dates.json`, `publish_web_lab.py` expects it. A page served without a build says so. Hydra's date moves by itself when its code does.
+- **Also touched:** `engine/lab/src/main.rs` (the desktop Lab's page list), `make_lab_demo.py`, `lab_results.js` (the problem report's tab list). A new bot needs: its entry in `manual.js` `BOTS` and `BOT_FILES`.
+- **Test:** `tests/check_web_manual.py` (in `run_checks.py`'s web list): desktop and phone size, Manual first and Units still the page that opens, sections closed but the overview, headings open, six bots with sources and dates, no sideways scroll on the phone.
+
 ### 2026-12-19 (CR-DEBUG-RESET) - Debug info: a one-time reset of the saved choice - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-19: "debug info should be off by default in the next publish", then "Add the reset". **Cause of what he saw:** nothing was on by default (`play.js` `O.dbg` has been off since 2026-12-15); each browser remembers the toggle (`bm_dbg`), so a browser that once turned it on kept it on. **Built:** `play.js` clears `bm_dbg` once and notes it (`bm_dbg_reset`); a toggle after that is kept. Debug info, widget labels, the recorder and the help notes all start off; the Verbose rules setting is a rule, not a display, and is unchanged. **Test:** `tests/check_web_watch.py`.
+
+### 2026-12-19 (CR-DUKE-SHUTDOWN) - Duke shuts down and restarts as MakaMek's bot does, through the person's shutdown - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-19, on the list of Duke's departures from MakaMek: "2. We have a shutdown button for humans, may as well let the bot use it. 3. Aren't we using the books attack direction already? 1 and 4 can be left out." (3: yes, Duke uses the book's attack direction; MakaMek reads its firing arcs. It stays as it is.)
+- **Built:** `duke::power_request` (MakaMek's `EndPhaseEngine`: shut down at heat 25+, or 23+ with ammunition; restart only when automatic or at a 50%+ chance) answers the same question a person's power button does, in `heat::overheat_checks` (Core p.105): the same shutdown, restart roll, log lines and events. Duke decides afresh each turn, so it keeps no held-off mark and never writes a person's choices (writing one would make its unit count as a person's). A Duke shut down by heat follows the same restart rule, as MakaMek's does.
+- **Tests:** `engine/core/tests/duke.rs`: the thresholds and the 50% restart rule; a hot Duke shuts down "by choice, p.105" through a real Heat Phase and restarts in a later one. Reference battles unchanged (no Duke in them).
 
 ### 2026-12-19 (CR-DUKE) - Duke: MakaMek's bot, translated, as a sixth selectable bot - REVIEW PENDING (higher-level model)
 

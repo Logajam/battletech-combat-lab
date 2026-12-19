@@ -47,6 +47,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `lab_results.js` (29): `savedGame`, `refreshResume`, `openPlay`, `resumeGame`, `openGameFile`, `playGame`, `runBatch`, `drawResults`, `freshSeed`, `reportCrashes`, `reportFlag`, `labReportFacts`, `openReport`, `drawCrashes`, `applySetup`, `loadUnitStats`, `showCritMap`, `filterByCause`, `bucketFor`, `fillRange`, `drawFilterForm`, `addUnitCondition`, `readFilter`, `openReplay`, `show`, `demoDone`, `demoMatches`, `demoSummary`, `demoApi`
 - `lab_editor.js` (85): `EMPTY`, `LOC_RE`, `ARMOR_KEYS`, `KEY_OF`, `STRUCT_ROWS`, `SHEET_POS`, `slotCap`, `FIXED`, `isFixed`, `ACTUATORS`, `ENGINES`, `GYROS`, `E`, `COCKPITS`, `STRUCTURES`, `ARMORS`, `MYOMERS`, `CONFIGS`, `configOf`, `ARM_TO_LEG`, `LEG_TO_ARM`, `QUAD_NAMES`, `TECHBASES`, `SHEET`, `newSheet`, `createSheetWindow`, `equipment`, `normName`, `stripTags`, `lookupEq`, `loadEquipment`, `pretty`, `PHYSICAL_RE`, `folderOf`, `FOLDERS`, `ammoBase`, `ammoFits`, `Mtf`, `sheetTons`, `engineRating`, `engineKind`, `engineFree`, `gyroKind`, `cockpitKind`, `sinkInfo`, `isClanTech`, `sinkItem`, `isSinkSlot`, `sinkSlotSize`, `isJetSlot`, `STRUCT_SLOT`, `isStructSlot`, `allSlots`, `itemsOf`, `PREFER`, `placeRun`, `takeEmpty`, `clearNamed`, `rebuildEngineGyro`, `rebuildCockpit`, `convertConfig`, `expectedStructSlots`, `MASC_PLACEHOLDER`, `addToTray`, `maybeTrayForTypes`, `sheetChecks`, `placeMany`, `openSheet`, `evalSheet`, `sheetBv`, `opts`, `drawSheet`, `sheetChanged`, `wireSheet`, `dropOn`, `dropOnTray`, `slotClick`, `useDesign`, `modifiedEntry`, `BV_ASKED`, `askMissingBv`, `fillMissingBv`, `closeSheet`, `wireRaise`, `wireSheetWindow`
 - `lab_start.js` (7): `lastUpdated`, `autoResume`, `start`, `openPlayedGame`, `openStoredReplay`, `RUNS_STEPS`, `runsStep`
+- `manual.js` (0): 
 - `custom_units.js` (0): 
 - `online.js` (0): 
 - `lab_online.js` (0): 
@@ -63,7 +64,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `history`
   - sent: tt_layer.js:74
   - special-cased: play.js:198, play.js:200, play.js:215
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:633, core/src/seat_link.rs:100, lab/src/main.rs:426, wasm/src/lib.rs:309
+  - rust: core/src/play_session.rs:149, core/src/play_session.rs:633, core/src/seat_link.rs:100, lab/src/main.rs:427, wasm/src/lib.rs:309
 - `los_from`
   - sent: play_questions.js:1300
   - special-cased: play.js:198
