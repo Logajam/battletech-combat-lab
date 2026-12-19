@@ -110,6 +110,26 @@ const { chromium } = require('playwright');
   out.bld = await page.evaluate(() => { const V = MV.tabletop().three, R = V.propCtx ? V.propCtx.HZh : 0; let n = 0, over = 0, worst = 0, below = 0;
     for (const set of V.propSets) for (const it of set.items) { if (!it.h || !it.h.bld) continue; const top = it.y + (it.sy || 0); n++; if (top > it.h.top + R * 0.5 + 1) { over++; worst = Math.max(worst, top - it.h.top); } if (it.y < it.h.top - 0.5) below++; }
     return { hexes: V.M.list.filter((h) => h.bld).length, pieces: n, over, worst, below, hz: R }; });
+  // the owner, 2026-12-19: no window or floor band on the part of a wall that touches a neighbouring building (it runs from its roof down by its
+  // height), but the part above a lower roof is open air and does get them. A wall piece lying in another building's tile must be OUTSIDE that
+  // neighbour's body; `exposed` counts the ones that are (taller building above a shorter one).
+  out.shared = await page.evaluate(() => { const V = MV.tabletop().three, M = V.M, R = 34, HZ = Math.max(R * 0.12, V.propCtx.HZh);
+    const near = (x, z) => { let best = null, bd = 1e18; for (const h of M.list) { const d = (h.x - x) ** 2 + (h.z - z) ** 2; if (d < bd) { bd = d; best = h; } } return best; };
+    let wall = 0, inside = 0, exposed = 0;
+    for (const set of V.propSets) for (const it of set.items) { if (!it.h || !it.h.bld || !(it.sz === 0.9 || it.sz === 1.3)) continue; wall++; const o = near(it.x, it.z);
+      if (o && o !== it.h && o.bld) { const lo = o.top - Math.max(R * 0.4, Math.max(1, o.bld.h) * HZ), yy = it.y + (it.sy || 0) / 2; if (yy > lo - 0.01 && yy < o.top + 0.01) inside++; else exposed++; } }
+    let pairs = 0, taller = 0; for (const h of M.list) if (h.bld) for (const l of [[1,0],[0,1]]) { /* roofs of adjacent building hexes */ } for (const h of M.list) { if (!h.bld) continue; const [c, r] = [h.c, h.r]; for (const nl of [String(c + 1).padStart(2, '0') + String(r).padStart(2, '0'), String(c).padStart(2, '0') + String(r + 1).padStart(2, '0')]) { const o = M.hexes.get(nl); if (o && o.bld) { pairs++; if (Math.abs(o.top - h.top) > 1) taller++; } } }
+    return { wall, inside, exposed, pairs, taller, hz: HZ }; });
+  // a tall building (roof 8, 8 levels) beside a short one (roof 3, 3 levels, both on the ground): the tall one's wall is open air above the short roof, so it gets windows
+  // there and none where the two bodies touch; a taller NEIGHBOUR hides the whole face (nothing of the short one is above its roof)
+  out.tall = await page.evaluate(() => { const tt = MV.tabletop(), hx = {}; for (let c = 1; c <= 4; c++) for (let r = 1; r <= 4; r++) hx[String(c).padStart(2, '0') + String(r).padStart(2, '0')] = { l: 0, f: {} };
+    hx['0202'] = { l: 8, f: { bldg_elev: 8 }, b: 1 }; hx['0302'] = { l: 3, f: { bldg_elev: 3 }, b: 1 };
+    tt.setBoard({ width: 4, height: 4, hexes: hx }); const V = tt.three, M = V.M, R = 34, HZ = Math.max(R * 0.12, V.propCtx.HZh), A = M.hexes.get('0202'), B = M.hexes.get('0302');
+    const near = (x, z) => { let best = null, bd = 1e18; for (const h of M.list) { const d = (h.x - x) ** 2 + (h.z - z) ** 2; if (d < bd) { bd = d; best = h; } } return best; };
+    const o = { fromA: 0, aboveB: 0, belowRoofB: 0, fromB: 0 };
+    for (const set of V.propSets) for (const it of set.items) { if (!it.h || !it.h.bld || !(it.sz === 0.9 || it.sz === 1.3)) continue; const t = near(it.x, it.z), yy = it.y + (it.sy || 0) / 2;
+      if (it.h === A) { if (t === B) { o.fromA++; if (yy > B.top) o.aboveB++; else o.belowRoofB++; } } else if (it.h === B && t === A) o.fromB++; }
+    return o; });
   await page.close();
   // ---- 4: no WebGL
   page = await open('?view=3d', true); await page.waitForTimeout(1500);
@@ -182,6 +202,10 @@ def main():
     ck(o["hexAt"] is not None and o["card"] and o["card"].startswith("Hex "), f"the view finds the hex under a point and a long press opens the inspector on it ({o['hexAt']}, {o['card']})")
     bl = o["bld"]
     ck(bl["hexes"] > 5 and bl["pieces"] > 5 and bl["over"] == 0 and bl["below"] > 0, f"a building is drawn down from its roof, nothing of it above the roof, where a 'Mech on the roof stands ({bl})")
+    sh = o["shared"]
+    ck(sh["wall"] > 20 and sh["inside"] == 0, f"no window or floor band is drawn on a wall where two buildings touch ({sh})")
+    tl = o["tall"]
+    ck(tl["aboveB"] > 0 and tl["belowRoofB"] == 0 and tl["fromB"] == 0, f"a taller building has windows on its wall above a shorter neighbour's roof and none where the walls touch ({tl})")
     rp = o["replay"]
     ck(rp.get("shown") and rp.get("canvas") and rp["marks"] > 0 and rp["vb"].startswith("0 0 ") and not rp["back"]["canvas"] and rp["back"]["hexes"] > 100, f"the replay page's 3D button opens the tabletop and goes back ({rp})")
     u = o["units"]
