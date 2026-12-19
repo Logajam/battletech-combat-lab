@@ -1,3 +1,7 @@
+### 2026-12-19 (CR-MANUAL-MM-VERSION) - Manual: Princess and Caspar show the MegaMek version they follow - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-19: "princess and CASPAR could just use the MM version they come from instead of the date." `manual.js` `BOTS`: both say "MegaMek 0.51.01.14 (checked up to date against it on 2026-11-25)", from the wellness check recorded in this file (2026-11-25, session 36: both clones current against `v0.51.01.14`; before that read from MegaMek main `0cc7d65` and `7fa46c5`, commits, not releases). This text is by hand: **update it when a later wellness check is done.** The other four bots keep the build's date. Nothing records a MegaMek version after 0.51.01.14.
+
 ### 2026-12-19 (CR-MANUAL-TAB) - The Manual tab on the front page - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-19: "The 5th tab on the front page. Put it to the left of units. 'Manual' Gives a description of the features in BattleROM, how they're supposed to work. Controls, and descriptions and sources for the bots (Including the last time they were updated.) Units is still the primary tab that is open when you load the page." and, for the layout, "Build it that way": one page of short sections, each a heading that opens on tap, closed but the overview.

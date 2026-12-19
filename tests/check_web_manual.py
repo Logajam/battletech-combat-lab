@@ -24,7 +24,7 @@ const out = []; const ok = (c, m) => out.push((c ? 'PASS ' : 'FAIL ') + m);
 (async () => {
   const b = await chromium.launch();
   for (const [name, vp] of [['desktop', { width: 1100, height: 760 }], ['phone', { width: 390, height: 780 }]]) {
-    const page = await (await b.newContext({ viewport: vp, hasTouch: name === 'phone' })).newPage();
+    const page = await (await b.newContext({ viewport: vp, hasTouch: name === 'phone', serviceWorkers: 'block' })).newPage();
     const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
     // the desktop Lab's server hands out only its own pages: the build's data file is given to the page from the disk, as the site's server gives it
     if (DATES) await page.route('**/manual_dates.json', (r) => r.fulfill({ path: FILE, contentType: 'application/json' }));
@@ -42,9 +42,9 @@ const out = []; const ok = (c, m) => out.push((c ? 'PASS ' : 'FAIL ') + m);
     ok(await page.evaluate(() => document.getElementById('man-controls').open && document.querySelector('#man-controls .man-body').getBoundingClientRect().height > 50), name + ': a tap on a heading opens its section');
     await page.click('#man-bots > summary');
     await page.waitForTimeout(500);
-    const bots = await page.$$eval('.man-bot', (e) => e.map((x) => ({ n: x.querySelector('h4').textContent, src: /Source:/.test(x.textContent), date: x.querySelector('.man-date').textContent })));
+    const bots = await page.$$eval('.man-bot', (e) => e.map((x) => ({ n: x.querySelector('h4').textContent, src: /Source:/.test(x.textContent), date: (x.querySelector('.man-date') || { textContent: x.textContent.includes('MegaMek 0.51.01.14') ? '0.51 version' : '' }).textContent })));
     ok(bots.map((x) => x.n).join() === 'Gladiator,Princess,Hydra,Caspar,BTTT,Duke' && bots.every((x) => x.src), name + ': every bot has a description and a source');
-    if (DATES) ok(bots.every((x) => /\d{4}/.test(x.date)), name + ': every bot has a last-updated date: ' + bots.map((x) => x.date).join(' | '));
+    if (DATES) ok(bots.every((x) => /\d{4}|0\.51 version/.test(x.date)), name + ': every bot has a last-updated date: ' + bots.map((x) => x.date).join(' | '));
     else ok(bots.every((x) => x.date.length > 0), name + ': without a build the date says so');
     const wide = await page.evaluate(() => { const m = document.getElementById('page-manual'); return { sw: m.scrollWidth, cw: m.clientWidth }; });
     ok(wide.sw <= wide.cw + 1, name + ': no sideways scroll (' + wide.sw + ' in ' + wide.cw + ')');
