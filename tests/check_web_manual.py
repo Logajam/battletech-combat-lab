@@ -36,7 +36,7 @@ const out = []; const ok = (c, m) => out.push((c ? 'PASS ' : 'FAIL ') + m);
     await page.click('#tab-manual');
     ok(await page.evaluate(() => !document.getElementById('page-manual').hidden && document.getElementById('page-units').hidden), name + ': a tap on Manual shows it');
     const secs = await page.$$eval('.man-sec', (s) => s.map((x) => ({ id: x.id, open: x.open })));
-    ok(secs.length >= 10 && secs.filter((s) => s.open).map((s) => s.id).join() === 'man-overview', name + ': ' + secs.length + ' sections, only the overview open');
+    ok(secs.some((x) => x.id === 'man-custom') && secs.length >= 10 && secs.filter((s) => s.open).map((s) => s.id).join() === 'man-overview', name + ': ' + secs.length + ' sections, only the overview open');
     await page.click('#man-controls > summary');
     ok(await page.evaluate(() => document.getElementById('man-controls').open && document.querySelector('#man-controls .man-body').getBoundingClientRect().height > 50), name + ': a tap on a heading opens its section');
     await page.click('#man-bots > summary');
