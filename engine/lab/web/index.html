@@ -51,11 +51,17 @@
   </div>
   <div class="banner" id="banner" hidden></div>
   <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-manual" aria-selected="false" data-page="manual">Manual</button>
     <button class="tab" role="tab" id="tab-units" aria-selected="true" data-page="units">Units</button>
     <button class="tab" role="tab" id="tab-map" aria-selected="false" data-page="map">Map</button>
     <button class="tab" role="tab" id="tab-options" aria-selected="false" data-page="options">Options</button>
     <button class="tab" role="tab" id="tab-results" aria-selected="false" data-page="results">Results</button>
   </div>
+
+  <!-- MANUAL (the owner, 2026-12-19): what BattleROM does and how to use it; the sections are written by manual.js -->
+  <section class="page" id="page-manual" role="tabpanel" hidden>
+    <div class="manual" id="manual"></div>
+  </section>
 
   <!-- UNITS (CL11/CL12): a row across the top (Battle, Estimated runtime, Run), then odd teams on the left, the Unit
        Browser permanently open in the centre, even teams on the right. Every panel can be dragged out by its title bar
@@ -364,6 +370,7 @@
 <script src="lab_results.js"></script>
 <script src="lab_editor.js"></script>
 <script src="lab_start.js"></script>
+<script src="manual.js"></script>
 <script src="custom_units.js"></script>
 <script src="online.js"></script>
 <script src="lab_online.js"></script>

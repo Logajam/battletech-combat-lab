@@ -92,7 +92,7 @@ def main(argv):
         js += f.read() + "\n"      # the weapon name width sheet's short names (the unit sheet's crit slots use them)
     with open(os.path.join(WEB, "boardart.js"), encoding="utf-8") as f:
         js += f.read() + "\n"      # the shared map painting, ahead of lab.js
-    for part in ("lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js"):   # lab.js and its parts, in the page's order
+    for part in ("lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js", "manual.js"):   # lab.js and its parts, in the page's order
         with open(os.path.join(WEB, part), encoding="utf-8") as f:
             js += f.read() + "\n"
     data = json.dumps(demo, separators=(",", ":")).replace("</", "<\\/")
