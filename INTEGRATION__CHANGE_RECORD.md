@@ -1,3 +1,10 @@
+### 2026-12-19 (CR-TALL-WINDOWS) - Windows and floor bands on the exposed part of a wall beside a shorter building - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-19: "Que up a tall window fix." then "Build it now". Earlier the same day he had seen windows on touching facings; those could not be reproduced (the old code skipped the whole face toward any building hex), so this is the other half of the same rule.
+- **Cause:** `tabletop.js` skipped the entire wall toward a neighbouring building hex, whatever the heights, so a tall building's wall above a shorter neighbour's roof (open air) stayed bare.
+- **Fix:** the neighbour now hides only the stretch its body covers (from its roof down by its height); every window row and floor band whose height lies outside that stretch is drawn, so also a wall under a neighbour raised on a cliff. Walls that truly touch still get nothing. Doors, trim and signs are not drawn in 3D, so nothing else had the issue.
+- **Test:** `check_web_tabletop.py`: on the real buildings board no wall piece lies inside a neighbouring building's body; on a made board (a roof-8 building beside a roof-3 one) the tall one has windows above the short roof and none below it, the short one none (fails on the old code).
+
 ### 2026-12-19 (CR-MAGSHOT-AMMO) - Magshot Gauss ammo is not explosive - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-19, asked whether Magshot ammo should explode (the open question of CR-CORE-EXPLOSIONS): "Not explosive".
