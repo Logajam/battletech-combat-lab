@@ -146,7 +146,7 @@ function reportFlag(crashed) {
 }
 function labReportFacts(fromViewer) {
   const ON = window.__online || {};
-  const shown = ["units", "map", "options", "results"].find((pg) => $("page-" + pg) && !$("page-" + pg).hidden) || "?";
+  const shown = ["manual", "units", "map", "options", "results"].find((pg) => $("page-" + pg) && !$("page-" + pg).hidden) || "?";
   const rows = [["Setup tab", fromViewer ? "Viewer (over " + shown + ")" : shown],
     ["Game mode", ON.on ? `online, ${ON.role || "?"}${ON.peer ? ", link " + ON.peer.state : ""}` : "local"]];
   if (lab.runSetup) rows.push(["Open run", `batch seed ${lab.runSetup.seed ?? "default"}, ${lab.runSetup.battles} battles, ${(lab.runSetup.teams || []).map((t, i) => `team ${i + 1}: ${(t.units || []).length} units, ${t.bot || "human"}`).join("; ")}`]);
