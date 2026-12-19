@@ -1,8 +1,6 @@
-### 2026-12-19 (CR-DUKE-SHUTDOWN) - Duke shuts down and restarts as MakaMek's bot does, through the person's shutdown - REVIEW PENDING (higher-level model)
+### 2026-12-19 (CR-DEBUG-RESET) - Debug info: a one-time reset of the saved choice - REVIEW PENDING (higher-level model)
 
-The owner, 2026-12-19, on the list of Duke's departures from MakaMek: "2. We have a shutdown button for humans, may as well let the bot use it. 3. Aren't we using the books attack direction already? 1 and 4 can be left out." (3: yes, Duke uses the book's attack direction; MakaMek reads its firing arcs. It stays as it is.)
-- **Built:** `duke::power_request` (MakaMek's `EndPhaseEngine`: shut down at heat 25+, or 23+ with ammunition; restart only when automatic or at a 50%+ chance) answers the same question a person's power button does, in `heat::overheat_checks` (Core p.105): the same shutdown, restart roll, log lines and events. Duke decides afresh each turn, so it keeps no held-off mark and never writes a person's choices (writing one would make its unit count as a person's). A Duke shut down by heat follows the same restart rule, as MakaMek's does.
-- **Tests:** `engine/core/tests/duke.rs`: the thresholds and the 50% restart rule; a hot Duke shuts down "by choice, p.105" through a real Heat Phase and restarts in a later one. Reference battles unchanged (no Duke in them).
+The owner, 2026-12-19: "debug info should be off by default in the next publish", then "Add the reset". **Cause of what he saw:** nothing was on by default (`play.js` `O.dbg` has been off since 2026-12-15); each browser remembers the toggle (`bm_dbg`), so a browser that once turned it on kept it on. **Built:** `play.js` clears `bm_dbg` once and notes it (`bm_dbg_reset`); a toggle after that is kept. Debug info, widget labels, the recorder and the help notes all start off; the Verbose rules setting is a rule, not a display, and is unchanged. **Test:** `tests/check_web_watch.py`.
 
 ### 2026-12-19 (CR-DUKE) - Duke: MakaMek's bot, translated, as a sixth selectable bot - REVIEW PENDING (higher-level model)
 
