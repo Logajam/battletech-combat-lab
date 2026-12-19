@@ -1,3 +1,9 @@
+### 2026-12-19 (CR-MAGSHOT-AMMO) - Magshot Gauss ammo is not explosive - REVIEW PENDING (higher-level model)
+
+The owner, 2026-12-19, asked whether Magshot ammo should explode (the open question of CR-CORE-EXPLOSIONS): "Not explosive".
+- **Cause:** `equipment.json` marked the two Magshot ammo entries (`ismagshotgrammo`, `gaussrifle(magshot)ammo`) `explosive: true` (the default for ammo) while every other Gauss ammo is false; only the battle-value code carried a MegaMek override saying false, so play and BV disagreed. The table is now the single answer; the BV override is left (it agrees).
+- **Test:** `component_explosions.rs` `magshot_gauss_ammo_is_not_explosive`. The backlog item `(cr-core-explosions)` is closed.
+
 ### 2026-12-19 (CR-AMS-WIPEOUT) - Every anti-missile path destroys the attack when the result is below 2; RAMS answered - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-19: "Any form of AMS should be wiping out the attack if the cluster roll goes below 2. Is RAMS active?"
