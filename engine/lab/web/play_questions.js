@@ -14,12 +14,12 @@ function redrawNow() {
   redrawQueued = false;   // a draw made at once covers the calls waiting
   if (!gDyn) return;
   // REC layer: at a past step the board is drawn from the replay's state for this one draw (tt_layer.js); with REC closed this does nothing
-  const back = typeof TT !== "undefined" ? TT.enter() : null;
+  const back = typeof TT !== "undefined" ? TT.enter() : null, t0 = performance.now();
   try {
     syncTabletop();
     drawMap();
     chrome();
-  } finally { if (back) back(); }
+  } finally { if (back) back(); MV.busy(performance.now() - t0); }
 }
 // 3D only. Hex numbers: small on the tile, only where the hex is big enough to read and on the screen (a 4x4 splice has over a thousand).
 // 3D only: the tabletop lays a flat mine mark on each minefield; this adds the white damage box beside it (5 a cluster, Core p.156) when the hex is big on
@@ -73,7 +73,7 @@ function syncTabletop() {
 }
 // the marks over the map; in the 3D tabletop they are projected, so a camera move draws them again (a frame at most)
 let camQueued = false;
-function onCamera() { if (camQueued || !gDyn) return; camQueued = true; requestAnimationFrame(() => { camQueued = false; if (MV.is3d()) drawMap(); }); }
+function onCamera() { if (camQueued || !gDyn) return; camQueued = true; requestAnimationFrame(() => { camQueued = false; if (MV.is3d()) { const t0 = performance.now(); drawMap(); MV.busy(performance.now() - t0); } }); }
 function drawMap() {
   gDyn.innerHTML = ""; gTop.innerHTML = ""; if (typeof drawDebug === "function") drawDebug();
   const r = S.req;
@@ -544,27 +544,48 @@ function reachIndex(r) {
 }
 const moving = () => !!S.mv && !!S.req && (S.req.kind === "movement" || S.req.kind === "move_order" || S.req.kind === "stand_up");
 const standing = () => !!S.req && S.req.kind === "stand_up";
+// THE LIT HEXES. Made cheap, because in the 3D view they are drawn again with every camera frame (2026-12-19, the owner's recording: 439 and 701 marks in the
+// busiest windows, `drawMap` 43 to 121 ms while a movement question waited, and the slow draws made the automatic 3D quality step down). The cause was one
+// element per hex per job (a fill for each mode, a line for each border side, a transparent polygon with its own listener), each made with
+// createElementNS and setAttribute and all of them thrown away on the next frame. Now: hexes off the screen are left out; each mode's fills are ONE path,
+// its border lines one path per line width (a hex's width follows its scale, so the widths are grouped in steps of 0.1); the whole layer is built as one
+// piece of markup; and the tap on a lit hex is taken by ONE listener on the map (play_map.js, `data-reach`), not one per hex. The marks look the same.
 function drawReach(layer) {
   S.reachIdx = S.reachIdx || reachIndex(S.mv);
   const idx = usesWay() ? S.wrIdx : S.reachIdx;
+  const vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+  const flat = !MV.is3d();   // the flat view: its hexes are in board units, and all are kept
+  const seen = (h) => { if (flat) return true; const [x, y] = P(h, 0, 0); return x > -90 && y > -90 && x < W + 90 && y < H + 90; };   // a hex that is on the screen (or just off it)
+  const shown = new Map(); const on = (h) => { let v = shown.get(h); if (v === undefined) shown.set(h, (v = seen(h))); return v; };
   const sets = { Walk: new Set(), Run: new Set(), Jump: new Set() }, boosted = new Set();
-  for (const [h, os] of Object.entries(idx)) for (const o of os) if (sets[o.mode]) sets[o.mode].add(h);
-  // hexes only MASC / a supercharger reach (every way there is a boosted Run): tinted orange (Daniel, 2026-12-01)
-  for (const [h, os] of Object.entries(idx)) if (os.length && os.every((o) => (o.boost || 0) > 0)) boosted.add(h);
-  for (const h of boosted) el("polygon", { points: HP(h, 0.96), fill: boostCol(), "fill-opacity": ".34", "pointer-events": "none" }, layer);
+  for (const [h, os] of Object.entries(idx)) {
+    if (!on(h)) continue;
+    for (const o of os) if (sets[o.mode]) sets[o.mode].add(h);
+    // hexes only MASC / a supercharger reach (every way there is a boosted Run): tinted orange (Daniel, 2026-12-01)
+    if (os.length && os.every((o) => (o.boost || 0) > 0)) boosted.add(h);
+  }
+  const outline = new Map();   // a hex's outline path, made once for the modes it is lit in (a Walk hex is a Run hex too)
+  const shape = (hs, k) => { let d = ""; for (const h of hs) { let o = outline.get(h); if (o === undefined) outline.set(h, (o = "M" + HP(h, k).trim().split(/\s+/).join("L") + "Z")); d += o; } return d; };
+  let html = "";
+  if (boosted.size) html += `<path d="${shape(boosted, 0.96)}" fill="${boostCol()}" fill-opacity=".34" pointer-events="none"/>`;
   for (const mode of ["Jump", "Run", "Walk"]) {
+    if (!sets[mode].size) continue;
     const col = modeCol(mode);
-    for (const h of sets[mode]) el("polygon", { points: HP(h, 0.96), fill: col, "fill-opacity": mode === "Walk" ? ".22" : ".14", "pointer-events": "none" }, layer);
+    html += `<path d="${shape(sets[mode], 0.96)}" fill="${col}" fill-opacity="${mode === "Walk" ? ".22" : ".14"}" pointer-events="none"/>`;
+    const byWidth = new Map();   // line width step -> the path of the border sides of that width
     for (const h of sets[mode]) { // only the outer border of each mode's reach (MegaMek's look)
-      const s = sc(h);
+      const s = Math.max(0.1, Math.round(lsc(h) * 10) / 10);
       neighbours(h).forEach((n, i) => {
         if (sets[mode].has(n)) return;
         const a = Math.PI / 3 * i, b2 = Math.PI / 3 * (i + 1), [x1, y1] = P(h, Math.cos(a), Math.sin(a)), [x2, y2] = P(h, Math.cos(b2), Math.sin(b2));
-        el("line", { x1, y1, x2, y2, stroke: col, "stroke-width": 2.4 * s, "stroke-dasharray": modeDash(mode, s), "pointer-events": "none" }, layer);
+        byWidth.set(s, (byWidth.get(s) || "") + `M${x1.toFixed(1)},${y1.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}`);
       });
     }
+    for (const [s, d] of byWidth) html += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${2.4 * s}" stroke-dasharray="${modeDash(mode, s)}" pointer-events="none"/>`;
   }
-  for (const h of MV.order(Object.keys(idx))) { const p = el("polygon", { points: HP(h), fill: "transparent", "data-reach": h, style: "cursor:pointer" }, layer); p.addEventListener("click", () => pickDest(h)); }
+  // the lit hexes that take the tap, near ones last (on top)
+  for (const h of MV.order(Object.keys(idx).filter(on))) html += `<polygon points="${HP(h)}" fill="transparent" data-reach="${h}" style="cursor:pointer"/>`;
+  layer.insertAdjacentHTML("beforeend", html);
 }
 // the unit being moved: its walking / running / jumping MP
 const mvBudget = (mode) => (mode === "Jump" ? S.mv.jump : mode === "Run" ? S.mv.run : S.mv.walk);
@@ -704,7 +725,7 @@ async function loadPath() {
 function drawPath(layer) {
   if (!S.path || !S.path.length) return;
   const u = unit(S.mv.unit), black = !!S.attackSel && !S.attackConfirm, col = black ? "#000" : modeCol(S.attackSel ? S.attackSel.mode : S.mode);
-  const pt = [u && u.hex ? at(u.hex) : null, ...S.path.map((s) => at(s.hex))].filter(Boolean), s0 = u && u.hex ? sc(u.hex) : 1;
+  const pt = [u && u.hex ? at(u.hex) : null, ...S.path.map((s) => at(s.hex))].filter(Boolean), s0 = u && u.hex ? lsc(u.hex) : 1;
   el("polyline", { points: pt.map((p) => p.join(",")).join(" "), fill: "none", stroke: black ? "#fff" : "#000", "stroke-width": 7 * s0, "stroke-opacity": ".55", "pointer-events": "none" }, layer);
   el("polyline", { points: pt.map((p) => p.join(",")).join(" "), fill: "none", stroke: col, "stroke-width": 3.5 * s0, "stroke-dasharray": modeDash(S.mode, s0), "pointer-events": "none" }, layer);
   S.path.forEach((st, i) => { if (st.k === "turn") return; const s = sc(st.hex), [x, y] = at(st.hex); const t = el("text", { x, y: y - 10 * s, "text-anchor": "middle", "font-size": 9 * s, "font-weight": 700, fill: "#fff", stroke: "#000", "stroke-width": 2.5 * s, "paint-order": "stroke", "pointer-events": "none" }, layer); t.textContent = st.mp; });
@@ -731,7 +752,7 @@ function drawGhost(layer) {
 }
 function drawDestHex(layer) {
   if (!S.dest) return;
-  el("polygon", { points: HP(S.dest, 0.98), fill: "none", stroke: modeCol(S.mode), "stroke-width": 3 * sc(S.dest), "pointer-events": "none" }, layer);
+  el("polygon", { points: HP(S.dest, 0.98), fill: "none", stroke: modeCol(S.mode), "stroke-width": 3 * lsc(S.dest), "pointer-events": "none" }, layer);
 }
 // The turn arrows: a ring of triangles hugging the hex, one for each facing the unit could end in, none on the side it already faces,
 // each coloured by the movement mode that facing needs. Drawn on the TOP layer with a generous tap area so that a unit standing in
@@ -1099,7 +1120,7 @@ function boundaryPath(labels, inA) {
 }
 function drawArcLines(layer) {
   const u = activeUnit(); if (!u || !u.hex || !S.board) return;
-  const f = torsoIdx(u), sw = sc(u.hex), near = Object.keys(S.board.hexes).filter((l) => l !== u.hex && dist(u.hex, l) <= 30), sec = new Map(near.map((l) => [l, sectorOf(u.hex, l, f)]));
+  const f = torsoIdx(u), sw = lsc(u.hex), near = Object.keys(S.board.hexes).filter((l) => l !== u.hex && dist(u.hex, l) <= 30), sec = new Map(near.map((l) => [l, sectorOf(u.hex, l, f)]));
   // THE LINES END WHERE THE WEAPONS DO (Daniel, 2026-12-06): an edge is drawn only while a weapon that can bear on a hex either side of it (any twist or
   // arm flip it may declare) reaches it with its LONG range; with no weapon list (no declaration yet) the line runs on as before
   const ws = ((S.decl && S.decl.rows) || []).filter((w) => w.ranges).map((w) => ({ r: w.ranges.long, a: new Set(w.arc_twist || []) }));
@@ -1236,7 +1257,7 @@ function drawRings(layer) {
   if (!O.rings || !FV) return;
   const me = unit(S.req.unit), w = FV.rows.find((x) => x.id === FV.focus);
   if (!me || !me.hex || !w || !w.ranges) return;
-  const rg = w.ranges, col = O.cvd ? { ...BAND(), min: "#888" } : MM_RANGE, sw = sc(me.hex);
+  const rg = w.ranges, col = O.cvd ? { ...BAND(), min: "#888" } : MM_RANGE, sw = lsc(me.hex);
   const inNow = new Set(w.arc || []), inTwist = new Set(w.arc_twist || []), all = Object.keys(S.board.hexes).filter((l) => l !== me.hex && inTwist.has(l));
   const brackets = [["long", rg.long], ["medium", rg.medium], ["short", rg.short]];
   // the minimum-range ring: every hex at a distance of the minimum or less carries the penalty (the book's rule: minimum - distance + 1, so the hex AT the
@@ -1293,7 +1314,7 @@ function drawShotLine(layer, from, to, range) {
   const a = unit(from), t = tgtOf(to); if (!a || !t || !a.hex || !t.hex) return;
   const on = S.fire ? [...S.fire.assign.values()].includes(to) : S.decl && S.decl.sel.size > 0;
   // a hex target is outlined on the map (it has no placard)
-  if (t.isHex) el("polygon", { points: HP(t.hex, 0.95), fill: "#e07468", "fill-opacity": on ? ".30" : ".15", stroke: "#e07468", "stroke-width": 3 * sc(t.hex), "pointer-events": "none" }, layer);
+  if (t.isHex) el("polygon", { points: HP(t.hex, 0.95), fill: "#e07468", "fill-opacity": on ? ".30" : ".15", stroke: "#e07468", "stroke-width": 3 * lsc(t.hex), "pointer-events": "none" }, layer);
   // THE LINE LIES ON THE GROUND AND KEEPS ITS LOOK (Daniel, 2026-12-06: the dashes changed size, and the line seemed to rise off the ground, with the
   // camera's angle and distance): both ends are at table level (height 0, not the unit's base height), and the width and dashes are fixed screen
   // pixels, not scaled by the perspective of the two hexes (the label still scales)

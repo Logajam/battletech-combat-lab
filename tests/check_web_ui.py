@@ -488,6 +488,25 @@ const { chromium } = require('playwright');
     await rp.goto(url); await rp.waitForTimeout(2500);
     check("the same tab asking for the Lab again stays on the Lab", /index\.html|\/$/.test(new URL(rp.url()).pathname) && !/play\.html/.test(rp.url()), rp.url());
     await rctx.close();
+    // ---- 2D MAP ROADS (2026-12-19, the owner: "hexes with dots in them, but not the connections"): a road is a band between the hexes beside it, not a dot in each
+    {
+      const rd = await b.newContext({ bypassCSP: true }); const q = await rd.newPage(); await q.goto(url); await q.waitForFunction(() => window.BoardArt, null, { timeout: 20000 });
+      const road = await q.evaluate(() => {
+        const R = 20, SQ = Math.sqrt(3), cv = document.createElement("canvas"); cv.width = 400; cv.height = 300; const g = cv.getContext("2d");
+        const centre = (c, r) => [R + (c - 1) * 1.5 * R, (SQ / 2) * R + (r - 1) * SQ * R + (c % 2 === 0 ? (SQ / 2) * R : 0)];
+        const mk = (f) => ({ level: 0, f });
+        // a road down column 1 (rows 1-3), another along the next two columns that ends beside it (2,1) -> not joined to (1,3); one lone road hex at (5,3)
+        const hexes = new Map([["1,1", mk({ road: "1" })], ["1,2", mk({ road: "1" })], ["1,3", mk({ road: "1" })], ["3,1", mk({})], ["5,3", mk({ road: "1" })], ["3,3", mk({})]]);
+        BoardArt.paintHexes(g, [{ board: { hexes }, ox: 0, oy: 0 }], R);
+        const px = (x, y) => { const d = g.getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2]]; };
+        const grey = (p) => Math.abs(p[0] - p[1]) < 14 && Math.abs(p[1] - p[2]) < 14 && p[0] < 130;
+        const [x1, y1] = centre(1, 1), [x2, y2] = centre(1, 2), [x3, y3] = centre(1, 3), [x5, y5] = centre(5, 3), [x4, y4] = centre(3, 1);
+        const q1 = (ax, ay, bx, by) => grey(px(ax + (bx - ax) * 0.3, ay + (by - ay) * 0.3)) && grey(px(ax + (bx - ax) * 0.7, ay + (by - ay) * 0.7));   // a quarter in from each end, off the hexes' shared edge (its outline blends)
+        return { between: q1(x1, y1, x2, y2), between2: q1(x2, y2, x3, y3), joint: grey(px(x2, y2)), lone: grey(px(x5, y5)), beside: grey(px(x1 + R * 0.5, y1 + R * 0.6)), bare: grey(px(x4, y4)) };
+      });
+      check("2D map: a road is drawn between the road hexes beside it, not as a dot in each", road.between && road.between2 && road.joint && road.lone && !road.beside && !road.bare, JSON.stringify(road));
+      await rd.close();
+    }
   } catch (e) {
     check("the page run did not stop early", false, e.message.split("\n").slice(0, 6).join(" | "));
     if (process.env.WEB_UI_SHOT) { try { for (const c of b.contexts()) for (const pg of c.pages()) await pg.screenshot({ path: process.env.WEB_UI_SHOT }); } catch (x) { /* no picture */ } }

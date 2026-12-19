@@ -92,7 +92,11 @@
     const med = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
     V.qNote = (t0, t1) => {
       const Q = V.q, cont = Q.cont && t0 - Q.prevStart < 5000; Q.cont = false;
-      const iv = t0 - Q.prevStart; Q.prevStart = t0; Q.prevEnd = t1;
+      // THE PAGE'S OWN SCRIPT TIME IS NOT THE CHIP'S (2026-12-19, the owner's recording): the gap between two renders holds whatever the page did in it (the marks
+      // over the map, the panels: `busy`, told by the page through MapView.busy). Counted whole, a slow redraw of the marks (100 ms with a movement question open)
+      // read as a slow chip and sent a quick chip down to pixel ratio 0.5. The frame's cost is the gap less the page's work.
+      const busy = Q.busy || 0; Q.busy = 0;
+      const iv = Math.max(0, t0 - Q.prevStart - busy); Q.prevStart = t0; Q.prevEnd = t1;
       if (document.hidden) return;
       if (Q.skip > 0) { Q.skip--; return; }                     // the first frames after a change load shaders and pictures again
       // A SINGLE REDRAW (a click, a question set up) says little about the chip, but when 36 of them each draw in under 10 ms the view tries the
@@ -109,10 +113,17 @@
     V.request = () => { if (V.pending || V.disposed) return; V.pending = true; if (V.q && performance.now() - V.q.prevEnd < 40) V.q.cont = true; requestAnimationFrame(() => { V.pending = false; if (!V.disposed) V.render(); }); };
     const fovOf = (p) => 6 + p * 0.5;
     // a point of the table (x, z board units, y up) on the screen, in host pixels; ok = in front of the camera
-    V.P = (x, y, z, out) => { const o = out || {}; tmpW.set(x, y, z); o.ok = tmpW.clone().applyMatrix4(V.camera.matrixWorldInverse).z < -V.camera.near; tmpV.set(x, y, z).project(V.camera); o.x = (tmpV.x * 0.5 + 0.5) * V.w; o.y = (1 - (tmpV.y * 0.5 + 0.5)) * V.h; o.d = V.camera.position.distanceTo(tmpW); return o; };
+    V.P = (x, y, z, out) => { const o = out || {}, cam = V.camera, m = cam.matrixWorldInverse.elements, cp = cam.position;
+      o.ok = m[2] * x + m[6] * y + m[10] * z + m[14] < -cam.near;   // the view-space depth, worked out in place (a vector was cloned for it)
+      tmpV.set(x, y, z).project(cam); o.x = (tmpV.x * 0.5 + 0.5) * V.w; o.y = (1 - (tmpV.y * 0.5 + 0.5)) * V.h; o.d = Math.hypot(cp.x - x, cp.y - y, cp.z - z); return o; };
     // the point of the ground plane under a host pixel
     V.groundAt = (px, py) => { V.ray.setFromCamera({ x: (px / V.w) * 2 - 1, y: -(py / V.h) * 2 + 1 }, V.camera); const o = new THREE.Vector3(); return V.ray.ray.intersectPlane(V.plane, o) ? o : null; };
-    V.applyCam = () => { const c = V.cam, sig = c.tx + "," + c.tz + "," + c.yaw + "," + c.tilt + "," + c.dist + "," + c.persp + "," + V.w + "," + V.h + "," + (V.M ? V.M.BW + "x" + V.M.BH : "") + "," + V.ins.l + "," + V.ins.r + "," + V.ins.t + "," + V.ins.b; if (sig === V.camSig) return; V.camSig = sig;
+    // THE CAMERA'S SIGNATURE is compared number by number against the last one (no string is built): the page projects thousands of points a frame
+    // (play_questions.js drawMap), each one asks for the camera first, and a 13-field string made each time was a large part of that cost
+    V.applyCam = () => { const c = V.cam, I = V.ins, M = V.M, a = V.camNum || (V.camNum = new Array(13).fill(NaN));
+      const n0 = c.tx, n1 = c.tz, n2 = c.yaw, n3 = c.tilt, n4 = c.dist, n5 = c.persp, n6 = V.w, n7 = V.h, n8 = M ? M.BW : -1, n9 = M ? M.BH : -1, n10 = I.l, n11 = I.r, n12 = I.t, n13 = I.b;
+      if (a[0] === n0 && a[1] === n1 && a[2] === n2 && a[3] === n3 && a[4] === n4 && a[5] === n5 && a[6] === n6 && a[7] === n7 && a[8] === n8 && a[9] === n9 && a[10] === n10 && a[11] === n11 && a[12] === n12 && V.camB === n13) return;
+      a[0] = n0; a[1] = n1; a[2] = n2; a[3] = n3; a[4] = n4; a[5] = n5; a[6] = n6; a[7] = n7; a[8] = n8; a[9] = n9; a[10] = n10; a[11] = n11; a[12] = n12; V.camB = n13; V.camVer = (V.camVer || 0) + 1;
       const th = c.tilt * D2R, ps = c.yaw * D2R, cam = V.camera; cam.fov = fovOf(c.persp);
       cam.position.set(c.tx + Math.sin(th) * Math.sin(ps) * c.dist, Math.cos(th) * c.dist, c.tz + Math.sin(th) * Math.cos(ps) * c.dist);
       cam.up.set(-Math.sin(ps), 0, -Math.cos(ps)); cam.lookAt(c.tx, 0, c.tz); cam.near = Math.max(1, c.dist * 0.04); cam.far = c.dist * 10 + (V.M ? Math.max(V.M.BW, V.M.BH) * 2 : 0); cam.aspect = V.w / V.h;
@@ -486,8 +497,9 @@
         for (const [ox, oy] of [[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]]) { V.ray.setFromCamera({ x: ((p.x + ox) / V.w) * 2 - 1, y: -((p.y + oy) / V.h) * 2 + 1 }, V.camera);
           const hit = V.ray.intersectObjects(meshes, false); if (hit.length) { const i = hit[0].object.userData.ids[hit[0].instanceId]; if (i !== undefined) return V.M.list[i].l; } }
         return null; },
+      // `noScale` leaves out the second point that measures the scale (a mark that only needs WHERE: most of them; the scale is `scale()`'s).
       // a point of a hex on the screen: dx, dy in hex radii from its centre (east, south), up in world units above the tile top. Host pixels, the scale of the hex there (pixels per board unit).
-      project(label, dx, dy, up) { const h = V.M && V.M.hexes.get(label); if (!h) return null; V.applyCam(); const o = V.P(h.x + (dx || 0) * R, h.top + (up || 0), h.z + (dy || 0) * R), e = V.P(h.x + (dx || 0) * R + R, h.top + (up || 0), h.z + (dy || 0) * R); o.scale = Math.hypot(e.x - o.x, e.y - o.y) / R; return o; },
+      project(label, dx, dy, up, noScale) { const h = V.M && V.M.hexes.get(label); if (!h) return null; V.applyCam(); const o = V.P(h.x + (dx || 0) * R, h.top + (up || 0), h.z + (dy || 0) * R); if (noScale) return o; const e = V.P(h.x + (dx || 0) * R + R, h.top + (up || 0), h.z + (dy || 0) * R); o.scale = Math.hypot(e.x - o.x, e.y - o.y) / R; return o; },
       // the units: [{id, hex, facing, torso, tons, colour, mech, mine, prone, sel}] (torso: the way a twisted torso faces, else left out). Each stands on a hex base (a hex, bigger for a heavier 'Mech, as thick as
       // unitHeight()) in its team colour with MegaMek's top-down picture on top, turned to the facing. The page draws the placard, outline and arrows.
       // the page sends the units on every redraw; the same units in the same places, facings and states rebuild nothing
@@ -498,7 +510,7 @@
       dropDepth(label) { const h = V.M && V.M.hexes.get(label); return h ? Math.max(0, h.top - V.bot) : 0; },
       top(label) { const h = V.M && V.M.hexes.get(label); return h ? h.top : 0; },   // the tile top's height (world units): lines meant to run level are drawn at one height, not one per tile
       raised(label) { const h = V.M && V.M.hexes.get(label); return !!h && h.top > R * 0.3; },
-      render() { V.render(); }, resize() { V.size(); V.request(); }, info() { return V.lastInfo; }, quality() { return V.qInfo(); },
+      render() { V.render(); }, resize() { V.size(); V.request(); }, info() { return V.lastInfo; }, quality() { return V.qInfo(); }, busy(ms) { if (V.q) V.q.busy = (V.q.busy || 0) + ms; },
       camera: V.cam, three: V,
       dispose() { V.disposed = true; V.animOn = false; ro.disconnect(); V.flushRetired(); V.disposeGroup(V.stat); V.disposeGroup(V.units); V.renderer.dispose(); try { V.renderer.forceContextLoss(); } catch (e) { /* already lost */ } V.canvas.remove(); },
     };
