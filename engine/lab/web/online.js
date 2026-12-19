@@ -108,7 +108,7 @@
       this.outbox = []; this.gotGame = 0; this.gameQ = []; this.gameWait = [];
       this.lastIn = 0; this.lastTick = 0; this.grace = null; this.beat = null;      // the link's health: see `_wire` (heartbeat) and `_newPc` (grace)
       this.room = null;            // the relay room this link was made through, kept to reconnect through it: {code, role, gen, token (host only), guest (guest only)}
-      this.autoActive = false; this.autoUntil = 0; this.autoStop = false; this.left = false;
+      this.autoActive = false; this.autoUntil = 0; this.autoStop = false; this.left = false; this.peerLeft = false;
       this.keepTrying = false;     // a game is under way: the automatic tries go on for GAME_AUTO_MS, not AUTO_MS (RETRY SCHEDULE, above)
       this.afterGame = false;      // the game is over: a lost link is not tried again by itself (METERING)
       this.roomGone = false;       // the relay no longer has the room (expired, or not ours): only a new room and a saved game are left
@@ -234,6 +234,9 @@
       if (this.state === "closed" && this.dc && this.dc.readyState === "open") this.setState("open");      // the link mended
       if (m.t === "ping") { this._raw({ t: "pong" }); return; }
       if (m.t === "pong") return;
+      // THE OTHER PLAYER LEFT ON PURPOSE (the owner, 2026-12-19: the one who stayed was locked into a dead game, with a Reconnect that went on for ever): no
+      // reconnecting, and the lobby is told, so it can end the online side
+      if (m.t === "bye") { this.peerLeft = true; this.autoStop = true; this.note("peer-left"); this.emit({ t: "bye" }); return; }
       if (m.t === "sync") {
         this.note("sync", { they_have: m.have || 0, i_have: this.gotGame, mine: this.outbox.length });
         // they hold more of MY moves than this page kept (a save older than the last move sent): the two games cannot be put back in step here
@@ -259,7 +262,7 @@
     // the guest watches the room for a newer offer and answers it; the data channel opens again and the game events are re-synced by number
     // (`sync`: nothing is lost or doubled). Tries again on the RETRY schedule (above); then the manual Reconnect window is what is left.
     async _auto() {
-      if (this.autoActive || !this.room || this.left || this.roomGone) return;
+      if (this.autoActive || !this.room || this.left || this.roomGone || this.peerLeft) return;
       this.autoActive = true; this.autoStop = false; this.autoStart = Date.now(); this.autoUntil = this.autoStart + (this.keepTrying ? GAME_AUTO_MS : AUTO_MS); this.note("auto-start", { role: this.room.role, keep: this.keepTrying });
       this.emit({ t: "auto", on: true, until: this.autoUntil });
       let tries = 0;
@@ -278,7 +281,7 @@
       }
     }
     // try again now (the Reconnect button): the fast tries start over through the same room
-    retry() { if (!this.room || this.roomGone || this.left) return false; this.autoStop = true; const go = () => { if (this.autoActive) return setTimeout(go, 200); if (this.state !== "open") this._auto(); }; go(); return true; }
+    retry() { if (!this.room || this.roomGone || this.left || this.peerLeft) return false; this.autoStop = true; const go = () => { if (this.autoActive) return setTimeout(go, 200); if (this.state !== "open") this._auto(); }; go(); return true; }
     _gone(why) { this.roomGone = true; this.autoStop = true; this.note("room-gone", { why }); this.emit({ t: "room-gone", why }); }
     _roomChanged() { if (this.onRoom) { try { this.onRoom(this.room); } catch (e) { console.error(e); } } }
     // "this game is still being played": the relay keeps the room another day (REJOIN). Cheap: one request; the lobby calls it now and then
@@ -355,6 +358,12 @@
     // the next game event from the other machine, in order (waits for it)
     nextGame() {
       return new Promise((res) => { const take = () => res(this.gameQ.shift()); if (this.gameQ.length) take(); else this.gameWait.push(take); });
+    }
+    // LEAVE ON PURPOSE: tell the other side first ("bye", over the open data channel: the relay is not involved), then close a moment later so the
+    // message is on its way; a link that is already down has nobody to tell
+    bye() {
+      if (this.dc && this.dc.readyState === "open") { this._raw({ t: "bye" }); this.left = true; clearInterval(this.beat); setTimeout(() => this.close(), 400); }
+      else this.close();
     }
     close() { this.left = true; clearInterval(this.beat); clearTimeout(this.grace); try { if (this.dc) this.dc.close(); if (this.pc) this.pc.close(); } catch (e) { /* closed */ } this.setState("closed"); }
   }

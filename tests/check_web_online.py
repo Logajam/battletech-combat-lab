@@ -347,6 +347,12 @@ const AUTO = `(() => {
   await B.p.click("#online-leave");
   if (await B.p.evaluate(() => document.getElementById("online-box").classList.contains("open"))) fail("the lobby bar stayed up after Leave");
   console.log("LEAVE CLOSES THE BAR OK");
+  // THE OTHER SIDE IS TOLD (the owner, 2026-12-19: Team 2 left on purpose, Team 1 stayed locked in a dead game): B's Leave sent "bye" over the link, so A's
+  // online side ends by itself and A's lobby is a normal offline setup, with a line saying who left
+  await A.p.waitForFunction(() => !window.__online.on, null, { timeout: 15000 }).catch(() => fail("the host's online side did not end when the guest left"));
+  const afterLeave = await A.p.evaluate(() => ({ btn: document.getElementById("online-btn").querySelector(".l").textContent, err: document.getElementById("run-error").textContent, peer: !!window.__online.peer }));
+  if (afterLeave.btn !== "Host / Join" || !/left the game/.test(afterLeave.err) || afterLeave.peer) fail("the host was not put back to a normal offline setup: " + JSON.stringify(afterLeave));
+  console.log("LEAVE TELLS THE OTHER SIDE OK");
   if (errs.length) fail("page errors:\n" + errs.join("\n"));
   await b.close();
   console.log(process.exitCode ? "FAILED" : "ONLINE OK");
