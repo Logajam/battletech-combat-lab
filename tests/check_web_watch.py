@@ -30,6 +30,16 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
 (async () => {
   const b = await chromium.launch(); const page = await (await b.newContext({ viewport: { width: 1100, height: 750 } })).newPage();
   const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
+  // THE ONE-TIME DEBUG INFO RESET (the owner, 2026-12-19): a saved "on" from an earlier visit is cleared once; a later "on" stays (a page of its own, no battle)
+  {
+    const p2 = await (await b.newContext({ viewport: { width: 900, height: 600 } })).newPage(), u2 = `http://127.0.0.1:${PORT}/play.html?view=top&none=1`;
+    const dbg = async () => { await p2.waitForFunction(() => typeof O !== 'undefined'); return p2.evaluate(() => O.dbg); };
+    await p2.goto(u2); await p2.evaluate(() => { localStorage.removeItem('bm_dbg_reset'); localStorage.setItem('bm_dbg', '1'); });
+    await p2.reload(); ok((await dbg()) === false && (await p2.evaluate(() => localStorage.getItem('bm_dbg_reset'))) === '1', 'a debug info saved on by an earlier version is switched off once, and the reset is noted');
+    await p2.evaluate(() => localStorage.setItem('bm_dbg', '1')); await p2.reload();
+    ok((await dbg()) === true, 'debug info turned on after the reset stays on at the next visit');
+    await p2.close();
+  }
   await page.goto(`http://127.0.0.1:${PORT}/play.html?view=top&none=1`);
   await page.evaluate((s) => { localStorage.setItem('bm_play_setup', s); localStorage.setItem('bm_playback', '1'); localStorage.setItem('bm_pbspeed', '4'); localStorage.setItem('bm_view', 'top'); }, SETUP);
   await page.goto(`http://127.0.0.1:${PORT}/play.html?view=top`);
@@ -59,6 +69,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   });
   await page.waitForFunction(() => typeof PB !== 'undefined' && PB.watch && S.board && S.units && S.units.length === 4, null, { timeout: 60000 });
   ok(true, 'the watched battle builds its map from the live feed');
+  await page.waitForFunction(() => typeof PB !== 'undefined' && PB.watch && S.board && S.units && S.units.length === 4, null, { timeout: 60000 });
   await page.waitForFunction(() => S.over, null, { timeout: 240000 });
   // THE EXPLOSIONS (the owner, 2026-12-19): the three styles are played on the live page, each over a hex, and drawn (circles / a ring in the top layer)
   const bl = await page.evaluate(async () => {
