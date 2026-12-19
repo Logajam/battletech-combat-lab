@@ -313,6 +313,13 @@ pub fn area_strike(b: &mut Battle, from: (i64, i64), impact: (i64, i64), damage:
     // an artillery strike clears minefields in the struck hex (p.156)
     if let Ok(label) = hex_geometry::hex_label(impact.0, impact.1) {
         crate::hex_munitions::clear_by_blast(b, &label);
+        // the explosion graphic (play page): every landing is announced; `other` names the unit the shell was aimed at when the caller
+        // dealt with it (`skip`): the page showed that blast when the attack arrow arrived (from the ATTACK event), so it skips these
+        let mut ev = b.ev("BLAST").sub("big").what(&label).n(if splash > 0 { 1 } else { 0 });
+        if let Some(t) = skip {
+            ev = ev.other(t);
+        }
+        ev.emit(b);
     }
     for u in 0..b.units.len() {
         if Some(u) == skip || b.is_destroyed(u) {

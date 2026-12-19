@@ -59,6 +59,7 @@ pub const KINDS: &[(&str, &str)] = &[
     // bot and player choices
     ("TARGET_CHOSEN", "a unit's declared target: unit picks other"),
     ("MOVE_CHOSEN", "the move a unit chose: sub = mode, what = destination hex, n = MP"),
+    ("BLAST", "an area-effect detonation, for the play page's explosion graphic: what = the centre hex, sub = style (ripple = small bursts: airburst mortars, Apollo saturation; big = one blast that grows to the radius: artillery, booby traps; mine = small bursts at ground level), n = the radius in hexes, unit = who set it off (a booby trap's unit, the unit that entered a minefield; none for a shell), other = the unit a shell was aimed at when that unit's own ATTACK event already showed the blast"),
     ("HOLD_FIRE", "a unit that could not or would not fire: what = the reason"),
 ];
 

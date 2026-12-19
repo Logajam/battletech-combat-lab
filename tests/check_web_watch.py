@@ -60,6 +60,23 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   await page.waitForFunction(() => typeof PB !== 'undefined' && PB.watch && S.board && S.units && S.units.length === 4, null, { timeout: 60000 });
   ok(true, 'the watched battle builds its map from the live feed');
   await page.waitForFunction(() => S.over, null, { timeout: 240000 });
+  // THE EXPLOSIONS (the owner, 2026-12-19): the three styles are played on the live page, each over a hex, and drawn (circles / a ring in the top layer)
+  const bl = await page.evaluate(async () => {
+    const hex = S.units[0].hex, heard = [], hook = PB.blast; PB.blast = (e) => heard.push(e.style + ':' + e.n);
+    const res = {}; PB.on = true; PB.speed = 4;
+    for (const [style, n] of [['big', 1], ['ripple', 0], ['mine', 0]]) {
+      let drew = 0, maxR = 0; const timer = setInterval(() => { const g = document.querySelectorAll('#gtop circle, #gtop ellipse, svg circle, svg ellipse'); if (PB.blasts.length) { drew = Math.max(drew, g.length); } }, 20);
+      await pbBlast([{ hex, style, n }]); clearInterval(timer);
+      res[style] = { drew, left: PB.blasts.length };
+    }
+    PB.blast = hook; res.heard = heard; res.hook = typeof hook === 'function';
+    res.pieces = blastPieces({ style: 'big', n: 3, t: 0.5, seed: 1 }).map((p) => p.r);
+    res.small = blastPieces({ style: 'ripple', n: 0, t: 0.3, seed: 1 }).length;
+    return res;
+  });
+  ok(bl.big.drew > 0 && bl.ripple.drew > 0 && bl.mine.drew > 0 && !bl.big.left && !bl.ripple.left && !bl.mine.left, 'big, ripple and mine blasts are drawn and then gone: ' + JSON.stringify(bl));
+  ok(bl.heard.join() === 'big:1,ripple:0,mine:0' && bl.hook, 'each blast calls the explosion sound hook with its style and radius: ' + bl.heard.join());
+  ok(Math.max(...bl.pieces) > 3 && bl.small >= 1, 'a big blast grows beyond its radius in hexes and a ripple is several small bursts');
   const r = await page.evaluate(() => ({ seen: window.__seen, phase: S.phaseText, log: S.log.length, follow: PB.follow, speed: PB.speed, footstep: 'footstep' in PB, sound: 'attackSound' in PB }));
   ok(r.seen.bar, 'the playback bar shows while the bots play');
   const most = Math.max(...Object.values(r.seen.hexes).map((h) => h.length));

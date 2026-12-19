@@ -104,6 +104,7 @@ function drawMap() {
   if (typeof TT !== "undefined") TT.draw(gDyn, gTop);   // REC layer: the mover's path and the attack arrows of the step being looked at
   if (r && r.kind === "physical" && physTarget() != null) { const t = unit(physTarget()), me = unit(r.unit); if (t && me && t.hex && me.hex) drawShotLine(gTop, r.unit, t.id, dist(me.hex, t.hex)); }
   drawPbLine(gTop);   // spectator playback: the attack line being shown (play_playback.js)
+  drawPbBlasts(gTop);   // and the explosions of area-effect weapons (play_playback.js)
 }
 function setPhase(t) { S.phaseText = t; $("phase").innerHTML = esc(t); document.querySelectorAll(".phtxt").forEach((e) => (e.innerHTML = esc(t))); }
 // WHOSE TURN (Section 24 item 4, Daniel: "Who won initiative, how many units need to be activated, and where we're at in whose turn to activate

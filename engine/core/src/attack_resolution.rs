@@ -848,6 +848,7 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
     if plan.kind == "homing" && tag_hex {
         b.log(format!("    {} homing missile hits the TAG-designated hex: {} area-effect damage to {} in it (p.190; Daniel 2026-10-21).", wname, wp::HOMING_AE, tname));
         b.ev("HOMING_HIT").unit(attacker).other(target).sub("hex").what(&wname).dmg(wp::HOMING_AE as f64).emit(b);
+        homing_blast(b, attacker, target);
         resolve_area(b, target, wp::HOMING_AE, &attack.side, attack.cover);
         return;
     }
@@ -855,6 +856,7 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
         let dmg = wp::homing_damage(b, attacker, w);
         b.log(format!("    {} homing missile hits the TAG-designated {}: {} direct-fire ballistic damage (p.190):", wname, tname, dmg));
         b.ev("HOMING_HIT").unit(attacker).other(target).sub("mech").what(&wname).dmg(dmg as f64).emit(b);
+        homing_blast(b, attacker, target);
         resolve_hit(b, target, dmg, DamageType::Ballistic, &attack.side, "", false, attack.cover, false);
         return;
     }
@@ -1196,6 +1198,14 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
 }
 
 /// A Narc / iNarc beacon hit (pp.188, 193).
+/// The explosion graphic of a homing round that strikes (play page): one big blast on the target's hex. `other` names the target: the page
+/// showed this blast when the attack arrow arrived (from the ATTACK event), so it does not play it again from here.
+fn homing_blast(b: &mut Battle, attacker: UnitId, target: UnitId) {
+    if let Some(hex) = b.units[target].hex.clone() {
+        b.ev("BLAST").unit(attacker).other(target).sub("big").what(&hex).n(0).emit(b);
+    }
+}
+
 fn resolve_pod(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &DeclaredAttack) {
     let w = attack.weapon;
     let wname = b.units[attacker].items[w].name.clone();
