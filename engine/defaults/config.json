@@ -33,6 +33,13 @@
   "facing_enemies": 4
  },
  "PRINCESS_GROUP": true,
+ "DUKE_BEHAVIOR": {
+  "aggressiveness": 5,
+  "heat_limit": 5,
+  "ammo_thrift": 3
+ },
+ "DUKE_REAR_ARC_FIRST": true,
+ "DUKE_FLANK_BONUS": true,
  "LEGATE": true,
  "LEGATE_ITERATIONS": 12,
  "LEGATE_FIRE_SPLIT": "proportional",

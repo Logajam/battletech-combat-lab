@@ -67,6 +67,14 @@ the BattleTech community. This project would not exist without their work.
 It has no licence, so this project copies none of its code, sounds, textures or other files. Its game and its computer opponent were studied
 for ideas (how a simple one-turn bot weighs damage, cover and heat), and anything built from them is written from scratch. With thanks to the author.
 
+## MakaMek
+
+**MakaMek** by Anton Makarevich, <https://github.com/anton-makarevich/MakaMek>, a free computer game of tabletop BattleTech, licensed under
+the **GNU General Public License v3** (the same licence as this project). This project's "duke" bot (`engine/core/src/duke.rs`) is a
+translation into Rust of MakaMek's rule-based bot (`src/MakaMek.Bots`, read at commit 17ae50d), made with its author's permission; its
+creator named it Duke. Only the bot's decisions are translated (where to move, which unit moves first, whom to shoot, which weapons);
+the rules under them are this project's own engine. The ported file carries this notice too. With thanks to the author.
+
 ## BattleTech
 
 This is an unofficial fan project. It is not affiliated with, endorsed by, or licensed by Microsoft Corporation, The
