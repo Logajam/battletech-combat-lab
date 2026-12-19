@@ -171,17 +171,25 @@ function chromeDraw() {
   const lastL = `<div class="line last"><span class="k">Last</span><span class="t">${lastText()}</span><button data-act="inspect" ${UI.last || iOpen ? "" : "disabled"}>${iOpen ? "Close" : "Inspect"}</button></div>`;
   const actL = `<div class="line act"><span class="k">Active</span><span class="t">${u ? `<b>${esc(u.name)}</b> ${esc(u.mech || "")}${u.prone ? " &middot; prone" : ""}${repOpen() ? ` &middot; <b class="rt">${esc(S.repTitle || "Report")}</b>` : ""}` : '<span class="msg">waiting</span>'}</span><button data-act="${repOpen() ? "report-close" : "report"}" id="rep-btn"${!repOpen() && S.repNew ? ' class="fresh" title="New lines in the combat report"' : ""}>${repOpen() ? "Close" : "Report"}</button></div>`;
   const fstrip = `<div class="srow"><button class="arr" data-act="step" data-team="m" data-d="-1" aria-label="Previous unit">&lsaquo;</button><div class="chips" id="strip">${mine.map(fchip).join("")}</div><button class="arr" data-act="step" data-team="m" data-d="1" aria-label="Next unit">&rsaquo;</button></div>`;
-  const boxes = attackBoxes(), list = UI.wl === "list" && boxes.length ? `<div class="wlist">${boxes.join("")}</div>` : "";
+  // THE WEAPONS LIST (the owner, 2026-12-19: "It automatically closes the left wing, and uses the same area for its window. The left wing can be reopened,
+  // but will cover the weapons list while open."). It used to be a block INSIDE the left panel (wide) or the bottom panel (upright), which pushed the wing
+  // down (wide) or sat between the action bar and the unit bar (upright). It is now a window of its own, `#wlistbox`, in the left wing's area (placed in
+  // layoutPanels), under the wing: a wing opened over it covers it. While it is up the left wing is shut; when the fire phase ends the wing goes back to
+  // how it was (wide screens only: upright the wings close at each phase anyway).
+  const boxes = attackBoxes(), listOn = UI.wl === "list" && boxes.length > 0;
+  if (listOn && !UI.listSess) { UI.listSess = 1; UI.wingSaved = UI.wing.L; UI.wing.L = 0; }
+  else if (UI.listSess && !listOn && (S.over || UI.wl !== "list" || (S.req && phaseKey() !== "fire"))) { UI.listSess = 0; if (wide && UI.wingSaved != null) UI.wing.L = UI.wingSaved; UI.wingSaved = null; }
+  const wlb = $("wlistbox"); wlb.hidden = !listOn; wlb.innerHTML = listOn ? `<div class="wlist">${boxes.join("")}</div>` : "";
   // the Last and Active lines are pinned to the map area's top and bottom (Daniel, 2026-12-09): upright they end the top panel and start the bottom
   // one; on a wide screen they are bars of their own (#selbar, #actbar) between the side columns
   if (wide) {
-    $("pnE").innerHTML = tline + estrip + (list || '<div class="grow"></div>');
+    $("pnE").innerHTML = tline + estrip + '<div class="grow"></div>';
     // the turn / phase counter is the right column's top line, a counterweight to the Menu bar (Daniel, 2026-12-09)
     $("pnF").innerHTML = `<div class="tbar turnbar"><span class="ph phtxt">${turnText()}</span></div>` + fstrip + '<div class="grow"></div>';
     $("selbar").innerHTML = lastL; $("actbar").innerHTML = actL;
   } else {
     $("pnE").innerHTML = tline + estrip + lastL;
-    $("pnF").innerHTML = (list ? list.replace('class="wlist"', 'class="wlist" style="max-height:150px"') : "") + actL + fstrip;
+    $("pnF").innerHTML = actL + fstrip;
     $("selbar").innerHTML = ""; $("actbar").innerHTML = "";
   }
   // THE ACTION BAR sits at the bottom of the MAP area in every orientation (Daniel, 2026-11-29, P18 item 1), with the Strike button above Commit
@@ -302,13 +310,17 @@ function layoutPanels() {
       w.style.top = top + "px"; w.style.bottom = "0"; w.style.width = side + "px";
       if (H - top < 90) w.classList.remove("open");
       if (!w.classList.contains("open")) { pn.style.bottom = "auto"; pn.style.height = top + "px"; }
+      if (sd === "L") { const lb = $("wlistbox"); lb.style.left = "0"; lb.style.width = side + "px"; lb.style.top = top + "px"; lb.style.bottom = "0"; }   // the weapons list: the left wing's area
     }
+    if (!$("wlistbox").hidden) UI.ins.l = Math.max(UI.ins.l, side);   // the map's clear area keeps out of it, as of an open wing
   }
   else {
     // upright, the wings lie BETWEEN the two bars (Daniel, 2026-12-09): under the top panel's Last line, over the bottom panel's Active line
     // a turn from wide to upright: the panels drop the heights the wide layout gave them (Daniel, 2026-12-09: the Active line sat over the Menu line)
     for (const id of ["pnE", "pnF"]) { $(id).style.bottom = ""; $(id).style.height = ""; }
-    for (const sd of ["L", "R"]) { const w = $("wing" + sd); w.style.top = $("pnE").offsetHeight + "px"; w.style.bottom = $("pnF").offsetHeight + "px"; w.style.width = ""; } const fb = $("pnF").offsetHeight, ah = place(6, W - 12, fb + 6); UI.ins = { l: 0, r: 0, t: $("pnE").offsetHeight, b: fb + ah + 12 }; }
+    for (const sd of ["L", "R"]) { const w = $("wing" + sd); w.style.top = $("pnE").offsetHeight + "px"; w.style.bottom = $("pnF").offsetHeight + "px"; w.style.width = ""; } const fb = $("pnF").offsetHeight, ah = place(6, W - 12, fb + 6); UI.ins = { l: 0, r: 0, t: $("pnE").offsetHeight, b: fb + ah + 12 };
+    // the weapons list: the left wing's area, never lower than the top of the action bar (it is above the bar, not over it)
+    const lb = $("wlistbox"); lb.style.left = "0"; lb.style.width = "50%"; lb.style.top = $("pnE").offsetHeight + "px"; lb.style.bottom = (fb + ah + 12) + "px"; }
   const I = UI.ins, cw = W - I.l - I.r;
   const m = $("menu"), mb = document.querySelector('#pnE [data-act="menu"]'); if (m && mb) { const r = mb.getBoundingClientRect(); m.style.left = Math.max(6, r.left) + "px"; m.style.top = (r.bottom + 4) + "px"; }
   const t = $("toast"); t.style.left = (I.l + cw / 2) + "px"; t.style.top = (I.t + 8) + "px";

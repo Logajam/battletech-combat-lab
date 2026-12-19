@@ -67,6 +67,14 @@ async function until(page, kind, answers) {
   // ---- 1 and 2: three Gauss rifles; three enemies
   let { page, errs } = await open(b, 'gauss');
   ok(await until(page, 'target'), 'the firing phase is reached');
+  // THE WEAPONS LIST IS A WINDOW IN THE LEFT WING'S AREA (the owner, 2026-12-19): the left wing shuts by itself, the list is not inside a panel, it ends above the
+  // action bar, and a wing opened over it covers it; going wide and back keeps the wing's state, the list closing hands the wing back (wide)
+  const wl = await page.evaluate(() => { UI.wl = 'list'; chrome(); const r = (id) => document.getElementById(id).getBoundingClientRect(), lb = r('wlistbox'), af = r('afloat'), o = {};
+    o.shown = !document.getElementById('wlistbox').hidden && !!document.querySelector('#wlistbox .wb'); o.inPanel = !!document.querySelector('#pnE .wlist, #pnF .wlist'); o.wingShut = !document.getElementById('wingL').classList.contains('open');
+    o.aboveBar = lb.bottom <= af.top + 0.5; o.rows = document.querySelectorAll('#wlistbox .wb').length;
+    UI.wing.L = 1; chrome(); o.covered = document.getElementById('wingL').classList.contains('open') && +getComputedStyle(document.getElementById('wingL')).zIndex > +getComputedStyle(document.getElementById('wlistbox')).zIndex;
+    UI.wing.L = 0; UI.wl = 'ring'; chrome(); o.gone = document.getElementById('wlistbox').hidden; return o; });
+  ok(wl.shown && !wl.inPanel && wl.wingShut && wl.aboveBar && wl.rows > 0 && wl.covered && wl.gone, 'the weapons list is a window of its own: shown, in no panel, left wing shut, above the action bar, covered by a wing opened over it: ' + JSON.stringify(wl));
   const nt = await page.locator('[data-act="nexttarget"]').count();
   ok(nt === 1, 'the third context button is Next target in the firing phase');
   ok(await page.evaluate(() => [...document.querySelectorAll('#afloat button')].every((x) => x.getBoundingClientRect().right <= window.innerWidth + 0.5)), 'every action bar button is on screen with Next target showing');
