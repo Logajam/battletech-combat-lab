@@ -132,7 +132,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `dbg`: handler play_controls.js:224; sent -
 - `devbox`: handler play_controls.js:182; sent -
 - `dice`: handler play_controls.js:223; sent -
-- `edge`: handler play_controls.js:152; sent play.html:489, play.html:490
+- `edge`: handler play_controls.js:152; sent play.html:488, play.html:489
 - `eject-go`: handler play_controls.js:184; sent play_controls.js:343
 - `end-go`: handler play_controls.js:185; sent play_questions.js:1483
 - `flush`: handler play_controls.js:197; sent play_panels.js:78
@@ -143,10 +143,10 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `heat-cfm`: handler play_controls.js:181; sent play_controls.js:419
 - `help`: handler play_controls.js:236; sent -
 - `homing`: handler play_controls.js:176; sent play_questions.js:395
-- `iclose`: handler play_controls.js:156; sent play.html:497
+- `iclose`: handler play_controls.js:156; sent play.html:496
 - `ictx`  **NO HANDLER**: handler -; sent play_panels.js:782
 - `ids`: handler play_controls.js:225; sent -
-- `ihead`: handler play_controls.js:157; sent play.html:497, play.html:498
+- `ihead`: handler play_controls.js:157; sent play.html:496, play.html:497
 - `inspect`: handler play_controls.js:117; sent play_panels.js:171, tt_layer.js:343
 - `itab`  **NO HANDLER**: handler -; sent play_panels.js:987
 - `jump-boost`: handler play_controls.js:170; sent play_questions.js:337
@@ -187,7 +187,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `rgrip`: handler play_controls.js:159; sent play_report.js:200
 - `rings`: handler play_controls.js:238; sent -
 - `save-file`: handler play_controls.js:251; sent play.js:147
-- `selcard`: handler play_controls.js:155; sent play.html:487
+- `selcard`: handler play_controls.js:155; sent play.html:486
 - `shield`: handler play_controls.js:173; sent play_questions.js:409, play_questions.js:410
 - `snd`: handler play_controls.js:227; sent -
 - `sndv`: handler play_controls.js:228; sent -
@@ -225,10 +225,10 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `view3d`: handler play_controls.js:241; sent -
 - `watch-replay`: handler play_controls.js:260; sent play_report.js:19
 - `wb`: handler play_controls.js:144; sent play_panels.js:496
-- `wclose`: handler play_controls.js:153; sent play.html:492, play.html:494
-- `whead`  **NO HANDLER**: handler -; sent play.html:491, play.html:493
+- `wclose`: handler play_controls.js:153; sent play.html:491, play.html:493
+- `whead`  **NO HANDLER**: handler -; sent play.html:490, play.html:492
 - `wl`: handler play_controls.js:164; sent -
-- `wmore`: handler play_controls.js:154; sent play.html:492, play.html:494
+- `wmore`: handler play_controls.js:154; sent play.html:491, play.html:493
 - `wtab`  **NO HANDLER**: handler -; sent play_panels.js:956
 
 ## 5. Stored preferences and saves (`pref` / `setPref` / `localStorage`)
