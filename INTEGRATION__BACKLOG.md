@@ -566,7 +566,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
-- **(cr-duke) DUKE, MAKAMEK'S BOT 2026-12-19**: `duke.rs` (all of it: the departures list at its top against MakaMek's `src/MakaMek.Bots` at 17ae50d), `princess_fire.rs` `FireControl::sum_all`, the hooks in `gladiator_bots.rs`, `clubs.rs` gate, `lab_options.js` sliders; Change Record CR-DUKE.
+- **(cr-duke) DUKE, MAKAMEK'S BOT 2026-12-19**: `duke.rs` (all of it: the departures list at its top against MakaMek's `src/MakaMek.Bots` at 17ae50d), `princess_fire.rs` `FireControl::sum_all`, the hooks in `gladiator_bots.rs`, `clubs.rs` gate, `lab_options.js` sliders; Change Record CR-DUKE; its shutdown, `heat.rs` `overheat_checks` + `duke::power_request`, CR-DUKE-SHUTDOWN.
 - (cr-watch) Watching a bots' battle: `take_human_teams`, the live step feed (`feed_item`, `poll_feed`, playworker feed), `play_playback.js` (pacing, camera, bar, sound hooks): Change Record CR-WATCH; online watchers (relay watch seats, lab_online.js WATCHERS, `onlineWatchBoot`).
 - (cr-sound1) Basic sounds, play_sound.js and its calls (play_map.js taps, play_controls.js toggles and Menu, play_panels.js `togglePhys`, play_playback.js hooks): Change Record CR-SOUND1.
 - **(cr-sound2) SOUND WIRING 2026-12-17**: `play_sound.js` (`sndBefore`, `sndMapTap`, `SND.seq`, the button listener, select / reselect / press), `play_controls.js` (`act` wraps `act0`), `play_map.js` (one capture click listener). Look at: no press makes two sounds; a drag on the map makes none; nothing here can stop a press (all wrapped).

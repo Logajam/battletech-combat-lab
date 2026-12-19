@@ -318,19 +318,25 @@ pub fn apply_heat_effects(b: &mut Battle, u: UnitId) {
 
 fn overheat_checks(b: &mut Battle, bots: &mut dyn crate::orchestrator::BotSet, u: UnitId, was_shut_down: bool) {
     // VOLUNTARY SHUTDOWN (Core p.105): a person may shut a 'Mech down in any End Phase and restart it in a later one, passing
-    // the heat's shutdown-avoid check if one is due. Only a person's units carry these choices (player_choices.rs).
+    // the heat's shutdown-avoid check if one is due. A person's units carry these choices (player_choices.rs); Duke makes them
+    // as MakaMek's EndPhaseEngine does (duke.rs `power_request`; the owner, 2026-12-19: "We have a shutdown button for humans, may
+    // as well let the bot use it."), through these same steps. Duke decides afresh each turn, so it keeps no held-off mark: a shut
+    // down Duke holds off until it asks to restart.
     let n = b.units[u].side_name.clone().unwrap_or_default();
-    let request = b.player.units.get_mut(&n).and_then(|c| c.power_request.take());
-    let held = b.player.unit(&n).is_some_and(|c| c.held_off);
+    let duke = crate::duke::is_duke(b, u);
+    let request = if duke { crate::duke::power_request(b, u, was_shut_down) } else { b.player.units.get_mut(&n).and_then(|c| c.power_request.take()) };
+    let mut held = if duke { was_shut_down } else { b.player.unit(&n).is_some_and(|c| c.held_off) };
     if was_shut_down && held {
         if request == Some(false) {
-            b.player.unit_mut(&n).held_off = false;
+            held = false;
+            if !duke {
+                b.player.unit_mut(&n).held_off = false;
+            }
             b.log(format!("  [Heat] {}: restart chosen (p.105).", n));
         } else {
             b.log(format!("  [Heat] {}: stays shut down (by choice, p.105).", n));
         }
     }
-    let held = b.player.unit(&n).is_some_and(|c| c.held_off);
     if was_shut_down && !held {
         try_restart(b, u);
     } else if !was_shut_down {
@@ -338,7 +344,9 @@ fn overheat_checks(b: &mut Battle, bots: &mut dyn crate::orchestrator::BotSet, u
     }
     if request == Some(true) && !b.units[u].shutdown && !b.is_destroyed(u) {
         shut_down(b, u, "by choice, p.105");
-        b.player.unit_mut(&n).held_off = true;
+        if !duke {
+            b.player.unit_mut(&n).held_off = true;
+        }
     }
     let mut done = [threshold_reached(&SHUTDOWN_THRESHOLDS, b.units[u].current_heat), 0, 0]; // shutdown, ammo, inferno
     let mut inferno_blew = ammo_step(b, bots, u, &mut done);

@@ -93,3 +93,58 @@ fn move_priority_follows_makameks_roles() {
         b.units[u].prone = false;
     }
 }
+
+#[test]
+fn duke_shuts_down_and_restarts_as_makameks_end_phase_does() {
+    use btsim_core::dice::PcgDice;
+    use btsim_core::duke::power_request;
+    let sc = with_duke(scenario("power", "hy_duel_griffin"), "Red");
+    let mut b = sc.battle(Box::new(PcgDice::new(1)));
+    let u = (0..b.units.len()).find(|u| btsim_core::duke::is_duke(&b, *u)).unwrap();
+    let ammo = btsim_core::damage_resolution::get_weapons(&b.units[u]).into_iter().any(|w| b.units[u].items[w].needs_ammo.unwrap_or(false));
+    assert!(ammo, "the Griffin carries an LRM with ammunition");
+    // running: shut down at 23+ with ammunition (25+ without); nothing below
+    b.units[u].current_heat = 22;
+    assert_eq!(power_request(&b, u, false), None);
+    b.units[u].current_heat = 23;
+    assert_eq!(power_request(&b, u, false), Some(true));
+    // shut down: restart when automatic (under 14) or at 50% or better (needs 7 or less), else stay down
+    b.units[u].current_heat = 10;
+    assert_eq!(power_request(&b, u, true), Some(false), "automatic restart");
+    let tn_at = |h: i64| btsim_core::heat::shutdown_avoid_tn(h).unwrap();
+    let good = (14..30).find(|h| tn_at(*h) <= 7).unwrap();
+    let bad = (14..30).find(|h| tn_at(*h) >= 8).unwrap();
+    b.units[u].current_heat = good;
+    assert_eq!(power_request(&b, u, true), Some(false), "heat {} needs {}", good, tn_at(good));
+    b.units[u].current_heat = bad;
+    assert_eq!(power_request(&b, u, true), None, "heat {} needs {}: under 50%", bad, tn_at(bad));
+}
+
+#[test]
+fn a_hot_duke_shuts_down_through_the_persons_voluntary_shutdown_and_restarts_later() {
+    use btsim_core::dice::PcgDice;
+    use btsim_core::gladiator_bots::GladiatorBots;
+    use btsim_core::heat::resolve_heat_phase;
+    let sc = with_duke(scenario("hot", "hy_duel_griffin"), "Red");
+    let mut chose = false;
+    for seed in 1..=40 {
+        let mut b = sc.battle(Box::new(PcgDice::new(seed)));
+        let u = (0..b.units.len()).find(|u| btsim_core::duke::is_duke(&b, *u)).unwrap();
+        let sinks = btsim_core::mech_state::compute_heat_dissipation(&b.units[u]);
+        // heat 24 after this Heat Phase: the shutdown-avoid roll may pass; then Duke (with ammunition) shuts down by choice
+        b.units[u].current_heat = 24 + sinks;
+        let mut bots = GladiatorBots;
+        resolve_heat_phase(&mut b, &mut bots, u, 0);
+        if b.log.lines.iter().any(|l| l.contains("SHUT DOWN (by choice, p.105)")) {
+            chose = true;
+            assert!(b.units[u].shutdown);
+            // a later Heat Phase with the heat back under 14: Duke asks to restart, through the same steps, and the plant restarts
+            b.units[u].current_heat = 0;
+            resolve_heat_phase(&mut b, &mut bots, u, 0);
+            assert!(b.log.lines.iter().any(|l| l.contains("restart chosen (p.105)")), "{:?}", &b.log.lines[b.log.lines.len().saturating_sub(4)..]);
+            assert!(!b.units[u].shutdown, "restarted");
+            break;
+        }
+    }
+    assert!(chose, "in 40 tries at heat 24 the avoid roll passes at least once and Duke then shuts down by choice");
+}
