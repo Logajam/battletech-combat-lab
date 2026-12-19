@@ -20,6 +20,9 @@ const LOCAB = { "Head": "H", "Center Torso": "CT", "Left Torso": "LT", "Right To
 const LOOKS = { slhisd: "SL-HIS Dark", slhis: "SL-HIS Light", w95: "Windows 95", modern: "Modern" };
 const pref = (k, d) => { try { const v = localStorage.getItem("bm_" + k); return v == null ? d : v; } catch (e) { return d; } };
 const setPref = (k, v) => { try { localStorage.setItem("bm_" + k, v); } catch (e) { /* storage off */ } };
+// ONE-TIME RESET OF THE DEBUG INFO (the owner, 2026-12-19: "Add the reset"): it was off by default already, but a browser that once turned it on kept it on.
+// The first visit after this version clears that saved choice and notes it did; anyone who turns it on afterwards keeps it on.
+if (pref("dbg_reset", "") !== "1") { setPref("dbg", "0"); setPref("dbg_reset", "1"); }
 const O = { look: pref("look", "slhisd"), cvd: pref("cvd", "0") === "1", rings: pref("rings", "1") === "1", los: pref("los", "1") === "1", dbg: pref("dbg", "0") === "1", ids: pref("ids", "0") === "1", labels: pref("labels", "1") === "1", dice: pref("dice", "1") === "1", atk: pref("atk", "1") === "1", fx: pref("fx", "1") === "1", fxb: pref("fxb", "100"), help: pref("help", "0") === "1" };   // help: the help notes on the panels (P39), off by default
 // movement colours follow MegaMek's (walk cyan, run yellow, jump red, MASC orange: verified 2026-12-02 against MegaMek GUIPreferences); the colour-blind set
 // (Okabe-Ito) also gives each mode its own line pattern
