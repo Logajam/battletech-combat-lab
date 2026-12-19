@@ -29,3 +29,13 @@ fn no_explosive_item_has_its_own_damage_number() {
         }
     }
 }
+
+/// The owner, 2026-12-19: "Not explosive" (Magshot Gauss ammo). Like the other Gauss ammo, a critical hit to its slot destroys it quietly.
+#[test]
+fn magshot_gauss_ammo_is_not_explosive() {
+    let db = EquipmentDb::shared();
+    for k in ["ismagshotgrammo", "gaussrifle(magshot)ammo", "isgaussammo", "isimprovedheavygaussammo"] {
+        let e = db.lookup_equipment(k).unwrap_or_else(|| panic!("{k} missing"));
+        assert!(!e.flag("explosive"), "{k} must not explode");
+    }
+}
