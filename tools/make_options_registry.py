@@ -76,6 +76,8 @@ def folder(key):
         return "Bot features", "Legate"
     if key.startswith("HYDRA_"):
         return "Bot features", "Hydra"
+    if key.startswith("DUKE_"):
+        return "Bot features", "Duke"
     if key.startswith(GLADIATOR):
         return "Bot features", "Gladiator"
     if key in RULES:
@@ -120,6 +122,9 @@ PLAYER_TEXT = {
 # where the comment above a setting is shared with its neighbour, the words are given here instead
 OVERRIDES = {
     "PRINCESS_BEHAVIOR": "Princess's behavior sliders (MegaMek BehaviorSettings, each 0-10); 5 is MegaMek's default behavior.",
+    "DUKE_BEHAVIOR": "Duke's sliders, each 0-10. Aggressiveness: how much it weighs damage dealt against damage taken when it moves (5 is even). Heat limit: the most heat over its sinks a volley may leave. Ammo thrift: higher saves ammunition for better shots.",
+    "DUKE_REAR_ARC_FIRST": "On: a spot with fewer enemies behind it always wins. Off: it ignores who is behind it.",
+    "DUKE_FLANK_BONUS": "On: shots into the rear count double and into a side 1.5 times, both ways. Off: every side counts the same.",
 }
 
 
