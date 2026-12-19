@@ -90,11 +90,11 @@
   const BOTS = [
     { key: "gladiator", name: "Gladiator", from: "Written for this project. The default computer player.",
       what: "Chooses where to move by scoring every spot it could end in: the damage it deals now plus how long it expects to live times the damage it then deals each turn, with armour thinness and the risk of a fall counted. Picks the weapons that deal the most expected damage within its heat limit, and takes the best physical attack. <b>Legate</b> (on by default) is its battlefield memory: it lets Gladiator know the whole enemy force, not only what it sees." },
-    { key: "princess", name: "Princess", from: "A translation of MegaMek's Princess bot (MegaMek Team, GPL), onto this project's engine.",
+    { key: "princess", name: "Princess", version: "MegaMek 0.51.01.14 (checked up to date against it on 2026-11-25)", from: "A translation of MegaMek's Princess bot (MegaMek Team, GPL), onto this project's engine.",
       what: "Ranks movement paths the way MegaMek does (including its heat map of where the fight is), picks targets by the utility of the whole firing plan with friends' damage counted, and chooses weapons and physical attacks as MegaMek's calculators do. Also fires distant artillery." },
     { key: "hydra", name: "Hydra", from: "Designed for this project (no outside source).",
       what: "One planner for a whole team. Every decision is scored in one currency, the price of a point of damage, and the prices come from a small forecast of how the battle will end. It asks the engine what each move or fire plan would cost and gain, and multiplies by those prices." },
-    { key: "caspar", name: "Caspar", from: "A translation of MegaMek's CASPAR bot (MegaMek Team, GPL), which is Princess with parts swapped.",
+    { key: "caspar", name: "Caspar", version: "MegaMek 0.51.01.14 (checked up to date against it on 2026-11-25)", from: "A translation of MegaMek's CASPAR bot (MegaMek Team, GPL), which is Princess with parts swapped.",
       what: "Princess with MegaMek's Mutual Support movement (units keep a formation and stay in range of friends), formation deployment, and facing the enemy's zone at deployment. Target choice, fire control and physical attacks are Princess's." },
     { key: "bttt", name: "BTTT", from: "Written from the study of the computer opponent of BTTT: BattleTech TableTop by Raptor007. BTTT has no licence, so nothing is copied.",
       what: "A simple baseline opponent: it walks toward the nearest enemy one step at a time, thinks one turn ahead, and has no team play. Use it as a yardstick for the others." },
@@ -104,14 +104,14 @@
   const html = SECTIONS.map((s) => {
     const body = s.bots
       ? P("Set a team's player on the Units tab. All of them play by the same rules engine; they differ only in how they decide. <b>Human</b> means a person plays the team on the play page.")
-        + `<div class="man-bots">${BOTS.map((b) => `<div class="man-bot" data-bot="${b.key}"><h4>${b.name}</h4>${P(`<b>Source:</b> ${b.from}`)}${P(b.what)}${P(`<b>Last updated:</b> <span class="man-date">&hellip;</span>`)}</div>`).join("")}</div>`
-        + P("The last-updated date is the date of the last change to that bot's code, taken when the site was built.")
+        + `<div class="man-bots">${BOTS.map((b) => `<div class="man-bot" data-bot="${b.key}"><h4>${b.name}</h4>${P(`<b>Source:</b> ${b.from}`)}${P(b.what)}${(b.version ? P(`<b>Follows:</b> ${b.version}`) : P(`<b>Last updated:</b> <span class="man-date">&hellip;</span>`))}</div>`).join("")}</div>`
+        + P("The last-updated date is the date of the last change to that bot's code, taken when the site was built. Princess and Caspar are copies of MegaMek's bots, so they show the MegaMek version they follow instead (written by hand: it changes only when someone checks them against a newer MegaMek).")
       : s.html;
     return `<details class="man-sec" id="man-${s.id}"${s.open ? " open" : ""}><summary>${s.title}</summary><div class="man-body">${body}</div></details>`;
   }).join("");
   root.innerHTML = html;
   // the build's dates: {bot: "2026-12-19"}; a page without a build has no file, and says so
   fetch("manual_dates.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((d) => {
-    root.querySelectorAll(".man-bot").forEach((el) => { const v = d[el.dataset.bot]; el.querySelector(".man-date").textContent = v ? new Date(v + "T12:00:00Z").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) : "not recorded"; });
+    root.querySelectorAll(".man-bot").forEach((el) => { const v = d[el.dataset.bot], slot = el.querySelector(".man-date"); if (slot) slot.textContent = v ? new Date(v + "T12:00:00Z").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) : "not recorded"; });
   }).catch(() => { root.querySelectorAll(".man-date").forEach((e) => (e.textContent = "shown in the built site")); });
 })();
