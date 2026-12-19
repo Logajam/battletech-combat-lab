@@ -43,7 +43,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   const mv = await page.evaluate(() => ({ run: __bm.mv.run, boost: __bm.mv.boost, opts: __bm.mv.options.map((o) => ({ hex: o.hex, facing: o.facing, mode: o.mode, mp: o.mp, boost: o.boost })) }));
   ok(mv.boost && mv.boost.systems.length === 2, 'both systems are offered: ' + JSON.stringify(mv.boost && mv.boost.systems));
   ok(mv.run === 8 && mv.boost.run[1] === 10 && mv.boost.run[2] === 13, 'plain run 8, one system 10, both 13: ' + JSON.stringify([mv.run, mv.boost.run]));
-  const orange = await page.locator('polygon[fill="#f88c00"]').count();
+  const orange = await page.locator('[fill="#f88c00"]').count();   // one path for all the tinted hexes (play_questions.js drawReach), not a polygon each
   ok(orange > 0, 'hexes that need the systems are tinted orange (' + orange + ')');
   const tap = async (hex) => { if (await page.locator('[data-act="clear"]:not([disabled])').count()) { await page.locator('[data-act="clear"]').first().click(); await page.waitForTimeout(300); } for (let i = 0; i < 3; i++) { await page.locator(`[data-reach="${hex}"]`).first().dispatchEvent('click'); if (await page.waitForFunction((h) => String(__bm.dest) === String(h), hex, { timeout: 5000 }).then(() => true, () => false)) break; } await page.waitForTimeout(300); };   // the page has taken the hex as the destination before Commit (a slow machine was still on the last one)
   // a hex's need depends on the facing it ends in (a turn costs MP): the hexes to try are the ones EVERY way to end in needs `n` (the orange ones)

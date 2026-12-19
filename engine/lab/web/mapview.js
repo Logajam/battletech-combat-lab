@@ -135,8 +135,8 @@
     // board unit at that hex (1 in the flat view): lengths that were written in board units (a stroke, a radius, a text size) are multiplied by it.
     // a point behind the camera (or absurdly far off the screen) has no place: it is sent far away, and a polygon with such a corner is left empty
     const OFF = -99999, good = (p) => p && p.ok && Math.abs(p.x) < 50000 && Math.abs(p.y) < 50000;
-    mv.at = (l, up) => { if (is3d()) { const p = tt.project(l, 0, 0, up || 0); return good(p) ? [p.x, p.y] : [OFF, OFF]; } return mv.centre(l); };
-    mv.pt = (l, dx, dy, up) => { if (is3d()) { const p = tt.project(l, dx, dy, up || 0); return good(p) ? [p.x, p.y] : [OFF, OFF]; } const c = mv.centre(l); return [c[0] + R * dx, c[1] + R * dy]; };
+    mv.at = (l, up) => { if (is3d()) { const p = tt.project(l, 0, 0, up || 0, true); return good(p) ? [p.x, p.y] : [OFF, OFF]; } return mv.centre(l); };
+    mv.pt = (l, dx, dy, up) => { if (is3d()) { const p = tt.project(l, dx, dy, up || 0, true); return good(p) ? [p.x, p.y] : [OFF, OFF]; } const c = mv.centre(l); return [c[0] + R * dx, c[1] + R * dy]; };
     mv.top = (l) => (is3d() ? tt.top(l) : 0);
     mv.is3d = is3d;
     mv.dropDepth = (l) => (is3d() ? tt.dropDepth(l) : 0); mv.raised = (l) => (is3d() ? tt.raised(l) : false);
@@ -195,16 +195,17 @@
     };
     mv.hexPts = (l, k = 1, up = 0) => {
       if (!is3d()) { const c = mv.centre(l); return mv.pts(c[0], c[1], k); }
-      const ps = [0, 1, 2, 3, 4, 5].map((i) => tt.project(l, k * Math.cos(Math.PI / 3 * i), k * Math.sin(Math.PI / 3 * i), up));
+      const ps = [0, 1, 2, 3, 4, 5].map((i) => tt.project(l, k * Math.cos(Math.PI / 3 * i), k * Math.sin(Math.PI / 3 * i), up, true));
       return ps.every(good) ? ps.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ") : "0,0 0,0 0,0 0,0 0,0 0,0";   // six corners, all at 0,0 (a hex off the 3D view): callers index all six
     };
     // the 3D camera, for the debug readout (Daniel, 2026-12-06): where it looks, its angles and distance, and where it stands in the world
+    mv.busy = (ms) => { if (is3d() && tt && tt.busy) tt.busy(ms); };   // the page tells how long its own drawing took, so the 3D quality does not blame the chip for it (tabletop.js qNote)
     mv.three = () => (is3d() && tt ? tt.three : null);   // the 3D view's internals (its renderer): the performance recorder, perf_rec.js
     mv.camInfo = () => { if (!is3d() || !tt.three) return null; const c = tt.camera, p = tt.three.camera.position; return { tx: c.tx, tz: c.tz, yaw: c.yaw, tilt: c.tilt, dist: c.dist, persp: c.persp, x: p.x, y: p.y, z: p.z }; };
     mv.scale = (l) => { if (!is3d()) return 1; const p = tt.project(l, 0, 0, 0); return p ? p.scale : 1; };
     mv.unitHeight = () => (is3d() ? tt.unitHeight() : 0);                         // the height of a unit's base above its tile (world units)
     // labels far to near (a polygon drawn later is on top, and takes the tap): the flat view keeps the order it was given
-    mv.order = (labels) => { if (!is3d()) return labels; return labels.map((l) => { const p = tt.project(l, 0, 0, 0); return [l, p ? p.d : 0]; }).sort((a, b) => b[1] - a[1]).map((a) => a[0]); };
+    mv.order = (labels) => { if (!is3d()) return labels; return labels.map((l) => { const p = tt.project(l, 0, 0, 0, true); return [l, p ? p.d : 0]; }).sort((a, b) => b[1] - a[1]).map((a) => a[0]); };
     // the svg over the 3D board has the size of the board's host: one view unit is one pixel
     mv.syncView = () => { if (!is3d()) return; const r = svg.getBoundingClientRect(); svg.setAttribute("viewBox", `0 0 ${Math.max(1, r.width)} ${Math.max(1, r.height)}`); };
     mv.fit = () => (is3d() ? tt.fit() : flat.fit());
