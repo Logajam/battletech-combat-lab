@@ -1,3 +1,7 @@
+### 2026-12-20 (CR-MEKBAY-MAIN-SITE) - MekBay custom units are on mekbay.com: the pointers to next.mekbay.com removed - REVIEW PENDING (higher-level model)
+
+The owner (relayed 2026-12-20): MekBay's custom units feature is now live on mekbay.com. The Accounts window and the Manual no longer send players to next.mekbay.com. **Fetch hosts checked:** the page's only MekBay connection (`custom_units.js` `MEKBAY_WS`, and the CSP `connect-src`) was already `wss://mekbay.com/ws`, so nothing there changes. `tools/make_mekbay_units.py` still reads the unit catalog from `next.mekbay.com/online-assets/generated/` (a build-time source for `mekbay_units.json`; both hosts answer for that path, but whether the two catalogs carry identical unit ids was not compared), and `CREDITS.md` names that address: left as they are.
+
 ### 2026-12-19 (CR-MEKBAY-WORDING) - MekBay link no longer called experimental; the stale CSP line fixed - REVIEW PENDING (higher-level model)
 
 The owner, 2026-12-19, asked whether the MekBay link had worked on the real MekBay: "Yes, it works". The Manual no longer calls it experimental, the `custom_units.js` header says it was tried on the real server, and the Accounts window's "Trust but verify" note no longer says the pages have no Content Security Policy (they have carried one since 2026-12-17). Wording only.
