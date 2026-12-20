@@ -129,7 +129,18 @@ async function pbDrain() {
         // a step that is not part of a phase's attacks (a "fire" or "phys" step is one unit's results, inside the phase) ends the phase's wait
         const end = st.k !== "fire" && st.k !== "phys" && st.k !== "move";
         const bs = [...now, ...(end ? PB.pend.splice(0) : [])];
-        if (bs.length) { if (!shown) { shown = true; pbBar(true); } PB.track = false; PB.aim = null; await pbGate(); await pbBlast(bs, !end ? 0 : PB_BLAST_STAGGER); }
+        if (bs.length) {
+          if (!shown) { shown = true; pbBar(true); }
+          await pbGate();
+          // the camera turns to the first explosion and looks at it from near enough to see the whole of its area (the owner, 2026-12-20: the blast of
+          // an Arrow IV at a distant hex was "very, very tiny": the hexes were small there and the camera was elsewhere)
+          PB.track = PB.follow; PB.aim = null;
+          const stop = PB.track ? (MV.followStart(), pbFollow()) : null;
+          try {
+            if (stop) { PB.aim = { a: bs[0].hex, t: 0 }; await pbSettle(PB_SWING_MAX); }
+            await pbBlast(bs, !end ? 0 : PB_BLAST_STAGGER);
+          } finally { if (stop) { stop(); MV.followEnd(!PB.watch); } PB.aim = null; PB.track = false; }
+        }
       }
       if (PB.skip) PB.pend = [];
       pbApply(it);
@@ -260,6 +271,8 @@ async function pbDecl(it) {
 // is the blast, at the target's hex.
 // the explosions of a phase start this far apart (ms at 1x), in declaration order, each without waiting for the one before
 const PB_BLAST_STAGGER = 250;
+// the smallest a hex's radius is drawn for a blast (screen pixels): a far hex in the 3D view is a few pixels wide, and an artillery strike must still be seen
+const PB_BLAST_MIN_HEX = 16;
 const PB_BLAST_MS = { big: 900, ripple: 800, mine: 700 };
 // how long a blast lasts: a big one spreads out longer the wider it reaches (the owner, 2026-12-20: "Bigger boom takes more time to spread out"): a
 // radius of n hexes adds a quarter of the base time a hex (an artillery shell with splash 1.25x, a booby trap's 3 hexes 1.75x)
@@ -386,7 +399,7 @@ function blastPieces(b) {
   const t = b.t, out = [], e = (u) => 1 - (1 - u) * (1 - u);
   if (b.style === "big") {
     const R = 1 + b.n * 1.73, g = e(Math.min(1, t * 1.15));
-    out.push({ dx: 0, dz: 0, up: 0.35 * g, r: R * g, a: 0.85 * (1 - t) ** 1.5, ring: false, core: 1 - t });
+    out.push({ dx: 0, dz: 0, up: 0.35 * g, r: R * g, a: 0.9 * (1 - t) ** 0.8, ring: false, core: 1 - t });
     out.push({ dx: 0, dz: 0, up: 0, r: R * e(Math.min(1, t * 1.4)), a: 0.9 * (1 - t), ring: true });
     return out;
   }
@@ -404,7 +417,7 @@ function drawPbBlasts(layer) {
   for (const b of PB.blasts) {
     if (!(b.t > 0)) continue;   // not started yet (a phase's blasts start one after another)
     const [cx, cy] = at(b.hex, 0); if (cx == null) continue;
-    const [px] = P(b.hex, 1, 0), hr = Math.abs(px - cx) || sc(b.hex) * 30, three = typeof MV !== "undefined" && MV.is3d && MV.is3d();
+    const [px] = P(b.hex, 1, 0), hr = Math.max(PB_BLAST_MIN_HEX, Math.abs(px - cx) || sc(b.hex) * 30), three = typeof MV !== "undefined" && MV.is3d && MV.is3d();
     for (const p of blastPieces(b)) {
       const x = cx + p.dx * hr, y = cy + p.dz * hr * (three ? 0.5 : 1) - (three ? p.up * hr : 0), r = Math.max(0.5, p.r * hr);
       if (p.ring) el("ellipse", { cx: x, cy: y, rx: r, ry: three ? r * 0.5 : r, fill: "none", stroke: "#ffd98a", "stroke-opacity": p.a, "stroke-width": Math.max(1.5, hr * 0.08), "pointer-events": "none" }, layer);
