@@ -84,13 +84,10 @@ pub fn announce_at(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i6
     let arc = arc_steps(b, attacker, weapon, impact);
     let wname = b.units[attacker].items[weapon].name.clone();
     let label = hex_geometry::hex_label(impact.0, impact.1).unwrap_or_default();
-    b.log(format!(
-        "    {} fires DISTANT at hex {} ({} hexes; lands next turn, needs {} then; p.182).",
-        wname,
-        label,
-        hex_distance(from, impact),
-        tn
-    ));
+    // the target hex is SECRET until the shot lands (Core p.182: the player "secretly" records it): the log every viewer reads says only that a distant shot
+    // was announced; the landing line names the hex
+    b.log(format!("    {} fires DISTANT (target hex secret until it lands; lands next turn, needs {} then; p.182).", wname, tn));
+    let _ = (&label, from);
     b.pending_artillery.push(PendingStrike { attacker, weapon, fired_turn: turn, impact, from, tn, damage, splash, arc_steps: arc, munition: munition.to_string() });
 }
 
