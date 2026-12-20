@@ -257,6 +257,12 @@ async function pbDecl(it) {
 // the explosions of a phase start this far apart (ms at 1x), in declaration order, each without waiting for the one before
 const PB_BLAST_STAGGER = 250;
 const PB_BLAST_MS = { big: 900, ripple: 800, mine: 700 };
+// how long a blast lasts: a big one spreads out longer the wider it reaches (the owner, 2026-12-20: "Bigger boom takes more time to spread out"): a
+// radius of n hexes adds a quarter of the base time a hex (an artillery shell with splash 1.25x, a booby trap's 3 hexes 1.75x)
+const pbBlastLen = (b) => (PB_BLAST_MS[b.style] || 800) * (b.style === "big" ? 1 + 0.25 * (b.n || 0) : 1);
+// a ripple is a fast run of small pops (the owner: "a fast ripple of pops to match the animation"): PB_RIPPLE_N bursts PB_RIPPLE_GAP of the blast apart;
+// play_sound.js plays the same count at the same spacing
+const PB_RIPPLE_N = 8, PB_RIPPLE_GAP = 0.0875;
 function pbShotBlasts(shots, hex) {
   const out = [], seen = new Set();
   for (const e of shots) {
@@ -292,15 +298,15 @@ async function pbHexBlasts(it, hadArrow) {
 }
 // plays blasts together (all start at once; a ripple's bursts are staggered inside it); resolves when the longest is over
 async function pbBlast(list, gap = 0) {
-  const dl = (i) => i * gap, ms = Math.max(...list.map((b, i) => dl(i) + (PB_BLAST_MS[b.style] || 800)));
+  const dl = (i) => i * gap, ms = Math.max(...list.map((b, i) => dl(i) + pbBlastLen(b)));
   PB.blasts = list.map((b, i) => ({ ...b, t: 0, seed: i * 7 + 3 }));
   const sounded = new Set();
   let done = 0, last = performance.now();
   while (done < ms && !PB.skip) {
     // a blast starts when its turn comes (declaration order) and the next one does not wait for it to end
     PB.blasts.forEach((b, i) => {
-      if (done >= dl(i) && !sounded.has(i)) { sounded.add(i); pbHook(PB.blast, { hex: b.hex, style: b.style, n: b.n, ms: (PB_BLAST_MS[b.style] || 800) / PB.speed }); }
-      b.t = Math.max(0, Math.min(1, (done - dl(i)) / (PB_BLAST_MS[b.style] || 800)));
+      if (done >= dl(i) && !sounded.has(i)) { sounded.add(i); pbHook(PB.blast, { hex: b.hex, style: b.style, n: b.n, ms: pbBlastLen(b) / PB.speed }); }
+      b.t = Math.max(0, Math.min(1, (done - dl(i)) / pbBlastLen(b)));
     });
     drawMap();
     await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now;
@@ -380,10 +386,10 @@ function blastPieces(b) {
     out.push({ dx: 0, dz: 0, up: 0, r: R * e(Math.min(1, t * 1.4)), a: 0.9 * (1 - t), ring: true });
     return out;
   }
-  const mine = b.style === "mine", n = mine ? 3 : 5;
+  const mine = b.style === "mine", n = mine ? 3 : PB_RIPPLE_N;
   for (let i = 0; i < n; i++) {
     const h = Math.sin((b.seed + i + 1) * 12.9898) * 43758.5453, f1 = h - Math.floor(h), f2 = (h * 7.1) - Math.floor(h * 7.1);
-    const t0 = i * (mine ? 0.18 : 0.15), u = (t - t0) / 0.45; if (u <= 0 || u >= 1) continue;
+    const t0 = i * (mine ? 0.18 : PB_RIPPLE_GAP), u = (t - t0) / (mine ? 0.45 : 0.3); if (u <= 0 || u >= 1) continue;
     out.push({ dx: (f1 - 0.5) * 1.1, dz: (f2 - 0.5) * 1.1, up: mine ? -0.15 + 0.35 * e(u) : 0.2 * e(u), r: (mine ? 0.3 : 0.5) * e(u), a: 0.9 * (1 - u), ring: false, core: 1 - u });
   }
   return out;

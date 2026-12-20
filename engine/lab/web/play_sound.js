@@ -113,14 +113,24 @@ const SND_SYNTH = {
   },
   // THE EXPLOSIONS (placeholders, the owner, 2026-12-19: look and sound are ours to pick): a big blast is a low boom with a noise crack that
   // rumbles out; a ripple is a few staggered small pops; a mine is the same pops, lower and duller
-  blast_big: (c, out, t) => {
-    sndTone(c, out, t, { f0: 90, f1: 30, dur: 0.7, peak: 1 });
-    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(180, t + 0.8);
-    return sndNoise(c, out, t, 0.85, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.7, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85); });
+  // the size of a big blast is its radius in hexes `x.n` (the engine's BLAST event; artillery 0 or 1 with splash, a booby trap 3): bigger is longer
+  // (the animation's length, play_playback.js `pbBlastLen`), lower, and louder, with a second deep sine under it for the low end
+  blast_big: (c, out, t, x) => {
+    const n = Math.max(0, x.n || 0), L = 1 + 0.25 * n, lo = 1 / (1 + 0.12 * n);
+    sndTone(c, out, t, { f0: 85 * lo, f1: 26 * lo, dur: 0.95 * L, peak: 1 });
+    sndTone(c, out, t, { f0: 52 * lo, f1: 22 * lo, dur: 1.2 * L, peak: 0.55 + 0.06 * n });
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(130 * lo, t + 1.0 * L);
+    return sndNoise(c, out, t, 1.1 * L, f, (g) => { const pk = Math.min(1, 0.75 + 0.07 * n); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pk, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1 * L); });
   },
+  // a ripple: PB_RIPPLE_N short pops PB_RIPPLE_GAP of the blast's length apart, each a little different (play_playback.js: the animation's bursts)
   blast_ripple: (c, out, t) => {
-    let end = t;
-    for (let i = 0; i < 5; i++) { const at = t + i * 0.11 + (i % 2) * 0.02; sndTone(c, out, at, { f0: 160, f1: 60, dur: 0.14, peak: 0.45 }); end = sndNoise(c, out, at, 0.16, (() => { const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1500; return f; })(), (g) => { g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.3, at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.16); }); }
+    let end = t; const gap = PB_RIPPLE_GAP * PB_BLAST_MS.ripple / 1000;
+    for (let i = 0; i < PB_RIPPLE_N; i++) {
+      const at = t + i * gap, f = 1 + ((i * 37) % 7) / 14;
+      sndTone(c, out, at, { f0: 240 * f, f1: 80, dur: 0.07, peak: 0.4 });
+      const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800;
+      end = sndNoise(c, out, at, 0.06, lp, (g) => { g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.35, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.06); });
+    }
     return end;
   },
   blast_mine: (c, out, t) => {
@@ -133,7 +143,7 @@ const SND_SYNTH = {
 PB.footstep = (e) => sndPlay(e.jump ? "land" : "step");
 PB.turnstep = () => sndPlay("turn");
 PB.jumpstart = (e) => sndPlay("rocket", { ms: e.ms });
-PB.blast = (e) => sndPlay("blast_" + (e.style === "ripple" || e.style === "mine" ? e.style : "big"));
+PB.blast = (e) => sndPlay("blast_" + (e.style === "ripple" || e.style === "mine" ? e.style : "big"), { n: e.n });
 // the Menu's on / off items that click like a switch (play_controls.js `act`); Sound itself plays its own, once it is on
 const SND_MENU_TOGGLES = new Set(["cvd", "rings", "los", "help", "labels", "atk", "fx", "dbg", "ids", "view3d"]);
 
