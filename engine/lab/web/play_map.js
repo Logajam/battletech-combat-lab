@@ -200,15 +200,48 @@ function unitCircles(u, d3, uh) {
   if (d3) out.push({ x, y: y - r * 0.9, r: r * 0.75, id: u.id });
   return out;
 }
+// THE HOME SPOTS (the owner, 2026-12-20: placards "prefer being centred on an intersection of three hexes", the same place for every unit): the corners
+// where three hexes meet, around a unit, in units of the hex radius from its centre, the nearest first and, among equals, the lower left first. The ones on the
+// unit's own hex are left out (a placard centred there would cover its own hex; the owner: it "does not cover its own unit's hex"). A flat-top hex has its
+// corners at 0, 60, ... degrees and its neighbours at 30, 90, ... degrees, SQ3 radii away.
+const PL_HOMES = (() => {
+  const seen = new Map(), out = [], rk = (a) => [120, 60, 180, 0, 240, 300].indexOf(Math.round(((a % 360) + 360) % 360));
+  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) {
+    const cx = 1.5 * a, cy = SQ3 / 2 * a + SQ3 * b;   // a hex centre of the lattice (flat-top: neighbours SQ3 radii away at 30 and 90 degrees)
+    for (let i = 0; i < 6; i++) {
+      const x = cx + Math.cos(i * Math.PI / 3), y = cy + Math.sin(i * Math.PI / 3), key = x.toFixed(2) + "," + y.toFixed(2);
+      if (seen.has(key)) continue; seen.set(key, 1);
+      const d = Math.hypot(x, y); if (d < 1.01 || d > 4) continue;   // 1: a corner of the unit's own hex
+      out.push({ x, y, d, ang: Math.atan2(y, x) * 180 / Math.PI });
+    }
+  }
+  return out.sort((p, q) => (p.d - q.d > 0.01 ? 1 : q.d - p.d > 0.01 ? -1 : (rk(p.ang) < 0 ? 9 : rk(p.ang)) - (rk(q.ang) < 0 ? 9 : rk(q.ang))));
+})();
 // the cheapest spot for a placard W x H (plus `extra` to its right for the to-hit or TMM box) of the unit with base circle `base`
-function placeCard(base, W, H, extra, blocks, placed, lines) {
+function placeCard(base, W, H, extra, blocks, placed, lines, homes, avoid) {
   let best = null;
+  // the home spots first: the placard centred on a corner where three hexes meet, a leader line to the base when it is not touching
+  (homes || []).forEach(([hx, hy], hi) => {
+    const r = { x: hx - W / 2, y: hy - H / 2, w: W + extra, h: H }, dx = hx - base.x, dy = hy - base.y, dl = Math.hypot(dx, dy) || 1, ux = dx / dl, uy = dy / dl;
+    const reach = Math.min(W / 2 / Math.max(1e-6, Math.abs(ux)), H / 2 / Math.max(1e-6, Math.abs(uy)));
+    const from = [base.x + ux * base.r, base.y + uy * base.r], to = [hx - ux * reach, hy - uy * reach], line = dl - base.r - reach > 3;
+    let cost = hi * 3;
+    for (const c of blocks) if (rectCirc(r, c)) cost += 10000;
+    for (const c of avoid || []) if (rectCirc(r, c)) cost += 10000;   // the hex now selected: the placard steps aside for it
+    for (const p of placed) if (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h) cost += 10000;
+    if (line) {
+      for (const l of lines) if (segCross(from, to, l[0], l[1])) cost += 2000;
+      for (const c of blocks) if (c.id !== base.id && segCirc(from, to, c)) cost += 400;
+    }
+    if (!best || cost < best.cost) best = { cost, r, from, to, line };
+  });
   PL_RINGS.forEach((gap, ri) => PL_DIRS.forEach(([ux, uy], di) => {
     const reach = Math.min(W / 2 / Math.max(1e-6, Math.abs(ux)), H / 2 / Math.max(1e-6, Math.abs(uy))), d = base.r * (1 + gap) + reach;
     const cx = base.x + ux * d, cy = base.y + uy * d, r = { x: cx - W / 2, y: cy - H / 2, w: W + extra, h: H };
     const from = [base.x + ux * base.r, base.y + uy * base.r], to = [cx - ux * reach, cy - uy * reach], line = ri > 0;
-    let cost = ri * 60 + di * 2;
+    let cost = 300 + ri * 60 + di * 2;   // after every clean home spot
     for (const c of blocks) if (rectCirc(r, c)) cost += 10000;
+    for (const c of avoid || []) if (rectCirc(r, c)) cost += 10000;
     for (const p of placed) if (r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h) cost += 10000;
     if (line) {
       for (const l of lines) if (segCross(from, to, l[0], l[1])) cost += 2000;
@@ -361,6 +394,10 @@ function drawUnits(layer) {
   const list = S.units.filter((u) => u.hex && !u.destroyed);
   // a placard is the same size on the screen at any zoom in the flat map: k = map units per screen pixel
   const d3 = MV.is3d(), uh = MV.unitHeight(), k0 = MV.k(); MV.markScale();
+  // the hex the person has selected (a tap, a long press, a pick for a hex shot): a placard that would cover it takes its next spot, and comes back when the selection goes
+  const selHex = [UI.last && UI.last.kind === "hex" ? UI.last.l : null, UI.pickHex].filter((l) => l && S.board && S.board.hexes[l] && at(l, uh)[0] > -9000);
+  const avoid = selHex.map((l) => { const [hx, hy] = at(l, uh), q = HP(l, 1, uh).trim().split(/\s+/).map((v) => v.split(",").map(Number)); return { x: hx, y: hy, r: (Math.max(...q.map(([a, b]) => Math.hypot(a - hx, b - hy))) || R * sc(l)) * 0.98, id: -2 }; });
+  const homes = (u) => PL_HOMES.filter((h) => h.d < 3.2).map((h) => P(u.hex, h.x, h.y, uh)).filter((q) => q[0] > -9000);
   const circ = new Map(list.filter((u) => at(u.hex, uh)[0] > -9000).map((u) => [u.id, unitCircles(u, d3, uh)])), blocks = [...circ.values()].flat();
   for (const u of MV.order(list.map((v) => v.hex)).map((h) => list.find((v) => v.hex === h))) {
     const s = sc(u.hex), k = d3 ? cardF(s) : k0, W = 92 * k, H = 38 * k;
@@ -392,7 +429,7 @@ function drawUnits(layer) {
     // moved this turn: a check mark on the hex base
     if (movedMark(u)) { const [mx, my] = P(u.hex, -0.55, -0.55, uh); el("circle", { cx: mx, cy: my, r: 7 * s, fill: "#2e7d4f", stroke: "#fff", "stroke-width": 1.2 * s, "pointer-events": "none" }, g); const ck = el("text", { x: mx, y: my + 3.5 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); ck.textContent = "\u2713"; }
     // placard: just outside the base, or farther out on a leader line (placeCard)
-    const base = (circ.get(u.id) || [{ x, y, r: R * s, id: u.id }])[0], spot = placeCard(base, W, H, 26 * k, blocks, placed, lines);
+    const base = (circ.get(u.id) || [{ x, y, r: R * s, id: u.id }])[0], spot = placeCard(base, W, H, 26 * k, blocks, placed, lines, homes(u), avoid);
     const px = spot.r.x, py = spot.r.y;
     placed.push(spot.r);
     if (spot.line) lines.push([spot.from, spot.to]);

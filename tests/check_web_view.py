@@ -120,6 +120,25 @@ async function until(page, kind, answers) {
     return { n: cards.length, units: S.units.filter((u) => u.hex && !u.destroyed).length, onUnit, onCard, cross, bars: cards.every((c) => c.bars === 3), lost: cards[0] ? cards[0].lost : [], d3 };
   });
   ok(pl.n === pl.units && pl.onUnit === 0 && pl.onCard === 0 && pl.cross === 0, 'every placard sits off every unit and every other placard, its leader line crossing none: ' + JSON.stringify(pl));
+  // THE HOME SPOT AND STEPPING ASIDE (the owner, 2026-12-20): a placard prefers the corner where three hexes meet, and hops to its next spot while a hex it
+  // covers is selected, back again when the selection clears
+  const hop = await page.evaluate(() => {
+    const cards = () => Object.fromEntries([...document.querySelectorAll('#map [data-placard]')].map((r) => [r.getAttribute('data-placard'), [Math.round(+r.getAttribute('x')), Math.round(+r.getAttribute('y')), +r.getAttribute('width'), +r.getAttribute('height')]]));
+    const saved = UI.last; UI.last = null; UI.pickHex = null; drawMap(); const before = cards(), uh = MV.unitHeight();
+    const home = S.units.filter((u) => u.hex && !u.destroyed).filter((u) => { const c = before[u.id]; if (!c) return false; return PL_HOMES.slice(0, 12).some((h) => { const q = P(u.hex, h.x, h.y, uh); return Math.abs(q[0] - (c[0] + c[2] / 2)) < 2 && Math.abs(q[1] - (c[1] + c[3] / 2)) < 2; }); }).length;
+    let label = null, id = null;
+    for (const u of S.units) { const c = before[u.id]; if (!c) continue; for (const l of Object.keys(S.board.hexes)) { const [x, y] = at(l, uh); if (x > c[0] + 8 && x < c[0] + c[2] - 8 && y > c[1] + 4 && y < c[1] + c[3] - 4 && l !== u.hex) { label = l; id = u.id; break; } } if (label) break; }
+    let moved = null, clear = null, back = null;
+    if (label) {
+      UI.last = { kind: 'hex', l: label }; drawMap(); const c = cards()[id], [hx, hy] = at(label, uh);
+      moved = { gone: !(c[0] < hx && hx < c[0] + c[2] && c[1] < hy && hy < c[1] + c[3]), changed: c.join() !== before[id].join() };
+      UI.last = null; drawMap(); back = cards()[id].join() === before[id].join();
+    }
+    UI.last = saved; drawMap();
+    return { units: Object.keys(before).length, home, label, moved, back };
+  });
+  ok(hop.home >= 1, 'a placard sits centred on a corner where three hexes meet: ' + JSON.stringify(hop));
+  ok(!hop.label || (hop.moved && hop.moved.gone && hop.moved.changed && hop.back), 'a placard covering the selected hex steps aside and comes back when the selection clears: ' + JSON.stringify(hop));
   ok(pl.bars && pl.lost[0] === '#f28b82' && pl.lost[1] === '#a3262a', 'every placard has its three bars, lost armour light red and lost structure dark red: ' + JSON.stringify(pl.lost));
   // the tap cycle on a hex with an enemy 'Mech in it: the unit, then the HEX ITSELF (so an Arrow IV can be aimed at the hex)
   const cyc = await page.evaluate(() => { const foe = S.req.enemies[0], hx = unit(foe.id).hex; UI.cyc = null; UI.pickHex = null; hexTap(hx); const a = S.fire.tcur; hexTap(hx); const b = S.fire.tcur; hexTap(hx); const c = S.fire.tcur; return { a, b, c, foe: foe.id, hx }; });
