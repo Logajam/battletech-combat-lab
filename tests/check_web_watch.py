@@ -87,6 +87,8 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   });
   ok(bl.big.drew > 0 && bl.ripple.drew > 0 && bl.mine.drew > 0 && !bl.big.left && !bl.ripple.left && !bl.mine.left, 'big, ripple and mine blasts are drawn and then gone: ' + JSON.stringify(bl));
   ok(bl.heard.join() === 'big:1,ripple:0,mine:0' && bl.hook, 'each blast calls the explosion sound hook with its style and radius: ' + bl.heard.join());
+  const sz = await page.evaluate(() => ({ b0: pbBlastLen({ style: 'big', n: 0 }), b1: pbBlastLen({ style: 'big', n: 1 }), b3: pbBlastLen({ style: 'big', n: 3 }), rip: blastPieces({ style: 'ripple', n: 0, t: 1, seed: 1 }).length, ripAll: PB_RIPPLE_N, synth: typeof SND_SYNTH.blast_big === 'function' && typeof SND_SYNTH.blast_ripple === 'function' }));
+  ok(sz.b0 < sz.b1 && sz.b1 < sz.b3 && sz.ripAll >= 8 && sz.synth, 'a bigger blast lasts longer (a booby trap\'s 3 hexes most), and a ripple is a fast run of 8 pops: ' + JSON.stringify(sz));
   ok(Math.max(...bl.pieces) > 3 && bl.small >= 1, 'a big blast grows beyond its radius in hexes and a ripple is several small bursts');
   // WHEN THEY PLAY (the owner, 2026-12-20: "All explosion animations need to play at the end of the attack phase ... in declaration order, but you don't
   // have to wait for the first animation to end before starting the next. The only exception ... Mines"): waiting blasts stay quiet through a unit's
