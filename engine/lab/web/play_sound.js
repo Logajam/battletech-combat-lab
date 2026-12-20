@@ -76,10 +76,10 @@ function sndPlay(name, x = {}) {
 }
 // ---- the placeholder sounds (Web Audio). Each builds its nodes into `out` at time `t` and returns the node whose end frees the voice.
 // a short tone with a fast attack and an exponential fall
-function sndTone(c, out, t, { type = "sine", f0, f1 = f0, dur, peak }) {
+function sndTone(c, out, t, { type = "sine", f0, f1 = f0, dur, peak, atk = 0.003 }) {
   const o = c.createOscillator(), g = c.createGain(); o.type = type;
   o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + atk); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02); return o;
 }
 // white noise through a filter, its gain shaped by `shape(g, t)`
@@ -124,11 +124,19 @@ const SND_SYNTH = {
   step: (c, out, t) => sndThump(c, out, t, { pitch: 1, gain: 1, len: 1 }),
   turn: (c, out, t) => sndThump(c, out, t, { pitch: 1.1, gain: 0.4, len: 0.6 }),
   land: (c, out, t) => sndThump(c, out, t, { pitch: 0.75, gain: 1.25, len: 2.2 }),
-  // the jump jets: filtered noise that swells and fades over the flight (`ms`, at most 1.5 s)
+  // the jump jets: A LAUNCH, NOT A BOTTLE ROCKET (the owner, 2026-12-20: "deeper, more rumbly (Think Saturn 5, not a bottle rocket)"): a low, sustained roar
+  // (noise held under 180 Hz, swelling slowly, with a sub tone beneath), and a rough crackle in the low mids that stutters (noise through 520 Hz whose gain
+  // an oscillator chops about 31 times a second); no hiss and no whistle above that. `ms`, the flight's length, at most 1.5 s
   rocket: (c, out, t, x) => {
-    const dur = Math.max(0.25, Math.min(1.5, (x.ms || 800) / 1000)), f = c.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 0.8;
-    f.frequency.setValueAtTime(260, t); f.frequency.linearRampToValueAtTime(520, t + dur * 0.3); f.frequency.linearRampToValueAtTime(220, t + dur);
-    return sndNoise(c, out, t, dur, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + dur * 0.25); g.gain.setValueAtTime(0.5, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); });
+    const dur = Math.max(0.4, Math.min(1.5, (x.ms || 800) / 1000));
+    const swell = (g, peak) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.35); g.gain.setValueAtTime(peak, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); };
+    sndTone(c, out, t, { f0: 38, f1: 46, dur, peak: 0.55, atk: dur * 0.3 });
+    const lo = c.createBiquadFilter(); lo.type = "lowpass"; lo.frequency.value = 180; lo.Q.value = 0.7;
+    sndNoise(c, out, t, dur, lo, (g) => swell(g, 0.95));
+    const mid = c.createBiquadFilter(); mid.type = "lowpass"; mid.frequency.value = 520;
+    const chop = c.createGain(); chop.gain.value = 0.5;
+    const lfo = c.createOscillator(); lfo.type = "square"; lfo.frequency.value = 31; const depth = c.createGain(); depth.gain.value = 0.5; lfo.connect(depth); depth.connect(chop.gain); lfo.start(t); lfo.stop(t + dur + 0.02);
+    return sndNoise(c, out, t, dur, mid, (g) => { swell(g, 0.35); try { g.disconnect(); } catch (e) { /* re-routed through the chopper */ } g.connect(chop); chop.connect(out); });
   },
   // THE GUNS (the weapon hook, `PB.attackSound`): a shot is a low report with a crack, long tailed; by family: a laser or PPC a falling charged whine with a
   // thump, a cannon a big boom with a metal ring, a missile a hiss and a rolling whoomp, a machine gun a rattle of short knocks
@@ -149,12 +157,14 @@ const SND_SYNTH = {
   // rumbles out; a ripple is a few staggered small pops; a mine is the same pops, lower and duller
   // the size of a big blast is its radius in hexes `x.n` (the engine's BLAST event; artillery 0 or 1 with splash, a booby trap 3): bigger is longer
   // (the animation's length, play_playback.js `pbBlastLen`), lower, and louder, with a second deep sine under it for the low end
+  // A WHUMP, NOT A RAP (the owner, 2026-12-20: "more of a 'Whump' sound than a 'Rap' sound"): all body and no crack. Two deep sines sweep down under a soft
+  // attack (about 40 ms: the push of air, not a click), a low-passed rumble of noise swells and dies away below 200 Hz, and nothing above that is let through
   blast_big: (c, out, t, x) => {
     const n = Math.max(0, x.n || 0), L = 1 + 0.25 * n, lo = 1 / (1 + 0.12 * n);
-    sndTone(c, out, t, { f0: 85 * lo, f1: 26 * lo, dur: 0.95 * L, peak: 1 });
-    sndTone(c, out, t, { f0: 52 * lo, f1: 22 * lo, dur: 1.2 * L, peak: 0.55 + 0.06 * n });
-    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(130 * lo, t + 1.0 * L);
-    return sndNoise(c, out, t, 1.1 * L, f, (g) => { const pk = Math.min(1, 0.75 + 0.07 * n); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pk, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1 * L); });
+    sndTone(c, out, t, { f0: 95 * lo, f1: 30 * lo, dur: 1.0 * L, peak: 1, atk: 0.04 });
+    sndTone(c, out, t, { f0: 56 * lo, f1: 22 * lo, dur: 1.3 * L, peak: 0.6 + 0.06 * n, atk: 0.05 });
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 0.7; f.frequency.setValueAtTime(220 * lo, t); f.frequency.exponentialRampToValueAtTime(50, t + 1.1 * L);
+    return sndNoise(c, out, t, 1.2 * L, f, (g) => { const pk = Math.min(1, 0.7 + 0.06 * n); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pk, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2 * L); });
   },
   // a ripple: PB_RIPPLE_N short pops PB_RIPPLE_GAP of the blast's length apart, each a little different (play_playback.js: the animation's bursts)
   blast_ripple: (c, out, t) => {

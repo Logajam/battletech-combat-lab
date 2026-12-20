@@ -846,6 +846,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 ---
 
 ## 8. PLAY TEST LIST ("Hey Daniel, go test your own game")
+- (2026-12-20, CR-OWNER-REPORTS-3) Try: a tap on another unit on the map in the fire step switches the weapons grid; Arrow IV blasts play once each, solid, with a low "whump"; a jump sounds like a launch; the Menu's "Camera follows" has two toggles; your own distant shots show a cyan reticle on their target hex; a bin that empties hands on to the next; a prone unit's Commit says "Stand still"; a click outside the report closes it and the Report button opens at the newest lines; a spotter that holds fire adds only +1.
 
 - **Field effects (2026-12-10)**: ECM (blue wall, jamming dashes), Active Probe (yellow rings, glow, soft rim, wall) and the still network waves, in the flat map and the 3D tabletop. Try a unit with ECM and a probe (Revenant UBM-2R4); select it and the effects come up; cut a network link with enemy ECM and the wall flares there; Menu -> Field effects (off) and Effect brightness; look at them on a bright map and on one full of cover.
 
