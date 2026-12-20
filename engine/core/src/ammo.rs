@@ -449,7 +449,30 @@ pub fn take(b: &mut Battle, u: UnitId, weapon: ItemId, munition: Option<&str>, k
     it.shots_left = it.shots_left.map(|n| n - 1);
     update_explosion(it);
     let note = format!("{}: {} shots left", crate::mech_state::loaded_name(it), it.shots_left.unwrap());
-    (note, mun_of(b, best))
+    let emptied = it.shots_left == Some(0);
+    let round = mun_of(b, best);
+    // A PICKED BIN THAT RUNS EMPTY HANDS ITS PICK ON (the owner, 2026-12-20: "If the bin runs out of ammo, switch to the next bin of the same type if
+    // possible, otherwise the first bin of the next type"): every weapon of this unit that had picked it now has the next bin picked
+    if emptied && b.player.is_player(&pname) {
+        let was: Vec<ItemId> = b.player.unit_mut(&pname).bin.iter().filter(|(_, v)| **v == best).map(|(k, _)| *k).collect();
+        for w in was {
+            match next_bin_after(b, u, w, best) {
+                Some(n) => { b.player.unit_mut(&pname).bin.insert(w, n); }
+                None => { b.player.unit_mut(&pname).bin.remove(&w); }
+            }
+        }
+    }
+    (note, round)
+}
+
+/// The bin that follows `empty` for `weapon` once `empty` has run dry: the first live bin of the SAME kind of round (munition and ammo kind), else the first
+/// live bin of the next kind, in the order the bins stand in the 'Mech (`bins_for`); none when no bin is left.
+pub fn next_bin_after(b: &Battle, u: UnitId, weapon: ItemId, empty: ItemId) -> Option<ItemId> {
+    let m = &b.units[u];
+    let key = |i: ItemId| (m.items[i].munition.clone().unwrap_or_else(|| "standard".into()), m.items[i].kind.clone().unwrap_or_default());
+    let live: Vec<ItemId> = bins_for(m, weapon).into_iter().filter(|&i| i != empty).collect();
+    let k = key(empty);
+    live.iter().copied().find(|&i| key(i) == k).or_else(|| live.first().copied())
 }
 
 pub fn spend(b: &mut Battle, u: UnitId, weapon: ItemId, munition: Option<&str>, kind: Option<&str>) -> String {

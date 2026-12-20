@@ -130,7 +130,7 @@ function commitState() {
   if (r.kind === "move_order" && !S.mv) { const v = S.views[S.sel]; return v && v.seq === S.seq ? { lab: "Move", sub: (unit(S.sel) || {}).prone ? "stand up next" : "plan next", col: "#00e5ff" } : { lab: "Move", sub: "looking...", col: "#8795a5", dis: true }; }
   if (S.attackSel) return { lab: S.attackSel.kind === "charge" ? "Charge" : "Death from above", sub: `${S.drawnMp != null ? S.drawnMp : S.attackSel.mp} MP`, col: S.attackSel.kind === "charge" ? "#ffd400" : "#ff0000", warn: true };
   const o = S.dest ? optNow() : null, stand = standing() ? S.standOn : !!(S.pstand && S.order);
-  if (standing() && !S.standOn) return { lab: "Stay prone", sub: S.prone && S.prone.facing ? "turn to " + S.prone.facing : "hold to commit", col: "#8795a5" };
+  if (standing() && !S.standOn) return { lab: "Stand still", sub: S.prone && S.prone.facing ? "turn to " + S.prone.facing : "hold to commit", col: "#8795a5" };
   if (!o) return { lab: stand ? "Stand up" : "Stand still", sub: S.drop ? "then drop prone" : "hold to commit", col: stand ? "#00e5ff" : "#8795a5", warn: stand };
   const col = { Walk: "#00e5ff", Run: "#ffd400", Jump: "#ff0000" }[o.mode] || "#8795a5";
   return { lab: stand ? "Stand + " + o.mode : o.mode === "Stand Still" ? "Stand still" : o.mode, sub: `${o.mp} MP${S.drop ? " · drop prone" : ""}`, col, warn: stand || hazardList(o).length > 0 || (o.boost || 0) > 0 };
@@ -1009,6 +1009,9 @@ function perfItem(it) {
   if (PERFREC.on()) return it(`Stop recording performance (${PERFREC.fmt(PERFREC.elapsed())})`, "perf-rec", "", true);
   return it("Record performance", "perf-rec") + (PERFREC.has() ? it("Show the last performance report", "perf-show") : "");
 }
+// THE CAMERA'S FOLLOWING, one row with two toggles side by side (the owner, 2026-12-20: the setting for watching a game and the one for his own games are
+// separate): "Watching" is a battle played by others (bots, a spectator), "My games" the player's own
+function camRow() { return `<div class="item duo"><span>Camera follows</span><b class="${PB.followWatch ? "on" : ""}" data-act="camfollow" data-v="watch">Watching</b><b class="${PB.followLive ? "on" : ""}" data-act="camfollow" data-v="live">My games</b></div>`; }
 function drawMenu() {
   const m = $("menu"); m.hidden = !UI.menu; if (!UI.menu) return;
   const it = (label, act, extra, on) => `<div class="item ${on ? "on" : ""}" data-act="${act}" ${extra || ""}>${label}</div>`;
@@ -1016,7 +1019,7 @@ function drawMenu() {
     return `<div class="f sec${open ? " open" : ""}" data-act="menu-sec" data-v="${esc(title)}" role="button" aria-expanded="${open}"><span class="ar" aria-hidden="true">${open ? "&#9662;" : "&#9656;"}</span>${esc(title)}</div>${open ? items : ""}`; };
   m.innerHTML = `${sec("Weapons in the fire phase", it("Around the target", "wl", 'data-v="ring"', UI.wl === "ring") + it("List", "wl", 'data-v="list"', UI.wl === "list"))}
     ${sec("Look", Object.entries(LOOKS).map(([k, n]) => it(n, "look", `data-v="${k}"`, O.look === k)).join(""))}
-    ${sec("View", `${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range rings for the weapon", "rings", "", O.rings)}${it("Line-of-sight shade", "los", "", O.los)}${it("Help notes", "help", "", O.help)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}${it("Field effects (ECM, probes, network waves)", "fx", "", O.fx)}${it("Effect brightness: " + O.fxb + "%", "fxb", "", false)}`)}
+    ${sec("View", `${it("Tabletop view (3D)", "view3d", "", MV.mode === "3d")}${it("Colour-blind mode", "cvd", "", O.cvd)}${it("Range rings for the weapon", "rings", "", O.rings)}${it("Line-of-sight shade", "los", "", O.los)}${it("Help notes", "help", "", O.help)}${it("Hex numbers", "labels", "", O.labels)}${it("Attack lines (the latest turn)", "atk", "", O.atk)}${it("Field effects (ECM, probes, network waves)", "fx", "", O.fx)}${it("Effect brightness: " + O.fxb + "%", "fxb", "", false)}${camRow()}`)}
     ${sec("Sound", `${it("Sound", "snd", "", SND.on)}${it("Volume: " + SND.vol + "%", "sndv", "", false)}`)}
     ${ONL ? sec("Online", `${it(ONL.peer.state === "open" ? "Connected to " + esc(ONL.peerName || "the other player") : ONL.peer.autoActive ? "Connection lost: reconnecting by itself" : "Connection lost", "online-info")}${it(ONL.peer.state === "open" ? "Reconnect (if the game is stuck)" : "Reconnect", "online-reconnect")}${it("Download the online log", "online-log")}${it("Leave the online game", "online-leave")}`) : ""}
     ${sec("Game", `${it("Report", "report")}${it("Reset controls (also: tap with two fingers)", "reset-controls")}${it("Save game to a file", "save-file")}${SAVE.parent ? it("Back to the earlier timeline", "back-parent") : ""}${SAVE.child ? it("On to the later timeline", "fwd-child") : ""}${it("Game options (also: long press Menu)", "options")}`)}

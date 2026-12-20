@@ -224,6 +224,7 @@ function act0(t, kind, info = {}) {
     case "dbg": O.dbg = !O.dbg; setPref("dbg", O.dbg ? "1" : "0"); break;
     case "ids": O.ids = !O.ids; setPref("ids", O.ids ? "1" : "0"); break;
     // SOUND (play_sound.js): the switch for every sound, and the volume in steps; turning it on plays the switch, so the level is heard
+    case "camfollow": pbSetFollow(d.v === "watch" ? "watch" : "live", d.v === "watch" ? !PB.followWatch : !PB.followLive); sndPlay("toggle_on"); break;
     case "snd": sndSet(!SND.on); if (SND.on) sndPlay("toggle_on"); break;
     case "sndv": sndNextVol(); sndPlay("press"); break;
     // the performance recorder (perf_rec.js): the same item starts it and stops it; stopping shows the report

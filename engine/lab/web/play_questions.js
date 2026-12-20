@@ -86,6 +86,7 @@ function drawMap() {
   if (r && r.kind === "tag") { drawPickTargets(gDyn); drawTagLine(gDyn, r); }
   if (r && r.kind === "device") drawDeviceHexes(gDyn, r);
   if (r && (r.kind === "target" || r.kind === "declaration")) drawSpots(gDyn);
+  drawStrikes(gDyn);   // the player's own distant shots in flight, on their target hexes
   drawFieldFx(gDyn);   // ECM walls and probe pings (play_fx.js), under the links and the units
   drawNetLines(gDyn);
   drawHexPods(gDyn);   // Nemesis pods lying in hexes (play_map.js)
@@ -243,6 +244,7 @@ const HANDLERS = {};
 function takeBoard(r, part) {
   if (part) { const by = new Map(r.units.map((u) => [u.id, u])); S.units = S.units.map((u) => by.get(u.id) || u); } else S.units = r.units;
   if (r.effects) { S.effects = r.effects; MV.setEffects(r.effects); }   // fire, mines, smoke on the ground
+  if (r.strikes) S.strikes = r.strikes;   // this player's own distant shots in flight (only a question names them, and only to the team asked: play_session.rs)
   for (const u of S.units) { // first sight of a unit: its full armour, structure and slot names (for the bars and the criticals tab)
     if (!S.maxLoc[u.id]) S.maxLoc[u.id] = JSON.parse(JSON.stringify(u.locs || {}));
     if (u.crit_names) S.critNames[u.id] = u.crit_names;
@@ -517,6 +519,20 @@ async function spotToggle(t) {
     ask(`<div class="cfm"><h3>&#9888; ${esc(who)} spots ${esc(tn)}</h3><div class="msg">Its weapons already assigned now need:</div>${lines}<div class="row"><button class="go" data-act="spot-ok">OK</button><button data-act="spot" data-t="${t}">Unspot</button></div></div>`);
   } else toast(off ? `${who} no longer spots ${tn}` : `${who} spots ${tn}`);
   chrome(); redraw();
+}
+// THE MARKERS OF A PLAYER'S OWN DISTANT SHOTS (the owner, 2026-12-20: "Add the markers"): a shot announced last turn lands in the next Ranged Attack Phase, and its
+// target hex is secret from the other side (Core p.182), so only this player's map shows it: a cyan reticle on the hex, with who fired it and when it lands.
+// The list comes with the questions put to this player (play_session.rs `strikes`); no other page, watcher or log is told.
+S.strikes = [];
+function drawStrikes(layer) {
+  for (const k of S.strikes || []) {
+    const [cx, cy] = at(k.hex, 0); if (cx == null) continue;
+    const s = sc(k.hex), pts = HP(k.hex, 0.9), r = 16 * s;
+    el("polygon", { points: pts, fill: "#4cc9f0", "fill-opacity": ".12", stroke: "#4cc9f0", "stroke-width": 3 * s, "stroke-dasharray": `${5 * s} ${4 * s}`, "pointer-events": "none" }, layer);
+    el("circle", { cx, cy, r, fill: "none", stroke: "#4cc9f0", "stroke-width": 2.5 * s, "pointer-events": "none" }, layer);
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) el("line", { x1: cx + dx * r * 0.45, y1: cy + dy * r * 0.45, x2: cx + dx * r * 1.45, y2: cy + dy * r * 1.45, stroke: "#4cc9f0", "stroke-width": 2.5 * s, "pointer-events": "none" }, layer);
+    const t = el("title", {}, layer.lastChild); t.textContent = `${k.by}'s ${k.weapon}: lands on hex ${k.hex} in turn ${k.lands}`;
+  }
 }
 // the hazard bar: a black and yellow striped outline round the hex of each spotted target
 function drawSpots(layer) {

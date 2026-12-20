@@ -113,7 +113,8 @@ impl History {
         let mut item = json!({"i": self.steps.len() - 1, "step": step});
         if let (Some(f), Some(t)) = (step["ev"][0].as_u64(), step["ev"][1].as_u64()) {
             let list = &b.log.ev.list;
-            item["events"] = Value::Array(list[(f as usize).min(list.len())..(t as usize).min(list.len())].iter().map(|e| crate::events::event_json(b, e)).collect());
+            let from = (f as usize).min(list.len());
+            item["events"] = Value::Array(list[from..(t as usize).min(list.len())].iter().enumerate().map(|(i, e)| event_with_index(b, e, from + i)).collect());
         }
         if head {
             item["head"] = json!({"mechs": self.data.get("mechs"), "teams": self.data.get("teams"), "team_order": self.data.get("team_order"), "board": self.data.get("board"), "seed": self.data.get("seed")});
@@ -233,12 +234,21 @@ fn heat_now(b: &Battle) -> Value {
     json!({"maps": maps, "reach": reach})
 }
 
+/// An event record for the play page's feed, with its place in the battle's event list ("x"). A declaration's item and the replay step after it
+/// both carry the records written between them, so the page needs a number to play each one (an explosion) only once.
+fn event_with_index(b: &Battle, e: &crate::events::Event, x: usize) -> Value {
+    let mut v = crate::events::event_json(b, e);
+    v["x"] = Value::from(x);
+    v
+}
+
 /// SPECTATOR PLAYBACK BY DECLARATION: one attack phase slot as it is declared, for the page (`Battle::decl_feed`; not a replay step, so the
 /// replay, its step numbers and the branches addressed by them are unchanged). `of` is "fire" or "phys"; `targets` the units it declared on
 /// (none: it holds, or fires only at hexes, `fired`); "events" the records written while it declared (its ATTACK rolls, a HOLD_FIRE).
 pub fn decl_item(b: &Battle, of: &str, unit: usize, targets: &[usize], fired: bool, ev_from: usize) -> Value {
     let list = &b.log.ev.list;
-    let events: Vec<Value> = list[ev_from.min(list.len())..].iter().map(|e| crate::events::event_json(b, e)).collect();
+    let from = ev_from.min(list.len());
+    let events: Vec<Value> = list[from..].iter().enumerate().map(|(i, e)| event_with_index(b, e, from + i)).collect();
     let phase = if of == "phys" { "Physical attacks" } else { "Ranged attacks" };
     json!({"step": {"k": "decl", "of": of, "phase": phase, "turn": b.units[unit].turn_number, "unit": label(b, unit),
         "targets": targets.iter().map(|&t| label(b, t)).collect::<Vec<String>>(), "fired": fired}, "events": events})
