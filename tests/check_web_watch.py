@@ -87,6 +87,11 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   });
   ok(bl.big.drew > 0 && bl.ripple.drew > 0 && bl.mine.drew > 0 && !bl.big.left && !bl.ripple.left && !bl.mine.left, 'big, ripple and mine blasts are drawn and then gone: ' + JSON.stringify(bl));
   ok(bl.heard.join() === 'big:1,ripple:0,mine:0' && bl.hook, 'each blast calls the explosion sound hook with its style and radius: ' + bl.heard.join());
+  // every sound builds its nodes without an error, on a real (silent) audio context (the page checks play no sound, so this builds them offline)
+  const snd = await page.evaluate(() => { const oc = new OfflineAudioContext(1, 44100, 44100), out = oc.createGain(), bad = []; out.connect(oc.destination);
+    for (const [k, f] of Object.entries(SND_SYNTH)) { try { const e = f(oc, out, 0.01, { ms: 600, n: 1 }); if (!e) bad.push(k + ': no end node'); } catch (e) { bad.push(k + ': ' + e.message); } }
+    return { n: Object.keys(SND_SYNTH).length, bad, weapon: typeof PB.attackSound }; });
+  ok(!snd.bad.length && snd.n >= 16 && snd.weapon === 'function', 'every sound builds (clicks, footfalls, weapon shots, blasts): ' + JSON.stringify(snd));
   const sz = await page.evaluate(() => ({ b0: pbBlastLen({ style: 'big', n: 0 }), b1: pbBlastLen({ style: 'big', n: 1 }), b3: pbBlastLen({ style: 'big', n: 3 }), rip: blastPieces({ style: 'ripple', n: 0, t: 1, seed: 1 }).length, ripAll: PB_RIPPLE_N, synth: typeof SND_SYNTH.blast_big === 'function' && typeof SND_SYNTH.blast_ripple === 'function' }));
   ok(sz.b0 < sz.b1 && sz.b1 < sz.b3 && sz.ripAll >= 8 && sz.synth, 'a bigger blast lasts longer (a booby trap\'s 3 hexes most), and a ripple is a fast run of 8 pops: ' + JSON.stringify(sz));
   ok(Math.max(...bl.pieces) > 3 && bl.small >= 1, 'a big blast grows beyond its radius in hexes and a ripple is several small bursts');

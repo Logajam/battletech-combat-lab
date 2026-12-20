@@ -26,7 +26,7 @@ const SND_FILES = {
   // rocket: "sounds/rocket.ogg", land: "sounds/land.ogg",
 };
 // each sound's shortest gap (ms) from the last time it played: closer calls are dropped, not queued
-const SND_GAP = { select: 40, reselect: 40, press: 40, toggle_on: 40, toggle_off: 40, step: 60, turn: 60, rocket: 150, land: 60, blast_big: 200, blast_ripple: 200, blast_mine: 200 };
+const SND_GAP = { select: 40, reselect: 40, press: 40, toggle_on: 40, toggle_off: 40, step: 60, turn: 60, rocket: 150, land: 60, blast_big: 200, blast_ripple: 200, blast_mine: 200, shot_energy: 120, shot_cannon: 120, shot_missile: 120, shot_mg: 120 };
 const SND_VOICES = 6;                         // at most this many sounds at once
 const SND_LEVELS = ["10", "25", "50", "75", "100"];   // the Menu's volume steps, percent
 const SND = {
@@ -89,28 +89,62 @@ function sndNoise(c, out, t, dur, filter, shape) {
   const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf;
   s.connect(filter); filter.connect(g); g.connect(out); shape(g, t); s.start(t); s.stop(t + dur); return s;
 }
-// the bass-drum thump of a step: a low sine falling in pitch, with a soft knock on top; `k` scales it (a turn is a muted step, a landing a heavy one)
+// THE FOOTFALL OF A VERY LARGE MACHINE (the owner, 2026-12-20: "Sounds the mechs make need to portray the scale of what are very large weapons of war"):
+// a deep sine falling to a rumble that rings out for a quarter second or more, a low-passed noise crunch of ground and plate, and a short metallic
+// clank on top; `k` scales it: pitch (lower is bigger), gain, length (a turn is a muted, shorter step, a landing a heavy, long one)
 function sndThump(c, out, t, k) {
-  sndTone(c, out, t, { type: "triangle", f0: 220 * k.pitch, f1: 120 * k.pitch, dur: 0.03, peak: 0.12 * k.gain });
-  return sndTone(c, out, t, { f0: 95 * k.pitch, f1: 42 * k.pitch, dur: 0.22 * k.len, peak: 0.9 * k.gain });
+  const L = 0.3 * k.len, lp = c.createBiquadFilter(), bp = c.createBiquadFilter();
+  sndTone(c, out, t, { f0: 70 * k.pitch, f1: 24 * k.pitch, dur: L, peak: 0.95 * k.gain });
+  sndTone(c, out, t, { f0: 42 * k.pitch, f1: 20 * k.pitch, dur: L * 1.5, peak: 0.45 * k.gain });
+  lp.type = "lowpass"; lp.frequency.value = 520;
+  sndNoise(c, out, t, L * 0.8, lp, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * k.gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + L * 0.8); });
+  bp.type = "bandpass"; bp.frequency.value = 1100; bp.Q.value = 3;
+  return sndNoise(c, out, t, 0.06, bp, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16 * k.gain, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06); });
+}
+// A SWITCH OR A RELAY (the owner, 2026-12-20: the player's own actions need "a more mechanical industrial/military controls sound"): a click is a very
+// short high noise tick through a band filter (the contact) with a tiny tone under it (the lever's body); a clunk is the same with a low knock (a relay
+// or a heavy toggle seating). `f`: the click's pitch; `knock`: the low part's frequency, 0 for none; `peak`: its loudness
+function sndClick(c, out, t, { f = 3000, knock = 0, peak = 0.3, dur = 0.014 }) {
+  const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 1.4;
+  let end = sndNoise(c, out, t, dur + 0.01, bp, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); });
+  sndTone(c, out, t, { type: "triangle", f0: f * 0.45, f1: f * 0.3, dur: dur * 1.2, peak: peak * 0.5 });
+  if (knock) end = sndTone(c, out, t + 0.004, { type: "sine", f0: knock, f1: knock * 0.5, dur: 0.07, peak: peak * 1.3 });
+  return end;
 }
 const SND_SYNTH = {
-  select: (c, out, t) => sndTone(c, out, t, { type: "triangle", f0: 1900, f1: 1500, dur: 0.035, peak: 0.25 }),
-  // the same thing again: two quick lower ticks
-  reselect: (c, out, t) => { sndTone(c, out, t, { type: "triangle", f0: 1300, f1: 1100, dur: 0.025, peak: 0.18 }); return sndTone(c, out, t + 0.045, { type: "triangle", f0: 1300, f1: 1100, dur: 0.025, peak: 0.18 }); },
-  // a plain button: a soft, short knock, quieter than a selection
-  press: (c, out, t) => sndTone(c, out, t, { type: "sine", f0: 700, f1: 500, dur: 0.03, peak: 0.18 }),
-  toggle_on: (c, out, t) => { sndTone(c, out, t, { type: "square", f0: 1100, dur: 0.018, peak: 0.08 }); return sndTone(c, out, t + 0.03, { type: "square", f0: 1650, dur: 0.022, peak: 0.1 }); },
-  toggle_off: (c, out, t) => { sndTone(c, out, t, { type: "square", f0: 1650, dur: 0.018, peak: 0.08 }); return sndTone(c, out, t + 0.03, { type: "square", f0: 1100, dur: 0.022, peak: 0.1 }); },
+  // a tap: a crisp switch contact
+  select: (c, out, t) => sndClick(c, out, t, { f: 3400, peak: 0.28 }),
+  // the same thing again: a double contact, the second a little lower
+  reselect: (c, out, t) => { sndClick(c, out, t, { f: 3000, peak: 0.22 }); return sndClick(c, out, t + 0.05, { f: 2400, peak: 0.22 }); },
+  // a plain button: a relay clunk, quieter than a toggle
+  press: (c, out, t) => sndClick(c, out, t, { f: 2200, knock: 150, peak: 0.24 }),
+  // a toggle switch thrown UP: the lever's click, then the heavy seat; DOWN: the seat first, then a lighter click, lower all through
+  toggle_on: (c, out, t) => { sndClick(c, out, t, { f: 3600, peak: 0.26 }); return sndClick(c, out, t + 0.035, { f: 1800, knock: 210, peak: 0.24 }); },
+  toggle_off: (c, out, t) => { sndClick(c, out, t, { f: 1800, knock: 150, peak: 0.24 }); return sndClick(c, out, t + 0.035, { f: 2800, peak: 0.2 }); },
   step: (c, out, t) => sndThump(c, out, t, { pitch: 1, gain: 1, len: 1 }),
-  turn: (c, out, t) => sndThump(c, out, t, { pitch: 1.15, gain: 0.35, len: 0.6 }),
-  land: (c, out, t) => sndThump(c, out, t, { pitch: 0.85, gain: 1.2, len: 1.4 }),
+  turn: (c, out, t) => sndThump(c, out, t, { pitch: 1.1, gain: 0.4, len: 0.6 }),
+  land: (c, out, t) => sndThump(c, out, t, { pitch: 0.75, gain: 1.25, len: 2.2 }),
   // the jump jets: filtered noise that swells and fades over the flight (`ms`, at most 1.5 s)
   rocket: (c, out, t, x) => {
     const dur = Math.max(0.25, Math.min(1.5, (x.ms || 800) / 1000)), f = c.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 0.8;
-    f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(900, t + dur * 0.3); f.frequency.linearRampToValueAtTime(400, t + dur);
-    return sndNoise(c, out, t, dur, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + dur * 0.25); g.gain.setValueAtTime(0.35, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); });
+    f.frequency.setValueAtTime(260, t); f.frequency.linearRampToValueAtTime(520, t + dur * 0.3); f.frequency.linearRampToValueAtTime(220, t + dur);
+    return sndNoise(c, out, t, dur, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + dur * 0.25); g.gain.setValueAtTime(0.5, t + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); });
   },
+  // THE GUNS (the weapon hook, `PB.attackSound`): a shot is a low report with a crack, long tailed; by family: a laser or PPC a falling charged whine with a
+  // thump, a cannon a big boom with a metal ring, a missile a hiss and a rolling whoomp, a machine gun a rattle of short knocks
+  shot_energy: (c, out, t) => { sndTone(c, out, t, { type: "sawtooth", f0: 1400, f1: 120, dur: 0.45, peak: 0.16 }); return sndTone(c, out, t, { f0: 80, f1: 30, dur: 0.5, peak: 0.7 }); },
+  shot_cannon: (c, out, t) => {
+    sndTone(c, out, t, { f0: 75, f1: 24, dur: 0.8, peak: 0.95 });
+    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(2200, t); f.frequency.exponentialRampToValueAtTime(160, t + 0.7);
+    sndNoise(c, out, t, 0.7, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.6, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); });
+    return sndTone(c, out, t + 0.01, { type: "triangle", f0: 520, f1: 380, dur: 0.35, peak: 0.07 });
+  },
+  shot_missile: (c, out, t) => {
+    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(300, t + 0.7); f.Q.value = 0.7;
+    sndTone(c, out, t, { f0: 90, f1: 35, dur: 0.6, peak: 0.6 });
+    return sndNoise(c, out, t, 0.8, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8); });
+  },
+  shot_mg: (c, out, t) => { let end = t; for (let i = 0; i < 6; i++) end = sndTone(c, out, t + i * 0.06, { f0: 150, f1: 60, dur: 0.05, peak: 0.45 }); return end; },
   // THE EXPLOSIONS (placeholders, the owner, 2026-12-19: look and sound are ours to pick): a big blast is a low boom with a noise crack that
   // rumbles out; a ripple is a few staggered small pops; a mine is the same pops, lower and duller
   // the size of a big blast is its radius in hexes `x.n` (the engine's BLAST event; artillery 0 or 1 with splash, a booby trap 3): bigger is longer
@@ -135,11 +169,17 @@ const SND_SYNTH = {
   },
   blast_mine: (c, out, t) => {
     let end = t;
-    for (let i = 0; i < 3; i++) { const at = t + i * 0.13; end = sndTone(c, out, at, { f0: 110, f1: 40, dur: 0.2, peak: 0.6 }); }
+    for (let i = 0; i < 3; i++) { const at = t + i * 0.13; end = sndTone(c, out, at, { f0: 90, f1: 30, dur: 0.32, peak: 0.7 }); }
     return end;
   },
 };
 // the playback's movement hooks (play_playback.js): a hex entered steps (a jump's landing thumps), a facing tick is the muted step, a jump's arc roars
+// a weapon fires as its line starts (play_playback.js `pbAttack`): the sound of the first weapon's kind, by its name
+PB.attackSound = (e) => {
+  if (!e.fire) return;
+  const w = (e.weapons || []).join(" ").toLowerCase();
+  sndPlay(/laser|ppc|flamer|plasma|particle/.test(w) ? "shot_energy" : /lrm|srm|mrm|missile|streak|atm|arrow|thunder|mml|rocket/.test(w) ? "shot_missile" : /machine|mg|array|\bmag/.test(w) ? "shot_mg" : "shot_cannon");
+};
 PB.footstep = (e) => sndPlay(e.jump ? "land" : "step");
 PB.turnstep = () => sndPlay("turn");
 PB.jumpstart = (e) => sndPlay("rocket", { ms: e.ms });
