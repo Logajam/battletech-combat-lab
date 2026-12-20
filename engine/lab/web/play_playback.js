@@ -23,7 +23,7 @@ const PB = {
   got: 0,            // how many fed steps this page has taken (play_poll's "feed_from")
   q: [],             // the steps not shown yet
   busy: false, watch: false,
-  speed: +pref("pbspeed", "1") || 1, paused: false, stepping: false, skip: false, follow: pref("pbfollow", "1") !== "0",
+  speed: +pref("pbspeed", "1") || 1, paused: false, stepping: false, skip: false, followWatch: pref("pbfollow", "1") !== "0", followLive: pref("pbfollow_live", "1") !== "0",
   anim: null,        // the attack line being drawn: {a, b, t, fire, done, hits}
   card: null,        // the selcard's content while an attack is shown
   aim: null,         // where the following camera looks: {a, b, t} = the point t of the way from hex a to hex b (the moving piece, the line's tip)
@@ -34,6 +34,7 @@ const PB = {
   footstep: null,    // FOOTSTEP SOUND HOOK (Daniel: "Eventually I'd like an audible 'Foot step' sound per hex moved"): a function({unit, hex, n, mode, jump}) called per hex (jump: a jump's landing)
   turnstep: null,    // FACING SOUND HOOK (Daniel, 2026-12-16: "muted version when it spends a tick changing facing"): a function({unit, hex, mode}) per facing tick
   jumpstart: null,   // JUMP SOUND HOOK (Daniel, 2026-12-16: "Rocket and thump sound for jumping"): a function({unit, from, to, mode, ms}) as a jump's arc starts
+  blastSeen: new Set(), // the event numbers ("x") of the explosions already taken: a declaration's item and the step after it carry the same records, each plays once
   pend: [],          // the explosions waiting for the attack phase's end, in declaration order: {hex, style, n}
   blasts: [],        // the explosions being shown: {hex, style, n, t, seed} (t 0..1 through the blast; drawPbBlasts)
   blast: null,       // EXPLOSION SOUND HOOK (the owner, 2026-12-19: "an explosion graphic ... as well as an explosion sound"): a function({hex, style, n, ms}) as a blast starts
@@ -82,6 +83,14 @@ async function pbWait(ms) {
   let done = 0, last = performance.now();
   while (done < ms && !PB.skip) { await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now; }
 }
+// DOES THE CAMERA FOLLOW? Two settings (the owner, 2026-12-20: "Follow the camera option needs to be doubled up": he turned it off to watch a bot game and it
+// was off in his live game too): one for a battle being WATCHED (bots against bots, a spectator), one for the player's own games. The playback bar's
+// button and the Menu's two toggles change the one that applies / the one named.
+const pbFollows = () => (PB.watch ? PB.followWatch : PB.followLive);
+function pbSetFollow(which, on) {
+  if (which === "watch") { PB.followWatch = on; setPref("pbfollow", on ? "1" : "0"); } else { PB.followLive = on; setPref("pbfollow_live", on ? "1" : "0"); }
+  if (typeof pbBar === "function" && PB.busy) pbBar(true);
+}
 async function pbGate() { while (pbHeld() && !PB.skip) await pbFrame(); }
 // the steps of one poll; resolves when they have been shown (play_questions.js `loop` waits for it before the question or the end)
 async function pbTake(p) {
@@ -106,7 +115,7 @@ async function pbDrain() {
       const show = PB.on && !PB.skip && !!S.board && !!actor && (st.k === "move" || st.k === "decl") && !(PB.behind && PB.behind());
       if (show) {
         if (!shown) { shown = true; pbBar(true); }
-        PB.track = PB.follow && (PB.watch || actor.team !== S.myTeam);
+        PB.track = pbFollows() && (PB.watch || actor.team !== S.myTeam);
         PB.aim = null;
         const stop = PB.track ? (MV.followStart(), pbFollow()) : null;
         try {
@@ -123,7 +132,7 @@ async function pbDrain() {
       else if (PB.on && !PB.skip && S.board && st.k !== "decl") {
         // the blasts this step's events carry that no declaration showed (a booby trap, a scatter): mines go off NOW (a unit entered the hex), the rest wait
         // for the phase's end with the declared ones (the owner, 2026-12-20)
-        const ev = (it.events || []).filter((e) => e.k === "BLAST" && e.w && !e.o).map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0 }));
+        const ev = (it.events || []).filter((e) => e.k === "BLAST" && e.w && !e.o && pbNewBlast(e)).map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0 }));
         const now = ev.filter((x) => x.style === "mine");
         PB.pend.push(...ev.filter((x) => x.style !== "mine"));
         // a step that is not part of a phase's attacks (a "fire" or "phys" step is one unit's results, inside the phase) ends the phase's wait
@@ -134,7 +143,7 @@ async function pbDrain() {
           await pbGate();
           // the camera turns to the first explosion and looks at it from near enough to see the whole of its area (the owner, 2026-12-20: the blast of
           // an Arrow IV at a distant hex was "very, very tiny": the hexes were small there and the camera was elsewhere)
-          PB.track = PB.follow; PB.aim = null;
+          PB.track = pbFollows(); PB.aim = null;
           const stop = PB.track ? (MV.followStart(), pbFollow()) : null;
           try {
             if (stop) { PB.aim = { a: bs[0].hex, t: 0 }; await pbSettle(PB_SWING_MAX); }
@@ -297,7 +306,7 @@ async function pbMineBlasts(it) {
 }
 // the blasts of a declaration's events that have no unit-target arrow: a hex shot (an arrow from the attacker to the hex first), a booby trap, a mine
 async function pbHexBlasts(it, hadArrow) {
-  const st = it.step, es = (it.events || []).filter((e) => e.k === "BLAST" && e.w);
+  const st = it.step, es = (it.events || []).filter((e) => e.k === "BLAST" && e.w && pbNewBlast(e));
   if (!es.length || PB.skip) return;
   const A = pbUnit(st.unit);
   const list = es.map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0, by: e.u }));
@@ -313,6 +322,10 @@ async function pbHexBlasts(it, hadArrow) {
   PB.pend.push(...list.filter((x) => x.style !== "mine").map(({ hex, style, n }) => ({ hex, style, n })));
   PB.anim = null;
 }
+// EACH EXPLOSION PLAYS ONCE (the owner, 2026-12-20: "I am fairly certain I just heard 12 explosions go off. At most 6 should of gone off."): the records a
+// declaration wrote reach the page twice, in its declaration item and again in the replay step that follows (which holds every record since the last step), so the
+// engine numbers each ("x") and a blast already taken is not queued again. A record with no number (an older feed) counts as new.
+function pbNewBlast(e) { if (e.x == null) return true; if (PB.blastSeen.has(e.x)) return false; PB.blastSeen.add(e.x); return true; }
 // plays blasts together (all start at once; a ripple's bursts are staggered inside it); resolves when the longest is over
 async function pbBlast(list, gap = 0) {
   const dl = (i) => i * gap, ms = Math.max(...list.map((b, i) => dl(i) + pbBlastLen(b)));
@@ -399,7 +412,9 @@ function blastPieces(b) {
   const t = b.t, out = [], e = (u) => 1 - (1 - u) * (1 - u);
   if (b.style === "big") {
     const R = 1 + b.n * 1.73, g = e(Math.min(1, t * 1.15));
-    out.push({ dx: 0, dz: 0, up: 0.35 * g, r: R * g, a: 0.9 * (1 - t) ** 0.8, ring: false, core: 1 - t });
+    // SOLID, THEN GONE (the owner, 2026-12-20: "invisible to solid, I'd rate those about a 2, and we need a 7"): the fireball holds full strength while it spreads
+    // (the first 45% of its time) and fades after that, instead of fading from the first frame
+    out.push({ dx: 0, dz: 0, up: 0.35 * g, r: R * g, a: t < 0.45 ? 1 : (1 - t) / 0.55, ring: false, core: 1 - t });
     out.push({ dx: 0, dz: 0, up: 0, r: R * e(Math.min(1, t * 1.4)), a: 0.9 * (1 - t), ring: true });
     return out;
   }
@@ -422,8 +437,8 @@ function drawPbBlasts(layer) {
       const x = cx + p.dx * hr, y = cy + p.dz * hr * (three ? 0.5 : 1) - (three ? p.up * hr : 0), r = Math.max(0.5, p.r * hr);
       if (p.ring) el("ellipse", { cx: x, cy: y, rx: r, ry: three ? r * 0.5 : r, fill: "none", stroke: "#ffd98a", "stroke-opacity": p.a, "stroke-width": Math.max(1.5, hr * 0.08), "pointer-events": "none" }, layer);
       else {
-        el("circle", { cx: x, cy: y, r, fill: "#ff7a1a", "fill-opacity": p.a * 0.55, "pointer-events": "none" }, layer);
-        el("circle", { cx: x, cy: y, r: r * 0.55, fill: "#ffd24a", "fill-opacity": p.a * 0.8, "pointer-events": "none" }, layer);
+        el("circle", { cx: x, cy: y, r, fill: "#ff7a1a", "fill-opacity": p.a * 0.8, "pointer-events": "none" }, layer);
+        el("circle", { cx: x, cy: y, r: r * 0.55, fill: "#ffd24a", "fill-opacity": p.a * 0.95, "pointer-events": "none" }, layer);
         el("circle", { cx: x, cy: y, r: r * 0.22, fill: "#fff", "fill-opacity": p.a * (p.core || 0), "pointer-events": "none" }, layer);
       }
     }
@@ -441,7 +456,7 @@ function pbBar(on) {
       else if (a === "step") PB.stepping = true;
       else if (a === "speed") { PB.speed = PB_SPEEDS[(PB_SPEEDS.indexOf(PB.speed) + 1) % PB_SPEEDS.length]; setPref("pbspeed", String(PB.speed)); }
       else if (a === "skip") { PB.skip = true; PB.paused = false; }
-      else if (a === "follow") { PB.follow = !PB.follow; setPref("pbfollow", PB.follow ? "1" : "0"); }
+      else if (a === "follow") pbSetFollow(PB.watch ? "watch" : "live", !pbFollows());
       pbBar(true);
     });
     addEventListener("resize", () => { if (!b.hidden) pbPlace(); });
@@ -449,7 +464,7 @@ function pbBar(on) {
   b.hidden = !on; if (!on) return;
   const busy = PB.busy;
   b.innerHTML = `<button data-pb="pause"${busy ? "" : " disabled"}>${PB.paused ? "Play" : "Pause"}</button><button data-pb="step"${busy && PB.paused ? "" : " disabled"}>Step</button>`
-    + `<button data-pb="speed">${PB.speed}x</button><button data-pb="skip"${busy ? "" : " disabled"}>Skip</button><button data-pb="follow" class="${PB.follow ? "on" : ""}">Camera follows</button>`;
+    + `<button data-pb="speed">${PB.speed}x</button><button data-pb="skip"${busy ? "" : " disabled"}>Skip</button><button data-pb="follow" class="${pbFollows() ? "on" : ""}">Camera follows</button>`;
   pbPlace();
 }
 function pbPlace() {

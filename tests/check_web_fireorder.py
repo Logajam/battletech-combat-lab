@@ -48,6 +48,11 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
       await page.evaluate((u) => foSelect(u), other); await page.waitForTimeout(300);
       const s2 = await page.evaluate(() => ({ unit: S.req.unit, seq: S.seq, fo: !!S.req.fo }));
       ok(s2.unit === other && s2.unit !== a.unit && s2.seq === a.seq && s2.fo, 'selecting the other unit changes the screen and sends nothing: ' + JSON.stringify(s2));
+      // a tap on the unit on the MAP selects it too, as the chip does (the owner, 2026-12-20: "It was unit B's turn to shoot. I selected unit C instead. The weapons grid
+      // did not update": the map tap had no fire-order branch), and the weapons grid is that unit's
+      await page.evaluate((u) => unitTap(u), a.unit); await page.waitForTimeout(300);
+      const s3 = await page.evaluate(() => ({ unit: S.req.unit, grid: (S.wlist[S.req.unit] || []).length, seq: S.seq }));
+      ok(s3.unit === a.unit && s3.seq === a.seq, 'a tap on a unit on the map selects it for the fire step, as its chip does: ' + JSON.stringify(s3));
       // plan: a weapon with a shot on either unit; Commit by long press = the unit is declared
       let planned = false;
       for (const u of [other, a.unit]) {

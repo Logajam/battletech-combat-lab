@@ -122,6 +122,7 @@ function unitTap(id) {
   if (S.req && S.req.kind === "device" && u.hex && devTap(u.hex)) return;
   if (S.fire && S.req.enemies.some((e) => e.id === id)) { hexTap(u.hex); return; }
   if (S.req && S.req.kind === "physical") { if (!physSetTarget(id)) UI.last = { kind: "unit", id }; redraw(); return; }
+  if (S.req && S.req.fo && S.req.candidates.includes(id) && id !== S.req.unit) { foSelect(id); return; }   // fire order: a tap on a unit still to declare selects it (the chip tap does the same: chipTap)
   if (moving() || standing()) { onUnitTap(id); return; }
   UI.last = { kind: "unit", id }; if (u.hex) MV.centreOn(u.hex); redraw();   // anything selected becomes the centre (P18 camera item)
 }

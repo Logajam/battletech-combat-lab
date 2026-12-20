@@ -1198,6 +1198,22 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
 }
 
 /// A Narc / iNarc beacon hit (pp.188, 193).
+/// Is the hex the target stands in spotted for `attacker`'s artillery: a friend's hex spot there, or the unit hit by TAG (spotting::best_hex_spotter)?
+fn hex_spotted_for_artillery(b: &mut Battle, attacker: UnitId, target: UnitId) -> bool {
+    let Some(hex) = b.units[target].hex.clone() else { return false };
+    crate::spotting::best_hex_spotter(b, attacker, &hex).is_some()
+}
+
+/// A spotter whose slot ended with no attack of its own spots without the Spotter Attacking modifiers (p.70) for the friends who fire after it.
+pub fn spotter_holds_fire(b: &mut Battle, spotter: UnitId) {
+    for s in b.spots.iter_mut().filter(|s| s.spotter == spotter && !s.tag) {
+        s.fires = false;
+    }
+    for s in b.hex_spots.iter_mut().filter(|s| s.spotter == spotter && !s.tag) {
+        s.fires = false;
+    }
+}
+
 /// The explosion graphic of a homing round that strikes (play page): one big blast on the target's hex. `other` names the target: the page
 /// showed this blast when the attack arrow arrived (from the ATTACK event), so it does not play it again from here.
 fn homing_blast(b: &mut Battle, attacker: UnitId, target: UnitId) {
@@ -1406,7 +1422,15 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
     let mut indirect_ok: Vec<ItemId> = Vec::new();
     let mut narc_alone = false;
     if !los.los {
-        let capable = crate::spotting::indirect_capable(b, attacker);
+        let mut capable = crate::spotting::indirect_capable(b, attacker);
+        // AN ARROW IV (OR ARTILLERY CANNON) IS FIRED AT A HEX (Core p.182), so a spotted UNIT does not make its hex a spotted hex (the owner, 2026-12-20:
+        // "Standard arrow IV is being allowed to fire indirectly without the hex being spotted. (The unit in the hex is spotted. Not the same thing.)"): at
+        // a unit's hex such a weapon needs the hex spotted itself (the Hex page's "Spot this hex") or the unit hit by TAG. The people's units only: the bots
+        // spot units, never hexes, so for them the unit spot still stands (reported to the owner as a question).
+        let a_pname = b.units[attacker].side_name.clone().unwrap_or_default();
+        if b.player.is_player(&a_pname) && !hex_spotted_for_artillery(b, attacker, target) {
+            capable.retain(|w| !(crate::weapon_profiles::is_arrow(b, attacker, *w) || crate::weapon_profiles::is_art_cannon(b, attacker, *w)));
+        }
         if !capable.is_empty() {
             spotter = crate::spotting::best_spotter(b, attacker, target);
         }
@@ -1795,7 +1819,7 @@ pub fn finish_declaration(
         // an Arrow IV shot at 18+ hexes is a DISTANT shot: its target is secret until it lands (Core p.182), and every viewer reads this line, so it names
         // neither the target nor the range nor the number (the landing line names the hex)
         let mut line = if distant_only {
-            format!("  [Ranged] {} -> a secret target (a distant shot, p.182", a_name)
+            format!("  [Ranged] {} -> a secret target (a distant shot", a_name)
         } else {
             format!("  [Ranged] {} -> {}: range {}, base TN {} ({}", a_name, t_name, ctx.distance, ctx.pre_tn, crate::tn_parts::text(&ctx.parts))
         };
@@ -2188,6 +2212,9 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
                 b.decl_feed.as_mut().unwrap().push(it);
             }
             b.ranged_acted.push(attacker);
+            // THE SPOTTER THAT HOLDS FIRE TAKES NO +1 (p.70: the Spotter Attacking modifier is for a spotter that attacks). The spot is declared as one that also
+            // fires; this slot, a hold, did not reach the clearing below, so the friends firing through it paid an extra +1 ("Indirect fire through a spotter +2")
+            spotter_holds_fire(b, attacker);
             // a unit that holds fire still has its distant homing rounds arrive (Daniel, 2026-12-06)
             crate::artillery::resolve_homing(b, turn_now, Some(attacker), &mut |b, a, w, c, n, of| bot.homing_target(b, a, w, c, n, of));
             continue;
@@ -2279,12 +2306,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         // p.70: the Spotter Attacking +1 applies only if the spotter attacks this phase; a spotter that did not fire spots with no +1 for
         // the friends who fire after it (Daniel, 2026-12-03: the spot is a toggle, the +1 follows from firing)
         if !fired {
-            for s in b.spots.iter_mut().filter(|s| s.spotter == attacker && !s.tag) {
-                s.fires = false;
-            }
-            for s in b.hex_spots.iter_mut().filter(|s| s.spotter == attacker && !s.tag) {
-                s.fires = false;
-            }
+            spotter_holds_fire(b, attacker);
         }
     }
     // a homing round whose firer had no slot (not in this phase's order) still arrives

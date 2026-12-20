@@ -1460,6 +1460,14 @@ impl Screen {
         for (k, v) in board_state(b, self.first) {
             request[k] = v;
         }
+        // THE ASKED TEAM'S OWN DISTANT SHOTS IN FLIGHT, with their target hexes (the owner, 2026-12-20: "Add the markers"): the hex is secret from the other side
+        // (Core p.182), so only the team of the unit being asked (or of the units to choose from) is told, in this question and no other (board_state is for every
+        // page, watchers' too, and carries none)
+        let asked = request["unit"].as_u64().or_else(|| request["candidates"].as_array().and_then(|c| c.first()).and_then(|c| c.as_u64().or_else(|| c["id"].as_u64())));
+        if let Some(u) = asked.map(|u| u as usize).filter(|u| *u < b.units.len()) {
+            let team = b.units[u].team.clone();
+            request["strikes"] = crate::artillery::strikes_json(b, &team);
+        }
         // THE SECRET DECLARATIONS HOUSE RULE (Daniel, 2026-12-12: "Simultaneous declaration is a house rule in options"; Batch 5): the page shows each player only
         // their own team's declared attacks until the phase's declarations are complete
         if b.cfg.has("SECRET_DECLARATIONS") && b.cfg.b("SECRET_DECLARATIONS") {
