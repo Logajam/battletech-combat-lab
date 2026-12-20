@@ -92,6 +92,9 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     for (const [k, f] of Object.entries(SND_SYNTH)) { try { const e = f(oc, out, 0.01, { ms: 600, n: 1 }); if (!e) bad.push(k + ': no end node'); } catch (e) { bad.push(k + ': ' + e.message); } }
     return { n: Object.keys(SND_SYNTH).length, bad, weapon: typeof PB.attackSound }; });
   ok(!snd.bad.length && snd.n >= 16 && snd.weapon === 'function', 'every sound builds (clicks, footfalls, weapon shots, blasts): ' + JSON.stringify(snd));
+  // a blast is drawn at least PB_BLAST_MIN_HEX pixels per hex radius, so a strike on a far hex of the 3D view is still seen (the owner, 2026-12-20: "very, very tiny")
+  const big = await page.evaluate(() => { const hex = S.units[0].hex; PB.blasts = [{ hex, style: 'big', n: 1, t: 0.4, seed: 1 }]; const g = document.querySelector('#gtop') || document.querySelector('svg'); drawMap(); const r = [...document.querySelectorAll('circle[fill="#ff7a1a"]')].map((c) => +c.getAttribute('r')); PB.blasts = []; drawMap(); return { r: Math.max(0, ...r), min: PB_BLAST_MIN_HEX }; });
+  ok(big.r >= big.min * 2, 'a big blast of radius 1 is drawn wider than two hex radii at the smallest hex size: ' + JSON.stringify(big));
   const sz = await page.evaluate(() => ({ b0: pbBlastLen({ style: 'big', n: 0 }), b1: pbBlastLen({ style: 'big', n: 1 }), b3: pbBlastLen({ style: 'big', n: 3 }), rip: blastPieces({ style: 'ripple', n: 0, t: 1, seed: 1 }).length, ripAll: PB_RIPPLE_N, synth: typeof SND_SYNTH.blast_big === 'function' && typeof SND_SYNTH.blast_ripple === 'function' }));
   ok(sz.b0 < sz.b1 && sz.b1 < sz.b3 && sz.ripAll >= 8 && sz.synth, 'a bigger blast lasts longer (a booby trap\'s 3 hexes most), and a ripple is a fast run of 8 pops: ' + JSON.stringify(sz));
   ok(Math.max(...bl.pieces) > 3 && bl.small >= 1, 'a big blast grows beyond its radius in hexes and a ripple is several small bursts');
