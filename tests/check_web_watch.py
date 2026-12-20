@@ -88,6 +88,26 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(bl.big.drew > 0 && bl.ripple.drew > 0 && bl.mine.drew > 0 && !bl.big.left && !bl.ripple.left && !bl.mine.left, 'big, ripple and mine blasts are drawn and then gone: ' + JSON.stringify(bl));
   ok(bl.heard.join() === 'big:1,ripple:0,mine:0' && bl.hook, 'each blast calls the explosion sound hook with its style and radius: ' + bl.heard.join());
   ok(Math.max(...bl.pieces) > 3 && bl.small >= 1, 'a big blast grows beyond its radius in hexes and a ripple is several small bursts');
+  // WHEN THEY PLAY (the owner, 2026-12-20: "All explosion animations need to play at the end of the attack phase ... in declaration order, but you don't
+  // have to wait for the first animation to end before starting the next. The only exception ... Mines"): waiting blasts stay quiet through a unit's
+  // fire step, a mine goes off at once, and the phase's end plays the waiting ones one after another, the second starting before the first is over
+  const tm = await page.evaluate(async () => {
+    const hexes = S.units.map((u) => u.hex).filter(Boolean), t0 = performance.now(), heard = [], hook = PB.blast;
+    PB.blast = (e) => heard.push({ s: e.style, at: performance.now() - t0, hex: e.hex });
+    PB.on = true; PB.skip = false; PB.speed = 4; PB.pend = [{ hex: hexes[0], style: 'big', n: 1 }, { hex: hexes[1], style: 'ripple', n: 0 }];
+    const step = (k, events) => ({ step: { k, turn: 1, phase: 'x' }, events });
+    PB.q.push(step('fire', [])); await pbDrain();
+    const early = heard.length, pendKept = PB.pend.length;
+    PB.q.push(step('move', [{ k: 'BLAST', w: hexes[2], s: 'mine', n: 0 }])); await pbDrain();
+    const afterMine = heard.map((h) => h.s).join();
+    PB.q.push(step('fire_end', [{ k: 'BLAST', w: hexes[0], s: 'big', n: 3 }])); await pbDrain();
+    PB.blast = hook;
+    return { early, pendKept, afterMine, order: heard.slice(1).map((h) => h.s).join(), gap: heard.length > 2 ? heard[2].at - heard[1].at : -1, left: PB.pend.length };
+  });
+  ok(tm.early === 0 && tm.pendKept === 2, 'a unit\'s fire step plays no explosion and keeps the waiting ones: ' + JSON.stringify(tm));
+  ok(tm.afterMine === 'mine', 'a mine goes off at once, in its move step: ' + tm.afterMine);
+  ok(tm.order === 'big,ripple,big' && tm.left === 0, 'the phase\'s end plays the waiting explosions in order, then the ones the step brought: ' + tm.order);
+  ok(tm.gap >= 0 && tm.gap < 700, 'the next explosion starts before the first is over: ' + tm.gap);
   const r = await page.evaluate(() => ({ seen: window.__seen, phase: S.phaseText, log: S.log.length, follow: PB.follow, speed: PB.speed, footstep: 'footstep' in PB, sound: 'attackSound' in PB }));
   ok(r.seen.bar, 'the playback bar shows while the bots play');
   const most = Math.max(...Object.values(r.seen.hexes).map((h) => h.length));
