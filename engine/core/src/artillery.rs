@@ -86,9 +86,24 @@ pub fn announce_at(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i6
     let label = hex_geometry::hex_label(impact.0, impact.1).unwrap_or_default();
     // the target hex is SECRET until the shot lands (Core p.182: the player "secretly" records it): the log every viewer reads says only that a distant shot
     // was announced; the landing line names the hex
-    b.log(format!("    {} fires DISTANT (target hex secret until it lands; lands next turn, needs {} then; p.182).", wname, tn));
+    b.log(format!("    {} fires DISTANT (target hex secret until it lands; lands next turn, needs {} then).", wname, tn));
     let _ = (&label, from);
     b.pending_artillery.push(PendingStrike { attacker, weapon, fired_turn: turn, impact, from, tn, damage, splash, arc_steps: arc, munition: munition.to_string() });
+}
+
+/// A team's own distant shots in flight, for ITS player's map only (the owner, 2026-12-20: the markers): [{hex, by, weapon, lands}], `lands` the turn it arrives.
+/// The other side, a watcher and the shared log never get this (the target hex is secret until it lands, Core p.182).
+pub fn strikes_json(b: &Battle, team: &Option<String>) -> serde_json::Value {
+    let list: Vec<serde_json::Value> = b
+        .pending_artillery
+        .iter()
+        .filter(|s| &b.units[s.attacker].team == team && !crate::weapon_profiles::is_homing_round(&s.munition))
+        .filter_map(|s| {
+            let hex = hex_geometry::hex_label(s.impact.0, s.impact.1).ok()?;
+            Some(serde_json::json!({"hex": hex, "by": b.units[s.attacker].side_name, "weapon": b.units[s.attacker].items[s.weapon].name, "lands": s.fired_turn + 1}))
+        })
+        .collect();
+    serde_json::Value::Array(list)
 }
 
 /// The distant shots landing in this Ranged Attack Phase: those announced on an earlier turn.

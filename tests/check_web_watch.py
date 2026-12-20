@@ -118,7 +118,25 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(tm.afterMine === 'mine', 'a mine goes off at once, in its move step: ' + tm.afterMine);
   ok(tm.order === 'big,ripple,big' && tm.left === 0, 'the phase\'s end plays the waiting explosions in order, then the ones the step brought: ' + tm.order);
   ok(tm.gap >= 0 && tm.gap < 700, 'the next explosion starts before the first is over: ' + tm.gap);
-  const r = await page.evaluate(() => ({ seen: window.__seen, phase: S.phaseText, log: S.log.length, follow: PB.follow, speed: PB.speed, footstep: 'footstep' in PB, sound: 'attackSound' in PB }));
+  // EACH EXPLOSION PLAYS ONCE (the owner, 2026-12-20: 12 explosions heard where 6 were possible): a declaration's records reach the page twice, so the engine numbers
+  // them ("x") and a number already taken is not queued again; a record with no number counts as new
+  const dd = await page.evaluate(async () => {
+    const hexes = S.units.map((u) => u.hex).filter(Boolean), heard = [], hook = PB.blast; PB.blast = (e) => heard.push(e.style);
+    PB.on = true; PB.skip = false; PB.speed = 4; PB.pend = []; PB.blastSeen = new Set();
+    const ev = { k: 'BLAST', w: hexes[0], s: 'big', n: 1, x: 9001 };
+    PB.q.push({ step: { k: 'fire_end', turn: 1, phase: 'x' }, events: [ev] }); await pbDrain();
+    PB.q.push({ step: { k: 'fire_end', turn: 1, phase: 'x' }, events: [ev, { ...ev, x: 9002 }] }); await pbDrain();
+    PB.blast = hook;
+    return { heard: heard.length, again: pbNewBlast({ x: 9002 }), fresh: pbNewBlast({ x: 9003 }), plain: pbNewBlast({}) && pbNewBlast({}) };
+  });
+  ok(dd.heard === 2 && !dd.again && dd.fresh && dd.plain, 'a numbered explosion seen before is not played again (2 played of 3 records): ' + JSON.stringify(dd));
+  // THE BIG BLAST IS SOLID (the owner: "invisible to solid ... about a 2, and we need a 7"): full strength while it spreads, a fade only after
+  const sol = await page.evaluate(() => ({ a1: blastPieces({ style: 'big', n: 1, t: 0.3, seed: 1 })[0].a, a2: blastPieces({ style: 'big', n: 1, t: 0.9, seed: 1 })[0].a }));
+  ok(sol.a1 >= 0.95 && sol.a2 < 0.4, 'a big blast holds full strength through its first part and fades after: ' + JSON.stringify(sol));
+  // THE CAMERA'S FOLLOWING IS TWO SETTINGS (the owner: turning it off to watch a bot game also turned it off in his own games)
+  const fol = await page.evaluate(() => { const w0 = PB.watch; PB.watch = true; pbSetFollow('watch', false); const a = pbFollows(); PB.watch = false; const b = pbFollows(); PB.watch = true; pbSetFollow('watch', true); const c = pbFollows(); PB.watch = w0; return { a, b, c, menu: /data-v="watch"/.test(camRow()) && /data-v="live"/.test(camRow()) }; });
+  ok(fol.a === false && fol.b === true && fol.c === true && fol.menu, 'watching and own games follow the camera separately, both in the Menu: ' + JSON.stringify(fol));
+  const r = await page.evaluate(() => ({ seen: window.__seen, phase: S.phaseText, log: S.log.length, follow: pbFollows(), speed: PB.speed, footstep: 'footstep' in PB, sound: 'attackSound' in PB }));
   ok(r.seen.bar, 'the playback bar shows while the bots play');
   const most = Math.max(...Object.values(r.seen.hexes).map((h) => h.length));
   ok(most >= 5, 'a unit is seen moving hex by hex (most hexes one unit passed through: ' + most + ')');

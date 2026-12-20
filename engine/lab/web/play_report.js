@@ -60,7 +60,14 @@ function secOf(l) {
   if (/\[Ranged\]|\[Spot|\[Fire\]|\bAMS\b/i.test(l)) return "ranged";
   return S.lastSec;                                         // an indented result line belongs to the line above it
 }
-function feedLog(lines) { for (const l of lines) { S.log.push(l); const s = secOf(l); if (s !== "hide") { S.lastSec = s; S.queue.push({ l, s }); } } }
+// NO RULE PAGES IN THE LOG (the owner, 2026-12-20: "The log information for the Arrow IV attack also still includes help text including page numbers"; the standing
+// rule: players know the rules, page references are for the code): the engine's lines keep their citations, the page drops them as the lines arrive. A reference is
+// a parenthesis holding nothing else ("(p.182)", "(pp.182-183)", "(TO:AUE p.136)", "(IO p.91)") or the last clause of one ("; p.70", ", p.182"); a ruling's
+// date and its giver ("; Daniel 2026-12-12, forum ruling") go the same way
+const REF = "(?:[A-Z][A-Za-z:]*\\s+)?pp?\\.\\s?\\d[\\d\\u2013,\\- ]*";
+const NO_REFS = [new RegExp("\\s*\\(" + REF + "\\)", "g"), new RegExp("\\s*[;,]\\s*" + REF + "(?=[;)])", "g"), new RegExp("\\s*[;,]\\s*" + REF + "(?=\\))", "g"), /;\s*Daniel \d{4}-\d\d-\d\d[^)]*(?=\))/g, /\s*\(\s*\)/g];
+const noRefs = (l) => (typeof l === "string" && /\bpp?\.\s?\d|Daniel \d{4}/.test(l) ? NO_REFS.reduce((t, re) => t.replace(re, ""), l) : l);
+function feedLog(lines) { for (let l of lines) { l = noRefs(l); S.log.push(l); const s = secOf(l); if (s !== "hide") { S.lastSec = s; S.queue.push({ l, s }); } } }
 function releaseLog(kind) {
   const g = GROUP[kind] ?? 0; let fired = false, any = false;
   while (S.queue.length) {
@@ -202,9 +209,9 @@ function renderReport() {
   $("rtitle").textContent = fresh ? "Combat report" : "Report"; S.repTitle = $("rtitle").textContent;   // shown on the Active bar (the report's own title bar is hidden)
   r.classList.toggle("nodice", !O.dice);
   $("rbody").innerHTML = reportHtml(fresh ? S.fresh : S.shown) || '<div class="rd">Nothing to report yet.</div>';
-  // the report opens at the start of the latest phase it has (B20)
-  const heads = $("rbody").querySelectorAll(".rp, .rt"), last = heads[heads.length - 1];
-  $("rbody").scrollTop = fresh || !last ? 0 : last.offsetTop - $("rbody").offsetTop;
+  // the Report button opens the whole log at NOW, its newest lines (the owner, 2026-12-20: "When opening the log via the report button. Jump to now in the
+  // log."); the lines of a fresh combat report start at the top, in the order they happened
+  $("rbody").scrollTop = fresh ? 0 : $("rbody").scrollHeight;
 }
 // the Report button is the report's Close button while it is open (chrome() writes the same two states when it redraws the panel)
 function syncRepBtn() { const b = $("rep-btn"), open = repOpen(); if (b) { b.textContent = open ? "Close" : "Report"; b.dataset.act = open ? "report-close" : "report"; b.classList.toggle("fresh", !open && !!S.repNew); }
@@ -220,6 +227,16 @@ function openReport(fire) {
 }
 // the combat report's lines are kept until it is CLOSED: clearing them on opening made the next redraw show "Nothing to report yet" (found 2026-12-01)
 function closeReport() { S.fresh = []; $("report").style.display = "none"; $("report").dataset.full = ""; syncRepBtn(); if (typeof TT !== "undefined") TT.sync(); }
+// A CLICK OUTSIDE THE OPEN REPORT CLOSES IT, and only that (the owner, 2026-12-20: "after a phase ends and the report pops up, clicking outside of the
+// report will automatically close it"): the click is taken in the capture phase, and one on the map or any other place that is not a control is stopped, so it does
+// not also select a hex or a unit underneath. A control (a button, the Menu and its items) does its own job as well: it is a click the player meant.
+// The Report / Close button keeps its own job.
+document.addEventListener("click", (e) => {
+  const r = $("report"); if (!r || r.style.display !== "block") return;
+  if (e.target.closest("#report, #rep-btn")) return;
+  closeReport();
+  if (!e.target.closest("button, [data-act], #menu, input, select, a")) { e.stopPropagation(); e.preventDefault(); }
+}, true);
 function toggleReport() { const r = $("report"); if (r.style.display === "block") closeReport(); else openReport(!!S.repNew); }   // a marked button opens on the new lines
 function applyLook() { document.documentElement.setAttribute("data-theme", O.look); document.body.setAttribute("data-theme", O.look); document.body.classList.toggle("help", !!O.help); }   // body.help shows the help notes (P39)
 window.addEventListener("resize", () => { if (S.board) { chrome(); refocus(); } else chrome(); });
