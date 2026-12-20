@@ -667,6 +667,10 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         fell = walk_path(b, mover, p, standup_mp, entry_edge.as_deref(), gate);
     }
     match (&pick, &fell) {
+        (Some(p), Some(f)) if f.4 == "hit a mine" => {
+            let budget = standup_mp.unwrap_or(if p.mode == "Run" { run } else { walk });
+            mine_replan(b, bots, mover, other, p, f, route, budget, moves_first, &start);
+        }
         (Some(p), Some(f)) if f.4 != "fell" => {
             let (label, facing, used, moved, why) = f.clone();
             b.units[mover].hex = Some(label.clone());
@@ -918,10 +922,13 @@ fn move_terrain_events(b: &mut Battle, mover: UnitId, from: Option<&str>) {
 
 /// None when the mech gets there (or no roll was needed), else (hex, facing, MP spent, hexes moved, why).
 fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>, gate: PathGate) -> Option<Fell> {
-    if !(pick.mode == "Walk" || pick.mode == "Run") || !terrain_rules::has_psr_terrain(&b.board) {
+    // a minefield or a fire in a hex is met by walking into it (hazards::enter_hex), so a board with either is walked hex by hex even where nothing
+    // asks for a PSR (the walk used to be skipped on a flat board, so no mine ever went off and no fire ever burned a walker)
+    let met = !b.minefields.is_empty() || !b.fires.is_empty();
+    if !(pick.mode == "Walk" || pick.mode == "Run") || (!met && !terrain_rules::has_psr_terrain(&b.board)) {
         return None;
     }
-    if gate.psrs.unwrap_or(0) == 0 && gate.hazard.unwrap_or(0.0) == 0.0 {
+    if !met && gate.psrs.unwrap_or(0) == 0 && gate.hazard.unwrap_or(0.0) == 0.0 {
         return None;
     }
     let nm = name(b, mover);
@@ -968,7 +975,9 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
             }
             here = Some(label.clone());
             moved += 1;
+            b.mine_hit = false;
             let got = hazards::enter_hex(b, mover, &label, false, None, false);
+            let mined = std::mem::take(&mut b.mine_hit);
             if got.is_some() || b.is_destroyed(mover) {
                 return Some((label, facing, mp_after, moved, if b.is_destroyed(mover) { "destroyed" } else { "bogged down (stuck)" }));
             }
@@ -976,6 +985,10 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
                 b.units[mover].hex = Some(label.clone());
                 b.units[mover].facing = facing.clone();
                 return Some((label, facing, mp_after, moved, "fell"));
+            }
+            // a mine went off under it (and it still stands): the move stops here and its player plans again from this hex (MINE_HIT_REPLAN)
+            if mined && b.cfg.b("MINE_HIT_REPLAN") {
+                return Some((label, facing, mp_after, moved, "hit a mine"));
             }
         }
         for cause in causes {
@@ -994,6 +1007,94 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
         }
     }
     None
+}
+
+
+/// The route text's steps up to the one that ends at `stopped` (hex, MP spent), or all of them; None when the stop is not on the route.
+fn route_steps(route: Option<&str>, stopped: Option<(&str, i64)>) -> Option<Vec<String>> {
+    let mut steps: Vec<String> = route?.split(' ').map(|s| s.to_string()).collect();
+    if let Some((hex, mp)) = stopped {
+        let at = steps.iter().position(|s| {
+            let mut f = s.split('/');
+            f.next() == Some(hex) && f.nth(1).and_then(|m| m.parse::<i64>().ok()) == Some(mp)
+        })?;
+        steps.truncate(at + 1);
+    }
+    Some(steps)
+}
+
+/// A MINE WENT OFF UNDER THE MOVER (the owner, 2026-12-20: "Animation plays when the mines go off, and the player is then given the option to
+/// replan their move from their current location after hitting the mine"; Core p.156 only says the minefield attacks at once when a unit enters its
+/// hex and does not say whether the move goes on, so this is the owner's call, switch MINE_HIT_REPLAN). The unit stands in the mine's hex with the MP it
+/// has spent; it picks again with what is left, as a stood-up 'Mech does (`after_fall_midmove`): a person is asked again, a bot chooses again. Another
+/// mine on the new route stops it again; a fall or a bogging down in the new leg ends it as they always do. The legs are one move to the pages: one MOVE_PATH.
+#[allow(clippy::too_many_arguments)]
+fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, pick: &Pick, stop: &Fell, route: Option<String>, budget: i64, moves_first: bool, start: &str) {
+    let nm = name(b, mover);
+    let mut steps: Vec<String> = Vec::new();
+    let (mut label, mut facing, mut used, mut moved, _) = stop.clone();
+    steps.extend(route_steps(route.as_deref(), Some((&label, used))).unwrap_or_default());
+    b.units[mover].move_mode = pick.mode.clone();
+    loop {
+        b.units[mover].hex = Some(label.clone());
+        b.units[mover].facing = facing.clone();
+        b.units[mover].move_fc = moved;
+        b.units[mover].mp_spent = used;
+        let left = budget - used;
+        b.log(format!("  [Movement] {}: stopped by a mine at {} {} after {} MP ({} hexes); {} MP left.", nm, label, facing, used, moved, left.max(0)));
+        if b.is_destroyed(mover) || left <= 0 {
+            break;
+        }
+        let (pick2, why, gate) = bots.choose_movement(b, mover, other, moves_first, Some(left), None);
+        b.log(format!("  [Movement select] {} (after the mine, {} MP left): {}", nm, left, why));
+        let Some(pick2) = pick2 else { break };
+        let route2 = if b.ev("MOVE_PATH").live() || !b.player.units.is_empty() { move_route(b, mover, Some(&pick2), Some(left), None) } else { None };
+        let fell2 = walk_path(b, mover, &pick2, Some(left), None, gate);
+        match fell2 {
+            None => {
+                steps.extend(route_steps(route2.as_deref(), None).unwrap_or_default());
+                label = pick2.hex.clone();
+                facing = pick2.facing.clone();
+                used += pick2.mp_spent;
+                moved += pick2.fc;
+                break;
+            }
+            Some((l2, f2, u2, m2, why2)) => {
+                steps.extend(route_steps(route2.as_deref(), Some((&l2, u2))).unwrap_or_default());
+                (label, facing, used, moved) = (l2.clone(), f2.clone(), used + u2, moved + m2);
+                if why2 == "fell" {
+                    // the fall: the usual stand-up and re-plan, with the legs so far counted
+                    let total: Fell = (l2, f2, used, moved, "fell");
+                    after_fall_midmove(b, bots, mover, other, &pick2, &total, budget, moves_first, start);
+                    let hexes: Vec<String> = steps.iter().filter_map(|s| s.split('/').next().map(|x| x.to_string())).collect();
+                    if keeps_routes(b) {
+                        b.moved_route.insert(mover, hexes);
+                    }
+                    return;
+                }
+                if why2 != "hit a mine" {
+                    b.units[mover].hex = Some(label.clone());
+                    b.units[mover].facing = facing.clone();
+                    b.log(format!("  [Movement] {}: {} at {} {}.", nm, why2, label, facing));
+                    break;
+                }
+            }
+        }
+    }
+    b.units[mover].hex = Some(label.clone());
+    b.units[mover].facing = facing.clone();
+    b.units[mover].move_fc = moved;
+    b.units[mover].mp_spent = used;
+    let (mode, fc) = (b.units[mover].move_mode.clone(), moved);
+    b.units[mover].movement_heat = heat::movement_heat(&b.units[mover], &mode, fc);
+    b.log(format!("  [Movement] {}: {} -> {} {}, {} after {} MP ({} hexes) with a mine on the way.", nm, start, label, facing, mode, used, moved));
+    b.ev("MOVE").unit(mover).sub(&mode.to_lowercase()).what(&label).n(used).emit(b);
+    if keeps_routes(b) {
+        b.moved_route.insert(mover, steps.iter().filter_map(|s| s.split('/').next().map(|x| x.to_string())).collect());
+    }
+    if !steps.is_empty() {
+        b.ev("MOVE_PATH").unit(mover).sub(&mode.to_lowercase()).what(&steps.join(" ")).n(steps.len() as i64).emit(b);
+    }
 }
 
 /// A terrain PSR failed partway through the move: the mech lies where it fell with the MP it hasn't spent; it may try
