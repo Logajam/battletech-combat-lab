@@ -34,6 +34,7 @@ const PB = {
   footstep: null,    // FOOTSTEP SOUND HOOK (Daniel: "Eventually I'd like an audible 'Foot step' sound per hex moved"): a function({unit, hex, n, mode, jump}) called per hex (jump: a jump's landing)
   turnstep: null,    // FACING SOUND HOOK (Daniel, 2026-12-16: "muted version when it spends a tick changing facing"): a function({unit, hex, mode}) per facing tick
   jumpstart: null,   // JUMP SOUND HOOK (Daniel, 2026-12-16: "Rocket and thump sound for jumping"): a function({unit, from, to, mode, ms}) as a jump's arc starts
+  pend: [],          // the explosions waiting for the attack phase's end, in declaration order: {hex, style, n}
   blasts: [],        // the explosions being shown: {hex, style, n, t, seed} (t 0..1 through the blast; drawPbBlasts)
   blast: null,       // EXPLOSION SOUND HOOK (the owner, 2026-12-19: "an explosion graphic ... as well as an explosion sound"): a function({hex, style, n, ms}) as a blast starts
   attackSound: null, // WEAPON SOUND HOOK (Daniel, 2026-12-16: "accompanied by weapon sound effects someday"): a function({unit, target, weapons, fire}) as each line starts
@@ -111,7 +112,7 @@ async function pbDrain() {
         try {
           await pbGate();
           if (PB.watch) setPhase(`Watching · Turn ${st.turn || 0} · ${st.phase || ""}`);
-          if (st.k === "move") await pbMove(it); else await pbDecl(it);
+          if (st.k === "move") { await pbMove(it); await pbMineBlasts(it); } else await pbDecl(it);
         } finally {
           // the camera turns back to the player's own view (a watched battle has none: it stays on the last action)
           if (stop) { stop(); MV.followEnd(!PB.watch); }
@@ -120,9 +121,17 @@ async function pbDrain() {
         PB.stepping = false;
       }
       else if (PB.on && !PB.skip && S.board && st.k !== "decl") {
-        const bs = (it.events || []).filter((e) => e.k === "BLAST" && e.w && !e.o).map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0 }));
-        if (bs.length) { if (!shown) { shown = true; pbBar(true); } PB.track = false; PB.aim = null; await pbGate(); await pbBlast(bs); }
+        // the blasts this step's events carry that no declaration showed (a booby trap, a scatter): mines go off NOW (a unit entered the hex), the rest wait
+        // for the phase's end with the declared ones (the owner, 2026-12-20)
+        const ev = (it.events || []).filter((e) => e.k === "BLAST" && e.w && !e.o).map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0 }));
+        const now = ev.filter((x) => x.style === "mine");
+        PB.pend.push(...ev.filter((x) => x.style !== "mine"));
+        // a step that is not part of a phase's attacks (a "fire" or "phys" step is one unit's results, inside the phase) ends the phase's wait
+        const end = st.k !== "fire" && st.k !== "phys" && st.k !== "move";
+        const bs = [...now, ...(end ? PB.pend.splice(0) : [])];
+        if (bs.length) { if (!shown) { shown = true; pbBar(true); } PB.track = false; PB.aim = null; await pbGate(); await pbBlast(bs, !end ? 0 : PB_BLAST_STAGGER); }
       }
+      if (PB.skip) PB.pend = [];
       pbApply(it);
       if (show) redraw();
     }
@@ -245,6 +254,8 @@ async function pbDecl(it) {
 // is a handful of small bursts, "mine" the same at ground level, "big" (artillery, booby traps) one blast that grows to the radius. The engine
 // sends a BLAST event wherever the blast lands (a scatter lands where it landed: events.rs); a hit on a unit target has none, its ATTACK event
 // is the blast, at the target's hex.
+// the explosions of a phase start this far apart (ms at 1x), in declaration order, each without waiting for the one before
+const PB_BLAST_STAGGER = 250;
 const PB_BLAST_MS = { big: 900, ripple: 800, mine: 700 };
 function pbShotBlasts(shots, hex) {
   const out = [], seen = new Set();
@@ -255,6 +266,11 @@ function pbShotBlasts(shots, hex) {
     out.push({ hex, style, n: style === "big" ? 1 : 0 });
   }
   return out;
+}
+// a mine goes off WHEN the unit enters its hex, the one explosion that does not wait for the attack phase's end (the owner, 2026-12-20)
+async function pbMineBlasts(it) {
+  const bs = (it.events || []).filter((e) => e.k === "BLAST" && e.w && e.s === "mine").map((e) => ({ hex: e.w, style: "mine", n: e.n || 0 }));
+  if (bs.length && !PB.skip) await pbBlast(bs);
 }
 // the blasts of a declaration's events that have no unit-target arrow: a hex shot (an arrow from the attacker to the hex first), a booby trap, a mine
 async function pbHexBlasts(it, hadArrow) {
@@ -270,19 +286,24 @@ async function pbHexBlasts(it, hadArrow) {
     await pbGrow({ a: A.hex, b: first.hex, kind: "fire" }, tm.line);
   }
   if (PB.skip) { PB.anim = null; return; }
-  PB.aim = { a: list[0].hex, t: 0 };
-  await pbBlast(list); PB.anim = null;
+  // the explosion waits for the phase's end (pbDrain); a mine is not one of these (it goes off in the move step)
+  PB.pend.push(...list.filter((x) => x.style !== "mine").map(({ hex, style, n }) => ({ hex, style, n })));
+  PB.anim = null;
 }
 // plays blasts together (all start at once; a ripple's bursts are staggered inside it); resolves when the longest is over
-async function pbBlast(list) {
-  const ms = Math.max(...list.map((b) => PB_BLAST_MS[b.style] || 800));
+async function pbBlast(list, gap = 0) {
+  const dl = (i) => i * gap, ms = Math.max(...list.map((b, i) => dl(i) + (PB_BLAST_MS[b.style] || 800)));
   PB.blasts = list.map((b, i) => ({ ...b, t: 0, seed: i * 7 + 3 }));
-  for (const b of list) pbHook(PB.blast, { hex: b.hex, style: b.style, n: b.n, ms: (PB_BLAST_MS[b.style] || 800) / PB.speed });
+  const sounded = new Set();
   let done = 0, last = performance.now();
   while (done < ms && !PB.skip) {
-    await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now;
-    for (const b of PB.blasts) b.t = Math.min(1, done / (PB_BLAST_MS[b.style] || 800));
+    // a blast starts when its turn comes (declaration order) and the next one does not wait for it to end
+    PB.blasts.forEach((b, i) => {
+      if (done >= dl(i) && !sounded.has(i)) { sounded.add(i); pbHook(PB.blast, { hex: b.hex, style: b.style, n: b.n, ms: (PB_BLAST_MS[b.style] || 800) / PB.speed }); }
+      b.t = Math.max(0, Math.min(1, (done - dl(i)) / (PB_BLAST_MS[b.style] || 800)));
+    });
     drawMap();
+    await pbFrame(); const now = performance.now(); if (!pbHeld()) done += (now - last) * PB.speed; last = now;
   }
   PB.blasts = []; drawMap();
 }
@@ -296,10 +317,10 @@ async function pbAttack(a, t, shots, fire) {
   PB.aim = { a: A.hex, t: 0 }; await pbSettle(PB_SWING_MAX);
   if (typeof PB.attackSound === "function") try { PB.attackSound({ unit: a, target: t, weapons: shots.map((e) => e.w || e.k), fire }); } catch (e) { /* a sound hook must never stop the game */ }
   await pbGrow({ a: A.hex, b: T.hex, kind: fire ? "fire" : "phys" }, tm.line);
-  // an area-effect hit at the target explodes WHEN THE ARROW ARRIVES, inside the linger (the owner, 2026-12-19)
-  const bl = fire ? pbShotBlasts(shots, T.hex) : [];
-  if (!PB.skip && bl.length) await Promise.all([pbBlast(bl), pbWait(tm.show - tm.line)]);
-  else if (!PB.skip) await pbWait(tm.show - tm.line);
+  // an area-effect hit at the target explodes at the END of the attack phase with every other explosion, not now: showing it now would give
+  // the result away (the owner, 2026-12-20: "All explosion animations need to play at the end of the attack phase, for both sides")
+  if (fire) PB.pend.push(...pbShotBlasts(shots, T.hex));
+  if (!PB.skip) await pbWait(tm.show - tm.line);
   PB.anim = null; PB.card = null; drawSelCard();
 }
 // A UNIT THAT HOLDS FIRE: its turn in the declarations, so the camera turns to it and its card says so for a moment (with why, when the engine said)
@@ -371,6 +392,7 @@ function blastPieces(b) {
 function drawPbBlasts(layer) {
   if (!PB.blasts || !PB.blasts.length) return;
   for (const b of PB.blasts) {
+    if (!(b.t > 0)) continue;   // not started yet (a phase's blasts start one after another)
     const [cx, cy] = at(b.hex, 0); if (cx == null) continue;
     const [px] = P(b.hex, 1, 0), hr = Math.abs(px - cx) || sc(b.hex) * 30, three = typeof MV !== "undefined" && MV.is3d && MV.is3d();
     for (const p of blastPieces(b)) {
