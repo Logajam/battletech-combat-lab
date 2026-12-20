@@ -66,6 +66,17 @@
 ]
 },
 {
+"key": "MINE_HIT_REPLAN",
+"label": "Mine hit replan",
+"top": "Game setup",
+"folder": "Other",
+"kind": "bool",
+"default": true,
+"short": "Mine hit stops the move (the owner, 2026-12-20: after a mine goes off the player \"is then given the option to replan their move from their current location\").",
+"text": "Mine hit stops the move (the owner, 2026-12-20: after a mine goes off the player \"is then given the option to replan their move from their current location\"). True (default): a ground move that sets off a minefield stops in that hex and its unit plans again with the MP it has left (a bot chooses again). False: it walks on to its picked hex as before. The Core Rulebook (p.156) says only that the minefield attacks at once when a unit enters its hex; it does not say the move stops.",
+"active": true
+},
+{
 "key": "DOMINO_DODGE",
 "label": "Domino dodge",
 "top": "Game setup",

@@ -189,6 +189,7 @@ async function pbMove(it) {
   const st = it.step, me = pbUnit(st.unit), end = (st.state || {})[st.unit] || {};
   const es = (it.events || []).filter((e) => e.u === st.unit), path = es.find((e) => e.k === "MOVE_PATH"), mv = es.find((e) => e.k === "MOVE");
   const mode = (mv && mv.s) || (path && path.s) || "";
+  const mines = (it.mines = it.mines || (it.events || []).filter((e) => e.k === "BLAST" && e.w && e.s === "mine").map((e) => ({ hex: e.w, n: e.n || 0, done: false })));
   let hops = [];
   if (path) {
     let f = PB_FACES.indexOf(me.facing);
@@ -219,6 +220,9 @@ async function pbMove(it) {
     else pbHook(PB.turnstep, { unit: st.unit, hex: h.hex, mode });
     redraw(); PB.aim = { a: h.hex, t: 0 };
     if (!h.jump) await pbWait(per);
+    // a mine goes off the moment the unit steps on it (the owner, 2026-12-20), not after the whole move
+    const hit = mines.filter((m) => m.hex === h.hex && !m.done);
+    if (hit.length && !PB.skip) { hit.forEach((m) => { m.done = true; }); await pbBlast(hit.map((m) => ({ hex: m.hex, style: "mine", n: m.n }))); }
   }
 }
 // a sound hook (play_sound.js), if one is set: it must never stop the game
@@ -275,7 +279,7 @@ function pbShotBlasts(shots, hex) {
 }
 // a mine goes off WHEN the unit enters its hex, the one explosion that does not wait for the attack phase's end (the owner, 2026-12-20)
 async function pbMineBlasts(it) {
-  const bs = (it.events || []).filter((e) => e.k === "BLAST" && e.w && e.s === "mine").map((e) => ({ hex: e.w, style: "mine", n: e.n || 0 }));
+  const bs = (it.mines || (it.events || []).filter((e) => e.k === "BLAST" && e.w && e.s === "mine").map((e) => ({ hex: e.w, n: e.n || 0, done: false }))).filter((m) => !m.done).map((m) => ({ hex: m.hex, style: "mine", n: m.n }));
   if (bs.length && !PB.skip) await pbBlast(bs);
 }
 // the blasts of a declaration's events that have no unit-target arrow: a hex shot (an arrow from the attacker to the hex first), a booby trap, a mine

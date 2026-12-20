@@ -162,6 +162,7 @@ pub fn trigger(b: &mut Battle, u: UnitId, label: &str) {
             continue;
         }
         b.log(format!("    {} enters {}: {}'s {} minefield attacks, needs {}, rolled {} - HIT: {} damage groupings of {} (p.156).", name, label, owner, density, tn, roll, groups, MINE_GROUP_DAMAGE));
+        b.mine_hit = true;
         b.ev("BLAST").unit(u).sub("mine").what(label).n(0).emit(b); // the explosion graphic: small bursts at ground level
         for _ in 0..groups {
             if b.is_destroyed(u) {
