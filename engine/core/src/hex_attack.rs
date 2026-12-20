@@ -644,7 +644,9 @@ pub fn fire_with(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut 
     arcs::declare(&mut b.units[attacker], action.clone());
     let desc = arcs::describe(&action);
     if !desc.is_empty() && !shots.is_empty() {
-        b.log(format!("  [Ranged] {} {} (hex {} is in its torso's {} arc after that).", a_name, desc, label, arcs::arc_name(key.torso_arc)));
+        // a distant artillery shot keeps its target hex secret until it lands (Core p.182)
+        let shown = if shots.iter().any(|(_, r, _)| r.plan.kind == "distant") { "the secret hex".to_string() } else { format!("hex {}", label) };
+        b.log(format!("  [Ranged] {} {} ({} is in its torso's {} arc after that).", a_name, desc, shown, arcs::arc_name(key.torso_arc)));
     }
     let weapons: Vec<ItemId> = shots.iter().map(|s| s.0).collect();
     let mut weapon_heat: i64 = 0;

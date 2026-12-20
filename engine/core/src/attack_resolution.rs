@@ -1787,14 +1787,18 @@ pub fn finish_declaration(
     let budget = crate::heat::weapon_heat_budget(b, attacker, movement_heat);
     let surcharge = if weapons.is_empty() { 0 } else { crate::heat::weapon_fire_surcharge(&b.units[attacker]) };
     let note_c = choice_note(b, attacker, weapons, choice.exp_dmg, planner, ctx.distance, ctx.sel_pre_tn);
+    let distant_only = ctx.distance >= crate::artillery::DISTANT_MIN && !weapons.is_empty() && weapons.iter().all(|w| wp::is_arrow(b, attacker, *w));
     {
         let a = &b.units[attacker];
         let names: Vec<String> = weapons.iter().map(|w| a.items[*w].name.clone()).collect();
         let firing = if names.is_empty() { "nothing".to_string() } else { crate::damage_resolution::py_str_list(&names) };
-        let mut line = format!(
-            "  [Ranged] {} -> {}: range {}, base TN {} ({}",
-            a_name, t_name, ctx.distance, ctx.pre_tn, crate::tn_parts::text(&ctx.parts)
-        );
+        // an Arrow IV shot at 18+ hexes is a DISTANT shot: its target is secret until it lands (Core p.182), and every viewer reads this line, so it names
+        // neither the target nor the range nor the number (the landing line names the hex)
+        let mut line = if distant_only {
+            format!("  [Ranged] {} -> a secret target (a distant shot, p.182", a_name)
+        } else {
+            format!("  [Ranged] {} -> {}: range {}, base TN {} ({}", a_name, t_name, ctx.distance, ctx.pre_tn, crate::tn_parts::text(&ctx.parts))
+        };
         line += &format!("); firing {}", firing);
         if let Some(aim) = &ctx.aim {
             line += &format!(" (aimed at {})", aim);
@@ -1922,7 +1926,10 @@ pub fn finish_declaration(
         };
         // the declared number in its items, for the board's information box (never the roll)
         let wnm = b.units[attacker].items[w].name.clone();
-        b.decl_math.push((attacker, crate::battle::DeclTarget::Unit(target), wnm, tn, tn_closed));
+        // a distant shot's target is secret until it lands (Core p.182: the player "secretly" records the hex): it is no declared attack the other side's page may draw
+        if plan.kind != "distant" {
+            b.decl_math.push((attacker, crate::battle::DeclTarget::Unit(target), wnm, tn, tn_closed));
+        }
         if plan.kind == "homing" {
             range_mod = 0;
             extra = 0;
