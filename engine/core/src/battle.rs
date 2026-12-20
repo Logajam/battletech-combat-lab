@@ -171,6 +171,9 @@ pub struct Battle {
     /// results: those wait until every unit has declared. Cleared when the phase ends.
     /// the hexes each unit passed through in this turn's move, kept only in a game with a person in it (the page draws them as faint lines)
     pub moved_route: std::collections::BTreeMap<UnitId, Vec<String>>,
+    /// a minefield HIT the unit that has just entered a hex (set by `hex_munitions::trigger`; the walk reads and clears it: the move stops there so its
+    /// player can replan, orchestrator.rs `mine_replan`)
+    pub mine_hit: bool,
     pub fire_declared: Vec<(UnitId, UnitId, Vec<(String, i64)>)>,
     /// every weapon declared this phase with its number in named items (Daniel, 2026-12-12: the full math of other units' attacks and of
     /// attacks at hexes): (attacker, target unit or hex label, weapon name, number, parts). Never rolls.
@@ -300,6 +303,7 @@ impl Battle {
             ranged_acted: Vec::new(),
             shield_moved: Vec::new(),
             moved_route: Default::default(),
+            mine_hit: false,
             fire_declared: Vec::new(),
             decl_math: Vec::new(),
             minefields: Vec::new(),
