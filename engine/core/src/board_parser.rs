@@ -365,16 +365,11 @@ pub fn stitch_boards(boards: &[(String, String)], cols: i64, rows: i64, out: &mu
     }
     let total_height = running;
 
-    if total_width > 99 || total_height > 99 {
-        out.push_str(&format!(
-            "WARNING: stitched board is {}x{}, exceeding the 2-digit CCRR convention (max 99x99) -- resulting hex labels will be 5+ characters and won't round-trip through hex_geometry.parse_hex_label().\n",
-            total_width, total_height
-        ));
-    }
+    // (Past 99 either way the labels grow: hex_geometry::label_of, 2026-12-21. This was a warning that they would not round-trip.)
     let mut hexes: IndexMap<String, Hex> = IndexMap::default();
     for col in 1..=total_width {
         for row in 1..=total_height {
-            hexes.insert(format!("{:02}{:02}", col, row), Hex::new(0, Features::default()));
+            hexes.insert(crate::hex_geometry::label_of(col, row), Hex::new(0, Features::default()));
         }
     }
     for grid_row in 0..rows {
@@ -383,9 +378,8 @@ pub fn stitch_boards(boards: &[(String, String)], cols: i64, rows: i64, out: &mu
             let c_off = col_offset[grid_col as usize];
             let r_off = row_offset[grid_row as usize];
             for (label, info) in &board.hexes {
-                let local_col: i64 = label[..2].parse().unwrap();
-                let local_row: i64 = label[2..].parse().unwrap();
-                let new_label = format!("{:02}{:02}", c_off + local_col, r_off + local_row);
+                let (local_col, local_row) = crate::hex_geometry::split_label(label).unwrap();
+                let new_label = crate::hex_geometry::label_of(c_off + local_col, r_off + local_row);
                 hexes.insert(new_label, info.clone());
             }
         }

@@ -176,9 +176,12 @@ impl HeatMap {
 
 /// "0807" -> (7, 6): MegaMek's Coords (column, row), counted from 0.
 pub fn label_to_cols_rows(label: &str) -> (i64, i64) {
-    (label[..2].parse::<i64>().unwrap() - 1, label[2..].parse::<i64>().unwrap() - 1)
+    {
+        let (c, r) = crate::hex_geometry::split_label(label).unwrap();
+        (c - 1, r - 1)
+    }
 }
 
 pub fn cols_rows_to_label(col: i64, row: i64) -> String {
-    format!("{:02}{:02}", col + 1, row + 1)
+    crate::hex_geometry::label_of(col + 1, row + 1)
 }

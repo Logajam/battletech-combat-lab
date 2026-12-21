@@ -131,6 +131,16 @@ fn stitched_boards_match_python() {
         let files: Vec<(String, String)> = c["files"].as_array().unwrap().iter().map(|f| board_text(s(f))).collect();
         let mut out = String::new();
         let got = stitch_boards(&files, i(&c["cols"]), i(&c["rows"]), &mut out);
+        // Past 99 hexes either way the answer key holds the OLD labels ("64100": the column and row run together, so they cannot be
+        // read back), which the engine no longer writes (hex_geometry::label_of, 2026-12-21, the owner: "I want my 16x16 board").
+        // Those cases are compared by size and hex count; tests/big_labels.rs pins the new labels. The key is not the standard (CLAUDE.md).
+        if let (Ok(b), Some(w)) = (&got, c.get("board")) {
+            if b.width > 99 || b.height > 99 {
+                // (the key has a few hexes FEWER than width x height: its ambiguous labels collided and lost them)
+                assert_eq!((b.width, b.height, b.hexes.len() as i64), (i(&w["width"]), i(&w["height"]), b.width * b.height), "stitched {:?}", c["files"]);
+                continue;
+            }
+        }
         assert_eq!(out, s(&c["stdout"]), "stitch warnings for {:?}", c["files"]);
         match (got, c.get("board"), c.get("error")) {
             (Ok(b), Some(w), None) => assert_eq!(canon(&b.to_json()), canon(w), "stitched {:?}", c["files"]),

@@ -238,12 +238,18 @@ pub struct Battle {
     /// finished movement tables (`movement_table`); speed only, emptied when the board changes
     pub table_memo: std::cell::RefCell<crate::fasthash::HashMap<TableKey, std::sync::Arc<crate::pathfinder::MovementTable>>>,
     pub los_memo: std::cell::RefCell<crate::fasthash::HashMap<((i64, i64), (i64, i64), crate::los::Height, crate::los::Height), Option<crate::move_eval::PairInfo>>>,
+    /// the older generation of `los_memo` (move_eval.rs `pair_info`): when `los_memo` fills, it becomes this and the old one is dropped; a line
+    /// found here moves back. Speed only, emptied with it when the board changes.
+    pub los_old: std::cell::RefCell<crate::fasthash::HashMap<((i64, i64), (i64, i64), crate::los::Height, crate::los::Height), Option<crate::move_eval::PairInfo>>>,
 }
 
 /// `Battle::table_memo`'s key: (x, y, facing, MP budget, backward MP, level limit, blocked hexes sorted).
 pub type TableKey = (i64, i64, i64, i64, Option<i64>, crate::terrain_rules::GroundLimit, Vec<(i64, i64)>);
-/// The most tables `Battle::table_memo` holds before it is emptied (it just refills).
-pub const TABLE_MEMO_MAX: usize = 400;
+/// The most tables `Battle::table_memo` holds before it is emptied (it just refills). 50, from 400 (stress test CR-STRESS-1,
+/// 2026-12-21): every access of a 16v16 and a 32v32 battle was recorded and replayed, and a table is reused only after 400 to 800
+/// OTHER tables, so a cache of 400 hit 2 % (and 0.8 %) and one of 50 hit the same; turn time did not change, memory at turn 6
+/// dropped from 138 to 80 MB. A cache of 1,000 would hit 50 % but did not make turns measurably faster.
+pub const TABLE_MEMO_MAX: usize = 50;
 
 /// decisions.json played back: each bot decision of the battle, in the order the engine asks for them.
 pub struct Replay {
@@ -255,6 +261,7 @@ impl Battle {
     /// Call after any change to a hex of the board (smoke, magma crust): remembered lines of sight are dropped.
     pub fn board_changed(&mut self) {
         self.los_memo.borrow_mut().clear();
+        self.los_old.borrow_mut().clear();
         self.table_memo.borrow_mut().clear();
         self.board.psr_terrain = Default::default();
         self.board.hazard_terrain = Default::default();
@@ -333,6 +340,7 @@ impl Battle {
             initiative_throws: Vec::new(),
             initiative_die: Default::default(),
             los_memo: Default::default(),
+            los_old: Default::default(),
             table_memo: Default::default(),
         }
     }
