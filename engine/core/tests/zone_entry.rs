@@ -24,7 +24,7 @@ fn boxes(on: &[usize]) -> [bool; 9] {
 }
 
 fn cols_rows(hexes: &[String]) -> Vec<(i64, i64)> {
-    let mut v: Vec<(i64, i64)> = hexes.iter().map(|l| (l[0..2].parse().unwrap(), l[2..4].parse().unwrap())).collect();
+    let mut v: Vec<(i64, i64)> = hexes.iter().map(|l| btsim_core::hex_geometry::split_label(l).unwrap()).collect();
     v.sort();
     v
 }

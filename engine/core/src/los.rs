@@ -128,26 +128,82 @@ fn cube_round_candidates(q: f64, r: f64, s: f64) -> Vec<(i64, i64, i64)> {
 /// the line clips and took a line crossing an edge at a sample point for one running along it - e.g. 0209 -> 0610 on
 /// Scattered Woods crosses heavy 0409 AND light 0410 (blocked), where the sampled line let the target pick one.
 pub fn hex_line(a: Hex, b: Hex) -> Vec<Vec<Hex>> {
+    hex_line_flat(a, b).to_nested()
+}
+
+/// A line of steps held flat: every hex in one array and where each step starts, instead of a small list per step (memory and
+/// allocations; stress test CR-STRESS-1, 2026-12-21: the per-offset cache of these lines was 45 % of a big battle's heap).
+pub struct HexLine {
+    hexes: Vec<Hex>,
+    /// step i is hexes[starts[i]..starts[i + 1]]
+    starts: std::rc::Rc<[u32]>,
+}
+
+impl HexLine {
+    pub fn len(&self) -> usize {
+        self.starts.len() - 1
+    }
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+    /// the hexes of step `i` (one, or two where the line runs along an edge)
+    pub fn step(&self, i: usize) -> &[Hex] {
+        &self.hexes[self.starts[i] as usize..self.starts[i + 1] as usize]
+    }
+    pub fn to_nested(&self) -> Vec<Vec<Hex>> {
+        (0..self.len()).map(|i| self.step(i).to_vec()).collect()
+    }
+    fn from_nested(n: Vec<Vec<Hex>>) -> HexLine {
+        let mut starts = vec![0u32];
+        let mut hexes = Vec::new();
+        for step in n {
+            hexes.extend(step);
+            starts.push(hexes.len() as u32);
+        }
+        HexLine { hexes, starts: starts.into() }
+    }
+}
+
+/// One traced line shape, kept compactly: the hexes of every step as (x, y) i16 offsets in one array.
+struct Shape {
+    xy: Box<[(i16, i16)]>,
+    starts: std::rc::Rc<[u32]>,
+}
+
+pub fn hex_line_flat(a: Hex, b: Hex) -> HexLine {
     // this engine's internal (x, y) <-> MegaMek's (column, row) from 0, the arithmetic of hex_label / parse_hex_label
     // without the text (speed: line of sight is on the hot path)
     let to_mm = |h: Hex| -> Option<(i64, i64)> {
         let off = crate::hex_geometry::row_parity_offset(h.0);
         ((h.1 - off).rem_euclid(2) == 0).then(|| (h.0, -(h.1 - off).div_euclid(2)))
     };
-    let (Some(ma), Some(mb)) = (to_mm(a), to_mm(b)) else { return hex_line_sampled(a, b) };
+    let (Some(ma), Some(mb)) = (to_mm(a), to_mm(b)) else { return HexLine::from_nested(hex_line_sampled(a, b)) };
     let back = |c: (i64, i64)| -> Hex { (c.0, -2 * c.1 + crate::hex_geometry::row_parity_offset(c.0)) };
     // A line's shape depends only on the offset and on whether it starts in an odd column (MegaMek's odd columns sit half a
     // hex lower): traced once per shape from (parity, 0) and moved by an even number of columns (speed only, session 30).
     thread_local! {
-        static SHAPES: std::cell::RefCell<crate::fasthash::HashMap<(i64, i64, i64), Vec<Vec<(i64, i64)>>>> = Default::default();
+        static SHAPES: std::cell::RefCell<crate::fasthash::HashMap<(i64, i64, i64), std::rc::Rc<Shape>>> = Default::default();
     }
     let parity = ma.0 & 1;
     let key = (parity, mb.0 - ma.0, mb.1 - ma.1);
     let shape = SHAPES.with(|c| {
-        c.borrow_mut().entry(key).or_insert_with(|| crate::mm_line::los_steps((parity, 0), (parity + key.1, key.2))).clone()
+        c.borrow_mut()
+            .entry(key)
+            .or_insert_with(|| {
+                let steps = crate::mm_line::los_steps((parity, 0), (parity + key.1, key.2));
+                let mut starts = vec![0u32];
+                let mut xy: Vec<(i16, i16)> = Vec::new();
+                for step in &steps {
+                    xy.extend(step.iter().map(|&(x, y)| (x as i16, y as i16)));
+                    starts.push(xy.len() as u32);
+                }
+                std::rc::Rc::new(Shape { xy: xy.into(), starts: starts.into() })
+            })
+            .clone()
     });
     let (sx, sy) = (ma.0 - parity, ma.1);
-    shape.into_iter().map(|step| step.into_iter().map(|(x, y)| (x + sx, y + sy)).map(back).collect()).collect()
+    let hexes = shape.xy.iter().map(|&(x, y)| back((x as i64 + sx, y as i64 + sy))).collect();
+    HexLine { hexes, starts: shape.starts.clone() }
 }
 
 /// The old line: one sampled point per hex step from centre to centre (cube interpolation, from the Python), both hexes
@@ -292,7 +348,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
     let a_los = a_level + attacker_height.levels;
     let b_los = b_level + target_height.levels;
 
-    let path = hex_line(attacker_hex, target_hex);
+    let path = hex_line_flat(attacker_hex, target_hex);
     let n = path.len() as i64 - 1;
     if n == 0 {
         let mut st = LOSStep::new(0, attacker_hex);
@@ -308,13 +364,13 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
     let mut sides: Vec<Vec<Hex>> = Vec::new();
     for pick in [0usize, 1] {
         let hexes_on: Vec<Hex> = (1..n).map(|i| {
-            let c = &path[i as usize];
+            let c = path.step(i as usize);
             if pick == 0 { c[0] } else { *c.last().unwrap() }
         }).collect();
         if hexes_on.iter().all(|h| hex_info(board, *h).is_some()) {
             sides.push(hexes_on);
         }
-        if (1..n).all(|i| path[i as usize].len() == 1) {
+        if (1..n).all(|i| path.step(i as usize).len() == 1) {
             break;
         }
     }

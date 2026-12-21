@@ -1265,10 +1265,10 @@ pub(crate) fn edge_hexes(b: &Battle, edge: &str) -> Vec<String> {
     let (w, h) = (b.board.width, b.board.height);
     let labels: Vec<String> = if edge == "N" || edge == "S" {
         let row = if edge == "N" { 1 } else { h };
-        (1..=w).map(|c| format!("{:02}{:02}", c, row)).collect()
+        (1..=w).map(|c| crate::hex_geometry::label_of(c, row)).collect()
     } else {
         let col = if edge == "W" { 1 } else { w };
-        (1..=h).map(|r| format!("{:02}{:02}", col, r)).collect()
+        (1..=h).map(|r| crate::hex_geometry::label_of(col, r)).collect()
     };
     labels.into_iter().filter(|l| b.board.hexes.contains_key(l)).collect()
 }

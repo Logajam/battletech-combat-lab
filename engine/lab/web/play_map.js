@@ -1,7 +1,7 @@
 "use strict";
 // BATTLEROM play page, part 2 of 6: geometry, the map, units on the map. The parts: see the top of play.js.
 // ---------------------------------------------------------------- geometry (flat-topped hexes, even columns half a hex lower, N up)
-const parse = (l) => [parseInt(l.slice(0, 2), 10), parseInt(l.slice(2), 10)];
+const parse = (l) => { const h = l.length / 2; return [parseInt(l.slice(0, h), 10), parseInt(l.slice(h), 10)]; };   // "CCRR", or "CCCRRR" past 99 (engine hex_geometry.rs label_of)
 const MV = MapView.create(svg, { rescale: () => { if (typeof redraw === "function" && S.board) redraw(); }, camera: () => onCamera() });
 const centre = MV.centre, pts = MV.pts;
 // label-based geometry, the same calls in the flat map and the 3D tabletop (mapview.js): at = a hex's centre (up = height above its tile),
@@ -19,7 +19,7 @@ const t3next = (k) => { const v = t3get()[k], i = T3[k].findIndex((x) => x[1] ==
 // Sizes of marks that should grow with the hex (placards, text) keep `sc`.
 const LINE_SCALE_MAX = 1.6;
 const at = (l, up) => MV.at(l, up), P = (l, dx, dy, up) => MV.pt(l, dx, dy, up), HP = (l, k, up) => MV.hexPts(l, k, up), sc = (l) => MV.scale(l), lsc = (l) => Math.min(MV.scale(l), LINE_SCALE_MAX);   // where a hex is, and its six corners (the map view, mapview.js)
-const hexName = (c, r) => String(c).padStart(2, "0") + String(r).padStart(2, "0");
+const hexName = (c, r) => { const n = Math.max(2, String(Math.max(c, r)).length); return String(c).padStart(n, "0") + String(r).padStart(n, "0"); };
 function neighbours(l) { // in the order of polygon edges 0..5 (SE, S, SW, NW, N, NE)
   const [c, r] = parse(l), low = c % 2 === 0;
   return [hexName(c + 1, r + (low ? 1 : 0)), hexName(c, r + 1), hexName(c - 1, r + (low ? 1 : 0)), hexName(c - 1, r + (low ? 0 : -1)), hexName(c, r - 1), hexName(c + 1, r + (low ? 0 : -1))];

@@ -94,7 +94,7 @@ fn force_centre(b: &Battle, alive: &[bool], enemy: UnitId) -> Option<(i64, i64)>
     if w == 0.0 {
         return None;
     }
-    parse_hex_label(&format!("{:02}{:02}", (cx / w).round() as i64, (cy / w).round() as i64)).ok()
+    parse_hex_label(&crate::hex_geometry::label_of((cx / w).round() as i64, (cy / w).round() as i64)).ok()
 }
 
 /// predictEnemyAdvance: the enemy's hex led toward our force for the flight time.
