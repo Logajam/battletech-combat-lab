@@ -10,6 +10,12 @@ used for several events with a pitch change.
 **Sounds the game has now (kept):** menu click, select, reselect, press, toggle on / off, footstep, facing tick, jump landing, jump launch rumble, the three
 explosions (big blast, ripple, mine). The weapon-fire sounds were removed 2026-12-21.
 
+**HOW A SOUND IS SWAPPED (2026-12-21, the owner: "Swapping out one sound file for another shouldn't really require full checks"):** every event below has an entry in
+`engine/lab/web/sounds/sounds.json` (its number is the entry's `list`). Put the clip in that folder (short, mono, MP3 or WAV, under 300 KB), set the entry's `file`
+(and `gain`, `rate`), and name its source in `CREDITS.md`. A change that touches only that folder runs `tests/check_sounds.py` and nothing else; it still has to be
+PUBLISHED to reach the site. Most entries point at `blank.wav`, a 30 ms silence, until a real clip is chosen. An entry with `"wired": false` has no hook in the code
+yet (the code has no one place that knows that moment); one with `on` plays when the engine writes that record (`INTEGRATION__EVENTS.md`).
+
 ## A. Movement
 | # | Event | Candidates |
 |---|---|---|
