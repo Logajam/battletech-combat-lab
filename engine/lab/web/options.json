@@ -56,6 +56,17 @@
 "locked": "Buildings are always passive terrain."
 },
 {
+"key": "SIMULTANEOUS_ATTACKS",
+"label": "Simultaneous attacks",
+"top": "Game setup",
+"folder": "House rules",
+"kind": "bool",
+"default": false,
+"short": "Off (the book): the fire and physical attack phases alternate declarations one unit at a time, and later declarations see earlier ones.",
+"text": "Off (the book): the fire and physical attack phases alternate declarations one unit at a time, and later declarations see earlier ones. On: each player declares every unit's attacks in one go; nobody sees the other side's declarations until both sides have committed their last one, then the animation plays. The log reads as if the sides had alternated.",
+"active": true
+},
+{
 "key": "DOMINO_DODGE",
 "label": "Domino dodge",
 "top": "Game setup",

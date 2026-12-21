@@ -39,7 +39,7 @@ RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "INITIATIVE_DIE", "FORCED_W
 # the owner, 2026-12-21: Level 1 foliage goes under a Tactical Operations header; passive buildings (the Core Rulebook's building rules are not optional, Core pp.128-136)
 # and Narc homing for the force (the owner's own call) are house rules
 TACOPS = {"LEVEL_1_FOLIAGE"}
-HOUSE = {"PASSIVE_BUILDINGS", "NARC_HOMING_FOR_FORCE"}
+HOUSE = {"PASSIVE_BUILDINGS", "NARC_HOMING_FOR_FORCE", "SIMULTANEOUS_ATTACKS"}
 # Shown greyed out with an "only choice for now" tag (the engine reads them, but only one value works): setting -> why
 # (Daniel, 2026-12-03: passive buildings stay visible, greyed out, "since its not really a choice").
 LOCKED = {"PASSIVE_BUILDINGS": "Buildings are always passive terrain."}
@@ -120,6 +120,7 @@ PLAYER_TEXT = {
     "HOME_EDGE_CHOICE": "The edge the loser of the deployment roll takes.",
     "DOMINO_DODGE": "On: a 'Mech that keeps its footing when another is shoved into its hex may step one hex forward or back out of the way instead of being pushed on. Off: it is always pushed on.",
     "SECRET_DECLARATIONS": "Off (the book): declarations go one unit at a time and later ones see earlier ones. On: each player sees only their own team's declared attacks until the phase's declarations are all made.",
+    "SIMULTANEOUS_ATTACKS": "Off (the book): the fire and physical attack phases alternate declarations one unit at a time, and later declarations see earlier ones. On: each player declares every unit's attacks in one go; nobody sees the other side's declarations until both sides have committed their last one, then the animation plays. The log reads as if the sides had alternated.",
     "FIGHT_TO_THE_DEATH": "On: a 'Mech that can't move again fights on from where it lies until it has no weapon left. Off: it counts as destroyed.",
     "VERBOSE": "Adds detail to the battle log: which slots a critical hit could land on, and when a move had to back up. Changes no result.",
     "FLOATING_CRITICALS": "On: a hit location roll of 2 is rolled again to find where the shot lands, and the critical-hit chance goes there. Off: a 2 stays on the torso it hit, with one extra critical-hit check there.",
