@@ -399,6 +399,38 @@ pub fn auto_bin(mech: &Mech, bins: &[ItemId]) -> ItemId {
     best
 }
 
+/// The bin `take` would draw the next shot of `munition` / `kind` from (the same choice, made without drawing): the person's pick if it can supply the
+/// round, else the automatic order within the bins of that round; None when no bin counts shots. The weapons grid names THIS bin as the one in use (the owner,
+/// 2026-12-21: with Standard / Homing / Standard / Homing bins and Standard chosen, the grid showed the Homing bin once the first Standard one was empty:
+/// it named the first live bin of ANY round, not the one the shot comes out of).
+pub fn bin_to_draw(b: &Battle, u: UnitId, weapon: ItemId, munition: Option<&str>, kind: Option<&str>) -> Option<ItemId> {
+    let mut bins = bins_for(&b.units[u], weapon);
+    if let Some(k) = kind {
+        bins.retain(|i| b.units[u].items[*i].kind.as_deref().unwrap_or("") == k);
+    }
+    let mun_of = |i: ItemId| b.units[u].items[i].munition.clone().unwrap_or_else(|| "standard".into());
+    let preferred: Vec<ItemId> = bins.iter().copied().filter(|i| Some(mun_of(*i).as_str()) == munition).collect();
+    if !preferred.is_empty() {
+        bins = preferred;
+    }
+    let counted: Vec<ItemId> = bins.iter().copied().filter(|i| b.units[u].items[*i].shots_left.is_some()).collect();
+    if counted.is_empty() {
+        return None;
+    }
+    let pname = b.units[u].side_name.clone().unwrap_or_default();
+    if b.player.is_player(&pname) {
+        let forced = b.player.unit(&pname).and_then(|c| c.bin.get(&weapon)).copied().filter(|i| counted.contains(i));
+        return Some(forced.unwrap_or_else(|| auto_bin(&b.units[u], &counted)));
+    }
+    let mut best = counted[0];
+    for &i in &counted[1..] {
+        if b.units[u].items[i].shots_left < b.units[u].items[best].shots_left {
+            best = i;
+        }
+    }
+    Some(best)
+}
+
 /// spend() that also returns the munition actually fired: (note, munition).
 pub fn take(b: &mut Battle, u: UnitId, weapon: ItemId, munition: Option<&str>, kind: Option<&str>) -> (String, String) {
     if b.units[u].items[weapon].one_shot.unwrap_or(false) {

@@ -314,6 +314,7 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
 /// A distant shot's round comes down on `at`: its hex effect (smoke, inferno) or the area-effect damage of a standard round.
 fn land_round(b: &mut Battle, s: &PendingStrike, at: (i64, i64)) {
     if s.munition == "standard" || !crate::hex_munitions::land(b, s.attacker, s.weapon, &s.munition, at) {
+        b.blast_aim(s.impact);
         area_strike(b, s.from, at, s.damage, s.splash, None);
     }
 }
@@ -327,7 +328,8 @@ pub fn area_strike(b: &mut Battle, from: (i64, i64), impact: (i64, i64), damage:
         crate::hex_munitions::clear_by_blast(b, &label);
         // the explosion graphic (play page): every landing is announced; `other` names the unit the shell was aimed at when the caller
         // dealt with it (`skip`): the page showed that blast when the attack arrow arrived (from the ATTACK event), so it skips these
-        let mut ev = b.ev("BLAST").sub("big").what(&label).n(if splash > 0 { 1 } else { 0 });
+        let aim = b.log.ev.aim.take().filter(|a| *a != label);
+        let mut ev = b.ev("BLAST").sub("big").what(&label).n(if splash > 0 { 1 } else { 0 }).aim(aim);
         if let Some(t) = skip {
             ev = ev.other(t);
         }

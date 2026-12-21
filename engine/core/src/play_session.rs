@@ -1829,7 +1829,10 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
         if !bins_all.is_empty() {
             let counted: Vec<ItemId> = bins_all.iter().copied().filter(|i| b.units[attacker].items[*i].shots_left.is_some()).collect();
             let forced = b.player.unit(&pname).and_then(|c| c.bin.get(&w)).copied().filter(|i| bins_all.contains(i));
-            let drawn = forced.or_else(|| if counted.is_empty() { None } else { Some(crate::ammo::auto_bin(&b.units[attacker], &counted)) });
+            // the bin the shot of the round now chosen comes out of (`ammo::bin_to_draw`, as `take` picks), not the first live bin of any round
+            let round = planner.plan_for(b, w, ctx.distance, ctx.sel_pre_tn).map(|(_, _, p)| (p.munition().to_string(), p.kind.clone()));
+            let drawn = round.as_ref().and_then(|(m, k)| crate::ammo::bin_to_draw(b, attacker, w, Some(m), if k.is_empty() { None } else { Some(k.as_str()) }))
+                .or_else(|| if counted.is_empty() { None } else { forced.or_else(|| Some(crate::ammo::auto_bin(&b.units[attacker], &counted))) });
             for i in &bins_all {
                 let e = &b.units[attacker].items[*i];
                 bins.push(json!({"id": i, "name": ms::loaded_name(e), "loc": crate::ammo::bin_location(&b.units[attacker], *i), "munition": e.munition, "shots": e.shots_left, "selected": Some(*i) == drawn, "chosen": Some(*i) == forced}));
@@ -1862,12 +1865,19 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
         };
         let charge = cap && b.player.unit(&pname).is_some_and(|c| c.charge.contains(&iname));
         let auto = cap && b.player.unit(&pname).is_some_and(|c| c.auto_charge.contains(&iname));
+        // an Arrow IV has no range table: its bands for the page's rings are the close shot's (minimum 6, near 7-17) and the distant shot beyond (the owner, 2026-12-21)
+        let ranges = if crate::weapon_profiles::is_arrow(b, attacker, w) {
+            let (lo, hi) = crate::weapon_profiles::ARROW_RANGE;
+            Some(json!({"min": lo - 1, "short": hi, "medium": hi, "long": crate::artillery::DISTANT_REACH}))
+        } else {
+            b.units[attacker].items[w].weapon_range.as_ref().map(|r| json!({"min": r.min, "short": r.short, "medium": r.medium, "long": r.long}))
+        };
         rows.push(json!({"id": w, "name": iname, "loc": ctx.w_locs.get(&w), "heat": cand.map(|c| c.heat).or(iheat), "ev": cand.map(|c| c.value),
                          "tn": tn, "parts": parts, "adj": tn.map(|t| t - ctx.sel_pre_tn), "range": bracket, "damage": b.units[attacker].items[w].damage_per_shot, "rack": b.units[attacker].items[w].rack_size, "in_range": cand.is_some(), "no_arc": no_arc, "jammed": jammed,
                          "needs_twist": cand.is_some() && per_action.first().is_some_and(|u| u.contains(&w)),
                          "modes": modes, "mode": mode_now, "rates": rates, "shots": shots_now, "bins": bins,
                          "chargeable": cap, "charge": charge, "auto_charge": auto, "charged": laser_charged, "rear": rear, "arc": arc_now, "arc_twist": arc_twist,
-                         "ranges": b.units[attacker].items[w].weapon_range.as_ref().map(|r| json!({"min": r.min, "short": r.short, "medium": r.medium, "long": r.long}))}));
+                         "ranges": ranges}));
     }
     (rows, cands, per_action)
 }

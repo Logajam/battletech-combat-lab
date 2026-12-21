@@ -26,7 +26,7 @@ const SND_FILES = {
   // rocket: "sounds/rocket.ogg", land: "sounds/land.ogg",
 };
 // each sound's shortest gap (ms) from the last time it played: closer calls are dropped, not queued
-const SND_GAP = { select: 40, reselect: 40, press: 40, toggle_on: 40, toggle_off: 40, step: 60, turn: 60, rocket: 150, land: 60, blast_big: 200, blast_ripple: 200, blast_mine: 200, shot_energy: 120, shot_cannon: 120, shot_missile: 120, shot_mg: 120 };
+const SND_GAP = { select: 40, reselect: 40, press: 40, toggle_on: 40, toggle_off: 40, step: 60, turn: 60, rocket: 150, land: 60, blast_big: 200, blast_ripple: 200, blast_mine: 200 };
 const SND_VOICES = 6;                         // at most this many sounds at once
 const SND_LEVELS = ["10", "25", "50", "75", "100"];   // the Menu's volume steps, percent
 const SND = {
@@ -138,21 +138,6 @@ const SND_SYNTH = {
     const lfo = c.createOscillator(); lfo.type = "square"; lfo.frequency.value = 31; const depth = c.createGain(); depth.gain.value = 0.5; lfo.connect(depth); depth.connect(chop.gain); lfo.start(t); lfo.stop(t + dur + 0.02);
     return sndNoise(c, out, t, dur, mid, (g) => { swell(g, 0.35); try { g.disconnect(); } catch (e) { /* re-routed through the chopper */ } g.connect(chop); chop.connect(out); });
   },
-  // THE GUNS (the weapon hook, `PB.attackSound`): a shot is a low report with a crack, long tailed; by family: a laser or PPC a falling charged whine with a
-  // thump, a cannon a big boom with a metal ring, a missile a hiss and a rolling whoomp, a machine gun a rattle of short knocks
-  shot_energy: (c, out, t) => { sndTone(c, out, t, { type: "sawtooth", f0: 1400, f1: 120, dur: 0.45, peak: 0.16 }); return sndTone(c, out, t, { f0: 80, f1: 30, dur: 0.5, peak: 0.7 }); },
-  shot_cannon: (c, out, t) => {
-    sndTone(c, out, t, { f0: 75, f1: 24, dur: 0.8, peak: 0.95 });
-    const f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.setValueAtTime(2200, t); f.frequency.exponentialRampToValueAtTime(160, t + 0.7);
-    sndNoise(c, out, t, 0.7, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.6, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); });
-    return sndTone(c, out, t + 0.01, { type: "triangle", f0: 520, f1: 380, dur: 0.35, peak: 0.07 });
-  },
-  shot_missile: (c, out, t) => {
-    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(300, t + 0.7); f.Q.value = 0.7;
-    sndTone(c, out, t, { f0: 90, f1: 35, dur: 0.6, peak: 0.6 });
-    return sndNoise(c, out, t, 0.8, f, (g) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8); });
-  },
-  shot_mg: (c, out, t) => { let end = t; for (let i = 0; i < 6; i++) end = sndTone(c, out, t + i * 0.06, { f0: 150, f1: 60, dur: 0.05, peak: 0.45 }); return end; },
   // THE EXPLOSIONS (placeholders, the owner, 2026-12-19: look and sound are ours to pick): a big blast is a low boom with a noise crack that
   // rumbles out; a ripple is a few staggered small pops; a mine is the same pops, lower and duller
   // the size of a big blast is its radius in hexes `x.n` (the engine's BLAST event; artillery 0 or 1 with splash, a booby trap 3): bigger is longer
@@ -184,12 +169,8 @@ const SND_SYNTH = {
   },
 };
 // the playback's movement hooks (play_playback.js): a hex entered steps (a jump's landing thumps), a facing tick is the muted step, a jump's arc roars
-// a weapon fires as its line starts (play_playback.js `pbAttack`): the sound of the first weapon's kind, by its name
-PB.attackSound = (e) => {
-  if (!e.fire) return;
-  const w = (e.weapons || []).join(" ").toLowerCase();
-  sndPlay(/laser|ppc|flamer|plasma|particle/.test(w) ? "shot_energy" : /lrm|srm|mrm|missile|streak|atm|arrow|thunder|mml|rocket/.test(w) ? "shot_missile" : /machine|mg|array|\bmag/.test(w) ? "shot_mg" : "shot_cannon");
-};
+// NO WEAPON SOUNDS (the owner, 2026-12-21: "we should probably remove weapon sounds. Keeping AE explosions still. The missile and energy weapon sounds are just too
+// bad"): the hook `PB.attackSound` (play_playback.js) stays, empty, until he picks sounds from the list of events (INTEGRATION__BACKLOG.md, sound list)
 PB.footstep = (e) => sndPlay(e.jump ? "land" : "step");
 PB.turnstep = () => sndPlay("turn");
 PB.jumpstart = (e) => sndPlay("rocket", { ms: e.ms });

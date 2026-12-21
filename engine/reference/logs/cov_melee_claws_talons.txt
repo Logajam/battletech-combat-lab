@@ -1,7 +1,7 @@
 # scenario cov_melee_claws_talons
-# seed 1: winner Red, 37 turns
-#   Red: 313.0 of 432.0 armor + structure left, team destroyed False, units 1, 13 hits of 136 attacks, 114.0 damage dealt
-#   Blue: 63.0 of 177.0 armor + structure left, team destroyed True, units 1, 16 hits of 65 attacks, 105.0 damage dealt
+# seed 1: winner Red, 28 turns
+#   Red: 333.0 of 432.0 armor + structure left, team destroyed False, units 1, 8 hits of 112 attacks, 78.0 damage dealt
+#   Blue: 99.0 of 177.0 armor + structure left, team destroyed True, units 1, 12 hits of 57 attacks, 85.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -598,17 +598,17 @@ Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and str
     3: PPC (slot 3)
     4: PPC (slot 4)
     5: PPC (slot 5)
-    Slot roll: 1 on 1D5 (one die over the 5 slots that can take the hit; p.94).
-    1/2 Criticals: Shoulder hit.
-      Current crit slots in Right Arm: ['DESTROYED', 'Upper Arm Actuator', 'PPC', 'PPC', 'PPC', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+    1/2 Criticals: Right Arm slot roll: 1D6 2 (slot 2).
+    1/2 Criticals: Upper Arm Actuator hit.
+      Current crit slots in Right Arm: ['Shoulder', 'DESTROYED', 'PPC', 'PPC', 'PPC', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
   Critical hit pool at Right Arm:
-    1: Upper Arm Actuator (slot 2)
+    1: Shoulder (slot 1)
     2: PPC (slot 3)
     3: PPC (slot 4)
     4: PPC (slot 5)
-    Slot roll: 2 on 1D4 (one die over the 4 slots that can take the hit; p.94).
+    2/2 Criticals: Right Arm slot roll: 1D6 3 (slot 3).
     2/2 Criticals: PPC slot hit.
-      Current crit slots in Right Arm: ['DESTROYED', 'Upper Arm Actuator', 'DESTROYED', 'PPC', 'PPC', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Current crit slots in Right Arm: ['Shoulder', 'DESTROYED', 'DESTROYED', 'PPC', 'PPC', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
   [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 40 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
   -- end of turn 23: Red @ 0707 SE: HP 367, pilot hits 0, engine 0, gyro 0, heat 0
@@ -688,30 +688,30 @@ Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and str
     8: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 8)
     9: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 9)
     10: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 10)
-    Slot roll: 5 on 1D10 (one die over the 10 slots that can take the hit; p.94).
+    1/2 Criticals: Left Torso slot roll: 1D6 3 (upper block), 1D6 3 (slot 3).
     1/2 Criticals: CLDoubleHeatSink slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'DESTROYED', 'CLDoubleHeatSink', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Endo Steel', 'Endo Steel']
+      Current crit slots in Left Torso: ['Engine', 'Engine', 'DESTROYED', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Endo Steel', 'Endo Steel']
       Heat sink destroyed (CLDoubleHeatSink) - heat dissipation reduced (now 38).
   Critical hit pool at Left Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
-    3: CLDoubleHeatSink (slot 3)
-    4: CLDoubleHeatSink (slot 4)
+    3: CLDoubleHeatSink (slot 4)
+    4: CLDoubleHeatSink (slot 5)
     5: CLDoubleHeatSink (slot 6)
     6: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 7)
     7: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 8)
     8: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 9)
     9: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 10)
-    Slot roll: 5 on 1D9 (one die over the 9 slots that can take the hit; p.94).
+    2/2 Criticals: Left Torso slot roll: 1D6 1 (upper block), 1D6 6 (slot 6).
     2/2 Criticals: CLDoubleHeatSink slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'DESTROYED', 'DESTROYED', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Endo Steel', 'Endo Steel']
+      Current crit slots in Left Torso: ['Engine', 'Engine', 'DESTROYED', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'DESTROYED', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Endo Steel', 'Endo Steel']
       Heat sink destroyed (CLDoubleHeatSink) - heat dissipation reduced (now 36).
-  [Physical] Blue -> Red: kick (Left Leg) needs 6 (G piloting skill 5 + A you ran 2 + O kick (Left Leg): its own modifier -1), rolled 7 -> HIT (7 dmg, rear side)
-    kick (Left Leg) hits Red's Right Leg for 7.
-7 damage (PHYSICAL) incoming to Right Leg (rear_armor).
-  [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (19 -> 12 remaining).
+  [Physical] Blue -> Red: kick (Left Leg) needs 6 (G piloting skill 5 + A you ran 2 + O kick (Left Leg): its own modifier -1), rolled 6 -> HIT (7 dmg, rear side)
+    kick (Left Leg) hits Red's Left Leg for 7.
+7 damage (PHYSICAL) incoming to Left Leg (rear_armor).
+  [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (34 -> 27 remaining).
 PSR trigger: kicked -> +0.
-Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 9.
+Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 11.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 10 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 6 + engine 0 - sinks 22 -> 0
@@ -719,372 +719,110 @@ Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 9.
   -- end of turn 26: Blue @ 0905 NE: HP 127, pilot hits 1, engine 0, gyro 0, heat 0
 
 === TURN 27 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 3).
-  [Movement select] Blue: score 245.681 = dealt 0.28 x1.00 + (HP 180.0 - received 0.94 x1.01 - PSR 0.00) / enemy future 2.75 x my future 3.77 [two-ply, 226 of 1415 spots (grid search) x 300 replies (short list); modeled reply Red -> 1205 S Walk]
-  [Movement] Blue: 0905 NE -> 1312 S, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Movement select] Red: score 366.273 = dealt 2.84 x1.28 + (HP 497.0 - received 0.00 x1.06 - PSR 0.00) / enemy future 3.77 x my future 2.75 [enemy held at 1312; 37 spots with LOS]
-  [Movement] Red: 0904 N -> 0605 NE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Ranged] Blue -> Red: range 10, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 10, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 2.33)
-    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 10 -> miss
-    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 7 -> miss
-    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 2 -> miss
-    CLERMediumLaser: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 4 + R medium range 2), rolled 5 -> miss
-  [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 36 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
-  -- end of turn 27: Red @ 0605 NE: HP 350, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 27: Blue @ 1312 S: HP 127, pilot hits 1, engine 0, gyro 0, heat 0
-
-=== TURN 28 ===
-  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 9).
-  [Movement select] Red: score 363.253 = dealt 2.77 x1.00 + (HP 497.0 - received 2.78 x1.06 - PSR 0.00) / enemy future 3.63 x my future 2.65 [two-ply, 52 of 268 spots (grid search) x 1277 replies (short list); modeled reply Blue -> 0408 N Run]
-  [Movement] Red: 0605 NE -> 0306 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Movement select] Blue: score 246.702 = dealt 0.00 x1.00 + (HP 180.0 - received 0.00 x0.72 - PSR 0.00) / enemy future 2.65 x my future 3.63 [enemy held at 0306; 199 spots with LOS]
-  [Movement] Blue: 1312 S -> 1408 NE, Run (12 MP, 8 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Red -> Blue: range 11, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 11, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 36 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
-  -- end of turn 28: Red @ 0306 SE: HP 350, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 28: Blue @ 1408 NE: HP 127, pilot hits 1, engine 0, gyro 0, heat 0
-
-=== TURN 29 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 4).
-  [Movement select] Blue: score 246.702 = dealt 0.00 x0.99 + (HP 180.0 - received 0.00 x1.28 - PSR 0.00) / enemy future 2.56 x my future 3.51 [two-ply, 260 of 1192 spots (grid search) x 247 replies (short list); modeled reply Red -> 0205 SE Walk]
-  [Movement] Blue: 1408 NE -> 1405 SW, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Movement select] Red: no spot deals damage - closing fallback
-  [Movement] Red: 0306 SE -> 0205 SE, Walk (3 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Ranged] Blue -> Red: range 12, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 12, base TN 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 0.00)
-  [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 36 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
-  -- end of turn 29: Red @ 0205 SE: HP 350, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 29: Blue @ 1405 SW: HP 127, pilot hits 1, engine 0, gyro 0, heat 0
-
-=== TURN 30 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
-  [Movement select] Blue: score 246.702 = dealt 0.00 x0.99 + (HP 180.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 2.48 x my future 3.39 [two-ply, 252 of 1203 spots (grid search) x 240 replies (short list); modeled reply Red -> 0204 S Walk]
-  [Movement] Blue: 1405 SW -> 1502 NE, Run (12 MP, 9 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Movement select] Red: score 368.310 = dealt 5.63 x1.01 + (HP 497.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.39 x my future 2.48 [enemy held at 1502; 82 spots with LOS]
-  [Movement] Red: 0205 SE -> 0507 NE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 10, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red -> Blue: range 10, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 4.67)
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 9 -> miss
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 7 -> miss
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 8 -> miss
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R medium range 2), rolled 6 -> miss
-  [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 36 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
-  -- end of turn 30: Red @ 0507 NE: HP 350, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 30: Blue @ 1502 NE: HP 127, pilot hits 1, engine 0, gyro 0, heat 0
-
-=== TURN 31 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 2).
-  [Movement select] Blue: score 244.364 = dealt 0.28 x1.00 + (HP 180.0 - received 2.67 x0.72 - PSR 0.00) / enemy future 2.40 x my future 3.28 [two-ply, 148 of 699 spots (grid search) x 267 replies (short list); modeled reply Red -> 1104 SE Run]
-  [Movement] Blue: 1502 NE -> 1605 N, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Movement select] Red: score 363.260 = dealt 0.89 x0.72 + (HP 497.0 - received 0.00 x1.06 - PSR 0.00) / enemy future 3.28 x my future 2.40 [enemy held at 1605; 21 spots with LOS]
-  [Movement] Red: 0507 NE -> 0705 N, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 9, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 2); firing nothing (weapon heat 0 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 9, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 0.78)
-    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 6 -> miss
-    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 12 -> HIT
-    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 9 -> miss
-    CLERMediumLaser: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + R medium range 2), rolled 9 -> miss
-  [Resolve] Red -> Blue: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 6 (left table): Left Leg.
-7 damage (ENERGY) incoming to Left Leg (armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (16 -> 9 remaining).
-  [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 36 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
-  -- end of turn 31: Red @ 0705 N: HP 350, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 31: Blue @ 1605 N: HP 120, pilot hits 1, engine 0, gyro 0, heat 0
-
-=== TURN 32 ===
-  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 11).
-  [Movement select] Red: score 398.620 = dealt 0.00 x1.00 + (HP 497.0 - received 0.28 x0.99 - PSR 0.00) / enemy future 3.18 x my future 2.55 [two-ply, 86 of 276 spots (grid search) x 913 replies (short list); modeled reply Blue -> 1405 SW Run]
-  [Movement] Red: 0705 N -> 0606 SE, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Movement select] Blue: score 218.410 = dealt 11.00 x0.99 + (HP 173.0 - received 8.89 x0.73 - PSR 0.00) / enemy future 2.55 x my future 3.18 [enemy held at 0606; 123 spots with LOS]
-  [Movement] Blue: 1605 N -> 0605 SW, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 7.78)
-    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 10 -> HIT
-    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 4 -> miss
-    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 5 -> miss
-    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 4), rolled 12 -> HIT
-  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 7.22)
-    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 6 -> HIT
-    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 7 -> HIT
+  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 9).
+  [Movement select] Red: score 361.334 = dealt 16.20 x1.00 + (HP 497.0 - received 18.60 x1.35 - PSR 0.00) / enemy future 3.76 x my future 2.75 [two-ply, 97 of 264 spots (grid search) x 1455 replies (short list); modeled reply Blue -> 0905 N Run (CHARGE)]
+  [Movement] Red: 0904 N -> 0904 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
+  [Movement select] Blue: score 251.895 = dealt 14.90 x1.35 + (HP 180.0 - received 14.67 x0.72 - PSR 0.00) / enemy future 2.75 x my future 3.76 [enemy held at 0904; 295 spots with LOS]
+  [Movement] Blue: 0905 NE -> 0905 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 8 / run 12 / jump 0)
+  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
+  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 66 = max 30 + sink 36 - current 0 - movement 0 - other 0; expected dmg 12.83)
+    CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 7 -> HIT
+    CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 6 -> HIT
+  [Ranged] Blue -> Red: range 1, base TN 4 (G gunnery skill 4); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 52 = max 30 + sink 22 - current 0 - movement 0 - other 0; expected dmg 9.17)
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 2 -> miss
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 5 -> HIT
   [Resolve] Red -> Blue: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 8 (left table): Center Torso.
 7 damage (ENERGY) incoming to Center Torso (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining). 2 damage applied to structure [STANDARD] (11 -> 9/11 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-  [Resolve] Red -> Blue: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 7 (left table): Left Torso.
-7 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (11 -> 4 remaining).
-  [Resolve] Blue -> Red: Medium Laser
-    Medium Laser hit for 5:
-      Hit location roll 5 (left table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (22 -> 17 remaining).
-  [Resolve] Blue -> Red: Medium Laser
-    Medium Laser hit for 5:
-      Hit location roll 5 (left table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (17 -> 12 remaining).
-  [Physical] Blue -> Red: kick (Left Leg) needs 6 (G piloting skill 5 + A you ran 2 + O kick (Left Leg): its own modifier -1), rolled 6 -> HIT (7 dmg, left side)
-    kick (Left Leg) hits Red's Left Leg for 7.
-7 damage (PHYSICAL) incoming to Left Leg (armor).
-  [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (34 -> 27 remaining).
-PSR trigger: kicked -> +0.
-Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 5.
-  Succeeded - remains standing.
-  [Heat] Red: 0 + movement 1 + weapons 20 + engine 0 - sinks 36 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 6 + engine 0 - sinks 22 -> 0
-  -- end of turn 32: Red @ 0606 SE: HP 333, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 32: Blue @ 0605 SW: HP 106, pilot hits 1, engine 0, gyro 0, heat 0
-
-=== TURN 33 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 6).
-  [Movement select] Blue: score 182.673 = dealt 1.67 x1.00 + (HP 157.0 - received 6.19 x0.74 - PSR 0.00) / enemy future 3.03 x my future 3.60 [two-ply, 220 of 1406 spots (grid search) x 292 replies (short list); modeled reply Red -> 0611 S Run]
-  [Movement] Blue: 0605 SW -> 0515 SE, Run (12 MP, 10 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Movement select] Red: score 407.385 = dealt 6.19 x0.74 + (HP 480.0 - received 1.67 x1.00 - PSR 0.00) / enemy future 3.60 x my future 3.03 [enemy held at 0515; 46 spots with LOS]
-  [Movement] Red: 0606 SE -> 0611 S, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Ranged] Blue -> Red: range 4, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 1.67)
-    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R medium range 2), rolled 7 -> miss
-    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R medium range 2), rolled 7 -> miss
-  [Ranged] Red -> Blue: range 4, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 20 of budget 64 = max 30 + sink 36 - current 0 - movement 2 - other 0; expected dmg 4.67)
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 8 -> miss
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 7 -> miss
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 10 -> HIT
-    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 4), rolled 7 -> miss
-  [Resolve] Red -> Blue: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 6 (left table): Left Leg.
-7 damage (ENERGY) incoming to Left Leg (armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (9 -> 2 remaining).
-  [Heat] Red: 0 + movement 2 + weapons 20 + engine 0 - sinks 36 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 6 + engine 0 - sinks 22 -> 0
-  -- end of turn 33: Red @ 0611 S: HP 333, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 33: Blue @ 0515 SE: HP 99, pilot hits 1, engine 0, gyro 0, heat 0
-
-=== TURN 34 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 9).
-  [Movement select] Red: score 435.674 = dealt 1.71 x1.00 + (HP 480.0 - received 1.90 x1.33 - PSR 0.00) / enemy future 3.49 x my future 3.17 [two-ply, 65 of 307 spots (grid search) x 1157 replies (short list); modeled reply Blue -> 0212 SE Walk]
-  [Movement] Red: 0611 S -> 0813 SE, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Blue: score 166.381 = dealt 4.59 x1.33 + (HP 150.0 - received 5.69 x0.76 - PSR 0.00) / enemy future 3.17 x my future 3.49 [enemy held at 0813; 257 spots with LOS]
-  [Movement] Blue: 0515 SE -> 0713 S, Run (12 MP, 7 hexes, 2 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 64 = max 30 + sink 36 - current 0 - movement 2 - other 0; expected dmg 3.89)
-    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 3 -> miss
-    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3), rolled 2 -> miss
-  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 50 = max 30 + sink 22 - current 0 - movement 2 - other 0; expected dmg 2.78)
-    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 8 -> miss
-    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 9 -> HIT
-  [Resolve] Blue -> Red: Medium Laser
-    Medium Laser hit for 5:
-      Hit location roll 7 (rear table): Center Torso.
-5 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (10 -> 5 remaining).
-  [Physical] Blue -> Red: kick (Left Leg) needs 9 (G piloting skill 5 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2 + O kick (Left Leg): its own modifier -1), rolled 2 -> miss (7 dmg, rear side)
-PSR trigger: missed a kick -> +0.
-Blue: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled 11.
-  Succeeded - remains standing.
-  [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 36 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 6 + engine 0 - sinks 22 -> 0
-  -- end of turn 34: Red @ 0813 SE: HP 328, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 34: Blue @ 0713 S: HP 99, pilot hits 1, engine 0, gyro 0, heat 0
-
-=== TURN 35 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 9).
-  [Movement select] Red: score 414.839 = dealt 0.57 x1.00 + (HP 475.0 - received 0.00 x1.35 - PSR 0.00) / enemy future 3.54 x my future 3.08 [two-ply, 87 of 227 spots (grid search) x 1473 replies (short list); modeled reply Blue -> 0308 SE Run]
-  [Movement] Red: 0813 SE -> 0813 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Blue: score 171.685 = dealt 11.87 x1.35 + (HP 150.0 - received 18.79 x0.76 - PSR 0.00) / enemy future 3.08 x my future 3.54 [enemy held at 0813; 311 spots with LOS]
-  [Movement] Blue: 0713 S -> 0713 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 8 / run 12 / jump 0)
-  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 66 = max 30 + sink 36 - current 0 - movement 0 - other 0; expected dmg 12.83)
-    CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 5 -> HIT
-    CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 12 -> HIT
-  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + O woods in the target's hex 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 52 = max 30 + sink 22 - current 0 - movement 0 - other 0; expected dmg 7.22)
-    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 9 -> HIT
-    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 4 -> miss
-  [Resolve] Red -> Blue: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 6 (left table): Left Leg.
-7 damage (ENERGY) incoming to Left Leg (armor).
-  [STANDARD/ENERGY] 2 armor pts destroyed at armor (2 -> 0 remaining). 5 damage applied to structure [STANDARD] (8 -> 3/8 remaining).
-  Check for possible critical. Roll a 11.
-    2 critical hit(s).
-  Critical hit pool at Left Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    4: Foot Actuator (slot 4)
-    Slot roll: 1 on 1D4 (one die over the 4 slots that can take the hit; p.94).
-    1/2 Criticals: Hip hit.
-      Current crit slots in Left Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Left Leg (1 destroyed there) - walk MP now 7.
-      Hip specifically destroyed at Left Leg - running-mode Movement Phase PSR trigger now active.
-  Critical hit pool at Left Leg:
-    1: Upper Leg Actuator (slot 2)
-    2: Lower Leg Actuator (slot 3)
-    3: Foot Actuator (slot 4)
-    Slot roll: 2 on 1D3 (one die over the 3 slots that can take the hit; p.94).
-    2/2 Criticals: Lower Leg Actuator hit.
-      Current crit slots in Left Leg: ['DESTROYED', 'Upper Leg Actuator', 'DESTROYED', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Left Leg (2 destroyed there) - walk MP now 6.
-  [Resolve] Red -> Blue: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 7 (left table): Left Torso.
-7 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 3 damage applied to structure [STANDARD] (8 -> 5/8 remaining).
-  Check for possible critical. Roll a 8.
+  Check for possible critical. Roll a 9.
     1 critical hit(s).
-  Critical hit pool at Left Torso:
+  Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
     3: Engine (slot 3)
-    Slot roll: 1 on 1D3 (one die over the 3 slots that can take the hit; p.94).
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
+    9: Engine (slot 9)
+    10: Engine (slot 10)
+    1/1 Criticals: Center Torso slot roll: 1D6 5 (lower block), 1D6 4 (slot 10).
     1/1 Criticals: Engine hit.
-      Current crit slots in Left Torso: ['DESTROYED', 'Engine', 'Engine', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'DESTROYED', '-Empty-', '-Empty-']
       Engine hit (1/3).
+  [Resolve] Red -> Blue: CLERMediumLaser
+    CLERMediumLaser hit for 7:
+      Hit location roll 4 (left table): Left Arm.
+7 damage (ENERGY) incoming to Left Arm (armor).
+  [STANDARD/ENERGY] 7 armor pts destroyed at armor (12 -> 5 remaining).
   [Resolve] Blue -> Red: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 8 (rear table): Left Torso.
 5 damage (ENERGY) incoming to Left Torso (rear_armor).
   [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (16 -> 11/21 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Left Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: CLDoubleHeatSink (slot 3)
-    4: CLDoubleHeatSink (slot 4)
-    5: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 7)
-    6: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 8)
-    7: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 9)
-    8: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 10)
-    Slot roll: 6 on 1D8 (one die over the 8 slots that can take the hit; p.94).
-    1/2 Criticals: Clan Ammo LRM-20 (Clan) Artemis-capable slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'DESTROYED', 'DESTROYED', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'DESTROYED', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Endo Steel', 'Endo Steel']
-  Critical hit pool at Left Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: CLDoubleHeatSink (slot 3)
-    4: CLDoubleHeatSink (slot 4)
-    5: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 7)
-    6: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 9)
-    7: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 10)
-    Slot roll: 5 on 1D7 (one die over the 7 slots that can take the hit; p.94).
-    2/2 Criticals: Clan Ammo LRM-20 (Clan) Artemis-capable slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'CLDoubleHeatSink', 'CLDoubleHeatSink', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Endo Steel', 'Endo Steel']
-PSR trigger: 2 leg actuator(s) destroyed at Left Leg this phase -> +2, one roll.
-Blue: Attack Phase PSR: needs 7 (G piloting skill 5 + O leg actuator destroyed at Left Leg this phase 2). Rolled 7.
+  Check for possible critical. Roll a 5.
+    No critical hit.
+  [Physical] Blue -> Red: kick (Left Leg) needs 4 (G piloting skill 5 + O kick (Left Leg): its own modifier -1), rolled 9 -> HIT (7 dmg, rear side)
+    kick (Left Leg) hits Red's Left Leg for 7.
+7 damage (PHYSICAL) incoming to Left Leg (rear_armor).
+  [STANDARD/PHYSICAL] 7 armor pts destroyed at armor (27 -> 20 remaining).
+PSR trigger: kicked -> +0.
+Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 8.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 0 + weapons 10 + engine 0 - sinks 36 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 6 + engine 5 - sinks 22 -> 0
-  [End] Blue is now CRIPPLED (BattleMech Manual definition).
-  -- end of turn 35: Red @ 0813 SE: HP 323, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 35: Blue @ 0713 S: HP 85, pilot hits 1, engine 1, gyro 0, heat 0
+  -- end of turn 27: Red @ 0904 N: HP 338, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 27: Blue @ 0905 NE: HP 113, pilot hits 1, engine 1, gyro 0, heat 0
 
-=== TURN 36 ===
-  Initiative: Red lost the roll, moves first (rolled Red 11, Blue 12).
-  [Movement select] Red: score 530.646 = dealt 14.89 x1.00 + (HP 465.0 - received 6.64 x1.47 - PSR 0.00) / enemy future 3.55 x my future 4.02 [two-ply, 87 of 227 spots (grid search) x 811 replies (short list); modeled reply Blue -> 0913 SW Walk]
-  [Movement] Red: 0813 SE -> 0813 SW, Walk (2 MP, 0 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Blue: score 112.551 = dealt 6.64 x1.47 + (HP 128.0 - received 12.68 x0.91 - PSR 0.00) / enemy future 4.02 x my future 3.55 [enemy held at 0813; 221 spots with LOS]
-  [Movement] Blue: 0713 S -> 1012 NE, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 9 / jump 0) - includes a backward move
+=== TURN 28 ===
+  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 9).
+  [Movement select] Red: score 370.778 = dealt 18.80 x1.00 + (HP 480.0 - received 18.60 x1.47 - PSR 0.00) / enemy future 4.24 x my future 3.30 [two-ply, 97 of 264 spots (grid search) x 1455 replies (short list); modeled reply Blue -> 0905 N Run (CHARGE)]
+  [Movement] Red: 0904 N -> 0904 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
+  [Movement select] Blue: score 216.859 = dealt 14.69 x1.47 + (HP 164.0 - received 16.65 x0.73 - PSR 0.00) / enemy future 3.30 x my future 4.24 [enemy held at 0904; 295 spots with LOS]
+  [Movement] Blue: 0905 NE -> 0905 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 8 / run 12 / jump 0)
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 2, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 65 = max 30 + sink 36 - current 0 - movement 1 - other 0; expected dmg 10.11)
-    CLERMediumLaser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 8 -> HIT
-    CLERMediumLaser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 2 -> miss
-  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 2, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 46 = max 30 + sink 22 - current 0 - movement 1 - other 5; expected dmg 5.83)
-    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 11 -> HIT
-    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 10 -> HIT
-  [Resolve] Red -> Blue: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 7 (rear table): Center Torso.
-7 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (5 -> 0 remaining). 2 damage applied to structure [STANDARD] (9 -> 7/11 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-  [Resolve] Blue -> Red: Medium Laser
-    Medium Laser hit for 5:
-      Hit location roll 7 (rear table): Center Torso.
-5 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (5 -> 0 remaining).
-  [Resolve] Blue -> Red: Medium Laser
-    Medium Laser hit for 5:
-      Hit location roll 8 (rear table): Left Torso.
-5 damage (ENERGY) incoming to Left Torso (rear_armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (11 -> 6/21 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Left Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: CLDoubleHeatSink (slot 3)
-    4: CLDoubleHeatSink (slot 4)
-    5: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 9)
-    6: Clan Ammo LRM-20 (Clan) Artemis-capable (slot 10)
-    Slot roll: 4 on 1D6 (one die over the 6 slots that can take the hit; p.94).
-    1/1 Criticals: CLDoubleHeatSink slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'CLDoubleHeatSink', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Clan Ammo LRM-20 (Clan) Artemis-capable', 'Endo Steel', 'Endo Steel']
-      Heat sink destroyed (CLDoubleHeatSink) - heat dissipation reduced (now 34).
-  [Heat] Red: 0 + movement 1 + weapons 10 + engine 0 - sinks 34 -> 0
-  [Heat] Blue: 0 + movement 1 + weapons 6 + engine 5 - sinks 22 -> 0
-  -- end of turn 36: Red @ 0813 SW: HP 313, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 36: Blue @ 1012 NE: HP 78, pilot hits 1, engine 1, gyro 0, heat 0
-
-=== TURN 37 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 10).
-  [Movement select] Red: score 483.526 = dealt 18.89 x1.00 + (HP 450.0 - received 9.63 x1.85 - PSR 0.00) / enemy future 3.86 x my future 4.15 [two-ply, 97 of 237 spots (grid search) x 816 replies (short list); modeled reply Blue -> 1012 SW Stand Still]
-  [Movement] Red: 0813 SW -> 0813 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Blue: score 112.795 = dealt 9.63 x1.85 + (HP 119.0 - received 17.87 x0.94 - PSR 0.00) / enemy future 4.15 x my future 3.86 [enemy held at 0813; 222 spots with LOS]
-  [Movement] Blue: 1012 NE -> 1012 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 6 / run 9 / jump 0)
-  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
-  [Ranged] Red -> Blue: range 2, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 64 = max 30 + sink 34 - current 0 - movement 0 - other 0; expected dmg 12.83)
-    CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 10 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser'] (weapon heat 10 of budget 66 = max 30 + sink 36 - current 0 - movement 0 - other 0; expected dmg 12.83)
+    CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 6 -> HIT
     CLERMediumLaser: needs 4 (G gunnery skill 4), rolled 5 -> HIT
-  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 2, base TN 6 (G gunnery skill 4 + O woods in the target's hex 2); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 47 = max 30 + sink 22 - current 0 - movement 0 - other 5; expected dmg 7.22)
-    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 5 -> miss
-    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 2 -> miss
+  [Ranged] Blue -> Red: range 1, base TN 4 (G gunnery skill 4); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 47 = max 30 + sink 22 - current 0 - movement 0 - other 5; expected dmg 9.17)
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 3 -> miss
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 6 -> HIT
   [Resolve] Red -> Blue: CLERMediumLaser
     CLERMediumLaser hit for 7:
-      Hit location roll 8 (rear table): Left Torso.
-7 damage (ENERGY) incoming to Left Torso (rear_armor).
-  [STANDARD/ENERGY] 4 armor pts destroyed at rear_armor (4 -> 0 remaining). 3 damage applied to structure [STANDARD] (5 -> 2/8 remaining).
+      Hit location roll 12 (left table): Head.
+      Head hit - pilot takes 1 hit (2/6), regardless of armor.
+7 damage (ENERGY) incoming to Head (armor).
+  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/3 remaining).
+  Head destroyed with no live explosive components - no critical roll.
+  Head DESTROYED!
+    Cockpit destroyed from Head destruction.
+  All critical slots in Head marked DESTROYED.
+  0 damage remains, transfers to nowhere (attack finished).
+  [Resolve] Red -> Blue: CLERMediumLaser
+    CLERMediumLaser hit for 7:
+      Hit location roll 9 (left table): Right Torso.
+7 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 2 armor pts destroyed at armor (2 -> 0 remaining). 5 damage applied to structure [STANDARD] (8 -> 3/8 remaining).
   Check for possible critical. Roll a 9.
     1 critical hit(s).
-  Critical hit pool at Left Torso:
-    1: Engine (slot 2)
-    2: Engine (slot 3)
-    Slot roll: 2 on 1D2 (one die over the 2 slots that can take the hit; p.94).
+  Critical hit pool at Right Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    1/1 Criticals: Right Torso slot roll: 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 1 (slot 1).
     1/1 Criticals: Engine hit.
-      Current crit slots in Left Torso: ['DESTROYED', 'Engine', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Current crit slots in Right Torso: ['DESTROYED', 'Engine', 'Engine', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Engine hit (2/3).
-  [Resolve] Red -> Blue: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 8 (rear table): Left Torso.
-7 damage (ENERGY) incoming to Left Torso (rear_armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/8 remaining).
-  Left Torso destroyed with no live explosive components - no critical roll.
-  Left Torso DESTROYED!
-    Engine hit (3/3) from Left Torso destruction.
-  All critical slots in Left Torso marked DESTROYED.
-  Left Arm also destroyed (side torso rule).
-  All critical slots in Left Arm marked DESTROYED.
-  5 damage remains, transfers to Center Torso.
-  [Heat] Red: 0 + movement 0 + weapons 10 + engine 0 - sinks 34 -> 0
-  -- end of turn 37: Red @ 0813 SW: HP 313, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 37: Blue @ 1012 NE: HP 63, pilot hits 1, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  [Resolve] Blue -> Red: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 5 (rear table): Right Leg.
+5 damage (ENERGY) incoming to Right Leg (rear_armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (19 -> 14 remaining).
+  [Heat] Red: 0 + movement 0 + weapons 10 + engine 0 - sinks 36 -> 0
+  -- end of turn 28: Red @ 0904 N: HP 333, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 28: Blue @ 0905 NE: HP 99, pilot hits 2, engine 2, gyro 0, heat 0 [DESTROYED (Head Destroyed)]
 
->>> Battle over on turn 37: Blue destroyed. <<<
+>>> Battle over on turn 28: Blue destroyed. <<<
