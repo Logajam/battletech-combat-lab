@@ -97,7 +97,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   const snd = await page.evaluate(() => { const oc = new OfflineAudioContext(1, 44100, 44100), out = oc.createGain(), bad = []; out.connect(oc.destination);
     for (const [k, f] of Object.entries(SND_SYNTH)) { try { const e = f(oc, out, 0.01, { ms: 600, n: 1 }); if (!e) bad.push(k + ': no end node'); } catch (e) { bad.push(k + ': ' + e.message); } }
     return { n: Object.keys(SND_SYNTH).length, bad, weapon: typeof PB.attackSound }; });
-  ok(!snd.bad.length && snd.n >= 11 && snd.weapon === 'object', 'every sound builds (clicks, footfalls, blasts; no weapon shots, the owner 2026-12-21): ' + JSON.stringify(snd));
+  ok(!snd.bad.length && snd.n >= 10 && snd.weapon === 'object', 'every sound builds (clicks, footfalls, blasts; no weapon shots, the owner 2026-12-21): ' + JSON.stringify(snd));
   // THE FOOTSTEP'S VOICE (the owner, 2026-12-21): lighter units higher and softer, more hexes faster, the second foot a little higher and softer
   const fv = await page.evaluate(async () => { await SND.manReady; return { listed: Object.keys(SND.man.events).length, heavy: sndStepVoice({ tons: 100, n: 1, hexes: 1 }), light: sndStepVoice({ tons: 20, n: 1, hexes: 1 }), far: sndStepVoice({ tons: 100, n: 1, hexes: 12 }), foot2: sndStepVoice({ tons: 100, n: 2, hexes: 1 }) }; });
   ok(fv.listed >= 50 && fv.heavy.rate === 1 && fv.heavy.gain === 1 && fv.light.rate > 1.25 && fv.light.gain <= 0.55 && fv.far.rate > fv.heavy.rate && Math.abs(fv.foot2.rate / fv.heavy.rate - 1.05) < 1e-9 && Math.abs(fv.foot2.gain - 0.85) < 1e-9, 'the footstep: light units higher and softer, long moves faster, the second foot +5 % and x0.85: ' + JSON.stringify(fv));

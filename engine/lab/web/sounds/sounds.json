@@ -1,6 +1,6 @@
 {
  "v": 1,
- "note": "THE SOUND LIST. Swap a clip by editing the file and its entry here: no code change. `file` is in this folder; `synth` = made in the browser (play_sound.js), kept for the menu clicks, the facing tick, the jump and the locked explosions. `blank.wav` is the shared silent placeholder. `on` = engine event records that play it (k, and ok when given). `wired: false` = the code has no hook for this moment yet. Credits for every clip other than blank.wav: CREDITS.md. Checked by tests/check_sounds.py.",
+ "note": "THE SOUND LIST. Swap a clip by editing the file and its entry here: no code change. `file` is in this folder; `synth` = made in the browser (play_sound.js), kept for the menu clicks, the jump sounds and the locked explosions. `blank.wav` is the shared silent placeholder. `on` = engine event records that play it (k, and ok when given). `wired: false` = the code has no hook for this moment yet. Credits for every clip other than blank.wav: CREDITS.md. Checked by tests/check_sounds.py.",
  "blank": "blank.wav",
  "events": {
   "walk_step": {
@@ -542,7 +542,10 @@
   },
   "turn": {
    "what": "facing tick",
-   "synth": true,
+   "file": "step.mp3",
+   "gain": 0.4,
+   "rate": 1.1,
+   "dur_ms": 180,
    "gap_ms": 60,
    "wired": true
   },
