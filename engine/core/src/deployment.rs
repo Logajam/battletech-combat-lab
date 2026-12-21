@@ -28,12 +28,12 @@ pub fn band(b: &Battle, edge: &str, depth: i64) -> Vec<String> {
         if edge == "N" || edge == "S" {
             let row = if edge == "N" { 1 + k } else { h - k };
             if 1 <= row && row <= h {
-                labels.extend((1..=w).map(|c| format!("{:02}{:02}", c, row)));
+                labels.extend((1..=w).map(|c| crate::hex_geometry::label_of(c, row)));
             }
         } else {
             let col = if edge == "W" { 1 + k } else { w - k };
             if 1 <= col && col <= w {
-                labels.extend((1..=h).map(|r| format!("{:02}{:02}", col, r)));
+                labels.extend((1..=h).map(|r| crate::hex_geometry::label_of(col, r)));
             }
         }
     }
@@ -152,8 +152,7 @@ pub fn start_hexes(b: &Battle, u: UnitId, edge: &str) -> StartHexes {
 /// The box (0-8) a hex label falls in: the same thirds the Lab's map preview draws.
 pub fn zone_box(b: &Battle, label: &str) -> usize {
     let (w, h) = (b.board.width.max(1), b.board.height.max(1));
-    let col: i64 = label[0..2].parse().unwrap_or(1);
-    let row: i64 = label[2..4].parse().unwrap_or(1);
+    let (col, row) = crate::hex_geometry::split_label(label).unwrap_or((1, 1));
     ((((row - 1) * 3 / h).min(2)) * 3 + (((col - 1) * 3 / w).min(2))) as usize
 }
 
@@ -190,7 +189,8 @@ pub fn zone_entry_band(b: &Battle, boxes: &[bool; 9], depth: i64) -> Vec<String>
         let len = if edge == "N" || edge == "S" { b.board.width } else { b.board.height };
         for label in band(b, edge, depth) {
             // the place along the edge: the column on the north / south edge, the row on the east / west edge
-            let along: i64 = if edge == "N" || edge == "S" { label[0..2].parse().unwrap_or(1) } else { label[2..4].parse().unwrap_or(1) };
+            let (lc, lr) = crate::hex_geometry::split_label(&label).unwrap_or((1, 1));
+            let along: i64 = if edge == "N" || edge == "S" { lc } else { lr };
             let inside = match part { 1 => along * 2 <= len + 1, 2 => along * 2 > len, _ => true };
             if inside && seen.insert(label.clone()) {
                 out.push(label);
@@ -243,8 +243,7 @@ pub fn facing_to_centre(b: &Battle, label: &str) -> &'static str {
 /// The compass facing that points from a hex toward a point given as (column, row).
 pub fn facing_toward(_b: &Battle, label: &str, target_col: f64, target_row: f64) -> &'static str {
     let px = |c: f64, r: f64| (1.5 * c, 3f64.sqrt() * r + if (c as i64) % 2 == 0 { 3f64.sqrt() / 2.0 } else { 0.0 });
-    let col: f64 = label[0..2].parse().unwrap_or(1.0);
-    let row: f64 = label[2..4].parse().unwrap_or(1.0);
+    let (col, row) = crate::hex_geometry::split_label(label).map_or((1.0, 1.0), |(c, r)| (c as f64, r as f64));
     let (x, y) = px(col, row);
     let (cx, cy) = px(target_col, target_row);
     // screen angle of each facing: N up, then clockwise in 60 degree steps

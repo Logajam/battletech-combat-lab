@@ -12,17 +12,76 @@ use crate::terrain_rules::{self, GroundLimit};
 
 pub type Hex = (i64, i64);
 
+/// A small map from movement points spent to a value, kept as one short array in insertion order. A table's inner maps hold
+/// two to six entries, where an `IndexMap` costs a hash table and two allocations for each: the cached tables were 19 % of a
+/// big battle's heap (stress test CR-STRESS-1, 2026-12-21). Same answers and the same iteration order as the `IndexMap` it
+/// replaces (`insert` over an existing key keeps its place).
+#[derive(Clone, Debug)]
+pub struct MpMap<V>(Vec<(i64, V)>);
+
+impl<V> Default for MpMap<V> {
+    fn default() -> Self {
+        MpMap(Vec::new())
+    }
+}
+
+impl<V> MpMap<V> {
+    pub fn get(&self, mp: &i64) -> Option<&V> {
+        self.0.iter().find(|e| e.0 == *mp).map(|e| &e.1)
+    }
+    pub fn contains_key(&self, mp: &i64) -> bool {
+        self.0.iter().any(|e| e.0 == *mp)
+    }
+    pub fn insert(&mut self, mp: i64, v: V) {
+        match self.0.iter_mut().find(|e| e.0 == mp) {
+            Some(e) => e.1 = v,
+            None => self.0.push((mp, v)),
+        }
+    }
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+    pub fn keys(&self) -> impl Iterator<Item = &i64> {
+        self.0.iter().map(|e| &e.0)
+    }
+    pub fn values(&self) -> impl Iterator<Item = &V> {
+        self.0.iter().map(|e| &e.1)
+    }
+    pub fn iter(&self) -> impl Iterator<Item = (&i64, &V)> {
+        self.0.iter().map(|e| (&e.0, &e.1))
+    }
+}
+
+impl<'a, V> IntoIterator for &'a MpMap<V> {
+    type Item = (&'a i64, &'a V);
+    type IntoIter = std::iter::Map<std::slice::Iter<'a, (i64, V)>, fn(&'a (i64, V)) -> (&'a i64, &'a V)>;
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter().map(|e| (&e.0, &e.1))
+    }
+}
+
+impl<V> std::ops::Index<&i64> for MpMap<V> {
+    type Output = V;
+    fn index(&self, mp: &i64) -> &V {
+        self.get(mp).expect("no entry for this movement point count")
+    }
+}
+
 /// state -> {mp_spent: max forward_count}, in the Python dict's insertion order. With `psrs` set it is a PathTable.
 #[derive(Clone, Debug, Default)]
 pub struct MovementTable {
-    pub entries: IndexMap<State, IndexMap<i64, i64>>,
+    pub entries: IndexMap<State, MpMap<i64>>,
     /// PathTable: psrs[state][mp] = (always, run_only)
-    pub psrs: Option<IndexMap<State, IndexMap<i64, (i64, i64)>>>,
+    pub psrs: Option<IndexMap<State, MpMap<(i64, i64)>>>,
     /// PathTable: expected damage of the hexes entered
-    pub hazards: IndexMap<State, IndexMap<i64, f64>>,
+    pub hazards: IndexMap<State, MpMap<f64>>,
     /// PathTable with keep_parents: {(search key, mp): (previous key, previous mp, step)}
     pub parents: Option<IndexMap<(SearchKey, i64), (SearchKey, i64, &'static str)>>,
-    /// PathTable: {(state, mp): the search key that won the table entry}
+    /// PathTable with keep_parents: {(state, mp): the search key that won the table entry}. Only `path()` reads it, and `path()`
+    /// needs `parents`, so a table built without parents (every one the battle caches) leaves it empty.
     pub best_keys: IndexMap<(State, i64), SearchKey>,
 }
 
@@ -311,7 +370,9 @@ fn build_terrain_psr(
                 table.entries.get_mut(&state).unwrap().insert(mp, fc);
                 table.psrs.as_mut().unwrap().entry(state).or_default().insert(mp, (always, run_only));
                 table.hazards.entry(state).or_default().insert(mp, if hz != 0.0 { -hz } else { 0.0 });
-                table.best_keys.insert((state, mp), key);
+                if table.parents.is_some() {
+                    table.best_keys.insert((state, mp), key);
+                }
             }
             let budget = if used_back { backward_mp.unwrap_or(mp_budget) } else { mp_budget };
             let _current_info = hex_info(board, blocked, x, y);

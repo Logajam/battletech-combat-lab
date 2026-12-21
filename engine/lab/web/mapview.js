@@ -18,24 +18,37 @@
     let kLast = 0, kTimer = null;
 
     // ---- geometry (flat-topped hexes, even columns half a hex lower, N up)
-    const parse = (l) => [parseInt(l.slice(0, 2), 10), parseInt(l.slice(2), 10)];
+    const parse = (l) => { const h = l.length / 2; return [parseInt(l.slice(0, h), 10), parseInt(l.slice(h), 10)]; };   // "CCRR", or "CCCRRR" past 99 (engine hex_geometry.rs label_of)
     mv.centre = (l) => { const [c, r] = parse(l); return [R + (c - 1) * 1.5 * R, (SQ3 / 2) * R + (r - 1) * SQ3 * R + (c % 2 === 0 ? (SQ3 / 2) * R : 0)]; };
     mv.pts = (cx, cy, k = 1) => [0, 1, 2, 3, 4, 5].map((i) => `${(cx + R * k * Math.cos(Math.PI / 3 * i)).toFixed(1)},${(cy + R * k * Math.sin(Math.PI / 3 * i)).toFixed(1)}`).join(" ");
 
     // ---- the board: empty layers, the terrain painted once into an image, one transparent hit polygon (and number) for every hex.
     // board = { width, height, hexes: { label: { l: level, f: features, b: building } } }; opts.labels = print the hex numbers
-    const hexLabel = (g, label, x, y) => { const t = el("text", { x, y: y - R * 0.62, "text-anchor": "middle", "font-size": 8, fill: "#000", "fill-opacity": ".55", "font-family": "ui-monospace,monospace", "pointer-events": "none", class: "hexlbl" }, g); t.textContent = label; };
-    // the hex numbers of the flat map on or off without painting the board again (the picture was made again, and encoded, for every press of Labels)
-    mv.setLabels = (on) => {
-      if (!mv.layers) return;
-      for (const g of mv.layers.map.querySelectorAll("g[data-hex]")) {
-        const t = g.querySelector("text.hexlbl");
-        if (!on) { if (t) t.remove(); continue; }
-        if (!t) { const [x, y] = mv.centre(g.getAttribute("data-hex")); hexLabel(g, g.getAttribute("data-hex"), x, y); }
+    // HEX NUMBERS (flat map). Written for the hexes IN VIEW only, and only while a number is big enough to read (stress test CR-STRESS-1, 2026-12-21:
+    // a 256x272 stitched board would have carried 70,000 of them): `drawLabels` runs after every pan and zoom and fills one group.
+    const LABEL_MAX_K = 1.6, LABEL_MAX_N = 2500;   // view units per screen pixel above which numbers are left out (8-unit text is under 5 px); most numbers drawn at once
+    let labelsOn = false, lblKey = "";
+    const drawLabels = () => {
+      if (!mv.layers || !mv.view) return;
+      let g = mv.layers.map.querySelector("g.hexlbls");
+      if (!labelsOn || mv.k() > LABEL_MAX_K) { if (g) g.remove(); lblKey = ""; return; }
+      const v = mv.view, c0 = Math.max(1, Math.floor((v.x - R) / (1.5 * R))), c1 = Math.ceil((v.x + v.w) / (1.5 * R)) + 1;
+      const r0 = Math.max(1, Math.floor(v.y / (SQ3 * R))), r1 = Math.ceil((v.y + v.h) / (SQ3 * R)) + 1, key = [c0, c1, r0, r1].join();
+      if (key === lblKey && g) return;
+      lblKey = key; if (g) g.remove();
+      g = el("g", { class: "hexlbls", "pointer-events": "none" }, mv.layers.map);
+      let n = 0;
+      for (let c = c0; c <= c1 && n < LABEL_MAX_N; c++) for (let r = r0; r <= r1 && n < LABEL_MAX_N; r++) {
+        const label = hexName(c, r); if (!board || !board.hexes[label]) continue;
+        const [x, y] = mv.centre(label), t = el("text", { x, y: y - R * 0.62, "text-anchor": "middle", "font-size": 8, fill: "#000", "fill-opacity": ".55", "font-family": "ui-monospace,monospace", class: "hexlbl" }, g);
+        t.textContent = label; n++;
       }
     };
+    const hexName = (c, r) => { const n = Math.max(2, String(Math.max(c, r)).length); return String(c).padStart(n, "0") + String(r).padStart(n, "0"); };
+    // the hex numbers of the flat map on or off without painting the board again (the picture was made again, and encoded, for every press of Labels)
+    mv.setLabels = (on) => { labelsOn = !!on; lblKey = ""; drawLabels(); };
     mv.setBoard = (brd, opts) => {
-      board = brd; svg.innerHTML = "";
+      board = brd; svg.innerHTML = ""; labelsOn = !!(opts && opts.labels); lblKey = "";
       const W = brd.width, H = brd.height;
       mv.bounds = [0, 0, R * 2 + (W - 1) * 1.5 * R, SQ3 * R * H + (SQ3 / 2) * R];
       mv.layers = { map: el("g", {}, svg), fx: el("g", {}, svg), dyn: el("g", {}, svg), top: el("g", {}, svg) };   // fx: fire, mines and smoke on the ground, under the units
@@ -45,7 +58,7 @@
         const h = brd.hexes[label], f = {};
         for (const [k, v] of Object.entries(h.f || {})) f[k] = [String(v)];
         if (h.b) f.building = [];
-        hexes.set(`${+label.slice(0, 2)},${+label.slice(2)}`, { level: h.l || 0, f });
+        hexes.set(parse(label).join(","), { level: h.l || 0, f });
       }
       // THE PICTURE'S SIZE IS CAPPED (code review 2026-12-17): at 2x a 4x4 splice is about 53 million pixels, more than a phone's browser will make a
       // canvas of (iOS: 16.7 million) and a long stop for the PNG; the scale falls so that the picture keeps to MAX_PIXELS and MAX_SIDE
@@ -58,9 +71,9 @@
       for (const label of Object.keys(brd.hexes).sort()) {
         const [x, y] = mv.centre(label), g = el("g", { "data-hex": label }, mv.layers.map);
         el("polygon", { points: mv.pts(x, y), fill: "transparent" }, g);
-        if (opts && opts.labels) hexLabel(g, label, x, y);
       }
       if (tt) { hideFlat(); tt.setBoard(brd); } else mv.fit();
+      drawLabels();
       if (mv.keepEff) mv.setEffects(mv.keepEff, true);
     };
 
@@ -70,7 +83,7 @@
     const applyView = () => {
       const v = mv.view; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`);
       // the placards keep one size on the screen, so they are drawn again (after a pause) when the zoom changes
-      const k = v.w / (svg.getBoundingClientRect().width || 1); if (mv.setDetail) mv.setDetail();
+      const k = v.w / (svg.getBoundingClientRect().width || 1); if (mv.setDetail) mv.setDetail(); drawLabels();
       if (kLast && Math.abs(k - kLast) / kLast > 0.08) { clearTimeout(kTimer); kTimer = setTimeout(() => { if (hooks.rescale) hooks.rescale(); }, 120); }
     };
     // THE CLEAR AREA (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, A4): the page's panels lie over the map's edges; `ins` is how far
