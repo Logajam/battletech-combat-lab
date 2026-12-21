@@ -1,3 +1,7 @@
+### 2026-12-21 (CR-ARROW-BOT-HEX-SPOT) - A unit spot is not a hex spot (REVIEW PENDING (higher-level model))
+The owner, 2026-12-21: "Bot would have to spot the hex, not just the unit. (Can't have one spot covering both LRM indirect fire and artillery IF.)"
+Cause: CR-ARROW-BOTS let a bot teammate's UNIT spot count as a spot of the hex, but a spotter has one spot, of one thing (a unit for LRM indirect fire, or a hex for artillery). `hex_spotted_for_artillery` now counts only a real hex spot (or TAG), for bots and people alike; the bot choosers already make hex spots as their own declaration (`Aim::Hex`). Test `no_unit_spot_makes_its_hex_a_spotted_hex`. Not published.
+
 ### 2026-12-21 (CR-ARROW-BOTS) - Bots' indirect Arrow IV needs a spotted hex too; a watched bot game shows its target markers (REVIEW PENDING (higher-level model))
 
 The owner, 2026-12-21: "same rule, keeping in mind that homing arrow iv follows a slightly different rule." and "If you're a third party observer yes. If you're facing the bot, no. Thats secret information."
