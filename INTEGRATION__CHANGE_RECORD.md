@@ -1,3 +1,11 @@
+### 2026-12-21 (CR-ENTRY-FACINGS) - Entering the board: the destination offers the facings of every entry that reaches it (REVIEW PENDING (higher-level model))
+
+The owner, 2026-12-21: "Entering the battlefield. Trying to end up in 0312 which is a level 2 hill. Can enter from 0111 or 0113. The difference is final facing. For entering the battlefield the route is only considering 0111 as an entry point and is not giving the turn arrow in the destination hex. Since there are no waypoints on the map selected by me yet, the engine should be presenting both options as valid."
+
+- **Cause (one):** tapping a hex for a unit walking on sends it to the engine as the first waypoint (the page's `pickDest` / `setWay`), and the `way` query searched on from ONE start only: `drawn_route::entry_chain` kept the cheapest (edge hex, facing) that makes the route. The options at the destination were that start's alone, so a facing only the other entry arrives in was missing, and when the cheapest entry left no MP there was no turn at all (so no arrow). The lit options (`move_options::entry_options`) already counted every entry, which is why the hex was lit but its facings were not.
+- **Fix:** `drawn_route::entry_chains` returns every start that makes the route, cheapest first (`entry_chain` is its first); the `way` query (`play_session.rs`) merges the options of all of them, one per (hex, facing, mode), the cheapest start's on a tie, each with its own legs. `finish_entry` (the confirmation and the walk) already tried every start, so the route walked is the one of the facing picked.
+- **Test:** `entry_route.rs` `a_destination_offers_the_facings_of_every_entry_that_reaches_it` (every lit walk hex: the `way` facings include all the lit facings; before: hex 0215 offered only N of the lit N and NW).
+
 ### 2026-12-20 (CR-OWNER-REPORTS-3) - Weapons grid follows a map tap, explosions play once and are solid, a deep whump and a launch rumble, two camera settings, own distant-shot markers, bins that hand on, spotter fixes - REVIEW PENDING (higher-level model)
 
 The owner's third play report of the day (his Thunder game, build 8192525f), fixed under the usual rules, one cause each:

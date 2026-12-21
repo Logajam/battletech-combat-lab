@@ -348,24 +348,31 @@ fn finish_with(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[boo
 /// A unit not yet on the board, with the places it can walk on from (`edge`): the walk and the chain through `waypoints` from the
 /// cheapest edge hex and facing that can make it (the total MP, the entering step included, decides; the lowest hex on a tie).
 pub fn entry_chain(b: &Battle, mover: UnitId, edge: &[String], waypoints: &[(i64, i64)], backs: &[bool]) -> Result<(UnitWalk, Chain), String> {
+    entry_chains(b, mover, edge, waypoints, backs).map(|mut v| v.remove(0))
+}
+
+/// Every walk-on start (edge hex and facing) that can make the route through `waypoints`, cheapest first (the lowest hex on a tie). The
+/// page's options at the last waypoint are the union over all of them: the owner, 2026-12-21: "Since there are no waypoints on the map
+/// selected by me yet, the engine should be presenting both options as valid" (two edge hexes reach one hill hex, the difference is the
+/// final facing; offering only the cheapest start's facings hid the other and, when the cheapest start leaves no MP, every turn arrow).
+pub fn entry_chains(b: &Battle, mover: UnitId, edge: &[String], waypoints: &[(i64, i64)], backs: &[bool]) -> Result<Vec<(UnitWalk, Chain)>, String> {
     if waypoints.is_empty() {
         return Err("which waypoints?".to_string());
     }
-    let mut best: Option<(i64, UnitWalk, Chain)> = None;
+    let mut all: Vec<(i64, UnitWalk, Chain)> = Vec::new();
     let mut why = "that hex cannot be reached through the waypoints with the points you have".to_string();
     for start in UnitWalk::entry_starts(b, mover, edge) {
         let Some(uw) = UnitWalk::at_entry(b, mover, start) else { continue };
         match chain_back(b, &uw, waypoints, backs) {
-            Ok(c) => {
-                let total = uw.off + c.spent;
-                if best.as_ref().is_none_or(|x| total < x.0) {
-                    best = Some((total, uw, c));
-                }
-            }
+            Ok(c) => all.push((uw.off + c.spent, uw, c)),
             Err(e) => why = e,
         }
     }
-    best.map(|(_, uw, c)| (uw, c)).ok_or(why)
+    if all.is_empty() {
+        return Err(why);
+    }
+    all.sort_by_key(|x| x.0);   // stable: the order entry_starts gives breaks a tie
+    Ok(all.into_iter().map(|(_, uw, c)| (uw, c)).collect())
 }
 
 /// `finish_back` for a unit entering the board: tried from every edge hex and facing, the cheapest finished route wins.
