@@ -60,27 +60,27 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `entry_look`
   - sent: play_panels.js:927
   - special-cased: play.js:230
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:1090, core/src/seat_link.rs:100
+  - rust: core/src/play_session.rs:149, core/src/play_session.rs:1095, core/src/seat_link.rs:100
 - `history`
   - sent: tt_layer.js:74
   - special-cased: play.js:230, play.js:232, play.js:247
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:637, core/src/seat_link.rs:100, lab/src/main.rs:445, wasm/src/lib.rs:309
+  - rust: core/src/play_session.rs:149, core/src/play_session.rs:642, core/src/seat_link.rs:100, lab/src/main.rs:445, wasm/src/lib.rs:309
 - `los_from`
   - sent: play_questions.js:1324
   - special-cased: play.js:230
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:1050, core/src/seat_link.rs:100
+  - rust: core/src/play_session.rs:149, core/src/play_session.rs:1055, core/src/seat_link.rs:100
 - `path`
   - sent: play_questions.js:739, play_questions.js:740
   - special-cased: -
-  - rust: core/src/play_session.rs:2278
+  - rust: core/src/play_session.rs:2283
 - `phys_look`
   - sent: play_panels.js:940
   - special-cased: play.js:230
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:1076, core/src/seat_link.rs:100
+  - rust: core/src/play_session.rs:149, core/src/play_session.rs:1081, core/src/seat_link.rs:100
 - `preview`
   - sent: play_questions.js:969
   - special-cased: -
-  - rust: core/src/play_session.rs:1580
+  - rust: core/src/play_session.rs:1585
 - `reach`
   - sent: play_questions.js:330, play_questions.js:645
   - special-cased: -
@@ -88,19 +88,19 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `set`
   - sent: play_questions.js:1477, play_questions.js:1484
   - special-cased: -
-  - rust: core/src/play_session.rs:1582
+  - rust: core/src/play_session.rs:1587
 - `spot`
   - sent: play_questions.js:516
   - special-cased: -
-  - rust: core/src/play_session.rs:1595
+  - rust: core/src/play_session.rs:1600
 - `switches`
   - sent: play_controls.js:48
   - special-cased: -
-  - rust: core/src/play_session.rs:1039
+  - rust: core/src/play_session.rs:1044
 - `takeover`
   - sent: play_questions.js:157
   - special-cased: play.js:230
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:648, core/src/seat_link.rs:100
+  - rust: core/src/play_session.rs:149, core/src/play_session.rs:653, core/src/seat_link.rs:100
 - `way`
   - sent: play_controls.js:384, play_questions.js:668, play_questions.js:676, play_questions.js:734
   - special-cased: -

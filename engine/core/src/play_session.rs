@@ -600,6 +600,11 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
 /// SPECTATOR PLAYBACK BY DECLARATION: sends the page the attack declarations collected since the last call (`Battle::decl_feed`), each numbered by
 /// the replay step it follows ("i": the step's number, `done` steps having been marked) and its place after it ("d": 1, 2, ...), so an online host
 /// that sends a game's items again can tell them apart (lab_online.js `feedOut`). A link that shows nothing (a saved game played back) drops them.
+/// Declarations stay on their own team's page until the phase's last one is made: the old secret switch, or the simultaneous attacks house rule.
+pub fn declarations_secret(b: &Battle) -> bool {
+    ["SECRET_DECLARATIONS", "SIMULTANEOUS_ATTACKS"].iter().any(|k| b.cfg.has(k) && b.cfg.b(k))
+}
+
 fn flush_decl(b: &mut Battle, link: &dyn Link, done: usize) {
     let Some(list) = b.decl_feed.as_mut() else { return };
     if list.is_empty() {
@@ -1491,12 +1496,12 @@ impl Screen {
         }
         // THE SECRET DECLARATIONS HOUSE RULE (Daniel, 2026-12-12: "Simultaneous declaration is a house rule in options"; Batch 5): the page shows each player only
         // their own team's declared attacks until the phase's declarations are complete
-        if b.cfg.has("SECRET_DECLARATIONS") && b.cfg.b("SECRET_DECLARATIONS") {
+        if crate::play_session::declarations_secret(b) {
             request["secret"] = json!(true);
         }
         // the declarations made since the last step reach the page before the question, so it shows them in turn first (Daniel, 2026-12-16: "So I fire 1.
         // It fires 1."); with secret declarations they wait for the phase's last one (the first resolved attack's step sends them)
-        if !(b.cfg.has("SECRET_DECLARATIONS") && b.cfg.b("SECRET_DECLARATIONS")) {
+        if !(crate::play_session::declarations_secret(b)) {
             let done = self.history.as_ref().map_or(0, |h| h.borrow().len());
             flush_decl(b, &*self.link, done);
         }
