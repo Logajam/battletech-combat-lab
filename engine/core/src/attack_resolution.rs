@@ -2155,6 +2155,31 @@ pub fn declare_attacks(b: &mut Battle, attacker: UnitId, target: UnitId, report:
 /// Whole phase for any number of units: `order` is the units in declaration / resolution order. Returns the reports,
 /// parallel to `order`.
 /// `order` with `first` (if it is in it) moved to the front: the declaration order of a phase with a meddle (the others keep their places).
+/// The declaration order with each team's units together (teams in the order they first appear): a player's whole list in a row.
+pub fn team_blocks(b: &Battle, seq: &[UnitId]) -> Vec<UnitId> {
+    let mut teams: Vec<Option<String>> = Vec::new();
+    for u in seq {
+        let t = b.units[*u].team.clone();
+        if !teams.contains(&t) {
+            teams.push(t);
+        }
+    }
+    teams.iter().flat_map(|t| seq.iter().copied().filter(move |u| &b.units[*u].team == t)).collect()
+}
+
+/// The declaration steps made since `from`, put back in the alternating order (stable, so one unit's own steps keep their order).
+pub fn sort_decl_feed(b: &mut Battle, from: usize, rank: &crate::fasthash::IndexMap<UnitId, usize>) {
+    let names: Vec<(String, usize)> = rank.iter().filter_map(|(u, r)| b.units[*u].side_name.clone().map(|n| (n, *r))).collect();
+    let Some(feed) = b.decl_feed.as_mut() else { return };
+    if feed.len() <= from {
+        return;
+    }
+    feed[from..].sort_by_key(|it| {
+        let n = it["step"]["unit"].as_str().unwrap_or("");
+        names.iter().find(|(m, _)| m == n).map_or(usize::MAX, |(_, r)| *r)
+    });
+}
+
 pub fn first_of(order: &[UnitId], first: Option<UnitId>) -> Vec<UnitId> {
     let mut v = order.to_vec();
     if let Some(f) = first {
@@ -2200,6 +2225,14 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
     // The declaration order is the phase's own (loser of initiative first, sides alternating: forces::fire_order); a person's side may put
     // ANY of its units that has not declared at each of its slots (Core p.56), so each slot asks `fire_slot` as its turn comes.
     let mut seq = first_of(order, bot.declare_first(b));
+    // SIMULTANEOUS ATTACKS (house rule, the owner 2026-12-21): each side is asked for its whole list in a row; the order the declarations
+    // COUNT in (resolution, the log, the page's declaration steps) stays the alternating one, `rank`
+    let simultaneous = b.cfg.has("SIMULTANEOUS_ATTACKS") && b.cfg.b("SIMULTANEOUS_ATTACKS");
+    let rank: crate::fasthash::IndexMap<UnitId, usize> = seq.iter().enumerate().map(|(i, u)| (*u, i)).collect();
+    if simultaneous {
+        seq = team_blocks(b, &seq);
+    }
+    let feed_from = b.decl_feed.as_ref().map_or(0, |f| f.len());
     let mut next = 0;
     while next < seq.len() {
         let pick = bot.fire_slot(b, seq[next], &seq[next..]);
@@ -2314,6 +2347,10 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
         if !fired {
             spotter_holds_fire(b, attacker);
         }
+    }
+    if simultaneous {
+        pairs.sort_by_key(|(a, _)| rank.get(a).copied().unwrap_or(usize::MAX));
+        sort_decl_feed(b, feed_from, &rank);
     }
     // a homing round whose firer had no slot (not in this phase's order) still arrives
     crate::artillery::resolve_homing(b, turn_now, None, &mut crate::artillery::nearest_pick);
