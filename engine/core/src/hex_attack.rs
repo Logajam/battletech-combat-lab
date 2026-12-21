@@ -548,11 +548,13 @@ pub fn weapon_rows(b: &mut Battle, ctx: &HexCtx) -> Vec<serde_json::Value> {
         };
         let bins_all = crate::ammo::bins_for(&b.units[a], w);
         let forced = b.player.unit(&pname).and_then(|c| c.bin.get(&w)).copied().filter(|i| bins_all.contains(i));
+        // the bin the round now chosen is drawn from (ammo::bin_to_draw, as `take` picks it): the grid names it, not the first live bin of any round
+        let drawn = round.as_ref().and_then(|r| crate::ammo::bin_to_draw(b, a, w, Some(r.munition.as_str()), if r.kind.is_empty() { None } else { Some(r.kind.as_str()) }));
         let bins: Vec<serde_json::Value> = bins_all
             .iter()
             .map(|i| {
                 let e = &b.units[a].items[*i];
-                json!({"id": i, "name": crate::mech_state::loaded_name(e), "loc": crate::ammo::bin_location(&b.units[a], *i), "munition": e.munition, "shots": e.shots_left, "selected": Some(*i) == forced, "chosen": Some(*i) == forced})
+                json!({"id": i, "name": crate::mech_state::loaded_name(e), "loc": crate::ammo::bin_location(&b.units[a], *i), "munition": e.munition, "shots": e.shots_left, "selected": Some(*i) == drawn.or(forced), "chosen": Some(*i) == forced})
             })
             .collect();
         // an Arrow IV has no range table: its bands for the page's rings are the close shot's (minimum 6, 7-17) and the distant shot beyond (p.182)
@@ -771,6 +773,9 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
             let dmg = if arrow { wp::arrow_damage(b, attacker, w) } else { fire_modes::damage_per(b, attacker, w, &r.plan).unwrap_or(0) };
             let splash = wp::splash(b, attacker, w);
             b.log(format!("      the shell bursts on {}: {} area-effect damage there, {} next to it (pp.182-183).", at_label, dmg, splash));
+            if let Ok(t) = hex_geometry::parse_hex_label(&ctx.hex) {
+                b.blast_aim(t);
+            }
             crate::artillery::area_strike(b, ctx.a_hex, at, dmg, splash, None);
         }
         return;

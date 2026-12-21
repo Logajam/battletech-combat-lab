@@ -1,7 +1,7 @@
 # scenario ref_Asymptote_vs_HeatGear_maxheat30_seed2, BTTT drives Red
 # seed 1: winner Red, 4 turns
-#   Red: 495.5 of 501.0 armor + structure left, team destroyed False, units 1, 6 hits of 15 attacks, 20.0 damage dealt
-#   Blue: 208.0 of 277.0 armor + structure left, team destroyed True, units 1, 2 hits of 12 attacks, 5.5 damage dealt
+#   Red: 495.5 of 501.0 armor + structure left, team destroyed False, units 1, 6 hits of 15 attacks, 26.0 damage dealt
+#   Blue: 202.0 of 277.0 armor + structure left, team destroyed True, units 1, 2 hits of 12 attacks, 5.5 damage dealt
 # log
   Deployment: Blue home edge W (0101-0117).
   Deployment: Blue placed at 0105.
@@ -168,10 +168,10 @@ Heat Phase (inferno explosion) consciousness check (pilot, 1 pilot hits): needs 
     10: Engine (slot 10)
     11: ISSuperCharger (slot 11)
     12: Cockpit (slot 12)
-    Slot roll: 7 on 1D12 (one die over the 12 slots that can take the hit; p.94).
-    1/2 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Engine', 'ISSuperCharger', 'Cockpit']
-      Gyro hit (1/2).
+    1/2 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 3 (slot 9).
+    1/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'ISSuperCharger', 'Cockpit']
+      Engine hit (1/3).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
@@ -179,47 +179,35 @@ Heat Phase (inferno explosion) consciousness check (pilot, 1 pilot hits): needs 
     4: Gyro (slot 4)
     5: Gyro (slot 5)
     6: Gyro (slot 6)
-    7: Engine (slot 8)
-    8: Engine (slot 9)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
     9: Engine (slot 10)
     10: ISSuperCharger (slot 11)
     11: Cockpit (slot 12)
-    Slot roll: 5 on 1D11 (one die over the 11 slots that can take the hit; p.94).
-    2/2 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Engine', 'ISSuperCharger', 'Cockpit']
-      Gyro hit (2/2).
-  [Resolve] Red -> Blue: ISMediumPulseLaser
-    ISMediumPulseLaser hit for 6: aimed at Center Torso, 1D6 5 - on target.
-6 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (8 -> 2/20 remaining).
-  Check for possible critical. Roll a 9.
-    1 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 6)
-    6: Engine (slot 8)
-    7: Engine (slot 9)
-    8: Engine (slot 10)
-    9: ISSuperCharger (slot 11)
-    10: Cockpit (slot 12)
-    Slot roll: 3 on 1D10 (one die over the 10 slots that can take the hit; p.94).
-    1/1 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Engine', 'ISSuperCharger', 'Cockpit']
-      Engine hit (1/3).
+    2/2 Criticals: Center Torso slot roll: 1D6 5 (lower block), 1D6 5 (slot 11).
+    2/2 Criticals: ISSuperCharger slot hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'DESTROYED', 'Cockpit']
   [Resolve] Red -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6: aimed at Center Torso, 1D6 4 - on target.
 6 damage (ENERGY) incoming to Center Torso (rear_armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (8 -> 2/20 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+  [Resolve] Red -> Blue: ISMediumPulseLaser
+    ISMediumPulseLaser hit for 6: aimed at Center Torso, 1D6 2 - rolls for location.
+      Hit location roll 8 (rear table): Left Torso.
+6 damage (ENERGY) incoming to Left Torso (rear_armor).
+  Left Torso already destroyed - damage transfers to Center Torso.
   [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/20 remaining).
   Center Torso destroyed with no live explosive components - no critical roll.
   Center Torso DESTROYED!
     Engine hit (2/3) from Center Torso destruction.
     Engine hit (3/3) from Center Torso destruction.
+    Engine hit (4/3) from Center Torso destruction.
+    Gyro hit (1/2) from Center Torso destruction.
+    Gyro hit (2/2) from Center Torso destruction.
     Gyro hit (3/2) from Center Torso destruction.
     Gyro hit (4/2) from Center Torso destruction.
-    Engine hit (4/3) from Center Torso destruction.
     Engine hit (5/3) from Center Torso destruction.
     Engine hit (6/3) from Center Torso destruction.
     Cockpit destroyed from Center Torso destruction.
@@ -227,17 +215,16 @@ Heat Phase (inferno explosion) consciousness check (pilot, 1 pilot hits): needs 
   4 damage remains, transfers to nowhere (attack finished).
   [Resolve] Red -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6: aimed at Center Torso, 1D6 2 - rolls for location.
-      Hit location roll 8 (rear table): Left Torso.
-6 damage (ENERGY) incoming to Left Torso (rear_armor).
-  Left Torso already destroyed - damage transfers to Center Torso.
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Red -> Blue: ISMediumPulseLaser
-    ISMediumPulseLaser hit for 6: aimed at Center Torso, 1D6 2 - rolls for location.
       Hit location roll 7 (rear table): Center Torso.
 6 damage (ENERGY) incoming to Center Torso (rear_armor).
   Center Torso already destroyed - damage transfers to nowhere (attack finished).
+  [Resolve] Red -> Blue: ISMediumPulseLaser
+    ISMediumPulseLaser hit for 6: aimed at Center Torso, 1D6 1 - rolls for location.
+      Hit location roll 9 (rear table): Left Leg.
+6 damage (ENERGY) incoming to Left Leg (rear_armor).
+  [STANDARD/ENERGY] 6 armor pts destroyed at armor (22 -> 16 remaining).
   [Heat] Red: 2 + movement 3 + weapons 20 + engine 0 - sinks 22 -> 3
   -- end of turn 4: Red @ 0212 SE: HP 495.5, pilot hits 0, engine 0, gyro 0, heat 3
-  -- end of turn 4: Blue @ 0313 SE: HP 208, pilot hits 1, engine 6, gyro 4, heat 40 [SHUT DOWN, DESTROYED (Gyro Destroyed)]
+  -- end of turn 4: Blue @ 0313 SE: HP 202, pilot hits 1, engine 6, gyro 4, heat 40 [SHUT DOWN, DESTROYED (Center Torso Destroyed)]
 
 >>> Battle over on turn 4: Blue destroyed. <<<

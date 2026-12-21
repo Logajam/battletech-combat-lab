@@ -1,7 +1,7 @@
 # scenario ref_Akuma_AKU-2XK_vs_Highlander_IIC_2_seed1
-# seed 1: winner Blue, 13 turns
-#   Red: 59.0 of 417.0 armor + structure left, team destroyed True, units 1, 15 hits of 33 attacks, 118.0 damage dealt
-#   Blue: 266.0 of 402.0 armor + structure left, team destroyed False, units 1, 46 hits of 104 attacks, 322.0 damage dealt
+# seed 1: winner Blue, 22 turns
+#   Red: 44.0 of 417.0 armor + structure left, team destroyed True, units 1, 16 hits of 37 attacks, 145.0 damage dealt
+#   Blue: 239.0 of 402.0 armor + structure left, team destroyed False, units 1, 46 hits of 131 attacks, 355.0 damage dealt
 # log
   Deployment: Blue home edge W (0101-0117).
   Deployment: Blue placed at 0105.
@@ -443,9 +443,9 @@ Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and stru
     10: ISMML9 (slot 10)
     11: ISGuardianECM (slot 11)
     12: ISGuardianECM (slot 12)
-    Slot roll: 8 on 1D12 (one die over the 12 slots that can take the hit; p.94).
+    1/2 Criticals: Left Torso slot roll: 1D6 4 (lower block), 1D6 4 (slot 10).
     1/2 Criticals: ISMML9 slot hit.
-      Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'ISMML9', 'ISMML9', 'ISGuardianECM', 'ISGuardianECM']
+      Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'ISGuardianECM', 'ISGuardianECM']
   Critical hit pool at Left Torso:
     1: ISMML9 (slot 1)
     2: ISMML9 (slot 2)
@@ -454,13 +454,13 @@ Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and stru
     5: ISMML9 (slot 5)
     6: ISMML9 (slot 6)
     7: ISMML9 (slot 7)
-    8: ISMML9 (slot 9)
-    9: ISMML9 (slot 10)
+    8: ISMML9 (slot 8)
+    9: ISMML9 (slot 9)
     10: ISGuardianECM (slot 11)
     11: ISGuardianECM (slot 12)
-    Slot roll: 6 on 1D11 (one die over the 11 slots that can take the hit; p.94).
+    2/2 Criticals: Left Torso slot roll: 1D6 5 (lower block), 1D6 3 (slot 9).
     2/2 Criticals: ISMML9 slot hit.
-      Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'ISMML9', 'DESTROYED', 'ISMML9', 'ISMML9', 'ISGuardianECM', 'ISGuardianECM']
+      Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'DESTROYED', 'ISGuardianECM', 'ISGuardianECM']
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
 Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 8.
   Succeeded - remains standing.
@@ -470,354 +470,515 @@ Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and str
   -- end of turn 8: Blue @ 1107 NW: HP 314, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 9 ===
-  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 9).
-  [Movement select] Red: score 238.830 = dealt 5.53 x1.00 + (HP 423.0 - received 37.89 x1.00 - PSR 0.00) / enemy future 22.30 x my future 13.51 [two-ply, 48 of 95 spots (grid search) x 318 replies (short list); modeled reply Blue -> 1107 NE Stand Still]
-  [Movement] Red: 1601 S -> 1604 S, Walk (3 MP, 3 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Blue: score 774.505 = dealt 37.89 x1.00 + (HP 452.0 - received 5.56 x1.03 - PSR 0.00) / enemy future 13.51 x my future 22.30 [enemy held at 1604; 81 spots with LOS]
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 7).
+  [Movement select] Blue: score 780.498 = dealt 43.88 x1.00 + (HP 452.0 - received 5.56 x1.03 - PSR 0.00) / enemy future 13.51 x my future 22.30 [two-ply, 136 of 318 spots (grid search) x 95 replies (short list); modeled reply Red -> 1402 S Run]
   [Movement] Blue: 1107 NW -> 1107 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 3)
-  [Ranged] Red -> Blue: range 5, base TN 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2); firing ['ISMML9', 'ISHeavyPPC'] (weapon heat 20 of budget 22 = max 4 + sink 22 - current 3 - movement 1 - other 0; expected dmg 5.08)
+  [Movement select] Red: score 257.562 = dealt 8.80 x1.03 + (HP 423.0 - received 12.86 x1.00 - PSR 0.00) / enemy future 22.30 x my future 13.51 [enemy held at 1107; 49 spots with LOS]
+  [Movement] Red: 1601 S -> 1606 S, Run (5 MP, 5 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
+  [Ranged] Blue -> Red: range 5, base TN 6 (G gunnery skill 4 + T target's movement 2); firing ['CLGaussRifle'] (weapon heat 1 of budget 26 = max 4 + sink 22 - current 0 - movement 0 - other 0; expected dmg 10.83)
+    CLGaussRifle: needs 6 (G gunnery skill 4 + T target's movement 2), rolled 5 -> miss [Clan Gauss Ammo: 7 shots left]
+  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
+  [Ranged] Red -> Blue: range 5, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2); firing ['ISMML9', 'ISHeavyPPC'] (weapon heat 20 of budget 21 = max 4 + sink 22 - current 3 - movement 2 - other 0; expected dmg 8.07)
     [Red fire control] ISMML9: MML SRM rounds
   [Ranged] Red fires in order: ['ISHeavyPPC', 'ISMML9'].
-    ISHeavyPPC: needs 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2), rolled 7 -> miss
-    ISMML9: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss [ISMML9 SRM Ammo: 10 shots left]
+    ISHeavyPPC: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 3 -> miss
+    ISMML9: needs 10 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss [ISMML9 SRM Ammo: 10 shots left]
+  [Heat] Red: 3 + movement 2 + weapons 20 + engine 0 - sinks 22 -> 3
+  [Heat] Blue: 0 + movement 0 + weapons 1 + engine 0 - sinks 22 -> 0
+  -- end of turn 9: Red @ 1606 S: HP 287, pilot hits 0, engine 0, gyro 0, heat 3
+  -- end of turn 9: Blue @ 1107 NW: HP 314, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 10 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 6).
+  [Movement select] Blue: score 757.121 = dealt 20.14 x1.00 + (HP 452.0 - received 5.53 x1.00 - PSR 0.00) / enemy future 12.28 x my future 20.28 [two-ply, 136 of 318 spots (grid search) x 111 replies (short list); modeled reply Red -> 1603 SW Walk]
+  [Movement] Blue: 1107 NW -> 1107 NE, Walk (2 MP, 0 hexes, 1 heat; budget walk 3 / run 5 / jump 3)
+  [Movement select] Red: score 247.202 = dealt 0.42 x1.03 + (HP 423.0 - received 15.66 x1.00 - PSR 0.00) / enemy future 20.28 x my future 12.28 [enemy held at 1107; 49 spots with LOS]
+  [Movement] Red: 1606 S -> 1611 S, Run (5 MP, 5 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 5, base TN 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 26 of budget 26 = max 4 + sink 22 - current 0 - movement 0 - other 0; expected dmg 33.50)
-  [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 3 -> miss [Clan Gauss Ammo: 7 shots left]
-    CLERMediumLaser: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 7 -> HIT
-    CLATM6: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 9 -> HIT [Clan Ammo ATM-6: 7 shots left]
-    CLATM6: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 6 -> miss [Clan Ammo ATM-6: 6 shots left]
-    CLATM6: needs 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2), rolled 5 -> miss [Clan Ammo ATM-6: 5 shots left]
-    CLAPGaussRifle: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 9 -> HIT [CLAPGaussRifle Ammo: 28 shots left]
-    CLAPGaussRifle: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 10 -> HIT [CLAPGaussRifle Ammo: 27 shots left]
-    CLAPGaussRifle: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 9 -> HIT [CLAPGaussRifle Ammo: 26 shots left]
-    CLAPGaussRifle: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 5 -> miss [CLAPGaussRifle Ammo: 25 shots left]
-    CLStreakSRM6: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + R medium range 2), rolled 6 -> miss
+  [Ranged] Blue -> Red: range 7, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 25 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 13.67)
+  [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
+    CLGaussRifle: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1), rolled 5 -> miss [Clan Gauss Ammo: 6 shots left]
+    CLERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 9 -> miss
+    CLATM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 10 -> HIT [Clan Ammo ATM-6: 7 shots left]
+    CLATM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 9 -> miss [Clan Ammo ATM-6: 6 shots left]
+    CLATM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 5 -> miss [Clan Ammo ATM-6: 5 shots left]
+    CLAPGaussRifle: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R long range 4), rolled 6 -> miss [CLAPGaussRifle Ammo: 28 shots left]
+    CLAPGaussRifle: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R long range 4), rolled 7 -> miss [CLAPGaussRifle Ammo: 27 shots left]
+    CLAPGaussRifle: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R long range 4), rolled 7 -> miss [CLAPGaussRifle Ammo: 26 shots left]
+    CLStreakSRM6: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 5 -> miss
       Streak missed - launcher doesn't fire: no heat, no ammo.
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 7 (right table): Right Torso.
-7 damage (ENERGY) incoming to Right Torso (armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (12 -> 5 remaining).
+  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
+  [Ranged] Red -> Blue: range 7, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISERMediumLaser'] (weapon heat 5 of budget 21 = max 4 + sink 22 - current 3 - movement 2 - other 0; expected dmg 0.42)
+    ISERMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
   [Resolve] Blue -> Red: CLATM6
-    CLATM6 hit: cluster roll 7 on the 6-column table -> 4 connect (8 dmg).
-      Group 1/2: Hit location roll 5 (right table): Right Arm.
-6 damage (MISSILE) incoming to Right Arm (armor).
-  [STANDARD/MISSILE] 6 armor pts destroyed at armor (14 -> 8 remaining).
-      Group 2/2: Hit location roll 7 (right table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (5 -> 3 remaining).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
+    CLATM6 hit: cluster roll 11 on the 6-column table -> 6 connect (12 dmg).
+      Group 1/2: Hit location roll 7 (right table): Right Torso.
+6 damage (MISSILE) incoming to Right Torso (armor).
+  [STANDARD/MISSILE] 6 armor pts destroyed at armor (12 -> 6 remaining).
+      Group 2/2: Hit location roll 9 (right table): Left Torso.
+6 damage (MISSILE) incoming to Left Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (17 -> 11/19 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: ISMML9 (slot 1)
+    2: ISMML9 (slot 2)
+    3: ISMML9 (slot 3)
+    4: ISMML9 (slot 4)
+    5: ISMML9 (slot 5)
+    6: ISMML9 (slot 6)
+    7: ISMML9 (slot 7)
+    8: ISMML9 (slot 8)
+    9: ISGuardianECM (slot 11)
+    10: ISGuardianECM (slot 12)
+    1/1 Criticals: Left Torso slot roll: 1D6 5 (lower block), 1D6 5 (slot 11).
+    1/1 Criticals: ISGuardianECM slot hit.
+      Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'ISGuardianECM']
+  [Heat] Red: 3 + movement 2 + weapons 5 + engine 0 - sinks 22 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 21 + engine 0 - sinks 22 -> 0
+  -- end of turn 10: Red @ 1611 S: HP 275, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 10: Blue @ 1107 NE: HP 314, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 11 ===
+  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
+  [Movement select] Red: score 218.677 = dealt 0.00 x1.00 + (HP 405.0 - received 8.74 x0.86 - PSR 0.00) / enemy future 20.47 x my future 11.26 [two-ply, 47 of 106 spots (grid search) x 328 replies (short list); modeled reply Blue -> 1107 S Stand Still]
+  [Movement] Red: 1611 S -> 1616 S, Run (5 MP, 5 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Blue: score 829.150 = dealt 8.74 x0.86 + (HP 452.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 11.26 x my future 20.47 [enemy held at 1616; 93 spots with LOS]
+  [Movement] Blue: 1107 NE -> 1107 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 3)
+  [Ranged] Red -> Blue: range 12, base TN 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 0.00)
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 12, base TN 7 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLGaussRifle'] (weapon heat 22 of budget 26 = max 4 + sink 22 - current 0 - movement 0 - other 0; expected dmg 8.14)
+    [Blue fire control] CLATM6: ATM Artemis
+  [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6'].
+    CLGaussRifle: needs 9 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 8 -> miss [Clan Gauss Ammo: 5 shots left]
+    CLERMediumLaser: needs 11 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + R long range 4), rolled 4 -> miss
+    CLATM6: needs 11 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + R long range 4), rolled 4 -> miss [Clan Ammo ATM-6: 4 shots left]
+    CLATM6: needs 11 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + R long range 4), rolled 5 -> miss [Clan Ammo ATM-6: 3 shots left]
+    CLATM6: needs 11 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + R long range 4), rolled 4 -> miss [Clan Ammo ATM-6: 2 shots left]
+    CLStreakSRM6: needs 11 (G gunnery skill 4 + T target's movement 2 + O woods on the line 1 + R long range 4), rolled 2 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 18 + engine 0 - sinks 22 -> 0
+  -- end of turn 11: Red @ 1616 S: HP 275, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 11: Blue @ 1107 NE: HP 314, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 12 ===
+  Initiative: Red lost the roll, moves first (rolled Red 4, Blue 5).
+  [Movement select] Red: score 222.789 = dealt 0.00 x1.00 + (HP 405.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 18.89 x my future 10.39 [two-ply, 30 of 77 spots (grid search) x 328 replies (short list); modeled reply: none with LOS]
+  [Movement] Red: 1616 S -> 1316 NW, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Blue: no spot deals damage - closing fallback
+  [Movement] Blue: 1107 NE -> 0807 N, Jump (3 MP, 3 hexes, 3 heat; budget walk 3 / run 5 / jump 3)
+  [Ranged] Red: no LOS to Blue - holds fire.
+  [Ranged] Blue: no LOS to Red - holds fire.
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
+  [Heat] Blue: 0 + movement 3 + weapons 0 + engine 0 - sinks 22 -> 0
+  -- end of turn 12: Red @ 1316 NW: HP 275, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 12: Blue @ 0807 N: HP 314, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 13 ===
+  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 7).
+  [Movement select] Red: score 222.789 = dealt 0.00 x1.00 + (HP 405.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 17.55 x my future 9.65 [two-ply, 77 of 120 spots (grid search) x 383 replies (short list); modeled reply: none with LOS]
+  [Movement] Red: 1316 NW -> 1415 S, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Movement select] Blue: no spot deals damage - closing fallback
+  [Movement] Blue: 0807 N -> 1105 NE, Run (5 MP, 4 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
+  [Ranged] Red: no LOS to Blue - holds fire.
+  [Ranged] Blue: no LOS to Red - holds fire.
+  [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 22 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
+  -- end of turn 13: Red @ 1415 S: HP 275, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 13: Blue @ 1105 NE: HP 314, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 14 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 3).
+  [Movement select] Blue: score 826.103 = dealt 16.80 x1.00 + (HP 452.0 - received 6.59 x1.03 - PSR 0.00) / enemy future 9.01 x my future 16.38 [two-ply, 156 of 378 spots (grid search) x 118 replies (short list); modeled reply Red -> 1614 N Walk]
+  [Movement] Blue: 1105 NE -> 1105 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 3)
+  [Movement select] Red: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Red: 1415 S -> 1413 S, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Ranged] Blue: no LOS to Red - holds fire.
+  [Ranged] Red: no LOS to Blue - holds fire.
+  [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 22 -> 0
+  [Heat] Blue: 0 + movement 0 + weapons 0 + engine 0 - sinks 22 -> 0
+  -- end of turn 14: Red @ 1413 S: HP 275, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 14: Blue @ 1105 NE: HP 314, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 15 ===
+  Initiative: Red lost the roll, moves first (rolled Red 4, Blue 7).
+  [Movement select] Red: score 222.789 = dealt 0.00 x1.00 + (HP 405.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 15.35 x my future 8.45 [two-ply, 28 of 90 spots (grid search) x 378 replies (short list); modeled reply: none with LOS]
+  [Movement] Red: 1413 S -> 1316 SW, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Blue: no spot deals damage - closing fallback
+  [Movement] Blue: 1105 NE -> 0806 NE, Walk (3 MP, 3 hexes, 1 heat; budget walk 3 / run 5 / jump 3) - includes a backward move
+  [Ranged] Red: no LOS to Blue - holds fire.
+  [Ranged] Blue: no LOS to Red - holds fire.
+  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 22 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 0 + engine 0 - sinks 22 -> 0
+  -- end of turn 15: Red @ 1316 SW: HP 275, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 15: Blue @ 0806 NE: HP 314, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 16 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 5).
+  [Movement select] Blue: score 833.309 = dealt 26.13 x0.99 + (HP 452.0 - received 7.81 x1.00 - PSR 0.00) / enemy future 7.95 x my future 14.45 [two-ply, 126 of 378 spots (grid search) x 123 replies (short list); modeled reply Red -> 1014 NW Run]
+  [Movement] Blue: 0806 NE -> 0908 S, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
+  [Movement select] Red: score 222.807 = dealt 10.03 x1.00 + (HP 405.0 - received 18.42 x0.99 - PSR 0.00) / enemy future 14.45 x my future 7.95 [enemy held at 0908; 29 spots with LOS]
+  [Movement] Red: 1316 SW -> 1017 SW, Walk (3 MP, 3 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Blue -> Red: range 10, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLGaussRifle'] (weapon heat 23 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 16.02)
+    [Blue fire control] CLATM6: ATM Artemis
+  [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6'].
+    CLGaussRifle: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 3 -> miss [Clan Gauss Ammo: 4 shots left]
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 4 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 2 -> miss
+    CLATM6: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 6 -> miss [Clan Ammo ATM-6: 1 shots left]
+    CLATM6: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 6 -> miss [Clan Ammo ATM-6: 0 shots left]
+    CLATM6: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 4 -> miss [no ammo]
+  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
+  [Ranged] Red -> Blue: range 10, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISMML9', 'ISHeavyPPC', 'ISERMediumLaser'] (weapon heat 25 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 9.36)
+    [Red fire control] ISMML9: MML LRM rounds
+  [Ranged] Red fires in order: ['ISHeavyPPC', 'ISMML9', 'ISERMediumLaser'].
+    ISHeavyPPC: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R medium range 2), rolled 4 -> miss
+    ISMML9: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R medium range 2), rolled 9 -> HIT [ISMML9 LRM Ammo: 3 shots left]
+    ISERMediumLaser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R long range 4), rolled 11 -> HIT
+  [Resolve] Red -> Blue: ISMML9
+    ISMML9 hit: cluster roll 11 (MML LRM rounds) on the 9-column table -> 9 connect (9 dmg).
+      Group 1/2: Hit location roll 7 (front table): Center Torso.
+5 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 5 armor pts destroyed at armor (32 -> 27 remaining).
+      Group 2/2: Hit location roll 12 (front table): Head.
+      Head hit - pilot takes 1 hit (1/6), regardless of armor.
+4 damage (MISSILE) incoming to Head (armor).
+  [STANDARD/MISSILE] 4 armor pts destroyed at armor (9 -> 5 remaining).
+  [Resolve] Red -> Blue: ISERMediumLaser
+    ISERMediumLaser hit for 5:
+      Hit location roll 4 (front table): Right Arm.
+5 damage (ENERGY) incoming to Right Arm (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (23 -> 18 remaining).
+Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
+  Pilot stays conscious.
+  [Heat] Red: 0 + movement 1 + weapons 25 + engine 0 - sinks 22 -> 4
+  [Heat] Blue: 0 + movement 2 + weapons 23 + engine 0 - sinks 22 -> 3
+  -- end of turn 16: Red @ 1017 SW: HP 275, pilot hits 0, engine 0, gyro 0, heat 4
+  -- end of turn 16: Blue @ 0908 S: HP 300, pilot hits 1, engine 0, gyro 0, heat 3
+
+=== TURN 17 ===
+  Initiative: Red lost the roll, moves first (rolled Red 4, Blue 11).
+  [Movement select] Red: score 241.940 = dealt 7.81 x1.00 + (HP 405.0 - received 21.43 x0.99 - PSR 0.00) / enemy future 13.48 x my future 8.22 [two-ply, 29 of 75 spots (grid search) x 375 replies (short list); modeled reply Blue -> 1210 SW Run]
+  [Movement] Red: 1017 SW -> 0815 N, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Blue: score 725.883 = dealt 21.43 x0.99 + (HP 438.0 - received 7.84 x1.04 - PSR 0.00) / enemy future 8.22 x my future 13.48 [enemy held at 0815; 42 spots with LOS]
+  [Movement] Blue: 0908 S -> 1210 SE, Run (5 MP, 4 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
+  [Ranged] Red -> Blue: range 7, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['ISMML9', 'ISHeavyPPC'] (weapon heat 20 of budget 20 = max 4 + sink 22 - current 4 - movement 2 - other 0; expected dmg 7.36)
+    [Red fire control] ISMML9: MML LRM rounds
+  [Ranged] Red fires in order: ['ISHeavyPPC', 'ISMML9'].
+    ISHeavyPPC: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 11 -> HIT
+    ISMML9: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 2 -> miss [ISMML9 LRM Ammo: 2 shots left]
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 7, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 21 of budget 21 = max 4 + sink 22 - current 3 - movement 2 - other 0; expected dmg 18.17)
+  [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLAPGaussRifle', 'CLStreakSRM6'].
+    CLGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 6 -> miss [Clan Gauss Ammo: 3 shots left]
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 8 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 7 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 4 -> miss
+    CLAPGaussRifle: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R long range 4), rolled 7 -> miss [CLAPGaussRifle Ammo: 25 shots left]
+    CLStreakSRM6: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 8 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Resolve] Red -> Blue: ISHeavyPPC
+    ISHeavyPPC hit for 15:
+      Hit location roll 8 (right table): Center Torso.
+15 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 15 armor pts destroyed at armor (27 -> 12 remaining).
+  [Heat] Red: 4 + movement 2 + weapons 20 + engine 0 - sinks 22 -> 4
+  [Heat] Blue: 3 + movement 2 + weapons 17 + engine 0 - sinks 22 -> 0
+  -- end of turn 17: Red @ 0815 N: HP 275, pilot hits 0, engine 0, gyro 0, heat 4
+  -- end of turn 17: Blue @ 1210 SE: HP 285, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 18 ===
+  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 6; tie re-rolled Red 5, Blue 9).
+  [Movement select] Red: score 261.130 = dealt 0.83 x1.00 + (HP 405.0 - received 13.05 x0.86 - PSR 0.00) / enemy future 12.93 x my future 8.54 [two-ply, 27 of 127 spots (grid search) x 385 replies (short list); modeled reply Blue -> 1113 SW Run]
+  [Movement] Red: 0815 N -> 0517 SW, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Blue: score 651.019 = dealt 15.38 x0.86 + (HP 423.0 - received 1.39 x1.02 - PSR 0.00) / enemy future 8.54 x my future 12.93 [enemy held at 0517; 95 spots with LOS]
+  [Movement] Blue: 1210 SE -> 1212 S, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 3)
+  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
+  [Ranged] Red -> Blue: range 8, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing ['ISERMediumLaser'] (weapon heat 5 of budget 20 = max 4 + sink 22 - current 4 - movement 2 - other 0; expected dmg 1.39)
+    ISERMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + R medium range 2), rolled 7 -> miss
+  [Ranged] Blue -> Red: range 8, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 25 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 14.78)
+    [Blue fire control] CLATM6: ATM Artemis, ATM HE
+  [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLATM6', 'CLAPGaussRifle', 'CLStreakSRM6'].
+    CLGaussRifle: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R medium range 2), rolled 5 -> miss [Clan Gauss Ammo: 2 shots left]
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R medium range 2), rolled 3 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R medium range 2), rolled 2 -> miss
+    CLERMediumLaser: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R medium range 2), rolled 6 -> miss
+    CLATM6: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R long range 4), rolled 8 -> miss [Clan Ammo ATM-6 HE: 9 shots left]
+    CLAPGaussRifle: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R long range 4), rolled 5 -> miss [CLAPGaussRifle Ammo: 24 shots left]
+    CLStreakSRM6: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + R medium range 2), rolled 5 -> miss
+      Streak missed - launcher doesn't fire: no heat, no ammo.
+  [Heat] Red: 4 + movement 2 + weapons 5 + engine 0 - sinks 22 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 21 + engine 0 - sinks 22 -> 0
+  -- end of turn 18: Red @ 0517 SW: HP 275, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 18: Blue @ 1212 S: HP 285, pilot hits 1, engine 0, gyro 0, heat 0
+
+=== TURN 19 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 5).
+  [Movement select] Blue: score 676.683 = dealt 41.52 x0.99 + (HP 423.0 - received 2.92 x0.99 - PSR 0.00) / enemy future 8.12 x my future 12.28 [two-ply, 95 of 346 spots (grid search) x 105 replies (short list); modeled reply Red -> 0815 SW Walk]
+  [Movement] Blue: 1212 S -> 0913 NW, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
+  [Movement select] Red: no spot deals damage - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Red: 0517 SW -> 0815 SW, Walk (3 MP, 3 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 3, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 23 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 36.67)
+    [Blue fire control] CLATM6: ATM Artemis, ATM HE
+  [Ranged] Blue fires in order: ['CLGaussRifle', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
+    CLGaussRifle: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 8 -> HIT [Clan Gauss Ammo: 1 shots left]
+    CLATM6: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 5 -> miss [Clan Ammo ATM-6 HE: 8 shots left]
+    CLATM6: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 5 -> miss [Clan Ammo ATM-6 HE: 7 shots left]
+    CLATM6: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 4 -> miss [Clan Ammo ATM-6 HE: 6 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 4 -> miss [CLAPGaussRifle Ammo: 23 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 8 -> HIT [CLAPGaussRifle Ammo: 22 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 9 -> HIT [CLAPGaussRifle Ammo: 21 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 9 -> HIT [CLAPGaussRifle Ammo: 20 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 7 -> miss [CLAPGaussRifle Ammo: 19 shots left]
+    CLAPGaussRifle: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 4 -> miss [CLAPGaussRifle Ammo: 18 shots left]
+    CLStreakSRM6: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1), rolled 9 -> HIT
+      [Clan Streak SRM 6 Ammo: 12 shots left]
+  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
+  [Ranged] Red -> Blue: range 3, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1); firing ['ISERMediumLaser'] (weapon heat 5 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 2.92)
+    ISERMediumLaser: needs 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1), rolled 9 -> HIT
+  [Resolve] Blue -> Red: CLGaussRifle
+    CLGaussRifle hit for 15:
       Hit location roll 11 (right table): Left Leg.
-3 damage (BALLISTIC) incoming to Left Leg (armor).
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (10 -> 7 remaining).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 7 (right table): Right Torso.
-3 damage (BALLISTIC) incoming to Right Torso (armor).
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (3 -> 0 remaining).
+15 damage (BALLISTIC) incoming to Left Leg (armor).
+  [STANDARD/BALLISTIC] 10 armor pts destroyed at armor (10 -> 0 remaining). 5 damage applied to structure [STANDARD] (19 -> 14/19 remaining).
+  Check for possible critical. Roll a 3.
+    No critical hit.
   [Resolve] Blue -> Red: CLAPGaussRifle
     CLAPGaussRifle hit for 3:
       Hit location roll 9 (right table): Left Torso.
 3 damage (BALLISTIC) incoming to Left Torso (armor).
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (17 -> 14/19 remaining).
-  Check for possible critical. Roll a 9.
-    1 critical hit(s).
-  Critical hit pool at Left Torso:
-    1: ISMML9 (slot 1)
-    2: ISMML9 (slot 2)
-    3: ISMML9 (slot 3)
-    4: ISMML9 (slot 4)
-    5: ISMML9 (slot 5)
-    6: ISMML9 (slot 7)
-    7: ISMML9 (slot 9)
-    8: ISMML9 (slot 10)
-    9: ISGuardianECM (slot 11)
-    10: ISGuardianECM (slot 12)
-    Slot roll: 8 on 1D10 (one die over the 10 slots that can take the hit; p.94).
-    1/1 Criticals: ISMML9 slot hit.
-      Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'ISMML9', 'DESTROYED', 'ISMML9', 'DESTROYED', 'ISGuardianECM', 'ISGuardianECM']
-PSR trigger: 24 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 8.
-  Succeeded - remains standing.
-  [Heat] Red: 3 + movement 1 + weapons 20 + engine 0 - sinks 22 -> 2
-  [Heat] Blue: 0 + movement 0 + weapons 22 + engine 0 - sinks 22 -> 0
-  -- end of turn 9: Red @ 1604 S: HP 263, pilot hits 0, engine 0, gyro 0, heat 2
-  -- end of turn 9: Blue @ 1107 NW: HP 314, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 10 ===
-  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 7).
-  [Movement select] Red: score 190.539 = dealt 2.92 x1.00 + (HP 396.0 - received 43.13 x0.86 - PSR 0.00) / enemy future 23.49 x my future 12.28 [two-ply, 73 of 106 spots (grid search) x 318 replies (short list); modeled reply Blue -> 1208 NE Run]
-  [Movement] Red: 1604 S -> 1605 NE, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Blue: score 905.692 = dealt 57.36 x0.86 + (HP 452.0 - received 4.17 x1.03 - PSR 0.00) / enemy future 12.28 x my future 23.49 [enemy held at 1605; 99 spots with LOS]
-  [Movement] Blue: 1107 NW -> 1308 NW, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 3) - includes a backward move
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
-  [Ranged] Red -> Blue: range 4, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['ISERMediumLaser'] (weapon heat 5 of budget 23 = max 4 + sink 22 - current 2 - movement 1 - other 0; expected dmg 4.17)
-    ISERMediumLaser: needs 5 (G gunnery skill 4 + A you walked 1), rolled 5 -> HIT
-  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 4, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 25 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 54.58)
-    [Blue fire control] CLATM6: ATM HE
-  [Ranged] Blue fires in order: ['CLGaussRifle', 'CLERMediumLaser', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 5 -> HIT [Clan Gauss Ammo: 6 shots left]
-    CLERMediumLaser: needs 5 (G gunnery skill 4 + A you walked 1), rolled 3 -> miss
-    CLATM6: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 6 -> miss [Clan Ammo ATM-6 HE: 9 shots left]
-    CLATM6: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 3 -> miss [Clan Ammo ATM-6 HE: 8 shots left]
-    CLATM6: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 3 -> miss [Clan Ammo ATM-6 HE: 7 shots left]
-    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 5 -> miss [CLAPGaussRifle Ammo: 24 shots left]
-    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 23 shots left]
-    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you walked 1 + R medium range 2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 22 shots left]
-    CLStreakSRM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 4 -> miss
-      Streak missed - launcher doesn't fire: no heat, no ammo.
-  [Resolve] Red -> Blue: ISERMediumLaser
-    ISERMediumLaser hit for 5:
-      Hit location roll 10 (right table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (9 -> 4 remaining).
-  [Resolve] Blue -> Red: CLGaussRifle
-    CLGaussRifle hit for 15:
-      Hit location roll 3 (rear table): Right Arm.
-15 damage (BALLISTIC) incoming to Right Arm (rear_armor).
-  [STANDARD/BALLISTIC] 8 armor pts destroyed at armor (8 -> 0 remaining). 7 damage applied to structure [STANDARD] (15 -> 8/15 remaining).
-  Check for possible critical. Roll a 4.
-    No critical hit.
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 7 (rear table): Center Torso.
-3 damage (BALLISTIC) incoming to Center Torso (rear_armor).
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at rear_armor (15 -> 12 remaining).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 7 (rear table): Center Torso.
-3 damage (BALLISTIC) incoming to Center Torso (rear_armor).
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at rear_armor (12 -> 9 remaining).
-PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 5.
-  Failed - falls.
-FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 4: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 3 -> Right Arm
-5 damage (IMPACT) incoming to Right Arm (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (8 -> 3/15 remaining).
-  Check for possible critical. Roll a 4.
-    No critical hit.
-  Fall cluster (4 dmg): rolled 2 -> Center Torso
-4 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 4 armor pts destroyed at armor (30 -> 26 remaining).
-  Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
-  [Heat] Red: 2 + movement 1 + weapons 5 + engine 0 - sinks 22 -> 0
-  [Heat] Blue: 0 + movement 1 + weapons 21 + engine 0 - sinks 22 -> 0
-  -- end of turn 10: Red @ 1605 NE: HP 233, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 10: Blue @ 1308 NW: HP 309, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 11 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 4).
-  [Movement select] Blue: score 1337.711 = dealt 84.47 x1.21 + (HP 447.0 - received 0.00 x1.03 - PSR 0.00) / enemy future 9.05 x my future 25.00 [two-ply, 130 of 347 spots (grid search) x 1 replies (short list); modeled reply Red -> 1605 NE Run]
-  [Movement] Blue: 1308 NW -> 1508 SE, Run (5 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 3)
-Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 4.
-  Success - Akuma AKU-2XK is standing (remaining running MP 3).
-  [Movement select] Red: score 181.932 = dealt 23.12 x1.13 + (HP 354.0 - received 24.31 x0.83 - PSR 0.00) / enemy future 25.00 x my future 11.67 [enemy held at 1508; 26 spots with LOS]
-  [Movement] Red: 1605 NE -> 1307 SW, Run (3 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 3 MP left)
-  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 2, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle'] (weapon heat 10 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 17.50)
-  [Ranged] Blue fires in order: ['CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 9 -> HIT [CLAPGaussRifle Ammo: 21 shots left]
-    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 11 -> HIT [CLAPGaussRifle Ammo: 20 shots left]
-    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 11 -> HIT [CLAPGaussRifle Ammo: 19 shots left]
-    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 7 -> HIT [CLAPGaussRifle Ammo: 18 shots left]
-    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 12 -> HIT [CLAPGaussRifle Ammo: 17 shots left]
-    CLAPGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 4 -> miss [CLAPGaussRifle Ammo: 16 shots left]
-    CLStreakSRM6: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 8 -> HIT
-      [Clan Streak SRM 6 Ammo: 12 shots left]
-  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 2, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISMediumPulseLaser', 'ISMML9', 'ISMediumPulseLaser', 'ISERMediumLaser'] (weapon heat 18 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 22.52)
-    [Red fire control] ISMML9: MML SRM rounds
-  [Ranged] Red fires in order: ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISERMediumLaser', 'ISMML9'].
-    ISMediumPulseLaser: needs 4 (G gunnery skill 4 + A you ran 2 + O ISMediumPulseLaser's own modifier -2), rolled 4 -> HIT
-    ISMediumPulseLaser: needs 4 (G gunnery skill 4 + A you ran 2 + O ISMediumPulseLaser's own modifier -2), rolled 11 -> HIT
-    ISERMediumLaser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 11 -> HIT
-    ISMML9: needs 6 (G gunnery skill 4 + A you ran 2), rolled 2 -> miss [ISMML9 SRM Ammo: 9 shots left]
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 6 (left table): Left Leg.
-3 damage (BALLISTIC) incoming to Left Leg (armor).
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (7 -> 4 remaining).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 8 (left table): Center Torso.
-3 damage (BALLISTIC) incoming to Center Torso (armor).
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (26 -> 23 remaining).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 7 (left table): Left Torso.
-3 damage (BALLISTIC) incoming to Left Torso (armor).
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (14 -> 11/19 remaining).
-  Check for possible critical. Roll a 4.
-    No critical hit.
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 7 (left table): Left Torso.
-3 damage (BALLISTIC) incoming to Left Torso (armor).
   [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (11 -> 8/19 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 6 (right table): Right Leg.
+3 damage (BALLISTIC) incoming to Right Leg (armor).
+  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (18 -> 15 remaining).
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 2 (right table): Right Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 5 -> Right Arm
+3 damage (BALLISTIC) incoming to Right Arm (armor).
+  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (14 -> 11 remaining).
+      Additional critical hit due to TAC.
   Check for possible critical. Roll a 8.
     1 critical hit(s).
-  Critical hit pool at Left Torso:
-    1: ISMML9 (slot 1)
-    2: ISMML9 (slot 2)
-    3: ISMML9 (slot 3)
-    4: ISMML9 (slot 4)
-    5: ISMML9 (slot 5)
-    6: ISMML9 (slot 7)
-    7: ISMML9 (slot 9)
-    8: ISGuardianECM (slot 11)
-    9: ISGuardianECM (slot 12)
-    Slot roll: 6 on 1D9 (one die over the 9 slots that can take the hit; p.94).
-    1/1 Criticals: ISMML9 slot hit.
-      Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'ISMML9', 'DESTROYED', 'ISGuardianECM', 'ISGuardianECM']
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 5 (left table): Left Arm.
-3 damage (BALLISTIC) incoming to Left Arm (armor).
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (23 -> 20 remaining).
+  Critical hit pool at Right Arm:
+    1: Shoulder (slot 1)
+    2: Upper Arm Actuator (slot 2)
+    3: Lower Arm Actuator (slot 3)
+    4: Hand Actuator (slot 4)
+    5: ISERMediumLaser (slot 5)
+    1/1 Criticals: Right Arm slot roll: 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 3 (slot 3).
+    1/1 Criticals: Lower Arm Actuator hit.
+      Current crit slots in Right Arm: ['Shoulder', 'Upper Arm Actuator', 'DESTROYED', 'Hand Actuator', 'ISERMediumLaser', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', '-Empty-']
   [Resolve] Blue -> Red: CLStreakSRM6
     CLStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
-      Group 1/6: Hit location roll 6 (left table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
-      Group 2/6: Hit location roll 7 (left table): Left Torso.
+      Group 1/6: Hit location roll 9 (right table): Left Torso.
 2 damage (MISSILE) incoming to Left Torso (armor).
   [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/19 remaining).
-  Check for possible critical. Roll a 6.
+  Check for possible critical. Roll a 4.
     No critical hit.
-      Group 3/6: Hit location roll 7 (left table): Left Torso.
+      Group 2/6: Hit location roll 8 (right table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (30 -> 28 remaining).
+      Group 3/6: Hit location roll 5 (right table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (11 -> 9 remaining).
+      Group 4/6: Hit location roll 9 (right table): Left Torso.
 2 damage (MISSILE) incoming to Left Torso (armor).
   [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (6 -> 4/19 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-      Group 4/6: Hit location roll 6 (left table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
-      Group 5/6: Hit location roll 2 (left table): Left Torso.
-      Roll of 2 - Through-Armor Critical (floating) triggered.
-      Floating TAC re-roll: 3 -> Left Leg
-2 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (19 -> 17/19 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Left Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    4: Foot Actuator (slot 4)
-    Slot roll: 1 on 1D4 (one die over the 4 slots that can take the hit; p.94).
-    1/2 Criticals: Hip hit.
-      Current crit slots in Left Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'Foot Actuator', 'Endo-Steel', 'Endo-Steel']
-      Leg actuator hit at Left Leg (1 destroyed there) - walk MP now 2.
-      Hip specifically destroyed at Left Leg - running-mode Movement Phase PSR trigger now active.
-  Critical hit pool at Left Leg:
-    1: Upper Leg Actuator (slot 2)
-    2: Lower Leg Actuator (slot 3)
-    3: Foot Actuator (slot 4)
-    Slot roll: 1 on 1D3 (one die over the 3 slots that can take the hit; p.94).
-    2/2 Criticals: Upper Leg Actuator hit.
-      Current crit slots in Left Leg: ['DESTROYED', 'DESTROYED', 'Lower Leg Actuator', 'Foot Actuator', 'Endo-Steel', 'Endo-Steel']
-      Leg actuator hit at Left Leg (2 destroyed there) - walk MP now 1.
-      Additional critical hit due to TAC.
-  Check for possible critical. Roll a 5.
-    No critical hit.
-      Group 6/6: Hit location roll 7 (left table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/19 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-  [Resolve] Red -> Blue: ISMediumPulseLaser
-    ISMediumPulseLaser hit for 6:
-      Hit location roll 10 (rear table): Left Arm.
-6 damage (ENERGY) incoming to Left Arm (rear_armor).
-  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 2 damage applied to structure [STANDARD] (15 -> 13/15 remaining).
-  Check for possible critical. Roll a 3.
-    No critical hit.
-  [Resolve] Red -> Blue: ISMediumPulseLaser
-    ISMediumPulseLaser hit for 6:
-      Hit location roll 5 (rear table): Right Leg.
-6 damage (ENERGY) incoming to Right Leg (rear_armor).
-  [STANDARD/ENERGY] 6 armor pts destroyed at armor (10 -> 4 remaining).
-  [Resolve] Red -> Blue: ISERMediumLaser
-    ISERMediumLaser hit for 5:
-      Hit location roll 6 (rear table): Right Torso.
-5 damage (ENERGY) incoming to Right Torso (rear_armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at rear_armor (8 -> 3 remaining).
-PSR trigger: 27 armor+structure lost this phase (>=20) -> +1.
-PSR trigger: 2 leg actuator(s) destroyed at Left Leg this phase -> +2, one roll.
-Red: Attack Phase PSR 1/2: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Left Leg this phase 2). Rolled 5.
-  Failed - falls. (1 more not rolled.)
-FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 1: rear table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (IMPACT) incoming to Left Torso (rear_armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at rear_armor (10 -> 5 remaining).
-  Fall cluster (4 dmg): rolled 9 -> Left Leg
-4 damage (IMPACT) incoming to Left Leg (rear_armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (17 -> 13/19 remaining).
   Check for possible critical. Roll a 9.
     1 critical hit(s).
-  Critical hit pool at Left Leg:
-    1: Lower Leg Actuator (slot 3)
-    2: Foot Actuator (slot 4)
-    Slot roll: 2 on 1D2 (one die over the 2 slots that can take the hit; p.94).
-    1/1 Criticals: Foot Actuator hit.
-      Current crit slots in Left Leg: ['DESTROYED', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', 'Endo-Steel', 'Endo-Steel']
-      Leg actuator hit at Left Leg (3 destroyed there) - walk MP now 1.
-  Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
-  [Heat] Red: 0 + movement 2 + weapons 18 + engine 0 - sinks 22 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 22 -> 0
-  -- end of turn 11: Red @ 1307 SW: HP 197, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 11: Blue @ 1508 SE: HP 292, pilot hits 0, engine 0, gyro 0, heat 0
+  Critical hit pool at Left Torso:
+    1: ISMML9 (slot 1)
+    2: ISMML9 (slot 2)
+    3: ISMML9 (slot 3)
+    4: ISMML9 (slot 4)
+    5: ISMML9 (slot 5)
+    6: ISMML9 (slot 6)
+    7: ISMML9 (slot 7)
+    8: ISMML9 (slot 8)
+    9: ISGuardianECM (slot 12)
+    1/1 Criticals: Left Torso slot roll: 1D6 5 (lower block), 1D6 2 (slot 8).
+    1/1 Criticals: ISMML9 slot hit.
+      Current crit slots in Left Torso: ['ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'ISMML9', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'ISGuardianECM']
+      Group 5/6: Hit location roll 8 (right table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (28 -> 26 remaining).
+      Group 6/6: Hit location roll 6 (right table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (15 -> 13 remaining).
+  [Resolve] Red -> Blue: ISERMediumLaser
+    ISERMediumLaser hit for 5:
+      Hit location roll 8 (left table): Center Torso.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (12 -> 7 remaining).
+PSR trigger: 36 armor+structure lost this phase (>=20) -> +1.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 2.
+  Failed - falls.
+FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 2: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 6 -> Right Torso
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (6 -> 1 remaining).
+  Fall cluster (4 dmg): rolled 12 -> Head
+4 damage (IMPACT) incoming to Head (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (9 -> 5 remaining).
+  Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
+Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 9.
+  Pilot stays conscious.
+  [Heat] Red: 0 + movement 1 + weapons 5 + engine 0 - sinks 22 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 23 + engine 0 - sinks 22 -> 3
+  -- end of turn 19: Red @ 0815 SW: HP 230, pilot hits 1, engine 0, gyro 0, heat 0 [PRONE]
+  -- end of turn 19: Blue @ 0913 NW: HP 280, pilot hits 1, engine 0, gyro 0, heat 3
 
-=== TURN 12 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 6).
-  [Movement select] Blue: score 1458.344 = dealt 98.85 x1.09 + (HP 428.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 9.92 x my future 31.29 [two-ply, 153 of 281 spots (grid search) x 1 replies (short list); modeled reply Red -> 1307 SW Run]
-  [Movement] Blue: 1508 SE -> 1607 SW, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 3) - includes a backward move
-Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 11.
-  Success - Akuma AKU-2XK is standing (remaining running MP 0).
-  [Movement select] Red: score 99.139 = dealt 23.67 x0.99 + (HP 300.0 - received 95.78 x1.00 - PSR 0.00) / enemy future 31.29 x my future 11.59 [enemy held at 1607; 6 spots with LOS]
-  [Movement] Red: 1307 SW -> 1307 SE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
-  [Ranged] Blue -> Red: range 3, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 23 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 67.50)
-    [Blue fire control] CLATM6: ATM HE
+=== TURN 20 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 5).
+  [Movement select] Blue: score 1046.196 = dealt 95.40 x0.92 + (HP 418.0 - received 0.00 x0.98 - PSR 0.00) / enemy future 6.53 x my future 14.97 [two-ply, 147 of 363 spots (grid search) x 1 replies (short list); modeled reply Red -> 0815 SW Run]
+  [Movement] Blue: 0913 NW -> 0913 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 3)
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 11.
+  Success - Akuma AKU-2XK is standing (remaining running MP 3).
+  [Movement select] Red: score 176.403 = dealt 13.87 x0.98 + (HP 348.0 - received 66.52 x0.62 - PSR 0.00) / enemy future 14.97 x my future 7.95 [enemy held at 0913; 32 spots with LOS]
+  [Movement] Red: 0815 SW -> 0816 S, Run (1 MP, 1 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 3 MP left)
+  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 4, base TN 5 (G gunnery skill 4 + O woods on the line 1); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 23 of budget 23 = max 4 + sink 22 - current 3 - movement 0 - other 0; expected dmg 58.08)
+    [Blue fire control] CLATM6: ATM Artemis, ATM HE
   [Ranged] Blue fires in order: ['CLGaussRifle', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 3 -> miss [Clan Gauss Ammo: 5 shots left]
-    CLATM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 9 -> HIT [Clan Ammo ATM-6 HE: 6 shots left]
-    CLATM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 7 -> HIT [Clan Ammo ATM-6 HE: 5 shots left]
-    CLATM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 6 -> HIT [Clan Ammo ATM-6 HE: 4 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 2 -> miss [CLAPGaussRifle Ammo: 15 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 5 -> HIT [CLAPGaussRifle Ammo: 14 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 8 -> HIT [CLAPGaussRifle Ammo: 13 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 9 -> HIT [CLAPGaussRifle Ammo: 12 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 9 -> HIT [CLAPGaussRifle Ammo: 11 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 4 -> miss [CLAPGaussRifle Ammo: 10 shots left]
-    CLStreakSRM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 8 -> HIT
+    CLGaussRifle: needs 5 (G gunnery skill 4 + O woods on the line 1), rolled 10 -> HIT [Clan Gauss Ammo: 0 shots left]
+    CLATM6: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 4 -> miss [Clan Ammo ATM-6 HE: 5 shots left]
+    CLATM6: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 5 -> miss [Clan Ammo ATM-6 HE: 4 shots left]
+    CLATM6: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 12 -> HIT [Clan Ammo ATM-6 HE: 3 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 6 -> miss [CLAPGaussRifle Ammo: 17 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 16 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 8 -> HIT [CLAPGaussRifle Ammo: 15 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 14 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 7 -> HIT [CLAPGaussRifle Ammo: 13 shots left]
+    CLAPGaussRifle: needs 7 (G gunnery skill 4 + O woods on the line 1 + R medium range 2), rolled 5 -> miss [CLAPGaussRifle Ammo: 12 shots left]
+    CLStreakSRM6: needs 5 (G gunnery skill 4 + O woods on the line 1), rolled 5 -> HIT
       [Clan Streak SRM 6 Ammo: 11 shots left]
-  [Ranged] Red -> Blue: range 3, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISMediumPulseLaser', 'ISMML9', 'ISHeavyPPC'] (weapon heat 24 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 20.99)
+  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's left side arc after that).
+  [Ranged] Red -> Blue: range 4, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1); firing ['ISHeavyPPC', 'ISMediumPulseLaser'] (weapon heat 19 of budget 24 = max 4 + sink 22 - current 0 - movement 2 - other 0; expected dmg 12.25)
+    ISHeavyPPC: needs 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1), rolled 6 -> miss
+    ISMediumPulseLaser: needs 7 (G gunnery skill 4 + A you ran 2 + O woods on the line 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 7 -> HIT
+  [Resolve] Blue -> Red: CLGaussRifle
+    CLGaussRifle hit for 15:
+      Hit location roll 7 (rear table): Center Torso.
+15 damage (BALLISTIC) incoming to Center Torso (rear_armor).
+  [STANDARD/BALLISTIC] 15 armor pts destroyed at rear_armor (15 -> 0 remaining).
+  [Resolve] Blue -> Red: CLATM6
+    CLATM6 hit: cluster roll 4 +2 (ATM Artemis, ATM HE) on the 6-column table -> 4 connect (12 dmg).
+      Group 1/2: Hit location roll 9 (rear table): Left Leg.
+6 damage (MISSILE) incoming to Left Leg (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (14 -> 8/19 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+      Group 2/2: Hit location roll 8 (rear table): Left Torso.
+6 damage (MISSILE) incoming to Left Torso (rear_armor).
+  [STANDARD/MISSILE] 6 armor pts destroyed at rear_armor (10 -> 4 remaining).
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 10 (rear table): Left Arm.
+3 damage (BALLISTIC) incoming to Left Arm (rear_armor).
+  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (23 -> 20 remaining).
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 8 (rear table): Left Torso.
+3 damage (BALLISTIC) incoming to Left Torso (rear_armor).
+  [STANDARD/BALLISTIC] 3 armor pts destroyed at rear_armor (4 -> 1 remaining).
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 10 (rear table): Left Arm.
+3 damage (BALLISTIC) incoming to Left Arm (rear_armor).
+  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (20 -> 17 remaining).
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 4 (rear table): Right Arm.
+3 damage (BALLISTIC) incoming to Right Arm (rear_armor).
+  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (9 -> 6 remaining).
+  [Resolve] Blue -> Red: CLStreakSRM6
+    CLStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
+      Group 1/6: Hit location roll 4 (rear table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (6 -> 4 remaining).
+      Group 2/6: Hit location roll 12 (rear table): Head.
+      Head hit - pilot takes 1 hit (2/6), regardless of armor.
+2 damage (MISSILE) incoming to Head (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (5 -> 3 remaining).
+      Group 3/6: Hit location roll 4 (rear table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
+      Group 4/6: Hit location roll 3 (rear table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
+      Group 5/6: Hit location roll 7 (rear table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (29 -> 27/29 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+      Group 6/6: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (10 -> 8 remaining).
+  [Resolve] Red -> Blue: ISMediumPulseLaser
+    ISMediumPulseLaser hit for 6:
+      Hit location roll 7 (left table): Left Torso.
+6 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 6 armor pts destroyed at armor (19 -> 13 remaining).
+PSR trigger: 51 armor+structure lost this phase (>=20) -> +1.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 7.
+  Succeeded - remains standing.
+Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 7.
+  Pilot stays conscious.
+  [Heat] Red: 0 + movement 2 + weapons 19 + engine 0 - sinks 22 -> 0
+  [Heat] Blue: 3 + movement 0 + weapons 23 + engine 0 - sinks 22 -> 4
+  -- end of turn 20: Red @ 0816 S: HP 179, pilot hits 2, engine 0, gyro 0, heat 0
+  -- end of turn 20: Blue @ 0913 NW: HP 274, pilot hits 1, engine 0, gyro 0, heat 4
+
+=== TURN 21 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 6).
+  [Movement select] Blue: score 933.723 = dealt 81.70 x1.00 + (HP 412.0 - received 26.52 x0.99 - PSR 0.00) / enemy future 7.85 x my future 17.34 [two-ply, 153 of 369 spots (grid search) x 112 replies (short list); modeled reply Red -> 0816 N Stand Still]
+  [Movement] Blue: 0913 NW -> 0913 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 3)
+  [Movement select] Red: score 141.178 = dealt 27.24 x0.99 + (HP 289.0 - received 40.64 x0.91 - PSR 0.00) / enemy future 17.34 x my future 7.85 [enemy held at 0913; 36 spots with LOS]
+  [Movement] Red: 0816 S -> 1015 SW, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
+  [Ranged] Blue -> Red: range 3, base TN 4 (G gunnery skill 4); firing ['CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle'] (weapon heat 10 of budget 22 = max 4 + sink 22 - current 4 - movement 0 - other 0; expected dmg 27.50)
+  [Ranged] Blue fires in order: ['CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
+    CLAPGaussRifle: needs 4 (G gunnery skill 4), rolled 10 -> HIT [CLAPGaussRifle Ammo: 11 shots left]
+    CLAPGaussRifle: needs 4 (G gunnery skill 4), rolled 12 -> HIT [CLAPGaussRifle Ammo: 10 shots left]
+    CLAPGaussRifle: needs 4 (G gunnery skill 4), rolled 6 -> HIT [CLAPGaussRifle Ammo: 9 shots left]
+    CLAPGaussRifle: needs 4 (G gunnery skill 4), rolled 6 -> HIT [CLAPGaussRifle Ammo: 8 shots left]
+    CLAPGaussRifle: needs 4 (G gunnery skill 4), rolled 7 -> HIT [CLAPGaussRifle Ammo: 7 shots left]
+    CLAPGaussRifle: needs 4 (G gunnery skill 4), rolled 6 -> HIT [CLAPGaussRifle Ammo: 6 shots left]
+    CLStreakSRM6: needs 4 (G gunnery skill 4), rolled 5 -> HIT
+      [Clan Streak SRM 6 Ammo: 10 shots left]
+  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
+  [Ranged] Red -> Blue: range 3, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['ISMediumPulseLaser', 'ISMML9', 'ISHeavyPPC'] (weapon heat 24 of budget 25 = max 4 + sink 22 - current 0 - movement 1 - other 0; expected dmg 24.95)
     [Red fire control] ISMML9: MML SRM rounds
   [Ranged] Red fires in order: ['ISHeavyPPC', 'ISMediumPulseLaser', 'ISMML9'].
-    ISHeavyPPC: needs 7 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 1), rolled 5 -> miss
-    ISMediumPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 9 -> HIT
-    ISMML9: needs 6 (G gunnery skill 4 + A you ran 2), rolled 9 -> HIT [ISMML9 SRM Ammo: 8 shots left]
-  [Resolve] Blue -> Red: CLATM6
-    CLATM6 hit: cluster roll 7 (ATM HE) on the 6-column table -> 4 connect (12 dmg).
-      Group 1/2: Hit location roll 8 (front table): Left Torso.
-6 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/19 remaining).
-  Left Torso destroyed with no live explosive components - no critical roll.
-  Left Torso DESTROYED!
-  All critical slots in Left Torso marked DESTROYED.
-  Left Arm also destroyed (side torso rule).
-  All critical slots in Left Arm marked DESTROYED.
-  4 damage remains, transfers to Center Torso.
-  [STANDARD/MISSILE] 4 armor pts destroyed at armor (23 -> 19 remaining).
-      Group 2/2: Hit location roll 6 (front table): Right Torso.
-6 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (19 -> 13/19 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
+    ISHeavyPPC: needs 6 (G gunnery skill 4 + A you walked 1 + R inside the weapon's minimum range 1), rolled 7 -> HIT
+    ISMediumPulseLaser: needs 5 (G gunnery skill 4 + A you walked 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 7 -> HIT
+    ISMML9: needs 5 (G gunnery skill 4 + A you walked 1), rolled 8 -> HIT [ISMML9 SRM Ammo: 9 shots left]
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 10 (right table): Left Arm.
+3 damage (BALLISTIC) incoming to Left Arm (armor).
+  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (17 -> 14 remaining).
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 10 (right table): Left Arm.
+3 damage (BALLISTIC) incoming to Left Arm (armor).
+  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (14 -> 11 remaining).
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 7 (right table): Right Torso.
+3 damage (BALLISTIC) incoming to Right Torso (armor).
+  [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (1 -> 0 remaining). 2 damage applied to structure [STANDARD] (19 -> 17/19 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
   Critical hit pool at Right Torso:
     1: ISRotaryAC5 (slot 1)
     2: ISRotaryAC5 (slot 2)
@@ -830,20 +991,12 @@ Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier
     9: ISMML9 LRM Ammo (slot 9)
     10: ISMML9 LRM Ammo (slot 10)
     11: ISMML9 SRM Ammo (slot 11)
-    Slot roll: 2 on 1D11 (one die over the 11 slots that can take the hit; p.94).
-    1/1 Criticals: ISRotaryAC5 slot hit - an autocannon's first critical hit doesn't destroy it (p.183); it still fires.
-  [Resolve] Blue -> Red: CLATM6
-    CLATM6 hit: cluster roll 3 (ATM HE) on the 6-column table -> 2 connect (6 dmg).
-      Group 1/1: Hit location roll 6 (front table): Right Torso.
-6 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (13 -> 7/19 remaining).
-  Check for possible critical. Roll a 12.
-    Roll of 12 on torso: rolling 3 critical hits instead of destruction.
-    3 critical hit(s).
+    1/2 Criticals: Right Torso slot roll: 1D6 6 (lower block), 1D6 6 (slot 12), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 4 (slot 4).
+    1/2 Criticals: ISRotaryAC5 slot hit - an autocannon's first critical hit doesn't destroy it (p.183); it still fires.
   Critical hit pool at Right Torso:
     1: ISRotaryAC5 (slot 1)
-    2: ISRotaryAC5 (slot 3)
-    3: ISRotaryAC5 (slot 4)
+    2: ISRotaryAC5 (slot 2)
+    3: ISRotaryAC5 (slot 3)
     4: ISRotaryAC5 (slot 5)
     5: ISRotaryAC5 (slot 6)
     6: IS Rotary AC/5 Ammo (slot 7)
@@ -851,218 +1004,93 @@ Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier
     8: ISMML9 LRM Ammo (slot 9)
     9: ISMML9 LRM Ammo (slot 10)
     10: ISMML9 SRM Ammo (slot 11)
-    Slot roll: 4 on 1D10 (one die over the 10 slots that can take the hit; p.94).
-    1/3 Criticals: ISRotaryAC5 slot hit.
-      Current crit slots in Right Torso: ['ISRotaryAC5', 'DESTROYED', 'ISRotaryAC5', 'ISRotaryAC5', 'DESTROYED', 'ISRotaryAC5', 'IS Rotary AC/5 Ammo', 'IS Rotary AC/5 Ammo', 'ISMML9 LRM Ammo', 'ISMML9 LRM Ammo', 'ISMML9 SRM Ammo', 'ISCASE']
+    2/2 Criticals: Right Torso slot roll: 1D6 4 (lower block), 1D6 1 (slot 7).
+    2/2 Criticals: IS Rotary AC/5 Ammo slot hit.
+      Current crit slots in Right Torso: ['ISRotaryAC5', 'ISRotaryAC5', 'ISRotaryAC5', 'DESTROYED', 'ISRotaryAC5', 'ISRotaryAC5', 'DESTROYED', 'IS Rotary AC/5 Ammo', 'ISMML9 LRM Ammo', 'ISMML9 LRM Ammo', 'ISMML9 SRM Ammo', 'ISCASE']
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 7 (right table): Right Torso.
+3 damage (BALLISTIC) incoming to Right Torso (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (17 -> 14/19 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
   Critical hit pool at Right Torso:
     1: ISRotaryAC5 (slot 1)
-    2: ISRotaryAC5 (slot 3)
-    3: ISRotaryAC5 (slot 4)
-    4: ISRotaryAC5 (slot 6)
-    5: IS Rotary AC/5 Ammo (slot 7)
+    2: ISRotaryAC5 (slot 2)
+    3: ISRotaryAC5 (slot 3)
+    4: ISRotaryAC5 (slot 5)
+    5: ISRotaryAC5 (slot 6)
     6: IS Rotary AC/5 Ammo (slot 8)
     7: ISMML9 LRM Ammo (slot 9)
     8: ISMML9 LRM Ammo (slot 10)
     9: ISMML9 SRM Ammo (slot 11)
-    Slot roll: 9 on 1D9 (one die over the 9 slots that can take the hit; p.94).
-    2/3 Criticals: ISMML9 SRM Ammo slot hit.
-      Current crit slots in Right Torso: ['ISRotaryAC5', 'DESTROYED', 'ISRotaryAC5', 'ISRotaryAC5', 'DESTROYED', 'ISRotaryAC5', 'IS Rotary AC/5 Ammo', 'IS Rotary AC/5 Ammo', 'ISMML9 LRM Ammo', 'ISMML9 LRM Ammo', 'DESTROYED', 'ISCASE']
-    ISMML9 SRM Ammo destroyed at Right Torso - EXPLOSION (144 dmg)! Pilot takes 1 hit (1/6).
+    1/1 Criticals: Right Torso slot roll: 1D6 6 (lower block), 1D6 1 (slot 7), that slot cannot take the hit, roll again, 1D6 6 (lower block), 1D6 4 (slot 10).
+    1/1 Criticals: ISMML9 LRM Ammo slot hit.
+      Current crit slots in Right Torso: ['ISRotaryAC5', 'ISRotaryAC5', 'ISRotaryAC5', 'DESTROYED', 'ISRotaryAC5', 'ISRotaryAC5', 'DESTROYED', 'IS Rotary AC/5 Ammo', 'ISMML9 LRM Ammo', 'DESTROYED', 'ISMML9 SRM Ammo', 'ISCASE']
+    ISMML9 LRM Ammo destroyed at Right Torso - EXPLOSION (117 dmg)! Pilot takes 1 hit (3/6).
     Explosion reaches Right Torso. CASE present - at most 10 structure damage.
-    7 structure damage taken (0/19 remaining).
-  Check for possible critical. Roll a 9.
+    10 structure damage taken (4/19 remaining).
+  Check for possible critical. Roll a 8.
     1 critical hit(s).
   Critical hit pool at Right Torso:
-    1: ISMML9 LRM Ammo (slot 9)
-    2: ISMML9 LRM Ammo (slot 10)
-    Slot roll: 2 on 1D2 (one die over the 2 slots that can take the hit; p.94).
-    1/1 Criticals: ISMML9 LRM Ammo slot hit.
-      Current crit slots in Right Torso: ['ISRotaryAC5', 'DESTROYED', 'ISRotaryAC5', 'ISRotaryAC5', 'DESTROYED', 'ISRotaryAC5', 'IS Rotary AC/5 Ammo', 'IS Rotary AC/5 Ammo', 'ISMML9 LRM Ammo', 'DESTROYED', 'DESTROYED', 'ISCASE']
-    ISMML9 LRM Ammo destroyed at Right Torso - EXPLOSION (117 dmg)! Pilot takes 1 hit (2/6).
-    Explosion reaches Right Torso. CASE present - at most 10 structure damage.
-    0 structure damage taken (0/19 remaining).
-    Right Torso DESTROYED! (explosion)
-  All critical slots in Right Torso marked DESTROYED.
-  Right Arm also destroyed (side torso rule).
-  All critical slots in Right Arm marked DESTROYED.
+    1: ISRotaryAC5 (slot 1)
+    2: ISRotaryAC5 (slot 2)
+    3: ISRotaryAC5 (slot 3)
+    4: ISRotaryAC5 (slot 5)
+    5: ISRotaryAC5 (slot 6)
+    6: IS Rotary AC/5 Ammo (slot 8)
+    7: ISMML9 LRM Ammo (slot 9)
+    8: ISMML9 SRM Ammo (slot 11)
+    1/1 Criticals: Right Torso slot roll: 1D6 1 (upper block), 1D6 6 (slot 6).
+    1/1 Criticals: ISRotaryAC5 slot hit.
+      Current crit slots in Right Torso: ['ISRotaryAC5', 'ISRotaryAC5', 'ISRotaryAC5', 'DESTROYED', 'ISRotaryAC5', 'DESTROYED', 'DESTROYED', 'IS Rotary AC/5 Ammo', 'ISMML9 LRM Ammo', 'DESTROYED', 'ISMML9 SRM Ammo', 'ISCASE']
+    CASE vents the excess: Right Torso loses 8 rear armor (0 left).
     CASE contains the explosion. No further transfer.
-    Right Torso DESTROYED! (explosion)
-  All critical slots in Right Torso marked DESTROYED.
-  Right Arm also destroyed (side torso rule).
-  All critical slots in Right Arm marked DESTROYED.
-    CASE contains the explosion. No further transfer.
-    3/3 Criticals: Right Torso critical slots exhausted during this round - discarded (no transfer).
-  [Resolve] Blue -> Red: CLATM6
-    CLATM6 hit: cluster roll 3 (ATM HE) on the 6-column table -> 2 connect (6 dmg).
-      Group 1/1: Hit location roll 8 (front table): Left Torso.
-6 damage (MISSILE) incoming to Left Torso (armor).
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 6 armor pts destroyed at armor (19 -> 13 remaining).
   [Resolve] Blue -> Red: CLAPGaussRifle
     CLAPGaussRifle hit for 3:
-      Hit location roll 11 (front table): Left Arm.
-3 damage (BALLISTIC) incoming to Left Arm (armor).
-  Left Arm already destroyed - damage transfers to Left Torso.
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (13 -> 10 remaining).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 8 (front table): Left Torso.
-3 damage (BALLISTIC) incoming to Left Torso (armor).
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (10 -> 7 remaining).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 3 (front table): Right Arm.
+      Hit location roll 4 (right table): Right Arm.
 3 damage (BALLISTIC) incoming to Right Arm (armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (7 -> 4 remaining).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 9 (front table): Left Leg.
-3 damage (BALLISTIC) incoming to Left Leg (armor).
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (13 -> 10/19 remaining).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (15 -> 12/15 remaining).
   Check for possible critical. Roll a 10.
     2 critical hit(s).
-    1/2 Criticals: Lower Leg Actuator hit.
-      Current crit slots in Left Leg: ['DESTROYED', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Endo-Steel', 'Endo-Steel']
-      Leg actuator hit at Left Leg (4 destroyed there) - walk MP now 1.
-    2/2 Criticals: Left Leg critical slots exhausted during this round - discarded (no transfer).
+  Critical hit pool at Right Arm:
+    1: Shoulder (slot 1)
+    2: Upper Arm Actuator (slot 2)
+    3: Hand Actuator (slot 4)
+    4: ISERMediumLaser (slot 5)
+    1/2 Criticals: Right Arm slot roll: 1D6 2 (slot 2).
+    1/2 Criticals: Upper Arm Actuator hit.
+      Current crit slots in Right Arm: ['Shoulder', 'DESTROYED', 'DESTROYED', 'Hand Actuator', 'ISERMediumLaser', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', '-Empty-']
+  Critical hit pool at Right Arm:
+    1: Shoulder (slot 1)
+    2: Hand Actuator (slot 4)
+    3: ISERMediumLaser (slot 5)
+    2/2 Criticals: Right Arm slot roll: 1D6 5 (slot 5).
+    2/2 Criticals: ISERMediumLaser slot hit.
+      Current crit slots in Right Arm: ['Shoulder', 'DESTROYED', 'DESTROYED', 'Hand Actuator', 'DESTROYED', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', '-Empty-']
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3:
+      Hit location roll 10 (right table): Left Arm.
+3 damage (BALLISTIC) incoming to Left Arm (armor).
+  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (11 -> 8 remaining).
   [Resolve] Blue -> Red: CLStreakSRM6
     CLStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
-      Group 1/6: Hit location roll 5 (front table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (18 -> 16 remaining).
-      Group 2/6: Hit location roll 6 (front table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
-      Group 3/6: Hit location roll 8 (front table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
-      Group 4/6: Hit location roll 8 (front table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (29 -> 27/29 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-      Group 5/6: Hit location roll 7 (front table): Center Torso.
-2 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (27 -> 25/29 remaining).
+      Group 1/6: Hit location roll 10 (right table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (8 -> 6 remaining).
+      Group 2/6: Hit location roll 5 (right table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/15 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
-      Group 6/6: Hit location roll 5 (front table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (16 -> 14 remaining).
-  [Resolve] Red -> Blue: ISMediumPulseLaser
-    ISMediumPulseLaser hit for 6:
-      Hit location roll 5 (right table): Right Arm.
-6 damage (ENERGY) incoming to Right Arm (armor).
-  [STANDARD/ENERGY] 6 armor pts destroyed at armor (23 -> 17 remaining).
-  [Resolve] Red -> Blue: ISMML9
-    ISMML9 hit: cluster roll 9 (MML SRM rounds) on the 9-column table -> 7 connect (14 dmg).
-      Group 1/7: Hit location roll 6 (right table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
-      Group 2/7: Hit location roll 7 (right table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (14 -> 12 remaining).
-      Group 3/7: Hit location roll 7 (right table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (12 -> 10 remaining).
-      Group 4/7: Hit location roll 8 (right table): Center Torso.
+      Group 3/6: Hit location roll 2 (right table): Right Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 8 -> Center Torso
 2 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (32 -> 30 remaining).
-      Group 5/7: Hit location roll 7 (right table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (10 -> 8 remaining).
-      Group 6/7: Hit location roll 10 (right table): Left Arm.
-2 damage (MISSILE) incoming to Left Arm (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (13 -> 11/15 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-      Group 7/7: Hit location roll 6 (right table): Right Leg.
-2 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
-PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 7.
-  Succeeded - remains standing.
-PSR trigger: 55 armor+structure lost this phase (>=20) -> +1.
-PSR trigger: 1 leg actuator(s) destroyed at Left Leg this phase -> +1, one roll.
-Red: Attack Phase PSR 1/2: needs 9 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Left Leg this phase 1 + O leg actuators destroyed earlier 2). Rolled 9.
-Red: Attack Phase PSR 2/2: needs 9 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Left Leg this phase 1 + O leg actuators destroyed earlier 2). Rolled 3.
-  Failed - falls.
-FALL (failed Attack Phase PSR): Akuma AKU-2XK takes 9 falling damage (1D6 1: rear table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (IMPACT) incoming to Center Torso (rear_armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at rear_armor (9 -> 4 remaining).
-  Fall cluster (4 dmg): rolled 6 -> Right Torso
-4 damage (IMPACT) incoming to Right Torso (rear_armor).
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/IMPACT] 4 armor pts destroyed at rear_armor (4 -> 0 remaining).
-  Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
-Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 7.
-  Pilot stays conscious.
-  [Heat] Red: 0 + movement 2 + weapons 24 + engine 0 - sinks 22 -> 4
-  [Heat] Blue: 0 + movement 1 + weapons 23 + engine 0 - sinks 22 -> 2
-  [End] Red is now CRIPPLED (BattleMech Manual definition).
-  -- end of turn 12: Red @ 1307 SE: HP 115, pilot hits 2, engine 0, gyro 0, heat 4 [PRONE]
-  -- end of turn 12: Blue @ 1607 SW: HP 272, pilot hits 0, engine 0, gyro 0, heat 2
-
-=== TURN 13 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 9, Blue 6).
-  [Movement select] Blue: score 2142.326 = dealt 139.86 x1.12 + (HP 406.0 - received 0.00 x1.04 - PSR 0.00) / enemy future 9.57 x my future 46.82 [two-ply, 130 of 256 spots (grid search) x 1 replies (short list); modeled reply Red -> 1307 SE Run]
-  [Movement] Blue: 1607 SW -> 1606 N, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 3)
-Stand attempt 1: needs 7 (G piloting skill 5 + O leg actuators destroyed earlier 3 + O standing up -1). Rolled 12.
-  Success - Akuma AKU-2XK is standing (remaining running MP 0).
-  [Movement select] Red: score 9.603 = dealt 5.42 x1.04 + (HP 137.0 - received 130.37 x0.91 - PSR 0.00) / enemy future 46.82 x my future 10.24 [enemy held at 1606; 6 spots with LOS]
-  [Movement] Red: 1307 SE -> 1307 N, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
-  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 3, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (weapon heat 23 of budget 23 = max 4 + sink 22 - current 2 - movement 1 - other 0; expected dmg 73.33)
-    [Blue fire control] CLATM6: ATM Artemis, ATM HE
-  [Ranged] Blue fires in order: ['CLGaussRifle', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
-    CLGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 9 -> HIT [Clan Gauss Ammo: 4 shots left]
-    CLATM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 4 -> miss [Clan Ammo ATM-6 HE: 3 shots left]
-    CLATM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 6 -> HIT [Clan Ammo ATM-6 HE: 2 shots left]
-    CLATM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 11 -> HIT [Clan Ammo ATM-6 HE: 1 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 4 -> miss [CLAPGaussRifle Ammo: 9 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 7 -> HIT [CLAPGaussRifle Ammo: 8 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 8 -> HIT [CLAPGaussRifle Ammo: 7 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 7 -> HIT [CLAPGaussRifle Ammo: 6 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 8 -> HIT [CLAPGaussRifle Ammo: 5 shots left]
-    CLAPGaussRifle: needs 5 (G gunnery skill 4 + A you walked 1), rolled 9 -> HIT [CLAPGaussRifle Ammo: 4 shots left]
-    CLStreakSRM6: needs 5 (G gunnery skill 4 + A you walked 1), rolled 10 -> HIT
-      [Clan Streak SRM 6 Ammo: 10 shots left]
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 3, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['ISMediumPulseLaser'] (weapon heat 4 of budget 20 = max 4 + sink 22 - current 4 - movement 2 - other 0; expected dmg 4.33)
-    ISMediumPulseLaser: needs 6 (G gunnery skill 4 + A you ran 2 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 7 -> HIT
-  [Resolve] Blue -> Red: CLGaussRifle
-    CLGaussRifle hit for 15:
-      Hit location roll 12 (right table): Head.
-      Head hit - pilot takes 1 hit (3/6), regardless of armor.
-15 damage (BALLISTIC) incoming to Head (armor).
-  [STANDARD/BALLISTIC] 9 armor pts destroyed at armor (9 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/3 remaining).
-  Head destroyed with no live explosive components - no critical roll.
-  Head DESTROYED!
-    Cockpit destroyed from Head destruction.
-  All critical slots in Head marked DESTROYED.
-  3 damage remains, transfers to nowhere (attack finished).
-  [Resolve] Blue -> Red: CLATM6
-    CLATM6 hit: cluster roll 9 +2 (ATM Artemis, ATM HE) on the 6-column table -> 6 connect (18 dmg).
-      Group 1/3: Hit location roll 8 (right table): Center Torso.
-6 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (25 -> 19/29 remaining).
-  Check for possible critical. Roll a 2.
-    No critical hit.
-      Group 2/3: Hit location roll 11 (right table): Left Leg.
-6 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (10 -> 4/19 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-    1/2 Criticals: Left Leg was already fully cratered at the start of this round - transfers to Left Torso.
-    1/2 Criticals: Left Torso was already fully cratered at the start of this round - transfers to Center Torso.
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (26 -> 24 remaining).
+      Additional critical hit due to TAC.
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
@@ -1076,197 +1104,359 @@ Stand attempt 1: needs 7 (G piloting skill 5 + O leg actuators destroyed earlier
     10: ISDouble Heat Sink (slot 10)
     11: ISDouble Heat Sink (slot 11)
     12: ISMediumPulseLaser (slot 12)
-    Slot roll: 1 on 1D12 (one die over the 12 slots that can take the hit; p.94).
-    1/2 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'ISDouble Heat Sink', 'ISDouble Heat Sink', 'ISDouble Heat Sink', 'ISMediumPulseLaser']
-      Engine hit (1/3).
-    2/2 Criticals: Left Leg was already fully cratered at the start of this round - transfers to Left Torso.
-    2/2 Criticals: Left Torso was already fully cratered at the start of this round - transfers to Center Torso.
-  Critical hit pool at Center Torso:
-    1: Engine (slot 2)
-    2: Engine (slot 3)
-    3: Gyro (slot 4)
-    4: Gyro (slot 5)
-    5: Engine (slot 6)
-    6: Engine (slot 7)
-    7: Engine (slot 8)
-    8: ISDouble Heat Sink (slot 9)
-    9: ISDouble Heat Sink (slot 10)
-    10: ISDouble Heat Sink (slot 11)
-    11: ISMediumPulseLaser (slot 12)
-    Slot roll: 10 on 1D11 (one die over the 11 slots that can take the hit; p.94).
-    2/2 Criticals: ISDouble Heat Sink slot hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'ISDouble Heat Sink', 'ISDouble Heat Sink', 'DESTROYED', 'ISMediumPulseLaser']
+    1/1 Criticals: Center Torso slot roll: 1D6 6 (lower block), 1D6 3 (slot 9).
+    1/1 Criticals: ISDouble Heat Sink slot hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'DESTROYED', 'ISDouble Heat Sink', 'ISDouble Heat Sink', 'ISMediumPulseLaser']
       Heat sink destroyed (ISDouble Heat Sink) - heat dissipation reduced (now 20).
+      Group 4/6: Hit location roll 9 (right table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/19 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+      Group 5/6: Hit location roll 7 (right table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/19 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+      Group 6/6: Hit location roll 6 (right table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (13 -> 11 remaining).
+  [Resolve] Red -> Blue: ISHeavyPPC
+    ISHeavyPPC hit for 15:
+      Hit location roll 7 (left table): Left Torso.
+15 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 13 armor pts destroyed at armor (13 -> 0 remaining). 2 damage applied to structure [STANDARD] (19 -> 17/19 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: Laser Heat Sink (slot 1)
+    2: Laser Heat Sink (slot 2)
+    3: CLERMediumLaser (slot 3)
+    4: CLERMediumLaser (slot 4)
+    5: CLERMediumLaser (slot 5)
+    6: Clan Ammo ATM-6 (slot 6)
+    7: Clan Streak SRM 6 Ammo (slot 7)
+    8: CLAPGaussRifle Ammo (slot 8)
+    1/1 Criticals: Left Torso slot roll: 1D6 6 (lower block), 1D6 5 (slot 11), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 2 (slot 2).
+    1/1 Criticals: Laser Heat Sink slot hit.
+      Current crit slots in Left Torso: ['Laser Heat Sink', 'DESTROYED', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'Clan Ammo ATM-6', 'Clan Streak SRM 6 Ammo', 'CLAPGaussRifle Ammo', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel']
+      Heat sink destroyed (Laser Heat Sink) - heat dissipation reduced (now 20).
+  [Resolve] Red -> Blue: ISMediumPulseLaser
+    ISMediumPulseLaser hit for 6:
+      Hit location roll 11 (left table): Right Leg.
+6 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 6 armor pts destroyed at armor (10 -> 4 remaining).
+  [Resolve] Red -> Blue: ISMML9
+    ISMML9 hit: cluster roll 9 (MML SRM rounds) on the 9-column table -> 7 connect (14 dmg).
+      Group 1/7: Hit location roll 11 (left table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (4 -> 2 remaining).
+      Group 2/7: Hit location roll 6 (left table): Left Leg.
+2 damage (MISSILE) incoming to Left Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (31 -> 29 remaining).
+      Group 3/7: Hit location roll 12 (left table): Head.
+      Head hit - pilot takes 1 hit (2/6), regardless of armor.
+2 damage (MISSILE) incoming to Head (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (5 -> 3 remaining).
+      Group 4/7: Hit location roll 8 (left table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (7 -> 5 remaining).
+      Group 5/7: Hit location roll 10 (left table): Right Arm.
+2 damage (MISSILE) incoming to Right Arm (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (18 -> 16 remaining).
+      Group 6/7: Hit location roll 8 (left table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (5 -> 3 remaining).
+      Group 7/7: Hit location roll 7 (left table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (17 -> 15/19 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: Laser Heat Sink (slot 1)
+    2: CLERMediumLaser (slot 3)
+    3: CLERMediumLaser (slot 4)
+    4: CLERMediumLaser (slot 5)
+    5: Clan Ammo ATM-6 (slot 6)
+    6: Clan Streak SRM 6 Ammo (slot 7)
+    7: CLAPGaussRifle Ammo (slot 8)
+    1/2 Criticals: Left Torso slot roll: 1D6 3 (upper block), 1D6 6 (slot 6).
+    1/2 Criticals: Clan Ammo ATM-6 slot hit.
+      Current crit slots in Left Torso: ['Laser Heat Sink', 'DESTROYED', 'CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'DESTROYED', 'Clan Streak SRM 6 Ammo', 'CLAPGaussRifle Ammo', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel']
+  Critical hit pool at Left Torso:
+    1: Laser Heat Sink (slot 1)
+    2: CLERMediumLaser (slot 3)
+    3: CLERMediumLaser (slot 4)
+    4: CLERMediumLaser (slot 5)
+    5: Clan Streak SRM 6 Ammo (slot 7)
+    6: CLAPGaussRifle Ammo (slot 8)
+    2/2 Criticals: Left Torso slot roll: 1D6 4 (lower block), 1D6 6 (slot 12), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 3 (slot 3).
+    2/2 Criticals: CLERMediumLaser slot hit.
+      Current crit slots in Left Torso: ['Laser Heat Sink', 'DESTROYED', 'DESTROYED', 'CLERMediumLaser', 'CLERMediumLaser', 'DESTROYED', 'Clan Streak SRM 6 Ammo', 'CLAPGaussRifle Ammo', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel']
+PSR trigger: 35 armor+structure lost this phase (>=20) -> +1.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 12.
+  Succeeded - remains standing.
+Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 5.
+  Pilot stays conscious.
+PSR trigger: 48 armor+structure lost this phase (>=20) -> +1.
+Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 12.
+  Succeeded - remains standing.
+Attack Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 6.
+  Pilot knocked unconscious.
+  [Heat] Red: 0 + movement 1 + weapons 24 + engine 0 - sinks 20 -> 5
+  [Heat] Red: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue: 4 + movement 0 + weapons 10 + engine 0 - sinks 20 -> 0
+  [End] Red is now CRIPPLED (BattleMech Manual definition).
+  -- end of turn 21: Red @ 1015 SW: HP 131, pilot hits 3, engine 0, gyro 0, heat 5 [UNCONSCIOUS]
+  -- end of turn 21: Blue @ 0913 NW: HP 239, pilot hits 2, engine 0, gyro 0, heat 0
+
+=== TURN 22 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 8).
+  [Movement select] Blue: score 1161.681 = dealt 90.43 x1.06 + (HP 373.0 - received 0.00 x1.02 - PSR 0.00) / enemy future 7.26 x my future 20.74 [two-ply, 139 of 363 spots (grid search) x 1 replies (short list); modeled reply Red -> 1015 SW Stand Still]
+  [Movement] Blue: 0913 NW -> 1113 SW, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 3) - includes a backward move
+  [Movement] Red: all crew unconscious - skips movement (immobile).
+  [Ranged] Blue -> Red: range 3, base TN 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1); firing ['CLATM6', 'CLATM6', 'CLATM6', 'CLStreakSRM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLGaussRifle'] (aimed at Center Torso) (weapon heat 23 of budget 23 = max 4 + sink 20 - current 0 - movement 1 - other 0; expected dmg 88.00)
+    [Blue fire control] CLATM6: ATM Artemis, ATM HE
+  [Ranged] Blue fires in order: ['CLGaussRifle', 'CLATM6', 'CLATM6', 'CLATM6', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLAPGaussRifle', 'CLStreakSRM6'].
+    CLGaussRifle: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1) aimed at Center Torso, rolled 9 -> HIT [Clan Gauss Ammo: 7 shots left]
+    CLATM6: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1), rolled 5 -> HIT [Clan Ammo ATM-6 HE: 2 shots left]
+    CLATM6: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1), rolled 10 -> HIT [Clan Ammo ATM-6 HE: 1 shots left]
+    CLATM6: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1), rolled 6 -> HIT [Clan Ammo ATM-6 HE: 0 shots left]
+    CLAPGaussRifle: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1) aimed at Center Torso, rolled 9 -> HIT [CLAPGaussRifle Ammo: 5 shots left]
+    CLAPGaussRifle: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1) aimed at Center Torso, rolled 7 -> HIT [CLAPGaussRifle Ammo: 4 shots left]
+    CLAPGaussRifle: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1) aimed at Center Torso, rolled 6 -> HIT [CLAPGaussRifle Ammo: 3 shots left]
+    CLAPGaussRifle: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1) aimed at Center Torso, rolled 7 -> HIT [CLAPGaussRifle Ammo: 2 shots left]
+    CLAPGaussRifle: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1) aimed at Center Torso, rolled 9 -> HIT [CLAPGaussRifle Ammo: 1 shots left]
+    CLAPGaussRifle: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1) aimed at Center Torso, rolled 10 -> HIT [CLAPGaussRifle Ammo: 0 shots left]
+    CLStreakSRM6: needs 2 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 1), rolled 7 -> HIT
+      [Clan Streak SRM 6 Ammo: 9 shots left]
+  [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
+  [Resolve] Blue -> Red: CLGaussRifle
+    CLGaussRifle hit for 15: aimed at Center Torso, 1D6 6 - on target.
+15 damage (BALLISTIC) incoming to Center Torso (armor).
+  [STANDARD/BALLISTIC] 15 armor pts destroyed at armor (24 -> 9 remaining).
+  [Resolve] Blue -> Red: CLATM6
+    CLATM6 hit: cluster roll 6 +2 (ATM Artemis, ATM HE) on the 6-column table -> 4 connect (12 dmg).
+      Group 1/2: Hit location roll 5 (right table): Right Arm.
+6 damage (MISSILE) incoming to Right Arm (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (10 -> 4/15 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+      Group 2/2: Hit location roll 2 (right table): Right Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 8 -> Center Torso
+6 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 6 armor pts destroyed at armor (9 -> 3 remaining).
+      Additional critical hit due to TAC.
+  Check for possible critical. Roll a 3.
+    No critical hit.
+  [Resolve] Blue -> Red: CLATM6
+    CLATM6 hit: cluster roll 9 +2 (ATM Artemis, ATM HE) on the 6-column table -> 6 connect (18 dmg).
+      Group 1/3: Hit location roll 10 (right table): Left Arm.
+6 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 6 armor pts destroyed at armor (6 -> 0 remaining).
+      Group 2/3: Hit location roll 8 (right table): Center Torso.
+6 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 3 armor pts destroyed at armor (3 -> 0 remaining). 3 damage applied to structure [STANDARD] (27 -> 24/29 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
       Group 3/3: Hit location roll 6 (right table): Right Leg.
 6 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 6 armor pts destroyed at armor (14 -> 8 remaining).
+  [STANDARD/MISSILE] 6 armor pts destroyed at armor (11 -> 5 remaining).
   [Resolve] Blue -> Red: CLATM6
-    CLATM6 hit: cluster roll 7 +2 (ATM Artemis, ATM HE) on the 6-column table -> 5 connect (15 dmg).
-      Group 1/3: Hit location roll 8 (right table): Center Torso.
-6 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (19 -> 13/29 remaining).
-  Check for possible critical. Roll a 8.
+    CLATM6 hit: cluster roll 5 +2 (ATM Artemis, ATM HE) on the 6-column table -> 4 connect (12 dmg).
+      Group 1/2: Hit location roll 5 (right table): Right Arm.
+6 damage (MISSILE) incoming to Right Arm (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (4 -> 0/15 remaining).
+  Right Arm destroyed with no live explosive components - no critical roll.
+  Right Arm DESTROYED!
+  All critical slots in Right Arm marked DESTROYED.
+  2 damage remains, transfers to Right Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/19 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  Right Torso DESTROYED!
+  All critical slots in Right Torso marked DESTROYED.
+  Right Arm also destroyed (side torso rule).
+  All critical slots in Right Arm marked DESTROYED.
+  0 damage remains, transfers to Center Torso.
+      Group 2/2: Hit location roll 10 (right table): Left Arm.
+6 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (15 -> 9/15 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3: aimed at Center Torso, 1D6 3 - rolls for location.
+      Hit location roll 10 (right table): Left Arm.
+3 damage (BALLISTIC) incoming to Left Arm (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (9 -> 6/15 remaining).
+  Check for possible critical. Roll a 9.
     1 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 2)
-    2: Engine (slot 3)
-    3: Gyro (slot 4)
-    4: Gyro (slot 5)
-    5: Engine (slot 6)
-    6: Engine (slot 7)
-    7: Engine (slot 8)
-    8: ISDouble Heat Sink (slot 9)
-    9: ISDouble Heat Sink (slot 10)
-    10: ISMediumPulseLaser (slot 12)
-    Slot roll: 6 on 1D10 (one die over the 10 slots that can take the hit; p.94).
-    1/1 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'ISDouble Heat Sink', 'ISDouble Heat Sink', 'DESTROYED', 'ISMediumPulseLaser']
-      Engine hit (2/3).
-      Group 2/3: Hit location roll 7 (right table): Right Torso.
-6 damage (MISSILE) incoming to Right Torso (armor).
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (13 -> 7/29 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 2)
-    2: Engine (slot 3)
-    3: Gyro (slot 4)
-    4: Gyro (slot 5)
-    5: Engine (slot 6)
-    6: Engine (slot 8)
-    7: ISDouble Heat Sink (slot 9)
-    8: ISDouble Heat Sink (slot 10)
-    9: ISMediumPulseLaser (slot 12)
-    Slot roll: 6 on 1D9 (one die over the 9 slots that can take the hit; p.94).
-    1/2 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'DESTROYED', 'ISDouble Heat Sink', 'ISDouble Heat Sink', 'DESTROYED', 'ISMediumPulseLaser']
-      Engine hit (3/3).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 2)
-    2: Engine (slot 3)
-    3: Gyro (slot 4)
-    4: Gyro (slot 5)
-    5: Engine (slot 6)
-    6: ISDouble Heat Sink (slot 9)
-    7: ISDouble Heat Sink (slot 10)
-    8: ISMediumPulseLaser (slot 12)
-    Slot roll: 8 on 1D8 (one die over the 8 slots that can take the hit; p.94).
-    2/2 Criticals: ISMediumPulseLaser slot hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'DESTROYED', 'ISDouble Heat Sink', 'ISDouble Heat Sink', 'DESTROYED', 'DESTROYED']
-      Group 3/3: Hit location roll 5 (right table): Right Arm.
-3 damage (MISSILE) incoming to Right Arm (armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (7 -> 4/29 remaining).
+  Critical hit pool at Left Arm:
+    1: Shoulder (slot 1)
+    2: Upper Arm Actuator (slot 2)
+    3: Lower Arm Actuator (slot 3)
+    4: ISHeavyPPC (slot 4)
+    5: ISHeavyPPC (slot 5)
+    6: ISHeavyPPC (slot 6)
+    7: ISHeavyPPC (slot 7)
+    8: ISMediumPulseLaser (slot 8)
+    1/1 Criticals: Left Arm slot roll: 1D6 5 (lower block), 1D6 2 (slot 8).
+    1/1 Criticals: ISMediumPulseLaser slot hit.
+      Current crit slots in Left Arm: ['Shoulder', 'Upper Arm Actuator', 'Lower Arm Actuator', 'ISHeavyPPC', 'ISHeavyPPC', 'ISHeavyPPC', 'ISHeavyPPC', 'DESTROYED', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel', 'Endo-Steel']
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3: aimed at Center Torso, 1D6 5 - on target.
+3 damage (BALLISTIC) incoming to Center Torso (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (24 -> 21/29 remaining).
   Check for possible critical. Roll a 5.
     No critical hit.
   [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 2 (right table): Right Torso.
-      Roll of 2 - Through-Armor Critical (floating) triggered.
-      Floating TAC re-roll: 8 -> Center Torso
+    CLAPGaussRifle hit for 3: aimed at Center Torso, 1D6 1 - rolls for location.
+      Hit location roll 5 (right table): Right Arm.
+3 damage (BALLISTIC) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (21 -> 18/29 remaining).
+  Check for possible critical. Roll a 3.
+    No critical hit.
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3: aimed at Center Torso, 1D6 4 - on target.
 3 damage (BALLISTIC) incoming to Center Torso (armor).
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (4 -> 1/29 remaining).
-  Check for possible critical. Roll a 9.
-    1 critical hit(s).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (18 -> 15/29 remaining).
+  Check for possible critical. Roll a 10.
+    2 critical hit(s).
   Critical hit pool at Center Torso:
-    1: Engine (slot 2)
-    2: Engine (slot 3)
-    3: Gyro (slot 4)
-    4: Gyro (slot 5)
-    5: Engine (slot 6)
-    6: ISDouble Heat Sink (slot 9)
-    7: ISDouble Heat Sink (slot 10)
-    Slot roll: 7 on 1D7 (one die over the 7 slots that can take the hit; p.94).
-    1/1 Criticals: ISDouble Heat Sink slot hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'DESTROYED', 'ISDouble Heat Sink', 'DESTROYED', 'DESTROYED', 'DESTROYED']
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Engine (slot 6)
+    7: Engine (slot 7)
+    8: Engine (slot 8)
+    9: ISDouble Heat Sink (slot 10)
+    10: ISDouble Heat Sink (slot 11)
+    11: ISMediumPulseLaser (slot 12)
+    1/2 Criticals: Center Torso slot roll: 1D6 6 (lower block), 1D6 5 (slot 11).
+    1/2 Criticals: ISDouble Heat Sink slot hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'DESTROYED', 'ISDouble Heat Sink', 'DESTROYED', 'ISMediumPulseLaser']
       Heat sink destroyed (ISDouble Heat Sink) - heat dissipation reduced (now 18).
-      Additional critical hit due to TAC.
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Engine (slot 6)
+    7: Engine (slot 7)
+    8: Engine (slot 8)
+    9: ISDouble Heat Sink (slot 10)
+    10: ISMediumPulseLaser (slot 12)
+    2/2 Criticals: Center Torso slot roll: 1D6 1 (upper block), 1D6 4 (slot 4).
+    2/2 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'DESTROYED', 'Gyro', 'Engine', 'Engine', 'Engine', 'DESTROYED', 'ISDouble Heat Sink', 'DESTROYED', 'ISMediumPulseLaser']
+      Gyro hit (1/2).
+  [Resolve] Blue -> Red: CLAPGaussRifle
+    CLAPGaussRifle hit for 3: aimed at Center Torso, 1D6 6 - on target.
+3 damage (BALLISTIC) incoming to Center Torso (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (15 -> 12/29 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
   Critical hit pool at Center Torso:
-    1: Engine (slot 2)
-    2: Engine (slot 3)
-    3: Gyro (slot 4)
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
     4: Gyro (slot 5)
     5: Engine (slot 6)
-    6: ISDouble Heat Sink (slot 9)
-    Slot roll: 4 on 1D6 (one die over the 6 slots that can take the hit; p.94).
-    1/1 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Engine', 'DESTROYED', 'DESTROYED', 'ISDouble Heat Sink', 'DESTROYED', 'DESTROYED', 'DESTROYED']
-      Gyro hit (1/2).
+    6: Engine (slot 7)
+    7: Engine (slot 8)
+    8: ISDouble Heat Sink (slot 10)
+    9: ISMediumPulseLaser (slot 12)
+    1/1 Criticals: Center Torso slot roll: 1D6 3 (upper block), 1D6 2 (slot 2).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Engine', 'Engine', 'Engine', 'DESTROYED', 'ISDouble Heat Sink', 'DESTROYED', 'ISMediumPulseLaser']
+      Engine hit (1/3).
   [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 7 (right table): Right Torso.
-3 damage (BALLISTIC) incoming to Right Torso (armor).
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/29 remaining).
-  Center Torso destroyed with no live explosive components - no critical roll.
-  Center Torso DESTROYED!
-    Engine hit (4/3) from Center Torso destruction.
-    Engine hit (5/3) from Center Torso destruction.
-    Gyro hit (2/2) from Center Torso destruction.
-    Engine hit (6/3) from Center Torso destruction.
-    Heat sink destroyed (ISDouble Heat Sink) from Center Torso destruction - heat dissipation reduced (now 16).
-  All critical slots in Center Torso marked DESTROYED.
-  2 damage remains, transfers to nowhere (attack finished).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 7 (right table): Right Torso.
-3 damage (BALLISTIC) incoming to Right Torso (armor).
-  Right Torso already destroyed - damage transfers to Center Torso.
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 7 (right table): Right Torso.
-3 damage (BALLISTIC) incoming to Right Torso (armor).
-  Right Torso already destroyed - damage transfers to Center Torso.
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Blue -> Red: CLAPGaussRifle
-    CLAPGaussRifle hit for 3:
-      Hit location roll 6 (right table): Right Leg.
-3 damage (BALLISTIC) incoming to Right Leg (armor).
-  [STANDARD/BALLISTIC] 3 armor pts destroyed at armor (8 -> 5 remaining).
+    CLAPGaussRifle hit for 3: aimed at Center Torso, 1D6 5 - on target.
+3 damage (BALLISTIC) incoming to Center Torso (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (12 -> 9/29 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
   [Resolve] Blue -> Red: CLStreakSRM6
     CLStreakSRM6 hit: Streak - all 6 missiles hit (12 dmg).
       Group 1/6: Hit location roll 7 (right table): Right Torso.
 2 damage (MISSILE) incoming to Right Torso (armor).
   Right Torso already destroyed - damage transfers to Center Torso.
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-      Group 2/6: Hit location roll 9 (right table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  Left Torso already destroyed - damage transfers to Center Torso.
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-      Group 3/6: Hit location roll 11 (right table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (4 -> 2/19 remaining).
-  Check for possible critical. Roll a 5.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (9 -> 7/29 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 3)
+    3: Gyro (slot 5)
+    4: Engine (slot 6)
+    5: Engine (slot 7)
+    6: Engine (slot 8)
+    7: ISDouble Heat Sink (slot 10)
+    8: ISMediumPulseLaser (slot 12)
+    1/1 Criticals: Center Torso slot roll: 1D6 6 (lower block), 1D6 2 (slot 8).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Engine', 'Engine', 'DESTROYED', 'DESTROYED', 'ISDouble Heat Sink', 'DESTROYED', 'ISMediumPulseLaser']
+      Engine hit (2/3).
+      Group 2/6: Hit location roll 12 (right table): Head.
+      Head hit - pilot takes 1 hit (4/6), regardless of armor.
+2 damage (MISSILE) incoming to Head (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (3 -> 1 remaining).
+      Group 3/6: Hit location roll 8 (right table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/29 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 3)
+    3: Gyro (slot 5)
+    4: Engine (slot 6)
+    5: Engine (slot 7)
+    6: ISDouble Heat Sink (slot 10)
+    7: ISMediumPulseLaser (slot 12)
+    1/1 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 2 (slot 8), that slot cannot take the hit, roll again, 1D6 5 (lower block), 1D6 1 (slot 7).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Engine', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'ISDouble Heat Sink', 'DESTROYED', 'ISMediumPulseLaser']
+      Engine hit (3/3).
+      Group 4/6: Hit location roll 2 (right table): Right Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 4 -> Right Arm
+2 damage (MISSILE) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (5 -> 3/29 remaining).
+  Check for possible critical. Roll a 7.
     No critical hit.
-      Group 4/6: Hit location roll 11 (right table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/19 remaining).
-  Left Leg destroyed with no live explosive components - no critical roll.
-  Left Leg DESTROYED!
-  All critical slots in Left Leg marked DESTROYED.
-  0 damage remains, transfers to Left Torso.
-      Group 5/6: Hit location roll 9 (right table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  Left Torso already destroyed - damage transfers to Center Torso.
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-      Group 6/6: Hit location roll 11 (right table): Left Leg.
-2 damage (MISSILE) incoming to Left Leg (armor).
-  Left Leg already destroyed - damage transfers to Left Torso.
-  Left Torso already destroyed - damage transfers to Center Torso.
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Resolve] Red -> Blue: ISMediumPulseLaser
-    ISMediumPulseLaser hit for 6:
-      Hit location roll 6 (left table): Left Leg.
-6 damage (ENERGY) incoming to Left Leg (armor).
-  [STANDARD/ENERGY] 6 armor pts destroyed at armor (31 -> 25 remaining).
-  [Heat] Blue: 2 + movement 1 + weapons 23 + engine 0 - sinks 22 -> 4
-  -- end of turn 13: Red @ 1307 N: HP 59, pilot hits 3, engine 6, gyro 2, heat 4 [DESTROYED (Head Destroyed)]
-  -- end of turn 13: Blue @ 1606 N: HP 266, pilot hits 0, engine 0, gyro 0, heat 4
+      Additional critical hit due to TAC (at Center Torso: Right Arm was already destroyed).
+  Check for possible critical. Roll a 2.
+    No critical hit.
+      Group 5/6: Hit location roll 6 (right table): Right Leg.
+2 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (5 -> 3 remaining).
+      Group 6/6: Hit location roll 8 (right table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (3 -> 1/29 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 3)
+    3: Gyro (slot 5)
+    4: Engine (slot 6)
+    5: ISDouble Heat Sink (slot 10)
+    6: ISMediumPulseLaser (slot 12)
+    1/1 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 1 (slot 1).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Engine', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'ISDouble Heat Sink', 'DESTROYED', 'ISMediumPulseLaser']
+      Engine hit (4/3).
+  [Heat] Blue: 0 + movement 1 + weapons 23 + engine 0 - sinks 20 -> 4
+  -- end of turn 22: Red @ 1015 SW: HP 44, pilot hits 4, engine 4, gyro 1, heat 5 [UNCONSCIOUS, DESTROYED (Engine Destroyed)]
+  -- end of turn 22: Blue @ 1113 SW: HP 239, pilot hits 2, engine 0, gyro 0, heat 4
 
->>> Battle over on turn 13: Red destroyed. <<<
+>>> Battle over on turn 22: Red destroyed. <<<

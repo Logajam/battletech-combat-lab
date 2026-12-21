@@ -231,6 +231,7 @@ function act0(t, kind, info = {}) {
     case "perf-rec": if (!window.PERFREC) return; UI.menu = false; drawMenu();
       if (PERFREC.on()) { PERFREC.stop(); perfCard(); } else { PERFREC.start(); toast("Recording performance. To stop it and see the report: Menu, Troubleshooting."); }
       break;
+    case "snapshot": UI.menu = false; drawMenu(); snapshotNow(); return;
     case "perf-show": UI.menu = false; drawMenu(); perfCard(); return;
     case "perf-copy": if (window.PERFREC && window.BUGREPORT) BUGREPORT.copy(PERFREC.text()).then((ok) => toast(ok ? "Performance report copied: paste it into a message" : "Could not copy here: use Download report")); return;
     case "perf-download": if (window.PERFREC && window.BUGREPORT) BUGREPORT.download(PERFREC.text(), `battlerom-performance-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.txt`); return;

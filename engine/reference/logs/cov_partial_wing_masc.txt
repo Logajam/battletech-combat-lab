@@ -266,7 +266,7 @@ Stand attempt 1: needs 5 (G piloting skill 5 + O legs destroyed earlier 1 + O st
     2: Upper Leg Actuator (slot 2)
     3: Lower Leg Actuator (slot 3)
     4: Foot Actuator (slot 4)
-    Slot roll: 2 on 1D4 (one die over the 4 slots that can take the hit; p.94).
+    1/1 Criticals: Rear Right Leg slot roll: 1D6 2 (slot 2).
     1/1 Criticals: Upper Leg Actuator hit.
       Current crit slots in Rear Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Rear Right Leg (1 destroyed there) - walk MP now 6.

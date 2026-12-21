@@ -1,7 +1,7 @@
 # scenario hy_duel_hunchback_woods, Hydra drives Red
-# seed 1: winner Red, 5 turns
-#   Red: 166.0 of 243.0 armor + structure left, team destroyed False, units 1, 10 hits of 14 attacks, 116.0 damage dealt
-#   Blue: 122.0 of 243.0 armor + structure left, team destroyed True, units 1, 5 hits of 15 attacks, 70.0 damage dealt
+# seed 1: winner Red, 7 turns
+#   Red: 166.0 of 243.0 armor + structure left, team destroyed False, units 1, 12 hits of 16 attacks, 122.0 damage dealt
+#   Blue: 116.0 of 243.0 armor + structure left, team destroyed True, units 1, 5 hits of 15 attacks, 70.0 damage dealt
 # log
   Deployment: Blue home edge W (0101-0117).
   Deployment: Blue placed at 0105.
@@ -239,18 +239,18 @@ No running MP available - cannot attempt to stand (minimum movement rule). Remai
     9: Engine (slot 9)
     10: Engine (slot 10)
     11: Heat Sink (slot 11)
-    Slot roll: 7 on 1D11 (one die over the 11 slots that can take the hit; p.94).
-    1/1 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Engine', 'Heat Sink', '-Empty-']
-      Gyro hit (1/2).
+    1/1 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 3 (slot 9).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'Heat Sink', '-Empty-']
+      Engine hit (1/3).
   [Resolve] Red -> Blue: Small Laser
     Small Laser hit for 3:
-      Hit location roll 4 (right table): Right Arm.
+      Hit location roll 5 (right table): Right Arm.
 3 damage (ENERGY) incoming to Right Arm (armor).
   Right Arm already destroyed - damage transfers to Right Torso.
   Right Torso already destroyed - damage transfers to Center Torso.
   [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (11 -> 8/16 remaining).
-  Check for possible critical. Roll a 10.
+  Check for possible critical. Roll a 11.
     2 critical hit(s).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
@@ -259,44 +259,55 @@ No running MP available - cannot attempt to stand (minimum movement rule). Remai
     4: Gyro (slot 4)
     5: Gyro (slot 5)
     6: Gyro (slot 6)
-    7: Engine (slot 8)
-    8: Engine (slot 9)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
     9: Engine (slot 10)
     10: Heat Sink (slot 11)
-    Slot roll: 8 on 1D10 (one die over the 10 slots that can take the hit; p.94).
+    1/2 Criticals: Center Torso slot roll: 1D6 3 (upper block), 1D6 3 (slot 3).
     1/2 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'DESTROYED', 'Engine', 'Heat Sink', '-Empty-']
-      Engine hit (1/3).
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'Heat Sink', '-Empty-']
+      Engine hit (2/3).
   Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
+    3: Gyro (slot 4)
+    4: Gyro (slot 5)
+    5: Gyro (slot 6)
+    6: Gyro (slot 7)
     7: Engine (slot 8)
     8: Engine (slot 10)
     9: Heat Sink (slot 11)
-    Slot roll: 5 on 1D9 (one die over the 9 slots that can take the hit; p.94).
+    2/2 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 4 (slot 4).
     2/2 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'DESTROYED', 'Engine', 'DESTROYED', 'Engine', 'Heat Sink', '-Empty-']
-      Gyro hit (2/2).
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'Heat Sink', '-Empty-']
+      Gyro hit (1/2).
   [Resolve] Blue -> Red: Autocannon/20
     Autocannon/20 hit for 20:
       Hit location roll 5 (right table): Right Arm.
 20 damage (BALLISTIC) incoming to Right Arm (armor).
   [STANDARD/BALLISTIC] 16 armor pts destroyed at armor (16 -> 0 remaining). 4 damage applied to structure [STANDARD] (8 -> 4/8 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Right Arm:
+    1: Shoulder (slot 1)
+    2: Upper Arm Actuator (slot 2)
+    3: Lower Arm Actuator (slot 3)
+    4: Hand Actuator (slot 4)
+    5: Medium Laser (slot 5)
+    1/1 Criticals: Right Arm slot roll: 1D6 3 (slot 3).
+    1/1 Criticals: Lower Arm Actuator hit.
+      Current crit slots in Right Arm: ['Shoulder', 'Upper Arm Actuator', 'DESTROYED', 'Hand Actuator', 'Medium Laser', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
 PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Red: Attack Phase PSR: needs 10 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O legs destroyed earlier 4). Rolled 5.
+Red: Attack Phase PSR: needs 10 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O legs destroyed earlier 4). Rolled 4.
   Failed - falls.
-FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 2 falling damage (halved: water, p.115) (1D6 5: front table, 5-pt clusters).
-  Fall cluster (2 dmg): rolled 5 -> Right Leg
-2 damage (IMPACT) incoming to Right Leg (armor).
-  [STANDARD/IMPACT] 2 armor pts destroyed at armor (15 -> 13 remaining).
-    Hull breach check, Right Leg under water: rolled 5 - holds.
-  Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
+FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 2 falling damage (halved: water, p.115) (1D6 3: front table, 5-pt clusters).
+  Fall cluster (2 dmg): rolled 8 -> Left Torso
+2 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/12 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+    Hull breach check, Left Torso under water: rolled 6 - holds.
+  Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
     Red's Left Torso has no armor left and is under water - BREACHED (p.127).
     Red's Left Torso floods - its components stop working (p.127).
     The Left Arm on that side is breached with it (p.127).
@@ -304,7 +315,70 @@ FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 2 falling damage (halved:
     Red's Right Arm has no armor left and is under water - BREACHED (p.127).
     Red's Right Arm floods - its components stop working (p.127).
   [Heat] Red: 4 + movement 2 + weapons 8 + engine 0 - sinks 11 - water 6 -> 0
+  [Heat] Blue: 6 + movement 0 + weapons 8 + engine 10 - sinks 11 -> 13
+  [Heat] Blue: heat 13 -> next turn -2 Walking MP, +2 to ranged attacks.
+  [End] Blue is now CRIPPLED (BattleMech Manual definition).
   -- end of turn 5: Red @ 0908 NW: HP 166, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 5: Blue @ 0907 SE: HP 122, pilot hits 0, engine 1, gyro 2, heat 6 [PRONE, DESTROYED (Gyro Destroyed)]
+  -- end of turn 5: Blue @ 0907 SE: HP 122, pilot hits 0, engine 2, gyro 1, heat 13 [PRONE]
 
->>> Battle over on turn 5: Blue destroyed. <<<
+=== TURN 6 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 6).
+No running MP available - cannot attempt to stand (minimum movement rule). Remains prone.
+  [Movement] Blue: still prone at 0907.
+Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 9.
+  Success - Hunchback HBK-4G is standing (remaining running MP 0).
+  [Movement select] Red: Hydra: rate 2.585 = (team 12.1 + gain 5.55 on Blue) / (team 6.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 6 spots)
+  [Movement] Red: 0908 NW -> 0908 N, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
+  [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + O partial cover 1 + O your heat 2 + O firing while prone 2); firing nothing (weapon heat 0 of budget 0 = max 4 + sink 11 - current 13 - movement 0 - other 10; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 1, base TN 5 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + O target is prone -2); firing ['Small Laser'] (weapon heat 1 of budget 15 = max 4 + sink 13 - current 0 - movement 2 - other 0; expected dmg 2.50)
+    Small Laser: needs 5 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + O target is prone -2), rolled 7 -> HIT
+  [Resolve] Red -> Blue: Small Laser
+    Small Laser hit for 3:
+      Hit location roll 7 (right table): Right Torso.
+3 damage (ENERGY) incoming to Right Torso (armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (8 -> 5/16 remaining).
+  Check for possible critical. Roll a 4.
+    No critical hit.
+  [Heat] Red: 0 + movement 2 + weapons 1 + engine 0 - sinks 11 - water 2 -> 0
+  [Heat] Blue: 13 + movement 0 + weapons 0 + engine 10 - sinks 11 -> 12
+  [Heat] Blue: heat 12 -> next turn -2 Walking MP, +1 to ranged attacks.
+  -- end of turn 6: Red @ 0908 N: HP 166, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 6: Blue @ 0907 SE: HP 119, pilot hits 0, engine 2, gyro 1, heat 12 [PRONE]
+
+=== TURN 7 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 7).
+No running MP available - cannot attempt to stand (minimum movement rule). Remains prone.
+  [Movement] Blue: still prone at 0907.
+  [Movement select] Red: Hydra: rate 2.870 = (team 12.3 + gain 6.87 on Blue) / (team 6.7 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 6 spots)
+  [Movement] Red: 0908 N -> 0908 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 1 / run 2 / jump 0)
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + O partial cover 1 + O your heat 1 + O firing while prone 2); firing nothing (weapon heat 0 of budget 0 = max 4 + sink 11 - current 12 - movement 0 - other 10; expected dmg 0.00)
+  [Ranged] Red -> Blue: range 1, base TN 3 (G gunnery skill 4 + O woods in the target's hex 1 + O target is prone -2); firing ['Small Laser'] (weapon heat 1 of budget 17 = max 4 + sink 13 - current 0 - movement 0 - other 0; expected dmg 2.92)
+    Small Laser: needs 3 (G gunnery skill 4 + O woods in the target's hex 1 + O target is prone -2), rolled 4 -> HIT
+  [Resolve] Red -> Blue: Small Laser
+    Small Laser hit for 3:
+      Hit location roll 6 (right table): Right Leg.
+3 damage (ENERGY) incoming to Right Leg (armor).
+  Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (5 -> 2/16 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Gyro (slot 5)
+    4: Gyro (slot 6)
+    5: Gyro (slot 7)
+    6: Engine (slot 8)
+    7: Engine (slot 10)
+    8: Heat Sink (slot 11)
+    1/1 Criticals: Center Torso slot roll: 1D6 1 (upper block), 1D6 2 (slot 2).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'Heat Sink', '-Empty-']
+      Engine hit (3/3).
+  [Heat] Red: 0 + movement 0 + weapons 1 + engine 0 - sinks 11 - water 2 -> 0
+  -- end of turn 7: Red @ 0908 N: HP 166, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 7: Blue @ 0907 SE: HP 116, pilot hits 0, engine 3, gyro 1, heat 12 [PRONE, DESTROYED (Engine Destroyed)]
+
+>>> Battle over on turn 7: Blue destroyed. <<<

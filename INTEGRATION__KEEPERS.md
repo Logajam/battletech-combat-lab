@@ -127,6 +127,14 @@ reinstated. ... Do you have a method to avoid mutation like that?" This file is 
 - Fingerprint: 24437e860c76
 - Status: built
 
+### K13 - The artillery blast's animation and sound are locked
+- The owner (2026-12-21): "The artillery animation effect and sound is good. Lock it in."
+- Promise: the three explosion sounds (big, ripple, mine), the blast's drawing and its timings are exactly as approved; the camera's focus on the targeted hex
+  (2026-12-21) is outside the lock.
+- Test: web tests/check_web_watch.py::K13
+- Fingerprint: ba95e2196b4e
+- Status: built; approved by the owner
+
 ## Tombstones
 
 ### T1 - The Mech / Hex toggle button in the TAG step
