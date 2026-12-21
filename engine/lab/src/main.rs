@@ -267,6 +267,24 @@ fn page(lab: &Lab, name: &str) -> Option<(&'static str, Vec<u8>)> {
         let kind = if file.ends_with(".png") { "image/png" } else { "text/plain; charset=utf-8" };
         return std::fs::read(dir.join(&file)).ok().map(|b| (kind, b));
     }
+    // THE SOUND LIST AND ITS CLIPS (play_sound.js, engine/lab/web/sounds/): read from the folder so a clip can be swapped without a rebuild
+    if let Some(file) = name.strip_prefix("sounds/") {
+        if file.contains("..") || file.contains('/') || file.contains('\\') {
+            return None;
+        }
+        let dir = match &lab.web {
+            Some(d) => d.join("sounds"),
+            None => lab.paths.root.join("engine").join("lab").join("web").join("sounds"),
+        };
+        let kind = match file.rsplit('.').next() {
+            Some("json") => "application/json",
+            Some("wav") => "audio/wav",
+            Some("mp3") => "audio/mpeg",
+            Some("ogg") => "audio/ogg",
+            _ => "application/octet-stream",
+        };
+        return std::fs::read(dir.join(file)).ok().map(|b| (kind, b));
+    }
     let (_, kind, built_in) = PAGES.iter().find(|(n, _, _)| *n == name)?;
     match &lab.web {
         Some(dir) => std::fs::read(dir.join(name)).ok().map(|b| (*kind, b)),

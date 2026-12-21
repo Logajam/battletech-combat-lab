@@ -178,6 +178,8 @@ def main():
     for n in ("manifest.json", "icon-192.png", "icon-512.png", "logo.svg", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "index.html", "play.html", "app_height.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "boardart.js", "lab_log.js", "bug_report.js", "weapon_names.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "three.min.js", "lab.css", "lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_editor.js", "lab_start.js", "manual.js", "custom_units.js", "online.js", "lab_online.js", "options.json", "mekbay_units.json", "availability.json"):
         shutil.copy(os.path.join(engine, "lab", "web", n), os.path.join(out, n))
     # MegaMek's own picture of every stock 'Mech (tools/make_mechsprites_all.py), loaded one at a time by the 3D view; unchanged, with their credit file
+    # the sound list and its clips (play_sound.js; tests/check_sounds.py)
+    shutil.rmtree(os.path.join(out, "sounds"), ignore_errors=True); shutil.copytree(os.path.join(engine, "lab", "web", "sounds"), os.path.join(out, "sounds"))
     shutil.rmtree(os.path.join(out, "sprites"), ignore_errors=True); shutil.copytree(os.path.join(engine, "lab", "web", "sprites"), os.path.join(out, "sprites"))
     for n in ("wasmio.js", "engine.js", "worker.js", "playworker.js", "coi.js", "coi-sw.js"):
         shutil.copy(os.path.join(engine, "wasm", "web", n), os.path.join(out, n))

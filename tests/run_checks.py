@@ -4,7 +4,7 @@ tests/run_checks.py - the project's checks in one command, chosen by WHAT CHANGE
     python tests/run_checks.py            # the checks this change needs (from the files changed since origin/main)
     python tests/run_checks.py --full     # every Rust and website check: ALWAYS before a merge (CLAUDE.md)
     python tests/run_checks.py --list     # print what would run and why, run nothing
-    python tests/run_checks.py --print-level   # CI: full / pages / art / docs (pages = only website files changed: the targeted level)
+    python tests/run_checks.py --print-level   # CI: full / pages / art / sounds / docs (pages = only website files changed: the targeted level)
     python tests/run_checks.py --full --only rust    # CI (checks.yml): the Rust half alone; `--only web` = the website group alone. They run on two machines at once
     python tests/run_checks.py --full --only web --build-only   # CI's cache warmer (cache-warm.yml): build what that half uses, run no check
     python tests/run_checks.py --full --web-beside   # the website group alongside the Rust checks: ~300 s faster, but timing-sensitive pages flaked (D8)
@@ -16,6 +16,7 @@ Added 2026-10-20 (Claude) after Daniel: "probably need to establish a briefer wa
     docs only (*.md, trial records, licences)             -> only the keepers guard (check_keepers.py, a second)
     Combat Lab art (token / shell / reference art files)  -> the three token tests (Daniel, 2026-11-04) + the low-poly
                                                             reference models and block library (test_lowpoly_ref.py)
+    The sound list only (engine/lab/web/sounds/: clips, sounds.json) -> check_sounds.py alone (the owner, 2026-12-21)
     Lab pages only (engine/lab/web, engine/wasm/web, ...)  -> the website checks + the Lab server check
     anything else (the engine, tools, checks...)          -> the Rust checks + the website + the Lab server
   --full runs every Rust and website check whatever changed; it is the one to run before a merge.
@@ -198,6 +199,10 @@ def kind_of(path):
     if path.startswith(("reference_art/", "tools/token_", "tools/lowpoly_")) or name in ART_TESTS \
             or name.startswith(("INTEGRATION__token", "INTEGRATION__shell", "INTEGRATION__structure_table")) or name == "test_lowpoly_ref.py":
         return "art"
+    # THE SOUND LIST (the owner, 2026-12-21: "Swapping out one sound file for another shouldn't really require full checks. Its kind of the same thing as loading a
+    # different mech"): the clips and sounds.json are data, checked by tests/check_sounds.py alone
+    if path.startswith("engine/lab/web/sounds/") or path == "tests/check_sounds.py":
+        return "sounds"
     if path.startswith(("engine/lab/web/", "engine/wasm/web/")) or path in (
             "tools/build_web_lab.py", "tools/make_lab_demo.py", "tools/publish_web_lab.py", "tests/check_web_ui.py", "tests/check_web_lab.py", "tests/check_web_play.py", "tests/check_web_custom.py", "tests/check_web_boost.py", "tests/check_web_fireui.py", "tests/check_web_view.py", "tools/web_wiring.py", "tests/check_web_hexfire.py", "tests/check_web_spot.py", "tests/check_web_fireorder.py", "tests/check_web_replayfx.py", "tests/check_web_tabletop.py", "tests/check_web_online.py", "tests/check_web_c3.py", "tests/check_web_fx.py", "tests/check_web_watch.py", "tests/check_web_declplay.py", "tests/check_web_perf.py"):
         return "pages"
@@ -250,7 +255,7 @@ def print_level():
     if files is None:
         return "full"
     kinds = {kind_of(f) for f in files}
-    for k in ("engine", "pages", "art"):
+    for k in ("engine", "pages", "art", "sounds"):
         if k in kinds:
             return "full" if k == "engine" else k
     return "docs"
@@ -276,6 +281,9 @@ def main(argv):
             light.append(("relay      check_relay_reconnect.mjs", run_command, (["node", os.path.join(REPO_ROOT, "tests", "check_relay_reconnect.mjs")], REPO_ROOT)))
             # REJOIN (2026-12-12): a page that came back puts its moves back, says when the other side is ahead, keeps the room and knows when it is gone
             light.append(("rejoin     check_online_rejoin.mjs", run_command, (["node", os.path.join(REPO_ROOT, "tests", "check_online_rejoin.mjs")], REPO_ROOT)))
+    # the sound list's clips and sounds.json: they exist, decode, stay small, are named in the list and credited (a second; the whole check for a sounds-only change)
+    if want & {"sounds", "pages"}:
+        light.append(("sounds     tests/check_sounds.py", run_test_file, (os.path.join(REPO_ROOT, "tests", "check_sounds.py"),)))
     has_cargo = shutil.which("cargo") is not None
     if want & {"engine", "pages"} and not has_cargo:
         print("NOTE: no cargo on this machine - the Rust and website checks were not run")
