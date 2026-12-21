@@ -565,6 +565,10 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
                             it["units"] = json!(changed);
                         }
                         it["effects"] = crate::history::effects(b);
+                        // a battle with nobody playing in it is only watched: the bots' target hexes are no secret from a third party (the owner, 2026-12-21)
+                        if b.player.units.is_empty() {
+                            it["strikes"] = crate::artillery::strikes_all_json(b);
+                        }
                     }
                     rec.feed(it);
                     head_sent = true;

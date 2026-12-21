@@ -94,10 +94,20 @@ pub fn announce_at(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i6
 /// A team's own distant shots in flight, for ITS player's map only (the owner, 2026-12-20: the markers): [{hex, by, weapon, lands}], `lands` the turn it arrives.
 /// The other side, a watcher and the shared log never get this (the target hex is secret until it lands, Core p.182).
 pub fn strikes_json(b: &Battle, team: &Option<String>) -> serde_json::Value {
+    strikes_of(b, Some(team))
+}
+
+/// EVERY side's shots in flight, for a game nobody plays in (bots against bots, watched): the owner, 2026-12-21: a bot's target hexes are "visible to a third-party
+/// observer, but not to a player facing that bot (secret information)". A game with a person in it never sends this.
+pub fn strikes_all_json(b: &Battle) -> serde_json::Value {
+    strikes_of(b, None)
+}
+
+fn strikes_of(b: &Battle, team: Option<&Option<String>>) -> serde_json::Value {
     let list: Vec<serde_json::Value> = b
         .pending_artillery
         .iter()
-        .filter(|s| &b.units[s.attacker].team == team && !crate::weapon_profiles::is_homing_round(&s.munition))
+        .filter(|s| team.is_none_or(|t| &b.units[s.attacker].team == t) && !crate::weapon_profiles::is_homing_round(&s.munition))
         .filter_map(|s| {
             let hex = hex_geometry::hex_label(s.impact.0, s.impact.1).ok()?;
             Some(serde_json::json!({"hex": hex, "by": b.units[s.attacker].side_name, "weapon": b.units[s.attacker].items[s.weapon].name, "lands": s.fired_turn + 1}))
