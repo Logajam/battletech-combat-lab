@@ -33,48 +33,27 @@
 "active": true
 },
 {
-"key": "HOME_EDGE_CHOICE",
-"label": "Home edge choice",
+"key": "NARC_HOMING_FOR_FORCE",
+"label": "Narc homing for force",
 "top": "Game setup",
-"folder": "Deployment",
-"kind": "text",
-"default": "random",
-"short": "The edge the loser of the deployment roll takes.",
-"text": "The edge the loser of the deployment roll takes.",
-"active": true,
-"choices": [
-[
-"random",
-"Random"
-],
-[
-"N",
-"North"
-],
-[
-"E",
-"East"
-],
-[
-"S",
-"South"
-],
-[
-"W",
-"West"
-]
-]
-},
-{
-"key": "MINE_HIT_REPLAN",
-"label": "Mine hit replan",
-"top": "Game setup",
-"folder": "Other",
+"folder": "House rules",
 "kind": "bool",
 "default": true,
-"short": "Mine hit stops the move (the owner, 2026-12-20: after a mine goes off the player \"is then given the option to replan their move from their current location\").",
-"text": "Mine hit stops the move (the owner, 2026-12-20: after a mine goes off the player \"is then given the option to replan their move from their current location\"). True (default): a ground move that sets off a minefield stops in that hex and its unit plans again with the MP it has left (a bot chooses again). False: it walks on to its picked hex as before. The Core Rulebook (p.156) says only that the minefield attacks at once when a unit enters its hex; it does not say the move stops.",
+"short": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
+"text": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
 "active": true
+},
+{
+"key": "PASSIVE_BUILDINGS",
+"label": "Passive buildings",
+"top": "Game setup",
+"folder": "House rules",
+"kind": "bool",
+"default": true,
+"short": "Buildings are solid terrain that nothing damages.",
+"text": "Buildings are solid terrain that nothing damages.",
+"active": true,
+"locked": "Buildings are always passive terrain."
 },
 {
 "key": "DOMINO_DODGE",
@@ -83,8 +62,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": false,
-"short": "",
-"text": "",
+"short": "On: a 'Mech that keeps its footing when another is shoved into its hex may step one hex forward or back out of the way instead of being pushed on.",
+"text": "On: a 'Mech that keeps its footing when another is shoved into its hex may step one hex forward or back out of the way instead of being pushed on. Off: it is always pushed on.",
 "active": true
 },
 {
@@ -93,9 +72,9 @@
 "top": "Game setup",
 "folder": "Rules",
 "kind": "bool",
-"default": false,
-"short": "Off: a 'Mech that can never move again counts as destroyed.",
-"text": "Off: a 'Mech that can never move again counts as destroyed.",
+"default": true,
+"short": "On: a 'Mech that can't move again fights on from where it lies until it has no weapon left.",
+"text": "On: a 'Mech that can't move again fights on from where it lies until it has no weapon left. Off: it counts as destroyed.",
 "active": true
 },
 {
@@ -105,8 +84,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": true,
-"short": "",
-"text": "",
+"short": "On: a hit location roll of 2 is rolled again to find where the shot lands, and the critical-hit chance goes there.",
+"text": "On: a hit location roll of 2 is rolled again to find where the shot lands, and the critical-hit chance goes there. Off: a 2 stays on the torso it hit, with one extra critical-hit check there.",
 "active": true
 },
 {
@@ -116,19 +95,8 @@
 "folder": "Rules",
 "kind": "bool",
 "default": false,
-"short": "",
-"text": "",
-"active": true
-},
-{
-"key": "HOMING_BLIND_FIRE",
-"label": "Homing blind fire",
-"top": "Game setup",
-"folder": "Rules",
-"kind": "bool",
-"default": true,
-"short": "Arrow IV homing rounds may fire at a hex out of sight with no spotter.",
-"text": "Arrow IV homing rounds may fire at a hex out of sight with no spotter.",
+"short": "On: a crippled 'Mech must retreat.",
+"text": "On: a crippled 'Mech must retreat. It can't stand still, spends at least half its movement getting closer to its home edge, leaves the map from that edge, and counts as destroyed if it can't get closer two turns running. It still fires. Off: units fight on however damaged.",
 "active": true
 },
 {
@@ -146,45 +114,11 @@
 "key": "LEVEL_1_FOLIAGE",
 "label": "Level 1 foliage",
 "top": "Game setup",
-"folder": "Rules",
+"folder": "Tactical Operations",
 "kind": "bool",
 "default": true,
 "short": "",
 "text": "",
-"active": true
-},
-{
-"key": "NARC_HOMING_FOR_FORCE",
-"label": "Narc homing for force",
-"top": "Game setup",
-"folder": "Rules",
-"kind": "bool",
-"default": true,
-"short": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
-"text": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
-"active": true
-},
-{
-"key": "PASSIVE_BUILDINGS",
-"label": "Passive buildings",
-"top": "Game setup",
-"folder": "Rules",
-"kind": "bool",
-"default": true,
-"short": "Buildings are solid terrain that nothing damages.",
-"text": "Buildings are solid terrain that nothing damages.",
-"active": true,
-"locked": "Buildings are always passive terrain."
-},
-{
-"key": "SECRET_DECLARATIONS",
-"label": "Secret declarations",
-"top": "Game setup",
-"folder": "Rules",
-"kind": "bool",
-"default": false,
-"short": "Off (the book): declarations go one unit at a time and later ones see earlier ones.",
-"text": "Off (the book): declarations go one unit at a time and later ones see earlier ones. On: each player sees only their own team's declared attacks until the phase's declarations are all made.",
 "active": true
 },
 {
@@ -194,8 +128,8 @@
 "folder": "Technical and debugging",
 "kind": "bool",
 "default": true,
-"short": "",
-"text": "",
+"short": "Adds detail to the battle log: which slots a critical hit could land on, and when a move had to back up.",
+"text": "Adds detail to the battle log: which slots a critical hit could land on, and when a move had to back up. Changes no result.",
 "active": true
 },
 {

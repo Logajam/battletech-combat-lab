@@ -611,7 +611,9 @@ async function openUnitConfig(ti, ui) {
 
 function drawOptions() {
   // the bots' settings moved to each team's Configure team window (N5): the Bot features pane only says so
-  $("opt-folders-bots").innerHTML = `<p class="note">Bot settings are set per team: on the Units page, press a team's <b>Configure team</b> button.</p>`;
+  // No Bot features button when there are no bot features to show here (the owner, 2026-12-21): the sub-tab bar and the pane go, and the one line stays at the top of Game setup
+  $("opt-folders-bots").innerHTML = ""; $("opt-pane-bots").hidden = true; $("opt-subtabs").hidden = true;
+  if (!$("opt-bots-note")) { const n = document.createElement("p"); n.id = "opt-bots-note"; n.className = "note"; n.innerHTML = `Bot settings are set per team: on the Units page, press a team's <b>Configure team</b> button.`; $("opt-pane-game").prepend(n); }
   for (const [top, id] of [["Game setup", "opt-folders-game"]]) {
     const box = $(id); box.innerHTML = "";
     const folders = [...new Set(lab.registry.filter((o) => o.top === top).map((o) => o.folder))];

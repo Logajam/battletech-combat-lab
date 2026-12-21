@@ -24,14 +24,22 @@ OUT = os.path.join(ROOT, "engine", "lab", "web", "options.json")
 # set by the Lab's own pages, per team, or internal: never listed
 LEFT_OUT = {"DATA_DIR", "NUM_SIMULATIONS", "MAX_TURNS", "SEED", "WORKERS", "DEFAULT_BOARD_PATH", "STITCH_MAPS",
             "STITCH_BOARDS", "STITCH_GRID_COLS", "STITCH_GRID_ROWS", "DEPLOYMENT", "FORCES", "FORCE_DEFAULTS",
-            "MECH_RED_MTF", "MECH_BLUE_MTF", "MECH_RED_CONFIG", "MECH_BLUE_CONFIG", "BOT", "PILOTING"}
+            "MECH_RED_MTF", "MECH_BLUE_MTF", "MECH_RED_CONFIG", "MECH_BLUE_CONFIG", "BOT", "PILOTING",
+            # the owner, 2026-12-21: the Maps tab decides where each team starts (the Lab always sends zones, so the engine never rolls for a home edge: HOME_EDGE_CHOICE
+            # is read only by a setup with no zones, btsim's own); and three switches that are just the rules, kept in config.json as research knobs
+            # (`btsim --set`) with the rule as the default: a mine hit stops the move, a homing Arrow IV may fire at a hex nobody sees (Core p.190), declarations go one unit at a time
+            "HOME_EDGE_CHOICE", "MINE_HIT_REPLAN", "HOMING_BLIND_FIRE", "SECRET_DECLARATIONS"}
 # Not options, so never listed (Daniel, 2026-12-03): the bots' tuning ("Group 6. Agreed": only Princess's behavior sliders are
 # a player's choice) and the stubs ("hide the stubs. Just include them in the 'We need to make this better' list", backlog
 # Section 3 STUBS). They stay in engine/defaults/config.json as research knobs for `btsim --set` A/Bs.
 HIDDEN_FOLDERS = {"Gladiator", "Legate", "Hydra", "Placeholders (stubs)"}
 HIDDEN = {"PRINCESS_GROUP"}
 TECHNICAL = ("VERBOSE",)
-RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "PASSIVE_BUILDINGS", "LEVEL_1_FOLIAGE", "INITIATIVE_DIE", "FORCED_WITHDRAWAL", "NARC_HOMING_FOR_FORCE", "HOMING_BLIND_FIRE", "DOMINO_DODGE", "SECRET_DECLARATIONS"}
+RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "INITIATIVE_DIE", "FORCED_WITHDRAWAL", "DOMINO_DODGE"}
+# the owner, 2026-12-21: Level 1 foliage goes under a Tactical Operations header; passive buildings (the Core Rulebook's building rules are not optional, Core pp.128-136)
+# and Narc homing for the force (the owner's own call) are house rules
+TACOPS = {"LEVEL_1_FOLIAGE"}
+HOUSE = {"PASSIVE_BUILDINGS", "NARC_HOMING_FOR_FORCE"}
 # Shown greyed out with an "only choice for now" tag (the engine reads them, but only one value works): setting -> why
 # (Daniel, 2026-12-03: passive buildings stay visible, greyed out, "since its not really a choice").
 LOCKED = {"PASSIVE_BUILDINGS": "Buildings are always passive terrain."}
@@ -82,6 +90,10 @@ def folder(key):
         return "Bot features", "Gladiator"
     if key in RULES:
         return "Game setup", "Rules"
+    if key in TACOPS:
+        return "Game setup", "Tactical Operations"
+    if key in HOUSE:
+        return "Game setup", "House rules"
     if key.startswith("STUB_"):
         return "Game setup", "Placeholders (stubs)"
     if key in ("HOME_EDGE_CHOICE", "DEPLOYMENT_DEPTH", "DEPLOYMENT_STUCK_DEPTH", "DEPLOYMENT_PLACED"):
@@ -106,11 +118,12 @@ PLAYER_TEXT = {
     "DEPLOYMENT_PLACED": "Place every unit before turn 1 instead of walking it on. Each unit starts where its bot would put it.",
     "DEPLOYMENT_STUCK_DEPTH": "How far in a unit may start when no hex within Deployment depth gives it a way across the map.",
     "HOME_EDGE_CHOICE": "The edge the loser of the deployment roll takes.",
-    "DOMINO_DODGE": "",
+    "DOMINO_DODGE": "On: a 'Mech that keeps its footing when another is shoved into its hex may step one hex forward or back out of the way instead of being pushed on. Off: it is always pushed on.",
     "SECRET_DECLARATIONS": "Off (the book): declarations go one unit at a time and later ones see earlier ones. On: each player sees only their own team's declared attacks until the phase's declarations are all made.",
-    "FIGHT_TO_THE_DEATH": "Off: a 'Mech that can never move again counts as destroyed.",
-    "FLOATING_CRITICALS": "",
-    "FORCED_WITHDRAWAL": "",
+    "FIGHT_TO_THE_DEATH": "On: a 'Mech that can't move again fights on from where it lies until it has no weapon left. Off: it counts as destroyed.",
+    "VERBOSE": "Adds detail to the battle log: which slots a critical hit could land on, and when a move had to back up. Changes no result.",
+    "FLOATING_CRITICALS": "On: a hit location roll of 2 is rolled again to find where the shot lands, and the critical-hit chance goes there. Off: a 2 stays on the torso it hit, with one extra critical-hit check there.",
+    "FORCED_WITHDRAWAL": "On: a crippled 'Mech must retreat. It can't stand still, spends at least half its movement getting closer to its home edge, leaves the map from that edge, and counts as destroyed if it can't get closer two turns running. It still fires. Off: units fight on however damaged.",
     "HOMING_BLIND_FIRE": "Arrow IV homing rounds may fire at a hex out of sight with no spotter.",
     "INITIATIVE_DIE": "",
     "LEVEL_1_FOLIAGE": "",
