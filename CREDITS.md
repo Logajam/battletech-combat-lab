@@ -69,9 +69,9 @@ for ideas (how a simple one-turn bot weighs damage, cover and heat), and anythin
 
 ## Sounds
 
-- **Footstep** (2026-12-21): `SND_STEP_B64` in `engine/lab/web/play_sound.js` is one heavy step cut from the start of a Freesound Community
+- **Footstep** (2026-12-21): `engine/lab/web/sounds/step.mp3` (listed in `sounds/sounds.json`) is one heavy step cut from the start of a Freesound Community
   "huge distant explosion" (Pixabay sound effect #25317, Pixabay Content License, free to use, no attribution required), low-passed at
-  2.5 kHz, compressed and loudness-normalized, 0.51 s mono MP3. Thanks to the Freesound Community.
+  2.5 kHz, compressed and loudness-normalized, 0.51 s mono MP3. Thanks to the Freesound Community. `sounds/blank.wav` is a 30 ms silence made for this project (no source).
 
 ## MakaMek
 

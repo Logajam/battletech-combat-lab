@@ -155,6 +155,7 @@ async function pbDrain() {
           } finally { if (stop) { stop(); MV.followEnd(!PB.watch); } PB.aim = null; PB.track = false; }
         }
       }
+      if (!PB.skip && typeof sndEvents === "function") try { sndEvents(it.events); } catch (e) { /* a sound must never stop the game */ }
       if (PB.skip) { PB.pend = []; S.strikes = (S.strikes || []).filter((k) => !k.landing); }
       pbApply(it);
       if (show) redraw();

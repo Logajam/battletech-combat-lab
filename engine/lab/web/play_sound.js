@@ -14,23 +14,17 @@
 // Movement sounds come from the playback's hooks (play_playback.js PB.footstep / PB.turnstep / PB.jumpstart), so every move shown on the map, the
 // person's own and the other side's, sounds the same; a page that skips or is far behind plays no sound for what it skips.
 //
-// THE SOUNDS ARE PLACEHOLDERS for now: each is made on the spot by the browser's Web Audio (no files, nothing to license). Daniel picks the real ones
-// from a list of free sounds; to swap one in, put the file in the `sounds/` folder next to this page and name it in SND_FILES below (the build tools'
-// file lists need the folder too). A file that does not load leaves the placeholder playing.
+// THE SOUNDS ARE LISTED IN `sounds/sounds.json` (below): most are the blank placeholder until real clips arrive; the menu clicks, the facing tick, the jump and the
+// explosions are made in the browser by Web Audio (SND_SYNTH).
 //
 // QUIET AND SPARING: low volume by default (Menu, Sound), one Sound switch to mute everything, each sound at most once per short gap (a fast unit's
 // hops or 4x playback do not pile up), at most a few at once, nothing while the page is hidden. The page checks (Playwright) play no sound.
 // A sound must never stop the game: every call is wrapped.
-const SND_FILES = {
-  // select: "sounds/select.ogg", reselect: "sounds/reselect.ogg", press: "sounds/press.ogg", toggle_on: "sounds/toggle_on.ogg", toggle_off: "sounds/toggle_off.ogg", step: "sounds/step.ogg", turn: "sounds/turn.ogg",
-  // rocket: "sounds/rocket.ogg", land: "sounds/land.ogg",
-};
-// THE FOOTSTEP IS A RECORDING (the owner, 2026-12-21: the synthesized candidates were "way too high pitched and old school synth"; this one he approved): one heavy step,
-// 0.51 s, mono, MP3, cut from a Freesound Community "huge distant explosion" (Pixabay Content License; CREDITS.md), low-passed at 2.5 kHz and loudness-normalized (about -12 LUFS).
-// Kept inside this file as base64 so no build list, server or cache needs to know a new file; decoded once when the audio starts.
-const SND_STEP_B64 = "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";
-// each sound's shortest gap (ms) from the last time it played: closer calls are dropped, not queued
-const SND_GAP = { select: 40, reselect: 40, press: 40, toggle_on: 40, toggle_off: 40, step: 60, turn: 60, rocket: 150, land: 60, blast_big: 200, blast_ripple: 200, blast_mine: 200 };
+// THE SOUND LIST IS DATA (the owner, 2026-12-21: "Swapping out one sound file for another shouldn't really require full checks. Its kind of the same thing as loading
+// a different mech"): `sounds/sounds.json` names every event's clip and its gain, rate and gap, and what engine records play it; the clips are files beside it.
+// The page loads it when it starts (SND.manReady) and every clip when the audio unlocks. An event with `synth` is made in the browser by SND_SYNTH below (the menu
+// clicks, the facing tick, the jump, the locked explosions); one whose file does not load plays nothing (never the wrong sound). The blank clip is the placeholder.
+const SND_DIR = "sounds/";
 const SND_VOICES = 6;                         // at most this many sounds at once
 const SND_LEVELS = ["10", "25", "50", "75", "100"];   // the Menu's volume steps, percent
 const SND = {
@@ -38,9 +32,17 @@ const SND = {
   vol: SND_LEVELS.includes(pref("sndv", "25")) ? pref("sndv", "25") : "25",   // percent, saved
   allowed: !navigator.webdriver,              // the page checks run silent
   ctx: null, master: null, bufs: {}, last: {}, voices: 0,
+  man: { events: {} }, manReady: null,   // the sound list (sounds.json) and the promise of it
   seq: 0,                                     // counts every call of sndPlay (played or not): a press that already made its own sound makes no other
   tap: null,                                  // the last map tap: {key, seq} (S.seq: the same question), for `reselect`
 };
+// the sound list, read at once (a small file), and every clip it names, decoded when the audio starts (the browser allows that only after a touch)
+SND.manReady = fetch(SND_DIR + "sounds.json").then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((m) => { SND.man = m; sndLoadClips(); }).catch(() => { /* no list: only the synthesized sounds play */ });
+function sndLoadClips() {
+  if (!SND.ctx || !SND.man.events) return;
+  const files = new Set(Object.values(SND.man.events).map((e) => e.file).filter(Boolean));
+  for (const f of files) if (!(f in SND.bufs)) { SND.bufs[f] = null; fetch(SND_DIR + f).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => SND.ctx.decodeAudioData(b)).then((buf) => { SND.bufs[f] = buf; }).catch(() => { delete SND.bufs[f]; /* that event is silent */ }); }
+}
 // the browser lets a page make sound only after a touch or a click on it: the first one starts the audio (and loads any files)
 function sndUnlock() {
   if (!SND.allowed) return;
@@ -48,10 +50,7 @@ function sndUnlock() {
     if (!SND.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { SND.allowed = false; return; }
       SND.ctx = new AC(); SND.master = SND.ctx.createGain(); SND.master.connect(SND.ctx.destination); sndLevel();
-      try { const raw = atob(SND_STEP_B64), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i);
-        SND.ctx.decodeAudioData(u8.buffer).then((buf) => { SND.bufs.step = buf; }).catch(() => { /* the synthesized step stays */ }); } catch (e) { /* the synthesized step stays */ }
-      for (const [k, url] of Object.entries(SND_FILES)) if (url) fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
-        .then((b) => SND.ctx.decodeAudioData(b)).then((buf) => { SND.bufs[k] = buf; }).catch(() => { /* the placeholder stays */ });
+      sndLoadClips();
     }
     if (SND.ctx.state !== "running") { const p = SND.ctx.resume(); if (p && p.catch) p.catch(() => { /* the next touch tries again */ }); }   // "suspended", and iOS's "interrupted" (a call, the lock screen)
   } catch (e) { SND.allowed = false; }
@@ -70,13 +69,17 @@ function sndPlay(name, x = {}) {
     const now = performance.now();
     // a voice whose end never came (the context was stopped under it) must not take the place for good: with none played for 3 s, the count starts again
     if (SND.voices >= SND_VOICES && now - (SND.any || 0) > 3000) SND.voices = 0;
-    if (now - (SND.last[name] || -1e9) < (SND_GAP[name] || 40) || SND.voices >= SND_VOICES) return;
+    const ev = SND.man.events[name] || {};
+    if (now - (SND.last[name] || -1e9) < (ev.gap_ms || 40) || SND.voices >= SND_VOICES) return;
     SND.any = now;
     SND.last[name] = now;
     const t = SND.ctx.currentTime + 0.005, out = SND.ctx.createGain(); out.connect(SND.master);
     let end;
-    if (SND.bufs[name]) { const s = SND.ctx.createBufferSource(); s.buffer = SND.bufs[name]; if (x.rate) s.playbackRate.value = x.rate; if (x.gain != null) out.gain.value = x.gain; s.connect(out); s.start(t); end = s; }
-    else end = (SND_SYNTH[name] || SND_SYNTH.select)(SND.ctx, out, t, x);
+    if (ev.file) {
+      const buf = SND.bufs[ev.file]; if (!buf) return;   // not loaded (yet, or at all): silent
+      const s = SND.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = (ev.rate || 1) * (x.rate || 1); out.gain.value = (ev.gain != null ? ev.gain : 1) * (x.gain != null ? x.gain : 1); s.connect(out); s.start(t); end = s;
+    } else if (SND_SYNTH[name]) end = SND_SYNTH[name](SND.ctx, out, t, x);
+    else return;
     SND.voices++; end.onended = () => { SND.voices = Math.max(0, SND.voices - 1); try { out.disconnect(); } catch (e) { /* gone */ } };
   } catch (e) { /* a sound must never stop the game */ }
 }
@@ -127,7 +130,6 @@ const SND_SYNTH = {
   // a toggle switch thrown UP: the lever's click, then the heavy seat; DOWN: the seat first, then a lighter click, lower all through
   toggle_on: (c, out, t) => { sndClick(c, out, t, { f: 3600, peak: 0.26 }); return sndClick(c, out, t + 0.035, { f: 1800, knock: 210, peak: 0.24 }); },
   toggle_off: (c, out, t) => { sndClick(c, out, t, { f: 1800, knock: 150, peak: 0.24 }); return sndClick(c, out, t + 0.035, { f: 2800, peak: 0.2 }); },
-  step: (c, out, t) => sndThump(c, out, t, { pitch: 1, gain: 1, len: 1 }),
   turn: (c, out, t) => sndThump(c, out, t, { pitch: 1.1, gain: 0.4, len: 0.6 }),
   land: (c, out, t) => sndThump(c, out, t, { pitch: 0.75, gain: 1.25, len: 2.2 }),
   // the jump jets: A LAUNCH, NOT A BOTTLE ROCKET (the owner, 2026-12-20: "deeper, more rumbly (Think Saturn 5, not a bottle rocket)"): a low, sustained roar
@@ -177,13 +179,25 @@ const SND_SYNTH = {
 // the playback's movement hooks (play_playback.js): a hex entered steps (a jump's landing thumps), a facing tick is the muted step, a jump's arc roars
 // NO WEAPON SOUNDS (the owner, 2026-12-21: "we should probably remove weapon sounds. Keeping AE explosions still. The missile and energy weapon sounds are just too
 // bad"): the hook `PB.attackSound` (play_playback.js) stays, empty, until he picks sounds from the list of events (INTEGRATION__BACKLOG.md, sound list)
-// The step: lighter units sound lighter (a 100-ton unit plays the clip as recorded, a 20-ton one 30 % faster in rate, so higher, at half the gain), a unit moving more hexes
-// steps faster (up to +30 %), and every other step is a little higher (+5 %) and softer (x 0.85), left foot and right foot (the owner, 2026-12-21).
-function sndStepVoice(e) {
-  const w = Math.min(1, Math.max(0, ((+e.tons || 60) - 20) / 80)), far = Math.min(0.3, 0.02 * Math.max(0, (e.hexes || 1) - 1)), right = e.n % 2 === 0;
-  return { rate: (1.3 - 0.3 * w) * (1 + far) * (right ? 1.05 : 1), gain: (0.5 + 0.5 * w) * (right ? 0.85 : 1) };
+// The step's voice comes from its entry in the sound list (the owner, 2026-12-21): `weight` (lighter units higher in rate and softer: a `heavy_t` unit plays the clip as
+// recorded, a `light_t` one at `light_rate` and `light_gain`), `far` (more hexes in the move: faster by `rate_per_hex` a hex, up to `cap`), `alternate` (every second step:
+// `rate` and `gain` times).
+function sndStepVoice(e, o = (SND.man.events.walk_step || {})) {
+  let rate = 1, gain = 1;
+  const w = o.weight; if (w) { const k = Math.min(1, Math.max(0, ((+e.tons || 60) - w.light_t) / (w.heavy_t - w.light_t))); rate *= w.light_rate + (1 - w.light_rate) * k; gain *= w.light_gain + (1 - w.light_gain) * k; }
+  if (o.far) rate *= 1 + Math.min(o.far.cap, o.far.rate_per_hex * Math.max(0, (e.hexes || 1) - 1));
+  if (o.alternate && e.n % 2 === 0) { rate *= o.alternate.rate; gain *= o.alternate.gain; }
+  return { rate, gain };
 }
-PB.footstep = (e) => (e.jump ? sndPlay("land") : sndPlay("step", sndStepVoice(e)));
+PB.footstep = (e) => (e.jump ? sndPlay("land") : sndPlay("walk_step", sndStepVoice(e)));
+// ENGINE RECORDS THAT PLAY A SOUND (the list's `on`): the playback calls this with each step's records (play_playback.js); a record plays the first event whose
+// `on` has its kind (and `ok`, when the entry gives it). The explosions have their own hook (PB.blast) and are not played here.
+function sndEvents(events) {
+  for (const e of events || []) {
+    if (e.k === "BLAST") continue;
+    for (const [name, ev] of Object.entries(SND.man.events)) if (ev.on && ev.on.some((o) => o.k === e.k && (o.ok === undefined || o.ok === !!e.ok))) { sndPlay(name); break; }
+  }
+}
 PB.turnstep = () => sndPlay("turn");
 PB.jumpstart = (e) => sndPlay("rocket", { ms: e.ms });
 PB.blast = (e) => sndPlay("blast_" + (e.style === "ripple" || e.style === "mine" ? e.style : "big"), { n: e.n });
