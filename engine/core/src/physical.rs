@@ -787,7 +787,14 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
     let mut declared: Vec<(UnitId, UnitId, PhysOption, bool, String)> = Vec::new();
     let mut charges: Vec<(UnitId, UnitId)> = Vec::new();
     let mut dfas: Vec<(UnitId, UnitId, bool)> = Vec::new();
-    for attacker in crate::attack_resolution::first_of(order, bot.declare_first(b)) {
+    // SIMULTANEOUS ATTACKS (house rule, the owner 2026-12-21): each side declares its whole list in a row; what is declared counts in the
+    // alternating order (`rank`), so the resolution, the log and the page's declaration steps read as if the sides had taken turns
+    let simultaneous = b.cfg.has("SIMULTANEOUS_ATTACKS") && b.cfg.b("SIMULTANEOUS_ATTACKS");
+    let alternating = crate::attack_resolution::first_of(order, bot.declare_first(b));
+    let rank: crate::fasthash::IndexMap<UnitId, usize> = alternating.iter().enumerate().map(|(i, u)| (*u, i)).collect();
+    let asked = if simultaneous { crate::attack_resolution::team_blocks(b, &alternating) } else { alternating };
+    let feed_from = b.decl_feed.as_ref().map_or(0, |f| f.len());
+    for attacker in asked {
         let ev0 = b.log.ev.list.len();
         let Some(target) = bot.target_of(b, attacker) else { continue };
         if b.units[attacker].charging.is_some() {
@@ -901,6 +908,13 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
     }
     let mut triggers: Triggers = crate::fasthash::IndexMap::default();
     let mut pushes: Vec<(UnitId, UnitId)> = Vec::new();
+    if simultaneous {
+        let r = |u: &UnitId| rank.get(u).copied().unwrap_or(usize::MAX);
+        declared.sort_by_key(|d| r(&d.0));
+        charges.sort_by_key(|c| r(&c.0));
+        dfas.sort_by_key(|d| r(&d.0));
+        crate::attack_resolution::sort_decl_feed(b, feed_from, &rank);
+    }
     for (attacker, target, o, hit, side) in declared {
         if o.push {
             if hit {
