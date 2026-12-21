@@ -244,7 +244,11 @@ const HANDLERS = {};
 function takeBoard(r, part) {
   if (part) { const by = new Map(r.units.map((u) => [u.id, u])); S.units = S.units.map((u) => by.get(u.id) || u); } else S.units = r.units;
   if (r.effects) { S.effects = r.effects; MV.setEffects(r.effects); }   // fire, mines, smoke on the ground
-  if (r.strikes) S.strikes = r.strikes;   // this player's own distant shots in flight (only a question names them, and only to the team asked: play_session.rs)
+  // A marker stays until its shell LANDS on the page (the owner, 2026-12-21: "The artillery targeted at this hex icon disappeared at the start of the firing phase. I'd
+  // leave it up until the attack lands"): the engine lands the shots at the start of the phase, the explosion plays at its end, and the list a question brings no longer
+  // names them, so a marker the new list leaves out is kept (`landing`) until its blast plays (play_playback.js `pbBlast`)
+  if (r.kind === "move_order" || r.kind === "movement") S.strikes = (S.strikes || []).filter((k) => !k.landing);   // a shell with no blast to play (off the board) leaves with the phase
+  if (r.strikes) S.strikes = [...r.strikes, ...(S.strikes || []).filter((k) => !r.strikes.some((n) => n.hex === k.hex && n.weapon === k.weapon && n.by === k.by)).map((k) => ({ ...k, landing: true }))];   // this player's own distant shots in flight (only a question names them, and only to the team asked: play_session.rs)
   for (const u of S.units) { // first sight of a unit: its full armour, structure and slot names (for the bars and the criticals tab)
     if (!S.maxLoc[u.id]) S.maxLoc[u.id] = JSON.parse(JSON.stringify(u.locs || {}));
     if (u.crit_names) S.critNames[u.id] = u.crit_names;
@@ -531,7 +535,7 @@ function drawStrikes(layer) {
     el("polygon", { points: pts, fill: "#4cc9f0", "fill-opacity": ".12", stroke: "#4cc9f0", "stroke-width": 3 * s, "stroke-dasharray": `${5 * s} ${4 * s}`, "pointer-events": "none" }, layer);
     el("circle", { cx, cy, r, fill: "none", stroke: "#4cc9f0", "stroke-width": 2.5 * s, "pointer-events": "none" }, layer);
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) el("line", { x1: cx + dx * r * 0.45, y1: cy + dy * r * 0.45, x2: cx + dx * r * 1.45, y2: cy + dy * r * 1.45, stroke: "#4cc9f0", "stroke-width": 2.5 * s, "pointer-events": "none" }, layer);
-    const t = el("title", {}, layer.lastChild); t.textContent = `${k.by}'s ${k.weapon}: lands on hex ${k.hex} in turn ${k.lands}`;
+    const t = el("title", {}, layer.lastChild); t.textContent = `${k.by}'s ${k.weapon}: lands on hex ${k.hex} ${k.landing ? "now" : "in turn " + k.lands}`;
   }
 }
 // the hazard bar: a black and yellow striped outline round the hex of each spotted target
@@ -1275,8 +1279,12 @@ function drawRings(layer) {
   const me = unit(S.req.unit), w = FV.rows.find((x) => x.id === FV.focus);
   if (!me || !me.hex || !w || !w.ranges) return;
   const rg = w.ranges, col = O.cvd ? { ...BAND(), min: "#888" } : MM_RANGE, sw = lsc(me.hex);
-  const inNow = new Set(w.arc || []), inTwist = new Set(w.arc_twist || []), all = Object.keys(S.board.hexes).filter((l) => l !== me.hex && inTwist.has(l));
-  const brackets = [["long", rg.long], ["medium", rg.medium], ["short", rg.short]];
+  // ARTILLERY (the owner, 2026-12-21: "artillery needs its 6 hex minimum range and its 17 hex near range marked on the map when selected"): an Arrow IV
+  // has no range table, its bands are the close shot's (minimum 6, near 7-17) and the distant shot beyond (`long` 999, the engine's DISTANT_REACH), so only the
+  // two edges are outlined. A shot at a hex carries no arc, so there the whole board counts as in arc.
+  const art = rg.long > 200, hasArc = !!(w.arc_twist && w.arc_twist.length);
+  const inNow = new Set(art && !hasArc ? Object.keys(S.board.hexes) : w.arc || []), inTwist = new Set(art && !hasArc ? Object.keys(S.board.hexes) : w.arc_twist || []), all = Object.keys(S.board.hexes).filter((l) => l !== me.hex && inTwist.has(l));
+  const brackets = art ? [["short", rg.short]] : [["long", rg.long], ["medium", rg.medium], ["short", rg.short]];
   // the minimum-range ring: every hex at a distance of the minimum or less carries the penalty (the book's rule: minimum - distance + 1, so the hex AT the
   // minimum is still penalised), so the ring goes round the hex at distance `min` (Daniel, 2026-12-06: it had left that hex out)
   if (rg.min) brackets.push(["min", rg.min]);
@@ -1288,8 +1296,8 @@ function drawRings(layer) {
     if (d) el("path", { d, fill: "none", stroke: col[band], "stroke-width": 2.4 * sw, "stroke-linejoin": "round", "stroke-linecap": "round", "pointer-events": "none" }, layer);
   }
   // the weapon's own arc: the edges between a hex it can bear on and one it cannot, within its longest range
-  const within = Object.keys(S.board.hexes).filter((l) => l !== me.hex && dist(me.hex, l) <= rg.long + 1);
-  const arcNow = boundaryPath(within, (l) => inNow.has(l)), arcAny = boundaryPath(within, (l) => inTwist.has(l));
+  const within = Object.keys(S.board.hexes).filter((l) => l !== me.hex && dist(me.hex, l) <= (art ? rg.short : rg.long) + 1);
+  const arcNow = art && !hasArc ? "" : boundaryPath(within, (l) => inNow.has(l)), arcAny = art && !hasArc ? "" : boundaryPath(within, (l) => inTwist.has(l));
   if (arcAny) el("path", { d: arcAny, fill: "none", stroke: "#fff", "stroke-width": 2 * sw, "stroke-linejoin": "round", "pointer-events": "none" }, layer);
   if (arcNow && arcNow !== arcAny) el("path", { d: arcNow, fill: "none", stroke: "#fff", "stroke-width": 1.4 * sw, "stroke-dasharray": `${4 * sw} ${3 * sw}`, "pointer-events": "none" }, layer);   // the arc as it stands: the edge of what needs a twist
   if (O.cvd) for (const [band, n] of brackets) { if (band === "min") continue; const h = Object.keys(S.board.hexes).find((l) => dist(me.hex, l) === n && inTwist.has(l)); if (!h) continue; const [x, y] = at(h); const t = el("text", { x, y: y + 3 * sw, "text-anchor": "middle", "font-size": 9 * sw, "font-weight": 700, fill: col[band], "pointer-events": "none" }, layer); t.textContent = band[0].toUpperCase(); }

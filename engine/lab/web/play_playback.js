@@ -132,7 +132,7 @@ async function pbDrain() {
       else if (PB.on && !PB.skip && S.board && st.k !== "decl") {
         // the blasts this step's events carry that no declaration showed (a booby trap, a scatter): mines go off NOW (a unit entered the hex), the rest wait
         // for the phase's end with the declared ones (the owner, 2026-12-20)
-        const ev = (it.events || []).filter((e) => e.k === "BLAST" && e.w && !e.o && pbNewBlast(e)).map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0 }));
+        const ev = (it.events || []).filter((e) => e.k === "BLAST" && e.w && !e.o && pbNewBlast(e)).map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0, aim: e.a }));
         const now = ev.filter((x) => x.style === "mine");
         PB.pend.push(...ev.filter((x) => x.style !== "mine"));
         // a step that is not part of a phase's attacks (a "fire" or "phys" step is one unit's results, inside the phase) ends the phase's wait
@@ -141,17 +141,18 @@ async function pbDrain() {
         if (bs.length) {
           if (!shown) { shown = true; pbBar(true); }
           await pbGate();
-          // the camera turns to the first explosion and looks at it from near enough to see the whole of its area (the owner, 2026-12-20: the blast of
+          // the camera turns to the hex the first shell was AIMED at (the owner, 2026-12-21: "focus on the hex that was targeted rather than the explosion itself"; it is the
+          // explosion's own hex when the shell did not scatter) and looks at it from near enough to see the whole of its area (the owner, 2026-12-20: the blast of
           // an Arrow IV at a distant hex was "very, very tiny": the hexes were small there and the camera was elsewhere)
           PB.track = pbFollows(); PB.aim = null;
           const stop = PB.track ? (MV.followStart(), pbFollow()) : null;
           try {
-            if (stop) { PB.aim = { a: bs[0].hex, t: 0 }; await pbSettle(PB_SWING_MAX); }
+            if (stop) { PB.aim = { a: bs[0].aim || bs[0].hex, t: 0 }; await pbSettle(PB_SWING_MAX); }
             await pbBlast(bs, !end ? 0 : PB_BLAST_STAGGER);
           } finally { if (stop) { stop(); MV.followEnd(!PB.watch); } PB.aim = null; PB.track = false; }
         }
       }
-      if (PB.skip) PB.pend = [];
+      if (PB.skip) { PB.pend = []; S.strikes = (S.strikes || []).filter((k) => !k.landing); }
       pbApply(it);
       if (show) redraw();
     }
@@ -309,7 +310,7 @@ async function pbHexBlasts(it, hadArrow) {
   const st = it.step, es = (it.events || []).filter((e) => e.k === "BLAST" && e.w && pbNewBlast(e));
   if (!es.length || PB.skip) return;
   const A = pbUnit(st.unit);
-  const list = es.map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0, by: e.u }));
+  const list = es.map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0, by: e.u, aim: e.a }));
   // the arrow from the shooter to the first hex, as a unit shot's arrow, when the shooter fired it
   const first = list.find((x) => x.by === st.unit && A && A.hex && x.hex !== A.hex);
   if (first && st.of !== "phys") {
@@ -319,13 +320,15 @@ async function pbHexBlasts(it, hadArrow) {
   }
   if (PB.skip) { PB.anim = null; return; }
   // the explosion waits for the phase's end (pbDrain); a mine is not one of these (it goes off in the move step)
-  PB.pend.push(...list.filter((x) => x.style !== "mine").map(({ hex, style, n }) => ({ hex, style, n })));
+  PB.pend.push(...list.filter((x) => x.style !== "mine").map(({ hex, style, n, aim }) => ({ hex, style, n, aim })));
   PB.anim = null;
 }
 // EACH EXPLOSION PLAYS ONCE (the owner, 2026-12-20: "I am fairly certain I just heard 12 explosions go off. At most 6 should of gone off."): the records a
 // declaration wrote reach the page twice, in its declaration item and again in the replay step that follows (which holds every record since the last step), so the
 // engine numbers each ("x") and a blast already taken is not queued again. A record with no number (an older feed) counts as new.
 function pbNewBlast(e) { if (e.x == null) return true; if (PB.blastSeen.has(e.x)) return false; PB.blastSeen.add(e.x); return true; }
+// the marker of a distant shot goes when its blast plays: the hex it was aimed at (the explosion's own hex when it did not scatter)
+function pbStrikeLanded(b) { const h = b.aim || b.hex; const i = (S.strikes || []).findIndex((k) => k.hex === h); if (i >= 0) S.strikes.splice(i, 1); }
 // plays blasts together (all start at once; a ripple's bursts are staggered inside it); resolves when the longest is over
 async function pbBlast(list, gap = 0) {
   const dl = (i) => i * gap, ms = Math.max(...list.map((b, i) => dl(i) + pbBlastLen(b)));
@@ -335,7 +338,7 @@ async function pbBlast(list, gap = 0) {
   while (done < ms && !PB.skip) {
     // a blast starts when its turn comes (declaration order) and the next one does not wait for it to end
     PB.blasts.forEach((b, i) => {
-      if (done >= dl(i) && !sounded.has(i)) { sounded.add(i); pbHook(PB.blast, { hex: b.hex, style: b.style, n: b.n, ms: pbBlastLen(b) / PB.speed }); }
+      if (done >= dl(i) && !sounded.has(i)) { sounded.add(i); pbStrikeLanded(b); pbHook(PB.blast, { hex: b.hex, style: b.style, n: b.n, ms: pbBlastLen(b) / PB.speed }); }
       b.t = Math.max(0, Math.min(1, (done - dl(i)) / pbBlastLen(b)));
     });
     drawMap();

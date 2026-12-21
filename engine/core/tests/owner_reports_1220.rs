@@ -78,3 +78,65 @@ fn a_spotted_unit_is_not_a_spotted_hex_but_a_tagged_one_is() {
     b.hex_spots.push(HexSpot { spotter, hex: hex.clone(), fires: false, tag: false });
     assert!(btsim_core::spotting::best_hex_spotter(&mut b, a, &hex).is_some(), "and so does the hex spotted itself");
 }
+
+// The owner, 2026-12-21: a launcher with Standard / Homing / Standard / Homing bins, Standard chosen: when the first Standard bin runs dry the shot comes
+// from the NEXT Standard bin and the grid names that one (it named the first live bin of any round, a Homing one). `ammo::bin_to_draw` is the choice `take` makes.
+#[test]
+fn the_bin_in_use_is_of_the_round_chosen() {
+    let (mut b, a, w, _t) = arrow_battle(33);
+    // two more bins like its first, one Homing: Standard, Homing, Standard, Homing in all
+    let mut bins = btsim_core::ammo::bins_for(&b.units[a], w);
+    assert!(bins.len() >= 2, "the scenario's launcher has bins: {bins:?}");
+    for k in 0..2 {
+        let copy = b.units[a].items[bins[k]].clone();
+        let id = b.units[a].items.len();
+        b.units[a].items.push(copy);
+        let loc = b.units[a].crits.iter().find(|(_, sl)| sl.iter().any(|s| matches!(s, btsim_core::equipment::Slot::Item(x) if *x == bins[k]))).map(|(l, _)| l.clone()).unwrap();
+        b.units[a].crits.get_mut(&loc).unwrap().push(btsim_core::equipment::Slot::Item(id));
+    }
+    bins = btsim_core::ammo::bins_for(&b.units[a], w);
+    assert_eq!(bins.len(), 4, "{bins:?}");
+    for (k, i) in bins.iter().enumerate() {
+        b.units[a].items[*i].munition = Some(if k % 2 == 0 { "standard" } else { "homing" }.to_string());
+        b.units[a].items[*i].shots_left = Some(1);
+    }
+    let std_bins: Vec<usize> = bins.iter().copied().enumerate().filter(|(k, _)| k % 2 == 0).map(|(_, i)| i).collect();
+    let first = btsim_core::ammo::bin_to_draw(&b, a, w, Some("standard"), None).unwrap();
+    assert!(std_bins.contains(&first));
+    let (_n, round) = btsim_core::ammo::take(&mut b, a, w, Some("standard"), None);
+    assert_eq!(round, "standard");
+    assert_eq!(b.units[a].items[first].shots_left, Some(0), "take drew from the bin the helper named");
+    let next = btsim_core::ammo::bin_to_draw(&b, a, w, Some("standard"), None).unwrap();
+    assert!(std_bins.contains(&next) && next != first, "the next Standard bin, not a Homing one: {next} of {bins:?}");
+}
+
+// The owner, 2026-12-21: a critical hit on a torso rolls the block (1D6, upper 1-3 / lower 4-6) and then the slot (1D6), as the tabletop does, and the report shows both dice.
+#[test]
+fn a_torso_critical_is_rolled_as_block_then_slot_and_reported() {
+    let (mut b, a, _w, _t) = arrow_battle(35);
+    b.log.quiet = 0;
+    let loc = "Center Torso";
+    btsim_core::damage_resolution::resolve_critical(&mut b, a, loc, false, 1, 1);
+    let line = b.log.lines.iter().find(|l| l.contains("slot roll") || l.contains("Criticals")).cloned().unwrap_or_default();
+    let all = b.log.lines.join("\n");
+    assert!(all.contains("1D6 ") && all.contains("slot roll"), "the report shows the dice: {all}");
+    assert!(!all.contains("1D12") && !all.contains("one die over"), "{line}");
+}
+
+// The owner, 2026-12-21: the camera looks at the TARGETED hex, so a scattered shell's BLAST event names the hex it was aimed at ("a"); an unscattered one carries none.
+#[test]
+fn a_scattered_blast_names_the_hex_it_was_aimed_at() {
+    let (mut b, a, _w, _t) = arrow_battle(36);
+    b.events_on();
+    b.log.quiet = 0;
+    let from = btsim_core::hex_geometry::parse_hex_label(b.units[a].hex.as_deref().unwrap()).unwrap();
+    let mut hexes = b.board.hexes.keys().filter_map(|l| btsim_core::hex_geometry::parse_hex_label(l).ok());
+    let (aimed, landed) = (hexes.next().unwrap(), hexes.next().unwrap());
+    b.blast_aim(aimed);
+    btsim_core::artillery::area_strike(&mut b, from, landed, 5, 0, None);
+    btsim_core::artillery::area_strike(&mut b, from, landed, 5, 0, None);
+    let evs: Vec<_> = b.log.ev.list.iter().filter(|e| e.kind == "BLAST").map(|e| btsim_core::events::event_json(&b, e)).collect();
+    assert_eq!(evs.len(), 2);
+    assert_eq!(evs[0]["a"].as_str(), btsim_core::hex_geometry::hex_label(aimed.0, aimed.1).ok().as_deref(), "{:?}", evs[0]);
+    assert!(evs[1].get("a").is_none(), "the aim is used once: {:?}", evs[1]);
+}

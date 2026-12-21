@@ -815,17 +815,14 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 6.
     8: PPC (slot 8)
     9: PPC (slot 9)
     10: PPC (slot 10)
-    Slot roll: 1 on 1D10 (one die over the 10 slots that can take the hit; p.94).
-    1/1 Criticals: Shoulder hit.
-      Current crit slots in Right Arm: ['DESTROYED', 'Upper Arm Actuator', 'Lower Arm Actuator', 'Hand Actuator', 'ISDoubleHeatSinkPrototype', 'ISDoubleHeatSinkPrototype', 'ISDoubleHeatSinkPrototype', 'PPC', 'PPC', 'PPC', '-Empty-', '-Empty-']
-  [Resolve] Red -> Blue: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 5 - on target.
-5 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (24 -> 19 remaining).
+    1/1 Criticals: Right Arm slot roll: 1D6 1 (upper block), 1D6 5 (slot 5).
+    1/1 Criticals: ISDoubleHeatSinkPrototype slot hit.
+      Current crit slots in Right Arm: ['Shoulder', 'Upper Arm Actuator', 'Lower Arm Actuator', 'Hand Actuator', 'DESTROYED', 'ISDoubleHeatSinkPrototype', 'ISDoubleHeatSinkPrototype', 'PPC', 'PPC', 'PPC', '-Empty-', '-Empty-']
+      Heat sink destroyed (ISDoubleHeatSinkPrototype) - heat dissipation reduced (now 14).
   [Resolve] Red -> Blue: Medium Laser
     Medium Laser hit for 5: aimed at Center Torso, 1D6 4 - on target.
 5 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (19 -> 14 remaining).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (24 -> 19 remaining).
   [Resolve] Red -> Blue: Medium Laser
     Medium Laser hit for 5: aimed at Center Torso, 1D6 3 - rolls for location.
       Hit location roll 7 (right table): Right Torso.
@@ -844,13 +841,16 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 6.
     8: LRM 10 (slot 8)
     9: IS Ammo LRM-10 (slot 9)
     10: IS Ammo LRM-10 (slot 10)
-    Slot roll: 8 on 1D10 (one die over the 10 slots that can take the hit; p.94).
+    1/1 Criticals: Right Torso slot roll: 1D6 5 (lower block), 1D6 2 (slot 8).
     1/1 Criticals: LRM 10 slot hit.
       Current crit slots in Right Torso: ['ISDoubleHeatSinkPrototype', 'ISDoubleHeatSinkPrototype', 'ISDoubleHeatSinkPrototype', 'ISPrototypeImprovedJumpJet', 'ISPrototypeImprovedJumpJet', 'ISPrototypeImprovedJumpJet', 'LRM 10', 'DESTROYED', 'IS Ammo LRM-10', 'IS Ammo LRM-10', '-Empty-', '-Empty-']
   [Resolve] Red -> Blue: Medium Laser
-    Medium Laser hit for 5: aimed at Center Torso, 1D6 2 - rolls for location.
-      Hit location roll 10 (right table): Left Arm.
-5 damage (ENERGY) incoming to Left Arm (armor).
+    Medium Laser hit for 5: aimed at Center Torso, 1D6 6 - on target.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (19 -> 14 remaining).
+  [Resolve] Red -> Blue: Medium Laser
+    Medium Laser hit for 5: aimed at Center Torso, 1D6 4 - on target.
+5 damage (ENERGY) incoming to Center Torso (armor).
   [STANDARD/ENERGY] 5 armor pts destroyed at armor (14 -> 9 remaining).
 PSR trigger: 36 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
@@ -866,10 +866,9 @@ FALL (auto-fail (shut down)): Super-Griffin GRF-2N-X takes 6 falling damage (1D6
   Head destroyed with no live explosive components - no critical roll.
   Head DESTROYED!
     Cockpit destroyed from Head destruction.
-    Heat sink destroyed (Heat Sink) from Head destruction - heat dissipation reduced (now 14).
+    Heat sink destroyed (Heat Sink) from Head destruction - heat dissipation reduced (now 13).
   All critical slots in Head marked DESTROYED.
   0 damage remains, transfers to nowhere (attack finished).
-  Blue drops its tree club in 0505 (p.79).
   [Heat] Red: 1 + movement 1 + weapons 24 + engine 0 - sinks 24 -> 2
   -- end of turn 38: Red @ 0604 N: HP 212, pilot hits 0, engine 0, gyro 0, heat 2
   -- end of turn 38: Blue @ 0505 NW: HP 170, pilot hits 3, engine 0, gyro 0, heat 23 [SHUT DOWN, PRONE, DESTROYED (Head Destroyed)]

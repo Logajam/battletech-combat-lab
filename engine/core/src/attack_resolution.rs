@@ -1193,6 +1193,7 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
         let dmg = fire_modes::damage_per(b, attacker, w, &plan).unwrap_or(0);
         let from = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
         let splash = wp::splash(b, attacker, w);
+        b.blast_aim((tx, ty));
         crate::artillery::area_strike(b, from, impact, dmg, splash, None);
     }
 }

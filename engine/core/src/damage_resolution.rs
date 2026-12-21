@@ -549,6 +549,43 @@ fn reactive_crit_roll(b: &mut Battle, u: UnitId, location: &str, idx: i64, total
     true
 }
 
+/// WHICH SLOT A CRITICAL HIT LANDS ON, rolled as the tabletop does it (Core pp.92, 94; the owner, 2026-12-21: "Switch to the 1D6 Upper Lower + 1D6 which slot with
+/// rerolls method. The reason being that 1DN doesn't look right when reading the report of what happened"). A torso or arm (twelve slots in two blocks of six):
+/// the first die says the block (1-3 the upper, 4-6 the lower), the second the slot in it, and a slot that cannot take the hit (`pool` holds the ones that can)
+/// sends BOTH dice again. A block with no slot that can take it is left out, and only one die is rolled for the other block, as for a head or a leg (six
+/// slots, one die, the die alone again on a bad slot). Every die is written in the report. `pool`: the slot indexes that can take the hit (not empty).
+fn roll_critical_slot(b: &mut Battle, location: &str, slot_count: usize, pool: &[usize], idx: i64, total: i64) -> usize {
+    let two_blocks = slot_count > 6;
+    let blocks: Vec<std::ops::Range<usize>> = if two_blocks { vec![0..6, 6..12.min(slot_count)] } else { vec![0..slot_count.min(6)] };
+    let live = |r: &std::ops::Range<usize>| pool.iter().any(|i| r.contains(i));
+    let open: Vec<usize> = (0..blocks.len()).filter(|k| live(&blocks[*k])).collect();
+    // slots past the twelfth (no 'Mech has them) fall back to one die over the slots that can take the hit
+    if pool.iter().any(|i| *i >= 12) || open.is_empty() {
+        let choice = b.pick_number(pool.len() as i64);
+        b.log(format!("    {}/{} Criticals: {} slot roll {} on 1D{}.", idx, total, location, choice, pool.len()));
+        return pool[(choice - 1) as usize];
+    }
+    let mut said: Vec<String> = Vec::new();
+    loop {
+        // both dice when both blocks can take it; the slot die alone when one block is left (or the location is a head or a leg)
+        let block = if two_blocks && open.len() == 2 {
+            let d = b.pick_number(6);
+            said.push(format!("1D6 {} ({} block)", d, if d <= 3 { "upper" } else { "lower" }));
+            if d <= 3 { 0 } else { 1 }
+        } else {
+            open[0]
+        };
+        let d = b.pick_number(6) as usize;
+        let slot = blocks[block].start + d - 1;
+        said.push(format!("1D6 {} (slot {})", d, slot + 1));
+        if pool.contains(&slot) {
+            b.log(format!("    {}/{} Criticals: {} slot roll: {}.", idx, total, location, said.join(", ")));
+            return slot;
+        }
+        said.push("that slot cannot take the hit, roll again".to_string());
+    }
+}
+
 pub fn resolve_critical(b: &mut Battle, u: UnitId, location: &str, explosive_only: bool, idx: i64, total: i64) {
     let slots = b.units[u].crits[location].clone();
     let pool: Vec<usize> = if explosive_only {
@@ -590,14 +627,7 @@ pub fn resolve_critical(b: &mut Battle, u: UnitId, location: &str, explosive_onl
                     b.print(format!("    {}: {} (slot {})", pick_num + 1, display, ci + 1));
                 }
             }
-            let choice = b.pick_number(pool.len() as i64);
-            // the slot roll, shown in the report (Daniel, 2026-11-24: critical hit dice; whether to show the slot roll is an option on
-            // the page). One die over the slots that can take the hit is the book's own shortcut (p.94: rolling both dice again on an
-            // inapplicable slot makes every applicable slot equally likely). A known change from the answer key (stage6 known_changes).
-            if b.cfg.b("VERBOSE") {
-                b.print(format!("    Slot roll: {} on 1D{} (one die over the {} slots that can take the hit; p.94).", choice, pool.len(), pool.len()));
-            }
-            pool[(choice - 1) as usize]
+            roll_critical_slot(b, location, slots.len(), &pool, idx, total)
         };
         let slot = slots[slot_idx].clone();
         if b.units[u].armored_slots.contains(&(location.to_string(), slot_idx)) {
