@@ -141,19 +141,15 @@ fn a_scattered_blast_names_the_hex_it_was_aimed_at() {
     assert!(evs[1].get("a").is_none(), "the aim is used once: {:?}", evs[1]);
 }
 
-// The owner, 2026-12-21: bots follow the same rule as people: a unit spotted by a PERSON's unit does not make its hex spotted for an Arrow IV, one spotted by a bot's does.
+// The owner, 2026-12-21: no unit spot makes its hex a spotted hex, for a bot's spotter or a person's alike (one spot, one use).
 #[test]
-fn a_bots_unit_spot_is_a_hex_spot_and_a_persons_is_not() {
+fn no_unit_spot_makes_its_hex_a_spotted_hex() {
     let (mut b, a, _w, t) = arrow_battle(37);
     let team = b.units[a].team.clone();
-    let spotter = (0..b.units.len()).find(|u| *u != a && b.units[*u].team == team);
-    let Some(sp) = spotter else { return };
+    let Some(sp) = (0..b.units.len()).find(|u| *u != a && b.units[*u].team == team) else { return };
     b.spots.push(Spot { spotter: sp, target: t, fires: false, tag: false });
+    assert!(!btsim_core::attack_resolution::hex_spotted_for_artillery(&mut b, a, t), "a bot's unit spot is not a hex spot");
     let name = b.units[sp].side_name.clone().unwrap_or_default();
-    b.player.unit_mut(&name); // the spotter is a person's unit
-    assert!(b.player.is_player(&name));
-    assert!(!btsim_core::attack_resolution::hex_spotted_for_artillery(&mut b, a, t), "a unit a person spots is not a spotted hex");
-    b.player.units.remove(&name);
-    let sees = btsim_core::spotting::can_spot(&mut b, sp) && btsim_core::spotting::sight(&b, sp, t).is_some_and(|x| x.0);
-    assert_eq!(btsim_core::attack_resolution::hex_spotted_for_artillery(&mut b, a, t), sees, "a bot's unit spot is a spot of its hex (when it sees it)");
+    b.player.unit_mut(&name);
+    assert!(!btsim_core::attack_resolution::hex_spotted_for_artillery(&mut b, a, t), "nor a person's");
 }
