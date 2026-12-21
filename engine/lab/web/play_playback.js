@@ -240,7 +240,7 @@ async function pbMove(it) {
       if (jumped) pbHook(PB.jumpstart, { unit: st.unit, from: me.hex, to: h.hex, mode, ms: PB_JUMP / PB.speed });
       await pbGrow({ a: me.hex, b: h.hex, kind: "jump" }, PB_JUMP); PB.anim = null; if (PB.skip) return; }
     pbSet(st.unit, { hex: h.hex, facing: h.facing });
-    if (!h.turn) { n++; pbHook(PB.footstep, { unit: st.unit, hex: h.hex, n, mode, jump: jumped }); }
+    if (!h.turn) { n++; pbHook(PB.footstep, { unit: st.unit, hex: h.hex, n, mode, jump: jumped, tons: me.tons, hexes: hops.length }); }
     else pbHook(PB.turnstep, { unit: st.unit, hex: h.hex, mode });
     redraw(); PB.aim = { a: h.hex, t: 0 };
     if (!h.jump) await pbWait(per);
