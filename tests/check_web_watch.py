@@ -136,6 +136,19 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
     return { heard: heard.length, again: pbNewBlast({ x: 9002 }), fresh: pbNewBlast({ x: 9003 }), plain: pbNewBlast({}) && pbNewBlast({}) };
   });
   ok(dd.heard === 2 && !dd.again && dd.fresh && dd.plain, 'a numbered explosion seen before is not played again (2 played of 3 records): ' + JSON.stringify(dd));
+  // SKIP ENDS WITH ITS PHASE (the owner, 2026-12-21: one press of Skip let the bots finish the game, because the queue held every phase): the phase that was
+  // playing is skipped (its explosion is not heard), the next phase plays as normal (its explosion is heard)
+  const sk = await page.evaluate(async () => {
+    const hexes = S.units.map((u) => u.hex).filter(Boolean), heard = [], hook = PB.blast; PB.blast = (e) => heard.push(e.hex);
+    PB.on = true; PB.speed = 4; PB.pend = []; PB.blastSeen = new Set();
+    PB.curKey = '7/a'; PB.skipKey = '7/a'; PB.skip = true;
+    PB.q.push({ step: { k: 'fire_end', turn: 7, phase: 'a' }, events: [{ k: 'BLAST', w: hexes[0], s: 'big', n: 1, x: 9101 }] },
+      { step: { k: 'fire_end', turn: 7, phase: 'b' }, events: [{ k: 'BLAST', w: hexes[1], s: 'big', n: 1, x: 9102 }] });
+    await pbDrain();
+    PB.blast = hook;
+    return { heard, second: hexes[1], first: hexes[0], skip: PB.skip };
+  });
+  ok(sk.heard.length === 1 && sk.heard[0] === sk.second && !sk.skip, 'Skip passes over the phase that was playing and stops there: ' + JSON.stringify(sk));
   // THE BIG BLAST IS SOLID (the owner: "invisible to solid ... about a 2, and we need a 7"): full strength while it spreads, a fade only after
   const sol = await page.evaluate(() => ({ a1: blastPieces({ style: 'big', n: 1, t: 0.3, seed: 1 })[0].a, a2: blastPieces({ style: 'big', n: 1, t: 0.9, seed: 1 })[0].a }));
   ok(sol.a1 >= 0.95 && sol.a2 < 0.4, 'a big blast holds full strength through its first part and fades after: ' + JSON.stringify(sol));

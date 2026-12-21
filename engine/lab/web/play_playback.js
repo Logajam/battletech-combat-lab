@@ -107,6 +107,9 @@ async function pbDrain() {
   try {
     while (PB.q.length) {
       const it = PB.q.shift(), st = it.step || {};
+      // SKIP ENDS WITH ITS PHASE (the owner, 2026-12-21: "Pushed it once... the bots finished the game"). A watched bots-only game runs far ahead of its playback, so the queue
+      // holds many phases (or the whole game); Skip used to stay on until the queue was empty. It now stays on only for the phase that was playing when it was pressed.
+      if (st.phase != null) { const key = `${st.turn || 0}/${st.phase}`; if (PB.skip && PB.skipKey && PB.skipKey !== key) { PB.skip = false; PB.skipKey = null; } PB.curKey = key; }
       if (PB.watch && it.head && !S.board) pbBoot(it);
       const actor = st.unit ? pbUnit(st.unit) : null;
       // EVERY ACTION PLAYS, the person's own too (Daniel, 2026-12-16: "Yes, play out your own actions. (I think this is more a grounding action to
@@ -157,7 +160,7 @@ async function pbDrain() {
       if (show) redraw();
     }
   } finally {
-    PB.busy = false; PB.anim = null; PB.card = null; PB.skip = false;
+    PB.busy = false; PB.anim = null; PB.card = null; PB.skip = false; PB.skipKey = null;
     pbBar(PB.on && PB.watch && !S.over);
     if (S.board) redraw();
   }
@@ -458,7 +461,7 @@ function pbBar(on) {
       if (a === "pause") PB.paused = !PB.paused;
       else if (a === "step") PB.stepping = true;
       else if (a === "speed") { PB.speed = PB_SPEEDS[(PB_SPEEDS.indexOf(PB.speed) + 1) % PB_SPEEDS.length]; setPref("pbspeed", String(PB.speed)); }
-      else if (a === "skip") { PB.skip = true; PB.paused = false; }
+      else if (a === "skip") { PB.skip = true; PB.skipKey = PB.curKey || null; PB.paused = false; }
       else if (a === "follow") pbSetFollow(PB.watch ? "watch" : "live", !pbFollows());
       pbBar(true);
     });
