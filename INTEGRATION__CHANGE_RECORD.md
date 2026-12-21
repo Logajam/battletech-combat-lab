@@ -1,3 +1,8 @@
+### 2026-12-21 (CR-LEGATE-MEMO-PRUNE) - Legate's per-unit memo keeps only the foe spots in play (REVIEW PENDING (higher-level model))
+The owner, 2026-12-21: "look for ways to cut BattleROM's memory and CPU use. The stress tests session already capped the LOS cache today, so build on that."
+Cause: `legate.rs` `Unit::rows` memoises unit x foe x foe spot x option, and every Legate iteration moves the foes, so rows for spots a foe had already left stayed in memory for the rest of the estimate although only the foe's current spot is asked again. Fix: at the end of each half round, drop the rows of every foe spot that is not that foe's present spot (a foe that returns to an old spot just has the row rebuilt; evaluating a state draws no dice, so no answer changes).
+Measured: 24v24 mixed on the 32x17 valley, 3 turns, seed 1: peak 261 -> 221 MB, 8.3 s -> 8.2 s, result file identical apart from the seconds. Larger forces and later turns should gain more (the memo grows with units squared); not yet measured at 64v64. Backlog 2d (a) keeps the rest of the list.
+
 ### 2026-12-21 (CR-MAPS-OPTIONS-BATCH) - Maps and Options clean-up (REVIEW PENDING (higher-level model))
 The owner's batch, 2026-12-21 (relayed). Built:
 - MAPS: the single-board choice is gone; "Boards stitched together" is the default and starts as a 1 x 1 grid (a 1 x 1 grid is sent to the engine as the board itself, so a battle on it is the same battle). A saved page from before comes back as a 1 x 1 grid. "Save this grid as a map" keeps which board sits in each place (places may be empty) under a name, on this device (`battlerom_saved_maps`); saved maps head the board list, a double-click puts one back in the grid, an x deletes it. Starting zone: the Core Rulebook choice reads "Walk on".
