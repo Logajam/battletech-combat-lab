@@ -67,6 +67,12 @@ the BattleTech community. This project would not exist without their work.
 It has no licence, so this project copies none of its code, sounds, textures or other files. Its game and its computer opponent were studied
 for ideas (how a simple one-turn bot weighs damage, cover and heat), and anything built from them is written from scratch. With thanks to the author.
 
+## Sounds
+
+- **Footstep** (2026-12-21): `SND_STEP_B64` in `engine/lab/web/play_sound.js` is one heavy step cut from the start of a Freesound Community
+  "huge distant explosion" (Pixabay sound effect #25317, Pixabay Content License, free to use, no attribution required), low-passed at
+  2.5 kHz, compressed and loudness-normalized, 0.51 s mono MP3. Thanks to the Freesound Community.
+
 ## MakaMek
 
 **MakaMek** by Anton Makarevich, <https://github.com/anton-makarevich/MakaMek>, a free computer game of tabletop BattleTech, licensed under
