@@ -14,7 +14,7 @@
 // Movement sounds come from the playback's hooks (play_playback.js PB.footstep / PB.turnstep / PB.jumpstart), so every move shown on the map, the
 // person's own and the other side's, sounds the same; a page that skips or is far behind plays no sound for what it skips.
 //
-// THE SOUNDS ARE LISTED IN `sounds/sounds.json` (below): most are the blank placeholder until real clips arrive; the menu clicks, the facing tick, the jump and the
+// THE SOUNDS ARE LISTED IN `sounds/sounds.json` (below): most are the blank placeholder until real clips arrive; the menu clicks, the jump and the
 // explosions are made in the browser by Web Audio (SND_SYNTH).
 //
 // QUIET AND SPARING: low volume by default (Menu, Sound), one Sound switch to mute everything, each sound at most once per short gap (a fast unit's
@@ -29,7 +29,10 @@ const SND_VOICES = 6;                         // at most this many sounds at onc
 const SND_LEVELS = ["10", "25", "50", "75", "100"];   // the Menu's volume steps, percent
 const SND = {
   on: pref("snd", "1") === "1",               // the Menu's Sound switch (saved on this device)
-  vol: SND_LEVELS.includes(pref("sndv", "25")) ? pref("sndv", "25") : "25",   // percent, saved
+  // percent, saved. The key is "sndv2" since 2026-12-21 (the owner: at 100 % in the game and 66 % on his computer the sound was loud enough; the old default, 25 %, played at
+  // 6 % of full level because the level was squared; "Might start it off at 50%. Gives room for people to go louder or quieter."): a page that only ever had the old default
+  // starts at 50, which plays at the level he found loud enough (sndLevel); a level chosen under the new key stays
+  vol: SND_LEVELS.includes(pref("sndv2", "50")) ? pref("sndv2", "50") : "50",
   allowed: !navigator.webdriver,              // the page checks run silent
   ctx: null, master: null, bufs: {}, last: {}, voices: 0,
   man: { events: {} }, manReady: null,   // the sound list (sounds.json) and the promise of it
@@ -49,7 +52,10 @@ function sndUnlock() {
   try {
     if (!SND.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) { SND.allowed = false; return; }
-      SND.ctx = new AC(); SND.master = SND.ctx.createGain(); SND.master.connect(SND.ctx.destination); sndLevel();
+      SND.ctx = new AC(); SND.master = SND.ctx.createGain(); sndLevel();
+      // a limiter after the master (above the 50 % step the explosions and a footstep together can pass full scale): it only acts near the top, so quiet sounds are untouched
+      const lim = SND.ctx.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.1;
+      SND.master.connect(lim); lim.connect(SND.ctx.destination);
       sndLoadClips();
     }
     if (SND.ctx.state !== "running") { const p = SND.ctx.resume(); if (p && p.catch) p.catch(() => { /* the next touch tries again */ }); }   // "suspended", and iOS's "interrupted" (a call, the lock screen)
@@ -58,9 +64,11 @@ function sndUnlock() {
 document.addEventListener("pointerdown", sndUnlock, true);
 document.addEventListener("keydown", sndUnlock, true);
 // the master volume: percent squared, so the low steps are really low (the ear hears loudness on a log scale)
-function sndLevel() { if (SND.master) SND.master.gain.value = SND.on ? Math.pow(+SND.vol / 100, 2) : 0; }
+// 50 % = the full level the owner found loud enough (gain 1); below it the percent squared (the low steps really low: 25 % = 0.25, 10 % = 0.04); above it up to twice that at
+// 100 % (the limiter after the master keeps the loudest sounds from clipping)
+function sndLevel() { if (SND.master) { const v = +SND.vol; SND.master.gain.value = SND.on ? (v <= 50 ? Math.pow(v / 50, 2) : 1 + (v - 50) / 50) : 0; } }
 function sndSet(on) { SND.on = on; setPref("snd", on ? "1" : "0"); sndLevel(); }
-function sndNextVol() { SND.vol = SND_LEVELS[(SND_LEVELS.indexOf(SND.vol) + 1) % SND_LEVELS.length]; setPref("sndv", SND.vol); sndLevel(); }
+function sndNextVol() { SND.vol = SND_LEVELS[(SND_LEVELS.indexOf(SND.vol) + 1) % SND_LEVELS.length]; setPref("sndv2", SND.vol); sndLevel(); }
 // PLAY ONE SOUND by name; `x` = {ms: a jump's flight time}. Dropped (never queued) when muted, hidden, too soon after the same sound, or too many play.
 function sndPlay(name, x = {}) {
   SND.seq++;
@@ -77,7 +85,10 @@ function sndPlay(name, x = {}) {
     let end;
     if (ev.file) {
       const buf = SND.bufs[ev.file]; if (!buf) return;   // not loaded (yet, or at all): silent
-      const s = SND.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = (ev.rate || 1) * (x.rate || 1); out.gain.value = (ev.gain != null ? ev.gain : 1) * (x.gain != null ? x.gain : 1); s.connect(out); s.start(t); end = s;
+      const s = SND.ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = (ev.rate || 1) * (x.rate || 1); const g = (ev.gain != null ? ev.gain : 1) * (x.gain != null ? x.gain : 1); out.gain.value = g; s.connect(out);
+      // `dur_ms`: only the first part of the clip plays (the facing tick is the start of the footstep), faded out over its last 40 ms so it does not click
+      if (ev.dur_ms) { const d = ev.dur_ms / 1000; out.gain.setValueAtTime(g, t + Math.max(0, d - 0.04)); out.gain.linearRampToValueAtTime(0.0001, t + d); s.start(t, 0, d); } else s.start(t);
+      end = s;
     } else if (SND_SYNTH[name]) end = SND_SYNTH[name](SND.ctx, out, t, x);
     else return;
     SND.voices++; end.onended = () => { SND.voices = Math.max(0, SND.voices - 1); try { out.disconnect(); } catch (e) { /* gone */ } };
@@ -130,7 +141,6 @@ const SND_SYNTH = {
   // a toggle switch thrown UP: the lever's click, then the heavy seat; DOWN: the seat first, then a lighter click, lower all through
   toggle_on: (c, out, t) => { sndClick(c, out, t, { f: 3600, peak: 0.26 }); return sndClick(c, out, t + 0.035, { f: 1800, knock: 210, peak: 0.24 }); },
   toggle_off: (c, out, t) => { sndClick(c, out, t, { f: 1800, knock: 150, peak: 0.24 }); return sndClick(c, out, t + 0.035, { f: 2800, peak: 0.2 }); },
-  turn: (c, out, t) => sndThump(c, out, t, { pitch: 1.1, gain: 0.4, len: 0.6 }),
   land: (c, out, t) => sndThump(c, out, t, { pitch: 0.75, gain: 1.25, len: 2.2 }),
   // the jump jets: A LAUNCH, NOT A BOTTLE ROCKET (the owner, 2026-12-20: "deeper, more rumbly (Think Saturn 5, not a bottle rocket)"): a low, sustained roar
   // (noise held under 180 Hz, swelling slowly, with a sub tone beneath), and a rough crackle in the low mids that stutters (noise through 520 Hz whose gain
