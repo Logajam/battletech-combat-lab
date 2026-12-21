@@ -38,7 +38,7 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
             break;
         }
     }
-    let base = json!({"id": id, "name": name, "chassis": field("chassis:"), "model": field("model:"), "source": source, "tons": field("mass:").parse::<i64>().ok(), "tech": field("techbase:"), "era": field("era:").parse::<i64>().ok(),
+    let base = json!({"id": id, "name": name, "chassis": field("chassis:"), "clanname": field("clanname:"), "model": field("model:"), "source": source, "tons": field("mass:").parse::<i64>().ok(), "tech": field("techbase:"), "era": field("era:").parse::<i64>().ok(),
         "config": field("config:"), "role": field("role:"), "rules": num("rules level:"), "book": field("source:"),
         "walk": num("walk mp:"), "jump": num("jump mp:"), "armor": armor, "sinks": sink_n, "sink_kind": sink_kind,
         "engine": field("engine:"), "armor_type": field("armor:"), "structure": field("structure:"),
@@ -267,6 +267,18 @@ mod tests {
 
     fn choices(v: &Value) -> Vec<&str> {
         v["choices"].as_array().unwrap().iter().map(|c| c.as_str().unwrap()).collect()
+    }
+
+    /// The owner, 2026-12-21: a Clan 'Mech has two names and both must be searchable. Cause: the list entry read only chassis: and
+    /// model:, so the clanname: line (Timber Wolf for the Mad Cat) never reached the picker.
+    #[test]
+    fn the_list_entry_carries_the_clan_name() {
+        let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/Black Hawk (Nova) F.mtf")).unwrap();
+        let cfg_text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../defaults/config.json")).unwrap();
+        let cfg = btsim_core::config::Config::from_json(&serde_json::from_str(&cfg_text).unwrap());
+        let v = super::describe_unit(btsim_core::equipment::EquipmentDb::shared(), &cfg, "x", "project", &text);
+        assert_eq!(v["clanname"], "Nova");
+        assert_eq!(v["chassis"], "Black Hawk");
     }
 
     #[test]
