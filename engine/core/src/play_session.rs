@@ -1342,23 +1342,25 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[
     }
     // A unit still off the map walks on from the cheapest edge hex that makes the route (Daniel, 2026-12-10: walking on is the default,
     // and it plots a route like any other move); its entering step is the first leg and its cost counts.
-    let (uw, chain) = match entry {
-        Some(edge) => match crate::drawn_route::entry_chain(b, mover, edge, &hexes, &backs) {
+    let chains: Vec<(crate::drawn_route::UnitWalk, crate::drawn_route::Chain)> = match entry {
+        Some(edge) => match crate::drawn_route::entry_chains(b, mover, edge, &hexes, &backs) {
             Ok(x) => x,
             Err(e) => return json!({"error": e}),
         },
         None if standup.is_some() => match crate::drawn_route::stand_chain(b, mover, standup.unwrap_or(0), &hexes, &backs) {
-            Ok(x) => x,
+            Ok(x) => vec![x],
             Err(e) => return json!({"error": e}),
         },
         None => {
             let Some(uw) = crate::drawn_route::UnitWalk::of(b, mover) else { return json!({"error": "waypoints need a unit on the map"}) };
             match crate::drawn_route::chain_back(b, &uw, &hexes, &backs) {
-                Ok(c) => (uw, c),
+                Ok(c) => vec![(uw, c)],
                 Err(e) => return json!({"error": e}),
             }
         }
     };
+    // the cheapest start is first; an entering unit's other starts are searched too for the options at the last waypoint
+    let (uw, chain) = (&chains[0].0, &chains[0].1);
     // `rolls`: the piloting rolls of the finished route (waypoints ending at the destination, `facing`, `mode`), for the confirmation card
     if q["rolls"].as_bool() == Some(true) {
         let Ok(facing) = crate::hex_geometry::compass_to_facing(q["facing"].as_str().unwrap_or("")) else { return json!({"error": "which way does it face?"}) };
@@ -1375,34 +1377,49 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[
         // `boost`: the MASC / supercharger count the finished route needs (the confirmation lists them with their numbers)
         return json!({"rolls": route_rolls(b, mover, &path, d.pick.mode == "Run"), "boost": if boost { boost_needs(b, mover, &d.pick.mode, d.pick.mp_spent).unwrap_or(0) } else { 0 }});
     }
-    let entered = uw.entered.is_some() as i64;
-    let entry_gate = uw.entry_gate(b);
     // the route drawn, as the page's legs; an entering unit's first leg is the step onto its edge hex
-    let legs_of = |path: &crate::drawn_route::Path| -> Vec<Value> {
+    let legs_of = |uw: &crate::drawn_route::UnitWalk, path: &crate::drawn_route::Path| -> Vec<Value> {
         let mut legs: Vec<Value> = Vec::new();
-        if entered == 1 {
+        if uw.entered.is_some() {
             legs.push(json!({"k": "forward", "hex": crate::hex_geometry::hex_label(uw.start.0, uw.start.1).unwrap_or_default(), "mp": uw.off}));
         }
         legs.extend(path.iter().map(|(_, (x, y, _), mp)| json!({"k": "forward", "hex": crate::hex_geometry::hex_label(*x, *y).unwrap_or_default(), "mp": mp + uw.off})));
         legs
     };
-    let reach: Vec<Value> = crate::drawn_route::reach_back(b, &uw, &chain, back_reach)
-        .iter()
-        .filter_map(|e| {
+    // The options of every start, merged: one entry per (hex, facing, mode), the cheapest start's (the first on a tie). An entering unit
+    // has several starts that can make the route (the owner, 2026-12-21: two edge hexes reach one hill hex and differ in the final facing).
+    let mut reach: Vec<Value> = Vec::new();
+    let mut at: std::collections::HashMap<(String, String, String), usize> = Default::default();
+    for (uw, chain) in &chains {
+        let entered = uw.entered.is_some() as i64;
+        let entry_gate = uw.entry_gate(b);
+        for e in crate::drawn_route::reach_back(b, uw, chain, back_reach) {
             let (x, y, f) = e.state;
             let run = e.mode == "Run";
-            let opt = move_options::prepare_options(b, mover, &[(x, y, f, e.walked.forward_count + entered, e.mode, e.mp)]).into_iter().next()?;
+            let key = (e.hex.to_string(), e.facing.to_string(), e.mode.to_string());
+            if let Some(&i) = at.get(&key) {
+                if reach[i]["mp"].as_i64().is_some_and(|m| m <= e.mp) {
+                    continue;
+                }
+            }
+            let Some(opt) = move_options::prepare_options(b, mover, &[(x, y, f, e.walked.forward_count + entered, e.mode, e.mp)]).into_iter().next() else { continue };
             let mut o = json!({"hex": e.hex, "facing": e.facing, "mode": e.mode, "mp": e.mp, "boost": if boost { boost_needs(b, mover, &e.mode, e.mp).unwrap_or(0) } else { 0 }, "hexes": e.walked.forward_count + entered, "tmm": opt.tmm, "heat": opt.move_heat,
                         "psrs": e.walked.always_psrs + entry_gate.0 + if run { e.walked.run_psrs + entry_gate.1 } else { 0 }, "hazard": e.walked.hazard + entry_gate.2});
             // at the last waypoint each facing may arrive by its own route (bug B2: back, turn, back v a back-lateral shift): the page
             // draws the route of the facing picked there
             if (x, y) == chain.at {
-                o["legs"] = Value::from(legs_of(&e.path));
+                o["legs"] = Value::from(legs_of(uw, &e.path));
             }
-            Some(o)
-        })
-        .collect();
-    json!({"reach": reach, "legs": legs_of(&chain.path)})
+            match at.get(&key) {
+                Some(&i) => reach[i] = o,
+                None => {
+                    at.insert(key, reach.len());
+                    reach.push(o);
+                }
+            }
+        }
+    }
+    json!({"reach": reach, "legs": legs_of(uw, &chain.path)})
 }
 
 /// The Back up flags of a `way` query or an answer: `backs` (a true for each waypoint whose leg may back up) and `back_reach`.

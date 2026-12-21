@@ -74,3 +74,57 @@ fn a_unit_walking_on_can_be_given_waypoints_and_walks_the_route_drawn() {
     }
     panic!("no unit was asked to walk on and draw a route");
 }
+
+// The owner, 2026-12-21: entering to reach a hill hex that two edge hexes can reach (they differ in the final facing), with no waypoint of
+// the player's yet: the destination tapped is the only waypoint, and its facings must be every facing ANY entry makes (the lit options), not
+// only those of the cheapest entry. Cause: `way` searched on from the cheapest start alone.
+#[test]
+fn a_destination_offers_the_facings_of_every_entry_that_reaches_it() {
+    let name = "ref_Black_Hawk_F_vs_Cataphract_CTF-3D_LargeLakes1_seed1";
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("reference").join("scenarios.zip");
+    let dir = std::env::temp_dir().join(format!("entry_route_union_{}", std::process::id()));
+    assert!(std::process::Command::new("unzip").args(["-qo", root.to_str().unwrap(), &format!("{}/*", name), "-d", dir.to_str().unwrap()]).status().unwrap().success());
+    let cfg_path = dir.join(name).join("config.json");
+    let mut cfg: Value = serde_json::from_str(&std::fs::read_to_string(&cfg_path).unwrap()).unwrap();
+    cfg["DEPLOYMENT_PLACED"] = json!(false);
+    std::fs::write(&cfg_path, cfg.to_string()).unwrap();
+    let sc = Scenario::load(&dir.join(name));
+    let b = sc.battle(Box::new(btsim_core::dice::PcgDice::new(1)));
+    let team = b.units[0].team.clone().unwrap();
+    let game = Game::start(Arc::new(sc), 3, vec![team], Value::Null, None);
+    for _ in 0..400 {
+        let p = game.poll(Duration::from_secs(60));
+        match p["state"].as_str().unwrap() {
+            "done" | "failed" => break,
+            "waiting" => continue,
+            _ => {}
+        }
+        let r = &p["request"];
+        match r["kind"].as_str().unwrap() {
+            "deploy" => { game.answer(p["seq"].as_u64().unwrap(), json!({"hex": r["hexes"][0], "facing": "N"})).unwrap(); }
+            "move_order" => { game.answer(p["seq"].as_u64().unwrap(), json!({"unit": r["candidates"][0]})).unwrap(); }
+            "fire_order" => { game.answer(p["seq"].as_u64().unwrap(), json!({"unit": r["candidates"][0]})).unwrap(); }
+            "movement" if r["hex"].is_null() => {
+                let unit = r["unit"].as_u64().unwrap();
+                let opts = r["options"].as_array().unwrap();
+                let mut checked = 0;
+                let mut hexes: Vec<&str> = opts.iter().filter(|o| o["mode"] == "Walk").map(|o| o["hex"].as_str().unwrap()).collect();
+                hexes.sort();
+                hexes.dedup();
+                for h in hexes {
+                    let way = game.query(json!({"q": "way", "unit": unit, "waypoints": [h]}), Duration::from_secs(60));
+                    assert!(way["error"].is_null(), "{}: {}", h, way["error"]);
+                    let facings = |list: &Vec<Value>| -> std::collections::BTreeSet<String> { list.iter().filter(|o| o["hex"] == h && o["mode"] == "Walk").map(|o| o["facing"].as_str().unwrap().to_string()).collect() };
+                    let lit = facings(opts);
+                    let got = facings(way["reach"].as_array().unwrap());
+                    assert!(got.is_superset(&lit), "{}: the way query offers {:?}, the lit options {:?}", h, got, lit);
+                    checked += 1;
+                }
+                assert!(checked > 0);
+                return;
+            }
+            _ => panic!("unexpected question {}", r["kind"]),
+        }
+    }
+    panic!("never asked a walk-on move");
+}
