@@ -263,7 +263,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `p38yield`: play_panels.js:823
 - `pbfollow`: play_playback.js:26, play_playback.js:91
 - `pbfollow_live`: play_playback.js:26, play_playback.js:91
-- `pbspeed`: play_playback.js:26, play_playback.js:460
+- `pbspeed`: play_playback.js:26, play_playback.js:463
 - `playback`: play_playback.js:32
 - `rings`: play.js:26, play_controls.js:240
 - `snd`: play_sound.js:33, play_sound.js:57

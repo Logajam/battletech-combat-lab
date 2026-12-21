@@ -635,7 +635,7 @@ function drawBrowser() {
   const words = foldText($("ub-name").value).split(/\s+/).filter(Boolean);
   const cls = CLASSES[$("ub-class").value];
   // the name search reads the chassis AND the model (Daniel, 2026-12-09: "if I search as7 I get an atlas back")
-  const hay = (u) => foldText(`${u.chassis || ""} ${u.model || ""} ${u.name}`);   // accents ignored (foldText, lab.js)
+  const hay = (u) => foldText(`${u.chassis || ""} ${u.clanname || ""} ${u.model || ""} ${u.name}`);   // accents ignored (foldText, lab.js)
   const list = lab.units.filter((u) => words.every((w) => hay(u).includes(w)) && (!cls || (u.tons >= cls[0] && u.tons <= cls[1])) && passes(u));
   const cols = COLS.filter((c) => c.on());
   // a sort on a column that has gone away falls back to the name
@@ -653,7 +653,7 @@ function drawBrowser() {
   // the same rows again (a redraw for another reason): keep the list where the player scrolled it
   const sig = browse.shown.map((u) => u.id).join("|"), lib = $("ub-lib"), keep = sig === browse.sig ? lib.scrollTop : 0; browse.sig = sig;
   body.innerHTML = browse.shown.map((u, i) => `<tr data-i="${i}" draggable="${u.ok && !COARSE}" class="${lab.picked.has(u.id) ? "on" : ""}${u.ok ? "" : " bad"}" title="${esc(u.ok ? "Drag onto a team" : u.why)}">
-      <td class="ico">${classIcon(u.tons)}</td><td class="eye"><span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span></td><td title="${esc(u.name)}"><span class="nm">${esc(u.chassis ?? u.name)}</span></td><td><span class="nm">${esc(u.model ?? "")}</span></td><td class="num">${u.tons ?? ""}</td><td class="num">${u.bv ?? ""}</td>${cols.map((c) => `<td${c.num ? ' class="num"' : ""}>${esc(String(c.show(u)))}</td>`).join("")}</tr>`).join("");
+      <td class="ico">${classIcon(u.tons)}</td><td class="eye"><span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span></td><td title="${esc(u.name)}"><span class="nm">${esc(u.chassis ?? u.name)}${u.clanname ? ` <small>(${esc(u.clanname)})</small>` : ""}</span></td><td><span class="nm">${esc(u.model ?? "")}</span></td><td class="num">${u.tons ?? ""}</td><td class="num">${u.bv ?? ""}</td>${cols.map((c) => `<td${c.num ? ' class="num"' : ""}>${esc(String(c.show(u)))}</td>`).join("")}</tr>`).join("");
   body.querySelectorAll("tr").forEach((tr) => {
     const u = browse.shown[+tr.dataset.i];
     tr.querySelector("[data-eye]").addEventListener("click", (e) => { e.stopPropagation(); openSheet(u.id, null, null); });

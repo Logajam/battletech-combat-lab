@@ -167,7 +167,7 @@
     return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
   }
   const mtfField = (text, key) => ((text.match(new RegExp(`^${key}:(.*)$`, "im")) || [])[1] || "").trim();
-  const mekbayRow = (m, text) => ({ t: "mb", id: m.uuid, name: `${mtfField(text, "chassis")} ${mtfField(text, "model")}`.trim() || m.uuid, chassis: mtfField(text, "chassis"), model: mtfField(text, "model"), tons: +mtfField(text, "mass") || null, bv: null,
+  const mekbayRow = (m, text) => ({ t: "mb", id: m.uuid, name: `${mtfField(text, "chassis")} ${mtfField(text, "model")}`.trim() || m.uuid, clanname: mtfField(text, "clanname"), chassis: mtfField(text, "chassis"), model: mtfField(text, "model"), tons: +mtfField(text, "mass") || null, bv: null,
     by: m.owned ? "mine" : "subscribed", priv: "public", canon: false, upd: m.hash, text });
   // the account's custom units: the list (owned and subscribed, not deleted), then the designs in batches of 20 (a reply may leave some in
   // `remaining`, which are asked for again), each cached by its hash. Returns the rows and what was left out and why.
@@ -301,7 +301,7 @@
   const KEY_OK = /^mn_[0-9a-f]{64}$/;
   const rowKey = (u) => `${u.t}:${u.id}`;
   // "All" (Daniel, 2026-12-03: first option, above Library): every linked account's mechs, then the whole Library, in one list
-  const libRows = () => (lab.units || []).filter((u) => u.ok).map((u) => ({ t: "lib", id: u.id, name: u.name, chassis: u.chassis, model: u.model, tons: u.tons, bv: u.bv, canon: true, priv: "public" }));
+  const libRows = () => (lab.units || []).filter((u) => u.ok).map((u) => ({ t: "lib", id: u.id, name: u.name, chassis: u.chassis, clanname: u.clanname, model: u.model, tons: u.tons, bv: u.bv, canon: true, priv: "public" }));
   const rowsOf = () => (S.src === "all" ? [...A.mordel.rows, ...A.mekbay.units, ...libRows()] : S.src === "mordel" ? A.mordel.rows : S.src === "mekbay-units" ? A.mekbay.units : S.src === "mekbay-forces" ? A.mekbay.forces : []);
 
   // a failed load is LOUD (Daniel, 2026-12-04: "let the load fail loudly"): the page's alert line and the picker's status say which account and why,
@@ -437,7 +437,7 @@
     // a linked unit is tested with what the engine read from its file (facts: equipment, armor, tech...), which fills in a moment after the list
     // (Daniel, 2026-12-09: a search for equipment found none of his own units); until then it is turned away by any filter on those
     const advOk = (u) => forces || (typeof passes === "function" && passes(u.t === "lib" ? (lab.byId.get(u.id) || { ...u, ok: true }) : { ...(factsOf(u) || {}), ...u, ok: true }));
-    const named = all.filter((u) => words.every((w) => foldText(u.name).includes(w)) && (!cls || forces || classOf(u.tons) === cls));
+    const named = all.filter((u) => words.every((w) => foldText(`${u.name} ${u.clanname || ""}`).includes(w)) && (!cls || forces || classOf(u.tons) === cls));
     const hit = named.filter(advOk);
     if (!forces && typeof advNeedsFacts === "function" && advNeedsFacts()) wantFacts(named.filter((u) => u.t !== "lib" && !factsOf(u)));
     const shown = hit.slice(0, 200), body = el("cu-list").tBodies[0];

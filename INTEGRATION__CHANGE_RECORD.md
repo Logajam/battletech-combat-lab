@@ -1,3 +1,11 @@
+### 2026-12-21 (CR-SKIP-PHASE) - Skip ends with the phase that was playing (REVIEW PENDING (higher-level model))
+The owner, 2026-12-21: "The skip button in the camera controls may be too powerful. Pushed it once... the bots finished the game.... Probably limit it to just skipping one phase at a time?"
+Cause: a watched bots-only game runs far ahead of its playback (nobody ever has to answer), so the page's step queue holds many phases or the whole game, and `PB.skip` stayed on until the queue was empty. `pbDrain` now notes the turn/phase of the step playing; Skip remembers it (`PB.skipKey`) and switches itself off at the first step of another phase. A game with a person in it is unchanged in effect (its queue ends at the person's next question). Test in `check_web_watch.py`. Not published.
+
+### 2026-12-21 (CR-CLAN-NAMES) - The unit picker shows and searches a Clan 'Mech's second name (REVIEW PENDING (higher-level model))
+The owner, 2026-12-21: "Clan mechs tend to have 2 different names. Both need to be shown/searchable when picking units."
+Cause: the list entry (`describe::describe_unit`) read only `chassis:` and `model:`, so the file's `clanname:` line never reached the page. The entry now carries `clanname`; the Lab picker (`lab_units.js`) and the custom-unit picker (`custom_units.js`) search it with the chassis and model, and the Lab list shows it after the chassis, "Mad Cat (Timber Wolf)". The unit's id and name are unchanged, so saves, lobby and online stay consistent. Test `the_list_entry_carries_the_clan_name`. Not published.
+
 ### 2026-12-21 (CR-ARROW-BOT-HEX-SPOT) - A unit spot is not a hex spot (REVIEW PENDING (higher-level model))
 The owner, 2026-12-21: "Bot would have to spot the hex, not just the unit. (Can't have one spot covering both LRM indirect fire and artillery IF.)"
 Cause: CR-ARROW-BOTS let a bot teammate's UNIT spot count as a spot of the hex, but a spotter has one spot, of one thing (a unit for LRM indirect fire, or a hex for artillery). `hex_spotted_for_artillery` now counts only a real hex spot (or TAG), for bots and people alike; the bot choosers already make hex spots as their own declaration (`Aim::Hex`). Test `no_unit_spot_makes_its_hex_a_spotted_hex`. Not published.
