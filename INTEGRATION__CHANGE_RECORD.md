@@ -1,3 +1,11 @@
+### 2026-12-21 (CR-ARROW-BOTS) - Bots' indirect Arrow IV needs a spotted hex too; a watched bot game shows its target markers (REVIEW PENDING (higher-level model))
+
+The owner, 2026-12-21: "same rule, keeping in mind that homing arrow iv follows a slightly different rule." and "If you're a third party observer yes. If you're facing the bot, no. Thats secret information."
+
+- **The rule for bots:** the check that an indirect Arrow IV (or artillery cannon) needs its hex spotted (CR-OWNER-REPORTS-3) now covers every attacker, not only people. The bots spot UNITS, never hexes, so a unit a bot's spotter sees counts as a spot of the hex it stands in (`hex_spotted_for_artillery`); a unit only a PERSON's unit spots does not. A target designated by TAG keeps the homing rule (a homing round needs no spotter at a hex nobody sees, p.190, option HOMING_BLIND_FIRE, built 2026-12-06 for people and bots alike).
+- **Markers:** a battle with nobody playing in it (bots only, watched) now sends every side's pending target hexes in each fed step (`strikes`); a game with a person in it never does, so the player facing a bot is not told. A third person on another side is not told either (only the asked team's own, as before).
+- Reference battles: see the run in the Change Record's batch line below.
+
 ### 2026-12-21 (CR-OWNER-REPORTS-4) - No weapon sounds, artillery range lines, camera on the target hex, the bin in use, markers that stay, critical slot dice, a snapshot (REVIEW PENDING (higher-level model))
 
 The owner's batch of 2026-12-21 (his words in each line), one cause each:
