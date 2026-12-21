@@ -193,16 +193,16 @@ const { chromium } = require('playwright');
     const broken = boards.filter((b, i) => /[";](bridge|elevator|fuel_tank)[a-z_]*:/.test(texts[i])).map((b) => b.name);
     check("no website board has bridges, fuel tanks or elevators", !broken.length, broken.slice(0, 5).join(", "));
     // one click previews, a double-click chooses
-    await p.click("#map-one");
-    const chosenBefore = await p.evaluate(() => lab.map.one);
+    await p.click("#map-stitch");
+    const chosenBefore = await p.evaluate(() => lab.map.cells[lab.map.cell]);
     const rowsB = p.locator("#boards tbody tr[data-id]");
     const other = await rowsB.evaluateAll((trs, cur) => trs.map((t) => t.dataset.id).find((id) => id !== cur), chosenBefore);
     await p.locator(`#boards tbody tr[data-id="${other}"]`).click();
     await p.waitForTimeout(300);
-    check("one click on a board previews it without choosing it", (await p.evaluate(() => lab.map.one)) === chosenBefore && /Previewing/.test(await p.textContent("#board-chosen")));
+    check("one click on a board previews it without choosing it", (await p.evaluate(() => lab.map.cells[lab.map.cell])) === chosenBefore && /Previewing/.test(await p.textContent("#board-chosen")));
     await p.locator(`#boards tbody tr[data-id="${other}"]`).dblclick();
     await p.waitForTimeout(300);
-    check("a double-click chooses it", (await p.evaluate(() => lab.map.one)) === other && !/Previewing/.test(await p.textContent("#board-chosen")));
+    check("a double-click chooses it", (await p.evaluate(() => lab.map.cells[lab.map.cell])) === other && !/Previewing/.test(await p.textContent("#board-chosen")));
     // the map list: a double-clicked board goes on top; the rows are a table, so the buttons line up
     await p.click("#map-playlist");
     await p.click("#playlist-clear");
@@ -213,7 +213,13 @@ const { chromium } = require('playwright');
     const xs = await p.evaluate(() => [...document.querySelectorAll("#playlist [data-del]")].map((b) => Math.round(b.getBoundingClientRect().left)));
     check("the map list's remove buttons line up", xs.length === 3 && new Set(xs).size === 1, JSON.stringify(xs));
     await p.click("#playlist-clear");
-    await p.click("#map-one");
+    await p.click("#map-stitch");
+    // the grid starts 1 x 1 (a single board) and a grid can be saved as a map, which heads the board list and comes back with a double-click
+    check("the grid starts as 1 x 1", await p.evaluate(() => lab.map.cols === 1 && lab.map.rows === 1));
+    check("there is no single-board choice", (await p.locator("#map-one").count()) === 0);
+    await p.evaluate(() => { window.prompt = () => "UI test map"; }); await p.click("#stitch-save");
+    check("a saved grid heads the board list", (await p.locator('#boards tbody tr.saved').count()) >= 1);
+    await p.evaluate(() => { savedMapsStore([]); drawBoards(); });
     // walk-on entry: the page's highlight uses the engine's rule (core/tests/zone_entry.rs has the same cases)
     const ent = await p.evaluate(() => {
       const b = (on) => { const x = new Array(9).fill(false); on.forEach((k) => { x[k] = true; }); return x; };
@@ -432,7 +438,7 @@ const { chromium } = require('playwright');
     await mp.evaluate(() => { save(); drawZones(); paintZoneGrids(); const g = document.querySelector('#zone-grids [data-zteam="0"]'); window.__mapGrid = !!g && !g.querySelector("[data-none]"); });
     check("the Map page's grid has no Clear button", await mp.evaluate(() => window.__mapGrid));
     // a hold's refusal for the checks below: the map is not ready (a state the page can still be in)
-    const mapWas = await mp.evaluate(() => { const o = JSON.stringify(lab.map); lab.map.mode = "one"; lab.map.one = "no-such.board"; return o; });
+    const mapWas = await mp.evaluate(() => { const o = JSON.stringify(lab.map); Object.assign(lab.map, { mode: "stitch", cols: 1, rows: 1, cells: ["no-such.board"], cell: 0 }); return o; });
     await hold(mp); await mp.waitForTimeout(600); sn = await seen();
     check("a refused start gives words you can read, on the Lab page", /map is not ready/i.test(sn.text) && sn.w > 150 && sn.right <= sn.vw && sn.path.indexOf("play") < 0, JSON.stringify(sn));
     // THE HOLD ON A REAL PHONE (the owner's log, 2026-12-17: a hold sent pointercancel 26 ms in, because the button let the browser take the touch as a scroll; others began on

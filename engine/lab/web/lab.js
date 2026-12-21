@@ -20,7 +20,7 @@ const CLASSES = { light: [20, 35], medium: [40, 55], heavy: [60, 75], assault: [
 const lab = { addTo: 0,
   info: null, units: [], boards: [], byId: new Map(), boardById: new Map(),
   teams: [],
-  map: { mode: "one", one: null, cols: 2, rows: 1, cells: [null, null], cell: 0, playlist: [], order: "sequence" },
+  map: { mode: "stitch", cols: 1, rows: 1, cells: [null], cell: 0, playlist: [], order: "sequence" },   // a 1 x 1 grid is one board: Stitched is the way to choose a map (the owner, 2026-12-21)
   deploy: { mode: "switch", opposite: false },   // starting zones (CL14): "rulebook" = the Core Rulebook walk-on from each team's own side, else switch (the default since 2026-12-10) / fixed / rotating / random
   run: null, runSetup: null, filter: {}, poll: null,
   picked: new Set(),            // units selected in the unit browser
@@ -102,11 +102,10 @@ function freshTeamName(i) {
 // ---------------------------------------------------------------- the setup (what Run sends)
 function boardOfSetup() {
   const m = lab.map;
-  if (m.mode === "one") return m.one;
   if (m.mode === "playlist") return { playlist: m.playlist, order: m.order };
   const grid = [];
   for (let r = 0; r < m.rows; r++) grid.push(m.cells.slice(r * m.cols, (r + 1) * m.cols));
-  return { grid };
+  return m.cols * m.rows === 1 ? m.cells[0] : { grid };   // one place = one board, sent as the board itself
 }
 
 // a team with no units: a bot's is left out of the game (Daniel, 2026-12-02: "if empty and a bot, it is auto deleted"); a person's stays
@@ -163,6 +162,9 @@ function restore() {
   if (saved && saved.teams && saved.teams.length >= 2) {
     lab.teams = saved.teams.map((t) => ({ ...t, units: t.units.map((u) => withAmmo(u.mtf ? modifiedEntry(u.mtf, u.base || u.id, u.gunnery, u.piloting, { bv: u.bv, custom: u.custom, src: u.src }) : unitEntry(u.id, u.gunnery, u.piloting), u.ammo, u.c3, u.start, u.crew2)).filter(Boolean) }));
     lab.map = { ...lab.map, ...saved.map };
+    // a page saved before the single-board choice went (2026-12-21) comes back as a 1 x 1 grid holding that board
+    if (lab.map.mode === "one") Object.assign(lab.map, { mode: "stitch", cols: 1, rows: 1, cells: [lab.map.one || null], cell: 0 });
+    delete lab.map.one;
     lab.options = saved.options || {};
     lab.deploy = { ...lab.deploy, ...(saved.deploy || {}) };
     lab.spectate = !!saved.spectate;
@@ -173,10 +175,10 @@ function restore() {
     const start = DEMO ? DEMO.setup : { teams: [{ name: "Red", bot: "gladiator", units: [{ unit: "Atlas AS7-K.mtf" }, { unit: "Griffin GRF-1N.mtf" }] },
       { name: "Blue", bot: "gladiator", units: [{ unit: "Awesome AWS-8Q.mtf" }, { unit: "Hunchback HBK-4G.mtf" }] }], board: lab.info.default_board, battles: 20, seed: "" };
     lab.teams = start.teams.map((t, i) => ({ name: t.name, colour: t.colour || defaultColour(i), bot: t.bot, units: t.units.map((u) => unitEntry(u.unit, u.gunnery ?? 4, u.piloting ?? 5)).filter(Boolean) }));
-    lab.map.one = typeof start.board === "string" ? start.board : lab.info.default_board;
+    lab.map.cells = [typeof start.board === "string" ? start.board : lab.info.default_board];
     $("battles").value = start.battles; $("seed").value = start.seed;
   }
-  if (!lab.boardById.has(lab.map.one)) lab.map.one = lab.info.default_board;
   lab.map.cells = lab.map.cells.map((c) => (lab.boardById.has(c) ? c : null));
+  if (lab.map.mode === "stitch" && lab.map.cols * lab.map.rows === 1 && !lab.map.cells[0]) lab.map.cells = [lab.info.default_board];   // the first visit starts on the default board
   $("team-count").value = lab.teams.length;
 }

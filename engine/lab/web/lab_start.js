@@ -171,13 +171,13 @@ async function start() {
   $("board-search").addEventListener("input", drawBoards);
   $("board-size").addEventListener("change", drawBoards);
   $("board-random").addEventListener("click", randomMap);
-  $("map-one").addEventListener("change", () => { lab.peek = null; lab.map.mode = "one"; save(); drawBoards(); });
   $("map-stitch").addEventListener("change", () => { lab.peek = null; lab.map.mode = "stitch"; save(); drawBoards(); });
   $("map-playlist").addEventListener("change", () => { lab.peek = null; lab.map.mode = "playlist"; save(); drawBoards(); });
   $("playlist-order").addEventListener("change", (e) => { lab.map.order = e.target.value; save(); drawBoards(); });
   $("playlist-clear").addEventListener("click", () => { lab.map.playlist = []; save(); drawBoards(); });
   $("zone-mode").addEventListener("change", (e) => { lab.deploy.mode = e.target.value; drawZones(); });
   $("zone-opposite").addEventListener("change", (e) => { lab.deploy.opposite = e.target.checked; zonesChanged(); });
+  $("stitch-save").addEventListener("click", saveGridAsMap);
   $("stitch-cols").addEventListener("change", resizeStitch);
   $("stitch-rows").addEventListener("change", resizeStitch);
   $("f-add-unit").addEventListener("click", () => addUnitCondition());
