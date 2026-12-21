@@ -421,6 +421,13 @@ fn half_round(b: &mut Battle, units: &mut [Unit], movers: &[usize], opposing: &[
             }
         }
     }
+    // Footprint: a memo row is asked again only for a foe standing where it stands now; the rows kept for the spots a
+    // foe has since left were the bulk of the memory (units x foes x spots x options). Dropping them changes no answer
+    // (evaluating a state draws no dice); a foe that returns to an old spot just has its row built again.
+    let now: HashMap<UnitId, State5> = units.iter().map(|u| (u.id, u.state.clone())).collect();
+    for u in units.iter_mut() {
+        u.rows.retain(|(foe, st), _| now.get(foe) == Some(st));
+    }
 }
 
 /// The start of the Movement Phase: estimate where each side's enemies will end, for every team with a Gladiator
