@@ -1200,9 +1200,19 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
 
 /// A Narc / iNarc beacon hit (pp.188, 193).
 /// Is the hex the target stands in spotted for `attacker`'s artillery: a friend's hex spot there, or the unit hit by TAG (spotting::best_hex_spotter)?
-fn hex_spotted_for_artillery(b: &mut Battle, attacker: UnitId, target: UnitId) -> bool {
+pub fn hex_spotted_for_artillery(b: &mut Battle, attacker: UnitId, target: UnitId) -> bool {
     let Some(hex) = b.units[target].hex.clone() else { return false };
-    crate::spotting::best_hex_spotter(b, attacker, &hex).is_some()
+    if crate::spotting::best_hex_spotter(b, attacker, &hex).is_some() {
+        return true;
+    }
+    // THE BOTS' SPOTS ARE OF UNITS: a bot's spotter names the unit, and the hex it stands in is the hex it spots (the owner, 2026-12-21: bots follow the same rule as
+    // people, "indirect standard Arrow IV only when the target hex itself is spotted"). A unit a PERSON spots does not make its hex a spotted hex.
+    let team = b.units[attacker].team.clone();
+    let spots: Vec<crate::spotting::Spot> = b.spots.iter().filter(|s| s.target == target && s.spotter != attacker && !s.tag).cloned().collect();
+    spots.iter().any(|s| {
+        let name = b.units[s.spotter].side_name.clone().unwrap_or_default();
+        b.units[s.spotter].team == team && !b.player.is_player(&name) && crate::spotting::can_spot(b, s.spotter) && crate::spotting::sight(b, s.spotter, target).is_some_and(|x| x.0)
+    })
 }
 
 /// A spotter whose slot ended with no attack of its own spots without the Spotter Attacking modifiers (p.70) for the friends who fire after it.
@@ -1426,10 +1436,10 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         let mut capable = crate::spotting::indirect_capable(b, attacker);
         // AN ARROW IV (OR ARTILLERY CANNON) IS FIRED AT A HEX (Core p.182), so a spotted UNIT does not make its hex a spotted hex (the owner, 2026-12-20:
         // "Standard arrow IV is being allowed to fire indirectly without the hex being spotted. (The unit in the hex is spotted. Not the same thing.)"): at
-        // a unit's hex such a weapon needs the hex spotted itself (the Hex page's "Spot this hex") or the unit hit by TAG. The people's units only: the bots
-        // spot units, never hexes, so for them the unit spot still stands (reported to the owner as a question).
+        // a unit's hex such a weapon needs the hex spotted itself (the Hex page's "Spot this hex") or the unit hit by TAG. Bots too (the owner, 2026-12-21): a bot's
+        // unit spot is a spot of the hex it stands in (`hex_spotted_for_artillery`); a homing round has its own rule (a TAG-designated target, p.190).
         let a_pname = b.units[attacker].side_name.clone().unwrap_or_default();
-        if b.player.is_player(&a_pname) && !hex_spotted_for_artillery(b, attacker, target) {
+        if !hex_spotted_for_artillery(b, attacker, target) && b.units[target].tag_designated.is_none() {
             capable.retain(|w| !(crate::weapon_profiles::is_arrow(b, attacker, *w) || crate::weapon_profiles::is_art_cannon(b, attacker, *w)));
         }
         if !capable.is_empty() {
