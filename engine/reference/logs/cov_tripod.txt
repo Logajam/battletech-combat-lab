@@ -1,7 +1,7 @@
 # scenario cov_tripod
 # seed 1: winner Red, 2 turns
-#   Red: 369.0 of 389.0 armor + structure left, team destroyed False, units 1, 9 hits of 12 attacks, 80.0 damage dealt
-#   Blue: 183.0 of 281.0 armor + structure left, team destroyed True, units 1, 1 hits of 4 attacks, 20.0 damage dealt
+#   Red: 369.0 of 389.0 armor + structure left, team destroyed False, units 1, 9 hits of 12 attacks, 59.0 damage dealt
+#   Blue: 181.0 of 281.0 armor + structure left, team destroyed True, units 1, 1 hits of 4 attacks, 20.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -111,18 +111,57 @@ Red: Attack Phase PSR: needs 4 (G piloting skill 5 + O 20 or more armor and stru
     2: Upper Arm Actuator (slot 2)
     3: CLSRM6 (slot 3)
     4: Clan Ammo SRM-6 (slot 4)
-    Slot roll: 4 on 1D4 (one die over the 4 slots that can take the hit; p.94).
-    1/1 Criticals: Clan Ammo SRM-6 slot hit.
-      Current crit slots in Right Arm: ['Shoulder', 'Upper Arm Actuator', 'CLSRM6', 'DESTROYED', 'Clan Ferro-Lamellor', 'Clan Ferro-Lamellor', 'Clan Ferro-Lamellor', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-    Clan Ammo SRM-6 destroyed at Right Arm - EXPLOSION (180 dmg)! Pilot takes 1 hit (2/6).
-    Explosion reaches Right Arm. No CASE present - 20 damage to structure.
-    8 structure damage taken (0/10 remaining).
-  Right Arm destroyed with no live explosive components - no critical roll.
-    Right Arm DESTROYED! (explosion)
-  All critical slots in Right Arm marked DESTROYED.
-    12 explosion damage remains, transfers to Right Torso.
-    Explosion reaches Right Torso. No CASE present - 12 damage to structure.
-    12 structure damage taken (2/14 remaining).
+    1/1 Criticals: Right Arm slot roll: 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 2 (slot 2).
+    1/1 Criticals: Upper Arm Actuator hit.
+      Current crit slots in Right Arm: ['Shoulder', 'DESTROYED', 'CLSRM6', 'Clan Ammo SRM-6', 'Clan Ferro-Lamellor', 'Clan Ferro-Lamellor', 'Clan Ferro-Lamellor', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+  [Resolve] Red -> Blue: CLLRM15
+    CLLRM15 hit: cluster roll 4 +3 (Artemis V) on the 15-column table -> 9 connect (9 dmg).
+      Group 1/2: Hit location roll 7 (rear table): Center Torso.
+5 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [FERRO_LAMELLOR/MISSILE] (pre-armor damage reduced 5 -> 4) 4 armor pts destroyed at rear_armor (5 -> 1 remaining).
+      Group 2/2: Hit location roll 11 (rear table): Left Arm.
+4 damage (MISSILE) incoming to Left Arm (rear_armor).
+  [FERRO_LAMELLOR/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (9 -> 5/10 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  [Resolve] Red -> Blue: CLLRM15
+    CLLRM15 hit: cluster roll 8 +3 (Artemis V) on the 15-column table -> 15 connect (15 dmg).
+      Group 1/3: Hit location roll 8 (rear table): Left Torso.
+5 damage (MISSILE) incoming to Left Torso (rear_armor).
+  [FERRO_LAMELLOR/MISSILE] (pre-armor damage reduced 5 -> 4) 4 armor pts destroyed at rear_armor (6 -> 2 remaining).
+      Group 2/3: Hit location roll 8 (rear table): Left Torso.
+5 damage (MISSILE) incoming to Left Torso (rear_armor).
+  [FERRO_LAMELLOR/MISSILE] (pre-armor damage reduced 5 -> 4) 2 armor pts destroyed at rear_armor (2 -> 0 remaining). 2 damage applied to structure [STANDARD] (14 -> 12/14 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: ISDoubleHeatSink (slot 3)
+    4: ISDoubleHeatSink (slot 4)
+    5: ISDoubleHeatSink (slot 5)
+    6: ISDoubleHeatSink (slot 6)
+    7: ISDoubleHeatSink (slot 7)
+    8: ISDoubleHeatSink (slot 8)
+    1/2 Criticals: Left Torso slot roll: 1D6 1 (upper block), 1D6 1 (slot 1).
+    1/2 Criticals: Engine hit.
+      Current crit slots in Left Torso: ['DESTROYED', 'Engine', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Engine hit (1/3).
+  Critical hit pool at Left Torso:
+    1: Engine (slot 2)
+    2: ISDoubleHeatSink (slot 3)
+    3: ISDoubleHeatSink (slot 4)
+    4: ISDoubleHeatSink (slot 5)
+    5: ISDoubleHeatSink (slot 6)
+    6: ISDoubleHeatSink (slot 7)
+    7: ISDoubleHeatSink (slot 8)
+    2/2 Criticals: Left Torso slot roll: 1D6 2 (upper block), 1D6 4 (slot 4).
+    2/2 Criticals: ISDoubleHeatSink slot hit.
+      Current crit slots in Left Torso: ['DESTROYED', 'Engine', 'ISDoubleHeatSink', 'DESTROYED', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Heat sink destroyed (ISDoubleHeatSink) - heat dissipation reduced (now 28).
+      Group 3/3: Hit location roll 6 (rear table): Right Torso.
+5 damage (MISSILE) incoming to Right Torso (rear_armor).
+  [FERRO_LAMELLOR/MISSILE] (pre-armor damage reduced 5 -> 4) 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 3 damage applied to structure [STANDARD] (14 -> 11/14 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
   Critical hit pool at Right Torso:
@@ -137,84 +176,99 @@ Red: Attack Phase PSR: needs 4 (G piloting skill 5 + O 20 or more armor and stru
     9: ISRISCHyperLaser (slot 9)
     10: ISRISCHyperLaser (slot 10)
     11: ISRISCHyperLaser (slot 11)
-    Slot roll: 1 on 1D11 (one die over the 11 slots that can take the hit; p.94).
-    1/1 Criticals: Engine hit.
-      Current crit slots in Right Torso: ['DESTROYED', 'Engine', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISRISCHyperLaser', 'ISRISCHyperLaser', 'ISRISCHyperLaser', 'ISRISCHyperLaser', 'ISRISCHyperLaser', 'ISRISCHyperLaser', '-Empty-']
-      Engine hit (1/3).
-    base damage over 20 (p.96): Right Torso loses 1 rear armor (0 left).
-  [Resolve] Red -> Blue: CLLRM15
-    CLLRM15 hit: cluster roll 7 +3 (Artemis V) on the 15-column table -> 12 connect (12 dmg).
-      Group 1/3: Hit location roll 8 (rear table): Left Torso.
-5 damage (MISSILE) incoming to Left Torso (rear_armor).
-  [FERRO_LAMELLOR/MISSILE] (pre-armor damage reduced 5 -> 4) 4 armor pts destroyed at rear_armor (6 -> 2 remaining).
-      Group 2/3: Hit location roll 12 (rear table): Head.
-      Head hit - pilot takes 1 hit (3/6), regardless of armor.
-5 damage (MISSILE) incoming to Head (rear_armor).
-  [FERRO_LAMELLOR/MISSILE] (pre-armor damage reduced 5 -> 4) 4 armor pts destroyed at armor (4 -> 0 remaining).
-      Group 3/3: Hit location roll 6 (rear table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (rear_armor).
-  [FERRO_LAMELLOR/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/14 remaining).
-  Right Torso destroyed with no live explosive components - no critical roll.
-  Right Torso DESTROYED!
-    Engine hit (2/3) from Right Torso destruction.
-    Heat sink destroyed (ISDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 28).
-    Heat sink destroyed (ISDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 26).
-    Heat sink destroyed (ISDoubleHeatSink) from Right Torso destruction - heat dissipation reduced (now 24).
-  All critical slots in Right Torso marked DESTROYED.
-  Right Arm also destroyed (side torso rule).
-  All critical slots in Right Arm marked DESTROYED.
-  0 damage remains, transfers to Center Torso.
-  [Resolve] Red -> Blue: CLLRM15
-    CLLRM15 hit: cluster roll 7 +3 (Artemis V) on the 15-column table -> 12 connect (12 dmg).
-  Tripod leg sub-roll (rear): base 3 -> 3 -> Center Leg
-      Group 1/3: Hit location roll 9 (rear table): Center Leg.
-5 damage (MISSILE) incoming to Center Leg (rear_armor).
-  [FERRO_LAMELLOR/MISSILE] (pre-armor damage reduced 5 -> 4) 4 armor pts destroyed at armor (19 -> 15 remaining).
-      Group 2/3: Hit location roll 11 (rear table): Left Arm.
-5 damage (MISSILE) incoming to Left Arm (rear_armor).
-  [FERRO_LAMELLOR/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/10 remaining).
-  Check for possible critical. Roll a 2.
-    No critical hit.
-      Group 3/3: Hit location roll 6 (rear table): Right Torso.
-2 damage (MISSILE) incoming to Right Torso (rear_armor).
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [FERRO_LAMELLOR/MISSILE] (pre-armor damage reduced 2 -> 1) 1 armor pts destroyed at rear_armor (5 -> 4 remaining).
-PSR trigger: 61 armor+structure lost this phase (>=20) -> +1.
+    1/1 Criticals: Right Torso slot roll: 1D6 6 (lower block), 1D6 5 (slot 11).
+    1/1 Criticals: ISRISCHyperLaser slot hit.
+      Current crit slots in Right Torso: ['Engine', 'Engine', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISDoubleHeatSink', 'ISRISCHyperLaser', 'ISRISCHyperLaser', 'ISRISCHyperLaser', 'ISRISCHyperLaser', 'ISRISCHyperLaser', 'DESTROYED', '-Empty-']
+PSR trigger: 40 armor+structure lost this phase (>=20) -> +1.
 Shut down - Attack Phase PSR auto-fails.
 FALL (auto-fail (shut down)): 'Battle Tripod' R/H3L-2X takes 6 falling damage (1D6 2: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (IMPACT) incoming to Left Arm (armor).
-  [FERRO_LAMELLOR/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (4 -> 0/10 remaining).
+  Fall cluster (5 dmg): rolled 8 -> Left Torso
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [FERRO_LAMELLOR/IMPACT] (pre-armor damage reduced 5 -> 4) 4 armor pts destroyed at armor (17 -> 13 remaining).
+  Fall cluster (1 dmg): rolled 3 -> Right Arm
+1 damage (IMPACT) incoming to Right Arm (armor).
+  [FERRO_LAMELLOR/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (8 -> 7/10 remaining).
+  Check for possible critical. Roll a 3.
+    No critical hit.
+  Seatbelt check: immobile - pilot takes 1 hit automatically (2/6).
+Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 7.
+  Pilot stays conscious.
+Attack Phase consciousness check (gunner, 2 pilot hits): needs 5. Rolled 8.
+  Gunner stays conscious.
+  [Physical] Red -> Blue: kick (Left Leg) needs -1 (G piloting skill 5 + A you ran 2 + T target's movement -4 + O target is prone -2 + O tripod pilot or superheavy 'Mech -1 + O kick (Left Leg): its own modifier -1), rolled 8 -> HIT (15 dmg, rear side)
+    kick (Left Leg) hits Blue's Left Arm for 15.
+15 damage (PHYSICAL) incoming to Left Arm (rear_armor).
+  [FERRO_LAMELLOR/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (5 -> 0/10 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
     1/1 Criticals: Clan Ammo SRM-6 slot hit.
       Current crit slots in Left Arm: ['Shoulder', 'Upper Arm Actuator', 'CLSRM6', 'DESTROYED', 'Clan Ferro-Lamellor', 'Clan Ferro-Lamellor', 'Clan Ferro-Lamellor', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-    Clan Ammo SRM-6 destroyed at Left Arm - EXPLOSION (156 dmg)! Pilot takes 1 hit (4/6).
+    Clan Ammo SRM-6 destroyed at Left Arm - EXPLOSION (156 dmg)! Pilot takes 1 hit (3/6).
     Explosion reaches Left Arm. No CASE present - 20 damage to structure.
     0 structure damage taken (0/10 remaining).
     Left Arm DESTROYED! (explosion)
   All critical slots in Left Arm marked DESTROYED.
     20 explosion damage remains, transfers to Left Torso.
     Explosion reaches Left Torso. No CASE present - 20 damage to structure.
-    14 structure damage taken (0/14 remaining).
+    12 structure damage taken (0/14 remaining).
   Left Torso destroyed with no live explosive components - no critical roll.
     Left Torso DESTROYED! (explosion)
-    Engine hit (3/3) from Left Torso destruction.
-    Engine hit (4/3) from Left Torso destruction.
+    Engine hit (2/3) from Left Torso destruction.
+    Heat sink destroyed (ISDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 26).
+    Heat sink destroyed (ISDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 24).
     Heat sink destroyed (ISDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 22).
     Heat sink destroyed (ISDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 20).
     Heat sink destroyed (ISDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 18).
-    Heat sink destroyed (ISDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 16).
-    Heat sink destroyed (ISDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 14).
-    Heat sink destroyed (ISDoubleHeatSink) from Left Torso destruction - heat dissipation reduced (now 12).
   All critical slots in Left Torso marked DESTROYED.
   Left Arm also destroyed (side torso rule).
   All critical slots in Left Arm marked DESTROYED.
+    8 explosion damage remains, transfers to Center Torso.
+    Explosion reaches Center Torso. No CASE present - 8 damage to structure.
+    8 structure damage taken (12/20 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+    base damage over 20 (p.96): Center Torso loses 1 rear armor (0 left).
   Left Arm DESTROYED!
   All critical slots in Left Arm marked DESTROYED.
-  1 damage remains, transfers to Left Torso.
+  10 damage remains, transfers to Left Torso.
+  Left Torso already destroyed - damage transfers to Center Torso.
+  [FERRO_LAMELLOR/PHYSICAL] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 10 damage applied to structure [STANDARD] (12 -> 2/20 remaining).
+  Check for possible critical. Roll a 10.
+    2 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
+    9: Engine (slot 9)
+    10: Engine (slot 10)
+    11: ISGuardianECMSuite (slot 11)
+    12: ISGuardianECMSuite (slot 12)
+    1/2 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 3 (slot 9).
+    1/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'ISGuardianECMSuite', 'ISGuardianECMSuite']
+      Engine hit (3/3).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
+    9: Engine (slot 10)
+    10: ISGuardianECMSuite (slot 11)
+    11: ISGuardianECMSuite (slot 12)
+    2/2 Criticals: Center Torso slot roll: 1D6 5 (lower block), 1D6 5 (slot 11).
+    2/2 Criticals: ISGuardianECMSuite slot hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'DESTROYED', 'Engine', 'DESTROYED', 'ISGuardianECMSuite']
   [Heat] Red: 0 + movement 2 + weapons 30 + engine 0 - sinks 30 -> 2
   -- end of turn 2: Red @ 1004 S: HP 369, pilot hits 0, engine 0, gyro 0, heat 2
-  -- end of turn 2: Blue @ 1104 NE: HP 183, pilot hits 4, engine 4, gyro 0, heat 28 [SHUT DOWN, PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 2: Blue @ 1104 NE: HP 181, pilot hits 3, engine 3, gyro 0, heat 28 [SHUT DOWN, PRONE, DESTROYED (Engine Destroyed)]
 
 >>> Battle over on turn 2: Blue destroyed. <<<

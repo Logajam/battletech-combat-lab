@@ -150,6 +150,38 @@ function problemCard() {
     <div class="row"><a class="go" href="${esc(url)}" target="_blank" rel="noopener">Open the report on GitHub</a>${has ? '<button data-act="save-file">Download the game file</button>' : ""}${ONL ? '<button data-act="online-log">Download the online log</button>' : ""}${window.PERFREC && PERFREC.has() ? '<button data-act="perf-download">Download the performance report</button>' : ""}</div>
     ${window.BUGREPORT ? '<div class="msg"><b>No GitHub account?</b> Copy the report or download it, then send it to the person who invited you to play, along with the game file.</div><div class="row"><button data-act="report-copy">Copy report</button><button data-act="report-download">Download report</button></div>' : ""}`);
 }
+// THE SNAPSHOT (the owner, 2026-12-21: "Trouble shooting might need a snapshot button. A way to save the state of the game as it is right now, and include the exact
+// graphics and camera information. I'm getting a visual bug where the screen went green. Having a single button to get a single report might be useful"): Menu >
+// Troubleshooting > Snapshot saves ONE file of this moment: the build and device (bug_report.js), the page's state (phase, question, units, effects, own markers,
+// options), the camera (flat view box, or the 3D camera's numbers), the graphics (the chip, the renderer's settings and counts, whether the context is lost, the
+// quality level), a picture of the 3D canvas drawn this instant with the average colour of it (a green screen shows as a green average), the map's marks, the recent
+// page errors and the game file that plays the battle again. It holds no names of people, as the problem report does not.
+function snapshotNow() {
+  const out = { battlerom_snapshot: 1, taken: new Date().toISOString() }, tryit = (f, d) => { try { return f(); } catch (e) { return d === undefined ? "error: " + (e && e.message) : d; } };
+  out.device = tryit(() => (window.BUGREPORT ? BUGREPORT.facts([]).map(([k, v]) => `${k}: ${v}`) : []));
+  out.errors = tryit(() => (window.BUGREPORT ? BUGREPORT.errors() : []));
+  out.page = tryit(() => ({ phase: String(S.phaseText || "").replace(/<[^>]*>/g, ""), phaseKey: typeof phaseKey === "function" ? phaseKey() : null, over: !!S.over, seq: S.seq, question: S.req ? S.req.kind : null, selected: S.sel, view: MV.mode, options: O, window: [innerWidth, innerHeight], dpr: devicePixelRatio }));
+  out.question = tryit(() => (S.req ? JSON.parse(JSON.stringify(S.req, (k, v) => (k === "options" || k === "units" ? undefined : v))) : null));
+  out.units = tryit(() => JSON.parse(JSON.stringify(S.units || [])));
+  out.effects = tryit(() => S.effects || null); out.strikes = tryit(() => S.strikes || []);
+  out.playback = tryit(() => ({ on: PB.on, busy: PB.busy, paused: PB.paused, speed: PB.speed, watch: PB.watch, follow: pbFollows(), queue: PB.q.length, pend: PB.pend.length, blasts: PB.blasts.length, aim: PB.aim }));
+  out.camera = tryit(() => (MV.is3d() ? { mode: "3d", ...MV.camInfo() } : { mode: "flat", viewBox: (() => { const v = svg.viewBox.baseVal; return [v.x, v.y, v.width, v.height]; })() }));
+  const V = tryit(() => (MV.three ? MV.three() : null), null);
+  out.graphics = tryit(() => ({ chip: typeof dbgGl === "function" ? dbgGl() : "?",
+    renderer: V ? (() => { const r = V.renderer, g = r.getContext(), a = g.getContextAttributes() || {}, i = r.info || {}; return { contextLost: g.isContextLost(), error: g.getError(), canvas: [r.domElement.width, r.domElement.height], pixelRatio: r.getPixelRatio(), antialias: a.antialias, alpha: a.alpha, maxTexture: g.getParameter(g.MAX_TEXTURE_SIZE), maxSamples: g.getParameter(g.MAX_SAMPLES || 0) || null, render: i.render ? { calls: i.render.calls, triangles: i.render.triangles, lines: i.render.lines, points: i.render.points } : null, memory: i.memory ? { geometries: i.memory.geometries, textures: i.memory.textures } : null, programs: i.programs ? i.programs.length : null, quality: V.qInfo ? V.qInfo() : null }; })() : "no 3D view in use" }));
+  out.picture = tryit(() => {
+    if (!V) return null;
+    V.render(); const c = V.renderer.domElement, s = document.createElement("canvas"); s.width = s.height = 16; const x = s.getContext("2d"); x.drawImage(c, 0, 0, 16, 16);
+    const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0, a = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; a += d[i + 3]; }
+    const n = d.length / 4; return { meanRGBA: [r, g, b, a].map((v) => Math.round(v / n)), jpeg: c.toDataURL("image/jpeg", 0.8) };
+  });
+  out.mapMarks = tryit(() => ({ svgNodes: svg.getElementsByTagName("*").length, svg: svg.outerHTML.length < 1500000 ? svg.outerHTML : "(too long: " + svg.outerHTML.length + " characters)" }));
+  out.game = tryit(() => saveFile(true));
+  const text = JSON.stringify(out), a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = `battlerom-snapshot-${out.taken.slice(0, 16).replace(/[:T]/g, "-")}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(`Snapshot saved (${Math.round(text.length / 1024)} KB): send the file with your report`);
+}
 // THE PERFORMANCE REPORT (perf_rec.js; Menu > Troubleshooting): its first lines on a card, the whole report to copy or download
 function perfCard() {
   if (!window.PERFREC || !PERFREC.has()) return;

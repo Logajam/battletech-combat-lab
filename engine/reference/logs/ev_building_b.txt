@@ -1,7 +1,7 @@
 # scenario ev_building_b
 # seed 1: winner Blue, 8 turns
-#   Red: 128.0 of 283.0 armor + structure left, team destroyed True, units 1, 5 hits of 23 attacks, 32.0 damage dealt
-#   Blue: 211.0 of 243.0 armor + structure left, team destroyed False, units 1, 14 hits of 23 attacks, 141.0 damage dealt
+#   Red: 106.0 of 283.0 armor + structure left, team destroyed True, units 1, 6 hits of 24 attacks, 37.0 damage dealt
+#   Blue: 206.0 of 243.0 armor + structure left, team destroyed False, units 1, 14 hits of 23 attacks, 163.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -233,7 +233,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
     4: Foot Actuator (slot 4)
     5: Jump Jet (slot 5)
     6: Jump Jet (slot 6)
-    Slot roll: 2 on 1D6 (one die over the 6 slots that can take the hit; p.94).
+    1/1 Criticals: Right Leg slot roll: 1D6 2 (slot 2).
     1/1 Criticals: Upper Leg Actuator hit.
       Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'Foot Actuator', 'Jump Jet', 'Jump Jet', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 3.
@@ -248,7 +248,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
     3: Foot Actuator (slot 4)
     4: Jump Jet (slot 5)
     5: Jump Jet (slot 6)
-    Slot roll: 2 on 1D5 (one die over the 5 slots that can take the hit; p.94).
+    1/1 Criticals: Right Leg slot roll: 1D6 2 (slot 2), that slot cannot take the hit, roll again, 1D6 3 (slot 3).
     1/1 Criticals: Lower Leg Actuator hit.
       Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'DESTROYED', 'Foot Actuator', 'Jump Jet', 'Jump Jet', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (2 destroyed there) - walk MP now 2.
@@ -257,147 +257,170 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 8.
   [STANDARD/BALLISTIC] 1 armor pts destroyed at armor (11 -> 10 remaining).
 PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
 PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
-Red: Attack Phase PSR 1/2: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Right Leg this phase 2). Rolled 5.
+Red: Attack Phase PSR 1/2: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Right Leg this phase 2). Rolled 7.
   Failed - falls. (1 more not rolled.)
 FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 5: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (IMPACT) incoming to Left Arm (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (10 -> 5 remaining).
+  Fall cluster (5 dmg): rolled 9 -> Left Leg
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (7 -> 2 remaining).
   Fall cluster (2 dmg): rolled 6 -> Right Torso
 2 damage (IMPACT) incoming to Right Torso (armor).
   [STANDARD/IMPACT] 2 armor pts destroyed at armor (10 -> 8 remaining).
-  Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
+  Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
   [Heat] Red: 0 + movement 1 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Blue: 0 + movement 2 + weapons 19 + engine 0 - sinks 28 -> 0
   -- end of turn 6: Red @ 0509 SE: HP 189, pilot hits 1, engine 0, gyro 0, heat 0 [PRONE]
   -- end of turn 6: Blue @ 1310 NW: HP 216, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 7 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 4, Blue 9).
-Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 7.
+  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 7).
+Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 8.
   Success - Cataphract CTF-3D is standing (remaining running MP 1).
-  [Movement select] Red: score 71.395 = dealt 0.28 x1.00 + (HP 283.0 - received 20.89 x0.75 - PSR 0.00) / enemy future 23.61 x my future 6.28 [two-ply, 12 spots x 699 replies (short list); modeled reply Blue -> 1105 SW Run]
-  [Movement] Red: 0509 SE -> 0509 S, Run (0 MP, 0 hexes, 2 heat; budget walk 2 / run 3 / jump 4; stood up with 1 MP left)
-  [Movement select] Blue: score 1131.161 = dealt 31.05 x0.75 + (HP 299.0 - received 4.34 x1.00 - PSR 0.00) / enemy future 6.28 x my future 23.61 [enemy held at 0509; 163 spots with LOS]
+  [Movement select] Red: score 67.977 = dealt 4.34 x1.00 + (HP 283.0 - received 32.14 x1.00 - PSR 0.00) / enemy future 24.75 x my future 6.28 [two-ply, 12 spots x 699 replies (short list); modeled reply Blue -> 1310 NW Stand Still]
+  [Movement] Red: 0509 SE -> 0609 SE, Run (1 MP, 1 hexes, 2 heat; budget walk 2 / run 3 / jump 4; stood up with 1 MP left)
+  [Movement select] Blue: score 1193.780 = dealt 32.14 x1.00 + (HP 299.0 - received 4.34 x1.00 - PSR 0.00) / enemy future 6.28 x my future 24.75 [enemy held at 0609; 163 spots with LOS]
   [Movement] Blue: 1310 NW -> 1310 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 8, base TN 7 (G gunnery skill 4 + A you ran 2 + O partial cover 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 5.58)
+  [Ranged] Red -> Blue: range 7, base TN 7 (G gunnery skill 4 + A you ran 2 + O partial cover 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 5.58)
     [Red fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 4 -> miss [ISLBXAC10 Ammo: 6 shots left]
+    ISLBXAC10: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 7 -> miss [ISLBXAC10 Ammo: 6 shots left]
     ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R long range 4), rolled 6 -> miss
-    ISUltraAC5 x2: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 9 -> HIT [ISUltraAC5 Ammo: 10 shots left]
-    ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R long range 4), rolled 3 -> miss
-  [Ranged] Blue -> Red: range 8, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 58 = max 30 + sink 28 - current 0 - movement 0 - other 0; expected dmg 29.25)
+    ISUltraAC5 x2: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 7 -> miss [ISUltraAC5 Ammo: 10 shots left]
+    ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R long range 4), rolled 6 -> miss
+  [Ranged] Blue -> Red: range 7, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 58 = max 30 + sink 28 - current 0 - movement 0 - other 0; expected dmg 29.25)
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 5 -> miss
     CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 6 -> HIT
     CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 6 -> HIT
-    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 7 -> HIT
-    CLHAG20: needs 4 (G gunnery skill 4), rolled 2 -> miss [HAG/20 Ammo: 2 shots left]
-  [Resolve] Red -> Blue: ISUltraAC5
-    ISUltraAC5 hit: cluster roll 3 (rapid fire x2) on the 2-column table -> 1 connect (5 dmg).
-      Group 1/1: Hit location roll 10 (front table): Left Arm.
-5 damage (BALLISTIC) incoming to Left Arm (armor).
-  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (11 -> 6 remaining).
+    CLHAG20: needs 4 (G gunnery skill 4), rolled 6 -> HIT [HAG/20 Ammo: 2 shots left]
   [Resolve] Blue -> Red: CLERMediumLaser
     CLERMediumLaser hit for 7:
-      Hit location roll 4 (left table): Left Arm.
-7 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining). 2 damage applied to structure [STANDARD] (11 -> 9/11 remaining).
-  Check for possible critical. Roll a 7.
+      Hit location roll 4 (front table): Right Arm.
+7 damage (ENERGY) incoming to Right Arm (armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 4 damage applied to structure [STANDARD] (11 -> 7/11 remaining).
+  Check for possible critical. Roll a 2.
     No critical hit.
   [Resolve] Blue -> Red: CLERMediumLaser
     CLERMediumLaser hit for 7:
-      Hit location roll 5 (left table): Left Arm.
-7 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 7 damage applied to structure [STANDARD] (9 -> 2/11 remaining).
+      Hit location roll 7 (front table): Center Torso.
+7 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 7 armor pts destroyed at armor (26 -> 19 remaining).
+  [Resolve] Blue -> Red: CLHAG20
+    CLHAG20 hit: cluster roll 7 +2 on the 20-column table -> 16 connect (16 dmg).
+      Group 1/4: Hit location roll 8 (front table): Left Torso.
+5 damage (BALLISTIC) incoming to Left Torso (armor).
+  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (11 -> 6 remaining).
+      Group 2/4: Hit location roll 2 (front table): Center Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 10 -> Left Arm
+5 damage (BALLISTIC) incoming to Left Arm (armor).
+  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (10 -> 5 remaining).
+      Additional critical hit due to TAC.
+  Check for possible critical. Roll a 6.
+    No critical hit.
+      Group 3/4: Hit location roll 7 (front table): Center Torso.
+5 damage (BALLISTIC) incoming to Center Torso (armor).
+  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (19 -> 14 remaining).
+      Group 4/4: Hit location roll 5 (front table): Right Leg.
+1 damage (BALLISTIC) incoming to Right Leg (armor).
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (2 -> 1/15 remaining).
   Check for possible critical. Roll a 8.
     1 critical hit(s).
-  Critical hit pool at Left Arm:
-    1: Shoulder (slot 1)
-    2: Upper Arm Actuator (slot 2)
-    3: Lower Arm Actuator (slot 3)
-    4: Hand Actuator (slot 4)
-    5: ISMediumLaser (slot 5)
-    Slot roll: 3 on 1D5 (one die over the 5 slots that can take the hit; p.94).
-    1/1 Criticals: Lower Arm Actuator hit.
-      Current crit slots in Left Arm: ['Shoulder', 'Upper Arm Actuator', 'DESTROYED', 'Hand Actuator', 'ISMediumLaser', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 7 (left table): Left Torso.
-7 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (11 -> 4 remaining).
-PSR trigger: 21 armor+structure lost this phase (>=20) -> +1.
+  Critical hit pool at Right Leg:
+    1: Hip (slot 1)
+    2: Foot Actuator (slot 4)
+    3: Jump Jet (slot 5)
+    4: Jump Jet (slot 6)
+    1/1 Criticals: Right Leg slot roll: 1D6 5 (slot 5).
+    1/1 Criticals: Jump Jet slot hit.
+      Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'DESTROYED', 'Foot Actuator', 'DESTROYED', 'Jump Jet', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Jump jet destroyed (Jump Jet) - jump MP reduced (now 3).
+PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
 Red: Attack Phase PSR: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuators destroyed earlier 2). Rolled 5.
   Failed - falls.
-FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 3: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (IMPACT) incoming to Left Arm (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/11 remaining).
-  Left Arm destroyed with no live explosive components - no critical roll.
-  Left Arm DESTROYED!
-  All critical slots in Left Arm marked DESTROYED.
-  3 damage remains, transfers to Left Torso.
-  [STANDARD/IMPACT] 3 armor pts destroyed at armor (4 -> 1 remaining).
-  Fall cluster (2 dmg): rolled 5 -> Right Leg
-2 damage (IMPACT) incoming to Right Leg (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/15 remaining).
-  Right Leg destroyed with no live explosive components - no critical roll.
-  Right Leg DESTROYED!
-    Hip specifically destroyed at Right Leg from Right Leg destruction.
-    Jump jet destroyed (Jump Jet) from Right Leg destruction - jump MP reduced (now 3).
-    Jump jet destroyed (Jump Jet) from Right Leg destruction - jump MP reduced (now 2).
-  All critical slots in Right Leg marked DESTROYED.
-  0 damage remains, transfers to Right Torso.
-  Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
+FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 2: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 9 -> Left Leg
+5 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (2 -> 0 remaining). 3 damage applied to structure [STANDARD] (15 -> 12/15 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+  Fall cluster (2 dmg): rolled 9 -> Left Leg
+2 damage (IMPACT) incoming to Left Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (12 -> 10/15 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+  Seatbelt check: needs 5. Rolled 12. Pilot unharmed.
   [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 16 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 19 + engine 0 - sinks 28 -> 0
-  -- end of turn 7: Red @ 0509 S: HP 161, pilot hits 1, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 7: Blue @ 1310 NW: HP 211, pilot hits 0, engine 0, gyro 0, heat 0
+  [End] Red is now CRIPPLED (BattleMech Manual definition).
+  -- end of turn 7: Red @ 0609 SE: HP 152, pilot hits 1, engine 0, gyro 0, heat 0 [PRONE]
+  -- end of turn 7: Blue @ 1310 NW: HP 216, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 8 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 4).
-  [Movement select] Blue: score 1724.227 = dealt 35.03 x1.04 + (HP 294.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 4.35 x my future 24.96 [two-ply, 193 of 699 spots (grid search) x 1 replies (short list); modeled reply Red -> 0509 S Run]
+  Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 4).
+  [Movement select] Blue: score 2089.549 = dealt 34.18 x1.00 + (HP 299.0 - received 1.28 x1.00 - PSR 0.00) / enemy future 4.08 x my future 28.18 [two-ply, 193 of 699 spots (grid search) x 1 replies (short list); modeled reply Red -> 0609 SE Run]
   [Movement] Blue: 1310 NW -> 1310 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 8.
-  Success - Cataphract CTF-3D is standing (remaining running MP 0).
-  [Movement select] Red: score 52.219 = dealt 4.14 x1.00 + (HP 242.0 - received 34.06 x1.00 - PSR 0.00) / enemy future 24.96 x my future 5.77 [enemy held at 1310; 6 spots with LOS]
-  [Movement] Red: 0509 S -> 0509 SE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 2; stood up with 0 MP left)
-  [Ranged] Blue -> Red: range 8, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 58 = max 30 + sink 28 - current 0 - movement 0 - other 0; expected dmg 29.25)
-    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 9 -> HIT
-    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 12 -> HIT
+Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 6.
+  Success - Cataphract CTF-3D is standing (remaining running MP 1).
+  [Movement select] Red: score 49.263 = dealt 9.92 x1.00 + (HP 236.0 - received 34.18 x1.00 - PSR 0.00) / enemy future 28.18 x my future 5.49 [enemy held at 1310; 12 spots with LOS]
+  [Movement] Red: 0609 SE -> 0710 SE, Run (1 MP, 1 hexes, 2 heat; budget walk 2 / run 3 / jump 3; stood up with 1 MP left)
+  [Ranged] Blue -> Red: range 6, base TN 4 (G gunnery skill 4); firing ['CLERMediumLaser', 'CLERMediumLaser', 'CLERMediumLaser', 'CLHAG20'] (weapon heat 19 of budget 58 = max 30 + sink 28 - current 0 - movement 0 - other 0; expected dmg 29.25)
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 8 -> HIT
     CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 5 -> miss
-    CLHAG20: needs 4 (G gunnery skill 4), rolled 8 -> HIT [HAG/20 Ammo: 1 shots left]
-  [Ranged] Red -> Blue: range 8, base TN 7 (G gunnery skill 4 + A you ran 2 + O partial cover 1); firing ['ISLBXAC10', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 7 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 5.16)
+    CLERMediumLaser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 11 -> HIT
+    CLHAG20: needs 4 (G gunnery skill 4), rolled 12 -> HIT [HAG/20 Ammo: 1 shots left]
+  [Ranged] Red -> Blue: range 6, base TN 7 (G gunnery skill 4 + A you ran 2 + O partial cover 1); firing ['ISLBXAC10', 'ISMediumLaser', 'ISUltraAC5', 'ISMediumLaser'] (weapon heat 10 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 12.74)
     [Red fire control] ISUltraAC5: rapid fire x2
-    ISLBXAC10: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 7 -> miss [ISLBXAC10 Ammo: 5 shots left]
-    ISUltraAC5 x2: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 5 -> miss [ISUltraAC5 Ammo: 8 shots left]
-    ISMediumLaser: needs 11 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R long range 4), rolled 7 -> miss
-  [Resolve] Blue -> Red: CLERMediumLaser
-    CLERMediumLaser hit for 7:
-      Hit location roll 12 (front table): Head.
-      Head hit - pilot takes 1 hit (2/6), regardless of armor.
-7 damage (ENERGY) incoming to Head (armor).
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (8 -> 1 remaining).
+    ISLBXAC10: needs 7 (G gunnery skill 4 + A you ran 2 + O partial cover 1), rolled 4 -> miss [ISLBXAC10 Ammo: 5 shots left]
+    ISMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 11 -> HIT
+    ISUltraAC5 x2: needs 7 (G gunnery skill 4 + A you ran 2 + O partial cover 1), rolled 7 -> HIT [ISUltraAC5 Ammo: 8 shots left]
+    ISMediumLaser: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 7 -> miss
   [Resolve] Blue -> Red: CLERMediumLaser
     CLERMediumLaser hit for 7:
       Hit location roll 8 (front table): Left Torso.
 7 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 1 armor pts destroyed at armor (1 -> 0 remaining). 6 damage applied to structure [STANDARD] (15 -> 9/15 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
+  [STANDARD/ENERGY] 6 armor pts destroyed at armor (6 -> 0 remaining). 1 damage applied to structure [STANDARD] (15 -> 14/15 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Heat Sink (slot 4)
+    5: Heat Sink (slot 5)
+    6: ISMediumLaser (slot 6)
+    7: ISLBXAC10 CL Ammo (slot 7)
+    8: ISLBXAC10 Ammo (slot 8)
+    1/1 Criticals: Left Torso slot roll: 1D6 5 (lower block), 1D6 6 (slot 12), that slot cannot take the hit, roll again, 1D6 5 (lower block), 1D6 4 (slot 10), that slot cannot take the hit, roll again, 1D6 4 (lower block), 1D6 3 (slot 9), that slot cannot take the hit, roll again, 1D6 1 (upper block), 1D6 6 (slot 6).
+    1/1 Criticals: ISMediumLaser slot hit.
+      Current crit slots in Left Torso: ['Engine', 'Engine', 'Engine', 'Heat Sink', 'Heat Sink', 'DESTROYED', 'ISLBXAC10 CL Ammo', 'ISLBXAC10 Ammo', 'ISCASE', '-Empty-', '-Empty-', '-Empty-']
+  [Resolve] Blue -> Red: CLERMediumLaser
+    CLERMediumLaser hit for 7:
+      Hit location roll 7 (front table): Center Torso.
+7 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 7 armor pts destroyed at armor (14 -> 7 remaining).
   [Resolve] Blue -> Red: CLHAG20
-    CLHAG20 hit: cluster roll 9 +2 on the 20-column table -> 20 connect (20 dmg).
-      Group 1/4: Hit location roll 10 (front table): Left Arm.
-5 damage (BALLISTIC) incoming to Left Arm (armor).
-  Left Arm already destroyed - damage transfers to Left Torso.
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/15 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-      Group 2/4: Hit location roll 8 (front table): Left Torso.
+    CLHAG20 hit: cluster roll 6 +2 on the 20-column table -> 12 connect (12 dmg).
+      Group 1/3: Hit location roll 8 (front table): Left Torso.
 5 damage (BALLISTIC) incoming to Left Torso (armor).
-  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (4 -> 0/15 remaining).
-  Check for possible critical. Roll a 7.
+  [STANDARD/BALLISTIC] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (14 -> 9/15 remaining).
+  Check for possible critical. Roll a 10.
+    2 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Heat Sink (slot 4)
+    5: Heat Sink (slot 5)
+    6: ISLBXAC10 CL Ammo (slot 7)
+    7: ISLBXAC10 Ammo (slot 8)
+    1/2 Criticals: Left Torso slot roll: 1D6 4 (lower block), 1D6 1 (slot 7).
+    1/2 Criticals: ISLBXAC10 CL Ammo slot hit.
+      Current crit slots in Left Torso: ['Engine', 'Engine', 'Engine', 'Heat Sink', 'Heat Sink', 'DESTROYED', 'DESTROYED', 'ISLBXAC10 Ammo', 'ISCASE', '-Empty-', '-Empty-', '-Empty-']
+    ISLBXAC10 CL Ammo destroyed at Left Torso - EXPLOSION (90 dmg)! Pilot takes 1 hit (2/6).
+    Explosion reaches Left Torso. CASE present - at most 10 structure damage.
+    9 structure damage taken (0/15 remaining).
+  Check for possible critical. Roll a 5.
     No critical hit.
-  Left Torso DESTROYED!
+    Left Torso DESTROYED! (explosion)
     Engine hit (1/3) from Left Torso destruction.
     Engine hit (2/3) from Left Torso destruction.
     Engine hit (3/3) from Left Torso destruction.
@@ -406,18 +429,31 @@ Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O st
   All critical slots in Left Torso marked DESTROYED.
   Left Arm also destroyed (side torso rule).
   All critical slots in Left Arm marked DESTROYED.
-  1 damage remains, transfers to Center Torso.
-      Group 3/4: Hit location roll 11 (front table): Left Arm.
+    CASE contains the explosion. No further transfer.
+    2/2 Criticals: Left Torso critical slots exhausted during this round - discarded (no transfer).
+      Group 2/3: Hit location roll 10 (front table): Left Arm.
 5 damage (BALLISTIC) incoming to Left Arm (armor).
   Left Arm already destroyed - damage transfers to Left Torso.
   Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (26 -> 21 remaining).
-      Group 4/4: Hit location roll 8 (front table): Left Torso.
-5 damage (BALLISTIC) incoming to Left Torso (armor).
+  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (7 -> 2 remaining).
+      Group 3/3: Hit location roll 8 (front table): Left Torso.
+2 damage (BALLISTIC) incoming to Left Torso (armor).
   Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (21 -> 16 remaining).
+  [STANDARD/BALLISTIC] 2 armor pts destroyed at armor (2 -> 0 remaining).
+  [Resolve] Red -> Blue: ISMediumLaser
+    ISMediumLaser hit for 5:
+      Hit location roll 5 (front table): Right Leg.
+      Leg hit strikes the partial cover - no damage (p.66).
+  [Resolve] Red -> Blue: ISUltraAC5
+    ISUltraAC5 hit: cluster roll 11 (rapid fire x2) on the 2-column table -> 2 connect (10 dmg).
+      Group 1/2: Hit location roll 6 (front table): Right Torso.
+5 damage (BALLISTIC) incoming to Right Torso (armor).
+  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (13 -> 8 remaining).
+      Group 2/2: Hit location roll 6 (front table): Right Torso.
+5 damage (BALLISTIC) incoming to Right Torso (armor).
+  [STANDARD/BALLISTIC] 5 armor pts destroyed at armor (8 -> 3 remaining).
   [Heat] Blue: 0 + movement 0 + weapons 19 + engine 0 - sinks 28 -> 0
-  -- end of turn 8: Red @ 0509 SE: HP 128, pilot hits 2, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 8: Blue @ 1310 NW: HP 211, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 8: Red @ 0710 SE: HP 106, pilot hits 2, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 8: Blue @ 1310 NW: HP 206, pilot hits 0, engine 0, gyro 0, heat 0
 
 >>> Battle over on turn 8: Red destroyed. <<<

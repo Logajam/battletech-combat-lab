@@ -1,7 +1,7 @@
 # scenario ev_tag_homing_b
-# seed 1: winner Blue, 12 turns
-#   Red: 274.0 of 515.0 armor + structure left, team destroyed True, units 2, 2 hits of 3 attacks, 35.0 damage dealt
-#   Blue: 522.0 of 605.0 armor + structure left, team destroyed False, units 2, 23 hits of 49 attacks, 181.0 damage dealt
+# seed 1: winner Blue, 11 turns
+#   Red: 284.0 of 515.0 armor + structure left, team destroyed True, units 2, 2 hits of 3 attacks, 35.0 damage dealt
+#   Blue: 522.0 of 605.0 armor + structure left, team destroyed False, units 2, 24 hits of 50 attacks, 185.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -59,7 +59,7 @@
     4: PPC (slot 4)
     5: PPC (slot 5)
     6: PPC (slot 6)
-    Slot roll: 6 on 1D6 (one die over the 6 slots that can take the hit; p.94).
+    1/1 Criticals: Right Torso slot roll: 1D6 6 (slot 6).
     1/1 Criticals: PPC slot hit.
       Current crit slots in Right Torso: ['Heat Sink', 'Heat Sink', 'Heat Sink', 'PPC', 'PPC', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
 PSR trigger: 28 armor+structure lost this phase (>=20) -> +1.
@@ -309,9 +309,9 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 10.
     3: Heat Sink (slot 3)
     4: PPC (slot 4)
     5: PPC (slot 5)
-    Slot roll: 4 on 1D5 (one die over the 5 slots that can take the hit; p.94).
+    1/1 Criticals: Right Torso slot roll: 1D6 5 (slot 5).
     1/1 Criticals: PPC slot hit.
-      Current crit slots in Right Torso: ['Heat Sink', 'Heat Sink', 'Heat Sink', 'DESTROYED', 'PPC', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Current crit slots in Right Torso: ['Heat Sink', 'Heat Sink', 'Heat Sink', 'PPC', 'DESTROYED', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
     punch (Right Arm) hits Blue 1's Right Torso for 5.
 5 damage (PHYSICAL) incoming to Right Torso (rear_armor).
   [STANDARD/PHYSICAL] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (7 -> 2/17 remaining).
@@ -594,11 +594,10 @@ Physical Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled
     2: Upper Leg Actuator (slot 2)
     3: Lower Leg Actuator (slot 3)
     4: Foot Actuator (slot 4)
-    Slot roll: 1 on 1D4 (one die over the 4 slots that can take the hit; p.94).
-    1/1 Criticals: Hip hit.
-      Current crit slots in Right Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'Foot Actuator', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+    1/1 Criticals: Right Leg slot roll: 1D6 2 (slot 2).
+    1/1 Criticals: Upper Leg Actuator hit.
+      Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'Foot Actuator', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 6.
-      Hip specifically destroyed at Right Leg - running-mode Movement Phase PSR trigger now active.
 PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
 Red 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 1). Rolled 11.
   Succeeded - remains standing.
@@ -612,137 +611,63 @@ Red 2: Attack Phase PSR: needs 6 (G piloting skill 5 + O leg actuator destroyed 
 
 === TURN 11 ===
   Initiative: Red lost the roll, moves first (rolled Red 3, Blue 9).
-  [Movement select] Red 2: score 85.726 = dealt 0.00 x1.00 + (HP 229.0 - received 14.90 x1.00 - PSR 0.00) / enemies' future on me 16.39 x my best future 6.56 [two-ply, 157 of 672 spots (grid search) x 304 replies (short list); modeled reply Blue 2 -> 1112 S Walk]
-  [Movement] Red 2: 1212 N -> 1115 NE, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 9 / jump 0) - includes a backward move
-  [Movement select] Blue 2: score 1370.774 = dealt 16.93 x1.00 + (HP 306.0 - received 0.00 x0.97 - PSR 0.00) / enemy future 2.08 x my future 9.19 [enemy held at 1115; 77 spots with LOS]
-  [Movement] Blue 2: 1210 SW -> 1213 S, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Blue 1: score 458.053 = dealt 11.44 x1.11 + (HP 406.0 - received 0.00 x1.01 - PSR 0.00) / enemy future 6.56 x my future 7.20 [enemy held at 1115; 15 spots with LOS]
-  [Movement] Blue 1: 1513 S -> 1517 SW, Run (5 MP, 4 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
-  [Ranged] Firing order: Blue 2 declares next (big guns first: expected 13.0).
-  [Ranged] Red 2 -> Blue 2: range 2, base TN 7 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1); firing nothing (weapon heat 0 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 0.00)
-  [Ranged] Blue 2 -> Red 2: range 2, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 1); firing ['Small Laser', 'Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 14 of budget 38 = max 30 + sink 13 - current 4 - movement 1 - other 0; expected dmg 13.00)
+  [Movement select] Red 2: score 89.806 = dealt 13.75 x1.00 + (HP 229.0 - received 39.05 x1.00 - PSR 0.00) / enemies' future on me 16.39 x my best future 6.56 [two-ply, 151 of 672 spots (grid search) x 304 replies (short list); modeled reply Blue 2 -> 1210 SE Stand Still]
+  [Movement] Red 2: 1212 N -> 1512 NE, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 9 / jump 0)
+  [Movement select] Blue 2: score 1384.289 = dealt 32.94 x0.92 + (HP 306.0 - received 0.00 x1.07 - PSR 0.00) / enemy future 2.08 x my future 9.19 [enemy held at 1512; 120 spots with LOS]
+  [Movement] Blue 2: 1210 SW -> 1210 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
+  [Movement select] Blue 1: score 482.395 = dealt 39.65 x1.11 + (HP 406.0 - received 6.42 x1.01 - PSR 0.00) / enemy future 6.56 x my future 7.20 [enemy held at 1512; 65 spots with LOS]
+  [Movement] Blue 1: 1513 S -> 1612 SW, Walk (2 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Ranged] Firing order: Blue 2 declares next (big guns first: expected 25.8).
+  [Ranged] Red 2 holds ['ISArrowIV'] back for the Physical phase (plans punch (Right Arm), expected 4.17).
+  [Ranged] Red 2 -> Blue 1: range 1, base TN 5 (G gunnery skill 4 + A you walked 1); firing nothing (weapon heat 0 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Ranged] Blue 2 twists its torso 1 hexside left (Red 2 is in its torso's forward arc after that).
+  [Ranged] Blue 2 -> Red 2: range 3, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['Small Laser', 'Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 14 of budget 39 = max 30 + sink 13 - current 4 - movement 0 - other 0; expected dmg 25.83)
   [Ranged] Blue 2 fires in order: ['Autocannon/20', 'Medium Laser', 'Medium Laser', 'Small Laser'].
-    Autocannon/20: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 1), rolled 10 -> HIT [IS Ammo AC/20: 0 shots left]
-    Medium Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 1), rolled 9 -> HIT
-    Medium Laser: needs 8 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 1), rolled 7 -> miss
-    Small Laser: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 8 -> miss
-  [Ranged] Blue 1 -> Red 2: range 4, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1); firing ['PPC', 'PPC'] (weapon heat 20 of budget 56 = max 30 + sink 28 - current 0 - movement 2 - other 0; expected dmg 8.33)
-    PPC: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 11 -> HIT
-    PPC: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 1), rolled 5 -> miss
+    Autocannon/20: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 10 -> HIT [IS Ammo AC/20: 0 shots left]
+    Medium Laser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 9 -> HIT
+    Medium Laser: needs 5 (G gunnery skill 4 + T target's movement 1), rolled 7 -> HIT
+    Small Laser: needs 9 (G gunnery skill 4 + T target's movement 1 + R long range 4), rolled 8 -> miss
+  [Ranged] Blue 1 -> Red 2: range 1, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['Small Laser', 'PPC', 'PPC'] (weapon heat 21 of budget 57 = max 30 + sink 28 - current 0 - movement 1 - other 0; expected dmg 7.72)
+  [Ranged] Blue 1 fires in order: ['PPC', 'PPC', 'Small Laser'].
+    PPC: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R inside the weapon's minimum range 3), rolled 11 -> HIT
+    PPC: needs 9 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R inside the weapon's minimum range 3), rolled 5 -> miss
+    Small Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 2 -> miss
   [Resolve] Blue 2 -> Red 2: Autocannon/20
     Autocannon/20 hit for 20:
-      Hit location roll 2 (front table): Center Torso.
-      Roll of 2 - Through-Armor Critical (floating) triggered.
-      Floating TAC re-roll: 7 -> Center Torso
-20 damage (BALLISTIC) incoming to Center Torso (armor).
-  [STANDARD/BALLISTIC] 13 armor pts destroyed at armor (13 -> 0 remaining). 7 damage applied to structure [STANDARD] (16 -> 9/16 remaining).
+      Hit location roll 7 (left table): Left Torso.
+20 damage (BALLISTIC) incoming to Left Torso (armor).
+  [STANDARD/BALLISTIC] 7 armor pts destroyed at armor (7 -> 0 remaining). 12 damage applied to structure [STANDARD] (12 -> 0/12 remaining).
   Check for possible critical. Roll a 6.
     No critical hit.
-      Additional critical hit due to TAC.
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 8)
-    9: Engine (slot 9)
-    10: Engine (slot 10)
-    Slot roll: 4 on 1D10 (one die over the 10 slots that can take the hit; p.94).
-    1/1 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'Endo Steel', 'Endo Steel']
-      Gyro hit (1/2).
-  [Resolve] Blue 2 -> Red 2: Medium Laser
-    Medium Laser hit for 5:
-      Hit location roll 5 (front table): Right Leg.
-5 damage (ENERGY) incoming to Right Leg (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (11 -> 6/12 remaining).
-  Check for possible critical. Roll a 9.
-    1 critical hit(s).
-  Critical hit pool at Right Leg:
-    1: Upper Leg Actuator (slot 2)
-    2: Lower Leg Actuator (slot 3)
-    3: Foot Actuator (slot 4)
-    Slot roll: 2 on 1D3 (one die over the 3 slots that can take the hit; p.94).
-    1/1 Criticals: Lower Leg Actuator hit.
-      Current crit slots in Right Leg: ['DESTROYED', 'Upper Leg Actuator', 'DESTROYED', 'Foot Actuator', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Right Leg (2 destroyed there) - walk MP now 5.
-  [Resolve] Blue 1 -> Red 2: PPC
-    PPC hit for 10:
-      Hit location roll 10 (right table): Left Arm.
-10 damage (ENERGY) incoming to Left Arm (armor).
-  Left Arm already destroyed - damage transfers to Left Torso.
-  [STANDARD/ENERGY] 7 armor pts destroyed at armor (7 -> 0 remaining). 3 damage applied to structure [STANDARD] (12 -> 9/12 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-PSR trigger: 35 armor+structure lost this phase (>=20) -> +1.
-PSR trigger: 1 leg actuator(s) destroyed at Right Leg this phase -> +1, one roll.
-PSR trigger: Gyro hit this phase -> +2.
-Red 2: Attack Phase PSR 1/3: needs 10 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Right Leg this phase 1 + O gyro hit this phase 2 + O leg actuators destroyed earlier 1). Rolled 5.
-  Failed - falls. (2 more not rolled.)
-FALL (failed Attack Phase PSR): Legionnaire LGN-2XA takes 5 falling damage (1D6 5: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 7 -> Center Torso
-5 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/16 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-  Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
-  [Heat] Red 2: 0 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
-  [Heat] Blue 1: 0 + movement 2 + weapons 20 + engine 0 - sinks 28 -> 0
-  [Heat] Blue 2: 4 + movement 1 + weapons 14 + engine 0 - sinks 13 -> 6
-  [Heat] Blue 2: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
-  [End] Red 2 is now CRIPPLED (BattleMech Manual definition).
-  -- end of turn 11: Red 1 @ 0606 NW: HP 168, pilot hits 1, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 11: Red 2 @ 1115 NE: HP 115, pilot hits 0, engine 0, gyro 1, heat 0 [PRONE]
-  -- end of turn 11: Blue 1 @ 1517 SW: HP 299, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 11: Blue 2 @ 1213 S: HP 223, pilot hits 0, engine 0, gyro 0, heat 6
-
-=== TURN 12 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 11).
-Stand attempt 1: needs 8 (G piloting skill 5 + O gyro hits taken earlier 2 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 7.
-  Failed to stand.
-FALL (failed to stand): Legionnaire LGN-2XA takes 5 falling damage (1D6 6: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (IMPACT) incoming to Left Torso (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (9 -> 4/12 remaining).
-  Check for possible critical. Roll a 9.
-    1 critical hit(s).
-  Critical hit pool at Left Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: ISArrowIVAmmo (slot 4)
-    5: ISArrowIVHomingAmmo (slot 5)
-    Slot roll: 4 on 1D5 (one die over the 5 slots that can take the hit; p.94).
-    1/1 Criticals: ISArrowIVAmmo slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'Engine', 'DESTROYED', 'ISArrowIVHomingAmmo', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-    ISArrowIVAmmo destroyed at Left Torso - EXPLOSION (20 dmg)! Pilot takes 1 hit (1/6).
-    Explosion reaches Left Torso. No CASE present - 20 damage to structure.
-    4 structure damage taken (0/12 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-    Left Torso DESTROYED! (explosion)
+  Left Torso DESTROYED!
     Engine hit (1/3) from Left Torso destruction.
     Engine hit (2/3) from Left Torso destruction.
     Engine hit (3/3) from Left Torso destruction.
   All critical slots in Left Torso marked DESTROYED.
   Left Arm also destroyed (side torso rule).
   All critical slots in Left Arm marked DESTROYED.
-  [Movement] Red 2: still prone at 1115.
-  [Movement select] Blue 1: no spot deals damage even before the reply (two-ply, 95 spots) - closing fallback
-  [Movement] Blue 1: 1517 SW -> 1417 SW, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
-  [Movement select] Blue 2: score 1461.748 = dealt 4.19 x1.08 + (HP 306.0 - received 0.00 x0.97 - PSR 0.00) / enemy future 2.69 x my future 12.83 [two-ply, 56 of 87 spots (grid search) x 277 replies (short list); modeled reply Red 1 -> 1008 NW Walk]
-  [Movement] Blue 2: 1213 S -> 1212 NW, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
-  [Ranged] Firing order: Blue 1 declares next (big guns first: expected 0.0).
-  [Heat] Blue 1: 0 + movement 1 + weapons 0 + engine 0 - sinks 28 -> 0
-  [Heat] Blue 2: 6 + movement 1 + weapons 0 + engine 0 - sinks 13 -> 0
-  -- end of turn 12: Red 1 @ 0606 NW: HP 168, pilot hits 1, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 12: Red 2 @ 1115 NE: HP 106, pilot hits 1, engine 3, gyro 1, heat 0 [PRONE, DESTROYED (Engine Destroyed)]
-  -- end of turn 12: Blue 1 @ 1417 SW: HP 299, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 12: Blue 2 @ 1212 NW: HP 223, pilot hits 0, engine 0, gyro 0, heat 0
+  1 damage remains, transfers to Center Torso.
+  [Resolve] Blue 2 -> Red 2: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 8 (left table): Center Torso.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (13 -> 8 remaining).
+  [Resolve] Blue 2 -> Red 2: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 6 (left table): Left Leg.
+5 damage (ENERGY) incoming to Left Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (19 -> 14 remaining).
+  [Resolve] Blue 1 -> Red 2: PPC
+    PPC hit for 10:
+      Hit location roll 7 (right table): Right Torso.
+10 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (15 -> 5 remaining).
+  [Heat] Blue 1: 0 + movement 1 + weapons 21 + engine 0 - sinks 28 -> 0
+  [Heat] Blue 2: 4 + movement 0 + weapons 14 + engine 0 - sinks 13 -> 5
+  [Heat] Blue 2: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  -- end of turn 11: Red 1 @ 0606 NW: HP 168, pilot hits 1, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 11: Red 2 @ 1512 NE: HP 116, pilot hits 0, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
+  -- end of turn 11: Blue 1 @ 1612 SW: HP 299, pilot hits 1, engine 0, gyro 0, heat 0
+  -- end of turn 11: Blue 2 @ 1210 SW: HP 223, pilot hits 0, engine 0, gyro 0, heat 5
 
->>> Battle over on turn 12: Red destroyed. <<<
+>>> Battle over on turn 11: Red destroyed. <<<

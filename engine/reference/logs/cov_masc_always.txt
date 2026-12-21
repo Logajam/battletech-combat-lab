@@ -1,7 +1,7 @@
 # scenario cov_masc_always
-# seed 1: winner Red, 11 turns
-#   Red: 113.0 of 131.0 armor + structure left, team destroyed False, units 1, 10 hits of 18 attacks, 45.0 damage dealt
-#   Blue: 30.0 of 83.0 armor + structure left, team destroyed True, units 1, 2 hits of 7 attacks, 8.0 damage dealt
+# seed 1: winner Red, 10 turns
+#   Red: 116.0 of 131.0 armor + structure left, team destroyed False, units 1, 8 hits of 16 attacks, 41.0 damage dealt
+#   Blue: 38.0 of 83.0 armor + structure left, team destroyed True, units 1, 2 hits of 7 attacks, 8.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -297,29 +297,28 @@ Red: Attack Phase PSR: needs 7 (G piloting skill 5 + O leg actuator destroyed at
     1: Heat Sink (slot 1)
     2: Heat Sink (slot 2)
     3: Clan Ammo LRM-10 (slot 3)
-    Slot roll: 2 on 1D3 (one die over the 3 slots that can take the hit; p.94).
+    1/3 Criticals: Right Torso slot roll: 1D6 4 (slot 4), that slot cannot take the hit, roll again, 1D6 1 (slot 1).
     1/3 Criticals: Heat Sink slot hit.
-      Current crit slots in Right Torso: ['Heat Sink', 'DESTROYED', 'Clan Ammo LRM-10', 'Ferro-Fibrous', 'Ferro-Fibrous', 'Ferro-Fibrous', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Current crit slots in Right Torso: ['DESTROYED', 'Heat Sink', 'Clan Ammo LRM-10', 'Ferro-Fibrous', 'Ferro-Fibrous', 'Ferro-Fibrous', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Heat sink destroyed (Heat Sink) - heat dissipation reduced (now 9).
   Critical hit pool at Right Torso:
-    1: Heat Sink (slot 1)
+    1: Heat Sink (slot 2)
     2: Clan Ammo LRM-10 (slot 3)
-    Slot roll: 1 on 1D2 (one die over the 2 slots that can take the hit; p.94).
-    2/3 Criticals: Heat Sink slot hit.
-      Current crit slots in Right Torso: ['DESTROYED', 'DESTROYED', 'Clan Ammo LRM-10', 'Ferro-Fibrous', 'Ferro-Fibrous', 'Ferro-Fibrous', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Heat sink destroyed (Heat Sink) - heat dissipation reduced (now 8).
-    3/3 Criticals: Clan Ammo LRM-10 slot hit.
-      Current crit slots in Right Torso: ['DESTROYED', 'DESTROYED', 'DESTROYED', 'Ferro-Fibrous', 'Ferro-Fibrous', 'Ferro-Fibrous', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+    2/3 Criticals: Right Torso slot roll: 1D6 3 (slot 3).
+    2/3 Criticals: Clan Ammo LRM-10 slot hit.
+      Current crit slots in Right Torso: ['DESTROYED', 'Heat Sink', 'DESTROYED', 'Ferro-Fibrous', 'Ferro-Fibrous', 'Ferro-Fibrous', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
     Clan Ammo LRM-10 destroyed at Right Torso - EXPLOSION (50 dmg)! Pilot takes 1 hit (2/6).
     Explosion reaches Right Torso. CASE present - at most 10 structure damage.
     2 structure damage taken (0/5 remaining).
   Right Torso destroyed with no live explosive components - no critical roll.
     Right Torso DESTROYED! (explosion)
+    Heat sink destroyed (Heat Sink) from Right Torso destruction - heat dissipation reduced (now 8).
   All critical slots in Right Torso marked DESTROYED.
   Front Right Leg also destroyed (side torso rule).
   All critical slots in Front Right Leg marked DESTROYED.
     CASE contains the explosion. No further transfer.
-Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 8.
+    3/3 Criticals: Right Torso critical slots exhausted during this round - discarded (no transfer).
+Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 6.
   Pilot stays conscious.
   [Heat] Red: 0 + movement 1 + weapons 14 + engine 0 - sinks 11 -> 4
   [Heat] Blue: 0 + movement 2 + weapons 4 + engine 0 - sinks 8 -> 0
@@ -328,153 +327,61 @@ Attack Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 8.
   -- end of turn 9: Blue @ 0306 SE: HP 51, pilot hits 2, engine 0, gyro 0, heat 0
 
 === TURN 10 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 5).
-    Blue: MASC (turn 8 in a row) needs 11, rolled 7 - FAILS.
-  [Movement select] Blue: no spot deals damage even before the reply (two-ply, 243 spots) - closing fallback found nothing; nearest reachable spot to the enemy
-  [Movement] Blue: 0306 SE -> 0605 NW, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-    Blue: masc failure - critical check 12: 3 critical hit(s).
-    1/3 Criticals: Upper Leg Actuator hit.
-      Current crit slots in Front Left Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Front Left Leg (1 destroyed there) - walk MP now 3.
-    2/3 Criticals: Foot Actuator hit.
-      Current crit slots in Front Left Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Front Left Leg (2 destroyed there) - walk MP now 2.
-    3/3 Criticals: Lower Leg Actuator hit.
-      Current crit slots in Front Left Leg: ['Hip', 'DESTROYED', 'DESTROYED', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Front Left Leg (3 destroyed there) - walk MP now 1.
-PSR trigger: 2 leg actuator(s) destroyed at Front Left Leg this phase -> +2, one roll.
-Blue: Attack Phase PSR: needs 9 (G piloting skill 5 + O leg actuator destroyed at Front Left Leg this phase 2 + O leg actuators destroyed earlier 2 + O legs destroyed earlier 1 + O a quad with a hip out keeps a leg -1). Rolled 7.
-  Failed - falls.
-FALL (failed Attack Phase PSR): Snow Fox 2 takes 2 falling damage (1D6 6: front table, 5-pt clusters).
-  Fall cluster (2 dmg): rolled 7 -> Center Torso
-2 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 1 armor pts destroyed at armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (6 -> 5/6 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 8)
-    9: Engine (slot 9)
-    10: Engine (slot 10)
-    11: CLMASC (slot 11)
-    Slot roll: 3 on 1D11 (one die over the 11 slots that can take the hit; p.94).
-    1/1 Criticals: Engine hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'CLMASC', 'Ferro-Fibrous']
-      Engine hit (1/3).
-  Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
-    Red: MASC (turn 8 in a row) needs 11, rolled 9 - FAILS.
-  [Movement select] Red: score 836.739 = dealt 25.91 x0.97 + (HP 166.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.60 x my future 7.82 [enemy held at 0605; 206 spots with LOS]
-  [Movement] Red: 0705 NW -> 0706 NW, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 5) - includes a backward move
-    Red: masc failure - critical check 4: 0 critical hit(s).
-  [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
-  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O target is prone -2); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 36 = max 30 + sink 11 - current 4 - movement 1 - other 0; expected dmg 15.72)
-  [Ranged] Red fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 1 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O target is prone -2 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1), rolled 11 -> HIT
-    ISERMediumLaser: needs 3 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O target is prone -2 + O targeting computer -1), rolled 4 -> HIT
-    ISERMediumLaser: needs 3 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O target is prone -2 + O targeting computer -1), rolled 6 -> HIT
-  [Resolve] Red -> Blue: ISMediumPulseLaser
-    ISMediumPulseLaser hit for 6:
-      Hit location roll 10 (rear table): Front Left Leg.
-6 damage (ENERGY) incoming to Front Left Leg (rear_armor).
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 3 damage applied to structure [STANDARD] (4 -> 1/4 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-    1/2 Criticals: Hip hit.
-      Current crit slots in Front Left Leg: ['DESTROYED', 'DESTROYED', 'DESTROYED', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Front Left Leg (4 destroyed there) - walk MP now 1.
-      Hip specifically destroyed at Front Left Leg - running-mode Movement Phase PSR trigger now active.
-    2/2 Criticals: Front Left Leg critical slots exhausted during this round - discarded (no transfer).
-  [Resolve] Red -> Blue: ISERMediumLaser
-    ISERMediumLaser hit for 5:
-      Hit location roll 4 (rear table): Front Right Leg.
-5 damage (ENERGY) incoming to Front Right Leg (rear_armor).
-  Front Right Leg already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/ENERGY] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 4 damage applied to structure [STANDARD] (5 -> 1/6 remaining).
-  Check for possible critical. Roll a 8.
-    1 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Gyro (slot 4)
-    4: Gyro (slot 5)
-    5: Gyro (slot 6)
-    6: Gyro (slot 7)
-    7: Engine (slot 8)
-    8: Engine (slot 9)
-    9: Engine (slot 10)
-    10: CLMASC (slot 11)
-    Slot roll: 6 on 1D10 (one die over the 10 slots that can take the hit; p.94).
-    1/1 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Engine', 'CLMASC', 'Ferro-Fibrous']
-      Gyro hit (1/2).
-  [Resolve] Red -> Blue: ISERMediumLaser
-    ISERMediumLaser hit for 5:
-      Hit location roll 8 (rear table): Left Torso.
-5 damage (ENERGY) incoming to Left Torso (rear_armor).
-  [STANDARD/ENERGY] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 4 damage applied to structure [STANDARD] (5 -> 1/5 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-  [Heat] Red: 4 + movement 1 + weapons 14 + engine 0 - sinks 11 -> 8
-  [Heat] Red: heat 8 -> next turn -1 Walking MP, +1 to ranged attacks.
-  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 5 - sinks 8 -> 0
-  -- end of turn 10: Red @ 0706 NW: HP 116, pilot hits 0, engine 0, gyro 0, heat 8
-  -- end of turn 10: Blue @ 0605 NW: HP 33, pilot hits 2, engine 1, gyro 1, heat 0 [PRONE]
-
-=== TURN 11 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 6).
-Stand attempt 1: needs 11 (G piloting skill 5 + O gyro hits taken earlier 2 + O leg actuators destroyed earlier 5 + O legs destroyed earlier 1 + O a quad with a hip out keeps a leg -1 + O standing up -1). Rolled 6.
-  Failed to stand.
-FALL (failed to stand): Snow Fox 2 takes 2 falling damage (1D6 3: front table, 5-pt clusters).
-  Fall cluster (2 dmg): rolled 11 -> Front Left Leg
-2 damage (IMPACT) incoming to Front Left Leg (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/4 remaining).
-  Front Left Leg destroyed with no live explosive components - no critical roll.
-  Front Left Leg DESTROYED!
-  All critical slots in Front Left Leg marked DESTROYED.
-  1 damage remains, transfers to Left Torso.
-  [STANDARD/IMPACT] 1 armor pts destroyed at armor (6 -> 5 remaining).
-  Seatbelt check: needs 5. Rolled 11. Pilot unharmed.
-Insufficient MP (<2) remaining for another stand attempt. Remains prone.
-  [Movement] Blue: still prone at 0605.
-    Red: MASC (turn 9 in a row) needs 11, rolled 7 - FAILS.
-  [Movement select] Red: score 976.983 = dealt 19.69 x1.41 + (HP 166.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.45 x my future 8.32 [enemy held at 0605; 192 spots with LOS]
-  [Movement] Red: 0706 NW -> 0706 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 5)
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
+    Blue: MASC (turn 8 in a row) needs 11, rolled 11 - works.
+  [Movement select] Blue: no spot deals damage even before the reply (two-ply, 425 spots) - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Blue: 0306 SE -> 0706 SW, Run (8 MP, 4 hexes, 2 heat; budget walk 4 / run 8 / jump 0)
+    Red: MASC (turn 8 in a row) needs 11, rolled 8 - FAILS.
+  [Movement select] Red: score 720.062 = dealt 23.36 x1.07 + (HP 166.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.60 x my future 6.70 [enemy held at 0706; 214 spots with LOS]
+  [Movement] Red: 0705 NW -> 0805 SW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 5) - includes a backward move
     Red: masc failure - critical check 11: 2 critical hit(s).
     1/2 Criticals: Heat Sink slot hit.
-      Current crit slots in Left Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'Foot Actuator', 'DESTROYED', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Current crit slots in Right Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'Foot Actuator', 'DESTROYED', 'Heat Sink', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Heat sink destroyed (Heat Sink) - heat dissipation reduced (now 10).
-    2/2 Criticals: Upper Leg Actuator hit.
-      Current crit slots in Left Leg: ['DESTROYED', 'DESTROYED', 'Lower Leg Actuator', 'Foot Actuator', 'DESTROYED', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Left Leg (2 destroyed there) - walk MP now 2.
-PSR trigger: 1 leg actuator(s) destroyed at Left Leg this phase -> +1, one roll.
-Red: Attack Phase PSR: needs 8 (G piloting skill 5 + O leg actuator destroyed at Left Leg this phase 1 + O leg actuators destroyed earlier 2). Rolled 6.
-  Failed - falls.
-FALL (failed Attack Phase PSR): Falcon FLC-5P takes 3 falling damage (1D6 3: front table, 5-pt clusters).
-  Fall cluster (3 dmg): rolled 4 -> Right Arm
-3 damage (IMPACT) incoming to Right Arm (armor).
-  [STANDARD/IMPACT] 3 armor pts destroyed at armor (8 -> 5 remaining).
-  Seatbelt check: needs 5. Rolled 10. Pilot unharmed.
+    2/2 Criticals: Heat Sink slot hit.
+      Current crit slots in Right Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'Foot Actuator', 'DESTROYED', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Heat sink destroyed (Heat Sink) - heat dissipation reduced (now 9).
   [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
-  [Ranged] Red -> Blue: range 1, base TN 5 (G gunnery skill 4 + O your heat 1 + O target is prone -2 + O firing while prone 2); firing ['ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 9 of budget 32 = max 30 + sink 10 - current 8 - movement 0 - other 0; expected dmg 10.58)
-  [Ranged] Red fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser'].
-    ISMediumPulseLaser: needs 2 (G gunnery skill 4 + O your heat 1 + O target is prone -2 + O firing while prone 2 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1), rolled 5 -> HIT
-    ISERMediumLaser: needs 4 (G gunnery skill 4 + O your heat 1 + O target is prone -2 + O firing while prone 2 + O targeting computer -1), rolled 6 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISERMediumLaser', 'ISERMediumLaser', 'ISMediumPulseLaser'] (weapon heat 14 of budget 34 = max 30 + sink 9 - current 4 - movement 1 - other 0; expected dmg 14.17)
+  [Ranged] Red fires in order: ['ISMediumPulseLaser', 'ISERMediumLaser', 'ISERMediumLaser'].
+    ISMediumPulseLaser: needs 3 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O ISMediumPulseLaser's own modifier -2 + O targeting computer -1), rolled 7 -> HIT
+    ISERMediumLaser: needs 5 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O targeting computer -1), rolled 8 -> HIT
+    ISERMediumLaser: needs 5 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + O targeting computer -1), rolled 7 -> HIT
   [Resolve] Red -> Blue: ISMediumPulseLaser
     ISMediumPulseLaser hit for 6:
+      Hit location roll 11 (rear table): Front Left Leg.
+6 damage (ENERGY) incoming to Front Left Leg (rear_armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 3 damage applied to structure [STANDARD] (4 -> 1/4 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Front Left Leg:
+    1: Hip (slot 1)
+    2: Upper Leg Actuator (slot 2)
+    3: Lower Leg Actuator (slot 3)
+    4: Foot Actuator (slot 4)
+    1/1 Criticals: Front Left Leg slot roll: 1D6 3 (slot 3).
+    1/1 Criticals: Lower Leg Actuator hit.
+      Current crit slots in Front Left Leg: ['Hip', 'Upper Leg Actuator', 'DESTROYED', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Leg actuator hit at Front Left Leg (1 destroyed there) - walk MP now 3.
+  [Resolve] Red -> Blue: ISERMediumLaser
+    ISERMediumLaser hit for 5:
       Hit location roll 7 (rear table): Center Torso.
-6 damage (ENERGY) incoming to Center Torso (rear_armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/6 remaining).
+5 damage (ENERGY) incoming to Center Torso (rear_armor).
+  [STANDARD/ENERGY] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 4 damage applied to structure [STANDARD] (6 -> 2/6 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  [Resolve] Red -> Blue: ISERMediumLaser
+    ISERMediumLaser hit for 5:
+      Hit location roll 6 (rear table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (rear_armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/ENERGY] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/6 remaining).
   Center Torso destroyed with no live explosive components - no critical roll.
   Center Torso DESTROYED!
+    Engine hit (1/3) from Center Torso destruction.
     Engine hit (2/3) from Center Torso destruction.
     Engine hit (3/3) from Center Torso destruction.
+    Gyro hit (1/2) from Center Torso destruction.
     Gyro hit (2/2) from Center Torso destruction.
     Gyro hit (3/2) from Center Torso destruction.
     Gyro hit (4/2) from Center Torso destruction.
@@ -482,15 +389,10 @@ FALL (failed Attack Phase PSR): Falcon FLC-5P takes 3 falling damage (1D6 3: fro
     Engine hit (5/3) from Center Torso destruction.
     Engine hit (6/3) from Center Torso destruction.
   All critical slots in Center Torso marked DESTROYED.
-  5 damage remains, transfers to nowhere (attack finished).
-  [Resolve] Red -> Blue: ISERMediumLaser
-    ISERMediumLaser hit for 5:
-      Hit location roll 7 (rear table): Center Torso.
-5 damage (ENERGY) incoming to Center Torso (rear_armor).
-  Center Torso already destroyed - damage transfers to nowhere (attack finished).
-  [Heat] Red: 8 + movement 0 + weapons 9 + engine 0 - sinks 10 -> 7
-  [Heat] Red: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
-  -- end of turn 11: Red @ 0706 NW: HP 113, pilot hits 0, engine 0, gyro 0, heat 7 [PRONE]
-  -- end of turn 11: Blue @ 0605 NW: HP 30, pilot hits 2, engine 6, gyro 4, heat 0 [PRONE, DESTROYED (Center Torso Destroyed)]
+  3 damage remains, transfers to nowhere (attack finished).
+  [Heat] Red: 4 + movement 1 + weapons 14 + engine 0 - sinks 9 -> 10
+  [Heat] Red: heat 10 -> next turn -2 Walking MP, +1 to ranged attacks.
+  -- end of turn 10: Red @ 0805 SW: HP 116, pilot hits 0, engine 0, gyro 0, heat 10
+  -- end of turn 10: Blue @ 0706 SW: HP 38, pilot hits 2, engine 6, gyro 4, heat 0 [DESTROYED (Center Torso Destroyed)]
 
->>> Battle over on turn 11: Blue destroyed. <<<
+>>> Battle over on turn 10: Blue destroyed. <<<

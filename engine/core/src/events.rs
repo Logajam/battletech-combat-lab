@@ -89,6 +89,8 @@ pub struct Event {
     pub sub: Option<String>,
     pub what: Option<String>,
     pub n: Option<i64>,
+    /// a BLAST only: the hex the shell was AIMED at, when it scattered to another (the page's camera looks at the target, not the impact)
+    pub aim: Option<String>,
 }
 
 /// A battle's events and the context they are written in. Cloning a battle (Hydra's playouts) gives an empty, OFF record: a
@@ -103,6 +105,8 @@ pub struct EventLog {
     pub dead: Vec<bool>,
     /// who is attacking, and with what, while a ranged attack's damage lands (so a HIT names its attacker)
     pub actor: Option<(UnitId, String)>,
+    /// the hex the next BLAST was aimed at (set by a shooter whose shell scatters, taken by `artillery::area_strike`)
+    pub aim: Option<String>,
 }
 
 impl Clone for EventLog {
@@ -166,6 +170,13 @@ impl Battle {
         }
     }
 
+    /// The hex the next area-effect shell was aimed at (it scatters to another): the BLAST event carries it as "a".
+    pub fn blast_aim(&mut self, xy: (i64, i64)) {
+        if self.log.ev.on {
+            self.log.ev.aim = crate::hex_geometry::hex_label(xy.0, xy.1).ok();
+        }
+    }
+
     /// Who is attacking while damage lands (None to clear).
     pub fn event_actor(&mut self, actor: Option<(UnitId, String)>) {
         if self.log.ev.on {
@@ -212,6 +223,12 @@ impl Ev {
     pub fn sub(mut self, v: &str) -> Ev {
         if self.live {
             self.e.sub = Some(v.to_string());
+        }
+        self
+    }
+    pub fn aim(mut self, v: Option<String>) -> Ev {
+        if self.live {
+            self.e.aim = v;
         }
         self
     }
@@ -281,6 +298,9 @@ pub fn event_json(b: &Battle, e: &Event) -> Value {
     }
     if let Some(v) = &e.what {
         m.insert("w".into(), json!(v));
+    }
+    if let Some(v) = &e.aim {
+        m.insert("a".into(), json!(v));
     }
     if let Some(v) = e.n {
         m.insert("n".into(), json!(v));

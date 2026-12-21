@@ -1,7 +1,7 @@
 # scenario cov_quad
-# seed 1: winner Blue, 20 turns
-#   Red: 195.0 of 267.0 armor + structure left, team destroyed True, units 1, 12 hits of 30 attacks, 85.0 damage dealt
-#   Blue: 172.0 of 315.0 armor + structure left, team destroyed False, units 1, 7 hits of 30 attacks, 66.0 damage dealt
+# seed 1: winner Red, 25 turns
+#   Red: 224.0 of 267.0 armor + structure left, team destroyed False, units 1, 23 hits of 48 attacks, 167.0 damage dealt
+#   Blue: 30.0 of 315.0 armor + structure left, team destroyed True, units 1, 4 hits of 34 attacks, 37.0 damage dealt
 # log
 
 === TURN 1 ===
@@ -381,49 +381,36 @@ Blue: Attack Phase PSR: needs 4 (G piloting skill 5 + O kicked 0 + O quad with e
     2: Upper Leg Actuator (slot 2)
     3: Lower Leg Actuator (slot 3)
     4: Foot Actuator (slot 4)
-    Slot roll: 4 on 1D4 (one die over the 4 slots that can take the hit; p.94).
-    1/2 Criticals: Foot Actuator hit.
-      Current crit slots in Front Left Leg: ['Hip', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+    1/2 Criticals: Front Left Leg slot roll: 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 2 (slot 2).
+    1/2 Criticals: Upper Leg Actuator hit.
+      Current crit slots in Front Left Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'Foot Actuator', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Front Left Leg (1 destroyed there) - walk MP now 3.
   Critical hit pool at Front Left Leg:
     1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    Slot roll: 3 on 1D3 (one die over the 3 slots that can take the hit; p.94).
+    2: Lower Leg Actuator (slot 3)
+    3: Foot Actuator (slot 4)
+    2/2 Criticals: Front Left Leg slot roll: 1D6 2 (slot 2), that slot cannot take the hit, roll again, 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 3 (slot 3).
     2/2 Criticals: Lower Leg Actuator hit.
-      Current crit slots in Front Left Leg: ['Hip', 'Upper Leg Actuator', 'DESTROYED', 'DESTROYED', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Current crit slots in Front Left Leg: ['Hip', 'DESTROYED', 'DESTROYED', 'Foot Actuator', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
       Leg actuator hit at Front Left Leg (2 destroyed there) - walk MP now 2.
-      Group 2/4: Hit location roll 4 (left table): Front Left Leg.
-2 damage (MISSILE) incoming to Front Left Leg (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (9 -> 7/15 remaining).
-  Check for possible critical. Roll a 11.
-    2 critical hit(s).
-  Critical hit pool at Front Left Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    Slot roll: 1 on 1D2 (one die over the 2 slots that can take the hit; p.94).
-    1/2 Criticals: Hip hit.
-      Current crit slots in Front Left Leg: ['DESTROYED', 'Upper Leg Actuator', 'DESTROYED', 'DESTROYED', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Front Left Leg (3 destroyed there) - walk MP now 1.
-      Hip specifically destroyed at Front Left Leg - running-mode Movement Phase PSR trigger now active.
-    2/2 Criticals: Upper Leg Actuator hit.
-      Current crit slots in Front Left Leg: ['DESTROYED', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Front Left Leg (4 destroyed there) - walk MP now 1.
-      Group 3/4: Hit location roll 10 (left table): Front Right Leg.
+      Group 2/4: Hit location roll 10 (left table): Front Right Leg.
 2 damage (MISSILE) incoming to Front Right Leg (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (17 -> 15 remaining).
-      Group 4/4: Hit location roll 7 (left table): Left Torso.
+      Group 3/4: Hit location roll 7 (left table): Left Torso.
 2 damage (MISSILE) incoming to Left Torso (armor).
   [STANDARD/MISSILE] 2 armor pts destroyed at armor (19 -> 17 remaining).
+      Group 4/4: Hit location roll 8 (left table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (20 -> 18 remaining).
 PSR trigger: 2 leg actuator(s) destroyed at Front Left Leg this phase -> +2, one roll.
-Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O leg actuator destroyed at Front Left Leg this phase 2 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 8.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O leg actuator destroyed at Front Left Leg this phase 2 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 7.
   Succeeded - remains standing.
-  [Physical] Red -> Blue: kick (Front Left Leg) needs 7 (G piloting skill 5 + A you walked 1 + O woods in the target's hex 2 + O kick (Front Left Leg): its own modifier -1), rolled 7 -> HIT (11 dmg, left side)
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 7 (G piloting skill 5 + A you walked 1 + O woods in the target's hex 2 + O kick (Front Left Leg): its own modifier -1), rolled 11 -> HIT (11 dmg, left side)
     kick (Front Left Leg) hits Blue's Rear Left Leg for 11.
 11 damage (PHYSICAL) incoming to Rear Left Leg (armor).
   [STANDARD/PHYSICAL] 11 armor pts destroyed at armor (16 -> 5 remaining).
 PSR trigger: kicked -> +0.
-Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O kicked 0 + O leg actuators destroyed earlier 3 + O a quad with a hip out keeps a leg -1 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 9.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O kicked 0 + O leg actuators destroyed earlier 2 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 7.
   Succeeded - remains standing.
   [Heat] Red: 0 + movement 1 + weapons 15 + engine 0 - sinks 20 -> 0
   [Heat] Blue: 0 + movement 0 + weapons 10 + engine 0 - sinks 20 -> 0
@@ -431,200 +418,629 @@ Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O kicked 0 + O leg actuato
   -- end of turn 17: Blue @ 0813 NW: HP 221, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 18 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 7, Blue 6).
-  [Movement select] Blue: score 39.197 = dealt 2.78 x1.00 + (HP 328.0 - received 31.93 x1.15 - PSR 0.00) / enemy future 8.20 x my future 1.03 [two-ply, 12 of 13 spots (grid search) x 1148 replies (short list); modeled reply Red -> 0814 N Walk]
-  [Movement] Blue: 0813 NW -> 0813 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 1 / run 2 / jump 0)
-  [Movement select] Red: score 2861.891 = dealt 31.93 x1.15 + (HP 356.0 - received 2.78 x0.98 - PSR 0.00) / enemy future 1.03 x my future 8.20 [enemy held at 0813; 267 spots with LOS]
-  [Movement] Red: 0814 NW -> 0814 NW, Walk (7 MP, 3 hexes, 1 heat; budget walk 7 / run 11 / jump 0) - includes a backward move
-  [Ranged] Blue turns its turret 1 left (Red is in its torso's left side arc after that).
-  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + T target's movement 1 + O woods in the target's hex 1); firing ['Light PPC', 'Light PPC'] (weapon heat 10 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 2.78)
-    Light PPC: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods in the target's hex 1 + R inside the weapon's minimum range 3), rolled 10 -> HIT
-    Light PPC: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods in the target's hex 1 + R inside the weapon's minimum range 3), rolled 10 -> HIT
-  [Ranged] Red -> Blue: range 1, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 12.25)
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 6, Blue 8).
+  [Movement select] Red: score 2611.823 = dealt 4.04 x1.00 + (HP 356.0 - received 5.81 x0.98 - PSR 0.00) / enemy future 1.03 x my future 7.63 [two-ply, 204 of 1134 spots (grid search) x 42 replies (short list); modeled reply Blue -> 0713 NW Walk]
+  [Movement] Red: 0814 NW -> 0112 NE, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
+  [Movement select] Blue: score 49.567 = dealt 5.81 x0.98 + (HP 330.0 - received 3.82 x0.91 - PSR 0.00) / enemy future 7.63 x my future 1.03 [enemy held at 0112; 31 spots with LOS]
+  [Movement] Blue: 0813 NW -> 0713 SW, Walk (2 MP, 1 hexes, 1 heat; budget walk 2 / run 3 / jump 0)
+  [Ranged] Red -> Blue: range 6, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 3.50)
   [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 4 -> miss
-    Medium Laser: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 8 -> HIT
-    SRM 6: needs 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 2), rolled 9 -> HIT [IS Ammo SRM-6: 8 shots left]
-  [Resolve] Blue -> Red: Light PPC
-    Light PPC hit for 5:
-      Hit location roll 4 (right table): Front Right Leg.
-5 damage (ENERGY) incoming to Front Right Leg (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (16 -> 11 remaining).
-  [Resolve] Blue -> Red: Light PPC
-    Light PPC hit for 5:
-      Hit location roll 9 (right table): Left Torso.
-5 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (21 -> 16 remaining).
-  [Resolve] Red -> Blue: Medium Laser
-    Medium Laser hit for 5:
-      Hit location roll 10 (left table): Front Right Leg.
-5 damage (ENERGY) incoming to Front Right Leg (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (15 -> 10 remaining).
-  [Resolve] Red -> Blue: SRM 6
-    SRM 6 hit: cluster roll 4 on the 6-column table -> 3 connect (6 dmg).
-      Group 1/3: Hit location roll 7 (left table): Left Torso.
-2 damage (MISSILE) incoming to Left Torso (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (17 -> 15 remaining).
-      Group 2/3: Hit location roll 11 (left table): Rear Right Leg.
-2 damage (MISSILE) incoming to Rear Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (10 -> 8 remaining).
-      Group 3/3: Hit location roll 11 (left table): Rear Right Leg.
-2 damage (MISSILE) incoming to Rear Right Leg (armor).
-  [STANDARD/MISSILE] 2 armor pts destroyed at armor (8 -> 6 remaining).
-  [Physical] Red -> Blue: kick (Front Left Leg) needs 7 (G piloting skill 5 + A you walked 1 + O woods in the target's hex 2 + O kick (Front Left Leg): its own modifier -1), rolled 7 -> HIT (11 dmg, left side)
-    kick (Front Left Leg) hits Blue's Rear Left Leg for 11.
-11 damage (PHYSICAL) incoming to Rear Left Leg (armor).
-  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (5 -> 0 remaining). 6 damage applied to structure [STANDARD] (15 -> 9/15 remaining).
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Rear Left Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    4: Foot Actuator (slot 4)
-    Slot roll: 4 on 1D4 (one die over the 4 slots that can take the hit; p.94).
-    1/2 Criticals: Foot Actuator hit.
-      Current crit slots in Rear Left Leg: ['Hip', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Rear Left Leg (1 destroyed there) - walk MP now 1.
-  Critical hit pool at Rear Left Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    Slot roll: 1 on 1D3 (one die over the 3 slots that can take the hit; p.94).
-    2/2 Criticals: Hip hit.
-      Current crit slots in Rear Left Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Rear Left Leg (2 destroyed there) - walk MP now 1.
-      Hip specifically destroyed at Rear Left Leg - running-mode Movement Phase PSR trigger now active.
-PSR trigger: 1 leg actuator(s) destroyed at Rear Left Leg this phase -> +1, one roll.
-PSR trigger: kicked -> +0.
-Blue: Attack Phase PSR 1/2: needs 7 (G piloting skill 5 + O leg actuator destroyed at Rear Left Leg this phase 1 + O kicked 0 + O leg actuators destroyed earlier 3 + O a quad with a hip out keeps a leg -1 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 6.
-  Failed - falls. (1 more not rolled.)
-FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 3: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 4 -> Front Right Leg
-5 damage (IMPACT) incoming to Front Right Leg (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (10 -> 5 remaining).
-  Fall cluster (2 dmg): rolled 10 -> Front Left Leg
-2 damage (IMPACT) incoming to Front Left Leg (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/15 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-  Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
-  [Heat] Red: 0 + movement 1 + weapons 15 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 0 + weapons 10 + engine 0 - sinks 20 -> 0
-  -- end of turn 18: Red @ 0814 NW: HP 247, pilot hits 0, engine 0, gyro 0, heat 0
-  -- end of turn 18: Blue @ 0813 NW: HP 192, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
-
-=== TURN 19 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 8, Blue 8; tie re-rolled Red 6, Blue 7).
-  [Movement select] Red: score 3165.258 = dealt 45.30 x1.21 + (HP 346.0 - received 0.28 x0.99 - PSR 0.00) / enemy future 1.11 x my future 9.99 [two-ply, 234 of 1134 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0813 NW Run]
-  [Movement] Red: 0814 NW -> 0814 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 7 / run 11 / jump 0)
-Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
-  Success - Barghest BGS-4X is standing (remaining running MP 0).
-  [Movement select] Blue: score 56.531 = dealt 17.08 x0.99 + (HP 291.0 - received 27.96 x0.84 - PSR 0.00) / enemy future 9.99 x my future 1.48 [enemy held at 0814; 6 spots with LOS]
-  [Movement] Blue: 0813 NW -> 0813 SE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
-  [Ranged] Red -> Blue: range 1, base TN 6 (G gunnery skill 4 + O woods in the target's hex 2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 15.17)
-  [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
-    Large Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 6 -> HIT
-    Medium Laser: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 11 -> HIT
-    SRM 6: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 3 -> miss [IS Ammo SRM-6: 7 shots left]
-  [Ranged] Blue -> Red: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 14.50)
+    Large Laser: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 10 -> HIT
+    Medium Laser: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 4 -> miss
+    SRM 6: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 8 -> miss [IS Ammo SRM-6: 8 shots left]
+  [Ranged] Blue -> Red: range 6, base TN 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 5.33)
   [Ranged] Blue fires in order: ['ISImprovedHeavyGaussRifle', 'Light PPC', 'Light PPC'].
-    ISImprovedHeavyGaussRifle: needs 7 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1), rolled 9 -> HIT [ISImprovedHeavyGauss Ammo: 3 shots left]
-    Light PPC: needs 10 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + R inside the weapon's minimum range 3), rolled 11 -> HIT
-    Light PPC: needs 10 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 1 + R inside the weapon's minimum range 3), rolled 8 -> miss
+    ISImprovedHeavyGaussRifle: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2), rolled 9 -> miss [ISImprovedHeavyGauss Ammo: 3 shots left]
+    Light PPC: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2), rolled 4 -> miss
+    Light PPC: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2), rolled 9 -> miss
   [Resolve] Red -> Blue: Large Laser
     Large Laser hit for 8:
-      Hit location roll 8 (right table): Center Torso.
-8 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 8 armor pts destroyed at armor (20 -> 12 remaining).
+      Hit location roll 10 (right table): Front Left Leg.
+8 damage (ENERGY) incoming to Front Left Leg (armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 8 damage applied to structure [STANDARD] (9 -> 1/15 remaining).
+  Check for possible critical. Roll a 4.
+    No critical hit.
+  [Heat] Red: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 12 + engine 0 - sinks 20 -> 0
+  -- end of turn 18: Red @ 0112 NE: HP 257, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 18: Blue @ 0713 SW: HP 213, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 19 ===
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 11).
+  [Movement select] Red: score 3008.358 = dealt 1.75 x0.68 + (HP 356.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 1.00 x my future 8.45 [two-ply, 173 of 911 spots (grid search) x 42 replies (short list); modeled reply Blue -> 0712 SW Walk]
+  [Movement] Red: 0112 NE -> 0307 SE, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
+  [Movement select] Blue: no spot deals damage - closing fallback
+  [Movement] Blue: 0713 SW -> 0712 SW, Walk (2 MP, 1 hexes, 1 heat; budget walk 2 / run 3 / jump 0) - includes a backward move
+  [Ranged] Red -> Blue: range 7, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods on the line 2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 1.69)
+  [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
+    Large Laser: needs 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R medium range 2), rolled 11 -> HIT
+    Medium Laser: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 7 -> miss
+    SRM 6: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + R long range 4), rolled 11 -> miss [IS Ammo SRM-6: 7 shots left]
+  [Ranged] Blue -> Red: range 7, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 0.00)
+  [Resolve] Red -> Blue: Large Laser
+    Large Laser hit for 8:
+      Hit location roll 11 (right table): Rear Left Leg.
+8 damage (ENERGY) incoming to Rear Left Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining). 3 damage applied to structure [STANDARD] (15 -> 12/15 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+  [Heat] Red: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 0 + engine 0 - sinks 20 -> 0
+  -- end of turn 19: Red @ 0307 SE: HP 257, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 19: Blue @ 0712 SW: HP 205, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 20 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 4, Blue 4; tie re-rolled Red 10, Blue 5).
+  [Movement select] Blue: score 34.084 = dealt 0.83 x1.00 + (HP 303.0 - received 22.48 x0.68 - PSR 0.00) / enemy future 8.65 x my future 1.00 [two-ply, 40 of 50 spots (grid search) x 1053 replies (short list); modeled reply Red -> 0712 S Run]
+  [Movement] Blue: 0712 SW -> 0713 SW, Walk (2 MP, 1 hexes, 1 heat; budget walk 2 / run 3 / jump 0)
+  [Movement select] Red: score 3088.740 = dealt 22.48 x0.68 + (HP 356.0 - received 0.83 x0.98 - PSR 0.00) / enemy future 1.00 x my future 8.65 [enemy held at 0713; 146 spots with LOS]
+  [Movement] Red: 0307 SE -> 0712 SE, Run (11 MP, 8 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
+  [Ranged] Blue turns its turret 1 right (Red is in its torso's right side arc after that).
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['Light PPC', 'Light PPC'] (weapon heat 10 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 0.83)
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R inside the weapon's minimum range 3), rolled 2 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R inside the weapon's minimum range 3), rolled 12 -> HIT
+  [Ranged] Red -> Blue: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 15.17)
+  [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
+    Large Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 3 -> miss
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 12 -> HIT
+    SRM 6: needs 6 (G gunnery skill 4 + A you ran 2), rolled 5 -> miss [IS Ammo SRM-6: 6 shots left]
+  [Resolve] Blue -> Red: Light PPC
+    Light PPC hit for 5:
+      Hit location roll 6 (right table): Rear Right Leg.
+5 damage (ENERGY) incoming to Rear Right Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (21 -> 16 remaining).
   [Resolve] Red -> Blue: Medium Laser
     Medium Laser hit for 5:
       Hit location roll 8 (right table): Center Torso.
 5 damage (ENERGY) incoming to Center Torso (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (12 -> 7 remaining).
-  [Resolve] Blue -> Red: ISImprovedHeavyGaussRifle
-    ISImprovedHeavyGaussRifle hit for 22:
-      Hit location roll 9 (right table): Left Torso.
-22 damage (BALLISTIC) incoming to Left Torso (armor).
-  [STANDARD/BALLISTIC] 16 armor pts destroyed at armor (16 -> 0 remaining). 6 damage applied to structure [STANDARD] (13 -> 7/13 remaining).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (18 -> 13 remaining).
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 6 (G piloting skill 5 + A you ran 2 + O kick (Front Left Leg): its own modifier -1), rolled 8 -> HIT (11 dmg, right side)
+    kick (Front Left Leg) hits Blue's Rear Right Leg for 11.
+11 damage (PHYSICAL) incoming to Rear Right Leg (armor).
+  [STANDARD/PHYSICAL] 10 armor pts destroyed at armor (10 -> 0 remaining). 1 damage applied to structure [STANDARD] (15 -> 14/15 remaining).
+  Check for possible critical. Roll a 3.
+    No critical hit.
+PSR trigger: kicked -> +0.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O kicked 0 + O leg actuators destroyed earlier 2 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 9.
+  Succeeded - remains standing.
+  [Heat] Red: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 10 + engine 0 - sinks 20 -> 0
+  [End] Blue is now CRIPPLED (BattleMech Manual definition).
+  -- end of turn 20: Red @ 0712 SE: HP 252, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 20: Blue @ 0713 SW: HP 189, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 21 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 8).
+  [Movement select] Blue: score 28.310 = dealt 0.83 x1.00 + (HP 286.0 - received 47.80 x1.32 - PSR 0.00) / enemy future 9.09 x my future 1.12 [two-ply, 28 of 38 spots (grid search) x 1395 replies (short list); modeled reply Red -> 0713 NW Run]
+  [Movement] Blue: 0713 SW -> 0612 SW, Walk (2 MP, 1 hexes, 1 heat; budget walk 2 / run 3 / jump 0)
+  [Movement select] Red: score 2906.352 = dealt 47.80 x1.32 + (HP 351.0 - received 0.83 x0.99 - PSR 0.00) / enemy future 1.12 x my future 9.09 [enemy held at 0612; 278 spots with LOS]
+  [Movement] Red: 0712 SE -> 0713 SW, Run (11 MP, 7 hexes, 2 heat; budget walk 7 / run 11 / jump 0)
+  [Ranged] Blue turns its turret 1 left (Red is in its torso's left side arc after that).
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you walked 1 + T target's movement 3); firing ['Light PPC', 'Light PPC'] (weapon heat 10 of budget 49 = max 30 + sink 20 - current 0 - movement 1 - other 0; expected dmg 0.83)
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R inside the weapon's minimum range 3), rolled 7 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + R inside the weapon's minimum range 3), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 15.17)
+  [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
+    Large Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 11 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 5 -> miss
+    SRM 6: needs 6 (G gunnery skill 4 + A you ran 2), rolled 2 -> miss [IS Ammo SRM-6: 5 shots left]
+  [Resolve] Red -> Blue: Large Laser
+    Large Laser hit for 8:
+      Hit location roll 7 (left table): Left Torso.
+8 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 8 armor pts destroyed at armor (17 -> 9 remaining).
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 6 (G piloting skill 5 + A you ran 2 + O kick (Front Left Leg): its own modifier -1), rolled 6 -> HIT (11 dmg, left side)
+    kick (Front Left Leg) hits Blue's Rear Left Leg for 11.
+11 damage (PHYSICAL) incoming to Rear Left Leg (armor).
+  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 11 damage applied to structure [STANDARD] (12 -> 1/15 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+PSR trigger: kicked -> +0.
+Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O kicked 0 + O leg actuators destroyed earlier 2 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 5.
+  Failed - falls.
+FALL (failed Attack Phase PSR): Barghest BGS-4X takes 7 falling damage (1D6 5: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 8 -> Left Torso
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (9 -> 4 remaining).
+  Fall cluster (2 dmg): rolled 10 -> Front Left Leg
+2 damage (IMPACT) incoming to Front Left Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/15 remaining).
+  Front Left Leg destroyed with no live explosive components - no critical roll.
+  Front Left Leg DESTROYED!
+    Hip specifically destroyed at Front Left Leg from Front Left Leg destruction.
+  All critical slots in Front Left Leg marked DESTROYED.
+  1 damage remains, transfers to Left Torso.
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (4 -> 3 remaining).
+  Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
+  [Heat] Red: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 1 + weapons 10 + engine 0 - sinks 20 -> 0
+  -- end of turn 21: Red @ 0713 SW: HP 252, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 21: Blue @ 0612 SW: HP 163, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
+
+=== TURN 22 ===
+  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 9).
+  [Movement select] Red: score 3161.776 = dealt 51.62 x1.54 + (HP 351.0 - received 0.83 x0.99 - PSR 0.00) / enemy future 1.00 x my future 8.80 [two-ply, 235 of 1188 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0612 SW Run]
+  [Movement] Red: 0713 SW -> 0713 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 7 / run 11 / jump 0)
+Stand attempt 1: needs 6 (G piloting skill 5 + O legs destroyed earlier 1 + O small or torso-mounted cockpit 1 + O standing up -1). Rolled 5.
+  Failed to stand.
+FALL (failed to stand): Barghest BGS-4X takes 7 falling damage (1D6 5: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 5 -> Rear Right Leg
+5 damage (IMPACT) incoming to Rear Right Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (14 -> 9/15 remaining).
   Check for possible critical. Roll a 7.
     No critical hit.
-  [Resolve] Blue -> Red: Light PPC
-    Light PPC hit for 5:
+  Fall cluster (2 dmg): rolled 11 -> Front Left Leg
+2 damage (IMPACT) incoming to Front Left Leg (armor).
+  Front Left Leg already destroyed - damage transfers to Left Torso.
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (3 -> 1 remaining).
+  Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
+Stand attempt 2: needs 6 (G piloting skill 5 + O legs destroyed earlier 1 + O small or torso-mounted cockpit 1 + O standing up -1). Rolled 9.
+  Success - Barghest BGS-4X is standing (remaining running MP 1).
+  [Movement select] Blue: score 46.752 = dealt 21.46 x0.99 + (HP 236.0 - received 36.33 x0.69 - PSR 0.00) / enemy future 8.90 x my future 1.07 [enemy held at 0713; 11 spots with LOS]
+  [Movement] Blue: 0612 SW -> 0612 NE, Run (0 MP, 0 hexes, 2 heat; budget walk 3 / run 5 / jump 0; stood up with 1 MP left)
+  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 19.25)
+  [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
+    Large Laser: needs 4 (G gunnery skill 4), rolled 9 -> HIT
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 10 -> HIT
+    SRM 6: needs 4 (G gunnery skill 4), rolled 5 -> HIT [IS Ammo SRM-6: 4 shots left]
+  [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 18.67)
+  [Ranged] Blue fires in order: ['ISImprovedHeavyGaussRifle', 'Light PPC', 'Light PPC'].
+    ISImprovedHeavyGaussRifle: needs 6 (G gunnery skill 4 + A you ran 2), rolled 6 -> HIT [ISImprovedHeavyGauss Ammo: 2 shots left]
+    Light PPC: needs 9 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 3), rolled 8 -> miss
+    Light PPC: needs 9 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 3), rolled 4 -> miss
+  [Resolve] Red -> Blue: Large Laser
+    Large Laser hit for 8:
+      Hit location roll 4 (right table): Front Right Leg.
+8 damage (ENERGY) incoming to Front Right Leg (armor).
+  [STANDARD/ENERGY] 8 armor pts destroyed at armor (15 -> 7 remaining).
+  [Resolve] Red -> Blue: Medium Laser
+    Medium Laser hit for 5:
       Hit location roll 5 (right table): Front Right Leg.
 5 damage (ENERGY) incoming to Front Right Leg (armor).
-  [STANDARD/ENERGY] 5 armor pts destroyed at armor (11 -> 6 remaining).
-PSR trigger: 27 armor+structure lost this phase (>=20) -> +1.
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (7 -> 2 remaining).
+  [Resolve] Red -> Blue: SRM 6
+    SRM 6 hit: cluster roll 4 on the 6-column table -> 3 connect (6 dmg).
+      Group 1/3: Hit location roll 2 (right table): Right Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 4 -> Front Right Leg
+2 damage (MISSILE) incoming to Front Right Leg (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (2 -> 0 remaining).
+      Additional critical hit due to TAC.
+  Check for possible critical. Roll a 5.
+    No critical hit.
+      Group 2/3: Hit location roll 6 (right table): Rear Right Leg.
+2 damage (MISSILE) incoming to Rear Right Leg (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (9 -> 7/15 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+      Group 3/3: Hit location roll 8 (right table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (13 -> 11 remaining).
+  [Resolve] Blue -> Red: ISImprovedHeavyGaussRifle
+    ISImprovedHeavyGaussRifle hit for 22:
+      Hit location roll 7 (right table): Right Torso.
+22 damage (BALLISTIC) incoming to Right Torso (armor).
+  [STANDARD/BALLISTIC] 21 armor pts destroyed at armor (21 -> 0 remaining). 1 damage applied to structure [STANDARD] (13 -> 12/13 remaining).
+  Check for possible critical. Roll a 4.
+    No critical hit.
+PSR trigger: 22 armor+structure lost this phase (>=20) -> +1.
 Red: Attack Phase PSR: needs 4 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O quad with every leg -2). Rolled 3.
   Failed - falls.
 FALL (failed Attack Phase PSR): Scorpion SCP-1N (Wendall 2) takes 6 falling damage (1D6 5: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 6 -> Right Torso
-5 damage (IMPACT) incoming to Right Torso (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (21 -> 16 remaining).
-  Fall cluster (1 dmg): rolled 8 -> Left Torso
-1 damage (IMPACT) incoming to Left Torso (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (7 -> 6/13 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-  Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
-  [Heat] Red: 0 + movement 0 + weapons 15 + engine 0 - sinks 20 -> 0
-  [Heat] Blue: 0 + movement 2 + weapons 12 + engine 0 - sinks 20 -> 0
-  -- end of turn 19: Red @ 0814 NW: HP 214, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
-  -- end of turn 19: Blue @ 0813 SE: HP 179, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 20 ===
-  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 10).
-Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
-  Success - Scorpion SCP-1N (Wendall 2) is standing (remaining running MP 9).
-  [Movement select] Red: score 950.110 = dealt 0.00 x1.00 + (HP 306.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 3.25 x my future 10.09 [two-ply, 116 of 657 spots (grid search) x 13 replies (short list); modeled reply: none with LOS]
-  [Movement] Red: 0814 NW -> 1413 S, Run (9 MP, 6 hexes, 2 heat; budget walk 7 / run 11 / jump 0; stood up with 9 MP left)
-  [Movement select] Blue: score 98.787 = dealt 10.80 x0.94 + (HP 278.0 - received 0.00 x1.00 - PSR 2.92) / enemy future 10.09 x my future 3.25 [enemy held at 1413; 2 spots with LOS]
-  [Movement] Blue: 0813 SE -> 0913 SE, Run (2 MP, 1 hexes, 2 heat; budget walk 1 / run 2 / jump 0)
-Blue: Movement Phase PSR (running mode, a quad's leg damage): needs 7 (G piloting skill 5 + O leg actuators destroyed earlier 4 + O a quad with a hip out keeps a leg -1 + O quad with every leg -2 + O small or torso-mounted cockpit 1). Rolled 5.
-  Failed - falls.
-FALL (failed Movement Phase PSR (running)): Barghest BGS-4X takes 7 falling damage (1D6 5: front table, 5-pt clusters).
   Fall cluster (5 dmg): rolled 7 -> Center Torso
 5 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (7 -> 2 remaining).
-  Fall cluster (2 dmg): rolled 7 -> Center Torso
-2 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 2 armor pts destroyed at armor (2 -> 0 remaining).
-  Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
-  [Ranged] Red: no weapon can bear on Blue (right side arc) - can't fire.
-  [Ranged] Blue -> Red: range 5, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O firing while prone 2); firing ['Light PPC', 'Light PPC', 'ISImprovedHeavyGaussRifle'] (weapon heat 12 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 2.67)
-  [Ranged] Blue fires in order: ['ISImprovedHeavyGaussRifle', 'Light PPC', 'Light PPC'].
-    ISImprovedHeavyGaussRifle: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O firing while prone 2), rolled 7 -> miss [ISImprovedHeavyGauss Ammo: 2 shots left]
-    Light PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O firing while prone 2), rolled 11 -> HIT
-    Light PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O firing while prone 2), rolled 7 -> miss
-  [Resolve] Blue -> Red: Light PPC
-    Light PPC hit for 5:
-      Hit location roll 9 (right table): Left Torso.
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (26 -> 21 remaining).
+  Fall cluster (1 dmg): rolled 5 -> Rear Right Leg
+1 damage (IMPACT) incoming to Rear Right Leg (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (16 -> 15 remaining).
+  Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
+  [Heat] Red: 0 + movement 0 + weapons 15 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 12 + engine 0 - sinks 20 -> 0
+  -- end of turn 22: Red @ 0713 SW: HP 224, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
+  -- end of turn 22: Blue @ 0612 NE: HP 137, pilot hits 0, engine 0, gyro 0, heat 0
+
+=== TURN 23 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 3, Blue 3; tie re-rolled Red 5, Blue 3).
+  [Movement select] Blue: score 80.302 = dealt 28.94 x1.07 + (HP 215.0 - received 0.00 x0.73 - PSR 0.00) / enemy future 9.68 x my future 2.22 [two-ply, 55 of 148 spots (grid search) x 1 replies (short list); modeled reply Red -> 0713 SW Run]
+  [Movement] Blue: 0612 NE -> 0911 S, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+Stand attempt 1: a quad with no leg destroyed stands without a PSR (p.238).
+  Success - Scorpion SCP-1N (Wendall 2) is standing (remaining running MP 9).
+  [Movement select] Red: score 1510.060 = dealt 37.81 x1.46 + (HP 322.0 - received 0.93 x0.99 - PSR 0.00) / enemy future 2.22 x my future 10.06 [enemy held at 0911; 147 spots with LOS]
+  [Movement] Red: 0713 SW -> 1010 NW, Run (9 MP, 6 hexes, 2 heat; budget walk 7 / run 11 / jump 0; stood up with 9 MP left)
+  [Ranged] Blue turns its turret 1 left (Red is in its torso's left side arc after that).
+  [Ranged] Blue -> Red: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['Light PPC', 'Light PPC'] (weapon heat 10 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 0.83)
+    Light PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R inside the weapon's minimum range 3), rolled 7 -> miss
+    Light PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + R inside the weapon's minimum range 3), rolled 5 -> miss
+  [Ranged] Red -> Blue: range 1, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 48 = max 30 + sink 20 - current 0 - movement 2 - other 0; expected dmg 12.25)
+  [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
+    Large Laser: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 6 -> miss
+    Medium Laser: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 10 -> HIT
+    SRM 6: needs 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1), rolled 10 -> HIT [IS Ammo SRM-6: 3 shots left]
+  [Resolve] Red -> Blue: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 7 (left table): Left Torso.
 5 damage (ENERGY) incoming to Left Torso (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (6 -> 1/13 remaining).
-  Check for possible critical. Roll a 9.
+  [STANDARD/ENERGY] 1 armor pts destroyed at armor (1 -> 0 remaining). 4 damage applied to structure [STANDARD] (15 -> 11/15 remaining).
+  Check for possible critical. Roll a 12.
+    Roll of 12 on torso: rolling 3 critical hits instead of destruction.
+    3 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: ISQuadTurret (slot 1)
+    2: Light PPC (slot 2)
+    3: Light PPC (slot 3)
+    4: PPC Capacitor (slot 4)
+    5: Light PPC (slot 5)
+    6: Light PPC (slot 6)
+    7: PPC Capacitor (slot 7)
+    1/3 Criticals: Left Torso slot roll: 1D6 6 (lower block), 1D6 2 (slot 8), that slot cannot take the hit, roll again, 1D6 2 (upper block), 1D6 3 (slot 3).
+    1/3 Criticals: Light PPC slot hit.
+      Current crit slots in Left Torso: ['ISQuadTurret', 'Light PPC', 'DESTROYED', 'PPC Capacitor', 'Light PPC', 'Light PPC', 'PPC Capacitor', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel']
+  Critical hit pool at Left Torso:
+    1: ISQuadTurret (slot 1)
+    2: Light PPC (slot 2)
+    3: PPC Capacitor (slot 4)
+    4: Light PPC (slot 5)
+    5: Light PPC (slot 6)
+    6: PPC Capacitor (slot 7)
+    2/3 Criticals: Left Torso slot roll: 1D6 5 (lower block), 1D6 1 (slot 7).
+    2/3 Criticals: PPC Capacitor slot hit.
+      Current crit slots in Left Torso: ['ISQuadTurret', 'Light PPC', 'DESTROYED', 'PPC Capacitor', 'Light PPC', 'Light PPC', 'DESTROYED', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel']
+  Critical hit pool at Left Torso:
+    1: ISQuadTurret (slot 1)
+    2: Light PPC (slot 2)
+    3: PPC Capacitor (slot 4)
+    4: Light PPC (slot 5)
+    5: Light PPC (slot 6)
+    3/3 Criticals: Left Torso slot roll: 1D6 3 (slot 3), that slot cannot take the hit, roll again, 1D6 5 (slot 5).
+    3/3 Criticals: Light PPC slot hit.
+      Current crit slots in Left Torso: ['ISQuadTurret', 'Light PPC', 'DESTROYED', 'PPC Capacitor', 'DESTROYED', 'Light PPC', 'DESTROYED', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel']
+  [Resolve] Red -> Blue: SRM 6
+    SRM 6 hit: cluster roll 12 on the 6-column table -> 6 connect (12 dmg).
+      Group 1/6: Hit location roll 6 (left table): Rear Left Leg.
+2 damage (MISSILE) incoming to Rear Left Leg (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/15 remaining).
+  Rear Left Leg destroyed with no live explosive components - no critical roll.
+  Rear Left Leg DESTROYED!
+    Hip specifically destroyed at Rear Left Leg from Rear Left Leg destruction.
+  All critical slots in Rear Left Leg marked DESTROYED.
+  1 damage remains, transfers to Left Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (11 -> 10/15 remaining).
+  Check for possible critical. Roll a 3.
+    No critical hit.
+      Group 2/6: Hit location roll 10 (left table): Front Right Leg.
+2 damage (MISSILE) incoming to Front Right Leg (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (15 -> 13/15 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+      Group 3/6: Hit location roll 5 (left table): Front Left Leg.
+2 damage (MISSILE) incoming to Front Left Leg (armor).
+  Front Left Leg already destroyed - damage transfers to Left Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (10 -> 8/15 remaining).
+  Check for possible critical. Roll a 8.
     1 critical hit(s).
   Critical hit pool at Left Torso:
+    1: ISQuadTurret (slot 1)
+    2: Light PPC (slot 2)
+    3: PPC Capacitor (slot 4)
+    4: Light PPC (slot 6)
+    1/1 Criticals: Left Torso slot roll: 1D6 2 (slot 2).
+    1/1 Criticals: Light PPC slot hit.
+      Current crit slots in Left Torso: ['ISQuadTurret', 'DESTROYED', 'DESTROYED', 'PPC Capacitor', 'DESTROYED', 'Light PPC', 'DESTROYED', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel', 'Endo Steel']
+      Group 4/6: Hit location roll 8 (left table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (11 -> 9 remaining).
+      Group 5/6: Hit location roll 8 (left table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (9 -> 7 remaining).
+      Group 6/6: Hit location roll 6 (left table): Rear Left Leg.
+2 damage (MISSILE) incoming to Rear Left Leg (armor).
+  Rear Left Leg already destroyed - damage transfers to Left Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/15 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+PSR trigger: Rear Left Leg destroyed this phase -> automatic fall.
+Automatic fall this phase.
+FALL (automatic fall): Barghest BGS-4X takes 7 falling damage (1D6 2: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 6 -> Right Torso
+5 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (17 -> 12 remaining).
+  Fall cluster (2 dmg): rolled 7 -> Center Torso
+2 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (7 -> 5 remaining).
+  Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 5 (G piloting skill 5 + A you ran 2 + T target's movement 1 + O target is prone -2 + O kick (Front Left Leg): its own modifier -1), rolled 6 -> HIT (11 dmg, left side)
+    kick (Front Left Leg) hits Blue's Left Torso for 11.
+11 damage (PHYSICAL) incoming to Left Torso (armor).
+  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (6 -> 0/15 remaining).
+  Left Torso destroyed with no live explosive components - no critical roll.
+  Left Torso DESTROYED!
+  All critical slots in Left Torso marked DESTROYED.
+  Front Left Leg also destroyed (side torso rule).
+  All critical slots in Front Left Leg marked DESTROYED.
+  5 damage remains, transfers to Center Torso.
+  [STANDARD/PHYSICAL] 5 armor pts destroyed at armor (5 -> 0 remaining).
+  [Heat] Red: 0 + movement 2 + weapons 15 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 10 + engine 0 - sinks 20 -> 0
+  -- end of turn 23: Red @ 1010 NW: HP 224, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 23: Blue @ 0911 S: HP 102, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
+
+=== TURN 24 ===
+  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 10).
+  [Movement select] Red: score 2351.860 = dealt 52.88 x0.89 + (HP 322.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 1.83 x my future 13.06 [two-ply, 267 of 1396 spots (grid search) x 1 replies (short list); modeled reply Blue -> 0911 S Run]
+  [Movement] Red: 1010 NW -> 1010 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 7 / run 11 / jump 0)
+Stand attempt 1: needs 7 (G piloting skill 5 + O legs destroyed earlier 2 + O small or torso-mounted cockpit 1 + O standing up -1). Rolled 4.
+  Failed to stand.
+FALL (failed to stand): Barghest BGS-4X takes 7 falling damage (1D6 3: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 5 -> Rear Right Leg
+5 damage (IMPACT) incoming to Rear Right Leg (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (7 -> 2/15 remaining).
+  Check for possible critical. Roll a 10.
+    2 critical hit(s).
+  Critical hit pool at Rear Right Leg:
+    1: Hip (slot 1)
+    2: Upper Leg Actuator (slot 2)
+    3: Lower Leg Actuator (slot 3)
+    4: Foot Actuator (slot 4)
+    1/2 Criticals: Rear Right Leg slot roll: 1D6 1 (slot 1).
+    1/2 Criticals: Hip hit.
+      Current crit slots in Rear Right Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'Foot Actuator', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Leg actuator hit at Rear Right Leg (1 destroyed there) - walk MP now 1.
+      Hip specifically destroyed at Rear Right Leg - running-mode Movement Phase PSR trigger now active.
+  Critical hit pool at Rear Right Leg:
+    1: Upper Leg Actuator (slot 2)
+    2: Lower Leg Actuator (slot 3)
+    3: Foot Actuator (slot 4)
+    2/2 Criticals: Rear Right Leg slot roll: 1D6 4 (slot 4).
+    2/2 Criticals: Foot Actuator hit.
+      Current crit slots in Rear Right Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', 'Endo Steel', 'Endo Steel', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Leg actuator hit at Rear Right Leg (2 destroyed there) - walk MP now 1.
+  Fall cluster (2 dmg): rolled 8 -> Left Torso
+2 damage (IMPACT) incoming to Left Torso (armor).
+  Left Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (22 -> 20/22 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+  Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
+Insufficient MP (<2) remaining for another stand attempt. Remains prone.
+  [Movement] Blue: still prone at 0911.
+  [Ranged] Red -> Blue: range 1, base TN 2 (G gunnery skill 4 + O target is prone -2); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 21.00)
+  [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
+    Large Laser: needs 2 (G gunnery skill 4 + O target is prone -2), rolled 4 -> HIT
+    Medium Laser: needs 2 (G gunnery skill 4 + O target is prone -2), rolled 4 -> HIT
+    SRM 6: needs 2 (G gunnery skill 4 + O target is prone -2), rolled 8 -> HIT [IS Ammo SRM-6: 2 shots left]
+  [Ranged] Blue: no weapon can bear on Red (left side arc) - can't fire.
+  [Resolve] Red -> Blue: Large Laser
+    Large Laser hit for 8:
+      Hit location roll 9 (left table): Right Torso.
+8 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 8 armor pts destroyed at armor (12 -> 4 remaining).
+  [Resolve] Red -> Blue: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 9 (left table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (15 -> 14/15 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  [Resolve] Red -> Blue: SRM 6
+    SRM 6 hit: cluster roll 4 on the 6-column table -> 3 connect (6 dmg).
+      Group 1/3: Hit location roll 9 (left table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (14 -> 12/15 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Right Torso:
+    1: ISImprovedHeavyGaussRifle (slot 1)
+    2: ISImprovedHeavyGaussRifle (slot 2)
+    3: ISImprovedHeavyGaussRifle (slot 3)
+    4: ISImprovedHeavyGaussRifle (slot 4)
+    5: ISImprovedHeavyGaussRifle (slot 5)
+    6: ISImprovedHeavyGaussRifle (slot 6)
+    7: ISImprovedHeavyGaussRifle (slot 7)
+    8: ISImprovedHeavyGaussRifle (slot 8)
+    9: ISImprovedHeavyGaussRifle (slot 9)
+    10: ISImprovedHeavyGaussRifle (slot 10)
+    11: ISImprovedHeavyGaussRifle (slot 11)
+    1/1 Criticals: Right Torso slot roll: 1D6 6 (lower block), 1D6 5 (slot 11).
+    1/1 Criticals: ISImprovedHeavyGaussRifle slot hit.
+      Current crit slots in Right Torso: ['ISImprovedHeavyGaussRifle', 'ISImprovedHeavyGaussRifle', 'ISImprovedHeavyGaussRifle', 'ISImprovedHeavyGaussRifle', 'ISImprovedHeavyGaussRifle', 'ISImprovedHeavyGaussRifle', 'ISImprovedHeavyGaussRifle', 'ISImprovedHeavyGaussRifle', 'ISImprovedHeavyGaussRifle', 'ISImprovedHeavyGaussRifle', 'DESTROYED', 'ISCASEII']
+    ISImprovedHeavyGaussRifle destroyed at Right Torso - EXPLOSION (22 dmg)! Pilot takes 1 hit (1/6).
+    Explosion reaches Right Torso. CASE II present - at most 1 structure damage.
+    1 structure damage taken (11/15 remaining).
+  Check for possible critical. Roll a 2 (3 -1).
+    No critical hit.
+    CASE II vents the excess: Right Torso loses 6 rear armor (0 left).
+    CASE II contains the explosion. No further transfer.
+      Group 2/3: Hit location roll 9 (left table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (11 -> 9/15 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+      Group 3/3: Hit location roll 6 (left table): Rear Left Leg.
+2 damage (MISSILE) incoming to Rear Left Leg (armor).
+  Rear Left Leg already destroyed - damage transfers to Left Torso.
+  Left Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (20 -> 18/22 remaining).
+  Check for possible critical. Roll a 2.
+    No critical hit.
+Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 5.
+  Pilot stays conscious.
+  [Physical] Red -> Blue: kick (Front Left Leg) needs 2 (G piloting skill 5 + O target is prone -2 + O kick (Front Left Leg): its own modifier -1), rolled 8 -> HIT (11 dmg, left side)
+    kick (Front Left Leg) hits Blue's Right Torso for 11.
+11 damage (PHYSICAL) incoming to Right Torso (armor).
+  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 9 damage applied to structure [STANDARD] (9 -> 0/15 remaining).
+  Right Torso destroyed with no live explosive components - no critical roll.
+  Right Torso DESTROYED!
+  All critical slots in Right Torso marked DESTROYED.
+  Front Right Leg also destroyed (side torso rule).
+    Hip specifically destroyed at Front Right Leg from Front Right Leg destruction.
+  All critical slots in Front Right Leg marked DESTROYED.
+  2 damage remains, transfers to Center Torso.
+  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (18 -> 16/22 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Center Torso:
     1: Engine (slot 1)
     2: Engine (slot 2)
     3: Engine (slot 3)
-    4: IS Ammo SRM-6 (slot 4)
-    Slot roll: 4 on 1D4 (one die over the 4 slots that can take the hit; p.94).
-    1/1 Criticals: IS Ammo SRM-6 slot hit.
-      Current crit slots in Left Torso: ['Engine', 'Engine', 'Engine', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-    IS Ammo SRM-6 destroyed at Left Torso - EXPLOSION (84 dmg)! Pilot takes 1 hit (1/6).
-    Explosion reaches Left Torso. No CASE present - 20 damage to structure.
-    1 structure damage taken (0/13 remaining).
-  Left Torso destroyed with no live explosive components - no critical roll.
-    Left Torso DESTROYED! (explosion)
-    Engine hit (1/3) from Left Torso destruction.
-    Engine hit (2/3) from Left Torso destruction.
-    Engine hit (3/3) from Left Torso destruction.
-  All critical slots in Left Torso marked DESTROYED.
-  Front Left Leg also destroyed (side torso rule).
-    Hip specifically destroyed at Front Left Leg from Front Left Leg destruction.
-  All critical slots in Front Left Leg marked DESTROYED.
-  [Heat] Blue: 0 + movement 2 + weapons 12 + engine 0 - sinks 20 -> 0
-  -- end of turn 20: Red @ 1413 S: HP 195, pilot hits 1, engine 3, gyro 0, heat 0 [DESTROYED (Engine Destroyed)]
-  -- end of turn 20: Blue @ 0913 SE: HP 172, pilot hits 0, engine 0, gyro 0, heat 0 [PRONE]
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
+    9: Engine (slot 9)
+    10: Engine (slot 10)
+    11: ISImprovedHeavyGauss Ammo (slot 11)
+    12: ISImprovedHeavyGauss Ammo (slot 12)
+    1/1 Criticals: Center Torso slot roll: 1D6 1 (upper block), 1D6 3 (slot 3).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'ISImprovedHeavyGauss Ammo', 'ISImprovedHeavyGauss Ammo']
+      Engine hit (1/3).
+  [Heat] Red: 0 + movement 0 + weapons 15 + engine 0 - sinks 20 -> 0
+  [Heat] Blue: 0 + movement 2 + weapons 0 + engine 5 - sinks 20 -> 0
+  -- end of turn 24: Red @ 1010 NW: HP 224, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 24: Blue @ 0911 S: HP 45, pilot hits 1, engine 1, gyro 0, heat 0 [PRONE]
 
->>> Battle over on turn 20: Red destroyed. <<<
+=== TURN 25 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
+Stand attempt 1: needs 9 (G piloting skill 5 + O leg actuators destroyed earlier 1 + O legs destroyed earlier 4 + O a quad with a hip out keeps a leg -1 + O small or torso-mounted cockpit 1 + O standing up -1). Rolled 9.
+  Success - Barghest BGS-4X is standing (remaining running MP 0).
+  [Movement select] Blue: no spot deals damage even before the reply (two-ply, 6 spots) - closing fallback found nothing; nearest reachable spot to the enemy
+  [Movement] Blue: 0911 S -> 0911 NW, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
+  [Movement select] Red: score 3278.690 = dealt 66.82 x1.33 + (HP 322.0 - received 0.00 x0.99 - PSR 0.00) / enemy future 1.63 x my future 16.14 [enemy held at 0911; 297 spots with LOS]
+  [Movement] Red: 1010 NW -> 1010 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 7 / run 11 / jump 0)
+  [Ranged] Blue: no weapon can bear on Red (right side arc) - can't fire.
+  [Ranged] Red -> Blue: range 1, base TN 4 (G gunnery skill 4); firing ['Medium Laser', 'Large Laser', 'SRM 6'] (weapon heat 15 of budget 50 = max 30 + sink 20 - current 0 - movement 0 - other 0; expected dmg 19.25)
+  [Ranged] Red fires in order: ['Large Laser', 'Medium Laser', 'SRM 6'].
+    Large Laser: needs 4 (G gunnery skill 4), rolled 8 -> HIT
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 5 -> HIT
+    SRM 6: needs 4 (G gunnery skill 4), rolled 9 -> HIT [IS Ammo SRM-6: 1 shots left]
+  [Resolve] Red -> Blue: Large Laser
+    Large Laser hit for 8:
+      Hit location roll 6 (right table): Rear Right Leg.
+8 damage (ENERGY) incoming to Rear Right Leg (armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/15 remaining).
+  Rear Right Leg destroyed with no live explosive components - no critical roll.
+  Rear Right Leg DESTROYED!
+  All critical slots in Rear Right Leg marked DESTROYED.
+  6 damage remains, transfers to Right Torso.
+  [Resolve] Red -> Blue: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 5 (right table): Front Right Leg.
+5 damage (ENERGY) incoming to Front Right Leg (armor).
+  Front Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (16 -> 11/22 remaining).
+  Check for possible critical. Roll a 3.
+    No critical hit.
+  [Resolve] Red -> Blue: SRM 6
+    SRM 6 hit: cluster roll 6 on the 6-column table -> 4 connect (8 dmg).
+      Group 1/4: Hit location roll 12 (right table): Head.
+      Head hit - pilot takes 1 hit (2/6), regardless of armor.
+2 damage (MISSILE) incoming to Head (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (9 -> 7 remaining).
+      Group 2/4: Hit location roll 9 (right table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (armor).
+  Left Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (11 -> 9/22 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Gyro (slot 4)
+    4: Gyro (slot 5)
+    5: Gyro (slot 6)
+    6: Gyro (slot 7)
+    7: Engine (slot 8)
+    8: Engine (slot 9)
+    9: Engine (slot 10)
+    10: ISImprovedHeavyGauss Ammo (slot 11)
+    11: ISImprovedHeavyGauss Ammo (slot 12)
+    1/1 Criticals: Center Torso slot roll: 1D6 5 (lower block), 1D6 1 (slot 7).
+    1/1 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Engine', 'ISImprovedHeavyGauss Ammo', 'ISImprovedHeavyGauss Ammo']
+      Gyro hit (1/2).
+      Group 3/4: Hit location roll 5 (right table): Front Right Leg.
+2 damage (MISSILE) incoming to Front Right Leg (armor).
+  Front Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (9 -> 7/22 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Gyro (slot 4)
+    4: Gyro (slot 5)
+    5: Gyro (slot 6)
+    6: Engine (slot 8)
+    7: Engine (slot 9)
+    8: Engine (slot 10)
+    9: ISImprovedHeavyGauss Ammo (slot 11)
+    10: ISImprovedHeavyGauss Ammo (slot 12)
+    1/2 Criticals: Center Torso slot roll: 1D6 5 (lower block), 1D6 5 (slot 11).
+    1/2 Criticals: ISImprovedHeavyGauss Ammo slot hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Engine', 'DESTROYED', 'ISImprovedHeavyGauss Ammo']
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Gyro (slot 4)
+    4: Gyro (slot 5)
+    5: Gyro (slot 6)
+    6: Engine (slot 8)
+    7: Engine (slot 9)
+    8: Engine (slot 10)
+    9: ISImprovedHeavyGauss Ammo (slot 12)
+    2/2 Criticals: Center Torso slot roll: 1D6 3 (upper block), 1D6 1 (slot 1).
+    2/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Engine', 'DESTROYED', 'ISImprovedHeavyGauss Ammo']
+      Engine hit (2/3).
+      Group 4/4: Hit location roll 5 (right table): Front Right Leg.
+2 damage (MISSILE) incoming to Front Right Leg (armor).
+  Front Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/22 remaining).
+  Check for possible critical. Roll a 12.
+    Roll of 12 on torso: rolling 3 critical hits instead of destruction.
+    3 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 2)
+    2: Gyro (slot 4)
+    3: Gyro (slot 5)
+    4: Gyro (slot 6)
+    5: Engine (slot 8)
+    6: Engine (slot 9)
+    7: Engine (slot 10)
+    8: ISImprovedHeavyGauss Ammo (slot 12)
+    1/3 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 2 (slot 8).
+    1/3 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'DESTROYED', 'Engine', 'Engine', 'DESTROYED', 'ISImprovedHeavyGauss Ammo']
+      Engine hit (3/3).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 2)
+    2: Gyro (slot 4)
+    3: Gyro (slot 5)
+    4: Gyro (slot 6)
+    5: Engine (slot 9)
+    6: Engine (slot 10)
+    7: ISImprovedHeavyGauss Ammo (slot 12)
+    2/3 Criticals: Center Torso slot roll: 1D6 3 (upper block), 1D6 4 (slot 4).
+    2/3 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'DESTROYED', 'DESTROYED', 'Gyro', 'Gyro', 'DESTROYED', 'DESTROYED', 'Engine', 'Engine', 'DESTROYED', 'ISImprovedHeavyGauss Ammo']
+      Gyro hit (2/2).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 2)
+    2: Gyro (slot 5)
+    3: Gyro (slot 6)
+    4: Engine (slot 9)
+    5: Engine (slot 10)
+    6: ISImprovedHeavyGauss Ammo (slot 12)
+    3/3 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 6 (slot 6).
+    3/3 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'DESTROYED', 'DESTROYED', 'Gyro', 'DESTROYED', 'DESTROYED', 'DESTROYED', 'Engine', 'Engine', 'DESTROYED', 'ISImprovedHeavyGauss Ammo']
+      Gyro hit (3/2).
+  [Heat] Red: 0 + movement 0 + weapons 15 + engine 0 - sinks 20 -> 0
+  -- end of turn 25: Red @ 1010 NW: HP 224, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 25: Blue @ 0911 NW: HP 30, pilot hits 2, engine 3, gyro 3, heat 0 [DESTROYED (Legs Destroyed)]
+
+>>> Battle over on turn 25: Blue destroyed. <<<

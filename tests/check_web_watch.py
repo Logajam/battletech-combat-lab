@@ -87,11 +87,17 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   });
   ok(bl.big.drew > 0 && bl.ripple.drew > 0 && bl.mine.drew > 0 && !bl.big.left && !bl.ripple.left && !bl.mine.left, 'big, ripple and mine blasts are drawn and then gone: ' + JSON.stringify(bl));
   ok(bl.heard.join() === 'big:1,ripple:0,mine:0' && bl.hook, 'each blast calls the explosion sound hook with its style and radius: ' + bl.heard.join());
+  // KEEPER K13 begin (INTEGRATION__KEEPERS.md: never loosen; a change needs the owner)
+  // the artillery blast's look and sound are approved and locked: the code of the three explosion sounds, the blast's drawing and its timings, as one fingerprint
+  const lock = await page.evaluate(() => { const h = (t) => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x * 33) ^ t.charCodeAt(i)) >>> 0; return x.toString(16); };
+    return h([SND_SYNTH.blast_big, SND_SYNTH.blast_ripple, SND_SYNTH.blast_mine, blastPieces, pbBlastLen, JSON.stringify(PB_BLAST_MS), PB_RIPPLE_N, PB_RIPPLE_GAP].map(String).join('|').replace(/\s+/g, ' ')); });
+  ok(lock === '44e676e4', 'the artillery blast animation and sound are as the owner approved them (2026-12-21: "The artillery animation effect and sound is good. Lock it in."): ' + lock);
+  // KEEPER K13 end
   // every sound builds its nodes without an error, on a real (silent) audio context (the page checks play no sound, so this builds them offline)
   const snd = await page.evaluate(() => { const oc = new OfflineAudioContext(1, 44100, 44100), out = oc.createGain(), bad = []; out.connect(oc.destination);
     for (const [k, f] of Object.entries(SND_SYNTH)) { try { const e = f(oc, out, 0.01, { ms: 600, n: 1 }); if (!e) bad.push(k + ': no end node'); } catch (e) { bad.push(k + ': ' + e.message); } }
     return { n: Object.keys(SND_SYNTH).length, bad, weapon: typeof PB.attackSound }; });
-  ok(!snd.bad.length && snd.n >= 16 && snd.weapon === 'function', 'every sound builds (clicks, footfalls, weapon shots, blasts): ' + JSON.stringify(snd));
+  ok(!snd.bad.length && snd.n >= 12 && snd.weapon === 'object', 'every sound builds (clicks, footfalls, blasts; no weapon shots, the owner 2026-12-21): ' + JSON.stringify(snd));
   // a blast is drawn at least PB_BLAST_MIN_HEX pixels per hex radius, so a strike on a far hex of the 3D view is still seen (the owner, 2026-12-20: "very, very tiny")
   const big = await page.evaluate(() => { const hex = S.units[0].hex; PB.blasts = [{ hex, style: 'big', n: 1, t: 0.4, seed: 1 }]; const g = document.querySelector('#gtop') || document.querySelector('svg'); drawMap(); const r = [...document.querySelectorAll('circle[fill="#ff7a1a"]')].map((c) => +c.getAttribute('r')); PB.blasts = []; drawMap(); return { r: Math.max(0, ...r), min: PB_BLAST_MIN_HEX }; });
   ok(big.r >= big.min * 2, 'a big blast of radius 1 is drawn wider than two hex radii at the smallest hex size: ' + JSON.stringify(big));
