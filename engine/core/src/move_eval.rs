@@ -201,6 +201,13 @@ pub fn pair_info(b: &Battle, a: (i64, i64), t: (i64, i64), ah: Height, th: Heigh
     if let Some(hit) = b.los_memo.borrow().get(&key) {
         return *hit;
     }
+    // two generations (stress test CR-STRESS-1, 2026-12-21: reuse recorded, 16v16 and 32v32): a line in the older map is a hit and moves
+    // to the newer one, so lines still being asked for survive and the rest fall off when the newer map fills
+    let older = b.los_old.borrow_mut().remove(&key);
+    if let Some(hit) = older {
+        insert_line(b, key, hit);
+        return hit;
+    }
     let info = match los::trace_los_path(a, t, &b.board, ah, th) {
         Ok(trace) => {
             let steps = &trace.steps;
@@ -210,16 +217,24 @@ pub fn pair_info(b: &Battle, a: (i64, i64), t: (i64, i64), ah: Height, th: Heigh
         }
         Err(_) => None,
     };
-    let mut memo = b.los_memo.borrow_mut();
-    if memo.len() >= LOS_MEMO_MAX {
-        memo.clear();
-    }
-    memo.insert(key, info);
+    insert_line(b, key, info);
     info
 }
 
-/// The most lines `Battle::los_memo` holds before it is emptied (it just refills): bounds memory on big boards.
-pub const LOS_MEMO_MAX: usize = 250_000;
+type LineKey = ((i64, i64), (i64, i64), Height, Height);
+
+/// Put a line in the newer map; when that fills, it becomes the older map and the previous older one is dropped.
+fn insert_line(b: &Battle, key: LineKey, info: Option<PairInfo>) {
+    let mut memo = b.los_memo.borrow_mut();
+    memo.insert(key, info);
+    if memo.len() >= LOS_MEMO_MAX {
+        *b.los_old.borrow_mut() = std::mem::take(&mut *memo);
+    }
+}
+
+/// The most lines in each generation of `Battle::los_memo` / `los_old`, so up to twice this are held (about 19 MB at 100,000): bounds
+/// memory on big boards. 50,000 kept 73.0 % hits of a possible 73.6 % in a 16v16 battle, all 81.4 % at 32v32 (it was 250,000, emptied whole).
+pub const LOS_MEMO_MAX: usize = 50_000;
 
 /// ams.Coverage: how many attacks one mech's AMS could engage from a shooter in each arc.
 pub struct Coverage {

@@ -11,8 +11,8 @@
   const R = 34, SQ3 = Math.sqrt(3), D2R = Math.PI / 180;
   const tmpV = new THREE.Vector3(), tmpW = new THREE.Vector3();
   const spriteTex = {}, FACE = { N: 0, NE: 60, SE: 120, S: 180, SW: 240, NW: 300 };   // textures that outlive a rebuild (none yet: unit sprites come in step 3); disposeGroup keeps these
-  const name = (c, r) => String(c).padStart(2, "0") + String(r).padStart(2, "0");
-  const parse = (l) => [parseInt(l.slice(0, 2), 10), parseInt(l.slice(2), 10)];
+  const name = (c, r) => { const n = Math.max(2, String(Math.max(c, r)).length); return String(c).padStart(n, "0") + String(r).padStart(n, "0"); };
+  const parse = (l) => { const h = l.length / 2; return [parseInt(l.slice(0, h), 10), parseInt(l.slice(h), 10)]; };   // "CCRR", or "CCCRRR" past 99 (engine hex_geometry.rs label_of)
   const centre = (c, r) => [R + (c - 1) * 1.5 * R, (SQ3 / 2) * R + (r - 1) * SQ3 * R + (c % 2 === 0 ? (SQ3 / 2) * R : 0)];
   const nbrs = (l) => { const [c, r] = parse(l), lo = c % 2 === 0; return [name(c + 1, r + (lo ? 1 : 0)), name(c, r + 1), name(c - 1, r + (lo ? 1 : 0)), name(c - 1, r + (lo ? 0 : -1)), name(c, r - 1), name(c + 1, r + (lo ? 0 : -1))]; };
   const RAMP = ["#2f4d2c", "#3e6335", "#55803f", "#76a35a", "#98b865", "#bfc86e", "#dbc77a", "#d2ad6a", "#c4915c", "#b07a52", "#9c6a4b", "#8a5c46", "#c9b6ab", "#e6ddd8"];

@@ -14,7 +14,24 @@ use crate::move_select::{self, Objective, Side};
 
 /// (hex label, facing compass, hexes moved, mode, MP spent)
 pub type State5 = (String, &'static str, i64, &'static str, i64);
-type Key5 = (String, &'static str, &'static str, i64, i64);
+/// A state's memo key: (hex label packed into one number, facing, mode, forward count, MP spent). The label is at most eight digits
+/// (`hex_geometry::label_of`), packed byte by byte, so the key owns no string (stress test CR-STRESS-1, 2026-12-21).
+type Key5 = (u64, &'static str, &'static str, i64, i64);
+
+fn pack_label(label: &str) -> u64 {
+    assert!(label.len() <= 8, "hex label {:?} is longer than eight digits", label);
+    label.bytes().fold(0u64, |acc, c| (acc << 8) | c as u64)
+}
+
+/// The four numbers of a `Candidate` that Legate reads back from its memo (its whole candidate was kept before: 58 % of a 32v32 battle's
+/// heap at its peak, the memo being a table per unit, per foe, per foe position, per option).
+#[derive(Clone, Copy)]
+struct Cell {
+    dealt: f64,
+    side_on_defender: &'static str,
+    received: f64,
+    side_on_mover: &'static str,
+}
 
 #[derive(Default)]
 pub struct LegateState {
@@ -64,7 +81,7 @@ fn state_of(o: &Opt) -> State5 {
 }
 
 fn key_of(o: &Opt) -> Key5 {
-    (o.label.clone(), o.facing_compass, o.mode, o.fc, o.mp_spent)
+    (pack_label(&o.label), o.facing_compass, o.mode, o.fc, o.mp_spent)
 }
 
 /// Can this foe matter to the mover's move at all (the shortcut Princess's group code uses)?
@@ -181,7 +198,7 @@ struct Unit {
     tried: HashSet<String>,
     best: Option<(f64, State5)>,
     evals: HashMap<UnitId, MoveEvaluator>,
-    rows: HashMap<(UnitId, State5), HashMap<Key5, Option<Candidate>>>,
+    rows: HashMap<(UnitId, State5), HashMap<Key5, Option<Cell>>>,
 }
 
 impl Unit {
@@ -201,17 +218,17 @@ impl Unit {
     }
 
     /// {state key: candidate} for each of `states` against `foe` standing at foe_state - None without line of sight.
-    fn rows(&mut self, b: &mut Battle, foe: UnitId, foe_state: &State5, states: &[Opt]) -> &HashMap<Key5, Option<Candidate>> {
+    fn rows(&mut self, b: &mut Battle, foe: UnitId, foe_state: &State5, states: &[Opt]) -> &HashMap<Key5, Option<Cell>> {
         let memo_key = (foe, foe_state.clone());
         let missing: Vec<Opt> = states.iter().filter(|o| !self.rows.get(&memo_key).is_some_and(|m| m.contains_key(&key_of(o)))).cloned().collect();
         if !missing.is_empty() {
             let id = self.id;
             let ev = self.evals.entry(foe).or_insert_with(|| MoveEvaluator::new(b, id, foe));
             let got = ev.evaluate(b, &foe_state.0, foe_state.1, foe_state.2, foe_state.3, foe_state.4, &missing, true);
-            let got: HashMap<Key5, Candidate> = got.into_iter().map(|c| ((c.hex.clone(), c.facing, c.mode, c.fc, c.mp_spent), c)).collect();
+            let got: HashMap<Key5, Cell> = got.into_iter().map(|c| ((pack_label(&c.hex), c.facing, c.mode, c.fc, c.mp_spent), Cell { dealt: c.dealt, side_on_defender: c.side_on_defender, received: c.received, side_on_mover: c.side_on_mover })).collect();
             let memo = self.rows.entry(memo_key.clone()).or_default();
             for o in &missing {
-                memo.insert(key_of(o), got.get(&key_of(o)).cloned());
+                memo.insert(key_of(o), got.get(&key_of(o)).copied());
             }
         }
         &self.rows[&memo_key]
@@ -591,7 +608,7 @@ impl Extras {
             // the mover would take the hex this enemy is estimated to end in: the enemy then ends somewhere else and
             // still shoots - taken from where it stands now
             let st = if st.0 == o.label { hold(b, foe) } else { st };
-            let cand = self.unit.rows(b, foe, &st, std::slice::from_ref(o)).get(&key_of(o)).cloned().flatten();
+            let cand = self.unit.rows(b, foe, &st, std::slice::from_ref(o)).get(&key_of(o)).copied().flatten();
             let Some(cand) = cand else { continue };
             let v = cand.dealt * self.entries[i].2.exp(cand.side_on_defender);
             if v > d {

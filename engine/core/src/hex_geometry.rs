@@ -50,7 +50,25 @@ pub fn hex_label(x: i64, y: i64) -> Result<String, String> {
         out.push(d(row % 10));
         return Ok(out);
     }
-    Ok(format!("{:02}{:02}", col, row))
+    Ok(label_of(col, row))
+}
+
+/// The label of column `col`, row `row` (both from 1): "CCRR" while both are under 100, otherwise both padded to the width
+/// of the larger ("CCCRRR" up to 999, then eight digits). A pure function of the coordinates, so a board of any size needs
+/// no label width of its own; the length tells `split_label` where the column ends. Stress test CR-STRESS-1, 2026-12-21:
+/// stitched boards past 99 hexes crashed deployment until labels could grow.
+pub fn label_of(col: i64, row: i64) -> String {
+    let n = col.max(row).to_string().len().max(2);
+    format!("{:0n$}{:0n$}", col, row, n = n)
+}
+
+/// (column, row) of a label written by `label_of`; None if it is not an even number of digits, at least four.
+pub fn split_label(label: &str) -> Option<(i64, i64)> {
+    let n = label.len();
+    if n < 4 || n % 2 != 0 || !label.bytes().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    Some((label[..n / 2].parse().ok()?, label[n / 2..].parse().ok()?))
 }
 
 /// (column, row) of the hex at doubled coordinates, None where `hex_label` would be an error.
@@ -70,11 +88,10 @@ pub fn col_row(x: i64, y: i64) -> Option<(i64, i64)> {
 /// BT-style 'CCRR' hex label -> internal doubled coords (x, y).
 pub fn parse_hex_label(label: &str) -> Result<(i64, i64), String> {
     let label = py_strip(label);
-    if label.chars().count() != 4 || !label.chars().all(|c| c.is_ascii_digit()) {
-        return Err(format!("Expected a 4-digit 'CCRR' hex label, got {}", py_repr_str(label)));
-    }
-    let col: i64 = label[..2].parse().unwrap();
-    let row: i64 = label[2..].parse().unwrap();
+    let (col, row) = match split_label(label) {
+        Some(cr) => cr,
+        None => return Err(format!("Expected a 4-digit 'CCRR' hex label, got {}", py_repr_str(label))),
+    };
     let x = col - 1;
     let offset = row_parity_offset(x);
     let y = 2 * (1 - row) + offset;
