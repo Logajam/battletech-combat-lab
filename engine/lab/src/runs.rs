@@ -271,6 +271,11 @@ pub struct Plan {
     cache: Mutex<HashMap<String, Arc<Scenario>>>,
 }
 
+/// What the results call a map: a board's id, a saved grid's name, or "stitched map" for a grid with no name.
+fn board_label(board: &Value) -> String {
+    board.as_str().or_else(|| board["name"].as_str().filter(|n| !n.trim().is_empty())).unwrap_or("stitched map").to_string()
+}
+
 pub fn scenario_of(setup: &Value, catalog: &Catalog, paths: &SetupPaths) -> Result<Plan, String> {
     let has_zones = setup["teams"].as_array().is_some_and(|t| t.iter().any(|x| x.get("zone").is_some_and(|z| !z.is_null())));
     let first_zones = if has_zones { Some(Plan::zones(setup, 1, 1)) } else { None };
@@ -282,14 +287,16 @@ pub fn scenario_of(setup: &Value, catalog: &Catalog, paths: &SetupPaths) -> Resu
         }
         shuffle = setup["board"]["order"].as_str() == Some("shuffle");
         for id in list {
-            let id = id.as_str().ok_or("a map in the list has no name")?;
+            // an entry is one board's id, or a saved grid {"name", "grid"} (the owner, 2026-12-22: "A saved stitched map" in a map rotation)
+            if !id.is_string() && !id["grid"].is_array() {
+                return Err("a map in the list has no name".into());
+            }
             let mut one = setup.clone();
-            one["board"] = json!(id);
-            boards.push((id.to_string(), Arc::new(scenario_one(&one, catalog, paths, first_zones.as_ref().map(|z| &z.0))?)));
+            one["board"] = id.clone();
+            boards.push((board_label(id), Arc::new(scenario_one(&one, catalog, paths, first_zones.as_ref().map(|z| &z.0))?)));
         }
     } else {
-        let label = setup["board"].as_str().map(String::from).unwrap_or_else(|| "stitched map".into());
-        boards.push((label, Arc::new(scenario_one(setup, catalog, paths, first_zones.as_ref().map(|z| &z.0))?)));
+        boards.push((board_label(&setup["board"]), Arc::new(scenario_one(setup, catalog, paths, first_zones.as_ref().map(|z| &z.0))?)));
     }
     let max_turns = boards[0].1.max_turns;
     Ok(Plan { setup: setup.clone(), max_turns, seed: btsim_core::dice::parse_seed(&setup["seed"]).unwrap_or(1), boards, shuffle, cache: Mutex::new(HashMap::new()) })
@@ -925,6 +932,13 @@ mod zone_mode_tests {
 #[cfg(test)]
 mod breakdown_tests {
     use super::*;
+
+    #[test]
+    fn a_map_is_called_by_its_saved_name() {
+        assert_eq!(board_label(&json!("a.board")), "a.board");
+        assert_eq!(board_label(&json!({"name": "River pass", "grid": [["a", "b"]]})), "River pass");
+        assert_eq!(board_label(&json!({"grid": [["a", "b"]]})), "stitched map");
+    }
 
     #[test]
     fn a_unit_belongs_to_its_whole_team_name_spaces_and_all() {

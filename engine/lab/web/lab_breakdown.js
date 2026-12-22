@@ -4,12 +4,13 @@
 // The demo page has no breakdown in its canned answers, so there the box stays hidden.
 
 const boardName = (id) => String(id || "").replace(/\.board$/, "").replace(/_/g, " ");
-// a battle's map in words. The engine calls every stitched map "stitched map" (runs.rs), so its parts are named from the run's setup, row by row:
-// without them nobody could set the same battle up from a copied summary (the owner's first one, 2026-12-22)
+// a battle's map in words. The engine calls a stitched map by its saved name, or "stitched map" when it has none (runs.rs `board_label`); its parts are
+// named from the run's setup, row by row: without them nobody could set the same battle up from a copied summary (the owner's first one, 2026-12-22)
 function mapName(id, setup) {
-  const grid = setup && setup.board && setup.board.grid;
-  if (id !== "stitched map" || !Array.isArray(grid)) return boardName(id);
-  return `stitched map, ${grid[0].length} wide by ${grid.length} deep: ${grid.map((row) => row.map((c) => boardName(typeof c === "string" ? c : (c && (c.board || c.id)) || "") || "empty").join(" + ")).join(" / ")}`;
+  const b = (setup && setup.board) || {}, hit = [b, ...(b.playlist || [])].find((x) => x.grid && (x.name || "stitched map") === id);
+  if (!hit) return boardName(id);
+  const g = hit.grid;
+  return `${id} (${g[0].length} wide by ${g.length} deep: ${g.map((row) => row.map((c) => boardName(c)).join(" + ")).join(" / ")})`;
 }
 
 function drawBreakdown(res) {
@@ -19,7 +20,7 @@ function drawBreakdown(res) {
   if (box.hidden) { box.innerHTML = ""; return; }
   const teams = Object.keys(res.summary.teams);
   const startLines = (z) => Object.entries(z).map(([t, where]) => `${t}: ${where}`);      // a line each
-  box.innerHTML = splitTable("Results by map", "Map", b.by_map, teams, (r) => [mapName(r.map, lab.runSetup)])
+  box.innerHTML = splitTable("Results by map", "Map", b.by_map, teams, (r) => [r.map === "stitched map" ? mapName(r.map, lab.runSetup) : boardName(r.map)])
     + splitTable("Results by starting side", "Start", b.by_start, teams, (r) => startLines(r.start))
     + `<div class="stats">${teams.map((t) => strengthChart(t, b.strength[t])).join("")}${turnsChart(b.turns)}</div>`;
 }

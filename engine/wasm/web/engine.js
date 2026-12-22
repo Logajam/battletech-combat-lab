@@ -123,7 +123,7 @@
     for (const t of setup.teams || []) for (const u of t.units || []) if (u.unit) ids.add(u.unit);
     const b = setup.board;
     if (typeof b === "string") ids.add(b);
-    else if (b) { (b.grid || []).flat().forEach((x) => ids.add(x)); (b.playlist || []).forEach((x) => ids.add(x)); }
+    else if (b) { (b.grid || []).flat().forEach((x) => ids.add(x)); (b.playlist || []).forEach((x) => (typeof x === "string" ? [x] : (x.grid || []).flat()).forEach((y) => ids.add(y))); }
     return ids;
   }
   function filesFor(setup) {
