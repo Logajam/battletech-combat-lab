@@ -240,6 +240,9 @@ pub struct Battle {
     pub los_memo: std::cell::RefCell<crate::fasthash::HashMap<((i64, i64), (i64, i64), crate::los::Height, crate::los::Height), Option<crate::move_eval::PairInfo>>>,
     /// the older generation of `los_memo` (move_eval.rs `pair_info`): when `los_memo` fills, it becomes this and the old one is dropped; a line
     /// found here moves back. Speed only, emptied with it when the board changes.
+    /// `move_select::future_damage` answers kept for the rest of the phase, (attacker, target) -> (fingerprint of both units, answer); speed only
+    /// (the ledger asks it for every unit at every move decision). Emptied when a phase starts (`event_phase`).
+    pub fd_memo: std::cell::RefCell<crate::fasthash::HashMap<(UnitId, UnitId), (u64, f64)>>,
     pub los_old: std::cell::RefCell<crate::fasthash::HashMap<((i64, i64), (i64, i64), crate::los::Height, crate::los::Height), Option<crate::move_eval::PairInfo>>>,
 }
 
@@ -341,6 +344,7 @@ impl Battle {
             initiative_throws: Vec::new(),
             initiative_die: Default::default(),
             los_memo: Default::default(),
+            fd_memo: Default::default(),
             los_old: Default::default(),
             table_memo: Default::default(),
         }
