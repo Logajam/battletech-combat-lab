@@ -217,7 +217,7 @@ pub fn damage_per(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> Opti
     if is_hex_effect(plan) {
         return Some(0);
     }
-    if plan.kind == "cluster" || is_flak(plan) || wp::is_hag(b, u, w) || wp::is_mpod(b, u, w) {
+    if plan.kind == "cluster" || is_flak(plan) || wp::is_hag(b, u, w) || wp::is_mpod(b, u, w) || wp::is_silver_bullet(b, u, w) {
         return Some(1);
     }
     if is_mml(b, u, w) {
@@ -292,7 +292,7 @@ pub fn column(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> Option<i
     if plan.shots > 1 {
         return Some(plan.shots);
     }
-    if plan.kind == "cluster" || is_flak(plan) {
+    if plan.kind == "cluster" || is_flak(plan) || wp::is_silver_bullet(b, u, w) {
         return b.units[u].items[w].damage_per_shot;
     }
     if wp::is_hag(b, u, w) {
@@ -328,7 +328,7 @@ pub fn grouping(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> i64 {
     if plan.munition() == "ax" {
         return 2; // one missile a group: each checks the armor it strikes (Core p.192)
     }
-    if plan.shots > 1 || plan.kind == "cluster" || wp::is_mpod(b, u, w) {
+    if plan.shots > 1 || plan.kind == "cluster" || wp::is_mpod(b, u, w) || wp::is_silver_bullet(b, u, w) {
         return damage_per(b, u, w, plan).unwrap_or(0);
     }
     if is_mml(b, u, w) {
@@ -365,7 +365,7 @@ pub fn aimable(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> bool {
         && !is_flak(plan)
         && !plan.hex_attack()
         && !weapon_rules::is_cluster(b, u, w)
-        && !(wp::is_hag(b, u, w) || wp::is_mpod(b, u, w) || wp::is_mga(b, u, w) || wp::is_arrow(b, u, w) || wp::is_art_cannon(b, u, w))
+        && !(wp::is_hag(b, u, w) || wp::is_silver_bullet(b, u, w) || wp::is_mpod(b, u, w) || wp::is_mga(b, u, w) || wp::is_arrow(b, u, w) || wp::is_art_cannon(b, u, w))
 }
 
 pub fn tc_eligible(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> bool {
@@ -730,6 +730,7 @@ fn has_profile_by_name(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
     is_mml(b, u, w)
         || wp::variable_damage(b, u, w).is_some()
         || wp::is_hag(b, u, w)
+        || wp::is_silver_bullet(b, u, w)
         || wp::is_mpod(b, u, w)
         || wp::is_bombast(b, u, w)
         || wp::is_arrow(b, u, w)

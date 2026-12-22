@@ -97,6 +97,10 @@ pub trait Controller {
     fn stand_up(&mut self, _b: &mut Battle, _mover: UnitId) -> bool {
         true
     }
+    /// A unit that stands: does it walk this turn (else it runs)? Core pp.44, 51: declared before the first attempt.
+    fn stands_walking(&mut self, _b: &mut Battle, _mover: UnitId) -> bool {
+        false
+    }
     /// A unit that stands: carefully (TO:AR p.22)?
     fn careful_stand(&mut self, _b: &mut Battle, _mover: UnitId) -> bool {
         false
@@ -429,6 +433,15 @@ impl<C: Controller> BotSet for HumanBots<C> {
 
     fn decides_each_stand(&mut self, b: &mut Battle, mover: UnitId) -> bool {
         self.is_h(b, mover, "move") && self.ctl.decides_each_stand()
+    }
+
+    fn stands_walking(&mut self, b: &mut Battle, mover: UnitId) -> bool {
+        if !self.is_h(b, mover, "move") {
+            return false;
+        }
+        let r = self.ctl.stands_walking(b, mover);
+        self.log.push(Decision::Choice { unit: mover, kind: "stand_mode", answer: if r { "Walk" } else { "Run" }.into() });
+        r
     }
 
     fn careful_stand(&mut self, b: &mut Battle, mover: UnitId) -> bool {

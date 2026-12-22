@@ -16,7 +16,8 @@
 //! Requests ("kind") and their answers:
 //!   `move_order` {candidates}            -> {"unit": id}
 //!   `fire_order` {candidates}            -> {"unit": id}  (which of the person's units declares fire next, Core p.56)
-//!   `stand_up` {tn, prone_turns}         -> {"stand": bool} (+ "plan": a movement answer after the stand; or, staying prone, "facing")
+//!   `stand_up` {tn, prone_turns}         -> {"stand": bool} (+ "mode": "Walk"|"Run", declared before the first attempt, Core pp.44, 51; "plan": a
+//!                                           movement answer after the stand; or, staying prone, "facing"). Its queries take "run": true for a declared run
 //!   `boost` {systems}                    -> {"use": bool}  (MASC / supercharger this turn)
 //!   `movement` {options, attacks}        -> {"hex","facing","mode"} | {"stay": true} | {"attack": {"kind","target","hex","facing"}}
 //!                                           (+ "prone": true: drop to the ground when the move is done, 1 MP, p.51) | {"eject": true} (TO:AR p.164)
@@ -577,7 +578,7 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
             control.borrow_mut().on_mark(b, &info);
         }
     };
-    let screen = Screen { link, history: Some(history.clone()), control: Some(control.clone()), sent_log: 0, first: true, plan: None, fire_plan: None, stand_plan: None, prone_facing: None, drop: None, eject: None, careful: None, boost_failed: Vec::new(), boost_rolled: None };
+    let screen = Screen { link, history: Some(history.clone()), control: Some(control.clone()), sent_log: 0, first: true, plan: None, fire_plan: None, stand_plan: None, stand_walks: None, prone_facing: None, drop: None, eject: None, careful: None, boost_failed: Vec::new(), boost_rolled: None };
     let mut bots = HumanBots::new(screen, human);
     bots.timeline = control.clone();
     // a person's units are placed by the person when the deployment rules place units before turn 1 (walk-on units enter during movement)
@@ -658,6 +659,17 @@ fn takeover_tool(c: &Option<std::rc::Rc<std::cell::RefCell<crate::timeline::Cont
 
 fn name(b: &Battle, u: UnitId) -> String {
     b.units[u].side_name.clone().unwrap_or_default()
+}
+
+/// What a push would do (p.83; it does no damage of its own), in the words of the page's Damage column. None: not a push.
+fn push_effect(b: &Battle, attacker: UnitId, target: UnitId, o: &PhysOption) -> Option<String> {
+    let (here, facing) = (b.units[target].hex.as_deref()?, crate::hex_geometry::compass_to_facing(&b.units[attacker].facing).ok()?);
+    o.push.then(|| match crate::movement_attacks::displacement(b, here, facing) {
+        ("off", _, _) => "off the map".to_string(),
+        ("moved", Some(to), drop) if drop >= 2 => format!("to {}, {} levels down", to, drop),
+        ("moved", Some(to), _) => format!("to {}", to),
+        _ => "cannot move it".to_string(),
+    })
 }
 
 /// Why the usual physical attack `kind` with `limbs` cannot be made at `target` (the blacked-out boxes, Section 14 J3): the first reason that
@@ -925,11 +937,30 @@ fn equipment_json(b: &Battle, u: UnitId) -> Value {
                   "vibro": {"has": crate::physical_gear::has_vibroblade(m), "on": ch.and_then(|c| c.vibro).unwrap_or(false)},
                   "shield": {"has": !crate::mech_state::mech_shields(m).is_empty(), "mode": ch.and_then(|c| c.shield_mode.clone()).unwrap_or_else(|| "choose".to_string())},
                   "blade": {"has": crate::physical_gear::has_retractable_blade(m), "extend": ch.and_then(|c| c.blade_extend).unwrap_or(true)}},
+        // THE PROPPING ARM of a prone unit (Core p.67; a quad's leg, p.238): what it may prop on, what it props on now, and whether this turn's
+        // first declaration has settled it. Null: nothing to choose
+        "prop": prop_json(b, u),
         // voluntary shutdown (p.105): shut down now (by choice), the request for this End Phase ("off" / "on" / null)
         "power": {"shutdown": m.shutdown, "by_choice": ch.is_some_and(|c| c.held_off), "request": match ch.and_then(|c| c.power_request) { Some(true) => json!("off"), Some(false) => json!("on"), None => Value::Null }},
         // ejection is not built (a known shortfall); the switch is kept so the screen has a place for it
         "auto_eject": {"built": false},
     })
+}
+
+/// The propping limb's choice (`attack_resolution::prop_limbs`): each limb with the weapons that cannot fire while it holds the unit up.
+fn prop_json(b: &Battle, u: UnitId) -> Value {
+    let limbs = crate::attack_resolution::prop_limbs(b, u);
+    if limbs.len() < 2 || b.units[u].shutdown {
+        return Value::Null;
+    }
+    let locs = crate::attack_resolution::weapon_locations(&b.units[u]);
+    let on = |l: &str| crate::damage_resolution::get_weapons(&b.units[u]).into_iter().filter(|w| locs.get(w).is_some_and(|x| x.iter().any(|y| y == l))).map(|w| json!({"id": w, "name": b.units[u].items[w].name})).collect::<Vec<_>>();
+    json!({"now": crate::attack_resolution::prop_limb(b, u), "locked": prop_settled(b, u), "limbs": limbs.iter().map(|l| json!({"loc": l, "weapons": on(l)})).collect::<Vec<_>>()})
+}
+
+/// One limb a turn (p.67): once the unit has declared fire at its first target, the limb stands for the further ones.
+fn prop_settled(b: &Battle, u: UnitId) -> bool {
+    crate::split_fire::state_of(b, u).is_some_and(|s| !s.used.is_empty())
 }
 
 /// Apply equipment switches from the page to unit `u` (they stay until changed).
@@ -953,6 +984,11 @@ fn apply_switches(b: &mut Battle, u: UnitId, sw: &Value) {
     }
     if let Some(v) = sw.get("club").and_then(|v| v.as_bool()) {
         b.player.unit_mut(&n).club_pick = Some(v);
+    }
+    if let Some(v) = sw.get("prop").and_then(|v| v.as_str()) {
+        if !prop_settled(b, u) && crate::attack_resolution::prop_limbs(b, u).iter().any(|l| l == v) {
+            b.player.unit_mut(&n).prop = Some(v.to_string());
+        }
     }
     if let Some(v) = sw.get("vibro").and_then(|v| v.as_bool()) {
         b.player.unit_mut(&n).vibro = Some(v);
@@ -1142,6 +1178,8 @@ struct Screen {
     /// a move the person planned together with standing up (`stand_up`'s "plan", bug A2): used by that unit's movement question
     /// right after a successful stand; dropped if the stand fails (no movement question follows) or anything else moves first
     stand_plan: Option<(UnitId, Value)>,
+    /// the unit whose stand_up answer declared a WALK (Core pp.44, 51), read once by `stands_walking`
+    stand_walks: Option<UnitId>,
     /// the facing a person chose for a unit that stays prone (the stand_up answer's "facing"; p.51)
     prone_facing: Option<(UnitId, String)>,
     /// the unit whose movement answer asked to drop to the ground at the end (the answer's "prone": true; p.51)
@@ -1168,6 +1206,25 @@ struct MoveView {
 /// continuation, and at least one working system (a unit that already used them this move is `Screen::boost_rolled`'s business).
 fn boost_possible(b: &Battle, u: UnitId, standup_mp: Option<i64>) -> bool {
     standup_mp.is_none() && !b.units[u].prone && !equip::live_boosters(&b.units[u]).is_empty()
+}
+
+/// The walking points among the MP a prone unit would have left once it stood at the next attempt (`Battle::stand_walk`). Before its first attempt
+/// nothing is declared: a move that fits the walking MP is a walk, a dearer one a run, and with `run` the person declares a run whatever the
+/// move costs. After a failed attempt or a fall partway through a move the mode is the one declared (Core pp.44, 51).
+fn stand_points(b: &Battle, u: UnitId, run: bool) -> i64 {
+    let m = &b.units[u];
+    if m.mp_spent > 0 {
+        return if m.move_mode == "Walk" { crate::orchestrator::prone_mp_left(m) - 2 } else { -1 };
+    }
+    if run { -1 } else { ms::compute_walk_mp(m) - 2 }
+}
+
+/// Run `f` with `points` as the unit's walking points after a stand (`stand_points`); what the battle holds is put back afterwards.
+fn with_stand<T>(b: &mut Battle, u: UnitId, points: i64, f: impl FnOnce(&mut Battle) -> T) -> T {
+    let saved = b.stand_walk.replace((u, points));
+    let r = f(b);
+    b.stand_walk = saved;
+    r
 }
 
 /// Run `f` with the unit's working MASC / supercharger counted as ON (when `on`): the movement screen prices every hex the boosters could
@@ -1266,7 +1323,7 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
         }
     }
     let m = &b.units[mover];
-    let req = json!({"kind": "movement", "unit": mover, "name": name(b, mover), "hex": m.hex, "facing": m.facing, "standup_mp": standup_mp,
+    let req = json!({"kind": "movement", "unit": mover, "name": name(b, mover), "hex": m.hex, "facing": m.facing, "standup_mp": standup_mp, "standup_walk": standup_mp.map(|_| b.stand_walk_of(mover)),
                      "entry": entry_edge.is_some(), "walk": ms::compute_walk_mp(m), "run": if boost { equip::run_mp_by_boosters(m)[0] } else { ms::compute_running_mp(m) },
                      "jump": ms::compute_jump_mp(m), "options": list, "attacks": attacks.iter().map(|a| a.0.clone()).collect::<Vec<_>>()});
     let mut req = req;
@@ -1356,8 +1413,8 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[
             Ok(x) => x,
             Err(e) => return json!({"error": e}),
         },
-        None if standup.is_some() => match crate::drawn_route::stand_chain(b, mover, standup.unwrap_or(0), &hexes, &backs) {
-            Ok(x) => vec![x],
+        None if standup.is_some() => match crate::drawn_route::stand_chains(b, mover, standup.unwrap_or(0), &hexes, &backs) {
+            Ok(x) => x,
             Err(e) => return json!({"error": e}),
         },
         None => {
@@ -1375,7 +1432,7 @@ fn way_query(b: &Battle, mover: UnitId, q: &Value, boost: bool, entry: Option<&[
         let Ok(facing) = crate::hex_geometry::compass_to_facing(q["facing"].as_str().unwrap_or("")) else { return json!({"error": "which way does it face?"}) };
         let finished = match entry {
             Some(edge) => crate::drawn_route::finish_entry(b, mover, edge, &hexes, &backs, back_reach, facing, q["mode"].as_str().unwrap_or("")),
-            None if standup.is_some() => crate::drawn_route::finish_stand(b, mover, standup.unwrap_or(0), &hexes, &backs, facing),
+            None if standup.is_some() => crate::drawn_route::finish_stand(b, mover, standup.unwrap_or(0), &hexes, &backs, back_reach, facing, q["mode"].as_str().unwrap_or("")),
             None => crate::drawn_route::finish_back(b, mover, &hexes, &backs, back_reach, facing, q["mode"].as_str().unwrap_or("")),
         };
         let d = match finished {
@@ -2048,7 +2105,7 @@ impl Screen {
                         let (backs, back_reach) = back_flags(a);
                         let d = with_boosts(b, mover, boost, |b| match entry_edge {
                             Some(edge) => crate::drawn_route::finish_entry(b, mover, edge, &hexes, &backs, back_reach, facing, a["mode"].as_str().unwrap_or("")),
-                            None if standup_mp.is_some() => crate::drawn_route::finish_stand(b, mover, standup_mp.unwrap_or(0), &hexes, &backs, facing),
+                            None if standup_mp.is_some() => crate::drawn_route::finish_stand(b, mover, standup_mp.unwrap_or(0), &hexes, &backs, back_reach, facing, a["mode"].as_str().unwrap_or("")),
                             None => crate::drawn_route::finish_back(b, mover, &hexes, &backs, back_reach, facing, a["mode"].as_str().unwrap_or("")),
                         })?;
                         if a["hex"].as_str() != Some(d.pick.hex.as_str()) {
@@ -2139,7 +2196,7 @@ impl Controller for Screen {
         let req = json!({"kind": "move_order", "candidates": cands});
         // While the person looks over the candidates the page may ask for any of them: "reach" (what the unit could do, in the
         // movement question's own form) and "path" (a route). The answer may carry the move chosen for the unit ("plan").
-        let mut views: std::collections::HashMap<UnitId, (MoveView, Option<Vec<String>>)> = Default::default();
+        let mut views: std::collections::HashMap<(UnitId, bool), (MoveView, Option<Vec<String>>)> = Default::default();
         let (unit, plan) = self.ask(
             b,
             req,
@@ -2157,16 +2214,16 @@ impl Controller for Screen {
                 // out their movement as if they succeed on their PSRs"). The plan rides on the answer into the stand-up question (`stand_up`).
                 let prone = b.units[u].prone;
                 let stand_mp = if prone { Some((crate::orchestrator::prone_mp_left(&b.units[u]) - 2).max(0)) } else { None };
-                if prone && kind == "way" {
-                    return Some(json!({"error": "waypoints are not available for this move"}));
-                }
-                if let std::collections::hash_map::Entry::Vacant(e) = views.entry(u) {
+                // "run": true = the person declares a run for the stand, whatever the move costs (`stand_points`)
+                let run = prone && q["run"].as_bool() == Some(true);
+                let points = if prone { stand_points(b, u, run) } else { -1 };
+                if let std::collections::hash_map::Entry::Vacant(e) = views.entry((u, run)) {
                     let edge = if b.units[u].hex.is_none() { b.units[u].home_edge.clone() } else { None };
                     let boost = boost_possible(b, u, stand_mp);
-                    let v = with_move_context(b, u, |b| move_view(b, u, stand_mp, edge.as_deref(), boost));
+                    let v = with_stand(b, u, points, |b| with_move_context(b, u, |b| move_view(b, u, stand_mp, edge.as_deref(), boost)));
                     e.insert((v, edge));
                 }
-                let (v, edge) = &views[&u];
+                let (v, edge) = &views[&(u, run)];
                 if kind == "reach" {
                     if prone {
                         let tn = b.with_piloting(u, |b| {
@@ -2178,10 +2235,11 @@ impl Controller for Screen {
                     return Some(json!({"view": v.req}));
                 }
                 if kind == "way" {
-                    return Some({ let boost = boost_possible(b, u, stand_mp); with_move_context(b, u, |b| with_boosts(b, u, boost, |b| way_query(b, u, q, boost, edge.as_deref(), None))) });
+                    let boost = boost_possible(b, u, stand_mp);
+                    return Some(with_stand(b, u, points, |b| with_move_context(b, u, |b| with_boosts(b, u, boost, |b| way_query(b, u, q, boost, edge.as_deref(), stand_mp)))));
                 }
                 let boost = boost_possible(b, u, stand_mp);
-                let r = with_move_context(b, u, |b| with_boosts(b, u, boost, |b| v.route(b, u, q, stand_mp, edge.as_deref(), boost)));
+                let r = with_stand(b, u, points, |b| with_move_context(b, u, |b| with_boosts(b, u, boost, |b| v.route(b, u, q, stand_mp, edge.as_deref(), boost))));
                 Some(r.unwrap_or_else(|| json!({"error": "no route"})))
             },
             |_, a| {
@@ -2252,8 +2310,19 @@ impl Controller for Screen {
         // p.51; any facing free, the engine's start facings), and answer with the stand and the move together ("plan"). Nothing is
         // rolled until that answer comes, so the plan can be undone freely. If the stand takes more attempts the plan may no longer
         // fit the MP left: the movement question then says so and asks again (ask_with's preset).
-        let view = move_view(b, mover, Some((run - 2).max(0)), None, false);
+        // WALK OR RUN is declared with the stand (Core pp.44, 51; the owner, 2026-12-22): the views are of the mode each move would declare, and
+        // "run": true asks for those of a run declared outright (more attempts). Asked again, the mode is the one declared before the first try.
+        let left = (run - 2).max(0);
+        let views: Vec<(i64, MoveView)> = [false, true]
+            .iter()
+            .map(|&r| {
+                let p = stand_points(b, mover, r);
+                (p, with_stand(b, mover, p, |b| move_view(b, mover, Some(left), None, false)))
+            })
+            .collect();
+        let which = |q: &Value| usize::from(q["run"].as_bool() == Some(true));
         self.stand_plan = None;
+        self.stand_walks = None;
         self.prone_facing = None;
         // the facings it could turn to if it stays prone, with their cost (1 MP a hexside, p.51)
         let turns: Vec<Value> = ["N", "NE", "SE", "S", "SW", "NW"]
@@ -2264,6 +2333,18 @@ impl Controller for Screen {
         req["prone_turns"] = json!(turns);
         // the careful stand (TO:AR p.22): one attempt, the whole Movement Phase (counts as walked); -2 with more than 2 Walking MP
         let walk = ms::compute_walk_mp(&b.units[mover]);
+        // the modes the stand may be declared in: a walk needs the 2 MP of one attempt (with fewer it is Minimum Movement, always a run), a unit
+        // that is to clear a jam may only walk (p.183), and asked again it is the mode declared before the first attempt
+        let modes: Vec<&str> = if again {
+            vec![if b.units[mover].move_mode == "Walk" { "Walk" } else { "Run" }]
+        } else if walk < 2 {
+            vec!["Run"]
+        } else if crate::fire_modes::walk_only_for_unjam(&b.units[mover]) {
+            vec!["Walk"]
+        } else {
+            vec!["Walk", "Run"]
+        };
+        req["modes"] = json!(modes);
         req["careful"] = json!({"available": walk > 0 && !again, "tn": tn + if walk > crate::piloting_rolls::CAREFUL_STAND_FREE_MP { crate::piloting_rolls::CAREFUL_STAND_MODIFIER } else { 0 }, "walk": walk});
         // a move planned while the unit was still being chosen (move_order's answer carries it) answers this question at once: stand and
         // go. Nothing was rolled before this point. If the stand or the walk fails, the question is asked again from where it stands.
@@ -2274,15 +2355,15 @@ impl Controller for Screen {
                 None
             }
         };
-        let (stand, plan, facing, careful, eject) = self.ask_with(
+        let (stand, plan, facing, careful, eject, walks) = self.ask_with(
             b,
             req,
             preset,
             |b, q| match q["q"].as_str() {
-                Some("reach") if q["unit"].as_u64().is_none_or(|u| u as usize == mover) => Some(json!({"view": view.req})),
-                Some("path") => Some(view.route(b, mover, q, Some((run - 2).max(0)), None, false).unwrap_or_else(|| json!({"error": "no route"}))),
+                Some("reach") if q["unit"].as_u64().is_none_or(|u| u as usize == mover) => Some(json!({"view": views[which(q)].1.req})),
+                Some("path") => Some(with_stand(b, mover, views[which(q)].0, |b| views[which(q)].1.route(b, mover, q, Some(left), None, false)).unwrap_or_else(|| json!({"error": "no route"}))),
                 // waypoints for the move after standing (Daniel, 2026-12-13): the MP left after the first attempt, from any facing it may stand in
-                Some("way") if q["unit"].as_u64().is_none_or(|u| u as usize == mover) => Some(way_query(b, mover, q, false, None, Some((run - 2).max(0)))),
+                Some("way") if q["unit"].as_u64().is_none_or(|u| u as usize == mover) => Some(with_stand(b, mover, views[which(q)].0, |b| way_query(b, mover, q, false, None, Some(left)))),
                 _ => None,
             },
             |b, a| {
@@ -2297,14 +2378,32 @@ impl Controller for Screen {
                     }
                     _ => None,
                 };
-                Ok((stand, a.get("plan").filter(|p| stand && p.is_object()).cloned(), facing, stand && a["careful"].as_bool() == Some(true), eject))
+                let plan = a.get("plan").filter(|p| stand && p.is_object()).cloned();
+                let careful = stand && a["careful"].as_bool() == Some(true);
+                // the declared mode: named, or the planned move's, or (an answer that says nothing of it, as in an older saved game) a run
+                let planned = plan.as_ref().and_then(|p| p["mode"].as_str()).filter(|m| *m == "Walk" || *m == "Run").map(str::to_string);
+                let mode = a["mode"].as_str().or(planned.as_deref()).unwrap_or(modes[modes.len() - 1]);
+                if stand && !careful {
+                    if !modes.contains(&mode) {
+                        return Err(format!("it cannot stand up on a {} now", mode.to_lowercase()));
+                    }
+                    if planned.as_deref().is_some_and(|p| p != mode) {
+                        return Err(format!("that move is not a {}", mode.to_lowercase()));
+                    }
+                }
+                Ok((stand, plan, facing, careful, eject, stand && mode == "Walk"))
             },
         );
         self.stand_plan = plan.map(|p| (mover, p));
+        self.stand_walks = if walks { Some(mover) } else { None };
         self.prone_facing = facing.map(|f| (mover, f));
         self.careful = if careful { Some(mover) } else { None };
         self.eject = if eject { Some(mover) } else { None };
         stand
+    }
+
+    fn stands_walking(&mut self, _b: &mut Battle, mover: UnitId) -> bool {
+        self.stand_walks.take() == Some(mover)
     }
 
     fn careful_stand(&mut self, _b: &mut Battle, mover: UnitId) -> bool {
@@ -2732,7 +2831,7 @@ impl Controller for Screen {
                 for o in opts {
                     let mut parts = crate::physical::base_parts_for(b, attacker, *e);
                     crate::tn_parts::put(&mut parts, &format!("{}: its own modifier", o.name), o.mod_);
-                    attacks.push(json!({"kind": k, "name": o.name, "limb": o.limb, "target": e, "tn": base_e + o.mod_, "parts": crate::tn_parts::json(&parts), "damage": o.damage.f(), "heat": o.heat}));
+                    attacks.push(json!({"kind": k, "name": o.name, "limb": o.limb, "target": e, "tn": base_e + o.mod_, "parts": crate::tn_parts::json(&parts), "damage": o.damage.f(), "effect": push_effect(b, attacker, *e, o), "heat": o.heat}));
                 }
             }
             for (k, limbs, name) in [("punch", vec!["Left Arm"], "punch (Left Arm)"), ("punch", vec!["Right Arm"], "punch (Right Arm)"), ("push", vec!["Left Arm", "Right Arm"], "push"), ("kick", vec!["Left Leg"], "kick (Left Leg)"), ("kick", vec!["Right Leg"], "kick (Right Leg)")] {
