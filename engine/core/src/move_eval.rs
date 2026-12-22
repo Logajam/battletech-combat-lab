@@ -73,7 +73,10 @@ struct FireSide {
     base_adjust: Adjuster,
     blocked: HashSet<ItemId>,
     scale_on: bool,
+    weapons: Vec<ItemId>,
     usable: Vec<ItemId>,
+    /// STUB_MUNITION_POLICY is "random"
+    random_munitions: bool,
     torpedoes: HashSet<ItemId>,
     dissipation: i64,
     other: i64,
@@ -122,7 +125,7 @@ impl FireSide {
         let torpedoes: HashSet<ItemId> = usable.iter().copied().filter(|w| crate::weapon_rules::is_torpedo(&b.units[who], *w)).collect();
         let dissipation = compute_heat_dissipation(&b.units[who]);
         let other = crate::heat::other_heat(b, who);
-        FireSide { who, target, base_adjust: adjust, blocked, scale_on, usable, torpedoes, dissipation, other, planners: HashMap::default(), scales: HashMap::default(), memo: HashMap::default(), unavail: HashMap::default(), list_ids: HashMap::default(), lists: Vec::new(), class_lists: HashMap::default() }
+        FireSide { who, target, base_adjust: adjust, blocked, scale_on, weapons, usable, random_munitions: b.cfg.s("STUB_MUNITION_POLICY") == "random", torpedoes, dissipation, other, planners: HashMap::default(), scales: HashMap::default(), memo: HashMap::default(), unavail: HashMap::default(), list_ids: HashMap::default(), lists: Vec::new(), class_lists: HashMap::default() }
     }
 
     /// scorer(key, held, ams_k, wet)(distance, pre_tn, move_heat, side) -> expected damage (worth) of the weapons the
@@ -140,7 +143,7 @@ impl FireSide {
     /// a heat floor (which pads the choice), nor where a munition is drawn at random (the order of asking matters).
     #[allow(clippy::too_many_arguments)]
     fn best(&mut self, b: &mut Battle, cases: &[WetCase], cls: usize, keys: &[ArcKey], ams_k: i64, wet: Wet, distance: i64, pre_tn: i64, move_heat: i64, side: &'static str, c3: C3) -> f64 {
-        let widest = b.fire_ctl.is_none() && b.units[self.who].min_heat <= 0 && b.cfg.s("STUB_MUNITION_POLICY") != "random";
+        let widest = b.fire_ctl.is_none() && b.units[self.who].min_heat <= 0 && !self.random_munitions;
         let lists = match self.class_lists.get(&(cls, wet, widest)) {
             Some(l) => l.clone(),
             None => {
@@ -174,6 +177,16 @@ impl FireSide {
         best
     }
 
+    /// `arc_unavailable`, by the weapon list and places read once (speed, 2026-12-22).
+    fn out_of_arc(&self, b: &Battle, key: &ArcKey) -> HashSet<ItemId> {
+        let m = &b.units[self.who];
+        let got = arcs::unavailable(m, &self.weapons, &self.base_adjust.locs, key);
+        if crate::fasthash::check_caches() {
+            assert_eq!(got, ar::arc_unavailable(m, key), "a unit's weapons changed while its fire was being estimated (unit {})", self.who);
+        }
+        got
+    }
+
     /// The number of the unavailable-weapons list of (arc key, held weapons, water case).
     fn list_of(&mut self, b: &Battle, cases: &[WetCase], key: &ArcKey, held: &HashSet<ItemId>, wet: Wet) -> u32 {
         let uh = unavail_hash(key, held, wet);
@@ -182,7 +195,7 @@ impl FireSide {
             Some(id) => id,
             None => {
                 let mut set: HashSet<ItemId> = self.blocked.clone();
-                set.extend(ar::arc_unavailable(&b.units[self.who], key));
+                set.extend(self.out_of_arc(b, key));
                 set.extend(held.iter().copied());
                 match wet {
                     Wet::Case(i) => set.extend(cases[i].blocked.iter().copied()),
@@ -310,7 +323,8 @@ impl Coverage {
     pub fn new(b: &mut Battle, u: UnitId) -> Coverage {
         let ams = if crate::ams::can_engage(&b.units[u]) { crate::ams::systems(b, u) } else { vec![] };
         let locs: HashMap<ItemId, Vec<String>> = if ams.is_empty() { HashMap::default() } else { ar::weapon_locations(&b.units[u]).into_iter().collect() };
-        Coverage { ams, locs, legs: arcs::leg_offsets(&b.units[u]), action: arcs::current_action(&b.units[u]), memo: HashMap::default(), mech: u }
+        let legs = if ams.is_empty() { vec![] } else { arcs::leg_offsets(&b.units[u]) }; // (asked only where there is an AMS)
+        Coverage { ams, locs, legs, action: arcs::current_action(&b.units[u]), memo: HashMap::default(), mech: u }
     }
     pub fn any(&self) -> bool {
         !self.ams.is_empty()
@@ -364,8 +378,8 @@ pub struct MoveEvaluator {
     water_depths: Option<crate::fasthash::IndexMap<String, i64>>,
     wet_cases: Vec<WetCase>,
     wet_index: HashMap<(bool, i64, bool, i64, bool, bool), Wet>,
-    mover_arcs: (Vec<ArcAction>, Vec<(String, i64)>),
-    defender_arcs: (Vec<ArcAction>, Vec<(String, i64)>),
+    mover_arcs: Rc<(Vec<ArcAction>, Vec<(String, i64)>)>,
+    defender_arcs: Rc<(Vec<ArcAction>, Vec<(String, i64)>)>,
     pub mover_physical: bool,
     pub defender_physical: bool,
     mover_planner: PhysPlanner,
@@ -431,8 +445,8 @@ impl MoveEvaluator {
             let d = water::hexes_by_depth(&b.board);
             if d.is_empty() { None } else { Some(d) }
         };
-        let mover_arcs = (arcs::arc_options(&b.units[mover], "ranged"), arcs::leg_offsets(&b.units[mover]));
-        let defender_arcs = (arcs::arc_options(&b.units[defender], "ranged"), arcs::leg_offsets(&b.units[defender]));
+        let mover_arcs = Rc::new((arcs::arc_options(&b.units[mover], "ranged"), arcs::leg_offsets(&b.units[mover])));
+        let defender_arcs = Rc::new((arcs::arc_options(&b.units[defender], "ranged"), arcs::leg_offsets(&b.units[defender])));
         let mover_physical = !(b.units[mover].shutdown || is_immobile(&b.units[mover]));
         let defender_physical = !(b.units[defender].shutdown || b.units[defender].prone || defender_immobile);
         let mw = Worth::new(b, defender, true);
@@ -556,23 +570,34 @@ impl MoveEvaluator {
         let m_height = los::mech_height(false, is_superheavy(&b.units[mover]));
         let mover_ams_on = self.mover_ams.any();
         let defender_ams_on = self.defender_ams.any();
-        let mut results: Vec<Candidate> = Vec::new();
-        let mut per_hex: HashMap<Label, Option<HexRow>> = HashMap::default();
-        let mover_actions = self.mover_arcs.0.clone();
-        let mover_legs = self.mover_arcs.1.clone();
-        let defender_actions = self.defender_arcs.0.clone();
-        let defender_legs = self.defender_arcs.1.clone();
+        let mut results: Vec<Candidate> = Vec::with_capacity(prepared.len());
+        // each hex's row, and the place in `rows` of each hex and of the hex of the option before (they mostly come hex by hex)
+        let mut rows: Vec<Option<Box<HexRow>>> = Vec::new();
+        let mut per_hex: HashMap<Label, usize> = HashMap::default();
+        let mut last: Option<(&Label, usize)> = None;
+        let (mover_arcs, defender_arcs) = (self.mover_arcs.clone(), self.defender_arcs.clone());
+        let (mover_actions, mover_legs) = (&mover_arcs.0, &mover_arcs.1);
+        let (defender_actions, defender_legs) = (&defender_arcs.0, &defender_arcs.1);
         // the same for every candidate: looked up once (code review E5)
         let cover_legs = (!b.cfg.has("MOVEMENT_COVER_LEGS") || b.cfg.b("MOVEMENT_COVER_LEGS")) && !b.units[mover].is_princess_family();
         for o in prepared {
-            if !per_hex.contains_key(&o.label) {
-                let row = self.hex_row(b, o, def_hex, def_hex_label, def_facing, dealt_base, received_base, prone_def, defender_ams_on, no_return_fire, m_height, d_height, &defender_actions, &defender_legs);
-                per_hex.insert(o.label.clone(), row);
-            }
-            let Some(h) = per_hex.get_mut(&o.label).unwrap().as_mut() else { continue };
+            let at = match last {
+                Some((label, at)) if Rc::ptr_eq(label, &o.label) => at,
+                _ => match per_hex.get(&o.label) {
+                    Some(at) => *at,
+                    None => {
+                        let row = self.hex_row(b, o, def_hex, def_hex_label, def_facing, dealt_base, received_base, prone_def, defender_ams_on, no_return_fire, m_height, d_height, defender_actions, defender_legs);
+                        rows.push(row);
+                        per_hex.insert(o.label.clone(), rows.len() - 1);
+                        rows.len() - 1
+                    }
+                },
+            };
+            last = Some((&o.label, at));
+            let Some(h) = rows[at].as_mut() else { continue };
             if h.by_facing[o.facing as usize].is_none() {
                 let side = ar::side_by_relative_hexside((h.entry_at_atk - o.facing).rem_euclid(6));
-                let (cls, keys) = self.mover_classes.of(&mover_actions, &mover_legs, &h.a_to_d, o.facing);
+                let (cls, keys) = self.mover_classes.of(mover_actions, mover_legs, &h.a_to_d, o.facing);
                 let k = if mover_ams_on { self.mover_ams.engagements(b, &h.a_to_d, o.facing) } else { 0 };
                 h.by_facing[o.facing as usize] = Some((side, keys, cls, k));
             }
@@ -631,7 +656,7 @@ impl MoveEvaluator {
                     let cases = &self.wet_cases;
                     let (mh, mv) = (o.move_heat, pre_tn);
                     let mut ranged_for = |b: &mut Battle, key: &ArcKey, held: &HashSet<ItemId>| side.score(b, cases, key, held, k_def, wet_dealt, distance, mv, mh, side_on_def, c3_dealt);
-                    dealt = with_physical(b, &mut self.mover_planner, dealt, &mover_actions, &mover_legs, &a_to_d, o.facing, d_level - a_level, prone_def, base, side_on_def, if ranged { Some(&mut ranged_for) } else { None }, push, allowed, t_water);
+                    dealt = with_physical(b, &mut self.mover_planner, dealt, mover_actions, mover_legs, &a_to_d, o.facing, d_level - a_level, prone_def, base, side_on_def, if ranged { Some(&mut ranged_for) } else { None }, push, allowed, t_water);
                 }
                 if self.defender_physical && physical_reply {
                     let base = physical::base_tn(&b.units[defender], def_amm, o.tmm, def_mod, 0);
@@ -642,7 +667,7 @@ impl MoveEvaluator {
                     let cases = &self.wet_cases;
                     let (dh, dv) = (def_move_heat, pre_tn2);
                     let mut ranged_for = |b: &mut Battle, key: &ArcKey, held: &HashSet<ItemId>| side.score(b, cases, key, held, k_mov, wet_received, distance, dv, dh, side_on_mover, c3_received);
-                    received = with_physical(b, &mut self.defender_planner, received, &defender_actions, &defender_legs, &d_to_a, def_facing, a_level - d_level, false, base, side_on_mover, if ranged { Some(&mut ranged_for) } else { None }, push, allowed, t_water);
+                    received = with_physical(b, &mut self.defender_planner, received, defender_actions, defender_legs, &d_to_a, def_facing, a_level - d_level, false, base, side_on_mover, if ranged { Some(&mut ranged_for) } else { None }, push, allowed, t_water);
                 }
             }
             results.push(Candidate { hex: o.label.clone(), facing: o.facing_compass, mode: o.mode, fc: o.fc, mp_spent: o.mp_spent, distance, dealt, received, movement_heat: o.move_heat, side_on_defender: side_on_def, side_on_mover, attack: "" });
@@ -652,7 +677,7 @@ impl MoveEvaluator {
 
     /// _hex_row: what depends on the mover's hex alone; None when the hex cannot be used.
     #[allow(clippy::too_many_arguments)]
-    fn hex_row(&mut self, b: &Battle, o: &Opt, def_hex: (i64, i64), def_hex_label: &str, def_facing: i64, dealt_base: i64, received_base: i64, prone_def: bool, defender_ams_on: bool, no_return_fire: bool, m_height: Height, d_height: Height, defender_actions: &[ArcAction], defender_legs: &[(String, i64)]) -> Option<HexRow> {
+    fn hex_row(&mut self, b: &Battle, o: &Opt, def_hex: (i64, i64), def_hex_label: &str, def_facing: i64, dealt_base: i64, received_base: i64, prone_def: bool, defender_ams_on: bool, no_return_fire: bool, m_height: Height, d_height: Height, defender_actions: &[ArcAction], defender_legs: &[(String, i64)]) -> Option<Box<HexRow>> {
         let atk_hex = o.hex_xy();
         if atk_hex == def_hex {
             return None;
@@ -673,7 +698,7 @@ impl MoveEvaluator {
         let received_hex = received_base + def_to_atk.los.modifier;
         let (r_cls, r_keys) = if no_return_fire { (0, Rc::new(vec![])) } else { self.defender_classes.of(defender_actions, defender_legs, &def_to_atk.arcs, def_facing) };
         let k_def = if defender_ams_on { self.defender_ams.engagements(b, &def_to_atk.arcs, def_facing) } else { 0 };
-        Some(HexRow {
+        Some(Box::new(HexRow {
             a_to_d: atk_to_def.arcs,
             d_to_a: def_to_atk.arcs,
             entry_at_atk: def_to_atk.entry_dir,
@@ -691,7 +716,7 @@ impl MoveEvaluator {
             c3_dealt: self.mover_net.as_ref().and_then(|n| n.distance_to(b, def_hex, d_height)),
             c3_received: if no_return_fire { None } else { self.defender_net.as_ref().and_then(|n| n.distance_to(b, atk_hex, m_height)) },
             by_facing: Default::default(),
-        })
+        }))
     }
 }
 
@@ -705,7 +730,7 @@ pub fn with_physical(b: &mut Battle, planner: &mut PhysPlanner, ranged_best: f64
     let push = if allowed.as_ref().is_some_and(|a| !a.contains(&"push")) { None } else { push };
     for (key, reach) in planner.cases(b, pair_arcs, facing, actions, legs) {
         let plans = planner.plans_in_case(b, reach, diff, target_prone, base, side, &allowed, t_water);
-        for plan in plans {
+        for plan in plans.iter() {
             if plan.limbs.is_empty() || plan.value <= 0.0 {
                 continue;
             }

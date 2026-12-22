@@ -1315,7 +1315,7 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
             }
             picks.extend(index.dfa_states(b, &pose));
             for p in picks {
-                let (_, _, hit, tn, dmg, _side, _) = crate::move_attacks::values(b, mover, t, &pose, &p);
+                let (_, _, hit, tn, dmg, _side, _) = crate::move_attacks::values(b, mover, t, &pose, &p, &index);
                 let self_dmg = if p.charge { crate::charge::attacker_damage(&b.units[t]) } else { crate::dfa::attacker_damage(&b.units[mover]) };
                 let kind = if p.charge { "charge" } else { "dfa" };
                 attacks.push((json!({"kind": kind, "target": t, "target_name": name(b, t), "hex": p.hex, "facing": p.facing, "mode": p.mode, "mp": p.mp_spent, "boost": if boost { boost_needs(b, mover, &p.mode, p.mp_spent).unwrap_or(0) } else { 0 }, "hexes": p.fc, "tn": tn, "hit": hit, "damage": dmg, "self_damage": self_dmg}), p));

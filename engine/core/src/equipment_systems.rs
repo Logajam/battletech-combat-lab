@@ -485,7 +485,12 @@ pub fn is_nova(it: &crate::equipment::Equipment) -> bool {
     if it.category.as_deref() == Some("ammo") {
         return false;
     }
-    let n = norm(it.canonical.as_deref().unwrap_or(&it.name));
+    let name = it.canonical.as_deref().unwrap_or(&it.name);
+    // asked of every item for every shot's heat: no W in it, no CEWS (speed, 2026-12-22)
+    if name.is_ascii() && !name.bytes().any(|c| c.eq_ignore_ascii_case(&b'W')) {
+        return false;
+    }
+    let n = norm(name);
     n.contains("NOVACEWS") || n.contains("CLNCEWS")
 }
 
