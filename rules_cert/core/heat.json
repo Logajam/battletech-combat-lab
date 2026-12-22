@@ -1,0 +1,532 @@
+{
+ "book": "Core",
+ "title": "Heat",
+ "pages": "100-107",
+ "order": 6,
+ "rules": [
+  {
+   "id": "CR-HEAT-SCALE-TRACKING",
+   "name": "Heat Scale and Overflow Box",
+   "page": "102",
+   "status": "correct",
+   "code": [
+    "heat.rs::resolve_heat_phase",
+    "heat.rs::OVERFLOW_HEAT"
+   ],
+   "proof": "read",
+   "record": "f98f6a07ae",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-RADICAL-HEAT-SINK-TIMING",
+   "name": "Radical Heat Sink System — Engagement Timing",
+   "page": "102",
+   "status": "correct",
+   "code": [
+    "heat.rs::extra_cooling",
+    "equipment_systems.rs::radical_planned",
+    "equipment_systems.rs::use_escalating"
+   ],
+   "proof": "read",
+   "note": "Engaged in the Heat Phase; the player flags it in the firing phase, and is asked again when heat nobody could foresee arrives.",
+   "record": "1c2b8ce921",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-POINT-TABLE",
+   "name": "Heat Point Table",
+   "page": "102",
+   "status": "correct",
+   "code": [
+    "heat.rs::movement_heat",
+    "heat.rs::engine_heat_by_hits",
+    "heat.rs::resolve_heat_phase",
+    "heat.rs::WALK_HEAT",
+    "heat.rs::RUN_HEAT",
+    "heat.rs::JUMP_MIN_HEAT"
+   ],
+   "proof": "read",
+   "record": "b6091b1d53",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-MOVEMENT-HEAT",
+   "name": "Movement Heat",
+   "page": "102",
+   "status": "correct",
+   "code": [
+    "heat.rs::movement_heat",
+    "heat.rs::is_ijj"
+   ],
+   "proof": "read",
+   "record": "594d22b013",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-SUPER-COOLED-MYOMER",
+   "name": "Super-Cooled Myomer — Movement Heat",
+   "page": "102",
+   "status": "correct",
+   "code": [
+    "heat.rs::movement_heat",
+    "heat.rs::has_supercooled_myomer"
+   ],
+   "proof": "read",
+   "record": "84b0ef71e6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-XXL-ENGINE",
+   "name": "XXL Engine — Movement Heat",
+   "page": "102",
+   "status": "correct",
+   "code": [
+    "heat.rs::movement_heat",
+    "heat.rs::has_xxl_engine",
+    "heat.rs::XXL_JUMP_MIN_HEAT"
+   ],
+   "proof": "read",
+   "record": "9620d4bad2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-WEAPONS-EQUIPMENT",
+   "name": "Weapons and Equipment Heat",
+   "page": "102",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::heat",
+    "heat.rs::weapon_fire_surcharge",
+    "heat.rs::active_system_heat"
+   ],
+   "proof": "read",
+   "note": "Each item's own heat: Weapons & Equipment tables.",
+   "record": "73cf577042",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-STEALTH-SYSTEMS",
+   "name": "Stealth Systems Heat",
+   "page": "102",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::stealth_heat",
+    "equipment_systems.rs::stealth_heat_of"
+   ],
+   "proof": "read",
+   "record": "96e0bde619",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-ENGINE-CRITICAL-HITS",
+   "name": "Engine Critical Hit Heat",
+   "page": "102",
+   "status": "correct",
+   "code": [
+    "heat.rs::engine_heat",
+    "heat.rs::engine_heat_by_hits"
+   ],
+   "proof": "read",
+   "note": "5 a hit; none while shut down.",
+   "record": "bd17339b25",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-EXTREME-HEAT",
+   "name": "Extreme Heat (Mission Condition)",
+   "page": "102",
+   "status": "missing",
+   "gap": "conditions",
+   "record": "a047ff49ec",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-FIRE",
+   "name": "Fire Heat",
+   "page": "102",
+   "status": "partial",
+   "code": [
+    "hex_munitions.rs::fire_heat_phase",
+    "hex_munitions.rs::fire_move_heat",
+    "hex_attack.rs::ignite",
+    "hex_munitions.rs::inferno_iv",
+    "heat.rs::resolve_heat_phase"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_fire_heat_is_over_the_cap_and_a_turn_early"
+   ],
+   "note": "5 in a burning hex, 2 for each one walked through: right.",
+   "gap": [
+    "fire-heat-early",
+    "fire-heat-cap"
+   ],
+   "record": "b6c9f47fe0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-INFERNO-AMMO-EXPLOSION-HEAT",
+   "name": "Inferno Ammunition Bin Explosion Heat",
+   "page": "102-103",
+   "status": "correct",
+   "code": [
+    "heat.rs::overheat_checks",
+    "heat.rs::destroy_bin_slots",
+    "ammo.rs::inferno_heat",
+    "heat.rs::INFERNO_MAX_HEAT"
+   ],
+   "proof": "read",
+   "record": "5fcb0563de",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-OUTSIDE-HEAT-CAP",
+   "name": "Outside Heat Sources Cap",
+   "page": "103",
+   "status": "partial",
+   "code": [
+    "heat.rs::OUTSIDE_HEAT_CAP",
+    "heat.rs::resolve_heat_phase",
+    "advanced_weapons.rs::outside_heat"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_fire_heat_is_over_the_cap_and_a_turn_early"
+   ],
+   "note": "Weapons and burning hexes walked through are capped at 15 together.",
+   "gap": "fire-heat-cap",
+   "record": "b0347bec8f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-SINK-TYPES",
+   "name": "Heat Sink Types",
+   "page": "103",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::heat_sink_rate",
+    "mech_state.rs::working_heat_sinks",
+    "mech_state.rs::compute_heat_dissipation",
+    "damage_resolution.rs::heat_sink_units"
+   ],
+   "proof": "read",
+   "record": "5f70f835d8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-DISSIPATE-COOLANT-POD",
+   "name": "Coolant Pod Dissipation",
+   "page": "103",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::use_coolant_pod",
+    "equipment_systems.rs::unused_coolant_pods",
+    "heat.rs::extra_cooling"
+   ],
+   "proof": "read",
+   "record": "15707ce311",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-DISSIPATE-EXTREME-COLD",
+   "name": "Extreme Cold Dissipation",
+   "page": "103",
+   "status": "missing",
+   "gap": "conditions",
+   "record": "dd64fd131b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-DISSIPATE-PARTIAL-WING",
+   "name": "Partial Wing Dissipation",
+   "page": "103",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::partial_wing_heat_bonus",
+    "mech_state.rs::compute_heat_dissipation"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/partial_wing.rs"
+   ],
+   "record": "2854524601",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-DISSIPATE-RADICAL-HEAT-SINK",
+   "name": "Radical Heat Sink System Dissipation",
+   "page": "103",
+   "status": "correct",
+   "code": [
+    "heat.rs::extra_cooling",
+    "equipment_systems.rs::use_escalating",
+    "equipment_systems.rs::radical_destroyed"
+   ],
+   "proof": "read",
+   "record": "9228207640",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-DISSIPATE-SNOW",
+   "name": "Snow Dissipation",
+   "page": "103",
+   "status": "missing",
+   "gap": "conditions",
+   "record": "00c55bfb64",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-DISSIPATE-WATER",
+   "name": "Water Dissipation",
+   "page": "103",
+   "status": "correct",
+   "code": [
+    "water.rs::dissipation_bonus",
+    "water.rs::MAX_WATER_DISSIPATION"
+   ],
+   "proof": "read",
+   "record": "6681e1c030",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-DEACTIVATING-HEAT-SINKS",
+   "name": "Deactivating Heat Sinks",
+   "page": "103",
+   "status": "correct",
+   "code": [
+    "heat.rs::choose_heat_sink_deactivation",
+    "mech_state.rs::active_heat_sinks",
+    "play_session.rs::apply_switches"
+   ],
+   "proof": "read",
+   "note": "In the End Phase, for the next turn; the player's own number, or the game's when left on automatic.",
+   "record": "c928ada8cc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-ADJUSTING-HEAT-SCALE",
+   "name": "Adjusting the Heat Scale",
+   "page": "103",
+   "status": "correct",
+   "code": [
+    "heat.rs::resolve_heat_phase"
+   ],
+   "proof": "read",
+   "record": "4b2545d575",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-DATA-TABLE",
+   "name": "Heat Data Table",
+   "page": "103",
+   "status": "correct",
+   "code": [
+    "heat.rs::MP_PENALTY_BY_HEAT",
+    "heat.rs::FIRE_MODIFIER_BY_HEAT",
+    "heat.rs::SHUTDOWN_AVOID_BY_HEAT",
+    "heat.rs::AMMO_AVOID_BY_HEAT",
+    "heat.rs::threshold_reached"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::heat_scale_matches_the_sheet"
+   ],
+   "note": "Shutdown and ammunition rows read against the table.",
+   "record": "4ab618f72c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-EFFECTS-STACKING",
+   "name": "Applying Heat Effects — Stacking",
+   "page": "104",
+   "status": "correct",
+   "code": [
+    "heat.rs::mp_penalty_for",
+    "heat.rs::fire_modifier_for",
+    "heat.rs::apply_heat_effects"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::heat_scale_matches_the_sheet"
+   ],
+   "record": "8954792a85",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-EFFECT-ORDER",
+   "name": "Heat Effect Order",
+   "page": "104",
+   "status": "correct",
+   "code": [
+    "heat.rs::overheat_checks",
+    "heat.rs::resolve_heat_phase"
+   ],
+   "proof": "read",
+   "record": "c5c416d212",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-EFFECT-MOVEMENT",
+   "name": "Heat Effect — Movement",
+   "page": "104",
+   "status": "correct",
+   "code": [
+    "heat.rs::apply_heat_effects",
+    "mech_state.rs::compute_walk_mp"
+   ],
+   "proof": "read",
+   "record": "be10ee9df8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-EFFECT-RANGED-ATTACKS",
+   "name": "Heat Effect — Ranged Attacks",
+   "page": "104",
+   "status": "correct",
+   "code": [
+    "heat.rs::apply_heat_effects",
+    "heat.rs::fire_modifier_for",
+    "attack_resolution.rs::prepare_declaration"
+   ],
+   "proof": "read",
+   "record": "743328f6e3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-EFFECT-SHUTDOWN",
+   "name": "Heat Effect — Shutdown",
+   "page": "104",
+   "status": "correct",
+   "code": [
+    "heat.rs::check_shutdown",
+    "heat.rs::shutdown_avoid_tn",
+    "heat.rs::SHUTDOWN_AUTOMATIC_HEAT"
+   ],
+   "proof": "read",
+   "record": "c362ec0a94",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-SHUTDOWN-EFFECTS",
+   "name": "Shutdown 'Mech Effects",
+   "page": "104-105",
+   "status": "correct",
+   "code": [
+    "heat.rs::shut_down",
+    "mech_state.rs::is_immobile",
+    "piloting_rolls.rs::psr_auto_fail",
+    "heat.rs::engine_heat",
+    "forces.rs::can_select_move",
+    "forces.rs::can_select_fire"
+   ],
+   "proof": "read",
+   "record": "c7ed61e7cc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-VOLUNTARY-SHUTDOWN",
+   "name": "Voluntary Shutdown",
+   "page": "105",
+   "status": "correct",
+   "code": [
+    "heat.rs::overheat_checks",
+    "heat.rs::shut_down",
+    "web/play_questions.js::powerRow"
+   ],
+   "proof": "read",
+   "record": "fdfbb27a16",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-RESTART",
+   "name": "Restarting a 'Mech",
+   "page": "105",
+   "status": "correct",
+   "code": [
+    "heat.rs::try_restart",
+    "heat.rs::RESTART_MAX_HEAT",
+    "heat.rs::shutdown_avoid_tn"
+   ],
+   "proof": "read",
+   "record": "4985640b45",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-AMMO-EXPLOSION",
+   "name": "Heat Effect — Ammunition Explosion",
+   "page": "107",
+   "status": "correct",
+   "code": [
+    "heat.rs::ammo_step",
+    "heat.rs::check_ammo_explosion",
+    "heat.rs::choose_exploding_bin_with",
+    "heat.rs::live_ammo_bins",
+    "heat.rs::ammo_avoid_tn"
+   ],
+   "proof": "read",
+   "note": "The bin that would do the most damage; the player picks between equals.",
+   "record": "2e853265b0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-AMMO-INFERNO",
+   "name": "Inferno Missiles — Heat Explosion Rolls",
+   "page": "107",
+   "status": "correct",
+   "code": [
+    "heat.rs::ammo_step",
+    "heat.rs::inferno_avoid_tn",
+    "heat.rs::is_inferno_bin",
+    "heat.rs::INFERNO_THRESHOLDS"
+   ],
+   "proof": "read",
+   "record": "0d7ff7d89b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-LIFE-SUPPORT-DAMAGE",
+   "name": "Damage to MechWarriors — Life Support Critical",
+   "page": "107",
+   "status": "correct",
+   "code": [
+    "heat.rs::life_support_hits",
+    "heat.rs::LIFE_SUPPORT_HITS_BY_HEAT",
+    "heat.rs::has_life_support_hit"
+   ],
+   "proof": "read",
+   "record": "ac93a4709a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-LIFE-SUPPORT-EXTREME-COLD",
+   "name": "Life Support Damage — Extreme Cold",
+   "page": "107",
+   "status": "missing",
+   "gap": "conditions",
+   "record": "a0b4f35ce5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-LIFE-SUPPORT-EXTREME-HEAT",
+   "name": "Life Support Damage — Extreme Heat",
+   "page": "107",
+   "status": "missing",
+   "gap": "conditions",
+   "record": "4f737abfcd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-HEAT-TORSO-COCKPIT-LIFE-SUPPORT",
+   "name": "Torso-Mounted Cockpit — Life Support Damage",
+   "page": "107",
+   "status": "correct",
+   "code": [
+    "heat.rs::life_support_hits",
+    "heat.rs::TORSO_COCKPIT_LIFE_SUPPORT_HITS_BY_HEAT"
+   ],
+   "proof": "read",
+   "record": "b291627f05",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

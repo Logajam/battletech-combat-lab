@@ -1,0 +1,2081 @@
+{
+ "book": "Core",
+ "title": "Weapons & Equipment (part 1: Basic Information through Special Munitions; includes opening of Physical Weapons)",
+ "pages": "178-195",
+ "order": 10,
+ "rules": [
+  {
+   "id": "CR-WEQ1-CHAPTER-SCOPE",
+   "name": "Weapons & Equipment — Scope",
+   "page": "180",
+   "status": "na",
+   "note": "What the chapter covers and in what order. Nothing to play.",
+   "record": "d69cf0a9f0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-BASIC-AMMUNITION",
+   "name": "Basic Information — Ammunition",
+   "page": "180",
+   "status": "correct",
+   "code": [
+    "ammo.rs::update_explosion",
+    "damage_resolution.rs::resolve_slot_hit",
+    "ammo.rs::bins_for"
+   ],
+   "proof": "read",
+   "note": "An empty bin takes the hit and does nothing.",
+   "record": "9847d78596",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-BASIC-ARTILLERY-MINES",
+   "name": "Basic Information — Artillery & Mines",
+   "page": "180",
+   "status": "correct",
+   "code": [
+    "hex_munitions.rs::land",
+    "hex_munitions.rs::trigger",
+    "artillery.rs::area_strike"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/mine_clear.rs"
+   ],
+   "note": "Battlefield Support itself is certified in its own chapters.",
+   "record": "9a74663545",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-BASIC-CRITICAL-HITS",
+   "name": "Basic Information — Critical Hit Effects",
+   "page": "180",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::resolve_slot_hit",
+    "damage_resolution.rs::get_weapons"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/multi_slot_items.rs"
+   ],
+   "record": "33c5aad02c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-BASIC-HEAT-AMMUNITION",
+   "name": "Basic Information — Heat and Ammunition",
+   "page": "180",
+   "status": "correct",
+   "code": [
+    "heat.rs::overheat_checks",
+    "ammo.rs::update_explosion"
+   ],
+   "proof": "read",
+   "record": "b40950051a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ACTIVATED",
+   "name": "Activated (attribute)",
+   "page": "180",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::activated_item",
+    "equipment_systems.rs::apply_wanted_activated",
+    "equipment_systems.rs::set_activated",
+    "equipment_systems.rs::item_off",
+    "electronics.rs::dead"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/activated_gear.rs",
+    "tests/equipment_modes.rs"
+   ],
+   "note": "On or off at the start, changed in the End Phase.",
+   "record": "675a1c05fc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ESCALATING-FAILURE",
+   "name": "Escalating Failure (attribute) and Table",
+   "page": "180",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::escalating_avoid_tn",
+    "equipment_systems.rs::escalating_roll",
+    "equipment_systems.rs::end_turn"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/boost_choice.rs"
+   ],
+   "note": "The five numbers read against the table; an unused turn steps the count back.",
+   "record": "00e0f7b6c5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-LINKED-COMPONENTS",
+   "name": "Linked Components",
+   "page": "180",
+   "status": "correct",
+   "code": [
+    "electronics.rs::attach",
+    "fire_modes.rs::attach",
+    "capacitor.rs::attach",
+    "electronics.rs::artemis_kind",
+    "fire_modes.rs::apollo_live"
+   ],
+   "proof": "read",
+   "note": "Each add-on serves its own weapon only.",
+   "record": "7544af22b4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-SCATTER-DIAGRAM",
+   "name": "Attack Scatter and Scatter Diagram",
+   "page": "181",
+   "status": "correct",
+   "code": [
+    "hex_attack.rs::scatter",
+    "artillery.rs::resolve_pending",
+    "attack_resolution.rs::resolve_area_miss"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/hex_attack.rs"
+   ],
+   "record": "c2ecb4db69",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-CHAPTER-CONTENTS",
+   "name": "Chapter Contents (ordering)",
+   "page": "181",
+   "status": "na",
+   "note": "What the chapter covers and in what order. Nothing to play.",
+   "record": "eb7f783d2d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-AE",
+   "name": "Weapon Type AE — Area-Effect",
+   "page": "181",
+   "status": "wrong",
+   "code": [
+    "artillery.rs::area_strike",
+    "attack_resolution.rs::resolve_area",
+    "fire_modes.rs::area_immobile_fix",
+    "attack_resolution.rs::resolve_area_miss"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_blast_reaches_every_level_and_under_water"
+   ],
+   "note": "Everyone in the hex, 5-point groups, the standard table, never the -4: right. The level of the struck hex is not looked at.",
+   "gap": "area-levels",
+   "record": "b11f2b6323",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-AI",
+   "name": "Weapon Type AI — Anti-Infantry",
+   "page": "181",
+   "status": "na",
+   "code": [
+    "weapon_profiles.rs::is_infantry_pod"
+   ],
+   "note": "Only matters to infantry, which the game does not have yet.",
+   "record": "8525c195c5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-C",
+   "name": "Weapon Type C — Cluster",
+   "page": "181",
+   "status": "partial",
+   "code": [
+    "damage_resolution.rs::cluster_hits_count",
+    "fire_modes.rs::column",
+    "fire_modes.rs::grouping",
+    "weapon_rules.rs::grouping_size",
+    "attack_resolution.rs::apply_groups"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_silver_bullets_hit_as_one_slug"
+   ],
+   "note": "Every Cluster weapon but one.",
+   "gap": "silver-bullet",
+   "record": "05dd0aae77",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-DB",
+   "name": "Weapon Type DB — Direct-Fire Ballistic",
+   "page": "181",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::tc_eligible_by_name",
+    "fire_modes.rs::tc_eligible"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/tc_aim.rs"
+   ],
+   "record": "8ea5cf1e4e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-DE",
+   "name": "Weapon Type DE — Direct-Fire Energy",
+   "page": "181",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::tc_eligible_by_name",
+    "fire_modes.rs::tc_eligible"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/tc_aim.rs"
+   ],
+   "record": "5b6b65e59c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-E",
+   "name": "Weapon Type E — Electronics",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "electronics.rs::attach"
+   ],
+   "proof": "read",
+   "note": "A pointer to the electronics entries.",
+   "record": "1c3e902c8a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-F",
+   "name": "Weapon Type F — Flak",
+   "page": "182",
+   "status": "na",
+   "code": [
+    "fire_modes.rs::is_flak"
+   ],
+   "note": "The -2 is for airborne units and combat drops, which the game does not have.",
+   "record": "ca426408c6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-H",
+   "name": "Weapon Type H — Heat-Causing",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::target_heat",
+    "attack_resolution.rs::target_heat",
+    "advanced_weapons.rs::outside_heat"
+   ],
+   "proof": "read",
+   "record": "7c6c2c7de3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-M",
+   "name": "Weapon Type M — Missile",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "ams.rs::engageable",
+    "ams.rs::engage"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ams_wipeout.rs"
+   ],
+   "record": "35b0a379fe",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-OS",
+   "name": "Weapon Type OS — One-Shot",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "ammo.rs::is_one_shot",
+    "ammo.rs::take",
+    "ammo.rs::bin_choices",
+    "ammo.rs::unavailable_weapons"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/ammo_options.rs"
+   ],
+   "note": "One shot, any round its launcher can take, no explosion.",
+   "record": "99b959b527",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-P",
+   "name": "Weapon Type P — Pulse",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::weapon_tn_modifier",
+    "weapon_rules.rs::is_pulse",
+    "attack_resolution.rs::person_aim",
+    "attack_resolution.rs::Adjuster::parts"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/tc_aim.rs"
+   ],
+   "record": "2b31ee83e4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-PB",
+   "name": "Weapon Type PB — Point-Blank",
+   "page": "182",
+   "status": "na",
+   "code": [
+    "weapon_profiles.rs::is_infantry_pod"
+   ],
+   "note": "Only matters to infantry, which the game does not have yet.",
+   "record": "a170c0b341",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-R",
+   "name": "Weapon Type R — Rapid-Fire",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::max_shots",
+    "fire_modes.rs::rate_options",
+    "fire_modes.rs::column",
+    "fire_modes.rs::heat",
+    "attack_resolution.rs::finish_declaration"
+   ],
+   "proof": "read",
+   "note": "The player picks the number of shots.",
+   "record": "8b9c823015",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-S",
+   "name": "Weapon Type S — Switchable Ammo",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::kind_options",
+    "fire_modes.rs::bin_kinds",
+    "fire_modes.rs::Planner::decide",
+    "web/play_questions.js::HANDLERS.declaration"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ammo_options.rs"
+   ],
+   "record": "0c0652df57",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-V",
+   "name": "Weapon Type V — Variable Damage",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::variable_damage",
+    "weapon_profiles.rs::mpod_column_by_bracket",
+    "fire_modes.rs::Planner::damage_bracket"
+   ],
+   "proof": "read",
+   "record": "db580d4064",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TYPE-X",
+   "name": "Weapon Type X — Explosive",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_explosion",
+    "damage_resolution.rs::resolve_slot_hit"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "b82d1297fa",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ARTILLERY-GENERAL",
+   "name": "Artillery — General",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::resolve_area",
+    "weapon_profiles.rs::AREA_GROUPING"
+   ],
+   "proof": "read",
+   "record": "14cb9f7107",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ARROW-IV-LAUNCHER",
+   "name": "Arrow IV Artillery Missile Launcher",
+   "page": "182",
+   "status": "correct",
+   "code": [
+    "hex_attack.rs::weapon_tn",
+    "hex_attack.rs::effective_round",
+    "artillery.rs::announce_at",
+    "artillery.rs::resolve_pending",
+    "artillery.rs::arc_steps",
+    "hex_attack.rs::scatter",
+    "weapon_profiles.rs::ARROW_TN",
+    "weapon_profiles.rs::ARROW_RANGE",
+    "artillery.rs::DISTANT_MIN"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/distant_secret.rs",
+    "tests/hex_attack.rs"
+   ],
+   "note": "Close shots scatter half the miss, distant ones all of it; the hex stays secret. Thumper and Sniper launchers use these rules too (the owner, 2026-10-21).",
+   "record": "62e2672e70",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ARTILLERY-CANNONS",
+   "name": "Artillery Cannons",
+   "page": "182-183",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::is_art_cannon",
+    "weapon_profiles.rs::splash",
+    "attack_resolution.rs::resolve_area_miss",
+    "fire_modes.rs::area_immobile_fix",
+    "hex_attack.rs::scatter"
+   ],
+   "proof": "read",
+   "record": "fc6baa3de9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-AUTOCANNONS-GENERAL",
+   "name": "Autocannons — General (critical hit resilience)",
+   "page": "183",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::autocannon_shrugs_off"
+   ],
+   "proof": "read",
+   "record": "1635ddd919",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-AUTOCANNON",
+   "name": "Autocannon (AC)",
+   "page": "183",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::is_ultra",
+    "ammo.rs::feed_choices",
+    "equipment#autocannon/10",
+    "equipment#lightautocannon/5"
+   ],
+   "proof": "run",
+   "note": "Numbers compared by a script (CR-WTAB-IS-WEAPONS).",
+   "record": "3bd89dac57",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-LBX-AC",
+   "name": "LB-X Autocannon (LB-X)",
+   "page": "183",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::is_lbx",
+    "fire_modes.rs::kind_options",
+    "fire_modes.rs::LBX_CLUSTER_TN"
+   ],
+   "proof": "read",
+   "record": "a0a04c2936",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-LIGHT-AC",
+   "name": "Light Autocannon (LAC)",
+   "page": "183",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::is_ultra",
+    "ammo.rs::feed_choices",
+    "equipment#autocannon/10",
+    "equipment#lightautocannon/5"
+   ],
+   "proof": "run",
+   "note": "Numbers compared by a script (CR-WTAB-IS-WEAPONS).",
+   "record": "d94bbd35a9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PROTOMECH-AC",
+   "name": "ProtoMech Autocannon (PAC)",
+   "page": "183",
+   "status": "partial",
+   "code": [
+    "ammo.rs::feed_choices"
+   ],
+   "proof": "read",
+   "note": "Fires its standard rounds; its flak and armor-piercing rounds cannot be loaded.",
+   "gap": "round-lists",
+   "record": "2624cf929b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ROTARY-AC",
+   "name": "Rotary Autocannon (RAC)",
+   "page": "183",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::jam_threshold",
+    "fire_modes.rs::RAC_JAM_AT",
+    "fire_modes.rs::declare_unjams",
+    "fire_modes.rs::resolve_unjams",
+    "fire_modes.rs::walk_only_for_unjam",
+    "stubs.rs::stub_unjam",
+    "fire_modes.rs::UNJAM_TN_MODIFIER",
+    "web/play_controls.js::sendUnjam"
+   ],
+   "proof": "read",
+   "note": "The three jam numbers, the shots still flying, one try for each gun and the player's choice to try.",
+   "record": "e896bc4adc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ULTRA-AC",
+   "name": "Ultra Autocannon (UAC)",
+   "page": "183",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::is_ultra",
+    "fire_modes.rs::max_shots",
+    "fire_modes.rs::rate_options"
+   ],
+   "proof": "read",
+   "note": "It never jams.",
+   "record": "0659915ff0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-FLAMERS-GENERAL",
+   "name": "Flamers — General",
+   "page": "183-184",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::target_heat",
+    "weapon_profiles.rs::heat_causing",
+    "hex_attack.rs::add_fire"
+   ],
+   "proof": "read",
+   "record": "cf69b9772c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-FLAMER",
+   "name": "Flamer",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::target_heat",
+    "weapon_profiles.rs::heat_causing",
+    "hex_attack.rs::add_fire"
+   ],
+   "proof": "read",
+   "record": "4f4c58b7c3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ER-FLAMER",
+   "name": "ER Flamer",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::target_heat",
+    "weapon_profiles.rs::heat_causing",
+    "hex_attack.rs::add_fire"
+   ],
+   "proof": "read",
+   "record": "4d2604ee80",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-HEAVY-FLAMER",
+   "name": "Heavy Flamer",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "ammo.rs::HEAVY_FLAMER_AMMO_EXPLOSION",
+    "ammo.rs::attach_ammo",
+    "weapon_profiles.rs::target_heat"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/heavy_flamer_ammo.rs"
+   ],
+   "record": "f57f0a7439",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-GAUSS-GENERAL",
+   "name": "Gauss Rifles — General",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::resolve_slot_hit",
+    "damage_resolution.rs::apply_explosion",
+    "equipment_systems.rs::activated_item",
+    "equipment_systems.rs::item_off"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "6a585fe62a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-GAUSS-RIFLE",
+   "name": "Gauss Rifle",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "equipment#isgaussrifle",
+    "equipment#clapgaussrifle",
+    "equipment#isimprovedheavygaussrifle",
+    "equipment#islightgaussrifle",
+    "equipment#ismagshotgr"
+   ],
+   "proof": "run",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "2b95fd1864",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-AP-GAUSS",
+   "name": "Anti-Personnel (AP) Gauss Rifle",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "equipment#isgaussrifle",
+    "equipment#clapgaussrifle",
+    "equipment#isimprovedheavygaussrifle",
+    "equipment#islightgaussrifle",
+    "equipment#ismagshotgr"
+   ],
+   "proof": "run",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "91500d682b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-HEAVY-GAUSS",
+   "name": "Heavy Gauss Rifle",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::HEAVY_GAUSS_DAMAGE",
+    "weapon_profiles.rs::is_heavy_gauss",
+    "weapon_profiles.rs::variable_damage"
+   ],
+   "proof": "read",
+   "record": "776bb70629",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-HAG",
+   "name": "Hyper-Assault Gauss (HAG) Rifle",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::is_hag",
+    "weapon_profiles.rs::hag_size",
+    "weapon_profiles.rs::hag_cluster_by_bracket",
+    "fire_modes.rs::cluster_modifier",
+    "fire_modes.rs::tc_eligible"
+   ],
+   "proof": "read",
+   "note": "Its flak shot is only for airborne units, which the game does not have.",
+   "record": "f1a8ff8e8f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-IMPROVED-HEAVY-GAUSS",
+   "name": "Improved Heavy Gauss Rifle",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "equipment#isgaussrifle",
+    "equipment#clapgaussrifle",
+    "equipment#isimprovedheavygaussrifle",
+    "equipment#islightgaussrifle",
+    "equipment#ismagshotgr"
+   ],
+   "proof": "run",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "fc03fae176",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-LIGHT-GAUSS",
+   "name": "Light Gauss Rifle",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "equipment#isgaussrifle",
+    "equipment#clapgaussrifle",
+    "equipment#isimprovedheavygaussrifle",
+    "equipment#islightgaussrifle",
+    "equipment#ismagshotgr"
+   ],
+   "proof": "run",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "46b732f0d0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MAGSHOT",
+   "name": "Magshot Gauss Rifle",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "equipment#isgaussrifle",
+    "equipment#clapgaussrifle",
+    "equipment#isimprovedheavygaussrifle",
+    "equipment#islightgaussrifle",
+    "equipment#ismagshotgr"
+   ],
+   "proof": "run",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "4ebb256ce4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-SILVER-BULLET-GAUSS",
+   "name": "Silver Bullet Gauss Rifle",
+   "page": "184",
+   "status": "wrong",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier",
+    "fire_modes.rs::column",
+    "fire_modes.rs::damage_per",
+    "equipment#issbgr"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_silver_bullets_hit_as_one_slug"
+   ],
+   "note": "The -1 is there, but a hit is one 15-point slug and not a roll for 15 one-point pellets.",
+   "gap": "silver-bullet",
+   "record": "7b2910091f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-LASERS-GENERAL",
+   "name": "Lasers — General",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier",
+    "equipment#mediumlaser",
+    "equipment#binarylaser(blazer)cannon"
+   ],
+   "proof": "run",
+   "note": "No special rule; numbers compared by a script.",
+   "record": "011ae99080",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-LASER",
+   "name": "Laser (standard)",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier",
+    "equipment#mediumlaser",
+    "equipment#binarylaser(blazer)cannon"
+   ],
+   "proof": "run",
+   "note": "No special rule; numbers compared by a script.",
+   "record": "9ac4571c81",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-BLAZER",
+   "name": "Binary Laser (Blazer) Cannon",
+   "page": "184",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier",
+    "equipment#mediumlaser",
+    "equipment#binarylaser(blazer)cannon"
+   ],
+   "proof": "run",
+   "note": "No special rule; numbers compared by a script.",
+   "record": "2f5fb2411b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-BOMBAST-LASER",
+   "name": "Bombast Laser",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::bombast",
+    "bombast.rs::declare",
+    "bombast.rs::end_phase",
+    "bombast.rs::crit_hit",
+    "stubs.rs::stub_bombast_start",
+    "fire_modes.rs::kind_options"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/bombast_charge.rs"
+   ],
+   "note": "The three settings, charging, firing the charge and the explosion.",
+   "record": "04835de8bc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-CHEMICAL-LASER",
+   "name": "Chemical Laser",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "ammo.rs::attach_ammo",
+    "ammo.rs::update_explosion",
+    "equipment#clmediumchemicallaser"
+   ],
+   "proof": "read",
+   "record": "ce722fc9a7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ER-LASER",
+   "name": "Extended-Range (ER) Laser",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier",
+    "equipment#mediumlaser",
+    "equipment#binarylaser(blazer)cannon"
+   ],
+   "proof": "run",
+   "note": "No special rule; numbers compared by a script.",
+   "record": "dd45e2421e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ER-PULSE-LASER",
+   "name": "Extended-Range (ER) Pulse Laser",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier"
+   ],
+   "proof": "read",
+   "record": "126093170f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-HEAVY-LASER",
+   "name": "Heavy Laser",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier"
+   ],
+   "proof": "read",
+   "record": "cd961a1213",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-IMPROVED-HEAVY-LASER",
+   "name": "Improved Heavy Laser",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier",
+    "equipment_systems.rs::activated_item",
+    "damage_resolution.rs::resolve_slot_hit"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "90122e1b49",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PULSE-LASER",
+   "name": "Pulse Laser",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier"
+   ],
+   "proof": "read",
+   "record": "1c0a123138",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-RE-ENGINEERED-LASER",
+   "name": "Re-Engineered Laser",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier",
+    "armor_rules.rs::ignores_armor_type",
+    "attack_resolution.rs::damage_type_for",
+    "armor_rules.rs::consume_armor"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "record": "2db81ced76",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-VSP-LASER",
+   "name": "Variable-Speed Pulse (VSP) Laser",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::vsp_modifier",
+    "weapon_profiles.rs::variable_damage"
+   ],
+   "proof": "read",
+   "record": "7a7a9192c2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-X-PULSE-LASER",
+   "name": "X-Pulse Laser",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier"
+   ],
+   "proof": "read",
+   "record": "b5437129e6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MACHINE-GUNS",
+   "name": "Machine Guns (MG, HMG, LMG)",
+   "page": "185",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::tc_eligible_by_name",
+    "equipment#heavymachinegun",
+    "equipment#lightmachinegun"
+   ],
+   "proof": "run",
+   "record": "9829a479d6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MG-ARRAY",
+   "name": "Machine Gun Array (MGA)",
+   "page": "185-186",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::link_arrays",
+    "fire_modes.rs::mga_firing_guns",
+    "weapon_profiles.rs::MGA_CLUSTER",
+    "fire_modes.rs::take_array_rounds",
+    "attack_resolution.rs::resolve_one_attack",
+    "equipment_systems.rs::activated_item"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/activated_gear.rs"
+   ],
+   "note": "One location for every gun that hits, applied one at a time.",
+   "record": "19b84b5836",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MISSILE-LAUNCHERS-GENERAL",
+   "name": "Missile Launchers — General",
+   "page": "186",
+   "status": "correct",
+   "code": [
+    "ammo.rs::damage_per_shot",
+    "ammo.rs::attach_ammo",
+    "spotting.rs::can_fire_indirect",
+    "ammo.rs::is_one_shot"
+   ],
+   "proof": "read",
+   "record": "0caabcc868",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ATM",
+   "name": "Advanced Tactical Missile (ATM) Launcher",
+   "page": "186",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::atm_kind",
+    "electronics.rs::is_atm",
+    "electronics.rs::ATM_CLUSTER",
+    "electronics.rs::artemis_blocked",
+    "weapon_rules.rs::GROUPING_BY_FAMILY",
+    "ammo.rs::bin_choices"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ammo_options.rs"
+   ],
+   "record": "cec39978f7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-NLRM",
+   "name": "Enhanced LRM (NLRM) Launcher",
+   "page": "186",
+   "status": "partial",
+   "code": [
+    "spotting.rs::can_fire_indirect",
+    "electronics.rs::artemis_kind",
+    "ammo.rs::feed_choices",
+    "equipment#enhancedlrm10"
+   ],
+   "proof": "read",
+   "note": "Standard and Artemis rounds only: no Narc, semi-guided or thunder rounds can be loaded.",
+   "gap": "round-lists",
+   "record": "7ab0f2dbda",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ELRM",
+   "name": "Extended LRM (ELRM) Launcher",
+   "page": "186",
+   "status": "correct",
+   "code": [
+    "spotting.rs::can_fire_indirect",
+    "equipment#extendedlrm10"
+   ],
+   "proof": "run",
+   "record": "7f7e656043",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-LRM",
+   "name": "Long Range Missile (LRM) Launcher",
+   "page": "186",
+   "status": "correct",
+   "code": [
+    "ammo.rs::feed_choices",
+    "spotting.rs::can_fire_indirect",
+    "electronics.rs::artemis_kind"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ammo_options.rs"
+   ],
+   "note": "A bin the unit file calls Artemis-capable keeps that round (backlog CR-AMMO1, the owner's call still open).",
+   "record": "1b8211e823",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MRM",
+   "name": "Medium Range Missile (MRM) Launcher",
+   "page": "186",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::is_mrm",
+    "weapon_rules.rs::cluster_roll_modifier",
+    "fire_modes.rs::apollo_live"
+   ],
+   "proof": "read",
+   "record": "0c44c7d276",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MML",
+   "name": "Multi-Missile Launcher (MML)",
+   "page": "186",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::mml_kind",
+    "fire_modes.rs::mml_shots",
+    "ammo.rs::bin_choices",
+    "ammo.rs::parse_bin"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ammo_options.rs"
+   ],
+   "record": "17088ea3dd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ROCKET-LAUNCHER",
+   "name": "Rocket Launcher (RL)",
+   "page": "186",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::fixed_tn_modifier",
+    "ammo.rs::is_one_shot"
+   ],
+   "proof": "read",
+   "record": "06421d4f00",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-SRM",
+   "name": "Short Range Missile (SRM) Launcher",
+   "page": "186",
+   "status": "correct",
+   "code": [
+    "ammo.rs::feed_choices",
+    "spotting.rs::can_fire_indirect",
+    "electronics.rs::artemis_kind"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ammo_options.rs"
+   ],
+   "note": "A bin the unit file calls Artemis-capable keeps that round (backlog CR-AMMO1, the owner's call still open).",
+   "record": "3f65105bf0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-STREAK-LRM",
+   "name": "Streak LRM Launcher",
+   "page": "187",
+   "status": "partial",
+   "code": [
+    "weapon_rules.rs::is_streak",
+    "attack_resolution.rs::finish_declaration",
+    "attack_resolution.rs::resolve_one_attack",
+    "electronics.rs::control_for",
+    "electronics.rs::angel_field"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_neighbours_angel_ecm_does_not_stop_a_streak"
+   ],
+   "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack: right. Angel ECM counts only on the target itself.",
+   "gap": "ecm-neighbour",
+   "record": "5a87ba379a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-STREAK-SRM",
+   "name": "Streak SRM Launcher",
+   "page": "187",
+   "status": "partial",
+   "code": [
+    "weapon_rules.rs::is_streak",
+    "attack_resolution.rs::finish_declaration",
+    "attack_resolution.rs::resolve_one_attack",
+    "electronics.rs::control_for",
+    "electronics.rs::angel_field"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_neighbours_angel_ecm_does_not_stop_a_streak"
+   ],
+   "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack: right. Angel ECM counts only on the target itself.",
+   "gap": "ecm-neighbour",
+   "record": "47813340ea",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-THUNDERBOLT",
+   "name": "Thunderbolt Missile Launcher",
+   "page": "187",
+   "status": "partial",
+   "code": [
+    "fire_modes.rs::column",
+    "ams.rs::SINGLE_MISSILE_KILL",
+    "spotting.rs::can_fire_indirect",
+    "equipment#thunderbolt15"
+   ],
+   "proof": "read",
+   "note": "Right as it fires; its Narc, semi-guided and thunder rounds cannot be loaded.",
+   "gap": "round-lists",
+   "record": "a1cb2dd7e1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-TORPEDO",
+   "name": "Torpedo Launcher (SRT, LRT, NLRT)",
+   "page": "187",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::is_torpedo",
+    "water.rs::blocked_weapon_ids",
+    "water.rs::water_line",
+    "water.rs::kick_table_weapon_ids"
+   ],
+   "proof": "read",
+   "note": "Hits on a 'Mech in Depth 1 go to its legs, which is what the re-roll comes to.",
+   "record": "152466ccb6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-NARC-BEACON",
+   "name": "Narc Missile Beacon",
+   "page": "188",
+   "status": "wrong",
+   "code": [
+    "attack_resolution.rs::resolve_pod",
+    "electronics.rs::attach_pod",
+    "electronics.rs::homing_working",
+    "electronics.rs::live_pods",
+    "electronics.rs::narc_blocked",
+    "electronics.rs::control_for",
+    "attack_resolution.rs::prepare_declaration"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_friends_narc_pod_does_not_help",
+    "tests/narc_indirect.rs",
+    "tests/ecm_by_radius.rs"
+   ],
+   "note": "Everything but who it helps: only the 'Mech that fired the pod gets the bonus, not its friends.",
+   "gap": "narc-friends",
+   "record": "76a9dc71bc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-INARC-BEACON",
+   "name": "iNarc Missile Beacon",
+   "page": "188",
+   "status": "wrong",
+   "code": [
+    "electronics.rs::is_narc",
+    "ammo.rs::narc_pod_damage",
+    "electronics.rs::attach_pod"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/inarc_pods.rs",
+    "tests/core_cert.rs::gap_a_friends_narc_pod_does_not_help"
+   ],
+   "note": "As the Narc beacon.",
+   "gap": "narc-friends",
+   "record": "3632871ec4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PPCS",
+   "name": "PPCs (PPC, ER PPC, Heavy PPC, Light PPC)",
+   "page": "188",
+   "status": "correct",
+   "code": [
+    "equipment#ppc",
+    "equipment_systems.rs::is_ppc"
+   ],
+   "proof": "run",
+   "record": "4c6bf27a71",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-SNUB-NOSE-PPC",
+   "name": "Snub-Nose PPC",
+   "page": "188",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::variable_damage",
+    "capacitor.rs::charge_bonus"
+   ],
+   "proof": "read",
+   "record": "832ffe05e2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PPC-CAPACITOR",
+   "name": "PPC Capacitor",
+   "page": "188",
+   "status": "correct",
+   "code": [
+    "capacitor.rs::attach",
+    "capacitor.rs::set_charged",
+    "capacitor.rs::declare",
+    "capacitor.rs::end_phase",
+    "capacitor.rs::crit_hit",
+    "stubs.rs::stub_capacitor_start",
+    "stubs.rs::stub_capacitor_charge"
+   ],
+   "proof": "read",
+   "note": "The book's own example followed turn by turn.",
+   "record": "4173a87080",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PLASMA-GENERAL",
+   "name": "Plasma Weapons — General",
+   "page": "189",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::target_heat",
+    "attack_resolution.rs::target_heat",
+    "equipment#clplasmacannon",
+    "equipment#isplasmarifle",
+    "equipment#isheavyplasmarifle",
+    "equipment#islightplasmarifle"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/hardened_plasma.rs"
+   ],
+   "record": "ee365b66a3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PLASMA-CANNON",
+   "name": "Plasma Cannon",
+   "page": "189",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::target_heat",
+    "attack_resolution.rs::target_heat",
+    "equipment#clplasmacannon",
+    "equipment#isplasmarifle",
+    "equipment#isheavyplasmarifle",
+    "equipment#islightplasmarifle"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/hardened_plasma.rs"
+   ],
+   "record": "eba7d63c82",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PLASMA-RIFLE",
+   "name": "Plasma Rifle",
+   "page": "189",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::target_heat",
+    "attack_resolution.rs::target_heat",
+    "equipment#clplasmacannon",
+    "equipment#isplasmarifle",
+    "equipment#isheavyplasmarifle",
+    "equipment#islightplasmarifle"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/hardened_plasma.rs"
+   ],
+   "record": "64d50f0667",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PLASMA-RIFLE-HEAVY",
+   "name": "Plasma Rifle, Heavy",
+   "page": "189",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::target_heat",
+    "attack_resolution.rs::target_heat",
+    "equipment#clplasmacannon",
+    "equipment#isplasmarifle",
+    "equipment#isheavyplasmarifle",
+    "equipment#islightplasmarifle"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/hardened_plasma.rs"
+   ],
+   "record": "5f8dc6dc48",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PLASMA-RIFLE-LIGHT",
+   "name": "Plasma Rifle, Light",
+   "page": "189",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::target_heat",
+    "attack_resolution.rs::target_heat",
+    "equipment#clplasmacannon",
+    "equipment#isplasmarifle",
+    "equipment#isheavyplasmarifle",
+    "equipment#islightplasmarifle"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/hardened_plasma.rs"
+   ],
+   "record": "544aead218",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PODS-GENERAL",
+   "name": "Pods — General (A/B/M)",
+   "page": "189",
+   "status": "partial",
+   "code": [
+    "weapon_profiles.rs::is_mpod",
+    "weapon_profiles.rs::is_infantry_pod",
+    "ammo.rs::is_one_shot"
+   ],
+   "proof": "read",
+   "note": "M-pods only: the pods used against infantry have nothing to do yet.",
+   "gap": "infantry",
+   "record": "f634959f1f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-A-POD",
+   "name": "A-Pod (Anti-Personnel Pod)",
+   "page": "189",
+   "status": "na",
+   "code": [
+    "weapon_profiles.rs::is_infantry_pod"
+   ],
+   "note": "Only matters to infantry, which the game does not have yet.",
+   "record": "3ee742118a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-B-POD",
+   "name": "B-Pod (Anti-Battle Armor Pod)",
+   "page": "189",
+   "status": "na",
+   "code": [
+    "weapon_profiles.rs::is_infantry_pod"
+   ],
+   "note": "Only matters to infantry, which the game does not have yet.",
+   "record": "02bcd416df",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-M-POD",
+   "name": "M-Pod",
+   "page": "189",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::is_mpod",
+    "weapon_profiles.rs::mpod_column_by_bracket",
+    "weapon_rules.rs::fixed_tn_modifier",
+    "equipment#ismpod"
+   ],
+   "proof": "read",
+   "note": "Two units never share a hex in this game, so the same-hex shot does not come up.",
+   "record": "e3a43ceae2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-RIFLES",
+   "name": "Rifles (Cannons)",
+   "page": "190",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::is_rifle",
+    "weapon_profiles.rs::RIFLE_VS_MECH",
+    "fire_modes.rs::damage_per"
+   ],
+   "proof": "read",
+   "record": "ea77a59480",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MUNITIONS-GENERAL",
+   "name": "Special Munitions — General",
+   "page": "190",
+   "status": "correct",
+   "code": [
+    "ammo.rs::munition_multiplier",
+    "ammo.rs::choose_bin_munition",
+    "ammo.rs::bin_choices",
+    "ammo.rs::halve_bin"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ammo_options.rs"
+   ],
+   "record": "2f294f9cfc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ARROW-IV-MUNITIONS-GENERAL",
+   "name": "Arrow IV Munitions — General",
+   "page": "190",
+   "status": "correct",
+   "code": [
+    "hex_attack.rs::rounds",
+    "ams.rs::engageable"
+   ],
+   "proof": "read",
+   "record": "051f118415",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ARROW-IV-HOMING",
+   "name": "Homing Arrow IV Missiles",
+   "page": "190",
+   "status": "partial",
+   "code": [
+    "artillery.rs::homing_payload",
+    "artillery.rs::homing_candidates",
+    "artillery.rs::HOMING_SEARCH",
+    "artillery.rs::resolve_homing",
+    "weapon_profiles.rs::HOMING_TN",
+    "weapon_profiles.rs::homing_damage"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/homing_hex.rs",
+    "tests/hex_attack.rs"
+   ],
+   "note": "The 8-hex search, the flat 4 or more, 20 to the target and 5 to the rest of the hex, and Nemesis pods: right. The errata's Battle Value addition for TAG is not worked out.",
+   "gap": "homing-bv",
+   "record": "a98818163a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ARROW-IV-INFERNO",
+   "name": "Inferno Arrow IV (Inferno IV) Missiles",
+   "page": "190",
+   "status": "partial",
+   "code": [
+    "hex_munitions.rs::inferno_iv",
+    "hex_munitions.rs::INFERNO_IV_HEAT",
+    "advanced_weapons.rs::outside_heat"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_fire_heat_is_over_the_cap_and_a_turn_early"
+   ],
+   "note": "The hexes and the 10 heat are right; the fire then adds its 5 the same turn, over the cap.",
+   "gap": [
+    "fire-heat-cap",
+    "fire-heat-early"
+   ],
+   "record": "686eafa126",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ARROW-IV-SMOKE",
+   "name": "Smoke Arrow IV (Smoke IV) Missiles",
+   "page": "190-191",
+   "status": "wrong",
+   "code": [
+    "hex_munitions.rs::smoke_iv",
+    "smoke.rs::end_phase"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_smoke_rounds_hide_units_in_the_phase_they_land"
+   ],
+   "note": "The hexes, height and thinning are right; it hides units at once, not from the next phase.",
+   "gap": "smoke-early",
+   "record": "6c3611182c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ARROW-IV-STANDARD",
+   "name": "Standard Arrow IV Missiles",
+   "page": "191",
+   "status": "partial",
+   "code": [
+    "weapon_profiles.rs::arrow_damage",
+    "weapon_profiles.rs::splash",
+    "artillery.rs::area_strike"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_blast_reaches_every_level_and_under_water"
+   ],
+   "note": "20 and 10. The levels are under CR-WEQ1-TYPE-AE.",
+   "gap": "area-levels",
+   "record": "6732fb9ee9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-ARROW-IV-THUNDER",
+   "name": "Thunder Arrow IV (Thunder IV) Missiles",
+   "page": "191",
+   "status": "correct",
+   "code": [
+    "hex_munitions.rs::land",
+    "hex_munitions.rs::lay_minefield",
+    "hex_munitions.rs::MINE_MAX_CLUSTERS"
+   ],
+   "proof": "read",
+   "record": "2e1d291f1e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-AC-AP-AMMO",
+   "name": "Armor-Piercing (AP) Ammo (Autocannon)",
+   "page": "191",
+   "status": "partial",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase",
+    "armor_rules.rs::crit_roll_modifier",
+    "ammo.rs::munition_multiplier"
+   ],
+   "proof": "read",
+   "note": "The check and its three modifiers are right. Against the three special armors the round should do plain damage with no check; the game keeps the armor's own reduction, and still checks through ballistic-reinforced armor.",
+   "gap": "ap-armors",
+   "record": "532695423e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-AC-CASELESS-AMMO",
+   "name": "Caseless Ammo",
+   "page": "191-192",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::finish_declaration",
+    "fire_modes.rs::bin_kinds",
+    "ammo.rs::munition_multiplier"
+   ],
+   "proof": "read",
+   "record": "4fefa7fa9c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-AC-CLUSTER-AMMO",
+   "name": "Cluster Ammo (LB-X)",
+   "page": "192",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::LBX_CLUSTER_TN",
+    "fire_modes.rs::column",
+    "fire_modes.rs::damage_per"
+   ],
+   "proof": "read",
+   "record": "be79f7ba53",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-AC-FLAK-AMMO",
+   "name": "Flak Ammo (Autocannon)",
+   "page": "192",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::is_flak",
+    "fire_modes.rs::column",
+    "fire_modes.rs::grouping"
+   ],
+   "proof": "read",
+   "record": "9787a4ca24",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-AC-PRECISION-AMMO",
+   "name": "Precision Ammo",
+   "page": "192",
+   "status": "correct",
+   "code": [
+    "electronics.rs::control_for",
+    "ammo.rs::munition_multiplier"
+   ],
+   "proof": "read",
+   "record": "9f36a7af8b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MISSILE-MUNITIONS-GENERAL",
+   "name": "Missile Munitions — General",
+   "page": "192",
+   "status": "correct",
+   "code": [
+    "ammo.rs::munition_multiplier"
+   ],
+   "proof": "read",
+   "record": "fd4907f613",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MSL-ACID",
+   "name": "Acid (AX) Missiles",
+   "page": "192",
+   "status": "correct",
+   "code": [
+    "electronics.rs::control_for",
+    "damage_resolution.rs::apply_damage",
+    "fire_modes.rs::grouping"
+   ],
+   "proof": "read",
+   "record": "a37a010d98",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MSL-ARTEMIS-IV",
+   "name": "Artemis IV Missiles",
+   "page": "192",
+   "status": "correct",
+   "code": [
+    "electronics.rs::artemis_bonus",
+    "electronics.rs::artemis_kind",
+    "electronics.rs::artemis_blocked",
+    "electronics.rs::control_for"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ecm_by_radius.rs"
+   ],
+   "record": "511e12fa99",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MSL-ARTEMIS-V",
+   "name": "Artemis V Missiles",
+   "page": "192",
+   "status": "correct",
+   "code": [
+    "electronics.rs::artemis_bonus",
+    "electronics.rs::artemis_kind",
+    "electronics.rs::artemis_blocked",
+    "electronics.rs::control_for"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ecm_by_radius.rs"
+   ],
+   "record": "d5f825a837",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MSL-INFERNO",
+   "name": "Inferno Missiles",
+   "page": "192",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::is_inferno",
+    "advanced_weapons.rs::inferno_hit",
+    "advanced_weapons.rs::INFERNO_HEAT_PER_MISSILE",
+    "ammo.rs::inferno_heat",
+    "heat.rs::overheat_checks"
+   ],
+   "proof": "read",
+   "record": "b9fff3640a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-INFERNO-AMMO-EXPLOSION-TABLE",
+   "name": "Inferno Ammo Explosion Table",
+   "page": "192",
+   "status": "correct",
+   "code": [
+    "heat.rs::overheat_checks",
+    "heat.rs::inferno_avoid_tn"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::heat_scale_matches_the_sheet"
+   ],
+   "record": "10f0403231",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MSL-NARC-EQUIPPED",
+   "name": "Narc-Equipped Missiles",
+   "page": "193",
+   "status": "wrong",
+   "code": [
+    "electronics.rs::homing_working",
+    "electronics.rs::control_for",
+    "ammo.rs::narc_homing_for_force"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_friends_narc_pod_does_not_help"
+   ],
+   "gap": [
+    "narc-friends",
+    "round-lists"
+   ],
+   "record": "b206210343",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MSL-SEMI-GUIDED",
+   "name": "Semi-Guided (SG) Missiles",
+   "page": "193",
+   "status": "partial",
+   "code": [
+    "electronics.rs::control_for",
+    "electronics.rs::semi_guided_relief",
+    "attack_resolution.rs::resolve_one_attack"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/to_munitions.rs"
+   ],
+   "note": "Bonuses, cover and spotter terms are right. It also ignores the cover that water gives, and only LRM and MML bins can carry it.",
+   "gap": [
+    "semi-guided-water",
+    "round-lists"
+   ],
+   "record": "eea0ee8cb8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MSL-THUNDER",
+   "name": "Thunder Missiles (minefield LRMs)",
+   "page": "193",
+   "status": "partial",
+   "code": [
+    "hex_munitions.rs::thunder_missile_clusters",
+    "hex_munitions.rs::lay_minefield",
+    "fire_modes.rs::THUNDER_MISSILE_TN",
+    "hex_attack.rs::scatter"
+   ],
+   "proof": "read",
+   "note": "Densities, joining fields and scatter are right; only LRM launchers can carry it.",
+   "gap": "round-lists",
+   "record": "0dd4fd21d6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-NARC-PODS-GENERAL",
+   "name": "Narc / iNarc Pods — General",
+   "page": "193",
+   "status": "correct",
+   "code": [
+    "electronics.rs::attach_pod",
+    "electronics.rs::activate_pods",
+    "electronics.rs::has_pod",
+    "ammo.rs::narc_pod_damage"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/inarc_pods.rs"
+   ],
+   "record": "c9a2cf12b1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-POD-ECM",
+   "name": "ECM Pods",
+   "page": "193",
+   "status": "correct",
+   "code": [
+    "electronics.rs::ecm_pod_hostile_to",
+    "electronics.rs::in_ecm_hostile_to"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/inarc_pods.rs"
+   ],
+   "record": "967dfaa784",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-POD-EXPLOSIVE",
+   "name": "Explosive Pods",
+   "page": "193",
+   "status": "correct",
+   "code": [
+    "ammo.rs::explosive_pod_damage",
+    "attack_resolution.rs::resolve_pod",
+    "ammo.rs::attach_ammo"
+   ],
+   "proof": "read",
+   "record": "b923b11b20",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-POD-HAYWIRE",
+   "name": "Haywire Pods",
+   "page": "193",
+   "status": "correct",
+   "code": [
+    "electronics.rs::haywire_on",
+    "spotting.rs::can_spot",
+    "attack_resolution.rs::firing_conditions"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/inarc_pods.rs"
+   ],
+   "record": "93b25cf7ab",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-POD-HOMING",
+   "name": "Homing Pods",
+   "page": "193",
+   "status": "wrong",
+   "code": [
+    "electronics.rs::homing_working",
+    "electronics.rs::narc_blocked",
+    "electronics.rs::control_for",
+    "attack_resolution.rs::prepare_declaration"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_friends_narc_pod_does_not_help",
+    "tests/narc_indirect.rs"
+   ],
+   "gap": "narc-friends",
+   "record": "aed39822c4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-POD-NEMESIS",
+   "name": "Nemesis Pods",
+   "page": "194",
+   "status": "correct",
+   "code": [
+    "electronics.rs::nemesis_redirect",
+    "artillery.rs::homing_payload"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/inarc_pods.rs"
+   ],
+   "note": "Pods lying in a hex draw fire too: a ruling the owner uses (2026-12-12).",
+   "record": "ccd8fce866",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-PHYSICAL-WEAPONS-GENERAL",
+   "name": "Physical Weapons — General",
+   "page": "194",
+   "status": "correct",
+   "code": [
+    "physical.rs::weapon_options",
+    "physical.rs::limb_fired",
+    "physical.rs::PHYSICAL_WEAPON_TABLE_CHOICE"
+   ],
+   "proof": "read",
+   "record": "1e641f6522",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-CLAW",
+   "name": "Claw",
+   "page": "194",
+   "status": "correct",
+   "code": [
+    "physical.rs::physical_weapon_spec",
+    "physical.rs::weapon_options",
+    "clubs.rs::can_wield",
+    "physical.rs::punch_options"
+   ],
+   "proof": "read",
+   "note": "Mobile Objectives do not exist in the game.",
+   "record": "35588538d2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-HATCHET",
+   "name": "Hatchet",
+   "page": "194",
+   "status": "correct",
+   "code": [
+    "physical.rs::physical_weapon_spec",
+    "physical.rs::weapon_options"
+   ],
+   "proof": "read",
+   "record": "40a8c832ed",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-LANCE",
+   "name": "Lance",
+   "page": "194",
+   "status": "correct",
+   "code": [
+    "physical.rs::physical_weapon_spec",
+    "physical_gear.rs::lance_ap_check",
+    "physical_gear.rs::LANCE_AP_TN",
+    "physical_gear.rs::LANCE_CHARGE_AP_TN",
+    "physical_gear.rs::armor_only"
+   ],
+   "proof": "read",
+   "record": "5deb96fead",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MACE",
+   "name": "Mace",
+   "page": "194",
+   "status": "correct",
+   "code": [
+    "physical.rs::physical_weapon_spec",
+    "physical.rs::weapon_options"
+   ],
+   "proof": "read",
+   "record": "cb8fd14bd7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-RETRACTABLE-BLADE",
+   "name": "Retractable Blade",
+   "page": "194-195",
+   "status": "correct",
+   "code": [
+    "physical_gear.rs::blade_punch",
+    "physical_gear.rs::blade_in_arm",
+    "physical.rs::weapon_options"
+   ],
+   "proof": "read",
+   "record": "ef4aa3c340",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-SHIELD",
+   "name": "Shield",
+   "page": "195",
+   "status": "correct",
+   "code": [
+    "physical_gear.rs::shield_absorb",
+    "physical_gear.rs::protecting_shield",
+    "physical_gear.rs::raise_in_movement",
+    "physical_gear.rs::declare_raise",
+    "physical_gear.rs::covered",
+    "attack_resolution.rs::shielded_weapon_ids",
+    "physical_gear.rs::lower"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/shield_wear.rs"
+   ],
+   "record": "ab6d9b3c7f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ1-MECH-SHIELD-TABLE",
+   "name": "'Mech Shield Table",
+   "page": "195",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::shield_row",
+    "mech_state.rs::compute_walk_mp",
+    "mech_state.rs::compute_jump_mp"
+   ],
+   "proof": "read",
+   "record": "b8ac6598bd",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

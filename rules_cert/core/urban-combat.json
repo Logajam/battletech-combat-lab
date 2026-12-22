@@ -1,0 +1,600 @@
+{
+ "book": "Core",
+ "title": "Urban Combat",
+ "pages": "128-137",
+ "order": 9,
+ "rules": [
+  {
+   "id": "CR-URB-BUILDING-LEVELS",
+   "name": "Buildings & Levels",
+   "page": "130",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::prepare_board",
+    "los.rs::evaluate_as"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "The building's height is added to the ground's.",
+   "record": "9a86d892d1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-BUILDING-CLASSES",
+   "name": "Building Classes & Types",
+   "page": "130",
+   "status": "partial",
+   "code": [
+    "hex_attack.rs::building_cf",
+    "hex_attack.rs::ignition_need",
+    "terrain_rules.rs::prepare_board"
+   ],
+   "proof": "read",
+   "note": "Light to Hardened are read from the map (for setting fires); nothing else of a class is used. Civilian and Castles Brian do not exist in map files.",
+   "gap": "buildings",
+   "record": "637be86dd7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-DEFAULT-VALUES",
+   "name": "Default Building Values",
+   "page": "130",
+   "status": "na",
+   "note": "Map files state each building's class and height.",
+   "record": "fe9cf8f6ed",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-RANDOM-BUILDINGS-TABLE",
+   "name": "Random Buildings Table",
+   "page": "130",
+   "status": "na",
+   "note": "Map files state each building's class and height.",
+   "record": "e429a9bb14",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-CIVILIAN-BUILDINGS",
+   "name": "Civilian Buildings",
+   "page": "130",
+   "status": "missing",
+   "note": "A building is passive ground: it blocks sight, cannot be entered or destroyed, and can be jumped onto (the owner, 2026-10-21; the full rules are backlog item C2).",
+   "gap": "buildings",
+   "record": "c08b6b26b4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-MECH-SCALE-BUILDINGS",
+   "name": "'Mech-Scale Buildings",
+   "page": "130",
+   "status": "missing",
+   "note": "A building is passive ground: it blocks sight, cannot be entered or destroyed, and can be jumped onto (the owner, 2026-10-21; the full rules are backlog item C2).",
+   "gap": "buildings",
+   "record": "04b2a70adc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-BUILDINGS-TABLE",
+   "name": "Buildings Table",
+   "page": "131",
+   "status": "partial",
+   "code": [
+    "hex_attack.rs::ignition_need"
+   ],
+   "proof": "read",
+   "note": "The fire column only.",
+   "gap": "buildings",
+   "record": "435f3e838a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-BUILDING-SUBTYPES",
+   "name": "Building Subtypes (general)",
+   "page": "131",
+   "status": "missing",
+   "note": "A building is passive ground: it blocks sight, cannot be entered or destroyed, and can be jumped onto (the owner, 2026-10-21; the full rules are backlog item C2).",
+   "gap": "buildings",
+   "record": "7720c58bc5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-BRIDGES",
+   "name": "Bridges",
+   "page": "131",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::UNSUPPORTED_FEATURES"
+   ],
+   "note": "A map with a bridge is refused.",
+   "gap": "bridges",
+   "record": "1fafafc950",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-GARAGES",
+   "name": "Garages",
+   "page": "131",
+   "status": "na",
+   "note": "About Battlefield Support units, which are not in the game.",
+   "record": "f3edacf81a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-TURRETS",
+   "name": "Turrets",
+   "page": "131",
+   "status": "missing",
+   "note": "A building is passive ground: it blocks sight, cannot be entered or destroyed, and can be jumped onto (the owner, 2026-10-21; the full rules are backlog item C2).",
+   "gap": "buildings",
+   "record": "97998c2abf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-WALLS",
+   "name": "Walls",
+   "page": "131",
+   "status": "missing",
+   "note": "A building is passive ground: it blocks sight, cannot be entered or destroyed, and can be jumped onto (the owner, 2026-10-21; the full rules are backlog item C2).",
+   "gap": "buildings",
+   "record": "dc622ec40d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-BUILDING-MOVEMENT",
+   "name": "Buildings & Movement",
+   "page": "132",
+   "status": "partial",
+   "code": [
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::prepare_board"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "No climbing: right. Going inside is not built.",
+   "gap": "buildings",
+   "record": "8e05b604c9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-JUMPING-BUILDINGS",
+   "name": "Jumping and 'Mech-Scale Buildings",
+   "page": "132",
+   "status": "correct",
+   "code": [
+    "combat.rs::build_jump_states",
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::prepare_board"
+   ],
+   "proof": "read",
+   "note": "A jump lands on the roof.",
+   "record": "fb9f24383b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-LEVEL-1-BUILDINGS-MOVEMENT",
+   "name": "Level 1 Buildings (occupancy)",
+   "page": "132",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "73c9197e52",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-MISSION-DEPLOYMENT",
+   "name": "Mission Deployment Inside Buildings",
+   "page": "132",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "fe1dfeda7c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-CIVILIAN-MOVEMENT",
+   "name": "Civilian Building Movement",
+   "page": "132",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "4b45c64f58",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-FORCED-ENTRY",
+   "name": "Forced Entry",
+   "page": "132-133",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "243290f7c8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-FORCED-ENTRY-CASTLES-BRIAN",
+   "name": "Forced Entry — Castles Brian",
+   "page": "133",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "362054f5d1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-FORCED-ENTRY-CHARGES",
+   "name": "Charges Against Buildings",
+   "page": "133",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "c6c9607d24",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-HEX-ENTRY-PSR",
+   "name": "Hex Entry PSRs in Buildings",
+   "page": "133",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "7a4953c85b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-REPEATED-ENTRY",
+   "name": "Repeated Entry",
+   "page": "133",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "d5c07d406d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-TSM-ENTRY",
+   "name": "Triple-Strength Myomer Forced Entry",
+   "page": "133",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "aaacea7bc4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-CAREFUL-ENTRY",
+   "name": "Careful Entry",
+   "page": "133",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "1efb23a814",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-GROUND-LEVEL-DETERMINATION",
+   "name": "Ground Level Determination",
+   "page": "133",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "A building cannot be entered.",
+   "gap": "buildings",
+   "record": "e0f9091e76",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-INVOLUNTARY-ENTRY",
+   "name": "Involuntary Entry",
+   "page": "133-134",
+   "status": "missing",
+   "code": [
+    "movement_attacks.rs::displacement"
+   ],
+   "note": "A 'Mech pushed at a building stays where it is.",
+   "gap": "buildings",
+   "record": "ae27c604c6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-ROOF-MOVEMENT",
+   "name": "Roof Movement",
+   "page": "134",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::is_paved"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "Roofs count as pavement.",
+   "record": "38e7c6c9f4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-ROOF-LEVEL-CHANGES",
+   "name": "Roof Level Changes",
+   "page": "134",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::step_cost"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "Roof to roof, level or one down, never backward; no walking off a roof.",
+   "record": "d693e8b769",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-SUPPORT-LIMIT",
+   "name": "Support Limit",
+   "page": "134-135",
+   "status": "missing",
+   "note": "A roof holds any 'Mech.",
+   "gap": "buildings",
+   "record": "ba2c8fbb2c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-ATTACKING-BUILDINGS",
+   "name": "Attacking Buildings",
+   "page": "135",
+   "status": "partial",
+   "code": [
+    "hex_attack.rs::shot",
+    "hex_attack.rs::prepare",
+    "hex_attack.rs::building_cf"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/building_target.rs"
+   ],
+   "note": "A building is a target of its own, hit at -4, always hit from the next hex: right. The damage is worked out and reported, not applied.",
+   "gap": "buildings",
+   "record": "7d57159834",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-LINE-OF-SIGHT",
+   "name": "Buildings and Line of Sight",
+   "page": "135",
+   "status": "correct",
+   "code": [
+    "los.rs::evaluate_as",
+    "terrain_rules.rs::prepare_board"
+   ],
+   "proof": "read",
+   "note": "Like a hill. Nobody can be inside.",
+   "record": "da397a862b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-DESTROY-CHECKS",
+   "name": "Building Destroy Checks",
+   "page": "135",
+   "status": "missing",
+   "gap": "buildings",
+   "record": "20112b5898",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-DESTROY-CHECK-FIRE",
+   "name": "Fire and Building Structure",
+   "page": "135",
+   "status": "missing",
+   "gap": "buildings",
+   "record": "1d48c7792b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-PARTIAL-COVER",
+   "name": "Partial Cover from Buildings",
+   "page": "135",
+   "status": "correct",
+   "code": [
+    "los.rs::evaluate_as",
+    "attack_resolution.rs::resolve_hit"
+   ],
+   "proof": "read",
+   "note": "An adjacent building covers like a hill; the leg hits it stops do not hurt the building.",
+   "record": "301068f24a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-TARGETS-IN-BUILDINGS",
+   "name": "Targets in Buildings",
+   "page": "136",
+   "status": "missing",
+   "note": "Nobody can be inside.",
+   "gap": "buildings",
+   "record": "2de6ea8cf8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-LEVEL-1-BUILDINGS-COVER",
+   "name": "Level 1 Buildings (attacks)",
+   "page": "136",
+   "status": "missing",
+   "note": "Nobody can be inside.",
+   "gap": "buildings",
+   "record": "3690f9b7d2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-PHYSICAL-ATTACKS-BUILDINGS",
+   "name": "Physical Attacks vs Targets in Buildings",
+   "page": "136",
+   "status": "missing",
+   "note": "Nobody can be inside.",
+   "gap": "buildings",
+   "record": "c667570912",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-INFANTRY-ASSETS",
+   "name": "Infantry Assets in Buildings",
+   "page": "136",
+   "status": "na",
+   "note": "About Battlefield Support units, which are not in the game.",
+   "record": "bd36e8574a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-STARTING-BUILDING-FIRE",
+   "name": "Starting a Building Fire",
+   "page": "136",
+   "status": "correct",
+   "code": [
+    "hex_attack.rs::ignition_need",
+    "hex_attack.rs::ignite"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/hex_attack.rs::four_heat_or_four_inferno_missiles_set_woods_alight"
+   ],
+   "record": "524bb9f178",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-EFFECTS-OF-FIRE",
+   "name": "Effects of Building Fire",
+   "page": "136",
+   "status": "partial",
+   "code": [
+    "hex_attack.rs::set_fire",
+    "hex_munitions.rs::fire_heat_phase",
+    "los.rs::smoke_points"
+   ],
+   "proof": "read",
+   "note": "The hex burns, roof included. Smoke is two levels above the hex. A building cannot be destroyed, so the fire never ends.",
+   "gap": "buildings",
+   "record": "e4387446f7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-DESTROYED-BUILDINGS",
+   "name": "Destroyed Buildings",
+   "page": "136",
+   "status": "missing",
+   "gap": "buildings",
+   "record": "11b9e27296",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-BUILDING-COLLAPSES",
+   "name": "Building Collapses",
+   "page": "136-137",
+   "status": "missing",
+   "gap": "buildings",
+   "record": "d5714f860c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-COLLAPSE-TIMING",
+   "name": "Collapse Timing",
+   "page": "137",
+   "status": "missing",
+   "gap": "buildings",
+   "record": "65f5af3009",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-COLLAPSE-DAMAGE",
+   "name": "Collapse Damage",
+   "page": "137",
+   "status": "missing",
+   "gap": "buildings",
+   "record": "d4205a4e34",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-ASSETS-COLLAPSES",
+   "name": "Assets and Collapses",
+   "page": "137",
+   "status": "na",
+   "note": "About Battlefield Support units, which are not in the game.",
+   "record": "0865935113",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-URB-EMPLACEMENTS",
+   "name": "Emplacements",
+   "page": "137",
+   "status": "na",
+   "note": "About Battlefield Support units, which are not in the game.",
+   "record": "784225d8b2",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

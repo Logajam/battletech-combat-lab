@@ -50,4 +50,4 @@ stderr and appears in the summary banner.
 New to the project (or a new Claude session)? Start with `CLAUDE.md`, then Section 0 of `INTEGRATION__PROJECT_MAP.md`.
 
 Project status, open items and decisions: `INTEGRATION__PROJECT_MAP.md`. Every change, newest first: `INTEGRATION__CHANGE_RECORD.md`. Session history: `INTEGRATION__HISTORY.md`. Task write-ups for later sessions: `INTEGRATION__TASK_SPECS.md`.
-Core Rulebook vs code (fixed, gaps, questions for Daniel): `INTEGRATION__RULES_REVIEW.md`.
+Core Rulebook vs code (fixed, gaps, questions for Daniel): `INTEGRATION__RULES_REVIEW.md`. Every Core rule, one by one: `INTEGRATION__CORE_CERTIFICATION.md`.
