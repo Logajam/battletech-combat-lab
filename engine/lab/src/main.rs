@@ -399,6 +399,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
         }
         // CL20: a run as one file (setup, every battle's line, the crashes with their seeds, the unit files the setup used that
         // are not in the packs), so it can be sent to Claude for bug hunting and opened again anywhere
+        "rows" => Ok(run_of(lab, req)?.rows(req["after"].as_u64().unwrap_or(0))),
         "save_run" => {
             let run = run_of(lab, req)?;
             let mut files = serde_json::Map::new();
@@ -416,7 +417,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
                     }
                 }
             }
-            Ok(run.export(files))
+            Ok(run.export(files, req["head"] == true))
         }
         "load_run" => {
             let f = &req["file"];
@@ -438,7 +439,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
                 *n += 1;
                 *n - 1
             };
-            let run = runs::Run::restore(id, f["setup"].clone(), plan, f["lines"].as_array().cloned().unwrap_or_default(), f["crashed"].as_array().cloned().unwrap_or_default(), f["seconds"].as_f64().unwrap_or(0.0));
+            let run = runs::Run::restore(id, plan, f)?;
             lab.runs.lock().unwrap_or_else(|e| e.into_inner()).insert(id, run);
             Ok(json!({"run": id, "setup": f["setup"]}))
         }

@@ -181,7 +181,7 @@ def main():
     # the sound list and its clips (play_sound.js; tests/check_sounds.py)
     shutil.rmtree(os.path.join(out, "sounds"), ignore_errors=True); shutil.copytree(os.path.join(engine, "lab", "web", "sounds"), os.path.join(out, "sounds"))
     shutil.rmtree(os.path.join(out, "sprites"), ignore_errors=True); shutil.copytree(os.path.join(engine, "lab", "web", "sprites"), os.path.join(out, "sprites"))
-    for n in ("wasmio.js", "engine.js", "worker.js", "playworker.js", "coi.js", "coi-sw.js"):
+    for n in ("wasmio.js", "kept_runs.js", "engine.js", "worker.js", "playworker.js", "coi.js", "coi-sw.js"):
         shutil.copy(os.path.join(engine, "wasm", "web", n), os.path.join(out, n))
     shutil.copy(wasm, os.path.join(out, "battlerom.wasm"))
     # "Last updated" in the title bar (Daniel, 2026-12-07, P25; P30, 2026-12-09: down to the minute): the BUILD time in UTC (two builds the same
@@ -200,7 +200,7 @@ def main():
     html = open(os.path.join(out, "index.html"), encoding="utf-8").read()
     # coi.js first: it makes the page cross-origin isolated (a service worker adds the headers), which BattleROM's play worker
     # needs for the shared memory its battle waits in
-    html = html.replace('<script src="lab.js"></script>', '<script src="coi.js"></script>\n<script src="wasmio.js"></script>\n<script src="engine.js"></script>\n<script src="lab.js"></script>')
+    html = html.replace('<script src="lab.js"></script>', '<script src="coi.js"></script>\n<script src="wasmio.js"></script>\n<script src="kept_runs.js"></script>\n<script src="engine.js"></script>\n<script src="lab.js"></script>')
     open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(html)
     # the play page: the same glue, then play.js (which starts the battle in a worker of its own)
     play = open(os.path.join(out, "play.html"), encoding="utf-8").read()

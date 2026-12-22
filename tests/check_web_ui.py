@@ -390,6 +390,42 @@ const { chromium } = require('playwright');
       const r = await LAB_WASM.api("load_run", { file: f }); if (r.error) return r.error;
       const u = (await LAB_WASM.api("results", { run: r.run, filter: {}, from: 1, to: 1, unit_stats: true })).unit_stats; return { got: Object.entries(u).map(([t, x]) => `${t}:${Object.keys(x).length}`).sort().join(), want: f.setup.teams.map((t) => `${t.name}:${t.units.length}`).sort().join() }; }, run);
     check("unit statistics keep teams with spaces in their names apart", clans.got === clans.want && /^Clan Jade Falcon:\d+,Clan Wolf:\d+$/.test(clans.got), JSON.stringify(clans));
+    // LONG RUNS (the owner, 2026-12-22: "someone who starts a 100,000 run actually finishes it this week"). A big file holds its battles packed, and opens the same
+    const packed = await p.evaluate(async (run) => {
+      const f = await LAB_WASM.api("save_run", { run }), n = 2100, lines = Array.from({ length: n }, (_, i) => ({ ...f.lines[i % f.lines.length], sim: i + 1, seed: String(i * 7919 + 1) }));
+      const a = await LAB_WASM.api("load_run", { file: { ...f, setup: { ...f.setup, battles: n }, lines } }), g = await LAB_WASM.api("save_run", { run: a.run });
+      const b = await LAB_WASM.api("load_run", { file: g }), ask = async (r) => { for (;;) { const z = await LAB_WASM.api("results", { run: r, filter: { min_turns: 2 }, from: 1, to: n, bucket: 100, unit_stats: true }); if (z.counted === z.stored) { delete z.progress; return JSON.stringify(z); } } };
+      const rows = await LAB_WASM.api("rows", { run: b.run, after: 2000 }), hurt = JSON.parse(JSON.stringify(g)); hurt.pieces[1].data = hurt.pieces[1].data.slice(0, 5000);
+      return { plain: g.lines.length, pieces: g.pieces.length, stored: g.stored, same: (await ask(a.run)) === (await ask(b.run)), rows: rows.rows.map((l) => l.sim + ":" + l.seed).join() === lines.slice(2000).map((l) => l.sim + ":" + l.seed).join(),
+        size: JSON.stringify(g.pieces).length / JSON.stringify(lines).length, hurt: (await LAB_WASM.api("load_run", { file: hurt })).error };
+    }, run);
+    check("a run file of 2,100 battles is packed, opens to the same results, and is under a quarter of the size", packed.plain === 0 && packed.pieces === 5 && packed.stored === 2100 && packed.same && packed.rows && packed.size < 0.25, JSON.stringify(packed));
+    check("a damaged run file is refused in words", /damaged or cut short/.test(packed.hurt || ""), packed.hurt);
+    // a run cut off by a closed tab goes on where it stopped, and ends with the very battles an uncut run has
+    { const q = await (await b.newContext({ viewport: { width: 1200, height: 900 } })).newPage(); const errs = []; q.on("pageerror", (e) => errs.push(e.message)); q.on("dialog", (d) => d.accept());
+      const ready = async () => { await q.waitForFunction(() => window.LAB_WASM && window.crossOriginIsolated && document.querySelectorAll("#ub-list tbody tr").length > 0, null, { timeout: 60000 }); await q.waitForTimeout(500); };
+      await q.goto(url); await ready();
+      // asks until FN says yes (waitForFunction does not wait for an async function's answer)
+      const until = async (fn, ms) => { for (const end = Date.now() + ms; Date.now() < end; await q.waitForTimeout(100)) if (await q.evaluate(fn)) return true; return false; };
+      const bare = (f) => JSON.stringify(f.lines.map((l) => ({ ...l, seconds: 0 })));
+      const start = () => q.evaluate(async () => { KEPT_RUNS.times.first = 400; KEPT_RUNS.times.again = 400; const s = { ...setup(), battles: 60, seed: 99, max_turns: 5, threads: 2 }, r = await api("run", { setup: s }); watchRun(r.run, s); show("results"); return r.run; });
+      const done = async () => { await until(async () => (await api("progress", { run: lab.run })).finished, 180000); return q.evaluate(async () => api("save_run", { run: lab.run })); };
+      await start(); const whole = await done(); await q.waitForFunction(() => document.querySelectorAll("#kept-list .kept").length === 1 && /finished/.test(document.getElementById("kept-list").textContent), null, { timeout: 20000 }).catch(() => {});
+      check("a finished run is kept, and can be opened or deleted but not continued", (await q.locator('#kept-list [data-kept="open"]').count()) === 1 && (await q.locator('#kept-list [data-kept="go"]').count()) === 0 && !(await q.isVisible("#kept-bar")));
+      await q.click('#kept-list [data-kept="drop"]'); await q.waitForFunction(() => document.getElementById("kept-runs").hidden, null, { timeout: 10000 });
+      await start(); await until(async () => { const r = (await api("kept_runs", {})).runs[0]; return !!r && r.playing && r.stored >= 8; }, 60000);
+      check("the page says the run is being saved", await q.waitForFunction(() => /Saved in this browser at/.test(document.getElementById("progress-text").textContent), null, { timeout: 5000 }).then(() => true, () => false));
+      await q.reload(); await ready();
+      const bar = await q.waitForSelector("#kept-bar:not([hidden])", { timeout: 15000 }).then((e) => e.textContent(), () => ""), had = await q.evaluate(async () => (await api("kept_runs", {})).runs[0]);
+      check("after the page closed in the middle, a line says the run was cut off and how far it got", /cut off/.test(bar) && bar.includes(`${had.stored} of 60 battles`) && had.stored >= 8 && had.stored < 60, bar + JSON.stringify([had.stored, had.playing]));
+      await q.evaluate(() => { document.querySelector('#kept-bar [data-kept="go"]').click(); }); await q.waitForFunction(() => lab.run != null, null, { timeout: 20000 });
+      const two = await done();
+      check("Continue plays only the battles that were left, and the run ends exactly as an uncut one", two.lines.length === 60 && bare(two) === bare(whole), `${two.lines.length} battles`);
+      await until(async () => { const r = (await api("kept_runs", {})).runs; return r.length === 1 && r[0].finished && r[0].stored === 60; }, 15000);
+      const old = await q.evaluate(async () => { const r = (await api("kept_runs", {})).runs[0]; await KEPT_RUNS.save({ ...r, build: "older", finished: false }, null); const go = await api("kept_open", { key: r.key, go_on: true }), look = await api("kept_open", { key: r.key }); return { n: r.stored, go: go.error, look: (await api("results", { run: look.run, filter: {}, from: 1, to: 60 })).all.battles }; });
+      check("a run begun on an older version is not mixed with this one, but can be opened", /was updated/.test(old.go || "") && old.look === 60 && old.n === 60, JSON.stringify(old));
+      check("long runs: no page errors", errs.length === 0, errs.join(" | "));
+      await q.context().close(); }
     // HOW SURE A WIN RATE IS, and who played (the owner, 2026-12-22). The arithmetic first: the 95% Wilson interval and the coin-toss test, against known values
     const near = (r, lo, hi) => r && Math.abs(r[0] - lo) < 0.0006 && Math.abs(r[1] - hi) < 0.0006;
     const W = await p.evaluate(() => ({ even: wilson95(10, 20), none: wilson95(0, 20), all: wilson95(20, 20), one: wilson95(1, 1), zero: wilson95(0, 0), big: wilson95(50000, 100000),
