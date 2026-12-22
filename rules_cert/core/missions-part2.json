@@ -1,0 +1,467 @@
+{
+ "book": "Core",
+ "title": "Missions (Victory Points, Mission Special Rules)",
+ "pages": "227-233",
+ "order": 16,
+ "rules": [
+  {
+   "id": "CR-MSN2-VICTORY-POINTS-BASICS",
+   "name": "Victory Points — Determining the Winner",
+   "page": "227",
+   "status": "missing",
+   "gap": "missions",
+   "record": "e749767cb1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-TIEBREAKERS",
+   "name": "Victory Point Tiebreakers",
+   "page": "227",
+   "status": "missing",
+   "gap": "missions",
+   "record": "bbea76ed77",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-OBJECTIVE-VP",
+   "name": "Objective Victory Points",
+   "page": "227",
+   "status": "missing",
+   "gap": "missions",
+   "record": "b5e5f65f70",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-OBJECTIVE-RANDOM-VALUE-TABLE",
+   "name": "Objective Random Value Table",
+   "page": "227",
+   "status": "missing",
+   "gap": "missions",
+   "record": "db0aaa37c6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-UNIT-VP",
+   "name": "Unit Victory Points",
+   "page": "227",
+   "status": "missing",
+   "gap": "missions",
+   "record": "bc4fd5c7fd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-BATTLEFIELD-CONDITIONS-TABLE",
+   "name": "Battlefield Conditions Table",
+   "page": "227",
+   "status": "missing",
+   "note": "No weather, cold, heat, wind, night or gravity in the game.",
+   "gap": "conditions",
+   "record": "1c926a0e9a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-SPECIAL-RULES-DEFAULT",
+   "name": "Mission Special Rules — Default Status",
+   "page": "227",
+   "status": "correct",
+   "code": [
+    "setting#FORCED_WITHDRAWAL",
+    "setting#FLOATING_CRITICALS",
+    "setting#INITIATIVE_DIE"
+   ],
+   "proof": "read",
+   "note": "The optional rules the game has are off until switched on.",
+   "record": "92c284c77e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-BATTLEFIELD-CONDITIONS",
+   "name": "Battlefield Conditions (Complication)",
+   "page": "227",
+   "status": "missing",
+   "note": "No weather, cold, heat, wind, night or gravity in the game.",
+   "gap": "conditions",
+   "record": "2e80b1bb93",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-COMBAT-DROP",
+   "name": "Combat Drop — Availability",
+   "page": "227",
+   "status": "missing",
+   "note": "Marked out of scope in INTEGRATION__PLAYER_DECISIONS.md (M18).",
+   "gap": "missions",
+   "record": "142b36daa4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-COMBAT-DROP-TIMES",
+   "name": "Combat Drop — Drop Times",
+   "page": "227-228",
+   "status": "missing",
+   "note": "Marked out of scope in INTEGRATION__PLAYER_DECISIONS.md (M18).",
+   "gap": "missions",
+   "record": "ad9bdca3c3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-COMBAT-DROP-ARRIVAL",
+   "name": "Combat Drop — Arrival Procedure",
+   "page": "228",
+   "status": "missing",
+   "note": "Marked out of scope in INTEGRATION__PLAYER_DECISIONS.md (M18).",
+   "gap": "missions",
+   "record": "be1218a4dd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-COMBAT-DROP-SUCCESS",
+   "name": "Combat Drop — Landing Success",
+   "page": "228",
+   "status": "missing",
+   "note": "Marked out of scope in INTEGRATION__PLAYER_DECISIONS.md (M18).",
+   "gap": "missions",
+   "record": "07b2f700f3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-COMBAT-DROP-FAILURE",
+   "name": "Combat Drop — Landing Failure",
+   "page": "228",
+   "status": "missing",
+   "note": "Marked out of scope in INTEGRATION__PLAYER_DECISIONS.md (M18).",
+   "gap": "missions",
+   "record": "44c1fb91a4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-CRIPPLED",
+   "name": "Crippled Status",
+   "page": "228",
+   "status": "correct",
+   "code": [
+    "withdrawal.rs::check_all",
+    "withdrawal.rs::crippled_core"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/forced_withdrawal.rs"
+   ],
+   "note": "Checked after every phase, only while Forced Withdrawal is on.",
+   "record": "cadbb956ab",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-CRIPPLING-DAMAGE-MECHS",
+   "name": "Crippling Damage — 'Mechs",
+   "page": "228",
+   "status": "correct",
+   "code": [
+    "withdrawal.rs::crippled_core",
+    "withdrawal.rs::standard_or_compact_fusion"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/forced_withdrawal.rs"
+   ],
+   "note": "All three conditions, the one roll to ignore the first lost torso, and no fall when it fails.",
+   "record": "84a44856d4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-CRIPPLING-DAMAGE-ASSETS",
+   "name": "Crippling Damage — Assets",
+   "page": "228",
+   "status": "na",
+   "note": "No Battlefield Support units in the game.",
+   "record": "fbec3ebcfb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-ECM-INTERFERENCE",
+   "name": "ECM Interference",
+   "page": "229",
+   "status": "missing",
+   "gap": "missions",
+   "record": "260cbdce7c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-EDGE",
+   "name": "Edge",
+   "page": "229",
+   "status": "missing",
+   "note": "An optional mission rule: INTEGRATION__PLAYER_DECISIONS.md (H8).",
+   "gap": "missions",
+   "record": "1488cf39de",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-EDGE-COMMANDERS",
+   "name": "Edge: Commanders",
+   "page": "229",
+   "status": "missing",
+   "note": "An optional mission rule: INTEGRATION__PLAYER_DECISIONS.md (H8).",
+   "gap": "missions",
+   "record": "20dd276800",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-FOG-OF-WAR",
+   "name": "Fog of War",
+   "page": "229",
+   "status": "missing",
+   "gap": "missions",
+   "record": "6379f225ed",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-THICKER-FOG",
+   "name": "Fog of War — Thicker Fog Variant",
+   "page": "229",
+   "status": "missing",
+   "gap": "missions",
+   "record": "46bc44d2fa",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-ACTIVE-PROBES-FOG-OF-WAR",
+   "name": "Active Probes and Fog of War",
+   "page": "230",
+   "status": "missing",
+   "gap": "missions",
+   "record": "0ae9e45d0a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-FORCED-WITHDRAWAL",
+   "name": "Forced Withdrawal",
+   "page": "230",
+   "status": "correct",
+   "code": [
+    "withdrawal.rs::check_all",
+    "withdrawal.rs::allowed",
+    "withdrawal.rs::leaves_battlefield",
+    "withdrawal.rs::after_move",
+    "withdrawal.rs::end_phase",
+    "withdrawal.rs::edge_away_from_enemy",
+    "setting#FORCED_WITHDRAWAL"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/forced_withdrawal.rs"
+   ],
+   "note": "Optional, off by default. Half its MP is checked as MP spent and the hex it ends in, not step by step.",
+   "record": "647ce5fb79",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-FORCED-WITHDRAWAL-VP",
+   "name": "Forced Withdrawal — Victory Points",
+   "page": "230",
+   "status": "missing",
+   "note": "The game keeps no Victory Points.",
+   "gap": "missions",
+   "record": "6ccc40b33a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-HIDDEN-UNITS",
+   "name": "Hidden Units",
+   "page": "230",
+   "status": "missing",
+   "gap": "hidden-units",
+   "record": "bc47a534ed",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-REVEALING-HIDDEN-UNITS",
+   "name": "Revealing Hidden Units",
+   "page": "230",
+   "status": "missing",
+   "gap": "hidden-units",
+   "record": "820cdc9c12",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-ACTIVE-PROBES-HIDDEN-UNITS",
+   "name": "Active Probes and Hidden Units",
+   "page": "231",
+   "status": "missing",
+   "gap": "hidden-units",
+   "record": "b8a2248fe7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-ENHANCED-PROBES",
+   "name": "Enhanced Probes",
+   "page": "231",
+   "status": "missing",
+   "gap": "hidden-units",
+   "record": "dabd17660c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-HIDDEN-FORBIDDEN-HEXES",
+   "name": "Hidden Units — Forbidden Hexes",
+   "page": "231",
+   "status": "missing",
+   "gap": "hidden-units",
+   "record": "7787e823c3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-POINT-BLANK-ATTACKS",
+   "name": "Point-Blank Attacks",
+   "page": "231",
+   "status": "missing",
+   "gap": "hidden-units",
+   "record": "8cd934e7a7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-KNIFE-FIGHT",
+   "name": "Knife-Fight (Complication)",
+   "page": "231",
+   "status": "missing",
+   "gap": "missions",
+   "record": "d5eeabcc18",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-OBJECTIVES",
+   "name": "Objectives — General",
+   "page": "231",
+   "status": "missing",
+   "gap": "missions",
+   "record": "0bcd465734",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-OBJECTIVE-PLACEMENT",
+   "name": "Objectives — Prohibited/Inaccessible Terrain",
+   "page": "231",
+   "status": "missing",
+   "gap": "missions",
+   "record": "d0a7c43a7b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-CONTROL-RADIUS",
+   "name": "Objective Control Radius",
+   "page": "232",
+   "status": "missing",
+   "gap": "missions",
+   "record": "80adbc662a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-UNIT-VP-CONTROL",
+   "name": "Unit Victory Point Control",
+   "page": "232",
+   "status": "missing",
+   "gap": "missions",
+   "record": "06122e2fc3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-FALSE-OBJECTIVES",
+   "name": "False Objectives",
+   "page": "232",
+   "status": "missing",
+   "gap": "missions",
+   "record": "c2119362d8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-FRAGILE-OBJECTIVES",
+   "name": "Fragile Objectives",
+   "page": "232",
+   "status": "missing",
+   "gap": "missions",
+   "record": "942bb263e0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-MOBILE-OBJECTIVES",
+   "name": "Mobile Objectives",
+   "page": "232",
+   "status": "missing",
+   "gap": "missions",
+   "record": "5dd92834de",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-MOBILE-OBJECTIVE-OFF-MAP",
+   "name": "Mobile Objectives — Displaced Off the Battlefield",
+   "page": "232-233",
+   "status": "missing",
+   "gap": "missions",
+   "record": "a2cc4a73e0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-MOBILE-OBJECTIVE-FORCED-DROP",
+   "name": "Mobile Objectives — Forced Drop",
+   "page": "233",
+   "status": "missing",
+   "gap": "missions",
+   "record": "254633c948",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-STACKING-OBJECTIVES",
+   "name": "Stacking Objectives",
+   "page": "233",
+   "status": "missing",
+   "gap": "missions",
+   "record": "548fb13d8e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-POTENTIAL-OBJECTIVES",
+   "name": "Potential Objectives",
+   "page": "233",
+   "status": "missing",
+   "gap": "missions",
+   "record": "20da582731",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-RANDOM-DURATION",
+   "name": "Random Duration",
+   "page": "233",
+   "status": "missing",
+   "gap": "missions",
+   "record": "fe0fb2da8c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-SCANNING",
+   "name": "Scanning",
+   "page": "233",
+   "status": "missing",
+   "gap": "missions",
+   "record": "8d528d92b8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-ASSETS-SCANNING",
+   "name": "Assets and Scanning",
+   "page": "233",
+   "status": "na",
+   "note": "No Battlefield Support units in the game.",
+   "record": "b0dacb6d98",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN2-WAVES",
+   "name": "Waves",
+   "page": "233",
+   "status": "missing",
+   "gap": "missions",
+   "record": "017f5879d9",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

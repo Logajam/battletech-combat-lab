@@ -1,0 +1,460 @@
+{
+ "book": "Core",
+ "title": "Other Actions",
+ "pages": "108-117",
+ "order": 7,
+ "rules": [
+  {
+   "id": "CR-OTH-SCOPE",
+   "name": "Other Actions — Chapter Scope",
+   "page": "110",
+   "status": "na",
+   "note": "An introduction.",
+   "record": "e68ba14382",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-BASICS",
+   "name": "Piloting Skill Rolls — Basics",
+   "page": "110",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::roll_psrs",
+    "piloting_rolls.rs::resolve_fall"
+   ],
+   "proof": "read",
+   "record": "34856e72bd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-AUTOMATIC-FAILURE",
+   "name": "PSR — Automatic Failure",
+   "page": "110",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::psr_auto_fail",
+    "piloting_rolls.rs::roll_psrs",
+    "piloting_rolls.rs::attack_phase_psr"
+   ],
+   "proof": "read",
+   "record": "b0fa3fd436",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-20-DAMAGE-ONCE",
+   "name": "PSR — 'Mech Damage (20+ Once Per Phase)",
+   "page": "110",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::attack_phase_psr",
+    "piloting_rolls.rs::snapshot_pre_attack_phase"
+   ],
+   "proof": "read",
+   "record": "2bc0137a96",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-NEGATIVE-MODIFIERS",
+   "name": "PSR — Negative Modifiers",
+   "page": "110",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::psr_modifier",
+    "piloting_rolls.rs::STAND_UP_MODIFIER"
+   ],
+   "proof": "read",
+   "note": "Mud and standing up are added to their own roll only.",
+   "record": "6100130c06",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-PRONE",
+   "name": "PSR — Prone 'Mechs",
+   "page": "110",
+   "status": "wrong",
+   "code": [
+    "piloting_rolls.rs::attack_phase_psr",
+    "domino.rs::displace_into_occupied",
+    "domino.rs::push_out"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_prone_mech_falls_again_in_a_domino"
+   ],
+   "note": "Right everywhere but in a domino effect.",
+   "gap": "prone-domino",
+   "record": "3f57da4b9a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-MAKING",
+   "name": "Making Piloting Skill Rolls",
+   "page": "110",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::roll_psrs",
+    "piloting_rolls.rs::preexisting_modifier",
+    "piloting_rolls.rs::special_case_modifier",
+    "piloting_rolls.rs::name_psr"
+   ],
+   "proof": "read",
+   "record": "c01e94ad82",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-MULTIPLE-ROLLS",
+   "name": "PSR — Multiple Rolls",
+   "page": "110",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::roll_psrs",
+    "piloting_rolls.rs::attack_phase_psr"
+   ],
+   "proof": "read",
+   "record": "64efe1da1e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-LEG-DAMAGE",
+   "name": "PSR — Leg Damage (One PSR Per Leg)",
+   "page": "110",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::psr_leg_actuators",
+    "piloting_rolls.rs::movement_psr_count",
+    "piloting_rolls.rs::attack_phase_psr",
+    "piloting_rolls.rs::damage_items"
+   ],
+   "proof": "read",
+   "note": "The worked example gives the same numbers.",
+   "record": "e618916511",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-TABLE",
+   "name": "Piloting Skill Roll Table",
+   "page": "111",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::attack_phase_psr",
+    "piloting_rolls.rs::damage_items",
+    "piloting_rolls.rs::special_items",
+    "piloting_rolls.rs::movement_psr_count",
+    "piloting_rolls.rs::hd_gyro_jump_adjust",
+    "terrain_rules.rs::psr_modifier",
+    "piloting_rolls.rs::ice_modifier",
+    "physical.rs::PUSH_PSR_MODIFIER",
+    "charge.rs::CHARGE_PSR_MODIFIER",
+    "dfa.rs::DFA_PSR_MODIFIER",
+    "domino.rs::DOMINO_PSR",
+    "domino.rs::ACCIDENTAL_TARGET_PSR"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/core_cert.rs::gap_a_prone_mech_falls_again_in_a_domino"
+   ],
+   "note": "Row by row. Not in the game: gravity, wind, building entry, unstable ground, avalanche, mobile objectives, sensor checks (their own entries).",
+   "record": "4ac277929c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-TIMING-MOVEMENT",
+   "name": "PSR Timing — Movement Phase",
+   "page": "113",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::walk_path",
+    "piloting_rolls.rs::check_movement_psr",
+    "orchestrator.rs::landing_psr"
+   ],
+   "proof": "read",
+   "record": "c185511ba2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-PSR-TIMING-OTHER",
+   "name": "PSR Timing — Attack Phases, Consciousness, Displacement",
+   "page": "113",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::resolve_weapon_phase_psr",
+    "piloting_rolls.rs::resolve_consciousness_checks",
+    "domino.rs::psr"
+   ],
+   "proof": "read",
+   "record": "e364ca8f7d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-SENSOR-CHECKS",
+   "name": "Sensor Checks",
+   "page": "113",
+   "status": "missing",
+   "note": "Nothing in the game asks for one yet.",
+   "gap": "sensor-checks",
+   "record": "2bb41408aa",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-DISPLACEMENT",
+   "name": "Displacement",
+   "page": "113-114",
+   "status": "correct",
+   "code": [
+    "movement_attacks.rs::displacement",
+    "domino.rs::displace_into_occupied",
+    "domino.rs::push_out",
+    "terrain_rules.rs::prepare_board"
+   ],
+   "proof": "read",
+   "note": "A water hex's level is its bottom, so the depth counts in the fall.",
+   "record": "2bc71fb63a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-DISPLACEMENT-SPECIAL",
+   "name": "Displacement — Special Cases",
+   "page": "114",
+   "status": "correct",
+   "code": [
+    "movement_attacks.rs::displacement",
+    "domino.rs::push_out",
+    "physical.rs::resolve_pushes",
+    "charge.rs::resolve_displacement"
+   ],
+   "proof": "read",
+   "note": "Off the map is destroyed; three levels up stops it. A building stops it as well (passive buildings).",
+   "record": "3ed91ca23a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-DOMINO-EFFECT",
+   "name": "Domino Effect",
+   "page": "114",
+   "status": "ruling",
+   "code": [
+    "domino.rs::push_out",
+    "domino.rs::legal_dodges",
+    "domino.rs::displace_into_occupied",
+    "setting#DOMINO_DODGE"
+   ],
+   "proof": "read",
+   "note": "The dodge is taken for the player when one is open, forward first: decided as MegaMek does (the owner, 2026-12-08).",
+   "record": "d4f13085e0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-FALLING-BASICS",
+   "name": "Falling — Basics",
+   "page": "115",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::resolve_fall",
+    "attack_resolution.rs::side_by_relative_hexside"
+   ],
+   "proof": "read",
+   "record": "83a098aba9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-FALL-LOCATION",
+   "name": "Location After a Fall",
+   "page": "115",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::walk_path",
+    "charge.rs::resolve_displacement",
+    "domino.rs::fell_into_occupied"
+   ],
+   "proof": "read",
+   "record": "562f5cc100",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-FALL-DAMAGE-MECH",
+   "name": "Falling Damage to a 'Mech",
+   "page": "115-116",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::fall_damage",
+    "piloting_rolls.rs::resolve_fall"
+   ],
+   "proof": "read",
+   "note": "One die for front or rear, 5-point groups.",
+   "record": "07a4966add",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-FALL-DAMAGE-MODIFIERS",
+   "name": "Falling Damage — Impact-Resistant Armor, Water, Wind",
+   "page": "115",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::reduce_attack_damage_for_armor",
+    "water.rs::fall_damage_divisor",
+    "piloting_rolls.rs::resolve_fall"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "note": "Wind is not in the game.",
+   "record": "97e2320005",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-FALL-DAMAGE-MECHWARRIOR",
+   "name": "Falling Damage to a MechWarrior",
+   "page": "115",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::resolve_fall"
+   ],
+   "proof": "read",
+   "record": "412e3afd1a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-ACCIDENTAL-FALL-FROM-ABOVE",
+   "name": "Accidental Falls From Above",
+   "page": "116",
+   "status": "correct",
+   "code": [
+    "domino.rs::fall_from_above",
+    "domino.rs::fall_from_above_damage",
+    "domino.rs::ACCIDENTAL_FALL_TN"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/fall_from_above.rs"
+   ],
+   "record": "71783ce287",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-FORBIDDEN-DISPLACEMENT",
+   "name": "Accidental Fall — Forbidden Displacement",
+   "page": "116",
+   "status": "correct",
+   "code": [
+    "domino.rs::fall_from_above",
+    "domino.rs::push_out"
+   ],
+   "proof": "read",
+   "record": "8f527c69b2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-MECHWARRIOR-HITS",
+   "name": "Damaging a MechWarrior",
+   "page": "117",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::is_destroyed",
+    "mech_state.rs::pilot_hit"
+   ],
+   "proof": "read",
+   "record": "3384270991",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-CONSCIOUSNESS-TABLE",
+   "name": "Consciousness Table (Warrior Data)",
+   "page": "117",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::consciousness_target_number"
+   ],
+   "proof": "read",
+   "record": "d50922f1af",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-MECHWARRIOR-DAMAGE-SOURCES",
+   "name": "MechWarrior Damage — Explosions and Head Hits",
+   "page": "117",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_explosion",
+    "attack_resolution.rs::resolve_hit",
+    "damage_resolution.rs::head_hit_pilot",
+    "movement_attacks.rs::apply_groups"
+   ],
+   "proof": "read",
+   "record": "9f7bbce366",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-LIFE-SUPPORT",
+   "name": "Life Support Damage Effects",
+   "page": "117",
+   "status": "partial",
+   "code": [
+    "water.rs::drowning",
+    "heat.rs::life_support_hits"
+   ],
+   "proof": "read",
+   "note": "See CR-DMG-LIFE-SUPPORT.",
+   "gap": "drown-roll",
+   "record": "506d93481a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-SEATBELT-CHECK",
+   "name": "Seatbelt Checks",
+   "page": "117",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::resolve_fall"
+   ],
+   "proof": "read",
+   "record": "b623b37509",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-CONSCIOUSNESS-ROLL",
+   "name": "Consciousness Rolls",
+   "page": "117",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::resolve_consciousness_checks"
+   ],
+   "proof": "read",
+   "record": "78aeb27758",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-CONSCIOUSNESS-TIMING",
+   "name": "Consciousness Roll Timing",
+   "page": "117",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::resolve_consciousness_checks",
+    "attack_resolution.rs::run_ranged_phase",
+    "physical.rs::run_physical_units",
+    "orchestrator.rs::do_move"
+   ],
+   "proof": "read",
+   "note": "One roll at the highest number, after the falls.",
+   "record": "d2e447dcc4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-OTH-UNCONSCIOUSNESS",
+   "name": "Unconsciousness and Recovering Consciousness",
+   "page": "117",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::resolve_end_phase_wakeup",
+    "mech_state.rs::all_crew_unconscious",
+    "mech_state.rs::is_immobile",
+    "piloting_rolls.rs::psr_auto_fail",
+    "forces.rs::can_select_move",
+    "forces.rs::can_select_fire"
+   ],
+   "proof": "read",
+   "record": "8b1a3880b4",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

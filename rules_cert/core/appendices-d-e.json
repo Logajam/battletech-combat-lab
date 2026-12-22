@@ -1,0 +1,521 @@
+{
+ "book": "Core",
+ "title": "Appendices (Appendix D Common Misconceptions; Appendix E Developer's Notes)",
+ "pages": "242-247",
+ "order": 14,
+ "rules": [
+  {
+   "id": "CR-APX-MISC-PLAY-1-NO-AUTO-HIT-ON-12",
+   "name": "Misconception: 12 always hits / 2 always fails",
+   "page": "242",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::finish_declaration",
+    "combat.rs::hit_probability",
+    "fire_modes.rs::jam_threshold"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::two_always_hits_thirteen_never"
+   ],
+   "record": "09380abbcd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-MOVE-1-ZERO-MP-NOT-IMMOBILE",
+   "name": "Misconception: 0 MP means immobile",
+   "page": "242",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::is_immobile"
+   ],
+   "proof": "read",
+   "record": "903e4bba7a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-MOVE-2-WATER-ENTRY-COST",
+   "name": "Misconception: entering Depth 1 water from Level 0 costs 2 MP",
+   "page": "242",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::terrain_cost",
+    "terrain_rules.rs::step_cost"
+   ],
+   "proof": "read",
+   "record": "bceb9d055c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-MOVE-3-JUMP-COST-FLAT",
+   "name": "Misconception: jumping costs extra MP per level crossed",
+   "page": "242",
+   "status": "correct",
+   "code": [
+    "combat.rs::build_jump_states"
+   ],
+   "proof": "read",
+   "record": "307fd3a2da",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-MOVE-4-JUMP-SHORTEST-PATH-ONLY",
+   "name": "Misconception: jumping may detour if shortest paths illegal",
+   "page": "242",
+   "status": "wrong",
+   "code": [
+    "combat.rs::build_jump_states"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_jump_uses_only_the_straight_line"
+   ],
+   "note": "Never allows an illegal jump, but refuses legal ones: it tries one shortest path, not all of them.",
+   "gap": "jump-path",
+   "record": "7b7c6d1120",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-MOVE-5-NO-CRAWLING",
+   "name": "Misconception: prone 'Mechs can crawl",
+   "page": "242",
+   "status": "correct",
+   "code": [
+    "move_options.rs::movement_options_all",
+    "piloting_rolls.rs::resolve_stand_attempt"
+   ],
+   "proof": "read",
+   "record": "5becbb3f8a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-1-OWN-HEX-TERRAIN-NOT-INTERVENING",
+   "name": "Misconception: woods in own hex blocks LOS one way",
+   "page": "242-243",
+   "status": "correct",
+   "code": [
+    "los.rs::trace_los_path"
+   ],
+   "proof": "read",
+   "record": "47c421dfb5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-2-FIRING-ARCS-VS-HIT-ZONES",
+   "name": "Misconception: firing arcs equal damage arcs",
+   "page": "242-243",
+   "status": "correct",
+   "code": [
+    "arcs.rs::arcs_between",
+    "attack_resolution.rs::attack_side",
+    "attack_resolution.rs::side_by_relative_hexside"
+   ],
+   "proof": "read",
+   "record": "f71db6ff69",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-3-TORSO-TWIST-NO-HIT-ZONE-CHANGE",
+   "name": "Misconception: torso twist changes hit zone",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::attack_side",
+    "arcs.rs::declare"
+   ],
+   "proof": "read",
+   "record": "2d23b98dbf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-4-ARM-FLIP-ELIGIBILITY",
+   "name": "Misconception: only named 'Mechs can flip arms",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "arcs.rs::can_flip_arms"
+   ],
+   "proof": "read",
+   "record": "7b0b1b7b61",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-5-MIN-RANGE-INCLUSIVE",
+   "name": "Misconception: no penalty at exactly minimum range",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "weapon_selection.rs::min_range_penalty"
+   ],
+   "proof": "read",
+   "record": "962f108deb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-6-SPOTTING-NOT-TAG",
+   "name": "Misconception: indirect-fire spotting enables TAG munitions",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "spotting.rs::tag_spot",
+    "tag.rs::roll_designation",
+    "artillery.rs::homing_candidates"
+   ],
+   "proof": "read",
+   "record": "1b58be884a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-7-DECLARE-THEN-RESOLVE",
+   "name": "Misconception: declare and resolve attacks per 'Mech",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase",
+    "attack_resolution.rs::finish_declaration"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/simultaneous_attacks.rs"
+   ],
+   "note": "One unit after another declares; damage waits until all have.",
+   "record": "8d99a1932a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-8-PARTIAL-COVER",
+   "name": "Misconception: partial cover uses Punch Location Table",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "los.rs::trace_los_path",
+    "attack_resolution.rs::resolve_hit"
+   ],
+   "proof": "read",
+   "record": "6f798156d6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-9-PHYSICAL-NOT-PSR",
+   "name": "Misconception: physical attacks are PSRs",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "physical.rs::base_tn",
+    "physical.rs::base_parts_for"
+   ],
+   "proof": "read",
+   "record": "2fcd0d1ccd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-10-CHARGE-PATH-AND-MODE",
+   "name": "Misconception: charges must be straight-line and running",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "charge.rs::to_hit",
+    "drawn_route.rs::finish_charge",
+    "move_options.rs::movement_options_all"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/drawn_stand_charge.rs"
+   ],
+   "record": "ec9485fdf6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-11-CHARGE-COUNTS-TARGET-HEX",
+   "name": "Misconception: charge damage excludes target hex",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "charge.rs::target_damage",
+    "drawn_route.rs::finish_charge"
+   ],
+   "proof": "read",
+   "record": "dea5a08d9b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-12-ONE-PHYSICAL-WEAPON",
+   "name": "Misconception: two physical weapon attacks per phase",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "physical.rs::weapon_options",
+    "physical_gear.rs::blade_punch",
+    "physical_gear.rs::lances"
+   ],
+   "proof": "read",
+   "record": "398fe5d7d7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-13-PHYSICAL-WEAPON-HIT-TABLE",
+   "name": "Misconception: hatchets always use Punch Location Table",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "physical.rs::physical_weapon_spec",
+    "physical.rs::PHYSICAL_WEAPON_TABLE_CHOICE",
+    "physical.rs::club_options"
+   ],
+   "proof": "read",
+   "record": "a7c0315336",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-COMBAT-14-PUSH-DIRECTLY-AHEAD",
+   "name": "Misconception: push any 'Mech in front arc / via torso twist",
+   "page": "243",
+   "status": "correct",
+   "code": [
+    "physical.rs::push_option",
+    "physical.rs::resolve_pushes"
+   ],
+   "proof": "read",
+   "note": "When a push may be made at all is under CR-CMB2-PUSH.",
+   "record": "99ce5acae3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-DMG-1-EMPTY-LOCATION-CRIT-TRANSFERS",
+   "name": "Misconception: crits to empty locations are wasted",
+   "page": "244",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::resolve_critical",
+    "mech_state.rs::snapshot_round_capability"
+   ],
+   "proof": "read",
+   "record": "86c928c4bc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-DMG-2-DESTROYED-UNITS-STILL-ATTACK",
+   "name": "Misconception: destroyed 'Mech loses unresolved attacks",
+   "page": "244",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase",
+    "events.rs::Battle::sweep_destroyed"
+   ],
+   "proof": "read",
+   "record": "0c8a865d07",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-DMG-3-GYRO-NOT-DESTRUCTION",
+   "name": "Misconception: destroyed gyro destroys the 'Mech",
+   "page": "244",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::is_destroyed",
+    "mech_state.rs::is_immobile",
+    "setting#FIGHT_TO_THE_DEATH"
+   ],
+   "proof": "read",
+   "note": "With that option off a 'Mech without a gyro counts as out of the fight: the game's own setting, not the book.",
+   "record": "de26419e23",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-DMG-4-CRIT-SLOT-ROLL-ALWAYS",
+   "name": "Misconception: lone item in lower block auto-hit",
+   "page": "244",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::roll_critical_slot"
+   ],
+   "proof": "read",
+   "record": "064529ac12",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-DMG-5-RESOLUTION-ORDER-MATTERS",
+   "name": "Misconception: damage resolution order doesn't matter",
+   "page": "244",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase",
+    "attack_resolution.rs::salvo_key"
+   ],
+   "proof": "read",
+   "record": "c0f4235ceb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-DMG-6-DESTROYED-MECHS-REMOVED",
+   "name": "Misconception: wrecks remain and block hexes",
+   "page": "244",
+   "status": "correct",
+   "code": [
+    "events.rs::Battle::sweep_destroyed",
+    "forces.rs::occupied_labels"
+   ],
+   "proof": "read",
+   "record": "1e7aed2be5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-HEAT-1-HIGHEST-AVOID-ROLL-ONLY",
+   "name": "Misconception: roll every lower shutdown/ammo avoid number",
+   "page": "244",
+   "status": "correct",
+   "code": [
+    "heat.rs::check_shutdown",
+    "heat.rs::overheat_checks",
+    "heat.rs::check_ammo_explosion"
+   ],
+   "proof": "read",
+   "record": "a500f540b0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-OTHER-1-PSRS-STACK",
+   "name": "Misconception: PSRs don't stack",
+   "page": "245",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::attack_phase_psr",
+    "piloting_rolls.rs::phase_start_items"
+   ],
+   "proof": "read",
+   "record": "aa5c2248fc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-OTHER-2-JUMP-INTO-WATER-PSR",
+   "name": "Misconception: no PSR for jumping into water",
+   "page": "245",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::landing_psr"
+   ],
+   "proof": "read",
+   "record": "40a57c5ac5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-OTHER-3-JUMP-INTO-WOODS-NO-PSR",
+   "name": "Misconception: PSR for jumping into woods",
+   "page": "245",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::landing_psr"
+   ],
+   "proof": "read",
+   "record": "5cd53dd191",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-OTHER-4-RUNNING-INTO-WATER-PSR",
+   "name": "Misconception: no PSR running between water hexes",
+   "page": "245",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::step_psrs",
+    "orchestrator.rs::walk_path"
+   ],
+   "proof": "read",
+   "record": "3155244517",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-OTHER-5-20-DAMAGE-MOD-FLAT",
+   "name": "Misconception: 20+ damage PSR modifier scales",
+   "page": "245",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::attack_phase_psr"
+   ],
+   "proof": "read",
+   "record": "2b5814f29c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-OTHER-6-SEATBELT-CHECK-MODS",
+   "name": "Misconception: fall pilot-damage PSR uses standard modifiers",
+   "page": "245",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::resolve_fall"
+   ],
+   "proof": "read",
+   "record": "591e403b20",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-URBAN-1-NO-GROUND-MOVE-TO-ROOF",
+   "name": "Misconception: ground movement onto adjacent roof",
+   "page": "245",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::prepare_board"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "record": "dce43c1b1c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-MISC-WEAP-1-ECM-VS-STREAK",
+   "name": "Misconception: ECM affects Streak missiles",
+   "page": "245",
+   "status": "partial",
+   "code": [
+    "electronics.rs::control_for",
+    "electronics.rs::angel_field"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_neighbours_angel_ecm_does_not_stop_a_streak"
+   ],
+   "note": "Ordinary ECM never matters: right. Angel ECM counts only on the target itself.",
+   "gap": "ecm-neighbour",
+   "record": "63ca10b98a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-DEV-BACKWARD-COMPATIBILITY",
+   "name": "Developer intent: record sheet and stat compatibility",
+   "page": "247",
+   "status": "na",
+   "note": "The designers' notes on why rules changed.",
+   "record": "cf2e9dd66d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-DEV-SUPPORT-UNITS-BFS",
+   "name": "Developer intent: support units via BFS",
+   "page": "246",
+   "status": "na",
+   "note": "The designers' notes on why rules changed.",
+   "record": "4494bd850f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-DEV-TW-HISTORICAL-CHANGES",
+   "name": "Developer notes: Total Warfare-era rule changes",
+   "page": "246",
+   "status": "na",
+   "note": "The designers' notes on why rules changed.",
+   "record": "e4bc0a0c87",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-DEV-AREAS-ADJUSTED",
+   "name": "Developer notes: areas targeted for adjustment in this edition",
+   "page": "246-247",
+   "status": "na",
+   "note": "The designers' notes on why rules changed.",
+   "record": "66d5952155",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

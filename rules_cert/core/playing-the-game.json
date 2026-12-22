@@ -1,0 +1,889 @@
+{
+ "book": "Core",
+ "title": "Playing the Game",
+ "pages": "32-41",
+ "order": 1,
+ "rules": [
+  {
+   "id": "CR-PLAY-TERM-MECH",
+   "name": "Game Term — 'Mech",
+   "page": "32",
+   "status": "na",
+   "note": "A definition.",
+   "record": "bd60b63bda",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-QUAD-MECH",
+   "name": "Game Term — Quad 'Mech",
+   "page": "32",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::QUAD_TYPES",
+    "mech_state.rs::is_quad",
+    "mech_state.rs::Mech::new"
+   ],
+   "proof": "read",
+   "note": "Four leg locations instead of arms; a quad's own rules are certified under Appendix B.",
+   "record": "27d7b7d2f0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-TRIPOD-MECH",
+   "name": "Game Term — Tripod 'Mech",
+   "page": "32",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::Mech::new",
+    "mech_state.rs::tripod_pilot_modifier"
+   ],
+   "proof": "read",
+   "note": "Two arms and three legs; a tripod's own rules are certified under Appendix A.",
+   "record": "9c978055ba",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-SUPERHEAVY-MECH",
+   "name": "Game Term — Superheavy 'Mech",
+   "page": "32",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::is_superheavy",
+    "mech_state.rs::SUPERHEAVY_MIN_TONS"
+   ],
+   "proof": "read",
+   "note": "Above 100 tons; its own rules are certified under Appendix C.",
+   "record": "6f37e08d7e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-OMNIMECH",
+   "name": "Game Term — OmniMech",
+   "page": "32",
+   "status": "na",
+   "note": "A construction feature: nothing in play depends on it.",
+   "record": "8d21cdc390",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-ASSET",
+   "name": "Game Term — Asset",
+   "page": "32",
+   "status": "na",
+   "note": "The game has no Battlefield Support units. Vehicles and infantry are planned as full units, not Assets (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "0e89e56d98",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-GROUND-ASSET",
+   "name": "Game Term — Ground Asset",
+   "page": "32",
+   "status": "na",
+   "note": "No Battlefield Support units in the game.",
+   "record": "21f1b5525e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-AIR-ASSET",
+   "name": "Game Term — Air Asset",
+   "page": "33",
+   "status": "na",
+   "note": "No Battlefield Support units in the game.",
+   "record": "bb3b2d437e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-UNIT",
+   "name": "Game Term — Unit",
+   "page": "33",
+   "status": "na",
+   "note": "A definition; every unit in the game is a 'Mech today.",
+   "record": "6a0a930469",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-BATTLE-VALUE",
+   "name": "Game Term — Battle Value (BV)",
+   "page": "33",
+   "status": "na",
+   "note": "A definition here. Battle Value itself is worked out from the construction rules, not from this book.",
+   "record": "abf18cf15a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-MOVEMENT-POINTS",
+   "name": "Game Term — Movement Points (MP)",
+   "page": "33",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::compute_walk_mp",
+    "mech_state.rs::running_mp_at",
+    "mech_state.rs::compute_jump_mp",
+    "orchestrator.rs::move_budget"
+   ],
+   "proof": "read",
+   "note": "The mode picked sets the MP; costs are certified under Movement.",
+   "record": "7287ca4fdb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-TARGET",
+   "name": "Game Term — Target",
+   "page": "33",
+   "status": "correct",
+   "code": [
+    "forces.rs::choose_target",
+    "play_session.rs::Screen::target",
+    "forces.rs::enemies_of"
+   ],
+   "proof": "read",
+   "note": "Only enemies, hexes and buildings can be picked; area damage still reaches friends (artillery.rs).",
+   "record": "33bd9b4522",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-TARGET-NUMBER",
+   "name": "Game Term — Target Number (TN)",
+   "page": "33",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase",
+    "combat.rs::hit_probability",
+    "piloting_rolls.rs::roll_psrs"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::two_always_hits_thirteen_never"
+   ],
+   "note": "A number of 2 or less always succeeds, 13 or more cannot be rolled.",
+   "record": "326023130d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-MODIFIED-TARGET-NUMBER",
+   "name": "Game Term — Modified Target Number",
+   "page": "33",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::weapon_attack_parts",
+    "tn_parts.rs::close"
+   ],
+   "proof": "read",
+   "note": "Every item that is added is shown to the player by name.",
+   "record": "1738cdf0f0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-AMM",
+   "name": "Game Term — Attacker Movement Modifier (AMM)",
+   "page": "33",
+   "status": "correct",
+   "code": [
+    "combat.rs::mode_to_amm"
+   ],
+   "proof": "read",
+   "note": "See CR-CMB1-AMM.",
+   "record": "1b98acea86",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-TMM",
+   "name": "Game Term — Target Movement Modifier (TMM)",
+   "page": "33",
+   "status": "correct",
+   "code": [
+    "combat.rs::fc_to_tmm",
+    "attack_resolution.rs::target_tmm"
+   ],
+   "proof": "tested",
+   "tests": [
+    "combat.rs::test::target_movement_bands"
+   ],
+   "record": "73f5f4c4cf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-MARGIN-OF-SUCCESS-FAILURE",
+   "name": "Game Term — Margin of Success/Failure (MoS/MoF)",
+   "page": "34",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::resolve_area_miss"
+   ],
+   "proof": "read",
+   "note": "The margin only matters where a rule asks for it (scatter); worked out as number less roll.",
+   "record": "684ffd53a5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-LINE-OF-SIGHT",
+   "name": "Game Term — Line of Sight (LOS)",
+   "page": "34",
+   "status": "correct",
+   "code": [
+    "los.rs::trace_los_path"
+   ],
+   "proof": "read",
+   "note": "See the Line of Sight entries in Combat.",
+   "record": "f23e34c386",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-ARMOR-VALUE",
+   "name": "Game Term — Armor Value",
+   "page": "34",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::Location"
+   ],
+   "proof": "read",
+   "note": "Armor and rear armor per location; torsos only have the second.",
+   "record": "68dbe9819f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-DAMAGE-VALUE",
+   "name": "Game Term — Damage Value",
+   "page": "34",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::damage_per"
+   ],
+   "proof": "read",
+   "note": "Weapon values are certified under the weapon tables.",
+   "record": "7cb767cea7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-LOCATION",
+   "name": "Game Term — Location",
+   "page": "34",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::Mech::new",
+    "damage_resolution.rs::transfer_map"
+   ],
+   "proof": "read",
+   "note": "Eight locations; nine on a tripod.",
+   "record": "57e366b9d9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-SLOT",
+   "name": "Game Term — Slot",
+   "page": "34",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::Mech::new",
+    "damage_resolution.rs::roll_critical_slot"
+   ],
+   "proof": "read",
+   "note": "6 slots in head and legs, 12 elsewhere. A superheavy's double-size slots: Appendix C.",
+   "record": "0737c2f9ad",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-LEVEL",
+   "name": "Game Term — Level",
+   "page": "34",
+   "status": "correct",
+   "code": [
+    "los.rs::mech_height",
+    "terrain_rules.rs::step_cost"
+   ],
+   "proof": "read",
+   "note": "A standing 'Mech is two levels high.",
+   "record": "b9556a4431",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-SUBLEVELS-DEPTHS",
+   "name": "Game Term — Sublevels and Depths",
+   "page": "34",
+   "status": "correct",
+   "code": [
+    "los.rs::trace_los_path",
+    "water.rs::depth_at"
+   ],
+   "proof": "read",
+   "note": "Map files carry negative levels and water depths separately.",
+   "record": "ea263a4b76",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-BATTLEFIELD",
+   "name": "Game Term — Battlefield",
+   "page": "35",
+   "status": "na",
+   "note": "A definition.",
+   "record": "8644e6a986",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-TERM-MISSION",
+   "name": "Game Term — Mission",
+   "page": "35",
+   "status": "na",
+   "note": "A definition; Missions are not part of the game (see the Missions chapters).",
+   "record": "8ed32f29d2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-COMPONENT-COUNTERS",
+   "name": "Components — Counters",
+   "page": "35",
+   "status": "na",
+   "note": "Physical counters. The map editor and the hex effects do this work.",
+   "record": "d90130789b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-COMPONENT-DICE",
+   "name": "Components — Dice (1D6, 2D6, 1D3)",
+   "page": "35",
+   "status": "correct",
+   "code": [
+    "battle.rs::TapeDice::roll_2d6",
+    "battle.rs::TapeDice::pick_number"
+   ],
+   "proof": "read",
+   "note": "Two separate dice added; single dice by pick_number. No rule in the game rolls 1D3.",
+   "record": "5cbeccc2a7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-COMPONENT-MAPS",
+   "name": "Components — MapPacks and BattleMats",
+   "page": "35",
+   "status": "na",
+   "note": "Physical maps; the game reads MegaMek board files of any size.",
+   "record": "e7dcf64482",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-RECORD-SHEET-OPEN-INFORMATION",
+   "name": "'Mech Record Sheet — Purpose and Open Information",
+   "page": "36",
+   "status": "correct",
+   "code": [
+    "play_session.rs::units_json",
+    "web/play_panels.js::openInsp",
+    "web/play_panels.js::tabPage"
+   ],
+   "proof": "read",
+   "note": "Any unit's whole sheet, friend or enemy, opens at any time.",
+   "record": "502ce1984d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-RECORD-SHEET-ARMOR-IS-DIAGRAMS",
+   "name": "Record Sheet — Armor and Internal Structure Diagrams",
+   "page": "36",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_damage",
+    "damage_resolution.rs::transfer_map",
+    "web/play_panels.js::tabArmor",
+    "web/play_panels.js::tabPips"
+   ],
+   "proof": "read",
+   "note": "Transfer and destruction are certified under Damage.",
+   "record": "30dc4b0642",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-RECORD-SHEET-MECH-DATA",
+   "name": "Record Sheet — 'Mech Data",
+   "page": "36",
+   "status": "na",
+   "note": "Layout of a paper sheet.",
+   "record": "da289bb2b1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-RECORD-SHEET-WARRIOR-DATA",
+   "name": "Record Sheet — Warrior Data",
+   "page": "36",
+   "status": "na",
+   "note": "Layout of a paper sheet; the page shows skills, hits and consciousness.",
+   "record": "7346254491",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-RECORD-SHEET-CRITICAL-HIT-TABLE",
+   "name": "Record Sheet — Critical Hit Table",
+   "page": "36",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::display_crits",
+    "web/play_panels.js::tabCrits"
+   ],
+   "proof": "read",
+   "note": "The page shows every slot with its state.",
+   "record": "b6f9f4258f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-RECORD-SHEET-HEAT",
+   "name": "Record Sheet — Heat Data and Heat Scale",
+   "page": "36",
+   "status": "correct",
+   "code": [
+    "web/play_panels.js::tabHeat",
+    "heat.rs::OVERFLOW_HEAT"
+   ],
+   "proof": "read",
+   "note": "See the Heat chapter for the levels.",
+   "record": "2c97d8f4ce",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-RECORD-SHEET-SAMPLE-HEAT-DATA",
+   "name": "Sample Record Sheet Heat Data Effects (figure)",
+   "page": "36",
+   "status": "correct",
+   "code": [
+    "heat.rs::MP_PENALTY_BY_HEAT",
+    "heat.rs::FIRE_MODIFIER_BY_HEAT",
+    "heat.rs::SHUTDOWN_AVOID_BY_HEAT",
+    "heat.rs::AMMO_AVOID_BY_HEAT",
+    "heat.rs::SHUTDOWN_AUTOMATIC_HEAT"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::heat_scale_matches_the_sheet"
+   ],
+   "record": "ff6d5df1e7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-SCALE",
+   "name": "Scale",
+   "page": "36",
+   "status": "na",
+   "note": "Real-world scale; no effect on play.",
+   "record": "045cae2958",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-LEVEL-HEIGHT",
+   "name": "Level (Hex Height)",
+   "page": "36-37",
+   "status": "correct",
+   "code": [
+    "los.rs::mech_height",
+    "board_parser.rs::parse_features"
+   ],
+   "proof": "read",
+   "note": "Unmarked hexes are level 0.",
+   "record": "2e93c889b2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-MECHWARRIOR-SKILLS",
+   "name": "MechWarrior Skills",
+   "page": "37",
+   "status": "correct",
+   "code": [
+    "setup.rs::UnitSetup",
+    "mech_state.rs::Mech"
+   ],
+   "proof": "read",
+   "note": "Gunnery and Piloting per warrior, lower is better.",
+   "record": "803bf6900a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-DEFAULT-SKILL-RATINGS",
+   "name": "Default Skill Ratings",
+   "page": "37",
+   "status": "correct",
+   "code": [
+    "setting#FORCE_DEFAULTS",
+    "setting#PILOTING",
+    "setup.rs::roster"
+   ],
+   "proof": "read",
+   "note": "4/5 unless the setup says otherwise.",
+   "record": "9a233117b4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-GUNNERY-BASE-TN",
+   "name": "Gunnery Skill Rating — Base TN",
+   "page": "37",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::weapon_attack_tns",
+    "attack_resolution.rs::run_ranged_phase"
+   ],
+   "proof": "read",
+   "note": "The shooter's Gunnery is the first item of every ranged number.",
+   "record": "7d2ff7a356",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-PILOTING-SKILL-ROLLS",
+   "name": "Piloting Skill Rolls (PSR) and Physical Attack Base TN",
+   "page": "37",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::roll_psrs",
+    "physical.rs::base_tn"
+   ],
+   "proof": "read",
+   "note": "See Other Actions and Physical Attacks.",
+   "record": "80478d759d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-DAMAGING-WARRIOR",
+   "name": "Damaging a MechWarrior (reference)",
+   "page": "37",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::pilot_hit",
+    "damage_resolution.rs::head_hit_pilot",
+    "piloting_rolls.rs::resolve_fall"
+   ],
+   "proof": "read",
+   "note": "A pointer to the full rule (CR-ACT entries).",
+   "record": "5ca76351bb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-OPTIONAL-RULES-AGREEMENT",
+   "name": "Optional Rules Agreement",
+   "page": "37",
+   "status": "correct",
+   "code": [
+    "setting#INITIATIVE_DIE",
+    "setting#FLOATING_CRITICALS",
+    "setting#FORCED_WITHDRAWAL",
+    "setting#SIMULTANEOUS_ATTACKS"
+   ],
+   "proof": "read",
+   "note": "Every optional rule is a setting of the battle, fixed before it starts and shown to all players.",
+   "record": "5d0659f984",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-DEPLOYMENT-DEFAULT",
+   "name": "Default Deployment",
+   "page": "37",
+   "status": "partial",
+   "code": [
+    "orchestrator.rs::deploy_teams",
+    "orchestrator.rs::edges_for_teams",
+    "orchestrator.rs::walk_on_edge",
+    "move_options.rs::entry_options",
+    "orchestrator.rs::do_move",
+    "setup.rs::apply_start_states",
+    "setup.rs::attach_mech_config",
+    "setting#DEPLOYMENT",
+    "setting#HOME_EDGE_CHOICE",
+    "play_session.rs::Screen::deploy",
+    "web/play_questions.js::HANDLERS.deploy"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/start_states.rs"
+   ],
+   "note": "Opposite home edges, units walk on when their turn to move comes, facing and mode free, MP count from the first hex on the map, a unit that cannot enter is destroyed, heat 0, gear on or off as chosen. The loser's CHOICE of edge is not offered: it is rolled or set in the options.",
+   "gap": "home-edge",
+   "record": "89c4d4732e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-AMMO-BIN-LOADS",
+   "name": "Ammo Bin Loads",
+   "page": "37",
+   "status": "correct",
+   "code": [
+    "ammo.rs::attach_ammo",
+    "ammo.rs::halve_bin",
+    "ammo.rs::choose_bin_munition",
+    "ammo.rs::munition_multiplier",
+    "setup.rs::attach_mech_config"
+   ],
+   "proof": "read",
+   "note": "Full bins, or half loads rounded down before a special munition's multiplier.",
+   "record": "54f6261d87",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-SEQUENCE-OF-PLAY",
+   "name": "Sequence of Play",
+   "page": "39",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::play_turn"
+   ],
+   "proof": "read",
+   "note": "Initiative, movement, ranged, physical, heat, end: each finished before the next.",
+   "record": "d5ac5276a7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-MOVING-MULTIPLE-MECHS",
+   "name": "Tactics — Moving Multiple 'Mechs",
+   "page": "39",
+   "status": "na",
+   "note": "A table shortcut players may agree on; the game always alternates.",
+   "record": "6d1ee72964",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-INITIATIVE-PHASE",
+   "name": "Initiative Phase",
+   "page": "39",
+   "status": "correct",
+   "code": [
+    "forces.rs::initiative_order_with",
+    "forces.rs::turn_initiative_order"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/initiative_die.rs"
+   ],
+   "note": "Ties are rolled again among the tied sides with the same modifiers; only the best equipment modifier counts, the Initiative Die adds to it.",
+   "record": "13ad2e6f81",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-INITIATIVE-DIE",
+   "name": "Initiative Die",
+   "page": "39",
+   "status": "correct",
+   "code": [
+    "forces.rs::turn_initiative_order",
+    "forces.rs::INITIATIVE_DIE_MAX",
+    "setting#INITIATIVE_DIE"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/initiative_die.rs"
+   ],
+   "note": "Optional, off by default.",
+   "record": "2432e5b845",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-ALTERNATE-INITIATIVE",
+   "name": "Tactics — Alternate Initiative",
+   "page": "39",
+   "status": "na",
+   "note": "Other ways to draw initiative are the players' own.",
+   "record": "5e894c442b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-MOVEMENT-PHASE",
+   "name": "Movement Phase",
+   "page": "39",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::phase_movement",
+    "forces.rs::Activation::next",
+    "forces.rs::can_select_move",
+    "play_session.rs::Screen::move_order",
+    "web/play_questions.js::HANDLERS.move_order"
+   ],
+   "proof": "read",
+   "note": "The loser moves first; standing still uses the selection; immobile 'Mechs are passed over.",
+   "record": "087cc432df",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-RANGED-ATTACK-PHASE-DECLARATION",
+   "name": "Ranged Attack Phase — Fire Selection and Declaration",
+   "page": "39",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase",
+    "forces.rs::Activation::next",
+    "forces.rs::can_select_fire",
+    "play_session.rs::Screen::fire_order",
+    "play_session.rs::Screen::declaration",
+    "arcs.rs::declare"
+   ],
+   "proof": "read",
+   "note": "The loser declares first; twist or arm flip goes with the declaration; nothing can be changed once sent.",
+   "record": "dc3c42d461",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-RANGED-ATTACK-PHASE-RESOLUTION",
+   "name": "Ranged Attack Phase — Resolving Weapons Fire",
+   "page": "39-40",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase",
+    "piloting_rolls.rs::resolve_attack_phase_psr",
+    "piloting_rolls.rs::resolve_consciousness_checks"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/simultaneous_attacks.rs"
+   ],
+   "note": "All declared attacks are made, whatever has been destroyed since; each hit is finished before the next; Piloting rolls follow the attacks, consciousness rolls follow those.",
+   "record": "e428884344",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-PHYSICAL-ATTACK-PHASE",
+   "name": "Physical Attack Phase",
+   "page": "40",
+   "status": "correct",
+   "code": [
+    "physical.rs::run_physical_units",
+    "orchestrator.rs::play_turn"
+   ],
+   "proof": "read",
+   "note": "See Physical Attacks.",
+   "record": "59c9959dc4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-HEAT-PHASE",
+   "name": "Heat Phase",
+   "page": "40",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::phase_heat",
+    "heat.rs::resolve_heat_phase",
+    "heat.rs::try_restart"
+   ],
+   "proof": "read",
+   "note": "See the Heat chapter.",
+   "record": "82acb0a777",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-END-PHASE",
+   "name": "End Phase",
+   "page": "40",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::phase_end",
+    "water.rs::drowning",
+    "piloting_rolls.rs::resolve_end_phase_wakeup",
+    "arcs.rs::end_turn",
+    "play_session.rs::apply_switches",
+    "play_session.rs::Screen::end_phase"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/forced_withdrawal.rs",
+    "tests/activated_gear.rs"
+   ],
+   "note": "Waking up, twist and arms back, drowning, heat sinks and activated gear on and off, Forced Withdrawal are built. Asset, objective and scan steps do not apply.",
+   "record": "0806e6cedd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-JUST-START-SHOOTING",
+   "name": "Tactics — Just Start Shooting",
+   "page": "40",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase"
+   ],
+   "proof": "read",
+   "note": "Declaring and resolving are always separate steps.",
+   "record": "46e00d8cee",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-SEGMENTED-FIRE",
+   "name": "Tactics — Segmented Fire",
+   "page": "40",
+   "status": "correct",
+   "code": [
+    "setting#SIMULTANEOUS_ATTACKS",
+    "attack_resolution.rs::run_ranged_phase"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/simultaneous_attacks.rs"
+   ],
+   "note": "The optional way (all rolls before any damage) is the setting SIMULTANEOUS_ATTACKS, off by default.",
+   "record": "4bdca1ce18",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-VICTORY-CONDITIONS",
+   "name": "Victory Conditions",
+   "page": "41",
+   "status": "partial",
+   "code": [
+    "orchestrator.rs::conclude",
+    "orchestrator.rs::finish",
+    "setting#FIGHT_TO_THE_DEATH",
+    "setting#MAX_TURNS"
+   ],
+   "proof": "read",
+   "note": "The last side standing wins; both wiped out in one turn is a draw. The other draw (nobody left can move or hurt anyone) is not recognised: the battle runs to its turn limit.",
+   "gap": "stalemate",
+   "record": "73fc755494",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-UNEQUAL-NUMBERS",
+   "name": "Unequal Numbers",
+   "page": "41",
+   "status": "correct",
+   "code": [
+    "forces.rs::Activation::new",
+    "forces.rs::Activation::next",
+    "forces.rs::can_select_move",
+    "forces.rs::can_select_fire"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::unequal_numbers_examples"
+   ],
+   "record": "3edbd7b174",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-UNEQUAL-NUMBERS-EXAMPLE-1",
+   "name": "Unequal Numbers Example 1 (Side A 18 vs Side B 10)",
+   "page": "41",
+   "status": "correct",
+   "code": [
+    "forces.rs::Activation::next"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::unequal_numbers_examples"
+   ],
+   "record": "743433ade3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-UNEQUAL-NUMBERS-EXAMPLE-2",
+   "name": "Unequal Numbers Example 2 (Side A 14 vs Side B 5)",
+   "page": "41",
+   "status": "correct",
+   "code": [
+    "forces.rs::Activation::next"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::unequal_numbers_examples"
+   ],
+   "record": "f3b8c7fbe5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-PLAY-VISUALIZING-UNEQUAL-NUMBERS",
+   "name": "Tactics — Visualizing Unequal Numbers of Units",
+   "page": "41",
+   "status": "na",
+   "note": "A table aid; the page draws who is next itself.",
+   "record": "85292a4db6",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

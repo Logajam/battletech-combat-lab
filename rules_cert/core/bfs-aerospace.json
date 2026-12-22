@@ -1,0 +1,737 @@
+{
+ "book": "Core",
+ "title": "\"BFS: Aerospace (Battlefield Support: Aerospace)\"",
+ "pages": "158-177",
+ "order": 19,
+ "rules": [
+  {
+   "id": "CR-AERO-SCOPE",
+   "name": "BFS Aerospace — Scope and Optional Status",
+   "page": "160",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "7107ca5a01",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-BFS-INTEGRATION",
+   "name": "Battlefield Support Integration",
+   "page": "160",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "f5ea6c7012",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-BV-INTEGRATION",
+   "name": "Battle Value Integration for Air Assets",
+   "page": "160",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "1959f6b74e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ASSET-CARD",
+   "name": "Air Asset Card Fields",
+   "page": "160-161",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "7cd3169f22",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ORGANIZATION-SHEETS",
+   "name": "Air Asset Organization Sheets",
+   "page": "161",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "9238cd55e3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SIMPLIFICATIONS",
+   "name": "Simplifications Principle",
+   "page": "162",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "2f2b33fe8e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SETUP",
+   "name": "Air Asset Setup",
+   "page": "162",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "0a16b44071",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-COMMITTING",
+   "name": "Committing Fighters",
+   "page": "162",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "13611864ce",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-AIR-ACTION-DECLARATION",
+   "name": "Air Action Declaration Step",
+   "page": "163",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "25f772a7a6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ACTION-REMAIN-ON-STATION",
+   "name": "Air Action — Remain on Station",
+   "page": "163",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "90766c68ed",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ACTION-INTERCEPT",
+   "name": "Air Action — Intercept Duty",
+   "page": "163",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "f6da7ee971",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ACTION-GROUND-SUPPORT",
+   "name": "Air Action — Ground Support Duty",
+   "page": "163",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "915ebd2f69",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ACTION-ESCORT",
+   "name": "Air Action — Escort Duty",
+   "page": "163",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "f7c6b5bf7a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-RESOLVING-ACTIONS",
+   "name": "Resolving Air Actions — Order",
+   "page": "163",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "b81861592c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-OPERATING-ORDER",
+   "name": "Operating Order (Tactics box)",
+   "page": "163",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "3b820d69fa",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-AIR-TARGETING-SUMMARY",
+   "name": "Air-to-Air Target Assignment Key Points",
+   "page": "164",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "3453ee15d3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ESCORTS",
+   "name": "Escorts",
+   "page": "164",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "55cb0198c1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ESCORT-TARGET-ASSIGNMENT",
+   "name": "Assigning Escorts to Targets",
+   "page": "164",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "fd1538c330",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-INTERCEPTION",
+   "name": "Interception",
+   "page": "164",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "47992af472",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ENGAGEMENT-RESOLUTION",
+   "name": "Engagement Resolution Sequence (Tactics box)",
+   "page": "164",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "97464a7004",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-FLOATING-INTERCEPTORS",
+   "name": "Floating Interceptors",
+   "page": "164",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "b7bdfe95e7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ENGAGEMENT",
+   "name": "The Engagement",
+   "page": "164-165",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "255834ef1d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-INTERCEPTOR-VS-INTERCEPTOR",
+   "name": "Interceptor vs. Interceptor",
+   "page": "165",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "76593e2bcf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-INTERCEPTOR-VS-ESCORT",
+   "name": "Interceptor vs. Escort",
+   "page": "165",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "eb9c60998b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-INTERCEPTOR-VS-SUPPORT",
+   "name": "Interceptor vs. Support Run",
+   "page": "165",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "fb13e7f9d5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-MULTIPLE-COMBATANTS",
+   "name": "Multiple Combatants",
+   "page": "165",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "a77ec62870",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-AIR-TO-AIR-ATTACK",
+   "name": "Making an Air-to-Air Attack",
+   "page": "165",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "e540707c9f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-RESOLVING-HITS",
+   "name": "Resolving Air-to-Air Hits",
+   "page": "165",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "54c3ab7773",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-ENGAGEMENT-MODIFIERS-TABLE",
+   "name": "Engagement Modifiers Table",
+   "page": "165",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "c6ffa5ec5d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-GROUND-SUPPORT",
+   "name": "Ground Support (Support Runs)",
+   "page": "167",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "7f21aba16d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SUPPORT-LOS",
+   "name": "Support Run Line of Sight",
+   "page": "167",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "cd72f595c2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-PLACEMENT-AND-RANGE",
+   "name": "Support Run Placement and Range",
+   "page": "167-168",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "3d92738e5b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SUPPORT-FIRING-ARCS",
+   "name": "Support Firing Arcs",
+   "page": "168",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "a58bd85fe5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-BOMB-ATTACKS",
+   "name": "Bomb Attacks",
+   "page": "169",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "49f3005905",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-MISSED-BOMBS",
+   "name": "Missed Bomb Attacks (Scatter)",
+   "page": "169",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "05c0ef2f89",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-STRAFE-ATTACKS",
+   "name": "Strafe Attacks",
+   "page": "170",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "99506d7584",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-STRIKE-ATTACKS",
+   "name": "Strike Attacks",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "9a7417d2a9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SUPPORT-TN",
+   "name": "Support Target Number",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "74b1ededc5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SUPPORT-UNIVERSAL-MODIFIERS",
+   "name": "Support Run Universal Modifiers",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "3889bdccd3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SUPPORT-BOMB-MODIFIERS",
+   "name": "Bomb Attack Modifiers",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "5936839e1f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SUPPORT-STRAFE-MODIFIERS",
+   "name": "Strafe Attack Modifiers",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "c1fe5fd251",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SUPPORT-STRIKE-MODIFIERS",
+   "name": "Strike Attack Modifiers",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "e26c828a63",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SUPPORT-RUN-MODIFIERS-TABLE",
+   "name": "Support Run Modifiers Table",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "de26ece076",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SUPPORT-DAMAGE",
+   "name": "Support Damage — Hit Allocation",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "33b63bb7ea",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-BOMB-DAMAGE",
+   "name": "Bomb Damage",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "c4864c46cc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-STRAFE-DAMAGE",
+   "name": "Strafe Damage",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "07c0d0b223",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-STRIKE-DAMAGE",
+   "name": "Strike Damage",
+   "page": "172",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "b2ea4a3fca",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-AA-FIRE",
+   "name": "AA Fire",
+   "page": "173",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "4612159fa3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-AA-RANGE",
+   "name": "AA Range",
+   "page": "173",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "a1fb861be0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-AA-ARCS",
+   "name": "AA Arcs",
+   "page": "173",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "ee773ff008",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-AA-CHECKS",
+   "name": "AA Checks",
+   "page": "173",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "39166fcc8a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-AA-CHECK-MODIFIERS-TABLE",
+   "name": "AA Check Modifiers Table",
+   "page": "173",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "fcc0db3704",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-AA-SPLITTING-FIRE",
+   "name": "AA Splitting Fire",
+   "page": "173",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "1a293e498b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-LIMITED-AA",
+   "name": "Limited AA (Optional Rule)",
+   "page": "173",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "7e9a34c582",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-FLAK-ATTACKS",
+   "name": "Flak Attacks",
+   "page": "173",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "95171fabb2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-DAMAGE-TO-ASSETS",
+   "name": "Damage to Assets",
+   "page": "173",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "699df0ebba",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-THRESHOLD",
+   "name": "Threshold",
+   "page": "173",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "ac0750126f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-DESTROY-CHECK",
+   "name": "Making a Destroy Check",
+   "page": "175",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "ebe79d05a0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-DESTROY-CHECK-MODIFIERS",
+   "name": "Destroy Check Modifiers",
+   "page": "175",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "042b028a17",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-TRACKING-DAMAGE",
+   "name": "Tracking Damage on Air Assets",
+   "page": "175",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "cb388fb2eb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-DEGRADATION",
+   "name": "Degradation",
+   "page": "175",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "59bf0fa29b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-DESTROY-CHECK-TIMING",
+   "name": "Destroy Check Timing",
+   "page": "175",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "adf7caf0df",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-FUEL",
+   "name": "Fuel",
+   "page": "175",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "ce577d0ad5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-CLEARING-BATTLEFIELD",
+   "name": "Clearing the Battlefield",
+   "page": "175",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "9249a4c511",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-AMS",
+   "name": "Special — AMS",
+   "page": "175",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "243752fc76",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-APC",
+   "name": "Special — APC",
+   "page": "175-176",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "907c530310",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-CRIT-SEEKER",
+   "name": "Special — Crit-Seeker",
+   "page": "176",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "e276f4029f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-ECM",
+   "name": "Special — ECM",
+   "page": "176",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "61530b4c2d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-EXT",
+   "name": "Special — EXT",
+   "page": "176",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "c08624eacf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-FLAK",
+   "name": "Special — Flak",
+   "page": "176",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "fb63b77ed6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-LAM",
+   "name": "Special — LAM",
+   "page": "176",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "203a89889c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-NARC",
+   "name": "Special — NARC",
+   "page": "176",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "7ab848bec8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-PRB",
+   "name": "Special — PRB",
+   "page": "176",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "3ded103e3a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-REAR",
+   "name": "Special — REAR",
+   "page": "176",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "c754247423",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SPECIAL-TC",
+   "name": "Special — TC",
+   "page": "176",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "ae52063da3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-FORCE-BUILDING",
+   "name": "Air Asset Force Building",
+   "page": "177",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "829f24e071",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-FLAK-UPGRADES",
+   "name": "Flak Upgrades (Purchase)",
+   "page": "177",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "d9727a39fd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-UNDERWING-ADDITIONS",
+   "name": "Underwing Additions",
+   "page": "177",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "058dfc1a2b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-UNDERWING-BOMBS",
+   "name": "Underwing Bombs",
+   "page": "177",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "eec9b14e2f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-UNDERWING-FUEL",
+   "name": "Underwing Fuel",
+   "page": "177",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "da149fab4d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-AERO-SKILLED-ASSETS",
+   "name": "Skilled Air Assets",
+   "page": "177",
+   "status": "na",
+   "note": "The game has no aerospace units or Battlefield Support.",
+   "record": "55043a1307",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

@@ -86,6 +86,13 @@ struct FireSide {
     /// the unavailable-weapons lists by content -> number, and by number (sorted)
     list_ids: HashMap<Vec<ItemId>, u32>,
     lists: Vec<Vec<ItemId>>,
+    /// (class of arc keys, water case, only the widest) -> the lists worth scoring for that class (`best`)
+    class_lists: HashMap<(usize, Wet, bool), Rc<Vec<u32>>>,
+}
+
+/// True when every weapon of `a` is in `b` (both sorted).
+fn within(a: &[ItemId], b: &[ItemId]) -> bool {
+    a.len() <= b.len() && a.iter().all(|w| b.binary_search(w).is_ok())
 }
 
 /// A hash of (arc key, held weapons, water case) that does not depend on the order of the held set (`FireSide::unavail`).
@@ -115,16 +122,63 @@ impl FireSide {
         let torpedoes: HashSet<ItemId> = usable.iter().copied().filter(|w| crate::weapon_rules::is_torpedo(&b.units[who], *w)).collect();
         let dissipation = compute_heat_dissipation(&b.units[who]);
         let other = crate::heat::other_heat(b, who);
-        FireSide { who, target, base_adjust: adjust, blocked, scale_on, usable, torpedoes, dissipation, other, planners: HashMap::default(), scales: HashMap::default(), memo: HashMap::default(), unavail: HashMap::default(), list_ids: HashMap::default(), lists: Vec::new() }
+        FireSide { who, target, base_adjust: adjust, blocked, scale_on, usable, torpedoes, dissipation, other, planners: HashMap::default(), scales: HashMap::default(), memo: HashMap::default(), unavail: HashMap::default(), list_ids: HashMap::default(), lists: Vec::new(), class_lists: HashMap::default() }
     }
 
     /// scorer(key, held, ams_k, wet)(distance, pre_tn, move_heat, side) -> expected damage (worth) of the weapons the
     /// heat-limited choice would fire.
     #[allow(clippy::too_many_arguments)]
     fn score(&mut self, b: &mut Battle, cases: &[WetCase], key: &ArcKey, held: &HashSet<ItemId>, ams_k: i64, wet: Wet, distance: i64, pre_tn: i64, move_heat: i64, side: &'static str, c3: C3) -> f64 {
+        let list_id = self.list_of(b, cases, key, held, wet);
+        self.score_list(b, cases, list_id, ams_k, wet, distance, pre_tn, move_heat, side, c3)
+    }
+
+    /// The best `score` over a class's arc keys (`Classes`), nothing held; below everything when there are none.
+    /// Speed (2026-12-22): keys that leave the same weapons out are scored once, and where the choice is Gladiator's own with no heat floor, a key that
+    /// leaves out all another does and more is not scored: whatever it can fire the other can too, at the same prices, and the knapsack over more
+    /// weapons is never worth less (each step takes the larger of two sums, and rounding keeps order). Not so for another bot's fire control, nor with
+    /// a heat floor (which pads the choice), nor where a munition is drawn at random (the order of asking matters).
+    #[allow(clippy::too_many_arguments)]
+    fn best(&mut self, b: &mut Battle, cases: &[WetCase], cls: usize, keys: &[ArcKey], ams_k: i64, wet: Wet, distance: i64, pre_tn: i64, move_heat: i64, side: &'static str, c3: C3) -> f64 {
+        let widest = b.fire_ctl.is_none() && b.units[self.who].min_heat <= 0 && b.cfg.s("STUB_MUNITION_POLICY") != "random";
+        let lists = match self.class_lists.get(&(cls, wet, widest)) {
+            Some(l) => l.clone(),
+            None => {
+                let mut ids: Vec<u32> = Vec::new();
+                for key in keys {
+                    let id = self.list_of(b, cases, key, &HashSet::default(), wet);
+                    if !ids.contains(&id) {
+                        ids.push(id);
+                    }
+                }
+                if widest {
+                    let all = ids.clone();
+                    ids.retain(|i| !all.iter().any(|j| j != i && within(&self.lists[*j as usize], &self.lists[*i as usize])));
+                }
+                let ids = Rc::new(ids);
+                self.class_lists.insert((cls, wet, widest), ids.clone());
+                ids
+            }
+        };
+        let mut best = f64::NEG_INFINITY;
+        for id in lists.iter() {
+            let v = self.score_list(b, cases, *id, ams_k, wet, distance, pre_tn, move_heat, side, c3);
+            if v > best {
+                best = v;
+            }
+        }
+        if crate::fasthash::check_caches() {
+            let every = keys.iter().map(|k| self.score(b, cases, k, &HashSet::default(), ams_k, wet, distance, pre_tn, move_heat, side, c3)).fold(f64::NEG_INFINITY, |m, v| if v > m { v } else { m });
+            assert_eq!(best.to_bits(), every.to_bits(), "a skipped arc key scored more (unit {}, distance {}, number {})", self.who, distance, pre_tn);
+        }
+        best
+    }
+
+    /// The number of the unavailable-weapons list of (arc key, held weapons, water case).
+    fn list_of(&mut self, b: &Battle, cases: &[WetCase], key: &ArcKey, held: &HashSet<ItemId>, wet: Wet) -> u32 {
         let uh = unavail_hash(key, held, wet);
         let found = self.unavail.get(&uh).and_then(|bucket| bucket.iter().find(|(k, h, w, _)| *w == wet && k == key && h.len() == held.len() && h.iter().all(|i| held.contains(i))).map(|e| e.3));
-        let list_id: u32 = match found {
+        match found {
             Some(id) => id,
             None => {
                 let mut set: HashSet<ItemId> = self.blocked.clone();
@@ -146,7 +200,11 @@ impl FireSide {
                 self.unavail.entry(uh).or_default().push((key.clone(), held_sorted, wet, id));
                 id
             }
-        };
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn score_list(&mut self, b: &mut Battle, cases: &[WetCase], list_id: u32, ams_k: i64, wet: Wet, distance: i64, pre_tn: i64, move_heat: i64, side: &'static str, c3: C3) -> f64 {
         let (w_state, bonus) = match wet {
             Wet::Case(i) => (cases[i].state, cases[i].bonus),
             _ => (water::GROUND, 0),
@@ -530,13 +588,7 @@ impl MoveEvaluator {
                 dealt = match self.best_dealt.get(&mk) {
                     Some(v) => *v,
                     None => {
-                        let mut best = f64::NEG_INFINITY;
-                        for key in keys.iter() {
-                            let v = self.mover_side.score(b, &self.wet_cases, key, &HashSet::default(), k_def, wet_dealt, distance, pre_tn, o.move_heat, side_on_def, c3_dealt);
-                            if v > best {
-                                best = v;
-                            }
-                        }
+                        let best = self.mover_side.best(b, &self.wet_cases, cls, &keys, k_def, wet_dealt, distance, pre_tn, o.move_heat, side_on_def, c3_dealt);
                         self.best_dealt.insert(mk, best);
                         best
                     }
@@ -552,13 +604,7 @@ impl MoveEvaluator {
                 received = match self.best_received.get(&mk) {
                     Some(v) => *v,
                     None => {
-                        let mut best = f64::NEG_INFINITY;
-                        for key in h.r_keys.iter() {
-                            let v = self.defender_side.score(b, &self.wet_cases, key, &HashSet::default(), k_mov, wet_received, distance, pre_tn2, def_move_heat, side_on_mover, c3_received);
-                            if v > best {
-                                best = v;
-                            }
-                        }
+                        let best = self.defender_side.best(b, &self.wet_cases, h.r_cls, &h.r_keys, k_mov, wet_received, distance, pre_tn2, def_move_heat, side_on_mover, c3_received);
                         self.best_received.insert(mk, best);
                         best
                     }
