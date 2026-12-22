@@ -19,7 +19,7 @@
    "proof": "read",
    "note": "Each unit moves once, one at a time, before any attack.",
    "record": "326777dc23",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-HIDDEN-UNITS-SELECTION",
@@ -45,7 +45,7 @@
    "proof": "read",
    "note": "Stand still, walk, run or jump; one mode for the whole move.",
    "record": "9c5442ae64",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-ALTERED-SPEED",
@@ -62,7 +62,7 @@
    "proof": "read",
    "note": "Running MP worked out again from the changed Walking MP, rounded up.",
    "record": "3858dac033",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-LEG-DAMAGE-MP-FLOOR",
@@ -76,7 +76,7 @@
    "proof": "read",
    "note": "Leg damage alone never goes under 1 Walking MP while a leg is left; heat may.",
    "record": "40b366dd67",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-MODE-SPECIAL-CASES",
@@ -96,7 +96,7 @@
    ],
    "note": "A prone 'Mech declares walk or run before its first try and keeps it, stood up or not.",
    "record": "a2472f92ca",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-STANDING-STILL",
@@ -143,7 +143,7 @@
    ],
    "proof": "read",
    "record": "3ed2028861",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-RUNNING",
@@ -160,7 +160,7 @@
    "proof": "read",
    "note": "No backward steps while running.",
    "record": "f23227033f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-JUMPING",
@@ -257,7 +257,7 @@
    "proof": "read",
    "note": "Costs no MP; its rules are under Displacement (p.113).",
    "record": "6f883bcee2",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-TERRAIN",
@@ -272,7 +272,7 @@
    "proof": "read",
    "note": "A failed roll on the way stops the move there.",
    "record": "de6858752a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-LEVEL-CHANGE",
@@ -412,7 +412,7 @@
    "proof": "read",
    "note": "One hex forward or back by walking or running, when it could not afford any.",
    "record": "9810641e42",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-IMMOBILE",
@@ -428,7 +428,7 @@
    "proof": "read",
    "note": "Shut down, crew out, or no legs. A 'Mech merely at 0 MP is not immobile.",
    "record": "d6159b3c47",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-STACKING",
@@ -458,7 +458,7 @@
    "proof": "read",
    "note": "Any final facing, no terrain cost, one MP a hex.",
    "record": "d13623774b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-JUMP-INTO-WATER",
@@ -538,7 +538,7 @@
    "note": "A 'Mech that cannot get up (gyro or legs gone) is turned by the game, not its player.",
    "gap": "down-turn",
    "record": "63960e6f0b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-DROPPING-TO-GROUND",
@@ -572,7 +572,7 @@
     "tests/stand_mode.rs::a_walk_stays_a_walk_and_a_run_a_run_failed_attempts_included"
    ],
    "record": "5b60b2900d",
-   "at": "2026-12-22-ca4c5906",
+   "at": "2026-12-22-c524643f",
    "note": "The MP left on the ground are those of the declared mode."
   },
   {
@@ -600,7 +600,7 @@
    "note": "2 MP a try, the roll at -1, any facing, walk or run declared before the first try and kept: right. Left: a badly hurt pilot is not allowed to try.",
    "gap": "stand-five-hits",
    "record": "95ff9468be",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MOVE-WATER",

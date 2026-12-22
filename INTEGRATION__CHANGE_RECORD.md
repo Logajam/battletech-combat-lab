@@ -69,7 +69,7 @@ NOT fixed: the size of a run in memory (backlog, LONG RUNS). The reference battl
 ### 2026-12-22 (CR-UNIT-TYPES-SPEC-1) - The build spec for tracked vehicles
 The owner, 2026-12-22: "whats the next set of questions needed to create this build spec?", then his answers (plan Section 15a). New file `INTEGRATION__UNIT_TYPES_SPEC_1.md`: groundwork, tracked vehicles and hex
 sharing in 25 steps with rules records, code places and tests; the shrinking bases of the 2026-11-21 play mockup redone as hexes that fit exactly; his weapon-grid places checked against the 500 files. Plan Section 16 sets
-Core's building rules beside TW's for him. Documents only.
+Core's building rules beside TW's for him; he then put off buildings that can be entered, for every unit type. Documents only.
 
 ### 2026-12-22 (CR-UNIT-TYPES-PLAN) - The plan for vehicles, infantry, ProtoMechs, QuadVees and LAMs
 The owner, 2026-12-22: "start planning how to implement: LAMs, Quadvees, Vehicles, infantry, and protomechs. Including all motive types", with "a list of questions that need my

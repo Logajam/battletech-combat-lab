@@ -170,7 +170,7 @@
    ],
    "proof": "read",
    "record": "b65ee72d82",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-TRI-PHYSICAL-ARC",
@@ -316,7 +316,7 @@
    ],
    "proof": "read",
    "record": "f492d51d40",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-QUAD-TORSO-TWIST",
@@ -362,7 +362,7 @@
    "proof": "read",
    "note": "With a leg gone its player picks the propping leg, as with an arm.",
    "record": "6013dc00b0",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-QUAD-KICK",
@@ -392,7 +392,7 @@
    ],
    "proof": "read",
    "record": "3e7be53b45",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-QUAD-LEG-DESTRUCTION",
@@ -408,7 +408,7 @@
    ],
    "proof": "read",
    "record": "03906f813a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-QUAD-TORSO-DESTRUCTION",
@@ -437,7 +437,7 @@
    ],
    "proof": "read",
    "record": "1e87e96444",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-QUAD-LEG-ACTUATOR-CRIT",

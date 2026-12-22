@@ -60,7 +60,7 @@
     "tests/multi_slot_items.rs"
    ],
    "record": "33c5aad02c",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-BASIC-HEAT-AMMUNITION",
@@ -146,7 +146,7 @@
     "tests/hex_attack.rs"
    ],
    "record": "c2ecb4db69",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-CHAPTER-CONTENTS",
@@ -175,7 +175,7 @@
    "note": "Everyone in the hex, 5-point groups, the standard table, never the -4: right. The level of the struck hex is not looked at.",
    "gap": "area-levels",
    "record": "b11f2b6323",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-TYPE-AI",
@@ -207,7 +207,7 @@
    ],
    "note": "Every Cluster weapon.",
    "record": "05dd0aae77",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-TYPE-DB",
@@ -331,7 +331,7 @@
     "tests/tc_aim.rs"
    ],
    "record": "2b31ee83e4",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-TYPE-PB",
@@ -360,7 +360,7 @@
    "proof": "read",
    "note": "The player picks the number of shots.",
    "record": "8b9c823015",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-TYPE-S",
@@ -378,7 +378,7 @@
     "tests/ammo_options.rs"
    ],
    "record": "0c0652df57",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-TYPE-V",
@@ -462,7 +462,7 @@
    ],
    "proof": "read",
    "record": "fc6baa3de9",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-AUTOCANNONS-GENERAL",
@@ -504,7 +504,7 @@
    ],
    "proof": "read",
    "record": "a0a04c2936",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-LIGHT-AC",
@@ -554,7 +554,7 @@
    "proof": "read",
    "note": "The three jam numbers, the shots still flying, one try for each gun and the player's choice to try.",
    "record": "e896bc4adc",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-ULTRA-AC",
@@ -793,7 +793,7 @@
    ],
    "note": "-1 to hit, then the 15 column of the Cluster Hits Table, one point to each location rolled; it cannot aim.",
    "record": "7b2910091f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-LASERS-GENERAL",
@@ -808,7 +808,7 @@
    "proof": "run",
    "note": "No special rule; numbers compared by a script.",
    "record": "011ae99080",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-LASER",
@@ -823,7 +823,7 @@
    "proof": "run",
    "note": "No special rule; numbers compared by a script.",
    "record": "9ac4571c81",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-BLAZER",
@@ -838,7 +838,7 @@
    "proof": "run",
    "note": "No special rule; numbers compared by a script.",
    "record": "2f5fb2411b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-BOMBAST-LASER",
@@ -859,7 +859,7 @@
    ],
    "note": "The three settings, charging, firing the charge and the explosion.",
    "record": "04835de8bc",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-CHEMICAL-LASER",
@@ -888,7 +888,7 @@
    "proof": "run",
    "note": "No special rule; numbers compared by a script.",
    "record": "dd45e2421e",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-ER-PULSE-LASER",
@@ -900,7 +900,7 @@
    ],
    "proof": "read",
    "record": "126093170f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-HEAVY-LASER",
@@ -912,7 +912,7 @@
    ],
    "proof": "read",
    "record": "cd961a1213",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-IMPROVED-HEAVY-LASER",
@@ -929,7 +929,7 @@
     "tests/component_explosions.rs"
    ],
    "record": "90122e1b49",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-PULSE-LASER",
@@ -941,7 +941,7 @@
    ],
    "proof": "read",
    "record": "1c0a123138",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-RE-ENGINEERED-LASER",
@@ -959,7 +959,7 @@
     "tests/armor_types.rs"
    ],
    "record": "2db81ced76",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-VSP-LASER",
@@ -984,7 +984,7 @@
    ],
    "proof": "read",
    "record": "b5437129e6",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-MACHINE-GUNS",
@@ -1019,7 +1019,7 @@
    ],
    "note": "One location for every gun that hits, applied one at a time.",
    "record": "19b84b5836",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-MISSILE-LAUNCHERS-GENERAL",
@@ -1054,7 +1054,7 @@
     "tests/ammo_options.rs"
    ],
    "record": "cec39978f7",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-NLRM",
@@ -1147,7 +1147,7 @@
    ],
    "proof": "read",
    "record": "06421d4f00",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-SRM",
@@ -1185,7 +1185,7 @@
    ],
    "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack, no lock with an Angel field over the shooter or the target.",
    "record": "5a87ba379a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-STREAK-SRM",
@@ -1205,7 +1205,7 @@
    ],
    "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack, no lock with an Angel field over the shooter or the target.",
    "record": "47813340ea",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-THUNDERBOLT",
@@ -1222,7 +1222,7 @@
    "note": "Right as it fires; its Narc, semi-guided and thunder rounds cannot be loaded.",
    "gap": "round-lists",
    "record": "a1cb2dd7e1",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-TORPEDO",
@@ -1262,7 +1262,7 @@
    ],
    "note": "The pod helps the whole team of the 'Mech that fired it.",
    "record": "76a9dc71bc",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-INARC-BEACON",
@@ -1282,7 +1282,7 @@
    ],
    "note": "As the Narc beacon.",
    "record": "3632871ec4",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-PPCS",
@@ -1483,7 +1483,7 @@
    "proof": "read",
    "note": "Two units never share a hex in this game, so the same-hex shot does not come up.",
    "record": "e3a43ceae2",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-RIFLES",
@@ -1497,7 +1497,7 @@
    ],
    "proof": "read",
    "record": "ea77a59480",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-MUNITIONS-GENERAL",
@@ -1528,7 +1528,7 @@
    ],
    "proof": "read",
    "record": "051f118415",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-ARROW-IV-HOMING",
@@ -1640,7 +1640,7 @@
    "note": "The check and its three modifiers are right. Against the three special armors the round should do plain damage with no check; the game keeps the armor's own reduction, and still checks through ballistic-reinforced armor.",
    "gap": "ap-armors",
    "record": "532695423e",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-AC-CASELESS-AMMO",
@@ -1654,7 +1654,7 @@
    ],
    "proof": "read",
    "record": "4fefa7fa9c",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-AC-CLUSTER-AMMO",
@@ -1668,7 +1668,7 @@
    ],
    "proof": "read",
    "record": "be79f7ba53",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-AC-FLAK-AMMO",
@@ -1682,7 +1682,7 @@
    ],
    "proof": "read",
    "record": "9787a4ca24",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-AC-PRECISION-AMMO",
@@ -1695,7 +1695,7 @@
    ],
    "proof": "read",
    "record": "9f36a7af8b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-MISSILE-MUNITIONS-GENERAL",
@@ -1721,7 +1721,7 @@
    ],
    "proof": "read",
    "record": "a37a010d98",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-MSL-ARTEMIS-IV",
@@ -1739,7 +1739,7 @@
     "tests/ecm_by_radius.rs"
    ],
    "record": "511e12fa99",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-MSL-ARTEMIS-V",
@@ -1757,7 +1757,7 @@
     "tests/ecm_by_radius.rs"
    ],
    "record": "d5f825a837",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-MSL-INFERNO",
@@ -1808,7 +1808,7 @@
    ],
    "gap": "round-lists",
    "record": "b206210343",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-MSL-SEMI-GUIDED",
@@ -1830,7 +1830,7 @@
     "round-lists"
    ],
    "record": "eea0ee8cb8",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-MSL-THUNDER",
@@ -1881,7 +1881,7 @@
     "tests/inarc_pods.rs"
    ],
    "record": "967dfaa784",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-POD-EXPLOSIVE",
@@ -1912,7 +1912,7 @@
     "tests/inarc_pods.rs"
    ],
    "record": "93b25cf7ab",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-POD-HOMING",
@@ -1932,7 +1932,7 @@
     "tests/narc_indirect.rs"
    ],
    "record": "aed39822c4",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ1-POD-NEMESIS",
@@ -2070,7 +2070,7 @@
    ],
    "proof": "read",
    "record": "b8ac6598bd",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   }
  ]
 }
