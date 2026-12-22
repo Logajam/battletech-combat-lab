@@ -138,6 +138,7 @@ impl Battle {
     pub fn event_phase(&mut self, turn: i64, phase: &'static str) {
         self.log.ev.turn = turn;
         self.log.ev.phase = phase;
+        self.fd_memo.borrow_mut().clear();
     }
 
     /// A pilot hit just landed on `u` (its `pilot_hits` already counts it): the PILOT_HIT event.
