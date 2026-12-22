@@ -28,23 +28,39 @@ thread_local! {
 
 /// Sets the tag new allocations get until the returned guard drops (nesting restores the outer tag).
 pub fn scope(name: &'static str) -> Scope {
-    let id = id_of(name);
-    Scope(CURRENT.with(|c| c.replace(id)))
+    // without the feature this is nothing: the engine calls it on hot paths (a lock and a search there cost speed: found 2026-12-22)
+    #[cfg(feature = "memtag")]
+    {
+        let id = id_of(name);
+        return Scope(CURRENT.with(|c| c.replace(id)));
+    }
+    #[cfg(not(feature = "memtag"))]
+    {
+        let _ = name;
+        Scope(0)
+    }
 }
 
 /// Sets the tag for the rest of this thread's run (the turn's phases use it: no guard to hold).
 pub fn set(name: &'static str) {
-    let id = id_of(name);
-    CURRENT.with(|c| c.set(id));
+    #[cfg(feature = "memtag")]
+    {
+        let id = id_of(name);
+        CURRENT.with(|c| c.set(id));
+    }
+    #[cfg(not(feature = "memtag"))]
+    let _ = name;
 }
 
 pub struct Scope(u8);
 impl Drop for Scope {
     fn drop(&mut self) {
+        #[cfg(feature = "memtag")]
         CURRENT.with(|c| c.set(self.0));
     }
 }
 
+#[cfg(feature = "memtag")]
 fn id_of(name: &'static str) -> u8 {
     // registering a name allocates: do it under the untagged tag 0 so the allocator never re-enters this function
     let prev = CURRENT.with(|c| c.replace(0));
