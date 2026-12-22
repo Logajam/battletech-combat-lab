@@ -572,6 +572,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 (higher-level model)".
 
 - **(cr-core-seven) SEVEN CORE RULES 2026-12-22**: `orchestrator.rs` (`stand_deciding`, `after_fall_midmove`, `declare_rest`: is the mode kept everywhere?), `electronics.rs` `in_field_hostile_to`, `attack_resolution.rs` `prop_limb`, `play_questions.js` `standNext` / `standPlan`, `tools/rules_cert.py` `code_at` / `parts`; Change Record CR-CORE-SEVEN.
+- **(cr-shot-quotes) KEPT SHOT QUOTES 2026-12-22**: `fire_modes.rs` `Quote`, `quoted` / `from_quote` / `rates_of` (does anything kept there depend on distance beyond the bracket?); Change Record CR-SHOT-QUOTES.
 - **(cr-widest-arc) ONLY THE ARCS THAT COULD WIN 2026-12-22**: `move_eval.rs` `FireSide::best` / `within` (is a wider choice of weapons really never worth less?), `fire_modes.rs` `decide`; Change Record CR-WIDEST-ARC.
 - **(cr-weapon-choice-speed) FASTER WEAPON CHOICE 2026-12-22**: `weapon_selection.rs` `best_subset`, `fire_modes.rs` `ordinary_price` / `price_for` (does a kept price outlive what it was read from?); Change Record CR-WEAPON-CHOICE-SPEED.
 - **(cr-core-certification) THE CORE CERTIFICATION 2026-12-22**: `rules_cert/` (spot-check entries marked "Read"), `tools/rules_cert.py` (how a change is found: `Code`, `changes`), `engine/core/tests/core_cert.rs`; Change Record CR-CORE-CERTIFICATION.

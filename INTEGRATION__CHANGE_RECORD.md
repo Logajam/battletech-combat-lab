@@ -9,9 +9,15 @@ The owner, 2026-12-22: "Fix all seven. For standing up, their initial movement p
 (7) PROPPING LIMB (pp.67, 238). `prop_limbs`, `prop_limb`, `UnitChoices::prop`; the Prop button over Strike and the Weapons tab. Left alone, the limb with the lighter weapons, as before.
 PAGE, found by the new check: a move cleared or taken back kept its mode, so the next, nearer hex was planned as a run (every ground move, not only stands): `clearPlan`, `undo`, `setWay`.
 WHEN A CERTIFICATION IS RENEWED (the owner, 2026-12-22: "Need to have rules on when certifications are renewed, another task didn't know what to do when it found the certification there on something it touched."): `rules_cert/README.md`, a working rule in CLAUDE.md, and `python tools/rules_cert.py --mine`: only the rules a branch touched, with what to do. A struct that only gained fields no longer brings up every rule near it (this branch: 380 rules to look at became 52).
-Certification: the 21 rules of the seven gaps corrected; every rule the list named read against the diff, the speed work's CR-WEQ1-TYPE-S included (the choice of ammunition is unchanged), and stamped.
+Certification: the 21 rules of the seven gaps corrected; every rule the list named read against the diff, the speed work's CR-WEQ1-TYPE-S included (the choice of ammunition is unchanged), and stamped; again after CR-SHOT-QUOTES came in (range modifier and brackets: the same sums, only kept).
 Tests: `core_cert.rs` (the seven `gap_` runs turned round, two new), `stand_mode.rs`, `check_web_stand.py` (phone and desktop). REFERENCE BATTLES: no result changed; two Hydra logs differ in one word ("walking MP" for "running MP" after a walk that fell partway) and were re-recorded (`--update`).
 Found, not fixed (backlog P41): after a mine the new plan may start in any facing; the page has an action for a careful stand and no button for it.
+
+### 2026-12-22 (CR-SHOT-QUOTES) - A special weapon's reach and hit are worked out once a decision, not once a distance (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "Keep going, try the special weapons pricing next". CAUSE of the cost (about 20 % of a Gladiator 4v4): a weapon with ammunition or firing choices was priced from scratch for every distance and target number, though only the chance to hit changes with those.
+`fire_modes::Quote`, kept by the planners that live for one movement decision (`new_shared`): for each weapon and kind of shot, its reach, its rates of fire, and for each number of shots and range bracket the fixed part of the target number and the worth of one hit. `Planner::quoted` then only works out the chance to hit. Artillery, homing rounds, artillery cannons and Narc are priced in full as before, and so is everything outside a movement decision (declaring fire, what a person sees).
+Measured by instructions (valgrind, one battle, same seed): Gladiator 2v2 4.3 % less, Gladiator 4v4 14.4 %, Princess 4v4 1.4 %. By processor time a Gladiator 4v4 was about 12 % faster; the smaller gains are within this machine's noise.
+Results: 80 scenarios (2 battles, 8 turns) and 16 full battles (Gladiator, Princess, Hydra) gave the same records before and after, with BTSIM_CHECK_CACHES on (it prices every kept answer afresh and stops on a difference). The reference battles are for the merge's check run.
 
 ### 2026-12-22 (CR-WIDEST-ARC) - A bot scores only the torso twists and arm flips that could win (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "Keep chipping away, try the spot scoring next". CAUSE of the cost: at every spot each twist / flip was scored in full, though many leave the same weapons out as another, or leave out all another does and more.
@@ -68,7 +74,7 @@ NOT fixed: the size of a run in memory (backlog, LONG RUNS). The reference battl
 
 ### 2026-12-22 (CR-UNIT-TYPES-SPEC-1) - The build spec for tracked vehicles
 The owner, 2026-12-22: "whats the next set of questions needed to create this build spec?", then his answers (plan Section 15a). New file `INTEGRATION__UNIT_TYPES_SPEC_1.md`: groundwork, tracked vehicles and hex
-sharing in 25 steps with rules records, code places and tests; the shrinking bases of the 2026-11-21 play mockup redone as hexes that fit exactly; his weapon-grid places checked against the 500 files. Plan Section 16 sets
+sharing in 26 steps, and a browser size and speed limit every type must meet, with rules records, code places and tests; the shrinking bases of the 2026-11-21 play mockup redone as hexes that fit exactly; his weapon-grid places checked against the 500 files. Plan Section 16 sets
 Core's building rules beside TW's for him; he then put off buildings that can be entered, for every unit type. Documents only.
 
 ### 2026-12-22 (CR-UNIT-TYPES-PLAN) - The plan for vehicles, infantry, ProtoMechs, QuadVees and LAMs
