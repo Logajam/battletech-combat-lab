@@ -393,12 +393,17 @@ const POLICY = (r) => {
   if (solo.over) {
     if (await page.evaluate(() => document.getElementById('report').style.display === 'block')) await page.locator('[data-act="report-close"]').first().click();
     solo.getResults = await page.evaluate(() => !!document.querySelector('#ask [data-act="get-results"]'));
+    // who played each team, from the order list's branches (play_report.js `teamDrivers`)
+    solo.drivers = await page.evaluate(() => { const T = { name: "Red", bot: "gladiator" }, ev = (...b) => b.map((branch) => ({ branch })), c = (by, team = "Red") => [{ team, by }];
+      return [teamDrivers({ name: "Red", bot: "human" }, []), teamDrivers(T, ev({ after_step: 9, control: c("princess") }, { after_step: 3, control: c("human") })), teamDrivers(T, ev({ after_step: 0, control: c("human") })),
+        teamDrivers(T, ev({ after_step: 3, control: c("human", "Blue") })), teamDrivers(T, ev({ after_step: 3, meddle: { team: "Red", phase: "move" } })), teamDrivers(T, ev({ at_resume: true, control: c("human") }))].map((x) => x.join("+")).join(" "); });
     if (solo.getResults) {
       await page.locator('[data-act="get-results"]').click();
       await page.waitForURL(/index\.html/, { timeout: 30000 }).catch(() => {});
       await page.waitForFunction(() => document.getElementById('results') && !document.getElementById('results').hidden, null, { timeout: 60000 }).catch(() => {});
       await page.waitForFunction(() => document.getElementById('results').innerText.includes('1 battles'), null, { timeout: 30000 }).catch(() => {});   // the tab shows before its numbers fill in on a slow machine
-      solo.results = await page.evaluate(() => ({ shown: !document.getElementById('results').hidden, battles: document.getElementById('results').innerText.includes('1 battles') }));
+      solo.results = await page.evaluate(() => ({ shown: !document.getElementById('results').hidden, battles: document.getElementById('results').innerText.includes('1 battles'),
+        by: [...document.querySelectorAll('#stats dt')].filter((d) => d.textContent === 'Played by').map((d) => d.nextElementSibling.textContent), setup: lab.runSetup.teams.map((t) => t.drivers) }));
     }
   }
   // a target answer nobody tapped is right only as the plan's "no more targets" straight after its own declaration
@@ -792,6 +797,8 @@ def main():
         report(not so.get("designated") or (ts.get("line") and ts.get("html")), f"a TAG attack is in the report, its number's parts spelled out, before the ranged phase (B16; {ts})")
         rs = so.get("results") or {}
         report(so.get("getResults") and rs.get("shown") and rs.get("battles"), f"at the end Get Results opens the Lab's Results tab with the played battle (B21; {so.get('getResults')}, {rs})")
+        report("Human" in (rs.get("by") or []) and len(rs.get("by") or []) == 2, f"the Results tab says a person played their team, not the bot its setup is filed under ({rs.get('by')})")
+        report(so.get("drivers") == "human gladiator+human+princess human gladiator gladiator+human gladiator+human", f"a team handed over during the game lists everyone who played it ({so.get('drivers')})")
         ini = so.get("init") or {}
         report(ini.get("lines", 0) > 0 and ini.get("rolled") == ini.get("lines"), f"every turn's Initiative dice are shown: each report line carries the dice ({ini})")
         rz = out.get("resume") or {}
