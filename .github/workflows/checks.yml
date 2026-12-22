@@ -137,7 +137,18 @@ jobs:
         if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         run: |
           set -o pipefail
+          export BLD_SHOTS="$RUNNER_TEMP/shots" && mkdir -p "$BLD_SHOTS"
           python tests/run_checks.py ${{ steps.level.outputs.args }} --only web 2>&1 | tee "$RUNNER_TEMP/checks.log"
+
+      # what the building check saw, for whoever built it on a machine without a browser
+      - name: Pictures from the website checks
+        if: always() && (steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages')
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: No website check may be skipped
         if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'

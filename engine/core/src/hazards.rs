@@ -55,7 +55,7 @@ fn exposed(m: &Mech, prone: bool) -> Vec<(String, &'static str)> {
 }
 
 /// Damage outside the attack phases counts toward the damage-triggered Piloting rolls, resolved straight after.
-fn with_damage_psr(b: &mut Battle, u: UnitId, apply: &mut dyn FnMut(&mut Battle)) {
+pub fn with_damage_psr(b: &mut Battle, u: UnitId, apply: &mut dyn FnMut(&mut Battle)) {
     if b.units[u].prone || b.hazards_in_phase {
         apply(b);
         return;
@@ -153,6 +153,13 @@ fn enter_hex_inner(b: &mut Battle, u: UnitId, label: &str, jumped: bool, why: Op
     }
     if !b.board.hexes.contains_key(label) {
         return None;
+    }
+    // CORE_BUILDINGS: a landing on a roof, a displacement inside or onto one (a walk's own steps are `buildings::stepped`'s, called by the walk)
+    if b.board.interiors && (jumped || why.is_some()) {
+        crate::buildings::arrived(b, u, label, jumped);
+        if b.is_destroyed(u) {
+            return None;
+        }
     }
     let why = why.map(|s| s.to_string()).unwrap_or_else(|| if jumped { format!("landed in {}", label) } else { format!("entered {}", label) });
     // fire and minefields (Core pp.124, 156): walking through a burning hex costs heat; a minefield attacks a unit that enters on the

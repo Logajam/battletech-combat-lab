@@ -54,7 +54,7 @@
    "proof": "read",
    "note": "Half hexes are not in the map files, so nothing can enter them. The placing advice needs objectives, which the game does not have.",
    "record": "0d9818cc74",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MSN1-COMPLICATIONS",
@@ -115,7 +115,7 @@
    ],
    "note": "The standard way of moving on. The restrictive way is for missions that name it; none exists here.",
    "record": "2b1c4b4217",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MSN1-MASTER-COMPLICATIONS-TABLE",
@@ -482,7 +482,7 @@
    "proof": "read",
    "note": "Half hexes are not in the map files, so nothing can enter them. The placing advice needs objectives, which the game does not have.",
    "record": "02c7382627",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MSN1-LAYING-OUT-MAPS",
@@ -510,7 +510,7 @@
    ],
    "note": "Home edges by default; zones and placed units by the options.",
    "record": "f05dc03dc2",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MSN1-HOME-EDGE",
@@ -551,7 +551,7 @@
    ],
    "note": "The standard way of moving on. The restrictive way is for missions that name it; none exists here.",
    "record": "f0d4df5899",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MSN1-EMPLACEMENT-PLACEMENT",
@@ -640,7 +640,7 @@
    ],
    "note": "Nobody can walk off unless Forced Withdrawal is on; a unit forced off any edge counts as destroyed.",
    "record": "a9a8b1bfb4",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MSN1-UNITS-REMAINING",

@@ -688,9 +688,10 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         start = if entry_edge.is_some() { "off the board".to_string() } else { format!("{} {}", b.units[mover].hex.clone().unwrap(), b.units[mover].facing) };
         backward = b.cfg.b("VERBOSE") && needs_backward_move(b, mover, p, standup_mp, entry_edge.as_deref());
         fell = walk_path(b, mover, p, standup_mp, entry_edge.as_deref(), gate);
+        b.buildings.on_purpose = None;
     }
     match (&pick, &fell) {
-        (Some(p), Some(f)) if f.4 == "hit a mine" => {
+        (Some(p), Some(f)) if f.4 == "hit a mine" || f.4 == COLLAPSED => {
             let budget = standup_mp.unwrap_or(if p.mode == "Run" { run } else { walk });
             mine_replan(b, bots, mover, other, p, f, route, budget, moves_first, &start);
         }
@@ -712,7 +713,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
             after_fall_midmove(b, bots, mover, other, p, f, budget, moves_first, &start);
         }
         (Some(p), None) => {
-            b.units[mover].hex = Some(p.hex.clone());
+            b.units[mover].hex = Some(crate::buildings::settled(b, &p.hex));
             b.units[mover].facing = p.facing.clone();
             b.units[mover].move_mode = p.mode.clone();
             b.units[mover].move_fc = p.fc;
@@ -798,6 +799,14 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         if let Some(pm) = psr_mode {
             b.with_piloting(mover, |b| pr::check_movement_psr(b, mover, pm, None));
         }
+        if b.board.interiors && b.units[mover].move_mode == "Jump" {
+            if let (Some(f), Some(t)) = (from_hex.as_deref(), b.units[mover].hex.clone()) {
+                for l in crate::buildings::jump_breaks(&b.board, f, &t, jump) {
+                    b.log(format!("    [Building] {} jumps through the civilian building in {} (p.132).", nm, l));
+                    crate::buildings::collapse(b, &l);
+                }
+            }
+        }
         landing_psr(b, mover);
     }
     if !booster_failures.is_empty() && !b.is_destroyed(mover) {
@@ -836,6 +845,8 @@ fn landing_psr(b: &mut Battle, mover: UnitId) {
     }
     hazards::jumped_out(b, mover);
     let hexl = b.units[mover].hex.clone().unwrap();
+    // CORE_BUILDINGS: landing on ground that was a civilian building until now rolls for no rubble (p.136)
+    let stood = crate::buildings::at(&b.board, &hexl).is_some();
     if hazards::enter_hex(b, mover, &hexl, true, None, false).is_some() || b.units[mover].prone || b.is_destroyed(mover) {
         return;
     }
@@ -845,7 +856,7 @@ fn landing_psr(b: &mut Battle, mover: UnitId) {
     if depth >= 1 {
         checks.push((format!("Jumped into water (depth {})", depth), depth));
     }
-    if b.board.hexes[&hexl].features.has("rubble") {
+    if b.board.hexes[&hexl].features.has("rubble") && !(stood && crate::buildings::at(&b.board, &hexl).is_none()) {
         checks.push(("Landed in rubble".to_string(), 0));
     }
     if !checks.is_empty() {
@@ -864,6 +875,9 @@ fn landing_psr(b: &mut Battle, mover: UnitId) {
 }
 
 type Fell = (String, String, i64, i64, &'static str);
+
+/// Why a walk stopped: a building came down on or under the mover (buildings.rs `stepped`); it goes on from there with what it has left.
+const COLLAPSED: &str = "stopped by a collapsing building";
 
 /// The movement subphase: walk the ground path to the pick hex by hex, making each terrain PSR where it happens.
 /// The route of a picked ground move as MOVE_PATH text (`step_walk::route_text`), or None: no pick, a jump (no route: it goes to its
@@ -947,7 +961,8 @@ fn move_terrain_events(b: &mut Battle, mover: UnitId, from: Option<&str>) {
 fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>, gate: PathGate) -> Option<Fell> {
     // a minefield or a fire in a hex is met by walking into it (hazards::enter_hex), so a board with either is walked hex by hex even where nothing
     // asks for a PSR (the walk used to be skipped on a flat board, so no mine ever went off and no fire ever burned a walker)
-    let met = !b.minefields.is_empty() || !b.fires.is_empty();
+    // (and one with buildings to enter: walking into one is a roll and may bring it down)
+    let met = !b.minefields.is_empty() || !b.fires.is_empty() || b.board.interiors;
     if !(pick.mode == "Walk" || pick.mode == "Run") || (!met && !terrain_rules::has_psr_terrain(&b.board)) {
         return None;
     }
@@ -966,6 +981,7 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
         return None;
     };
     let running = pick.mode == "Run";
+    let careful = b.board.interiors && crate::buildings::is_careful(b, mover, pick, standup_mp.is_none() && entry_edge.is_none());
     let base = pr::preexisting_modifier(&b.units[mover]) + pr::special_case_modifier(&b.units[mover]);
     let mut here = b.units[mover].hex.clone();
     let mut moved = 0;
@@ -1025,7 +1041,19 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
                 b.with_piloting(mover, |b| pr::resolve_fall(b, mover, &c, 0, None));
                 // a hex it was passing through, with an immobile 'Mech in it (2026-11-12, domino::fell_into_occupied)
                 crate::domino::fell_into_occupied(b, mover, fall_dir);
+                // failing a roll as it enters a building, it fails the forced entry too (p.133)
+                if b.board.interiors && fall_at == label && !b.is_destroyed(mover) {
+                    crate::buildings::arrived(b, mover, &label, false);
+                    fall_at = b.units[mover].hex.clone().unwrap_or(fall_at);
+                }
                 return Some((fall_at, facing, mp_after, moved, "fell"));
+            }
+        }
+        // CORE_BUILDINGS: the step into a building or onto a roof has its own roll, and may bring it down (buildings.rs)
+        if b.board.interiors && step != "turn" {
+            if let Some(why) = crate::buildings::stepped(b, mover, &label, &facing, careful) {
+                let at = b.units[mover].hex.clone().unwrap_or(label);
+                return Some((at, facing, mp_after, moved, why));
             }
         }
     }
@@ -1054,6 +1082,8 @@ fn route_steps(route: Option<&str>, stopped: Option<(&str, i64)>) -> Option<Vec<
 #[allow(clippy::too_many_arguments)]
 fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, pick: &Pick, stop: &Fell, route: Option<String>, budget: i64, moves_first: bool, start: &str) {
     let nm = name(b, mover);
+    // the same pause serves a building that came down on or under the mover (it "may continue moving", Core p.133)
+    let mut what = if stop.4 == COLLAPSED { "a collapsing building" } else { "a mine" };
     let mut steps: Vec<String> = Vec::new();
     let (mut label, mut facing, mut used, mut moved, _) = stop.clone();
     steps.extend(route_steps(route.as_deref(), Some((&label, used))).unwrap_or_default());
@@ -1064,20 +1094,20 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
         b.units[mover].move_fc = moved;
         b.units[mover].mp_spent = used;
         let left = budget - used;
-        b.log(format!("  [Movement] {}: stopped by a mine at {} {} after {} MP ({} hexes); {} MP left.", nm, label, facing, used, moved, left.max(0)));
+        b.log(format!("  [Movement] {}: stopped by {} at {} {} after {} MP ({} hexes); {} MP left.", nm, what, label, facing, used, moved, left.max(0)));
         if b.is_destroyed(mover) || left <= 0 {
             break;
         }
         declare_rest(b, mover, left);
         let (pick2, why, gate) = bots.choose_movement(b, mover, other, moves_first, Some(left), None);
-        b.log(format!("  [Movement select] {} (after the mine, {} MP left): {}", nm, left, why));
+        b.log(format!("  [Movement select] {} (after {}, {} MP left): {}", nm, if what == "a mine" { "the mine" } else { "the collapse" }, left, why));
         let Some(pick2) = pick2 else { break };
         let route2 = if b.ev("MOVE_PATH").live() || !b.player.units.is_empty() { move_route(b, mover, Some(&pick2), Some(left), None) } else { None };
         let fell2 = walk_path(b, mover, &pick2, Some(left), None, gate);
         match fell2 {
             None => {
                 steps.extend(route_steps(route2.as_deref(), None).unwrap_or_default());
-                label = pick2.hex.clone();
+                label = crate::buildings::settled(b, &pick2.hex);
                 facing = pick2.facing.clone();
                 used += pick2.mp_spent;
                 moved += pick2.fc;
@@ -1096,7 +1126,9 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
                     }
                     return;
                 }
-                if why2 != "hit a mine" {
+                if why2 == COLLAPSED {
+                    what = "a collapsing building";
+                } else if why2 != "hit a mine" {
                     b.units[mover].hex = Some(label.clone());
                     b.units[mover].facing = facing.clone();
                     b.log(format!("  [Movement] {}: {} at {} {}.", nm, why2, label, facing));
@@ -1111,7 +1143,7 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
     b.units[mover].mp_spent = used;
     let (mode, fc) = (b.units[mover].move_mode.clone(), moved);
     b.units[mover].movement_heat = heat::movement_heat(&b.units[mover], &mode, fc);
-    b.log(format!("  [Movement] {}: {} -> {} {}, {} after {} MP ({} hexes) with a mine on the way.", nm, start, label, facing, mode, used, moved));
+    b.log(format!("  [Movement] {}: {} -> {} {}, {} after {} MP ({} hexes) with {} on the way.", nm, start, label, facing, mode, used, moved, what));
     b.ev("MOVE").unit(mover).sub(&mode.to_lowercase()).what(&label).n(used).emit(b);
     if keeps_routes(b) {
         b.moved_route.insert(mover, steps.iter().filter_map(|s| s.split('/').next().map(|x| x.to_string())).collect());
@@ -1119,6 +1151,7 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
     if !steps.is_empty() {
         b.ev("MOVE_PATH").unit(mover).sub(&mode.to_lowercase()).what(&steps.join(" ")).n(steps.len() as i64).emit(b);
     }
+    crate::domino::stopped_in_occupied(b, mover);
 }
 
 /// A move that goes on after a fall or a mine keeps the mode it was declared in (p.44): the `left` MP are all walking points, or none are.
@@ -1170,7 +1203,7 @@ fn after_fall_midmove(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
         let fell2 = walk_path(b, mover, &pick2, Some(left), None, gate);
         match fell2 {
             None => {
-                b.units[mover].hex = Some(pick2.hex.clone());
+                b.units[mover].hex = Some(crate::buildings::settled(b, &pick2.hex));
                 b.units[mover].facing = pick2.facing.clone();
                 b.units[mover].move_fc += pick2.fc;
                 b.units[mover].mp_spent += pick2.mp_spent;
@@ -1434,7 +1467,7 @@ fn place_in_turns(b: &mut Battle, mut parts: Vec<Placing>, deploy: DeployHook) -
                 next[i] += 1;
                 let nm = name(b, u);
                 let good: Vec<String> = match &parts[i].spots {
-                    Spots::Zone(zone) => zone.iter().filter(|l| !taken.contains(l)
+                    Spots::Zone(zone) => zone.iter().filter(|l| !taken.contains(l) && crate::buildings::may_start(b, u, l)
                         && terrain_rules::step_cost(None, &b.board.hexes[*l], terrain_rules::max_level_change(false, false), false).is_some()).cloned().collect(),
                     Spots::Edge(e) => {
                         let start = deployment::start_hexes(b, u, e);
@@ -1585,6 +1618,7 @@ fn deploy_zones(b: &mut Battle, deploy: DeployHook) {
 }
 
 fn after_phase(b: &mut Battle) {
+    crate::buildings::end_of_phase(b);
     for u in 0..b.units.len() {
         clubs::after_phase(b, u);
         if !b.is_destroyed(u) {

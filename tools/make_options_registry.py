@@ -33,16 +33,20 @@ LEFT_OUT = {"DATA_DIR", "NUM_SIMULATIONS", "MAX_TURNS", "SEED", "WORKERS", "DEFA
 # a player's choice) and the stubs ("hide the stubs. Just include them in the 'We need to make this better' list", backlog
 # Section 3 STUBS). They stay in engine/defaults/config.json as research knobs for `btsim --set` A/Bs.
 HIDDEN_FOLDERS = {"Gladiator", "Legate", "Hydra", "Placeholders (stubs)"}
-HIDDEN = {"PRINCESS_GROUP"}
+# PASSIVE_BUILDINGS: with CORE_BUILDINGS a real choice (2026-12-22), the old locked line said nothing any more
+HIDDEN = {"PRINCESS_GROUP", "PASSIVE_BUILDINGS"}
 TECHNICAL = ("VERBOSE",)
 RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "INITIATIVE_DIE", "FORCED_WITHDRAWAL", "DOMINO_DODGE"}
 # the owner, 2026-12-21: Level 1 foliage goes under a Tactical Operations header; passive buildings (the Core Rulebook's building rules are not optional, Core pp.128-136)
 # and Narc homing for the force (the owner's own call) are house rules
 TACOPS = {"LEVEL_1_FOLIAGE"}
+CORE = {"CORE_BUILDINGS", "BUILDING_CLASSES"}
 HOUSE = {"PASSIVE_BUILDINGS", "NARC_HOMING_FOR_FORCE", "SIMULTANEOUS_ATTACKS"}
 # Shown greyed out with an "only choice for now" tag (the engine reads them, but only one value works): setting -> why
 # (Daniel, 2026-12-03: passive buildings stay visible, greyed out, "since its not really a choice").
-LOCKED = {"PASSIVE_BUILDINGS": "Buildings are always passive terrain."}
+LOCKED = {}
+# Greyed out until another option is on: setting -> the one it needs
+NEEDS = {"BUILDING_CLASSES": "CORE_BUILDINGS"}
 GLADIATOR = ("MOVEMENT_", "TRIAGE", "GLADIATOR_", "STUB_GLADIATOR_TARGET",
              "TARGET_HEAT_WORTH", "TASER_EFFECT_WORTH", "TSEMP_EFFECT_WORTH", "IMP_EFFECT_WORTH")
 
@@ -67,6 +71,7 @@ CHOICES = {
     "STUB_UNKNOWN_DAMAGE_TYPE": [["BALLISTIC", "Ballistic"], ["ENERGY", "Energy"], ["MISSILE", "Missile"], ["AREA_EFFECT", "Area effect"],
                                  ["PHYSICAL", "Physical"], ["REENGINEERED", "Reengineered"]],
     "STUB_VIBROBLADE": [["on", "On"], ["off", "Off"]],
+    "BUILDING_CLASSES": [["strength", "By construction factor"], ["name", "By name"]],
     "GLADIATOR_FIRE_ORDER": [["big_guns_first", "Big guns first"], ["roster", "Roster order"]],
     "MOVEMENT_ASSUMED_ENEMY_SEARCH": [["short_list", "Short list"], ["grid", "Grid"]],
     "MOVEMENT_LIFETIME_ATTACKER_MODE": [["Stand Still", "Stand still"], ["Walk", "Walk"], ["Run", "Run"], ["Jump", "Jump"]],
@@ -90,6 +95,8 @@ def folder(key):
         return "Bot features", "Gladiator"
     if key in RULES:
         return "Game setup", "Rules"
+    if key in CORE:
+        return "Game setup", "Buildings"
     if key in TACOPS:
         return "Game setup", "Tactical Operations"
     if key in HOUSE:
@@ -129,7 +136,8 @@ PLAYER_TEXT = {
     "INITIATIVE_DIE": "",
     "LEVEL_1_FOLIAGE": "",
     "NARC_HOMING_FOR_FORCE": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
-    "PASSIVE_BUILDINGS": "Buildings are solid terrain that nothing damages.",
+    "CORE_BUILDINGS": "Core Rulebook buildings: 'Mechs can enter them, fight from inside and bring them down. Off: buildings are solid terrain that nothing damages.",
+    "BUILDING_CLASSES": "How a map's buildings become Core classes: by construction factor (15 or less Civilian, to 40 Light, to 65 Medium, to 90 Heavy, more Hardened) or by the name they carry.",
 }
 
 
@@ -173,6 +181,8 @@ def main():
                          "short": short(text) if text else "", "text": text, "active": f'"{key}"' in src})
         if key in CHOICES:
             registry[-1]["choices"] = CHOICES[key]
+        if key in NEEDS:
+            registry[-1]["needs"] = NEEDS[key]
         if key in LOCKED:
             registry[-1]["locked"] = LOCKED[key]
     order = {"Game setup": 0, "Bot features": 1}

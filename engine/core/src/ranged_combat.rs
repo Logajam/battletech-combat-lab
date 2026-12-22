@@ -58,7 +58,8 @@ pub fn minimum_move(b: &Battle, u: UnitId, sx: i64, sy: i64, facing: i64, run_bu
         return None;
     }
     let (dx, dy) = hex_geometry::FACING_DELTAS[facing as usize];
-    let (fx, fy) = (sx + dx, sy + dy);
+    let (gx, gy) = hex_geometry::ground((sx, sy));
+    let (fx, fy) = b.board.step_xy((sx, sy), (gx + dx, gy + dy));
     let blocked = blocked_set(&b.units[u].blocked_hex);
     if blocked.contains(&(fx, fy)) {
         return None;
@@ -128,10 +129,8 @@ pub fn path_to_cached(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64
     if let Some(edge) = entry_edge {
         let run = compute_running_mp(m);
         for label in edge {
-            let info = b.board.hexes.get(label);
-            let cost = info.and_then(|i| terrain_rules::walk_on_cost(i, terrain_rules::max_level_change(false, false), false));
-            let Some(cost) = cost.filter(|c| *c <= mp) else { continue };
-            let (ex, ey) = hex_geometry::parse_hex_label(label).unwrap();
+            let Some((label, cost)) = crate::buildings::walk_on(b, u, label).filter(|w| w.1 <= mp) else { continue };
+            let (ex, ey) = hex_geometry::parse_hex_label(&label).unwrap();
             if blocked.contains(&(ex, ey)) {
                 // An enemy stands on this edge hex: nothing enters there (the options and path_notes skip it too).
                 // The Python has no such check and raises ValueError here ("Start hex ... is not on the loaded
@@ -158,8 +157,13 @@ pub fn path_to_cached(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64
         Some(s) => ((0..6).collect(), s, stand_back(b, u)),
     };
     if standup_mp.is_none() {
+        if crate::buildings::is_careful(b, u, pick, true) {
+            return Some(vec![("forward", state, mp)]);
+        }
         let (dx, dy) = hex_geometry::FACING_DELTAS[start_facing as usize];
-        if fc == 1 && pick.mode == "Run" && state == (sx + dx, sy + dy, start_facing) && mp == budget && minimum_move(b, u, sx, sy, start_facing, budget, &|_| false, level_limit).is_some() {
+        let (gx, gy) = hex_geometry::ground((sx, sy));
+        let (fx, fy) = b.board.step_xy((sx, sy), (gx + dx, gy + dy));
+        if fc == 1 && pick.mode == "Run" && state == (fx, fy, start_facing) && mp == budget && minimum_move(b, u, sx, sy, start_facing, budget, &|_| false, level_limit).is_some() {
             return Some(vec![("forward", state, mp)]);
         }
     }
@@ -198,13 +202,12 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
     if let Some(edge) = entry_edge {
         let (walk, run) = (compute_walk_mp(m), compute_running_mp(m));
         for label in edge {
-            let Some(info) = b.board.hexes.get(label) else { continue };
-            let (ex, ey) = hex_geometry::parse_hex_label(label).unwrap();
-            if blocked.contains(&(ex, ey)) {
+            let Some((label, cost)) = crate::buildings::walk_on(b, u, label) else { continue };
+            let info = &b.board.hexes[&label];
+            let (ex, ey) = hex_geometry::parse_hex_label(&label).unwrap();
+            if blocked.contains(&(ex, ey)) || cost > run {
                 continue;
             }
-            let cost = terrain_rules::walk_on_cost(info, terrain_rules::max_level_change(false, false), false);
-            let Some(cost) = cost.filter(|c| *c <= run) else { continue };
             let (ea, er) = terrain_rules::step_psrs(None, info, false);
             let eh = terrain_rules::step_hazard(info, 2);
             for f0 in 0..6 {
@@ -224,6 +227,9 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
             }
         }
         return (psrs, hazard);
+    }
+    if standup_mp.is_none() && crate::buildings::is_careful(b, u, pick, true) {
+        return (Some(0), None);
     }
     let (sx, sy, start_facing) = hex_geometry::state_from_label(m.hex.as_deref().unwrap(), &m.facing).unwrap();
     let (starts, run_budget, backward_mp, walk): (Vec<i64>, i64, Option<i64>, i64) = match standup_mp {

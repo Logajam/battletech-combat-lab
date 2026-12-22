@@ -133,8 +133,8 @@ fn a_scattered_blast_names_the_hex_it_was_aimed_at() {
     let mut hexes = b.board.hexes.keys().filter_map(|l| btsim_core::hex_geometry::parse_hex_label(l).ok());
     let (aimed, landed) = (hexes.next().unwrap(), hexes.next().unwrap());
     b.blast_aim(aimed);
-    btsim_core::artillery::area_strike(&mut b, from, landed, 5, 0, None);
-    btsim_core::artillery::area_strike(&mut b, from, landed, 5, 0, None);
+    btsim_core::artillery::area_strike(&mut b, 0, from, landed, 5, 0, None);
+    btsim_core::artillery::area_strike(&mut b, 0, from, landed, 5, 0, None);
     let evs: Vec<_> = b.log.ev.list.iter().filter(|e| e.kind == "BLAST").map(|e| btsim_core::events::event_json(&b, e)).collect();
     assert_eq!(evs.len(), 2);
     assert_eq!(evs[0]["a"].as_str(), btsim_core::hex_geometry::hex_label(aimed.0, aimed.1).ok().as_deref(), "{:?}", evs[0]);

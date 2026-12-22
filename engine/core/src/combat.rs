@@ -54,7 +54,11 @@ pub fn direction_facing(from_hex: (i64, i64), to_hex: (i64, i64)) -> Result<i64,
     if from_hex == to_hex {
         return Err(format!("Cannot determine a direction from hex ({}, {}) to itself.", from_hex.0, from_hex.1));
     }
-    let (dx, dy) = (to_hex.0 - from_hex.0, to_hex.1 - from_hex.1);
+    let (f, t) = (crate::hex_geometry::ground(from_hex), crate::hex_geometry::ground(to_hex));
+    if f == t {
+        return Ok(0); // a building's roof and its inside: straight up or down, no hexside at all
+    }
+    let (dx, dy) = (t.0 - f.0, t.1 - f.1);
     let q = dx as f64;
     let r = (dy - dx) as f64 / 2.0;
     let s = -q - r;
@@ -92,6 +96,8 @@ pub fn build_jump_states(board: &crate::board_parser::Board, start_x: i64, start
     if start_info.impassable {
         return Err(format!("Jump start hex {} is marked impassable.", crate::pyfmt::py_repr_str(&hex_label(start_x, start_y).unwrap())));
     }
+    // a jump goes through a civilian building as if it were not there (p.132; it does not survive it: buildings.rs `jump_breaks`)
+    let height = |i: &crate::board_parser::Hex| if crate::buildings::is_civilian(i) { i.ground_level.unwrap_or(i.level) } else { i.level };
     let block_threshold = start_info.level + jump_mp + JUMP_BLOCK_MARGIN;
     let mut states = crate::fasthash::IndexMap::default();
     for (label, info) in &board.hexes {
@@ -102,15 +108,20 @@ pub fn build_jump_states(board: &crate::board_parser::Board, start_x: i64, start
         if cand == start_hex {
             continue;
         }
+        // CORE_BUILDINGS: a jump never ends inside a building, nor on the roof straight above (it needs a first hex, Core p.132)
+        if board.interiors && (info.interior || cand == crate::hex_geometry::ground(start_hex)) {
+            continue;
+        }
         let dist = hex_distance(start_hex, cand);
         if dist > jump_mp {
             continue;
         }
-        if info.level >= block_threshold {
+        if height(info) >= block_threshold {
             continue;
         }
         let path = hex_line(start_hex, cand);
-        let mut blocked = false;
+        // out of a building the jump's first hex may not be another building (p.132)
+        let mut blocked = start_info.interior && path[1].iter().all(|h| hex_info(*h).is_some_and(|i| i.bld.is_some()));
         if path.len() > 2 {
             for step in &path[1..path.len() - 1] {
                 let infos: Vec<Option<&crate::board_parser::Hex>> = step.iter().map(|h| hex_info(*h)).collect();
@@ -118,7 +129,7 @@ pub fn build_jump_states(board: &crate::board_parser::Board, start_x: i64, start
                     blocked = true;
                     break;
                 }
-                let chosen = infos.iter().map(|i| i.unwrap().level).min().unwrap();
+                let chosen = infos.iter().map(|i| height(i.unwrap())).min().unwrap();
                 if chosen >= block_threshold {
                     blocked = true;
                     break;

@@ -98,7 +98,7 @@ pub fn target_side_part(b: &Battle, attacker: UnitId, target: UnitId) -> i64 {
     let mut part = target_tmm(&b.units[target]) + equip::void_signature_modifier(&b.units[target], None, None) + prone_target_modifier(&b.units[target], distance);
     if a != t {
         if let Ok(trace) = trace_los_path(a, t, &b.board, los_height(&b.units[attacker]), los_height(&b.units[target])) {
-            part += if trace.result.los { trace.result.modifier } else { trace.steps.last().map_or(0, |s| s.woods_contrib) };
+            part += if trace.result.los { trace.result.modifier } else { trace.steps.last().map_or(0, |s| s.woods_contrib + s.building_contrib) };
         }
     }
     part
@@ -127,7 +127,12 @@ pub fn side_by_relative_hexside(r: i64) -> &'static str {
 /// keeps its +1 and its leg protection. Building cover would count too; the engine has no building partial cover. (Code review
 /// 2026-12-11, A4: all cover used to be dropped.)
 pub fn indirect_cover(b: &Battle, target: UnitId) -> i64 {
-    if crate::water::state(b, target) == crate::water::PARTIAL { 1 } else { 0 }
+    if crate::water::state(b, target) == crate::water::PARTIAL || crate::buildings::half_inside(b, target) { 1 } else { 0 }
+}
+
+/// The terrain of the target's own hex, for an indirect attack that has no spotter's line: woods, smoke, and the building it is inside (p.136).
+fn own_hex_modifier(b: &Battle, target: UnitId, t_hex: (i64, i64)) -> i64 {
+    crate::los::target_hex_modifier(t_hex, &b.board).unwrap() + crate::buildings::inside_modifier(b, target)
 }
 
 /// A 'Mech's height for line of sight (p.57).
@@ -138,6 +143,9 @@ pub fn los_height(m: &Mech) -> Height {
 /// Attack direction (Core p.73): the hexside of the target's hex that the line of sight crosses, read against the
 /// target's facing.
 pub fn attack_side(b: &Battle, a_hex: (i64, i64), t_hex: (i64, i64), target_facing: i64, a_height: Height, t_height: Height) -> &'static str {
+    if hex_geometry::ground(a_hex) == hex_geometry::ground(t_hex) {
+        return "front"; // a building's roof and its inside: from straight above or below, no hexside
+    }
     let trace = trace_los_path(a_hex, t_hex, &b.board, a_height, t_height).unwrap();
     let entry = trace.steps[trace.steps.len() - 2].hex;
     let relative = (combat::direction_facing(t_hex, entry).unwrap() - target_facing).rem_euclid(6);
@@ -762,7 +770,11 @@ pub fn resolve_hit(b: &mut Battle, target: UnitId, damage: i64, damage_type: Dam
     }
     if cover.truthy() && b.units[target].leg_locations.contains(&loc) {
         b.log(format!("      {}Leg hit strikes the partial cover - no damage (p.66).", tag));
+        crate::buildings::cover_struck(b, target, damage);
         return None;
+    }
+    if b.buildings.shooter.is_some() && b.units[target].leg_locations.contains(&loc) {
+        crate::buildings::leg_hit_uncovered(b, target);
     }
     if loc == "Head" && head_hit_hurts_pilot(&b.units[target]) {
         pilot_hit(&mut b.units[target], 1, true);
@@ -920,7 +932,7 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
         // the rest of the hex and the hexes next to it, friend or foe (pp.182-183; artillery.rs)
         let (from, at) = (hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap(), hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap());
         let splash = wp::splash(b, attacker, w);
-        crate::artillery::area_strike(b, from, at, dmg, splash, Some(target));
+        crate::artillery::area_strike(b, attacker, from, at, dmg, splash, Some(target));
         return;
     }
     if adv::is_nail_gun(b, attacker, w) {
@@ -1070,7 +1082,7 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
     let size = fire_modes::grouping(b, attacker, w, &plan);
     // SEMI-GUIDED missiles at a TAG-designated target ignore partial cover (Core p.193), so a leg hit is not lost to it (the partial-cover leg
     // rule, p.66; Daniel, 2026-12-12). Unlike the line's to-hit part (`electronics::semi_guided_relief`), this reaches the location roll.
-    let cover = if plan.munition() == "semiguided" && b.units[target].tag_designated.is_some() && attack.cover == Cover::Partial { Cover::No } else { attack.cover };
+    let cover = if plan.munition() == "semiguided" && b.units[target].tag_designated.is_some() && attack.cover == Cover::Partial && !crate::buildings::half_inside(b, target) { Cover::No } else { attack.cover };
     apply_groups(b, target, total, size, dtype, &side, cover, "");
     // SWARM (TO:AUE p.183): the missiles that did not hit go on to the next unit
     if crate::tac_munitions::is_swarm(plan.munition()) && col > swarm_attacking.unwrap_or(hits) && crate::tac_munitions::swarm_works(b, attacker, target, plan.munition()) {
@@ -1177,6 +1189,7 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
     let direction = b.pick_number(6) - 1;
     let (tx, ty) = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
     let (dx, dy) = hex_geometry::FACING_DELTAS[direction as usize];
+    let (tx, ty) = hex_geometry::ground((tx, ty));
     let mut steps = 0;
     while steps < dist && in_firing_arc(b, attacker, w, (tx + dx * (steps + 1), ty + dy * (steps + 1))) {
         steps += 1;
@@ -1204,7 +1217,7 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
         resolve_area(b, target, dmg, &attack.side, attack.cover);
         let from = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
         let splash = wp::splash(b, attacker, w);
-        crate::artillery::area_strike(b, from, (tx, ty), dmg, splash, Some(target));
+        crate::artillery::area_strike(b, attacker, from, (tx, ty), dmg, splash, Some(target));
         return;
     }
     if fire_modes::is_hex_effect(&attack.fire.clone().unwrap_or_else(ShotPlan::plain)) {
@@ -1242,7 +1255,7 @@ fn resolve_area_miss(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &
         let from = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
         let splash = wp::splash(b, attacker, w);
         b.blast_aim((tx, ty));
-        crate::artillery::area_strike(b, from, impact, dmg, splash, None);
+        crate::artillery::area_strike(b, attacker, from, impact, dmg, splash, None);
     }
 }
 
@@ -1497,7 +1510,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             capable.iter().copied().filter(|w| crate::electronics::munitions(&b.units[attacker], *w).iter().any(|m| m == "narc")).collect()
         };
         if !narc_ids.is_empty() {
-            let alone = crate::spotting::INDIRECT_MODIFIER + crate::los::target_hex_modifier(t_hex, &b.board).unwrap();
+            let alone = crate::spotting::INDIRECT_MODIFIER + own_hex_modifier(b, target, t_hex);
             let delta = spotter.as_ref().map_or(0, |sp| alone - (sp.los_modifier + sp.extra));
             b.narc_indirect.retain(|x| (x.0, x.1) != (attacker, target));
             b.narc_indirect.push((attacker, target, delta, spotter.is_none()));
@@ -1506,7 +1519,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             indirect = true;
             indirect_ok = narc_ids;
             cover = indirect_cover(b, target);
-            los = LOSResult { los: true, modifier: crate::los::target_hex_modifier(t_hex, &b.board).unwrap() + cover, distance: hex_distance(a_hex, t_hex) };
+            los = LOSResult { los: true, modifier: own_hex_modifier(b, target, t_hex) + cover, distance: hex_distance(a_hex, t_hex) };
             narc_alone = true;
             b.log(format!("  [Ranged] {}: no LOS to {} - its Narc missiles fire indirectly at the Narc pod with no spotter (indirect +1, target hex terrain only; p.70).", a_name, t_name));
         } else if let Some(sp) = &spotter {
@@ -1530,7 +1543,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             indirect = true;
             indirect_ok = mortars;
             cover = indirect_cover(b, target);
-            los = LOSResult { los: true, modifier: crate::los::target_hex_modifier(t_hex, &b.board).unwrap() + cover, distance: hex_distance(a_hex, t_hex) };
+            los = LOSResult { los: true, modifier: own_hex_modifier(b, target, t_hex) + cover, distance: hex_distance(a_hex, t_hex) };
             b.log(format!(
                 "  [Ranged] {}: no LOS to {} - only its mortars may fire, indirectly (+{}: indirect +1, no spotter +2; target hex terrain only).",
                 a_name,
@@ -1687,7 +1700,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         // through a spotter the spotter's terms are in the base number; a mortar may ignore a spotter that is worse than firing alone
         // (indirect +1, no spotter +2, the target hex's own terrain: TO:AUE p.136; Daniel, 2026-12-03: a jumping spotter behind a tree)
         (true, Some(sp)) => {
-            let alone = adv::MORTAR_INDIRECT_MODIFIER + crate::los::target_hex_modifier(t_hex, &b.board).unwrap();
+            let alone = adv::MORTAR_INDIRECT_MODIFIER + own_hex_modifier(b, target, t_hex);
             let gap = (alone - (sp.los_modifier + sp.extra)).min(0);
             if gap < 0 && !dry && !adv::indirect_weapons(b, attacker).is_empty() {
                 b.log(format!("  [Ranged] {}: its mortars ignore the spotter and fire alone at {} (+{} against the spotter's +{}; TO:AUE p.136).", a_name, t_name, alone, sp.los_modifier + sp.extra));
@@ -2466,7 +2479,9 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
                 // the autocannon's size
                 let ap = attack.fire.as_ref().is_some_and(|f| f.munition() == "ap");
                 let before: Vec<(String, f64, f64)> = if ap { armor_and_structure(&b.units[target]) } else { Vec::new() };
+                b.buildings.shooter = b.board.interiors.then_some(attacker);
                 resolve_one_attack(b, attacker, target, attack);
+                b.buildings.shooter = None;
                 if ap && !b.is_destroyed(target) {
                     let after = armor_and_structure(&b.units[target]);
                     let structure_hit = before.iter().zip(after.iter()).any(|(x, y)| y.2 < x.2);

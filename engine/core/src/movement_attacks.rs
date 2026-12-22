@@ -69,15 +69,32 @@ pub fn apply_groups(b: &mut Battle, u: UnitId, damage: i64, table: &str, side: &
 
 /// The label of the hex one step from `label` in facing direction 0-5, or None off the coordinate grid.
 pub fn neighbour(label: &str, direction: i64) -> Option<String> {
-    let (x, y) = hex_geometry::parse_hex_label(label).unwrap();
+    let (x, y) = hex_geometry::ground(hex_geometry::parse_hex_label(label).unwrap());
     let (dx, dy) = hex_geometry::FACING_DELTAS[direction as usize];
     hex_geometry::hex_label(x + dx, y + dy).ok()
 }
 
 /// Where a mech on from_label pushed one hex in `direction` ends up: ("off", None, 0), ("blocked", None, 0) or
-/// ("moved", label, levels dropped).
+/// ("moved", label, levels dropped). With CORE_BUILDINGS a 'Mech pushed at a building from the ground ends up inside it (Core p.133), except into a
+/// Castle Brian, which is solid ("blocked"), or a wall ("wall", its label, levels): `displacement_of` rolls whether that one holds.
 pub fn displacement(b: &Battle, from_label: &str, direction: i64) -> (&'static str, Option<String>, i64) {
     let to = neighbour(from_label, direction);
+    if b.board.interiors {
+        let Some(to) = to.filter(|t| b.board.hexes.contains_key(t)) else { return ("off", None, 0) };
+        let xy = |l: &str| hex_geometry::parse_hex_label(l).unwrap();
+        let at = b.board.step_xy(xy(from_label), xy(&to));
+        let label = hex_geometry::hex_label(at.0, at.1).unwrap();
+        let info = &b.board.hexes[&label];
+        let drop = b.board.hexes[from_label].level - info.level;
+        let solid = |c: fn(&crate::buildings::Building) -> bool| info.interior && info.bld.as_ref().is_some_and(c);
+        return if drop <= -3 || solid(|x| x.class == crate::buildings::Class::CastleBrian) || (info.building && info.bld.is_none() && !b.board.hexes[from_label].building) {
+            ("blocked", None, 0)
+        } else if solid(|x| x.wall) {
+            ("wall", Some(label), drop)
+        } else {
+            ("moved", Some(label), drop)
+        };
+    }
     let Some(to) = to.filter(|t| b.board.hexes.contains_key(t)) else { return ("off", None, 0) };
     if b.board.hexes[&to].building && !b.board.hexes[from_label].building {
         return ("blocked", None, 0);
@@ -87,6 +104,16 @@ pub fn displacement(b: &Battle, from_label: &str, direction: i64) -> (&'static s
         return ("blocked", None, 0);
     }
     ("moved", Some(to), drop)
+}
+
+/// `displacement` for `u` itself, made now: a wall in the way is given its Destroy Check (Core p.131), and either gives way (it is displaced into the
+/// hex) or holds ("blocked").
+pub fn displacement_of(b: &mut Battle, u: UnitId, from_label: &str, direction: i64) -> (&'static str, Option<String>, i64) {
+    let (kind, label, drop) = displacement(b, from_label, direction);
+    if kind != "wall" {
+        return (kind, label, drop);
+    }
+    if crate::buildings::breaks_wall(b, u, label.as_deref().unwrap()) { ("moved", label, drop) } else { ("blocked", None, 0) }
 }
 
 /// Charge / DFA targets: on the board, not destroyed, finished moving or immobile (pp.78-79). A 'Mech that has

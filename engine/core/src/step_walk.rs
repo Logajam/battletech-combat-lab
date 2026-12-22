@@ -205,6 +205,7 @@ impl<'a> Walker<'a> {
                     None if backward => (st.x - dx, st.y - dy),
                     None => (st.x + dx, st.y + dy),
                 };
+                let (tx, ty) = self.board.step_xy((st.x, st.y), (tx, ty));
                 let there = self.open(tx, ty).ok_or(StepError::Blocked)?;
                 let here = self.board.info_xy(st.x, st.y);
                 let cost = terrain_rules::step_cost(here, there, self.level_limit, backward).ok_or(StepError::NotAllowed)? + if lateral.is_some() { crate::pathfinder::LATERAL_SHIFT_EXTRA_MP } else { 0 };
@@ -223,7 +224,7 @@ impl<'a> Walker<'a> {
                     forward_count: if same_dir { st.forward_count + 1 } else { 1 },
                     always_psrs: st.always_psrs + always,
                     run_psrs: st.run_psrs + run_only,
-                    hazard: st.hazard + terrain_rules::step_hazard(there, 2),
+                    hazard: st.hazard + terrain_rules::step_hazard(there, 2) + if self.board.interiors { crate::buildings::roof_hazard(here, there, &self.level_limit.buildings) } else { 0.0 },
                 })
             }
             Step::TurnLeft | Step::TurnRight | Step::TurnLeft2 | Step::TurnRight2 | Step::TurnAbout => {

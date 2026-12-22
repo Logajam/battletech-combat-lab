@@ -258,6 +258,7 @@ pub fn fall_damage(m: &Mech) -> i64 {
 /// Shared fall handler: prone, falling damage in 5-point clusters, the seatbelt check.
 pub fn resolve_fall(b: &mut Battle, u: UnitId, cause: &str, levels: i64, side: Option<&str>) {
     b.units[u].prone = true;
+    let levels = levels + crate::buildings::wall_levels(b, u);
     let (side, side_note): (String, String) = match side {
         None => {
             let die = b.pick_number(6);
@@ -337,12 +338,17 @@ pub fn ice_modifier(b: &Battle, u: UnitId) -> i64 {
 }
 
 pub fn roll_psrs(b: &mut Battle, count: i64, modifier: i64, what: &str) -> bool {
+    roll_psrs_as(b, count, modifier, what, "falls.", "remains standing.")
+}
+
+/// `roll_psrs` for a roll whose failure is not a fall: the words the log ends with, failed and passed.
+pub fn roll_psrs_as(b: &mut Battle, count: i64, modifier: i64, what: &str, failed: &str, passed: &str) -> bool {
     // no roll for a shut-down 'Mech or an unconscious MechWarrior: it fails (psr_auto_fail; B9)
     if let Some(why) = b.psr_unit.and_then(|u| psr_auto_fail(&b.units[u])) {
         b.psr_items.clear();
         let name = b.psr_unit.and_then(|u| b.units[u].side_name.clone()).unwrap_or_default();
         b.log(format!("{}{}: {} - fails automatically (p.110).", if name.is_empty() || what.contains(&name) { String::new() } else { format!("{}: ", name) }, what, why));
-        b.log("  Failed - falls.");
+        b.log(format!("  Failed - {}", failed));
         return false;
     }
     let ice = b.psr_unit.map_or(0, |u| ice_modifier(b, u));
@@ -371,11 +377,11 @@ pub fn roll_psrs(b: &mut Battle, count: i64, modifier: i64, what: &str) -> bool 
         b.log(format!("{}{}: needs {} ({}). Rolled {}.", what, idx, needed, tn_text, roll));
         if roll < needed {
             let more = if i < count { format!(" ({} more not rolled.)", count - i) } else { String::new() };
-            b.log(format!("  Failed - falls.{}", more));
+            b.log(format!("  Failed - {}{}", failed, more));
             return false;
         }
     }
-    b.log("  Succeeded - remains standing.");
+    b.log(format!("  Succeeded - {}", passed));
     true
 }
 

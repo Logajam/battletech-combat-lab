@@ -29,6 +29,7 @@ fn py_fmod(x: f64, y: f64) -> f64 {
 
 /// The arc t_hex is in for an attacker on a_hex facing 0..5.
 pub fn arcs_between(a_hex: (i64, i64), t_hex: (i64, i64)) -> [i64; 6] {
+    let (a_hex, t_hex) = (crate::hex_geometry::ground(a_hex), crate::hex_geometry::ground(t_hex));
     let (dx, dy) = (t_hex.0 - a_hex.0, t_hex.1 - a_hex.1);
     if dx == 0 && dy == 0 {
         return [FORWARD; 6];

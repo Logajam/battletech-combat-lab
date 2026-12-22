@@ -228,7 +228,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
     if !b.board.hexes.contains_key(hex) {
         return Err(format!("hex {} is not on the board", hex));
     }
-    if a_hex == t_hex {
+    if hex_geometry::ground(a_hex) == t_hex {
         return Err("a unit cannot fire at its own hex".into());
     }
     let secondary = crate::split_fire::state_of(b, attacker).is_some_and(|s| s.primary != Aim::Hex(hex.to_string()));
@@ -779,7 +779,7 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
             if let Ok(t) = hex_geometry::parse_hex_label(&ctx.hex) {
                 b.blast_aim(t);
             }
-            crate::artillery::area_strike(b, ctx.a_hex, at, dmg, splash, None);
+            crate::artillery::area_strike(b, attacker, ctx.a_hex, at, dmg, splash, None);
         }
         return;
     }
@@ -807,8 +807,19 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
         if !fire_modes::is_inferno(&r.plan) {
             let per = fire_modes::damage_per(b, attacker, w, &r.plan).unwrap_or(0);
             let missiles = fire_modes::column(b, attacker, w, &r.plan).unwrap_or(1);
+            if b.board.interiors {
+                crate::buildings::strike(b, attacker, &label, per * missiles);
+            } else {
             b.log(format!("      The building in {} (Construction Factor {}) is struck: {} damage{} (not applied yet: buildings are passive terrain).", label, cf, per * missiles, if missiles > 1 { " (best cluster result, p.136)" } else { "" }));
+            }
         }
+    }
+    // (heat on a civilian building brings it down instead, p.135)
+    if crate::buildings::at(&b.board, &label).is_some_and(|x| x.class == crate::buildings::Class::Civilian) && (fire_modes::is_inferno(&r.plan) || r.munition == "incendiary" || wp::heat_causing(b, attacker, w)) {
+        if fire_modes::is_inferno(&r.plan) {
+            crate::buildings::strike(b, attacker, &label, 1);
+        }
+        return;
     }
     // FIRE (p.123): inferno missiles by the missile, heat-causing weapons by the heat they would put on a BattleMech
     if fire_modes::is_inferno(&r.plan) || r.munition == "incendiary" {   // incendiary missiles count as inferno ones toward a fire (stand-in: TO:AR Starting Fires table, on hold)
@@ -840,7 +851,7 @@ fn saturation_hit(b: &mut Battle, ctx: &HexCtx, w: ItemId, plan: &ShotPlan) {
     let attacker = ctx.attacker;
     let wname = b.units[attacker].items[w].name.clone();
     let here: Vec<UnitId> = (0..b.units.len())
-        .filter(|&u| !b.is_destroyed(u) && b.units[u].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok()) == Some(ctx.t_hex))
+        .filter(|&u| !b.is_destroyed(u) && b.units[u].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok()) == Some(if crate::buildings::at(&b.board, &ctx.hex).is_some() { hex_geometry::inside(ctx.t_hex) } else { ctx.t_hex }))
         .collect();
     let Some(col) = fire_modes::column(b, attacker, w, plan) else { return };
     // every AMS covering the attacker, on any unit in the hex, engages once (a laser AMS or an ammunition one with a shot left, 2 a turn)
@@ -896,6 +907,8 @@ fn saturation_hit(b: &mut Battle, ctx: &HexCtx, w: ItemId, plan: &ShotPlan) {
     if total <= 0 {
         return;
     }
+    // CORE_BUILDINGS: the salvo hits the building and everyone inside it, nobody on the roof (Core p.197)
+    crate::buildings::strike(b, attacker, &ctx.hex, total);
     for u in here {
         let name = b.units[u].side_name.clone().unwrap_or_default();
         let facing = hex_geometry::compass_to_facing(&b.units[u].facing).unwrap();
@@ -952,6 +965,10 @@ pub fn ignition_need(b: &Battle, hex: &str) -> Result<i64, &'static str> {
     let Some(info) = b.board.hexes.get(hex) else { return Err("off the board") };
     let f = &info.features;
     let num = |name: &str| f.get(name).and_then(|v| v.first()).and_then(|s| s.trim().parse::<i64>().ok());
+    if let Some(bl) = info.bld {
+        // CORE_BUILDINGS: by its Core class, once for each of its levels (p.136); a civilian building does not burn, the attack destroys it (p.135)
+        return if bl.class == crate::buildings::Class::Civilian { Err("a civilian building falls to the attack instead of burning") } else { Ok(bl.class.rank() * bl.levels) };
+    }
     if f.has("building") {
         // Fire Heat per Building Level: 1 a class (Light 1, Medium 2, Heavy 3, Hardened 4), once for each of its levels (p.136)
         let class = num("building").unwrap_or(1).clamp(1, 4);

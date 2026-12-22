@@ -25,9 +25,12 @@ function lastText() {
   if (L.kind === "unit") { const u = unit(L.id); if (!u) return ""; const d = a && a.hex && u.hex ? dist(a.hex, u.hex) : null, tn = u.team !== S.myTeam ? targetTn(u.id) : null;
     return `<b>${esc(u.name)}</b> ${esc(u.mech || "")}${tn != null ? ` &middot; TN <b>${tnText(tn)}</b>` : ""}${d != null && u.team !== S.myTeam ? ` &middot; ${d} hex${d === 1 ? "" : "es"}` : ""}${u.shutdown ? " &middot; shut down" : ""}${u.prone ? " &middot; prone" : ""}${u.destroyed ? " &middot; destroyed" : ""}`; }
   const h = S.board && S.board.hexes[L.l]; if (!h) return "";
-  return `<b>Hex ${L.l}</b> &middot; level ${h.l || 0}${terrainText(h) !== "clear" ? " &middot; " + esc(terrainText(h)) : ""}`;
+  return `<b>Hex ${L.l}</b> &middot; ${levelText(h)}${terrainText(h) !== "clear" ? " &middot; " + esc(terrainText(h)) : ""}`;
 }
-function terrainText(h) { const f = h.f || {}; return Object.entries(f).filter(([k]) => !/^bldg_|^road_|elev/.test(k)).map(([k, v]) => `${k.replace(/_/g, " ")}${v && v !== true && v !== 0 ? " " + v : ""}`).join(", ") + (h.b ? (Object.keys(f).length ? ", " : "") + "building" : "") || "clear"; }
+const levelText = (h) => (h.core ? `ground ${h.core.ground || 0}, roof ${h.l || 0}` : `level ${h.l || 0}`);
+// a building with a Core class (CORE_BUILDINGS): what it is and what it takes to bring it down
+const bldText = (c) => `${c.class} ${c.wall ? "wall" : "building"}, ${c.levels} level${c.levels === 1 ? "" : "s"}${c.class === "civilian" ? "" : ` (Threshold ${c.threshold}, Destroy Check ${c.tn}+)`}`;
+function terrainText(h) { const f = h.f || {}; if (h.core) return [...Object.keys(f).filter((k) => !/^bldg_|^road_|elev|^building$/.test(k)).map((k) => k.replace(/_/g, " ")), bldText(h.core)].join(", "); return Object.entries(f).filter(([k]) => !/^bldg_|^road_|elev/.test(k)).map(([k, v]) => `${k.replace(/_/g, " ")}${v && v !== true && v !== 0 ? " " + v : ""}`).join(", ") + (h.b ? (Object.keys(f).length ? ", " : "") + "building" : "") || "clear"; }
 function echip(u) {
   const sel = UI.last && UI.last.kind === "unit" && UI.last.id === u.id, tg = (S.fire && S.fire.tcur === u.id) || (S.req && S.req.kind === "physical" && physTarget() === u.id);
   return `<div class="echip${sel ? " sel" : ""}${tg ? " tgt" : ""}${u.destroyed ? " dead" : ""}" data-act="chip" data-u="${u.id}" title="${esc(u.name + " " + (u.mech || ""))}" style="color:${teamColour(u)}">${esc(short(u))}${u.shutdown ? " &#9211;" : ""}<b>${Math.round(fracOf(u) * 100)}%</b></div>`;
@@ -105,6 +108,8 @@ function propTab(u) {
 // option 1: the context button of the moment (Stand up while a prone unit is asked; Spot in the fire phase), or nothing
 function ctxBtnHtml() {
   if (S.req && S.req.kind === "stand_up") return `<button class="more ctx stand${S.standOn ? " on" : ""}" data-act="standup" title="Stay prone, stand walking or stand running">Stand<br>${S.standOn ? standDecl().toLowerCase() : "up"}</button>`;
+  // HOW A MOVE GOES INTO A BUILDING (CORE_BUILDINGS): forced, on purpose too hard, or with care; each tap steps to the next one this plan allows
+  if (moving() && !standing() && intoBuilding()) { const how = isCareful() ? "Careful" : S.entryHow === "smash" ? "Smash" : "Force"; return `<button class="more ctx${how === "Force" ? "" : " on"}" data-act="entry" title="How it enters the building: force a way in, careful entry (the whole move), or fail on purpose to bring it down">${how}<br>entry</button>`; }
   // no Mech / Hex toggle in the TAG step (Daniel, 2026-12-07): it follows the shooting phase's tap cycle: first tap the unit, the next tap its hex.
   // REPLACED, DO NOT BRING BACK: tombstone T1 in INTEGRATION__KEEPERS.md (tests/check_keepers.py fails if the toggle returns)
   // THE SPOT TOGGLE (Daniel, 2026-12-03): the unit firing now spots the target in view; again to stop. Only when a friend could use it
@@ -148,7 +153,7 @@ function commitState() {
   if (standing() && !S.standOn) return { lab: "Stand still", sub: S.prone && S.prone.facing ? "turn to " + S.prone.facing : "hold to commit", col: "#8795a5" };
   if (!o) return { lab: stand ? "Stand up" : "Stand still", sub: S.drop ? "then drop prone" : standing() ? standWord() : "hold to commit", col: stand ? "#00e5ff" : "#8795a5", warn: stand };
   const col = { Walk: "#00e5ff", Run: "#ffd400", Jump: "#ff0000" }[o.mode] || "#8795a5";
-  return { lab: stand ? "Stand + " + o.mode : o.mode === "Stand Still" ? "Stand still" : o.mode, sub: `${o.mp} MP${S.drop ? " · drop prone" : ""}`, col, warn: stand || hazardList(o).length > 0 || (o.boost || 0) > 0 };
+  return { lab: stand ? "Stand + " + o.mode : isCareful() ? "Careful entry" : o.mode === "Stand Still" ? "Stand still" : o.mode, sub: `${o.mp} MP${S.drop ? " · drop prone" : ""}`, col, warn: stand || hazardList(o).length > 0 || (o.boost || 0) > 0 };
 }
 function commitHtml() {
   const c = commitState(); if (SAVE.candidate) c.lab = "Modify";   // the first answer held in a candidate timeline creates it (REC layer)
@@ -763,10 +768,10 @@ function tabFlags(u) {
 // (coolant pod, radical heat sink, AMS, sinks, capacitors) stay with the Weapons tab's equipment list. Each button is the page's own action.
 function tabAlso(l) {
   const a = activeUnit(), k = phaseKey(); if (!a || a.team !== S.myTeam || !S.req || !l) return "";
-  const here = S.units.filter((x) => x.hex === l && !x.destroyed), foe = here.find((x) => x.team !== S.myTeam), list = S.wlist[a.id] || [];
+  const here = S.units.filter((x) => gnd(x.hex) === l && !x.destroyed), foe = here.find((x) => x.team !== S.myTeam), list = S.wlist[a.id] || [];
   const b = (label, attrs, why) => `<button ${attrs}${why ? ` title="${esc(why)}"` : ""}>${label}</button>`, off = (label, why) => `<button disabled class="p38new" title="${esc(why)}">${label}</button><span class="why">${esc(why)}</span>`;
   const it = [];
-  if (l === a.hex) {
+  if (l === gnd(a.hex)) {
     if (k === "move" && S.mv) {
       // BACK UP (Daniel, 2026-11-27: "a Back up movement action is missing in the inspector"): it was a button of the old Move page and was lost
       // when the tabs went live; walking points only, and not while jumping
@@ -793,7 +798,7 @@ function tabAlso(l) {
 function tabPage(tab, uid, hex, inInsp) {
   const u = uid != null ? unit(uid) : null, mine = u && u.team === S.myTeam;
   if (tab === "Hex") {
-    const l = hex || (u && u.hex) || (UI.last && UI.last.kind === "hex" ? UI.last.l : null), here = l ? S.units.filter((x) => x.hex === l && !x.destroyed) : [];
+    const l = gnd(hex || (u && u.hex) || (UI.last && UI.last.kind === "hex" ? UI.last.l : null)), here = l ? S.units.filter((x) => gnd(x.hex) === l && !x.destroyed) : [];
     const pick = here.length > 1 ? `<h4>Pick one</h4><div class="acts">${here.map((x) => `<button data-act="ictx" data-u="${x.id}" class="${u && u.id === x.id ? "on" : ""}">${esc(x.name)} ${esc(x.mech || "")}</button>`).join("")}</div>` : "";
     return pageHtml("Hex", { uid, hex: l }) + pick + tabAlso(l);
   }
@@ -978,7 +983,7 @@ function drawWings() {
 }
 // ---- 3. the inspector: a contextual tab, said why
 function tabPick(uid, hex) {
-  const here = hex ? S.units.filter((x) => x.hex === hex && !x.destroyed) : [], u = unit(uid), k = phaseKey(), a = activeUnit();
+  const here = hex ? S.units.filter((x) => gnd(x.hex) === gnd(hex) && !x.destroyed) : [], u = unit(uid), k = phaseKey(), a = activeUnit();
   if (here.length > 1) return ["Hex", `${here.length} units in hex ${hex}: pick one`];
   if (!u) return ["Hex", hex ? `hex ${hex}` : "nothing selected"];
   if (u.team !== S.myTeam) return k === "fire" || k === "phys" ? ["Armor", `an enemy in ${TAB_PH[k]}: where it is hurt`] : ["Status", "an enemy: its sheet"];
@@ -1053,19 +1058,19 @@ function pageHtml(tab, ctx) {
   const a = activeUnit(), k = phaseKey(), u = (ctx.uid != null && unit(ctx.uid)) || a;
   if (!u && tab !== "Options" && tab !== "Hex") return '<p class="msg">Nothing to show yet.</p>';
   if (tab === "Hex") {
-    const l = ctx.hex || (UI.last && UI.last.kind === "hex" ? UI.last.l : u && u.hex), h = l && S.board && S.board.hexes[l]; if (!h) return '<p class="msg">No hex.</p>';
-    const here = S.units.filter((x) => x.hex === l && !x.destroyed), acts = [];
+    const l = gnd(ctx.hex || (UI.last && UI.last.kind === "hex" ? UI.last.l : u && u.hex)), h = l && S.board && S.board.hexes[l]; if (!h) return '<p class="msg">No hex.</p>';
+    const here = S.units.filter((x) => gnd(x.hex) === l && !x.destroyed), acts = [];
     if (S.fire) { here.filter((x) => S.req.enemies.some((e) => e.id === x.id)).forEach((x) => acts.push(`<button data-act="opt" data-k="tgtunit" data-u="${x.id}">Target ${esc(x.name)}</button>`));
       acts.push(`<button data-act="opt" data-k="tgthex" data-l="${l}">Target this hex</button>`); if (h.b) acts.push(`<button data-act="opt" data-k="tgthex" data-l="${l}">Target the building</button>`);
       // the spot toggle here too: the unit firing now spots (or stops spotting) a unit in this hex, or the hex
       const me = S.fire.unit;
       here.filter((x) => spotting(me, x.id) || spotCount(x.id)).forEach((x) => acts.push(`<button data-act="spot" data-t="${x.id}">${spotting(me, x.id) ? "Unspot" : "Spot"} ${esc(x.name)}</button>`));
       if (spotting(me, "hex:" + l) || spotCount("hex:" + l) !== 0) acts.push(`<button data-act="spot" data-t="hex:${l}">${spotting(me, "hex:" + l) ? "Unspot" : "Spot"} this hex</button>`); }
-    if (moving() && !here.length && reachHas(l)) acts.push(`<button data-act="opt" data-k="moveto" data-l="${l}">Plan a move here</button>`);
+    for (const [to, words] of [[l, h.core ? "Plan a move onto the roof" : "Plan a move here"], [l + "i", "Plan a move inside"]]) if (moving() && !here.some((x) => x.hex === to) && reachHas(to)) acts.push(`<button data-act="opt" data-k="moveto" data-l="${to}">${words}</button>`);
     const en = !here.length && a && a.team === S.myTeam ? tabEntry(a, l) : null;
     const enRow = en ? `<span>Entering</span><span>${en.cost == null ? "not allowed from " + esc(en.from) : en.cost + " MP from " + esc(en.from)}</span>${(en.risks || []).map((x) => `<span>Risk</span><span>${esc(x)}</span>`).join("")}` : "";
-    return `<h4>Hex ${l}</h4><div class="kv"><span>Level</span><span>${h.l || 0}</span><span>Terrain</span><span>${esc(terrainText(h))}</span>${enRow}${a && a.hex ? `<span>Range</span><span>${dist(a.hex, l)} hex${dist(a.hex, l) === 1 ? "" : "es"} from ${esc(a.name)}</span>` : ""}</div>
-      <h4>In this hex</h4>${here.length ? here.map((x) => `<div>${esc(x.name)} ${esc(x.mech || "")}${x.shutdown ? " (shut down)" : ""}${x.prone ? " (prone)" : ""}</div>`).join("") : '<p class="msg">Nothing.</p>'}
+    return `<h4>Hex ${l}</h4><div class="kv"><span>Level</span><span>${h.core ? levelText(h) : h.l || 0}</span><span>Terrain</span><span>${esc(terrainText(h))}</span>${enRow}${a && a.hex ? `<span>Range</span><span>${dist(a.hex, l)} hex${dist(a.hex, l) === 1 ? "" : "es"} from ${esc(a.name)}</span>` : ""}</div>
+      <h4>In this hex</h4>${here.length ? here.map((x) => `<div>${esc(x.name)} ${esc(x.mech || "")}${h.core ? (isIn(x.hex) ? " (inside)" : " (on the roof)") : ""}${x.shutdown ? " (shut down)" : ""}${x.prone ? " (prone)" : ""}</div>`).join("") : '<p class="msg">Nothing.</p>'}
       ${acts.length ? `<h4>Special actions</h4><div class="acts">${acts.join("")}</div>` : ""}`;
   }
   if (tab === "To-hit") {

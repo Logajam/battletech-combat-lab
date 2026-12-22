@@ -58,6 +58,7 @@ fn xy_label(xy: (i64, i64)) -> Option<String> {
 
 /// The hex and the six hexes around it that are on the board.
 pub fn hex_and_ring(b: &Battle, centre: (i64, i64)) -> Vec<String> {
+    let centre = hex_geometry::ground(centre);
     let mut out = Vec::new();
     for (dx, dy) in std::iter::once((0, 0)).chain(hex_geometry::FACING_DELTAS.iter().copied()) {
         if let Some(l) = xy_label((centre.0 + dx, centre.1 + dy)) {
@@ -113,7 +114,7 @@ pub fn inferno_iv(b: &mut Battle, impact: (i64, i64)) {
         if b.is_destroyed(u) {
             continue;
         }
-        let in_it = unit_xy(b, u).and_then(xy_label).is_some_and(|l| labels.contains(&l));
+        let in_it = unit_xy(b, u).map(hex_geometry::ground).and_then(xy_label).is_some_and(|l| labels.contains(&l));
         if in_it {
             let hda = crate::attack_resolution::has_heat_dissipating_armor(&b.units[u]);
             crate::advanced_weapons::outside_heat(b, u, INFERNO_IV_HEAT, "Inferno IV rounds", hda);
@@ -189,13 +190,14 @@ pub fn fire_heat_phase(b: &Battle, u: UnitId) -> i64 {
     if b.fires.is_empty() || crate::attack_resolution::has_heat_dissipating_armor(&b.units[u]) {
         return 0;
     }
-    let burning = b.units[u].hex.as_ref().is_some_and(|h| b.fires.contains(h));
+    let burning = b.units[u].hex.as_ref().is_some_and(|h| b.fires.contains(hex_geometry::ground_label(h)));
     if burning { FIRE_HEAT_PHASE_HEAT } else { 0 }
 }
 
 /// A 'Mech has walked into `label`: 2 heat if it burns (p.124), added to its outside heat for the Heat Phase (the Movement Phase's
 /// own heat is worked out afresh at the end of the move). Heat-dissipating armor is immune.
 pub fn fire_move_heat(b: &mut Battle, u: UnitId, label: &str) {
+    let label = hex_geometry::ground_label(label);
     if !b.fires.contains(label) || crate::attack_resolution::has_heat_dissipating_armor(&b.units[u]) {
         return;
     }
@@ -206,6 +208,7 @@ pub fn fire_move_heat(b: &mut Battle, u: UnitId, label: &str) {
 pub fn land(b: &mut Battle, attacker: UnitId, weapon: usize, munition: &str, impact: (i64, i64)) -> bool {
     let turn = b.units[attacker].turn_number;
     let wname = b.units[attacker].items[weapon].name.clone();
+    let impact = hex_geometry::ground(impact);
     let label = xy_label(impact).unwrap_or_default();
     match munition {
         "smoke" => {
