@@ -55,13 +55,17 @@ pub fn mode_str(m: &str) -> &'static str {
     }
 }
 
+/// A hex's name, shared rather than copied: lists of options and candidates, and the keys that look them up, are copied many times a turn, and a String
+/// in each made a new piece of memory every time (speed, 2026-12-22). It hashes and compares as the text does, so nothing's order changes.
+pub type Label = std::rc::Rc<str>;
+
 /// One mover end state with everything about it that does not depend on where the defender is (`_Option`).
 #[derive(Clone, Debug)]
 pub struct Opt {
     pub x: i64,
     pub y: i64,
     pub facing: i64,
-    pub label: String,
+    pub label: Label,
     pub facing_compass: &'static str,
     pub fc: i64,
     pub mode: &'static str,
@@ -81,7 +85,7 @@ impl Opt {
     }
     /// The pick dict {hex, facing, mode, fc, mp_spent}.
     pub fn pick(&self) -> crate::ranged_combat::Pick {
-        crate::ranged_combat::Pick { hex: self.label.clone(), facing: self.facing_compass.to_string(), mode: self.mode.to_string(), fc: self.fc, mp_spent: self.mp_spent, charge: false, dfa: false, route: None, entry: None, stand: None }
+        crate::ranged_combat::Pick { hex: self.label.to_string(), facing: self.facing_compass.to_string(), mode: self.mode.to_string(), fc: self.fc, mp_spent: self.mp_spent, charge: false, dfa: false, route: None, entry: None, stand: None }
     }
 }
 
@@ -95,7 +99,7 @@ pub fn prepare_options(b: &Battle, u: UnitId, options: &[StateKey]) -> Vec<Opt> 
             x,
             y,
             facing,
-            label,
+            label: label.into(),
             facing_compass: hex_geometry::facing_to_compass(facing).unwrap(),
             fc,
             mode,

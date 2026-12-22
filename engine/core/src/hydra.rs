@@ -13,6 +13,7 @@
 //!   HYDRA_WAITING          a unit out ahead may decline a bad trade [false]
 //!   HYDRA_ATTENTION        the Oracle's attention share          ["range": the range rule]
 //!   HYDRA_LOOKAHEAD        a lone unit weighs the next turn's ground too (2026-12-22) [0]
+use crate::move_options::Label;
 use crate::battle::{Battle, UnitId};
 use crate::fasthash::HashMap;
 use crate::hex_geometry;
@@ -526,7 +527,7 @@ fn xy(b: &Battle, u: UnitId) -> Option<(i64, i64)> {
 /// The EXCHANGE ORACLE for one enemy: per prepared option, (damage I deal it, damage it deals me). An enemy that has
 /// moved is taken where it stands (fixed pose); one that has not is a ghost: in its hex, having walked, turned to face
 /// each option.
-fn exchange(b: &mut Battle, ev: &mut MoveEvaluator, mover: UnitId, enemy: UnitId, prepared: &[Opt], index: &HashMap<(String, &'static str, &'static str, i64), usize>, my_exp: &[f64; 4], its_exp: &[f64; 4]) -> Vec<(f64, f64)> {
+fn exchange(b: &mut Battle, ev: &mut MoveEvaluator, mover: UnitId, enemy: UnitId, prepared: &[Opt], index: &HashMap<(Label, &'static str, &'static str, i64), usize>, my_exp: &[f64; 4], its_exp: &[f64; 4]) -> Vec<(f64, f64)> {
     let mut out = vec![(0.0, 0.0); prepared.len()];
     let label = b.units[enemy].hex.clone().unwrap();
     let e_xy = hex_geometry::parse_hex_label(&label).unwrap();
@@ -636,7 +637,7 @@ fn indirect_exchange(b: &mut Battle, kept: &mut IndirectKept, mover: UnitId, ene
             }
         }
     }
-    let mut received_at: HashMap<String, Option<i64>> = HashMap::default();
+    let mut received_at: HashMap<Label, Option<i64>> = HashMap::default();
     for (i, o) in prepared.iter().enumerate() {
         let o_xy = o.hex_xy();
         if o_xy == e_xy {
@@ -766,7 +767,7 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
     if prepared.is_empty() {
         return (None, "no reachable spot".into());
     }
-    let mut index: HashMap<(String, &'static str, &'static str, i64), usize> = HashMap::default();
+    let mut index: HashMap<(Label, &'static str, &'static str, i64), usize> = HashMap::default();
     for (i, o) in prepared.iter().enumerate() {
         index.insert((o.label.clone(), o.facing_compass, o.mode, o.fc), i);
     }
@@ -1119,7 +1120,7 @@ fn look_ahead(b: &mut Battle, mover: UnitId, prepared: &[Opt], mut spots: Vec<Ah
                 poses.pose(b, e, &crate::playout::Pose { moved_this_turn: false, ..p });
             }
         }
-        let here = crate::playout::Pose { hex: Some(o.label.clone()), facing: o.facing_compass.to_string(), move_mode: o.mode.to_string(), move_fc: o.fc, mp_spent: o.mp_spent, movement_heat: o.move_heat, moved_this_turn: false };
+        let here = crate::playout::Pose { hex: Some(o.label.to_string()), facing: o.facing_compass.to_string(), move_mode: o.mode.to_string(), move_fc: o.fc, mp_spent: o.mp_spent, movement_heat: o.move_heat, moved_this_turn: false };
         poses.pose(b, mover, &here);
         let (g2, c2) = next_exchange(b, mover, &foes, &mut grounds, &mut evs, my_price, d0, r0);
         poses.restore(b);
@@ -1313,7 +1314,7 @@ fn movement_attack(b: &mut Battle, mover: UnitId, me: &mut Side, standup_mp: Opt
             if one.is_empty() {
                 continue;
             }
-            let mut idx: HashMap<(String, &'static str, &'static str, i64), usize> = HashMap::default();
+            let mut idx: HashMap<(Label, &'static str, &'static str, i64), usize> = HashMap::default();
             idx.insert((one[0].label.clone(), one[0].facing_compass, one[0].mode, one[0].fc), 0);
             for (e, _, _, _) in tables {
                 if *e == t {
@@ -1468,17 +1469,17 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
         for r in responders.iter_mut() {
             // where the counterpart stands in the picture so far
             let (c_label, c_facing, c_fc, c_mode, c_mp, c_exp, p_c) = if r.enemy {
-                (o.label.clone(), o.facing_compass.to_string(), o.fc, o.mode.to_string(), o.mp_spent, *my_exp, my_price)
+                (o.label.to_string(), o.facing_compass.to_string(), o.fc, o.mode.to_string(), o.mp_spent, *my_exp, my_price)
             } else {
                 let c = &b.units[r.counterpart];
                 (c.hex.clone().unwrap(), c.facing.clone(), c.move_fc, c.move_mode.clone(), c.mp_spent, soft(Side::new(b, r.counterpart, true).exposure), price.get(&r.counterpart).copied().unwrap_or(1.0))
             };
             let p_r = price.get(&r.unit).copied().unwrap_or(1.0);
             // hexes taken: other units where they stand now, the poses so far, and the mover's candidate spot
-            let taken: Vec<String> = (0..b.units.len()).filter(|u| *u != r.unit && *u != mover).filter_map(|u| b.units[u].hex.clone()).chain(std::iter::once(o.label.clone())).collect();
+            let taken: Vec<String> = (0..b.units.len()).filter(|u| *u != r.unit && *u != mover).filter_map(|u| b.units[u].hex.clone()).chain(std::iter::once(o.label.to_string())).collect();
             let mut answer: Option<(f64, crate::move_eval::Candidate, (f64, f64))> = None;
             for c in r.ev.evaluate(b, &c_label, &c_facing, c_fc, &c_mode, c_mp, &r.spots, true) {
-                if taken.contains(&c.hex) {
+                if taken.iter().any(|t| **t == *c.hex) {
                     continue;
                 }
                 // (damage it deals its counterpart, damage it takes), each where it lands
@@ -1494,7 +1495,7 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
                     // the mover's line with this enemy: (what I deal it, what it deals me)
                     lines.insert(r.unit, (takes, deals));
                 }
-                let pose = crate::playout::Pose { hex: Some(c.hex.clone()), facing: c.facing.to_string(), move_mode: c.mode.to_string(), move_fc: c.fc, mp_spent: c.mp_spent, movement_heat: c.movement_heat, moved_this_turn: true };
+                let pose = crate::playout::Pose { hex: Some(c.hex.to_string()), facing: c.facing.to_string(), move_mode: c.mode.to_string(), move_fc: c.fc, mp_spent: c.mp_spent, movement_heat: c.movement_heat, moved_this_turn: true };
                 poses.pose(b, r.unit, &pose);
                 ended.push((r.unit, pose));
             }

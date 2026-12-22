@@ -1,6 +1,7 @@
 // Translated from INTEGRATION__princess.py (the v0.50.07 clone's shared pieces the modern ranker reuses): the chance a move's
 // piloting rolls all succeed, the hazard prices of the hexes a path enters, the armor bias, MegaMek's direction, and the
 // estimate of an enemy that has not moved yet.
+use crate::move_options::Label;
 use crate::fasthash::HashMap;
 
 use crate::battle::{Battle, UnitId};
@@ -33,7 +34,7 @@ pub fn success_probability(b: &Battle, mover: UnitId, o: &Opt, psr_applies: bool
     let target = m.piloting + crate::piloting_rolls::preexisting_modifier(m) + crate::piloting_rolls::special_case_modifier(m);
     let ok = hit_probability(target);
     if o.mode == "Jump" {
-        if crate::water::depth_at(&b.board, Some(&o.label)) >= 1 || b.board.hexes[&o.label].features.has("rubble") {
+        if crate::water::depth_at(&b.board, Some(&o.label)) >= 1 || b.board.hexes[&*o.label].features.has("rubble") {
             p *= ok;
         }
     } else if o.mode == "Walk" || o.mode == "Run" {
@@ -219,7 +220,7 @@ pub fn direction(from: (i64, i64), to: (i64, i64)) -> i64 {
 }
 
 /// {option key: (my damage, its weapon damage, its flank kick)} - the parts of evaluateUnmovedEnemy.
-pub fn unmoved_parts(b: &mut Battle, mover: UnitId, other: UnitId, prepared: &[Opt]) -> HashMap<(String, i64, &'static str, i64, i64), (f64, f64, f64)> {
+pub fn unmoved_parts(b: &mut Battle, mover: UnitId, other: UnitId, prepared: &[Opt]) -> HashMap<(Label, i64, &'static str, i64, i64), (f64, f64, f64)> {
     let mut them = crate::move_select::Side::new(b, other, true);
     let reach = crate::move_select::opponent_options(b, other, &mut them);
     let area = ConvexBoardArea::new(&reach.iter().map(|s| mm((s.0, s.1))).collect::<Vec<_>>());
