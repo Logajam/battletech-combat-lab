@@ -26,7 +26,7 @@ Build the spec, in its order: **G0 to G7, T1 to T12 (with the bots, Ta, and the 
 - Every bot drives vehicles. Princess, CASPAR, Gladiator, Hydra and Duke get their reachable spots from the engine; BTTT walks its own.
 - Two units a side in a hex comes before the first tank is published.
 - Vehicles, and every other new type, stay out of buildings for now. Core's building rules for 'Mechs only are BUILT as an option that is off (`CORE_BUILDINGS`, `buildings.rs`; the owner, 2026-12-22: "works with mechs only, with other units not being able to enter buildings").
-  A Core and TW mix for the other units is a design so far (`INTEGRATION__BUILDINGS_PLAN.md` Sections 5-9), not yours to build. What to do with a vehicle while the option is on: give it a `buildings::Limit` whose `entry` is 0 (`limit_of`), so no building lets it in, and pick
+  A Core and TW mix for the other units is a design so far (`INTEGRATION__BUILDINGS_PLAN.md` Sections 5-9), not yours to build. What to do with a vehicle while the option is on: give it a `buildings::Limit` whose `entry` is -1 (`limit_of`; 0 would still let it into a civilian building), so no building lets it in, and pick
   its roof by weight class. A place inside a building is a label of its own ("0810i"; `hex_geometry.rs` `inside`): geometry takes the mark off (`ground`), "where does it stand" keeps it.
 - The weapon grid's places, the smaller bases, the armor picture from above, one unit list with type buttons, Vehicle Effectiveness as an option that is off (spec Tb, Sa, T12).
 - Rules order: "Core>Campaign>IntOps>StratOps>Tacops>Techmanual>Totalwarfare", "Core rules only cover mechs. Rules for other units still follow from TW and onward." Four places where TW beats Core are in the plan, Section 2, answer 3.
@@ -357,7 +357,11 @@ Not looked up: what the flamers (heavy, vehicle, extended-range) and any heat we
 7. **A trailer has no MP.** Movement code that divides by it, or a bot that must move, will find out.
 8. **Certified code.** 'Mech rules pinned by tests sit in the same functions. Add a branch beside them; do not reshape them on the way.
 9. **The page trusts the engine's words.** Several page parts read the log's text. Change a line's words and search `engine/lab/web` for them.
-10. **Do not widen the job.** Something wrong with 'Mechs found on the way goes into the backlog, unless it blocks a step.
+10. **Buildings are on `main` since 2026-12-22, and they changed functions vehicles change too.** A trial merge of `claude/friendly-sagan-afol1c` that evening clashed in 15 engine files (`attack_resolution`, `charge`, `deployment`, `dfa`, `domino`, `drawn_route`, `forces`, `move_options`, `movement_attacks`, `orchestrator`, `pathfinder`,
+    `physical`, `piloting_rolls`, `ranged_combat`, `terrain_rules`; and the options tool). Take `main` in soon. Keep both sides: `GroundLimit` has a `buildings` field; a step ends at `Board::step_xy`; anything that measures takes the inside mark off first (`hex_geometry::ground`); `ranged_combat::walked_part` runs a charge.
+    Then play the three `ev_core_buildings` battles and a city map with vehicles, the option on.
+11. **The up and down arrows are shared.** Infantry on the floors of a building will use the VTOLs' arrows (the owner, 2026-12-22): build them as `INTEGRATION__BUILDINGS_PLAN.md` 5c says. Infantry's floors themselves are not your job yet.
+12. **Do not widen the job.** Something wrong with 'Mechs found on the way goes into the backlog, unless it blocks a step.
 
 ---
 
