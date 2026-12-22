@@ -248,7 +248,7 @@ impl<C: Controller> BotSet for HumanBots<C> {
     fn raise_shield(&mut self, b: &mut Battle, u: UnitId, arms: &[String], phase: &str) -> Option<Option<String>> {
         let key = if phase == "Physical" { "phys" } else if phase == "Movement" { "move" } else { "fire" };
         if !self.is_h(b, u, key) {
-            return None;
+            return self.inner.raise_shield(b, u, arms, phase); // a bot's own answer (Hydra), as in a battle of bots alone
         }
         let side = b.units[u].side_name.clone().unwrap_or_default();
         let auto = b.player.unit(&side).and_then(|c| c.shield_mode.clone()).as_deref() == Some("auto");
@@ -437,7 +437,7 @@ impl<C: Controller> BotSet for HumanBots<C> {
 
     fn stands_walking(&mut self, b: &mut Battle, mover: UnitId) -> bool {
         if !self.is_h(b, mover, "move") {
-            return false;
+            return self.inner.stands_walking(b, mover); // a bot's own answer (Hydra), as in a battle of bots alone
         }
         let r = self.ctl.stands_walking(b, mover);
         self.log.push(Decision::Choice { unit: mover, kind: "stand_mode", answer: if r { "Walk" } else { "Run" }.into() });

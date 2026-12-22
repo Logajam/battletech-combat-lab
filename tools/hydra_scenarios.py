@@ -1,6 +1,6 @@
 """Builds the mirror match-ups Hydra is judged on (INTEGRATION__HYDRA.md, Section 4) into engine/fixtures/hy_*.
 
-    python tools/hydra_scenarios.py [--house gladiator|princess] [--later | --duels]
+    python tools/hydra_scenarios.py [--house gladiator|princess] [--later | --duels | --missiles | --gear]
 
 A mirror match-up has the same 'Mechs on both sides, so the pilot is the only difference. Each folder is a scenario for
 btsim / tools/hydra_trial.py. Built by the Rust engine (`btsim --setup SETTINGS.json --write-scenario DIR`, the same
@@ -80,6 +80,27 @@ MISSILES = {
     "arrow_hilltops": (ARROW_LANCE, "16x17_Hilltops_1.board", 65),
 }
 
+# the gear set (--gear, 2026-12-22): 'Mechs whose gear asks its own question each turn (charge a capacitor, raise a shield, which round to load),
+# for judging what Hydra answers; the lances put the same gear on a whole side
+GEAR = {
+    "cap_awesome": (["Awesome AWS-11M"], "16x17_Desert_Hills.board", 71),
+    "cap_hachiwara": (["Hachiwara HCA-6P"], "16x17_Scattered_Woods.board", 72),
+    "cap_wolfhound": (["Wolfhound WLF-2X"], "16x17_Desert_Hills.board", 85),
+    "cap_blackjack": (["Blackjack BJ2-OX"], "16x17_Hilltops_1.board", 86),
+    "cap_lance": (["Awesome AWS-11M", "Blackjack BJ2-OX", "Wolfhound WLF-2X", "Highlander HGN-740"], "16x17_Desert_Hills.board", 73),
+    "shield_atlas": (["Atlas III AS7-D3"], "16x17_Grassland_1.board", 74),
+    "shield_knight": (["Black Knight BLK-NT-3A"], "16x17_Scattered_Woods.board", 75),
+    "shield_lance": (["Atlas III AS7-D3", "Black Knight BLK-NT-3A", "Valiant VLN-3T", "Colossus CLS-4S"], "16x17_Desert_Hills.board", 76),
+    "lbx_lance": (["Banshee BNC-8S", "Centurion CN9-D3", "Orion ON1-M-DC", "Enfield END-6S"], "16x17_Desert_Hills.board", 77),
+    "lbx_centurion": (["Centurion CN9-D3"], "16x17_Grassland_1.board", 78),
+    "mml_lance": (["Hunchback HBK-5SS", "Archer ARC-9K", "Thunderbolt TDR-10M", "Viking VKG-3W"], "16x17_Desert_Hills.board", 79),
+    "stealth_lance": (["Warhammer WHM-4L", "Vindicator VND-6L", "Raven RVN-5L", "Anubis ABS-4C"], "16x17_Desert_Hills.board", 81),
+    "stealth_emperor": (["Emperor EMP-6L"], "16x17_Grassland_1.board", 82),
+    "tc_lance": (["Annihilator ANH-3A", "Guillotine GLT-8D", "Panther PNT-12A", "Goliath GOL-5D"], "16x17_Desert_Hills.board", 83),
+    "tc_guillotine": (["Guillotine GLT-8D"], "16x17_Grasslands_Rolling_Hills_1.board", 84),
+    "atm_lance": (["Linebacker E", "Highlander IIC 2", "Fenris (Ice Ferret) E", "Uller (Kit Fox) E"], "16x17_Scattered_Woods.board", 80),
+}
+
 
 def unpack_later(sets):
     """A scratch data folder holding the later set's unit files (from data/meks.zip) and the boards; returns its path."""
@@ -108,8 +129,9 @@ def main(argv):
     later = "--later" in argv
     duels = "--duels" in argv
     missiles = "--missiles" in argv
-    sets, prefix = (MISSILES, "hm_") if missiles else (DUELS, "hd_") if duels else (LATER, "hl_") if later else (SETS, "hy_")
-    later = later or duels or missiles
+    gear = "--gear" in argv
+    sets, prefix = (GEAR, "hg_") if gear else (MISSILES, "hm_") if missiles else (DUELS, "hd_") if duels else (LATER, "hl_") if later else (SETS, "hy_")
+    later = later or duels or missiles or gear
     data = unpack_later(sets) if later else None
     for name, (mechs, board, seed) in sets.items():
         mtf = (lambda m: m + ".mtf") if later else (lambda m: m)

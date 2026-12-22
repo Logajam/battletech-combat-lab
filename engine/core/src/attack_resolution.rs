@@ -1719,6 +1719,15 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
             pod_values.insert(w, worth);
         }
     }
+    // Hydra weighs where to aim at an immobile target once everything else about the attack is known (hydra_gear.rs); a person's unit keeps the person's aim
+    if b.units[attacker].bot == "hydra" && !indirect && !b.units[attacker].side_name.as_deref().is_some_and(|n| b.player.is_player(n)) {
+        let weighed = crate::team_settings::with_unit(b, attacker, |b| crate::hydra_gear::aims(b, attacker, target, &usable, distance, sel_pre_tn, &side, cover, &adjust));
+        if let Some(chosen) = weighed {
+            adjust.aim_adjust = aimed_tn_adjust(&chosen, cover, true);
+            adjust.aim = Some(chosen.clone());
+            aim = Some(chosen);
+        }
+    }
     let hex_offset = -(tmm + prone_mod + equip::void_signature_modifier(&b.units[target], None, None));
     let share = fire_modes::ams_share(b, attacker, k, &usable);
     let dissipation = compute_heat_dissipation(&b.units[attacker]) + water::dissipation_bonus(b, attacker, None);

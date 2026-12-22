@@ -250,6 +250,8 @@ pub struct Battle {
     /// `move_select::future_damage` answers kept for the rest of the phase, (attacker, target) -> (fingerprint of both units, answer); speed only
     /// (the ledger asks it for every unit at every move decision). Emptied when a phase starts (`event_phase`).
     pub fd_memo: std::cell::RefCell<crate::fasthash::HashMap<(UnitId, UnitId), (u64, f64)>>,
+    /// the units whose gear reaches over a shot between two others (`move_select::far_reaching`), worked out at the first asking
+    pub far_reaching: std::cell::RefCell<Option<std::rc::Rc<Vec<UnitId>>>>,
     pub los_old: std::cell::RefCell<crate::fasthash::HashMap<((i64, i64), (i64, i64), crate::los::Height, crate::los::Height), Option<crate::move_eval::PairInfo>>>,
 }
 
@@ -359,6 +361,7 @@ impl Battle {
             initiative_die: Default::default(),
             los_memo: Default::default(),
             fd_memo: Default::default(),
+            far_reaching: Default::default(),
             los_old: Default::default(),
             table_memo: Default::default(),
             reach_memo: Default::default(),
