@@ -570,6 +570,8 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-widest-arc) ONLY THE ARCS THAT COULD WIN 2026-12-22**: `move_eval.rs` `FireSide::best` / `within` (is a wider choice of weapons really never worth less?), `fire_modes.rs` `decide`; Change Record CR-WIDEST-ARC.
+- **(cr-weapon-choice-speed) FASTER WEAPON CHOICE 2026-12-22**: `weapon_selection.rs` `best_subset`, `fire_modes.rs` `ordinary_price` / `price_for` (does a kept price outlive what it was read from?); Change Record CR-WEAPON-CHOICE-SPEED.
 - **(cr-core-certification) THE CORE CERTIFICATION 2026-12-22**: `rules_cert/` (spot-check entries marked "Read"), `tools/rules_cert.py` (how a change is found: `Code`, `changes`), `engine/core/tests/core_cert.rs`; Change Record CR-CORE-CERTIFICATION.
 - **(cr-shared-labels) SHARED HEX NAMES 2026-12-22**: `move_options.rs` `Label` and the keys that use it, `move_select.rs` `closing_fallback` (skips hexes no nearer than the best), `mech_state.rs` `is_aes`, `arcs.rs` `norm_ends_with`; Change Record CR-SHARED-LABELS.
 - **(cr-hydra-come) HYDRA MAKES THE ENEMY COME 2026-12-22**: `hydra.rs` `look_ahead` / `next_exchange` / `Ground` (the coin toss for Initiative, the count of waits), `move_select.rs` `fd_fingerprint` (anything else `future_damage` reads that it misses?), `human_bots.rs` `choose_tag`; Change Record CR-HYDRA-COME.

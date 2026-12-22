@@ -768,21 +768,25 @@ pub struct Planner<'a> {
     /// list afresh every time.
     keep_weapons: bool,
     weapons: Option<Vec<ItemId>>,
+    /// The same for an ordinary weapon's shot: (weapon, distance, pre_tn) -> (expected damage, heat), None = it cannot fire there. A special weapon's is
+    /// in `memo`. Only for a planner made by `new_shared` (speed, 2026-12-22: one shot was priced again for every movement heat, side and firing arc).
+    ordinary: HashMap<(ItemId, i64, i64), Option<(f64, i64)>>,
 }
 
 impl<'a> Planner<'a> {
     pub fn new(attacker: UnitId, target: UnitId, adjust: &'a dyn TnAdjust, ams_share: f64, pod_values: HashMap<ItemId, f64>, hex_offset: Option<i64>) -> Planner<'a> {
-        Planner { attacker, target, adjust: AdjustRef::Borrowed(adjust), ams_share, pod_values, hex_offset, kinds_cache: HashMap::default(), memo: HashMap::default(), keep_weapons: false, weapons: None }
+        Planner { attacker, target, adjust: AdjustRef::Borrowed(adjust), ams_share, pod_values, hex_offset, kinds_cache: HashMap::default(), memo: HashMap::default(), ordinary: HashMap::default(), keep_weapons: false, weapons: None }
     }
 
     /// A planner that shares its adjuster (movement scoring keeps one adjuster for many planners).
     pub fn new_shared(attacker: UnitId, target: UnitId, adjust: std::rc::Rc<dyn TnAdjust>, ams_share: f64) -> Planner<'static> {
-        Planner { attacker, target, adjust: AdjustRef::Shared(adjust), ams_share, pod_values: HashMap::default(), hex_offset: None, kinds_cache: HashMap::default(), memo: HashMap::default(), keep_weapons: true, weapons: None }
+        Planner { attacker, target, adjust: AdjustRef::Shared(adjust), ams_share, pod_values: HashMap::default(), hex_offset: None, kinds_cache: HashMap::default(), memo: HashMap::default(), ordinary: HashMap::default(), keep_weapons: true, weapons: None }
     }
 
     /// Forget what was priced (a person changed a weapon's mode or ammunition: the next question is priced afresh).
     pub fn forget(&mut self) {
         self.memo.clear();
+        self.ordinary.clear();
         self.weapons = None;
     }
 
@@ -891,7 +895,9 @@ impl<'a> Planner<'a> {
         0.0
     }
 
-    fn decide(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64, warn: bool) -> Option<ShotPlan> {
+    /// The plan and what it is worth (the price it was chosen by: pricing it again gives the same, for `value` reads the plan's kind, munition and
+    /// shots and sets the bracket itself).
+    fn decide(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64, warn: bool) -> Option<(ShotPlan, f64)> {
         let a = self.attacker;
         let name = b.units[a].side_name.clone().unwrap_or_default();
         let mut options: Vec<(ShotPlan, f64)> = Vec::new();
@@ -919,6 +925,7 @@ impl<'a> Planner<'a> {
         });
         let chosen = from_bin.or(chosen);
         let mut plan = if let Some(p) = chosen { p } else if options.len() > 1 { crate::stubs::stub_munition_choice(b, &name, w, a, &options, warn) } else { options[0].0.clone() };
+        let mut worth = options.iter().find(|(p, _)| *p == plan).map(|(_, v)| *v);
         let rates = rate_options(b, a, w, &plan);
         if rates.len() > 1 {
             let mut priced: Vec<(i64, f64)> = Vec::new();
@@ -929,8 +936,13 @@ impl<'a> Planner<'a> {
             }
             let chosen = b.player.unit(&name).and_then(|c| c.shots.get(&w)).copied().filter(|n| priced.iter().any(|(s, _)| s == n));
             plan.shots = match chosen { Some(n) => n, None => crate::stubs::stub_rate_of_fire(b, &name, a, w, &priced, warn) };
+            worth = priced.iter().find(|(n, _)| *n == plan.shots).map(|(_, v)| *v);
         }
-        Some(plan)
+        let worth = match worth {
+            Some(v) => v,
+            None => self.value(b, w, &plan, distance, pre_tn).unwrap().0,
+        };
+        Some((plan, worth))
     }
 
     /// (value, heat, plan) for weapon_selection, or None (can't fire here).
@@ -941,8 +953,11 @@ impl<'a> Planner<'a> {
         }
         let got = match self.decide(b, w, distance, pre_tn, false) {
             None => None,
-            Some(plan) => {
-                let v = self.value(b, w, &plan, distance, pre_tn).unwrap().0;
+            Some((plan, v)) => {
+                if crate::fasthash::check_caches() {
+                    let fresh = self.value(b, w, &plan, distance, pre_tn).unwrap().0;
+                    assert_eq!(v.to_bits(), fresh.to_bits(), "a plan's worth differs from the price it was chosen by (weapon {})", w);
+                }
                 let h = heat(b, self.attacker, w, &plan);
                 Some((v, h, plan))
             }
@@ -951,9 +966,34 @@ impl<'a> Planner<'a> {
         got
     }
 
+    /// `plan_for` without the plan: (value, heat).
+    pub fn price_for(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64) -> Option<(f64, i64)> {
+        if let Some(got) = self.memo.get(&(w, distance, pre_tn)) {
+            return got.as_ref().map(|(v, h, _)| (*v, *h));
+        }
+        self.plan_for(b, w, distance, pre_tn).map(|(v, h, _)| (v, h))
+    }
+
+    /// An ordinary weapon's (expected damage, heat): `price` works it out, once per question for a `new_shared` planner (see `ordinary`).
+    /// With BTSIM_CHECK_CACHES set, every kept answer is checked against a fresh one.
+    pub fn ordinary_price(&mut self, b: &mut Battle, attacker: UnitId, w: ItemId, distance: i64, pre_tn: i64, price: impl Fn(&mut Battle) -> Option<(f64, i64)>) -> Option<(f64, i64)> {
+        if !self.keep_weapons || attacker != self.attacker {
+            return price(b);
+        }
+        if let Some(got) = self.ordinary.get(&(w, distance, pre_tn)).copied() {
+            if crate::fasthash::check_caches() {
+                assert_eq!(got, price(b), "kept price went stale (unit {}, weapon {}, distance {}, number {})", attacker, w, distance, pre_tn);
+            }
+            return got;
+        }
+        let got = price(b);
+        self.ordinary.insert((w, distance, pre_tn), got);
+        got
+    }
+
     /// The decision itself, at attack declaration: the stubs warn here.
     pub fn declare(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64) -> ShotPlan {
-        self.decide(b, w, distance, pre_tn, true).unwrap_or_else(ShotPlan::plain)
+        self.decide(b, w, distance, pre_tn, true).map_or_else(ShotPlan::plain, |(plan, _)| plan)
     }
 }
 
