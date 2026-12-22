@@ -567,6 +567,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-saved-map-list) SAVED MAPS IN A MAP LIST 2026-12-22**: `runs.rs` `scenario_of` / `board_label`, `engine.js` `idsOf`, `lab_map.js` (`gridProblem`, `gridParts`, `listedName`); Change Record CR-SAVED-MAP-LIST.
 - **(cr-welcome-back) WELCOME BACK 2026-12-22**: `play_report.js` boot (`cameBack`, the address after a resume); Change Record CR-WELCOME-BACK.
 - **(cr-results-breakdown) RESULTS BREAKDOWN AND SHARING 2026-12-22**: `runs.rs` `unit_teams` / `breakdown`, `lab_breakdown.js` (tables, columns, `csvCell` / `runCsv`, `runSummary`); Change Record CR-RESULTS-BREAKDOWN.
 - **(cr-win-rate-range) RESULTS TAB HONESTY 2026-12-22**: `lab_results.js` `wilson95` / `leadByChance` / `leadText` / `driversText`, `play_report.js` `teamDrivers`; Change Record CR-WIN-RATE-RANGE.
@@ -850,6 +851,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 ---
 
 ## 8. PLAY TEST LIST ("Hey Daniel, go test your own game")
+- (2026-12-22, CR-SAVED-MAP-LIST; needs the site published) Try: Map list, double-click a saved map: it joins the list under its name; run a few battles and look at Results by map.
 - (2026-12-22, CR-RESULTS-BREAKDOWN; needs the site published) Try: a run over a map list; read the two tables and the columns on a phone; Copy summary into a chat; open the spreadsheet file.
 - (2026-12-21, CR-OWNER-REPORTS-4) Try: the Arrow IV shows its 6-hex minimum and 17-hex near range lines when selected; the camera looks at the TARGETED hex when a shell lands; the cyan target marker stays until the shell lands; Standard / Homing / Standard / Homing bins: the grid names the next Standard bin; a torso critical's report shows "1D6 (upper block), 1D6 (slot)"; Menu > Troubleshooting > Snapshot saves one file. Open: the owner picks sounds from INTEGRATION__SOUND_LIST.md; bot Arrow IV needs a hex spot? (asked 2026-12-20, no answer).
 - (2026-12-21, CR-ENTRY-FACINGS) Try: walking on to a hex that two edge hexes reach (the level 2 hill 0312, from 0111 or 0113): tap it with no waypoint set; the turn arrows at the destination offer both facings.

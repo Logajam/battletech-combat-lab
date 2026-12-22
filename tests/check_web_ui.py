@@ -221,7 +221,23 @@ const { chromium } = require('playwright');
     check("there is no single-board choice", (await p.locator("#map-one").count()) === 0);
     await p.evaluate(() => { window.prompt = () => "UI test map"; }); await p.click("#stitch-save");
     check("a saved grid heads the board list", (await p.locator('#boards tbody tr.saved').count()) >= 1);
-    await p.evaluate(() => { savedMapsStore([]); drawBoards(); });
+    // A SAVED MAP IN THE MAP LIST (the owner, 2026-12-22: it "just went back to the stitched maps and filled them in"): it joins as one entry, and is played
+    const mapBefore = await p.evaluate(() => JSON.stringify(lab.map));
+    const pair = await p.evaluate(() => { const b = lab.boards.filter((x) => x.width === 16 && x.height === 17).slice(0, 3), odd = lab.boards.find((x) => x.height !== 17);
+      savedMapsStore([{ name: "River pass", cols: 2, rows: 1, cells: [b[0].id, b[1].id] }, { name: "Misfit", cols: 2, rows: 1, cells: [b[0].id, odd.id] }]);
+      Object.assign(lab.map, { mode: "playlist", playlist: [b[2].id], order: "sequence" }); drawBoards(); return b.map((x) => x.id); });
+    const savedRow = (nm) => p.locator("#boards tbody tr.saved", { hasText: nm });
+    await savedRow("Misfit").dblclick(); await p.waitForTimeout(200);
+    check("a saved map whose boards do not fit is refused in words", (await p.evaluate(() => lab.map.playlist.length)) === 1 && /Misfit.*same height/.test(await p.textContent("#status")), await p.textContent("#status"));
+    await savedRow("River pass").dblclick(); await p.waitForTimeout(500);
+    const joined = await p.evaluate(() => ({ mode: lab.map.mode, list: lab.map.playlist, shown: document.getElementById("playlist").textContent, preview: !document.getElementById("map-preview").hidden }));
+    check("a saved map double-clicked while building a map list joins the list as one map", joined.mode === "playlist" && JSON.stringify(joined.list) === JSON.stringify([{ name: "River pass", grid: [[pair[0], pair[1]]] }, pair[2]]) && /River pass/.test(joined.shown) && joined.preview, JSON.stringify(joined).slice(0, 400));
+    const cyc = await p.evaluate(async () => { const s = { ...setup(), battles: 4, seed: 7, max_turns: 2 }, r = await api("run", { setup: s }); if (r.error) return r;
+      for (let i = 0; i < 200; i++) { const z = await api("results", { run: r.run, filter: {}, from: 1, to: 4 }); if (z.all.battles + z.crashed.length >= 4) return { maps: z.battles.map((b) => b.board), crashed: z.crashed.length, name: mapName("River pass", s) }; await new Promise((ok) => setTimeout(ok, 250)); } return "slow"; });
+    check("a run takes turns between the saved map and the board, under the saved name", cyc.crashed === 0 && JSON.stringify(cyc.maps) === JSON.stringify(["River pass", pair[2], "River pass", pair[2]]) && /^River pass \(2 wide by 1 deep: /.test(cyc.name), JSON.stringify(cyc));
+    await p.evaluate(() => { document.getElementById("map-stitch").click(); }); await savedRow("River pass").dblclick(); await p.waitForTimeout(200);
+    check("in Stitched mode the saved map still fills the grid, and goes under its name", await p.evaluate(() => lab.map.mode === "stitch" && lab.map.cols === 2 && setup().board.name === "River pass"));
+    await p.evaluate((m) => { savedMapsStore([]); lab.map = JSON.parse(m); save(); drawBoards(); }, mapBefore);
     // walk-on entry: the page's highlight uses the engine's rule (core/tests/zone_entry.rs has the same cases)
     const ent = await p.evaluate(() => {
       const b = (on) => { const x = new Array(9).fill(false); on.forEach((k) => { x[k] = true; }); return x; };
@@ -366,7 +382,7 @@ const { chromium } = require('playwright');
     check("Copy summary names the teams, units, bots, result and seed", names.every((t) => said.includes(`${t}, played by `) && said.includes(`${t} won ${res.summary.teams[t].wins} (`)) && /Atlas/.test(said) && /Batch seed 4242, build \w/.test(said) && !/undefined|null|Unknown unit/.test(said), said);
     const shown = await p.evaluate(async () => { Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => { throw new Error("no"); } } }); await copySummary(); const o = document.getElementById("summary-text"), r = { seen: !o.hidden, text: o.value }; o.hidden = true; return r; });
     check("a browser that refuses the copy shows the summary to copy by hand", shown.seen && shown.text === said);
-    check("a stitched map is named by its boards, row by row", await p.evaluate(() => mapName("stitched map", { board: { grid: [["a_1.board", "b"], ["c", "d"]] } }) === "stitched map, 2 wide by 2 deep: a 1 + b / c + d" && mapName("a_1", {}) === "a 1"));
+    check("a stitched map is named by its boards, row by row", await p.evaluate(() => mapName("stitched map", { board: { grid: [["a_1.board", "b"], ["c", "d"]] } }) === "stitched map (2 wide by 2 deep: a 1 + b / c + d)" && mapName("Pass", { board: { playlist: ["x", { name: "Pass", grid: [["a", "b"]] }] } }) === "Pass (2 wide by 1 deep: a + b)" && mapName("a_1", {}) === "a 1"));
     // a team name with spaces keeps its own unit folder (it was cut at the first space, so two Clans shared one folder)
     const clans = await p.evaluate(async (run) => { const f = await LAB_WASM.api("save_run", { run }); const [a, b] = f.setup.teams.map((t) => t.name), to = { [a]: "Clan Wolf", [b]: "Clan Jade Falcon" };
       const key = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => { const t = [a, b].find((x) => k === x || k.startsWith(x + " ")); return [t ? to[t] + k.slice(t.length) : k, v]; }));

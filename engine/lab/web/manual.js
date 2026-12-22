@@ -22,7 +22,7 @@
         "<b>The big button at the bottom:</b> press and <b>hold</b> it to start. It reads <i>Run N</i> for a batch of computer-only battles, <i>Watch</i> for one battle you only watch, and <i>Play</i> when a team is Human. The Runs box beside it sets N (a game with a person in it is one battle). Estimate plays a few test battles to guess the run time.",
         "<b>Host / Join:</b> play a network game (see Online play)."]) },
     { id: "map", title: "Map tab: boards and starting zones", html:
-      UL(["<b>Boards stitched together</b> (the grid starts at one board; choose across and down, then place boards in the grid; <b>Save this grid as a map</b> keeps it at the head of the board list), or a <b>map list</b> the battles cycle through (in order or shuffled). Random map fills every place with boards of one size.",
+      UL(["<b>Boards stitched together</b> (the grid starts at one board; choose across and down, then place boards in the grid; <b>Save this grid as a map</b> keeps it at the head of the board list), or a <b>map list</b> the battles cycle through (in order or shuffled; a saved map can be one of its maps). Random map fills every place with boards of one size.",
         "Click a board to preview it; double-click to choose it. Colours in the preview show height.",
         "<b>Starting zones:</b> Core Rulebook (walk on from each team's side), switch sides each battle, fixed zones, rotate through zones, or a random zone each battle. 'Keep teams opposite' is for two teams only."]) },
     { id: "options", title: "Options tab: rules switches, bot features, run settings", html:
