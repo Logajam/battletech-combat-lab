@@ -75,6 +75,9 @@ pub struct SideReport {
     pub damage_dealt: f64,
     pub weapon_heat: i64,
     pub attacks_list: Vec<DeclaredAttack>,
+    /// EVERY weapon this unit fired this phase, whatever at: a unit (`attacks_list`), a hex, or a distant artillery shot that lands next turn. What
+    /// "fired this turn" means to the Physical Attack Phase (the limb cannot strike, Core pp.79-83), the spotter's +1, a capacitor and a club.
+    pub fired: Vec<ItemId>,
 }
 
 /// Daniel's HP scalar: armor + rear armor + structure.
@@ -266,72 +269,68 @@ pub fn prone_target_modifier(target: &Mech, distance: i64) -> i64 {
     if distance <= 1 { PRONE_TARGET_ADJACENT } else { PRONE_TARGET_FAR }
 }
 
-fn weapon_value(b: &mut Battle, u: UnitId, w: ItemId) -> i64 {
-    if weapon_rules::is_ams(b, u, w) {
-        return 0;
-    }
+fn weapon_value(b: &Battle, u: UnitId, w: ItemId) -> i64 {
     let it = &b.units[u].items[w];
-    it.damage_per_shot.unwrap_or(0) * it.rack_size.filter(|r| *r != 0).unwrap_or(1)
+    let ams = it.memo.is_ams.unwrap_or_else(|| {
+        let n = weapon_rules::norm(b.db.lookup_equipment(&it.name).map_or(it.name.as_str(), |e| e.canonical_name()));
+        n.contains("ANTIMISSILESYSTEM") || n.contains("APDS")
+    });
+    if ams { 0 } else { it.damage_per_shot.unwrap_or(0) * it.rack_size.filter(|r| *r != 0).unwrap_or(1) }
+}
+
+/// Every weapon with a slot in one of the locations `place` (a weapon split with a torso counts for both).
+fn weapons_in(b: &Battle, u: UnitId, place: &[&str]) -> HashSet<ItemId> {
+    let locs = weapon_locations(&b.units[u]);
+    get_weapons(&b.units[u]).into_iter().filter(|w| locs.get(w).is_some_and(|l| l.iter().any(|x| place.contains(&x.as_str())))).collect()
+}
+
+/// No leg gone and no hip hit: a prone quad then fires as if it stood (Core p.238), a tripod from its legs.
+fn legs_sound(m: &Mech) -> bool {
+    m.destroyed_hip_locations.is_empty() && !m.leg_locations.iter().any(|l| m.locations[l.as_str()].destroyed)
+}
+
+/// The limbs prone `u` could prop itself up on to fire (Core p.67: one arm; p.238: a quad that is missing a leg, one leg, with no more than two legs
+/// gone). Empty: it needs none, or it has none and cannot fire.
+pub fn prop_limbs(b: &Battle, u: UnitId) -> Vec<String> {
+    let m = &b.units[u];
+    let quad = m.mech_type == "quad" || m.mech_type == "quadvee";
+    if !m.prone || ((quad || m.mech_type == "tripod") && legs_sound(m)) {
+        return vec![];
+    }
+    let all: Vec<String> = if quad { m.leg_locations.clone() } else { ARM_LOCATIONS.iter().map(|a| a.to_string()).collect() };
+    let left: Vec<String> = all.iter().filter(|l| m.locations.get(l.as_str()).is_some_and(|x| !x.destroyed)).cloned().collect();
+    if quad && all.len() - left.len() > 2 { vec![] } else { left }
+}
+
+/// The limb it props itself up on: its player's pick (`UnitChoices::prop`), else the one whose weapons are worth least (the first of equals).
+pub fn prop_limb(b: &Battle, u: UnitId) -> Option<String> {
+    let limbs = prop_limbs(b, u);
+    let pick = b.units[u].side_name.as_deref().and_then(|n| b.player.unit(n)).and_then(|c| c.prop.clone());
+    if let Some(p) = pick.filter(|p| limbs.contains(p)) {
+        return Some(p);
+    }
+    limbs.into_iter().min_by_key(|l| weapons_in(b, u, &[l.as_str()]).into_iter().map(|w| weapon_value(b, u, w)).sum::<i64>())
 }
 
 /// (TN modifier, weapons that can't fire), or None if a prone mech can't fire at all (p.67, p.231).
-pub fn prone_fire(b: &mut Battle, u: UnitId) -> Option<(i64, HashSet<ItemId>)> {
-    if !b.units[u].prone {
+pub fn prone_fire(b: &Battle, u: UnitId) -> Option<(i64, HashSet<ItemId>)> {
+    let m = &b.units[u];
+    if !m.prone {
         return Some((0, HashSet::default()));
     }
-    let locs = weapon_locations(&b.units[u]);
-    let weapons = get_weapons(&b.units[u]);
-    let in_loc = |place: &[&str]| -> HashSet<ItemId> {
-        weapons.iter().copied().filter(|w| locs.get(w).is_some_and(|l| l.iter().any(|x| place.contains(&x.as_str())))).collect()
-    };
-    let legs: Vec<String> = b.units[u].leg_locations.clone();
-    let m = &b.units[u];
-    let legs_ok = m.destroyed_hip_locations.is_empty() && !legs.iter().any(|l| m.locations[l.as_str()].destroyed);
-    let mech_type = m.mech_type.clone();
-    if mech_type == "quad" || mech_type == "quadvee" {
-        if legs_ok {
-            return Some((0, HashSet::default()));
-        }
-        let usable: Vec<&String> = legs.iter().filter(|l| !b.units[u].locations[l.as_str()].destroyed).collect();
-        // Core p.238 (quad 'Mechs, Firing While Prone): props on one leg only with no more than two legs destroyed;
-        // with three or four gone it cannot prop, so it cannot fire while prone. (2026-11-20, found by tools/fair_duels.py:
-        // a Scorpion with all four legs gone indexed an empty list and crashed; with three gone it propped against the rule.
-        // The frozen Python answer key keeps the old behaviour.)
-        if legs.len() - usable.len() > 2 {
-            return None;
-        }
-        // min(): the first of equals, in the legs' set order (hash order in Python: the legs are listed in leg order)
-        let mut prop = usable[0];
-        let mut best = i64::MAX;
-        for l in &usable {
-            let v: i64 = weapons.iter().filter(|w| in_loc(&[l.as_str()]).contains(w)).map(|w| weapon_value(b, u, *w)).sum();
-            if v < best {
-                best = v;
-                prop = l;
-            }
-        }
-        return Some((PRONE_FIRE_MODIFIER, in_loc(&[prop.as_str()])));
+    let legs: Vec<&str> = m.leg_locations.iter().map(|s| s.as_str()).collect();
+    let quad = m.mech_type == "quad" || m.mech_type == "quadvee";
+    if quad && legs_sound(m) {
+        return Some((0, HashSet::default()));
     }
-    if mech_type == "tripod" && legs_ok {
-        let legs_s: Vec<&str> = legs.iter().map(|s| s.as_str()).collect();
-        return Some((TRIPOD_PRONE_FIRE_MODIFIER, in_loc(&legs_s)));
+    if m.mech_type == "tripod" && legs_sound(m) {
+        return Some((TRIPOD_PRONE_FIRE_MODIFIER, weapons_in(b, u, &legs)));
     }
-    let arms: Vec<&str> = ARM_LOCATIONS.iter().copied().filter(|a| b.units[u].locations.contains_key(*a) && !b.units[u].locations[*a].destroyed).collect();
-    if arms.is_empty() {
-        return None;
-    }
-    let mut prop = arms[0];
-    let mut best = i64::MAX;
-    for a in &arms {
-        let v: i64 = weapons.iter().filter(|w| in_loc(&[a]).contains(w)).map(|w| weapon_value(b, u, *w)).sum();
-        if v < best {
-            best = v;
-            prop = a;
-        }
-    }
-    let mut place: Vec<&str> = legs.iter().map(|s| s.as_str()).collect();
-    place.push(prop);
-    Some((PRONE_FIRE_MODIFIER, in_loc(&place)))
+    // (2026-11-20, found by tools/fair_duels.py: a Scorpion with all four legs gone crashed here; with three gone it propped against the rule.)
+    let prop = prop_limb(b, u)?;
+    let mut place: Vec<&str> = if quad { vec![] } else { legs };
+    place.push(&prop);
+    Some((PRONE_FIRE_MODIFIER, weapons_in(b, u, &place)))
 }
 
 /// Weapons that can't bear on a target seen as `key`.
@@ -1582,7 +1581,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         cond_note = if cond_note.is_empty() { format!("secondary target {}", sec_mod) } else { format!("{} + secondary target {}", cond_note, sec_mod) };
     }
     let other_mod = cond_mod + prone_mod + spot_own + spot_extra + sec_mod;
-    let probe_mod = if indirect { 0 } else { -smoke::probe_relief(b, attacker, target, &trace, distance) };
+    let probe_mod = if indirect { 0 } else { -smoke::probe_relief(b, attacker, target, &trace) };
     if probe_mod != 0 {
         b.log(format!("  [Ranged] {}'s active probe sees through the smoke on the line ({}).", a_name, probe_mod));
     }
@@ -1854,6 +1853,7 @@ pub fn finish_declaration(
     electronics::log_controls(b, &a_name, &plans, weapons, attacker);
 
     report.weapon_heat += choice.weapon_heat + surcharge;
+    report.fired.extend(weapons);
     crate::split_fire::record(b, attacker, target, weapons, choice.weapon_heat + surcharge);
     let t_dir = combat::direction_facing(ctx.a_hex, ctx.t_hex).unwrap();
     // FIRING ORDER (Daniel, 2026-11-14: "fire the weapons that deal the most damage to one location first, then in descending
@@ -2259,7 +2259,6 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
             continue;
         };
         let mut rep = std::mem::take(&mut reports[idx(attacker)]);
-        let mut hex_weapons: Vec<ItemId> = Vec::new();
         match &aim {
             Aim::Unit(target) => {
                 let target = *target;
@@ -2272,7 +2271,7 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
                 }
                 declare_attacks(b, attacker, target, &mut rep, bot);
             }
-            Aim::Hex(h) => hex_weapons.extend(crate::hex_attack::declare(b, attacker, h, &mut rep, bot)),
+            Aim::Hex(h) => { crate::hex_attack::declare(b, attacker, h, &mut rep, bot); },
         }
         // split fire (p.64): further targets with the weapons left, each a secondary target (+1)
         if crate::split_fire::state_of(b, attacker).is_some() {
@@ -2303,15 +2302,14 @@ pub fn run_ranged_phase(b: &mut Battle, order: &[UnitId], bot: &mut dyn RangedBo
                             declare_attacks(b, attacker, *s, &mut rep, bot);
                         }
                     }
-                    Aim::Hex(h) => hex_weapons.extend(crate::hex_attack::declare(b, attacker, h, &mut rep, bot)),
+                    Aim::Hex(h) => { crate::hex_attack::declare(b, attacker, h, &mut rep, bot); },
                 }
                 asked = bot.next_secondary_aim(b, attacker, &aim, &done);
             }
             b.units[attacker].arc_action_locked = was_locked;
         }
-        let fired = !rep.attacks_list.is_empty() || !hex_weapons.is_empty();
-        let mut firing: Vec<ItemId> = rep.attacks_list.iter().map(|a| a.weapon).collect();
-        firing.extend(hex_weapons);
+        let firing: Vec<ItemId> = rep.fired.clone();
+        let fired = !firing.is_empty();
         // what this unit declared, for the board's arrows: weapons and target numbers only (the rolls and results come after every declaration)
         let mut targets: Vec<UnitId> = Vec::new();
         for a in &rep.attacks_list {

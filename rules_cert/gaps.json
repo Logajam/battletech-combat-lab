@@ -1,68 +1,6 @@
 {
  "groups": [
   {
-   "title": "A player would notice these",
-   "why": "Built, but not as the book has it, in things that come up in ordinary games. All were shown by a run, but for `prop-arm`, which was read.",
-   "gaps": [
-    {
-     "id": "push",
-     "title": "An ordinary push is never offered",
-     "page": "p.83",
-     "what": "A push is only offered when it would send the target off the map or down two levels or more. The cause is one test in `physical.rs::push_option`, which uses the computer player's idea of a push worth making (`displacement_worth`) to decide what is allowed.",
-     "often": "any fight where two 'Mechs stand next to each other",
-     "fix": "small: offer every legal push; keep the test for the computer players"
-    },
-    {
-     "id": "narc-friends",
-     "title": "A friend's Narc pod does not help",
-     "page": "pp.188, 193",
-     "what": "Only the 'Mech that fired the homing pod gets its bonus (and its indirect fire without a spotter); the rest of the team gets nothing, though their launchers are loaded with Narc-ready rounds. The cause is `electronics.rs::live_pods`, which compares the pod's owner by unit, not by team.",
-     "often": "every game with a Narc or iNarc launcher in a team of two or more (61 units carry one)",
-     "fix": "small"
-    },
-    {
-     "id": "stand-run",
-     "title": "After standing up, the move always counts as running",
-     "page": "pp.44, 51",
-     "what": "A 'Mech that stands with walking MP to spare still gets the running modifiers, heat and rolls for the hexes it then walks. The cause is `UnitWalk::of_standup`, which has one mode only. The owner's earlier word (2026-12-08): working out Walk when the MP fit is good enough.",
-     "often": "most games in which a 'Mech falls",
-     "fix": "small to medium: engine and page"
-    },
-    {
-     "id": "hex-fired-limb",
-     "title": "An arm that fired at a hex may still punch",
-     "page": "pp.76-83",
-     "what": "Weapons fired at a hex, and distant artillery, are not remembered for the Physical Attack Phase, so the arm or leg they sit in may still punch, kick or swing a club. The cause: only attacks on units are put on the list that phase reads.",
-     "often": "whenever someone fires at a hex and then strikes",
-     "fix": "small"
-    },
-    {
-     "id": "silver-bullet",
-     "title": "The Silver Bullet Gauss hits as one slug",
-     "page": "p.184",
-     "what": "It does 15 points to one location like a stronger Gauss rifle; it should roll on the Cluster Hits Table and hit in single points. The cause is its equipment row, which has no cluster column.",
-     "often": "rare: 11 units carry one",
-     "fix": "small"
-    },
-    {
-     "id": "ecm-neighbour",
-     "title": "A neighbour's Angel ECM does not stop a Streak",
-     "page": "pp.187, 197, 200",
-     "what": "An Angel ECM only stops a Streak lock when the target itself carries it; standing in its field should be enough, for shooter or target. The same narrow test lets a probe see through smoke inside a neighbour's ECM field (`smoke.rs`). Artemis, Narc and C3 were put right on 2026-12-10; these two were left.",
-     "often": "games with an Angel ECM (124 units) against Streaks (557 units)",
-     "fix": "small"
-    },
-    {
-     "id": "prop-arm",
-     "title": "The game picks the arm a fallen 'Mech props itself on",
-     "page": "p.67",
-     "what": "The player should choose which arm (for a quad with a leg gone, which leg) holds it up and so cannot fire; `arcs.rs::prone_fire` picks the one with the least weapon damage. Read, not run.",
-     "often": "any prone 'Mech with weapons in both arms",
-     "fix": "medium: a choice on the page"
-    }
-   ]
-  },
-  {
    "title": "Rarer rule errors",
    "why": "Built, but not as the book has it, in things that need a special case or special gear.",
    "gaps": [

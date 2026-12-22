@@ -150,7 +150,7 @@ impl MoverIndex {
                 if total > self.budget {
                     continue;
                 }
-                let mode = if self.standup_mp.is_some() { "Run" } else { crate::combat::classify_movement_mode(total, self.walk) };
+                let mode = if self.standup_mp.is_some() { move_options::stand_mode(total, b.stand_walk_of(self.mover)) } else { crate::combat::classify_movement_mode(total, self.walk) };
                 let key = (n.clone(), facing, mode);
                 let cand = (fc + 1, -total);
                 if !best.contains_key(&key) || cand > best[&key] {

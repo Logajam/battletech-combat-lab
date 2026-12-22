@@ -16,6 +16,9 @@ use crate::fasthash::{HashMap, HashSet};
 pub struct UnitChoices {
     /// pick up a club in this hex instead of firing (R15, pp.56, 79; Daniel, 2026-12-12): a person's unit never picks one up by itself
     pub club_pick: Option<bool>,
+    /// the limb a prone unit props itself up on to fire (Core p.67, a quad's leg p.238): its weapons cannot fire (the owner, 2026-12-22). None, or a limb
+    /// it no longer has: the one whose weapons are worth least
+    pub prop: Option<String>,
     /// the shield rule (p.195): "auto" raises it every attack phase, anything else asks (Daniel, 2026-12-12: default "choose")
     pub shield_mode: Option<String>,
     /// Which command-console warrior ("A" / "B") the person wants as pilot (Core p.203, Weapons tab dropdown; Batch 4); None = leave it to the stub.

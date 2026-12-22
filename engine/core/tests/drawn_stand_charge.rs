@@ -1,5 +1,5 @@
 //! Drawn routes for a unit that stood up and for a charge (Daniel, 2026-12-13: "standing and charge routes drawn from waypoints"): the stand-up
-//! route counts from the MP left after standing and is always a Run, from whichever facing the unit stood in; a charge's route ends at the stop
+//! route counts from the MP left after standing and is in the mode declared before the stand (Core pp.44, 51), from whichever facing the unit stood in; a charge's route ends at the stop
 //! hex and the step into the target's hex (not walked) counts in its MP, mode and hexes moved. Input: the 2 v 2 mirror (engine/reference/scenarios.zip).
 use btsim_core::battle::Battle;
 use btsim_core::dice::PcgDice;
@@ -47,16 +47,21 @@ fn hex_away(b: &Battle, from: (i64, i64), d: i64) -> (i64, i64) {
 }
 
 #[test]
-fn a_stand_up_move_takes_waypoints_and_is_a_run_counted_from_the_stand() {
+fn a_stand_up_move_takes_waypoints_counted_from_the_stand_in_the_declared_mode() {
     let mut b = battle("stand");
     let start = hex_geometry::parse_hex_label(b.units[0].hex.as_deref().unwrap()).unwrap();
     b.units[0].prone = true;
     let wp = hex_away(&b, start, 2);
     let left = 4;
-    let (uw, chain) = stand_chain(&b, 0, left, &[wp], &[]).expect("a route to a hex two away with 4 MP");
+    let (uw, chain) = stand_chains(&b, 0, left, &[wp], &[]).expect("a route to a hex two away with 4 MP").remove(0);
     assert!(uw.stand && chain.spent <= left, "counted from after the stand: {}", chain.spent);
-    let d = finish_stand(&b, 0, left, &[wp], &[], chain.facing).expect("finished facing the way it arrives");
-    assert_eq!(d.pick.mode, "Run", "a stand-up move is always a Run");
+    let d = finish_stand(&b, 0, left, &[wp], &[], false, chain.facing, "").expect("finished facing the way it arrives");
+    assert_eq!(d.pick.mode, "Run", "declared a run (nothing else said): a run whatever it costs");
+    b.stand_walk = Some((0, left));
+    let w = finish_stand(&b, 0, left, &[wp], &[], false, chain.facing, "Walk").expect("the same move, declared a walk");
+    assert_eq!((w.pick.mode.as_str(), w.pick.mp_spent), ("Walk", d.pick.mp_spent), "declared a walk: a walk for the same points");
+    assert!(finish_stand(&b, 0, left, &[wp], &[], false, chain.facing, "Run").is_err(), "and never a run");
+    b.stand_walk = None;
     assert!(d.pick.stand.is_some() && d.pick.route.is_some(), "the pick carries the facing it stood in and its steps");
     assert!(d.pick.mp_spent <= left);
     // the page's confirmation card and the walk both rebuild the route from the pick alone

@@ -591,7 +591,8 @@ pub fn limb_weapon_ids(mech: &Mech, limbs: &[String]) -> HashSet<ItemId> {
     weapon_locations(mech).into_iter().filter(|(_, where_)| where_.iter().any(|l| limbs.contains(l))).map(|(w, _)| w).collect()
 }
 
-/// The push the attacker could make (p.83), as an option, or None. `value` is what the displacement does.
+/// The push the attacker could make (p.83), as an option, or None when the rules forbid it. `value` is what the displacement does to the target (0 on
+/// ordinary ground, where only the target's Piloting roll follows): the option's damage, which a bot weighs; it never decides whether a push is allowed.
 #[allow(clippy::too_many_arguments)]
 pub fn push_option(b: &mut Battle, attacker: UnitId, a_xy: (i64, i64), a_facing: i64, a_level: i64, target: UnitId, t_label: &str, t_level: i64, fired: &HashSet<ItemId>, value: &mut dyn FnMut(&mut Battle, &str, i64) -> f64) -> Option<PhysOption> {
     let t = &b.units[target];
@@ -614,9 +615,6 @@ pub fn push_option(b: &mut Battle, attacker: UnitId, a_xy: (i64, i64), a_facing:
         return None;
     }
     let v = value(b, t_label, a_facing);
-    if v <= 0.0 {
-        return None;
-    }
     let a = &b.units[attacker];
     let md = PUSH_MOD + PUSH_SHOULDER_MOD * ARMS.iter().filter(|arm| lost(a, arm, "Shoulder")).count() as i64 + both_arms_aes(a);
     let mut o = PhysOption::new("push".into(), md, 0, "displacement", ARMS.iter().map(|s| s.to_string()).collect());
@@ -773,7 +771,7 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
     let idx = |u: UnitId| order.iter().position(|x| *x == u);
     for &m in order {
         let fired: crate::fasthash::IndexSet<ItemId> = match idx(m) {
-            Some(i) => reports[i].attacks_list.iter().map(|a| a.weapon).collect(),
+            Some(i) => reports[i].fired.iter().copied().collect(),
             None => Default::default(),
         };
         b.units[m].weapons_fired_this_turn = Some(fired);

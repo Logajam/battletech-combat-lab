@@ -301,7 +301,7 @@
    "proof": "read",
    "note": "In the End Phase, for the next turn; the player's own number, or the game's when left on automatic.",
    "record": "c928ada8cc",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-HEAT-ADJUSTING-HEAT-SCALE",
@@ -376,7 +376,7 @@
    ],
    "proof": "read",
    "record": "be10ee9df8",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-HEAT-EFFECT-RANGED-ATTACKS",
@@ -390,7 +390,7 @@
    ],
    "proof": "read",
    "record": "743328f6e3",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-HEAT-EFFECT-SHUTDOWN",

@@ -68,6 +68,8 @@ TRIALS = [
     ("a weapon's row in the equipment table", equipment, ["CR-WEQ1-GAUSS-RIFLE"], "RECHECK"),
     ("a setting's default", sub("engine/defaults/config.json", '"FORCED_WITHDRAWAL": false', '"FORCED_WITHDRAWAL": true'), ["CR-MSN2-FORCED-WITHDRAWAL"], "RECHECK"),
     ("a page function a player's choice goes through", sub("engine/lab/web/play_questions.js", "HANDLERS.stand_up = (r) => {", "HANDLERS.stand_up = (r) => { S.x = 1;"), ["CR-MOVE-STANDING-UP"], "RECHECK"),
+    ("a new field in the battle's own struct", sub(SRC + "battle.rs", "pub struct Battle {", "pub struct Battle { pub selftest: i64,"), [], None),
+    ("a new entry in the play page's state", sub("engine/lab/web/play.js", "const S = {", "const S = { selftest: 0,"), [], None),
     ("a test that is a rule's evidence", sub("engine/core/tests/forced_withdrawal.rs", "assert!(", "assert!(true || "), ["CR-MSN2-CRIPPLED"], "LOOK"),
 ]
 
@@ -85,8 +87,13 @@ def trial(t):
                 shutil.copy(os.path.join(ROOT, "engine/lab/web", f), os.path.join(d, "engine/lab/web", f))
         run = lambda *a: subprocess.run([sys.executable, os.path.join(d, "tools", "rules_cert.py"), *a], capture_output=True, text=True, encoding="utf-8")
         run("--stamp", "all", "--commit", "selftest", "--date", "2000-01-01")       # start from "nothing has changed"
+        git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", *a], cwd=d, capture_output=True)
+        git("init", "-q"), git("add", "-A"), git("commit", "-q", "-m", "before")
         change(d)
         out = run().stdout
+        rows = lambda text: [x for x in text.splitlines() if x.startswith(("RECHECK", "LOOK", "  CR-"))]
+        if rows(out) != rows(run("--mine", "HEAD").stdout):                          # the branch's own list says the same here: only it changed anything
+            return False, f"FAIL {what}: --mine lists other rules"
     part = {"RECHECK": set(), "LOOK": set()}
     now = None
     for line in out.splitlines():

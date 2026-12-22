@@ -81,6 +81,12 @@ pub fn is_hag(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
     canonical_name(b, u, w).starts_with("CLHAG")
 }
 
+/// The Silver Bullet Gauss Rifle (Core p.184, type C1/15, p.181): always a Cluster weapon of size 15 whose pellets strike one point at a time.
+pub fn is_silver_bullet(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
+    let n = canonical_name(b, u, w);
+    n.contains("SBGR") || n.contains("SILVERBULLET")
+}
+
 /// The first run of digits in the canonical name.
 pub fn hag_size(b: &mut Battle, u: UnitId, w: ItemId) -> i64 {
     let n = canonical_name(b, u, w);

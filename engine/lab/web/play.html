@@ -264,6 +264,7 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 .afloat .opt{min-width:44px}.afloat .opt:empty{display:none}
 #app .afloat .more{min-height:42px;max-height:42px}
 #app .afloat .commit{min-height:56px;min-width:104px}
+#app .afloat .more.ctx.stand{width:58px;min-width:58px;padding:0 2px;line-height:1.15;white-space:normal}
 #app .afloat .more.ctx.on{background:#ffd400;border-color:#111;color:#111}
 /* the widget keeps its own size: option 1 and option 3 are slots that stay when idle (Daniel, 2026-12-03) */
 .afloat .l .mpwrap{position:relative;display:flex;flex:0 1 auto;min-width:0;align-self:flex-end}   /* its own width, not the bar's spare room (Daniel, 2026-12-09: "overly wide") */
@@ -283,6 +284,7 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 #app .mtab.off{opacity:.55}
 .afloat .cc{position:relative;justify-content:flex-end;align-self:end}
 #app .afloat .cc .strike{position:absolute;left:0;right:0;bottom:calc(100% + 4px)}
+#app .afloat .cc .strike.prop{left:-60px;right:-60px;width:max-content;min-width:104px;margin:0 auto;bottom:calc(100% + 42px);background:var(--face);color:var(--tx);border-color:var(--link);white-space:nowrap}
 #app .afloat .strike{min-height:34px;padding:0 10px;font-size:13px;font-weight:700;border-radius:10px;background:#6b4f17;border-color:var(--warn);color:#fff}
 #app.wide .wing{position:absolute;z-index:7;transform:none;transition:none;box-shadow:none;border-top:1px solid var(--sh)}
 #app.wide .wing.L{left:0;border-right:1px solid var(--sh)}#app.wide .wing.R{right:0;border-left:1px solid var(--sh)}
