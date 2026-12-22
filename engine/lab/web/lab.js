@@ -105,7 +105,10 @@ function boardOfSetup() {
   if (m.mode === "playlist") return { playlist: m.playlist, order: m.order };
   const grid = [];
   for (let r = 0; r < m.rows; r++) grid.push(m.cells.slice(r * m.cols, (r + 1) * m.cols));
-  return m.cols * m.rows === 1 ? m.cells[0] : { grid };   // one place = one board, sent as the board itself
+  if (m.cols * m.rows === 1) return m.cells[0];           // one place = one board, sent as the board itself
+  // a grid that is one of the saved maps goes under its saved name, which the results then use
+  const kept = savedMaps().find((g) => g.cols === m.cols && g.rows === m.rows && g.cells.every((c, i) => c === m.cells[i]));
+  return { grid, ...(kept ? { name: kept.name } : {}) };
 }
 
 // a team with no units: a bot's is left out of the game (Daniel, 2026-12-02: "if empty and a bot, it is auto deleted"); a person's stays
