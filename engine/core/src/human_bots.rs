@@ -220,7 +220,7 @@ impl<C: Controller> BotSet for HumanBots<C> {
 
     fn choose_aim(&mut self, b: &mut Battle, attacker: UnitId) -> Option<Aim> {
         if !self.is_h(b, attacker, "fire") {
-            return self.inner.choose_target(b, attacker).map(Aim::Unit);
+            return self.inner.choose_aim(b, attacker);
         }
         let aim = self.ctl.target_aim(b, attacker, &mut self.inner);
         self.log_aim(attacker, &aim);
@@ -229,7 +229,7 @@ impl<C: Controller> BotSet for HumanBots<C> {
 
     fn next_secondary_aim(&mut self, b: &mut Battle, attacker: UnitId, primary: &Aim, done: &[Aim]) -> Option<Option<Aim>> {
         if !self.is_h(b, attacker, "fire") {
-            return None;
+            return self.inner.next_secondary_aim(b, attacker, primary, done);
         }
         let t = self.ctl.secondary_aim(b, attacker, primary, done, &mut self.inner);
         self.log_aim(attacker, &t);
@@ -238,7 +238,7 @@ impl<C: Controller> BotSet for HumanBots<C> {
 
     fn hex_declaration(&mut self, b: &mut Battle, ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
         if !self.is_h(b, ctx.attacker, "fire") {
-            return crate::hex_attack::HexChoice::default();
+            return self.inner.hex_declaration(b, ctx);
         }
         let c = self.ctl.hex_declaration(b, ctx);
         self.log.push(Decision::Choice { unit: ctx.attacker, kind: "hex weapons", answer: format!("{} at hex {}", c.weapons.len(), ctx.hex) });

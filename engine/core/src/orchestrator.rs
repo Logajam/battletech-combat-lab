@@ -31,7 +31,7 @@ pub trait BotSet {
     fn choose_foe(&mut self, b: &mut Battle, mover: UnitId) -> Option<UnitId>;
     /// bots.choose_target: the one enemy a unit fires at in the Ranged phase
     fn choose_target(&mut self, b: &mut Battle, attacker: UnitId) -> Option<UnitId>;
-    /// The primary target as a unit or a hex (hex_attack.rs); see `RangedBot::aim_of`. A bot's is its unit target.
+    /// The primary target as a unit or a hex (hex_attack.rs); see `RangedBot::aim_of`. A bot's is its unit target (Hydra's artillery: a hex).
     fn choose_aim(&mut self, b: &mut Battle, attacker: UnitId) -> Option<crate::split_fire::Aim> {
         self.choose_target(b, attacker).map(crate::split_fire::Aim::Unit)
     }
