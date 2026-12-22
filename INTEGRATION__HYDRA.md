@@ -800,6 +800,60 @@ bombast lasers (8 'Mechs on file), the command console (swap when the pilot is w
 hex is not). Triple-strength myomer is served by the setup rule that keeps such a 'Mech at 9 heat.
 
 
+### Prices that hold still (2026-12-22, fourth pass)
+
+**How it was found.** The gear pass ended with one lance that lost: Awesome AWS-11M, Blackjack BJ2-OX, Wolfhound WLF-2X and Highlander HGN-740 v CASPAR,
+48 - 72, and 49 - 71 with the Hydra of before the gear, so the gear was not the cause. The first guess was that the fast 'Mech runs ahead and dies alone.
+It was wrong: every rule that made Hydra keep back lost (below), and in other lances the light 'Mech dies first and Hydra wins. Then each move's expected
+damage was set beside the damage that came. The figures were sound; what stood out was the PRICES. The same undamaged Wolfhound was worth 0.18 of a point in
+one battle and 2.25 in the next, on turn 2.
+
+**CAUSE.** The Forecast plays the battle on in steps of half a turn, and its last step always ran to the end, even when one side was down to nothing part of
+the way through. So the winner took fire that would never have been shot, and a point of damage was worth a lot when it happened to save the winner a whole
+step and nothing when it did not. In a 4 v 4 a 2% change in one side's life moved a unit's price from 2.0 to 0.2, and the next 2% back up. Prices are
+the only place values come from, so moves, targets, spotting, move order and gear in every team battle were partly a guess. It dates from the first version;
+spread fire (S6) made it worse, because all of a side's units then fall in the same step.
+
+**KEPT: the last step ends when one side has nothing left** (`Shape::exact`, switch `HYDRA_FORECAST_EXACT`). In the same example every price now stays
+between 0.86 and 1.16. Hydra with it v Hydra without:
+
+| | won - lost |
+|---|---|
+| four lances (seed 1201) | 71 - 48 |
+| eight lances (seed 1401) | 151 - 89 |
+| six duels (seed 1301) | 180 - 176 (a duel has two prices, which are only compared with each other) |
+| two 2 v 2 | 74 - 84 (level) |
+
+The capacitor lance v CASPAR, same seeds as the 48 - 72: 67 - 53.
+
+**KEPT: a wait is played out like a trade** (`HYDRA_HOLDS`, the 4 best spots to wait at). A trade was rated against the enemies' answers and a wait against the
+enemies as they stood, so a unit "waited" where the next enemy walked up to it. On top of the first change: 183 - 134 on eight lances (seed 1501); without it
+67 - 53 on four. The capacitor lance v CASPAR with both: 70 - 50.
+
+**FINAL RUN**, five other bots x eight lances, 240 battles each, the same seeds with the gear pass's Hydra and with this one:
+
+| v | before | now |
+|---|---|---|
+| CASPAR | 159 - 81 | 188 - 50 |
+| Gladiator | 154 - 84 | 174 - 62 |
+| Princess | 162 - 76 | 192 - 48 |
+| BTTT | 201 - 36 | 215 - 25 |
+| Duke | 207 - 30 | 221 - 17 |
+
+No lance loses to any of them; the closest is still the capacitor lance v CASPAR (16 - 13 there, 70 - 50 in its own 120).
+
+**DROPPED** (the first four tried on the old prices, the rest on the new):
+- *Weighing the next turn's danger* (each enemy walks up and turns on whoever is worth most): 35 - 78 at full weight, 44 - 73 at half; on the new prices at 0.3,
+  132 - 106 where the same battles without it went 151 - 89. A lance that keeps back gives up more fire than it is spared.
+- *A price that grows as a unit nears its death*: 54 - 66.
+- *Moving the units with the most to lose for their life last*: 60 - 60, the same battles.
+- *What the TEAM loses when I draw fire*, which is my damage less what a friend is spared: 54 - 66 and 57 - 62 on the old prices, and never below nothing (an enemy
+  is not drawn by a worse target) 158 - 162 on the new. It did best of all in the one lance that started this (77 - 43), and one lance is no reason to keep it.
+- *Partly focused fire in the Forecast* (0.3): 50 - 69. *Guns that shrink with life*: 74 - 46 on four lances, no better than without (71 - 48), and 48% in duels.
+
+**Lesson.** Judge a change that touches prices again if it was measured before this one. The calibration of S6 asked how well the Forecast calls the winner, and a
+whole step more or less hardly shows there; nobody had asked whether a price stays put. `a_scratch_does_not_turn_the_prices_over` (hydra.rs) asks now.
+
 ## 8. Status
 
 **COMPLETE (Daniel, 2026-11-12: "I think this concludes building Hydra").** Defaults: all five switches on (Section 7,
@@ -825,5 +879,6 @@ is `INTEGRATION__BACKLOG.md` Section 4 "Hydra (H)".
 | Section 7 (Fable's list) | all built; the two weak spots were flukes (400-battle check below) |
 | Map edge (Section 7, 2026-11-17) | built, always on (the `HYDRA_EDGE_RISK` switch was removed the same day, Daniel) |
 | Fire from out of sight, artillery (2026-12-22) | built, switch `HYDRA_LOBBED`, ON by default |
+| Prices that hold still, waits played out (2026-12-22) | built, switches `HYDRA_FORECAST_EXACT` / `HYDRA_HOLDS`, ON by default |
 | Gear: stealth, shields, capacitors, mines (2026-12-22) | built, `hydra_gear.rs`, switches `HYDRA_STEALTH` / `HYDRA_SHIELD` / `HYDRA_CAPACITOR`, ON by default |
 | The next turn's ground (2026-12-22) | built, switch `HYDRA_LOOKAHEAD`, ON by default |
