@@ -284,3 +284,8 @@ outside the engine today (PLAYER_DECISIONS Section 9) and stay Daniel scope call
 
 **Step 2 (rules audit) gets a MegaMek column**: for each row, the MegaMek class or packet that carries it, read from its
 source (attach it as the bridge work does; MegaMek is never edited, Daniel).
+
+## 13. The other unit types (added 2026-12-22)
+
+The 73 actions and choices that vehicles, infantry, ProtoMechs, QuadVees and LAMs bring, each with a proposed home, are in `INTEGRATION__UNIT_TYPES_PLAN.md` Section 9.
+They move here as each stage is built.

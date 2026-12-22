@@ -57,8 +57,12 @@ async function runBatch() {
   if (!DEMO && !$("seed").value.trim()) chosen.seed = freshSeed();   // an empty seed box: a new starting seed for this run, written into the setup (so the saved file replays it)
   const r = await api("run", { setup: chosen });
   if (r.error) { $("run-error").textContent = r.error; return; }
-  lab.run = r.run;
-  lab.runSetup = DEMO ? DEMO.setup : chosen;     // the demo's canned battles belong to the setup they were recorded from
+  watchRun(r.run, DEMO ? DEMO.setup : chosen);     // the demo's canned battles belong to the setup they were recorded from
+}
+// the Results page follows run ID while it is played
+function watchRun(id, ofSetup) {
+  lab.run = id;
+  lab.runSetup = ofSetup;
   lab.filter = {};
   $("results-empty").hidden = true;
   $("results").hidden = false;
@@ -78,13 +82,42 @@ async function runBatch() {
     $("bar").style.width = pct(p.done / p.battles);
     // ETA countdown (Daniel, 2026-11-20): the time so far per finished battle, times the battles still to play
     const eta = !p.finished && !p.cancelled && p.done > 0 && p.seconds > 0 ? ` &middot; ETA ${fmtSecs(p.seconds / p.done * (p.battles - p.done))}` : "";
-    $("progress-text").innerHTML = `${p.done} / ${p.battles} battles, ${fmtSecs(p.seconds)}${eta}, seed ${esc(String(lab.runSetup.seed))}${p.cancelled ? " (cancelled)" : ""}`;
+    $("progress-text").innerHTML = `${p.done} / ${p.battles} battles, ${fmtSecs(p.seconds)}${eta}, seed ${esc(String(lab.runSetup.seed))}${p.cancelled ? " (cancelled)" : ""}`
+      + (p.finished ? "" : p.keep_error ? `<br><span class="err">This run is not being saved (${esc(p.keep_error)}): keep this tab open until it ends.</span>`
+        : p.kept_at ? `<br><span class="note">Saved in this browser at ${new Date(p.kept_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}: if this tab closes, the run can go on from there.</span>` : "");
     $("cancel-btn").disabled = p.finished;
     $("cancel-btn-2").hidden = p.finished;
     setStatus(p.finished ? "Batch finished" : "Running...", `${p.done} / ${p.battles}`);
     if (p.finished || ticks++ % 5 === 0) await drawResults();
-    if (p.finished) clearInterval(lab.poll);
+    if (p.finished) { clearInterval(lab.poll); setTimeout(drawKept, 1500); }      // the last battles are written after the end
   }
+}
+
+// ---- KEPT RUNS (the browser build; engine/wasm/web/kept_runs.js): a long run is saved in the browser as it goes. The line over the info bar says one was
+// cut off, on every tab; the Results tab lists them all
+async function drawKept() {
+  if (!window.LAB_WASM) return;
+  const runs = (await api("kept_runs", {})).runs || [], cut = runs.filter((r) => !r.finished && !r.cancelled && !r.playing);
+  const done = (r) => r.stored + r.crashed.length, nm = (n) => n.toLocaleString("en-US");
+  const say = (r) => `${esc(r.setup.teams.map((t) => t.name).join(" vs "))}: ${nm(done(r))} of ${nm(r.battles)} battles`;
+  const btn = (r, act, label, title) => `<button class="btn small" data-kept="${act}" data-key="${esc(r.key)}" title="${title}">${label}</button>`;
+  $("kept-runs").hidden = !runs.length;
+  $("kept-list").innerHTML = runs.map((r) => `<div class="kept"><span>${say(r)} <span class="note">${r.playing ? "being played now" : (r.finished ? "finished" : r.cancelled ? "cancelled" : "cut off") + ", " + esc(new Date(r.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }))}</span></span>${r.playing ? "" : `<span>
+    ${r.finished ? "" : btn(r, "go", "Continue", "Play the battles that are left")} ${btn(r, "open", "Open", "Show the results it has")} ${btn(r, "drop", "Delete", "Remove it from this browser")}</span>`}</div>`).join("");
+  $("kept-bar").hidden = !cut.length;
+  if (cut.length) $("kept-bar").innerHTML = `<span><b>A run was cut off.</b> ${say(cut[0])}${cut.length > 1 ? ` (and ${cut.length - 1} more on the Results tab)` : ""}</span><span>${btn(cut[0], "go", "Continue", "Play the battles that are left")} ${btn(cut[0], "open", "Open", "Show the results it has")} <button class="btn small" data-kept="hide" title="Hide this line; the run stays on the Results tab" aria-label="Hide">&times;</button></span>`;
+}
+async function keptPressed(e) {
+  const b = e.target.closest("[data-kept]"); if (!b) return;
+  const act = b.dataset.kept, key = b.dataset.key;
+  if (act === "hide") { $("kept-bar").hidden = true; return; }
+  if (act === "drop") { if (confirm("Delete this run from this browser? Its battles cannot be brought back.")) { await api("kept_drop", { key }); drawKept(); } return; }
+  document.querySelectorAll("[data-kept]").forEach((x) => { x.disabled = true; });
+  setStatus("Opening the run...");
+  const r = await api("kept_open", { key, go_on: act === "go" });
+  if (r.error) { setStatus(r.error); drawKept(); return; }
+  watchRun(r.run, r.setup);          // an opened run is finished: the first look draws it and stops
+  drawKept();
 }
 
 // ---- HOW SURE A WIN RATE IS, and who played (the owner, 2026-12-22: the Results tab must be honest about how sure a win rate is and what it depends on)
@@ -132,7 +165,11 @@ async function drawResults() {
   if (res.error) { setStatus(res.error); return; }
   drawFilterForm(res);
   const s = res.summary, all = res.all;
-  $("filter-note").textContent = filtered ? `${res.matching} of ${all.battles} battles match: the statistics below are theirs.` : `${all.battles} battles.`;
+  // a filter that is new on a big run is counted a second at a time (runs.rs `results`): show it so far, and ask again
+  const counting = res.counted < res.stored;
+  clearTimeout(lab.countAgain);
+  if (counting) { const of = lab.run; lab.countAgain = setTimeout(() => { if (lab.run === of) drawResults(); }, 50); }
+  $("filter-note").textContent = counting ? `Counting: ${res.counted.toLocaleString("en-US")} of ${res.stored.toLocaleString("en-US")} battles looked at so far...` : filtered ? `${res.matching} of ${all.battles} battles match: the statistics below are theirs.` : `${all.battles} battles.`;
   const n = Math.max(1, s.battles);
   const teams = Object.entries(s.teams);
   $("winbar").innerHTML = teams.map(([name, t]) => `<div style="width:${100 * t.wins / n}%;background:${colourOf(name)}" title="${esc(name)}: ${t.wins} wins (${winRateText(t.wins, s.battles)})"></div>`).join("")

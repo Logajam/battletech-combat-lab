@@ -30,8 +30,49 @@ fn side_ix(s: &str) -> usize {
     }
 }
 
+/// x rounded to n decimals: exactly what printing it with n decimals and reading it back gives, without the text (speed, 2026-12-22: the text was
+/// about 5% of a battle). x * 10^n is off by less than one step of the scaled number, so unless it lies that close to a half the nearest whole
+/// number is certain; a whole number below 2^53 divided by an exact power of ten is the same double the text would read as. Anything else takes the text.
 fn round_n(x: f64, n: usize) -> f64 {
+    const POW: [f64; 13] = [1.0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12];
+    if let Some(p) = POW.get(n) {
+        let scaled = x * p;
+        let size = scaled.abs();
+        if size < 4e15 && ((size - size.floor()) - 0.5).abs() > size * f64::EPSILON {
+            return scaled.round() / p;
+        }
+    }
+    round_by_text(x, n)
+}
+
+fn round_by_text(x: f64, n: usize) -> f64 {
     format!("{:.*}", n, x).parse().unwrap()
+}
+
+#[cfg(test)]
+mod round_tests {
+    use super::*;
+
+    #[test]
+    fn quick_rounding_equals_the_text() {
+        let mut seed = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = || { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; seed };
+        let same = |x: f64, n: usize| assert_eq!(round_n(x, n).to_bits(), round_by_text(x, n).to_bits(), "{x:e} to {n}");
+        for x in [0.0, -0.0, 1e-12, -1e-12, 0.5, 1.5, 2.5, -2.5, 0.125, 1.005, 2.675, 1e15, 1e17, 1e300, 4e6, f64::MIN_POSITIVE] {
+            for n in 0..14 { same(x, n); }
+        }
+        for _ in 0..400_000 {
+            let n = (next() % 13) as usize;
+            let unit = (next() >> 11) as f64 / (1u64 << 53) as f64;
+            let x = (unit - 0.5) * 10f64.powi((next() % 12) as i32 - 4);
+            same(x, n);
+            // halves, and the doubles either side of them
+            let half = ((next() % 2_000_001) as f64 - 1_000_000.0 + 0.5) / 10f64.powi(n as i32);
+            same(half, n);
+            same(f64::from_bits(half.to_bits() + 1), n);
+            same(f64::from_bits(half.to_bits() - 1), n);
+        }
+    }
 }
 
 fn round9(x: f64) -> f64 {
