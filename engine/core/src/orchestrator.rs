@@ -502,12 +502,18 @@ fn turn_while_down(b: &mut Battle, mover: UnitId, other: UnitId) {
     b.log(line);
 }
 
-/// One mech's movement, with the mobile enemies' hexes closed to its ground moves while it moves (p.48).
-pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, turn_number: i64, moves_first: bool) {
+/// Where `mover` may not go and may not stop, as the others stand now. Set as its move starts, and again before each choice it makes on the way:
+/// a fall or a collapsing building may have pushed someone else into another hex.
+fn set_move_context(b: &mut Battle, mover: UnitId) {
     let blocked: Vec<serde_json::Value> = forces::closed_xy(b, mover).into_iter().map(|(x, y)| serde_json::json!([x, y])).collect();
     b.units[mover].blocked_hex = Some(serde_json::Value::Array(blocked));
     let occ = forces::occupied_labels(b, mover);
     b.units[mover].other_unit_hexes = Some(serde_json::json!(occ));
+}
+
+/// One mech's movement, with the mobile enemies' hexes closed to its ground moves while it moves (p.48).
+pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, turn_number: i64, moves_first: bool) {
+    set_move_context(b, mover);
     b.shield_moved.retain(|x| *x != mover);
     b.moved_route.remove(&mover);
     hazards::start_of_movement(b, mover);
@@ -533,10 +539,7 @@ pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
 /// Runs `f` with `mover`'s movement context set the way `phase_movement` sets it (the mobile enemies' hexes closed to its
 /// ground moves, the occupied hexes), then cleared. BattleROM uses it to show what a unit that has not moved yet could do.
 pub fn with_move_context<R>(b: &mut Battle, mover: UnitId, f: impl FnOnce(&mut Battle) -> R) -> R {
-    let blocked: Vec<serde_json::Value> = forces::closed_xy(b, mover).into_iter().map(|(x, y)| serde_json::json!([x, y])).collect();
-    b.units[mover].blocked_hex = Some(serde_json::Value::Array(blocked));
-    let occ = forces::occupied_labels(b, mover);
-    b.units[mover].other_unit_hexes = Some(serde_json::json!(occ));
+    set_move_context(b, mover);
     let r = f(b);
     b.units[mover].blocked_hex = Some(serde_json::Value::Null);
     b.units[mover].other_unit_hexes = Some(serde_json::Value::Null);
@@ -720,16 +723,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
             b.units[mover].mp_spent = p.mp_spent;
             let (mode, fc) = (p.mode.clone(), p.fc);
             b.units[mover].movement_heat = heat::movement_heat(&b.units[mover], &mode, fc);
-            if p.charge {
-                b.units[mover].charging = Some(other);
-                let line = format!("  [Movement] {} declares a CHARGE against {} (stops adjacent; {} hexes counting the target's hex).", nm, name(b, other), b.units[mover].move_fc);
-                b.log(line);
-            }
-            if p.dfa {
-                b.units[mover].dfa = Some(other);
-                let line = format!("  [Movement] {} declares DEATH FROM ABOVE on {} (in the air next to it; jumped {} hexes).", nm, name(b, other), b.units[mover].move_fc);
-                b.log(line);
-            }
+            declare_with_move(b, mover, other, p);
             let m = &b.units[mover];
             let line = format!(
                 "  [Movement] {}: {} -> {} {}, {} ({} MP, {} hexes, {} heat; budget walk {} / run {} / jump {}{}){}",
@@ -875,6 +869,22 @@ fn landing_psr(b: &mut Battle, mover: UnitId) {
 }
 
 type Fell = (String, String, i64, i64, &'static str);
+
+/// The charge or death from above a move ends in, declared once the 'Mech has got to where it starts from (Core pp.78-79): at the end of a move
+/// made in one go, or of the rest of one a mine, a collapsing building or a fall broke off.
+fn declare_with_move(b: &mut Battle, mover: UnitId, other: UnitId, p: &Pick) {
+    let nm = name(b, mover);
+    if p.charge {
+        b.units[mover].charging = Some(other);
+        let line = format!("  [Movement] {} declares a CHARGE against {} (stops adjacent; {} hexes counting the target's hex).", nm, name(b, other), b.units[mover].move_fc);
+        b.log(line);
+    }
+    if p.dfa {
+        b.units[mover].dfa = Some(other);
+        let line = format!("  [Movement] {} declares DEATH FROM ABOVE on {} (in the air next to it; jumped {} hexes).", nm, name(b, other), b.units[mover].move_fc);
+        b.log(line);
+    }
+}
 
 /// Why a walk stopped: a building came down on or under the mover (buildings.rs `stepped`); it goes on from there with what it has left.
 const COLLAPSED: &str = "stopped by a collapsing building";
@@ -1085,6 +1095,7 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
     // the same pause serves a building that came down on or under the mover (it "may continue moving", Core p.133)
     let mut what = if stop.4 == COLLAPSED { "a collapsing building" } else { "a mine" };
     let mut steps: Vec<String> = Vec::new();
+    let mut attack: Option<Pick> = None;
     let (mut label, mut facing, mut used, mut moved, _) = stop.clone();
     steps.extend(route_steps(route.as_deref(), Some((&label, used))).unwrap_or_default());
     b.units[mover].move_mode = pick.mode.clone();
@@ -1099,6 +1110,7 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
             break;
         }
         declare_rest(b, mover, left);
+        set_move_context(b, mover);
         let (pick2, why, gate) = bots.choose_movement(b, mover, other, moves_first, Some(left), None);
         b.log(format!("  [Movement select] {} (after {}, {} MP left): {}", nm, if what == "a mine" { "the mine" } else { "the collapse" }, left, why));
         let Some(pick2) = pick2 else { break };
@@ -1111,6 +1123,7 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
                 facing = pick2.facing.clone();
                 used += pick2.mp_spent;
                 moved += pick2.fc;
+                attack = Some(pick2);
                 break;
             }
             Some((l2, f2, u2, m2, why2)) => {
@@ -1143,6 +1156,9 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
     b.units[mover].mp_spent = used;
     let (mode, fc) = (b.units[mover].move_mode.clone(), moved);
     b.units[mover].movement_heat = heat::movement_heat(&b.units[mover], &mode, fc);
+    if let Some(p) = &attack {
+        declare_with_move(b, mover, other, p);
+    }
     b.log(format!("  [Movement] {}: {} -> {} {}, {} after {} MP ({} hexes) with {} on the way.", nm, start, label, facing, mode, used, moved, what));
     b.ev("MOVE").unit(mover).sub(&mode.to_lowercase()).what(&label).n(used).emit(b);
     if keeps_routes(b) {
@@ -1197,6 +1213,7 @@ fn after_fall_midmove(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
             break;
         }
         declare_rest(b, mover, left);
+        set_move_context(b, mover);
         let (pick2, why, gate) = bots.choose_movement(b, mover, other, moves_first, Some(left), None);
         b.log(format!("  [Movement select] {} (stood up again, {} MP left): {}", nm, left, why));
         let Some(pick2) = pick2 else { break };
@@ -1207,6 +1224,7 @@ fn after_fall_midmove(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
                 b.units[mover].facing = pick2.facing.clone();
                 b.units[mover].move_fc += pick2.fc;
                 b.units[mover].mp_spent += pick2.mp_spent;
+                declare_with_move(b, mover, other, &pick2);
                 break;
             }
             Some((label, facing, used2, moved2, why)) => {

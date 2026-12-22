@@ -1,3 +1,12 @@
+### 2026-12-22 (CR-CHARGE-RUN) - A charge is run hex by hex, and a mover knows who was pushed where (REVIEW PENDING (higher-level model))
+Found by scanning 330 city battles for two 'Mechs in one place and for moves whose route the game could not find. All three were there before buildings.
+- A CHARGE MADE NO ROLLS ON THE WAY: rubble, water, mines and fires in its path did nothing, and it could end inside a building it never forced ("path to ... not found - moved there without terrain PSRs"). CAUSE: a charge counts the target's hex (Core pp.78, 243), so its hexes and MP are one step more than the run to where the 'Mech stops, and the search looked for a route as long as the whole charge. `ranged_combat.rs` `walked_part` takes the last step off first. A charger that falls on the way no longer reaches its target.
+- TWO 'MECHS IN ONE HEX: a 'Mech that fell on a friend, pushed it out and stood up could finish its move in the very hex the friend had been pushed into. CAUSE: where the others stand was read once, when the move began. `orchestrator.rs` `set_move_context` reads it again before every choice on the way.
+- A CHARGE CHOSEN AFTER A MINE OR A FALL was walked but never declared, so the 'Mech stood next to its target and did nothing. `declare_with_move` now serves every end of a move.
+CHECKED: every reference battle is the same (none holds one of these cases). The same 330 battles: none left of either. Tests: `charge_targets.rs` `a_charge_is_run_hex_by_hex`, `mine_replan.rs` `a_mover_is_told_where_a_pushed_friend_went` (fails without the fix).
+CERTIFICATION: the rules listed for this branch were renewed (charges and stacking now do what their entries say).
+FOR REVIEW: the pictures of the building check (2D, 3D, phone and desktop) are kept a week with each public run ("shots"); nobody has looked at them yet, only the check's own measurements.
+
 ### 2026-12-22 (CR-CORE-BUILDINGS) - Buildings by the Core rules, as an option that is off (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "Go ahead and code the core rules only buildings.  Option is default off." The design, the Core / TW matchup, the hybrid for the other unit types and the open questions: `INTEGRATION__BUILDINGS_PLAN.md` (new).
 - THE OPTION `CORE_BUILDINGS` (Options tab, folder Buildings, off): 'Mechs force their way into buildings or enter them with care, buildings are damaged, checked and fall, by Core pp.130-137, 239 and 241. NEW FILE `engine/core/src/buildings.rs` holds the rules; what is read from the map is set up once, before the battle.
