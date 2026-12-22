@@ -2,6 +2,7 @@
 // the battlefield-keeping layer that gives a Gladiator the whole enemy force. Switches whose research layers are not
 // translated (herding, cohesion, team value, stack, peril blending, tiered move order) must be off: asking for one is a
 // loud panic, never a quiet default.
+use crate::move_options::Label;
 use crate::fasthash::{HashMap, HashSet};
 
 use crate::battle::{Battle, UnitId};
@@ -13,7 +14,7 @@ use crate::move_options::Opt;
 use crate::move_select::{self, Objective, Side};
 
 /// (hex label, facing compass, hexes moved, mode, MP spent)
-pub type State5 = (String, &'static str, i64, &'static str, i64);
+pub type State5 = (Label, &'static str, i64, &'static str, i64);
 /// A state's memo key: (hex label packed into one number, facing, mode, forward count, MP spent). The label is at most eight digits
 /// (`hex_geometry::label_of`), packed byte by byte, so the key owns no string (stress test CR-STRESS-1, 2026-12-21).
 type Key5 = (u64, &'static str, &'static str, i64, i64);
@@ -64,7 +65,7 @@ fn xy(label: &str) -> (i64, i64) {
 
 fn hold(b: &Battle, u: UnitId) -> State5 {
     let m = &b.units[u];
-    (m.hex.clone().unwrap(), move_options_facing(&m.facing), 0, "Stand Still", 0)
+    (m.hex.as_deref().unwrap().into(), move_options_facing(&m.facing), 0, "Stand Still", 0)
 }
 
 fn move_options_facing(compass: &str) -> &'static str {
@@ -73,7 +74,7 @@ fn move_options_facing(compass: &str) -> &'static str {
 
 fn real_state(b: &Battle, u: UnitId) -> State5 {
     let m = &b.units[u];
-    (m.hex.clone().unwrap(), move_options_facing(&m.facing), m.move_fc, crate::move_options::mode_str(&m.move_mode), m.mp_spent)
+    (m.hex.as_deref().unwrap().into(), move_options_facing(&m.facing), m.move_fc, crate::move_options::mode_str(&m.move_mode), m.mp_spent)
 }
 
 fn state_of(o: &Opt) -> State5 {
@@ -195,7 +196,7 @@ struct Unit {
     prepared: Vec<Opt>,
     state: State5,
     locked: bool,
-    tried: HashSet<String>,
+    tried: HashSet<Label>,
     best: Option<(f64, State5)>,
     evals: HashMap<UnitId, MoveEvaluator>,
     rows: HashMap<(UnitId, State5), HashMap<Key5, Option<Cell>>>,
@@ -276,11 +277,11 @@ fn combine(b: &mut Battle, units: &mut [Unit], me: usize, entries: &[(usize, Sta
 // the estimate
 // =============================================================================================================
 /// Give every unit a spot: proposals = [(unit, [(score, state), ...best first, one per hex])]; locked = {unit: hex}.
-fn resolve(proposals: &[(usize, Vec<(f64, Opt)>)], locked: &HashMap<usize, String>) -> HashMap<usize, (f64, Opt)> {
-    let reserved: HashSet<&String> = locked.values().collect();
+fn resolve(proposals: &[(usize, Vec<(f64, Opt)>)], locked: &HashMap<usize, Label>) -> HashMap<usize, (f64, Opt)> {
+    let reserved: HashSet<&Label> = locked.values().collect();
     let mut pointer: HashMap<usize, usize> = proposals.iter().map(|(u, _)| (*u, 0)).collect();
     let lists: HashMap<usize, &Vec<(f64, Opt)>> = proposals.iter().map(|(u, r)| (*u, r)).collect();
-    let mut holder: HashMap<String, usize> = HashMap::default();
+    let mut holder: HashMap<Label, usize> = HashMap::default();
     let mut placed: HashMap<usize, (f64, Opt)> = HashMap::default();
     let mut pending: std::collections::VecDeque<usize> = proposals.iter().map(|(u, _)| *u).collect();
     while let Some(unit) = pending.pop_front() {
@@ -315,7 +316,7 @@ fn resolve(proposals: &[(usize, Vec<(f64, Opt)>)], locked: &HashMap<usize, Strin
     placed
 }
 
-fn proposals_for(b: &mut Battle, units: &mut [Unit], unit: usize, opposing: &[usize], taken: &HashSet<String>, objectives: &mut HashMap<usize, Objective>, asking: &[usize]) -> Vec<(f64, Opt)> {
+fn proposals_for(b: &mut Battle, units: &mut [Unit], unit: usize, opposing: &[usize], taken: &HashSet<Label>, objectives: &mut HashMap<usize, Objective>, asking: &[usize]) -> Vec<(f64, Opt)> {
     let prepared: Vec<Opt> = units[unit].prepared.iter().filter(|o| !taken.contains(&o.label)).cloned().collect();
     if prepared.is_empty() {
         return vec![];
@@ -369,7 +370,7 @@ fn proposals_for(b: &mut Battle, units: &mut [Unit], unit: usize, opposing: &[us
             rows = ranked.into_iter().take(8).map(|o| (-1.0e6 - hex_distance(o.hex_xy(), target_xy) as f64, o, (0.0, 0.0))).collect();
         }
     }
-    let mut best_by_hex: crate::fasthash::IndexMap<String, (f64, Opt)> = crate::fasthash::IndexMap::default();
+    let mut best_by_hex: crate::fasthash::IndexMap<Label, (f64, Opt)> = crate::fasthash::IndexMap::default();
     for (score, o, _) in rows {
         let better = best_by_hex.get(&o.label).is_none_or(|(s, _)| score > *s);
         if better {
@@ -382,7 +383,7 @@ fn proposals_for(b: &mut Battle, units: &mut [Unit], unit: usize, opposing: &[us
 }
 
 fn half_round(b: &mut Battle, units: &mut [Unit], movers: &[usize], opposing: &[usize], objectives: &mut HashMap<usize, Objective>, asking: &[usize]) {
-    let taken: HashSet<String> = opposing.iter().map(|f| units[*f].state.0.clone()).collect();
+    let taken: HashSet<Label> = opposing.iter().map(|f| units[*f].state.0.clone()).collect();
     let free: Vec<usize> = movers.iter().copied().filter(|u| !units[*u].locked).collect();
     let mut proposals: Vec<(usize, Vec<(f64, Opt)>)> = Vec::new();
     for u in free {
@@ -396,7 +397,7 @@ fn half_round(b: &mut Battle, units: &mut [Unit], movers: &[usize], opposing: &[
     }
     let mut placed;
     loop {
-        let locked: HashMap<usize, String> = movers.iter().filter(|u| units[**u].locked).map(|u| (*u, units[*u].state.0.clone())).collect();
+        let locked: HashMap<usize, Label> = movers.iter().filter(|u| units[**u].locked).map(|u| (*u, units[*u].state.0.clone())).collect();
         placed = resolve(&proposals, &locked);
         let mut newly = Vec::new();
         for (u, (_, o)) in &placed {

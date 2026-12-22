@@ -275,7 +275,7 @@ pub fn scored_options(b: &mut Battle, mover: UnitId, target: UnitId, pose: &Pose
         let cands = ev.evaluate(b, &target_args.0, &target_args.1, target_args.2, &target_args.3, target_args.4, &prepared, physical_reply);
         let base = match cands.into_iter().next() {
             Some(c) => c,
-            None => Candidate { hex: state.hex.clone(), facing: hex_geometry::facing_to_compass(hex_geometry::compass_to_facing(&state.facing).unwrap()).unwrap(), mode: move_options::mode_str(&state.mode), fc: state.fc, mp_spent: state.mp_spent, distance: 1, dealt: 0.0, received: 0.0, movement_heat: 0, side_on_defender: side, side_on_mover: "front", attack: "" },
+            None => Candidate { hex: state.hex.as_str().into(), facing: hex_geometry::facing_to_compass(hex_geometry::compass_to_facing(&state.facing).unwrap()).unwrap(), mode: move_options::mode_str(&state.mode), fc: state.fc, mp_spent: state.mp_spent, distance: 1, dealt: 0.0, received: 0.0, movement_heat: 0, side_on_defender: side, side_on_mover: "front", attack: "" },
         };
         let t_mult = { let v = target_exposure[side_ix(side)]; if v != 0.0 { v } else { 1.0 } };
         let m_mult = { let v = mover_exposure[side_ix(base.side_on_mover)]; if v != 0.0 { v } else { 1.0 } };

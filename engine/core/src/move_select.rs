@@ -1,6 +1,7 @@
 // Translated from INTEGRATION__movement_selection.py and INTEGRATION__future_damage.py: where Gladiator ends its
 // Movement Phase. Objective, exposure, PSR costs, the two-ply look-ahead with its short-list / grid reply model, the
 // closing fallback. Legate's view of the other enemies (INTEGRATION__legate) is not here (several-enemy battles).
+use crate::move_options::Label;
 use crate::fasthash::{HashMap, HashSet};
 
 use crate::fasthash::IndexMap;
@@ -218,17 +219,6 @@ pub(crate) fn fd_fingerprint(b: &Battle, a: UnitId, t: UnitId) -> u64 {
     for u in [a, t] {
         let m = &b.units[u];
         (m.current_heat, m.heat_fire_modifier, m.heat_mp_penalty, m.shutdown, m.prone, m.destroyed, m.moved_this_turn, m.pilot_hits).hash(&mut h);
-        // the critical slots lost and the rounds left (2026-12-22): a critical hit can take a weapon, a heat sink or an actuator and leave
-        // armor and structure as they were, and a declared shot spends its round at once; without these a figure from before either
-        // was still handed out until the phase ended
-        for slots in m.crits.values() {
-            slots.iter().filter(|s| matches!(s, crate::equipment::Slot::Name(n) if n == "DESTROYED")).count().hash(&mut h);
-        }
-        for e in &m.items {
-            if e.shots_left.is_some() || e.jammed.is_some() {
-                (e.shots_left, e.jammed, e.exploded).hash(&mut h);
-            }
-        }
         for (k, l) in &m.locations {
             (k, l.destroyed, l.armor.f().to_bits(), l.rear_armor.map(|r| r.f().to_bits()), l.structure.f().to_bits()).hash(&mut h);
         }
@@ -532,7 +522,7 @@ impl Ties<'_> {
     fn pick(&mut self, b: &mut Battle, pool: &[&Opt]) -> usize {
         match self.recorded {
             None => (b.pick_number(pool.len() as i64) - 1) as usize,
-            Some(r) => match pool.iter().position(|o| o.label == r.hex && o.facing_compass == r.facing && o.mode == r.mode && o.fc == r.fc && o.mp_spent == r.mp_spent) {
+            Some(r) => match pool.iter().position(|o| *o.label == *r.hex && o.facing_compass == r.facing && o.mode == r.mode && o.fc == r.fc && o.mp_spent == r.mp_spent) {
                 Some(i) => i,
                 None => {
                     // a recorded charge / DFA is not one of the ordinary pick's tied spots: nothing to compare there
@@ -610,11 +600,12 @@ fn bracket(distance: i64, r: &crate::equipment::WeaponRange) -> i64 {
 }
 
 /// _safest: the prepared states with the least hazard damage.
-fn safest(b: &Battle, side: &Side, options: Vec<Opt>) -> Vec<Opt> {
+fn safest<O: std::borrow::Borrow<Opt>>(b: &Battle, side: &Side, options: Vec<O>) -> Vec<O> {
     if options.is_empty() || !side.hazard_terrain {
         return options;
     }
-    let priced: Vec<(f64, Opt)> = options.into_iter().map(|o| (round_n(side.spot_hazard(b, o.mode, o.fc, &o.label, Some(o.facing_compass), Some(o.mp_spent)), 6), o)).collect();
+    let hazard = |o: &Opt| round_n(side.spot_hazard(b, o.mode, o.fc, &o.label, Some(o.facing_compass), Some(o.mp_spent)), 6);
+    let priced: Vec<(f64, O)> = options.into_iter().map(|o| (hazard(o.borrow()), o)).collect();
     let low = priced.iter().map(|(h, _)| *h).fold(f64::INFINITY, f64::min);
     priced.into_iter().filter(|(h, _)| *h == low).map(|(_, o)| o).collect()
 }
@@ -635,10 +626,10 @@ pub fn closing_fallback(b: &mut Battle, mover: UnitId, other: UnitId, side: &Sid
         Some(m) => bracket(hex_distance(m, enemy_xy), &weapon),
         None => 3,
     };
-    let pool = safest(b, side, options.iter().filter(|o| Some(o.hex_xy()) != exclude_xy).cloned().collect());
+    let pool: Vec<&Opt> = safest(b, side, options.iter().filter(|o| Some(o.hex_xy()) != exclude_xy).collect());
     if max_range(b, mover) < max_range(b, other) || initial_bracket == 3 {
-        let mut best: Option<(Opt, f64, i64)> = None;
-        for o in &pool {
+        let mut best: Option<(&Opt, f64, i64)> = None;
+        for &o in &pool {
             let br = bracket(hex_distance(o.hex_xy(), enemy_xy), &weapon);
             if br >= initial_bracket {
                 continue;
@@ -650,47 +641,45 @@ pub fn closing_fallback(b: &mut Battle, mover: UnitId, other: UnitId, side: &Sid
                 Some((_, bs, bd)) => score > *bs || (score == *bs && denom > *bd),
             };
             if better {
-                best = Some((o.clone(), score, denom));
+                best = Some((o, score, denom));
             }
         }
-        return best.map(|(o, _, _)| o);
+        return best.map(|(o, _, _)| o.clone());
     }
     // Case B2: already in range, so LOS is the problem.
     let other_prone = b.units[other].prone;
+    // the hex nearest the mover, at this range or longer, that sees the enemy (the board's first of equals). Its line is traced only when it is nearer
+    // than the best so far: the farther ones cannot win whatever they see (speed, 2026-12-22: every hex's line was asked for, 4% of a battle)
     let mut seed: Option<((i64, i64), i64)> = None;
-    let labels: Vec<String> = b.board.hexes.keys().cloned().collect();
-    for label in labels {
-        if b.board.hexes[&label].impassable {
+    let (own, theirs) = (crate::los::mech_height(false, false), crate::los::mech_height(other_prone, false));
+    for (label, hex) in &b.board.hexes {
+        if hex.impassable {
             continue;
         }
-        let cell = hex_geometry::parse_hex_label(&label).unwrap();
+        let cell = hex_geometry::parse_hex_label(label).unwrap();
         if Some(cell) == mover_xy {
             continue;
         }
-        if bracket(hex_distance(cell, enemy_xy), &weapon) < initial_bracket {
-            continue;
-        }
-        let Some(l) = crate::move_eval::pair_info(b, cell, enemy_xy, crate::los::mech_height(false, false), crate::los::mech_height(other_prone, false)).map(|p| p.los) else { continue };
-        if !l.los {
-            continue;
-        }
         let dist = hex_distance(cell, mover_xy.unwrap());
-        if seed.is_none_or(|(_, sd)| dist < sd) {
+        if seed.is_some_and(|(_, sd)| dist >= sd) || bracket(hex_distance(cell, enemy_xy), &weapon) < initial_bracket {
+            continue;
+        }
+        if crate::move_eval::pair_info(b, cell, enemy_xy, own, theirs).is_some_and(|p| p.los.los) {
             seed = Some((cell, dist));
         }
     }
     let (seed_xy, _) = seed?;
-    let mut best: Option<(Opt, i64)> = None;
-    for o in &pool {
+    let mut best: Option<(&Opt, i64)> = None;
+    for &o in &pool {
         if bracket(hex_distance(o.hex_xy(), enemy_xy), &weapon) < initial_bracket {
             continue;
         }
         let dist = hex_distance(o.hex_xy(), seed_xy);
         if best.as_ref().is_none_or(|(_, bd)| dist < *bd) {
-            best = Some((o.clone(), dist));
+            best = Some((o, dist));
         }
     }
-    best.map(|(o, _)| o)
+    best.map(|(o, _)| o.clone())
 }
 
 // =============================================================================================================
@@ -811,9 +800,9 @@ fn short_list_distances(b: &mut Battle, replier: UnitId, first_mover: UnitId) ->
 fn own_short_list(b: &mut Battle, mover: UnitId, other: UnitId, prepared: &[Opt], enemy_xy: (i64, i64)) -> Vec<Opt> {
     let distances = short_list_distances(b, mover, other);
     let my_hex = b.units[mover].hex.clone();
-    let mut best: IndexMap<(String, &'static str), ((i64, i64, i64), Opt)> = IndexMap::default();
+    let mut best: IndexMap<(Label, &'static str), ((i64, i64, i64), Opt)> = IndexMap::default();
     for o in prepared {
-        if Some(&o.label) != my_hex.as_ref() && !distances.contains(&hex_distance(o.hex_xy(), enemy_xy)) {
+        if Some(&*o.label) != my_hex.as_deref() && !distances.contains(&hex_distance(o.hex_xy(), enemy_xy)) {
             continue;
         }
         let want = if o.hex_xy() != enemy_xy { crate::combat::direction_facing(o.hex_xy(), enemy_xy).unwrap() } else { o.facing };
@@ -839,15 +828,15 @@ pub fn search_start(b: &Battle, mover: UnitId, prepared: &[Opt]) -> (i64, i64) {
 #[derive(Default)]
 struct ShortListCache {
     best: Vec<Opt>,
-    turned: HashMap<(String, &'static str, i64), Opt>,
+    turned: HashMap<(Label, &'static str, i64), Opt>,
     distances: HashSet<i64>,
     built: bool,
 }
 
 /// short_list_states: the reply states the first mover looks at when it ends at state c.
-fn short_list_states(b: &mut Battle, cache: &mut ShortListCache, c: &Opt, prepared2: &[Opt], other: UnitId, first_mover: UnitId, them: &Side, psr: &mut HashMap<(String, &'static str, &'static str, i64, i64), f64>) -> Vec<Opt> {
+fn short_list_states(b: &mut Battle, cache: &mut ShortListCache, c: &Opt, prepared2: &[Opt], other: UnitId, first_mover: UnitId, them: &Side, psr: &mut HashMap<(Label, &'static str, &'static str, i64, i64), f64>) -> Vec<Opt> {
     if !cache.built {
-        let mut best: IndexMap<(String, &'static str), Opt> = IndexMap::default();
+        let mut best: IndexMap<(Label, &'static str), Opt> = IndexMap::default();
         for o in prepared2 {
             let k = (o.label.clone(), o.mode);
             if !best.contains_key(&k) || (o.fc, -o.mp_spent) > (best[&k].fc, -best[&k].mp_spent) {
@@ -865,7 +854,7 @@ fn short_list_states(b: &mut Battle, cache: &mut ShortListCache, c: &Opt, prepar
         if o.hex_xy() == c.hex_xy() {
             continue;
         }
-        if Some(&o.label) != other_hex.as_ref() && !cache.distances.contains(&hex_distance(o.hex_xy(), c.hex_xy())) {
+        if Some(&*o.label) != other_hex.as_deref() && !cache.distances.contains(&hex_distance(o.hex_xy(), c.hex_xy())) {
             continue;
         }
         let facing = crate::combat::direction_facing(o.hex_xy(), c.hex_xy()).unwrap();
@@ -887,13 +876,13 @@ fn short_list_states(b: &mut Battle, cache: &mut ShortListCache, c: &Opt, prepar
 // =============================================================================================================
 // the choice
 // =============================================================================================================
-type PsrMap = HashMap<(String, &'static str, &'static str, i64, i64), f64>;
+type PsrMap = HashMap<(Label, &'static str, &'static str, i64, i64), f64>;
 
 pub fn psr_by_state(b: &Battle, side: &Side, prepared: &[Opt]) -> PsrMap {
     prepared.iter().map(|o| ((o.label.clone(), o.facing_compass, o.mode, o.fc, o.mp_spent), side.psr_for_opt(b, o))).collect()
 }
 
-fn cand_psr_key(c: &Candidate) -> (String, &'static str, &'static str, i64, i64) {
+fn cand_psr_key(c: &Candidate) -> (Label, &'static str, &'static str, i64, i64) {
     (c.hex.clone(), c.facing, c.mode, c.fc, c.mp_spent)
 }
 
@@ -990,7 +979,7 @@ fn modeled_reply(b: &mut Battle, c: &Opt, rc: &mut ReplyCtx, them: &mut Side, me
     if rc.index2.is_some() {
         // The first mover has finished moving at c, so the second may charge or DFA it.
         let pose = move_attacks::pose_at(b, &c.label, c.facing_compass, c.fc, c.mode, Some(other_target(&rc.ev2)));
-        let target_args = (c.label.clone(), c.facing_compass.to_string(), c.fc, c.mode.to_string(), c.mp_spent);
+        let target_args = (c.label.to_string(), c.facing_compass.to_string(), c.fc, c.mode.to_string(), c.mp_spent);
         let me_exp = me.exposure;
         let special = move_attacks::scored_options(b, other, rc.ev2.defender, &pose, rc.index2.as_ref().unwrap(), &mut rc.ev2, &them.exposure, &me_exp, &|bb: &Battle, mode: &str, fc: i64, hex: &str, facing: &str, mp: i64| them.psr_cost(bb, mode, fc, hex, facing, mp), BestMode::Lazy(&cands, me_exp), &target_args, &|d: f64, r: f64, dm: f64, rm: f64, e: f64| them.obj(d, r, dm, rm, e), &["charge", "dfa"]);
         if let Some(first) = special.into_iter().next() {
@@ -1003,7 +992,7 @@ fn modeled_reply(b: &mut Battle, c: &Opt, rc: &mut ReplyCtx, them: &mut Side, me
         return best;
     }
     // Nothing deals damage from here: the second mover would fall back to closing.
-    let mut by_key: HashMap<(String, &'static str, &'static str, i64), Candidate> = HashMap::default();
+    let mut by_key: HashMap<(Label, &'static str, &'static str, i64), Candidate> = HashMap::default();
     for c2 in &cands {
         by_key.insert(c2.key4(), c2.clone());
     }
@@ -1167,7 +1156,7 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
     if prepared1.is_empty() {
         return (None, "no reachable spot".into(), None, None);
     }
-    let mut prepared_by_key: HashMap<(String, &'static str, &'static str, i64), usize> = HashMap::default();
+    let mut prepared_by_key: HashMap<(Label, &'static str, &'static str, i64), usize> = HashMap::default();
     for (i, o) in prepared1.iter().enumerate() {
         prepared_by_key.insert((o.label.clone(), o.facing_compass, o.mode, o.fc), i);
     }
@@ -1192,7 +1181,7 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
             static_cands = ev1.evaluate(b, &enemy_label, &o_facing, o_fc, &o_mode, o_mp, &prepared1, true);
         }
     }
-    let static_dealt: HashMap<(String, &'static str, &'static str, i64), f64> = static_cands.iter().map(|c| (c.key4(), c.dealt)).collect();
+    let static_dealt: HashMap<(Label, &'static str, &'static str, i64), f64> = static_cands.iter().map(|c| (c.key4(), c.dealt)).collect();
     let dealt_for = move |o: &Opt| static_dealt.get(&(o.label.clone(), o.facing_compass, o.mode, o.fc)).copied().unwrap_or(0.0);
 
     let two_ply = moves_first && b.cfg.b("MOVEMENT_TWO_PLY");

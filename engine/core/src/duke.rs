@@ -57,6 +57,7 @@
 //! - Spotting and TAG: MakaMek's bot does neither; this one spots for no one and leaves TAG to the engine's placeholder.
 //! - Ties MakaMek leaves to the order it found the paths in (an unordered bag) go to the first found.
 //! - The unit to move among equal priorities: the first on the roster (MakaMek: the highest unit id, a random GUID).
+use crate::move_options::Label;
 use crate::arcs::{self, ArcKey, REAR};
 use crate::attack_resolution::{weapon_attack_tns, DeclChoice, DeclCtx};
 use crate::battle::{Battle, UnitId};
@@ -276,7 +277,7 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, other: UnitId, moves_first
     }
     let set = settings(b);
     let key = |o: &Opt| (o.label.clone(), o.facing, o.mode, o.fc, o.mp_spent);
-    let mut scores: HashMap<(String, i64, &'static str, i64, i64), Score> = prepared.iter().map(|o| (key(o), Score::default())).collect();
+    let mut scores: HashMap<(Label, i64, &'static str, i64, i64), Score> = prepared.iter().map(|o| (key(o), Score::default())).collect();
     // the estimate: every weapon counted (MakaMek sums them; no heat limit, no firing plan)
     let saved = b.fire_ctl.replace(crate::princess_fire::FireControl::sum_all());
     b.log.quiet += 1;
@@ -288,7 +289,7 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, other: UnitId, moves_first
         ev.mover_physical = false;
         ev.defender_physical = false;
         let cands = ev.evaluate(b, &flabel, &ffacing, ffc, &fmode, fmp, &prepared, false);
-        let by_key: HashMap<(String, &'static str, &'static str, i64), &crate::move_eval::Candidate> = cands.iter().map(|c| (c.key4(), c)).collect();
+        let by_key: HashMap<(Label, &'static str, &'static str, i64), &crate::move_eval::Candidate> = cands.iter().map(|c| (c.key4(), c)).collect();
         for o in &prepared {
             let s = scores.get_mut(&key(o)).unwrap();
             // an enemy in this spot's rear arc, seen or not (MakaMek counts every enemy)

@@ -641,84 +641,17 @@ started from what a good commander does with each rule, and measured whether Hyd
   - Left open: units hidden for a spot that does not come (the Arrow IV lance held fire hidden 796 times in 40
     battles); a lone corner Archer and two Blue 'Mechs trading lasers at 9 hexes until the cap (both bots holding back).
 
-### Making the enemy come: the next turn's ground, and what lost (2026-12-22)
-
-The owner, 2026-12-19: "Its not just solutions you want patched on, its being able to say why your solution is the best
-available to you." So this section gives, for each idea, the reason to try it, what it was tried against, and the result.
-Every trial is a mirror match-up, both seatings, the candidate's settings on its own team only (`tools/hydra_gauntlet.py
---cand KEY=VALUE`), against Hydra as it was. "Margin" is the candidate's share of its force left minus the enemy's, paired
-over the two seatings (`tools/hydra_compare.py LABEL`): it moves long before the win count does. z is the margin over its
-standard error.
-
-**KEPT: the next turn's ground (`HYDRA_LOOKAHEAD`, `look_ahead`), for a unit fighting alone.** *Why:* the Mover scored a
-spot by this turn's exchange alone, but a unit is still standing there when the next Movement Phase opens. Two spots worth
-the same now can differ a great deal next turn. *How:* the best 8 spots of this turn are scored again with the next turn's
-exchange from there, weighed as a coin toss for Initiative (half: the enemies have moved and this unit takes its best answer;
-half: each enemy takes its best answer to it), added in the Mover's own currency, next turn counting as much as this one.
-Only spots within 5% of this turn's best rate are looked at: next turn's promise is a guess, and without that limit a jumper
-(which can always get somewhere better) paid for it every turn and never collected (Griffin duel 44 - 73).
-
-*What it really does:* it makes the enemy come. Most of the gain is the unit declining a middling exchange now for a better
-one when the enemy has walked into its fire. That has to be limited: with no limit, two Hydras hid from each other until the turn
-cap (half of the Cataphract duels). So a spot that gives up more than half of the damage on offer is a WAIT, and a unit has
-8 in a battle.
-
-| Waits a battle | 14 duels, 80 battles each, new seeds, against Hydra as it was |
-|---|---|
-| 0 | 294 - 300 on the first eight: level |
-| 3 | 578 - 486, z +3.4 |
-| **8 (kept)** | **620 - 448, z +6.3**; every duel level or ahead but the Rifleman's 36 - 42 |
-| no limit | 379 - 273 on the first nine (8 waits: 383 - 289), and standoffs |
-
-With 8 waits, Hydra against itself reaches the turn cap no more often than before (Wolverine duel: 5 of 20, before 10 of 20).
-
-*In a team it is off, because it won nothing there.* A unit that waits while its friends fight leaves them outnumbered. Tried on the
-2 v 2 and three 4 v 4 sets: each unit with its own waits (49 - 68 on the first two), no waits (62 - 58), the whole team holding back until
-somebody is hurt (96 - 102; with the wider limit 94 - 104). An early version read 136 - 97 on the three lances with one set of seeds and
-level on the next: luck. The last unit left of a team is in a duel's position and uses it.
-
-**Tried and dropped** (the code is gone; the branch's history has it, `hydra-update-2026-12`, 2026-12-22):
-
-| Idea | Why it looked right | Result | Why it lost, as far as the evidence goes |
-|---|---|---|---|
-| MASC / supercharger chosen with the move, its roll priced | the shared rule uses them every other turn, needed or not | 181 - 217 on two duels | not known; a first trial read 259 - 217 only because a bug on the branch took the boosted movement from the other side |
-| Run hotter (heat cap 7, 9, 12; heat 4 today) | idle guns are damage not dealt | 7: 687 - 791 over ten duels; 9 level; 12 lost | only the Awesome gained; the rest pay in heat effects next turn |
-| Heat priced by next turn's fire | a cap is blunt | 756 - 717, 694 - 681: level | a cap of 4 is already close to the best answer for these 'Mechs |
-| Saving ammunition (two versions, H1) | in a battle watched closely, a quarter of Hydra's shots needed an 11 or 12 | 671 - 710, z -3; 112 - 122 | bins seldom run dry before the fight is decided; a held shot is damage never dealt |
-| Life counted as damage to kill | prices should know who is nearly dead | 126 - 151, 111 - 128 | the Forecast spreads fire; the new life mostly shortened it |
-| Prices that finish cripples (3 versions) | a kill removes guns | 119 - 119, ~40 - 40 | the overkill room of the fire plan already does most of it |
-| Enemies answering the best target, not this unit | they shoot whom they like | 273 - 285 | it made every spot look safer than it was |
-| Sharing the cost with a friend (2 versions) | a shot at me is not at him | 112 - 125, 98 - 101 | same |
-| Split fire | idle weapons at a second target | 74 - 84 | rare, and the +1 for the second target eats it |
-| Kicks and punches priced by Hydra | the shared choice ignores prices | 74 - 84 | nearly always the same target; no gain to pay for the code |
-
-**Looked at and left as it is, with the reason:**
-- *Unjamming a Rotary AC (H7):* the shared rule always tries. At Gunnery 4 a try clears it 58% of the time, and the price is
-  one turn at a walk; the gun is most of such a unit's damage for the rest of the battle. "Always" is the priced answer too.
-- *Rotary / Ultra rate:* full rate has the most expected damage even with the jam counted.
-- *Going prone:* it adds to the prone unit's own firing numbers and costs movement and a roll to stand again, while adjacent
-  enemies hit it more easily. Partial cover, which the Mover already looks for, gives the same relief for nothing.
-- *TAG:* matters only with homing rounds aboard a friend; no standard unit set has them.
-
-**A stale figure in the kept evaluations (found by the trials' self-check).** `move_select::fd_fingerprint` decides whether a
-unit's kept future-damage figure still holds. It looked at heat, flags, armor and structure, so a critical hit that destroyed a gun,
-a jam or the last round fired did not refresh it before the next phase. It now covers those too; `BTSIM_VERIFY_FD=1`
-(compares every kept figure with a fresh one) runs clean on 4 v 4 battles of both eras, where it stopped before.
-
-**Trial fixtures:** `tools/hydra_scenarios.py --later` (`hl_*`: MASC, C3, Clan and Rotary units) and `--duels` (`hd_*`: ten single
-'Mechs and four pairs: cheap, so 100 battles a seating). A result from three duels misled once (heat cap 7: 139 - 96
-on three, 687 - 791 on ten): widen before believing, and repeat a winner on new seeds with the other side's play checked.
-
-
 ## 8. Status
 
 **COMPLETE (Daniel, 2026-11-12: "I think this concludes building Hydra").** Defaults: all five switches on (Section 7,
 "All five together"); turn cap 100. What a later look could still take up: new Forecast inputs (guns by range, ammo
 left), S4 scored through the play-out, the move order's opposite end; none is planned.
 
-**REOPENED 2026-12-22 (the owner, 2026-12-19: "hydra is completely yours"):** the next turn's
-ground is in, on by default; see "Making the enemy come" above. The open list
-is `INTEGRATION__BACKLOG.md` Section 4 "Hydra (H)".
+**STILL TO IMPROVE (2026-11-21, after the new rules' second pass; the same list is PROJECT_MAP Section 0 "H"):** H1 a value
+for a round of ammunition (first); H2 hiding for a spot that never comes; H3 C3 standoff (long guns back, a partner forward);
+H4 stalemates at the turn cap when outnumbered; H5 the 8v8 valley slip; H6 small things (coarse Forecast step, unmoved
+enemy at a walk, a second spotter worth nothing). H7 RAC unjamming (today the shared stub always tries, and the walk-only limit
+is set before Hydra plans; to be priced against the move it costs).
 
 | Block | State |
 |---|---|
@@ -734,4 +667,3 @@ is `INTEGRATION__BACKLOG.md` Section 4 "Hydra (H)".
 | S6 calibration | done, two passes: `btsim --ledger`, `tools/hydra_calibrate.py` (fit, fit2); FOCUS 0 by default; structure weight tested, kept at 2 |
 | Section 7 (Fable's list) | all built; the two weak spots were flukes (400-battle check below) |
 | Map edge (Section 7, 2026-11-17) | built, always on (the `HYDRA_EDGE_RISK` switch was removed the same day, Daniel) |
-| The next turn's ground (2026-12-22) | built, switch `HYDRA_LOOKAHEAD`, ON by default |

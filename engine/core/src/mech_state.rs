@@ -1175,7 +1175,17 @@ pub fn running_mp_at(mech: &Mech, multiplier: f64) -> i64 {
     running
 }
 
+#[inline]
 fn is_aes(name: &str) -> bool {
+    // asked of every slot of an arm for every shot considered (3% of a battle, 2026-12-22): a name under 19 letters whose last letter or digit
+    // is not S is settled here ("AES" is the only other way in, see below)
+    if name.len() < b"ACTUATORENHANCEMENT".len() && name.bytes().rev().find(|c| *c != b' ' && *c != b'-').is_some_and(|c| c.is_ascii_alphanumeric() && !c.eq_ignore_ascii_case(&b'S')) {
+        return false;
+    }
+    is_aes_full(name)
+}
+
+fn is_aes_full(name: &str) -> bool {
     // E6 (speed, 2026-12-11): the same answer without building the upper-case copy for the usual slot name. For a plain-ASCII
     // name, "ends in AES" is read off its last three letters (spaces and hyphens skipped), and "ACTUATORENHANCEMENT" cannot be
     // in it unless it is at least 19 letters long and has an H, an M and a U somewhere; only a name passing that check takes the full test below.
