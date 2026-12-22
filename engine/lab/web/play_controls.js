@@ -210,6 +210,7 @@ function act0(t, kind, info = {}) {
     case "nova-link": { const x = document.getElementById("novaA"), y = document.getElementById("novaB"); if (!x || !y || x.value === y.value) { toast("Pick two different units"); return; }
       novaSwitch({ nova_link: +y.value }, +x.value); return; }
     case "nova-reset": novaSwitch({ nova_reset: true }, +d.u); return;
+    case "entry": stepEntry(); return;                      // how the move goes into a building (CORE_BUILDINGS)
     case "prop": propPick(+d.u, d.v); return;               // THE PROPPING ARM of a prone unit (Core p.67; the owner, 2026-12-22)
     case "sw-club": setSwitch({ club: d.v === "1" }, +d.u); return;               // PICK UP A CLUB (Daniel, 2026-12-12): instead of firing this turn
     case "sw-vibro": setSwitch({ vibro: d.v === "1" }, +d.u); return;               // EQUIPMENT MODES (Daniel, 2026-12-12): a vibroblade on / off
@@ -378,6 +379,7 @@ async function commitNow() {
   if (standing() && !S.standOn) { send(S.prone && S.prone.facing ? { stand: false, facing: S.prone.facing } : { stand: false }); return; }
   if (S.attackSel) { const bp = boostPlan(S.attackSel); if (bp) { confirmMove(chargeAns(), [], bp); return; } commitMove(chargeAns()); return; }
   if (!S.dest) { commitMove({ stay: true }); return; }
+  if (isCareful()) { const c = carefulNow(); commitMove({ hex: c.hex, facing: c.facing, mode: c.mode, careful: true }); return; }
   const m = await moveLuck(); if (!m) return;
   if ((m.luck.length || m.boost) && !S.cfmGo) { confirmMove(m.ans, m.luck, m.boost); return; }
   S.cfmGo = false; commitMove(m.ans);
@@ -388,7 +390,7 @@ async function commitNow() {
 const chargeAns = () => ({ attack: S.attackSel, ...(S.way.length ? { waypoints: S.way.slice(), backs: S.backs.slice() } : {}) });
 async function moveLuck() {
   const o = S.attackSel ? S.attackSel : S.dest ? optNow() : null;
-  const ans = S.attackSel ? chargeAns() : { hex: S.dest, facing: S.facing, mode: S.mode, ...(S.way.length ? { waypoints: S.way.slice(), backs: S.backs.slice(), back_reach: S.backOn } : {}) };
+  const ans = S.attackSel ? chargeAns() : { hex: S.dest, facing: S.facing, mode: S.mode, ...(S.way.length ? { waypoints: S.way.slice(), backs: S.backs.slice(), back_reach: S.backOn } : {}), ...(S.entryHow === "smash" && intoBuilding() ? { smash: true } : {}) };
   let rolls = S.rolls || [];
   if (!S.attackSel && S.way.length) { const seq = S.seq, w = await query({ q: "way", unit: S.mv.unit, waypoints: S.way, backs: S.backs, back_reach: S.backOn, rolls: true, facing: S.facing, mode: S.mode, ...runQ() }); if (seq !== S.seq || !S.req) return null; rolls = w.rolls || []; }
   return { ans, luck: S.attackSel ? [] : luckLines(rolls), boost: boostPlan(o) };
@@ -415,7 +417,10 @@ function luckLines(rolls) {
   const out = [], o = S.dest ? optNow() : null, standTn = standing() ? (S.standOn ? S.req.tn : null) : S.pstand && S.order ? S.pstand.tn : null;
   if (standTn != null) out.push(`Standing up first: a Piloting roll of <b>${standTn}+</b> (2D6). If it fails the 'Mech falls and you plan again from there.`);
   // every piloting roll on the route with its number (the engine's own: skill, damage, gyro and the terrain's modifier)
-  for (const r of rolls || []) out.push(`Piloting roll <b>${r.tn}+</b> (2D6): ${esc(r.cause)} at ${esc(r.hex)}. A failed roll is a fall.`);
+  for (const r of rolls || []) {
+    if (r.cause === "forced entry" && S.entryHow === "smash") { out.push(`Forced entry at ${esc(gnd(r.hex))}: it fails on purpose.`); continue; }
+    out.push(`Piloting roll <b>${r.tn}+</b> (2D6): ${esc(r.cause)} at ${esc(hexText(r.hex))}. ${r.cause === "forced entry" ? "A failed roll is a Destroy Check for the building." : "A failed roll is a fall."}`);
+  }
   if (o) for (const h of hazardList(o, !!(rolls && rolls.length))) out.push(esc(h));
   return out;
 }
@@ -436,7 +441,7 @@ function confirmMove(ans, luck, bp) {
   ask(`<div class="cfm"><h3>${bp ? "Boost and run this move?" : "Run this move?"}</h3>${boostHtml(bp)}${fail}${luck.length ? `<ul>${luck.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}<div class="row"><button data-act="cfm" data-v="1">Go</button><button data-act="cfm" data-v="0">Back to planning</button></div></div>`);
   layoutPanels();
 }
-function clearPlan() { S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.mode = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; }
+function clearPlan() { S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.mode = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.entryHow = null; }
 function clearAll() {
   const k = phaseKey();
   if (k === "fire") { if (S.fire) { S.fire.assign.clear(); S.fire.order = []; S.fire.lastPrimary = null; } if (S.decl) S.decl.sel.clear(); UI.aord = []; afterAssign(); return; }

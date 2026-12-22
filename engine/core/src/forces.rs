@@ -5,7 +5,7 @@ use crate::battle::{Battle, UnitId};
 /// The standing unit in hex `label`, other than those in `exclude`.
 pub fn unit_in_hex(b: &mut Battle, label: &str, exclude: &[UnitId]) -> Option<UnitId> {
     for u in 0..b.units.len() {
-        if b.units[u].hex.as_deref() == Some(label) && !b.is_destroyed(u) && !exclude.contains(&u) {
+        if (b.units[u].hex.as_deref() == Some(label) || (b.board.interiors && crate::buildings::also_full(b, u).as_deref() == Some(label))) && !b.is_destroyed(u) && !exclude.contains(&u) {
             return Some(u);
         }
     }
@@ -56,6 +56,9 @@ pub fn distance(b: &Battle, a: UnitId, c: UnitId) -> Option<i64> {
 /// Hex labels of every OTHER standing unit on the board (a set).
 pub fn occupied_labels(b: &mut Battle, unit: UnitId) -> Vec<String> {
     let mut v: Vec<String> = standing(b).into_iter().filter(|u| *u != unit).filter_map(|u| b.units[u].hex.clone()).collect();
+    if b.board.interiors {
+        v.extend(crate::buildings::closed_to(b, unit));
+    }
     v.sort();
     v.dedup();
     v
@@ -64,6 +67,11 @@ pub fn occupied_labels(b: &mut Battle, unit: UnitId) -> Vec<String> {
 /// (x, y) of every mobile enemy on the board: no ground step may enter them (a set, sorted).
 pub fn blocked_xy(b: &mut Battle, unit: UnitId) -> Vec<(i64, i64)> {
     let mut v: Vec<(i64, i64)> = enemies_of(b, unit).into_iter().filter(|u| b.units[*u].hex.is_some() && !is_immobile(&b.units[*u])).filter_map(|u| hex_xy(b, u)).collect();
+    if b.board.interiors {
+        // the other place of a building an enemy fills whole (buildings.rs `also_full`)
+        let more: Vec<String> = enemies_of(b, unit).into_iter().filter(|u| !is_immobile(&b.units[*u])).filter_map(|u| crate::buildings::also_full(b, u)).collect();
+        v.extend(more.iter().filter_map(|l| crate::hex_geometry::parse_hex_label(l).ok()));
+    }
     v.sort();
     v.dedup();
     v

@@ -14,6 +14,7 @@ pub mod bot_aimed_shots;
 pub mod pyfmt;
 pub mod hex_geometry;
 pub mod board_parser;
+pub mod buildings;
 pub mod terrain_rules;
 pub mod los;
 pub mod equipment;

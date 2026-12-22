@@ -38,6 +38,8 @@ pub struct LOSStep {
     pub partial_cover: i64,
     pub cumulative_modifier: i64,
     pub smoke_contrib: i64,
+    /// CORE_BUILDINGS, the target's own hex only: +2 for a target wholly inside a building (Core p.136)
+    pub building_contrib: i64,
     pub after_block: bool,
 }
 
@@ -54,6 +56,7 @@ impl LOSStep {
             partial_cover: 0,
             cumulative_modifier: 0,
             smoke_contrib: 0,
+            building_contrib: 0,
             after_block: false,
         }
     }
@@ -83,6 +86,7 @@ fn from_cube(q: i64, r: i64, _s: i64) -> Hex {
 
 /// Straight-line hex distance between two doubled-coordinate hexes.
 pub fn hex_distance(a: Hex, b: Hex) -> i64 {
+    let (a, b) = (crate::hex_geometry::ground(a), crate::hex_geometry::ground(b));
     let (aq, ar, as_) = to_cube(a);
     let (bq, br, bs) = to_cube(b);
     let mut m = (aq - bq).abs();
@@ -171,6 +175,7 @@ struct Shape {
 }
 
 pub fn hex_line_flat(a: Hex, b: Hex) -> HexLine {
+    let (a, b) = (crate::hex_geometry::ground(a), crate::hex_geometry::ground(b));
     // this engine's internal (x, y) <-> MegaMek's (column, row) from 0, the arithmetic of hex_label / parse_hex_label
     // without the text (speed: line of sight is on the hot path)
     let to_mm = |h: Hex| -> Option<(i64, i64)> {
@@ -211,6 +216,7 @@ pub fn hex_line_flat(a: Hex, b: Hex) -> HexLine {
 /// last hex); line of sight uses `hex_line`. Worked out from (0, 0) to the offset and shifted onto `a`, as the Python does
 /// (its cache), because the float arithmetic from a different origin can round differently.
 pub fn hex_line_sampled(a: Hex, b: Hex) -> Vec<Vec<Hex>> {
+    let (a, b) = (crate::hex_geometry::ground(a), crate::hex_geometry::ground(b));
     let (dx, dy) = (b.0 - a.0, b.1 - a.1);
     let shape = hex_line_direct((0, 0), (dx, dy));
     let (ax, ay) = a;
@@ -317,6 +323,7 @@ pub fn woods_density(info: &HexInfo) -> Option<&str> {
     None
 }
 
+#[inline]
 fn hex_info(board: &Board, h: Hex) -> Option<&HexInfo> {
     board.info_xy(h.0, h.1)
 }
@@ -348,9 +355,19 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
     let a_los = a_level + attacker_height.levels;
     let b_los = b_level + target_height.levels;
 
+    // CORE_BUILDINGS (p.135): from inside a building of two levels or more nobody sees the roof of that hex, nor of an adjacent building two
+    // levels or more high, and nobody there sees in
+    let hidden = board.interiors && !hex_target && crate::buildings::roof_hides(attacker_hex, a_info, target_hex, b_info);
     let path = hex_line_flat(attacker_hex, target_hex);
     let n = path.len() as i64 - 1;
     if n == 0 {
+        if hidden {
+            let mut st = LOSStep::new(0, attacker_hex);
+            st.level = a_level;
+            st.is_endpoint = true;
+            st.blocked = true;
+            return Ok(LOSTrace { steps: vec![st], result: LOSResult { los: false, modifier: 0, distance: 0 } });
+        }
         let mut st = LOSStep::new(0, attacker_hex);
         st.level = a_level;
         st.is_endpoint = true;
@@ -433,7 +450,8 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
                 let step = if target_height.superheavy { SUPERHEAVY_COVER_STEP } else { 1 };
                 if n >= 2 {
                     let info = hex_info(board, *hexes_on.last().unwrap()).unwrap();
-                    if info.level == b_level + step && info.depth.unwrap_or(0) == 0 && a_los <= b_los {
+                    // (a civilian building never covers, Core p.135: `bld` is set with CORE_BUILDINGS only)
+                    if info.level == b_level + step && info.depth.unwrap_or(0) == 0 && a_los <= b_los && !crate::buildings::is_civilian(info) {
                         cover = 1;
                     }
                 }
@@ -462,7 +480,8 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
             best = k;
         }
     }
-    let Walked { mut steps, blocked_at, mut modifier, cover } = walked.into_iter().nth(best).unwrap();
+    let Walked { mut steps, blocked_at, mut modifier, mut cover } = walked.into_iter().nth(best).unwrap();
+    let blocked_at = if hidden { blocked_at.or(Some(1)) } else { blocked_at };
     if sides.len() > 1 {
         let other_side = &sides[1 - best];
         let count = steps.len().saturating_sub(1).min(other_side.len());
@@ -483,7 +502,22 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
         target_smoke = smoke_share(b_info, target_woods);
         modifier += target_woods + target_smoke;
     }
+    // CORE_BUILDINGS: a target inside a building at least as tall as it is +2 to hit (Core p.136); one that stands taller than it has partial
+    // cover from it instead, whatever the attacker's height (pp.66, 136; superheavies p.241)
+    let mut target_building = 0;
+    if b_info.interior && blocked_at.is_none() && !hex_target {
+        match crate::buildings::shelter(b_info, target_height) {
+            crate::buildings::Shelter::Inside => target_building = crate::buildings::INSIDE_MODIFIER,
+            crate::buildings::Shelter::Partial => {
+                modifier += 1 - cover;
+                cover = 1;
+            }
+            crate::buildings::Shelter::None => {}
+        }
+        modifier += target_building;
+    }
     let mut last = LOSStep::new(n, target_hex);
+    last.building_contrib = target_building;
     last.level = b_level;
     last.is_endpoint = true;
     last.woods_contrib = target_woods + target_smoke;

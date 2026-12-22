@@ -274,12 +274,12 @@ fn build_terrain_psr(
     blocked: &HashSet<Hex>,
 ) -> Result<MovementTable, String> {
     let hazardous = terrain_rules::has_hazard_terrain(board);
-    let board_hazard = |x: i64, y: i64| -> f64 {
-        if hazardous {
-            terrain_rules::step_hazard(board.info_xy(x, y).unwrap(), 2)
-        } else {
-            0.0
+    let board_hazard = |from: Hex, to: Hex| -> f64 {
+        let mut h = if hazardous { terrain_rules::step_hazard(board.info_xy(to.0, to.1).unwrap(), 2) } else { 0.0 };
+        if board.interiors {
+            h += crate::buildings::roof_hazard(board.info_xy(from.0, from.1), board.info_xy(to.0, to.1).unwrap(), &level_limit.buildings);
         }
+        h
     };
     // (cost, always, run_only) of the step; cost None if it isn't allowed
     let board_extra = |fx: i64, fy: i64, tx: i64, ty: i64, backward: bool| -> (Option<i64>, i64, i64) {
@@ -382,17 +382,18 @@ fn build_terrain_psr(
             let _current_info = hex_info(board, blocked, x, y);
             let (dx, dy) = FACING_DELTAS[facing as usize];
 
-            // 1. Forward move.
-            if hex_info(board, blocked, x + dx, y + dy).is_some() {
-                let (cost, a, r) = board_extra(x, y, x + dx, y + dy, false);
+            // 1. Forward move. (`step_xy`: a building hex is its inside or its roof, by where the step comes from; the hex itself without CORE_BUILDINGS)
+            let (tx, ty) = board.step_xy((x, y), (x + dx, y + dy));
+            if hex_info(board, blocked, tx, ty).is_some() {
+                let (cost, a, r) = board_extra(x, y, tx, ty, false);
                 if let Some(cost) = cost {
                     if mp + cost <= budget {
                         push(
                             &mut buckets,
                             &mut table.parents,
                             mp + cost,
-                            (x + dx, y + dy, facing, 1, used_back),
-                            (hz - board_hazard(x + dx, y + dy), if last >= 0 { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r),
+                            (tx, ty, facing, 1, used_back),
+                            (hz - board_hazard((x, y), (tx, ty)), if last >= 0 { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r),
                             key,
                             mp,
                             "forward",
@@ -402,16 +403,17 @@ fn build_terrain_psr(
             }
             // 2. Backward move (walking only; a level change costs a PSR).
             if let Some(bmp) = backward_mp {
-                if hex_info(board, blocked, x - dx, y - dy).is_some() {
-                    let (cost, a, r) = board_extra(x, y, x - dx, y - dy, true);
+                let (tx, ty) = board.step_xy((x, y), (x - dx, y - dy));
+                if hex_info(board, blocked, tx, ty).is_some() {
+                    let (cost, a, r) = board_extra(x, y, tx, ty, true);
                     if let Some(cost) = cost {
                         if mp + cost <= bmp {
                             push(
                                 &mut buckets,
                                 &mut table.parents,
                                 mp + cost,
-                                (x - dx, y - dy, facing, -1, true),
-                                (hz - board_hazard(x - dx, y - dy), if last <= 0 { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r),
+                                (tx, ty, facing, -1, true),
+                                (hz - board_hazard((x, y), (tx, ty)), if last <= 0 { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r),
                                 key,
                                 mp,
                                 "backward",
@@ -440,7 +442,7 @@ fn build_terrain_psr(
             if level_limit.lateral {
                 for (k, backward, step_name) in LATERAL_OFFSETS {
                     let (lx, ly) = FACING_DELTAS[((facing + k).rem_euclid(6)) as usize];
-                    let (tx, ty) = (x + lx, y + ly);
+                    let (tx, ty) = board.step_xy((x, y), (x + lx, y + ly));
                     let limit = if backward { match backward_mp { Some(b) => b, None => continue } } else { budget };
                     if hex_info(board, blocked, tx, ty).is_none() {
                         continue;
@@ -455,7 +457,7 @@ fn build_terrain_psr(
                             &mut table.parents,
                             mp + cost,
                             (tx, ty, facing, dir, used_back || backward),
-                            (hz - board_hazard(tx, ty), if same { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r),
+                            (hz - board_hazard((x, y), (tx, ty)), if same { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r),
                             key,
                             mp,
                             step_name,

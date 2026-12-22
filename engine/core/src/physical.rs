@@ -723,7 +723,7 @@ pub fn resolve_pushes(b: &mut Battle, pushes: &[(UnitId, UnitId)], triggers: &mu
         }
         let direction = hex_geometry::compass_to_facing(&b.units[attacker].facing).unwrap();
         let here = b.units[target].hex.clone().unwrap();
-        let (kind, label, drop) = ma::displacement(b, &here, direction);
+        let (kind, label, drop) = ma::displacement_of(b, target, &here, direction);
         if kind == "off" {
             b.units[target].destroyed = true;
             b.units[target].cause_of_death = Some("Pushed off the battlefield".into());
@@ -938,7 +938,19 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
             b.event_actor(Some((attacker, o.name.clone())));
         }
         if hit {
-            let loc = location(b, &o.table, &side, target);
+            // CORE_BUILDINGS: half inside a building, a 'Mech's legs are the building's to lose: an attack on the Kick Location Table strikes it, whatever
+            // the roll (Core p.136), and so does any other that lands on a leg (p.66)
+            let half = crate::buildings::half_inside(b, target);
+            let loc = if half && o.table == "kick" { None } else { Some(location(b, &o.table, &side, target)).filter(|l| !(half && b.units[target].leg_locations.contains(l))) };
+            let Some(loc) = loc else {
+                b.log(format!("    {} strikes the building around {}'s legs (p.136).", o.name, tname));
+                let hurt = match o.damage { Num::I(i) => i, Num::F(f) => f as i64 };
+                let at = b.units[target].hex.clone().unwrap_or_default();
+                crate::buildings::strike(b, attacker, &at, hurt);
+                b.event_actor(None);
+                tally_physical(b, attacker, target, &o.name, hit, Some(before));
+                continue;
+            };
             let dmg0 = match o.damage {
                 Num::I(i) => i,
                 Num::F(f) => f as i64,

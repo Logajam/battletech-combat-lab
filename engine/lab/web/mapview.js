@@ -47,13 +47,37 @@
     const hexName = (c, r) => { const n = Math.max(2, String(Math.max(c, r)).length); return String(c).padStart(n, "0") + String(r).padStart(n, "0"); };
     // the hex numbers of the flat map on or off without painting the board again (the picture was made again, and encoded, for every press of Labels)
     mv.setLabels = (on) => { labelsOn = !!on; lblKey = ""; drawLabels(); };
+    // BUILDINGS THAT CAME DOWN (CORE_BUILDINGS): the one way the board itself changes. The effects of a question or a step carry them all, `down`: [hex, its
+    // level now, 1 = rubble]; the hexes are changed in place (the page reads the same object) and put back when a step before the fall is looked at.
+    const stood = new Map(); let downKey = "";
+    const applyDown = (list) => {
+      const k = JSON.stringify(list || []); if (!board || k === downKey || (!downKey && k === "[]")) return; downKey = k;
+      for (const [l, h] of stood) board.hexes[l] = h; stood.clear();
+      for (const [l, lev, rub] of list || []) {
+        const h = board.hexes[l]; if (!h) continue; stood.set(l, h);
+        const f = {}; for (const [n, v] of Object.entries(h.f || {})) if (n !== "building" && n !== "fire" && !n.startsWith("bldg_")) f[n] = v;
+        if (rub) f.rubble = "1"; board.hexes[l] = { l: lev, f };
+      }
+      if (mv.layers) paintTerrain(); if (tt) tt.changeBoard(board);
+    };
     mv.setBoard = (brd, opts) => {
+      if (brd !== board) { stood.clear(); downKey = ""; }
       board = brd; svg.innerHTML = ""; labelsOn = !!(opts && opts.labels); lblKey = "";
       const W = brd.width, H = brd.height;
       mv.bounds = [0, 0, R * 2 + (W - 1) * 1.5 * R, SQ3 * R * H + (SQ3 / 2) * R];
       mv.layers = { map: el("g", {}, svg), fx: el("g", {}, svg), dyn: el("g", {}, svg), top: el("g", {}, svg) };   // fx: fire, mines and smoke on the ground, under the units
-      // the terrain is painted by the same code as the Lab's map preview (boardart.js), into an image under the interactive layer
-      const hexes = new Map();
+      paintTerrain();
+      for (const label of Object.keys(brd.hexes).sort()) {
+        const [x, y] = mv.centre(label), g = el("g", { "data-hex": label }, mv.layers.map);
+        el("polygon", { points: mv.pts(x, y), fill: "transparent" }, g);
+      }
+      if (tt) { hideFlat(); tt.setBoard(brd); } else mv.fit();
+      drawLabels();
+      if (mv.keepEff) mv.setEffects(mv.keepEff, true);
+    };
+    // the terrain is painted by the same code as the Lab's map preview (boardart.js), into an image under the interactive layer
+    const paintTerrain = () => {
+      const brd = board, hexes = new Map();
       for (const label of Object.keys(brd.hexes)) {
         const h = brd.hexes[label], f = {};
         for (const [k, v] of Object.entries(h.f || {})) f[k] = [String(v)];
@@ -67,14 +91,8 @@
       cv.width = Math.ceil(mv.bounds[2] * SC); cv.height = Math.ceil(mv.bounds[3] * SC);
       const g2 = cv.getContext("2d"); g2.scale(SC, SC);
       BoardArt.paintHexes(g2, [{ board: { hexes }, ox: 0, oy: 0 }], R);
-      el("image", { href: cv.toDataURL("image/png"), x: 0, y: 0, width: mv.bounds[2], height: mv.bounds[3], "pointer-events": "none" }, mv.layers.map);
-      for (const label of Object.keys(brd.hexes).sort()) {
-        const [x, y] = mv.centre(label), g = el("g", { "data-hex": label }, mv.layers.map);
-        el("polygon", { points: mv.pts(x, y), fill: "transparent" }, g);
-      }
-      if (tt) { hideFlat(); tt.setBoard(brd); } else mv.fit();
-      drawLabels();
-      if (mv.keepEff) mv.setEffects(mv.keepEff, true);
+      const old = mv.layers.map.querySelector("image"), im = el("image", { href: cv.toDataURL("image/png"), x: 0, y: 0, width: mv.bounds[2], height: mv.bounds[3], "pointer-events": "none" });
+      if (old) old.replaceWith(im); else mv.layers.map.appendChild(im);
     };
 
     // ---- the camera: a viewBox over the board (pan and zoom only)
@@ -199,7 +217,7 @@
     // at the switch)
     mv.setDetail = () => { if (!mv.layers || !mv.layers.fx) return; const close = R / mv.k() >= 30; for (const e of mv.layers.fx.querySelectorAll(".mine-det")) e.style.display = close ? "" : "none"; for (const e of mv.layers.fx.querySelectorAll(".mine-sym")) e.style.display = close ? "none" : ""; };
     mv.setEffects = (eff, force) => {
-      const k = JSON.stringify(eff || {}); if (!force && k === mv.keepEffKey) return; mv.keepEffKey = k; mv.keepEff = eff || {};
+      const k = JSON.stringify(eff || {}); if (!force && k === mv.keepEffKey) return; mv.keepEffKey = k; mv.keepEff = eff || {}; applyDown(mv.keepEff.down);
       if (mv.layers && mv.layers.fx) { const L = mv.layers.fx; L.innerHTML = ""; const e = mv.keepEff;
         for (const [h, d] of e.smoke || []) sprite(L, "smoke", h, d);   // smoke first: fire and mines show through it
         for (const h of e.fires || []) sprite(L, "fire", h);

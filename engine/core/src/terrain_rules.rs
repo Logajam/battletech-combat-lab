@@ -157,11 +157,14 @@ pub struct GroundLimit {
     pub lateral: bool,
     /// May change facing any number of hexsides for 1 MP (Core p.237, tripods with no leg destroyed).
     pub free_facing: bool,
+    /// CORE_BUILDINGS: which buildings this mover may force its way into and which roofs hold it (buildings.rs; Core pp.131-134). All
+    /// nothing on a board without them, so it never splits a cached search there.
+    pub buildings: crate::buildings::Limit,
 }
 
 /// Most levels ground movement may climb or drop per hex (pp.46-47).
 pub fn max_level_change(hip_destroyed: bool, superheavy: bool) -> GroundLimit {
-    GroundLimit { value: if hip_destroyed { MAX_LEVEL_CHANGE_HIP_DESTROYED } else { MAX_LEVEL_CHANGE }, superheavy, lateral: false, free_facing: false }
+    GroundLimit { value: if hip_destroyed { MAX_LEVEL_CHANGE_HIP_DESTROYED } else { MAX_LEVEL_CHANGE }, superheavy, lateral: false, free_facing: false, buildings: Default::default() }
 }
 
 /// MP for a ground 'Mech WALKING onto the board from off it (Core p.37, p.224), or None. A roof is a legal landing, the same as for a
@@ -177,6 +180,13 @@ pub fn walk_on_cost(info: &Hex, level_limit: GroundLimit, backward: bool) -> Opt
 pub fn step_cost(from_info: Option<&Hex>, to_info: &Hex, level_limit: GroundLimit, backward: bool) -> Option<i64> {
     if to_info.impassable {
         return None;
+    }
+    // CORE_BUILDINGS (`bld` is set only then): inside, only a class this mover may force (pp.131-133), never a wall or a Castle Brian; from
+    // roof to roof, never onto a civilian building's (p.134)
+    if let Some(bl) = &to_info.bld {
+        if if to_info.interior { !bl.can_be_forced(level_limit.buildings.entry) } else { from_info.is_some() && bl.class == crate::buildings::Class::Civilian } {
+            return None;
+        }
     }
     let to_roof = to_info.building;
     let from_roof = from_info.is_some_and(|f| f.building);
@@ -206,6 +216,7 @@ pub fn step_cost(from_info: Option<&Hex>, to_info: &Hex, level_limit: GroundLimi
         BASE_ENTRY_COST
             + terrain_cost(&to_info.features, level_limit.superheavy).expect("a prepared board")
             + change.abs() * ELEVATION_COST_PER_LEVEL
+            + if to_info.interior && !level_limit.superheavy { crate::buildings::ENTRY_MP } else { 0 } // p.132; not a superheavy (p.241)
     };
     assert!(cost >= 1, "step_cost produced {} < 1 - violates the DP's load-bearing invariant.", cost);
     Some(cost)
@@ -229,6 +240,10 @@ pub fn step_psrs(from_info: Option<&Hex>, to_info: &Hex, backward: bool) -> (i64
         run_only += 1;
     }
     if backward && changes_level {
+        always += 1;
+    }
+    // forcing a way into a 'Mech-scale building (Core p.132): the roll is made each time, though failing it is no fall
+    if to_info.interior && to_info.bld.as_ref().is_some_and(|bl| bl.class != crate::buildings::Class::Civilian) {
         always += 1;
     }
     (always, run_only)
@@ -306,6 +321,9 @@ pub fn has_psr_terrain(board: &Board) -> bool {
 }
 
 fn psr_terrain_scan(board: &Board) -> bool {
+    if board.interiors {
+        return true;
+    }
     let mut levels: Vec<i64> = board.hexes.values().map(|h| h.level).collect();
     levels.sort();
     levels.dedup();

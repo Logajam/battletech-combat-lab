@@ -109,7 +109,7 @@ fn open_hexes(b: &Battle, target: UnitId, direction: i64) -> Vec<(i64, &'static 
     let mut out = Vec::new();
     for d in order {
         let (kind, label, drop) = ma::displacement(b, &here, d);
-        if kind != "blocked" {
+        if kind != "blocked" && kind != "wall" {
             out.push((d, kind, label, drop));
         }
     }

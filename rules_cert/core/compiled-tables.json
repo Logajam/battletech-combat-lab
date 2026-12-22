@@ -21,7 +21,7 @@
    "note": "A reprint of CR-TERR-TERRAIN-TYPES-TABLE: the two copies hold the same values, so its proof is the same. The reprint says a jump into water needs a roll too, and so does the game.",
    "gap": "core-foliage",
    "record": "0ad63bb680",
-   "at": "2026-12-22-4ef0a3a0"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CT-MOVEMENT-COSTS-TABLE",
@@ -40,7 +40,7 @@
    "proof": "read",
    "note": "A reprint of CR-MOVE-COSTS-TABLE: the two copies hold the same values, so its proof is the same.",
    "record": "6ea32518c9",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CT-TACTICS-MOVEMENT-DICE",
@@ -384,15 +384,19 @@
    "id": "CR-CT-BUILDINGS-TABLE",
    "name": "Buildings Table",
    "page": "269",
-   "status": "partial",
+   "status": "correct",
    "code": [
+    "buildings.rs::Class",
+    "buildings.rs::limit_of",
     "hex_attack.rs::ignition_need"
    ],
-   "proof": "read",
-   "note": "A reprint of CR-URB-BUILDINGS-TABLE: the two copies hold the same values, so its proof is the same.",
-   "gap": "buildings",
+   "proof": "tested",
+   "tests": [
+    "tests/core_buildings.rs"
+   ],
+   "note": "With the option on (CORE_BUILDINGS, off by default): A reprint of CR-URB-BUILDINGS-TABLE: the two copies hold the same values.",
    "record": "fd0147e853",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-CT-RANDOM-BUILDINGS-TABLE",
@@ -431,7 +435,7 @@
    "proof": "read",
    "note": "A reprint of CR-STRK-RADIUS-DIAGRAM: the two copies hold the same values, so its proof is the same.",
    "record": "2a975e8229",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   }
  ]
 }

@@ -234,11 +234,11 @@
    "gaps": [
     {
      "id": "buildings",
-     "title": "Buildings as more than passive ground",
+     "title": "Buildings: the last pieces",
      "page": "pp.130-137, 241",
-     "what": "No entering, forced entry, damage, collapse or fighting inside; fire is built. The owner, 2026-10-21; backlog C2.",
+     "what": "Built as an option, off by default (CORE_BUILDINGS). Left out: starting a battle inside a building, punching or kicking a building itself, turrets and garages (map files do not mark them). With the option off a building is passive ground, as before. Backlog C2.",
      "often": "maps with buildings",
-     "fix": "large"
+     "fix": "small"
     },
     {
      "id": "bridges",

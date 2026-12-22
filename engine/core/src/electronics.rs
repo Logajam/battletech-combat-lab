@@ -400,7 +400,7 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
         let pen = b.units[target].heat_mp_penalty;
         tn = if pen > 0 { -pen } else { 1 };
         let mut parts = vec![if pen > 0 { format!("target's heat movement penalty {} -> {}", pen, tn) } else { "cool target +1".to_string() }];
-        if b.units[target].hex.as_ref().is_some_and(|h| b.fires.contains(h)) {
+        if b.units[target].hex.as_ref().is_some_and(|h| b.fires.contains(crate::hex_geometry::ground_label(h))) {
             tn -= 2;
             parts.push("target on fire -2".into());
         }
@@ -523,6 +523,8 @@ fn semi_guided_relief(b: &Battle, attacker: UnitId, target: UnitId) -> (i64, i64
     let (Some(a), Some(t)) = (xy(attacker), xy(target)) else { return (0, 0) };
     let h = (crate::attack_resolution::los_height(&b.units[attacker]), crate::attack_resolution::los_height(&b.units[target]));
     let cover = crate::los::trace_los_path(a, t, &b.board, h.0, h.1).ok().and_then(|tr| tr.steps.last().map(|s| s.partial_cover)).unwrap_or(0);
+    // (cover from the building the target is half inside is not theirs to ignore, Core p.193)
+    let cover = if crate::buildings::half_inside(b, target) { 0 } else { cover };
     let hex_mod = crate::los::target_hex_modifier(t, &b.board).unwrap_or(0).clamp(0, 2);
     (cover, hex_mod)
 }
@@ -612,5 +614,5 @@ fn line_crosses_fire(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
         return false;
     }
     let (Some(a), Some(t)) = (b.units[attacker].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()), b.units[target].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok())) else { return false };
-    crate::los::hex_line(a, t).into_iter().flatten().any(|h| h != a && crate::hex_geometry::hex_label(h.0, h.1).is_ok_and(|l| b.fires.contains(&l)))
+    crate::los::hex_line(a, t).into_iter().flatten().any(|h| h != crate::hex_geometry::ground(a) && crate::hex_geometry::hex_label(h.0, h.1).is_ok_and(|l| b.fires.contains(&l)))
 }

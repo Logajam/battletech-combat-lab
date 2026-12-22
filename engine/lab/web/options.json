@@ -1,5 +1,38 @@
 [
 {
+"key": "BUILDING_CLASSES",
+"label": "Building classes",
+"top": "Game setup",
+"folder": "Buildings",
+"kind": "text",
+"default": "strength",
+"short": "How a map's buildings become Core classes: by construction factor (15 or less Civilian, to 40 Light, to 65 Medium, to 90 Heavy, more Hardened) or by the name they carry.",
+"text": "How a map's buildings become Core classes: by construction factor (15 or less Civilian, to 40 Light, to 65 Medium, to 90 Heavy, more Hardened) or by the name they carry.",
+"active": true,
+"choices": [
+[
+"strength",
+"By construction factor"
+],
+[
+"name",
+"By name"
+]
+],
+"needs": "CORE_BUILDINGS"
+},
+{
+"key": "CORE_BUILDINGS",
+"label": "Core buildings",
+"top": "Game setup",
+"folder": "Buildings",
+"kind": "bool",
+"default": false,
+"short": "Core Rulebook buildings: 'Mechs can enter them, fight from inside and bring them down.",
+"text": "Core Rulebook buildings: 'Mechs can enter them, fight from inside and bring them down. Off: buildings are solid terrain that nothing damages.",
+"active": true
+},
+{
 "key": "DEPLOYMENT_DEPTH",
 "label": "Deployment depth",
 "top": "Game setup",
@@ -42,18 +75,6 @@
 "short": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
 "text": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
 "active": true
-},
-{
-"key": "PASSIVE_BUILDINGS",
-"label": "Passive buildings",
-"top": "Game setup",
-"folder": "House rules",
-"kind": "bool",
-"default": true,
-"short": "Buildings are solid terrain that nothing damages.",
-"text": "Buildings are solid terrain that nothing damages.",
-"active": true,
-"locked": "Buildings are always passive terrain."
 },
 {
 "key": "SIMULTANEOUS_ATTACKS",

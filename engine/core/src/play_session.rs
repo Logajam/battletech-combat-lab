@@ -1129,7 +1129,11 @@ fn common_tools(b: &mut Battle, q: &Value) -> Option<Value> {
         // WHAT ENTERING A HEX COSTS THIS UNIT, and its risks (Daniel, 2026-12-12; the Hex tab): from the unit's own hex if it is next to it, else from
         // the neighbour of that hex nearest the unit; the same `step_cost` the move search uses, so the two never disagree. A look: changes nothing.
         "entry_look" => {
-            let (Some(ah), Some(target)) = (b.units[u].hex.clone(), q["hex"].as_str().map(|s| s.to_string())) else { return Some(json!({"error": "not on the board"})) };
+            let (Some(ah), Some(mut target)) = (b.units[u].hex.clone(), q["hex"].as_str().map(|s| s.to_string())) else { return Some(json!({"error": "not on the board"})) };
+            // CORE_BUILDINGS: a building is walked into, not onto, unless the unit is on a roof
+            if b.board.hexes.get(&target).is_some_and(|h| h.bld.is_some()) && (crate::hex_geometry::is_inside_label(&ah) || crate::buildings::at(&b.board, &ah).is_none()) {
+                target = crate::hex_geometry::inside_label(&target);
+            }
             let (a_xy, t_xy) = (hex_of(&ah)?, hex_of(&target)?);
             let to = b.board.hexes.get(&target)?;
             let from_xy = (0..6)
@@ -1266,6 +1270,13 @@ fn move_view(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_edge:
     with_boosts(b, mover, boost, |b| move_view_at(b, mover, standup_mp, entry_edge, boost))
 }
 
+/// Which of a unit's move options is its careful entry into a building, if it has one.
+fn careful_option(b: &Battle, u: UnitId, opts: &[move_options::Opt]) -> Option<usize> {
+    let (x, y, f) = crate::hex_geometry::state_from_label(b.units[u].hex.as_deref()?, &b.units[u].facing).ok()?;
+    let k = crate::buildings::careful_entry(b, u, (x, y), f, ms::compute_running_mp(&b.units[u]))?;
+    opts.iter().position(|o| o.key() == k)
+}
+
 fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, boost: bool) -> MoveView {
     let mut notes = PathNotes::default();
     let mut states = move_options::movement_options(b, mover, standup_mp, entry_edge, true, &mut notes);
@@ -1284,10 +1295,8 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
             }
         }
     }
-    let list: Vec<Value> = best
-        .values()
-        .map(|(i, _)| {
-            let o = &opts[*i];
+    let row = |i: usize| {
+            let o = &opts[i];
             let k = o.key();
             let mut j = json!({"hex": &*o.label, "facing": o.facing_compass, "mode": o.mode, "mp": o.mp_spent, "hexes": o.fc, "heat": o.move_heat, "tmm": o.tmm,
                    "psrs": notes.psrs.get(&k).copied().unwrap_or(0), "hazard": notes.hazard.get(&k).copied().unwrap_or(0.0)});
@@ -1296,8 +1305,20 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
                 j["boost"] = json!(boost_needs(b, mover, &o.mode, o.mp_spent).unwrap_or(0));
             }
             j
-        })
-        .collect();
+    };
+    let mut list: Vec<Value> = best.values().map(|(i, _)| row(*i)).collect();
+    // CAREFUL ENTRY into a building (Core p.133, `buildings::careful_entry`): its own choice, "careful": true in the answer. Where a forced entry reaches
+    // the same end the list holds that one; where nothing else does, the list's entry is the careful one and says so.
+    let careful = if standup_mp.is_none() && entry_edge.is_none() && !b.units[mover].prone { careful_option(b, mover, &opts) } else { None };
+    let careful_row = careful.map(|i| {
+        let mut j = row(i);
+        j["careful"] = json!(true);
+        j["psrs"] = json!(0);
+        for e in list.iter_mut().filter(|e| e["hex"] == j["hex"] && e["facing"] == j["facing"] && e["mode"] == j["mode"] && e["mp"] == j["mp"]) {
+            *e = j.clone();
+        }
+        j
+    });
     // charges and death from above (Core pp.78-80): the stops next to an enemy that has moved (or cannot), with the numbers
     let mut attacks: Vec<(Value, Pick)> = Vec::new();
     if entry_edge.is_none() && standup_mp.is_none() && !b.units[mover].prone {
@@ -1327,6 +1348,9 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
                      "entry": entry_edge.is_some(), "walk": ms::compute_walk_mp(m), "run": if boost { equip::run_mp_by_boosters(m)[0] } else { ms::compute_running_mp(m) },
                      "jump": ms::compute_jump_mp(m), "options": list, "attacks": attacks.iter().map(|a| a.0.clone()).collect::<Vec<_>>()});
     let mut req = req;
+    if let Some(j) = careful_row {
+        req["careful"] = j;
+    }
     if boost {
         req["boost"] = boost_json(b, mover);
     }
@@ -1363,6 +1387,10 @@ fn route_rolls<S: AsRef<str>>(b: &Battle, mover: UnitId, steps: &[(S, (i64, i64,
             here = Some(label.clone());
             (c, fall_at)
         };
+        // forcing a way into a building (Core p.132): +1, and no fall when it fails (a superheavy's always does, p.241)
+        if kind != "turn" && !ms::is_superheavy(m) && b.board.hexes.get(&label).is_some_and(|h| h.interior && !crate::buildings::is_civilian(h)) {
+            rolls.push(json!({"hex": label, "cause": "forced entry", "tn": base + crate::buildings::ENTRY_PSR}));
+        }
         for cause in causes {
             let tn = base + crate::terrain_rules::psr_modifier(cause) + crate::hazards::psr_modifier(b, Some(&at));
             rolls.push(json!({"hex": label, "cause": cause, "tn": tn}));
@@ -1910,7 +1938,7 @@ fn weapon_rows(b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: U
             let legs = crate::arcs::leg_offsets(m);
             let now = crate::arcs::current_action(m);
             let (mut a1, mut a2): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
-            for label in b.board.hexes.keys() {
+            for (label, _) in b.board.map_hexes() {
                 let Some(h) = hex_of(label) else { continue };
                 if h == ctx.a_hex {
                     continue;
@@ -2051,17 +2079,22 @@ impl Screen {
         // "prone": true in the answer: drop to the ground when the move is done (p.51; orchestrator::drop_to_ground)
         let boost_sel: std::cell::RefCell<Vec<&'static str>> = Default::default();
         let drop = std::cell::Cell::new(false);
+        // "smash": true in the answer: the forced entries of this move fail on purpose, to bring the building down (Core p.132)
+        let smash = std::cell::Cell::new(false);
         let eject = std::cell::Cell::new(false);
         self.drop = None;
         self.eject = None;
         let chosen = {
             let best_ref = &best;
             let attacks_ref = &attacks;
+            let opts_ref = &opts;
             let drop = &drop;
+            let smash = &smash;
             let eject = &eject;
             // what the answer chooses (the move, a charge, a stay, a drawn route)
             let chosen_of = |b: &mut Battle, a: &Value| -> Result<Chosen, String> {
                     drop.set(a["prone"].as_bool() == Some(true));
+                    smash.set(a["smash"].as_bool() == Some(true));
                     // ejecting is answered instead of a move: the unit stays where it is and the MechWarrior ejects (TO:AR p.164)
                     eject.set(a["eject"].as_bool() == Some(true) && entry_edge.is_none());
                     if eject.get() {
@@ -2098,6 +2131,10 @@ impl Screen {
                         }
                         return Ok(Chosen::Stay);
                     }
+                    if a["careful"].as_bool() == Some(true) {
+                        let i = if standup_mp.is_none() && entry_edge.is_none() { careful_option(b, mover, opts_ref) } else { None };
+                        return i.filter(|i| *opts_ref[*i].label == *a["hex"].as_str().unwrap_or("")).map(Chosen::End).ok_or_else(|| "no careful entry there".to_string());
+                    }
                     // a route drawn through waypoints is walked exactly as drawn (drawn_route.rs)
                     if let Some(ways) = a["waypoints"].as_array().filter(|w| !w.is_empty() || a["back_reach"].as_bool() == Some(true)) {
                         let hexes: Vec<(i64, i64)> = ways.iter().map(|h| h.as_str().and_then(hex_geometry_parse)).collect::<Option<Vec<_>>>().ok_or("which waypoints?")?;
@@ -2118,7 +2155,6 @@ impl Screen {
             };
             // the MASC / supercharger the answer names for it: the number the move needs (Core p.45), validated here so a bad answer asks again
             let boost_sel = &boost_sel;
-            let opts_ref = &opts;
             let view = MoveView { req: Value::Null, opts: opts.clone(), best: best.clone(), attacks: Vec::new() };
             self.ask_with(
                 b,
@@ -2150,6 +2186,7 @@ impl Screen {
                 },
             )
         };
+        b.buildings.on_purpose = smash.get().then_some(mover);
         if drop.get() {
             self.drop = Some(mover);
         }

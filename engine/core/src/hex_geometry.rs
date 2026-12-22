@@ -15,6 +15,47 @@ pub const ODD_INTERNAL_X_IS_SHIFTED: bool = true;
 /// (x, y, facing) - Python's `State`.
 pub type State = (i64, i64, i64);
 
+/// INSIDE A BUILDING IS A PLACE OF ITS OWN (buildings.rs; Core p.132: a building hex's roof and its inside count as two hexes for
+/// stacking). The place under the roof of hex "0810" is written "0810i", and its coordinates are the hex's with this much added to x:
+/// even (the column keeps its parity) and far past any board. Whatever asks about geometry (distance, direction, lines, the next hex)
+/// takes the shift off first (`ground`); whatever asks WHERE A UNIT STANDS keeps it. Only a battle with CORE_BUILDINGS on has such places.
+pub const INSIDE_X: i64 = 1 << 20;
+/// What a label ends in when it names the inside of a building.
+pub const INSIDE_MARK: char = 'i';
+
+/// The hex a place is in: the same coordinates, or a building's inside with the shift taken off.
+#[inline]
+pub fn ground(h: (i64, i64)) -> (i64, i64) {
+    if h.0 >= INSIDE_X { (h.0 - INSIDE_X, h.1) } else { h }
+}
+
+#[inline]
+pub fn is_inside(h: (i64, i64)) -> bool {
+    h.0 >= INSIDE_X
+}
+
+/// The place inside the building of hex `h`.
+#[inline]
+pub fn inside(h: (i64, i64)) -> (i64, i64) {
+    let g = ground(h);
+    (g.0 + INSIDE_X, g.1)
+}
+
+/// "0810i" -> "0810"; any other label as it is.
+#[inline]
+pub fn ground_label(label: &str) -> &str {
+    label.strip_suffix(INSIDE_MARK).unwrap_or(label)
+}
+
+#[inline]
+pub fn is_inside_label(label: &str) -> bool {
+    label.ends_with(INSIDE_MARK)
+}
+
+pub fn inside_label(label: &str) -> String {
+    format!("{}{}", ground_label(label), INSIDE_MARK)
+}
+
 pub fn row_parity_offset(x: i64) -> i64 {
     let is_shifted = if ODD_INTERNAL_X_IS_SHIFTED { py_mod(x, 2) == 1 } else { py_mod(x, 2) == 0 };
     if is_shifted {
@@ -26,6 +67,9 @@ pub fn row_parity_offset(x: i64) -> i64 {
 
 /// Internal doubled coords -> BT-style 'CCRR' hex label. Err = Python's ValueError message.
 pub fn hex_label(x: i64, y: i64) -> Result<String, String> {
+    if x >= INSIDE_X {
+        return hex_label(x - INSIDE_X, y).map(|l| inside_label(&l));
+    }
     let offset = row_parity_offset(x);
     if py_mod(y - offset, 2) != 0 {
         return Err(format!(
@@ -62,8 +106,10 @@ pub fn label_of(col: i64, row: i64) -> String {
     format!("{:0n$}{:0n$}", col, row, n = n)
 }
 
-/// (column, row) of a label written by `label_of`; None if it is not an even number of digits, at least four.
+/// (column, row) of a label written by `label_of`; None if it is not an even number of digits, at least four. A building's inside ("0810i")
+/// is in the same column and row as its hex.
 pub fn split_label(label: &str) -> Option<(i64, i64)> {
+    let label = ground_label(label);
     let n = label.len();
     if n < 4 || n % 2 != 0 || !label.bytes().all(|c| c.is_ascii_digit()) {
         return None;
@@ -73,6 +119,13 @@ pub fn split_label(label: &str) -> Option<(i64, i64)> {
 
 /// (column, row) of the hex at doubled coordinates, None where `hex_label` would be an error.
 pub fn col_row(x: i64, y: i64) -> Option<(i64, i64)> {
+    let (x, y) = ground((x, y));
+    col_row_of(x, y)
+}
+
+/// `col_row` for coordinates known to be a hex's own (no mark for the inside of a building on them).
+#[inline]
+pub fn col_row_of(x: i64, y: i64) -> Option<(i64, i64)> {
     let offset = row_parity_offset(x);
     if py_mod(y - offset, 2) != 0 {
         return None;
@@ -95,7 +148,7 @@ pub fn parse_hex_label(label: &str) -> Result<(i64, i64), String> {
     let x = col - 1;
     let offset = row_parity_offset(x);
     let y = 2 * (1 - row) + offset;
-    Ok((x, y))
+    Ok(if is_inside_label(label) { (x + INSIDE_X, y) } else { (x, y) })
 }
 
 pub fn facing_to_compass(facing: i64) -> Result<&'static str, String> {
