@@ -1698,6 +1698,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
     }
     b.log(format!("\n=== TURN {} ===", turn));
     b.event_phase(turn, "initiative");
+    crate::memtag::set("phase_initiative");
     let alive = forces::standing(b);
     for u in 0..b.units.len() {
         pr::snapshot_preexisting_damage(&mut b.units[u]);
@@ -1717,6 +1718,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
     }
     marks(b, turn, "Initiative");
     b.event_phase(turn, "movement");
+    crate::memtag::set("phase_movement");
     let in_order: Vec<UnitId> = order.iter().flat_map(|t| alive.iter().copied().filter(|m| b.units[*m].team.as_deref() == Some(t.as_str())).collect::<Vec<_>>()).collect();
 
     for u in 0..b.units.len() {
@@ -1825,6 +1827,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
     crate::booby::bot_launch(b);
     after_phase(b);
     b.event_phase(turn, "ranged");
+    crate::memtag::set("phase_ranged");
     let mut fighters = forces::fire_order(b, &order, &mut |_b, c| c[0]);
     {
         let mut target_of = |b: &mut Battle, u: UnitId| forces::choose_target(b, u, true, false);
@@ -1854,6 +1857,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
     }
 
     b.event_phase(turn, "physical");
+    crate::memtag::set("phase_physical");
     let scrappers = forces::fire_order(b, &order, &mut |_b, c| c[0]);
     // reports parallel to `scrappers`: the physical phase reads each unit's ranged report (weapons fired, heat)
     let mut phys_reports: Vec<SideReport> = scrappers.iter().map(|u| fighters.iter().position(|f| f == u).map_or_else(SideReport::default, |i| std::mem::take(&mut reports[i]))).collect();
@@ -1865,12 +1869,14 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
     after_phase(b);
     marks(b, turn, "Physical attacks");
     b.event_phase(turn, "heat");
+    crate::memtag::set("phase_heat");
     let heat_reports: Vec<(UnitId, SideReport)> = scrappers.iter().copied().zip(phys_reports).collect();
     phase_heat(b, bots, &heat_reports);
     after_phase(b);
     bots.manage_heat_equipment(b);
     bots.end_of_turn(b);
     b.event_phase(turn, "end");
+    crate::memtag::set("phase_end");
     phase_end(b, turn, &mut play.unit_stats);
     smoke::end_phase(b, turn);
 
