@@ -11,6 +11,8 @@
 //!   HYDRA_MOVEMENT_ATTACKS S4 charges and death from above       [false]
 //!   HYDRA_MOVE_ORDER       S3 least to lose first, deciders last ["index": the engine's move index]
 //!   HYDRA_WAITING          a unit out ahead may decline a bad trade [false]
+//!   HYDRA_HOLDS            how many spots to wait at are played out like the trades (2026-12-22) [0]
+//!   HYDRA_FORECAST_EXACT   the Forecast ends when one side has nothing left (2026-12-22) [false]
 //!   HYDRA_ATTENTION        the Oracle's attention share          ["range": the range rule]
 //!   HYDRA_LOBBED           artillery, and indirect fire through a spotter that could yet get there (2026-12-22) [false]
 //!   HYDRA_LOOKAHEAD        a lone unit weighs the next turn's ground too (2026-12-22) [0]
@@ -207,8 +209,11 @@ fn pour(fire: f64, targets: &[(f64, f64)], hits: &mut [f64]) {
 /// The Forecast's shape (S6 calibration, session 25; tools/hydra_calibrate.py fits it on finished battles):
 /// FOCUS - the share of a side's fire poured in kill order; the rest is spread over the enemy in proportion to life left;
 /// FADE  - a unit's guns shrink with its life, guns x (life / life at the start) ^ FADE (0: full guns until destroyed);
-/// STEP  - the share of a side's guns that lands in one step.
-/// Settings HYDRA_FORECAST_FOCUS / _FADE / _STEP. DEFAULT (calibrated, session 25): FOCUS 0, FADE 0, STEP 0.5. The fit on
+/// STEP  - the share of a side's guns that lands in one step;
+/// EXACT - the last step ends the moment one side has nothing left (2026-12-22). Without it the battle ran on to the end of a whole
+///         step, so a point of damage was worth much or nothing depending on whether it happened to save the winner that step: in a
+///         4 v 4 a 2% change in one side's life moved a unit's price from 2.0 to 0.2 (HYDRA.md "Prices that hold still").
+/// Settings HYDRA_FORECAST_FOCUS / _FADE / _STEP / _EXACT. DEFAULT (calibrated, session 25): FOCUS 0, FADE 0, STEP 0.5. The fit on
 /// 1,092 recorded battles (tools/hydra_calibrate.py): with 9+ units alive, spread fire describes real battles 20% better
 /// than perfect focus (error 0.040 v 0.050); FADE only made it worse; STEP hardly matters. In battle (same seeds) the
 /// six team match-ups went 176-145 -> 224-103 v Gladiator and 248-130 -> 266-110 v Princess; duels are unchanged (one
@@ -218,17 +223,18 @@ pub struct Shape {
     pub focus: f64,
     pub fade: f64,
     pub step: f64,
+    pub exact: bool,
 }
 
 impl Shape {
-    pub const FIRST: Shape = Shape { focus: 1.0, fade: 0.0, step: STEP_FIRE };
+    pub const FIRST: Shape = Shape { focus: 1.0, fade: 0.0, step: STEP_FIRE, exact: false };
     /// the calibrated default
-    pub const CALIBRATED: Shape = Shape { focus: 0.0, fade: 0.0, step: STEP_FIRE };
+    pub const CALIBRATED: Shape = Shape { focus: 0.0, fade: 0.0, step: STEP_FIRE, exact: true };
 
     pub fn of(b: &Battle) -> Shape {
         let get = |k: &str, d: f64| if b.cfg.has(k) { b.cfg.f(k) } else { d };
         let d = Shape::CALIBRATED;
-        Shape { focus: get("HYDRA_FORECAST_FOCUS", d.focus), fade: get("HYDRA_FORECAST_FADE", d.fade), step: get("HYDRA_FORECAST_STEP", d.step) }
+        Shape { focus: get("HYDRA_FORECAST_FOCUS", d.focus), fade: get("HYDRA_FORECAST_FADE", d.fade), step: get("HYDRA_FORECAST_STEP", d.step), exact: if b.cfg.has("HYDRA_FORECAST_EXACT") { b.cfg.b("HYDRA_FORECAST_EXACT") } else { d.exact } }
     }
 }
 
@@ -305,6 +311,10 @@ pub fn forecast_net(a: &[(f64, f64)], b: &[(f64, f64)], nets_a: &[NetIx], nets_b
         if fire_a <= 0.0 || fire_b <= 0.0 {
             break;
         }
+        // THE LAST STEP ends the moment one side has nothing left (`Shape::exact`)
+        let left = |s: &[(f64, f64)]| s.iter().map(|u| u.0.max(0.0)).sum::<f64>();
+        let cut = if shape.exact { (left(&b) / fire_a).min(left(&a) / fire_b).min(1.0) } else { 1.0 };
+        let (fire_a, fire_b) = (fire_a * cut, fire_b * cut);
         let (mut hits_b, mut hits_a) = (vec![0.0; b.len()], vec![0.0; a.len()]);
         if shape.focus >= 1.0 {
             pour(fire_a, &b, &mut hits_b);
@@ -320,6 +330,9 @@ pub fn forecast_net(a: &[(f64, f64)], b: &[(f64, f64)], nets_a: &[NetIx], nets_b
         }
         for (u, h) in a.iter_mut().zip(&hits_a) {
             u.0 -= h;
+        }
+        if cut < 1.0 {
+            break;
         }
     }
     (worth(&a) - worth(&b)) / start
@@ -475,6 +488,9 @@ fn attention_damage(b: &mut Battle, e: UnitId, f: UnitId, e_xy: (i64, i64), f_xy
 
 /// WAITING (switch HYDRA_WAITING, session 25): a unit may decline battle at most this many turns in a row.
 const MAX_WAITS: i64 = 2;
+/// The best spots to wait at that are played out beside the trades, at most (HYDRA_HOLDS; 0: a wait is rated from the exchange table,
+/// as before 2026-12-22).
+const PLAYED_HOLDS: usize = 4;
 
 /// A friend this many hexes further from the enemy than the mover is still COMING (the mover is out ahead of it).
 const BEHIND: i64 = 3;
@@ -1003,6 +1019,21 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
     let mut best: Option<(f64, usize, Option<(UnitId, (f64, f64))>)> = scored.first().map(|(s, i)| (*s, *i, None));
     // S5a: the judged lines of the chosen spot (per enemy (dealt, received), per enemy "elsewhere"), for the note
     let mut best_lines: Option<(HashMap<UnitId, (f64, f64)>, HashMap<UnitId, f64>)> = None;
+    // WAITING (below): may this unit decline battle this turn - (the turn, waits in a row so far, where the friends still coming are)
+    let may_wait: Option<(i64, i64, Vec<(i64, i64)>)> = if entry_edge.is_none() && !(b.cfg.has("HYDRA_WAITING") && !b.cfg.b("HYDRA_WAITING")) {
+        let turn = b.units[mover].turn_number;
+        let streak = match b.hydra.waited.get(&mover) {
+            Some(&(t, k)) if t == turn => k - 1,
+            Some(&(t, k)) if t == turn - 1 => k,
+            _ => 0,
+        };
+        let (coming, at) = if streak < MAX_WAITS { coming_friends(b, mover, &enemies) } else { (false, vec![]) };
+        coming.then_some((turn, streak, at))
+    } else {
+        None
+    };
+    // the spots to wait at that were played out: (rate, option); None when there was no play-out
+    let mut held: Option<Vec<(f64, usize)>> = None;
     let unmoved: Vec<UnitId> = relevant.iter().copied().filter(|e| !(b.units[*e].moved_this_turn || is_immobile(&b.units[*e]))).collect();
     let depth = (REPLY_BUDGET / relevant.len().max(1)).min(REPLY_MAX);
     if !(b.cfg.has("HYDRA_PLAYOUT") && b.cfg.s("HYDRA_PLAYOUT") == "reply") {
@@ -1019,13 +1050,34 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
                     }
                 }
             }
+            // the best spots to wait at are played out with the rest, in their place in the order
+            let played_holds = if b.cfg.has("HYDRA_HOLDS") { b.cfg.i("HYDRA_HOLDS").max(0) as usize } else { PLAYED_HOLDS };
+            if may_wait.is_some() && !alone && played_holds > 0 {
+                let mut holds: Vec<usize> = Vec::new();
+                for (_, i) in &ranked {
+                    if gains[*i] <= 0.0 && !short.iter().chain(&holds).any(|j| prepared[*j].hex_xy() == prepared[*i].hex_xy()) {
+                        holds.push(*i);
+                        if holds.len() == played_holds {
+                            break;
+                        }
+                    }
+                }
+                for (k, i) in holds.into_iter().enumerate() {
+                    short.insert((2 * k + 1).min(short.len()), i); // among the first, so the play-out's budget reaches them
+                }
+            }
             let mut ahead: Vec<Ahead> = Vec::new();
             let po = playout(b, memo, mover, &friends, &prepared, &short, &tables, &price, &guns, my_price, &my_exp, &mut evs);
             if let Some((note, scored_short)) = po {
                 best = None;
+                let mut waits = Vec::new();
                 for (i, lines, elsewhere, ended) in scored_short {
                     let (g, _, c) = weigh_lines(&tables, &lines, &elsewhere, my_price, i);
                     let sc = rate(g, c, risks[i]);
+                    if gains[i] <= 0.0 && !alone {
+                        waits.push((sc, i));
+                        continue;
+                    }
                     ahead.push(Ahead { rate: sc, option: i, gain: g, cost: c, ended, elsewhere: elsewhere.clone() });
                     if best.is_none_or(|(bs, _, _)| sc > bs) {
                         best = Some((sc, i, None));
@@ -1033,6 +1085,7 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
                     }
                 }
                 reply_note = note;
+                held = (played_holds > 0).then_some(waits);
             } else {
                 ahead = short.iter().map(|&i| { let (g, _, c) = weigh(i, None); Ahead { rate: rate(g, c, risks[i]), option: i, gain: g, cost: c, ended: Vec::new(), elsewhere: HashMap::default() } }).collect();
             }
@@ -1102,40 +1155,29 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
             }
         }
     }
-    // WAITING (switch HYDRA_WAITING, session 25): the Mover never refuses battle by default. With the switch, when the best
-    // trade on offer is worse than the team's typical turn (its rate below d0 / r0) and a friend is still coming, the unit
-    // may take a spot that deals nothing, scored like any other ((d0 + 0) / (r0 + cost + risk): only a spot no weighed
-    // enemy can punish much beats the bad trade); among equals, the one nearest a coming friend. At most MAX_WAITS turns in
-    // a row, so the battle still gets fought.
-    if entry_edge.is_none() && !(b.cfg.has("HYDRA_WAITING") && !b.cfg.b("HYDRA_WAITING")) {
-        if let Some((best_rate, _, _)) = best {
-            let turn = b.units[mover].turn_number;
-            let streak = match b.hydra.waited.get(&mover) {
-                Some(&(t, k)) if t == turn => k - 1,
-                Some(&(t, k)) if t == turn - 1 => k,
-                _ => 0,
-            };
-            if best_rate < d0 / r0.max(1e-9) && streak < MAX_WAITS {
-                let (coming, at) = coming_friends(b, mover, &enemies);
-                if coming {
-                    let near = |i: usize| at.iter().map(|p| hex_distance(prepared[i].hex_xy(), *p)).min().unwrap_or(0);
-                    let mut hold: Option<(f64, i64, usize)> = None;
-                    for i in 0..n {
-                        if gains[i] > 0.0 {
-                            continue;
-                        }
-                        let (r, d) = (rate(0.0, cost[i], risks[i]), near(i));
-                        if hold.is_none_or(|(hr, hd, _)| r > hr + 1e-12 || ((r - hr).abs() <= 1e-12 && d < hd)) {
-                            hold = Some((r, d, i));
-                        }
-                    }
-                    if let Some((r, _, i)) = hold {
-                        if r > best_rate {
-                            b.hydra.waited.insert(mover, (turn, streak + 1));
-                            let note = format!("Hydra: waits for its friends - rate {:.3} holding beats {:.3}, the best trade (team {:.1} / {:.1}; wait {} of {})", r, best_rate, d0, r0, streak + 1, MAX_WAITS);
-                            return (Some(prepared[i].pick()), note);
-                        }
-                    }
+    // WAITING (switch HYDRA_WAITING, session 25): the Mover never refuses battle by default. With the switch, while a friend is
+    // still coming, the unit may take a spot that deals nothing, scored like any other ((d0 + 0) / (r0 + cost + risk): only a spot
+    // no weighed enemy can punish much beats a trade); among equals, the one nearest a coming friend. At most MAX_WAITS turns in a
+    // row, so the battle still gets fought. LIKE WITH LIKE (2026-12-22): where the trades were played out, so are the best spots
+    // to wait at. Before, a wait was rated against the enemies as they stood while a trade was rated against their answers, so a
+    // unit "waited" where the next enemy to move walked up to it; the wait then needed the best trade to be under the team's
+    // typical turn as well, a guard it no longer needs.
+    if let (Some((best_rate, _, _)), Some((turn, streak, at))) = (best, may_wait) {
+        if held.is_some() || best_rate < d0 / r0.max(1e-9) {
+            let near = |i: usize| at.iter().map(|p| hex_distance(prepared[i].hex_xy(), *p)).min().unwrap_or(0);
+            let spots: Vec<(f64, usize)> = held.unwrap_or_else(|| (0..n).filter(|i| gains[*i] <= 0.0).map(|i| (rate(0.0, cost[i], risks[i]), i)).collect());
+            let mut hold: Option<(f64, i64, usize)> = None;
+            for (r, i) in spots {
+                let d = near(i);
+                if hold.is_none_or(|(hr, hd, _)| r > hr + 1e-12 || ((r - hr).abs() <= 1e-12 && d < hd)) {
+                    hold = Some((r, d, i));
+                }
+            }
+            if let Some((r, _, i)) = hold {
+                if r > best_rate {
+                    b.hydra.waited.insert(mover, (turn, streak + 1));
+                    let note = format!("Hydra: waits for its friends - rate {:.3} holding beats {:.3}, the best trade (team {:.1} / {:.1}; wait {} of {})", r, best_rate, d0, r0, streak + 1, MAX_WAITS);
+                    return (Some(prepared[i].pick()), note);
                 }
             }
         }
@@ -2004,7 +2046,7 @@ mod tests {
             Entry { unit: 2, life: 100.0, guns: 24.0, net: net(Some(0)) },
             Entry { unit: 3, life: 100.0, guns: 24.0, net: net(Some(0)) },
         ];
-        // a stronger enemy, so the Forecast has a winner (with even sides both fall in the same step and every margin is 0)
+        // a stronger enemy, so the Forecast has a winner
         let theirs: Vec<Entry> = (4..8).map(|u| Entry { unit: u, life: 140.0, guns: 24.0, net: None }).collect();
         for shape in [Shape::FIRST, Shape::CALIBRATED] {
             let p = prices_with(&mine, &theirs, &shape);
@@ -2014,6 +2056,22 @@ mod tests {
         let plain: Vec<Entry> = mine.iter().map(|e| Entry { net: None, guns: 20.0, ..*e }).collect();
         let p = prices_with(&plain, &theirs, &Shape::CALIBRATED);
         assert!((p[&0] - p[&1]).abs() < 1e-9, "{:?}", p);
+    }
+
+    #[test]
+    fn a_scratch_does_not_turn_the_prices_over() {
+        // the ledger of a mixed lance; one side a little lighter each time: every price moves a little, none jumps
+        let lance = [(330.0, 24.0), (190.0, 14.0), (170.0, 15.0), (350.0, 27.0)];
+        let side = |first: UnitId, k: f64| -> Vec<Entry> { lance.iter().enumerate().map(|(i, (l, g))| Entry { unit: first + i, life: l * k, guns: *g, net: None }).collect() };
+        let theirs = side(4, 1.0);
+        let mut last = prices_with(&side(0, 1.0), &theirs, &Shape::CALIBRATED);
+        for k in 1..=20 {
+            let now = prices_with(&side(0, 1.0 - 0.01 * k as f64), &theirs, &Shape::CALIBRATED);
+            for (u, p) in &now {
+                assert!((p - last[u]).abs() < 0.05, "unit {} went from {} to {} when its side lost 1%", u, last[u], p);
+            }
+            last = now;
+        }
     }
 
     #[test]
