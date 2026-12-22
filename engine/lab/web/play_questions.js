@@ -697,7 +697,7 @@ async function refreshBack() {
   } else S.wrIdx = null;
   redraw();
 }
-async function setWay(way) {
+async function setWay(way, fresh) {
   const backs = way.map((_, i) => (i < S.backs.length ? S.backs[i] : S.backOn));
   const seq = S.seq, r = await query({ q: "way", unit: S.mv.unit, waypoints: way, backs, back_reach: S.backOn, ...runQ() });
   if (seq !== S.seq || !S.req) return false;
@@ -707,7 +707,7 @@ async function setWay(way) {
   S.dest = way[way.length - 1];
   const os = S.wrIdx[S.dest] || [], cheapest = os.reduce((a, b) => (a.mp <= b.mp ? a : b), os[0]);
   if (!cheapest) return false;
-  if (!os.some((o) => o.mode === S.mode)) S.mode = cheapest.mode;
+  if (fresh || !os.some((o) => o.mode === S.mode)) S.mode = cheapest.mode;
   const same = os.filter((o) => o.mode === S.mode), cur = unit(S.mv.unit);
   S.facing = naturalFacing(same, cur);
   const o = optNow(); if (o && o.legs) S.path = o.legs.map((l, i, a) => ({ ...l, k: i && a[i - 1].hex === l.hex ? "turn" : "forward" }));   // that facing's own route (bug B2)
@@ -907,8 +907,8 @@ function undo() {
   if (k === "phys") { if (S.phys && S.phys.on.size) { const last = [...S.phys.on].pop(); S.phys.on.delete(last); } redraw(); return; }
   if (S.req.kind === "deploy" && S.dp) { S.dp.hex = null; HANDLERS.deploy(S.req); redraw(); return; }
   if (S.attackSel) { S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.path = null; S.rolls = null; redraw(); return; }
-  if (moving() && S.way.length > 1) { setWay(S.way.slice(0, -1)); return; }
-  if (moving() && (S.way.length || S.dest)) { S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.path = null; S.rolls = null; redraw(); return; }
+  if (moving() && S.way.length > 1) { setWay(S.way.slice(0, -1), true); return; }   // the shorter route costs its own mode: no run left over from the hex taken back
+  if (moving() && (S.way.length || S.dest)) { S.mode = null; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.path = null; S.rolls = null; redraw(); return; }
   if (S.drop) { S.drop = false; redraw(); return; }
   if (standing() && S.standRun) { standAuto(); return; }
   if (standing() && S.standOn) { S.standOn = false; redraw(); return; }

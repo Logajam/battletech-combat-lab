@@ -82,18 +82,19 @@
    "id": "CR-MOVE-MODE-SPECIAL-CASES",
    "name": "Movement Modes — Special Cases",
    "page": "44",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "move_options.rs::movement_options_all",
+    "move_options.rs::stand_mode",
     "drawn_route.rs::UnitWalk::of_standup",
     "orchestrator.rs::do_move"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_stand_is_always_a_run"
+    "tests/stand_mode.rs::a_walk_stays_a_walk_and_a_run_a_run_failed_attempts_included",
+    "tests/core_cert.rs::a_stand_keeps_the_declared_mode"
    ],
-   "note": "Everything but standing up: right.",
-   "gap": "stand-run",
+   "note": "A prone 'Mech declares walk or run before its first try and keeps it, stood up or not.",
    "record": "a2472f92ca",
    "at": "2026-12-22-ca4c5906"
   },
@@ -558,20 +559,21 @@
    "id": "CR-MOVE-MOVING-WHILE-PRONE",
    "name": "Moving While Prone",
    "page": "51",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "orchestrator.rs::prone_turn",
     "orchestrator.rs::prone_turn_cost",
     "orchestrator.rs::prone_mp_left",
-    "orchestrator.rs::stand_deciding"
+    "orchestrator.rs::stand_deciding",
+    "orchestrator.rs::declare_rest"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_stand_is_always_a_run"
+    "tests/stand_mode.rs::a_walk_stays_a_walk_and_a_run_a_run_failed_attempts_included"
    ],
-   "gap": "stand-run",
    "record": "5b60b2900d",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-ca4c5906",
+   "note": "The MP left on the ground are those of the declared mode."
   },
   {
    "id": "CR-MOVE-STANDING-UP",
@@ -583,20 +585,20 @@
     "piloting_rolls.rs::resolve_stand_attempt",
     "piloting_rolls.rs::can_stand",
     "orchestrator.rs::stand_deciding",
+    "orchestrator.rs::mode_mp",
+    "move_options.rs::stand_mode",
     "drawn_route.rs::UnitWalk::of_standup",
     "web/play_questions.js::HANDLERS.stand_up"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_stand_is_always_a_run",
+    "tests/stand_mode.rs::a_walk_stays_a_walk_and_a_run_a_run_failed_attempts_included",
+    "tests/stand_mode.rs::the_page_plans_and_declares_the_mode",
     "tests/drawn_stand_charge.rs",
     "tests/careful_stand.rs"
    ],
-   "note": "2 MP a try, the roll at -1, any facing, who can stand: right. The move after it is always a run.",
-   "gap": [
-    "stand-run",
-    "stand-five-hits"
-   ],
+   "note": "2 MP a try, the roll at -1, any facing, walk or run declared before the first try and kept: right. Left: a badly hurt pilot is not allowed to try.",
+   "gap": "stand-five-hits",
    "record": "95ff9468be",
    "at": "2026-12-22-ca4c5906"
   },

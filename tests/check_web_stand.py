@@ -65,7 +65,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + (PHONE
         ok(g0.silent.length === 0 && g1.silent.some((n) => /PPC/.test(n)), 'left alone it props on the arm with nothing to lose: ' + JSON.stringify([g0.silent, g1.silent]));
         if (g0.rows.length) ok(ppc(g0) === true && ppc(g1) === false, 'the PPC falls silent when its arm holds the \'Mech up: ' + JSON.stringify([g0.rows, g1.rows]));
         else out.push('NOTE no target in view this turn: the weapon rows were not compared');
-        await tap('[data-act="more"]'); const tabs = await page.evaluate(() => [...document.querySelectorAll('[data-act="prop"][data-v]')].map((e) => ({ v: e.dataset.v, on: e.classList.contains('on'), h: e.getBoundingClientRect().height }))); await shot('prop_tab');
+        await tap('[data-act="more"]'); const tabs = await page.evaluate(() => [...document.querySelectorAll('#insp [data-act="prop"][data-v]')].map((e) => ({ v: e.dataset.v, on: e.classList.contains('on'), h: e.getBoundingClientRect().height }))); await shot('prop_tab');
         ok(tabs.length === 2 && tabs.filter((t) => t.on).length === 1 && tabs.find((t) => t.on).v === g1.now && tabs.every((t) => t.h >= 30), 'the Weapons tab has the same choice: ' + JSON.stringify(tabs));
         await page.evaluate(() => { UI.insp.open = 0; chrome(); });
       }
@@ -81,6 +81,8 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + (PHONE
         await tap('[data-act="standup"]'); const p1 = await plan(); await shot('stand_walk'); const u1 = await usable('[data-act="standup"]');
         await tap('[data-act="standup"]'); const p2 = await plan(); await shot('stand_run'); const u2 = await usable('[data-act="standup"]');
         await tap('[data-act="standup"]'); const p3 = await plan();
+        const mp = await page.evaluate(() => { const q = document.querySelector('.mpw').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(document.querySelector('.mpw .big')); const r = g.getBoundingClientRect(); return { left: Math.round(r.left - q.left), room: Math.round(q.right - r.right) }; });
+        ok(mp.room >= 0 && mp.left >= 0, 'the MP display beside it can be read: ' + JSON.stringify(mp));
         ok(good(u1) && good(u2), 'its labels fit: ' + JSON.stringify([u1, u2]));
         ok(!p0.on && p1.on && p2.on && !p3.on && /walk/.test(p1.btn) && /run/.test(p2.btn), 'it goes stay prone, walk, run, stay prone: ' + JSON.stringify([p0, p1, p2, p3]));
         ok(p1.walk > 0 && p1.run > p1.walk && p2.walk === 0 && p2.run >= p1.run, 'the walk\'s hexes are lit apart from the run\'s until a run is declared');

@@ -353,13 +353,14 @@
    "id": "CR-APX-QUAD-FIRING-PRONE",
    "name": "Quad Firing While Prone",
    "page": "238",
-   "status": "partial",
+   "status": "correct",
    "code": [
-    "attack_resolution.rs::prone_fire"
+    "attack_resolution.rs::prone_fire",
+    "attack_resolution.rs::prop_limbs",
+    "attack_resolution.rs::prop_limb"
    ],
    "proof": "read",
-   "note": "Right, but with a leg gone the game picks the propping leg.",
-   "gap": "prop-arm",
+   "note": "With a leg gone its player picks the propping leg, as with an arm.",
    "record": "6013dc00b0",
    "at": "2026-12-22-ca4c5906"
   },

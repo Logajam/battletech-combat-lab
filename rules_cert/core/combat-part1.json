@@ -625,16 +625,22 @@
    "id": "CR-CMB1-FIRING-WHILE-PRONE",
    "name": "Firing While Prone (Prop Fire)",
    "page": "67",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "attack_resolution.rs::prone_fire",
-    "attack_resolution.rs::PRONE_FIRE_MODIFIER"
+    "attack_resolution.rs::prop_limbs",
+    "attack_resolution.rs::prop_limb",
+    "attack_resolution.rs::PRONE_FIRE_MODIFIER",
+    "play_session.rs::prop_json",
+    "web/play_controls.js::propPick"
    ],
-   "proof": "read",
-   "note": "+2, legs and the propping arm silent: right. The game itself picks the arm that props (the one with the lighter weapons), so its player cannot fire it.",
-   "gap": "prop-arm",
+   "proof": "tested",
+   "note": "+2, legs and the propping arm silent. The player picks the arm; until then, and for a computer player, it is the one with the lighter weapons.",
    "record": "9082ab0031",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-ca4c5906",
+   "tests": [
+    "tests/core_cert.rs::the_player_picks_the_propping_limb"
+   ]
   },
   {
    "id": "CR-CMB1-ATTACK-MODIFIERS-TABLE",

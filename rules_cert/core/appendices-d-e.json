@@ -467,17 +467,17 @@
    "id": "CR-APX-MISC-WEAP-1-ECM-VS-STREAK",
    "name": "Misconception: ECM affects Streak missiles",
    "page": "245",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "electronics.rs::control_for",
+    "electronics.rs::streak_lock_lost",
     "electronics.rs::angel_field"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_neighbours_angel_ecm_does_not_stop_a_streak"
+    "tests/core_cert.rs::any_angel_ecm_field_stops_a_streak"
    ],
-   "note": "Ordinary ECM never matters: right. Angel ECM counts only on the target itself.",
-   "gap": "ecm-neighbour",
+   "note": "Ordinary ECM never matters; an Angel field over the shooter or the target does.",
    "record": "63ca10b98a",
    "at": "2026-12-22-ca4c5906"
   },
