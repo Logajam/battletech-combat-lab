@@ -45,6 +45,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `lab_options.js` (46): `loadOptions`, `OPTIONS_STORE`, `optValue`, `optionRow`, `BOT_FOLDERS`, `botLabel`, `isBotOption`, `SLIDER_LABELS`, `SLIDER_SETTINGS`, `behaviourSliders`, `openDialog`, `openTeamConfig`, `C3E_NAMES`, `C3E_COL`, `c3eBlank`, `c3eNetName`, `c3eTypes`, `c3eComputers`, `c3eLoc`, `c3eGet`, `c3eSet`, `c3eSlots`, `c3ePlaced`, `c3eNetUnits`, `c3eClean`, `c3eRemove`, `c3eSpawn`, `c3eWhy`, `c3ePlace`, `c3eSync`, `c3eUnitRemoved`, `c3eFromLinks`, `c3eEnsure`, `c3eAuto`, `c3eSprite`, `c3eStatusC3`, `c3eStatusHx`, `c3eDraw`, `c3eDecorate`, `c3eLines`, `drawC3`, `openUnitConfig`, `drawOptions`, `optionCounts`, `filterOptions`, `showOptionPane`
 - `lab_map.js` (32): `drawBoards`, `levelColour`, `boardCache`, `parseBoardText`, `getBoard`, `mapParts`, `paintMap`, `deployDepths`, `entryHexes`, `previewToken`, `drawPreview`, `drawPlaylist`, `BOX_LABELS`, `rulebookZones`, `zoneEmpty`, `defaultSide`, `zoneOf`, `toggleZoneBox`, `zoneGrid`, `paintZoneGrids`, `zonesProblem`, `zonesChanged`, `zoneNote`, `drawZones`, `drawStitch`, `mapCheck`, `SAVED_MAPS_KEY`, `savedMaps`, `savedMapsStore`, `saveGridAsMap`, `resizeStitch`, `randomMap`
 - `lab_results.js` (34): `savedGame`, `refreshResume`, `openPlay`, `resumeGame`, `openGameFile`, `playGame`, `runBatch`, `wilson95`, `winRateText`, `leadByChance`, `leadText`, `driversText`, `drawResults`, `freshSeed`, `reportCrashes`, `reportFlag`, `labReportFacts`, `openReport`, `drawCrashes`, `applySetup`, `loadUnitStats`, `showCritMap`, `filterByCause`, `bucketFor`, `fillRange`, `drawFilterForm`, `addUnitCondition`, `readFilter`, `openReplay`, `show`, `demoDone`, `demoMatches`, `demoSummary`, `demoApi`
+- `lab_breakdown.js` (12): `boardName`, `drawBreakdown`, `splitTable`, `columns`, `chartEnds`, `strengthChart`, `turnsChart`, `csvCell`, `runCsv`, `exportCsv`, `runSummary`, `copySummary`
 - `lab_editor.js` (85): `EMPTY`, `LOC_RE`, `ARMOR_KEYS`, `KEY_OF`, `STRUCT_ROWS`, `SHEET_POS`, `slotCap`, `FIXED`, `isFixed`, `ACTUATORS`, `ENGINES`, `GYROS`, `E`, `COCKPITS`, `STRUCTURES`, `ARMORS`, `MYOMERS`, `CONFIGS`, `configOf`, `ARM_TO_LEG`, `LEG_TO_ARM`, `QUAD_NAMES`, `TECHBASES`, `SHEET`, `newSheet`, `createSheetWindow`, `equipment`, `normName`, `stripTags`, `lookupEq`, `loadEquipment`, `pretty`, `PHYSICAL_RE`, `folderOf`, `FOLDERS`, `ammoBase`, `ammoFits`, `Mtf`, `sheetTons`, `engineRating`, `engineKind`, `engineFree`, `gyroKind`, `cockpitKind`, `sinkInfo`, `isClanTech`, `sinkItem`, `isSinkSlot`, `sinkSlotSize`, `isJetSlot`, `STRUCT_SLOT`, `isStructSlot`, `allSlots`, `itemsOf`, `PREFER`, `placeRun`, `takeEmpty`, `clearNamed`, `rebuildEngineGyro`, `rebuildCockpit`, `convertConfig`, `expectedStructSlots`, `MASC_PLACEHOLDER`, `addToTray`, `maybeTrayForTypes`, `sheetChecks`, `placeMany`, `openSheet`, `evalSheet`, `sheetBv`, `opts`, `drawSheet`, `sheetChanged`, `wireSheet`, `dropOn`, `dropOnTray`, `slotClick`, `useDesign`, `modifiedEntry`, `BV_ASKED`, `askMissingBv`, `fillMissingBv`, `closeSheet`, `wireRaise`, `wireSheetWindow`
 - `lab_start.js` (7): `lastUpdated`, `autoResume`, `start`, `openPlayedGame`, `openStoredReplay`, `RUNS_STEPS`, `runsStep`
 - `manual.js` (0): 
@@ -64,7 +65,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `history`
   - sent: tt_layer.js:74
   - special-cased: play.js:230, play.js:232, play.js:247
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:642, core/src/seat_link.rs:100, lab/src/main.rs:445, wasm/src/lib.rs:309
+  - rust: core/src/play_session.rs:149, core/src/play_session.rs:642, core/src/seat_link.rs:100, lab/src/main.rs:446, wasm/src/lib.rs:309
 - `los_from`
   - sent: play_questions.js:1324
   - special-cased: play.js:230
@@ -245,7 +246,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_play_result`: lab_start.js:229, play_report.js:52
 - `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:45, play_report.js:273, play_report.js:276, play_report.js:287
 - `bm_q3d`: tabletop.js:71, tabletop.js:78
-- `bm_replay`: lab_results.js:426, lab_start.js:254, play_report.js:27, tt_layer.js:398
+- `bm_replay`: lab_results.js:427, lab_start.js:254, play_report.js:27, tt_layer.js:398
 - `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:444
 - `bm_try`: tt_layer.js:373, tt_layer.js:440, tt_layer.js:445
 - `cvd`: play.js:26, play_controls.js:219

@@ -403,6 +403,76 @@ fn slim(line: &Value) -> Value {
     l
 }
 
+/// {unit label: its team}, from the run's setup. The engine names a unit by its team, plus its number when the team has more than one
+/// (core/src/setup.rs), and a team's name may hold spaces, so a label can never be cut at a space to find the team ("Clan Wolf 1" is not
+/// team "Clan"; the owner, 2026-12-22).
+fn unit_teams(setup: &Value) -> HashMap<String, String> {
+    let mut out = HashMap::new();
+    for t in setup["teams"].as_array().into_iter().flatten() {
+        let name = t["name"].as_str().unwrap_or("");
+        let n = t["units"].as_array().map_or(0, |u| u.len());
+        for i in 1..=n {
+            out.insert(if n == 1 { name.to_string() } else { format!("{} {}", name, i) }, name.to_string());
+        }
+    }
+    out
+}
+
+/// What a win rate hides (the owner, 2026-12-22): the same battles split by map and by where the teams started, and how close they were.
+/// {"by_map": [{"map", "battles", "draws", "wins": {team: n}}], "by_start": the same with "start" = {team: zone label} (left out for battles
+/// with no zones recorded), "strength": {team: [10 counts]} = the battles that team WON by the armor + structure it had left (0-10% ... 90-100%
+/// of its start), "turns": {"width": w, "counts": [...]} = battles by length (1..=w turns, w+1..=2w, ...)}. Rows: most battles first.
+fn breakdown(teams: &[String], lines: &[&Value]) -> Value {
+    let mut maps: Vec<(Value, Value)> = Vec::new();
+    let mut starts: Vec<(Value, Value)> = Vec::new();
+    let add = |rows: &mut Vec<(Value, Value)>, kind: &str, key: &Value, winner: &str| {
+        let i = rows.iter().position(|(k, _)| k == key).unwrap_or_else(|| {
+            let wins: serde_json::Map<String, Value> = teams.iter().map(|t| (t.clone(), json!(0))).collect();
+            rows.push((key.clone(), json!({kind: key, "battles": 0, "draws": 0, "wins": wins})));
+            rows.len() - 1
+        });
+        let row = &mut rows[i].1;
+        row["battles"] = json!(row["battles"].as_u64().unwrap_or(0) + 1);
+        if teams.iter().any(|t| t == winner) {
+            row["wins"][winner] = json!(row["wins"][winner].as_u64().unwrap_or(0) + 1);
+        } else {
+            row["draws"] = json!(row["draws"].as_u64().unwrap_or(0) + 1);
+        }
+    };
+    let mut strength: serde_json::Map<String, Value> = Default::default();
+    for t in teams {
+        let mut bins = [0u64; 10];
+        for l in lines.iter().filter(|l| l["winner"] == t.as_str()) {
+            let (left, full) = (l["teams"][t]["final_hp"].as_f64().unwrap_or(0.0), l["teams"][t]["max_hp"].as_f64().unwrap_or(0.0));
+            if full > 0.0 {
+                bins[((left / full * 10.0).floor().max(0.0) as usize).min(9)] += 1;
+            }
+        }
+        strength.insert(t.clone(), json!(bins));
+    }
+    for l in lines {
+        let winner = l["winner"].as_str().unwrap_or("");
+        if l["board"].is_string() {
+            add(&mut maps, "map", &l["board"], winner);
+        }
+        if l["zones"].as_object().is_some_and(|z| !z.is_empty()) {
+            add(&mut starts, "start", &l["zones"], winner);
+        }
+    }
+    let rows = |mut r: Vec<(Value, Value)>| {
+        r.sort_by_key(|(_, v)| std::cmp::Reverse(v["battles"].as_u64())); // a stable sort: equal rows stay in the order they were played
+        r.into_iter().map(|(_, v)| v).collect::<Vec<_>>()
+    };
+    let turns_of = |l: &Value| l["turns"].as_u64().unwrap_or(0).max(1);
+    let longest = lines.iter().map(|l| turns_of(l)).max().unwrap_or(1);
+    let width = [1u64, 2, 5, 10, 20, 50, 100].into_iter().find(|w| longest.div_ceil(*w) <= 12).unwrap_or_else(|| longest.div_ceil(12));
+    let mut counts = vec![0u64; longest.div_ceil(width) as usize];
+    for l in lines {
+        counts[((turns_of(l) - 1) / width) as usize] += 1;
+    }
+    json!({"by_map": rows(maps), "by_start": rows(starts), "strength": strength, "turns": {"width": width, "counts": counts}})
+}
+
 /// Every cause of death seen, with how many units died of it: [[cause, count], ...] most common first (the finder's list).
 fn causes_of(lines: &[&Value]) -> Value {
     let mut c: std::collections::BTreeMap<String, u64> = Default::default();
@@ -580,6 +650,7 @@ impl Run {
             "progress": self.progress(),
             "all": self.summary(&lines.iter().collect::<Vec<_>>()),
             "summary": self.summary(&kept),
+            "breakdown": breakdown(&self.setup["teams"].as_array().into_iter().flatten().map(|t| t["name"].as_str().unwrap_or("").to_string()).collect::<Vec<_>>(), &kept),
             "matching": kept.len(),
             "in_range": in_range.len(),
             "battles": in_range.iter().take(500).map(|l| slim(l)).collect::<Vec<_>>(),
@@ -610,6 +681,7 @@ impl Run {
         let mut out = serde_json::Map::new();
         let sum = |f: &dyn Fn(&Value) -> Option<f64>| lines.iter().filter_map(|l| f(l)).sum::<f64>();
         let _ = sum;
+        let teams_of = unit_teams(&self.setup);
         // every unit label, in the order the first battle lists them
         let mut labels: Vec<String> = Vec::new();
         for l in lines {
@@ -660,7 +732,7 @@ impl Run {
             }
             let (a, am) = pair("armor");
             let (s, sm) = pair("structure");
-            let team = label.split(' ').next().unwrap_or("").to_string();
+            let team = teams_of.get(&label).cloned().unwrap_or_else(|| label.clone());
             let entry = out.entry(team).or_insert_with(|| json!({}));
             entry[&label] = json!({"name": rows.first().map_or(Value::Null, |r| r["name"].clone()), "battles": rows.len(), "survived": rows.len() - destroyed,
                 "causes": causes, "armor_left": a, "armor_max": am, "structure_left": s, "structure_max": sm, "kills": rows.iter().map(|r| get(r, &["kills"])).sum::<f64>() / n,
@@ -847,5 +919,40 @@ mod zone_mode_tests {
             assert_eq!((z["One"]["walk_on"].clone(), z["One"]["place"].clone()), (json!(true), json!(false)), "it walks on, Place is not used");
             assert_eq!(boxes_of(&z, "Two"), vec![5], "a team with no side ticked takes its default (east)");
         }
+    }
+}
+
+#[cfg(test)]
+mod breakdown_tests {
+    use super::*;
+
+    #[test]
+    fn a_unit_belongs_to_its_whole_team_name_spaces_and_all() {
+        // the bug of 2026-12-22: labels were cut at the first space, so both Clans landed in one folder called "Clan"
+        let m = unit_teams(&json!({"teams": [{"name": "Clan Wolf", "units": [{}, {}]}, {"name": "Clan Jade Falcon", "units": [{}]}]}));
+        assert_eq!(m["Clan Wolf 2"], "Clan Wolf");
+        assert_eq!(m["Clan Jade Falcon"], "Clan Jade Falcon");
+        assert_eq!(m.len(), 3);
+    }
+
+    #[test]
+    fn the_breakdown_counts_every_battle_once() {
+        let line = |winner: &str, board: &str, a: &str, turns: u64, left: f64| {
+            json!({"winner": winner, "board": board, "zones": {"A A": a, "B": "S"}, "turns": turns,
+                "teams": {"A A": {"final_hp": left, "max_hp": 200.0}, "B": {"final_hp": left, "max_hp": 200.0}}})
+        };
+        let l = [line("A A", "m1", "N", 1, 200.0), line("B", "m2", "N", 12, 1.0), line("Draw", "m2", "W", 13, 0.0), line("A A", "m2", "N", 100, 100.0)];
+        let b = breakdown(&["A A".into(), "B".into()], &l.iter().collect::<Vec<_>>());
+        assert_eq!(b["by_map"][0], json!({"map": "m2", "battles": 3, "draws": 1, "wins": {"A A": 1, "B": 1}}));
+        assert_eq!(b["by_map"][1]["battles"], 1);
+        assert_eq!(b["by_start"][0]["battles"], 3);
+        assert_eq!(b["by_start"][1]["draws"], 1);
+        assert_eq!(b["strength"]["A A"], json!([0, 0, 0, 0, 0, 1, 0, 0, 0, 1])); // untouched is in the last bin, not past it
+        assert_eq!(b["strength"]["B"][0], 1);
+        assert_eq!(b["turns"], json!({"width": 10, "counts": [1, 2, 0, 0, 0, 0, 0, 0, 0, 1]}));
+        // no battles yet (a run just started, or a filter nothing matches): empty, not a crash
+        let none = breakdown(&["A A".into(), "B".into()], &[]);
+        assert_eq!(none["turns"]["counts"], json!([0]));
+        assert_eq!(none["by_map"], json!([]));
     }
 }

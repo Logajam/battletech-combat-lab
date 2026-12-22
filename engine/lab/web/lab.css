@@ -149,6 +149,21 @@ h2 { font-size: 14px; margin: 0 0 8px; }
 .stats dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .winbar { display: flex; height: 18px; margin: 6px 0; border: 1px solid var(--dark); }
 .winbar div { height: 100%; }
+/* the Results breakdown (lab_breakdown.js): the split tables and the small column charts */
+.bd-split { margin: 10px 0; }
+.bd-scroll { overflow-x: auto; max-width: none; }
+.bd-split table.leaves td, .bd-split table.leaves th { padding-right: 14px; vertical-align: top; }
+.bd-split table.leaves th.num { text-align: right; }
+.bd-split table.leaves tr + tr td { border-top: 1px solid var(--desk); }
+.bd-split table.leaves td:not(.num) { white-space: normal; }        /* a phone: the words wrap, so the wins stay on the screen */
+@media (max-width: 600px) { .bd-split table.leaves td, .bd-split table.leaves th { padding-right: 6px; } }
+.bd-cols { display: flex; align-items: flex-end; gap: 2px; height: 90px; border-bottom: 1px solid var(--shadow); }
+.bd-cols .bd-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.bd-cols .bd-col:hover { background: var(--desk); }
+.bd-cols .bar { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; }
+.bd-cols .cap { font-size: 11px; font-variant-numeric: tabular-nums; }
+.bd-ends { display: flex; justify-content: space-between; gap: 8px; }
+#summary-text { width: 100%; margin: 6px 0; font: 12px/1.4 var(--mono); }
 .win-call { margin: 6px 0; font-weight: bold; }
 .win-call:empty { display: none; }
 .battles { max-height: 360px; }
@@ -214,6 +229,8 @@ table.leaves th { font-weight: normal; text-align: left; padding: 1px 4px; borde
 table.leaves td { padding: 1px 4px; white-space: nowrap; }
 table.leaves tbody tr { cursor: pointer; }
 table.leaves tbody tr:hover { background: var(--select); color: var(--title-text); }
+table.leaves.plain tbody tr { cursor: default; }
+table.leaves.plain tbody tr:hover { background: var(--desk); color: inherit; }
 .leaf { padding: 4px; }
 
 /* the About box: centred, sized to its text */

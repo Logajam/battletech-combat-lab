@@ -356,9 +356,9 @@ def main(argv):
         # CL1 settings, stage-6 attach, CL2 histories, BV skills, charge targets, walk-on zones
         heavy.append(("rust       cargo test multi_slot_items + building_entry + hardened_plasma + quadvee_out + clan_case + partial_wing + heavy_flamer_ammo + fall_from_above + superheavy_terrain + quad_tables + chain_whip_grapple + shield_wear + cl1_setup + stage6_attach + cl2_history + bv_skills + charge_targets + zone_entry + human_bots + play_session + seat_link + jump_entry + step_walk + drawn_route + bttt + duke + hex_attack + homing_hex + keepers + c3_master_tag + c3_rules + c3_nova_bv + tc_aim + equipment_modes + mine_clear + drawn_stand_charge + start_states + ecm_by_radius + apollo_saturation + bombast_charge + inarc_pods + entry_route + narc_indirect + initiative_die + forced_withdrawal + ammo_options + to_ammo + core unit tests",
                       run_command, (CARGO_TEST_ARGS, os.path.join(REPO_ROOT, "engine"))))
-        # the Lab's deployment modes (Switch sides, Rotate, the Centre button): `runs.rs` zone_mode_tests
-        heavy.append(("rust       cargo test combatlab zone_mode",
-                      run_command, (["cargo", "test", "--profile", "checks", "-q", "-p", "combatlab", "zone_mode"], os.path.join(REPO_ROOT, "engine"))))
+        # the Lab's deployment modes (Switch sides, Rotate, the Centre button): `runs.rs` zone_mode_tests, and the Results breakdown: breakdown_tests
+        heavy.append(("rust       cargo test combatlab zone_mode + breakdown",
+                      run_command, (["cargo", "test", "--profile", "checks", "-q", "-p", "combatlab", "--", "zone_mode", "breakdown_tests"], os.path.join(REPO_ROOT, "engine"))))
     if want & {"engine", "pages"} and has_cargo:
         # Combat Lab CL3: the Lab server, driven by a script, gives btsim's battles for the same setup and seed
         if bv_touched(argv):

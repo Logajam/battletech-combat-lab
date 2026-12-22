@@ -349,6 +349,30 @@ const { chromium } = require('playwright');
     await p.waitForTimeout(500);
     check("Show all brings every battle back", (await listed()).length === battles && (await p.textContent("#filter-note")).startsWith(`${battles} battles`), await p.textContent("#filter-note"));
 
+    // THE BREAKDOWN (the owner, 2026-12-22): by map, by start, how close, the spreadsheet file and Copy summary, each against the run's own record
+    const sum = (a) => a.reduce((x, y) => x + y, 0);
+    const res = await p.evaluate(async (run) => (await LAB_WASM.api("results", { run, filter: {}, from: 1, to: 1 })), run);
+    const bd = res.breakdown, names = Object.keys(res.summary.teams);
+    check("the breakdown by map and by start holds every battle once", sum(bd.by_map.map((r) => r.battles)) === battles && sum(bd.by_start.map((r) => r.battles)) === battles
+      && bd.by_start.every((r) => record.filter((l) => JSON.stringify(l.zones) === JSON.stringify(r.start) && l.winner === names[0]).length === r.wins[names[0]]), JSON.stringify(bd).slice(0, 400));
+    check("the strength columns hold every win and the length columns every battle", names.every((t) => sum(bd.strength[t]) === res.summary.teams[t].wins) && sum(bd.turns.counts) === battles);
+    check("the breakdown is on the page", await p.isVisible("#breakdown") && (await p.locator("#breakdown .bd-cols").count()) >= 2 && /Battle length/.test(await p.textContent("#breakdown")));
+    const csv = await p.evaluate(async (run) => runCsv(await LAB_WASM.api("save_run", { run })), run);
+    const csvRows = csv.trim().split("\r\n").map((l) => l.split(","));
+    check("the spreadsheet file has a row a battle, all the same width, with the record's winners and whole seeds", csvRows.length === battles + 1 && csvRows.every((r) => r.length === csvRows[0].length)
+      && csvRows.slice(1).every((r, i) => { const l = record.find((x) => x.sim === +r[0]); return l && r[1] === "seed " + l.seed && r[2] === l.winner && +r[3] === l.turns; }), csvRows.slice(0, 2).join(" | "));
+    check("a spreadsheet cell cannot be a formula, and commas and quotes are kept", await p.evaluate(() => csvCell("=1+1") === "'=1+1" && csvCell('a,"b"') === ['"a,', 'b', '"'].join('""') && csvCell(-3) === "-3" && csvCell(null) === ""));
+    const said = await p.evaluate(async (run) => { let got = ""; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { got = t; } } }); await copySummary(); return got; }, run);
+    check("Copy summary names the teams, units, bots, result and seed", names.every((t) => said.includes(`${t}, played by `) && said.includes(`${t} won ${res.summary.teams[t].wins} (`)) && /Atlas/.test(said) && /Batch seed 4242, build \w/.test(said) && !/undefined|null|Unknown unit/.test(said), said);
+    const shown = await p.evaluate(async () => { Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => { throw new Error("no"); } } }); await copySummary(); const o = document.getElementById("summary-text"), r = { seen: !o.hidden, text: o.value }; o.hidden = true; return r; });
+    check("a browser that refuses the copy shows the summary to copy by hand", shown.seen && shown.text === said);
+    // a team name with spaces keeps its own unit folder (it was cut at the first space, so two Clans shared one folder)
+    const clans = await p.evaluate(async (run) => { const f = await LAB_WASM.api("save_run", { run }); const [a, b] = f.setup.teams.map((t) => t.name), to = { [a]: "Clan Wolf", [b]: "Clan Jade Falcon" };
+      const key = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => { const t = [a, b].find((x) => k === x || k.startsWith(x + " ")); return [t ? to[t] + k.slice(t.length) : k, v]; }));
+      f.setup.teams.forEach((t) => { t.name = to[t.name]; }); f.lines.forEach((l) => { l.winner = to[l.winner] || l.winner; l.teams = key(l.teams); l.units = key(l.units); l.zones = key(l.zones); });
+      const r = await LAB_WASM.api("load_run", { file: f }); if (r.error) return r.error;
+      const u = (await LAB_WASM.api("results", { run: r.run, filter: {}, from: 1, to: 1, unit_stats: true })).unit_stats; return { got: Object.entries(u).map(([t, x]) => `${t}:${Object.keys(x).length}`).sort().join(), want: f.setup.teams.map((t) => `${t.name}:${t.units.length}`).sort().join() }; }, run);
+    check("unit statistics keep teams with spaces in their names apart", clans.got === clans.want && /^Clan Jade Falcon:\d+,Clan Wolf:\d+$/.test(clans.got), JSON.stringify(clans));
     // HOW SURE A WIN RATE IS, and who played (the owner, 2026-12-22). The arithmetic first: the 95% Wilson interval and the coin-toss test, against known values
     const near = (r, lo, hi) => r && Math.abs(r[0] - lo) < 0.0006 && Math.abs(r[1] - hi) < 0.0006;
     const W = await p.evaluate(() => ({ even: wilson95(10, 20), none: wilson95(0, 20), all: wilson95(20, 20), one: wilson95(1, 1), zero: wilson95(0, 0), big: wilson95(50000, 100000),
