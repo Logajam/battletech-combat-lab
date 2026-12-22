@@ -45,7 +45,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `lab_options.js` (46): `loadOptions`, `OPTIONS_STORE`, `optValue`, `optionRow`, `BOT_FOLDERS`, `botLabel`, `isBotOption`, `SLIDER_LABELS`, `SLIDER_SETTINGS`, `behaviourSliders`, `openDialog`, `openTeamConfig`, `C3E_NAMES`, `C3E_COL`, `c3eBlank`, `c3eNetName`, `c3eTypes`, `c3eComputers`, `c3eLoc`, `c3eGet`, `c3eSet`, `c3eSlots`, `c3ePlaced`, `c3eNetUnits`, `c3eClean`, `c3eRemove`, `c3eSpawn`, `c3eWhy`, `c3ePlace`, `c3eSync`, `c3eUnitRemoved`, `c3eFromLinks`, `c3eEnsure`, `c3eAuto`, `c3eSprite`, `c3eStatusC3`, `c3eStatusHx`, `c3eDraw`, `c3eDecorate`, `c3eLines`, `drawC3`, `openUnitConfig`, `drawOptions`, `optionCounts`, `filterOptions`, `showOptionPane`
 - `lab_map.js` (32): `drawBoards`, `levelColour`, `boardCache`, `parseBoardText`, `getBoard`, `mapParts`, `paintMap`, `deployDepths`, `entryHexes`, `previewToken`, `drawPreview`, `drawPlaylist`, `BOX_LABELS`, `rulebookZones`, `zoneEmpty`, `defaultSide`, `zoneOf`, `toggleZoneBox`, `zoneGrid`, `paintZoneGrids`, `zonesProblem`, `zonesChanged`, `zoneNote`, `drawZones`, `drawStitch`, `mapCheck`, `SAVED_MAPS_KEY`, `savedMaps`, `savedMapsStore`, `saveGridAsMap`, `resizeStitch`, `randomMap`
 - `lab_results.js` (34): `savedGame`, `refreshResume`, `openPlay`, `resumeGame`, `openGameFile`, `playGame`, `runBatch`, `wilson95`, `winRateText`, `leadByChance`, `leadText`, `driversText`, `drawResults`, `freshSeed`, `reportCrashes`, `reportFlag`, `labReportFacts`, `openReport`, `drawCrashes`, `applySetup`, `loadUnitStats`, `showCritMap`, `filterByCause`, `bucketFor`, `fillRange`, `drawFilterForm`, `addUnitCondition`, `readFilter`, `openReplay`, `show`, `demoDone`, `demoMatches`, `demoSummary`, `demoApi`
-- `lab_breakdown.js` (12): `boardName`, `drawBreakdown`, `splitTable`, `columns`, `chartEnds`, `strengthChart`, `turnsChart`, `csvCell`, `runCsv`, `exportCsv`, `runSummary`, `copySummary`
+- `lab_breakdown.js` (13): `boardName`, `mapName`, `drawBreakdown`, `splitTable`, `columns`, `chartEnds`, `strengthChart`, `turnsChart`, `csvCell`, `runCsv`, `exportCsv`, `runSummary`, `copySummary`
 - `lab_editor.js` (85): `EMPTY`, `LOC_RE`, `ARMOR_KEYS`, `KEY_OF`, `STRUCT_ROWS`, `SHEET_POS`, `slotCap`, `FIXED`, `isFixed`, `ACTUATORS`, `ENGINES`, `GYROS`, `E`, `COCKPITS`, `STRUCTURES`, `ARMORS`, `MYOMERS`, `CONFIGS`, `configOf`, `ARM_TO_LEG`, `LEG_TO_ARM`, `QUAD_NAMES`, `TECHBASES`, `SHEET`, `newSheet`, `createSheetWindow`, `equipment`, `normName`, `stripTags`, `lookupEq`, `loadEquipment`, `pretty`, `PHYSICAL_RE`, `folderOf`, `FOLDERS`, `ammoBase`, `ammoFits`, `Mtf`, `sheetTons`, `engineRating`, `engineKind`, `engineFree`, `gyroKind`, `cockpitKind`, `sinkInfo`, `isClanTech`, `sinkItem`, `isSinkSlot`, `sinkSlotSize`, `isJetSlot`, `STRUCT_SLOT`, `isStructSlot`, `allSlots`, `itemsOf`, `PREFER`, `placeRun`, `takeEmpty`, `clearNamed`, `rebuildEngineGyro`, `rebuildCockpit`, `convertConfig`, `expectedStructSlots`, `MASC_PLACEHOLDER`, `addToTray`, `maybeTrayForTypes`, `sheetChecks`, `placeMany`, `openSheet`, `evalSheet`, `sheetBv`, `opts`, `drawSheet`, `sheetChanged`, `wireSheet`, `dropOn`, `dropOnTray`, `slotClick`, `useDesign`, `modifiedEntry`, `BV_ASKED`, `askMissingBv`, `fillMissingBv`, `closeSheet`, `wireRaise`, `wireSheetWindow`
 - `lab_start.js` (7): `lastUpdated`, `autoResume`, `start`, `openPlayedGame`, `openStoredReplay`, `RUNS_STEPS`, `runsStep`
 - `manual.js` (0): 
@@ -153,7 +153,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `inspect`: handler play_controls.js:117; sent play_panels.js:171, tt_layer.js:343
 - `itab`  **NO HANDLER**: handler -; sent play_panels.js:987
 - `jump-boost`: handler play_controls.js:170; sent play_questions.js:344
-- `lab`: handler play_controls.js:245; sent play_questions.js:272, play_report.js:18, play_report.js:19, play_report.js:282 (+4)
+- `lab`: handler play_controls.js:245; sent play_questions.js:272, play_report.js:18, play_report.js:19, play_report.js:286 (+4)
 - `labels`: handler play_controls.js:241; sent -
 - `look`: handler play_controls.js:218; sent -
 - `los`: handler play_controls.js:239; sent -
@@ -244,7 +244,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_`: play.js:21, play.js:22
 - `bm_last_played`: lab_start.js:232, lab_start.js:234, lab_start.js:237
 - `bm_play_result`: lab_start.js:229, play_report.js:52
-- `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:45, play_report.js:273, play_report.js:276, play_report.js:287
+- `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:45, play_report.js:277, play_report.js:280, play_report.js:291
 - `bm_q3d`: tabletop.js:71, tabletop.js:78
 - `bm_replay`: lab_results.js:427, lab_start.js:254, play_report.js:27, tt_layer.js:398
 - `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:444

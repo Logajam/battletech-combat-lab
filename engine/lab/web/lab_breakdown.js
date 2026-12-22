@@ -4,6 +4,13 @@
 // The demo page has no breakdown in its canned answers, so there the box stays hidden.
 
 const boardName = (id) => String(id || "").replace(/\.board$/, "").replace(/_/g, " ");
+// a battle's map in words. The engine calls every stitched map "stitched map" (runs.rs), so its parts are named from the run's setup, row by row:
+// without them nobody could set the same battle up from a copied summary (the owner's first one, 2026-12-22)
+function mapName(id, setup) {
+  const grid = setup && setup.board && setup.board.grid;
+  if (id !== "stitched map" || !Array.isArray(grid)) return boardName(id);
+  return `stitched map, ${grid[0].length} wide by ${grid.length} deep: ${grid.map((row) => row.map((c) => boardName(typeof c === "string" ? c : (c && (c.board || c.id)) || "") || "empty").join(" + ")).join(" / ")}`;
+}
 
 function drawBreakdown(res) {
   const box = $("breakdown"), b = res.breakdown, n = res.summary.battles;
@@ -12,7 +19,7 @@ function drawBreakdown(res) {
   if (box.hidden) { box.innerHTML = ""; return; }
   const teams = Object.keys(res.summary.teams);
   const startLines = (z) => Object.entries(z).map(([t, where]) => `${t}: ${where}`);      // a line each
-  box.innerHTML = splitTable("Results by map", "Map", b.by_map, teams, (r) => [boardName(r.map)])
+  box.innerHTML = splitTable("Results by map", "Map", b.by_map, teams, (r) => [mapName(r.map, lab.runSetup)])
     + splitTable("Results by starting side", "Start", b.by_start, teams, (r) => startLines(r.start))
     + `<div class="stats">${teams.map((t) => strengthChart(t, b.strength[t])).join("")}${turnsChart(b.turns)}</div>`;
 }
@@ -56,7 +63,7 @@ function csvCell(v) {
 function runCsv(file) {
   const teams = file.setup.teams.map((t) => t.name);
   const head = ["Battle", "Dice seed", "Winner", "Turns", "Reached turn cap", "Map", ...teams.flatMap((t) => ["start", "units", "units lost", "damage dealt", "attacks", "hits", "armor left", "armor at start", "structure left", "structure at start"].map((k) => `${t} ${k}`))];
-  const rows = file.lines.map((l) => [l.sim, `seed ${l.seed}`, l.winner, l.turns, l.capped ? "yes" : "no", boardName(l.board), ...teams.flatMap((t) => {   // "seed 123": a bare 19-digit number loses its last digits in a spreadsheet
+  const rows = file.lines.map((l) => [l.sim, `seed ${l.seed}`, l.winner, l.turns, l.capped ? "yes" : "no", mapName(l.board, file.setup), ...teams.flatMap((t) => {   // "seed 123": a bare 19-digit number loses its last digits in a spreadsheet
     const x = l.teams[t] || {}, a = x.armor || [], s = x.structure || [];
     return [(l.zones || {})[t], x.units, x.units_lost, x.damage_dealt, x.attacks, x.hits, a[0], a[1], s[0], s[1]];
   })]);
@@ -85,7 +92,7 @@ function runSummary(file, res) {
     });
     return [...seen].map(([nm, k]) => (k > 1 ? `${k}x ${nm}` : nm)).join(", ");
   };
-  const maps = [...new Set(file.lines.map((l) => boardName(l.board)).filter(Boolean))], b = s.battles;
+  const maps = [...new Set(file.lines.map((l) => mapName(l.board, file.setup)).filter(Boolean))], b = s.battles;
   const changed = Object.entries(setup.options || {}).map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`);
   return [`BattleROM: ${setup.teams.map((t) => t.name).join(" vs ")}, ${b} battle${b === 1 ? "" : "s"}`,
     ...setup.teams.map((t) => `${t.name}, played by ${driversText(t)}: ${units(t)}`),

@@ -441,11 +441,19 @@ const POLICY = (r) => {
   await page3.goto(base + "/play.html");
   await page3.waitForFunction(() => window.__bm && window.__bm.req, null, { timeout: 120000 }).catch(() => {});
   const bare = await page3.evaluate(() => ({ kind: __bm.req && __bm.req.kind, unit: __bm.req && __bm.req.unit === undefined ? null : __bm.req && __bm.req.unit }));
+  // WELCOME BACK on every way a game comes back by itself (the owner, 2026-12-22), and not when the person pressed Resume
+  const greet = async (pg) => { await pg.waitForFunction(() => window.__bm && window.__bm.req, null, { timeout: 120000 }).catch(() => {}); await pg.waitForTimeout(300); return pg.evaluate(() => /Welcome back/.test(document.body.innerText)); };
+  const welcome = { opened: await greet(page3) };
+  await page3.goto(base + "/play.html?resume=1"); welcome.pressed = await greet(page3);
+  await page3.reload(); welcome.reloaded = await greet(page3);
   await page3.close();
+  const page4 = await ctx.newPage();
+  await page4.goto(base + "/index.html"); await page4.waitForURL(/play\.html/, { timeout: 30000 }).catch(() => {}); welcome.front = await greet(page4);
+  await page4.close();
   let endOver = false;
   for (let i = 0; i < 400 && !endOver; i++) { const before = await page2.evaluate(() => window.__bm.seq); if ((await stepOnce(page2)) === "over") break; await page2.waitForFunction((b) => (window.__bm.req && window.__bm.seq !== b) || window.__bm.over, before, { timeout: 120000 }); endOver = await page2.evaluate(() => !!window.__bm.over); }
   await page2.waitForTimeout(600);
-  out.resume = { bare, mid, back, saved, over: endOver, dropped: await page2.evaluate(() => localStorage.getItem("bm_save") === null) };
+  out.resume = { welcome, bare, mid, back, saved, over: endOver, dropped: await page2.evaluate(() => localStorage.getItem("bm_save") === null) };
   mark("7 timetravel");
   // ---- 7: TIME TRAVEL (P4). Play a dozen answers, open the time-travel list, go back to an earlier question: a NEW page resumes with that question
   // asked again, the list before it unchanged, a reseed where the timeline starts, the old game kept as the parent; Back to the earlier timeline
@@ -804,6 +812,7 @@ def main():
         rz = out.get("resume") or {}
         report(rz.get("saved") and rz["saved"]["n"] > 20 and rz["saved"]["fmt"] == 1 and rz["mid"] == {k: v for k, v in rz["back"].items() if k != "board"} and rz["back"].get("board"), f"a game saved part-way comes back, in a new page, at the same question with the units where they were ({rz})")
         report((rz.get("bare") or {}).get("kind") == rz["mid"]["kind"] and rz["bare"]["unit"] == rz["mid"]["unit"], f"opening the play page again with nothing to start goes straight back to the unfinished game's question ({rz.get('bare')})")
+        report(rz.get("welcome") == {"opened": True, "pressed": False, "reloaded": True, "front": True}, f"Welcome back shows whenever a game comes back by itself (page opened, reloaded, or from the front page), not after pressing Resume ({rz.get('welcome')})")
         report(rz.get("over") and rz.get("dropped"), "the resumed game plays on to its end, and a finished game leaves no save behind")
         tt = out.get("tt") or {}
         report(tt.get("card", 0) >= 8 and tt.get("asked") == tt["pick"]["post"] and tt["file"]["hasParent"] and bool((tt["file"]["at"] or {}).get("reseed")), f"time travel: the list of questions opens, going back asks the picked question again in a new page, the new seed is written where the timeline starts ({tt})")
