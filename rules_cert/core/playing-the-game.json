@@ -26,7 +26,7 @@
    "proof": "read",
    "note": "Four leg locations instead of arms; a quad's own rules are certified under Appendix B.",
    "record": "27d7b7d2f0",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-PLAY-TERM-TRIPOD-MECH",
@@ -40,7 +40,7 @@
    "proof": "read",
    "note": "Two arms and three legs; a tripod's own rules are certified under Appendix A.",
    "record": "9c978055ba",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-PLAY-TERM-SUPERHEAVY-MECH",
@@ -252,7 +252,7 @@
    "proof": "read",
    "note": "Weapon values are certified under the weapon tables.",
    "record": "7cb767cea7",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-PLAY-TERM-LOCATION",
@@ -266,7 +266,7 @@
    "proof": "read",
    "note": "Eight locations; nine on a tripod.",
    "record": "57e366b9d9",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-PLAY-TERM-SLOT",
@@ -280,7 +280,7 @@
    "proof": "read",
    "note": "6 slots in head and legs, 12 elsewhere. A superheavy's double-size slots: Appendix C.",
    "record": "0737c2f9ad",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-PLAY-TERM-LEVEL",
@@ -491,7 +491,7 @@
    "proof": "read",
    "note": "Gunnery and Piloting per warrior, lower is better.",
    "record": "803bf6900a",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-PLAY-DEFAULT-SKILL-RATINGS",
@@ -593,7 +593,7 @@
    "note": "Opposite home edges, units walk on when their turn to move comes, facing and mode free, MP count from the first hex on the map, a unit that cannot enter is destroyed, heat 0, gear on or off as chosen. The loser's CHOICE of edge is not offered: it is rolled or set in the options.",
    "gap": "home-edge",
    "record": "89c4d4732e",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-PLAY-AMMO-BIN-LOADS",

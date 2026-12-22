@@ -440,8 +440,8 @@ fn any_ecm_field_blinds_a_probe() {
         ("Bloodhound Active Probe", "Guardian ECM Suite", "0512", true),
         ("Bloodhound Active Probe", "Angel ECM Suite", "0512", false),
     ] {
-        b.units[0].items[w].name = probe.into();
-        b.units[3].items[id].name = suite.into();
+        b.units[0].items[w].rename(probe);
+        b.units[3].items[id].rename(suite);
         b.units[3].hex = Some(field.into());
         let relief = btsim_core::smoke::probe_relief(&b, 0, 2, &trace);
         assert_eq!(relief > 0, sees, "{} with a neighbour's {} at {}: {}", probe, suite, field, relief);

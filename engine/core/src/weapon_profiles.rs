@@ -2,7 +2,7 @@
 // one fixed number in equipment.json.
 use crate::battle::{Battle, UnitId};
 use crate::equipment::{ItemId, Slot};
-use crate::weapon_rules::canonical_name;
+use crate::weapon_rules::{canon, canonical_name};
 
 pub const HEAVY_GAUSS_DAMAGE: [(&str, i64); 3] = [("short", 25), ("medium", 20), ("long", 10)];
 pub const HAG_GROUPING: i64 = 5;
@@ -21,22 +21,24 @@ pub const OUTSIDE_HEAT_CAP: i64 = 15;
 
 /// {bracket: damage} for a variable-damage weapon.
 pub fn variable_damage(b: &mut Battle, u: UnitId, w: ItemId) -> Option<[(&'static str, i64); 3]> {
-    let n = canonical_name(b, u, w);
-    if is_heavy_gauss(b, u, w) {
+    let f = canon(b, u, w);
+    if f.heavy_gauss {
         return Some(HEAVY_GAUSS_DAMAGE);
     }
-    for (frag, table) in [
-        ("SMALLVSP", [("short", 5), ("medium", 4), ("long", 3)]),
-        ("MEDIUMVSP", [("short", 9), ("medium", 7), ("long", 5)]),
-        ("LARGEVSP", [("short", 11), ("medium", 9), ("long", 7)]),
-        ("SNPPC", [("short", 10), ("medium", 8), ("long", 5)]),
-    ] {
-        if n.contains(frag) {
-            return Some(table);
-        }
-    }
-    None
+    f.variable.map(|i| VARIABLE_DAMAGE[i].1)
 }
+
+/// The row of `VARIABLE_DAMAGE` a canonical name belongs to.
+pub fn variable_of(n: &str) -> Option<usize> {
+    VARIABLE_DAMAGE.iter().position(|(frag, _)| n.contains(frag))
+}
+
+const VARIABLE_DAMAGE: [(&str, [(&str, i64); 3]); 4] = [
+    ("SMALLVSP", [("short", 5), ("medium", 4), ("long", 3)]),
+    ("MEDIUMVSP", [("short", 9), ("medium", 7), ("long", 5)]),
+    ("LARGEVSP", [("short", 11), ("medium", 9), ("long", 7)]),
+    ("SNPPC", [("short", 10), ("medium", 8), ("long", 5)]),
+];
 
 /// Bombast laser: kind -> (damage, TN, heat).
 /// A CHARGED laser's kind carries a "c" ("8c"): same damage and heat, but no extra to-hit number (Core p.185).
@@ -73,18 +75,16 @@ pub fn mpod_column_by_bracket(bracket: &str) -> i64 {
 }
 
 pub fn is_heavy_gauss(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    let n = canonical_name(b, u, w);
-    n.contains("HEAVYGAUSS") && !n.contains("IMPROVED")
+    canon(b, u, w).heavy_gauss
 }
 
 pub fn is_hag(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    canonical_name(b, u, w).starts_with("CLHAG")
+    canon(b, u, w).hag
 }
 
 /// The Silver Bullet Gauss Rifle (Core p.184, type C1/15, p.181): always a Cluster weapon of size 15 whose pellets strike one point at a time.
 pub fn is_silver_bullet(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    let n = canonical_name(b, u, w);
-    n.contains("SBGR") || n.contains("SILVERBULLET")
+    canon(b, u, w).silver_bullet
 }
 
 /// The first run of digits in the canonical name.
@@ -95,7 +95,7 @@ pub fn hag_size(b: &mut Battle, u: UnitId, w: ItemId) -> i64 {
 }
 
 pub fn is_mpod(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    canonical_name(b, u, w).contains("MPOD")
+    canon(b, u, w).mpod
 }
 
 pub fn is_infantry_pod(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
@@ -104,8 +104,7 @@ pub fn is_infantry_pod(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
 }
 
 pub fn is_mga(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    let n = canonical_name(b, u, w);
-    n.ends_with("MGA") || n.contains("MACHINEGUNARRAY")
+    canon(b, u, w).mga
 }
 
 /// Is this item name a bombast laser (when no `Battle` is at hand)?
@@ -124,7 +123,11 @@ pub fn is_rifle(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
 
 /// "ARROWIV" / "SNIPER" / "THUMPER" for a weapon fired by the Arrow IV rules, else None.
 pub fn artillery_kind(b: &mut Battle, u: UnitId, w: ItemId) -> Option<&'static str> {
-    let n = canonical_name(b, u, w);
+    canon(b, u, w).artillery
+}
+
+/// `artillery_kind` from the canonical name.
+pub fn artillery_of(n: &str) -> Option<&'static str> {
     if n.contains("ARROWIV") {
         return Some("ARROWIV");
     }

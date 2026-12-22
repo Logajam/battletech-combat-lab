@@ -59,6 +59,10 @@ mod catalog {
     }
 }
 
+/// SAFETY: this module has one thread (each web worker has its own instance and its own memory).
+#[global_allocator]
+static ALLOC: btsim_core::small_blocks::SmallBlocks<std::alloc::System> = unsafe { btsim_core::small_blocks::SmallBlocks::new(std::alloc::System) };
+
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Arc;

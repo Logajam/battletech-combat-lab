@@ -52,7 +52,7 @@ pub fn is_narc(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
 }
 
 pub fn is_atm(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    canonical_name(b, u, w).contains("ATM")
+    crate::weapon_rules::canon(b, u, w).atm
 }
 
 fn artemis_kind_of(m: &Mech, slot: ItemId) -> Option<i64> {
