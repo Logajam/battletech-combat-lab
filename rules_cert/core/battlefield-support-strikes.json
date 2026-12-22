@@ -1,0 +1,327 @@
+{
+ "book": "Core",
+ "title": "Battlefield Support (The Strike Card; Battlefield Support: Strikes; BFS Force Building)",
+ "pages": "152-157",
+ "order": 18,
+ "rules": [
+  {
+   "id": "CR-STRK-STRIKE-CARD-ANATOMY",
+   "name": "The Strike Card — Card Fields",
+   "page": "152",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "d3fb34ff32",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-BFS-AEROSPACE-EXCLUSION",
+   "name": "Aerospace Strikes Barred When BFS Aerospace Rules Used",
+   "page": "152",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "da1a8c88a3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-ATTACK-DIRECTION",
+   "name": "Strike Attack Direction",
+   "page": "152",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "65737ad4e8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-ONE-TIME-USE",
+   "name": "Strikes Are One-Time Use",
+   "page": "152",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "14df528853",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-WATER",
+   "name": "Strikes vs Submerged Targets",
+   "page": "152",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "5e2fe4c3e9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-PARTIAL-COVER",
+   "name": "Strikes and Partial Cover",
+   "page": "152",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "393cd7e9ab",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-DECLARING",
+   "name": "Declaring a Strike",
+   "page": "153",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "25b4760169",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-STRIKES-TABLE",
+   "name": "Battlefield Support — Strikes Table",
+   "page": "153",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "ed12563283",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-BLUFF",
+   "name": "Offensive Aerospace Support (Bluff)",
+   "page": "154",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "2b80dc4147",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-AIR-STRIKE",
+   "name": "Offensive Aerospace Support (Light/Heavy Air Strike)",
+   "page": "154",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "d4bae6e432",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-BOMBING",
+   "name": "Offensive Aerospace Support (Light/Heavy Bombing)",
+   "page": "154",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "8dc400552f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-STRAFING",
+   "name": "Offensive Aerospace Support (Strafing)",
+   "page": "154",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "d2e42e0f47",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-AIR-COVER",
+   "name": "Defensive Aerospace Support (Light/Heavy Air Cover)",
+   "page": "154",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "6309240675",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-HIDDEN-AEROSPACE",
+   "name": "Hidden Aerospace Strikes",
+   "page": "154",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "b949ada41e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-ARTILLERY-PREDESIGNATED",
+   "name": "Artillery Support — Pre-designated Hexes",
+   "page": "155",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "344501cb24",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-ARTILLERY-TARGETING",
+   "name": "Artillery Support — Targeting Non-Designated Hexes",
+   "page": "155",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "5087ae3dc0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-SCATTER-DIAGRAM",
+   "name": "Scatter Diagram",
+   "page": "155",
+   "status": "correct",
+   "code": [
+    "hex_attack.rs::scatter"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/hex_attack.rs"
+   ],
+   "note": "Used by the artillery the game does have.",
+   "record": "360ca212a0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-ARTILLERY-RESOLUTION",
+   "name": "Artillery Resolution",
+   "page": "155",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "3785797d7a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-RADIUS-DIAGRAM",
+   "name": "Radius Diagram",
+   "page": "156",
+   "status": "correct",
+   "code": [
+    "hex_munitions.rs::hex_and_ring",
+    "artillery.rs::area_strike"
+   ],
+   "proof": "read",
+   "record": "1361207222",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-COPPERHEAD",
+   "name": "Copperhead Artillery",
+   "page": "155-156",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "197ffc01ab",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-SMOKE",
+   "name": "Smoke Artillery",
+   "page": "156",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "1033ad13ba",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-MINEFIELD-TRIGGER",
+   "name": "Minefield Support — Triggering",
+   "page": "156",
+   "status": "correct",
+   "code": [
+    "hex_munitions.rs::trigger",
+    "hex_munitions.rs::Minefield::tn",
+    "hazards.rs::enter_hex"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/mine_replan.rs"
+   ],
+   "note": "Light 9, Medium 8, Heavy 7. A jump sets it off only where it lands; being displaced into the hex does too.",
+   "record": "c595660cc0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-MINEFIELD-PLACEMENT",
+   "name": "Minefield Support — Pre-designated Hexes and Stacking",
+   "page": "156",
+   "status": "partial",
+   "code": [
+    "hex_munitions.rs::lay_minefield",
+    "hex_munitions.rs::MINE_MAX_CLUSTERS"
+   ],
+   "proof": "read",
+   "note": "Mines come only from thunder rounds and mine dispensers, not before the battle. The limit of six groupings a side is right; nothing stops a thunder round laying mines in a water hex.",
+   "gap": "mines-small",
+   "record": "0bd592dba4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-MINEFIELD-RESOLUTION",
+   "name": "Minefield Support — Attack Results",
+   "page": "156",
+   "status": "correct",
+   "code": [
+    "hex_munitions.rs::trigger",
+    "hex_munitions.rs::MINE_GROUP_DAMAGE",
+    "physical.rs::location"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/mine_replan.rs"
+   ],
+   "note": "Front column of the Kick table for each grouping; one grouping used up each time it hurts something.",
+   "record": "79eba06b01",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-MINEFIELD-CLEARING",
+   "name": "Clearing Minefields",
+   "page": "156",
+   "status": "partial",
+   "code": [
+    "hex_munitions.rs::clear_by_blast",
+    "artillery.rs::area_strike",
+    "hex_attack.rs::prepare",
+    "tac_munitions.rs::clear_mines"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/mine_clear.rs"
+   ],
+   "note": "Artillery and a missile volley of 15 or more clear on 5+. A Thunderbolt 15 or 20 does not count as such a volley.",
+   "gap": "mines-small",
+   "record": "c0b37cfc30",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-MINEFIELD-PROBE",
+   "name": "Minefield Support — Probe",
+   "page": "156",
+   "status": "na",
+   "code": [
+    "hex_munitions.rs::lay_minefield"
+   ],
+   "note": "Every minefield in the game is laid in the open, so there is nothing for a probe to find.",
+   "record": "ea82014b32",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-FORCE-BUILDING-METHODS",
+   "name": "BFS Force Building — Methods",
+   "page": "157",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "b1ea1aa9a5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-COST-ALLOTMENT",
+   "name": "Cost Allotment",
+   "page": "157",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "81f6772bb1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-BV-INTEGRATION",
+   "name": "Battle Value Integration",
+   "page": "157",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "d926f67c29",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-STRK-PURCHASE-GUIDELINES",
+   "name": "Purchase Guidelines",
+   "page": "157",
+   "status": "na",
+   "note": "The game has no Battlefield Support Strikes. Artillery carried by 'Mechs is certified under Weapons and Equipment.",
+   "record": "8869dd4b94",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

@@ -1,0 +1,690 @@
+{
+ "book": "Core",
+ "title": "Movement",
+ "pages": "42-53",
+ "order": 2,
+ "rules": [
+  {
+   "id": "CR-MOVE-PHASE-OVERVIEW",
+   "name": "Movement Phase — Overview",
+   "page": "44",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::phase_movement",
+    "forces.rs::Activation::next",
+    "play_session.rs::Screen::movement_once",
+    "web/play_questions.js::HANDLERS.movement",
+    "web/play_questions.js::commitMove"
+   ],
+   "proof": "read",
+   "note": "Each unit moves once, one at a time, before any attack.",
+   "record": "326777dc23",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-HIDDEN-UNITS-SELECTION",
+   "name": "Hidden Units and Movement Selections",
+   "page": "44",
+   "status": "missing",
+   "note": "Hidden units are not in the game.",
+   "gap": "hidden-units",
+   "record": "42eef299e0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-MOVEMENT-MODES",
+   "name": "Movement Modes / Movement Selection",
+   "page": "44",
+   "status": "correct",
+   "code": [
+    "move_options.rs::movement_options_all",
+    "orchestrator.rs::move_budget",
+    "orchestrator.rs::reset_movement_state",
+    "play_session.rs::Screen::movement_once"
+   ],
+   "proof": "read",
+   "note": "Stand still, walk, run or jump; one mode for the whole move.",
+   "record": "9c5442ae64",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-ALTERED-SPEED",
+   "name": "Altered Speed",
+   "page": "44",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::compute_walk_mp",
+    "mech_state.rs::running_mp_at",
+    "mech_state.rs::compute_jump_mp",
+    "heat.rs::mp_penalty_for",
+    "equipment_systems.rs::run_multiplier_by_boosters"
+   ],
+   "proof": "read",
+   "note": "Running MP worked out again from the changed Walking MP, rounded up.",
+   "record": "3858dac033",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-LEG-DAMAGE-MP-FLOOR",
+   "name": "Damage — Minimum Walking MP from Leg Damage",
+   "page": "44",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::damage_walk_mp",
+    "mech_state.rs::compute_walk_mp"
+   ],
+   "proof": "read",
+   "note": "Leg damage alone never goes under 1 Walking MP while a leg is left; heat may.",
+   "record": "40b366dd67",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-MODE-SPECIAL-CASES",
+   "name": "Movement Modes — Special Cases",
+   "page": "44",
+   "status": "partial",
+   "code": [
+    "move_options.rs::movement_options_all",
+    "drawn_route.rs::UnitWalk::of_standup",
+    "orchestrator.rs::do_move"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_stand_is_always_a_run"
+   ],
+   "note": "Everything but standing up: right.",
+   "gap": "stand-run",
+   "record": "a2472f92ca",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-STANDING-STILL",
+   "name": "Standing Still",
+   "page": "44",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::reset_movement_state",
+    "combat.rs::mode_to_amm",
+    "combat.rs::fc_to_tmm"
+   ],
+   "proof": "read",
+   "note": "No heat, no modifier. A twist does not count as moving.",
+   "record": "105aba92cb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-TACTICS-PSR",
+   "name": "Tactics: Piloting Skill Rolls",
+   "page": "44",
+   "status": "na",
+   "note": "Advice, not a rule.",
+   "record": "f3fdbb0b2f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-MOVEMENT-DICE",
+   "name": "Tactics: Movement Dice (tracking aid)",
+   "page": "44",
+   "status": "na",
+   "note": "A table aid for people; the game shows each unit's modifier itself.",
+   "record": "061c156c4b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-WALKING",
+   "name": "Walking",
+   "page": "45",
+   "status": "correct",
+   "code": [
+    "move_options.rs::movement_options_all",
+    "combat.rs::mode_to_amm",
+    "heat.rs::WALK_HEAT"
+   ],
+   "proof": "read",
+   "record": "3ed2028861",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-RUNNING",
+   "name": "Running",
+   "page": "45",
+   "status": "correct",
+   "code": [
+    "move_options.rs::movement_options_all",
+    "mech_state.rs::running_mp_at",
+    "combat.rs::mode_to_amm",
+    "heat.rs::RUN_HEAT",
+    "step_walk.rs::Walker::step"
+   ],
+   "proof": "read",
+   "note": "No backward steps while running.",
+   "record": "f23227033f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-JUMPING",
+   "name": "Jumping (mode)",
+   "page": "45",
+   "status": "correct",
+   "code": [
+    "combat.rs::build_jump_states",
+    "combat.rs::mode_to_amm",
+    "heat.rs::movement_heat"
+   ],
+   "proof": "read",
+   "note": "See CR-MOVE-JUMPING-MOVEMENT.",
+   "record": "5cf765e26c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-BASICS",
+   "name": "Movement Basics",
+   "page": "45",
+   "status": "correct",
+   "code": [
+    "pathfinder.rs::build_terrain_aware",
+    "terrain_rules.rs::step_cost",
+    "step_walk.rs::Walker::step"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/step_walk.rs"
+   ],
+   "note": "One MP a hexside to turn, the cost of the hex to enter it.",
+   "record": "25019f9294",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-FACING",
+   "name": "Facing",
+   "page": "46",
+   "status": "correct",
+   "code": [
+    "pathfinder.rs::build_terrain_aware",
+    "step_walk.rs::Walker::step",
+    "terrain_rules.rs::turn_psrs"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/step_walk.rs"
+   ],
+   "record": "55b553aace",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-GROUND-MOVEMENT",
+   "name": "Ground Movement — Base Cost and Partial Hexes",
+   "page": "46",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::BASE_ENTRY_COST",
+    "board_parser.rs::parse_board_file"
+   ],
+   "proof": "read",
+   "note": "Half hexes at the map's edge are not part of a board.",
+   "record": "843304cf34",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-BACKWARD",
+   "name": "Backward Movement",
+   "page": "46",
+   "status": "correct",
+   "code": [
+    "pathfinder.rs::build_terrain_aware",
+    "step_walk.rs::Walker::step",
+    "terrain_rules.rs::step_cost"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/step_walk.rs"
+   ],
+   "note": "Walking only.",
+   "record": "138652a1de",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-INVOLUNTARY",
+   "name": "Involuntary Movement",
+   "page": "46",
+   "status": "correct",
+   "code": [
+    "movement_attacks.rs::displacement",
+    "domino.rs::displace_into_occupied"
+   ],
+   "proof": "read",
+   "note": "Costs no MP; its rules are under Displacement (p.113).",
+   "record": "6f883bcee2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-TERRAIN",
+   "name": "Terrain — MP Cost and Difficult Terrain",
+   "page": "46",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::terrain_cost",
+    "orchestrator.rs::walk_path",
+    "orchestrator.rs::after_fall_midmove"
+   ],
+   "proof": "read",
+   "note": "A failed roll on the way stops the move there.",
+   "record": "de6858752a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-LEVEL-CHANGE",
+   "name": "Level Change",
+   "page": "46",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::MAX_LEVEL_CHANGE",
+    "terrain_rules.rs::ELEVATION_COST_PER_LEVEL"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/superheavy_terrain.rs"
+   ],
+   "record": "a1d8dcbf30",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-BACKWARD-LEVEL-CHANGE",
+   "name": "Backward Level Change",
+   "page": "46",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::step_psrs",
+    "terrain_rules.rs::step_psr_causes",
+    "orchestrator.rs::walk_path"
+   ],
+   "proof": "read",
+   "note": "One level at most, with a roll at +0; a failure falls in the hex it was leaving.",
+   "record": "204a1d36d6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-BUILDING-LEVEL-CHANGE",
+   "name": "Level Change — Buildings / Roofs",
+   "page": "46-47",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::prepare_board"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/building_entry.rs"
+   ],
+   "note": "Roof to roof only, level or one down. Buildings stay passive terrain: see Urban Combat.",
+   "record": "0c3a6885ed",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-HIP-DAMAGE",
+   "name": "Hip Damage — Level Change Limit",
+   "page": "47",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::ground_level_limited",
+    "mech_state.rs::ground_limit",
+    "terrain_rules.rs::max_level_change",
+    "terrain_rules.rs::step_cost"
+   ],
+   "proof": "read",
+   "record": "e3480aee7f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-PROHIBITED-TERRAIN",
+   "name": "Prohibited Terrain",
+   "page": "47",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::prepare_board",
+    "combat.rs::build_jump_states"
+   ],
+   "proof": "read",
+   "record": "41b03e3341",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-STACKED-TERRAIN",
+   "name": "Stacked Terrain",
+   "page": "47",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::terrain_cost"
+   ],
+   "proof": "read",
+   "note": "Every terrain in the hex is added up.",
+   "record": "24cda9960d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-COSTS-TABLE",
+   "name": "Movement Costs Table",
+   "page": "48",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::terrain_cost",
+    "terrain_rules.rs::woods_cost",
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::step_psrs",
+    "terrain_rules.rs::step_psr_causes",
+    "terrain_rules.rs::psr_modifier",
+    "orchestrator.rs::landing_psr"
+   ],
+   "proof": "read",
+   "note": "Each row compared with the table. Unstable ground and bridges are not in the game (listed under The Battlefield).",
+   "record": "b06cb50686",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-OCCUPIED-HEXES",
+   "name": "Occupied Hexes",
+   "page": "48",
+   "status": "correct",
+   "code": [
+    "forces.rs::blocked_xy",
+    "forces.rs::occupied_labels",
+    "move_options.rs::blocked_hexes"
+   ],
+   "proof": "read",
+   "note": "Friends may be walked through, enemies not unless immobile; nobody stops in an occupied hex.",
+   "record": "a6b050b4ab",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-MINIMUM-MOVEMENT",
+   "name": "Minimum Movement",
+   "page": "49",
+   "status": "correct",
+   "code": [
+    "ranged_combat.rs::minimum_move",
+    "move_options.rs::movement_options_all"
+   ],
+   "proof": "read",
+   "note": "One hex forward or back by walking or running, when it could not afford any.",
+   "record": "9810641e42",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-IMMOBILE",
+   "name": "Immobile",
+   "page": "49",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::is_immobile",
+    "mech_state.rs::legs_gone",
+    "attack_resolution.rs::target_tmm",
+    "move_options.rs::movement_options_all"
+   ],
+   "proof": "read",
+   "note": "Shut down, crew out, or no legs. A 'Mech merely at 0 MP is not immobile.",
+   "record": "d6159b3c47",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-STACKING",
+   "name": "Stacking Limit",
+   "page": "49",
+   "status": "correct",
+   "code": [
+    "forces.rs::occupied_labels",
+    "domino.rs::displace_into_occupied"
+   ],
+   "proof": "read",
+   "note": "One 'Mech a hex. The larger limit for a superheavy is under Appendix C.",
+   "record": "4ec79adb6a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-JUMPING-MOVEMENT",
+   "name": "Jumping Movement — Core Rules",
+   "page": "50",
+   "status": "correct",
+   "code": [
+    "combat.rs::build_jump_states",
+    "move_options.rs::movement_options_all",
+    "mech_state.rs::compute_jump_mp",
+    "orchestrator.rs::landing_psr"
+   ],
+   "proof": "read",
+   "note": "Any final facing, no terrain cost, one MP a hex.",
+   "record": "d13623774b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-JUMP-INTO-WATER",
+   "name": "Jumping Into Water",
+   "page": "50",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::landing_psr",
+    "piloting_rolls.rs::resolve_fall",
+    "water.rs::fall_damage_divisor"
+   ],
+   "proof": "read",
+   "note": "A failed roll falls as many levels as the water is deep, halved.",
+   "record": "02b98e450b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-JUMP-OUT-OF-WATER",
+   "name": "Jumping Out of Water",
+   "page": "50",
+   "status": "correct",
+   "code": [
+    "water.rs::jump_mp_lost",
+    "water.rs::jump_mp"
+   ],
+   "proof": "read",
+   "record": "a17ac1bb0e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-JUMPING-LEVEL-CHANGE",
+   "name": "Jumping Level Change",
+   "page": "50",
+   "status": "wrong",
+   "code": [
+    "combat.rs::build_jump_states",
+    "combat.rs::JUMP_BLOCK_MARGIN"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_jump_uses_only_the_straight_line"
+   ],
+   "note": "The height limit is right; it is tested on one path only.",
+   "gap": "jump-path",
+   "record": "07ac1bbfcc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-SHORTEST-PATH",
+   "name": "Jumping — Shortest Path",
+   "page": "51",
+   "status": "wrong",
+   "code": [
+    "combat.rs::build_jump_states"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_jump_uses_only_the_straight_line"
+   ],
+   "note": "A legal jump is refused when a tall hex stands on the straight line and another equally short way is open.",
+   "gap": "jump-path",
+   "record": "03f8911f8b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-PRONE",
+   "name": "Prone BattleMechs",
+   "page": "51",
+   "status": "partial",
+   "code": [
+    "mech_state.rs::Mech",
+    "orchestrator.rs::phase_movement",
+    "orchestrator.rs::turn_while_down",
+    "piloting_rolls.rs::resolve_fall"
+   ],
+   "proof": "read",
+   "note": "A 'Mech that cannot get up (gyro or legs gone) is turned by the game, not its player.",
+   "gap": "down-turn",
+   "record": "63960e6f0b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-DROPPING-TO-GROUND",
+   "name": "Dropping to the Ground",
+   "page": "51",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::drop_cost",
+    "orchestrator.rs::drop_to_ground",
+    "web/play_questions.js::HANDLERS.movement"
+   ],
+   "proof": "read",
+   "note": "Not offered in the same move as a stand (rare).",
+   "record": "6034eaf877",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-MOVING-WHILE-PRONE",
+   "name": "Moving While Prone",
+   "page": "51",
+   "status": "partial",
+   "code": [
+    "orchestrator.rs::prone_turn",
+    "orchestrator.rs::prone_turn_cost",
+    "orchestrator.rs::prone_mp_left",
+    "orchestrator.rs::stand_deciding"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_stand_is_always_a_run"
+   ],
+   "gap": "stand-run",
+   "record": "5b60b2900d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-STANDING-UP",
+   "name": "Standing Up",
+   "page": "51",
+   "status": "partial",
+   "code": [
+    "piloting_rolls.rs::stand_up_tries",
+    "piloting_rolls.rs::resolve_stand_attempt",
+    "piloting_rolls.rs::can_stand",
+    "orchestrator.rs::stand_deciding",
+    "drawn_route.rs::UnitWalk::of_standup",
+    "web/play_questions.js::HANDLERS.stand_up"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_stand_is_always_a_run",
+    "tests/drawn_stand_charge.rs",
+    "tests/careful_stand.rs"
+   ],
+   "note": "2 MP a try, the roll at -1, any facing, who can stand: right. The move after it is always a run.",
+   "gap": [
+    "stand-run",
+    "stand-five-hits"
+   ],
+   "record": "95ff9468be",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-WATER",
+   "name": "Movement in Water",
+   "page": "51",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::terrain_cost",
+    "terrain_rules.rs::prepare_board",
+    "terrain_rules.rs::step_cost",
+    "water.rs::state_at",
+    "terrain_rules.rs::step_psr_causes"
+   ],
+   "proof": "read",
+   "note": "Depth counts as levels, and adds the water's own cost.",
+   "record": "36dce2f09f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-PAVEMENT",
+   "name": "Movement on Pavement",
+   "page": "53",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::is_paved",
+    "terrain_rules.rs::step_cost"
+   ],
+   "proof": "read",
+   "record": "b0613855bb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-ROAD",
+   "name": "Road Movement",
+   "page": "53",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::is_paved",
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::ROAD_LEVEL_CHANGE_DISCOUNT"
+   ],
+   "proof": "read",
+   "note": "Road to road: the other terrain in the hex and one level of climb cost nothing.",
+   "record": "32fbb923b4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-BRIDGE",
+   "name": "Bridge Movement",
+   "page": "53",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::UNSUPPORTED_FEATURES"
+   ],
+   "note": "A map with a bridge is refused.",
+   "gap": "bridges",
+   "record": "cd2abb68f5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-HIDDEN-UNITS-REVEAL",
+   "name": "Hidden Units — Revealed by Movement",
+   "page": "53",
+   "status": "missing",
+   "gap": "hidden-units",
+   "record": "35283254f1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MOVE-TAG-DESIGNATION",
+   "name": "TAG Designation Timing",
+   "page": "53",
+   "status": "correct",
+   "code": [
+    "tag.rs::designation_units",
+    "tag.rs::device_step",
+    "tag.rs::declare_stance",
+    "web/play_questions.js::HANDLERS.tag"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/c3_master_tag.rs"
+   ],
+   "note": "After all movement, before the ranged attacks; the twist is declared with it.",
+   "record": "44a72cb309",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

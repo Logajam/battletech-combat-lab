@@ -1,0 +1,853 @@
+{
+ "book": "Core",
+ "title": "Appendices",
+ "pages": "234-241",
+ "order": 13,
+ "rules": [
+  {
+   "id": "CR-APX-TRI-SCOPE",
+   "name": "Appendix A — Tripods (Scope)",
+   "page": "236",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::QUAD_TYPES",
+    "mech_state.rs::is_quad",
+    "mech_state.rs::is_superheavy",
+    "mech_state.rs::SUPERHEAVY_MIN_TONS"
+   ],
+   "proof": "read",
+   "note": "How the game knows each kind of 'Mech.",
+   "record": "5388e64f25",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-DEDICATED-CREW",
+   "name": "Tripod Dedicated Crew",
+   "page": "236",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::Mech::new",
+    "mech_state.rs::has_technical_officer"
+   ],
+   "proof": "read",
+   "note": "Pilot and gunner; the superheavy's officer as a command console.",
+   "record": "6efbc71b9c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-DEDICATED-PILOT",
+   "name": "Tripod Dedicated Pilot",
+   "page": "236",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::tripod_pilot_modifier",
+    "mech_state.rs::physical_attacker_modifier",
+    "piloting_rolls.rs::mech_items"
+   ],
+   "proof": "read",
+   "record": "7f4310fd0d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-DEDICATED-GUNNER",
+   "name": "Tripod Dedicated Gunnery Officer",
+   "page": "236",
+   "status": "partial",
+   "code": [
+    "mech_state.rs::tripod_gunner_modifier",
+    "split_fire.rs::refusal",
+    "split_fire.rs::SECONDARY_MODIFIER"
+   ],
+   "proof": "read",
+   "note": "The +2 with the gunner out is right. A tripod still pays for a second target like any other 'Mech.",
+   "gap": "tripod-gunner",
+   "record": "dfbb857ba7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-DEDICATED-TECH-OFFICER",
+   "name": "Tripod Dedicated Technical Officer",
+   "page": "236",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::technical_officer_bonus",
+    "mech_state.rs::has_command_console",
+    "heat.rs::check_ammo_explosion"
+   ],
+   "proof": "read",
+   "record": "7d48709182",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-FACING-CHANGE",
+   "name": "Tripod Facing Change",
+   "page": "236",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::ground_limit",
+    "pathfinder.rs::build_terrain_aware",
+    "step_walk.rs::Walker::step"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/lateral_moves.rs"
+   ],
+   "note": "Forced entry into a building is not in the game (see buildings).",
+   "record": "0cd769269e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-LATERAL-SHIFT",
+   "name": "Tripod Lateral Shift",
+   "page": "236",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::ground_limit",
+    "pathfinder.rs::build_terrain_aware",
+    "step_walk.rs::Walker::step"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/lateral_moves.rs"
+   ],
+   "note": "Forced entry into a building is not in the game (see buildings).",
+   "record": "f003fd1b11",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-FIRING-ARCS",
+   "name": "Tripod Firing Arcs",
+   "page": "236-237",
+   "status": "correct",
+   "code": [
+    "arcs.rs::tripod_leg_offset",
+    "arcs.rs::leg_offsets",
+    "arcs.rs::unavailable"
+   ],
+   "proof": "read",
+   "record": "519427ec93",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-TORSO-TWIST",
+   "name": "Tripod Torso Twists",
+   "page": "236",
+   "status": "correct",
+   "code": [
+    "arcs.rs::twist_offsets"
+   ],
+   "proof": "read",
+   "record": "147756b378",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-PARTIAL-COVER",
+   "name": "Tripod Partial Cover",
+   "page": "236",
+   "status": "partial",
+   "code": [
+    "attack_resolution.rs::resolve_hit",
+    "los.rs::trace_los_path",
+    "physical.rs::base_tn_for"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/core_cert.rs::gap_water_cover_against_a_punch"
+   ],
+   "note": "Every leg is protected from fire. The water part goes with the physical-attack gap.",
+   "gap": "water-punch",
+   "record": "7c21fa5363",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-FIRING-PRONE",
+   "name": "Tripod Firing While Prone",
+   "page": "236",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::prone_fire",
+    "attack_resolution.rs::TRIPOD_PRONE_FIRE_MODIFIER"
+   ],
+   "proof": "read",
+   "record": "b65ee72d82",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-PHYSICAL-ARC",
+   "name": "Tripod Physical Attack Arc",
+   "page": "236",
+   "status": "correct",
+   "code": [
+    "physical.rs::Reach::new",
+    "arcs.rs::current_action"
+   ],
+   "proof": "read",
+   "record": "a61af7111b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-HIT-LOCATION-LEGS",
+   "name": "Tripod Leg Hit Location",
+   "page": "236",
+   "status": "correct",
+   "code": [
+    "hit_location.rs::tripod_subroll",
+    "hit_location.rs::resolve_hit_location_once",
+    "damage_resolution.rs::transfer_map"
+   ],
+   "proof": "read",
+   "record": "e44b44bc63",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-LEG-DESTRUCTION",
+   "name": "Tripod Leg Destruction",
+   "page": "237",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::legs_gone",
+    "mech_state.rs::destroyed_leg_count",
+    "mech_state.rs::is_immobile"
+   ],
+   "proof": "read",
+   "record": "7e0eab8f7c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-PILOT-DAMAGE",
+   "name": "Tripod Pilot Damage",
+   "page": "237",
+   "status": "partial",
+   "code": [
+    "mech_state.rs::pilot_hit",
+    "piloting_rolls.rs::resolve_consciousness_checks",
+    "piloting_rolls.rs::resolve_end_phase_wakeup",
+    "piloting_rolls.rs::resolve_fall"
+   ],
+   "proof": "read",
+   "note": "Each crew member stays awake or not alone and the gunner takes over. The crew shares one count of hits, so an explosion or a fall hurts all of them together.",
+   "gap": "tripod-crew",
+   "record": "2636e0b2eb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-PSR-BONUS",
+   "name": "Tripod Piloting Skill Roll Modifier",
+   "page": "237",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::TRIPOD_PSR_MODIFIER",
+    "piloting_rolls.rs::mech_items"
+   ],
+   "proof": "read",
+   "record": "0ac6060b13",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-MUD",
+   "name": "Tripod Mud",
+   "page": "237",
+   "status": "wrong",
+   "code": [
+    "terrain_rules.rs::turn_psrs",
+    "orchestrator.rs::walk_path"
+   ],
+   "proof": "read",
+   "note": "The game makes them roll like a biped.",
+   "gap": "mud-legs",
+   "record": "cad7c4bffa",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-TRI-SKILL-RATINGS",
+   "name": "Tripod Crew Skill Ratings",
+   "page": "237",
+   "status": "correct",
+   "code": [
+    "setup.rs::attach_mech_config"
+   ],
+   "proof": "read",
+   "note": "One Gunnery and one Piloting for the whole crew.",
+   "record": "4919a07ded",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-SCOPE",
+   "name": "Appendix B — Quads (Scope)",
+   "page": "238",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::QUAD_TYPES",
+    "mech_state.rs::is_quad",
+    "mech_state.rs::is_superheavy",
+    "mech_state.rs::SUPERHEAVY_MIN_TONS"
+   ],
+   "proof": "read",
+   "note": "How the game knows each kind of 'Mech.",
+   "record": "0b6c4e48ae",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-LATERAL-SHIFT",
+   "name": "Quad Lateral Shift",
+   "page": "238",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::ground_limit",
+    "pathfinder.rs::build_terrain_aware",
+    "step_walk.rs::Walker::step"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/lateral_moves.rs"
+   ],
+   "note": "Forced entry into a building is not in the game (see buildings).",
+   "record": "1e3d1f2d2e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-STANDING-UP",
+   "name": "Quad Standing Up",
+   "page": "238",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::resolve_stand_attempt",
+    "piloting_rolls.rs::resolve_careful_stand"
+   ],
+   "proof": "read",
+   "record": "f492d51d40",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-TORSO-TWIST",
+   "name": "Quad Torso Twists",
+   "page": "238",
+   "status": "correct",
+   "code": [
+    "arcs.rs::twist_offsets"
+   ],
+   "proof": "read",
+   "record": "9a0aa3d7ce",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-PARTIAL-COVER",
+   "name": "Quad Partial Cover",
+   "page": "238",
+   "status": "partial",
+   "code": [
+    "attack_resolution.rs::resolve_hit",
+    "los.rs::trace_los_path",
+    "physical.rs::base_tn_for"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/core_cert.rs::gap_water_cover_against_a_punch"
+   ],
+   "note": "Every leg is protected from fire. The water part goes with the physical-attack gap.",
+   "gap": "water-punch",
+   "record": "d939abc093",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-FIRING-PRONE",
+   "name": "Quad Firing While Prone",
+   "page": "238",
+   "status": "partial",
+   "code": [
+    "attack_resolution.rs::prone_fire"
+   ],
+   "proof": "read",
+   "note": "Right, but with a leg gone the game picks the propping leg.",
+   "gap": "prop-arm",
+   "record": "6013dc00b0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-KICK",
+   "name": "Quad Kick Attacks (incl. Mule Kick)",
+   "page": "238",
+   "status": "correct",
+   "code": [
+    "physical.rs::quad_kick_options",
+    "physical.rs::Reach::new",
+    "physical.rs::kick_table"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "record": "620c631394",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-PUSH",
+   "name": "Quad Push Attacks",
+   "page": "238",
+   "status": "correct",
+   "code": [
+    "physical.rs::push_option",
+    "clubs.rs::can_wield"
+   ],
+   "proof": "read",
+   "record": "3e7be53b45",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-LEG-DESTRUCTION",
+   "name": "Quad Leg Destruction",
+   "page": "238",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::damage_walk_mp",
+    "mech_state.rs::live_hip_legs",
+    "mech_state.rs::ground_limit",
+    "piloting_rolls.rs::mech_items",
+    "attack_resolution.rs::prone_fire"
+   ],
+   "proof": "read",
+   "record": "03906f813a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-TORSO-DESTRUCTION",
+   "name": "Quad Torso Destruction",
+   "page": "238",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::Mech::new",
+    "damage_resolution.rs::apply_damage"
+   ],
+   "proof": "read",
+   "note": "The table of which leg hangs on which torso.",
+   "record": "e522acd7ee",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-HIP-CRIT",
+   "name": "Quad Critical Hit — Hip",
+   "page": "238",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::live_hip_legs",
+    "mech_state.rs::damage_walk_mp",
+    "attack_resolution.rs::prone_fire",
+    "physical.rs::quad_kick_options"
+   ],
+   "proof": "read",
+   "record": "1e87e96444",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-LEG-ACTUATOR-CRIT",
+   "name": "Quad Critical Hit — Lower/Upper Leg Actuators",
+   "page": "238",
+   "status": "correct",
+   "code": [
+    "physical.rs::quad_kick_options"
+   ],
+   "proof": "read",
+   "record": "369927f54a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-PSR-BONUS",
+   "name": "Quad Piloting Skill Roll Modifier",
+   "page": "239",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::QUAD_PSR_MODIFIER",
+    "piloting_rolls.rs::mech_items"
+   ],
+   "proof": "read",
+   "note": "As changed by the errata: every piloting roll.",
+   "record": "6e9798ad6a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-MUD",
+   "name": "Quad Mud",
+   "page": "239",
+   "status": "wrong",
+   "code": [
+    "terrain_rules.rs::turn_psrs",
+    "orchestrator.rs::walk_path"
+   ],
+   "proof": "read",
+   "note": "The game makes them roll like a biped.",
+   "gap": "mud-legs",
+   "record": "e12846581f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-HULL-BREACH",
+   "name": "Quad Hull Breaches",
+   "page": "239",
+   "status": "correct",
+   "code": [
+    "water.rs::breach"
+   ],
+   "proof": "read",
+   "record": "2762fee5a4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-SUPPORT-LIMIT",
+   "name": "Quad Roof/Bridge Support Limit",
+   "page": "239",
+   "status": "missing",
+   "note": "No roof ever gives way in the game.",
+   "gap": "buildings",
+   "record": "78478da58c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-HIT-LOCATION-TABLE",
+   "name": "Quad 'Mech Hit Location Table",
+   "page": "239",
+   "status": "correct",
+   "code": [
+    "hit_location.rs::resolve_hit_location_once",
+    "physical.rs::quad_kick_location",
+    "physical.rs::quad_punch_location",
+    "physical.rs::kick_table",
+    "physical.rs::punch_table"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "note": "Every cell read against the tables.",
+   "record": "3abab67a3c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-KICK-LOCATION-TABLE",
+   "name": "Quad 'Mech Kick Location Table",
+   "page": "239",
+   "status": "correct",
+   "code": [
+    "hit_location.rs::resolve_hit_location_once",
+    "physical.rs::quad_kick_location",
+    "physical.rs::quad_punch_location",
+    "physical.rs::kick_table",
+    "physical.rs::punch_table"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "note": "Every cell read against the tables.",
+   "record": "10c31977c2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-QUAD-PUNCH-LOCATION-TABLE",
+   "name": "Quad 'Mech Punch Location Table",
+   "page": "239",
+   "status": "correct",
+   "code": [
+    "hit_location.rs::resolve_hit_location_once",
+    "physical.rs::quad_kick_location",
+    "physical.rs::quad_punch_location",
+    "physical.rs::kick_table",
+    "physical.rs::punch_table"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "note": "Every cell read against the tables.",
+   "record": "a0f0e8b7a7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-SCOPE",
+   "name": "Appendix C — Superheavies (Scope)",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::QUAD_TYPES",
+    "mech_state.rs::is_quad",
+    "mech_state.rs::is_superheavy",
+    "mech_state.rs::SUPERHEAVY_MIN_TONS"
+   ],
+   "proof": "read",
+   "note": "How the game knows each kind of 'Mech.",
+   "record": "71b1cb600d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-TERRAIN-MP",
+   "name": "Superheavy Terrain MP Cost",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::terrain_cost"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/superheavy_terrain.rs"
+   ],
+   "record": "fe5bbe0e65",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-OCCUPIED-HEXES",
+   "name": "Superheavy Occupied Hexes",
+   "page": "240",
+   "status": "ruling",
+   "code": [
+    "forces.rs::blocked_xy",
+    "forces.rs::occupied_labels"
+   ],
+   "proof": "read",
+   "note": "Not built: the owner left it out (2026-12-18).",
+   "gap": "superheavy-stacking",
+   "record": "07ddd21659",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-TN-MODIFIERS",
+   "name": "Superheavy Target Number Modifiers",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::target_size_modifier",
+    "attack_resolution.rs::target_tmm",
+    "los.rs::trace_los_path"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/superheavy_terrain.rs"
+   ],
+   "record": "5cd8de80a6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-HEIGHT",
+   "name": "Superheavy Levels and Height",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "los.rs::mech_height",
+    "los.rs::SUPERHEAVY_STANDING",
+    "los.rs::SUPERHEAVY_PRONE"
+   ],
+   "proof": "read",
+   "record": "8be435d50d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-PARTIAL-COVER",
+   "name": "Superheavy Partial Cover Modifier",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "los.rs::trace_los_path",
+    "los.rs::SUPERHEAVY_COVER_STEP"
+   ],
+   "proof": "read",
+   "note": "The building case is under CR-APX-SH-BUILDING-PARTIAL-COVER.",
+   "record": "7057f02cf6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-TERRAIN-MODIFIERS",
+   "name": "Superheavy Terrain Modifiers",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "los.rs::trace_los_path"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/superheavy_terrain.rs"
+   ],
+   "record": "fdfe0f97ff",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-WATER-COMBAT",
+   "name": "Superheavy Combat in Water",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "water.rs::state_at",
+    "water.rs::WADING",
+    "water.rs::combat_state",
+    "water.rs::blocked_weapon_ids",
+    "water.rs::kick_table_weapon_ids"
+   ],
+   "proof": "read",
+   "record": "39e6855f37",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-HIT-LOCATION",
+   "name": "Superheavy Hit Location",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "hit_location.rs::table_for",
+    "hit_location.rs::resolve_hit_location"
+   ],
+   "proof": "read",
+   "record": "51a8c91d0e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-PHYSICAL-ATTACKS",
+   "name": "Superheavy Physical Attack Modifier",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::SUPERHEAVY_PHYSICAL_MODIFIER",
+    "mech_state.rs::physical_attacker_modifier"
+   ],
+   "proof": "read",
+   "record": "ca377cee30",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-DIFFERENT-LEVELS-TABLE",
+   "name": "Different Levels Table (Superheavy 'Mechs)",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "physical.rs::superheavy_options",
+    "physical.rs::reachable",
+    "charge.rs::to_hit"
+   ],
+   "proof": "read",
+   "note": "The six rows compared.",
+   "record": "cf4dcc7b9e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-CRITICAL-SLOTS",
+   "name": "Superheavy Applying Critical Hits",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_explosion",
+    "damage_resolution.rs::resolve_slot_hit"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "467dd7d3d4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-COMPONENT-EXPLOSIONS",
+   "name": "Superheavy Component Explosions",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_explosion",
+    "damage_resolution.rs::resolve_slot_hit"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "a023deb3f6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-ENGINE-CRIT",
+   "name": "Superheavy Critical Hit — Engine",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::engine_hits_to_destroy"
+   ],
+   "proof": "read",
+   "record": "976ae6b6f0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-UNDERWATER-ATTACKS",
+   "name": "Superheavy Underwater Attacks Table",
+   "page": "240",
+   "status": "correct",
+   "code": [
+    "water.rs::state_at",
+    "water.rs::WADING",
+    "water.rs::combat_state",
+    "water.rs::blocked_weapon_ids",
+    "water.rs::kick_table_weapon_ids"
+   ],
+   "proof": "read",
+   "record": "b2c2bf8c1e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-BUILDINGS-MOVEMENT",
+   "name": "Superheavy Buildings and Movement",
+   "page": "241",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::prepare_board"
+   ],
+   "note": "Nobody goes inside a building in the game yet.",
+   "gap": "buildings",
+   "record": "8820e9ea99",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-FORCED-ENTRY",
+   "name": "Superheavy Forced Entry",
+   "page": "241",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::prepare_board"
+   ],
+   "note": "Nobody goes inside a building in the game yet.",
+   "gap": "buildings",
+   "record": "1e0d26a6bf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-CAREFUL-ENTRY",
+   "name": "Superheavy Careful Entry",
+   "page": "241",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::prepare_board"
+   ],
+   "note": "Nobody goes inside a building in the game yet.",
+   "gap": "buildings",
+   "record": "69b5f2e5cc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-BUILDING-PARTIAL-COVER",
+   "name": "Superheavy Partial Cover from Buildings",
+   "page": "241",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::prepare_board"
+   ],
+   "note": "Nobody goes inside a building in the game yet.",
+   "gap": "buildings",
+   "record": "e3020f37c3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-APX-SH-ATTACKING-IN-BUILDINGS",
+   "name": "Superheavy Attacking Targets in Buildings",
+   "page": "241",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::prepare_board"
+   ],
+   "note": "Nobody goes inside a building in the game yet.",
+   "gap": "buildings",
+   "record": "18f7680ea8",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

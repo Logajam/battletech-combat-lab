@@ -10,7 +10,7 @@ repo `mm-data` `8100b7b6`. Nothing was built or run except file counts. Books: C
 Eras), TO:AR / TO:AUE (Tactical Operations), TM (TechManual), TW (Total Warfare).
 
 Contents: 1 the plan in short; 2 the owner's answers; 3 files; 4 which book wins; 5 the five hidden assumptions; 6 each unit type; 7 what cuts across
-all of them; 8 the up / down arrows; 9 new actions and their homes; 10 build order; 11 risks; 12 tests; 13 assumed without asking; 14 gaps; 15 the build spec's open questions.
+all of them; 8 the up / down arrows; 9 new actions and their homes; 10 build order; 11 risks; 12 tests; 13 assumed without asking; 14 gaps; 15 the first build spec's questions; 16 buildings, Core beside TW.
 
 ---
 
@@ -580,6 +580,8 @@ Sizes are relative: S is about one of last month's rules batches, M two or three
 | B1 | **Buildings to enter and damage** (backlog C2): its own track, any time after the release; the owner wants it "soonish" | L | the owner's go-ahead | 'Mechs in city fights |
 | B2 | **Infantry in buildings, gun emplacements** | M | B1, 10 | the rest of a city |
 
+**Stage 4 now comes straight after stage 1**, before tracked vehicles are published (the owner, B1).
+
 **One at a time:** each stage is merged, tested and published by itself before the next one starts (the owner, answer 2). Publishing still waits for his word each time.
 
 **Not planned here:** trains (no rail on maps), airships, fixed-wing and Fighter mode (aerospace).
@@ -648,19 +650,21 @@ Places where the page-cited summary does not settle the rule. Check the printed 
 ## 15. The build spec: what it covers, and the questions it needs (2026-12-22)
 
 The owner, 2026-12-22: "Ok, whats the next set of questions needed to create this build spec?" The spec is written one round at a time, as the types ship one at a time (answer 2). **This round is stage 0
-(groundwork) and stage 1 (tracked vehicles).** Each later type gets its own short round when it is next. The spec goes in its own file, with steps small enough to build and check one by one.
+(groundwork) and stage 1 (tracked vehicles), with stage 4 (several units in a hex) by the owner's answer.** Each later type gets its own short round when it is next. The spec is its own file, with steps small enough to build and check one by one.
 
-### 15a. Open: for the owner
+### 15a. The owner's answers (2026-12-22)
 
-| # | Question | Why it is his | Pick |
-|---|---|---|---|
-| B1 | Sharing a hex: TW lets two units a side share one, with one 'Mech in the hex at most (p.57). Build that (stage 4) before tracked vehicles are published, or publish tanks one to a hex first? | the first published tanks follow the book or come sooner | build it first |
-| B2 | Buildings (backlog C2, "soonish"): before tracked vehicles, alongside, or right after? | order; both change movement and line of sight, so two sessions at once would collide | right after |
-| B3 | A turned turret. MegaMek's tank pictures are one piece. A 'Mech's picture turns with its torso; do the same, or keep the tank with its hull and show the turret with the amber arrow? | looks; a turned picture would hide which way the hull points, which decides the side that gets hit | hull stays, amber arrow |
-| B4 | The Armor tab: a tank from above, armor dots for front, sides, rear and turret, with motive, crew, sensor and turret damage listed under it? | looks | yes |
-| B5 | The unit list: one list with type buttons on top, opening on 'Mechs, or a tab for each type? | looks; the menu rule | one list |
-| B6 | TO:AR's Vehicle Effectiveness (p.105) makes tanks harder to immobilize. An option that is off by default, on by default, or left out? | which rules he plays | option, off |
-| B7 | Where a new type goes first: the experimental site for him to play, then battlerom.com, or straight to battlerom.com? | publishing is his | experimental first |
+| # | Question | Answer |
+|---|---|---|
+| B1 | Sharing a hex before tanks are published? | Yes, and how it looks: "Unit bases shrink when multiple units are in a hex.(Maintain their height) Mech hexes should remain bigger, but space for 3 additional hex bases is required." |
+| B2 | Buildings: before, alongside or after? | **Open.** "the problem with buildings is there are 2 sets of rules, TW and Core. And I'm not familiar enough with core to guess how vehicles interact with them. Homework for me." Section 16 lays the two side by side |
+| B3 | A turned turret | "Works": the picture stays with the hull, the amber arrow shows the turret. Weapon grid: "Front is left torso, turret is right torso, Left and right side are arms, Rear is the CT location." |
+| B4 | The Armor tab from above | "Cool." |
+| B5 | One unit list with type buttons | "Also works." |
+| B6 | Vehicle Effectiveness, an option, off | "Cool." |
+| B7 | The experimental site first | "Good point. We can do that soon when BattleROM properly moves over to its own Repo." |
+
+**The spec is `INTEGRATION__UNIT_TYPES_SPEC_1.md`.** It holds stages 0, 1 and 4 together.
 
 ### 15b. Settled without asking (he can overrule any)
 
@@ -671,3 +675,25 @@ The owner, 2026-12-22: "Ok, whats the next set of questions needed to create thi
 - **A tank whose crew is killed** stays on the map, immobile, and counts as destroyed (TW 194). Immobile and stunned show as tags on the map, like PRONE and OFF.
 - **Skills:** 4 gunnery, 5 driving, "Driving" on every label.
 - **Damaged systems, weapons to repair and turrets to clear** use the Weapons tab's present Unjam row.
+
+---
+
+## 16. Buildings: Core and TW side by side (for the owner's homework, 2026-12-22)
+
+**The short of it:** Core does answer for vehicles, but only for its Battlefield Support cards: **a vehicle cannot enter a building, except a garage** (pp.131, 143). TW lets any ground vehicle drive in through the wall.
+
+| | Core (pp.130-137, 143-146) | TW (pp.166-179) |
+|---|---|---|
+| What a building is | a class (Civilian, Light, Medium, Heavy, Hardened, Castles Brian) with a Threshold | a type (Light to Hardened) with a Construction Factor that wears down |
+| How it falls | damage of a Threshold or more in a phase from one attacker, then a 2D6 Destroy Check. Nothing is remembered | damage adds up all game until the factor is gone |
+| A 'Mech goes in | +1 MP, a piloting roll at +1; failing it risks the building, not a fall. Only classes its weight can force | +1 to +4 MP by type, a piloting roll by type and speed; failing it hurts the 'Mech |
+| **A ground vehicle goes in** | **garages only: +1 MP, no roll** | **any building, ground floor only, the 'Mech's roll with driving skill, the same damage if it fails** (pp.167-169) |
+| Infantry goes in | foot and jump freely, 1 MP | 1 MP; mechanized 2 |
+| Shot at while inside | +2 to hit | no modifier; the building soaks part of each hit |
+| Too heavy for the roof | a Destroy Check, harder for each class over | falls at once when the tons pass its factor |
+| Basements | none | a 2D6 table |
+
+**The clash is not the vehicle rule, it is the building itself:** one map cannot have a building that counts damage and one that does not. Whichever book owns the building decides the rest.
+
+**Recommendation, for when the owner has read it:** the building is Core's for everyone (class, Threshold, Destroy Check, +2 to hit inside, collapse), as his order says. Then one question is left, and it is TW's per-unit
+exception in the sense of answer 3: may a vehicle drive into any building (TW's roll by building type, ground floor only, a failed roll making Core's Destroy Check), or only into a garage (Core's card rule)?
