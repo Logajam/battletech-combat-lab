@@ -65,7 +65,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `history`
   - sent: tt_layer.js:74
   - special-cased: play.js:230, play.js:232, play.js:247
-  - rust: core/src/play_session.rs:150, core/src/play_session.rs:643, core/src/seat_link.rs:100, lab/src/main.rs:447, wasm/src/lib.rs:319
+  - rust: core/src/play_session.rs:150, core/src/play_session.rs:643, core/src/seat_link.rs:100, lab/src/main.rs:447, wasm/src/lib.rs:323
 - `los_from`
   - sent: play_questions.js:1352
   - special-cased: play.js:230
