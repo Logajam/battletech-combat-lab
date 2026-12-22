@@ -2102,7 +2102,7 @@ pub trait RangedBot {
     fn next_secondary(&mut self, _b: &mut Battle, _attacker: UnitId, _primary: UnitId, _done: &[UnitId]) -> Option<Option<UnitId>> {
         None
     }
-    /// The unit's primary target as a unit OR A HEX (hex_attack.rs; Core p.56). A bot's is its unit target; only a person aims at a hex.
+    /// The unit's primary target as a unit OR A HEX (hex_attack.rs; Core p.56). A bot's is its unit target; a person aims at a hex, and Hydra its artillery.
     fn aim_of(&mut self, b: &mut Battle, attacker: UnitId) -> Option<Aim> {
         self.target_of(b, attacker).map(Aim::Unit)
     }
@@ -2116,7 +2116,7 @@ pub trait RangedBot {
             Aim::Hex(_) => Some(None),
         }
     }
-    /// A PERSON'S weapons at a hex they target (hex_attack.rs). A bot never aims at a hex: nothing.
+    /// The weapons at a targeted hex (hex_attack.rs): a person's, or Hydra's launchers. Any other bot: nothing.
     fn hex_declaration(&mut self, _b: &mut Battle, _ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
         crate::hex_attack::HexChoice::default()
     }
