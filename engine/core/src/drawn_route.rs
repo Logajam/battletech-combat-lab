@@ -96,8 +96,7 @@ impl UnitWalk {
     /// the first full hex, so stepping onto the edge hex costs that hex's MP). None: the hex cannot be entered.
     pub fn at_entry(b: &Battle, u: UnitId, start: State) -> Option<UnitWalk> {
         let m = &b.units[u];
-        let info = b.board.hexes.get(&hex_geometry::hex_label(start.0, start.1).ok()?)?;
-        let off = crate::terrain_rules::walk_on_cost(info, crate::terrain_rules::max_level_change(false, false), false)?;
+        let (_, off) = crate::buildings::walk_on(b, u, hex_geometry::ground_label(&hex_geometry::hex_label(start.0, start.1).ok()?))?;
         let run = compute_running_mp(m);
         if off > run {
             return None;
@@ -110,7 +109,8 @@ impl UnitWalk {
         let blocked = blocked_set(&b.units[u].blocked_hex);
         let mut out = Vec::new();
         for label in edge {
-            let Ok((x, y)) = hex_geometry::parse_hex_label(label) else { continue };
+            let Some((place, _)) = crate::buildings::walk_on(b, u, label) else { continue };
+            let Ok((x, y)) = hex_geometry::parse_hex_label(&place) else { continue };
             if blocked.contains(&(x, y)) {
                 continue;
             }

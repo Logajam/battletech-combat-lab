@@ -455,6 +455,7 @@ fn mobility(m: &Mech, floor: f64) -> f64 {
 fn push_worth(b: &Battle, attacker: UnitId, target: UnitId, p: f64) -> f64 {
     let a_xy = crate::hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let t_xy = crate::hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
+    let t_xy = crate::hex_geometry::ground(t_xy);
     let (dx, dy) = crate::hex_geometry::FACING_DELTAS[crate::combat::direction_facing(a_xy, t_xy).unwrap() as usize];
     let label = crate::hex_geometry::hex_label(t_xy.0 + dx, t_xy.1 + dy).ok();
     let t = &b.units[target];

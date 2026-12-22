@@ -37,7 +37,8 @@ pub fn displace_into_occupied(b: &mut Battle, mover: UnitId, label: &str, direct
         return false;
     };
     if drop >= 2 {
-        return fall_from_above(b, mover, other, &origin, label, drop);
+        let from_level = b.board.hexes[&origin].level;
+        return fall_from_above(b, mover, other, &origin, label, drop, from_level);
     }
     let line = format!("    {} is displaced into {}, where {} stands: DOMINO EFFECT (p.114).", name(b, mover), label, name(b, other));
     b.log(line);
@@ -65,6 +66,21 @@ pub fn fell_into_occupied(b: &mut Battle, mover: UnitId, direction: Option<i64>)
     push_out(b, other, direction, &here);
 }
 
+/// `mover` has ended its move in a hex another 'Mech stands in, one it was only passing through: a mine or a collapsing building stopped it there and it
+/// had no MP (or no wish) to go on. Two 'Mechs never share a hex (Core p.48), and the book has no rule for this, so it is settled the way
+/// `fell_into_occupied` settles a fall there: the one already there suffers a domino effect, pushed the way the mover faces.
+pub fn stopped_in_occupied(b: &mut Battle, mover: UnitId) {
+    if b.is_destroyed(mover) {
+        return;
+    }
+    let Some(here) = b.units[mover].hex.clone() else { return };
+    let Some(other) = occupant(b, &here, &[mover]) else { return };
+    let direction = hex_geometry::compass_to_facing(&b.units[mover].facing).unwrap_or(0);
+    let line = format!("    {} is stopped in {}, where {} stands: DOMINO EFFECT (p.114).", name(b, mover), here, name(b, other));
+    b.log(line);
+    push_out(b, other, direction, &here);
+}
+
 /// An attacker follows into the hex its target just left. Returns True when `mover` fell here.
 pub fn advance_into(b: &mut Battle, mover: UnitId, label: &str, direction: i64, cause: &str) -> bool {
     if occupant(b, label, &[mover]).is_none() {
@@ -86,13 +102,19 @@ fn legal_dodges(b: &mut Battle, mech: UnitId, origin: &str) -> Vec<String> {
     for (step, backward) in [(facing, false), ((facing + 3) % 6, true)] {
         let here = b.units[mech].hex.clone().unwrap();
         let Some(label) = ma::neighbour(&here, step) else { continue };
+        // CORE_BUILDINGS: a building in the way is stepped into, if it can be (Core p.132)
+        let at = b.board.step_xy(hex_geometry::parse_hex_label(&here).unwrap(), hex_geometry::parse_hex_label(&label).unwrap());
+        let label = if hex_geometry::is_inside(at) { hex_geometry::inside_label(&label) } else { label };
         if !b.board.hexes.contains_key(&label) || label == origin || occupant(b, &label, &[mech]).is_some() {
             continue;
         }
         if backward && b.units[mech].move_mode == "Run" {
             continue;
         }
-        let lim = terrain_rules::max_level_change(false, false);
+        let mut lim = terrain_rules::max_level_change(false, false);
+        if b.board.interiors {
+            lim.buildings = crate::buildings::limit_of(&b.units[mech]);
+        }
         if terrain_rules::step_cost(Some(&b.board.hexes[&here]), &b.board.hexes[&label], lim, backward).is_none() {
             continue;
         }
@@ -115,7 +137,7 @@ fn push_out(b: &mut Battle, other: UnitId, direction: i64, origin: &str) {
         }
     }
     let here = b.units[other].hex.clone().unwrap();
-    let (kind, label, drop) = ma::displacement(b, &here, direction);
+    let (kind, label, drop) = ma::displacement_of(b, other, &here, direction);
     if kind == "off" {
         b.units[other].destroyed = true;
         b.units[other].cause_of_death = Some("Displaced off the battlefield".into());
@@ -162,8 +184,14 @@ pub fn fall_from_above_damage(mass: i64, levels_fallen: i64, target_height: i64)
     -((-mass).div_euclid(10)) * 1.max(levels_fallen - target_height)
 }
 
+/// CORE_BUILDINGS: the roof `falling` stood on in hex `label` has come down on `target`, who was inside (Core p.137): an accidental fall from above.
+pub fn falls_onto(b: &mut Battle, falling: UnitId, target: UnitId, label: &str, levels: i64) {
+    let from_level = b.board.hexes[label].level + levels;
+    b.with_piloting(falling, |b| fall_from_above(b, falling, target, label, label, levels, from_level));
+}
+
 /// p.116: `falling` is displaced `levels` down into `label`, where `target` stands. Returns True.
-fn fall_from_above(b: &mut Battle, falling: UnitId, target: UnitId, origin: &str, label: &str, levels: i64) -> bool {
+fn fall_from_above(b: &mut Battle, falling: UnitId, target: UnitId, origin: &str, label: &str, levels: i64, from_level: i64) -> bool {
     let (fname, tname) = (name(b, falling), name(b, target));
     b.log(format!("    {} is displaced {} levels down into {}, where {} stands: ACCIDENTAL FALL FROM ABOVE (p.116).", fname, levels, label, tname));
     let a_xy = hex_geometry::parse_hex_label(origin).unwrap();
@@ -175,7 +203,11 @@ fn fall_from_above(b: &mut Battle, falling: UnitId, target: UnitId, origin: &str
     let hit = tn <= 12 && roll >= tn;
     b.log(format!("    Attack roll: needs {} (7 + TMM {} + terrain {}), rolled {} -> {}", tn, tmm, terrain, roll, if hit { "HIT" } else { "miss" }));
     if !hit {
-        let ring = neighbours(b, label);
+        let mut ring = neighbours(b, label);
+        // CORE_BUILDINGS: it comes down beside the target on open ground where there is any (a roof next door is no lower, a building's side no landing)
+        if b.board.interiors && ring.iter().any(|(_, n)| !b.board.hexes[n].building) {
+            ring.retain(|(_, n)| !b.board.hexes[n].building);
+        }
         if ring.is_empty() {
             b.units[falling].destroyed = true;
             b.units[falling].cause_of_death = Some("Nowhere to land (fall from above)".into());
@@ -198,7 +230,7 @@ fn fall_from_above(b: &mut Battle, falling: UnitId, target: UnitId, origin: &str
         b.units[falling].hex = Some(landing.clone());
         b.log(format!("    {} misses and lands in {} (p.116).", fname, landing));
         hazards::enter_hex(b, falling, &landing, false, Some(&format!("landed in {}", landing)), true);
-        let lands_levels = 0.max(b.board.hexes[origin].level - b.board.hexes[&landing].level);
+        let lands_levels = 0.max(from_level - b.board.hexes[&landing].level);
         pr::resolve_fall(b, falling, "accidental fall from above, missed", lands_levels, None);
         if let Some(occ) = occupant(b, &landing, &[falling]) {
             let dir = combat_dir(label, &landing);
@@ -226,6 +258,7 @@ fn fall_from_above(b: &mut Battle, falling: UnitId, target: UnitId, origin: &str
     let options: Vec<String> = neighbours(b, label)
         .into_iter()
         .map(|(_, n)| n)
+        .filter(|n| !(b.board.interiors && b.board.hexes[n].building))
         .filter(|n| terrain_rules::step_cost(None, &b.board.hexes[n], terrain_rules::max_level_change(false, false), false).is_some() && b.board.hexes[n].level - b.board.hexes[label].level < 3)
         .collect();
     if options.is_empty() {

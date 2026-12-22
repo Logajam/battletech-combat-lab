@@ -143,6 +143,9 @@ impl Scenario {
             crate::board_parser::parse_board_file(&p, &t, &mut out)?
         };
         crate::terrain_rules::prepare_board(&mut board, cfg.b("PASSIVE_BUILDINGS"), cfg.b("LEVEL_1_FOLIAGE"))?;
+        if cfg.has("CORE_BUILDINGS") && cfg.b("CORE_BUILDINGS") {
+            crate::buildings::prepare(&mut board, cfg.s("BUILDING_CLASSES"));
+        }
         let entries = crate::setup::roster(&cfg);
         let db = crate::equipment::EquipmentDb::load();
         let mut mechs = Vec::new();

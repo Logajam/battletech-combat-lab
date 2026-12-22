@@ -92,9 +92,8 @@
    "tests": [
     "tests/lateral_moves.rs"
    ],
-   "note": "Forced entry into a building is not in the game (see buildings).",
    "record": "0cd769269e",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-TRI-LATERAL-SHIFT",
@@ -110,9 +109,9 @@
    "tests": [
     "tests/lateral_moves.rs"
    ],
-   "note": "Forced entry into a building is not in the game (see buildings).",
+   "note": "With the option on (CORE_BUILDINGS) a shift can force a way into a building.",
    "record": "f003fd1b11",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-TRI-FIRING-ARCS",
@@ -157,7 +156,7 @@
    "note": "Every leg is protected from fire. The water part goes with the physical-attack gap.",
    "gap": "water-punch",
    "record": "7c21fa5363",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-TRI-FIRING-PRONE",
@@ -228,7 +227,7 @@
    "note": "Each crew member stays awake or not alone and the gunner takes over. The crew shares one count of hits, so an explosion or a fall hurts all of them together.",
    "gap": "tripod-crew",
    "record": "2636e0b2eb",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-TRI-PSR-BONUS",
@@ -256,7 +255,7 @@
    "note": "The game makes them roll like a biped.",
    "gap": "mud-legs",
    "record": "cad7c4bffa",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-TRI-SKILL-RATINGS",
@@ -301,9 +300,9 @@
    "tests": [
     "tests/lateral_moves.rs"
    ],
-   "note": "Forced entry into a building is not in the game (see buildings).",
+   "note": "With the option on (CORE_BUILDINGS) a shift can force a way into a building.",
    "record": "1e3d1f2d2e",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-QUAD-STANDING-UP",
@@ -347,7 +346,7 @@
    "note": "Every leg is protected from fire. The water part goes with the physical-attack gap.",
    "gap": "water-punch",
    "record": "d939abc093",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-QUAD-FIRING-PRONE",
@@ -408,7 +407,7 @@
    ],
    "proof": "read",
    "record": "03906f813a",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-QUAD-TORSO-DESTRUCTION",
@@ -478,7 +477,7 @@
    "note": "The game makes them roll like a biped.",
    "gap": "mud-legs",
    "record": "e12846581f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-QUAD-HULL-BREACH",
@@ -496,11 +495,17 @@
    "id": "CR-APX-QUAD-SUPPORT-LIMIT",
    "name": "Quad Roof/Bridge Support Limit",
    "page": "239",
-   "status": "missing",
-   "note": "No roof ever gives way in the game.",
-   "gap": "buildings",
+   "status": "correct",
+   "code": [
+    "buildings.rs::limit_of"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_buildings.rs"
+   ],
+   "note": "With the option on (CORE_BUILDINGS, off by default): One weight class lighter.",
    "record": "78478da58c",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-QUAD-HIT-LOCATION-TABLE",
@@ -606,7 +611,7 @@
    "note": "Not built: the owner left it out (2026-12-18).",
    "gap": "superheavy-stacking",
    "record": "07ddd21659",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-SH-TN-MODIFIERS",
@@ -789,66 +794,85 @@
    "id": "CR-APX-SH-BUILDINGS-MOVEMENT",
    "name": "Superheavy Buildings and Movement",
    "page": "241",
-   "status": "missing",
+   "status": "correct",
    "code": [
-    "terrain_rules.rs::prepare_board"
+    "buildings.rs::shelter",
+    "buildings.rs::also_full"
    ],
-   "note": "Nobody goes inside a building in the game yet.",
-   "gap": "buildings",
+   "proof": "read",
+   "tests": [
+    "tests/core_buildings.rs"
+   ],
+   "note": "With the option on (CORE_BUILDINGS, off by default).",
    "record": "8820e9ea99",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-SH-FORCED-ENTRY",
    "name": "Superheavy Forced Entry",
    "page": "241",
-   "status": "missing",
+   "status": "correct",
    "code": [
-    "terrain_rules.rs::prepare_board"
+    "buildings.rs::limit_of",
+    "buildings.rs::stepped"
    ],
-   "note": "Nobody goes inside a building in the game yet.",
-   "gap": "buildings",
+   "proof": "tested",
+   "tests": [
+    "tests/core_buildings.rs"
+   ],
+   "note": "With the option on (CORE_BUILDINGS, off by default): No extra MP; the roll always fails.",
    "record": "1e0d26a6bf",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-SH-CAREFUL-ENTRY",
    "name": "Superheavy Careful Entry",
    "page": "241",
-   "status": "missing",
+   "status": "correct",
    "code": [
-    "terrain_rules.rs::prepare_board"
+    "buildings.rs::careful_entry"
    ],
-   "note": "Nobody goes inside a building in the game yet.",
-   "gap": "buildings",
+   "proof": "tested",
+   "tests": [
+    "tests/core_buildings.rs"
+   ],
+   "note": "With the option on (CORE_BUILDINGS, off by default): Never.",
    "record": "69b5f2e5cc",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-SH-BUILDING-PARTIAL-COVER",
    "name": "Superheavy Partial Cover from Buildings",
    "page": "241",
-   "status": "missing",
+   "status": "correct",
    "code": [
-    "terrain_rules.rs::prepare_board"
+    "buildings.rs::shelter",
+    "los.rs::evaluate_as"
    ],
-   "note": "Nobody goes inside a building in the game yet.",
-   "gap": "buildings",
+   "proof": "read",
+   "tests": [
+    "tests/core_buildings.rs"
+   ],
+   "note": "With the option on (CORE_BUILDINGS, off by default): Two levels are needed.",
    "record": "e3020f37c3",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-SH-ATTACKING-IN-BUILDINGS",
    "name": "Superheavy Attacking Targets in Buildings",
    "page": "241",
-   "status": "missing",
+   "status": "correct",
    "code": [
-    "terrain_rules.rs::prepare_board"
+    "buildings.rs::shelter",
+    "buildings.rs::half_inside"
    ],
-   "note": "Nobody goes inside a building in the game yet.",
-   "gap": "buildings",
+   "proof": "read",
+   "tests": [
+    "tests/core_buildings.rs"
+   ],
+   "note": "With the option on (CORE_BUILDINGS, off by default).",
    "record": "18f7680ea8",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   }
  ]
 }

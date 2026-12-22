@@ -837,6 +837,7 @@ pub fn ground_limit(mech: &Mech) -> crate::terrain_rules::GroundLimit {
     let sound = destroyed_leg_count(mech) == 0;
     limit.lateral = sound && (is_quad(mech) || mech.mech_type == "tripod");
     limit.free_facing = sound && mech.mech_type == "tripod";
+    limit.buildings = crate::buildings::limit_of(mech);
     limit
 }
 

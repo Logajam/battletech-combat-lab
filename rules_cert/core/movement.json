@@ -19,7 +19,7 @@
    "proof": "read",
    "note": "Each unit moves once, one at a time, before any attack.",
    "record": "326777dc23",
-   "at": "2026-12-22-e0b83b62"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-HIDDEN-UNITS-SELECTION",
@@ -45,7 +45,7 @@
    "proof": "read",
    "note": "Stand still, walk, run or jump; one mode for the whole move.",
    "record": "9c5442ae64",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-ALTERED-SPEED",
@@ -96,7 +96,7 @@
    ],
    "note": "A prone 'Mech declares walk or run before its first try and keeps it, stood up or not.",
    "record": "a2472f92ca",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-STANDING-STILL",
@@ -143,7 +143,7 @@
    ],
    "proof": "read",
    "record": "3ed2028861",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-RUNNING",
@@ -160,7 +160,7 @@
    "proof": "read",
    "note": "No backward steps while running.",
    "record": "f23227033f",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-JUMPING",
@@ -175,7 +175,7 @@
    "proof": "read",
    "note": "See CR-MOVE-JUMPING-MOVEMENT.",
    "record": "5cf765e26c",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-BASICS",
@@ -193,7 +193,7 @@
    ],
    "note": "One MP a hexside to turn, the cost of the hex to enter it.",
    "record": "25019f9294",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-FACING",
@@ -210,7 +210,7 @@
     "tests/step_walk.rs"
    ],
    "record": "55b553aace",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-GROUND-MOVEMENT",
@@ -225,7 +225,7 @@
    "proof": "read",
    "note": "Half hexes at the map's edge are not part of a board.",
    "record": "843304cf34",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-BACKWARD",
@@ -243,7 +243,7 @@
    ],
    "note": "Walking only.",
    "record": "138652a1de",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-INVOLUNTARY",
@@ -257,7 +257,7 @@
    "proof": "read",
    "note": "Costs no MP; its rules are under Displacement (p.113).",
    "record": "6f883bcee2",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-TERRAIN",
@@ -272,7 +272,7 @@
    "proof": "read",
    "note": "A failed roll on the way stops the move there.",
    "record": "de6858752a",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-LEVEL-CHANGE",
@@ -289,7 +289,7 @@
     "tests/superheavy_terrain.rs"
    ],
    "record": "a1d8dcbf30",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-BACKWARD-LEVEL-CHANGE",
@@ -305,7 +305,7 @@
    "proof": "read",
    "note": "One level at most, with a roll at +0; a failure falls in the hex it was leaving.",
    "record": "204a1d36d6",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-BUILDING-LEVEL-CHANGE",
@@ -320,9 +320,9 @@
    "tests": [
     "tests/building_entry.rs"
    ],
-   "note": "Roof to roof only, level or one down. Buildings stay passive terrain: see Urban Combat.",
+   "note": "Roof to roof only, level or one down. Going inside: see Urban Combat.",
    "record": "0c3a6885ed",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-HIP-DAMAGE",
@@ -337,7 +337,7 @@
    ],
    "proof": "read",
    "record": "e3480aee7f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-PROHIBITED-TERRAIN",
@@ -351,7 +351,7 @@
    ],
    "proof": "read",
    "record": "41b03e3341",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-STACKED-TERRAIN",
@@ -383,7 +383,7 @@
    "proof": "read",
    "note": "Each row compared with the table. Unstable ground and bridges are not in the game (listed under The Battlefield).",
    "record": "b06cb50686",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-OCCUPIED-HEXES",
@@ -398,7 +398,7 @@
    "proof": "read",
    "note": "Friends may be walked through, enemies not unless immobile; nobody stops in an occupied hex.",
    "record": "a6b050b4ab",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-MINIMUM-MOVEMENT",
@@ -412,7 +412,7 @@
    "proof": "read",
    "note": "One hex forward or back by walking or running, when it could not afford any.",
    "record": "9810641e42",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-IMMOBILE",
@@ -428,7 +428,7 @@
    "proof": "read",
    "note": "Shut down, crew out, or no legs. A 'Mech merely at 0 MP is not immobile.",
    "record": "d6159b3c47",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-STACKING",
@@ -442,7 +442,7 @@
    "proof": "read",
    "note": "One 'Mech a hex. The larger limit for a superheavy is under Appendix C.",
    "record": "4ec79adb6a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-JUMPING-MOVEMENT",
@@ -458,7 +458,7 @@
    "proof": "read",
    "note": "Any final facing, no terrain cost, one MP a hex.",
    "record": "d13623774b",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-JUMP-INTO-WATER",
@@ -473,7 +473,7 @@
    "proof": "read",
    "note": "A failed roll falls as many levels as the water is deep, halved.",
    "record": "02b98e450b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-JUMP-OUT-OF-WATER",
@@ -504,7 +504,7 @@
    "note": "The height limit is right; it is tested on one path only.",
    "gap": "jump-path",
    "record": "07ac1bbfcc",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-SHORTEST-PATH",
@@ -521,7 +521,7 @@
    "note": "A legal jump is refused when a tall hex stands on the straight line and another equally short way is open.",
    "gap": "jump-path",
    "record": "03f8911f8b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-PRONE",
@@ -538,7 +538,7 @@
    "note": "A 'Mech that cannot get up (gyro or legs gone) is turned by the game, not its player.",
    "gap": "down-turn",
    "record": "63960e6f0b",
-   "at": "2026-12-22-22489d78"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-MOVE-DROPPING-TO-GROUND",
@@ -617,7 +617,7 @@
    "proof": "read",
    "note": "Depth counts as levels, and adds the water's own cost.",
    "record": "36dce2f09f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-PAVEMENT",
@@ -630,7 +630,7 @@
    ],
    "proof": "read",
    "record": "b0613855bb",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-ROAD",
@@ -645,7 +645,7 @@
    "proof": "read",
    "note": "Road to road: the other terrain in the hex and one level of climb cost nothing.",
    "record": "32fbb923b4",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-BRIDGE",

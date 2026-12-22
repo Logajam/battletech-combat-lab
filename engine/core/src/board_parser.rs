@@ -54,6 +54,11 @@ pub struct Hex {
     pub building: bool,
     /// smoke in the hex (INTEGRATION__smoke): density "1" light / "2" heavy, and the turn it lasts to
     pub smoke: Option<Smoke>,
+    /// CORE_BUILDINGS (buildings.rs): the building standing here, on its hex (the roof) and on its inside alike; None with the option off
+    /// and once the building is destroyed
+    pub bld: Option<crate::buildings::Building>,
+    /// CORE_BUILDINGS: this is the place INSIDE a building ("0810i"), at ground level; its hex "0810" is the roof
+    pub interior: bool,
 }
 
 /// info["smoke"]: {"density": "1" | "2", "until": turn}
@@ -67,7 +72,7 @@ pub struct Smoke {
 
 impl Hex {
     pub fn new(level: i64, features: Features) -> Hex {
-        Hex { level, features, impassable: false, surface_level: None, depth: None, ground_level: None, building: false, smoke: None }
+        Hex { level, features, impassable: false, surface_level: None, depth: None, ground_level: None, building: false, smoke: None, bld: None, interior: false }
     }
 
     /// The hex as the Python's dict, key order included (level, features, impassable, surface_level, depth,
@@ -96,6 +101,12 @@ impl Hex {
         if let Some(sm) = &self.smoke {
             m.insert("smoke".into(), if sm.thin_at != 0 { json!({"density": sm.density, "until": sm.until, "thin_at": sm.thin_at}) } else { json!({"density": sm.density, "until": sm.until}) });
         }
+        if let Some(bl) = &self.bld {
+            m.insert("bld".into(), bl.to_json());
+        }
+        if self.interior {
+            m.insert("interior".into(), json!(true));
+        }
         Value::Object(m)
     }
 }
@@ -112,6 +123,9 @@ pub struct Board {
     /// terrain_rules.has_psr_terrain / has_hazard_terrain, answered once (speed only; `Battle::board_changed` drops them)
     pub psr_terrain: std::sync::OnceLock<bool>,
     pub hazard_terrain: std::sync::OnceLock<bool>,
+    /// CORE_BUILDINGS is on and the map has buildings: `hexes` also holds the place inside each of them (buildings.rs `prepare`), after
+    /// every hex of the map. False for every other battle, and then nothing here or in the rules behaves any differently.
+    pub interiors: bool,
 }
 
 /// `Board::grid`: positions in `hexes` by column and row (u32::MAX = no such hex).
@@ -120,6 +134,8 @@ pub struct Grid {
     cols: i64,
     rows: i64,
     at: Vec<u32>,
+    /// the same for the places inside buildings; empty when the board has none
+    inside: Vec<u32>,
 }
 
 impl Board {
@@ -290,7 +306,7 @@ pub fn parse_board_file(path: &str, text: &str, out: &mut String) -> Result<Boar
     if !seen_end {
         return Err(format!("Board file {} never had a terminating 'end' line.", py_repr_str(path)));
     }
-    Ok(Board { width, height, hexes, grid: Default::default(), psr_terrain: Default::default(), hazard_terrain: Default::default() })
+    Ok(Board { width, height, hexes, grid: Default::default(), psr_terrain: Default::default(), hazard_terrain: Default::default(), interiors: false })
 }
 
 /// MegaMek's columnPaddingWidth default: the blank columns after an odd-width board.
@@ -384,7 +400,7 @@ pub fn stitch_boards(boards: &[(String, String)], cols: i64, rows: i64, out: &mu
             }
         }
     }
-    Ok(Board { width: total_width, height: total_height, hexes, grid: Default::default(), psr_terrain: Default::default(), hazard_terrain: Default::default() })
+    Ok(Board { width: total_width, height: total_height, hexes, grid: Default::default(), psr_terrain: Default::default(), hazard_terrain: Default::default(), interiors: false })
 }
 
 /// Python's `str(sorted(set_of_ints))`: [15, 16]
@@ -395,13 +411,33 @@ fn py_int_list(v: &[i64]) -> String {
 impl Board {
     /// The hex at doubled coordinates (x, y), None if off the board or not a hex center (Python's
     /// `hexes.get(hex_label(x, y))` with a ValueError read as "not there").
+    #[inline]
     pub fn info_xy(&self, x: i64, y: i64) -> Option<&Hex> {
-        let (col, row) = crate::hex_geometry::col_row(x, y)?;
+        if x >= crate::hex_geometry::INSIDE_X {
+            return self.info_inside(x, y);
+        }
         let grid = self.grid.get_or_init(|| self.build_grid());
+        self.in_grid(grid, &grid.at, x, y)
+    }
+
+    /// `info_xy` for the place inside a building. Kept out of the way of the other, which every line of sight and every step asks.
+    #[cold]
+    #[inline(never)]
+    fn info_inside(&self, x: i64, y: i64) -> Option<&Hex> {
+        let grid = self.grid.get_or_init(|| self.build_grid());
+        if grid.inside.is_empty() {
+            return None;
+        }
+        self.in_grid(grid, &grid.inside, x - crate::hex_geometry::INSIDE_X, y)
+    }
+
+    #[inline]
+    fn in_grid(&self, grid: &Grid, at: &[u32], x: i64, y: i64) -> Option<&Hex> {
+        let (col, row) = crate::hex_geometry::col_row_of(x, y)?;
         if col >= grid.cols || row >= grid.rows {
             return None;
         }
-        match grid.at[(col * grid.rows + row) as usize] {
+        match at[(col * grid.rows + row) as usize] {
             u32::MAX => None,
             i => self.hexes.get_index(i as usize).map(|(_, h)| h),
         }
@@ -409,22 +445,46 @@ impl Board {
 
     fn build_grid(&self) -> Grid {
         // only labels that `hex_label` itself would write ("CCRR") can be found by coordinates
-        let mut cells: Vec<(i64, i64, u32)> = Vec::new();
+        let mut cells: Vec<(i64, i64, u32, bool)> = Vec::new();
         for (i, label) in self.hexes.keys().enumerate() {
             if let Ok((x, y)) = crate::hex_geometry::parse_hex_label(label) {
                 if crate::hex_geometry::hex_label(x, y).as_deref() == Ok(label.as_str()) {
                     let (col, row) = crate::hex_geometry::col_row(x, y).unwrap();
-                    cells.push((col, row, i as u32));
+                    cells.push((col, row, i as u32, crate::hex_geometry::is_inside((x, y))));
                 }
             }
         }
         let cols = cells.iter().map(|c| c.0).max().unwrap_or(0) + 1;
         let rows = cells.iter().map(|c| c.1).max().unwrap_or(0) + 1;
         let mut at = vec![u32::MAX; (cols * rows) as usize];
-        for (col, row, i) in cells {
-            at[(col * rows + row) as usize] = i;
+        let mut inside = if cells.iter().any(|c| c.3) { at.clone() } else { Vec::new() };
+        for (col, row, i, within) in cells {
+            (if within { &mut inside } else { &mut at })[(col * rows + row) as usize] = i;
         }
-        Grid { cols, rows, at }
+        Grid { cols, rows, at, inside }
+    }
+}
+
+impl Board {
+    /// The hexes of the map itself, without the places inside its buildings (`interiors`).
+    pub fn map_hexes(&self) -> impl Iterator<Item = (&String, &Hex)> {
+        self.hexes.iter().filter(|(_, h)| !h.interior)
+    }
+
+    /// Where a unit at `from` stands after a GROUND step into the hex `to` (Core pp.132-134): on its roof when it comes from a roof, inside
+    /// when a building stands there and it comes from the ground (or from inside another building), else simply in the hex. Whether the
+    /// step is allowed is `terrain_rules::step_cost`'s question. With no `interiors` it is `to` itself.
+    #[inline]
+    pub fn step_xy(&self, from: (i64, i64), to: (i64, i64)) -> (i64, i64) {
+        if !self.interiors {
+            return to;
+        }
+        let to = crate::hex_geometry::ground(to);
+        let on_roof = !crate::hex_geometry::is_inside(from) && self.info_xy(from.0, from.1).is_some_and(|h| h.building);
+        if !on_roof && self.info_xy(to.0, to.1).is_some_and(|h| h.building) {
+            return crate::hex_geometry::inside(to);
+        }
+        to
     }
 }
 
@@ -441,6 +501,8 @@ impl Hex {
         h.depth = v.get("depth").and_then(|x| x.as_i64());
         h.ground_level = v.get("ground_level").and_then(|x| x.as_i64());
         h.building = v.get("building").and_then(|x| x.as_bool()).unwrap_or(false);
+        h.bld = v.get("bld").map(crate::buildings::Building::from_json);
+        h.interior = v.get("interior").and_then(|x| x.as_bool()).unwrap_or(false);
         h.smoke = v.get("smoke").map(|s| Smoke { density: s["density"].as_str().unwrap().to_string(), until: s["until"].as_i64().unwrap(), thin_at: s.get("thin_at").and_then(|t| t.as_i64()).unwrap_or(0) });
         h
     }
@@ -448,10 +510,12 @@ impl Hex {
 
 impl Board {
     pub fn from_json(v: &Value) -> Board {
+        let hexes: IndexMap<String, Hex> = v["hexes"].as_object().unwrap().iter().map(|(k, h)| (k.clone(), Hex::from_json(h))).collect();
         Board {
             width: v["width"].as_i64().unwrap(),
             height: v["height"].as_i64().unwrap(),
-            hexes: v["hexes"].as_object().unwrap().iter().map(|(k, h)| (k.clone(), Hex::from_json(h))).collect(),
+            interiors: hexes.values().any(|h| h.interior),
+            hexes,
             grid: Default::default(),
             psr_terrain: Default::default(),
             hazard_terrain: Default::default(),

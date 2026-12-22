@@ -2,6 +2,9 @@
 // BATTLEROM play page, part 2 of 6: geometry, the map, units on the map. The parts: see the top of play.js.
 // ---------------------------------------------------------------- geometry (flat-topped hexes, even columns half a hex lower, N up)
 const parse = (l) => { const h = l.length / 2; return [parseInt(l.slice(0, h), 10), parseInt(l.slice(h), 10)]; };   // "CCRR", or "CCCRRR" past 99 (engine hex_geometry.rs label_of)
+// INSIDE A BUILDING (CORE_BUILDINGS): a building's hex holds two places, its roof "0810" and its inside "0810i" (engine buildings.rs). `parse` reads both as
+// the same hex; `gnd` is the hex of either, `isIn` says which, `hexText` is how a person reads it. The board's hexes and a tap on the map know only "0810".
+const isIn = (l) => typeof l === "string" && l[l.length - 1] === "i", gnd = (l) => (isIn(l) ? l.slice(0, -1) : l), hexText = (l) => (isIn(l) ? gnd(l) + " (inside)" : l);
 const MV = MapView.create(svg, { rescale: () => { if (typeof redraw === "function" && S.board) redraw(); }, camera: () => onCamera() });
 const centre = MV.centre, pts = MV.pts;
 // label-based geometry, the same calls in the flat map and the 3D tabletop (mapview.js): at = a hex's centre (up = height above its tile),
@@ -130,10 +133,11 @@ function unitTap(id) {
 // then a building, then the ground; an empty hex needs two taps (the first only selects it, and the weapons step aside)
 function hexTap(l) {
   if (S.decl && S.decl.aimFor) { setAim(l); return; }
+  if (moving() && reachHas(l + "i")) { pickDest(l + "i"); return; }   // 3D: the building's own tile was hit, not the lit ground inside it
   if (S.req && S.req.kind === "tag" && S.tag && tagTap(l)) return;
   if (S.req && S.req.kind === "device" && devTap(l)) return;
   if (S.fire) {
-    const foes = S.units.filter((u) => u.hex === l && !u.destroyed && S.req.enemies.some((e) => e.id === u.id)).map((u) => u.id), again = UI.cyc && UI.cyc.l === l;
+    const foes = S.units.filter((u) => gnd(u.hex) === l && !u.destroyed && S.req.enemies.some((e) => e.id === u.id)).map((u) => u.id), again = UI.cyc && UI.cyc.l === l;
     if (!foes.length) {
       if (again && UI.pickHex === l) { UI.cyc = null; setTcur("hex:" + l); }
       else { UI.cyc = { l, i: -1 }; UI.pickHex = l; UI.last = { kind: "hex", l }; toast("Tap again to target this hex"); }
@@ -146,7 +150,7 @@ function hexTap(l) {
     toast(foes.length > 1 ? `Target ${i + 1} of ${foes.length} in ${l} (then the hex): tap again for the next` : `Tap again to target the hex ${l} itself`);
     setTcur(foes[i]); return;
   }
-  if (S.req && S.req.kind === "physical") { const f = S.units.find((u) => u.hex === l && physOpts().some((o) => o.target === u.id)); if (f && physSetTarget(f.id)) { redraw(); return; } }
+  if (S.req && S.req.kind === "physical") { const f = S.units.find((u) => gnd(u.hex) === l && physOpts().some((o) => o.target === u.id)); if (f && physSetTarget(f.id)) { redraw(); return; } }
   UI.last = { kind: "hex", l }; MV.centreOn(l); redraw();   // a tapped hex becomes the new centre (P18 camera item)
 }
 
@@ -396,14 +400,16 @@ function drawUnits(layer) {
   // a placard is the same size on the screen at any zoom in the flat map: k = map units per screen pixel
   const d3 = MV.is3d(), uh = MV.unitHeight(), k0 = MV.k(); MV.markScale();
   // the hex the person has selected (a tap, a long press, a pick for a hex shot): a placard that would cover it takes its next spot, and comes back when the selection goes
-  const selHex = [UI.last && UI.last.kind === "hex" ? UI.last.l : null, UI.pickHex].filter((l) => l && S.board && S.board.hexes[l] && at(l, uh)[0] > -9000);
+  const selHex = [UI.last && UI.last.kind === "hex" ? UI.last.l : null, UI.pickHex].filter((l) => l && S.board && S.board.hexes[gnd(l)] && at(l, uh)[0] > -9000);
   const avoid = selHex.map((l) => { const [hx, hy] = at(l, uh), q = HP(l, 1, uh).trim().split(/\s+/).map((v) => v.split(",").map(Number)); return { x: hx, y: hy, r: (Math.max(...q.map(([a, b]) => Math.hypot(a - hx, b - hy))) || R * sc(l)) * 0.98, id: -2 }; });
   const homes = (u) => PL_HOMES.filter((h) => h.d < 3.2).map((h) => P(u.hex, h.x, h.y, uh)).filter((q) => q[0] > -9000);
   const circ = new Map(list.filter((u) => at(u.hex, uh)[0] > -9000).map((u) => [u.id, unitCircles(u, d3, uh)])), blocks = [...circ.values()].flat();
   for (const u of MV.order(list.map((v) => v.hex)).map((h) => list.find((v) => v.hex === h))) {
     const s = sc(u.hex), k = d3 ? cardF(s) : k0, W = 92 * k, H = 38 * k;
     const [x, y] = at(u.hex, uh), col = teamColour(u), mine = u.team === S.myTeam, fr = fracs(u);
-    const g = el("g", { "data-unit": u.id, style: "cursor:pointer" }, layer);
+    const gu = el("g", { "data-unit": u.id, style: "cursor:pointer" }, layer);
+    // a 'Mech inside a building and one on its roof share the hex: from straight above they are drawn small, side by side
+    const pair = !d3 && list.some((v) => v !== u && gnd(v.hex) === gnd(u.hex)), g = pair ? el("g", { transform: `translate(${x + (isIn(u.hex) ? -1 : 1) * R * 0.36} ${y + (isIn(u.hex) ? 1 : -1) * R * 0.22}) scale(.62) translate(${-x} ${-y})` }, gu) : gu;
     // the hex base: drawn here in the flat map; in 3D the base is a solid piece of the scene and only its outline is drawn
     el("polygon", { points: d3 ? HP(u.hex, 0.8, uh) : pts(x, y, 0.8), fill: d3 ? "transparent" : col, "fill-opacity": ".5", stroke: S.sel === u.id ? "#fff" : col, "stroke-width": (S.sel === u.id ? 3 : 1.8) * s, "stroke-dasharray": mine ? "" : `${5 * s} ${3 * s}` }, g);
     const pic = !d3 ? (loadSprites(), spriteHref(u.mech || u.name)) : null;
@@ -440,7 +446,7 @@ function drawUnits(layer) {
     const foc = placardFocus(), boxesUp = attackBoxes().length > 0 && UI.wl === "ring", pop = boxesUp ? (foc.has(u.id) ? 0.9 : 0.7) : inMovement() ? (u.moved && !u.destroyed ? 0.8 : 1) : foc.has(u.id) ? 1 : 0.85;   // Movement: who has still to move stands out (solid), who has moved steps back (Daniel, 2026-11-27)
     // the unit last selected stays solid in every phase, even one that has moved or while the weapons are up (Daniel, 2026-12-12: "The placard for the last thing you selected should stop being transparent")
     const lastSel = !!(UI.last && UI.last.kind === "unit" && UI.last.id === u.id);
-    const gp = el("g", { opacity: lastSel ? 1 : pop }, g);
+    const gp = el("g", { opacity: lastSel ? 1 : pop }, gu);
     if (spot.line) {   // the leader line from the edge of the base to the placard, with a dark edge so it shows on any ground
       el("line", { x1: spot.from[0], y1: spot.from[1], x2: spot.to[0], y2: spot.to[1], stroke: "#000", "stroke-opacity": ".6", "stroke-width": 3 * k, "pointer-events": "none" }, gp);
       el("line", { x1: spot.from[0], y1: spot.from[1], x2: spot.to[0], y2: spot.to[1], stroke: col, "stroke-width": 1.5 * k, "pointer-events": "none", "data-leader": u.id }, gp);
@@ -475,7 +481,7 @@ function drawUnits(layer) {
     // PRONE, OFF (shut down) and FLIP (arms reversed, Core p.62: arm weapons fire into the rear arc until the End Phase). A torso twist has its arrow.
     // FLIP also while the person has the arms flipped for the shot being planned (Daniel, 2026-12-12: "the flipped Flag showing up on the placard when you
     // push the arrow pointed to the rear"), before the engine has the declaration
-    const flags = [[u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
+    const flags = [[isIn(u.hex), "INSIDE", "#9fd3ff"], [u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
     // NARC / iNARC PODS stuck to the unit (Daniel, 2026-12-12: "Might need an icon for something with a narc pod attached to it"): one flag a kind, in the
     // pod's colour, faint until the pod works (the phase after it hit, p.193); the flag's tip names the kind and who fired it
     for (const [kind, on, owner] of podsOf(u)) flags.push([true, POD_FLAG[kind][0], POD_FLAG[kind][1], on ? 1 : 0.5, `${POD_FLAG[kind][2]} (fired by ${owner})${on ? "" : ": works from the next phase"}`]);

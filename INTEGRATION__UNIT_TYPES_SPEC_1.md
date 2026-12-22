@@ -1,6 +1,7 @@
 # Build spec 1: the groundwork, tracked vehicles, and sharing a hex (2026-12-22)
 
-**Status: a spec. Nothing here is built. It starts after the 2026-12-25 release, once Hydra's branch is merged, and only when the owner says to.**
+**Status: ready to build. Nothing here is built yet. The owner gave the word on 2026-12-22 ("Time to start on vehicles"), Hydra is merged, and the build runs in a Claude Code session of his. That session starts at `INTEGRATION__UNIT_TYPES_HANDOFF.md`,
+which adds the code hooks, the file format, the rules looked up, and how each step is judged. Each finished step merges into `main` with `VEHICLES` off; it does not wait for the 2026-12-25 release (his word, the same day).**
 It turns stages 0, 1 and 4 of `INTEGRATION__UNIT_TYPES_PLAN.md` ("the plan") into steps small enough to build, test and merge one at a time. The owner's rulings are in the plan, Sections 2 and 15.
 Read the plan's Sections 4 (which book wins), 5 (the design), 6a and 7a first. Rules are named by their record in the rules library (`TW-CV-...`) and page; read the record, never fill in from memory.
 
@@ -20,7 +21,7 @@ The owner chose to have hex sharing in before the first tanks are published.
 | G1 | `UnitKind` (BattleMech, Vehicle; more later), `motive`, and a boxed `kind_data` on `Mech`. One new file, `unit_kind.rs`, of small answers: `tracks_heat`, `can_fall`, `can_twist` (none, one side, all round), `height`, `stack_class`, `can_punch_kick`, `has_pilot_rolls`, `locations`. `match` with no catch-all | `mech_state.rs`, new `unit_kind.rs` | 'Mechs answer as today; reference battles the same to the byte |
 | G2 | No quiet 'Mech answers: hit location falling back to Center Torso, an odd facing read as front, an unknown movement name | `hit_location.rs`, `arcs.rs`, `combat::mode_to_amm` | each returns an error naming the unit; a test feeds each a made-up value |
 | G3 | "105 tons or more is a superheavy" asks the kind first | `is_superheavy` and its callers (`los.rs`, `water.rs`, `move_attacks.rs`, `gladiator.rs`) | superheavy 'Mech tests pass; a 120-ton vehicle is not a superheavy 'Mech |
-| G4 | A `.blk` reader: name, tons, motive, cruise MP, engine, armor by side, equipment by side, turrets, sponsons, omni, trooper space. Unknown equipment means the file does not load, with the reason | new `blk_parser.rs`, beside `mtf_parser.rs` | all 562 tracked files load, or stand in a written list with a reason |
+| G4 | A `.blk` reader: name, tons, motive, cruise MP, engine, armor by side, equipment by side, turrets, sponsons, omni, trooper space. Unknown equipment means the file does not load, with the reason | new `blk_parser.rs`, beside `mtf_parser.rs` | all 552 tracked files in scope load, or stand in a written list with a reason |
 | G5 | The unit pack and pictures. Pack: tracked files only, story text left out, MegaMek's licence header kept. Pictures from the `vehicles` lines of `mekset.txt` | `lab/src/catalog.rs` (`UNIT_PACK`), `tools/make_mechsprites_all.py`, `spritemap.js` | every tracked unit has a picture or is listed; credits name MegaMek for both; the download limit is met |
 | G6 | New fields are saved only when they are not the 'Mech default | `mech_json.rs`, `bridge.rs`, `history.rs`, `play_session.rs` | an old save opens and finishes; a vehicle save round-trips |
 | G7 | The `VEHICLES` switch, off | `defaults/config.json` | off: the unit list, the page and the bots show no trace |
@@ -40,7 +41,7 @@ The owner chose to have hex sharing in before the first tanks are published.
 | T7 | **Criticals and crew:** one table with a column a side; a result that cannot apply moves down the column; driver, commander, stunned, killed; turret jam and lock; stabilizer; malfunction. A killed crew leaves the vehicle on the map, immobile, counted as destroyed | `TW-CV-GROUND-CRIT*`, `TW-CV-CRIT-*` pp.193-196 | new `vehicle_crits.rs`, called from `check_critical` |
 | T8 | **Repairs:** clear one jam or one malfunction instead of firing | `TW-CV-CRIT-TURRET-JAM`, `-WEAPON-MALFUNCTION` p.195 | the present Unjam row in the Weapons tab |
 | T9 | **Heat and fire:** no heat track; infernos, plasma and flamers do their vehicle effect | TW pp.141-142, 158 | `heat.rs` skips; `heat_weapons` |
-| T10 | **Physical attacks:** vehicles only charge. A 'Mech kicks a vehicle at its level and punches one only from a level lower, charges it, or lands on it | `TW-PHYS-UNIT-TYPE-LIMITS`, `-KICK`, `-DIFFERENT-LEVELS`, `-CHARGE`, `-DFA` pp.144-151 | `physical.rs`, `move_attacks.rs` |
+| T10 | **Physical attacks:** vehicles only charge. A 'Mech kicks a vehicle at its level, stomps one in its own hex, punches one only when the 'Mech stands a level lower than the vehicle, or lands on it. It may not charge one (p.148; corrected 2026-12-22) | `TW-PHYS-UNIT-TYPE-LIMITS`, `-KICK`, `-DIFFERENT-LEVELS`, `-CHARGE`, `-DFA` pp.144-151 | `physical.rs`, `move_attacks.rs` |
 | T11 | **BV:** the vehicle method, crew skills | `TM-BV1-VEHICLE-*` pp.307-309 | `battle_value.rs`; `check_bv_megamek.py` gets a tracked list |
 | T12 | **Option "Vehicle Effectiveness", off by default:** fewer motive rolls, no direction modifier, smaller type modifiers | `TOAR-OCMB-VEH-EFFECTIVENESS`, TO:AR p.105 | Options tab, beside floating criticals; T5 and T6 read it |
 
@@ -143,14 +144,10 @@ The owner, 2026-12-22: "Add the limit". Every unit type passes it before it is p
 
 ## Gaps to look up before the step
 
-| Gap | Step |
-|---|---|
-| Physical attacks between a 'Mech and a vehicle in one hex: legal, and at which table | S4 |
-| Whether a unit already in a hex with an enemy may leave next turn at no cost | S2 |
-| Vehicle effects of each heat weapon added since TW (Core and TO weapons) | T9 |
-| The 18 tanks with sponsons and 11 with two turrets: arcs are in TO:AR 104-105 and TO:AUE 159-160, and the diagram is not in the library | T4 |
+**All four answered, 2026-12-22, with pages: the handoff, Section 10.** In short: a 'Mech may kick or stomp a vehicle in its own hex, side at random (S4); a unit that shares a hex with an enemy may leave next turn as usual (S2); heat added to a vehicle does nothing, and
+infernos, plasma and tasers have their own vehicle effect (T9); two turrets and sponsons are described in words in TO:AUE pp.159-160 (T4; 20 files in scope have a sponson or pintle weapon).
 
 ## Left for later, on purpose
 
 Tracked vehicles over 100 tons (10; six sides, TO:AUE 210), large support vehicles (10), troops aboard (56 tanks have the space), trailers (24 tanks have a hitch), minefields beyond what 'Mechs have now, and buildings that can be entered (put off by
-the owner, 2026-12-22): a vehicle treats a building as a 'Mech does today, solid, blocking sight, with a roof it can stand on where the levels let it on.
+the owner, 2026-12-22): a vehicle treats a building as a 'Mech does with `CORE_BUILDINGS` off, solid, blocking sight, with a roof it can stand on where the levels let it on (later: `INTEGRATION__BUILDINGS_PLAN.md`).

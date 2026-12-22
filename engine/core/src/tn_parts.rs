@@ -25,11 +25,12 @@ pub fn put(p: &mut Parts, label: &str, v: i64) {
 pub fn los_parts(trace: &LOSTrace, b: &Battle, with_cover: bool) -> Parts {
     let mut p: Parts = Vec::new();
     let (mut woods, mut fields, mut smoke) = (0i64, 0i64, 0i64);
-    let (mut t_woods, mut t_smoke, mut cover) = (0i64, 0i64, 0i64);
+    let (mut t_woods, mut t_smoke, mut t_building, mut cover) = (0i64, 0i64, 0i64, 0i64);
     for st in &trace.steps {
         if st.is_endpoint && st.index > 0 {
             t_woods += st.woods_contrib - st.smoke_contrib;
             t_smoke += st.smoke_contrib;
+            t_building += st.building_contrib;
             cover += st.partial_cover;
         } else if st.index > 0 {
             let on_fields = b.board.info_xy(st.hex.0, st.hex.1).is_some_and(|i| i.features.has("planted_fields") && !WOODS_FEATURES.iter().any(|f| i.features.has(f)));
@@ -43,6 +44,7 @@ pub fn los_parts(trace: &LOSTrace, b: &Battle, with_cover: bool) -> Parts {
     put(&mut p, "smoke on the line", smoke);
     put(&mut p, "woods in the target's hex", t_woods);
     put(&mut p, "smoke in the target's hex", t_smoke);
+    put(&mut p, "target is inside a building", t_building);
     if with_cover {
         put(&mut p, "partial cover", cover);
     }

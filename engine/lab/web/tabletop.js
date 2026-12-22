@@ -31,7 +31,7 @@
       const h = { c, r, l: label, lev: b.l || 0, x, z, i: list.length, woods: num(f.woods), foliage: 0, water: num(f.water), wet: has(f, "water"), road: has(f, "road") ? { mask: null } : null, pav: has(f, "pavement"),
         magma: num(f.magma), rough: has(f, "rough"), haz: has(f, "hazardous_liquid"), jungle: num(f.jungle), sand: has(f, "sand"), swamp: has(f, "swamp"), mud: has(f, "mud"),
         rubble: has(f, "rubble"), ice: has(f, "ice"), snow: has(f, "snow"), fire: num(f.fire), smoke: 0, mines: false, limb: false, bldcf: has(f, "bldg_cf") ? num(f.bldg_cf) : 90,
-        bld: b.b ? { h: has(f, "bldg_elev") ? num(f.bldg_elev) : 2 } : null, tag: null };
+        bld: b.b ? { h: b.core ? b.core.levels : has(f, "bldg_elev") ? num(f.bldg_elev) : 2 } : null, tag: null };
       hexes.set(label, h); list.push(h);
     }
     return { W, H, hexes, list, BW: R * 2 + (W - 1) * 1.5 * R, BH: SQ3 * R * H + (SQ3 / 2) * R };
@@ -320,7 +320,12 @@
     { const q2 = new THREE.Quaternion(), eul = new THREE.Euler(0, 0, 0, "YXZ"); for (const ps of V.propSets || []) { ps.items.forEach((it, i) => { if (ghost.has(it.h.i)) s.set(0, 0, 0); else s.set(it.sx, it.sy, it.sz); q2.setFromEuler(eul.set(0, it.ry || 0, it.rz || 0)); p.set(it.x, it.y, it.z); m4.compose(p, q2, s); ps.mesh.setMatrixAt(i, m4); ps.mesh.setColorAt(i, it.col); }); ps.mesh.instanceMatrix.needsUpdate = true; if (ps.mesh.instanceColor) ps.mesh.instanceColor.needsUpdate = true; } }
   };
   const holo2 = () => ST.skin === "holo";
-  V.computeGhost = () => { const ghost = new Set(); if (!ST.cut || !V.focus || !V.tall.length) return ghost; const a = {}, b = {}, o = {}, cp = V.camera.position;
+  // THE PLACE INSIDE A BUILDING ("0810i", CORE_BUILDINGS): the building's hex with its top at the ground instead of the roof
+  V.hexOf = (l) => { if (!V.M || !l) return undefined; const h = V.M.hexes.get(l); if (h || l[l.length - 1] !== "i") return h; const g = V.M.hexes.get(l.slice(0, -1)); if (!g || !g.bld) return g;
+    return Object.assign(Object.create(g), { l, top: g.top - g.bld.h * R * 0.17 * ST.relief / 100 }); };
+  // a building with a unit in it is glass, cut-away on or off: whoever is inside is in plain sight of both players
+  V.computeGhost = () => { const ghost = new Set(); for (const u of V.unitList || []) if (u.hex && u.hex[u.hex.length - 1] === "i") { const h = V.M && V.M.hexes.get(u.hex.slice(0, -1)); if (h) ghost.add(h.i); }
+    if (!ST.cut || !V.focus || !V.tall.length) return ghost; const a = {}, b = {}, o = {}, cp = V.camera.position;
     for (const f of V.focus) { V.P(f.x, f.y, f.z, a);
       for (const h of V.tall) { if (h.l === f.hex || h.top <= f.y + R * 0.15) continue; V.P(h.x, h.top, h.z, b); if (b.d >= a.d - R * 0.3) continue; if (Math.abs(a.x - b.x) > 140) continue; V.P(h.x + R, h.top, h.z, o); const rp = Math.hypot(o.x - b.x, o.y - b.y); V.P(h.x, V.bot, h.z, o);
         if (Math.abs(a.x - b.x) < rp * 1.08 && a.y > b.y - rp * 0.9 && a.y < o.y + rp * 0.5) ghost.add(h.i); } }
@@ -341,7 +346,7 @@
       if (V.units) { V.retire(V.units); V.units = null; V.rebuilt(); }
       if (!V.M || !V.unitList || !V.unitList.length) return;
       const g = (V.units = new THREE.Group()); V.scene.add(g);
-      for (const u of V.unitList) { const h = V.M.hexes.get(u.hex); if (!h) continue;
+      for (const u of V.unitList) { const h = V.hexOf(u.hex); if (!h) continue;
         const bh = u.prone ? V.baseH / 2 : V.baseH,   // a prone BattleMech is one level tall, a standing one two (Daniel, 2026-12-03)
           r = R * (0.5 + 0.36 * Math.max(0, Math.min(1, ((u.tons || 50) - 20) / 80))), col = new THREE.Color(u.colour || "#888");
         const geo = new THREE.CylinderGeometry(r, r, bh, 6, 1); geo.rotateY(Math.PI / 2);   // flat-top like the tiles
@@ -399,6 +404,8 @@
       settings: ST, onRender: null,
       // the board: build it and look at all of it
       setBoard(board) { V.M = normalise(board); V.size(); V.eff = V.eff || {}; applyEff(); V.buildStatic(); V.buildUnits(); tt.fit(); },
+      // the same board with some hexes changed (a building came down): built again under the same camera
+      changeBoard(board) { V.M = normalise(board); applyEff(); V.buildStatic(); V.buildUnits(); V.request(); },
       // fire, mines and smoke laid on the ground by the game (not the board file's own): { fires: [hex], mines: [[hex, n]], smoke: [[hex, 1|2]] }
       setEffects(e) { const k = JSON.stringify(e || {}); if (k === V.effKey) return; V.effKey = k; V.eff = e || {}; if (V.M) { applyEff(); V.buildStatic(); V.request(); } },
       // set a setting (relief, glass, bevel, trees, skin, props, fx, cut) and rebuild what depends on it
@@ -409,14 +416,14 @@
         const moved = [...now].filter((l) => !was.has(l)).concat([...was].filter((l) => !now.has(l)));
         if (moved.some((l) => { const h = V.M.hexes.get(l); return h && (h.woods || h.jungle || h.rough || h.rubble || h.sand); })) { V.buildProps(); V.request(); } },
       // points the cut-away keeps visible: tiles in front of them fade to glass (step 3 fills this)
-      setFocus(list) { V.focus = (list || []).map((f) => { const h = V.M.hexes.get(f.label); return h ? { x: h.x, y: h.top + (f.up || 0), z: h.z, hex: f.label } : null; }).filter(Boolean); V.request(); },
+      setFocus(list) { V.focus = (list || []).map((f) => { const h = V.hexOf(f.label); return h ? { x: h.x, y: h.top + (f.up || 0), z: h.z, hex: f.label } : null; }).filter(Boolean); V.request(); },
       fit() { if (!V.M) return; V.size(); V.fitAll(); V.request(); },
       // the panels' cover of the host (pixels from each edge): the camera frames what is left (Section 14, A4)
       setInsets(ins) { const I = V.ins, n = { l: Math.round(ins.l || 0), r: Math.round(ins.r || 0), t: Math.round(ins.t || 0), b: Math.round(ins.b || 0) }; if (n.l === I.l && n.r === I.r && n.t === I.t && n.b === I.b) return false; V.ins = n; V.request(); return true; },
       // bring a hex to the middle of the clear area, keeping the zoom (a weapon turned on: Section 14, I3)
-      centreOn(label) { const h = V.M && V.M.hexes.get(label); if (!h) return; V.glide(() => { V.cam.tx = h.x; V.cam.tz = h.z; clampT(); }); V.request(); },
+      centreOn(label) { const h = V.hexOf(label); if (!h) return; V.glide(() => { V.cam.tx = h.x; V.cam.tz = h.z; clampT(); }); V.request(); },
       // spectator playback: the point a fraction t of the way from hex a to hex b, at once (every frame while an attack line grows)
-      lookBetween(a, b, t) { const A = V.M && V.M.hexes.get(a), B = V.M && V.M.hexes.get(b); if (!A || !B) return; V.stopAnim(); V.cam.tx = A.x + (B.x - A.x) * t; V.cam.tz = A.z + (B.z - A.z) * t; clampT(); V.request(); },
+      lookBetween(a, b, t) { const A = V.hexOf(a), B = V.hexOf(b); if (!A || !B) return; V.stopAnim(); V.cam.tx = A.x + (B.x - A.x) * t; V.cam.tz = A.z + (B.z - A.z) * t; clampT(); V.request(); },
       camGet() { const c = V.cam; return { tx: c.tx, tz: c.tz, dist: c.dist }; },
       camSet(c) { V.glide(() => { V.cam.tx = c.tx; V.cam.tz = c.tz; V.cam.dist = c.dist; clampT(); }); V.request(); },
       // SPECTATOR PLAYBACK FOLLOWS BY TURNING, NOT BY MOVING (Daniel, 2026-12-16: "I want to Pan and Tilt to follow the action. What is currently
@@ -435,7 +442,7 @@
       },
       // one frame toward the hex point a fraction t of the way from hex a to hex b; dt = seconds of playback; returns how far (degrees) it still has to turn
       aimStep(a, b, t, dt) {
-        const A = V.aim, P = V.M && V.M.hexes.get(a), Q = V.M && V.M.hexes.get(b || a); if (!A || A.off || !P || !Q) return 0;
+        const A = V.aim, P = V.hexOf(a), Q = V.hexOf(b || a); if (!A || A.off || !P || !Q) return 0;
         dt = Math.max(0, +dt || 0);                           // a negative step would turn away from the point, further each frame
         if (aimSig() !== A.sig) { A.off = true; return 0; }   // the player moved the camera
         const c = V.cam, x = P.x + (Q.x - P.x) * t, z = P.z + (Q.z - P.z) * t, dx = A.ex - x, dz = A.ez - z, h = Math.hypot(dx, dz);
@@ -461,7 +468,7 @@
       // fit the hexes (labels) with a margin of marginHexes, never closer than about twelve hexes across
       focusOn(labels, marginHexes) {
         if (!V.M || !labels.length) return tt.fit();
-        const hs = labels.map((l) => V.M.hexes.get(l)).filter(Boolean); if (!hs.length) return tt.fit();
+        const hs = labels.map((l) => V.hexOf(l)).filter(Boolean); if (!hs.length) return tt.fit();
         const m = (marginHexes || 4) * 1.5 * R, xs = hs.map((h) => h.x), zs = hs.map((h) => h.z); let x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, z0 = Math.min(...zs) - m, z1 = Math.max(...zs) + m;
         const minW = 12 * 1.5 * R; if (x1 - x0 < minW) { const c = (x0 + x1) / 2; x0 = c - minW / 2; x1 = c + minW / 2; } if (z1 - z0 < minW * 0.7) { const c = (z0 + z1) / 2; z0 = c - minW * 0.35; z1 = c + minW * 0.35; }
         V.size(); V.glide(() => V.fitRegion(Math.max(-R, x0), Math.max(-R, z0), Math.min(V.M.BW + R, x1), Math.min(V.M.BH + R, z1))); V.request();
@@ -500,7 +507,7 @@
         return null; },
       // `noScale` leaves out the second point that measures the scale (a mark that only needs WHERE: most of them; the scale is `scale()`'s).
       // a point of a hex on the screen: dx, dy in hex radii from its centre (east, south), up in world units above the tile top. Host pixels, the scale of the hex there (pixels per board unit).
-      project(label, dx, dy, up, noScale) { const h = V.M && V.M.hexes.get(label); if (!h) return null; V.applyCam(); const o = V.P(h.x + (dx || 0) * R, h.top + (up || 0), h.z + (dy || 0) * R); if (noScale) return o; const e = V.P(h.x + (dx || 0) * R + R, h.top + (up || 0), h.z + (dy || 0) * R); o.scale = Math.hypot(e.x - o.x, e.y - o.y) / R; return o; },
+      project(label, dx, dy, up, noScale) { const h = V.hexOf(label); if (!h) return null; V.applyCam(); const o = V.P(h.x + (dx || 0) * R, h.top + (up || 0), h.z + (dy || 0) * R); if (noScale) return o; const e = V.P(h.x + (dx || 0) * R + R, h.top + (up || 0), h.z + (dy || 0) * R); o.scale = Math.hypot(e.x - o.x, e.y - o.y) / R; return o; },
       // the units: [{id, hex, facing, torso, tons, colour, mech, mine, prone, sel}] (torso: the way a twisted torso faces, else left out). Each stands on a hex base (a hex, bigger for a heavier 'Mech, as thick as
       // unitHeight()) in its team colour with MegaMek's top-down picture on top, turned to the facing. The page draws the placard, outline and arrows.
       // the page sends the units on every redraw; the same units in the same places, facings and states rebuild nothing
@@ -508,9 +515,9 @@
       // the thickness of a unit's base (world units): marks that belong on top of a unit are drawn this far above its tile
       unitHeight() { return V.baseH; },
       // how far a hex's tile top stands above the table floor (world units): the length of its drop-line
-      dropDepth(label) { const h = V.M && V.M.hexes.get(label); return h ? Math.max(0, h.top - V.bot) : 0; },
-      top(label) { const h = V.M && V.M.hexes.get(label); return h ? h.top : 0; },   // the tile top's height (world units): lines meant to run level are drawn at one height, not one per tile
-      raised(label) { const h = V.M && V.M.hexes.get(label); return !!h && h.top > R * 0.3; },
+      dropDepth(label) { const h = V.hexOf(label); return h ? Math.max(0, h.top - V.bot) : 0; },
+      top(label) { const h = V.hexOf(label); return h ? h.top : 0; },   // the tile top's height (world units): lines meant to run level are drawn at one height, not one per tile
+      raised(label) { const h = V.hexOf(label); return !!h && h.top > R * 0.3; },
       render() { V.render(); }, resize() { V.size(); V.request(); }, info() { return V.lastInfo; }, quality() { return V.qInfo(); }, busy(ms) { if (V.q) V.q.busy = (V.q.busy || 0) + ms; },
       camera: V.cam, three: V,
       dispose() { V.disposed = true; V.animOn = false; ro.disconnect(); V.flushRetired(); V.disposeGroup(V.stat); V.disposeGroup(V.units); V.renderer.dispose(); try { V.renderer.forceContextLoss(); } catch (e) { /* already lost */ } V.canvas.remove(); },

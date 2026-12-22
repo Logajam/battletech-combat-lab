@@ -66,7 +66,7 @@ fn blast_value(b: &Battle, alive: &[bool], shooter: UnitId, damage: i64, centre:
     let radius = ((damage as f64) / 10.0).ceil() as i64 - 1;
     let mut total = hex_value(b, alive, shooter, damage, centre);
     if radius >= 1 {
-        for (label, _) in b.board.hexes.iter() {
+        for (label, _) in b.board.map_hexes() {
             let Ok(h) = parse_hex_label(label) else { continue };
             let d = hex_distance(centre, h);
             if d >= 1 && d <= radius {
@@ -171,7 +171,7 @@ fn pick(b: &Battle, alive: &[bool], shooter: UnitId, target: UnitId, damage: i64
     let covered: Vec<(i64, i64)> = b.pending_artillery.iter().filter(|s| b.units[s.attacker].team == team).map(|s| s.impact).collect();
     let mut candidates = vec![lead];
     for radius in 1..=MAX_BLAST_RADIUS {
-        let mut ring: Vec<(i64, i64)> = b.board.hexes.keys().filter_map(|l| parse_hex_label(l).ok()).filter(|h| hex_distance(lead, *h) == radius).collect();
+        let mut ring: Vec<(i64, i64)> = b.board.map_hexes().filter_map(|(l, _)| parse_hex_label(l).ok()).filter(|h| hex_distance(lead, *h) == radius).collect();
         ring.sort();
         candidates.extend(ring);
     }

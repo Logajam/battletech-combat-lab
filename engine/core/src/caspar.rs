@@ -161,7 +161,7 @@ fn same_side(b: &Battle, from: (i64, i64), to: (i64, i64)) -> bool {
 fn bank_regions(b: &Battle) -> HashMap<String, i64> {
     let mut regions: HashMap<String, i64> = HashMap::default();
     let mut next = 0;
-    let mut labels: Vec<&String> = b.board.hexes.keys().collect();
+    let mut labels: Vec<&String> = b.board.map_hexes().map(|(l, _)| l).collect();
     labels.sort();
     let wet = |l: &str| crate::water::depth_at(&b.board, Some(l)) >= 1;
     for start in labels {

@@ -199,7 +199,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     else if (stp.k === "init") add("", "The Initiative is thrown for the turn.");
     else if (stp.k === "move") {
       const m = moveInfo(i), mode = String(m.mode || "").toLowerCase(), hexes = Math.max(0, m.hexes.length - 1);
-      add("", `<b>${esc(nm(stp.unit))}</b> ${VERB[mode] || "moved"}${hexes ? ` ${hexes} hex${hexes > 1 ? "es" : ""}` : ""}${m.mp != null ? ` (${m.mp} MP)` : ""} to ${esc(m.hexes[m.hexes.length - 1] || "")}${stp.state[stp.unit] ? `, facing ${esc(stp.state[stp.unit].facing)}` : ""}.`);
+      add("", `<b>${esc(nm(stp.unit))}</b> ${VERB[mode] || "moved"}${hexes ? ` ${hexes} hex${hexes > 1 ? "es" : ""}` : ""}${m.mp != null ? ` (${m.mp} MP)` : ""} to ${esc(hexText(m.hexes[m.hexes.length - 1] || ""))}${stp.state[stp.unit] ? `, facing ${esc(stp.state[stp.unit].facing)}` : ""}.`);
       m.es.filter((e) => e.k === "FALL" || e.k === "STAND_ATTEMPT" || e.k === "HAZARD").forEach((e) => add("crit", e.k === "FALL" ? `It fell (${esc(e.s)}), ${e.n} damage.` : e.k === "STAND_ATTEMPT" ? `Stand attempt: needed ${e.tn}, rolled ${e.r}: ${e.ok ? "stood up" : "stayed down"}.` : `Hazard: ${esc(e.s)}.`));
     } else if (stp.k === "fire" || stp.k === "phys") {
       const a = attackInfo(i);

@@ -50,7 +50,7 @@ fn jump_mp_at(b: &Battle, u: UnitId, label: &str) -> i64 {
 }
 
 fn neighbours(b: &Battle, label: &str) -> Vec<String> {
-    let (x, y) = hex_geometry::parse_hex_label(label).unwrap();
+    let (x, y) = hex_geometry::ground(hex_geometry::parse_hex_label(label).unwrap());
     hex_geometry::FACING_DELTAS.iter().filter_map(|(dx, dy)| hex_geometry::hex_label(x + dx, y + dy).ok()).filter(|n| b.board.hexes.contains_key(n)).collect()
 }
 
@@ -131,7 +131,7 @@ pub fn start_hexes(b: &Battle, u: UnitId, edge: &str) -> StartHexes {
     let mut usable = |depth: i64| -> (Vec<String>, Vec<String>) {
         let (mut ok, mut stuck) = (Vec::new(), Vec::new());
         for label in band(b, edge, depth) {
-            if terrain_rules::step_cost(None, &b.board.hexes[&label], terrain_rules::max_level_change(false, false), false).is_none() {
+            if !crate::buildings::may_start(b, u, &label) || terrain_rules::step_cost(None, &b.board.hexes[&label], terrain_rules::max_level_change(false, false), false).is_none() {
                 continue;
             }
             if !good_cache.contains_key(&label) {
@@ -172,7 +172,7 @@ pub fn zone_box(b: &Battle, label: &str) -> usize {
 
 /// Every hex of the board that lies in one of the chosen boxes, in board order.
 pub fn zone_hexes(b: &Battle, boxes: &[bool; 9]) -> Vec<String> {
-    b.board.hexes.keys().filter(|l| boxes[zone_box(b, l)]).cloned().collect()
+    b.board.map_hexes().map(|(l, _)| l).filter(|l| boxes[zone_box(b, l)]).cloned().collect()
 }
 
 /// The stretches of the border a walk-on zone enters from (Daniel, 2026-11-17: "NEWS should allow entry from that entire side
@@ -225,7 +225,7 @@ pub fn zone_walk_on(b: &Battle, u: UnitId, boxes: &[bool; 9]) -> StartHexes {
     let mut usable = |depth: i64| -> (Vec<String>, Vec<String>) {
         let (mut ok, mut stuck) = (Vec::new(), Vec::new());
         for label in zone_entry_band(b, boxes, depth) {
-            if terrain_rules::walk_on_cost(&b.board.hexes[&label], terrain_rules::max_level_change(false, false), false).is_none() {
+            if crate::buildings::walk_on(b, u, &label).is_none() {
                 continue;
             }
             let g = *good_cache.entry(label.clone()).or_insert_with(|| reach.from(b, u, &label));

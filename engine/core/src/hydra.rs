@@ -859,6 +859,7 @@ fn would_be_chargers(b: &mut Battle, enemies: &[UnitId]) -> Vec<(UnitId, (i64, i
 /// The hex next to `h` in facing direction `d`.
 fn beside(h: (i64, i64), d: i64) -> (i64, i64) {
     let (dx, dy) = hex_geometry::FACING_DELTAS[d.rem_euclid(6) as usize];
+    let h = hex_geometry::ground(h);
     (h.0 + dx, h.1 + dy)
 }
 
@@ -1877,7 +1878,10 @@ pub fn shell_hex(b: &mut Battle, attacker: UnitId) -> Option<(String, Vec<crate:
     let mut spots: Vec<(i64, i64)> = Vec::new();
     for (_, at, p) in &units {
         if *p > 0.0 {
-            for h in std::iter::once(*at).chain(hex_geometry::FACING_DELTAS.iter().map(|d| (at.0 + d.0, at.1 + d.1))) {
+            for h in {
+                let at = hex_geometry::ground(*at);
+                std::iter::once(at).chain(hex_geometry::FACING_DELTAS.iter().map(move |d| (at.0 + d.0, at.1 + d.1)))
+            } {
                 let d = hex_distance(from, h);
                 if (near..=far).contains(&d) && !spots.contains(&h) {
                     spots.push(h);

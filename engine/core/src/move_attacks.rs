@@ -138,8 +138,12 @@ impl MoverIndex {
         let t_info = &hexes[&pose.label];
         let mut best: IndexMap<(String, i64, &'static str), (i64, i64)> = IndexMap::default();
         let held = held_hexes(b, self.mover);
-        for d in 0..6 {
-            let Some(n) = ma::neighbour(&pose.label, d) else { continue };
+        // (with CORE_BUILDINGS a neighbouring building can be charged from its roof or from inside)
+        let places = (0..6).filter_map(|d| ma::neighbour(&pose.label, d).map(|n| (d, n))).flat_map(|(d, n)| {
+            let within = crate::buildings::at(&b.board, &n).map(|_| (d, hex_geometry::inside_label(&n)));
+            std::iter::once((d, n)).chain(within)
+        });
+        for (d, n) in places {
             if !hexes.contains_key(&n) {
                 continue;
             }
@@ -175,7 +179,12 @@ impl MoverIndex {
 
     /// A jump that can land on the target's hex, stopping in the hex next to it along the path.
     pub fn dfa_states(&self, b: &Battle, pose: &Pose) -> Vec<Pick> {
-        if self.jump_hexes.is_empty() || !self.jump_hexes.contains(&pose.xy) {
+        // a 'Mech inside a building is safe from one, unless it stands in a Level 1 building (Core p.136)
+        let inside = &b.board.hexes[&pose.label];
+        if inside.interior && (pose.prone || inside.bld.is_none_or(|x| x.levels > 1)) {
+            return vec![];
+        }
+        if self.jump_hexes.is_empty() || !self.jump_hexes.contains(&hex_geometry::ground(pose.xy)) {
             return vec![];
         }
         // mechanical jump boosters may not be used for a Death From Above (TO:AUE p.105)

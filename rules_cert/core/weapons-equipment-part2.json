@@ -189,7 +189,7 @@
    ],
    "note": "A building in the hex is not damaged (see buildings).",
    "record": "690b434cf0",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ2-ARTEMIS-IV",
@@ -207,7 +207,7 @@
     "tests/ecm_by_radius.rs"
    ],
    "record": "8475d21da9",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ2-ARTEMIS-V",
@@ -225,7 +225,7 @@
     "tests/ecm_by_radius.rs"
    ],
    "record": "90e14c198f",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ2-C3-COMPUTER",
@@ -376,7 +376,7 @@
     "tests/core_cert.rs::any_ecm_field_blinds_a_probe"
    ],
    "record": "36d95bdc02",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ2-TAG",
@@ -466,7 +466,7 @@
     "tests/armor_types.rs"
    ],
    "record": "8a22c7222d",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ2-BALLISTIC-REINFORCED-ARMOR",
@@ -534,7 +534,7 @@
    ],
    "proof": "read",
    "record": "73bc929e48",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-WEQ2-IMPACT-RESISTANT-ARMOR",
@@ -552,7 +552,7 @@
    "note": "Right for falls and physical attacks; the damage of a 'Mech falling on another is cut as a physical attack, not halved.",
    "gap": "impact-fall",
    "record": "9a80bd9b5f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-WEQ2-LASER-REFLECTIVE-ARMOR",

@@ -15,7 +15,7 @@
    ],
    "proof": "read",
    "record": "de454eb5e9",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-DMG-APPLYING-DAMAGE-SUMMARY",
@@ -28,7 +28,7 @@
    ],
    "proof": "read",
    "record": "5fd8aa684e",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-DMG-APPLICATION-VS-RESOLUTION",
@@ -43,7 +43,7 @@
    "proof": "read",
    "note": "A 'Mech destroyed this phase still makes its declared attacks.",
    "record": "11767df8e1",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-DMG-NON-COMBAT-PHASES",
@@ -57,7 +57,7 @@
    ],
    "proof": "read",
    "record": "8d11c03f12",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-DMG-PSR-TIMING",
@@ -248,7 +248,7 @@
    ],
    "proof": "read",
    "record": "155e1ccc59",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-DMG-DESTROYED-LOCATION-CRITS",
@@ -276,7 +276,7 @@
    "proof": "read",
    "note": "Followed when Floating Criticals is switched off; the game's own setting is the next entry but one.",
    "record": "eea0f4b3eb",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-DMG-APPLYING-CRITICAL-HITS",
@@ -381,7 +381,7 @@
    "proof": "read",
    "note": "An optional rule, on by the owner's choice (2026-12-11); a switch on the Options page.",
    "record": "eb6ace97c7",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-DMG-CRIT-EFFECT-TIMING",
@@ -394,7 +394,7 @@
    ],
    "proof": "read",
    "record": "aeaf727b29",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-DMG-AMMUNITION-CRIT",

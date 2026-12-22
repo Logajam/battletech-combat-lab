@@ -80,6 +80,7 @@ pub fn announce(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: UnitId
 /// A distant shot announced at a given hex (a person's shot at a hex, or `announce`'s resolved aim).
 pub fn announce_at(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: (i64, i64), tn: i64, damage: i64, splash: i64, munition: &str) {
     let turn = b.units[attacker].turn_number;
+    let impact = hex_geometry::ground(impact);
     let Some(from) = hex_xy(b, attacker) else { return };
     let arc = arc_steps(b, attacker, weapon, impact);
     let wname = b.units[attacker].items[weapon].name.clone();
@@ -281,7 +282,7 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
                 if pick >= near.len() {
                     let (h, xy) = pod_hexes[pick - near.len()].clone();
                     b.log(format!("    {}'s homing round: a Nemesis pod lying in hex {} next to {} draws it (1D6 {}, 1-3; p.194; Daniel 2026-12-12, forum ruling): {} area-effect damage to everything in that hex.", wname, h, t_name, die, crate::weapon_profiles::HOMING_AE));
-                    area_strike(b, from, xy, crate::weapon_profiles::HOMING_AE, 0, None);
+                    area_strike(b, attacker, from, xy, crate::weapon_profiles::HOMING_AE, 0, None);
                     return;
                 }
                 let n = near[pick];
@@ -303,7 +304,7 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
     let ae = crate::weapon_profiles::HOMING_AE;
     if aim == "hex" {
         b.log(format!("    {}'s homing round homes on the TAG-designated hex of {}: {} area-effect damage to everything in it (p.190).", wname, t_name, ae));
-        area_strike(b, from, t_xy, ae, 0, None);
+        area_strike(b, attacker, from, t_xy, ae, 0, None);
         return;
     }
     let roll = b.roll_2d6();
@@ -314,10 +315,12 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
         b.log(format!("    {}'s homing round homes on {}: needs {}, rolled {} -> HIT: {} direct-fire damage, {} area-effect damage to the rest of the hex (p.190).", wname, t_name, need, roll, dmg, ae));
         b.ev("HOMING_HIT").unit(attacker).other(t).sub("mech").what(&wname).dmg(dmg as f64).emit(b);
         crate::attack_resolution::resolve_hit(b, t, dmg, crate::mech_state::DamageType::Ballistic, side, "", false, crate::attack_resolution::Cover::No, false);
-        area_strike(b, from, t_xy, ae, 0, Some(t));
+        area_strike(b, attacker, from, t_xy, ae, 0, Some(t));
     } else {
         b.log(format!("    {}'s homing round homes on {}: needs {}, rolled {} -> miss: {} area-effect damage to everything in its hex (p.190).", wname, t_name, need, roll, ae));
-        area_strike(b, from, t_xy, ae, 0, None);
+        b.buildings.burst_on = Some(t);
+        area_strike(b, attacker, from, t_xy, ae, 0, None);
+        b.buildings.burst_on = None;
     }
 }
 
@@ -325,14 +328,26 @@ pub fn homing_payload(b: &mut Battle, attacker: UnitId, weapon: ItemId, impact: 
 fn land_round(b: &mut Battle, s: &PendingStrike, at: (i64, i64)) {
     if s.munition == "standard" || !crate::hex_munitions::land(b, s.attacker, s.weapon, &s.munition, at) {
         b.blast_aim(s.impact);
-        area_strike(b, s.from, at, s.damage, s.splash, None);
+        area_strike(b, s.attacker, s.from, at, s.damage, s.splash, None);
     }
 }
 
 /// Area-effect damage landing on `impact` (pp.182-183): `damage` to every unit standing in the hex, `splash` to every unit
 /// in the six hexes next to it, friend or foe, roster order. The hit-location side is taken from `from` (the launcher)
 /// for the impact hex and from the impact hex for its ring. `skip`: a unit the caller has already dealt with.
-pub fn area_strike(b: &mut Battle, from: (i64, i64), impact: (i64, i64), damage: i64, splash: i64, skip: Option<UnitId>) {
+pub fn area_strike(b: &mut Battle, by: UnitId, from: (i64, i64), impact: (i64, i64), damage: i64, splash: i64, skip: Option<UnitId>) {
+    // CORE_BUILDINGS (p.136): aimed at someone on a roof it bursts up there, on the building and everyone on the roof; aimed at a hex, or at
+    // someone inside, it bursts at ground level, on the building and everyone in it but nobody on the roof. The hexes next to it the same way.
+    let on_roof = b.board.interiors && skip.or(b.buildings.burst_on).is_some_and(|t| b.units[t].hex.as_deref().is_some_and(|h| !hex_geometry::is_inside_label(h) && crate::buildings::at(&b.board, h).is_some()));
+    let impact = hex_geometry::ground(impact);
+    if b.board.interiors {
+        for (i, l) in crate::hex_munitions::hex_and_ring(b, impact).into_iter().enumerate() {
+            let hit = if i == 0 && hex_geometry::parse_hex_label(&l) == Ok(impact) { damage } else { splash };
+            if hit > 0 {
+                crate::buildings::strike(b, by, &l, hit);
+            }
+        }
+    }
     // an artillery strike clears minefields in the struck hex (p.156)
     if let Ok(label) = hex_geometry::hex_label(impact.0, impact.1) {
         crate::hex_munitions::clear_by_blast(b, &label);
@@ -358,6 +373,13 @@ pub fn area_strike(b: &mut Battle, from: (i64, i64), impact: (i64, i64), damage:
         };
         if amount <= 0 || origin == xy {
             continue;
+        }
+        if b.board.interiors {
+            let h = b.units[u].hex.clone().unwrap_or_default();
+            let (within, stands) = (hex_geometry::is_inside_label(&h), crate::buildings::at(&b.board, &h).is_some());
+            if stands && within == on_roof {
+                continue;
+            }
         }
         let name = b.units[u].side_name.clone().unwrap_or_default();
         let facing = hex_geometry::compass_to_facing(&b.units[u].facing).unwrap();

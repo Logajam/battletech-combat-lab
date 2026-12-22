@@ -108,7 +108,9 @@ const RAN = { Run: "ran", Walk: "walked", Jump: "jumped", "Stand Still": "stood 
 // a weapon as the report names it: the weapon name width sheet's full name ("ISERLargeLaser" -> "ER Large Laser"; Daniel, 2026-12-15, the abbreviation pass);
 // a name the sheet has not got, or a line that is not a bare weapon name, stays as the engine wrote it
 const repWeapon = (n) => { const t = String(n).trim(), r = /\s*\((?:R|Rear)\)$/i.exec(t), f = wnFit(t, 35); return f ? f + (r ? " (rear)" : "") : t; };
-function fmtLine(l) {
+// the place inside a building ("0810i", CORE_BUILDINGS) as a person reads it
+const fmtLine = (l) => fmtLineAs(l).replace(/\b(\d{4}|\d{6})i\b/g, "$1 (inside)");
+function fmtLineAs(l) {
   let m;
   if ((m = /\[Movement\] (.+?): (\S+) (\S+) -> (\S+) (\S+), (Run|Walk|Jump|Stand Still) \((\d+) MP, (\d+) hex(?:es)?, (\d+) heat; budget walk (\d+) \/ run (\d+) \/ jump (\d+)\)/.exec(l)))
     return `<div class="rm"><b>${esc(m[1])}</b> ${RAN[m[6]]}${m[6] === "Stand Still" ? "" : ` to ${m[4]} (facing ${m[5]})`} &middot; ${m[7]} movement points (of ${m[6] === "Run" ? m[11] : m[6] === "Jump" ? m[12] : m[10]}), ${m[8]} hex${m[8] === "1" ? "" : "es"} moved &middot; movement heat ${m[9]}</div>`;

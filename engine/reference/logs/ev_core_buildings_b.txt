@@ -1,0 +1,1153 @@
+# scenario ev_core_buildings_b
+# seed 1: winner Red, 12 turns
+#   Red: 304.0 of 484.0 armor + structure left, team destroyed False, units 2, 25 hits of 37 attacks, 277.0 damage dealt
+#   Blue: 206.0 of 526.0 armor + structure left, team destroyed True, units 2, 28 hits of 49 attacks, 156.0 damage dealt
+# log
+
+=== TURN 1 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 5, Blue 4).
+  [Movement select] Blue 1: Princess (modern, attack): utility -7.31 = -fall 0.00 + bravery 9.00 [1.00 x 15.00 x 1.5 - taken 13.50] - aggression 20.00 + close range 5.09 - mutual support 7.00 - facing 0 + hold 5.60 [190 of 197 spots; 2 enemies, nearest still to move]
+  [Movement] Blue 1: 1205 NW -> 1205 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
+  [Movement select] Red 1: Princess (modern, attack): utility 14.60 = -fall 0.00 + bravery 25.01 [1.00 x 47.36 x 1.5 - taken 46.04] - aggression 12.50 + close range 12.09 - mutual support 10.00 - facing 0 + hold 0.00 [100 of 101 spots; 2 enemies, nearest moved]
+  [Movement] Red 1: 0404 SE -> 0704 SE, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Blue 2: Princess (modern, attack): utility -9.32 = -fall 0.00 + bravery 1.68 [1.00 x 15.99 x 1.5 - taken 22.30] - aggression 15.00 + close range 6.00 - mutual support 2.00 - facing 0 + hold 0.00 [758 of 761 spots; 2 enemies, nearest still to move]
+  [Movement] Blue 2: 1212 NW -> 1207 NW, Run (7 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Red 2: Princess (modern, attack): utility 3.81 = -fall 0.00 + bravery 11.72 [1.00 x 15.35 x 1.5 - taken 11.30] - aggression 10.00 + close range 5.09 - mutual support 3.00 - facing 0 + hold 0.00 [704 of 1384 spots; 2 enemies, nearest moved]
+  [Movement] Red 2: 0412 SE -> 0806 NE, Run (11 MP, 8 hexes, 2 heat; budget walk 7 / run 11 / jump 5)
+  [Ranged] Blue 1 -> Red 1: range 5, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['LRM 20', 'LRM 20', 'Medium Laser'] (weapon heat 15 of budget 40 = max 30 + sink 10 - current 0 - movement 0 - other 0; Princess plan utility 37.54, about 17.73 expected dmg)
+    LRM 20: needs 7 (G gunnery skill 4 + T target's movement 1 + R inside the weapon's minimum range 2), rolled 7 -> HIT [IS Ammo LRM-20: 5 shots left]
+    LRM 20: needs 7 (G gunnery skill 4 + T target's movement 1 + R inside the weapon's minimum range 2), rolled 9 -> HIT [IS Ammo LRM-20: 4 shots left]
+    Medium Laser: needs 7 (G gunnery skill 4 + T target's movement 1 + R medium range 2), rolled 7 -> HIT
+  [Ranged] Red 1 -> Blue 1: range 5, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 56 = max 30 + sink 28 - current 0 - movement 2 - other 0; Princess plan utility 47.36, about 21.67 expected dmg)
+    PPC: needs 6 (G gunnery skill 4 + A you ran 2), rolled 3 -> miss
+    PPC: needs 6 (G gunnery skill 4 + A you ran 2), rolled 10 -> HIT
+    PPC: needs 6 (G gunnery skill 4 + A you ran 2), rolled 10 -> HIT
+  [Ranged] Blue 2 -> Red 1: range 6, base TN 7 (G gunnery skill 4 + A you ran 2 + T target's movement 1); firing ['LRM 10', 'LRM 10', 'Medium Laser', 'SRM 2'] (weapon heat 13 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 14.42, about 7.43 expected dmg)
+    LRM 10: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R inside the weapon's minimum range 1), rolled 6 -> miss [IS Ammo LRM-10: 11 shots left]
+    LRM 10: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R inside the weapon's minimum range 1), rolled 3 -> miss [IS Ammo LRM-10: 10 shots left]
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 7 -> miss
+    SRM 2: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + R medium range 2), rolled 6 -> miss [IS Ammo SRM-2: 49 shots left]
+  [Ranged] Red 2 -> Blue 1: range 4, base TN 7 (G gunnery skill 4 + A you ran 2 + O partial cover 1); firing ['SRM 4', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 12 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 12.31, about 5.63 expected dmg)
+  [Ranged] Red 2 fires in order: ['Medium Laser', 'Medium Laser', 'Medium Laser', 'SRM 4'].
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 7 -> miss
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 7 -> miss
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 12 -> HIT
+    SRM 4: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 9 -> HIT [IS Ammo SRM-4: 24 shots left]
+  [Resolve] Blue 1 -> Red 1: LRM 20
+    LRM 20 hit: cluster roll 8 on the 20-column table -> 12 connect (12 dmg).
+      Group 1/3: Hit location roll 6 (front table): Right Torso.
+5 damage (MISSILE) incoming to Right Torso (armor).
+  [STANDARD/MISSILE] 5 armor pts destroyed at armor (24 -> 19 remaining).
+      Group 2/3: Hit location roll 4 (front table): Right Arm.
+5 damage (MISSILE) incoming to Right Arm (armor).
+  [STANDARD/MISSILE] 5 armor pts destroyed at armor (24 -> 19 remaining).
+      Group 3/3: Hit location roll 11 (front table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (24 -> 22 remaining).
+  [Resolve] Blue 1 -> Red 1: LRM 20
+    LRM 20 hit: cluster roll 9 on the 20-column table -> 16 connect (16 dmg).
+      Group 1/4: Hit location roll 5 (front table): Right Leg.
+5 damage (MISSILE) incoming to Right Leg (armor).
+  [STANDARD/MISSILE] 5 armor pts destroyed at armor (33 -> 28 remaining).
+      Group 2/4: Hit location roll 8 (front table): Left Torso.
+5 damage (MISSILE) incoming to Left Torso (armor).
+  [STANDARD/MISSILE] 5 armor pts destroyed at armor (24 -> 19 remaining).
+      Group 3/4: Hit location roll 10 (front table): Left Arm.
+5 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 5 armor pts destroyed at armor (22 -> 17 remaining).
+      Group 4/4: Hit location roll 11 (front table): Left Arm.
+1 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 1 armor pts destroyed at armor (17 -> 16 remaining).
+  [Resolve] Blue 1 -> Red 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 10 (front table): Left Arm.
+5 damage (ENERGY) incoming to Left Arm (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (16 -> 11 remaining).
+  [Resolve] Red 1 -> Blue 1: PPC
+    PPC hit for 10:
+      Hit location roll 4 (front table): Right Arm.
+10 damage (ENERGY) incoming to Right Arm (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (22 -> 12 remaining).
+  [Resolve] Red 1 -> Blue 1: PPC
+    PPC hit for 10:
+      Hit location roll 10 (front table): Left Arm.
+10 damage (ENERGY) incoming to Left Arm (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (22 -> 12 remaining).
+  [Resolve] Red 2 -> Blue 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 5 (left table): Left Arm.
+5 damage (ENERGY) incoming to Left Arm (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (12 -> 7 remaining).
+  [Resolve] Red 2 -> Blue 1: SRM 4
+    SRM 4 hit: cluster roll 3 on the 4-column table -> 2 connect (4 dmg).
+      Group 1/2: Hit location roll 7 (left table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (24 -> 22 remaining).
+      Group 2/2: Hit location roll 5 (left table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (7 -> 5 remaining).
+PSR trigger: 29 armor+structure lost this phase (>=20) -> +1.
+Blue 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 6.
+  Succeeded - remains standing.
+PSR trigger: 33 armor+structure lost this phase (>=20) -> +1.
+Red 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 6.
+  Succeeded - remains standing.
+  [Heat] Red 1: 0 + movement 2 + weapons 30 + engine 0 - sinks 28 -> 4
+  [Heat] Red 2: 0 + movement 2 + weapons 12 + engine 0 - sinks 10 -> 4
+  [Heat] Blue 1: 0 + movement 0 + weapons 15 + engine 0 - sinks 10 -> 5
+  [Heat] Blue 1: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue 2: 0 + movement 2 + weapons 13 + engine 0 - sinks 10 -> 5
+  [Heat] Blue 2: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  -- end of turn 1: Red 1 @ 0704 SE: HP 329, pilot hits 0, engine 0, gyro 0, heat 4
+  -- end of turn 1: Red 2 @ 0806 NE: HP 122, pilot hits 0, engine 0, gyro 0, heat 4
+  -- end of turn 1: Blue 1 @ 1205 NW: HP 286, pilot hits 0, engine 0, gyro 0, heat 5
+  -- end of turn 1: Blue 2 @ 1207 NW: HP 211, pilot hits 0, engine 0, gyro 0, heat 5
+
+=== TURN 2 ===
+  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 10).
+  [Movement select] Red 1: Princess (modern, defend): utility 0.97 = -fall 0.00 + bravery -11.12 [1.00 x 8.25 x 1.5 - taken 23.50] - aggression 0.00 + close range 12.09 - facing 0 + hold 0.00 [95 of 96 spots; 2 enemies, nearest still to move]
+  [Movement] Red 1: 0704 SE -> 0704 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Blue 1: Princess (modern, defend): utility -1.84 = -fall 0.00 + bravery -7.75 [1.00 x 0.00 x 1.5 - taken 7.75] - aggression 0.00 + close range 8.91 - mutual support 3.00 - facing 0 + hold 0.00 [106 of 107 spots; 2 enemies, nearest still to move]
+  [Movement] Blue 1: 1205 NW -> 1204 NW, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Red 2: Princess (modern, defend): utility 25.03 = -fall 0.00 + bravery 16.37 [1.00 x 28.82 x 1.5 - taken 26.85] - aggression 0.00 + close range 5.09 - mutual support 3.00 - facing 0 + hold 6.57 [1184 of 1328 spots; 2 enemies, nearest moved]
+  [Movement] Red 2: 0806 NE -> 0806 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 7 / run 11 / jump 5)
+  [Movement select] Blue 2: Princess (modern, defend): utility 37.17 = -fall 0.00 + bravery 31.17 [1.00 x 32.66 x 1.5 - taken 17.83] - aggression 0.00 + close range 11.00 - mutual support 5.00 - facing 0 + hold 0.00 [547 of 556 spots; 2 enemies, nearest moved]
+  [Movement] Blue 2: 1207 NW -> 0707 NE, Jump (5 MP, 5 hexes, 5 heat; budget walk 4 / run 6 / jump 5)
+  [Ranged] Red 1: no LOS to Blue 2 - holds fire.
+  [Ranged] Blue 1 -> Red 2: range 4, base TN 6 (G gunnery skill 4 + A you walked 1 + O partial cover 1); firing ['LRM 20', 'Medium Laser'] (weapon heat 9 of budget 34 = max 30 + sink 10 - current 5 - movement 1 - other 0; Princess plan utility 15.60, about 5.61 expected dmg)
+    LRM 20: needs 9 (G gunnery skill 4 + A you walked 1 + O partial cover 1 + R inside the weapon's minimum range 3), rolled 7 -> miss [IS Ammo LRM-20: 3 shots left]
+    Medium Laser: needs 8 (G gunnery skill 4 + A you walked 1 + O partial cover 1 + R medium range 2), rolled 2 -> miss
+  [Ranged] Red 2 -> Blue 1: range 4, base TN 4 (G gunnery skill 4); firing ['SRM 4', 'Medium Laser', 'Medium Laser', 'Medium Laser'] (weapon heat 12 of budget 36 = max 30 + sink 10 - current 4 - movement 0 - other 0; Princess plan utility 28.82, about 14.65 expected dmg)
+  [Ranged] Red 2 fires in order: ['Medium Laser', 'Medium Laser', 'Medium Laser', 'SRM 4'].
+    Medium Laser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 6 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 12 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 8 -> HIT
+    SRM 4: needs 6 (G gunnery skill 4 + R medium range 2), rolled 4 -> miss [IS Ammo SRM-4: 23 shots left]
+  [Ranged] Blue 2 -> Red 2: range 1, base TN 7 (G gunnery skill 4 + A you jumped 3); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 30 = max 30 + sink 10 - current 5 - movement 5 - other 0; Princess plan utility 15.07, about 5.83 expected dmg)
+    Medium Laser: needs 7 (G gunnery skill 4 + A you jumped 3), rolled 7 -> HIT
+    Medium Laser: needs 7 (G gunnery skill 4 + A you jumped 3), rolled 11 -> HIT
+  [Resolve] Red 2 -> Blue 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 7 (left table): Left Torso.
+5 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (22 -> 17 remaining).
+  [Resolve] Red 2 -> Blue 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 8 (left table): Center Torso.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (33 -> 28 remaining).
+  [Resolve] Red 2 -> Blue 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 8 (left table): Center Torso.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (28 -> 23 remaining).
+  [Resolve] Blue 2 -> Red 2: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 8 (rear table): Left Torso.
+5 damage (ENERGY) incoming to Left Torso (rear_armor).
+  [STANDARD/ENERGY] 4 armor pts destroyed at rear_armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (8 -> 7/8 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: Jump Jet (slot 1)
+    2: Jump Jet (slot 2)
+    1/2 Criticals: Left Torso slot roll: 1D6 1 (slot 1).
+    1/2 Criticals: Jump Jet slot hit.
+      Current crit slots in Left Torso: ['DESTROYED', 'Jump Jet', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Jump jet destroyed (Jump Jet) - jump MP reduced (now 4).
+    2/2 Criticals: Jump Jet slot hit.
+      Current crit slots in Left Torso: ['DESTROYED', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Jump jet destroyed (Jump Jet) - jump MP reduced (now 3).
+  [Resolve] Blue 2 -> Red 2: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 3 (rear table): Right Arm.
+5 damage (ENERGY) incoming to Right Arm (rear_armor).
+  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (6 -> 5/6 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+  [Physical] Blue 2 -> Red 2: kick (Left Leg) needs 7 (G piloting skill 5 + A you jumped 3 + O kick (Left Leg): its own modifier -1), rolled 10 -> HIT (11 dmg, rear side)
+    kick (Left Leg) hits Red 2's Right Leg for 11.
+11 damage (PHYSICAL) incoming to Right Leg (rear_armor).
+  [STANDARD/PHYSICAL] 6 armor pts destroyed at armor (6 -> 0 remaining). 5 damage applied to structure [STANDARD] (8 -> 3/8 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+  Critical hit pool at Right Leg:
+    1: Hip (slot 1)
+    2: Upper Leg Actuator (slot 2)
+    3: Lower Leg Actuator (slot 3)
+    4: Foot Actuator (slot 4)
+    1/2 Criticals: Right Leg slot roll: 1D6 2 (slot 2).
+    1/2 Criticals: Upper Leg Actuator hit.
+      Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'Lower Leg Actuator', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 6.
+  Critical hit pool at Right Leg:
+    1: Hip (slot 1)
+    2: Lower Leg Actuator (slot 3)
+    3: Foot Actuator (slot 4)
+    2/2 Criticals: Right Leg slot roll: 1D6 3 (slot 3).
+    2/2 Criticals: Lower Leg Actuator hit.
+      Current crit slots in Right Leg: ['Hip', 'DESTROYED', 'DESTROYED', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Leg actuator hit at Right Leg (2 destroyed there) - walk MP now 5.
+PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
+PSR trigger: kicked -> +0.
+Red 2: Attack Phase PSR 1/2: needs 7 (G piloting skill 5 + O leg actuator destroyed at Right Leg this phase 2 + O kicked 0). Rolled 6.
+  Failed - falls. (1 more not rolled.)
+FALL (failed Attack Phase PSR): Jenner JR7-D takes 4 falling damage (1D6 2: front table, 5-pt clusters).
+  Fall cluster (4 dmg): rolled 3 -> Right Arm
+4 damage (IMPACT) incoming to Right Arm (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 4 damage applied to structure [STANDARD] (5 -> 1/6 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
+  [Heat] Red 1: 4 + movement 0 + weapons 0 + engine 0 - sinks 28 -> 0
+  [Heat] Red 2: 4 + movement 0 + weapons 12 + engine 0 - sinks 10 -> 6
+  [Heat] Red 2: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue 1: 5 + movement 1 + weapons 9 + engine 0 - sinks 10 -> 5
+  [Heat] Blue 1: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue 2: 5 + movement 5 + weapons 6 + engine 0 - sinks 10 -> 6
+  [Heat] Blue 2: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
+  -- end of turn 2: Red 1 @ 0704 SE: HP 329, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 2: Red 2 @ 0806 NE: HP 97, pilot hits 0, engine 0, gyro 0, heat 6 [PRONE]
+  -- end of turn 2: Blue 1 @ 1204 NW: HP 271, pilot hits 0, engine 0, gyro 0, heat 5
+  -- end of turn 2: Blue 2 @ 0707 NE: HP 211, pilot hits 0, engine 0, gyro 0, heat 6
+
+=== TURN 3 ===
+  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 11).
+  [Movement select] Red 1: Princess (modern, defend): utility -5.18 = -fall 0.00 + bravery -18.00 [1.00 x 5.50 x 1.5 - taken 26.25] - aggression 0.00 + close range 13.82 - mutual support 1.00 - facing 0 + hold 0.00 [95 of 96 spots; 2 enemies, nearest still to move]
+  [Movement] Red 1: 0704 SE -> 0803 SE, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Blue 1: Princess (modern, defend): utility 38.88 = -fall 0.00 + bravery 16.50 [1.00 x 15.00 x 1.5 - taken 6.00] - aggression 0.00 + close range 10.18 - facing 0 + hold 12.20 [96 of 100 spots; 2 enemies, nearest moved]
+  [Movement] Blue 1: 1204 NW -> 1204 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
+Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 8.
+  Success - Jenner JR7-D is standing (remaining running MP 4).
+  [Movement select] Red 2: Princess (modern, defend): utility 5.96 = -fall 0.00 + bravery 2.59 [1.00 x 25.92 x 1.5 - taken 36.29] - aggression 0.00 + close range 6.36 - mutual support 3.00 - facing 0 + hold 0.00 [65 of 65 spots; 2 enemies, nearest still to move]
+[Movement] Red 2: forced entry into the light building in 0906: needs 8 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O forced entry into a building 1). Rolled 7.
+  Failed - it hits the structure hard: a Destroy Check, no fall (p.132).
+    [Building] Destroy Check, light building in 0906 (Red 2's forced entry failed): needs 7, rolled 10 -> DESTROYED (p.135).
+    [Building] The light building in 0906 comes down: rubble (p.136).
+      It falls around Red 2, which is as tall as it was: no damage (p.136).
+  [Movement] Red 2: stopped by a collapsing building at 0906 NE after 2 MP (1 hexes); 2 MP left.
+  [Movement select] Red 2 (after the collapse, 2 MP left): Princess (modern, defend): utility 5.96 = -fall 0.00 + bravery 2.59 [1.00 x 25.92 x 1.5 - taken 36.29] - aggression 0.00 + close range 6.36 - mutual support 3.00 - facing 0 + hold 0.00 [18 of 18 spots; 2 enemies, nearest still to move]
+[Movement] Red 2: forced entry into the light building in 1005: needs 8 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O forced entry into a building 1). Rolled 7.
+  Failed - it hits the structure hard: a Destroy Check, no fall (p.132).
+    [Building] Destroy Check, light building in 1005 (Red 2's forced entry failed): needs 7, rolled 10 -> DESTROYED (p.135).
+    [Building] The light building in 1005 comes down: rubble (p.136).
+      It falls around Red 2, which is as tall as it was: no damage (p.136).
+  [Movement] Red 2: stopped by a collapsing building at 1005 NE after 4 MP (2 hexes); 0 MP left.
+  [Movement] Red 2: 0806 NE -> 1005 NE, Run after 4 MP (2 hexes) with a collapsing building on the way.
+  [Movement select] Blue 2: Princess (modern, defend): utility 100.89 = -fall 0.00 + bravery 62.39 [1.00 x 51.01 x 1.5 - taken 14.13] - aggression 0.00 + close range 9.00 - mutual support 5.00 - facing 0 + hold 34.50 [651 of 653 spots; 2 enemies, nearest moved]
+  [Movement] Blue 2: 0707 NE -> 0707 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 5)
+  [Ranged] Red 1: no LOS to Blue 1 - holds fire.
+  [Ranged] Blue 1 -> Red 2: range 2, base TN 4 (G gunnery skill 4); firing ['LRM 20', 'Medium Laser', 'Medium Laser'] (weapon heat 12 of budget 35 = max 30 + sink 10 - current 5 - movement 0 - other 0; Princess plan utility 28.31, about 12.69 expected dmg)
+    LRM 20: needs 9 (G gunnery skill 4 + R inside the weapon's minimum range 5), rolled 6 -> miss [IS Ammo LRM-20: 2 shots left]
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 6 -> HIT
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 8 -> HIT
+  [Ranged] Red 2 -> Blue 1: range 2, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['SRM 4', 'Medium Laser'] (weapon heat 6 of budget 32 = max 30 + sink 10 - current 6 - movement 2 - other 0; Princess plan utility 18.03, about 7.42 expected dmg)
+  [Ranged] Red 2 fires in order: ['Medium Laser', 'SRM 4'].
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 3 -> miss
+    SRM 4: needs 6 (G gunnery skill 4 + A you ran 2), rolled 7 -> HIT [IS Ammo SRM-4: 22 shots left]
+  [Ranged] Blue 2 -> Red 2: range 3, base TN 4 (G gunnery skill 4); firing ['Medium Laser', 'SRM 2', 'Medium Laser', 'SRM 2'] (weapon heat 10 of budget 34 = max 30 + sink 10 - current 6 - movement 0 - other 0; Princess plan utility 51.01, about 14.36 expected dmg)
+  [Ranged] Blue 2 fires in order: ['Medium Laser', 'Medium Laser', 'SRM 2', 'SRM 2'].
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 9 -> HIT
+    Medium Laser: needs 4 (G gunnery skill 4), rolled 7 -> HIT
+    SRM 2: needs 4 (G gunnery skill 4), rolled 5 -> HIT [IS Ammo SRM-2: 48 shots left]
+    SRM 2: needs 4 (G gunnery skill 4), rolled 11 -> HIT [IS Ammo SRM-2: 47 shots left]
+  [Resolve] Blue 1 -> Red 2: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 6 (front table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (8 -> 3 remaining).
+  [Resolve] Blue 1 -> Red 2: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 6 (front table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (8 -> 6/8 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+  [Resolve] Red 2 -> Blue 1: SRM 4
+    SRM 4 hit: cluster roll 8 on the 4-column table -> 3 connect (6 dmg).
+      Group 1/3: Hit location roll 5 (left table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (5 -> 3 remaining).
+      Group 2/3: Hit location roll 5 (left table): Left Arm.
+2 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (3 -> 1 remaining).
+      Group 3/3: Hit location roll 8 (left table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (23 -> 21 remaining).
+  [Resolve] Blue 2 -> Red 2: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 5 (rear table): Right Leg.
+5 damage (ENERGY) incoming to Right Leg (rear_armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/8 remaining).
+  Right Leg destroyed with no live explosive components - no critical roll.
+  Right Leg DESTROYED!
+    Hip specifically destroyed at Right Leg from Right Leg destruction.
+  All critical slots in Right Leg marked DESTROYED.
+  2 damage remains, transfers to Right Torso.
+  [STANDARD/ENERGY] 2 armor pts destroyed at rear_armor (4 -> 2 remaining).
+  [Resolve] Blue 2 -> Red 2: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 6 (rear table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (rear_armor).
+  [STANDARD/ENERGY] 2 armor pts destroyed at rear_armor (2 -> 0 remaining). 3 damage applied to structure [STANDARD] (6 -> 3/8 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  [Resolve] Blue 2 -> Red 2: SRM 2
+    SRM 2 hit: cluster roll 10 on the 2-column table -> 2 connect (4 dmg).
+      Group 1/2: Hit location roll 6 (rear table): Right Torso.
+2 damage (MISSILE) incoming to Right Torso (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (3 -> 1/8 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Right Torso:
+    1: Jump Jet (slot 1)
+    2: Jump Jet (slot 2)
+    3: IS Ammo SRM-4 (slot 3)
+    1/1 Criticals: Right Torso slot roll: 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 2 (slot 2).
+    1/1 Criticals: Jump Jet slot hit.
+      Current crit slots in Right Torso: ['Jump Jet', 'DESTROYED', 'IS Ammo SRM-4', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Jump jet destroyed (Jump Jet) - jump MP reduced (now 2).
+      Group 2/2: Hit location roll 7 (rear table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (3 -> 1 remaining).
+  [Resolve] Blue 2 -> Red 2: SRM 2
+    SRM 2 hit: cluster roll 4 on the 2-column table -> 1 connect (2 dmg).
+      Group 1/1: Hit location roll 9 (rear table): Left Leg.
+2 damage (MISSILE) incoming to Left Leg (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at armor (6 -> 4 remaining).
+PSR trigger: 26 armor+structure lost this phase (>=20) -> +1.
+PSR trigger: Right Leg destroyed this phase -> automatic fall.
+Automatic fall this phase.
+FALL (automatic fall): Jenner JR7-D takes 4 falling damage (1D6 3: front table, 5-pt clusters).
+  Fall cluster (4 dmg): rolled 6 -> Right Torso
+4 damage (IMPACT) incoming to Right Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/8 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  Right Torso DESTROYED!
+    Jump jet destroyed (Jump Jet) from Right Torso destruction - jump MP reduced (now 1).
+  All critical slots in Right Torso marked DESTROYED.
+  Right Arm also destroyed (side torso rule).
+  All critical slots in Right Arm marked DESTROYED.
+  3 damage remains, transfers to Center Torso.
+  [STANDARD/IMPACT] 3 armor pts destroyed at armor (10 -> 7 remaining).
+  Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
+  [Heat] Red 1: 0 + movement 1 + weapons 0 + engine 0 - sinks 28 -> 0
+  [Heat] Red 2: 6 + movement 2 + weapons 6 + engine 0 - sinks 10 -> 4
+  [Heat] Blue 1: 5 + movement 0 + weapons 12 + engine 0 - sinks 10 -> 7
+  [Heat] Blue 1: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue 2: 6 + movement 0 + weapons 10 + engine 0 - sinks 10 -> 6
+  [Heat] Blue 2: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [End] Red 2 is now CRIPPLED (BattleMech Manual definition).
+  -- end of turn 3: Red 1 @ 0803 SE: HP 329, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 3: Red 2 @ 1005 NE: HP 66, pilot hits 0, engine 0, gyro 0, heat 4 [PRONE]
+  -- end of turn 3: Blue 1 @ 1204 NW: HP 265, pilot hits 0, engine 0, gyro 0, heat 7
+  -- end of turn 3: Blue 2 @ 0707 NE: HP 211, pilot hits 0, engine 0, gyro 0, heat 6
+
+=== TURN 4 ===
+  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
+Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 6.
+  Failed to stand.
+FALL (failed to stand): Jenner JR7-D takes 4 falling damage (1D6 2: front table, 5-pt clusters).
+  Fall cluster (4 dmg): rolled 7 -> Center Torso
+4 damage (IMPACT) incoming to Center Torso (armor).
+  [STANDARD/IMPACT] 4 armor pts destroyed at armor (7 -> 3 remaining).
+  Seatbelt check: needs 5. Rolled 2. FAILED - pilot takes 1 hit (1/6).
+Insufficient MP (<2) remaining for another stand attempt. Remains prone.
+  [Movement] Red 2: still prone at 1005.
+Movement Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
+  Pilot stays conscious.
+  [Movement select] Blue 2: Princess (modern, defend): utility 87.56 = -fall 0.00 + bravery 52.67 [1.00 x 40.61 x 1.5 - taken 8.25] - aggression 0.00 + close range 9.00 - mutual support 5.00 - facing 0 + hold 30.89 [651 of 653 spots; 2 enemies, nearest moved]
+  [Movement] Blue 2: 0707 NE -> 0707 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 5)
+  [Movement select] Red 1: Princess (modern, defend): utility 42.26 = -fall 0.00 + bravery 30.45 [1.00 x 42.39 x 1.5 - taken 33.14] - aggression 0.00 + close range 13.82 - mutual support 2.00 - facing 0 + hold 0.00 [111 of 112 spots; 2 enemies, nearest still to move]
+  [Movement] Red 1: 0803 SE -> 1004 SW, Run (4 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Movement select] Blue 1: Princess (modern, defend): utility 68.09 = -fall 0.00 + bravery 32.85 [1.00 x 21.90 x 1.5 - taken 0.00] - aggression 0.00 + close range 12.73 - facing 0 + hold 22.52 [87 of 91 spots; 2 enemies, nearest moved]
+  [Movement] Blue 1: 1204 NW -> 1204 SW, Walk (1 MP, 0 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
+  [Spot] Red 2 spots Blue 1 for indirect fire (p.70) and holds its own fire.
+  [Ranged] Red 1 -> Blue 2: range 4, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 56 = max 30 + sink 28 - current 0 - movement 2 - other 0; Princess plan utility 42.39, about 21.67 expected dmg)
+    PPC: needs 6 (G gunnery skill 4 + A you ran 2), rolled 10 -> HIT
+    PPC: needs 6 (G gunnery skill 4 + A you ran 2), rolled 4 -> miss
+    PPC: needs 6 (G gunnery skill 4 + A you ran 2), rolled 7 -> HIT
+  [Ranged] Blue 1 -> Red 2: range 2, base TN 6 (G gunnery skill 4 + A you walked 1 + O target is prone 1); firing ['Medium Laser', 'Medium Laser'] (weapon heat 6 of budget 32 = max 30 + sink 10 - current 7 - movement 1 - other 0; Princess plan utility 21.90, about 7.22 expected dmg)
+    Medium Laser: needs 6 (G gunnery skill 4 + A you walked 1 + O target is prone 1), rolled 5 -> miss
+    Medium Laser: needs 6 (G gunnery skill 4 + A you walked 1 + O target is prone 1), rolled 8 -> HIT
+  [Ranged] Red 2: spots Blue 1 for indirect fire - holds its own fire.
+  [Ranged] Blue 2 -> Red 2: range 3, base TN 5 (G gunnery skill 4 + O target is prone 1); firing ['Medium Laser', 'SRM 2', 'Medium Laser', 'SRM 2'] (weapon heat 10 of budget 34 = max 30 + sink 10 - current 6 - movement 0 - other 0; Princess plan utility 40.61, about 13.06 expected dmg)
+  [Ranged] Blue 2 fires in order: ['Medium Laser', 'Medium Laser', 'SRM 2', 'SRM 2'].
+    Medium Laser: needs 5 (G gunnery skill 4 + O target is prone 1), rolled 9 -> HIT
+    Medium Laser: needs 5 (G gunnery skill 4 + O target is prone 1), rolled 3 -> miss
+    SRM 2: needs 5 (G gunnery skill 4 + O target is prone 1), rolled 7 -> HIT [IS Ammo SRM-2: 46 shots left]
+    SRM 2: needs 5 (G gunnery skill 4 + O target is prone 1), rolled 10 -> HIT [IS Ammo SRM-2: 45 shots left]
+  [Resolve] Red 1 -> Blue 2: PPC
+    PPC hit for 10:
+      Hit location roll 5 (front table): Right Leg.
+10 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (15 -> 5 remaining).
+  [Resolve] Red 1 -> Blue 2: PPC
+    PPC hit for 10:
+      Hit location roll 5 (front table): Right Leg.
+10 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (5 -> 0 remaining). 5 damage applied to structure [STANDARD] (13 -> 8/13 remaining).
+  Check for possible critical. Roll a 11.
+    2 critical hit(s).
+  Critical hit pool at Right Leg:
+    1: Hip (slot 1)
+    2: Upper Leg Actuator (slot 2)
+    3: Lower Leg Actuator (slot 3)
+    4: Foot Actuator (slot 4)
+    5: Jump Jet (slot 5)
+    6: Jump Jet (slot 6)
+    1/2 Criticals: Right Leg slot roll: 1D6 1 (slot 1).
+    1/2 Criticals: Hip hit.
+      Current crit slots in Right Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'Foot Actuator', 'Jump Jet', 'Jump Jet', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Leg actuator hit at Right Leg (1 destroyed there) - walk MP now 3.
+      Hip specifically destroyed at Right Leg - running-mode Movement Phase PSR trigger now active.
+  Critical hit pool at Right Leg:
+    1: Upper Leg Actuator (slot 2)
+    2: Lower Leg Actuator (slot 3)
+    3: Foot Actuator (slot 4)
+    4: Jump Jet (slot 5)
+    5: Jump Jet (slot 6)
+    2/2 Criticals: Right Leg slot roll: 1D6 3 (slot 3).
+    2/2 Criticals: Lower Leg Actuator hit.
+      Current crit slots in Right Leg: ['DESTROYED', 'Upper Leg Actuator', 'DESTROYED', 'Foot Actuator', 'Jump Jet', 'Jump Jet', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Leg actuator hit at Right Leg (2 destroyed there) - walk MP now 2.
+  [Resolve] Blue 1 -> Red 2: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 8 (front table): Left Torso.
+5 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (8 -> 3 remaining).
+  [Resolve] Blue 2 -> Red 2: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 9 (rear table): Left Leg.
+5 damage (ENERGY) incoming to Left Leg (rear_armor).
+  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (8 -> 7/8 remaining).
+  Check for possible critical. Roll a 12.
+    Roll of 12: Left Leg blown off / destroyed!
+    Hip specifically destroyed at Left Leg from Left Leg destruction.
+  All critical slots in Left Leg marked DESTROYED.
+  [Resolve] Blue 2 -> Red 2: SRM 2
+    SRM 2 hit: cluster roll 5 on the 2-column table -> 1 connect (2 dmg).
+      Group 1/1: Hit location roll 8 (rear table): Left Torso.
+2 damage (MISSILE) incoming to Left Torso (rear_armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at rear_armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (7 -> 5/8 remaining).
+  Check for possible critical. Roll a 7.
+    No critical hit.
+  [Resolve] Blue 2 -> Red 2: SRM 2
+    SRM 2 hit: cluster roll 5 on the 2-column table -> 1 connect (2 dmg).
+      Group 1/1: Hit location roll 7 (rear table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [STANDARD/MISSILE] 1 armor pts destroyed at rear_armor (1 -> 0 remaining). 1 damage applied to structure [STANDARD] (11 -> 10/11 remaining).
+  Check for possible critical. Roll a 12.
+    Roll of 12 on torso: rolling 3 critical hits instead of destruction.
+    3 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
+    9: Engine (slot 9)
+    10: Engine (slot 10)
+    11: Jump Jet (slot 11)
+    12: SRM 4 (slot 12)
+    1/3 Criticals: Center Torso slot roll: 1D6 6 (lower block), 1D6 2 (slot 8).
+    1/3 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Jump Jet', 'SRM 4']
+      Engine hit (1/3).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 9)
+    9: Engine (slot 10)
+    10: Jump Jet (slot 11)
+    11: SRM 4 (slot 12)
+    2/3 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 5 (slot 5).
+    2/3 Criticals: Gyro hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Jump Jet', 'SRM 4']
+      Gyro hit (1/2).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 6)
+    6: Gyro (slot 7)
+    7: Engine (slot 9)
+    8: Engine (slot 10)
+    9: Jump Jet (slot 11)
+    10: SRM 4 (slot 12)
+    3/3 Criticals: Center Torso slot roll: 1D6 6 (lower block), 1D6 3 (slot 9).
+    3/3 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'DESTROYED', 'DESTROYED', 'Engine', 'Jump Jet', 'SRM 4']
+      Engine hit (2/3).
+PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
+PSR trigger: 2 leg actuator(s) destroyed at Right Leg this phase -> +2, one roll.
+Blue 2: Attack Phase PSR 1/2: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Right Leg this phase 2). Rolled 10.
+Blue 2: Attack Phase PSR 2/2: needs 8 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O leg actuator destroyed at Right Leg this phase 2). Rolled 7.
+  Failed - falls.
+FALL (failed Attack Phase PSR): Dervish DV-6M takes 6 falling damage (1D6 2: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 8 -> Left Torso
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (15 -> 10 remaining).
+  Fall cluster (1 dmg): rolled 11 -> Left Arm
+1 damage (IMPACT) incoming to Left Arm (armor).
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (10 -> 9 remaining).
+  Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
+  [Heat] Red 1: 0 + movement 2 + weapons 30 + engine 0 - sinks 28 -> 4
+  [Heat] Red 2: 4 + movement 2 + weapons 0 + engine 10 - sinks 10 -> 6
+  [Heat] Red 2: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue 1: 7 + movement 1 + weapons 6 + engine 0 - sinks 10 -> 4
+  [Heat] Blue 2: 6 + movement 0 + weapons 10 + engine 0 - sinks 10 -> 6
+  [Heat] Blue 2: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
+  -- end of turn 4: Red 1 @ 1004 SW: HP 329, pilot hits 0, engine 0, gyro 0, heat 4
+  -- end of turn 4: Red 2 @ 1005 NE: HP 41, pilot hits 1, engine 2, gyro 1, heat 6 [PRONE]
+  -- end of turn 4: Blue 1 @ 1204 SW: HP 265, pilot hits 0, engine 0, gyro 0, heat 4
+  -- end of turn 4: Blue 2 @ 0707 NE: HP 185, pilot hits 0, engine 0, gyro 0, heat 6 [PRONE]
+
+=== TURN 5 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 7, Blue 6).
+Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 2 + O standing up -1). Rolled 8.
+  Success - Dervish DV-6M is standing (remaining running MP 1).
+  [Movement select] Blue 2: Princess (modern, defend): utility 115.19 = -fall 0.00 + bravery 76.19 [1.00 x 52.96 x 1.5 - taken 3.25] - aggression 0.00 + close range 9.00 - mutual support 5.00 - facing 0 + hold 35.00 [9 of 9 spots; 2 enemies, nearest moved]
+  [Movement] Blue 2: 0707 NE -> 0707 NE, Run (0 MP, 0 hexes, 2 heat; budget walk 2 / run 3 / jump 5; stood up with 1 MP left)
+  [Movement select] Blue 1: Princess (modern, defend): utility 117.40 = -fall 0.00 + bravery 69.67 [1.00 x 51.28 x 1.5 - taken 7.25] - aggression 0.00 + close range 12.73 - facing 0 + hold 35.00 [145 of 156 spots; 2 enemies, nearest still to move]
+  [Movement] Blue 1: 1204 SW -> 1204 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
+  [Movement] Red 2: legs destroyed - skips movement (immobile).
+  [Movement select] Red 1: Princess (modern, defend): utility 73.48 = -fall 0.00 + bravery 73.94 [1.00 x 53.18 x 1.5 - taken 5.84] - aggression 0.00 + close range 14.55 - facing 50 + hold 35.00 [82 of 84 spots; 2 enemies, nearest moved]
+  [Movement] Red 1: 1004 SW -> 1004 SE, Walk (2 MP, 0 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
+  [Spot] Red 2 spots Blue 1 for indirect fire (p.70) and holds its own fire.
+  [Ranged] Blue 1 -> Red 2: range 2, base TN 1 (G gunnery skill 4 + T target's movement -4 + O target is prone 1); firing ['LRM 20', 'Medium Laser', 'Medium Laser'] (aimed at Left Torso) (weapon heat 12 of budget 36 = max 30 + sink 10 - current 4 - movement 0 - other 0; Princess plan utility 51.28, about 19.17 expected dmg)
+    LRM 20: needs 6 (G gunnery skill 4 + T target's movement -4 + O target is prone 1 + R inside the weapon's minimum range 5), rolled 10 -> HIT [IS Ammo LRM-20: 1 shots left]
+    Medium Laser: needs 1 (G gunnery skill 4 + T target's movement -4 + O target is prone 1) aimed at Left Torso, rolled 5 -> HIT
+    Medium Laser: needs 1 (G gunnery skill 4 + T target's movement -4 + O target is prone 1) aimed at Left Torso, rolled 5 -> HIT
+  [Ranged] Red 1 twists its torso 1 hexside right (Blue 2 is in its torso's forward arc after that).
+  [Ranged] Red 1 -> Blue 2: range 4, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 53 = max 30 + sink 28 - current 4 - movement 1 - other 0; Princess plan utility 48.18, about 25.00 expected dmg)
+    PPC: needs 5 (G gunnery skill 4 + A you walked 1), rolled 10 -> HIT
+    PPC: needs 5 (G gunnery skill 4 + A you walked 1), rolled 8 -> HIT
+    PPC: needs 5 (G gunnery skill 4 + A you walked 1), rolled 5 -> HIT
+  [Ranged] Blue 2 -> Red 1: range 4, base TN 7 (G gunnery skill 4 + A you ran 2 + O partial cover 1); firing ['Medium Laser', 'SRM 2', 'SRM 2'] (weapon heat 7 of budget 32 = max 30 + sink 10 - current 6 - movement 2 - other 0; Princess plan utility 5.84, about 2.96 expected dmg)
+    Medium Laser: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 11 -> HIT
+    SRM 2: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 6 -> miss [IS Ammo SRM-2: 44 shots left]
+    SRM 2: needs 9 (G gunnery skill 4 + A you ran 2 + O partial cover 1 + R medium range 2), rolled 6 -> miss [IS Ammo SRM-2: 43 shots left]
+  [Ranged] Red 2: spots Blue 1 for indirect fire - holds its own fire.
+  [Resolve] Blue 1 -> Red 2: LRM 20
+    LRM 20 hit: cluster roll 9 on the 20-column table -> 16 connect (16 dmg).
+      Group 1/4: Hit location roll 10 (front table): Left Arm.
+5 damage (MISSILE) incoming to Left Arm (armor).
+  [STANDARD/MISSILE] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (6 -> 5/6 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Left Arm:
+    1: Shoulder (slot 1)
+    2: Upper Arm Actuator (slot 2)
+    3: Medium Laser (slot 3)
+    4: Medium Laser (slot 4)
+    1/1 Criticals: Left Arm slot roll: 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 1 (slot 1).
+    1/1 Criticals: Shoulder hit.
+      Current crit slots in Left Arm: ['DESTROYED', 'Upper Arm Actuator', 'Medium Laser', 'Medium Laser', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+      Group 2/4: Hit location roll 6 (front table): Right Torso.
+5 damage (MISSILE) incoming to Right Torso (armor).
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/MISSILE] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (10 -> 8/11 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+      Group 3/4: Hit location roll 7 (front table): Center Torso.
+5 damage (MISSILE) incoming to Center Torso (armor).
+  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (8 -> 3/11 remaining).
+  Check for possible critical. Roll a 9.
+    1 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 6)
+    6: Gyro (slot 7)
+    7: Engine (slot 10)
+    8: Jump Jet (slot 11)
+    9: SRM 4 (slot 12)
+    1/1 Criticals: Center Torso slot roll: 1D6 1 (upper block), 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 1 (upper block), 1D6 1 (slot 1).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'Engine', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'DESTROYED', 'DESTROYED', 'Engine', 'Jump Jet', 'SRM 4']
+      Engine hit (3/3).
+      Group 4/4: Hit location roll 12 (front table): Head.
+      Head hit - pilot takes 1 hit (2/6), regardless of armor.
+1 damage (MISSILE) incoming to Head (armor).
+  [STANDARD/MISSILE] 1 armor pts destroyed at armor (7 -> 6 remaining).
+  [Resolve] Blue 1 -> Red 2: Medium Laser
+    Medium Laser hit for 5: aimed at Left Torso, 1D6 1 - rolls for location.
+      Hit location roll 8 (front table): Left Torso.
+5 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (5 -> 3/8 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+    1/1 Criticals: Left Torso was already fully cratered at the start of this round - transfers to Center Torso.
+  Critical hit pool at Center Torso:
+    1: Engine (slot 2)
+    2: Engine (slot 3)
+    3: Gyro (slot 4)
+    4: Gyro (slot 6)
+    5: Gyro (slot 7)
+    6: Engine (slot 10)
+    7: Jump Jet (slot 11)
+    8: SRM 4 (slot 12)
+    1/1 Criticals: Center Torso slot roll: 1D6 3 (upper block), 1D6 3 (slot 3).
+    1/1 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['DESTROYED', 'Engine', 'DESTROYED', 'Gyro', 'DESTROYED', 'Gyro', 'Gyro', 'DESTROYED', 'DESTROYED', 'Engine', 'Jump Jet', 'SRM 4']
+      Engine hit (4/3).
+  [Resolve] Blue 1 -> Red 2: Medium Laser
+    Medium Laser hit for 5: aimed at Left Torso, 1D6 3 - rolls for location.
+      Hit location roll 8 (front table): Left Torso.
+5 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/8 remaining).
+  Left Torso destroyed with no live explosive components - no critical roll.
+  Left Torso DESTROYED!
+  All critical slots in Left Torso marked DESTROYED.
+  Left Arm also destroyed (side torso rule).
+  All critical slots in Left Arm marked DESTROYED.
+  2 damage remains, transfers to Center Torso.
+  [Resolve] Red 1 -> Blue 2: PPC
+    PPC hit for 10:
+      Hit location roll 8 (front table): Left Torso.
+10 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (10 -> 0 remaining).
+  [Resolve] Red 1 -> Blue 2: PPC
+    PPC hit for 10:
+      Hit location roll 6 (front table): Right Torso.
+10 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (15 -> 5 remaining).
+  [Resolve] Red 1 -> Blue 2: PPC
+    PPC hit for 10:
+      Hit location roll 5 (front table): Right Leg.
+10 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 8 damage applied to structure [STANDARD] (8 -> 0/13 remaining).
+  Right Leg destroyed with no live explosive components - no critical roll.
+  Right Leg DESTROYED!
+    Jump jet destroyed (Jump Jet) from Right Leg destruction - jump MP reduced (now 4).
+    Jump jet destroyed (Jump Jet) from Right Leg destruction - jump MP reduced (now 3).
+  All critical slots in Right Leg marked DESTROYED.
+  2 damage remains, transfers to Right Torso.
+  [STANDARD/ENERGY] 2 armor pts destroyed at armor (5 -> 3 remaining).
+  [Resolve] Blue 2 -> Red 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 11 (right table): Left Leg.
+      Leg hit strikes the partial cover - no damage (p.66).
+      The light building in 0905 takes 5 damage.
+PSR trigger: 30 armor+structure lost this phase (>=20) -> +1.
+PSR trigger: Right Leg destroyed this phase -> automatic fall.
+Automatic fall this phase.
+FALL (automatic fall): Dervish DV-6M takes 6 falling damage (1D6 6: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 8 -> Left Torso
+5 damage (IMPACT) incoming to Left Torso (armor).
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (13 -> 8/13 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Left Torso:
+    1: LRM 10 (slot 1)
+    2: LRM 10 (slot 2)
+    3: IS Ammo LRM-10 (slot 3)
+    1/1 Criticals: Left Torso slot roll: 1D6 4 (slot 4), that slot cannot take the hit, roll again, 1D6 4 (slot 4), that slot cannot take the hit, roll again, 1D6 4 (slot 4), that slot cannot take the hit, roll again, 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 1 (slot 1).
+    1/1 Criticals: LRM 10 slot hit.
+      Current crit slots in Left Torso: ['DESTROYED', 'LRM 10', 'IS Ammo LRM-10', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+  Fall cluster (1 dmg): rolled 5 -> Right Leg
+1 damage (IMPACT) incoming to Right Leg (armor).
+  Right Leg already destroyed - damage transfers to Right Torso.
+  [STANDARD/IMPACT] 1 armor pts destroyed at armor (3 -> 2 remaining).
+  Seatbelt check: needs 5. Rolled 3. FAILED - pilot takes 1 hit (1/6).
+Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 7.
+  Pilot stays conscious.
+    [Building] Blue 2 did 5 to the light building in 0905, under its Threshold of 8: no check (p.135).
+  [Heat] Red 1: 4 + movement 1 + weapons 30 + engine 0 - sinks 28 -> 7
+  [Heat] Red 1: heat 7 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue 1: 4 + movement 0 + weapons 12 + engine 0 - sinks 10 -> 6
+  [Heat] Blue 1: heat 6 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue 2: 6 + movement 2 + weapons 7 + engine 0 - sinks 10 -> 5
+  [Heat] Blue 2: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  -- end of turn 5: Red 1 @ 1004 SE: HP 329, pilot hits 0, engine 0, gyro 0, heat 7
+  -- end of turn 5: Red 2 @ 1005 NE: HP 12, pilot hits 2, engine 4, gyro 1, heat 6 [PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 5: Blue 1 @ 1204 SW: HP 265, pilot hits 0, engine 0, gyro 0, heat 6
+  -- end of turn 5: Blue 2 @ 0707 NE: HP 149, pilot hits 1, engine 0, gyro 0, heat 5 [PRONE]
+
+=== TURN 6 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 6).
+No running MP available - cannot attempt to stand (minimum movement rule). Remains prone.
+  [Movement] Blue 2: still prone at 0707.
+  [Movement select] Blue 1: Princess (modern, defend): utility 17.20 = -fall 0.00 + bravery 6.75 [1.00 x 10.00 x 1.5 - taken 8.25] - aggression 0.00 + close range 11.45 - mutual support 1.00 - facing 0 + hold 0.00 [90 of 92 spots; enemy still to move]
+    [Building] Blue 1 walks into the civilian building in 1304 (p.132).
+    [Building] The civilian building in 1304 comes down (p.136).
+  [Movement] Blue 1: 1204 SW -> 1304 SW, Walk (2 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Movement select] Red 1: Princess (modern, attack): utility 35.90 = -fall 0.00 + bravery 20.65 [1.00 x 17.96 x 1.5 - taken 6.30] - aggression 7.50 + close range 13.09 - facing 0 + hold 9.67 [26 of 26 spots; 2 enemies, nearest moved]
+  [Movement] Red 1: 1004 SE -> 1004 NE, Walk (1 MP, 0 hexes, 1 heat; budget walk 2 / run 3 / jump 0)
+  [Ranged] Blue 1: no LOS to Red 1 - holds fire.
+  [Ranged] Blue 2 -> Red 1: range 4, base TN 7 (G gunnery skill 4 + O partial cover 1 + O firing while prone 2); firing ['LRM 10', 'Medium Laser', 'SRM 2'] (weapon heat 9 of budget 35 = max 30 + sink 10 - current 5 - movement 0 - other 0; Princess plan utility 6.30, about 3.23 expected dmg)
+    LRM 10: needs 10 (G gunnery skill 4 + O partial cover 1 + O firing while prone 2 + R inside the weapon's minimum range 3), rolled 5 -> miss [IS Ammo LRM-10: 9 shots left]
+    Medium Laser: needs 9 (G gunnery skill 4 + O partial cover 1 + O firing while prone 2 + R medium range 2), rolled 9 -> HIT
+    SRM 2: needs 9 (G gunnery skill 4 + O partial cover 1 + O firing while prone 2 + R medium range 2), rolled 10 -> HIT [IS Ammo SRM-2: 42 shots left]
+  [Ranged] Red 1 twists its torso 1 hexside right (Blue 2 is in its torso's right side arc after that).
+  [Ranged] Red 1 -> Blue 2: range 4, base TN 6 (G gunnery skill 4 + A you walked 1 + O target is prone 1); firing ['PPC'] (weapon heat 10 of budget 50 = max 30 + sink 28 - current 7 - movement 1 - other 0; Princess plan utility 17.96, about 7.22 expected dmg)
+    PPC: needs 6 (G gunnery skill 4 + A you walked 1 + O target is prone 1), rolled 9 -> HIT
+  [Resolve] Blue 2 -> Red 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 5 (rear table): Right Leg.
+      Leg hit strikes the partial cover - no damage (p.66).
+      The light building in 0905 takes 5 damage.
+  [Resolve] Blue 2 -> Red 1: SRM 2
+    SRM 2 hit: cluster roll 6 on the 2-column table -> 1 connect (2 dmg).
+      Group 1/1: Hit location roll 7 (rear table): Center Torso.
+2 damage (MISSILE) incoming to Center Torso (rear_armor).
+  [STANDARD/MISSILE] 2 armor pts destroyed at rear_armor (19 -> 17 remaining).
+  [Resolve] Red 1 -> Blue 2: PPC
+    PPC hit for 10:
+      Hit location roll 7 (front table): Center Torso.
+10 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (20 -> 10 remaining).
+    [Building] Blue 2 did 5 to the light building in 0905, under its Threshold of 8: no check (p.135).
+  [Heat] Red 1: 7 + movement 1 + weapons 10 + engine 0 - sinks 28 -> 0
+  [Heat] Blue 1: 6 + movement 1 + weapons 0 + engine 0 - sinks 10 -> 0
+  [Heat] Blue 2: 5 + movement 0 + weapons 9 + engine 0 - sinks 10 -> 4
+  -- end of turn 6: Red 1 @ 1004 NE: HP 327, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 6: Red 2 @ 1005 NE: HP 12, pilot hits 2, engine 4, gyro 1, heat 6 [PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 6: Blue 1 @ 1304 SW: HP 265, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 6: Blue 2 @ 0707 NE: HP 139, pilot hits 1, engine 0, gyro 0, heat 4 [PRONE]
+
+=== TURN 7 ===
+  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 7).
+  [Movement select] Red 1: Princess (modern, attack): utility -13.00 = -fall 0.00 + bravery -24.50 [1.00 x 0.00 x 1.5 - taken 24.50] - aggression 2.50 + close range 16.00 - mutual support 2.00 - facing 0 + hold 0.00 [91 of 93 spots; 2 enemies, nearest still to move]
+  [Movement] Red 1: 1004 NE -> 1204 NE, Run (4 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 11.
+  Success - Dervish DV-6M is standing (remaining running MP 0).
+  [Movement select] Blue 2: Princess (modern, attack): utility -8.71 = -fall 0.00 + bravery 2.79 [1.00 x 13.84 x 1.5 - taken 17.96] - aggression 12.50 + close range 7.00 - mutual support 6.00 - facing 0 + hold 0.00 [6 of 6 spots; enemy moved]
+  [Movement] Blue 2: 0707 NE -> 0707 NE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 3; stood up with 0 MP left)
+  [Movement select] Blue 1: Princess (modern, attack): utility 18.86 = -fall 0.00 + bravery 8.36 [1.00 x 24.95 x 1.5 - taken 29.06] - aggression 2.50 + close range 14.00 - mutual support 1.00 - facing 0 + hold 0.00 [136 of 137 spots; enemy moved]
+    [Building] Blue 1 walks into the civilian building in 1305 (p.132).
+    [Building] The civilian building in 1305 comes down (p.136).
+  [Movement] Blue 1: 1304 SW -> 1305 NW, Run (5 MP, 1 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
+  [Ranged] Red 1 -> Blue 1: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Small Laser', 'PPC', 'PPC', 'PPC'] (weapon heat 31 of budget 56 = max 30 + sink 28 - current 0 - movement 2 - other 0; Princess plan utility 25.85, about 10.50 expected dmg)
+  [Ranged] Red 1 fires in order: ['PPC', 'PPC', 'PPC', 'Small Laser'].
+    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 3), rolled 7 -> miss
+    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 3), rolled 9 -> HIT
+    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 3), rolled 9 -> HIT
+    Small Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 10 -> HIT
+  [Ranged] Blue 1 -> Red 1: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['LRM 20', 'Medium Laser', 'Medium Laser'] (weapon heat 12 of budget 38 = max 30 + sink 10 - current 0 - movement 2 - other 0; Princess plan utility 14.83, about 7.57 expected dmg)
+    LRM 20: needs 12 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 6), rolled 5 -> miss [IS Ammo LRM-20: 0 shots left]
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 6 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 8 -> HIT
+  [Ranged] Blue 2 -> Red 1: range 5, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['LRM 10', 'Medium Laser', 'SRM 2'] (weapon heat 9 of budget 34 = max 30 + sink 10 - current 4 - movement 2 - other 0; Princess plan utility 11.48, about 5.89 expected dmg)
+    LRM 10: needs 8 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 2), rolled 4 -> miss [IS Ammo LRM-10: 8 shots left]
+    Medium Laser: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 4 -> miss
+    SRM 2: needs 8 (G gunnery skill 4 + A you ran 2 + R medium range 2), rolled 5 -> miss [IS Ammo SRM-2: 41 shots left]
+  [Resolve] Red 1 -> Blue 1: PPC
+    PPC hit for 10:
+      Hit location roll 4 (front table): Right Arm.
+10 damage (ENERGY) incoming to Right Arm (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (12 -> 2 remaining).
+  [Resolve] Red 1 -> Blue 1: PPC
+    PPC hit for 10:
+      Hit location roll 2 (front table): Center Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 4 -> Right Arm
+10 damage (ENERGY) incoming to Right Arm (armor).
+  [STANDARD/ENERGY] 2 armor pts destroyed at armor (2 -> 0 remaining). 8 damage applied to structure [STANDARD] (11 -> 3/11 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+      Additional critical hit due to TAC.
+  Check for possible critical. Roll a 6.
+    No critical hit.
+  [Resolve] Red 1 -> Blue 1: Small Laser
+    Small Laser hit for 3:
+      Hit location roll 7 (front table): Center Torso.
+3 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 3 armor pts destroyed at armor (21 -> 18 remaining).
+  [Resolve] Blue 1 -> Red 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 8 (right table): Center Torso.
+5 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (30 -> 25 remaining).
+  [Resolve] Blue 1 -> Red 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 7 (right table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (19 -> 14 remaining).
+PSR trigger: 23 armor+structure lost this phase (>=20) -> +1.
+Blue 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 4.
+  Failed - falls.
+FALL (failed Attack Phase PSR): Archer ARC-2R takes 7 falling damage (1D6 1: rear table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 7 -> Center Torso
+5 damage (IMPACT) incoming to Center Torso (rear_armor).
+  [STANDARD/IMPACT] 5 armor pts destroyed at rear_armor (10 -> 5 remaining).
+  Fall cluster (2 dmg): rolled 7 -> Center Torso
+2 damage (IMPACT) incoming to Center Torso (rear_armor).
+  [STANDARD/IMPACT] 2 armor pts destroyed at rear_armor (5 -> 3 remaining).
+  Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
+  [Physical] Red 1 -> Blue 1: kick (Left Leg) needs 4 (G piloting skill 5 + A you ran 2 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 6 -> HIT (16 dmg, front side)
+    kick (Left Leg) hits Blue 1's Right Arm for 16.
+16 damage (PHYSICAL) incoming to Right Arm (armor).
+  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/11 remaining).
+  Right Arm destroyed with no live explosive components - no critical roll.
+  Right Arm DESTROYED!
+  All critical slots in Right Arm marked DESTROYED.
+  13 damage remains, transfers to Right Torso.
+  [STANDARD/PHYSICAL] 13 armor pts destroyed at armor (24 -> 11 remaining).
+  [Heat] Red 1: 0 + movement 2 + weapons 31 + engine 0 - sinks 28 -> 5
+  [Heat] Red 1: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue 1: 0 + movement 2 + weapons 12 + engine 0 - sinks 10 -> 4
+  [Heat] Blue 2: 4 + movement 2 + weapons 9 + engine 0 - sinks 10 -> 5
+  [Heat] Blue 2: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  -- end of turn 7: Red 1 @ 1204 NE: HP 317, pilot hits 0, engine 0, gyro 0, heat 5
+  -- end of turn 7: Red 2 @ 1005 NE: HP 12, pilot hits 2, engine 4, gyro 1, heat 6 [PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 7: Blue 1 @ 1305 NW: HP 219, pilot hits 0, engine 0, gyro 0, heat 4 [PRONE]
+  -- end of turn 7: Blue 2 @ 0707 NE: HP 139, pilot hits 1, engine 0, gyro 0, heat 5
+
+=== TURN 8 ===
+  Initiative: Red lost the roll, moves first (rolled Red 3, Blue 5).
+  [Movement select] Red 1: Princess (modern, attack): utility 2.00 = -fall 0.00 + bravery -11.50 [1.00 x 5.50 x 1.5 - taken 19.75] - aggression 2.50 + close range 16.00 - facing 0 + hold 0.00 [28 of 28 spots; 2 enemies, nearest still to move]
+  [Movement] Red 1: 1204 NE -> 1204 SE, Walk (1 MP, 0 hexes, 1 heat; budget walk 2 / run 3 / jump 0)
+  [Movement select] Blue 2: Princess (modern, attack): utility -31.42 = -fall 0.00 + bravery -12.92 [1.00 x 22.85 x 1.5 - taken 47.19] - aggression 12.50 + close range 0.00 - mutual support 6.00 - facing 0 + hold 0.00 [1 of 175 spots; enemy moved]
+  [Movement] Blue 2: 0707 NE -> 0707 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 0 / run 0 / jump 3)
+Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 3.
+  Failed to stand.
+FALL (failed to stand): Archer ARC-2R takes 7 falling damage (1D6 5: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 4 -> Right Arm
+5 damage (IMPACT) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  [STANDARD/IMPACT] 5 armor pts destroyed at armor (11 -> 6 remaining).
+  Fall cluster (2 dmg): rolled 4 -> Right Arm
+2 damage (IMPACT) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  [STANDARD/IMPACT] 2 armor pts destroyed at armor (6 -> 4 remaining).
+  Seatbelt check: needs 5. Rolled 9. Pilot unharmed.
+Stand attempt 2: needs 4 (G piloting skill 5 + O standing up -1). Rolled 11.
+  Success - Archer ARC-2R is standing (remaining running MP 2).
+  [Movement select] Blue 1: Princess (modern, attack): utility -44.31 = -fall 0.00 + bravery -55.81 [1.00 x 17.94 x 1.5 - taken 82.72] - aggression 2.50 + close range 14.00 - facing 0 + hold 0.00 [20 of 20 spots; enemy moved]
+  [Movement] Blue 1: 1305 NW -> 1305 NW, Run (0 MP, 0 hexes, 2 heat; budget walk 4 / run 6 / jump 0; stood up with 2 MP left)
+  [Ranged] Red 1 twists its torso 1 hexside right (Blue 2 is in its torso's forward arc after that).
+  [Ranged] Red 1 -> Blue 2: range 5, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 52 = max 30 + sink 28 - current 5 - movement 1 - other 0; Princess plan utility 47.19, about 25.00 expected dmg)
+    PPC: needs 5 (G gunnery skill 4 + A you walked 1), rolled 11 -> HIT
+    PPC: needs 5 (G gunnery skill 4 + A you walked 1), rolled 7 -> HIT
+    PPC: needs 5 (G gunnery skill 4 + A you walked 1), rolled 12 -> HIT
+  [Ranged] Blue 1 -> Red 1: range 1, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['LRM 20', 'Medium Laser'] (weapon heat 9 of budget 34 = max 30 + sink 10 - current 4 - movement 2 - other 0; Princess plan utility 7.83, about 3.96 expected dmg)
+    LRM 20: needs 12 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 6), rolled 4 -> miss [IS Ammo LRM-20: 5 shots left]
+    Medium Laser: needs 6 (G gunnery skill 4 + A you ran 2), rolled 8 -> HIT
+  [Ranged] Blue 2 -> Red 1: range 5, base TN 4 (G gunnery skill 4); firing ['LRM 10', 'Medium Laser', 'Medium Laser'] (weapon heat 10 of budget 35 = max 30 + sink 10 - current 5 - movement 0 - other 0; Princess plan utility 22.85, about 11.78 expected dmg)
+    LRM 10: needs 6 (G gunnery skill 4 + R inside the weapon's minimum range 2), rolled 4 -> miss [IS Ammo LRM-10: 7 shots left]
+    Medium Laser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 11 -> HIT
+    Medium Laser: needs 6 (G gunnery skill 4 + R medium range 2), rolled 11 -> HIT
+  [Resolve] Red 1 -> Blue 2: PPC
+    PPC hit for 10:
+      Hit location roll 2 (front table): Center Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 6 -> Right Torso
+10 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 2 armor pts destroyed at armor (2 -> 0 remaining). 8 damage applied to structure [STANDARD] (13 -> 5/13 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Right Torso:
+    1: LRM 10 (slot 1)
+    2: LRM 10 (slot 2)
+    3: IS Ammo LRM-10 (slot 3)
+    1/1 Criticals: Right Torso slot roll: 1D6 3 (slot 3).
+    1/1 Criticals: IS Ammo LRM-10 slot hit.
+      Current crit slots in Right Torso: ['LRM 10', 'LRM 10', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+    IS Ammo LRM-10 destroyed at Right Torso - EXPLOSION (120 dmg)! Pilot takes 1 hit (2/6).
+    Explosion reaches Right Torso. No CASE present - 20 damage to structure.
+    5 structure damage taken (0/13 remaining).
+  Right Torso destroyed with no live explosive components - no critical roll.
+    Right Torso DESTROYED! (explosion)
+  All critical slots in Right Torso marked DESTROYED.
+  Right Arm also destroyed (side torso rule).
+  All critical slots in Right Arm marked DESTROYED.
+    15 explosion damage remains, transfers to Center Torso.
+    Explosion reaches Center Torso. No CASE present - 15 damage to structure.
+    15 structure damage taken (3/18 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+    base damage over 20 (p.96): Center Torso loses 4 rear armor (0 left).
+      Additional critical hit due to TAC.
+  Right Torso destroyed with no live explosive components - no critical roll.
+  [Resolve] Red 1 -> Blue 2: PPC
+    PPC hit for 10:
+      Hit location roll 8 (front table): Left Torso.
+10 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 8 damage applied to structure [STANDARD] (8 -> 0/13 remaining).
+  Check for possible critical. Roll a 6.
+    No critical hit.
+  Left Torso DESTROYED!
+  All critical slots in Left Torso marked DESTROYED.
+  Left Arm also destroyed (side torso rule).
+  All critical slots in Left Arm marked DESTROYED.
+  2 damage remains, transfers to Center Torso.
+  [STANDARD/ENERGY] 2 armor pts destroyed at armor (10 -> 8 remaining).
+  [Resolve] Red 1 -> Blue 2: PPC
+    PPC hit for 10:
+      Hit location roll 8 (front table): Left Torso.
+10 damage (ENERGY) incoming to Left Torso (armor).
+  Left Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/ENERGY] 8 armor pts destroyed at armor (8 -> 0 remaining). 2 damage applied to structure [STANDARD] (3 -> 1/18 remaining).
+  Check for possible critical. Roll a 5.
+    No critical hit.
+  [Resolve] Blue 1 -> Red 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 6 (front table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (14 -> 9 remaining).
+  [Resolve] Blue 2 -> Red 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 7 (right table): Right Torso.
+5 damage (ENERGY) incoming to Right Torso (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (9 -> 4 remaining).
+  [Resolve] Blue 2 -> Red 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 6 (right table): Right Leg.
+5 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (28 -> 23 remaining).
+PSR trigger: 54 armor+structure lost this phase (>=20) -> +1.
+Blue 2: Attack Phase PSR: needs 10 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1 + O legs destroyed earlier 4). Rolled 7.
+  Failed - falls.
+FALL (failed Attack Phase PSR): Dervish DV-6M takes 6 falling damage (1D6 6: front table, 5-pt clusters).
+  Fall cluster (5 dmg): rolled 5 -> Right Leg
+5 damage (IMPACT) incoming to Right Leg (armor).
+  Right Leg already destroyed - damage transfers to Right Torso.
+  Right Torso already destroyed - damage transfers to Center Torso.
+  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (1 -> 0/18 remaining).
+  Center Torso destroyed with no live explosive components - no critical roll.
+  Center Torso DESTROYED!
+    Engine hit (1/3) from Center Torso destruction.
+    Engine hit (2/3) from Center Torso destruction.
+    Engine hit (3/3) from Center Torso destruction.
+    Gyro hit (1/2) from Center Torso destruction.
+    Gyro hit (2/2) from Center Torso destruction.
+    Gyro hit (3/2) from Center Torso destruction.
+    Gyro hit (4/2) from Center Torso destruction.
+    Engine hit (4/3) from Center Torso destruction.
+    Engine hit (5/3) from Center Torso destruction.
+    Engine hit (6/3) from Center Torso destruction.
+    Jump jet destroyed (Jump Jet) from Center Torso destruction - jump MP reduced (now 2).
+  All critical slots in Center Torso marked DESTROYED.
+  4 damage remains, transfers to nowhere (attack finished).
+  [Physical] Red 1 -> Blue 1: punch (Left Arm) needs 5 (G piloting skill 5 + A you walked 1 + O punch (Left Arm): its own modifier -1), rolled 3 -> miss (8 dmg, front side)
+  [Physical] Blue 1 -> Red 1: kick (Left Leg) needs 6 (G piloting skill 5 + A you ran 2 + O kick (Left Leg): its own modifier -1), rolled 2 -> miss (14 dmg, front side)
+PSR trigger: missed a kick -> +0.
+Blue 1: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled 6.
+  Succeeded - remains standing.
+  [Heat] Red 1: 5 + movement 1 + weapons 30 + engine 0 - sinks 28 -> 8
+  [Heat] Red 1: heat 8 -> next turn -1 Walking MP, +1 to ranged attacks.
+  [Heat] Blue 1: 4 + movement 2 + weapons 9 + engine 0 - sinks 10 -> 5
+  [Heat] Blue 1: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  -- end of turn 8: Red 1 @ 1204 SE: HP 302, pilot hits 0, engine 0, gyro 0, heat 8
+  -- end of turn 8: Red 2 @ 1005 NE: HP 12, pilot hits 2, engine 4, gyro 1, heat 6 [PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 8: Blue 1 @ 1305 NW: HP 212, pilot hits 0, engine 0, gyro 0, heat 5
+  -- end of turn 8: Blue 2 @ 0707 NE: HP 66, pilot hits 2, engine 6, gyro 4, heat 5 [PRONE, DESTROYED (Center Torso Destroyed)]
+
+=== TURN 9 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
+  [Movement select] Blue 1: Princess (modern, attack): utility 12.23 = -fall 0.00 + bravery 5.50 [1.00 x 9.17 x 1.5 - taken 8.25] - aggression 5.00 + close range 12.73 - mutual support 1.00 - facing 0 + hold 0.00 [85 of 85 spots; enemy still to move]
+  [Movement] Blue 1: 1305 NW -> 1405 NW, Walk (1 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Movement select] Red 1: Princess (modern, defend): utility 76.51 = -fall 0.00 + bravery 39.68 [1.00 x 36.13 x 1.5 - taken 14.52] - aggression 0.00 + close range 14.55 - facing 0 + hold 22.29 [29 of 29 spots; enemy moved]
+  [Movement] Red 1: 1204 SE -> 1204 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 2 / run 3 / jump 0)
+  [Ranged] Blue 1 -> Red 1: range 2, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['LRM 20', 'Medium Laser'] (weapon heat 9 of budget 34 = max 30 + sink 10 - current 5 - movement 1 - other 0; Princess plan utility 14.52, about 6.28 expected dmg)
+    LRM 20: needs 10 (G gunnery skill 4 + A you walked 1 + R inside the weapon's minimum range 5), rolled 5 -> miss [IS Ammo LRM-20: 4 shots left]
+    Medium Laser: needs 5 (G gunnery skill 4 + A you walked 1), rolled 10 -> HIT
+  [Ranged] Red 1 -> Blue 1: range 2, base TN 5 (G gunnery skill 4 + O your heat 1); firing ['Small Laser', 'PPC', 'PPC'] (weapon heat 21 of budget 50 = max 30 + sink 28 - current 8 - movement 0 - other 0; Princess plan utility 36.13, about 13.42 expected dmg)
+  [Ranged] Red 1 fires in order: ['PPC', 'PPC', 'Small Laser'].
+    PPC: needs 7 (G gunnery skill 4 + O your heat 1 + R inside the weapon's minimum range 2), rolled 5 -> miss
+    PPC: needs 7 (G gunnery skill 4 + O your heat 1 + R inside the weapon's minimum range 2), rolled 8 -> HIT
+    Small Laser: needs 7 (G gunnery skill 4 + O your heat 1 + R medium range 2), rolled 5 -> miss
+  [Resolve] Blue 1 -> Red 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 5 (front table): Right Leg.
+5 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (23 -> 18 remaining).
+  [Resolve] Red 1 -> Blue 1: PPC
+    PPC hit for 10:
+      Hit location roll 4 (front table): Right Arm.
+10 damage (ENERGY) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 6 damage applied to structure [STANDARD] (15 -> 9/15 remaining).
+  Check for possible critical. Roll a 4.
+    No critical hit.
+  [Heat] Red 1: 8 + movement 0 + weapons 21 + engine 0 - sinks 28 -> 1
+  [Heat] Blue 1: 5 + movement 1 + weapons 9 + engine 0 - sinks 10 -> 5
+  [Heat] Blue 1: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  -- end of turn 9: Red 1 @ 1204 SE: HP 297, pilot hits 0, engine 0, gyro 0, heat 1
+  -- end of turn 9: Red 2 @ 1005 NE: HP 12, pilot hits 2, engine 4, gyro 1, heat 6 [PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 9: Blue 1 @ 1405 NW: HP 202, pilot hits 0, engine 0, gyro 0, heat 5
+  -- end of turn 9: Blue 2 @ 0707 NE: HP 66, pilot hits 2, engine 6, gyro 4, heat 5 [PRONE, DESTROYED (Center Torso Destroyed)]
+
+=== TURN 10 ===
+  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 9).
+  [Movement select] Red 1: Princess (modern, defend): utility 0.80 = -fall 0.00 + bravery -13.75 [1.00 x 0.00 x 1.5 - taken 13.75] - aggression 0.00 + close range 14.55 - facing 0 + hold 0.00 [111 of 111 spots; enemy still to move]
+  [Movement] Red 1: 1204 SE -> 1204 SE, Walk (2 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Movement select] Blue 1: Princess (modern, attack): utility 2.95 = -fall 0.00 + bravery 0.00 [1.00 x 0.00 x 1.5 - taken 0.00] - aggression 7.50 + close range 11.45 - mutual support 1.00 - facing 0 + hold 0.00 [89 of 89 spots; enemy moved]
+  [Movement] Blue 1: 1405 NW -> 1505 NW, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0) - includes a backward move
+  [Ranged] Red 1: no LOS to Blue 1 - holds fire.
+  [Ranged] Blue 1: no LOS to Red 1 - holds fire.
+  [Heat] Red 1: 1 + movement 1 + weapons 0 + engine 0 - sinks 28 -> 0
+  [Heat] Blue 1: 5 + movement 1 + weapons 0 + engine 0 - sinks 10 -> 0
+  -- end of turn 10: Red 1 @ 1204 SE: HP 297, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 10: Red 2 @ 1005 NE: HP 12, pilot hits 2, engine 4, gyro 1, heat 6 [PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 10: Blue 1 @ 1505 NW: HP 202, pilot hits 0, engine 0, gyro 0, heat 0
+  -- end of turn 10: Blue 2 @ 0707 NE: HP 66, pilot hits 2, engine 6, gyro 4, heat 5 [PRONE, DESTROYED (Center Torso Destroyed)]
+
+=== TURN 11 ===
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 7).
+  [Movement select] Blue 1: Princess (modern, attack): utility 3.68 = -fall 0.00 + bravery 5.50 [1.00 x 9.17 x 1.5 - taken 8.25] - aggression 10.00 + close range 10.18 - mutual support 2.00 - facing 0 + hold 0.00 [163 of 163 spots; enemy still to move]
+  [Movement] Blue 1: 1505 NW -> 1606 NW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
+  [Movement select] Red 1: Princess (modern, attack): utility 22.37 = -fall 0.00 + bravery 69.78 [1.00 x 55.73 x 1.5 - taken 13.81] - aggression 7.50 + close range 13.09 - mutual support 3.00 - facing 50 + hold 0.00 [128 of 128 spots; enemy moved]
+  [Movement] Red 1: 1204 SE -> 1504 SE, Run (5 MP, 3 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
+  [Ranged] Blue 1 -> Red 1: range 3, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['LRM 20', 'LRM 20', 'Medium Laser'] (weapon heat 15 of budget 39 = max 30 + sink 10 - current 0 - movement 1 - other 0; Princess plan utility 13.81, about 7.84 expected dmg)
+    LRM 20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R inside the weapon's minimum range 4), rolled 4 -> miss [IS Ammo LRM-20: 3 shots left]
+    LRM 20: needs 10 (G gunnery skill 4 + A you walked 1 + T target's movement 1 + R inside the weapon's minimum range 4), rolled 9 -> miss [IS Ammo LRM-20: 2 shots left]
+    Medium Laser: needs 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1), rolled 9 -> HIT
+  [Ranged] Red 1 -> Blue 1: range 3, base TN 6 (G gunnery skill 4 + A you ran 2); firing ['Small Laser', 'PPC', 'PPC', 'PPC'] (weapon heat 31 of budget 56 = max 30 + sink 28 - current 0 - movement 2 - other 0; Princess plan utility 55.73, about 18.00 expected dmg)
+  [Ranged] Red 1 fires in order: ['PPC', 'PPC', 'PPC', 'Small Laser'].
+    PPC: needs 7 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 1), rolled 11 -> HIT
+    PPC: needs 7 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 1), rolled 3 -> miss
+    PPC: needs 7 (G gunnery skill 4 + A you ran 2 + R inside the weapon's minimum range 1), rolled 9 -> HIT
+    Small Laser: needs 10 (G gunnery skill 4 + A you ran 2 + R long range 4), rolled 7 -> miss
+  [Resolve] Blue 1 -> Red 1: Medium Laser
+    Medium Laser hit for 5:
+      Hit location roll 6 (right table): Right Leg.
+5 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 5 armor pts destroyed at armor (18 -> 13 remaining).
+  [Resolve] Red 1 -> Blue 1: PPC
+    PPC hit for 10:
+      Hit location roll 2 (right table): Right Torso.
+      Roll of 2 - Through-Armor Critical (floating) triggered.
+      Floating TAC re-roll: 5 -> Right Arm
+10 damage (ENERGY) incoming to Right Arm (armor).
+  Right Arm already destroyed - damage transfers to Right Torso.
+  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 9 damage applied to structure [STANDARD] (9 -> 0/15 remaining).
+  Check for possible critical. Roll a 8.
+    1 critical hit(s).
+  Critical hit pool at Right Torso:
+    1: IS Ammo LRM-20 (slot 6)
+    2: IS Ammo LRM-20 (slot 7)
+    1/1 Criticals: Right Torso slot roll: 1D6 6 (lower block), 1D6 3 (slot 9), that slot cannot take the hit, roll again, 1D6 5 (lower block), 1D6 4 (slot 10), that slot cannot take the hit, roll again, 1D6 1 (upper block), 1D6 3 (slot 3), that slot cannot take the hit, roll again, 1D6 6 (lower block), 1D6 2 (slot 8), that slot cannot take the hit, roll again, 1D6 1 (upper block), 1D6 4 (slot 4), that slot cannot take the hit, roll again, 1D6 4 (lower block), 1D6 5 (slot 11), that slot cannot take the hit, roll again, 1D6 6 (lower block), 1D6 3 (slot 9), that slot cannot take the hit, roll again, 1D6 5 (lower block), 1D6 2 (slot 8), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 4 (lower block), 1D6 2 (slot 8), that slot cannot take the hit, roll again, 1D6 4 (lower block), 1D6 4 (slot 10), that slot cannot take the hit, roll again, 1D6 1 (upper block), 1D6 1 (slot 1), that slot cannot take the hit, roll again, 1D6 2 (upper block), 1D6 2 (slot 2), that slot cannot take the hit, roll again, 1D6 4 (lower block), 1D6 6 (slot 12), that slot cannot take the hit, roll again, 1D6 6 (lower block), 1D6 3 (slot 9), that slot cannot take the hit, roll again, 1D6 6 (lower block), 1D6 3 (slot 9), that slot cannot take the hit, roll again, 1D6 6 (lower block), 1D6 5 (slot 11), that slot cannot take the hit, roll again, 1D6 1 (upper block), 1D6 2 (slot 2), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 5 (slot 5), that slot cannot take the hit, roll again, 1D6 6 (lower block), 1D6 5 (slot 11), that slot cannot take the hit, roll again, 1D6 5 (lower block), 1D6 3 (slot 9), that slot cannot take the hit, roll again, 1D6 1 (upper block), 1D6 2 (slot 2), that slot cannot take the hit, roll again, 1D6 3 (upper block), 1D6 6 (slot 6).
+    1/1 Criticals: IS Ammo LRM-20 slot hit.
+      Current crit slots in Right Torso: ['LRM 20', 'LRM 20', 'LRM 20', 'LRM 20', 'LRM 20', 'DESTROYED', 'IS Ammo LRM-20', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
+    IS Ammo LRM-20 destroyed at Right Torso - EXPLOSION (120 dmg)! Pilot takes 1 hit (1/6).
+    Explosion reaches Right Torso. No CASE present - 20 damage to structure.
+    0 structure damage taken (0/15 remaining).
+    Right Torso DESTROYED! (explosion)
+  All critical slots in Right Torso marked DESTROYED.
+  Right Arm also destroyed (side torso rule).
+  All critical slots in Right Arm marked DESTROYED.
+    20 explosion damage remains, transfers to Center Torso.
+    Explosion reaches Center Torso. No CASE present - 20 damage to structure.
+    20 structure damage taken (2/22 remaining).
+  Check for possible critical. Roll a 10.
+    2 critical hit(s).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Engine (slot 3)
+    4: Gyro (slot 4)
+    5: Gyro (slot 5)
+    6: Gyro (slot 6)
+    7: Gyro (slot 7)
+    8: Engine (slot 8)
+    9: Engine (slot 9)
+    10: Engine (slot 10)
+    11: Medium Laser (slot 11)
+    12: Medium Laser (slot 12)
+    1/2 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 3 (slot 3).
+    1/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'Medium Laser', 'Medium Laser']
+      Engine hit (1/3).
+  Critical hit pool at Center Torso:
+    1: Engine (slot 1)
+    2: Engine (slot 2)
+    3: Gyro (slot 4)
+    4: Gyro (slot 5)
+    5: Gyro (slot 6)
+    6: Gyro (slot 7)
+    7: Engine (slot 8)
+    8: Engine (slot 9)
+    9: Engine (slot 10)
+    10: Medium Laser (slot 11)
+    11: Medium Laser (slot 12)
+    2/2 Criticals: Center Torso slot roll: 1D6 4 (lower block), 1D6 2 (slot 8).
+    2/2 Criticals: Engine hit.
+      Current crit slots in Center Torso: ['Engine', 'Engine', 'DESTROYED', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'DESTROYED', 'Engine', 'Engine', 'Medium Laser', 'Medium Laser']
+      Engine hit (2/3).
+    base damage over 20 (p.96): Center Torso loses 3 rear armor (0 left).
+  Right Torso DESTROYED!
+  All critical slots in Right Torso marked DESTROYED.
+  Right Arm also destroyed (side torso rule).
+  All critical slots in Right Arm marked DESTROYED.
+  1 damage remains, transfers to Center Torso.
+  [STANDARD/ENERGY] 1 armor pts destroyed at armor (18 -> 17 remaining).
+      Additional critical hit due to TAC (at Right Torso: Right Arm was already destroyed).
+  Right Torso destroyed with no live explosive components - no critical roll.
+  [Resolve] Red 1 -> Blue 1: PPC
+    PPC hit for 10:
+      Hit location roll 8 (right table): Center Torso.
+10 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (17 -> 7 remaining).
+PSR trigger: 43 armor+structure lost this phase (>=20) -> +1.
+Blue 1: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 8.
+  Succeeded - remains standing.
+Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
+  Pilot stays conscious.
+  [Heat] Red 1: 0 + movement 2 + weapons 31 + engine 0 - sinks 28 -> 5
+  [Heat] Red 1: heat 5 -> next turn -1 Walking MP, +0 to ranged attacks.
+  [Heat] Blue 1: 0 + movement 1 + weapons 15 + engine 10 - sinks 10 -> 16
+  [Heat] Blue 1: shutdown avoid roll at heat 16: needs 4, rolled 7 - avoided.
+  [Heat] Blue 1: heat 16 -> next turn -3 Walking MP, +2 to ranged attacks.
+  [End] Blue 1 is now CRIPPLED (BattleMech Manual definition).
+  -- end of turn 11: Red 1 @ 1504 SE: HP 292, pilot hits 0, engine 0, gyro 0, heat 5
+  -- end of turn 11: Red 2 @ 1005 NE: HP 12, pilot hits 2, engine 4, gyro 1, heat 6 [PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 11: Blue 1 @ 1606 NW: HP 159, pilot hits 1, engine 2, gyro 0, heat 16
+  -- end of turn 11: Blue 2 @ 0707 NE: HP 66, pilot hits 2, engine 6, gyro 4, heat 5 [PRONE, DESTROYED (Center Torso Destroyed)]
+
+=== TURN 12 ===
+  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 5; tie re-rolled Red 5, Blue 9).
+  [Movement select] Red 1: Princess (modern, attack): utility 8.05 = -fall 0.00 + bravery -0.50 [1.00 x 5.50 x 1.5 - taken 8.75] - aggression 5.00 + close range 14.55 - mutual support 1.00 - facing 0 + hold 0.00 [26 of 26 spots; enemy still to move]
+  [Movement] Red 1: 1504 SE -> 1604 S, Walk (2 MP, 1 hexes, 1 heat; budget walk 2 / run 3 / jump 0)
+  [Movement select] Blue 1: Princess (modern, attack): utility -89.23 = -fall 0.00 + bravery -96.95 [1.00 x 0.00 x 1.5 - taken 96.95] - aggression 5.00 + close range 12.73 - facing 0 + hold 0.00 [8 of 8 spots; enemy moved]
+  [Movement] Blue 1: 1606 NW -> 1606 N, Walk (1 MP, 0 hexes, 1 heat; budget walk 1 / run 2 / jump 0)
+  [Spot] Blue 1 spots Red 1 for indirect fire (p.70) and holds its own fire.
+  [Ranged] Red 1 -> Blue 1: range 2, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['PPC', 'PPC', 'PPC'] (weapon heat 30 of budget 52 = max 30 + sink 28 - current 5 - movement 1 - other 0; Princess plan utility 96.95, about 17.50 expected dmg)
+    PPC: needs 7 (G gunnery skill 4 + A you walked 1 + R inside the weapon's minimum range 2), rolled 6 -> miss
+    PPC: needs 7 (G gunnery skill 4 + A you walked 1 + R inside the weapon's minimum range 2), rolled 7 -> HIT
+    PPC: needs 7 (G gunnery skill 4 + A you walked 1 + R inside the weapon's minimum range 2), rolled 7 -> HIT
+  [Ranged] Blue 1: spots Red 1 for indirect fire - holds its own fire.
+  [Resolve] Red 1 -> Blue 1: PPC
+    PPC hit for 10:
+      Hit location roll 8 (front table): Left Torso.
+10 damage (ENERGY) incoming to Left Torso (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (17 -> 7 remaining).
+  [Resolve] Red 1 -> Blue 1: PPC
+    PPC hit for 10:
+      Hit location roll 7 (front table): Center Torso.
+10 damage (ENERGY) incoming to Center Torso (armor).
+  [STANDARD/ENERGY] 7 armor pts destroyed at armor (7 -> 0 remaining). 2 damage applied to structure [STANDARD] (2 -> 0/22 remaining).
+  Center Torso destroyed with no live explosive components - no critical roll.
+  Center Torso DESTROYED!
+    Engine hit (3/3) from Center Torso destruction.
+    Engine hit (4/3) from Center Torso destruction.
+    Gyro hit (1/2) from Center Torso destruction.
+    Gyro hit (2/2) from Center Torso destruction.
+    Gyro hit (3/2) from Center Torso destruction.
+    Gyro hit (4/2) from Center Torso destruction.
+    Engine hit (5/3) from Center Torso destruction.
+    Engine hit (6/3) from Center Torso destruction.
+  All critical slots in Center Torso marked DESTROYED.
+  1 damage remains, transfers to nowhere (attack finished).
+  [Heat] Red 1: 5 + movement 1 + weapons 30 + engine 0 - sinks 28 -> 8
+  [Heat] Red 1: heat 8 -> next turn -1 Walking MP, +1 to ranged attacks.
+  -- end of turn 12: Red 1 @ 1604 S: HP 292, pilot hits 0, engine 0, gyro 0, heat 8
+  -- end of turn 12: Red 2 @ 1005 NE: HP 12, pilot hits 2, engine 4, gyro 1, heat 6 [PRONE, DESTROYED (Engine Destroyed)]
+  -- end of turn 12: Blue 1 @ 1606 N: HP 140, pilot hits 1, engine 6, gyro 4, heat 16 [DESTROYED (Center Torso Destroyed)]
+  -- end of turn 12: Blue 2 @ 0707 NE: HP 66, pilot hits 2, engine 6, gyro 4, heat 5 [PRONE, DESTROYED (Center Torso Destroyed)]
+
+>>> Battle over on turn 12: Blue destroyed. <<<
