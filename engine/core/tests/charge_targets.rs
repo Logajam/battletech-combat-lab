@@ -95,3 +95,30 @@ fn only_a_mutual_push_cancels() {
     assert_eq!(b.units[3].hex.as_deref(), Some("0311"), "the other push is resolved as usual");
     assert_eq!(b.units[1].hex.as_deref(), Some("0310"));
 }
+
+/// Core p.243: a charge counts the target's hex, so its hexes and MP are one step more than the run to where the 'Mech stops. That run is walked like
+/// any other (terrain rolls, mines, buildings on the way): `path_to` finds it. It used to look for a route as long as the whole charge, found none, and
+/// the charger was put next to its target with no roll made.
+#[test]
+fn a_charge_is_run_hex_by_hex() {
+    use btsim_core::move_attacks::{pose_at, MoverIndex};
+    let mut b = two_v_two("run");
+    b.units[0].hex = Some("0305".into());
+    b.units[0].facing = "S".into();
+    let mut ways = 0;
+    for at in ["0306", "0307", "0308", "0406", "0407"] {
+        b.units[2].hex = Some(at.into());
+        let index = MoverIndex::new(&b, 0, None, &mut Default::default());
+        for c in &index.charge_states(&b, &pose_at(&b, at, "N", 0, "Stand", Some(2))) {
+            ways += 1;
+            let path = btsim_core::ranged_combat::path_to(&b, 0, c, None, None).unwrap_or_else(|| panic!("no route for the charge at {}: {:?}", at, c));
+            // (a run with a step back in it is priced as one hex, `MoverIndex::new`)
+            assert!(c.fc == 1 || path.iter().filter(|s| s.0 != "turn").count() as i64 == c.fc - 1, "the hexes before the target's own");
+            if let Some((_, (x, y, _), mp)) = path.last() {
+                assert_eq!(btsim_core::hex_geometry::hex_label(*x, *y).unwrap(), c.hex);
+                assert!(*mp < c.mp_spent, "the last step, into the target's hex, is still to pay");
+            }
+        }
+    }
+    assert!(ways >= 10, "{ways} ways to charge");
+}

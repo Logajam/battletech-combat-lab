@@ -447,7 +447,7 @@
     "tests/drawn_stand_charge.rs"
    ],
    "record": "dfeecf7f2a",
-   "at": "2026-12-22-b626ebee"
+   "at": "2026-12-22-5a72eebd"
   },
   {
    "id": "CR-CMB2-CHARGE-INTERRUPTED",
@@ -545,7 +545,7 @@
    ],
    "proof": "read",
    "record": "081e59cb18",
-   "at": "2026-12-22-b626ebee"
+   "at": "2026-12-22-5a72eebd"
   },
   {
    "id": "CR-CMB2-DFA-INTERRUPTED",

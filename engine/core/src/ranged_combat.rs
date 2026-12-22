@@ -114,8 +114,31 @@ pub fn path_to_with_start(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option
     Some((start_facing, path))
 }
 
+/// A charge's run as the walk it is: up to the hex it stops in. The pick itself counts the last step, into the target's hex (Core p.78), which
+/// is made in the Physical Attack Phase, so its hexes and MP match no route to where the 'Mech stops. One pick for each cost that last step can
+/// have (the target may be on a building's roof or inside it); no hexes left means they are not known (a run with a step back in it, `MoverIndex::new`).
+/// Any other pick is its own walk.
+fn walked_part(b: &Battle, u: UnitId, pick: &Pick) -> Vec<Pick> {
+    if !pick.charge {
+        return vec![pick.clone()];
+    }
+    let stop = hex_geometry::parse_hex_label(&pick.hex).unwrap();
+    let (gx, gy) = hex_geometry::ground(stop);
+    let (dx, dy) = hex_geometry::FACING_DELTAS[hex_geometry::compass_to_facing(&pick.facing).unwrap() as usize];
+    let (from, limit) = (b.board.info_xy(stop.0, stop.1), crate::mech_state::ground_limit(&b.units[u]));
+    let ahead = (gx + dx, gy + dy);
+    let mut costs: Vec<i64> = [ahead, hex_geometry::inside(ahead)].iter().filter_map(|t| terrain_rules::step_cost(from, b.board.info_xy(t.0, t.1)?, limit, false)).collect();
+    costs.dedup();
+    costs.into_iter().filter(|c| *c <= pick.mp_spent).map(|c| Pick { fc: pick.fc - 1, mp_spent: pick.mp_spent - c, charge: false, ..pick.clone() }).collect()
+}
+
 /// path_to with the searched tables kept in `cache` (PathBook): asking for many picks from one spot searches once.
 pub fn path_to_cached(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>, cache: &mut TableCache) -> Option<Vec<(&'static str, State, i64)>> {
+    walked_part(b, u, pick).iter().find_map(|p| walk_to(b, u, p, standup_mp, entry_edge, cache, pick.charge && p.fc == 0))
+}
+
+/// The route of a pick that is a walk. `any_fc`: its hexes are not known, any route of its cost will do.
+fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>, cache: &mut TableCache, any_fc: bool) -> Option<Vec<(&'static str, State, i64)>> {
     let m = &b.units[u];
     let blocked = blocked_set(&m.blocked_hex);
     let (x, y) = hex_geometry::parse_hex_label(&pick.hex).unwrap();
@@ -169,7 +192,7 @@ pub fn path_to_cached(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64
     }
     for f0 in starts {
         let table = unsafe { &*table_for(sx, sy, f0, budget, backward_mp) };
-        if table.entries.get(&state).and_then(|c| c.get(&mp)) == Some(&fc) {
+        if table.entries.get(&state).and_then(|c| c.get(&mp)).is_some_and(|f| any_fc || *f == fc) {
             return Some(table.path(state, mp));
         }
     }
@@ -239,12 +262,14 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
         }
         Some(s) => ((0..6).collect(), s, stand_back(b, u), 0),
     };
+    let walked = walked_part(b, u, pick);
     for f0 in starts {
         let table = b.movement_table(sx, sy, f0, run_budget, backward_mp, level_limit, &blocked);
         if let Some(col) = table.entries.get(&(x, y, facing)) {
             for (spent, fc) in col {
                 let mode = if standup_mp.is_none() { classify_movement_mode(*spent, walk) } else { crate::move_options::stand_mode(*spent, b.stand_walk_of(u)) };
-                if *fc == pick.fc && mode == pick.mode && *spent == pick.mp_spent {
+                // (a charge is run in the mode its whole cost makes it)
+                if walked.iter().any(|p| (*fc == p.fc || pick.charge && p.fc == 0) && *spent == p.mp_spent) && (pick.charge || mode == pick.mode) {
                     if let Some(p) = &table.psrs {
                         let (a, r) = p[&(x, y, facing)][spent];
                         let hz = table.hazards.get(&(x, y, facing)).and_then(|h| h.get(spent)).copied().unwrap_or(0.0);
