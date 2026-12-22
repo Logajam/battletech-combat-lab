@@ -2,8 +2,8 @@
 // Everything the engine does is asked of the Lab server (engine/lab/src/main.rs) as JSON; this script only shows and
 // collects. With `window.LAB_DEMO` set (tools/make_lab_demo.py builds that page) the answers are canned ones recorded
 // from a real Lab run, so the pages can be looked at without the program.
-// THIS PAGE'S CODE IS IN 7 FILES, loaded in this order by the page (house cleaning, 2026-12-03; plain scripts sharing one
-// global scope, exactly as the one file did): lab.js (talking to the server, the setup), lab_units.js (Units page, windows, sizes, Unit Browser), lab_options.js (Options page, Configure team / unit), lab_map.js (Map page, map preview, starting zones), lab_results.js (Run, Results, bug report, unit statistics, Replay, tabs, the demo), lab_editor.js (unit sheet and editor), lab_start.js (start-up, resume, Get Results, Watch replay).
+// THIS PAGE'S CODE IS IN 8 FILES, loaded in this order by the page (house cleaning, 2026-12-03; plain scripts sharing one
+// global scope, exactly as the one file did): lab.js (talking to the server, the setup), lab_units.js (Units page, windows, sizes, Unit Browser), lab_options.js (Options page, Configure team / unit), lab_map.js (Map page, map preview, starting zones), lab_results.js (Run, Results, bug report, unit statistics, Replay, tabs, the demo), lab_breakdown.js (Results by map and start, how close, spreadsheet export, Copy summary), lab_editor.js (unit sheet and editor), lab_start.js (start-up, resume, Get Results, Watch replay).
 "use strict";
 
 const DEMO = window.LAB_DEMO || null;
