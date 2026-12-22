@@ -219,6 +219,17 @@ pub(crate) fn fd_fingerprint(b: &Battle, a: UnitId, t: UnitId) -> u64 {
     for u in [a, t] {
         let m = &b.units[u];
         (m.current_heat, m.heat_fire_modifier, m.heat_mp_penalty, m.shutdown, m.prone, m.destroyed, m.moved_this_turn, m.pilot_hits).hash(&mut h);
+        // the critical slots lost and the rounds left (2026-12-22): a critical hit can take a weapon, a heat sink or an actuator and leave
+        // armor and structure as they were, and a declared shot spends its round at once; without these a figure from before either
+        // was still handed out until the phase ended
+        for slots in m.crits.values() {
+            slots.iter().filter(|s| matches!(s, crate::equipment::Slot::Name(n) if n == "DESTROYED")).count().hash(&mut h);
+        }
+        for e in &m.items {
+            if e.shots_left.is_some() || e.jammed.is_some() {
+                (e.shots_left, e.jammed, e.exploded).hash(&mut h);
+            }
+        }
         for (k, l) in &m.locations {
             (k, l.destroyed, l.armor.f().to_bits(), l.rear_armor.map(|r| r.f().to_bits()), l.structure.f().to_bits()).hash(&mut h);
         }

@@ -6,6 +6,14 @@ The owner, 2026-12-22: "What's the next 2%er?" CAUSE: every reachable spot (`Opt
 Measured by instructions (valgrind, one battle, same seed): Gladiator 2v2 9.9 % less, Gladiator 4v4 4.9 %, Princess 4v4 1.6 %. By processor time the medians were 2 to 6 % faster, on a machine that varies by 20 to 55 % between runs of one program, so the time figure is rough.
 Results: 80 scenarios (2 battles, 8 turns) and full battles of a duel, a 2v2 and a 4v4 gave the same records before and after. The reference battles are for the merge's check run.
 
+### 2026-12-22 (CR-HYDRA-COME) - Hydra makes the enemy come to it; kept figures see critical hits; a bot's own TAG choice on the site (REVIEW PENDING (higher-level model))
+The owner, 2026-12-19: "hydra is completely yours. It represents you. You want it to be very very good at winning battletech"; "its being able to say why your solution is the best available to you." The reasoning, the alternatives and every result: `INTEGRATION__HYDRA.md` "Making the enemy come".
+- HYDRA (`hydra.rs` `look_ahead`, switch `HYDRA_LOOKAHEAD`, on; 0 = off): a unit alone on its side scores its best spots again with what the next turn offers from there, and may decline a middling exchange 8 times a battle to let the enemy walk into its fire. Against Hydra as it was, 14 duels on new seeds: 620 - 448 (z +6.3). In teams it won nothing, so there it is off and lances play as before. A lone unit thinks about twice as long.
+- TRIED AND NOT KEPT, each with numbers there: MASC / supercharger chosen with the move, hotter fire, priced heat, saving ammunition, prices that finish cripples, damage to kill, split fire, priced physical attacks, sharing risk with friends.
+- BUG, stale figures (`move_select::fd_fingerprint`, on main since the speed work): a unit's kept future-damage figure was refreshed for heat, flags, armor and structure, but not for a gun lost to a critical hit, a jam or the last round fired, so it could be stale until the next phase. Those are in the fingerprint now. `BTSIM_VERIFY_FD=1` found it and runs clean.
+- BUG, TAG on the site (`human_bots.rs` `choose_tag`): in a game with a person, a bot's own TAG choice (BTTT has one) was dropped for the shared rule. It is passed on now, as in a battle of bots alone.
+- REFERENCE BATTLES: the Hydra logs that change were re-recorded on purpose (`--update`); no other bot's log changed. New tools: `tools/hydra_gauntlet.py`, `tools/hydra_compare.py`, `tools/hydra_scenarios.py --later / --duels`.
+
 ### 2026-12-22 (CR-LONG-RUNS-2) - A 100,000-battle run fits in memory, is saved as it plays, and goes on after a closed tab (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "Do it now." (long runs, CR-LONG-RUNS-1). CAUSE of the limit: every battle's line (about 8 KB of text) was held as parsed JSON, several times that, and counted again from the first for every answer.
 (1) `engine/lab/src/run_store.rs`: `Store` keeps each line packed and WHOLE (names once for the run, about a byte a value; `get` gives the same JSON back), `Tally` counts a filter's battles once each, as they come. A filter that is new on a big run is counted 0.8 s at a time ("counted" of "stored"; the page asks again). Checked against the engine before the change on an 80-battle run, 9 filters, 27 answers: 118,110 values, none different; saved lines the same text.
@@ -27,7 +35,10 @@ input", and "a list of Actions/choices created by the new units which will need 
 counted (4,765 units; no ready-made zip in its repo), which book wins where they differ, the five 'Mech-only assumptions in the engine, each unit type's differences with pages and code
 hooks, the owner's up / down arrows worked out, 73 new actions with homes, a build order of twelve stages, risks, tests. Fourteen questions wait on the owner. Corrected the same day at the owner's word: the arrows do not run out of room at an edge (the map pans freely and selecting centres), so no flip to the left; found on the way,
 a tapped destination is the one selection that does not centre (Section 8a). Question 8 answered the same day (level number, hold to climb at a speed a person can react to, routes climb by
-themselves); 13 left. Documents only: no code,
+themselves). The other 13 answered later that day, worked in under Section 2: tracked first and one type at a time, all six bots drive vehicles (a shared toughness figure for each kind of unit),
+trailers and beast infantry in, half-size ProtoMech bases with a team setting, converting from the inspector, pods as active weapons that resolve before infantry, submarines on VTOL movement; the build
+order is now fifteen stages and a buildings track. Four per-unit exceptions in Total Warfare win over Core's shared rules ("Use all four"). Then A-Pods apart from B-Pods: "Armed" by default in
+the Weapons tab, going off by themselves on a leg or swarm attack (Section 6k; 74 actions). Nothing open. Documents only: no code,
 no data added, nothing for the 2026-12-25 release. Pointers in BACKLOG (C6, N7, QuadVees), TASK_SPECS T17 and UI_DECISION_HOMES Section 13.
 
 ### 2026-12-22 (CR-SAVED-MAP-LIST) - A saved map can be one of the maps in a map list (REVIEW PENDING (higher-level model))

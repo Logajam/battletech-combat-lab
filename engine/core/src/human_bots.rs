@@ -495,7 +495,7 @@ impl<C: Controller> BotSet for HumanBots<C> {
 
     fn choose_tag(&mut self, b: &mut Battle, attacker: UnitId, cands: &[crate::tag::TagCandidate]) -> Option<Option<(UnitId, &'static str)>> {
         if !self.is_h(b, attacker, "fire") {
-            return None;
+            return self.inner.choose_tag(b, attacker, cands); // a bot's own TAG choice (BTTT), as in a battle of bots alone
         }
         // nothing to TAG as the unit stands, nor with any twist or arm flip it may declare first (p.53): not asked, the engine goes on as it
         // did before twists were offered (tag.rs designation_units asks a person's unit even when nothing is in reach as it stands)

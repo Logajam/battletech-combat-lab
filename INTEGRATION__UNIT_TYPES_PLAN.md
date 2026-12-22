@@ -9,8 +9,8 @@ Read from: this repo at `b5361f6`; the rules library's page-cited summaries (nev
 repo `mm-data` `8100b7b6`. Nothing was built or run except file counts. Books: Core (Core Rulebook), IO (Interstellar Operations: Alternate
 Eras), TO:AR / TO:AUE (Tactical Operations), TM (TechManual), TW (Total Warfare).
 
-Contents: 1 the plan in short; 2 questions; 3 files; 4 which book wins; 5 the five hidden assumptions; 6 each unit type; 7 what cuts across
-all of them; 8 the up / down arrows; 9 new actions and their homes; 10 build order; 11 risks; 12 tests; 13 assumed without asking; 14 gaps.
+Contents: 1 the plan in short; 2 the owner's answers; 3 files; 4 which book wins; 5 the five hidden assumptions; 6 each unit type; 7 what cuts across
+all of them; 8 the up / down arrows; 9 new actions and their homes; 10 build order; 11 risks; 12 tests; 13 assumed without asking; 14 gaps; 15 the build spec's open questions.
 
 ---
 
@@ -20,48 +20,52 @@ all of them; 8 the up / down arrows; 9 new actions and their homes; 10 build ord
   no ready-made zip in its repo (MegaMek packs one at release), so we pack our own. LAMs and QuadVees are already in `data/meks.zip`, only refused.
 - **The engine's trouble is not rules, it is five assumptions** (Section 5): every unit is a 'Mech; a place is a hex and a facing; one unit to a hex;
   one unit is one activation; and an unknown case quietly falls back to a 'Mech answer.
-- **Build order:** groundwork, ground vehicles, stacking, elevation (VTOL / WiGE / ships / submarines / 'Mech UMUs), battle armor, conventional
-  infantry, carriers, ProtoMechs, QuadVees, LAMs, then the rest. Each stage ends with a game that works and 'Mech battles unchanged to the byte.
-- **First: tracked, wheeled and hover combat vehicles.** 1,044 units for the least new state: no elevation, no carrying, one unit, one activation.
+- **Build order (the owner, 2026-12-22: tracked first, one type at a time, each published when done):** groundwork, tracked, wheeled, hover, several units in a hex,
+  VTOLs with the arrows, ships and submarines, WiGE, large support vehicles and trailers, battle armor, conventional infantry, carriers, ProtoMechs, QuadVees, LAMs, with buildings on
+  their own track. Each stage ends with a game that works and 'Mech battles unchanged to the byte.
+- **First: tracked vehicles.** 500 combat vehicles for the least new state: no elevation, no carrying, one unit, one activation.
 - **Riskiest:** elevation in the movement search, and infantry sharing a hex with the enemy.
 - **The owner's up / down arrows work as he drew them**, on the right of the hex (Section 8).
-- **73 new actions or choices** (Section 9): 30 already have a control, 28 are a new button on a pattern we have, 15 are new. The menu gains
-  nothing. The crowded spots are the MP widget's folder tab and a full hex.
+- **74 new actions or choices** (Section 9): 31 already have a control, 32 are a new button on a pattern we have, 11 are new. The menu gains
+  nothing. The crowded spots are a full hex and the unit strip.
 
 ---
 
-## 2. Questions that need the owner
+## 2. The owner's answers (2026-12-22)
 
-Each has a recommendation; "yes" to it is a full answer. **Question 8 is answered; the owner has not read the other 13 yet (2026-12-22), so they stay open.** What the answer changes is in italics.
+All 14 questions are answered, in the owner's words. Nothing is open.
 
-1. **First type:** tracked, wheeled and hover combat vehicles first? Recommend yes. *Changes the order of stages 1 to 4.*
-2. **Shipping:** publish each unit type when it is finished, or hold them for one big update? Recommend each as it finishes. *Changes how early
-   real play finds the problems; holding means one very large test.*
-3. **Shared rules:** Core only covers 'Mechs, but some rules serve every unit at once: line of sight, terrain modifiers, secondary targets. Use Core's
-   version for tanks and infantry too? Recommend yes, and keep Total Warfare for anything about the other unit itself, a 'Mech's physical attack on it
-   included. *Otherwise a 'Mech and a tank looking at each other over water can get two different answers (Section 4).*
-4. **LAMs:** build 'Mech and AirMech modes now and leave Fighter mode until there is aerospace? Recommend yes. *21 of the 23 LAMs become playable; the 2
-   bimodal ones have no AirMech mode, so they would play as plain 'Mechs.*
-5. **Bots:** is it fine if only Princess and CASPAR drive the new units at first? Recommend yes; they are ports, and MegaMek's bots already handle
-   these units. Every bot must still be able to shoot AT them. *Asking for all bots at once roughly doubles each stage.*
-6. **Buildings:** may infantry's first version stay out of buildings, with entering them as a later stage (stage 10)? Recommend yes. *Buildings are solid terrain today
-   (backlog C2), and that is its own large job, but city maps will feel wrong until it is done.*
-7. **Left for later:** trailers, trains, gun emplacements, airships and fixed-wing support craft, beast-mounted infantry. Agree? Recommend yes.
-   *Pulling one in adds a small stage; emplacements need the building work first. Field guns stay in: 688 of the 2,038
-   infantry files have them.*
-8. **Arrows: ANSWERED 2026-12-22.** "Yes to all 3.  Limit the hold climb rate to something a human can react to." So: the elevation number between them, holding one keeps climbing at a
-   speed a person can stop on, and the route climbs by itself where it must. Always on the right. *Section 8.*
-9. **Water notes:** do you still have the water-movement notes from your MegaMek conversation? Recommend going with the arrows if not. *They were the thing
-   'Mech underwater movement (T17) was waiting for. I searched past sessions and chats and did not find them.*
-10. **Full hexes:** a tap on a hex with several units steps through them, and press and hold lists them? Recommend yes. *Up to four units can share a hex.*
-11. **ProtoMech Points:** five separate tokens, but one chip in the unit strip and one turn for all five? Recommend yes. *The alternative is a stack that moves
-    as one, which the rules do not allow (TW p.184).*
-12. **Convert (QuadVee, LAM):** a second folder tab on the MP widget, beside Jump? Recommend yes. *The other homes are the context button, which is
-    already Stand up and Spot, or More, which hides a move that costs half the turn.*
-13. **Boarding and unloading:** buttons beside the carrier on the map, like Charge? Recommend yes. *The other home is the inspector's Hex tab: tidier, but three
-    taps deeper.*
-14. **Choices during the other side's turn** (B-Pods and the like): set in advance as standing orders, not asked in a popup? Recommend yes. *A popup stops the other
-    player's turn, and would stop play by turns over days completely.*
+1. **First type:** "If you mean which first, Tracked.  If you mean which ones, don't forget WiGE and VTOL, and naval and submarine." So tracked first, and every motive type is in.
+2. **Shipping:** "We'll do one at a time." Each type is published when it is finished.
+3. **Core's shared rules for every unit** (line of sight, terrain modifiers, secondary targets): "Yes.  Unless TW has a specific per unit exception, then ask." Four exceptions were found and asked; the owner,
+   2026-12-22: "Use all four". **So TW wins in these four:**
+
+   | # | TW's exception | Page | Core's shared rule would say |
+   |---|---|---|---|
+   | a | Only a standing 'Mech ever gets partial cover: never a vehicle, infantry or a ProtoMech | TW 102-103, 107 | cover for any unit behind a one-level rise (p.66), if "'Mech" is read as any unit |
+   | b | Surface ships and submerged units can see and attack each other through the surface; other units above the water cannot | TW 102, 108 | no attack crosses the water line (p.62) |
+   | c | A VTOL in flight gets no woods modifier for the hex it is over, unless it is following a road below the treetops | TW 196 | +1 or +2 for a target in a woods hex (p.66) |
+   | d | A large support vehicle pays nothing for extra targets | TW 206 | +1 for each secondary target (p.64) |
+
+   A WiGE one level up does get its own woods hex (TW 199), so it needs no exception. Not clashes, so not asked: battle armor's flat +1 for extra targets (TW 219, the same as Core); one target for a platoon and no attacker movement modifier for infantry
+   (TW 106, 108, 214), which are rules of the unit itself; three primary targets for a QuadVee with a gunner, which is IO's (p.133) and IO outranks both here.
+4. **LAMs:** "Yes." 'Mech and AirMech modes now; Fighter mode, and what the 2 bimodal LAMs could do with it, waits for aerospace.
+5. **Bots:** "Most bots should be able to use vehicles.  Its a case of the bot knowing what positions can be moved to, and how to evaluate the units toughness." Checked in the code, and right: see Section 7a.
+   The first draft said that asking for every bot doubles each stage. That was wrong for vehicles.
+6. **Buildings:** "Yes.  Though setting up buildings may be in order soonish." Infantry's first version stays out of them; buildings get their own track that can start any time (Section 10).
+7. **Left out:** "Trains would require tracks, gun emplacements buildings, airships and fixed wing need aerospace rules.  Trailers and beast infantry are in scope." So out until their ground exists: trains
+   (8 files), gun emplacements (1,035), airships and fixed-wing (9). In: trailers (23 files) and beast infantry (100).
+8. **Arrows:** "Yes to all 3.  Limit the hold climb rate to something a human can react to." The elevation number between them, holding one keeps climbing at a speed a person can stop on, the route climbs by
+   itself where it must. Always on the right. Section 8.
+9. **Water notes:** "Nope.  Last i checked water exists and has rules, but submarine movement was the missing piece.  VTOL movement solves that." So submarines and 'Mech UMUs (T17) use the VTOL's
+   elevation and arrows, counted downward, and T17 no longer waits.
+10. **Full hexes:** "Yes." Tap steps through the units, press and hold lists them.
+11. **ProtoMechs:** "5 half sized hex bases per chip/activation.  Will need a team configuration setting to allow those numbers to be adjusted.  Default is 5 to 1 though." Section 6h.
+12. **Convert:** "Inspector based additional action." It joins "In this hex you can also" on the inspector's Hex tab.
+13. **Boarding and unloading:** "Yes." Buttons beside the carrier on the map.
+14. **A-Pods and B-Pods:** "Core rules are useless here.  Based on the TW rules, make them an active weapon that attacks all enemy infantry in the hex.  They have the the property of moving that attacking unit
+    ahead of infantry in the log, and having that specific attack being applied before an infantry attack swarms or whatnot." Section 6k. Later the same day he set A-Pods apart: a default
+    "Armed" mode in the Weapons tab, going off automatically. Nothing is asked during the other side's turn any more.
 
 ---
 
@@ -146,8 +150,8 @@ Where the two books differ and both kinds of unit are involved:
 
 | Rule | Core | TW | Proposed winner |
 |---|---|---|---|
-| Water between shooter and target | does not block (pp.58, 62) | blocks (p.100 on) | Core: one line of sight for both ends (question 3) |
-| Secondary target | +1 in every arc (p.64) | +1 front, +2 side and rear (p.108) | Core (question 3) |
+| Water between shooter and target | does not block (pp.58, 62) | blocks (p.100 on) | Core: one line of sight for both ends (answer 3), except ships and submarines through the surface: TW (exception b) |
+| Secondary target | +1 in every arc (p.64) | +1 front, +2 side and rear (p.108) | Core (answer 3), except large support vehicles, which pay nothing: TW (exception d) |
 | 'Mech kicks or punches | -1 (p.77) | kick -2, punch 0 (p.144 on) | 'Mech against 'Mech Core; against anything else TW |
 | Charge damage | p.78 | p.148 | the same split |
 | Depth 2+ water | +2 MP (pp.48, 122) | +3 MP (p.52) | 'Mechs Core; others TW |
@@ -243,7 +247,8 @@ arrows. Maps: 78 of our 346 maps have Depth 2 or more, 27 have Depth 3 or more, 
 ### 6e. Support vehicles (219 ground, naval, VTOL and WiGE)
 
 As the combat vehicle of the same motive type, and: a barrier rating that weak armor fails against big hits, causing extra criticals; basic, advanced or no fire control
-(+0 to +2 to hit); large ones have six sides, stand 2 levels tall and fill their hex (TW 204-207). Trailers, trains, airships and fixed-wing: later (question 7).
+(+0 to +2 to hit); large ones have six sides, stand 2 levels tall and fill their hex (TW 204-207). Trailers follow their tractor and act as part of it, or as their own unit when large (TW 205). Trains wait for rail
+tracks on maps; airships and fixed-wing wait for aerospace.
 **Hook:** the 105-ton "superheavy" test (A5) must be gone first.
 
 ### 6f. Battle armor (1,188)
@@ -267,7 +272,8 @@ As battle armor for facing, own-hex fire and movement, and: **one attack a plato
 **turned into troopers lost by weapon type**, with dice for machine guns and flamers, doubled in clear terrain, halved or doubled for mechanized platoons (216-217); each weapon
 type has its own range modifiers (215); heavy-weapon platoons with 0 MP either move or fire (213); platoons mount carriers (223-226) and hide in buildings (168-175, later).
 Motive types: foot, jump, motorized and mechanized (tracked, wheeled, hover) are numbers on the same rules; mechanized platoons use vehicle terrain limits. SCUBA and submarine
-platoons need 6d; microlite and microcopter need 6b.
+platoons need 6d; microlite and microcopter need 6b. **Beast infantry** (100 files, TO:AUE 106-108) is the same platoon with an animal's movement (most walk, the Branth flies, the Orca swims), a
+bite at range 0, a divisor on damage taken, and a size that makes the biggest easier to hit and unable to swarm.
 **Field guns** (TO:AUE 122-123, an advanced rule; 688 files): vehicle-size guns with a facing, each needing its crew alive.
 **Hook:** a damage converter in front of `apply_damage`, so every weapon must answer "what are you against infantry"; that table is most of the work.
 
@@ -278,7 +284,9 @@ platoons need 6d; microlite and microcopter need 6b.
 Different: five to a **Point** that moves together (each on its own path) and declares fire as one unit (TW 184); hit table with near misses, no side or rear (185); damage crosses boxes
 that each cause an effect, and every crossing hurts the pilot (185-186); no heat; never falls, skids or makes a piloting roll (59, 184); main gun or arm weapons, not both (184); no physical
 attacks but a frenzy in the same hex (187); counts as a vehicle when stacking (57). Quads have a main-gun turret; **gliders** fly like a small AirMech up to 12 levels at 1 MP a level (IO 99).
-**Hook:** A4 is the real work; then `blk_parser`, crit boxes, BV (TM 306-307).
+**On the map (the owner, 2026-12-22):** each ProtoMech has its own half-size hex base; five share one chip in the unit strip and one activation. **A team setting, "ProtoMechs per activation", default 5**, in the
+Configure team window, saved with the setup and sent to the other player online. The book's number is 5 (TW 184); any other is a house rule, so Results and the copied summary name it when changed.
+Damaged Points move what is left and never merge. **Hook:** A4 is the real work; then `blk_parser`, crit boxes, BV (TM 306-307).
 
 ### 6i. QuadVees (13)
 
@@ -292,7 +300,34 @@ are still in the code (left out 2026-12-18 at the owner's word).
 'Mech mode is a 'Mech with two extra criticals (landing gear, avionics). **AirMech mode** (21 Standard LAMs): walks at a third of its speed; or flies as a modified WiGE at three
 times its jump MP, climbing at 1 MP a level, with 5 MP to take off or hover, a rising attacker modifier, no torso twist, kicks and punches in the air at half damage, a ram, and crash
 rolls (IO 108-114). Converting halves movement and gives +3 to hit (106-107). Two skill sets. **Fighter mode** needs altitude, thrust and the low-altitude map: aerospace, not this
-plan (question 4). **Hook:** after VTOL and WiGE, mostly a mix of the two.
+plan (answer 4). **Hook:** after VTOL and WiGE, mostly a mix of the two.
+
+### 6k. A-Pods and B-Pods (on 'Mechs and vehicles)
+
+Two rulings by the owner, 2026-12-22, on TW p.130. Neither pod interrupts anyone.
+
+**B-Pods: an active weapon (answer 14).** An ordinary one-shot weapon: a box in the Weapon Attack Phase, live when enemy infantry is in the unit's hex, chosen with the rest of the unit's fire.
+
+- **It hits all enemy infantry in the hex,** battle armor and conventional.
+- **It goes first.** The firing unit is moved ahead of the infantry in the order attacks resolve and in the log, and the pod's attack is applied before any leg or swarm attack is rolled. Troopers it kills are not
+  there to attack, and swarmers it hits come off (TW 130).
+- Default taken, not asked: TW's two damage sizes stay. The full one on a unit that declared a leg or swarm attack or is swarming, the lesser one on other infantry in the hex. The declarations are known by the
+  time it resolves.
+- Because it is declared, it can be wasted on infantry that only meant to shoot.
+- **Where this leaves TW on purpose:** TW sets it off in answer to an infantry attack, lets one pod hit a single unit, and ties it to where it is mounted.
+
+**A-Pods: armed, and automatic.** "if Apods only activate if a leg or swarm attack happens, then give them a default "Armed" mode in the weapons tab and have them go off automatically." They do: the only other
+trigger in TW is a point-blank shot by hidden infantry, and hidden units are not in this plan.
+
+- **Weapons tab:** a button that reads "Armed" (the default) or "Off", on the pattern of today's on / off button for activated weapons. No box in the fire declaration.
+- **It goes off by itself** when a conventional platoon makes a leg or swarm attack on the unit, before that attack's to-hit roll: 1D6 - 1, at least 1, to **every conventional platoon in the hex, the owner's own side
+  included** (TW 130; the owner, 2026-12-22: "They attack your own units").
+- **Every armed A-Pod on the unit goes off at the first such attack** (the owner, 2026-12-22: "All at once"), each rolling its own damage. A platoon that attacks later meets none.
+- Default taken: it stays quiet when only battle armor attacks, which it cannot hurt. So "Off" has a use: a unit standing among its own platoons.
+
+**Hook:** `weapon_profiles.rs` already lists APOD and BPOD, and `fire_modes.rs` gives both 0 damage today; the B-Pod needs a "resolves first" group in the fire phase of `orchestrator.rs` and the order of
+`events.rs`; the A-Pod needs a trigger where a leg or swarm attack resolves (`anti_mech.rs`) and the button in `play_panels.js` `tabWeapons`. Bots: fire a B-Pod when enemy infantry is in the hex; A-Pods stay armed.
+B-Pods come with stage 9, A-Pods with stage 10.
 
 ---
 
@@ -302,9 +337,7 @@ plan (question 4). **Hook:** after VTOL and WiGE, mostly a mix of the two.
 |---|---|---|
 | Activation | carried infantry takes no turn; a Point is one turn; a dismounted unit is done | `forces::Activation`; Core p.41 and TW p.39 unequal numbers |
 | Stacking | 2 a side, 4 a hex, one 'Mech, counted by level; entering an enemy's hex ends the move, except a 'Mech among infantry only | `forces`, `blocked_xy`, `domino` (vehicles and infantry are displaced, they do not fall) |
-| Bots | (a) every bot must value the new targets; (b) driving them is per bot | (a) `move_eval`, `fire_order`, each bot's kill estimate; (b) port `InfantryCombatHelper`, `InfantryPathRanker` and vehicle branches for Princess and CASPAR; the team list greys out a bot that cannot drive a unit in it |
-| Hydra, Gladiator | they price moves by 'Mech future damage; blind to swarms and infantry damage | after the type is stable, in their own sessions |
-| Duke, BTTT | ports of 'Mech bots; keep them true to their originals | greyed out for new units |
+| Bots | all six drive vehicles from the first vehicle stage; infantry's own choices come per bot | Section 7a |
 | Unit list | a type filter, motive type, trooper count; "sinks" and "engine" columns empty | `lab/src/catalog.rs`, `describe.rs`, `lab_units.js` advanced search |
 | Unit editor | reads `.blk` files as custom units; editing them stays 'Mech-only at first | `custom_units.js`, `lab_editor.js` |
 | Armor panel | one drawing per kind: vehicle from above, troopers as rows, platoon as a count, ProtoMech boxes | `play_panels.js` `tabArmor`, `TAB_CELLS` |
@@ -313,6 +346,22 @@ plan (question 4). **Hook:** after VTOL and WiGE, mostly a mix of the two.
 | Reports | "falls", "shuts down", "MechWarrior" wording | `events.rs`, `play_report.js`, `lab_results.js` |
 | Results | death causes and the critical-slot picture are 'Mech-only | `runs.rs`, `results.rs` |
 | Search speed | an elevation makes the movement search several times bigger for the few flying units; facing-free infantry makes it 6 times smaller | `pathfinder.rs` |
+
+### 7a. The bots
+
+The owner's two needs, against the code:
+
+- **Where it can go: mostly shared already.** Princess, CASPAR, Gladiator, Hydra and Duke all take their reachable spots from the engine (`move_options.rs`). Once the engine moves a tank by its own rules, they see
+  the right spots with no change. BTTT walks its own path a step at a time and needs the step costs by motive type and a level.
+- **How tough it is: one shared figure to replace.** Gladiator and Legate use `effective_hp` (all armor plus a share of all structure); Hydra has a variant; Princess has `total_hp` and a kill estimate that walks the
+  'Mech's locations by name. Adding up all armor is wrong for a vehicle, which dies when ANY side is gone or its crew or ammunition goes, and for a platoon, whose life is troopers. So: one `toughness(unit, side)` for each kind,
+  used by all, with the 'Mech's figure unchanged. Duke and BTTT do not weigh toughness at all, so they need nothing here.
+- **Small things:** no standing up, no heat limit, a turret instead of a torso twist, no backing up at flank speed.
+- **Not free:** swarms, leg attacks, boarding, converting. Each bot gets a plain shared choice first (attack when it is the better expected damage; ride when far away), and its own later. Princess and CASPAR port
+  MegaMek's (`InfantryCombatHelper`, `InfantryPathRanker`).
+- Hydra's own judgement of the new types is work for its own sessions, with its usual evidence.
+
+A bot that cannot use a type yet is greyed out for a team that has one, by type, so the list of exceptions stays visible and shrinks.
 
 ---
 
@@ -335,7 +384,7 @@ edge, and the hex you just selected is at the center of the screen". The code ag
 
 **One gap, small:** tapping a lit hex as the DESTINATION does not centre it. The tap goes straight to `pickDest`, which never moves the camera, while a tap on any unit or unlit hex does. So a
 destination near the side of the screen can have its arrows (the facing arrows too, today) partly out of view until the player drags the map. *Smallest fix:* one `MV.centreOn(h)` in `pickDest`, which
-also makes destinations follow the page's own rule, "anything selected becomes the centre". Built with stage 3, or sooner by itself.
+also makes destinations follow the page's own rule, "anything selected becomes the centre". Built with stage 5, or sooner by itself.
 
 **Over the neighbours: the same as today.** The facing arrows already reach into the next hexes, and their tap circles cover about 18% of the hex each one points at, on purpose, so that a unit there
 cannot take the tap. An up or down arrow tucked against the hex's right corner (about 1.05 to 1.5 R out, R being centre to corner) covers about 12% of the neighbour above or below it. The rest of that hex still
@@ -381,7 +430,7 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 `INTEGRATION__UI_DECISION_HOMES.md` with the same homes, checked against today's play page.
 
 **How often:** E most turns for that unit, S sometimes, R rare. **Have it:** Yes = the control exists and only needs new content; Part = an existing pattern, new button; No = new.
-**Who:** Own = the unit's player on that unit's turn; Other = a choice made during the other side's action. **?** = its home is a question for the owner (Section 2).
+**Who:** Own = the unit's player on that unit's turn; Other = a choice made during the other side's action (only automatic ones are left).
 
 ### 9a. Before the battle, and deployment
 
@@ -392,19 +441,19 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 | N3 | Second skill set or second crew member | LAM, QuadVee | Own | IO 106, 133 | once | Yes | Configure window (the command console's second warrior boxes) |
 | N4 | Ammunition for vehicle bins and battle armor missiles, infernos and torpedoes included | vehicles, BA, ProtoMechs | Own | TW 140, 229 | once | Yes | Configure window, Ammunition |
 | N5 | Which infantry starts aboard which carrier | infantry, BA, carriers | Own | TW 223-227 | once | No | Configure window of the CARRIER: "Carries", a pick list. Then they deploy as one |
-| N6 | Which ProtoMechs form a Point | ProtoMechs | Own | TW 184 | once | No | Automatic in fives, in list order; drag in the team list to change |
+| N6 | How many ProtoMechs share a chip and an activation (default 5), and which | ProtoMechs | Own | TW 184; the owner | once | Part | **Configure team window**, "ProtoMechs per activation"; grouped in list order, drag to change |
 | N7 | Starting mode | QuadVee, LAM | Own | IO 106, 133 | once | Yes | Configure window, Starting states |
 | N8 | Starting level or depth | VTOL, submarine, UMU | Own | TW 54, 56 | once | Part | Deployment: the up / down arrows on the placed unit |
 | N9 | Place several units in one hex | all | Own | TW 57 | S | Part | Deployment, a tap on a hex that has room |
 | N10 | Place a Point's five members one after another | ProtoMechs | Own | TW 184 | once | Yes | Deployment, five placings in a row |
-| N11 | Which trailers a tractor pulls | support vehicles (later) | Own | TW 205 | once | No | with N5, later |
+| N11 | Which trailers a tractor pulls | tractors, trailers | Own | TW 205 | once | No | with N5, in the tractor's Configure window |
 
 ### 9b. Movement phase
 
 | # | Action or choice | Units, modes | Who | Rule | How often | Have it | Home |
 |---|---|---|---|---|---|---|---|
 | N12 | Cruise or Flank | vehicles, AirMech, WiGE | Own | TW 48 | E | Yes | from the route; the MP widget says Cruise / Flank |
-| N13 | Go up or down | VTOL, submarine, UMU, glider, AirMech | Own | TW 54-56, IO 99, 108 | E | No | **the up / down arrows (question 8)** |
+| N13 | Go up or down | VTOL, submarine, UMU, glider, AirMech | Own | TW 54-56, IO 99, 108 | E | No | **the up / down arrows** |
 | N14 | Take off | WiGE, AirMech, glider, VTOL | Own | TW 54-55 | S | No | the up arrow at level 0 |
 | N15 | Land | the same | Own | TW 54-55 | S | No | the down arrow; grey where it cannot land |
 | N16 | Hold level past a drop | WiGE | Own | TW 55-56 | S | No | the up arrow |
@@ -412,13 +461,13 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 | N18 | Accept a skid, sideslip, crash, bog or terrain risk | vehicles, AirMech | Own | TW 60-68 | S | Yes | the hazard box before Commit |
 | N19 | Charge (ram) | vehicles, QuadVee Vehicle mode | Own | TW 148 | S | Yes | Charge button by the target |
 | N20 | AirMech ram, with a roll to dare it first | AirMech | Own | IO 112 | R | Part | the same button, "Ram"; the roll in the confirm box |
-| N21 | **Convert to another mode** | QuadVee, LAM | Own | IO 106-107, 133 | S | No | **? question 12:** a second folder tab on the MP widget |
-| N22 | Pick which mode | Standard LAM (3 modes later) | Own | IO 107 | S | No | the same tab steps through what is legal |
+| N21 | **Convert to another mode** | QuadVee, LAM | Own | IO 106-107, 133 | S | Part | **inspector, Hex tab, "In this hex you can also"** (answer 12); Commit then reads "Convert + Walk", so it stays in sight |
+| N22 | Pick which mode | Standard LAM (3 modes later) | Own | IO 107 | S | Part | the same list, one button a legal mode |
 | N23 | Choose ground, jump, VTOL or UMU movement for the turn | BA, infantry, ProtoMechs, UMU 'Mechs | Own | TW 48, 214 | E | Part | the Jump folder tab, relabelled with the unit's other mode |
 | N24 | Myomer booster | ProtoMechs | Own | TW 187 | S | Yes | the MASC question |
-| N25 | **Board a carrier** (at the end of the carrier's move, same hex, takes the infantry's whole move) | infantry, BA | Own | TW 223-224, 226 | S | No | **? question 13:** "Board" by the friendly carrier on the map, as Charge appears by an enemy |
+| N25 | **Board a carrier** (at the end of the carrier's move, same hex, takes the infantry's whole move) | infantry, BA | Own | TW 223-224, 226 | S | No | "Board" by the friendly carrier on the map, as Charge appears by an enemy |
 | N26 | Which carrier, when two are there | infantry, BA | Own | TW 223 | R | Part | a button by each |
-| N27 | **Unload, and which squad** | carriers | Own | TW 224-225, 207 | S | No | **? question 13:** "Unload" by the carrier's ghost, one button a squad; Commit then says "Cruise + unload" |
+| N27 | **Unload, and which squad** | carriers | Own | TW 224-225, 207 | S | No | "Unload" by the carrier's ghost, one button a squad; Commit then says "Cruise + unload" |
 | N28 | Which next hex they land in, when the carrier's hex is full or the carrier is large | carriers | Own | TW 57-58, 224 | R | Part | green hexes to tap, as in deployment |
 | N29 | Drop jump troops in flight | VTOL with infantry | Own | TW 225 | R | Part | N27 |
 | N30 | Jettison missile launchers so it can jump, or detach a weapon pack | IS battle armor | Own | TW 214, 225 | R | Part | inspector, Hex tab, "In this hex you can also" |
@@ -428,7 +477,7 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 | N34 | Shake off a swarm by jumping or dropping prone | 'Mechs | Own | TW 222 | S | Yes | Jump and Drop prone, with the extra roll in the hazard box |
 | N35 | Move the five members of a Point in any order | ProtoMechs | Own | TW 184 | E | Part | the chosen member's token; Next unit steps through the Point first |
 | N36 | Enter a building, and on which floor | infantry, BA (later) | Own | TW 168-169 | S | Part | tap the building; the up / down arrows choose the floor |
-| N37 | Unhitch trailers | tractors (later) | Own | TW 205 | R | Part | inspector, Hex tab |
+| N37 | Unhitch trailers | tractors | Own | TW 205 | R | Part | inspector, Hex tab |
 
 ### 9c. Weapon Attack Phase
 
@@ -439,7 +488,7 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 | N40 | Turn the torso all the way round | QuadVee | Own | IO 133 | E | Yes | the torso-twist arrows |
 | N41 | Clear a jammed turret instead of firing | vehicles | Own | TW 195 | S | Part | a row in the Weapons tab, like Unjam; the turret's boxes read "jammed" |
 | N42 | Repair one malfunctioning weapon instead of firing | vehicles, VTOL | Own | TW 195-196 | S | Yes | the Unjam switch; pick one |
-| N43 | Fire at a unit in its own hex | infantry, BA | Own | TW 214 | S | Part | tap it as a target; needs question 10 |
+| N43 | Fire at a unit in its own hex | infantry, BA | Own | TW 214 | S | Part | tap it as a target; taps step through the hex |
 | N44 | **Leg attack instead of firing** | infantry, BA | Own | TW 220-221 | S | Part | a box in the ring round the target, "Leg", exclusive with the weapons, as physical attacks are drawn |
 | N45 | **Swarm instead of firing** | infantry, BA | Own | TW 220-221 | S | Part | the same, "Swarm" |
 | N46 | Swarmers: attack the unit or the friendly riders on it | infantry, BA | Own | TW 220, 223 | R | Yes | targets as usual |
@@ -455,7 +504,8 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 | N56 | Drop bomb racks or bombs on the hex below | BA; LAM bays (AirMech) | Own | TW 228, IO 110 | R | Part | target the hex, as artillery does |
 | N57 | Torpedo or missile | ships, submarines, BA | Own | TW 138, 229 | S | Yes | the ammunition menu |
 | N58 | Lay mines | vehicles, BA | Own | TO:AUE 136-137 | R | Yes | the mine dispenser question, as for 'Mechs |
-| N59 | **B-Pods and A-Pods against an infantry attack** | 'Mechs, vehicles | **Other** | TW 130 | R | No | **? question 14:** a standing order in the Weapons tab, "Use against infantry: always / battle armor only / never" |
+| N59 | **Fire a B-Pod** at all enemy infantry in the hex | 'Mechs, vehicles | Own | TW 130; the owner (Section 6k) | R | Yes | a weapon box like any other; it resolves before the infantry's attack |
+| N74 | Arm A-Pods or turn them off | 'Mechs, vehicles | Own | TW 130; the owner (Section 6k) | once | Part | inspector, Weapons tab: "Armed" (the default) or "Off" |
 | N60 | Line of sight between two hexes: which side | all | **Other** | TW 99 | R | Yes | automatic, as now |
 | N72 | Field guns or the platoon's own weapons, and only if it did not move | field gun platoons | Own | TO:AUE 123 | E | Yes | choosing one greys the other |
 | N73 | Which way the field guns point | field gun platoons | Own | TO:AUE 123 | E | Yes | the torso-twist arrows, all six sides |
@@ -476,66 +526,75 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 | N70 | Dump ammunition | vehicles, ProtoMechs, AirMech bays | Own | TW 104, IO 110 | R | No | the End Phase card, with 'Mech ammunition dumping when that is built |
 | N71 | Crew leaves the vehicle | vehicles | Own | TO:AR 165 | R | Part | the Eject button's place, only if the option is ever on |
 
-**Count:** 73. Yes 30, Part 28, No 15. Of the 15 new ones, the up / down arrows take four and two are automatic.
+**Count:** 74. Yes 31, Part 32, No 11. Of the 11 new ones, the up / down arrows take four and two are automatic.
 
 ### 9e. Where it would get crowded
 
 - **The menu: nothing is added.** It holds looks, sound, game files and troubleshooting, and no turn action should go there.
-- **More (the three dots), which opens the inspector's Hex tab.** Its list has Back up, Drop prone, Eject and Pick up a club, all 'Mech-only. New: jettison, let go, unhitch. Because a
-  tank never sees the 'Mech ones, **no unit gets more than four**. Safe while it lists only what this unit can do now.
+- **More (the three dots), which opens the inspector's Hex tab.** Its list has Back up, Drop prone, Eject and Pick up a club, all 'Mech-only. New: convert, jettison, let go, unhitch. Because a
+  tank never sees the 'Mech ones, **no unit gets more than five** (a Standard LAM: Back up, Drop prone, Eject and one or two modes). Safe while it lists only what this unit can do now.
 - **The context button** (left of Commit) is one slot for Stand up and Spot. Erratic driving fits there. Convert, Board and Unload do not: a prone LAM would want two at once.
-- **The MP widget's folder tab** is the tight one. It is Jump in the Movement Phase and Flush later. A LAM wants Jump and Convert; UMU battle armor wants Jump and Swim. Two tabs, stacked, is the most
-  it can hold on a phone. That is why take-off, landing and hovering went to the arrows and Commit.
+- **The MP widget's folder tab** stays one tab: Jump in the Movement Phase, Flush later. Converting went to the inspector (answer 12), and take-off, landing and hovering to the arrows and Commit. Only UMU battle
+  armor that also jumps wants two; its tab steps through its modes.
 - **The right side of a hex** can now hold facing arrows, the up / down pair and Unload buttons. Buttons about a unit go below it, as Charge does, so they do not meet.
 - **A full hex:** up to four tokens and, with a swarm, more in one place. A 'Mech keeps at least half the hex and up to three others share the rest (the standing idea in
   `INTEGRATION__BATTLEROM_UI.md`). Riders and swarmers show as a small count on the carrier, not as tokens. The inspector's Hex tab already has "Pick one".
 - **The unit strip:** a company with infantry is 20 chips or more. A Point is one chip with five dots; riders show inside their carrier's chip.
 - **Weapon boxes:** a ProtoMech or squad has few, so they are less crowded than a 'Mech.
 
-### 9f. Homes with no obvious answer
+### 9f. Homes that were open, now settled (2026-12-22)
 
-| Choice | Options | Pick |
-|---|---|---|
-| Convert (N21) | second folder tab; context button; More | second folder tab: costs MP, so it belongs with movement, and is lit while on |
-| Board and Unload (N25, N27) | by the carrier on the map; More; drag the squad onto the carrier | by the carrier: visible only when legal, two taps |
-| Several units in a hex (N43) | tap steps through, hold lists; a fan of tokens opens; always a list | tap steps, hold lists: no new window, and the list exists |
-| B-Pods (N59) | standing order; popup | standing order: online play never waits on it |
-| A Point's turn (N35, N53) | five plans, one commit each; one commit for all | one commit each, with "2 of 5": a mistake costs one, not five |
+| Choice | The owner's answer |
+|---|---|
+| Convert (N21, N22) | an extra action in the inspector |
+| Board and Unload (N25, N27) | buttons by the carrier on the map |
+| Several units in a hex (N43) | tap steps through, press and hold lists |
+| B-Pods (N59) | an active weapon that resolves before the infantry |
+| A-Pods (N74) | "Armed" by default in the Weapons tab, automatic |
+| ProtoMechs (N6, N35, N53) | five half-size bases to a chip and an activation, adjustable per team; each still commits its own move and fire, Commit counts "2 of 5" |
 
 ---
 
 ## 10. Build order
 
-Sizes are relative: S is about one of last month's rules batches, M two or three, L five or so, XL more. Every stage: engine, page, tests, at least one bot able to play it, and
+Sizes are relative: S is about one of last month's rules batches, M two or three, L five or so, XL more. Every stage: engine, page, tests, bots (all six for vehicles, at least one for the rest), and
 'Mech reference battles unchanged. It starts after the release and after Hydra's branch is merged, because stage 0 touches files that branch uses.
 
 | Stage | What | Size | Needs | Playable at the end |
 |---|---|---|---|---|
 | 0 | **Groundwork.** `UnitKind`, the questions file, loud errors, the 105-ton test, `.blk` reader, unit and picture packs, credits | M | the release; Hydra merged | 'Mechs exactly as before |
-| 1 | **Ground vehicles:** tracked, wheeled, hover; turrets, motive damage, vehicle criticals, skids, charges, 'Mech physicals against them, BV, armor picture, Princess and CASPAR | L | 0 | 1,044 combat vehicles, and most of the 150 small and medium support vehicles |
-| 2 | **Several units in a hex:** stacking, picking, displacement, same-hex attacks allowed where legal | M | 1 | tanks beside 'Mechs |
-| 3 | **Elevation:** VTOL, then ships and submarines with 'Mech UMUs (T17), then WiGE; the arrows; line of sight and physicals by level | XL | 1, 2 | every vehicle motive type |
-| 4 | **Battle armor:** squads, all-round fire, leg attacks, swarms, brushing off, B-Pods | L | 2 (3 for the 23 VTOL and UMU suits) | combined arms |
-| 5 | **Conventional infantry:** the damage converter, platoon attacks, all motive types; then field guns (688 platoons) | L | 4 | 1,900 or so platoons |
-| 6 | **Carriers:** boarding, unloading, riding on Omnis, rolls when the carrier dies | M | 4, 5 | armored personnel carriers do their job |
-| 7 | **ProtoMechs:** Points, boxes, frenzy, quads, gliders | M | 2 (3 for gliders) | all 86 |
-| 8 | **QuadVees:** convert, Vehicle mode, two crew | S | 1 | all 13 |
-| 9 | **LAMs:** 'Mech and AirMech modes | M | 3, 8 | 21 of 23 fully |
-| 10 | **Infantry in buildings**, with backlog C2 | L | 5 | city fights |
-| 11 | Hydra and Gladiator learn each type; large support vehicles, trailers, trains, gun emplacements, beast infantry | M to L | 1 to 10 | the rest |
+| 1 | **Tracked vehicles:** turrets, motive damage, vehicle criticals, crews, skids, charges, 'Mech physicals against them, BV, armor picture, `toughness` for all six bots; then small and medium tracked support vehicles | L | 0 | 500 combat vehicles, about 60 support |
+| 2 | **Wheeled:** its barred terrain and motive modifier | S | 1 | 244 more, about 60 support |
+| 3 | **Hover:** crossing water, sideslip | S | 1 | 300 more, 24 support |
+| 4 | **Several units in a hex:** stacking, picking, displacement, same-hex attacks where legal | M | 1 | tanks beside 'Mechs |
+| 5 | **VTOL:** elevation, the arrows, line of sight and physicals by level, crashes | XL | 4 | 131, and 24 support |
+| 6 | **Submarines, ships, hydrofoils, and 'Mech UMUs (T17):** the same elevation, downward | M | 5 | 20, 11 support, and UMU 'Mechs |
+| 7 | **WiGE** | S | 3, 5 | 22, and 14 support |
+| 8 | **Large support vehicles and trailers** | M | 4 | every ground vehicle but trains |
+| 9 | **Battle armor:** squads, all-round fire, leg attacks, swarms, brushing off, B-Pods | L | 4 (5 and 6 for the 23 VTOL and UMU suits) | combined arms |
+| 10 | **Conventional infantry:** the damage converter, platoon attacks, A-Pods, every motive type; then field guns (688 platoons); then beast infantry | L | 9 | all 2,038 platoons |
+| 11 | **Carriers:** boarding, unloading, riding on Omnis, rolls when the carrier dies | M | 9, 10 | armored personnel carriers do their job |
+| 12 | **ProtoMechs:** groups, boxes, frenzy, quads, gliders | M | 4 (7 for gliders) | all 86 |
+| 13 | **QuadVees:** convert, Vehicle mode, two crew | S | 2 | all 13 |
+| 14 | **LAMs:** 'Mech and AirMech modes | M | 7, 13 | 21 of 23 fully |
+| B1 | **Buildings to enter and damage** (backlog C2): its own track, any time after the release; the owner wants it "soonish" | L | the owner's go-ahead | 'Mechs in city fights |
+| B2 | **Infantry in buildings, gun emplacements** | M | B1, 10 | the rest of a city |
 
-**Why vehicles first.** Infantry alone needs stacking, same-hex fights and the damage converter before one platoon works. VTOLs need elevation. ProtoMechs need group turns. Ground vehicles need only
-"not a 'Mech", which every other type needs too, and give 1,044 units people know. **Why QuadVees could jump the line:** after stage 1 they are the smallest stage. Say so if you want them early.
+**One at a time:** each stage is merged, tested and published by itself before the next one starts (the owner, answer 2). Publishing still waits for his word each time.
+
+**Not planned here:** trains (no rail on maps), airships, fixed-wing and Fighter mode (aerospace).
+
+**Why QuadVees could jump the line:** after stage 2 they are a small stage. Infantry could also go before the water and WiGE stages, since it needs only stage 4.
 
 ---
 
 ## 11. Riskiest parts
 
-1. **Elevation in the movement search (stage 3).** The search's speed work assumes a place is a hex and a facing. A careless extra dimension slows every bot. Guard: units without elevation keep today's
+1. **Elevation in the movement search (stage 5).** The search's speed work assumes a place is a hex and a facing. A careless extra dimension slows every bot. Guard: units without elevation keep today's
    exact code path; time it with the stress harness.
-2. **Same-hex fights (stages 2 and 4).** Eight places refuse them on purpose, and direction, range and arcs have no meaning at range 0. Infantry breaks that everywhere at once.
-3. **Damage against infantry (stage 5).** Every weapon in the game needs an answer. A missing one must be an error, not "normal damage".
-4. **Bots shooting at the new units (every stage).** A 'Mech bot that prices a platoon by its "armor" will waste a Gauss rifle on it or ignore it.
+2. **Same-hex fights (stages 4 and 9).** Eight places refuse them on purpose, and direction, range and arcs have no meaning at range 0. Infantry breaks that everywhere at once.
+3. **Damage against infantry (stage 10).** Every weapon in the game needs an answer. A missing one must be an error, not "normal damage".
+4. **Bots judging the new units (every stage).** A bot that adds up a tank's armor thinks it far tougher than it is; one that prices a platoon by its "armor" will waste a Gauss rifle on it.
 5. **Balance looks wrong when BV is wrong.** Each type has its own BV method; MegaMek's numbers check ours for every unit file.
 6. **A long branch.** Merge each stage by itself; never carry two.
 
@@ -549,14 +608,14 @@ Sizes are relative: S is about one of last month's rules batches, M two or three
 - **Tables:** each new hit, critical, motive and damage table typed in twice from its page, by different sessions, and compared.
 - **Hand-worked cases with pages:** a flank turn that skids; a VTOL over a level 2 hill with trees (TW 55 has a worked example); a swarm, a brush-off that fails; a platoon in the open under a machine gun;
   a carrier destroyed with a squad aboard.
-- **New reference battles:** one per motive type, one mixed company, one deep-water map (T17 asked for one), each bot against vehicles it cannot drive.
+- **New reference battles:** one per motive type, one mixed company, one deep-water map (T17 asked for one), every bot driving vehicles and facing them.
 - **Page:** the arrows on a destination at the map's right edge, on an upright phone, with units on both neighbours, in 2D and 3D; a hold that is let go on a named level stops there, on a slow phone too; picking each of four units in a hex by touch.
 - **Online:** both seats end with the same state after a battle with every type; reconnect in the middle of a Point's turn.
 - **Speed:** 'Mech battles no slower; a 12-a-side mixed battle on a phone.
 
 ---
 
-## 13. Taken as decided, without asking
+## 13. Taken as decided, without asking (in the plan since the first version; the owner can overrule any)
 
 - "Infantry" covers conventional infantry and battle armor.
 - Total Warfare's standard rules. TO:AR's options (vehicle effectiveness, digging in, hull down, VTOL bombing) stay off the list, like the 'Mech ones on hold.
@@ -574,12 +633,41 @@ Places where the page-cited summary does not settle the rule. Check the printed 
 
 | Gap | Page | Stage |
 |---|---|---|
-| Height of a submarine for line of sight | TW 99 | 3 |
-| Sideslipping into infantry; sideslip and buildings | TW 67-68 | 1, 3 |
-| Falling under water: is the damage halved once or twice | TW 57 | 3 |
-| Extra +1 for a jumping squad entering a building: in the example, not the rule | TW 168-169 | 10 |
-| 0-MP platoons making anti-'Mech attacks | TW 213, 220 | 5 |
-| Survival rolls of infantry on a destroyed ship | TW 223-224 | 6 |
-| Large support vehicles and 100-ton-plus carriers carrying battle armor | TW 223, 227 | 6, 11 |
-| Which column a frenzy uses against a vehicle | TW 187 | 7 |
-| Myomer booster: the text and the example read differently | TW 187 | 7 |
+| Height of a submarine for line of sight | TW 99 | 6 |
+| Sideslipping into infantry; sideslip and buildings | TW 67-68 | 3, 5 |
+| Falling under water: is the damage halved once or twice | TW 57 | 6 |
+| Extra +1 for a jumping squad entering a building: in the example, not the rule | TW 168-169 | B2 |
+| 0-MP platoons making anti-'Mech attacks | TW 213, 220 | 10 |
+| Survival rolls of infantry on a destroyed ship | TW 223-224 | 11 |
+| Large support vehicles and 100-ton-plus carriers carrying battle armor | TW 223, 227 | 11 |
+| Which column a frenzy uses against a vehicle | TW 187 | 12 |
+| Myomer booster: the text and the example read differently | TW 187 | 12 |
+
+---
+
+## 15. The build spec: what it covers, and the questions it needs (2026-12-22)
+
+The owner, 2026-12-22: "Ok, whats the next set of questions needed to create this build spec?" The spec is written one round at a time, as the types ship one at a time (answer 2). **This round is stage 0
+(groundwork) and stage 1 (tracked vehicles).** Each later type gets its own short round when it is next. The spec goes in its own file, with steps small enough to build and check one by one.
+
+### 15a. Open: for the owner
+
+| # | Question | Why it is his | Pick |
+|---|---|---|---|
+| B1 | Sharing a hex: TW lets two units a side share one, with one 'Mech in the hex at most (p.57). Build that (stage 4) before tracked vehicles are published, or publish tanks one to a hex first? | the first published tanks follow the book or come sooner | build it first |
+| B2 | Buildings (backlog C2, "soonish"): before tracked vehicles, alongside, or right after? | order; both change movement and line of sight, so two sessions at once would collide | right after |
+| B3 | A turned turret. MegaMek's tank pictures are one piece. A 'Mech's picture turns with its torso; do the same, or keep the tank with its hull and show the turret with the amber arrow? | looks; a turned picture would hide which way the hull points, which decides the side that gets hit | hull stays, amber arrow |
+| B4 | The Armor tab: a tank from above, armor dots for front, sides, rear and turret, with motive, crew, sensor and turret damage listed under it? | looks | yes |
+| B5 | The unit list: one list with type buttons on top, opening on 'Mechs, or a tab for each type? | looks; the menu rule | one list |
+| B6 | TO:AR's Vehicle Effectiveness (p.105) makes tanks harder to immobilize. An option that is off by default, on by default, or left out? | which rules he plays | option, off |
+| B7 | Where a new type goes first: the experimental site for him to play, then battlerom.com, or straight to battlerom.com? | publishing is his | experimental first |
+
+### 15b. Settled without asking (he can overrule any)
+
+- **The turret turns by itself** toward the planned target, as the torso does today; the six arrows overrule it. It is declared with the attack and returns forward in the End Phase (TW 98-99).
+- **MekBay and .blk files:** the .blk reader of stage 0 also opens tracked vehicles from the MekBay link, which already receives them and refuses them today (`custom_units.js`). The editor stays 'Mech-only.
+- **The 10 tracked vehicles over 100 tons** wait for stage 8: they have six sides and their own tables (TO:AUE 210).
+- **The rest of the 500:** second turrets (11) and sponsons (18) are in. The 56 with troop space drive empty until stage 11.
+- **A tank whose crew is killed** stays on the map, immobile, and counts as destroyed (TW 194). Immobile and stunned show as tags on the map, like PRONE and OFF.
+- **Skills:** 4 gunnery, 5 driving, "Driving" on every label.
+- **Damaged systems, weapons to repair and turrets to clear** use the Weapons tab's present Unjam row.
