@@ -1,0 +1,145 @@
+{
+ "book": "Core",
+ "title": "Worksheets",
+ "pages": "255-258",
+ "order": 21,
+ "rules": [
+  {
+   "id": "CR-WS-BATTLEFIELD-TRACKING-SHEET",
+   "name": "Battlefield Tracking Sheet (overview)",
+   "page": "255",
+   "status": "na",
+   "note": "A sheet for tracking things the game does not have.",
+   "record": "4080f85e86",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-BFS-FOOTNOTES",
+   "name": "Battlefield Tracking Sheet — Battlefield Support Footnotes",
+   "page": "255",
+   "status": "na",
+   "note": "A sheet for tracking things the game does not have.",
+   "record": "425ef3e856",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-BFS-OFFENSIVE-AEROSPACE-TABLE",
+   "name": "Battlefield Tracking Sheet — Offensive Aerospace Support Table",
+   "page": "255",
+   "status": "na",
+   "note": "A sheet for tracking things the game does not have.",
+   "record": "655bf55010",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-BFS-DEFENSIVE-AEROSPACE-TABLE",
+   "name": "Battlefield Tracking Sheet — Defensive Aerospace Support Table",
+   "page": "255",
+   "status": "na",
+   "note": "A sheet for tracking things the game does not have.",
+   "record": "23c2dfee71",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-BFS-ARTILLERY-TABLE",
+   "name": "Battlefield Tracking Sheet — Artillery Support Table†",
+   "page": "255",
+   "status": "na",
+   "note": "A sheet for tracking things the game does not have.",
+   "record": "f376732a88",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-BFS-MINEFIELD-TABLE",
+   "name": "Battlefield Tracking Sheet — Minefield Support Table",
+   "page": "255",
+   "status": "na",
+   "note": "A sheet for tracking things the game does not have.",
+   "record": "d5d04d0018",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-OPTIONAL-RULES-CHECKLIST",
+   "name": "Optional Rules Checklist",
+   "page": "255",
+   "status": "partial",
+   "code": [
+    "setting#INITIATIVE_DIE",
+    "setting#FLOATING_CRITICALS",
+    "setting#FORCED_WITHDRAWAL"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/initiative_die.rs",
+    "tests/forced_withdrawal.rs"
+   ],
+   "note": "The three that concern a plain 'Mech battle are options. The rest belong to missions and Battlefield Support.",
+   "gap": "missions",
+   "record": "390c7cc553",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-AIR-ASSET-ORG-SHEET-1",
+   "name": "Battlefield Support — Air Asset Organization Sheet 1 (Engagement Zones)",
+   "page": "256",
+   "status": "na",
+   "note": "A sheet for tracking things the game does not have.",
+   "record": "4b9f684df3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-AIR-ASSET-ORG-SHEET-2",
+   "name": "Battlefield Support — Air Asset Organization Sheet 2",
+   "page": "257",
+   "status": "na",
+   "note": "A sheet for tracking things the game does not have.",
+   "record": "73c9e05c67",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-MISSION-SETUP-STEPS",
+   "name": "Mission Worksheet — Setting Up a Mission",
+   "page": "258",
+   "status": "missing",
+   "gap": "missions",
+   "record": "1a7178ab38",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-BATTLEFIELD-CONDITIONS-TABLE",
+   "name": "Mission Worksheet — Battlefield Conditions Table",
+   "page": "258",
+   "status": "missing",
+   "gap": "conditions",
+   "record": "d5109b27f9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-STANDARD-MISSION-TABLE",
+   "name": "Mission Worksheet — Standard Mission Table",
+   "page": "258",
+   "status": "missing",
+   "gap": "missions",
+   "record": "404aef07ed",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-MASTER-COMPLICATIONS-TABLE",
+   "name": "Mission Worksheet — Master Complications Table",
+   "page": "258",
+   "status": "missing",
+   "gap": "missions",
+   "record": "f63521ec5e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WS-RESTRICTED-COMPLICATIONS-TABLE",
+   "name": "Mission Worksheet — Restricted Complications Table",
+   "page": "258",
+   "status": "missing",
+   "gap": "missions",
+   "record": "43a5b9f999",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

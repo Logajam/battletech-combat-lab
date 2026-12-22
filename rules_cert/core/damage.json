@@ -1,0 +1,828 @@
+{
+ "book": "Core",
+ "title": "Damage",
+ "pages": "84-99",
+ "order": 5,
+ "rules": [
+  {
+   "id": "CR-DMG-OVERVIEW",
+   "name": "Damage — General Principles",
+   "page": "86",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::play_turn",
+    "attack_resolution.rs::run_ranged_phase"
+   ],
+   "proof": "read",
+   "record": "de454eb5e9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-APPLYING-DAMAGE-SUMMARY",
+   "name": "Applying Damage — Summary",
+   "page": "86",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_damage",
+    "attack_resolution.rs::resolve_one_attack"
+   ],
+   "proof": "read",
+   "record": "5fd8aa684e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-APPLICATION-VS-RESOLUTION",
+   "name": "Application vs Resolution",
+   "page": "86",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase",
+    "events.rs::Battle::sweep_destroyed",
+    "piloting_rolls.rs::attack_phase_psr"
+   ],
+   "proof": "read",
+   "note": "A 'Mech destroyed this phase still makes its declared attacks.",
+   "record": "11767df8e1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-NON-COMBAT-PHASES",
+   "name": "Damage in Non-Combat Phases",
+   "page": "86",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::do_move",
+    "piloting_rolls.rs::resolve_fall",
+    "piloting_rolls.rs::resolve_consciousness_checks"
+   ],
+   "proof": "read",
+   "record": "8d11c03f12",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-PSR-TIMING",
+   "name": "Damage Effects Resolve Before Resulting PSRs",
+   "page": "86",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::attack_phase_psr",
+    "piloting_rolls.rs::phase_start_items"
+   ],
+   "proof": "read",
+   "note": "This phase's damage counts in this phase's rolls.",
+   "record": "a9f106988a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-STEP-BY-STEP",
+   "name": "Step-by-Step Damage Application",
+   "page": "87-88",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_damage",
+    "damage_resolution.rs::check_critical",
+    "damage_resolution.rs::resolve_critical",
+    "mech_state.rs::snapshot_round_capability",
+    "damage_resolution.rs::mark_all_crits_destroyed"
+   ],
+   "proof": "read",
+   "note": "The six steps followed in the code one by one.",
+   "record": "a605047727",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-GROUPINGS",
+   "name": "Damage Groupings",
+   "page": "87",
+   "status": "correct",
+   "code": [
+    "movement_attacks.rs::groupings",
+    "weapon_rules.rs::damage_groupings",
+    "attack_resolution.rs::apply_groups"
+   ],
+   "proof": "read",
+   "record": "817e478b2a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-MODIFIERS",
+   "name": "Damage Modifiers and Base Damage",
+   "page": "87-88",
+   "status": "correct",
+   "code": [
+    "physical.rs::strength",
+    "physical.rs::punch_options",
+    "physical.rs::kick_options",
+    "armor_rules.rs::consume_armor",
+    "water.rs::physical_damage"
+   ],
+   "proof": "read",
+   "record": "14ff2294d6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-HULL-BREACH",
+   "name": "Hull Breaches",
+   "page": "88",
+   "status": "correct",
+   "code": [
+    "water.rs::check_breach",
+    "water.rs::BREACH_MAX_ROLL"
+   ],
+   "proof": "read",
+   "record": "905601e622",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-LOCATION-DESTRUCTION",
+   "name": "Location Destruction",
+   "page": "88-89",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_damage",
+    "damage_resolution.rs::check_critical",
+    "damage_resolution.rs::mark_all_crits_destroyed",
+    "clubs.rs::after_phase"
+   ],
+   "proof": "read",
+   "record": "fd2ada79ef",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-TRANSFER",
+   "name": "Transferring Damage",
+   "page": "89",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::transfer_map",
+    "damage_resolution.rs::keep_rear_on_transfer",
+    "damage_resolution.rs::apply_damage"
+   ],
+   "proof": "read",
+   "record": "89209e68b1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-HEAD-DESTRUCTION",
+   "name": "Head Destruction",
+   "page": "90",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::is_destroyed",
+    "hit_location.rs::head_gone_torso_cockpit",
+    "events.rs::Battle::sweep_destroyed"
+   ],
+   "proof": "read",
+   "record": "f69776795c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-LEG-DESTRUCTION",
+   "name": "Leg Destruction",
+   "page": "90",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::damage_walk_mp",
+    "piloting_rolls.rs::damage_items",
+    "piloting_rolls.rs::movement_psr_count",
+    "mech_state.rs::ground_level_limited",
+    "physical.rs::kick_options",
+    "piloting_rolls.rs::attack_phase_psr",
+    "mech_state.rs::legs_gone",
+    "piloting_rolls.rs::PREEXISTING_LEG_DESTROYED_MODIFIER"
+   ],
+   "proof": "read",
+   "note": "A leg lost to flooding is under CR-TERR-BREACH-EFFECTS.",
+   "record": "0a5a5505e9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-TORSO-DESTRUCTION",
+   "name": "Torso Destruction",
+   "page": "90",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_damage",
+    "damage_resolution.rs::explosion_structure",
+    "mech_state.rs::is_destroyed"
+   ],
+   "proof": "read",
+   "record": "661b7db6cf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-CRITICAL-HIT-CHECK",
+   "name": "Critical Hits — Slots and Critical Hit Check",
+   "page": "90",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::check_critical",
+    "armor_rules.rs::crit_roll_modifier"
+   ],
+   "proof": "read",
+   "record": "dd995c50e7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-DETERMINING-CRITICAL-HITS-TABLE",
+   "name": "Determining Critical Hits Table",
+   "page": "91",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::check_critical"
+   ],
+   "proof": "read",
+   "record": "8990d907f8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-CRIT-CHECK-MODIFIERS",
+   "name": "Critical Hit Check — Special Cases and Modifiers",
+   "page": "91",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::crit_roll_modifier",
+    "damage_resolution.rs::CASE_II_CRIT_MODIFIER",
+    "attack_resolution.rs::tac_check",
+    "attack_resolution.rs::run_ranged_phase"
+   ],
+   "proof": "read",
+   "record": "155e1ccc59",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-DESTROYED-LOCATION-CRITS",
+   "name": "Destroyed Location — Critical Hits",
+   "page": "91",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::check_critical",
+    "damage_resolution.rs::resolve_critical"
+   ],
+   "proof": "read",
+   "record": "b70795d2b0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-THROUGH-ARMOR-CRITICAL",
+   "name": "Through-Armor Critical (TAC) Hit",
+   "page": "91",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::resolve_hit",
+    "attack_resolution.rs::tac_check",
+    "armor_rules.rs::ignores_tac"
+   ],
+   "proof": "read",
+   "note": "Followed when Floating Criticals is switched off; the game's own setting is the next entry but one.",
+   "record": "eea0f4b3eb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-APPLYING-CRITICAL-HITS",
+   "name": "Applying Critical Hits — Slot Assignment",
+   "page": "91-92",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::roll_critical_slot",
+    "damage_resolution.rs::resolve_critical",
+    "damage_resolution.rs::check_critical"
+   ],
+   "proof": "read",
+   "note": "Two dice, both again on a bad slot, as printed (the owner, 2026-12-21).",
+   "record": "0fc1a9c921",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-CRIT-SPECIAL-CASES",
+   "name": "Applying Critical Hits — Special Cases",
+   "page": "92",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::resolve_critical",
+    "damage_resolution.rs::armored_joint_absorbs",
+    "damage_resolution.rs::autocannon_shrugs_off",
+    "damage_resolution.rs::resolve_slot_hit"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/multi_slot_items.rs"
+   ],
+   "record": "fc752efec2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-LOCATION-CRITICAL-HIT-EFFECTS-TABLE",
+   "name": "Location Critical Hit Effects Table",
+   "page": "93",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::resolve_slot_hit",
+    "mech_state.rs::damage_walk_mp",
+    "piloting_rolls.rs::damage_items",
+    "piloting_rolls.rs::movement_psr_trigger",
+    "physical.rs::punch_options",
+    "physical.rs::kick_options",
+    "attack_resolution.rs::arm_actuator_modifier",
+    "attack_resolution.rs::sensor_modifier",
+    "heat.rs::engine_heat_by_hits",
+    "heat.rs::life_support_hits",
+    "orchestrator.rs::turn_while_down"
+   ],
+   "proof": "read",
+   "note": "Each row checked against its own entry below.",
+   "record": "a307965d6c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-OTHER-DICE",
+   "name": "Tactics: Using Other Dice for Critical Slots",
+   "page": "94",
+   "status": "na",
+   "note": "Advice for people with other dice.",
+   "record": "42d43cc0cf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-INAPPLICABLE-SLOTS",
+   "name": "Inapplicable Slots",
+   "page": "94",
+   "status": "correct",
+   "code": [
+    "equipment.rs::is_crit_target",
+    "damage_resolution.rs::resolve_critical"
+   ],
+   "proof": "read",
+   "record": "3020081ad4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-TRANSFERRING-CRITICALS",
+   "name": "Transferring Criticals",
+   "page": "95",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::resolve_critical",
+    "mech_state.rs::snapshot_round_capability"
+   ],
+   "proof": "read",
+   "record": "0d6bd6ae9a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-FLOATING-CRITICALS",
+   "name": "Floating Criticals",
+   "page": "95",
+   "status": "ruling",
+   "code": [
+    "attack_resolution.rs::resolve_hit",
+    "setting#FLOATING_CRITICALS"
+   ],
+   "proof": "read",
+   "note": "An optional rule, on by the owner's choice (2026-12-11); a switch on the Options page.",
+   "record": "eb6ace97c7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-CRIT-EFFECT-TIMING",
+   "name": "Critical Hit Effects — Timing",
+   "page": "95",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::attack_phase_psr",
+    "attack_resolution.rs::run_ranged_phase"
+   ],
+   "proof": "read",
+   "record": "aeaf727b29",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-AMMUNITION-CRIT",
+   "name": "Ammunition Critical Hit",
+   "page": "95",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::resolve_slot_hit",
+    "damage_resolution.rs::apply_explosion",
+    "ammo.rs::update_explosion"
+   ],
+   "proof": "read",
+   "record": "e702b97b88",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-AMMO-EXPLOSION-DAMAGE",
+   "name": "Ammunition Explosion Damage",
+   "page": "95-96",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_explosion",
+    "ammo.rs::update_explosion",
+    "armor_rules.rs::consume_structure",
+    "damage_resolution.rs::EXPLOSION_IS_CAP"
+   ],
+   "proof": "read",
+   "record": "b500d911fe",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-COMPONENT-EXPLOSIONS",
+   "name": "Component Explosions",
+   "page": "96",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_explosion",
+    "damage_resolution.rs::resolve_slot_hit"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/component_explosions.rs"
+   ],
+   "record": "b0331455b7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-EXPLOSION-CAP",
+   "name": "Explosion Damage Cap (no CASE)",
+   "page": "96",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_explosion",
+    "damage_resolution.rs::strip_armor",
+    "damage_resolution.rs::EXPLOSION_IS_CAP"
+   ],
+   "proof": "read",
+   "record": "c0f3f52258",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-EXPLOSIONS-CASE",
+   "name": "Explosions and CASE",
+   "page": "96",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::case_contains",
+    "damage_resolution.rs::get_case_tier",
+    "damage_resolution.rs::CASE_ARMOR_CAP"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/clan_case.rs"
+   ],
+   "note": "Clan 'Mechs have CASE everywhere with no slot (the owner, 2026-12-18).",
+   "record": "ca32e96319",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-EXPLOSIONS-CASE-II",
+   "name": "Explosions and CASE II",
+   "page": "96",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::case_contains",
+    "damage_resolution.rs::get_case_tier",
+    "damage_resolution.rs::CASE_II_CRIT_MODIFIER"
+   ],
+   "proof": "read",
+   "record": "4557f997e7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-EXPLOSION-EXAMPLE-NO-CASE",
+   "name": "Explosion Example — Transfer and Armor Loss",
+   "page": "97",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_explosion",
+    "damage_resolution.rs::strip_armor",
+    "piloting_rolls.rs::attack_phase_psr"
+   ],
+   "proof": "read",
+   "record": "236977640c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-ARM-BLOWN-OFF",
+   "name": "Arm Blown Off",
+   "page": "97",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::check_critical",
+    "piloting_rolls.rs::note_lost_without_damage",
+    "clubs.rs::after_phase"
+   ],
+   "proof": "read",
+   "record": "152169d0c7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-HAND-ACTUATOR",
+   "name": "Arm: Hand Actuator",
+   "page": "97",
+   "status": "correct",
+   "code": [
+    "physical.rs::punch_options",
+    "physical.rs::weapon_options",
+    "clubs.rs::can_wield",
+    "physical.rs::has_part"
+   ],
+   "proof": "read",
+   "record": "9dfd1b4769",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-LOWER-ARM-ACTUATOR",
+   "name": "Arm: Lower Arm Actuator",
+   "page": "97",
+   "status": "correct",
+   "code": [
+    "physical.rs::punch_options",
+    "physical.rs::weapon_options",
+    "physical.rs::club_options"
+   ],
+   "proof": "read",
+   "record": "f21c499855",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-SHOULDER",
+   "name": "Arm: Shoulder",
+   "page": "97",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::arm_actuator_modifier",
+    "physical.rs::punch_options",
+    "physical.rs::weapon_options",
+    "physical.rs::club_options",
+    "physical.rs::push_option",
+    "physical.rs::PUSH_SHOULDER_MOD"
+   ],
+   "proof": "read",
+   "record": "353ef49b45",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-UPPER-ARM-ACTUATOR",
+   "name": "Arm: Upper Arm Actuator",
+   "page": "98",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::arm_actuator_modifier",
+    "physical.rs::punch_options",
+    "physical.rs::weapon_options",
+    "physical.rs::club_options"
+   ],
+   "proof": "read",
+   "record": "b164802246",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-ENGINE",
+   "name": "Engine Critical Hit",
+   "page": "98",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::slot_loss_effects",
+    "damage_resolution.rs::resolve_slot_hit",
+    "mech_state.rs::engine_hits_to_destroy",
+    "heat.rs::engine_heat_by_hits"
+   ],
+   "proof": "read",
+   "record": "55d46f778b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-GYRO",
+   "name": "Gyro Critical Hit",
+   "page": "98",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::resolve_slot_hit",
+    "mech_state.rs::gyro_destroyed",
+    "piloting_rolls.rs::damage_items",
+    "piloting_rolls.rs::movement_psr_trigger",
+    "piloting_rolls.rs::can_stand",
+    "piloting_rolls.rs::attack_phase_psr"
+   ],
+   "proof": "read",
+   "record": "46207ef987",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-HEAVY-DUTY-GYRO",
+   "name": "Heavy-Duty Gyro Critical Hit",
+   "page": "98",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::has_hd_gyro",
+    "mech_state.rs::gyro_destroyed",
+    "piloting_rolls.rs::damage_items",
+    "piloting_rolls.rs::hd_gyro_jump_adjust",
+    "piloting_rolls.rs::attack_phase_psr"
+   ],
+   "proof": "read",
+   "record": "684e99027e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-HEAD-BLOWN-OFF",
+   "name": "Head Blown Off",
+   "page": "98",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::check_critical",
+    "mech_state.rs::is_destroyed",
+    "hit_location.rs::head_gone_torso_cockpit"
+   ],
+   "proof": "read",
+   "record": "bde7eac604",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-COCKPIT",
+   "name": "Head: Cockpit",
+   "page": "98",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::resolve_slot_hit",
+    "mech_state.rs::is_destroyed"
+   ],
+   "proof": "read",
+   "record": "b2b6dbd83e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-LIFE-SUPPORT",
+   "name": "Head: Life Support",
+   "page": "98",
+   "status": "partial",
+   "code": [
+    "heat.rs::has_life_support_hit",
+    "heat.rs::life_support_hits",
+    "water.rs::drowning",
+    "orchestrator.rs::phase_end"
+   ],
+   "proof": "read",
+   "note": "The hits are right. The roll to stay awake after nearly drowning in the End Phase is made only when that 'Mech has finished its next move.",
+   "gap": "drown-roll",
+   "record": "b87346e35a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-SENSORS",
+   "name": "Head: Sensors",
+   "page": "98",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::sensor_modifier",
+    "attack_resolution.rs::firing_conditions",
+    "mech_state.rs::torso_cockpit_sensor_penalty"
+   ],
+   "proof": "read",
+   "note": "Sensor checks themselves are not in the game.",
+   "record": "6cc3695557",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-HEAT-SINKS",
+   "name": "Heat Sink Critical Hit",
+   "page": "98",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::heat_sink_units",
+    "mech_state.rs::working_heat_sinks",
+    "mech_state.rs::compute_heat_dissipation"
+   ],
+   "proof": "read",
+   "record": "e0382689bc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-JUMP-JET",
+   "name": "Jump Jet Critical Hit",
+   "page": "98",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::is_jump_jet",
+    "mech_state.rs::compute_jump_mp",
+    "damage_resolution.rs::resolve_slot_hit"
+   ],
+   "proof": "read",
+   "record": "a98a2c4c6b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-LEG-BLOWN-OFF",
+   "name": "Leg Blown Off",
+   "page": "98",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::check_critical",
+    "piloting_rolls.rs::attack_phase_psr"
+   ],
+   "proof": "read",
+   "record": "b6f0fb2bbf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-FOOT-ACTUATOR",
+   "name": "Leg: Foot Actuator",
+   "page": "99",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::foot_actuator_hits",
+    "piloting_rolls.rs::psr_leg_actuators",
+    "mech_state.rs::damage_walk_mp",
+    "piloting_rolls.rs::movement_psr_count",
+    "physical.rs::kick_options"
+   ],
+   "proof": "read",
+   "record": "a8c93a4a7b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-HIP",
+   "name": "Leg: Hip",
+   "page": "99",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::hip_effects",
+    "mech_state.rs::ground_level_limited",
+    "mech_state.rs::damage_walk_mp",
+    "piloting_rolls.rs::movement_psr_count",
+    "physical.rs::kick_options"
+   ],
+   "proof": "read",
+   "record": "c9b95dc82a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-LOWER-LEG-ACTUATOR",
+   "name": "Leg: Lower Leg Actuator",
+   "page": "99",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::psr_leg_actuators",
+    "mech_state.rs::damage_walk_mp",
+    "piloting_rolls.rs::movement_psr_count",
+    "physical.rs::kick_options"
+   ],
+   "proof": "read",
+   "record": "98f1f67db0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-UPPER-LEG-ACTUATOR",
+   "name": "Leg: Upper Leg Actuator",
+   "page": "99",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::psr_leg_actuators",
+    "mech_state.rs::damage_walk_mp",
+    "piloting_rolls.rs::movement_psr_count",
+    "physical.rs::kick_options"
+   ],
+   "proof": "read",
+   "record": "41591d89a1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-WEAPONS-EQUIPMENT",
+   "name": "Weapons and Equipment Critical Hit",
+   "page": "99",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::get_weapons",
+    "damage_resolution.rs::resolve_slot_hit",
+    "damage_resolution.rs::autocannon_shrugs_off",
+    "damage_resolution.rs::is_autocannon"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/multi_slot_items.rs"
+   ],
+   "record": "a0a62f3961",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-DMG-DESTROYING-A-MECH",
+   "name": "Destroying a 'Mech",
+   "page": "99",
+   "status": "partial",
+   "code": [
+    "mech_state.rs::is_destroyed",
+    "mech_state.rs::engine_hits_to_destroy",
+    "mech_state.rs::has_ranged_weapon",
+    "setting#FIGHT_TO_THE_DEATH"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_shut_down_mech_with_no_weapons_is_not_destroyed"
+   ],
+   "note": "MechWarrior dead and three engine hits: right.",
+   "gap": "no-weapons-immobile",
+   "record": "8f5c70693b",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

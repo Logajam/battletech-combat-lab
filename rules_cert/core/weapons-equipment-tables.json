@@ -1,0 +1,91 @@
+{
+ "book": "Core",
+ "title": "Weapons & Equipment Tables: Inner Sphere / Clan",
+ "pages": "248-254",
+ "order": 12,
+ "rules": [
+  {
+   "id": "CR-WTAB-IS-WEAPONS",
+   "name": "Inner Sphere Weapons Table",
+   "page": "248-250",
+   "status": "partial",
+   "code": [
+    "equipment#*"
+   ],
+   "proof": "run",
+   "note": "Every row compared with mechsim/equipment.json by a script (see rules_cert/README.md): heat, damage, ranges, shots, tons and slots. One row is wrong in play (Silver Bullet Gauss). Slots differ for a few items whose size the unit file gives (vibroblades, probes).",
+   "gap": "silver-bullet",
+   "record": "35e58b982c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WTAB-CLAN-WEAPONS",
+   "name": "Clan Weapons Table",
+   "page": "251-252",
+   "status": "correct",
+   "code": [
+    "equipment#*"
+   ],
+   "proof": "run",
+   "note": "Every row compared with mechsim/equipment.json by a script (see rules_cert/README.md): heat, damage, ranges, shots, tons and slots. Slots differ for a few items whose size the unit file gives (vibroblades, probes).",
+   "record": "283c9e842b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WTAB-IS-EQUIPMENT",
+   "name": "Inner Sphere Equipment Table",
+   "page": "253",
+   "status": "correct",
+   "code": [
+    "mtf_parser.rs::build_crit_list",
+    "equipment#*"
+   ],
+   "proof": "run",
+   "note": "Tons and slots are construction data. The game takes slots from the unit file, so a table value never decides anything in play.",
+   "record": "8c99eef500",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WTAB-CLAN-EQUIPMENT",
+   "name": "Clan Equipment Table",
+   "page": "254",
+   "status": "correct",
+   "code": [
+    "mtf_parser.rs::build_crit_list",
+    "equipment#*"
+   ],
+   "proof": "run",
+   "note": "Tons and slots are construction data. The game takes slots from the unit file, so a table value never decides anything in play.",
+   "record": "1a3368089e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WTAB-MISSILE-DAMAGE-NOTATION",
+   "name": "Missile Weapon Damage Value Notation",
+   "page": "250, 252",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::column",
+    "fire_modes.rs::damage_per",
+    "damage_resolution.rs::cluster_hits_count"
+   ],
+   "proof": "read",
+   "record": "70732c4c9d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WTAB-TYPE-CODES",
+   "name": "Weapon Type Codes (reference)",
+   "page": "248, 251",
+   "status": "correct",
+   "code": [
+    "fire_modes.rs::column",
+    "mtf_parser.rs::build_crit_list",
+    "equipment#*"
+   ],
+   "proof": "read",
+   "record": "d73e81c450",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}
