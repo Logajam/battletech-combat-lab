@@ -237,6 +237,8 @@ async function openPlayedGame() {
     try { file = JSON.parse(localStorage.getItem("bm_last_played") || "null"); } catch (e) { file = null; }
   }
   if (!file) return;
+  // a game played before `drivers` was written: its setup says a bot played the person's team, so the Results tab says "not recorded"
+  if (file.setup) for (const t of file.setup.teams || []) if (!t.drivers) t.drivers = [];
   const r = await api("load_run", { file });
   if (r.error) { if (fresh) setStatus("The played game could not be opened: " + r.error); return; }
   lab.run = r.run; lab.runSetup = r.setup; lab.filter = {};

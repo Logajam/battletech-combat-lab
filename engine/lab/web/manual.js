@@ -31,6 +31,7 @@
         "A rule with only one working value is shown greyed out."]) },
     { id: "results", title: "Results tab: what happened", html:
       UL(["After a run it shows the summary of the battles, and statistics for every unit (how they died, what was left, kills, each weapon).",
+        "<b>How sure is it?</b> Each win rate comes with its range: where it could plausibly lie, allowing for luck. More battles narrow it. \"Too close to call\" means the lead could be chance. The result also belongs to the bots named under <b>Played by</b>: another bot can turn it round.",
         "<b>Find battles</b> filters by winner, whether the turn cap was reached, how many turns, and conditions on single units.",
         "Choose a battle in the list to watch it again in the Viewer, log and all; Back returns to the list.",
         "A run can be saved to a file and opened again (Menu, Files)."]) },

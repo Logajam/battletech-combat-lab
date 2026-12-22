@@ -12,6 +12,8 @@ clicks through the website itself in headless Chromium (Playwright) and checks w
   5. CAUSE OF DEATH (Daniel, 2026-11-17): a click on a unit's "How it ended" row shows exactly the battles where that unit
      ended that way (checked battle by battle against the run's own record), the Find battles form holds that condition,
      the "Survived" row does the same for survivors, and Show all brings every battle back;
+  5b. HOW SURE A WIN RATE IS (the owner, 2026-12-22): the 95% range beside each win rate, the "too close to call" line, the bots that played, on opened
+     run files (0 wins, all wins, 1 battle, draws, 3 teams, mixed bots), filtered, and in the demo;
   6. a click on a battle opens its replay;
   7. CORES (Daniel, 2026-11-17: another program crashed when a run took every cycle): with the threads box at 0 the page
      plays on every core but a quarter of them (at least one left free); a number typed in is used, up to the core count.
@@ -346,6 +348,78 @@ const { chromium } = require('playwright');
     await p.click("#f-clear");
     await p.waitForTimeout(500);
     check("Show all brings every battle back", (await listed()).length === battles && (await p.textContent("#filter-note")).startsWith(`${battles} battles`), await p.textContent("#filter-note"));
+
+    // HOW SURE A WIN RATE IS, and who played (the owner, 2026-12-22). The arithmetic first: the 95% Wilson interval and the coin-toss test, against known values
+    const near = (r, lo, hi) => r && Math.abs(r[0] - lo) < 0.0006 && Math.abs(r[1] - hi) < 0.0006;
+    const W = await p.evaluate(() => ({ even: wilson95(10, 20), none: wilson95(0, 20), all: wilson95(20, 20), one: wilson95(1, 1), zero: wilson95(0, 0), big: wilson95(50000, 100000),
+      p: [[10, 10], [15, 5], [14, 6], [4, 0], [6, 0], [1, 0], [0, 0], [50500, 49500]].map(([a, b]) => leadByChance(a, b)) }));
+    check("win rate range: 10 of 20 is 29.9% to 70.1%", near(W.even, 0.2993, 0.7007), W.even);
+    check("win rate range: 0 wins of 20 is 0% to 16.1%, all 20 is 83.9% to 100%", near(W.none, 0, 0.1611) && near(W.all, 0.8389, 1) && W.none[0] === 0 && W.all[1] === 1, [W.none, W.all]);
+    check("win rate range: 1 of 1 battle is 20.7% to 100%, and no battles has none", near(W.one, 0.2065, 1) && W.zero === null, W.one);
+    check("win rate range: 100,000 battles still work out", near(W.big, 0.4969, 0.5031), W.big);
+    const wantP = [1, 0.0414, 0.1153, 0.125, 0.03125, 1, 1, 0.00158];
+    check("the chance of a lead (sign test): 15-5 is not chance, 14-6 and 4-0 could be, 100,000 battles work out", W.p.every((x, i) => Math.abs(x - wantP[i]) < 0.0002), W.p);
+    // then the tab itself, on run files opened as a person opens them: this run's battles with the winners (and the teams) set by hand
+    const saved = await p.evaluate(async (run) => LAB_WASM.api("save_run", { run }), run);
+    const line0 = saved.lines[0], [T1, T2] = saved.setup.teams.map((t) => t.name);
+    const tabNow = async (pg = p) => pg.evaluate(() => ({ call: document.getElementById("win-call").textContent, note: document.getElementById("win-note").textContent, filter: document.getElementById("filter-note").textContent,
+      teams: Object.fromEntries([...document.querySelectorAll("#stats fieldset")].map((f) => [f.querySelector("legend").textContent.replace("\u25A0", "").trim(), Object.fromEntries([...f.querySelectorAll("dt")].map((d) => [d.textContent, d.nextElementSibling.textContent]))])) }));
+    const openFile = async (winners, change) => {
+      const f = JSON.parse(JSON.stringify({ ...saved, crashed: [], capped: [] }));
+      f.lines = winners.map((w, i) => ({ ...JSON.parse(JSON.stringify(line0)), sim: i + 1, winner: w }));
+      f.setup.battles = f.battles = winners.length;
+      if (change) change(f);
+      await p.evaluate(() => { document.getElementById("status").textContent = ""; document.getElementById("stats").innerHTML = ""; });
+      await p.setInputFiles("#open-run-input", { name: "run.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(f)) });      // its question (put the setup into the pages too?) is answered No
+      await p.waitForFunction(() => document.querySelector("#stats fieldset") || /error|not |unknown/i.test(document.getElementById("status").textContent), null, { timeout: 30000 });
+      return { ...(await tabNow()), status: await p.textContent("#status") };
+    };
+    const rep = (o) => Object.entries(o).flatMap(([w, n]) => Array(n).fill(w));
+    let r = await openFile(rep({ [T1]: 11, [T2]: 9 }));
+    check("Results: 11 to 9 shows the range beside the percentage and is too close to call at 20 battles", r.teams[T1].Wins === "11 (55%, range 34% to 74%)" && /^Too close to call at 20 battles: .*could be chance/.test(r.call), JSON.stringify(r));
+    r = await openFile(rep({ [T1]: 20 }));
+    check("Results: all wins and 0 wins show their ranges, and no 'too close' line", r.teams[T1].Wins === "20 (100%, range 84% to 100%)" && r.teams[T2].Wins === "0 (0%, range 0% to 16%)" && r.call === "", JSON.stringify(r));
+    r = await openFile([T1]);
+    check("Results: 1 battle is too close to call, with a wide range", r.teams[T1].Wins === "1 (100%, range 21% to 100%)" && /^Too close to call at 1 battle:/.test(r.call), JSON.stringify(r));
+    r = await openFile(rep({ [T1]: 6, Draw: 14 }));
+    check("Results: draws count in the win rate (6 of 20 is 30%) but not in the lead (6 to 0 decided)", r.teams[T1].Wins.startsWith("6 (30%, range ") && r.call === "" && /a draw is not a win/.test(r.note), JSON.stringify(r));
+    r = await openFile(rep({ [T1]: 3, [T2]: 1, Draw: 4 }));
+    check("Results: a close lead with draws says how many battles were decided", /^Too close to call at 8 battles \(4 decided\)/.test(r.call), r.call);
+    r = await openFile(rep({ Draw: 3 }));
+    check("Results: only draws is too close to call", /every one was a draw/.test(r.call), r.call);
+    r = await openFile(rep({ [T1]: 4, [T2]: 3, Third: 3 }), (f) => {
+      f.setup.teams.push({ ...f.setup.teams[1], name: "Third", bot: "caspar" });
+      for (const l of f.lines) l.teams.Third = l.teams[T2];
+    });
+    check("Results: 3 teams each show a range and their bot, with no two-team line", r.teams.Third && r.teams.Third.Wins === "3 (30%, range 11% to 60%)" && r.teams.Third["Played by"] === "Caspar" && r.call === "", JSON.stringify(r));
+    // the bots come from the FILE: its bots differ from the ones on the Units page, which still holds the setup of the run before
+    r = await openFile(rep({ [T1]: 5, [T2]: 5 }), (f) => { f.setup.teams[0].bot = "hydra"; f.setup.teams[1].bot = "princess"; });
+    const page0 = await p.evaluate(() => lab.teams.map((t) => t.bot));
+    check("Results: a reopened file shows its own bots, not the Units page's", r.teams[T1]["Played by"] === "Hydra" && r.teams[T2]["Played by"] === "Princess" && !page0.includes("hydra"), JSON.stringify([r.teams, page0]));
+    r = await openFile([T1], (f) => { f.setup.teams[0].units[0].bot = "princess"; f.setup.teams[1].drivers = ["human", "gladiator"]; });
+    check("Results: mixed bots in a team are listed", r.teams[T1]["Played by"] === "Princess + Gladiator (mixed)" && r.teams[T2]["Played by"] === "Human + Gladiator (mixed)", JSON.stringify(r.teams));
+    const again = await p.evaluate(async () => (await LAB_WASM.api("save_run", { run: lab.run })).setup.teams[1].drivers);
+    check("Results: who played is kept when the file is saved again", JSON.stringify(again) === '["human","gladiator"]', JSON.stringify(again));
+    // filtered: a selected subset
+    await openFile(rep({ [T1]: 11, [T2]: 9 }));
+    await p.selectOption("#f-winner", T1); await p.click("#f-apply");
+    await p.waitForFunction(() => /battles match/.test(document.getElementById("filter-note").textContent), null, { timeout: 30000 });
+    r = await tabNow();
+    check("Results: filtered battles show a range and are labelled a selected subset, not the matchup", r.teams[T1].Wins === "11 (100%, range 74% to 100%)" && /selected subset.*not the matchup/i.test(r.call) && !/Too close/.test(r.call), JSON.stringify(r));
+    await p.click("#f-clear"); await p.waitForFunction(() => /^Too close/.test(document.getElementById("win-call").textContent), null, { timeout: 30000 });
+    // THE DEMO (tools/make_lab_demo.py) works its summary out on the page (demoSummary): on the same battles it must show what the engine's shows
+    const real = await openFile(saved.lines.map((l) => l.winner), (f) => { f.lines = saved.lines; });
+    const demo = await p.evaluate(async () => ({ info: await LAB_WASM.api("info", {}), units: (await LAB_WASM.api("list_units", {})).units, boards: (await LAB_WASM.api("list_boards", {})).boards }));
+    const dctx = await b.newContext({ bypassCSP: true, viewport: { width: 1600, height: 1000 } }), dp = await dctx.newPage();
+    dp.on("pageerror", (e) => out.errors.push("demo: " + e.message));
+    await dctx.addInitScript((d) => { window.LAB_DEMO = d; }, { ...demo, lines: saved.lines, unitLabels: {}, setup: saved.setup, seconds: 1, histories: {}, viewer: "", banner: "", estimate: { per_battle: 1, threads: 1 }, autorun: true });
+    await dp.goto(url);
+    await dp.waitForFunction((n) => document.getElementById("filter-note").textContent.startsWith(`${n} battles`), battles, { timeout: 60000 });
+    const shownDemo = await tabNow(dp);
+    check("the demo shows the same win rates, ranges, bots and lead line as the engine's results", JSON.stringify([shownDemo.call, shownDemo.note, shownDemo.teams[T1], shownDemo.teams[T2]]) === JSON.stringify([real.call, real.note, real.teams[T1], real.teams[T2]]), JSON.stringify([shownDemo, real]));
+    await dctx.close();
+    // back to the run played above, for the checks that follow
+    await p.evaluate(async (run) => { lab.run = run; await drawResults(); }, run);
 
     // a battle's replay
     await p.locator("#battle-tree tbody tr").first().click();
