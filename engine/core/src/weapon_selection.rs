@@ -71,6 +71,60 @@ pub struct Candidate {
     pub heat: i64,
 }
 
+/// Heat levels and weapons that `best_subset` holds without asking for memory: above either, or with a heat below zero, `best_subset_python` answers.
+const SUBSET_HEATS: usize = 128;
+const SUBSET_WEAPONS: usize = 64;
+
+/// `best_subset_python`'s answer without its table of lists (speed, 2026-12-22: it is asked for every spot a bot scores): one array slot a heat level,
+/// the chosen weapons as bits. The same steps in the same order, so the same choice among equals.
+pub fn best_subset(candidates: &[Candidate], heat_budget: i64) -> (f64, i64, Vec<usize>) {
+    let total: i64 = candidates.iter().map(|c| c.heat).fold(0, i64::saturating_add);
+    let budget = heat_budget.min(total);
+    if candidates.len() > SUBSET_WEAPONS || budget < 0 || budget >= SUBSET_HEATS as i64 || candidates.iter().any(|c| c.heat < 0) {
+        let values: Vec<f64> = candidates.iter().map(|c| c.value).collect();
+        let heats: Vec<i64> = candidates.iter().map(|c| c.heat).collect();
+        return best_subset_python(&values, &heats, heat_budget);
+    }
+    let mut value = [0.0f64; SUBSET_HEATS];
+    let mut set = [0u64; SUBSET_HEATS];
+    // the heat levels reached: as bits, and in the order they were first reached (ties go to the first)
+    let mut reached: u128 = 1;
+    let mut order = [0u8; SUBSET_HEATS];
+    let mut count = 1;
+    for (i, c) in candidates.iter().enumerate() {
+        if c.heat > budget {
+            continue;
+        }
+        let mut levels = reached;
+        while levels != 0 {
+            let used = 127 - levels.leading_zeros() as usize; // the hottest first
+            levels &= !(1u128 << used);
+            let new = used + c.heat as usize;
+            if new > budget as usize {
+                continue;
+            }
+            let v = value[used] + c.value;
+            let fresh = reached & (1u128 << new) == 0;
+            if fresh || v > value[new] {
+                value[new] = v;
+                set[new] = set[used] | (1u64 << i);
+                if fresh {
+                    reached |= 1u128 << new;
+                    order[count] = new as u8;
+                    count += 1;
+                }
+            }
+        }
+    }
+    let mut best = 0usize;
+    for h in &order[..count] {
+        if value[*h as usize] > value[best] {
+            best = *h as usize;
+        }
+    }
+    (value[best], best as i64, (0..candidates.len()).filter(|i| set[best] & (1u64 << i) != 0).collect())
+}
+
 /// Phase 1: the exact 0/1 knapsack (weight = heat, value = expected damage). Returns (best value, heat it uses, indices
 /// of the chosen candidates). dp[h] = (best value using exactly heat h, chosen indices); ties go to the first heat level
 /// reached (insertion order).
@@ -119,7 +173,7 @@ pub fn fire_candidates(b: &mut Battle, attacker: UnitId, distance: i64, pre_tn: 
             if b.units[attacker].items[w].heat.is_none() && !fire_modes::has_profile(b, attacker, w) {
                 continue;
             }
-            let Some((value, heat_cost, _)) = planner.as_deref_mut().unwrap().plan_for(b, w, distance, pre_tn) else { continue };
+            let Some((value, heat_cost)) = planner.as_deref_mut().unwrap().price_for(b, w, distance, pre_tn) else { continue };
             let v = match value_scale {
                 None => value,
                 Some(s) => value * s.get(&w).copied().unwrap_or(1.0),
@@ -127,16 +181,21 @@ pub fn fire_candidates(b: &mut Battle, attacker: UnitId, distance: i64, pre_tn: 
             candidates.push(Candidate { w, value: v, heat: heat_cost });
             continue;
         }
-        let heat = b.units[attacker].items[w].heat;
-        let mut tn = pre_tn;
-        let Some(row_probe) = table_value(b, attacker, w, distance, 0) else { continue };
-        let _ = row_probe;
-        let Some(heat) = heat else { continue };
-        if let Some(adj) = tn_adjust {
-            let br = range_bracket(b, attacker, w, distance);
-            tn = PRE_TN_MIN.max(PRE_TN_MAX.min(pre_tn + adj.adjust(b, w, br, None)));
-        }
-        let row = table_value(b, attacker, w, distance, tn).unwrap();
+        let price = |b: &mut Battle| {
+            table_value(b, attacker, w, distance, 0)?;
+            let heat = b.units[attacker].items[w].heat?;
+            let mut tn = pre_tn;
+            if let Some(adj) = tn_adjust {
+                let br = range_bracket(b, attacker, w, distance);
+                tn = PRE_TN_MIN.max(PRE_TN_MAX.min(pre_tn + adj.adjust(b, w, br, None)));
+            }
+            Some((table_value(b, attacker, w, distance, tn).unwrap(), heat))
+        };
+        let priced = match planner.as_deref_mut() {
+            Some(p) => p.ordinary_price(b, attacker, w, distance, pre_tn, price),
+            None => price(b),
+        };
+        let Some((row, heat)) = priced else { continue };
         let v = match value_scale {
             None => row,
             Some(s) => row * s.get(&w).copied().unwrap_or(1.0),
@@ -149,7 +208,7 @@ pub fn fire_candidates(b: &mut Battle, attacker: UnitId, distance: i64, pre_tn: 
 /// Phase 1's pick (candidate indices) plus Phase 2's padding -> (weapons, expected damage, heat).
 #[allow(clippy::too_many_arguments)]
 pub fn finish_choice(b: &Battle, attacker: UnitId, candidates: &[Candidate], weapons: &[ItemId], best_value: f64, best_heat_used: i64, picked: &[usize], heat_budget: i64, min_heat: i64, min_weapon_heat: i64) -> (Vec<ItemId>, f64, i64) {
-    let mut selected: HashSet<ItemId> = picked.iter().map(|i| candidates[*i].w).collect();
+    let mut selected: Vec<ItemId> = picked.iter().map(|i| candidates[*i].w).collect();
     let mut total_heat = best_heat_used;
     let mut total_ed = best_value;
     if min_heat > 0 && total_heat < min_weapon_heat {
@@ -168,7 +227,7 @@ pub fn finish_choice(b: &Battle, attacker: UnitId, candidates: &[Candidate], wea
             if h > heat_budget - total_heat {
                 continue;
             }
-            selected.insert(w);
+            selected.push(w);
             total_heat += h;
             total_ed += ed;
         }
@@ -200,9 +259,7 @@ pub fn select_weapons_scaled(b: &mut Battle, attacker: UnitId, distance: i64, pr
     };
     let (heat_budget, min_weapon_heat) = heat_limits(b.units[attacker].current_heat, min_heat, max_heat, dissipation, movement_heat, other_heat);
     let candidates = fire_candidates(b, attacker, distance, pre_tn, tn_adjust, unavailable, value_scale, &weapons, planner);
-    let values: Vec<f64> = candidates.iter().map(|c| c.value).collect();
-    let heats: Vec<i64> = candidates.iter().map(|c| c.heat).collect();
-    let (best_value, best_heat_used, picked) = best_subset_python(&values, &heats, heat_budget);
+    let (best_value, best_heat_used, picked) = best_subset(&candidates, heat_budget);
     finish_choice(b, attacker, &candidates, &weapons, best_value, best_heat_used, &picked, heat_budget, min_heat, min_weapon_heat)
 }
 
@@ -238,4 +295,37 @@ fn other_fire_control(b: &mut Battle, fc: &mut crate::princess_fire::FireControl
     }
     let target = planner.as_ref().map(|p| p.target);
     fc.choose(b, attacker, &candidates, dissipation, other_heat, target, side, movement_heat)
+}
+
+#[cfg(test)]
+mod subset_tests {
+    use super::{best_subset, best_subset_python, Candidate};
+
+    /// The array version must pick what the table version picks: value to the bit, heat and weapons, with many ties, free weapons,
+    /// weapons worth nothing (or less) and budgets from none to more than enough.
+    #[test]
+    fn best_subset_matches_the_table() {
+        let mut seed = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = |n: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed % n
+        };
+        for case in 0..60_000 {
+            let n = next(if case % 100 == 0 { 70 } else { 13 }) as usize;
+            let coarse = next(2) == 0;
+            let c: Vec<Candidate> = (0..n)
+                .map(|w| Candidate {
+                    w,
+                    value: if coarse { next(6) as f64 - 1.0 } else { next(1 << 20) as f64 / 77_777.0 },
+                    heat: if case % 50 == 0 { next(18) as i64 - 2 } else { next(16) as i64 },
+                })
+                .collect();
+            let budget = next(if case % 7 == 0 { 400 } else { 45 }) as i64;
+            let (values, heats): (Vec<f64>, Vec<i64>) = c.iter().map(|c| (c.value, c.heat)).unzip();
+            let (a, b) = (best_subset(&c, budget), best_subset_python(&values, &heats, budget));
+            assert_eq!((a.0.to_bits(), a.1, &a.2), (b.0.to_bits(), b.1, &b.2), "budget {budget}, {c:?}");
+        }
+    }
 }
