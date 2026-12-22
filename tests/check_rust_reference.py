@@ -53,7 +53,8 @@ SEED = 1
 # Hydra as first built (session 24-25): every later switch off. (The map-edge risk, 2026-11-17, has no switch: Daniel
 # made it mandatory, so these play the first version WITH the edge risk.)
 FIRST_VERSION = ["HYDRA_PLAYOUT=reply", "HYDRA_MOVEMENT_ATTACKS=false", "HYDRA_MOVE_ORDER=index", "HYDRA_WAITING=false", "HYDRA_ATTENTION=range",
-                 "HYDRA_LOOKAHEAD=0", "HYDRA_LOBBED=false", "HYDRA_CAPACITOR=false", "HYDRA_SHIELD=false", "HYDRA_STEALTH=false", "HYDRA_AIM=false"]
+                 "HYDRA_LOOKAHEAD=0", "HYDRA_LOBBED=false", "HYDRA_CAPACITOR=false", "HYDRA_SHIELD=false", "HYDRA_STEALTH=false", "HYDRA_AIM=false",
+                 "HYDRA_FORECAST_EXACT=false", "HYDRA_HOLDS=0"]
 
 VARIANTS = {
     "hydra_red__hy_duel_griffin": ("hy_duel_griffin", "Red"),
@@ -94,9 +95,10 @@ VARIANTS = {
     "bttt_both__cov_masc_always": ("cov_masc_always", "bttt:Red,Blue"),
     "bttt_both__cov_arrow_tag": ("cov_arrow_tag", "bttt:Red,Blue"),
     # event coverage (2026-11-24, tools/make_event_scenarios.py): Hydra on both teams of two jump-'Mech scenarios, where a
-    # death-from-above happens (rare: Gladiator never makes one)
-    "hydra_both__ev_dfa_a": ("ev_dfa_a", "Red,Blue"),
-    "hydra_both__ev_dfa_b": ("ev_dfa_b", "Red,Blue"),
+    # death-from-above happens (rare: Gladiator never makes one). Played with the prices of before 2026-12-22: with prices that hold
+    # still Hydra finds no death-from-above worth it in these two
+    "hydra_both__ev_dfa_a": ("ev_dfa_a", "Red,Blue", ["HYDRA_FORECAST_EXACT=false", "HYDRA_HOLDS=0"]),
+    "hydra_both__ev_dfa_b": ("ev_dfa_b", "Red,Blue", ["HYDRA_FORECAST_EXACT=false", "HYDRA_HOLDS=0"]),
 }
 
 

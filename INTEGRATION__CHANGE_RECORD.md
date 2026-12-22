@@ -1,3 +1,11 @@
+### 2026-12-22 (CR-HYDRA-PRICES) - Hydra's prices hold still, and a wait is weighed like a trade (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "Continue until you're happy hydra knows what it's doing." Found by asking why one lance lost to CASPAR 48 - 72. The way there, every trial and what was dropped: `INTEGRATION__HYDRA.md` "Prices that hold still".
+CAUSE: the Forecast's last half-turn step ran to its end after one side had nothing left, so what a point of damage was worth turned on rounding: 2% of one side's life moved a price from 2.0 to 0.2. Every choice Hydra makes in a team battle multiplies by those prices.
+- FIX 1: the last step ends when one side has nothing left (`hydra::Shape::exact`, switch `HYDRA_FORECAST_EXACT`; `tools/hydra_calibrate.py` the same). Hydra with it v without: 151 - 89 on eight lances, 71 - 48 on four, duels level (180 - 176), 2 v 2 level (74 - 84).
+- FIX 2: the best spots to wait at go through the play-out like the trades they are compared with (`HYDRA_HOLDS`, 4 spots). On top of fix 1: 183 - 134.
+- The lance that lost 48 - 72 to CASPAR now wins 70 - 50. FINAL RUN: five other bots, eight lances, the same seeds before and after - CASPAR 159 - 81 to 188 - 50, Gladiator 154 - 84 to 174 - 62, Princess 162 - 76 to 192 - 48, BTTT 201 - 36 to 215 - 25, Duke 207 - 30 to 221 - 17.
+- Test `a_scratch_does_not_turn_the_prices_over` (fails without fix 1). Hydra's reference logs were re-recorded on purpose; the two death-from-above battles are played with both switches off, as Hydra no longer finds one worth it there. The other bots and people's units are untouched.
+
 ### 2026-12-22 (CR-HYDRA-GEAR) - Hydra decides its gear: stealth, shields, capacitors, aim, mines (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "So you're happy with Hydra being updated to use all new rule capacity since the last time it was updated?"; "Continue until you're happy hydra knows what it's doing."; "On capacitors. A strategy is to fire the capacitor, then spend the next turn hiding to cool down and recharge." The reasoning, every trial and what was dropped: `INTEGRATION__HYDRA.md` "Gear".
 CAUSE of the gap: the gear came in with a fixed stand-in answer for every bot (`stubs.rs`), and Hydra never took over the ones that are choices.

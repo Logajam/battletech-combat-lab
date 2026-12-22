@@ -84,8 +84,9 @@ def spread(fire, life, hits):
             hits[i] += fire * l / total
 
 
-def forecast(a, b, focus=1.0, fade=0.0, step=0.5):
-    """(life, guns) lists of both sides -> margin, as hydra::forecast (focus 1, fade 0, step 0.5 is the Rust's)."""
+def forecast(a, b, focus=1.0, fade=0.0, step=0.5, exact=True):
+    """(life, guns) lists of both sides -> margin, as hydra::forecast_with (the default there: focus 0, fade 0, step 0.5, exact: the
+    last step ends the moment one side has nothing left, 2026-12-22; the fits of 2026-11-12 were made without it)."""
     la, ga = [x[0] for x in a], [x[1] for x in a]
     lb, gb = [x[0] for x in b], [x[1] for x in b]
     la0, lb0 = la[:], lb[:]
@@ -98,6 +99,8 @@ def forecast(a, b, focus=1.0, fade=0.0, step=0.5):
         fa, fb = sum(eff(la, la0, ga)) * step, sum(eff(lb, lb0, gb)) * step
         if fa <= 0 or fb <= 0:
             break
+        cut = min(1.0, sum(x for x in lb if x > 0) / fa, sum(x for x in la if x > 0) / fb) if exact else 1.0
+        fa, fb = fa * cut, fb * cut
         hb, ha = [0.0] * len(lb), [0.0] * len(la)
         pour(fa * focus, lb, gb, hb)
         spread(fa * (1 - focus), lb, hb)
@@ -105,6 +108,8 @@ def forecast(a, b, focus=1.0, fade=0.0, step=0.5):
         spread(fb * (1 - focus), la, ha)
         lb = [l - h for l, h in zip(lb, hb)]
         la = [l - h for l, h in zip(la, ha)]
+        if cut < 1.0:
+            break
     return (worth(la, ga) - worth(lb, gb)) / start
 
 
