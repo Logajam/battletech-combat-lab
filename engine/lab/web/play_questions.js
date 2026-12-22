@@ -283,7 +283,7 @@ function take(r) {
   if (mine && r.kind !== "spot" && !ONL && (!S.myTeam || SAVE.human.length > 1 || (typeof TT !== "undefined" && TT.followTeam()))) S.myTeam = mine.team;
   if (r.unit != null) { if (r.unit !== S.sel) UI.view = null; S.sel = r.unit; }          // a question about another unit: the pages go back to it
   S.dest = null; S.facing = null; S.facingHand = false; S.mode = null; S.decl = null; S.pv = null; S.fire = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.mv = null; S.order = false; S.views = {}; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.prone = null; S.drop = false;
-  S.booby = !!(r.booby && r.booby.armed); S.boobyOk = false; S.heatOk = false; S.standOn = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.flip = false; UI.atkSel = null; ask("");
+  S.booby = !!(r.booby && r.booby.armed); S.boobyOk = false; S.heatOk = false; S.standOn = false; S.standRun = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.flip = false; UI.atkSel = null; ask("");
   // a new phase: its done marks and its committed attacks start again
   const pk = phaseKey(); if (pk !== UI.phase) { UI.phase = pk; UI.done.clear(); UI.mine = []; if (!UI.wide) UI.wing = { L: 0, R: 0 }; }
   if (r.error && !rem) toast(r.error);
@@ -308,16 +308,18 @@ const eq = (u) => (u && u.equipment) || {};
 // ---------------------------------------------------------------- the questions
 // STANDING UP IS PART OF THE MOVE (bug A2, Daniel 2026-11-22; the overlay UI, Daniel 2026-11-26, Section 14 G2). A prone 'Mech's move is shown
 // as it would be after standing at the first try (2 MP spent; any facing is free, p.51); tapping a lit hex adds Stand up first (and says so), and
-// the extra button beside the MP display is Stand up (a toggle). With Stand up off, Commit says Stay prone: the arrows round the 'Mech turn it on
+// the extra button beside the MP display is Stand up. WALK OR RUN is declared with the stand (Core pp.44, 51; the owner, 2026-12-22): the button goes
+// stay prone, stand walking, stand running; a move beyond the walking MP makes it a run by itself; asked again after a failed roll or a fall, the mode
+// declared before the first try is the only one left. With Stand up off, Commit says Stay prone: the arrows round the 'Mech turn it on
 // the ground, 1 MP a hexside (p.51). Nothing is rolled until Commit is held; a failed roll is reported and the player decides again (G3).
 HANDLERS.stand_up = (r) => {
-  S.mv = null; S.prone = { facing: null }; S.standOn = false;
+  S.mv = null; S.prone = { facing: null }; S.standOn = false; S.standRun = false;
   UI.last = null; standPlan();
   // ASKED AGAIN (G3, Daniel 2026-11-26): a stand failed, or the 'Mech fell partway through its move; say what happened and what is left
   if (r.again) {
     const tail = S.log.slice(-40), roll = tail.map((l) => /Stand attempt \d+: needs (\d+).*Rolled (\d+)/.exec(l)).filter(Boolean).pop(), fell = tail.map((l) => /fell at (\d{4})/.exec(l)).filter(Boolean).pop();
     const what = roll && tail.some((l) => /Failed to stand/.test(l)) ? `did not stand (rolled ${roll[2]}, needed ${roll[1]}) and fell` : fell ? `fell at ${fell[1]}` : "fell";
-    toast(`${r.name} ${what}: the fall's damage is in the report. ${r.run} MP left: stand again and plan the rest, or stay prone.`);
+    toast(`${r.name} ${what}: the fall's damage is in the report. ${r.run} ${standModes()[0] === "Walk" ? "walking" : "running"} MP left: stand again and plan the rest, or stay prone.`);
   }
 };
 function drawProneArrows(layer) {
@@ -325,12 +327,31 @@ function drawProneArrows(layer) {
   const by = Object.fromEntries((r.prone_turns || []).map((t) => [t.facing, t]));
   arrowRing(layer, u.hex, Object.keys(by), S.prone.facing || u.facing, (f) => modeCol(by[f].mode), (f) => { S.prone.facing = S.prone.facing === f ? null : f; redraw(); });
 }
-async function standPlan() {
+// the modes the stand may still be declared in, and the one the plan declares: a run when it was picked or when the move needs it, else a walk
+const standModes = () => (S.req && S.req.modes) || ["Run"];
+function standDecl() {
+  const ms = standModes(); if (ms.length < 2) return ms[0];
+  const o = S.dest ? optNow() : null; return S.standRun || (o && o.mode === "Run") ? "Run" : "Walk";
+}
+const standWord = () => (standDecl() === "Walk" ? "walking" : "running");
+const runQ = () => (S.standRun ? { run: true } : {});   // goes with every query about the move after the stand: a run declared outright
+// the Stand up button: stay prone -> stand walking -> stand running -> stay prone (one mode left: on and off)
+async function standNext() {
+  if (!S.standOn) S.standOn = true;
+  else if (standModes().length > 1 && standDecl() === "Walk") { S.standRun = true; await standPlan(true); }
+  else { S.standOn = false; clearPlan(); await standAuto(); }
+  sndPlay(S.standOn ? "toggle_on" : "toggle_off"); toast(S.standOn ? `Stand up (${S.req.tn}+), ${standWord()}` : "Stays prone"); redraw();
+}
+// back to the plan where the move itself says walk or run
+async function standAuto() { if (!S.standRun) return; S.standRun = false; await standPlan(); }
+async function standPlan(keep) {
   const r = S.req, seq = S.seq; if (!r || r.kind !== "stand_up") return;
-  const v = await query({ q: "reach", unit: r.unit });
+  const v = await query({ q: "reach", unit: r.unit, ...runQ() });
   if (seq !== S.seq || !S.req || S.req.kind !== "stand_up") return;
   if (v.error || !v.view) { toast(v.error || "No move after standing can be shown: Commit stands up or stays prone."); redraw(); return; }
-  S.mv = v.view; S.reachIdx = null; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.path = null; S.rolls = null;
+  const way = keep && !S.backOn && !S.backs.some((x) => x) ? S.way : [];   // the route drawn is priced again as a run (a run never backs up)
+  clearPlan(); S.mv = v.view; S.mode = S.standRun || !(S.mv.standup_walk >= 0) ? "Run" : "Walk";
+  if (way.length) await setWay(way);
   redraw();
 }
 HANDLERS.boost = (r) => {
@@ -609,7 +630,12 @@ function drawReach(layer) {
   layer.insertAdjacentHTML("beforeend", html);
 }
 // the unit being moved: its walking / running / jumping MP
-const mvBudget = (mode) => (mode === "Jump" ? S.mv.jump : mode === "Run" ? S.mv.run : S.mv.walk);
+// (after a stand: what is left of them once the attempt has taken its 2)
+const mvBudget = (mode) => (mode === "Jump" ? S.mv.jump : S.mv.standup_mp != null ? (mode === "Walk" ? Math.max(0, S.mv.standup_walk) : S.mv.standup_mp) : mode === "Run" ? S.mv.run : S.mv.walk);
+// the MP of a ground move with nothing picked yet: the running MP; after a stand those of the mode declared
+const mvGround = () => mvBudget(S.mv.standup_mp == null ? "Run" : standing() ? standDecl() : S.mv.standup_walk >= S.mv.standup_mp ? "Walk" : "Run");
+// may the mover back up: walking points only (Core p.51), so not in a jump and not after a stand declared a run
+const canBack = () => !!S.mv && !S.mv.entry && !jumpOn() && (S.mv.standup_mp != null ? S.mv.standup_walk : S.mv.walk) > 0;
 // the question's own movement view; in move_order, the view of the unit chosen from the candidates
 HANDLERS.movement = (r) => {
   S.sel = r.unit; S.mv = r; S.order = false; S.reachIdx = null;
@@ -665,7 +691,7 @@ async function refreshBack() {
   if (S.way.length) { await setWay(S.way); return; }
   S.dest = null; S.path = null; S.rolls = null;
   if (S.backOn) {
-    const seq = S.seq, r = await query({ q: "way", unit: S.mv.unit, waypoints: [], backs: [], back_reach: true });
+    const seq = S.seq, r = await query({ q: "way", unit: S.mv.unit, waypoints: [], backs: [], back_reach: true, ...runQ() });
     if (seq !== S.seq || !S.req) return;
     if (r.error) { toast(r.error); S.backOn = false; S.wrIdx = null; } else S.wrIdx = reachIndex({ options: r.reach.map(enrich) });
   } else S.wrIdx = null;
@@ -673,7 +699,7 @@ async function refreshBack() {
 }
 async function setWay(way) {
   const backs = way.map((_, i) => (i < S.backs.length ? S.backs[i] : S.backOn));
-  const seq = S.seq, r = await query({ q: "way", unit: S.mv.unit, waypoints: way, backs, back_reach: S.backOn });
+  const seq = S.seq, r = await query({ q: "way", unit: S.mv.unit, waypoints: way, backs, back_reach: S.backOn, ...runQ() });
   if (seq !== S.seq || !S.req) return false;
   if (r.error) { toast(r.error); return false; }
   S.way = way; S.backs = backs; S.wrIdx = reachIndex({ options: r.reach.map(enrich) }); S.attackSel = null;
@@ -690,7 +716,8 @@ async function setWay(way) {
 }
 async function pickDest(h) {
   if (!S.mv) return;
-  if (standing() && !S.standOn) { S.standOn = true; toast(`Stand up added (${S.req.tn}+)`); }
+  const lying = standing() && !S.standOn; if (lying) S.standOn = true;
+  const said = () => { if (lying) toast(`Stand up added (${S.req.tn}+), ${standWord()}`); };
   S.reachIdx = S.reachIdx || reachIndex(S.mv);
   const idx = usesWay() ? S.wrIdx : S.reachIdx, os = idx && idx[h]; if (!os) return;
   // a unit walking on from its edge draws a route like any other move (Daniel, 2026-12-10: walking on is the default); the engine finds the edge hex
@@ -706,8 +733,8 @@ async function pickDest(h) {
   // a hex the route finder lights because the unit can BACK into it, tapped with Back up off (Daniel, 2026-12-07: "it shows hexes reachable using
   // backwards movement, but won't let you actually get to them"): the plan is tried forward first; if that finds no way there, Back up is switched on and it is tried again
   const keep = { way: S.way, backs: S.backs, dest: S.dest, path: S.path, wrIdx: S.wrIdx, mode: S.mode, facing: S.facing }, undo = () => Object.assign(S, { way: keep.way, backs: keep.backs, dest: keep.dest, path: keep.path, wrIdx: keep.wrIdx, mode: keep.mode, facing: keep.facing });
-  if (await setWay([...S.way, h])) return;
-  if (S.backOn || !S.mv || S.mv.entry || !(S.mv.walk > 0) || standing() || jumpOn()) return;
+  if (await setWay([...S.way, h])) { said(); return; }
+  if (S.backOn || !canBack()) return;
   undo(); S.backOn = true;
   if (await setWay([...S.way, h])) { toast("Backing up to that hex (Back up is on)"); chrome(); return; }
   undo(); S.backOn = false; redraw();
@@ -737,7 +764,7 @@ async function loadPath() {
     S.path = w.legs.map((l, i, a) => ({ ...l, k: i && a[i - 1].hex === l.hex ? "turn" : "forward" })); S.rolls = w.rolls || []; S.drawnMp = w.mp; redraw(); return;
   }
   if (S.attackSel) q = { q: "path", unit: S.mv.unit, attack: S.attackSel };
-  else if (S.dest) q = { q: "path", unit: S.mv.unit, hex: S.dest, facing: S.facing, mode: S.mode };
+  else if (S.dest) q = { q: "path", unit: S.mv.unit, hex: S.dest, facing: S.facing, mode: S.mode, ...runQ() };
   else { S.path = null; S.rolls = null; return; }
   const r = await query(q);
   if (seq !== S.seq || !S.req) return;
@@ -883,6 +910,7 @@ function undo() {
   if (moving() && S.way.length > 1) { setWay(S.way.slice(0, -1)); return; }
   if (moving() && (S.way.length || S.dest)) { S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.path = null; S.rolls = null; redraw(); return; }
   if (S.drop) { S.drop = false; redraw(); return; }
+  if (standing() && S.standRun) { standAuto(); return; }
   if (standing() && S.standOn) { S.standOn = false; redraw(); return; }
   if (standing() && S.prone && S.prone.facing) { S.prone.facing = null; redraw(); return; }
   if (S.mv && jumpOn()) { S.jumpPref[S.mv.unit] = false; clearPlan(); redraw(); }
@@ -891,7 +919,7 @@ function undo() {
 // DROP TO THE GROUND (Core p.51; engine pass 2026-11-24): after a ground move with 1 MP to spare, not a jump; it ends prone, same facing.
 // A toggle in the move sheet (also with nothing chosen: drop where it stands); it goes with the answer as "prone": true.
 function dropOk(o) { const v = S.mv; if (!v || standing() || v.standup_mp != null || v.entry) return false; const mode = o ? o.mode : "Stand Still", mp = o ? o.mp : 0; return mode !== "Jump" && mp + 1 <= v.run; }
-function commitMove(answer) { if (S.mv) UI.done.add(S.mv.unit); if (S.drop && (answer.stay || answer.hex) && dropOk(answer.stay ? null : optNow())) answer = { ...answer, prone: true }; if (standing()) send({ stand: true, plan: answer }); else if (S.order) send({ unit: S.mv.unit, plan: answer }); else send(answer); }
+function commitMove(answer) { if (S.mv) UI.done.add(S.mv.unit); if (S.drop && (answer.stay || answer.hex) && dropOk(answer.stay ? null : optNow())) answer = { ...answer, prone: true }; if (standing()) send({ stand: true, mode: standDecl(), plan: answer }); else if (S.order) send({ unit: S.mv.unit, plan: answer }); else send(answer); }
 // a tap on a unit while moving: the mover's own hex turns it in place; another unit to choose from becomes the mover; an enemy goes to the Last
 // line, and when a charge or death from above can reach it the buttons for them stand beside it (Section 14, G4)
 function onUnitTap(id) {

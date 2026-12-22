@@ -61,7 +61,7 @@ function mpwHtml() {
   }
   const v = S.mv;
   if (!v) return `<button class="mpw" data-act="mpw"><span class="big">${u.moved ? "Moved" : `MP ${u.run}`}</span><span class="sm">walk ${u.walk}${u.jump ? " · jump " + u.jump : ""}</span><span class="hint">hold: more</span></button>`;
-  const o = S.dest ? optNow() : null, j = jumpOn(), max = S.attackSel ? mvBudget(S.attackSel.mode) : o ? mvBudget(o.mode) : j ? v.jump : v.run, used = S.attackSel ? (S.drawnMp != null ? S.drawnMp : S.attackSel.mp) : o ? o.mp : 0, h = moveHeatParts();
+  const o = S.dest ? optNow() : null, j = jumpOn(), max = S.attackSel ? mvBudget(S.attackSel.mode) : o ? mvBudget(o.mode) : j ? v.jump : mvGround(), used = S.attackSel ? (S.drawnMp != null ? S.drawnMp : S.attackSel.mp) : o ? o.mp : 0, h = moveHeatParts();
   const canJump = v.jump > 0 && !standing() && !(u.prone && !S.standOn);
   return `<button class="mpw" data-act="mpw"><span class="big">MP ${Math.max(0, max - used)}<small>/${max}</small></span><span class="ht${h.end > heatLimit(u) ? " over" : ""}">Heat &nbsp;<br>${heatLine(h.cur, h.diss, h.end).replace(/ /g, "")}</span><span class="sm">TMM +${S.attackSel ? S.attackSel.tmm ?? 0 : o ? o.tmm : 0}</span><span class="hint">${canJump ? (j ? "tap: back to ground" : "tap: Jump") : "hold: more moves"}</span></button>`;
 }
@@ -87,9 +87,24 @@ function strikeHtml() {
   if (phaseKey() === "fire" && S.decl && S.req && S.req.kind !== "spot" && S.req.kind !== "tag") return `<button class="strike" data-act="strike" title="the weapons worth their heat, then everything in range, then everything with the best twist">${STRIKE_LABEL[S.decl.strike % 3]}</button>`;
   return "";
 }
+const standLab = () => (S.standOn ? `Stand: ${standDecl().toLowerCase()}` : "Stand up");
+// THE PROPPING ARM (Core p.67; the owner, 2026-12-22): a prone 'Mech fires propped up on one arm, whose weapons stay silent; its player picks which (a
+// quad short of a leg: which leg, p.238). A button over Strike, in thumb reach, from the start of the unit's fire: each tap props on the next limb. The
+// Weapons tab has it too, at any time. Once the first target is declared the limb stands for the rest of the turn's fire: greyed.
+const propOf = (u) => (u && u.team === S.myTeam ? eq(u).prop : null) || null;
+const limbName = (l) => l.toLowerCase();
+function propHtml() {
+  const u = activeUnit(), p = propOf(u); if (!p || phaseKey() !== "fire" || !S.req || !["target", "declaration"].includes(S.req.kind)) return "";
+  return `<button class="strike prop" data-act="prop" data-u="${u.id}" ${p.locked ? "disabled" : ""} title="Tap to prop on the other limb">Prop: ${esc(limbName(p.now))}</button>`;
+}
+// the same choice in the Weapons tab: a button for each limb, with the weapons it would keep silent
+function propTab(u) {
+  const p = propOf(u); if (!p) return "";
+  return `<h4>Prone: prop on</h4><div class="acts">${p.limbs.map((l) => `<button data-act="prop" data-u="${u.id}" data-v="${esc(l.loc)}" class="${l.loc === p.now ? "on" : ""}" ${p.locked ? "disabled" : ""}>${esc(limbName(l.loc))}${l.weapons.length ? `<br><small>no ${esc(l.weapons.map((w) => shortName(w.name)).join(", "))}</small>` : ""}</button>`).join("")}</div>`;
+}
 // option 1: the context button of the moment (Stand up while a prone unit is asked; Spot in the fire phase), or nothing
 function ctxBtnHtml() {
-  if (S.req && S.req.kind === "stand_up") return `<button class="more ctx${S.standOn ? " on" : ""}" data-act="standup">Stand up</button>`;
+  if (S.req && S.req.kind === "stand_up") return `<button class="more ctx${S.standOn ? " on" : ""}" data-act="standup" title="Stay prone, stand walking or stand running">${standLab()}</button>`;
   // no Mech / Hex toggle in the TAG step (Daniel, 2026-12-07): it follows the shooting phase's tap cycle: first tap the unit, the next tap its hex.
   // REPLACED, DO NOT BRING BACK: tombstone T1 in INTEGRATION__KEEPERS.md (tests/check_keepers.py fails if the toggle returns)
   // THE SPOT TOGGLE (Daniel, 2026-12-03): the unit firing now spots the target in view; again to stop. Only when a friend could use it
@@ -131,7 +146,7 @@ function commitState() {
   if (S.attackSel) return { lab: S.attackSel.kind === "charge" ? "Charge" : "Death from above", sub: `${S.drawnMp != null ? S.drawnMp : S.attackSel.mp} MP`, col: S.attackSel.kind === "charge" ? "#ffd400" : "#ff0000", warn: true };
   const o = S.dest ? optNow() : null, stand = standing() ? S.standOn : !!(S.pstand && S.order);
   if (standing() && !S.standOn) return { lab: "Stand still", sub: S.prone && S.prone.facing ? "turn to " + S.prone.facing : "hold to commit", col: "#8795a5" };
-  if (!o) return { lab: stand ? "Stand up" : "Stand still", sub: S.drop ? "then drop prone" : "hold to commit", col: stand ? "#00e5ff" : "#8795a5", warn: stand };
+  if (!o) return { lab: stand ? "Stand up" : "Stand still", sub: S.drop ? "then drop prone" : standing() ? standWord() : "hold to commit", col: stand ? "#00e5ff" : "#8795a5", warn: stand };
   const col = { Walk: "#00e5ff", Run: "#ffd400", Jump: "#ff0000" }[o.mode] || "#8795a5";
   return { lab: stand ? "Stand + " + o.mode : o.mode === "Stand Still" ? "Stand still" : o.mode, sub: `${o.mp} MP${S.drop ? " · drop prone" : ""}`, col, warn: stand || hazardList(o).length > 0 || (o.boost || 0) > 0 };
 }
@@ -196,7 +211,7 @@ function chromeDraw() {
   // (item 8: next to the weapon list, above the Commit button)
   // the order (Daniel, 2026-12-03): widget, option 1 (the context button: Stand up, Spot), Commit in the centre, option 2 (more: the inspector),
   // Undo over Clear; Strike floats above Commit (a weapons button, not part of the bar)
-  $("afloat").innerHTML = `<div class="l"><span class="mpwrap">${mpwHtml()}${tabHtml()}</span><span class="opt">${ctxBtnHtml()}</span></div><div class="cc">${strikeHtml()}${commitHtml()}</div><div class="r"><span class="opt">${moreHtml()}</span><span class="opt ctx3">${ctx3Html()}</span><span class="ud">${udHtml()}</span></div>`;
+  $("afloat").innerHTML = `<div class="l"><span class="mpwrap">${mpwHtml()}${tabHtml()}</span><span class="opt">${ctxBtnHtml()}</span></div><div class="cc">${propHtml()}${strikeHtml()}${commitHtml()}</div><div class="r"><span class="opt">${moreHtml()}</span><span class="opt ctx3">${ctx3Html()}</span><span class="ud">${udHtml()}</span></div>`;
   $("ring").innerHTML = (UI.wl === "ring" && !UI.pickHex ? boxes.join("") : "") + ctxHtml();
   $("phase").innerHTML = turnText();
   drawWings(); drawInsp(); drawMenu(); drawSelCard();
@@ -754,9 +769,9 @@ function tabAlso(l) {
   if (l === a.hex) {
     if (k === "move" && S.mv) {
       // BACK UP (Daniel, 2026-11-27: "a Back up movement action is missing in the inspector"): it was a button of the old Move page and was lost
-      // when the tabs went live; walking points only, and not while standing up or jumping
-      if (!S.mv.entry && S.mv.walk > 0 && !standing() && !jumpOn()) it.push(`<button data-act="opt" data-k="back" class="${S.backOn ? "on" : ""}">Back up</button>`);
-      if (typeof standing === "function" && standing()) { it.push(b(`Stand up (${S.req.tn}+)`, 'data-act="standup"')); it.push(b("Eject", 'data-act="stand-eject"')); }
+      // when the tabs went live; walking points only, and not while jumping
+      if (canBack()) it.push(`<button data-act="opt" data-k="back" class="${S.backOn ? "on" : ""}">Back up</button>`);
+      if (typeof standing === "function" && standing()) { it.push(b(`${standLab()} (${S.req.tn}+)`, 'data-act="standup"')); it.push(b("Eject", 'data-act="stand-eject"')); }
       else { if (dropOk(null)) it.push(b("Drop prone (+1 MP)", 'data-act="opt" data-k="drop"')); it.push(b("Eject", 'data-act="opt" data-k="eject"')); }
     }
     if (k === "fire") {
@@ -790,7 +805,7 @@ function tabPage(tab, uid, hex, inInsp) {
     const facts = `<div class="kv"><span>Tons</span><span>${u.tons ?? "?"}</span><span>MP</span><span>walk ${u.walk} / run ${u.run}${u.jump ? " / jump " + u.jump : ""}</span><span>Pilot</span><span>gunnery ${u.gunnery} / piloting ${u.piloting}</span></div>`;
     return `${title}${facts}${tabFlags(u)}<h4>Heat</h4>${tabHeat(u)}${tabHeatLimit(u)}<h4>Armor and structure</h4>${armorBars(u)}<h4>Weapons</h4>${tabWlist(u)}<h4>Physical attacks</h4>${tabPhys(u)}<h4>Critical hits</h4>${tabHits(u)}`;
   }
-  if (tab === "Weapons") return `${title}${tabWeapons(u)}${mine ? `<h4>Equipment</h4>${equipBody(u)}${tabActivated(u)}` : ""}`;
+  if (tab === "Weapons") return `${title}${propTab(u)}${tabWeapons(u)}${mine ? `<h4>Equipment</h4>${equipBody(u)}${tabActivated(u)}` : ""}`;
   if (tab === "Armor") return `${title}${tabArmor(u)}`;
   if (tab === "Crits") return `${title}${tabCrits(u)}`;
   return "";
@@ -900,7 +915,7 @@ function tabPhys(u) {
   const r = S.req;
   if (r && r.kind === "physical" && r.unit === u.id && r.attacks) {
     // an attack the unit cannot make is greyed, with no reason given (Daniel, 2026-12-12: grey out illegal actions rather than explain them)
-    const all = [...r.attacks.map((x) => [x.name, tnText(x.tn), x.damage, ""]), ...(r.blocked || []).map((x) => [x.name, "—", "", " dry"])];
+    const all = [...r.attacks.map((x) => [x.name, tnText(x.tn), physDmg(x), ""]), ...(r.blocked || []).map((x) => [x.name, "—", "", " dry"])];
     return `<div class="p38w ro"><div class="hd ph"><span>Attack</span><span>TN</span><span>Dmg</span><span></span></div>${all.map(([n, tn, d, c]) => `<div class="w${c}"><div class="l1 ph"><b>${esc(n)}</b><span>${tn}</span><span>${d}</span><span></span></div></div>`).join("")}</div>`;
   }
   // outside the phase: the engine's own list against a made-up standing 'Mech in the hex ahead (query "phys_look", P38b): the unit's own numbers
@@ -1072,7 +1087,7 @@ function pageHtml(tab, ctx) {
       if (!T.n) return '<p class="msg">No weapon is on yet.</p>';
       return [...T.per].map(([t, v]) => { const req = (F.pvt.get(t) || {}).req || { weapons: [] }; return `<h4>${esc((unit(t) || {}).name || t)} &middot; range ${req.distance ?? "?"}${t === primaryOf() ? " &middot; primary" : " &middot; secondary (+1)"}</h4><table><tr><th>Weapon</th><th>TN</th><th>Heat</th></tr>${[...F.assign].filter(([wid, x]) => x === t && !(st && stanceOut(t, st).includes(wid))).map(([wid]) => { const w = req.weapons.find((x) => x.id === wid) || {}; return `<tr><td>${esc(w.name || wid)}</td><td class="n">${tnText(w.tn)}</td><td class="n">${w.heat ?? ""}</td></tr>`; }).join("")}</table><p class="note">about ${v.ev.toFixed(1)} damage</p>`; }).join("");
     }
-    if (S.req && S.req.kind === "physical") { const on = physOn(); return on.length ? `<table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${on.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${tnText(o.tn)}</td><td class="n">${o.damage}</td></tr>`).join("")}</table>` : '<p class="msg">No attack is on yet.</p>'; }
+    if (S.req && S.req.kind === "physical") { const on = physOn(); return on.length ? `<table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${on.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${tnText(o.tn)}</td><td class="n">${physDmg(o)}</td></tr>`).join("")}</table>` : '<p class="msg">No attack is on yet.</p>'; }
     return '<p class="msg">No attack.</p>';
   }
   if (tab === "Options") {
@@ -1112,6 +1127,7 @@ function tnPartsTable(parts, tn) {
 // punch activates both arms; a punch may go at a SECONDARY target (turn it off, pick the other target, turn it on again; p.82 lets each arm
 // punch a target in its own side arc).
 const PH_LOCS = { "Left Arm": "LA", "Right Arm": "RA", "Left Leg": "LL", "Right Leg": "RL", "Front Left Leg": "LA", "Front Right Leg": "RA", "Rear Left Leg": "LL", "Rear Right Leg": "RL" };
+const physDmg = (o) => o.effect || o.damage;   // a push does no damage of its own: where it sends the target
 const PH_SHORT = { punch: "Punch", kick: "Kick", push: "Push", club: "Club", claw: "Claw" };
 function physOpts() {
   const r = S.req; if (!r || r.kind !== "physical") return [];
@@ -1137,7 +1153,7 @@ function physBoxesFor() {
 function physBox(o, loc) {
   const on = S.phys.on.has(o.key), t = physTarget(), away = on && o.target !== t, anyOn = physOn();
   let st = o.blocked ? "blk" : away ? "else" : on ? "on" : anyOn.some((x) => x.kind !== o.kind || o.kind === "kick") ? "gry" : "rdy";
-  return `<div class="wb ${st}" data-act="pb" data-key="${esc(o.key)}" data-loc="${loc}" title="${esc(o.name)}${o.blocked ? "" : ` · ${o.damage} damage`}">${esc(PH_SHORT[o.kind] || shortName(o.name))}${away ? `<span class="to">&rarr; ${esc(short(unit(o.target) || {}))}</span>` : ""}<span class="tn" data-act="ptn" data-key="${esc(o.key)}">${o.blocked ? "×" : tnText(o.tn)}</span></div>`;
+  return `<div class="wb ${st}" data-act="pb" data-key="${esc(o.key)}" data-loc="${loc}" title="${esc(o.name)}${o.blocked ? "" : ` · ${o.effect || o.damage + " damage"}`}">${esc(PH_SHORT[o.kind] || shortName(o.name))}${away ? `<span class="to">&rarr; ${esc(short(unit(o.target) || {}))}</span>` : ""}<span class="tn" data-act="ptn" data-key="${esc(o.key)}">${o.blocked ? "×" : tnText(o.tn)}</span></div>`;
 }
 function togglePhys(key) {
   physOpts(); const P = S.phys, o = P.list.find((x) => x.key === key); if (!o) return;
@@ -1157,7 +1173,7 @@ function togglePhys(key) {
 function physSetTarget(id) { physOpts(); if (!S.phys || !physOpts().some((o) => o.target === id)) return false; S.phys.target = id; UI.last = { kind: "unit", id }; const tu = unit(id), me = activeUnit(); if (tu && me && tu.hex && me.hex) look([me.hex, tu.hex], 3); return true; }
 function physTnHtml() {
   const on = physOn(), list = on.length ? on : physOpts().filter((o) => o.target === physTarget());
-  return `<h4>${esc((activeUnit() || {}).name || "")}: physical attacks</h4><table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${list.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${o.blocked ? "—" : tnText(o.tn)}</td><td class="n">${o.blocked ? "" : o.damage}</td></tr>`).join("")}</table>${list.filter((o) => o.parts && !o.blocked).map((o) => `<h4>${esc(o.name)} &rarr; ${esc((unit(o.target) || {}).name || "")}</h4>${tnPartsTable(o.parts, o.tn)}`).join("")}`;
+  return `<h4>${esc((activeUnit() || {}).name || "")}: physical attacks</h4><table><tr><th>Attack</th><th>Target</th><th>TN</th><th>Damage</th></tr>${list.map((o) => `<tr><td>${esc(o.name)}</td><td>${esc((unit(o.target) || {}).name || "")}</td><td class="n">${o.blocked ? "—" : tnText(o.tn)}</td><td class="n">${o.blocked ? "" : physDmg(o)}</td></tr>`).join("")}</table>${list.filter((o) => o.parts && !o.blocked).map((o) => `<h4>${esc(o.name)} &rarr; ${esc((unit(o.target) || {}).name || "")}</h4>${tnPartsTable(o.parts, o.tn)}`).join("")}`;
 }
 function physCommit() {
   const on = physOn(), r = S.req;

@@ -121,6 +121,11 @@ pub fn turned_option(o: &Opt, facing: i64) -> Opt {
     t
 }
 
+/// The mode of `spent` MP in a move that goes on after a stand (`Battle::stand_walk`): a Walk up to the walking points left, else a Run.
+pub fn stand_mode(spent: i64, stand_walk: i64) -> &'static str {
+    if spent <= stand_walk { "Walk" } else { "Run" }
+}
+
 fn blocked_hexes(b: &Battle, u: UnitId) -> HashSet<Hex> {
     crate::ranged_combat::blocked_set(&b.units[u].blocked_hex)
 }
@@ -168,10 +173,12 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
         starts = (0..6).collect();
         run_budget = standup_mp.unwrap();
         jump_mp = 0;
-        backward_mp = None;
+        // walking points may go backward (p.46), after a stand as before it
+        backward_mp = if backward && b.stand_walk_of(u) > 0 { Some(b.stand_walk_of(u)) } else { None };
     }
+    let stand_walk = b.stand_walk_of(u);
     let mode_for = |spent: i64, standup: bool| -> &'static str {
-        if standup { "Run" } else { classify_movement_mode(spent, walk) }
+        if standup { stand_mode(spent, stand_walk) } else { classify_movement_mode(spent, walk) }
     };
     let standup_flag = standup_mp.is_some();
     let level_limit = crate::mech_state::ground_limit(m);

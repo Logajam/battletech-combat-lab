@@ -171,6 +171,11 @@ pub struct Battle {
     /// results: those wait until every unit has declared. Cleared when the phase ends.
     /// the hexes each unit passed through in this turn's move, kept only in a game with a person in it (the page draws them as faint lines)
     pub moved_route: std::collections::BTreeMap<UnitId, Vec<String>>,
+    /// A unit that goes on moving after a stand, a fall or a mine, and how many of the MP it has left are WALKING points: a move that costs no more
+    /// is a Walk, a dearer one a Run. Core pp.44, 51: the mode is declared before the first attempt to stand and holds for the rest of the move, so
+    /// `declared_walk` gives all the MP left (declared a walk) or -1 (declared a run). While a person plans, before anything is declared, it is the
+    /// walking MP less the 2 the stand costs. Read by every search given a `standup_mp`; None = a run.
+    pub stand_walk: Option<(UnitId, i64)>,
     /// a minefield HIT the unit that has just entered a hex (set by `hex_munitions::trigger`; the walk reads and clears it: the move stops there so its
     /// player can replan, orchestrator.rs `mine_replan`)
     pub mine_hit: bool,
@@ -261,6 +266,11 @@ pub struct Replay {
 }
 
 impl Battle {
+    /// The walking points among the MP `u` has left after a stand (`stand_walk`): -1 = none, the rest of its move is a run.
+    pub fn stand_walk_of(&self, u: UnitId) -> i64 {
+        self.stand_walk.filter(|x| x.0 == u).map_or(-1, |x| x.1)
+    }
+
     /// Call after any change to a hex of the board (smoke, magma crust): remembered lines of sight are dropped.
     pub fn board_changed(&mut self) {
         self.los_memo.borrow_mut().clear();
@@ -314,6 +324,7 @@ impl Battle {
             ranged_acted: Vec::new(),
             shield_moved: Vec::new(),
             moved_route: Default::default(),
+            stand_walk: None,
             mine_hit: false,
             fire_declared: Vec::new(),
             decl_math: Vec::new(),

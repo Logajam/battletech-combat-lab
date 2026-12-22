@@ -97,15 +97,19 @@ fn gap_jump_uses_only_the_straight_line() {
 
 /// CR-MOVE-STANDING-UP / CR-MOVE-MOVING-WHILE-PRONE (p.51): the MP left after a stand are spent in the declared mode, walk or run.
 #[test]
-fn gap_a_stand_is_always_a_run() {
+fn a_stand_keeps_the_declared_mode() {
     let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), ("Atlas AS7-K.mtf", "0909", "N"), board(9, 9, &[]));
-    b.units[0].prone = true;
     let walk = btsim_core::mech_state::compute_walk_mp(&b.units[0]);
     let run = btsim_core::mech_state::compute_running_mp(&b.units[0]);
     assert!(walk >= 4);
-    b.units[0].prone = false;
-    let modes: std::collections::BTreeSet<&str> = movement_options(&b, 0, Some(run - 2), None, true, &mut PathNotes::default()).into_iter().filter(|k| k.5 + 2 <= walk).map(|k| k.4).collect();
-    assert_eq!(modes.into_iter().collect::<Vec<_>>(), vec!["Run"], "2 MP to stand and a hex ahead fits the walking MP, but is a run");
+    let modes = |b: &Battle, left: i64| -> Vec<&'static str> {
+        let s: std::collections::BTreeSet<&str> = movement_options(b, 0, Some(left), None, true, &mut PathNotes::default()).into_iter().map(|k| k.4).collect();
+        s.into_iter().collect()
+    };
+    b.stand_walk = Some((0, walk - 2));
+    assert_eq!(modes(&b, walk - 2), vec!["Walk"], "declared a walk: the 2 MP come off the walking MP and the rest is walked");
+    b.stand_walk = Some((0, -1));
+    assert_eq!(modes(&b, run - 2), vec!["Run"], "declared a run: all of it is a run");
 }
 
 fn wide(l: &str, level: i64, f: Value) -> (&str, i64, Value) {
@@ -117,26 +121,43 @@ fn physical_kinds(b: &mut Battle, a: usize, t: usize) -> Vec<String> {
     o.iter().flat_map(|(k, v)| v.iter().map(move |x| format!("{}:{}", k, x.name))).collect()
 }
 
-/// CR-CMB2-PUSH (p.83): any standing 'Mech directly in front at the same level may be pushed. The list a person picks from holds a push only
-/// when it sends the target off the map or down two levels or more.
+/// CR-CMB2-PUSH (p.83): any standing 'Mech directly in front at the same level may be pushed, whatever lies behind it.
 #[test]
-fn gap_an_ordinary_push_is_not_offered() {
+fn an_ordinary_push_is_offered() {
+    use btsim_core::physical::{attack_options, base_tn_for};
     let two = |special: &[(&str, i64, Value)]| {
         let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), ("Atlas AS7-K.mtf", "0504", "N"), board(9, 9, special));
-        physical_kinds(&mut b, 0, 1)
+        (attack_options(&mut b, 0, 1, None).get("push").map(|v| (base_tn_for(&b, 0, 1) + v[0].mod_, v[0].damage.f())), b)
     };
-    let flat = two(&[]);
-    println!(">> flat ground: {:?}", flat);
-    assert!(flat.iter().any(|k| k.starts_with("punch")) && !flat.iter().any(|k| k.starts_with("push")));
-    let one_down = two(&[wide("0503", -1, json!({}))]);
-    assert!(!one_down.iter().any(|k| k.starts_with("push")));
-    let cliff = two(&[wide("0503", -2, json!({}))]);
-    assert!(cliff.iter().any(|k| k.starts_with("push")), "{:?}", cliff);
+    let (flat, b) = two(&[]);
+    assert_eq!(flat, Some((b.units[0].piloting - 1, 0.0)), "flat ground: Piloting Skill -1, no damage of its own");
+    for (level, drop) in [(-1, false), (2, false), (3, false), (-2, true)] {
+        let (p, _) = two(&[wide("0503", level, json!({}))]);
+        assert_eq!(p.expect("offered whatever lies behind the target").1 > 0.0, drop, "the hex behind at level {}", level);
+    }
+    // what forbids it: a prone target, another level, a target not directly in front, an arm's weapon fired, a target already pushed
+    let refused = |f: &dyn Fn(&mut Battle)| {
+        let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), ("Atlas AS7-K.mtf", "0504", "N"), board(9, 9, &[wide("0605", 1, json!({}))]));
+        f(&mut b);
+        !attack_options(&mut b, 0, 1, None).contains_key("push")
+    };
+    assert!(refused(&|b| b.units[1].prone = true));
+    assert!(refused(&|b| b.units[1].hex = Some("0605".into())));
+    assert!(refused(&|b| b.units[0].facing = "NE".into()));
+    assert!(refused(&|b| {
+        let ppc = btsim_core::damage_resolution::get_weapons(&b.units[0]).into_iter().find(|w| b.units[0].items[*w].name.contains("PPC")).unwrap();
+        b.units[0].weapons_fired_this_turn = Some([ppc].into_iter().collect());
+    }));
+    assert!(refused(&|b| { b.pushed_this_phase.push(1); }));
+    // and a computer player still makes only the pushes worth making
+    let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), ("Atlas AS7-K.mtf", "0504", "N"), board(9, 9, &[]));
+    let (_, picks, _) = btsim_core::physical::choose_attack(&mut b, 0, 1).expect("it has something better to do");
+    assert!(!picks[0].push, "{}", picks[0].name);
 }
 
-/// CR-CMB2-PUNCH / -KICK / -PUSH / -CLUB (pp.79-83): a limb whose weapons fired this turn cannot strike. Shots at a HEX are not remembered.
+/// CR-CMB2-PUNCH / -KICK / -PUSH / -CLUB (pp.79-83): a limb whose weapons fired this turn cannot strike, whatever they fired at.
 #[test]
-fn gap_a_limb_that_fired_at_a_hex_may_still_strike() {
+fn a_limb_that_fired_at_a_hex_cannot_strike() {
     use btsim_core::attack_resolution::{DeclChoice, RangedBot, SideReport};
     use btsim_core::battle::UnitId;
     use btsim_core::hex_attack::HexChoice;
@@ -184,7 +205,8 @@ fn gap_a_limb_that_fired_at_a_hex_may_still_strike() {
     let at_unit = punches(None);
     let at_hex = punches(Some("0502"));
     println!(">> punches after firing at the 'Mech {:?}, after firing at a hex {:?}", at_unit, at_hex);
-    assert!(at_hex.len() > at_unit.len());
+    assert_eq!(at_hex, at_unit, "the arm that fired the PPC does not punch either way");
+    assert_eq!(at_hex.len(), 1);
 }
 
 /// CR-CMB2-PHYSICAL-WATER (p.77): Depth 1 partial cover does not apply to an attack on the Punch Location Table from above the water.
@@ -347,14 +369,19 @@ fn two_on_two() -> Battle {
 
 /// CR-WEQ1-NARC-BEACON / CR-WEQ1-POD-HOMING (pp.188, 193): Narc-equipped missiles home on the pod whoever fires them.
 #[test]
-fn gap_a_friends_narc_pod_does_not_help() {
+fn a_friends_narc_pod_helps() {
     let mut b = two_on_two();
     let owner = b.units[1].side_name.clone().unwrap();
     assert_eq!(b.units[0].team, b.units[1].team);
     b.units[2].narc_pods.push(btsim_core::mech_state::NarcPod { kind: "homing".into(), effective: true, location: "Center Torso".into(), owner });
     let w = btsim_core::damage_resolution::get_weapons(&b.units[0]).into_iter().find(|w| b.units[0].items[*w].name.contains("LRM")).unwrap();
     let mine = btsim_core::electronics::control_for(&mut b, 0, w, 2, "narc");
-    assert_eq!((mine.tn, mine.cluster), (0, 0), "the friend's pod gives nothing");
+    assert_eq!((mine.tn, mine.cluster), (-1, 2), "the friend's pod marks the target for the whole team");
+    b.units[2].narc_pods[0].kind = "haywire".into();
+    assert_eq!(btsim_core::electronics::control_for(&mut b, 0, w, 2, "narc").tn, 0, "only a homing pod does");
+    b.units[2].narc_pods[0].kind = "homing".into();
+    b.units[2].narc_pods[0].owner = b.units[3].side_name.clone().unwrap();
+    assert_eq!(btsim_core::electronics::control_for(&mut b, 0, w, 2, "narc").tn, 0, "another team's pod does not");
     b.units[2].narc_pods[0].owner = b.units[0].side_name.clone().unwrap();
     let own = btsim_core::electronics::control_for(&mut b, 0, w, 2, "narc");
     assert_eq!((own.tn, own.cluster), (-1, 2), "its own pod does");
@@ -362,12 +389,12 @@ fn gap_a_friends_narc_pod_does_not_help() {
 
 /// CR-WEQ1-STREAK-LRM (p.187): the lock is lost with the attacker or the target inside any hostile Angel ECM's radius.
 #[test]
-fn gap_a_neighbours_angel_ecm_does_not_stop_a_streak() {
+fn any_angel_ecm_field_stops_a_streak() {
     let mut b = two_on_two();
     let w = btsim_core::damage_resolution::get_weapons(&b.units[0]).into_iter().find(|w| b.units[0].items[*w].name.contains("LRM")).unwrap();
     b.units[0].items[w].name = "CLStreakLRM10".into();
     b.units[0].items[w].canonical = None;
-    for (carrier, lock) in [(2, false), (3, true)] {
+    for (carrier, lock) in [(2, false), (3, false)] {
         let id = b.units[carrier].items.len() - 1;
         let kept = (b.units[carrier].items[id].name.clone(), b.units[carrier].items[id].category.clone());
         b.units[carrier].items[id].name = "Angel ECM Suite".into();
@@ -376,26 +403,70 @@ fn gap_a_neighbours_angel_ecm_does_not_stop_a_streak() {
         b.units[3].hex = Some("0511".into());
         assert!(btsim_core::electronics::angel_field(&b.units[carrier]));
         assert_eq!(btsim_core::electronics::control_for(&mut b, 0, w, 2, "standard").streak_lock, lock, "Angel on unit {}", carrier);
+        // the attacker alone inside the field, then nobody
+        for (h, in_field) in [("0307", true), ("1515", false)] {
+            b.units[2].hex = Some(if carrier == 2 { h } else { "0515" }.to_string());
+            b.units[3].hex = Some(if carrier == 3 { h } else { "1501" }.to_string());
+            assert_eq!(btsim_core::electronics::control_for(&mut b, 0, w, if carrier == 2 { 3 } else { 2 }, "standard").streak_lock, !in_field, "Angel on unit {} at {}", carrier, h);
+        }
+        b.units[2].hex = Some("0510".into());
+        // a standard suite never does
+        b.units[3].hex = Some("0511".into());
+        b.units[carrier].items[id].name = "Guardian ECM Suite".into();
+        assert!(btsim_core::electronics::control_for(&mut b, 0, w, 2, "standard").streak_lock);
         b.units[carrier].ecm_suites.clear();
         (b.units[carrier].items[id].name, b.units[carrier].items[id].category) = kept;
     }
 }
 
+/// CR-WEQ2-STANDARD-ACTIVE-PROBES / CR-WEQ2-BLOODHOUND-PROBE (p.197): the probe or its target inside any hostile ECM field; a Bloodhound only in an
+/// Angel one.
+#[test]
+fn any_ecm_field_blinds_a_probe() {
+    let mut b = two_on_two();
+    b.board = board(16, 16, &[]);
+    btsim_core::smoke::add(&mut b, "0507", btsim_core::smoke::LIGHT, 9, "test");
+    b.board_changed();
+    let h = btsim_core::attack_resolution::standing();
+    let trace = btsim_core::los::trace_los_path(xy("0505"), xy("0510"), &b.board, h, h).unwrap();
+    let w = btsim_core::damage_resolution::get_weapons(&b.units[0])[0];
+    let id = b.units[3].items.len() - 1;
+    b.units[3].items[id].category = Some("equipment".into());
+    b.units[3].ecm_suites = vec![id];
+    for (probe, suite, field, sees) in [
+        ("Beagle Active Probe", "Guardian ECM Suite", "1515", true),
+        ("Beagle Active Probe", "Guardian ECM Suite", "0512", false),
+        ("Beagle Active Probe", "Guardian ECM Suite", "0502", false),
+        ("Bloodhound Active Probe", "Guardian ECM Suite", "0512", true),
+        ("Bloodhound Active Probe", "Angel ECM Suite", "0512", false),
+    ] {
+        b.units[0].items[w].name = probe.into();
+        b.units[3].items[id].name = suite.into();
+        b.units[3].hex = Some(field.into());
+        let relief = btsim_core::smoke::probe_relief(&b, 0, 2, &trace);
+        assert_eq!(relief > 0, sees, "{} with a neighbour's {} at {}: {}", probe, suite, field, relief);
+    }
+}
+
 /// CR-WEQ1-SILVER-BULLET-GAUSS (p.184): a Cluster weapon of size 15, one point a pellet.
 #[test]
-fn gap_silver_bullets_hit_as_one_slug() {
+fn silver_bullets_hit_as_fifteen_pellets() {
     let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), ("Atlas AS7-K.mtf", "0504", "N"), board(9, 9, &[]));
     let w = btsim_core::damage_resolution::get_weapons(&b.units[0])[0];
     let row = b.db.lookup_equipment("ISSBGR").expect("the weapon is in the data").0.clone();
     let it = &mut b.units[0].items[w];
     it.name = "ISSBGR".into();
     it.canonical = None;
+    it.memo = Default::default();
     it.damage_type = row["damage_type"].as_str().map(|s| s.to_string());
     it.damage_per_shot = row["damage_per_shot"].as_i64();
     it.rack_size = None;
-    let plan = btsim_core::fire_modes::ShotPlan::plain();
-    assert_eq!(btsim_core::fire_modes::column(&mut b, 0, w, &plan), None, "no Cluster Hits roll");
-    assert_eq!(btsim_core::fire_modes::damage_per(&mut b, 0, w, &plan), Some(15), "fifteen points in one place");
+    use btsim_core::fire_modes as fm;
+    let plan = fm::ShotPlan::plain();
+    assert_eq!((fm::column(&mut b, 0, w, &plan), fm::damage_per(&mut b, 0, w, &plan), fm::grouping(&mut b, 0, w, &plan)), (Some(15), Some(1), 1), "C1/15");
+    assert!(!fm::aimable(&mut b, 0, w, &plan), "a Cluster weapon makes no aimed shot (p.70)");
+    assert_eq!(btsim_core::weapon_rules::weapon_tn_modifier(&mut b, 0, w, None), -1);
+    assert!(btsim_core::weapon_rules::targeting_computer_eligible(&mut b, 0, w), "still a direct-fire ballistic weapon");
 }
 
 /// CR-WEQ1-TYPE-AE (p.181): only units on the struck hex's level or one above, or whose line-of-sight level reaches it; never submerged ones.
@@ -450,4 +521,31 @@ fn unequal_numbers_examples() {
     let large = |r: Vec<(char, usize)>| r.iter().filter(|x| x.0 == 'A').map(|x| x.1).collect::<Vec<_>>();
     assert_eq!(large(runs(10, 18)), vec![2, 2, 2, 2, 2, 2, 2, 2, 1, 1]);
     assert_eq!(large(runs(5, 14)), vec![3, 3, 3, 3, 2]);
+}
+
+/// CR-CMB1-FIRING-WHILE-PRONE (p.67) and CR-APX-QUAD-FIRING-PRONE (p.238): the player chooses the arm (a quad short of a leg: the leg) it props itself
+/// up on. No weapon there, or in the legs, fires; everything else does.
+#[test]
+fn the_player_picks_the_propping_limb() {
+    use btsim_core::attack_resolution::{prone_fire, prop_limb, prop_limbs, weapon_locations};
+    let mut b = duel(("Griffin GRF-1N.mtf", "0505", "N"), ("Atlas AS7-K.mtf", "0504", "N"), board(9, 9, &[]));
+    let ppc = btsim_core::damage_resolution::get_weapons(&b.units[0]).into_iter().find(|w| b.units[0].items[*w].name.contains("PPC")).unwrap();
+    let gun = weapon_locations(&b.units[0])[&ppc][0].clone();
+    let other = if gun == "Right Arm" { "Left Arm" } else { "Right Arm" }.to_string();
+    assert!(prop_limbs(&b, 0).is_empty(), "a standing 'Mech props on nothing");
+    b.units[0].prone = true;
+    assert_eq!(prop_limbs(&b, 0).len(), 2);
+    assert_eq!(prop_limb(&b, 0), Some(other.clone()), "left to the engine: the arm with nothing to lose");
+    let name = b.units[0].side_name.clone().unwrap();
+    b.player.unit_mut(&name).prop = Some(gun.clone());
+    assert_eq!(prop_limb(&b, 0), Some(gun.clone()));
+    let (tn, out) = prone_fire(&b, 0).unwrap();
+    assert!(tn == 2 && out.contains(&ppc), "the PPC's arm holds the 'Mech up, so the PPC cannot fire");
+    b.player.unit_mut(&name).prop = Some(other);
+    assert!(!prone_fire(&b, 0).unwrap().1.contains(&ppc));
+    // a pick it can no longer keep falls back to the arm that is left; with none it cannot fire
+    b.units[0].locations.get_mut(if gun == "Right Arm" { "Left Arm" } else { "Right Arm" }).unwrap().destroyed = true;
+    assert_eq!(prop_limb(&b, 0), Some(gun.clone()));
+    b.units[0].locations.get_mut(gun.as_str()).unwrap().destroyed = true;
+    assert!(prone_fire(&b, 0).is_none());
 }

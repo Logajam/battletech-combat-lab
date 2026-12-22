@@ -108,7 +108,7 @@ fn fixed_tn_modifier(b: &mut Battle, u: UnitId, w: ItemId) -> i64 {
     if n.contains("REENGINEERED") || n.contains("RELASER") {
         return -1;
     }
-    if n.contains("SBGR") || n.contains("SILVERBULLET") {
+    if crate::weapon_profiles::is_silver_bullet(b, u, w) {
         return -1;
     }
     if n.starts_with("RL") || n.contains("ROCKETLAUNCHER") {

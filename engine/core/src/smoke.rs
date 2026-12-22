@@ -82,22 +82,20 @@ pub fn probe(mech: &Mech) -> Option<(i64, bool)> {
     best
 }
 
-fn jammed(b: &Battle, attacker: UnitId, target: UnitId, distance: i64, bloodhound: bool) -> bool {
+/// The probe sees nothing (Core p.197): it or its target is within a hostile ECM field, a Bloodhound's only within an Angel one.
+fn jammed(b: &Battle, attacker: UnitId, target: UnitId, bloodhound: bool) -> bool {
     use crate::electronics as el;
     if el::as_if_jammed(&b.units[attacker]) {
         return true;
     }
-    if !el::hostile_field(&b.units[target]) {
-        return false;
+    if !bloodhound && [attacker, target].iter().any(|&u| el::ecm_pod_hostile_to(b, attacker, u) || crate::chaff::unit_in_cloud(b, u)) {
+        return true;
     }
-    if bloodhound && !el::angel_field(&b.units[target]) {
-        return false;
-    }
-    distance <= el::field_radius(&b.units[target])
+    [attacker, target].iter().any(|&u| el::in_field_hostile_to(b, attacker, u, bloodhound))
 }
 
 /// The smoke to-hit points the attacker's probe ignores on this line.
-pub fn probe_relief(b: &Battle, attacker: UnitId, target: UnitId, trace: &LOSTrace, distance: i64) -> i64 {
+pub fn probe_relief(b: &Battle, attacker: UnitId, target: UnitId, trace: &LOSTrace) -> i64 {
     if b.units[attacker].shutdown || !trace.result.los {
         return 0;
     }
@@ -105,7 +103,7 @@ pub fn probe_relief(b: &Battle, attacker: UnitId, target: UnitId, trace: &LOSTra
     if !trace.steps.iter().any(|s| s.smoke_contrib != 0) {
         return 0;
     }
-    if jammed(b, attacker, target, distance, bloodhound) {
+    if jammed(b, attacker, target, bloodhound) {
         return 0;
     }
     trace.steps.iter().filter(|s| 0 < s.index && s.index <= rng).map(|s| s.smoke_contrib).sum()
