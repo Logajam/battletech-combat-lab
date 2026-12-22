@@ -12,6 +12,7 @@
 //!   HYDRA_MOVE_ORDER       S3 least to lose first, deciders last ["index": the engine's move index]
 //!   HYDRA_WAITING          a unit out ahead may decline a bad trade [false]
 //!   HYDRA_ATTENTION        the Oracle's attention share          ["range": the range rule]
+//!   HYDRA_LOOKAHEAD        a lone unit weighs the next turn's ground too (2026-12-22) [0]
 use crate::battle::{Battle, UnitId};
 use crate::fasthash::HashMap;
 use crate::hex_geometry;
@@ -37,6 +38,8 @@ pub struct HydraState {
     order: HashMap<String, HashMap<UnitId, (f64, f64)>>,
     /// WAITING: per unit, (the turn it last declined battle, how many turns in a row it has)
     waited: HashMap<UnitId, (i64, i64)>,
+    /// the next turn's ground: per unit, (the turn it last held its fire for a better one, how many times this battle)
+    held: HashMap<UnitId, (i64, i64)>,
     /// C3: per networked Hydra unit, the expected damage of its planned shots this battle (with the network, without)
     c3_shots: HashMap<UnitId, (f64, f64)>,
 }
@@ -523,11 +526,10 @@ fn xy(b: &Battle, u: UnitId) -> Option<(i64, i64)> {
 /// The EXCHANGE ORACLE for one enemy: per prepared option, (damage I deal it, damage it deals me). An enemy that has
 /// moved is taken where it stands (fixed pose); one that has not is a ghost: in its hex, having walked, turned to face
 /// each option.
-fn exchange(b: &mut Battle, mover: UnitId, enemy: UnitId, prepared: &[Opt], index: &HashMap<(String, &'static str, &'static str, i64), usize>, my_exp: &[f64; 4], its_exp: &[f64; 4]) -> Vec<(f64, f64)> {
+fn exchange(b: &mut Battle, ev: &mut MoveEvaluator, mover: UnitId, enemy: UnitId, prepared: &[Opt], index: &HashMap<(String, &'static str, &'static str, i64), usize>, my_exp: &[f64; 4], its_exp: &[f64; 4]) -> Vec<(f64, f64)> {
     let mut out = vec![(0.0, 0.0); prepared.len()];
     let label = b.units[enemy].hex.clone().unwrap();
     let e_xy = hex_geometry::parse_hex_label(&label).unwrap();
-    let mut ev = MoveEvaluator::new(b, mover, enemy).with_c3(b);
     let fixed = b.units[enemy].moved_this_turn || is_immobile(&b.units[enemy]);
     let mut put = |cands: Vec<crate::move_eval::Candidate>| {
         for c in cands {
@@ -555,7 +557,7 @@ fn exchange(b: &mut Battle, mover: UnitId, enemy: UnitId, prepared: &[Opt], inde
             put(ev.evaluate(b, &label, compass, walked, mode, walked, group, true));
         }
     }
-    indirect_exchange(b, mover, enemy, prepared, &mut out, my_exp, its_exp);
+    indirect_exchange(b, &mut IndirectKept::default(), mover, enemy, prepared, &mut out, my_exp, its_exp);
     out
 }
 
@@ -580,6 +582,15 @@ fn best_spot_extra(b: &Battle, spotters: &[UnitId], t: (i64, i64), th: crate::lo
         .min()
 }
 
+/// The indirect-fire estimates of one pair of units (`move_select::IndirectProfile`; None: no indirect weapons), kept while neither
+/// unit's state changes: by (the attacker's movement modifier, the target's, the spotting modifiers).
+#[derive(Default)]
+struct IndirectKept {
+    dealt: HashMap<(i64, i64, i64), Option<crate::move_select::IndirectProfile>>,
+    theirs: HashMap<(i64, i64, i64), Option<crate::move_select::IndirectProfile>>,
+    hidden: HashMap<(UnitId, i64, i64, i64), Option<crate::move_select::IndirectProfile>>,
+}
+
 /// INDIRECT FIRE IN THE EXCHANGE (2026-11-21; Daniel: think about "how would I program the desired outcome"). The engine's
 /// evaluator prices direct fire only, so a hex with no line of sight to `enemy` used to read 0 dealt and 0 received: a
 /// hidden LRM boat did nothing, and hiding was perfectly safe even from enemy LRMs with a spotter. Here (Core p.70):
@@ -591,7 +602,7 @@ fn best_spot_extra(b: &Battle, spotters: &[UnitId], t: (i64, i64), th: crate::lo
 ///     added to what the hex deals the enemy.
 /// Friends and the enemy's friends are taken where they stand (as the rest of the Mover takes unmoved units). A unit
 /// with no indirect weapons, or a battle with none, is untouched.
-fn indirect_exchange(b: &mut Battle, mover: UnitId, enemy: UnitId, prepared: &[Opt], out: &mut [(f64, f64)], my_exp: &[f64; 4], its_exp: &[f64; 4]) {
+fn indirect_exchange(b: &mut Battle, kept: &mut IndirectKept, mover: UnitId, enemy: UnitId, prepared: &[Opt], out: &mut [(f64, f64)], my_exp: &[f64; 4], its_exp: &[f64; 4]) {
     let Some(e_xy) = xy(b, enemy) else { return };
     let e_h = crate::attack_resolution::los_height(&b.units[enemy]);
     let m_h = crate::los::mech_height(false, crate::mech_state::is_superheavy(&b.units[mover]));
@@ -613,7 +624,6 @@ fn indirect_exchange(b: &mut Battle, mover: UnitId, enemy: UnitId, prepared: &[O
     };
     // the friend's spot of this enemy now (the same for every hidden hex of the mover)
     let our_spot = best_spot_extra(b, &friends, e_xy, e_h);
-    let mut dealt_profiles: HashMap<i64, Option<crate::move_select::IndirectProfile>> = HashMap::default();
     // the hidden friends a spot of this enemy would serve (only when no friend sees it now)
     let mut hidden: Vec<(UnitId, i64)> = Vec::new();
     if our_spot.is_none() {
@@ -626,8 +636,6 @@ fn indirect_exchange(b: &mut Battle, mover: UnitId, enemy: UnitId, prepared: &[O
             }
         }
     }
-    let mut their_profiles: HashMap<(i64, i64), Option<crate::move_select::IndirectProfile>> = HashMap::default();
-    let mut hidden_profiles: HashMap<(UnitId, i64), Option<crate::move_select::IndirectProfile>> = HashMap::default();
     let mut received_at: HashMap<String, Option<i64>> = HashMap::default();
     for (i, o) in prepared.iter().enumerate() {
         let o_xy = o.hex_xy();
@@ -642,7 +650,7 @@ fn indirect_exchange(b: &mut Battle, mover: UnitId, enemy: UnitId, prepared: &[O
                 let extra = crate::spotting::INDIRECT_MODIFIER + o.amm + crate::spotting::SPOTTER_ATTACKING_MODIFIER + line.los.modifier;
                 // the hidden friend at its move this turn (one still to move, standing still to fire)
                 let f_amm = if b.units[f].moved_this_turn { crate::combat::mode_to_amm(&b.units[f].move_mode) } else { 0 };
-                let p = hidden_profiles.entry((f, extra)).or_insert_with(|| crate::move_select::IndirectProfile::new(b, f, enemy, f_amm, e_tmm, extra));
+                let p = kept.hidden.entry((f, f_amm, e_tmm, extra)).or_insert_with(|| crate::move_select::IndirectProfile::new(b, f, enemy, f_amm, e_tmm, extra));
                 if let Some(p) = p.as_mut() {
                     out[i].0 += p.at(b, fd) * its_exp[0];
                 }
@@ -651,7 +659,7 @@ fn indirect_exchange(b: &mut Battle, mover: UnitId, enemy: UnitId, prepared: &[O
         }
         // a hidden hex: indirect fire both ways
         if let Some(extra) = our_spot {
-            let p = dealt_profiles.entry(o.amm).or_insert_with(|| crate::move_select::IndirectProfile::new(b, mover, enemy, o.amm, e_tmm, extra));
+            let p = kept.dealt.entry((o.amm, e_tmm, extra)).or_insert_with(|| crate::move_select::IndirectProfile::new(b, mover, enemy, o.amm, e_tmm, extra));
             if let Some(p) = p.as_mut() {
                 out[i].0 += p.at(b, d) * its_exp[0];
             }
@@ -665,7 +673,7 @@ fn indirect_exchange(b: &mut Battle, mover: UnitId, enemy: UnitId, prepared: &[O
             }
         };
         if let Some(extra) = extra {
-            let p = their_profiles.entry((extra, o.tmm)).or_insert_with(|| crate::move_select::IndirectProfile::new(b, enemy, mover, e_amm, o.tmm, extra));
+            let p = kept.theirs.entry((e_amm, o.tmm, extra)).or_insert_with(|| crate::move_select::IndirectProfile::new(b, enemy, mover, e_amm, o.tmm, extra));
             if let Some(p) = p.as_mut() {
                 out[i].1 += p.at(b, d) * my_exp[0];
             }
@@ -783,9 +791,13 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
     let friends: Vec<UnitId> = mine.iter().map(|e| e.unit).filter(|u| *u != mover && b.units[*u].hex.is_some()).collect();
     // one exchange table per enemy weighed: (enemy, its price, what else it could shoot at, per option (dealt, received))
     let mut tables: Vec<(UnitId, f64, f64, Vec<(f64, f64)>)> = Vec::new();
+    // the evaluators made on the way (this unit against each enemy; each enemy that answers against this unit): the look ahead goes on with them
+    let mut evs: Evaluators = Default::default();
     for &e in &relevant {
         let its_exp = soft(Side::new(b, e, true).exposure);
-        let table = exchange(b, mover, e, &prepared, &index, &my_exp, &its_exp);
+        let mut ev = MoveEvaluator::new(b, mover, e).with_c3(b);
+        let table = exchange(b, &mut ev, mover, e, &prepared, &index, &my_exp, &its_exp);
+        evs.0.insert(e, ev);
         let p_e = price.get(&e).copied().unwrap_or(1.0);
         // what else this enemy could be shooting at: its best friend-target (the attention share)
         let elsewhere = elsewhere_of(b, memo, e, &friends, &price, &guns);
@@ -865,18 +877,31 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
                     }
                 }
             }
-            let po = playout(b, memo, mover, &friends, &prepared, &short, &tables, &price, &guns, my_price, &my_exp);
+            let mut ahead: Vec<Ahead> = Vec::new();
+            let po = playout(b, memo, mover, &friends, &prepared, &short, &tables, &price, &guns, my_price, &my_exp, &mut evs);
             if let Some((note, scored_short)) = po {
                 best = None;
-                for (i, lines, elsewhere) in scored_short {
+                for (i, lines, elsewhere, ended) in scored_short {
                     let (g, _, c) = weigh_lines(&tables, &lines, &elsewhere, my_price, i);
                     let sc = rate(g, c, risks[i]);
+                    ahead.push(Ahead { rate: sc, option: i, gain: g, cost: c, ended, elsewhere: elsewhere.clone() });
                     if best.is_none_or(|(bs, _, _)| sc > bs) {
                         best = Some((sc, i, None));
                         best_lines = Some((lines, elsewhere));
                     }
                 }
                 reply_note = note;
+            } else {
+                ahead = short.iter().map(|&i| { let (g, _, c) = weigh(i, None); Ahead { rate: rate(g, c, risks[i]), option: i, gain: g, cost: c, ended: Vec::new(), elsewhere: HashMap::default() } }).collect();
+            }
+            // the next turn's ground: only for the last (or only) unit of its side (in teams it gained nothing, see LOOKAHEAD_WAITS)
+            let looks = mine.len() == 1;
+            if let Some((sc, i)) = if looks { look_ahead(b, mover, &prepared, ahead, &tables, my_price, d0, r0, &risks, evs) } else { None } {
+                if best.is_none_or(|(_, bi, _)| bi != i) {
+                    best = Some((sc, i, None));
+                    best_lines = None;
+                    reply_note.push_str("; the next turn's ground decided");
+                }
             }
         }
     } else if !unmoved.is_empty() && depth >= 2 && !scored.is_empty() {
@@ -1012,6 +1037,246 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
 }
 
 // =============================================================================================================
+// THE NEXT TURN'S GROUND (switch HYDRA_LOOKAHEAD, 2026-12-22)
+// =============================================================================================================
+/// A candidate spot for the look ahead: its rate this turn, option index, gain, cost, where the units still to move are expected
+/// to end, and what else each enemy could shoot at then.
+struct Ahead {
+    rate: f64,
+    option: usize,
+    gain: f64,
+    cost: f64,
+    ended: Vec<(UnitId, crate::playout::Pose)>,
+    elsewhere: HashMap<UnitId, f64>,
+}
+
+/// The evaluators of one move decision: this unit against an enemy, by enemy; an enemy against this unit, by enemy.
+type Evaluators = (HashMap<UnitId, MoveEvaluator>, HashMap<UnitId, MoveEvaluator>);
+
+/// The enemies one look ahead weighs: the nearest to the spot, at most this many.
+const LOOKAHEAD_FOES: usize = 4;
+/// The best spots of this turn it looks at, at most (12 and 30 did no better in duels).
+const LOOKAHEAD_SPOTS: usize = 8;
+/// How much of this turn it may give up for the next: only spots whose rate is within this share of the best one are looked at.
+/// Next turn's promise is a guess, and without this limit a unit that can always get somewhere better next turn (a jumper) paid
+/// for it every turn and never collected: the Griffin duel went 44 - 73, with it 67 - 49 (INTEGRATION__HYDRA.md "Making the enemy come").
+const LOOKAHEAD_BAND: f64 = 0.05;
+/// A spot that deals less than this part of the best spot's damage is a wait: the unit holds its fire for a better exchange.
+const LOOKAHEAD_FIRE: f64 = 0.5;
+/// How many waits a unit has in one battle. Making the enemy come is most of what the look ahead wins (14 duels against Hydra without
+/// it: 0 waits level, 3 waits 54%, 8 waits 58%, no limit 58%), but two Hydras with no limit hid from each other to the turn cap.
+/// In a team it won nothing, neither for each unit by itself nor for the whole team until first contact, so there it is not used.
+const LOOKAHEAD_WAITS: i64 = 8;
+
+/// The best few spots of this turn, scored again with what the NEXT turn offers from there. A spot is where the unit stands
+/// when the next Movement Phase opens; one step of cover or range now can hand the enemy the better ground then. For each
+/// of the best spots, with everyone where the play-out left them, the next turn is weighed as a coin toss for Initiative:
+///   * half the time the enemies have moved and this unit takes its best spot against all of them (the Mover's own score:
+///     the best single gain, the summed cost, each enemy by the share of its attention);
+///   * half the time each enemy takes its own best answer to this unit where it stands (the play-out's responder).
+/// Each unit sees the others where they stand, having walked, turned to face it (the Mover's ghost). The next turn counts
+/// HYDRA_LOOKAHEAD (default 1; 0 turns the look off) of this one in the Mover's own score:
+///     (d0 + gain + w x next gain) / (r0 + cost + risk + w x next cost)
+#[allow(clippy::too_many_arguments)]
+fn look_ahead(b: &mut Battle, mover: UnitId, prepared: &[Opt], mut spots: Vec<Ahead>, tables: &[(UnitId, f64, f64, Vec<(f64, f64)>)], my_price: f64, d0: f64, r0: f64, risks: &[f64], mut evs: Evaluators) -> Option<(f64, usize)> {
+    let w = if b.cfg.has("HYDRA_LOOKAHEAD") { b.cfg.f("HYDRA_LOOKAHEAD") } else { 1.0 };
+    if w <= 0.0 || spots.len() < 2 {
+        return None;
+    }
+    spots.sort_by(|x, y| crate::fcmp::fcmp(y.rate, x.rate).then(x.option.cmp(&y.option)));
+    spots.truncate(LOOKAHEAD_SPOTS);
+    let floor = spots[0].rate * (1.0 - LOOKAHEAD_BAND);
+    // a spot that gives up more than half of the damage on offer is a WAIT, and a unit has only so many in a battle
+    let least = spots[0].gain * LOOKAHEAD_FIRE;
+    let turn = b.units[mover].turn_number;
+    let mut used = b.hydra.held.get(&mover).copied().unwrap_or((-1, 0));
+    if used.0 == turn {
+        used.1 -= 1; // asked again in the same turn (a re-planned move): the earlier answer does not count
+    }
+    let may_wait = used.1 < LOOKAHEAD_WAITS;
+    if spots[0].gain <= 0.0 && !may_wait {
+        return None;
+    }
+    spots.retain(|a| a.rate >= floor && (may_wait || a.gain >= least));
+    if spots.len() < 2 {
+        return None;
+    }
+    let mut best: Option<(f64, f64, usize)> = None;
+    let gain_of: HashMap<usize, f64> = spots.iter().map(|a| (a.option, a.gain)).collect();
+    let mut grounds: HashMap<UnitId, (Ground, Ground)> = HashMap::default();
+    for a in spots {
+        let o = &prepared[a.option];
+        let mut poses = crate::playout::Poses::new();
+        for (u, p) in &a.ended {
+            poses.pose(b, *u, &crate::playout::Pose { moved_this_turn: false, ..p.clone() });
+        }
+        let mut foes: Vec<(i64, UnitId, f64, f64)> = tables.iter().filter_map(|t| xy(b, t.0).map(|p| (hex_distance(p, o.hex_xy()), t.0, t.1, a.elsewhere.get(&t.0).copied().unwrap_or(t.2)))).collect();
+        foes.sort_by_key(|f| (f.0, f.1));
+        foes.truncate(LOOKAHEAD_FOES);
+        for &(_, e, _, _) in &foes {
+            if !a.ended.iter().any(|(u, _)| *u == e) {
+                let p = crate::playout::Pose::of(b, e);
+                poses.pose(b, e, &crate::playout::Pose { moved_this_turn: false, ..p });
+            }
+        }
+        let here = crate::playout::Pose { hex: Some(o.label.clone()), facing: o.facing_compass.to_string(), move_mode: o.mode.to_string(), move_fc: o.fc, mp_spent: o.mp_spent, movement_heat: o.move_heat, moved_this_turn: false };
+        poses.pose(b, mover, &here);
+        let (g2, c2) = next_exchange(b, mover, &foes, &mut grounds, &mut evs, my_price, d0, r0);
+        poses.restore(b);
+        let v = (d0 + a.gain + w * g2) / (r0 + a.cost + risks[a.option] + w * c2).max(1e-9);
+        if best.is_none_or(|(bv, _, _)| v > bv) {
+            best = Some((v, a.rate, a.option));
+        }
+    }
+    if best.is_some_and(|(_, _, i)| gain_of[&i] <= 0.0 || gain_of[&i] < least) {
+        b.hydra.held.insert(mover, (turn, used.1 + 1));
+    }
+    best.map(|(_, sc, i)| (sc, i))
+}
+
+/// One unit's side of the look ahead against one enemy, made once a decision: the evaluator (its figures are kept from spot to
+/// spot), both exposures, and the states it can reach from each place it is stood on.
+struct Ground {
+    who: UnitId,
+    at: UnitId,
+    ev: MoveEvaluator,
+    my_exp: [f64; 4],
+    its_exp: [f64; 4],
+    indirect: Option<IndirectKept>,
+    reach: HashMap<(String, String), std::rc::Rc<Vec<Opt>>>,
+}
+
+impl Ground {
+    fn new(b: &mut Battle, who: UnitId, at: UnitId, ev: Option<MoveEvaluator>) -> Ground {
+        let my_exp = soft(Side::new(b, who, true).exposure);
+        let its_exp = soft(Side::new(b, at, true).exposure);
+        let ev = ev.unwrap_or_else(|| MoveEvaluator::new(b, who, at).with_c3(b));
+        // spotting for a hidden friend is this turn's business (its line is worked out for the mover's own spots): next turn only these two
+        let any = !crate::spotting::indirect_capable(b, who).is_empty() || !crate::spotting::indirect_capable(b, at).is_empty();
+        let indirect = any.then(IndirectKept::default);
+        Ground { who, at, ev, my_exp, its_exp, indirect, reach: HashMap::default() }
+    }
+
+    /// The states `who` can reach from where it now stands (posed).
+    fn options(&mut self, b: &mut Battle) -> std::rc::Rc<Vec<Opt>> {
+        let key = (b.units[self.who].hex.clone().unwrap_or_default(), b.units[self.who].facing.clone());
+        if let Some(o) = self.reach.get(&key) {
+            return o.clone();
+        }
+        let mut side = Side::new(b, self.who, true);
+        let states = move_select::opponent_options(b, self.who, &mut side);
+        let o = std::rc::Rc::new(self.ev.prepare(b, &states));
+        self.reach.insert(key, o.clone());
+        o
+    }
+
+    /// `who`'s line at each of `options` next turn (damage dealt, damage taken, each where it lands), with `at` standing where it is
+    /// posed, having walked, turned to face each spot (the ghost of `exchange`; one that cannot move keeps its facing).
+    fn lines(&mut self, b: &mut Battle, options: &[&Opt]) -> Vec<(f64, f64)> {
+        let label = b.units[self.at].hex.clone().unwrap();
+        let there = hex_geometry::parse_hex_label(&label).unwrap();
+        let fixed = is_immobile(&b.units[self.at]);
+        let walked = if fixed { 0 } else { compute_walk_mp(&b.units[self.at]).max(0) };
+        let mode = if walked > 0 { "Walk" } else { "Stand Still" };
+        let mut out = vec![(0.0, 0.0); options.len()];
+        let mut groups: Vec<(Vec<usize>, Vec<Opt>)> = vec![(Vec::new(), Vec::new()); 6];
+        for (k, o) in options.iter().enumerate() {
+            if o.hex_xy() == there {
+                continue;
+            }
+            let f = if fixed { hex_geometry::compass_to_facing(&b.units[self.at].facing).unwrap_or(0) } else { crate::combat::direction_facing(there, o.hex_xy()).unwrap_or(0) };
+            let g = &mut groups[f.rem_euclid(6) as usize];
+            g.0.push(k);
+            g.1.push((*o).clone());
+        }
+        for (f, (at, group)) in groups.iter().enumerate() {
+            if group.is_empty() {
+                continue;
+            }
+            let compass = hex_geometry::facing_to_compass(f as i64).unwrap();
+            let cands = self.ev.evaluate(b, &label, compass, walked, mode, walked, group, true);
+            let mut lines = vec![(0.0, 0.0); group.len()];
+            // the candidates come in the group's order; a spot with no line at all is left out
+            let mut i = 0;
+            for c in cands {
+                while i < group.len() && !same_spot(&group[i], &c) {
+                    i += 1;
+                }
+                if i == group.len() {
+                    break;
+                }
+                lines[i] = (c.dealt * self.its_exp[side_ix(c.side_on_defender)], c.received * self.my_exp[side_ix(c.side_on_mover)]);
+                i += 1;
+            }
+            if let Some(kept) = self.indirect.as_mut() {
+                indirect_exchange(b, kept, self.who, self.at, group, &mut lines, &self.my_exp, &self.its_exp);
+            }
+            for (k, l) in at.iter().zip(lines) {
+                out[*k] = l;
+            }
+        }
+        out
+    }
+}
+
+/// The spots that face `there` within a hexside (a unit that fights next turn turns to it), on no hex of `taken`.
+fn facing_spots<'a>(options: &'a [Opt], there: (i64, i64), taken: &[(i64, i64)]) -> Vec<&'a Opt> {
+    options
+        .iter()
+        .filter(|o| {
+            let at = o.hex_xy();
+            !taken.contains(&at) && matches!((o.facing - crate::combat::direction_facing(at, there).unwrap_or(0)).rem_euclid(6), 0 | 1 | 5)
+        })
+        .collect()
+}
+
+/// The next turn from where everyone stands (priced damage this unit deals, priced damage it takes): the mean of this unit's best
+/// spot against `foes` (distance, enemy, its price, what else it could shoot at) and each foe's best answer to it.
+fn next_exchange(b: &mut Battle, mover: UnitId, foes: &[(i64, UnitId, f64, f64)], grounds: &mut HashMap<UnitId, (Ground, Ground)>, evs: &mut Evaluators, my_price: f64, d0: f64, r0: f64) -> (f64, f64) {
+    let Some(&(_, nearest, _, _)) = foes.first() else { return (0.0, 0.0) };
+    for f in foes {
+        if !grounds.contains_key(&f.1) {
+            let pair = (Ground::new(b, mover, f.1, evs.0.remove(&f.1)), Ground::new(b, f.1, mover, evs.1.remove(&f.1)));
+            grounds.insert(f.1, pair);
+        }
+    }
+    let share = |hurt: f64, els: f64| if hurt > 0.0 { hurt * hurt / (hurt + els) } else { 0.0 };
+    let taken: Vec<(i64, i64)> = foes.iter().filter_map(|f| xy(b, f.1)).collect();
+    // this unit moves after them
+    let options = grounds.get_mut(&nearest).unwrap().0.options(b);
+    let near_xy = xy(b, nearest).unwrap();
+    let spots = facing_spots(&options, near_xy, &taken);
+    let mut sums: Vec<(f64, f64)> = vec![(0.0, 0.0); spots.len()];
+    for &(_, e, p_e, els) in foes {
+        for (s, l) in sums.iter_mut().zip(grounds.get_mut(&e).unwrap().0.lines(b, &spots)) {
+            s.0 = s.0.max(p_e * l.0);
+            s.1 += share(my_price * l.1, els);
+        }
+    }
+    let after = sums.iter().copied().max_by(|x, y| crate::fcmp::fcmp((d0 + x.0) / (r0 + x.1).max(1e-9), (d0 + y.0) / (r0 + y.1).max(1e-9))).unwrap_or((0.0, 0.0));
+    // they move after this unit
+    let mut before = (0.0f64, 0.0f64);
+    let here = xy(b, mover).unwrap();
+    for &(_, e, p_e, els) in foes {
+        let g = &mut grounds.get_mut(&e).unwrap().1;
+        let options = g.options(b);
+        let spots = facing_spots(&options, here, &[here]);
+        let mut best: Option<(f64, (f64, f64))> = None;
+        for l in g.lines(b, &spots) {
+            let v = my_price * l.0 - p_e * l.1;
+            if best.is_none_or(|(bv, _)| v > bv) {
+                best = Some((v, l));
+            }
+        }
+        if let Some((_, l)) = best {
+            before.0 = before.0.max(p_e * l.1);
+            before.1 += share(my_price * l.0, els);
+        }
+    }
+    ((after.0 + before.0) / 2.0, (after.1 + before.1) / 2.0)
+}
+
+// =============================================================================================================
 // S4: MOVEMENT ATTACKS (charge, death from above)
 // =============================================================================================================
 /// The best charge or death from above of this move, in Hydra's currency: (rate, the pick, a note). None when no
@@ -1055,7 +1320,8 @@ fn movement_attack(b: &mut Battle, mover: UnitId, me: &mut Side, standup_mp: Opt
                     continue;
                 }
                 let e_exp = soft(Side::new(b, *e, true).exposure);
-                let line = exchange(b, mover, *e, &one, &idx, my_exp, &e_exp);
+                let mut ev = MoveEvaluator::new(b, mover, *e).with_c3(b);
+                let line = exchange(b, &mut ev, mover, *e, &one, &idx, my_exp, &e_exp);
                 lines.insert(*e, line[0]);
             }
             let (g, _, c) = weigh_lines_only(tables, &lines, my_price);
@@ -1119,6 +1385,10 @@ fn weigh_lines(tables: &[(UnitId, f64, f64, Vec<(f64, f64)>)], lines: &HashMap<U
     (gain, on, cost)
 }
 
+/// A candidate spot as the play-out left it: (option index, judged lines per enemy, judged "elsewhere" per enemy, where each
+/// responder ended).
+type PlayedOut = (usize, HashMap<UnitId, (f64, f64)>, HashMap<UnitId, f64>, Vec<(UnitId, crate::playout::Pose)>);
+
 /// One responder, prepared once per decision: its reachable spots, seen against its counterpart (an enemy answers the
 /// mover; a friend answers the weighed enemy nearest it).
 struct Responder {
@@ -1130,6 +1400,11 @@ struct Responder {
     exp: [f64; 4],
 }
 
+/// Is this candidate the evaluator's answer for option `o`? (It answers in the options' order, leaving out spots with no line.)
+fn same_spot(o: &Opt, c: &crate::move_eval::Candidate) -> bool {
+    o.facing_compass == c.facing && o.mode == c.mode && o.fc == c.fc && o.label == c.hex
+}
+
 /// THE PLAY-OUT. For each candidate spot of the mover: the responders, in the order they will move (Battle::move_queue),
 /// each pick their best answer against the picture so far and are POSED there; the POSITION JUDGE then reads the final
 /// picture: an enemy responder's line is the exchange with the mover from where it ended, and every weighed enemy's
@@ -1137,7 +1412,7 @@ struct Responder {
 /// near draws fire. Every pose is undone before the next spot. None when nobody is left to respond.
 /// Returns the note and, per candidate spot: (option index, judged lines, judged "elsewhere").
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
-fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[UnitId], prepared: &[Opt], short: &[usize], tables: &[(UnitId, f64, f64, Vec<(f64, f64)>)], price: &HashMap<UnitId, f64>, guns: &HashMap<UnitId, f64>, my_price: f64, my_exp: &[f64; 4]) -> Option<(String, Vec<(usize, HashMap<UnitId, (f64, f64)>, HashMap<UnitId, f64>)>)> {
+fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[UnitId], prepared: &[Opt], short: &[usize], tables: &[(UnitId, f64, f64, Vec<(f64, f64)>)], price: &HashMap<UnitId, f64>, guns: &HashMap<UnitId, f64>, my_price: f64, my_exp: &[f64; 4], evs: &mut Evaluators) -> Option<(String, Vec<PlayedOut>)> {
     let weighed: Vec<UnitId> = tables.iter().map(|t| t.0).collect();
     let m_xy = xy(b, mover)?;
     // THE RESPONDERS: still to move, on the board, free to move (prone, immobile, stuck: fixed, never a responder)
@@ -1189,6 +1464,7 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
         let o = &prepared[i];
         let mut poses = crate::playout::Poses::new();
         let mut lines: HashMap<UnitId, (f64, f64)> = HashMap::default();
+        let mut ended: Vec<(UnitId, crate::playout::Pose)> = Vec::new();
         for r in responders.iter_mut() {
             // where the counterpart stands in the picture so far
             let (c_label, c_facing, c_fc, c_mode, c_mp, c_exp, p_c) = if r.enemy {
@@ -1220,6 +1496,7 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
                 }
                 let pose = crate::playout::Pose { hex: Some(c.hex.clone()), facing: c.facing.to_string(), move_mode: c.mode.to_string(), move_fc: c.fc, mp_spent: c.mp_spent, movement_heat: c.movement_heat, moved_this_turn: true };
                 poses.pose(b, r.unit, &pose);
+                ended.push((r.unit, pose));
             }
         }
         // THE POSITION JUDGE: every weighed enemy's "what else could it shoot at", from the final picture
@@ -1229,9 +1506,14 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
             elsewhere.insert(e, els);
         }
         poses.restore(b);
-        out.push((i, lines, elsewhere));
+        out.push((i, lines, elsewhere, ended));
     }
     let note = format!("; play-out of {} spots, responders {}", short.len(), names.join(", "));
+    for r in responders {
+        if r.enemy {
+            evs.1.insert(r.unit, r.ev);
+        }
+    }
     Some((note, out))
 }
 
