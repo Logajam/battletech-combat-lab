@@ -6,10 +6,10 @@
 
 === TURN 1 ===
   Initiative: Blue lost the roll, moves first (rolled Red 5, Blue 4).
-  [Movement select] Blue: Hydra: rate 7.016 = (team 27.7 + gain 1.04 on Red) / (team 4.1 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 348 spots; play-out of 41 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 7.651 = (team 28.3 + gain 1.07 on Red) / (team 3.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 348 spots; play-out of 41 spots, responders Red)
   [Movement] Blue: 0508 N -> 0508 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 3)
     Red: MASC (turn 1 in a row) needs 3, rolled 7 - works.
-  [Movement select] Red: Hydra: rate 0.233 = (team 4.1 + gain 12.34 on Blue) / (team 27.7 + cost 42.91 + risk 0.00) (1 of 1 enemies weighed, 1461 spots)
+  [Movement select] Red: Hydra: rate 0.214 = (team 3.8 + gain 11.59 on Blue) / (team 28.3 + cost 43.92 + risk 0.00) (1 of 1 enemies weighed, 1461 spots)
   [Movement] Red: 0505 S -> 0509 NW, Run (14 MP, 10 hexes, 2 heat; budget walk 7 / run 14 / jump 0)
   [Ranged] Red raises its Right Arm shield (p.195).
   [Ranged] Blue reverses its arms (Red is in its torso's rear arc after that).
@@ -80,9 +80,9 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 6.
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 7).
 Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 11.
   Success - Valiant VLN-3T is standing (remaining running MP 0).
-  [Movement select] Red: Hydra: rate 0.191 = (team 8.8 + gain 4.62 on Blue) / (team 32.0 + cost 38.60 + risk 0.00) (1 of 1 enemies weighed, 6 spots; play-out of 1 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 0.162 = (team 5.9 + gain 11.71 on Blue) / (team 44.9 + cost 63.51 + risk 0.00) (1 of 1 enemies weighed, 6 spots; play-out of 1 spots, responders Blue)
   [Movement] Red: 0509 NW -> 0509 NE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
-  [Movement select] Blue: Hydra: rate 6.354 = (team 32.0 + gain 24.20 on Red) / (team 8.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 227 spots)
+  [Movement select] Blue: Hydra: rate 13.478 = (team 44.9 + gain 34.00 on Red) / (team 5.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 227 spots)
   [Movement] Blue: 0508 N -> 0209 N, Jump (3 MP, 3 hexes, 3 heat; budget walk 1 / run 2 / jump 3)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).

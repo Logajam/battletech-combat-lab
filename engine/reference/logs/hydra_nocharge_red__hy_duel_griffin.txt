@@ -1,7 +1,7 @@
 # scenario hy_duel_griffin, Hydra drives Red, HYDRA_MOVEMENT_ATTACKS=false
-# seed 1: winner Blue, 77 turns
-#   Red: 44.0 of 243.0 armor + structure left, team destroyed True, units 1, 10 hits of 62 attacks, 92.0 damage dealt
-#   Blue: 145.0 of 243.0 armor + structure left, team destroyed False, units 1, 13 hits of 50 attacks, 117.0 damage dealt
+# seed 1: winner Blue, 70 turns
+#   Red: 148.0 of 243.0 armor + structure left, team destroyed True, units 1, 4 hits of 60 attacks, 36.0 damage dealt
+#   Blue: 201.0 of 243.0 armor + structure left, team destroyed False, units 1, 7 hits of 45 attacks, 62.0 damage dealt
 # log
   Deployment: Blue home edge W (0101-0117).
   Deployment: Blue placed at 0105.
@@ -1025,7 +1025,7 @@ Blue: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled
 
 === TURN 59 ===
   Initiative: Red lost the roll, moves first (rolled Red 2, Blue 5).
-  [Movement select] Red: Hydra: rate 0.454 = (team 2.1 + gain 0.16 on Blue) / (team 3.8 + cost 1.28 + risk 0.00) (1 of 1 enemies weighed, 636 spots; play-out of 53 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 0.436 = (team 2.1 + gain 0.16 on Blue) / (team 3.8 + cost 1.30 + risk 0.00) (1 of 1 enemies weighed, 636 spots; play-out of 53 spots, responders Blue)
   [Movement] Red: 0203 NE -> 0308 NE, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Blue: score 622.034 = dealt 1.21 x0.99 + (HP 300.0 - received 0.19 x0.90 - PSR 0.00) / enemy future 1.00 x my future 2.07 [enemy held at 0308; 149 spots with LOS]
   [Movement] Blue: 0503 SE -> 0503 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
@@ -1056,521 +1056,183 @@ Blue: Attack Phase PSR: needs 5 (G piloting skill 5 + O missed a kick 0). Rolled
 
 === TURN 61 ===
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 9).
-  [Movement select] Red: Hydra: rate 0.795 = (team 3.0 + gain 0.00 on nobody) / (team 3.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 836 spots; play-out of 64 spots, responders Blue)
-  [Movement] Red: 0212 N -> 0217 N, Walk (5 MP, 5 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
-  [Movement select] Blue: score 597.746 = dealt 0.00 x1.01 + (HP 300.0 - received 0.00 x1.12 - PSR 0.00) / enemy future 1.00 x my future 1.99 [enemy held at 0217; 171 spots with LOS]
-  [Movement] Blue: 1005 NE -> 1207 NW, Jump (5 MP, 3 hexes, 3 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red -> Blue: range 15, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 15 = max 4 + sink 12 - current 0 - movement 1 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 15, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods on the line 1); firing nothing (weapon heat 0 of budget 13 = max 4 + sink 12 - current 0 - movement 3 - other 0; expected dmg 0.00)
-  [Heat] Red: 0 + movement 1 + weapons 0 + engine 0 - sinks 12 -> 0
-  [Heat] Blue: 0 + movement 3 + weapons 0 + engine 0 - sinks 12 -> 0
-  -- end of turn 61: Red @ 0217 N: HP 157, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 61: Blue @ 1207 NW: HP 211, pilot hits 0, engine 0, gyro 0, heat 0
+  [Movement select] Red: Hydra: rate 0.767 = (team 3.0 + gain 3.40 on Blue) / (team 3.9 + cost 4.39 + risk 0.00) (1 of 1 enemies weighed, 836 spots; play-out of 64 spots, responders Blue)
+  [Movement] Red: 0212 N -> 0408 SE, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Blue: score 597.396 = dealt 0.52 x0.99 + (HP 300.0 - received 0.48 x0.90 - PSR 0.00) / enemy future 1.00 x my future 1.99 [enemy held at 0408; 184 spots with LOS]
+  [Movement] Blue: 1005 NE -> 1207 S, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Ranged] Red -> Blue: range 8, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.45)
+  [Ranged] Red fires in order: ['PPC', 'LRM 10'].
+    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 9 -> miss
+    LRM 10: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 7 -> miss [IS Ammo LRM-10: 4 shots left]
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 8, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.45)
+  [Ranged] Blue fires in order: ['PPC', 'LRM 10'].
+    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 8 -> miss
+    LRM 10: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + O woods in the target's hex 1 + R medium range 2), rolled 6 -> miss [IS Ammo LRM-10: 0 shots left]
+  [Heat] Red: 0 + movement 2 + weapons 14 + engine 0 - sinks 12 -> 4
+  [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 12 -> 4
+  -- end of turn 61: Red @ 0408 SE: HP 157, pilot hits 1, engine 0, gyro 0, heat 4
+  -- end of turn 61: Blue @ 1207 S: HP 211, pilot hits 0, engine 0, gyro 0, heat 4
 
 === TURN 62 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
-  [Movement select] Blue: score 586.856 = dealt 0.18 x1.00 + (HP 300.0 - received 0.00 x1.12 - PSR 0.00) / enemy future 1.00 x my future 1.96 [two-ply, 188 of 1069 spots (grid search) x 473 replies (short list); modeled reply Red -> 0317 NE Walk]
-  [Movement] Blue: 1207 NW -> 1604 NW, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red: Hydra: rate 0.918 = (team 3.0 + gain 0.65 on Blue) / (team 3.8 + cost 0.19 + risk 0.00) (1 of 1 enemies weighed, 473 spots)
-  [Movement] Red: 0217 N -> 0814 NE, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 14, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods in the target's hex 1); firing ['LRM 10'] (weapon heat 4 of budget 11 = max 4 + sink 12 - current 0 - movement 5 - other 0; expected dmg 0.18)
-    LRM 10: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods in the target's hex 1 + R medium range 2), rolled 6 -> miss [IS Ammo LRM-10: 0 shots left]
-  [Ranged] Red -> Blue: range 14, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['LRM 10'] (weapon heat 4 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.53)
-    LRM 10: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 8 -> miss [IS Ammo LRM-10: 4 shots left]
-  [Heat] Red: 0 + movement 2 + weapons 4 + engine 0 - sinks 12 -> 0
-  [Heat] Blue: 0 + movement 5 + weapons 4 + engine 0 - sinks 12 -> 0
-  -- end of turn 62: Red @ 0814 NE: HP 157, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 62: Blue @ 1604 NW: HP 211, pilot hits 0, engine 0, gyro 0, heat 0
+  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 2).
+  [Movement select] Blue: score 571.284 = dealt 0.35 x1.00 + (HP 300.0 - received 0.60 x1.12 - PSR 0.00) / enemy future 1.00 x my future 1.91 [two-ply, 169 of 1098 spots (grid search) x 1050 replies (short list); modeled reply Red -> 1108 S Run]
+  [Movement] Blue: 1207 S -> 1214 S, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Red: Hydra: rate 0.806 = (team 2.1 + gain 0.60 on Blue) / (team 2.9 + cost 0.38 + risk 0.00) (1 of 1 enemies weighed, 1050 spots)
+  [Movement] Red: 0408 SE -> 1108 NE, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
+  [Ranged] Blue -> Red: range 7, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1); firing ['PPC'] (weapon heat 10 of budget 10 = max 4 + sink 12 - current 4 - movement 2 - other 0; expected dmg 0.28)
+    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 4 -> miss
+  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
+  [Ranged] Red -> Blue: range 7, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 1); firing ['LRM 10'] (weapon heat 4 of budget 10 = max 4 + sink 12 - current 4 - movement 2 - other 0; expected dmg 0.53)
+    LRM 10: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 1), rolled 10 -> miss [IS Ammo LRM-10: 3 shots left]
+  [Heat] Red: 4 + movement 2 + weapons 4 + engine 0 - sinks 12 -> 0
+  [Heat] Blue: 4 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 4
+  -- end of turn 62: Red @ 1108 NE: HP 157, pilot hits 1, engine 0, gyro 0, heat 0
+  -- end of turn 62: Blue @ 1214 S: HP 211, pilot hits 0, engine 0, gyro 0, heat 4
 
 === TURN 63 ===
-  Initiative: Red lost the roll, moves first (rolled Red 2, Blue 4).
-  [Movement select] Red: Hydra: rate 0.835 = (team 3.0 + gain 3.49 on Blue) / (team 3.8 + cost 3.99 + risk 0.00) (1 of 1 enemies weighed, 1057 spots; play-out of 64 spots, responders Blue)
-  [Movement] Red: 0814 NE -> 0908 N, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Blue: score 576.010 = dealt 0.00 x1.01 + (HP 300.0 - received 0.00 x0.90 - PSR 0.00) / enemy future 1.00 x my future 1.92 [enemy held at 0908; 61 spots with LOS]
-  [Movement] Blue: 1604 NW -> 1107 S, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red -> Blue: range 2, base TN 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 2, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O woods on the line 1); firing nothing (weapon heat 0 of budget 11 = max 4 + sink 12 - current 0 - movement 5 - other 0; expected dmg 0.00)
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 12 -> 0
-  [Heat] Blue: 0 + movement 5 + weapons 0 + engine 0 - sinks 12 -> 0
-  -- end of turn 63: Red @ 0908 N: HP 157, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 63: Blue @ 1107 S: HP 211, pilot hits 0, engine 0, gyro 0, heat 0
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 9; tie re-rolled Red 11, Blue 3).
+  [Movement select] Blue: score 556.724 = dealt 2.69 x1.00 + (HP 300.0 - received 4.61 x0.90 - PSR 0.00) / enemy future 1.00 x my future 1.87 [two-ply, 172 of 878 spots (grid search) x 1042 replies (short list); modeled reply Red -> 1011 S Walk]
+  [Movement] Blue: 1214 S -> 0817 NW, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Red: Hydra: rate 1.290 = (team 2.9 + gain 1.16 on Blue) / (team 3.0 + cost 0.20 + risk 0.00) (1 of 1 enemies weighed, 1042 spots; the next turn's ground decided)
+  [Movement] Red: 1108 NE -> 1107 NW, Walk (5 MP, 1 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
+  [Ranged] Blue -> Red: range 12, base TN 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['LRM 10'] (weapon heat 4 of budget 7 = max 4 + sink 12 - current 4 - movement 5 - other 0; expected dmg 0.18)
+    LRM 10: needs 12 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 8 -> miss [IS Ammo LRM-10: 11 shots left]
+  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
+  [Ranged] Red -> Blue: range 12, base TN 9 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 15 = max 4 + sink 12 - current 0 - movement 1 - other 0; expected dmg 1.36)
+  [Ranged] Red fires in order: ['PPC', 'LRM 10'].
+    PPC: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 11 -> HIT
+    LRM 10: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 8 -> miss [IS Ammo LRM-10: 2 shots left]
+  [Resolve] Red -> Blue: PPC
+    PPC hit for 10:
+      Hit location roll 3 (right table): Right Leg.
+10 damage (ENERGY) incoming to Right Leg (armor).
+  [STANDARD/ENERGY] 10 armor pts destroyed at armor (18 -> 8 remaining).
+  [Heat] Red: 0 + movement 1 + weapons 14 + engine 0 - sinks 12 -> 3
+  [Heat] Blue: 4 + movement 5 + weapons 4 + engine 0 - sinks 12 -> 1
+  -- end of turn 63: Red @ 1107 NW: HP 157, pilot hits 1, engine 0, gyro 0, heat 3
+  -- end of turn 63: Blue @ 0817 NW: HP 201, pilot hits 0, engine 0, gyro 0, heat 1
 
 === TURN 64 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 12, Blue 9).
-  [Movement select] Blue: score 561.044 = dealt 5.28 x1.00 + (HP 300.0 - received 4.72 x1.12 - PSR 0.00) / enemy future 1.00 x my future 1.89 [two-ply, 260 of 1035 spots (grid search) x 1144 replies (short list); modeled reply Red -> 1001 S Run]
-  [Movement] Blue: 1107 S -> 1107 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red: Hydra: rate 2.082 = (team 3.0 + gain 4.91 on Blue) / (team 3.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 1130 spots)
-  [Movement] Red: 0908 N -> 1403 NE, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
-  [Ranged] Red -> Blue: range 5, base TN 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 4.17)
-    PPC: needs 8 (G gunnery skill 4 + A you ran 2 + O woods in the target's hex 2), rolled 9 -> HIT
-  [Resolve] Red -> Blue: PPC
-    PPC hit for 10:
-      Hit location roll 6 (left table): Left Leg.
-10 damage (ENERGY) incoming to Left Leg (armor).
-  [STANDARD/ENERGY] 10 armor pts destroyed at armor (18 -> 8 remaining).
-  [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 0
-  [Heat] Blue: 0 + movement 0 + weapons 0 + engine 0 - sinks 12 -> 0
-  -- end of turn 64: Red @ 1403 NE: HP 157, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 64: Blue @ 1107 S: HP 201, pilot hits 0, engine 0, gyro 0, heat 0
+  Initiative: Red lost the roll, moves first (rolled Red 9, Blue 10).
+  [Movement select] Red: Hydra: rate 0.568 = (team 2.2 + gain 6.06 on Blue) / (team 3.8 + cost 10.82 + risk 0.00) (1 of 1 enemies weighed, 1034 spots; play-out of 64 spots, responders Blue)
+  [Movement] Red: 1107 NW -> 0809 S, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Blue: score 547.383 = dealt 1.04 x1.01 + (HP 290.0 - received 0.31 x0.93 - PSR 0.00) / enemy future 1.00 x my future 1.89 [enemy held at 0809; 82 spots with LOS]
+  [Movement] Blue: 0817 NW -> 0114 NW, Run (7 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Ranged] Red -> Blue: range 8, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1); firing ['PPC'] (weapon heat 10 of budget 11 = max 4 + sink 12 - current 3 - movement 2 - other 0; expected dmg 0.28)
+    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + R medium range 2), rolled 7 -> miss
+  [Ranged] Blue -> Red: range 8, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1); firing ['PPC'] (weapon heat 10 of budget 13 = max 4 + sink 12 - current 1 - movement 2 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 8 -> miss
+  [Heat] Red: 3 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 3
+  [Heat] Blue: 1 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 1
+  -- end of turn 64: Red @ 0809 S: HP 157, pilot hits 1, engine 0, gyro 0, heat 3
+  -- end of turn 64: Blue @ 0114 NW: HP 201, pilot hits 0, engine 0, gyro 0, heat 1
 
 === TURN 65 ===
-  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 11).
-  [Movement select] Red: Hydra: rate 0.689 = (team 3.1 + gain 3.73 on Blue) / (team 3.8 + cost 6.18 + risk 0.00) (1 of 1 enemies weighed, 744 spots; play-out of 58 spots, responders Blue)
-  [Movement] Red: 1403 NE -> 1405 SW, Run (8 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Blue: score 537.273 = dealt 0.00 x1.00 + (HP 290.0 - received 0.00 x1.14 - PSR 0.00) / enemy future 1.00 x my future 1.85 [enemy held at 1405; 232 spots with LOS]
-  [Movement] Blue: 1107 S -> 0607 SE, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red -> Blue: range 8, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 2); firing nothing (weapon heat 0 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 8, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 11 = max 4 + sink 12 - current 0 - movement 5 - other 0; expected dmg 0.00)
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 12 -> 0
-  [Heat] Blue: 0 + movement 5 + weapons 0 + engine 0 - sinks 12 -> 0
-  -- end of turn 65: Red @ 1405 SW: HP 157, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 65: Blue @ 0607 SE: HP 201, pilot hits 0, engine 0, gyro 0, heat 0
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 5, Blue 5; tie re-rolled Red 6, Blue 7).
+  [Movement select] Red: Hydra: rate 0.679 = (team 2.2 + gain 5.50 on Blue) / (team 3.8 + cost 7.60 + risk 0.00) (1 of 1 enemies weighed, 1162 spots; play-out of 64 spots, responders Blue)
+  [Movement] Red: 0809 S -> 0714 S, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Blue: score 536.750 = dealt 1.04 x1.01 + (HP 290.0 - received 0.92 x0.93 - PSR 0.00) / enemy future 1.00 x my future 1.85 [enemy held at 0714; 103 spots with LOS]
+  [Movement] Blue: 0114 NW -> 0107 N, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
+  [Ranged] Red -> Blue: range 10, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['PPC'] (weapon heat 10 of budget 11 = max 4 + sink 12 - current 3 - movement 2 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + R medium range 2), rolled 7 -> miss
+  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
+  [Ranged] Blue -> Red: range 10, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 1); firing ['PPC'] (weapon heat 10 of budget 13 = max 4 + sink 12 - current 1 - movement 2 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 1 + R medium range 2), rolled 4 -> miss
+  [Heat] Red: 3 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 3
+  [Heat] Blue: 1 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 1
+  -- end of turn 65: Red @ 0714 S: HP 157, pilot hits 1, engine 0, gyro 0, heat 3
+  -- end of turn 65: Blue @ 0107 N: HP 201, pilot hits 0, engine 0, gyro 0, heat 1
 
 === TURN 66 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 3).
-  [Movement select] Blue: score 527.575 = dealt 0.35 x1.00 + (HP 290.0 - received 0.49 x0.89 - PSR 0.00) / enemy future 1.00 x my future 1.82 [two-ply, 199 of 1168 spots (grid search) x 942 replies (short list); modeled reply Red -> 1405 NW Stand Still]
-  [Movement] Blue: 0607 SE -> 0503 N, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red: Hydra: rate 0.873 = (team 3.1 + gain 0.16 on Blue) / (team 3.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 942 spots)
-  [Movement] Red: 1405 SW -> 1107 SW, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Blue -> Red: range 7, base TN 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 11 = max 4 + sink 12 - current 0 - movement 5 - other 0; expected dmg 0.00)
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 7, base TN 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 2); firing ['LRM 10'] (weapon heat 4 of budget 15 = max 4 + sink 12 - current 0 - movement 1 - other 0; expected dmg 0.18)
-    LRM 10: needs 12 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 2 + O woods in the target's hex 2), rolled 12 -> HIT [IS Ammo LRM-10: 3 shots left]
-  [Resolve] Red -> Blue: LRM 10
-    LRM 10 hit: cluster roll 6 on the 10-column table -> 6 connect (6 dmg).
-      Group 1/2: Hit location roll 7 (right table): Right Torso.
-5 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (14 -> 9 remaining).
-      Group 2/2: Hit location roll 8 (right table): Center Torso.
-1 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 1 armor pts destroyed at armor (20 -> 19 remaining).
-  [Heat] Red: 0 + movement 1 + weapons 4 + engine 0 - sinks 12 -> 0
-  [Heat] Blue: 0 + movement 5 + weapons 0 + engine 0 - sinks 12 -> 0
-  -- end of turn 66: Red @ 1107 SW: HP 157, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 66: Blue @ 0503 N: HP 195, pilot hits 0, engine 0, gyro 0, heat 0
+  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 5).
+  [Movement select] Blue: score 529.034 = dealt 1.04 x0.99 + (HP 290.0 - received 0.00 x0.93 - PSR 0.00) / enemy future 1.00 x my future 1.82 [two-ply, 155 of 636 spots (grid search) x 1055 replies (short list); modeled reply Red -> 0511 SE Walk]
+  [Movement] Blue: 0107 N -> 0402 NE, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Red: Hydra: rate 0.599 = (team 2.2 + gain 0.26 on Blue) / (team 3.8 + cost 0.38 + risk 0.00) (1 of 1 enemies weighed, 1055 spots)
+  [Movement] Red: 0714 S -> 0511 N, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Ranged] Blue -> Red: range 9, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2); firing ['PPC'] (weapon heat 10 of budget 13 = max 4 + sink 12 - current 1 - movement 2 - other 0; expected dmg 0.28)
+    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 8 -> miss
+  [Ranged] Red -> Blue: range 9, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2); firing ['PPC'] (weapon heat 10 of budget 11 = max 4 + sink 12 - current 3 - movement 2 - other 0; expected dmg 0.28)
+    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 10 -> miss
+  [Heat] Red: 3 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 3
+  [Heat] Blue: 1 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 1
+  -- end of turn 66: Red @ 0511 N: HP 157, pilot hits 1, engine 0, gyro 0, heat 3
+  -- end of turn 66: Blue @ 0402 NE: HP 201, pilot hits 0, engine 0, gyro 0, heat 1
 
 === TURN 67 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 5, Blue 5; tie re-rolled Red 6, Blue 7).
-  [Movement select] Red: Hydra: rate 0.983 = (team 3.2 + gain 7.82 on Blue) / (team 3.7 + cost 7.46 + risk 0.00) (1 of 1 enemies weighed, 1046 spots; play-out of 64 spots, responders Blue)
-  [Movement] Red: 1107 SW -> 1107 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Blue: score 495.202 = dealt 0.54 x1.01 + (HP 284.0 - received 2.81 x0.90 - PSR 0.00) / enemy future 1.02 x my future 1.79 [enemy held at 1107; 168 spots with LOS]
-  [Movement] Blue: 0503 N -> 0503 NE, Jump (1 MP, 0 hexes, 3 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 7, base TN 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 2); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 16 = max 4 + sink 12 - current 0 - movement 0 - other 0; expected dmg 2.58)
-  [Ranged] Red fires in order: ['PPC', 'LRM 10'].
-    PPC: needs 11 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
-    LRM 10: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2 + O woods in the target's hex 2), rolled 4 -> miss [IS Ammo LRM-10: 2 shots left]
-  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 7, base TN 11 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2 + O woods in the target's hex 2); firing ['LRM 10'] (weapon heat 4 of budget 13 = max 4 + sink 12 - current 0 - movement 3 - other 0; expected dmg 0.53)
-    LRM 10: needs 11 (G gunnery skill 4 + A you jumped 3 + O woods on the line 2 + O woods in the target's hex 2), rolled 9 -> miss [IS Ammo LRM-10: 11 shots left]
-  [Heat] Red: 0 + movement 0 + weapons 14 + engine 0 - sinks 12 -> 2
-  [Heat] Blue: 0 + movement 3 + weapons 4 + engine 0 - sinks 12 -> 0
-  -- end of turn 67: Red @ 1107 SW: HP 157, pilot hits 1, engine 0, gyro 0, heat 2
-  -- end of turn 67: Blue @ 0503 NE: HP 195, pilot hits 0, engine 0, gyro 0, heat 0
+  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 10).
+  [Movement select] Red: Hydra: rate 0.729 = (team 2.2 + gain 5.50 on Blue) / (team 3.8 + cost 6.82 + risk 0.00) (1 of 1 enemies weighed, 1123 spots; play-out of 64 spots, responders Blue)
+  [Movement] Red: 0511 N -> 0305 NW, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Blue: score 520.219 = dealt 1.12 x1.04 + (HP 290.0 - received 0.00 x1.10 - PSR 0.00) / enemy future 1.00 x my future 1.79 [enemy held at 0305; 160 spots with LOS]
+  [Movement] Blue: 0402 NE -> 0507 N, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
+  [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
+  [Ranged] Blue -> Red: range 3, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3); firing ['PPC'] (weapon heat 10 of budget 10 = max 4 + sink 12 - current 1 - movement 5 - other 0; expected dmg 0.83)
+    PPC: needs 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + R inside the weapon's minimum range 1), rolled 6 -> miss
+  [Heat] Red: 3 + movement 2 + weapons 0 + engine 0 - sinks 12 -> 0
+  [Heat] Blue: 1 + movement 5 + weapons 10 + engine 0 - sinks 12 -> 4
+  -- end of turn 67: Red @ 0305 NW: HP 157, pilot hits 1, engine 0, gyro 0, heat 0
+  -- end of turn 67: Blue @ 0507 N: HP 201, pilot hits 0, engine 0, gyro 0, heat 4
 
 === TURN 68 ===
-  Initiative: Red lost the roll, moves first (rolled Red 5, Blue 8).
-  [Movement select] Red: Hydra: rate 0.718 = (team 2.3 + gain 4.00 on Blue) / (team 3.7 + cost 5.05 + risk 0.00) (1 of 1 enemies weighed, 1046 spots; play-out of 64 spots, responders Blue)
-  [Movement] Red: 1107 SW -> 1107 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Blue: score 497.330 = dealt 4.78 x1.01 + (HP 284.0 - received 4.67 x0.90 - PSR 0.00) / enemy future 1.00 x my future 1.76 [enemy held at 1107; 177 spots with LOS]
-  [Movement] Blue: 0503 NE -> 0503 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 7, base TN 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 14 = max 4 + sink 12 - current 2 - movement 0 - other 0; expected dmg 4.29)
-  [Ranged] Red fires in order: ['PPC', 'LRM 10'].
-    PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 10 -> HIT
-    LRM 10: needs 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2), rolled 8 -> HIT [IS Ammo LRM-10: 1 shots left]
-  [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
-  [Ranged] Blue -> Red: range 7, base TN 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 16 = max 4 + sink 12 - current 0 - movement 0 - other 0; expected dmg 4.29)
-  [Ranged] Blue fires in order: ['PPC', 'LRM 10'].
-    PPC: needs 10 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 10 -> HIT
-    LRM 10: needs 8 (G gunnery skill 4 + O woods on the line 2 + O woods in the target's hex 2), rolled 4 -> miss [IS Ammo LRM-10: 10 shots left]
-  [Resolve] Red -> Blue: PPC
-    PPC hit for 10:
-      Hit location roll 4 (right table): Right Arm.
-10 damage (ENERGY) incoming to Right Arm (armor).
-  [STANDARD/ENERGY] 10 armor pts destroyed at armor (14 -> 4 remaining).
-  [Resolve] Red -> Blue: LRM 10
-    LRM 10 hit: cluster roll 12 on the 10-column table -> 10 connect (10 dmg).
-      Group 1/2: Hit location roll 4 (right table): Right Arm.
-5 damage (MISSILE) incoming to Right Arm (armor).
-  [STANDARD/MISSILE] 4 armor pts destroyed at armor (4 -> 0 remaining). 1 damage applied to structure [STANDARD] (9 -> 8/9 remaining).
-  Check for possible critical. Roll a 3.
-    No critical hit.
-      Group 2/2: Hit location roll 7 (right table): Right Torso.
-5 damage (MISSILE) incoming to Right Torso (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (9 -> 4 remaining).
-  [Resolve] Blue -> Red: PPC
-    PPC hit for 10:
-      Hit location roll 6 (right table): Right Leg.
-10 damage (ENERGY) incoming to Right Leg (armor).
-  [STANDARD/ENERGY] 10 armor pts destroyed at armor (15 -> 5 remaining).
-PSR trigger: 20 armor+structure lost this phase (>=20) -> +1.
-Blue: Attack Phase PSR: needs 6 (G piloting skill 5 + O 20 or more armor and structure lost this phase 1). Rolled 6.
-  Succeeded - remains standing.
-  [Heat] Red: 2 + movement 0 + weapons 14 + engine 0 - sinks 12 -> 4
-  [Heat] Blue: 0 + movement 0 + weapons 14 + engine 0 - sinks 12 -> 2
-  -- end of turn 68: Red @ 1107 SW: HP 147, pilot hits 1, engine 0, gyro 0, heat 4
-  -- end of turn 68: Blue @ 0503 NE: HP 175, pilot hits 0, engine 0, gyro 0, heat 2
+  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 9).
+  [Movement select] Red: Hydra: rate 0.800 = (team 3.0 + gain 3.83 on Blue) / (team 2.9 + cost 5.62 + risk 0.00) (1 of 1 enemies weighed, 760 spots; play-out of 64 spots, responders Blue)
+  [Movement] Red: 0305 NW -> 0702 SW, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Blue: score 497.822 = dealt 0.00 x0.99 + (HP 290.0 - received 0.00 x1.10 - PSR 0.00) / enemy future 1.00 x my future 1.72 [enemy held at 0702; 177 spots with LOS]
+  [Movement] Blue: 0507 N -> 1203 NE, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
+  [Ranged] Blue: no weapon can bear on Red (rear arc) - can't fire.
+  [Heat] Red: 0 + movement 5 + weapons 0 + engine 0 - sinks 12 -> 0
+  [Heat] Blue: 4 + movement 2 + weapons 0 + engine 0 - sinks 12 -> 0
+  -- end of turn 68: Red @ 0702 SW: HP 157, pilot hits 1, engine 0, gyro 0, heat 0
+  -- end of turn 68: Blue @ 1203 NE: HP 201, pilot hits 0, engine 0, gyro 0, heat 0
 
 === TURN 69 ===
-  Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 7, Blue 9).
-  [Movement select] Red: Hydra: rate 0.732 = (team 2.6 + gain 1.07 on Blue) / (team 3.8 + cost 1.25 + risk 0.00) (1 of 1 enemies weighed, 1046 spots; play-out of 64 spots, responders Blue)
-  [Movement] Red: 1107 SW -> 0410 SW, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Blue: score 384.831 = dealt 1.08 x1.04 + (HP 263.0 - received 1.09 x1.04 - PSR 0.00) / enemy future 1.30 x my future 1.90 [enemy held at 0410; 146 spots with LOS]
-  [Movement] Blue: 0503 NE -> 0604 SW, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's right side arc after that).
-  [Ranged] Red -> Blue: range 7, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1); firing ['PPC'] (weapon heat 10 of budget 10 = max 4 + sink 12 - current 4 - movement 2 - other 0; expected dmg 0.83)
-    PPC: needs 11 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods on the line 1 + R medium range 2), rolled 6 -> miss
-  [Ranged] Blue -> Red: range 7, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1); firing ['LRM 10'] (weapon heat 4 of budget 12 = max 4 + sink 12 - current 2 - movement 2 - other 0; expected dmg 1.05)
-    LRM 10: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1), rolled 10 -> HIT [IS Ammo LRM-10: 9 shots left]
-  [Resolve] Blue -> Red: LRM 10
-    LRM 10 hit: cluster roll 12 on the 10-column table -> 10 connect (10 dmg).
-      Group 1/2: Hit location roll 6 (right table): Right Leg.
-5 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (5 -> 0 remaining).
-      Group 2/2: Hit location roll 6 (right table): Right Leg.
-5 damage (MISSILE) incoming to Right Leg (armor).
-  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). 5 damage applied to structure [STANDARD] (13 -> 8/13 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-  [Heat] Red: 4 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 4
-  [Heat] Blue: 2 + movement 2 + weapons 4 + engine 0 - sinks 12 -> 0
-  -- end of turn 69: Red @ 0410 SW: HP 137, pilot hits 1, engine 0, gyro 0, heat 4
-  -- end of turn 69: Blue @ 0604 SW: HP 175, pilot hits 0, engine 0, gyro 0, heat 0
+  Initiative: Blue lost the roll, moves first (rolled Red 3, Blue 2).
+  [Movement select] Blue: score 500.689 = dealt 9.93 x1.00 + (HP 290.0 - received 7.04 x0.93 - PSR 0.00) / enemy future 1.00 x my future 1.73 [two-ply, 213 of 922 spots (grid search) x 756 replies (short list); modeled reply Red -> 0702 SE Stand Still]
+  [Movement] Blue: 1203 NE -> 1405 SW, Run (8 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Red: Hydra: rate 0.788 = (team 3.0 + gain 0.42 on Blue) / (team 3.8 + cost 0.56 + risk 0.00) (1 of 1 enemies weighed, 756 spots)
+  [Movement] Red: 0702 SW -> 0503 S, Run (8 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
+  [Ranged] Blue -> Red: range 9, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 2); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.45)
+  [Ranged] Blue fires in order: ['PPC', 'LRM 10'].
+    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 8 -> miss
+    LRM 10: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 9 -> miss [IS Ammo LRM-10: 10 shots left]
+  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
+  [Ranged] Red -> Blue: range 9, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 2); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.45)
+  [Ranged] Red fires in order: ['PPC', 'LRM 10'].
+    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 7 -> miss
+    LRM 10: needs 12 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 2 -> miss [IS Ammo LRM-10: 1 shots left]
+  [Heat] Red: 0 + movement 2 + weapons 14 + engine 0 - sinks 12 -> 4
+  [Heat] Blue: 0 + movement 2 + weapons 14 + engine 0 - sinks 12 -> 4
+  -- end of turn 69: Red @ 0503 S: HP 157, pilot hits 1, engine 0, gyro 0, heat 4
+  -- end of turn 69: Blue @ 1405 SW: HP 201, pilot hits 0, engine 0, gyro 0, heat 4
 
 === TURN 70 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 5).
-  [Movement select] Blue: score 452.661 = dealt 0.00 x1.00 + (HP 263.0 - received 0.00 x1.04 - PSR 0.00) / enemy future 1.28 x my future 2.20 [two-ply, 183 of 979 spots (grid search) x 1001 replies (short list); modeled reply Red -> 0114 NE Run]
-  [Movement] Blue: 0604 SW -> 1107 NW, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red: Hydra: rate 0.420 = (team 2.6 + gain 0.66 on Blue) / (team 5.8 + cost 1.82 + risk 0.00) (1 of 1 enemies weighed, 1001 spots)
-  [Movement] Red: 0410 SW -> 0408 S, Walk (4 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
-  [Ranged] Blue -> Red: range 7, base TN 9 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 1); firing ['LRM 10'] (weapon heat 4 of budget 11 = max 4 + sink 12 - current 0 - movement 5 - other 0; expected dmg 1.75)
-    LRM 10: needs 9 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 1), rolled 8 -> miss [IS Ammo LRM-10: 8 shots left]
+  Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 7).
+  [Movement select] Blue: score 480.582 = dealt 3.52 x1.00 + (HP 290.0 - received 3.06 x0.93 - PSR 0.00) / enemy future 1.00 x my future 1.66 [two-ply, 247 of 942 spots (grid search) x 804 replies (short list); modeled reply Red -> 0503 SE Stand Still]
+  [Movement] Blue: 1405 SW -> 1405 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
+  [Movement select] Red: Hydra: rate 0.728 = (team 2.2 + gain 2.59 on Blue) / (team 2.9 + cost 3.70 + risk 0.00) (1 of 1 enemies weighed, 804 spots)
+  [Movement] Red: 0503 S -> 0503 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
+  [Ranged] Blue -> Red: range 9, base TN 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 12 = max 4 + sink 12 - current 4 - movement 0 - other 0; expected dmg 2.78)
+    PPC: needs 9 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 9 -> HIT
   [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 7, base TN 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['LRM 10'] (weapon heat 4 of budget 11 = max 4 + sink 12 - current 4 - movement 1 - other 0; expected dmg 0.53)
-    LRM 10: needs 11 (G gunnery skill 4 + A you walked 1 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 7 -> miss [IS Ammo LRM-10: 0 shots left]
-  [Heat] Red: 4 + movement 1 + weapons 4 + engine 0 - sinks 12 -> 0
-  [Heat] Blue: 0 + movement 5 + weapons 4 + engine 0 - sinks 12 -> 0
-  -- end of turn 70: Red @ 0408 S: HP 137, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 70: Blue @ 1107 NW: HP 175, pilot hits 0, engine 0, gyro 0, heat 0
-
-=== TURN 71 ===
-  Initiative: Red lost the roll, moves first (rolled Red 8, Blue 9).
-  [Movement select] Red: Hydra: rate 0.495 = (team 2.6 + gain 7.15 on Blue) / (team 5.8 + cost 13.79 + risk 0.00) (1 of 1 enemies weighed, 1028 spots; play-out of 64 spots, responders Blue)
-  [Movement] Red: 0408 S -> 0209 N, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Blue: score 456.115 = dealt 3.62 x1.13 + (HP 263.0 - received 0.36 x1.04 - PSR 0.00) / enemy future 1.26 x my future 2.16 [enemy held at 0209; 198 spots with LOS]
-  [Movement] Blue: 1107 NW -> 1107 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red -> Blue: range 9, base TN 10 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.28)
-    PPC: needs 12 (G gunnery skill 4 + A you ran 2 + O woods on the line 2 + O woods in the target's hex 2 + R medium range 2), rolled 10 -> miss
-  [Ranged] Blue -> Red: range 9, base TN 8 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 16 = max 4 + sink 12 - current 0 - movement 0 - other 0; expected dmg 2.72)
-  [Ranged] Blue fires in order: ['PPC', 'LRM 10'].
-    PPC: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 7 -> miss
-    LRM 10: needs 10 (G gunnery skill 4 + T target's movement 2 + O woods on the line 2 + R medium range 2), rolled 12 -> HIT [IS Ammo LRM-10: 7 shots left]
-  [Resolve] Blue -> Red: LRM 10
-    LRM 10 hit: cluster roll 9 on the 10-column table -> 8 connect (8 dmg).
-      Group 1/2: Hit location roll 8 (right table): Center Torso.
-5 damage (MISSILE) incoming to Center Torso (armor).
-  [STANDARD/MISSILE] 5 armor pts destroyed at armor (5 -> 0 remaining).
-      Group 2/2: Hit location roll 2 (right table): Right Torso.
-      Roll of 2 - Through-Armor Critical (floating) triggered.
-      Floating TAC re-roll: 11 -> Left Leg
-3 damage (MISSILE) incoming to Left Leg (armor).
-  [STANDARD/MISSILE] 3 armor pts destroyed at armor (8 -> 5 remaining).
-      Additional critical hit due to TAC.
-  Check for possible critical. Roll a 10.
-    2 critical hit(s).
-  Critical hit pool at Left Leg:
-    1: Hip (slot 1)
-    2: Upper Leg Actuator (slot 2)
-    3: Lower Leg Actuator (slot 3)
-    4: Foot Actuator (slot 4)
-    1/2 Criticals: Left Leg slot roll: 1D6 1 (slot 1).
-    1/2 Criticals: Hip hit.
-      Current crit slots in Left Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'Foot Actuator', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Left Leg (1 destroyed there) - walk MP now 4.
-      Hip specifically destroyed at Left Leg - running-mode Movement Phase PSR trigger now active.
-  Critical hit pool at Left Leg:
-    1: Upper Leg Actuator (slot 2)
-    2: Lower Leg Actuator (slot 3)
-    3: Foot Actuator (slot 4)
-    2/2 Criticals: Left Leg slot roll: 1D6 6 (slot 6), that slot cannot take the hit, roll again, 1D6 4 (slot 4).
-    2/2 Criticals: Foot Actuator hit.
-      Current crit slots in Left Leg: ['DESTROYED', 'Upper Leg Actuator', 'Lower Leg Actuator', 'DESTROYED', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-', '-Empty-']
-      Leg actuator hit at Left Leg (2 destroyed there) - walk MP now 3.
-PSR trigger: 1 leg actuator(s) destroyed at Left Leg this phase -> +1, one roll.
-Red: Attack Phase PSR: needs 6 (G piloting skill 5 + O leg actuator destroyed at Left Leg this phase 1). Rolled 8.
-  Succeeded - remains standing.
-  [Heat] Red: 0 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 0
-  [Heat] Blue: 0 + movement 0 + weapons 14 + engine 0 - sinks 12 -> 2
-  -- end of turn 71: Red @ 0209 N: HP 129, pilot hits 1, engine 0, gyro 0, heat 0
-  -- end of turn 71: Blue @ 1107 NW: HP 175, pilot hits 0, engine 0, gyro 0, heat 2
-
-=== TURN 72 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 4).
-  [Movement select] Blue: score 485.756 = dealt 1.94 x1.00 + (HP 263.0 - received 0.00 x1.04 - PSR 0.00) / enemy future 1.24 x my future 2.28 [two-ply, 255 of 1034 spots (grid search) x 495 replies (short list); modeled reply Red -> 0114 NE Jump]
-  [Movement] Blue: 1107 NW -> 1107 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red: Hydra: rate 0.323 = (team 2.6 + gain 2.11 on Blue) / (team 6.3 + cost 6.37 + risk 1.78) (1 of 1 enemies weighed, 495 spots)
-  [Movement] Red: 0209 N -> 0708 SE, Jump (5 MP, 5 hexes, 5 heat; budget walk 3 / run 5 / jump 5)
-Red: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping): needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 1). Rolled 10.
-  Succeeded - remains standing.
-  [Ranged] Blue -> Red: range 4, base TN 8 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 14 = max 4 + sink 12 - current 2 - movement 0 - other 0; expected dmg 4.69)
-  [Ranged] Blue fires in order: ['PPC', 'LRM 10'].
-    PPC: needs 8 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1), rolled 7 -> miss
-    LRM 10: needs 11 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + R inside the weapon's minimum range 3), rolled 10 -> miss [IS Ammo LRM-10: 6 shots left]
-  [Ranged] Red -> Blue: range 4, base TN 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 11 = max 4 + sink 12 - current 0 - movement 5 - other 0; expected dmg 1.67)
-    PPC: needs 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 2), rolled 10 -> HIT
-  [Resolve] Red -> Blue: PPC
-    PPC hit for 10:
-      Hit location roll 5 (left table): Left Arm.
-10 damage (ENERGY) incoming to Left Arm (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 7 damage applied to structure [STANDARD] (7 -> 0/9 remaining).
-  Left Arm destroyed with no live explosive components - no critical roll.
-  Left Arm DESTROYED!
-  All critical slots in Left Arm marked DESTROYED.
-  3 damage remains, transfers to Left Torso.
-  [STANDARD/ENERGY] 3 armor pts destroyed at armor (10 -> 7 remaining).
-  Blue drops its tree club in 1107 (p.79).
-  [Heat] Red: 0 + movement 5 + weapons 10 + engine 0 - sinks 12 -> 3
-  [Heat] Blue: 2 + movement 0 + weapons 14 + engine 0 - sinks 12 -> 4
-  -- end of turn 72: Red @ 0708 SE: HP 129, pilot hits 1, engine 0, gyro 0, heat 3
-  -- end of turn 72: Blue @ 1107 NW: HP 165, pilot hits 0, engine 0, gyro 0, heat 4
-
-=== TURN 73 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 5, Blue 2).
-  [Movement select] Blue: score 373.387 = dealt 4.13 x1.00 + (HP 246.0 - received 2.24 x1.08 - PSR 0.00) / enemy future 1.48 x my future 2.24 [two-ply, 250 of 1020 spots (grid search) x 713 replies (short list); modeled reply Red -> 1009 NE Walk]
-  [Movement] Blue: 1107 NW -> 1405 SE, Run (8 MP, 3 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red: Hydra: rate 0.485 = (team 2.6 + gain 3.90 on Blue) / (team 6.1 + cost 5.58 + risk 1.73) (1 of 1 enemies weighed, 713 spots; the next turn's ground decided)
-  [Movement] Red: 0708 SE -> 1210 SE, Run (5 MP, 5 hexes, 2 heat; budget walk 3 / run 5 / jump 5)
-Red: Movement Phase PSR (running mode, Hip/leg destroyed while running): needs 6 (G piloting skill 5 + O leg actuators destroyed earlier 1). Rolled 8.
-  Succeeded - remains standing.
-  [Ranged] Blue -> Red: range 6, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['PPC'] (weapon heat 10 of budget 10 = max 4 + sink 12 - current 4 - movement 2 - other 0; expected dmg 4.17)
-    PPC: needs 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2), rolled 9 -> HIT
-  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 6, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 11 = max 4 + sink 12 - current 3 - movement 2 - other 0; expected dmg 2.78)
-    PPC: needs 9 (G gunnery skill 4 + A you ran 2 + T target's movement 1 + O woods in the target's hex 2), rolled 9 -> HIT
+  [Ranged] Red -> Blue: range 9, base TN 7 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 12 = max 4 + sink 12 - current 4 - movement 0 - other 0; expected dmg 2.78)
+    PPC: needs 9 (G gunnery skill 4 + O woods on the line 1 + O woods in the target's hex 2 + R medium range 2), rolled 5 -> miss
   [Resolve] Blue -> Red: PPC
     PPC hit for 10:
-      Hit location roll 9 (left table): Right Torso.
-10 damage (ENERGY) incoming to Right Torso (armor).
-  [STANDARD/ENERGY] 10 armor pts destroyed at armor (10 -> 0 remaining).
-  [Resolve] Red -> Blue: PPC
-    PPC hit for 10:
-      Hit location roll 7 (right table): Right Torso.
-10 damage (ENERGY) incoming to Right Torso (armor).
-  [STANDARD/ENERGY] 4 armor pts destroyed at armor (4 -> 0 remaining). 6 damage applied to structure [STANDARD] (13 -> 7/13 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-  [Heat] Red: 3 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 3
-  [Heat] Blue: 4 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 4
-  -- end of turn 73: Red @ 1210 SE: HP 119, pilot hits 1, engine 0, gyro 0, heat 3
-  -- end of turn 73: Blue @ 1405 SE: HP 155, pilot hits 0, engine 0, gyro 0, heat 4
+      Hit location roll 12 (left table): Head.
+      Head hit - pilot takes 1 hit (2/6), regardless of armor.
+10 damage (ENERGY) incoming to Head (armor).
+  [STANDARD/ENERGY] 6 armor pts destroyed at armor (6 -> 0 remaining). 3 damage applied to structure [STANDARD] (3 -> 0/3 remaining).
+  Head destroyed with no live explosive components - no critical roll.
+  Head DESTROYED!
+    Cockpit destroyed from Head destruction.
+  All critical slots in Head marked DESTROYED.
+  1 damage remains, transfers to nowhere (attack finished).
+  [Heat] Blue: 4 + movement 0 + weapons 10 + engine 0 - sinks 12 -> 2
+  -- end of turn 70: Red @ 0503 S: HP 148, pilot hits 2, engine 0, gyro 0, heat 4 [DESTROYED (Head Destroyed)]
+  -- end of turn 70: Blue @ 1405 SW: HP 201, pilot hits 0, engine 0, gyro 0, heat 2
 
-=== TURN 74 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 6).
-  [Movement select] Blue: score 318.802 = dealt 13.54 x1.00 + (HP 230.0 - received 9.41 x0.93 - PSR 0.00) / enemy future 1.70 x my future 2.35 [two-ply, 236 of 890 spots (grid search) x 673 replies (short list); modeled reply Red -> 1210 N Stand Still]
-  [Movement] Blue: 1405 SE -> 1405 SW, Walk (2 MP, 0 hexes, 1 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red: Hydra: rate 0.633 = (team 2.7 + gain 8.50 on Blue) / (team 5.8 + cost 11.86 + risk 0.00) (1 of 1 enemies weighed, 673 spots)
-  [Movement] Red: 1210 SE -> 1210 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 5)
-  [Ranged] Blue -> Red: range 6, base TN 5 (G gunnery skill 4 + A you walked 1); firing ['PPC'] (weapon heat 10 of budget 11 = max 4 + sink 12 - current 4 - movement 1 - other 0; expected dmg 8.33)
-    PPC: needs 5 (G gunnery skill 4 + A you walked 1), rolled 7 -> HIT
-  [Ranged] Red twists its torso 1 hexside left (Blue is in its torso's forward arc after that).
-  [Ranged] Red -> Blue: range 6, base TN 6 (G gunnery skill 4 + O woods in the target's hex 2); firing ['PPC'] (weapon heat 10 of budget 13 = max 4 + sink 12 - current 3 - movement 0 - other 0; expected dmg 7.22)
-    PPC: needs 6 (G gunnery skill 4 + O woods in the target's hex 2), rolled 9 -> HIT
-  [Resolve] Blue -> Red: PPC
-    PPC hit for 10:
-      Hit location roll 11 (left table): Right Leg.
-10 damage (ENERGY) incoming to Right Leg (armor).
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 8 damage applied to structure [STANDARD] (8 -> 0/13 remaining).
-  Right Leg destroyed with no live explosive components - no critical roll.
-  Right Leg DESTROYED!
-    Hip specifically destroyed at Right Leg from Right Leg destruction.
-  All critical slots in Right Leg marked DESTROYED.
-  2 damage remains, transfers to Right Torso.
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 2 damage applied to structure [STANDARD] (13 -> 11/13 remaining).
-  Check for possible critical. Roll a 5.
-    No critical hit.
-  [Resolve] Red -> Blue: PPC
-    PPC hit for 10:
-      Hit location roll 11 (left table): Right Leg.
-10 damage (ENERGY) incoming to Right Leg (armor).
-  [STANDARD/ENERGY] 10 armor pts destroyed at armor (18 -> 8 remaining).
-PSR trigger: Right Leg destroyed this phase -> automatic fall.
-Automatic fall this phase.
-FALL (automatic fall): Griffin GRF-1N takes 6 falling damage (1D6 6: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 8 -> Left Torso
-5 damage (IMPACT) incoming to Left Torso (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (8 -> 3 remaining).
-  Fall cluster (1 dmg): rolled 7 -> Center Torso
-1 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (18 -> 17/18 remaining).
-  Check for possible critical. Roll a 11.
-    2 critical hit(s).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 8)
-    9: Engine (slot 9)
-    10: Engine (slot 10)
-    11: Heat Sink (slot 11)
-    12: Jump Jet (slot 12)
-    1/2 Criticals: Center Torso slot roll: 1D6 6 (lower block), 1D6 6 (slot 12).
-    1/2 Criticals: Jump Jet slot hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'Gyro', 'Gyro', 'Engine', 'Engine', 'Engine', 'Heat Sink', 'DESTROYED']
-      Jump jet destroyed (Jump Jet) - jump MP reduced (now 4).
-  Critical hit pool at Center Torso:
-    1: Engine (slot 1)
-    2: Engine (slot 2)
-    3: Engine (slot 3)
-    4: Gyro (slot 4)
-    5: Gyro (slot 5)
-    6: Gyro (slot 6)
-    7: Gyro (slot 7)
-    8: Engine (slot 8)
-    9: Engine (slot 9)
-    10: Engine (slot 10)
-    11: Heat Sink (slot 11)
-    2/2 Criticals: Center Torso slot roll: 1D6 2 (upper block), 1D6 6 (slot 6).
-    2/2 Criticals: Gyro hit.
-      Current crit slots in Center Torso: ['Engine', 'Engine', 'Engine', 'Gyro', 'Gyro', 'DESTROYED', 'Gyro', 'Engine', 'Engine', 'Engine', 'Heat Sink', 'DESTROYED']
-      Gyro hit (1/2).
-  Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
-  [Heat] Red: 3 + movement 0 + weapons 10 + engine 0 - sinks 12 -> 1
-  [Heat] Blue: 4 + movement 1 + weapons 10 + engine 0 - sinks 12 -> 3
-  [End] Red is now CRIPPLED (BattleMech Manual definition).
-  -- end of turn 74: Red @ 1210 SE: HP 103, pilot hits 1, engine 0, gyro 1, heat 1 [PRONE]
-  -- end of turn 74: Blue @ 1405 SW: HP 145, pilot hits 0, engine 0, gyro 0, heat 3
-
-=== TURN 75 ===
-  Initiative: Red lost the roll, moves first (rolled Red 6, Blue 10).
-Stand attempt 1: needs 11 (G piloting skill 5 + O gyro hits taken earlier 2 + O leg actuators destroyed earlier 1 + O legs destroyed earlier 4 + O standing up -1). Rolled 9.
-  Failed to stand.
-FALL (failed to stand): Griffin GRF-1N takes 6 falling damage (1D6 6: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 10 -> Left Arm
-5 damage (IMPACT) incoming to Left Arm (armor).
-  Left Arm already destroyed - damage transfers to Left Torso.
-  [STANDARD/IMPACT] 3 armor pts destroyed at armor (3 -> 0 remaining). 2 damage applied to structure [STANDARD] (13 -> 11/13 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-  Fall cluster (1 dmg): rolled 12 -> Head
-1 damage (IMPACT) incoming to Head (armor).
-  [STANDARD/IMPACT] 1 armor pts destroyed at armor (6 -> 5 remaining).
-  Seatbelt check: needs 5. Rolled 5. Pilot unharmed.
-Insufficient MP (<2) remaining for another stand attempt. Remains prone.
-  [Movement] Red: still prone at 1210.
-Movement Phase consciousness check (pilot, 2 pilot hits): needs 5. Rolled 12.
-  Pilot stays conscious.
-  [Movement select] Blue: score 387.528 = dealt 29.85 x1.00 + (HP 220.0 - received 0.00 x1.15 - PSR 0.00) / enemy future 1.70 x my future 2.77 [enemy held at 1210; 151 spots with LOS]
-  [Movement] Blue: 1405 SW -> 1311 SW, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
-  [Ranged] Red -> Blue: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O firing while prone 2); firing nothing (weapon heat 0 of budget 13 = max 4 + sink 12 - current 1 - movement 2 - other 0; expected dmg 0.00)
-  [Ranged] Blue -> Red: range 1, base TN 4 (G gunnery skill 4 + A you ran 2 + O target is prone -2); firing ['PPC'] (weapon heat 10 of budget 11 = max 4 + sink 12 - current 3 - movement 2 - other 0; expected dmg 5.83)
-    PPC: needs 7 (G gunnery skill 4 + A you ran 2 + O target is prone -2 + R inside the weapon's minimum range 3), rolled 6 -> miss
-  [Physical] Blue -> Red: kick (Left Leg) needs 4 (G piloting skill 5 + A you ran 2 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 9 -> HIT (11 dmg, front side)
-    kick (Left Leg) hits Red's Left Torso for 11.
-11 damage (PHYSICAL) incoming to Left Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 11 damage applied to structure [STANDARD] (11 -> 0/13 remaining).
-  Left Torso destroyed with no live explosive components - no critical roll.
-  Left Torso DESTROYED!
-    Jump jet destroyed (Jump Jet) from Left Torso destruction - jump MP reduced (now 3).
-    Jump jet destroyed (Jump Jet) from Left Torso destruction - jump MP reduced (now 2).
-  All critical slots in Left Torso marked DESTROYED.
-  Left Arm also destroyed (side torso rule).
-  All critical slots in Left Arm marked DESTROYED.
-  0 damage remains, transfers to Center Torso.
-  [Heat] Red: 1 + movement 2 + weapons 0 + engine 0 - sinks 12 -> 0
-  [Heat] Blue: 3 + movement 2 + weapons 10 + engine 0 - sinks 12 -> 3
-  -- end of turn 75: Red @ 1210 SE: HP 86, pilot hits 2, engine 0, gyro 1, heat 0 [PRONE]
-  -- end of turn 75: Blue @ 1311 SW: HP 145, pilot hits 0, engine 0, gyro 0, heat 3
-
-=== TURN 76 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 5).
-  [Movement select] Blue: score 470.490 = dealt 29.61 x1.08 + (HP 220.0 - received 3.52 x0.92 - PSR 0.00) / enemy future 1.68 x my future 3.39 [two-ply, 294 of 987 spots (grid search) x 1 replies (short list); modeled reply Red -> 1210 SE Run]
-  [Movement] Blue: 1311 SW -> 1111 SE, Walk (5 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 5) - includes a backward move
-Stand attempt 1: needs 11 (G piloting skill 5 + O gyro hits taken earlier 2 + O leg actuators destroyed earlier 1 + O legs destroyed earlier 4 + O standing up -1). Rolled 7.
-  Failed to stand.
-FALL (failed to stand): Griffin GRF-1N takes 6 falling damage (1D6 4: front table, 5-pt clusters).
-  Fall cluster (5 dmg): rolled 9 -> Left Leg
-5 damage (IMPACT) incoming to Left Leg (armor).
-  [STANDARD/IMPACT] 5 armor pts destroyed at armor (5 -> 0 remaining).
-  Fall cluster (1 dmg): rolled 7 -> Center Torso
-1 damage (IMPACT) incoming to Center Torso (armor).
-  [STANDARD/IMPACT] 0 armor pts destroyed at armor (0 -> 0 remaining). 1 damage applied to structure [STANDARD] (17 -> 16/18 remaining).
-  Check for possible critical. Roll a 6.
-    No critical hit.
-  Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
-Insufficient MP (<2) remaining for another stand attempt. Remains prone.
-  [Movement] Red: still prone at 1210.
-  [Ranged] Blue -> Red: range 1, base TN 3 (G gunnery skill 4 + A you walked 1 + O target is prone -2); firing ['PPC'] (weapon heat 10 of budget 12 = max 4 + sink 12 - current 3 - movement 1 - other 0; expected dmg 7.22)
-    PPC: needs 6 (G gunnery skill 4 + A you walked 1 + O target is prone -2 + R inside the weapon's minimum range 3), rolled 9 -> HIT
-  [Ranged] Red -> Blue: range 1, base TN 8 (G gunnery skill 4 + A you ran 2 + O firing while prone 2); firing nothing (weapon heat 0 of budget 14 = max 4 + sink 12 - current 0 - movement 2 - other 0; expected dmg 0.00)
-  [Resolve] Blue -> Red: PPC
-    PPC hit for 10:
-      Hit location roll 10 (right table): Left Arm.
-10 damage (ENERGY) incoming to Left Arm (armor).
-  Left Arm already destroyed - damage transfers to Left Torso.
-  Left Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 10 damage applied to structure [STANDARD] (16 -> 6/18 remaining).
-  Check for possible critical. Roll a 7.
-    No critical hit.
-  [Physical] Blue -> Red: kick (Left Leg) needs 3 (G piloting skill 5 + A you walked 1 + O target is prone -2 + O kick (Left Leg): its own modifier -1), rolled 8 -> HIT (11 dmg, right side)
-    kick (Left Leg) hits Red's Right Torso for 11.
-11 damage (PHYSICAL) incoming to Right Torso (armor).
-  [STANDARD/PHYSICAL] 0 armor pts destroyed at armor (0 -> 0 remaining). 11 damage applied to structure [STANDARD] (11 -> 0/13 remaining).
-  Right Torso destroyed with no live explosive components - no critical roll.
-  Right Torso DESTROYED!
-    Jump jet destroyed (Jump Jet) from Right Torso destruction - jump MP reduced (now 1).
-    Jump jet destroyed (Jump Jet) from Right Torso destruction - jump MP reduced (now 0).
-  All critical slots in Right Torso marked DESTROYED.
-  Right Arm also destroyed (side torso rule).
-  All critical slots in Right Arm marked DESTROYED.
-  0 damage remains, transfers to Center Torso.
-  [Heat] Red: 0 + movement 2 + weapons 0 + engine 0 - sinks 12 -> 0
-  [Heat] Blue: 3 + movement 1 + weapons 10 + engine 0 - sinks 12 -> 2
-  -- end of turn 76: Red @ 1210 SE: HP 50, pilot hits 2, engine 0, gyro 1, heat 0 [PRONE]
-  -- end of turn 76: Blue @ 1111 SE: HP 145, pilot hits 0, engine 0, gyro 0, heat 2
-
-=== TURN 77 ===
-  Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 4).
-  [Movement select] Blue: score 621.613 = dealt 27.67 x1.03 + (HP 220.0 - received 0.00 x0.92 - PSR 0.00) / enemy future 1.65 x my future 4.45 [two-ply, 247 of 1055 spots (grid search) x 1 replies (short list); modeled reply Red -> 1210 SE Stand Still]
-  [Movement] Blue: 1111 SE -> 1111 SE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-Cannot stand (destroyed gyro, or too many legs / arms lost - pp.51, 98). Remains prone.
-  [Movement] Red: can't stand - turns 1 hexside(s) on the ground to face S (forward arc on Blue; Walk, 1 MP).
-  [Movement] Red: still prone at 1210.
-  [Ranged] Blue -> Red: range 1, base TN 2 (G gunnery skill 4 + O target is prone -2); firing ['LRM 10', 'PPC'] (weapon heat 14 of budget 14 = max 4 + sink 12 - current 2 - movement 0 - other 0; expected dmg 10.96)
-  [Ranged] Blue fires in order: ['PPC', 'LRM 10'].
-    PPC: needs 5 (G gunnery skill 4 + O target is prone -2 + R inside the weapon's minimum range 3), rolled 7 -> HIT
-    LRM 10: needs 8 (G gunnery skill 4 + O target is prone -2 + R inside the weapon's minimum range 6), rolled 4 -> miss [IS Ammo LRM-10: 5 shots left]
-  [Ranged] Red: no weapon can bear on Blue (forward arc) - can't fire.
-  [Resolve] Blue -> Red: PPC
-    PPC hit for 10:
-      Hit location roll 5 (right table): Right Arm.
-10 damage (ENERGY) incoming to Right Arm (armor).
-  Right Arm already destroyed - damage transfers to Right Torso.
-  Right Torso already destroyed - damage transfers to Center Torso.
-  [STANDARD/ENERGY] 0 armor pts destroyed at armor (0 -> 0 remaining). 6 damage applied to structure [STANDARD] (6 -> 0/18 remaining).
-  Center Torso destroyed with no live explosive components - no critical roll.
-  Center Torso DESTROYED!
-    Engine hit (1/3) from Center Torso destruction.
-    Engine hit (2/3) from Center Torso destruction.
-    Engine hit (3/3) from Center Torso destruction.
-    Gyro hit (2/2) from Center Torso destruction.
-    Gyro hit (3/2) from Center Torso destruction.
-    Gyro hit (4/2) from Center Torso destruction.
-    Engine hit (4/3) from Center Torso destruction.
-    Engine hit (5/3) from Center Torso destruction.
-    Engine hit (6/3) from Center Torso destruction.
-    Heat sink destroyed (Heat Sink) from Center Torso destruction - heat dissipation reduced (now 11).
-  All critical slots in Center Torso marked DESTROYED.
-  4 damage remains, transfers to nowhere (attack finished).
-  [Heat] Blue: 2 + movement 0 + weapons 14 + engine 0 - sinks 12 -> 4
-  -- end of turn 77: Red @ 1210 S: HP 44, pilot hits 2, engine 6, gyro 4, heat 0 [PRONE, DESTROYED (Center Torso Destroyed)]
-  -- end of turn 77: Blue @ 1111 SE: HP 145, pilot hits 0, engine 0, gyro 0, heat 4
-
->>> Battle over on turn 77: Red destroyed. <<<
+>>> Battle over on turn 70: Red destroyed. <<<
