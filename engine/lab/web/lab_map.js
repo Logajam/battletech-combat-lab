@@ -9,13 +9,21 @@ function drawBoards() {
   const body = $("boards").tBodies[0];
   // SAVED MAPS (the owner, 2026-12-21): grids kept with "Save this grid as a map" head the list; a double-click puts one back into the grid
   const saved = savedMaps().map((g, i) => ({ g, i })).filter(({ g }) => words.every((w) => g.name.toLowerCase().includes(w)));
-  const savedRows = saved.map(({ g, i }) => `<tr data-map="${i}" class="saved" title="A saved grid: double-click to use it"><td>${esc(g.name)} <button class="btn small" data-mapdel="${i}" title="Delete this saved map">&times;</button></td><td class="num">${g.cols}&times;${g.rows} boards</td><td>Saved map</td></tr>`).join("");
+  const savedRows = saved.map(({ g, i }) => `<tr data-map="${i}" class="saved" title="A saved grid: double-click to ${m.mode === "playlist" ? "add it to the map list" : "use it"}"><td>${esc(g.name)} <button class="btn small" data-mapdel="${i}" title="Delete this saved map">&times;</button></td><td class="num">${g.cols}&times;${g.rows} boards</td><td>Saved map</td></tr>`).join("");
   body.innerHTML = savedRows + list.slice(0, 400).map((b) => `<tr data-id="${esc(b.id)}" class="${b.id === current ? "on" : b.id === lab.peek ? "peek" : ""}"><td>${esc(b.name)}</td><td class="num">${b.width}&times;${b.height}</td><td>${esc(b.source)}</td></tr>`).join("")
     || `<tr><td colspan="3" class="note">No board matches</td></tr>`;
   // one click previews a board; a double-click chooses it (Daniel, 2026-11-17: "sometimes I want to see the preview of a map
   // before adding it"). A board added to the map list goes on TOP, so the preview (the list's first map) shows it.
   body.querySelectorAll("tr[data-map]").forEach((tr) => tr.addEventListener("dblclick", () => {
     const g = savedMaps()[+tr.dataset.map]; if (!g) return;
+    // building a map list: the saved map joins it as ONE entry, like a board (the owner, 2026-12-22: it "just went back to the stitched maps and filled them in")
+    if (m.mode === "playlist") {
+      const bad = gridProblem(g.cols, g.rows, g.cells);
+      if (bad) { setStatus(`"${g.name}" cannot be used: ${bad}`); return; }
+      const grid = []; for (let r = 0; r < g.rows; r++) grid.push(g.cells.slice(r * g.cols, (r + 1) * g.cols));
+      lab.peek = null; m.playlist.unshift(g.cells.length === 1 ? g.cells[0] : { name: g.name, grid });
+      save(); drawBoards(); return;
+    }
     lab.peek = null; Object.assign(m, { mode: "stitch", cols: g.cols, rows: g.rows, cells: g.cells.map((c) => (lab.boardById.has(c) ? c : null)), cell: 0 });
     save(); drawBoards();
   }));
@@ -73,16 +81,21 @@ async function mapParts() {
   if (lab.peek && lab.boardById.has(lab.peek)) { const b = await getBoard(lab.peek); if (b) return { w: b.w, h: b.h, cells: [{ board: b, ox: 0, oy: 0 }], peek: true }; }
   if (m.mode === "playlist") {
     const id = (m.playlist || [])[0];
+    if (id && id.grid) return gridParts(id.grid[0].length, id.grid.length, id.grid.flat());
     const b = id && (await getBoard(id)); return b ? { w: b.w, h: b.h, cells: [{ board: b, ox: 0, oy: 0 }] } : null;
   }
-  if (m.cells.some((c) => !lab.boardById.has(c)) || !mapCheck().ok) return null;
-  const boards = await Promise.all(m.cells.map(getBoard));
+  return gridParts(m.cols, m.rows, m.cells);
+}
+// the same for a grid of boards, row by row
+async function gridParts(cols, rows, ids) {
+  if (gridProblem(cols, rows, ids)) return null;
+  const boards = await Promise.all(ids.map(getBoard));
   if (boards.some((b) => !b)) return null;
   const cells = []; let oy = 0, W = 0;
-  for (let r = 0; r < m.rows; r++) {
+  for (let r = 0; r < rows; r++) {
     let ox = 0;
-    for (let c = 0; c < m.cols; c++) { const b = boards[r * m.cols + c]; cells.push({ board: b, ox, oy }); ox += b.w; }
-    W = ox; oy += boards[r * m.cols].h;
+    for (let c = 0; c < cols; c++) { const b = boards[r * cols + c]; cells.push({ board: b, ox, oy }); ox += b.w; }
+    W = ox; oy += boards[r * cols].h;
   }
   return { w: W, h: oy, cells };
 }
@@ -169,13 +182,15 @@ async function drawPreview() {
     (lab.zonesOverlay && lab.zonesOverlay() && lab.zonesOverlay().some((z) => z.walk_on) ? (() => { const { depth, stuck } = deployDepths(); return `<span><i style="background:#88888888"></i>Walk-on entry (${depth ? `${depth + 1} rows deep` : "edge row"})</span>${stuck > depth ? `<span><i style="background:#88888822;outline:1px dashed #888"></i>Only for a unit stuck in the first rows (to ${stuck + 1} deep)</span>` : ""}`; })() : "") + `<span><i style="background:#1e5ac8"></i>Water</span><span><i style="background:#2d5a2a"></i>Woods</span><span><i style="background:#6e6e6e"></i>Road / paving</span><span><i style="background:#5a3c1e"></i>Rough</span><span><i style="background:#3c3c46"></i>Building</span>`;
 }
 
+// a map list's entry in words: a board's name, or a saved map's own name
+const listedName = (x) => (x && x.grid ? x.name : (lab.boardById.get(x) || {}).name || x);
 function drawPlaylist() {
   const m = lab.map, ol = $("playlist").tBodies[0];
   ol.innerHTML = m.playlist.length ? m.playlist.map((id, i) => {
     const b = lab.boardById.get(id);
-    return `<tr><td class="n">${i + 1}.</td><td>${esc(b ? b.name : id)}</td><td class="note">${b ? `${b.width}&times;${b.height}` : ""}</td>
+    return `<tr><td class="n">${i + 1}.</td><td${id.grid ? ` title="${esc(mapName(id.name, { board: id }))}"` : ""}>${esc(listedName(id))}</td><td class="note">${id.grid ? `${id.grid[0].length}&times;${id.grid.length} boards` : b ? `${b.width}&times;${b.height}` : ""}</td>
       <td class="b"><button class="btn small" data-up="${i}" ${i ? "" : "disabled"} title="Earlier">&#9650;</button></td><td class="b"><button class="btn small" data-down="${i}" ${i < m.playlist.length - 1 ? "" : "disabled"} title="Later">&#9660;</button></td><td class="b"><button class="btn small" data-del="${i}" title="Remove">&times;</button></td></tr>`;
-  }).join("") : `<tr><td class="note">No maps yet: double-click boards in the list.</td></tr>`;
+  }).join("") : `<tr><td class="note">No maps yet: double-click boards or saved maps in the list.</td></tr>`;
   const move = (i, to) => { const [x] = m.playlist.splice(i, 1); m.playlist.splice(to, 0, x); save(); drawBoards(); };
   ol.querySelectorAll("[data-up]").forEach((b) => b.addEventListener("click", () => move(+b.dataset.up, +b.dataset.up - 1)));
   ol.querySelectorAll("[data-down]").forEach((b) => b.addEventListener("click", () => move(+b.dataset.down, +b.dataset.down + 1)));
@@ -294,17 +309,24 @@ function drawStitch() {
   drawPreview();
 }
 
-// what the map will be, or why it can't be (stitched boards: same height along a row, same width down a column)
+// why these boards cannot be stitched ("" = they can): every place filled, the same height along a row, the same width down a column
+function gridProblem(cols, rows, ids) {
+  const at = (r, c) => lab.boardById.get(ids[r * cols + c]);
+  if (ids.some((c) => !lab.boardById.has(c))) return "Every place in the grid needs a board.";
+  for (let r = 0; r < rows; r++) for (let c = 1; c < cols; c++) if (at(r, c).height !== at(r, 0).height) return `Row ${r + 1}: the boards are not all the same height.`;
+  for (let c = 0; c < cols; c++) for (let r = 1; r < rows; r++) if (at(r, c).width !== at(0, c).width) return `Column ${c + 1}: the boards are not all the same width.`;
+  return "";
+}
+// what the map will be, or why it can't be
 function mapCheck() {
   const m = lab.map;
   if (m.mode === "playlist") {
     const n = m.playlist.length;
-    return n ? { ok: `${n} map${n === 1 ? "" : "s"} in a list (${m.order === "shuffle" ? "shuffled" : "in order"})`, text: `<p><b>${n} map${n === 1 ? "" : "s"} cycled through</b><br>${m.playlist.map((id) => esc((lab.boardById.get(id) || {}).name || id)).slice(0, 6).join("<br>")}${n > 6 ? `<br>and ${n - 6} more` : ""}<br><span class="note">The preview shows the first.</span></p>` } : { text: `<p class="err">The map list is empty.</p>` };
+    return n ? { ok: `${n} map${n === 1 ? "" : "s"} in a list (${m.order === "shuffle" ? "shuffled" : "in order"})`, text: `<p><b>${n} map${n === 1 ? "" : "s"} cycled through</b><br>${m.playlist.map((id) => esc(listedName(id))).slice(0, 6).join("<br>")}${n > 6 ? `<br>and ${n - 6} more` : ""}<br><span class="note">The preview shows the first.</span></p>` } : { text: `<p class="err">The map list is empty.</p>` };
   }
   const at = (r, c) => lab.boardById.get(m.cells[r * m.cols + c]);
-  if (m.cells.some((c) => !lab.boardById.has(c))) return { text: `<p class="err">Every place in the grid needs a board.</p>` };
-  for (let r = 0; r < m.rows; r++) for (let c = 1; c < m.cols; c++) if (at(r, c).height !== at(r, 0).height) return { text: `<p class="err">Row ${r + 1}: the boards are not all the same height.</p>` };
-  for (let c = 0; c < m.cols; c++) for (let r = 1; r < m.rows; r++) if (at(r, c).width !== at(0, c).width) return { text: `<p class="err">Column ${c + 1}: the boards are not all the same width.</p>` };
+  const bad = gridProblem(m.cols, m.rows, m.cells);
+  if (bad) return { text: `<p class="err">${bad}</p>` };
   let w = 0, h = 0;
   for (let c = 0; c < m.cols; c++) w += at(0, c).width;
   for (let r = 0; r < m.rows; r++) h += at(r, 0).height;
