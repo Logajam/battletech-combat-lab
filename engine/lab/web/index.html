@@ -223,6 +223,10 @@
       <p class="win-call" id="win-call"></p>
       <div class="stats" id="stats"></div>
       <p class="note" id="win-note"></p>
+      <div id="breakdown" hidden></div>
+      <div class="filters"><button class="btn" id="copy-summary" title="The teams, bots, map, result and seed of this run as a few lines of text">Copy summary</button>
+        <button class="btn" id="export-csv" title="Every battle of this run, one row each, as a .csv file a spreadsheet opens">Export for a spreadsheet</button></div>
+      <textarea id="summary-text" class="sunken" rows="8" readonly hidden aria-label="Run summary"></textarea>
       <details class="folder" id="unit-stats-box">
         <summary>Unit statistics <span class="note">(one folder per team and unit: how they died, what was left, kills, each weapon)</span></summary>
         <div id="unit-stats" class="note">Open to load.</div>
@@ -370,6 +374,7 @@
 <script src="lab_options.js"></script>
 <script src="lab_map.js"></script>
 <script src="lab_results.js"></script>
+<script src="lab_breakdown.js"></script>
 <script src="lab_editor.js"></script>
 <script src="lab_start.js"></script>
 <script src="manual.js"></script>
