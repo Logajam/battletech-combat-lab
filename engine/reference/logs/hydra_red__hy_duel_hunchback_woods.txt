@@ -125,7 +125,7 @@ FALL (failed Attack Phase PSR): Hunchback HBK-4G takes 5 falling damage (1D6 4: 
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 8).
 Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 6.
   Success - Hunchback HBK-4G is standing (remaining running MP 4).
-  [Movement select] Red: Hydra: rate 0.877 = (team 11.7 + gain 0.00 on nobody) / (team 13.3 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 64 spots; play-out of 17 spots, responders Blue; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 0.942 = (team 12.1 + gain 0.00 on nobody) / (team 12.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 64 spots; play-out of 17 spots, responders Blue; the next turn's ground decided)
   [Movement] Red: 1609 SW -> 1512 SW, Run (4 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0; stood up with 4 MP left)
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 0705 S -> 0707 S, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
@@ -138,7 +138,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 6.
 
 === TURN 8 ===
   Initiative: Red lost the roll, moves first (rolled Red 4, Blue 9).
-  [Movement select] Red: Hydra: rate 0.937 = (team 11.7 + gain 0.00 on nobody) / (team 13.3 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 198 spots; play-out of 31 spots, responders Blue; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 1.006 = (team 12.1 + gain 0.00 on nobody) / (team 12.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 198 spots; play-out of 31 spots, responders Blue; the next turn's ground decided)
   [Movement] Red: 1512 SW -> 1509 N, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: no spot deals damage - closing fallback
 [Movement] Blue: backward level change PSR at 0705: needs 5 (G piloting skill 5). Rolled 12.
@@ -158,7 +158,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 6.
   Initiative: Blue lost the roll, moves first (rolled Red 12, Blue 6).
   [Movement select] Blue: score 528.984 = dealt 0.00 x1.00 + (HP 321.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 7.18 x my future 11.83 [two-ply, 34 of 126 spots (grid search) x 148 replies (short list); modeled reply: none with LOS]
   [Movement] Blue: 0705 S -> 0506 SW, Run (6 MP, 2 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Red: Hydra: rate 0.877 = (team 11.7 + gain 0.00 on nobody) / (team 13.3 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 148 spots; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 0.942 = (team 12.1 + gain 0.00 on nobody) / (team 12.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 148 spots; the next turn's ground decided)
   [Movement] Red: 1509 N -> 1507 N, Walk (3 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue: no LOS to Red - holds fire.
   [Ranged] Red: no LOS to Blue - holds fire.
@@ -183,7 +183,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 6.
 
 === TURN 11 ===
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 6; tie re-rolled Red 8, Blue 11).
-  [Movement select] Red: Hydra: rate 0.980 = (team 11.7 + gain 5.04 on Blue) / (team 13.3 + cost 3.74 + risk 0.00) (1 of 1 enemies weighed, 139 spots; play-out of 27 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 1.052 = (team 12.1 + gain 5.24 on Blue) / (team 12.9 + cost 3.62 + risk 0.00) (1 of 1 enemies weighed, 139 spots; play-out of 27 spots, responders Blue)
   [Movement] Red: 1306 NW -> 1209 S, Run (6 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 0408 S -> 0405 S, Walk (3 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
@@ -196,7 +196,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 6.
 
 === TURN 12 ===
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
-  [Movement select] Red: Hydra: rate 0.940 = (team 11.7 + gain 0.00 on nobody) / (team 13.3 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 204 spots; play-out of 38 spots, responders Blue; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 1.009 = (team 12.1 + gain 0.00 on nobody) / (team 12.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 204 spots; play-out of 38 spots, responders Blue; the next turn's ground decided)
   [Movement] Red: 1209 S -> 1408 NE, Run (6 MP, 2 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: no spot deals damage - closing fallback
   [Movement] Blue: 0405 S -> 0506 SE, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
@@ -209,7 +209,7 @@ Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 6.
 
 === TURN 13 ===
   Initiative: Red lost the roll, moves first (rolled Red 3, Blue 6).
-  [Movement select] Red: Hydra: rate 1.256 = (team 11.7 + gain 5.04 on Blue) / (team 13.3 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 155 spots; play-out of 29 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 1.348 = (team 12.1 + gain 5.24 on Blue) / (team 12.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 155 spots; play-out of 29 spots, responders Blue)
   [Movement] Red: 1408 NE -> 1408 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: score 519.951 = dealt 0.00 x0.82 + (HP 321.0 - received 5.33 x1.03 - PSR 0.00) / enemy future 4.31 x my future 7.10 [enemy held at 1408; 8 spots with LOS]
   [Movement] Blue: 0506 SE -> 0804 NE, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
@@ -234,7 +234,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
 
 === TURN 14 ===
   Initiative: Red lost the roll, moves first (rolled Red 10, Blue 10; tie re-rolled Red 8, Blue 9).
-  [Movement select] Red: Hydra: rate 1.003 = (team 11.3 + gain 2.35 on Blue) / (team 13.6 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 155 spots; play-out of 29 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 1.146 = (team 12.1 + gain 2.52 on Blue) / (team 12.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 155 spots; play-out of 29 spots, responders Blue)
   [Movement] Red: 1408 NE -> 1408 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: score 465.535 = dealt 0.00 x0.82 + (HP 316.0 - received 2.63 x0.99 - PSR 0.00) / enemy future 4.34 x my future 6.45 [enemy held at 1408; 75 spots with LOS]
   [Movement] Blue: 0804 NE -> 0904 S, Run (5 MP, 1 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
@@ -251,7 +251,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
 
 === TURN 15 ===
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 9).
-  [Movement select] Red: Hydra: rate 0.946 = (team 11.3 + gain 2.35 on Blue) / (team 13.6 + cost 0.82 + risk 0.00) (1 of 1 enemies weighed, 155 spots; play-out of 29 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 1.080 = (team 12.1 + gain 2.52 on Blue) / (team 12.8 + cost 0.77 + risk 0.00) (1 of 1 enemies weighed, 155 spots; play-out of 29 spots, responders Blue)
   [Movement] Red: 1408 NE -> 1408 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: score 466.280 = dealt 0.91 x0.82 + (HP 316.0 - received 2.63 x0.99 - PSR 0.00) / enemy future 3.98 x my future 5.92 [enemy held at 1408; 66 spots with LOS]
   [Movement] Blue: 0904 S -> 0904 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
@@ -280,7 +280,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
 [Movement] Blue: backward level change PSR at 0903: needs 5 (G piloting skill 5). Rolled 5.
   Succeeded - remains standing.
   [Movement] Blue: 0904 S -> 0903 S, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Movement select] Red: Hydra: rate 0.672 = (team 10.7 + gain 0.55 on Blue) / (team 14.2 + cost 2.57 + risk 0.00) (1 of 1 enemies weighed, 155 spots)
+  [Movement select] Red: Hydra: rate 0.855 = (team 12.2 + gain 0.63 on Blue) / (team 12.7 + cost 2.30 + risk 0.00) (1 of 1 enemies weighed, 155 spots)
   [Movement] Red: 1408 NE -> 1308 N, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Ranged] Blue -> Red: range 7, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 1); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 16 = max 4 + sink 13 - current 0 - movement 1 - other 0; expected dmg 2.50)
     Autocannon/20: needs 11 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 1 + R long range 4), rolled 10 -> miss [IS Ammo AC/20: 2 shots left]
@@ -299,7 +299,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
   Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 7).
   [Movement select] Blue: score 421.172 = dealt 7.25 x1.00 + (HP 311.0 - received 3.95 x0.99 - PSR 0.00) / enemy future 3.76 x my future 5.07 [two-ply, 82 of 151 spots (grid search) x 150 replies (short list); modeled reply Red -> 1305 NW Run]
   [Movement] Blue: 0903 S -> 0903 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Red: Hydra: rate 0.681 = (team 10.7 + gain 3.33 on Blue) / (team 14.2 + cost 6.41 + risk 0.00) (1 of 1 enemies weighed, 150 spots)
+  [Movement select] Red: Hydra: rate 0.866 = (team 12.2 + gain 3.79 on Blue) / (team 12.7 + cost 5.75 + risk 0.00) (1 of 1 enemies weighed, 150 spots)
   [Movement] Red: 1308 N -> 1305 N, Run (5 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue -> Red: range 4, base TN 7 (G gunnery skill 4 + T target's movement 1 + O woods in the target's hex 1 + O partial cover 1); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 16 = max 4 + sink 13 - current 1 - movement 0 - other 0; expected dmg 8.33)
     Autocannon/20: needs 9 (G gunnery skill 4 + T target's movement 1 + O woods in the target's hex 1 + O partial cover 1 + R medium range 2), rolled 6 -> miss [IS Ammo AC/20: 1 shots left]
@@ -318,7 +318,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
   Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 4).
   [Movement select] Blue: score 436.365 = dealt 13.98 x1.00 + (HP 311.0 - received 13.25 x1.00 - PSR 0.00) / enemy future 3.34 x my future 4.73 [two-ply, 41 of 151 spots (grid search) x 170 replies (short list); modeled reply Red -> 1304 NW Walk]
   [Movement] Blue: 0903 S -> 0701 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Movement select] Red: Hydra: rate 1.075 = (team 11.2 + gain 2.55 on Blue) / (team 12.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 170 spots)
+  [Movement select] Red: Hydra: rate 1.102 = (team 11.4 + gain 2.58 on Blue) / (team 12.7 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 170 spots)
   [Movement] Red: 1305 N -> 1305 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue -> Red: range 7, base TN 9 (G gunnery skill 4 + A you walked 1 + O woods on the line 2 + O woods in the target's hex 1 + O partial cover 1); firing nothing (weapon heat 0 of budget 15 = max 4 + sink 13 - current 1 - movement 1 - other 0; expected dmg 0.00)
   [Ranged] Red -> Blue: range 7, base TN 7 (G gunnery skill 4 + T target's movement 1 + O woods on the line 2); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 14 = max 4 + sink 13 - current 3 - movement 0 - other 0; expected dmg 2.50)
@@ -334,7 +334,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
   Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 2).
   [Movement select] Blue: score 438.685 = dealt 7.25 x1.00 + (HP 311.0 - received 6.87 x1.00 - PSR 0.00) / enemy future 3.13 x my future 4.44 [two-ply, 58 of 134 spots (grid search) x 170 replies (short list); modeled reply Red -> 1305 NW Stand Still]
   [Movement] Blue: 0701 SE -> 1002 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Red: Hydra: rate 0.958 = (team 11.2 + gain 6.60 on Blue) / (team 12.8 + cost 5.80 + risk 0.00) (1 of 1 enemies weighed, 170 spots)
+  [Movement select] Red: Hydra: rate 0.982 = (team 11.4 + gain 6.69 on Blue) / (team 12.7 + cost 5.73 + risk 0.00) (1 of 1 enemies weighed, 170 spots)
   [Movement] Red: 1305 N -> 1305 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue -> Red: range 4, base TN 7 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O partial cover 1); firing ['Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 13 of budget 16 = max 4 + sink 13 - current 0 - movement 1 - other 0; expected dmg 8.33)
     Autocannon/20: needs 9 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1 + O partial cover 1 + R medium range 2), rolled 10 -> HIT [IS Ammo AC/20: 0 shots left]
@@ -359,7 +359,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 3.
 
 === TURN 20 ===
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 9).
-  [Movement select] Red: Hydra: rate 0.906 = (team 11.2 + gain 22.08 on Blue) / (team 12.8 + cost 23.97 + risk 0.00) (1 of 1 enemies weighed, 170 spots; play-out of 32 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 0.928 = (team 11.4 + gain 22.36 on Blue) / (team 12.7 + cost 23.69 + risk 0.00) (1 of 1 enemies weighed, 170 spots; play-out of 32 spots, responders Blue)
   [Movement] Red: 1305 N -> 1304 N, Walk (3 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue: score 433.864 = dealt 13.62 x0.82 + (HP 311.0 - received 13.16 x0.99 - PSR 0.00) / enemy future 2.94 x my future 4.18 [enemy held at 1304; 107 spots with LOS]
   [Movement] Blue: 1002 SE -> 0903 S, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
@@ -400,7 +400,7 @@ Attack Phase consciousness check (pilot, 1 pilot hits): needs 3. Rolled 4.
   Initiative: Blue lost the roll, moves first (rolled Red 11, Blue 7).
   [Movement select] Blue: score 523.637 = dealt 2.80 x1.00 + (HP 301.0 - received 0.00 x1.00 - PSR 0.00) / enemy future 2.44 x my future 4.22 [two-ply, 82 of 151 spots (grid search) x 168 replies (short list); modeled reply Red -> 1601 SW Run]
   [Movement] Blue: 0903 S -> 0903 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Red: Hydra: rate 0.485 = (team 6.1 + gain 15.60 on Blue) / (team 12.8 + cost 31.98 + risk 0.00) (1 of 1 enemies weighed, 168 spots; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 0.526 = (team 6.4 + gain 16.25 on Blue) / (team 12.3 + cost 30.74 + risk 0.00) (1 of 1 enemies weighed, 168 spots; the next turn's ground decided)
   [Movement] Red: 1304 N -> 1003 NW, Run (6 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue holds ['Medium Laser'] back for the Physical phase (plans punch (Left Arm), punch (Right Arm), expected 8.33).
   [Ranged] Blue -> Red: range 1, base TN 5 (G gunnery skill 4 + T target's movement 1); firing ['Small Laser', 'Autocannon/20'] (weapon heat 8 of budget 15 = max 4 + sink 13 - current 2 - movement 0 - other 0; expected dmg 19.17)
@@ -466,7 +466,7 @@ Blue: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 9.
 [Movement] Blue: backward level change PSR at 0803: needs 5 (G piloting skill 5). Rolled 7.
   Succeeded - remains standing.
   [Movement] Blue: 0903 S -> 0803 NE, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
-  [Movement select] Red: Hydra: rate 0.493 = (team 6.2 + gain 14.80 on Blue) / (team 14.3 + cost 28.17 + risk 0.00) (1 of 1 enemies weighed, 128 spots)
+  [Movement select] Red: Hydra: rate 0.512 = (team 6.3 + gain 15.08 on Blue) / (team 14.1 + cost 27.66 + risk 0.00) (1 of 1 enemies weighed, 128 spots)
   [Movement] Red: 1003 NW -> 0904 N, Run (5 MP, 1 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Blue -> Red: range 1, base TN 6 (G gunnery skill 4 + A you walked 1 + O woods in the target's hex 1); firing ['Small Laser', 'Autocannon/20', 'Medium Laser', 'Medium Laser'] (weapon heat 14 of budget 16 = max 4 + sink 13 - current 0 - movement 1 - other 0; expected dmg 23.83)
   [Ranged] Blue fires in order: ['Autocannon/20', 'Medium Laser', 'Medium Laser', 'Small Laser'].
@@ -558,7 +558,7 @@ Red: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 9.
 
 === TURN 23 ===
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 8).
-  [Movement select] Red: Hydra: rate 1.116 = (team 6.1 + gain 21.83 on Blue) / (team 7.2 + cost 17.83 + risk 0.00) (1 of 1 enemies weighed, 127 spots)
+  [Movement select] Red: Hydra: rate 1.007 = (team 5.8 + gain 20.67 on Blue) / (team 7.6 + cost 18.71 + risk 0.00) (1 of 1 enemies weighed, 127 spots)
   [Movement] Red: 0904 N -> 0904 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
 Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 11.
   Success - Hunchback HBK-4G is standing (remaining running MP 4).

@@ -13,9 +13,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 3).
     Blue: MASC (turn 1 in a row) needs 3, rolled 7 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 10 - works.
-  [Movement select] Blue: Hydra: rate 0.377 = (team 4.2 + gain 15.61 on Red) / (team 17.4 + cost 35.09 + risk 0.00) (1 of 1 enemies weighed, 935 spots; play-out of 64 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 0.374 = (team 4.1 + gain 15.53 on Red) / (team 17.5 + cost 35.20 + risk 0.00) (1 of 1 enemies weighed, 935 spots; play-out of 64 spots, responders Red)
   [Movement] Blue: 0105 SE -> 1309 NE, Run (13 MP, 12 hexes, 2 heat; budget walk 5 / run 13 / jump 0)
-  [Movement select] Red: Hydra: rate 5.783 = (team 17.4 + gain 10.39 on Blue) / (team 4.2 + cost 0.64 + risk 0.00) (1 of 1 enemies weighed, 438 spots)
+  [Movement select] Red: Hydra: rate 5.827 = (team 17.5 + gain 10.42 on Blue) / (team 4.1 + cost 0.64 + risk 0.00) (1 of 1 enemies weighed, 438 spots)
   [Movement] Red: 1609 SW -> 1109 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
   [Ranged] Blue -> Red: range 2, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1); firing ['ISMediumLaser'] (weapon heat 3 of budget 21 = max 9 + sink 10 - current 0 - movement 2 - other -4; expected dmg 0.83)
@@ -40,9 +40,9 @@
 
 === TURN 2 ===
   Initiative: Red lost the roll, moves first (rolled Red 9, Blue 10).
-  [Movement select] Red: Hydra: rate 3.428 = (team 17.5 + gain 0.00 on nobody) / (team 4.1 + cost 1.01 + risk 0.00) (1 of 1 enemies weighed, 707 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 3.455 = (team 17.6 + gain 0.00 on nobody) / (team 4.1 + cost 1.01 + risk 0.00) (1 of 1 enemies weighed, 707 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 1109 SE -> 1405 S, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: Hydra: rate 0.298 = (team 4.1 + gain 1.44 on Red) / (team 17.5 + cost 1.06 + risk 0.00) (1 of 1 enemies weighed, 525 spots; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.296 = (team 4.1 + gain 1.44 on Red) / (team 17.6 + cost 1.06 + risk 0.00) (1 of 1 enemies weighed, 525 spots; the next turn's ground decided)
   [Movement] Blue: 1309 NE -> 1410 NW, Walk (5 MP, 3 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
   [Ranged] Red -> Blue: range 5, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 22 = max 4 + sink 22 - current 1 - movement 3 - other 0; expected dmg 0.83)
     ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O target's stealth armor at this range 2 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 4 -> miss
@@ -71,9 +71,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
     Blue: MASC (turn 1 in a row) needs 3, rolled 8 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 4 - works.
-  [Movement select] Blue: Hydra: rate 0.371 = (team 4.1 + gain 4.04 on Red) / (team 17.5 + cost 10.29 + risk 0.00) (1 of 1 enemies weighed, 685 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.368 = (team 4.1 + gain 4.02 on Red) / (team 17.5 + cost 10.32 + risk 0.00) (1 of 1 enemies weighed, 685 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
   [Movement] Blue: 1410 NW -> 1107 NE, Run (10 MP, 5 hexes, 2 heat; budget walk 4 / run 10 / jump 0)
-  [Movement select] Red: Hydra: rate 6.167 = (team 17.5 + gain 19.44 on Blue) / (team 4.1 + cost 1.86 + risk 0.00) (1 of 1 enemies weighed, 596 spots)
+  [Movement select] Red: Hydra: rate 6.215 = (team 17.5 + gain 19.49 on Blue) / (team 4.1 + cost 1.85 + risk 0.00) (1 of 1 enemies weighed, 596 spots)
   [Movement] Red: 1405 S -> 1007 N, Jump (5 MP, 4 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue holds ['ISMediumLaser'] back for the Physical phase (plans punch (Left Arm), expected 1.67).
   [Ranged] Blue -> Red: range 1, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O woods in the target's hex 1); firing nothing (weapon heat 0 of budget 20 = max 9 + sink 10 - current 7 - movement 2 - other -10; expected dmg 0.00)
@@ -103,9 +103,9 @@
 
 === TURN 4 ===
   Initiative: Blue lost the roll, moves first (rolled Red 12, Blue 3).
-  [Movement select] Blue: Hydra: rate 0.208 = (team 4.0 + gain 0.62 on Red) / (team 17.7 + cost 4.52 + risk 0.00) (1 of 1 enemies weighed, 460 spots; play-out of 64 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 0.211 = (team 4.0 + gain 0.63 on Red) / (team 17.6 + cost 4.50 + risk 0.00) (1 of 1 enemies weighed, 460 spots; play-out of 64 spots, responders Red)
   [Movement] Blue: 1107 NE -> 1301 N, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Red: Hydra: rate 4.804 = (team 17.7 + gain 4.52 on Blue) / (team 4.0 + cost 0.62 + risk 0.00) (1 of 1 enemies weighed, 685 spots)
+  [Movement select] Red: Hydra: rate 4.731 = (team 17.6 + gain 4.50 on Blue) / (team 4.0 + cost 0.63 + risk 0.00) (1 of 1 enemies weighed, 685 spots)
   [Movement] Red: 1007 N -> 1204 N, Jump (5 MP, 4 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
   [Ranged] Blue -> Red: range 4, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['ISMediumLaser'] (weapon heat 3 of budget 15 = max 9 + sink 14 - current 0 - movement 2 - other 6; expected dmg 0.83)
@@ -131,9 +131,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 3).
     Blue: MASC (turn 1 in a row) needs 3, rolled 6 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 10 - works.
-  [Movement select] Blue: Hydra: rate 0.359 = (team 4.0 + gain 10.52 on Red) / (team 17.8 + cost 22.57 + risk 0.00) (1 of 1 enemies weighed, 609 spots; play-out of 64 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 0.365 = (team 4.0 + gain 10.62 on Red) / (team 17.7 + cost 22.44 + risk 0.00) (1 of 1 enemies weighed, 609 spots; play-out of 64 spots, responders Red)
   [Movement] Blue: 1301 N -> 1405 SW, Run (13 MP, 7 hexes, 2 heat; budget walk 5 / run 13 / jump 0)
-  [Movement select] Red: Hydra: rate 5.054 = (team 17.8 + gain 8.55 on Blue) / (team 4.0 + cost 1.24 + risk 0.00) (1 of 1 enemies weighed, 649 spots)
+  [Movement select] Red: Hydra: rate 4.976 = (team 17.7 + gain 8.50 on Blue) / (team 4.0 + cost 1.25 + risk 0.00) (1 of 1 enemies weighed, 649 spots)
   [Movement] Red: 1204 N -> 1504 SW, Jump (5 MP, 3 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
   [Ranged] Blue -> Red: range 2, base TN 8 (G gunnery skill 4 + A you ran 2 + T target's movement 2); firing ['ISPPC'] (weapon heat 10 of budget 21 = max 9 + sink 10 - current 0 - movement 2 - other -4; expected dmg 1.67)
@@ -152,9 +152,9 @@
 
 === TURN 6 ===
   Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 8; tie re-rolled Red 11, Blue 8).
-  [Movement select] Blue: Hydra: rate 0.182 = (team 4.0 + gain 0.62 on Red) / (team 17.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 511 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.185 = (team 4.0 + gain 0.62 on Red) / (team 17.7 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 511 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
   [Movement] Blue: 1405 SW -> 1210 SW, Run (8 MP, 6 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Red: Hydra: rate 5.481 = (team 17.8 + gain 10.69 on Blue) / (team 4.0 + cost 1.24 + risk 0.00) (1 of 1 enemies weighed, 477 spots)
+  [Movement select] Red: Hydra: rate 5.396 = (team 17.7 + gain 10.63 on Blue) / (team 4.0 + cost 1.25 + risk 0.00) (1 of 1 enemies weighed, 477 spots)
   [Movement] Red: 1504 SW -> 1408 SW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's right side arc after that).
   [Ranged] Blue -> Red: range 3, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISPPC'] (weapon heat 10 of budget 15 = max 9 + sink 14 - current 0 - movement 2 - other 6; expected dmg 1.67)
@@ -187,9 +187,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 7).
     Blue: MASC (turn 1 in a row) needs 3, rolled 5 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 11 - works.
-  [Movement select] Blue: Hydra: rate 0.309 = (team 3.8 + gain 3.97 on Red) / (team 18.3 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 1457 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.322 = (team 3.9 + gain 4.08 on Red) / (team 18.0 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 1457 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
   [Movement] Blue: 1210 SW -> 1616 SW, Run (12 MP, 8 hexes, 2 heat; budget walk 5 / run 13 / jump 0)
-  [Movement select] Red: Hydra: rate 4.800 = (team 18.3 + gain 0.00 on nobody) / (team 3.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 604 spots; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 4.613 = (team 18.0 + gain 0.00 on nobody) / (team 3.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 604 spots; the next turn's ground decided)
   [Movement] Red: 1408 SW -> 1006 N, Jump (5 MP, 4 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue: no LOS to Red - holds fire.
   [Ranged] Red: no LOS to Blue - holds fire.
@@ -203,9 +203,9 @@
 
 === TURN 8 ===
   Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 5).
-  [Movement select] Blue: Hydra: rate 0.289 = (team 3.8 + gain 2.44 on Red) / (team 18.3 + cost 3.29 + risk 0.00) (1 of 1 enemies weighed, 238 spots; play-out of 35 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 0.301 = (team 3.9 + gain 2.50 on Red) / (team 18.0 + cost 3.25 + risk 0.00) (1 of 1 enemies weighed, 238 spots; play-out of 35 spots, responders Red)
   [Movement] Blue: 1616 SW -> 0915 NW, Run (8 MP, 7 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Red: Hydra: rate 4.820 = (team 18.3 + gain 0.00 on nobody) / (team 3.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 687 spots; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 4.632 = (team 18.0 + gain 0.00 on nobody) / (team 3.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 687 spots; the next turn's ground decided)
   [Movement] Red: 1006 N -> 1106 N, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue: no LOS to Red - holds fire.
   [Ranged] Red: no LOS to Blue - holds fire.
@@ -219,9 +219,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 5).
     Blue: MASC (turn 1 in a row) needs 3, rolled 5 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 8 - works.
-  [Movement select] Blue: Hydra: rate 0.309 = (team 3.8 + gain 2.86 on Red) / (team 18.3 + cost 3.28 + risk 0.00) (1 of 1 enemies weighed, 1150 spots; play-out of 64 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 0.322 = (team 3.9 + gain 2.93 on Red) / (team 18.0 + cost 3.24 + risk 0.00) (1 of 1 enemies weighed, 1150 spots; play-out of 64 spots, responders Red)
   [Movement] Blue: 0915 NW -> 1612 NE, Run (13 MP, 9 hexes, 2 heat; budget walk 5 / run 13 / jump 0)
-  [Movement select] Red: Hydra: rate 4.800 = (team 18.3 + gain 0.00 on nobody) / (team 3.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 694 spots; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 4.613 = (team 18.0 + gain 0.00 on nobody) / (team 3.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 694 spots; the next turn's ground decided)
   [Movement] Red: 1106 N -> 1005 N, Walk (2 MP, 1 hexes, 1 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue: no LOS to Red - holds fire.
   [Ranged] Red: no LOS to Blue - holds fire.
@@ -234,9 +234,9 @@
 
 === TURN 10 ===
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 7).
-  [Movement select] Red: Hydra: rate 4.820 = (team 18.3 + gain 0.00 on nobody) / (team 3.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 705 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 4.632 = (team 18.0 + gain 0.00 on nobody) / (team 3.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 705 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 1005 N -> 0503 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: Hydra: rate 0.207 = (team 3.8 + gain 0.00 on nobody) / (team 18.3 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 307 spots; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.216 = (team 3.9 + gain 0.00 on nobody) / (team 18.0 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 307 spots; the next turn's ground decided)
   [Movement] Blue: 1612 NE -> 1512 SE, Walk (5 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 0) - includes a backward move
   [Ranged] Red: no LOS to Blue - holds fire.
   [Ranged] Blue: no LOS to Red - holds fire.
@@ -250,9 +250,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 6).
     Blue: MASC (turn 1 in a row) needs 3, rolled 9 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 7 - works.
-  [Movement select] Blue: Hydra: rate 0.309 = (team 3.8 + gain 0.32 on Red) / (team 18.3 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 848 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.322 = (team 3.9 + gain 0.33 on Red) / (team 18.0 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 848 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
   [Movement] Blue: 1512 SE -> 1009 NW, Run (13 MP, 8 hexes, 2 heat; budget walk 5 / run 13 / jump 0)
-  [Movement select] Red: Hydra: rate 4.800 = (team 18.3 + gain 0.00 on nobody) / (team 3.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 523 spots; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 4.613 = (team 18.0 + gain 0.00 on nobody) / (team 3.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 523 spots; the next turn's ground decided)
   [Movement] Red: 0503 N -> 0403 N, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 4 / jump 5) - includes a backward move
   [Ranged] Blue: no LOS to Red - holds fire.
   [Ranged] Red: no LOS to Blue - holds fire.
@@ -265,9 +265,9 @@
 
 === TURN 12 ===
   Initiative: Red lost the roll, moves first (rolled Red 4, Blue 9).
-  [Movement select] Red: Hydra: rate 3.862 = (team 18.3 + gain 0.00 on nobody) / (team 3.8 + cost 0.94 + risk 0.00) (1 of 1 enemies weighed, 522 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 3.712 = (team 18.0 + gain 0.00 on nobody) / (team 3.9 + cost 0.96 + risk 0.00) (1 of 1 enemies weighed, 522 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 0403 N -> 0308 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: Hydra: rate 0.259 = (team 3.8 + gain 0.94 on Red) / (team 18.3 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 626 spots)
+  [Movement select] Blue: Hydra: rate 0.269 = (team 3.9 + gain 0.96 on Red) / (team 18.0 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 626 spots)
   [Movement] Blue: 1009 NW -> 1009 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Red -> Blue: range 7, base TN 8 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1); firing nothing (weapon heat 0 of budget 23 = max 4 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Ranged] Blue -> Red: range 7, base TN 10 (G gunnery skill 4 + T target's movement 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISLRM10', 'ISMediumLaser', 'ISPPC'] (weapon heat 17 of budget 17 = max 9 + sink 14 - current 0 - movement 0 - other 6; expected dmg 1.33)
@@ -285,9 +285,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 9, Blue 3).
     Blue: MASC (turn 1 in a row) needs 3, rolled 6 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 6 - works.
-  [Movement select] Blue: Hydra: rate 0.350 = (team 6.1 + gain 3.52 on Red) / (team 18.5 + cost 9.04 + risk 0.00) (1 of 1 enemies weighed, 1892 spots; play-out of 64 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 0.366 = (team 6.3 + gain 3.62 on Red) / (team 18.2 + cost 8.91 + risk 0.00) (1 of 1 enemies weighed, 1892 spots; play-out of 64 spots, responders Red)
   [Movement] Blue: 1009 NW -> 0505 SW, Run (15 MP, 10 hexes, 2 heat; budget walk 6 / run 15 / jump 0)
-  [Movement select] Red: Hydra: rate 3.257 = (team 18.5 + gain 3.32 on Blue) / (team 6.1 + cost 0.58 + risk 0.00) (1 of 1 enemies weighed, 553 spots)
+  [Movement select] Red: Hydra: rate 3.118 = (team 18.2 + gain 3.27 on Blue) / (team 6.3 + cost 0.59 + risk 0.00) (1 of 1 enemies weighed, 553 spots)
   [Movement] Red: 0308 SE -> 0705 NW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
   [Ranged] Blue -> Red: range 2, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O your heat 1); firing ['ISMediumLaser'] (weapon heat 3 of budget 20 = max 9 + sink 14 - current 9 - movement 2 - other -8; expected dmg 0.83)
@@ -306,9 +306,9 @@
 
 === TURN 14 ===
   Initiative: Red lost the roll, moves first (rolled Red 8, Blue 9).
-  [Movement select] Red: Hydra: rate 4.055 = (team 18.3 + gain 0.00 on nobody) / (team 3.8 + cost 0.71 + risk 0.00) (1 of 1 enemies weighed, 683 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 3.898 = (team 18.0 + gain 0.00 on nobody) / (team 3.9 + cost 0.73 + risk 0.00) (1 of 1 enemies weighed, 683 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 0705 NW -> 0308 NE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: Hydra: rate 0.243 = (team 3.8 + gain 1.44 on Red) / (team 18.3 + cost 3.23 + risk 0.00) (1 of 1 enemies weighed, 537 spots; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.253 = (team 3.9 + gain 1.47 on Red) / (team 18.0 + cost 3.19 + risk 0.00) (1 of 1 enemies weighed, 537 spots; the next turn's ground decided)
   [Movement] Blue: 0505 SW -> 0505 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Red -> Blue: range 4, base TN 10 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 22 = max 4 + sink 22 - current 1 - movement 3 - other 0; expected dmg 2.50)
     ISMediumPulseLaser: needs 11 (G gunnery skill 4 + A you jumped 3 + O woods on the line 1 + O woods in the target's hex 2 + O target's stealth armor at this range 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 3 -> miss
@@ -339,9 +339,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 4).
     Blue: MASC (turn 1 in a row) needs 3, rolled 6 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 8 - works.
-  [Movement select] Blue: Hydra: rate 0.367 = (team 6.1 + gain 3.10 on Red) / (team 18.4 + cost 6.63 + risk 0.00) (1 of 1 enemies weighed, 1524 spots; play-out of 64 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 0.383 = (team 6.3 + gain 3.19 on Red) / (team 18.1 + cost 6.53 + risk 0.00) (1 of 1 enemies weighed, 1524 spots; play-out of 64 spots, responders Red)
   [Movement] Blue: 0505 SW -> 0212 N, Run (15 MP, 10 hexes, 2 heat; budget walk 6 / run 15 / jump 0)
-  [Movement select] Red: Hydra: rate 3.176 = (team 18.4 + gain 3.32 on Blue) / (team 6.1 + cost 0.75 + risk 0.00) (1 of 1 enemies weighed, 549 spots)
+  [Movement select] Red: Hydra: rate 3.040 = (team 18.1 + gain 3.27 on Blue) / (team 6.3 + cost 0.78 + risk 0.00) (1 of 1 enemies weighed, 549 spots)
   [Movement] Red: 0308 NE -> 0412 NW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
   [Ranged] Blue -> Red: range 2, base TN 11 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1 + O your heat 1); firing ['ISSRM6', 'ISLRM10', 'ISMediumLaser'] (weapon heat 11 of budget 20 = max 9 + sink 11 - current 9 - movement 2 - other -11; expected dmg 1.08)
@@ -396,9 +396,9 @@
 
 === TURN 16 ===
   Initiative: Red lost the roll, moves first (rolled Red 8, Blue 9).
-  [Movement select] Red: Hydra: rate 2.569 = (team 17.3 + gain 1.02 on Blue) / (team 4.1 + cost 3.00 + risk 0.00) (1 of 1 enemies weighed, 629 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 2.854 = (team 18.0 + gain 1.06 on Blue) / (team 3.9 + cost 2.81 + risk 0.00) (1 of 1 enemies weighed, 629 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 0412 NW -> 0308 S, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: Hydra: rate 0.389 = (team 4.1 + gain 3.00 on Red) / (team 17.3 + cost 1.02 + risk 0.00) (1 of 1 enemies weighed, 469 spots)
+  [Movement select] Blue: Hydra: rate 0.350 = (team 3.9 + gain 2.81 on Red) / (team 18.0 + cost 1.06 + risk 0.00) (1 of 1 enemies weighed, 469 spots)
   [Movement] Blue: 0212 N -> 0212 N, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Red -> Blue: range 5, base TN 8 (G gunnery skill 4 + A you jumped 3 + O woods in the target's hex 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 20 = max 4 + sink 22 - current 3 - movement 3 - other 0; expected dmg 0.83)
     ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + O woods in the target's hex 1 + O target's stealth armor at this range 2 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 4 -> miss
@@ -433,9 +433,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 4).
     Blue: MASC (turn 1 in a row) needs 3, rolled 4 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 10 - works.
-  [Movement select] Blue: Hydra: rate 0.424 = (team 6.7 + gain 1.70 on Red) / (team 17.3 + cost 2.53 + risk 0.00) (1 of 1 enemies weighed, 1322 spots; play-out of 64 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 0.377 = (team 6.2 + gain 1.58 on Red) / (team 18.1 + cost 2.64 + risk 0.00) (1 of 1 enemies weighed, 1322 spots; play-out of 64 spots, responders Red)
   [Movement] Blue: 0212 N -> 0117 NE, Walk (6 MP, 5 hexes, 1 heat; budget walk 6 / run 15 / jump 0) - includes a backward move
-  [Movement select] Red: Hydra: rate 2.578 = (team 17.3 + gain 0.00 on nobody) / (team 6.7 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 566 spots; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 2.897 = (team 18.1 + gain 0.00 on nobody) / (team 6.2 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 566 spots; the next turn's ground decided)
   [Movement] Red: 0308 S -> 0307 S, Walk (2 MP, 1 hexes, 1 heat; budget walk 3 / run 4 / jump 5) - includes a backward move
   [Ranged] Blue: no LOS to Red - holds fire.
   [Ranged] Red: no LOS to Blue - holds fire.
@@ -449,9 +449,9 @@
 
 === TURN 18 ===
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 7).
-  [Movement select] Red: Hydra: rate 4.161 = (team 17.2 + gain 0.00 on nobody) / (team 4.1 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 560 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 4.624 = (team 17.9 + gain 0.00 on nobody) / (team 3.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 560 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 0307 S -> 0503 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: Hydra: rate 0.240 = (team 4.1 + gain 0.00 on nobody) / (team 17.2 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 296 spots; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.216 = (team 3.9 + gain 0.00 on nobody) / (team 17.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 296 spots; the next turn's ground decided)
   [Movement] Blue: 0117 NE -> 0116 N, Walk (5 MP, 2 hexes, 1 heat; budget walk 5 / run 8 / jump 0)
   [Ranged] Red: no LOS to Blue - holds fire.
   [Ranged] Blue: no LOS to Red - holds fire.
@@ -463,11 +463,11 @@
 
 === TURN 19 ===
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 8).
-  [Movement select] Red: Hydra: rate 2.751 = (team 17.2 + gain 1.02 on Blue) / (team 4.2 + cost 2.44 + risk 0.00) (1 of 1 enemies weighed, 523 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 3.057 = (team 17.9 + gain 1.06 on Blue) / (team 3.9 + cost 2.29 + risk 0.00) (1 of 1 enemies weighed, 523 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 0503 N -> 0307 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
     Blue: MASC (turn 1 in a row) needs 3, rolled 8 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 6 - works.
-  [Movement select] Blue: Hydra: rate 0.358 = (team 4.2 + gain 2.35 on Red) / (team 17.2 + cost 1.02 + risk 0.00) (1 of 1 enemies weighed, 732 spots; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.322 = (team 3.9 + gain 2.20 on Red) / (team 17.9 + cost 1.06 + risk 0.00) (1 of 1 enemies weighed, 732 spots; the next turn's ground decided)
   [Movement] Blue: 0116 N -> 0204 NE, Run (13 MP, 12 hexes, 2 heat; budget walk 5 / run 13 / jump 0)
   [Ranged] Red -> Blue: range 3, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 4); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 23 = max 4 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.83)
     ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 4 + O target's stealth armor at this range 1 + O ISMediumPulseLaser's own modifier -2 + R medium range 2), rolled 7 -> miss
@@ -499,9 +499,9 @@
 
 === TURN 20 ===
   Initiative: Red lost the roll, moves first (rolled Red 2, Blue 7).
-  [Movement select] Red: Hydra: rate 2.583 = (team 17.2 + gain 3.05 on Blue) / (team 6.7 + cost 0.21 + risk 0.00) (1 of 1 enemies weighed, 559 spots; play-out of 64 spots, responders Blue; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 2.903 = (team 18.0 + gain 3.19 on Blue) / (team 6.2 + cost 0.20 + risk 0.00) (1 of 1 enemies weighed, 559 spots; play-out of 64 spots, responders Blue; the next turn's ground decided)
   [Movement] Red: 0307 N -> 0603 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: Hydra: rate 0.431 = (team 6.7 + gain 10.99 on Red) / (team 17.2 + cost 23.74 + risk 0.00) (1 of 1 enemies weighed, 515 spots)
+  [Movement select] Blue: Hydra: rate 0.384 = (team 6.2 + gain 10.22 on Red) / (team 18.0 + cost 24.81 + risk 0.00) (1 of 1 enemies weighed, 515 spots)
   [Movement] Blue: 0204 NE -> 0503 NE, Walk (6 MP, 3 hexes, 1 heat; budget walk 6 / run 9 / jump 0)
   [Ranged] Red twists its torso 2 hexsides left (Blue is in its torso's forward arc after that).
   [Ranged] Red -> Blue: range 1, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O woods in the target's hex 2); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 22 = max 4 + sink 22 - current 1 - movement 3 - other 0; expected dmg 12.50)
@@ -538,11 +538,11 @@
 
 === TURN 21 ===
   Initiative: Red lost the roll, moves first (rolled Red 8, Blue 11).
-  [Movement select] Red: Hydra: rate 2.385 = (team 17.5 + gain 0.00 on nobody) / (team 4.1 + cost 1.65 + risk 0.00) (1 of 1 enemies weighed, 596 spots; play-out of 64 spots, responders Blue; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 2.587 = (team 18.1 + gain 0.00 on nobody) / (team 3.9 + cost 1.56 + risk 0.00) (1 of 1 enemies weighed, 596 spots; play-out of 64 spots, responders Blue; the next turn's ground decided)
   [Movement] Red: 0603 SE -> 0307 SW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
     Blue: MASC (turn 1 in a row) needs 3, rolled 8 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 9 - works.
-  [Movement select] Blue: Hydra: rate 0.419 = (team 4.1 + gain 3.67 on Red) / (team 17.5 + cost 1.05 + risk 0.00) (1 of 1 enemies weighed, 528 spots)
+  [Movement select] Blue: Hydra: rate 0.387 = (team 3.9 + gain 3.48 on Red) / (team 18.1 + cost 1.08 + risk 0.00) (1 of 1 enemies weighed, 528 spots)
   [Movement] Blue: 0503 NE -> 0201 SE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 10 / jump 0) - includes a backward move
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
   [Ranged] Red -> Blue: range 6, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 21 = max 4 + sink 22 - current 2 - movement 3 - other 0; expected dmg 0.83)
@@ -568,9 +568,9 @@
 
 === TURN 22 ===
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 4, Blue 10).
-  [Movement select] Red: Hydra: rate 2.744 = (team 17.6 + gain 3.13 on Blue) / (team 6.4 + cost 0.21 + risk 0.00) (1 of 1 enemies weighed, 570 spots; play-out of 64 spots, responders Blue; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 3.000 = (team 18.2 + gain 3.23 on Blue) / (team 6.1 + cost 0.19 + risk 0.00) (1 of 1 enemies weighed, 570 spots; play-out of 64 spots, responders Blue; the next turn's ground decided)
   [Movement] Red: 0307 SW -> 0603 S, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: Hydra: rate 0.364 = (team 6.4 + gain 0.00 on nobody) / (team 17.6 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 353 spots; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.333 = (team 6.1 + gain 0.00 on nobody) / (team 18.2 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 353 spots; the next turn's ground decided)
   [Movement] Blue: 0201 SE -> 0203 S, Walk (5 MP, 3 hexes, 1 heat; budget walk 6 / run 9 / jump 0) - includes a backward move
   [Ranged] Red: no LOS to Blue - holds fire.
   [Ranged] Blue: no LOS to Red - holds fire.
@@ -583,11 +583,11 @@
 
 === TURN 23 ===
   Initiative: Red lost the roll, moves first (rolled Red 3, Blue 4).
-  [Movement select] Red: Hydra: rate 2.838 = (team 17.5 + gain 0.00 on nobody) / (team 4.1 + cost 2.05 + risk 0.00) (1 of 1 enemies weighed, 598 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 3.079 = (team 18.1 + gain 0.00 on nobody) / (team 3.9 + cost 1.95 + risk 0.00) (1 of 1 enemies weighed, 598 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 0603 S -> 1106 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
     Blue: MASC (turn 1 in a row) needs 3, rolled 7 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 7 - works.
-  [Movement select] Blue: Hydra: rate 0.351 = (team 4.1 + gain 2.03 on Red) / (team 17.5 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 837 spots; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.324 = (team 3.9 + gain 1.93 on Red) / (team 18.1 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 837 spots; the next turn's ground decided)
   [Movement] Blue: 0203 S -> 0505 SE, Run (11 MP, 6 hexes, 2 heat; budget walk 5 / run 13 / jump 0)
   [Ranged] Red -> Blue: range 6, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods in the target's hex 2); firing nothing (weapon heat 0 of budget 23 = max 4 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.00)
   [Ranged] Blue -> Red: range 6, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods in the target's hex 1); firing ['ISSRM6', 'ISLRM10', 'ISMediumLaser', 'ISPPC'] (weapon heat 21 of budget 21 = max 9 + sink 10 - current 0 - movement 2 - other -4; expected dmg 2.55)
@@ -607,9 +607,9 @@
 
 === TURN 24 ===
   Initiative: Red lost the roll, moves first (rolled Red 3, Blue 7).
-  [Movement select] Red: Hydra: rate 2.586 = (team 17.6 + gain 0.00 on nobody) / (team 6.4 + cost 0.39 + risk 0.00) (1 of 1 enemies weighed, 694 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 2.827 = (team 18.2 + gain 0.00 on nobody) / (team 6.1 + cost 0.37 + risk 0.00) (1 of 1 enemies weighed, 694 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 1106 N -> 0603 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: Hydra: rate 0.379 = (team 6.4 + gain 0.66 on Red) / (team 17.6 + cost 1.05 + risk 0.00) (1 of 1 enemies weighed, 816 spots; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.347 = (team 6.1 + gain 0.62 on Red) / (team 18.2 + cost 1.09 + risk 0.00) (1 of 1 enemies weighed, 816 spots; the next turn's ground decided)
   [Movement] Blue: 0505 SE -> 1202 SE, Run (9 MP, 7 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
   [Ranged] Red -> Blue: range 6, base TN 10 (G gunnery skill 4 + A you jumped 3 + T target's movement 3); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 23 = max 4 + sink 22 - current 0 - movement 3 - other 0; expected dmg 0.83)
     ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 3 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 5 -> miss
@@ -634,11 +634,11 @@
 
 === TURN 25 ===
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 6).
-  [Movement select] Red: Hydra: rate 3.250 = (team 17.5 + gain 0.00 on nobody) / (team 4.1 + cost 1.25 + risk 0.00) (1 of 1 enemies weighed, 604 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 3.525 = (team 18.0 + gain 0.00 on nobody) / (team 3.9 + cost 1.19 + risk 0.00) (1 of 1 enemies weighed, 604 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 0603 SE -> 1106 SW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
     Blue: MASC (turn 1 in a row) needs 3, rolled 8 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 12 - works.
-  [Movement select] Blue: Hydra: rate 0.338 = (team 4.1 + gain 2.82 on Red) / (team 17.5 + cost 3.10 + risk 0.00) (1 of 1 enemies weighed, 573 spots; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.311 = (team 3.9 + gain 2.68 on Red) / (team 18.0 + cost 3.20 + risk 0.00) (1 of 1 enemies weighed, 573 spots; the next turn's ground decided)
   [Movement] Blue: 1202 SE -> 1405 SW, Run (10 MP, 6 hexes, 2 heat; budget walk 4 / run 10 / jump 0)
   [Ranged] Red twists its torso 2 hexsides left (Blue is in its torso's forward arc after that).
   [Ranged] Red -> Blue: range 3, base TN 11 (G gunnery skill 4 + A you jumped 3 + T target's movement 2 + O woods in the target's hex 2); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 22 = max 4 + sink 22 - current 1 - movement 3 - other 0; expected dmg 2.50)
@@ -662,9 +662,9 @@
 
 === TURN 26 ===
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 7).
-  [Movement select] Red: Hydra: rate 4.275 = (team 17.5 + gain 0.00 on nobody) / (team 4.0 + cost 0.10 + risk 0.00) (1 of 1 enemies weighed, 684 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 4.635 = (team 18.0 + gain 0.00 on nobody) / (team 3.8 + cost 0.10 + risk 0.00) (1 of 1 enemies weighed, 684 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 1106 SW -> 1006 NW, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 4 / jump 5)
-  [Movement select] Blue: Hydra: rate 0.408 = (team 4.0 + gain 9.47 on Red) / (team 17.5 + cost 15.50 + risk 0.00) (1 of 1 enemies weighed, 277 spots)
+  [Movement select] Blue: Hydra: rate 0.376 = (team 3.8 + gain 9.00 on Red) / (team 18.0 + cost 15.97 + risk 0.00) (1 of 1 enemies weighed, 277 spots)
   [Movement] Blue: 1405 SW -> 1405 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Ranged] Red twists its torso 2 hexsides right (Blue is in its torso's forward arc after that).
   [Ranged] Red -> Blue: range 4, base TN 8 (G gunnery skill 4 + A you walked 1 + O woods on the line 1 + O woods in the target's hex 2); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 23 = max 4 + sink 22 - current 2 - movement 1 - other 0; expected dmg 12.50)
@@ -694,9 +694,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 7, Blue 7; tie re-rolled Red 10, Blue 3).
     Blue: MASC (turn 1 in a row) needs 3, rolled 5 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 6 - works.
-  [Movement select] Blue: Hydra: rate 0.554 = (team 6.4 + gain 22.65 on Red) / (team 17.6 + cost 34.95 + risk 0.00) (1 of 1 enemies weighed, 1330 spots; play-out of 64 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 0.507 = (team 6.1 + gain 21.41 on Red) / (team 18.1 + cost 36.11 + risk 0.00) (1 of 1 enemies weighed, 1330 spots; play-out of 64 spots, responders Red)
   [Movement] Blue: 1405 SW -> 1107 SW, Run (15 MP, 7 hexes, 2 heat; budget walk 6 / run 15 / jump 0)
-  [Movement select] Red: Hydra: rate 4.027 = (team 17.6 + gain 12.57 on Blue) / (team 6.4 + cost 1.03 + risk 0.00) (1 of 1 enemies weighed, 675 spots)
+  [Movement select] Red: Hydra: rate 4.404 = (team 18.1 + gain 12.99 on Blue) / (team 6.1 + cost 0.98 + risk 0.00) (1 of 1 enemies weighed, 675 spots)
   [Movement] Red: 1006 NW -> 1306 SE, Jump (5 MP, 3 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
   [Ranged] Blue -> Red: range 2, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O your heat 1); firing ['ISMediumLaser'] (weapon heat 3 of budget 20 = max 9 + sink 11 - current 9 - movement 2 - other -11; expected dmg 1.39)
@@ -725,9 +725,9 @@
 
 === TURN 28 ===
   Initiative: Blue lost the roll, moves first (rolled Red 6, Blue 6; tie re-rolled Red 10, Blue 7).
-  [Movement select] Blue: Hydra: rate 0.139 = (team 3.5 + gain 2.88 on Red) / (team 18.7 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 472 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.152 = (team 3.7 + gain 3.06 on Red) / (team 18.1 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 472 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
   [Movement] Blue: 1107 SW -> 1112 SE, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 0)
-  [Movement select] Red: Hydra: rate 7.215 = (team 18.7 + gain 23.84 on Blue) / (team 3.5 + cost 2.39 + risk 0.00) (1 of 1 enemies weighed, 630 spots; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 6.584 = (team 18.1 + gain 23.10 on Blue) / (team 3.7 + cost 2.54 + risk 0.00) (1 of 1 enemies weighed, 630 spots; the next turn's ground decided)
   [Movement] Red: 1306 SE -> 1311 SE, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue -> Red: range 2, base TN 9 (G gunnery skill 4 + A you ran 2 + T target's movement 3); firing ['ISSRM6', 'ISLRM10', 'ISMediumLaser'] (weapon heat 11 of budget 15 = max 9 + sink 14 - current 0 - movement 2 - other 6; expected dmg 3.61)
   [Ranged] Blue fires in order: ['ISLRM10', 'ISMediumLaser', 'ISSRM6'].
@@ -765,11 +765,11 @@
 
 === TURN 29 ===
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 9).
-  [Movement select] Red: Hydra: rate 4.737 = (team 19.3 + gain 0.00 on nobody) / (team 3.4 + cost 0.64 + risk 0.00) (1 of 1 enemies weighed, 634 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 4.199 = (team 18.5 + gain 0.00 on nobody) / (team 3.7 + cost 0.69 + risk 0.00) (1 of 1 enemies weighed, 634 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 1311 SE -> 0813 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
     Blue: MASC (turn 1 in a row) needs 3, rolled 6 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 5 - works.
-  [Movement select] Blue: Hydra: rate 0.236 = (team 3.4 + gain 1.40 on Red) / (team 19.3 + cost 1.14 + risk 0.00) (1 of 1 enemies weighed, 715 spots)
+  [Movement select] Blue: Hydra: rate 0.267 = (team 3.7 + gain 1.51 on Red) / (team 18.5 + cost 1.10 + risk 0.00) (1 of 1 enemies weighed, 715 spots)
   [Movement] Blue: 1112 SE -> 1009 S, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 10 / jump 0) - includes a backward move
   [Ranged] Red -> Blue: range 5, base TN 8 (G gunnery skill 4 + A you jumped 3 + T target's movement 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 20 = max 4 + sink 22 - current 3 - movement 3 - other 0; expected dmg 0.83)
     ISMediumPulseLaser: needs 12 (G gunnery skill 4 + A you jumped 3 + T target's movement 1 + O target's stealth armor at this range 2 + O ISMediumPulseLaser's own modifier -2 + R long range 4), rolled 3 -> miss
@@ -798,7 +798,7 @@
 
 === TURN 30 ===
   Initiative: Blue lost the roll, moves first (rolled Red 12, Blue 6).
-  [Movement select] Blue: Hydra: rate 0.310 = (team 5.8 + gain 0.00 on nobody) / (team 18.8 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 873 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.300 = (team 5.7 + gain 0.00 on nobody) / (team 19.0 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 873 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
   [Movement] Blue: 1009 S -> 0306 NW, Run (9 MP, 7 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
   [Movement select] Red: Hydra: no spot deals damage - closes on Blue
   [Movement] Red: 0813 N -> 0808 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
@@ -817,9 +817,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 8, Blue 7).
     Blue: MASC (turn 1 in a row) needs 3, rolled 7 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 5 - works.
-  [Movement select] Blue: Hydra: rate 0.294 = (team 3.7 + gain 2.13 on Red) / (team 18.7 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 508 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.286 = (team 3.7 + gain 2.09 on Red) / (team 18.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 508 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
   [Movement] Blue: 0306 NW -> 0601 NE, Run (10 MP, 7 hexes, 2 heat; budget walk 4 / run 10 / jump 0)
-  [Movement select] Red: Hydra: rate 3.425 = (team 18.7 + gain 1.12 on Blue) / (team 3.7 + cost 2.04 + risk 0.00) (1 of 1 enemies weighed, 735 spots)
+  [Movement select] Red: Hydra: rate 3.525 = (team 18.9 + gain 1.13 on Blue) / (team 3.7 + cost 2.01 + risk 0.00) (1 of 1 enemies weighed, 735 spots)
   [Movement] Red: 0808 N -> 0604 SW, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
   [Ranged] Blue -> Red: range 3, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O woods on the line 1); firing ['ISSRM6', 'ISLRM10', 'ISMediumLaser', 'ISPPC'] (weapon heat 21 of budget 21 = max 9 + sink 13 - current 6 - movement 2 - other -7; expected dmg 3.00)
@@ -845,9 +845,9 @@
 
 === TURN 32 ===
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 4).
-  [Movement select] Blue: Hydra: rate 0.240 = (team 5.8 + gain 1.19 on Red) / (team 18.8 + cost 3.23 + risk 0.00) (1 of 1 enemies weighed, 440 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.233 = (team 5.7 + gain 1.17 on Red) / (team 19.0 + cost 3.26 + risk 0.00) (1 of 1 enemies weighed, 440 spots; play-out of 64 spots, responders Red; the next turn's ground decided)
   [Movement] Blue: 0601 NE -> 1202 N, Run (9 MP, 6 hexes, 2 heat; budget walk 6 / run 9 / jump 0)
-  [Movement select] Red: Hydra: rate 6.487 = (team 18.8 + gain 22.60 on Blue) / (team 5.8 + cost 0.56 + risk 0.00) (1 of 1 enemies weighed, 644 spots)
+  [Movement select] Red: Hydra: rate 6.693 = (team 19.0 + gain 22.84 on Blue) / (team 5.7 + cost 0.55 + risk 0.00) (1 of 1 enemies weighed, 644 spots)
   [Movement] Red: 0604 SW -> 1104 N, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside left (Red is in its torso's left side arc after that).
   [Ranged] Blue -> Red: range 2, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O your heat 1); firing ['ISMediumLaser'] (weapon heat 3 of budget 6 = max 9 + sink 14 - current 9 - movement 2 - other 6; expected dmg 0.83)
@@ -936,9 +936,9 @@
   Initiative: Blue lost the roll, moves first (rolled Red 10, Blue 8).
     Blue: MASC (turn 1 in a row) needs 3, rolled 7 - works.
     Blue: Supercharger (turn 1 in a row) needs 3, rolled 4 - works.
-  [Movement select] Blue: Hydra: rate 0.317 = (team 5.2 + gain 6.68 on Red) / (team 21.7 + cost 15.94 + risk 0.00) (1 of 1 enemies weighed, 1678 spots; play-out of 64 spots, responders Red)
+  [Movement select] Blue: Hydra: rate 0.339 = (team 5.5 + gain 6.99 on Red) / (team 21.2 + cost 15.61 + risk 0.00) (1 of 1 enemies weighed, 1678 spots; play-out of 64 spots, responders Red)
   [Movement] Blue: 0506 S -> 0509 N, Run (14 MP, 11 hexes, 2 heat; budget walk 6 / run 15 / jump 0)
-  [Movement select] Red: Hydra: rate 4.689 = (team 21.7 + gain 9.83 on Blue) / (team 5.2 + cost 1.48 + risk 0.00) (1 of 1 enemies weighed, 669 spots; the next turn's ground decided)
+  [Movement select] Red: Hydra: rate 4.384 = (team 21.2 + gain 9.63 on Blue) / (team 5.5 + cost 1.55 + risk 0.00) (1 of 1 enemies weighed, 669 spots; the next turn's ground decided)
   [Movement] Red: 1107 S -> 0710 S, Jump (5 MP, 5 hexes, 3 heat; budget walk 3 / run 4 / jump 5)
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).
   [Ranged] Blue -> Red: range 2, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 3 + O your heat 1); firing ['ISSRM6', 'ISMediumLaser', 'ISPPC'] (weapon heat 17 of budget 20 = max 9 + sink 11 - current 9 - movement 2 - other -11; expected dmg 2.44)
@@ -982,9 +982,9 @@
 
 === TURN 36 ===
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 7).
-  [Movement select] Red: Hydra: rate 4.822 = (team 20.5 + gain 1.91 on Blue) / (team 3.7 + cost 0.96 + risk 0.00) (1 of 1 enemies weighed, 728 spots; play-out of 64 spots, responders Blue)
+  [Movement select] Red: Hydra: rate 5.501 = (team 21.4 + gain 1.99 on Blue) / (team 3.4 + cost 0.88 + risk 0.00) (1 of 1 enemies weighed, 728 spots; play-out of 64 spots, responders Blue)
   [Movement] Red: 0710 S -> 0709 S, Walk (3 MP, 2 hexes, 1 heat; budget walk 3 / run 4 / jump 5) - includes a backward move
-  [Movement select] Blue: Hydra: rate 0.344 = (team 3.7 + gain 5.80 on Red) / (team 20.5 + cost 7.08 + risk 0.00) (1 of 1 enemies weighed, 264 spots; the next turn's ground decided)
+  [Movement select] Blue: Hydra: rate 0.301 = (team 3.4 + gain 5.32 on Red) / (team 21.4 + cost 7.40 + risk 0.00) (1 of 1 enemies weighed, 264 spots; the next turn's ground decided)
   [Movement] Blue: 0509 N -> 0210 NE, Walk (4 MP, 3 hexes, 1 heat; budget walk 4 / run 6 / jump 0) - includes a backward move
   [Ranged] Red twists its torso 1 hexside right (Blue is in its torso's forward arc after that).
   [Ranged] Red -> Blue: range 5, base TN 6 (G gunnery skill 4 + A you walked 1 + T target's movement 1); firing ['ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser', 'ISMediumPulseLaser'] (weapon heat 20 of budget 24 = max 4 + sink 22 - current 1 - movement 1 - other 0; expected dmg 5.00)
