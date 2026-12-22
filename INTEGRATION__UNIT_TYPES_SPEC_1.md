@@ -132,4 +132,5 @@ little; the game has never had it. With hex bases it fits exactly:
 
 ## Left for later, on purpose
 
-Tracked vehicles over 100 tons (10; six sides, TO:AUE 210), large support vehicles (10), troops aboard (56 tanks have the space), trailers (24 tanks have a hitch), minefields and buildings beyond what 'Mechs have now.
+Tracked vehicles over 100 tons (10; six sides, TO:AUE 210), large support vehicles (10), troops aboard (56 tanks have the space), trailers (24 tanks have a hitch), minefields beyond what 'Mechs have now, and buildings that can be entered (put off by
+the owner, 2026-12-22): a vehicle treats a building as a 'Mech does today, solid, blocking sight, with a roof it can stand on where the levels let it on.
