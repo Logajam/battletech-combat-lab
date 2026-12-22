@@ -13,6 +13,13 @@ Certification: the 21 rules of the seven gaps corrected; every rule the list nam
 Tests: `core_cert.rs` (the seven `gap_` runs turned round, two new), `stand_mode.rs`, `check_web_stand.py` (phone and desktop). REFERENCE BATTLES: no result changed; two Hydra logs differ in one word ("walking MP" for "running MP" after a walk that fell partway) and were re-recorded (`--update`).
 Found, not fixed (backlog P41): after a mine the new plan may start in any facing; the page has an action for a careful stand and no button for it.
 
+### 2026-12-22 (CR-SPREAD-NUMBERS) - A hit spread carries the armor and structure it is summed over (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "Keep going, try the damage location sums next". CAUSE of the cost (about 9 % of a Gladiator 4v4): a hit spread (what a shot at one side may strike) held copies of the locations' names, and every sum over it looked each name up again, about a million times in two turns.
+(1) `structure_weight::Row` holds the chance, the armor and the structure, read when the spread is made; every caller uses its spread at once, on the unit as it stands. The hit tables hand out their fixed names (`once_pure`, `physical::table_rolls`) with no copies.
+(2) `multipliers` prices each size of damage group once: a missile launcher's groups are alike.
+Measured by instructions (valgrind, one battle, same seed): Gladiator 2v2 3.7 % less, Gladiator 4v4 9.0 %, Princess 4v4 0.3 %. By processor time a Gladiator 4v4 was about 10 % faster.
+Results: 80 scenarios (2 battles, 8 turns) and 16 full battles (Gladiator, Princess, Hydra) gave the same records before and after. The reference battles are for the merge's check run.
+
 ### 2026-12-22 (CR-SHOT-QUOTES) - A special weapon's reach and hit are worked out once a decision, not once a distance (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "Keep going, try the special weapons pricing next". CAUSE of the cost (about 20 % of a Gladiator 4v4): a weapon with ammunition or firing choices was priced from scratch for every distance and target number, though only the chance to hit changes with those.
 `fire_modes::Quote`, kept by the planners that live for one movement decision (`new_shared`): for each weapon and kind of shot, its reach, its rates of fire, and for each number of shots and range bracket the fixed part of the target number and the worth of one hit. `Planner::quoted` then only works out the chance to hit. Artillery, homing rounds, artillery cannons and Narc are priced in full as before, and so is everything outside a movement decision (declaring fire, what a person sees).
@@ -86,7 +93,8 @@ a tapped destination is the one selection that does not centre (Section 8a). Que
 themselves). The other 13 answered later that day, worked in under Section 2: tracked first and one type at a time, all six bots drive vehicles (a shared toughness figure for each kind of unit),
 trailers and beast infantry in, half-size ProtoMech bases with a team setting, converting from the inspector, pods as active weapons that resolve before infantry, submarines on VTOL movement; the build
 order is now fifteen stages and a buildings track. Four per-unit exceptions in Total Warfare win over Core's shared rules ("Use all four"). Then A-Pods apart from B-Pods: "Armed" by default in
-the Weapons tab, going off by themselves on a leg or swarm attack (Section 6k; 74 actions). Nothing open. Documents only: no code,
+the Weapons tab, going off by themselves on a leg or swarm attack (Section 6k; 74 actions). Button homes, the same day: shaking off
+a swarm on context button 1; let go, jettison and unhitch on context button 2, which otherwise is Back up when moving and Weapons when firing (BACKLOG P42, 'Mechs too); Load above Unload by the carrier (loading is the carrier's act, corrected). Documents only: no code,
 no data added, nothing for the 2026-12-25 release. Pointers in BACKLOG (C6, N7, QuadVees), TASK_SPECS T17 and UI_DECISION_HOMES Section 13.
 
 ### 2026-12-22 (CR-SAVED-MAP-LIST) - A saved map can be one of the maps in a map list (REVIEW PENDING (higher-level model))
