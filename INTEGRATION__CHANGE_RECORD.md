@@ -1,3 +1,10 @@
+### 2026-12-22 (CR-WEAPON-CHOICE-SPEED) - Choosing weapons within the heat limit asks for less memory and prices each shot once (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "Go ahead and continue chipping away.  See if the next 2 ideas work." The weapon choice runs for every spot a bot scores (about 20 % of a Gladiator 2v2). CAUSE of its cost: a table of growing lists built anew each time, and one shot priced again for every movement heat, side and firing arc.
+(1) `weapon_selection::best_subset`: the same steps as `best_subset_python` with one array slot a heat level and the chosen weapons as bits. The old function stays, for more than 64 weapons, 128 heat or more, or a heat below zero, and as the test's yardstick (`subset_tests`: 60,000 cases, ties, free and worthless weapons; value to the bit, heat and weapons).
+(2) `Planner::ordinary_price` keeps an ordinary weapon's price by weapon, distance and target number, as `plan_for` already did for special ones, only in the planners that live for one movement decision. `price_for` reads a special weapon's kept price without copying its plan. BTSIM_CHECK_CACHES checks every kept price against a fresh one.
+Measured by instructions (valgrind, one battle, same seed): Gladiator 2v2 6.9 % less, Gladiator 4v4 8.1 %, Princess 4v4 none (she has her own fire control). By processor time a 2v2 was 7 % faster, a duel about 1 %.
+Results: 80 scenarios (2 battles, 8 turns) and 16 full battles (Gladiator, Princess, Hydra) gave the same records before and after, with BTSIM_CHECK_CACHES on. The reference battles are for the merge's check run.
+
 ### 2026-12-22 (CR-SHARED-LABELS) - A hex's name is shared, not copied, in the movement search (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "What's the next 2%er?" CAUSE: every reachable spot (`Opt`), every scored spot (`Candidate`) and every key that looks one up held its own copy of its hex's name, and lists of them are copied many times a turn: a new piece of memory each time.
 (1) `move_options::Label` (a shared `Rc<str>`) replaces the String there and in the keys (`move_select`, `move_eval`, `legate`, `hydra`, `duke`, both Princesses). It hashes, compares and sorts as the text does.
@@ -28,6 +35,11 @@ The owner, 2026-12-22: "Its more about having potential capability so that someo
 (1) `move_select::round_n` rounded a number by printing it and reading it back (about 5 % of that profile). It now rounds by arithmetic wherever that is certain to give the same double, and falls back to the text near a half; test `round_tests` compares the two bit for bit on 1.6 million values, halves and their neighbours included. Timed on one thread, best of 3: a 2v2 2.5 % faster, a duel no measurable change; results identical.
 (2) `Run::results` cloned every battle line each time the page asked (about every 2 s during a run). It now looks at them in place: 10,000 battles 890 -> 375 ms an answer, 20,000 1,657 -> 748 ms.
 NOT fixed: the size of a run in memory (backlog, LONG RUNS). The reference battles are for the merge's check run.
+
+### 2026-12-22 (CR-UNIT-TYPES-SPEC-1) - The build spec for tracked vehicles
+The owner, 2026-12-22: "whats the next set of questions needed to create this build spec?", then his answers (plan Section 15a). New file `INTEGRATION__UNIT_TYPES_SPEC_1.md`: groundwork, tracked vehicles and hex
+sharing in 25 steps with rules records, code places and tests; the shrinking bases of the 2026-11-21 play mockup redone as hexes that fit exactly; his weapon-grid places checked against the 500 files. Plan Section 16 sets
+Core's building rules beside TW's for him. Documents only.
 
 ### 2026-12-22 (CR-UNIT-TYPES-PLAN) - The plan for vehicles, infantry, ProtoMechs, QuadVees and LAMs
 The owner, 2026-12-22: "start planning how to implement: LAMs, Quadvees, Vehicles, infantry, and protomechs. Including all motive types", with "a list of questions that need my

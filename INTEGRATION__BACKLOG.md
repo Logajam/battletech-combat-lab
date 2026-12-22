@@ -359,7 +359,7 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 - C3. Terrain and weather beyond what is built (ice, thin snow and map fires are built, CR-GA1): deep snow (refused today), the
   snow heat bonus and avalanches, fire spreading, extreme temperatures, TO:AR optional weather; LAMs (a unit type, with C6).
 - C6. Other unit types: PLANNED 2026-12-22, `INTEGRATION__UNIT_TYPES_PLAN.md` (vehicles of every motive type, battle armor, infantry, ProtoMechs, QuadVees, LAMs;
-  its Section 2 holds the owner's answers to its 14 questions, its Section 15 the seven open ones for the build spec (stages 0 and 1), its Section 9 the 74 new actions and their homes, its Section 10 the build order). After the 2026-12-25 release. Aerospace
+  its Section 2 holds the owner's answers to its 14 questions, `INTEGRATION__UNIT_TYPES_SPEC_1.md` is the build spec for the groundwork, tracked vehicles and hex sharing (not started; waits for the release and the owner's word), its Section 9 the 74 new actions and their homes, its Section 10 the build order). After the 2026-12-25 release. Aerospace
   is not planned. Also here: scenario features (objectives, fog of war).
 - E2a (2). TacOps OPTIONAL RULES on the Options tab (floating crits is there; stackpole and the others are not; Daniel has
   the Tactical Operations options on hold).
@@ -568,6 +568,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-weapon-choice-speed) FASTER WEAPON CHOICE 2026-12-22**: `weapon_selection.rs` `best_subset`, `fire_modes.rs` `ordinary_price` / `price_for` (does a kept price outlive what it was read from?); Change Record CR-WEAPON-CHOICE-SPEED.
 - **(cr-shared-labels) SHARED HEX NAMES 2026-12-22**: `move_options.rs` `Label` and the keys that use it, `move_select.rs` `closing_fallback` (skips hexes no nearer than the best), `mech_state.rs` `is_aes`, `arcs.rs` `norm_ends_with`; Change Record CR-SHARED-LABELS.
 - **(cr-hydra-come) HYDRA MAKES THE ENEMY COME 2026-12-22**: `hydra.rs` `look_ahead` / `next_exchange` / `Ground` (the coin toss for Initiative, the count of waits), `move_select.rs` `fd_fingerprint` (anything else `future_damage` reads that it misses?), `human_bots.rs` `choose_tag`; Change Record CR-HYDRA-COME.
 - **(cr-long-runs-2) LONG RUNS 2026-12-22**: `run_store.rs` (`Store`, `Tally`, `add_piece`), `runs.rs` `results` / `export` / `add_pieces`, `kept_runs.js`, `engine.js` `keepNow` / `openKept`; Change Record CR-LONG-RUNS-2.
