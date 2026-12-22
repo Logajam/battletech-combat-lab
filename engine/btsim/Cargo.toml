@@ -10,3 +10,7 @@ btsim_core = { path = "../core" }
 rayon = "1"
 mimalloc = { version = "0.1", default-features = false }
 serde_json = { version = "1", features = ["preserve_order"] }
+
+[features]
+# the memory counter (core/src/memtag.rs): `cargo build --release -p btsim --features memtag`, then run with BTSIM_MEMTAG=1
+memtag = []

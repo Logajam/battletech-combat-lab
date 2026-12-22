@@ -11,8 +11,13 @@ use serde_json::{json, Value};
 
 /// The engine makes millions of small, short-lived allocations a battle: mimalloc handles those much faster than the
 /// system allocator, above all with several battles running side by side.
+#[cfg(not(feature = "memtag"))]
 #[global_allocator]
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
+/// With `--features memtag` (core/src/memtag.rs) the same allocator counts memory by the part of the engine that asked for it.
+#[cfg(feature = "memtag")]
+#[global_allocator]
+static ALLOC: btsim_core::memtag::Tagged<mimalloc::MiMalloc> = btsim_core::memtag::Tagged(mimalloc::MiMalloc);
 
 fn arg(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned()
@@ -130,7 +135,18 @@ fn profile(args: &[String]) {
     println!("{}", serde_json::to_string(&out).unwrap());
 }
 
+/// Prints the memory counter's table when the program ends (only `--features memtag` with BTSIM_MEMTAG set).
+struct MemReport;
+impl Drop for MemReport {
+    fn drop(&mut self) {
+        if cfg!(feature = "memtag") && std::env::var_os("BTSIM_MEMTAG").is_some() {
+            eprintln!("{}", btsim_core::memtag::report());
+        }
+    }
+}
+
 fn main() {
+    let _mem_report = MemReport;
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().map(|a| a.as_str()) == Some("decide") {
         decide();

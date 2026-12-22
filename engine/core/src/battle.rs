@@ -277,6 +277,7 @@ impl Battle {
         if let Some(t) = self.table_memo.borrow().get(&key) {
             return t.clone();
         }
+        let _m = crate::memtag::scope("table_memo");
         let table = std::sync::Arc::new(crate::pathfinder::build_movement_table(x, y, facing, budget, Some(&self.board), backward_mp, level_limit, false, blocked).unwrap());
         let mut memo = self.table_memo.borrow_mut();
         if memo.len() >= TABLE_MEMO_MAX {
