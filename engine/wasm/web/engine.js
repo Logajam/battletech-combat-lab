@@ -136,18 +136,27 @@
   const setups = new Map();    // run id -> setup (for replays)
   let job = null;              // the batch being played
 
-  async function runBatch(runId, setup, files) {
+  // KEPT is a run from the browser's storage that goes on (kept_runs.js): {run: its record, sims: the battles it has}
+  async function runBatch(runId, setup, files, kept) {
     const total = Math.max(1, Math.min(100000, setup.battles || 20));
     const n = Math.min(autoThreads(setup.threads, setup.full_power), total);
     const mine = { runId, next: 1, cancelled: false, buf: { lines: [], crashed: [] }, t0: performance.now() };
+    const had = new Set(kept ? kept.sims : []), before = kept ? kept.run.seconds : 0;
+    mine.record = kept ? { ...kept.run, finished: false, cancelled: false } : null; mine.stored = kept ? kept.run.stored : 0; mine.crashes = kept ? [...kept.run.crashed] : [];
     job = mine;
     const flush = (finished) => {
       const { lines, crashed } = mine.buf;
       if (!lines.length && !crashed.length && !finished) return;
       mine.buf = { lines: [], crashed: [] };
-      S.coord.call("push", { run: runId, lines, crashed, finished, seconds: finished ? (performance.now() - mine.t0) / 1000 : undefined });
+      mine.crashes.push(...crashed);
+      return S.coord.call("push", { run: runId, lines, crashed, finished, seconds: finished ? (performance.now() - mine.t0) / 1000 : undefined });
     };
     const timer = setInterval(() => flush(false), 200);
+    // KEEPING IT: after 10 seconds, then every half minute, the battles since the last time are written to the browser's storage
+    let keeping = Promise.resolve();
+    const keep = (over) => (keeping = keeping.then(() => keepNow(mine, setup, total, before, over)));
+    const first = kept ? 0 : setTimeout(() => keep(), K ? K.times.first : 1e9), again = setInterval(() => keep(), K ? K.times.again : 1e9);
+    if (kept) mine.free = kept.free;
     try {
       const ws = await getPlayers(n);
       mine.players = ws;
@@ -155,6 +164,7 @@
       await Promise.all(ws.map(async (w) => {
         while (!mine.cancelled && mine.next <= total) {
           const sim = mine.next++;
+          if (had.has(sim)) continue;
           const r = await w.ask("play", { sim });
           if (r.stopped || mine.cancelled) break;      // cancelled: a battle cut off in the middle is not counted
           if (r.error) { mine.buf.crashed.push({ sim, seed: "", crashed: r.error }); continue; }
@@ -162,10 +172,66 @@
         }
       }));
     } finally {
-      clearInterval(timer);
-      flush(true);
+      clearInterval(timer); clearTimeout(first); clearInterval(again);
+      await flush(true);
       if (job === mine) job = null;
+      await keep(true);
+      if (mine.free) mine.free();
     }
+  }
+
+  // writes what is new of the batch MINE; OVER = it has ended. A run shorter than 10 seconds is never written. A browser that refuses (storage off or
+  // full) is said once, in `progress`, and not asked again
+  const K = window.KEPT_RUNS;        // the play page has none: it runs no batches
+  async function keepNow(mine, setup, total, before, over) {
+    if (!K || mine.keepError || (over && !mine.record)) return;
+    try {
+      if (!mine.record) {
+        mine.record = { key: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), setup, battles: total, build: (await S.coord.call("build", {})).build, stored: 0, pieces: 0, seconds: 0, crashed: [], finished: false, cancelled: false };
+        if (!mine.free) mine.free = await K.hold(mine.record.key);
+      }
+      for (;;) {
+        const p = await S.coord.call("piece", { run: mine.runId, from: mine.stored });
+        if (p.error) throw new Error(p.error);
+        const more = p.to > p.from, last = p.to - p.from < 500;
+        Object.assign(mine.record, { stored: p.to, pieces: mine.record.pieces + (more ? 1 : 0), seconds: before + (performance.now() - mine.t0) / 1000, crashed: mine.crashes,
+          finished: !!over && last && !mine.cancelled, cancelled: !!over && last && mine.cancelled });
+        await K.save(mine.record, more ? p.piece : null);
+        mine.stored = p.to;
+        if (last) break;
+      }
+      mine.keptAt = Date.now();
+      if (over) await K.tidy();
+    } catch (e) { mine.keepError = String((e && e.message) || e); }
+  }
+
+  // a kept run opened again: as it stands (GO_ON false), or played on from there. Only the build that began it may go on with it: another build may
+  // play the same battle differently, and one run must not mix the two
+  async function openKept(key, goOn) {
+    if (goOn && job && !job.cancelled) return { error: "A batch is already running. Cancel it, or wait for it to finish, before going on with another." };
+    if (goOn && estimating) return { error: "An estimate is being made with the workers: try again in a moment." };
+    const free = goOn ? await K.hold(key) : () => {};
+    if (!free) return { error: "This run is being played in another tab." };
+    const no = (error) => { free(); return { error }; };
+    const kept = await K.read(key);
+    if (!kept) return no("That run is no longer in this browser.");
+    const { run, pieces } = kept, setup = run.setup, files = filesFor(setup);
+    if (goOn && (await S.coord.call("build", {})).build !== run.build) return no("BattleROM was updated since this run began, and its battles may now play out differently. Open what it has, or start a new run.");
+    await S.coord.call("files", { files });
+    if (!goOn) {
+      const r = await S.coord.call("load_run", { file: { battlerom_run: 1, setup, crashed: run.crashed, seconds: run.seconds, lines: [], pieces } });
+      if (!r.error) setups.set(r.run, setup);
+      return r;
+    }
+    const r = await S.coord.call("run", { setup });
+    if (r.error) return no(r.error);
+    const put = await S.coord.call("add_pieces", { run: r.run, pieces, crashed: run.crashed, seconds: run.seconds });
+    if (put.error) return no(put.error);
+    const { sims } = await S.coord.call("sims", { run: r.run });
+    if (estimating || (job && !job.cancelled)) { await S.coord.call("cancel", { run: r.run }); return no("The workers were taken by another run a moment ago: try again."); }
+    setups.set(r.run, setup);
+    runBatch(r.run, setup, files, { run, sims, free });
+    return { run: r.run, setup };
   }
 
   // seconds a batch would take, from a few test battles played side by side now
@@ -365,7 +431,14 @@
         }
         return await S.coord.call("cancel", body);
       }
-      case "progress": case "results": return await S.coord.call(name, body);
+      case "progress": {
+        const r = await S.coord.call(name, body);
+        return job && job.runId === body.run ? { ...r, kept_at: job.keptAt || null, keep_error: job.keepError || null } : r;
+      }
+      case "kept_runs": return { runs: K ? await K.list().catch(() => []) : [] };
+      case "kept_open": return K ? openKept(body.key, !!body.go_on) : { error: "no kept runs here" };
+      case "kept_drop": if (K) await K.drop(body.key); return { ok: true };
+      case "results": case "rows": return await S.coord.call(name, body);
       case "save_run": return await S.coord.call("save_run", body);
       case "load_run": {
         const f = body.file;

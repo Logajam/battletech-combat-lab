@@ -216,6 +216,8 @@ h2 { font-size: 14px; margin: 0 0 8px; }
 
 /* results: the finder and the nested battle list */
 .finder { margin-bottom: 8px; }
+#kept-runs { margin-bottom: 8px; }
+.kept, #kept-bar:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; justify-content: space-between; padding: 3px 0; }
 .cond { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
 .cond select, .cond input { max-width: 100%; }
 #battle-tree { padding: 4px; max-height: 420px; }

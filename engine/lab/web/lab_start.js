@@ -181,6 +181,7 @@ async function start() {
   $("stitch-cols").addEventListener("change", resizeStitch);
   $("stitch-rows").addEventListener("change", resizeStitch);
   $("f-add-unit").addEventListener("click", () => addUnitCondition());
+  $("kept-bar").addEventListener("click", keptPressed); $("kept-list").addEventListener("click", keptPressed); drawKept();
   $("save-run").addEventListener("click", async () => {
     const file = await api("save_run", { run: lab.run });
     if (file.error) { setStatus(file.error); return; }
@@ -188,7 +189,7 @@ async function start() {
     a.href = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
     a.download = `battlerom-run-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json.txt`;   // .txt: GitHub issues accept it, and not .json
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    setStatus(`Saved ${file.lines.length} battles, ${file.crashed.length} crashes`);
+    setStatus(`Saved ${file.stored} battles, ${file.crashed.length} crashes`);
   });
   $("open-run").addEventListener("click", () => $("open-run-input").click());
   $("open-run-input").addEventListener("change", async (e) => {
