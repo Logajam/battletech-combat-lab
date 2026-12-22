@@ -755,6 +755,13 @@ pub fn assumed_enemy_search(b: &Battle, u: UnitId) -> String {
     b.units[u].assumes_enemy_search.clone().unwrap_or_else(|| b.cfg.s("MOVEMENT_ASSUMED_ENEMY_SEARCH").to_string())
 }
 
+/// The places in the hex beside `h`: the hex, and with CORE_BUILDINGS the inside of a building there.
+fn places(b: &Battle, h: (i64, i64), d: (i64, i64)) -> Vec<(i64, i64)> {
+    let g = hex_geometry::ground(h);
+    let n = (g.0 + d.0, g.1 + d.1);
+    if b.board.interiors && b.board.info_xy(n.0, n.1).is_some_and(|i| i.bld.is_some()) { vec![n, hex_geometry::inside(n)] } else { vec![n] }
+}
+
 /// Daniel's "guess and follow": the rows of a search over the reachable HEXES instead of every state.
 #[allow(clippy::too_many_arguments)]
 pub fn grid_search<R>(b: &mut Battle, prepared: &[Opt], score_hex: &mut dyn FnMut(&mut Battle, &[Opt]) -> Vec<(f64, R)>, start_xy: (i64, i64), starts: usize, target_xy: Option<(i64, i64)>) -> Vec<(f64, R)> {
@@ -777,6 +784,7 @@ pub fn grid_search<R>(b: &mut Battle, prepared: &[Opt], score_hex: &mut dyn FnMu
     // MOVEMENT_GRID_SPIN option (INTEGRATION__RETIRED_SWITCHES.md)
     let k: i64 = 3;
     let colour = |h: (i64, i64)| -> i64 {
+        let h = hex_geometry::ground(h);
         let (q, r) = (h.0, (h.1 - h.0).div_euclid(2));
         (q + k * r).rem_euclid(7)
     };
@@ -789,8 +797,10 @@ pub fn grid_search<R>(b: &mut Battle, prepared: &[Opt], score_hex: &mut dyn FnMu
     }
     look(b, start_xy, &mut hex_best, &mut scored);
     if let Some(t) = target_xy {
-        for (dx, dy) in hex_geometry::FACING_DELTAS {
-            look(b, (t.0 + dx, t.1 + dy), &mut hex_best, &mut scored);
+        for (dx, dy) in hex_geometry::FACING_DELTAS.iter() {
+            for n in places(b, t, (*dx, *dy)) {
+                look(b, n, &mut hex_best, &mut scored);
+            }
         }
     }
     if hex_best.is_empty() && !by_hex.is_empty() {
@@ -800,7 +810,7 @@ pub fn grid_search<R>(b: &mut Battle, prepared: &[Opt], score_hex: &mut dyn FnMu
     order.sort_by(|x, y| crate::fcmp::fcmp(-hex_best[x], -hex_best[y]));
     for mut h in order.into_iter().take(starts) {
         loop {
-            let nbrs: Vec<(i64, i64)> = hex_geometry::FACING_DELTAS.iter().map(|(dx, dy)| (h.0 + dx, h.1 + dy)).collect();
+            let nbrs: Vec<(i64, i64)> = hex_geometry::FACING_DELTAS.iter().flat_map(|d| places(b, h, *d)).collect();
             for n in &nbrs {
                 look(b, *n, &mut hex_best, &mut scored);
             }

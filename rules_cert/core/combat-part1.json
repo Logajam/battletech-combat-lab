@@ -17,7 +17,7 @@
    "proof": "read",
    "note": "All attacks are declared, then all resolved.",
    "record": "e6ae85b5cd",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB1-DECLARATION-ORDER",
@@ -55,7 +55,7 @@
    ],
    "note": "Units, hexes and buildings.",
    "record": "0c2391a620",
-   "at": "2026-12-22-4ef0a3a0"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB1-LOS-BASICS",
@@ -132,7 +132,7 @@
     "tests/hex_attack.rs::a_hex_next_to_the_target_blocks_only_when_higher"
    ],
    "record": "ccbff8104b",
-   "at": "2026-12-22-4ef0a3a0"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB1-INTERVENING-EFFECTS",
@@ -149,7 +149,7 @@
    "proof": "read",
    "note": "Three points block.",
    "record": "cf36a81ee2",
-   "at": "2026-12-22-4ef0a3a0"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB1-FIRING-ARCS",
@@ -164,7 +164,7 @@
    ],
    "proof": "read",
    "record": "7030854a05",
-   "at": "2026-12-22-4ef0a3a0"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-CMB1-ARCS-TORSO-TWIST",
@@ -231,7 +231,7 @@
    "note": "Leg weapons fire through the hex that gives the firing 'Mech partial cover.",
    "gap": "leg-own-cover",
    "record": "fd07609a0c",
-   "at": "2026-12-22-d6b33ae2"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB1-CHANGING-FIRING-ARCS",
@@ -333,7 +333,7 @@
    ],
    "proof": "read",
    "record": "aa41b379ef",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB1-MAKING-THE-ATTACK",
@@ -347,7 +347,7 @@
    ],
    "proof": "read",
    "record": "70a77c64de",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB1-AMM",
@@ -436,7 +436,7 @@
     "tests/core_cert.rs::heat_scale_matches_the_sheet"
    ],
    "record": "116a0a1d43",
-   "at": "2026-12-22-e0b83b62"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB1-IMMOBILE-TARGET",
@@ -509,7 +509,7 @@
    "proof": "read",
    "note": "+1, and a leg hit strikes the cover. Cover from standing inside a building waits for the building rules.",
    "record": "b04bc80e54",
-   "at": "2026-12-22-4ef0a3a0"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB1-PRONE-TARGET",
@@ -538,7 +538,7 @@
    ],
    "proof": "read",
    "record": "2164ef14fb",
-   "at": "2026-12-22-4ef0a3a0"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB1-WEAPON-EQUIPMENT-MODS",

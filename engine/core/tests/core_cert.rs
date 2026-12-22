@@ -476,7 +476,7 @@ fn gap_a_blast_reaches_every_level_and_under_water() {
         let f = match water { Some(d) => json!({"water": [d]}), None => json!({}) };
         let mut b = duel(("Griffin GRF-1N.mtf", "0101", "N"), ("Atlas AS7-K.mtf", "0504", "N"), board(9, 9, &[wide("0504", level, f)]));
         let before: f64 = b.units[1].locations.values().map(|l| l.armor.f()).sum();
-        btsim_core::artillery::area_strike(&mut b, xy("0509"), xy("0505"), 20, 10, None);
+        btsim_core::artillery::area_strike(&mut b, 0, xy("0509"), xy("0505"), 20, 10, None);
         let after: f64 = b.units[1].locations.values().map(|l| l.armor.f()).sum();
         assert!(after < before, "level {} water {:?}: the splash still lands", level, water);
     }

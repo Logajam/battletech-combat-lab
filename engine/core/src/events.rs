@@ -13,7 +13,7 @@ use serde_json::{json, Map, Value};
 use crate::battle::{Battle, UnitId};
 
 /// The event list's version. Bump it when a kind is added, removed or changes meaning; stored records carry it.
-pub const EVENT_VERSION: i64 = 2;
+pub const EVENT_VERSION: i64 = 3;
 
 /// Every event kind: (name, what its fields mean). `tools/search_events.py` and the coverage check read this list through
 /// `btsim --events-list`.
@@ -28,6 +28,9 @@ pub const KINDS: &[(&str, &str)] = &[
     ("WATER_ENTER", "a unit's move ends in water after starting out of it: n = depth, what = hex (only the move's two ends are compared)"),
     ("BUILDING_ENTER", "a unit's move ends in a building hex after starting outside one: what = hex"),
     ("BUILDING_LEAVE", "a unit's move ends outside a building after starting in one: what = the hex it left"),
+    ("BUILDING_FORCED", "CORE_BUILDINGS: a unit walks into a 'Mech-scale building: what = hex, sub = forced (a piloting roll; ok = it got in cleanly, else a Destroy Check follows) or careful (no roll)"),
+    ("BUILDING_CHECK", "CORE_BUILDINGS: a building's Destroy Check: what = hex, sub = its class, tn, roll, n = the modifier added to the roll, ok = it is destroyed"),
+    ("BUILDING_DOWN", "CORE_BUILDINGS: a building is destroyed and its hex becomes ground: what = hex, sub = its class, n = its levels"),
     ("HAZARD", "a hazard taken: sub = magma, magma_crust (the crust breaks), hazardous_liquid or bog (stuck)"),
     // physical attacks
     ("PHYS_CHARGE", "charge: unit attacks other, tn, roll, ok, dmg = damage to the target"),

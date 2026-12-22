@@ -189,6 +189,8 @@ pub struct Battle {
     pub chaff: crate::chaff::ChaffState,
     /// hazards.py: labels whose magma crust broke this battle (put back at the next battle start)
     pub broken_crust: Vec<String>,
+    /// CORE_BUILDINGS: this phase's damage to buildings, and which have come down (buildings.rs)
+    pub buildings: crate::buildings::State,
     /// clubs.py: hex label -> severed limbs lying there
     pub limbs_on_ground: IndexMap<String, i64>,
     pub turn: i64,
@@ -289,6 +291,8 @@ impl Battle {
     /// kept until the board changes - the Python's finished-table cache. The blocked hexes are part of the key.
     #[allow(clippy::too_many_arguments)]
     pub fn movement_table(&self, x: i64, y: i64, facing: i64, budget: i64, backward_mp: Option<i64>, level_limit: crate::terrain_rules::GroundLimit, blocked: &crate::fasthash::HashSet<(i64, i64)>) -> std::sync::Arc<crate::pathfinder::MovementTable> {
+        // what a mover may do with buildings is no part of a search on a board that has none to enter (it would only split the kept tables)
+        let level_limit = if self.board.interiors { level_limit } else { crate::terrain_rules::GroundLimit { buildings: Default::default(), ..level_limit } };
         let mut hexes: Vec<(i64, i64)> = blocked.iter().copied().collect();
         hexes.sort();
         let key = (x, y, facing, budget, backward_mp, level_limit, hexes);
@@ -336,6 +340,7 @@ impl Battle {
             minefields: Vec::new(),
             chaff: Default::default(),
             broken_crust: Vec::new(),
+            buildings: Default::default(),
             limbs_on_ground: IndexMap::default(),
             turn: 0,
             piloting,

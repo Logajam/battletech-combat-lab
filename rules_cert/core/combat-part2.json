@@ -82,7 +82,7 @@
     "tests/narc_indirect.rs"
    ],
    "record": "955e657cc9",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-CMB2-ROLLING-TO-HIT",
@@ -148,18 +148,18 @@
    "id": "CR-CMB2-HIT-LOCATION-BUILDINGS",
    "name": "Hit Location — Buildings",
    "page": "73",
-   "status": "missing",
+   "status": "correct",
    "code": [
-    "hex_attack.rs::shot",
-    "hex_attack.rs::building_cf"
+    "buildings.rs::strike",
+    "hex_attack.rs::shot"
    ],
+   "proof": "read",
    "tests": [
-    "tests/building_target.rs"
+    "tests/core_buildings.rs"
    ],
-   "note": "A building has no hit locations: the damage is worked out and reported, not applied.",
-   "gap": "buildings",
+   "note": "With the option on (CORE_BUILDINGS, off by default): The damage counts toward the building's Destroy Check.",
    "record": "e98625dec6",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-ATTACK-DIRECTION",
@@ -173,7 +173,7 @@
    ],
    "proof": "read",
    "record": "d6deb675cc",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-DETERMINING-HIT-LOCATION",
@@ -187,7 +187,7 @@
    ],
    "proof": "read",
    "record": "6c0bf74e6d",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-RESOLVING-MULTIPLE-HITS",
@@ -202,7 +202,7 @@
    "proof": "read",
    "note": "Each hit is finished before the next. The order of one unit's weapons is the owner's call (2026-11-14): biggest single hit first, not asked.",
    "record": "138ae5c5f2",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-POTENTIAL-CRITICAL-HIT",
@@ -217,7 +217,7 @@
    "proof": "read",
    "note": "The game is set to the book's optional Floating Criticals (the owner, 2026-12-11).",
    "record": "58b2c166c0",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-HIT-LOCATION-TABLE",
@@ -267,7 +267,7 @@
    "proof": "read",
    "note": "Rolls to stay up, then rolls to stay awake.",
    "record": "ca170eff00",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-PHYSICAL-ATTACKS-GENERAL",
@@ -287,7 +287,7 @@
    ],
    "note": "One kind of attack a turn, standing, adjacent; a limb whose weapon fired at anything (a unit, a hex, a distant shot) cannot strike.",
    "record": "ad594557b7",
-   "at": "2026-12-22-4ef0a3a0"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-PHYSICAL-ATTACK-ROLL",
@@ -447,7 +447,7 @@
     "tests/drawn_stand_charge.rs"
    ],
    "record": "dfeecf7f2a",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-CHARGE-INTERRUPTED",
@@ -474,7 +474,7 @@
    "proof": "read",
    "note": "An attack that needs 13 or more is called off (the owner, 2026-12-19).",
    "record": "743899b500",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-CHARGE-SUCCESS",
@@ -490,7 +490,7 @@
    ],
    "proof": "read",
    "record": "f42d361e4d",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-CLUB",
@@ -545,7 +545,7 @@
    ],
    "proof": "read",
    "record": "081e59cb18",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-DFA-INTERRUPTED",
@@ -615,7 +615,7 @@
    "proof": "read",
    "note": "Choices the book gives to a player are decided the way MegaMek decides them (the owner, 2026-12-08).",
    "record": "d7d6f14c47",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-KICK",
@@ -759,7 +759,7 @@
    ],
    "note": "Every legal push is offered, with where it sends the target. What a push is worth (`displacement_worth`) only guides computer players.",
    "record": "7ccddac546",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-CMB2-HANDLING-PHYSICAL-DAMAGE",
@@ -774,7 +774,7 @@
    "proof": "read",
    "note": "Damage first, then every displacement, then the rolls.",
    "record": "91462d9209",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   }
  ]
 }

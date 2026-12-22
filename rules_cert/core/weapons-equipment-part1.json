@@ -44,7 +44,7 @@
    ],
    "note": "Battlefield Support itself is certified in its own chapters.",
    "record": "9a74663545",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-BASIC-CRITICAL-HITS",
@@ -146,7 +146,7 @@
     "tests/hex_attack.rs"
    ],
    "record": "c2ecb4db69",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-CHAPTER-CONTENTS",
@@ -175,7 +175,7 @@
    "note": "Everyone in the hex, 5-point groups, the standard table, never the -4: right. The level of the struck hex is not looked at.",
    "gap": "area-levels",
    "record": "b11f2b6323",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-TYPE-AI",
@@ -446,7 +446,7 @@
    ],
    "note": "Close shots scatter half the miss, distant ones all of it; the hex stays secret. Thumper and Sniper launchers use these rules too (the owner, 2026-10-21).",
    "record": "62e2672e70",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-ARTILLERY-CANNONS",
@@ -462,7 +462,7 @@
    ],
    "proof": "read",
    "record": "fc6baa3de9",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-AUTOCANNONS-GENERAL",
@@ -1019,7 +1019,7 @@
    ],
    "note": "One location for every gun that hits, applied one at a time.",
    "record": "19b84b5836",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-MISSILE-LAUNCHERS-GENERAL",
@@ -1185,7 +1185,7 @@
    ],
    "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack, no lock with an Angel field over the shooter or the target.",
    "record": "5a87ba379a",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-STREAK-SRM",
@@ -1205,7 +1205,7 @@
    ],
    "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack, no lock with an Angel field over the shooter or the target.",
    "record": "47813340ea",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-THUNDERBOLT",
@@ -1262,7 +1262,7 @@
    ],
    "note": "The pod helps the whole team of the 'Mech that fired it.",
    "record": "76a9dc71bc",
-   "at": "2026-12-22-e0b83b62"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-INARC-BEACON",
@@ -1551,7 +1551,7 @@
    "note": "The 8-hex search, the flat 4 or more, 20 to the target and 5 to the rest of the hex, and Nemesis pods: right. The errata's Battle Value addition for TAG is not worked out.",
    "gap": "homing-bv",
    "record": "a98818163a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-ARROW-IV-INFERNO",
@@ -1573,7 +1573,7 @@
     "fire-heat-early"
    ],
    "record": "686eafa126",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-WEQ1-ARROW-IV-SMOKE",
@@ -1610,7 +1610,7 @@
    "note": "20 and 10. The levels are under CR-WEQ1-TYPE-AE.",
    "gap": "area-levels",
    "record": "6732fb9ee9",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-ARROW-IV-THUNDER",
@@ -1624,7 +1624,7 @@
    ],
    "proof": "read",
    "record": "2e1d291f1e",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-WEQ1-AC-AP-AMMO",
@@ -1640,7 +1640,7 @@
    "note": "The check and its three modifiers are right. Against the three special armors the round should do plain damage with no check; the game keeps the armor's own reduction, and still checks through ballistic-reinforced armor.",
    "gap": "ap-armors",
    "record": "532695423e",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-AC-CASELESS-AMMO",
@@ -1695,7 +1695,7 @@
    ],
    "proof": "read",
    "record": "9f36a7af8b",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-MISSILE-MUNITIONS-GENERAL",
@@ -1721,7 +1721,7 @@
    ],
    "proof": "read",
    "record": "a37a010d98",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-MSL-ARTEMIS-IV",
@@ -1739,7 +1739,7 @@
     "tests/ecm_by_radius.rs"
    ],
    "record": "511e12fa99",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-MSL-ARTEMIS-V",
@@ -1757,7 +1757,7 @@
     "tests/ecm_by_radius.rs"
    ],
    "record": "d5f825a837",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-MSL-INFERNO",
@@ -1808,7 +1808,7 @@
    ],
    "gap": "round-lists",
    "record": "b206210343",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-MSL-SEMI-GUIDED",
@@ -1830,7 +1830,7 @@
     "round-lists"
    ],
    "record": "eea0ee8cb8",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-MSL-THUNDER",
@@ -1932,7 +1932,7 @@
     "tests/narc_indirect.rs"
    ],
    "record": "aed39822c4",
-   "at": "2026-12-22-e0b83b62"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-POD-NEMESIS",
@@ -1949,7 +1949,7 @@
    ],
    "note": "Pods lying in a hex draw fire too: a ruling the owner uses (2026-12-12).",
    "record": "ccd8fce866",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-WEQ1-PHYSICAL-WEAPONS-GENERAL",

@@ -78,7 +78,7 @@ pub fn hex_targets(b: &mut Battle, attacker: UnitId) -> Vec<TagHex> {
         return Vec::new();
     }
     let live = tags(b, attacker);
-    let mut labels: Vec<String> = b.board.hexes.keys().cloned().collect();
+    let mut labels: Vec<String> = b.board.map_hexes().map(|(l, _)| l.clone()).collect();
     labels.sort();
     let mut out = Vec::new();
     for hex in labels {

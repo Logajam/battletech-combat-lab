@@ -230,6 +230,18 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
             }
             out.push((key, notes.psrs.get(&key).copied().unwrap_or(0), notes.hazard.get(&key).copied().unwrap_or(0.0)));
         }
+        // CAREFUL ENTRY into the building straight ahead (Core p.133): the whole move, no roll
+        if m.jump_only != Some(true) {
+            if let Some(key) = crate::buildings::careful_entry(b, u, (sx, sy), start_facing, run_budget) {
+                notes.psrs.insert(key, 0);
+                notes.hazard.remove(&key);
+                if seen.insert(state_no_xy(&key)) {
+                    out.push((key, 0, 0.0));
+                } else if let Some(o) = out.iter_mut().find(|o| o.0 == key) {
+                    (o.1, o.2) = (0, 0.0);
+                }
+            }
+        }
     }
     // on mechanical jump boosters the unit cannot steer in flight: it lands facing the way it took off (TO:AUE p.105)
     let boosters = m.jump_boosters_on;
@@ -239,6 +251,7 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
                 continue;
             }
             let k = (x, y, facing, fc, "Jump", jump_mp);
+            note_landing(b, &k, &level_limit, notes);
             out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
         }
         for facing in (0..6).filter(|f| !boosters || *f == start_facing) {
@@ -249,6 +262,16 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
     out
 }
 
+/// CORE_BUILDINGS: what landing a jump on a roof too weak for the unit risks (Core p.134), noted like a hazard of the way.
+fn note_landing(b: &Battle, k: &StateKey, limit: &terrain_rules::GroundLimit, notes: &mut PathNotes) {
+    if !b.board.interiors {
+        return;
+    }
+    if let Some(h) = b.board.info_xy(k.0, k.1).map(|i| crate::buildings::roof_hazard(None, i, &limit.buildings)).filter(|h| *h > 0.0) {
+        notes.hazard.insert(*k, h);
+    }
+}
+
 fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) -> Vec<Yielded> {
     let m = &b.units[u];
     let (walk, run) = (compute_walk_mp(m), compute_running_mp(m));
@@ -257,12 +280,12 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
     let blocked = blocked_hexes(b, u);
     let level_limit = crate::mech_state::ground_limit(m);
     for label in edge {
-        let Some(info) = b.board.hexes.get(label) else { continue };
-        let (ex, ey) = hex_geometry::parse_hex_label(label).unwrap();
-        if blocked.contains(&(ex, ey)) {
+        let Some((label, cost)) = crate::buildings::walk_on(b, u, label) else { continue };
+        let info = &b.board.hexes[&label];
+        let (ex, ey) = hex_geometry::parse_hex_label(&label).unwrap();
+        if blocked.contains(&(ex, ey)) || cost > run {
             continue;
         }
-        let Some(cost) = terrain_rules::walk_on_cost(info, terrain_rules::max_level_change(false, false), false).filter(|c| *c <= run) else { continue };
         let (ea, er) = terrain_rules::step_psrs(None, info, false);
         let eh = terrain_rules::step_hazard(info, 2);
         for f0 in 0..6 {
@@ -298,6 +321,7 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
             }
             for facing in 0..6 {
                 let k = (ex, ey, facing, 1, "Jump", 1);
+                note_landing(b, &k, &level_limit, notes);
                 if seen.insert(state_no_xy(&k)) {
                     out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
                 }
@@ -309,6 +333,7 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
                             continue;
                         }
                         let k = (x, y, facing, fc + 1, "Jump", jump_mp);
+                        note_landing(b, &k, &level_limit, notes);
                         if seen.insert(state_no_xy(&k)) {
                             out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
                         }

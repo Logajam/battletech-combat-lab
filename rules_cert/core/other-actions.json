@@ -24,7 +24,7 @@
    ],
    "proof": "read",
    "record": "34856e72bd",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-OTH-PSR-AUTOMATIC-FAILURE",
@@ -38,7 +38,7 @@
    ],
    "proof": "read",
    "record": "b0fa3fd436",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-OTH-PSR-20-DAMAGE-ONCE",
@@ -84,7 +84,7 @@
    "note": "Right everywhere but in a domino effect.",
    "gap": "prone-domino",
    "record": "3f57da4b9a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-OTH-PSR-MAKING",
@@ -99,7 +99,7 @@
    ],
    "proof": "read",
    "record": "c01e94ad82",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-OTH-PSR-MULTIPLE-ROLLS",
@@ -112,7 +112,7 @@
    ],
    "proof": "read",
    "record": "64efe1da1e",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-OTH-PSR-LEG-DAMAGE",
@@ -169,7 +169,7 @@
    ],
    "proof": "read",
    "record": "c185511ba2",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-OTH-PSR-TIMING-OTHER",
@@ -209,7 +209,7 @@
    "proof": "read",
    "note": "A water hex's level is its bottom, so the depth counts in the fall.",
    "record": "2bc71fb63a",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-OTH-DISPLACEMENT-SPECIAL",
@@ -223,9 +223,9 @@
     "charge.rs::resolve_displacement"
    ],
    "proof": "read",
-   "note": "Off the map is destroyed; three levels up stops it. A building stops it as well (passive buildings).",
+   "note": "Off the map is destroyed; three levels up stops it. A building stops it as well, unless buildings can be entered (CORE_BUILDINGS): then it goes in.",
    "record": "3ed91ca23a",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-OTH-DOMINO-EFFECT",
@@ -241,7 +241,7 @@
    "proof": "read",
    "note": "The dodge is taken for the player when one is open, forward first: decided as MegaMek does (the owner, 2026-12-08).",
    "record": "d4f13085e0",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-OTH-FALLING-BASICS",
@@ -254,7 +254,7 @@
    ],
    "proof": "read",
    "record": "83a098aba9",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-OTH-FALL-LOCATION",
@@ -268,7 +268,7 @@
    ],
    "proof": "read",
    "record": "562f5cc100",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-OTH-FALL-DAMAGE-MECH",
@@ -282,7 +282,7 @@
    "proof": "read",
    "note": "One die for front or rear, 5-point groups.",
    "record": "07a4966add",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-OTH-FALL-DAMAGE-MODIFIERS",
@@ -300,7 +300,7 @@
    ],
    "note": "Wind is not in the game.",
    "record": "97e2320005",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-OTH-FALL-DAMAGE-MECHWARRIOR",
@@ -312,7 +312,7 @@
    ],
    "proof": "read",
    "record": "412e3afd1a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-OTH-ACCIDENTAL-FALL-FROM-ABOVE",
@@ -329,7 +329,7 @@
     "tests/fall_from_above.rs"
    ],
    "record": "71783ce287",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-OTH-FORBIDDEN-DISPLACEMENT",
@@ -342,7 +342,7 @@
    ],
    "proof": "read",
    "record": "8f527c69b2",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-OTH-MECHWARRIOR-HITS",
@@ -382,7 +382,7 @@
    ],
    "proof": "read",
    "record": "9f7bbce366",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-OTH-LIFE-SUPPORT",
@@ -409,7 +409,7 @@
    ],
    "proof": "read",
    "record": "b623b37509",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-OTH-CONSCIOUSNESS-ROLL",
@@ -437,7 +437,7 @@
    "proof": "read",
    "note": "One roll at the highest number, after the falls.",
    "record": "d2e447dcc4",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-OTH-UNCONSCIOUSNESS",

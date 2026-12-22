@@ -49,6 +49,9 @@ A battle's file also carries `teams` ({unit: team}) so a search can say "a Blue 
 | `WATER_ENTER` | a unit's move ends in water after starting out of it: n = depth, what = hex (only the move's two ends are compared) |
 | `BUILDING_ENTER` | a unit's move ends in a building hex after starting outside one: what = hex |
 | `BUILDING_LEAVE` | a unit's move ends outside a building after starting in one: what = the hex it left |
+| `BUILDING_FORCED` | (version 3) CORE_BUILDINGS: a unit walks into a 'Mech-scale building: what = hex, sub = forced (a piloting roll; ok = it got in cleanly, else a Destroy Check follows) or careful (no roll) |
+| `BUILDING_CHECK` | (version 3) CORE_BUILDINGS: a building's Destroy Check: what = hex, sub = its class, tn, roll, n = the modifier added to the roll, ok = it is destroyed |
+| `BUILDING_DOWN` | (version 3) CORE_BUILDINGS: a building is destroyed and its hex becomes ground: what = hex, sub = its class, n = its levels |
 | `HAZARD` | a hazard taken: sub = magma, magma_crust (the crust breaks), hazardous_liquid or bog (stuck) |
 | `PHYS_CHARGE` | charge: unit attacks other, tn, roll, ok, dmg = damage to the target |
 | `PHYS_DFA` | death from above: as PHYS_CHARGE |

@@ -44,7 +44,7 @@
    ],
    "proof": "read",
    "record": "bceb9d055c",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-MISC-MOVE-3-JUMP-COST-FLAT",
@@ -56,7 +56,7 @@
    ],
    "proof": "read",
    "record": "307fd3a2da",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-MISC-MOVE-4-JUMP-SHORTEST-PATH-ONLY",
@@ -73,7 +73,7 @@
    "note": "Never allows an illegal jump, but refuses legal ones: it tries one shortest path, not all of them.",
    "gap": "jump-path",
    "record": "7b7c6d1120",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-MISC-MOVE-5-NO-CRAWLING",
@@ -86,7 +86,7 @@
    ],
    "proof": "read",
    "record": "5becbb3f8a",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-COMBAT-1-OWN-HEX-TERRAIN-NOT-INTERVENING",
@@ -112,7 +112,7 @@
    ],
    "proof": "read",
    "record": "f71db6ff69",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-COMBAT-3-TORSO-TWIST-NO-HIT-ZONE-CHANGE",
@@ -125,7 +125,7 @@
    ],
    "proof": "read",
    "record": "2d23b98dbf",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-COMBAT-4-ARM-FLIP-ELIGIBILITY",
@@ -180,7 +180,7 @@
    ],
    "note": "One unit after another declares; damage waits until all have.",
    "record": "8d99a1932a",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-COMBAT-8-PARTIAL-COVER",
@@ -193,7 +193,7 @@
    ],
    "proof": "read",
    "record": "6f798156d6",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-COMBAT-9-PHYSICAL-NOT-PSR",
@@ -223,7 +223,7 @@
     "tests/drawn_stand_charge.rs"
    ],
    "record": "ec9485fdf6",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-COMBAT-11-CHARGE-COUNTS-TARGET-HEX",
@@ -278,7 +278,7 @@
    "proof": "read",
    "note": "When a push may be made at all is under CR-CMB2-PUSH.",
    "record": "99ce5acae3",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-DMG-1-EMPTY-LOCATION-CRIT-TRANSFERS",
@@ -304,7 +304,7 @@
    ],
    "proof": "read",
    "record": "0c8a865d07",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-DMG-3-GYRO-NOT-DESTRUCTION",
@@ -344,7 +344,7 @@
    ],
    "proof": "read",
    "record": "c0f4235ceb",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-DMG-6-DESTROYED-MECHS-REMOVED",
@@ -357,7 +357,7 @@
    ],
    "proof": "read",
    "record": "1e7aed2be5",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-MISC-HEAT-1-HIGHEST-AVOID-ROLL-ONLY",
@@ -396,7 +396,7 @@
    ],
    "proof": "read",
    "record": "40a57c5ac5",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-OTHER-3-JUMP-INTO-WOODS-NO-PSR",
@@ -408,7 +408,7 @@
    ],
    "proof": "read",
    "record": "5cd53dd191",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-OTHER-4-RUNNING-INTO-WATER-PSR",
@@ -421,7 +421,7 @@
    ],
    "proof": "read",
    "record": "3155244517",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-MISC-OTHER-5-20-DAMAGE-MOD-FLAT",
@@ -445,7 +445,7 @@
    ],
    "proof": "read",
    "record": "591e403b20",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-MISC-URBAN-1-NO-GROUND-MOVE-TO-ROOF",
@@ -461,7 +461,7 @@
     "tests/building_entry.rs"
    ],
    "record": "dce43c1b1c",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-APX-MISC-WEAP-1-ECM-VS-STREAK",
@@ -479,7 +479,7 @@
    ],
    "note": "Ordinary ECM never matters; an Angel field over the shooter or the target does.",
    "record": "63ca10b98a",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-APX-DEV-BACKWARD-COMPATIBILITY",

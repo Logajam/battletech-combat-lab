@@ -1,6 +1,6 @@
 # Plan: vehicles, infantry, ProtoMechs, QuadVees and LAMs in BattleROM (2026-12-22)
 
-**Status: a plan. Nothing here is built, and none of it is for the 2026-12-25 release.** Asked for by the owner, 2026-12-22: plan every
+**Status: a plan. Nothing here is built. The build of tracked vehicles was given the word on 2026-12-22: start at `INTEGRATION__UNIT_TYPES_HANDOFF.md`.** Asked for by the owner, 2026-12-22: plan every
 other ground unit type "Including all motive types", say "What rules are the same, what is different, where do those differences hook into
 the existing program", find MegaMek's unit and sprite files, and list the questions that need his input and "Actions/choices created by the
 new units which will need to find homes".
@@ -54,6 +54,7 @@ All 14 questions are answered, in the owner's words. Nothing is open.
    The first draft said that asking for every bot doubles each stage. That was wrong for vehicles.
 6. **Buildings:** "Yes.  Though setting up buildings may be in order soonish." Later that day, after seeing the two rule sets: "we'll kick the can down the road and not
    include buildings that can be entered yet." So every new type treats a building as 'Mechs do today: solid, blocks sight, the roof can be stood on. Section 16 waits.
+   REOPENED the same day for 'Mechs: Core's building rules are built as an option, off by default, and a Core and TW hybrid for the other units is designed: `INTEGRATION__BUILDINGS_PLAN.md`.
 7. **Left out:** "Trains would require tracks, gun emplacements buildings, airships and fixed wing need aerospace rules.  Trailers and beast infantry are in scope." So out until their ground exists: trains
    (8 files), gun emplacements (1,035), airships and fixed-wing (9). In: trailers (23 files) and beast infantry (100).
 8. **Arrows:** "Yes to all 3.  Limit the hold climb rate to something a human can react to." The elevation number between them, holding one keeps climbing at a speed a person can stop on, the route climbs by
@@ -221,7 +222,7 @@ breakdown window, weapons themselves, ammunition, C3, ECM, TAG, Narc, artillery 
 | Turret | turns to any side when declaring fire; can jam or lock | TW 98-99, 105-106, 195 | `arcs.rs` already has `Turret` for 'Mechs; torso arrows |
 | Arcs | side weapons fire only to the side; no partial cover; 1 level tall | TW 99, 102, 105 | `arcs`, `los` |
 | Heat | none; infernos and other heat weapons do something else to them | TW 141-142, 158 | `phase_heat` skips; `heat_weapons` effects |
-| Physical | may only charge; 'Mechs kick them, punch only if higher | TW 144-151 | `physical.rs` options and levels |
+| Physical | may only charge; 'Mechs kick them, punch one only from a level below it, and may not charge them | TW 144-151 | `physical.rs` options and levels |
 | Destroyed / crippled | crew killed, engine, ammunition, any location; crippled by one side's armor gone or all weapons lost | TW 194-195, 258 | `is_destroyed`, `withdrawal.rs` |
 | BV | its own method and type factor | TM 307-309, 316 | `battle_value.rs`, new branch |
 
@@ -341,7 +342,7 @@ B-Pods come with stage 9, A-Pods with stage 10.
 | Bots | all six drive vehicles from the first vehicle stage; infantry's own choices come per bot | Section 7a |
 | Unit list | a type filter, motive type, trooper count; "sinks" and "engine" columns empty | `lab/src/catalog.rs`, `describe.rs`, `lab_units.js` advanced search |
 | Unit editor | reads `.blk` files as custom units; editing them stays 'Mech-only at first | `custom_units.js`, `lab_editor.js` |
-| Armor panel | one drawing per kind: vehicle from above, troopers as rows, platoon as a count, ProtoMech boxes | `play_panels.js` `tabArmor`, `TAB_CELLS` |
+| Armor panel | one drawing per kind: vehicle from above, troopers as rows, platoon as a count, ProtoMech boxes | `play_panels.js` `tabArmor`, `TAB_COLS` |
 | Weapon boxes on the map | placed by 'Mech location (`LOC2`); vehicles need front / side / rear / turret places, or every weapon lands on Center Torso | `play_panels.js` `placeOverlay` |
 | 3D tabletop | flat pictures as for 'Mechs without a model; elevation lifts the picture on a thin stalk with a shadow on its hex | `tabletop.js` |
 | Reports | "falls", "shuts down", "MechWarrior" wording | `events.rs`, `play_report.js`, `lab_results.js` |
@@ -574,11 +575,11 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 ## 10. Build order
 
 Sizes are relative: S is about one of last month's rules batches, M two or three, L five or so, XL more. Every stage: engine, page, tests, bots (all six for vehicles, at least one for the rest), and
-'Mech reference battles unchanged. It starts after the release and after Hydra's branch is merged, because stage 0 touches files that branch uses.
+'Mech reference battles unchanged. Hydra's branch is merged, and the owner no longer holds this for the release (2026-12-22), so stage 0 can start.
 
 | Stage | What | Size | Needs | Playable at the end |
 |---|---|---|---|---|
-| 0 | **Groundwork.** `UnitKind`, the questions file, loud errors, the 105-ton test, `.blk` reader, unit and picture packs, credits | M | the release; Hydra merged | 'Mechs exactly as before |
+| 0 | **Groundwork.** `UnitKind`, the questions file, loud errors, the 105-ton test, `.blk` reader, unit and picture packs, credits | M | Hydra merged (done) | 'Mechs exactly as before |
 | 1 | **Tracked vehicles:** turrets, motive damage, vehicle criticals, crews, skids, charges, 'Mech physicals against them, BV, armor picture, `toughness` for all six bots; then small and medium tracked support vehicles | L | 0 | 500 combat vehicles, about 60 support |
 | 2 | **Wheeled:** its barred terrain and motive modifier | S | 1 | 244 more, about 60 support |
 | 3 | **Hover:** crossing water, sideslip | S | 1 | 300 more, 24 support |
@@ -593,7 +594,7 @@ Sizes are relative: S is about one of last month's rules batches, M two or three
 | 12 | **ProtoMechs:** groups, boxes, frenzy, quads, gliders | M | 4 (7 for gliders) | all 86 |
 | 13 | **QuadVees:** convert, Vehicle mode, two crew | S | 2 | all 13 |
 | 14 | **LAMs:** 'Mech and AirMech modes | M | 7, 13 | 21 of 23 fully |
-| B1 | **Buildings to enter and damage** (backlog C2): **put off by the owner, 2026-12-22**; no stage above needs it | L | the owner's word | 'Mechs in city fights |
+| B1 | **Buildings to enter and damage** (backlog C2): BUILT for 'Mechs as an option (`CORE_BUILDINGS`, 2026-12-22); the hybrid for the others: `INTEGRATION__BUILDINGS_PLAN.md` Section 9 | L | hex sharing, 1 | tanks in city fights |
 | B2 | **Infantry in buildings, gun emplacements** | M | B1, 10 | the rest of a city |
 
 **Stage 4 now comes straight after stage 1**, before tracked vehicles are published (the owner, B1).
@@ -695,6 +696,8 @@ The owner, 2026-12-22: "Ok, whats the next set of questions needed to create thi
 ---
 
 ## 16. Buildings: Core and TW side by side (put off, 2026-12-22)
+
+**REPLACED by `INTEGRATION__BUILDINGS_PLAN.md` (2026-12-22):** the Core option for 'Mechs is built, the hybrid is designed there, rule by rule. What follows is the first comparison, kept as it was.
 
 **Put off by the owner:** no buildings that can be entered yet, for any unit. Kept for when it comes back.
 

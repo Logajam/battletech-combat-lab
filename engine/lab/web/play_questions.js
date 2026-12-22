@@ -282,7 +282,7 @@ function take(r) {
   // other team really is remote and S.myTeam stays fixed; a game with one human team never changes team, so it is untouched
   if (mine && r.kind !== "spot" && !ONL && (!S.myTeam || SAVE.human.length > 1 || (typeof TT !== "undefined" && TT.followTeam()))) S.myTeam = mine.team;
   if (r.unit != null) { if (r.unit !== S.sel) UI.view = null; S.sel = r.unit; }          // a question about another unit: the pages go back to it
-  S.dest = null; S.facing = null; S.facingHand = false; S.mode = null; S.decl = null; S.pv = null; S.fire = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.mv = null; S.order = false; S.views = {}; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.prone = null; S.drop = false;
+  S.dest = null; S.facing = null; S.facingHand = false; S.mode = null; S.decl = null; S.pv = null; S.fire = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.mv = null; S.order = false; S.views = {}; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.prone = null; S.drop = false; S.entryHow = null;
   S.booby = !!(r.booby && r.booby.armed); S.boobyOk = false; S.heatOk = false; S.standOn = false; S.standRun = false; S.aim = null; S.phys = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.flip = false; UI.atkSel = null; ask("");
   // a new phase: its done marks and its committed attacks start again
   const pk = phaseKey(); if (pk !== UI.phase) { UI.phase = pk; UI.done.clear(); UI.mine = []; if (!UI.wide) UI.wing = { L: 0, R: 0 }; }
@@ -396,7 +396,7 @@ function tagPick(id) {
 // picks it ('Mech), the next tap on the same hex aims at the HEX (when the engine gives that a number), the next goes back to the 'Mech. Returns
 // false for a hex with no target in it (the tap is then the ordinary one).
 function tagTap(l) {
-  const c = S.req.candidates.find((x) => (unit(x.id) || {}).hex === l);
+  const c = S.req.candidates.find((x) => gnd((unit(x.id) || {}).hex) === l);
   if (!c) {
     const f = (S.req.hexes || []).find((h) => h.hex === l); if (!f) return false;
     S.tag.sel = null; S.tag.free = S.tag.free === l ? null : l; toast(S.tag.free ? `TAG the hex ${l} (${f.tn}+)` : "TAG hex put away"); chrome(); redraw(); return true;
@@ -618,7 +618,7 @@ function drawReach(layer) {
     for (const h of sets[mode]) { // only the outer border of each mode's reach (MegaMek's look)
       const s = Math.max(0.1, Math.round(lsc(h) * 10) / 10);
       neighbours(h).forEach((n, i) => {
-        if (sets[mode].has(n)) return;
+        if (sets[mode].has(n) || sets[mode].has(n + "i")) return;
         const a = Math.PI / 3 * i, b2 = Math.PI / 3 * (i + 1), [x1, y1] = P(h, Math.cos(a), Math.sin(a)), [x2, y2] = P(h, Math.cos(b2), Math.sin(b2));
         byWidth.set(s, (byWidth.get(s) || "") + `M${x1.toFixed(1)},${y1.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}`);
       });
@@ -663,7 +663,7 @@ function actFirst(ph, cands) {
 }
 async function selectMover(id) {
   const mu = unit(id); if (mu && mu.hex) MV.centreOn(mu.hex);      // the selected unit becomes the centre of the view (Daniel, 2026-12-05)
-  S.sel = id; S.dest = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = [];
+  S.sel = id; S.dest = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.entryHow = null;
   const seq = S.seq;
   let v = S.views[id];
   if (!v || v.seq !== seq) {
@@ -722,6 +722,8 @@ async function pickDest(h) {
   const idx = usesWay() ? S.wrIdx : S.reachIdx, os = idx && idx[h]; if (!os) return;
   // a unit walking on from its edge draws a route like any other move (Daniel, 2026-12-10: walking on is the default); the engine finds the edge hex
   const canWay = os.some((o) => o.mode !== "Jump");
+  S.entryHow = null;
+  if (!usesWay() && os.every((o) => o.careful)) { setCareful(os[0]); redraw(); return; }   // too strong to force: with care or not at all
   if (!usesWay() && !canWay) {   // a jump: the destination alone, by the shortest path (Daniel, 2026-12-13: for now)
     const cheapest = os.reduce((a, b) => (a.mp <= b.mp ? a : b));
     S.dest = h; S.mode = cheapest.mode; S.attackSel = null;
@@ -746,7 +748,24 @@ function naturalFacing(same, cur) {
   return same.reduce((a, o) => (o.mp < a.mp ? o : a), same.find((o) => cur && o.facing === cur.facing) || same[0]).facing;
 }
 const destOpts = () => (usesWay() ? (S.wrIdx || {})[S.dest] : (S.reachIdx || {})[S.dest]) || [];
-const optNow = () => destOpts().find((o) => o.mode === S.mode && o.facing === S.facing);
+// HOW THE MOVE GOES INTO A BUILDING (CORE_BUILDINGS; Core pp.132-133): forced (null), "careful" (its whole move, straight ahead: the engine's one `careful` option)
+// or "smash" (the forced entry fails on purpose, to bring the building down). A button beside Commit steps through what this plan allows (play_panels.js).
+const carefulNow = () => (S.mv && S.mv.careful && S.dest === S.mv.careful.hex && S.way.length < 2 && !S.backOn ? S.mv.careful : null);
+const isCareful = () => S.entryHow === "careful" && !!carefulNow();
+const intoBuilding = () => !!S.mv && !S.attackSel && !jumpOn() && (S.path || []).some((p) => isIn(p.hex) && p.k !== "turn");
+function setCareful(c) {
+  S.entryHow = "careful"; S.dest = c.hex; S.mode = c.mode; S.facing = c.facing; S.facingHand = false; S.attackSel = null; S.way = []; S.wrIdx = null; S.backs = [];
+  S.path = [{ k: "forward", hex: c.hex, mp: c.mp }]; S.rolls = [];
+}
+async function stepEntry() {
+  const c = carefulNow(), forced = ((S.reachIdx || {})[S.dest] || []).some((o) => !o.careful), how = S.entryHow || "forced";
+  const all = [...(forced || !c ? ["forced", "smash"] : []), ...(c ? ["careful"] : [])], to = all[(all.indexOf(how) + 1) % all.length];
+  if (to === how) return;
+  if (to === "careful") { setCareful(c); redraw(); return; }
+  if (how === "careful") { const h = S.dest; S.dest = null; S.entryHow = null; await pickDest(h); }
+  S.entryHow = to === "smash" ? "smash" : null; redraw();
+}
+const optNow = () => (isCareful() ? carefulNow() : null) || destOpts().find((o) => o.mode === S.mode && o.facing === S.facing);
 async function loadPath() {
   if (usesWay() && !S.attackSel && S.way.length) {             // the route through the waypoints is already drawn,
     // unless the facing picked at the last waypoint arrives by a route of its own (bug B2, Daniel 2026-12-07: back, turn, back instead of
@@ -841,7 +860,7 @@ function drawTurnArrows(layer) {
     arrowRing(layer, u.hex, Object.keys(cheap), u.facing, (f) => modeCol(cheap[f].mode), async (f) => {
       await pickDest(u.hex);
       const os = destOpts(), o = os.find((x) => x.facing === f && x.mode === S.mode) || os.filter((x) => x.facing === f).sort((a, b) => a.mp - b.mp)[0];
-      if (o) { S.facing = f; S.facingHand = true; S.mode = o.mode; redraw(); loadPath(); }
+      if (o) { S.entryHow = null; S.facing = f; S.facingHand = true; S.mode = o.mode; redraw(); loadPath(); }
     });
     return;
   }
@@ -849,6 +868,7 @@ function drawTurnArrows(layer) {
   for (const o of os) if (!cheap[o.facing] || o.mp < cheap[o.facing].mp) cheap[o.facing] = o;
   arrowRing(layer, S.dest, Object.keys(cheap), S.facing, (f) => modeCol((os.find((o) => o.facing === f && o.mode === S.mode) || cheap[f]).mode), (f) => {
     const same = os.find((o) => o.facing === f && o.mode === S.mode);
+    if (isCareful() && f !== S.facing) S.entryHow = null;
     S.facing = f; S.facingHand = true; if (!same) S.mode = cheap[f].mode;
     redraw(); loadPath();
   });
@@ -869,7 +889,7 @@ function routeHazards(o, noPsr) {
   if (o.psrs && !noPsr) out.push(`${o.psrs} piloting skill roll${o.psrs > 1 ? "s" : ""} on this path`);
   if (o.hazard) out.push(`about ${(+o.hazard).toFixed(1)} damage from terrain`);
   const seen = new Set();
-  for (const p of (S.path || [])) { const h = p.hex; if (!h || seen.has(h)) continue; seen.add(h); const f = ((S.board.hexes[h] || {}).f) || {}; for (const k of Object.keys(f)) if (/lava|rubble|ice|mine|swamp|water|fire|magma|sand/i.test(k) && !(k === "water" && String(f[k])[0] === "0")) out.push(`${h}: ${k}${f[k] && f[k] !== true && f[k] !== 0 ? " " + f[k] : ""}`); }
+  for (const p of (S.path || [])) { const h = p.hex; if (!h || seen.has(h)) continue; seen.add(h); const f = ((S.board.hexes[gnd(h)] || {}).f) || {}; for (const k of Object.keys(f)) if (/lava|rubble|ice|mine|swamp|water|fire|magma|sand/i.test(k) && !(k === "water" && String(f[k])[0] === "0")) out.push(`${hexText(h)}: ${k}${f[k] && f[k] !== true && f[k] !== 0 ? " " + f[k] : ""}`); }
   return out;
 }
 
@@ -909,6 +929,7 @@ function undo() {
   if (S.attackSel) { S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.path = null; S.rolls = null; redraw(); return; }
   if (moving() && S.way.length > 1) { setWay(S.way.slice(0, -1), true); return; }   // the shorter route costs its own mode: no run left over from the hex taken back
   if (moving() && (S.way.length || S.dest)) { S.mode = null; S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.path = null; S.rolls = null; redraw(); return; }
+  if (S.entryHow === "smash") { S.entryHow = null; redraw(); return; }
   if (S.drop) { S.drop = false; redraw(); return; }
   if (standing() && S.standRun) { standAuto(); return; }
   if (standing() && S.standOn) { S.standOn = false; redraw(); return; }
@@ -1391,7 +1412,7 @@ function drawMoved(layer) {
   const focus = new Set([(activeUnit() || {}).id, UI.last && UI.last.kind === "unit" ? UI.last.id : -1]);
   for (const u of S.units) {
     if (u.destroyed || !u.route || u.route.length < 2 || !u.moved) continue;
-    const pts = [...u.route.filter((h) => S.board.hexes[h]), ...(u.hex && u.route[u.route.length - 1] !== u.hex ? [u.hex] : [])].map((h) => at(h, 0));
+    const pts = [...u.route.filter((h) => S.board.hexes[gnd(h)]), ...(u.hex && u.route[u.route.length - 1] !== u.hex ? [u.hex] : [])].map((h) => at(h, 0));
     if (pts.length < 2) continue;
     const hi = focus.has(u.id), col = u.team !== S.myTeam ? "#e07468" : "#8fd1ff";
     el("polyline", { points: pts.map((p) => p.join(",")).join(" "), fill: "none", stroke: col, "stroke-width": hi ? 3 : 1.8, "stroke-opacity": hi ? ".8" : ".28", "stroke-linejoin": "round", "stroke-dasharray": hi ? "" : "5 4", "pointer-events": "none" }, layer);

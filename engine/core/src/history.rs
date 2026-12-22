@@ -86,7 +86,7 @@ impl History {
             _ => "other",
         }.to_string());
         step["k"] = json!(k);
-        if !b.fires.is_empty() || !b.minefields.is_empty() || !b.chaff.sensors.is_empty() || !b.chaff.hex_pods.is_empty() || b.board.hexes.values().any(|h| h.smoke.is_some()) {
+        if !b.fires.is_empty() || !b.minefields.is_empty() || !b.chaff.sensors.is_empty() || !b.chaff.hex_pods.is_empty() || !b.buildings.down.is_empty() || b.board.hexes.values().any(|h| h.smoke.is_some()) {
             step["fx"] = effects(b);   // fire, mines and smoke on the board at this step (the replay draws them)
         }
         if let Some(u) = unit {
@@ -308,7 +308,7 @@ pub fn unit_state(b: &Battle, u: usize) -> Value {
 /// beside the units (a step carries them as "fx", only when there is something on the board).
 pub fn effects(b: &Battle) -> Value {
     let smoke: Vec<Value> = b.board.hexes.iter().filter_map(|(l, h)| h.smoke.as_ref().map(|sm| json!([l, sm.density.parse::<i64>().unwrap_or(1)]))).collect();
-    json!({
+    let mut out = json!({
         "fires": b.fires.iter().collect::<Vec<_>>(),
         "mines": b.minefields.iter().map(|m| json!([m.hex, m.clusters])).collect::<Vec<_>>(),
         "smoke": smoke,
@@ -316,12 +316,17 @@ pub fn effects(b: &Battle) -> Value {
         "sensors": b.chaff.sensors.iter().map(|s| json!([s.hex, s.master, b.units.get(s.master).is_some_and(|m| s.works(m.turn_number)), s.team])).collect::<Vec<_>>(),
         // iNarc Nemesis pods lying in hexes (electronics.rs `HexPod`): [hex, the side that fired it, working now, its team]
         "pods": b.chaff.hex_pods.iter().map(|p| json!([p.hex, p.owner, p.effective, p.team])).collect::<Vec<_>>(),
-    })
+    });
+    // CORE_BUILDINGS: the buildings that have come down: [hex, its level now, rubble or not] (the one way the board itself changes for the eye)
+    if !b.buildings.down.is_empty() {
+        out["down"] = json!(b.buildings.down.iter().map(|l| json!([l, b.board.hexes[l].level, b.board.hexes[l].features.has("rubble") as i64])).collect::<Vec<_>>());
+    }
+    out
 }
 
 pub fn board(b: &Battle) -> Value {
     let mut hexes = Map::new();
-    for (label, h) in &b.board.hexes {
+    for (label, h) in b.board.map_hexes() {
         let feats: Map<String, Value> = h
             .features
             .0
@@ -332,6 +337,10 @@ pub fn board(b: &Battle) -> Value {
         let mut hex = json!({"l": h.surface_level.unwrap_or(h.level), "f": feats});
         if h.building {
             hex["b"] = json!(1);
+        }
+        // CORE_BUILDINGS: its Core class, levels, ground level, Threshold and Destroy Check number, and whether it is a wall
+        if let Some(x) = &h.bld {
+            hex["core"] = json!({"class": x.class.name(), "levels": x.levels, "ground": h.ground_level, "threshold": x.class.threshold(), "tn": x.class.destroy_tn(), "wall": x.wall});
         }
         hexes.insert(label.clone(), hex);
     }

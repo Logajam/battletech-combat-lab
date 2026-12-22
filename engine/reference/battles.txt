@@ -73,3 +73,6 @@ cov_melee_vibro  # covers GEAR:IS Super Charger, GEAR:ISMediumVibroblade, GEAR:I
 cov_melee_hatchet_jump_dfa  # covers GEAR:IS Ferro-Fibrous, GEAR:ISDoubleHeatSinkPrototype, GEAR:ISPrototypeImprovedJumpJet
 cov_tsemp  # covers GEAR:TSEMP Cannon, WEAPON:TSEMP Cannon
 cov_partial_wing_masc  # covers GEAR:ISPartialWing
+ev_core_buildings_a  # CORE_BUILDINGS on: covers BUILDING_FORCED, BUILDING_CHECK, BUILDING_DOWN
+ev_core_buildings_b  # CORE_BUILDINGS on: civilian buildings, roofs too weak
+ev_core_buildings_c  # CORE_BUILDINGS on, classes by name

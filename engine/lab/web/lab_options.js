@@ -29,7 +29,9 @@ function optionRow(o, store = OPTIONS_STORE) {
   const id = `opt-${store === OPTIONS_STORE ? "" : "t-"}${o.key}`;
   // live = can be changed here. A LOCKED setting (o.locked = why) is shown greyed out like an inactive one: the engine reads it,
   // but it has only one working value for now (Daniel, 2026-12-03: passive buildings, "not really a choice")
-  const live = o.active && !o.locked;
+  // an option that only means something with another one on (o.needs) is greyed out until that one is
+  const parent = o.needs && lab.registry.find((x) => x.key === o.needs), waits = !!parent && !optValue(parent, store);
+  const live = o.active && !o.locked && !waits;
   row.className = "opt" + (live ? "" : " inactive");
   row.dataset.search = `${o.key} ${o.label} ${o.text} ${o.folder}`.toLowerCase();
   const val = optValue(o, store);
@@ -42,7 +44,7 @@ function optionRow(o, store = OPTIONS_STORE) {
     control = `<select id="${id}" ${live ? "" : "disabled"}>${known ? "" : `<option value="${esc(cur)}" selected>${esc(String(val))} (not in the list)</option>`}${o.choices.map((c) => `<option value="${esc(JSON.stringify(c[0]))}"${JSON.stringify(c[0]) === cur ? " selected" : ""}>${esc(c[1])}</option>`).join("")}</select>`;
   } else control = `<input type="text" id="${id}" value="${esc(o.kind === "json" ? JSON.stringify(val) : val ?? "")}" ${live ? "" : "disabled"} ${o.default === null ? "placeholder=\"set in the engine\"" : ""}>`;
   row.innerHTML = `<div class="opt-main"><label for="${id}" title="${esc(o.key)}">${esc(o.label)}</label>${control}
-      ${live ? "" : o.locked ? `<span class="tag off" title="${esc(o.locked)}">only choice for now</span>` : `<span class="tag off">not active yet</span>`}<span class="tag chg" ${o.key in vals ? "" : "hidden"}>changed</span>
+      ${live ? "" : waits ? `<span class="tag off">needs ${esc(parent.label)}</span>` : o.locked ? `<span class="tag off" title="${esc(o.locked)}">only choice for now</span>` : `<span class="tag off">not active yet</span>`}<span class="tag chg" ${o.key in vals ? "" : "hidden"}>changed</span>
       <button class="btn small" data-reset ${o.key in vals ? "" : "hidden"} title="Back to ${esc(JSON.stringify(o.default))}">Reset</button></div>
     ${o.short ? `<p class="note desc" title="${esc(o.text)}">${esc(o.short)}</p>` : ""}`;
   if (!live) return row;
@@ -61,13 +63,14 @@ function optionRow(o, store = OPTIONS_STORE) {
     else if (o.choices) v = JSON.parse(input.value);
     else v = input.value;
     input.classList.remove("bad");
+    if (lab.registry.some((x) => x.needs === o.key)) setTimeout(drawOptions, 0);
     if (JSON.stringify(v) === JSON.stringify(o.default)) delete vals[o.key]; else vals[o.key] = v;
     changed();
   });
   row.querySelector("[data-reset]").addEventListener("click", () => {
     delete vals[o.key];
     if (o.kind === "bool") input.checked = !!o.default; else input.value = o.choices ? JSON.stringify(o.default ?? null) : o.kind === "json" ? JSON.stringify(o.default) : o.default;
-    input.classList.remove("bad"); changed();
+    input.classList.remove("bad"); changed(); if (lab.registry.some((x) => x.needs === o.key)) drawOptions();
   });
   if (o.key in vals) row.classList.add("changed");
   return row;

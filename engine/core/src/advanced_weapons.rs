@@ -420,6 +420,7 @@ pub fn hvac_smoke(b: &mut Battle, attacker: UnitId, target: UnitId, turn: i64) {
     let (dx, dy) = hg::FACING_DELTAS[away as usize];
     let here_level = b.board.hexes[&ahex].level;
     let mut label = ahex.clone();
+    let a_xy = hg::ground(a_xy);
     let behind = hg::hex_label(a_xy.0 + dx, a_xy.1 + dy).ok();
     let info_level = behind.as_ref().and_then(|l| b.board.hexes.get(l)).map(|i| i.level);
     match (&behind, info_level) {

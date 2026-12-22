@@ -190,7 +190,7 @@ pub fn resolve_displacement(b: &mut Battle, h: &ChargeHit) -> Triggers {
     }
     let dir = h.dir;
     let here = b.units[target].hex.clone().unwrap();
-    let (kind, new_label, drop) = ma::displacement(b, &here, dir);
+    let (kind, new_label, drop) = ma::displacement_of(b, target, &here, dir);
     if kind == "off" {
         b.units[target].destroyed = true;
         b.units[target].cause_of_death = Some("Displaced off the battlefield".into());

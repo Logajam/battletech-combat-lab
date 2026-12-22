@@ -157,7 +157,7 @@
    ],
    "note": "A number of 2 or less always succeeds, 13 or more cannot be rolled.",
    "record": "326023130d",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-PLAY-TERM-MODIFIED-TARGET-NUMBER",
@@ -213,7 +213,7 @@
    "proof": "read",
    "note": "The margin only matters where a rule asks for it (scatter); worked out as number less roll.",
    "record": "684ffd53a5",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-PLAY-TERM-LINE-OF-SIGHT",
@@ -294,7 +294,7 @@
    "proof": "read",
    "note": "A standing 'Mech is two levels high.",
    "record": "b9556a4431",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-PLAY-TERM-SUBLEVELS-DEPTHS",
@@ -373,7 +373,7 @@
    "proof": "read",
    "note": "Any unit's whole sheet, friend or enemy, opens at any time.",
    "record": "502ce1984d",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-PLAY-RECORD-SHEET-ARMOR-IS-DIAGRAMS",
@@ -521,7 +521,7 @@
    "proof": "read",
    "note": "The shooter's Gunnery is the first item of every ranged number.",
    "record": "7d2ff7a356",
-   "at": "2026-12-22-f7b9a043"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-PLAY-PILOTING-SKILL-ROLLS",
@@ -535,7 +535,7 @@
    "proof": "read",
    "note": "See Other Actions and Physical Attacks.",
    "record": "80478d759d",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-PLAY-DAMAGING-WARRIOR",
@@ -550,7 +550,7 @@
    "proof": "read",
    "note": "A pointer to the full rule (CR-ACT entries).",
    "record": "5ca76351bb",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-PLAY-OPTIONAL-RULES-AGREEMENT",
@@ -593,7 +593,7 @@
    "note": "Opposite home edges, units walk on when their turn to move comes, facing and mode free, MP count from the first hex on the map, a unit that cannot enter is destroyed, heat 0, gear on or off as chosen. The loser's CHOICE of edge is not offered: it is rolled or set in the options.",
    "gap": "home-edge",
    "record": "89c4d4732e",
-   "at": "2026-12-22-c4bbde8e"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-PLAY-AMMO-BIN-LOADS",
@@ -711,7 +711,7 @@
    "proof": "read",
    "note": "The loser declares first; twist or arm flip goes with the declaration; nothing can be changed once sent.",
    "record": "dc3c42d461",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-PLAY-RANGED-ATTACK-PHASE-RESOLUTION",
@@ -729,7 +729,7 @@
    ],
    "note": "All declared attacks are made, whatever has been destroyed since; each hit is finished before the next; Piloting rolls follow the attacks, consciousness rolls follow those.",
    "record": "e428884344",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-PLAY-PHYSICAL-ATTACK-PHASE",
@@ -743,7 +743,7 @@
    "proof": "read",
    "note": "See Physical Attacks.",
    "record": "59c9959dc4",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-PLAY-HEAT-PHASE",
@@ -793,7 +793,7 @@
    "proof": "read",
    "note": "Declaring and resolving are always separate steps.",
    "record": "46e00d8cee",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-PLAY-SEGMENTED-FIRE",
@@ -810,7 +810,7 @@
    ],
    "note": "The optional way (all rolls before any damage) is the setting SIMULTANEOUS_ATTACKS, off by default.",
    "record": "4bdca1ce18",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-b626ebee"
   },
   {
    "id": "CR-PLAY-VICTORY-CONDITIONS",

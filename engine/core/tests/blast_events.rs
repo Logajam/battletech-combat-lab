@@ -31,20 +31,20 @@ fn blasts(b: &Battle) -> Vec<(String, String, i64)> {
 #[test]
 fn an_artillery_landing_in_a_hex_is_one_big_blast_there() {
     let mut b = battle();
-    btsim_core::artillery::area_strike(&mut b, hex("0505"), hex("0508"), 10, 0, None);
+    btsim_core::artillery::area_strike(&mut b, 0, hex("0505"), hex("0508"), 10, 0, None);
     let got = blasts(&b);
     assert_eq!(got.len(), 1, "{got:?}");
     assert_eq!(got[0].1, "big");
     assert_eq!(got[0].2, 0, "no splash: only its own hex");
     let mut b = battle();
-    btsim_core::artillery::area_strike(&mut b, hex("0505"), hex("0508"), 10, 1, None);
+    btsim_core::artillery::area_strike(&mut b, 0, hex("0505"), hex("0508"), 10, 1, None);
     assert_eq!(blasts(&b)[0].2, 1, "splash one hex out: the blast grows to radius 1");
 }
 
 #[test]
 fn a_shell_on_the_unit_it_was_aimed_at_names_it_the_page_showed_that_blast_with_the_arrow() {
     let mut b = battle();
-    btsim_core::artillery::area_strike(&mut b, hex("0505"), hex("0508"), 10, 1, Some(0));
+    btsim_core::artillery::area_strike(&mut b, 0, hex("0505"), hex("0508"), 10, 1, Some(0));
     assert_eq!(blasts(&b).len(), 1);
     let ev = btsim_core::events::events_json(&b);
     assert!(ev.as_array().unwrap().iter().any(|e| e["k"] == "BLAST" && e.get("o").is_some()), "{ev}");

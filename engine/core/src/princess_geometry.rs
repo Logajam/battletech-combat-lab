@@ -10,6 +10,7 @@ pub fn jdiv(a: i64, b: i64) -> i64 {
 
 /// Project internal (x, y) -> MegaMek Coords (x, y), on or off the board.
 pub fn mm(xy: (i64, i64)) -> (i64, i64) {
+    let xy = hex_geometry::ground(xy);
     (xy.0, -jdiv(xy.1 - hex_geometry::row_parity_offset(xy.0), 2))
 }
 
@@ -26,6 +27,7 @@ pub fn mm_distance(a: (i64, i64), b: (i64, i64)) -> i64 {
 
 pub fn neighbor(xy: (i64, i64), direction: i64) -> (i64, i64) {
     let (dx, dy) = hex_geometry::FACING_DELTAS[direction.rem_euclid(6) as usize];
+    let xy = hex_geometry::ground(xy);
     (xy.0 + dx, xy.1 + dy)
 }
 
