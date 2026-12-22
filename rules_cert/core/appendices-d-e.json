@@ -19,7 +19,7 @@
     "tests/core_cert.rs::two_always_hits_thirteen_never"
    ],
    "record": "09380abbcd",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-APX-MISC-MOVE-1-ZERO-MP-NOT-IMMOBILE",
@@ -149,7 +149,7 @@
    ],
    "proof": "read",
    "record": "962f108deb",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-APX-MISC-COMBAT-6-SPOTTING-NOT-TAG",
@@ -180,7 +180,7 @@
    ],
    "note": "One unit after another declares; damage waits until all have.",
    "record": "8d99a1932a",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-APX-MISC-COMBAT-8-PARTIAL-COVER",

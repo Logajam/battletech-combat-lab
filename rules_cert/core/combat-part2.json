@@ -95,7 +95,7 @@
    "proof": "read",
    "note": "One 2D6 for each weapon.",
    "record": "cf434931bb",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB2-AUTO-HIT-MISS",
@@ -111,7 +111,7 @@
     "tests/core_cert.rs::two_always_hits_thirteen_never"
    ],
    "record": "0f7fb857d9",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB2-AMMO-EXPENDITURE",
@@ -125,7 +125,7 @@
    "proof": "read",
    "note": "Spent when declared; a Streak launcher only on a hit.",
    "record": "7d494b9bc1",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB2-AMMO-BINS",
@@ -202,7 +202,7 @@
    "proof": "read",
    "note": "Each hit is finished before the next. The order of one unit's weapons is the owner's call (2026-11-14): biggest single hit first, not asked.",
    "record": "138ae5c5f2",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB2-POTENTIAL-CRITICAL-HIT",
