@@ -93,7 +93,7 @@ have it wait on a message from the page (not yet tried here). The native Combat 
 | Rate of fire: Ultra / Rotary single, double, rotary 3..6 | **Stub** `stub_rate_of_fire` (default max) | No | 1 | Mode button on the weapon row; shows heat and jam risk |
 | Unjam a Rotary / Ultra AC | **Stub** `stub_unjam` (default: always try) | No | 2 | Weapon row state "JAMMED: unjam instead of firing" |
 | Aimed shot at an immobile target: location | `AIMED_SHOT_LOCATION` (default centre torso) | No | 2 | Location picker on the target card (TN +; locations from the Armor tab) |
-| Prone: which arm props the 'Mech (loses that arm's weapons) | `attack_resolution.prone_fire` | No | 2 | Arm choice on the unit when prone |
+| Prone: which arm props the 'Mech (loses that arm's weapons) | `attack_resolution::prop_limb` | Yes (2026-12-22) | 2 | The Prop button over Strike; the Weapons tab |
 | PPC capacitor: charge instead of firing; start charged | **Stubs** `stub_capacitor_*` (never charge; start empty) | No | 3 | Weapon-row mode "Charge" |
 | Raise a shield (start of phase) | **Stub** `stub_raise_shield` (never) | No | 3 | Toggle |
 | Blue Shield on / off | **Stub** `stub_blue_shield` (on) | No | 3 | Toggle, Start and End Phase |
@@ -602,7 +602,7 @@ not that it was tried. Rules described in our own words; pages cited.
 | M6 | Jump: destination, any landing facing, or jump in place for 1 MP to turn (p.50) | `move_options` (jump in place listed) | jump reach and arrows | Built |
 | M7 | Which of several equally short jump paths (p.51) | engine picks | none | No effect on play in the Core rules (only legality of the shortest path matters): no control needed |
 | M8 | Drop to the ground, 1 MP, not after a jump (p.51) | `drop_prone` | "Go prone at the end" | Built |
-| M9 | A prone 'Mech declares walk or run before it tries to stand (p.44, p.51) | DERIVED: Walk if the planned move fits the walking MP, else Run (`orchestrator.rs` ~l.299) | none | Taken from the plan, no separate question: good enough (Daniel, 2026-12-08, Q1) |
+| M9 | A prone 'Mech declares walk or run before it tries to stand (p.44, p.51) | BUILT 2026-12-22: taken from the planned move (a walk if it fits the walking MP, else a run) or declared outright with the Stand button; it holds for every attempt and the rest of the move (`BotSet::stands_walking`, `Battle::stand_walk`). Until then the engine always ran | the Stand button | Taken from the plan (the owner, 2026-12-08, Q1); "their initial movement plan locks the movement mode" (the owner, 2026-12-22) |
 | M10 | Prone: stay down and turn in place, or try to stand; repeated attempts while MP lasts (p.51) | `stand_up`, `prone_turn`, careful stand | Stand up, prone turn | Built (turning while staying prone was found missing 2026-11-24; `prone_turn` is now wired) |
 | M11 | After a successful stand: any facing for free, then move on (p.51) | stand plan | stand then arrows | Built (fixed 2026-11-24) |
 | M12 | MASC / supercharger: activate this turn (p.45, p.204) | `boost` | the MASC question | Built |
@@ -658,7 +658,7 @@ matters); **Gap** = not modelled; **None needed** = the choice changes nothing i
 | R8 | Rapid fire: how many shots (Ultra / Rotary AC) (p.182) | Built (`shots`) |
 | R9 | Aimed shot at an immobile target, location chosen (p.70) | Built (`aimed`) |
 | R10 | Aimed shot with a targeting computer at a mobile target, +3 (pp.70, 200) | Gap (aimed shots are offered at immobile targets only) |
-| R11 | Prone fire: which arm props the 'Mech (p.67) | Auto (`prone_fire` picks). Gap |
+| R11 | Prone fire: which arm props the 'Mech (p.67) | BUILT 2026-12-22: the Prop button and the Weapons tab (`UnitChoices::prop`); left alone, the arm with the lighter weapons |
 | R12 | Line of sight exactly on a hex border: the TARGET's controller picks the hex, kept for attack direction (pp.56, 73) | Auto (engine rule). Gap: a defender's choice; affects cover and which side is hit |
 | R13 | Abort an attack that would miss automatically (p.72) | Built in effect (the person simply does not fire it) |
 | R14 | Order of a 'Mech's attack rolls and hit locations (pp.63, 72, 73) | None needed (attacks are simultaneous) |

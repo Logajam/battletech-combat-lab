@@ -350,10 +350,10 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 ### 2c. Engine rules (to build)
 
-- P41. CORE CERTIFICATION GAPS (2026-12-22; WAITING on the owner's word: found, not fixed). Every place the game does not match the Core Rulebook,
-  in groups with cause, how often it is met and the size of the fix: "What does not match the book" at the top of `INTEGRATION__CORE_CERTIFICATION.md`
-  (data: `rules_cert/gaps.json`). Seven a player would notice: ordinary pushes, a friend's Narc pod, walking after standing up, striking with an arm
-  that fired at a hex, the Silver Bullet Gauss, a neighbour's Angel ECM against Streaks, choosing the propping arm.
+- P41. CORE CERTIFICATION GAPS (2026-12-22). The seven a player would notice are fixed (CR-CORE-SEVEN, the owner: "Fix all seven"). WAITING on the owner's
+  word: the rarer gaps and the two rules calls under "What does not match the book" at the top of `INTEGRATION__CORE_CERTIFICATION.md` (data:
+  `rules_cert/gaps.json`), each with cause, how often it is met and the size of the fix. Found while fixing: after a mine stops a move, the new plan may
+  start in any facing (`mine_replan` plans like a stand); the page has a careful-stand action (`opt careful`) with no button.
 - N10 (rest), SPECIAL AMMUNITION left: the Arrow IV homing TAG surcharge in BV (Core errata v0.1). Bots choosing the rounds: Section 4 B.
 - C2. FULL BUILDING RULES, BRIDGES, FUEL TANKS, ELEVATORS (G22; Daniel: "probably a discussion first"). These three still stop
   a map loading (`terrain_rules.rs` `UNSUPPORTED_FEATURES`). Solaris arena maps are walled (their east / west edges are all
@@ -570,6 +570,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-core-seven) SEVEN CORE RULES 2026-12-22**: `orchestrator.rs` (`stand_deciding`, `after_fall_midmove`, `declare_rest`: is the mode kept everywhere?), `electronics.rs` `in_field_hostile_to`, `attack_resolution.rs` `prop_limb`, `play_questions.js` `standNext` / `standPlan`, `tools/rules_cert.py` `code_at` / `parts`; Change Record CR-CORE-SEVEN.
 - **(cr-widest-arc) ONLY THE ARCS THAT COULD WIN 2026-12-22**: `move_eval.rs` `FireSide::best` / `within` (is a wider choice of weapons really never worth less?), `fire_modes.rs` `decide`; Change Record CR-WIDEST-ARC.
 - **(cr-weapon-choice-speed) FASTER WEAPON CHOICE 2026-12-22**: `weapon_selection.rs` `best_subset`, `fire_modes.rs` `ordinary_price` / `price_for` (does a kept price outlive what it was read from?); Change Record CR-WEAPON-CHOICE-SPEED.
 - **(cr-core-certification) THE CORE CERTIFICATION 2026-12-22**: `rules_cert/` (spot-check entries marked "Read"), `tools/rules_cert.py` (how a change is found: `Code`, `changes`), `engine/core/tests/core_cert.rs`; Change Record CR-CORE-CERTIFICATION.
