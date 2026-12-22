@@ -144,7 +144,10 @@ pub fn declare(b: &mut Battle, u: UnitId, firing_weapons: &[ItemId], can_act: bo
             let name = b.units[u].side_name.clone().unwrap_or_default();
             let ppc_name = b.units[u].items[ppc].name.clone();
             let auto = b.player.unit(&name).is_some_and(|c| c.auto_charge.contains(&ppc_name));
-            if auto || crate::stubs::stub_capacitor_charge(b, &name, &ppc_name) {
+            // Hydra weighs it (hydra_gear.rs); every other bot follows the stub's rule
+            let bot = b.units[u].bot == "hydra" && !b.player.is_player(&name);
+            let charges = auto || if bot { crate::team_settings::with_unit(b, u, |b| crate::hydra_gear::charges(b, u, ppc, firing_weapons)) } else { crate::stubs::stub_capacitor_charge(b, &name, &ppc_name) };
+            if charges {
                 b.units[u].items[cap].charging = Some(true);
                 b.log(format!("  {} charges the {}'s capacitor instead of firing it (+{} heat, p.188).", name, ppc_name, CHARGE_HEAT));
             }

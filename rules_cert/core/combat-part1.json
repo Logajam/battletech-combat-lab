@@ -231,7 +231,7 @@
    "note": "Leg weapons fire through the hex that gives the firing 'Mech partial cover.",
    "gap": "leg-own-cover",
    "record": "fd07609a0c",
-   "at": "2026-12-22-f7b9a043"
+   "at": "2026-12-22-d6b33ae2"
   },
   {
    "id": "CR-CMB1-CHANGING-FIRING-ARCS",
@@ -436,7 +436,7 @@
     "tests/core_cert.rs::heat_scale_matches_the_sheet"
    ],
    "record": "116a0a1d43",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-e0b83b62"
   },
   {
    "id": "CR-CMB1-IMMOBILE-TARGET",

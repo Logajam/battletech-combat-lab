@@ -238,16 +238,47 @@ pub(crate) fn fd_fingerprint(b: &Battle, a: UnitId, t: UnitId) -> u64 {
         for slots in m.crits.values() {
             slots.iter().filter(|s| matches!(s, crate::equipment::Slot::Name(n) if n == "DESTROYED")).count().hash(&mut h);
         }
+        // gear a bot switches between two decisions (2026-12-22, with Hydra's gear): stealth systems, a raised shield, a charged capacitor or bombast
+        // laser, the Blue Shield, triple-strength myomer, a pod that has begun to work, and the
+        // places that still round damage up this phase
+        (m.round_capable.iter().filter(|x| *x.1).count(), &m.systems_off, m.shield_raised.as_ref().and_then(|v| v.as_str()), m.pfd_active, m.tsm_active, m.radical_on).hash(&mut h);
+        m.narc_pods.iter().filter(|p| p.effective).count().hash(&mut h);
         for e in &m.items {
-            if e.shots_left.is_some() || e.jammed.is_some() {
-                (e.shots_left, e.jammed, e.exploded).hash(&mut h);
+            if e.shots_left.is_some() || e.jammed.is_some() || e.charged.is_some() || e.fired_once.is_some() || e.pod_used.is_some() || e.shield_dc.is_some() || e.modular_points.is_some() || e.tsemp_recharge_until.is_some() {
+                (e.shots_left, e.jammed, e.exploded, e.charged, e.fired_once, e.pod_used, e.shield_dc, e.shield_da, e.modular_points, e.tsemp_recharge_until).hash(&mut h);
             }
         }
         for (k, l) in &m.locations {
             (k, l.destroyed, l.armor.f().to_bits(), l.rear_armor.map(|r| r.f().to_bits()), l.structure.f().to_bits()).hash(&mut h);
         }
     }
+    // units whose gear reaches over other units (an ECM field, an anti-missile system, a C3 network): where they stand, and where these two do
+    b.indirect_pairs.contains(&(a, t)).hash(&mut h); // a shot declared over a hill gets no Artemis guidance (`electronics::control_for`)
+    let far = far_reaching(b);
+    if !far.is_empty() {
+        for u in far.iter().copied().chain([a, t]) {
+            let m = &b.units[u];
+            (u, &m.hex, m.destroyed, m.shutdown, &m.systems_off, m.ams_used.is_some()).hash(&mut h);
+        }
+    }
     h.finish()
+}
+
+/// The units that started the battle with gear that changes a shot between two others (ECM, an anti-missile system, C3), worked out once.
+fn far_reaching(b: &Battle) -> std::rc::Rc<Vec<UnitId>> {
+    if let Some(v) = b.far_reaching.borrow().as_ref() {
+        return v.clone();
+    }
+    let any = |u: UnitId| {
+        let m = &b.units[u];
+        !m.ecm_suites.is_empty() || m.items.iter().any(|e| {
+            let n = e.name.replace([' ', '-'], "").to_uppercase();
+            n.contains("AMS") || n.contains("ANTIMISSILE") || n.contains("C3") || n.contains("NOVA")
+        })
+    };
+    let v = std::rc::Rc::new((0..b.units.len()).filter(|u| any(*u)).collect::<Vec<_>>());
+    *b.far_reaching.borrow_mut() = Some(v.clone());
+    v
 }
 
 /// `future_damage_fresh`, kept for the rest of the phase while neither unit's state has changed (`fd_fingerprint`). BTSIM_VERIFY_FD=1 computes it
