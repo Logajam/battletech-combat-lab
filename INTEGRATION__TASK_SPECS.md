@@ -193,6 +193,7 @@ entry that holds its numbers. Checks identical before and after (they are off, s
 
 ## T17. 'Mech UMU movement under water (backlog N7; Daniel, 2026-11-20: "Underwater movement and firing, we should be able to get that up and running too")
 
+**2026-12-22: now part of `INTEGRATION__UNIT_TYPES_PLAN.md`, stage 3 (elevation and depth), which answers questions 1 and 2 below in part.**
 **STATUS (2026-11-20): planned, not built - waits on Daniel.** PROJECT_MAP C7(b): Daniel worked out how water movement
 should go in another conversation (about improving MegaMek), "to be brought over when this is picked up". Ask for it first.
 

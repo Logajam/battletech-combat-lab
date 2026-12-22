@@ -11,6 +11,7 @@
 //! Battle n of a batch is played on `PcgDice::battle_seed(seed, n)`, as `btsim` does, so a battle of the Lab is the
 //! same battle `btsim` plays for the same settings and seed - and any one can be played again, with its full history,
 //! from (setup, seed) alone (`history`).
+use run_store::{Store, Tally};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -425,73 +426,13 @@ fn unit_teams(setup: &Value) -> HashMap<String, String> {
     out
 }
 
-/// What a win rate hides (the owner, 2026-12-22): the same battles split by map and by where the teams started, and how close they were.
-/// {"by_map": [{"map", "battles", "draws", "wins": {team: n}}], "by_start": the same with "start" = {team: zone label} (left out for battles
-/// with no zones recorded), "strength": {team: [10 counts]} = the battles that team WON by the armor + structure it had left (0-10% ... 90-100%
-/// of its start), "turns": {"width": w, "counts": [...]} = battles by length (1..=w turns, w+1..=2w, ...)}. Rows: most battles first.
-fn breakdown(teams: &[String], lines: &[&Value]) -> Value {
-    let mut maps: Vec<(Value, Value)> = Vec::new();
-    let mut starts: Vec<(Value, Value)> = Vec::new();
-    let add = |rows: &mut Vec<(Value, Value)>, kind: &str, key: &Value, winner: &str| {
-        let i = rows.iter().position(|(k, _)| k == key).unwrap_or_else(|| {
-            let wins: serde_json::Map<String, Value> = teams.iter().map(|t| (t.clone(), json!(0))).collect();
-            rows.push((key.clone(), json!({kind: key, "battles": 0, "draws": 0, "wins": wins})));
-            rows.len() - 1
-        });
-        let row = &mut rows[i].1;
-        row["battles"] = json!(row["battles"].as_u64().unwrap_or(0) + 1);
-        if teams.iter().any(|t| t == winner) {
-            row["wins"][winner] = json!(row["wins"][winner].as_u64().unwrap_or(0) + 1);
-        } else {
-            row["draws"] = json!(row["draws"].as_u64().unwrap_or(0) + 1);
-        }
-    };
-    let mut strength: serde_json::Map<String, Value> = Default::default();
-    for t in teams {
-        let mut bins = [0u64; 10];
-        for l in lines.iter().filter(|l| l["winner"] == t.as_str()) {
-            let (left, full) = (l["teams"][t]["final_hp"].as_f64().unwrap_or(0.0), l["teams"][t]["max_hp"].as_f64().unwrap_or(0.0));
-            if full > 0.0 {
-                bins[((left / full * 10.0).floor().max(0.0) as usize).min(9)] += 1;
-            }
-        }
-        strength.insert(t.clone(), json!(bins));
-    }
-    for l in lines {
-        let winner = l["winner"].as_str().unwrap_or("");
-        if l["board"].is_string() {
-            add(&mut maps, "map", &l["board"], winner);
-        }
-        if l["zones"].as_object().is_some_and(|z| !z.is_empty()) {
-            add(&mut starts, "start", &l["zones"], winner);
-        }
-    }
-    let rows = |mut r: Vec<(Value, Value)>| {
-        r.sort_by_key(|(_, v)| std::cmp::Reverse(v["battles"].as_u64())); // a stable sort: equal rows stay in the order they were played
-        r.into_iter().map(|(_, v)| v).collect::<Vec<_>>()
-    };
-    let turns_of = |l: &Value| l["turns"].as_u64().unwrap_or(0).max(1);
-    let longest = lines.iter().map(|l| turns_of(l)).max().unwrap_or(1);
-    let width = [1u64, 2, 5, 10, 20, 50, 100].into_iter().find(|w| longest.div_ceil(*w) <= 12).unwrap_or_else(|| longest.div_ceil(12));
-    let mut counts = vec![0u64; longest.div_ceil(width) as usize];
-    for l in lines {
-        counts[((turns_of(l) - 1) / width) as usize] += 1;
-    }
-    json!({"by_map": rows(maps), "by_start": rows(starts), "strength": strength, "turns": {"width": width, "counts": counts}})
-}
+#[path = "run_store.rs"]
+mod run_store;
 
-/// Every cause of death seen, with how many units died of it: [[cause, count], ...] most common first (the finder's list).
-fn causes_of(lines: &[&Value]) -> Value {
-    let mut c: std::collections::BTreeMap<String, u64> = Default::default();
-    for l in lines {
-        for u in l["units"].as_object().into_iter().flat_map(|o| o.values()) {
-            if u["destroyed"] == true { *c.entry(u["cause"].as_str().unwrap_or("unknown").to_string()).or_insert(0) += 1; }
-        }
-    }
-    let mut v: Vec<(String, u64)> = c.into_iter().collect();
-    v.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-    json!(v)
-}
+/// Battles in one `piece` of a saved run; the most battles a saved file lists in plain words; the longest an answer goes on counting, in seconds.
+const PIECE: usize = 500;
+const PLAIN_LINES: usize = 2000;
+const COUNTING: f64 = 0.8;
 
 /// A batch: started by `start`, read by `progress` / `results`.
 pub struct Run {
@@ -505,7 +446,11 @@ pub struct Run {
     pub finished: AtomicBool,
     pub started: Instant,
     pub seconds: Mutex<Option<f64>>,
-    pub lines: Mutex<Vec<Value>>,
+    /// seconds it was played before this sitting (a run continued from the browser's storage)
+    pub before: Mutex<f64>,
+    pub lines: Mutex<Store>,
+    /// what the Results page was last told: about all the battles, and about those that match the last filter. Locked after `lines`, never before
+    tallies: Mutex<(Tally, Option<Tally>)>,
     pub crashed: Mutex<Vec<Value>>,
 }
 
@@ -515,6 +460,7 @@ impl Run {
     /// `push_line` / `push_crash` / `finish`.
     pub fn external(id: u64, setup: Value, plan: Plan) -> Arc<Run> {
         let battles = setup["battles"].as_u64().unwrap_or(20).clamp(1, 100_000);
+        let names = team_names(&setup);
         Arc::new(Run {
             id,
             seed: btsim_core::dice::parse_seed(&setup["seed"]).unwrap_or(1),
@@ -526,23 +472,59 @@ impl Run {
             finished: AtomicBool::new(false),
             started: Instant::now(),
             seconds: Mutex::new(None),
-            lines: Mutex::new(Vec::new()),
+            before: Mutex::new(0.0),
+            lines: Mutex::new(Store::default()),
+            tallies: Mutex::new((Tally::new(json!({}), names), None)),
             crashed: Mutex::new(Vec::new()),
         })
     }
 
     /// Battles played elsewhere, handed in (the browser build): their lines and crashes, counted as done.
     #[allow(dead_code)]
-    pub fn add(&self, lines: Vec<Value>, crashed: Vec<Value>) {
+    pub fn add(&self, lines: &[Value], crashed: Vec<Value>) {
         self.done.fetch_add((lines.len() + crashed.len()) as u64, Ordering::Relaxed);
-        self.lines.lock().unwrap_or_else(|e| e.into_inner()).extend(lines);
+        let mut held = self.lines.lock().unwrap_or_else(|e| e.into_inner());
+        lines.iter().for_each(|l| held.add(l));
         self.crashed.lock().unwrap_or_else(|e| e.into_inner()).extend(crashed);
+    }
+
+    /// Battles played in an earlier sitting, as `piece` handed them out, with the time they took (kept_runs.js: a run that goes on where it stopped).
+    #[allow(dead_code)]
+    pub fn add_pieces(&self, pieces: &Value, crashed: Vec<Value>, seconds: f64) -> Result<(), String> {
+        let mut n = crashed.len();
+        let mut held = self.lines.lock().unwrap_or_else(|e| e.into_inner());
+        for p in pieces.as_array().into_iter().flatten() {
+            n += held.add_piece(p)?;
+        }
+        self.crashed.lock().unwrap_or_else(|e| e.into_inner()).extend(crashed);
+        *self.before.lock().unwrap_or_else(|e| e.into_inner()) += seconds;
+        self.done.fetch_add(n as u64, Ordering::Relaxed);
+        Ok(())
+    }
+
+    /// The battles that came after the first FROM (at most 500) as one piece: {"from", "to", "piece"}.
+    #[allow(dead_code)]
+    pub fn piece(&self, from: usize) -> Value {
+        let held = self.lines.lock().unwrap_or_else(|e| e.into_inner());
+        let to = held.len().min(from.saturating_add(PIECE));
+        json!({"from": from, "to": to, "piece": held.piece(from..to)})
+    }
+
+    /// The numbers of the battles that are done, crashed ones too.
+    #[allow(dead_code)]
+    pub fn sims(&self) -> Vec<u64> {
+        let crashed = self.crashed.lock().unwrap_or_else(|e| e.into_inner()).iter().filter_map(|c| c["sim"].as_u64()).collect::<Vec<_>>();
+        self.lines.lock().unwrap_or_else(|e| e.into_inner()).in_order().iter().map(|(sim, _)| *sim).chain(crashed).collect()
+    }
+
+    fn before(&self) -> f64 {
+        *self.before.lock().unwrap_or_else(|e| e.into_inner())
     }
 
     /// The elsewhere-played batch is over: its time (the page's, else ours so far).
     #[allow(dead_code)]
     pub fn finish(&self, seconds: Option<f64>) {
-        *self.seconds.lock().unwrap_or_else(|e| e.into_inner()) = Some(seconds.unwrap_or_else(|| self.started.elapsed().as_secs_f64()));
+        *self.seconds.lock().unwrap_or_else(|e| e.into_inner()) = Some(self.before() + seconds.unwrap_or_else(|| self.started.elapsed().as_secs_f64()));
         self.finished.store(true, Ordering::SeqCst);
     }
 
@@ -550,6 +532,7 @@ impl Run {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn start(id: u64, setup: Value, plan: Plan) -> Arc<Run> {
         let battles = setup["battles"].as_u64().unwrap_or(20).clamp(1, 100_000);
+        let names = team_names(&setup);
         let seed = btsim_core::dice::parse_seed(&setup["seed"]).unwrap_or(1);
         let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
         let threads = threads_for(setup["threads"].as_u64().unwrap_or(0) as usize, cores, setup["full_power"].as_bool().unwrap_or(false));
@@ -564,7 +547,9 @@ impl Run {
             finished: AtomicBool::new(false),
             started: Instant::now(),
             seconds: Mutex::new(None),
-            lines: Mutex::new(Vec::new()),
+            before: Mutex::new(0.0),
+            lines: Mutex::new(Store::default()),
+            tallies: Mutex::new((Tally::new(json!({}), names), None)),
             crashed: Mutex::new(Vec::new()),
         });
         let r = run.clone();
@@ -580,7 +565,10 @@ impl Run {
                     // a panic in one battle is that battle's line, not the end of the batch
                     let (scenario, variant) = r.plan.scenario_for(sim, s);
                     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| scenario.run(s, false))) {
-                        Ok((result, _)) => r.lines.lock().unwrap_or_else(|e| e.into_inner()).push(battle_line(sim, s, &result, t.elapsed().as_secs_f64(), &variant)),
+                        Ok((result, _)) => {
+                            let line = battle_line(sim, s, &result, t.elapsed().as_secs_f64(), &variant);
+                            r.lines.lock().unwrap_or_else(|e| e.into_inner()).add(&line);
+                        },
                         Err(e) => {
                             let msg = e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|m| m.to_string())).unwrap_or_else(|| "panic".into());
                             r.crashed.lock().unwrap_or_else(|e| e.into_inner()).push(json!({"sim": sim, "seed": s.to_string(), "crashed": msg, "board": variant["board"], "zones": variant["zones"]}));
@@ -597,33 +585,51 @@ impl Run {
 
     /// A finished run read back from a saved file (CL20): its battle lines, crashes and setup; the battles themselves are
     /// played again from their seeds when one is replayed (a pure function of the setup, the battle number and its seed).
-    pub fn restore(id: u64, setup: Value, plan: Plan, lines: Vec<Value>, crashed: Vec<Value>, seconds: f64) -> Arc<Run> {
-        let battles = setup["battles"].as_u64().unwrap_or(lines.len() as u64).clamp(1, 100_000);
-        Arc::new(Run {
+    pub fn restore(id: u64, plan: Plan, file: &Value) -> Result<Arc<Run>, String> {
+        let setup = file["setup"].clone();
+        let list = |k: &str| file[k].as_array().cloned().unwrap_or_default();
+        let mut store = Store::default();
+        file["lines"].as_array().into_iter().flatten().for_each(|l| store.add(l));
+        for p in file["pieces"].as_array().into_iter().flatten() {
+            store.add_piece(p)?;
+        }
+        let crashed = list("crashed");
+        let battles = setup["battles"].as_u64().unwrap_or(store.len() as u64).clamp(1, 100_000);
+        let names = team_names(&setup);
+        Ok(Arc::new(Run {
             id,
             seed: btsim_core::dice::parse_seed(&setup["seed"]).unwrap_or(1),
             setup,
             plan: Arc::new(plan),
             battles,
-            done: AtomicU64::new((lines.len() + crashed.len()) as u64),
+            done: AtomicU64::new((store.len() + crashed.len()) as u64),
             cancel: AtomicBool::new(false),
             finished: AtomicBool::new(true),
             started: Instant::now(),
-            seconds: Mutex::new(Some(seconds)),
-            lines: Mutex::new(lines),
+            seconds: Mutex::new(Some(file["seconds"].as_f64().unwrap_or(0.0))),
+            before: Mutex::new(0.0),
+            lines: Mutex::new(store),
+            tallies: Mutex::new((Tally::new(json!({}), names), None)),
             crashed: Mutex::new(crashed),
-        })
+        }))
     }
 
     /// Everything a saved file needs (see main.rs `save_run`, which adds the unit files). The file leads with what is
     /// needed to PLAY THE BATTLES AGAIN (build, setup, batch seed, the seeds of the crashed and the turn-capped battles:
     /// what a bug report wants); the per-battle statistics (`lines`, what "Open a run file" shows) come after.
-    pub fn export(&self, unit_files: serde_json::Map<String, Value>) -> Value {
-        let mut lines = self.lines.lock().unwrap_or_else(|e| e.into_inner()).clone();
-        lines.sort_by_key(|l| l["sim"].as_u64());
+    /// A run of more than `PLAIN_LINES` battles has them packed (`pieces`, run_store.rs) and `lines` empty: 100,000 plain lines are 800 MB of text,
+    /// more than a browser can hold as one. HEAD = without the battles (Copy summary).
+    pub fn export(&self, unit_files: serde_json::Map<String, Value>, head: bool) -> Value {
+        let held = self.lines.lock().unwrap_or_else(|e| e.into_inner());
+        let order = held.in_order();
+        let plain = !head && order.len() <= PLAIN_LINES;
+        let lines: Vec<Value> = if plain { order.iter().map(|(_, i)| held.get(*i)).collect() } else { Vec::new() };
+        let pieces: Vec<Value> = if plain || head { Vec::new() } else { order.chunks(PIECE).map(|c| held.piece(c.iter().map(|(_, i)| *i))).collect() };
         let mut crashed = self.crashed.lock().unwrap_or_else(|e| e.into_inner()).clone();
         crashed.sort_by_key(|l| l["sim"].as_u64());
-        let capped: Vec<Value> = lines.iter().filter(|l| l["capped"] == true).map(|l| json!({"sim": l["sim"], "seed": l["seed"], "board": l["board"], "zones": l["zones"]})).collect();
+        let capped: Vec<Value> = if head { Vec::new() } else {
+            order.iter().map(|(_, i)| held.get(*i)).filter(|l| l["capped"] == true).map(|l| json!({"sim": l["sim"], "seed": l["seed"], "board": l["board"], "zones": l["zones"]})).collect()
+        };
         json!({"battlerom_run": 1, "version": env!("CARGO_PKG_VERSION"),
                "build": option_env!("COMBATLAB_BUILD").unwrap_or("unknown"),
                "platform": if cfg!(target_arch = "wasm32") { "browser" } else { "desktop" },
@@ -631,12 +637,12 @@ impl Run {
                "seed_rule": "battle n is played on battle_seed(batch_seed, n): battle 1 on the batch seed itself, the others on a fixed mix of the batch seed and n. Each battle's own seed is its `seed` in `lines`, `crashed` and `capped`.",
                "batch_seed": self.seed, "battles": self.battles, "setup": self.setup,
                "crashed": crashed, "capped": capped,
-               "seconds": self.seconds.lock().unwrap_or_else(|e| e.into_inner()).unwrap_or(0.0), "lines": lines,
+               "seconds": self.seconds.lock().unwrap_or_else(|e| e.into_inner()).unwrap_or(0.0), "stored": order.len(), "lines": lines, "pieces": pieces,
                "unit_files": unit_files})
     }
 
     pub fn progress(&self) -> Value {
-        let elapsed = self.seconds.lock().unwrap_or_else(|e| e.into_inner()).unwrap_or_else(|| self.started.elapsed().as_secs_f64());
+        let elapsed = self.seconds.lock().unwrap_or_else(|e| e.into_inner()).unwrap_or_else(|| self.before() + self.started.elapsed().as_secs_f64());
         json!({"run": self.id, "done": self.done.load(Ordering::Relaxed), "battles": self.battles, "finished": self.finished.load(Ordering::SeqCst), "cancelled": self.cancel.load(Ordering::Relaxed), "seconds": elapsed})
     }
 
@@ -645,35 +651,59 @@ impl Run {
     /// The list is long for a big batch, so it comes in pieces: `battles` = the kept battles numbered from..=to (at most
     /// 500), and with `bucket` = B, `buckets` = how many kept battles each run of B battle numbers in from..=to holds
     /// (the page shows a long list as nested ranges: "Battles 1-100 (37)").
+    /// The counting goes on for at most `COUNTING` seconds: when a filter is new on a big run the answer is about the battles read so far, "counted" of
+    /// "stored", and the page asks again.
     pub fn results(&self, req: &Value) -> Value {
-        let mut lines = self.lines.lock().unwrap_or_else(|e| e.into_inner()).clone();
-        lines.sort_by_key(|l| l["sim"].as_u64());
+        let held = self.lines.lock().unwrap_or_else(|e| e.into_inner());
+        let mut tallies = self.tallies.lock().unwrap_or_else(|e| e.into_inner());
+        let (all, picked) = &mut *tallies;
         let filter = &req["filter"];
-        let kept: Vec<&Value> = lines.iter().filter(|l| matches(l, filter)).collect();
+        let everything = filter.as_object().is_none_or(|f| f.is_empty());
+        if !everything && picked.as_ref().is_none_or(|t| t.filter != *filter) {
+            *picked = Some(Tally::new(filter.clone(), team_names(&self.setup)));
+        }
+        let started = Instant::now();
+        let go_on = || started.elapsed().as_secs_f64() < COUNTING;
+        // the filter's battles first: they are what was asked for
+        let mut counted = held.len();
+        if !everything {
+            let t = picked.as_mut().expect("made above");
+            t.catch_up(&held, go_on);
+            counted = t.read;
+        }
+        all.catch_up(&held, go_on);
+        counted = counted.min(all.read);
+        let max_turns = json!(self.plan.max_turns);
+        let (about_all, causes, units) = (all.summary(&max_turns), all.causes(), all.unit_names());
+        let kept: &mut Tally = if everything { all } else { picked.as_mut().expect("made above") };
         let from = req["from"].as_u64().unwrap_or(1);
         let to = req["to"].as_u64().unwrap_or(self.battles);
-        let in_range: Vec<&&Value> = kept.iter().filter(|l| (from..=to).contains(&l["sim"].as_u64().unwrap_or(0))).collect();
+        let in_range: Vec<(u64, usize)> = kept.sims().iter().copied().filter(|(sim, _)| (from..=to).contains(sim)).collect();
+        let bucket = req["bucket"].as_u64().filter(|b| *b > 0);
+        // a long list is shown as ranges (`buckets`): its battles are asked for when one is opened
+        let listed = if bucket.is_some_and(|b| b > 1) && in_range.len() > 100 { 0 } else { 500 };
         let mut out = json!({
             "progress": self.progress(),
-            "all": self.summary(&lines.iter().collect::<Vec<_>>()),
-            "summary": self.summary(&kept),
-            "breakdown": breakdown(&self.setup["teams"].as_array().into_iter().flatten().map(|t| t["name"].as_str().unwrap_or("").to_string()).collect::<Vec<_>>(), &kept),
-            "matching": kept.len(),
+            "all": about_all,
+            "summary": kept.summary(&max_turns),
+            "breakdown": kept.breakdown(),
+            "matching": kept.battles(),
             "in_range": in_range.len(),
-            "battles": in_range.iter().take(500).map(|l| slim(l)).collect::<Vec<_>>(),
-            "causes": causes_of(&lines.iter().collect::<Vec<_>>()),
-            "units": lines.first().map_or(json!({}), |l| l["units"].as_object().map(|u| u.iter().map(|(k, v)| (k.clone(), v["name"].clone())).collect::<serde_json::Map<_, _>>()).map_or(json!({}), Value::Object)),
+            "battles": in_range.iter().take(listed).map(|(_, i)| slim(&held.get(*i))).collect::<Vec<_>>(),
+            "causes": causes,
+            "units": units,
             "crashed": self.crashed.lock().unwrap_or_else(|e| e.into_inner()).clone(),
+            "counted": counted,
+            "stored": held.len(),
         });
         if req["unit_stats"] == true {
-            out["unit_stats"] = self.unit_stats(&kept);
+            out["unit_stats"] = kept.unit_stats(&unit_teams(&self.setup));
         }
-        if let Some(b) = req["bucket"].as_u64().filter(|b| *b > 0) {
-            let mut counts: Vec<u64> = vec![0; ((to + 1 - from.min(to + 1)) as f64 / b as f64).ceil() as usize];
-            for l in &in_range {
-                let i = ((l["sim"].as_u64().unwrap_or(from) - from) / b) as usize;
-                if i < counts.len() {
-                    counts[i] += 1;
+        if let Some(b) = bucket {
+            let mut counts: Vec<u64> = vec![0; (to + 1).saturating_sub(from).div_ceil(b) as usize];
+            for (sim, _) in &in_range {
+                if let Some(c) = counts.get_mut(((sim - from) / b) as usize) {
+                    *c += 1;
                 }
             }
             out["buckets"] = json!(counts);
@@ -681,93 +711,21 @@ impl Run {
         out
     }
 
-    /// Per unit, over these battles (the Results page's expandable unit folders): how often it survived, the percentage
-    /// breakdown of how it died, the armor and structure left (and as a share of the start), per location, kills, and per
-    /// weapon the damage a turn, accuracy and how often it was used. Returns {team: {unit label: {...}}}.
-    fn unit_stats(&self, lines: &[&Value]) -> Value {
-        let mut out = serde_json::Map::new();
-        let sum = |f: &dyn Fn(&Value) -> Option<f64>| lines.iter().filter_map(|l| f(l)).sum::<f64>();
-        let _ = sum;
-        let teams_of = unit_teams(&self.setup);
-        // every unit label, in the order the first battle lists them
-        let mut labels: Vec<String> = Vec::new();
-        for l in lines {
-            for k in l["units"].as_object().into_iter().flat_map(|o| o.keys()) {
-                if !labels.contains(k) { labels.push(k.clone()); }
-            }
-        }
-        for label in labels {
-            let rows: Vec<&Value> = lines.iter().filter_map(|l| l["units"].get(&label)).collect();
-            let n = rows.len().max(1) as f64;
-            let get = |r: &Value, path: &[&str]| path.iter().fold(r, |v, k| &v[*k]).as_f64().unwrap_or(0.0);
-            let destroyed = rows.iter().filter(|r| r["destroyed"] == true).count();
-            let mut causes: std::collections::BTreeMap<String, usize> = Default::default();
-            for r in rows.iter().filter(|r| r["destroyed"] == true) {
-                *causes.entry(r["cause"].as_str().unwrap_or("unknown").to_string()).or_insert(0) += 1;
-            }
-            let pair = |k: &str| (rows.iter().map(|r| r[k][0].as_f64().unwrap_or(0.0)).sum::<f64>() / n, rows.iter().map(|r| r[k][1].as_f64().unwrap_or(0.0)).sum::<f64>() / n);
-            let mut locs = serde_json::Map::new();
-            let loc_names: Vec<String> = rows.first().and_then(|r| r["locs"].as_object()).map(|o| o.keys().cloned().collect()).unwrap_or_default();
-            for loc in &loc_names {
-                let m = |i: usize| rows.iter().map(|r| r["locs"][loc][i].as_f64().unwrap_or(0.0)).sum::<f64>() / n;
-                // armor = FRONT armor; rear apart (Daniel, 2026-11-20); rows from older run files have no rear (0)
-                locs.insert(loc.clone(), json!({"armor": m(0), "armor_max": m(1), "structure": m(2), "structure_max": m(3), "rear": m(4), "rear_max": m(5)}));
-            }
-            // movement and spacing: the mean per turn it counted over (a ratio of sums, so a unit that died early is not diluted)
-            let tr = |i: usize| rows.iter().map(|r| r["track"][i].as_f64().unwrap_or(0.0)).sum::<f64>();
-            let per = |sum: f64, k: f64| if k > 0.0 { json!(sum / k) } else { Value::Null };
-            let track = json!({"hexes_moved": per(tr(0), tr(1)), "nearest_enemy": per(tr(2), tr(3)), "target": per(tr(4), tr(5)), "allies": per(tr(6), tr(7))});
-            // critical slots: the share of battles each slot was still working at the end
-            let mut crits = serde_json::Map::new();
-            if let Some(first) = rows.first().and_then(|r| r["crits"].as_object()) {
-                for (loc, v) in first {
-                    let names = v["names"].as_str().unwrap_or("");
-                    let alive: Vec<f64> = (0..names.split('|').count()).map(|i| {
-                        rows.iter().map(|r| if r["crits"][loc]["alive"].as_str().and_then(|a| a.as_bytes().get(i)) == Some(&b'1') { 1.0 } else { 0.0 }).sum::<f64>() / n
-                    }).collect();
-                    crits.insert(loc.clone(), json!({"names": names.split('|').collect::<Vec<_>>(), "survival": alive}));
-                }
-            }
-            let alive: f64 = rows.iter().map(|r| get(r, &["alive"])).sum();
-            let mut weapons = serde_json::Map::new();
-            let wnames: Vec<String> = rows.first().and_then(|r| r["weapons"].as_object()).map(|o| o.keys().cloned().collect()).unwrap_or_default();
-            for w in &wnames {
-                let t = |i: usize| rows.iter().map(|r| r["weapons"][w][i].as_f64().unwrap_or(0.0)).sum::<f64>();
-                let (fired, hits, dmg, turns) = (t(0), t(1), t(2), t(3));
-                weapons.insert(w.clone(), json!({"fired_per_battle": fired / n, "accuracy": if fired > 0.0 { hits / fired } else { 0.0 },
-                    "damage_per_turn": if alive > 0.0 { dmg / alive } else { 0.0 }, "damage_per_battle": dmg / n, "utilization": if alive > 0.0 { turns / alive } else { 0.0 }}));
-            }
-            let (a, am) = pair("armor");
-            let (s, sm) = pair("structure");
-            let team = teams_of.get(&label).cloned().unwrap_or_else(|| label.clone());
-            let entry = out.entry(team).or_insert_with(|| json!({}));
-            entry[&label] = json!({"name": rows.first().map_or(Value::Null, |r| r["name"].clone()), "battles": rows.len(), "survived": rows.len() - destroyed,
-                "causes": causes, "armor_left": a, "armor_max": am, "structure_left": s, "structure_max": sm, "kills": rows.iter().map(|r| get(r, &["kills"])).sum::<f64>() / n,
-                "turns_alive": alive / n, "locations": locs, "weapons": weapons, "track": track, "crits": crits});
-        }
-        Value::Object(out)
+    /// The battles by number, those numbered above AFTER, 2,000 at a time and without their units: the rows of the spreadsheet file.
+    pub fn rows(&self, after: u64) -> Value {
+        let held = self.lines.lock().unwrap_or_else(|e| e.into_inner());
+        let rows: Vec<Value> = held.in_order().iter().filter(|(sim, _)| *sim > after).take(2000).map(|(_, i)| {
+            let mut l = held.get(*i);
+            if let Some(o) = l.as_object_mut() { o.shift_remove("units"); }
+            l
+        }).collect();
+        json!({"rows": rows, "stored": held.len()})
     }
+}
 
-    /// Wins, losses, damage, units lost... over these battles.
-    fn summary(&self, lines: &[&Value]) -> Value {
-        let n = lines.len().max(1) as f64;
-        let mut per_team = serde_json::Map::new();
-        for t in self.setup["teams"].as_array().into_iter().flatten() {
-            let t = t["name"].as_str().unwrap_or("");
-            let wins = lines.iter().filter(|l| l["winner"] == t).count();
-            let mean = |k: &str| lines.iter().map(|l| l["teams"][t][k].as_f64().unwrap_or(0.0)).sum::<f64>() / n;
-            let mean_pair = |k: &str, i: usize| lines.iter().map(|l| l["teams"][t][k][i].as_f64().unwrap_or(0.0)).sum::<f64>() / n;
-            let (attacks, hits) = lines.iter().fold((0.0, 0.0), |(a, h), l| (a + l["teams"][t]["attacks"].as_f64().unwrap_or(0.0), h + l["teams"][t]["hits"].as_f64().unwrap_or(0.0)));
-            let hit_rate = if attacks > 0.0 { hits / attacks } else { 0.0 };
-            per_team.insert(t.to_string(), json!({"wins": wins, "win_rate": wins as f64 / n, "mean_damage_dealt": mean("damage_dealt"), "mean_units_lost": mean("units_lost"), "mean_hp_left": mean("final_hp"), "max_hp": mean("max_hp"), "hit_rate": hit_rate,
-                "mean_armor_left": mean_pair("armor", 0), "max_armor": mean_pair("armor", 1), "mean_structure_left": mean_pair("structure", 0), "max_structure": mean_pair("structure", 1)}));
-        }
-        let draws = lines.iter().filter(|l| l["winner"] == "Draw").count();
-        let capped = lines.iter().filter(|l| l["capped"] == true).count();
-        let turns = lines.iter().map(|l| l["turns"].as_f64().unwrap_or(0.0)).sum::<f64>() / n;
-        let battle_secs = lines.iter().map(|l| l["seconds"].as_f64().unwrap_or(0.0)).sum::<f64>() / n;
-        json!({"battles": lines.len(), "teams": per_team, "draws": draws, "hit_turn_cap": capped, "max_turns": self.plan.max_turns, "mean_turns": turns, "mean_battle_seconds": battle_secs})
-    }
+/// The names of a setup's teams.
+fn team_names(setup: &Value) -> Vec<String> {
+    setup["teams"].as_array().into_iter().flatten().map(|t| t["name"].as_str().unwrap_or("").to_string()).collect()
 }
 
 /// Whether a battle's line passes the results filter: {"winner": team or "Draw", "capped": true / false,
@@ -956,7 +914,17 @@ mod breakdown_tests {
                 "teams": {"A A": {"final_hp": left, "max_hp": 200.0}, "B": {"final_hp": left, "max_hp": 200.0}}})
         };
         let l = [line("A A", "m1", "N", 1, 200.0), line("B", "m2", "N", 12, 1.0), line("Draw", "m2", "W", 13, 0.0), line("A A", "m2", "N", 100, 100.0)];
-        let b = breakdown(&["A A".into(), "B".into()], &l.iter().collect::<Vec<_>>());
+        let mut store = Store::default();
+        // handed in out of order, as the threads finish them: equal rows still go by battle number
+        for i in [3, 1, 2, 0] {
+            let mut x = l[i].clone();
+            x["sim"] = json!(i + 1);
+            store.add(&x);
+        }
+        let mut t = Tally::new(json!({}), vec!["A A".into(), "B".into()]);
+        assert!(t.catch_up(&store, || true));
+        assert_eq!(t.sims().iter().map(|s| s.0).collect::<Vec<_>>(), [1, 2, 3, 4]);
+        let b = t.breakdown();
         assert_eq!(b["by_map"][0], json!({"map": "m2", "battles": 3, "draws": 1, "wins": {"A A": 1, "B": 1}}));
         assert_eq!(b["by_map"][1]["battles"], 1);
         assert_eq!(b["by_start"][0]["battles"], 3);
@@ -965,7 +933,7 @@ mod breakdown_tests {
         assert_eq!(b["strength"]["B"][0], 1);
         assert_eq!(b["turns"], json!({"width": 10, "counts": [1, 2, 0, 0, 0, 0, 0, 0, 0, 1]}));
         // no battles yet (a run just started, or a filter nothing matches): empty, not a crash
-        let none = breakdown(&["A A".into(), "B".into()], &[]);
+        let none = Tally::new(json!({}), vec!["A A".into(), "B".into()]).breakdown();
         assert_eq!(none["turns"]["counts"], json!([0]));
         assert_eq!(none["by_map"], json!([]));
     }

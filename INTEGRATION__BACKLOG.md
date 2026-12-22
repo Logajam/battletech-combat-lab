@@ -358,7 +358,9 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
   building): arenas need a deployment zone inside (Daniel's call).
 - C3. Terrain and weather beyond what is built (ice, thin snow and map fires are built, CR-GA1): deep snow (refused today), the
   snow heat bonus and avalanches, fire spreading, extreme temperatures, TO:AR optional weather; LAMs (a unit type, with C6).
-- C6. Other unit types (vehicles, infantry, aero); scenario features (objectives, fog of war).
+- C6. Other unit types: PLANNED 2026-12-22, `INTEGRATION__UNIT_TYPES_PLAN.md` (vehicles of every motive type, battle armor, infantry, ProtoMechs, QuadVees, LAMs;
+  its Section 2 holds 14 questions for the owner, 13 still open, its Section 9 the 73 new actions and their homes, its Section 10 the build order). After the 2026-12-25 release. Aerospace
+  is not planned. Also here: scenario features (objectives, fog of war).
 - E2a (2). TacOps OPTIONAL RULES on the Options tab (floating crits is there; stackpole and the others are not; Daniel has
   the Tactical Operations options on hold).
 - LATER / ONLY WITH AN OPTION: evading movement (TO:AR p.16); searchlights (with a night option); Tactical Genius (not
@@ -368,6 +370,7 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 ### 2d. Combat Lab and tools
 
+- LONG RUNS (rest; built 2026-12-22, CR-LONG-RUNS-2): the desktop Lab does not keep a run through a restart (the browser build does); a phone that sleeps pauses the run (a screen wake lock would hold it awake, at the battery's cost: ask the owner). Speed: 2v2, 0.26 s a battle on 4 cores = about 43 minutes for 10,000; the owner, 2026-12-22: "enough 2% increases compound eventually", so small safe gains are welcome (next in the profile: list growth in `legate::half_round`, `closing_fallback`, `select_weapons_scaled`; `arm_aes_working` asked again for every shot, 3 %).
 - STRESS-TEST FOLLOW-UPS (CR-STRESS-1, 2026-12-21): (a) battle memory grows with turns, not units (32v32: 322 MB at 3 turns, 844 MB at 10; 64v64 10 turns 1.8 GB). Traced 2026-12-21 to three speed caches (CR-STRESS-1); line shapes stored flat (CR-FLAT-LINES), the movement table flattened and its cache cut 400 -> 50 after a reuse measurement (CR-REUSE-TABLES): 16v16 at turn 6 271 -> 80 MB, same results. LOS answer cap done (CR-LOS-CAP-LEGATE). The biggest memory now is a TRANSIENT inside a turn, not what builds up: Legate's per-unit memo (`legate.rs` `Unit::rows`: unit x foe x foe position x option) peaks at 410 MB at 32v32 and over 1 GB at 64v64 (units squared times options), freed each turn. Ideas: keep only the foe positions in play (the memo is rebuilt per Legate iteration), or drop a unit's memo once it has moved; check the results stay identical. (b) deployment is the slow start (64v64: 247 s, 99x99 with 4 units: 3.3 s) and grows with board area and force size; profile it. (c) turn time grows faster than the square of the force (192v192: 444 s a turn): profile what is per-pair (line of sight, targeting, Legate). (d) a browser check that the flat map draws no hex numbers zoomed out and some zoomed in (tried by hand 2026-12-21, CR-BIG-LABELS); a 256x272 board paints in 1.2 s but draws a hit polygon per hex (70,000), so play on it may drag: try it; (e) DONE 2026-12-22: `tools/stress_harness.py` (totals, no per-turn timer yet). Turn time is dominated by Legate's per-pair memo (`Unit::rows` -> `MoveEvaluator::evaluate`; CR-TAG-SIMULTANEOUS-HARNESS); a cheaper Legate past some force size changes results, so it is the owner's call. Memo pruning done (CR-LEGATE-MEMO-PRUNE).
 - CL18. USER-BUILT LIVE SEARCH CONDITIONS (`INTEGRATION__COMBAT_LAB_V2_TASKS.md`; "save for Opus to design"): conditions
   armed BEFORE a run (e.g. "3+ units lose a gyro in the same turn") that trigger as battles happen, flagging and keeping
@@ -547,7 +550,8 @@ the same names)
   where to pick up). MegaMek added a hack that mimics walking onto the board; using the bridge again means working out how to
   deal with it. A web page cannot run the bridge (P7, from the website, stays a wish).
 - N7 / T17. UNDERWATER MOVEMENT (TO:AUE 'Mech UMUs): waits on Daniel's water-movement notes from his other conversation
-  (C7 (b)); plan and four design questions in TASK_SPECS T17.
+  (C7 (b)); plan and four design questions in TASK_SPECS T17. 2026-12-22: it now goes with submarines (stage 3 of `INTEGRATION__UNIT_TYPES_PLAN.md`), on the
+  owner's up / down arrows; the notes were not found in past sessions, and the plan asks for them (question 9).
 - C4. Deferred by Daniel: the chain whip grapple. ('Mech UMUs are N7; industrial tools are on REMEMBER LATER, Section 3.)
 - C5 / T9 (b). THE UNIT EDITOR'S CONSTRUCTION RULES: construction numbers, MASC and armor slot rules. They waited on the
   TechManual, which the rules library now has (with Interstellar Operations, 2026-12-11): ready to build when Daniel wants it.
@@ -567,6 +571,8 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-long-runs-2) LONG RUNS 2026-12-22**: `run_store.rs` (`Store`, `Tally`, `add_piece`), `runs.rs` `results` / `export` / `add_pieces`, `kept_runs.js`, `engine.js` `keepNow` / `openKept`; Change Record CR-LONG-RUNS-2.
+- **(cr-long-runs-1) ROUNDING WITHOUT TEXT, RESULTS WITHOUT COPIES 2026-12-22**: `move_select.rs` `round_n` (is the "certain" test right?), `runs.rs` `results`; Change Record CR-LONG-RUNS-1.
 - **(cr-saved-map-list) SAVED MAPS IN A MAP LIST 2026-12-22**: `runs.rs` `scenario_of` / `board_label`, `engine.js` `idsOf`, `lab_map.js` (`gridProblem`, `gridParts`, `listedName`); Change Record CR-SAVED-MAP-LIST.
 - **(cr-welcome-back) WELCOME BACK 2026-12-22**: `play_report.js` boot (`cameBack`, the address after a resume); Change Record CR-WELCOME-BACK.
 - **(cr-results-breakdown) RESULTS BREAKDOWN AND SHARING 2026-12-22**: `runs.rs` `unit_teams` / `breakdown`, `lab_breakdown.js` (tables, columns, `csvCell` / `runCsv`, `runSummary`); Change Record CR-RESULTS-BREAKDOWN.
@@ -588,7 +594,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(cr-walkon-roof-undone) WALK-ON ROOF ALLOWED AGAIN 2026-12-18**: the building block of `walk_on_cost` removed at the owner's word; `building_entry.rs` reworked; Change Record CR-WALKON-ROOF-UNDONE.
 - **(cr-online-leave) LEAVE A DEAD ONLINE GAME 2026-12-18**: Return to setup with the link down offers Leave; Reconnect opens the Lobby box while the loop runs; Change Record CR-ONLINE-LEAVE. Needs a play test (kill the other player's page, Return to setup).
 - **(cr-hardened-plasma) HARDENED PSR ANYWHERE + PLASMA RIFLES 2026-12-18**: `has_hardened_armor_anywhere`; Light / Heavy Plasma Rifle rows; `hardened_plasma.rs`; Change Record CR-HARDENED-PLASMA.
-- **(cr-quadvee-out) QUADVEES LEFT OUT 2026-12-18**: refused at load like LAMs; `quadvee_out.rs`; Change Record CR-QUADVEE-OUT. Parked: QuadVee mode change (a Section 2 wish when the owner wants them back).
+- **(cr-quadvee-out) QUADVEES LEFT OUT 2026-12-18**: refused at load like LAMs; `quadvee_out.rs`; Change Record CR-QUADVEE-OUT. Parked: QuadVee mode change (a Section 2 wish when the owner wants them back; asked for again 2026-12-22: stage 8 of `INTEGRATION__UNIT_TYPES_PLAN.md`).
 - **(cr-ci-speed) CHECKS ON TWO MACHINES 2026-12-18**: `checks.yml` rust + web jobs, prebuilt cargo-audit, `cache-warm.yml`, `run_checks.py --only/--build-only`, tapped battle capped at 6 turns; Change Record CR-CI-SPEED. Open: the warm-cache time of the next code PR; the owner's picks 4 and 5 were not made.
 - **(cr-ci-levels) WEB-ONLY LEVEL, PUBLISH RUNS --full, ONE RETRY 2026-12-18**: `run_checks.py --print-level`, `checks.yml`, `publish_web_lab.py`, `RETRIED`; Change Record CR-CI-LEVELS. Watch the `NOTE: RETRY` lines in the CI logs.
 - **(cr-roof-drawn) UNITS ON A ROOF DRAWN INSIDE THE BUILDING 2026-12-18**: the 3D tabletop draws a building DOWN from its roof (`l`); `check_web_tabletop.py` section 5; Change Record CR-ROOF-DRAWN. Needs a site publish. Open: whether a walk-on from the board edge may land on a roof (CR-WALKON-ROOF; the owner is confirming).
@@ -851,6 +857,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 ---
 
 ## 8. PLAY TEST LIST ("Hey Daniel, go test your own game")
+- (2026-12-22, CR-LONG-RUNS-2; needs the site published) Try: start a long run (over 10 seconds), close the tab in the middle, open the site again: a line offers Continue.
 - (2026-12-22, CR-SAVED-MAP-LIST; needs the site published) Try: Map list, double-click a saved map: it joins the list under its name; run a few battles and look at Results by map.
 - (2026-12-22, CR-RESULTS-BREAKDOWN; needs the site published) Try: a run over a map list; read the two tables and the columns on a phone; Copy summary into a chat; open the spreadsheet file.
 - (2026-12-21, CR-OWNER-REPORTS-4) Try: the Arrow IV shows its 6-hex minimum and 17-hex near range lines when selected; the camera looks at the TARGETED hex when a shell lands; the cyan target marker stays until the shell lands; Standard / Homing / Standard / Homing bins: the grid names the next Standard bin; a torso critical's report shows "1D6 (upper block), 1D6 (slot)"; Menu > Troubleshooting > Snapshot saves one file. Open: the owner picks sounds from INTEGRATION__SOUND_LIST.md; bot Arrow IV needs a hex spot? (asked 2026-12-20, no answer).

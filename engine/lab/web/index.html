@@ -195,6 +195,7 @@
 
   <!-- RESULTS -->
   <section class="page" id="page-results" role="tabpanel" hidden>
+    <fieldset id="kept-runs" hidden><legend>Runs kept in this browser</legend><div id="kept-list"></div></fieldset>
     <div id="results-empty" class="note">No results yet. Set up the teams on the Units page and press Run Simulation.</div>
     <div id="results" hidden>
       <div class="filters">
@@ -339,6 +340,7 @@
   <div class="infobar" id="infobar">
     <!-- ONE line on every screen (the owner, 2026-12-17): the board in use, the units loaded, then whatever the page has to say (a message, the
          estimate, an error; each shows only while it has text), then Cancel run and Report a problem at the right. The board name gives way first. -->
+    <div id="kept-bar" hidden></div>
     <div class="info-line"><span class="note" id="where"></span><span id="loaded"></span><span id="status" role="status"></span><span class="readout" id="estimate"></span><span class="err" id="run-error" role="alert"></span><span class="status-right"><span id="status-right"></span><button class="btn small" id="cancel-btn-2" hidden>Cancel run</button><button class="btn small report-btn" id="report-btn" title="Report a problem or make a suggestion: opens a GitHub issue with the details filled in">Report a problem</button></span></div>
     <div class="online-box" id="online-box">
       <div class="online-roster" id="online-roster" aria-live="polite"></div>

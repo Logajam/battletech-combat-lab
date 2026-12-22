@@ -18,7 +18,8 @@
 //! | `run` | {setup} | {run}: a batch started on this instance (statistics only; checks the setup in words) |
 //! | `push` | {run, lines, crashed, finished?, seconds?} | the battles' lines the workers sent |
 //! | `progress` `results` `cancel` | as the desktop Lab's | same |
-//! | `save_run` `load_run` | as the desktop Lab's | same |
+//! | `save_run` `load_run` `rows` | as the desktop Lab's | same |
+//! | `piece` `add_pieces` `sims` | {run, from} / {run, pieces, crashed, seconds} / {run} | a run kept in the browser's storage (web/kept_runs.js) |
 //! | `prepare` | {setup} | {ok, max_turns}: the worker builds the batch's scenarios |
 //! | `play` | {sim} | {crash, line}: battle `sim` of the prepared batch |
 //! | `history` | {setup, sim, seed?} | one battle's record |
@@ -228,7 +229,7 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
         }
         "push" => {
             let run = run_of(req)?;
-            run.add(req["lines"].as_array().cloned().unwrap_or_default(), req["crashed"].as_array().cloned().unwrap_or_default());
+            run.add(req["lines"].as_array().map_or(&[], |l| &l[..]), req["crashed"].as_array().cloned().unwrap_or_default());
             if req["finished"] == true {
                 run.finish(req["seconds"].as_f64());
             }
@@ -241,9 +242,18 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
             run.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
             Ok(run.progress())
         }
+        "rows" => Ok(run_of(req)?.rows(req["after"].as_u64().unwrap_or(0))),
+        // a long run in the browser's storage (kept_runs.js): the battles since the FROM-th as text, and a kept run's battles put back
+        "piece" => Ok(run_of(req)?.piece(req["from"].as_u64().unwrap_or(0) as usize)),
+        "sims" => Ok(json!({"sims": run_of(req)?.sims()})),
+        "add_pieces" => {
+            let run = run_of(req)?;
+            run.add_pieces(&req["pieces"], req["crashed"].as_array().cloned().unwrap_or_default(), req["seconds"].as_f64().unwrap_or(0.0))?;
+            Ok(run.progress())
+        }
         "save_run" => {
             let run = run_of(req)?;
-            Ok(run.export(serde_json::Map::new()))
+            Ok(run.export(serde_json::Map::new(), req["head"] == true))
         }
         "load_run" => {
             let f = &req["file"];
@@ -255,7 +265,7 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
                 let mut s = s.borrow_mut();
                 let id = s.next_run;
                 s.next_run += 1;
-                let run = runs::Run::restore(id, f["setup"].clone(), plan, f["lines"].as_array().cloned().unwrap_or_default(), f["crashed"].as_array().cloned().unwrap_or_default(), f["seconds"].as_f64().unwrap_or(0.0));
+                let run = runs::Run::restore(id, plan, f)?;
                 s.runs.insert(id, run);
                 Ok(json!({"run": id, "setup": f["setup"]}))
             })

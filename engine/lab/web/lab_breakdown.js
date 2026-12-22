@@ -71,8 +71,15 @@ function runCsv(file) {
   return "\ufeff" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";      // the mark in front tells Excel the text is UTF-8
 }
 async function exportCsv() {
-  const file = await api("save_run", { run: lab.run });
-  if (file.error) { setStatus(file.error); return; }
+  // the rows come 2,000 at a time and without the units' details: a big run's whole record is too much for one text
+  const file = { setup: lab.runSetup, lines: [] };
+  for (;;) {
+    const r = await api("rows", { run: lab.run, after: file.lines.length ? file.lines[file.lines.length - 1].sim : 0 });
+    if (r.error) { setStatus(r.error); return; }
+    if (!r.rows.length) break;
+    file.lines.push(...r.rows);
+    if (r.stored > 5000) setStatus(`Reading the battles: ${file.lines.length} of ${r.stored}`);
+  }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([runCsv(file)], { type: "text/csv" }));
   a.download = `battlerom-run-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.csv`;
@@ -93,7 +100,7 @@ function runSummary(file, res) {
     });
     return [...seen].map(([nm, k]) => (k > 1 ? `${k}x ${nm}` : nm)).join(", ");
   };
-  const maps = [...new Set(file.lines.map((l) => mapName(l.board, file.setup)).filter(Boolean))], b = s.battles;
+  const maps = res.breakdown.by_map.map((m) => mapName(m.map, file.setup)), b = s.battles;
   const changed = Object.entries(setup.options || {}).map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`);
   return [`BattleROM: ${setup.teams.map((t) => t.name).join(" vs ")}, ${b} battle${b === 1 ? "" : "s"}`,
     ...setup.teams.map((t) => `${t.name}, played by ${driversText(t)}: ${units(t)}`),
@@ -105,7 +112,7 @@ function runSummary(file, res) {
     `Batch seed ${file.batch_seed}, build ${file.build}`].join("\n");
 }
 async function copySummary() {
-  const [file, res] = await Promise.all([api("save_run", { run: lab.run }), api("results", { run: lab.run, filter: {}, from: 1, to: 1 })]);
+  const [file, res] = await Promise.all([api("save_run", { run: lab.run, head: true }), api("results", { run: lab.run, filter: {}, from: 1, to: 1 })]);
   if (file.error || res.error) { setStatus(file.error || res.error); return; }
   const text = runSummary(file, res), out = $("summary-text");
   try { await navigator.clipboard.writeText(text); out.hidden = true; setStatus("Summary copied"); }
