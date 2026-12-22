@@ -359,7 +359,7 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 - C3. Terrain and weather beyond what is built (ice, thin snow and map fires are built, CR-GA1): deep snow (refused today), the
   snow heat bonus and avalanches, fire spreading, extreme temperatures, TO:AR optional weather; LAMs (a unit type, with C6).
 - C6. Other unit types: PLANNED 2026-12-22, `INTEGRATION__UNIT_TYPES_PLAN.md` (vehicles of every motive type, battle armor, infantry, ProtoMechs, QuadVees, LAMs;
-  its Section 2 holds 14 questions for the owner, 13 still open, its Section 9 the 73 new actions and their homes, its Section 10 the build order). After the 2026-12-25 release. Aerospace
+  its Section 2 holds the owner's answers to its 14 questions, its Section 15 the seven open ones for the build spec (stages 0 and 1), its Section 9 the 74 new actions and their homes, its Section 10 the build order). After the 2026-12-25 release. Aerospace
   is not planned. Also here: scenario features (objectives, fog of war).
 - E2a (2). TacOps OPTIONAL RULES on the Options tab (floating crits is there; stackpole and the others are not; Daniel has
   the Tactical Operations options on hold).
@@ -547,9 +547,8 @@ the same names)
 - P7 / E4. THE MEGAMEK BRIDGE: parked 2026-12-10 in `parked/megamek_bridge/` (README and the bridge spec there; Section 8b is
   where to pick up). MegaMek added a hack that mimics walking onto the board; using the bridge again means working out how to
   deal with it. A web page cannot run the bridge (P7, from the website, stays a wish).
-- N7 / T17. UNDERWATER MOVEMENT (TO:AUE 'Mech UMUs): waits on Daniel's water-movement notes from his other conversation
-  (C7 (b)); plan and four design questions in TASK_SPECS T17. 2026-12-22: it now goes with submarines (stage 3 of `INTEGRATION__UNIT_TYPES_PLAN.md`), on the
-  owner's up / down arrows; the notes were not found in past sessions, and the plan asks for them (question 9).
+- N7 / T17. UNDERWATER MOVEMENT (TO:AUE 'Mech UMUs): no longer waits: the owner, 2026-12-22, has no notes, "VTOL movement solves that"
+  (C7 (b)); plan in TASK_SPECS T17. It goes with submarines (stage 6 of `INTEGRATION__UNIT_TYPES_PLAN.md`), after VTOLs, on the owner's up / down arrows.
 - C4. Deferred by Daniel: the chain whip grapple. ('Mech UMUs are N7; industrial tools are on REMEMBER LATER, Section 3.)
 - C5 / T9 (b). THE UNIT EDITOR'S CONSTRUCTION RULES: construction numbers, MASC and armor slot rules. They waited on the
   TechManual, which the rules library now has (with Interstellar Operations, 2026-12-11): ready to build when Daniel wants it.
@@ -569,6 +568,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-shared-labels) SHARED HEX NAMES 2026-12-22**: `move_options.rs` `Label` and the keys that use it, `move_select.rs` `closing_fallback` (skips hexes no nearer than the best), `mech_state.rs` `is_aes`, `arcs.rs` `norm_ends_with`; Change Record CR-SHARED-LABELS.
 - **(cr-hydra-come) HYDRA MAKES THE ENEMY COME 2026-12-22**: `hydra.rs` `look_ahead` / `next_exchange` / `Ground` (the coin toss for Initiative, the count of waits), `move_select.rs` `fd_fingerprint` (anything else `future_damage` reads that it misses?), `human_bots.rs` `choose_tag`; Change Record CR-HYDRA-COME.
 - **(cr-long-runs-2) LONG RUNS 2026-12-22**: `run_store.rs` (`Store`, `Tally`, `add_piece`), `runs.rs` `results` / `export` / `add_pieces`, `kept_runs.js`, `engine.js` `keepNow` / `openKept`; Change Record CR-LONG-RUNS-2.
 - **(cr-long-runs-1) ROUNDING WITHOUT TEXT, RESULTS WITHOUT COPIES 2026-12-22**: `move_select.rs` `round_n` (is the "certain" test right?), `runs.rs` `results`; Change Record CR-LONG-RUNS-1.
@@ -593,7 +593,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(cr-walkon-roof-undone) WALK-ON ROOF ALLOWED AGAIN 2026-12-18**: the building block of `walk_on_cost` removed at the owner's word; `building_entry.rs` reworked; Change Record CR-WALKON-ROOF-UNDONE.
 - **(cr-online-leave) LEAVE A DEAD ONLINE GAME 2026-12-18**: Return to setup with the link down offers Leave; Reconnect opens the Lobby box while the loop runs; Change Record CR-ONLINE-LEAVE. Needs a play test (kill the other player's page, Return to setup).
 - **(cr-hardened-plasma) HARDENED PSR ANYWHERE + PLASMA RIFLES 2026-12-18**: `has_hardened_armor_anywhere`; Light / Heavy Plasma Rifle rows; `hardened_plasma.rs`; Change Record CR-HARDENED-PLASMA.
-- **(cr-quadvee-out) QUADVEES LEFT OUT 2026-12-18**: refused at load like LAMs; `quadvee_out.rs`; Change Record CR-QUADVEE-OUT. Parked: QuadVee mode change (a Section 2 wish when the owner wants them back; asked for again 2026-12-22: stage 8 of `INTEGRATION__UNIT_TYPES_PLAN.md`).
+- **(cr-quadvee-out) QUADVEES LEFT OUT 2026-12-18**: refused at load like LAMs; `quadvee_out.rs`; Change Record CR-QUADVEE-OUT. Parked: QuadVee mode change (a Section 2 wish when the owner wants them back; asked for again 2026-12-22: stage 13 of `INTEGRATION__UNIT_TYPES_PLAN.md`).
 - **(cr-ci-speed) CHECKS ON TWO MACHINES 2026-12-18**: `checks.yml` rust + web jobs, prebuilt cargo-audit, `cache-warm.yml`, `run_checks.py --only/--build-only`, tapped battle capped at 6 turns; Change Record CR-CI-SPEED. Open: the warm-cache time of the next code PR; the owner's picks 4 and 5 were not made.
 - **(cr-ci-levels) WEB-ONLY LEVEL, PUBLISH RUNS --full, ONE RETRY 2026-12-18**: `run_checks.py --print-level`, `checks.yml`, `publish_web_lab.py`, `RETRIED`; Change Record CR-CI-LEVELS. Watch the `NOTE: RETRY` lines in the CI logs.
 - **(cr-roof-drawn) UNITS ON A ROOF DRAWN INSIDE THE BUILDING 2026-12-18**: the 3D tabletop draws a building DOWN from its roof (`l`); `check_web_tabletop.py` section 5; Change Record CR-ROOF-DRAWN. Needs a site publish. Open: whether a walk-on from the board edge may land on a roof (CR-WALKON-ROOF; the owner is confirming).

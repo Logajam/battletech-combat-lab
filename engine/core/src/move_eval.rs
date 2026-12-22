@@ -1,6 +1,7 @@
 // Translated from INTEGRATION__ranged_combat.py: MoveEvaluator (what a mover's end states are worth against a defender
 // pinned at any hex), the heat-limited scorer it uses, and _with_physical. The Python's FireTable / scorer sharing and
 // speed memos are caches of pure functions: here one memo per side stands in for them.
+use crate::move_options::Label;
 use crate::fasthash::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -24,7 +25,7 @@ const PRE_TN_MAX: i64 = crate::weapon_selection::PRE_TN_MAX;
 /// One (hex, facing, mode) state a mover could reach, with expected damage in both directions (MovementCandidate).
 #[derive(Clone, Debug)]
 pub struct Candidate {
-    pub hex: String,
+    pub hex: Label,
     pub facing: &'static str,
     pub mode: &'static str,
     pub fc: i64,
@@ -39,7 +40,7 @@ pub struct Candidate {
 }
 
 impl Candidate {
-    pub fn key4(&self) -> (String, &'static str, &'static str, i64) {
+    pub fn key4(&self) -> (Label, &'static str, &'static str, i64) {
         (self.hex.clone(), self.facing, self.mode, self.fc)
     }
 }
@@ -498,7 +499,7 @@ impl MoveEvaluator {
         let mover_ams_on = self.mover_ams.any();
         let defender_ams_on = self.defender_ams.any();
         let mut results: Vec<Candidate> = Vec::new();
-        let mut per_hex: HashMap<String, Option<HexRow>> = HashMap::default();
+        let mut per_hex: HashMap<Label, Option<HexRow>> = HashMap::default();
         let mover_actions = self.mover_arcs.0.clone();
         let mover_legs = self.mover_arcs.1.clone();
         let defender_actions = self.defender_arcs.0.clone();
@@ -573,7 +574,7 @@ impl MoveEvaluator {
                 received *= 1.0 - crate::hit_location::leg_share(&b.units[mover], side_on_mover);
             }
             if distance == 1 {
-                let (a_level, d_level) = (b.board.hexes[&o.label].level, b.board.hexes[def_hex_label].level);
+                let (a_level, d_level) = (b.board.hexes[&*o.label].level, b.board.hexes[def_hex_label].level);
                 let (a_to_d, d_to_a, atk_mod, def_mod) = (h.a_to_d, h.d_to_a, h.atk_to_def.los.modifier, h.def_to_atk.los.modifier);
                 if self.mover_physical {
                     let base = physical::base_tn(&b.units[mover], o.amm, defender_tmm, atk_mod, ar::prone_target_modifier(&b.units[defender], 1));
