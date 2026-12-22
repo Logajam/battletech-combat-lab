@@ -2,7 +2,7 @@
 // predicates ammo needs; the shot plan / planner follow with electronics.
 use crate::battle::{Battle, UnitId};
 use crate::equipment::ItemId;
-use crate::weapon_rules::canonical_name;
+use crate::weapon_rules::{canon, canonical_name};
 
 /// (damage per missile, grouping, range {min, short, medium, long})
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -56,16 +56,16 @@ pub const UNJAM_TN_MODIFIER: i64 = 3;
 pub const APOLLO_CLUSTER: i64 = 1;
 
 pub fn is_ultra(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    canonical_name(b, u, w).contains("ULTRAAC")
+    canon(b, u, w).ultra
 }
 pub fn is_rotary(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    canonical_name(b, u, w).contains("ROTARYAC")
+    canon(b, u, w).rotary
 }
 pub fn is_lbx(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    canonical_name(b, u, w).contains("LBXAC")
+    canon(b, u, w).lbx
 }
 pub fn is_mml(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    canonical_name(b, u, w).contains("MML")
+    canon(b, u, w).mml
 }
 pub fn is_mrm(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
     canonical_name(b, u, w).starts_with("MRM")
@@ -225,7 +225,7 @@ pub fn damage_per(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> Opti
             return Some(d);
         }
     }
-    if canonical_name(b, u, w).contains("ATM") {
+    if canon(b, u, w).atm {
         let k = if plan.kind.is_empty() { "standard" } else { plan.kind.as_str() };
         return Some(atm_kind(k).unwrap_or_else(|| atm_kind("standard").unwrap()).0);
     }
@@ -257,7 +257,7 @@ pub fn weapon_range(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> Op
             return Some(r.into());
         }
     }
-    if canonical_name(b, u, w).contains("ATM") {
+    if canon(b, u, w).atm {
         if let Some((_, r)) = atm_kind(&plan.kind) {
             return Some(r.into());
         }
@@ -961,12 +961,12 @@ impl<'a> Planner<'a> {
     fn hit_worth(&mut self, b: &mut Battle, w: ItemId, plan: &ShotPlan) -> f64 {
         let (a, t) = (self.attacker, self.target);
         let mut hit = expected_hit(b, a, w, plan, false);
-        let cn = canonical_name(b, a, w);
-        if self.ams_share != 0.0 && b.units[a].items[w].damage_type.as_deref() == Some("Missile") && !cn.contains("MORTAR") && hit > 0.0 {
+        let cn = canon(b, a, w);
+        if self.ams_share != 0.0 && b.units[a].items[w].damage_type.as_deref() == Some("Missile") && !cn.mortar && hit > 0.0 {
             hit -= self.ams_share * (hit - expected_hit(b, a, w, plan, true));
         }
         hit += b.cfg.f("TARGET_HEAT_WORTH") * wp::expected_target_heat(b, a, w);
-        if cn.contains("TASER") && b.units[t].mass.unwrap_or(0) <= 100 {
+        if cn.taser && b.units[t].mass.unwrap_or(0) <= 100 {
             hit += b.cfg.f("TASER_EFFECT_WORTH");
         }
         hit += self.advanced_worth(b, w, plan);

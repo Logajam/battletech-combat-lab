@@ -54,8 +54,9 @@ pub fn end_phase(b: &mut Battle, turn: i64) {
     }
 }
 
-fn norm(name: &str) -> String {
-    name.replace([' ', '-'], "").to_uppercase()
+/// (range, is_bloodhound) of a probe by its name (upper case, no spaces), None for anything else.
+pub fn probe_of(n: &str) -> Option<(i64, bool)> {
+    PROBE_RANGES.iter().find(|(key, _)| n.contains(key)).map(|(key, rng)| (*rng, *key == "BLOODHOUND"))
 }
 
 /// (range, is_bloodhound) of the 'Mech's working active probe, or None.
@@ -68,13 +69,9 @@ pub fn probe(mech: &Mech) -> Option<(i64, bool)> {
             if dead.contains(id) || mech.items[*id].category.as_deref() == Some("ammo") {
                 continue;
             }
-            let n = norm(&mech.items[*id].name);
-            for (key, rng) in PROBE_RANGES {
-                if n.contains(key) {
-                    if best.is_none_or(|b| rng > b.0) {
-                        best = Some((rng, key == "BLOODHOUND"));
-                    }
-                    break;
+            if let Some((rng, bloodhound)) = mech.items[*id].facts().probe {
+                if best.is_none_or(|b| rng > b.0) {
+                    best = Some((rng, bloodhound));
                 }
             }
         }

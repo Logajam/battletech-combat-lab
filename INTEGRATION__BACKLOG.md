@@ -581,6 +581,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-standard-tricks) A MEMORY MANAGER FOR THE WEBSITE, NUMBERS FOR WORDS, A FASTER DESKTOP BUILD 2026-12-22**: `small_blocks.rs` (unsafe code: is every size and alignment safe?), `state_key.rs` and `move_eval.rs` `fire_key` (can two different things share a number?), `weapon_rules.rs` `canon`, `equipment.rs` `facts`, `arcs.rs` `any_turret`, `tools/build_fast.py`; Change Record CR-STANDARD-TRICKS.
 - **(cr-hydra-gladiator-repeats) HYDRA'S AND GLADIATOR'S REPEATED LOOK-UPS 2026-12-22**: `move_select.rs` `range_profiles` / `set_extra_tn`, `move_eval.rs` `out_of_arc`, `move_attacks.rs` `MoverIndex::table_worth`, `attack_resolution.rs` `arm_aes` (does anything kept outlive a change to the unit?); Change Record CR-HYDRA-GLADIATOR-REPEATS.
 - **(cr-bot-repeats) THE OTHER BOTS' REPEATED LOOK-UPS 2026-12-22**: `bttt.rs` `Known`, `move_options.rs` `possible_ends` / `ReachKey` (is anything missing from the key?), `deployment.rs` `Reach`, `attack_resolution.rs` `Gunner`; Change Record CR-BOT-REPEATS.
 - **(cr-princess-repeats) PRINCESS'S KEPT FIRE ESTIMATE 2026-12-22**: `princess_fire.rs` `struck` / `struck_at` / `Plan`, `weapon_selection.rs` `ordinary_shot`, `fire_modes.rs` `planned`, `princess.rs` `Footing`; Change Record CR-PRINCESS-REPEATS.

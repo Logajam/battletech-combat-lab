@@ -2,6 +2,7 @@
 // pinned at any hex), the heat-limited scorer it uses, and _with_physical. The Python's FireTable / scorer sharing and
 // speed memos are caches of pure functions: here one memo per side stands in for them.
 use crate::move_options::Label;
+use crate::state_key::{bits, state_no, word, StateNo};
 use crate::fasthash::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -40,8 +41,13 @@ pub struct Candidate {
 }
 
 impl Candidate {
-    pub fn key4(&self) -> (Label, &'static str, &'static str, i64) {
-        (self.hex.clone(), self.facing, self.mode, self.fc)
+    /// The state it is for, whatever the MP spent (`Opt::key4`).
+    pub fn key4(&self) -> StateNo {
+        state_no(&self.hex, self.facing, self.mode, self.fc, 0)
+    }
+    /// The state it is for (`Opt::key5`).
+    pub fn key5(&self) -> StateNo {
+        state_no(&self.hex, self.facing, self.mode, self.fc, self.mp_spent)
     }
 }
 
@@ -53,6 +59,16 @@ pub enum Wet {
     Case(usize),
 }
 
+impl Wet {
+    fn number(self) -> u64 {
+        match self {
+            Wet::Dry => 0,
+            Wet::Blocked => 1,
+            Wet::Case(i) => i as u64 + 2,
+        }
+    }
+}
+
 struct WetCase {
     state: &'static str,
     blocked: Vec<ItemId>,
@@ -60,7 +76,17 @@ struct WetCase {
 }
 
 /// keyed by the number of the unavailable-weapons list (`FireSide::lists`), not the list itself (code review E4)
-type Memo = HashMap<(u32, i64, &'static str, i64, i64, i64, i64, &'static str, C3), f64>;
+type Memo = HashMap<(u64, u64), f64>;
+
+/// (what is scored: a list of weapons or a class of arcs; distance, target number, movement heat, side struck, AMS count, water case, C3) as two numbers.
+/// `water` is any number under 2^16 that settles the water case.
+#[allow(clippy::too_many_arguments)]
+#[inline]
+fn fire_key(what: usize, distance: i64, pre_tn: i64, heat: i64, side: &str, ams_k: i64, water: u64, c3: C3) -> (u64, u64) {
+    debug_assert!(what < 1 << 32 && water < 1 << 16);
+    let link = c3.map_or(0, |(d, jammed)| bits(d, 14) << 2 | (jammed as u64) << 1 | 1);
+    ((what as u64) << 32 | bits(distance, 16) << 16 | bits(pre_tn, 8) << 8 | bits(ams_k, 8), bits(heat, 16) << 46 | word(side) << 32 | water << 16 | link)
+}
 
 /// C3 (p.198; c3.rs): the closest network partner's distance to the target and whether its link is degraded; None = no
 /// network help (always None unless the evaluator was made `with_c3`).
@@ -89,6 +115,8 @@ struct FireSide {
     /// the unavailable-weapons lists by content -> number, and by number (sorted)
     list_ids: HashMap<Vec<ItemId>, u32>,
     lists: Vec<Vec<ItemId>>,
+    /// the same lists as sets, for the weapon choice
+    list_sets: Vec<Rc<HashSet<ItemId>>>,
     /// (class of arc keys, water case, only the widest) -> the lists worth scoring for that class (`best`)
     class_lists: HashMap<(usize, Wet, bool), Rc<Vec<u32>>>,
 }
@@ -125,7 +153,7 @@ impl FireSide {
         let torpedoes: HashSet<ItemId> = usable.iter().copied().filter(|w| crate::weapon_rules::is_torpedo(&b.units[who], *w)).collect();
         let dissipation = compute_heat_dissipation(&b.units[who]);
         let other = crate::heat::other_heat(b, who);
-        FireSide { who, target, base_adjust: adjust, blocked, scale_on, weapons, usable, random_munitions: b.cfg.s("STUB_MUNITION_POLICY") == "random", torpedoes, dissipation, other, planners: HashMap::default(), scales: HashMap::default(), memo: HashMap::default(), unavail: HashMap::default(), list_ids: HashMap::default(), lists: Vec::new(), class_lists: HashMap::default() }
+        FireSide { who, target, base_adjust: adjust, blocked, scale_on, weapons, usable, random_munitions: b.cfg.s("STUB_MUNITION_POLICY") == "random", torpedoes, dissipation, other, planners: HashMap::default(), scales: HashMap::default(), memo: HashMap::default(), unavail: HashMap::default(), list_ids: HashMap::default(), lists: Vec::new(), list_sets: Vec::new(), class_lists: HashMap::default() }
     }
 
     /// scorer(key, held, ams_k, wet)(distance, pre_tn, move_heat, side) -> expected damage (worth) of the weapons the
@@ -206,6 +234,7 @@ impl FireSide {
                 let next = self.lists.len() as u32;
                 let id = *self.list_ids.entry(v.clone()).or_insert(next);
                 if id == next {
+                    self.list_sets.push(Rc::new(v.iter().copied().collect()));
                     self.lists.push(v);
                 }
                 let mut held_sorted: Vec<ItemId> = held.iter().copied().collect();
@@ -222,7 +251,9 @@ impl FireSide {
             Wet::Case(i) => (cases[i].state, cases[i].bonus),
             _ => (water::GROUND, 0),
         };
-        let mk = (list_id, ams_k, w_state, bonus, distance, pre_tn, move_heat, side, c3);
+        // (the water state's heat bonus is packed beside the list's number)
+        let mk = fire_key((bits(bonus, 8) << 24 | list_id as u64) as usize, distance, pre_tn, move_heat, side, ams_k, word(w_state), c3);
+        debug_assert!(list_id < 1 << 24);
         if let Some(v) = self.memo.get(&mk) {
             return *v;
         }
@@ -246,7 +277,7 @@ impl FireSide {
         let scale = if self.scale_on { self.scales.get(side) } else { None };
         let (adj, planner) = self.planners.get_mut(&pk).unwrap();
         let adj: Rc<Adjuster> = adj.clone();
-        let unavail_set: HashSet<ItemId> = self.lists[list_id as usize].iter().copied().collect();
+        let unavail_set = self.list_sets[list_id as usize].clone();
         let (min_heat, max_heat) = (b.units[self.who].min_heat, b.units[self.who].max_heat);
         let got = crate::weapon_selection::select_weapons_scaled(b, self.who, distance, pre_tn, min_heat, max_heat, self.dissipation + bonus, move_heat, self.other, Some(&*adj), &unavail_set, scale, Some(planner), Some(side)).1;
         self.memo.insert(mk, got);
@@ -384,8 +415,8 @@ pub struct MoveEvaluator {
     pub defender_physical: bool,
     mover_planner: PhysPlanner,
     defender_planner: PhysPlanner,
-    best_dealt: HashMap<(usize, i64, i64, i64, &'static str, i64, Wet, C3), f64>,
-    best_received: HashMap<(usize, i64, i64, i64, &'static str, i64, Wet, C3), f64>,
+    best_dealt: Memo,
+    best_received: Memo,
     /// C3 partners of the mover and of the defender (`with_c3`; None = not counted, or no network)
     mover_net: Option<crate::c3::Partners>,
     defender_net: Option<crate::c3::Partners>,
@@ -609,7 +640,7 @@ impl MoveEvaluator {
                 dealt = 0.0;
             } else {
                 pre_tn = clamp_tn(h.dealt_hex + o.amm);
-                let mk = (cls, distance, pre_tn, o.move_heat, side_on_def, k_def, wet_dealt, c3_dealt);
+                let mk = fire_key(cls, distance, pre_tn, o.move_heat, side_on_def, k_def, wet_dealt.number(), c3_dealt);
                 dealt = match self.best_dealt.get(&mk) {
                     Some(v) => *v,
                     None => {
@@ -625,7 +656,7 @@ impl MoveEvaluator {
                 received = 0.0;
             } else {
                 pre_tn2 = clamp_tn(h.received_hex + o.tmm + o.void_mod);
-                let mk = (h.r_cls, distance, pre_tn2, def_move_heat, side_on_mover, k_mov, wet_received, c3_received);
+                let mk = fire_key(h.r_cls, distance, pre_tn2, def_move_heat, side_on_mover, k_mov, wet_received.number(), c3_received);
                 received = match self.best_received.get(&mk) {
                     Some(v) => *v,
                     None => {

@@ -207,7 +207,7 @@
    ],
    "note": "Every Cluster weapon.",
    "record": "05dd0aae77",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-TYPE-DB",
@@ -392,7 +392,7 @@
    ],
    "proof": "read",
    "record": "db580d4064",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-TYPE-X",
@@ -490,7 +490,7 @@
    "proof": "run",
    "note": "Numbers compared by a script (CR-WTAB-IS-WEAPONS).",
    "record": "3bd89dac57",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-LBX-AC",
@@ -504,7 +504,7 @@
    ],
    "proof": "read",
    "record": "a0a04c2936",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-LIGHT-AC",
@@ -520,7 +520,7 @@
    "proof": "run",
    "note": "Numbers compared by a script (CR-WTAB-IS-WEAPONS).",
    "record": "d94bbd35a9",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-PROTOMECH-AC",
@@ -569,7 +569,7 @@
    "proof": "read",
    "note": "It never jams.",
    "record": "0659915ff0",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-FLAMERS-GENERAL",
@@ -698,7 +698,7 @@
    ],
    "proof": "read",
    "record": "776bb70629",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-HAG",
@@ -715,7 +715,7 @@
    "proof": "read",
    "note": "Its flak shot is only for airborne units, which the game does not have.",
    "record": "f1a8ff8e8f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-IMPROVED-HEAVY-GAUSS",
@@ -793,7 +793,7 @@
    ],
    "note": "-1 to hit, then the 15 column of the Cluster Hits Table, one point to each location rolled; it cannot aim.",
    "record": "7b2910091f",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-LASERS-GENERAL",
@@ -972,7 +972,7 @@
    ],
    "proof": "read",
    "record": "7a7a9192c2",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-X-PULSE-LASER",
@@ -1054,7 +1054,7 @@
     "tests/ammo_options.rs"
    ],
    "record": "cec39978f7",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-NLRM",
@@ -1308,7 +1308,7 @@
    ],
    "proof": "read",
    "record": "832ffe05e2",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-PPC-CAPACITOR",
@@ -1443,7 +1443,7 @@
    "note": "M-pods only: the pods used against infantry have nothing to do yet.",
    "gap": "infantry",
    "record": "f634959f1f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-A-POD",
@@ -1483,7 +1483,7 @@
    "proof": "read",
    "note": "Two units never share a hex in this game, so the same-hex shot does not come up.",
    "record": "e3a43ceae2",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-RIFLES",
@@ -1497,7 +1497,7 @@
    ],
    "proof": "read",
    "record": "ea77a59480",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-MUNITIONS-GENERAL",
@@ -1668,7 +1668,7 @@
    ],
    "proof": "read",
    "record": "be79f7ba53",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-AC-FLAK-AMMO",
@@ -1963,7 +1963,7 @@
    ],
    "proof": "read",
    "record": "1e641f6522",
-   "at": "2026-12-22-4ef0a3a0"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-CLAW",
@@ -1979,7 +1979,7 @@
    "proof": "read",
    "note": "Mobile Objectives do not exist in the game.",
    "record": "35588538d2",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-HATCHET",
@@ -1992,7 +1992,7 @@
    ],
    "proof": "read",
    "record": "40a8c832ed",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-LANCE",
@@ -2008,7 +2008,7 @@
    ],
    "proof": "read",
    "record": "5deb96fead",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-MACE",
@@ -2021,7 +2021,7 @@
    ],
    "proof": "read",
    "record": "cb8fd14bd7",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-RETRACTABLE-BLADE",
@@ -2035,7 +2035,7 @@
    ],
    "proof": "read",
    "record": "ef4aa3c340",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-WEQ1-SHIELD",

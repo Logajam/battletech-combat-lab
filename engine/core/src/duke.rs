@@ -57,7 +57,6 @@
 //! - Spotting and TAG: MakaMek's bot does neither; this one spots for no one and leaves TAG to the engine's placeholder.
 //! - Ties MakaMek leaves to the order it found the paths in (an unordered bag) go to the first found.
 //! - The unit to move among equal priorities: the first on the roster (MakaMek: the highest unit id, a random GUID).
-use crate::move_options::Label;
 use crate::arcs::{self, ArcKey, REAR};
 use crate::attack_resolution::{weapon_attack_tns, DeclChoice, DeclCtx};
 use crate::battle::{Battle, UnitId};
@@ -276,8 +275,8 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, other: UnitId, moves_first
         return (None, "no reachable spot".into());
     }
     let set = settings(b);
-    let key = |o: &Opt| (o.label.clone(), o.facing, o.mode, o.fc, o.mp_spent);
-    let mut scores: HashMap<(Label, i64, &'static str, i64, i64), Score> = prepared.iter().map(|o| (key(o), Score::default())).collect();
+    let key = |o: &Opt| o.key5();
+    let mut scores: HashMap<crate::state_key::StateNo, Score> = prepared.iter().map(|o| (key(o), Score::default())).collect();
     // the estimate: every weapon counted (MakaMek sums them; no heat limit, no firing plan)
     let saved = b.fire_ctl.replace(crate::princess_fire::FireControl::sum_all());
     b.log.quiet += 1;
@@ -289,7 +288,7 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, other: UnitId, moves_first
         ev.mover_physical = false;
         ev.defender_physical = false;
         let cands = ev.evaluate(b, &flabel, &ffacing, ffc, &fmode, fmp, &prepared, false);
-        let by_key: HashMap<(Label, &'static str, &'static str, i64), &crate::move_eval::Candidate> = cands.iter().map(|c| (c.key4(), c)).collect();
+        let by_key: HashMap<crate::state_key::StateNo, &crate::move_eval::Candidate> = cands.iter().map(|c| (c.key4(), c)).collect();
         // the spots of one hex follow each other: its arcs to the enemy are worked out once, not again for each facing (speed, 2026-12-22)
         let mut seen_from: Option<((i64, i64), [i64; 6])> = None;
         for o in &prepared {
@@ -304,7 +303,7 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, other: UnitId, moves_first
             if arcs[o.facing as usize] == REAR {
                 s.rear += 1;
             }
-            if let Some(c) = by_key.get(&(o.label.clone(), o.facing_compass, o.mode, o.fc)) {
+            if let Some(c) = by_key.get(&o.key4()) {
                 s.offensive += c.dealt * arc_bonus(c.side_on_defender, set.flank_bonus);
                 s.defensive += c.received * arc_bonus(c.side_on_mover, set.flank_bonus);
             }

@@ -1,7 +1,6 @@
 // Translated from INTEGRATION__princess.py (the v0.50.07 clone's shared pieces the modern ranker reuses): the chance a move's
 // piloting rolls all succeed, the hazard prices of the hexes a path enters, the armor bias, MegaMek's direction, and the
 // estimate of an enemy that has not moved yet.
-use crate::move_options::Label;
 use crate::fasthash::HashMap;
 
 use crate::battle::{Battle, UnitId};
@@ -231,7 +230,7 @@ pub fn direction(from: (i64, i64), to: (i64, i64)) -> i64 {
 }
 
 /// {option key: (my damage, its weapon damage, its flank kick)} - the parts of evaluateUnmovedEnemy.
-pub fn unmoved_parts(b: &mut Battle, mover: UnitId, other: UnitId, prepared: &[Opt]) -> HashMap<(Label, i64, &'static str, i64, i64), (f64, f64, f64)> {
+pub fn unmoved_parts(b: &mut Battle, mover: UnitId, other: UnitId, prepared: &[Opt]) -> HashMap<crate::state_key::StateNo, (f64, f64, f64)> {
     let mut them = crate::move_select::Side::new(b, other, true);
     let reach = crate::move_select::opponent_options(b, other, &mut them);
     let area = ConvexBoardArea::new(&reach.iter().map(|s| mm((s.0, s.1))).collect::<Vec<_>>());
@@ -259,7 +258,7 @@ pub fn unmoved_parts(b: &mut Battle, mover: UnitId, other: UnitId, prepared: &[O
         let theirs = theirs_at[&rng];
         let flank = [(behind, f), (behind, (f + 1) % 6), (behind, (f + 5) % 6), (left_flank, f), (left_flank, (f + 4) % 6), (left_flank, (f + 5) % 6), (right_flank, f), (right_flank, (f + 1) % 6), (right_flank, (f + 2) % 6)];
         let flank_kick = if flank.iter().any(|c| potential.contains(c)) { kick } else { 0.0 };
-        out.insert((o.label.clone(), o.facing, o.mode, o.fc, o.mp_spent), (mine, theirs, flank_kick));
+        out.insert(o.key5(), (mine, theirs, flank_kick));
     }
     out
 }
