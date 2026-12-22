@@ -754,6 +754,52 @@ sides firing: added to the launcher's other fire for every unit, 69 - 91; shared
 A count of what each bot does in lances (events, `v Gladiator`) showed Hydra taking more kicks and falling more often; pricing the falls did not change who wins.
 
 
+### Gear: the questions a 'Mech's equipment asks (2026-12-22, third pass)
+
+The owner, 2026-12-22: "So you're happy with Hydra being updated to use all new rule capacity since the last time it was updated?" It was not: Hydra
+followed the engine's fixed stand-in rules (`stubs.rs`) for its gear. Each question was tried on 'Mechs that carry the gear
+(`tools/hydra_scenarios.py --gear`), today's Hydra against itself with the change, both seatings. The answers live in
+`engine/core/src/hydra_gear.rs`, priced like everything else: damage, by what it does to the end of the battle, and heat.
+
+**KEPT**
+
+| Decision | Rule | Result (new - today's) |
+|---|---|---|
+| Stealth armor, Null / Void Signature, Chameleon on or off (`HYDRA_STEALTH`) | End Phase: next turn's guns less next turn's hits, with the systems and without, everyone where they stand; the better one | 192 - 128 (margin z +5.6) over an Emperor duel and a stealth lance; before the fix below 238 - 157, and the lance v Princess 93 - 24 (61 - 59 without), v Gladiator 92 - 26 (74 - 41 without) |
+| Shield raised (`HYDRA_SHIELD`) | Fire phase: what it would stop (absorbance against the size of the enemy's hits, by the share of its fire) against what its own best shot loses | 274 - 217, margin z +3.9 on the Black Knight; always raised lost 77 - 120 on the Atlas III |
+| PPC capacitor charged (`HYDRA_CAPACITOR`) | Only when the PPC is silent for want of a shot AND the sinks can pay for every gun of its reach with the charge in it | 505 - 493: level in wins, a little more of its 'Mech left on all four sets (margin z +2.0 at best); it only spends heat that was going to waste |
+| Where to aim at an immobile 'Mech (`HYDRA_AIM`) | The place whose loss destroys it that is worth most: damage expected + chance to destroy it this turn x the life it has left (head +7, side torso of an XL engine) | 175 - 163: small, and the aim is free |
+| Minefields (always on) | Mined hexes are closed to its moves, as an enemy's hex is (`mined_hexes`) | `tests/hydra_gear.rs`: no mine set off by walking, where Gladiator sets them off |
+
+**A stale figure, found on the way.** The kept damage figures (`move_select::fd_fingerprint`, the speed work) did not notice a one-shot launcher that had fired, a charge, a shield, a
+stealth system, or a third unit's ECM field, anti-missile system or C3 link moving. The figures were out of date for the rest of that phase, in Hydra's prices and play-out. The
+check (`BTSIM_VERIFY_FD=1 BTSIM_HYDRA_MEMO_CHECK=1`) stops at such a difference; run it on 'Mechs with NEW GEAR, not only on 3025 ones. The stealth, shield, capacitor and
+hiding trials were played again after the fix, on new seeds: the table has those numbers. The aim, LB-X, ATM / MML and standing trials were not.
+
+**Why the capacitor rule is so strict:** charging every idle PPC lost 86 - 111 (z -3.1) on an Awesome with eight light PPCs. A held charge costs 5 heat a turn
+and 5 more with the shot; where the sinks are full, that heat comes out of another gun.
+
+**TRIED AND DROPPED**
+
+| Idea | Result |
+|---|---|
+| LB-X: weigh slug against cluster by the target's open armor | 261 - 273 |
+| Always the standard round for ATM and MML | 37 - 83: today's choice (the best expected damage) is far better |
+| Shield raised in the Physical Attack Phase too | 184 - 210 |
+| Fire the capacitor, then hide a turn to recharge (the owner's idea, 2026-12-22; a lone unit, the charge counted as damage stored) | 268 - 306 (Blackjack margin z -2.7); counted at twice the worth it did worse |
+| The same, and ending the firing turn 5 or 9 hotter, the cooling counted too | worse still on the Wolfhound: 42 - 56 (one seating); before the fix 275 - 316 and 277 - 313 with the Blackjack |
+| Standing up at a walk (better shots, less ground) | 186 - 198 |
+| A targeting computer's aimed shot at a moving 'Mech (+3), when it could finish it | 171 - 168; counting progress toward it too, 170 - 169 |
+
+**Why hiding to recharge loses in a duel:** the enemy closes while the unit hides, and when it moves second it shoots anyway, so the hidden turn is not free;
+and 15 damage every other turn is less than 10 every turn. It needs somebody else in front while one hides (backlog H11).
+
+**LEFT ON THE SHARED RULE, by reasoning and not by trial:** vibroblades, Blue Shield, charge spikes (always on: each only helps in the attack it belongs to),
+bombast lasers (8 'Mechs on file), the command console (swap when the pilot is worse off), the radical heat sink, where a unit's ECM field reaches its friends
+(a field covers 6 hexes, which is most of a lance already), smoke and fire (both are in the line-of-sight numbers Hydra reads; the 5 heat of standing in a burning
+hex is not). Triple-strength myomer is served by the setup rule that keeps such a 'Mech at 9 heat.
+
+
 ## 8. Status
 
 **COMPLETE (Daniel, 2026-11-12: "I think this concludes building Hydra").** Defaults: all five switches on (Section 7,
@@ -779,4 +825,5 @@ is `INTEGRATION__BACKLOG.md` Section 4 "Hydra (H)".
 | Section 7 (Fable's list) | all built; the two weak spots were flukes (400-battle check below) |
 | Map edge (Section 7, 2026-11-17) | built, always on (the `HYDRA_EDGE_RISK` switch was removed the same day, Daniel) |
 | Fire from out of sight, artillery (2026-12-22) | built, switch `HYDRA_LOBBED`, ON by default |
+| Gear: stealth, shields, capacitors, mines (2026-12-22) | built, `hydra_gear.rs`, switches `HYDRA_STEALTH` / `HYDRA_SHIELD` / `HYDRA_CAPACITOR`, ON by default |
 | The next turn's ground (2026-12-22) | built, switch `HYDRA_LOOKAHEAD`, ON by default |

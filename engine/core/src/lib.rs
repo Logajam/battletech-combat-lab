@@ -102,6 +102,7 @@ pub mod gladiator;
 
 pub mod scenario;
 pub mod hydra;
+pub mod hydra_gear;
 pub mod caspar;
 pub mod duke;
 pub mod mm_line;

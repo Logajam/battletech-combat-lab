@@ -1595,7 +1595,7 @@ Stand attempt 2: needs 4 (G piloting skill 5 + O standing up -1). Rolled 6.
     LRM 20: needs 10 (G gunnery skill 4 + O woods on the line 1 + O partial cover 1 + R long range 4), rolled 5 -> miss [IS Ammo LRM-20: 3 shots left]
     LRM 20: needs 10 (G gunnery skill 4 + O woods on the line 1 + O partial cover 1 + R long range 4), rolled 3 -> miss [IS Ammo LRM-20: 2 shots left]
   [Ranged] Blue 2 twists its torso 1 hexside left (Red 1 is in its torso's forward arc after that).
-  [Ranged] Blue 2 -> Red 1: range 11, base TN 3 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 2); firing ['LRM 20', 'LRM 20'] (aimed at Center Torso) (weapon heat 12 of budget 12 = max 4 + sink 10 - current 1 - movement 1 - other 0; expected dmg 21.16)
+  [Ranged] Blue 2 -> Red 1: range 11, base TN 3 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 2); firing ['LRM 20', 'LRM 20'] (aimed at Head) (weapon heat 12 of budget 12 = max 4 + sink 10 - current 1 - movement 1 - other 0; expected dmg 21.16)
     LRM 20: needs 5 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 2 + R medium range 2), rolled 8 -> HIT [IS Ammo LRM-20: 0 shots left]
     LRM 20: needs 5 (G gunnery skill 4 + A you walked 1 + T target's movement -4 + O woods on the line 2 + R medium range 2), rolled 7 -> HIT [IS Ammo LRM-20: 5 shots left]
   [Ranged] Blue 3 twists its torso 1 hexside right (Red 1 is in its torso's forward arc after that).

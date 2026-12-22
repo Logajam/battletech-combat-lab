@@ -53,7 +53,7 @@ SEED = 1
 # Hydra as first built (session 24-25): every later switch off. (The map-edge risk, 2026-11-17, has no switch: Daniel
 # made it mandatory, so these play the first version WITH the edge risk.)
 FIRST_VERSION = ["HYDRA_PLAYOUT=reply", "HYDRA_MOVEMENT_ATTACKS=false", "HYDRA_MOVE_ORDER=index", "HYDRA_WAITING=false", "HYDRA_ATTENTION=range",
-                 "HYDRA_LOOKAHEAD=0", "HYDRA_LOBBED=false"]
+                 "HYDRA_LOOKAHEAD=0", "HYDRA_LOBBED=false", "HYDRA_CAPACITOR=false", "HYDRA_SHIELD=false", "HYDRA_STEALTH=false", "HYDRA_AIM=false"]
 
 VARIANTS = {
     "hydra_red__hy_duel_griffin": ("hy_duel_griffin", "Red"),
@@ -71,6 +71,10 @@ VARIANTS = {
     "hydra_noattention_blue__hy_4v4_heavy_hills": ("hy_4v4_heavy_hills", "Blue", ["HYDRA_ATTENTION=range"]),
     # 2026-12-22: Hydra firing its Arrow IV at hexes, and weighing the enemy's (HYDRA_LOBBED; its OFF path is in FIRST_VERSION)
     "hydra_both__cov_arrow_tag": ("cov_arrow_tag", "Red,Blue"),
+    # 2026-12-22: Hydra's own gear decisions (hydra_gear.rs; their OFF paths are in FIRST_VERSION): a shield, a capacitor, a Chameleon field
+    "hydra_both__cov_shield_raised": ("cov_shield_raised", "Red,Blue"),
+    "hydra_both__cov_capacitor_charged": ("cov_capacitor_charged", "Red,Blue"),
+    "hydra_both__ref_Asymptote_vs_HeatGear_seed5": ("ref_Asymptote_vs_HeatGear_seed5", "Red,Blue"),
     "hydra_first_red__hy_4v4_lance_woods": ("hy_4v4_lance_woods", "Red", FIRST_VERSION),
     "hydra_first_blue__hy_8v8_valley": ("hy_8v8_valley", "Blue", FIRST_VERSION),
     # CASPAR, the fourth bot (session 29; added in its review, 2026-11-19): a team string "caspar:TEAMS" plays those teams as

@@ -69,6 +69,16 @@ pub fn blocked_xy(b: &mut Battle, unit: UnitId) -> Vec<(i64, i64)> {
     v
 }
 
+/// The hexes closed to `unit`'s ground moves this move: the mobile enemies' (`blocked_xy`), and for a Hydra unit the mined ones too (hydra_gear.rs):
+/// a minefield attacks whoever enters, its owner's side included (Core p.156), and nothing else in a route's price says so. Not the hex it stands in.
+pub fn closed_xy(b: &mut Battle, unit: UnitId) -> Vec<(i64, i64)> {
+    let mut v = blocked_xy(b, unit);
+    v.extend(crate::hydra_gear::mined_hexes(b, unit));
+    v.sort();
+    v.dedup();
+    v
+}
+
 /// Every team rolls 2D6 for Initiative (p.39); returns the teams LOWEST roll first. Tied teams re-roll among themselves.
 /// `rolls`, if given, is filled with each team's last (deciding) roll.
 pub fn initiative_order(b: &mut Battle, teams: &[String], rolls: Option<&mut crate::fasthash::IndexMap<String, i64>>) -> Vec<String> {

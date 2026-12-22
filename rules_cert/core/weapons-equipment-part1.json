@@ -1262,7 +1262,7 @@
    ],
    "note": "The pod helps the whole team of the 'Mech that fired it.",
    "record": "76a9dc71bc",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-e0b83b62"
   },
   {
    "id": "CR-WEQ1-INARC-BEACON",
@@ -1327,7 +1327,7 @@
    "proof": "read",
    "note": "The book's own example followed turn by turn.",
    "record": "4173a87080",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-e0b83b62"
   },
   {
    "id": "CR-WEQ1-PLASMA-GENERAL",
@@ -1932,7 +1932,7 @@
     "tests/narc_indirect.rs"
    ],
    "record": "aed39822c4",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-e0b83b62"
   },
   {
    "id": "CR-WEQ1-POD-NEMESIS",
