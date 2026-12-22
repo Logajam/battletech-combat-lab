@@ -49,7 +49,7 @@ GitHub logistics.
 
 ## Working rules (details in PROJECT_MAP Section 7)
 
-- **Checks run on the PUBLIC repo** (the owner, 2026-12-17: stop running or waiting on GitHub Actions in the private repo; sync to `Logajam/battletech-combat-lab` and run the checks there). Copy the tree (minus `rules/`, `reference_art/`) to a branch of the public clone, open a PR there, let its checks pass, merge it, then merge the private PR. Local `run_checks.py --full` still runs before.
+- **Checks run on the PUBLIC repo** (the owner, 2026-12-17: stop running or waiting on GitHub Actions in the private repo; sync to `Logajam/battletech-combat-lab` and run the checks there). Copy the tree (minus `rules/`, `reference_art/`) to a branch of the public clone, open a PR there, let its checks pass, merge it, then merge the private PR. **That run is the ONE full run** (the owner, 2026-12-22: "so long as they're the same, if they pass in one, they pass in the other"; "may as well use the public repo because free compute over there"): do NOT also run `run_checks.py --full` locally. It counts for the private repo only while the files are the same, so compare the two trees before merging (`git ls-tree -r` of both, without the two private folders); if they differ, sync again. Local runs are for trying a change while building it, or for when GitHub's checks are unavailable.
 - **Never name the owner** (the owner, 2026-12-17: names and email addresses are to be scrubbed "just to avoid being casually scraped"; the hard scrub of existing text follows before the move to the BattleROM repo). In NEW docs, code comments, commit messages and PR text write "the owner", never a personal name or an email address. Quote his decisions with a date and his words, attributed to "the owner". Existing text keeps its names until that scrub.
 - **The rulebook beats house rules** (Daniel, 2026-10-21: "Follow the rules,
   not my calls"): where the Core Rulebook answers it and an earlier call of
@@ -90,7 +90,7 @@ GitHub logistics.
   with a NOTE that looks like a pass; read the NOTE lines of the run.
 - **When to run the checks (Daniel, 2026-12-09):** while a branch is being worked on, hold the suite until the
   branch is about to be merged ("I would of held off on running checks until it was time to actually merge this
-  entire branch"); then run `--full` once. A single check that a change needs to be seen working (e.g.
+  entire branch"); then let the public pull request run the full checks once (above; not locally as well). A single check that a change needs to be seen working (e.g.
   `check_play.py` for a play rule) may still be run on its own.
 - **After every change** (the checks themselves; run them at merge time, above):
   - Run `python tests/run_checks.py`: it picks the checks from the files
@@ -104,7 +104,7 @@ GitHub logistics.
     change meant to alter results) and the MegaMek bridge's parity check
     (`tests/check_bridge_parity.py --quick`) run one after the other
     (`check_rust_reference.py --parity` does both in one run, every battle
-    in full: thorough, but 2.5x slower). `--list` shows the choice and why. **Before a merge: `--full`**
+    in full: thorough, but 2.5x slower). `--list` shows the choice and why. **Before a merge: `--full`, on the public pull request**
     (every Rust and website check) **if the engine, tools or checks changed**; a pull request that changes
     ONLY website files (`engine/lab/web`, `engine/wasm/web`, the page checks) runs the targeted level (the website checks and
     the Lab server: no reference battles, no cargo tests; the owner, 2026-12-18: "I'd be happy to include 4 and 5 too"),
