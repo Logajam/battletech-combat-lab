@@ -3518,7 +3518,7 @@ FALL (failed backward level change PSR at 1011): Awesome AWS-8Q takes 8 falling 
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
   [Movement] Blue 1: 1011 S -> fell at 1011 S after 2 MP (1 hexes) of a planned Walk to 1009 S.
 Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 4.
-  Success - Awesome AWS-8Q is standing (remaining running MP 0).
+  Success - Awesome AWS-8Q is standing (remaining walking MP 0).
   [Movement] Blue 1: ends at 1011 S, Walk (3 MP, 1 hexes, 1 heat).
   [Ranged] Firing order: Blue 3 declares next (big guns first: expected 7.2).
   [Ranged] Firing order: Blue 4 declares next (big guns first: expected 3.3).

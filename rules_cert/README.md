@@ -61,8 +61,8 @@ fingerprint of the rule's summary text, whose words are private). Notes are in o
 
 ## The evidence
 
-- `engine/core/tests/core_cert.rs`: `cargo test --profile checks -p btsim_core --test core_cert`. Not part of the normal checks. A test named `gap_...`
-  passes while the gap is there; when it fails, the gap was closed: turn the test round and certify the rule again.
+- `engine/core/tests/core_cert.rs`: `cargo test --profile checks -p btsim_core --test core_cert`. The normal checks run it, but for
+  the tests named `gap_...`: such a test passes while the gap is there; when it fails, the gap was closed: turn the test round and certify the rule again.
 - The weapon tables: the rules library's own `weapons_table_check.py` (in its newest BattleROM audit folder) compares every row with `mechsim/equipment.json`.
 - The Cluster Hits, Hit Location and skill multiplier tables were compared cell by cell with the library's summary.
 

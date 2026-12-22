@@ -2053,7 +2053,7 @@ FALL (failed backward level change PSR at 0602): Atlas AS7-K takes 10 falling da
   Seatbelt check: needs 5. Rolled 8. Pilot unharmed.
   [Movement] Blue 1: 0602 NW -> fell at 0602 NW after 2 MP (1 hexes) of a planned Walk to 0703 SW.
 Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 7.
-  Success - Atlas AS7-K is standing (remaining running MP 0).
+  Success - Atlas AS7-K is standing (remaining walking MP 0).
   [Movement] Blue 1: ends at 0602 NW, Walk (3 MP, 1 hexes, 1 heat).
   [Movement select] Blue 3: score 205.898 = dealt 52.78 x1.18 + (HP 281.0 - received 2.47 x1.00 - PSR 0.00) / enemy future 1.94 x my future 1.00 [enemy held at 1117; 106 spots with LOS]
   [Movement] Blue 3: 0812 SW -> 1116 S, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
@@ -2092,7 +2092,7 @@ FALL (failed backward level change PSR at 0602): Atlas AS7-K takes 10 falling da
   Seatbelt check: needs 5. Rolled 6. Pilot unharmed.
   [Movement] Blue 1: 0602 NW -> fell at 0602 NW after 2 MP (1 hexes) of a planned Walk to 0703 SW.
 Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 4.
-  Success - Atlas AS7-K is standing (remaining running MP 0).
+  Success - Atlas AS7-K is standing (remaining walking MP 0).
   [Movement] Blue 1: ends at 0602 NW, Walk (3 MP, 1 hexes, 1 heat).
   [Movement select] Blue 3: score 149.087 = dealt 0.82 x1.00 + (HP 281.0 - received 1.51 x0.99 - PSR 0.00) / enemy future 1.89 x my future 1.00 [two-ply, 120 of 680 spots (grid search) x 570 replies (short list); modeled reply Red 3 -> 0816 NE Run]
   [Movement] Blue 3: 1116 S -> 1513 S, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)

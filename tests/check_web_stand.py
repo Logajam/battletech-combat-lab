@@ -114,11 +114,11 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + (PHONE
     else await send({});
   }
   ok(prop, 'the prone \'Mech was asked for its fire'); ok(stands > 0, 'and for its stand');
+  await page.waitForTimeout(1500);   // the last real question's own look-ups are answered
   // 4. a push, on a made-up question: the engine's own list is tested in core_cert.rs
   await page.evaluate(() => { const me = S.units.find((u) => u.team === S.myTeam), foe = S.units.find((u) => u.team !== S.myTeam);
     const arm = ['Left Arm', 'Right Arm']; window.__sent = null; window.send = (a) => { window.__sent = a; };
-    S.seq = 1e6; S.req = { kind: 'physical', unit: me.id, target: foe.id, target_name: foe.name, base_tn: 5, kinds: [], attacks: [...arm.map((l) => ({ kind: 'punch', name: `punch (${l})`, limb: [l], target: foe.id, tn: 5, damage: 6, heat: 0, effect: null })), { kind: 'push', name: 'push', limb: arm, target: foe.id, tn: 4, damage: 0, heat: 0, effect: 'to 0503' }], blocked: [] };
-    me.prone = false; HANDLERS.physical(S.req); redraw(); });
+    S.seq = 1e6; me.prone = false; take({ units: S.units, log: [], kind: 'physical', name: me.name, unit: me.id, target: foe.id, target_name: foe.name, base_tn: 5, kinds: [], attacks: [...arm.map((l) => ({ kind: 'punch', name: `punch (${l})`, limb: [l], target: foe.id, tn: 5, damage: 6, heat: 0, effect: null })), { kind: 'push', name: 'push', limb: arm, target: foe.id, tn: 4, damage: 0, heat: 0, effect: 'to 0503' }], blocked: [] }); });
   await page.waitForTimeout(900); await shot('push');
   const pushes = await page.evaluate(() => [...document.querySelectorAll('[data-act="pb"][data-key^="push|"]')].map((e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { w: Math.round(r.width), h: Math.round(r.height), top: !!t && (t === e || e.contains(t)), text: e.textContent }; }));
   ok(pushes.length === 2 && pushes.every((p) => p.top && /Push/.test(p.text) && p.h >= 18), 'a Push box at each arm, nothing over it: ' + JSON.stringify(pushes));
