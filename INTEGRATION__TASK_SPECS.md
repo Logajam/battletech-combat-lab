@@ -43,7 +43,7 @@ then copies the better bot. T2 and T4 can ride along. (3) T11, the Rust port. (4
 | T10 Automatic checks on GitHub (write-up is Python-era: rewrite for the Rust checks first) | D5 | Sonnet | - |
 | T15 Low-poly reference models: the other 31 'Mechs | E3b | Opus | - (the AI sheets are in `reference_art/ai_sheets/`) |
 | T16 The MegaMek bots' missing brains (stealth / concealment / radical HS / unjam / aimed shots / audit) | B | Sonnet | - |
-| T17 'Mech UMU movement under water (backlog N7) - WAITS ON DANIEL'S WATER-MOVEMENT NOTES | C | Opus | - |
+| T17 'Mech UMU movement under water (backlog N7) - goes after VTOLs (stage 6 of the unit types plan) | C | Opus | - |
 | Review queue (m), (o), (p) | - | the top model when on hand; (n) lapses when the port's stage 9 retires `fastcore/` | - |
 
 ---
@@ -193,9 +193,8 @@ entry that holds its numbers. Checks identical before and after (they are off, s
 
 ## T17. 'Mech UMU movement under water (backlog N7; Daniel, 2026-11-20: "Underwater movement and firing, we should be able to get that up and running too")
 
-**2026-12-22: now part of `INTEGRATION__UNIT_TYPES_PLAN.md`, stage 3 (elevation and depth), which answers questions 1 and 2 below in part.**
-**STATUS (2026-11-20): planned, not built - waits on Daniel.** PROJECT_MAP C7(b): Daniel worked out how water movement
-should go in another conversation (about improving MegaMek), "to be brought over when this is picked up". Ask for it first.
+**STATUS (2026-12-22): planned, not built; waits on nobody.** The owner has no water-movement notes: "Last i checked water exists and has rules, but submarine movement was the missing
+piece. VTOL movement solves that." So it is stage 6 of `INTEGRATION__UNIT_TYPES_PLAN.md`: the VTOL stage's elevation and arrows, counted downward. The four questions below are settled by it.
 
 **What is already built (Core pp.127-128, F36 / G6):** water states (ground / partial / submerged / wading), the water line,
 energy weapons only from submerged locations (+ torpedoes), the Underwater Attacks Table (leg weapons, Kick Location Table),
@@ -212,7 +211,8 @@ submerged and cannot use UMU. Submarine movement (Total Warfare, ground-movement
 speed, not below the hex's depth nor above the surface, must be above the bottom to move or turn; backward moves may change
 depth. Crush depth: TO:AR p.40 ("Extreme Depths"). Hull breaches: TW p.121 / Core p.128 as now.
 
-**Design questions for Daniel (with the notes from his other conversation):**
+**The four design questions, settled 2026-12-22:** 1: every depth, with the VTOL's guard on search time (plan Section 11). 2: TW 99, water as negative levels. 3: every bot sees the moves
+through the shared list (plan Section 7a). 4: yes, one test board, made with the stage. As they were asked:
 1. A unit's depth inside the water column is new state (`Mech::umu_depth`): the movement search would gain a third
    dimension (hex, facing, depth). Search every depth, or a few (just under the surface, mid-water, the bottom)?
 2. Line of sight between units at different depths of one deep hex: the engine's LOS reads levels; a UMU unit's level is
