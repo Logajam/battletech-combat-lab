@@ -1,3 +1,10 @@
+### 2026-12-22 (CR-SPREAD-NUMBERS) - A hit spread carries the armor and structure it is summed over (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "Keep going, try the damage location sums next". CAUSE of the cost (about 9 % of a Gladiator 4v4): a hit spread (what a shot at one side may strike) held copies of the locations' names, and every sum over it looked each name up again, about a million times in two turns.
+(1) `structure_weight::Row` holds the chance, the armor and the structure, read when the spread is made; every caller uses its spread at once, on the unit as it stands. The hit tables hand out their fixed names (`once_pure`, `physical::table_rolls`) with no copies.
+(2) `multipliers` prices each size of damage group once: a missile launcher's groups are alike.
+Measured by instructions (valgrind, one battle, same seed): Gladiator 2v2 3.7 % less, Gladiator 4v4 9.0 %, Princess 4v4 0.3 %. By processor time a Gladiator 4v4 was about 10 % faster.
+Results: 80 scenarios (2 battles, 8 turns) and 16 full battles (Gladiator, Princess, Hydra) gave the same records before and after. The reference battles are for the merge's check run.
+
 ### 2026-12-22 (CR-SHOT-QUOTES) - A special weapon's reach and hit are worked out once a decision, not once a distance (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "Keep going, try the special weapons pricing next". CAUSE of the cost (about 20 % of a Gladiator 4v4): a weapon with ammunition or firing choices was priced from scratch for every distance and target number, though only the chance to hit changes with those.
 `fire_modes::Quote`, kept by the planners that live for one movement decision (`new_shared`): for each weapon and kind of shot, its reach, its rates of fire, and for each number of shots and range bracket the fixed part of the target number and the worth of one hit. `Planner::quoted` then only works out the chance to hit. Artillery, homing rounds, artillery cannons and Narc are priced in full as before, and so is everything outside a movement decision (declaring fire, what a person sees).
@@ -60,7 +67,7 @@ NOT fixed: the size of a run in memory (backlog, LONG RUNS). The reference battl
 ### 2026-12-22 (CR-UNIT-TYPES-SPEC-1) - The build spec for tracked vehicles
 The owner, 2026-12-22: "whats the next set of questions needed to create this build spec?", then his answers (plan Section 15a). New file `INTEGRATION__UNIT_TYPES_SPEC_1.md`: groundwork, tracked vehicles and hex
 sharing in 25 steps with rules records, code places and tests; the shrinking bases of the 2026-11-21 play mockup redone as hexes that fit exactly; his weapon-grid places checked against the 500 files. Plan Section 16 sets
-Core's building rules beside TW's for him. Documents only.
+Core's building rules beside TW's for him; he then put off buildings that can be entered, for every unit type. Documents only.
 
 ### 2026-12-22 (CR-UNIT-TYPES-PLAN) - The plan for vehicles, infantry, ProtoMechs, QuadVees and LAMs
 The owner, 2026-12-22: "start planning how to implement: LAMs, Quadvees, Vehicles, infantry, and protomechs. Including all motive types", with "a list of questions that need my
