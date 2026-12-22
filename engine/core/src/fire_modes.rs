@@ -376,7 +376,10 @@ pub fn tc_eligible(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan) -> boo
 }
 
 pub fn range_mod(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan, distance: i64) -> Option<i64> {
-    let wr = weapon_range(b, u, w, plan)?;
+    range_mod_of(&weapon_range(b, u, w, plan)?, distance)
+}
+
+fn range_mod_of(wr: &RangeSpec, distance: i64) -> Option<i64> {
     if let Some(floor) = wr.floor {
         return if floor <= distance && distance <= wr.long { Some(0) } else { None };
     }
@@ -393,7 +396,10 @@ pub fn range_mod(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan, distance
 }
 
 pub fn bracket(b: &mut Battle, u: UnitId, w: ItemId, plan: &ShotPlan, distance: i64) -> Option<&'static str> {
-    let wr = weapon_range(b, u, w, plan)?;
+    bracket_of(&weapon_range(b, u, w, plan)?, distance)
+}
+
+fn bracket_of(wr: &RangeSpec, distance: i64) -> Option<&'static str> {
     if distance <= wr.short {
         Some("short")
     } else if distance <= wr.medium {
@@ -754,6 +760,16 @@ impl<'a> std::ops::Deref for AdjustRef<'a> {
 }
 
 /// Prices one attacker's special weapons against one target.
+/// What does not change with the distance or the target number for one weapon's kind of shot (`Planner::quotes`).
+struct Quote {
+    range: Option<RangeSpec>,
+    /// an ordinary attack (`Planner::value`'s last line); the others are priced in full every time
+    ordinary: bool,
+    /// (shots, bracket) -> (what is added to the target number besides the range, the worth of one hit)
+    parts: Vec<(i64, Option<&'static str>, i64, f64)>,
+    rates: Option<Vec<i64>>,
+}
+
 pub struct Planner<'a> {
     pub attacker: UnitId,
     pub target: UnitId,
@@ -771,22 +787,26 @@ pub struct Planner<'a> {
     /// The same for an ordinary weapon's shot: (weapon, distance, pre_tn) -> (expected damage, heat), None = it cannot fire there. A special weapon's is
     /// in `memo`. Only for a planner made by `new_shared` (speed, 2026-12-22: one shot was priced again for every movement heat, side and firing arc).
     ordinary: HashMap<(ItemId, i64, i64), Option<(f64, i64)>>,
+    /// (weapon, number of its kind of shot in `kinds`) -> its `Quote`, for a `new_shared` planner (speed, 2026-12-22: every distance and target number
+    /// worked out the reach, the damage and the cluster table again)
+    quotes: HashMap<(ItemId, usize), Quote>,
 }
 
 impl<'a> Planner<'a> {
     pub fn new(attacker: UnitId, target: UnitId, adjust: &'a dyn TnAdjust, ams_share: f64, pod_values: HashMap<ItemId, f64>, hex_offset: Option<i64>) -> Planner<'a> {
-        Planner { attacker, target, adjust: AdjustRef::Borrowed(adjust), ams_share, pod_values, hex_offset, kinds_cache: HashMap::default(), memo: HashMap::default(), ordinary: HashMap::default(), keep_weapons: false, weapons: None }
+        Planner { attacker, target, adjust: AdjustRef::Borrowed(adjust), ams_share, pod_values, hex_offset, kinds_cache: HashMap::default(), memo: HashMap::default(), ordinary: HashMap::default(), quotes: HashMap::default(), keep_weapons: false, weapons: None }
     }
 
     /// A planner that shares its adjuster (movement scoring keeps one adjuster for many planners).
     pub fn new_shared(attacker: UnitId, target: UnitId, adjust: std::rc::Rc<dyn TnAdjust>, ams_share: f64) -> Planner<'static> {
-        Planner { attacker, target, adjust: AdjustRef::Shared(adjust), ams_share, pod_values: HashMap::default(), hex_offset: None, kinds_cache: HashMap::default(), memo: HashMap::default(), ordinary: HashMap::default(), keep_weapons: true, weapons: None }
+        Planner { attacker, target, adjust: AdjustRef::Shared(adjust), ams_share, pod_values: HashMap::default(), hex_offset: None, kinds_cache: HashMap::default(), memo: HashMap::default(), ordinary: HashMap::default(), quotes: HashMap::default(), keep_weapons: true, weapons: None }
     }
 
     /// Forget what was priced (a person changed a weapon's mode or ammunition: the next question is priced afresh).
     pub fn forget(&mut self) {
         self.memo.clear();
         self.ordinary.clear();
+        self.quotes.clear();
         self.weapons = None;
     }
 
@@ -863,6 +883,78 @@ impl<'a> Planner<'a> {
         Some((p * self.hit_worth(b, w, &plan), tn))
     }
 
+    /// `value` for shot kind number `kind` of `kinds`, from its kept `Quote` when this is a `new_shared` planner. With BTSIM_CHECK_CACHES set, every
+    /// answer is checked against `value`'s.
+    fn quoted(&mut self, b: &mut Battle, w: ItemId, kind: usize, plan: &ShotPlan, distance: i64, pre_tn: i64) -> Option<(f64, i64)> {
+        if !self.keep_weapons {
+            return self.value(b, w, plan, distance, pre_tn);
+        }
+        let got = self.from_quote(b, w, kind, plan, distance, pre_tn);
+        if crate::fasthash::check_caches() {
+            let fresh = self.value(b, w, plan, distance, pre_tn);
+            assert_eq!(got.map(|(v, tn)| (v.to_bits(), tn)), fresh.map(|(v, tn)| (v.to_bits(), tn)), "a kept quote went stale (weapon {}, distance {}, number {})", w, distance, pre_tn);
+        }
+        got
+    }
+
+    fn quote(&mut self, b: &mut Battle, w: ItemId, kind: usize, plan: &ShotPlan) -> &mut Quote {
+        let a = self.attacker;
+        self.quotes.entry((w, kind)).or_insert_with(|| Quote {
+            range: weapon_range(b, a, w, plan),
+            ordinary: !plan.hex_attack() && !matches!(plan.kind.as_str(), "homing" | "artillery" | "distant") && !wp::is_art_cannon(b, a, w) && !electronics::is_narc(b, a, w),
+            parts: Vec::new(),
+            rates: None,
+        })
+    }
+
+    fn from_quote(&mut self, b: &mut Battle, w: ItemId, kind: usize, plan: &ShotPlan, distance: i64, pre_tn: i64) -> Option<(f64, i64)> {
+        let q = self.quote(b, w, kind, plan);
+        if !q.ordinary {
+            return self.value(b, w, plan, distance, pre_tn);
+        }
+        let wr = q.range.as_ref()?;
+        let rm = range_mod_of(wr, distance)?;
+        let br = bracket_of(wr, distance);
+        let kept = q.parts.iter().find(|(shots, at, ..)| *shots == plan.shots && *at == br).map(|(_, _, add, worth)| (*add, *worth));
+        let (add, worth) = match kept {
+            Some(k) => k,
+            None => {
+                let mut plan = plan.clone();
+                plan.bracket = self.damage_bracket(w, br);
+                let add = self.adjust.adjust(b, w, br, Some(&plan)) + plan.tn() + area_immobile_fix(b, self.attacker, w, self.target);
+                let worth = self.hit_worth(b, w, &plan);
+                self.quote(b, w, kind, &plan).parts.push((plan.shots, br, add, worth));
+                (add, worth)
+            }
+        };
+        let tn = pre_tn + rm + add;
+        Some((crate::combat::hit_probability(tn) * worth, tn))
+    }
+
+    /// The bracket and the rates of fire of shot kind number `kind`, as `bracket` and `rate_options` give them.
+    fn bracket_at(&mut self, b: &mut Battle, w: ItemId, kind: usize, plan: &ShotPlan, distance: i64) -> Option<&'static str> {
+        if !self.keep_weapons {
+            return bracket(b, self.attacker, w, plan, distance);
+        }
+        self.quote(b, w, kind, plan).range.as_ref().and_then(|wr| bracket_of(wr, distance))
+    }
+
+    fn rates_of(&mut self, b: &mut Battle, w: ItemId, kind: usize, plan: &ShotPlan) -> Vec<i64> {
+        let a = self.attacker;
+        if !self.keep_weapons {
+            return rate_options(b, a, w, plan);
+        }
+        if let Some(r) = self.quote(b, w, kind, plan).rates.clone() {
+            if crate::fasthash::check_caches() {
+                assert_eq!(r, rate_options(b, a, w, plan), "kept rates of fire went stale (weapon {})", w);
+            }
+            return r;
+        }
+        let r = rate_options(b, a, w, plan);
+        self.quote(b, w, kind, plan).rates = Some(r.clone());
+        r
+    }
+
     /// What one hit of an ordinary attack is worth: expected damage after the target's AMS, plus effects.
     fn hit_worth(&mut self, b: &mut Battle, w: ItemId, plan: &ShotPlan) -> f64 {
         let (a, t) = (self.attacker, self.target);
@@ -901,12 +993,15 @@ impl<'a> Planner<'a> {
         let a = self.attacker;
         let name = b.units[a].side_name.clone().unwrap_or_default();
         let mut options: Vec<(ShotPlan, f64)> = Vec::new();
-        for plan in self.kinds(b, w) {
-            if let Some(got) = self.value(b, w, &plan, distance, pre_tn) {
-                let br = bracket(b, a, w, &plan, distance);
-                let mut p = plan.clone();
+        // the number in `kinds` of each option
+        let mut numbers: Vec<usize> = Vec::new();
+        for (kind, plan) in self.kinds(b, w).into_iter().enumerate() {
+            if let Some(got) = self.quoted(b, w, kind, &plan, distance, pre_tn) {
+                let br = self.bracket_at(b, w, kind, &plan, distance);
+                let mut p = plan;
                 p.bracket = self.damage_bracket(w, br);
                 options.push((p, got.0));
+                numbers.push(kind);
             }
         }
         if options.is_empty() {
@@ -925,23 +1020,20 @@ impl<'a> Planner<'a> {
         });
         let chosen = from_bin.or(chosen);
         let mut plan = if let Some(p) = chosen { p } else if options.len() > 1 { crate::stubs::stub_munition_choice(b, &name, w, a, &options, warn) } else { options[0].0.clone() };
-        let mut worth = options.iter().find(|(p, _)| *p == plan).map(|(_, v)| *v);
-        let rates = rate_options(b, a, w, &plan);
+        let at = options.iter().position(|(p, _)| *p == plan).expect("the plan is one of the options");
+        let (kind, mut worth) = (numbers[at], options[at].1);
+        let rates = self.rates_of(b, w, kind, &plan);
         if rates.len() > 1 {
             let mut priced: Vec<(i64, f64)> = Vec::new();
             for n in &rates {
                 let mut p = plan.clone();
                 p.shots = *n;
-                priced.push((*n, self.value(b, w, &p, distance, pre_tn).unwrap().0));
+                priced.push((*n, self.quoted(b, w, kind, &p, distance, pre_tn).unwrap().0));
             }
             let chosen = b.player.unit(&name).and_then(|c| c.shots.get(&w)).copied().filter(|n| priced.iter().any(|(s, _)| s == n));
             plan.shots = match chosen { Some(n) => n, None => crate::stubs::stub_rate_of_fire(b, &name, a, w, &priced, warn) };
-            worth = priced.iter().find(|(n, _)| *n == plan.shots).map(|(_, v)| *v);
+            worth = priced.iter().find(|(n, _)| *n == plan.shots).expect("the rate is one of those priced").1;
         }
-        let worth = match worth {
-            Some(v) => v,
-            None => self.value(b, w, &plan, distance, pre_tn).unwrap().0,
-        };
         Some((plan, worth))
     }
 
