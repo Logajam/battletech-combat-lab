@@ -268,9 +268,13 @@ async function boot() {
   // REPLAY MODE (play.html?replay=1: the Lab's Replay tab): no game is started; tt_layer.js shows the record left in localStorage "bm_replay"
   if (new URLSearchParams(location.search).get("replay")) { addEventListener("load", () => TT.replayBoot()); return; }
   let resume = new URLSearchParams(location.search).get("resume");
+  // CAME BACK BY ITSELF = nobody pressed Resume just now: the front page's automatic resume (?back=1), or this page opened again with no request (below).
+  // A request in the address (?resume=1) counts once: it is taken out of the address when the game is up, so the same page reloaded or restored by the
+  // phone later is a return too (the owner, 2026-12-22: "when I reopened the game the "Welcome back" pop up did not").
+  let cameBack = !!qs.get("back");
   // COMING BACK (a phone that was switched off, a tab the browser dropped): this page is opened again with nothing to start. If a game was
   // left unfinished it is resumed here, straight to the question, not through the Lab's front page.
-  if (!GAME && !resume) { try { if (!localStorage.getItem("bm_play_setup") && localStorage.getItem(SAVE_KEY)) resume = "1"; } catch (e) { /* storage off */ } }
+  if (!GAME && !resume) { try { if (!localStorage.getItem("bm_play_setup") && localStorage.getItem(SAVE_KEY)) { resume = "1"; cameBack = true; } } catch (e) { /* storage off */ } }
   // the desktop Lab starts a game the same way the browser build does (the Lab leaves the setup in localStorage, this page starts the battle): saves,
   // REC, Modify and resuming are then the same page code in both builds; ?game=N (a game the desktop server started itself) still works
   let hasSetup = false; try { hasSetup = !!localStorage.getItem("bm_play_setup"); } catch (e) { /* storage off */ }
@@ -303,8 +307,9 @@ async function boot() {
   }
   if (!GAME) { setPhase("No game"); ask('<h3>No game</h3><div class="msg">Start one from the setup (set a team to Human, then Play).</div><div class="row"><button data-act="lab">Return to setup</button></div>'); } else {
     loop();
-    // an abandoned game that came back by itself (the Lab's automatic resume): said once, with a way to the main menu
-    if (qs.get("back")) { history.replaceState(null, "", location.pathname + "?resume=1"); showCard('<b>Welcome back</b><div class="msg">Your game was left unfinished and has been picked up where it stopped. Close this to keep playing, or go to the main menu.</div><div class="row"><button class="sm" data-act="lab">Main menu</button></div>'); }
+    // a game that came back by itself: said each time, with a way to the main menu
+    if (resume === "1") history.replaceState(null, "", location.pathname);
+    if (cameBack) { showCard('<b>Welcome back</b><div class="msg">Your game was left unfinished and has been picked up where it stopped. Close this to keep playing, or go to the main menu.</div><div class="row"><button class="sm" data-act="lab">Main menu</button></div>'); }
   }
 }
 // AN ONLINE WATCHER (play.html?online=1&watch=1, opened by the lobby of a page that joined with "Watch a game"): no engine runs here. The host's

@@ -567,6 +567,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-welcome-back) WELCOME BACK 2026-12-22**: `play_report.js` boot (`cameBack`, the address after a resume); Change Record CR-WELCOME-BACK.
 - **(cr-results-breakdown) RESULTS BREAKDOWN AND SHARING 2026-12-22**: `runs.rs` `unit_teams` / `breakdown`, `lab_breakdown.js` (tables, columns, `csvCell` / `runCsv`, `runSummary`); Change Record CR-RESULTS-BREAKDOWN.
 - **(cr-win-rate-range) RESULTS TAB HONESTY 2026-12-22**: `lab_results.js` `wilson95` / `leadByChance` / `leadText` / `driversText`, `play_report.js` `teamDrivers`; Change Record CR-WIN-RATE-RANGE.
 - **(cr-duke) DUKE, MAKAMEK'S BOT 2026-12-19**: `duke.rs` (all of it: the departures list at its top against MakaMek's `src/MakaMek.Bots` at 17ae50d), `princess_fire.rs` `FireControl::sum_all`, the hooks in `gladiator_bots.rs`, `clubs.rs` gate, `lab_options.js` sliders; Change Record CR-DUKE; its shutdown, `heat.rs` `overheat_checks` + `duke::power_request`, CR-DUKE-SHUTDOWN.
