@@ -15,6 +15,7 @@ use crate::mech_state::*;
 use crate::move_attacks::{self};
 use crate::move_eval::{Candidate, MoveEvaluator};
 use crate::move_options::{self, Opt, PathNotes, StateKey};
+use crate::state_key::StateNo;
 use crate::physical::{PhysPlanner, Worth};
 use crate::ranged_combat::Pick;
 use crate::pyfmt::Fx;
@@ -895,7 +896,7 @@ struct ShortListCache {
 }
 
 /// short_list_states: the reply states the first mover looks at when it ends at state c.
-fn short_list_states(b: &mut Battle, cache: &mut ShortListCache, c: &Opt, prepared2: &[Opt], other: UnitId, first_mover: UnitId, them: &Side, psr: &mut HashMap<(Label, &'static str, &'static str, i64, i64), f64>) -> Vec<Opt> {
+fn short_list_states(b: &mut Battle, cache: &mut ShortListCache, c: &Opt, prepared2: &[Opt], other: UnitId, first_mover: UnitId, them: &Side, psr: &mut HashMap<StateNo, f64>) -> Vec<Opt> {
     if !cache.built {
         let mut best: IndexMap<(Label, &'static str), Opt> = IndexMap::default();
         for o in prepared2 {
@@ -925,7 +926,7 @@ fn short_list_states(b: &mut Battle, cache: &mut ShortListCache, c: &Opt, prepar
             None => {
                 let s = move_options::turned_option(&o, facing);
                 cache.turned.insert(key, s.clone());
-                psr.insert((s.label.clone(), s.facing_compass, s.mode, s.fc, s.mp_spent), them.psr_for_opt(b, &s));
+                psr.insert(s.key5(), them.psr_for_opt(b, &s));
                 s
             }
         };
@@ -937,14 +938,10 @@ fn short_list_states(b: &mut Battle, cache: &mut ShortListCache, c: &Opt, prepar
 // =============================================================================================================
 // the choice
 // =============================================================================================================
-type PsrMap = HashMap<(Label, &'static str, &'static str, i64, i64), f64>;
+type PsrMap = HashMap<StateNo, f64>;
 
 pub fn psr_by_state(b: &Battle, side: &Side, prepared: &[Opt]) -> PsrMap {
-    prepared.iter().map(|o| ((o.label.clone(), o.facing_compass, o.mode, o.fc, o.mp_spent), side.psr_for_opt(b, o))).collect()
-}
-
-fn cand_psr_key(c: &Candidate) -> (Label, &'static str, &'static str, i64, i64) {
-    (c.hex.clone(), c.facing, c.mode, c.fc, c.mp_spent)
+    prepared.iter().map(|o| (o.key5(), side.psr_for_opt(b, o))).collect()
 }
 
 /// _opponent_options: the reachable states a modeled second mover could end in. Fills `them.notes`.
@@ -985,7 +982,7 @@ fn modeled_reply(b: &mut Battle, c: &Opt, rc: &mut ReplyCtx, them: &mut Side, me
         let reply_rows = |b: &mut Battle, ev2: &mut MoveEvaluator, them: &Side, me: &Side, states: &[Opt], psr: &PsrMap| -> Vec<(f64, Candidate)> {
             let mut rows = Vec::new();
             for cand in ev2.evaluate(b, &c.label, c.facing_compass, c.fc, c.mode, c.mp_spent, states, true) {
-                let p = psr[&cand_psr_key(&cand)];
+                let p = psr[&cand.key5()];
                 rows.push((them.obj(cand.dealt, cand.received, me.exp(cand.side_on_defender), them.exp(cand.side_on_mover), p), cand));
             }
             rows
@@ -1212,9 +1209,9 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
     if prepared1.is_empty() {
         return (None, "no reachable spot".into(), None, None);
     }
-    let mut prepared_by_key: HashMap<(Label, &'static str, &'static str, i64), usize> = HashMap::default();
+    let mut prepared_by_key: HashMap<StateNo, usize> = HashMap::default();
     for (i, o) in prepared1.iter().enumerate() {
-        prepared_by_key.insert((o.label.clone(), o.facing_compass, o.mode, o.fc), i);
+        prepared_by_key.insert(o.key4(), i);
     }
     let (o_facing, o_fc, o_mode, o_mp) = (b.units[other].facing.clone(), b.units[other].move_fc, b.units[other].move_mode.clone(), b.units[other].mp_spent);
     let own = own_search(b, mover);
@@ -1237,8 +1234,8 @@ fn choose_normal(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool
             static_cands = ev1.evaluate(b, &enemy_label, &o_facing, o_fc, &o_mode, o_mp, &prepared1, true);
         }
     }
-    let static_dealt: HashMap<(Label, &'static str, &'static str, i64), f64> = static_cands.iter().map(|c| (c.key4(), c.dealt)).collect();
-    let dealt_for = move |o: &Opt| static_dealt.get(&(o.label.clone(), o.facing_compass, o.mode, o.fc)).copied().unwrap_or(0.0);
+    let static_dealt: HashMap<StateNo, f64> = static_cands.iter().map(|c| (c.key4(), c.dealt)).collect();
+    let dealt_for = move |o: &Opt| static_dealt.get(&o.key4()).copied().unwrap_or(0.0);
 
     let two_ply = moves_first && b.cfg.b("MOVEMENT_TWO_PLY");
     let other_name = b.units[other].side_name.clone().unwrap_or_default();

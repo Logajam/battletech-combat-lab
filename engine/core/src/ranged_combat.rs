@@ -53,7 +53,7 @@ pub fn blocked_set(v: &Option<Value>) -> HashSet<Hex> {
 
 /// Minimum Movement (p.49): a 'Mech with at least 1 MP may run into the hex directly in front of it even without the
 /// MP it would normally cost. Returns the (x, y, facing, fc, mode, mp_spent) state or None.
-pub fn minimum_move(b: &Battle, u: UnitId, sx: i64, sy: i64, facing: i64, run_budget: i64, seen: &HashSet<(i64, i64, i64, i64, String, i64)>, level_limit: terrain_rules::GroundLimit) -> Option<(i64, i64, i64, i64, String, i64)> {
+pub fn minimum_move(b: &Battle, u: UnitId, sx: i64, sy: i64, facing: i64, run_budget: i64, seen: &dyn Fn(&crate::move_options::StateKey) -> bool, level_limit: terrain_rules::GroundLimit) -> Option<crate::move_options::StateKey> {
     if run_budget < 1 {
         return None;
     }
@@ -70,8 +70,8 @@ pub fn minimum_move(b: &Battle, u: UnitId, sx: i64, sy: i64, facing: i64, run_bu
     if cost <= run_budget {
         return None;
     }
-    let key = (fx, fy, facing, 1, "Run".to_string(), run_budget);
-    if seen.contains(&key) {
+    let key = (fx, fy, facing, 1, "Run", run_budget);
+    if seen(&key) {
         return None;
     }
     Some(key)
@@ -159,7 +159,7 @@ pub fn path_to_cached(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64
     };
     if standup_mp.is_none() {
         let (dx, dy) = hex_geometry::FACING_DELTAS[start_facing as usize];
-        if fc == 1 && pick.mode == "Run" && state == (sx + dx, sy + dy, start_facing) && mp == budget && minimum_move(b, u, sx, sy, start_facing, budget, &HashSet::default(), level_limit).is_some() {
+        if fc == 1 && pick.mode == "Run" && state == (sx + dx, sy + dy, start_facing) && mp == budget && minimum_move(b, u, sx, sy, start_facing, budget, &|_| false, level_limit).is_some() {
             return Some(vec![("forward", state, mp)]);
         }
     }
@@ -250,8 +250,8 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
     }
     // Minimum Movement's one step notes its own terrain PSRs (when the board has any)
     if standup_mp.is_none() && psrs.is_none() {
-        if let Some(key) = minimum_move(b, u, sx, sy, start_facing, run_budget, &HashSet::default(), level_limit) {
-            if key == (x, y, facing, pick.fc, pick.mode.clone(), pick.mp_spent) && terrain_rules::has_psr_terrain(&b.board) {
+        if let Some(key) = minimum_move(b, u, sx, sy, start_facing, run_budget, &|_| false, level_limit) {
+            if key == (x, y, facing, pick.fc, crate::move_options::mode_str(&pick.mode), pick.mp_spent) && terrain_rules::has_psr_terrain(&b.board) {
                 let here = &b.board.hexes[m.hex.as_deref().unwrap()];
                 let info = &b.board.hexes[&pick.hex];
                 let (a, r) = terrain_rules::step_psrs(Some(here), info, false);

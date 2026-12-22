@@ -86,7 +86,7 @@
    ],
    "proof": "read",
    "record": "5becbb3f8a",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-APX-MISC-COMBAT-1-OWN-HEX-TERRAIN-NOT-INTERVENING",
@@ -223,7 +223,7 @@
     "tests/drawn_stand_charge.rs"
    ],
    "record": "ec9485fdf6",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-APX-MISC-COMBAT-11-CHARGE-COUNTS-TARGET-HEX",
@@ -250,7 +250,7 @@
    ],
    "proof": "read",
    "record": "398fe5d7d7",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-APX-MISC-COMBAT-13-PHYSICAL-WEAPON-HIT-TABLE",
@@ -264,7 +264,7 @@
    ],
    "proof": "read",
    "record": "a7c0315336",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c4bbde8e"
   },
   {
    "id": "CR-APX-MISC-COMBAT-14-PUSH-DIRECTLY-AHEAD",

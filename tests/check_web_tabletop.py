@@ -88,7 +88,10 @@ const { chromium } = require('playwright');
   await page.locator('#ztilt').click(); await page.waitForTimeout(150); const c6 = await cam(); out.tiltBtn = [c5.tilt, c6.tilt];
   await page.locator('#zfit').click(); await page.waitForTimeout(300); out.fit = await cam();
   out.hexAt = await page.evaluate(([x, y]) => MV.hexAt(x, y), [cx, cy]);
-  await page.mouse.move(cx, cy); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up(); await page.waitForTimeout(200);
+  await page.mouse.move(cx, cy); await page.mouse.down();
+  // held until the card opens, 10 s at most: on a busy machine one slow 3D frame outlasted a fixed 0.9 s, so the page saw press and release together
+  await page.waitForFunction(() => document.getElementById('insp').classList.contains('open'), null, { timeout: 10000 }).catch(() => {});
+  await page.mouse.up(); await page.waitForTimeout(200);
   // the overlay UI (Section 14, L5): a long press opens the inspector on that hex
   out.card = await page.evaluate(() => { const c = document.getElementById('insp'); return c.classList.contains('open') ? c.querySelector('.t2').textContent.replace(/^(Hex|Context) · /, "").replace(/^hex/, "Hex").slice(0, 30) : null; });
   await page.keyboard.press('Escape');

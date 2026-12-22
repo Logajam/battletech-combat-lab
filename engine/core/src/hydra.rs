@@ -549,7 +549,7 @@ fn xy(b: &Battle, u: UnitId) -> Option<(i64, i64)> {
 /// The EXCHANGE ORACLE for one enemy: per prepared option, (damage I deal it, damage it deals me). An enemy that has
 /// moved is taken where it stands (fixed pose); one that has not is a ghost: in its hex, having walked, turned to face
 /// each option.
-fn exchange(b: &mut Battle, ev: &mut MoveEvaluator, mover: UnitId, enemy: UnitId, prepared: &[Opt], index: &HashMap<(Label, &'static str, &'static str, i64), usize>, my_exp: &[f64; 4], its_exp: &[f64; 4]) -> Vec<(f64, f64)> {
+fn exchange(b: &mut Battle, ev: &mut MoveEvaluator, mover: UnitId, enemy: UnitId, prepared: &[Opt], index: &HashMap<crate::state_key::StateNo, usize>, my_exp: &[f64; 4], its_exp: &[f64; 4]) -> Vec<(f64, f64)> {
     let mut out = vec![(0.0, 0.0); prepared.len()];
     let label = b.units[enemy].hex.clone().unwrap();
     let e_xy = hex_geometry::parse_hex_label(&label).unwrap();
@@ -924,9 +924,9 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
     if prepared.is_empty() {
         return (None, "no reachable spot".into());
     }
-    let mut index: HashMap<(Label, &'static str, &'static str, i64), usize> = HashMap::default();
+    let mut index: HashMap<crate::state_key::StateNo, usize> = HashMap::default();
     for (i, o) in prepared.iter().enumerate() {
-        index.insert((o.label.clone(), o.facing_compass, o.mode, o.fc), i);
+        index.insert(o.key4(), i);
     }
 
     let (mine, theirs) = ledger(b, mover);
@@ -1500,8 +1500,8 @@ fn movement_attack(b: &mut Battle, mover: UnitId, me: &mut Side, standup_mp: Opt
             if one.is_empty() {
                 continue;
             }
-            let mut idx: HashMap<(Label, &'static str, &'static str, i64), usize> = HashMap::default();
-            idx.insert((one[0].label.clone(), one[0].facing_compass, one[0].mode, one[0].fc), 0);
+            let mut idx: HashMap<crate::state_key::StateNo, usize> = HashMap::default();
+            idx.insert(one[0].key4(), 0);
             for (e, _, _, _) in tables {
                 if *e == t {
                     continue;

@@ -1,6 +1,6 @@
 // Translated from INTEGRATION__weapon_rules.py (session 22): per-weapon special rules keyed off the weapon's name.
 use crate::battle::{Battle, UnitId};
-use crate::equipment::{is_torpedo_name, ItemId};
+use crate::equipment::{is_torpedo_name, CanonFacts, ItemId};
 use crate::pyfmt::Num;
 
 pub const DEFAULT_GROUPING: i64 = 5;
@@ -27,7 +27,10 @@ pub fn is_streak(b: &Battle, u: UnitId, w: ItemId) -> bool {
 }
 
 pub fn grouping_size(b: &Battle, u: UnitId, w: ItemId) -> i64 {
-    let n = wnorm(b, u, w);
+    b.units[u].items[w].facts().grouping
+}
+
+pub fn grouping_of(n: &str) -> i64 {
     GROUPING_BY_FAMILY.iter().find(|(f, _)| n.contains(f)).map_or(DEFAULT_GROUPING, |(_, s)| *s)
 }
 
@@ -65,6 +68,40 @@ pub fn canonical_name(b: &mut Battle, u: UnitId, w: ItemId) -> std::sync::Arc<st
     let cached: std::sync::Arc<str> = norm(&c).into();
     b.units[u].items[w].canonical = Some(cached.clone());
     cached
+}
+
+/// What the canonical name says (`CanonFacts`), kept on the item after the first asking.
+pub fn canon(b: &mut Battle, u: UnitId, w: ItemId) -> CanonFacts {
+    if let Some(f) = b.units[u].items[w].memo.canon {
+        if crate::fasthash::check_caches() {
+            assert_eq!(f, canon_of(&canonical_name(b, u, w)), "a weapon's canonical name changed after it was read");
+        }
+        return f;
+    }
+    let f = canon_of(&canonical_name(b, u, w));
+    b.units[u].items[w].memo.canon = Some(f);
+    f
+}
+
+fn canon_of(n: &str) -> CanonFacts {
+    CanonFacts {
+        atm: n.contains("ATM"),
+        mml: n.contains("MML"),
+        mortar: n.contains("MORTAR"),
+        taser: n.contains("TASER"),
+        tsemp: n.contains("TSEMP"),
+        nail_gun: n.contains("NAIL") || n.contains("RIVET"),
+        ultra: n.contains("ULTRAAC"),
+        rotary: n.contains("ROTARYAC"),
+        lbx: n.contains("LBXAC"),
+        hag: n.starts_with("CLHAG"),
+        silver_bullet: n.contains("SBGR") || n.contains("SILVERBULLET"),
+        mpod: n.contains("MPOD"),
+        mga: n.ends_with("MGA") || n.contains("MACHINEGUNARRAY"),
+        heavy_gauss: n.contains("HEAVYGAUSS") && !n.contains("IMPROVED"),
+        artillery: crate::weapon_profiles::artillery_of(n),
+        variable: crate::weapon_profiles::variable_of(n),
+    }
 }
 
 pub fn vsp_modifier(bracket: Option<&str>) -> i64 {

@@ -1,6 +1,5 @@
 // Translated from INTEGRATION__princess_modern.py and the Group / posture parts of INTEGRATION__princess_group.py: the
 // modern Princess's movement ranker (BasicPathRanker.rankPath) and what she knows because there is a battle around her.
-use crate::move_options::Label;
 use crate::fasthash::HashMap;
 
 use crate::attack_resolution as ar;
@@ -538,16 +537,16 @@ fn physical_value(b: &mut Battle, attacker: UnitId, a_xy: (i64, i64), a_label: &
 // =============================================================================================================
 // the choice
 // =============================================================================================================
-type Key5 = (Label, i64, &'static str, i64, i64);
+type Key5 = crate::state_key::StateNo;
 type Est = (f64, f64, f64);
 
 fn key_of(o: &Opt) -> Key5 {
-    (o.label.clone(), o.facing, o.mode, o.fc, o.mp_spent)
+    o.key5()
 }
 
 fn moved_estimates(b: &mut Battle, mover: UnitId, other: UnitId, prepared: &[Opt], ev: &mut MoveEvaluator) -> HashMap<Key5, Est> {
     let (olabel, ofacing, ofc, omode, omp) = (b.units[other].hex.clone().unwrap(), b.units[other].facing.clone(), b.units[other].move_fc, b.units[other].move_mode.clone(), b.units[other].mp_spent);
-    let cands: HashMap<(Label, &'static str, &'static str, i64), crate::move_eval::Candidate> = ev.evaluate(b, &olabel, &ofacing, ofc, &omode, omp, prepared, true).into_iter().map(|c| (c.key4(), c)).collect();
+    let cands: HashMap<crate::state_key::StateNo, crate::move_eval::Candidate> = ev.evaluate(b, &olabel, &ofacing, ofc, &omode, omp, prepared, true).into_iter().map(|c| (c.key4(), c)).collect();
     let enemy_xy = hex_geometry::parse_hex_label(&olabel).unwrap();
     let other_facing = hex_geometry::compass_to_facing(&ofacing).unwrap();
     let other_tmm = ar::target_tmm(&b.units[other]);
@@ -557,7 +556,7 @@ fn moved_estimates(b: &mut Battle, mover: UnitId, other: UnitId, prepared: &[Opt
     let other_prone = b.units[other].prone;
     let mut out = HashMap::default();
     for o in prepared {
-        let c = cands.get(&(o.label.clone(), o.facing_compass, o.mode, o.fc));
+        let c = cands.get(&o.key4());
         let (mine, mut theirs) = c.map_or((0.0, 0.0), |c| (c.dealt, c.received));
         let mut physical_mine = 0.0;
         if hex_distance(o.hex_xy(), enemy_xy) <= 1 {
