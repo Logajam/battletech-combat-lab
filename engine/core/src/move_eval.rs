@@ -194,6 +194,7 @@ pub struct PairInfo {
 }
 
 pub fn pair_info(b: &Battle, a: (i64, i64), t: (i64, i64), ah: Height, th: Height) -> Option<PairInfo> {
+    let _m = crate::memtag::scope("los_memo");
     // INTEGRATION__los_cache.pair_info: each line is traced once and remembered until the smoke changes (Battle::
     // board_changed empties the table). The Python keeps one table per height pair and empties only the standing /
     // standing one when smoke changes; this empties them all (RUST_PORT "Found on the way" 7).
@@ -355,6 +356,7 @@ fn clamp_tn(t: i64) -> i64 {
 
 impl MoveEvaluator {
     pub fn new(b: &mut Battle, mover: UnitId, defender: UnitId) -> MoveEvaluator {
+        let _m = crate::memtag::scope("move_evaluator");
         let defender_immobile = is_immobile(&b.units[defender]);
         let mover_cond = ar::firing_conditions(b, mover);
         let defender_cond = ar::firing_conditions(b, defender);

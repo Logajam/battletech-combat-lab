@@ -438,6 +438,7 @@ fn half_round(b: &mut Battle, units: &mut [Unit], movers: &[usize], opposing: &[
 /// The start of the Movement Phase: estimate where each side's enemies will end, for every team with a Gladiator
 /// unit that faces two or more enemies on the board.
 pub fn plan_turn(b: &mut Battle) {
+    let _m = crate::memtag::scope("legate");
     b.legate.plans.clear();
     b.legate.own.clear();
     b.legate.vision.clear();
