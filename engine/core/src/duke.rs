@@ -290,10 +290,18 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, other: UnitId, moves_first
         ev.defender_physical = false;
         let cands = ev.evaluate(b, &flabel, &ffacing, ffc, &fmode, fmp, &prepared, false);
         let by_key: HashMap<(Label, &'static str, &'static str, i64), &crate::move_eval::Candidate> = cands.iter().map(|c| (c.key4(), c)).collect();
+        // the spots of one hex follow each other: its arcs to the enemy are worked out once, not again for each facing (speed, 2026-12-22)
+        let mut seen_from: Option<((i64, i64), [i64; 6])> = None;
         for o in &prepared {
             let s = scores.get_mut(&key(o)).unwrap();
+            let here = o.hex_xy();
+            let arcs = match seen_from {
+                Some((hex, arcs)) if hex == here => arcs,
+                _ => arcs::arcs_between(here, foe_xy),
+            };
+            seen_from = Some((here, arcs));
             // an enemy in this spot's rear arc, seen or not (MakaMek counts every enemy)
-            if arcs::arcs_between(o.hex_xy(), foe_xy)[o.facing as usize] == REAR {
+            if arcs[o.facing as usize] == REAR {
                 s.rear += 1;
             }
             if let Some(c) = by_key.get(&(o.label.clone(), o.facing_compass, o.mode, o.fc)) {

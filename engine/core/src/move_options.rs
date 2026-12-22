@@ -312,6 +312,68 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
     out
 }
 
+/// Everything besides the board that `reduced_options` reads for a unit already on the board and not standing up, with no hexes left out.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ReachKey {
+    hex: String,
+    facing: String,
+    mp: [i64; 3],
+    level_limit: terrain_rules::GroundLimit,
+    blocked: Vec<Hex>,
+    jump_only: Option<bool>,
+    boosters: bool,
+    walk_only: bool,
+    void: bool,
+}
+pub type Reached = (Vec<StateKey>, PathNotes);
+
+impl ReachKey {
+    fn of(b: &Battle, u: UnitId) -> Option<ReachKey> {
+        let m = &b.units[u];
+        let mut blocked: Vec<Hex> = blocked_hexes(b, u).into_iter().collect();
+        blocked.sort();
+        Some(ReachKey {
+            hex: m.hex.clone()?,
+            facing: m.facing.clone(),
+            mp: [compute_walk_mp(m), compute_running_mp(m), crate::water::jump_mp(b, u)],
+            level_limit: crate::mech_state::ground_limit(m),
+            blocked,
+            jump_only: m.jump_only,
+            boosters: m.jump_boosters_on,
+            walk_only: crate::fire_modes::walk_only_for_unjam(m),
+            void: crate::equipment_systems::active_stealth(m).contains(&"void_signature"),
+        })
+    }
+}
+
+/// The most answers `Battle::reach_memo` holds; the oldest goes first.
+const REACH_MEMO_MAX: usize = 16;
+
+/// `reduced_options` for an enemy (or a friend) whose move is being guessed at: where it could end, no hex left out. Kept until the board or
+/// anything in `ReachKey` changes (speed, 2026-12-22: every unit that moved first worked out every waiting enemy's reach again). With
+/// BTSIM_CHECK_CACHES set, every kept answer is checked against a fresh one.
+pub fn possible_ends(b: &Battle, u: UnitId) -> Reached {
+    let fresh = || reduced_options(b, u, &HashSet::default(), None, None);
+    // a withdrawing unit's moves also depend on the way home
+    let key = if crate::withdrawal::on(b) { None } else { ReachKey::of(b, u) };
+    let Some(key) = key else { return fresh() };
+    let kept = b.reach_memo.borrow().iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone());
+    if let Some(got) = kept {
+        if crate::fasthash::check_caches() {
+            let f = fresh();
+            assert!(f.0 == got.0 && f.1.psrs == got.1.psrs && f.1.hazard == got.1.hazard, "a unit's kept reach went stale (unit {})", u);
+        }
+        return (*got).clone();
+    }
+    let got = std::sync::Arc::new(fresh());
+    let mut memo = b.reach_memo.borrow_mut();
+    if memo.len() >= REACH_MEMO_MAX {
+        memo.remove(0);
+    }
+    memo.push((key, got.clone()));
+    (*got).clone()
+}
+
 /// reduced_options: the reachable end states after the Section 5c reduction, in a stable order. `exclude`: the hexes
 /// occupied by other units (cannot be ended in). Returns the states and the PSR / hazard notes of this search.
 pub fn reduced_options(b: &Battle, u: UnitId, exclude: &HashSet<(i64, i64)>, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> (Vec<StateKey>, PathNotes) {

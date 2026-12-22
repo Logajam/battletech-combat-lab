@@ -72,34 +72,48 @@ fn moves(b: &Battle, u: UnitId, label: &str, level_limit: terrain_rules::GroundL
     out
 }
 
-/// Can this unit get from `start` to any hex in `goal`, over as many turns as it likes?
-pub fn reaches(b: &Battle, u: UnitId, start: &str, goal: &HashSet<String>, cache: &mut HashMap<(String, bool), HashSet<String>>) -> bool {
-    let m = &b.units[u];
-    let level_limit = crate::mech_state::ground_limit(m);
-    for jumping in [false, true] {
-        if jumping && compute_jump_mp(m) <= 0 {
-            break;
-        }
-        let mut seen: HashSet<String> = HashSet::default();
-        seen.insert(start.to_string());
-        let mut queue: VecDeque<String> = VecDeque::new();
-        queue.push_back(start.to_string());
-        while let Some(here) = queue.pop_front() {
-            if goal.contains(&here) {
-                return true;
+/// Can one unit get from a hex to any hex in `goal`, over as many turns as it likes? Asked for many starts in a row: what it learns is kept.
+pub struct Reach<'g> {
+    goal: &'g HashSet<String>,
+    /// (hex, jumping) -> the hexes one step (or jump) away
+    moves: HashMap<(String, bool), HashSet<String>>,
+    /// the starts found to reach the goal, walking [0] and jumping [1]: a search that comes upon one is done (speed, 2026-12-22: every start of a
+    /// deployment edge searched its way across the board again)
+    good: [HashSet<String>; 2],
+}
+
+impl<'g> Reach<'g> {
+    pub fn new(goal: &'g HashSet<String>) -> Reach<'g> {
+        Reach { goal, moves: HashMap::default(), good: Default::default() }
+    }
+
+    /// From `start`; always asked for the same unit `u`.
+    pub fn from(&mut self, b: &Battle, u: UnitId, start: &str) -> bool {
+        let m = &b.units[u];
+        let level_limit = crate::mech_state::ground_limit(m);
+        for jumping in [false, true] {
+            if jumping && compute_jump_mp(m) <= 0 {
+                break;
             }
-            let key = (here.clone(), jumping);
-            if !cache.contains_key(&key) {
-                cache.insert(key.clone(), moves(b, u, &here, level_limit, jumping));
-            }
-            for nxt in cache[&key].iter() {
-                if seen.insert(nxt.clone()) {
-                    queue.push_back(nxt.clone());
+            let mut seen: HashSet<String> = HashSet::default();
+            seen.insert(start.to_string());
+            let mut queue: VecDeque<String> = VecDeque::new();
+            queue.push_back(start.to_string());
+            while let Some(here) = queue.pop_front() {
+                if self.goal.contains(&here) || self.good[jumping as usize].contains(&here) {
+                    self.good[jumping as usize].insert(start.to_string());
+                    return true;
+                }
+                for nxt in self.moves.entry((here, jumping)).or_insert_with_key(|(here, _)| moves(b, u, here, level_limit, jumping)).iter() {
+                    if !seen.contains(nxt) {
+                        seen.insert(nxt.clone());
+                        queue.push_back(nxt.clone());
+                    }
                 }
             }
         }
+        false
     }
-    false
 }
 
 pub struct StartHexes {
@@ -113,7 +127,7 @@ pub fn start_hexes(b: &Battle, u: UnitId, edge: &str) -> StartHexes {
     let sd = b.cfg.i("DEPLOYMENT_STUCK_DEPTH");
     let far: HashSet<String> = band(b, opposite_edge(edge), sd.max(dd)).into_iter().collect();
     let mut good_cache: HashMap<String, bool> = HashMap::default();
-    let mut moves_cache: HashMap<(String, bool), HashSet<String>> = HashMap::default();
+    let mut reach = Reach::new(&far);
     let mut usable = |depth: i64| -> (Vec<String>, Vec<String>) {
         let (mut ok, mut stuck) = (Vec::new(), Vec::new());
         for label in band(b, edge, depth) {
@@ -121,7 +135,7 @@ pub fn start_hexes(b: &Battle, u: UnitId, edge: &str) -> StartHexes {
                 continue;
             }
             if !good_cache.contains_key(&label) {
-                let g = reaches(b, u, &label, &far, &mut moves_cache);
+                let g = reach.from(b, u, &label);
                 good_cache.insert(label.clone(), g);
             }
             if good_cache[&label] {
@@ -207,14 +221,14 @@ pub fn zone_walk_on(b: &Battle, u: UnitId, boxes: &[bool; 9]) -> StartHexes {
     let sd = b.cfg.i("DEPLOYMENT_STUCK_DEPTH");
     let goal: HashSet<String> = zone_hexes(b, &[false, false, false, false, true, false, false, false, false]).into_iter().collect();
     let mut good_cache: HashMap<String, bool> = HashMap::default();
-    let mut moves_cache: HashMap<(String, bool), HashSet<String>> = HashMap::default();
+    let mut reach = Reach::new(&goal);
     let mut usable = |depth: i64| -> (Vec<String>, Vec<String>) {
         let (mut ok, mut stuck) = (Vec::new(), Vec::new());
         for label in zone_entry_band(b, boxes, depth) {
             if terrain_rules::walk_on_cost(&b.board.hexes[&label], terrain_rules::max_level_change(false, false), false).is_none() {
                 continue;
             }
-            let g = *good_cache.entry(label.clone()).or_insert_with(|| reaches(b, u, &label, &goal, &mut moves_cache));
+            let g = *good_cache.entry(label.clone()).or_insert_with(|| reach.from(b, u, &label));
             if g { ok.push(label); } else { stuck.push(label); }
         }
         (ok, stuck)

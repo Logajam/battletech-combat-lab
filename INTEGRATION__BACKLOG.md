@@ -579,6 +579,9 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-bot-repeats) THE OTHER BOTS' REPEATED LOOK-UPS 2026-12-22**: `bttt.rs` `Known`, `move_options.rs` `possible_ends` / `ReachKey` (is anything missing from the key?), `deployment.rs` `Reach`, `attack_resolution.rs` `Gunner`; Change Record CR-BOT-REPEATS.
+- **(cr-princess-repeats) PRINCESS'S KEPT FIRE ESTIMATE 2026-12-22**: `princess_fire.rs` `struck` / `struck_at` / `Plan`, `weapon_selection.rs` `ordinary_shot`, `fire_modes.rs` `planned`, `princess.rs` `Footing`; Change Record CR-PRINCESS-REPEATS.
+- **(cr-princess-middle) PRINCESS'S KEPT ENEMY VIEW 2026-12-22**: `princess_modern.rs` `Group::stand`, `middles` (can an enemy change during one choice?); Change Record CR-PRINCESS-MIDDLE.
 - **(cr-core-seven) SEVEN CORE RULES 2026-12-22**: `orchestrator.rs` (`stand_deciding`, `after_fall_midmove`, `declare_rest`: is the mode kept everywhere?), `electronics.rs` `in_field_hostile_to`, `attack_resolution.rs` `prop_limb`, `play_questions.js` `standNext` / `standPlan`, `tools/rules_cert.py` `code_at` / `parts`; Change Record CR-CORE-SEVEN.
 - **(cr-spread-numbers) HIT SPREADS WITH NUMBERS 2026-12-22**: `structure_weight.rs` `Row` / `hit_spread` (is any spread kept past damage?), `multipliers`; Change Record CR-SPREAD-NUMBERS.
 - **(cr-shot-quotes) KEPT SHOT QUOTES 2026-12-22**: `fire_modes.rs` `Quote`, `quoted` / `from_quote` / `rates_of` (does anything kept there depend on distance beyond the bracket?); Change Record CR-SHOT-QUOTES.
