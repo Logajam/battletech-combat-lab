@@ -19,7 +19,7 @@
    "proof": "read",
    "note": "Each unit moves once, one at a time, before any attack.",
    "record": "326777dc23",
-   "at": "2026-12-22-b626ebee"
+   "at": "2026-12-22-5a72eebd"
   },
   {
    "id": "CR-MOVE-HIDDEN-UNITS-SELECTION",
@@ -96,7 +96,7 @@
    ],
    "note": "A prone 'Mech declares walk or run before its first try and keeps it, stood up or not.",
    "record": "a2472f92ca",
-   "at": "2026-12-22-b626ebee"
+   "at": "2026-12-22-5a72eebd"
   },
   {
    "id": "CR-MOVE-STANDING-STILL",
@@ -272,7 +272,7 @@
    "proof": "read",
    "note": "A failed roll on the way stops the move there.",
    "record": "de6858752a",
-   "at": "2026-12-22-b626ebee"
+   "at": "2026-12-22-5a72eebd"
   },
   {
    "id": "CR-MOVE-LEVEL-CHANGE",
@@ -538,7 +538,7 @@
    "note": "A 'Mech that cannot get up (gyro or legs gone) is turned by the game, not its player.",
    "gap": "down-turn",
    "record": "63960e6f0b",
-   "at": "2026-12-22-b626ebee"
+   "at": "2026-12-22-5a72eebd"
   },
   {
    "id": "CR-MOVE-DROPPING-TO-GROUND",

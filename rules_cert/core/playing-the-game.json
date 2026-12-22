@@ -593,7 +593,7 @@
    "note": "Opposite home edges, units walk on when their turn to move comes, facing and mode free, MP count from the first hex on the map, a unit that cannot enter is destroyed, heat 0, gear on or off as chosen. The loser's CHOICE of edge is not offered: it is rolled or set in the options.",
    "gap": "home-edge",
    "record": "89c4d4732e",
-   "at": "2026-12-22-b626ebee"
+   "at": "2026-12-22-5a72eebd"
   },
   {
    "id": "CR-PLAY-AMMO-BIN-LOADS",
@@ -693,7 +693,7 @@
    "proof": "read",
    "note": "The loser moves first; standing still uses the selection; immobile 'Mechs are passed over.",
    "record": "087cc432df",
-   "at": "2026-12-22-e0b83b62"
+   "at": "2026-12-22-5a72eebd"
   },
   {
    "id": "CR-PLAY-RANGED-ATTACK-PHASE-DECLARATION",
