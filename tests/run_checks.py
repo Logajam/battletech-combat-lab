@@ -3,6 +3,7 @@ tests/run_checks.py - the project's checks in one command, chosen by WHAT CHANGE
 
     python tests/run_checks.py            # the checks this change needs (from the files changed since origin/main)
     python tests/run_checks.py --full     # every Rust and website check: ALWAYS before a merge (CLAUDE.md)
+    python tests/run_checks.py --fresh    # ignore what an earlier run of this same tree already passed (runs resume by default: class Progress)
     python tests/run_checks.py --list     # print what would run and why, run nothing
     python tests/run_checks.py --print-level   # CI: full / pages / art / sounds / docs (pages = only website files changed: the targeted level)
     python tests/run_checks.py --full --only rust    # CI (checks.yml): the Rust half alone; `--only web` = the website group alone. They run on two machines at once
@@ -49,6 +50,7 @@ under its line. The benchmark runs last and alone, because its time only means s
 """
 
 import importlib.util
+import json
 import glob
 import os
 import shutil
@@ -61,6 +63,52 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO_ROOT, "tests"))
 
 ART_TESTS = ["test_token_shell.py", "test_token_joined.py", "test_token_volume.py", "test_lowpoly_ref.py"]
+
+
+# RESUMING A RUN (the owner, 2026-12-22: "any way to have checks at least save their progress so a partial run at least saves time when it
+# restarts?"; the container restarted twice in one hour and each time a half-finished --full run was lost). Every check that PASSES is written to
+# trial_records/progress/run_checks_<key>.json (git-ignored, on disk, so it outlives a restart), where <key> hashes the exact tree: the commit,
+# every uncommitted change, every new file's contents, and the plan flags. The next run of the same command on the SAME tree skips what already
+# passed (it prints SKIP) and runs the rest; any edit changes the key, so nothing is ever skipped on a tree it did not pass on. --fresh ignores the file.
+class Progress:
+    def __init__(self, argv):
+        import hashlib, threading
+        self.lock = threading.Lock()
+        self.fresh = "--fresh" in argv
+        def git(*a):
+            return subprocess.run(["git", *a], cwd=REPO_ROOT, capture_output=True).stdout
+        h = hashlib.sha1()
+        h.update(git("rev-parse", "HEAD"))
+        h.update(git("diff", "HEAD", "--binary"))
+        for name in sorted(git("ls-files", "--others", "--exclude-standard", "-z").split(b"\0")):
+            if name:
+                h.update(name)
+                try:
+                    h.update(open(os.path.join(REPO_ROOT, name.decode()), "rb").read())
+                except OSError:
+                    pass
+        h.update(" ".join(a for a in argv if a not in ("--fresh",)).encode())
+        self.path = os.path.join(REPO_ROOT, "trial_records", "progress", f"run_checks_{h.hexdigest()[:16]}.json")
+        self.passed = set()
+        if not self.fresh and os.path.exists(self.path):
+            try:
+                self.passed = set(json.load(open(self.path)))
+            except (OSError, ValueError):
+                pass
+
+    def has(self, name):
+        return name in self.passed
+
+    def add(self, name):
+        with self.lock:
+            self.passed.add(name)
+            os.makedirs(os.path.dirname(self.path), exist_ok=True)
+            tmp = self.path + ".tmp"
+            json.dump(sorted(self.passed), open(tmp, "w"))
+            os.replace(tmp, self.path)
+
+
+PROGRESS = None
 
 
 def run_test_file(path, args=()):
@@ -113,8 +161,16 @@ def run_web_checks():
     one's seconds are returned (the TIMES line) so the slow one shows. Exit code 77 = skipped (no node / Playwright / wasm32 target here):
     reported as a NOTE, not a failure."""
     start, out, ok = time.time(), [], True
+    todo = [sa for sa in WEB_CHECKS if not (PROGRESS and PROGRESS.has("web:" + sa[0]))]
+    if PROGRESS and len(todo) < len(WEB_CHECKS):
+        out.append("NOTE: SKIP " + ", ".join(sa[0] for sa in WEB_CHECKS if sa not in todo) + " (passed earlier on this exact tree)")
+    def one(sa):
+        r = _web_one(*sa)
+        if r[1] == 0 and PROGRESS:
+            PROGRESS.add("web:" + r[0])
+        return r
     with ThreadPoolExecutor(WEB_WORKERS) as pool:
-        results = list(pool.map(lambda sa: _web_one(*sa), WEB_CHECKS))
+        results = list(pool.map(one, todo))
     for script, code, text, secs in results:
         if code == 77:
             out.append(f"NOTE: {script} skipped - " + (text.strip().splitlines() or ["?"])[-1])
@@ -264,7 +320,9 @@ def print_level():
 def main(argv):
     if "--print-level" in argv:
         print(print_level()); return 0
+    global PROGRESS
     start = time.time()
+    PROGRESS = Progress(argv)
     want, why = plan(argv)
     print("Checks chosen by what changed:\n  " + "\n  ".join(why))
     light, heavy, web = [], [], []      # (label, function, args)
@@ -341,6 +399,11 @@ def main(argv):
     if want & {"engine", "pages"} and has_cargo:
         # the frozen answer key (the retired Python's recordings) must be unpacked before any Rust check reads it
         subprocess.run([sys.executable, os.path.join(REPO_ROOT, "tools", "unpack_answer_key.py")], cwd=REPO_ROOT, check=True)
+    # a check that passed on this exact tree before a restart is not run again (class Progress)
+    skipped = [label for label, _, _ in heavy + web + light if PROGRESS.has(label)]
+    if skipped:
+        print("\n".join(f"SKIP  {label}  (passed earlier on this exact tree; --fresh runs it again)" for label in skipped))
+        heavy, web, light = ([x for x in lst if not PROGRESS.has(x[0])] for lst in (heavy, web, light))
     if (heavy or web) and has_cargo:
         ok, seconds, output = build_everything(with_tests=bool(heavy), with_site=bool(web))
         print(f"\n{'PASS' if ok else 'FAIL'}  {seconds:5.1f}s  build      btsim + combatlab + the cargo-test programs + web_lab/, once", flush=True)
@@ -359,13 +422,16 @@ def main(argv):
         for label, job in jobs:
             ok, seconds, output = job.result()
             print(f"{'PASS' if ok else 'FAIL'}  {seconds:5.1f}s  {label}", flush=True)
+            if ok:
+                PROGRESS.add(label)
             if not ok:
                 failed += 1
                 print("    " + output.strip().replace("\n", "\n    "))
             else:                                  # a reference battle that hit its turn cap, a skipped web check, each web check's seconds...
                 print("\n".join(l for l in output.splitlines() if "NOTE:" in l or l.startswith("TIMES:")))
     print()
-    print(f"{len(jobs) - failed} of {len(jobs)} checks passed in {time.time() - start:.0f} s."
+    print(f"{len(jobs) + len(skipped) - failed} of {len(jobs) + len(skipped)} checks passed in {time.time() - start:.0f} s."
+          + (f"  ({len(skipped)} of them passed before a restart on this same tree.)" if skipped else "")
           + ("" if not failed else f"  {failed} FAILED."))
     return 1 if failed else 0
 

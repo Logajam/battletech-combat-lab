@@ -171,7 +171,7 @@ impl IndirectProfile {
 
 /// attacker's future damage per turn against target, in movement-score units.
 /// What `future_damage` reads of one unit that can change inside a phase (a fall, a mine, lava, heat): hashed with the other unit's.
-fn fd_fingerprint(b: &Battle, a: UnitId, t: UnitId) -> u64 {
+pub(crate) fn fd_fingerprint(b: &Battle, a: UnitId, t: UnitId) -> u64 {
     use std::hash::{Hash, Hasher};
     let mut h = crate::fasthash::FxHasher::default();
     for u in [a, t] {
