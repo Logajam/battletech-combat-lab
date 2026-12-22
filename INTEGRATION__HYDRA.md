@@ -672,6 +672,8 @@ cap (half of the Cataphract duels). So a spot that gives up more than half of th
 
 With 8 waits, Hydra against itself reaches the turn cap no more often than before (Wolverine duel: 5 of 20, before 10 of 20).
 
+Against the other five bots, 8 duels each, 80 battles a duel, new seeds: 2297 - 833 (73%), before 2241 - 886 (72%).
+
 *In a team it is off, because it won nothing there.* A unit that waits while its friends fight leaves them outnumbered. Tried on the
 2 v 2 and three 4 v 4 sets: each unit with its own waits (49 - 68 on the first two), no waits (62 - 58), the whole team holding back until
 somebody is hurt (96 - 102; with the wider limit 94 - 104). An early version read 136 - 97 on the three lances with one set of seeds and
@@ -710,6 +712,48 @@ a jam or the last round fired did not refresh it before the next phase. It now c
 on three, 687 - 791 on ten): widen before believing, and repeat a winner on new seeds with the other side's play checked.
 
 
+### Fire from out of sight, artillery, and lances (2026-12-22, second pass)
+
+The owner, 2026-12-22, on a unit that waits: "What happens if an enemy decides to use indirect fire or artillery on those waiting
+units?"; "Main concern is that you're not developing a doctrine thats built on exploiting the bots. Personally, I would consider any hex
+that could be seen by an enemy as potentially spotted."
+
+**Is waiting only an exploit of bots that charge?** Hydra with 8 waits, and Hydra without the look ahead, each against Hydras that wait longer
+or less (8 duels, 80 battles each, seed 21):
+
+| Against | With 8 waits | Without |
+|---|---|---|
+| a Hydra that never stops waiting | 237 - 329 | 215 - 353 |
+| a Hydra with 3 waits | 296 - 251 | 241 - 314 |
+
+So waiting is never worse than not waiting: better against anyone who comes, no worse against someone who will not. What it cannot do is beat
+an opponent with more patience; the side that has to cross the open ground loses, for people as for bots.
+
+**KEPT: the spotting rule (`could_spot_from`, `possible_spot_extra`; switch `HYDRA_LOBBED`).** A hidden hex counted as spotted only if an enemy saw it from
+where it stood. Now it also counts if an enemy that has yet to move could end its move seeing it. The play-out had a gap beside it: an enemy
+still to move was given its best direct shot and its missiles over the hill were forgotten; it now has the better of the two. *Why keep it at a
+small gain:* it is what the rules allow the enemy to do, and it costs nothing: missile lances and heavies, three sets of seeds, 778 - 707.
+
+**KEPT: artillery (`artillery_danger`, `shell_hex`).** Arrow IV, Thumper and Sniper are fired at hexes, so the evaluator, which weighs shots at units,
+read them as no danger and Hydra never fired them; no other bot did either in the test battles. Now a launcher's danger counts on every hex
+it, or a spotter, sees or could get to see, and Hydra's own launchers fire at the hex 7 to 17 away worth most (damage there and next
+door at each unit's price, friends counted against). Firing: 67 - 53 in artillery lances, z +2.8. The danger took three tries, each measured with both
+sides firing: added to the launcher's other fire for every unit, 69 - 91; shared over the side's units, 35 - 45; shared, and the shell OR the other weapons
+(one heat budget pays for one of them), 126 - 114: level, and right by the rules. The whole package in artillery lances against Hydra without it:
+140 - 99, z +2.0.
+
+**Tried for lances and dropped:**
+
+| Idea | Result |
+|---|---|
+| More or less caution (cost x 0.7, x 1.4) | level |
+| Modelling the replies of 6 units instead of 3 (1: 38 - 42) | 401 - 370 over two sets of seeds, for twice the thinking |
+| How far past a kill the fire plan piles on (1.0, 2.5; 1.5 today) | level |
+| Pricing the fall a kick can cause, both ways | 115 - 122 at the fall's damage, 96 - 102 at three times it |
+
+A count of what each bot does in lances (events, `v Gladiator`) showed Hydra taking more kicks and falling more often; pricing the falls did not change who wins.
+
+
 ## 8. Status
 
 **COMPLETE (Daniel, 2026-11-12: "I think this concludes building Hydra").** Defaults: all five switches on (Section 7,
@@ -734,4 +778,5 @@ is `INTEGRATION__BACKLOG.md` Section 4 "Hydra (H)".
 | S6 calibration | done, two passes: `btsim --ledger`, `tools/hydra_calibrate.py` (fit, fit2); FOCUS 0 by default; structure weight tested, kept at 2 |
 | Section 7 (Fable's list) | all built; the two weak spots were flukes (400-battle check below) |
 | Map edge (Section 7, 2026-11-17) | built, always on (the `HYDRA_EDGE_RISK` switch was removed the same day, Daniel) |
+| Fire from out of sight, artillery (2026-12-22) | built, switch `HYDRA_LOBBED`, ON by default |
 | The next turn's ground (2026-12-22) | built, switch `HYDRA_LOOKAHEAD`, ON by default |

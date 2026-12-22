@@ -1849,7 +1849,7 @@ Red 1: Attack Phase PSR: needs 5 (G piloting skill 5 + O kicked 0). Rolled 9.
 
 === TURN 21 ===
   Initiative: Red lost the roll, moves first (rolled Red 3, Blue 4).
-  [Movement select] Red 1: Hydra: rate 0.158 = (team 8.3 + gain 4.24 on Blue 1) / (team 70.1 + cost 9.39 + risk 0.00) (4 of 4 enemies weighed, 111 spots; 16 spots re-scored against Blue 1's best answer)
+  [Movement select] Red 1: Hydra: rate 0.157 = (team 8.3 + gain 4.24 on Blue 1) / (team 70.1 + cost 9.78 + risk 0.00) (4 of 4 enemies weighed, 111 spots; 16 spots re-scored against Blue 1's best answer)
   [Movement] Red 1: 1011 SE -> 1012 S, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Blue 1: score 411.392 = dealt 1.51 x0.91 + (HP 461.0 - received 1.41 x1.05 - PSR 0.00) / enemy future 7.81 x my future 6.97 [enemy held at 1012; 12 spots with LOS]
   [Movement] Blue 1: 0110 SE -> 0209 NE, Walk (3 MP, 1 hexes, 1 heat; budget walk 3 / run 5 / jump 0)

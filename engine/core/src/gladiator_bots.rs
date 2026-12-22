@@ -73,6 +73,39 @@ impl BotSet for GladiatorBots {
         crate::hydra::picks_move_order(b, candidates).then(|| crate::hydra::move_pick(b, candidates))
     }
 
+    fn choose_aim(&mut self, b: &mut Battle, attacker: UnitId) -> Option<crate::split_fire::Aim> {
+        use crate::split_fire::Aim;
+        let target = self.choose_target(b, attacker);
+        // Hydra with a launcher and no shot at its target shells a hex instead (hydra.rs `shell_hex`); every other bot aims at its unit target
+        if b.units[attacker].bot == "hydra" {
+            let shells = crate::team_settings::with_unit(b, attacker, |b| crate::hydra::shell_hex(b, attacker));
+            if let Some((hex, _)) = shells {
+                let no_shot = target.is_none_or(|t| crate::bot_targets::dry_declare_as(b, attacker, t, false).is_none_or(|(_, dmg, _)| dmg <= 0.0));
+                if no_shot {
+                    return Some(Aim::Hex(hex));
+                }
+            }
+        }
+        target.map(Aim::Unit)
+    }
+
+    fn next_secondary_aim(&mut self, b: &mut Battle, attacker: UnitId, _primary: &crate::split_fire::Aim, done: &[crate::split_fire::Aim]) -> Option<Option<crate::split_fire::Aim>> {
+        use crate::split_fire::Aim;
+        if b.units[attacker].bot != "hydra" {
+            return None;
+        }
+        if done.iter().any(|a| matches!(a, Aim::Hex(_))) {
+            return Some(None);
+        }
+        // Hydra's launchers go off beside its other weapons, at the hex worth most (None: no such shot, the usual split-fire rule)
+        crate::team_settings::with_unit(b, attacker, |b| crate::hydra::shell_hex(b, attacker)).map(|(hex, _)| Some(Aim::Hex(hex)))
+    }
+
+    fn hex_declaration(&mut self, b: &mut Battle, ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
+        let shells = crate::team_settings::with_unit(b, ctx.attacker, |b| crate::hydra::shell_hex(b, ctx.attacker));
+        crate::hex_attack::HexChoice { weapons: shells.filter(|(h, _)| *h == ctx.hex).map_or(Vec::new(), |(_, w)| w), twist: None }
+    }
+
     #[allow(unused)]
     fn choose_declaration(&mut self, b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId, target: UnitId) -> DeclChoice {
         // this unit's team settings while it decides (team_settings.rs)

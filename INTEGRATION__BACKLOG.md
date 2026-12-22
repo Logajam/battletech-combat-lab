@@ -6,7 +6,7 @@ through the lists and purge any task that has already been completed.").
 **This file is THE list.** Every to-do, bug, wish, idea, rules check and review item lives here and nowhere else.
 - A new item goes into the section that fits (Bugs, Wishes, Rules, Bots, Research, Parked), under its area.
 - Items keep their old labels (P20, H3, C7, CL18...): code comments, the Change Record and `INTEGRATION__HISTORY.md` cite them.
-  A new item takes the next free number of its letter (the next P is P42).
+  A new item takes the next free number of its letter (the next P is P43).
 - A finished item LEAVES this file: write it up in `INTEGRATION__CHANGE_RECORD.md` (marked REVIEW PENDING) and add a line to
   the REVIEW QUEUE at the end of this file. Nothing marked DONE / FIXED / BUILT stays in the lists.
 - Long design records stay in their own files (pointed to from the item): `INTEGRATION__TASK_SPECS.md` (T write-ups),
@@ -104,6 +104,12 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 ### 2a. Play page (BattleROM)
 
+- P42. CONTEXT BUTTON 2 DOES A JOB (the owner, 2026-12-22: "Using 2 to open the inspector seems a waste"; Back up there: "Sure.  And maybe a short cut to the weapons tab during the firing phase.").
+  After the 2026-12-25 release; not started. Today it is the three dots (`moreHtml`, `play_panels.js`), which open the inspector on the phase's tab.
+  - Movement Phase: "Back up", the same switch as the Hex tab's (`data-act="opt" data-k="back"`), lit while on, grey when the unit cannot.
+  - Weapon Attack Phase: "Weapons", opening the Weapons tab, as the dots already do. Physical Attack and End Phases: the dots, unchanged.
+  - Press and hold opens the inspector on the phase's tab in every phase. Check both words fit the 390 px phone bar (Next target is 46 px wide, two lines); `tests/check_web_spot.py` finds the button by `data-act="more"`.
+  - Later, a new unit type's rare action takes the button first (`INTEGRATION__UNIT_TYPES_PLAN.md` Section 9e).
 - P35. GROUP 2 CONTROLS (from P33 (b); Daniel's design, 2026-12-08). Checked against the code 2026-12-19 (the owner: "Some of these were built I think"):
   BUILT: (a) prop arm (no question, the other arm greys out); (b) pick up a club (`sw-club` button in the Hex tab, the engine obeys it: `clubs::maybe_pick_up`);
   (c) vibroblade, retractable blade and shield modes (Weapons tab list; spikes need none: a person's spikes always count in a charge); (d) tied ammo bins
@@ -525,6 +531,8 @@ the same names)
   at a walk; the spotter value counts only when no friend sees the enemy.
 - H9. MASC / SUPERCHARGER: Hydra uses the shared rule (every other turn). Choosing them with the move lost 181 - 217 in two duels, and why
   is not known: look at battles before trying again.
+- H10. ARTILLERY, the rest: a hidden launcher asking a friend to spot the HEX (it fires only where it sees or a TAG marks), special rounds, the
+  other bots (Gladiator, Princess, CASPAR fired no artillery in the test battles: MegaMek's bots do).
 - H8. THINKING TIME: the next turn's ground (2026-12-22) about doubles a lone unit's thinking time. Ideas: share the enemies' reachable
   states between the spots of one decision; skip the look when no enemy can reach a shot next turn.
 
@@ -577,6 +585,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(cr-weapon-choice-speed) FASTER WEAPON CHOICE 2026-12-22**: `weapon_selection.rs` `best_subset`, `fire_modes.rs` `ordinary_price` / `price_for` (does a kept price outlive what it was read from?); Change Record CR-WEAPON-CHOICE-SPEED.
 - **(cr-core-certification) THE CORE CERTIFICATION 2026-12-22**: `rules_cert/` (spot-check entries marked "Read"), `tools/rules_cert.py` (how a change is found: `Code`, `changes`), `engine/core/tests/core_cert.rs`; Change Record CR-CORE-CERTIFICATION.
 - **(cr-shared-labels) SHARED HEX NAMES 2026-12-22**: `move_options.rs` `Label` and the keys that use it, `move_select.rs` `closing_fallback` (skips hexes no nearer than the best), `mech_state.rs` `is_aes`, `arcs.rs` `norm_ends_with`; Change Record CR-SHARED-LABELS.
+- **(cr-hydra-lobbed) HYDRA, FIRE FROM OUT OF SIGHT AND ARTILLERY 2026-12-22**: `hydra.rs` `possible_spot_extra`, `artillery_danger` (the share, the shell OR the other weapons), `shell_hex` (heat, arc, friends in the blast), `gladiator_bots.rs` `choose_aim`; Change Record CR-HYDRA-LOBBED.
 - **(cr-hydra-come) HYDRA MAKES THE ENEMY COME 2026-12-22**: `hydra.rs` `look_ahead` / `next_exchange` / `Ground` (the coin toss for Initiative, the count of waits), `move_select.rs` `fd_fingerprint` (anything else `future_damage` reads that it misses?), `human_bots.rs` `choose_tag`; Change Record CR-HYDRA-COME.
 - **(cr-long-runs-2) LONG RUNS 2026-12-22**: `run_store.rs` (`Store`, `Tally`, `add_piece`), `runs.rs` `results` / `export` / `add_pieces`, `kept_runs.js`, `engine.js` `keepNow` / `openKept`; Change Record CR-LONG-RUNS-2.
 - **(cr-long-runs-1) ROUNDING WITHOUT TEXT, RESULTS WITHOUT COPIES 2026-12-22**: `move_select.rs` `round_n` (is the "certain" test right?), `runs.rs` `results`; Change Record CR-LONG-RUNS-1.
