@@ -18,6 +18,7 @@ hydra_both__hy_4v4_lance_grass  # bot-switch variants on small scenarios (each H
 hydra_noplayout_red__hy_4v4_lance_woods  # bot-switch variants on small scenarios (each Hydra / CASPAR code path stays played)
 hydra_nocharge_red__hy_duel_griffin  # bot-switch variants on small scenarios (each Hydra / CASPAR code path stays played)
 hydra_noattention_blue__hy_4v4_heavy_hills  # bot-switch variants on small scenarios (each Hydra / CASPAR code path stays played)
+hydra_both__cov_arrow_tag  # Hydra firing its artillery at hexes, and weighing the enemy's (2026-12-22)
 hydra_first_red__hy_4v4_lance_woods  # bot-switch variants on small scenarios (each Hydra / CASPAR code path stays played)
 hydra_nomoveorder_blue__hy_8v8_valley  # bot-switch variants on small scenarios (each Hydra / CASPAR code path stays played)
 caspar_red__hy_duel_griffin  # bot-switch variants on small scenarios (each Hydra / CASPAR code path stays played)

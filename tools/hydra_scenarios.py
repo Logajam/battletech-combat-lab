@@ -69,6 +69,17 @@ DUELS = {
     "pair_crusader_centurion": (["Crusader CRD-3R", "Centurion CN9-A"], "16x17_Grassland_1.board", 44),
 }
 
+# the missile set (--missiles, 2026-12-22): lances that fire over hills and at hexes, for judging what Hydra makes of indirect fire and artillery
+MISSILE_LANCE = ["Archer ARC-2R", "Catapult CPLT-C1", "Bombardier BMB-12D", "Jenner JR7-D"]
+ARROW_LANCE = ["Catapult CPLT-C3", "Griffin GRF-1N", "Hunchback HBK-4G", "Jenner JR7-D"]
+MISSILES = {
+    "lrm_hills": (MISSILE_LANCE, "16x17_Desert_Hills.board", 61),
+    "lrm_hilltops": (MISSILE_LANCE, "16x17_Hilltops_1.board", 62),
+    "lrm_woods": (MISSILE_LANCE, "16x17_Scattered_Woods.board", 63),
+    "arrow_hills": (ARROW_LANCE, "16x17_Desert_Hills.board", 64),
+    "arrow_hilltops": (ARROW_LANCE, "16x17_Hilltops_1.board", 65),
+}
+
 
 def unpack_later(sets):
     """A scratch data folder holding the later set's unit files (from data/meks.zip) and the boards; returns its path."""
@@ -96,8 +107,9 @@ def main(argv):
     house = argv[argv.index("--house") + 1] if "--house" in argv else "gladiator"
     later = "--later" in argv
     duels = "--duels" in argv
-    sets, prefix = (DUELS, "hd_") if duels else (LATER, "hl_") if later else (SETS, "hy_")
-    later = later or duels
+    missiles = "--missiles" in argv
+    sets, prefix = (MISSILES, "hm_") if missiles else (DUELS, "hd_") if duels else (LATER, "hl_") if later else (SETS, "hy_")
+    later = later or duels or missiles
     data = unpack_later(sets) if later else None
     for name, (mechs, board, seed) in sets.items():
         mtf = (lambda m: m + ".mtf") if later else (lambda m: m)

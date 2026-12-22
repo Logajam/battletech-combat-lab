@@ -1991,7 +1991,7 @@ Stand attempt 1: needs 6 (G piloting skill 5 + O leg actuators destroyed earlier
   Initiative: Red lost the roll, moves first (rolled Red 6, Blue 8).
   [Movement select] Red 2: score 1887.622 = dealt 12.09 x1.00 + (HP 422.0 - received 1.75 x1.00 - PSR 0.00) / enemies' future on me 2.40 x my best future 10.72 [two-ply, 89 of 127 spots (grid search) x 461 replies (short list); modeled reply Blue 4 -> 0810 SE Jump]
   [Movement] Red 2: 1616 NW -> 1415 NW, Walk (4 MP, 2 hexes, 1 heat; budget walk 4 / run 6 / jump 0)
-  [Movement select] Blue 2: Hydra: rate 3.492 = (team 47.5 + gain 1.60 on Red 2) / (team 14.0 + cost 0.00 + risk 0.00) (2 of 2 enemies weighed, 159 spots; play-out of 21 spots, responders Red 4, Blue 3, Blue 4)
+  [Movement select] Blue 2: Hydra: rate 3.486 = (team 47.5 + gain 1.60 on Red 2) / (team 14.0 + cost 0.02 + risk 0.00) (2 of 2 enemies weighed, 159 spots; play-out of 21 spots, responders Red 4, Blue 3, Blue 4)
   [Movement] Blue 2: 0313 S -> 0313 S, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue 1: Hydra: rate 3.480 = (team 47.5 + gain 2.56 on Red 2) / (team 14.0 + cost 0.32 + risk 0.00) (2 of 2 enemies weighed, 79 spots; play-out of 6 spots, responders Red 4, Blue 3, Blue 4)
   [Movement] Blue 1: 1202 SW -> 1202 SW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)

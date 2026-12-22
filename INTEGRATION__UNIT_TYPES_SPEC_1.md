@@ -7,7 +7,7 @@ Read the plan's Sections 4 (which book wins), 5 (the design), 6a and 7a first. R
 **What the player gets:** about 550 tracked vehicles (490 of the 500 combat vehicles, 62 small and medium support vehicles) to play, face, and hand to any bot, that share hexes with 'Mechs as TW has it.
 **What must not change:** a battle of 'Mechs only. Same dice, same log, same saved bytes, same speed. The 68 reference battles are run at every step.
 
-**Order:** G1 to G7, then T1 to T12, then S1 to S6, then R. G steps may merge as they finish, because nothing shows. T and S steps merge behind one switch (`VEHICLES`, off) so main always works; R turns it on.
+**Order:** G0 to G7, then T1 to T12, then S1 to S6, then R. G steps may merge as they finish, because nothing shows. T and S steps merge behind one switch (`VEHICLES`, off) so main always works; R turns it on.
 The owner chose to have hex sharing in before the first tanks are published.
 
 ---
@@ -16,11 +16,12 @@ The owner chose to have hex sharing in before the first tanks are published.
 
 | Step | Build | Where | Done when |
 |---|---|---|---|
+| G0 | Measure the browser baseline (Section Ra) and write it down; add the mixed list to the stress harness and the slowed-browser check | `tools/stress_harness.py`, `tests/` | the baseline table is filled in |
 | G1 | `UnitKind` (BattleMech, Vehicle; more later), `motive`, and a boxed `kind_data` on `Mech`. One new file, `unit_kind.rs`, of small answers: `tracks_heat`, `can_fall`, `can_twist` (none, one side, all round), `height`, `stack_class`, `can_punch_kick`, `has_pilot_rolls`, `locations`. `match` with no catch-all | `mech_state.rs`, new `unit_kind.rs` | 'Mechs answer as today; reference battles the same to the byte |
 | G2 | No quiet 'Mech answers: hit location falling back to Center Torso, an odd facing read as front, an unknown movement name | `hit_location.rs`, `arcs.rs`, `combat::mode_to_amm` | each returns an error naming the unit; a test feeds each a made-up value |
 | G3 | "105 tons or more is a superheavy" asks the kind first | `is_superheavy` and its callers (`los.rs`, `water.rs`, `move_attacks.rs`, `gladiator.rs`) | superheavy 'Mech tests pass; a 120-ton vehicle is not a superheavy 'Mech |
 | G4 | A `.blk` reader: name, tons, motive, cruise MP, engine, armor by side, equipment by side, turrets, sponsons, omni, trooper space. Unknown equipment means the file does not load, with the reason | new `blk_parser.rs`, beside `mtf_parser.rs` | all 562 tracked files load, or stand in a written list with a reason |
-| G5 | The unit pack and pictures. Pack: tracked files only, story text left out, MegaMek's licence header kept. Pictures from the `vehicles` lines of `mekset.txt` | `lab/src/catalog.rs` (`UNIT_PACK`), `tools/make_mechsprites_all.py`, `spritemap.js` | every tracked unit has a picture or is listed; credits name MegaMek for both; download size written in the PR |
+| G5 | The unit pack and pictures. Pack: tracked files only, story text left out, MegaMek's licence header kept. Pictures from the `vehicles` lines of `mekset.txt` | `lab/src/catalog.rs` (`UNIT_PACK`), `tools/make_mechsprites_all.py`, `spritemap.js` | every tracked unit has a picture or is listed; credits name MegaMek for both; the download limit is met |
 | G6 | New fields are saved only when they are not the 'Mech default | `mech_json.rs`, `bridge.rs`, `history.rs`, `play_session.rs` | an old save opens and finishes; a vehicle save round-trips |
 | G7 | The `VEHICLES` switch, off | `defaults/config.json` | off: the unit list, the page and the bots show no trace |
 
@@ -114,10 +115,29 @@ little; the game has never had it. With hex bases it fits exactly:
 
 1. The whole public check run on the public repo, with a new reference battle: tracked vehicles and 'Mechs on both sides, one map, sharing hexes.
 2. Two seats online finish a mixed battle with the same state; a rejoin in the middle of it.
-3. Speed: a 'Mech battle no slower; twelve a side, mixed, on a phone.
+3. **The browser limit is met** (below).
 4. `VEHICLES` on. **The experimental site first, for the owner to play; battlerom.com when he says so.** That needs the move to the BattleROM repo (`INTEGRATION__BATTLEROM_DOMAIN.md`, "Later: the stable repo"): the old
    Combat Lab address, https://logajam.github.io/battletech-combat-lab/, becomes the experimental site again. Until the move it is the same site as battlerom.com.
 5. The Manual gets the new controls only, no rules.
+
+### Ra. The browser limit
+
+The owner, 2026-12-22: "Add the limit". Every unit type passes it before it is published, this one and each later one. A type over the limit is fixed first, or the owner raises the number; it is never waved through.
+
+**The baseline** is measured once, just before G1, on that day's main, and written here with the machine used. Each check runs old and new builds on the same machine, one after the other, median of five.
+
+| What | Limit | Measured with |
+|---|---|---|
+| First download, as sent (program, unit pack, unit list) | at most 15% more for one type; at most 50% more than the baseline for all types together | `tools/build_web_lab.py`, which prints the sizes |
+| A battle of 'Mechs only: time | at most 3% more than the baseline (the noise of a run) | `tools/stress_harness.py 12 16 24` |
+| A battle of 'Mechs only: peak memory | at most 5% more than the baseline | the same |
+| A mixed battle beside a 'Mech battle with as many units a side: time and memory | at most 1.25 times; 1.5 times for types that fly or dive | the same, with a mixed list (a new switch) |
+| In a browser slowed to a phone's pace: the longest wait for one bot unit's move, twelve a side, mixed | at most 1.25 times the 'Mech battle's; 1.5 for types that fly or dive | a new check beside `tests/check_web_perf.py`, processor slowed four times |
+| Map frames in the same battle: the slowest 1% | no worse than 1.25 times the 'Mech battle's | the page's own performance recorder |
+
+- **Where it stands now** (2026-12-22, from the Change Record; Gladiator, 32x17 map, two turns): 16 a side 2.5 s and 92 MB, 24 a side 5.4 s and 111 MB. The program is about 7 MB before the web server packs it.
+- Pictures are outside the download limit: the page fetches one only when a unit in the battle needs it.
+- The numbers are a first setting, picked before anything is built. The owner's own phone has the last word at step 4.
 
 ---
 
