@@ -1219,7 +1219,7 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
     // the cheapest way to each (hex, facing, mode); the screen draws reach from these
     let mut best: std::collections::BTreeMap<(String, String, String), (usize, i64)> = Default::default();
     for (i, o) in opts.iter().enumerate() {
-        let k = (o.label.clone(), o.facing_compass.to_string(), o.mode.to_string());
+        let k = (o.label.to_string(), o.facing_compass.to_string(), o.mode.to_string());
         match best.get(&k) {
             Some((_, mp)) if *mp <= o.mp_spent => {}
             _ => {
@@ -1232,7 +1232,7 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
         .map(|(i, _)| {
             let o = &opts[*i];
             let k = o.key();
-            let mut j = json!({"hex": o.label, "facing": o.facing_compass, "mode": o.mode, "mp": o.mp_spent, "hexes": o.fc, "heat": o.move_heat, "tmm": o.tmm,
+            let mut j = json!({"hex": &*o.label, "facing": o.facing_compass, "mode": o.mode, "mp": o.mp_spent, "hexes": o.fc, "heat": o.move_heat, "tmm": o.tmm,
                    "psrs": notes.psrs.get(&k).copied().unwrap_or(0), "hazard": notes.hazard.get(&k).copied().unwrap_or(0.0)});
             // a Run beyond the plain Running MP needs MASC / a supercharger (Core p.45): how many
             if boost {
@@ -1447,7 +1447,7 @@ impl MoveView {
             // a charge's cost includes the step into the target's hex, which the route tables do not hold: the route to
             // the stop is the cheapest ordinary way to end there (a jump for death from above)
             let jump = a["kind"] == "dfa";
-            self.opts.iter().filter(|o| o.label == a["hex"].as_str().unwrap_or("") && o.facing_compass == a["facing"].as_str().unwrap_or("") && (o.mode == "Jump") == jump).min_by_key(|o| o.mp_spent).map(|o| o.pick())
+            self.opts.iter().filter(|o| *o.label == *a["hex"].as_str().unwrap_or("") && o.facing_compass == a["facing"].as_str().unwrap_or("") && (o.mode == "Jump") == jump).min_by_key(|o| o.mp_spent).map(|o| o.pick())
         } else {
             let k = (q["hex"].as_str().unwrap_or("").to_string(), q["facing"].as_str().unwrap_or("").to_string(), q["mode"].as_str().unwrap_or("").to_string());
             self.best.get(&k).map(|(i, _)| self.opts[*i].pick())

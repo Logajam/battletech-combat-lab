@@ -69,7 +69,19 @@ fn norm(name: &str) -> String {
 /// end, skipping spaces and hyphens, comparing letters case-blind. A non-ASCII name (whose upper case can grow, e.g.
 /// "ß" -> "SS") takes the slow path, so the answer is always the same. Speed only (2026-11-19 profile: the turret
 /// checks below, run inside every Hydra and Gladiator move score, were ~40% of a 12 v 12 Hydra battle).
+#[inline]
 fn norm_ends_with(name: &str, suffix: &str) -> bool {
+    // nearly every slot is settled by its last letter alone, without walking the name (speed, 2026-12-22)
+    // ("-Empty-", the commonest slot, ends in a hyphen: those are passed over)
+    if let (Some(last), Some(want)) = (name.bytes().rev().find(|c| *c != b' ' && *c != b'-'), suffix.as_bytes().last()) {
+        if last.is_ascii_alphanumeric() && last.to_ascii_uppercase() != *want {
+            return false;
+        }
+    }
+    norm_ends_with_walk(name, suffix)
+}
+
+fn norm_ends_with_walk(name: &str, suffix: &str) -> bool {
     if !name.is_ascii() {
         return norm(name).ends_with(suffix);
     }
@@ -388,7 +400,7 @@ mod norm_tests {
     #[test]
     fn norm_ends_with_matches_norm() {
         let names = ["Shoulder Turret", "shoulder-turret", "Head Turret", "Quad Turret", "QUADTURRET", "Medium Laser", "", " ", "-",
-            "Turret", "ISQuadTurret", "Clan Head-Turret ", "ßHOULDERTURRET", "Ärm Quad Turret", "urret", "HEADTURRET x"];
+            "Turret", "ISQuadTurret", "Ärm Quad Turre", "turret1", "Quad Turreß", "Quad Turret)", "Quad Turreé", "Clan Head-Turret ", "ßHOULDERTURRET", "Ärm Quad Turret", "urret", "HEADTURRET x"];
         for n in names {
             for suf in ["QUADTURRET", "SHOULDERTURRET", "HEADTURRET", "TURRET"] {
                 assert_eq!(norm_ends_with(n, suf), norm(n).ends_with(suf), "{n:?} / {suf}");
