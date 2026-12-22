@@ -509,10 +509,7 @@ the same names)
 - Bots choosing the special ammunition rounds (N10).
 - Gladiator / Hydra stealth by an End Phase forecast: ON HOLD (Daniel, 2026-11-20).
 
-**Hydra (H)** (Claude's own list; `INTEGRATION__HYDRA.md` "The new rules, second pass")
-- H1. A VALUE FOR A ROUND OF AMMUNITION (first): a round is worth its expected use later; Hydra spends ammo for free.
-  Feeds the fire choice, a Hydra-priced artillery aim (then retire the borrowed MegaMek one), the ledger's guns. Measure
-  rounds spent per point of damage, and wins.
+**Hydra (H)** (Claude's own list; what was tried and dropped, H1 and H7 among them: `INTEGRATION__HYDRA.md` "Making the enemy come")
 - H2. HIDING FOR A SPOT THAT NEVER COMES: the mover counts a hidden hex's indirect fire when a friend sees the enemy NOW;
   that friend may move away or not spot (Arrow IV lance: 796 hidden turns holding fire in 40 battles). Ideas: weigh the
   spotter by whether it has moved; let the spot plan and the mover agree (spotter moves first); count a spot only from a
@@ -523,9 +520,10 @@ the same names)
   `hydra_nowait_red__hy_8v8_valley` reaches the cap. Look at the endgame when Hydra is outnumbered: hold, close or withdraw.
 - H6. Small things: the Forecast's coarse step makes even sides' margins 0; the indirect estimate takes an unmoved enemy
   at a walk; the spotter value counts only when no friend sees the enemy.
-- H7. RAC UNJAMMING (Daniel, 2026-11-21: "Add it to the list"): Hydra uses the shared stub (every jammed RAC declared
-  unless prone or shut down). Build: price "unjam this turn" (the gun's worth over the turns left, chance of clearing at
-  Gunnery + 3) against what the walk-only limit costs this turn; decide per 'Mech inside the team plan.
+- H9. MASC / SUPERCHARGER: Hydra uses the shared rule (every other turn). Choosing them with the move lost 181 - 217 in two duels, and why
+  is not known: look at battles before trying again.
+- H8. THINKING TIME: the next turn's ground (2026-12-22) about doubles a lone unit's thinking time. Ideas: share the enemies' reachable
+  states between the spots of one decision; skip the look when no enemy can reach a shot next turn.
 
 ---
 
@@ -571,6 +569,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-hydra-come) HYDRA MAKES THE ENEMY COME 2026-12-22**: `hydra.rs` `look_ahead` / `next_exchange` / `Ground` (the coin toss for Initiative, the count of waits), `move_select.rs` `fd_fingerprint` (anything else `future_damage` reads that it misses?), `human_bots.rs` `choose_tag`; Change Record CR-HYDRA-COME.
 - **(cr-long-runs-2) LONG RUNS 2026-12-22**: `run_store.rs` (`Store`, `Tally`, `add_piece`), `runs.rs` `results` / `export` / `add_pieces`, `kept_runs.js`, `engine.js` `keepNow` / `openKept`; Change Record CR-LONG-RUNS-2.
 - **(cr-long-runs-1) ROUNDING WITHOUT TEXT, RESULTS WITHOUT COPIES 2026-12-22**: `move_select.rs` `round_n` (is the "certain" test right?), `runs.rs` `results`; Change Record CR-LONG-RUNS-1.
 - **(cr-saved-map-list) SAVED MAPS IN A MAP LIST 2026-12-22**: `runs.rs` `scenario_of` / `board_label`, `engine.js` `idsOf`, `lab_map.js` (`gridProblem`, `gridParts`, `listedName`); Change Record CR-SAVED-MAP-LIST.

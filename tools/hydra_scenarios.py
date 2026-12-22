@@ -1,13 +1,17 @@
 """Builds the mirror match-ups Hydra is judged on (INTEGRATION__HYDRA.md, Section 4) into engine/fixtures/hy_*.
 
-    python tools/hydra_scenarios.py [--house gladiator|princess]
+    python tools/hydra_scenarios.py [--house gladiator|princess] [--later | --duels]
 
 A mirror match-up has the same 'Mechs on both sides, so the pilot is the only difference. Each folder is a scenario for
 btsim / tools/hydra_trial.py. Built by the Rust engine (`btsim --setup SETTINGS.json --write-scenario DIR`, the same
 setup the Combat Lab uses, checked equal to the Python's by cl1_setup); until 2026-11-20 by the retired Python's
 tools/port_scenario.py.
+
+--later (2026-12-19): the LATER-ERA set instead, engine/fixtures/hl_*: 'Mechs from data/meks.zip (3050-3058) that carry
+what the 3025 set has none of - MASC and a supercharger, Ultra / Rotary / LB-X autocannon, ECM, a C3 network, TAG and Narc,
+XL engines, Clan weapons - so a bot is judged on the gear the engine now plays, not only on 3025 'Mechs.
 """
-import json, os, subprocess, sys
+import json, os, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANCE = ["Atlas AS7-K.mtf", "Hunchback HBK-4G.mtf", "Griffin GRF-1N.mtf", "Jenner JR7-D.mtf"]
@@ -27,19 +31,89 @@ SETS = {
     "12v12_valley": (MIXED, "32x17_Caustic_Valley_Lava.board", 11),
 }
 
+# the later-era set: unit files are under data/meks.zip (meks/<era>/<name>.mtf), unpacked into a scratch folder for setup
+C3_LANCE = ["Avatar AV1-OC", "Owens OW-1", "Centurion CN9-D5", "Hermes HER-4K"]  # C3 Master + three Slaves, MASC, RAC, UAC, ECM, TAG
+CLAN_STAR = ["Mad Cat (Timber Wolf) C", "Thresher", "Black Lanner Prime", "Cauldron-Born (Ebon Jaguar) A"]  # UAC, MASC, ECM, Clan lasers
+SUPPORT = ["Raven RVN-3L", "Stealth STH-3S", "Exterminator EXT-5E", "JagerMech JM7-F"]  # ECM, TAG, Narc / iNarc, MASC, RAC
+LATER = {
+    "duel_cataphract_woods": (["Cataphract CTF-3LL"], "16x17_Scattered_Woods.board", 21),  # MASC, LB 10-X, plasma rifle, XL
+    "duel_jagermech_hills": (["JagerMech JM7-F"], "16x17_Desert_Hills.board", 22),  # two Rotary AC/5, Guardian ECM
+    "duel_hachiwara_grass": (["Hachiwara HCA-4T"], "16x17_Grassland_1.board", 23),  # supercharger, Ultra AC/10, M-Pods
+    "2v2_hatchetman_centurion": (["Hatchetman HCT-6D", "Centurion CN9-D5"], "16x17_Grassland_1.board", 24),  # RAC, ECM, MASC
+    "4v4_c3_hills": (C3_LANCE, "16x17_Grasslands_Rolling_Hills_1.board", 25),
+    "4v4_clan_woods": (CLAN_STAR, "16x17_Scattered_Woods.board", 26),
+    "8v8_valley": (C3_LANCE + SUPPORT, "32x17_Caustic_Valley_Lava.board", 27),
+}
+
+# the duel lab (--duels, 2026-12-22): cheap mirror duels of many 'Mechs, for judging one unit's own decisions (heat, ammunition, weapons,
+# range) over hundreds of battles; a change that shows here still has to hold in the team sets
+DUELS = {
+    "warhammer": (["Warhammer WHM-6R"], "16x17_Desert_Hills.board", 31),
+    "marauder": (["Marauder MAD-3R"], "16x17_Scattered_Woods.board", 32),
+    "rifleman": (["Rifleman RFL-3N"], "16x17_Hilltops_1.board", 33),
+    "battlemaster": (["BattleMaster BLR-1G"], "16x17_Grassland_1.board", 34),
+    "thunderbolt": (["Thunderbolt TDR-5S"], "16x17_Grasslands_Rolling_Hills_1.board", 35),
+    "crusader": (["Crusader CRD-3R"], "16x17_Scattered_Woods.board", 36),
+    "stalker": (["Stalker STK-3F"], "16x17_Desert_Hills.board", 37),
+    "centurion": (["Centurion CN9-A"], "16x17_Grassland_1.board", 38),
+    # jumpers
+    "wolverine": (["Wolverine WVR-6R"], "16x17_Desert_Hills.board", 51),
+    "shadowhawk": (["Shadow Hawk SHD-2H"], "16x17_Scattered_Woods.board", 52),
+    "phoenixhawk": (["Phoenix Hawk PXH-1"], "16x17_Hilltops_1.board", 53),
+    "catapult": (["Catapult CPLT-C1"], "16x17_Grassland_1.board", 54),
+    "jenner": (["Jenner JR7-D"], "16x17_Grasslands_Rolling_Hills_1.board", 55),
+    # pairs: the smallest battles where a unit's choice falls on a friend
+    "pair_warhammer_marauder": (["Warhammer WHM-6R", "Marauder MAD-3R"], "16x17_Desert_Hills.board", 41),
+    "pair_thunderbolt_rifleman": (["Thunderbolt TDR-5S", "Rifleman RFL-3N"], "16x17_Scattered_Woods.board", 42),
+    "pair_battlemaster_wolverine": (["BattleMaster BLR-1G", "Wolverine WVR-6R"], "16x17_Grasslands_Rolling_Hills_1.board", 43),
+    "pair_crusader_centurion": (["Crusader CRD-3R", "Centurion CN9-A"], "16x17_Grassland_1.board", 44),
+}
+
+
+def unpack_later(sets):
+    """A scratch data folder holding the later set's unit files (from data/meks.zip) and the boards; returns its path."""
+    import tempfile, zipfile
+    out = tempfile.mkdtemp(prefix="hydra_later_")
+    names = {m for mechs, _, _ in sets.values() for m in mechs}
+    with zipfile.ZipFile(os.path.join(ROOT, "data", "meks.zip")) as z:
+        found = {}
+        for info in z.infolist():
+            base = os.path.basename(info.filename)
+            if base.endswith(".mtf") and base[:-4] in names and base[:-4] not in found:
+                found[base[:-4]] = info.filename
+        missing = names - set(found)
+        if missing:
+            sys.exit(f"not in data/meks.zip: {sorted(missing)}")
+        for name, path in found.items():
+            with open(os.path.join(out, name + ".mtf"), "wb") as f:
+                f.write(z.read(path))
+    for _, board, _ in sets.values():
+        shutil.copy(os.path.join(ROOT, "data", board), out)
+    return out
+
 
 def main(argv):
     house = argv[argv.index("--house") + 1] if "--house" in argv else "gladiator"
-    for name, (mechs, board, seed) in SETS.items():
-        forces = [{"team": t, "mtf": m, "count": 1, "bot": house} for t in ("Red", "Blue") for m in mechs]
+    later = "--later" in argv
+    duels = "--duels" in argv
+    sets, prefix = (DUELS, "hd_") if duels else (LATER, "hl_") if later else (SETS, "hy_")
+    later = later or duels
+    data = unpack_later(sets) if later else None
+    for name, (mechs, board, seed) in sets.items():
+        mtf = (lambda m: m + ".mtf") if later else (lambda m: m)
+        forces = [{"team": t, "mtf": mtf(m), "count": 1, "bot": house} for t in ("Red", "Blue") for m in mechs]
         settings = {"FORCES": forces, "DEFAULT_BOARD_PATH": board, "SEED": seed}
-        out = os.path.join(ROOT, "engine", "fixtures", f"hy_{name}" + ("" if house == "gladiator" else f"_{house}"))
+        if data:
+            settings["DATA_DIR"] = data
+        out = os.path.join(ROOT, "engine", "fixtures", f"{prefix}{name}" + ("" if house == "gladiator" else f"_{house}"))
         os.makedirs(out, exist_ok=True)
         spec = os.path.join(out, "settings.json")
         with open(spec, "w") as f:
             json.dump(settings, f)
         btsim = os.path.join(ROOT, "engine", "target", "release", "btsim")
         subprocess.run([btsim, "--setup", spec, "--write-scenario", out, "--battles", "0"], check=True, stdout=subprocess.DEVNULL)
+    if data:
+        shutil.rmtree(data)
 
 if __name__ == "__main__":
     main(sys.argv[1:])
