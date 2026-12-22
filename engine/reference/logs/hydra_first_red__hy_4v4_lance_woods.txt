@@ -1,4 +1,4 @@
-# scenario hy_4v4_lance_woods, Hydra drives Red, HYDRA_PLAYOUT=reply, HYDRA_MOVEMENT_ATTACKS=false, HYDRA_MOVE_ORDER=index, HYDRA_WAITING=false, HYDRA_ATTENTION=range, HYDRA_LOOKAHEAD=0, HYDRA_LOBBED=false, HYDRA_CAPACITOR=false, HYDRA_SHIELD=false, HYDRA_STEALTH=false, HYDRA_AIM=false
+# scenario hy_4v4_lance_woods, Hydra drives Red, HYDRA_PLAYOUT=reply, HYDRA_MOVEMENT_ATTACKS=false, HYDRA_MOVE_ORDER=index, HYDRA_WAITING=false, HYDRA_ATTENTION=range, HYDRA_LOOKAHEAD=0, HYDRA_LOBBED=false, HYDRA_CAPACITOR=false, HYDRA_SHIELD=false, HYDRA_STEALTH=false, HYDRA_AIM=false, HYDRA_FORECAST_EXACT=false, HYDRA_HOLDS=0
 # seed 1: winner Blue, 21 turns
 #   Red: 552.0 of 1064.0 armor + structure left, team destroyed True, units 4, 33 hits of 106 attacks, 291.0 damage dealt
 #   Blue: 711.0 of 1064.0 armor + structure left, team destroyed False, units 4, 51 hits of 129 attacks, 385.0 damage dealt

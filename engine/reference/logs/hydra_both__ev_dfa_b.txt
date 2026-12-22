@@ -1,4 +1,4 @@
-# scenario ev_dfa_b, Hydra drives Red,Blue
+# scenario ev_dfa_b, Hydra drives Red,Blue, HYDRA_FORECAST_EXACT=false, HYDRA_HOLDS=0
 # seed 1: winner Red, 10 turns
 #   Red: 370.0 of 547.0 armor + structure left, team destroyed False, units 2, 49 hits of 77 attacks, 298.0 damage dealt
 #   Blue: 296.0 of 720.0 armor + structure left, team destroyed True, units 2, 17 hits of 53 attacks, 146.0 damage dealt
