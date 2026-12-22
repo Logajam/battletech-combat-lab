@@ -411,6 +411,7 @@ Without it there is no telling level 3 from level 4 on a flat map. MP stays in t
 | Submarine; 'Mech, ProtoMech or battle armor with UMUs; SCUBA | surface to bottom | 1 a level | TW 56, TO:AUE |
 | Glider ProtoMech | up to 12 above the ground; needs 4 MP to fly | 1 a level | IO 99 |
 | AirMech LAM | up to 25 above the ground | 1 a level, 5 to take off | IO 108 |
+| **Infantry and battle armor in a building** (the owner, 2026-12-22: "Add floors, use the VTOL up down arrows") | the floor, ground to roof; shooters choose the floor to aim at with the same arrows | 1 a floor, mechanized 2 | TW 169, 172; `INTEGRATION__BUILDINGS_PLAN.md` 5c |
 | WiGE | up from the ground = take off; past a drop, up = hold the level; down = land | 5; 2 a hex | TW 55-56 |
 | Hover, ships, 'Mechs without UMUs, jump troops | never shown | | |
 
@@ -420,6 +421,8 @@ Taking off and landing are the same arrows at level 0, so they need no button. A
 
 A slider beside the map: easier for ten levels, but away from the hex and one more panel. Buttons in the action bar: always reachable, but the bar has no free slot (Section 9c).
 A dial round the hex: collides with the facing arrows. **The owner's arrows are the best of these**, because the choice belongs to a place on the map.
+
+**One control for all of them:** the page asks which levels the planned hex has (`{level, mp, allowed}`) and answers with `level`; whoever comes first, VTOLs or infantry on floors, builds it so (`INTEGRATION__BUILDINGS_PLAN.md` 5c).
 
 **Engine side:** `State` gains a level, for units that have one. To hold the cost: only levels that matter at a hex (ground, just clear of its cover, the current level, the chosen level) are searched for bots;
 a person's picks ask about one hex at a time.
