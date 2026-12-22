@@ -43,6 +43,14 @@ async function novaSwitch(sw, uid) {
   await setSwitch(sw, uid);
   for (const m of ((eq(unit(uid)) || {}).nova || { mates: [] }).mates) await setSwitch({}, m.id);
 }
+// prop on `limb`, or on the next one; the fire screen's weapons and numbers are asked again (a weapon in the propping limb cannot fire)
+async function propPick(uid, limb) {
+  const p = propOf(unit(uid)); if (!p || p.locked) return;
+  const at = p.limbs.findIndex((l) => l.loc === p.now), to = limb || p.limbs[(at + 1) % p.limbs.length].loc;
+  const e = await setSwitch({ prop: to }, uid); if (!e) return;
+  sndPlay("toggle_on"); if (e.prop) toast(`Propped on the ${limbName(e.prop.now)}`);
+  if ((activeUnit() || {}).id === uid && phaseKey() === "fire") { if (S.decl) await setWeapons({}); else if (S.fire) await refreshPreview(); redraw(); }
+}
 async function setSwitch(sw, uid) {
   if (S.theirs) { toast("The switches can be set when the next question is yours."); return null; }
   const id = uid ?? S.sel, r = await query({ q: "switches", unit: id, switches: sw });
@@ -129,7 +137,7 @@ function act0(t, kind, info = {}) {
       if (S.mv && S.mv.jump > 0 && !standing()) { S.jumpPref[S.mv.unit] = !jumpOn(); sndPlay(jumpOn() ? "toggle_on" : "toggle_off"); clearPlan(); moveIntro(); redraw(); toast(jumpOn() ? "Jump: only the jumps are lit" : "Back on the ground: walking and running"); return; }
       toast(S.mv && S.mv.jump > 0 ? "Stand up first to jump" : "Hold for more moves"); return; }
     case "more": openInsp(k === "fire" ? "Weapons" : k === "phys" ? "Attack" : k === "end" ? "Heat" : "Move", null, (activeUnit() || {}).id, "the ⋯ button"); return;
-    case "standup": if (standing()) { S.standOn = !S.standOn; sndPlay(S.standOn ? "toggle_on" : "toggle_off"); if (!S.standOn) { clearPlan(); } toast(S.standOn ? `Stand up (${S.req.tn}+)` : "Stays prone"); redraw(); } return;
+    case "standup": if (standing()) standNext(); return;
     case "commit":
       if (kind === "hold") { commitNow(); return; }
       // a tap: the warning pops up just above the Commit button with the choices (Daniel, 2026-11-28 / 2026-12-02), Go there or hold the button
@@ -202,6 +210,7 @@ function act0(t, kind, info = {}) {
     case "nova-link": { const x = document.getElementById("novaA"), y = document.getElementById("novaB"); if (!x || !y || x.value === y.value) { toast("Pick two different units"); return; }
       novaSwitch({ nova_link: +y.value }, +x.value); return; }
     case "nova-reset": novaSwitch({ nova_reset: true }, +d.u); return;
+    case "prop": propPick(+d.u, d.v); return;               // THE PROPPING ARM of a prone unit (Core p.67; the owner, 2026-12-22)
     case "sw-club": setSwitch({ club: d.v === "1" }, +d.u); return;               // PICK UP A CLUB (Daniel, 2026-12-12): instead of firing this turn
     case "sw-vibro": setSwitch({ vibro: d.v === "1" }, +d.u); return;               // EQUIPMENT MODES (Daniel, 2026-12-12): a vibroblade on / off
     case "sw-blade": setSwitch({ blade_extend: d.v === "1" }, +d.u); return;         // a retractable blade extended on a hit / kept retracted
@@ -381,7 +390,7 @@ async function moveLuck() {
   const o = S.attackSel ? S.attackSel : S.dest ? optNow() : null;
   const ans = S.attackSel ? chargeAns() : { hex: S.dest, facing: S.facing, mode: S.mode, ...(S.way.length ? { waypoints: S.way.slice(), backs: S.backs.slice(), back_reach: S.backOn } : {}) };
   let rolls = S.rolls || [];
-  if (!S.attackSel && S.way.length) { const seq = S.seq, w = await query({ q: "way", unit: S.mv.unit, waypoints: S.way, backs: S.backs, back_reach: S.backOn, rolls: true, facing: S.facing, mode: S.mode }); if (seq !== S.seq || !S.req) return null; rolls = w.rolls || []; }
+  if (!S.attackSel && S.way.length) { const seq = S.seq, w = await query({ q: "way", unit: S.mv.unit, waypoints: S.way, backs: S.backs, back_reach: S.backOn, rolls: true, facing: S.facing, mode: S.mode, ...runQ() }); if (seq !== S.seq || !S.req) return null; rolls = w.rolls || []; }
   return { ans, luck: S.attackSel ? [] : luckLines(rolls), boost: boostPlan(o) };
 }
 // MASC / SUPERCHARGER (Daniel, 2026-12-02): the systems are chosen with the destination. A move that needs one of two working systems lists both
@@ -427,13 +436,13 @@ function confirmMove(ans, luck, bp) {
   ask(`<div class="cfm"><h3>${bp ? "Boost and run this move?" : "Run this move?"}</h3>${boostHtml(bp)}${fail}${luck.length ? `<ul>${luck.map((l) => `<li>${l}</li>`).join("")}</ul>` : ""}<div class="row"><button data-act="cfm" data-v="1">Go</button><button data-act="cfm" data-v="0">Back to planning</button></div></div>`);
   layoutPanels();
 }
-function clearPlan() { S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; }
+function clearPlan() { S.way = []; S.wrIdx = null; S.backOn = false; S.backs = []; S.dest = null; S.mode = null; S.path = null; S.rolls = null; S.attackSel = null; S.attackTarget = null; S.attackConfirm = false; S.reachIdx = null; }
 function clearAll() {
   const k = phaseKey();
   if (k === "fire") { if (S.fire) { S.fire.assign.clear(); S.fire.order = []; S.fire.lastPrimary = null; } if (S.decl) S.decl.sel.clear(); UI.aord = []; afterAssign(); return; }
   if (k === "phys") { if (S.phys) S.phys.on.clear(); redraw(); return; }
   if (S.req && S.req.kind === "deploy" && S.dp) { S.dp.hex = null; redraw(); return; }
-  clearPlan(); S.drop = false; if (standing()) { S.standOn = false; if (S.prone) S.prone.facing = null; } else if (S.mv) S.jumpPref[S.mv.unit] = false;
+  clearPlan(); S.drop = false; if (standing()) { S.standOn = false; if (S.prone) S.prone.facing = null; standAuto(); } else if (S.mv) S.jumpPref[S.mv.unit] = false;
   moveIntro(); redraw();
 }
 // weapons: on / off at the target in view (I3, I5): a weapon aimed elsewhere comes to this target

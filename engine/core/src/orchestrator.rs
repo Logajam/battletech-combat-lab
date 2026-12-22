@@ -137,6 +137,12 @@ pub trait BotSet {
     fn decides_each_stand(&mut self, _b: &mut Battle, _mover: UnitId) -> bool {
         false
     }
+    /// A unit that is going to stand: does it WALK this turn (else it runs)? Core pp.44, 51: a prone 'Mech declares walk or run before its first
+    /// attempt, and that holds for the attempts and for the rest of its move, whether it gets up or not. Asked once, after `wants_stand_up` said
+    /// yes. Default: a run (the most attempts), which is what every bot declares.
+    fn stands_walking(&mut self, _b: &mut Battle, _mover: UnitId) -> bool {
+        false
+    }
     /// A unit that is going to stand: does it stand CAREFULLY (TO:AR p.22: one attempt, the whole Movement Phase, walked, -2 with more
     /// than 2 Walking MP)? Asked only after `wants_stand_up` said yes; only a person is asked, bots stand the normal way (2 MP).
     fn careful_stand(&mut self, _b: &mut Battle, _mover: UnitId) -> bool {
@@ -428,7 +434,7 @@ fn drop_to_ground(b: &mut Battle, mover: UnitId) {
 /// the fall) and, while the 'Mech still has the 2 MP an attempt costs (Core p.51), its player is asked again: stand again, or stay prone and
 /// perhaps turn on the ground with the MP left. `wants_stand_up` was already answered yes for the first attempt; when `mp` is given (a fall
 /// partway through a move) the player is asked first. Returns the running MP left after standing (0 while prone).
-fn stand_deciding(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, mp: Option<i64>) -> i64 {
+fn stand_deciding(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, mp: Option<i64>, mode: &'static str) -> i64 {
     let nm = name(b, mover);
     if mp.is_some() && !bots.wants_stand_up(b, mover) {
         if let Some(to) = bots.prone_turn(b, mover) {
@@ -436,16 +442,16 @@ fn stand_deciding(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, mp: Opti
         }
         return 0;
     }
-    let mut avail = mp.unwrap_or_else(|| crate::mech_state::compute_running_mp(&b.units[mover]));
+    let mut avail = mp.unwrap_or_else(|| mode_mp(b, mover, mode));
     loop {
         let (left, stood) = b.with_piloting(mover, |b| pr::resolve_stand_attempt(b, mover, Some(avail)));
         if stood || b.is_destroyed(mover) {
             return left;
         }
-        // the attempt cost 2 MP; a 'Mech that tries to stand at the start of its move runs (p.51). The MP spent are set so that the MP
-        // left to the declared mode (prone_mp_left, which the next question offers) are exactly those the attempts leave.
+        // the attempt cost 2 MP of the mode declared before the first one (pp.44, 51). The MP spent are set so that the MP left to that
+        // mode (prone_mp_left, which the next question offers) are exactly those the attempts leave.
         if mp.is_none() {
-            b.units[mover].move_mode = "Run".into();
+            b.units[mover].move_mode = mode.into();
         }
         let budget = prone_mp_left(&b.units[mover]) + b.units[mover].mp_spent;
         b.units[mover].mp_spent = (budget - left).max(0);
@@ -461,6 +467,11 @@ fn stand_deciding(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, mp: Opti
         }
         avail = left;
     }
+}
+
+/// The MP a declared mode gives (Walk or Run).
+fn mode_mp(b: &Battle, u: UnitId, mode: &str) -> i64 {
+    if mode == "Walk" { compute_walk_mp(&b.units[u]) } else { compute_running_mp(&b.units[u]) }
 }
 
 /// A person's unit that stays prone turns to `to` (p.51).
@@ -512,6 +523,7 @@ pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
         do_move(b, bots, mover, other, turn_number, moves_first);
         crate::withdrawal::after_move(b, mover, from.as_deref());
     }
+    b.stand_walk = None;
     b.units[mover].blocked_hex = Some(serde_json::Value::Null);
     b.units[mover].other_unit_hexes = Some(serde_json::Value::Null);
     b.units[mover].jump_only = Some(false);
@@ -538,6 +550,7 @@ fn move_budget(b: &Battle, u: UnitId) -> (i64, i64, i64) {
 fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, turn_number: i64, moves_first: bool) {
     b.units[mover].turn_number = turn_number;
     let nm = name(b, mover);
+    b.stand_walk = None;
     reset_movement_state(&mut b.units[mover]);
     crate::grapple::check_broken(b, mover);
     if b.units[mover].grapple.is_some() {
@@ -600,6 +613,14 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         }
         // careful stand (TO:AR p.22): a person may spend the whole phase on one better-odds attempt; the unit counts as having walked
         let careful = tries && !stays && bots.careful_stand(b, mover);
+        // WALK OR RUN is declared before the first attempt (Core pp.44, 51) and holds for the attempts and the rest of the move. A unit that is to
+        // clear a jam may only walk (p.183). Walking needs the 2 MP of one attempt: with a single point the attempt is Minimum Movement, always a run.
+        let walks = tries && !stays && !careful && (bots.stands_walking(b, mover) || crate::fire_modes::walk_only_for_unjam(&b.units[mover])) && compute_walk_mp(&b.units[mover]) >= 2;
+        let mode: &'static str = if careful || walks { "Walk" } else { "Run" };
+        if walks {
+            b.log(format!("  [Movement] {}: stands up walking ({} MP).", nm, compute_walk_mp(&b.units[mover])));
+        }
+        b.stand_walk = Some((mover, if walks { compute_walk_mp(&b.units[mover]) } else { -1 }));
         let remaining = if stays {
             0
         } else if careful {
@@ -607,13 +628,14 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
             b.with_piloting(mover, |b| pr::resolve_careful_stand(b, mover));
             0
         } else if bots.decides_each_stand(b, mover) {
-            stand_deciding(b, bots, mover, None)
+            stand_deciding(b, bots, mover, None, mode)
         } else {
-            b.with_piloting(mover, |b| pr::resolve_stand_up(b, mover, None))
+            let mp = mode_mp(b, mover, mode);
+            b.with_piloting(mover, |b| pr::resolve_stand_up(b, mover, Some(mp)))
         };
         let tries = tries && !stays;
         if tries {
-            b.units[mover].move_mode = if careful { "Walk" } else { "Run" }.into();
+            b.units[mover].move_mode = mode.into();
         }
         if b.units[mover].prone && !b.is_destroyed(mover) && !pr::can_stand(&b.units[mover]) {
             turn_while_down(b, mover, other);
@@ -635,6 +657,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
             return;
         }
         standup_mp = Some(remaining);
+        b.stand_walk = Some((mover, if mode == "Walk" { remaining } else { -1 }));
     } else if !bots.person_boosts(b, mover) {
         booster_failures = equip::resolve_movement_boosters(b, mover);
     }
@@ -1045,6 +1068,7 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
         if b.is_destroyed(mover) || left <= 0 {
             break;
         }
+        declare_rest(b, mover, left);
         let (pick2, why, gate) = bots.choose_movement(b, mover, other, moves_first, Some(left), None);
         b.log(format!("  [Movement select] {} (after the mine, {} MP left): {}", nm, left, why));
         let Some(pick2) = pick2 else { break };
@@ -1097,6 +1121,12 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
     }
 }
 
+/// A move that goes on after a fall or a mine keeps the mode it was declared in (p.44): the `left` MP are all walking points, or none are.
+fn declare_rest(b: &mut Battle, mover: UnitId, left: i64) {
+    let walks = b.units[mover].move_mode == "Walk";
+    b.stand_walk = Some((mover, if walks { left } else { -1 }));
+}
+
 /// A terrain PSR failed partway through the move: the mech lies where it fell with the MP it hasn't spent; it may try
 /// to stand with them, and if it stands with MP to spare it picks a new spot from there - again and again.
 #[allow(clippy::too_many_arguments)]
@@ -1105,18 +1135,23 @@ fn after_fall_midmove(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
     let (label, facing, used, moved, _) = fell.clone();
     b.units[mover].move_mode = pick.mode.clone();
     b.units[mover].move_fc = moved;
-    b.units[mover].mp_spent = used;
     b.log(format!("  [Movement] {}: {} -> fell at {} {} after {} MP ({} hexes) of a planned {} to {} {}.", nm, start, label, facing, used, moved, pick.mode, pick.hex, pick.facing));
     let person = bots.decides_each_stand(b, mover);
+    // A person is asked with the MP the declared mode has left (`prone_mp_left`), so what an earlier stand of this move cost counts as spent too.
+    let full = if person { mode_mp(b, mover, &pick.mode).max(budget) } else { budget };
+    let used = used + full - budget;
+    let budget = full;
+    b.units[mover].mp_spent = used;
     while !b.is_destroyed(mover) && b.units[mover].prone {
         let remaining = budget - b.units[mover].mp_spent;
         if remaining <= 0 || !pr::can_stand(&b.units[mover]) || b.units[mover].pilot_hits >= 5 {
             break;
         }
+        declare_rest(b, mover, remaining);
         let left = if person {
             // a person's unit: the fall is reported and its player decides whether to stand (G3)
             b.log(format!("  [Movement] {}: fell, {} MP left: its player decides (p.51).", nm, remaining));
-            let l = stand_deciding(b, bots, mover, Some(remaining));
+            let l = stand_deciding(b, bots, mover, Some(remaining), "Run");
             if b.units[mover].prone {
                 break;
             }
@@ -1128,6 +1163,7 @@ fn after_fall_midmove(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
         if b.units[mover].prone || b.is_destroyed(mover) || left <= 0 {
             break;
         }
+        declare_rest(b, mover, left);
         let (pick2, why, gate) = bots.choose_movement(b, mover, other, moves_first, Some(left), None);
         b.log(format!("  [Movement select] {} (stood up again, {} MP left): {}", nm, left, why));
         let Some(pick2) = pick2 else { break };
@@ -1724,6 +1760,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
     for u in 0..b.units.len() {
         reset_movement_state(&mut b.units[u]);
         b.units[u].moved_this_turn = false;
+        b.units[u].weapons_fired_this_turn = Some(Default::default()); // last turn's shots hold no limb back this turn (a look at the physical attacks reads it)
     }
     for &m in &in_order {
         fire_modes::declare_unjams(b, m);

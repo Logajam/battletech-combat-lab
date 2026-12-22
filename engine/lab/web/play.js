@@ -33,7 +33,7 @@ const modeDash = (m, s = 1) => (O.cvd ? { Walk: "", Run: `${7 * s} ${4 * s}`, Ju
 const BAND = () => (O.cvd ? { short: "#56B4E9", medium: "#F0E442", long: "#CC79A7" } : { short: "#6fbf86", medium: "#dba94a", long: "#e07468" });
 
 const S = { way: [], backOn: false, backs: [], wrIdx: null, wlist: {}, seq: 0, req: null, board: null, units: [], max: {}, maxLoc: {}, critNames: {}, sel: null, dest: null, facing: null, mode: null, view: null, log: [], over: false,
-  decl: null, path: null, attackSel: null, pending: false, myTeam: null, standOn: false, aim: null, phys: null, lastFocus: null };
+  decl: null, path: null, attackSel: null, pending: false, myTeam: null, standOn: false, standRun: false, aim: null, phys: null, lastFocus: null };
 const svg = $("map");
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
 

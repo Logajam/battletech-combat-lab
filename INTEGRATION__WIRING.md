@@ -24,11 +24,11 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `play.js` (52): `$`, `qs`, `GAME`, `COLOURS`, `R`, `SQ3`, `NS`, `DIR`, `esc`, `LOCAB`, `LOOKS`, `pref`, `setPref`, `O`, `boostCol`, `modeCol`, `modeDash`, `BAND`, `S`, `svg`, `el`, `SAVE_KEY`, `phaseKey_`, `SAVE`, `saveFile`, `SAVE_TEXT`, `textOf`, `listText`, `saveText`, `saveNow`, `saveSoon`, `dropSave`, `timeTravelCard`, `branchFrom`, `backToParent`, `forwardToChild`, `saveToFile`, `problemCard`, `snapshotNow`, `perfCard`, `PROBLEM`, `FRAMED`, `OWNER`, `ONL`, `toLab`, `REMOTE_APPLY`, `ENGINE_LINE`, `QUERY_LINE`, `isLook`, `api`, `api1`, `query`
 - `play_map.js` (67): `parse`, `MV`, `centre`, `pts`, `T3`, `t3get`, `t3name`, `t3next`, `LINE_SCALE_MAX`, `at`, `P`, `HP`, `sc`, `lsc`, `hexName`, `neighbours`, `dist`, `unit`, `isHexKey`, `hexOfKey`, `tgtOf`, `gDyn`, `buildMap`, `focusOn`, `fit`, `zoom`, `look`, `HOLD_SLOP`, `LONG_MS`, `MAPBUSY`, `resetControls`, `cancelPress`, `unitTap`, `hexTap`, `showCard`, `teamColour`, `short`, `sideFrac`, `fracOf`, `PL_DIRS`, `PL_RINGS`, `segCross`, `rectCirc`, `segCirc`, `unitCircles`, `PL_HOMES`, `placeCard`, `attacksOfLatestTurn`, `netWave`, `drawSensors`, `POD_FLAG`, `podsOf`, `drawHexPods`, `drawNetLines`, `drawAttackLines`, `cardF`, `SPRITE_FACE`, `spritesAsked`, `loadSprites`, `spriteHref`, `BAR`, `drawUnits`, `placardFocus`, `drawPhysTargets`, `fracs`, `inMovement`, `movedMark`
 - `play_fx.js` (25): `FX`, `fxNear`, `FX_ECM`, `FX_PRB`, `fxB`, `fxO`, `fxH`, `fxSelected`, `fxPerim`, `fxCorner`, `fxOff`, `fxPoly`, `fxEdgeLine`, `fxWallBand`, `fxRimBand`, `fxPath`, `fxDashes`, `fxTick`, `fxCube`, `fxLabel`, `fxLine`, `fxHot`, `fxEcm`, `fxProbe`, `drawFieldFx`
-- `play_panels.js` (143): `UI`, `phaseKey`, `PHASE_LABEL`, `activeUnit`, `targetTn`, `tnText`, `lastText`, `terrainText`, `echip`, `doneNow`, `fchip`, `heatLine`, `moveHeatParts`, `fireHeatParts`, `heatLimit`, `mpwHtml`, `tabHtml`, `STRIKE_LABEL`, `strikeHtml`, `ctxBtnHtml`, `ctx3Html`, `moreHtml`, `commitState`, `commitHtml`, `canUndo`, `udHtml`, `turnText`, `repOpen`, `chrome`, `chromeDraw`, `dbgFrames`, `dbgFps`, `dbgT0`, `dbgTick`, `dbgLoop`, `dbgGl`, `drawDebug`, `drawIds`, `drawSelCard`, `layoutPanels`, `refocus`, `COLX`, `placeOverlay`, `ctxHtml`, `AIM_LOCS`, `aimTc`, `hasTc`, `aimable`, `LOC2`, `locOf`, `isTagItem`, `SHORT`, `wsScale`, `LONGER`, `plainName`, `weaponLabel`, `shortName`, `weaponState`, `HEX_EFFECT`, `AMMO_TAG`, `ammoTag`, `binTag`, `attackBoxes`, `BOOBY_STYLE`, `boobyReq`, `boobyJ`, `boobyBox`, `TAB_TABS`, `TAB_OF`, `TAB_PH`, `TAB_WDEF`, `tabWing`, `tabSetWing`, `tabSelected`, `TAB_PENTA`, `tabArmorShape`, `tabStructShape`, `tabPip`, `TAB_COLS`, `tabPips`, `tabChunkCache`, `tabChunks`, `tabOutline`, `tabArmor`, `TAB_SHORT`, `tabNameFit`, `tabName`, `TAB_NOCRIT`, `TAB_SYS`, `TAB_EMPTY`, `TAB_LOCNAME`, `TAB_AREA`, `tabCrits`, `tabHits`, `tabWDead`, `tabNoAmmo`, `tabHeatLimit`, `tabHeat`, `tabFlags`, `tabAlso`, `tabPage`, `tabWlist`, `TAB_MUN`, `tabAmmo`, `tabDecl`, `tabKeepDecl`, `TAB_ENERGY`, `tabYieldOn`, `tabWeapons`, `tabNova`, `tabActivated`, `tabPhys`, `tabEntrySeen`, `tabEntry`, `tabPhysSeen`, `tabPhysLook`, `drawWings`, `tabPick`, `openInsp`, `drawInsp`, `tabAct`, `MENU_OPEN`, `perfItem`, `camRow`, `drawMenu`, `toast`, `armorBars`, `pageHtml`, `reachHas`, `tnTableHtml`, `tnPartsTable`, `PH_LOCS`, `PH_SHORT`, `physOpts`, `physTarget`, `physOn`, `limbsOf`, `physBoxesFor`, `physBox`, `togglePhys`, `physSetTarget`, `physTnHtml`, `physCommit`
-- `play_questions.js` (165): `redrawQueued`, `redraw`, `redrawNow`, `drawMineTags`, `MINE_TAG_SCALE`, `drawHexNumbers`, `drawDropLines`, `syncTabletop`, `camQueued`, `onCamera`, `drawMap`, `setPhase`, `turnStatus`, `ask`, `sheet`, `send`, `loop`, `FP`, `hash32`, `gseq`, `syncCheck`, `fpCompare`, `reqTeam`, `onlineLogDownload`, `remoteWait`, `remoteLoop`, `HANDLERS`, `takeBoard`, `take`, `errLine`, `eq`, `drawProneArrows`, `standPlan`, `foReq`, `foSelect`, `tagCand`, `tagTn`, `tagFree`, `tagPick`, `tagTap`, `drawTagLine`, `devSummary`, `devBoxes`, `devBox`, `devTap`, `drawDeviceHexes`, `tagStance`, `tagStanceNow`, `tagStanceAnswer`, `tagStanceText`, `drawTagStanceArrows`, `spotCount`, `spotting`, `spotToggle`, `drawStrikes`, `drawSpots`, `drawPickTargets`, `jumpOn`, `reachIndex`, `moving`, `standing`, `drawReach`, `mvBudget`, `ACT`, `actTurn`, `actRoll`, `actNote`, `actFirst`, `selectMover`, `moveIntro`, `enrich`, `usesWay`, `refreshBack`, `setWay`, `pickDest`, `naturalFacing`, `destOpts`, `optNow`, `loadPath`, `drawPath`, `drawWayMarks`, `ghostSpot`, `drawGhost`, `drawDestHex`, `arrowRing`, `drawTurnArrows`, `drawAttackStops`, `routeHazards`, `tabAt`, `tabHazards`, `fireHeatRisk`, `hazardList`, `undo`, `dropOk`, `commitMove`, `onUnitTap`, `chooseAttack`, `drawDeploy`, `drawDeployMarker`, `nearestFirst`, `primaryOf`, `ingest`, `refreshPreview`, `fireRebuild`, `syncAssign`, `assignedElsewhere`, `fireTotals`, `lookAtTarget`, `sweepOrder`, `nextTarget`, `setTcur`, `cycleTcur`, `fireGo`, `planStance`, `fireStance`, `stanceList`, `stanceOut`, `scriptLive`, `scriptDecl`, `COMPASS`, `NB_OF`, `torsoIdx`, `ARC_SQ3`, `flatXY`, `sectorOf`, `edgePath`, `boundaryPath`, `drawArcLines`, `twistReq`, `stanceNow`, `twistLocked`, `stanceText`, `drawTwistArrows`, `flipArrow`, `plannedStance`, `plannedFlip`, `torsoFacing`, `drawTnPill`, `drawTargets`, `RANGE_MOD`, `MM_RANGE`, `drawRings`, `losOrigin`, `drawLosShade`, `SHOT_DASH`, `drawShotLine`, `syncDeclared`, `drawMoved`, `drawMyAttacks`, `drawAim`, `oddsOf`, `wDamage`, `heatIfFired`, `declSheet`, `targetHexNow`, `bears`, `dropAlphaSecondaries`, `alphaSecondaries`, `bestTwist`, `strikeTwisted`, `alphaTwist`, `strikePick`, `setWeapons`, `setAim`, `powerRow`
+- `play_panels.js` (149): `UI`, `phaseKey`, `PHASE_LABEL`, `activeUnit`, `targetTn`, `tnText`, `lastText`, `terrainText`, `echip`, `doneNow`, `fchip`, `heatLine`, `moveHeatParts`, `fireHeatParts`, `heatLimit`, `mpwHtml`, `tabHtml`, `STRIKE_LABEL`, `strikeHtml`, `standLab`, `propOf`, `limbName`, `propHtml`, `propTab`, `ctxBtnHtml`, `ctx3Html`, `moreHtml`, `commitState`, `commitHtml`, `canUndo`, `udHtml`, `turnText`, `repOpen`, `chrome`, `chromeDraw`, `dbgFrames`, `dbgFps`, `dbgT0`, `dbgTick`, `dbgLoop`, `dbgGl`, `drawDebug`, `drawIds`, `drawSelCard`, `layoutPanels`, `refocus`, `COLX`, `placeOverlay`, `ctxHtml`, `AIM_LOCS`, `aimTc`, `hasTc`, `aimable`, `LOC2`, `locOf`, `isTagItem`, `SHORT`, `wsScale`, `LONGER`, `plainName`, `weaponLabel`, `shortName`, `weaponState`, `HEX_EFFECT`, `AMMO_TAG`, `ammoTag`, `binTag`, `attackBoxes`, `BOOBY_STYLE`, `boobyReq`, `boobyJ`, `boobyBox`, `TAB_TABS`, `TAB_OF`, `TAB_PH`, `TAB_WDEF`, `tabWing`, `tabSetWing`, `tabSelected`, `TAB_PENTA`, `tabArmorShape`, `tabStructShape`, `tabPip`, `TAB_COLS`, `tabPips`, `tabChunkCache`, `tabChunks`, `tabOutline`, `tabArmor`, `TAB_SHORT`, `tabNameFit`, `tabName`, `TAB_NOCRIT`, `TAB_SYS`, `TAB_EMPTY`, `TAB_LOCNAME`, `TAB_AREA`, `tabCrits`, `tabHits`, `tabWDead`, `tabNoAmmo`, `tabHeatLimit`, `tabHeat`, `tabFlags`, `tabAlso`, `tabPage`, `tabWlist`, `TAB_MUN`, `tabAmmo`, `tabDecl`, `tabKeepDecl`, `TAB_ENERGY`, `tabYieldOn`, `tabWeapons`, `tabNova`, `tabActivated`, `tabPhys`, `tabEntrySeen`, `tabEntry`, `tabPhysSeen`, `tabPhysLook`, `drawWings`, `tabPick`, `openInsp`, `drawInsp`, `tabAct`, `MENU_OPEN`, `perfItem`, `camRow`, `drawMenu`, `toast`, `armorBars`, `pageHtml`, `reachHas`, `tnTableHtml`, `tnPartsTable`, `PH_LOCS`, `physDmg`, `PH_SHORT`, `physOpts`, `physTarget`, `physOn`, `limbsOf`, `physBoxesFor`, `physBox`, `togglePhys`, `physSetTarget`, `physTnHtml`, `physCommit`
+- `play_questions.js` (173): `redrawQueued`, `redraw`, `redrawNow`, `drawMineTags`, `MINE_TAG_SCALE`, `drawHexNumbers`, `drawDropLines`, `syncTabletop`, `camQueued`, `onCamera`, `drawMap`, `setPhase`, `turnStatus`, `ask`, `sheet`, `send`, `loop`, `FP`, `hash32`, `gseq`, `syncCheck`, `fpCompare`, `reqTeam`, `onlineLogDownload`, `remoteWait`, `remoteLoop`, `HANDLERS`, `takeBoard`, `take`, `errLine`, `eq`, `drawProneArrows`, `standModes`, `standDecl`, `standWord`, `runQ`, `standNext`, `standAuto`, `standPlan`, `foReq`, `foSelect`, `tagCand`, `tagTn`, `tagFree`, `tagPick`, `tagTap`, `drawTagLine`, `devSummary`, `devBoxes`, `devBox`, `devTap`, `drawDeviceHexes`, `tagStance`, `tagStanceNow`, `tagStanceAnswer`, `tagStanceText`, `drawTagStanceArrows`, `spotCount`, `spotting`, `spotToggle`, `drawStrikes`, `drawSpots`, `drawPickTargets`, `jumpOn`, `reachIndex`, `moving`, `standing`, `drawReach`, `mvBudget`, `mvGround`, `canBack`, `ACT`, `actTurn`, `actRoll`, `actNote`, `actFirst`, `selectMover`, `moveIntro`, `enrich`, `usesWay`, `refreshBack`, `setWay`, `pickDest`, `naturalFacing`, `destOpts`, `optNow`, `loadPath`, `drawPath`, `drawWayMarks`, `ghostSpot`, `drawGhost`, `drawDestHex`, `arrowRing`, `drawTurnArrows`, `drawAttackStops`, `routeHazards`, `tabAt`, `tabHazards`, `fireHeatRisk`, `hazardList`, `undo`, `dropOk`, `commitMove`, `onUnitTap`, `chooseAttack`, `drawDeploy`, `drawDeployMarker`, `nearestFirst`, `primaryOf`, `ingest`, `refreshPreview`, `fireRebuild`, `syncAssign`, `assignedElsewhere`, `fireTotals`, `lookAtTarget`, `sweepOrder`, `nextTarget`, `setTcur`, `cycleTcur`, `fireGo`, `planStance`, `fireStance`, `stanceList`, `stanceOut`, `scriptLive`, `scriptDecl`, `COMPASS`, `NB_OF`, `torsoIdx`, `ARC_SQ3`, `flatXY`, `sectorOf`, `edgePath`, `boundaryPath`, `drawArcLines`, `twistReq`, `stanceNow`, `twistLocked`, `stanceText`, `drawTwistArrows`, `flipArrow`, `plannedStance`, `plannedFlip`, `torsoFacing`, `drawTnPill`, `drawTargets`, `RANGE_MOD`, `MM_RANGE`, `drawRings`, `losOrigin`, `drawLosShade`, `SHOT_DASH`, `drawShotLine`, `syncDeclared`, `drawMoved`, `drawMyAttacks`, `drawAim`, `oddsOf`, `wDamage`, `heatIfFired`, `declSheet`, `targetHexNow`, `bears`, `dropAlphaSecondaries`, `alphaSecondaries`, `bestTwist`, `strikeTwisted`, `alphaTwist`, `strikePick`, `setWeapons`, `setAim`, `powerRow`
 - `play_playback.js` (60): `PB`, `PB_HEX`, `PB_MOVE_CAP`, `PB_JUMP`, `PB_LEAD`, `PB_SPEEDS`, `PB_SWING_MAX`, `PB_HOLD`, `PB_LINE_HEX`, `PB_LINE_MIN`, `PB_LINE_MAX`, `PB_OLD_LINE_HEX`, `PB_OLD_LINE_MIN`, `PB_OLD_LINE_MAX`, `PB_SHOW_MIN`, `PB_SHOW_MAX`, `PB_SHOW_WEAPON`, `pbAttackTimes`, `PB_FACES`, `pbUnit`, `pbHeld`, `pbFrame`, `pbFollow`, `pbSettle`, `pbWait`, `pbFollows`, `pbSetFollow`, `pbGate`, `pbTake`, `pbDrain`, `pbApply`, `pbWatchDecl`, `pbBoot`, `pbSet`, `pbMove`, `pbHook`, `pbGrow`, `pbDecl`, `PB_BLAST_STAGGER`, `PB_BLAST_MIN_HEX`, `PB_BLAST_MS`, `pbBlastLen`, `PB_RIPPLE_N`, `PB_RIPPLE_GAP`, `pbShotBlasts`, `pbMineBlasts`, `pbHexBlasts`, `pbNewBlast`, `pbStrikeLanded`, `pbBlast`, `pbAttack`, `pbHold`, `PB_PHYS`, `pbCardHtml`, `pbHoldHtml`, `drawPbLine`, `blastPieces`, `drawPbBlasts`, `pbBar`, `pbPlace`
 - `play_sound.js` (21): `SND_DIR`, `SND_VOICES`, `SND_LEVELS`, `SND`, `sndLoadClips`, `sndUnlock`, `sndLevel`, `sndSet`, `sndNextVol`, `sndPlay`, `sndTone`, `sndNoise`, `sndThump`, `sndClick`, `SND_SYNTH`, `sndStepVoice`, `sndEvents`, `SND_MENU_TOGGLES`, `sndLastKey`, `sndBefore`, `sndMapTap`
-- `play_controls.js` (37): `munName`, `rangeText`, `dmgText`, `equipBody`, `coolantRow`, `radicalRow`, `novaSwitch`, `setSwitch`, `press`, `HOLD_MS`, `sendUnjam`, `act`, `act0`, `WASD`, `wasdStep`, `typing`, `stepStrip`, `chipTap`, `ctxAct`, `optAct`, `planWarning`, `warnText`, `commitNow`, `chargeAns`, `moveLuck`, `boostPlan`, `BOOST_RISK`, `boostHtml`, `luckLines`, `boobyConfirm`, `heatConfirm`, `confirmMove`, `clearPlan`, `clearAll`, `toggleWeapon`, `unassign`, `afterAssign`
+- `play_controls.js` (38): `munName`, `rangeText`, `dmgText`, `equipBody`, `coolantRow`, `radicalRow`, `novaSwitch`, `propPick`, `setSwitch`, `press`, `HOLD_MS`, `sendUnjam`, `act`, `act0`, `WASD`, `wasdStep`, `typing`, `stepStrip`, `chipTap`, `ctxAct`, `optAct`, `planWarning`, `warnText`, `commitNow`, `chargeAns`, `moveLuck`, `boostPlan`, `BOOST_RISK`, `boostHtml`, `luckLines`, `boobyConfirm`, `heatConfirm`, `confirmMove`, `clearPlan`, `clearAll`, `toggleWeapon`, `unassign`, `afterAssign`
 - `play_report.js` (36): `finish`, `watchReplay`, `teamDrivers`, `getResults`, `SEC`, `GROUP`, `secOf`, `REF`, `NO_REFS`, `noRefs`, `feedLog`, `releaseLog`, `esc2`, `RAN`, `repWeapon`, `fmtLine`, `PHASE_NAME`, `RESOLVE_END`, `NAMES`, `NAMES_KEY`, `nameTable`, `outlineFor`, `nameHtml`, `reportHtml`, `reportHtmlRaw`, `fmtDamage`, `renderReport`, `syncRepBtn`, `openReport`, `closeReport`, `toggleReport`, `applyLook`, `boot`, `onlineWatchBoot`, `onlineBoot`, `__bm`
 - `tt_layer.js` (1): `TT`
 - `perf_rec.js` (0): 
@@ -59,51 +59,51 @@ SENT = where a page asks; SPECIAL = JS lines that test the name (an exemption fr
 name as a query (answers, exemptions from the order record `RecordingLink`, the seat link). A query that changes nothing must appear in EVERY exemption site.
 
 - `entry_look`
-  - sent: play_panels.js:927
+  - sent: play_panels.js:942
   - special-cased: play.js:230
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:1095, core/src/seat_link.rs:100
+  - rust: core/src/play_session.rs:150, core/src/play_session.rs:1131, core/src/seat_link.rs:100
 - `history`
   - sent: tt_layer.js:74
   - special-cased: play.js:230, play.js:232, play.js:247
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:642, core/src/seat_link.rs:100, lab/src/main.rs:447, wasm/src/lib.rs:319
+  - rust: core/src/play_session.rs:150, core/src/play_session.rs:643, core/src/seat_link.rs:100, lab/src/main.rs:447, wasm/src/lib.rs:319
 - `los_from`
-  - sent: play_questions.js:1324
+  - sent: play_questions.js:1352
   - special-cased: play.js:230
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:1055, core/src/seat_link.rs:100
+  - rust: core/src/play_session.rs:150, core/src/play_session.rs:1091, core/src/seat_link.rs:100
 - `path`
-  - sent: play_questions.js:739, play_questions.js:740
+  - sent: play_questions.js:766, play_questions.js:767
   - special-cased: -
-  - rust: core/src/play_session.rs:2283
+  - rust: core/src/play_session.rs:2364
 - `phys_look`
-  - sent: play_panels.js:940
+  - sent: play_panels.js:955
   - special-cased: play.js:230
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:1081, core/src/seat_link.rs:100
+  - rust: core/src/play_session.rs:150, core/src/play_session.rs:1117, core/src/seat_link.rs:100
 - `preview`
-  - sent: play_questions.js:969
+  - sent: play_questions.js:997
   - special-cased: -
-  - rust: core/src/play_session.rs:1585
+  - rust: core/src/play_session.rs:1642
 - `reach`
-  - sent: play_questions.js:330, play_questions.js:645
+  - sent: play_questions.js:349, play_questions.js:671
   - special-cased: -
   - rust: -
 - `set`
-  - sent: play_questions.js:1477, play_questions.js:1484
+  - sent: play_questions.js:1505, play_questions.js:1512
   - special-cased: -
-  - rust: core/src/play_session.rs:1587
+  - rust: core/src/play_session.rs:1644
 - `spot`
-  - sent: play_questions.js:516
+  - sent: play_questions.js:537
   - special-cased: -
-  - rust: core/src/play_session.rs:1600
+  - rust: core/src/play_session.rs:1657
 - `switches`
-  - sent: play_controls.js:48
+  - sent: play_controls.js:56
   - special-cased: -
-  - rust: core/src/play_session.rs:1044
+  - rust: core/src/play_session.rs:1080
 - `takeover`
   - sent: play_questions.js:157
   - special-cased: play.js:230
-  - rust: core/src/play_session.rs:149, core/src/play_session.rs:653, core/src/seat_link.rs:100
+  - rust: core/src/play_session.rs:150, core/src/play_session.rs:654, core/src/seat_link.rs:100
 - `way`
-  - sent: play_controls.js:384, play_questions.js:668, play_questions.js:676, play_questions.js:734
+  - sent: play_controls.js:393, play_questions.js:694, play_questions.js:702, play_questions.js:761
   - special-cased: -
   - rust: -
 
@@ -111,133 +111,134 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 
 HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. An action with senders and no handler does nothing; a handler with no sender is dead or built by code.
 
-- `aim-w`: handler play_controls.js:193; sent -
-- `atk`: handler play_controls.js:222; sent -
-- `atk-pick`: handler play_controls.js:186; sent -
-- `auto-w`: handler play_controls.js:190; sent play_panels.js:840
-- `back-parent`: handler play_controls.js:112; sent -
-- `bin`: handler play_controls.js:175; sent play_questions.js:410
-- `bin-pick`: handler play_controls.js:192; sent -
-- `booby`: handler play_controls.js:179; sent play_panels.js:516
-- `booby-cfm`: handler play_controls.js:180; sent play_controls.js:415
-- `boost`: handler play_controls.js:169; sent play_questions.js:338
-- `branch`: handler play_controls.js:110; sent play.js:99
-- `bug-report`: handler play_controls.js:120; sent -
-- `camfollow`: handler play_controls.js:227; sent play_panels.js:1014
-- `card-close`: handler play_controls.js:122; sent play_controls.js:345, play_map.js:155
-- `cfm`: handler play_controls.js:100; sent play_controls.js:427
-- `charge-w`: handler play_controls.js:191; sent play_panels.js:839
-- `chip`: handler play_controls.js:116; sent play_panels.js:33, play_panels.js:37
-- `clear`: handler play_controls.js:142; sent play_panels.js:145
-- `commit`: handler play_controls.js:133; sent play_panels.js:141, play_panels.js:331
-- `ctx`: handler play_controls.js:148; sent play_panels.js:395, play_panels.js:398, play_panels.js:399, play_panels.js:770 (+2)
-- `cvd`: handler play_controls.js:219; sent -
-- `dbg`: handler play_controls.js:224; sent -
-- `devbox`: handler play_controls.js:182; sent -
-- `dice`: handler play_controls.js:223; sent -
-- `edge`: handler play_controls.js:152; sent play.html:488, play.html:489
-- `eject-go`: handler play_controls.js:184; sent play_controls.js:345
-- `end-go`: handler play_controls.js:185; sent play_questions.js:1508
-- `flush`: handler play_controls.js:197; sent play_panels.js:78
-- `fwd-child`: handler play_controls.js:111; sent -
-- `fx`: handler play_controls.js:220; sent -
-- `fxb`: handler play_controls.js:221; sent -
-- `get-results`: handler play_controls.js:261; sent play_report.js:19
-- `heat-cfm`: handler play_controls.js:181; sent play_controls.js:421
-- `help`: handler play_controls.js:238; sent -
-- `homing`: handler play_controls.js:176; sent play_questions.js:402
-- `iclose`: handler play_controls.js:156; sent play.html:496
-- `ictx`  **NO HANDLER**: handler -; sent play_panels.js:782
-- `ids`: handler play_controls.js:225; sent -
-- `ihead`: handler play_controls.js:157; sent play.html:496, play.html:497
-- `inspect`: handler play_controls.js:117; sent play_panels.js:171, tt_layer.js:343
-- `itab`  **NO HANDLER**: handler -; sent play_panels.js:987
-- `jump-boost`: handler play_controls.js:170; sent play_questions.js:344
-- `lab`: handler play_controls.js:245; sent play_questions.js:272, play_report.js:18, play_report.js:19, play_report.js:286 (+4)
-- `labels`: handler play_controls.js:241; sent -
-- `look`: handler play_controls.js:218; sent -
-- `los`: handler play_controls.js:239; sent -
-- `menu`: handler play_controls.js:108; sent play_panels.js:168, play_panels.js:325
-- `menu-sec`: handler play_controls.js:217; sent play_panels.js:1019
-- `mode-w`: handler play_controls.js:188; sent play_panels.js:834
-- `more`: handler play_controls.js:131; sent play_panels.js:113
-- `mpw`: handler play_controls.js:124; sent play_panels.js:56, play_panels.js:60, play_panels.js:63, play_panels.js:66 (+1)
-- `nexttarget`: handler play_controls.js:114; sent play_panels.js:109
-- `nextunit`: handler play_controls.js:115; sent play_panels.js:106
-- `none`  **NO HANDLER**: handler -; sent play_panels.js:503
-- `nova-link`: handler play_controls.js:202; sent play_panels.js:874
-- `nova-reset`: handler play_controls.js:204; sent play_panels.js:874
-- `online-info`: handler play_controls.js:254; sent -
-- `online-leave`: handler play_controls.js:260; sent -
-- `online-log`: handler play_controls.js:255; sent play.js:150
-- `online-reconnect`: handler play_controls.js:259; sent play_questions.js:200
-- `opt`: handler play_controls.js:163; sent play_panels.js:719, play_panels.js:758, play_panels.js:760, play_panels.js:1043 (+2)
-- `options`: handler play_controls.js:165; sent -
-- `p38subj`  **NO HANDLER**: handler -; sent play_panels.js:959
-- `pb`: handler play_controls.js:147; sent play_panels.js:1140
-- `perf-copy`: handler play_controls.js:236; sent play.js:189
-- `perf-download`: handler play_controls.js:237; sent play.js:150, play.js:189
-- `perf-rec`: handler play_controls.js:231; sent -
-- `perf-show`: handler play_controls.js:235; sent -
-- `ptn`: handler play_controls.js:147; sent play_panels.js:1140
-- `rate-w`: handler play_controls.js:189; sent play_panels.js:837
-- `rec`: handler play_controls.js:109; sent play_panels.js:168, play_report.js:19
-- `report`: handler play_controls.js:119; sent play_report.js:18, play_report.js:19
-- `report-close`: handler play_controls.js:121; sent -
-- `report-copy`: handler play_controls.js:256; sent play.js:151
-- `report-download`: handler play_controls.js:257; sent play.js:151
-- `reset-controls`: handler play_controls.js:107; sent -
-- `rgrip`: handler play_controls.js:159; sent play_report.js:218
-- `rings`: handler play_controls.js:240; sent -
-- `save-file`: handler play_controls.js:253; sent play.js:150
-- `selcard`: handler play_controls.js:155; sent play.html:486
-- `shield`: handler play_controls.js:173; sent play_questions.js:416, play_questions.js:417
-- `snapshot`: handler play_controls.js:234; sent -
-- `snd`: handler play_controls.js:228; sent -
-- `sndv`: handler play_controls.js:229; sent -
-- `spot`: handler play_controls.js:171; sent play_panels.js:98, play_panels.js:1047, play_panels.js:1048, play_questions.js:523
-- `spot-ok`: handler play_controls.js:172; sent play_questions.js:523
-- `stand`: handler play_controls.js:167; sent -
-- `stand-eject`: handler play_controls.js:168; sent play_panels.js:759
-- `standup`: handler play_controls.js:132; sent play_panels.js:92, play_panels.js:759
-- `step`: handler play_controls.js:113; sent play_panels.js:169, play_panels.js:173
-- `strike`: handler play_controls.js:194; sent play_panels.js:87, play_panels.js:856
-- `sw-act`: handler play_controls.js:209; sent play_panels.js:836, play_panels.js:880
-- `sw-ams`: handler play_controls.js:211; sent play_panels.js:887
-- `sw-auto`: handler play_controls.js:213; sent play_controls.js:25
-- `sw-blade`: handler play_controls.js:207; sent play_panels.js:885
-- `sw-blue`: handler play_controls.js:201; sent play_panels.js:882
-- `sw-boost`: handler play_controls.js:200; sent -
-- `sw-cap`: handler play_controls.js:214; sent play_controls.js:25
-- `sw-club`: handler play_controls.js:205; sent play_panels.js:765
-- `sw-cool`: handler play_controls.js:198; sent -
-- `sw-crew`: handler play_controls.js:208; sent -
+- `aim-w`: handler play_controls.js:201; sent -
+- `atk`: handler play_controls.js:231; sent -
+- `atk-pick`: handler play_controls.js:194; sent -
+- `auto-w`: handler play_controls.js:198; sent play_panels.js:855
+- `back-parent`: handler play_controls.js:120; sent -
+- `bin`: handler play_controls.js:183; sent play_questions.js:431
+- `bin-pick`: handler play_controls.js:200; sent -
+- `booby`: handler play_controls.js:187; sent play_panels.js:531
+- `booby-cfm`: handler play_controls.js:188; sent play_controls.js:424
+- `boost`: handler play_controls.js:177; sent play_questions.js:359
+- `branch`: handler play_controls.js:118; sent play.js:99
+- `bug-report`: handler play_controls.js:128; sent -
+- `camfollow`: handler play_controls.js:236; sent play_panels.js:1029
+- `card-close`: handler play_controls.js:130; sent play_controls.js:354, play_map.js:155
+- `cfm`: handler play_controls.js:108; sent play_controls.js:436
+- `charge-w`: handler play_controls.js:199; sent play_panels.js:854
+- `chip`: handler play_controls.js:124; sent play_panels.js:33, play_panels.js:37
+- `clear`: handler play_controls.js:150; sent play_panels.js:160
+- `commit`: handler play_controls.js:141; sent play_panels.js:156, play_panels.js:346
+- `ctx`: handler play_controls.js:156; sent play_panels.js:410, play_panels.js:413, play_panels.js:414, play_panels.js:785 (+2)
+- `cvd`: handler play_controls.js:228; sent -
+- `dbg`: handler play_controls.js:233; sent -
+- `devbox`: handler play_controls.js:190; sent -
+- `dice`: handler play_controls.js:232; sent -
+- `edge`: handler play_controls.js:160; sent play.html:490, play.html:491
+- `eject-go`: handler play_controls.js:192; sent play_controls.js:354
+- `end-go`: handler play_controls.js:193; sent play_questions.js:1536
+- `flush`: handler play_controls.js:205; sent play_panels.js:78
+- `fwd-child`: handler play_controls.js:119; sent -
+- `fx`: handler play_controls.js:229; sent -
+- `fxb`: handler play_controls.js:230; sent -
+- `get-results`: handler play_controls.js:270; sent play_report.js:19
+- `heat-cfm`: handler play_controls.js:189; sent play_controls.js:430
+- `help`: handler play_controls.js:247; sent -
+- `homing`: handler play_controls.js:184; sent play_questions.js:423
+- `iclose`: handler play_controls.js:164; sent play.html:498
+- `ictx`  **NO HANDLER**: handler -; sent play_panels.js:797
+- `ids`: handler play_controls.js:234; sent -
+- `ihead`: handler play_controls.js:165; sent play.html:498, play.html:499
+- `inspect`: handler play_controls.js:125; sent play_panels.js:186, tt_layer.js:343
+- `itab`  **NO HANDLER**: handler -; sent play_panels.js:1002
+- `jump-boost`: handler play_controls.js:178; sent play_questions.js:365
+- `lab`: handler play_controls.js:254; sent play_questions.js:272, play_report.js:18, play_report.js:19, play_report.js:286 (+4)
+- `labels`: handler play_controls.js:250; sent -
+- `look`: handler play_controls.js:227; sent -
+- `los`: handler play_controls.js:248; sent -
+- `menu`: handler play_controls.js:116; sent play_panels.js:183, play_panels.js:340
+- `menu-sec`: handler play_controls.js:226; sent play_panels.js:1034
+- `mode-w`: handler play_controls.js:196; sent play_panels.js:849
+- `more`: handler play_controls.js:139; sent play_panels.js:128
+- `mpw`: handler play_controls.js:132; sent play_panels.js:56, play_panels.js:60, play_panels.js:63, play_panels.js:66 (+1)
+- `nexttarget`: handler play_controls.js:122; sent play_panels.js:124
+- `nextunit`: handler play_controls.js:123; sent play_panels.js:121
+- `none`  **NO HANDLER**: handler -; sent play_panels.js:518
+- `nova-link`: handler play_controls.js:210; sent play_panels.js:889
+- `nova-reset`: handler play_controls.js:212; sent play_panels.js:889
+- `online-info`: handler play_controls.js:263; sent -
+- `online-leave`: handler play_controls.js:269; sent -
+- `online-log`: handler play_controls.js:264; sent play.js:150
+- `online-reconnect`: handler play_controls.js:268; sent play_questions.js:200
+- `opt`: handler play_controls.js:171; sent play_panels.js:734, play_panels.js:773, play_panels.js:775, play_panels.js:1058 (+2)
+- `options`: handler play_controls.js:173; sent -
+- `p38subj`  **NO HANDLER**: handler -; sent play_panels.js:974
+- `pb`: handler play_controls.js:155; sent play_panels.js:1156
+- `perf-copy`: handler play_controls.js:245; sent play.js:189
+- `perf-download`: handler play_controls.js:246; sent play.js:150, play.js:189
+- `perf-rec`: handler play_controls.js:240; sent -
+- `perf-show`: handler play_controls.js:244; sent -
+- `prop`: handler play_controls.js:213; sent play_panels.js:98, play_panels.js:103
+- `ptn`: handler play_controls.js:155; sent play_panels.js:1156
+- `rate-w`: handler play_controls.js:197; sent play_panels.js:852
+- `rec`: handler play_controls.js:117; sent play_panels.js:183, play_report.js:19
+- `report`: handler play_controls.js:127; sent play_report.js:18, play_report.js:19
+- `report-close`: handler play_controls.js:129; sent -
+- `report-copy`: handler play_controls.js:265; sent play.js:151
+- `report-download`: handler play_controls.js:266; sent play.js:151
+- `reset-controls`: handler play_controls.js:115; sent -
+- `rgrip`: handler play_controls.js:167; sent play_report.js:218
+- `rings`: handler play_controls.js:249; sent -
+- `save-file`: handler play_controls.js:262; sent play.js:150
+- `selcard`: handler play_controls.js:163; sent play.html:488
+- `shield`: handler play_controls.js:181; sent play_questions.js:437, play_questions.js:438
+- `snapshot`: handler play_controls.js:243; sent -
+- `snd`: handler play_controls.js:237; sent -
+- `sndv`: handler play_controls.js:238; sent -
+- `spot`: handler play_controls.js:179; sent play_panels.js:113, play_panels.js:1062, play_panels.js:1063, play_questions.js:544
+- `spot-ok`: handler play_controls.js:180; sent play_questions.js:544
+- `stand`: handler play_controls.js:175; sent -
+- `stand-eject`: handler play_controls.js:176; sent play_panels.js:774
+- `standup`: handler play_controls.js:140; sent play_panels.js:107, play_panels.js:774
+- `step`: handler play_controls.js:121; sent play_panels.js:184, play_panels.js:188
+- `strike`: handler play_controls.js:202; sent play_panels.js:87, play_panels.js:871
+- `sw-act`: handler play_controls.js:218; sent play_panels.js:851, play_panels.js:895
+- `sw-ams`: handler play_controls.js:220; sent play_panels.js:902
+- `sw-auto`: handler play_controls.js:222; sent play_controls.js:25
+- `sw-blade`: handler play_controls.js:216; sent play_panels.js:900
+- `sw-blue`: handler play_controls.js:209; sent play_panels.js:897
+- `sw-boost`: handler play_controls.js:208; sent -
+- `sw-cap`: handler play_controls.js:223; sent play_controls.js:25
+- `sw-club`: handler play_controls.js:214; sent play_panels.js:780
+- `sw-cool`: handler play_controls.js:206; sent -
+- `sw-crew`: handler play_controls.js:217; sent -
 - `sw-pod`  **NO HANDLER**: handler -; sent play_controls.js:33
-- `sw-power`: handler play_controls.js:210; sent play_questions.js:1514, play_questions.js:1516
-- `sw-rad`: handler play_controls.js:199; sent play_controls.js:39
-- `sw-shield`: handler play_controls.js:174; sent play_panels.js:886
-- `sw-sinks`: handler play_controls.js:215; sent play_controls.js:16
-- `sw-unjam`  **NO HANDLER**: handler -; sent play_controls.js:88, play_questions.js:1500
-- `sw-unjam1`: handler play_controls.js:212; sent play_controls.js:24
-- `sw-vibro`: handler play_controls.js:206; sent play_panels.js:884
-- `t3`: handler play_controls.js:242; sent play_panels.js:1084
-- `tag`: handler play_controls.js:183; sent -
-- `tagnext`: handler play_controls.js:178; sent play_panels.js:108
-- `tagwb`: handler play_controls.js:177; sent -
-- `tn`: handler play_controls.js:144; sent play_panels.js:496
-- `undo`: handler play_controls.js:141; sent play_panels.js:145
-- `view3d`: handler play_controls.js:243; sent -
-- `watch-replay`: handler play_controls.js:262; sent play_report.js:19
-- `wb`: handler play_controls.js:144; sent play_panels.js:496
-- `wclose`: handler play_controls.js:153; sent play.html:491, play.html:493
-- `whead`  **NO HANDLER**: handler -; sent play.html:490, play.html:492
-- `wl`: handler play_controls.js:164; sent -
-- `wmore`: handler play_controls.js:154; sent play.html:491, play.html:493
-- `wtab`  **NO HANDLER**: handler -; sent play_panels.js:956
+- `sw-power`: handler play_controls.js:219; sent play_questions.js:1542, play_questions.js:1544
+- `sw-rad`: handler play_controls.js:207; sent play_controls.js:39
+- `sw-shield`: handler play_controls.js:182; sent play_panels.js:901
+- `sw-sinks`: handler play_controls.js:224; sent play_controls.js:16
+- `sw-unjam`  **NO HANDLER**: handler -; sent play_controls.js:96, play_questions.js:1528
+- `sw-unjam1`: handler play_controls.js:221; sent play_controls.js:24
+- `sw-vibro`: handler play_controls.js:215; sent play_panels.js:899
+- `t3`: handler play_controls.js:251; sent play_panels.js:1099
+- `tag`: handler play_controls.js:191; sent -
+- `tagnext`: handler play_controls.js:186; sent play_panels.js:123
+- `tagwb`: handler play_controls.js:185; sent -
+- `tn`: handler play_controls.js:152; sent play_panels.js:511
+- `undo`: handler play_controls.js:149; sent play_panels.js:160
+- `view3d`: handler play_controls.js:252; sent -
+- `watch-replay`: handler play_controls.js:271; sent play_report.js:19
+- `wb`: handler play_controls.js:152; sent play_panels.js:511
+- `wclose`: handler play_controls.js:161; sent play.html:493, play.html:495
+- `whead`  **NO HANDLER**: handler -; sent play.html:492, play.html:494
+- `wl`: handler play_controls.js:172; sent -
+- `wmore`: handler play_controls.js:162; sent play.html:493, play.html:495
+- `wtab`  **NO HANDLER**: handler -; sent play_panels.js:971
 
 ## 5. Stored preferences and saves (`pref` / `setPref` / `localStorage`)
 
-- `atk`: play.js:26, play_controls.js:222
+- `atk`: play.js:26, play_controls.js:231
 - `battlerom.mekbay.id`: lab_log.js:96
 - `battlerom.mordel.key`: lab_log.js:96
 - `battlerom.relay`: online.js:48
@@ -249,48 +250,48 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_replay`: lab_results.js:464, lab_start.js:255, play_report.js:27, tt_layer.js:398
 - `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:444
 - `bm_try`: tt_layer.js:373, tt_layer.js:440, tt_layer.js:445
-- `cvd`: play.js:26, play_controls.js:219
-- `dbg`: play.js:25, play.js:26, play_controls.js:224
+- `cvd`: play.js:26, play_controls.js:228
+- `dbg`: play.js:25, play.js:26, play_controls.js:233
 - `dbg_reset`: play.js:25
-- `dice`: play.js:26, play_controls.js:223
-- `fx`: play.js:26, play_controls.js:220
-- `fxb`: play.js:26, play_controls.js:221
-- `help`: play.js:26, play_controls.js:238
-- `ids`: play.js:26, play_controls.js:225
-- `labels`: play.js:26, play_controls.js:241
-- `look`: play.js:26, play_controls.js:218
-- `los`: play.js:26, play_controls.js:239
-- `p38w_`: play_panels.js:541, play_panels.js:542
-- `p38yield`: play_panels.js:823
+- `dice`: play.js:26, play_controls.js:232
+- `fx`: play.js:26, play_controls.js:229
+- `fxb`: play.js:26, play_controls.js:230
+- `help`: play.js:26, play_controls.js:247
+- `ids`: play.js:26, play_controls.js:234
+- `labels`: play.js:26, play_controls.js:250
+- `look`: play.js:26, play_controls.js:227
+- `los`: play.js:26, play_controls.js:248
+- `p38w_`: play_panels.js:556, play_panels.js:557
+- `p38yield`: play_panels.js:838
 - `pbfollow`: play_playback.js:26, play_playback.js:91
 - `pbfollow_live`: play_playback.js:26, play_playback.js:91
 - `pbspeed`: play_playback.js:26, play_playback.js:464
 - `playback`: play_playback.js:32
-- `rings`: play.js:26, play_controls.js:240
+- `rings`: play.js:26, play_controls.js:249
 - `snd`: play_sound.js:31, play_sound.js:70
 - `sndv2`: play_sound.js:35, play_sound.js:71
-- `t_`: play_controls.js:242
-- `t_bevel`: play_controls.js:242, play_map.js:13
+- `t_`: play_controls.js:251
+- `t_bevel`: play_controls.js:251, play_map.js:13
 - `t_glass`: play_map.js:13
 - `t_relief`: play_map.js:13
 - `t_skin`: play_map.js:13
 - `t_trees`: play_map.js:13
-- `view`: play_controls.js:244, play_report.js:261
-- `wl`: play_controls.js:164, play_panels.js:8
+- `view`: play_controls.js:253, play_report.js:261
+- `wl`: play_controls.js:172, play_panels.js:8
 - `zc`: play_report.js:258, play_report.js:259
 
 ## 6. Play page options (`O.NAME`, stored by `pref`)
 
-- `O.look`: play.js:145, play_controls.js:218, play_panels.js:1021, play_panels.js:1081, play_report.js:252
-- `O.cvd`: play.js:30, play.js:31, play.js:32, play.js:33, play_controls.js:219, play_map.js:158, play_panels.js:1022, play_panels.js:1082 (+3)
-- `O.rings`: play_controls.js:240, play_panels.js:1022, play_panels.js:1082, play_questions.js:1278
-- `O.los`: play_controls.js:239, play_panels.js:1022, play_panels.js:1082, play_questions.js:1308
-- `O.dbg`: play_controls.js:224, play_panels.js:212, play_panels.js:221, play_panels.js:1026, play_panels.js:1083
-- `O.ids`: play_controls.js:225, play_panels.js:240, play_panels.js:1026, play_panels.js:1083
-- `O.labels`: play_controls.js:241, play_map.js:42, play_panels.js:1022, play_panels.js:1082, play_questions.js:44
-- `O.dice`: play_controls.js:223, play_panels.js:1082, play_report.js:221
-- `O.atk`: play_controls.js:222, play_map.js:350, play_panels.js:1022, play_panels.js:1082
-- `O.fx`: play_controls.js:220, play_fx.js:184, play_map.js:291, play_map.js:341, play_panels.js:1022, play_panels.js:1082
-- `O.fxb`: play_controls.js:221, play_fx.js:22, play_panels.js:1022, play_panels.js:1082
-- `O.help`: play_controls.js:238, play_panels.js:1022, play_report.js:252
+- `O.look`: play.js:145, play_controls.js:227, play_panels.js:1036, play_panels.js:1096, play_report.js:252
+- `O.cvd`: play.js:30, play.js:31, play.js:32, play.js:33, play_controls.js:228, play_map.js:158, play_panels.js:1037, play_panels.js:1097 (+3)
+- `O.rings`: play_controls.js:249, play_panels.js:1037, play_panels.js:1097, play_questions.js:1306
+- `O.los`: play_controls.js:248, play_panels.js:1037, play_panels.js:1097, play_questions.js:1336
+- `O.dbg`: play_controls.js:233, play_panels.js:227, play_panels.js:236, play_panels.js:1041, play_panels.js:1098
+- `O.ids`: play_controls.js:234, play_panels.js:255, play_panels.js:1041, play_panels.js:1098
+- `O.labels`: play_controls.js:250, play_map.js:42, play_panels.js:1037, play_panels.js:1097, play_questions.js:44
+- `O.dice`: play_controls.js:232, play_panels.js:1097, play_report.js:221
+- `O.atk`: play_controls.js:231, play_map.js:350, play_panels.js:1037, play_panels.js:1097
+- `O.fx`: play_controls.js:229, play_fx.js:184, play_map.js:291, play_map.js:341, play_panels.js:1037, play_panels.js:1097
+- `O.fxb`: play_controls.js:230, play_fx.js:22, play_panels.js:1037, play_panels.js:1097
+- `O.help`: play_controls.js:247, play_panels.js:1037, play_report.js:252
 

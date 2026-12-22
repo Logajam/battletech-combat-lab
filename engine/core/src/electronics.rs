@@ -166,18 +166,30 @@ pub fn in_ecm_hostile_to(b: &mut Battle, to: UnitId, at: UnitId) -> bool {
     if ecm_pod_hostile_to(b, to, at) || crate::chaff::unit_in_cloud(b, at) {
         return true; // a chaff cloud is a one-hex ECM field that nothing takes down, hostile to friend and foe (TO:AUE p.111)
     }
-    let Some(p) = b.units[at].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()) else { return false };
-    let team = b.units[to].team.clone();
     for e in 0..b.units.len() {
-        if b.units[e].team == team || b.is_destroyed(e) || !hostile_field(&b.units[e]) {
-            continue;
-        }
-        let q = b.units[e].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok());
-        if q.is_some_and(|q| crate::los::hex_distance(q, p) <= field_radius(&b.units[e])) {
-            return true;
+        if !b.units[e].ecm_suites.is_empty() && b.units[e].team != b.units[to].team {
+            b.is_destroyed(e); // a carrier that died since the last look is marked before its field is read
         }
     }
-    false
+    in_field_hostile_to(b, to, at, false)
+}
+
+/// Is unit `at` within the radius of a working suite carried by any unit hostile to `to` (Core p.200)? `angel`: only an Angel suite counts, the one
+/// kind that stops a Streak lock (p.187) and a Bloodhound probe (p.197). The carrier need not be the target: a neighbour's field covers it too, and
+/// the attacker may be the one standing in it (certification 2026-12-22: the Streak and probe rules asked only whether the target carried a suite).
+pub fn in_field_hostile_to(b: &Battle, to: UnitId, at: UnitId, angel: bool) -> bool {
+    let xy = |u: UnitId| b.units[u].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok());
+    let Some(p) = xy(at) else { return false };
+    let team = &b.units[to].team;
+    (0..b.units.len()).any(|e| {
+        let m = &b.units[e];
+        !m.ecm_suites.is_empty() && &m.team != team && !m.destroyed && (if angel { angel_field(m) } else { hostile_field(m) }) && xy(e).is_some_and(|q| crate::los::hex_distance(q, p) <= field_radius(m))
+    })
+}
+
+/// A Streak launcher gets no lock: the attacker or the target is within a hostile Angel ECM field (Core p.187).
+pub fn streak_lock_lost(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
+    in_field_hostile_to(b, attacker, attacker, true) || in_field_hostile_to(b, attacker, target, true)
 }
 
 /// Artemis IV / V (and an ATM's built-in Artemis) are lost when the attacker or the target stands in ECM hostile to the attacker (p.200); the
@@ -191,18 +203,21 @@ pub fn narc_blocked(b: &mut Battle, owner: UnitId, target: UnitId) -> bool {
     in_ecm_hostile_to(b, owner, target)
 }
 
-fn live_pods<'a>(target: &'a Mech, owner_side: &str, effective_only: bool) -> Vec<&'a NarcPod> {
-    target.narc_pods.iter().filter(|p| p.owner == owner_side && !target.locations[p.location.as_str()].destroyed && (p.effective || !effective_only)).collect()
+/// Does `target` carry a homing pod fired by `attacker` or any unit of its TEAM (Core pp.188, 193: the pod marks the target for every friendly unit's
+/// Narc-equipped missiles, not only the launcher's own)? `effective_only`: one that already works (from the phase after it hit).
+pub fn friendly_homing_pod(b: &Battle, attacker: UnitId, target: UnitId, effective_only: bool) -> bool {
+    let (t, team) = (&b.units[target], &b.units[attacker].team);
+    t.narc_pods.iter().any(|p| {
+        p.kind == "homing"
+            && (p.effective || !effective_only)
+            && !t.locations[p.location.as_str()].destroyed
+            && b.units.iter().find(|u| u.side_name.as_deref() == Some(p.owner.as_str())).is_some_and(|o| &o.team == team)
+    })
 }
 
-pub fn live_pod_exists(target: &Mech, owner_side: &str, effective_only: bool) -> bool {
-    !live_pods(target, owner_side, effective_only).is_empty()
-}
-
-/// A working homing pod from `attacker` on `target` (p.193).
+/// A working homing pod of `attacker`'s team on `target` (p.193).
 pub fn homing_working(b: &mut Battle, attacker: UnitId, target: UnitId) -> bool {
-    let owner = b.units[attacker].side_name.clone().unwrap_or_default();
-    live_pods(&b.units[target], &owner, true).iter().any(|p| p.kind == "homing") && !narc_blocked(b, attacker, target)
+    friendly_homing_pod(b, attacker, target, true) && !narc_blocked(b, attacker, target)
 }
 
 /// Does `mech` carry a pod of `kind` (ECM, haywire, Nemesis; Core p.193) that has taken effect and sits in a location still standing?
@@ -321,7 +336,7 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
             _ => FireControl::plain(),
         };
     }
-    let lock = !(is_streak(b, attacker, weapon) && angel_field(&b.units[target]));
+    let lock = !(is_streak(b, attacker, weapon) && streak_lock_lost(b, attacker, target));
     let cluster_weapon = is_cluster(b, attacker, weapon);
     let (mut tn, mut cluster, mut note) = (0, 0, String::new());
     // Core p.70: no Artemis FCS bonus of any kind applies to an indirect fire attack
@@ -408,7 +423,6 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
         // ANTI-RADIATION MISSILES (TO:AUE p.180): against a target that uses an active probe, Artemis, Blue Shield, C3, ECM (once, however
         // many) or that a friendly Narc / iNarc homing pod tags: -1 to hit and +1 cluster; against any other target +2 to hit and -2 cluster.
         // They ignore hostile ECM when the target is tagged by a friendly pod, so a pod always counts here, ECM or not. (Communications gear of 3.5 tons or more: `equipment_systems::comms_tons`.)
-        let owner = b.units[attacker].side_name.clone().unwrap_or_default();
         // communications gear of 3.5 tons or more counts (TO:AUE p.180)
         let comms = crate::equipment_systems::comms_tons(b, target) >= 3.5;
         let t = &b.units[target];
@@ -417,7 +431,7 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
             || crate::electronics::hostile_field(t)
             || crate::c3::kind_of(b, target).is_some()
             || crate::equipment_systems::blue_shield_on(t)
-            || live_pod_exists(t, &owner, true)
+            || friendly_homing_pod(b, attacker, target, true)
             || t.items.iter().any(|e| e.category.as_deref() != Some("ammo") && crate::equipment_systems::norm(&e.name).contains("ARTEMIS"));
         if emitter {
             tn = -1;
@@ -446,8 +460,7 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
 /// A homing pod's worth to `owner` (one-turn gain of its Narc-capable launchers).
 pub fn pod_value(b: &mut Battle, owner: UnitId, target: UnitId, distance: i64, pre_tn: i64, adjust: &dyn crate::fire_modes::TnAdjust) -> f64 {
     use crate::fire_modes::{Planner, ShotPlan};
-    let owner_side = b.units[owner].side_name.clone().unwrap_or_default();
-    if narc_blocked(b, owner, target) || live_pod_exists(&b.units[target], &owner_side, false) {
+    if narc_blocked(b, owner, target) || friendly_homing_pod(b, owner, target, false) {
         return 0.0;
     }
     let mut planner = Planner::new(owner, target, adjust, 0.0, Default::default(), None);

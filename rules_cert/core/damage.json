@@ -15,7 +15,7 @@
    ],
    "proof": "read",
    "record": "de454eb5e9",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-DMG-APPLYING-DAMAGE-SUMMARY",
@@ -28,7 +28,7 @@
    ],
    "proof": "read",
    "record": "5fd8aa684e",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-DMG-APPLICATION-VS-RESOLUTION",
@@ -43,7 +43,7 @@
    "proof": "read",
    "note": "A 'Mech destroyed this phase still makes its declared attacks.",
    "record": "11767df8e1",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-DMG-NON-COMBAT-PHASES",
@@ -57,7 +57,7 @@
    ],
    "proof": "read",
    "record": "8d11c03f12",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-DMG-PSR-TIMING",
@@ -248,7 +248,7 @@
    ],
    "proof": "read",
    "record": "155e1ccc59",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-DMG-DESTROYED-LOCATION-CRITS",
@@ -394,7 +394,7 @@
    ],
    "proof": "read",
    "record": "aeaf727b29",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-DMG-AMMUNITION-CRIT",
@@ -559,7 +559,7 @@
    ],
    "proof": "read",
    "record": "353ef49b45",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-DMG-UPPER-ARM-ACTUATOR",
@@ -681,7 +681,7 @@
    "proof": "read",
    "note": "Sensor checks themselves are not in the game.",
    "record": "6cc3695557",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-DMG-HEAT-SINKS",
@@ -802,7 +802,7 @@
     "tests/multi_slot_items.rs"
    ],
    "record": "a0a62f3961",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-DMG-DESTROYING-A-MECH",

@@ -17,7 +17,7 @@
    "proof": "read",
    "note": "All attacks are declared, then all resolved.",
    "record": "e6ae85b5cd",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-CMB1-DECLARATION-ORDER",
@@ -35,7 +35,7 @@
    ],
    "note": "The side that lost Initiative declares first, one unit at a time. \"Simultaneous attacks\" is a house rule, off by default.",
    "record": "e797a82980",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB1-TARGET-DEFINITION",
@@ -230,7 +230,7 @@
    "note": "Leg weapons fire through the hex that gives the firing 'Mech partial cover.",
    "gap": "leg-own-cover",
    "record": "fd07609a0c",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB1-CHANGING-FIRING-ARCS",
@@ -332,7 +332,7 @@
    ],
    "proof": "read",
    "record": "aa41b379ef",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB1-MAKING-THE-ATTACK",
@@ -346,7 +346,7 @@
    ],
    "proof": "read",
    "record": "70a77c64de",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB1-AMM",
@@ -393,7 +393,7 @@
    ],
    "proof": "read",
    "record": "ecee6d5733",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-CMB1-BATTLEFIELD-MOD",
@@ -418,7 +418,7 @@
    "proof": "read",
    "note": "A shoulder's +4 replaces the other arm modifiers.",
    "record": "191a04616d",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-CMB1-HEAT-MOD",
@@ -435,7 +435,7 @@
     "tests/core_cert.rs::heat_scale_matches_the_sheet"
    ],
    "record": "116a0a1d43",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-CMB1-IMMOBILE-TARGET",
@@ -450,7 +450,7 @@
    "proof": "read",
    "note": "-4; area-effect weapons do not get it.",
    "record": "806f9ce63d",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-CMB1-INDIRECT-FIRE-MOD",
@@ -553,7 +553,7 @@
    "proof": "read",
    "note": "Each weapon's own number: Weapons & Equipment.",
    "record": "dcedeea193",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB1-RECORD-SHEET-EXCERPT",
@@ -577,7 +577,7 @@
    "proof": "read",
    "note": "0 / +2 / +4.",
    "record": "e5639ee763",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB1-MINIMUM-RANGE",
@@ -590,7 +590,7 @@
    "proof": "read",
    "note": "Minimum range less distance, plus 1.",
    "record": "ae0f3c1a4f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-CMB1-COMBAT-IN-WATER",
@@ -619,22 +619,28 @@
    ],
    "proof": "read",
    "record": "335e219488",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-CMB1-FIRING-WHILE-PRONE",
    "name": "Firing While Prone (Prop Fire)",
    "page": "67",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "attack_resolution.rs::prone_fire",
-    "attack_resolution.rs::PRONE_FIRE_MODIFIER"
+    "attack_resolution.rs::prop_limbs",
+    "attack_resolution.rs::prop_limb",
+    "attack_resolution.rs::PRONE_FIRE_MODIFIER",
+    "play_session.rs::prop_json",
+    "web/play_controls.js::propPick"
    ],
-   "proof": "read",
-   "note": "+2, legs and the propping arm silent: right. The game itself picks the arm that props (the one with the lighter weapons), so its player cannot fire it.",
-   "gap": "prop-arm",
+   "proof": "tested",
+   "note": "+2, legs and the propping arm silent. The player picks the arm; until then, and for a computer player, it is the one with the lighter weapons.",
    "record": "9082ab0031",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f",
+   "tests": [
+    "tests/core_cert.rs::the_player_picks_the_propping_limb"
+   ]
   },
   {
    "id": "CR-CMB1-ATTACK-MODIFIERS-TABLE",
@@ -651,7 +657,7 @@
    "proof": "read",
    "note": "Row by row; the rows for conditions, Assets and hidden units are not in the game.",
    "record": "d256f73abf",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-CMB1-ATTACK-MODIFIERS-PHYSICAL",
@@ -671,7 +677,7 @@
    "proof": "read",
    "note": "Row by row.",
    "record": "a7a5658b5b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   }
  ]
 }

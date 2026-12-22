@@ -673,6 +673,7 @@ pub fn fire_with(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut 
         b.log(line);
     }
     report.weapon_heat += weapon_heat + surcharge;
+    report.fired.extend(&weapons);
     crate::split_fire::record_aim(b, attacker, Aim::Hex(label.clone()), &weapons, weapon_heat + surcharge);
     // the close homing rounds of this plan arrive now: a person assigns them one by one (Daniel, 2026-12-06)
     let homing_of = shots.iter().filter(|(_, r, _)| wp::is_homing_round(&r.munition) && r.plan.kind != "distant").count();

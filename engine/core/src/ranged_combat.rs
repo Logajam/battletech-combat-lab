@@ -85,6 +85,11 @@ pub fn path_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entr
     path_to_cached(b, u, pick, standup_mp, entry_edge, &mut TableCache::default())
 }
 
+/// The walking points a unit going on after a stand may spend backward (`Battle::stand_walk`): none when it runs.
+fn stand_back(b: &Battle, u: UnitId) -> Option<i64> {
+    Some(b.stand_walk_of(u)).filter(|w| *w > 0)
+}
+
 /// path_to, plus the facing the route starts from: for a unit standing up, the facing it chose as it stood (Core:
 /// any facing, free), which the route's steps do not show (the MegaMek bridge sends it as turns after GET_UP).
 pub fn path_to_with_start(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>) -> Option<(i64, Vec<(&'static str, State, i64)>)> {
@@ -100,7 +105,7 @@ pub fn path_to_with_start(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option
     let state: State = (x, y, hex_geometry::compass_to_facing(&pick.facing).unwrap());
     let level_limit = crate::mech_state::ground_limit(m);
     for f0 in 0..6 {
-        let table = build_movement_table(sx, sy, f0, standup_mp.unwrap(), Some(&b.board), None, level_limit, true, &blocked).unwrap();
+        let table = build_movement_table(sx, sy, f0, standup_mp.unwrap(), Some(&b.board), stand_back(b, u), level_limit, true, &blocked).unwrap();
         if table.entries.get(&state).and_then(|c| c.get(&pick.mp_spent)) == Some(&pick.fc) {
             return Some((f0, path));
         }
@@ -150,7 +155,7 @@ pub fn path_to_cached(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64
             let walk = compute_walk_mp(m);
             (vec![start_facing], compute_running_mp(m), if walk > 0 { Some(walk) } else { None })
         }
-        Some(s) => ((0..6).collect(), s, None),
+        Some(s) => ((0..6).collect(), s, stand_back(b, u)),
     };
     if standup_mp.is_none() {
         let (dx, dy) = hex_geometry::FACING_DELTAS[start_facing as usize];
@@ -226,13 +231,13 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
             let walk = compute_walk_mp(m);
             (vec![start_facing], compute_running_mp(m), if walk > 0 { Some(walk) } else { None }, walk)
         }
-        Some(s) => ((0..6).collect(), s, None, 0),
+        Some(s) => ((0..6).collect(), s, stand_back(b, u), 0),
     };
     for f0 in starts {
         let table = b.movement_table(sx, sy, f0, run_budget, backward_mp, level_limit, &blocked);
         if let Some(col) = table.entries.get(&(x, y, facing)) {
             for (spent, fc) in col {
-                let mode = if standup_mp.is_none() { classify_movement_mode(*spent, walk) } else { "Run" };
+                let mode = if standup_mp.is_none() { classify_movement_mode(*spent, walk) } else { crate::move_options::stand_mode(*spent, b.stand_walk_of(u)) };
                 if *fc == pick.fc && mode == pick.mode && *spent == pick.mp_spent {
                     if let Some(p) = &table.psrs {
                         let (a, r) = p[&(x, y, facing)][spent];

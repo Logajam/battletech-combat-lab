@@ -562,7 +562,8 @@ fn stand_up_tries(b: &mut Battle, u: UnitId, mp_available: Option<i64>, once: bo
         }
         b.units[u].prone = false;
         let (chassis, model) = (b.units[u].chassis.clone(), b.units[u].model.clone());
-        b.log(format!("  Success - {} {} is standing (remaining running MP {}).", chassis, model, running_mp));
+        let mode = if b.stand_walk_of(u) >= 0 { "walking" } else { "running" }; // the mode declared before the first attempt (p.51)
+        b.log(format!("  Success - {} {} is standing (remaining {} MP {}).", chassis, model, mode, running_mp));
         // Standing is part of the unit's walk or run (Core p.51): a run's PSR (damaged gyro or hip, p.98) comes with the end-of-movement
         // checks, and only if the unit's move is a run. (Code review 2026-12-11, B7: a running PSR was rolled here at once, before any
         // move, and then the end-of-movement checks were skipped.)
