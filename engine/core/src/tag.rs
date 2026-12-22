@@ -230,6 +230,14 @@ pub fn designation_units(b: &mut Battle, order: &[UnitId], target_of: &mut dyn F
 
     // a new turn's spots start here: TAG hits below are the first (spotting.rs; p.70)
     b.spots.clear();
+    // SIMULTANEOUS ATTACKS (house rule, the owner 2026-12-21: the TAG phase counts too): each side is asked for its whole list in a row
+    let blocked;
+    let order: &[UnitId] = if b.cfg.has("SIMULTANEOUS_ATTACKS") && b.cfg.b("SIMULTANEOUS_ATTACKS") {
+        blocked = crate::attack_resolution::team_blocks(b, order);
+        &blocked
+    } else {
+        order
+    };
     for &attacker in order {
         let cands = candidates(b, attacker);
         // a bare hex is on offer too (hex_use); only a person's choice can take it, a bot's answer is None for it (gladiator_bots.rs) and goes on below
