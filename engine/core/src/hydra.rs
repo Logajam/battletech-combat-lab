@@ -25,6 +25,8 @@ use crate::ranged_combat::Pick;
 /// Hydra's memory for one battle (`Battle::hydra`).
 #[derive(Default)]
 pub struct HydraState {
+    /// the attention figures (`AttentionMemo`), kept across the move decisions of a phase (emptied when a phase starts)
+    pub(crate) attn: AttentionMemo,
     /// the most `guns` each unit has shown this battle (a shut-down unit keeps part of its worth)
     best_guns: HashMap<UnitId, f64>,
     /// this Weapon Attack Phase's plan, per team: attacker -> target (emptied when the phase starts)
@@ -42,12 +44,14 @@ pub struct HydraState {
 impl HydraState {
     /// The Weapon Attack Phase begins: last turn's fire plans are void.
     pub fn start_fire_phase(&mut self) {
+        self.attn = AttentionMemo::default();
         self.fire.clear();
         self.spots.clear();
     }
 
     /// The Movement Phase begins: last turn's move-order prices are void.
     pub fn start_movement_phase(&mut self) {
+        self.attn = AttentionMemo::default();
         self.order.clear();
     }
 }
@@ -173,6 +177,10 @@ const MAX_STEPS: usize = 60;
 /// One side's fire for a step, poured onto the other side's units in kill order (most guns removed per point of damage
 /// first); what is left over after a kill carries on to the next.
 fn pour(fire: f64, targets: &[(f64, f64)], hits: &mut [f64]) {
+    // no fire to pour (the calibrated shape has FOCUS 0, so every step pours 0): nothing to order; the loop below would stop at its first unit
+    if fire <= 0.0 {
+        return;
+    }
     let mut order: Vec<usize> = (0..targets.len()).filter(|i| targets[*i].0 > 0.0).collect();
     order.sort_by(|x, y| crate::fcmp::fcmp(targets[*y].1 / targets[*y].0, targets[*x].1 / targets[*x].0).then(x.cmp(y)));
     let mut left = fire;
@@ -386,13 +394,13 @@ fn elsewhere_of(b: &mut Battle, memo: &mut AttentionMemo, e: UnitId, friends: &[
 /// stand as they did (hex, facing, how they moved, heat of moving, moved yet): the estimate reads nothing else that a pose
 /// changes, with one exception - a push's worth asks whether the hex behind the target is taken (`physical.rs`,
 /// `domino::occupant`), which only matters when the two are adjacent, so adjacent pairs are always worked out afresh.
-/// Lives for one decision: damage, heat and ammo do not change inside it. Set BTSIM_HYDRA_MEMO_CHECK=1 to recompute
+/// Lives for the phase (2026-12-22; it was one decision): the key adds `move_select::fd_fingerprint` of the two units, so damage, heat and falls change it. Set BTSIM_HYDRA_MEMO_CHECK=1 to recompute
 /// every reused figure and stop on any difference (the cross-check used to accept this).
 type PoseSig = (Option<String>, String, String, i64, i64, i64, bool);
 
 #[derive(Default)]
 pub(crate) struct AttentionMemo {
-    figures: HashMap<(UnitId, UnitId, PoseSig, PoseSig), f64>,
+    figures: HashMap<(UnitId, UnitId, PoseSig, PoseSig, u64), f64>,
 }
 
 fn pose_sig(b: &Battle, u: UnitId) -> PoseSig {
@@ -405,7 +413,7 @@ impl AttentionMemo {
         if hex_distance(e_xy, f_xy) <= 1 {
             return attention_damage(b, e, f, e_xy, f_xy);
         }
-        let key = (e, f, pose_sig(b, e), pose_sig(b, f));
+        let key = (e, f, pose_sig(b, e), pose_sig(b, f), move_select::fd_fingerprint(b, e, f));
         if let Some(&v) = self.figures.get(&key) {
             if memo_check() {
                 let fresh = attention_damage(b, e, f, e_xy, f_xy);
@@ -726,14 +734,16 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, other: UnitId, moves_first
     // seeded random choice (move_select::Ties), not thinking.
     let any_enemy_here = crate::forces::enemies_of(b, mover).into_iter().any(|e| b.units[e].hex.is_some());
     let witness = if any_enemy_here { crate::playout::Witness::take(b) } else { None };
-    let out = choose_movement_inner(b, mover, other, moves_first, standup_mp, entry_edge);
+    let mut memo = std::mem::take(&mut b.hydra.attn);
+    let out = choose_movement_inner(b, &mut memo, mover, other, moves_first, standup_mp, entry_edge);
+    b.hydra.attn = memo;
     if let Some(w) = witness {
         w.check(b, &format!("Hydra's move choice for {}", b.units[mover].side_name.clone().unwrap_or_default()));
     }
     out
 }
 
-fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> (Option<Pick>, String) {
+fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, other: UnitId, moves_first: bool, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> (Option<Pick>, String) {
     let enemies: Vec<UnitId> = crate::forces::enemies_of(b, mover).into_iter().filter(|e| b.units[*e].hex.is_some()).collect();
     if enemies.is_empty() {
         // nobody to weigh yet (the enemy has not entered): the engine's march toward its edge
@@ -773,13 +783,12 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
     let friends: Vec<UnitId> = mine.iter().map(|e| e.unit).filter(|u| *u != mover && b.units[*u].hex.is_some()).collect();
     // one exchange table per enemy weighed: (enemy, its price, what else it could shoot at, per option (dealt, received))
     let mut tables: Vec<(UnitId, f64, f64, Vec<(f64, f64)>)> = Vec::new();
-    let mut memo = AttentionMemo::default();
     for &e in &relevant {
         let its_exp = soft(Side::new(b, e, true).exposure);
         let table = exchange(b, mover, e, &prepared, &index, &my_exp, &its_exp);
         let p_e = price.get(&e).copied().unwrap_or(1.0);
         // what else this enemy could be shooting at: its best friend-target (the attention share)
-        let elsewhere = elsewhere_of(b, &mut memo, e, &friends, &price, &guns);
+        let elsewhere = elsewhere_of(b, memo, e, &friends, &price, &guns);
         tables.push((e, p_e, elsewhere, table));
     }
     // (gain, the enemy it is on, cost) of option i; `instead` swaps one enemy's line of the table for a modeled reply
@@ -856,7 +865,7 @@ fn choose_movement_inner(b: &mut Battle, mover: UnitId, other: UnitId, moves_fir
                     }
                 }
             }
-            let po = playout(b, &mut memo, mover, &friends, &prepared, &short, &tables, &price, &guns, my_price, &my_exp);
+            let po = playout(b, memo, mover, &friends, &prepared, &short, &tables, &price, &guns, my_price, &my_exp);
             if let Some((note, scored_short)) = po {
                 best = None;
                 for (i, lines, elsewhere) in scored_short {
