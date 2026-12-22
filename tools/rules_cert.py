@@ -4,13 +4,16 @@ tools/rules_cert.py - the Core Rulebook certification: which rule is checked, wh
 The owner, 2026-12-22: "Go through the core rule book summary rule by rule and create a document certifying that rule is correct, and where in the
 code its represented. Then the next time we get this bug up our butts we can skip all the parts of the code that were not changed."
 
-    python tools/rules_cert.py                      # what needs rechecking since each rule was certified (the everyday command)
+    python tools/rules_cert.py --mine               # before merging a change: only the rules YOUR branch touched (compared with origin/main)
+    python tools/rules_cert.py                      # a rules audit: everything that needs rechecking since each rule was certified
     python tools/rules_cert.py --rules DIR          # ... and which rules' summary text changed (DIR = a clone of the private rules library)
     python tools/rules_cert.py --rule CR-MOVE-FACING   # one rule: its entry, its code, what changed under it
     python tools/rules_cert.py --code piloting_rolls.rs::fall_damage   # the rules that rest on one piece of code (before you edit it)
     python tools/rules_cert.py --verify             # is the data sound? (every name exists, every status is known)
     python tools/rules_cert.py --stamp ID [ID ...]  # after rechecking: certify these rules at the code as it is now (--stamp all: every rule)
     python tools/rules_cert.py --render             # write INTEGRATION__CORE_CERTIFICATION.md from the data
+
+WHEN TO RENEW a certification, and when to leave it alone: rules_cert/README.md, "When a certification is renewed". It never holds up a merge.
 
 THE DATA (rules_cert/): one JSON file per Core chapter in rules_cert/core/, one entry per rule of the library's Core summary, in book order; the
 fields are explained in rules_cert/README.md. rules_cert/snapshots/ holds, for each certification day, a fingerprint of every named piece of code.
@@ -20,6 +23,7 @@ and line breaks left out, so a reworded comment or a moved line changes nothing.
   RECHECK  a piece the rule names was changed or is gone (renamed or deleted), or the rule's summary text changed (with --rules)
   LOOK     the named pieces are the same, but something one of them calls directly changed, the list of places that call one of them changed (the
            way a rule gets disconnected without being edited), or a test that is its evidence changed
+           A struct (or a page object like S) that only GAINED fields does not count here: whoever uses the new field changed too.
   (deep)   something further down the chain of calls changed: counted, and listed with --deep, because nearly everything ends up there
 A piece that only moved to another file with the same code is followed and counts as unchanged.
 
@@ -333,6 +337,23 @@ def mark(tokens):
     return hashlib.sha256("\x1f".join(tokens).encode("utf-8")).hexdigest()[:10]
 
 
+def parts(tokens):
+    """A struct's fields, or the top-level entries of a page object (`const S = {...}`), as a set of fingerprints; None for anything else."""
+    at = tokens.index("{") if "{" in tokens else 0
+    rust = "struct" in tokens[:at]
+    if not (rust or (tokens[0] in ("const", "let", "var") and at and tokens[at - 1] == "=")) or close_of(tokens, at) < len(tokens) - 2:
+        return None
+    out, cur, depth = [["head"] + tokens[:at]], [], 0
+    for i, t in enumerate(tokens[at + 1:close_of(tokens, at)]):
+        depth += (t in ("{", "(", "[") or (rust and t == "<")) - (t in ("}", ")", "]") or (rust and t == ">"))
+        if t == "," and depth == 0:
+            out.append(cur)
+            cur = []
+        else:
+            cur.append(t)
+    return sorted({mark(x) for x in out + [cur] if x})
+
+
 # method names of the standard library too: `x.next()` says nothing about whose `next` it is, so such a call is not followed
 STD_METHODS = {"next", "len", "get", "get_mut", "iter", "insert", "remove", "push", "pop", "clone", "contains", "clear", "extend", "retain", "take",
                "replace", "map", "filter", "min", "max", "abs", "first", "last", "find", "position", "any", "all", "sum", "count", "entry", "keys",
@@ -367,6 +388,7 @@ class Code:
         self.items["equipment#*"] = mark(sorted(k + v for k, v in self.items.items() if k.startswith("equipment#")))   # the whole table
         for k, v in json.load(open(CONFIG, encoding="utf-8")).items():
             self.items[f"setting#{k}"] = mark([json.dumps(v, sort_keys=True)])
+        self.parts = {k: x for k, tok in self.tokens.items() if tok and not k.startswith("tests/") for x in [parts(tok)] if x}
         self._link_rust(files, uses)
         self._link_web(web)
         back = {}
@@ -519,9 +541,31 @@ def record_marks(rules_dir):
     return out
 
 
-def changes(rule, code):
-    """What changed under a rule since its snapshot: (recheck reasons, look reasons, deep names)."""
-    snap = snapshot(rule["at"])
+def code_at(ref):
+    """The code as it was where this branch left `ref` (origin/main): (that commit, its Code)."""
+    import subprocess
+    import tarfile
+    import tempfile
+    git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True)
+    base = git("merge-base", ref, "HEAD").stdout.decode().strip()
+    if not base:
+        sys.exit(f"--mine: git does not know {ref} here. Fetch it first (git fetch origin main), or name another: --mine REF.")
+    dirs = {k: globals()[k] for k in ("RUST_DIR", "TEST_DIR", "WEB_DIR", "EQUIPMENT", "CONFIG")}
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "t.tar"), "wb") as h:
+            h.write(git("archive", base, *[os.path.relpath(p, ROOT).replace(os.sep, "/") for p in dirs.values()]).stdout)
+        with tarfile.open(os.path.join(d, "t.tar")) as t:
+            t.extractall(d, filter="data") if hasattr(tarfile, "data_filter") else t.extractall(d)
+        globals().update({k: os.path.join(d, os.path.relpath(p, ROOT)) for k, p in dirs.items()})
+        try:
+            return base[:8], Code()
+        finally:
+            globals().update(dirs)
+
+
+def changes(rule, code, snap=None):
+    """What changed under a rule since its snapshot (or since `snap`): (recheck reasons, look reasons, deep names)."""
+    snap = snap or snapshot(rule["at"])
     was, was_callers = snap["items"], snap["callers"]
     homes = None
 
@@ -559,7 +603,12 @@ def changes(rule, code):
         first |= code.calls.get(a, set())
 
     def differs(n):
-        return n in was and code.items.get(n) != was[n] or n not in was
+        if n not in was:
+            return True
+        if code.items.get(n) == was[n]:
+            return False
+        old, new = snap.get("parts", {}).get(n), code.parts.get(n)       # a struct that only GAINED fields: whoever uses the new field changed too
+        return not (old and new and set(old) <= set(new))
 
     for n in sorted(first - seen):
         if differs(n):
@@ -582,13 +631,32 @@ def need(rule):
     return bool(rule.get("code")) and rule["status"] != "na"
 
 
+TODO_MINE = """
+What to do (rules_cert/README.md, "When a certification is renewed"). None of this holds up your merge:
+  - What the rule does in play is the same (speed, names, moved code, a new field)? Renew it: --stamp ID [ID ...], and say why in the Change Record.
+  - You built or fixed the rule itself? Correct its entry in rules_cert/core/ first, then --stamp it.
+  - It behaves differently in some other way, or you cannot tell? Do NOT stamp it. Leave it due and name it in the Change Record.
+  - LOOK is a glance. If your change does not reach the rule, there is nothing to do and nothing to stamp."""
+TODO_ALL = """
+This is the audit's list: everything due, whoever changed it. If you only came to change some code, run --mine instead: the rest is not yours to clear.
+When to renew a certification and when to leave it: rules_cert/README.md, "When a certification is renewed"."""
+
+
 def cmd_check(args, chapters, code):
     marks = record_marks(args.rules) if args.rules else {}
-    red, amber, fine, deep_n = [], [], 0, 0
+    red, amber, fine, deep_n, base, old, late = [], [], 0, 0, None, None, 0
+    if args.mine:
+        base, old = code_at(args.mine)
+        base_snap = {"items": old.items, "callers": old.callers, "back": {k: sorted(v) for k, v in old.back.items()}, "parts": old.parts}
     known = {r["id"] for _, ch in chapters for r in ch["rules"]}
     for _, ch in chapters:
         for r in ch["rules"]:
             recheck, look, deep = changes(r, code) if need(r) else ([], [], [])
+            if old and (recheck or look or deep):                        # only what this branch changed; a rule it stamped again is settled
+                recheck, look, deep = changes(r, code, base_snap)
+                if recheck and changes(r, old)[0]:
+                    recheck.insert(0, "ALREADY DUE before your change: leave it due, unless you check the whole rule")
+                    late += 1
             if marks:
                 if r["id"] not in marks:
                     recheck.append("its summary record is gone from the library")
@@ -615,9 +683,11 @@ def cmd_check(args, chapters, code):
     if new:
         print(f"\nNEW in the library, not certified yet ({len(new)}): {', '.join(new)}")
     total = sum(len(ch["rules"]) for _, ch in chapters)
-    print(f"\n{total} rules: {len(red)} to recheck, {len(amber)} to look at, {fine} unchanged since they were certified"
+    print(f"\n{total} rules: {len(red)} to recheck, {len(amber)} to look at, {fine} " + (f"not touched by this branch (since {base})" if old else "unchanged since they were certified")
           + (f" ({deep_n} rest, further down, on something that changed: --deep lists them)" if deep_n else "") + ".")
-    if not args.rules:
+    if red or amber:
+        print(TODO_MINE if old else TODO_ALL)
+    if not args.rules and not old:
         print("The rules' own text was not compared: add --rules DIR (a clone of the private rules library).")
     return 1 if args.strict and (red or new) else 0
 
@@ -708,7 +778,7 @@ def cmd_stamp(args, chapters, code):
     os.makedirs(SNAPS, exist_ok=True)
     back = {k: sorted(v) for k, v in code.back.items() if any(k in r.get("code", []) for _, ch in chapters for r in ch["rules"])}
     with open(os.path.join(SNAPS, sid + ".json"), "w", encoding="utf-8") as h:
-        json.dump({"commit": commit, "items": code.items, "callers": code.callers, "back": back}, h, indent=0, sort_keys=True)
+        json.dump({"commit": commit, "items": code.items, "callers": code.callers, "back": back, "parts": code.parts}, h, indent=0, sort_keys=True)
         h.write("\n")
     used = {r.get("at") for _, ch in chapters for r in ch["rules"]}
     for f in os.listdir(SNAPS):
@@ -736,6 +806,8 @@ def cmd_render(args, chapters, code):
     commits = sorted({snapshot(r["at"])["commit"] for _, ch in chapters for r in ch["rules"] if r.get("at")})
     w(f"**{total} rules**, certified at commit{'s' if len(commits) != 1 else ''} {', '.join(f'`{c}`' for c in commits)}. "
       f"**Before the next audit, run `python tools/rules_cert.py`**: it lists the rules whose code changed since; the rest can be skipped.\n")
+    w("**Changed some code that a rule here rests on?** That never holds up your merge. Run `python tools/rules_cert.py --mine`: it lists the rules your "
+      "branch touched and says what to do with them (`rules_cert/README.md`, \"When a certification is renewed\").\n")
     w("| Status | Rules | Means |")
     w("|---|---|---|")
     means = {"correct": "checked against the rule and it matches", "wrong": "built, but not as the book has it", "missing": "not in the game",
@@ -786,6 +858,7 @@ def cmd_render(args, chapters, code):
 def main():
     p = argparse.ArgumentParser(description="The Core Rulebook certification: what needs rechecking since each rule was certified.")
     p.add_argument("--rules", metavar="DIR", help="a clone of the private rules library: also compare the rules' summary text")
+    p.add_argument("--mine", nargs="?", const="origin/main", metavar="REF", help="only what this branch changed since it left REF (default origin/main)")
     p.add_argument("--deep", action="store_true", help="also list rules touched only far down the chain of calls")
     p.add_argument("--strict", action="store_true", help="exit 1 when a rule needs rechecking")
     p.add_argument("--rule", metavar="ID")

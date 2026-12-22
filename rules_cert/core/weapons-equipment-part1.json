@@ -193,7 +193,7 @@
    "id": "CR-WEQ1-TYPE-C",
    "name": "Weapon Type C — Cluster",
    "page": "181",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "damage_resolution.rs::cluster_hits_count",
     "fire_modes.rs::column",
@@ -203,10 +203,9 @@
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_silver_bullets_hit_as_one_slug"
+    "tests/core_cert.rs::silver_bullets_hit_as_fifteen_pellets"
    ],
-   "note": "Every Cluster weapon but one.",
-   "gap": "silver-bullet",
+   "note": "Every Cluster weapon.",
    "record": "05dd0aae77",
    "at": "2026-12-22-ca4c5906"
   },
@@ -779,19 +778,20 @@
    "id": "CR-WEQ1-SILVER-BULLET-GAUSS",
    "name": "Silver Bullet Gauss Rifle",
    "page": "184",
-   "status": "wrong",
+   "status": "correct",
    "code": [
+    "weapon_profiles.rs::is_silver_bullet",
     "weapon_rules.rs::fixed_tn_modifier",
     "fire_modes.rs::column",
     "fire_modes.rs::damage_per",
+    "fire_modes.rs::aimable",
     "equipment#issbgr"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_silver_bullets_hit_as_one_slug"
+    "tests/core_cert.rs::silver_bullets_hit_as_fifteen_pellets"
    ],
-   "note": "The -1 is there, but a hit is one 15-point slug and not a roll for 15 one-point pellets.",
-   "gap": "silver-bullet",
+   "note": "-1 to hit, then the 15 column of the Cluster Hits Table, one point to each location rolled; it cannot aim.",
    "record": "7b2910091f",
    "at": "2026-12-22-ca4c5906"
   },
@@ -1171,20 +1171,19 @@
    "id": "CR-WEQ1-STREAK-LRM",
    "name": "Streak LRM Launcher",
    "page": "187",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "weapon_rules.rs::is_streak",
     "attack_resolution.rs::finish_declaration",
     "attack_resolution.rs::resolve_one_attack",
     "electronics.rs::control_for",
-    "electronics.rs::angel_field"
+    "electronics.rs::streak_lock_lost"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_neighbours_angel_ecm_does_not_stop_a_streak"
+    "tests/core_cert.rs::any_angel_ecm_field_stops_a_streak"
    ],
-   "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack: right. Angel ECM counts only on the target itself.",
-   "gap": "ecm-neighbour",
+   "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack, no lock with an Angel field over the shooter or the target.",
    "record": "5a87ba379a",
    "at": "2026-12-22-ca4c5906"
   },
@@ -1192,20 +1191,19 @@
    "id": "CR-WEQ1-STREAK-SRM",
    "name": "Streak SRM Launcher",
    "page": "187",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "weapon_rules.rs::is_streak",
     "attack_resolution.rs::finish_declaration",
     "attack_resolution.rs::resolve_one_attack",
     "electronics.rs::control_for",
-    "electronics.rs::angel_field"
+    "electronics.rs::streak_lock_lost"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_neighbours_angel_ecm_does_not_stop_a_streak"
+    "tests/core_cert.rs::any_angel_ecm_field_stops_a_streak"
    ],
-   "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack: right. Angel ECM counts only on the target itself.",
-   "gap": "ecm-neighbour",
+   "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack, no lock with an Angel field over the shooter or the target.",
    "record": "47813340ea",
    "at": "2026-12-22-ca4c5906"
   },
@@ -1246,24 +1244,23 @@
    "id": "CR-WEQ1-NARC-BEACON",
    "name": "Narc Missile Beacon",
    "page": "188",
-   "status": "wrong",
+   "status": "correct",
    "code": [
     "attack_resolution.rs::resolve_pod",
     "electronics.rs::attach_pod",
     "electronics.rs::homing_working",
-    "electronics.rs::live_pods",
+    "electronics.rs::friendly_homing_pod",
     "electronics.rs::narc_blocked",
     "electronics.rs::control_for",
     "attack_resolution.rs::prepare_declaration"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_friends_narc_pod_does_not_help",
+    "tests/core_cert.rs::a_friends_narc_pod_helps",
     "tests/narc_indirect.rs",
     "tests/ecm_by_radius.rs"
    ],
-   "note": "Everything but who it helps: only the 'Mech that fired the pod gets the bonus, not its friends.",
-   "gap": "narc-friends",
+   "note": "The pod helps the whole team of the 'Mech that fired it.",
    "record": "76a9dc71bc",
    "at": "2026-12-22-ca4c5906"
   },
@@ -1271,19 +1268,19 @@
    "id": "CR-WEQ1-INARC-BEACON",
    "name": "iNarc Missile Beacon",
    "page": "188",
-   "status": "wrong",
+   "status": "correct",
    "code": [
     "electronics.rs::is_narc",
     "ammo.rs::narc_pod_damage",
-    "electronics.rs::attach_pod"
+    "electronics.rs::attach_pod",
+    "electronics.rs::friendly_homing_pod"
    ],
    "proof": "tested",
    "tests": [
     "tests/inarc_pods.rs",
-    "tests/core_cert.rs::gap_a_friends_narc_pod_does_not_help"
+    "tests/core_cert.rs::a_friends_narc_pod_helps"
    ],
    "note": "As the Narc beacon.",
-   "gap": "narc-friends",
    "record": "3632871ec4",
    "at": "2026-12-22-ca4c5906"
   },
@@ -1798,20 +1795,18 @@
    "id": "CR-WEQ1-MSL-NARC-EQUIPPED",
    "name": "Narc-Equipped Missiles",
    "page": "193",
-   "status": "wrong",
+   "status": "partial",
    "code": [
     "electronics.rs::homing_working",
+    "electronics.rs::friendly_homing_pod",
     "electronics.rs::control_for",
     "ammo.rs::narc_homing_for_force"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_friends_narc_pod_does_not_help"
+    "tests/core_cert.rs::a_friends_narc_pod_helps"
    ],
-   "gap": [
-    "narc-friends",
-    "round-lists"
-   ],
+   "gap": "round-lists",
    "record": "b206210343",
    "at": "2026-12-22-ca4c5906"
   },
@@ -1923,19 +1918,19 @@
    "id": "CR-WEQ1-POD-HOMING",
    "name": "Homing Pods",
    "page": "193",
-   "status": "wrong",
+   "status": "correct",
    "code": [
     "electronics.rs::homing_working",
+    "electronics.rs::friendly_homing_pod",
     "electronics.rs::narc_blocked",
     "electronics.rs::control_for",
     "attack_resolution.rs::prepare_declaration"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_friends_narc_pod_does_not_help",
+    "tests/core_cert.rs::a_friends_narc_pod_helps",
     "tests/narc_indirect.rs"
    ],
-   "gap": "narc-friends",
    "record": "aed39822c4",
    "at": "2026-12-22-ca4c5906"
   },

@@ -104,7 +104,7 @@ function propTab(u) {
 }
 // option 1: the context button of the moment (Stand up while a prone unit is asked; Spot in the fire phase), or nothing
 function ctxBtnHtml() {
-  if (S.req && S.req.kind === "stand_up") return `<button class="more ctx${S.standOn ? " on" : ""}" data-act="standup" title="Stay prone, stand walking or stand running">${standLab()}</button>`;
+  if (S.req && S.req.kind === "stand_up") return `<button class="more ctx stand${S.standOn ? " on" : ""}" data-act="standup" title="Stay prone, stand walking or stand running">Stand<br>${S.standOn ? standDecl().toLowerCase() : "up"}</button>`;
   // no Mech / Hex toggle in the TAG step (Daniel, 2026-12-07): it follows the shooting phase's tap cycle: first tap the unit, the next tap its hex.
   // REPLACED, DO NOT BRING BACK: tombstone T1 in INTEGRATION__KEEPERS.md (tests/check_keepers.py fails if the toggle returns)
   // THE SPOT TOGGLE (Daniel, 2026-12-03): the unit firing now spots the target in view; again to stop. Only when a friend could use it

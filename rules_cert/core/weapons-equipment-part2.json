@@ -139,32 +139,38 @@
    "id": "CR-WEQ2-STANDARD-ACTIVE-PROBES",
    "name": "Active Probe / Beagle Active Probe / Light Active Probe",
    "page": "197",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "smoke.rs::PROBE_RANGES",
     "smoke.rs::probe_relief",
-    "smoke.rs::jammed"
+    "smoke.rs::jammed",
+    "electronics.rs::in_field_hostile_to"
    ],
-   "proof": "read",
-   "note": "Ranges right. Hostile ECM counts only when the target itself carries it.",
-   "gap": "ecm-neighbour",
+   "proof": "tested",
+   "note": "Stopped by any hostile ECM field over the prober or its target.",
    "record": "4e4d56b1a4",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-ca4c5906",
+   "tests": [
+    "tests/core_cert.rs::any_ecm_field_blinds_a_probe"
+   ]
   },
   {
    "id": "CR-WEQ2-BLOODHOUND-PROBE",
    "name": "Bloodhound Active Probe",
    "page": "197",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "smoke.rs::PROBE_RANGES",
-    "smoke.rs::jammed"
+    "smoke.rs::jammed",
+    "electronics.rs::in_field_hostile_to"
    ],
-   "proof": "read",
-   "note": "As the standard probes.",
-   "gap": "ecm-neighbour",
+   "proof": "tested",
+   "note": "As the standard probes, but only an Angel field stops it.",
    "record": "e9b02c9906",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-ca4c5906",
+   "tests": [
+    "tests/core_cert.rs::any_ecm_field_blinds_a_probe"
+   ]
   },
   {
    "id": "CR-WEQ2-APOLLO-FCS",
@@ -333,9 +339,10 @@
    "id": "CR-WEQ2-ECM-SUITE",
    "name": "ECM Suite / Guardian ECM Suite",
    "page": "200",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "electronics.rs::in_ecm_hostile_to",
+    "electronics.rs::in_field_hostile_to",
     "electronics.rs::artemis_blocked",
     "electronics.rs::narc_blocked",
     "c3.rs::degraded",
@@ -343,10 +350,10 @@
    ],
    "proof": "tested",
    "tests": [
-    "tests/ecm_by_radius.rs"
+    "tests/ecm_by_radius.rs",
+    "tests/core_cert.rs::any_ecm_field_blinds_a_probe"
    ],
-   "note": "Artemis, C3 and Narc go by the radius; probes and Streaks look only at the target's own suite.",
-   "gap": "ecm-neighbour",
+   "note": "Artemis, C3, Narc and probes all go by the field's radius.",
    "record": "e749f7eb6b",
    "at": "2026-12-22-ca4c5906"
   },
@@ -354,18 +361,20 @@
    "id": "CR-WEQ2-ANGEL-ECM",
    "name": "Angel ECM Suite",
    "page": "200",
-   "status": "wrong",
+   "status": "correct",
    "code": [
     "electronics.rs::angel_field",
+    "electronics.rs::in_field_hostile_to",
+    "electronics.rs::streak_lock_lost",
     "electronics.rs::control_for",
     "c3.rs::in_hostile_ecm_at",
     "smoke.rs::jammed"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_neighbours_angel_ecm_does_not_stop_a_streak"
+    "tests/core_cert.rs::any_angel_ecm_field_stops_a_streak",
+    "tests/core_cert.rs::any_ecm_field_blinds_a_probe"
    ],
-   "gap": "ecm-neighbour",
    "record": "36d95bdc02",
    "at": "2026-12-22-ca4c5906"
   },

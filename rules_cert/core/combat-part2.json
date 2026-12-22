@@ -273,7 +273,7 @@
    "id": "CR-CMB2-PHYSICAL-ATTACKS-GENERAL",
    "name": "Physical Attacks — General",
    "page": "76",
-   "status": "partial",
+   "status": "correct",
    "code": [
     "physical.rs::attack_options",
     "physical.rs::run_physical_units",
@@ -283,10 +283,9 @@
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_a_limb_that_fired_at_a_hex_may_still_strike"
+    "tests/core_cert.rs::a_limb_that_fired_at_a_hex_cannot_strike"
    ],
-   "note": "One kind of attack a turn, standing, adjacent: right.",
-   "gap": "hex-fired-limb",
+   "note": "One kind of attack a turn, standing, adjacent; a limb whose weapon fired at anything (a unit, a hex, a distant shot) cannot strike.",
    "record": "ad594557b7",
    "at": "2026-12-22-ca4c5906"
   },
@@ -747,19 +746,18 @@
    "id": "CR-CMB2-PUSH",
    "name": "Push Attacks",
    "page": "83",
-   "status": "wrong",
+   "status": "correct",
    "code": [
     "physical.rs::push_option",
-    "movement_attacks.rs::displacement_worth",
     "physical.rs::resolve_pushes",
+    "play_session.rs::push_effect",
     "play_session.rs::physical_blocked_why"
    ],
    "proof": "tested",
    "tests": [
-    "tests/core_cert.rs::gap_an_ordinary_push_is_not_offered"
+    "tests/core_cert.rs::an_ordinary_push_is_offered"
    ],
-   "note": "The number, the move and the rolls are right, but a push is offered only when it sends the target off the map or down two levels or more.",
-   "gap": "push",
+   "note": "Every legal push is offered, with where it sends the target. What a push is worth (`displacement_worth`) only guides computer players.",
    "record": "7ccddac546",
    "at": "2026-12-22-ca4c5906"
   },
