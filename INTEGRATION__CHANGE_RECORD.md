@@ -1,3 +1,7 @@
+### 2026-12-22 (CR-WELCOME-BACK) - "Welcome back" shows on every way an unfinished game comes back by itself (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "when I reopened the game the "Welcome back" pop up did not" (landed back in the battle). CAUSE: only the front page's automatic resume (`?back=1`) asked for the message; the play page has its own automatic resume (reloaded, or reopened by the phone), which never did, and the front page's way left `?resume=1` in the address, so the next return read as a pressed Resume. Fix (`play_report.js` boot): `cameBack` covers both, and `?resume=1` is taken out of the address once used. Pressing Resume, time travel and candidate timelines still show nothing. Test: `check_web_play.py` part 6, the four ways.
+Also (`lab_breakdown.js` `mapName`): the owner's first copied summary said only "Map: stitched map", the engine's one label for every stitched map; the summary, the spreadsheet and the map table now name its boards from the run's setup.
+
 ### 2026-12-22 (CR-ONE-FULL-RUN) - The full checks run once before a merge, on the public repo
 The owner, 2026-12-22: "so long as they're the same, if they pass in one, they pass in the other"; "may as well use the public repo because free compute over there." Cause of the double work: CLAUDE.md asked for a local `--full` as well as the public pull request's run of the same files. Now the public run is the only one, and the two trees are compared before merging. Changed: CLAUDE.md, PROJECT_MAP. Documents only.
 

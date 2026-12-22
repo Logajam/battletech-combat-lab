@@ -366,6 +366,7 @@ const { chromium } = require('playwright');
     check("Copy summary names the teams, units, bots, result and seed", names.every((t) => said.includes(`${t}, played by `) && said.includes(`${t} won ${res.summary.teams[t].wins} (`)) && /Atlas/.test(said) && /Batch seed 4242, build \w/.test(said) && !/undefined|null|Unknown unit/.test(said), said);
     const shown = await p.evaluate(async () => { Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => { throw new Error("no"); } } }); await copySummary(); const o = document.getElementById("summary-text"), r = { seen: !o.hidden, text: o.value }; o.hidden = true; return r; });
     check("a browser that refuses the copy shows the summary to copy by hand", shown.seen && shown.text === said);
+    check("a stitched map is named by its boards, row by row", await p.evaluate(() => mapName("stitched map", { board: { grid: [["a_1.board", "b"], ["c", "d"]] } }) === "stitched map, 2 wide by 2 deep: a 1 + b / c + d" && mapName("a_1", {}) === "a 1"));
     // a team name with spaces keeps its own unit folder (it was cut at the first space, so two Clans shared one folder)
     const clans = await p.evaluate(async (run) => { const f = await LAB_WASM.api("save_run", { run }); const [a, b] = f.setup.teams.map((t) => t.name), to = { [a]: "Clan Wolf", [b]: "Clan Jade Falcon" };
       const key = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => { const t = [a, b].find((x) => k === x || k.startsWith(x + " ")); return [t ? to[t] + k.slice(t.length) : k, v]; }));
