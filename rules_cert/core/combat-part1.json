@@ -55,7 +55,7 @@
    ],
    "note": "Units, hexes and buildings.",
    "record": "0c2391a620",
-   "at": "2026-12-22-f7b9a043"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-LOS-BASICS",
@@ -132,7 +132,7 @@
     "tests/hex_attack.rs::a_hex_next_to_the_target_blocks_only_when_higher"
    ],
    "record": "ccbff8104b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-INTERVENING-EFFECTS",
@@ -149,7 +149,7 @@
    "proof": "read",
    "note": "Three points block.",
    "record": "cf36a81ee2",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-FIRING-ARCS",
@@ -164,7 +164,7 @@
    ],
    "proof": "read",
    "record": "7030854a05",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-ARCS-TORSO-TWIST",
@@ -194,7 +194,7 @@
    ],
    "proof": "read",
    "record": "73943bfbaf",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-ARCS-TURRETS",
@@ -394,7 +394,7 @@
    ],
    "proof": "read",
    "record": "ecee6d5733",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-BATTLEFIELD-MOD",
@@ -451,7 +451,7 @@
    "proof": "read",
    "note": "-4; area-effect weapons do not get it.",
    "record": "806f9ce63d",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-INDIRECT-FIRE-MOD",
@@ -509,7 +509,7 @@
    "proof": "read",
    "note": "+1, and a leg hit strikes the cover. Cover from standing inside a building waits for the building rules.",
    "record": "b04bc80e54",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-PRONE-TARGET",
@@ -538,7 +538,7 @@
    ],
    "proof": "read",
    "record": "2164ef14fb",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-WEAPON-EQUIPMENT-MODS",
@@ -554,7 +554,7 @@
    "proof": "read",
    "note": "Each weapon's own number: Weapons & Equipment.",
    "record": "dcedeea193",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-RECORD-SHEET-EXCERPT",
@@ -658,7 +658,7 @@
    "proof": "read",
    "note": "Row by row; the rows for conditions, Assets and hidden units are not in the game.",
    "record": "d256f73abf",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB1-ATTACK-MODIFIERS-PHYSICAL",

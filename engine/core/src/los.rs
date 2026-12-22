@@ -308,10 +308,10 @@ pub fn smoke_share(info: &HexInfo, woods_points: i64) -> i64 {
 }
 
 /// The first of woods / jungle present: its density text (None if present with no params).
-pub fn woods_density(info: &HexInfo) -> Option<String> {
+pub fn woods_density(info: &HexInfo) -> Option<&str> {
     for name in WOODS_FEATURES {
         if let Some(p) = info.features.get(name) {
-            return p.first().cloned();
+            return p.first().map(|s| s.as_str());
         }
     }
     None
@@ -361,7 +361,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
     // since the true line can clip a hex that touches neither (session 30)
     let intervenes = |top: i64, h: Hex| -> bool { (top >= a_los && top >= b_los) || (hex_distance(h, attacker_hex) == 1 && top >= a_los) || (hex_distance(h, target_hex) == 1 && if hex_target { top > b_los } else { top >= b_los }) };
 
-    let mut sides: Vec<Vec<Hex>> = Vec::new();
+    let mut sides: Vec<Vec<Hex>> = Vec::with_capacity(2);
     for pick in [0usize, 1] {
         let hexes_on: Vec<Hex> = (1..n).map(|i| {
             let c = path.step(i as usize);
@@ -379,7 +379,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
     }
 
     let walk = |hexes_on: &Vec<Hex>| -> Walked {
-        let mut steps: Vec<LOSStep> = Vec::new();
+        let mut steps: Vec<LOSStep> = Vec::with_capacity(hexes_on.len() + 2); // both ends included
         let mut first = LOSStep::new(0, attacker_hex);
         first.level = a_level;
         first.is_endpoint = true;
@@ -396,10 +396,10 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
                 // level is the water surface; code review 2026-12-11, A5). Woods, fields and the target's LOS level keep `level`.
                 blocks = intervenes(info.surface_level.unwrap_or(level), *h);
                 let density = woods_density(info);
-                if !blocks && density.as_deref() == Some(ULTRA_HEAVY) {
+                if !blocks && density == Some(ULTRA_HEAVY) {
                     blocks = intervenes(level + ULTRA_HEAVY_HEIGHT, *h);
                 } else if !blocks && density.is_some() && intervenes(level + woods_height(info), *h) {
-                    contrib = woods_points(density.as_deref().unwrap());
+                    contrib = woods_points(density.unwrap());
                     woods += contrib;
                     blocks = woods >= WOODS_BLOCK_POINTS;
                 }
@@ -479,7 +479,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
         // a superheavy is never hidden by Level 1 foliage, even prone (it is 2+ levels tall, Core p.240); woods, jungle and smoke, two
         // levels tall, still count for it (p.240, "Terrain Modifiers")
         let foliage_too_low = target_height.superheavy && woods_height(b_info) < WOODS_HEIGHT;
-        target_woods = if foliage_too_low { 0 } else { target_woods_modifier(woods_density(b_info).as_deref()) };
+        target_woods = if foliage_too_low { 0 } else { target_woods_modifier(woods_density(b_info)) };
         target_smoke = smoke_share(b_info, target_woods);
         modifier += target_woods + target_smoke;
     }
@@ -501,7 +501,7 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
 pub fn target_hex_modifier(target_hex: Hex, board: &Board) -> Result<i64, String> {
     let label = hex_label(target_hex.0, target_hex.1)?;
     let info = board.hexes.get(&label).ok_or_else(|| format!("KeyError: {}", label))?;
-    let woods = target_woods_modifier(woods_density(info).as_deref());
+    let woods = target_woods_modifier(woods_density(info));
     Ok(woods + smoke_share(info, woods))
 }
 

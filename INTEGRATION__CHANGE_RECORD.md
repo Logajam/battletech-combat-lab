@@ -1,3 +1,14 @@
+### 2026-12-22 (CR-HYDRA-GLADIATOR-REPEATS) - Hydra and Gladiator stop looking the same things up (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "Keep chipping away, try Hydra and Gladiator next". Both were profiled. CAUSE, as in CR-BOT-REPEATS: facts that hold for a whole choice were read again for every weapon, arc, distance or spot, and large results were copied where they could be shared.
+(1) Legate's damage tables: the four to-hit classes are worked out together (`move_select::range_profiles`), not from scratch four times.
+(2) The movement estimate (`move_eval.rs`): weapon places read once per side (`out_of_arc`), arc choices, physical plans and held weapons shared instead of copied, each hex's row kept in place (boxed), the AMS unit's legs asked for only where there is an AMS.
+(3) Charges and deaths from above: what damage is worth against each unit is kept for the one choice (`MoverIndex::table_worth`). The modeled reply no longer copies its list of candidates twice.
+(4) `Adjuster::arm_aes`: each arm's slots read once per shooter, not once per weapon. `weapon_class` and `woods_density` no longer build text. `is_nova` settles names with no W at once.
+(5) Hydra: `edge_risk` works in coordinates, not hex names; the play-out compares a spot with the taken hexes only when it would be the best so far. (6) `legate::can_matter` looks up weapon ranges only where moving alone does not settle it.
+Decisions are unchanged in every bot. Instructions for a short battle, before and after: Hydra 541 -> 440 M (-19%), Gladiator 4v4 2,225 -> 1,863 M (-16%), Hydra 2v2 949 -> 859 M (-9%), BTTT 228 -> 210 M (-8%), Duke 382 -> 357 M (-7%), Princess 4v4 610 -> 573 M (-6%), CASPAR 622 -> 585 M (-6%).
+CHECKED with BTSIM_CHECK_CACHES (the kept answers of (2) arcs, (3) and (4) AES compared with fresh ones): 80 scenarios and 38 full battles over all six bots, identical to before. The reference battles are for the merge's check run.
+CERTIFICATION renewed for the 29 rules under RECHECK: they do the same in play (their code changed only in `Adjuster::parts` / `arm_aes`, `weapon_class`, `evaluate_as` / `woods_density`, `limb_fired`, `hex_attack::prepare`).
+
 ### 2026-12-22 (CR-BOT-REPEATS) - The other bots stop looking the same things up (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "continue with princess.  May as well double check the other bots too.  Pointless to relook up things repeatedly." All six bots were profiled. CAUSE, as in CR-PRINCESS-REPEATS: a fact that stays the same was read again for every spot, twist or start hex.
 (1) BTTT read its weapons, their locations, its turrets and targeting computer, and how far each enemy can move, again for every place and torso twist: `bttt::Known`, made once per choice (`attack_resolution::Gunner`, `weapon_attack_tns_by`).

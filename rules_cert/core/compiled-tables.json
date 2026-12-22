@@ -21,7 +21,7 @@
    "note": "A reprint of CR-TERR-TERRAIN-TYPES-TABLE: the two copies hold the same values, so its proof is the same. The reprint says a jump into water needs a roll too, and so does the game.",
    "gap": "core-foliage",
    "record": "0ad63bb680",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CT-MOVEMENT-COSTS-TABLE",
@@ -93,7 +93,7 @@
    "proof": "read",
    "note": "A reprint of CR-CMB1-ATTACK-MODIFIERS-TABLE: the two copies hold the same values, so its proof is the same.",
    "record": "39b28cac8e",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CT-HIT-LOCATION-TABLE",

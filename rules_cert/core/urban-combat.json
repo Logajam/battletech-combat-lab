@@ -19,7 +19,7 @@
    ],
    "note": "The building's height is added to the ground's.",
    "record": "9a86d892d1",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-URB-BUILDING-CLASSES",
@@ -423,7 +423,7 @@
    "note": "A building is a target of its own, hit at -4, always hit from the next hex: right. The damage is worked out and reported, not applied.",
    "gap": "buildings",
    "record": "7d57159834",
-   "at": "2026-12-22-f7b9a043"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-URB-LINE-OF-SIGHT",
@@ -437,7 +437,7 @@
    "proof": "read",
    "note": "Like a hill. Nobody can be inside.",
    "record": "da397a862b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-URB-DESTROY-CHECKS",
@@ -469,7 +469,7 @@
    "proof": "read",
    "note": "An adjacent building covers like a hill; the leg hits it stops do not hurt the building.",
    "record": "301068f24a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-URB-TARGETS-IN-BUILDINGS",

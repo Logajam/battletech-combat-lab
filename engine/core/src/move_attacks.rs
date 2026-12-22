@@ -77,9 +77,21 @@ pub struct MoverIndex {
     start_label: Option<String>,
     start_xy: Option<(i64, i64)>,
     jump_hexes: HashSet<(i64, i64)>,
+    /// what damage is worth against each unit, kept for this one choice of a move (nobody is hurt while it is made)
+    worths: std::cell::RefCell<HashMap<UnitId, crate::physical::Worth>>,
 }
 
 impl MoverIndex {
+    /// `movement_attacks::table_worth`, remembering each unit's worths.
+    fn table_worth(&self, b: &Battle, damage: i64, u: UnitId, table: &str, side: &str) -> f64 {
+        let mut worths = self.worths.borrow_mut();
+        let got = ma::table_worth_by(b, worths.entry(u).or_insert_with(|| crate::physical::Worth::new(b, u, false)), damage, table, side);
+        if crate::fasthash::check_caches() {
+            assert_eq!(got.to_bits(), ma::table_worth(b, damage, u, table, side).to_bits(), "unit {} changed while a move was being chosen", u);
+        }
+        got
+    }
+
     pub fn new(b: &Battle, mover: UnitId, standup_mp: Option<i64>, notes: &mut PathNotes) -> MoverIndex {
         let m = &b.units[mover];
         let walk = compute_walk_mp(m);
@@ -115,7 +127,7 @@ impl MoverIndex {
             let (sx, sy) = start_xy.unwrap();
             jump_hexes = crate::combat::build_jump_states(&b.board, sx, sy, jump_mp).unwrap().keys().map(|(x, y, _)| (*x, *y)).collect();
         }
-        MoverIndex { mover, standup_mp, walk, budget, level_limit, ground, jump_mp, start_label, start_xy, jump_hexes }
+        MoverIndex { mover, standup_mp, walk, budget, level_limit, ground, jump_mp, start_label, start_xy, jump_hexes, worths: Default::default() }
     }
 
     pub fn release(&mut self) {}
@@ -197,7 +209,8 @@ impl MoverIndex {
 }
 
 /// (dealt worth, attacker self-damage worth, P(hit), TN, raw damage, side on target, may the target attack it physically?).
-pub fn values(b: &Battle, mover: UnitId, target: UnitId, pose: &Pose, state: &Pick) -> (f64, f64, f64, i64, i64, &'static str, bool) {
+pub fn values(b: &Battle, mover: UnitId, target: UnitId, pose: &Pose, state: &Pick, index: &MoverIndex) -> (f64, f64, f64, i64, i64, &'static str, bool) {
+    let table_worth = |damage: i64, u: UnitId, table: &str, side: &str| index.table_worth(b, damage, u, table, side);
     let a_xy = hex_geometry::parse_hex_label(&state.hex).unwrap();
     let h = crate::attack_resolution::standing();
     let side = crate::attack_resolution::attack_side(b, a_xy, pose.xy, pose.facing, h, h);
@@ -209,16 +222,16 @@ pub fn values(b: &Battle, mover: UnitId, target: UnitId, pose: &Pose, state: &Pi
         let tn = crate::charge::to_hit(b, mover, &state.mode, target, a_xy, pose.xy, pose.tmm);
         let p = ma::hit_chance(tn);
         let dmg = crate::charge::target_damage(m, crate::combat::fc_to_tmm(state.fc, false).unwrap());
-        let dealt = p * (ma::table_worth(b, dmg, target, "standard", side) * wet("standard", side) + ma::displacement_worth(b, target, &pose.label, direction).f());
-        let self_cost = p * ma::table_worth(b, crate::charge::attacker_damage(t), mover, "standard", "front");
+        let dealt = p * (table_worth(dmg, target, "standard", side) * wet("standard", side) + ma::displacement_worth(b, target, &pose.label, direction).f());
+        let self_cost = p * table_worth(crate::charge::attacker_damage(t), mover, "standard", "front");
         return (dealt, self_cost, p, tn, dmg, side, true);
     }
     let tn = crate::dfa::to_hit(b, mover, target, pose.tmm);
     let p = ma::hit_chance(tn);
     let dmg = crate::dfa::target_damage(m);
     let (table, t_side) = if pose.prone { ("standard", "rear") } else { ("punch", side) };
-    let dealt = p * (ma::table_worth(b, dmg, target, table, t_side) * wet(table, t_side) + ma::displacement_worth(b, target, &pose.label, direction).f());
-    let self_cost = p * ma::table_worth(b, crate::dfa::attacker_damage(m), mover, "kick", "front") + (1.0 - p) * ma::table_worth(b, crate::dfa::miss_fall_damage(m), mover, "standard", "rear");
+    let dealt = p * (table_worth(dmg, target, table, t_side) * wet(table, t_side) + ma::displacement_worth(b, target, &pose.label, direction).f());
+    let self_cost = p * table_worth(crate::dfa::attacker_damage(m), mover, "kick", "front") + (1.0 - p) * table_worth(crate::dfa::miss_fall_damage(m), mover, "standard", "rear");
     (dealt, self_cost, p, tn, dmg, side, false)
 }
 
@@ -266,7 +279,7 @@ pub fn scored_options(b: &mut Battle, mover: UnitId, target: UnitId, pose: &Pose
             let BestMode::Lazy(cands, exp) = &best_mode;
             best_map = Some(best_by_mode(cands, exp));
         }
-        let (dealt_abs, self_cost, p, tn, dmg, side, physical_reply) = values(b, mover, target, pose, &state);
+        let (dealt_abs, self_cost, p, tn, dmg, side, physical_reply) = values(b, mover, target, pose, &state, index);
         if dealt_abs <= best_map.as_ref().unwrap().get(state.mode.as_str()).copied().unwrap_or(0.0) + 1e-12 {
             continue; // the gate
         }
