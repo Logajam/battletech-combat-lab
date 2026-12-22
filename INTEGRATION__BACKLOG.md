@@ -567,6 +567,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-results-breakdown) RESULTS BREAKDOWN AND SHARING 2026-12-22**: `runs.rs` `unit_teams` / `breakdown`, `lab_breakdown.js` (tables, columns, `csvCell` / `runCsv`, `runSummary`); Change Record CR-RESULTS-BREAKDOWN.
 - **(cr-win-rate-range) RESULTS TAB HONESTY 2026-12-22**: `lab_results.js` `wilson95` / `leadByChance` / `leadText` / `driversText`, `play_report.js` `teamDrivers`; Change Record CR-WIN-RATE-RANGE.
 - **(cr-duke) DUKE, MAKAMEK'S BOT 2026-12-19**: `duke.rs` (all of it: the departures list at its top against MakaMek's `src/MakaMek.Bots` at 17ae50d), `princess_fire.rs` `FireControl::sum_all`, the hooks in `gladiator_bots.rs`, `clubs.rs` gate, `lab_options.js` sliders; Change Record CR-DUKE; its shutdown, `heat.rs` `overheat_checks` + `duke::power_request`, CR-DUKE-SHUTDOWN.
 - (cr-watch) Watching a bots' battle: `take_human_teams`, the live step feed (`feed_item`, `poll_feed`, playworker feed), `play_playback.js` (pacing, camera, bar, sound hooks): Change Record CR-WATCH; online watchers (relay watch seats, lab_online.js WATCHERS, `onlineWatchBoot`).
@@ -848,6 +849,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 ---
 
 ## 8. PLAY TEST LIST ("Hey Daniel, go test your own game")
+- (2026-12-22, CR-RESULTS-BREAKDOWN; needs the site published) Try: a run over a map list; read the two tables and the columns on a phone; Copy summary into a chat; open the spreadsheet file.
 - (2026-12-21, CR-OWNER-REPORTS-4) Try: the Arrow IV shows its 6-hex minimum and 17-hex near range lines when selected; the camera looks at the TARGETED hex when a shell lands; the cyan target marker stays until the shell lands; Standard / Homing / Standard / Homing bins: the grid names the next Standard bin; a torso critical's report shows "1D6 (upper block), 1D6 (slot)"; Menu > Troubleshooting > Snapshot saves one file. Open: the owner picks sounds from INTEGRATION__SOUND_LIST.md; bot Arrow IV needs a hex spot? (asked 2026-12-20, no answer).
 - (2026-12-21, CR-ENTRY-FACINGS) Try: walking on to a hex that two edge hexes reach (the level 2 hill 0312, from 0111 or 0113): tap it with no waypoint set; the turn arrows at the destination offer both facings.
 - (2026-12-20, CR-OWNER-REPORTS-3) Try: a tap on another unit on the map in the fire step switches the weapons grid; Arrow IV blasts play once each, solid, with a low "whump"; a jump sounds like a launch; the Menu's "Camera follows" has two toggles; your own distant shots show a cyan reticle on their target hex; a bin that empties hands on to the next; a prone unit's Commit says "Stand still"; a click outside the report closes it and the Report button opens at the newest lines; a spotter that holds fire adds only +1.

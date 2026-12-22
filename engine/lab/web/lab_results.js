@@ -157,6 +157,7 @@ async function drawResults() {
       <dt>Runtime</dt><dd>${fmtSecs(res.progress.seconds)}</dd>
       <dt>Seconds a battle</dt><dd>${s.mean_battle_seconds.toFixed(2)}</dd>
       ${res.crashed.length ? `<dt class="err">Crashed</dt><dd class="err">${res.crashed.length}</dd>` : ""}</dl></fieldset>`;
+  drawBreakdown(res);                 // lab_breakdown.js: by map, by start, how close
   $("save-run").disabled = false;
   drawCrashes(res.crashed || []);
   reportFlag(res.crashed || []);
