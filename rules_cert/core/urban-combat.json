@@ -423,7 +423,7 @@
    "note": "A building is a target of its own, hit at -4, always hit from the next hex: right. The damage is worked out and reported, not applied.",
    "gap": "buildings",
    "record": "7d57159834",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-f7b9a043"
   },
   {
    "id": "CR-URB-LINE-OF-SIGHT",

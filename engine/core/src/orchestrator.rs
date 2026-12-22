@@ -1488,9 +1488,9 @@ fn place_unit(b: &mut Battle, u: UnitId, mut good: Vec<String>, boxes: &[bool; 9
     if b.units[u].is_princess_family() {
         return crate::princess_deploy::choose(b, u, good, boxes, enemy_zone, clusters).map(|p| (p.hex, p.facing.to_string(), format!(" ({})", p.note)));
     }
-    let mut cache = Default::default();
+    let mut reach = deployment::Reach::new(centre);
     // keep to hexes the unit can get out of into the middle of the board; if none can, take any enterable one
-    let free: Vec<String> = good.iter().filter(|l| deployment::reaches(b, u, l, centre, &mut cache)).cloned().collect();
+    let free: Vec<String> = good.iter().filter(|l| reach.from(b, u, l)).cloned().collect();
     if !free.is_empty() { good = free; }
     // spread out: prefer hexes not touching a hex already taken
     let spread: Vec<String> = good.iter().filter(|l| !taken.iter().any(|t| deployment::hexes_touch(l, t))).cloned().collect();
