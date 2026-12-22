@@ -1,3 +1,6 @@
+### 2026-12-22 (CR-ONE-FULL-RUN) - The full checks run once before a merge, on the public repo
+The owner, 2026-12-22: "so long as they're the same, if they pass in one, they pass in the other"; "may as well use the public repo because free compute over there." Cause of the double work: CLAUDE.md asked for a local `--full` as well as the public pull request's run of the same files. Now the public run is the only one, and the two trees are compared before merging. Changed: CLAUDE.md, PROJECT_MAP. Documents only.
+
 ### 2026-12-22 (CR-RESULTS-BREAKDOWN) - Results tab: by map and start, how close the battles were, spreadsheet export, Copy summary; unit folders by the whole team name (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22, choosing from a list of suggestions: "Bug, 2, 3 and 5 are good." Merged the same day at the owner's word: "This branch can be merged too."
 BUG, cause: `runs.rs` `unit_stats` found a unit's team by cutting its label at the first space, but a team's name may hold spaces, so "Clan Wolf 1" and "Clan Jade Falcon 1" both landed in a folder called "Clan". Fix: `unit_teams` builds label -> team from the setup, by the engine's own naming rule (core/src/setup.rs). No other place in the pages or the engine cuts a label at a space (searched).
