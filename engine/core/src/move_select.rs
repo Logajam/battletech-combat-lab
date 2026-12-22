@@ -170,7 +170,40 @@ impl IndirectProfile {
 }
 
 /// attacker's future damage per turn against target, in movement-score units.
+/// What `future_damage` reads of one unit that can change inside a phase (a fall, a mine, lava, heat): hashed with the other unit's.
+fn fd_fingerprint(b: &Battle, a: UnitId, t: UnitId) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = crate::fasthash::FxHasher::default();
+    for u in [a, t] {
+        let m = &b.units[u];
+        (m.current_heat, m.heat_fire_modifier, m.heat_mp_penalty, m.shutdown, m.prone, m.destroyed, m.moved_this_turn, m.pilot_hits).hash(&mut h);
+        for (k, l) in &m.locations {
+            (k, l.destroyed, l.armor.f().to_bits(), l.rear_armor.map(|r| r.f().to_bits()), l.structure.f().to_bits()).hash(&mut h);
+        }
+    }
+    h.finish()
+}
+
+/// `future_damage_fresh`, kept for the rest of the phase while neither unit's state has changed (`fd_fingerprint`). BTSIM_VERIFY_FD=1 computes it
+/// again on every hit and stops at a difference: how the fingerprint was checked to leave every result as it was.
 pub fn future_damage(b: &mut Battle, attacker: UnitId, target: UnitId) -> f64 {
+    let fp = fd_fingerprint(b, attacker, target);
+    let kept = b.fd_memo.borrow().get(&(attacker, target)).copied();
+    if let Some((f, v)) = kept {
+        if f == fp {
+            if std::env::var_os("BTSIM_VERIFY_FD").is_some() {
+                let fresh = future_damage_fresh(b, attacker, target);
+                assert!(fresh.to_bits() == v.to_bits(), "future_damage memo differs: {attacker} on {target}: kept {v}, fresh {fresh}");
+            }
+            return v;
+        }
+    }
+    let v = future_damage_fresh(b, attacker, target);
+    b.fd_memo.borrow_mut().insert((attacker, target), (fp, v));
+    v
+}
+
+fn future_damage_fresh(b: &mut Battle, attacker: UnitId, target: UnitId) -> f64 {
     if b.units[attacker].shutdown || is_immobile(&b.units[attacker]) {
         return 0.0;
     }

@@ -175,8 +175,10 @@ fn build_terrain_aware(
     }
 
     for mp in 0..=mp_budget {
-        let bucket = match buckets.get(&mp) {
-            Some(b) if !b.is_empty() => b.clone(),
+        // the bucket is taken, not copied: every step costs at least 1 MP, so nothing is pushed into bucket `mp` while it is walked
+        // (the copy was the search's biggest allocation; the table is the same - asserted below)
+        let bucket = match buckets.get_mut(&mp) {
+            Some(b) if !b.is_empty() => std::mem::take(b),
             _ => continue,
         };
         for (&(x, y, facing, last, used_back), &fc) in bucket.iter() {
@@ -339,8 +341,10 @@ fn build_terrain_psr(
     }
 
     for mp in 0..=mp_budget {
-        let bucket = match buckets.get(&mp) {
-            Some(b) if !b.is_empty() => b.clone(),
+        // the bucket is taken, not copied: every step costs at least 1 MP, so nothing is pushed into bucket `mp` while it is walked
+        // (the copy was the search's biggest allocation; the table is the same - asserted below)
+        let bucket = match buckets.get_mut(&mp) {
+            Some(b) if !b.is_empty() => std::mem::take(b),
             _ => continue,
         };
         for (&key, &value) in bucket.iter() {
