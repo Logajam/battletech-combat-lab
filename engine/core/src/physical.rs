@@ -179,19 +179,19 @@ fn weapon_kind(m: &Mech, slot: &Slot) -> Option<(i64, Option<i64>, i64, &'static
 }
 
 /// [(probability, location)] of the Punch (1D6) or Kick (1D6: 1-3 / 4-6) Location Table, None for the standard table.
-pub fn table_rolls(table: &str, side: &str, target: &Mech) -> Option<Vec<(f64, String)>> {
+pub fn table_rolls(table: &str, side: &str, target: &Mech) -> Option<Vec<(f64, &'static str)>> {
     if is_quad(&target.mech_type) {
         return match table {
-            "punch" => Some((1..=6).map(|d| (1.0 / 6.0, quad_punch_location(side, d).to_string())).collect()),
-            "kick" => Some(vec![(0.5, quad_kick_location(side, 1).to_string()), (0.5, quad_kick_location(side, 4).to_string())]),
+            "punch" => Some((1..=6).map(|d| (1.0 / 6.0, quad_punch_location(side, d))).collect()),
+            "kick" => Some(vec![(0.5, quad_kick_location(side, 1)), (0.5, quad_kick_location(side, 4))]),
             _ => None,
         };
     }
     match table {
-        "punch" => Some(punch_table(side).iter().map(|l| (1.0 / 6.0, l.to_string())).collect()),
+        "punch" => Some(punch_table(side).iter().map(|l| (1.0 / 6.0, *l)).collect()),
         "kick" => {
             let k = kick_table(side);
-            Some(vec![(0.5, k.0.to_string()), (0.5, k.1.to_string())])
+            Some(vec![(0.5, k.0), (0.5, k.1)])
         }
         _ => None,
     }
@@ -1051,8 +1051,7 @@ pub struct Worth {
 
 impl Worth {
     pub fn new(b: &Battle, target: UnitId, relative: bool) -> Worth {
-        let t = &b.units[target];
-        let front = sw::vulnerability(t, &sw::hit_spread(b, target, "front", None));
+        let front = sw::vulnerability(&sw::hit_spread(b, target, "front", None));
         Worth { target, relative, front, memo: HashMap::default() }
     }
 
@@ -1060,7 +1059,7 @@ impl Worth {
         if !b.cfg.b("MOVEMENT_EXPOSURE_WEIGHTING") || self.front <= 0.0 {
             return 1.0;
         }
-        let v = sw::vulnerability(&b.units[self.target], spread) / self.front;
+        let v = sw::vulnerability(spread) / self.front;
         b.cfg.f("MOVEMENT_EXPOSURE_MIN").max(b.cfg.f("MOVEMENT_EXPOSURE_MAX").min(v))
     }
 
@@ -1084,7 +1083,7 @@ impl Worth {
             got /= standard;
         }
         if damage > 0.0 {
-            got *= sw::spread_worth(t, &spread, damage, b.cfg.f("MOVEMENT_STRUCTURE_WEIGHT")) / damage;
+            got *= sw::spread_worth(&spread, damage, b.cfg.f("MOVEMENT_STRUCTURE_WEIGHT")) / damage;
         }
         self.memo.insert(key, got);
         got

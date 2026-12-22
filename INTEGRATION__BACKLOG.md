@@ -6,7 +6,7 @@ through the lists and purge any task that has already been completed.").
 **This file is THE list.** Every to-do, bug, wish, idea, rules check and review item lives here and nowhere else.
 - A new item goes into the section that fits (Bugs, Wishes, Rules, Bots, Research, Parked), under its area.
 - Items keep their old labels (P20, H3, C7, CL18...): code comments, the Change Record and `INTEGRATION__HISTORY.md` cite them.
-  A new item takes the next free number of its letter (the next P is P42).
+  A new item takes the next free number of its letter (the next P is P43).
 - A finished item LEAVES this file: write it up in `INTEGRATION__CHANGE_RECORD.md` (marked REVIEW PENDING) and add a line to
   the REVIEW QUEUE at the end of this file. Nothing marked DONE / FIXED / BUILT stays in the lists.
 - Long design records stay in their own files (pointed to from the item): `INTEGRATION__TASK_SPECS.md` (T write-ups),
@@ -104,6 +104,12 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 ### 2a. Play page (BattleROM)
 
+- P42. CONTEXT BUTTON 2 DOES A JOB (the owner, 2026-12-22: "Using 2 to open the inspector seems a waste"; Back up there: "Sure.  And maybe a short cut to the weapons tab during the firing phase.").
+  After the 2026-12-25 release; not started. Today it is the three dots (`moreHtml`, `play_panels.js`), which open the inspector on the phase's tab.
+  - Movement Phase: "Back up", the same switch as the Hex tab's (`data-act="opt" data-k="back"`), lit while on, grey when the unit cannot.
+  - Weapon Attack Phase: "Weapons", opening the Weapons tab, as the dots already do. Physical Attack and End Phases: the dots, unchanged.
+  - Press and hold opens the inspector on the phase's tab in every phase. Check both words fit the 390 px phone bar (Next target is 46 px wide, two lines); `tests/check_web_spot.py` finds the button by `data-act="more"`.
+  - Later, a new unit type's rare action takes the button first (`INTEGRATION__UNIT_TYPES_PLAN.md` Section 9e).
 - P35. GROUP 2 CONTROLS (from P33 (b); Daniel's design, 2026-12-08). Checked against the code 2026-12-19 (the owner: "Some of these were built I think"):
   BUILT: (a) prop arm (no question, the other arm greys out); (b) pick up a club (`sw-club` button in the Hex tab, the engine obeys it: `clubs::maybe_pick_up`);
   (c) vibroblade, retractable blade and shield modes (Weapons tab list; spikes need none: a person's spikes always count in a charge); (d) tied ammo bins
@@ -572,6 +578,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 (higher-level model)".
 
 - **(cr-core-seven) SEVEN CORE RULES 2026-12-22**: `orchestrator.rs` (`stand_deciding`, `after_fall_midmove`, `declare_rest`: is the mode kept everywhere?), `electronics.rs` `in_field_hostile_to`, `attack_resolution.rs` `prop_limb`, `play_questions.js` `standNext` / `standPlan`, `tools/rules_cert.py` `code_at` / `parts`; Change Record CR-CORE-SEVEN.
+- **(cr-spread-numbers) HIT SPREADS WITH NUMBERS 2026-12-22**: `structure_weight.rs` `Row` / `hit_spread` (is any spread kept past damage?), `multipliers`; Change Record CR-SPREAD-NUMBERS.
 - **(cr-shot-quotes) KEPT SHOT QUOTES 2026-12-22**: `fire_modes.rs` `Quote`, `quoted` / `from_quote` / `rates_of` (does anything kept there depend on distance beyond the bracket?); Change Record CR-SHOT-QUOTES.
 - **(cr-widest-arc) ONLY THE ARCS THAT COULD WIN 2026-12-22**: `move_eval.rs` `FireSide::best` / `within` (is a wider choice of weapons really never worth less?), `fire_modes.rs` `decide`; Change Record CR-WIDEST-ARC.
 - **(cr-weapon-choice-speed) FASTER WEAPON CHOICE 2026-12-22**: `weapon_selection.rs` `best_subset`, `fire_modes.rs` `ordinary_price` / `price_for` (does a kept price outlive what it was read from?); Change Record CR-WEAPON-CHOICE-SPEED.

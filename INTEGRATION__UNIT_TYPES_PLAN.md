@@ -52,7 +52,8 @@ All 14 questions are answered, in the owner's words. Nothing is open.
 4. **LAMs:** "Yes." 'Mech and AirMech modes now; Fighter mode, and what the 2 bimodal LAMs could do with it, waits for aerospace.
 5. **Bots:** "Most bots should be able to use vehicles.  Its a case of the bot knowing what positions can be moved to, and how to evaluate the units toughness." Checked in the code, and right: see Section 7a.
    The first draft said that asking for every bot doubles each stage. That was wrong for vehicles.
-6. **Buildings:** "Yes.  Though setting up buildings may be in order soonish." Infantry's first version stays out of them; buildings get their own track that can start any time (Section 10).
+6. **Buildings:** "Yes.  Though setting up buildings may be in order soonish." Later that day, after seeing the two rule sets: "we'll kick the can down the road and not
+   include buildings that can be entered yet." So every new type treats a building as 'Mechs do today: solid, blocks sight, the roof can be stood on. Section 16 waits.
 7. **Left out:** "Trains would require tracks, gun emplacements buildings, airships and fixed wing need aerospace rules.  Trailers and beast infantry are in scope." So out until their ground exists: trains
    (8 files), gun emplacements (1,035), airships and fixed-wing (9). In: trailers (23 files) and beast infantry (100).
 8. **Arrows:** "Yes to all 3.  Limit the hold climb rate to something a human can react to." The elevation number between them, holding one keeps climbing at a speed a person can stop on, the route climbs by
@@ -577,7 +578,7 @@ Sizes are relative: S is about one of last month's rules batches, M two or three
 | 12 | **ProtoMechs:** groups, boxes, frenzy, quads, gliders | M | 4 (7 for gliders) | all 86 |
 | 13 | **QuadVees:** convert, Vehicle mode, two crew | S | 2 | all 13 |
 | 14 | **LAMs:** 'Mech and AirMech modes | M | 7, 13 | 21 of 23 fully |
-| B1 | **Buildings to enter and damage** (backlog C2): its own track, any time after the release; the owner wants it "soonish" | L | the owner's go-ahead | 'Mechs in city fights |
+| B1 | **Buildings to enter and damage** (backlog C2): **put off by the owner, 2026-12-22**; no stage above needs it | L | the owner's word | 'Mechs in city fights |
 | B2 | **Infantry in buildings, gun emplacements** | M | B1, 10 | the rest of a city |
 
 **Stage 4 now comes straight after stage 1**, before tracked vehicles are published (the owner, B1).
@@ -657,7 +658,7 @@ The owner, 2026-12-22: "Ok, whats the next set of questions needed to create thi
 | # | Question | Answer |
 |---|---|---|
 | B1 | Sharing a hex before tanks are published? | Yes, and how it looks: "Unit bases shrink when multiple units are in a hex.(Maintain their height) Mech hexes should remain bigger, but space for 3 additional hex bases is required." |
-| B2 | Buildings: before, alongside or after? | **Open.** "the problem with buildings is there are 2 sets of rules, TW and Core. And I'm not familiar enough with core to guess how vehicles interact with them. Homework for me." Section 16 lays the two side by side |
+| B2 | Buildings: before, alongside or after? | None of them for now: "we'll kick the can down the road and not include buildings that can be entered yet." Section 16 keeps the two rule sets side by side for later |
 | B3 | A turned turret | "Works": the picture stays with the hull, the amber arrow shows the turret. Weapon grid: "Front is left torso, turret is right torso, Left and right side are arms, Rear is the CT location." |
 | B4 | The Armor tab from above | "Cool." |
 | B5 | One unit list with type buttons | "Also works." |
@@ -678,7 +679,9 @@ The owner, 2026-12-22: "Ok, whats the next set of questions needed to create thi
 
 ---
 
-## 16. Buildings: Core and TW side by side (for the owner's homework, 2026-12-22)
+## 16. Buildings: Core and TW side by side (put off, 2026-12-22)
+
+**Put off by the owner:** no buildings that can be entered yet, for any unit. Kept for when it comes back.
 
 **The short of it:** Core does answer for vehicles, but only for its Battlefield Support cards: **a vehicle cannot enter a building, except a garage** (pp.131, 143). TW lets any ground vehicle drive in through the wall.
 

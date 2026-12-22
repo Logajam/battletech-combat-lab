@@ -3,12 +3,18 @@ use crate::battle::{Battle, UnitId};
 use crate::damage_resolution::transfer_map;
 use crate::equipment::ItemId;
 use crate::hit_location::table_for;
-use crate::mech_state::Mech;
 use crate::pyfmt::Num;
 use crate::weapon_rules::{damage_groupings, is_cluster};
 
-/// One row of a hit spread: (probability, location, armor key "armor" / "rear_armor").
-pub type Spread = Vec<(f64, String, &'static str)>;
+/// One row of a hit spread: the chance of the roll, and what is left of the location it strikes on the side fired at. The two numbers are
+/// read when the spread is made (speed, 2026-12-22: each row held the location's name, looked up twice more for every sum), so a spread is
+/// for the unit as it stands: make a new one after damage.
+pub struct Row {
+    p: f64,
+    armor: f64,
+    structure: f64,
+}
+pub type Spread = Vec<Row>;
 
 fn p_2d6(roll: i64) -> f64 {
     (6 - (roll - 7).abs()) as f64 / 36.0
@@ -16,20 +22,20 @@ fn p_2d6(roll: i64) -> f64 {
 
 /// The location a 2D6 roll strikes as a LOOKAHEAD sees it: no dice, no log lines (a tripod's leg sub-roll reads the raw
 /// table; a destroyed torso-cockpit head is handled in `hit_spread` by its re-roll's average).
-fn lookahead_location(b: &Battle, u: UnitId, roll: i64, side: &str) -> String {
+fn lookahead_location(b: &Battle, u: UnitId, roll: i64, side: &str) -> &'static str {
     if b.units[u].mech_type == "tripod" {
         let table = table_for(side);
-        return table.iter().find(|(r, _)| *r == roll).map_or("Center Torso", |(_, l)| l).to_string();
+        return table.iter().find(|(r, _)| *r == roll).map_or("Center Torso", |(_, l)| *l);
     }
     crate::hit_location::once_pure(b, u, roll, side)
 }
 
-/// [(probability, location, armor key)] for a shot on `side` of `mech` from its CURRENT state; `rolls` = another table.
-pub fn hit_spread(b: &Battle, u: UnitId, side: &str, rolls: Option<&[(f64, String)]>) -> Spread {
+/// The `Row`s for a shot on `side` of `mech` from its CURRENT state; `rolls` = another table.
+pub fn hit_spread(b: &Battle, u: UnitId, side: &str, rolls: Option<&[(f64, &'static str)]>) -> Spread {
     let mech = &b.units[u];
-    let mut base: Vec<(f64, String)> = Vec::new();
+    let mut base: Vec<(f64, &'static str)> = Vec::with_capacity(11);
     match rolls {
-        Some(r) => base.extend(r.iter().cloned()),
+        Some(r) => base.extend_from_slice(r),
         None => {
             for roll in 2..=12 {
                 base.push((p_2d6(roll), lookahead_location(b, u, roll, side)));
@@ -37,38 +43,33 @@ pub fn hit_spread(b: &Battle, u: UnitId, side: &str, rolls: Option<&[(f64, Strin
             // A torso-cockpit 'Mech whose head is gone re-rolls head results (Core p.203): take the re-roll's exact
             // average - drop the Head rows, scale the rest by 1 / (1 - P(head)). Session 25; the Python does the same.
             if mech.mech_type != "tripod" && crate::hit_location::head_gone_torso_cockpit(b, u) {
-                let p_head = crate::pyfmt::py_sum(base.iter().filter(|(_, l)| l == "Head").map(|(p, _)| *p));
-                base = base.into_iter().filter(|(_, l)| l != "Head").map(|(p, l)| (p / (1.0 - p_head), l)).collect();
+                let p_head = crate::pyfmt::py_sum(base.iter().filter(|(_, l)| *l == "Head").map(|(p, _)| *p));
+                base = base.into_iter().filter(|(_, l)| *l != "Head").map(|(p, l)| (p / (1.0 - p_head), l)).collect();
             }
         }
     }
-    let mut spread = Vec::new();
-    for (p, loc0) in base {
-        let mut loc: Option<String> = Some(loc0);
-        while let Some(l) = &loc {
-            if mech.locations.get(l.as_str()).is_some_and(|s| s.destroyed) {
-                loc = transfer_map(l).map(|s| s.to_string());
-            } else {
-                break;
-            }
+    let mut spread = Vec::with_capacity(base.len());
+    for (p, struck) in base {
+        // a destroyed location passes the hit on; off the end of the chain, or a location this mech lacks, is no row
+        let mut state = mech.locations.get(struck);
+        let mut loc = struck;
+        while state.is_some_and(|s| s.destroyed) {
+            state = transfer_map(loc).and_then(|next| {
+                loc = next;
+                mech.locations.get(next)
+            });
         }
-        let Some(l) = loc else { continue };
-        let Some(state) = mech.locations.get(l.as_str()) else { continue };
-        let key = if side == "rear" && state.rear_armor.is_some() { "rear_armor" } else { "armor" };
-        spread.push((p, l, key));
+        let Some(state) = state else { continue };
+        let armor = if side == "rear" { state.rear_armor.unwrap_or(state.armor) } else { state.armor };
+        spread.push(Row { p, armor: armor.f(), structure: state.structure.f() });
     }
     spread
 }
 
-fn armor_of(m: &Mech, loc: &str, key: &str) -> Num {
-    let s = &m.locations[loc];
-    if key == "rear_armor" { s.rear_armor.unwrap_or(s.armor) } else { s.armor }
-}
-
 /// sum of P(roll) / durability(location) over a hit_spread.
-pub fn vulnerability(m: &Mech, spread: &Spread) -> f64 {
+pub fn vulnerability(spread: &Spread) -> f64 {
     // Python: sum(...) of floats
-    crate::pyfmt::py_sum(spread.iter().map(|(p, loc, key)| p / (armor_of(m, loc, key) + m.locations[loc.as_str()].structure).f().max(1.0)))
+    crate::pyfmt::py_sum(spread.iter().map(|r| r.p / (r.armor + r.structure).max(1.0)))
 }
 
 /// Worth of `damage` landing on a location with this armor / structure.
@@ -80,10 +81,10 @@ pub fn worth(damage: f64, armor: f64, structure: f64, k: f64) -> f64 {
 }
 
 /// Expected worth of one hit of `damage` rolled on `spread` (a roll that leaves the mech counts flat).
-pub fn spread_worth(m: &Mech, spread: &Spread, damage: f64, k: f64) -> f64 {
+pub fn spread_worth(spread: &Spread, damage: f64, k: f64) -> f64 {
     // Python: two sum(...) calls of floats
-    let covered: f64 = crate::pyfmt::py_sum(spread.iter().map(|(p, _, _)| *p));
-    let sum = crate::pyfmt::py_sum(spread.iter().map(|(p, loc, key)| p * worth(damage, armor_of(m, loc, key).f(), m.locations[loc.as_str()].structure.f(), k)));
+    let covered: f64 = crate::pyfmt::py_sum(spread.iter().map(|r| r.p));
+    let sum = crate::pyfmt::py_sum(spread.iter().map(|r| r.p * worth(damage, r.armor, r.structure, k)));
     damage * (1.0 - covered) + sum
 }
 
@@ -99,9 +100,18 @@ pub fn weapon_groups(b: &Battle, u: UnitId, w: ItemId) -> Result<Vec<Num>, Strin
 /// {weapon: multiplier} of `attacker_weapons` fired at `target`'s `side` (no cache: speed only, stage 9).
 pub fn multipliers(b: &Battle, attacker: UnitId, attacker_weapons: &[ItemId], target: UnitId, side: &str) -> Vec<(ItemId, f64)> {
     let k = b.cfg.f("MOVEMENT_STRUCTURE_WEIGHT");
-    let t = &b.units[target];
     let spread = hit_spread(b, target, side, None);
     let mut result = Vec::new();
+    // the damage groups already priced: a missile launcher's groups are alike, and so are two of the same weapon
+    let mut priced: Vec<(f64, f64)> = Vec::new();
+    let mut worth_of = |d: f64| match priced.iter().find(|(damage, _)| damage.to_bits() == d.to_bits()) {
+        Some((_, v)) => *v,
+        None => {
+            let v = spread_worth(&spread, d, k);
+            priced.push((d, v));
+            v
+        }
+    };
     for &w in attacker_weapons {
         if b.units[attacker].items[w].damage_per_shot.is_none() {
             continue;
@@ -112,7 +122,7 @@ pub fn multipliers(b: &Battle, attacker: UnitId, attacker_weapons: &[ItemId], ta
             result.push((w, 1.0));
             continue;
         }
-        let sum = crate::pyfmt::py_sum(groups.iter().map(|d| spread_worth(t, &spread, d.f(), k)));
+        let sum = crate::pyfmt::py_sum(groups.iter().map(|d| worth_of(d.f())));
         result.push((w, sum / raw));
     }
     result
