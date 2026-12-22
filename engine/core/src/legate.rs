@@ -387,6 +387,11 @@ fn half_round(b: &mut Battle, units: &mut [Unit], movers: &[usize], opposing: &[
     let mut proposals: Vec<(usize, Vec<(f64, Opt)>)> = Vec::new();
     for u in free {
         let rows = proposals_for(b, units, u, opposing, &taken, objectives, asking);
+        // the unit has picked: the per-option table it scored against the foes' present spots is not read again until they move
+        // (a unit evaluates its options against ONE fixed set of foe spots, keeps the answer, and the table is free); every unit
+        // keeping its table to the end of the estimate made the memory grow with units squared
+        units[u].rows.clear();
+        units[u].evals.clear();
         proposals.push((u, rows));
     }
     let mut placed;
