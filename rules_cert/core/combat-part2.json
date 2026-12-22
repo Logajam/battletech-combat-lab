@@ -1,0 +1,782 @@
+{
+ "book": "Core",
+ "title": "Combat (second half: Specialized Attacks, Rolling to Hit, Hit Location, Handling Damage, Physical Attacks)",
+ "pages": "70-83",
+ "order": 4,
+ "rules": [
+  {
+   "id": "CR-CMB2-AIMED-SHOT",
+   "name": "Aimed Shots",
+   "page": "70",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::aimed_shot_location",
+    "attack_resolution.rs::person_aim",
+    "attack_resolution.rs::aimed_tn_adjust",
+    "attack_resolution.rs::resolve_aimed_hit",
+    "attack_resolution.rs::AIMED_HEAD_ADJUST",
+    "fire_modes.rs::aimable"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/tc_aim.rs"
+   ],
+   "note": "Immobile targets: -4, the head +3 instead; 1D6 of 4 or more hits the place aimed at.",
+   "record": "feb52d6e1e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-AIMED-SHOT-TARGETING-COMPUTER",
+   "name": "Aimed Shot — Targeting Computer",
+   "page": "70",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::Adjuster::parts",
+    "attack_resolution.rs::aimed_tn_adjust",
+    "attack_resolution.rs::AIMED_MOBILE_ADJUST",
+    "attack_resolution.rs::person_aim",
+    "attack_resolution.rs::has_targeting_computer",
+    "weapon_rules.rs::targeting_computer_eligible",
+    "fire_modes.rs::tc_eligible",
+    "weapon_rules.rs::is_pulse"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/tc_aim.rs"
+   ],
+   "note": "The four cases of p.200 read one by one.",
+   "record": "17e2fe3708",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-INDIRECT-FIRE",
+   "name": "Indirect Fire",
+   "page": "70",
+   "status": "correct",
+   "code": [
+    "spotting.rs::can_fire_indirect",
+    "spotting.rs::own_attack_modifier",
+    "spotting.rs::best_spotter",
+    "spotting.rs::INDIRECT_MODIFIER",
+    "spotting.rs::SPOTTER_ATTACKING_MODIFIER",
+    "spotting.rs::spot_terms"
+   ],
+   "proof": "read",
+   "record": "7e62955bde",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-INDIRECT-FIRE-EXCEPTIONS",
+   "name": "Indirect Fire — Special Cases",
+   "page": "70",
+   "status": "correct",
+   "code": [
+    "spotting.rs::tag_spot",
+    "spotting.rs::own_attack_modifier",
+    "spotting.rs::console_spots_free",
+    "attack_resolution.rs::indirect_cover",
+    "spotting.rs::reaches_indirectly"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/narc_indirect.rs"
+   ],
+   "record": "955e657cc9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-ROLLING-TO-HIT",
+   "name": "Rolling to Hit",
+   "page": "72",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::finish_declaration"
+   ],
+   "proof": "read",
+   "note": "One 2D6 for each weapon.",
+   "record": "cf434931bb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-AUTO-HIT-MISS",
+   "name": "Automatic Hits and Misses",
+   "page": "72",
+   "status": "correct",
+   "code": [
+    "combat.rs::hit_probability",
+    "attack_resolution.rs::finish_declaration"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::two_always_hits_thirteen_never"
+   ],
+   "record": "0f7fb857d9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-AMMO-EXPENDITURE",
+   "name": "Ammunition Expenditure",
+   "page": "72",
+   "status": "correct",
+   "code": [
+    "ammo.rs::spend",
+    "attack_resolution.rs::finish_declaration"
+   ],
+   "proof": "read",
+   "note": "Spent when declared; a Streak launcher only on a hit.",
+   "record": "7d494b9bc1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-AMMO-BINS",
+   "name": "Ammo Bins",
+   "page": "72",
+   "status": "correct",
+   "code": [
+    "ammo.rs::bins_for",
+    "ammo.rs::bin_to_draw",
+    "ammo.rs::take",
+    "ammo.rs::bin_choices",
+    "ammo.rs::choose_bin_munition"
+   ],
+   "proof": "read",
+   "note": "The player picks the bin where it matters.",
+   "record": "c946fe2419",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-HIT-LOCATION-BUILDINGS",
+   "name": "Hit Location — Buildings",
+   "page": "73",
+   "status": "missing",
+   "code": [
+    "hex_attack.rs::shot",
+    "hex_attack.rs::building_cf"
+   ],
+   "tests": [
+    "tests/building_target.rs"
+   ],
+   "note": "A building has no hit locations: the damage is worked out and reported, not applied.",
+   "gap": "buildings",
+   "record": "e98625dec6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-ATTACK-DIRECTION",
+   "name": "Attack Direction",
+   "page": "73",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::attack_side",
+    "attack_resolution.rs::side_by_relative_hexside",
+    "attack_resolution.rs::target_side_part"
+   ],
+   "proof": "read",
+   "record": "d6deb675cc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-DETERMINING-HIT-LOCATION",
+   "name": "Determining Hit Location",
+   "page": "73",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::resolve_hit",
+    "hit_location.rs::resolve_hit_location",
+    "hit_location.rs::table_for"
+   ],
+   "proof": "read",
+   "record": "6c0bf74e6d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-RESOLVING-MULTIPLE-HITS",
+   "name": "Resolving Multiple Hits",
+   "page": "73",
+   "status": "ruling",
+   "code": [
+    "attack_resolution.rs::finish_declaration",
+    "attack_resolution.rs::salvo_key",
+    "attack_resolution.rs::run_ranged_phase"
+   ],
+   "proof": "read",
+   "note": "Each hit is finished before the next. The order of one unit's weapons is the owner's call (2026-11-14): biggest single hit first, not asked.",
+   "record": "138ae5c5f2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-POTENTIAL-CRITICAL-HIT",
+   "name": "Potential Critical Hit (Through-Armor Critical)",
+   "page": "73",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::resolve_hit",
+    "attack_resolution.rs::tac_check",
+    "setting#FLOATING_CRITICALS"
+   ],
+   "proof": "read",
+   "note": "The game is set to the book's optional Floating Criticals (the owner, 2026-12-11).",
+   "record": "58b2c166c0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-HIT-LOCATION-TABLE",
+   "name": "Hit Location Table",
+   "page": "74",
+   "status": "correct",
+   "code": [
+    "hit_location.rs::HIT_TABLE_FRONT_REAR",
+    "hit_location.rs::HIT_TABLE_LEFT_SIDE",
+    "hit_location.rs::HIT_TABLE_RIGHT_SIDE",
+    "hit_location.rs::lookup"
+   ],
+   "proof": "run",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "note": "All three columns compared with the table by a script.",
+   "record": "c1ee8ac144",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-CLUSTER-HITS-TABLE",
+   "name": "Cluster Hits Table",
+   "page": "74",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::CLUSTER_HITS",
+    "damage_resolution.rs::CLUSTER_SHOTS",
+    "damage_resolution.rs::cluster_hits_count",
+    "weapon_rules.rs::cluster_roll_modifier"
+   ],
+   "proof": "run",
+   "note": "Every cell compared with the table by a script.",
+   "record": "5a630af5c2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-HANDLING-DAMAGE",
+   "name": "Handling Damage (Ranged Attack Phase)",
+   "page": "76",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase",
+    "piloting_rolls.rs::resolve_weapon_phase_psr",
+    "piloting_rolls.rs::resolve_consciousness_checks"
+   ],
+   "proof": "read",
+   "note": "Rolls to stay up, then rolls to stay awake.",
+   "record": "ca170eff00",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PHYSICAL-ATTACKS-GENERAL",
+   "name": "Physical Attacks — General",
+   "page": "76",
+   "status": "partial",
+   "code": [
+    "physical.rs::attack_options",
+    "physical.rs::run_physical_units",
+    "physical.rs::limb_fired",
+    "human_bots.rs::HumanBots::choose_physical",
+    "web/play_questions.js::HANDLERS.physical"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_limb_that_fired_at_a_hex_may_still_strike"
+   ],
+   "note": "One kind of attack a turn, standing, adjacent: right.",
+   "gap": "hex-fired-limb",
+   "record": "ad594557b7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PHYSICAL-ATTACK-ROLL",
+   "name": "Making a Physical Attack (Physical Attack Roll)",
+   "page": "76",
+   "status": "correct",
+   "code": [
+    "physical.rs::base_tn",
+    "physical.rs::base_tn_for",
+    "physical.rs::base_parts_for"
+   ],
+   "proof": "read",
+   "record": "5998649726",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PHYSICAL-ATTACK-MODIFIERS-TABLE",
+   "name": "Physical Attack Modifiers Table",
+   "page": "77",
+   "status": "correct",
+   "code": [
+    "physical.rs::PUNCH_MOD",
+    "physical.rs::KICK_MOD",
+    "physical.rs::PUSH_MOD",
+    "physical.rs::CLUB_MOD",
+    "physical.rs::physical_weapon_spec",
+    "charge.rs::to_hit",
+    "dfa.rs::to_hit",
+    "mech_state.rs::physical_attacker_modifier"
+   ],
+   "proof": "read",
+   "record": "1b5e0c3450",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PHYSICAL-PSR-SEPARATION",
+   "name": "Physical Attack Rolls vs PSR Modifiers",
+   "page": "77",
+   "status": "correct",
+   "code": [
+    "physical.rs::base_tn",
+    "physical.rs::base_parts_for"
+   ],
+   "proof": "read",
+   "note": "No piloting-roll modifier is added to an attack.",
+   "record": "aa227c5d52",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-COMPARATIVE-MODIFIER",
+   "name": "Comparative Modifier",
+   "page": "77",
+   "status": "correct",
+   "code": [
+    "movement_attacks.rs::comparative_modifier",
+    "movement_attacks.rs::IMMOBILE_COMPARATIVE_PILOTING"
+   ],
+   "proof": "read",
+   "record": "70848bf965",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-DIFFERENT-LEVELS",
+   "name": "Physical Attacks — Different Levels",
+   "page": "77",
+   "status": "correct",
+   "code": [
+    "physical.rs::options_at",
+    "physical.rs::options",
+    "physical.rs::reachable",
+    "physical.rs::build_opts"
+   ],
+   "proof": "read",
+   "record": "dd66cd5432",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-DIFFERENT-LEVELS-TABLE",
+   "name": "Different Levels Table",
+   "page": "77",
+   "status": "correct",
+   "code": [
+    "physical.rs::options",
+    "physical.rs::options_at",
+    "physical.rs::push_option",
+    "charge.rs::to_hit"
+   ],
+   "proof": "read",
+   "note": "The four rows compared.",
+   "record": "9cab4a9341",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PHYSICAL-PRONE",
+   "name": "Physical Attacks and Prone 'Mechs",
+   "page": "77",
+   "status": "correct",
+   "code": [
+    "physical.rs::attack_options",
+    "physical.rs::options",
+    "attack_resolution.rs::prone_target_modifier"
+   ],
+   "proof": "read",
+   "record": "18c80dd16b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PHYSICAL-WATER",
+   "name": "Physical Attacks and Water",
+   "page": "77",
+   "status": "wrong",
+   "code": [
+    "physical.rs::base_tn_for",
+    "water.rs::physical_damage",
+    "water.rs::physical_allowed",
+    "physical.rs::water_filter"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_water_cover_against_a_punch"
+   ],
+   "note": "What may be made, and half damage under water: right. The +1 for cover is added to every attack, and a leg hit it should stop still lands.",
+   "gap": "water-punch",
+   "record": "04f3f2271c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-CHARGE",
+   "name": "Charge Attacks — Requirements",
+   "page": "78",
+   "status": "correct",
+   "code": [
+    "charge.rs::to_hit",
+    "drawn_route.rs::finish_charge",
+    "movement_attacks.rs::can_be_attacked",
+    "movement_attacks.rs::already_charged_or_dfad"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/charge_targets.rs"
+   ],
+   "record": "72a11073fe",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-CHARGE-MOVEMENT-PHASE",
+   "name": "Charge — Movement Phase",
+   "page": "78",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::do_move",
+    "drawn_route.rs::finish_charge",
+    "movement_attacks.rs::end_of_movement_triggers"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/drawn_stand_charge.rs"
+   ],
+   "record": "dfeecf7f2a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-CHARGE-INTERRUPTED",
+   "name": "Interrupted Charge",
+   "page": "78",
+   "status": "correct",
+   "code": [
+    "charge.rs::declare"
+   ],
+   "proof": "read",
+   "record": "b4c766bf1c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-CHARGE-RESOLUTION",
+   "name": "Charge — Physical Attack Phase Resolution",
+   "page": "78",
+   "status": "correct",
+   "code": [
+    "charge.rs::declare",
+    "charge.rs::resolve_damage",
+    "charge.rs::resolve_displacement"
+   ],
+   "proof": "read",
+   "note": "An attack that needs 13 or more is called off (the owner, 2026-12-19).",
+   "record": "743899b500",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-CHARGE-SUCCESS",
+   "name": "Successful Charge",
+   "page": "78",
+   "status": "correct",
+   "code": [
+    "charge.rs::target_damage",
+    "charge.rs::attacker_damage",
+    "movement_attacks.rs::apply_groups",
+    "charge.rs::resolve_displacement",
+    "charge.rs::CHARGE_PSR_MODIFIER"
+   ],
+   "proof": "read",
+   "record": "f42d361e4d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-CLUB",
+   "name": "Club Attacks",
+   "page": "79",
+   "status": "correct",
+   "code": [
+    "physical.rs::club_options",
+    "clubs.rs::can_wield",
+    "clubs.rs::used"
+   ],
+   "proof": "read",
+   "record": "7764c6a815",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-FINDING-A-CLUB",
+   "name": "Finding a Club",
+   "page": "79",
+   "status": "correct",
+   "code": [
+    "clubs.rs::maybe_pick_up",
+    "clubs.rs::found_here",
+    "clubs.rs::after_phase"
+   ],
+   "proof": "read",
+   "note": "Instead of firing, in the Ranged Attack Phase.",
+   "record": "83d5efd0f0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-DFA",
+   "name": "Death From Above — Requirements",
+   "page": "79",
+   "status": "correct",
+   "code": [
+    "dfa.rs::to_hit",
+    "movement_attacks.rs::can_be_attacked"
+   ],
+   "proof": "read",
+   "record": "b49fa4e993",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-DFA-MOVEMENT-PHASE",
+   "name": "DFA — Movement Phase",
+   "page": "79",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::do_move",
+    "combat.rs::build_jump_states"
+   ],
+   "proof": "read",
+   "record": "081e59cb18",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-DFA-INTERRUPTED",
+   "name": "Interrupted DFA",
+   "page": "79-80",
+   "status": "correct",
+   "code": [
+    "dfa.rs::declare",
+    "piloting_rolls.rs::dfa_holds_fall"
+   ],
+   "proof": "read",
+   "record": "994303955d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-DFA-RESOLUTION",
+   "name": "DFA — Physical Attack Phase Resolution",
+   "page": "80",
+   "status": "correct",
+   "code": [
+    "dfa.rs::declare",
+    "dfa.rs::resolve_damage"
+   ],
+   "proof": "read",
+   "record": "c178bffa0c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-DFA-SUCCESS",
+   "name": "Successful DFA",
+   "page": "80",
+   "status": "correct",
+   "code": [
+    "dfa.rs::target_damage",
+    "dfa.rs::attacker_damage",
+    "dfa.rs::resolve_damage",
+    "dfa.rs::DFA_PSR_MODIFIER"
+   ],
+   "proof": "read",
+   "record": "4e59107598",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-DFA-FAILED",
+   "name": "Failed DFA",
+   "page": "80",
+   "status": "correct",
+   "code": [
+    "dfa.rs::miss_fall_damage",
+    "dfa.rs::MISS_FALL_LEVELS",
+    "dfa.rs::resolve_displacement"
+   ],
+   "proof": "read",
+   "record": "f477725451",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-DFA-DISPLACEMENT",
+   "name": "DFA Displacement",
+   "page": "80-81",
+   "status": "ruling",
+   "code": [
+    "dfa.rs::displace",
+    "dfa.rs::open_hexes",
+    "dfa.rs::land"
+   ],
+   "proof": "read",
+   "note": "Choices the book gives to a player are decided the way MegaMek decides them (the owner, 2026-12-08).",
+   "record": "d7d6f14c47",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-KICK",
+   "name": "Kick Attacks",
+   "page": "81",
+   "status": "correct",
+   "code": [
+    "physical.rs::kick_options",
+    "physical.rs::quad_kick_options"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "record": "2ae99f5456",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-KICK-LOCATION-TABLE",
+   "name": "Kick Location Table",
+   "page": "81",
+   "status": "correct",
+   "code": [
+    "physical.rs::kick_table",
+    "physical.rs::quad_kick_location"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "record": "cc8e525114",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PUNCH-LOCATION-TABLE",
+   "name": "Punch Location Table",
+   "page": "81",
+   "status": "correct",
+   "code": [
+    "physical.rs::punch_table",
+    "physical.rs::quad_punch_location"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "record": "b74f29c291",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-KICK-LEG-ACTUATOR-EFFECTS",
+   "name": "Leg Actuator Effects (Kicks)",
+   "page": "81",
+   "status": "correct",
+   "code": [
+    "physical.rs::kick_options"
+   ],
+   "proof": "read",
+   "record": "03fd9ce510",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PHYSICAL-WEAPON-ATTACKS-TABLE",
+   "name": "Physical Weapon Attacks Table",
+   "page": "81",
+   "status": "correct",
+   "code": [
+    "physical.rs::physical_weapon_spec",
+    "physical.rs::PHYSICAL_WEAPON_TABLE_CHOICE",
+    "physical.rs::weapon_options",
+    "physical_gear.rs::vibro_attack"
+   ],
+   "proof": "read",
+   "record": "336ac1dedf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PHYSICAL-WEAPON-ATTACK",
+   "name": "Physical Weapon Attacks",
+   "page": "82",
+   "status": "correct",
+   "code": [
+    "physical.rs::weapon_options",
+    "physical.rs::limb_fired"
+   ],
+   "proof": "read",
+   "record": "67ff9e3033",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PHYSICAL-WEAPON-ARM-ACTUATORS",
+   "name": "Arm Actuator Effects (Physical Weapon Attacks)",
+   "page": "82",
+   "status": "correct",
+   "code": [
+    "physical.rs::weapon_options"
+   ],
+   "proof": "read",
+   "record": "3c20c4e8cd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PUNCH",
+   "name": "Punch Attacks",
+   "page": "82",
+   "status": "correct",
+   "code": [
+    "physical.rs::punch_options",
+    "physical.rs::strength"
+   ],
+   "proof": "read",
+   "record": "09125a1d20",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PUNCH-ARM-ACTUATORS",
+   "name": "Arm Actuator Effects (Punches)",
+   "page": "82",
+   "status": "correct",
+   "code": [
+    "physical.rs::punch_options"
+   ],
+   "proof": "read",
+   "record": "3edb5190de",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-PUSH",
+   "name": "Push Attacks",
+   "page": "83",
+   "status": "wrong",
+   "code": [
+    "physical.rs::push_option",
+    "movement_attacks.rs::displacement_worth",
+    "physical.rs::resolve_pushes",
+    "play_session.rs::physical_blocked_why"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_an_ordinary_push_is_not_offered"
+   ],
+   "note": "The number, the move and the rolls are right, but a push is offered only when it sends the target off the map or down two levels or more.",
+   "gap": "push",
+   "record": "7ccddac546",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB2-HANDLING-PHYSICAL-DAMAGE",
+   "name": "Handling Physical Damage",
+   "page": "83",
+   "status": "correct",
+   "code": [
+    "physical.rs::run_physical_units",
+    "piloting_rolls.rs::resolve_attack_phase_psr",
+    "piloting_rolls.rs::resolve_consciousness_checks"
+   ],
+   "proof": "read",
+   "note": "Damage first, then every displacement, then the rolls.",
+   "record": "91462d9209",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

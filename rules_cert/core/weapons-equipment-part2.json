@@ -1,0 +1,1168 @@
+{
+ "book": "Core",
+ "title": "Weapons & Equipment (part 2: Physical Weapons, Electronics, Structural Components, Miscellaneous Equipment)",
+ "pages": "196-209",
+ "order": 11,
+ "rules": [
+  {
+   "id": "CR-WEQ2-SHIELD-DAMAGE-AND-CRITS",
+   "name": "Shield — DA/DC Reduction, Critical Hits, Armor-Piercing (continuation from p.195)",
+   "page": "196",
+   "status": "correct",
+   "code": [
+    "physical_gear.rs::shield_absorb",
+    "physical_gear.rs::wear",
+    "physical_gear.rs::actuator_hit",
+    "physical_gear.rs::slot_crit",
+    "physical_gear.rs::floating_crit",
+    "physical_gear.rs::wreck"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/shield_wear.rs"
+   ],
+   "record": "e71df64001",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-SHIELD-BASH",
+   "name": "Shield Bash",
+   "page": "196",
+   "status": "correct",
+   "code": [
+    "physical_gear.rs::shield_bash",
+    "physical_gear.rs::shield_bash_for",
+    "physical.rs::punch_options",
+    "charge.rs::attacker_damage",
+    "physical_gear.rs::raised_arm"
+   ],
+   "proof": "read",
+   "record": "abc395efd5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-SPIKES",
+   "name": "Spikes",
+   "page": "196",
+   "status": "correct",
+   "code": [
+    "physical_gear.rs::spike_reduce",
+    "physical_gear.rs::spike_retaliation",
+    "physical_gear.rs::use_spikes_in_charge",
+    "physical_gear.rs::charge_spike_bonus",
+    "physical_gear.rs::spike_wear"
+   ],
+   "proof": "read",
+   "record": "3bc2556bce",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-SWORD",
+   "name": "Sword",
+   "page": "196",
+   "status": "correct",
+   "code": [
+    "physical.rs::physical_weapon_spec",
+    "physical.rs::weapon_options"
+   ],
+   "proof": "read",
+   "record": "576e0a0532",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-TALONS",
+   "name": "Talons",
+   "page": "196",
+   "status": "correct",
+   "code": [
+    "physical_gear.rs::with_talons",
+    "physical_gear.rs::talon_legs",
+    "physical_gear.rs::dfa_talons",
+    "physical_gear.rs::foot_lost"
+   ],
+   "proof": "read",
+   "record": "fe2f657644",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-VIBROBLADE",
+   "name": "Vibroblade",
+   "page": "196",
+   "status": "correct",
+   "code": [
+    "physical_gear.rs::vibro_attack",
+    "physical_gear.rs::vibro_row",
+    "stubs.rs::stub_vibroblade"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/equipment_modes.rs"
+   ],
+   "record": "74f0f3fa75",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ELECTRONICS-WATER",
+   "name": "Electronics — Water",
+   "page": "196",
+   "status": "missing",
+   "code": [
+    "electronics.rs::in_ecm_hostile_to",
+    "c3.rs::best",
+    "electronics.rs::hostile_field"
+   ],
+   "note": "Nothing in the electronics code asks what is under water.",
+   "gap": "electronics-water",
+   "record": "fc91715b72",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ACTIVE-PROBES-GENERAL",
+   "name": "Active Probes, General",
+   "page": "196-197",
+   "status": "partial",
+   "code": [
+    "smoke.rs::probe",
+    "smoke.rs::probe_relief",
+    "equipment_systems.rs::activated_item"
+   ],
+   "proof": "read",
+   "note": "Seeing through smoke is built. Fog, hidden units, scanning and probe use against minefields are not in the game.",
+   "gap": [
+    "hidden-units",
+    "conditions"
+   ],
+   "record": "2dab32c33a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-STANDARD-ACTIVE-PROBES",
+   "name": "Active Probe / Beagle Active Probe / Light Active Probe",
+   "page": "197",
+   "status": "partial",
+   "code": [
+    "smoke.rs::PROBE_RANGES",
+    "smoke.rs::probe_relief",
+    "smoke.rs::jammed"
+   ],
+   "proof": "read",
+   "note": "Ranges right. Hostile ECM counts only when the target itself carries it.",
+   "gap": "ecm-neighbour",
+   "record": "4e4d56b1a4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-BLOODHOUND-PROBE",
+   "name": "Bloodhound Active Probe",
+   "page": "197",
+   "status": "partial",
+   "code": [
+    "smoke.rs::PROBE_RANGES",
+    "smoke.rs::jammed"
+   ],
+   "proof": "read",
+   "note": "As the standard probes.",
+   "gap": "ecm-neighbour",
+   "record": "e9b02c9906",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-APOLLO-FCS",
+   "name": "Apollo MRM Fire-Control System",
+   "page": "197",
+   "status": "correct",
+   "code": [
+    "hex_attack.rs::saturation_hit",
+    "fire_modes.rs::apollo_live",
+    "fire_modes.rs::APOLLO_CLUSTER",
+    "fire_modes.rs::third"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/apollo_saturation.rs"
+   ],
+   "note": "A building in the hex is not damaged (see buildings).",
+   "record": "690b434cf0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ARTEMIS-IV",
+   "name": "Artemis IV Fire-Control System",
+   "page": "197",
+   "status": "correct",
+   "code": [
+    "electronics.rs::attach",
+    "electronics.rs::artemis_bonus",
+    "electronics.rs::artemis_blocked",
+    "electronics.rs::control_for"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ecm_by_radius.rs"
+   ],
+   "record": "8475d21da9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ARTEMIS-V",
+   "name": "Artemis V Fire-Control System",
+   "page": "197",
+   "status": "correct",
+   "code": [
+    "electronics.rs::attach",
+    "electronics.rs::artemis_bonus",
+    "electronics.rs::artemis_blocked",
+    "electronics.rs::control_for"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ecm_by_radius.rs"
+   ],
+   "record": "90e14c198f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-C3-COMPUTER",
+   "name": "C3 Computer System",
+   "page": "198",
+   "status": "correct",
+   "code": [
+    "c3.rs::best",
+    "c3.rs::active_network",
+    "c3.rs::live",
+    "attack_resolution.rs::Adjuster::parts"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/c3_rules.rs",
+    "tests/c3_master_tag.rs"
+   ],
+   "record": "5e9d2dd71b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-C3-NETWORK-DESIGNATION",
+   "name": "Designating a C3 Network",
+   "page": "198-199",
+   "status": "correct",
+   "code": [
+    "c3.rs::illegal_links",
+    "c3.rs::check_networks",
+    "c3.rs::master_computers"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/c3_rules.rs"
+   ],
+   "record": "79f91e2373",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-C3-INTERACTIONS",
+   "name": "C3 Weapons and Equipment Interactions (ECM, Stealth, TAG)",
+   "page": "199",
+   "status": "correct",
+   "code": [
+    "c3.rs::degraded",
+    "c3.rs::in_hostile_ecm",
+    "c3.rs::live",
+    "tag.rs::is_tag_name",
+    "attack_resolution.rs::Adjuster::parts"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/c3_rules.rs",
+    "tests/c3_master_tag.rs"
+   ],
+   "record": "0608634343",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-C3-BOOSTED",
+   "name": "C3 Boosted System (C3BS)",
+   "page": "199",
+   "status": "correct",
+   "code": [
+    "c3.rs::degraded",
+    "c3.rs::in_hostile_ecm_at",
+    "electronics.rs::angel_field"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/c3_rules.rs"
+   ],
+   "record": "442db4abab",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-C3I",
+   "name": "C3i Computer System",
+   "page": "199",
+   "status": "correct",
+   "code": [
+    "c3.rs::check_networks",
+    "c3.rs::degraded",
+    "c3.rs::kind_of"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/c3_rules.rs"
+   ],
+   "record": "4422a242ce",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ECM-GENERAL",
+   "name": "ECM Suites, General",
+   "page": "200",
+   "status": "correct",
+   "code": [
+    "electronics.rs::in_ecm_hostile_to",
+    "electronics.rs::live_ecm",
+    "electronics.rs::field_radius"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/ecm_by_radius.rs"
+   ],
+   "note": "More than one suite working at once gives nothing extra.",
+   "record": "03478524a9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ECM-SUITE",
+   "name": "ECM Suite / Guardian ECM Suite",
+   "page": "200",
+   "status": "partial",
+   "code": [
+    "electronics.rs::in_ecm_hostile_to",
+    "electronics.rs::artemis_blocked",
+    "electronics.rs::narc_blocked",
+    "c3.rs::degraded",
+    "smoke.rs::jammed"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/ecm_by_radius.rs"
+   ],
+   "note": "Artemis, C3 and Narc go by the radius; probes and Streaks look only at the target's own suite.",
+   "gap": "ecm-neighbour",
+   "record": "e749f7eb6b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ANGEL-ECM",
+   "name": "Angel ECM Suite",
+   "page": "200",
+   "status": "wrong",
+   "code": [
+    "electronics.rs::angel_field",
+    "electronics.rs::control_for",
+    "c3.rs::in_hostile_ecm_at",
+    "smoke.rs::jammed"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_neighbours_angel_ecm_does_not_stop_a_streak"
+   ],
+   "gap": "ecm-neighbour",
+   "record": "36d95bdc02",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-TAG",
+   "name": "Target Acquisition Gear (TAG) / Light TAG",
+   "page": "200",
+   "status": "correct",
+   "code": [
+    "tag.rs::designation_units",
+    "tag.rs::designate_with",
+    "tag.rs::roll_designation",
+    "tag.rs::designate_hex",
+    "spotting.rs::tag_spot",
+    "tag.rs::declare_stance",
+    "web/play_questions.js::HANDLERS.tag"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/c3_master_tag.rs"
+   ],
+   "record": "80bb83d3a4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-TARGETING-COMPUTER",
+   "name": "Targeting Computer",
+   "page": "200-201",
+   "status": "correct",
+   "code": [
+    "weapon_rules.rs::tc_eligible_by_name",
+    "fire_modes.rs::tc_eligible",
+    "attack_resolution.rs::aimed_tn_adjust",
+    "attack_resolution.rs::person_aim",
+    "attack_resolution.rs::Adjuster::parts"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/tc_aim.rs"
+   ],
+   "record": "f2b08781f5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-WATCHDOG-CEWS",
+   "name": "Watchdog Composite Electronic Warfare System (CEWS)",
+   "page": "201",
+   "status": "correct",
+   "code": [
+    "electronics.rs::is_ecm",
+    "smoke.rs::PROBE_RANGES",
+    "equipment_systems.rs::activated_item",
+    "equipment_systems.rs::ecm_live"
+   ],
+   "proof": "read",
+   "record": "be9bb9ed9a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ARMOR-GENERAL",
+   "name": "Armor, General",
+   "page": "201",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::effective_damage",
+    "armor_rules.rs::consume_armor",
+    "equipment.rs::is_crit_target",
+    "attack_resolution.rs::tac_check"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "record": "ce60d1cad0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ABA-ARMOR",
+   "name": "Anti-Penetrative Ablation (ABA) Armor",
+   "page": "201",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::ignores_tac",
+    "attack_resolution.rs::tac_check",
+    "attack_resolution.rs::run_ranged_phase"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "record": "8a22c7222d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-BALLISTIC-REINFORCED-ARMOR",
+   "name": "Ballistic-Reinforced Armor",
+   "page": "201",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::absorbs_two_per_point",
+    "armor_rules.rs::consume_armor"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "record": "c14afe19a3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-FERRO-LAMELLOR-ARMOR",
+   "name": "Ferro-Lamellor Armor",
+   "page": "202",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::reduce_attack_damage_for_armor",
+    "attack_resolution.rs::tac_check",
+    "physical_gear.rs::spike_reduce"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "record": "bf9685262e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-HARDENED-ARMOR",
+   "name": "Hardened Armor",
+   "page": "202",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::consume_armor",
+    "armor_rules.rs::crit_roll_modifier",
+    "piloting_rolls.rs::has_hardened_armor_anywhere",
+    "mech_state.rs::running_mp_at"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/hardened_plasma.rs",
+    "tests/armor_types.rs"
+   ],
+   "note": "The piloting +1 for hardened armor anywhere, the Running MP only for the legs (the owner, 2026-12-18).",
+   "record": "76c59068df",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-HEAT-DISSIPATING-ARMOR",
+   "name": "Heat-Dissipating Armor",
+   "page": "202",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::heat_armor_damage",
+    "attack_resolution.rs::has_heat_dissipating_armor",
+    "advanced_weapons.rs::outside_heat",
+    "hex_munitions.rs::fire_heat_phase"
+   ],
+   "proof": "read",
+   "record": "73bc929e48",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-IMPACT-RESISTANT-ARMOR",
+   "name": "Impact-Resistant Armor",
+   "page": "202",
+   "status": "partial",
+   "code": [
+    "armor_rules.rs::reduce_attack_damage_for_armor",
+    "piloting_rolls.rs::resolve_fall"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "note": "Right for falls and physical attacks; the damage of a 'Mech falling on another is cut as a physical attack, not halved.",
+   "gap": "impact-fall",
+   "record": "9a80bd9b5f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-LASER-REFLECTIVE-ARMOR",
+   "name": "Laser-Reflective Armor",
+   "page": "202",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::consume_armor",
+    "armor_rules.rs::absorbs_two_per_point"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "record": "823ca360fb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-REACTIVE-ARMOR",
+   "name": "Reactive Armor",
+   "page": "202",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::consume_armor",
+    "damage_resolution.rs::reactive_slot_count",
+    "damage_resolution.rs::reactive_crit_roll"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "record": "40586129b6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-STEALTH-ARMOR",
+   "name": "Stealth Armor",
+   "page": "202",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::active_stealth",
+    "equipment_systems.rs::range_stealth_bonus",
+    "equipment_systems.rs::stealth_heat_of",
+    "split_fire.rs::refusal",
+    "electronics.rs::as_if_jammed",
+    "c3.rs::live"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/activated_gear.rs"
+   ],
+   "record": "0df8b130a7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-COCKPIT-COMMAND-CONSOLE",
+   "name": "Cockpit Command Console",
+   "page": "203",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::console_swap",
+    "stubs.rs::stub_console_swap",
+    "mech_state.rs::swap_warriors",
+    "mech_state.rs::console_takes_over",
+    "mech_state.rs::pilot_hit",
+    "spotting.rs::console_spots_free"
+   ],
+   "proof": "read",
+   "record": "55ee2e3775",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-SMALL-COCKPIT",
+   "name": "Small Cockpit",
+   "page": "203",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::has_small_cockpit",
+    "piloting_rolls.rs::preexisting_modifier",
+    "piloting_rolls.rs::mech_items"
+   ],
+   "proof": "read",
+   "record": "10ff552a10",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-TORSO-COCKPIT",
+   "name": "Torso-Mounted Cockpit",
+   "page": "203",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::has_torso_cockpit",
+    "mech_state.rs::head_hit_hurts_pilot",
+    "mech_state.rs::torso_cockpit_sensor_penalty",
+    "attack_resolution.rs::sensor_modifier",
+    "hit_location.rs::head_gone_torso_cockpit"
+   ],
+   "proof": "read",
+   "record": "6c3c33072e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ENGINES-GENERAL",
+   "name": "Engines, General",
+   "page": "204",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::engine_hits_to_destroy",
+    "equipment.rs::is_crit_target",
+    "mech_state.rs::compute_walk_mp"
+   ],
+   "proof": "read",
+   "note": "No special rules.",
+   "record": "ee8aeb2142",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-XXL-ENGINE",
+   "name": "XXL Engine",
+   "page": "204",
+   "status": "correct",
+   "code": [
+    "heat.rs::has_xxl_engine",
+    "heat.rs::movement_heat",
+    "heat.rs::XXL_JUMP_MIN_HEAT"
+   ],
+   "proof": "read",
+   "record": "81290e6d9f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-GYROS-GENERAL",
+   "name": "Gyros, General",
+   "page": "204",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::engine_hits_to_destroy",
+    "equipment.rs::is_crit_target",
+    "mech_state.rs::compute_walk_mp"
+   ],
+   "proof": "read",
+   "note": "No special rules.",
+   "record": "86f07fe3d0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-HD-GYRO",
+   "name": "Heavy-Duty (HD) Gyro",
+   "page": "204",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::has_hd_gyro",
+    "piloting_rolls.rs::hd_gyro_jump_adjust",
+    "piloting_rolls.rs::movement_psr_trigger",
+    "piloting_rolls.rs::HD_GYRO_HIT_MODIFIER"
+   ],
+   "proof": "read",
+   "record": "fdb23a62dd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-MASC",
+   "name": "Myomer Acceleration Signal Circuitry (MASC)",
+   "page": "204",
+   "status": "partial",
+   "code": [
+    "equipment_systems.rs::roll_chosen_boosters",
+    "equipment_systems.rs::resolve_movement_boosters",
+    "equipment_systems.rs::run_multiplier_by_boosters",
+    "equipment_systems.rs::apply_booster_failures",
+    "equipment_systems.rs::masc_crits",
+    "equipment_systems.rs::supercharger_crits",
+    "equipment_systems.rs::destroy_system"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/boost_choice.rs"
+   ],
+   "note": "The rolls, the speed and the damage of a failure are right. A critical hit to it in the middle of the move does not cut the MP left.",
+   "gap": "booster-mid-move",
+   "record": "67a1d513fb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-PARTIAL-WING",
+   "name": "Partial Wing",
+   "page": "204",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::partial_wing_jump_bonus",
+    "mech_state.rs::partial_wing_heat_bonus",
+    "mech_state.rs::compute_jump_mp",
+    "heat.rs::movement_heat"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/partial_wing.rs"
+   ],
+   "record": "569446098f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-SUPERCHARGER",
+   "name": "Supercharger",
+   "page": "204",
+   "status": "partial",
+   "code": [
+    "equipment_systems.rs::roll_chosen_boosters",
+    "equipment_systems.rs::resolve_movement_boosters",
+    "equipment_systems.rs::run_multiplier_by_boosters",
+    "equipment_systems.rs::apply_booster_failures",
+    "equipment_systems.rs::masc_crits",
+    "equipment_systems.rs::supercharger_crits",
+    "equipment_systems.rs::destroy_system"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/boost_choice.rs"
+   ],
+   "note": "The rolls, the speed and the damage of a failure are right. A critical hit to it in the middle of the move does not cut the MP left.",
+   "gap": "booster-mid-move",
+   "record": "7da21ae032",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-SUPER-COOLED-MYOMER",
+   "name": "Super-Cooled Myomer",
+   "page": "205",
+   "status": "partial",
+   "code": [
+    "heat.rs::has_supercooled_myomer",
+    "heat.rs::movement_heat",
+    "damage_resolution.rs::resolve_slot_hit"
+   ],
+   "proof": "read",
+   "note": "No movement heat: right. A lost myomer slot should also take a heat sink with it, and does not.",
+   "gap": "scm-slots",
+   "record": "1a0c032c57",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-TSM",
+   "name": "Triple-Strength Myomer (TSM)",
+   "page": "205",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::tsm_active_for",
+    "mech_state.rs::compute_walk_mp",
+    "physical.rs::strength",
+    "physical.rs::punch_options"
+   ],
+   "proof": "read",
+   "record": "976bbf54b3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-STRUCTURE-GENERAL",
+   "name": "Structure, General",
+   "page": "205",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::engine_hits_to_destroy",
+    "equipment.rs::is_crit_target",
+    "mech_state.rs::compute_walk_mp"
+   ],
+   "proof": "read",
+   "note": "No special rules.",
+   "record": "f26b664355",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-COMPOSITE-STRUCTURE",
+   "name": "Composite Structure",
+   "page": "205",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::consume_structure",
+    "damage_resolution.rs::explosion_structure",
+    "armor_rules.rs::crit_roll_modifier"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "record": "f188235e50",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-REINFORCED-STRUCTURE",
+   "name": "Reinforced Structure",
+   "page": "205",
+   "status": "correct",
+   "code": [
+    "armor_rules.rs::consume_structure",
+    "damage_resolution.rs::explosion_structure",
+    "armor_rules.rs::crit_roll_modifier"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/armor_types.rs"
+   ],
+   "record": "66faac35a0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-QUAD-TURRET",
+   "name": "Turret, Quad",
+   "page": "205",
+   "status": "correct",
+   "code": [
+    "arcs.rs::has_quad_turret",
+    "arcs.rs::turret_locked",
+    "arcs.rs::arc_options"
+   ],
+   "proof": "read",
+   "record": "84669771b6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-AES",
+   "name": "Actuator Enhancement System (AES)",
+   "page": "206",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::arm_aes_modifier",
+    "mech_state.rs::arm_aes_working",
+    "mech_state.rs::leg_aes_working",
+    "physical.rs::arm_aes",
+    "physical.rs::both_arms_aes",
+    "charge.rs::aes_modifier"
+   ],
+   "proof": "read",
+   "record": "e9f7fa8c37",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-APDS",
+   "name": "Advanced Point Defense System (APDS)",
+   "page": "206",
+   "status": "partial",
+   "code": [
+    "ams.rs::do_engage",
+    "weapon_rules.rs::is_apds",
+    "ams.rs::CLUSTER_MODIFIER",
+    "ams.rs::STREAK_CUT",
+    "equipment#isapds"
+   ],
+   "proof": "read",
+   "note": "Right for the 'Mech that carries it. It never protects others within 3 hexes, which is what it is for.",
+   "gap": "apds-neighbours",
+   "record": "981a6c5ff0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-AMS",
+   "name": "Anti-Missile System (AMS)",
+   "page": "206",
+   "status": "ruling",
+   "code": [
+    "ams.rs::engage",
+    "ams.rs::do_engage",
+    "ams.rs::covering",
+    "ams.rs::can_engage",
+    "ams.rs::engagement_capacity",
+    "ams.rs::SINGLE_MISSILE_KILL"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/ams_wipeout.rs"
+   ],
+   "note": "The numbers are the book's. The game picks which missile attacks to engage, as MegaMek does (the owner, 2026-12-08).",
+   "record": "d0ec97eb9b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-LASER-AMS",
+   "name": "Anti-Missile System, Laser (L-AMS)",
+   "page": "206",
+   "status": "correct",
+   "code": [
+    "ams.rs::do_engage",
+    "equipment#islaserantimissilesystem",
+    "equipment#cllaserantimissilesystem"
+   ],
+   "proof": "run",
+   "record": "ac8b3479f8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-ARMORED-COMPONENT",
+   "name": "Armored Component",
+   "page": "207",
+   "status": "correct",
+   "code": [
+    "mtf_parser.rs::is_armored",
+    "damage_resolution.rs::resolve_critical",
+    "damage_resolution.rs::armored_joint_absorbs"
+   ],
+   "proof": "read",
+   "record": "cb6fa66135",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-BLUE-SHIELD-PFD",
+   "name": "Blue Shield Particle Field Damper (PFD)",
+   "page": "207",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::blue_shield_damage",
+    "equipment_systems.rs::blue_shield_end_turn",
+    "equipment_systems.rs::blue_shield_hit",
+    "equipment_systems.rs::blue_shield_on",
+    "equipment_systems.rs::PFD_FAILURE_AFTER",
+    "stubs.rs::stub_blue_shield"
+   ],
+   "proof": "read",
+   "record": "d2a7fc08b2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-CASE",
+   "name": "Cellular Ammunition Storage Equipment (CASE)",
+   "page": "207",
+   "status": "ruling",
+   "code": [
+    "damage_resolution.rs::get_case_tier",
+    "damage_resolution.rs::case_is_cap",
+    "damage_resolution.rs::apply_explosion",
+    "damage_resolution.rs::explosion_structure"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/clan_case.rs"
+   ],
+   "note": "As the book, and every Clan 'Mech has CASE everywhere (the owner, 2026-12-18).",
+   "record": "6937c6da64",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-CASE-II",
+   "name": "CASE II",
+   "page": "207-208",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::get_case_tier",
+    "damage_resolution.rs::case_is_cap",
+    "damage_resolution.rs::CASE_II_CRIT_MODIFIER",
+    "damage_resolution.rs::apply_explosion"
+   ],
+   "proof": "read",
+   "record": "88410b5479",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-COOLANT-POD",
+   "name": "Coolant Pod",
+   "page": "208",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::use_coolant_pod",
+    "equipment_systems.rs::unused_coolant_pods",
+    "heat.rs::resolve_heat_phase"
+   ],
+   "proof": "read",
+   "record": "ceac925b89",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-HARJEL",
+   "name": "HarJel",
+   "page": "208",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::harjel_kind",
+    "equipment_systems.rs::harjel_breach_check",
+    "equipment_systems.rs::harjel_hit",
+    "equipment_systems.rs::harjel_end_turn",
+    "equipment_systems.rs::harjel_repair"
+   ],
+   "proof": "read",
+   "record": "a4e649709b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-HARJEL-II",
+   "name": "HarJel II",
+   "page": "208",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::harjel_kind",
+    "equipment_systems.rs::harjel_breach_check",
+    "equipment_systems.rs::harjel_hit",
+    "equipment_systems.rs::harjel_end_turn",
+    "equipment_systems.rs::harjel_repair"
+   ],
+   "proof": "read",
+   "record": "c9cc0b3cb9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-HARJEL-III",
+   "name": "HarJel III",
+   "page": "208",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::harjel_kind",
+    "equipment_systems.rs::harjel_breach_check",
+    "equipment_systems.rs::harjel_hit",
+    "equipment_systems.rs::harjel_end_turn",
+    "equipment_systems.rs::harjel_repair"
+   ],
+   "proof": "read",
+   "record": "a3b3e9947e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-RADICAL-HEAT-SINK",
+   "name": "Radical Heat Sink System",
+   "page": "208-209",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::radical_planned",
+    "equipment_systems.rs::radical_destroyed",
+    "heat.rs::resolve_heat_phase",
+    "heat.rs::weapon_fire_surcharge",
+    "heat.rs::movement_heat",
+    "equipment_systems.rs::destroy_system"
+   ],
+   "proof": "read",
+   "record": "7ed2560488",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-STEALTH-SYSTEMS-GENERAL",
+   "name": "Stealth Systems, General",
+   "page": "209",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::active_stealth",
+    "equipment_systems.rs::system_live",
+    "c3.rs::live",
+    "electronics.rs::hostile_field"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/activated_gear.rs"
+   ],
+   "note": "Scans and hidden units are not in the game.",
+   "record": "871962c69e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-CHAMELEON-LPS",
+   "name": "Chameleon Light Polarization Shield (LPS)",
+   "page": "209",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::range_stealth_bonus",
+    "equipment_systems.rs::stealth_heat_of",
+    "electronics.rs::hostile_field",
+    "equipment_systems.rs::active_stealth"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/activated_gear.rs"
+   ],
+   "record": "014bd2ccfa",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-NULL-SIGNATURE",
+   "name": "Null-Signature System",
+   "page": "209",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::range_stealth_bonus",
+    "equipment_systems.rs::stealth_heat_of",
+    "electronics.rs::hostile_field",
+    "equipment_systems.rs::active_stealth"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/activated_gear.rs"
+   ],
+   "record": "3a17c27663",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-STEALTH-ARMOR-SYSTEM-ENTRY",
+   "name": "Stealth Armor (Stealth Systems entry)",
+   "page": "209",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::range_stealth_bonus",
+    "equipment_systems.rs::stealth_heat_of",
+    "electronics.rs::hostile_field",
+    "equipment_systems.rs::active_stealth"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/activated_gear.rs"
+   ],
+   "record": "7406ae889b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-WEQ2-VOID-SIGNATURE",
+   "name": "Void-Signature System",
+   "page": "209",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::void_signature_modifier",
+    "equipment_systems.rs::VOID_OWN_ATTACK_MODIFIER",
+    "equipment_systems.rs::stealth_heat_of",
+    "equipment_systems.rs::active_stealth"
+   ],
+   "proof": "read",
+   "record": "ad9159d359",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

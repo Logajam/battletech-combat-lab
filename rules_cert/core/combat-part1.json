@@ -1,0 +1,677 @@
+{
+ "book": "Core",
+ "title": "COMBAT (first half: through Attack Modifiers Table)",
+ "pages": "54-69",
+ "order": 3,
+ "rules": [
+  {
+   "id": "CR-CMB1-COMBAT-PHASES",
+   "name": "Combat Phases Overview",
+   "page": "56",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::play_turn",
+    "attack_resolution.rs::run_ranged_phase",
+    "physical.rs::run_physical_units"
+   ],
+   "proof": "read",
+   "note": "All attacks are declared, then all resolved.",
+   "record": "e6ae85b5cd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-DECLARATION-ORDER",
+   "name": "Declaration Order (Fire Selection)",
+   "page": "56",
+   "status": "correct",
+   "code": [
+    "forces.rs::fire_order",
+    "forces.rs::Activation::next",
+    "attack_resolution.rs::declare_attacks"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/simultaneous_attacks.rs"
+   ],
+   "note": "The side that lost Initiative declares first, one unit at a time. \"Simultaneous attacks\" is a house rule, off by default.",
+   "record": "e797a82980",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-TARGET-DEFINITION",
+   "name": "What Is a Target",
+   "page": "56",
+   "status": "correct",
+   "code": [
+    "split_fire.rs::Aim",
+    "forces.rs::choose_target",
+    "hex_attack.rs::prepare",
+    "web/play_questions.js::HANDLERS.target"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/hex_attack.rs",
+    "tests/building_target.rs"
+   ],
+   "note": "Units, hexes and buildings.",
+   "record": "0c2391a620",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-LOS-BASICS",
+   "name": "Line of Sight (LOS) Basics",
+   "page": "56",
+   "status": "correct",
+   "code": [
+    "los.rs::trace_los_path",
+    "los.rs::hex_line",
+    "los.rs::has_los"
+   ],
+   "proof": "read",
+   "record": "600e76d0ab",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-LOS-HEX-BORDER",
+   "name": "LOS on the Border of Two Hexes",
+   "page": "56",
+   "status": "ruling",
+   "code": [
+    "los.rs::trace_los_path",
+    "los.rs::cube_round_candidates",
+    "los.rs::hex_line"
+   ],
+   "proof": "read",
+   "note": "The book lets the target's controller pick the side of the line. The owner (2026-12-08): decide it as MegaMek does, without asking; the side that is worse for the attacker is used.",
+   "record": "99e0625099",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-LOS-LEVEL",
+   "name": "LOS Level and 'Mech Heights",
+   "page": "57",
+   "status": "correct",
+   "code": [
+    "los.rs::mech_height",
+    "attack_resolution.rs::los_height",
+    "los.rs::Height"
+   ],
+   "proof": "read",
+   "note": "2 standing, 1 prone.",
+   "record": "0a133f06b0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-TERRAIN-HEIGHT-DEPTH",
+   "name": "Terrain Height and Depth",
+   "page": "57",
+   "status": "ruling",
+   "code": [
+    "los.rs::woods_height",
+    "los.rs::WOODS_HEIGHT",
+    "los.rs::SMOKE_HEIGHT",
+    "terrain_rules.rs::prepare_board",
+    "setting#LEVEL_1_FOLIAGE"
+   ],
+   "proof": "read",
+   "note": "Woods and smoke two levels. The owner's choice (2026-12-11): woods a map marks one level high rise one level.",
+   "record": "6b7e040fb3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-INTERVENING-TERRAIN",
+   "name": "Intervening Terrain Determination",
+   "page": "57-58",
+   "status": "correct",
+   "code": [
+    "los.rs::trace_los_path",
+    "los.rs::evaluate_as"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/hex_attack.rs::a_hex_next_to_the_target_blocks_only_when_higher"
+   ],
+   "record": "ccbff8104b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-INTERVENING-EFFECTS",
+   "name": "Effects of Intervening Terrain on LOS",
+   "page": "58",
+   "status": "correct",
+   "code": [
+    "los.rs::evaluate_as",
+    "los.rs::woods_points",
+    "los.rs::smoke_points",
+    "los.rs::WOODS_BLOCK_POINTS",
+    "los.rs::SMOKE_HEX_CAP"
+   ],
+   "proof": "read",
+   "note": "Three points block.",
+   "record": "cf36a81ee2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-FIRING-ARCS",
+   "name": "Firing Arcs",
+   "page": "60",
+   "status": "correct",
+   "code": [
+    "arcs.rs::arcs_between",
+    "arcs.rs::at",
+    "arcs.rs::weapon_class",
+    "arcs.rs::unavailable"
+   ],
+   "proof": "read",
+   "record": "7030854a05",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-ARCS-TORSO-TWIST",
+   "name": "Arcs and Torso Twists",
+   "page": "61",
+   "status": "correct",
+   "code": [
+    "arcs.rs::at",
+    "arcs.rs::key_for",
+    "arcs.rs::twist_offsets",
+    "arcs.rs::leg_offsets"
+   ],
+   "proof": "read",
+   "note": "Legs keep their own arc.",
+   "record": "a9a8bd1e1f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-ARCS-FLIPPED-ARMS",
+   "name": "Arcs and Reversing (Flipping) Arms",
+   "page": "61",
+   "status": "correct",
+   "code": [
+    "arcs.rs::can_flip_arms",
+    "arcs.rs::at",
+    "arcs.rs::weapon_class"
+   ],
+   "proof": "read",
+   "record": "73943bfbaf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-ARCS-TURRETS",
+   "name": "Arcs and Turrets",
+   "page": "61",
+   "status": "correct",
+   "code": [
+    "arcs.rs::mech_turrets",
+    "arcs.rs::mech_turret_bears",
+    "arcs.rs::turret_locked",
+    "arcs.rs::at"
+   ],
+   "proof": "read",
+   "record": "89fb79bf17",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-ATTACK-DECLARATION",
+   "name": "Attack Declaration",
+   "page": "61",
+   "status": "wrong",
+   "code": [
+    "attack_resolution.rs::declare_attacks",
+    "attack_resolution.rs::prepare_declaration",
+    "attack_resolution.rs::arc_unavailable",
+    "water.rs::blocked_weapon_ids",
+    "attack_resolution.rs::weapon_attack_tns"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_leg_weapons_fire_through_their_own_cover"
+   ],
+   "note": "Leg weapons fire through the hex that gives the firing 'Mech partial cover.",
+   "gap": "leg-own-cover",
+   "record": "fd07609a0c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-CHANGING-FIRING-ARCS",
+   "name": "Changing Firing Arcs (Timing)",
+   "page": "61",
+   "status": "correct",
+   "code": [
+    "arcs.rs::declare",
+    "tag.rs::declare_stance",
+    "arcs.rs::arc_options"
+   ],
+   "proof": "read",
+   "note": "Once a turn, before the first shot; held until the turn ends.",
+   "record": "a9f2b51720",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-WATER-LINE",
+   "name": "Attacks Across the Water Line",
+   "page": "62",
+   "status": "correct",
+   "code": [
+    "water.rs::blocked_weapon_ids",
+    "water.rs::physical_allowed"
+   ],
+   "proof": "read",
+   "record": "e814941744",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-REVERSING-ARMS",
+   "name": "Reversing (Flipping) Arms",
+   "page": "62",
+   "status": "correct",
+   "code": [
+    "arcs.rs::can_flip_arms",
+    "arcs.rs::arc_options"
+   ],
+   "proof": "read",
+   "note": "Only with no lower arm or hand actuator in either arm.",
+   "record": "e61d3cc53e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-SPOTTING",
+   "name": "Spotting",
+   "page": "62",
+   "status": "correct",
+   "code": [
+    "spotting.rs::can_spot",
+    "spotting.rs::declare_spotting",
+    "spotting.rs::best_spotter",
+    "spotting.rs::attacking_penalty",
+    "spotting.rs::spot_candidates",
+    "attack_resolution.rs::spotter_holds_fire",
+    "spotting.rs::set_person_spot"
+   ],
+   "proof": "read",
+   "record": "3eb949c521",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-TORSO-TWIST",
+   "name": "Torso Twists",
+   "page": "62",
+   "status": "correct",
+   "code": [
+    "arcs.rs::twist_offsets",
+    "arcs.rs::arc_options",
+    "arcs.rs::end_turn"
+   ],
+   "proof": "read",
+   "note": "One hexside; back to the front in the End Phase; none when prone.",
+   "record": "58e1d2c7a9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-GATOR",
+   "name": "G.A.T.O.R. Mnemonic",
+   "page": "63",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::weapon_attack_parts",
+    "tn_parts.rs::close"
+   ],
+   "proof": "read",
+   "note": "A memory aid; the number is shown to players in this order.",
+   "record": "e43f8045c0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-RESOLVING-ATTACKS",
+   "name": "Resolving Attacks",
+   "page": "63",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::run_ranged_phase",
+    "attack_resolution.rs::finish_declaration"
+   ],
+   "proof": "read",
+   "record": "aa41b379ef",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-MAKING-THE-ATTACK",
+   "name": "Making the Attack (Target Number)",
+   "page": "63",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::finish_declaration",
+    "attack_resolution.rs::weapon_attack_parts",
+    "attack_resolution.rs::resolve_one_attack"
+   ],
+   "proof": "read",
+   "record": "70a77c64de",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-AMM",
+   "name": "Attacker Movement Modifier (AMM)",
+   "page": "63",
+   "status": "correct",
+   "code": [
+    "combat.rs::mode_to_amm",
+    "combat.rs::AMM_WALK",
+    "combat.rs::AMM_RUN",
+    "combat.rs::AMM_JUMP"
+   ],
+   "proof": "read",
+   "note": "0 / 1 / 2 / 3.",
+   "record": "0a598a41f2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-TMM",
+   "name": "Target Movement Modifier (TMM)",
+   "page": "63",
+   "status": "correct",
+   "code": [
+    "combat.rs::fc_to_tmm",
+    "attack_resolution.rs::target_tmm"
+   ],
+   "proof": "tested",
+   "tests": [
+    "combat.rs::test::target_movement_bands"
+   ],
+   "note": "Hexes entered, +1 for a jump.",
+   "record": "114ef0648f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-ARTILLERY-MOD",
+   "name": "Artillery Modifier",
+   "page": "63",
+   "status": "correct",
+   "code": [
+    "weapon_profiles.rs::artillery_profile",
+    "weapon_profiles.rs::ARROW_TN",
+    "attack_resolution.rs::Adjuster::parts"
+   ],
+   "proof": "read",
+   "record": "ecee6d5733",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-BATTLEFIELD-MOD",
+   "name": "Battlefield Modifiers",
+   "page": "63",
+   "status": "missing",
+   "note": "Low visibility, night and the like are not in the game.",
+   "gap": "conditions",
+   "record": "ac19b58c3a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-DAMAGE-MOD",
+   "name": "Damage Modifiers",
+   "page": "63",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::sensor_modifier",
+    "attack_resolution.rs::arm_actuator_modifier",
+    "attack_resolution.rs::firing_conditions"
+   ],
+   "proof": "read",
+   "note": "A shoulder's +4 replaces the other arm modifiers.",
+   "record": "191a04616d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-HEAT-MOD",
+   "name": "Heat Modifier",
+   "page": "63",
+   "status": "correct",
+   "code": [
+    "heat.rs::fire_modifier_for",
+    "heat.rs::FIRE_MODIFIER_BY_HEAT",
+    "attack_resolution.rs::prepare_declaration"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::heat_scale_matches_the_sheet"
+   ],
+   "record": "116a0a1d43",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-IMMOBILE-TARGET",
+   "name": "Immobile Target Modifier",
+   "page": "64",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::IMMOBILE_TMM",
+    "attack_resolution.rs::target_tmm",
+    "attack_resolution.rs::Adjuster::parts"
+   ],
+   "proof": "read",
+   "note": "-4; area-effect weapons do not get it.",
+   "record": "806f9ce63d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-INDIRECT-FIRE-MOD",
+   "name": "Indirect Fire Modifier (pointer)",
+   "page": "64",
+   "status": "correct",
+   "code": [
+    "spotting.rs::INDIRECT_MODIFIER",
+    "spotting.rs::own_attack_modifier"
+   ],
+   "proof": "read",
+   "record": "d5002e8655",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-LARGE-TARGET",
+   "name": "Large Target Modifier",
+   "page": "64",
+   "status": "correct",
+   "code": [
+    "mech_state.rs::target_size_modifier",
+    "mech_state.rs::LARGE_TARGET_MODIFIER"
+   ],
+   "proof": "read",
+   "record": "0aca88f673",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-MULTIPLE-TARGETS",
+   "name": "Multiple Targets Modifier",
+   "page": "64",
+   "status": "correct",
+   "code": [
+    "split_fire.rs::is_secondary",
+    "split_fire.rs::in_forward_arc",
+    "split_fire.rs::refusal",
+    "split_fire.rs::SECONDARY_MODIFIER",
+    "web/play_questions.js::HANDLERS.target"
+   ],
+   "proof": "read",
+   "record": "9d7b5b1d37",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-PARTIAL-COVER",
+   "name": "Partial Cover Modifier",
+   "page": "66",
+   "status": "correct",
+   "code": [
+    "los.rs::trace_los_path",
+    "los.rs::evaluate_as",
+    "attack_resolution.rs::resolve_hit",
+    "attack_resolution.rs::indirect_cover"
+   ],
+   "proof": "read",
+   "note": "+1, and a leg hit strikes the cover. Cover from standing inside a building waits for the building rules.",
+   "record": "b04bc80e54",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-PRONE-TARGET",
+   "name": "Prone Target Modifier",
+   "page": "66",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::prone_target_modifier",
+    "attack_resolution.rs::PRONE_TARGET_ADJACENT",
+    "attack_resolution.rs::PRONE_TARGET_FAR"
+   ],
+   "proof": "read",
+   "note": "-2 adjacent, +1 otherwise.",
+   "record": "d0f58bc925",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-TERRAIN-MODS",
+   "name": "Terrain Modifiers",
+   "page": "66",
+   "status": "correct",
+   "code": [
+    "los.rs::evaluate_as",
+    "los.rs::trace_los_path",
+    "los.rs::target_hex_modifier"
+   ],
+   "proof": "read",
+   "record": "2164ef14fb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-WEAPON-EQUIPMENT-MODS",
+   "name": "Weapon & Equipment Modifiers",
+   "page": "66",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::Adjuster::parts",
+    "weapon_rules.rs::fixed_tn_modifier",
+    "fire_modes.rs::ShotPlan::tn",
+    "attack_resolution.rs::arm_aes_modifier"
+   ],
+   "proof": "read",
+   "note": "Each weapon's own number: Weapons & Equipment.",
+   "record": "dcedeea193",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-RECORD-SHEET-EXCERPT",
+   "name": "Record Sheet Excerpt (Eris ERS-2H)",
+   "page": "66",
+   "status": "na",
+   "note": "An illustration.",
+   "record": "22c027010f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-RANGE-MOD",
+   "name": "Range Modifier",
+   "page": "67",
+   "status": "correct",
+   "code": [
+    "weapon_selection.rs::weapon_range_mod",
+    "weapon_selection.rs::range_bracket",
+    "fire_modes.rs::range_mod"
+   ],
+   "proof": "read",
+   "note": "0 / +2 / +4.",
+   "record": "e5639ee763",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-MINIMUM-RANGE",
+   "name": "Minimum Range Modifier",
+   "page": "67",
+   "status": "correct",
+   "code": [
+    "weapon_selection.rs::min_range_penalty"
+   ],
+   "proof": "read",
+   "note": "Minimum range less distance, plus 1.",
+   "record": "ae0f3c1a4f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-COMBAT-IN-WATER",
+   "name": "Combat in Water",
+   "page": "67",
+   "status": "correct",
+   "code": [
+    "water.rs::blocked_weapon_ids",
+    "water.rs::kick_table_weapon_ids",
+    "water.rs::state_at",
+    "attack_resolution.rs::Adjuster::underwater_ids"
+   ],
+   "proof": "read",
+   "record": "0c689b4e95",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-PRONE-MECHS",
+   "name": "Prone 'Mechs in Combat",
+   "page": "67",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::prone_fire",
+    "attack_resolution.rs::los_height",
+    "physical.rs::attack_options"
+   ],
+   "proof": "read",
+   "record": "335e219488",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-FIRING-WHILE-PRONE",
+   "name": "Firing While Prone (Prop Fire)",
+   "page": "67",
+   "status": "partial",
+   "code": [
+    "attack_resolution.rs::prone_fire",
+    "attack_resolution.rs::PRONE_FIRE_MODIFIER"
+   ],
+   "proof": "read",
+   "note": "+2, legs and the propping arm silent: right. The game itself picks the arm that props (the one with the lighter weapons), so its player cannot fire it.",
+   "gap": "prop-arm",
+   "record": "9082ab0031",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-ATTACK-MODIFIERS-TABLE",
+   "name": "Attack Modifiers Table (Ranged and General)",
+   "page": "68-69",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::weapon_attack_parts",
+    "attack_resolution.rs::Adjuster::parts",
+    "attack_resolution.rs::firing_conditions",
+    "attack_resolution.rs::prone_target_modifier",
+    "attack_resolution.rs::target_tmm"
+   ],
+   "proof": "read",
+   "note": "Row by row; the rows for conditions, Assets and hidden units are not in the game.",
+   "record": "d256f73abf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CMB1-ATTACK-MODIFIERS-PHYSICAL",
+   "name": "Attack Modifiers Table (Physical Attacks Only)",
+   "page": "69",
+   "status": "correct",
+   "code": [
+    "physical.rs::base_parts_for",
+    "physical.rs::base_tn",
+    "physical.rs::punch_options",
+    "physical.rs::kick_options",
+    "physical.rs::club_options",
+    "physical.rs::push_option",
+    "charge.rs::to_hit",
+    "dfa.rs::to_hit"
+   ],
+   "proof": "read",
+   "note": "Row by row.",
+   "record": "a7a5658b5b",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

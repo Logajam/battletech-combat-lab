@@ -1,0 +1,672 @@
+{
+ "book": "Core",
+ "title": "Missions",
+ "pages": "210-226",
+ "order": 15,
+ "rules": [
+  {
+   "id": "CR-MSN1-MISSION-DEFINITION",
+   "name": "Mission — Definition and Scope",
+   "page": "212",
+   "status": "na",
+   "note": "What the chapter covers, not a rule of play. BattleROM plays single battles: nothing carries over.",
+   "record": "deb0345767",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-CAMPAIGN-PLAY",
+   "name": "Campaign Play (default no carry-over)",
+   "page": "212",
+   "status": "na",
+   "note": "What the chapter covers, not a rule of play. BattleROM plays single battles: nothing carries over.",
+   "record": "2819a768b0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-SETTING-UP-A-MISSION",
+   "name": "Setting Up a Mission (sequence)",
+   "page": "212",
+   "status": "missing",
+   "note": "The game has one kind of battle: last side standing. No mission is rolled or picked.",
+   "gap": "missions",
+   "record": "68ae998c9f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-STANDARD-MISSION-TABLE",
+   "name": "Standard Mission Table",
+   "page": "213",
+   "status": "missing",
+   "note": "The game has one kind of battle: last side standing. No mission is rolled or picked.",
+   "gap": "missions",
+   "record": "86879cf035",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-HEX-1509-PLACEMENT",
+   "name": "Prohibited / Inaccessible Terrain at Hex 1509",
+   "page": "213",
+   "status": "correct",
+   "code": [
+    "board_parser.rs::parse_board_file",
+    "orchestrator.rs::edge_hexes"
+   ],
+   "proof": "read",
+   "note": "Half hexes are not in the map files, so nothing can enter them. The placing advice needs objectives, which the game does not have.",
+   "record": "0d9818cc74",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-COMPLICATIONS",
+   "name": "Complications (general)",
+   "page": "213",
+   "status": "missing",
+   "note": "The game has one kind of battle: last side standing. No mission is rolled or picked.",
+   "gap": "missions",
+   "record": "ea84a61998",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-STANDARD-SETUP",
+   "name": "Standard Setup",
+   "page": "213",
+   "status": "partial",
+   "code": [
+    "orchestrator.rs::edges_for_teams",
+    "orchestrator.rs::edge_hexes",
+    "deployment.rs::opposite_edge",
+    "setting#HOME_EDGE_CHOICE",
+    "play_session.rs::Screen::deploy"
+   ],
+   "proof": "read",
+   "note": "The edges themselves and which hexes belong to them are right. The side that did not choose the map gets no choice of edge: it is rolled or set in the options.",
+   "gap": "home-edge",
+   "record": "98230aa6bf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-VARIANT-MISSION-SETUP",
+   "name": "Variant Mission Setup",
+   "page": "213",
+   "status": "missing",
+   "note": "The game has one kind of battle: last side standing. No mission is rolled or picked.",
+   "gap": "missions",
+   "record": "a8eb0e31b3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-STANDARD-DEPLOYMENT",
+   "name": "Standard Deployment",
+   "page": "213",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::walk_on_edge",
+    "move_options.rs::entry_options",
+    "orchestrator.rs::do_move",
+    "setup.rs::apply_start_states",
+    "setup.rs::attach_mech_config",
+    "mech_state.rs::compute_jump_mp"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/start_states.rs",
+    "tests/jump_entry.rs",
+    "tests/entry_route.rs"
+   ],
+   "note": "The standard way of moving on. The restrictive way is for missions that name it; none exists here.",
+   "record": "2b1c4b4217",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MASTER-COMPLICATIONS-TABLE",
+   "name": "Master Complications Table",
+   "page": "213",
+   "status": "missing",
+   "note": "The game has one kind of battle: last side standing. No mission is rolled or picked.",
+   "gap": "missions",
+   "record": "9b9d2138fb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-RESTRICTED-COMPLICATIONS-TABLE",
+   "name": "Restricted Complications Table",
+   "page": "213",
+   "status": "missing",
+   "note": "The game has one kind of battle: last side standing. No mission is rolled or picked.",
+   "gap": "missions",
+   "record": "57bc0b2916",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-AMBUSH",
+   "name": "Standard Mission — Ambush",
+   "page": "214",
+   "status": "missing",
+   "gap": "missions",
+   "record": "08262363ec",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-ANNIHILATION",
+   "name": "Standard Mission — Annihilation",
+   "page": "214",
+   "status": "missing",
+   "gap": "missions",
+   "record": "a00dedd4cc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-CONTROL-THE-FIELD",
+   "name": "Standard Mission — Control the Field",
+   "page": "214-215",
+   "status": "missing",
+   "gap": "missions",
+   "record": "e3a6d8d0ad",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-DOMINATE",
+   "name": "Standard Mission — Dominate",
+   "page": "215",
+   "status": "missing",
+   "gap": "missions",
+   "record": "f4682b030c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-EXTRACTION",
+   "name": "Standard Mission — Extraction",
+   "page": "215",
+   "status": "missing",
+   "gap": "missions",
+   "record": "6c1d27adae",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-FOCAL-POINT",
+   "name": "Standard Mission — Focal Point",
+   "page": "216",
+   "status": "missing",
+   "gap": "missions",
+   "record": "ba01a655f5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-GENERAL-MELEE",
+   "name": "Standard Mission — General Melee",
+   "page": "216",
+   "status": "missing",
+   "gap": "missions",
+   "record": "5379265955",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-HOLD-THE-LINE",
+   "name": "Standard Mission — Hold the Line",
+   "page": "216",
+   "status": "missing",
+   "gap": "missions",
+   "record": "a942af2a7c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-OBJECTIVE-RAID",
+   "name": "Standard Mission — Objective Raid",
+   "page": "217",
+   "status": "missing",
+   "gap": "missions",
+   "record": "6e7b1e7846",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-SENSOR-CHECK",
+   "name": "Standard Mission — Sensor Check",
+   "page": "217",
+   "status": "missing",
+   "gap": "missions",
+   "record": "7ec34ea9cb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-STEEL-RAIN",
+   "name": "Standard Mission — Steel Rain",
+   "page": "218",
+   "status": "missing",
+   "gap": "missions",
+   "record": "0adc04e071",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-URBAN-SWEEP",
+   "name": "Standard Mission — Urban Sweep",
+   "page": "218",
+   "status": "missing",
+   "gap": "missions",
+   "record": "515a7e8515",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-TERM-FORCE-BV-BATTLEFIELD",
+   "name": "Terminology — Force, Battle Value, Battlefield",
+   "page": "218",
+   "status": "correct",
+   "code": [
+    "battle_value.rs::battle_value"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/bv_skills.rs"
+   ],
+   "note": "Terms. Battle Value is the published system worked out from the unit file, not a rule of this book.",
+   "record": "58099ab04a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-TERM-HOME-EDGE-DEPLOYMENT",
+   "name": "Terminology — Home Edge, Deployment, Deployment Zone",
+   "page": "218",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::edge_hexes",
+    "orchestrator.rs::deploy_teams"
+   ],
+   "proof": "read",
+   "record": "97d2f1e496",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-SCALE",
+   "name": "Scale",
+   "page": "219",
+   "status": "na",
+   "note": "Advice for agreeing on force size. The page shows each team's Battle Value; nothing is capped.",
+   "record": "7c1124a30d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-SCALE-ASSETS",
+   "name": "Scale — Battlefield Support Assets",
+   "page": "219",
+   "status": "na",
+   "note": "No Battlefield Support units in the game.",
+   "record": "95ae143baf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-RECOMMENDED-SCALE",
+   "name": "Recommended Scale",
+   "page": "219",
+   "status": "na",
+   "note": "Advice for agreeing on force size. The page shows each team's Battle Value; nothing is capped.",
+   "record": "34ced038e3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-SCALE-INCREASED-TECHNOLOGY",
+   "name": "Scale — Increased Technology",
+   "page": "219",
+   "status": "na",
+   "note": "Advice for agreeing on force size. The page shows each team's Battle Value; nothing is capped.",
+   "record": "005283b1da",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-ALTERING-SCALE",
+   "name": "Altering Scale",
+   "page": "219",
+   "status": "na",
+   "note": "Advice for agreeing on force size. The page shows each team's Battle Value; nothing is capped.",
+   "record": "5dddf57d6d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-RECOMMENDED-UNIT-NUMBERS",
+   "name": "Recommended Unit Numbers",
+   "page": "219",
+   "status": "na",
+   "note": "Advice for agreeing on force size. The page shows each team's Battle Value; nothing is capped.",
+   "record": "f2f5353940",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MASTER-UNIT-LIST",
+   "name": "BattleTech Master Unit List (MUL)",
+   "page": "220",
+   "status": "na",
+   "note": "Reference and advice.",
+   "record": "dd2ba82afa",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-FACTION-PLAY",
+   "name": "Constructing a Force — Faction Play",
+   "page": "220-221",
+   "status": "na",
+   "note": "Reference and advice.",
+   "record": "8742ec9aa5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-FORCE-BUILDING-ADVICE",
+   "name": "Constructing a Force — General Advice",
+   "page": "220",
+   "status": "na",
+   "note": "Reference and advice.",
+   "record": "7b2c64a1f3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-BV-ADJUSTMENTS-GENERAL",
+   "name": "Battle Value Adjustments — General",
+   "page": "220",
+   "status": "correct",
+   "code": [
+    "battle_value.rs::battle_value",
+    "battle_value.rs::jround",
+    "web/lab.js::unitBv",
+    "web/lab_units.js::teamBv"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/bv_skills.rs"
+   ],
+   "note": "Rounded to the nearest whole number.",
+   "record": "6f5e17a716",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-BV-C3-NETWORK",
+   "name": "BV Adjustment — C3 Networks",
+   "page": "220",
+   "status": "correct",
+   "code": [
+    "c3.rs::network_bv_increase",
+    "c3.rs::bv_increase",
+    "web/lab.js::c3Increase"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/c3_rules.rs"
+   ],
+   "note": "+10% for two, +5% for each more, 40% at most, +5% for a Boosted member. The Nova CEWS bonus beside it is the owner's own rule (2026-12-09), not Core's.",
+   "record": "8d4e8f86cc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-SKILL-RATINGS",
+   "name": "Skill Ratings and BV",
+   "page": "220, 222",
+   "status": "correct",
+   "code": [
+    "battle_value.rs::skill_factor",
+    "battle_value.rs::SKILL_TABLE",
+    "setting#FORCE_DEFAULTS"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/bv_skills.rs"
+   ],
+   "record": "322845731b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-BV-SKILL-MULTIPLIER-TABLE",
+   "name": "BV Skill Multiplier Table",
+   "page": "222",
+   "status": "correct",
+   "code": [
+    "battle_value.rs::SKILL_TABLE"
+   ],
+   "proof": "run",
+   "tests": [
+    "tests/bv_skills.rs"
+   ],
+   "note": "All 81 cells compared with the table by a script.",
+   "record": "034d795ae9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-COMBINED-ARMS",
+   "name": "Tactics — Combined Arms (BFS conversion)",
+   "page": "222",
+   "status": "na",
+   "note": "No Battlefield Support units in the game.",
+   "record": "e9ae230a62",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-SKILL-CAPS-LESS-IS-MORE",
+   "name": "Tactics — Less Is More (skill caps)",
+   "page": "223",
+   "status": "na",
+   "note": "Limits for Standard Missions; the page takes any Gunnery and Piloting from 0 to 8.",
+   "record": "dea4ce73d6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MAXIMUM-DEVIATION",
+   "name": "Maximum Deviation (Gunnery vs Piloting)",
+   "page": "223",
+   "status": "na",
+   "note": "Limits for Standard Missions; the page takes any Gunnery and Piloting from 0 to 8.",
+   "record": "e655247cbd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-EMPLACEMENTS-FORCE-BUILDING",
+   "name": "Emplacements in Force Building",
+   "page": "223",
+   "status": "na",
+   "note": "No Battlefield Support units in the game.",
+   "record": "30e82d796d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MAPS-BATTLEFIELD-SIZE",
+   "name": "Maps — Battlefield Size",
+   "page": "223",
+   "status": "na",
+   "note": "Any map or grid of maps can be picked; the two-sheet size belongs to Standard Missions.",
+   "record": "73cd0dd200",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-PARTIAL-HEXES",
+   "name": "Partial Hexes",
+   "page": "223-224",
+   "status": "correct",
+   "code": [
+    "board_parser.rs::parse_board_file",
+    "orchestrator.rs::edge_hexes"
+   ],
+   "proof": "read",
+   "note": "Half hexes are not in the map files, so nothing can enter them. The placing advice needs objectives, which the game does not have.",
+   "record": "02c7382627",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-LAYING-OUT-MAPS",
+   "name": "Laying Out Maps / Selecting Maps",
+   "page": "223",
+   "status": "na",
+   "note": "Any map or grid of maps can be picked; the two-sheet size belongs to Standard Missions.",
+   "record": "9dfdf38d3d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MISSION-DEPLOYMENT",
+   "name": "Mission Deployment (precedence)",
+   "page": "223",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::deploy_teams",
+    "setting#DEPLOYMENT",
+    "deployment.rs::zone_hexes",
+    "deployment.rs::zone_entry_band"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/zone_entry.rs"
+   ],
+   "note": "Home edges by default; zones and placed units by the options.",
+   "record": "f05dc03dc2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-HOME-EDGE",
+   "name": "Home Edge",
+   "page": "223-224",
+   "status": "partial",
+   "code": [
+    "orchestrator.rs::edges_for_teams",
+    "orchestrator.rs::edge_hexes",
+    "deployment.rs::opposite_edge",
+    "setting#HOME_EDGE_CHOICE",
+    "play_session.rs::Screen::deploy"
+   ],
+   "proof": "read",
+   "note": "The edges themselves and which hexes belong to them are right. The side that did not choose the map gets no choice of edge: it is rolled or set in the options.",
+   "gap": "home-edge",
+   "record": "924bd1a7bb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-MOVING-ONTO-BATTLEFIELD",
+   "name": "Moving onto the Battlefield",
+   "page": "224",
+   "status": "correct",
+   "code": [
+    "orchestrator.rs::walk_on_edge",
+    "move_options.rs::entry_options",
+    "orchestrator.rs::do_move",
+    "setup.rs::apply_start_states",
+    "setup.rs::attach_mech_config",
+    "mech_state.rs::compute_jump_mp"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/start_states.rs",
+    "tests/jump_entry.rs",
+    "tests/entry_route.rs"
+   ],
+   "note": "The standard way of moving on. The restrictive way is for missions that name it; none exists here.",
+   "record": "f0d4df5899",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-EMPLACEMENT-PLACEMENT",
+   "name": "Emplacements — Placement",
+   "page": "224",
+   "status": "na",
+   "note": "No Battlefield Support units in the game.",
+   "record": "51fbbf1cea",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-FORCE-KNOWLEDGE",
+   "name": "Force Knowledge",
+   "page": "224",
+   "status": "correct",
+   "code": [
+    "play_session.rs::units_json"
+   ],
+   "proof": "read",
+   "note": "Every unit's sheet can be opened by either side at any time.",
+   "record": "8a5e456afb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-HIDDEN-INFORMATION",
+   "name": "Hidden Information",
+   "page": "224",
+   "status": "missing",
+   "note": "None of the features that hide anything is in the game, but for a secret target hex of distant artillery (artillery.rs).",
+   "gap": [
+    "hidden-units",
+    "missions"
+   ],
+   "record": "fe642ead4d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-VICTORY-CONDITIONS-GENERAL",
+   "name": "Victory Conditions — General",
+   "page": "225",
+   "status": "missing",
+   "code": [
+    "orchestrator.rs::conclude"
+   ],
+   "note": "The only way to win is to be the last side standing.",
+   "gap": "missions",
+   "record": "a6e1a7cd1b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-AIR-ASSETS-VICTORY",
+   "name": "Victory — Air Assets",
+   "page": "225",
+   "status": "na",
+   "note": "No Battlefield Support units in the game.",
+   "record": "0c0e1af447",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-CLEARING-THE-BATTLEFIELD",
+   "name": "Clearing the Battlefield",
+   "page": "225",
+   "status": "missing",
+   "code": [
+    "orchestrator.rs::conclude"
+   ],
+   "note": "The only way to win is to be the last side standing.",
+   "gap": "missions",
+   "record": "ecebcdbc62",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-EXITING-THE-BATTLEFIELD",
+   "name": "Exiting the Battlefield",
+   "page": "225",
+   "status": "correct",
+   "code": [
+    "withdrawal.rs::leaves_battlefield",
+    "domino.rs::push_out",
+    "drawn_route.rs::finish_charge",
+    "physical.rs::resolve_pushes"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/forced_withdrawal.rs"
+   ],
+   "note": "Nobody can walk off unless Forced Withdrawal is on; a unit forced off any edge counts as destroyed.",
+   "record": "a9a8b1bfb4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-UNITS-REMAINING",
+   "name": "Units Remaining",
+   "page": "225",
+   "status": "correct",
+   "code": [
+    "forces.rs::teams_standing",
+    "orchestrator.rs::conclude"
+   ],
+   "proof": "read",
+   "record": "e3dc6a731d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-MSN1-CRIPPLED-NOT-REMAINING",
+   "name": "Crippled Units and Units Remaining",
+   "page": "225",
+   "status": "missing",
+   "code": [
+    "orchestrator.rs::conclude"
+   ],
+   "note": "The only way to win is to be the last side standing.",
+   "gap": "missions",
+   "record": "504c559a8e",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

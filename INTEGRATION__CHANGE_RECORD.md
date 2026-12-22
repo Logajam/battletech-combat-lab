@@ -1,3 +1,10 @@
+### 2026-12-22 (CR-CORE-CERTIFICATION) - Every Core rule checked against the code, and a script that says which need it again (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "Go through the core rule book summary rule by rule and create a document certifying that rule is correct, and where in the code its represented. Then the next time we get this bug up our butts we can skip all the parts of the code that were not changed."
+(1) `INTEGRATION__CORE_CERTIFICATION.md`, made from `rules_cert/`: one entry for each of the 1,025 rules of the library's Core summary, in book order: status, the code it rests on by name, how it was proved. Certified at main `ca4c5906`.
+(2) `tools/rules_cert.py`: a fingerprint of every function, constant, page function, equipment row and setting, comments and spacing left out; it lists the rules whose code, helpers, callers, tests or summary text changed. Two seconds; not in `run_checks.py`. What it cannot catch: `rules_cert/README.md`. Tried on 12 changes (`tools/rules_cert_selftest.py`) and on the day's own merges.
+(3) `engine/core/tests/core_cert.rs`: 19 evidence runs, 16 of them showing a gap; not in the normal checks.
+NO GAME CODE CHANGED. What does not match the book is in the page's first section and waits for the owner's word (backlog P41). Backlog N10 shortened: clearing mines and indirect semi-guided fire turned out to be built.
+
 ### 2026-12-22 (CR-SHARED-LABELS) - A hex's name is shared, not copied, in the movement search (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "What's the next 2%er?" CAUSE: every reachable spot (`Opt`), every scored spot (`Candidate`) and every key that looks one up held its own copy of its hex's name, and lists of them are copied many times a turn: a new piece of memory each time.
 (1) `move_options::Label` (a shared `Rc<str>`) replaces the String there and in the keys (`move_select`, `move_eval`, `legate`, `hydra`, `duke`, both Princesses). It hashes, compares and sorts as the text does.
@@ -28,6 +35,11 @@ The owner, 2026-12-22: "Its more about having potential capability so that someo
 (1) `move_select::round_n` rounded a number by printing it and reading it back (about 5 % of that profile). It now rounds by arithmetic wherever that is certain to give the same double, and falls back to the text near a half; test `round_tests` compares the two bit for bit on 1.6 million values, halves and their neighbours included. Timed on one thread, best of 3: a 2v2 2.5 % faster, a duel no measurable change; results identical.
 (2) `Run::results` cloned every battle line each time the page asked (about every 2 s during a run). It now looks at them in place: 10,000 battles 890 -> 375 ms an answer, 20,000 1,657 -> 748 ms.
 NOT fixed: the size of a run in memory (backlog, LONG RUNS). The reference battles are for the merge's check run.
+
+### 2026-12-22 (CR-UNIT-TYPES-SPEC-1) - The build spec for tracked vehicles
+The owner, 2026-12-22: "whats the next set of questions needed to create this build spec?", then his answers (plan Section 15a). New file `INTEGRATION__UNIT_TYPES_SPEC_1.md`: groundwork, tracked vehicles and hex
+sharing in 25 steps with rules records, code places and tests; the shrinking bases of the 2026-11-21 play mockup redone as hexes that fit exactly; his weapon-grid places checked against the 500 files. Plan Section 16 sets
+Core's building rules beside TW's for him. Documents only.
 
 ### 2026-12-22 (CR-UNIT-TYPES-PLAN) - The plan for vehicles, infantry, ProtoMechs, QuadVees and LAMs
 The owner, 2026-12-22: "start planning how to implement: LAMs, Quadvees, Vehicles, infantry, and protomechs. Including all motive types", with "a list of questions that need my

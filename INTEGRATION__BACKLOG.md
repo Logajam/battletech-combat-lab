@@ -6,7 +6,7 @@ through the lists and purge any task that has already been completed.").
 **This file is THE list.** Every to-do, bug, wish, idea, rules check and review item lives here and nowhere else.
 - A new item goes into the section that fits (Bugs, Wishes, Rules, Bots, Research, Parked), under its area.
 - Items keep their old labels (P20, H3, C7, CL18...): code comments, the Change Record and `INTEGRATION__HISTORY.md` cite them.
-  A new item takes the next free number of its letter (the next P is P41).
+  A new item takes the next free number of its letter (the next P is P42).
 - A finished item LEAVES this file: write it up in `INTEGRATION__CHANGE_RECORD.md` (marked REVIEW PENDING) and add a line to
   the REVIEW QUEUE at the end of this file. Nothing marked DONE / FIXED / BUILT stays in the lists.
 - Long design records stay in their own files (pointed to from the item): `INTEGRATION__TASK_SPECS.md` (T write-ups),
@@ -350,16 +350,18 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 ### 2c. Engine rules (to build)
 
-- N10 (rest), SPECIAL AMMUNITION left: clearing minefields (p.156) by artillery or a 15-damage missile (the mine clearance
-  rounds are built); semi-guided INDIRECT fire (it fires as plain today; direct semi-guided on a TAG is built) and its
-  partial-cover leg rule; the Arrow IV homing TAG surcharge in BV (Core errata v0.1). Bots choosing the rounds: Section 4 B.
+- P41. CORE CERTIFICATION GAPS (2026-12-22; WAITING on the owner's word: found, not fixed). Every place the game does not match the Core Rulebook,
+  in groups with cause, how often it is met and the size of the fix: "What does not match the book" at the top of `INTEGRATION__CORE_CERTIFICATION.md`
+  (data: `rules_cert/gaps.json`). Seven a player would notice: ordinary pushes, a friend's Narc pod, walking after standing up, striking with an arm
+  that fired at a hex, the Silver Bullet Gauss, a neighbour's Angel ECM against Streaks, choosing the propping arm.
+- N10 (rest), SPECIAL AMMUNITION left: the Arrow IV homing TAG surcharge in BV (Core errata v0.1). Bots choosing the rounds: Section 4 B.
 - C2. FULL BUILDING RULES, BRIDGES, FUEL TANKS, ELEVATORS (G22; Daniel: "probably a discussion first"). These three still stop
   a map loading (`terrain_rules.rs` `UNSUPPORTED_FEATURES`). Solaris arena maps are walled (their east / west edges are all
   building): arenas need a deployment zone inside (Daniel's call).
 - C3. Terrain and weather beyond what is built (ice, thin snow and map fires are built, CR-GA1): deep snow (refused today), the
   snow heat bonus and avalanches, fire spreading, extreme temperatures, TO:AR optional weather; LAMs (a unit type, with C6).
 - C6. Other unit types: PLANNED 2026-12-22, `INTEGRATION__UNIT_TYPES_PLAN.md` (vehicles of every motive type, battle armor, infantry, ProtoMechs, QuadVees, LAMs;
-  its Section 2 holds the owner's answers to its 14 questions, its Section 15 the seven open ones for the build spec (stages 0 and 1), its Section 9 the 74 new actions and their homes, its Section 10 the build order). After the 2026-12-25 release. Aerospace
+  its Section 2 holds the owner's answers to its 14 questions, `INTEGRATION__UNIT_TYPES_SPEC_1.md` is the build spec for the groundwork, tracked vehicles and hex sharing (not started; waits for the release and the owner's word), its Section 9 the 74 new actions and their homes, its Section 10 the build order). After the 2026-12-25 release. Aerospace
   is not planned. Also here: scenario features (objectives, fog of war).
 - E2a (2). TacOps OPTIONAL RULES on the Options tab (floating crits is there; stackpole and the others are not; Daniel has
   the Tactical Operations options on hold).
@@ -568,6 +570,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-core-certification) THE CORE CERTIFICATION 2026-12-22**: `rules_cert/` (spot-check entries marked "Read"), `tools/rules_cert.py` (how a change is found: `Code`, `changes`), `engine/core/tests/core_cert.rs`; Change Record CR-CORE-CERTIFICATION.
 - **(cr-shared-labels) SHARED HEX NAMES 2026-12-22**: `move_options.rs` `Label` and the keys that use it, `move_select.rs` `closing_fallback` (skips hexes no nearer than the best), `mech_state.rs` `is_aes`, `arcs.rs` `norm_ends_with`; Change Record CR-SHARED-LABELS.
 - **(cr-hydra-come) HYDRA MAKES THE ENEMY COME 2026-12-22**: `hydra.rs` `look_ahead` / `next_exchange` / `Ground` (the coin toss for Initiative, the count of waits), `move_select.rs` `fd_fingerprint` (anything else `future_damage` reads that it misses?), `human_bots.rs` `choose_tag`; Change Record CR-HYDRA-COME.
 - **(cr-long-runs-2) LONG RUNS 2026-12-22**: `run_store.rs` (`Store`, `Tally`, `add_piece`), `runs.rs` `results` / `export` / `add_pieces`, `kept_runs.js`, `engine.js` `keepNow` / `openKept`; Change Record CR-LONG-RUNS-2.
