@@ -579,6 +579,8 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-princess-repeats) PRINCESS'S KEPT FIRE ESTIMATE 2026-12-22**: `princess_fire.rs` `struck` / `struck_at` / `Plan`, `weapon_selection.rs` `ordinary_shot`, `fire_modes.rs` `planned`, `princess.rs` `Footing`; Change Record CR-PRINCESS-REPEATS.
+- **(cr-princess-middle) PRINCESS'S KEPT ENEMY VIEW 2026-12-22**: `princess_modern.rs` `Group::stand`, `middles` (can an enemy change during one choice?); Change Record CR-PRINCESS-MIDDLE.
 - **(cr-spread-numbers) HIT SPREADS WITH NUMBERS 2026-12-22**: `structure_weight.rs` `Row` / `hit_spread` (is any spread kept past damage?), `multipliers`; Change Record CR-SPREAD-NUMBERS.
 - **(cr-shot-quotes) KEPT SHOT QUOTES 2026-12-22**: `fire_modes.rs` `Quote`, `quoted` / `from_quote` / `rates_of` (does anything kept there depend on distance beyond the bracket?); Change Record CR-SHOT-QUOTES.
 - **(cr-widest-arc) ONLY THE ARCS THAT COULD WIN 2026-12-22**: `move_eval.rs` `FireSide::best` / `within` (is a wider choice of weapons really never worth less?), `fire_modes.rs` `decide`; Change Record CR-WIDEST-ARC.

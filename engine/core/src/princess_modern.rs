@@ -93,6 +93,11 @@ pub struct Group {
     pub other: Option<UnitId>,
     pub moves_first: bool,
     pub foes: Vec<UnitId>,
+    /// `foes`, in the same order, as they stand while the unit thinks: (hex, walking MP still to come, 0 once it has moved). Nothing moves or
+    /// is damaged during one choice, and a `Group` lives for one (speed, 2026-12-22: both were worked out again for every spot).
+    stand: Vec<((i64, i64), i64)>,
+    /// the hex to face for each order of enemies met so far: the search for their middle runs up to 1,000 steps, and there are only a few orders
+    middles: std::cell::RefCell<Vec<(Vec<(i64, i64)>, Option<(i64, i64)>)>>,
     pub friends: Vec<UnitId>,
     support_value: f64,
     anti_crowding: i64,
@@ -117,7 +122,8 @@ impl Group {
         let anti_crowding = beh["anti_crowding"].as_i64().unwrap_or(0);
         let enemies_to_face = beh["facing_enemies"].as_i64().unwrap_or(DEFAULT_ENEMIES_TO_FACE).max(1);
         let group_on = b.cfg.b("PRINCESS_GROUP");
-        let mut g = Group { mover, other, moves_first, foes, friends, support_value, anti_crowding, enemies_to_face, anchor: None, group_on };
+        let mut g = Group { mover, other, moves_first, foes, stand: Vec::new(), middles: Default::default(), friends, support_value, anti_crowding, enemies_to_face, anchor: None, group_on };
+        g.stand = g.foes.iter().map(|f| g.stand_of(b, *f)).collect();
         g.anchor = g.find_anchor(b);
         g
     }
@@ -130,8 +136,19 @@ impl Group {
         b.units[foe].moved_this_turn || is_immobile(&b.units[foe])
     }
 
-    fn adjusted(&self, b: &Battle, foe: UnitId, raw: i64) -> i64 {
-        raw + if self.has_moved(b, foe) { 0 } else { compute_walk_mp(&b.units[foe]) }
+    fn stand_of(&self, b: &Battle, foe: UnitId) -> ((i64, i64), i64) {
+        (Self::foe_xy(b, foe), if self.has_moved(b, foe) { 0 } else { compute_walk_mp(&b.units[foe]) })
+    }
+
+    /// `foes` with their kept `stand`. With BTSIM_CHECK_CACHES set, each is checked against a fresh one.
+    fn standing_foes<'a>(&'a self, b: &'a Battle) -> impl Iterator<Item = (UnitId, (i64, i64), i64)> + 'a {
+        let check = crate::fasthash::check_caches();
+        self.foes.iter().zip(&self.stand).map(move |(&f, &kept)| {
+            if check {
+                assert_eq!(kept, self.stand_of(b, f), "an enemy changed while a Princess unit was choosing its move");
+            }
+            (f, kept.0, kept.1)
+        })
     }
 
     fn foe_xy(b: &Battle, f: UnitId) -> (i64, i64) {
@@ -141,12 +158,12 @@ impl Group {
     /// (enemy, raw distance) - PathRanker.findClosestEnemy.
     pub fn nearest(&self, b: &Battle, spot: (i64, i64), min_distance: i64) -> Option<(UnitId, i64)> {
         let mut best: Option<(i64, UnitId, i64)> = None;
-        for &foe in &self.foes {
-            let raw = hex_distance(spot, Self::foe_xy(b, foe));
+        for (foe, xy, lead) in self.standing_foes(b) {
+            let raw = hex_distance(spot, xy);
             if raw < min_distance {
                 continue;
             }
-            let adj = self.adjusted(b, foe, raw);
+            let adj = raw + lead;
             if best.is_none_or(|(a, _, _)| adj < a) {
                 best = Some((adj, foe, raw));
             }
@@ -165,10 +182,16 @@ impl Group {
                 return Some(Self::foe_xy(b, f));
             }
         }
-        let mut ranked: Vec<UnitId> = self.foes.clone();
-        ranked.sort_by_key(|f| self.adjusted(b, *f, hex_distance(spot, Self::foe_xy(b, *f))).max(0));
-        let points: Vec<(i64, i64)> = ranked.iter().take(self.enemies_to_face as usize).map(|f| cols_rows(Self::foe_xy(b, *f))).collect();
-        geometric_median(&points).map(|(c, r)| xy_of(c, r))
+        let mut ranked: Vec<(i64, (i64, i64))> = self.standing_foes(b).map(|(_, xy, lead)| ((hex_distance(spot, xy) + lead).max(0), xy)).collect();
+        ranked.sort_by_key(|r| r.0);
+        let points: Vec<(i64, i64)> = ranked.iter().take(self.enemies_to_face as usize).map(|r| r.1).collect();
+        // kept by the ORDER of the points too: the search adds decimals, and another order may round differently
+        if let Some((_, kept)) = self.middles.borrow().iter().find(|(of, _)| *of == points) {
+            return *kept;
+        }
+        let middle = geometric_median(&points.iter().map(|p| cols_rows(*p)).collect::<Vec<_>>()).map(|(c, r)| xy_of(c, r));
+        self.middles.borrow_mut().push((points, middle));
+        middle
     }
 
     fn find_anchor(&self, b: &mut Battle) -> Option<(i64, i64)> {
@@ -309,7 +332,7 @@ fn estimated_melee_damage(m: &Mech) -> i64 {
     (m.mass.unwrap_or(0) as f64 / 5.0).floor() as i64
 }
 
-fn close_range_incentive(b: &mut Battle, u: UnitId, dist: i64, max_at: &mut HashMap<i64, i64>) -> f64 {
+fn close_range_incentive(b: &mut Battle, u: UnitId, dist: i64, melee_damage: i64, max_at: &mut HashMap<i64, i64>) -> f64 {
     if dist < 1 || dist as f64 >= CLOSE_RANGE_BAND {
         return 0.0;
     }
@@ -321,7 +344,7 @@ fn close_range_incentive(b: &mut Battle, u: UnitId, dist: i64, max_at: &mut Hash
         max_at.insert(rng, v);
         v
     };
-    let point_blank = at(b, 1) + estimated_melee_damage(&b.units[u]);
+    let point_blank = at(b, 1) + melee_damage;
     let premium = point_blank - at(b, dist);
     if premium <= 0 {
         return 0.0;
@@ -477,7 +500,7 @@ fn physical_info(o: &PhysOption, base: i64, target: &Mech, side: &str) -> (f64, 
         },
         _ => std_odds(side),
     };
-    let (crits, kill) = princess_fire::weapon_crits_and_kill(target, side, p, p * damage, Some(damage), Some(odds));
+    let (crits, kill) = princess_fire::weapon_crits_and_kill(&princess_fire::struck(target, side, Some(odds)), p, damage);
     (p * damage, crits, odds[0] * p, kill)
 }
 
@@ -633,14 +656,16 @@ fn rank(b: &mut Battle, mover: UnitId, group: &Group, prepared: &[Opt], estimate
     let bravery = princess_fire::setting(b, "bravery");
     let aggression = princess_fire::setting(b, "hyper_aggression");
     let bias = princess::armor_bias(&b.units[mover]);
-    let melee = estimated_melee_damage(&b.units[mover]) > 0;
+    let melee_damage = estimated_melee_damage(&b.units[mover]);
+    let melee = melee_damage > 0;
     let tolerance = b.cfg.get("PRINCESS_BEHAVIOR")["fall_shame"].as_f64().unwrap_or(5.0) / 20.0 + 0.50;
     let max_range = crate::move_select::max_range_megamek(b, mover); // MegaMek's reading: jammed out, empty launchers in
     let start = b.units[mover].hex.as_deref().and_then(|h| group.distance_to_enemy(b, hex_geometry::parse_hex_label(h).unwrap()));
     let in_range = start.is_some_and(|s| max_range >= s);
     let no_pull = stance == DEFEND && start.is_some_and(|s| s <= THREAT_CONTACT_RANGE);
     let fall_odds = if psr_applies { crate::move_select::terrain_psr_odds(b, mover).map_or(0.0, |t| t.0) } else { 0.0 };
-    let success: HashMap<Key5, f64> = prepared.iter().map(|o| (key_of(o), princess::success_probability(b, mover, o, psr_applies, notes))).collect();
+    let footing = princess::Footing::of(&b.units[mover]);
+    let success: HashMap<Key5, f64> = prepared.iter().map(|o| (key_of(o), if psr_applies { princess::success_probability(b, &footing, o, notes) } else { 1.0 })).collect();
     let mut valid: Vec<&Opt> = Vec::new();
     for o in prepared {
         if let Some(s) = start {
@@ -679,7 +704,7 @@ fn rank(b: &mut Battle, mover: UnitId, group: &Group, prepared: &[Opt], estimate
             Some(d) => if no_pull { 0.0 } else { d.tempo(dist, aggression) },
             None => if no_pull { 0.0 } else { (if dist != 0 { dist } else { 2 }) as f64 * aggression },
         };
-        let close = close_range_incentive(b, mover, dist, &mut max_at);
+        let close = close_range_incentive(b, mover, dist, melee_damage, &mut max_at);
         let face_xy = group.face_target(b, o.hex_xy()).unwrap();
         let near = group.nearest(b, o.hex_xy(), 1);
         let closest = near.map(|(f, _)| hex_geometry::parse_hex_label(b.units[f].hex.as_deref().unwrap()).unwrap());

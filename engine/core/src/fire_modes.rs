@@ -778,15 +778,16 @@ pub struct Planner<'a> {
     pub pod_values: HashMap<ItemId, f64>,
     pub hex_offset: Option<i64>,
     kinds_cache: HashMap<ItemId, Vec<ShotPlan>>,
-    memo: HashMap<(ItemId, i64, i64), Option<(f64, i64, ShotPlan)>>,
+    /// (value, heat, plan, target number)
+    memo: HashMap<(ItemId, i64, i64), Option<(f64, i64, ShotPlan, i64)>>,
     /// E6 (speed, 2026-12-11): the attacker's live weapons (`get_weapons`), read once for a planner made by `new_shared`. Those
     /// planners belong to one movement decision's scoring, during which no weapon is hit or switched off; other planners read the
     /// list afresh every time.
     keep_weapons: bool,
     weapons: Option<Vec<ItemId>>,
-    /// The same for an ordinary weapon's shot: (weapon, distance, pre_tn) -> (expected damage, heat), None = it cannot fire there. A special weapon's is
+    /// The same for an ordinary weapon's shot: (weapon, distance, pre_tn) -> (expected damage, heat, target number), None = it cannot fire there. A special weapon's is
     /// in `memo`. Only for a planner made by `new_shared` (speed, 2026-12-22: one shot was priced again for every movement heat, side and firing arc).
-    ordinary: HashMap<(ItemId, i64, i64), Option<(f64, i64)>>,
+    ordinary: HashMap<(ItemId, i64, i64), Option<(f64, i64, i64)>>,
     /// (weapon, number of its kind of shot in `kinds`) -> its `Quote`, for a `new_shared` planner (speed, 2026-12-22: every distance and target number
     /// worked out the reach, the damage and the cluster table again)
     quotes: HashMap<(ItemId, usize), Quote>,
@@ -987,21 +988,21 @@ impl<'a> Planner<'a> {
         0.0
     }
 
-    /// The plan and what it is worth (the price it was chosen by: pricing it again gives the same, for `value` reads the plan's kind, munition and
+    /// The plan, what it is worth and its target number (the price it was chosen by: pricing it again gives the same, for `value` reads the plan's kind, munition and
     /// shots and sets the bracket itself).
-    fn decide(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64, warn: bool) -> Option<(ShotPlan, f64)> {
+    fn decide(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64, warn: bool) -> Option<(ShotPlan, f64, i64)> {
         let a = self.attacker;
         let name = b.units[a].side_name.clone().unwrap_or_default();
         let mut options: Vec<(ShotPlan, f64)> = Vec::new();
-        // the number in `kinds` of each option
-        let mut numbers: Vec<usize> = Vec::new();
+        // the number in `kinds` of each option, and its target number
+        let mut numbers: Vec<(usize, i64)> = Vec::new();
         for (kind, plan) in self.kinds(b, w).into_iter().enumerate() {
             if let Some(got) = self.quoted(b, w, kind, &plan, distance, pre_tn) {
                 let br = self.bracket_at(b, w, kind, &plan, distance);
                 let mut p = plan;
                 p.bracket = self.damage_bracket(w, br);
                 options.push((p, got.0));
-                numbers.push(kind);
+                numbers.push((kind, got.1));
             }
         }
         if options.is_empty() {
@@ -1021,54 +1022,58 @@ impl<'a> Planner<'a> {
         let chosen = from_bin.or(chosen);
         let mut plan = if let Some(p) = chosen { p } else if options.len() > 1 { crate::stubs::stub_munition_choice(b, &name, w, a, &options, warn) } else { options[0].0.clone() };
         let at = options.iter().position(|(p, _)| *p == plan).expect("the plan is one of the options");
-        let (kind, mut worth) = (numbers[at], options[at].1);
+        let ((kind, mut tn), mut worth) = (numbers[at], options[at].1);
         let rates = self.rates_of(b, w, kind, &plan);
         if rates.len() > 1 {
             let mut priced: Vec<(i64, f64)> = Vec::new();
+            let mut tns: Vec<i64> = Vec::new();
             for n in &rates {
                 let mut p = plan.clone();
                 p.shots = *n;
-                priced.push((*n, self.quoted(b, w, kind, &p, distance, pre_tn).unwrap().0));
+                let got = self.quoted(b, w, kind, &p, distance, pre_tn).unwrap();
+                priced.push((*n, got.0));
+                tns.push(got.1);
             }
             let chosen = b.player.unit(&name).and_then(|c| c.shots.get(&w)).copied().filter(|n| priced.iter().any(|(s, _)| s == n));
             plan.shots = match chosen { Some(n) => n, None => crate::stubs::stub_rate_of_fire(b, &name, a, w, &priced, warn) };
-            worth = priced.iter().find(|(n, _)| *n == plan.shots).expect("the rate is one of those priced").1;
+            let at = priced.iter().position(|(n, _)| *n == plan.shots).expect("the rate is one of those priced");
+            (worth, tn) = (priced[at].1, tns[at]);
         }
-        Some((plan, worth))
+        Some((plan, worth, tn))
     }
 
     /// (value, heat, plan) for weapon_selection, or None (can't fire here).
     pub fn plan_for(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64) -> Option<(f64, i64, ShotPlan)> {
+        self.planned(b, w, distance, pre_tn).as_ref().map(|(v, h, plan, _)| (*v, *h, plan.clone()))
+    }
+
+    fn planned(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64) -> &Option<(f64, i64, ShotPlan, i64)> {
         let key = (w, distance, pre_tn);
-        if let Some(got) = self.memo.get(&key) {
-            return got.clone();
+        if self.memo.contains_key(&key) {
+            return &self.memo[&key];
         }
         let got = match self.decide(b, w, distance, pre_tn, false) {
             None => None,
-            Some((plan, v)) => {
+            Some((plan, v, tn)) => {
                 if crate::fasthash::check_caches() {
-                    let fresh = self.value(b, w, &plan, distance, pre_tn).unwrap().0;
-                    assert_eq!(v.to_bits(), fresh.to_bits(), "a plan's worth differs from the price it was chosen by (weapon {})", w);
+                    let fresh = self.value(b, w, &plan, distance, pre_tn).unwrap();
+                    assert_eq!((v.to_bits(), tn), (fresh.0.to_bits(), fresh.1), "a plan's worth differs from the price it was chosen by (weapon {})", w);
                 }
                 let h = heat(b, self.attacker, w, &plan);
-                Some((v, h, plan))
+                Some((v, h, plan, tn))
             }
         };
-        self.memo.insert(key, got.clone());
-        got
+        self.memo.entry(key).or_insert(got)
     }
 
-    /// `plan_for` without the plan: (value, heat).
-    pub fn price_for(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64) -> Option<(f64, i64)> {
-        if let Some(got) = self.memo.get(&(w, distance, pre_tn)) {
-            return got.as_ref().map(|(v, h, _)| (*v, *h));
-        }
-        self.plan_for(b, w, distance, pre_tn).map(|(v, h, _)| (v, h))
+    /// `plan_for` without the plan: (value, heat, target number).
+    pub fn price_for(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64) -> Option<(f64, i64, i64)> {
+        self.planned(b, w, distance, pre_tn).as_ref().map(|(v, h, _, tn)| (*v, *h, *tn))
     }
 
-    /// An ordinary weapon's (expected damage, heat): `price` works it out, once per question for a `new_shared` planner (see `ordinary`).
+    /// An ordinary weapon's (expected damage, heat, target number): `price` works it out, once per question for a `new_shared` planner (see `ordinary`).
     /// With BTSIM_CHECK_CACHES set, every kept answer is checked against a fresh one.
-    pub fn ordinary_price(&mut self, b: &mut Battle, attacker: UnitId, w: ItemId, distance: i64, pre_tn: i64, price: impl Fn(&mut Battle) -> Option<(f64, i64)>) -> Option<(f64, i64)> {
+    pub fn ordinary_price(&mut self, b: &mut Battle, attacker: UnitId, w: ItemId, distance: i64, pre_tn: i64, price: impl Fn(&mut Battle) -> Option<(f64, i64, i64)>) -> Option<(f64, i64, i64)> {
         if !self.keep_weapons || attacker != self.attacker {
             return price(b);
         }
@@ -1085,7 +1090,7 @@ impl<'a> Planner<'a> {
 
     /// The decision itself, at attack declaration: the stubs warn here.
     pub fn declare(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64) -> ShotPlan {
-        self.decide(b, w, distance, pre_tn, true).map_or_else(ShotPlan::plain, |(plan, _)| plan)
+        self.decide(b, w, distance, pre_tn, true).map_or_else(ShotPlan::plain, |(plan, ..)| plan)
     }
 }
 
