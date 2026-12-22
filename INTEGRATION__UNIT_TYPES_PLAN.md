@@ -63,7 +63,7 @@ All 14 questions are answered, in the owner's words. Nothing is open.
 10. **Full hexes:** "Yes." Tap steps through the units, press and hold lists them.
 11. **ProtoMechs:** "5 half sized hex bases per chip/activation.  Will need a team configuration setting to allow those numbers to be adjusted.  Default is 5 to 1 though." Section 6h.
 12. **Convert:** "Inspector based additional action." It joins "In this hex you can also" on the inspector's Hex tab.
-13. **Boarding and unloading:** "Yes." Buttons beside the carrier on the map.
+13. **Boarding and unloading:** "Yes." Buttons beside the carrier on the map, Load above Unload when both are there. Section 9e has his later words on the context buttons.
 14. **A-Pods and B-Pods:** "Core rules are useless here.  Based on the TW rules, make them an active weapon that attacks all enemy infantry in the hex.  They have the the property of moving that attacking unit
     ahead of infantry in the log, and having that specific attack being applied before an infantry attack swarms or whatnot." Section 6k. Later the same day he set A-Pods apart: a default
     "Armed" mode in the Weapons tab, going off automatically. Nothing is asked during the other side's turn any more.
@@ -466,19 +466,19 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 | N22 | Pick which mode | Standard LAM (3 modes later) | Own | IO 107 | S | Part | the same list, one button a legal mode |
 | N23 | Choose ground, jump, VTOL or UMU movement for the turn | BA, infantry, ProtoMechs, UMU 'Mechs | Own | TW 48, 214 | E | Part | the Jump folder tab, relabelled with the unit's other mode |
 | N24 | Myomer booster | ProtoMechs | Own | TW 187 | S | Yes | the MASC question |
-| N25 | **Board a carrier** (at the end of the carrier's move, same hex, takes the infantry's whole move) | infantry, BA | Own | TW 223-224, 226 | S | No | "Board" by the friendly carrier on the map, as Charge appears by an enemy |
-| N26 | Which carrier, when two are there | infantry, BA | Own | TW 223 | R | Part | a button by each |
-| N27 | **Unload, and which squad** | carriers | Own | TW 224-225, 207 | S | No | "Unload" by the carrier's ghost, one button a squad; Commit then says "Cruise + unload" |
+| N25 | **Load a waiting squad** (at the end of the carrier's move, same hex; 1 MP each from a vehicle, and the squad's whole move) | carriers | Own | TW 223-224, 226 | S | No | "Load" by the carrier's ghost on the map, as Charge appears by an enemy |
+| N26 | Which squad, when two wait there | carriers | Own | TW 223 | R | Part | one button a squad |
+| N27 | **Unload, and which squad** | carriers | Own | TW 224-225, 207 | S | No | "Unload" by the carrier's ghost, one button a squad, only one of them on (one squad a hex a turn); under Load when both are there; Commit then says "Cruise + unload" |
 | N28 | Which next hex they land in, when the carrier's hex is full or the carrier is large | carriers | Own | TW 57-58, 224 | R | Part | green hexes to tap, as in deployment |
 | N29 | Drop jump troops in flight | VTOL with infantry | Own | TW 225 | R | Part | N27 |
-| N30 | Jettison missile launchers so it can jump, or detach a weapon pack | IS battle armor | Own | TW 214, 225 | R | Part | inspector, Hex tab, "In this hex you can also" |
+| N30 | Jettison missile launchers so it can jump, or detach a weapon pack | IS battle armor | Own | TW 214, 220, 225 | R | Part | context button 2, "Jettison", in the Movement and Weapon Attack Phases (needed before a swarm or leg attack too) |
 | N31 | Move or fire this turn, not both | heavy-weapon platoons with 0 MP | Own | TW 213 | E | Yes | nothing to press: moving greys the weapon, and the MP widget says so |
 | N32 | Enter an enemy's hex, which ends the move | infantry, all | Own | TW 57 | S | Yes | the map; the hex shows as a last hex |
-| N33 | Shake off a swarm by erratic driving | vehicles | Own | TW 222 | R | Part | the context button (vehicles never use Stand up) |
+| N33 | Shake off a swarm by erratic driving | vehicles | Own | TW 222 | R | Part | context button 1 (vehicles never use Stand up); the owner: "Works." |
 | N34 | Shake off a swarm by jumping or dropping prone | 'Mechs | Own | TW 222 | S | Yes | Jump and Drop prone, with the extra roll in the hazard box |
 | N35 | Move the five members of a Point in any order | ProtoMechs | Own | TW 184 | E | Part | the chosen member's token; Next unit steps through the Point first |
 | N36 | Enter a building, and on which floor | infantry, BA (later) | Own | TW 168-169 | S | Part | tap the building; the up / down arrows choose the floor |
-| N37 | Unhitch trailers | tractors | Own | TW 205 | R | Part | inspector, Hex tab |
+| N37 | Unhitch trailers (at the end of the Movement Phase) | tractors | Own | TW 205 | R | Part | context button 2, "Unhitch" |
 
 ### 9c. Weapon Attack Phase
 
@@ -493,7 +493,7 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 | N44 | **Leg attack instead of firing** | infantry, BA | Own | TW 220-221 | S | Part | a box in the ring round the target, "Leg", exclusive with the weapons, as physical attacks are drawn |
 | N45 | **Swarm instead of firing** | infantry, BA | Own | TW 220-221 | S | Part | the same, "Swarm" |
 | N46 | Swarmers: attack the unit or the friendly riders on it | infantry, BA | Own | TW 220, 223 | R | Yes | targets as usual |
-| N47 | Swarmers: let go | infantry, BA | Own | TW 220 | R | Part | inspector, Hex tab |
+| N47 | Swarmers: let go (any later Weapon Attack Phase) | infantry, BA | Own | TW 220 | R | Part | context button 2, "Let go" |
 | N48 | Swarmers: aim at a location on an immobile target | infantry, BA | Own | TW 220 | R | Yes | Aimed shot |
 | N49 | Climb onto a swarmed friend to fight the swarmers | BA | Own | TW 222 | R | Part | N45, on a friend |
 | N50 | Split a squad's different weapons between targets | BA | Own | TW 219 | S | Yes | split fire as now |
@@ -532,12 +532,24 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 ### 9e. Where it would get crowded
 
 - **The menu: nothing is added.** It holds looks, sound, game files and troubleshooting, and no turn action should go there.
-- **More (the three dots), which opens the inspector's Hex tab.** Its list has Back up, Drop prone, Eject and Pick up a club, all 'Mech-only. New: convert, jettison, let go, unhitch. Because a
-  tank never sees the 'Mech ones, **no unit gets more than five** (a Standard LAM: Back up, Drop prone, Eject and one or two modes). Safe while it lists only what this unit can do now.
-- **The context button** (left of Commit) is one slot for Stand up and Spot. Erratic driving fits there. Convert, Board and Unload do not: a prone LAM would want two at once.
+- **Context button 1** (left of Commit) is Stand up, Spot, and now shaking off a swarm by erratic driving. The owner: "That is context button 1. Works."
+- **Context button 2** (right of Commit, today the three dots). The owner, 2026-12-22: "Using 2 to open the inspector seems a waste." So it shows the unit's own rare action when it has one now: Let go, Jettison
+  or Unhitch. With none it follows the phase, for every unit, 'Mechs included (his "Sure" to Back up, and "maybe a short cut to the weapons tab during the firing phase"):
+  - Movement Phase: **Back up**, the same switch as the inspector's; grey when the unit cannot (standing up, jumping, no walking MP). Units that cannot back up at all keep the three dots.
+  - Weapon Attack Phase: **Weapons**, which opens the Weapons tab. The three dots already do this; the name is what is new.
+  - Physical Attack and End Phases: the three dots, as today (they open the Attack and Heat tabs).
+
+  Holding it always opens the inspector on the phase's tab, as holding most things on the page does, so a squad showing Let go or Jettison still reaches its weapons. A tractor showing Unhitch backs up from the
+  inspector, or by a tap on a hex it can only back into, which already works. This part changes today's 'Mech game, so it is its own item in the backlog (P42) and does not wait for the new units.
+  Two at once should be very rare; then the second takes button 3 if that is idle, or waits in the inspector's Hex tab.
+- **Context button 3** (Next unit, Next target) keeps its job. All three rare actions come in the Movement or Weapon Attack Phase, which is when it is busy.
+- **The inspector's Hex tab** gets only Convert (answer 12). Its list has Back up, Drop prone, Eject and Pick up a club, all 'Mech-only, so **no unit gets more than five** (a Standard LAM: Back up,
+  Drop prone, Eject and one or two modes). Safe while it lists only what this unit can do now.
+- **Load and Unload** sit by the carrier's ghost, not in the bar. The owner: "If something is loaded, you could use the on screen button to unload same as the load button (Over under if both are available.)"
+  Load on top, Unload under it. Both belong to the carrier's own move (TW 223-225, and MegaMek does the same), so they can meet; an earlier draft gave boarding to the squad.
 - **The MP widget's folder tab** stays one tab: Jump in the Movement Phase, Flush later. Converting went to the inspector (answer 12), and take-off, landing and hovering to the arrows and Commit. Only UMU battle
   armor that also jumps wants two; its tab steps through its modes.
-- **The right side of a hex** can now hold facing arrows, the up / down pair and Unload buttons. Buttons about a unit go below it, as Charge does, so they do not meet.
+- **The right side of a hex** can now hold facing arrows, the up / down pair and the Load / Unload buttons. Buttons about a unit go below it, as Charge does, so they do not meet.
 - **A full hex:** up to four tokens and, with a swarm, more in one place. A 'Mech keeps at least half the hex and up to three others share the rest (the standing idea in
   `INTEGRATION__BATTLEROM_UI.md`). Riders and swarmers show as a small count on the carrier, not as tokens. The inspector's Hex tab already has "Pick one".
 - **The unit strip:** a company with infantry is 20 chips or more. A Point is one chip with five dots; riders show inside their carrier's chip.
@@ -548,7 +560,10 @@ The owner, 2026-12-22: "Will need a list of Actions/choices created by the new u
 | Choice | The owner's answer |
 |---|---|
 | Convert (N21, N22) | an extra action in the inspector |
-| Board and Unload (N25, N27) | buttons by the carrier on the map |
+| Load and Unload (N25, N27) | buttons by the carrier on the map, one above the other when both are there |
+| Shake off a swarm (N33) | context button 1 |
+| Let go, jettison, unhitch (N47, N30, N37) | context button 2, while the unit has one of them |
+| Back up; a shortcut to the Weapons tab | context button 2, in the Movement and Weapon Attack Phases, when the unit has no rare action |
 | Several units in a hex (N43) | tap steps through, press and hold lists |
 | B-Pods (N59) | an active weapon that resolves before the infantry |
 | A-Pods (N74) | "Armed" by default in the Weapons tab, automatic |
@@ -614,7 +629,7 @@ Sizes are relative: S is about one of last month's rules batches, M two or three
 - **New reference battles:** one per motive type, one mixed company, one deep-water map (T17 asked for one), every bot driving vehicles and facing them.
 - **Page:** the arrows on a destination at the map's right edge, on an upright phone, with units on both neighbours, in 2D and 3D; a hold that is let go on a named level stops there, on a slow phone too; picking each of four units in a hex by touch.
 - **Online:** both seats end with the same state after a battle with every type; reconnect in the middle of a Point's turn.
-- **Speed:** 'Mech battles no slower; a 12-a-side mixed battle on a phone.
+- **Speed and size:** the browser limit in `INTEGRATION__UNIT_TYPES_SPEC_1.md` Section Ra, passed by every type before it is published (the owner, 2026-12-22: "Add the limit").
 
 ---
 

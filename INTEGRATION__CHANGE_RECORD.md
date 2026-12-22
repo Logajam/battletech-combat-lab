@@ -1,3 +1,10 @@
+### 2026-12-22 (CR-HYDRA-LOBBED) - Hydra counts a hex as spotted when an enemy could move to see it, and uses artillery (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22, on a unit that waits for the enemy: "What happens if an enemy decides to use indirect fire or artillery on those waiting units?"; "Main concern is that you're not developing a doctrine thats built on exploiting the bots. Personally, I would consider any hex that could be seen by an enemy as potentially spotted." The reasoning, trials and what was dropped: `INTEGRATION__HYDRA.md` "Fire from out of sight, artillery, and lances".
+CAUSE of the gap: Hydra took enemies where they stood when it asked who could spot a hex, and read its shots from an evaluator that weighs shots at units; artillery is fired at hexes, so it counted for nothing, and no bot fired it.
+- SPOTTING (`hydra.rs` `could_spot_from`, `possible_spot_extra`): a hidden hex an enemy yet to move could end its move seeing counts as spotted. An enemy yet to move keeps its missiles over the hill in the play-out. Missile lances and heavies, three sets of seeds: 778 - 707.
+- ARTILLERY (`artillery_danger`, `shell_hex`): a launcher's danger on every hex it or a spotter sees or could see, shared over the side and never on top of its other weapons; Hydra's own launchers fire at hexes 7 to 17 away. `gladiator_bots.rs` `choose_aim` / `next_secondary_aim` / `hex_declaration`, passed on by `human_bots.rs` in games with people. Artillery lances, with it against without: 140 - 99.
+- WAITING, checked against patient opponents: never worse than not waiting (table there).
+- Switch `HYDRA_LOBBED` (false = as before). New reference battle `hydra_both__cov_arrow_tag`; Hydra's logs that change were re-recorded on purpose. `tools/hydra_scenarios.py --missiles` builds the trial lances.
 ### 2026-12-22 (CR-SPREAD-NUMBERS) - A hit spread carries the armor and structure it is summed over (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "Keep going, try the damage location sums next". CAUSE of the cost (about 9 % of a Gladiator 4v4): a hit spread (what a shot at one side may strike) held copies of the locations' names, and every sum over it looked each name up again, about a million times in two turns.
 (1) `structure_weight::Row` holds the chance, the armor and the structure, read when the spread is made; every caller uses its spread at once, on the unit as it stands. The hit tables hand out their fixed names (`once_pure`, `physical::table_rolls`) with no copies.
@@ -66,7 +73,7 @@ NOT fixed: the size of a run in memory (backlog, LONG RUNS). The reference battl
 
 ### 2026-12-22 (CR-UNIT-TYPES-SPEC-1) - The build spec for tracked vehicles
 The owner, 2026-12-22: "whats the next set of questions needed to create this build spec?", then his answers (plan Section 15a). New file `INTEGRATION__UNIT_TYPES_SPEC_1.md`: groundwork, tracked vehicles and hex
-sharing in 25 steps with rules records, code places and tests; the shrinking bases of the 2026-11-21 play mockup redone as hexes that fit exactly; his weapon-grid places checked against the 500 files. Plan Section 16 sets
+sharing in 26 steps, and a browser size and speed limit every type must meet, with rules records, code places and tests; the shrinking bases of the 2026-11-21 play mockup redone as hexes that fit exactly; his weapon-grid places checked against the 500 files. Plan Section 16 sets
 Core's building rules beside TW's for him; he then put off buildings that can be entered, for every unit type. Documents only.
 
 ### 2026-12-22 (CR-UNIT-TYPES-PLAN) - The plan for vehicles, infantry, ProtoMechs, QuadVees and LAMs
@@ -78,7 +85,8 @@ a tapped destination is the one selection that does not centre (Section 8a). Que
 themselves). The other 13 answered later that day, worked in under Section 2: tracked first and one type at a time, all six bots drive vehicles (a shared toughness figure for each kind of unit),
 trailers and beast infantry in, half-size ProtoMech bases with a team setting, converting from the inspector, pods as active weapons that resolve before infantry, submarines on VTOL movement; the build
 order is now fifteen stages and a buildings track. Four per-unit exceptions in Total Warfare win over Core's shared rules ("Use all four"). Then A-Pods apart from B-Pods: "Armed" by default in
-the Weapons tab, going off by themselves on a leg or swarm attack (Section 6k; 74 actions). Nothing open. Documents only: no code,
+the Weapons tab, going off by themselves on a leg or swarm attack (Section 6k; 74 actions). Button homes, the same day: shaking off
+a swarm on context button 1; let go, jettison and unhitch on context button 2, which otherwise is Back up when moving and Weapons when firing (BACKLOG P42, 'Mechs too); Load above Unload by the carrier (loading is the carrier's act, corrected). Documents only: no code,
 no data added, nothing for the 2026-12-25 release. Pointers in BACKLOG (C6, N7, QuadVees), TASK_SPECS T17 and UI_DECISION_HOMES Section 13.
 
 ### 2026-12-22 (CR-SAVED-MAP-LIST) - A saved map can be one of the maps in a map list (REVIEW PENDING (higher-level model))
