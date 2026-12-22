@@ -1,0 +1,437 @@
+{
+ "book": "Core",
+ "title": "Compiled Tables",
+ "pages": "259-269",
+ "order": 20,
+ "rules": [
+  {
+   "id": "CR-CT-TERRAIN-TYPES",
+   "name": "Terrain Types (compiled reference)",
+   "page": "259",
+   "status": "partial",
+   "code": [
+    "terrain_rules.rs::terrain_cost",
+    "terrain_rules.rs::step_psr_causes",
+    "orchestrator.rs::landing_psr",
+    "los.rs::evaluate_as",
+    "hex_attack.rs::ignition_need",
+    "terrain_rules.rs::prepare_board"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-TERR-TERRAIN-TYPES-TABLE: the two copies hold the same values, so its proof is the same. The reprint says a jump into water needs a roll too, and so does the game.",
+   "gap": "core-foliage",
+   "record": "0ad63bb680",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-MOVEMENT-COSTS-TABLE",
+   "name": "Movement Costs Table",
+   "page": "260",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::terrain_cost",
+    "terrain_rules.rs::woods_cost",
+    "terrain_rules.rs::step_cost",
+    "terrain_rules.rs::step_psrs",
+    "terrain_rules.rs::step_psr_causes",
+    "terrain_rules.rs::psr_modifier",
+    "orchestrator.rs::landing_psr"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-MOVE-COSTS-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "6ea32518c9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-TACTICS-MOVEMENT-DICE",
+   "name": "Tactics: Movement Dice",
+   "page": "260",
+   "status": "na",
+   "note": "A table aid for people.",
+   "record": "5033438776",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-PSR-TABLE",
+   "name": "Piloting Skill Roll Table",
+   "page": "261",
+   "status": "correct",
+   "code": [
+    "piloting_rolls.rs::attack_phase_psr",
+    "piloting_rolls.rs::damage_items",
+    "piloting_rolls.rs::special_items",
+    "piloting_rolls.rs::movement_psr_count",
+    "piloting_rolls.rs::hd_gyro_jump_adjust",
+    "terrain_rules.rs::psr_modifier",
+    "piloting_rolls.rs::ice_modifier",
+    "physical.rs::PUSH_PSR_MODIFIER",
+    "charge.rs::CHARGE_PSR_MODIFIER",
+    "dfa.rs::DFA_PSR_MODIFIER",
+    "domino.rs::DOMINO_PSR",
+    "domino.rs::ACCIDENTAL_TARGET_PSR"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/core_cert.rs::gap_a_prone_mech_falls_again_in_a_domino"
+   ],
+   "note": "A reprint of CR-OTH-PSR-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "5747531669",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-ATTACK-MODIFIERS-TABLE",
+   "name": "Attack Modifiers Table",
+   "page": "262-263",
+   "status": "correct",
+   "code": [
+    "attack_resolution.rs::weapon_attack_parts",
+    "attack_resolution.rs::Adjuster::parts",
+    "attack_resolution.rs::firing_conditions",
+    "attack_resolution.rs::prone_target_modifier",
+    "attack_resolution.rs::target_tmm"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-CMB1-ATTACK-MODIFIERS-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "39b28cac8e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-HIT-LOCATION-TABLE",
+   "name": "Hit Location Table",
+   "page": "264",
+   "status": "correct",
+   "code": [
+    "hit_location.rs::HIT_TABLE_FRONT_REAR",
+    "hit_location.rs::HIT_TABLE_LEFT_SIDE",
+    "hit_location.rs::HIT_TABLE_RIGHT_SIDE",
+    "hit_location.rs::lookup"
+   ],
+   "proof": "run",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "note": "A reprint of CR-CMB2-HIT-LOCATION-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "bf74fcb93c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-TACTICS-EXPLOSION-DAMAGE",
+   "name": "Tactics: Explosion Damage",
+   "page": "264",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::apply_explosion",
+    "ammo.rs::update_explosion",
+    "armor_rules.rs::consume_structure",
+    "damage_resolution.rs::EXPLOSION_IS_CAP"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-DMG-AMMO-EXPLOSION-DAMAGE: the two copies hold the same values, so its proof is the same.",
+   "record": "eee032cd79",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-CLUSTER-HITS-TABLE",
+   "name": "Cluster Hits Table",
+   "page": "264",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::CLUSTER_HITS",
+    "damage_resolution.rs::CLUSTER_SHOTS",
+    "damage_resolution.rs::cluster_hits_count",
+    "weapon_rules.rs::cluster_roll_modifier"
+   ],
+   "proof": "run",
+   "note": "A reprint of CR-CMB2-CLUSTER-HITS-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "5c2cd49931",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-PHYSICAL-ATTACK-MODIFIERS-TABLE",
+   "name": "Physical Attack Modifiers Table",
+   "page": "265",
+   "status": "correct",
+   "code": [
+    "physical.rs::PUNCH_MOD",
+    "physical.rs::KICK_MOD",
+    "physical.rs::PUSH_MOD",
+    "physical.rs::CLUB_MOD",
+    "physical.rs::physical_weapon_spec",
+    "charge.rs::to_hit",
+    "dfa.rs::to_hit",
+    "mech_state.rs::physical_attacker_modifier"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-CMB2-PHYSICAL-ATTACK-MODIFIERS-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "817a02cb67",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-KICK-LOCATION-TABLE",
+   "name": "Kick Location Table",
+   "page": "265",
+   "status": "correct",
+   "code": [
+    "physical.rs::kick_table",
+    "physical.rs::quad_kick_location"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "note": "A reprint of CR-CMB2-KICK-LOCATION-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "66f900235b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-PUNCH-LOCATION-TABLE",
+   "name": "Punch Location Table",
+   "page": "265",
+   "status": "correct",
+   "code": [
+    "physical.rs::punch_table",
+    "physical.rs::quad_punch_location"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/quad_tables.rs"
+   ],
+   "note": "A reprint of CR-CMB2-PUNCH-LOCATION-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "a688ebeef6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-DIFFERENT-LEVELS-TABLE",
+   "name": "Different Levels Table",
+   "page": "265",
+   "status": "correct",
+   "code": [
+    "physical.rs::options",
+    "physical.rs::options_at",
+    "physical.rs::push_option",
+    "charge.rs::to_hit"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-CMB2-DIFFERENT-LEVELS-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "6a03dcc586",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-PHYSICAL-WEAPON-ATTACKS-TABLE",
+   "name": "Physical Weapon Attacks Table",
+   "page": "265",
+   "status": "correct",
+   "code": [
+    "physical.rs::physical_weapon_spec",
+    "physical.rs::PHYSICAL_WEAPON_TABLE_CHOICE",
+    "physical.rs::weapon_options",
+    "physical_gear.rs::vibro_attack"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-CMB2-PHYSICAL-WEAPON-ATTACKS-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "22cac36e20",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-DETERMINING-CRITICAL-HITS-TABLE",
+   "name": "Determining Critical Hits Table",
+   "page": "266",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::check_critical"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-DMG-DETERMINING-CRITICAL-HITS-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "07c7cbb59b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-LOCATION-CRITICAL-HIT-EFFECTS",
+   "name": "Location Critical Hit Effects",
+   "page": "266",
+   "status": "correct",
+   "code": [
+    "damage_resolution.rs::resolve_slot_hit",
+    "mech_state.rs::damage_walk_mp",
+    "piloting_rolls.rs::damage_items",
+    "piloting_rolls.rs::movement_psr_trigger",
+    "physical.rs::punch_options",
+    "physical.rs::kick_options",
+    "attack_resolution.rs::arm_actuator_modifier",
+    "attack_resolution.rs::sensor_modifier",
+    "heat.rs::engine_heat_by_hits",
+    "heat.rs::life_support_hits",
+    "orchestrator.rs::turn_while_down"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-DMG-LOCATION-CRITICAL-HIT-EFFECTS-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "1258ba5aa7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-BATTLEFIELD-CONDITIONS-TERRAIN-TABLE",
+   "name": "Battlefield Conditions & Terrain Table (Assets)",
+   "page": "267",
+   "status": "na",
+   "note": "For Battlefield Support units, which the game does not have. Its mines follow the minefield rows of the Strikes table (CR-STRK-MINEFIELD-TRIGGER).",
+   "record": "29641063e0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-BFS-STRIKES-TABLE",
+   "name": "Battlefield Support: Strikes Table",
+   "page": "267",
+   "status": "na",
+   "note": "For Battlefield Support units, which the game does not have. Its mines follow the minefield rows of the Strikes table (CR-STRK-MINEFIELD-TRIGGER).",
+   "record": "609e21eaf2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-HEAT-POINT-TABLE",
+   "name": "Heat Point Table",
+   "page": "268",
+   "status": "correct",
+   "code": [
+    "heat.rs::movement_heat",
+    "heat.rs::engine_heat_by_hits",
+    "heat.rs::resolve_heat_phase",
+    "heat.rs::WALK_HEAT",
+    "heat.rs::RUN_HEAT",
+    "heat.rs::JUMP_MIN_HEAT"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-HEAT-POINT-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "d972f61c7b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-ESCALATING-FAILURE-TABLE",
+   "name": "Escalating Failure Table",
+   "page": "268",
+   "status": "correct",
+   "code": [
+    "equipment_systems.rs::escalating_avoid_tn",
+    "equipment_systems.rs::escalating_roll",
+    "equipment_systems.rs::end_turn"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/boost_choice.rs"
+   ],
+   "note": "A reprint of CR-WEQ1-ESCALATING-FAILURE: the two copies hold the same values, so its proof is the same.",
+   "record": "6bc43a25c5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-INFERNO-AMMO-EXPLOSION-TABLE",
+   "name": "Inferno Ammo Explosion Table",
+   "page": "268",
+   "status": "correct",
+   "code": [
+    "heat.rs::overheat_checks",
+    "heat.rs::inferno_avoid_tn"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::heat_scale_matches_the_sheet"
+   ],
+   "note": "A reprint of CR-WEQ1-INFERNO-AMMO-EXPLOSION-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "da56b830f5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-ENGAGEMENT-MODIFIERS-TABLE",
+   "name": "Engagement Modifiers Table",
+   "page": "268",
+   "status": "na",
+   "note": "For Battlefield Support units, which the game does not have. Its mines follow the minefield rows of the Strikes table (CR-STRK-MINEFIELD-TRIGGER).",
+   "record": "2eaff0a821",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-SUPPORT-RUN-MODIFIERS-TABLE",
+   "name": "Support Run Modifiers Table",
+   "page": "268",
+   "status": "na",
+   "note": "For Battlefield Support units, which the game does not have. Its mines follow the minefield rows of the Strikes table (CR-STRK-MINEFIELD-TRIGGER).",
+   "record": "881d9887a0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-AA-CHECK-MODIFIERS-TABLE",
+   "name": "AA Check Modifiers Table",
+   "page": "268",
+   "status": "na",
+   "note": "For Battlefield Support units, which the game does not have. Its mines follow the minefield rows of the Strikes table (CR-STRK-MINEFIELD-TRIGGER).",
+   "record": "0a1a1d39b9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-UNDERWATER-ATTACKS-TABLE",
+   "name": "Underwater Attacks Table",
+   "page": "268",
+   "status": "correct",
+   "code": [
+    "water.rs::blocked_weapon_ids",
+    "water.rs::kick_table_weapon_ids"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-TERR-UNDERWATER-ATTACKS-TABLE: the two copies hold the same values, so its proof is the same.",
+   "record": "e377c3d5ff",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-BUILDINGS-TABLE",
+   "name": "Buildings Table",
+   "page": "269",
+   "status": "partial",
+   "code": [
+    "hex_attack.rs::ignition_need"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-URB-BUILDINGS-TABLE: the two copies hold the same values, so its proof is the same.",
+   "gap": "buildings",
+   "record": "fd0147e853",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-RANDOM-BUILDINGS-TABLE",
+   "name": "Random Buildings Table",
+   "page": "269",
+   "status": "na",
+   "note": "Map files state each building's class and height.",
+   "record": "a2b4cd3acb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-SCATTER-DIAGRAM",
+   "name": "Scatter Diagram",
+   "page": "269",
+   "status": "correct",
+   "code": [
+    "hex_attack.rs::scatter"
+   ],
+   "proof": "read",
+   "tests": [
+    "tests/hex_attack.rs"
+   ],
+   "note": "A reprint of CR-STRK-SCATTER-DIAGRAM: the two copies hold the same values, so its proof is the same.",
+   "record": "ed6109c00d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-CT-RADIUS-DIAGRAM",
+   "name": "Radius Diagram",
+   "page": "269",
+   "status": "correct",
+   "code": [
+    "hex_munitions.rs::hex_and_ring",
+    "artillery.rs::area_strike"
+   ],
+   "proof": "read",
+   "note": "A reprint of CR-STRK-RADIUS-DIAGRAM: the two copies hold the same values, so its proof is the same.",
+   "record": "2a975e8229",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

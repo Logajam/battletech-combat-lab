@@ -1,0 +1,396 @@
+{
+ "groups": [
+  {
+   "title": "A player would notice these",
+   "why": "Built, but not as the book has it, in things that come up in ordinary games. All were shown by a run, but for `prop-arm`, which was read.",
+   "gaps": [
+    {
+     "id": "push",
+     "title": "An ordinary push is never offered",
+     "page": "p.83",
+     "what": "A push is only offered when it would send the target off the map or down two levels or more. The cause is one test in `physical.rs::push_option`, which uses the computer player's idea of a push worth making (`displacement_worth`) to decide what is allowed.",
+     "often": "any fight where two 'Mechs stand next to each other",
+     "fix": "small: offer every legal push; keep the test for the computer players"
+    },
+    {
+     "id": "narc-friends",
+     "title": "A friend's Narc pod does not help",
+     "page": "pp.188, 193",
+     "what": "Only the 'Mech that fired the homing pod gets its bonus (and its indirect fire without a spotter); the rest of the team gets nothing, though their launchers are loaded with Narc-ready rounds. The cause is `electronics.rs::live_pods`, which compares the pod's owner by unit, not by team.",
+     "often": "every game with a Narc or iNarc launcher in a team of two or more (61 units carry one)",
+     "fix": "small"
+    },
+    {
+     "id": "stand-run",
+     "title": "After standing up, the move always counts as running",
+     "page": "pp.44, 51",
+     "what": "A 'Mech that stands with walking MP to spare still gets the running modifiers, heat and rolls for the hexes it then walks. The cause is `UnitWalk::of_standup`, which has one mode only. The owner's earlier word (2026-12-08): working out Walk when the MP fit is good enough.",
+     "often": "most games in which a 'Mech falls",
+     "fix": "small to medium: engine and page"
+    },
+    {
+     "id": "hex-fired-limb",
+     "title": "An arm that fired at a hex may still punch",
+     "page": "pp.76-83",
+     "what": "Weapons fired at a hex, and distant artillery, are not remembered for the Physical Attack Phase, so the arm or leg they sit in may still punch, kick or swing a club. The cause: only attacks on units are put on the list that phase reads.",
+     "often": "whenever someone fires at a hex and then strikes",
+     "fix": "small"
+    },
+    {
+     "id": "silver-bullet",
+     "title": "The Silver Bullet Gauss hits as one slug",
+     "page": "p.184",
+     "what": "It does 15 points to one location like a stronger Gauss rifle; it should roll on the Cluster Hits Table and hit in single points. The cause is its equipment row, which has no cluster column.",
+     "often": "rare: 11 units carry one",
+     "fix": "small"
+    },
+    {
+     "id": "ecm-neighbour",
+     "title": "A neighbour's Angel ECM does not stop a Streak",
+     "page": "pp.187, 197, 200",
+     "what": "An Angel ECM only stops a Streak lock when the target itself carries it; standing in its field should be enough, for shooter or target. The same narrow test lets a probe see through smoke inside a neighbour's ECM field (`smoke.rs`). Artemis, Narc and C3 were put right on 2026-12-10; these two were left.",
+     "often": "games with an Angel ECM (124 units) against Streaks (557 units)",
+     "fix": "small"
+    },
+    {
+     "id": "prop-arm",
+     "title": "The game picks the arm a fallen 'Mech props itself on",
+     "page": "p.67",
+     "what": "The player should choose which arm (for a quad with a leg gone, which leg) holds it up and so cannot fire; `arcs.rs::prone_fire` picks the one with the least weapon damage. Read, not run.",
+     "often": "any prone 'Mech with weapons in both arms",
+     "fix": "medium: a choice on the page"
+    }
+   ]
+  },
+  {
+   "title": "Rarer rule errors",
+   "why": "Built, but not as the book has it, in things that need a special case or special gear.",
+   "gaps": [
+    {
+     "id": "jump-path",
+     "title": "A jump is tested along one path only",
+     "page": "pp.50-51",
+     "what": "When a tall hex stands on the straight line, a jump is refused even if an equally short way round is open.",
+     "often": "hilly maps, a few hexes at a time",
+     "fix": "medium: `combat.rs::build_jump_states`"
+    },
+    {
+     "id": "fire-heat-cap",
+     "title": "Heat from fire is added outside the cap on outside heat",
+     "page": "p.103",
+     "what": "Standing in a burning hex adds 5 on top of the 15 points outside sources may give in a turn.",
+     "often": "needs fire and heat weapons together",
+     "fix": "small"
+    },
+    {
+     "id": "fire-smoke",
+     "title": "Setting a hex alight can take smoke away",
+     "page": "p.124",
+     "what": "If the hex already had smoke from a Smoke Arrow IV round, the fire makes none of its own, and the hex is clear once that round's smoke ends.",
+     "often": "rare",
+     "fix": "small"
+    },
+    {
+     "id": "smoke-early",
+     "title": "Smoke from an Arrow IV hides units at once",
+     "page": "p.190",
+     "what": "The smoke should count from the next phase; attacks later in the same phase already get the modifier.",
+     "often": "games with Smoke Arrow IV rounds",
+     "fix": "small"
+    },
+    {
+     "id": "area-levels",
+     "title": "Area damage ignores height and depth",
+     "page": "p.181",
+     "what": "A blast reaches units two or more levels above or below the hex it hits, and 'Mechs wholly under water.",
+     "often": "artillery on hilly maps",
+     "fix": "small to medium: one test in `artillery.rs::area_strike`"
+    },
+    {
+     "id": "leg-own-cover",
+     "title": "Leg weapons fire through the shooter's own cover",
+     "page": "p.61",
+     "what": "Weapons in the legs should not fire through the hex that gives the shooter partial cover.",
+     "often": "'Mechs with leg weapons behind a hill",
+     "fix": "small"
+    },
+    {
+     "id": "water-punch",
+     "title": "Water gives cover against a punch",
+     "page": "p.77",
+     "what": "A 'Mech standing in Depth 1 water is one harder to punch; the water should only protect the legs.",
+     "often": "fights in water",
+     "fix": "small"
+    },
+    {
+     "id": "prone-domino",
+     "title": "A fallen 'Mech can fall again in a domino",
+     "page": "p.110",
+     "what": "A prone 'Mech pushed out of its hex rolls to stay up and can take fall damage again.",
+     "often": "rare",
+     "fix": "small"
+    },
+    {
+     "id": "flooded-leg",
+     "title": "A flooded leg does not drop the 'Mech",
+     "page": "pp.90, 127",
+     "what": "A leg lost to a hull breach under water should make it fall like any lost leg.",
+     "often": "rare",
+     "fix": "small"
+    },
+    {
+     "id": "drown-roll",
+     "title": "A drowning pilot's consciousness roll",
+     "page": "p.117",
+     "what": "After the hit for being under water with broken life support, the roll to stay awake is made only when the 'Mech has finished its next move, not in the End Phase. Read, not run.",
+     "often": "very rare",
+     "fix": "small"
+    },
+    {
+     "id": "no-weapons-immobile",
+     "title": "A shut-down 'Mech with nothing left stays in play",
+     "page": "p.99",
+     "what": "A 'Mech that is immobile and has no weapon and no way to strike should count as destroyed; one that is only shut down is kept.",
+     "often": "rare; can hold up the end of a battle",
+     "fix": "small"
+    },
+    {
+     "id": "down-turn",
+     "title": "A 'Mech that cannot stand is turned by the game",
+     "page": "p.51",
+     "what": "With its gyro or legs gone it still may turn, but the game picks the facing.",
+     "often": "late in a battle",
+     "fix": "small"
+    },
+    {
+     "id": "stand-five-hits",
+     "title": "A badly hurt pilot is not allowed to stand up",
+     "page": "p.51",
+     "what": "With five hits on the MechWarrior the game refuses the attempt, for a person as well; the book allows it.",
+     "often": "rare",
+     "fix": "small: keep it for computer players only"
+    },
+    {
+     "id": "mud-legs",
+     "title": "Tripods and quads slip in mud",
+     "page": "pp.237, 239",
+     "what": "They should not roll for turning in mud while running; the game treats them like bipeds. Read, not run.",
+     "often": "mud maps with a tripod or quad",
+     "fix": "small"
+    },
+    {
+     "id": "tripod-gunner",
+     "title": "A tripod's gunner does not get three free targets",
+     "page": "p.236",
+     "what": "It pays the second-target modifier like any other 'Mech.",
+     "often": "the few tripods",
+     "fix": "medium: `split_fire.rs`"
+    },
+    {
+     "id": "tripod-crew",
+     "title": "A tripod's crew shares one count of hits",
+     "page": "p.237",
+     "what": "An explosion should hurt only the pilot and a fall should be rolled for each member.",
+     "often": "the few tripods",
+     "fix": "medium"
+    },
+    {
+     "id": "ap-armors",
+     "title": "Armor-piercing rounds and three armors",
+     "page": "p.191",
+     "what": "Against hardened, ballistic-reinforced and anti-penetrative armor the rounds should do plain damage and no special roll; the game keeps the armor's reduction, and still makes the roll against one of them. Read, not run.",
+     "often": "rare",
+     "fix": "small"
+    },
+    {
+     "id": "round-lists",
+     "title": "Some launchers are missing rounds",
+     "page": "pp.183-193",
+     "what": "Enhanced LRMs, Thunderbolts and ProtoMech autocannons cannot be loaded with the special rounds the book gives them. The cause is one list, `ammo.rs::feed_choices`. Read, not run.",
+     "often": "only when someone wants them",
+     "fix": "small to medium"
+    },
+    {
+     "id": "semi-guided-water",
+     "title": "Semi-guided missiles ignore water",
+     "page": "p.193",
+     "what": "A hit from TAG makes them ignore the target's water as well as its other modifiers. Read, not run.",
+     "often": "rare",
+     "fix": "small"
+    },
+    {
+     "id": "electronics-water",
+     "title": "ECM and C3 work under water",
+     "page": "p.196",
+     "what": "Nothing asks whether the gear, or the unit it is used on, is under water. Read, not run.",
+     "often": "rare",
+     "fix": "small"
+    },
+    {
+     "id": "impact-fall",
+     "title": "Being fallen on is typed as a physical attack",
+     "page": "pp.115, 202",
+     "what": "It should count as impact for impact-resistant armor. Read, not run.",
+     "often": "rare",
+     "fix": "tiny"
+    },
+    {
+     "id": "booster-mid-move",
+     "title": "A booster that breaks halfway still gives its MP",
+     "page": "p.204",
+     "what": "Damage to a MASC or supercharger during its own move does not cut the MP left. Read, not run.",
+     "often": "rare",
+     "fix": "small"
+    },
+    {
+     "id": "scm-slots",
+     "title": "A lost Super-Cooled Myomer slot costs no cooling",
+     "page": "p.205",
+     "what": "Each lost slot should take a heat sink with it. Read, not run.",
+     "often": "4 units",
+     "fix": "small"
+    },
+    {
+     "id": "apds-neighbours",
+     "title": "An Advanced Point Defense guards only its carrier",
+     "page": "p.206",
+     "what": "It should be able to shoot at missiles aimed at others within three hexes. Read, not run.",
+     "often": "4 units",
+     "fix": "medium"
+    },
+    {
+     "id": "mines-small",
+     "title": "Two small things about minefields",
+     "page": "p.156",
+     "what": "A Thunderbolt 15 or 20 fired at a hex does not count as a volley big enough to clear mines, and thunder rounds may lay mines in water. Read, not run.",
+     "often": "very rare",
+     "fix": "tiny"
+    }
+   ]
+  },
+  {
+   "title": "The owner's call",
+   "why": "The book is unclear, or the game does something on purpose that a person might not expect.",
+   "gaps": [
+    {
+     "id": "fire-heat-early",
+     "title": "Which turn a new fire first heats a 'Mech",
+     "page": "pp.102, 124, 136",
+     "what": "One page says the next turn's Heat Phase, two others can be read as this turn's; the game uses this turn's.",
+     "often": "rare",
+     "fix": "tiny, either way"
+    },
+    {
+     "id": "tsm-sinks",
+     "title": "Triple Strength Myomer starts with heat sinks switched off",
+     "page": "p.104",
+     "what": "Not against the rules: a 'Mech with this gear begins with some sinks off so that it warms up, for people too, unless they pick a number themselves. The book leaves this to the player.",
+     "often": "every 'Mech with Triple Strength Myomer that a person plays",
+     "fix": "tiny: do it for computer players only"
+    }
+   ]
+  },
+  {
+   "title": "Known, and already put off",
+   "why": "Not in the game. Each was put off, or left out, before this audit.",
+   "gaps": [
+    {
+     "id": "buildings",
+     "title": "Buildings as more than passive ground",
+     "page": "pp.130-137, 241",
+     "what": "No entering, forced entry, damage, collapse or fighting inside; fire is built. The owner, 2026-10-21; backlog C2.",
+     "often": "maps with buildings",
+     "fix": "large"
+    },
+    {
+     "id": "bridges",
+     "title": "Bridges",
+     "page": "pp.53, 134",
+     "what": "A map with a bridge is refused. Backlog C2.",
+     "often": "maps with bridges",
+     "fix": "large"
+    },
+    {
+     "id": "conditions",
+     "title": "Weather and odd ground",
+     "page": "pp.103, 120-127, 227",
+     "what": "No heat, cold, wind, snow, rain, night, low visibility, gravity or unstable ground. Backlog C3.",
+     "often": "only if players ask for them",
+     "fix": "large"
+    },
+    {
+     "id": "hidden-units",
+     "title": "Hidden units",
+     "page": "pp.224, 230-231",
+     "what": "No hiding, revealing or point-blank fire from hiding.",
+     "often": "an optional rule",
+     "fix": "large"
+    },
+    {
+     "id": "sensor-checks",
+     "title": "Sensor checks",
+     "page": "p.113",
+     "what": "Nothing in the game calls for one yet: they serve weather, ECM interference and scanning.",
+     "often": "never now",
+     "fix": "with what needs them"
+    },
+    {
+     "id": "missions",
+     "title": "Missions, objectives, Victory Points, Edge, combat drops, fog of war",
+     "page": "pp.212-233",
+     "what": "One kind of battle: last side standing. Marked out of scope for now in INTEGRATION__PLAYER_DECISIONS.md (M18, H8).",
+     "often": "only if players want missions",
+     "fix": "large"
+    },
+    {
+     "id": "core-foliage",
+     "title": "Core's own foliage",
+     "page": "pp.59, 122",
+     "what": "The game keeps the older kind of foliage, by the owner's choice (RUL-04).",
+     "often": "maps with foliage",
+     "fix": "small"
+    },
+    {
+     "id": "infantry",
+     "title": "Gear that acts on infantry",
+     "page": "pp.194-207",
+     "what": "There is no infantry yet, so anti-infantry pods and the like have nothing to act on.",
+     "often": "never now",
+     "fix": "with the infantry plan"
+    },
+    {
+     "id": "superheavy-stacking",
+     "title": "A superheavy sharing its hex",
+     "page": "p.240",
+     "what": "Left out by the owner, 2026-12-18.",
+     "often": "superheavies only",
+     "fix": "medium"
+    },
+    {
+     "id": "home-edge",
+     "title": "The side that lost the roll does not choose its edge",
+     "page": "pp.36, 223",
+     "what": "The home edges are rolled, or set in the options.",
+     "often": "every battle set up between people",
+     "fix": "small"
+    },
+    {
+     "id": "homing-bv",
+     "title": "Battle Value for TAG with homing Arrow IV",
+     "page": "p.190, errata v0.1",
+     "what": "Each TAG should cost 50 more for every homing-loaded Arrow IV launcher on its side. Backlog N10.",
+     "often": "teams with both; only the number shown",
+     "fix": "small"
+    },
+    {
+     "id": "stalemate",
+     "title": "A draw when nobody can hurt anyone",
+     "page": "p.41",
+     "what": "The battle runs to its turn limit instead of ending.",
+     "often": "very rare",
+     "fix": "small"
+    }
+   ]
+  }
+ ]
+}

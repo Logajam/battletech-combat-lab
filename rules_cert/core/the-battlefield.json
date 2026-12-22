@@ -1,0 +1,480 @@
+{
+ "book": "Core",
+ "title": "The Battlefield",
+ "pages": "118-127",
+ "order": 8,
+ "rules": [
+  {
+   "id": "CR-TERR-SCOPE",
+   "name": "Battlefield Rules — Scope and Asset Applicability",
+   "page": "120",
+   "status": "na",
+   "note": "An introduction.",
+   "record": "1dcc8bd4cc",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-CONDITIONS-GENERAL",
+   "name": "Conditions — General",
+   "page": "120",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "9301089a88",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-EXTREME-TEMPERATURES",
+   "name": "Extreme Temperatures — General",
+   "page": "120",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "e351981564",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-EXTREME-COLD",
+   "name": "Extreme Cold",
+   "page": "120",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "b72f4b9134",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-EXTREME-COLD-LIFE-SUPPORT",
+   "name": "Extreme Cold — Life Support",
+   "page": "120",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "7d2372ef46",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-EXTREME-HEAT",
+   "name": "Extreme Heat",
+   "page": "120-121",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "49368eea05",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-EXTREME-HEAT-LIFE-SUPPORT",
+   "name": "Extreme Heat — Life Support",
+   "page": "121",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "19db02e3fe",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-GRAVITY",
+   "name": "Gravity",
+   "page": "121",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "c28695a8b6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-LOW-VISIBILITY",
+   "name": "Low Visibility",
+   "page": "121",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "c4da338e2b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-NIGHT",
+   "name": "Night",
+   "page": "121",
+   "status": "na",
+   "note": "No effect on 'Mechs; it is about infantry.",
+   "record": "04a25401d8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-RAIN",
+   "name": "Rain",
+   "page": "121",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "7c3033be8e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-SNOWFALL",
+   "name": "Snowfall",
+   "page": "121",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "376ebce574",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-WIND",
+   "name": "Wind",
+   "page": "121",
+   "status": "missing",
+   "note": "Mission conditions are not in the game.",
+   "gap": "conditions",
+   "record": "618030dd56",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-TERRAIN-TYPE-DEFINITIONS",
+   "name": "Terrain Types — Field Definitions",
+   "page": "122",
+   "status": "na",
+   "note": "How to read the terrain cards.",
+   "record": "1bf9b4642f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-TERRAIN-TYPES-TABLE",
+   "name": "Terrain Types (cards)",
+   "page": "122",
+   "status": "partial",
+   "code": [
+    "terrain_rules.rs::terrain_cost",
+    "terrain_rules.rs::step_psr_causes",
+    "orchestrator.rs::landing_psr",
+    "los.rs::evaluate_as",
+    "hex_attack.rs::ignition_need",
+    "terrain_rules.rs::prepare_board"
+   ],
+   "proof": "read",
+   "note": "Every card but one: right. Foliage in play is the older Tactical Operations kind (woods one level high), by the owner's choice; Core's own foliage card is not built.",
+   "gap": "core-foliage",
+   "record": "8f05266935",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-MODIFICATIONS-STACKING",
+   "name": "Terrain Modifications — Stacking",
+   "page": "123",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::terrain_cost",
+    "terrain_rules.rs::step_psrs",
+    "terrain_rules.rs::prepare_board"
+   ],
+   "proof": "read",
+   "record": "255c90582f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-FIRE-GENERAL",
+   "name": "Fire — General",
+   "page": "123",
+   "status": "correct",
+   "code": [
+    "hex_attack.rs::set_fire",
+    "orchestrator.rs::start_battle_with"
+   ],
+   "proof": "read",
+   "note": "A map's own fires burn from the start; fire does not spread.",
+   "record": "69e6218348",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-STARTING-A-FIRE",
+   "name": "Starting a Fire",
+   "page": "123",
+   "status": "correct",
+   "code": [
+    "hex_attack.rs::ignite",
+    "hex_attack.rs::ignition_need",
+    "hex_attack.rs::add_fire",
+    "weapon_profiles.rs::heat_causing",
+    "hex_attack.rs::FIRE_THRESHOLD"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/hex_attack.rs::four_heat_or_four_inferno_missiles_set_woods_alight"
+   ],
+   "record": "92ea84b1c7",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-EFFECTS-OF-FIRE",
+   "name": "Effects of Fire",
+   "page": "124",
+   "status": "partial",
+   "code": [
+    "hex_munitions.rs::fire_move_heat",
+    "hex_munitions.rs::fire_heat_phase",
+    "hex_attack.rs::set_fire",
+    "attack_resolution.rs::has_heat_dissipating_armor"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_smoke_iv_takes_the_fires_smoke_away"
+   ],
+   "gap": [
+    "fire-smoke",
+    "fire-heat-early"
+   ],
+   "record": "8ddbd2bcb9",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-ICE",
+   "name": "Ice",
+   "page": "124",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::prepare_board",
+    "piloting_rolls.rs::ice_modifier",
+    "piloting_rolls.rs::roll_psrs"
+   ],
+   "proof": "read",
+   "note": "As the v0.1 errata has it.",
+   "record": "3dda6c8c54",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-MUD",
+   "name": "Mud",
+   "page": "124",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::turn_psrs",
+    "terrain_rules.rs::psr_modifier",
+    "orchestrator.rs::walk_path"
+   ],
+   "proof": "read",
+   "record": "a59b745d42",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-SMOKE-FOG",
+   "name": "Smoke / Fog — General",
+   "page": "124",
+   "status": "partial",
+   "code": [
+    "los.rs::smoke_points",
+    "los.rs::smoke_share",
+    "los.rs::SMOKE_HEX_CAP",
+    "los.rs::SMOKE_HEIGHT",
+    "smoke.rs::add",
+    "smoke.rs::end_phase",
+    "hex_munitions.rs::smoke_iv"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_smoke_iv_takes_the_fires_smoke_away"
+   ],
+   "note": "How it is seen through: right.",
+   "gap": "fire-smoke",
+   "record": "9009f846c8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-SMOKE-FOG-LIGHT",
+   "name": "Light Smoke / Fog",
+   "page": "124",
+   "status": "correct",
+   "code": [
+    "los.rs::smoke_points",
+    "los.rs::evaluate_as"
+   ],
+   "proof": "read",
+   "record": "ca1d0dc66a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-SMOKE-FOG-HEAVY",
+   "name": "Heavy Smoke / Fog",
+   "page": "124",
+   "status": "correct",
+   "code": [
+    "los.rs::smoke_points",
+    "los.rs::evaluate_as"
+   ],
+   "proof": "read",
+   "record": "1c5f99dae6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-SMOKE-ACTIVE-PROBE",
+   "name": "Active Probes and Smoke / Fog",
+   "page": "124",
+   "status": "correct",
+   "code": [
+    "smoke.rs::probe_relief",
+    "smoke.rs::probe",
+    "smoke.rs::jammed"
+   ],
+   "proof": "read",
+   "record": "dce09467ba",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-SNOW",
+   "name": "Snow",
+   "page": "125",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::prepare_board"
+   ],
+   "note": "Thin snow is clear ground; a map with deep snow is refused.",
+   "gap": "conditions",
+   "record": "4aa04f329c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-AVALANCHE",
+   "name": "Avalanche",
+   "page": "125",
+   "status": "missing",
+   "code": [
+    "terrain_rules.rs::prepare_board"
+   ],
+   "note": "Thin snow is clear ground; a map with deep snow is refused.",
+   "gap": "conditions",
+   "record": "8b88eeb021",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-SWAMP",
+   "name": "Swamp",
+   "page": "127",
+   "status": "correct",
+   "code": [
+    "terrain_rules.rs::terrain_cost",
+    "terrain_rules.rs::SWAMP_COST",
+    "hex_attack.rs::ignition_need"
+   ],
+   "proof": "read",
+   "record": "c4e406516e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-UNSTABLE",
+   "name": "Unstable",
+   "page": "127",
+   "status": "missing",
+   "note": "No map feature carries it.",
+   "gap": "conditions",
+   "record": "e76262f029",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-UNDERWATER-DEFINITION",
+   "name": "Underwater Combat — Submersion and Weapons",
+   "page": "127",
+   "status": "correct",
+   "code": [
+    "water.rs::state_at",
+    "water.rs::submerged_locations",
+    "water.rs::blocked_weapon_ids",
+    "water.rs::water_line"
+   ],
+   "proof": "read",
+   "record": "f8b54344e1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-PARTIALLY-SUBMERGED-ATTACKS",
+   "name": "Partially Submerged Attacks",
+   "page": "127",
+   "status": "correct",
+   "code": [
+    "water.rs::kick_table_weapon_ids",
+    "attack_resolution.rs::resolve_hit"
+   ],
+   "proof": "read",
+   "record": "d2b8baf202",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-FULLY-SUBMERGED-ATTACKS",
+   "name": "Fully Submerged Physical Attacks",
+   "page": "127",
+   "status": "correct",
+   "code": [
+    "water.rs::physical_damage",
+    "water.rs::physical_allowed"
+   ],
+   "proof": "read",
+   "record": "9ddb2c56fb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-UNDERWATER-RANGES",
+   "name": "Underwater Ranges",
+   "page": "127",
+   "status": "correct",
+   "code": [
+    "water.rs::shifted_bracket",
+    "water.rs::underwater_bracket_tn",
+    "water.rs::submerged_weapon_ids",
+    "attack_resolution.rs::Adjuster::underwater_ids"
+   ],
+   "proof": "read",
+   "record": "be51adfd0d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-HULL-BREACH",
+   "name": "Hull Breach Check",
+   "page": "127",
+   "status": "correct",
+   "code": [
+    "water.rs::check_breach",
+    "water.rs::auto_breaches",
+    "water.rs::BREACH_MAX_ROLL"
+   ],
+   "proof": "read",
+   "record": "4a21d51fb0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-BREACH-EFFECTS",
+   "name": "Breach Effects",
+   "page": "127",
+   "status": "partial",
+   "code": [
+    "water.rs::breach",
+    "damage_resolution.rs::mark_location_nonfunctional",
+    "damage_resolution.rs::breached_slots_contains",
+    "damage_resolution.rs::resolve_slot_hit",
+    "orchestrator.rs::after_phase"
+   ],
+   "proof": "tested",
+   "tests": [
+    "tests/core_cert.rs::gap_a_flooded_leg_does_not_drop_the_mech"
+   ],
+   "note": "The components, the arm and the ammunition: right.",
+   "gap": "flooded-leg",
+   "record": "cd202ac517",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-TERR-UNDERWATER-ATTACKS-TABLE",
+   "name": "Underwater Attacks Table",
+   "page": "127",
+   "status": "correct",
+   "code": [
+    "water.rs::blocked_weapon_ids",
+    "water.rs::kick_table_weapon_ids"
+   ],
+   "proof": "read",
+   "note": "The nine cells checked.",
+   "record": "87f4e0adb5",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}

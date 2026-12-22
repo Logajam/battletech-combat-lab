@@ -895,7 +895,9 @@ impl<'a> Planner<'a> {
         0.0
     }
 
-    fn decide(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64, warn: bool) -> Option<ShotPlan> {
+    /// The plan and what it is worth (the price it was chosen by: pricing it again gives the same, for `value` reads the plan's kind, munition and
+    /// shots and sets the bracket itself).
+    fn decide(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64, warn: bool) -> Option<(ShotPlan, f64)> {
         let a = self.attacker;
         let name = b.units[a].side_name.clone().unwrap_or_default();
         let mut options: Vec<(ShotPlan, f64)> = Vec::new();
@@ -923,6 +925,7 @@ impl<'a> Planner<'a> {
         });
         let chosen = from_bin.or(chosen);
         let mut plan = if let Some(p) = chosen { p } else if options.len() > 1 { crate::stubs::stub_munition_choice(b, &name, w, a, &options, warn) } else { options[0].0.clone() };
+        let mut worth = options.iter().find(|(p, _)| *p == plan).map(|(_, v)| *v);
         let rates = rate_options(b, a, w, &plan);
         if rates.len() > 1 {
             let mut priced: Vec<(i64, f64)> = Vec::new();
@@ -933,8 +936,13 @@ impl<'a> Planner<'a> {
             }
             let chosen = b.player.unit(&name).and_then(|c| c.shots.get(&w)).copied().filter(|n| priced.iter().any(|(s, _)| s == n));
             plan.shots = match chosen { Some(n) => n, None => crate::stubs::stub_rate_of_fire(b, &name, a, w, &priced, warn) };
+            worth = priced.iter().find(|(n, _)| *n == plan.shots).map(|(_, v)| *v);
         }
-        Some(plan)
+        let worth = match worth {
+            Some(v) => v,
+            None => self.value(b, w, &plan, distance, pre_tn).unwrap().0,
+        };
+        Some((plan, worth))
     }
 
     /// (value, heat, plan) for weapon_selection, or None (can't fire here).
@@ -945,8 +953,11 @@ impl<'a> Planner<'a> {
         }
         let got = match self.decide(b, w, distance, pre_tn, false) {
             None => None,
-            Some(plan) => {
-                let v = self.value(b, w, &plan, distance, pre_tn).unwrap().0;
+            Some((plan, v)) => {
+                if crate::fasthash::check_caches() {
+                    let fresh = self.value(b, w, &plan, distance, pre_tn).unwrap().0;
+                    assert_eq!(v.to_bits(), fresh.to_bits(), "a plan's worth differs from the price it was chosen by (weapon {})", w);
+                }
                 let h = heat(b, self.attacker, w, &plan);
                 Some((v, h, plan))
             }
@@ -982,7 +993,7 @@ impl<'a> Planner<'a> {
 
     /// The decision itself, at attack declaration: the stubs warn here.
     pub fn declare(&mut self, b: &mut Battle, w: ItemId, distance: i64, pre_tn: i64) -> ShotPlan {
-        self.decide(b, w, distance, pre_tn, true).unwrap_or_else(ShotPlan::plain)
+        self.decide(b, w, distance, pre_tn, true).map_or_else(ShotPlan::plain, |(plan, _)| plan)
     }
 }
 

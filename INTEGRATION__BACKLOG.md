@@ -6,7 +6,7 @@ through the lists and purge any task that has already been completed.").
 **This file is THE list.** Every to-do, bug, wish, idea, rules check and review item lives here and nowhere else.
 - A new item goes into the section that fits (Bugs, Wishes, Rules, Bots, Research, Parked), under its area.
 - Items keep their old labels (P20, H3, C7, CL18...): code comments, the Change Record and `INTEGRATION__HISTORY.md` cite them.
-  A new item takes the next free number of its letter (the next P is P41).
+  A new item takes the next free number of its letter (the next P is P42).
 - A finished item LEAVES this file: write it up in `INTEGRATION__CHANGE_RECORD.md` (marked REVIEW PENDING) and add a line to
   the REVIEW QUEUE at the end of this file. Nothing marked DONE / FIXED / BUILT stays in the lists.
 - Long design records stay in their own files (pointed to from the item): `INTEGRATION__TASK_SPECS.md` (T write-ups),
@@ -350,9 +350,11 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 ### 2c. Engine rules (to build)
 
-- N10 (rest), SPECIAL AMMUNITION left: clearing minefields (p.156) by artillery or a 15-damage missile (the mine clearance
-  rounds are built); semi-guided INDIRECT fire (it fires as plain today; direct semi-guided on a TAG is built) and its
-  partial-cover leg rule; the Arrow IV homing TAG surcharge in BV (Core errata v0.1). Bots choosing the rounds: Section 4 B.
+- P41. CORE CERTIFICATION GAPS (2026-12-22; WAITING on the owner's word: found, not fixed). Every place the game does not match the Core Rulebook,
+  in groups with cause, how often it is met and the size of the fix: "What does not match the book" at the top of `INTEGRATION__CORE_CERTIFICATION.md`
+  (data: `rules_cert/gaps.json`). Seven a player would notice: ordinary pushes, a friend's Narc pod, walking after standing up, striking with an arm
+  that fired at a hex, the Silver Bullet Gauss, a neighbour's Angel ECM against Streaks, choosing the propping arm.
+- N10 (rest), SPECIAL AMMUNITION left: the Arrow IV homing TAG surcharge in BV (Core errata v0.1). Bots choosing the rounds: Section 4 B.
 - C2. FULL BUILDING RULES, BRIDGES, FUEL TANKS, ELEVATORS (G22; Daniel: "probably a discussion first"). These three still stop
   a map loading (`terrain_rules.rs` `UNSUPPORTED_FEATURES`). Solaris arena maps are walled (their east / west edges are all
   building): arenas need a deployment zone inside (Daniel's call).
@@ -568,7 +570,9 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-widest-arc) ONLY THE ARCS THAT COULD WIN 2026-12-22**: `move_eval.rs` `FireSide::best` / `within` (is a wider choice of weapons really never worth less?), `fire_modes.rs` `decide`; Change Record CR-WIDEST-ARC.
 - **(cr-weapon-choice-speed) FASTER WEAPON CHOICE 2026-12-22**: `weapon_selection.rs` `best_subset`, `fire_modes.rs` `ordinary_price` / `price_for` (does a kept price outlive what it was read from?); Change Record CR-WEAPON-CHOICE-SPEED.
+- **(cr-core-certification) THE CORE CERTIFICATION 2026-12-22**: `rules_cert/` (spot-check entries marked "Read"), `tools/rules_cert.py` (how a change is found: `Code`, `changes`), `engine/core/tests/core_cert.rs`; Change Record CR-CORE-CERTIFICATION.
 - **(cr-shared-labels) SHARED HEX NAMES 2026-12-22**: `move_options.rs` `Label` and the keys that use it, `move_select.rs` `closing_fallback` (skips hexes no nearer than the best), `mech_state.rs` `is_aes`, `arcs.rs` `norm_ends_with`; Change Record CR-SHARED-LABELS.
 - **(cr-hydra-come) HYDRA MAKES THE ENEMY COME 2026-12-22**: `hydra.rs` `look_ahead` / `next_exchange` / `Ground` (the coin toss for Initiative, the count of waits), `move_select.rs` `fd_fingerprint` (anything else `future_damage` reads that it misses?), `human_bots.rs` `choose_tag`; Change Record CR-HYDRA-COME.
 - **(cr-long-runs-2) LONG RUNS 2026-12-22**: `run_store.rs` (`Store`, `Tally`, `add_piece`), `runs.rs` `results` / `export` / `add_pieces`, `kept_runs.js`, `engine.js` `keepNow` / `openKept`; Change Record CR-LONG-RUNS-2.

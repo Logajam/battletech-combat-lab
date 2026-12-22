@@ -1,0 +1,593 @@
+{
+ "book": "Core",
+ "title": "Battlefield Support (Asset Types through BFS: Assets incl. Specials)",
+ "pages": "138-151",
+ "order": 17,
+ "rules": [
+  {
+   "id": "CR-BFS-OVERVIEW",
+   "name": "Battlefield Support — Purpose and Assets vs. Units",
+   "page": "140",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "a49b5df4db",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-ASSET-TYPES",
+   "name": "Asset Types (Assets, Strikes, Aerospace)",
+   "page": "140",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "9d803376c0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-ASSET-CARD",
+   "name": "The Asset Card (fields)",
+   "page": "140",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "dcc2869c7e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-GENERAL-PRINCIPLES",
+   "name": "Assets — General Principles and Definitions",
+   "page": "141",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "16b91b38a4",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SKILLED-ASSETS",
+   "name": "Skilled Assets (Improved Skill)",
+   "page": "141",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "2dcabcbc7b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-DEPLOYMENT",
+   "name": "Asset Deployment",
+   "page": "141",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "4ef421122d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-INITIATIVE",
+   "name": "Asset Initiative / Selections",
+   "page": "141",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "260073cbbd",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-MOVEMENT",
+   "name": "Asset Movement — Basics",
+   "page": "141",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "47c8ac346e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-LEVEL-CHANGES",
+   "name": "Asset Level Changes",
+   "page": "141-142",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "9b3d11bff6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-MULTI-HEX-MOVEMENT",
+   "name": "Multi-Hex Assets — Movement",
+   "page": "142",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "8e37e3d79d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-TERRAIN-GENERAL",
+   "name": "Asset Terrain Effects",
+   "page": "142",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "c2a8f0f9ec",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-TERRAIN-RESTRICTIONS",
+   "name": "Asset Terrain Restrictions (by movement type)",
+   "page": "142",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "20c783cda2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-TERRAIN-ENTRY-CHART",
+   "name": "Terrain Entry Chart (graphic)",
+   "page": "142",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "a9e331b17f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-CONDITIONS-TERRAIN-TABLE",
+   "name": "Battlefield Conditions & Terrain Table (Assets)",
+   "page": "142",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "f6ab3f6f35",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-VTOL-MOVEMENT",
+   "name": "VTOL Asset Altitude and Landing",
+   "page": "143",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "a09ff8993e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-WATER",
+   "name": "Assets and Water",
+   "page": "143",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "12156b9a01",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-STACKING",
+   "name": "Asset Stacking",
+   "page": "143",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "9652689c49",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-URBAN-MOVEMENT",
+   "name": "Asset Urban Movement",
+   "page": "143-144",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "4209fe6f36",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-DISPLACEMENT",
+   "name": "Asset Displacement",
+   "page": "144",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "e40a61ee26",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-ATTACKS",
+   "name": "Asset Combat — Attacks",
+   "page": "144",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "cb94667915",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SIMPLIFICATIONS",
+   "name": "Asset Combat Simplifications",
+   "page": "144",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "75e4bcae51",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-ARCS",
+   "name": "Asset Firing Arcs",
+   "page": "144",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "3ed84f2313",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-INDIRECT-FIRE",
+   "name": "Asset Indirect Fire",
+   "page": "145",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "78fe95edf2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPOTTING",
+   "name": "Assets as Spotters",
+   "page": "145",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "7282fdb99d",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-MULTI-HEX-COMBAT",
+   "name": "Multi-Hex Assets — Combat",
+   "page": "145",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "665945cace",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-PHYSICAL-ATTACKS",
+   "name": "Assets and Physical Attacks",
+   "page": "145",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "50d5a713d6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-TERRAIN-MODIFIERS",
+   "name": "Terrain Modifiers vs. Assets",
+   "page": "145",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "b4ca70157c",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-URBAN-COMBAT",
+   "name": "Asset Urban Combat (Infantry in Buildings)",
+   "page": "145-146",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "89d6f5114e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-DESTROY-CHECK",
+   "name": "Damage and Destroy Checks",
+   "page": "146",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "77f3eb57fb",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-DAMAGE-SPECIAL-CASES",
+   "name": "Damage Special Cases (AE, Falls, Multi-Hex, Rear)",
+   "page": "147",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "7408e473d1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-ANTI-INFANTRY-WEAPONS",
+   "name": "Anti-Infantry Weapons vs. Infantry Assets",
+   "page": "147",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "8029d38f86",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-DEGRADATION",
+   "name": "Degradation",
+   "page": "147",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "77433aad0e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-HEAT",
+   "name": "Assets and Heat",
+   "page": "148",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "922cf29477",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-FIRE",
+   "name": "Assets and Fire",
+   "page": "148",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "d94d7b6faf",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIALS-GENERAL",
+   "name": "Specials — General",
+   "page": "148",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "0deff91e87",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-AI",
+   "name": "Special: Anti-Infantry (AI)",
+   "page": "148",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "4ffbec5f64",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-AMS",
+   "name": "Special: Anti-Missile System (AMS)",
+   "page": "148",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "488906dd12",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-APC",
+   "name": "Special: Armored Personnel Carrier (APC X)",
+   "page": "148",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "0725aef6ad",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-MECHANIZED-BA-OMNIMECH",
+   "name": "Mechanized Battle Armor Riding OmniMechs",
+   "page": "148",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "c98b78209a",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-ARROW-IV",
+   "name": "Special: Arrow IV (ARROW X)",
+   "page": "148-149",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "ee78226a0e",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-ARTILLERY",
+   "name": "Special: Artillery (ARTILLERY (TYPE) X)",
+   "page": "149",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "f6cba389d6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-BRA",
+   "name": "Special: Ballistic-Reinforced Armor (BRA)",
+   "page": "149",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "79ec7da9a8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-COMMANDER",
+   "name": "Special: Commander",
+   "page": "149",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "5be2a88881",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-CRIT-SEEKER",
+   "name": "Special: Crit-Seeker",
+   "page": "149",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "66fb1a78b0",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-ECM",
+   "name": "Special: ECM (ECM X)",
+   "page": "149",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "9641762c96",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-FIRE-RESISTANT",
+   "name": "Special: Fire Resistant",
+   "page": "149",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "8c1cb4c24b",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-IMMOBILE",
+   "name": "Special: Immobile",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "85ff9eae05",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-IF",
+   "name": "Special: Indirect Fire (IF X)",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "4b4330be07",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-MECHANIZED",
+   "name": "Special: Mechanized",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "f9a99690c3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-MFB",
+   "name": "Special: MFB (Mobile Field Base)",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "50a027e6c6",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-NARC",
+   "name": "Special: Narc",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "49d05895a1",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-NIGHT",
+   "name": "Special: Night",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "2fe8d86b29",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-NIMBLE",
+   "name": "Special: Nimble",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "17b4bab4d8",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-NO-TURRET",
+   "name": "Special: No Turret",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "ad61cebaf5",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-POPUP",
+   "name": "Special: Popup",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "c8bc22e326",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-PRB",
+   "name": "Special: Probe (PRB)",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "0ddde88691",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-RCA",
+   "name": "Special: Reactive Armor (RCA)",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "f40a75ef65",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-RFA",
+   "name": "Special: Reflective Armor (RFA)",
+   "page": "150",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "06d14f8c63",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-SAND",
+   "name": "Special: Sand",
+   "page": "151",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "ab91ec5145",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-SNOW",
+   "name": "Special: Snow",
+   "page": "151",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "62e13f70f2",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-SPOTTER",
+   "name": "Special: Spotter",
+   "page": "151",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "80a27f6a94",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-SWARM",
+   "name": "Special: Swarm",
+   "page": "151",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "81f2dd7ba3",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-TAG",
+   "name": "Special: TAG",
+   "page": "151",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "8c6f39bd5f",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-TC",
+   "name": "Special: Targeting Computer (TC)",
+   "page": "151",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "e5d60ad9ea",
+   "at": "2026-12-22-ca4c5906"
+  },
+  {
+   "id": "CR-BFS-SPECIAL-ZIPLINE",
+   "name": "Special: Zipline",
+   "page": "151",
+   "status": "na",
+   "note": "The game has no Battlefield Support Assets. Vehicles and infantry are planned as full record-sheet units instead (INTEGRATION__UNIT_TYPES_PLAN.md).",
+   "record": "a5558af4fc",
+   "at": "2026-12-22-ca4c5906"
+  }
+ ]
+}
