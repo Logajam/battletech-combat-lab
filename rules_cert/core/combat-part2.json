@@ -46,7 +46,7 @@
    ],
    "note": "The four cases of p.200 read one by one.",
    "record": "17e2fe3708",
-   "at": "2026-12-22-f7b9a043"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB2-INDIRECT-FIRE",
@@ -287,7 +287,7 @@
    ],
    "note": "One kind of attack a turn, standing, adjacent; a limb whose weapon fired at anything (a unit, a hex, a distant shot) cannot strike.",
    "record": "ad594557b7",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB2-PHYSICAL-ATTACK-ROLL",
@@ -703,7 +703,7 @@
    ],
    "proof": "read",
    "record": "67ff9e3033",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-CMB2-PHYSICAL-WEAPON-ARM-ACTUATORS",

@@ -216,6 +216,9 @@ fn leg_aes(m: &Mech) -> i64 {
 }
 
 fn limb_fired(m: &Mech, loc: &str, fired: &HashSet<ItemId>) -> bool {
+    if fired.is_empty() {
+        return false;
+    }
     let locs = weapon_locations(m);
     fired.iter().any(|w| locs.get(w).is_some_and(|l| l.iter().any(|x| x == loc)))
 }
@@ -1322,8 +1325,8 @@ pub struct PhysPlanner {
     pub worth: Option<Worth>,
     pub target_superheavy: bool,
     options: HashMap<PlanCase, Opts>,
-    plans: HashMap<(PlanCase, i64, String, Option<Vec<&'static str>>, Option<&'static str>), Vec<Plan>>,
-    held: HashMap<Vec<String>, HashSet<ItemId>>,
+    plans: HashMap<(PlanCase, i64, String, Option<Vec<&'static str>>, Option<&'static str>), std::rc::Rc<Vec<Plan>>>,
+    held: HashMap<Vec<String>, std::rc::Rc<HashSet<ItemId>>>,
     push_target: Option<UnitId>,
     push_values: HashMap<(String, i64), Num>,
 }
@@ -1334,7 +1337,7 @@ impl PhysPlanner {
         PhysPlanner { mech, worth, target_superheavy, options: HashMap::default(), plans: HashMap::default(), held: HashMap::default(), push_target: None, push_values: HashMap::default() }
     }
 
-    fn plans_for(&mut self, b: &mut Battle, reach: Reach, diff: i64, target_prone: bool, base: i64, side: &str, allowed: &Option<Vec<&'static str>>, t_water: Option<&'static str>) -> Vec<Plan> {
+    fn plans_for(&mut self, b: &mut Battle, reach: Reach, diff: i64, target_prone: bool, base: i64, side: &str, allowed: &Option<Vec<&'static str>>, t_water: Option<&'static str>) -> std::rc::Rc<Vec<Plan>> {
         let case = (reach, diff, target_prone);
         let side = if self.worth.is_some() { side } else { "front" };
         let key = (case, base, side.to_string(), allowed.clone(), t_water);
@@ -1369,7 +1372,7 @@ impl PhysPlanner {
                     .collect();
             }
         }
-        let got = plans(b, &opts, base, self.worth.as_mut(), side);
+        let got = std::rc::Rc::new(plans(b, &opts, base, self.worth.as_mut(), side));
         self.plans.insert(key, got.clone());
         got
     }
@@ -1386,8 +1389,8 @@ impl PhysPlanner {
         out
     }
 
-    pub fn plans_in_case(&mut self, b: &mut Battle, reach: Reach, diff: i64, target_prone: bool, base: i64, side: &str, allowed: &Option<Vec<&'static str>>, t_water: Option<&'static str>) -> Vec<Plan> {
-        if reachable(diff, self.target_superheavy) { self.plans_for(b, reach, diff, target_prone, base, side, allowed, t_water) } else { vec![] }
+    pub fn plans_in_case(&mut self, b: &mut Battle, reach: Reach, diff: i64, target_prone: bool, base: i64, side: &str, allowed: &Option<Vec<&'static str>>, t_water: Option<&'static str>) -> std::rc::Rc<Vec<Plan>> {
+        if reachable(diff, self.target_superheavy) { self.plans_for(b, reach, diff, target_prone, base, side, allowed, t_water) } else { Default::default() }
     }
 
     /// [(value, limbs, option)] for the push from this spot, or None.
@@ -1412,11 +1415,11 @@ impl PhysPlanner {
         if v > 0.0 { Some((v, o)) } else { None }
     }
 
-    pub fn held(&mut self, b: &Battle, limbs: &[String]) -> HashSet<ItemId> {
+    pub fn held(&mut self, b: &Battle, limbs: &[String]) -> std::rc::Rc<HashSet<ItemId>> {
         if let Some(g) = self.held.get(limbs) {
             return g.clone();
         }
-        let g = limb_weapon_ids(&b.units[self.mech], limbs);
+        let g = std::rc::Rc::new(limb_weapon_ids(&b.units[self.mech], limbs));
         self.held.insert(limbs.to_vec(), g.clone());
         g
     }

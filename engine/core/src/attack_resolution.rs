@@ -387,6 +387,8 @@ pub struct Adjuster {
     pub mortar: i64,
     /// The chain whip grapple modifier between attacker and target (TO:AUE p.101): -2, else 0.
     pub grapple: i64,
+    /// what AES in the left / right arm is worth, looked up once (`arm_aes`)
+    pub aes: std::cell::OnceCell<[i64; 2]>,
 }
 
 pub fn tn_adjuster(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&str>, cover_modifier: i64) -> Adjuster {
@@ -407,10 +409,24 @@ fn adjuster_with(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&str>
         c3: None,
         mortar: 0,
         grapple: crate::grapple::attack_modifier(b, attacker, target),
+        aes: Default::default(),
     }
 }
 
 impl Adjuster {
+    /// `arm_aes_modifier`, reading each arm's slots once (speed, 2026-12-22).
+    fn arm_aes(&self, mech: &Mech, locations: &[String]) -> i64 {
+        let arm = locations.first().and_then(|l| ARM_LOCATIONS.iter().position(|a| a == l));
+        let got = match arm {
+            Some(i) if locations.iter().all(|l| *l == locations[0]) => self.aes.get_or_init(|| ARM_LOCATIONS.map(|l| if arm_aes_working(mech, l) { -1 } else { 0 }))[i],
+            _ => 0,
+        };
+        if crate::fasthash::check_caches() {
+            assert_eq!(got, arm_aes_modifier(mech, locations), "an arm's AES changed under a shot's numbers (unit {})", self.attacker);
+        }
+        got
+    }
+
     /// The weapon's change to the number, item by item (Daniel, 2026-12-10: every separate item): `emit(label, value)` is called for each
     /// nonzero item, in the order they are added. `adjust` is their sum, so the two can never differ.
     pub fn parts(&self, b: &mut Battle, w: ItemId, bracket: Option<&str>, plan: Option<&ShotPlan>, emit: &mut dyn FnMut(&str, i64)) {
@@ -439,7 +455,7 @@ impl Adjuster {
             put("mortar fired indirectly", self.mortar);
         }
         put("damaged arm actuators", arm_actuator_modifier(&b.units[a], locs));
-        put("arm AES", arm_aes_modifier(&b.units[a], locs));
+        put("arm AES", self.arm_aes(&b.units[a], locs));
         let aiming = self.aim.is_some() && match plan {
             Some(p) => fire_modes::aimable(b, a, w, p) && (!self.aim_mobile || (fire_modes::tc_eligible(b, a, w, p) && !weapon_rules::is_pulse(b, a, w))),
             None => !weapon_rules::is_cluster(b, a, w) && (!self.aim_mobile || (weapon_rules::targeting_computer_eligible(b, a, w) && !weapon_rules::is_pulse(b, a, w))),

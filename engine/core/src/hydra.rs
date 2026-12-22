@@ -840,6 +840,12 @@ fn would_be_chargers(b: &mut Battle, enemies: &[UnitId]) -> Vec<(UnitId, (i64, i
         .collect()
 }
 
+/// The hex next to `h` in facing direction `d`.
+fn beside(h: (i64, i64), d: i64) -> (i64, i64) {
+    let (dx, dy) = hex_geometry::FACING_DELTAS[d.rem_euclid(6) as usize];
+    (h.0 + dx, h.1 + dy)
+}
+
 /// The chance that standing at `o` this unit is charged or jumped on (DFA) off the map this turn: the best hit chance of
 /// any would-be charger that can reach a hex next to `o` from which the attack's push (attacker's hex -> target's hex,
 /// as `charge.rs` / `dfa.rs` displace) leads off the board. Reach is counted in hexes (terrain ignored: the threat is
@@ -852,11 +858,11 @@ fn edge_risk(b: &Battle, o: &Opt, chargers: &[(UnitId, (i64, i64), i64, i64, i64
     let mut p: f64 = 0.0;
     for d in 0..6i64 {
         // the attacker would stand on the neighbour in direction d and push the other way, (d + 3) mod 6
-        let Some(n) = crate::movement_attacks::neighbour(&o.label, d).filter(|n| b.board.hexes.contains_key(n)) else { continue };
-        if crate::movement_attacks::displacement(b, &o.label, (d + 3).rem_euclid(6)).0 != "off" {
+        // (by coordinates, no hex names built: this is asked of every spot; speed, 2026-12-22)
+        let (n_xy, off) = (beside(o.hex_xy(), d), beside(o.hex_xy(), d + 3));
+        if b.board.info_xy(n_xy.0, n_xy.1).is_none() || b.board.info_xy(off.0, off.1).is_some() {
             continue;
         }
-        let n_xy = hex_geometry::parse_hex_label(&n).unwrap();
         for (_, e_xy, run, jump, piloting) in chargers {
             let dist = hex_distance(*e_xy, n_xy);
             if *run >= 0 && dist <= *run {
@@ -1629,14 +1635,11 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
             let taken: Vec<String> = (0..b.units.len()).filter(|u| *u != r.unit && *u != mover).filter_map(|u| b.units[u].hex.clone()).chain(std::iter::once(o.label.to_string())).collect();
             let mut answer: Option<(f64, crate::move_eval::Candidate, (f64, f64))> = None;
             for c in r.ev.evaluate(b, &c_label, &c_facing, c_fc, &c_mode, c_mp, &r.spots, true) {
-                if taken.iter().any(|t| **t == *c.hex) {
-                    continue;
-                }
                 // (damage it deals its counterpart, damage it takes), each where it lands
                 let deals = c.dealt * c_exp[side_ix(c.side_on_defender)];
                 let takes = c.received * r.exp[side_ix(c.side_on_mover)];
                 let v = p_c * deals - p_r * takes;
-                if answer.as_ref().is_none_or(|(a, _, _)| v > *a) {
+                if answer.as_ref().is_none_or(|(a, _, _)| v > *a) && !taken.iter().any(|t| **t == *c.hex) {
                     answer = Some((v, c, (deals, takes)));
                 }
             }

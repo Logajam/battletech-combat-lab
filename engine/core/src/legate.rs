@@ -87,10 +87,12 @@ fn key_of(o: &Opt) -> Key5 {
 
 /// Can this foe matter to the mover's move at all (the shortcut Princess's group code uses)?
 pub fn can_matter(b: &mut Battle, mover: UnitId, foe: UnitId) -> bool {
-    let reach = |b: &mut Battle, u: UnitId| -> i64 { compute_jump_mp(&b.units[u]).max((compute_walk_mp(&b.units[u]) as f64 * 1.5).ceil() as i64) + move_select::max_range(b, u) };
-    let (rm, rf) = (reach(b, mover), reach(b, foe));
-    let (Some(mh), Some(fh)) = (b.units[mover].hex.clone(), b.units[foe].hex.clone()) else { return true };
-    hex_distance(xy(&mh), xy(&fh)) <= rm + rf + 2
+    let (Some(mh), Some(fh)) = (b.units[mover].hex.as_deref(), b.units[foe].hex.as_deref()) else { return true };
+    let distance = hex_distance(xy(mh), xy(fh));
+    let moves = |m: &crate::mech_state::Mech| compute_jump_mp(m).max((compute_walk_mp(m) as f64 * 1.5).ceil() as i64);
+    let near = moves(&b.units[mover]) + moves(&b.units[foe]) + 2;
+    // their weapons are looked up only where moving alone does not settle it (speed, 2026-12-22)
+    distance <= near || distance <= near + move_select::max_range(b, mover) + move_select::max_range(b, foe)
 }
 
 // =============================================================================================================
@@ -651,16 +653,13 @@ fn profile_table(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<Vec
     if let Some(t) = b.legate.profiles.get(&(attacker, target, moved)) {
         return t.clone();
     }
-    let base = move_select::range_profile(b, attacker, target, 0);
-    let table = if base.is_empty() {
+    let profiles = move_select::range_profiles(b, attacker, target, 0..4);
+    let table = if profiles[0].is_empty() {
         None
     } else {
-        let reach = base.len();
-        let mut t = vec![vec![0.0; reach + 1]; 4];
-        t[0][..reach].copy_from_slice(&base);
-        for c in 1..4 {
-            let prof = move_select::range_profile(b, attacker, target, c as i64);
-            t[c][..prof.len()].copy_from_slice(&prof);
+        let mut t = vec![vec![0.0; profiles[0].len() + 1]; 4];
+        for (row, prof) in t.iter_mut().zip(&profiles) {
+            row[..prof.len()].copy_from_slice(prof);
         }
         Some(t)
     };
