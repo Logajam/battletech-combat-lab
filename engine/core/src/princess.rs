@@ -18,21 +18,32 @@ pub const UNIT_DESTRUCTION_FACTOR: f64 = 1000.0;
 pub const ALLOW_FACING_TOLERANCE: i64 = 1;
 pub const UNMOVED_DAMAGE_DISCOUNT: f64 = 0.25;
 
-/// getMovePathSuccessProbability: the chance every piloting roll this move forces succeeds.
-pub fn success_probability(b: &Battle, mover: UnitId, o: &Opt, psr_applies: bool, notes: &PathNotes) -> f64 {
-    if !psr_applies {
-        return 1.0;
+/// The unit's own piloting odds, the same for every move it weighs (speed, 2026-12-22: its damage was read again for every spot): one plain
+/// roll, and all the rolls its damage forces when it runs / jumps (None = no roll).
+pub struct Footing {
+    ok: f64,
+    run: Option<f64>,
+    jump: Option<f64>,
+}
+
+impl Footing {
+    pub fn of(m: &Mech) -> Footing {
+        use crate::piloting_rolls as pr;
+        let forced = |mode: &str| pr::movement_psr_target_number(m, mode).map(|tn| hit_probability(tn).powf(pr::movement_psr_count(m, mode) as f64));
+        Footing { ok: hit_probability(m.piloting + pr::preexisting_modifier(m) + pr::special_case_modifier(m)), run: forced("running"), jump: forced("jump") }
     }
-    let m = &b.units[mover];
+}
+
+/// getMovePathSuccessProbability: the chance every piloting roll this move forces succeeds.
+pub fn success_probability(b: &Battle, footing: &Footing, o: &Opt, notes: &PathNotes) -> f64 {
     let mut p = 1.0;
     let psr_mode = if o.mode == "Run" && o.fc >= 1 { Some("running") } else if o.mode == "Jump" { Some("jump") } else { None };
     if let Some(pm) = psr_mode {
-        if let Some(tn) = crate::piloting_rolls::movement_psr_target_number(m, pm) {
-            p *= hit_probability(tn).powf(crate::piloting_rolls::movement_psr_count(m, pm) as f64);
+        if let Some(odds) = if pm == "jump" { footing.jump } else { footing.run } {
+            p *= odds;
         }
     }
-    let target = m.piloting + crate::piloting_rolls::preexisting_modifier(m) + crate::piloting_rolls::special_case_modifier(m);
-    let ok = hit_probability(target);
+    let ok = footing.ok;
     if o.mode == "Jump" {
         if crate::water::depth_at(&b.board, Some(&o.label)) >= 1 || b.board.hexes[&*o.label].features.has("rubble") {
             p *= ok;

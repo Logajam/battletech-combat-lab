@@ -135,12 +135,19 @@ pub fn total_hp(m: &Mech) -> f64 {
     sum
 }
 
-/// (expected criticals, kill chance) of one weapon with P(hit) p_hit against target from `side` - WeaponFireInfo.initDamage.
-pub fn weapon_crits_and_kill(target: &Mech, side: &str, p_hit: f64, expected: f64, on_hit: Option<f64>, odds: Option<[f64; 8]>) -> (f64, f64) {
-    let mut crits = ROLL_TWO * EXPECTED_CRITICAL_HIT_COUNT * p_hit;
-    let mut kill = 0.0;
+/// One place a shot can strike: the chance of it, what is left there on the side fired at, and whether losing it kills.
+pub struct Struck {
+    p: f64,
+    armor: f64,
+    structure: f64,
+    kills: bool,
+}
+
+/// Where a shot at `side` of `target` can land as it stands now (`odds` = another table than the standard one).
+pub fn struck(target: &Mech, side: &str, odds: Option<[f64; 8]>) -> Vec<Struck> {
     let odds = odds.unwrap_or_else(|| hit_odds(if side.is_empty() { "front" } else { side }));
     let rear = side == "rear";
+    let mut rows = Vec::with_capacity(8);
     for (i, base) in MEK_LOCATIONS.iter().enumerate() {
         let mut loc = location_name(target, base);
         if !target.locations.contains_key(&loc) {
@@ -160,26 +167,27 @@ pub fn weapon_crits_and_kill(target: &Mech, side: &str, p_hit: f64, expected: f6
                 }
             }
         }
-        if skip {
+        if skip || odds[i] == 0.0 {
             continue;
         }
-        let p_loc = odds[i];
-        if p_loc == 0.0 {
-            continue;
-        }
-        let armor = armor_of(target, &loc, rear);
-        let structure = target.locations[&loc].structure.f().max(0.0);
-        let destroyed = match on_hit {
-            Some(h) => h >= armor + structure,
-            None => expected > armor + structure,
-        };
-        if destroyed {
-            crits += p_loc * p_hit;
-            if loc == "Center Torso" || (loc == "Head" && !has_torso_cockpit(target)) {
-                kill += p_loc * p_hit;
+        let kills = loc == "Center Torso" || (loc == "Head" && !has_torso_cockpit(target));
+        rows.push(Struck { p: odds[i], armor: armor_of(target, &loc, rear), structure: target.locations[&loc].structure.f().max(0.0), kills });
+    }
+    rows
+}
+
+/// (expected criticals, kill chance) of one weapon with P(hit) p_hit that does `on_hit` to one of the `rows` - WeaponFireInfo.initDamage.
+pub fn weapon_crits_and_kill(rows: &[Struck], p_hit: f64, on_hit: f64) -> (f64, f64) {
+    let mut crits = ROLL_TWO * EXPECTED_CRITICAL_HIT_COUNT * p_hit;
+    let mut kill = 0.0;
+    for r in rows {
+        if on_hit >= r.armor + r.structure {
+            crits += r.p * p_hit;
+            if r.kills {
+                kill += r.p * p_hit;
             }
-        } else if on_hit.unwrap_or(expected) > armor {
-            crits += p_loc * p_hit * EXPECTED_CRITICAL_HIT_COUNT;
+        } else if on_hit > r.armor {
+            crits += r.p * p_hit * EXPECTED_CRITICAL_HIT_COUNT;
         }
     }
     (crits, kill)
@@ -218,6 +226,8 @@ pub struct FireControl {
     pub guess: bool,
     pub self_mech: Option<UnitId>,
     target: HashMap<UnitId, (f64, f64)>,
+    /// where a shot at each (target, side) can land, read once: nothing is damaged during a decision (speed, 2026-12-22: read again for every weapon)
+    struck: Vec<(UnitId, String, Vec<Struck>)>,
     pub last: Option<(f64, f64)>,
     /// Duke's movement estimate (duke.rs, MakaMek's bot): every weapon that can fire counts, summed, with no heat limit and no
     /// utility (MakaMek's OffensiveValueEvaluator and WeaponThreatEvaluator add up each weapon's chance to hit x damage). Off for
@@ -225,11 +235,12 @@ pub struct FireControl {
     pub sum_all: bool,
 }
 
-type Plan = (HashSet<ItemId>, f64, f64, f64, i64);
+/// (the shots in it, one bit for each number in the list of shots; expected damage; criticals; chance the target survives; heat)
+type Plan = (u128, f64, f64, f64, i64);
 
 impl FireControl {
     pub fn new(guess: bool, self_mech: Option<UnitId>) -> FireControl {
-        FireControl { guess, self_mech, target: HashMap::default(), last: None, sum_all: false }
+        FireControl { guess, self_mech, target: HashMap::default(), struck: Vec::new(), last: None, sum_all: false }
     }
 
     /// Duke's estimate (`sum_all`): what every weapon that can fire would do, summed.
@@ -266,9 +277,9 @@ impl FireControl {
         (heat_tolerance(b, mech, dissipation, unavoidable), dissipation - cur + HEAT_TOLERANCE_BONUS, unavoidable)
     }
 
-    /// The choice from candidates (weapon, expected damage, heat, to-hit number) -> (weapons, utility, heat).
+    /// The choice among `weapons` (all the unit's live ones) from candidates (weapon, expected damage, heat, to-hit number) -> (weapons, utility, heat).
     #[allow(clippy::too_many_arguments)]
-    pub fn choose(&mut self, b: &mut Battle, mech: UnitId, candidates: &[(ItemId, f64, i64, i64)], dissipation: i64, other_heat: i64, target: Option<UnitId>, side: &str, movement_heat: i64) -> (Vec<ItemId>, f64, i64) {
+    pub fn choose(&mut self, b: &mut Battle, mech: UnitId, weapons: &[ItemId], candidates: &[(ItemId, f64, i64, i64)], dissipation: i64, other_heat: i64, target: Option<UnitId>, side: &str, movement_heat: i64) -> (Vec<ItemId>, f64, i64) {
         if self.sum_all {
             // MakaMek: chance to hit x whole damage (duke::total_damage) of every weapon that can hit, added up (no heat limit, no plan)
             let mut ids = Vec::new();
@@ -289,6 +300,7 @@ impl FireControl {
             Some(t) => self.target_terms(b, t),
             None => (1.0, 1.0),
         };
+        let at = target.map(|t| self.struck_at(b, t, side));
         let existing = if self.guess || target.is_none() { 0.0 } else { assigned_damage(b, b.units[mech].team.as_deref().unwrap_or(""), target.unwrap()) };
         let mut infos: Vec<(ItemId, f64, i64, f64, f64)> = Vec::new();
         // AMMO CONSERVATION (N3; MegaMek Princess.calcAmmoConservation, applied in getFullFiringPlan - the plan she
@@ -300,46 +312,44 @@ impl FireControl {
             if p <= threshold || expected <= 0.0 {
                 continue;
             }
-            let (crits, kill) = match target {
-                None => (0.0, 0.0),
-                Some(t) => weapon_crits_and_kill(&b.units[t], side, p, expected, Some(expected / p), None),
-            };
+            let (crits, kill) = at.map_or((0.0, 0.0), |i| weapon_crits_and_kill(&self.struck[i].2, p, expected / p));
             infos.push((w, expected, heat, crits, kill));
         }
+        // a mech has fewer critical slots than this has bits
+        assert!(infos.len() <= 128, "more weapons than a firing plan can hold");
         let utility = |plan: &Plan| -> f64 {
             let (_, ed, crits, survive, heat) = plan;
             let mut u = (DAMAGE_UTILITY * ed + CRITICAL_UTILITY * crits + KILL_UTILITY * (1.0 - survive)) * mult;
             u += TARGET_HP_FRACTION_DEALT_UTILITY * overkill_fraction(existing, *ed, hp);
             u - OVERHEAT_DISUTILITY * ((*heat - tolerance).max(0)) as f64
         };
-        let add = |plan: &Plan, info: &(ItemId, f64, i64, f64, f64)| -> Plan {
-            let mut ids = plan.0.clone();
-            ids.insert(info.0);
-            (ids, plan.1 + info.1, plan.2 + info.3, plan.3 * (1.0 - info.4), plan.4 + info.2)
+        let add = |plan: &Plan, n: usize| -> Plan {
+            let info = &infos[n];
+            (plan.0 | 1 << n, plan.1 + info.1, plan.2 + info.3, plan.3 * (1.0 - info.4), plan.4 + info.2)
         };
-        let empty: Plan = (HashSet::default(), 0.0, 0.0, 1.0, 0);
-        let mut alpha = empty.clone();
-        for info in &infos {
-            alpha = add(&alpha, info);
+        let empty: Plan = (0, 0.0, 0.0, 1.0, 0);
+        let mut alpha = empty;
+        for n in 0..infos.len() {
+            alpha = add(&alpha, n);
         }
         if self.guess && alpha.4 <= limit {
             let u = utility(&alpha);
-            return self.result(b, mech, &alpha, u);
+            return self.result(weapons, &infos, &alpha, u);
         }
-        let mut plans: Vec<Plan> = vec![empty.clone()];
-        for info in &infos {
-            if info.2 == 0 {
-                plans[0] = add(&plans[0], info);
+        let mut plans: Vec<Plan> = vec![empty];
+        for n in 0..infos.len() {
+            if infos[n].2 == 0 {
+                plans[0] = add(&plans[0], n);
             }
         }
-        let nonzero: Vec<&(ItemId, f64, i64, f64, f64)> = infos.iter().filter(|i| i.2 != 0).collect();
+        let nonzero: Vec<usize> = (0..infos.len()).filter(|n| infos[*n].2 != 0).collect();
         for level in 1..=alpha.4.max(0) {
-            let mut best = plans[(level - 1) as usize].clone();
+            let mut best = plans[(level - 1) as usize];
             let mut best_u = utility(&best);
-            for info in &nonzero {
-                let left = level - info.2;
-                if left >= 0 && !plans[left as usize].0.contains(&info.0) {
-                    let test = add(&plans[left as usize], info);
+            for &n in &nonzero {
+                let left = level - infos[n].2;
+                if left >= 0 && plans[left as usize].0 >> n & 1 == 0 {
+                    let test = add(&plans[left as usize], n);
                     let u = utility(&test);
                     if u > best_u {
                         best = test;
@@ -351,21 +361,36 @@ impl FireControl {
         }
         let tsm = !self.guess;
         let bonus = |plan: &Plan, m: &Mech| -> f64 { if tsm { tsm_heat_bonus(m, dissipation, unavoidable, plan.4) } else { 0.0 } };
-        let mut chosen = empty.clone();
+        let mut chosen = empty;
         let mut chosen_u = bonus(&empty, &b.units[mech]);
         for plan in &plans {
             let u = utility(plan) + bonus(plan, &b.units[mech]);
             if u > chosen_u {
-                chosen = plan.clone();
+                chosen = *plan;
                 chosen_u = u;
             }
         }
-        self.result(b, mech, &chosen, chosen_u)
+        self.result(weapons, &infos, &chosen, chosen_u)
     }
 
-    fn result(&mut self, b: &Battle, mech: UnitId, plan: &Plan, u: f64) -> (Vec<ItemId>, f64, i64) {
+    /// `weapons` is the unit's own list, so the pick keeps its order.
+    fn result(&mut self, weapons: &[ItemId], infos: &[(ItemId, f64, i64, f64, f64)], plan: &Plan, u: f64) -> (Vec<ItemId>, f64, i64) {
         self.last = Some((plan.1, u));
-        (get_weapons(&b.units[mech]).into_iter().filter(|w| plan.0.contains(w)).collect(), u, plan.4)
+        let fires = |w: &ItemId| infos.iter().enumerate().any(|(n, i)| i.0 == *w && plan.0 >> n & 1 == 1);
+        (weapons.iter().copied().filter(fires).collect(), u, plan.4)
+    }
+
+    /// The place in `struck` of (target, side), read the first time it is asked for. With BTSIM_CHECK_CACHES set, checked against a fresh one.
+    fn struck_at(&mut self, b: &Battle, target: UnitId, side: &str) -> usize {
+        if let Some(i) = self.struck.iter().position(|(t, s, _)| *t == target && s == side) {
+            if crate::fasthash::check_caches() {
+                let bits = |rows: &[Struck]| rows.iter().map(|r| (r.p.to_bits(), r.armor.to_bits(), r.structure.to_bits(), r.kills)).collect::<Vec<_>>();
+                assert_eq!(bits(&self.struck[i].2), bits(&struck(&b.units[target], side, None)), "a target changed during one fire decision");
+            }
+            return i;
+        }
+        self.struck.push((target, side.to_string(), struck(&b.units[target], side, None)));
+        self.struck.len() - 1
     }
 }
 
