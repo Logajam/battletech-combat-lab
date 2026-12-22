@@ -1,3 +1,13 @@
+### 2026-12-22 (CR-HYDRA-GEAR) - Hydra decides its gear: stealth, shields, capacitors, aim, mines (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "So you're happy with Hydra being updated to use all new rule capacity since the last time it was updated?"; "Continue until you're happy hydra knows what it's doing."; "On capacitors. A strategy is to fire the capacitor, then spend the next turn hiding to cool down and recharge." The reasoning, every trial and what was dropped: `INTEGRATION__HYDRA.md` "Gear".
+CAUSE of the gap: the gear came in with a fixed stand-in answer for every bot (`stubs.rs`), and Hydra never took over the ones that are choices.
+- NEW FILE `engine/core/src/hydra_gear.rs`: `review_stealth` (End Phase), `raises` (fire phase), `charges`, `aims` (an immobile target only), `mined_hexes` (read by `forces::closed_xy`). Asked through `gladiator_bots.rs`, passed on by `human_bots.rs` in games with people. Switches `HYDRA_STEALTH`, `HYDRA_SHIELD`, `HYDRA_CAPACITOR`, `HYDRA_AIM` (false = as before).
+- RESULTS, new Hydra against the last one: stealth 192 - 128, shields 274 - 217, capacitors 505 - 493, aim 175 - 163.
+- HIDING TO RECHARGE, the owner's idea, built and tried for a lone unit: 268 - 306, so it is not in; why, and what it would need: the same section, backlog H11.
+- The other bots and people's units are untouched. Tests: `engine/core/tests/hydra_gear.rs`; reference battles `hydra_both__cov_shield_raised`, `hydra_both__cov_capacitor_charged`, `hydra_both__ref_Asymptote_vs_HeatGear_seed5`; Hydra's logs that change were re-recorded on purpose. `tools/hydra_scenarios.py --gear` builds the trial 'Mechs.
+- STALE FIGURES (found by the check before the merge; on main since the speed work): `move_select::fd_fingerprint` now covers one-shot weapons fired, charges, shields, pods, systems switched off, an indirect shot declared, and where units with ECM, anti-missile systems or C3 stand (`far_reaching`). The trials that rest on such gear were played again.
+- Certification: the rules whose code only gained a question to Hydra were renewed (what it allows is the same); those already due before this were left due.
+
 ### 2026-12-22 (CR-HYDRA-GLADIATOR-REPEATS) - Hydra and Gladiator stop looking the same things up (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "Keep chipping away, try Hydra and Gladiator next". Both were profiled. CAUSE, as in CR-BOT-REPEATS: facts that hold for a whole choice were read again for every weapon, arc, distance or spot, and large results were copied where they could be shared.
 (1) Legate's damage tables: the four to-hit classes are worked out together (`move_select::range_profiles`), not from scratch four times.

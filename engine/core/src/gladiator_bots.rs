@@ -101,6 +101,14 @@ impl BotSet for GladiatorBots {
         crate::team_settings::with_unit(b, attacker, |b| crate::hydra::shell_hex(b, attacker)).map(|(hex, _)| Some(Aim::Hex(hex)))
     }
 
+    fn raise_shield(&mut self, b: &mut Battle, u: UnitId, arms: &[String], phase: &str) -> Option<Option<String>> {
+        // Hydra weighs its shield (hydra_gear.rs); every other bot follows STUB_RAISE_SHIELD
+        if b.units[u].bot != "hydra" {
+            return None;
+        }
+        Some(crate::team_settings::with_unit(b, u, |b| crate::hydra_gear::raises(b, u, arms, phase)))
+    }
+
     fn hex_declaration(&mut self, b: &mut Battle, ctx: &crate::hex_attack::HexCtx) -> crate::hex_attack::HexChoice {
         let shells = crate::team_settings::with_unit(b, ctx.attacker, |b| crate::hydra::shell_hex(b, ctx.attacker));
         crate::hex_attack::HexChoice { weapons: shells.filter(|(h, _)| *h == ctx.hex).map_or(Vec::new(), |(_, w)| w), twist: None }
@@ -188,6 +196,13 @@ impl BotSet for GladiatorBots {
 
     fn manage_heat_equipment(&mut self, b: &mut Battle) {
         crate::bot_heat_equipment::manage_owned_units(b);
+        // Hydra's stealth systems, weighed for the turn to come (hydra_gear.rs); a person's unit goes by the person's switches
+        for u in 0..b.units.len() {
+            let person = b.units[u].side_name.clone().is_some_and(|n| b.player.is_player(&n));
+            if b.units[u].bot == "hydra" && !person && !b.is_destroyed(u) {
+                crate::team_settings::with_unit(b, u, |b| crate::hydra_gear::review_stealth(b, u));
+            }
+        }
     }
 
     fn choose_tag(&mut self, b: &mut Battle, attacker: UnitId, cands: &[crate::tag::TagCandidate]) -> Option<Option<(UnitId, &'static str)>> {

@@ -504,7 +504,7 @@ fn turn_while_down(b: &mut Battle, mover: UnitId, other: UnitId) {
 
 /// One mech's movement, with the mobile enemies' hexes closed to its ground moves while it moves (p.48).
 pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, turn_number: i64, moves_first: bool) {
-    let blocked: Vec<serde_json::Value> = forces::blocked_xy(b, mover).into_iter().map(|(x, y)| serde_json::json!([x, y])).collect();
+    let blocked: Vec<serde_json::Value> = forces::closed_xy(b, mover).into_iter().map(|(x, y)| serde_json::json!([x, y])).collect();
     b.units[mover].blocked_hex = Some(serde_json::Value::Array(blocked));
     let occ = forces::occupied_labels(b, mover);
     b.units[mover].other_unit_hexes = Some(serde_json::json!(occ));
@@ -533,7 +533,7 @@ pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
 /// Runs `f` with `mover`'s movement context set the way `phase_movement` sets it (the mobile enemies' hexes closed to its
 /// ground moves, the occupied hexes), then cleared. BattleROM uses it to show what a unit that has not moved yet could do.
 pub fn with_move_context<R>(b: &mut Battle, mover: UnitId, f: impl FnOnce(&mut Battle) -> R) -> R {
-    let blocked: Vec<serde_json::Value> = forces::blocked_xy(b, mover).into_iter().map(|(x, y)| serde_json::json!([x, y])).collect();
+    let blocked: Vec<serde_json::Value> = forces::closed_xy(b, mover).into_iter().map(|(x, y)| serde_json::json!([x, y])).collect();
     b.units[mover].blocked_hex = Some(serde_json::Value::Array(blocked));
     let occ = forces::occupied_labels(b, mover);
     b.units[mover].other_unit_hexes = Some(serde_json::json!(occ));
