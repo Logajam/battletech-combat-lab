@@ -12,6 +12,7 @@
 //!   HYDRA_MOVE_ORDER       S3 least to lose first, deciders last ["index": the engine's move index]
 //!   HYDRA_WAITING          a unit out ahead may decline a bad trade [false]
 //!   HYDRA_ATTENTION        the Oracle's attention share          ["range": the range rule]
+//!   HYDRA_LOBBED           artillery, and indirect fire through a spotter that could yet get there (2026-12-22) [false]
 //!   HYDRA_LOOKAHEAD        a lone unit weighs the next turn's ground too (2026-12-22) [0]
 use crate::move_options::Label;
 use crate::battle::{Battle, UnitId};
@@ -41,6 +42,9 @@ pub struct HydraState {
     waited: HashMap<UnitId, (i64, i64)>,
     /// the next turn's ground: per unit, (the turn it last held its fire for a better one, how many times this battle)
     held: HashMap<UnitId, (i64, i64)>,
+    /// where a unit could go and spot from: (the unit, its hex, its facing, its running MP) -> hexes and the movement modifier of getting
+    /// there (`could_spot_from`; emptied when a phase starts)
+    lookouts: HashMap<(UnitId, String, String, i64), std::rc::Rc<Vec<((i64, i64), i64)>>>,
     /// C3: per networked Hydra unit, the expected damage of its planned shots this battle (with the network, without)
     c3_shots: HashMap<UnitId, (f64, f64)>,
 }
@@ -49,6 +53,7 @@ impl HydraState {
     /// The Weapon Attack Phase begins: last turn's fire plans are void.
     pub fn start_fire_phase(&mut self) {
         self.attn = AttentionMemo::default();
+        self.lookouts.clear();
         self.fire.clear();
         self.spots.clear();
     }
@@ -56,6 +61,7 @@ impl HydraState {
     /// The Movement Phase begins: last turn's move-order prices are void.
     pub fn start_movement_phase(&mut self) {
         self.attn = AttentionMemo::default();
+        self.lookouts.clear();
         self.order.clear();
     }
 }
@@ -559,6 +565,10 @@ fn exchange(b: &mut Battle, ev: &mut MoveEvaluator, mover: UnitId, enemy: UnitId
         }
     }
     indirect_exchange(b, &mut IndirectKept::default(), mover, enemy, prepared, &mut out, my_exp, its_exp);
+    let hexes: Vec<(i64, i64)> = prepared.iter().map(|o| o.hex_xy()).collect();
+    for (o, hurt) in out.iter_mut().zip(artillery_danger(b, mover, enemy, &hexes)) {
+        o.1 = o.1.max(hurt * my_exp[0]); // its heat pays for the shell or for its other weapons, not for both
+    }
     out
 }
 
@@ -583,6 +593,131 @@ fn best_spot_extra(b: &Battle, spotters: &[UnitId], t: (i64, i64), th: crate::lo
         .min()
 }
 
+/// FIRE FROM OUT OF SIGHT (switch HYDRA_LOBBED, 2026-12-22): does Hydra count a hex an enemy could get a spotter to as spotted, artillery as a
+/// danger, and the indirect fire of an enemy that has yet to move?
+fn lobbed_counts(b: &Battle) -> bool {
+    !(b.cfg.has("HYDRA_LOBBED") && !b.cfg.b("HYDRA_LOBBED"))
+}
+
+/// Every hex `u` could end its move in, with the smallest movement modifier it could have there (the attacker's, which a spotter passes on).
+fn could_spot_from(b: &mut Battle, u: UnitId) -> std::rc::Rc<Vec<((i64, i64), i64)>> {
+    let m = &b.units[u];
+    let key = (u, m.hex.clone().unwrap_or_default(), m.facing.clone(), crate::mech_state::compute_running_mp(m));
+    if let Some(l) = b.hydra.lookouts.get(&key) {
+        return l.clone();
+    }
+    let mut side = Side::new(b, u, true);
+    let mut at: HashMap<(i64, i64), i64> = HashMap::default();
+    for o in move_select::opponent_options(b, u, &mut side) {
+        let amm = crate::combat::mode_to_amm(o.4);
+        at.entry((o.0, o.1)).and_modify(|a| *a = (*a).min(amm)).or_insert(amm);
+    }
+    // the easiest spots first: a hex is asked about until one of them sees it
+    let mut l: Vec<((i64, i64), i64)> = at.into_iter().collect();
+    l.sort_by_key(|(xy, amm)| (*amm, *xy));
+    let l = std::rc::Rc::new(l);
+    b.hydra.lookouts.insert(key, l.clone());
+    l
+}
+
+/// A hex an enemy could move to see counts as spotted (the owner, 2026-12-22: "I would consider any hex that could be seen by an enemy as
+/// potentially spotted"): the modifiers of the first such spotter, of those still to move. None: no enemy can get a line to it.
+fn possible_spot_extra(b: &mut Battle, spotters: &[UnitId], t: (i64, i64), th: crate::los::Height) -> Option<i64> {
+    if !lobbed_counts(b) {
+        return None;
+    }
+    let mut best: Option<i64> = None;
+    for &f in spotters {
+        if b.units[f].moved_this_turn || b.units[f].hex.is_none() {
+            continue;
+        }
+        let h = crate::los::mech_height(false, crate::mech_state::is_superheavy(&b.units[f]));
+        let from = could_spot_from(b, f);
+        if let Some(x) = from.iter().filter(|(at, _)| *at != t).find_map(|(at, amm)| spot_extra(b, *at, h, *amm, t, th)) {
+            best = Some(best.map_or(x, |b| b.min(x)));
+        }
+    }
+    best
+}
+
+/// The modifiers of the first place a unit yet to move could see `t` from, over standing at a walk (what `artillery_danger` starts from).
+fn own_line(b: &mut Battle, u: UnitId, t: (i64, i64), th: crate::los::Height) -> Option<i64> {
+    if b.units[u].moved_this_turn {
+        return None;
+    }
+    let h = crate::los::mech_height(false, crate::mech_state::is_superheavy(&b.units[u]));
+    let near = crate::weapon_profiles::ARROW_RANGE.0;
+    let from = could_spot_from(b, u);
+    from.iter().filter(|(at, _)| hex_distance(*at, t) >= near).find_map(|(at, amm)| crate::move_eval::pair_info(b, *at, t, h, th).filter(|l| l.los.los).map(|l| l.los.modifier + amm - 1))
+}
+
+/// ARTILLERY AT THE HEX (Core pp.182-183; the owner, 2026-12-22, on units that wait: "What happens if an enemy decides to use indirect fire or
+/// artillery"). Arrow IV, Thumper and Sniper are fired at a hex, so the evaluator, which weighs shots at a unit, read 0 for them everywhere.
+/// Here each of the enemy's launchers with a round left counts for what it is expected to do to a unit in the hex (the callers take that or its
+/// other fire, whichever is more: one heat budget pays for one of them): Gunnery + 4, its movement and
+/// the line's terrain, or the spotter's modifiers where it has no line itself (a spotter it has or could have: `possible_spot_extra`); never the
+/// target's movement. A hit is the full damage; a miss by 1 or 2 lands next door and is the splash. 7 to 17 hexes, give or take the enemy's own
+/// walk while it has yet to move.
+fn artillery_danger(b: &mut Battle, mover: UnitId, enemy: UnitId, hexes: &[(i64, i64)]) -> Vec<f64> {
+    let mut out = vec![0.0; hexes.len()];
+    if !lobbed_counts(b) {
+        return out;
+    }
+    if b.units[enemy].shutdown || is_immobile(&b.units[enemy]) && crate::mech_state::all_crew_unconscious(&b.units[enemy]) {
+        return out;
+    }
+    let gone = crate::ammo::unavailable_weapons(&b.units[enemy]);
+    let mut shells: Vec<(f64, f64)> = Vec::new();
+    for w in crate::damage_resolution::get_weapons(&b.units[enemy]) {
+        if !gone.contains(&w) && crate::weapon_profiles::is_arrow(b, enemy, w) {
+            shells.push((crate::weapon_profiles::arrow_damage(b, enemy, w) as f64, crate::weapon_profiles::splash(b, enemy, w) as f64));
+        }
+    }
+    let Some(e_xy) = xy(b, enemy) else { return out };
+    if shells.is_empty() {
+        return out;
+    }
+    let e_h = crate::attack_resolution::los_height(&b.units[enemy]);
+    let m_h = crate::los::mech_height(false, crate::mech_state::is_superheavy(&b.units[mover]));
+    let their_friends: Vec<UnitId> = crate::forces::standing(b).into_iter().filter(|&f| f != enemy && b.units[f].team == b.units[enemy].team && b.units[f].hex.is_some() && !b.units[f].shutdown).collect();
+    let (slack, amm) = if b.units[enemy].moved_this_turn || is_immobile(&b.units[enemy]) {
+        (0, crate::combat::mode_to_amm(&b.units[enemy].move_mode))
+    } else {
+        (compute_walk_mp(&b.units[enemy]).max(0), 1)
+    };
+    // one launcher shells one hex: each of the side's units carries its share of it (without this all of a lance ran from the same shell)
+    let targets = crate::forces::standing(b).into_iter().filter(|&u| b.units[u].team == b.units[mover].team && b.units[u].hex.is_some()).count().max(1) as f64;
+    let (near, far) = crate::weapon_profiles::ARROW_RANGE;
+    let base = b.units[enemy].gunnery + crate::weapon_profiles::ARROW_TN + amm + b.units[enemy].heat_fire_modifier;
+    let mut at: HashMap<(i64, i64), f64> = HashMap::default();
+    for (i, &to) in hexes.iter().enumerate() {
+        let hurt = match at.get(&to) {
+            Some(v) => *v,
+            None => {
+                let d = hex_distance(to, e_xy);
+                let mut hurt = 0.0;
+                if d + slack >= near && d - slack <= far {
+                    let line = crate::move_eval::pair_info(b, to, e_xy, m_h, e_h);
+                    let extra = match line {
+                        Some(l) if l.los.los => Some(l.los.modifier),
+                        // the launcher itself may yet walk to where it sees the hex, or a friend spots it
+                        _ => own_line(b, enemy, to, m_h).or_else(|| best_spot_extra(b, &their_friends, to, m_h).or_else(|| possible_spot_extra(b, &their_friends, to, m_h))),
+                    };
+                    if let Some(x) = extra {
+                        let hit = crate::combat::hit_probability(base + x);
+                        let close = crate::combat::hit_probability(base + x - 2) - hit;
+                        hurt = shells.iter().map(|(full, splash)| hit * full + close * splash).sum::<f64>() / targets;
+                    }
+                }
+                at.insert(to, hurt);
+                hurt
+            }
+        };
+        out[i] = hurt;
+    }
+    out
+}
+
 /// The indirect-fire estimates of one pair of units (`move_select::IndirectProfile`; None: no indirect weapons), kept while neither
 /// unit's state changes: by (the attacker's movement modifier, the target's, the spotting modifiers).
 #[derive(Default)]
@@ -597,7 +732,7 @@ struct IndirectKept {
 /// hidden LRM boat did nothing, and hiding was perfectly safe even from enemy LRMs with a spotter. Here (Core p.70):
 ///   * DEALT from a hidden hex: the mover's indirect weapons, if a friend sees the enemy now (the best such spotter's
 ///     modifiers; it is assumed to spot, as Hydra's spot plan then decides by price);
-///   * RECEIVED in a hidden hex: the enemy's indirect weapons, if one of its friends would see that hex;
+///   * RECEIVED in a hidden hex: the enemy's indirect weapons, if one of its friends sees that hex or could move to see it;
 ///   * SPOTTING from a hex that sees the enemy: when no friend sees it now, the indirect damage this unit's line would
 ///     open for each hidden friend (one that sees no enemy at all where it stands: the LRM boat waiting for a spotter),
 ///     added to what the hex deals the enemy.
@@ -668,7 +803,7 @@ fn indirect_exchange(b: &mut Battle, kept: &mut IndirectKept, mover: UnitId, ene
         let extra = match received_at.get(&o.label) {
             Some(x) => *x,
             None => {
-                let x = best_spot_extra(b, &their_friends, o_xy, m_h);
+                let x = best_spot_extra(b, &their_friends, o_xy, m_h).or_else(|| possible_spot_extra(b, &their_friends, o_xy, m_h));
                 received_at.insert(o.label.clone(), x);
                 x
             }
@@ -1212,8 +1347,10 @@ impl Ground {
             if let Some(kept) = self.indirect.as_mut() {
                 indirect_exchange(b, kept, self.who, self.at, group, &mut lines, &self.my_exp, &self.its_exp);
             }
-            for (k, l) in at.iter().zip(lines) {
-                out[*k] = l;
+            let hexes: Vec<(i64, i64)> = group.iter().map(|o| o.hex_xy()).collect();
+            let shells = artillery_danger(b, self.who, self.at, &hexes);
+            for ((k, l), hurt) in at.iter().zip(lines).zip(shells) {
+                out[*k] = (l.0, l.1.max(hurt * self.my_exp[0]));
             }
         }
         out
@@ -1271,7 +1408,8 @@ fn next_exchange(b: &mut Battle, mover: UnitId, foes: &[(i64, UnitId, f64, f64)]
         }
         if let Some((_, l)) = best {
             before.0 = before.0.max(p_e * l.1);
-            before.1 += share(my_price * l.0, els);
+            let shells = artillery_danger(b, mover, e, &[here])[0];
+            before.1 += share(my_price * l.0.max(shells), els);
         }
     }
     ((after.0 + before.0) / 2.0, (after.1 + before.1) / 2.0)
@@ -1456,12 +1594,24 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
         let spots = ev.prepare(b, &options);
         responders.push(Responder { unit: u, enemy, counterpart, ev, spots, exp });
     }
-    let names: Vec<String> = responders.iter().map(|r| b.units[r.unit].side_name.clone().unwrap_or_default()).collect();
-
+    // an enemy that answers can also fire over a hill (LRMs through a spotter) or drop artillery on the hex: what that is worth at each spot
     let spots = (PLAYOUT_BUDGET / responders.len()).max(2);
     let short = &short[..short.len().min(spots)];
+    let shorted: Vec<Opt> = short.iter().map(|&i| prepared[i].clone()).collect();
+    let hexes: Vec<(i64, i64)> = shorted.iter().map(|o| o.hex_xy()).collect();
+    let mut unseen: HashMap<UnitId, Vec<(f64, f64)>> = HashMap::default();
+    if lobbed_counts(b) {
+        for r in responders.iter().filter(|r| r.enemy) {
+            let mut lobbed = vec![(0.0, 0.0); shorted.len()];
+            indirect_exchange(b, &mut IndirectKept::default(), mover, r.unit, &shorted, &mut lobbed, my_exp, &r.exp);
+            let shells = artillery_danger(b, mover, r.unit, &hexes);
+            unseen.insert(r.unit, lobbed.iter().zip(shells).map(|(l, s)| (l.1, s * my_exp[0])).collect());
+        }
+    }
+    let names: Vec<String> = responders.iter().map(|r| b.units[r.unit].side_name.clone().unwrap_or_default()).collect();
+
     let mut out = Vec::new();
-    for &i in short {
+    for (k, &i) in short.iter().enumerate() {
         let o = &prepared[i];
         let mut poses = crate::playout::Poses::new();
         let mut lines: HashMap<UnitId, (f64, f64)> = HashMap::default();
@@ -1493,7 +1643,8 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
             if let Some((_, c, (deals, takes))) = answer {
                 if r.enemy {
                     // the mover's line with this enemy: (what I deal it, what it deals me)
-                    lines.insert(r.unit, (takes, deals));
+                    let (lobbed, shells) = unseen.get(&r.unit).map_or((0.0, 0.0), |u| u[k]);
+                    lines.insert(r.unit, (takes, deals.max(lobbed).max(shells)));
                 }
                 let pose = crate::playout::Pose { hex: Some(c.hex.to_string()), facing: c.facing.to_string(), move_mode: c.mode.to_string(), move_fc: c.fc, mp_spent: c.mp_spent, movement_heat: c.movement_heat, moved_this_turn: true };
                 poses.pose(b, r.unit, &pose);
@@ -1647,6 +1798,84 @@ pub fn choose_target(b: &mut Battle, attacker: UnitId) -> Option<UnitId> {
         Some(t) => *t,
         None => crate::forces::choose_target(b, attacker, true, false),
     }
+}
+
+/// HYDRA'S OWN ARTILLERY (Core pp.182-183; 2026-12-22): the hex 7 to 17 away this unit's launchers do the most good at, and the launchers to fire
+/// there. In the Ranged Attack Phase everyone has moved, so a shell at a hex is a shot at a unit that no movement spoils: Gunnery + 4, the
+/// line's terrain, +1 when the unit has already fired at another target. Worth: the full damage on the hex and the splash next door, each at
+/// its unit's price, friends counted against it; a miss is counted as nothing. A launcher fires only with the heat the unit has left under its
+/// cap, a standard round, and, once the torso's twist is fixed, only where it bears.
+pub fn shell_hex(b: &mut Battle, attacker: UnitId) -> Option<(String, Vec<crate::equipment::ItemId>)> {
+    use crate::hex_attack as ha;
+    if b.units[attacker].bot != "hydra" || !lobbed_counts(b) {
+        return None;
+    }
+    let from = xy(b, attacker)?;
+    let mut gone = crate::ammo::unavailable_weapons(&b.units[attacker]);
+    let state = crate::split_fire::state_of(b, attacker).cloned();
+    gone.extend(state.iter().flat_map(|s| s.used.iter().copied()));
+    let launchers: Vec<crate::equipment::ItemId> = crate::damage_resolution::get_weapons(&b.units[attacker]).into_iter().filter(|w| !gone.contains(w) && crate::weapon_profiles::is_arrow(b, attacker, *w)).collect();
+    if launchers.is_empty() {
+        return None;
+    }
+    let (mine, theirs) = ledger(b, attacker);
+    let price = prices_with(&mine, &theirs, &Shape::of(b));
+    let units: Vec<(UnitId, (i64, i64), f64)> = crate::forces::standing(b).into_iter().filter_map(|u| {
+        let p = price.get(&u).copied().unwrap_or(1.0);
+        xy(b, u).map(|at| (u, at, if b.units[u].team == b.units[attacker].team { -p } else { p }))
+    }).collect();
+    // the heat still free under the unit's cap
+    let moved = b.units[attacker].movement_heat;
+    let free = crate::heat::weapon_heat_budget(b, attacker, moved) - state.as_ref().map_or(0, |s| s.heat);
+    let (near, far) = crate::weapon_profiles::ARROW_RANGE;
+    // where: every enemy's hex and the hexes round it (one shell between two units splashes both)
+    let mut spots: Vec<(i64, i64)> = Vec::new();
+    for (_, at, p) in &units {
+        if *p > 0.0 {
+            for h in std::iter::once(*at).chain(hex_geometry::FACING_DELTAS.iter().map(|d| (at.0 + d.0, at.1 + d.1))) {
+                let d = hex_distance(from, h);
+                if (near..=far).contains(&d) && !spots.contains(&h) {
+                    spots.push(h);
+                }
+            }
+        }
+    }
+    let mut best: Option<(f64, String, Vec<crate::equipment::ItemId>)> = None;
+    for h in spots {
+        let Ok(label) = hex_geometry::hex_label(h.0, h.1) else { continue };
+        let Ok(ctx) = ha::prepare(b, attacker, &label, true) else { continue };
+        let bears = |b: &Battle, w: &crate::equipment::ItemId| {
+            if !ctx.secondary {
+                // its first declaration: any twist it may still make
+                return ctx.arc_choices.iter().any(|(k, _)| !crate::attack_resolution::arc_unavailable(&b.units[attacker], k).contains(w));
+            }
+            let facing = hex_geometry::compass_to_facing(&b.units[attacker].facing).unwrap_or(0);
+            let key = crate::arcs::key_for(&crate::arcs::arcs_between(from, h), facing, &crate::arcs::current_action(&b.units[attacker]), &crate::arcs::leg_offsets(&b.units[attacker]));
+            !crate::attack_resolution::arc_unavailable(&b.units[attacker], &key).contains(w)
+        };
+        let mut left = free;
+        let (mut worth, mut firing) = (0.0, Vec::new());
+        for &w in &launchers {
+            let Some(r) = ha::chosen_round(b, attacker, w) else { continue };
+            if r.munition != "standard" || !bears(b, &w) {
+                continue;
+            }
+            let heat = crate::fire_modes::heat(b, attacker, w, &r.plan);
+            let Ok(tn) = ha::weapon_tn(b, &ctx, w, &r) else { continue };
+            let (full, splash) = (crate::weapon_profiles::arrow_damage(b, attacker, w) as f64, crate::weapon_profiles::splash(b, attacker, w) as f64);
+            let blast: f64 = units.iter().map(|(_, at, p)| match hex_distance(*at, h) { 0 => p * full, 1 => p * splash, _ => 0.0 }).sum();
+            let v = crate::combat::hit_probability(tn) * blast;
+            if v > 0.0 && heat <= left {
+                left -= heat;
+                worth += v;
+                firing.push(w);
+            }
+        }
+        if !firing.is_empty() && best.as_ref().is_none_or(|(bv, _, _)| worth > *bv) {
+            best = Some((worth, label, firing));
+        }
+    }
+    best.map(|(_, l, w)| (l, w))
 }
 
 /// SPOTTING (Core p.70; spotting.rs; 2026-11-21, Daniel: "Update Hydra to incorporate the new rules"). Hydra plans the
