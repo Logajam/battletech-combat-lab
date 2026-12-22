@@ -55,7 +55,7 @@
    ],
    "note": "Units, hexes and buildings.",
    "record": "0c2391a620",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-f7b9a043"
   },
   {
    "id": "CR-CMB1-LOS-BASICS",
@@ -221,7 +221,8 @@
     "attack_resolution.rs::prepare_declaration",
     "attack_resolution.rs::arc_unavailable",
     "water.rs::blocked_weapon_ids",
-    "attack_resolution.rs::weapon_attack_tns"
+    "attack_resolution.rs::weapon_attack_tns",
+    "attack_resolution.rs::weapon_attack_tns_by"
    ],
    "proof": "tested",
    "tests": [
@@ -230,7 +231,7 @@
    "note": "Leg weapons fire through the hex that gives the firing 'Mech partial cover.",
    "gap": "leg-own-cover",
    "record": "fd07609a0c",
-   "at": "2026-12-22-4b08153d"
+   "at": "2026-12-22-f7b9a043"
   },
   {
    "id": "CR-CMB1-CHANGING-FIRING-ARCS",

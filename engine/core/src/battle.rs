@@ -242,6 +242,8 @@ pub struct Battle {
     /// off the board). Speed only: emptied whenever the board changes (`board_changed`).
     /// finished movement tables (`movement_table`); speed only, emptied when the board changes
     pub table_memo: std::cell::RefCell<crate::fasthash::HashMap<TableKey, std::sync::Arc<crate::pathfinder::MovementTable>>>,
+    /// `move_options::reduced_options` answers for a unit whose move is only being thought about; speed only, emptied when the board changes
+    pub reach_memo: std::cell::RefCell<Vec<(crate::move_options::ReachKey, std::sync::Arc<crate::move_options::Reached>)>>,
     pub los_memo: std::cell::RefCell<crate::fasthash::HashMap<((i64, i64), (i64, i64), crate::los::Height, crate::los::Height), Option<crate::move_eval::PairInfo>>>,
     /// the older generation of `los_memo` (move_eval.rs `pair_info`): when `los_memo` fills, it becomes this and the old one is dropped; a line
     /// found here moves back. Speed only, emptied with it when the board changes.
@@ -276,6 +278,7 @@ impl Battle {
         self.los_memo.borrow_mut().clear();
         self.los_old.borrow_mut().clear();
         self.table_memo.borrow_mut().clear();
+        self.reach_memo.borrow_mut().clear();
         self.board.psr_terrain = Default::default();
         self.board.hazard_terrain = Default::default();
     }
@@ -358,6 +361,7 @@ impl Battle {
             fd_memo: Default::default(),
             los_old: Default::default(),
             table_memo: Default::default(),
+            reach_memo: Default::default(),
         }
     }
 

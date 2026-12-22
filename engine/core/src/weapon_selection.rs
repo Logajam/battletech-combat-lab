@@ -173,7 +173,7 @@ pub fn fire_candidates(b: &mut Battle, attacker: UnitId, distance: i64, pre_tn: 
             if b.units[attacker].items[w].heat.is_none() && !fire_modes::has_profile(b, attacker, w) {
                 continue;
             }
-            let Some((value, heat_cost)) = planner.as_deref_mut().unwrap().price_for(b, w, distance, pre_tn) else { continue };
+            let Some((value, heat_cost, _)) = planner.as_deref_mut().unwrap().price_for(b, w, distance, pre_tn) else { continue };
             let v = match value_scale {
                 None => value,
                 Some(s) => value * s.get(&w).copied().unwrap_or(1.0),
@@ -181,21 +181,7 @@ pub fn fire_candidates(b: &mut Battle, attacker: UnitId, distance: i64, pre_tn: 
             candidates.push(Candidate { w, value: v, heat: heat_cost });
             continue;
         }
-        let price = |b: &mut Battle| {
-            table_value(b, attacker, w, distance, 0)?;
-            let heat = b.units[attacker].items[w].heat?;
-            let mut tn = pre_tn;
-            if let Some(adj) = tn_adjust {
-                let br = range_bracket(b, attacker, w, distance);
-                tn = PRE_TN_MIN.max(PRE_TN_MAX.min(pre_tn + adj.adjust(b, w, br, None)));
-            }
-            Some((table_value(b, attacker, w, distance, tn).unwrap(), heat))
-        };
-        let priced = match planner.as_deref_mut() {
-            Some(p) => p.ordinary_price(b, attacker, w, distance, pre_tn, price),
-            None => price(b),
-        };
-        let Some((row, heat)) = priced else { continue };
+        let Some((row, heat, _)) = ordinary_shot(b, attacker, w, distance, pre_tn, tn_adjust, planner.as_deref_mut()) else { continue };
         let v = match value_scale {
             None => row,
             Some(s) => row * s.get(&w).copied().unwrap_or(1.0),
@@ -203,6 +189,25 @@ pub fn fire_candidates(b: &mut Battle, attacker: UnitId, distance: i64, pre_tn: 
         candidates.push(Candidate { w, value: v, heat });
     }
     candidates
+}
+
+/// An ordinary weapon's (expected damage, heat, target number without its range modifier) at `distance`, None = it cannot fire there; kept by a
+/// planner that keeps prices (`Planner::ordinary_price`).
+fn ordinary_shot(b: &mut Battle, attacker: UnitId, w: ItemId, distance: i64, pre_tn: i64, tn_adjust: Option<&dyn TnAdjust>, planner: Option<&mut fire_modes::Planner>) -> Option<(f64, i64, i64)> {
+    let price = |b: &mut Battle| {
+        table_value(b, attacker, w, distance, 0)?;
+        let heat = b.units[attacker].items[w].heat?;
+        let mut tn = pre_tn;
+        if let Some(adj) = tn_adjust {
+            let br = range_bracket(b, attacker, w, distance);
+            tn = PRE_TN_MIN.max(PRE_TN_MAX.min(pre_tn + adj.adjust(b, w, br, None)));
+        }
+        Some((table_value(b, attacker, w, distance, tn).unwrap(), heat, tn))
+    };
+    match planner {
+        Some(p) => p.ordinary_price(b, attacker, w, distance, pre_tn, price),
+        None => price(b),
+    }
 }
 
 /// Phase 1's pick (candidate indices) plus Phase 2's padding -> (weapons, expected damage, heat).
@@ -267,7 +272,10 @@ pub fn select_weapons_scaled(b: &mut Battle, attacker: UnitId, distance: i64, pr
 /// unscaled, each with its to-hit number, handed to the other bot's fire control to choose from.
 #[allow(clippy::too_many_arguments)]
 fn other_fire_control(b: &mut Battle, fc: &mut crate::princess_fire::FireControl, attacker: UnitId, distance: i64, pre_tn: i64, dissipation: i64, other_heat: i64, tn_adjust: Option<&dyn TnAdjust>, unavailable: &HashSet<ItemId>, mut planner: Option<&mut Planner>, side: &str, movement_heat: i64) -> (Vec<ItemId>, f64, i64) {
-    let weapons = get_weapons(&b.units[attacker]);
+    let weapons = match planner.as_deref_mut() {
+        Some(p) => p.weapons_of(b, attacker),
+        None => get_weapons(&b.units[attacker]),
+    };
     let mut candidates: Vec<(ItemId, f64, i64, i64)> = Vec::new();
     for &w in &weapons {
         if unavailable.contains(&w) {
@@ -277,24 +285,16 @@ fn other_fire_control(b: &mut Battle, fc: &mut crate::princess_fire::FireControl
             if b.units[attacker].items[w].heat.is_none() && !fire_modes::has_profile(b, attacker, w) {
                 continue;
             }
-            let Some((value, heat_cost, plan)) = planner.as_deref_mut().unwrap().plan_for(b, w, distance, pre_tn) else { continue };
-            let tn = planner.as_deref_mut().unwrap().value(b, w, &plan, distance, pre_tn).unwrap().1;
+            let Some((value, heat_cost, tn)) = planner.as_deref_mut().unwrap().price_for(b, w, distance, pre_tn) else { continue };
             candidates.push((w, value, heat_cost, tn));
             continue;
         }
-        let Some(_) = crate::attack_resolution::table_value(b, attacker, w, distance, 0) else { continue };
-        let Some(heat) = b.units[attacker].items[w].heat else { continue };
-        let mut tn = pre_tn;
-        if let Some(adj) = tn_adjust {
-            let br = range_bracket(b, attacker, w, distance);
-            tn = PRE_TN_MIN.max(PRE_TN_MAX.min(pre_tn + adj.adjust(b, w, br, None)));
-        }
-        let value = crate::attack_resolution::table_value(b, attacker, w, distance, tn).unwrap();
+        let Some((value, heat, tn)) = ordinary_shot(b, attacker, w, distance, pre_tn, tn_adjust, planner.as_deref_mut()) else { continue };
         let rm = weapon_range_mod(b, attacker, w, distance).unwrap();
         candidates.push((w, value, heat, tn + rm));
     }
     let target = planner.as_ref().map(|p| p.target);
-    fc.choose(b, attacker, &candidates, dissipation, other_heat, target, side, movement_heat)
+    fc.choose(b, attacker, &weapons, &candidates, dissipation, other_heat, target, side, movement_heat)
 }
 
 #[cfg(test)]

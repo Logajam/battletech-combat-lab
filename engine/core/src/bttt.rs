@@ -35,9 +35,8 @@
 //! stays) and this does not; an Ultra or Rotary is dropped whole (the engine's declaration carries no shot counts); MASC / supercharger
 //! are used when the best path needs them (`wants_boost`, asked where the engine rolls them) and rolled by the engine's rules; a working
 //! Artemis is any linked one; a unit entering the map from its edge uses Gladiator's move.
-use crate::attack_resolution::{weapon_attack_tns, DeclChoice, DeclCtx};
+use crate::attack_resolution::{weapon_attack_tns_by, DeclChoice, DeclCtx, Gunner};
 use crate::battle::{Battle, UnitId};
-use crate::damage_resolution::get_weapons;
 use crate::drawn_route::UnitWalk;
 use crate::equipment::ItemId;
 use crate::equipment_systems::{boost_multiplier, run_multiplier_by_boosters, system_live};
@@ -196,49 +195,110 @@ fn narced(b: &Battle, target: UnitId) -> bool {
     !b.units[target].narc_pods.is_empty()
 }
 
+/// One weapon as BTTT counts it, before any target or distance.
+#[derive(Clone, Debug, PartialEq)]
+struct Gun {
+    id: ItemId,
+    heat: i64,
+    dps: i64,
+    artemis: bool,
+    streak: bool,
+    /// a cluster weapon's rack, else 1
+    cluster: f64,
+    /// shots at the top rate of fire
+    shots: i64,
+    narc: bool,
+}
+
+/// What stays the same while a unit weighs its places, twists and targets (speed, 2026-12-22: read again for each of them): what it fires with,
+/// its weapons (TAGs left out), its torso options, and how far each enemy asked about can move. Made once per choice.
+struct Known {
+    gunner: Gunner,
+    /// the weapons but the TAGs, in the unit's order; `guns` has those with known damage and heat
+    weapons: Vec<ItemId>,
+    guns: Vec<Gun>,
+    arcs: Vec<ArcAction>,
+    pace: std::cell::RefCell<Vec<(UnitId, i64)>>,
+}
+
+impl Known {
+    fn of(b: &mut Battle, u: UnitId) -> Known {
+        let gunner = Gunner::of(&b.units[u]);
+        let weapons: Vec<ItemId> = gunner.weapons.iter().copied().filter(|w| !crate::tag::is_tag(b, u, *w)).collect();
+        let mut guns = Vec::new();
+        for &id in &weapons {
+            let (heat, dps, rack, artemis) = {
+                let it = &b.units[u].items[id];
+                (it.heat, it.damage_per_shot, it.rack_size, it.artemis.is_some())
+            };
+            let (Some(heat), Some(dps)) = (heat, dps) else { continue };
+            let streak = crate::weapon_rules::is_streak(b, u, id);
+            let cluster = if crate::weapon_rules::is_cluster(b, u, id) { rack.unwrap_or(1).max(1) as f64 } else { 1.0 };
+            let shots = if crate::fire_modes::is_rotary(b, u, id) {
+                ROTARY_SHOTS
+            } else if crate::fire_modes::is_ultra(b, u, id) {
+                ULTRA_SHOTS
+            } else {
+                1
+            };
+            guns.push(Gun { id, heat, dps, artemis, streak, cluster, shots, narc: crate::electronics::is_narc(b, u, id) });
+        }
+        let arcs = crate::arcs::arc_options(&b.units[u], "ranged");
+        Known { gunner, weapons, guns, arcs, pace: Default::default() }
+    }
+
+    /// The farthest `target` could move: walking, running with every booster, or jumping.
+    fn pace(&self, b: &mut Battle, target: UnitId) -> i64 {
+        let kept = self.pace.borrow().iter().find(|(t, _)| *t == target).map(|(_, mp)| *mp);
+        if kept.is_some() && !crate::fasthash::check_caches() {
+            return kept.unwrap();
+        }
+        let mp = compute_walk_mp(&b.units[target]).max(boosted_run(b, target)).max(compute_jump_mp(&b.units[target]));
+        match kept {
+            Some(k) => assert_eq!(k, mp, "an enemy changed while a BTTT unit was choosing"),
+            None => self.pace.borrow_mut().push((target, mp)),
+        }
+        mp
+    }
+
+    /// With BTSIM_CHECK_CACHES set: is all this still so?
+    fn check(&self, b: &mut Battle, u: UnitId) {
+        if crate::fasthash::check_caches() {
+            let now = Known::of(b, u);
+            assert!(self.gunner == now.gunner && self.weapons == now.weapons && self.guns == now.guns && self.arcs == now.arcs, "a BTTT unit changed while it was choosing (unit {})", u);
+        }
+    }
+}
+
 /// The weapons the unit could fire at `target` as it stands (position, torso, movement mode as set): in range, in arc, with a line of sight,
 /// needing no more than 12, with known damage and heat; TAG weapons are not among them (they have their own phase). (BTTT's
 /// `UpdateWeaponsInRange`.)
-fn weapons_in_range(b: &mut Battle, u: UnitId, target: UnitId) -> Vec<W> {
-    let listed = get_weapons(&b.units[u]);
-    let all: Vec<ItemId> = listed.into_iter().filter(|w| !crate::tag::is_tag(b, u, *w)).collect();
-    let Some((tns, _, _)) = weapon_attack_tns(b, u, target, &all, false) else { return vec![] };
+fn weapons_in_range(b: &mut Battle, u: UnitId, target: UnitId, known: &Known) -> Vec<W> {
+    known.check(b, u);
+    let Some((tns, _, _)) = weapon_attack_tns_by(b, u, target, &known.weapons, false, Some(&known.gunner)) else { return vec![] };
     let target_narced = narced(b, target);
     let mut out = Vec::new();
     for (id, tn) in tns {
         if tn > MAX_TN {
             continue;
         }
-        let (heat, dps, rack, artemis) = {
-            let it = &b.units[u].items[id];
-            (it.heat, it.damage_per_shot, it.rack_size, it.artemis.is_some())
-        };
-        let (Some(heat), Some(dps)) = (heat, dps) else { continue };
+        let Some(g) = known.guns.iter().find(|g| g.id == id) else { continue };
         let hit = hit_factor(tn);
-        let streak = crate::weapon_rules::is_streak(b, u, id);
-        let cluster = if crate::weapon_rules::is_cluster(b, u, id) { rack.unwrap_or(1).max(1) as f64 } else { 1.0 };
-        let shots = if crate::fire_modes::is_rotary(b, u, id) {
-            ROTARY_SHOTS
-        } else if crate::fire_modes::is_ultra(b, u, id) {
-            ULTRA_SHOTS
-        } else {
-            1
-        };
-        let ratio_share = if streak { cluster.max(1.0) } else { (cluster * CLUSTER_SHARE).max(1.0) };
-        let value_share = (cluster * if artemis { CLUSTER_SHARE_ARTEMIS } else { CLUSTER_SHARE }).max(1.0);
+        let ratio_share = if g.streak { g.cluster.max(1.0) } else { (g.cluster * CLUSTER_SHARE).max(1.0) };
+        let value_share = (g.cluster * if g.artemis { CLUSTER_SHARE_ARTEMIS } else { CLUSTER_SHARE }).max(1.0);
         let (ratio_dmg, value_dmg);
-        if crate::electronics::is_narc(b, u, id) {
+        if g.narc {
             // worthless at an enemy already Narced, very valuable at one that is not
             let w = if target_narced { 0.0 } else { NARC_WORTH };
             ratio_dmg = w * hit * ratio_share;
             value_dmg = w * hit * value_share;
         } else {
-            let base = (dps as f64).max(MIN_DAMAGE);
-            let rapid = (shots as f64 * CLUSTER_SHARE).max(1.0);
+            let base = (g.dps as f64).max(MIN_DAMAGE);
+            let rapid = (g.shots as f64 * CLUSTER_SHARE).max(1.0);
             ratio_dmg = base * rapid * hit * ratio_share;
             value_dmg = base * value_share * rapid * hit;
         }
-        out.push(W { id, ratio_dmg, value_dmg, tn, heat: heat * shots, streak });
+        out.push(W { id, ratio_dmg, value_dmg, tn, heat: g.heat * g.shots, streak: g.streak });
     }
     out
 }
@@ -285,16 +345,12 @@ struct Aim {
 
 /// The value of the unit's present position (placed by `what_if`) against `target` with its torso as set. `moving`: the movement phase
 /// (the enemy's chance to walk away counts, and `bonus` is the position bonus); else the shooting phase.
-fn aim_here(b: &mut Battle, u: UnitId, target: UnitId, moving: bool, bonus: f64) -> Aim {
-    let ws = weapons_in_range(b, u, target);
+fn aim_here(b: &mut Battle, u: UnitId, target: UnitId, moving: bool, bonus: f64, known: &Known) -> Aim {
+    let ws = weapons_in_range(b, u, target, known);
     let fire = choose_weapons(b, u, &ws);
     let mut value = weapon_value(&ws, &fire);
     // the enemy may still move away: only while it has yet to move, and only in the movement phase
-    let (walk_t, jump_t, moved) = {
-        let t = &b.units[target];
-        (compute_walk_mp(t), compute_jump_mp(t), t.moved_this_turn)
-    };
-    let can_move = if moving && !moved { walk_t.max(boosted_run(b, target)).max(jump_t) } else { 0 };
+    let can_move = if moving && !b.units[target].moved_this_turn { known.pace(b, target) } else { 0 };
     if can_move > 0 {
         value /= 1.0 + ENEMY_MOVE_DISCOUNT * can_move as f64;
     }
@@ -311,8 +367,7 @@ fn aim_here(b: &mut Battle, u: UnitId, target: UnitId, moving: bool, bonus: f64)
 
 /// The torso actions BTTT tries against an enemy seen from `pos` facing `facing`: centre, left, right; with the arms flipped for the centre
 /// when the enemy is in the rear arc and the unit can flip them (BTTT flips only when the torso is not twisted).
-fn actions_vs(b: &Battle, u: UnitId, pos: Hex, facing: i64, goal: Hex) -> Vec<ArcAction> {
-    let opts = crate::arcs::arc_options(&b.units[u], "ranged");
+fn actions_vs(opts: &[ArcAction], pos: Hex, facing: i64, goal: Hex) -> Vec<ArcAction> {
     let flip_ok = opts.iter().any(|a| a.flip && a.twist == 0 && a.turret.is_none());
     let rear = relative_angle(pos, facing, goal).abs() > 120.0;
     let mut tw: Vec<i64> = opts.iter().filter(|a| a.turret.is_none()).map(|a| a.twist).collect();
@@ -327,15 +382,15 @@ fn actions_vs(b: &Battle, u: UnitId, pos: Hex, facing: i64, goal: Hex) -> Vec<Ar
 }
 
 /// The best torso action's aim (the unit placed as `what_if` left it): a twist must beat the centre outright to be chosen.
-fn best_twist(b: &mut Battle, u: UnitId, target: UnitId, moving: bool, bonus: f64) -> (ArcAction, Aim) {
+fn best_twist(b: &mut Battle, u: UnitId, target: UnitId, moving: bool, bonus: f64, known: &Known) -> (ArcAction, Aim) {
     let (Some(pos), Some(goal)) = (xy(b, u), xy(b, target)) else {
         return (ArcAction { twist: 0, flip: false, turret: None }, Aim { value: 0.0, ws: vec![], fire: vec![] });
     };
     let facing = facing_of(b, u);
     let mut best: Option<(ArcAction, Aim)> = None;
-    for a in actions_vs(b, u, pos, facing, goal) {
+    for a in actions_vs(&known.arcs, pos, facing, goal) {
         b.units[u].arc_action = Some(a.clone());
-        let aim = aim_here(b, u, target, moving, bonus);
+        let aim = aim_here(b, u, target, moving, bonus, known);
         if best.as_ref().is_none_or(|(_, x)| aim.value > x.value) {
             best = Some((a, aim));
         }
@@ -524,7 +579,7 @@ fn position_bonus(b: &mut Battle, u: UnitId, target: UnitId, lim: &Limits, st: &
 
 // ---- movement ---------------------------------------------------------------------------------------------------------------------
 /// The value of landing at `st` (a position and facing) by a jump from where the move began, or 0 where the engine does not let the unit land.
-fn jump_value(b: &mut Battle, u: UnitId, target: UnitId, lim: &Limits, jumps: &Jumps, st: &WalkState) -> f64 {
+fn jump_value(b: &mut Battle, u: UnitId, target: UnitId, lim: &Limits, jumps: &Jumps, st: &WalkState, known: &Known) -> f64 {
     let Some(j) = jumps else { return 0.0 };
     if !j.contains_key(&st.state()) {
         return 0.0;
@@ -532,19 +587,19 @@ fn jump_value(b: &mut Battle, u: UnitId, target: UnitId, lim: &Limits, jumps: &J
     let st = as_jump(lim.start, st);
     what_if(b, u, Some((&st, "Jump")), None, |b| {
         let bonus = position_bonus(b, u, target, lim, &st, "Jump");
-        best_twist(b, u, target, true, bonus).1.value
+        best_twist(b, u, target, true, bonus, known).1.value
     })
 }
 
 /// The value of standing at `st` against `target`: the best torso action, the position bonus counted.
-fn value_at(b: &mut Battle, u: UnitId, target: UnitId, lim: &Limits, jumps: &Jumps, st: &WalkState) -> f64 {
+fn value_at(b: &mut Battle, u: UnitId, target: UnitId, lim: &Limits, jumps: &Jumps, st: &WalkState, known: &Known) -> f64 {
     if lim.jumping(st) {
-        return jump_value(b, u, target, lim, jumps, st);
+        return jump_value(b, u, target, lim, jumps, st, known);
     }
     let mode = lim.mode(st);
     what_if(b, u, Some((st, mode)), None, |b| {
         let bonus = position_bonus(b, u, target, lim, st, mode);
-        best_twist(b, u, target, true, bonus).1.value
+        best_twist(b, u, target, true, bonus, known).1.value
     })
 }
 
@@ -593,7 +648,7 @@ impl Walk<'_> {
 }
 
 /// BTTT's walk toward one enemy: every position on the way is valued, the best one's steps are returned with its value.
-fn walk_toward(b: &mut Battle, u: UnitId, target: UnitId, uw: &UnitWalk, blocked: &HashSet<Hex>, lim: &Limits, jumps: &Jumps) -> (f64, Vec<Step>) {
+fn walk_toward(b: &mut Battle, u: UnitId, target: UnitId, uw: &UnitWalk, blocked: &HashSet<Hex>, lim: &Limits, jumps: &Jumps, known: &Known) -> (f64, Vec<Step>) {
     let Some(goal) = xy(b, target) else { return (0.0, vec![]) };
     let start = {
         let w0 = Walker { board: &b.board, blocked, level_limit: uw.level_limit, budget: WALK_BUDGET, backward_mp: None };
@@ -604,7 +659,7 @@ fn walk_toward(b: &mut Battle, u: UnitId, target: UnitId, uw: &UnitWalk, blocked
     let (mut best_value, mut best_steps) = (0.0_f64, Vec::<Step>::new());
     let mut turning = 0_i64;
     while walk.steps.len() < MAX_STEPS {
-        let v = value_at(b, u, target, lim, jumps, &walk.cur);
+        let v = value_at(b, u, target, lim, jumps, &walk.cur, known);
         if v > best_value {
             best_value = v;
             best_steps = walk.steps.clone();
@@ -632,7 +687,7 @@ fn walk_toward(b: &mut Battle, u: UnitId, target: UnitId, uw: &UnitWalk, blocked
                 if i == 2 || i == 3 {
                     continue;
                 }
-                let v = value_at(b, u, target, lim, jumps, &walk.cur);
+                let v = value_at(b, u, target, lim, jumps, &walk.cur, known);
                 if v > best_value {
                     best_value = v;
                     best_steps = walk.steps.clone();
@@ -660,6 +715,7 @@ struct Plan {
 }
 
 fn plan_move(b: &mut Battle, mover: UnitId, uw: &UnitWalk, lim: &Limits) -> Option<Plan> {
+    let known = Known::of(b, mover);
     let jumps = jump_states(b, mover, uw);
     // a hex any other unit stands in is never entered
     let mut blocked: HashSet<Hex> = uw.blocked.clone();
@@ -671,7 +727,7 @@ fn plan_move(b: &mut Battle, mover: UnitId, uw: &UnitWalk, lim: &Limits) -> Opti
     let enemies: Vec<UnitId> = crate::forces::enemies_of(b, mover).into_iter().filter(|e| xy(b, *e).is_some()).collect();
     let (mut best_value, mut best_steps, mut best_target) = (0.0_f64, Vec::<Step>::new(), None);
     for e in enemies {
-        let (v, steps) = walk_toward(b, mover, e, uw, &blocked, lim, &jumps);
+        let (v, steps) = walk_toward(b, mover, e, uw, &blocked, lim, &jumps, &known);
         if v > best_value {
             (best_value, best_steps, best_target) = (v, steps, Some(e));
         }
@@ -692,7 +748,7 @@ fn plan_move(b: &mut Battle, mover: UnitId, uw: &UnitWalk, lim: &Limits) -> Opti
         let arrival = end.clone();
         for k in 1..=6 {
             let f = WalkState { facing: (arrival.facing + k).rem_euclid(6), ..arrival.clone() };
-            let v = jump_value(b, mover, target, lim, &jumps, &f);
+            let v = jump_value(b, mover, target, lim, &jumps, &f, &known);
             if v > best_v {
                 best_v = v;
                 end = f;
@@ -797,10 +853,11 @@ pub fn move_pick(b: &Battle, candidates: &[UnitId]) -> Option<UnitId> {
 /// weapon to fire at it.
 pub fn choose_target(b: &mut Battle, attacker: UnitId) -> Option<UnitId> {
     let enemies: Vec<UnitId> = crate::forces::enemies_of(b, attacker).into_iter().filter(|e| xy(b, *e).is_some()).collect();
+    let known = Known::of(b, attacker);
     let mut best: Option<(f64, i64, UnitId)> = None;
     for e in enemies {
         let (value, heat, any) = what_if(b, attacker, None, None, |b| {
-            let (_, a) = best_twist(b, attacker, e, false, 0.0);
+            let (_, a) = best_twist(b, attacker, e, false, 0.0, &known);
             (a.value, a.fire.iter().map(|&i| a.ws[i].shot_heat()).sum::<i64>(), !a.fire.is_empty())
         });
         if !any {
@@ -819,9 +876,10 @@ pub fn choose_target(b: &mut Battle, attacker: UnitId) -> Option<UnitId> {
 pub fn choose_declaration(b: &mut Battle, ctx: &DeclCtx, attacker: UnitId, target: UnitId) -> DeclChoice {
     let rear = relative_angle(ctx.a_hex, ctx.a_facing, ctx.t_hex).abs() > 120.0;
     let flip_ok = ctx.arc_choices.iter().any(|(_, a)| a.flip && a.twist == 0 && a.turret.is_none());
+    let known = Known::of(b, attacker);
     let mut best: Option<(f64, Aim, crate::arcs::ArcKey, ArcAction)> = None;
     for (key, action) in ctx.arc_choices.iter().filter(|(_, a)| a.turret.is_none() && a.flip == (a.twist == 0 && rear && flip_ok)) {
-        let aim = what_if(b, attacker, None, Some(action.clone()), |b| aim_here(b, attacker, target, false, 0.0));
+        let aim = what_if(b, attacker, None, Some(action.clone()), |b| aim_here(b, attacker, target, false, 0.0, &known));
         if best.as_ref().is_none_or(|(v, ..)| aim.value > *v) {
             best = Some((aim.value, aim, key.clone(), action.clone()));
         }

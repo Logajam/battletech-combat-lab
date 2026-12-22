@@ -254,9 +254,11 @@ pub fn arm_aes_modifier(mech: &Mech, locations: &[String]) -> i64 {
 
 pub fn has_targeting_computer(mech: &Mech) -> bool {
     let dead: HashSet<ItemId> = mech.destroyed_slot_info.values().filter_map(|i| i.instance_id).collect();
+    // nearly every slot is settled by its last letter, without building the upper-case name (speed, 2026-12-22)
+    let may_be = |name: &str| name.bytes().rev().find(|c| *c != b' ').is_some_and(|c| !c.is_ascii() || c.eq_ignore_ascii_case(&b'R'));
     mech.crits.values().any(|slots| {
         slots.iter().any(|s| match s {
-            Slot::Item(i) => mech.items[*i].name.replace(' ', "").to_uppercase().ends_with("TARGETINGCOMPUTER") && !dead.contains(i),
+            Slot::Item(i) => may_be(&mech.items[*i].name) && mech.items[*i].name.replace(' ', "").to_uppercase().ends_with("TARGETINGCOMPUTER") && !dead.contains(i),
             _ => false,
         })
     })
@@ -375,7 +377,7 @@ pub struct Adjuster {
     /// the aim is a targeting computer's at a MOBILE target: only weapons the computer serves aim, pulse weapons do not, and its -1 is not taken
     pub aim_mobile: bool,
     pub tc: bool,
-    pub locs: WeaponLocs,
+    pub locs: std::rc::Rc<WeaponLocs>,
     pub underwater: Option<HashSet<ItemId>>,
     /// C3 (p.198; c3.rs): the closest network member's distance to the target and whether hostile ECM degrades the link
     pub c3: Option<(i64, bool)>,
@@ -388,14 +390,19 @@ pub struct Adjuster {
 }
 
 pub fn tn_adjuster(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&str>, cover_modifier: i64) -> Adjuster {
+    let a = &b.units[attacker];
+    adjuster_with(b, attacker, target, aim, cover_modifier, has_targeting_computer(a), std::rc::Rc::new(weapon_locations(a)))
+}
+
+fn adjuster_with(b: &Battle, attacker: UnitId, target: UnitId, aim: Option<&str>, cover_modifier: i64, tc: bool, locs: std::rc::Rc<WeaponLocs>) -> Adjuster {
     Adjuster {
         attacker,
         stealth: equip::range_stealth_bonus(&b.units[target]),
         aim: aim.map(|s| s.to_string()),
         aim_adjust: aim.map_or(0, |a| aimed_tn_adjust(a, cover_modifier, is_immobile(&b.units[target]))),
         aim_mobile: aim.is_some() && !is_immobile(&b.units[target]),
-        tc: has_targeting_computer(&b.units[attacker]),
-        locs: weapon_locations(&b.units[attacker]),
+        tc,
+        locs,
         underwater: None,
         c3: None,
         mortar: 0,
@@ -556,6 +563,26 @@ pub fn weapon_attack_parts(b: &mut Battle, attacker: UnitId, target: UnitId, w: 
 /// aimed at the hex (no target movement, prone or partial cover modifier). Shared by `single_attack_tn` (TAG) and the
 /// Princess / CASPAR deployment's damage estimate (`princess_deploy`, MegaMek's getDeployDamage).
 pub fn weapon_attack_tns(b: &mut Battle, attacker: UnitId, target: UnitId, weapons: &[ItemId], at_hex: bool) -> Option<(Vec<(ItemId, i64)>, i64, String)> {
+    weapon_attack_tns_by(b, attacker, target, weapons, at_hex, None)
+}
+
+/// What a unit fires with, wherever it stands and whatever it fires at: it changes only with damage or a turned turret.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Gunner {
+    pub weapons: Vec<ItemId>,
+    locs: std::rc::Rc<WeaponLocs>,
+    legs: Vec<(String, i64)>,
+    tc: bool,
+}
+
+impl Gunner {
+    pub fn of(m: &Mech) -> Gunner {
+        Gunner { weapons: get_weapons(m), locs: std::rc::Rc::new(weapon_locations(m)), legs: arcs::leg_offsets(m), tc: has_targeting_computer(m) }
+    }
+}
+
+/// `weapon_attack_tns`, with the attacker's `Gunner` when the caller keeps it (a bot that tries many places and torso twists).
+pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, weapons: &[ItemId], at_hex: bool, gunner: Option<&Gunner>) -> Option<(Vec<(ItemId, i64)>, i64, String)> {
     let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
     if a_hex == t_hex {
@@ -571,14 +598,20 @@ pub fn weapon_attack_tns(b: &mut Battle, attacker: UnitId, target: UnitId, weapo
     let (cond_mod, unavailable, cond_note) = conditions.unwrap();
     let a_water = water::state(b, attacker);
     let t_water = water::state(b, target);
-    let w_locs = weapon_locations(&b.units[attacker]);
-    let all = get_weapons(&b.units[attacker]);
-    let blocked = water::blocked_weapon_ids(&b.units[attacker], &all, &w_locs, a_water, t_water, false)?;
+    let read;
+    let gunner = match gunner {
+        Some(g) => g,
+        None => {
+            read = Gunner::of(&b.units[attacker]);
+            &read
+        }
+    };
+    let blocked = water::blocked_weapon_ids(&b.units[attacker], &gunner.weapons, &gunner.locs, a_water, t_water, false)?;
     let a_facing = hex_geometry::compass_to_facing(&b.units[attacker].facing).unwrap();
-    let key = arcs::key_for(&arcs::arcs_between(a_hex, t_hex), a_facing, &arcs::current_action(&b.units[attacker]), &arcs::leg_offsets(&b.units[attacker]));
+    let key = arcs::key_for(&arcs::arcs_between(a_hex, t_hex), a_facing, &arcs::current_action(&b.units[attacker]), &gunner.legs);
     let mut unavailable = unavailable;
     unavailable.extend(blocked);
-    unavailable.extend(arc_unavailable(&b.units[attacker], &key));
+    unavailable.extend(arcs::unavailable(&b.units[attacker], &gunner.weapons, &gunner.locs, &key));
     unavailable.extend(shielded_weapon_ids(&b.units[attacker]));
     unavailable.extend(crate::grapple::blocked_weapon_ids(b, attacker, target));
     let distance = hex_distance(a_hex, t_hex);
@@ -593,7 +626,7 @@ pub fn weapon_attack_tns(b: &mut Battle, attacker: UnitId, target: UnitId, weapo
     };
     let a = &b.units[attacker];
     let pre_tn = a.gunnery + combat::mode_to_amm(&a.move_mode) + los_mod + a.heat_fire_modifier + equip::own_attack_modifier(a) + cond_mod + own;
-    let adjust = with_range_adjuster(tn_adjuster(b, attacker, target, None, cover), &b.units[attacker], a_water);
+    let adjust = with_range_adjuster(adjuster_with(b, attacker, target, None, cover, gunner.tc, gunner.locs.clone()), &b.units[attacker], a_water);
     let mut tns = Vec::new();
     for &w in weapons {
         let rm = weapon_selection::weapon_range_mod(b, attacker, w, distance);

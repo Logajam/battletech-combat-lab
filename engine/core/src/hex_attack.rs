@@ -350,7 +350,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
             aim_adjust: 0,
             aim_mobile: false,
             tc: ar::has_targeting_computer(&b.units[attacker]),
-            locs: w_locs,
+            locs: w_locs.into(),
             underwater: None,
             c3: None,
             mortar: 0,

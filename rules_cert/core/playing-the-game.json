@@ -515,12 +515,13 @@
    "status": "correct",
    "code": [
     "attack_resolution.rs::weapon_attack_tns",
+    "attack_resolution.rs::weapon_attack_tns_by",
     "attack_resolution.rs::run_ranged_phase"
    ],
    "proof": "read",
    "note": "The shooter's Gunnery is the first item of every ranged number.",
    "record": "7d2ff7a356",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-f7b9a043"
   },
   {
    "id": "CR-PLAY-PILOTING-SKILL-ROLLS",

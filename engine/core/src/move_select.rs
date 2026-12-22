@@ -909,7 +909,7 @@ pub fn opponent_options(b: &mut Battle, other: UnitId, them: &mut Side) -> Vec<S
     let mult = crate::equipment_systems::boost_multiplier(b, other, true);
     let saved = b.units[other].run_mp_multiplier;
     b.units[other].run_mp_multiplier = mult;
-    let (opts, notes) = move_options::reduced_options(b, other, &HashSet::default(), None, None);
+    let (opts, notes) = move_options::possible_ends(b, other);
     b.units[other].run_mp_multiplier = saved;
     them.notes = notes;
     opts
