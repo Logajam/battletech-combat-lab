@@ -93,6 +93,11 @@ pub struct Group {
     pub other: Option<UnitId>,
     pub moves_first: bool,
     pub foes: Vec<UnitId>,
+    /// `foes`, in the same order, as they stand while the unit thinks: (hex, walking MP still to come, 0 once it has moved). Nothing moves or
+    /// is damaged during one choice, and a `Group` lives for one (speed, 2026-12-22: both were worked out again for every spot).
+    stand: Vec<((i64, i64), i64)>,
+    /// the hex to face for each order of enemies met so far: the search for their middle runs up to 1,000 steps, and there are only a few orders
+    middles: std::cell::RefCell<Vec<(Vec<(i64, i64)>, Option<(i64, i64)>)>>,
     pub friends: Vec<UnitId>,
     support_value: f64,
     anti_crowding: i64,
@@ -117,7 +122,8 @@ impl Group {
         let anti_crowding = beh["anti_crowding"].as_i64().unwrap_or(0);
         let enemies_to_face = beh["facing_enemies"].as_i64().unwrap_or(DEFAULT_ENEMIES_TO_FACE).max(1);
         let group_on = b.cfg.b("PRINCESS_GROUP");
-        let mut g = Group { mover, other, moves_first, foes, friends, support_value, anti_crowding, enemies_to_face, anchor: None, group_on };
+        let mut g = Group { mover, other, moves_first, foes, stand: Vec::new(), middles: Default::default(), friends, support_value, anti_crowding, enemies_to_face, anchor: None, group_on };
+        g.stand = g.foes.iter().map(|f| g.stand_of(b, *f)).collect();
         g.anchor = g.find_anchor(b);
         g
     }
@@ -130,8 +136,19 @@ impl Group {
         b.units[foe].moved_this_turn || is_immobile(&b.units[foe])
     }
 
-    fn adjusted(&self, b: &Battle, foe: UnitId, raw: i64) -> i64 {
-        raw + if self.has_moved(b, foe) { 0 } else { compute_walk_mp(&b.units[foe]) }
+    fn stand_of(&self, b: &Battle, foe: UnitId) -> ((i64, i64), i64) {
+        (Self::foe_xy(b, foe), if self.has_moved(b, foe) { 0 } else { compute_walk_mp(&b.units[foe]) })
+    }
+
+    /// `foes` with their kept `stand`. With BTSIM_CHECK_CACHES set, each is checked against a fresh one.
+    fn standing_foes<'a>(&'a self, b: &'a Battle) -> impl Iterator<Item = (UnitId, (i64, i64), i64)> + 'a {
+        let check = crate::fasthash::check_caches();
+        self.foes.iter().zip(&self.stand).map(move |(&f, &kept)| {
+            if check {
+                assert_eq!(kept, self.stand_of(b, f), "an enemy changed while a Princess unit was choosing its move");
+            }
+            (f, kept.0, kept.1)
+        })
     }
 
     fn foe_xy(b: &Battle, f: UnitId) -> (i64, i64) {
@@ -141,12 +158,12 @@ impl Group {
     /// (enemy, raw distance) - PathRanker.findClosestEnemy.
     pub fn nearest(&self, b: &Battle, spot: (i64, i64), min_distance: i64) -> Option<(UnitId, i64)> {
         let mut best: Option<(i64, UnitId, i64)> = None;
-        for &foe in &self.foes {
-            let raw = hex_distance(spot, Self::foe_xy(b, foe));
+        for (foe, xy, lead) in self.standing_foes(b) {
+            let raw = hex_distance(spot, xy);
             if raw < min_distance {
                 continue;
             }
-            let adj = self.adjusted(b, foe, raw);
+            let adj = raw + lead;
             if best.is_none_or(|(a, _, _)| adj < a) {
                 best = Some((adj, foe, raw));
             }
@@ -165,10 +182,16 @@ impl Group {
                 return Some(Self::foe_xy(b, f));
             }
         }
-        let mut ranked: Vec<UnitId> = self.foes.clone();
-        ranked.sort_by_key(|f| self.adjusted(b, *f, hex_distance(spot, Self::foe_xy(b, *f))).max(0));
-        let points: Vec<(i64, i64)> = ranked.iter().take(self.enemies_to_face as usize).map(|f| cols_rows(Self::foe_xy(b, *f))).collect();
-        geometric_median(&points).map(|(c, r)| xy_of(c, r))
+        let mut ranked: Vec<(i64, (i64, i64))> = self.standing_foes(b).map(|(_, xy, lead)| ((hex_distance(spot, xy) + lead).max(0), xy)).collect();
+        ranked.sort_by_key(|r| r.0);
+        let points: Vec<(i64, i64)> = ranked.iter().take(self.enemies_to_face as usize).map(|r| r.1).collect();
+        // kept by the ORDER of the points too: the search adds decimals, and another order may round differently
+        if let Some((_, kept)) = self.middles.borrow().iter().find(|(of, _)| *of == points) {
+            return *kept;
+        }
+        let middle = geometric_median(&points.iter().map(|p| cols_rows(*p)).collect::<Vec<_>>()).map(|(c, r)| xy_of(c, r));
+        self.middles.borrow_mut().push((points, middle));
+        middle
     }
 
     fn find_anchor(&self, b: &mut Battle) -> Option<(i64, i64)> {

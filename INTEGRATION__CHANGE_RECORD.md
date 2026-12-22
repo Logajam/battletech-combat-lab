@@ -1,3 +1,10 @@
+### 2026-12-22 (CR-PRINCESS-MIDDLE) - Princess finds the middle of the enemy once an order, not once a spot (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: "Profile Princess". CAUSE of the cost (about 60 % of a Princess 4v4 by instructions): what cannot change while one unit chooses its move was worked out again for every spot. Chiefly the hex to face, the middle of the nearest enemies, found by a search of up to 1,000 steps (about 400 on average here); also each enemy's hex and walking MP.
+`princess_modern::Group`, which lives for one choice, now keeps `stand` (each enemy's hex and the walking MP it has left to use) and `middles` (the hex to face for each order of enemies met; the order is part of the key because the search adds decimals). With BTSIM_CHECK_CACHES on, `stand` is checked against a fresh one at every use. CASPAR uses the same code.
+Measured by instructions (valgrind, one battle, same seed): Princess 4v4 60.5 % less (2,489 to 983 million); Gladiator unchanged. By processor time a Princess 4v4 was about 35 % faster.
+Results: 80 scenarios (2 battles, 8 turns) and 20 full battles (Princess, CASPAR, Gladiator, Hydra) gave the same records before and after, with the check on. The reference battles are for the merge's check run.
+MegaMek (the owner: "check to see if the same loops are in play in the java based code"; read at commit 4a420bd, 2026-12-21; not run or timed): yes. `PathRanker.rankPaths` ranks every valid path; for each, `BasicPathRanker.rankPath` calls `UnitsMedianCoordinateCalculator.getEnemiesMedianCoordinate`, which sorts the enemies and runs `Coords.median` (the same search, same limit of 1,000), with nothing kept between paths; `findClosestEnemy` also re-reads each enemy's walking MP for each path.
+
 ### 2026-12-22 (CR-SPREAD-NUMBERS) - A hit spread carries the armor and structure it is summed over (REVIEW PENDING (higher-level model))
 The owner, 2026-12-22: "Keep going, try the damage location sums next". CAUSE of the cost (about 9 % of a Gladiator 4v4): a hit spread (what a shot at one side may strike) held copies of the locations' names, and every sum over it looked each name up again, about a million times in two turns.
 (1) `structure_weight::Row` holds the chance, the armor and the structure, read when the spread is made; every caller uses its spread at once, on the unit as it stands. The hit tables hand out their fixed names (`once_pure`, `physical::table_rolls`) with no copies.
@@ -66,7 +73,7 @@ NOT fixed: the size of a run in memory (backlog, LONG RUNS). The reference battl
 
 ### 2026-12-22 (CR-UNIT-TYPES-SPEC-1) - The build spec for tracked vehicles
 The owner, 2026-12-22: "whats the next set of questions needed to create this build spec?", then his answers (plan Section 15a). New file `INTEGRATION__UNIT_TYPES_SPEC_1.md`: groundwork, tracked vehicles and hex
-sharing in 25 steps with rules records, code places and tests; the shrinking bases of the 2026-11-21 play mockup redone as hexes that fit exactly; his weapon-grid places checked against the 500 files. Plan Section 16 sets
+sharing in 26 steps, and a browser size and speed limit every type must meet, with rules records, code places and tests; the shrinking bases of the 2026-11-21 play mockup redone as hexes that fit exactly; his weapon-grid places checked against the 500 files. Plan Section 16 sets
 Core's building rules beside TW's for him; he then put off buildings that can be entered, for every unit type. Documents only.
 
 ### 2026-12-22 (CR-UNIT-TYPES-PLAN) - The plan for vehicles, infantry, ProtoMechs, QuadVees and LAMs
@@ -78,7 +85,8 @@ a tapped destination is the one selection that does not centre (Section 8a). Que
 themselves). The other 13 answered later that day, worked in under Section 2: tracked first and one type at a time, all six bots drive vehicles (a shared toughness figure for each kind of unit),
 trailers and beast infantry in, half-size ProtoMech bases with a team setting, converting from the inspector, pods as active weapons that resolve before infantry, submarines on VTOL movement; the build
 order is now fifteen stages and a buildings track. Four per-unit exceptions in Total Warfare win over Core's shared rules ("Use all four"). Then A-Pods apart from B-Pods: "Armed" by default in
-the Weapons tab, going off by themselves on a leg or swarm attack (Section 6k; 74 actions). Nothing open. Documents only: no code,
+the Weapons tab, going off by themselves on a leg or swarm attack (Section 6k; 74 actions). Button homes, the same day: shaking off
+a swarm on context button 1; let go, jettison and unhitch on context button 2, which otherwise is Back up when moving and Weapons when firing (BACKLOG P42, 'Mechs too); Load above Unload by the carrier (loading is the carrier's act, corrected). Documents only: no code,
 no data added, nothing for the 2026-12-25 release. Pointers in BACKLOG (C6, N7, QuadVees), TASK_SPECS T17 and UI_DECISION_HOMES Section 13.
 
 ### 2026-12-22 (CR-SAVED-MAP-LIST) - A saved map can be one of the maps in a map list (REVIEW PENDING (higher-level model))
