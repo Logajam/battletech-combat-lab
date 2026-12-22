@@ -93,17 +93,16 @@ pub fn resolve_hit_location(b: &mut Battle, u: UnitId, loc_roll: i64, facing: &s
 }
 
 /// One hit-location lookup with no dice: the table row, quad leg names translated (a bot's lookahead uses it).
-pub fn once_pure(b: &Battle, u: UnitId, loc_roll: i64, facing: &str) -> String {
-    let loc = lookup(table_for(facing), loc_roll).to_string();
+pub fn once_pure(b: &Battle, u: UnitId, loc_roll: i64, facing: &str) -> &'static str {
+    let loc = lookup(table_for(facing), loc_roll);
     let t = &b.units[u].mech_type;
-    if (t == "quad" || t == "quadvee") && matches!(loc.as_str(), "Left Arm" | "Right Arm" | "Left Leg" | "Right Leg") {
-        return match loc.as_str() {
+    if (t == "quad" || t == "quadvee") && matches!(loc, "Left Arm" | "Right Arm" | "Left Leg" | "Right Leg") {
+        return match loc {
             "Left Arm" => "Front Left Leg",
             "Right Arm" => "Front Right Leg",
             "Left Leg" => "Rear Left Leg",
             _ => "Rear Right Leg",
-        }
-        .to_string();
+        };
     }
     loc
 }
