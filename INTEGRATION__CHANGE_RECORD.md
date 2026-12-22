@@ -1,3 +1,8 @@
+### 2026-12-22 (CR-LEGATE-FREE-AFTER-PICK) - Legate frees a unit's tables once it has picked (REVIEW PENDING (higher-level model))
+The owner, 2026-12-22: a unit scores its options against ONE fixed set of foe spots, keeps the answer, and "memory usage should only increase at an N rate."
+Cause: `legate.rs` kept every unit's per-option table (`Unit::rows`) and its per-foe evaluators (`Unit::evals`) alive until the whole estimate ended, so all units x all foes x options were held at once (units squared), though a unit's table is not read again after it has picked. Fix: `half_round` clears both right after a unit's proposals are made (the foes' spots change before the next pick, so almost nothing was reused).
+Measured with `tools/stress_harness.py` (32x17 valley, 2 turns): 16 a side 126 -> 92 MB, 24 a side 207 -> 111 MB, times unchanged (2.6 -> 2.5 s, 5.4 -> 5.4 s). 24v24 for 3 turns: 261 -> 120 MB, result file identical apart from the seconds. Reference battles unchanged expected (no dice or answers touched).
+
 ### 2026-12-22 (CR-TAG-SIMULTANEOUS-HARNESS) - Simultaneous attacks reach the TAG phase; a stress harness; where the turn time goes (REVIEW PENDING (higher-level model))
 The owner, 2026-12-21: the simultaneous rule covers the TAG phase too ("Also yes"). `tag.rs` `designation_units` now asks each team's whole list in a row when `SIMULTANEOUS_ATTACKS` is on (`attack_resolution::team_blocks`); off, nothing changes.
 `tools/stress_harness.py N [N ...] [--turns T] [--board B] [--bot BOT]` (backlog 2d (e)): builds a mirrored N-a-side battle, plays T turns, prints seconds and peak memory a size. Sizes ascend because the peak is a high-water mark of the whole run.
