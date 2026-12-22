@@ -292,7 +292,7 @@ pub fn force_posture(b: &mut Battle, mover: UnitId, group: &Group) -> String {
 /// HexPropertiesMap.at: (concealment, concealment edge, partial cover, heat sink).
 fn hex_properties(b: &Battle, label: &str) -> (i64, bool, bool, bool) {
     let hexes = &b.board.hexes;
-    let concealment = |l: &str| crate::los::target_woods_modifier(crate::los::woods_density(&hexes[l]).as_deref());
+    let concealment = |l: &str| crate::los::target_woods_modifier(crate::los::woods_density(&hexes[l]));
     let conceal = concealment(label);
     let mut edge = false;
     if conceal > 0 {

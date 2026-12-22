@@ -244,7 +244,7 @@
     "tests/c3_master_tag.rs"
    ],
    "record": "5e9d2dd71b",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-WEQ2-C3-NETWORK-DESIGNATION",
@@ -281,7 +281,7 @@
     "tests/c3_master_tag.rs"
    ],
    "record": "0608634343",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-WEQ2-C3-BOOSTED",
@@ -416,7 +416,7 @@
     "tests/tc_aim.rs"
    ],
    "record": "f2b08781f5",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4ef0a3a0"
   },
   {
    "id": "CR-WEQ2-WATCHDOG-CEWS",

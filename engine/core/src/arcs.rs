@@ -275,28 +275,29 @@ pub fn arc_keys(arcs: &[i64; 6], facing: i64, actions: &[ArcAction], legs: &[(St
 }
 
 /// 'turret', 'turret:<loc>', 'rear', 'leg', 'left_arm', 'right_arm' or 'torso'.
-pub fn weapon_class(mech: &Mech, weapon: ItemId, locations: &[String]) -> String {
+pub fn weapon_class(mech: &Mech, weapon: ItemId, locations: &[String]) -> std::borrow::Cow<'static, str> {
     let w = &mech.items[weapon];
     if w.turret_mounted && has_quad_turret(mech) && mech_turret_of(mech, locations).is_none() {
         return "turret".into();
     }
     if w.turret_mounted {
         if let Some(loc) = mech_turret_of(mech, locations) {
-            return format!("turret:{}", loc);
+            return format!("turret:{}", loc).into();
         }
     }
     if w.rear_mounted {
         return "rear".into();
     }
-    let locs: HashSet<&str> = locations.iter().map(|s| s.as_str()).collect();
-    if !locs.is_empty() && locs.iter().all(|l| mech.leg_locations.iter().any(|x| x == l)) {
+    let Some(first) = locations.first() else { return "torso".into() };
+    if locations.iter().all(|l| mech.leg_locations.contains(l)) {
         return "leg".into();
     }
-    if locs.len() == 1 && locs.contains("Left Arm") {
-        return "left_arm".into();
-    }
-    if locs.len() == 1 && locs.contains("Right Arm") {
-        return "right_arm".into();
+    if locations.iter().all(|l| l == first) {
+        match first.as_str() {
+            "Left Arm" => return "left_arm".into(),
+            "Right Arm" => return "right_arm".into(),
+            _ => {}
+        }
     }
     "torso".into()
 }

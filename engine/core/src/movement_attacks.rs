@@ -149,7 +149,11 @@ pub fn end_of_movement_triggers(b: &mut Battle, u: UnitId) -> Vec<(String, i64)>
 
 /// Worth of `damage` in 5-point groups rolled on `table` against `side`.
 pub fn table_worth(b: &Battle, damage: i64, mech: UnitId, table: &str, side: &str) -> f64 {
-    let mut w = crate::physical::Worth::new(b, mech, false);
+    table_worth_by(b, &mut crate::physical::Worth::new(b, mech, false), damage, table, side)
+}
+
+/// The same with the target's `Worth` (not relative) given: what a point of damage on each table is worth, worked out once for many blows.
+pub fn table_worth_by(b: &Battle, w: &mut crate::physical::Worth, damage: i64, table: &str, side: &str) -> f64 {
     // Python: sum(...) of floats
     let mut terms = Vec::new();
     for g in groupings(damage) {

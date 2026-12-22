@@ -355,6 +355,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
             c3: None,
             mortar: 0,
             grapple: 0,
+            aes: Default::default(),
         },
         &b.units[attacker],
         a_water,

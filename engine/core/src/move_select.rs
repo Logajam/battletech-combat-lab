@@ -115,6 +115,8 @@ struct RangedFor {
     target: UnitId,
     cond: Option<(i64, HashSet<usize>, String)>,
     fixed: Option<(HashSet<usize>, i64)>,
+    /// the to-hit number in `fixed` before `extra_tn` and the limits
+    unclamped: i64,
     adjust: std::rc::Rc<crate::attack_resolution::Adjuster>,
     planner: crate::fire_modes::Planner<'static>,
     scale_on: bool,
@@ -142,7 +144,16 @@ impl RangedFor {
         let scale_on = b.cfg.f("MOVEMENT_STRUCTURE_WEIGHT") != 1.0;
         let dissipation = compute_heat_dissipation(&b.units[attacker]);
         let other = crate::heat::other_heat(b, attacker);
-        RangedFor { attacker, target, cond, fixed: None, adjust, planner, scale_on, scales: None, memo: HashMap::default(), move_heat, amm, tmm, legs, extra_tn, dissipation, other }
+        RangedFor { attacker, target, cond, fixed: None, unclamped: 0, adjust, planner, scale_on, scales: None, memo: HashMap::default(), move_heat, amm, tmm, legs, extra_tn, dissipation, other }
+    }
+
+    /// The same estimate at another to-hit modifier: what does not depend on it is kept.
+    fn set_extra_tn(&mut self, extra_tn: i64) {
+        self.extra_tn = extra_tn;
+        self.memo.clear();
+        if let Some((_, pre_tn)) = &mut self.fixed {
+            *pre_tn = crate::weapon_selection::PRE_TN_MIN.max(crate::weapon_selection::PRE_TN_MAX.min(self.unclamped + extra_tn));
+        }
     }
 
     fn ranged(&mut self, b: &mut Battle, distance: i64, held: &HashSet<usize>) -> f64 {
@@ -154,11 +165,13 @@ impl RangedFor {
             blocked.extend(crate::ammo::unavailable_weapons(&b.units[self.attacker]));
             blocked.extend(crate::fire_modes::jammed_ids(&b.units[self.attacker]));
             blocked.extend(crate::weapon_profiles::array_gun_ids(b, self.attacker));
-            blocked.extend(crate::attack_resolution::arc_unavailable(&b.units[self.attacker], &key));
+            let m = &b.units[self.attacker];
+            blocked.extend(arcs::unavailable(m, &get_weapons(m), &self.adjust.locs, &key));
             let a = &b.units[self.attacker];
             let pre = a.gunnery + self.amm + self.tmm + a.heat_fire_modifier + cond.0 + crate::equipment_systems::own_attack_modifier(a);
             let pre_tn = crate::weapon_selection::PRE_TN_MIN.max(crate::weapon_selection::PRE_TN_MAX.min(pre + self.extra_tn));
             self.fixed = Some((blocked, pre_tn));
+            self.unclamped = pre;
         }
         let (blocked, pre_tn) = self.fixed.clone().unwrap();
         let mut unavailable: Vec<usize> = blocked.union(held).copied().collect();
@@ -284,19 +297,26 @@ fn future_damage_fresh(b: &mut Battle, attacker: UnitId, target: UnitId) -> f64 
 }
 
 /// range_profile: [damage at distance 0, 1, 2, ...] on `target`, target dead ahead, in movement-score units; empty for a
-/// unit that cannot fire. extra_tn: a to-hit modifier on top of the usual.
-pub fn range_profile(b: &mut Battle, attacker: UnitId, target: UnitId, extra_tn: i64) -> Vec<f64> {
+/// unit that cannot fire. One list for each of `extra_tns`, a to-hit modifier on top of the usual: all else is worked out once
+/// for the lot (speed, 2026-12-22).
+pub fn range_profiles(b: &mut Battle, attacker: UnitId, target: UnitId, extra_tns: std::ops::Range<i64>) -> Vec<Vec<f64>> {
     if b.units[attacker].shutdown || is_immobile(&b.units[attacker]) {
-        return vec![];
+        return extra_tns.map(|_| vec![]).collect();
     }
-    let mut rf = RangedFor::new(b, attacker, target, extra_tn);
+    let mut rf = RangedFor::new(b, attacker, target, extra_tns.start);
     let weapons = get_weapons(&b.units[attacker]);
     let none = HashSet::default();
-    let mut out = vec![0.0];
-    for d in 1..=max_distance(b, attacker, &weapons) {
-        out.push(rf.ranged(b, d, &none));
+    let far = max_distance(b, attacker, &weapons);
+    let mut all = Vec::new();
+    for extra in extra_tns {
+        rf.set_extra_tn(extra);
+        let mut out = vec![0.0];
+        for d in 1..=far {
+            out.push(rf.ranged(b, d, &none));
+        }
+        all.push(out);
     }
-    out
+    all
 }
 
 // =============================================================================================================
@@ -929,7 +949,6 @@ fn modeled_reply(b: &mut Battle, c: &Opt, rc: &mut ReplyCtx, them: &mut Side, me
     // `me` is the first mover, `them` the second: here the second mover is the one choosing.
     let assumed = assumed_enemy_search(b, mover);
     let other_flag = b.units[other].prone || is_immobile(&b.units[other]);
-    let mut cands: Vec<Candidate>;
     let rows: Vec<(f64, Candidate)>;
     {
         let reply_rows = |b: &mut Battle, ev2: &mut MoveEvaluator, them: &Side, me: &Side, states: &[Opt], psr: &PsrMap| -> Vec<(f64, Candidate)> {
@@ -970,20 +989,20 @@ fn modeled_reply(b: &mut Battle, c: &Opt, rc: &mut ReplyCtx, them: &mut Side, me
             rc.reply_psr = psr;
         }
     }
-    cands = rows.iter().map(|(_, c)| c.clone()).collect();
+    let (scores, cands): (Vec<f64>, Vec<Candidate>) = rows.into_iter().unzip();
     let mut best_score: Option<f64> = None;
-    let mut best: Option<Candidate> = None;
+    let mut best: Option<&Candidate> = None;
     let mut any_damage = false;
-    for (score, cand) in &rows {
+    for (score, cand) in scores.iter().zip(&cands) {
         if cand.dealt > 0.0 {
             any_damage = true;
         }
         let key = round9(*score);
         if best.is_none() || key > best_score.unwrap() {
             best_score = Some(key);
-            best = Some(cand.clone());
-        } else if key == best_score.unwrap() && cand.distance < best.as_ref().unwrap().distance {
-            best = Some(cand.clone());
+            best = Some(cand);
+        } else if key == best_score.unwrap() && cand.distance < best.unwrap().distance {
+            best = Some(cand);
         }
     }
     if rc.index2.is_some() {
@@ -999,13 +1018,9 @@ fn modeled_reply(b: &mut Battle, c: &Opt, rc: &mut ReplyCtx, them: &mut Side, me
         }
     }
     if any_damage {
-        return best;
+        return best.cloned();
     }
     // Nothing deals damage from here: the second mover would fall back to closing.
-    let mut by_key: HashMap<(Label, &'static str, &'static str, i64), Candidate> = HashMap::default();
-    for c2 in &cands {
-        by_key.insert(c2.key4(), c2.clone());
-    }
     let prepared2 = rc.prepared2.clone();
     let fb = closing_fallback(b, other, rc.ev2.defender, them, &prepared2, terrain_xy, &|_| 0.0, Some(terrain_xy));
     let fb = match fb {
@@ -1018,12 +1033,12 @@ fn modeled_reply(b: &mut Battle, c: &Opt, rc: &mut ReplyCtx, them: &mut Side, me
             nearest_to(b, &pool, terrain_xy, None).clone()
         }
     };
-    let mut hit = by_key.get(&(fb.label.clone(), fb.facing_compass, fb.mode, fb.fc)).cloned();
+    // (the last one, where two rows share a state)
+    let mut hit = cands.iter().rev().find(|c| c.hex == fb.label && c.facing == fb.facing_compass && c.mode == fb.mode && c.fc == fb.fc).cloned();
     if hit.is_none() && cands.len() < rc.prepared2.len() {
         // A grid search didn't look at the fallback's spot: score it now (None without LOS, as before).
         hit = rc.ev2.evaluate(b, &c.label, c.facing_compass, c.fc, c.mode, c.mp_spent, std::slice::from_ref(&fb), true).into_iter().next();
     }
-    cands.clear();
     hit
 }
 
