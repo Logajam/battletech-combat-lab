@@ -19,7 +19,7 @@
     "tests/core_cert.rs::two_always_hits_thirteen_never"
    ],
    "record": "09380abbcd",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-MISC-MOVE-1-ZERO-MP-NOT-IMMOBILE",
@@ -86,7 +86,7 @@
    ],
    "proof": "read",
    "record": "5becbb3f8a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-MISC-COMBAT-1-OWN-HEX-TERRAIN-NOT-INTERVENING",
@@ -180,7 +180,7 @@
    ],
    "note": "One unit after another declares; damage waits until all have.",
    "record": "8d99a1932a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-MISC-COMBAT-8-PARTIAL-COVER",
@@ -223,7 +223,7 @@
     "tests/drawn_stand_charge.rs"
    ],
    "record": "ec9485fdf6",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-MISC-COMBAT-11-CHARGE-COUNTS-TARGET-HEX",
@@ -278,7 +278,7 @@
    "proof": "read",
    "note": "When a push may be made at all is under CR-CMB2-PUSH.",
    "record": "99ce5acae3",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-MISC-DMG-1-EMPTY-LOCATION-CRIT-TRANSFERS",
@@ -304,7 +304,7 @@
    ],
    "proof": "read",
    "record": "0c8a865d07",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-MISC-DMG-3-GYRO-NOT-DESTRUCTION",
@@ -344,7 +344,7 @@
    ],
    "proof": "read",
    "record": "c0f4235ceb",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-MISC-DMG-6-DESTROYED-MECHS-REMOVED",
@@ -479,7 +479,7 @@
    ],
    "note": "Ordinary ECM never matters; an Angel field over the shooter or the target does.",
    "record": "63ca10b98a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-APX-DEV-BACKWARD-COMPATIBILITY",

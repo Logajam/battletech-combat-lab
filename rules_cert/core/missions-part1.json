@@ -115,7 +115,7 @@
    ],
    "note": "The standard way of moving on. The restrictive way is for missions that name it; none exists here.",
    "record": "2b1c4b4217",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MSN1-MASTER-COMPLICATIONS-TABLE",
@@ -551,7 +551,7 @@
    ],
    "note": "The standard way of moving on. The restrictive way is for missions that name it; none exists here.",
    "record": "f0d4df5899",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MSN1-EMPLACEMENT-PLACEMENT",
@@ -573,7 +573,7 @@
    "proof": "read",
    "note": "Every unit's sheet can be opened by either side at any time.",
    "record": "8a5e456afb",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-MSN1-HIDDEN-INFORMATION",

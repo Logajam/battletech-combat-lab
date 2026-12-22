@@ -114,7 +114,7 @@
    "note": "Nothing in the electronics code asks what is under water.",
    "gap": "electronics-water",
    "record": "fc91715b72",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-ACTIVE-PROBES-GENERAL",
@@ -133,7 +133,7 @@
     "conditions"
    ],
    "record": "2dab32c33a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-STANDARD-ACTIVE-PROBES",
@@ -149,7 +149,7 @@
    "proof": "tested",
    "note": "Stopped by any hostile ECM field over the prober or its target.",
    "record": "4e4d56b1a4",
-   "at": "2026-12-22-ca4c5906",
+   "at": "2026-12-22-c524643f",
    "tests": [
     "tests/core_cert.rs::any_ecm_field_blinds_a_probe"
    ]
@@ -167,7 +167,7 @@
    "proof": "tested",
    "note": "As the standard probes, but only an Angel field stops it.",
    "record": "e9b02c9906",
-   "at": "2026-12-22-ca4c5906",
+   "at": "2026-12-22-c524643f",
    "tests": [
     "tests/core_cert.rs::any_ecm_field_blinds_a_probe"
    ]
@@ -189,7 +189,7 @@
    ],
    "note": "A building in the hex is not damaged (see buildings).",
    "record": "690b434cf0",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-ARTEMIS-IV",
@@ -207,7 +207,7 @@
     "tests/ecm_by_radius.rs"
    ],
    "record": "8475d21da9",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-ARTEMIS-V",
@@ -225,7 +225,7 @@
     "tests/ecm_by_radius.rs"
    ],
    "record": "90e14c198f",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-C3-COMPUTER",
@@ -244,7 +244,7 @@
     "tests/c3_master_tag.rs"
    ],
    "record": "5e9d2dd71b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-C3-NETWORK-DESIGNATION",
@@ -281,7 +281,7 @@
     "tests/c3_master_tag.rs"
    ],
    "record": "0608634343",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-C3-BOOSTED",
@@ -298,7 +298,7 @@
     "tests/c3_rules.rs"
    ],
    "record": "442db4abab",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-C3I",
@@ -333,7 +333,7 @@
    ],
    "note": "More than one suite working at once gives nothing extra.",
    "record": "03478524a9",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-ECM-SUITE",
@@ -355,7 +355,7 @@
    ],
    "note": "Artemis, C3, Narc and probes all go by the field's radius.",
    "record": "e749f7eb6b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-ANGEL-ECM",
@@ -376,7 +376,7 @@
     "tests/core_cert.rs::any_ecm_field_blinds_a_probe"
    ],
    "record": "36d95bdc02",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-TAG",
@@ -416,7 +416,7 @@
     "tests/tc_aim.rs"
    ],
    "record": "f2b08781f5",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-WATCHDOG-CEWS",
@@ -466,7 +466,7 @@
     "tests/armor_types.rs"
    ],
    "record": "8a22c7222d",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-BALLISTIC-REINFORCED-ARMOR",
@@ -667,7 +667,7 @@
    "proof": "read",
    "note": "No special rules.",
    "record": "ee8aeb2142",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-XXL-ENGINE",
@@ -696,7 +696,7 @@
    "proof": "read",
    "note": "No special rules.",
    "record": "86f07fe3d0",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-HD-GYRO",
@@ -806,7 +806,7 @@
    ],
    "proof": "read",
    "record": "976bbf54b3",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-STRUCTURE-GENERAL",
@@ -821,7 +821,7 @@
    "proof": "read",
    "note": "No special rules.",
    "record": "f26b664355",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-COMPOSITE-STRUCTURE",
@@ -1102,7 +1102,7 @@
    ],
    "note": "Scans and hidden units are not in the game.",
    "record": "871962c69e",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-CHAMELEON-LPS",
@@ -1120,7 +1120,7 @@
     "tests/activated_gear.rs"
    ],
    "record": "014bd2ccfa",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-NULL-SIGNATURE",
@@ -1138,7 +1138,7 @@
     "tests/activated_gear.rs"
    ],
    "record": "3a17c27663",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-STEALTH-ARMOR-SYSTEM-ENTRY",
@@ -1156,7 +1156,7 @@
     "tests/activated_gear.rs"
    ],
    "record": "7406ae889b",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-WEQ2-VOID-SIGNATURE",

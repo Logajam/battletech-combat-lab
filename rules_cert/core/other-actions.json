@@ -209,7 +209,7 @@
    "proof": "read",
    "note": "A water hex's level is its bottom, so the depth counts in the fall.",
    "record": "2bc71fb63a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-OTH-DISPLACEMENT-SPECIAL",
@@ -225,7 +225,7 @@
    "proof": "read",
    "note": "Off the map is destroyed; three levels up stops it. A building stops it as well (passive buildings).",
    "record": "3ed91ca23a",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-OTH-DOMINO-EFFECT",
@@ -437,7 +437,7 @@
    "proof": "read",
    "note": "One roll at the highest number, after the falls.",
    "record": "d2e447dcc4",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-c524643f"
   },
   {
    "id": "CR-OTH-UNCONSCIOUSNESS",

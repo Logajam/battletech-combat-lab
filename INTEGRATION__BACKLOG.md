@@ -355,7 +355,8 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
   `rules_cert/gaps.json`), each with cause, how often it is met and the size of the fix. Found while fixing: after a mine stops a move, the new plan may
   start in any facing (`mine_replan` plans like a stand); the page has a careful-stand action (`opt careful`) with no button.
 - N10 (rest), SPECIAL AMMUNITION left: the Arrow IV homing TAG surcharge in BV (Core errata v0.1). Bots choosing the rounds: Section 4 B.
-- C2. FULL BUILDING RULES, BRIDGES, FUEL TANKS, ELEVATORS (G22; Daniel: "probably a discussion first"). These three still stop
+- C2. FULL BUILDING RULES, BRIDGES, FUEL TANKS, ELEVATORS (G22; Daniel: "probably a discussion first"; 2026-12-22: no buildings that can be entered yet, for any unit type;
+  Core beside TW in `INTEGRATION__UNIT_TYPES_PLAN.md` Section 16). These three still stop
   a map loading (`terrain_rules.rs` `UNSUPPORTED_FEATURES`). Solaris arena maps are walled (their east / west edges are all
   building): arenas need a deployment zone inside (Daniel's call).
 - C3. Terrain and weather beyond what is built (ice, thin snow and map fires are built, CR-GA1): deep snow (refused today), the
