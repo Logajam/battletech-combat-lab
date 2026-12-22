@@ -567,6 +567,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-win-rate-range) RESULTS TAB HONESTY 2026-12-22**: `lab_results.js` `wilson95` / `leadByChance` / `leadText` / `driversText`, `play_report.js` `teamDrivers`; Change Record CR-WIN-RATE-RANGE.
 - **(cr-duke) DUKE, MAKAMEK'S BOT 2026-12-19**: `duke.rs` (all of it: the departures list at its top against MakaMek's `src/MakaMek.Bots` at 17ae50d), `princess_fire.rs` `FireControl::sum_all`, the hooks in `gladiator_bots.rs`, `clubs.rs` gate, `lab_options.js` sliders; Change Record CR-DUKE; its shutdown, `heat.rs` `overheat_checks` + `duke::power_request`, CR-DUKE-SHUTDOWN.
 - (cr-watch) Watching a bots' battle: `take_human_teams`, the live step feed (`feed_item`, `poll_feed`, playworker feed), `play_playback.js` (pacing, camera, bar, sound hooks): Change Record CR-WATCH; online watchers (relay watch seats, lab_online.js WATCHERS, `onlineWatchBoot`).
 - (cr-sound1) Basic sounds, play_sound.js and its calls (play_map.js taps, play_controls.js toggles and Menu, play_panels.js `togglePhys`, play_playback.js hooks): Change Record CR-SOUND1.

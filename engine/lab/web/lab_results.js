@@ -87,20 +87,62 @@ async function runBatch() {
   }
 }
 
+// ---- HOW SURE A WIN RATE IS, and who played (the owner, 2026-12-22: the Results tab must be honest about how sure a win rate is and what it depends on)
+// The 95% Wilson interval of WINS out of N battles, as [low, high] between 0 and 1; null with no battles. DRAWS: the win rate is wins / ALL battles
+// (runs.rs `summary`), so a draw is a battle the team did not win, here as there.
+function wilson95(wins, n) {
+  if (!(n > 0)) return null;
+  const z = 1.959964, p = wins / n, d = 1 + z * z / n, mid = (p + z * z / (2 * n)) / d, half = z / d * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+  return [wins <= 0 ? 0 : Math.max(0, mid - half), wins >= n ? 1 : Math.min(1, mid + half)];
+}
+// "55%, range 34% to 74%"
+function winRateText(wins, n) {
+  const r = wilson95(wins, n);
+  return r ? `${pct(wins / n)}, range ${pct(r[0])} to ${pct(r[1])}` : "no battles";
+}
+// How often two EVEN sides would end at least this far apart in the battles one of them won (draws left out): the exact two-sided coin-toss
+// (sign) test, which holds for a handful of battles too, where the interval's approximation calls 4 to 0 a sure lead.
+function leadByChance(a, b) {
+  const n = a + b, top = Math.max(a, b);
+  let ln = -n * Math.LN2, sum = 0;                        // ln = the log of the chance of exactly i wins, from i = n down
+  for (let i = n; i >= top; i--) { sum += Math.exp(ln); ln += Math.log(i / (n - i + 1)); }
+  return Math.min(1, 2 * sum);
+}
+// The line under the win bar: two teams whose lead could be chance ("" = nothing to say: three teams or more, or a lead chance does not explain)
+function leadText(s) {
+  const t = Object.entries(s.teams);
+  if (t.length !== 2 || !s.battles) return "";
+  const [[an, a], [bn, b]] = t, decided = a.wins + b.wins, many = (k) => `${k} battle${k === 1 ? "" : "s"}`;
+  if (!decided) return `Too close to call at ${many(s.battles)}: every one was a draw.`;
+  if (leadByChance(a.wins, b.wins) < 0.05) return "";
+  return `Too close to call at ${many(s.battles)}${s.draws ? ` (${decided} decided)` : ""}: ${an} ${a.wins}, ${bn} ${b.wins}. ${a.wins === b.wins ? "Neither side leads." : "A lead this size could be chance."}`;
+}
+// Who played a team, from the run's own setup (so a reopened file shows its own bots, not the Units page's). `drivers` is written by a PLAYED game
+// (play_report.js `teamDrivers`), whose setup files the person's team under a bot; otherwise the team's bot, with any bot its units name for themselves.
+function driversText(t) {
+  if (!t) return "not recorded";
+  const own = Array.isArray(t.drivers) ? t.drivers : (t.units || []).map((u) => u.bot || t.bot || "gladiator");      // gladiator: the engine's default (runs.rs)
+  const all = [...new Set(own.map((b) => String(b).toLowerCase()))];
+  return all.length ? all.map(botLabel).join(" + ") + (all.length > 1 ? " (mixed)" : "") : "not recorded";
+}
+
 async function drawResults() {
-  const total = lab.runSetup.battles;
+  const total = lab.runSetup.battles, ranSetup = lab.runSetup, filtered = Object.keys(lab.filter).length > 0;       // what THIS answer is about, whatever is opened while it is awaited
   const res = await api("results", { run: lab.run, filter: lab.filter, from: 1, to: total, bucket: bucketFor(total) });
   if (res.error) { setStatus(res.error); return; }
   drawFilterForm(res);
   const s = res.summary, all = res.all;
-  const filtered = Object.keys(lab.filter).length > 0;
   $("filter-note").textContent = filtered ? `${res.matching} of ${all.battles} battles match: the statistics below are theirs.` : `${all.battles} battles.`;
   const n = Math.max(1, s.battles);
   const teams = Object.entries(s.teams);
-  $("winbar").innerHTML = teams.map(([name, t]) => `<div style="width:${100 * t.wins / n}%;background:${colourOf(name)}" title="${esc(name)}: ${t.wins} wins"></div>`).join("")
+  $("winbar").innerHTML = teams.map(([name, t]) => `<div style="width:${100 * t.wins / n}%;background:${colourOf(name)}" title="${esc(name)}: ${t.wins} wins (${winRateText(t.wins, s.battles)})"></div>`).join("")
     + `<div style="width:${100 * s.draws / n}%;background:var(--face)" title="Draws: ${s.draws}"></div>`;
+  $("win-call").textContent = filtered ? "A selected subset: these win rates and ranges describe the battles picked, not the matchup." : leadText(s);
+  $("win-note").textContent = "Win rate = wins out of all battles; a draw is not a win. " + (filtered ? "Show all gives the matchup's own win rate and range."
+    : "Range = where the win rate could plausibly lie, allowing for luck (95% Wilson interval). It holds for these bots, maps and settings only: another bot can turn the result round.");
   $("stats").innerHTML = teams.map(([name, t]) => `<fieldset><legend><span style="color:${colourOf(name)}">&#9632;</span> ${esc(name)}</legend><dl>
-      <dt>Wins</dt><dd>${t.wins} (${pct(t.win_rate)})</dd>
+      <dt>Wins</dt><dd>${t.wins} (${winRateText(t.wins, s.battles)})</dd>
+      <dt>Played by</dt><dd>${esc(driversText(ranSetup.teams.find((x) => x.name === name)))}</dd>
       <dt>Losses</dt><dd>${s.battles - t.wins - s.draws}</dd>
       <dt>Damage dealt, average</dt><dd>${t.mean_damage_dealt.toFixed(1)}</dd>
       <dt>Units lost, average</dt><dd>${t.mean_units_lost.toFixed(2)}</dd>
@@ -422,8 +464,10 @@ function demoSummary(lines) {
   for (const t of DEMO.setup.teams.map((x) => x.name)) {
     const wins = lines.filter((l) => l.winner === t).length;
     const mean = (k) => lines.reduce((s, l) => s + (l.teams[t][k] || 0), 0) / n;
+    const pair = (k, i) => lines.reduce((s, l) => s + ((l.teams[t][k] || [])[i] || 0), 0) / n;      // [left, full]
     const at = lines.reduce((s, l) => s + l.teams[t].attacks, 0), hi = lines.reduce((s, l) => s + l.teams[t].hits, 0);
-    teams[t] = { wins, win_rate: wins / n, mean_damage_dealt: mean("damage_dealt"), mean_units_lost: mean("units_lost"), mean_hp_left: mean("final_hp"), max_hp: mean("max_hp"), hit_rate: at ? hi / at : 0 };
+    teams[t] = { wins, win_rate: wins / n, mean_damage_dealt: mean("damage_dealt"), mean_units_lost: mean("units_lost"), mean_hp_left: mean("final_hp"), max_hp: mean("max_hp"), hit_rate: at ? hi / at : 0,
+      mean_armor_left: pair("armor", 0), max_armor: pair("armor", 1), mean_structure_left: pair("structure", 0), max_structure: pair("structure", 1) };
   }
   return { battles: lines.length, teams, draws: lines.filter((l) => l.winner === "Draw").length, hit_turn_cap: lines.filter((l) => l.capped).length,
     max_turns: DEMO.setup.max_turns, mean_turns: lines.reduce((s, l) => s + l.turns, 0) / n, mean_battle_seconds: lines.reduce((s, l) => s + l.seconds, 0) / n };

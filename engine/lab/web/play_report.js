@@ -28,14 +28,25 @@ function watchReplay() {
   catch (e) { showCard('<b>Watch replay</b><div class="msg">This browser will not hand the replay over (storage is full or off).</div>'); return; }
   toLab("index.html?replay=1", "tab");
 }
+// WHO PLAYED EACH TEAM, for the Results tab: the team's own bot (or the person), then whoever it was handed to on the way (the order list's `branch`
+// events: `control`, or a `meddle`, one decision by the person; INTEGRATION__ORDER_FORMAT.md)
+function teamDrivers(t, events) {
+  let who = [t.bot || "gladiator"];
+  const at = (b) => b.after_step ?? Infinity;             // no step: handed over where the saved game was resumed, after every other
+  for (const b of (events || []).map((e) => e.branch).filter(Boolean).sort((x, y) => (at(x) === at(y) ? 0 : at(x) - at(y)))) {
+    for (const c of b.control || []) if (c.team === t.name) who = at(b) === 0 ? [c.by] : [...who, c.by];     // step 0: before anything was played
+    if (b.meddle && b.meddle.team === t.name) who.push("human");
+  }
+  return [...new Set(who)];
+}
 // the finished game as a one-battle run file for the Lab (lab.js openPlayedGame); the setup is the one the Lab handed over
 function getResults() {
   const end = S.end; if (!end || !end.line) return;
   let setup = S.setup || null; if (!setup) try { setup = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); } catch (e) { setup = null; }
   if (!setup) { showCard('<b>Get Results</b><div class="msg">This game was not started from this browser\'s setup page, so its setup is not here to open the results with.</div>'); return; }
   // a run's setup names bots only: the person's team is filed under the default bot (the statistics come from the battle line; a replay
-  // opened from the Results tab would be the bots' battle, not this game: recording the person's game is the saved-game work, P2 / P11)
-  const teams = (setup.teams || []).map((t) => (t.bot === "human" ? { ...t, bot: "gladiator" } : t));
+  // opened from the Results tab would be the bots' battle, not this game; `drivers` says who really played, for the Results tab: recording the person's game is the saved-game work, P2 / P11)
+  const teams = (setup.teams || []).map((t) => ({ ...t, ...(t.bot === "human" ? { bot: "gladiator" } : {}), drivers: teamDrivers(t, end.orders && end.orders.events) }));
   const file = { replay: end.replay, played_orders: end.orders, played_setup: setup, battlerom_run: 1, played: true, setup: { ...setup, teams, battles: 1, seed: +end.seed || setup.seed || 1 }, lines: [end.line], crashed: [], seconds: 0, unit_files: {} };
   // the replay record rides along so the Replay tab can show YOUR moves; a very long game may not fit in the browser's storage: then the results go without it
   try { localStorage.setItem("bm_play_result", JSON.stringify(file)); } catch (e0) { try { localStorage.setItem("bm_play_result", JSON.stringify({ ...file, replay: null, played_orders: null, played_setup: null })); } catch (e) { showCard('<b>Get Results</b><div class="msg">This browser will not let the page hand the results over (storage is off).</div>'); return; } }
