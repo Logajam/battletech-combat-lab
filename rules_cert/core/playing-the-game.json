@@ -157,7 +157,7 @@
    ],
    "note": "A number of 2 or less always succeeds, 13 or more cannot be rolled.",
    "record": "326023130d",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-PLAY-TERM-MODIFIED-TARGET-NUMBER",

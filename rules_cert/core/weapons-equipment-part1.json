@@ -175,7 +175,7 @@
    "note": "Everyone in the hex, 5-point groups, the standard table, never the -4: right. The level of the struck hex is not looked at.",
    "gap": "area-levels",
    "record": "b11f2b6323",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-TYPE-AI",
@@ -360,7 +360,7 @@
    "proof": "read",
    "note": "The player picks the number of shots.",
    "record": "8b9c823015",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-TYPE-S",
@@ -378,7 +378,7 @@
     "tests/ammo_options.rs"
    ],
    "record": "0c0652df57",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-TYPE-V",
@@ -392,7 +392,7 @@
    ],
    "proof": "read",
    "record": "db580d4064",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-TYPE-X",
@@ -446,7 +446,7 @@
    ],
    "note": "Close shots scatter half the miss, distant ones all of it; the hex stays secret. Thumper and Sniper launchers use these rules too (the owner, 2026-10-21).",
    "record": "62e2672e70",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-ARTILLERY-CANNONS",
@@ -462,7 +462,7 @@
    ],
    "proof": "read",
    "record": "fc6baa3de9",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-AUTOCANNONS-GENERAL",
@@ -504,7 +504,7 @@
    ],
    "proof": "read",
    "record": "a0a04c2936",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-LIGHT-AC",
@@ -569,7 +569,7 @@
    "proof": "read",
    "note": "It never jams.",
    "record": "0659915ff0",
-   "at": "2026-12-22-ca4c5906"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-FLAMERS-GENERAL",
@@ -859,7 +859,7 @@
    ],
    "note": "The three settings, charging, firing the charge and the explosion.",
    "record": "04835de8bc",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-CHEMICAL-LASER",
@@ -1185,7 +1185,7 @@
    ],
    "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack, no lock with an Angel field over the shooter or the target.",
    "record": "5a87ba379a",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-STREAK-SRM",
@@ -1205,7 +1205,7 @@
    ],
    "note": "All missiles hit, no heat or ammunition on a miss, the miss still counts as an attack, no lock with an Angel field over the shooter or the target.",
    "record": "47813340ea",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-THUNDERBOLT",
@@ -1282,7 +1282,7 @@
    ],
    "note": "As the Narc beacon.",
    "record": "3632871ec4",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-PPCS",
@@ -1654,7 +1654,7 @@
    ],
    "proof": "read",
    "record": "4fefa7fa9c",
-   "at": "2026-12-22-c524643f"
+   "at": "2026-12-22-4b08153d"
   },
   {
    "id": "CR-WEQ1-AC-CLUSTER-AMMO",
