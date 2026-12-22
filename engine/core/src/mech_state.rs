@@ -318,6 +318,8 @@ pub struct Mech {
     /// the slots as the Battle Value reads the file (set by parse_mtf; None for a unit read from a saved state or a units.json,
     /// whose BV then reads its ordinary slots, as before the BV work); not saved with a state
     pub bv_view: Option<std::sync::Arc<BvView>>,
+    /// arcs.any_turret, kept after the first asking (speed only; not saved with a state)
+    pub any_turret: std::sync::OnceLock<bool>,
     pub is_industrial: Option<bool>,
     pub structure_desc: Option<String>,
     pub tech_base: Option<String>,
@@ -671,6 +673,7 @@ impl Mech {
             armor_desc: None,
             risc_heat_sink_kit: false,
             bv_view: None,
+            any_turret: Default::default(),
             is_industrial: None,
             structure_desc: None,
             tech_base: None,

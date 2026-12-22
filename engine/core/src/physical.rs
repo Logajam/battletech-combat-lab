@@ -156,24 +156,32 @@ fn norm(name: &str) -> String {
 pub const PHYSICAL_WEAPON_TABLE_CHOICE: i64 = 4;
 
 /// Physical Weapon Attacks Table, p.81: (TN modifier, tons per point or None = fixed, +damage, table)
-fn physical_weapon_spec(n: &str) -> Option<(i64, Option<i64>, i64, &'static str)> {
-    const T: [(&str, (i64, Option<i64>, i64, &str)); 9] = [
-        ("CLAW", (0, Some(7), 0, "punch")),
-        ("HATCHET", (-1, Some(5), 0, "standard")),
-        ("LANCE", (1, Some(5), 0, "standard")),
-        ("MACE", (1, Some(4), 0, "standard")),
-        ("RETRACTABLEBLADE", (-2, Some(10), 0, "standard")),
-        ("SWORD", (-2, Some(10), 1, "standard")),
-        ("VIBROBLADE", (-2, Some(10), 1, "standard")),
-        ("FLAIL", (0, None, 9, "standard")),
-        ("CHAINWHIP", (-2, None, 3, "standard")),
-    ];
-    T.iter().find(|(frag, _)| n.contains(frag)).map(|(_, s)| *s)
+type PhysicalSpec = (i64, Option<i64>, i64, &'static str);
+
+const PHYSICAL_WEAPONS: [(&str, PhysicalSpec); 9] = [
+    ("CLAW", (0, Some(7), 0, "punch")),
+    ("HATCHET", (-1, Some(5), 0, "standard")),
+    ("LANCE", (1, Some(5), 0, "standard")),
+    ("MACE", (1, Some(4), 0, "standard")),
+    ("RETRACTABLEBLADE", (-2, Some(10), 0, "standard")),
+    ("SWORD", (-2, Some(10), 1, "standard")),
+    ("VIBROBLADE", (-2, Some(10), 1, "standard")),
+    ("FLAIL", (0, None, 9, "standard")),
+    ("CHAINWHIP", (-2, None, 3, "standard")),
+];
+
+/// The row of `PHYSICAL_WEAPONS` an item belongs to, by its name (upper case, no spaces); None for anything else.
+pub fn physical_weapon_row(n: &str) -> Option<usize> {
+    PHYSICAL_WEAPONS.iter().position(|(frag, _)| n.contains(frag))
+}
+
+fn physical_weapon_spec(item: &crate::equipment::Equipment) -> Option<PhysicalSpec> {
+    item.facts().physical.map(|row| PHYSICAL_WEAPONS[row].1)
 }
 
 fn weapon_kind(m: &Mech, slot: &Slot) -> Option<(i64, Option<i64>, i64, &'static str)> {
     match slot {
-        Slot::Item(i) => physical_weapon_spec(&norm(&m.items[*i].name)),
+        Slot::Item(i) => physical_weapon_spec(&m.items[*i]),
         _ => None,
     }
 }
@@ -402,7 +410,7 @@ fn weapon_options(b: &mut Battle, u: UnitId, rel: &Reach, fired: &HashSet<ItemId
             }
         }
         for slot in seen {
-            let (tn_mod, per, plus, wtable) = physical_weapon_spec(&norm(&b.units[u].items[slot].name)).unwrap();
+            let (tn_mod, per, plus, wtable) = physical_weapon_spec(&b.units[u].items[slot]).unwrap();
             let m = &b.units[u];
             let sname = m.items[slot].name.clone();
             let n = norm(&sname);

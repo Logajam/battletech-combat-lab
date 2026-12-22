@@ -1,6 +1,7 @@
 // Translated from INTEGRATION__ranged_combat.py (movement_options, _entry_options, prepare_options, turned_option) and
 // INTEGRATION__movement_selection.py (reduced_options, occupied_hexes): the end states a mover can reach this turn,
 // the Section 5c reduction, and what each state carries that does not depend on where the enemy is.
+use crate::state_key::{state_no_xy, StateNo};
 use crate::fasthash::{HashMap, HashSet};
 
 use crate::fasthash::IndexMap;
@@ -79,6 +80,14 @@ pub struct Opt {
 impl Opt {
     pub fn hex_xy(&self) -> (i64, i64) {
         (self.x, self.y)
+    }
+    /// This state's number, whatever the MP spent (`Candidate::key4`).
+    pub fn key4(&self) -> crate::state_key::StateNo {
+        crate::state_key::state_no(&self.label, self.facing_compass, self.mode, self.fc, 0)
+    }
+    /// This state's number (`Candidate::key5`).
+    pub fn key5(&self) -> crate::state_key::StateNo {
+        crate::state_key::state_no(&self.label, self.facing_compass, self.mode, self.fc, self.mp_spent)
     }
     pub fn key(&self) -> StateKey {
         (self.x, self.y, self.facing, self.fc, self.mode, self.mp_spent)
@@ -182,7 +191,7 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
     };
     let standup_flag = standup_mp.is_some();
     let level_limit = crate::mech_state::ground_limit(m);
-    let mut seen: HashSet<StateKey> = HashSet::default();
+    let mut seen: HashSet<StateNo> = HashSet::default();
     let blocked = blocked_hexes(b, u);
     let mut mode_standup_flag = standup_flag;
     if m.jump_only == Some(true) {
@@ -203,16 +212,15 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
                 if let Some(p) = psrs {
                     notes.note(key, p[mp_spent], hz.and_then(|h| h.get(mp_spent)).copied().unwrap_or(0.0));
                 }
-                if seen.insert(key) {
+                if seen.insert(state_no_xy(&key)) {
                     out.push((key, notes.psrs.get(&key).copied().unwrap_or(0), notes.hazard.get(&key).copied().unwrap_or(0.0)));
                 }
             }
         }
     }
     if standup.is_none() {
-        let seen_s: HashSet<(i64, i64, i64, i64, String, i64)> = seen.iter().map(|k| (k.0, k.1, k.2, k.3, k.4.to_string(), k.5)).collect();
-        if let Some(got) = crate::ranged_combat::minimum_move(b, u, sx, sy, start_facing, run_budget, &seen_s, level_limit) {
-            let key: StateKey = (got.0, got.1, got.2, got.3, mode_str(&got.4), got.5);
+        if let Some(got) = crate::ranged_combat::minimum_move(b, u, sx, sy, start_facing, run_budget, &|k| seen.contains(&state_no_xy(k)), level_limit) {
+            let key: StateKey = got;
             // _minimum_move notes its PSRs itself (only on a board that has PSR terrain)
             if terrain_rules::has_psr_terrain(&b.board) {
                 let here = &b.board.hexes[m.hex.as_deref().unwrap()];
@@ -244,7 +252,7 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
 fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) -> Vec<Yielded> {
     let m = &b.units[u];
     let (walk, run) = (compute_walk_mp(m), compute_running_mp(m));
-    let mut seen: HashSet<StateKey> = HashSet::default();
+    let mut seen: HashSet<StateNo> = HashSet::default();
     let mut out = Vec::new();
     let blocked = blocked_hexes(b, u);
     let level_limit = crate::mech_state::ground_limit(m);
@@ -269,7 +277,7 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
                         let (a, r) = p[spent];
                         notes.note(key, (a + ea, r + er), hz.and_then(|h| h.get(spent)).copied().unwrap_or(0.0) + eh);
                     }
-                    if seen.insert(key) {
+                    if seen.insert(state_no_xy(&key)) {
                         out.push((key, notes.psrs.get(&key).copied().unwrap_or(0), notes.hazard.get(&key).copied().unwrap_or(0.0)));
                     }
                 }
@@ -290,7 +298,7 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
             }
             for facing in 0..6 {
                 let k = (ex, ey, facing, 1, "Jump", 1);
-                if seen.insert(k) {
+                if seen.insert(state_no_xy(&k)) {
                     out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
                 }
             }
@@ -301,7 +309,7 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
                             continue;
                         }
                         let k = (x, y, facing, fc + 1, "Jump", jump_mp);
-                        if seen.insert(k) {
+                        if seen.insert(state_no_xy(&k)) {
                             out.push((k, notes.psrs.get(&k).copied().unwrap_or(0), notes.hazard.get(&k).copied().unwrap_or(0.0)));
                         }
                     }
@@ -384,9 +392,9 @@ pub fn reduced_options(b: &Battle, u: UnitId, exclude: &HashSet<(i64, i64)>, sta
     let mut best: IndexMap<K, StateKey> = IndexMap::default();
     let all = movement_options_snap(b, u, standup_mp, entry_edge, true, &mut notes);
     // the notes as they stand when each state is read (see Yielded), kept for the dominance step below
-    let mut snap: HashMap<StateKey, (i64, f64)> = HashMap::default();
+    let mut snap: HashMap<StateNo, (i64, f64)> = HashMap::default();
     for (st, n, h) in all {
-        snap.insert(st, (n, h));
+        snap.insert(state_no_xy(&st), (n, h));
         let (x, y, facing, fc, mode, mp_spent) = st;
         if exclude.contains(&(x, y)) {
             continue;
@@ -407,7 +415,7 @@ pub fn reduced_options(b: &Battle, u: UnitId, exclude: &HashSet<(i64, i64)>, sta
     // by base (everything but hazard and PSR count): a path with fewer PSRs and no more hazard is no worse
     let mut by_base: IndexMap<(i64, i64, i64, &'static str, i64, i64), Vec<((f64, i64), StateKey)>> = IndexMap::default();
     for (key, st) in &best {
-        let h = snap[st].1;
+        let h = snap[&state_no_xy(st)].1;
         by_base.entry((key.0, key.1, key.2, key.3, key.4, key.5)).or_default().push(((h, key.7), *st));
     }
     let mut kept = Vec::new();

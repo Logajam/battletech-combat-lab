@@ -6,7 +6,7 @@ use crate::battle::{Battle, UnitId};
 use crate::damage_resolution::{apply_explosion, get_weapons};
 use crate::equipment::{ItemId, Slot};
 use crate::mech_state::SlotInfo;
-use crate::weapon_rules::canonical_name;
+use crate::weapon_rules::{canon, canonical_name};
 
 pub const TASER_INTERFERENCE: i64 = 2;
 pub const TASER_HEAT: i64 = 5;
@@ -41,17 +41,16 @@ pub fn is_hvac(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
     canonical_name(b, u, w).contains("HYPERVELOCITY")
 }
 pub fn is_mortar(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    canonical_name(b, u, w).contains("MORTAR")
+    canon(b, u, w).mortar
 }
 pub fn is_taser(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    canonical_name(b, u, w).contains("TASER")
+    canon(b, u, w).taser
 }
 pub fn is_tsemp(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    canonical_name(b, u, w).contains("TSEMP")
+    canon(b, u, w).tsemp
 }
 pub fn is_nail_gun(b: &mut Battle, u: UnitId, w: ItemId) -> bool {
-    let n = canonical_name(b, u, w);
-    n.contains("NAIL") || n.contains("RIVET")
+    canon(b, u, w).nail_gun
 }
 
 /// Fluid guns (water) and VGLs (fragmentation): no effect on 'Mechs.

@@ -114,6 +114,7 @@ pub struct Equipment {
     pub mga_guns: Option<Vec<ItemId>>,
     /// answers that depend only on the item's name and damage type, kept after the first asking (speed only)
     pub memo: NameMemo,
+    facts: std::sync::OnceLock<NameFacts>,
 }
 
 /// `Equipment::memo`: None = not asked yet.
@@ -129,9 +130,66 @@ pub struct NameMemo {
     pub is_ams: Option<bool>,
     /// weapon_rules.targeting_computer_eligible
     pub tc_eligible: Option<bool>,
+    /// weapon_rules.canon
+    pub canon: Option<CanonFacts>,
+}
+
+/// What the rules ask of a weapon's canonical name for every shot they price, read from the name once (`weapon_rules::canon`; speed, 2026-12-22).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CanonFacts {
+    pub atm: bool,
+    pub mml: bool,
+    pub mortar: bool,
+    pub taser: bool,
+    pub tsemp: bool,
+    pub nail_gun: bool,
+    pub ultra: bool,
+    pub rotary: bool,
+    pub lbx: bool,
+    pub hag: bool,
+    pub silver_bullet: bool,
+    pub mpod: bool,
+    pub mga: bool,
+    pub heavy_gauss: bool,
+    /// weapon_profiles.artillery_kind
+    pub artillery: Option<&'static str>,
+    /// weapon_profiles.variable_damage: its table's number
+    pub variable: Option<usize>,
+}
+
+/// The same for an item's plain name, read where the battle cannot be changed.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NameFacts {
+    /// physical.physical_weapon_spec: its row
+    pub physical: Option<usize>,
+    /// smoke.probe: (range, is_bloodhound)
+    pub probe: Option<(i64, bool)>,
+    /// weapon_rules.grouping_size
+    pub grouping: i64,
 }
 
 impl Equipment {
+    /// Makes this item another one (for tests): everything read from the old name is forgotten.
+    pub fn rename(&mut self, name: &str) {
+        self.name = name.into();
+        self.canonical = None;
+        self.memo = NameMemo::default();
+        self.facts = Default::default();
+    }
+
+    /// What the item's name says, read once (the name never changes once a rule has asked; checked with BTSIM_CHECK_CACHES).
+    pub fn facts(&self) -> &NameFacts {
+        let read = || {
+            let n = crate::weapon_rules::norm(&self.name);
+            NameFacts { physical: crate::physical::physical_weapon_row(&n), probe: crate::smoke::probe_of(&n), grouping: crate::weapon_rules::grouping_of(&n) }
+        };
+        let got = self.facts.get_or_init(read);
+        if crate::fasthash::check_caches() {
+            assert_eq!(*got, read(), "{} was renamed after its name was read", self.name);
+        }
+        got
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         name: &str,
@@ -212,6 +270,7 @@ impl Equipment {
             tsemp_recharge_until: None,
             mga_guns: None,
             memo: NameMemo::default(),
+            facts: Default::default(),
         }
     }
 

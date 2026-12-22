@@ -103,13 +103,32 @@ fn slot_name<'a>(m: &'a Mech, s: &'a Slot) -> &'a str {
     }
 }
 
+/// Does any slot this unit has, or has lost, hold a turret? Nearly none does, and the questions below are asked for every firing line: the
+/// answer is kept on the unit (a hit slot's name moves to the list of lost ones, so it never changes in a battle; speed, 2026-12-22).
+fn any_turret(mech: &Mech) -> bool {
+    let read = || {
+        mech.crits.values().flatten().any(|s| norm_ends_with(slot_name(mech, s), "TURRET")) || mech.destroyed_slot_info.values().any(|i| norm_ends_with(&i.name, "TURRET"))
+    };
+    let got = *mech.any_turret.get_or_init(read);
+    if crate::fasthash::check_caches() {
+        assert_eq!(got, read(), "a turret came or went after the unit was asked for one");
+    }
+    got
+}
+
 pub fn has_quad_turret(mech: &Mech) -> bool {
+    if !any_turret(mech) {
+        return false;
+    }
     mech.crits.values().any(|slots| slots.iter().any(|s| norm_ends_with(slot_name(mech, s), "QUADTURRET")))
 }
 
 /// {location: "shoulder" / "head"}
 pub fn mech_turrets(mech: &Mech) -> IndexMap<String, &'static str> {
     let mut out: IndexMap<String, &'static str> = IndexMap::default();
+    if !any_turret(mech) {
+        return out;
+    }
     for (loc, slots) in &mech.crits {
         for s in slots {
             let n = slot_name(mech, s);
