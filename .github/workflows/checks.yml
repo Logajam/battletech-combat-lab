@@ -64,7 +64,7 @@ jobs:
       - name: Python packages
         run: python -m pip install -r requirements.txt
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
@@ -122,7 +122,7 @@ jobs:
         if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         run: python -m pip install -r requirements.txt
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
         with:
           node-version: "22"
