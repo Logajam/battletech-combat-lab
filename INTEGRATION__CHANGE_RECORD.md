@@ -1,3 +1,6 @@
+### 2026-12-23 (CR-SLOW-DRAG-2) - A drag on a busy page, once more (REVIEW PENDING (higher-level model))
+`check_web_tabletop.py`'s busy drag still opened the inspector in 2 of 3 public runs, on `main`'s own page too. CAUSE: CR-SLOW-DRAG waits one frame for the finger's moves, and after a long block the browser does not always hand them all over before that frame. FIX (`play_map.js` `hold`): when the long press's timer comes more than 0.1 s late, the page was busy, and the press waits 0.15 s more; on a page that keeps up nothing changes.
+
 ### 2026-12-23 (CR-MORDEL-VEHICLES) - Mordel.Net's vehicles and ProtoMechs load; Moves as and Kind work over a linked account (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Linking my Mordel account is only giving me access to my mechs according to the refresh message. I need my tanks too." and "tried to filter by "Move as VTOL" no vtols showed up."
 - CAUSE of the first: the page asked Mordel.Net for 'Mechs alone (`type=bm,im`), written when the engine played nothing else, and nothing said that units were left out. It asks for all four of Mordel's types now (`bm`, `im`, `cv`, `pm`; it has no infantry or battle armor). A list saved by the older page is asked for again at once instead of a day later.
