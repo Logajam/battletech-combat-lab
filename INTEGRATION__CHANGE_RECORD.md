@@ -1,3 +1,8 @@
+### 2026-12-23 (CR-BUILDINGS-CHECK) - The hybrid's rules read again beside both books
+The owner, 2026-12-23: "Need the original total war rules summarized, next to the core rule that replaced that rule.  Mark anything you're uncertain on." Done as a document for him; what it found wrong or open is now in `INTEGRATION__BUILDINGS_PLAN.md`. Documents only.
+CORRECTED: blasts do hurt infantry in a Hardened building; the tank's way in was given two ways (Sections 5 and 6); Core keeps motorized and mechanized infantry outside, TW does not; shots between floors count the target's floor too; jump platoons may jump onto a floor, not only battle armor; infantry does not bring a civilian building down by walking in;
+Core destroys every platoon in a collapse; TW's collapse does one share more than its levels; a tank on a falling roof takes the fall only; one page number. NEW: Section 11, doubts and questions the hybrid does not settle.
+
 ### 2026-12-23 (CR-BUILDINGS-CONFORM) - Buildings fitted to the vehicle code
 The owner, 2026-12-22: "Now that the vehicle session is much farther along, have the building work conform to it.  Also VTOLs should be in there by now, so you can look up those arrows."
 ON `main`: documents only. The plan's floors now use what the vehicle code has (`los::Rides`, `hex_share.rs`, `Flight::plan`), Section 8 says what the Core option does with units that are no 'Mech, and the handoff's trap 10 names the joined branch. THE ARROWS: not built yet; a VTOL flies at one elevation the engine picks, and the vehicle work has no page code.
