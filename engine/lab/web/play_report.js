@@ -167,12 +167,14 @@ function reportHtmlRaw(lines) {
   // 1. take each resolution block out, queued by (attacker, target, weapon)
   const blocks = new Map(), keep = [];
   for (let i = 0; i < lines.length; i++) {
-    const m = /^\s*\[Resolve\] (.+?) -> (.+?): (.+)$/.exec(lines[i]);
+    const m = /^\s*\[Resolve\] (.+?) -> (.+?): (.+?)( \(missed; .*\))?$/.exec(lines[i]);
     if (!m) { keep.push(lines[i]); continue; }
     const body = [];
     while (i + 1 < lines.length && !RESOLVE_END.test(lines[i + 1])) body.push(lines[++i]);
-    const k = `${m[1]}|${m[2]}|${m[3]}`;
-    (blocks.get(k) || blocks.set(k, []).get(k)).push({ target: m[2], body });
+    // A MISS'S OWN BLOCK (a homing or artillery round striking the hex, a swarm flying on) says so in its first line, "<weapon> missed by 3: ...", or in its heading. The word
+    // was looked for anywhere in the block, and every missile hit has it ("damage (MISSILE)"): a missed rack showed what the next rack of its kind had done
+    const k = `${m[1]}|${m[2]}|${m[3]}`, miss = !!m[4] || /^\s*\S.*? (?:missed by \d|homing missile misses )/.test(body[0] || "");
+    (blocks.get(k) || blocks.set(k, []).get(k)).push({ target: m[2], body, miss });
   }
   // 2. the lines in order, each attack's roll followed by what it did
   let out = "", who = null, sec = null;
@@ -185,9 +187,9 @@ function reportHtmlRaw(lines) {
     out += fmtLine(l);
     const roll = /^\s{4}(.+?)(?: x\d+)?: needs \d+/.exec(l);
     if (roll && who) {
-      // a hit takes the next block for that weapon; a miss only one that tells of the miss (a homing or artillery round striking the hex)
-      const q = blocks.get(`${who[0]}|${who[1]}|${roll[1]}`), hit = /-> HIT/.test(l);
-      const blk = q && q.length && (hit || /miss/i.test(q[0].body.join(" "))) ? q.shift() : null;
+      // a hit takes the next hit of that weapon, a miss the next block that tells of a miss
+      const q = blocks.get(`${who[0]}|${who[1]}|${roll[1]}`), hit = /-> HIT/.test(l), at = q ? q.findIndex((x) => x.miss !== hit) : -1;
+      const blk = at >= 0 ? q.splice(at, 1)[0] : null;
       if (blk) out += `<div class="rr">${((st) => blk.body.map((b) => fmtDamage(b, blk.target, st)).join(""))({})}</div>`;
     }
   }
@@ -313,21 +315,47 @@ function eventText(e) {
   }
 }
 // FLAGS (the owner, 2026-12-23: "If something important happened like internal structure damage, critcial hits, ammo explosions, pilot hits happens during that event
-// Flags appear marking it"): read from the event's own lines
-const EV_FLAGS = [
-  ["boom", (L) => { const x = L.find((l) => /EXPLOSION \(\d|EXPLODES|explodes as ammunition|ammunition aboard explodes|fuel explodes|MISFEEDS/.test(l)); return x && (/ammo|ammunition|MISFEEDS/i.test(x) ? "Ammo explosion" : "Explosion"); }],
-  ["crit", (L) => { const n = L.filter((l) => /^\s*\d+\/\d+ Criticals: .+ hit\.$|CRITICAL HIT at /.test(l)).length; return n && (n > 1 ? `${n} criticals` : "Critical"); }],
-  ["struct", (L) => L.some((l) => { const m = /applied to structure \[[^\]]+\] \((\d+) -> (\d+)/.exec(l); return m && +m[2] < +m[1]; }) && "Structure"],
-  ["pilot", (L) => L.some((l) => /(?:pilot|MechWarrior) takes \d+ (?:hit|point)/i.test(l)) && "Pilot hit"],
-];
-const eventFlags = (e) => (e.k === "end" ? [] : EV_FLAGS.map(([c, f]) => [c, f(e.lines)]).filter(([, w]) => w));
+// Flags appear marking it"; "Only show new events.  A location destroyed event would override the critical events in that location."; "can also use an xN multiplier,
+// like if there were say 3 head hits in a turn on the same mech"): read from the event's own lines, so a flag is always this event's doing. What happened to a location
+// is counted by location: once the event has destroyed it, that is the flag, and its critical hits, structure damage and head hits are not. A head hit always hurts the
+// pilot, so "Pilot hit" is for the other ways (a fall, an explosion, heat). A charge or a death from above hurts both units: the attacker's flags carry its name.
+// Returns [[class, words, whose]], whose = null: the line's own target (or the unit itself).
+function eventFlags(e) {
+  if (e.k === "end") return [];
+  const by = new Map(); let who = null, loc = "", m;
+  const F = () => by.get(who) || by.set(who, { boom: {}, dead: new Set(), gone: new Set(), crit: [], struct: new Set(), head: 0, pilot: 0 }).get(who);
+  for (const l of e.lines) {
+    // whose location the next lines are about, and which
+    if ((m = /^\s+(?:Charge|DFA)( \(attacker\))?: \d+ to .+'s (.+)\.$/.exec(l))) { who = m[1] ? e.u : null; loc = m[2]; continue; }
+    if ((m = / incoming to (.+?) \(/.exec(l)) || (m = /damage (?:transfers|remains, transfers) to (.+?)\.?$/.exec(l)) || (m = /Explosion reaches (.+?)\. /.exec(l))) loc = m[1];
+    if ((m = /applied to structure \[[^\]]+\] \((\d+) -> (\d+)/.exec(l))) { if (+m[2] < +m[1]) F().struct.add(loc); } else if ((m = /^\s+(\d+) structure damage taken/.exec(l)) && +m[1]) F().struct.add(loc);
+    // the slot list under a critical hit names its location, also after an explosion has gone on to the next one
+    if ((m = /^\s+Current crit slots in (.+?): /.exec(l))) { const c = F().crit; if (c.length) c[c.length - 1] = m[1]; continue; }
+    if ((m = /CRITICAL HIT at (.+?): /.exec(l))) F().crit.push(m[1]); else if (/^\s*\d+\/\d+ Criticals: (?!.* slot roll: ).+ hit(?:\.| - )/.test(l)) F().crit.push(loc);
+    // a side torso takes its arm with it, one lost earlier too: the arm's flags are replaced, the torso's flag says it
+    if ((m = /^\s*(.+?) DESTROYED!/.exec(l)) || (m = /Roll of 12: (.+?) blown off/.exec(l))) { F().dead.add(m[1]); F().gone.add(m[1]); } else if ((m = /^\s*(.+?) also destroyed \(/.exec(l))) F().gone.add(m[1]);
+    if (/EXPLOSION \(\d|EXPLODES|explodes as ammunition|ammunition aboard explodes|fuel explodes|MISFEEDS/.test(l)) { const w = /ammo|ammunition|MISFEEDS/i.test(l) ? "Ammo explosion" : "Explosion", b = F().boom; b[w] = (b[w] || 0) + 1; }
+    if ((m = /(pilot|MechWarrior) takes (\d+) (?:hit|point)/i.exec(l))) { if (/Head hit/.test(l)) F().head += +m[2]; else F().pilot += +m[2]; }
+  }
+  const out = [];
+  for (const [u, f] of by) {
+    const add = (c, w, n) => { if (n) out.push([c, n > 1 ? `${w} x${n}` : w, u]); }, still = (x) => !f.gone.has(x);
+    for (const w in f.boom) add("boom", w, f.boom[w]);
+    if (f.dead.size) add("gone", `${[...f.dead].join(", ")} destroyed`, 1);
+    add("crit", "Critical", f.crit.filter(still).length);
+    add("struct", "Structure", [...f.struct].filter(still).length);
+    if (still("Head")) add("head", "Head hit", f.head);
+    add("pilot", "Pilot hit", f.pilot);
+  }
+  return out;
+}
 const fmtText = (l) => fmtLine(l).replace(/^<div[^>]*>|<\/div>$/g, "").replace(/&gt;&gt;&gt;|&lt;&lt;&lt;/g, "").trim();
 // Details: everything the engine wrote about the event, every roll with it. An event of one line that the line already tells has none.
 const hasDetails = (e) => e.lines.length > 1 || !["line", "spot", "nolos", "crippled", "power", "dead", "turn"].includes(e.k);
 const EV_OPEN = new Set();                                 // the events whose Details are open, "<list>:<number>"
 function eventRow(e, key, more) {
   const open = EV_OPEN.has(key), d = hasDetails(e);
-  return `<div class="ev${more && more.cur ? " cur" : ""}"${more && more.go != null ? ` data-tt-go="${more.go}"` : ""}><span class="evt">${eventText(e)}${eventFlags(e).map(([c, w]) => ` <i class="evf ${c}">${w}</i>`).join("")}</span>${d ? `<button class="evb" data-act="ev-details" data-ev="${key}" aria-expanded="${open}">Details</button>` : ""}</div>${d ? `<div class="evd" data-evd="${key}"${open ? "" : " hidden"}>${open ? reportHtmlRaw(e.lines) : ""}</div>` : ""}`;
+  return `<div class="ev${more && more.cur ? " cur" : ""}"${more && more.go != null ? ` data-tt-go="${more.go}"` : ""}><span class="evt">${eventText(e)}${eventFlags(e).map(([c, w, u]) => ` <i class="evf f-${c}">${u ? `<b>${esc(u)}</b>: ` : ""}${esc(w)}</i>`).join("")}</span>${d ? `<button class="evb" data-act="ev-details" data-ev="${key}" aria-expanded="${open}">Details</button>` : ""}</div>${d ? `<div class="evd" data-evd="${key}"${open ? "" : " hidden"}>${open ? reportHtmlRaw(e.lines) : ""}</div>` : ""}`;
 }
 function eventsHtml(evs, name) {
   let out = "", sec = null;
@@ -409,17 +437,20 @@ async function boot() {
   // BACK TO A FINISHED BATTLE from a timeline that was not kept (tt_layer.js `abandon`): shown again as it ended, from what this tab holds of it
   // (tt_layer.js is loaded after this file: the load event waits for it)
   if (resume === "over") { if (document.readyState !== "complete") await new Promise((ok) => addEventListener("load", ok)); if (TT.backToEnd()) { history.replaceState(null, "", location.pathname); return; } }
+  // back to a battle that was being watched, from a timeline of it that was not kept
+  let watched = null;
+  if (resume === "watch") { if (document.readyState !== "complete") await new Promise((ok) => addEventListener("load", ok)); watched = TT.backToWatch(); history.replaceState(null, "", location.pathname); resume = null; }
   // CAME BACK BY ITSELF = nobody pressed Resume just now: the front page's automatic resume (?back=1), or this page opened again with no request (below).
   // A request in the address (?resume=1) counts once: it is taken out of the address when the game is up, so the same page reloaded or restored by the
   // phone later is a return too (the owner, 2026-12-22: "when I reopened the game the "Welcome back" pop up did not").
   let cameBack = !!qs.get("back");
   // COMING BACK (a phone that was switched off, a tab the browser dropped): this page is opened again with nothing to start. If a game was
   // left unfinished it is resumed here, straight to the question, not through the Lab's front page.
-  if (!GAME && !resume) { try { if (!localStorage.getItem("bm_play_setup") && localStorage.getItem(SAVE_KEY)) { resume = "1"; cameBack = true; } } catch (e) { /* storage off */ } }
+  if (!GAME && !resume && !watched) { try { if (!localStorage.getItem("bm_play_setup") && localStorage.getItem(SAVE_KEY)) { resume = "1"; cameBack = true; } } catch (e) { /* storage off */ } }
   // the desktop Lab starts a game the same way the browser build does (the Lab leaves the setup in localStorage, this page starts the battle): saves,
   // REC, Modify and resuming are then the same page code in both builds; ?game=N (a game the desktop server started itself) still works
   let hasSetup = false; try { hasSetup = !!localStorage.getItem("bm_play_setup"); } catch (e) { /* storage off */ }
-  if (!GAME && (window.LAB_WASM || resume || hasSetup)) {
+  if (!GAME && (window.LAB_WASM || resume || hasSetup || watched)) {
     let setup = null, seed, orders = null, savedFile = null, sim = 1;
     if (resume) {
       // RESUME BATTLE: the saved game (this browser's, or a file the Lab opened), played back to where it stopped
@@ -429,12 +460,15 @@ async function boot() {
       if (!f || !(f.battlerom_game || f.combatlab_game) || !f.orders) { setPhase("no saved game"); ask('<h3>No saved game</h3><div class="msg">This browser holds no game to resume.</div><div class="row"><button data-act="lab">Return to setup</button></div>'); return; }
       setup = f.setup; seed = f.seed; orders = f.orders; S.setup = setup; savedFile = f; sim = f.sim || 1;   // the seed stays text: a battle's seed passes JavaScript's exact-integer limit
       setPhase("Resuming the battle...");
-    } else {
+    } else if (watched) { setup = S.setup = watched.setup; seed = watched.seed; sim = watched.sim || 1; setPhase("Back to the battle..."); }
+    else {
       try { setup = JSON.parse(localStorage.getItem("bm_play_setup") || "null"); localStorage.removeItem("bm_play_setup"); } catch (e) { /* storage off */ }
       if (setup) { S.setup = setup; setPhase("Starting the battle..."); }   // kept for Get Results (the stored copy is used up here so a reload does not start a second battle)
       // WATCH (the Lab's Watch: a team set to Human with no units): the bots' battle is shown as it is played (play_playback.js)
       if (setup && (setup.teams || []).some((t) => t.bot === "human") && !(setup.teams || []).some((t) => t.bot === "human" && (t.units || []).length)) PB.watch = SAVE.watching = true;
     }
+    // an earlier timeline that was a watched battle is watched again (a list with no answer and no new driver in it: nobody will be asked anything)
+    if (setup && resume && !orders.events.length && !(setup.teams || []).some((t) => t.bot === "human" && (t.units || []).length)) PB.watch = SAVE.watching = true;
     if (setup) {
       const r = await api("play_start", { setup, seed, resume: orders, sim });
       if (r.error) { setPhase("could not start"); ask(`<div class="err">${esc(r.error)}</div>`); return; }

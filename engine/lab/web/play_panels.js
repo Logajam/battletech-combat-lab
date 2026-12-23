@@ -276,7 +276,7 @@ function drawIds() {
 function drawSelCard() {
   const c = $("selcard"), id = UI.last && UI.last.kind === "unit" ? UI.last.id : (activeUnit() || {}).id, u = id != null ? unit(id) : null;
   // spectator playback (play_playback.js): while another team's attack is shown, the card lists its weapons
-  if (PB.card) { c.style.borderTop = "3px solid #ff5a4a"; c.innerHTML = PB.card; c.hidden = false; return; }
+  if (PB.card && !(typeof TT !== "undefined" && TT.isOpen())) { c.style.borderTop = "3px solid #ff5a4a"; c.innerHTML = PB.card; c.hidden = false; return; }
   if (!u || !u.hex || !S.board) { c.hidden = true; return; }
   const col = teamColour(u), open = UI.selOpen != null ? UI.selOpen : UI.wide;
   // the to-hit number and the range from the ACTIVE unit, in the placard's two light boxes, to the right of the Pilot / Move / Heat lines

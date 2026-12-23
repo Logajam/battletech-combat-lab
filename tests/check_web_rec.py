@@ -6,7 +6,7 @@ tests/check_web_rec.py - THE REC LAYER ON REAL BATTLES (tt_layer.js): looking ba
 The owner, 2026-12-23, reviewing a battle: "Picked a mech to change its firing plan.  Next target did not target any of the enemy units", and "I think I got locked
 into a truncated timeline despite not commiting to a modify plan". Real battles are played in the browser build (the engine there takes one query at a time, which
 is what refused the targets), at phone and desktop size, and Meddle is pressed on a shot of
-  1. a game still being played, 2. a battle that is over, 3. a battle that was only watched, 4. a replay.
+  1. a game still being played, 2. a battle that is over, 3. a battle that was only watched, 4. a replay, 5. a bot battle being watched, before it is over.
 Each time: the first screen has a shot at every enemy it lists, Next target steps through them, the bars still show the whole battle, another action of it can be
 picked, and closing REC goes back to the battle as it was (another saved game in this browser is left alone).
 BLD_SHOTS=dir (the public check run sets it) saves pictures of the page as rec_<size>_<what>.jpg.
@@ -96,7 +96,31 @@ const POLICY = (r) => { const k = r.kind;
     await row.locator('[data-act="ev-details"]').click(); ok(await page.evaluate((k) => document.querySelector(`#tt-list [data-evd="rec:${k}"]`).hidden, k), `${name}: Details closes again`);
     const f = await page.evaluate(() => [...document.querySelectorAll('#tt-list .evf')].map((e) => e.innerText).reduce((o, t) => { o[t] = (o[t] || 0) + 1; return o; }, {}));
     const want = await page.evaluate(() => ({ struct: S.log.some((l) => /applied to structure \[[^\]]+\] \((\d+) -> (?!\1)/.test(l)), crit: S.log.some((l) => /Criticals: .+ hit\./.test(l)) }));
-    ok(!!f.Structure === want.struct && Object.keys(f).some((t) => /ritical/.test(t)) === want.crit, `${name}: the lines are flagged: ` + JSON.stringify([f, want]));
+    const K = Object.keys(f), gone = K.some((t) => / destroyed$/.test(t));   // a destroyed location stands in for its own critical hits and structure damage
+    ok((K.some((t) => /^Structure/.test(t)) || (want.struct && gone)) === want.struct && (K.some((t) => /^Critical/.test(t)) || (want.crit && gone)) === want.crit, `${name}: the lines are flagged: ` + JSON.stringify([f, want]));
+    // a flag is as wide as its words ("Critical" used to run across the line: its class had another meaning on this page)
+    const wide = await page.evaluate(() => [...document.querySelectorAll('#tt-list .evf')].filter((e) => getComputedStyle(e).display !== 'inline-block' || e.offsetWidth > 14 + e.innerText.length * 9).map((e) => [e.innerText, e.offsetWidth]).slice(0, 3)); ok(!wide.length, `${name}: every flag is as wide as its words: ` + JSON.stringify(wide));
+  };
+  // THE FLAGS' RULES, on lines as the engine writes them (the owner, 2026-12-23: "Only show new events.  A location destroyed event would override the critical events in that
+  // location."; "can also use an xN multiplier"), and A MISS SHOWS NO OTHER SHOT'S DAMAGE
+  const rules = async () => {
+    const r = await page.evaluate(() => {
+      const hit = (loc) => [`      Hit location roll 7 (front table): ${loc}.`, `5 damage (MISSILE) incoming to ${loc} (armor).`], struct = (a, b) => `  [STANDARD/MISSILE] 0 armor pts destroyed at armor (0 -> 0 remaining). ${a - b} damage applied to structure [STANDARD] (${a} -> ${b}/12 remaining).`;
+      const crit = (loc, w) => [`    1/1 Criticals: ${w} hit.`, `      Current crit slots in ${loc}: ['DESTROYED']`], F = (lines, k, u) => eventFlags({ k: k || 'fire', u: u || 'Red 1', o: 'Blue 1', lines }).map(([, w, u]) => (u ? u + ': ' : '') + w).join('; ');
+      const boom = ["    IS Ammo AC/20 destroyed at Left Torso - EXPLOSION (40 dmg)! Pilot takes 1 hit (1/6).", '    Explosion reaches Left Torso. No CASE present - 20 damage to structure.', '    5 structure damage taken (0/12 remaining).', '    Left Torso DESTROYED! (explosion)', '  Left Arm also destroyed (side torso rule).'];
+      const head = [...hit('Head'), '      Head hit - pilot takes 1 hit (2/6), regardless of armor.'];
+      const rep = (rolls, res) => { const d = document.createElement('div'); d.innerHTML = reportHtmlRaw(['  [Ranged] Red 1 -> Blue 1: range 5, base TN 6 (G gunnery skill 4); firing []', ...rolls, ...res]); return [...d.children].map((c) => (c.className === 'rr' ? 'damage' : /rs (hit|miss)/.test(c.className) ? c.className.slice(3) : '')).filter(Boolean).join(); };
+      const lrm = ['  [Resolve] Red 1 -> Blue 1: LRM 20', '    LRM 20 hit: cluster roll 6 on the 20-column table -> 12 connect (12 dmg).', ...hit('Right Arm')], M = '    LRM 20: needs 9 (G gunnery skill 4), rolled 3 -> miss', H = '    LRM 20: needs 9 (G gunnery skill 4), rolled 10 -> HIT';
+      return { two: F([...hit('Left Arm'), struct(9, 4), ...crit('Left Arm', 'Shoulder'), ...hit('Left Arm'), struct(4, 1), ...crit('Left Arm', 'Upper Arm Actuator')]),
+        gone: F([...hit('Left Arm'), struct(9, 4), ...crit('Left Arm', 'Shoulder'), ...hit('Right Leg'), struct(9, 4), ...crit('Right Leg', 'Hip'), ...hit('Left Arm'), struct(4, 0), '  Left Arm DESTROYED!']),
+        boom: F([...hit('Left Torso'), struct(9, 5), ...crit('Left Torso', 'IS Ammo AC/20 slot'), ...boom]), head: F([...head, ...head, ...head]), fall: F(['FALL (hexes fallen: 0): Blue 1 takes 5 falling damage', '  Seatbelt check: needs 5. Rolled 4. FAILED - pilot takes 1 hit (1/6).'], 'psr', 'Blue 1'), none: F(hit('Left Arm')),
+        charge: F(["    Charge: 5 to Blue 1's Center Torso.", '5 damage (PHYSICAL) incoming to Center Torso (armor).', struct(9, 4), "    Charge (attacker): 5 to Red 1's Right Leg.", '5 damage (PHYSICAL) incoming to Right Leg (armor).', struct(9, 4)], 'phys'),
+        missFirst: rep([M, H], lrm), hitFirst: rep([H, M], lrm), homing: rep(['    Arrow IV: needs 9 (G gunnery skill 4), rolled 3 -> miss', M, H], ['  [Resolve] Red 1 -> Blue 1: Arrow IV', "    Arrow IV homing missile misses (rolled 3): it strikes Blue 1's hex for 5 area-effect damage.", ...hit('Left Leg'), ...lrm]) };
+    });
+    ok(r.two === 'Critical x2; Structure', 'flags: the same thing twice is one flag with a count: ' + r.two); ok(r.gone === 'Left Arm destroyed; Critical; Structure', 'flags: a destroyed location stands in for its own criticals and structure damage, not for another location\'s: ' + r.gone);
+    ok(r.boom === 'Ammo explosion; Left Torso destroyed; Pilot hit', 'flags: an explosion that destroys the location: ' + r.boom); ok(r.head === 'Head hit x3', 'flags: three head hits are one flag: ' + r.head); ok(r.fall === 'Pilot hit' && r.none === '', 'flags: a fall that hurts the pilot, and a hit with nothing to flag: ' + JSON.stringify([r.fall, r.none]));
+    ok(r.charge === 'Structure; Red 1: Structure', 'flags: a charge hurts both, and the attacker\'s flag says so: ' + r.charge);
+    ok(r.missFirst === 'miss,hit,damage' && r.hitFirst === 'hit,damage,miss' && r.homing === 'miss,damage,miss,hit,damage', 'a missed missile rack shows no damage, the rack that hit shows its own, and a homing miss what it did to the hex: ' + JSON.stringify([r.missFirst, r.hitFirst, r.homing]));
   };
   // a move: who moves is the team's own choice, so the page picks the unit whose line it was, and its move is on the map at once
   const changeMove = async (name) => {
@@ -119,7 +143,7 @@ const POLICY = (r) => { const k = r.kind;
   const part = async (name, f) => { try { await f(); } catch (e) { ok(false, `${name}: played through: ` + String(e).slice(0, 500)); await shot(name.replace(/\W+/g, '_') + '_stopped'); } };
   await part('a game being played', async () => {
     // 1. a game still being played
-    await start('live'); for (let i = 0; i < 60; i++) { if (!(await stepOnce())) break; if (await page.evaluate(() => __bm.req && __bm.req.kind === 'move_order' && S.log.some((l) => /=== TURN 4/.test(l)))) break; }
+    await start('live'); await rules(); for (let i = 0; i < 60; i++) { if (!(await stepOnce())) break; if (await page.evaluate(() => __bm.req && __bm.req.kind === 'move_order' && S.log.some((l) => /=== TURN 4/.test(l)))) break; }
     await closeRep(); await page.waitForTimeout(600); await shot('live');
     const l0 = await page.evaluate(() => ({ kind: __bm.req.kind, save: JSON.parse(localStorage.getItem('bm_save')).orders.events.length })); await recBtn(); await recOpen(); const lw = await rec(); await lines('live', 'a game being played'); await bars('live', 'a game being played');
     await changeIt('live', 'a game being played', lw); await changeAnother('a game being played', lw); await changeMove('a game being played');
@@ -147,6 +171,19 @@ const POLICY = (r) => { const k = r.kind;
     await page.waitForFunction(() => { const f = document.getElementById('replay-frame'); try { return f.contentWindow.eval('TT._st.steps.length') > 0; } catch (e) { return false; } }, null, { timeout: 90000 }).catch(() => {});
     const rb = await page.evaluate(() => { const f = document.getElementById('replay-frame'); let n = 0; try { n = f.contentWindow.eval('TT._st.steps.length'); } catch (e) { n = 0; } return { n, save: localStorage.getItem('bm_save') }; });
     ok(rb.n === rw.n && rb.save === '{"another":"game"}', 'a replay: closing REC goes back to the replay, and the other saved game is left alone: ' + JSON.stringify([rw, rb]));
+  });
+  await part('a battle being watched', async () => {
+    // 5. a bot battle while the bots still play: REC opens at once, on what has been shown so far; the battle waits, and goes on when REC is closed; Meddle works in it too
+    await page.evaluate(() => { localStorage.setItem('bm_playback', '1'); localStorage.setItem('bm_pbspeed', '4'); }); await start('watch');
+    const until = (t) => page.waitForFunction((t) => PB.watch && PB.busy && S.log.some((l) => l.includes('=== TURN ' + t)) && PB.anim, t, { timeout: 120000 }), n = () => page.evaluate(() => PB.hist.length);
+    await until(3); const t0 = Date.now(); await recBtn(); await recOpen(); const took = Date.now() - t0, w = await rec(), n0 = await n(); await page.waitForTimeout(1500); await shot('watching');
+    const s = await page.evaluate(() => ({ over: S.over, live: !TT.past(), rows: document.querySelectorAll('#tt-list .ev').length, bar: getComputedStyle(document.getElementById('pbbar')).display, turn: S.log.map((l) => +(/=== TURN (\d+)/.exec(l) || [])[1]).filter(Boolean).pop() }));
+    ok(took < 3000 && w.n > 5 && s.rows > 20 && s.live && !s.over && s.bar === 'none' && w.last <= s.turn, 'a battle being watched: REC opens at once, on what has been shown: ' + JSON.stringify([took, w, s])); ok((await n()) === n0, 'a battle being watched: it waits while REC is open: ' + n0);
+    await lines('watching', 'a battle being watched'); await recBtn(); await page.waitForFunction((n0) => PB.hist.length > n0 + 2, n0, { timeout: 30000 }); ok(!(await page.evaluate(() => TT.isOpen())), 'a battle being watched: it goes on when REC is closed');
+    await recBtn(); await recOpen(); const w2 = await rec(), seen = await n(); ok(w2.n > w.n, 'a battle being watched: opened again, REC has what came since: ' + JSON.stringify([w, w2])); await changeIt('watching', 'a battle being watched', w2);
+    await recBtn(); await page.waitForFunction((seen) => window.PB !== null && typeof PB !== 'undefined' && PB.watch && !SAVE.candidate && PB.hist.length >= seen, seen, { timeout: 60000 }).catch(() => {}); await shot('watching_back');
+    const e = await page.evaluate(() => ({ watch: PB.watch, n: PB.hist.length, over: !!S.over, save: localStorage.getItem('bm_try') })); ok(e.watch && e.n >= seen && !e.save, 'a battle being watched: closing REC goes back to it, where it was: ' + JSON.stringify([seen, e]));
+    await page.evaluate(() => localStorage.removeItem('bm_playback'));
   });
   ok(!errs.length, 'no page error: ' + errs.slice(0, 3).join(' | '));
   console.log(out.join('\n')); await b.close();
