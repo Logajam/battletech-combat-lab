@@ -82,7 +82,8 @@ function optionRow(o, store = OPTIONS_STORE) {
 // remove those options from the options tab." Each team keeps its own bot settings (t.settings); a unit its ammunition per bin
 // (u.ammo = {"<location>:<slot>": munition}). The engine reads them as TEAM_SETTINGS and a FORCES entry's "ammo".
 const BOT_FOLDERS = { gladiator: ["Gladiator", "Legate"], princess: ["Princess"], caspar: ["Princess"], hydra: ["Hydra"], bttt: [], duke: ["Duke"] };
-// a bot's name for the team window: BTTT is an acronym (a re-implementation of the computer opponent of BTTT: BattleTech TableTop, bttt.rs)
+// a commander's name for the team window (the owner, 2026-12-23: "instead of bot change it to commander"; the list and its order come from the
+// engine's `info`: Human, then runs.rs BOTS): BTTT is an acronym (a re-implementation of the computer opponent of BTTT: BattleTech TableTop, bttt.rs)
 const botLabel = (b) => (b === "bttt" ? "BTTT" : b[0].toUpperCase() + b.slice(1));
 const isBotOption = (o) => o.top === "Bot features";
 // Princess's behaviour sliders (MegaMek's 0-10 scales) and Duke's (MakaMek's bot, duke.rs), shown as sliders rather than a line of JSON
@@ -138,8 +139,8 @@ function openTeamConfig(ti) {
     body.innerHTML = `<div class="team-head">
         <label>Name <input type="text" data-f="name" value="${esc(t.name)}" maxlength="24"></label>
         <label>Colour <input type="color" data-f="colour" value="${t.colour}"></label>
-        <label>Bot <select data-f="bot">${bots}</select></label></div>
-      <p class="note">This team's own bot settings: they leave every other team as it is. A setting not changed here plays at its default.</p>
+        <label>Commander <select data-f="bot">${bots}</select></label></div>
+      <p class="note">This team's own commander settings: they leave every other team as it is. A setting not changed here plays at its default.</p>
       <details class="folder" open><summary>C3 network</summary><div class="teamcfg-c3"><p class="note">Looking for C3 equipment...</p></div></details>
       <div class="teamcfg-opts"></div>`;
     const box = body.querySelector(".teamcfg-opts");
@@ -154,7 +155,7 @@ function openTeamConfig(ti) {
       items.forEach((o) => det.appendChild(SLIDER_SETTINGS.has(o.key) && o.default && typeof o.default === "object" ? behaviourSliders(o, store) : optionRow(o, store)));
       box.appendChild(det);
     }
-    if (!box.children.length) box.innerHTML = `<p class="note">This bot has no settings to change here.</p>`;
+    if (!box.children.length) box.innerHTML = `<p class="note">This commander has no settings to change here.</p>`;
     drawC3(t, body.querySelector(".teamcfg-c3"), draw);
     body.querySelector('[data-f="name"]').addEventListener("change", (e) => {
       const name = e.target.value.trim();
