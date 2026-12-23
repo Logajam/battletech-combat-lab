@@ -813,7 +813,8 @@ fn shot(b: &mut Battle, ctx: &HexCtx, w: ItemId, r: &HexRound, tn: i64, homing: 
             let per = fire_modes::damage_per(b, attacker, w, &r.plan).unwrap_or(0);
             let missiles = fire_modes::column(b, attacker, w, &r.plan).unwrap_or(1);
             if b.board.interiors {
-                crate::buildings::strike(b, attacker, &label, per * missiles);
+                let damage = crate::infantry_fire::on_a_building(b, attacker, w).unwrap_or(per * missiles);
+                crate::buildings::strike(b, attacker, &label, damage);
             } else {
             b.log(format!("      The building in {} (Construction Factor {}) is struck: {} damage{} (not applied yet: buildings are passive terrain).", label, cf, per * missiles, if missiles > 1 { " (best cluster result, p.136)" } else { "" }));
             }

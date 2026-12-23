@@ -455,12 +455,19 @@ impl Side {
         let (psr_run, psr_jump) = if psr_applies { psr_costs(b, u) } else { (0.0, 0.0) };
         let terrain = if psr_applies { terrain_psr_odds(b, u) } else { None };
         let psr_terrain = crate::terrain_rules::has_psr_terrain(&b.board);
-        let hazard_terrain = psr_terrain && crate::terrain_rules::has_hazard_terrain(&b.board);
+        // (with buildings in play, a roof that may give way and a door to break down are hazards too)
+        let hazard_terrain = psr_terrain && (b.board.interiors || crate::terrain_rules::has_hazard_terrain(&b.board));
         Side { unit: u, exposure: exposure_factors(b, u), psr_run, psr_jump, terrain, notes: PathNotes::default(), objective: Objective::Ratio { eps: RATIO_EPSILON }, hazard_terrain }
     }
 
     pub fn exp(&self, side: &str) -> f64 {
         self.exposure[side_ix(side)]
+    }
+
+    fn noted(&self, mode: &str, fc: i64, label: &str, facing: &str, mp: i64) -> f64 {
+        let (x, y) = hex_geometry::parse_hex_label(label).unwrap();
+        let f = hex_geometry::compass_to_facing(facing).unwrap();
+        self.notes.hazard.get(&(x, y, f, fc, move_options::mode_str(mode), mp)).copied().unwrap_or(0.0)
     }
 
     /// spot_hazard: expected damage from hazardous terrain.
@@ -473,10 +480,11 @@ impl Side {
         let mut out = crate::terrain_rules::step_hazard(info, legs);
         if mode == "Jump" {
             out += crate::terrain_rules::step_hazard(info, legs);
+            if b.board.interiors && facing.is_some() && mp.is_some() {
+                out += self.noted(mode, fc, label, facing.unwrap(), mp.unwrap()); // the roof it lands on (`note_landing`)
+            }
         } else if (mode == "Walk" || mode == "Run") && facing.is_some() && mp.is_some() {
-            let (x, y) = hex_geometry::parse_hex_label(label).unwrap();
-            let f = hex_geometry::compass_to_facing(facing.unwrap()).unwrap();
-            out += self.notes.hazard.get(&(x, y, f, fc, move_options::mode_str(mode), mp.unwrap())).copied().unwrap_or(0.0);
+            out += self.noted(mode, fc, label, facing.unwrap(), mp.unwrap());
         }
         out
     }

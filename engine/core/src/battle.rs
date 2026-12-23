@@ -328,6 +328,7 @@ impl Battle {
             units.iter_mut().for_each(|m| m.omni = false);
         }
         crate::vehicle_move::ready(&cfg, &mut units);
+        crate::hybrid_buildings::ready(&cfg, &mut units);
         crate::proto::muster(&cfg, &mut units);
         let piloting = if cfg.has("PILOTING") { cfg.i("PILOTING") } else { 5 };
         let team_cfgs = crate::team_settings::build(&cfg);

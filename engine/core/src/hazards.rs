@@ -157,6 +157,9 @@ pub fn enter_hex(b: &mut Battle, u: UnitId, label: &str, jumped: bool, why: Opti
         return None; // the ground below does nothing to it
     }
     if b.units[u].infantry().is_some() {
+        if why.is_some() {
+            crate::hybrid_buildings::set_down(b, u); // thrown there: on the ground floor, whatever floor it was on
+        }
         return None; // men set off no mines (Core p.156), bog down nowhere and walk into no fire (infantry.rs)
     }
     b.hazards_in_phase = in_phase;
