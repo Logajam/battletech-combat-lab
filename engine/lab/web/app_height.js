@@ -18,3 +18,7 @@
   if (window.ResizeObserver) new ResizeObserver(() => fit(true)).observe(document.documentElement);
   for (const ms of [0, 100, 300, 700, 1500, 3000]) setTimeout(() => fit(true), ms);
 })();
+// Also shared by both pages: a commander's name for the Team window's Commander list and REC's Teams tab (the owner, 2026-12-23: "instead of bot change it to
+// commander"). The list itself and its order are the engine's `info`: Human, then runs.rs BOTS. BTTT is an acronym (a re-implementation of the computer opponent of
+// BTTT: BattleTech TableTop, bttt.rs)
+const botLabel = (b) => (b === "bttt" ? "BTTT" : b[0].toUpperCase() + b.slice(1));

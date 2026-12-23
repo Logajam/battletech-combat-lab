@@ -435,7 +435,9 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
       return makeBranch({ meddle: m }, cutFor(i), "meddle", { file, events: (meta.orders && meta.orders.events) || [] }); }
     makeBranch({ meddle: m }, cutFor(i), "meddle");
   }
-  const BOTS = [["human", "Human"], ["gladiator", "Gladiator"], ["princess", "Princess"]];
+  // THE COMMANDERS are the Team window's own list (the engine's `info`), asked for once: a list kept here by hand had only two of the six bots
+  let BOTS = null;
+  async function needBots() { try { const r = await api("info", {}); BOTS = r && Array.isArray(r.bots) ? r.bots : []; } catch (e) { BOTS = []; } if (st.tab === "teams") paintPane(); }
   function currentBy(team) {
     if (st.replay) return currentByMeta(team);
     let by = null; for (const e of SAVE.events) if (e.branch && e.branch.control) for (const c of e.branch.control) if (c.team === team) by = c.by;
@@ -443,9 +445,10 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const t = ((S.setup || {}).teams || []).find((x) => x.name === team); return (t && t.bot) || "gladiator";
   }
   function teamsHtml() {
+    if (!BOTS) { BOTS = []; needBots(); }
     const teams = ((S.setup || {}).teams || []).map((t) => t.name), i = pastIndex();
-    const rows = teams.map((t) => { const cur = (st.teamPick && st.teamPick[t]) || currentBy(t); const known = BOTS.some((b) => b[0] === cur);
-      return `<div class="tt-l"><b>${esc(t)}</b> <select data-tt-team="${esc(t)}">${known ? "" : `<option value="${esc(cur)}" selected>${esc(cur)} (now)</option>`}${BOTS.map((b) => `<option value="${b[0]}" ${b[0] === cur ? "selected" : ""}>${b[1]}</option>`).join("")}</select></div>`; }).join("");
+    const rows = teams.map((t) => { const cur = (st.teamPick && st.teamPick[t]) || currentBy(t); const list = BOTS.includes(cur) ? BOTS : [cur, ...BOTS];
+      return `<div class="tt-l"><b>${esc(t)}</b> <select data-tt-team="${esc(t)}">${list.map((b) => `<option value="${esc(b)}" ${b === cur ? "selected" : ""}>${esc(botLabel(b))}</option>`).join("")}</select></div>`; }).join("");
     return `<div class="tt-l">Who plays each team from the action you are looking at to the end of the game. A change takes effect in a NEW timeline; Human means you answer for that team.</div>${rows}
       <div class="tt-do"><button data-tt-do="apply" class="go" ${i == null ? "disabled" : ""}>${st.replay ? "Play from here" : "Apply from here"}</button></div>${i == null ? '<div class="tt-l miss">Move a slider back to the action to change from.</div>' : ""}`;
   }

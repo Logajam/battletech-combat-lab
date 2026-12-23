@@ -82,9 +82,6 @@ function optionRow(o, store = OPTIONS_STORE) {
 // remove those options from the options tab." Each team keeps its own bot settings (t.settings); a unit its ammunition per bin
 // (u.ammo = {"<location>:<slot>": munition}). The engine reads them as TEAM_SETTINGS and a FORCES entry's "ammo".
 const BOT_FOLDERS = { gladiator: ["Gladiator", "Legate"], princess: ["Princess"], caspar: ["Princess"], hydra: ["Hydra"], bttt: [], duke: ["Duke"] };
-// a commander's name for the team window (the owner, 2026-12-23: "instead of bot change it to commander"; the list and its order come from the
-// engine's `info`: Human, then runs.rs BOTS): BTTT is an acronym (a re-implementation of the computer opponent of BTTT: BattleTech TableTop, bttt.rs)
-const botLabel = (b) => (b === "bttt" ? "BTTT" : b[0].toUpperCase() + b.slice(1));
 const isBotOption = (o) => o.top === "Bot features";
 // Princess's behaviour sliders (MegaMek's 0-10 scales) and Duke's (MakaMek's bot, duke.rs), shown as sliders rather than a line of JSON
 const SLIDER_LABELS = { fall_shame: "Piloting caution (fall shame)", bravery: "Bravery", hyper_aggression: "Aggression", self_preservation: "Self-preservation",
