@@ -255,6 +255,9 @@ function takeBoard(r, part) {
     if (u.weapons) S.wlist[u.id] = u.weapons;
   }
 }
+// the units' full armour, structure and hit points from a battle's record (its "mechs"): a page whose first sight of them is not the battle's start (a replay, a watched battle,
+// a finished one shown again) took the damaged unit for a whole one, and its bars and percentages read 100%
+function fullFrom(rec) { for (const u of S.units) { const m = rec && rec.mechs && rec.mechs[u.name]; if (m) { S.maxLoc[u.id] = JSON.parse(JSON.stringify(m.max || {})); S.max[u.id] = { hp: Math.max(1, m.max_hp || 0) }; } } }
 function take(r) {
   if (ONL) { syncCheck(r); ONL.peer.note("ask", { seq: S.seq, kind: r.kind, unit: r.unit === undefined ? null : r.unit, team: reqTeam(r), mine: reqTeam(r) === S.myTeam }); }
   const rem = !!(ONL && reqTeam(r) !== S.myTeam);   // a question about the other player's team: shown read-only while their answer comes over the connection

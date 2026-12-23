@@ -68,6 +68,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     let rec = null;
     try {
       if (S.over && S.end && S.end.replay) rec = S.end.replay;
+      else if (SAVE.candidate && origin()) rec = origin().rec;   // a timeline not kept yet: the bars go on showing the WHOLE battle it came from
       else {
         // the engine answers one query at a time (the page's own look at the move's reach may be in flight): try again a few times
         for (let n = 0; n < 14 && !rec; n++) {
@@ -121,7 +122,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     if (st.entered) return null;                         // already drawing from the past state (chrome called inside redraw): the outer draw puts it back
     const EMPTY = { fires: [], mines: [], smoke: [] };
     const i = pastIndex(); if (i == null) { MV.setEffects(S.effects || EMPTY); return null; }   // the live board's own fire, mines and smoke
-    const stp = st.steps[i], saved = { units: S.units, log: S.log, req: S.req, fx: S.effects };
+    const stp = st.steps[i], saved = { units: S.units, log: S.log, req: S.req, fire: S.fire, decl: S.decl, phys: S.phys, effects: S.effects };
     S.effects = stp.fx || EMPTY; MV.setEffects(S.effects);   // the fire, mines and smoke of that step (the map keeps them until the next draw says otherwise)
     S.units = S.units.map((u) => { const p = stateOf(stp.state && stp.state[u.name]); if (!p) return u;
       // what the wings and the inspector read must be the unit as it was at this step, not as it is now: the slots destroyed then, the sinks working then
@@ -129,9 +130,10 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
       if (p.crit_dead && u.crit_alive) { q.crit_alive = {}; for (const loc of Object.keys(u.crit_alive)) q.crit_alive[loc] = u.crit_alive[loc].map((_, i) => !(p.crit_dead[loc] || []).includes(i)); }
       return q; });
     S.log = st.logEnd[i] != null ? st.log.slice(0, st.logEnd[i]) : [];
-    S.req = null;                                        // the live question's controls are not shown over a past board
+    S.req = null; S.fire = S.decl = S.phys = null;       // the live question's controls, and the plan being made in answer to it, are not shown over a past board (a plan
+    // without its question stopped the wing's Hex page: "Cannot read properties of null (reading 'enemies')")
     st.entered = true;
-    return () => { st.entered = false; S.units = saved.units; S.log = saved.log; S.req = saved.req; S.effects = saved.fx; };
+    return () => { st.entered = false; Object.assign(S, saved); };
   }
   const hexesOf = (w) => String(w || "").split(/\s+/).filter(Boolean).map((e) => e.split("/")[0]);
   const evs = () => (st.rec && st.rec.events) || [];
@@ -283,12 +285,12 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   function logHtml() {
     if (st.err) return `<div class="tt-l miss">The game's record could not be read: ${esc(st.err)}</div>`;
     if (!st.steps.length) return '<div class="tt-l miss">Nothing has happened yet.</div>';
-    const i = pastIndex(), shown = i == null ? st.steps.length - 1 : i, d = describe(shown), s = st.steps[shown];
+    const i = pastIndex(), changing = i == null && SAVE.candidate && !S.over && origin(), shown = i != null ? i : changing ? Math.min(SAVE.from.step || 0, st.steps.length - 1) : st.steps.length - 1, d = describe(shown), s = st.steps[shown];
     const turnIdx = st.turnList.indexOf(turnOf(s)), list = st.byTurn[turnIdx] || [];
     const ctx = list.map((j) => `<div class="${j === shown ? "cur" : ""}" data-tt-go="${j}">${esc(st.steps[j].phase)}</div>`).join("");
     const can = i != null && modifySpec(i);
-    const banner = SAVE.candidate ? '<div class="tt-l crit">A NEW TIMELINE, not kept yet. Hold Modify on your first answer to keep it. Live, or closing REC, goes back to the game you left.</div>' : "";
-    return nameHtml(`${banner}<div class="tt-h">${i == null ? "Live: the latest action was" : esc(KIND[s.k] || "")}</div>${d.html}
+    const banner = SAVE.candidate ? '<div class="tt-l crit">A NEW TIMELINE, not kept yet. Hold Modify on your first answer to keep it. The bars still show the whole battle you came from; Live, or closing REC, goes back to it.</div>' : "";
+    return nameHtml(`${banner}<div class="tt-h">${changing ? "You are changing" : i == null ? "Live: the latest action was" : esc(KIND[s.k] || "")}</div>${d.html}
       <div class="tt-do"><button data-tt-do="live" class="${i == null ? "on" : ""}">${st.replay ? "End" : "Live"}</button>${st.replay && i != null ? '<button data-tt-do="from" class="go">Play from here</button>' : ""}${can ? '<button data-tt-do="modify">Modify here</button>' : ""}</div>
       ${i != null && !can ? '<div class="tt-l miss">Modify is for a unit\'s move, shot or physical attack.</div>' : ""}${i == null && !SAVE.candidate ? '<div class="tt-l miss">Move a slider back to an action, then press Modify here to take it over.</div>' : ""}
       <div class="tt-ctx"><b>This turn</b>${ctx}</div>${d.raw ? `<div class="tt-raw">${esc(d.raw)}</div>` : ""}`);
@@ -353,26 +355,42 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   function cutFor(i) {
     const s = st.steps[i]; let j = i;
     if (s.k === "fire" || s.k === "phys") { const f = st.steps.findIndex((x) => turnOf(x) === turnOf(s) && x.k === s.k); if (f >= 0) j = f; }
-    return { after: j, flow: j === 0 ? 0 : st.steps[j - 1].orders };
+    return { after: j, flow: j === 0 ? 0 : st.steps[j - 1].orders, step: i };
   }
   function modifySpec(i) {
     const s = st.steps[i]; if (!s || !s.unit || !["move", "fire", "phys"].includes(s.k)) return null;
     const team = teamOf(s.unit); if (!team) return null;
     return s.k === "move" ? { team, phase: "move" } : { team, phase: s.k, unit: s.unit };
   }
+  // THE BATTLE A NEW TIMELINE CAME FROM (the owner, 2026-12-23: "I think I got locked into a truncated timeline despite not commiting to a modify plan"): the page of the
+  // new timeline replays only the part before the cut, so what follows the cut lives nowhere in it. Until the first answer is held this tab keeps the whole battle:
+  // its record (the bars show it), its game file (another action of it can be modified) and, when it was over, its end. Kept in sessionStorage: this tab's own, gone
+  // with it, and not counted in the saves' room. A battle too long for that: the bars show the part before the cut, and the way back still works.
+  let from_;
+  function origin() {
+    if (from_ === undefined) { try { from_ = JSON.parse(sessionStorage.getItem("bm_from") || "null"); } catch (e) { from_ = null; } if (from_ && !from_.rec && from_.end) from_.rec = from_.end.replay; }
+    return from_;
+  }
+  function keepOrigin(o) { from_ = undefined; try { sessionStorage.setItem("bm_from", JSON.stringify(o)); } catch (e) { try { sessionStorage.removeItem("bm_from"); } catch (e2) { /* storage off */ } } }
+  function dropOrigin() { from_ = null; try { sessionStorage.removeItem("bm_from"); } catch (e) { /* storage off */ } }
   // The original game is stored as it stands, the branch is written to "bm_try" and the page reloads into it (play.html?resume=try). Nothing of the
   // game being left is overwritten: bm_save stays as it was until the first answer of the new timeline is held.
   function makeBranch(body, cut, label, src) {
     // src: where the game being branched comes from: the live game (default) or a replay's own record and order list (replay mode: Play from here)
+    // a second thought while a new timeline waits: the branch is cut from the battle both came from, not from the timeline that was not kept
+    const again = SAVE.candidate && !S.over ? origin() : null;
+    if (again) src = { file: SAVE.parent || again.file, events: again.file.orders.events };
     if (!src) saveNow();
+    const kind = again ? again.kind : src ? "replay" : S.over ? "over" : "live";
     const f = src ? src.file : saveFile(true); if (!f) { toast("There is nothing to branch from."); return; }
-    const events = src ? src.events : SAVE.events, marks = src ? [] : SAVE.marks;
+    const events = src ? src.events : SAVE.events, marks = again ? again.file.marks || [] : src ? [] : SAVE.marks;
     let n = 0; const prefix = [];
     for (const e of events) { if (e.branch) { if (e.branch.after_step <= cut.after) prefix.push(e); continue; } if (n >= cut.flow) break; prefix.push(e); n++; }
     const seed = Math.floor(Math.random() * 0xFFFFFFFE) + 1;
     prefix.push({ branch: { after_step: cut.after, reseed: String(seed), ...body } });
-    const file = { ...f, parent: src ? null : { ...f, child: null }, child: null, marks: marks.filter((m) => m.at < prefix.length), title: (f.title || "game").replace(/ \(.*\)$/, "") + " (" + label + ")", orders: { ...f.orders, events: prefix }, branched_at: label, reseed: String(seed) };
+    const file = { ...f, from: { kind, step: cut.step }, parent: kind === "replay" ? null : { ...f, child: null }, child: null, marks: marks.filter((m) => m.at < prefix.length), title: (f.title || "game").replace(/ \(.*\)$/, "") + " (" + label + ")", orders: { ...f.orders, events: prefix }, branched_at: label, reseed: String(seed) };
     try { localStorage.setItem("bm_try", JSON.stringify(file)); } catch (e) { toast("This browser will not keep the new timeline (storage is full or off): save the game to a file first."); return; }
+    if (!again) keepOrigin({ kind, ...(kind === "over" ? { end: S.end } : { rec: st.rec }), file: { ...f, parent: null, child: null, orders: { ...f.orders, events } } });
     SAVE.frozen = true;
     (window.top || window).location.href = "play.html?resume=try";
   }
@@ -405,7 +423,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     S.units = labels.map((label, i) => { const m = rec.mechs[label];
       return { id: i, name: label, mech: m.name, team: rec.teams[label], tons: m.tons, kind: m.kind, gunnery: m.gunnery, piloting: m.piloting, walk: "?", run: "?", jump: 0, max_heat: 30, sinks: 0, moved: null, crit_alive: {}, equipment: {}, weapons: [], ...stateOf(last[label]) }; });   // "?": a replay recorded before 2026-12-23 has no MP and no skills
     S.board = rec.board; S.myTeam = (rec.team_order || [])[0]; S.over = true; S.end = { replay: rec };
-    for (const u of S.units) { S.maxLoc[u.id] = JSON.parse(JSON.stringify(rec.mechs[u.name].max || {})); }
+    fullFrom(rec);
     buildMap(); S.needFocus = false;
     await load(); st.open = true; st.tab = "log";
     setPhase("Replay: " + ((S.setup && S.setup.teams) ? S.setup.teams.map((t) => t.name).join(" vs ") : "battle"));
@@ -439,10 +457,29 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     if (!ch.length) { toast("No team has a different setting."); return; }
     makeBranch({ control: ch }, cutFor(i), "new teams");
   }
-  function abandon() { try { localStorage.removeItem("bm_try"); } catch (e) { /* storage off */ } SAVE.frozen = true; location.href = "play.html?resume=1"; }
+  // Back to the battle the timeline came from: the saved game, the Replay tab, or the finished battle (which finish() took out of the saves: "resume=1" found no game)
+  function abandon() {
+    const kind = (SAVE.from || {}).kind; SAVE.frozen = true;
+    if (kind !== "over") { try { localStorage.removeItem("bm_try"); } catch (e) { /* storage off */ } dropOrigin(); }   // play.html?resume=over reads them, and then drops them
+    location.href = kind === "replay" ? "index.html?replay=1" : `play.html?resume=${kind === "over" ? "over" : 1}`;
+  }
+  // play.html?resume=over: the finished battle as it ended, from what this tab kept of it. False: this tab holds nothing (storage full), and boot plays it back from its list
+  function backToEnd() {
+    const o = origin(); if (!o || !o.end || !o.rec) return false;
+    const rec = o.rec, f = o.file, end = { ...o.end, log: rec.steps.flatMap((s) => s.log || []) };
+    try { localStorage.removeItem("bm_try"); } catch (e) { /* storage off */ }
+    dropOrigin();
+    S.setup = f.setup; COLOURS = rec.colours || {}; S.board = rec.board;
+    SAVE.setup = f.setup; SAVE.seed = f.seed; SAVE.human = f.orders.human || []; SAVE.events = f.orders.events; SAVE.marks = f.marks || [];
+    if ((f.setup.teams || []).some((t) => t.bot === "human" && !(t.units || []).length)) PB.watch = SAVE.watching = true;
+    if (!PB.watch) S.myTeam = SAVE.human[0] || (rec.team_order || [])[0];   // a watcher has no team: both show as they did
+    takeBoard(end); fullFrom(rec);
+    buildMap(); finish(end); closeReport(); chrome(); redraw(); MV.fit();
+    return true;
+  }
   function commitCandidate() {
     if (!SAVE.candidate) return;
-    SAVE.candidate = false;
+    SAVE.candidate = false; SAVE.from = null; dropOrigin();
     { const f = saveFile(true); if (f) { try { localStorage.setItem("bm_save", JSON.stringify(f)); } catch (e) { toast("This browser will not keep the new timeline."); } } }   // bm_save is the new timeline now (its parent is the game left behind); a game already over is kept too
     try { localStorage.removeItem("bm_try"); } catch (e) { /* storage off */ }
     SAVE.child = null; paintStrip(); paintPane();
@@ -456,7 +493,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     a.querySelector("[data-tt-discard]").addEventListener("click", abandon);
   }
   let cStarted = false;
-  function afterTake() { if (SAVE.candidate && !cStarted && !st.open) { cStarted = true; toggle(); } }
+  function afterTake() { if (SAVE.candidate && !cStarted && !st.open) { cStarted = true; toggle(true); } }   // its bars only: the panel would lie over the very question, and the buttons, the new timeline opens on
   const followTeam = () => !!SAVE.candidate || SAVE.events.some((e) => e.branch);
 
   // ---------------------------------------------------------------- called from the page
@@ -473,7 +510,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
       if (MV.setInsets(I) && S.board) { if (S.lastFocus) MV.focusOn(S.lastFocus[0], S.lastFocus[1]); }
     }
   }
-  async function toggle() {
+  async function toggle(quiet) {
     if (st.replay) return;                               // the replay page is always open
     if (st.open) {
       if (SAVE.candidate) return abandon();   // REC closed before Modify was held: nothing is written, back to the game you left
@@ -484,11 +521,11 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     if (!S.board) return;
     st.open = true; st.tab = "log";
     if (!(await load())) { st.open = false; toast("Time travel could not read the game: " + (st.err || "no record")); sync(); return; }
-    live(true); reopenReport(); sync(); redraw();
+    live(true); if (quiet !== true) reopenReport(); sync(); redraw();
   }
   // taps on the board do nothing at a past step (the live controls are not drawn there)
   document.addEventListener("click", (e) => { if (pastIndex() != null && e.target.closest && e.target.closest("#map")) { e.stopPropagation(); e.preventDefault(); } }, true);
   window.addEventListener("resize", () => { if (st.open) sync(); });
 
-  return { toggle, enter, draw, sync, replayBoot, commitCandidate, candidateOver, afterTake, followTeam, isOpen: () => st.open, past: () => pastIndex() != null, refreshIfStale: () => { if (st.open && stale()) refresh(); }, _st: st };
+  return { toggle, enter, draw, sync, replayBoot, commitCandidate, candidateOver, backToEnd, afterTake, followTeam, isOpen: () => st.open, past: () => pastIndex() != null, refreshIfStale: () => { if (st.open && stale()) refresh(); }, _st: st };
 })();

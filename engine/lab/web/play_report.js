@@ -8,6 +8,7 @@ function finish(end) {
     try { ONL.gameOver(); } catch (e) { /* the Lab tab is gone */ }
   }
   S.over = true; S.units = end.units; if (end.effects) { S.effects = end.effects; MV.setEffects(end.effects); } S.req = null; S.decl = null;
+  if (!S.board && end.replay && end.replay.board) { S.board = end.replay.board; COLOURS = end.replay.colours || COLOURS; fullFrom(end.replay); buildMap(); S.needFocus = true; }   // a battle that ends without asking anything (a team handed to a bot): the board used to come only with a question, so the map stayed empty
   if (end.log) feedLog(end.log);
   releaseLog("over");
   setPhase("Battle over");
@@ -276,6 +277,9 @@ async function boot() {
   // REPLAY MODE (play.html?replay=1: the Lab's Replay tab): no game is started; tt_layer.js shows the record left in localStorage "bm_replay"
   if (new URLSearchParams(location.search).get("replay")) { addEventListener("load", () => TT.replayBoot()); return; }
   let resume = new URLSearchParams(location.search).get("resume");
+  // BACK TO A FINISHED BATTLE from a timeline that was not kept (tt_layer.js `abandon`): shown again as it ended, from what this tab holds of it
+  // (tt_layer.js is loaded after this file: the load event waits for it)
+  if (resume === "over") { if (document.readyState !== "complete") await new Promise((ok) => addEventListener("load", ok)); if (TT.backToEnd()) { history.replaceState(null, "", location.pathname); return; } }
   // CAME BACK BY ITSELF = nobody pressed Resume just now: the front page's automatic resume (?back=1), or this page opened again with no request (below).
   // A request in the address (?resume=1) counts once: it is taken out of the address when the game is up, so the same page reloaded or restored by the
   // phone later is a return too (the owner, 2026-12-22: "when I reopened the game the "Welcome back" pop up did not").
@@ -290,7 +294,8 @@ async function boot() {
     let setup = null, seed, orders = null, savedFile = null, sim = 1;
     if (resume) {
       // RESUME BATTLE: the saved game (this browser's, or a file the Lab opened), played back to where it stopped
-      let f = null; try { f = JSON.parse(localStorage.getItem(resume === "try" ? "bm_try" : SAVE_KEY) || "null"); } catch (e) { f = null; }
+      let f = null; try { f = JSON.parse(localStorage.getItem(resume === "try" || resume === "over" ? "bm_try" : SAVE_KEY) || "null"); } catch (e) { f = null; }
+      if (resume === "over") { f = (f && f.parent) || null; try { localStorage.removeItem("bm_try"); } catch (e) { /* storage off */ } }
       if (f && f.online) { setPhase("online game"); ask('<h3>An online game</h3><div class="msg">This game was played against another person. It can only be taken up again from the lobby: open the Units tab on the device that holds the connection and press Return to game.</div><div class="row"><button data-act="lab">Return to setup</button></div>'); return; }
       if (!f || !(f.battlerom_game || f.combatlab_game) || !f.orders) { setPhase("no saved game"); ask('<h3>No saved game</h3><div class="msg">This browser holds no game to resume.</div><div class="row"><button data-act="lab">Return to setup</button></div>'); return; }
       setup = f.setup; seed = f.seed; orders = f.orders; S.setup = setup; savedFile = f; sim = f.sim || 1;   // the seed stays text: a battle's seed passes JavaScript's exact-integer limit
@@ -308,7 +313,7 @@ async function boot() {
       // from here the page writes the save: a resumed game carries on the list it was resumed from
       SAVE.setup = setup; SAVE.seed = seed != null ? seed : r.seed; SAVE.human = (setup.teams || []).filter((t) => t.bot === "human").map((t) => t.name);
       SAVE.events = orders ? orders.events.slice() : []; SAVE.crash = (savedFile && savedFile.crash) || null;
-      if (resume === "try") SAVE.candidate = true;   // a new timeline on trial: nothing is written to the save until the first answer is held (tt_layer.js)
+      if (resume === "try") { SAVE.candidate = true; SAVE.from = savedFile.from || { kind: "live", step: 0 }; }   // a new timeline on trial: nothing is written to the save until the first answer is held (tt_layer.js)
       if (orders) { SAVE.marks = (savedFile.marks || []).slice(); SAVE.parent = savedFile.parent || null; SAVE.child = savedFile.child || null; }
       if (orders) { while (SAVE.events.length && SAVE.events[SAVE.events.length - 1].query) SAVE.events.pop(); if (SAVE.events.length && SAVE.events[SAVE.events.length - 1].post) SAVE.events.pop(); SAVE.marks = SAVE.marks.filter((m) => m.at < SAVE.events.length); }   // as the engine does: the waiting question comes again
     }

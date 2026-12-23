@@ -618,6 +618,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-modify) MODIFY, AND CHANGING YOUR MIND 2026-12-23**: `tt_layer.js` `origin` / `makeBranch` / `abandon` / `backToEnd` (is there a way out of a new timeline that loses part of the battle, or a saved game?), `play.js` `api` (every query queued); Change Record CR-MODIFY.
 - **(cr-private-model-scripts) MODEL SCRIPTS PRIVATE 2026-12-23**: `tools/publish_public.py` `PRIVATE_PATHS`; Change Record CR-PRIVATE-MODEL-SCRIPTS.
 - **(cr-tro-hd-models) CENTURION AND HUNCHBACK HD 2026-12-23**: `tools/lowpoly_hd_tro.py`, `lowpoly_articulate.py` `rest_overlaps` (are the socket names too generous?), `lowpoly_hd.py` `_chain`; Change Record CR-TRO-HD-MODELS.
 - **(cr-watch-cards) TEAM CARDS WHILE WATCHING 2026-12-23**: `play_panels.js` `teamCards`, `teamStep`, `fitTeamCards` (does a redraw ever lose a wing's scroll?), `noSeat` (is every way to watch covered, and no game with a player in it?); Change Record CR-WATCH-CARDS.
