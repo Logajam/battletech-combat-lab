@@ -203,6 +203,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   // Daniel, 2026-12-03: the ticked rows stay lit after an add (the same mech again), and "All" is the first Source
   check(await p.locator('#cu-list tbody tr.picked').count() === 2, 'the rows stay ticked after Add selected');
   check(await p.evaluate(() => { const r = document.querySelector('#cu-list tbody tr.picked'); return !!r && getComputedStyle(r).backgroundColor !== getComputedStyle(document.querySelector('#cu-list tbody tr:not(.picked)') || r).backgroundColor || document.querySelectorAll('#cu-list tbody tr').length === document.querySelectorAll('#cu-list tbody tr.picked').length; }), 'a ticked row looks different from the others');
+  check(await p.isVisible('#cu-more') && await p.evaluate(() => document.getElementById('cu-more').getBoundingClientRect().top < document.getElementById('cu-wrap').getBoundingClientRect().top), 'the picker says over its list what Combined Arms leaves out: ' + await p.textContent('#cu-more'));
   check((await sources(p))[0] === 'all', 'the first Source choice is All: ' + JSON.stringify(await sources(p)));
 
   // ---- 3. reload: the team, the key and the saved list come back, and the source is there without asking again

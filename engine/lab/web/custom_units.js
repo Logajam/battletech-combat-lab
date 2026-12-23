@@ -539,7 +539,7 @@
     }
     el("cu-count").textContent = all.length ? `${hit.length} of ${all.length} ${forces ? "forces" : "units"}${hit.length > shown.length ? ` (first ${shown.length} shown: type more of the name)` : ""}` : (forces ? "No saved forces." : pool().length ? `0 of ${pool().length} units` : "Nothing loaded for this source yet.");
   }
-  // the line and the button for the units that only Combined Arms brings: under the picker's list and in the accounts window
+  // the line and the button for the units that only Combined Arms brings: over the picker's list (under it a phone would not show it) and in the accounts window
   function more() {
     for (const [id, src] of [["cu-more", S.src], ["cu-more2", "all"]]) { const w = hiddenWords(src), box = el(id); box.hidden = !w; box.firstElementChild.textContent = `Not shown, because Combined Arms is off: ${w}.`; }
   }

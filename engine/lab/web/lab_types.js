@@ -122,7 +122,7 @@ const UT = (() => {
       $("ub-class").closest("label").before(bar);
       bar.addEventListener("change", (e) => { const s = e.target; if (s.dataset.utf === "family") choose(s.value); else { pick[s.dataset.utf] = s.value; drawBrowser(); } });
     }
-    const CU = window.CU, units = CU && CU.active() ? CU.pool() : lab.units, n = { "": units.length }, unsure = units.some(unread);
+    const CU = window.CU, units = (CU && CU.active() ? CU.pool() : lab.units).filter((u) => u.ok !== false), n = { "": units.length }, unsure = units.some(unread);
     bar.hidden = !!(CU && CU.active() && CU.forces());                       // a list of saved forces has no types
     for (const u of units) n[family(u)] = (n[family(u)] || 0) + 1;
     const at = (key) => bar.querySelector(`[data-utf="${key}"]`);
