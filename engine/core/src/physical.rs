@@ -140,11 +140,13 @@ pub struct PhysOption {
     /// the attack's own target when it is not the one the unit was asked about: a person's punch at a SECONDARY target (Daniel,
     /// 2026-11-26; Core p.82: each arm may punch a target in its own side arc). The bots never set it.
     pub target: Option<UnitId>,
+    /// CORE_BUILDINGS / HYBRID_BUILDINGS: a person's blow at the building in this hex, not at a unit (Core p.135, TW p.171)
+    pub building: Option<String>,
 }
 
 impl PhysOption {
     pub fn new(name: String, mod_: i64, damage: i64, table: &str, limb: Vec<String>) -> PhysOption {
-        PhysOption { name, mod_, damage: Num::I(damage), table: table.to_string(), limb, kick: false, club: false, weapon: false, lance: false, heat: 0, blade: None, flail: false, whip: false, push: false, fumble: false, tn: None, target: None }
+        PhysOption { name, mod_, damage: Num::I(damage), table: table.to_string(), limb, kick: false, club: false, weapon: false, lance: false, heat: 0, blade: None, flail: false, whip: false, push: false, fumble: false, tn: None, target: None, building: None }
     }
 }
 
@@ -734,6 +736,10 @@ pub trait PhysicalBot {
     fn target_of(&mut self, b: &mut Battle, attacker: UnitId) -> Option<UnitId>;
     /// bots.choose_physical: (base TN, picked options, arc action) or None.
     fn choose_physical(&mut self, b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, Vec<PhysOption>, crate::mech_state::ArcAction)>;
+    /// Nobody to hit: a person's blows at a building beside the unit (`building_options`). Default: none (no bot sets out to bring one down).
+    fn strike_building(&mut self, _b: &mut Battle, _attacker: UnitId) -> Vec<PhysOption> {
+        Vec::new()
+    }
     /// See `BotSet::choose_sweep`.
     fn choose_sweep(&mut self, b: &mut Battle, u: UnitId, arms: &[crate::anti_mech::Sweep]) -> Vec<String> {
         crate::anti_mech::stub_brush(b, u, arms)
@@ -744,6 +750,57 @@ pub trait PhysicalBot {
     }
     /// One physical attack has been resolved: a step of the replay record (REC layer). Default: nothing.
     fn step_done(&mut self, _b: &mut Battle, _label: &str) {}
+}
+
+/// Blows at a building hit by themselves (Core p.135, TW p.171): no roll, and none that goes wrong.
+fn declare_blows(b: &mut Battle, attacker: UnitId, picks: Vec<PhysOption>, blows: &mut Vec<(UnitId, PhysOption)>) {
+    for o in picks {
+        let Some(bl) = o.building.as_deref().and_then(|l| crate::buildings::at(&b.board, l)) else { continue };
+        if let Some(blade) = o.blade.clone().filter(|_| o.heat != 0) {
+            crate::stubs::stub_vibroblade(b, &name_of(b, attacker), &blade, true);
+        }
+        let line = format!("  [Physical] {} -> the {} in {}: {} hits by itself ({} dmg; Core p.135).", name_of(b, attacker), bl.text(), o.building.as_deref().unwrap(), o.name, o.damage.py_str());
+        b.log(line);
+        blows.push((attacker, o));
+    }
+}
+
+/// What the unit could do to each building beside it: (its hex, the attacks by kind). A kick meets the levels the feet stand on, an arm or what it holds those
+/// or the level above; a unit on the ground, and one that only charges, does none. Never the building it is in itself: nobody but infantry attacks into its
+/// own hex (the owner, 2026-12-23).
+pub fn building_options(b: &mut Battle, u: UnitId) -> Vec<(String, Opts)> {
+    let Some(here) = b.units[u].hex.clone().filter(|_| b.board.interiors) else { return Vec::new() };
+    if is_immobile(&b.units[u]) || b.is_destroyed(u) || b.units[u].prone || !b.units[u].can_punch_kick() || crate::water::state(b, u) == "submerged" {
+        return Vec::new();
+    }
+    let (a_xy, level) = (hex_geometry::parse_hex_label(&here).unwrap(), b.level_at(u, &here));
+    let facing = hex_geometry::compass_to_facing(&b.units[u].facing).unwrap();
+    let fired: HashSet<ItemId> = b.units[u].weapons_fired_this_turn.clone().map(|s| s.into_iter().collect()).unwrap_or_default();
+    let act = arcs::current_action(&b.units[u]);
+    let held = gear::raised_blocks(&b.units[u]);
+    let mut out = Vec::new();
+    for dir in 0..6 {
+        let Some(l) = ma::neighbour(hex_geometry::ground_label(&here), dir) else { continue };
+        let (Some(bl), Some(foot)) = (crate::buildings::at(&b.board, &l), b.board.hexes.get(&l).and_then(|h| h.ground_level)) else { continue };
+        let meets = |at: i64| foot <= at && at < foot + bl.levels;
+        let (feet, arms) = (meets(level), meets(level) || meets(level + 1));
+        if !arms {
+            continue;
+        }
+        let t_xy = hex_geometry::parse_hex_label(&l).unwrap();
+        let mut opts = options_at(b, u, a_xy, facing, level, t_xy, level, false, &fired, &act, Frame::Usual);
+        opts.retain(|k, v| {
+            v.retain(|o| !o.limb.iter().any(|x| held.contains(x)));
+            (*k != "kick" || feet) && *k != "push" && !v.is_empty()
+        });
+        for o in opts.values_mut().flatten() {
+            o.building = Some(l.clone());
+        }
+        if !opts.is_empty() {
+            out.push((l, opts));
+        }
+    }
+    out
 }
 
 fn name_of(b: &Battle, u: UnitId) -> String {
@@ -883,6 +940,7 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
     let mechs = crate::hex_share::mechs_only(b);
     let mut sweeps: Vec<(UnitId, Vec<crate::anti_mech::Sweep>)> = Vec::new();
     let mut dfas: Vec<(UnitId, UnitId, bool)> = Vec::new();
+    let mut blows: Vec<(UnitId, PhysOption)> = Vec::new();
     // SIMULTANEOUS ATTACKS (house rule, the owner 2026-12-21): each side declares its whole list in a row; what is declared counts in the
     // alternating order (`rank`), so the resolution, the log and the page's declaration steps read as if the sides had taken turns
     let simultaneous = b.cfg.has("SIMULTANEOUS_ATTACKS") && b.cfg.b("SIMULTANEOUS_ATTACKS");
@@ -902,7 +960,13 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
                 continue;
             }
         }
-        let Some(target) = bot.target_of(b, attacker) else { continue };
+        let Some(target) = bot.target_of(b, attacker) else {
+            if b.board.interiors {
+                let picks = bot.strike_building(b, attacker);
+                declare_blows(b, attacker, picks, &mut blows);
+            }
+            continue;
+        };
         if b.units[attacker].charging.is_some() {
             match charge::declare(b, attacker, target) {
                 charge::Declared::Cancelled => {}
@@ -928,6 +992,16 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
             continue;
         }
         let Some((base, picks, action)) = bot.choose_physical(b, attacker, target) else { continue };
+        let (at_walls, picks): (Vec<PhysOption>, Vec<PhysOption>) = picks.into_iter().partition(|o| o.building.is_some());
+        if !at_walls.is_empty() {
+            if let Some(i) = idx(attacker) {
+                reports[i].weapon_heat += at_walls.iter().map(|o| o.heat).sum::<i64>();
+            }
+            declare_blows(b, attacker, at_walls, &mut blows);
+            if picks.is_empty() {
+                continue;
+            }
+        }
         if Some(&action) != Some(&arcs::current_action(&b.units[attacker])) {
             arcs::declare(&mut b.units[attacker], action.clone());
             let line = format!("  [Physical] {} {} to reach {}.", name_of(b, attacker), arcs::describe(&b.units[attacker], &action), name_of(b, target));
@@ -1154,6 +1228,12 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
         if b.log.ev.on {
             b.step_info = Some(serde_json::json!({"k": "phys", "unit": attacker, "target": target}));
             bot.step_done(b, &format!("{} {} {}", an, o.name, tname));
+        }
+    }
+    for (attacker, o) in blows {
+        crate::buildings::strike(b, attacker, o.building.as_deref().unwrap(), o.damage.f() as i64);
+        if o.club {
+            crate::clubs::used(b, attacker);
         }
     }
     for (u, arms) in sweeps {

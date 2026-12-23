@@ -134,6 +134,7 @@ fn phys_option(v: &Value) -> PhysOption {
         _ => vec![],
     };
     PhysOption {
+        building: None,
         name: v["name"].as_str().unwrap().to_string(),
         mod_: v["mod"].as_i64().unwrap(),
         damage: num(&v["damage"]),

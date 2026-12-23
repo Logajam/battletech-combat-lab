@@ -820,6 +820,13 @@ const IDLE_SUIT: [&str; 31] = [
     "bamagneticclamp", "isimprovedsensors", "climprovedsensors", "isbalightactiveprobe", "isbaecm", "clbaecm", "baisangelecmsuite", "camosystem",
 ];
 
+/// Of these, what has no use on a daylight battlefield with no airdrop and no salvage: it changes nothing, so a unit with it is played whole. The rest
+/// would change a battle and wait to be built (the unit list says so, and the website leaves those units out).
+const HARMLESS_SUIT: [&str; 14] = [
+    "basearchlight", "hhsearchlight", "baextendedlifesupport", "isbaspaceoperationsadaptation", "basalvagearm", "bacargolifter", "bacuttingtorch", "baindustrialdrill",
+    "baparafoil", "missionequipmentstorage", "bapowerpack", "babattlemechniu", "bamagneticclamp", "isbaremotesensordispenser",
+];
+
 /// (the armor's name, the rule it follows, its hiding, does it resist fire)
 fn suit_armor(code: i64) -> Result<(&'static str, ArmorType, Hiding, bool), String> {
     let range = |r: [i64; 3]| Hiding { still: [0; 3], range: r };
@@ -1117,7 +1124,12 @@ pub fn parse_suits(text: &str, out: &mut String) -> Result<Mech, String> {
     if !idle.is_empty() {
         idle.sort();
         idle.dedup();
-        out.push_str(&format!("NOTE: no effect in play yet: {}.\n", idle.join(", ")));
+        let (harmless, waiting): (Vec<String>, Vec<String>) = idle.into_iter().partition(|n| HARMLESS_SUIT.contains(&norm(n).as_str()));
+        for (list, yet) in [(harmless, ""), (waiting, " yet")] {
+            if !list.is_empty() {
+                out.push_str(&format!("NOTE: no effect in play{}: {}.\n", yet, list.join(", ")));
+            }
+        }
     }
     let tools_laden = tools.iter().any(|t| t.shots.is_some()); // compact Narcs, wherever they sit and whoever built the suit (TW p.229)
     let data = InfantryData {

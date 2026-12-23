@@ -123,7 +123,12 @@ function unitTap(id) {
   if (u.hex) MV.centreOn(u.hex);       // a tap on any unit, in any phase, centres the camera on it (Daniel, 2026-12-06)
   if (S.req && S.req.kind === "tag" && S.tag && u.hex && tagTap(u.hex)) return;
   if (S.req && S.req.kind === "device" && u.hex && devTap(u.hex)) return;
-  if (S.fire && S.req.enemies.some((e) => e.id === id)) { hexTap(u.hex); return; }
+  if (S.fire && S.req.enemies.some((e) => e.id === id)) {
+    // several enemies in the hex: the one tapped, not the first; a second tap on it goes on through the hex
+    const foes = S.units.filter((v) => gnd(v.hex) === gnd(u.hex) && !v.destroyed && S.req.enemies.some((e) => e.id === v.id)).map((v) => v.id), i = foes.indexOf(id);
+    if (foes.length > 1 && S.fire.tcur !== id) { UI.cyc = { l: gnd(u.hex), i }; UI.pickHex = null; toast(`Target ${u.name}, ${i + 1} of ${foes.length} in ${gnd(u.hex)}: tap again for the next`); setTcur(id); return; }
+    hexTap(u.hex); return;
+  }
   if (S.req && S.req.kind === "physical") { if (!physSetTarget(id)) UI.last = { kind: "unit", id }; redraw(); return; }
   if (S.req && S.req.fo && S.req.candidates.includes(id) && id !== S.req.unit) { foSelect(id); return; }   // fire order: a tap on a unit still to declare selects it (the chip tap does the same: chipTap)
   if (moving() || standing()) { onUnitTap(id); return; }
@@ -150,7 +155,7 @@ function hexTap(l) {
     toast(foes.length > 1 ? `Target ${i + 1} of ${foes.length} in ${l} (then the hex): tap again for the next` : `Tap again to target the hex ${l} itself`);
     setTcur(foes[i]); return;
   }
-  if (S.req && S.req.kind === "physical") { const f = S.units.find((u) => gnd(u.hex) === l && physOpts().some((o) => o.target === u.id)); if (f && physSetTarget(f.id)) { redraw(); return; } }
+  if (S.req && S.req.kind === "physical") { const f = S.units.find((u) => gnd(u.hex) === l && physOpts().some((o) => o.target === u.id)); if (f && physSetTarget(f.id)) { redraw(); return; } if (physSetTarget("hex:" + l)) { redraw(); return; } }
   UI.last = { kind: "hex", l }; MV.centreOn(l); redraw();   // a tapped hex becomes the new centre (P18 camera item)
 }
 
@@ -199,7 +204,7 @@ const rectCirc = (r, c) => { const nx = Math.max(r.x, Math.min(c.x, r.x + r.w)),
 const segCirc = (a, b, c) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((c.x - a[0]) * dx + (c.y - a[1]) * dy) / L)); return (a[0] + dx * t - c.x) ** 2 + (a[1] + dy * t - c.y) ** 2 < c.r * c.r; };
 // the screen circles a unit takes up: its base (the whole hex) and, in 3D, its figure standing above the base
 function unitCircles(u, d3, uh) {
-  const [x, y] = at(u.hex, uh), pts = HP(u.hex, 1, uh).trim().split(/\s+/).map((q) => q.split(",").map(Number));
+  const [x, y] = PT.pt(u, 0, 0, uh), pts = PT.outline(u, 1, uh).trim().split(/\s+/).map((q) => q.split(",").map(Number));
   const r = Math.max(...pts.map(([a, b]) => Math.hypot(a - x, b - y))) || R * sc(u.hex);
   const out = [{ x, y, r: r * 0.98, id: u.id }];
   if (d3) out.push({ x, y: y - r * 0.9, r: r * 0.75, id: u.id });
@@ -396,7 +401,7 @@ function spriteHref(mech) {
 const BAR = { a: "#6fbf86", aLost: "#f28b82", s: "#8fb2d4", sLost: "#a3262a", h: "#ff7a3c" };
 function drawUnits(layer) {
   const placed = [], lines = [];
-  const list = S.units.filter((u) => u.hex && !u.destroyed);
+  const list = S.units.filter(PT.onMap);
   // a placard is the same size on the screen at any zoom in the flat map: k = map units per screen pixel
   const d3 = MV.is3d(), uh = MV.unitHeight(), k0 = MV.k(); MV.markScale();
   // the hex the person has selected (a tap, a long press, a pick for a hex shot): a placard that would cover it takes its next spot, and comes back when the selection goes
@@ -404,17 +409,17 @@ function drawUnits(layer) {
   const avoid = selHex.map((l) => { const [hx, hy] = at(l, uh), q = HP(l, 1, uh).trim().split(/\s+/).map((v) => v.split(",").map(Number)); return { x: hx, y: hy, r: (Math.max(...q.map(([a, b]) => Math.hypot(a - hx, b - hy))) || R * sc(l)) * 0.98, id: -2 }; });
   const homes = (u) => PL_HOMES.filter((h) => h.d < 3.2).map((h) => P(u.hex, h.x, h.y, uh)).filter((q) => q[0] > -9000);
   const circ = new Map(list.filter((u) => at(u.hex, uh)[0] > -9000).map((u) => [u.id, unitCircles(u, d3, uh)])), blocks = [...circ.values()].flat();
-  for (const u of MV.order(list.map((v) => v.hex)).map((h) => list.find((v) => v.hex === h))) {
-    const s = sc(u.hex), k = d3 ? cardF(s) : k0, W = 92 * k, H = 38 * k;
-    const [x, y] = at(u.hex, uh), col = teamColour(u), mine = u.team === S.myTeam, fr = fracs(u);
+  for (const u of [...new Set(MV.order(list.map((v) => v.hex)))].flatMap((h) => list.filter((v) => v.hex === h))) {
+    const f = PT.size(PT.place(u)), s = sc(u.hex) * Math.max(0.6, f), k = d3 ? cardF(s) : k0, W = 92 * k, H = 38 * k;
+    const [x, y] = PT.pt(u, 0, 0, uh), col = teamColour(u), mine = u.team === S.myTeam, fr = fracs(u);
     const gu = el("g", { "data-unit": u.id, style: "cursor:pointer" }, layer);
     // a 'Mech inside a building and one on its roof share the hex: from straight above they are drawn small, side by side
-    const pair = !d3 && list.some((v) => v !== u && gnd(v.hex) === gnd(u.hex)), g = pair ? el("g", { transform: `translate(${x + (isIn(u.hex) ? -1 : 1) * R * 0.36} ${y + (isIn(u.hex) ? 1 : -1) * R * 0.22}) scale(.62) translate(${-x} ${-y})` }, gu) : gu;
+    const pair = !d3 && list.some((v) => v !== u && v.hex !== u.hex && gnd(v.hex) === gnd(u.hex)), g = pair ? el("g", { transform: `translate(${x + (isIn(u.hex) ? -1 : 1) * R * 0.36} ${y + (isIn(u.hex) ? 1 : -1) * R * 0.22}) scale(.62) translate(${-x} ${-y})` }, gu) : gu;
     // the hex base: drawn here in the flat map; in 3D the base is a solid piece of the scene and only its outline is drawn
-    el("polygon", { points: d3 ? HP(u.hex, 0.8, uh) : pts(x, y, 0.8), fill: d3 ? "transparent" : col, "fill-opacity": ".5", stroke: S.sel === u.id ? "#fff" : col, "stroke-width": (S.sel === u.id ? 3 : 1.8) * s, "stroke-dasharray": mine ? "" : `${5 * s} ${3 * s}` }, g);
-    const pic = !d3 ? (loadSprites(), spriteHref(u.mech || u.name)) : null;
-    if (pic) { const w = R * 1.6, h = w * 72 / 84; el("image", { href: pic, x: x - w / 2, y: y - h / 2, width: w, height: h, transform: `rotate(${SPRITE_FACE[torsoFacing(u)] || 0} ${x} ${y})`, "pointer-events": "none" }, g); }
-    else if (!d3) { // no picture for this unit: the plain stand-in figure (head, torso, arms, legs)
+    el("polygon", { points: PT.outline(u, 0.8, uh), fill: d3 ? "transparent" : col, "fill-opacity": ".5", stroke: S.sel === u.id ? "#fff" : col, "stroke-width": (S.sel === u.id ? 3 : 1.8) * s, "stroke-dasharray": mine ? "" : `${5 * s} ${3 * s}` }, g);
+    const pic = !d3 ? (loadSprites(), PT.pic(u) ?? spriteHref(u.mech || u.name)) : null;
+    if (pic) { const w = R * 1.6 * f, h = w * 72 / 84; el("image", { href: pic, x: x - w / 2, y: y - h / 2, width: w, height: h, transform: `rotate(${SPRITE_FACE[PT.stands(u) ? u.facing : torsoFacing(u)] || 0} ${x} ${y})`, "pointer-events": "none" }, g); }
+    else if (!d3 && !PT.other(u)) { // no picture for this unit: the plain stand-in figure (head, torso, arms, legs)
       const sp = el("g", { transform: `translate(${x},${y - 1}) scale(${R / 34})`, fill: "#f4f6f8", stroke: "#0c0f13", "stroke-width": 1, "pointer-events": "none" }, g);
       el("circle", { cx: 0, cy: -13, r: 4.2 }, sp); el("rect", { x: -7, y: -8, width: 14, height: 12, rx: 2 }, sp);
       el("rect", { x: -12, y: -7, width: 4.5, height: 12, rx: 1.5 }, sp); el("rect", { x: 7.5, y: -7, width: 4.5, height: 12, rx: 1.5 }, sp);
@@ -422,19 +427,20 @@ function drawUnits(layer) {
     }
     // a triangle pointing along DIR facing d: tip at tipR radii, base at baseR radii, half width hw board units
     const tri = (d, tipR, baseR, hw, fill, sw) => {
-      const q = (a, b) => P(u.hex, d[0] * a + d[1] * b / R * -1, d[1] * a + d[0] * b / R, uh).join(",");
+      const q = (a, b) => PT.pt(u, d[0] * a + d[1] * b / R * -1, d[1] * a + d[0] * b / R, uh).join(",");
       return el("polygon", { points: `${q(tipR, 0)} ${q(baseR, -hw)} ${q(baseR, hw)}`, fill, stroke: "#000", "stroke-width": sw * s, "pointer-events": "none" }, g);
     };
     const d = DIR[u.facing] || DIR.N;
     tri(d, 0.82, 0.58, 6, "#fff", 1.2);
     // TORSO TWIST, either side (Daniel, 2026-11-24: "a clear signal of torso twists made by both sides"): an amber arrow the way the torso faces
-    if (u.twist) { const F = ["N", "NE", "SE", "S", "SW", "NW"], tf = F[(F.indexOf(u.facing) + u.twist + 6) % 6], t = DIR[tf] || DIR.N;
+    const td = PT.turretDir(u); if (td) { tri(DIR[td], 0.62, 0.3, 6, "#ffb000", 1); const tt = el("title", {}, g); tt.textContent = `turret turned to ${td}`; }   // a vehicle's turret, all six sides
+    if (u.twist && !PT.other(u)) { const F = ["N", "NE", "SE", "S", "SW", "NW"], tf = F[(F.indexOf(u.facing) + u.twist + 6) % 6], t = DIR[tf] || DIR.N;
       tri(t, 0.62, 0.36, 5, "#ffb000", 1);
       const tt = el("title", {}, g); tt.textContent = `torso twisted to face ${tf}`; }
     // ARMS FLIPPED: a small amber arrow to the REAR on the base (the way the arm weapons point now), beside the FLIP flag
     if (u.flip) { const F = ["N", "NE", "SE", "S", "SW", "NW"], rf = F[(F.indexOf(u.facing) + 3) % 6]; tri(DIR[rf] || DIR.S, 0.62, 0.36, 5, "#ffb000", 1); const tt = el("title", {}, g); tt.textContent = "arms flipped: arm weapons face the rear"; }
     // moved this turn: a check mark on the hex base
-    if (movedMark(u)) { const [mx, my] = P(u.hex, -0.55, -0.55, uh); el("circle", { cx: mx, cy: my, r: 7 * s, fill: "#2e7d4f", stroke: "#fff", "stroke-width": 1.2 * s, "pointer-events": "none" }, g); const ck = el("text", { x: mx, y: my + 3.5 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); ck.textContent = "\u2713"; }
+    if (movedMark(u)) { const [mx, my] = PT.pt(u, -0.55, -0.55, uh); el("circle", { cx: mx, cy: my, r: 7 * s, fill: "#2e7d4f", stroke: "#fff", "stroke-width": 1.2 * s, "pointer-events": "none" }, g); const ck = el("text", { x: mx, y: my + 3.5 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); ck.textContent = "\u2713"; }
     // placard: just outside the base, or farther out on a leader line (placeCard)
     const base = (circ.get(u.id) || [{ x, y, r: R * s, id: u.id }])[0], spot = placeCard(base, W, H, 26 * k, blocks, placed, lines, homes(u), avoid);
     const px = spot.r.x, py = spot.r.y;
@@ -452,7 +458,7 @@ function drawUnits(layer) {
       el("line", { x1: spot.from[0], y1: spot.from[1], x2: spot.to[0], y2: spot.to[1], stroke: col, "stroke-width": 1.5 * k, "pointer-events": "none", "data-leader": u.id }, gp);
       el("circle", { cx: spot.from[0], cy: spot.from[1], r: 2.2 * k, fill: col, stroke: "#000", "stroke-width": 0.8 * k, "pointer-events": "none" }, gp);
     }
-    const cardH = H;
+    const cardH = PT.other(u) ? 31.5 * k : H;   // no heat bar on a unit without heat
     el("rect", { x: px, y: py, width: W, height: cardH, rx: 3 * k, fill: "#0c0f13", "fill-opacity": ".96", stroke: col, "stroke-width": 1.6 * k, "data-placard": u.id }, gp);
     const t = el("text", { x: px + 5 * k, y: py + 13 * k, "font-size": 11 * k, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, gp); t.textContent = short(u) + (u.name ? " " + u.name.replace(/^\D*/, "") : "");
     if (S.fire && S.req && S.req.kind === "target" && (S.req.enemies.some((e) => e.id === u.id) || (S.fire.friends && S.fire.friends.has(u.id)))) drawTnPill(layer, u, px + W + 2 * k, py, k, cardH);
@@ -466,7 +472,7 @@ function drawUnits(layer) {
     // any distance, and what is LOST fills in red (Daniel, 2026-12-16: "they don't just get shorter, red fills in the space where they got shorter.
     // Could use a light red/dark red for armor/structure")
     const sa = { l: sideFrac(u, "a", "Left"), r: sideFrac(u, "a", "Right") }, ss = { l: sideFrac(u, "s", "Left"), r: sideFrac(u, "s", "Right") };
-    [["A", sa, BAR.a, BAR.aLost], ["S", ss, BAR.s, BAR.sLost], ["H", fr.h, BAR.h, "#2b333d"]].forEach(([lab, v, fill, lost], i) => {
+    (PT.other(u) ? [["A", sa, BAR.a, BAR.aLost], ["S", ss, BAR.s, BAR.sLost]] : [["A", sa, BAR.a, BAR.aLost], ["S", ss, BAR.s, BAR.sLost], ["H", fr.h, BAR.h, "#2b333d"]]).forEach(([lab, v, fill, lost], i) => {
       const cf = () => fill;
       const by = py + (17 + i * 6.8) * k, bx = px + 14 * k, bw = W - 19 * k, bh = 5.4 * k;
       const l = el("text", { x: px + 5 * k, y: by + 5.4 * k, "font-size": 7.5 * k, fill: "#aab", "pointer-events": "none" }, gp); l.textContent = lab;
@@ -482,6 +488,7 @@ function drawUnits(layer) {
     // FLIP also while the person has the arms flipped for the shot being planned (Daniel, 2026-12-12: "the flipped Flag showing up on the placard when you
     // push the arrow pointed to the rear"), before the engine has the declaration
     const flags = [[isIn(u.hex), "INSIDE", "#9fd3ff"], [u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
+    for (const [t, c, o, tip] of u.kind ? PT.flags(u) : PT.swarmFlag(u)) flags.push([true, t, c, o, tip]);
     // NARC / iNARC PODS stuck to the unit (Daniel, 2026-12-12: "Might need an icon for something with a narc pod attached to it"): one flag a kind, in the
     // pod's colour, faint until the pod works (the phase after it hit, p.193); the flag's tip names the kind and who fired it
     for (const [kind, on, owner] of podsOf(u)) flags.push([true, POD_FLAG[kind][0], POD_FLAG[kind][1], on ? 1 : 0.5, `${POD_FLAG[kind][2]} (fired by ${owner})${on ? "" : ": works from the next phase"}`]);
@@ -492,12 +499,12 @@ function drawUnits(layer) {
 function placardFocus() { return new Set([(activeUnit() || {}).id, S.fire ? S.fire.tcur : S.req && S.req.kind === "physical" ? physTarget() : -1, UI.last && UI.last.kind === "unit" ? UI.last.id : -1]); }
 // L6 for the Physical Attack Phase: each enemy within reach shows its best to-hit number over it; a tap makes it the target
 function drawPhysTargets(layer) {
-  const by = new Map(); for (const o of physOpts()) if (!o.blocked) by.set(o.target, Math.min(by.get(o.target) ?? 99, o.tn));
-  for (const [id, tn] of by) { const u = unit(id); if (!u || !u.hex) continue; const s = sc(u.hex), cur = id === physTarget(), [px, py] = P(u.hex, 0.3, -0.95, MV.unitHeight());
-    el("polygon", { points: HP(u.hex, 0.95), fill: "#e07468", "fill-opacity": cur ? ".35" : ".18", stroke: "#e07468", "stroke-width": (cur ? 3.5 : 2) * s, "pointer-events": "none" }, layer);
+  const by = new Map(); for (const o of physOpts()) if (!o.blocked) by.set(o.target, Math.min(by.get(o.target) ?? 99, o.sure ? 0 : o.tn));
+  for (const [id, tn] of by) { const u = tgtOf(id); if (!u || !u.hex) continue; const s = sc(u.hex), cur = id === physTarget(), [px, py] = u.isHex ? P(u.hex, 0.3, -0.95) : PT.pt(u, 0.3, -0.95, MV.unitHeight());
+    el("polygon", { points: u.isHex ? HP(u.hex, 0.95) : PT.outline(u, 0.95, 0), fill: "#e07468", "fill-opacity": cur ? ".35" : ".18", stroke: "#e07468", "stroke-width": (cur ? 3.5 : 2) * s, "pointer-events": "none" }, layer);
     const g = el("g", { style: "cursor:pointer", "data-tn-pill": id }, layer);
     el("rect", { x: px, y: py, width: 28 * s, height: 15 * s, rx: 3 * s, fill: "#000", stroke: cur ? "#fff" : "#e07468", "stroke-width": 1.2 * s }, g);
-    const tx = el("text", { x: px + 14 * s, y: py + 11 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); tx.textContent = tnText(tn) + "+";
+    const tx = el("text", { x: px + 14 * s, y: py + 11 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); tx.textContent = u.isHex ? "hits" : tnText(tn) + "+";
     g.addEventListener("click", (ev) => { ev.stopPropagation(); physSetTarget(id); redraw(); }); }
 }
 // armour, structure and heat as fractions (1 = untouched; heat 1 = at the unit's limit)

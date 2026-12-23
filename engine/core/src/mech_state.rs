@@ -360,6 +360,8 @@ pub struct Mech {
     /// The command console's second warrior (Core p.203; Batch 4, Daniel 2026-12-13): the OTHER warrior's (gunnery, piloting), swapped with `gunnery` /
     /// `piloting` when the two change seats; `console_b_pilots` says warrior B is the pilot now (A is the one the setup's skills name first).
     pub secondary_skills: Option<(i64, i64)>,
+    /// who infantry starts aboard of, or a trailer behind, by side name; "": nobody (setup.rs `UnitSetup::aboard`). None = the engine picks at the start
+    pub starts_with: Option<String>,
     pub console_b_pilots: bool,
     pub primary_dead: Option<bool>,
     pub imp_mp: Option<i64>,
@@ -721,6 +723,7 @@ impl Mech {
             secondary_hits: None,
             console_lost: None,
             secondary_skills: None,
+            starts_with: None,
             console_b_pilots: false,
             primary_dead: None,
             imp_mp: None,

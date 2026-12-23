@@ -3,18 +3,30 @@ The owner, 2026-12-22: "Core/TW hybrid in the house rule section.  Turning on on
 NEW: option `HYBRID_BUILDINGS` (House rules; turning it or Core buildings on turns the other off), `engine/core/src/hybrid_buildings.rs`. It keeps every rule of the Core option for 'Mechs and adds:
 - tracked, wheeled and hover vehicles force their way in as far as their weight class goes; a failure is motive damage and a Destroy Check; a skid at a building ends inside it; a WiGE crosses roofs up to a level above it;
 - infantry and ProtoMechs walk in (1 MP; mechanized infantry and ProtoMechs 2), take a floor with the MP left, jump in at one; infantry inside is shot at like anyone, at +2, the walls keep TW's share out; nobody but infantry fires into its own hex, any floor of a building included; kicks reach the ground floor only;
+- a person picks the floor with the up and down arrows beside the hex the move ends in (the vehicle branch's own, CR-UNIT-TYPES-PAGE); F0 is the ground floor, the last step the roof; the map says FLOOR 2 where INSIDE stood;
+- (both options) a person's 'Mech can punch, kick or club the building beside it: always a hit, against the Threshold (`physical.rs` `building_options`; plan Section 8, 14 and 15);
 - a collapse hurts infantry by the levels above its floor and the fall; a roof counts the weight classes of everybody on it; infantry ending its move in a burning building needs an 8.
 FOUND AND FIXED for the Core option too: the bots worked out what landing on a roof too weak for them would cost and then did not count it (`move_select.rs` `spot_hazard`).
 CHECKED:
 | What | Result |
 |---|---|
 | Reference battles, the option off | 60 of 62 byte for byte the same; the other two are `ev_core_buildings_a` and `_c`, by the bots' fix above, and saved anew |
-| `tests/hybrid_buildings.rs`, `tests/core_buildings.rs` | 25 of 25 (new), 29 of 29 |
+| `tests/hybrid_buildings.rs`, `tests/core_buildings.rs` | 25 of 25 (new), 31 of 31 |
+| A person's floors and blows through the play calls (`tests/check_play_types.py` floors, blows) | what was chosen is what the log says, a floor out of reach is refused, the order list plays the same again |
 | Mixed battles in cities, the option on, four sets of bots, 52 city maps to draw from | 791 played, no crash |
 | Their logs, by a script of their own | no vehicle in a building too strong for it, in a wall or in a standing civilian one, no WiGE or VTOL inside, no shot by anything but infantry into its own hex |
 | `tools/vehicle_log_audit.py` on 320 of them, taught the walls' shares and the floors | what is left is the checker's reading: fortified hexes, water under pavement, a move cut short by a collapse, blasts that spill onto a ProtoMech |
 RULES CERTIFICATION: `tools/rules_cert.py --mine` lists 117 rules to recheck, because the shared functions changed. Not stamped: with the option off every battle of 'Mechs plays the same, and they can be renewed on that when this is merged.
-Not in yet: `INTEGRATION__BUILDINGS_PLAN.md` Section 10. The page shows no vehicles or infantry, so on the page the option plays as the Core one for now.
+Not in yet: `INTEGRATION__BUILDINGS_PLAN.md` Section 10.
+
+### 2026-12-23 (CR-UNIT-TYPES-PAGE) - The website for vehicles, infantry, battle armor and ProtoMechs (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "Build the website part". Everything is hidden while `VEHICLES` is off (the default). To try it without turning it on for anyone: open the page once with `?vehicles=1` (that browser remembers; `?vehicles=0` ends it).
+UNITS PAGE: type buttons over the unit list ('Mechs, Vehicles, Infantry, Battle Armor, ProtoMechs), "Moves as" and "Kind" for vehicles, each type's own second skill, a Configure window with who starts aboard whom (the engine says who fits), a record sheet, own `.blk` files. `lab_types.js`; the units come in their own file (`data/units.zip`), fetched only when on.
+PLAY PAGE: pictures, armor boxes by location, crew and movement in each type's words, several units in one hex, weapon columns by turret and side (`play_types.js`).
+A PERSON'S CHOICES (`types_choice.rs`): height or depth by the up / down arrows with the MP each costs, landing, a LAM's or QuadVee's form, driving erratically to shake off a swarm, letting passengers off and on; and a question card for leg and swarm attacks, brushing off, and clearing a jam. What the engine still picks for a person: backlog C6g.
+FOUND BY PLAYING IT IN A BROWSER, with their causes: the type buttons were blank (the Options tab renames every element of the class they borrowed: they have their own now); "Starts aboard" never showed (the page asked the engine about one team, and a battle needs two); a person's unit with no way onto the map was asked to move for ever (now it waits); the record sheet hung off the screen (no size of its own);
+the "Aimed shot" button offered a 'Mech's parts on every unit (a vehicle has its own, a ProtoMech none: TW p.185); heat sinks and the power plant switch showed on units that have neither; in a replay a platoon that got off still counted as aboard (a step names that state only while it holds: it is cleared before each step now, `check_step_state.py`).
+CHECKED: 75 of 75 reference battles; `check_play.py`, the new `check_play_types.py` (a helicopter, a submarine, a carrier, forms, close attacks), the Lab server, keepers, every engine test of the suite; a mixed battle played on the page at PC and phone size, flat and 3D, and on the browser-only build. With it off, that build does not fetch the new units. All 22 website checks passed.
 
 ### 2026-12-23 (CR-BUILDINGS-NOTES-2) - No shots into one's own hex, buildings included
 The owner, 2026-12-23: "Non infantry units can not shoot into their own hexes, and I'm not going to make an exception." So in the hybrid a 'Mech or tank has pods, and a 'Mech its stomp, against infantry anywhere in its own building. He confirmed the readings of rows 17, 33, 41, 46 and 48. Asked, no answer yet: infantry's damage to a civilian building, a platoon's hits on a building, blasts on infantry in a Hardened one. Documents only.

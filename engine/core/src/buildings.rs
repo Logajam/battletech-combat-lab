@@ -384,6 +384,8 @@ pub fn is_careful(b: &Battle, u: UnitId, pick: &crate::ranged_combat::Pick, whol
 pub struct State {
     /// this phase's damage: (attacker, hex, damage), in the order it landed
     pub hits: Vec<(UnitId, String, i64)>,
+    /// who hit which building in the phase before this one: a person whose weapons did is asked for a blow at it too
+    pub last: Vec<(UnitId, String)>,
     /// hexes whose Destroy Check has succeeded, waiting for the end of the phase
     pub doomed: Vec<String>,
     /// hexes that held a building and no longer do (for the page's map)
@@ -485,6 +487,7 @@ pub fn end_of_phase(b: &mut Battle) {
         return;
     }
     let hits = std::mem::take(&mut b.buildings.hits);
+    b.buildings.last = hits.iter().map(|h| (h.0, h.1.clone())).collect();
     let mut sums: Vec<(UnitId, String, i64)> = Vec::new();
     for (a, l, d) in hits {
         match sums.iter_mut().find(|s| s.0 == a && s.1 == l) {

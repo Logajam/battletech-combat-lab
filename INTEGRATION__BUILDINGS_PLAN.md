@@ -204,7 +204,7 @@ The place inside a building stays one ("0810i"). Whoever asks who stands there a
 | **7**, hybrid, 2026-12-23 | Does artillery do a building double damage? | "Arty will do single damage vs buildings.  Part of the explanation text was that mech scale buildings are tough." | **once** |
 | **8**, hybrid, 2026-12-23 | His notes on the 67 rules, row by row | quoted in Sections 5 to 6 where they decide something; the rest: riders "we'll skip the falling off part unless the mech falls down"; saws and tools "Stub it", plasma "as per against a non heat tracking unit" (TW p.139: rifle 10 + 2D6, cannon 3D6); infantry "can still shoot" a civilian building; careful entry "would pop up as an option"; Castles Brian "Good enough for now. may have to revisit."; tanks onto roofs "Core for tanks too.  Except WiGEs" | in |
 
-His two questions in them: a building can be punched and kicked (always hits, Core p.135, TW p.171), but the page does not offer it yet (Section 10); a wall is a hex nobody enters willingly, that can be walked along on top, and a push into it is a Destroy Check (Core p.131).
+His two questions in them: a building can be punched and kicked (always hits, Core p.135, TW p.171), and the page offers it (Section 8, 14); a wall is a hex nobody enters willingly, that can be walked along on top, and a push into it is a Destroy Check (Core p.131).
 
 A 1-level building with a 'Mech in it still has room for six other units, as he counts it: two enemies on the ground and two on the roof, one friend on each, the 'Mech standing on both levels. TW's stacking by elevation (p.57, `hex_share.rs`) gives the same.
 
@@ -227,29 +227,34 @@ A 1-level building with a 'Mech in it still has room for six other units, as he 
 12. Infantry riding on a 'Mech, or swarming it, is carried in with it. It cannot get off in there by choice; shaken off, it stands inside, is hurt by a collapse like any other unit, and walks out.
 13. From inside a building of two levels or more a VTOL straight above is out of sight, as someone on the roof is.
 
+**Both options, on the page** (2026-12-23):
+
+14. A blow at the building beside a 'Mech: a punch, a kick, or what it holds, where the building stands at the height of that limb. It always hits, and one unit's blows of the phase count together against the Threshold. Never at the building the 'Mech is in, lying down, or by a push. With no enemy to hit the page asks
+only where it plainly means something: an enemy in or on that building, or the 'Mech's own weapons hit it this turn. Otherwise every 'Mech in a city would be asked every turn. With an enemy in reach the buildings are always among the targets.
+15. A person's infantry goes up or down only where the arrows say; with no choice it stays on the floor it comes to: the ground floor, or for a jump the lowest it sees. Roof and floors are one scale: the step above the top floor is the roof.
+
 ## 9. Build order for the hybrid
 
 Needs hex sharing (spec S1-S6) and at least one other unit type: **both are in the vehicle code now.**
 
-**ON HOLD since 2026-12-23 11:53 UTC** (the owner: "the vehicle work is currently on hold.  Which means the building work is on hold."), parked on branch `claude/buildings-hybrid` in both repositories, nothing merged, no pull request open. State of the engine checks: the full Rust half was run once, 13 of 15 passed. The two that failed were
-(1) the reference battles `ev_core_buildings_a` and `_c`, because the bots now count the cost of a weak roof (meant; their logs are saved anew), and (2) the wiring index, out of date (written anew, passes). The full set was NOT run again after that. The website half has never passed or failed yet: its first run (the public repository's `checks`, by hand, on this branch) was still going when the work stopped,
-and with it the new page check for the two options in `tests/check_web_ui.py`. Before a merge: join `main`, run everything again, the rule certifications (117 due, Change Record CR-BUILDINGS-HYBRID).
+**Finished on its branch, not merged** (the owner, 2026-12-23 11:54 UTC: "it can complete work on its branch.  just can't merge until the vehicle side merges its updates."). `claude/buildings-hybrid` is joined with the vehicle session's website branch, because the floors use that branch's up and down arrows: one set for heights, depths and floors.
+Before the merge: the vehicle session's own merge to `main`, then join `main`, run everything again, and the rule certifications (Change Record CR-BUILDINGS-HYBRID).
 
 **Built 2026-12-23**, H1 to H4 but for what Section 10 lists; the Change Record's CR-BUILDINGS-HYBRID says how it was checked.
 
 | Step | What | Size |
 |---|---|---|
-| H1 | **in:** the option, and the two that turn each other off. Not in: a person's punch or kick at a building (both options) | S |
+| H1 | **in:** the option, and the two that turn each other off; a person's punch, kick or club at a building (both options) | S |
 | H2 | **in:** tracked, wheeled and hover vehicles: in by weight class, inside, out, collapse; WiGEs over low roofs | M |
-| H3 | **in:** infantry, battle armor and ProtoMechs: in, floors, jumping in, being aimed at, the shares in 5a, fighting inside, fire. Not in: the arrows (the page shows no infantry yet); the engine picks the floor for everyone | L |
+| H3 | **in:** infantry, battle armor and ProtoMechs: in, floors, jumping in, being aimed at, the shares in 5a, fighting inside, fire; the up and down arrows for a person's (`types_choice.rs` `floors`, `play_types.js`), a bot's go where they see the most | L |
 | H4 | **in:** bots go in and pick floors, price the walls, a weak roof and a door to break down, and keep out of civilian buildings their own infantry is in. Not in: bringing a building down on somebody | M |
 | H5 | Gun emplacements as units, turrets | M |
 
 ## 10. In neither yet
 
-Starting a battle inside a building; a person punching or kicking a building itself; bridges, fuel tanks and elevators (20 maps with buildings are refused for these); garages and turrets (maps do not mark them); fire spreading from building to building; bots shooting at a building to bring it down.
+Starting a battle inside a building; bridges, fuel tanks and elevators (20 maps with buildings are refused for these); garages and turrets (maps do not mark them); fire spreading from building to building; bots shooting at a building to bring it down.
 
-**In the hybrid, not built:** the up and down arrows for a person's infantry; going from an upper floor straight onto a hill or a building next door (TW p.169: the way out is by the ground floor now); battle armor with VTOL movement flying in at a floor; QuadVees on their tracks, large support vehicles and trains (they stay out);
+**In the hybrid, not built:** going from an upper floor straight onto a hill or a building next door (TW p.169: the way out is by the ground floor now); battle armor with VTOL movement flying in at a floor; QuadVees on their tracks, large support vehicles and trains (they stay out);
 riders rolling to stay on when their carrier drives in (the owner: skip it unless the 'Mech falls); TW's tables for where a shot from another floor lands on battle armor (p.175; a trooper is a trooper).
 
 ## 11. Doubts, and what the hybrid does not settle yet

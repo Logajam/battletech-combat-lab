@@ -289,6 +289,7 @@
     if (!u || !u.ok) return { error: (u && u.why) || (r && r.error) || "the engine could not read this unit" };
     const name = (u.name || "").trim() || src;
     const id = `custom:${src}`;
+    if (UT.isBlk(text)) { if (!lab.vehicles) return { error: "only 'Mech files (.mtf) can be added" }; return { entry: { ...modifiedEntry(text, id, 4, 5, { bv: u.bv, custom: true, src }), ...(u.men != null ? { men: u.men } : {}), anti_mech: u.anti_mech }, warnings: u.warnings || [] }; }
     return { entry: { id, base: id, name, tons: u.tons, bv: u.bv, gunnery: 4, piloting: 5, mtf: text, custom: true, src }, warnings: u.warnings || [] };
   };
 

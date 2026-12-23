@@ -79,6 +79,10 @@ pub trait BotSet {
     }
     fn choose_declaration(&mut self, b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId, target: UnitId) -> DeclChoice;
     fn choose_physical(&mut self, b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, Vec<PhysOption>, ArcAction)>;
+    /// See `PhysicalBot::strike_building`.
+    fn strike_building(&mut self, _b: &mut Battle, _attacker: UnitId) -> Vec<PhysOption> {
+        Vec::new()
+    }
     /// bots.choose_movement: (pick, note, the terrain PSRs / hazard the search noted for the pick)
     fn choose_movement(&mut self, b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> (Option<Pick>, String, PathGate);
     fn records_declared_damage(&self, b: &Battle, attacker: UnitId) -> bool;
@@ -107,6 +111,10 @@ pub trait BotSet {
     /// A swarmed vehicle about to move: does it drive erratically to shake the infantry off (TW p.222)? A STUB for every bot: always.
     fn choose_erratic(&mut self, _b: &mut Battle, _u: UnitId) -> bool {
         true
+    }
+    /// Does a vehicle's crew spend the Weapon Attack Phase clearing a stuck turret or a malfunction (TW pp.195-196)?
+    fn choose_clear_jam(&mut self, b: &mut Battle, u: UnitId) -> bool {
+        crate::stubs::stub_clear_jam(b, u)
     }
     /// The end of a carrier's move: which passenger gets off (one a turn), out of those that may (TW pp.224-225).
     fn choose_unload(&mut self, b: &mut Battle, carrier: UnitId, open: &[UnitId]) -> Option<UnitId> {
@@ -279,6 +287,9 @@ impl PhysicalBot for PhysAdapter<'_, '_> {
     }
     fn choose_physical(&mut self, b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, Vec<PhysOption>, ArcAction)> {
         self.bots.choose_physical(b, attacker, target)
+    }
+    fn strike_building(&mut self, b: &mut Battle, attacker: UnitId) -> Vec<PhysOption> {
+        self.bots.strike_building(b, attacker)
     }
     fn choose_sweep(&mut self, b: &mut Battle, u: UnitId, arms: &[crate::anti_mech::Sweep]) -> Vec<String> {
         self.bots.choose_sweep(b, u, arms)
@@ -567,6 +578,7 @@ pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
         let short = b.cut_short;
         crate::tow::moved(b, mover, from.as_deref());
         crate::carriers::end_of_move(b, mover, bots, short);
+        crate::types_choice::done(b, mover);
         crate::withdrawal::after_move(b, mover, from.as_deref());
     }
     crate::anti_mech::ride(b);
@@ -2160,7 +2172,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
         fighters = forces::fire_order(b, &order, &mut pick);
     }
     for u in 0..b.units.len() {
-        crate::vehicle_fire::decide_clearing(b, u);
+        crate::vehicle_fire::decide_clearing(b, u, bots);
     }
     let mut reports = {
         let mut adapter = RangedAdapter { bots, marks: &mut *marks, turn };

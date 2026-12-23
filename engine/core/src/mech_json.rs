@@ -295,6 +295,9 @@ impl Mech {
         if let Some(v) = self.secondary_hits {
             put!("secondary_hits", json!(v));
         }
+        if let Some(s) = &self.starts_with {
+            put!("starts_with", json!(s));
+        }
         if let Some((g, p)) = self.secondary_skills {
             put!("secondary_skills", json!([g, p]));
         }
@@ -684,6 +687,7 @@ impl Mech {
         m.jump_only = v.get("jump_only").and_then(|x| x.as_bool());
         m.secondary_hits = v.get("secondary_hits").and_then(|x| x.as_i64());
         m.console_lost = v.get("console_lost").and_then(|x| x.as_bool());
+        m.starts_with = v.get("starts_with").and_then(|x| x.as_str()).map(String::from);
         m.secondary_skills = v.get("secondary_skills").and_then(|x| x.as_array()).and_then(|a| Some((a.first()?.as_i64()?, a.get(1)?.as_i64()?)));
         m.console_b_pilots = v.get("console_b_pilots").and_then(|x| x.as_bool()).unwrap_or(false);
         m.primary_dead = v.get("primary_dead").and_then(|x| x.as_bool());

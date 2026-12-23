@@ -321,42 +321,67 @@ fn worth_of(b: &mut Battle, u: UnitId, f: i64, levels: i64) -> f64 {
     if f == levels { sum - 1.5 } else { sum } // no walls round it on the roof
 }
 
+/// The floors a move that ends at `to` in `mode` for `spent` MP leaves `u` to choose from: (the one it stands on then, each it can reach with the MP that takes;
+/// the building's levels = its roof). None: no building there, or it has no choice (TW pp.168-169).
+pub fn floors(b: &Battle, u: UnitId, to: &str, mode: &str, spent: i64) -> Option<(i64, Vec<(i64, i64)>)> {
+    let m = &b.units[u];
+    if !on(b) || !climbs(m) || m.hex.is_none() || crate::carriers::attached(b, u) || crate::carriers::aboard(b, u) {
+        return None;
+    }
+    let bl = buildings::at(&b.board, to).filter(|bl| !bl.wall)?;
+    let (inside, stays) = (is_inside_label(to), m.hex.as_deref() == Some(to));
+    if mode == "Jump" && inside && !stays {
+        let from = m.hex.clone().unwrap();
+        let v: Vec<(i64, i64)> = floors_in_sight(b, u, &from, to, m.base_jump_mp).into_iter().map(|f| (f, 0)).collect();
+        return v.first().map(|f| f.0).map(|f| (f, v));
+    }
+    if infantry::moves_or_fires(m) || m.infantry().is_some() && infantry::serves_pieces(m) || crate::anti_mech::thrown_now(m) {
+        return None;
+    }
+    let now = if !inside { bl.levels } else if stays { m.floor } else { 0 };
+    let top = if bl.class == Class::Civilian || m.proto().is_some() { bl.levels - 1 } else { bl.levels };
+    let (per, left) = (floor_mp(m), if mode == "Jump" { 0 } else { compute_walk_mp(m) - spent });
+    Some((now, (0..=top.max(now)).map(|f| (f, (f - now).abs() * per)).filter(|x| x.0 == now || x.1 <= left).collect()))
+}
+
 /// The end of a move of infantry or a ProtoMech: what MP it has left take it up or down in the building it is in (TW p.169; the owner, 2026-12-22: "Add
-/// floors, use the VTOL up down arrows"). `came`: it entered the building in this move. A bot's choice; the page's arrows are not built (no page shows
-/// infantry yet).
+/// floors, use the VTOL up down arrows"). `came`: it entered the building in this move. A person's goes where the arrows say (`types_choice`), a bot's where it
+/// sees the most.
 pub fn climb(b: &mut Battle, u: UnitId, came: bool) {
     if !on(b) || !climbs(&b.units[u]) || b.is_destroyed(u) || crate::carriers::attached(b, u) || crate::carriers::aboard(b, u) {
         return;
     }
     let Some(hex) = b.units[u].hex.clone() else { return };
-    let Some(bl) = buildings::at(&b.board, &hex).filter(|bl| !bl.wall) else {
-        b.units[u].floor = 0;
-        return;
-    };
+    let bl = buildings::at(&b.board, &hex).filter(|bl| !bl.wall);
     let inside = is_inside_label(&hex);
-    if came && !(inside && b.units[u].move_mode == "Jump") || !inside {
+    if bl.is_none() || came && !(inside && b.units[u].move_mode == "Jump") || !inside {
         b.units[u].floor = 0;
     }
-    let m = &b.units[u];
-    let left = compute_walk_mp(m) - m.mp_spent;
-    if m.move_mode == "Jump" || left < 1 || infantry::moves_or_fires(m) || m.infantry().is_some() && infantry::serves_pieces(m) || crate::anti_mech::thrown_now(m) {
-        return;
-    }
-    let now = if inside { m.floor } else { bl.levels };
-    let per = floor_mp(m);
-    let top = if bl.class == Class::Civilian || m.proto().is_some() { bl.levels - 1 } else { bl.levels };
-    let mut best = (now, worth_of(b, u, now, bl.levels));
-    for f in (0..=top).filter(|f| *f != now && (f - now).abs() * per <= left) {
-        let w = worth_of(b, u, f, bl.levels) - 0.01 * (f - now).abs() as f64;
-        if w > best.1 + 1e-9 && room_on(b, u, f, bl.levels) {
-            best = (f, w);
+    let (Some(bl), false) = (bl, b.units[u].move_mode == "Jump") else { return };
+    let (mode, spent) = (b.units[u].move_mode.clone(), b.units[u].mp_spent);
+    let Some((now, list)) = floors(b, u, &hex, &mode, spent) else { return };
+    let f = if crate::types_choice::person(b, u) {
+        let want = crate::types_choice::floor(b, u).unwrap_or(now);
+        if want != now && !(list.iter().any(|x| x.0 == want) && room_on(b, u, want, bl.levels)) {
+            let line = format!("  [Movement] {} cannot get to {} of the {} in {}.", b.units[u].name_of(), floor_word(want, bl.levels), bl.text(), ground_label(&hex));
+            b.log(line);
+            return;
         }
-    }
-    let f = best.0;
+        want
+    } else {
+        let mut best = (now, worth_of(b, u, now, bl.levels));
+        for (f, _) in list.iter().filter(|x| x.0 != now) {
+            let w = worth_of(b, u, *f, bl.levels) - 0.01 * (f - now).abs() as f64;
+            if w > best.1 + 1e-9 && room_on(b, u, *f, bl.levels) {
+                best = (*f, w);
+            }
+        }
+        best.0
+    };
     if f == now {
         return;
     }
-    let mp = (f - now).abs() * per;
+    let mp = (f - now).abs() * floor_mp(&b.units[u]);
     let g = ground_label(&hex).to_string();
     b.units[u].hex = Some(if f == bl.levels { g.clone() } else { inside_label(&g) });
     b.units[u].floor = if f == bl.levels { 0 } else { f };
@@ -365,8 +390,42 @@ pub fn climb(b: &mut Battle, u: UnitId, came: bool) {
         b.units[u].move_mode = "Walk".into();
     }
     let nm = b.units[u].name_of();
-    let to = if f == bl.levels { "the roof".to_string() } else { format!("floor {}", f) };
-    b.log(format!("  [Movement] {} goes {} to {} of the {} in {} ({} MP; TW p.169).", nm, if f > now { "up" } else { "down" }, to, bl.text(), g, mp));
+    b.log(format!("  [Movement] {} goes {} to {} of the {} in {} ({} MP; TW p.169).", nm, if f > now { "up" } else { "down" }, floor_word(f, bl.levels), bl.text(), g, mp));
+}
+
+fn floor_word(f: i64, levels: i64) -> String {
+    if f == levels { "the roof".to_string() } else { format!("floor {}", f) }
+}
+
+/// What the page's arrows need to offer floors before a destination is chosen: the MP a floor takes, the MP there are, and for every building it could end in
+/// the floors open to it (`floors`): walked into or stood in `at`, jumped into `jump`.
+pub fn on_offer(b: &Battle, u: UnitId) -> serde_json::Value {
+    use serde_json::json;
+    let m = &b.units[u];
+    let (Some(hex), true, true) = (m.hex.as_deref(), on(b), climbs(m)) else { return serde_json::Value::Null };
+    let (walk, reach) = (compute_walk_mp(m), crate::mech_state::compute_running_mp(m).max(m.base_jump_mp));
+    let here = crate::forces::hex_xy(b, u);
+    let (mut at, mut jump) = (serde_json::Map::new(), serde_json::Map::new());
+    for (label, h) in b.board.hexes.iter().filter(|(_, h)| h.bld.is_some()) {
+        let xy = crate::hex_geometry::parse_hex_label(label).ok();
+        if here.zip(xy).is_none_or(|(p, q)| crate::los::hex_distance(p, q) > reach) {
+            continue;
+        }
+        let _ = h;
+        if let Some((now, list)) = floors(b, u, label, "Walk", 0) {
+            let top = list.iter().map(|x| x.0).max().unwrap_or(now);
+            at.insert(label.clone(), json!([now, top.max(now)]));
+        }
+        if m.base_jump_mp > 0 && is_inside_label(label) && label != hex {
+            if let Some((_, list)) = floors(b, u, label, "Jump", 0) {
+                jump.insert(label.clone(), json!(list.iter().map(|x| x.0).collect::<Vec<_>>()));
+            }
+        }
+    }
+    if at.is_empty() && jump.is_empty() {
+        return serde_json::Value::Null;
+    }
+    json!({"per": floor_mp(m), "walk": walk, "at": at, "jump": jump})
 }
 
 // ---- jumping in ------------------------------------------------------------------------------------------------------
@@ -431,6 +490,7 @@ pub fn jumped_in(b: &mut Battle, u: UnitId, from: &str) {
     let jump = b.units[u].base_jump_mp;
     b.units[u].hex = Some(from.to_string());
     let floors = floors_in_sight(b, u, from, &hex, jump);
+    let chosen = self::floors(b, u, &hex, "Jump", 0);
     b.units[u].hex = Some(hex.clone());
     let mut best: Option<(i64, f64)> = None;
     for f in floors {
@@ -439,7 +499,11 @@ pub fn jumped_in(b: &mut Battle, u: UnitId, from: &str) {
             best = Some((f, w));
         }
     }
-    let f = best.map_or(1.min(bl.levels - 1), |x| x.0);
+    let mut f = best.map_or(1.min(bl.levels - 1), |x| x.0);
+    if let (true, Some((low, open))) = (crate::types_choice::person(b, u), chosen) {
+        // a person's: where the arrows say, else the lowest it saw
+        f = crate::types_choice::floor(b, u).filter(|w| open.iter().any(|x| x.0 == *w)).unwrap_or(low);
+    }
     b.units[u].floor = f;
     let (tn, hurt) = jump_in_roll(b, u, bl.kind);
     let roll = b.roll_2d6();

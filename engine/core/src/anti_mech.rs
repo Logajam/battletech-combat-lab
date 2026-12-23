@@ -27,7 +27,7 @@ pub enum Assault {
 }
 
 impl Assault {
-    fn word(self) -> &'static str {
+    pub fn word(self) -> &'static str {
         match self {
             Assault::Legs => "LEG ATTACK",
             Assault::Swarm => "SWARM",

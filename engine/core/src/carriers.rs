@@ -95,6 +95,22 @@ fn name(b: &Battle, u: UnitId) -> String {
     b.units[u].name_of()
 }
 
+/// Who could start aboard whom, or be hitched behind whom, and who goes where when nobody chooses (the set-up window's lists; reads only). For each unit:
+/// None, or (every carrier or tractor of its side that has a place for it, the one the engine picks).
+pub fn at_start(b: &mut Battle) -> Vec<Option<(Vec<UnitId>, Option<UnitId>)>> {
+    let n = b.units.len();
+    let open: Vec<Option<Vec<UnitId>>> = (0..n).map(|u| {
+        let trailer = b.units[u].vehicle().is_some_and(|v| v.trailer);
+        (trailer || b.units[u].infantry().is_some()).then(|| (0..n).filter(|&c| if trailer { crate::tow::can_take(b, c, u) } else { room(b, u, c).is_some() }).collect())
+    }).collect();
+    for m in b.units.iter_mut() {
+        m.starts_with = None;
+    }
+    crate::tow::hitch_at_start(b);
+    load_at_start(b);
+    open.into_iter().enumerate().map(|(u, o)| o.map(|o| (o, of(&b.units[u]).map(|a| a.carrier).or_else(|| crate::tow::tractor_of(&b.units[u]))))).collect()
+}
+
 /// `u` goes aboard.
 fn board(b: &mut Battle, u: UnitId, carrier: UnitId, outside: bool) {
     b.units[u].infantry_mut().unwrap().aboard = Some(Aboard { carrier, outside });
@@ -126,12 +142,27 @@ fn alight(b: &mut Battle, u: UnitId, jumped: bool) {
     m.move_mode = if jumped { "Jump" } else { "Stand Still" }.to_string();
 }
 
-/// Before the units are placed: whoever fits goes aboard, the slowest first (setting LOAD_CARRIERS). Troop space is filled before handholds.
+/// Before the units are placed: whoever was given a carrier in the set-up goes aboard it; then, with the setting LOAD_CARRIERS, whoever fits goes aboard,
+/// the slowest first. Troop space is filled before handholds.
 pub fn load_at_start(b: &mut Battle) {
-    if !(b.cfg.has("LOAD_CARRIERS") && b.cfg.b("LOAD_CARRIERS")) || crate::hex_share::mechs_only(b) {
+    if crate::hex_share::mechs_only(b) {
         return;
     }
-    let mut waiting: Vec<UnitId> = (0..b.units.len()).filter(|&u| b.units[u].infantry().is_some() && !attached(b, u)).collect();
+    for u in 0..b.units.len() {
+        let Some(want) = b.units[u].starts_with.clone().filter(|w| !w.is_empty() && b.units[u].infantry().is_some()) else { continue };
+        let carrier = (0..b.units.len()).find(|&c| b.units[c].side_name.as_ref() == Some(&want));
+        match carrier.and_then(|c| room(b, u, c).map(|outside| (c, outside))) {
+            Some((c, outside)) => {
+                board(b, u, c, outside);
+                b.log(format!("  Deployment: {} starts {} {} (TW pp.223-227).", name(b, u), if outside { "on the outside of" } else { "aboard" }, name(b, c)));
+            }
+            None => b.log(format!("  Deployment: {} was to start aboard {}, which has no room for it: it starts on the ground (TW pp.223-227).", name(b, u), want)),
+        }
+    }
+    if !(b.cfg.has("LOAD_CARRIERS") && b.cfg.b("LOAD_CARRIERS")) {
+        return;
+    }
+    let mut waiting: Vec<UnitId> = (0..b.units.len()).filter(|&u| b.units[u].infantry().is_some() && b.units[u].starts_with.is_none() && !attached(b, u)).collect();
     waiting.sort_by_key(|&u| compute_walk_mp(&b.units[u]).max(b.units[u].base_jump_mp));
     for outside in [false, true] {
         for &u in &waiting {

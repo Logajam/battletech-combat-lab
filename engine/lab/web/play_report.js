@@ -59,7 +59,7 @@ function getResults() {
 // "tag" (bug B16, Daniel 2026-11-22: "since TAG is used in its own sub phase it would be reported before the ranged attack phase
 // begins"): a TAG attack is resolved before any weapon is declared (Core p.200), so its lines are shown as soon as they come.
 const SEC = { move: 0, ranged: 1, phys: 2, heat: 3, tag: -1 };
-const GROUP = { deploy: 0, move_order: 0, movement: 0, stand_up: 0, boost: 0, jump_boost: 0, spot: 1, tag: 1, device: 1, homing: 1, shield: 0, fire_order: 1, target: 1, declaration: 1, physical: 2, end_phase: 3, over: 9 };
+const GROUP = { deploy: 0, move_order: 0, movement: 0, stand_up: 0, boost: 0, jump_boost: 0, spot: 1, tag: 1, device: 1, homing: 1, shield: 0, choice: 0, fire_order: 1, target: 1, declaration: 1, physical: 2, end_phase: 3, over: 9 };
 S.queue = []; S.shown = []; S.fresh = []; S.lastSec = "move";
 function secOf(l) {
   if (/\[Movement select\]|Firing order/.test(l)) return "hide";

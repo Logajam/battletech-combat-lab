@@ -226,6 +226,11 @@ h2 { font-size: 14px; margin: 0 0 8px; }
 .branch .twig:hover .note { color: inherit; }
 .branch .sign { display: inline-block; width: 12px; text-align: center; font-family: var(--mono); }
 .branch .kids { margin-left: 18px; border-left: 1px dotted var(--shadow); padding-left: 4px; }
+/* the unit picker's type buttons (lab_types.js) */
+.ut-bar { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.ut-types { display: flex; flex-wrap: wrap; gap: 2px; }
+.ut-type { flex: 1 1 auto; padding: 4px 6px; font: inherit; font-size: 12px; white-space: nowrap; background: var(--face); cursor: pointer; border: 2px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); }
+.ut-type[aria-selected="true"] { font-weight: bold; border-color: var(--dark) var(--light) var(--light) var(--dark); background: #d8d8d8; }
 table.leaves { width: 100%; border-collapse: collapse; }
 table.leaves th { font-weight: normal; text-align: left; padding: 1px 4px; border-bottom: 1px solid var(--shadow); }
 table.leaves td { padding: 1px 4px; white-space: nowrap; }
@@ -842,3 +847,10 @@ svg.c3e-ln { position: absolute; left: 0; top: 0; pointer-events: none; z-index:
 .man-bot { border-top: 1px solid var(--bd, var(--shadow)); padding-top: 4px; }
 .man-bot:first-child { border-top: 0; }
 .man-bot h4 { margin: .6em 0 0; font-size: 15px; }
+/* the record sheet of a unit that is no 'Mech (lab_types.js) */
+.dialog.utsheet { width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 100px); margin-left: 0; height: auto; }
+.dialog.utsheet .dialog-body { overflow: auto; }
+.dialog.utsheet h4 { margin: 8px 0 2px; }
+.dialog.utsheet table.ammo { width: 100%; border-collapse: collapse; }
+.dialog.utsheet table.ammo td, .dialog.utsheet table.ammo th { padding: 2px 6px; text-align: left; }
+@media (max-width: 520px) { .dialog.utsheet { left: 16px !important; } }

@@ -289,15 +289,18 @@ pub fn parse(db: &EquipmentDb, text: &str, out: &mut String) -> Result<Mech, Str
     Ok(m)
 }
 
-/// How many ProtoMechs a Point has: the `PROTOS_PER_ACTIVATION` setting, 5 by the book (TW p.184). 1: each is a unit of its own.
-fn point_size(cfg: &crate::config::Config) -> i64 {
+/// How many ProtoMechs a Point of `team` has: the `PROTOS_PER_ACTIVATION` setting, the team's own if it has one, 5 by the book (TW p.184). 1: each is a
+/// unit of its own.
+fn point_size(cfg: &crate::config::Config, team: &str) -> i64 {
+    if let Some(n) = cfg.values.get(crate::team_settings::KEY).and_then(|t| t[team]["PROTOS_PER_ACTIVATION"].as_i64()) {
+        return n.max(1);
+    }
     if cfg.has("PROTOS_PER_ACTIVATION") { cfg.i("PROTOS_PER_ACTIVATION").max(1) } else { 5 }
 }
 
 /// Puts the ProtoMechs of a new battle in Points: each side's, in the order of its list. Points never merge as they lose members (TW p.184).
 pub fn muster(cfg: &crate::config::Config, units: &mut [Mech]) {
     let mut seen: Vec<(String, i64)> = Vec::new();
-    let size = point_size(cfg);
     let mut points = 0;
     let mut current: IndexMap<String, i64> = IndexMap::default();
     for m in units.iter_mut() {
@@ -310,7 +313,7 @@ pub fn muster(cfg: &crate::config::Config, units: &mut [Mech]) {
             seen.push((team.clone(), 0));
             seen.len() - 1
         });
-        if seen[i].1 % size == 0 {
+        if seen[i].1 % point_size(cfg, &team) == 0 {
             points += 1;
             current.insert(team.clone(), points);
         }

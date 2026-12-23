@@ -371,6 +371,9 @@ def main(argv):
         # BattleROM play: the Lab's play calls, a script playing one team (INTEGRATION__PLAYER_DECISIONS.md Section 15)
         heavy.append(("rust       check_play.py",
                       run_test_file, (os.path.join(REPO_ROOT, "tests", "check_play.py"), [])))
+        # a person's own choices with the other unit types: height, landing, form, passengers, close attacks (behind VEHICLES)
+        heavy.append(("rust       check_play_types.py",
+                      run_test_file, (os.path.join(REPO_ROOT, "tests", "check_play_types.py"), [])))
         # Combat Lab in the browser: the website clicked through, and the browser v the desktop
         web.append(("web        check_web_ui.py + check_web_lab.py --battles 4 + check_web_play.py + check_web_tabletop.py + check_web_online.py + check_web_custom.py + check_web_boost.py + check_web_stand.py + check_web_fireui.py + check_web_view.py + check_web_hexfire.py + check_web_buildings.py + check_web_spot.py + check_web_fireorder.py + check_web_replayfx.py + check_web_c3.py + check_web_fx.py + check_web_watch.py + check_web_declplay.py + check_web_perf.py", run_web_checks, ()))
     # THE KEEPERS GUARD (Daniel, 2026-12-08: features kept disappearing): on EVERY change, docs included, about a second. It checks that every

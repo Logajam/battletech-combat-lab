@@ -75,6 +75,9 @@ pub fn mover(f: &Flight, v: &VehicleData) -> Mover {
         };
     }
     let cruise = v.cruise_mp;
+    if let Some(level) = f.change {
+        return Mover::Flyer { level, climb: (level - f.at.unwrap_or(f.ground)).abs() }; // a person's choice
+    }
     match f.at {
         Some(level) => Mover::Flyer { level, climb: 0 },
         None => {
@@ -151,6 +154,13 @@ pub fn start_move(b: &mut Battle, u: UnitId, mode: &str, spent: i64) {
     let plain = (crate::mech_state::compute_walk_mp(&b.units[u]) * 3 + 1) / 2;
     flight(b, u).boosting = f.jet_booster && spent > plain;
     let v = b.units[u].vehicle().unwrap();
+    if let (Some(from), Some(level)) = (f.at, f.change.filter(|_| spent > 0)) {
+        let nm = name(b, u);
+        let f = flight(b, u);
+        (f.at, f.change) = (Some(level), None);
+        b.log(format!("  [Movement] {}: {} to elevation {} ({} MP; TW p.54).", nm, if level > from { "climbs" } else { "comes down" }, level, (level - from).abs()));
+        return;
+    }
     if f.at.is_some() || spent == 0 || mode == "Jump" {
         return;
     }
@@ -162,7 +172,7 @@ pub fn start_move(b: &mut Battle, u: UnitId, mode: &str, spent: i64) {
         return;
     }
     let Mover::Flyer { level, climb } = mover(&f, v) else { return };
-    flight(b, u).at = Some(level);
+    (flight(b, u).at, flight(b, u).change) = (Some(level), None);
     b.log(format!("  [Movement] {}: takes off and climbs to elevation {} ({} MP; TW p.54).", nm, level, climb));
 }
 
@@ -191,6 +201,7 @@ pub fn go_on(b: &mut Battle, u: UnitId, moved: i64) {
 /// The end of its Movement Phase turn, moved or not: a WiGE in the air that entered fewer than five hexes, and did not take off this turn, lands, which
 /// is a crash where it cannot (TW p.55).
 pub fn end_move(b: &mut Battle, u: UnitId) {
+    set_down(b, u);
     let Some(v) = b.units[u].vehicle().filter(|v| v.motive == Motive::Wige) else { return };
     if b.units[u].destroyed || b.units[u].hex.is_none() {
         return;
@@ -217,6 +228,26 @@ pub fn end_move(b: &mut Battle, u: UnitId) {
     } else {
         b.log(format!("  [Movement] {} entered {} hex{} and must land at {}, where it cannot (TW p.55).", nm, moved, if moved == 1 { "" } else { "es" }, at));
         crash(b, u, "front", moved);
+    }
+}
+
+/// A person's VTOL that means to land does it where its move ends, if it still can (after a sideslip it may be elsewhere).
+fn set_down(b: &mut Battle, u: UnitId) {
+    if !crate::types_choice::person(b, u) || !crate::types_choice::lands(b, u) || b.is_destroyed(u) || b.units[u].airborne().is_none() {
+        return;
+    }
+    let (Some(hex), nm) = (b.units[u].hex.clone(), name(b, u)) else { return };
+    let (mode, spent) = (b.units[u].move_mode.clone(), b.units[u].mp_spent);
+    match crate::types_choice::landing(b, u, &hex, if mode == "Stand Still" { "Walk" } else { &mode }, spent) {
+        Ok(down) => {
+            if mode == "Stand Still" {
+                b.units[u].move_mode = "Walk".to_string();
+            }
+            b.units[u].mp_spent += down;
+            b.log(format!("  [Movement] {} lands at {} ({} MP; TW p.54).", nm, hex, down));
+            touch_down(b, u);
+        }
+        Err(why) => b.log(format!("  [Movement] {} does not land: {}.", nm, why)),
     }
 }
 

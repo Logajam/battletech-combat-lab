@@ -8,7 +8,9 @@ A person's two 'Mechs on a city map, on the real play page, once in a phone-size
      as the whole move) careful, and Commit's question names the forced entry's number or that it fails on purpose;
   2. the answers sent carry it, and the 'Mech ends inside: the map says so, the Hex tab names the building's class, its Threshold and Destroy Check number;
   3. in the 3D view the building round a 'Mech inside is glass and the 'Mech stands on the ground in it;
-  4. a building that comes down leaves the map (and comes back when an earlier step is looked at), with rubble where the rules leave any.
+  4. a 'Mech that shot at the building beside it may then kick it with nobody else in reach: the building is outlined as the target, its box says that it hits;
+  5. HYBRID_BUILDINGS: a platoon inside a building has the up and down arrows for its floors, Commit names the floor, and the map shows where it stands;
+  6. a building that comes down leaves the map (and comes back when an earlier step is looked at), with rubble where the rules leave any.
 Needs node + Playwright + cargo. Exit 0 = pass, 77 = skipped.
 """
 import json, os, shutil, socket, subprocess, sys, tempfile, urllib.request
@@ -41,8 +43,8 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + (PHONE
   const shot = async (n) => { if (process.env.BLD_SHOTS) await page.screenshot({ path: `${process.env.BLD_SHOTS}/${PHONE ? 'phone' : 'desktop'}_${n}.jpg`, type: 'jpeg', quality: 60 }); };
   const go = async (h) => { await page.locator(`[data-reach="${h}"]`).first().dispatchEvent('click'); await page.waitForFunction((x) => S.dest === x, h, { timeout: 10000 }).catch(() => {}); await page.waitForTimeout(500); };
   const entry = () => page.evaluate(() => ({ btn: (document.querySelector('[data-act="entry"]') || {}).textContent, how: S.entryHow, lab: document.querySelector('.commit .lab').textContent, dest: S.dest }));
-  let seq = -1, forced = false, careful = false, smashed = false, seen3d = false, fell = null;
-  for (let i = 0; i < 90 && !(forced && careful && smashed && seen3d && fell); i++) {
+  let seq = -1, forced = false, careful = false, smashed = false, seen3d = false, fell = null, kicked = false;
+  for (let i = 0; i < 90 && !(forced && careful && smashed && seen3d && fell && kicked); i++) {
     const q = await next(seq); if (q.over) break; seq = q.seq;
     const down = await page.evaluate(() => (S.effects && S.effects.down) || []);
     if (down.length && !fell) {
@@ -95,7 +97,19 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + (PHONE
         if (t) { ok(t.glass && t.drop > 0, 'in 3D its building is glass and it stands on the ground: ' + JSON.stringify(t)); await page.evaluate((h) => MV.centreOn(h), inn.hex); await page.waitForTimeout(900); await shot('3d'); } else out.push('NOTE no WebGL here: the 3D view was not looked at');
         await page.evaluate(() => MV.setMode('top')); await page.waitForTimeout(500);
       }
-      await send({ target: null });
+      const wall = kicked ? null : await page.evaluate(() => { if (S.req.secondary) return null; const u = unit(S.req.unit); if (isIn(u.hex) || u.prone) return null; const x = +u.hex.slice(0, 2), y = +u.hex.slice(2, 4), e = x % 2 === 0;
+        const [dx, dy] = { N: [0, -1], S: [0, 1], NE: [1, e ? 0 : -1], SE: [1, e ? 1 : 0], NW: [-1, e ? 0 : -1], SW: [-1, e ? 1 : 0] }[u.facing], h = String(x + dx).padStart(2, '0') + String(y + dy).padStart(2, '0'), c = (S.board.hexes[h] || {}).core;
+        return c && !c.wall && c.class !== 'civilian' ? h : null; });
+      await send({ target: wall ? 'hex:' + wall : null });
+    }
+    else if (q.kind === 'declaration') await page.evaluate(() => send({ weapons: S.req.weapons.filter((w) => w.in_range).map((w) => w.id).slice(0, 1) }));
+    else if (q.kind === 'physical' && !kicked && await page.evaluate(() => S.req.target == null)) {
+      kicked = true; await shot('kick');
+      const v = await page.evaluate(() => { const t = physTarget(), o = physOpts().find((x) => x.kind === 'kick'); return { t, key: o && o.key, pill: (document.querySelector(`[data-tn-pill="${t}"]`) || {}).textContent, boxes: physOpts().map((x) => x.kind) }; });
+      ok(/^hex:/.test(v.t) && v.key && v.pill === 'hits' && !v.boxes.includes('push'), 'a building beside the \'Mech is the target of its blows: ' + JSON.stringify(v));
+      await page.evaluate((k) => { togglePhys(k); redraw(); }, v.key); const lab = await page.evaluate(() => document.querySelector('.commit').textContent); ok(/Attack!/.test(lab), 'and Commit attacks: ' + lab);
+      await hold(); await page.waitForTimeout(900);
+      const log = await page.evaluate(() => S.log.join('\n')); ok(/hits by itself/.test(log), 'and the engine strikes the building');
     }
     else if (q.kind === 'stand_up') await send({ stand: true });
     else if (q.kind === 'boost' || q.kind === 'jump_boost') await send({ use: false });
@@ -104,6 +118,7 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + (PHONE
     else await send({});
   }
   ok(forced, 'a forced entry was planned'); ok(seen3d, 'a \'Mech was seen inside');
+  if (!kicked) out.push('NOTE no building came to be kicked');
   if (!careful) out.push('NOTE no careful entry came up'); if (!smashed) out.push('NOTE no second building to smash'); if (!fell) out.push('NOTE no building came down');
   ok(errs.length === 0, 'no page error ' + errs.join(' '));
   console.log(out.join('\n')); await b.close();
@@ -111,9 +126,46 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + (PHONE
 """
 
 
-def play(port, js, screen, seed):
+# a platoon goes into a building by answers of its own, then up and down by the arrows
+FLOORS = {"teams": [
+    {"name": "Red", "colour": "#4b8fd8", "bot": "human", "units": [{"unit": "units/infantry/AFFS/Foot Platoon (AFFS) (Laser 3067+).blk", "gunnery": 4, "piloting": 5}]},
+    {"name": "Blue", "colour": "#d86a4b", "bot": "gladiator", "units": [{"unit": "Griffin GRF-1N.mtf", "gunnery": 4, "piloting": 5}]}],
+    "board": SETUP["board"], "battles": 1, "max_turns": 12, "options": {"HYBRID_BUILDINGS": True, "VEHICLES": True}}
+WALK = NODE[NODE.index("  let seq = -1"):NODE.index("  ok(errs.length")]
+NODE_FLOORS = NODE.replace(WALK, r"""
+  const arrow = async (d) => { const q = await page.locator(`[data-updown="${d}"]`).first().boundingBox(); await page.mouse.move(q.x + q.width / 2, q.y + q.height / 2); await page.mouse.down(); await page.waitForTimeout(60); await page.mouse.up(); await page.waitForTimeout(300); };
+  const see = () => page.evaluate(() => ({ num: (document.querySelector('[data-level] text') || {}).textContent, lab: document.querySelector('.commit').textContent, flags: [...document.querySelectorAll('[data-flag]')].map((e) => e.dataset.flag) }));
+  let seq = -1, up = false, down = false;
+  for (let i = 0; i < 60 && !down; i++) {
+    const q = await next(seq); if (q.over) break; seq = q.seq;
+    if (q.kind === 'deploy') await page.evaluate(() => send({ hex: S.req.hexes[Math.floor(S.req.hexes.length / 2)], facing: 'S' }));
+    else if (q.kind === 'move_order' || q.kind === 'fire_order') await page.evaluate(() => send({ unit: S.req.candidates[0] }));
+    else if (q.kind === 'movement') {
+      await page.waitForTimeout(500);
+      const me = await page.evaluate(() => { const u = unit(S.req.unit), f = (S.mv.types || {}).floors, at = f && f.at[u.hex]; return { hex: u.hex, floor: (u.ut || {}).floor, top: at ? at[1] : null }; });
+      if (/i$/.test(me.hex) && me.top > 0 && !up) {
+        up = true; const a = await see(); await arrow(1); const b = await see(); await shot('floor_up');
+        ok(a.num === 'F0' && b.num === (me.top > 1 || b.num === 'F1' ? 'F1' : 'Roof') && /Go up/.test(b.lab) && /1 MP/.test(b.lab), 'the arrows show the floor, and Commit goes up: ' + JSON.stringify([me, a.num, b]));
+        await hold(); await page.waitForTimeout(900); ok(/goes up to floor 1/.test(await page.evaluate(() => S.log.join('\n'))), 'and the platoon goes up');
+      } else if (up && me.floor === 1) {
+        down = true; const a = await see(); await arrow(-1); const b = await see();
+        ok(a.flags.includes('FLOOR 1') && a.num === 'F1' && b.num === 'F0' && /Go down/.test(b.lab), 'the map says which floor it is on, and it can go down: ' + JSON.stringify([a, b]));
+        await hold(); await page.waitForTimeout(900); ok(/goes down to floor 0/.test(await page.evaluate(() => S.log.join('\n'))), 'and it does');
+      } else await page.evaluate(() => { const firm = Object.keys(S.board.hexes).filter((h) => { const c = S.board.hexes[h].core; return c && !c.wall && c.class !== 'civilian' && c.levels > 1; }), far = (h) => Math.min(...firm.map((x) => dist(gnd(h), x)));
+        const o = S.req.options.filter((x) => x.mode === 'Walk'), into = o.find((x) => isIn(x.hex) && firm.includes(gnd(x.hex))), b = into || o.sort((a, c) => far(a.hex) - far(c.hex))[0]; send(b ? { hex: b.hex, facing: b.facing, mode: b.mode } : { stay: true }); });
+    }
+    else if (q.kind === 'target') await send({ target: null });
+    else if (q.kind === 'physical') await send({ kind: null });
+    else if (q.kind === 'choice') await send({ pick: 0 });
+    else await send({});
+  }
+  ok(up && down, 'the platoon went up and down');
+""")
+
+
+def play(port, js, screen, seed, setup=None):
     """One window plays one game. Returns (its lines, whether it passed)."""
-    req = urllib.request.Request(f"http://127.0.0.1:{port}/api/play_start", data=json.dumps({"setup": dict(SETUP, seed=seed), "seed": seed}).encode(), method="POST")
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/api/play_start", data=json.dumps({"setup": dict(setup or SETUP, seed=seed), "seed": seed}).encode(), method="POST")
     r = json.loads(urllib.request.urlopen(req, timeout=60).read())
     if r.get("error"):
         return "FAIL: play_start: " + r["error"], False
@@ -136,6 +188,10 @@ def main():
         for screen, seed in (("phone", 11), ("desktop", 12)):
             text, passed = play(port, js, screen, seed)
             print(text); good = good and passed
+        js = os.path.join(tempfile.mkdtemp(), "floors.js"); open(js, "w").write(NODE_FLOORS)
+        for screen, seed in (("phone", 5), ("desktop", 6)):
+            text, passed = play(port, js, screen, seed, FLOORS)
+            print("floors:\n" + text); good = good and passed
         return 0 if good else 1
     finally:
         proc.kill()
