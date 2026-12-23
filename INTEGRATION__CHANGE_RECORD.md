@@ -6,6 +6,19 @@ The owner, 2026-12-23: "Also a play button that replays the battle with the time
 The owner, 2026-12-23: "Might need a Third bar for the REC timeline.  Turn/Phase/individual event." An event is a line of the Log, so the bars reach every line, a unit's heat or fall included, and the unit is ringed on the board. TO TAKE IT OUT AGAIN: `PHASE_BAR = false` in `tt_layer.js`; the event bar then runs over the whole turn and nothing else changes. Pinned in
 `check_web_rec.py`.
 
+### 2026-12-23 (CR-SLOW-DRAG) - A drag on a busy page is not a long press (REVIEW PENDING (higher-level model))
+Found by the public checks: twice in a day `check_web_tabletop.py` could not press the tilt button because the inspector lay over it, on branches that had not touched it. CAUSE: a long press on the map was a plain 0.5 s timer. When one 3D frame takes longer than that, the timer and the finger's moves are both waiting when it ends, and the timer could go first: the drag opened the inspector. A slow phone does the same to a player.
+FIX (`play_map.js` `hold`): the long press opens on the next frame, and only if no move has arrived by then; the browser hands over the moves it holds before it calls a frame. All four long presses on the map go through it.
+CHECKED: `check_web_tabletop.py` drags while the page is kept busy for 0.9 s; nothing opens. A real long press still opens the card.
+
+### 2026-12-23 (CR-TRO-HD-MODELS-2) - Whitworth, Spider, Stalker and UrbanMech in high detail, from the TRO drawings (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "systematically work our way through the list following the same procedure ... Go ahead and work your way through those 4." Art only, private.
+- NEW `tools/lowpoly_hd_tro2.py`, four models in `reference_art/models_hd/` (13,400 to 19,200 triangles), sheets, checklist reports; `reference_art/blocks/TRO_BUILDS.md`, second part: features, passes, verdicts, what is invented.
+- JUDGES: the Spider, Stalker and UrbanMech named right every time (8 of 8); the Whitworth 3 of 5, twice called a Dervish. A judge shown the Whitworth's own TRO drawing said Firestarter. All four were matched to their five-view sheets out of five models.
+- SPRITES: outline overlap from above UrbanMech 84%, Stalker 79%, Whitworth 75%, Spider 73%.
+- `lowpoly_articulate.py`: only pairs of which ONE moves with the joint are tested. CAUSE of the false clips it gave: two parts that move together were compared too, and rounding made them "touch". A third of the time as well.
+CHECKED: `tests/test_lowpoly_ref.py`; no floating parts; every joint clear through its range.
+
 ### 2026-12-23 (CR-REC-MEDDLE) - One Meddle button in REC, straight to the action (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "a the meddle button is also present", "It didn't immediately take me to the conditions I wanted to change", and "For individual unit actions, simply highlighting the line (As it already was) is enough." The button stands on REC's strip and acts on the highlighted line; it is greyed on a line that is no unit's own move, shot or physical attack. It opens on
 that unit, at the target it had, or on its move when it was a move (`tt_layer.js` `aim`), with the bars showing and no panel over the question. It replaces "Modify here" and the second Live button in the Log. Pinned in `check_web_rec.py`.
