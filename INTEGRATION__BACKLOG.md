@@ -113,6 +113,7 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 - **Shield in the Movement phase (call D).** The shield question is asked only in the Weapon Attack and Physical Attack phases. A charge counts a shield only if it was raised in the Movement phase when the charge was declared (and it stays up through the ranged phase): ask there, and make "Automatic" back off when a declared action prevents it.
 
 ### 2a. Play page (BattleROM)
+- **Attack lines and a flyer's height** (found 2026-12-23, CR-FLYERS-SEEN): in 3D the attack lines and arrows start and end at the hex under a VTOL, not at the VTOL up on its stand (`at(hex, unitHeight())` in `play_map.js`, `play_playback.js`, `play_questions.js`).
 
 - P42. CONTEXT BUTTON 2 DOES A JOB (the owner, 2026-12-22: "Using 2 to open the inspector seems a waste"; Back up there: "Sure.  And maybe a short cut to the weapons tab during the firing phase.").
   After the 2026-12-25 release; not started. Today it is the three dots (`moreHtml`, `play_panels.js`), which open the inspector on the phase's tab.

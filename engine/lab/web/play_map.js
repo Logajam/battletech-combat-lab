@@ -424,7 +424,8 @@ function drawUnits(layer) {
   // the hex the person has selected (a tap, a long press, a pick for a hex shot): a placard that would cover it takes its next spot, and comes back when the selection goes
   const selHex = [UI.last && UI.last.kind === "hex" ? UI.last.l : null, UI.pickHex].filter((l) => l && S.board && S.board.hexes[gnd(l)] && at(l, uh)[0] > -9000);
   const avoid = selHex.map((l) => { const [hx, hy] = at(l, uh), q = HP(l, 1, uh).trim().split(/\s+/).map((v) => v.split(",").map(Number)); return { x: hx, y: hy, r: (Math.max(...q.map(([a, b]) => Math.hypot(a - hx, b - hy))) || R * sc(l)) * 0.98, id: -2 }; });
-  const homes = (u) => PL_HOMES.filter((h) => h.d < 3.2).map((h) => P(u.hex, h.x, h.y, uh)).filter((q) => q[0] > -9000);
+  // (a flyer's placard belongs beside the flyer: these spots are around its base, up there, not around its hex on the ground)
+  const homes = (u) => PL_HOMES.filter((h) => h.d < 3.2).map((h) => P(u.hex, h.x, h.y, PT.place(u).up > 0 ? PT.top(u, uh) : uh)).filter((q) => q[0] > -9000);
   const circ = new Map(list.filter((u) => at(u.hex, uh)[0] > -9000).map((u) => [u.id, unitCircles(u, d3, uh)])), blocks = [...circ.values()].flat();
   // 3D: where each flyer's level plate goes, first, so that no placard covers one
   const kOf = (u) => (d3 ? cardF(sc(u.hex) * Math.max(0.6, PT.size(PT.place(u)))) : k0), plates = new Map();
