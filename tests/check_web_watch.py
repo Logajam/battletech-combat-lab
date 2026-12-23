@@ -70,6 +70,19 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   await page.waitForFunction(() => typeof PB !== 'undefined' && PB.watch && S.board && S.units && S.units.length === 4, null, { timeout: 60000 });
   ok(true, 'the watched battle builds its map from the live feed');
   await page.waitForFunction(() => typeof PB !== 'undefined' && PB.watch && S.board && S.units && S.units.length === 4, null, { timeout: 60000 });
+  // THE TEAM CARDS (the owner, 2026-12-23: "Need a way to show expanded team unit sumaries in the wings or the inspector"): each wing has one team's unit
+  // cards, the inspector both teams', every card inside its place at each size; a tap on a card selects its unit; with two teams there is nothing to go round
+  const cards = () => page.evaluate(() => { chrome(); const f = (sel) => [...document.querySelectorAll(sel)], at = (e) => e.getBoundingClientRect(), box = (id) => f('#' + id + ' .tcard').map((c) => [+c.dataset.u, at(c).right <= at($(id)).right + 1, !!c.querySelector('.bar2')]);
+    return { L: box('wingL'), R: box('wingR'), I: box('insp'), open: f('.wing.open').length, arrows: f('[data-act="wteam"]').length, tabs: f('#wingL .wh button').map((b) => b.dataset.tab).join() }; });
+  const good = (l) => l.length > 0 && l.every((c) => c[1] && c[2]), ids = (l) => l.map((c) => c[0]).join();
+  for (const [w, h] of [[1100, 750], [1920, 950], [844, 390]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(150); const c = await cards();
+    ok(ids(c.L) === '0,1' && ids(c.R) === '2,3' && good(c.L) && good(c.R) && !c.arrows && c.tabs === 'Team,Hex,Status,Weapons,Armor,Crits', `watching, each wing shows one team's unit cards (${w}x${h}): ` + JSON.stringify(c)); }
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(150); await page.evaluate(() => { UI.last = null; chrome(); }); await page.click('[data-act="inspect"]');
+  const up = await cards(); ok(up.I.length === 4 && good(up.I) && !up.open, 'upright, Inspect opens both teams\' cards in the inspector, with the wings shut: ' + JSON.stringify(up));
+  await page.click('#insp .tcard[data-u="2"]'); ok(await page.evaluate(() => UI.last && UI.last.id === 2 && !!document.querySelector('#insp .tcard.on[data-u="2"] .kvw')), 'a tap on a card selects its unit');
+  ok(await page.evaluate(() => { const T = S.units.map((u) => u.team); S.units[1].team = 'Third'; const a = [wteam('L'), wteam('R')]; teamStep('R', 1); const b = [wteam('L'), wteam('R')]; teamStep('R', 1); const c = wteam('R'); S.units.forEach((u, i) => { u.team = T[i]; }); UI.wteam = null; return a.concat(b, c).join(); }) === 'Red,Third,Red,Blue,Third', 'with three teams a wing goes round the teams the other wing does not show');
+  ok(await page.evaluate(() => { const w = PB.watch, m = S.myTeam; PB.watch = false; const t = tabRow().join(), k = tabKey(); PB.watch = w; return t + '|' + k; }) === 'Hex,Status,Weapons,Armor,Crits|move', 'a game with a player in it has no Team tab');
+  await page.evaluate(() => { UI.insp.open = 0; UI.last = null; }); await page.setViewportSize({ width: 1100, height: 750 });
   await page.waitForFunction(() => S.over, null, { timeout: 240000 });
   // THE EXPLOSIONS (the owner, 2026-12-19): the three styles are played on the live page, each over a hex, and drawn (circles / a ring in the top layer)
   const bl = await page.evaluate(async () => {
@@ -174,6 +187,12 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(!!r.seen.sheet, 'every unit has its weapons, slot names, heat sinks and armour kind, as a player\'s page has them');
   ok(r.footstep && r.sound, 'the footstep and weapon sound hooks are there');
   ok(/Battle over/.test(r.phase) && r.log > 10, 'the battle ends and its log is shown: ' + r.phase);
+  // THE SAME CARDS IN A REPLAY (2026-12-23): the record carries the pilots' skills and each step's MP; at first the cards there read "Pilot ? / ?, Move 0/0"
+  await page.evaluate(() => localStorage.setItem('bm_replay', JSON.stringify({ record: S.end.replay, setup: S.setup || null, orders: S.end.orders || null, seed: S.end.seed })));
+  await page.goto(`http://127.0.0.1:${PORT}/play.html?view=top&replay=1`); await page.waitForFunction(() => document.body.classList.contains('tt-replay') && document.querySelectorAll('.wing .tcard').length === 4, null, { timeout: 30000 });
+  await page.click('[data-tt="bigback"]'); await page.waitForTimeout(200);
+  const rp = await page.evaluate(() => [...document.querySelectorAll('.wing .tcard .kvw')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+  ok(rp.length === 4 && rp.every((t) => /Pilot4 \/ 5/.test(t) && /Move[1-9]\d*\/[1-9]/.test(t)), 'a replay\'s unit cards have the pilot\'s skills and the MP of the step shown: ' + JSON.stringify(rp));
   ok(errs.length === 0, 'no page error ' + errs.join(' '));
   console.log(out.join('\n')); await b.close();
 })().catch((e) => { console.log(out.join('\n')); console.log('FAIL script: ' + e); process.exit(1); });
