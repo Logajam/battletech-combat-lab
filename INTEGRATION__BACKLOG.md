@@ -53,6 +53,7 @@ calls) is `INTEGRATION__SOON_PLAN_2026-12-12.md`. Daniel answered calls A-G and 
 
 ## 1. Bugs (it does something wrong now)
 
+- **Atlas HD model: thumb meets the knee ring at the last degree of the elbow (82)** (found 2026-12-23 by `lowpoly_articulate.py`, which used to stop at 75). Art only. The Commando and Catapult HD models have older clips too (run the tool).
 - THE MEGAMEK BRIDGE DOES NOT KNOW THE MP LEFT AFTER A MINE (found 2026-12-23, `btsim --bridge-parity`; 'Mechs too, on `main`): a unit that a mine stopped is asked for a new move with the MP it has left, and the snapshot (`bridge.rs` `state_json`) does not carry that number, so the bot in the bridge plans with the whole turn's MP. The bridge is parked.
 - **An unconscious MechWarrior fires (found 2026-12-23 while building QuadVees; on `main` too).** Core p.117: a 'Mech whose crew is unconscious cannot move, fire or act. It does not move, but it still declares weapon attacks:
   `attack_resolution::prepare_declaration` asks about a shutdown and not about the crew. The fix is in and works in every battle with a vehicle, infantry, ProtoMech or QuadVee; for battles of 'Mechs alone it is held back, because it changes 20 of the 72
@@ -591,6 +592,8 @@ the same names)
 
 ## 6. Parked, or waiting on Daniel
 
+- **Ask GitHub Support to clear the old art from the public repo's cache** (2026-12-23): the branches are clean, but `refs/pull/*` and old commit ids of `battletech-combat-lab` still show it. Only the account's owner can ask; Claude has the wording ready on request.
+
 - P33 (d) OPTIONAL RULES NOT MODELLED (Daniel, 2026-12-08: "They can sit on the to do later list"): hidden units, Edge, the
   low-visibility sensor check. (Forced Withdrawal is built, CR-GB3.)
 - P7 / E4. THE MEGAMEK BRIDGE: parked 2026-12-10 in `parked/megamek_bridge/` (README and the bridge spec there; Section 8b is
@@ -617,6 +620,8 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-private-model-scripts) MODEL SCRIPTS PRIVATE 2026-12-23**: `tools/publish_public.py` `PRIVATE_PATHS`; Change Record CR-PRIVATE-MODEL-SCRIPTS.
+- **(cr-tro-hd-models) CENTURION AND HUNCHBACK HD 2026-12-23**: `tools/lowpoly_hd_tro.py`, `lowpoly_articulate.py` `rest_overlaps` (are the socket names too generous?), `lowpoly_hd.py` `_chain`; Change Record CR-TRO-HD-MODELS.
 - **(cr-watch-cards) TEAM CARDS WHILE WATCHING 2026-12-23**: `play_panels.js` `teamCards`, `teamStep`, `fitTeamCards` (does a redraw ever lose a wing's scroll?), `noSeat` (is every way to watch covered, and no game with a player in it?); Change Record CR-WATCH-CARDS.
 - **(cr-report-reopens) THE REPORT AFTER A BATTLE 2026-12-23**: `play_report.js` `outPress` (is there a press that opens the report and is still taken for one outside it?); Change Record CR-REPORT-REOPENS.
 - **(cr-commander-elo) THE COMMANDER TOURNAMENT 2026-12-23**: `tools/commander_elo.py` `ratings` (maximum likelihood) and `report` (are the errors, drawn over whole match-ups, the right ones for "which bot is stronger"?); Change Record CR-COMMANDER-ELO.
