@@ -421,7 +421,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     S.units = labels.map((label, i) => { const m = rec.mechs[label];
       return { id: i, name: label, mech: m.name, team: rec.teams[label], tons: m.tons, walk: 0, run: 0, jump: 0, max_heat: 30, sinks: 0, moved: null, crit_alive: {}, equipment: {}, weapons: [], ...last[label] }; });
     S.board = rec.board; S.myTeam = (rec.team_order || [])[0]; S.over = true; S.end = { replay: rec };
-    for (const u of S.units) { S.maxLoc[u.id] = JSON.parse(JSON.stringify(rec.mechs[u.name].max || {})); }
+    fullFrom(rec);
     buildMap(); S.needFocus = false;
     await load(); st.open = true; st.tab = "log";
     setPhase("Replay: " + ((S.setup && S.setup.teams) ? S.setup.teams.map((t) => t.name).join(" vs ") : "battle"));
@@ -471,7 +471,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     SAVE.setup = f.setup; SAVE.seed = f.seed; SAVE.human = f.orders.human || []; SAVE.events = f.orders.events; SAVE.marks = f.marks || [];
     if ((f.setup.teams || []).some((t) => t.bot === "human" && !(t.units || []).length)) PB.watch = SAVE.watching = true;
     S.myTeam = SAVE.human[0] || (rec.team_order || [])[0];
-    takeBoard(end); for (const u of S.units) if (rec.mechs[u.name]) S.maxLoc[u.id] = JSON.parse(JSON.stringify(rec.mechs[u.name].max || {}));
+    takeBoard(end); fullFrom(rec);
     buildMap(); finish(end); closeReport(); chrome(); redraw(); MV.fit();
     return true;
   }

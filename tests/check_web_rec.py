@@ -94,12 +94,12 @@ const POLICY = (r) => { const k = r.kind;
     // 2 and 3. a battle that is over: played, and watched
   for (const [n, name] of [['over', 'a finished battle'], ['watch', 'a watched battle']]) await part(name, async () => {
       await start(n); while (await stepOnce()); await page.waitForTimeout(500); await shot(n + '_end'); await closeRep();
-      const e0 = await page.evaluate(() => ({ end: document.getElementById('ask').innerText.split('.')[0], units: JSON.stringify(S.units.map((u) => [u.name, u.hex, u.destroyed])) }));
+      const e0 = await page.evaluate(() => ({ end: document.getElementById('ask').innerText.split('.')[0], units: JSON.stringify([S.units.map((u) => [u.name, u.hex, u.destroyed]), [...document.querySelectorAll('.echip b')].map((e) => e.innerText)]) }));
       await page.locator('#ask [data-act="rec"]').click(); await recOpen(); const w = await rec();
       await changeIt(n, name, w); if (n === 'over') await changeAnother(name, w);
       await recBtn(); await page.waitForFunction(() => window.__bm && !SAVE.candidate && (__bm.over || /No (saved )?game/.test(document.getElementById('ask').innerText)), null, { timeout: 120000 }).catch(() => {}); await page.waitForTimeout(600); await shot(n + '_back');
-      const e1 = await page.evaluate(() => ({ end: document.getElementById('ask').innerText.split('.')[0], units: JSON.stringify(S.units.map((u) => [u.name, u.hex, u.destroyed])), over: S.over }));
-      ok(e1.over && e1.end === e0.end && e1.units === e0.units, `${name}: closing REC goes back to its end: ` + JSON.stringify([e0.end, e1.end]));
+      const e1 = await page.evaluate(() => ({ end: document.getElementById('ask').innerText.split('.')[0], units: JSON.stringify([S.units.map((u) => [u.name, u.hex, u.destroyed]), [...document.querySelectorAll('.echip b')].map((e) => e.innerText)]), over: S.over }));
+      ok(e1.over && e1.end === e0.end && e1.units === e0.units, `${name}: closing REC goes back to its end, the damage with it: ` + JSON.stringify([e0.end, e1.end, e0.units === e1.units ? '' : [e0.units, e1.units]]));
       if (e1.over) { await closeRep(); await page.locator('#ask [data-act="rec"]').click(); await recOpen(); ok((await rec()).n === w.n, `${name}: and REC has all of it again: ` + JSON.stringify([w, await rec()])); }
   });
   await part('a replay', async () => {

@@ -201,7 +201,7 @@ function pbBoot(it) {
   const h = it.head, state = (it.step && it.step.state) || {};
   S.units = Object.keys(h.mechs || {}).map((label, i) => { const m = h.mechs[label];
     return { id: i, name: label, mech: m.name, team: h.teams[label], tons: m.tons, walk: 0, run: 0, jump: 0, max_heat: 30, sinks: 0, moved: null, crit_alive: {}, equipment: {}, weapons: [], ...(state[label] || {}) }; });
-  for (const u of S.units) S.maxLoc[u.id] = JSON.parse(JSON.stringify(h.mechs[u.name].max || {}));
+  fullFrom(h);
   if (it.units) takeBoard(it, true);   // the units as a question brings them: skills, MP, heat, weapons, slot names
   S.board = h.board; buildMap();
   setPhase("Watching · " + (h.team_order || []).join(" vs "));

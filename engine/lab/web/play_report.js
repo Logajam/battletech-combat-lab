@@ -8,7 +8,7 @@ function finish(end) {
     try { ONL.gameOver(); } catch (e) { /* the Lab tab is gone */ }
   }
   S.over = true; S.units = end.units; if (end.effects) { S.effects = end.effects; MV.setEffects(end.effects); } S.req = null; S.decl = null;
-  if (!S.board && end.replay && end.replay.board) { S.board = end.replay.board; COLOURS = end.replay.colours || COLOURS; buildMap(); S.needFocus = true; }   // a battle that ends without asking anything (a team handed to a bot): the board used to come only with a question, so the map stayed empty
+  if (!S.board && end.replay && end.replay.board) { S.board = end.replay.board; COLOURS = end.replay.colours || COLOURS; fullFrom(end.replay); buildMap(); S.needFocus = true; }   // a battle that ends without asking anything (a team handed to a bot): the board used to come only with a question, so the map stayed empty
   if (end.log) feedLog(end.log);
   releaseLog("over");
   setPhase("Battle over");
