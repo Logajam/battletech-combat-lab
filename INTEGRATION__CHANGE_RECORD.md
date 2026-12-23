@@ -13,6 +13,9 @@ CHECKED:
 | Reference battles, the option off | 60 of 62 byte for byte the same; the other two are `ev_core_buildings_a` and `_c`, by the bots' fix above, and saved anew |
 | `tests/hybrid_buildings.rs`, `tests/core_buildings.rs` | 25 of 25 (new), 31 of 31 |
 | A person's floors and blows through the play calls (`tests/check_play_types.py` floors, blows) | what was chosen is what the log says, a floor out of reach is refused, the order list plays the same again |
+| Joined with the vehicle website branch: engine and website checks, here and on the public repository's branch | all passed; the website half first found the Commit button not naming the floor (fixed) |
+| 32 of the city battles below played again after the floors and blows went in | byte for byte the same: the bots play as before |
+| 82 city battles by a script that picks moves, floors and blows at random | 114 floors, 12 blows, none refused or lost |
 | Mixed battles in cities, the option on, four sets of bots, 52 city maps to draw from | 791 played, no crash |
 | Their logs, by a script of their own | no vehicle in a building too strong for it, in a wall or in a standing civilian one, no WiGE or VTOL inside, no shot by anything but infantry into its own hex |
 | `tools/vehicle_log_audit.py` on 320 of them, taught the walls' shares and the floors | what is left is the checker's reading: fortified hexes, water under pavement, a move cut short by a collapse, blasts that spill onto a ProtoMech |
