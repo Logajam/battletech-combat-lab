@@ -57,6 +57,9 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
 (() => {
   const ptrs = new Map(); let moved = false, timer = null, start = null, quiet = 0, twoAt = 0;
   const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  // a hold is one only once the moves already made have been read: on a busy machine a long 3D frame ends with this timer and the finger's moves both waiting, and the
+  // timer could go first, so a drag opened the inspector. The browser hands over the moves it has before it calls for the next frame.
+  const hold = (open) => { const id = timer = setTimeout(() => requestAnimationFrame(() => { if (timer !== id) return; timer = null; moved = true; open(); }), LONG_MS); };
   // a camera gesture is under way (a finger on the map, or one only just lifted): the weapon buttons and the rest of the press system ignore touches
   MAPBUSY = () => ptrs.size > 0 || performance.now() < quiet;
   resetControls = () => { ptrs.clear(); MV.pinchEnd(); cancel(); cancelPress(); quiet = 0; moved = false; toast("Controls reset"); };
@@ -69,15 +72,15 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
     if (ptrs.size === 2) twoAt = performance.now();   // a quick tap with two fingers resets the controls (the way out of a stuck gesture; also Menu > Reset controls)
     if (ptrs.size === 1) {
       const al = e.target.closest("[data-atk],[data-mine]");
-      if (al) { timer = setTimeout(() => { timer = null; moved = true; UI.atkSel = al.dataset.atk != null ? { kind: "past", i: +al.dataset.atk } : { kind: "mine", i: +al.dataset.mine }; openInsp("Attack", null, null, "an attack line"); }, LONG_MS); return; }
+      if (al) { hold(() => { UI.atkSel = al.dataset.atk != null ? { kind: "past", i: +al.dataset.atk } : { kind: "mine", i: +al.dataset.mine }; openInsp("Attack", null, null, "an attack line"); }); return; }
       // a long press on an enemy's to-hit box opens the inspector at the number's math (Daniel, 2026-12-12), on that enemy as the target
       const pill = e.target.closest("[data-tn-pill]");
-      if (pill && S.fire) { timer = setTimeout(() => { timer = null; moved = true; const pid = +pill.dataset.tnPill; UI.tnFriend = S.fire.friends && S.fire.friends.has(pid) && !S.fire.pvt.has(pid) ? pid : null; if (UI.tnFriend == null && pid !== S.fire.tcur) setTcur(pid); openInsp("To-hit", null, null, "a long press on a to-hit number"); }, LONG_MS); return; }
+      if (pill && S.fire) { hold(() => { const pid = +pill.dataset.tnPill; UI.tnFriend = S.fire.friends && S.fire.friends.has(pid) && !S.fire.pvt.has(pid) ? pid : null; if (UI.tnFriend == null && pid !== S.fire.tcur) setTcur(pid); openInsp("To-hit", null, null, "a long press on a to-hit number"); }); return; }
       const t = e.target.closest("[data-unit],[data-hex],[data-reach]");
       const uid = t && t.dataset.unit != null ? +t.dataset.unit : null;
       const hex = (t && (t.dataset.hex || t.dataset.reach)) || (MV.mode === "3d" && uid == null ? MV.hexAt(e.clientX, e.clientY) : null);   // the 3D view has no hex elements: ask it which hex is there
-      if (uid != null && unit(uid)) timer = setTimeout(() => { timer = null; moved = true; const u = unit(uid); UI.last = { kind: "unit", id: uid }; openInsp("Hex", u.hex, uid, "a long press on " + u.name); }, LONG_MS);
-      else if (hex) timer = setTimeout(() => { timer = null; moved = true; UI.last = { kind: "hex", l: hex }; openInsp("Hex", hex, null, "a long press on the map"); }, LONG_MS);
+      if (uid != null && unit(uid)) hold(() => { const u = unit(uid); UI.last = { kind: "unit", id: uid }; openInsp("Hex", u.hex, uid, "a long press on " + u.name); });
+      else if (hex) hold(() => { UI.last = { kind: "hex", l: hex }; openInsp("Hex", hex, null, "a long press on the map"); });
     }
   });
   svg.addEventListener("pointermove", (e) => {
