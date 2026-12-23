@@ -578,7 +578,7 @@ pub fn play_blocking(link: Arc<dyn Link>, sc: &Scenario, seed: u64, human_teams:
             control.borrow_mut().on_mark(b, &info);
         }
     };
-    let screen = Screen { link, history: Some(history.clone()), control: Some(control.clone()), sent_log: 0, first: true, plan: None, fire_plan: None, stand_plan: None, stand_walks: None, prone_facing: None, drop: None, eject: None, careful: None, boost_failed: Vec::new(), boost_rolled: None };
+    let screen = Screen { link, history: Some(history.clone()), control: Some(control.clone()), sent_log: 0, first: true, plan: None, fire_plan: None, stand_plan: None, stand_walks: None, prone_facing: None, drop: None, eject: None, careful: None, boost_failed: Vec::new(), boost_rolled: None, types_changed: false };
     let mut bots = HumanBots::new(screen, human);
     bots.timeline = control.clone();
     // a person's units are placed by the person when the deployment rules place units before turn 1 (walk-on units enter during movement)
@@ -753,6 +753,12 @@ fn units_json(b: &Battle, with_names: bool) -> Value {
                 s["mech"] = json!(format!("{} {}", m.chassis, m.model).trim());
                 s["team"] = json!(m.team);
                 s["tons"] = json!(m.mass);
+                if let Some(kind) = crate::unit_card::fixed(m) {
+                    s["kind"] = kind;
+                    if !m.tracks_heat() {
+                        s["no_heat"] = json!(true);
+                    }
+                }
                 s["walk"] = json!(ms::compute_walk_mp(m));
                 s["run"] = json!(ms::compute_running_mp(m));
                 s["jump"] = json!(ms::compute_jump_mp(m));
@@ -1196,6 +1202,8 @@ struct Screen {
     /// is asked again after a failed roll offers no second try (the systems were used this turn)
     boost_failed: Vec<&'static str>,
     boost_rolled: Option<UnitId>,
+    /// the movement question was answered with another height, form or passenger list: it is asked anew
+    types_changed: bool,
 }
 
 /// Everything the movement question and its queries need about one unit's possible moves.
@@ -1353,6 +1361,12 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
     }
     if boost {
         req["boost"] = boost_json(b, mover);
+    }
+    if entry_edge.is_none() && standup_mp.is_none() {
+        let types = crate::types_choice::offered(b, mover);
+        if !types.is_null() {
+            req["types"] = types;
+        }
     }
     MoveView { req, opts, best, attacks }
 }
@@ -2057,8 +2071,12 @@ impl Screen {
     /// reach and marks the ones that need them); `note` is shown as the question's error line (why it is asked again). Returns the move and the
     /// systems the person named for it (not rolled yet).
     #[allow(clippy::too_many_arguments)]
-    fn movement_once(&mut self, b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, boost: bool, note: Option<String>) -> (Option<Pick>, String, PathGate, Vec<&'static str>) {
+    fn movement_once(&mut self, b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, boost: bool, note: Option<String>, types_open: bool) -> (Option<Pick>, String, PathGate, Vec<&'static str>) {
         let MoveView { mut req, opts, best, attacks } = move_view(b, mover, standup_mp, entry_edge, boost);
+        // nowhere to come onto the map (a boat whose edge has no water): there is nothing to ask
+        if entry_edge.is_some() && opts.is_empty() {
+            return (None, "no way onto the map".into(), PathGate::default(), Vec::new());
+        }
         if let Some(n) = note {
             req["error"] = json!(n);
         }
@@ -2071,6 +2089,8 @@ impl Screen {
         };
         enum Chosen {
             Stay,
+            /// not a move: another height, form or passenger list (`types_choice`), after which the question is asked anew
+            Types(Value),
             End(usize),
             Attack(Pick),
             /// a route drawn through waypoints: the pick (it carries the route) and its PSRs and hazard
@@ -2093,6 +2113,9 @@ impl Screen {
             let eject = &eject;
             // what the answer chooses (the move, a charge, a stay, a drawn route)
             let chosen_of = |b: &mut Battle, a: &Value| -> Result<Chosen, String> {
+                    if let Some(t) = a.get("types").filter(|t| t.is_object()) {
+                        return if types_open { Ok(Chosen::Types(t.clone())) } else { Err("it is too late to change that this turn".to_string()) };
+                    }
                     drop.set(a["prone"].as_bool() == Some(true));
                     smash.set(a["smash"].as_bool() == Some(true));
                     // ejecting is answered instead of a move: the unit stays where it is and the MechWarrior ejects (TO:AR p.164)
@@ -2170,12 +2193,31 @@ impl Screen {
                     with_boosts(b, mover, boost, |b| view.route(b, mover, q, standup_mp, entry_edge, boost))
                 },
                 |b, a| {
-                    let c = chosen_of(b, a)?;
+                    let mut c = chosen_of(b, a)?;
+                    if types_open && crate::types_choice::concerns(b, mover) {
+                        c = match c {
+                            // going up or down on the spot is a move of its own, without a step
+                            Chosen::Stay if crate::types_choice::climb(b, mover) > 0 => {
+                                let (hex, facing) = (b.units[mover].hex.clone().unwrap_or_default(), b.units[mover].facing.clone());
+                                let here = |mode: &str| best_ref.get(&(hex.clone(), facing.clone(), mode.to_string())).map(|x| x.0);
+                                Chosen::End(here("Walk").or_else(|| here("Run")).ok_or("it has no MP for that")?)
+                            }
+                            c => c,
+                        };
+                        if crate::types_choice::lands(b, mover) {
+                            let (hex, mode, mp) = match &c {
+                                Chosen::End(i) => (opts_ref[*i].label.to_string(), opts_ref[*i].mode.to_string(), opts_ref[*i].mp_spent),
+                                Chosen::Drawn(p, _, _) | Chosen::Attack(p) => (p.hex.clone(), p.mode.clone(), p.mp_spent),
+                                _ => (b.units[mover].hex.clone().unwrap_or_default(), "Walk".to_string(), 0),
+                            };
+                            crate::types_choice::landing(b, mover, &hex, &mode, mp)?;
+                        }
+                    }
                     let needs = if boost {
                         match &c {
                             Chosen::End(i) => boost_needs(b, mover, &opts_ref[*i].mode, opts_ref[*i].mp_spent),
                             Chosen::Drawn(p, _, _) | Chosen::Attack(p) => boost_needs(b, mover, &p.mode, p.mp_spent),
-                            Chosen::Stay => Some(0),
+                            Chosen::Stay | Chosen::Types(_) => Some(0),
                         }
                         .ok_or("that move is beyond what MASC and the supercharger can give")?
                     } else {
@@ -2195,7 +2237,13 @@ impl Screen {
             self.drop = None;
         }
         let mut drawn_gate: Option<PathGate> = None;
+        if let Chosen::Types(t) = &chosen {
+            crate::types_choice::set(b, mover, t);
+            self.types_changed = true;
+            return (None, String::new(), PathGate::default(), Vec::new());
+        }
         let pick = match chosen {
+            Chosen::Types(_) => None,
             Chosen::End(i) => Some((opts[i].pick(), "chosen by the player")),
             Chosen::Drawn(p, psrs, hazard) => {
                 drawn_gate = Some(PathGate { psrs: Some(psrs), hazard: Some(hazard) });
@@ -2239,12 +2287,18 @@ impl Controller for Screen {
             req,
             |b, q| {
                 let kind = q["q"].as_str()?;
-                if kind != "reach" && kind != "path" && kind != "way" {
+                if kind != "reach" && kind != "path" && kind != "way" && kind != "types" {
                     return None;
                 }
                 let u = q["unit"].as_u64()? as usize;
                 if !cands.contains(&u) {
                     return Some(json!({"error": "that unit is not waiting to move"}));
+                }
+                // another height, form or passenger list for its move (`types_choice`): the page then asks for its reach again
+                if kind == "types" {
+                    crate::types_choice::set(b, u, &q["set"]);
+                    views.retain(|k, _| k.0 != u);
+                    return Some(json!({"ok": true}));
                 }
                 // A PRONE unit's move is planned as if it stood at the first try (2 MP spent, Core p.51): the same view the stand-up question
                 // gives, with the number the stand needs, so the person plans the whole move now and confirms it once (Daniel, 2026-11-27: "plan
@@ -2257,7 +2311,7 @@ impl Controller for Screen {
                 if let std::collections::hash_map::Entry::Vacant(e) = views.entry((u, run)) {
                     let edge = if b.units[u].hex.is_none() { b.units[u].home_edge.clone() } else { None };
                     let boost = boost_possible(b, u, stand_mp);
-                    let v = with_stand(b, u, points, |b| with_move_context(b, u, |b| move_view(b, u, stand_mp, edge.as_deref(), boost)));
+                    let v = crate::types_choice::looking(b, u, |b| with_stand(b, u, points, |b| with_move_context(b, u, |b| move_view(b, u, stand_mp, edge.as_deref(), boost))));
                     e.insert((v, edge));
                 }
                 let (v, edge) = &views[&(u, run)];
@@ -2273,10 +2327,10 @@ impl Controller for Screen {
                 }
                 if kind == "way" {
                     let boost = boost_possible(b, u, stand_mp);
-                    return Some(with_stand(b, u, points, |b| with_move_context(b, u, |b| with_boosts(b, u, boost, |b| way_query(b, u, q, boost, edge.as_deref(), stand_mp)))));
+                    return Some(crate::types_choice::looking(b, u, |b| with_stand(b, u, points, |b| with_move_context(b, u, |b| with_boosts(b, u, boost, |b| way_query(b, u, q, boost, edge.as_deref(), stand_mp))))));
                 }
                 let boost = boost_possible(b, u, stand_mp);
-                let r = with_stand(b, u, points, |b| with_move_context(b, u, |b| with_boosts(b, u, boost, |b| v.route(b, u, q, stand_mp, edge.as_deref(), boost))));
+                let r = crate::types_choice::looking(b, u, |b| with_stand(b, u, points, |b| with_move_context(b, u, |b| with_boosts(b, u, boost, |b| v.route(b, u, q, stand_mp, edge.as_deref(), boost)))));
                 Some(r.unwrap_or_else(|| json!({"error": "no route"})))
             },
             |_, a| {
@@ -2488,9 +2542,25 @@ impl Controller for Screen {
         self.boost_rolled = None;
         self.boost_failed.clear();
         let mut note: Option<String> = None;
+        // the unit as it was before any choice of height or form, so that another choice starts from there
+        let mut types_open = standup_mp.is_none() && entry_edge.is_none() && crate::types_choice::concerns(b, mover);
+        let before = if types_open { Some((b.units[mover].kind_data.clone(), b.units[mover].shift.clone())) } else { None };
         loop {
+            let said = if types_open {
+                (b.units[mover].kind_data, b.units[mover].shift) = before.clone().expect("kept above");
+                crate::types_choice::apply(b, mover)
+            } else {
+                Vec::new()
+            };
             let boost = boost_possible(b, mover, standup_mp) && self.boost_rolled != Some(mover);
-            let (pick, why, gate, named) = self.movement_once(b, mover, standup_mp, entry_edge, boost, note.take());
+            let (pick, why, gate, named) = self.movement_once(b, mover, standup_mp, entry_edge, boost, note.take(), types_open);
+            if std::mem::take(&mut self.types_changed) {
+                continue;
+            }
+            types_open = false;
+            for line in said {
+                b.log(line);
+            }
             if named.is_empty() {
                 return (pick, why, gate);
             }
@@ -2649,6 +2719,16 @@ impl Controller for Screen {
             None => Ok(None),
             Some(x) if arms.iter().any(|y| y == x) => Ok(Some(x.to_string())),
             Some(_) => Err("pick one of the listed arms, or keep the shield lowered".to_string()),
+        })
+    }
+
+    /// One thing out of a list: an attack at close quarters, brushing a swarm off, a jam to clear.
+    fn choice(&mut self, b: &mut Battle, u: UnitId, what: &'static str, phase: &str, text: &str, options: &[String]) -> usize {
+        let req = json!({"kind": "choice", "unit": u, "name": name(b, u), "what": what, "phase": phase, "text": text, "options": options});
+        let n = options.len();
+        self.ask(b, req, |_, _| None, move |_, a| match a["pick"].as_u64() {
+            Some(k) if (k as usize) < n => Ok(k as usize),
+            _ => Err("pick one of the list".to_string()),
         })
     }
 

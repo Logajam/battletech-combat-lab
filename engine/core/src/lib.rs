@@ -46,6 +46,8 @@ pub mod hazards;
 pub mod mtf_parser;
 pub mod blk_parser;
 pub mod proto;
+pub mod types_choice;
+pub mod unit_card;
 pub mod unit_kind;
 pub mod vehicle_crits;
 pub mod vehicle_fire;
