@@ -55,18 +55,18 @@ function drawHexNumbers(layer) {
 // in front are glass (Daniel: "light outlines to keep track of surface to ground tethering").
 function drawDropLines(layer) {
   for (const u of S.units) {
-    if (!u.hex || u.destroyed || !MV.raised(u.hex)) continue;
-    const [x1, y1] = at(u.hex, MV.unitHeight()), [x2, y2] = at(u.hex, -MV.dropDepth(u.hex));
+    if (!PT.onMap(u) || !MV.raised(u.hex)) continue;
+    const [x1, y1] = PT.pt(u, 0, 0, MV.unitHeight()), [x2, y2] = at(u.hex, -MV.dropDepth(u.hex));
     el("line", { x1, y1, x2, y2, stroke: teamColour(u), "stroke-width": 1.2, "stroke-opacity": ".55", "stroke-dasharray": "3 3", "pointer-events": "none" }, layer);
   }
 }
 // what the 3D tabletop shows besides the board: the unit pieces (hex bases with their pictures), the woods they stand in, and the points the
 // cut-away keeps in view (the units and the route being planned). Harmless in the flat view (mapview.js keeps it for when the 3D view opens).
 function syncTabletop() {
-  const live = S.units.filter((u) => u.hex && !u.destroyed);
+  const live = S.units.filter(PT.onMap);
   const gs = ghostSpot();
-  MV.setUnits(live.map((u) => ({ id: u.id, hex: u.hex, facing: u.facing, torso: torsoFacing(u), tons: u.tons, colour: teamColour(u), mech: u.mech, prone: !!u.prone, sel: S.sel === u.id }))
-    .concat(gs ? [{ id: "ghost", hex: gs.hex, facing: gs.facing, tons: gs.u.tons, colour: teamColour(gs.u), mech: gs.u.mech, ghost: true }] : []));
+  MV.setUnits(live.map((u) => ({ id: u.id, hex: u.hex, facing: u.facing, torso: PT.stands(u) ? u.facing : torsoFacing(u), tons: u.tons, colour: teamColour(u), mech: u.mech, prone: !!u.prone, sel: S.sel === u.id, ...PT.piece(u) }))
+    .concat(gs ? [{ id: "ghost", hex: gs.hex, facing: gs.facing, tons: gs.u.tons, colour: teamColour(gs.u), mech: gs.u.mech, ghost: true, ...PT.ghost(gs.u) }] : []));
   MV.setOccupied(live.map((u) => u.hex));
   const f = live.map((u) => ({ label: u.hex, up: 24 })); if (S.path) for (const st of S.path) f.push({ label: st.hex, up: 12 }); if (S.dest) f.push({ label: S.dest, up: 12 });
   MV.setFocus(f);
@@ -94,7 +94,7 @@ function drawMap() {
   drawUnits(gDyn);
   if (r && (r.kind === "declaration" || r.kind === "target")) drawTwistArrows(gTop);
   if (r && r.kind === "tag") drawTagStanceArrows(gTop, r);
-  if (moving()) { drawGhost(gDyn); drawDestHex(gDyn); drawPath(gDyn); drawWayMarks(gDyn); drawAttackStops(gDyn); if (!standing() || S.standOn) drawTurnArrows(gTop); }
+  if (moving()) { drawGhost(gDyn); drawDestHex(gDyn); drawPath(gDyn); drawWayMarks(gDyn); drawAttackStops(gDyn); if (!standing() || S.standOn) drawTurnArrows(gTop); PT.drawLevel(gTop); }
   if (r && r.kind === "deploy") { drawDeployMarker(gDyn, false); drawDeployMarker(gTop, true); }
   if (r && r.kind === "stand_up" && S.prone && !S.standOn) drawProneArrows(gTop);
   drawMoved(gDyn);
@@ -441,6 +441,11 @@ HANDLERS.shield = (r) => {
   const rows = r.arms.map((a) => `<button data-act="shield" data-arm="${esc(a)}">Raise the ${esc(a)} shield</button>`).join("");
   ask(`<div class="cfm"><h3>&#9888; ${esc(r.name)}: shield</h3>${errLine(r)}<div class="msg">${esc(r.phase)} attack phase: raise a shield? A raised shield covers its arm's locations (they cannot attack) and takes hits meant for them.</div><div class="col">${rows}<button data-act="shield">Keep the shield lowered</button></div></div>`);
 };
+// ONE THING OUT OF A LIST: an attack at close quarters, brushing a swarm off, a jam to clear. Asked only when there is something to choose.
+HANDLERS.choice = (r) => {
+  const head = { assault: "at close quarters", sweep: "swarmed", jam: "jammed" }[r.what] || "";
+  ask(`<div class="cfm"><h3>${esc(r.name)}: ${head}</h3>${errLine(r)}<div class="msg">${esc(r.text)}</div><div class="col">${r.options.map((o, k) => `<button data-act="pick" data-k="${k}">${esc(o)}</button>`).join("")}</div></div>`);
+};
 // THE DEVICES STEP (Daniel, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase, the pods before any TAG roll; "I don't want question boxes if
 // they can be avoided"). They sit on the weapons grid like the TAG does: tap a chaff box to select the pod; tap a mine dispenser's box and then a striped hex
 // (or the hex first and then the boxes) to lay a minefield there; the start and end hexes of the unit's move glow with a hazard stripe. A unit with four
@@ -643,7 +648,7 @@ const canBack = () => !!S.mv && !S.mv.entry && !jumpOn() && (S.mv.standup_mp != 
 // the question's own movement view; in move_order, the view of the unit chosen from the candidates
 HANDLERS.movement = (r) => {
   S.sel = r.unit; S.mv = r; S.order = false; S.reachIdx = null;
-  moveIntro();
+  moveIntro(); PT.resume();
 };
 HANDLERS.move_order = (r) => {
   S.order = true; S.cands = r.candidates; S.views = S.views || {};
@@ -724,6 +729,7 @@ async function pickDest(h) {
   const said = () => { if (lying) toast(`Stand up added (${S.req.tn}+), ${standWord()}`); };
   S.reachIdx = S.reachIdx || reachIndex(S.mv);
   const idx = usesWay() ? S.wrIdx : S.reachIdx, os = idx && idx[h]; if (!os) return;
+  if (PT.climbs()) MV.centreOn(h);   // its up / down arrows stand by the destination: keep them in view
   // a unit walking on from its edge draws a route like any other move (Daniel, 2026-12-10: walking on is the default); the engine finds the edge hex
   const canWay = os.some((o) => o.mode !== "Jump");
   S.entryHow = null;
@@ -817,7 +823,7 @@ function drawGhost(layer) {
   const g = ghostSpot(); if (!g || MV.is3d()) return;
   const [x, y] = at(g.hex), col = teamColour(g.u), grp = el("g", { opacity: ".55", "pointer-events": "none" }, layer);
   el("polygon", { points: pts(x, y, 0.8), fill: col, "fill-opacity": ".5", stroke: col, "stroke-width": 1.8, "stroke-dasharray": "5 4" }, grp);
-  const pic = (loadSprites(), spriteHref(g.u.mech || g.u.name)), w = R * 1.6, h = w * 72 / 84;
+  const pic = (loadSprites(), PT.pic(g.u) ?? spriteHref(g.u.mech || g.u.name)), w = R * 1.6, h = w * 72 / 84;
   if (pic) el("image", { href: pic, x: x - w / 2, y: y - h / 2, width: w, height: h, transform: `rotate(${SPRITE_FACE[g.facing] || 0} ${x} ${y})` }, grp);
   else { const d = DIR[g.facing] || DIR.N; el("polygon", { points: `${P(g.hex, d[0] * 0.8, d[1] * 0.8)} ${P(g.hex, d[0] * 0.3 - d[1] * 0.3, d[1] * 0.3 + d[0] * 0.3)} ${P(g.hex, d[0] * 0.3 + d[1] * 0.3, d[1] * 0.3 - d[0] * 0.3)}`, fill: "#fff" }, grp); }
 }
@@ -1222,7 +1228,7 @@ function twistReq() {
 // the stance the unit's fire is planned with now: what the person picked on the arrows, else what the unit already declared this turn
 const stanceNow = (u) => (UI.flip ? { twist: 0, flip: true } : UI.twist != null ? { twist: UI.twist, flip: false } : fireStance() || { twist: u.twist || 0, flip: !!u.flip });
 const twistLocked = (q) => !!(S.req && S.req.secondary) || !q.twists.some((t) => t.twist !== (q.twists[0] || {}).twist || t.flip !== (q.twists[0] || {}).flip);
-function stanceText(st) { return st.flip ? "Arms flipped" : st.twist ? `Torso twisted ${st.twist > 0 ? "right" : "left"}` : "Torso facing ahead"; }
+function stanceText(st) { if (PT.stands(activeUnit())) { const d = PT.turretDir(activeUnit()); return d ? `Turret to ${d}` : "Turret ahead"; } return st.flip ? "Arms flipped" : st.twist ? `Torso twisted ${st.twist > 0 ? "right" : "left"}` : "Torso facing ahead"; }
 function drawTwistArrows(layer) {
   const u = activeUnit(), q = twistReq(); if (!u || !u.hex || !q) return;
   // THE SAME ARROWS AS THE TURN ARROWS (Daniel, 2026-12-01: "They should be using the same style of arrow used for facing changes"): one for each way the
@@ -1235,7 +1241,7 @@ function drawTwistArrows(layer) {
   arrowRing(layer, u.hex, Object.keys(byFacing), cur, () => "#ffb000", (f) => {
     // tapping the body's facing goes back to automatic, unless the automatic stance is the twisted one shown: then it holds the torso ahead
     const t = byFacing[f], auto = UI.twist == null && !UI.flip; UI.twist = t === 0 && !(auto && (st.twist || st.flip)) ? null : t; UI.flip = false;   // one or the other a turn (Core p.61)
-    toast(UI.twist == null ? "Torso: automatic" : UI.twist === 0 ? "Torso facing ahead" : `Torso twisted ${UI.twist > 0 ? "right" : "left"}${outOf[f].length ? ` (${outOf[f].length} weapon${outOf[f].length > 1 ? "s" : ""} cannot bear)` : ""}`); redraw();
+    toast(PT.stands(u) ? `${UI.twist == null ? "Turret: automatic" : UI.twist === 0 ? "Turret ahead" : `Turret to ${f}`}${UI.twist != null && outOf[f].length ? ` (${outOf[f].length} weapon${outOf[f].length > 1 ? "s" : ""} cannot bear)` : ""}` : UI.twist == null ? "Torso: automatic" : UI.twist === 0 ? "Torso facing ahead" : `Torso twisted ${UI.twist > 0 ? "right" : "left"}${outOf[f].length ? ` (${outOf[f].length} weapon${outOf[f].length > 1 ? "s" : ""} cannot bear)` : ""}`); redraw();
   }, true, says);
   // THE ARM-FLIP ARROW, pointing to the unit's REAR (Daniel, 2026-12-12), when the unit may flip; once declared it is shown, and stands
   const fl = q.twists.find((x) => x.flip);
@@ -1503,7 +1509,7 @@ function strikeTwisted(level) {
   const D = S.decl, best = bestTwist(); if (!D || !best) return false;
   UI.twist = best.twist !== 0 ? best.twist : null; UI.flip = false;
   strikePick(level, new Set(best.out));
-  if (D.sel.size) toast("No weapon bears on this target without a torso twist: the strike uses the best twist");
+  if (D.sel.size) toast(`No weapon bears on this target without turning the ${PT.stands(activeUnit()) ? "turret" : "torso"}: the strike uses the best way`);
   return D.sel.size > 0;
 }
 function alphaTwist() {

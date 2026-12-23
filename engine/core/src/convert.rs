@@ -212,14 +212,22 @@ pub fn may_change(b: &Battle, u: UnitId) -> bool {
 
 /// It changes form: the rest of this turn it is the other thing.
 pub fn change(b: &mut Battle, u: UnitId) {
+    if let Some(line) = change_now(b, u) {
+        b.log(line);
+    }
+}
+
+/// The same without a word in the log: the line that belongs there.
+pub fn change_now(b: &mut Battle, u: UnitId) -> Option<String> {
     let (walk, run) = purse(&b.units[u]);
     let (price, turn) = (cost(&b.units[u]), b.units[u].turn_number);
     let s = b.units[u].shift.as_mut().unwrap();
     s.form = if s.form == Form::Mech { Form::Vehicle } else { Form::Mech };
     (s.changed, s.paying, s.grounded) = (Some(turn), Some((price, walk, run)), false);
     let (what, nm) = (form_name(&b.units[u]), b.units[u].name_of());
-    b.log(format!("  [Movement] {}: converts to {} ({} MP; its own attacks +{} this turn; IO p.133).", nm, what, price, CONVERTING_MODIFIER));
+    let line = format!("  [Movement] {}: converts to {} ({} MP; its own attacks +{} this turn; IO p.133).", nm, what, price, CONVERTING_MODIFIER);
     ground(b, u);
+    Some(line)
 }
 
 pub fn form_name(m: &Mech) -> &'static str {
@@ -244,7 +252,7 @@ fn ground(b: &mut Battle, u: UnitId) {
 
 /// STUB for every bot: which form does it want? On its tracks or wheels while they are faster, or while its gyro is hit and would have it roll for every
 /// run; on its legs when they are as fast and the enemy is near enough to be kicked, or when the ground ahead bars it. Changing pays only when it leaves
-/// something to move with. A person has no control for it yet.
+/// something to move with. (A person's: `types_choice`.)
 fn stub_form(b: &mut Battle, u: UnitId) -> Form {
     let now = b.units[u].shift.as_ref().unwrap().form;
     let speed = |f: Form| {
@@ -290,6 +298,9 @@ pub fn choose(b: &mut Battle, u: UnitId, turn: i64) {
     }
     b.units[u].turn_number = turn;
     ground(b, u);
+    if crate::types_choice::person(b, u) {
+        return; // (`types_choice`)
+    }
     let want = stub_form(b, u);
     let m = &b.units[u];
     if want == m.shift.as_ref().unwrap().form || !may_change(b, u) {

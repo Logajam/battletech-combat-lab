@@ -20,7 +20,7 @@ SETUP = {"teams": [
 
 NODE = r"""
 const { chromium } = require('playwright');
-const PORT = +process.argv[2], REC = process.argv[3];
+const PORT = +process.argv[2], REC = require('fs').readFileSync(process.argv[3], 'utf8');   // a file: a record is too long for one argument (128 KB on Linux)
 const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
 (async () => {
   const b = await chromium.launch(); const page = await (await b.newContext({ viewport: { width: 1000, height: 700 } })).newPage();
@@ -67,9 +67,9 @@ def main():
         for st in rec["steps"][:-1]:
             st["fx"] = fx
         meta = {"record": rec, "setup": SETUP, "orders": end.get("orders"), "seed": end.get("seed")}
-        d = tempfile.mkdtemp(); js = os.path.join(d, "r.js"); open(js, "w").write(NODE)
+        d = tempfile.mkdtemp(); js = os.path.join(d, "r.js"); open(js, "w").write(NODE); rf = os.path.join(d, "replay.json"); open(rf, "w").write(json.dumps(meta))
         env = dict(os.environ, NODE_PATH=subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip())
-        q = subprocess.run(["node", js, str(port), json.dumps(meta)], capture_output=True, text=True, env=env, timeout=240)
+        q = subprocess.run(["node", js, str(port), rf], capture_output=True, text=True, env=env, timeout=240)
         print(q.stdout.strip()); print(q.stderr.strip()[-600:])
         return 0 if q.returncode == 0 and "FAIL" not in q.stdout else 1
     finally:

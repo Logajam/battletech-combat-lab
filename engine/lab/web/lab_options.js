@@ -14,13 +14,13 @@ async function loadOptions() {
     lab.teams.forEach((t) => { if ((BOT_FOLDERS[t.bot] || []).includes(o.folder)) { t.settings = t.settings || {}; if (!(k in t.settings)) t.settings[k] = lab.options[k]; } });
     delete lab.options[k];
   }
-  save(); drawTeams();
+  UT.sync(); save(); drawTeams();
   drawOptions();
 }
 
 // Where an option row reads and writes its value: the Options tab's own changes (lab.options), or a team's own bot settings
 // (the Configure team window, N5: t.settings, sent as that team's TEAM_SETTINGS).
-const OPTIONS_STORE = { values: () => lab.options, changed: () => { save(); optionCounts(); } };
+const OPTIONS_STORE = { values: () => lab.options, changed: () => { if (!UT.mayChange()) { lab.options.VEHICLES = true; setTimeout(drawOptions, 0); } save(); UT.sync(); optionCounts(); } };
 const optValue = (o, store = OPTIONS_STORE) => (o.key in store.values() ? store.values()[o.key] : o.default);
 
 function optionRow(o, store = OPTIONS_STORE) {
@@ -142,6 +142,7 @@ function openTeamConfig(ti) {
       <div class="teamcfg-opts"></div>`;
     const box = body.querySelector(".teamcfg-opts");
     const store = { values: () => t.settings, changed: () => { save(); drawTeams(); } };
+    UT.teamRows(t, body);
     const folders = BOT_FOLDERS[t.bot] || [];
     for (const f of folders) {
       const items = (lab.registry || []).filter((o) => isBotOption(o) && o.folder === f && o.active);
@@ -164,7 +165,7 @@ function openTeamConfig(ti) {
       t.bot = e.target.value;
       // settings of the old bot that the new one does not read are dropped
       const keep = new Set((lab.registry || []).filter((o) => isBotOption(o) && (BOT_FOLDERS[t.bot] || []).includes(o.folder)).map((o) => o.key));
-      for (const k of Object.keys(t.settings)) if (!keep.has(k)) delete t.settings[k];
+      for (const k of Object.keys(t.settings)) if (!keep.has(k) && k !== "PROTOS_PER_ACTIVATION") delete t.settings[k];
       save(); drawTeams(); draw();
     });
   };
@@ -571,10 +572,13 @@ async function openUnitConfig(ti, ui) {
   const nameOf = (b, c) => { const pod = b.choices.includes("explosive"); return { lab: (pod && POD[c]) || (c === "standard" && b.choices.includes("airburst") && "Shaped charge") || label[c] || c }; };
   body.innerHTML = `<div class="team-head">
       <label>Gunnery <input type="number" min="0" max="8" data-f="gunnery" value="${u.gunnery}"></label>
-      <label>Piloting <input type="number" min="0" max="8" data-f="piloting" value="${u.piloting}"></label>
+      ${UT.skill2(u) ? `<label>${esc(UT.skill2(u))} <input type="number" min="0" max="8" data-f="piloting" value="${u.piloting}"></label>` : ""}
+      ${UT.suitRow(u)}
       ${(r && r.console) ? `<label>Console warrior: Gunnery <input type="number" min="0" max="8" data-f="gunnery2" value="${(u.crew2 || {}).gunnery ?? u.gunnery}"></label>
       <label>Piloting <input type="number" min="0" max="8" data-f="piloting2" value="${(u.crew2 || {}).piloting ?? u.piloting}"></label>` : ""}
-      <button class="btn" data-f="edit" title="Edit this unit's stats and equipment">Edit unit stats...</button></div>
+      ${r.unit && r.unit.kind === "lam" ? `<label>Aerospace piloting <input type="number" min="0" max="8" data-f="piloting2" value="${(u.crew2 || {}).piloting ?? u.piloting}"></label>` : ""}
+      <button class="btn" data-f="edit" title="${UT.isBlk(text) ? "This unit's record sheet" : "Edit this unit's stats and equipment"}">${UT.isBlk(text) ? "Record sheet..." : "Edit unit stats..."}</button></div>
+    <div id="ut-berths"></div>
     <h4>Ammunition</h4>
     ${bins.length ? `<table class="ammo"><thead><tr><th>Location</th><th>Ammunition</th><th>Rounds</th><th>Half load</th></tr></thead><tbody>${bins.map((b) => {
       const key = `${b.loc}:${b.slot}`, cur = u.ammo[key] || b.munition || "standard";
@@ -587,12 +591,17 @@ async function openUnitConfig(ti, ui) {
       return `<tr><td>${esc(b.loc)} ${b.slot + 1}</td><td>${pick}</td><td>${b.shots ?? ""}</td><td>${half}</td></tr>`;
     }).join("")}</tbody></table>` : `<p class="note">This unit carries no ammunition.</p>`}
     <h4>Starting states</h4>
-    ${start.length ? `<table class="ammo"><tbody>${start.map((x) => `<tr><td>${esc(x.label)}</td><td><select data-start="${esc(x.key)}" data-def="${x.on}"><option value="1"${(u.start[x.key] ?? x.on) ? " selected" : ""}>${x.kind === "bombast" ? "Charged" : "On"}</option><option value="0"${(u.start[x.key] ?? x.on) ? "" : " selected"}>${x.kind === "bombast" ? "Uncharged" : "Off"}</option></select></td></tr>`).join("")}</tbody></table>` : `<p class="note">This unit has no gear with a starting state.</p>`}`;
+    ${start.length ? `<table class="ammo"><tbody>${start.map((x) => `<tr><td>${esc(x.label)}</td><td><select data-start="${esc(x.key)}" data-def="${x.on}"><option value="1"${(u.start[x.key] ?? x.on) ? " selected" : ""}>${x.names ? esc(x.names[0]) : x.kind === "bombast" ? "Charged" : "On"}</option><option value="0"${(u.start[x.key] ?? x.on) ? "" : " selected"}>${x.names ? esc(x.names[1]) : x.kind === "bombast" ? "Uncharged" : "Off"}</option></select></td></tr>`).join("")}</tbody></table>` : `<p class="note">This unit has no gear with a starting state.</p>`}`;
   const num = (f) => body.querySelector(`[data-f="${f}"]`);
   num("gunnery").addEventListener("change", (e) => { u.gunnery = Math.max(0, Math.min(8, +e.target.value)); save(); drawTeams(); });
-  num("piloting").addEventListener("change", (e) => { u.piloting = Math.max(0, Math.min(8, +e.target.value)); save(); drawTeams(); });
-  const setCrew2 = () => { const g = +num("gunnery2").value, p = +num("piloting2").value; if (g === u.gunnery && p === u.piloting) delete u.crew2; else u.crew2 = { gunnery: Math.max(0, Math.min(8, g)), piloting: Math.max(0, Math.min(8, p)) }; save(); drawTeams(); };
-  if (num("gunnery2")) { num("gunnery2").addEventListener("change", setCrew2); num("piloting2").addEventListener("change", setCrew2); }
+  if (num("suits")) num("suits").addEventListener("change", (e) => {
+    if (+e.target.value === UT.entry(u).men) delete u.suits; else u.suits = +e.target.value;
+    save(); drawTeams(); UT.berthRows(t, ui, body.querySelector("#ut-berths"));
+  });
+  UT.berthRows(t, ui, body.querySelector("#ut-berths"));
+  if (num("piloting")) num("piloting").addEventListener("change", (e) => { u.piloting = Math.max(0, Math.min(8, +e.target.value)); save(); drawTeams(); });
+  const setCrew2 = () => { const g = num("gunnery2") ? +num("gunnery2").value : u.gunnery, p = +num("piloting2").value; if (g === u.gunnery && p === u.piloting) delete u.crew2; else u.crew2 = { gunnery: Math.max(0, Math.min(8, g)), piloting: Math.max(0, Math.min(8, p)) }; save(); drawTeams(); };
+  for (const f of ["gunnery2", "piloting2"]) if (num(f)) num(f).addEventListener("change", setCrew2);
   num("edit").addEventListener("click", () => openSheet(u.id, ti, ui));
   body.querySelectorAll("[data-start]").forEach((sel) => sel.addEventListener("change", () => {
     // a state set back to the default is no choice at all

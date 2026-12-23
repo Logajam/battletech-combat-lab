@@ -267,7 +267,7 @@ pub fn may_change(b: &Battle, u: UnitId) -> bool {
 }
 
 /// STUB for every bot: which form does it want? The AirMech is fast and hard to hit but fires at +3 or worse and cannot turn its torso; the 'Mech is the
-/// better fighter. So it flies while the enemy is far off and stands on its legs once it is near. A person has no control for it yet.
+/// better fighter. So it flies while the enemy is far off and stands on its legs once it is near. (A person's: `types_choice`.)
 fn stub_form(b: &Battle, u: UnitId) -> Form {
     const FAR: i64 = 12;
     const NEAR: i64 = 7;
@@ -288,7 +288,7 @@ pub fn choose(b: &mut Battle, u: UnitId, turn: i64) {
     b.units[u].turn_number = turn;
     let w = wing_mut(b, u);
     (w.took_off, w.hovered, w.turning, w.boxed_in, w.missed) = (false, false, false, false, 0);
-    let want = stub_form(b, u);
+    let want = if crate::types_choice::person(b, u) { b.units[u].shift.as_ref().unwrap().form } else { stub_form(b, u) };
     if want != b.units[u].shift.as_ref().unwrap().form && may_change(b, u) {
         begin_change(b, u);
     }
@@ -297,13 +297,30 @@ pub fn choose(b: &mut Battle, u: UnitId, turn: i64) {
 
 /// It announces the change (IO p.106).
 pub fn begin_change(b: &mut Battle, u: UnitId) {
+    let line = begin_change_now(b, u);
+    b.log(line);
+}
+
+/// A person's choice (`types_choice`): the other form, and what that does to its jets.
+pub fn change_now(b: &mut Battle, u: UnitId) -> Option<String> {
+    let line = begin_change_now(b, u);
+    take_to_the_air_or_not(b, u);
+    Some(line)
+}
+
+/// A person's AirMech that stands on the ground uses its legs this turn.
+pub fn stay_on_legs(b: &mut Battle, u: UnitId) {
+    wing_mut(b, u).flies = false;
+}
+
+fn begin_change_now(b: &mut Battle, u: UnitId) -> String {
     let turn = b.units[u].turn_number;
     wing_mut(b, u).turning = true;
     let s = b.units[u].shift.as_mut().unwrap();
     s.changed = Some(turn);
     let into = if s.form == Form::Air { "'Mech mode" } else { "AirMech mode" };
     let nm = b.units[u].name_of();
-    b.log(format!("  [Movement] {}: begins to convert to {} (half its MP this turn, its own attacks +{}; done at the end of its move; IO p.106).", nm, into, crate::convert::CONVERTING_MODIFIER));
+    format!("  [Movement] {}: begins to convert to {} (half its MP this turn, its own attacks +{}; done at the end of its move; IO p.106).", nm, into, crate::convert::CONVERTING_MODIFIER)
 }
 
 fn take_to_the_air_or_not(b: &mut Battle, u: UnitId) {

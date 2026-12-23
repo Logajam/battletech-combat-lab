@@ -13,14 +13,14 @@ function equipBody(u) {
   if (S.theirs) return '<div class="msg">The switches can be set when the next question is yours. The other player is answering now.</div>';
   const headAmmo = ((S.critNames[u.id] || {}).Head || []).some((n) => /ammo/i.test(n));
   const rows = [];
-  rows.push(`<div class="sw"><label>Heat sinks off</label><button class="sm" data-act="sw-sinks" data-d="-1">&minus;</button><b>${e.sinks.off}</b> of ${e.sinks.working}<button class="sm" data-act="sw-sinks" data-d="1">+</button><button class="sm" data-act="sw-sinks" data-d="auto">Automatic</button><span class="msg">${e.sinks.chosen ? "set by you" : "automatic"}</span></div>`);
+  if (!u.no_heat) rows.push(`<div class="sw"><label>Heat sinks off</label><button class="sm" data-act="sw-sinks" data-d="-1">&minus;</button><b>${e.sinks.off}</b> of ${e.sinks.working}<button class="sm" data-act="sw-sinks" data-d="1">+</button><button class="sm" data-act="sw-sinks" data-d="auto">Automatic</button><span class="msg">${e.sinks.chosen ? "set by you" : "automatic"}</span></div>`);
   // FLUSH (Daniel, 2026-12-09): coolant pods and radical heat sinks are used at will, for this turn's Heat Phase only (Core pp.102-103, 208);
   // the Flush flag and the End Phase question come here. Pods: one line, like an ammo choice; radical sinks: the roll they need now.
   rows.push(`<div id="flushsec"></div>`);
   if (e.coolant.pods) rows.push(coolantRow(e));
   if (e.radical.has) rows.push(radicalRow(e));
   if (e.boost.has) rows.push(`<div class="sw"><label>MASC / supercharger</label><span class="msg"><span class="hlp">Used when the route needs it (orange hexes). </span>Next roll ${e.boost.tn}+.</span></div>`);
-  { const pr = powerRow(e); if (pr) rows.push(pr); }   // voluntary shutdown: set any time, done in the next End Phase (p.105)
+  { const pr = PT.other(u) ? "" : powerRow(e); if (pr) rows.push(pr); }   // voluntary shutdown: set any time, done in the next End Phase (p.105)
   for (const j of e.jammed || []) rows.push(`<div class="sw"><label>${esc(j.name)} jammed</label><button class="sm ${j.unjam ? "on" : ""}" data-act="sw-unjam1" data-name="${esc(j.name)}">${j.unjam ? "Clear it next turn" : "Leave it"}</button></div>`);
   for (const c of e.capacitors || []) rows.push(`<div class="sw"><label>${esc(c.name)} ${c.bombast ? "bombast laser" : "capacitor"}${c.charged ? " (charged)" : ""}</label><button class="sm ${c.charge ? "on" : ""}" data-act="sw-cap" data-name="${esc(c.name)}">&#9889; ${c.charge ? "Charge" : "Fire normally"}</button> <button class="sm ${c.auto ? "on" : ""}" data-act="sw-auto" data-name="${esc(c.name)}">auto</button></div>`);
   // AUTO EJECT: no row until ejection is built (P39 item 18); the warning for ammunition in the head stays
@@ -181,6 +181,8 @@ function act0(t, kind, info = {}) {
     case "spot-ok": ask(""); return;
     case "shield": ask(""); send(d.arm ? { arm: d.arm } : { arm: null }); return;
     case "sw-shield": setSwitch({ shield_mode: d.v }, +d.u); return;               // SHIELD MODE (Daniel, 2026-12-12): "choose" (asks each phase) or "auto"
+    case "pick": ask(""); send({ pick: +d.k }); return;
+    case "ut-type": PT.choose(JSON.parse(d.set)); return;                    // a vehicle's form, landing, passengers (play_types.js)
     case "bin": ask(""); send({ bin: +d.k }); return;
     case "homing": ask(""); send(d.h ? { target: +d.t, hex: d.h } : { target: +d.t }); return;
     case "tagwb": { if (!S.tag) return; if (S.tag.sel != null || S.tag.free) { S.tag.free = null; S.tag.sel = null; } else { const c = [...S.req.candidates].sort((a, b) => (a.distance ?? 99) - (b.distance ?? 99))[0]; if (c) { S.tag.free = null; S.tag.sel = c.id; S.tag.aim = c.tn_mech != null ? "mech" : "hex"; } } chrome(); redraw(); return; }
