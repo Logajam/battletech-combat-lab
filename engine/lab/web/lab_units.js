@@ -244,8 +244,8 @@ function teamPanel(t, ti) {
       <div class="th-fields">
         <label class="fld f-col" for="tcol-${ti}"><span>Colour</span><input type="color" id="tcol-${ti}" value="${t.colour}"></label>
         <label class="fld f-name" for="tname-${ti}"><span>Name</span><input type="text" id="tname-${ti}" value="${esc(t.name)}" maxlength="24"></label>
-        <label class="fld f-bot" for="tbot-${ti}"><span>Bot</span><select id="tbot-${ti}">${bots}</select></label>
-        <button class="btn small f-cfg" id="tcfg-${ti}" title="This team's bot settings (name, colour, bot and every setting the bot has)">Configure team${t.settings && Object.keys(t.settings).length ? " *" : ""}</button>
+        <label class="fld f-bot" for="tbot-${ti}"><span>Commander</span><select id="tbot-${ti}">${bots}</select></label>
+        <button class="btn small f-cfg" id="tcfg-${ti}" title="This team's settings (name, colour, commander and every setting the commander has)">Configure team${t.settings && Object.keys(t.settings).length ? " *" : ""}</button>
       </div>
       <div class="team-zone" id="zmini-${ti}"></div>
     </div>
