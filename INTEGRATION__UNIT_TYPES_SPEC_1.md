@@ -24,7 +24,7 @@ The owner chose to have hex sharing in before the first tanks are published.
 | G4 | A `.blk` reader: name, tons, motive, cruise MP, engine, armor by side, equipment by side, turrets, sponsons, omni, trooper space. Unknown equipment means the file does not load, with the reason | new `blk_parser.rs`, beside `mtf_parser.rs` | all 552 tracked files in scope load, or stand in a written list with a reason |
 | G5 | The unit pack and pictures. Pack: tracked files only, story text left out, MegaMek's licence header kept. Pictures from the `vehicles` lines of `mekset.txt` | `lab/src/catalog.rs` (`UNIT_PACK`), `tools/make_mechsprites_all.py`, `spritemap.js` | every tracked unit has a picture or is listed; credits name MegaMek for both; the download limit is met |
 | G6 | New fields are saved only when they are not the 'Mech default | `mech_json.rs`, `bridge.rs`, `history.rs`, `play_session.rs` | an old save opens and finishes; a vehicle save round-trips |
-| G7 | The `VEHICLES` switch, off | `defaults/config.json` | off: the unit list, the page and the bots show no trace |
+| G7 | The `VEHICLES` switch, off | `defaults/config.json` | off: the unit list, the page and the bots show no trace (since 2026-12-23 but for its own option, "Combined Arms") |
 
 ---
 
