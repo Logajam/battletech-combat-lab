@@ -300,7 +300,7 @@ function eventText(e) {
     case "psr": return `${b(e.u || "The unit")} ${e.fell ? `falls${dmg() ? `: ${dmg()} damage` : ""}` : "stays on its feet"}`;
     case "slip": return `${b(e.u)} ${e.to ? `sideslips to ${esc(hexText(e.to))}` : e.lines.some((l) => /Failed/.test(l)) ? "sideslips" : "holds its line through the turn"}`;
     case "swarm": { const l = e.lines[0], d = /does (\d+) damage/.exec(l); return `${b(e.u)} ${e.w ? "goes to swarm" : "swarms"} ${b(e.o)}${d ? `: ${d[1]} damage` : / needs /.test(l) ? (/HIT/.test(l) ? ": holds on" : ": missed") : ""}`; }
-    case "fire": return `${b(e.u)} shoots at ${b(e.o)}${rolls().length ? after() : e.lines.some((l) => /firing nothing/.test(l)) ? ": holds its fire" : ""}`;
+    case "fire": return !rolls().length && e.lines.some((l) => /firing nothing/.test(l)) ? `${b(e.u)} holds its fire on ${b(e.o)}` : `${b(e.u)} shoots at ${b(e.o)}${after()}`;
     case "spot": return `${b(e.u)} spots ${b(e.o)} for indirect fire`;
     case "nolos": return `${b(e.u)} holds its fire: no line of sight to ${b(e.o)}`;
     case "crippled": return `${b(e.u)} is crippled`;

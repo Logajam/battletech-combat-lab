@@ -65,7 +65,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
   - special-cased: play.js:232
   - rust: core/src/play_session.rs:150, core/src/play_session.rs:1137, core/src/seat_link.rs:100
 - `history`
-  - sent: tt_layer.js:81
+  - sent: tt_layer.js:82
   - special-cased: play.js:232
   - rust: core/src/play_session.rs:150, core/src/play_session.rs:643, core/src/seat_link.rs:100, lab/src/main.rs:456, wasm/src/lib.rs:325
 - `los_from`
@@ -158,7 +158,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `ictx`  **NO HANDLER**: handler -; sent play_panels.js:832, play_types.js:154
 - `ids`: handler play_controls.js:238; sent -
 - `ihead`: handler play_controls.js:166; sent play.html:517, play.html:518
-- `inspect`: handler play_controls.js:125; sent play_panels.js:193, tt_layer.js:354
+- `inspect`: handler play_controls.js:125; sent play_panels.js:193, tt_layer.js:355
 - `itab`  **NO HANDLER**: handler -; sent play_panels.js:1066
 - `jump-boost`: handler play_controls.js:179; sent play_questions.js:368
 - `lab`: handler play_controls.js:258; sent play_questions.js:275, play_report.js:19, play_report.js:20, play_report.js:427 (+4)
@@ -258,9 +258,9 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_play_result`: lab_start.js:231, play_report.js:53
 - `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:46, play_report.js:417, play_report.js:420, play_report.js:432
 - `bm_q3d`: tabletop.js:71, tabletop.js:78
-- `bm_replay`: lab_results.js:464, lab_start.js:256, play_report.js:28, tt_layer.js:425
-- `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:494
-- `bm_try`: play_report.js:426, tt_layer.js:399, tt_layer.js:474, tt_layer.js:481, tt_layer.js:495
+- `bm_replay`: lab_results.js:464, lab_start.js:256, play_report.js:28, tt_layer.js:426
+- `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:495
+- `bm_try`: play_report.js:426, tt_layer.js:400, tt_layer.js:475, tt_layer.js:482, tt_layer.js:496
 - `cvd`: play.js:26, play_controls.js:232
 - `dbg`: play.js:25, play.js:26, play_controls.js:237
 - `dbg_reset`: play.js:25
