@@ -22,6 +22,8 @@
 const PB = {
   got: 0,            // how many fed steps this page has taken (play_poll's "feed_from")
   q: [],             // the steps not shown yet
+  hist: [],          // the steps shown, for REC while no question waits (tt_layer.js `ownRecord`); the browser build's engine page holds the same objects
+  hold: false,       // REC is open on a battle that has no question to wait at: the playback stands still until it is closed
   busy: false, watch: false,
   speed: +pref("pbspeed", "1") || 1, paused: false, stepping: false, skip: false, followWatch: pref("pbfollow", "1") !== "0", followLive: pref("pbfollow_live", "1") !== "0",
   anim: null,        // the attack line being drawn: {a, b, t, fire, done, hits}
@@ -57,7 +59,7 @@ const pbAttackTimes = (hexes, weapons) => {
 };
 const PB_FACES = ["N", "NE", "SE", "S", "SW", "NW"];
 const pbUnit = (label) => S.units.find((u) => u.name === label);
-const pbHeld = () => PB.paused && !PB.stepping;
+const pbHeld = () => PB.hold || (PB.paused && !PB.stepping);
 const pbFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 // THE FOLLOWING CAMERA: every frame of an action it turns toward PB.aim (mapview.js `follow`), at the playback's speed; returns the stop
 function pbFollow() {
@@ -66,7 +68,7 @@ function pbFollow() {
     if (!on) return;
     // never below 0: a frame's time stamp can lie before the moment the loop began, and a negative step turned the camera away without bound
     const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)) * (pbHeld() ? 1 : PB.speed); last = now;
-    if (PB.aim) PB.aimLeft = MV.follow(PB.aim.a, PB.aim.b, PB.aim.t, dt) || 0;
+    if (PB.aim && !PB.hold) PB.aimLeft = MV.follow(PB.aim.a, PB.aim.b, PB.aim.t, dt) || 0;
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -91,7 +93,7 @@ function pbSetFollow(which, on) {
   if (which === "watch") { PB.followWatch = on; setPref("pbfollow", on ? "1" : "0"); } else { PB.followLive = on; setPref("pbfollow_live", on ? "1" : "0"); }
   if (typeof pbBar === "function" && PB.busy) pbBar(true);
 }
-async function pbGate() { while (pbHeld() && !PB.skip) await pbFrame(); }
+async function pbGate() { while (PB.hold || (pbHeld() && !PB.skip)) await pbFrame(); }
 // the steps of one poll; resolves when they have been shown (play_questions.js `loop` waits for it before the question or the end)
 async function pbTake(p) {
   if (!p || !Array.isArray(p.feed) || p.feed_from !== PB.got) return;
@@ -106,7 +108,8 @@ async function pbDrain() {
   let shown = false;
   try {
     while (PB.q.length) {
-      const it = PB.q.shift(), st = it.step || {};
+      while (PB.hold) await pbFrame();
+      const it = PB.q.shift(), st = it.step || {}, behind = !!(PB.behind && PB.behind());
       // SKIP ENDS WITH ITS PHASE (the owner, 2026-12-21: "Pushed it once... the bots finished the game"). A watched bots-only game runs far ahead of its playback, so the queue
       // holds many phases (or the whole game); Skip used to stay on until the queue was empty. It now stays on only for the phase that was playing when it was pressed.
       if (st.phase != null) { const key = `${st.turn || 0}/${st.phase}`; if (PB.skip && PB.skipKey && PB.skipKey !== key) { PB.skip = false; PB.skipKey = null; } PB.curKey = key; }
@@ -115,7 +118,7 @@ async function pbDrain() {
       // EVERY ACTION PLAYS, the person's own too (Daniel, 2026-12-16: "Yes, play out your own actions. (I think this is more a grounding action to
       // give the game weight.)"). The camera goes to the OTHER side's actions only, and back after each one (Daniel: "Camera tilt happens every
       // time the opponent declares an action, then returns to you as you plan your own action."); a watched battle has no view of its own to go back to.
-      const show = PB.on && !PB.skip && !!S.board && !!actor && (st.k === "move" || st.k === "decl") && !(PB.behind && PB.behind());
+      const show = PB.on && !PB.skip && !!S.board && !!actor && (st.k === "move" || st.k === "decl") && !behind;
       if (show) {
         if (!shown) { shown = true; pbBar(true); }
         PB.track = pbFollows() && (PB.watch || actor.team !== S.myTeam);
@@ -132,7 +135,7 @@ async function pbDrain() {
         }
         PB.stepping = false;
       }
-      else if (PB.on && !PB.skip && S.board && st.k !== "decl") {
+      else if (PB.on && !PB.skip && !behind && S.board && st.k !== "decl") {
         // the blasts this step's events carry that no declaration showed (a booby trap, a scatter): mines go off NOW (a unit entered the hex), the rest wait
         // for the phase's end with the declared ones (the owner, 2026-12-20)
         const ev = (it.events || []).filter((e) => e.k === "BLAST" && e.w && !e.o && pbNewBlast(e)).map((e) => ({ hex: e.w, style: e.s || "big", n: e.n || 0, aim: e.a }));
@@ -155,9 +158,9 @@ async function pbDrain() {
           } finally { if (stop) { stop(); MV.followEnd(!PB.watch); } PB.aim = null; PB.track = false; }
         }
       }
-      if (!PB.skip && typeof sndEvents === "function") try { sndEvents(it.events); } catch (e) { /* a sound must never stop the game */ }
-      if (PB.skip) { PB.pend = []; S.strikes = (S.strikes || []).filter((k) => !k.landing); }
-      pbApply(it);
+      if (!PB.skip && !behind && typeof sndEvents === "function") try { sndEvents(it.events); } catch (e) { /* a sound must never stop the game */ }
+      if (PB.skip || behind) { PB.pend = []; S.strikes = (S.strikes || []).filter((k) => !k.landing); }
+      pbApply(it); PB.hist.push(it);
       if (show) redraw();
     }
   } finally {
@@ -393,7 +396,7 @@ function pbHoldHtml(A, why, shots) {
 }
 // the attack line, drawn by `drawMap` (it is drawn again on every frame and every camera move)
 function drawPbLine(layer) {
-  const a = PB.anim; if (!a) return;
+  const a = PB.anim; if (!a || (typeof TT !== "undefined" && TT.past())) return;   // not over a past board (REC)
   const uh = MV.unitHeight(), [x1, y1] = at(a.a, uh), [x2, y2] = at(a.b, uh); if (x1 == null || x2 == null) return;
   const s = (sc(a.a) + sc(a.b)) / 2;
   if (a.kind === "jump") {

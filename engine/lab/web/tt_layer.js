@@ -83,11 +83,22 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
       p.evs.push(k);
     });
   }
+  // THE RECORD THIS PAGE HAS SEEN ITSELF, out of the steps it was sent and has shown (play_playback.js PB.hist). The engine hands over its record only while it waits at a
+  // question, and a battle nobody plays in (watched, here or online; or one the person's units are gone from) never waits at one: REC could not be opened in it until it
+  // was over. It ends at the action on the screen, not where the engine is, which is far ahead. null: the page came in later than the first step (a resumed game).
+  function ownRecord() {
+    const its = PB.hist.filter((it) => it.step && it.step.k !== "decl"), events = [];
+    if (!its.length || !its[0].head) return null;
+    for (let k = 0; k < its.length; k++) { const { i, step } = its[k]; if (i !== k || (step.ev && step.ev[0] !== events.length)) return null; for (const e of its[k].events || []) events.push(e); }
+    return { ...its[0].head, steps: its.map((it) => it.step), events, partial: true };
+  }
+  const nobodyPlays = () => PB.watch || !S.units.some((u) => SAVE.human.includes(u.team) && !u.destroyed);
   async function load() {
-    let rec = null;
+    let rec = null; st.own = false;
     try {
       if (S.over && S.end && S.end.replay) rec = S.end.replay;
       else if (SAVE.candidate && origin()) rec = origin().rec;   // a timeline not kept yet: the bars go on showing the WHOLE battle it came from
+      else if (!S.req && nobodyPlays() && (rec = ownRecord())) st.own = true;
       else {
         // the engine answers one query at a time (the page's own look at the move's reach may be in flight): try again a few times
         for (let n = 0; n < 14 && !rec; n++) {
@@ -266,7 +277,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     bar(b, atLive ? 0 : phaseNow().evs.length, st.si);
     s.querySelector(".tt-live").classList.toggle("now", atLive); s.querySelector(".tt-live").textContent = st.replay ? "End" : "Live";
     { const A = $("app"), I0 = UI.ins || { l: 0, r: 0 }; s.classList.toggle("nar", (UI.wide ? A.clientWidth - I0.l - I0.r : A.clientWidth) < 720); }
-    { const i = pastIndex(); s.querySelector('[data-tt="meddle"]').disabled = i == null || !modifySpec(i); }   // greyed on a line that is no unit's own action
+    { const i = pastIndex(); s.querySelector('[data-tt="meddle"]').disabled = i == null || !(st.replay || SAVE.setup) || !modifySpec(i); }   // greyed on a line that is no unit's own action
     $("tt-read").innerHTML = readout();
     // place it: under the top bar (upright) or over the clear middle (sideways); the page's own panels are not moved
     const app = $("app"), wide = UI.wide, I = UI.ins || { l: 0, r: 0 };
@@ -415,7 +426,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const again = SAVE.candidate && !S.over ? origin() : null;
     if (again) src = { file: SAVE.parent || again.file, events: again.file.orders.events };
     if (!src) saveNow();
-    const kind = again ? again.kind : src ? "replay" : S.over ? "over" : "live";
+    const kind = again ? again.kind : src ? "replay" : S.over ? "over" : PB.watch ? "watch" : "live";
     const f = src ? src.file : saveFile(true); if (!f) { toast("There is nothing to branch from."); return; }
     const events = src ? src.events : SAVE.events, marks = again ? again.file.marks || [] : src ? [] : SAVE.marks;
     let n = 0; const prefix = [];
@@ -425,7 +436,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const { unit: who, target } = st.steps[cut.step] || {};
     const file = { ...f, from: { kind, step: cut.step, ...(body.meddle ? { unit: who, target } : {}) }, parent: kind === "replay" ? null : { ...f, child: null }, child: null, marks: marks.filter((m) => m.at < prefix.length), title: (f.title || "game").replace(/ \(.*\)$/, "") + " (" + label + ")", orders: { ...f.orders, events: prefix }, branched_at: label, reseed: String(seed) };
     try { localStorage.setItem("bm_try", JSON.stringify(file)); } catch (e) { toast("This browser will not keep the new timeline (storage is full or off): save the game to a file first."); return; }
-    if (!again) keepOrigin({ kind, ...(kind === "over" ? { end: S.end } : { rec: st.rec }), file: { ...f, parent: null, child: null, orders: { ...f.orders, events } } });
+    if (!again) keepOrigin({ kind, seen: PB.hist.length, ...(kind === "over" ? { end: S.end } : { rec: st.rec }), file: { ...f, parent: null, child: null, orders: { ...f.orders, events } } });
     SAVE.frozen = true;
     (window.top || window).location.href = "play.html?resume=try";
   }
@@ -488,7 +499,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const rows = teams.map((t) => { const cur = (st.teamPick && st.teamPick[t]) || currentBy(t); const list = BOTS.includes(cur) ? BOTS : [cur, ...BOTS];
       return `<div class="tt-l"><b>${esc(t)}</b> <select data-tt-team="${esc(t)}">${list.map((b) => `<option value="${esc(b)}" ${b === cur ? "selected" : ""}>${esc(botLabel(b))}</option>`).join("")}</select></div>`; }).join("");
     return `<div class="tt-l">Who plays each team from the action you are looking at to the end of the game. A change takes effect in a NEW timeline; Human means you answer for that team.</div>${rows}
-      <div class="tt-do"><button data-tt-do="apply" class="go" ${i == null ? "disabled" : ""}>${st.replay ? "Play from here" : "Apply from here"}</button></div>${i == null ? '<div class="tt-l miss">Move a slider back to the action to change from.</div>' : ""}`;
+      <div class="tt-do"><button data-tt-do="apply" class="go" ${i == null || !(st.replay || SAVE.setup) ? "disabled" : ""}>${st.replay ? "Play from here" : "Apply from here"}</button></div>${i == null ? '<div class="tt-l miss">Move a slider back to the action to change from.</div>' : ""}`;
   }
   function applyTeams() {
     const i = pastIndex(); if (i == null) return;
@@ -499,8 +510,9 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   // Back to the battle the timeline came from: the saved game, the Replay tab, or the finished battle (which finish() took out of the saves: "resume=1" found no game)
   function abandon() {
     const kind = (SAVE.from || {}).kind; SAVE.frozen = true;
-    if (kind !== "over") { try { localStorage.removeItem("bm_try"); } catch (e) { /* storage off */ } dropOrigin(); }   // play.html?resume=over reads them, and then drops them
-    location.href = kind === "replay" ? "index.html?replay=1" : `play.html?resume=${kind === "over" ? "over" : 1}`;
+    const again = kind === "over" || kind === "watch";      // play.html?resume=over / watch reads them, and then drops them
+    if (!again) { try { localStorage.removeItem("bm_try"); } catch (e) { /* storage off */ } dropOrigin(); }
+    location.href = kind === "replay" ? "index.html?replay=1" : `play.html?resume=${again ? kind : 1}`;
   }
   // play.html?resume=over: the finished battle as it ended, from what this tab kept of it. False: this tab holds nothing (storage full), and boot plays it back from its list
   function backToEnd() {
@@ -515,6 +527,13 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     takeBoard(end); fullFrom(rec);
     buildMap(); finish(end); closeReport(); chrome(); redraw(); MV.fit();
     return true;
+  }
+  // play.html?resume=watch: the battle being watched, played again from its seed (nothing keeps a watched battle) and shown at once up to where the watcher had left it
+  function backToWatch() {
+    const o = origin(); if (!o || o.kind !== "watch" || !o.file) return null;
+    try { localStorage.removeItem("bm_try"); } catch (e) { /* storage off */ }
+    dropOrigin(); PB.watch = SAVE.watching = true; PB.behind = () => PB.hist.length < o.seen;
+    return o.file;
   }
   function commitCandidate() {
     if (!SAVE.candidate) return;
@@ -560,19 +579,20 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     stopPlay();
     if (st.open) {
       if (SAVE.candidate) return abandon();   // REC closed before Modify was held: nothing is written, back to the game you left
-      st.open = false; live(true);
+      st.open = false; PB.hold = false; live(true);
       if (st.openedReport) { closeReport(); st.openedReport = false; }
       sync(); redraw(); return;
     }
     if (!S.board) return;
     st.open = true; st.tab = "log";
-    if (!(await load())) { st.open = false; toast("Time travel could not read the game: " + (st.err || "no record")); sync(); return; }
+    if (!(await load())) { st.open = false; toast(/no question is waiting/.test(st.err) ? "REC opens again at your next question, or when the battle is over" : "REC could not read the game: " + (st.err || "no record")); sync(); return; }
+    PB.hold = st.own && !S.over;                         // the battle waits where it stands, and goes on when REC is closed
     live(true); if (quiet !== true) reopenReport(); sync(); redraw();
   }
   // taps on the board do nothing at a past step (the live controls are not drawn there)
   document.addEventListener("click", (e) => { if (pastIndex() != null && e.target.closest && e.target.closest("#map")) { e.stopPropagation(); e.preventDefault(); } }, true);
   window.addEventListener("resize", () => { if (st.open) sync(); });
 
-  return { toggle, enter, draw, sync, replayBoot, commitCandidate, candidateOver, backToEnd, afterTake, aim, followTeam, isOpen: () => st.open, past: () => curK() != null, placeOf: (step) => { let k = st.evs.findIndex((e, i) => st.evStep[i] === step && e.k !== "turn"); if (k < 0) k = st.evs.reduce((b, e, i) => (st.evStep[i] <= step && e.k !== "turn" ? i : b), st.turns[0].phases[0].evs[0]); return placeOf(k); },   // a step with no line of its own (the end of a phase nothing happened in): the last line before it
+  return { toggle, enter, draw, sync, replayBoot, commitCandidate, candidateOver, backToEnd, backToWatch, afterTake, aim, followTeam, isOpen: () => st.open, past: () => curK() != null, placeOf: (step) => { let k = st.evs.findIndex((e, i) => st.evStep[i] === step && e.k !== "turn"); if (k < 0) k = st.evs.reduce((b, e, i) => (st.evStep[i] <= step && e.k !== "turn" ? i : b), st.turns[0].phases[0].evs[0]); return placeOf(k); },   // a step with no line of its own (the end of a phase nothing happened in): the last line before it
     refreshIfStale: () => { if (st.open && stale()) refresh(); }, _st: st };
 })();

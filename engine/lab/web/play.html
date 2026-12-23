@@ -318,7 +318,7 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 .selcard .pbh{margin-top:4px;opacity:.85}
 .selcard .pbw{display:flex;justify-content:space-between;gap:6px;margin-top:2px}.selcard .pbw span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pbbar{position:absolute;z-index:6;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--bd);border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.pbbar[hidden]{display:none}.pbbar button{font-size:12px;padding:4px 8px;white-space:nowrap}.pbbar button:disabled{opacity:.4}.pbbar button.on{outline:2px solid #4b8fd8}
+.pbbar[hidden],body.tt-on .pbbar{display:none}.pbbar button{font-size:12px;padding:4px 8px;white-space:nowrap}.pbbar button:disabled{opacity:.4}.pbbar button.on{outline:2px solid #4b8fd8}
 @media (prefers-reduced-motion: reduce){.wing,.insp{transition:none}}
 
 #app [hidden]{display:none!important}
@@ -363,7 +363,7 @@ svg#map{width:100%;height:100%;display:block;background:var(--map);user-select:n
 :is(#rbody,#tt-pane,.cardrep) .rl.big{color:#ff9b8f;font-weight:600}:is(#rbody,#tt-pane,.cardrep) .rl.ck{color:#ffd24a}#report.nodice .dice,body.nodice .cardrep .dice{display:none}
 /* one line per event (play_report.js eventRow), in the report and in REC's Log, with its Details under it */
 .ev{display:flex;align-items:center;gap:8px;padding:2px 4px;border-top:1px solid var(--sh)}.ev .evt{flex:1;min-width:0}.ev .evb{flex:none;min-height:28px;padding:0 8px;font-size:12px}.ev .evb[aria-expanded="true"]{outline:2px solid var(--link)}
-.evf{display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:1.5;padding:0 5px;border-radius:3px;border:1px solid currentColor;color:#ffd24a}.evf.boom{color:#ff9b8f}.evf.struct{color:var(--warn)}.evf.pilot{color:var(--tx)}
+.evf{display:inline-block;font-style:normal;font-size:11px;font-weight:700;line-height:1.5;padding:0 5px;border-radius:3px;border:1px solid currentColor;color:#ffd24a;white-space:nowrap}.evf.f-boom,.evf.f-gone{color:#ff9b8f}.evf.f-gone{white-space:normal}.evf.f-struct{color:var(--warn)}.evf.f-head,.evf.f-pilot{color:var(--tx)}
 .evd{margin:0 0 6px;padding:2px 6px 4px;background:var(--field);border-left:3px solid var(--bd)}.evd .rp{display:none}.evd .rh{margin-top:2px;border-top:0;padding-top:0}
 :is(#rbody,#tt-pane,.cardrep) .rs{margin:1px 0 1px 12px;padding-left:6px;border-left:3px solid var(--bd)}:is(#rbody,#tt-pane,.cardrep) .rs.hit{border-left-color:var(--err);color:var(--tx)}:is(#rbody,#tt-pane,.cardrep) .rs.miss{border-left-color:var(--bd);color:var(--muted)}
 .tnt{border-collapse:collapse;margin:6px 0;width:100%}.tnt td{padding:2px 4px;border-bottom:1px solid var(--face)}.tnt td+td{text-align:right;font-weight:700;white-space:nowrap}.tnt tr.tot td{border-top:2px solid var(--bd);font-size:15px}.tnt td.gl{width:1.4em;text-align:center;opacity:.6;font-weight:700}.tnt td.lb{text-align:left;font-weight:400;white-space:normal}
