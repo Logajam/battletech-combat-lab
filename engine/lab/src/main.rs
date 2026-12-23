@@ -40,11 +40,14 @@ use serde_json::{json, Value};
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 /// The pages, built into the program.
-const PAGES: [(&str, &str, &str); 39] = [
+const PAGES: [(&str, &str, &str); 42] = [
     ("three.min.js", "text/javascript; charset=utf-8", include_str!("../web/three.min.js")),
     ("tabletop.js", "text/javascript; charset=utf-8", include_str!("../web/tabletop.js")),
     ("mechsprites.js", "text/javascript; charset=utf-8", include_str!("../web/mechsprites.js")),
     ("spritemap.js", "text/javascript; charset=utf-8", include_str!("../web/spritemap.js")),
+    ("spritemap_units.js", "text/javascript; charset=utf-8", include_str!("../web/spritemap_units.js")),
+    ("play_types.js", "text/javascript; charset=utf-8", include_str!("../web/play_types.js")),
+    ("lab_types.js", "text/javascript; charset=utf-8", include_str!("../web/lab_types.js")),
     ("lab_log.js", "text/javascript; charset=utf-8", include_str!("../web/lab_log.js")),
     ("app_height.js", "text/javascript; charset=utf-8", include_str!("../web/app_height.js")),
     ("bug_report.js", "text/javascript; charset=utf-8", include_str!("../web/bug_report.js")),
@@ -256,14 +259,15 @@ fn pct_decode(s: &str) -> String {
 fn page(lab: &Lab, name: &str) -> Option<(&'static str, Vec<u8>)> {
     let name = if name.is_empty() { "index.html" } else { name };
     // MegaMek's unit pictures (tools/make_mechsprites_all.py): too many to build in, read from the folder they live in (CREDITS.txt goes with them)
-    if let Some(file) = name.strip_prefix("sprites/") {
+    // (sprites_units/: the other unit types', tools/make_unit_sprites.py)
+    if let Some((folder, file)) = name.split_once('/').filter(|(f, _)| ["sprites", "sprites_units"].contains(f)) {
         let file = pct_decode(file);
         if file.contains("..") || file.contains('/') || file.contains('\\') {
             return None;
         }
         let dir = match &lab.web {
-            Some(d) => d.join("sprites"),
-            None => lab.paths.root.join("engine").join("lab").join("web").join("sprites"),
+            Some(d) => d.join(folder),
+            None => lab.paths.root.join("engine").join("lab").join("web").join(folder),
         };
         let kind = if file.ends_with(".png") { "image/png" } else { "text/plain; charset=utf-8" };
         return std::fs::read(dir.join(&file)).ok().map(|b| (kind, b));
@@ -315,10 +319,13 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
             // the build stamp and the kind of engine: the online handshake compares them (code review S3)
             "build": option_env!("COMBATLAB_BUILD").unwrap_or("unknown"),
             "engine": "desktop",
+            "vehicles": lab.defaults["VEHICLES"] == true,
         })),
         "list_units" => {
             let added = lab.added.lock().unwrap_or_else(|e| e.into_inner());
-            Ok(json!({"units": lab.catalog.units.iter().map(|u| &u.json).chain(added.iter()).collect::<Vec<_>>()}))
+            // every unit that is not a plain 'Mech carries `kind`; the page asks for those only where the VEHICLES setting is on
+            let others = req["others"] == true;
+            Ok(json!({"units": lab.catalog.units.iter().map(|u| &u.json).chain(added.iter()).filter(|u| others || u.get("kind").is_none()).collect::<Vec<_>>()}))
         }
         "add_unit" => add_unit(lab, req),
         // the unit sheet and editor (Daniel, 2026-11-15): a unit's file text, the equipment it can be built from, and the
@@ -333,8 +340,10 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
             let text = req["text"].as_str().ok_or("no unit text")?;
             let cfg = btsim_core::config::Config::from_json(&lab.defaults);
             let db = btsim_core::equipment::EquipmentDb::shared();
-            Ok(json!({"unit": catalog::describe_unit(db, &cfg, "(edited)", "custom", text), "structure": catalog::unit_structure(db, text), "bins": catalog::unit_bins(db, &cfg, text), "start": catalog::unit_start(db, &cfg, text), "console": catalog::unit_console(db, text), "c3": catalog::unit_c3(db, &cfg, text)}))
+            Ok(catalog::unit_eval(db, &cfg, text))
         }
+        // who may start aboard or behind whom, for the Configure unit window
+        "berths" => Ok(runs::scenario_of(&req["setup"], &lab.catalog, &lab.paths)?.berths()),
         "equipment_list" => Ok(json!({"equipment": catalog::equipment_list(btsim_core::equipment::EquipmentDb::shared())})),
         "list_boards" => Ok(json!({"boards": lab.catalog.boards})),
         // a board file's text, for the Map page's preview (the page draws it); the map pack's boards are unpacked on the way
@@ -426,7 +435,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
             }
             for (id, text) in f["unit_files"].as_object().into_iter().flatten() {
                 let target = lab.catalog.data.join(id);
-                if id.contains('/') || id.contains("..") || !id.to_lowercase().ends_with(".mtf") {
+                if id.contains('/') || id.contains("..") || !(id.to_lowercase().ends_with(".mtf") || id.to_lowercase().ends_with(".blk")) {
                     continue;
                 }
                 if !target.exists() {
@@ -496,8 +505,8 @@ fn play_start(lab: &Lab, req: &Value) -> Result<Value, String> {
 fn add_unit(lab: &Lab, req: &Value) -> Result<Value, String> {
     let file = req["file"].as_str().ok_or("no file name")?;
     let name = std::path::Path::new(file).file_name().map(|n| n.to_string_lossy().to_string()).ok_or("no file name")?;
-    if !name.to_lowercase().ends_with(".mtf") {
-        return Err("only .mtf unit files can be added".into());
+    if !(name.to_lowercase().ends_with(".mtf") || name.to_lowercase().ends_with(".blk")) {
+        return Err("only .mtf and .blk unit files can be added".into());
     }
     let target = lab.catalog.data.join(&name);
     let copied = !target.exists();

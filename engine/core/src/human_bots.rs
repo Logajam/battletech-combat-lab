@@ -128,6 +128,10 @@ pub trait Controller {
     fn raise_shield(&mut self, _b: &mut Battle, _u: UnitId, _arms: &[String], _phase: &str) -> Option<String> {
         None
     }
+    /// One thing out of a list (`play_session`'s "choice" question): `what` it is about ("assault", "sweep", "jam"), the phase, the words, the options. The index.
+    fn choice(&mut self, _b: &mut Battle, _u: UnitId, _what: &'static str, _phase: &str, _text: &str, _options: &[String]) -> usize {
+        0
+    }
     fn homing_target(&mut self, _b: &mut Battle, _attacker: UnitId, _weapon: usize, _cands: &[crate::artillery::HomingCand], _number: usize, _of: usize) -> usize {
         0
     }
@@ -174,6 +178,12 @@ impl<C: Controller> HumanBots<C> {
     fn is_h(&self, b: &mut Battle, u: UnitId, phase: &str) -> bool {
         self.timeline.borrow_mut().check_resume(b);
         self.timeline.borrow().is_human(b, u, phase, self.human.contains(&u))
+    }
+
+    fn person_choice(&mut self, b: &mut Battle, u: UnitId, what: &'static str, phase: &str, text: &str, options: &[String]) -> usize {
+        let k = self.ctl.choice(b, u, what, phase, text, options).min(options.len() - 1);
+        self.log.push(Decision::Choice { unit: u, kind: what, answer: options[k].clone() });
+        k
     }
 
     /// The deployment hook (`orchestrator::DeployHook`): a person's units are placed by the controller, the rest by the engine.
@@ -398,21 +408,58 @@ impl<C: Controller> BotSet for HumanBots<C> {
     }
 
     fn choose_assault(&mut self, b: &mut Battle, u: UnitId, offers: &[crate::anti_mech::Offer]) -> Option<usize> {
-        self.inner.choose_assault(b, u, offers)
+        if !self.is_h(b, u, "fire") {
+            return self.inner.choose_assault(b, u, offers);
+        }
+        let mut list: Vec<String> = offers.iter().map(|o| format!("{} on {} ({}+)", o.what.word(), b.units[o.target].name_of(), o.tn)).collect();
+        list.push("Neither: weapons as usual".to_string());
+        let k = self.person_choice(b, u, "assault", "Weapon Attack", "It shares the hex with an enemy: attack at close quarters instead of firing (TW p.220)?", &list);
+        Some(k).filter(|k| *k < offers.len())
     }
 
     fn choose_sweep(&mut self, b: &mut Battle, u: UnitId, arms: &[crate::anti_mech::Sweep]) -> Vec<String> {
-        self.inner.choose_sweep(b, u, arms)
+        if !self.is_h(b, u, "phys") {
+            return self.inner.choose_sweep(b, u, arms);
+        }
+        let mut sets: Vec<Vec<String>> = arms.iter().map(|a| vec![a.arm.clone()]).collect();
+        let mut list: Vec<String> = arms.iter().map(|a| format!("{} ({}+)", a.arm, a.tn)).collect();
+        if arms.len() > 1 {
+            sets.push(arms.iter().map(|a| a.arm.clone()).collect());
+            list.push("Both arms".to_string());
+        }
+        sets.push(Vec::new());
+        list.push("No: another attack".to_string());
+        let k = self.person_choice(b, u, "sweep", "Physical", "Infantry swarms it: brush them off instead of another physical attack (TW p.221)? An arm that misses hits the unit itself.", &list);
+        sets.swap_remove(k)
     }
 
     fn choose_unload(&mut self, b: &mut Battle, carrier: UnitId, open: &[UnitId]) -> Option<UnitId> {
+        if self.is_h(b, carrier, "move") {
+            return crate::types_choice::unload(b, carrier, open);
+        }
         self.inner.choose_unload(b, carrier, open)
     }
     fn choose_board(&mut self, b: &mut Battle, carrier: UnitId, open: &[crate::carriers::Berth]) -> Vec<UnitId> {
+        if self.is_h(b, carrier, "move") {
+            return crate::types_choice::board(b, carrier, open);
+        }
         self.inner.choose_board(b, carrier, open)
     }
     fn choose_erratic(&mut self, b: &mut Battle, u: UnitId) -> bool {
-        self.inner.choose_erratic(b, u)
+        // (a person's drives so when told to while the move is planned, `types_choice`)
+        !self.is_h(b, u, "move") && self.inner.choose_erratic(b, u)
+    }
+    fn choose_clear_jam(&mut self, b: &mut Battle, u: UnitId) -> bool {
+        if !self.is_h(b, u, "fire") {
+            return self.inner.choose_clear_jam(b, u);
+        }
+        let mut what: Vec<String> = Vec::new();
+        if let Some(v) = b.units[u].vehicle() {
+            what.extend(v.turrets.iter().filter(|t| t.jammed && !t.locked).map(|t| format!("its {} is stuck", t.location.to_lowercase())));
+            what.extend(v.malfunctions.iter().map(|w| format!("its {} has jammed", b.units[u].items[*w].name)));
+        }
+        let text = format!("{}. The crew can clear one of these this phase, and fires nothing while it does (TW pp.195-196).", what.join(", and "));
+        self.person_choice(b, u, "jam", "Weapon Attack", &text, &["Clear it, fire nothing".to_string(), "Fire on".to_string()]) == 0
     }
 
     fn choose_spot(&mut self, b: &mut Battle, u: UnitId) -> Option<(UnitId, bool)> {

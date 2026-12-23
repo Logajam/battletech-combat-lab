@@ -23,12 +23,14 @@ Needs node + Playwright (global) and a built web_lab/ (built when missing). Exit
 """
 import argparse
 import http.server
+import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import zipfile
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(REPO_ROOT, "web_lab")
@@ -49,10 +51,11 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const zlib = require('zlib');
 const nodeCrypto = require('crypto');
-const [base, atlasFile, tableFile] = process.argv.slice(2);
+const [base, atlasFile, tableFile, twinsFile, tankFile] = process.argv.slice(2);
 const atlas = fs.readFileSync(atlasFile, 'utf8');
 const KEY = 'mn_' + '0123456789abcdef'.repeat(4);
 const unitText = (chassis, model) => atlas.replace(/^chassis:.*$/m, 'chassis:' + chassis).replace(/^model:.*$/m, 'model:' + model);
+const TANK = fs.readFileSync(tankFile, 'utf8').replace(/(<Name>\s*)[^<]*/, '$1Mekbaytank\n').replace(/(<Model>\s*)[^<]*/, '$1MT-1\n');
 const LIST = [
   { unit_type_short: 'bm', id: 11, name: 'Fakeone FK-1', mul_id: null, designer: 'Tester', privacy: 'public', canon: false, tons: 100, battle_value: 1500, created: 5, updated: 9 },
   { unit_type_short: 'bm', id: 12, name: 'Faketwo FK-2', designer: 'Tester', privacy: 'private', canon: false, tons: 100, battle_value: 1500, created: 6, updated: null },
@@ -70,7 +73,7 @@ const mbText = (uuid, chassis, model) => `uuid:${uuid}\ngenerator:MekBay test\n`
 const mbDesign = (n, text, o = {}) => { const buf = Buffer.from(text, 'utf8');
   return { uuid: mbUuid(n), hash: o.badHash ? 'AAAAAAAAAAAAAAAAAAAAAAAAAAA' : sha1u(buf), owned: !o.sub, subscribed: !!o.sub, deleted: false, ownerId: 'owner', createdAt: 1, updatedAt: 2, format: o.format || 'mtf', data: zlib.deflateSync(buf).toString('base64') }; };
 const MB = [mbDesign(1, mbText(mbUuid(1), 'Mekbayone', 'MB-1')), mbDesign(2, mbText(mbUuid(2), 'Mekbaytwo', 'MB-2'), { sub: true }),
-  mbDesign(3, 'a vehicle', { format: 'blk' }), mbDesign(5, mbText(mbUuid(5), 'Mekbayfive', 'MB-5'), { badHash: true })];
+  mbDesign(3, TANK, { format: 'blk' }), mbDesign(5, mbText(mbUuid(5), 'Mekbayfive', 'MB-5'), { badHash: true })];
 const MB_DELETED = { uuid: mbUuid(4), hash: null, owned: true, subscribed: false, deleted: true, subscriberCount: 0 };
 const mbManifest = (d) => ({ uuid: d.uuid, hash: d.hash, owned: d.owned, subscribed: d.subscribed, deleted: false, ...(d.owned ? { subscriberCount: 0 } : {}) });
 const mbSeen = []; let mbClosed = 0, mbOpened = 0;
@@ -273,7 +276,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   const fl = mbSeen.filter((m) => m.action === 'listForces');
   check(fl.length === 2 && fl[0].pageSize === 50 && fl[0].forcePersistenceRevision === 2 && fl[1].afterInstanceId === FORCES.f1.instanceId && fl[1].afterTimestamp === FORCES.f1.timestamp, 'the force list is read page by page with the cursor: ' + JSON.stringify(fl.map((m) => [m.afterInstanceId || null, m.afterTimestamp || null])));
   const mbNotes = await p.evaluate(() => document.getElementById('cu-notes').textContent);
-  check(/integrity/.test(mbNotes) && /\.blk/.test(mbNotes), 'a design that fails its hash and a vehicle design are left out, with the reason: ' + mbNotes.replace(/\n/g, ' / '));
+  check(/integrity/.test(mbNotes) && /1 custom design \(\.blk\) not shown/.test(mbNotes), 'a design that fails its hash and a vehicle design are left out, with the reason: ' + mbNotes.replace(/\n/g, ' / '));
   check(/1 Alpha Strike/.test(mbNotes), 'an Alpha Strike force is counted and left out');
   check(!/0000000004/.test(mbNotes), 'a deleted unit is not asked for');
   await p.waitForTimeout(400);
@@ -311,6 +314,48 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(/0ff00000/.test(fnotes), 'a unit the table does not know is named in the notes: ' + fnotes);
   await p.waitForTimeout(400);
   check(mbClosed === mbOpened, 'every MekBay connection was closed (opened ' + mbOpened + ', closed ' + mbClosed + ')');
+  // ---- 6b. the other unit types and MekBay's own way of writing Clan names; a share link (the owner, 2026-12-23: "interface with Mekbay force lists")
+  const T = JSON.parse(fs.readFileSync(tableFile, 'utf8')), idOf = (n) => T.units.find((u) => u[1] === n)[0];
+  const twins = fs.readFileSync(twinsFile, 'utf8').trim().split('\n').slice(1).map((l) => l.split('\t')), twin = (n) => twins.find((t) => t[2] === n);
+  const trio = twin('Elemental Battle Armor [Flamer](Sqd3)'), foot = twin('Foot Platoon (CCAF) (Rifle 2367+)');
+  const tank = T.others.find((o) => o[1].endsWith('/Manticore Heavy Tank.blk'))[0], aero = T.strange.find((s) => s[2] === 'Aero');
+  const lam = T.units.find((u) => u[3] && /LAM/.test(u[1]));
+  const crew = (g, pi) => [{ id: 'x', g, p: pi }];
+  const mixed = [[tank, crew(3, 4)], [foot[3], crew(5, 6)], [trio[3], crew(2)], [idOf('Daishi (Dire Wolf) Prime'), crew()], [lam[0], crew()], [aero[0], crew()]];
+  FORCES.f3 = forceRecord('01a00000-1111-7000-8000-000000000003', 'Combined', [...mixed.map(([u, c]) => ({ id: '~u', uuid: packId(u), crew: c })), { id: '~u', uuid: packId(mbUuid(3)), customDesign: 0, crew: crew(1, 2) }],
+    [{ uuid: mbUuid(3), format: 'blk', source: TANK }]);
+  const asked = []; let answer = false; p.on('dialog', (d) => { asked.push(d.message()); answer ? d.accept() : d.dismiss(); });
+  const paste = async (link) => { await p.evaluate(() => { document.getElementById('custom').hidden = false; }); const n = await p.evaluate(() => lab.teams[lab.addTo].units.length); await p.fill('#mb-one', link); await p.click('#mb-add');
+    await p.waitForFunction(() => !document.getElementById('mb-add').disabled && !/^Reading/.test(document.getElementById('cu-notes').textContent), null, { timeout: 90000 });
+    return p.evaluate((n) => ({ units: lab.teams[lab.addTo].units.slice(n).map((u) => ({ id: u.id, name: u.name, g: u.gunnery, p: u.piloting, suits: u.suits, custom: !!u.custom })), notes: document.getElementById('cu-notes').textContent, on: !!lab.vehicles }), n); };
+  await p.click('#picker-close').catch(() => {});
+  let m = await paste('https://mekbay.com/?instance=' + FORCES.f3.instanceId);
+  check(!m.on && m.units.length === 1 && m.units[0].id.includes('Daishi'), 'the player said no to Combined Arms: the \'Mech alone comes, found by the name with the Clan name in it: ' + JSON.stringify(m.units));
+  check(/holds 5 units/.test(asked[0]) && (m.notes.match(/Combined Arms is off/g) || []).length === 5, 'the question names how many; each unit left out is named: ' + asked[0] + ' // ' + m.notes.replace(/\n/g, ' / '));
+  answer = true; m = await paste('https://mekbay.com/?instance=enemy:' + FORCES.f3.instanceId);
+  check(m.on && m.units.length === 6, 'yes switches Combined Arms on and brings them all: ' + JSON.stringify(m.units));
+  const by = (id) => m.units.find((u) => u.id === id) || {};
+  check(m.units[0].id.endsWith('/Manticore Heavy Tank.blk') && m.units[0].g === 3 && m.units[0].p === 4, 'the tank, with its crew\'s skills');
+  check(by(foot[1]).g === 5 && m.notes.includes(foot[2] + ': plays as '), 'a platoon that was left out as a double plays as the one that stands for it, and the page says so');
+  check(by(trio[1]).suits === 3 && !m.notes.includes('Elemental'), 'a squad of three comes with three suits');
+  check(by(m.units[4].id).name && /LAM/.test(m.units[4].name) && m.units[5].custom && m.units[5].name === 'Mekbaytank MT-1' && m.units[5].g === 1, 'the Land-Air \'Mech, and a tank of the player\'s own design');
+  check(m.notes.includes(aero[1] + ': aerospace units do not play'), 'the aerospace unit is named as one that cannot play');
+  m = await paste('https://mekbay.com/?gs=cbt&units=' + encodeURIComponent('Recon;12~' + tank + ':2:3,' + trio[3] + '|' + idOf('Atlas AS7-D') + ':5:5') + '&name=Linked');
+  check(m.units.length === 3 && m.units[0].g === 2 && m.units[0].p === 3 && m.units[1].suits === 3 && m.units[1].g === 4 && m.units[2].name === 'Atlas AS7-D' && m.units[2].g === 5, 'a share link that holds its units: ' + JSON.stringify(m.units));
+  m = await paste('https://example.com/?units=' + tank); check(!m.units.length && /not a MekBay force link/.test(m.notes), 'another site\'s address is refused in words');
+  check(/Linked: 3 custom units/.test(await p.textContent('#mb-status')), 'with Combined Arms on the account\'s own .blk design is in the list: ' + await p.textContent('#mb-status'));
+  // a unit this page's list leaves out (equipment the engine does not have; build_web_lab.py) is named, with the reason
+  const lost = await p.evaluate((o) => o.filter((x) => !lab.byId.has(x[1])), T.others);
+  check(lost.length > 0 && lost.length < T.others.length / 8, lost.length + ' of the ' + T.others.length + ' other units in the table are not in this page\'s list');
+  m = await paste('https://mekbay.com/?gs=cbt&units=' + lost[0][0]);
+  check(!m.units.length && /part of its equipment is not built here yet/.test(m.notes), 'such a unit is named with the reason: ' + m.notes);
+  // ---- 6c. EVERY old name finds the unit that stands for it, as typed in full
+  const noHit = await p.evaluate((rows) => rows.filter(([, to, name]) => { const u = lab.byId.get(to); return u && nameHit(u, nameWords(name)) === null; }).map((r) => r[2]), twins);
+  check(!noHit.length && twins.length > 1800, 'all ' + twins.length + ' old names find the unit that stands for them' + (noHit.length ? ': NOT ' + noHit.length + ' ' + noHit.slice(0, 8).join('; ') : ''));
+  check(await p.evaluate((to) => nameHit(lab.byId.get(to), nameWords('zzz')) === null && nameHit(lab.byId.get(to), nameWords('CCAF Rifle 2367+')) !== '', foot[1]), 'an old name is told from the unit\'s own');
+  // switched off again for the rest
+  await p.evaluate(() => { document.getElementById('custom').hidden = true; lab.teams.forEach((t) => { t.units = t.units.filter((u) => !(lab.byId.get(u.id) || {}).kind && !UT.isBlk(u.mtf)); }); lab.options.VEHICLES = false; save(); UT.sync(); drawTeams(); CU.refresh(); });
+  check(/Linked: 2 custom mechs/.test(await p.textContent('#mb-status')), 'off again: the list is \'Mechs only');
   // ---- 7. start-up and refresh: a page that opens with fresh saved lists does not ask the servers again; "Refresh now" does, per account
   const moLists = seen.filter((s) => s.path.startsWith('/api/v1/units?')).length, mbOpen0 = mbOpened;
   await p.reload();
@@ -359,7 +404,14 @@ def main():
         print("SKIPPED: no global Playwright for node"); return 77
     env = {**os.environ, "NODE_PATH": node_path}
     atlas = os.path.join(REPO_ROOT, "data", "Atlas AS7-K.mtf")
-    r = subprocess.run(["node", js, base, atlas, os.path.join(WEB, "mekbay_units.json")], capture_output=True, text=True, env=env, timeout=900)
+    tank = os.path.join(d, "tank.blk")
+    with zipfile.ZipFile(os.path.join(REPO_ROOT, "data", "units.zip")) as z, open(tank, "wb") as f:
+        # the table of MekBay's units (tools/make_mekbay_units.py) must be as new as the unit pack: every unit it names is in it, every unit in it is named
+        named = {o[1] for o in json.load(open(os.path.join(REPO_ROOT, "engine", "lab", "web", "mekbay_units.json"), encoding="utf-8"))["others"]}
+        if named != set(z.namelist()):
+            print(f"FAIL mekbay_units.json and data/units.zip differ: {sorted(named ^ set(z.namelist()))[:5]} (run tools/make_mekbay_units.py)"); return 1
+        f.write(z.read("units/vehicles/3039u/Manticore Heavy Tank.blk"))
+    r = subprocess.run(["node", js, base, atlas, os.path.join(WEB, "mekbay_units.json"), os.path.join(REPO_ROOT, "data", "unit_twins.tsv"), tank], capture_output=True, text=True, env=env, timeout=900)
     sys.stdout.write(r.stdout); sys.stderr.write(r.stderr[-2000:])
     if "Cannot find module 'playwright'" in r.stderr:
         print("SKIPPED: no Playwright for node"); return 77

@@ -34,8 +34,8 @@ LEFT_OUT = {"DATA_DIR", "NUM_SIMULATIONS", "MAX_TURNS", "SEED", "WORKERS", "DEFA
 # Section 3 STUBS). They stay in engine/defaults/config.json as research knobs for `btsim --set` A/Bs.
 HIDDEN_FOLDERS = {"Gladiator", "Legate", "Hydra", "Placeholders (stubs)"}
 # PASSIVE_BUILDINGS: with CORE_BUILDINGS a real choice (2026-12-22), the old locked line said nothing any more
-# VEHICLES and the ones after it: nothing on the page may show them before the release (INTEGRATION__UNIT_TYPES_SPEC_1.md, G7)
-HIDDEN = {"PRINCESS_GROUP", "PASSIVE_BUILDINGS", "VEHICLES", "SKIDDING", "PROTOS_PER_ACTIVATION", "BOTS_ENTER_ENEMY_HEXES", "LOAD_CARRIERS"}
+# SKIDDING and the ones after it belong to the other unit types (VEHICLES, on the page as "Combined Arms"): knobs for `btsim --set`, or set elsewhere
+HIDDEN = {"PRINCESS_GROUP", "PASSIVE_BUILDINGS", "SKIDDING", "PROTOS_PER_ACTIVATION", "BOTS_ENTER_ENEMY_HEXES", "LOAD_CARRIERS"}
 TECHNICAL = ("VERBOSE",)
 RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "INITIATIVE_DIE", "FORCED_WITHDRAWAL", "DOMINO_DODGE"}
 # the owner, 2026-12-21: Level 1 foliage goes under a Tactical Operations header; passive buildings (the Core Rulebook's building rules are not optional, Core pp.128-136)
@@ -94,6 +94,8 @@ def folder(key):
         return "Bot features", "Duke"
     if key.startswith(GLADIATOR):
         return "Bot features", "Gladiator"
+    if key == "VEHICLES":
+        return "Game setup", "Combined Arms"
     if key in RULES:
         return "Game setup", "Rules"
     if key in CORE:
@@ -122,6 +124,7 @@ def comments():
 PLAYER_TEXT = {
     # Player text (help text pass, Daniel 2026-12-12): players know the BattleTech rules, so a book rule's switch shows its title only ("");
     # a setting that is the program's own (deployment, house rules) says in a line what it does.
+    "VEHICLES": "Adds vehicles, infantry, battle armor, ProtoMechs, QuadVees and Land-Air 'Mechs (new and little tested, expect bugs). Off: only 'Mechs can be chosen and played.",
     "DEPLOYMENT_DEPTH": "How many hexes in from its home edge a unit may start (0: the edge hexes only).",
     "DEPLOYMENT_PLACED": "Place every unit before turn 1 instead of walking it on. Each unit starts where its bot would put it.",
     "DEPLOYMENT_STUCK_DEPTH": "How far in a unit may start when no hex within Deployment depth gives it a way across the map.",
@@ -152,6 +155,8 @@ OVERRIDES = {
 
 
 def humanise(key):
+    if key == "VEHICLES":            # the owner's name for it (2026-12-23)
+        return "Combined Arms"
     words = key.lower().split("_")
     return " ".join([words[0].capitalize()] + words[1:])
 

@@ -188,7 +188,7 @@ fn scratch_id(text: &str) -> String {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
     text.hash(&mut h);
-    format!("_modified/{:016x}.mtf", h.finish())
+    format!("_modified/{:016x}.{}", h.finish(), if btsim_core::unit_kind::is_blk(text) { "blk" } else { "mtf" })
 }
 
 /// A setup made into a plan, from the files held (and the texts of its modified units, held first).
@@ -239,6 +239,8 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
             }
             Ok(run.progress())
         }
+        // who may start aboard or behind whom, for the Configure unit window
+        "berths" => Ok(plan_of(&req["setup"])?.berths()),
         "progress" => Ok(run_of(req)?.progress()),
         "results" => Ok(run_of(req)?.results(req)),
         "cancel" => {
@@ -315,7 +317,7 @@ fn dispatch(name: &str, req: &Value) -> Result<Value, String> {
             let defaults: Value = STATE.with(|s| serde_json::from_str(&s.borrow().paths.memory.as_ref().unwrap().defaults)).map_err(|e| e.to_string())?;
             let cfg = btsim_core::config::Config::from_json(&defaults);
             let db = btsim_core::equipment::EquipmentDb::shared();
-            Ok(json!({"unit": describe::describe_unit(db, &cfg, "(edited)", "custom", text), "structure": describe::unit_structure(db, text), "bins": describe::unit_bins(db, &cfg, text), "start": describe::unit_start(db, &cfg, text), "console": describe::unit_console(db, text), "c3": describe::unit_c3(db, &cfg, text)}))
+            Ok(describe::unit_eval(db, &cfg, text))
         }
         // the build stamp (the commit, set by build_web_lab.py): the online handshake compares it (code review S3)
         "build" => Ok(json!({"build": option_env!("COMBATLAB_BUILD").unwrap_or("unknown"), "engine": "browser"})),
