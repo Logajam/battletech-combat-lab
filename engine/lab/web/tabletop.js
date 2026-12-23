@@ -44,7 +44,7 @@
   function create(host, opts) {
     opts = opts || {};
     const ST = Object.assign({}, DEFAULTS, opts.settings || {});
-    const V = { host, w: 1, h: 1, ins: { l: 0, r: 0, t: 0, b: 0 }, baseH: R * 0.22, cam: Object.assign({ tx: 0, tz: 0, yaw: 0, dist: 1000 }, PRESETS.seat), pending: false, ghostKey: "", disposed: false, occupied: null, focus: null };
+    const V = { host, w: 1, h: 1, ins: { l: 0, r: 0, t: 0, b: 0 }, baseH: R * 0.22, cam: Object.assign({ tx: 0, ty: 0, tz: 0, yaw: 0, dist: 1000 }, PRESETS.seat), pending: false, ghostKey: "", disposed: false, occupied: null, focus: null };
     // THE CANVAS AND ITS RENDERER. Smoothing (antialias) is fixed when a WebGL canvas is made, so turning it off (the automatic quality below)
     // makes a new canvas and renderer in the old one's place; the scene, its shapes and its pictures carry over (each renderer loads them itself).
     V.makeRenderer = (aa) => {
@@ -120,13 +120,14 @@
     V.groundAt = (px, py) => { V.ray.setFromCamera({ x: (px / V.w) * 2 - 1, y: -(py / V.h) * 2 + 1 }, V.camera); const o = new THREE.Vector3(); return V.ray.ray.intersectPlane(V.plane, o) ? o : null; };
     // THE CAMERA'S SIGNATURE is compared number by number against the last one (no string is built): the page projects thousands of points a frame
     // (play_questions.js drawMap), each one asks for the camera first, and a 13-field string made each time was a large part of that cost
+    // `ty` is the height the camera looks at (0 = the table): raised, the camera and its look go up together, level with the units in the air (THE FLYERS, below)
     V.applyCam = () => { const c = V.cam, I = V.ins, M = V.M, a = V.camNum || (V.camNum = new Array(13).fill(NaN));
       const n0 = c.tx, n1 = c.tz, n2 = c.yaw, n3 = c.tilt, n4 = c.dist, n5 = c.persp, n6 = V.w, n7 = V.h, n8 = M ? M.BW : -1, n9 = M ? M.BH : -1, n10 = I.l, n11 = I.r, n12 = I.t, n13 = I.b;
-      if (a[0] === n0 && a[1] === n1 && a[2] === n2 && a[3] === n3 && a[4] === n4 && a[5] === n5 && a[6] === n6 && a[7] === n7 && a[8] === n8 && a[9] === n9 && a[10] === n10 && a[11] === n11 && a[12] === n12 && V.camB === n13) return;
-      a[0] = n0; a[1] = n1; a[2] = n2; a[3] = n3; a[4] = n4; a[5] = n5; a[6] = n6; a[7] = n7; a[8] = n8; a[9] = n9; a[10] = n10; a[11] = n11; a[12] = n12; V.camB = n13; V.camVer = (V.camVer || 0) + 1;
+      if (a[0] === n0 && a[1] === n1 && a[2] === n2 && a[3] === n3 && a[4] === n4 && a[5] === n5 && a[6] === n6 && a[7] === n7 && a[8] === n8 && a[9] === n9 && a[10] === n10 && a[11] === n11 && a[12] === n12 && V.camB === n13 && V.camTy === c.ty) return;
+      a[0] = n0; a[1] = n1; a[2] = n2; a[3] = n3; a[4] = n4; a[5] = n5; a[6] = n6; a[7] = n7; a[8] = n8; a[9] = n9; a[10] = n10; a[11] = n11; a[12] = n12; V.camB = n13; V.camTy = c.ty; V.camVer = (V.camVer || 0) + 1;
       const th = c.tilt * D2R, ps = c.yaw * D2R, cam = V.camera; cam.fov = fovOf(c.persp);
-      cam.position.set(c.tx + Math.sin(th) * Math.sin(ps) * c.dist, Math.cos(th) * c.dist, c.tz + Math.sin(th) * Math.cos(ps) * c.dist);
-      cam.up.set(-Math.sin(ps), 0, -Math.cos(ps)); cam.lookAt(c.tx, 0, c.tz); cam.near = Math.max(1, c.dist * 0.04); cam.far = c.dist * 10 + (V.M ? Math.max(V.M.BW, V.M.BH) * 2 : 0); cam.aspect = V.w / V.h;
+      cam.position.set(c.tx + Math.sin(th) * Math.sin(ps) * c.dist, c.ty + Math.cos(th) * c.dist, c.tz + Math.sin(th) * Math.cos(ps) * c.dist);
+      cam.up.set(-Math.sin(ps), 0, -Math.cos(ps)); cam.lookAt(c.tx, c.ty, c.tz); cam.near = Math.max(1, c.dist * 0.04); cam.far = c.dist * 10 + c.ty * 3 + (V.M ? Math.max(V.M.BW, V.M.BH) * 2 : 0); cam.aspect = V.w / V.h;
       // OVERLAY LAYOUT (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, A4): the panels cover the screen's sides (or top and bottom); the image
       // centre is moved to the middle of the clear area between them, so the camera's target sits there and taps still line up
       { const I = V.ins, dx = (I.l - I.r) / 2, dy = (I.t - I.b) / 2; if (dx || dy) cam.setViewOffset(V.w, V.h, -dx, -dy, V.w, V.h); else cam.clearViewOffset(); }
@@ -135,28 +136,55 @@
     // lava, magma cracks and hazardous liquid move slowly: a light loop at 30 frames a second, only while there is something to move
     V.startAnim = () => { if (V.animOn || V.disposed) return; V.animOn = true; let last = 0; const loop = (now) => { if (V.disposed || !ST.fx || !(V.fx && V.fx.length)) { V.animOn = false; return; } if (now - last > 33 && !V.gesture && !V.pending && !document.hidden) { last = now; V.fxTick(now / 1000); V.renderer.render(V.scene, V.camera); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); };
     V.size = () => { const r = host.getBoundingClientRect(); V.w = Math.max(10, r.width); V.h = Math.max(10, r.height); V.renderer.setSize(V.w, V.h, false); V.canvas.style.width = V.w + "px"; V.canvas.style.height = V.h + "px"; };
-    const clampT = () => { const c = V.cam; if (!V.M) return; c.tx = Math.max(-R, Math.min(V.M.BW + R, c.tx)); c.tz = Math.max(-R, Math.min(V.M.BH + R, c.tz)); c.tilt = Math.max(0, Math.min(70, c.tilt)); c.dist = Math.max(R * 5, Math.min(Math.max(V.M.BW, V.M.BH) * 4, c.dist)); };
+    const clampT = () => { const c = V.cam; if (!V.M) return; c.tx = Math.max(-R, Math.min(V.M.BW + R, c.tx)); c.tz = Math.max(-R, Math.min(V.M.BH + R, c.tz)); c.tilt = Math.max(0, Math.min(70, c.tilt)); c.dist = Math.max(R * 5, Math.min(Math.max(V.M.BW, V.M.BH, V.flyTop()) * 4, c.dist)); c.ty = Math.max(0, Math.min(V.tyMax(), c.ty)); };
+
+    // ---- THE FLYERS (the owner, 2026-12-23: "The bot decided to fly it's vtols higher then i can see easily"). The camera could only look at the table itself: a tap,
+    // a pick and the playback turned it to the hex UNDER a unit, so a VTOL clear of a city's roofs (level 31 on the skyscraper maps) was above the picture, and
+    // nothing could lift the camera to it. It now looks at the flyer, and can rise (`ty`). With nothing in the air all of it is as it was.
+    // flyers(): the units in the air: {hex, x, z, y: the middle of the base, top}
+    V.flyers = () => { if (V.flyKey === V.unitList && V.flyM === V.M && V.flyH === V.baseH) return V.flyL; V.flyKey = V.unitList; V.flyM = V.M; V.flyH = V.baseH; const lv = V.baseH / 2; V.flyL = [];
+      for (const u of (V.M && V.unitList) || []) { const h = u.up > 0 && V.hexOf(u.hex); if (h) V.flyL.push({ hex: u.hex, x: h.x + R * (u.dx || 0), z: h.z + R * (u.dy || 0), y: h.top + lv * (u.up + (u.lv || 2) / 2), top: h.top + lv * (u.up + (u.lv || 2)) }); }
+      return V.flyL; };
+    V.flyTop = () => V.flyers().reduce((m, f) => Math.max(m, f.top), 0);
+    V.tyMax = () => Math.max(V.maxTop || 0, V.flyTop()) + R * 6;
+    // the height of what is at a hex: a flyer's over it, else the table's (as ever)
+    V.heightAt = (label) => V.flyers().reduce((m, f) => (f.hex === label ? Math.max(m, f.y) : m), 0);
+    // the height to look at (for the camera now in V.cam) that has the hex and the flyer over it in the clear area: the nearest to where the player put it
+    // (V.handTy, 0 unless they raised it); both when they fit, else the flyer
+    V.riseFor = (h) => {
+      const c = V.cam, I = V.ins, o = {}, base = V.handTy || 0, fly = V.flyers().filter((f) => f.hex === h.l), m = Math.min(70, (V.h - I.t - I.b) * 0.16), step = R / 2, n = Math.ceil(V.tyMax() / step);
+      const seen = (x, y, z) => { V.P(x, y, z, o); return o.ok && o.d > R * 4 && o.y > I.t + m && o.y < V.h - I.b - m && o.x > I.l && o.x < V.w - I.r; };
+      for (const both of fly.length ? [true, false] : [true]) for (let i = 0; i <= n; i++) for (const s of i ? [1, -1] : [1]) {
+        const ty = base + s * i * step; if (ty < 0 || ty > V.tyMax()) continue;
+        c.ty = ty; V.applyCam(); if ((!both || seen(h.x, h.top, h.z)) && fly.every((f) => seen(f.x, f.top, f.z))) return ty; }
+      return base; };
 
     // ---- fit the camera to a rectangle of the board (world units), leaving room for the info bar and the action cluster
   V.fitRegion = (x0, z0, x1, z1) => { const c = V.cam, I = V.ins, padT = I.t + Math.min(40, V.h * 0.08), padB = I.b + Math.min(40, V.h * 0.08), top = V.maxTop + R * 2.2, pts = [];
     for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [V.bot, top]) pts.push([x, y, z]);
-    c.tx = (x0 + x1) / 2; c.tz = (z0 + z1) / 2; let d = 200; const o = {};
+    // with flyers over it, the camera looks at the height that shows them and the ground from nearest
+    const fly = V.flyers().filter((f) => f.top > R * 3 && f.x > x0 - R && f.x < x1 + R && f.z > z0 - R && f.z < z1 + R), up = fly.reduce((m, f) => Math.max(m, f.top), 0);
+    for (const f of fly) for (const [dx, dz] of [[-R, 0], [R, 0], [0, -R], [0, R]]) pts.push([f.x + dx, f.top, f.z + dz]);
+    c.tx = (x0 + x1) / 2; c.tz = (z0 + z1) / 2; c.ty = 0; V.handTy = 0; let d = 200; const o = {};
     const fits = () => { V.cam.dist = d; V.applyCam(); return pts.every((p) => { V.P(p[0], p[1], p[2], o); return o.ok && o.x > I.l + 6 && o.x < V.w - I.r - 6 && o.y > padT && o.y < V.h - padB; }); };
-    while (!fits() && d < 1e7) d *= 1.1; V.dist0 = d; };
+    let best = null; for (let i = 0; i <= (fly.length ? 6 : 0); i++) { c.ty = up * i / 8; d = 200; while (!fits() && d < 1e7) d *= 1.1; if (!best || d < best[0] * 0.99) best = [d, c.ty]; }
+    [V.dist0, c.ty] = best; c.dist = best[0]; V.applyCam(); };
 
     V.fitAll = () => V.fitRegion(-R, -R, V.M.BW + R, V.M.BH + R);
     // THE CAMERA PANS, IT NEVER SNAPS (Daniel, 2026-11-29, P18 camera item): a move to a new centre or framing glides there in a quarter of a second;
     // any touch of the camera by hand (pan, zoom, turn) stops the glide at once
     V.stopAnim = () => { if (V.camAnim) { cancelAnimationFrame(V.camAnim); V.camAnim = null; } };
     V.glide = (apply) => {
-      const c = V.cam, keys = ["tx", "tz", "dist"], from = {}, to = {}; V.stopAnim(); keys.forEach((k) => { from[k] = c[k]; });
+      const c = V.cam, keys = ["tx", "ty", "tz", "dist"], from = {}, to = {}; V.stopAnim(); keys.forEach((k) => { from[k] = c[k]; });
       apply(); keys.forEach((k) => { to[k] = c[k]; });
       if (keys.every((k) => Math.abs(to[k] - from[k]) < 1e-6) || !V.M) return;
       keys.forEach((k) => { c[k] = from[k]; });
       const t0 = performance.now(), D = 250;
-      const step = (now) => { const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3); keys.forEach((k) => { c[k] = from[k] + (to[k] - from[k]) * e; }); V.request(); V.camAnim = p < 1 ? requestAnimationFrame(step) : null; };
+      const step = (now) => { const p = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - p, 3); keys.forEach((k) => { c[k] = from[k] + (to[k] - from[k]) * e; }); V.request(); V.camAnim = p < 1 ? requestAnimationFrame(step) : null; if (p >= 1) V.reframe(); };
       V.camAnim = requestAnimationFrame(step);
     };
+    // a framing made before its flyers were there, or before they climbed, is made again, if nobody has moved the camera since: V.framed = {again, sig, top}
+    V.reframe = () => { const F = V.framed; if (!F || !V.M || V.aim || V.camAnim || V.gesture) return; if (F.sig !== aimSig()) V.framed = null; else if (V.flyTop() > F.top + 1) F.again(); };
 
     // ---- the board and everything that stays still while the camera moves
   // RETIRE, DON'T DISPOSE AT ONCE (Daniel's second report, 2026-12-16: a ~1 s draw after every rebuild, at any resolution): three.js deletes a
@@ -396,10 +424,10 @@
     // the playback aim (tt.aimStart): the camera looking from the fixed eye (V.aim) at yaw, tilt (degrees); its target is where that look meets the
     // ground, so the eye does not move. aimSig says whether anyone else (the player's hand) has moved the camera since the aim last set it.
     const AIM_NEAR = 2 * R * SQ3, AIM_RATE = 240, AIM_LAG = 0.12;
-    const aimSig = () => { const c = V.cam; return [c.tx, c.tz, c.dist, c.yaw, c.tilt].map((v) => v.toFixed(3)).join(","); };
+    const aimSig = () => { const c = V.cam; return [c.tx, c.ty, c.tz, c.dist, c.yaw, c.tilt].map((v) => v.toFixed(3)).join(","); };
     const aimApply = (yaw, tilt) => {
-      const A = V.aim, c = V.cam, th = tilt * D2R, ps = yaw * D2R, out = A.ey * Math.tan(th);
-      c.yaw = yaw; c.tilt = tilt; c.tx = A.ex - out * Math.sin(ps); c.tz = A.ez - out * Math.cos(ps); c.dist = A.ey / Math.cos(th);
+      const A = V.aim, c = V.cam, th = tilt * D2R, ps = yaw * D2R, eh = A.ey - c.ty, out = eh * Math.tan(th);   // eh: the eye's height over what it looks at
+      c.yaw = yaw; c.tilt = tilt; c.tx = A.ex - out * Math.sin(ps); c.tz = A.ez - out * Math.cos(ps); c.dist = eh / Math.cos(th);
       // no clampT here: its limit on where the target may lie would move the eye when the look runs off the table's edge (tilt is kept to 0..70 by aimStep)
       // DRAW ONLY ON CHANGE: once the camera has turned to the action, the playback's follow keeps calling this every frame; a look that moved
       // the camera by less than the signature shows (0.001) asks for no new frame, so a settled camera leaves the graphics chip idle
@@ -422,15 +450,15 @@
         if (moved.some((l) => { const h = V.M.hexes.get(l); return h && (h.woods || h.jungle || h.rough || h.rubble || h.sand); })) { V.buildProps(); V.request(); } },
       // points the cut-away keeps visible: tiles in front of them fade to glass (step 3 fills this)
       setFocus(list) { V.focus = (list || []).map((f) => { const h = V.hexOf(f.label); return h ? { x: h.x, y: h.top + (f.up || 0), z: h.z, hex: f.label } : null; }).filter(Boolean); V.request(); },
-      fit() { if (!V.M) return; V.size(); V.fitAll(); V.request(); },
+      fit() { if (!V.M) return; V.size(); V.fitAll(); V.framed = { again: () => V.glide(() => tt.fit()), sig: aimSig(), top: V.flyTop() }; V.request(); },
       // the panels' cover of the host (pixels from each edge): the camera frames what is left (Section 14, A4)
       setInsets(ins) { const I = V.ins, n = { l: Math.round(ins.l || 0), r: Math.round(ins.r || 0), t: Math.round(ins.t || 0), b: Math.round(ins.b || 0) }; if (n.l === I.l && n.r === I.r && n.t === I.t && n.b === I.b) return false; V.ins = n; V.request(); return true; },
       // bring a hex to the middle of the clear area, keeping the zoom (a weapon turned on: Section 14, I3)
-      centreOn(label) { const h = V.hexOf(label); if (!h) return; V.glide(() => { V.cam.tx = h.x; V.cam.tz = h.z; clampT(); }); V.request(); },
+      centreOn(label) { const h = V.hexOf(label); if (!h) return; V.glide(() => { V.cam.tx = h.x; V.cam.tz = h.z; clampT(); V.cam.ty = V.riseFor(h); }); V.request(); },
       // spectator playback: the point a fraction t of the way from hex a to hex b, at once (every frame while an attack line grows)
       lookBetween(a, b, t) { const A = V.hexOf(a), B = V.hexOf(b); if (!A || !B) return; V.stopAnim(); V.cam.tx = A.x + (B.x - A.x) * t; V.cam.tz = A.z + (B.z - A.z) * t; clampT(); V.request(); },
-      camGet() { const c = V.cam; return { tx: c.tx, tz: c.tz, dist: c.dist }; },
-      camSet(c) { V.glide(() => { V.cam.tx = c.tx; V.cam.tz = c.tz; V.cam.dist = c.dist; clampT(); }); V.request(); },
+      camGet() { const c = V.cam; return { tx: c.tx, ty: c.ty, tz: c.tz, dist: c.dist }; },
+      camSet(c) { V.glide(() => { V.cam.tx = c.tx; V.cam.tz = c.tz; V.cam.ty = c.ty || 0; V.cam.dist = c.dist; clampT(); }); V.request(); },
       // SPECTATOR PLAYBACK FOLLOWS BY TURNING, NOT BY MOVING (Daniel, 2026-12-16: "I want to Pan and Tilt to follow the action. What is currently
       // happening is Dolly and Truck. The location of the camera stays constant (Unless moved by the player.), It's angle is the variable that
       // changes to track motion."). `aimStart` notes where the camera's eye is; each `aimStep` turns (yaw) and tilts it, from that same eye, toward
@@ -442,7 +470,7 @@
       aimStart() {
         V.stopAnim();                        // a glide still under way would read as a hand on the camera
         const c = V.cam, th = c.tilt * D2R, ps = c.yaw * D2R;
-        V.aim = { ex: c.tx + Math.sin(th) * Math.sin(ps) * c.dist, ey: Math.cos(th) * c.dist, ez: c.tz + Math.sin(th) * Math.cos(ps) * c.dist, yaw: c.yaw, tilt: c.tilt, off: false, sig: "" };
+        V.aim = { ex: c.tx + Math.sin(th) * Math.sin(ps) * c.dist, ey: c.ty + Math.cos(th) * c.dist, ez: c.tz + Math.sin(th) * Math.cos(ps) * c.dist, yaw: c.yaw, tilt: c.tilt, off: false, sig: "" };
         V.aim.sig = aimSig();
       },
       // one frame toward the hex point a fraction t of the way from hex a to hex b; dt = seconds of playback; returns how far (degrees) it still has to turn
@@ -451,9 +479,10 @@
         dt = Math.max(0, +dt || 0);                           // a negative step would turn away from the point, further each frame
         if (aimSig() !== A.sig) { A.off = true; return 0; }   // the player moved the camera
         const c = V.cam, x = P.x + (Q.x - P.x) * t, z = P.z + (Q.z - P.z) * t, dx = A.ex - x, dz = A.ez - z, h = Math.hypot(dx, dz);
+        const ya = V.heightAt(a), down = Math.max(1, A.ey - (ya + (V.heightAt(b || a) - ya) * t));   // how far below the eye it is: a flyer is up in the air, not on its hex
         let yaw = c.yaw, tilt;
-        if (h > AIM_NEAR) { yaw = Math.atan2(dx, dz) / D2R; tilt = Math.atan2(h, A.ey) / D2R; }
-        else { const ps = c.yaw * D2R, along = dx * Math.sin(ps) + dz * Math.cos(ps); tilt = Math.max(0, Math.atan2(along, A.ey) / D2R); }
+        if (h > AIM_NEAR) { yaw = Math.atan2(dx, dz) / D2R; tilt = Math.atan2(h, down) / D2R; }
+        else { const ps = c.yaw * D2R, along = dx * Math.sin(ps) + dz * Math.cos(ps); tilt = Math.max(0, Math.atan2(along, down) / D2R); }
         tilt = Math.max(0, Math.min(70, tilt));
         let dy = ((yaw - c.yaw) % 360 + 540) % 360 - 180;     // the short way round
         const dtl = tilt - c.tilt, left = Math.hypot(dy, dtl), ease = 1 - Math.exp(-dt / AIM_LAG), cap = AIM_RATE * dt;
@@ -476,7 +505,7 @@
         const hs = labels.map((l) => V.hexOf(l)).filter(Boolean); if (!hs.length) return tt.fit();
         const m = (marginHexes || 4) * 1.5 * R, xs = hs.map((h) => h.x), zs = hs.map((h) => h.z); let x0 = Math.min(...xs) - m, x1 = Math.max(...xs) + m, z0 = Math.min(...zs) - m, z1 = Math.max(...zs) + m;
         const minW = 12 * 1.5 * R; if (x1 - x0 < minW) { const c = (x0 + x1) / 2; x0 = c - minW / 2; x1 = c + minW / 2; } if (z1 - z0 < minW * 0.7) { const c = (z0 + z1) / 2; z0 = c - minW * 0.35; z1 = c + minW * 0.35; }
-        V.size(); V.glide(() => V.fitRegion(Math.max(-R, x0), Math.max(-R, z0), Math.min(V.M.BW + R, x1), Math.min(V.M.BH + R, z1))); V.request();
+        V.size(); V.glide(() => { V.fitRegion(Math.max(-R, x0), Math.max(-R, z0), Math.min(V.M.BW + R, x1), Math.min(V.M.BH + R, z1)); V.framed = { again: () => tt.focusOn(labels, marginHexes), sig: aimSig(), top: V.flyTop() }; }); V.request();
       },
       preset(nameKey) { const p = PRESETS[nameKey]; if (!p) return; Object.assign(V.cam, p); clampT(); V.request(); },
       cycleTilt() { const a = [0, 34, 56], n = a.find((x) => x > V.cam.tilt + 3); V.cam.tilt = n === undefined ? a[0] : n; V.request(); },
@@ -486,6 +515,8 @@
       panBy(dx, dy, x, y) { V.stopAnim(); V.applyCam(); const p = local(x, y), g0 = V.groundAt(p.x - dx, p.y - dy), g1 = V.groundAt(p.x, p.y); if (g0 && g1) { V.cam.tx += g0.x - g1.x; V.cam.tz += g0.z - g1.z; clampT(); } V.request(); },
       // right-drag: turn and tilt
       orbitBy(dx, dy) { V.stopAnim(); V.cam.yaw -= dx * 0.4; V.cam.tilt -= dy * 0.3; clampT(); V.request(); },
+      // both buttons held: the camera goes straight up as the mouse goes up, and down with it; what it looks at keeps to the hand's pace on the screen
+      riseBy(dy) { V.stopAnim(); const c = V.cam; c.ty -= dy * 2 * c.dist * Math.tan(fovOf(c.persp) * D2R / 2) / V.h / Math.max(0.4, Math.sin(c.tilt * D2R)); clampT(); V.handTy = c.ty; V.request(); },
       // two fingers at client points a and b (called on every move): pinch, twist and pan together with the ground held under the fingers; two
       // fingers moving up or down together tilt. The first call pins the ground under the fingers; the kind of gesture is decided once both have moved.
       pinch(a, b) {
@@ -516,7 +547,8 @@
       // the units: [{id, hex, facing, torso, tons, colour, mech, mine, prone, sel}] (torso: the way a twisted torso faces, else left out). Each stands on a hex base (a hex, bigger for a heavier 'Mech, as thick as
       // unitHeight()) in its team colour with MegaMek's top-down picture on top, turned to the facing. The page draws the placard, outline and arrows.
       // the page sends the units on every redraw; the same units in the same places, facings and states rebuild nothing
-      setUnits(list) { const k = JSON.stringify(list || []); if (k === V.unitKey && V.units) return; V.unitKey = k; V.unitList = list || []; V.buildUnits(); V.request(); },
+      setUnits(list) { const k = JSON.stringify(list || []); if (k === V.unitKey && V.units) return; V.unitKey = k; V.unitList = list || []; V.buildUnits();
+        V.reframe(); V.request(); },
       // the thickness of a unit's base (world units): marks that belong on top of a unit are drawn this far above its tile
       unitHeight() { return V.baseH; },
       // how far a hex's tile top stands above the table floor (world units): the length of its drop-line
