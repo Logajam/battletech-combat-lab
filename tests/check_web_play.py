@@ -392,6 +392,18 @@ const POLICY = (r) => {
   // GET RESULTS (bug B21): at the end the commit button becomes Get Results, which opens the Lab's Results tab with this one battle
   if (solo.over) {
     if (await page.evaluate(() => document.getElementById('report').style.display === 'block')) await page.locator('[data-act="report-close"]').first().click();
+    // THE REPORT AFTER THE BATTLE (the owner, 2026-12-23: "Show the report button closes it.  Then doesnt reopen it."), with REAL presses (the fault was the click that
+    // follows a press's pointerup): Show the report opens it and closes it, each time; a press elsewhere closes it; Go back in time opens REC with its panel up, and
+    // a press on the REC strip leaves the panel up
+    { const up = () => page.evaluate(() => document.getElementById('report').style.display === 'block'), show = page.locator('#ask [data-act="report"]'), seen = [await up()];
+      for (let i = 0; i < 4; i++) { await show.click(); seen.push(await up()); }
+      await show.click(); await page.locator('#phase, .phtxt').first().click({ force: true }).catch(() => {}); seen.push(await up());
+      if (await up()) await page.evaluate(() => closeReport());
+      await page.locator('#ask [data-act="rec"]').click(); await page.waitForFunction(() => TT.isOpen(), null, { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(300); seen.push(await up());
+      await page.locator('#tt-b').click({ force: true }); seen.push(await up());
+      await page.locator('#tt-strip [data-tt="back"]').click(); seen.push(await up());
+      solo.reopens = seen;
+      await page.evaluate(() => TT.toggle()); await page.evaluate(() => { if (repOpen()) closeReport(); }); }
     solo.getResults = await page.evaluate(() => !!document.querySelector('#ask [data-act="get-results"]'));
     // who played each team, from the order list's branches (play_report.js `teamDrivers`)
     solo.drivers = await page.evaluate(() => { const T = { name: "Red", bot: "gladiator" }, ev = (...b) => b.map((branch) => ({ branch })), c = (by, team = "Red") => [{ team, by }];
@@ -804,6 +816,7 @@ def main():
         ts = so.get("tagShown") or {}
         report(not so.get("designated") or (ts.get("line") and ts.get("html")), f"a TAG attack is in the report, its number's parts spelled out, before the ranged phase (B16; {ts})")
         rs = so.get("results") or {}
+        report(so.get("reopens") == [False, True, False, True, False, False, True, True, True], f"after the battle Show the report opens and closes the report every time, a press elsewhere closes it, and REC's own controls leave it up ({so.get('reopens')})")
         report(so.get("getResults") and rs.get("shown") and rs.get("battles"), f"at the end Get Results opens the Lab's Results tab with the played battle (B21; {so.get('getResults')}, {rs})")
         report("Human" in (rs.get("by") or []) and len(rs.get("by") or []) == 2, f"the Results tab says a person played their team, not the bot its setup is filed under ({rs.get('by')})")
         report(so.get("drivers") == "human gladiator+human+princess human gladiator gladiator+human gladiator+human", f"a team handed over during the game lists everyone who played it ({so.get('drivers')})")
