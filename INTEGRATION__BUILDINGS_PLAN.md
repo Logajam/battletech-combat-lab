@@ -231,6 +231,10 @@ A 1-level building with a 'Mech in it still has room for six other units, as he 
 
 Needs hex sharing (spec S1-S6) and at least one other unit type: **both are in the vehicle code now.**
 
+**ON HOLD since 2026-12-23 11:53 UTC** (the owner: "the vehicle work is currently on hold.  Which means the building work is on hold."), parked on branch `claude/buildings-hybrid` in both repositories, nothing merged, no pull request open. State of the engine checks: the full Rust half was run once, 13 of 15 passed. The two that failed were
+(1) the reference battles `ev_core_buildings_a` and `_c`, because the bots now count the cost of a weak roof (meant; their logs are saved anew), and (2) the wiring index, out of date (written anew, passes). The full set was NOT run again after that. The website half has never passed or failed yet: its first run (the public repository's `checks`, by hand, on this branch) was still going when the work stopped,
+and with it the new page check for the two options in `tests/check_web_ui.py`. Before a merge: join `main`, run everything again, the rule certifications (117 due, Change Record CR-BUILDINGS-HYBRID).
+
 **Built 2026-12-23**, H1 to H4 but for what Section 10 lists; the Change Record's CR-BUILDINGS-HYBRID says how it was checked.
 
 | Step | What | Size |
