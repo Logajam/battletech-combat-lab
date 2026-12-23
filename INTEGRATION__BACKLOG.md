@@ -613,6 +613,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 (higher-level model)".
 
 - **(cr-watch-cards) TEAM CARDS WHILE WATCHING 2026-12-23**: `play_panels.js` `teamCards`, `teamStep`, `fitTeamCards` (does a redraw ever lose a wing's scroll?), `noSeat` (is every way to watch covered, and no game with a player in it?); Change Record CR-WATCH-CARDS.
+- **(cr-report-reopens) THE REPORT AFTER A BATTLE 2026-12-23**: `play_report.js` `outPress` (is there a press that opens the report and is still taken for one outside it?); Change Record CR-REPORT-REOPENS.
 - **(cr-commander-elo) THE COMMANDER TOURNAMENT 2026-12-23**: `tools/commander_elo.py` `ratings` (maximum likelihood) and `report` (are the errors, drawn over whole match-ups, the right ones for "which bot is stronger"?); Change Record CR-COMMANDER-ELO.
 - **(cr-unit-types) VEHICLES 2026-12-22**: `unit_kind.rs` (does any `match` give a vehicle a 'Mech's answer?), `vehicle_tables.rs` / `vehicle_crits.rs` against TW pp.192-198, `flight.rs` (levels, landing, crash), `pathfinder.rs` (flying cost); Change Record CR-UNIT-TYPES.
 - **(cr-unit-types) TW REVIEW, INFANTRY, PROTOMECHS, QUADVEES, LAMS 2026-12-23**: `INTEGRATION__TW_REVIEW.md` against the pages (its first pass was by the session that built the units), `infantry_fire.rs`, `anti_mech.rs`, `proto.rs`, `convert.rs`, `airmech.rs`, and how the merge with the buildings option was settled (`orchestrator.rs`, `pathfinder.rs`, `mech_state.rs`).
