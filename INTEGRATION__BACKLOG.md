@@ -612,6 +612,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-commander-elo) THE COMMANDER TOURNAMENT 2026-12-23**: `tools/commander_elo.py` `ratings` (maximum likelihood) and `report` (are the errors, drawn over whole match-ups, the right ones for "which bot is stronger"?); Change Record CR-COMMANDER-ELO.
 - **(cr-unit-types) VEHICLES 2026-12-22**: `unit_kind.rs` (does any `match` give a vehicle a 'Mech's answer?), `vehicle_tables.rs` / `vehicle_crits.rs` against TW pp.192-198, `flight.rs` (levels, landing, crash), `pathfinder.rs` (flying cost); Change Record CR-UNIT-TYPES.
 - **(cr-unit-types) TW REVIEW, INFANTRY, PROTOMECHS, QUADVEES, LAMS 2026-12-23**: `INTEGRATION__TW_REVIEW.md` against the pages (its first pass was by the session that built the units), `infantry_fire.rs`, `anti_mech.rs`, `proto.rs`, `convert.rs`, `airmech.rs`, and how the merge with the buildings option was settled (`orchestrator.rs`, `pathfinder.rs`, `mech_state.rs`).
 - **(cr-charge-run) CHARGES RUN HEX BY HEX 2026-12-22**: `ranged_combat.rs` `walked_part` / `walk_to` (a run with a step back in it takes any route of its cost: right?), `orchestrator.rs` `set_move_context`, `declare_with_move`; and look at the building pictures ("shots" of the public check run); Change Record CR-CHARGE-RUN.
