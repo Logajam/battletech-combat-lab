@@ -344,7 +344,7 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
     let boosters = m.jump_boosters_on || afoot;
     let driven = crate::convert::driven(m);
     if jump_mp > 0 {
-        for ((x, y, facing), fc) in crate::combat::build_jump_states(&b.board, sx, sy, jump_mp).unwrap() {
+        for (&(x, y, facing), &fc) in b.jump_states(sx, sy, jump_mp).iter() {
             if (boosters && facing != start_facing) || (driven && !(crate::vehicle_move::may_land(m, b.board.info_xy(x, y).unwrap()) && crate::buildings::clears(b, u, (sx, sy), (x, y), jump_mp))) {
                 continue;
             }
@@ -494,9 +494,12 @@ pub struct ReachKey {
     level_limit: terrain_rules::GroundLimit,
     blocked: Vec<Hex>,
     jump_only: Option<bool>,
-    boosters: bool,
-    walk_only: bool,
-    void: bool,
+    /// on jump boosters, may only walk, void-signature, erratic, stunned
+    is: [bool; 5],
+    /// buildings its own men are in
+    closed: Vec<Hex>,
+    /// a unit that is no 'Mech: where such a one may come down asks more about it than stands here
+    who: Option<UnitId>,
 }
 pub type Reached = (Vec<StateKey>, PathNotes);
 
@@ -512,15 +515,24 @@ impl ReachKey {
             level_limit: crate::slips::ground_limit(b, u),
             blocked,
             jump_only: m.jump_only,
-            boosters: m.jump_boosters_on,
-            walk_only: crate::fire_modes::walk_only_for_unjam(m),
-            void: crate::equipment_systems::active_stealth(m).contains(&"void_signature"),
+            is: [
+                m.jump_boosters_on,
+                crate::fire_modes::walk_only_for_unjam(m),
+                crate::equipment_systems::active_stealth(m).contains(&"void_signature"),
+                m.vehicle().is_some_and(|v| v.erratic),
+                m.vehicle().is_some_and(|v| v.stunned(m.turn_number)),
+            ],
+            closed: crate::hybrid_buildings::own_men_inside(b, u),
+            who: Some(u).filter(|_| m.kind_data.is_some()),
         })
     }
 }
 
-/// The most answers `Battle::reach_memo` holds; the oldest goes first.
-const REACH_MEMO_MAX: usize = 16;
+/// The most answers `Battle::reach_memo` holds; the oldest goes first. One for every unit: with fewer than the units that wait
+/// for their move, each answer was dropped just before it was asked for again (16 until 2026-12-23: 24 a side worked them all out for every mover).
+fn reach_memo_max(b: &Battle) -> usize {
+    b.units.len().max(16)
+}
 
 /// `reduced_options` for an enemy (or a friend) whose move is being guessed at: where it could end, no hex left out. Kept until the board or
 /// anything in `ReachKey` changes (speed, 2026-12-22: every unit that moved first worked out every waiting enemy's reach again). With
@@ -541,7 +553,7 @@ pub fn possible_ends(b: &Battle, u: UnitId) -> Reached {
     let (states, notes) = fresh();
     let got = std::sync::Arc::new((states, notes.settled()));
     let mut memo = b.reach_memo.borrow_mut();
-    if memo.len() >= REACH_MEMO_MAX {
+    if memo.len() >= reach_memo_max(b) {
         memo.remove(0);
     }
     memo.push((key, got.clone()));

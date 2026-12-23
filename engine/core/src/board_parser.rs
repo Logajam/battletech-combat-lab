@@ -426,6 +426,21 @@ impl Board {
         (grid.cols, grid.rows, !grid.inside.is_empty())
     }
 
+    /// The hexes of the map no more than `reach` columns and rows from (x, y), each with its coordinates, in the order of `hexes`.
+    pub fn near(&self, x: i64, y: i64, reach: i64) -> Vec<((i64, i64), &Hex)> {
+        let grid = self.grid.get_or_init(|| self.build_grid());
+        let Some((col, row)) = crate::hex_geometry::col_row_of(x, y) else { return Vec::new() };
+        let mut places: Vec<u32> = Vec::new();
+        for c in (col - reach).max(0)..=(col + reach).min(grid.cols - 1) {
+            let (first, last) = ((row - reach).max(0), (row + reach).min(grid.rows - 1));
+            if first <= last {
+                places.extend(grid.at[(c * grid.rows + first) as usize..=(c * grid.rows + last) as usize].iter().filter(|p| **p != u32::MAX));
+            }
+        }
+        places.sort_unstable();
+        places.into_iter().map(|p| self.hexes.get_index(p as usize).unwrap()).map(|(label, h)| (crate::hex_geometry::parse_hex_label(label).unwrap(), h)).collect()
+    }
+
     /// `info_xy` for the place inside a building. Kept out of the way of the other, which every line of sight and every step asks.
     #[cold]
     #[inline(never)]

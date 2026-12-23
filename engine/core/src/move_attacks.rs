@@ -148,7 +148,7 @@ impl MoverIndex {
         let mut jump_hexes = HashSet::default();
         if jump_mp > 0 && start_label.is_some() {
             let (sx, sy) = start_xy.unwrap();
-            jump_hexes = crate::combat::build_jump_states(&b.board, sx, sy, jump_mp).unwrap().keys().map(|(x, y, _)| (*x, *y)).collect();
+            jump_hexes = b.jump_states(sx, sy, jump_mp).keys().map(|(x, y, _)| (*x, *y)).collect();
         }
         MoverIndex { mover, standup_mp, walk, budget, level_limit, ground, jump_mp, start_label, start_xy, jump_hexes, worths: Default::default() }
     }

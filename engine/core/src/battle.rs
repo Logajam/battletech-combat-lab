@@ -258,6 +258,10 @@ pub struct Battle {
     pub table_memo: std::cell::RefCell<crate::fasthash::HashMap<TableKey, std::sync::Arc<crate::pathfinder::MovementTable>>>,
     /// `move_options::reduced_options` answers for a unit whose move is only being thought about; speed only, emptied when the board changes
     pub reach_memo: std::cell::RefCell<Vec<(crate::move_options::ReachKey, std::sync::Arc<crate::move_options::Reached>)>>,
+    /// the route a person is drawing, waypoint by waypoint (`drawn_route::chains`); speed only, emptied when the board changes
+    pub drawing: std::cell::RefCell<Option<crate::drawn_route::Drawing>>,
+    /// where a jump of so many MP from a hex may come down (`jump_states`); speed only, emptied when the board changes
+    pub jump_memo: std::cell::RefCell<Vec<((i64, i64, i64), std::sync::Arc<JumpStates>)>>,
     /// `move_options::walk_on` answers for the units still coming onto the board; speed only, emptied when the board changes and when a turn starts
     pub walk_on_memo: std::cell::RefCell<Vec<(crate::move_options::WalkOnKey, std::sync::Arc<crate::move_options::WalkOn>)>>,
     pub los_memo: std::cell::RefCell<crate::fasthash::HashMap<((i64, i64), (i64, i64), crate::los::Height, crate::los::Height), Option<crate::move_eval::PairInfo>>>,
@@ -270,6 +274,9 @@ pub struct Battle {
     pub far_reaching: std::cell::RefCell<Option<std::rc::Rc<Vec<UnitId>>>>,
     pub los_old: std::cell::RefCell<crate::fasthash::HashMap<((i64, i64), (i64, i64), crate::los::Height, crate::los::Height), Option<crate::move_eval::PairInfo>>>,
 }
+
+/// (x, y, facing) a jump may end in -> hexes jumped.
+pub type JumpStates = crate::fasthash::IndexMap<(i64, i64, i64), i64>;
 
 /// `Battle::table_memo`'s key: (x, y, facing, MP budget, backward MP, level limit, blocked hexes sorted).
 pub type TableKey = (i64, i64, i64, i64, Option<i64>, crate::terrain_rules::GroundLimit, Vec<(i64, i64)>);
@@ -297,9 +304,30 @@ impl Battle {
         self.los_old.borrow_mut().clear();
         self.table_memo.borrow_mut().clear();
         self.reach_memo.borrow_mut().clear();
+        self.jump_memo.borrow_mut().clear();
+        *self.drawing.borrow_mut() = None;
         self.walk_on_memo.borrow_mut().clear();
         self.board.psr_terrain = Default::default();
         self.board.hazard_terrain = Default::default();
+    }
+
+    /// `combat::build_jump_states` from a unit's own hex, kept: a bot asks it four times over one move, and once more for every unit that thinks about it.
+    pub fn jump_states(&self, x: i64, y: i64, jump_mp: i64) -> std::sync::Arc<JumpStates> {
+        let fresh = || std::sync::Arc::new(crate::combat::build_jump_states(&self.board, x, y, jump_mp).unwrap());
+        let kept = self.jump_memo.borrow().iter().find(|(k, _)| *k == (x, y, jump_mp)).map(|(_, s)| s.clone());
+        if let Some(got) = kept {
+            if crate::fasthash::check_caches() {
+                assert!(got.iter().eq(fresh().iter()), "the kept jumps from ({}, {}) went stale", x, y);
+            }
+            return got;
+        }
+        let got = fresh();
+        let mut memo = self.jump_memo.borrow_mut();
+        if memo.len() >= self.units.len().max(4) {
+            memo.remove(0);
+        }
+        memo.push(((x, y, jump_mp), got.clone()));
+        got
     }
 
     /// The movement search of one kind of mover on this battle's board, for a caller that needs many tables of it and keeps none (`movement_table` for one).
@@ -404,6 +432,8 @@ impl Battle {
             los_old: Default::default(),
             table_memo: Default::default(),
             reach_memo: Default::default(),
+            jump_memo: Default::default(),
+            drawing: Default::default(),
             walk_on_memo: Default::default(),
         }
     }
