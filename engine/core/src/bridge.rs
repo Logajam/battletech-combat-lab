@@ -816,6 +816,7 @@ fn call(b: &mut Battle, bots: &mut dyn BotSet, method: &str, a: &Value) -> Value
             let open: Vec<crate::carriers::Berth> = a["open"].as_array().into_iter().flatten().map(|x| crate::carriers::Berth { unit: x[0].as_u64().unwrap() as UnitId, outside: x[1].as_bool().unwrap_or(false) }).collect();
             json!(bots.choose_board(b, a["unit"].as_u64().unwrap() as UnitId, &open))
         }
+        "choose_clear_jam" => json!(bots.choose_clear_jam(b, a["unit"].as_u64().unwrap() as UnitId)),
         "choose_erratic" => json!(bots.choose_erratic(b, a["unit"].as_u64().unwrap() as UnitId)),
         "choose_spot" => match bots.choose_spot(b, a["unit"].as_u64().unwrap() as UnitId) {
             Some((target, fires)) => json!([target, fires]),
@@ -1222,6 +1223,9 @@ impl BotSet for Recorder<'_> {
     fn choose_board(&mut self, b: &mut Battle, carrier: UnitId, open: &[crate::carriers::Berth]) -> Vec<UnitId> {
         let list: Vec<Value> = open.iter().map(|o| json!([o.unit, o.outside])).collect();
         self.run(b, "choose_board", json!({"unit": carrier, "open": list})).as_array().into_iter().flatten().filter_map(|x| x.as_u64()).map(|x| x as UnitId).collect()
+    }
+    fn choose_clear_jam(&mut self, b: &mut Battle, u: UnitId) -> bool {
+        self.run(b, "choose_clear_jam", json!({"unit": u})).as_bool().unwrap_or(false)
     }
     fn choose_erratic(&mut self, b: &mut Battle, u: UnitId) -> bool {
         self.run(b, "choose_erratic", json!({"unit": u})).as_bool().unwrap_or(false)

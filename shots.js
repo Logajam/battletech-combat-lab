@@ -5,7 +5,7 @@ const B = [M+'Marauder MAD-3R.mtf', M+'Thunderbolt TDR-5S.mtf', M+'Griffin GRF-1
 const G = [M+'BattleMaster BLR-1G.mtf', M+'Archer ARC-2R.mtf', 'manticore.blk', M+'Locust LCT-1V.mtf'];
 const setup = (r, b, g) => ({ teams: [{ name: 'Spectator', bot: 'human', units: [] }, { name: 'Red', colour: '#c00000', bot: 'gladiator', units: r.map(u) }, { name: 'Blue', colour: '#0000c0', bot: 'princess', units: b.map(u) }, ...(g ? [{ name: 'Green', colour: '#00a000', bot: 'princess', units: g.map(u) }] : [])],
   board: '16x17_Scattered_Woods.board', battles: 1, seed: 1, max_turns: 100, options: { VEHICLES: true } });
-const base0 = 'http://127.0.0.1:8123/play.html?view=top'; const log = []; const say = (...a) => { console.log(...a); log.push(a.map((x) => typeof x === 'string' ? x : JSON.stringify(x)).join(' ')); };
+const log = []; const say = (...a) => { console.log(...a); log.push(a.map((x) => typeof x === 'string' ? x : JSON.stringify(x)).join(' ')); };
 (async () => {
   const srv = spawn('engine/target/release/combatlab', ['--no-browser', '--port', '8123'], { stdio: 'inherit' });
   // the page as it is on main, for the before pictures and the comparisons
@@ -27,11 +27,13 @@ const base0 = 'http://127.0.0.1:8123/play.html?view=top'; const log = []; const 
     await page.close();
   };
   const status = () => { tabSetWing('L', { tab: 'Status' }); tabSetWing('R', { tab: 'Status' }); openInsp('Team', null, null, ''); }, team = () => { UI.insp.open = 0; tabSetWing('L', { tab: 'Team' }); tabSetWing('R', { tab: 'Team' }); UI.last = null; };
-  await run('replay', setup(R.slice(0, 4), B.slice(0, 4)), 2, async (page, cap) => {
-    await page.evaluate(() => { PB.speed = 60; PB.paused = false; }); await page.waitForFunction(() => S.over && S.end && S.end.replay, null, { timeout: 120000 });
-    await page.evaluate(() => localStorage.setItem('bm_replay', JSON.stringify({ record: S.end.replay, setup: S.setup, orders: S.end.orders || null, seed: S.end.seed })));
-    await page.goto(base0 + '&replay=1'); await page.waitForFunction(() => document.body.classList.contains('tt-replay') && S.units.length, null, { timeout: 30000 }); await page.waitForTimeout(1500);
-    await cap('replay-1366', 1366, 650); for (let i = 0; i < 3; i++) { await page.click('[data-tt="bigback"]'); await page.waitForTimeout(200); } await cap('replay-back-1366', 1366, 650);
-  });
+  await Promise.all([
+    run('8v8', setup(R, B), 5, async (page, cap) => {
+      await cap('8v8-wings-1920', 1920, 950); await cap('8v8-wings-1536', 1536, 730); await cap('8v8-wings-1366', 1366, 650);
+      await cap('8v8-wings-1366-tapped', 1366, 650, () => { UI.last = { kind: 'unit', id: 1 }; });
+      await cap('8v8-insp-1920', 1920, 950, status); await cap('8v8-insp-1366', 1366, 650); await cap('8v8-insp-1366-full', 1366, 650, () => { UI.insp.open = 2; });
+      await cap('8v8-phone-side', 844, 390, team); await cap('8v8-phone-up', 390, 844); await cap('8v8-phone-up-wings', 390, 844, () => { UI.wing = { L: 1, R: 1 }; }); await cap('8v8-phone-up-insp', 390, 844, () => { UI.wing = { L: 0, R: 0 }; openInsp('Team', null, null, ''); UI.insp.open = 2; });
+    }),
+  ]);
   srv0.kill(); fs.writeFileSync('out/log.txt', log.join('\n')); await b.close(); srv.kill();
 })();
