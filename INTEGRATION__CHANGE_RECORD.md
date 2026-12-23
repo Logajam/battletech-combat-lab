@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-COMMANDER-LIST) - The Team window says Commander, and Human is first
+The owner, 2026-12-23: "instead of bot change it to commander.  Put human at the top, Then the bots in order of elo." Done: the word in the team box and in the Configure team window (its notes too), and Human at the top of both lists (`engine/lab/src/main.rs` `info`). On a phone held sideways the
+labels' column is 30 px wider, so the longer word fits. The setup's own word stays `bot`, so saved games and run files open as before. `tests/check_web_ui.py` checks the word, the order and that nothing is cut off on three screen sizes. The bots' order follows from a tournament (next entry). Battles unchanged.
+
 ### 2026-12-23 (CR-BUILDINGS-NOTES-2) - No shots into one's own hex, buildings included
 The owner, 2026-12-23: "Non infantry units can not shoot into their own hexes, and I'm not going to make an exception." So in the hybrid a 'Mech or tank has pods, and a 'Mech its stomp, against infantry anywhere in its own building. He confirmed the readings of rows 17, 33, 41, 46 and 48. Asked, no answer yet: infantry's damage to a civilian building, a platoon's hits on a building, blasts on infantry in a Hardened one. Documents only.
 

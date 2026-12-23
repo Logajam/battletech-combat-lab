@@ -306,7 +306,7 @@ fn api(lab: &Lab, name: &str, req: &Value) -> Result<Value, String> {
     match name {
         "info" => Ok(json!({
             // "human" is a team the person plays (Play button); a batch of simulations cannot include one
-            "bots": runs::BOTS.iter().copied().chain(["human"]).collect::<Vec<_>>(),
+            "bots": std::iter::once("human").chain(runs::BOTS).collect::<Vec<_>>(),   // the Commander list, in order (the owner, 2026-12-23: "Put human at the top")
             "cores": std::thread::available_parallelism().map_or(1, |n| n.get()),
             "default_board": "16x17_Grassland_1.board",
             "project": lab.paths.root.display().to_string(),
