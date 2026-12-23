@@ -3,7 +3,7 @@ on:
   push:
     branches: [claude/watch-team-cards-shots]
 permissions:
-  contents: read
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -17,6 +17,7 @@ jobs:
       - run: npm install -g playwright && npx playwright install --with-deps chromium
       - run: cargo build --release --manifest-path engine/Cargo.toml -p combatlab
       - run: cp engine/core/tests/vehicles/*.blk data/ && mkdir -p out && NODE_PATH=$(npm root -g) node shots.js
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: shots, path: out }
+      - if: always()
+        run: |
+          cd out && git init -q && git add . && git -c user.name=shots -c user.email=shots@users.noreply.github.com commit -qm "trial pictures"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/claude/watch-team-cards-pictures
