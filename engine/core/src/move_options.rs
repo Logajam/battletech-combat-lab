@@ -21,6 +21,8 @@ pub type StateKey = (i64, i64, i64, i64, &'static str, i64);
 pub struct PathNotes {
     pub psrs: HashMap<StateKey, i64>,
     pub hazard: HashMap<StateKey, f64>,
+    /// what the sideslips of a Flank move may cost (slips.rs); empty for a unit or a bot that does not count them
+    pub slips: HashMap<StateKey, f64>,
 }
 
 impl PathNotes {
@@ -43,6 +45,24 @@ impl PathNotes {
         } else if self.hazard.contains_key(&key) {
             self.hazard.insert(key, 0.0);
         }
+    }
+}
+
+impl PathNotes {
+    /// The least a Flank move's sideslips may cost, over the ways to this state (as `note` keeps the least hazard).
+    fn note_slip(&mut self, key: StateKey, table: &crate::pathfinder::MovementTable, mp: i64) {
+        if key.4 == "Run" {
+            let cost = table.slips.get(&(key.0, key.1, key.2)).and_then(|c| c.get(&mp)).copied().unwrap_or(0.0);
+            self.slips.entry(key).and_modify(|old| *old = old.min(cost)).or_insert(cost);
+        }
+    }
+    /// The rolls on the way to this state, for `reduced_options`: none where they are slips and priced, for then their price says it all.
+    fn rolls(&self, key: &StateKey) -> i64 {
+        if self.slips.is_empty() { self.psrs.get(key).copied().unwrap_or(0) } else { 0 }
+    }
+    /// The hazard and the slips of the way to this state, as one expected loss.
+    fn loss(&self, key: &StateKey) -> f64 {
+        self.hazard.get(key).copied().unwrap_or(0.0) + if self.slips.is_empty() { 0.0 } else { self.slips.get(key).copied().unwrap_or(0.0) }
     }
 }
 
@@ -101,6 +121,7 @@ impl Opt {
 /// prepare_options: _Option objects for (x, y, facing, fc, mode, mp_spent) tuples; states with no labeled hex are dropped.
 pub fn prepare_options(b: &Battle, u: UnitId, options: &[StateKey]) -> Vec<Opt> {
     let m = &b.units[u];
+    let behind = crate::slips::behind(b, u);
     let mut out = Vec::with_capacity(options.len());
     for &(x, y, facing, fc, mode, mp_spent) in options {
         let Ok(label) = hex_geometry::hex_label(x, y) else { continue };
@@ -115,7 +136,7 @@ pub fn prepare_options(b: &Battle, u: UnitId, options: &[StateKey]) -> Vec<Opt> 
             mp_spent,
             amm: crate::combat::amm_of(m, mode),
             move_heat: crate::heat::movement_heat(m, mode, fc),
-            tmm: fc_to_tmm(fc, mode == "Jump").unwrap() + target_size_modifier(m),
+            tmm: fc_to_tmm(fc + behind, mode == "Jump").unwrap() + target_size_modifier(m),
             void_mod: crate::equipment_systems::void_signature_modifier(m, Some(fc), Some(mp_spent)),
         });
     }
@@ -196,7 +217,7 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
         if standup { stand_mode(spent, stand_walk) } else { classify_movement_mode(spent, walk) }
     };
     let standup_flag = standup_mp.is_some();
-    let level_limit = crate::mech_state::ground_limit(m);
+    let level_limit = crate::slips::ground_limit(b, u);
     let mut seen: HashSet<StateNo> = HashSet::default();
     let blocked = blocked_hexes(b, u);
     let mut mode_standup_flag = standup_flag;
@@ -218,8 +239,11 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
                 if let Some(p) = psrs {
                     notes.note(key, p[mp_spent], hz.and_then(|h| h.get(mp_spent)).copied().unwrap_or(0.0));
                 }
+                if level_limit.slips.is_some() {
+                    notes.note_slip(key, &table, *mp_spent);
+                }
                 if seen.insert(state_no_xy(&key)) {
-                    out.push((key, notes.psrs.get(&key).copied().unwrap_or(0), notes.hazard.get(&key).copied().unwrap_or(0.0)));
+                    out.push((key, notes.rolls(&key), notes.loss(&key)));
                 }
             }
         }
@@ -309,7 +333,7 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
     let mut seen: HashSet<StateNo> = HashSet::default();
     let mut out = Vec::new();
     let blocked = blocked_hexes(b, u);
-    let level_limit = crate::mech_state::ground_limit(m).on_board();
+    let level_limit = crate::slips::ground_limit(b, u).on_board();
     let afoot = m.infantry().is_some();
     for label in edge {
         let Some((label, cost)) = crate::buildings::way_on(b, u, label, run) else { continue };
@@ -332,8 +356,11 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes) 
                         let (a, r) = p[spent];
                         notes.note(key, (a + ea, r + er), hz.and_then(|h| h.get(spent)).copied().unwrap_or(0.0) + eh);
                     }
+                    if level_limit.slips.is_some() {
+                        notes.note_slip(key, &table, *spent);
+                    }
                     if seen.insert(state_no_xy(&key)) {
-                        out.push((key, notes.psrs.get(&key).copied().unwrap_or(0), notes.hazard.get(&key).copied().unwrap_or(0.0)));
+                        out.push((key, notes.rolls(&key), notes.loss(&key)));
                     }
                 }
             }
@@ -418,7 +445,7 @@ impl ReachKey {
             hex: m.hex.clone()?,
             facing: m.facing.clone(),
             mp: [compute_walk_mp(m), compute_running_mp(m), crate::water::jump_mp(b, u)],
-            level_limit: crate::mech_state::ground_limit(m),
+            level_limit: crate::slips::ground_limit(b, u),
             blocked,
             jump_only: m.jump_only,
             boosters: m.jump_boosters_on,

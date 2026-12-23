@@ -489,7 +489,17 @@ impl Side {
         out
     }
 
-    /// Expected fall damage from this move's PSRs.
+    /// What the sideslips on the way there may cost (slips.rs).
+    fn slip_cost(&self, mode: &str, fc: i64, label: &str, facing: &str, mp: i64) -> f64 {
+        if mode != "Run" || self.notes.slips.is_empty() {
+            return 0.0;
+        }
+        let (x, y) = hex_geometry::parse_hex_label(label).unwrap();
+        let f = hex_geometry::compass_to_facing(facing).unwrap();
+        self.notes.slips.get(&(x, y, f, fc, "Run", mp)).copied().unwrap_or(0.0)
+    }
+
+    /// Expected fall damage from this move's PSRs, and what its sideslips may cost.
     pub fn psr_cost(&self, b: &Battle, mode: &str, fc: i64, label: &str, facing: &str, mp: i64) -> f64 {
         let mut cost = 0.0;
         if mode == "Run" && fc >= 1 {
@@ -498,6 +508,7 @@ impl Side {
             cost = self.psr_jump;
         }
         cost += self.spot_hazard(b, mode, fc, label, Some(facing), Some(mp));
+        cost += self.slip_cost(mode, fc, label, facing, mp);
         let Some((fail, fall)) = self.terrain else { return cost };
         if mode == "Jump" {
             let depth = crate::water::depth_at(&b.board, Some(label));
@@ -686,8 +697,18 @@ fn bracket(distance: i64, r: &crate::equipment::WeaponRange) -> i64 {
     }
 }
 
-/// _safest: the prepared states with the least hazard damage.
+/// How much of its life a unit that only closes in may stake on a sideslip, over the least it must.
+const CLOSING_STAKE: f64 = 0.05;
+
+/// _safest: the prepared states with the least hazard damage, and with no more than `CLOSING_STAKE` to lose in a sideslip (slips.rs).
 fn safest<O: std::borrow::Borrow<Opt>>(b: &Battle, side: &Side, options: Vec<O>) -> Vec<O> {
+    let options = if side.notes.slips.is_empty() {
+        options
+    } else {
+        let cost = |o: &Opt| side.slip_cost(o.mode, o.fc, &o.label, o.facing_compass, o.mp_spent);
+        let most = options.iter().map(|o| cost(o.borrow())).fold(f64::INFINITY, f64::min) + CLOSING_STAKE * effective_hp(b, side.unit);
+        options.into_iter().filter(|o| cost(o.borrow()) <= most).collect()
+    };
     if options.is_empty() || !side.hazard_terrain {
         return options;
     }

@@ -66,6 +66,7 @@ pub mod combat;
 pub mod expected_damage;
 pub mod weapon_selection;
 pub mod physical_gear;
+pub mod slips;
 pub mod small_blocks;
 pub mod smoke;
 pub mod hex_munitions;

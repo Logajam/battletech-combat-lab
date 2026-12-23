@@ -35,7 +35,7 @@ LEFT_OUT = {"DATA_DIR", "NUM_SIMULATIONS", "MAX_TURNS", "SEED", "WORKERS", "DEFA
 HIDDEN_FOLDERS = {"Gladiator", "Legate", "Hydra", "Placeholders (stubs)"}
 # PASSIVE_BUILDINGS: with CORE_BUILDINGS a real choice (2026-12-22), the old locked line said nothing any more
 # SKIDDING and the ones after it belong to the other unit types (VEHICLES, on the page as "Combined Arms"): knobs for `btsim --set`, or set elsewhere
-HIDDEN = {"PRINCESS_GROUP", "PASSIVE_BUILDINGS", "SKIDDING", "PROTOS_PER_ACTIVATION", "BOTS_ENTER_ENEMY_HEXES", "LOAD_CARRIERS"}
+HIDDEN = {"PRINCESS_GROUP", "PASSIVE_BUILDINGS", "SKIDDING", "PROTOS_PER_ACTIVATION", "BOTS_ENTER_ENEMY_HEXES", "BOTS_COUNT_SLIPS", "LOAD_CARRIERS"}
 TECHNICAL = ("VERBOSE",)
 RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "INITIATIVE_DIE", "FORCED_WITHDRAWAL", "DOMINO_DODGE"}
 # the owner, 2026-12-21: Level 1 foliage goes under a Tactical Operations header; passive buildings (the Core Rulebook's building rules are not optional, Core pp.128-136)

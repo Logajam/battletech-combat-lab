@@ -296,9 +296,9 @@ that Actions minutes are available on the private repo (free tier: 2,000 a month
 ## T15. Low-poly reference models: the other 31 'Mechs (Opus; the AI sheets are in)
 
 **Where it stands (2026-12-23): read this first.** The owner's direction: HD models are for study only; the product is generic low-poly 'Mechs from a small shared set of blocks, "a recipe for every
-official mech, and allow unknown mechs to be hashed so the same type is recognizable". All 35 drawings are measured (`reference_art/sizes/`) and built. NEXT, in order: (1) more blocks where all look alike:
-heads first (25 of 35 share one helmet), then bodies and upper arms, picked per unit from the drawing; (2) a second blind judge on the same pages (`reference_art/experiments/library_judge/`); (3) redo
-`tools/lowpoly_hashed.py`: the hash picks one of the MEASURED sets of proportions, then blocks, not sizes by rule; run it on every unit file; (4) joints of the generic models that clip.
+official mech, and allow unknown mechs to be hashed so the same type is recognizable". The process is written down:
+`reference_art/PROCESS.md`; the 35 drawings of `originals/` have been through it. NEXT, in order: (1) the next batch of drawings, `reference_art/tro_art/` (88 of TRO 3050 Upgrade; the owner's other session adds more), judged
+together with the units `tools/lowpoly_judge.py status` lists as open; (2) redo `tools/lowpoly_hashed.py`: the hash picks one of the MEASURED sets of proportions, then blocks, not sizes by rule; run it on every unit file; (3) joints of the generic models that clip.
 
 
 Daniel, 2026-11-16 (session 27). Redraw each 'Mech of the TRO 3025 extract as a low-poly model: five orthographic views, one
