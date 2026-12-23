@@ -13,6 +13,22 @@ const $ = (id) => document.getElementById(id);
 // letters that do not come apart spelled out, used on both the words typed and the names searched
 const FOLD_LETTERS = { "ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "đ": "d", "ł": "l", "þ": "th", "ð": "d", "ı": "i" };
 const foldText = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[øæœßđłþðı]/g, (c) => FOLD_LETTERS[c]);
+// SEARCH BY NAME, old names included: the words typed must all stand in ONE of a unit's names: its own, or that of a file it stands for (`also`,
+// tools/unit_twins.py), so that words of two different old names never make a hit. "" = its own name fits, a text = the old name that does, null = none.
+// A squad's size in the old battle armor names ("(Sqd5)") is not part of a name any more and is passed over
+const nameWords = (typed) => foldText(typed).replace(/\(?\bsq[dn]\s*\d\b\)?/g, " ").split(/\s+/).filter(Boolean);
+const NAME_TEXTS = new WeakMap();
+function nameHit(u, words) {
+  let t = NAME_TEXTS.get(u);
+  if (!t) NAME_TEXTS.set(u, t = [[foldText(`${u.chassis || ""} ${u.clanname || ""} ${u.model || ""} ${u.name}`), ""], ...(u.also ? u.also.split(" | ").map((x) => [foldText(x), x]) : [])]);
+  const hit = t.find(([x]) => words.every((w) => x.includes(w)));
+  return hit ? hit[1] : null;
+}
+// the note beside a unit found by an old name, "was ...": without the start it shares with the unit's name now, which the row shows anyway; "" = no note
+function wasNote(u, words) {
+  const was = words.length ? nameHit(u, words) : ""; if (!was) return "";
+  const c = u.chassis || ""; return `was ${c && was.startsWith(c + " ") ? was.slice(c.length + 1) : was}`;
+}
 const NAMED = [["Red", "#c00000"], ["Blue", "#0000c0"], ["Green", "#007000"], ["Yellow", "#b89000"], ["Purple", "#800080"], ["Orange", "#d05800"], ["Teal", "#007878"], ["Grey", "#606060"]];
 const STORE = "battlerom.setup.v2";
 const CLASSES = { light: [20, 35], medium: [40, 55], heavy: [60, 75], assault: [80, 100], superheavy: [101, 999] };
@@ -75,7 +91,7 @@ function c3Increase(t, ui) {
 const sideName = (t, ui) => (t.units.length > 1 ? `${t.name} ${ui + 1}` : t.name);
 
 function unitBv(u) {
-  const base = u.mtf ? u.bv : (lab.byId.get(u.id) || {}).bv;        // a modified unit carries its own BV
+  const base = UT.bv(u, u.mtf ? u.bv : (lab.byId.get(u.id) || {}).bv);        // a modified unit carries its own BV
   if (base == null) return null;
   const table = lab.info.skill_table;
   if (!table) return base;
@@ -121,7 +137,7 @@ function setup() {
       units: t.units.map((u) => ({ ...(u.mtf ? { unit: u.base || u.id, mtf_text: u.mtf } : { unit: u.id }), ...(u.custom ? { custom: u.src || "custom" } : {}), gunnery: u.gunnery, piloting: u.piloting,
         ...(u.ammo && Object.keys(u.ammo).length ? { ammo: u.ammo } : {}),
         ...(u.start && Object.keys(u.start).length ? { start: u.start } : {}),
-        ...(u.crew2 ? { crew2: u.crew2 } : {}),
+        ...(u.crew2 ? { crew2: u.crew2 } : {}), ...UT.aboardOut(t, u), ...UT.suitsOut(u),
         ...(u.c3 && u.c3.net ? { c3: { net: u.c3.net } } : u.c3 && u.c3.parent_ui != null ? { c3: { parent: sideName(t, u.c3.parent_ui) } } : {}) })),
       zone: zoneOf(t, ti) })),
     // the Core Rulebook mode walks every team on from its own chosen side too (Daniel, 2026-12-12: "Would still be constrained by the starting sides chosen per team")
@@ -151,11 +167,12 @@ function c3FromSetup(t, c3) {
   return i >= 0 ? { parent_ui: i } : undefined;
 }
 // a unit entry keeps the ammunition chosen for its bins (N5)
-const withAmmo = (entry, ammo, c3, start, crew2) => (entry ? { ...entry, ...(crew2 ? { crew2 } : {}), ...(ammo && Object.keys(ammo).length ? { ammo } : {}), ...(c3 ? { c3 } : {}), ...(start && Object.keys(start).length ? { start } : {}) } : entry);
+const withAmmo = (entry, ammo, c3, start, crew2, aboard, suits) => (entry ? { ...entry, ...(suits ? { suits } : {}), ...(aboard != null ? { aboard } : {}), ...(crew2 ? { crew2 } : {}), ...(ammo && Object.keys(ammo).length ? { ammo } : {}), ...(c3 ? { c3 } : {}), ...(start && Object.keys(start).length ? { start } : {}) } : entry);
 
 function unitEntry(id, g = 4, p = 5) {
   const u = lab.byId.get(id);
-  return u && { id, name: u.name, tons: u.tons, bv: u.bv, gunnery: g, piloting: p };
+  if (!u) return UT.newcomer(id, g, p);
+  return { id, name: u.name, tons: u.tons, bv: u.bv, gunnery: g, piloting: p };
 }
 
 function restore() {
@@ -163,7 +180,7 @@ function restore() {
   try { saved = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { saved = null; }
   if (DEMO) saved = null;     // the demo always opens on the setup its results came from
   if (saved && saved.teams && saved.teams.length >= 2) {
-    lab.teams = saved.teams.map((t) => ({ ...t, units: t.units.map((u) => withAmmo(u.mtf ? modifiedEntry(u.mtf, u.base || u.id, u.gunnery, u.piloting, { bv: u.bv, custom: u.custom, src: u.src }) : unitEntry(u.id, u.gunnery, u.piloting), u.ammo, u.c3, u.start, u.crew2)).filter(Boolean) }));
+    lab.teams = saved.teams.map((t) => ({ ...t, units: t.units.map((u) => withAmmo(u.mtf ? modifiedEntry(u.mtf, u.base || u.id, u.gunnery, u.piloting, { bv: u.bv, custom: u.custom, src: u.src }) : unitEntry(u.id, u.gunnery, u.piloting), u.ammo, u.c3, u.start, u.crew2, u.aboard, u.suits)).filter(Boolean) }));
     lab.map = { ...lab.map, ...saved.map };
     // a page saved before the single-board choice went (2026-12-21) comes back as a 1 x 1 grid holding that board
     if (lab.map.mode === "one") Object.assign(lab.map, { mode: "stitch", cols: 1, rows: 1, cells: [lab.map.one || null], cell: 0 });

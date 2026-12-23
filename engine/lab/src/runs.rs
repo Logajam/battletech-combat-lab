@@ -122,6 +122,14 @@ fn scenario_one(setup: &Value, catalog: &Catalog, paths: &SetupPaths, zones: Opt
                 }
                 entry["start"] = Value::Object(st.clone());
             }
+            // who infantry starts aboard of, or a trailer behind (a side name; "": nobody; setup.rs `aboard`)
+            if let Some(a) = u["aboard"].as_str() {
+                entry["aboard"] = json!(a);
+            }
+            // how many suits a battle armor squad has (setup.rs `suits`)
+            if let Some(n) = u["suits"].as_i64() {
+                entry["suits"] = json!(n.clamp(1, 6));
+            }
             // the C3 link set in the Configure team window ({"parent": "<side name>"} or {"net": "<C3i network>"}; c3.rs)
             if let Some(c3) = u["c3"].as_object().filter(|c| !c.is_empty()) {
                 if c3.iter().any(|(k, v)| !["parent", "net"].contains(&k.as_str()) || !v.is_string()) {
@@ -359,6 +367,19 @@ impl Plan {
             labels.insert(name, json!(if place { "Centre (own ground)".to_string() } else { zone_label(&boxes, walk_on) }));
         }
         (Value::Object(zones), Value::Object(labels))
+    }
+
+    /// Who may start aboard or behind whom: {side name: {"open": [side names], "auto": side name or null}} for every infantry unit and trailer
+    /// (the engine's own rules: carriers.rs `at_start`).
+    pub fn berths(&self) -> Value {
+        let mut b = self.boards[0].1.battle(Box::new(btsim_core::battle::TapeDice::new(vec![])));
+        let list = btsim_core::carriers::at_start(&mut b);
+        let name = |u: usize| json!(b.units[u].side_name);
+        let out: serde_json::Map<String, Value> = list.iter().enumerate().filter_map(|(u, x)| {
+            let (open, auto) = x.as_ref()?;
+            Some((b.units[u].side_name.clone()?, json!({"open": open.iter().map(|&c| name(c)).collect::<Vec<_>>(), "auto": auto.map(name)})))
+        }).collect();
+        json!({"berths": out})
     }
 
     /// The scenario for battle `sim` on `seed`, and what varied: {"board": id, "zones": {team: label}} (zones only when

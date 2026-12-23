@@ -337,6 +337,11 @@ function placeMany(pred, count, name, size, prefs) {
 
 // ---- opening, evaluating, drawing
 async function openSheet(id, team, unit, fileText) {
+  if (lab.vehicles) {      // a .blk unit has a plain record sheet, no editor
+    const own = team != null ? lab.teams[team].units[unit] : null;
+    const text = fileText || (own && own.mtf) || (/\.blk$/i.test(id) ? (await api("unit_text", { id })).text : "");
+    if (UT.isBlk(text)) return UT.sheet(own || lab.byId.get(id) || {}, text);
+  }
   await loadEquipment();
   let text, base = id;
   if (fileText) text = fileText;      // a linked unit's file (the account lists), read only
@@ -599,6 +604,12 @@ async function useDesign(step = 0) {
 }
 // a team entry from a unit text carried in a setup or a saved state (bv: asked of the engine when it is not known)
 function modifiedEntry(text, base, g, p, known) {
+  if (UT.isBlk(text)) {
+    if (!lab.vehicles) return undefined;
+    const f = UT.facts(text);
+    if (!known || known.bv == null) askMissingBv(text);
+    return { id: base, base, ...f, name: `${f.chassis} ${f.model}`.trim(), bv: known ? known.bv : null, gunnery: g, piloting: p, mtf: text, custom: true, src: (known && known.src) || "custom" };
+  }
   const mt = new Mtf(text), name = `${mt.get("chassis")} ${mt.get("model")}`.trim();
   // a custom unit (custom_units.js: a file, Mordel...) is carried the same way but is not "modified": it keeps its own name and
   // its source ("Mordel bm 35890"), and travels in the setup so the other online player gets the same text
