@@ -1,3 +1,20 @@
+### 2026-12-23 (CR-HYDRA-SLIPS) - Hydra counts what a sideslip may cost (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "And you can teach hydra however you'd like." The second half of CR-BOTS-SLIPS (below). CAUSE, the same: Hydra's risk of a spot reads `move_select::Side`, whose price for the rolls of a unit that is no 'Mech was nothing.
+BUILT: Hydra is on the list in `slips.rs` `counts`. The odds of a slip that ends the unit, times all it has left, go into the spot's risk next to the chance of being charged off the map, and into the route search. Why this and not another way, and the weights tried (half, as the odds say, double: level, so the odds stay): `INTEGRATION__HYDRA.md`, "Sideslips".
+MEASURED, on CR-BOTS-SLIPS's six match-ups, mirror forces, both seats, both axes; the lines against another bot are the same dice with and without the change:
+
+| Set | Battles | Won - lost | Score | Its craft lost off the map | Its craft stuck in woods |
+|---|---|---|---|---|---|
+| new Hydra v old Hydra, two sets of dice | 576 | 349 - 210 | 62% (+-4) | 1 (old 244) | 9 (old 56) |
+| new Hydra v Gladiator | 288 | 186 - 93 | 66% (+-5) | 3 | 3 |
+| old Hydra v Gladiator | 288 | 168 - 117 | 59% (+-6) | 131 | 32 |
+| new Hydra v Princess | 288 | 223 - 61 | 78% (+-5) | 1 | 2 |
+| old Hydra v Princess | 288 | 211 - 75 | 74% (+-5) | 92 | 33 |
+
+Ahead of its old self in each of the six match-ups. Time per battle the same or less (1.4 to 4.2 s against Gladiator, 1.7 to 4.9 before). CHECKED: `tests/slips.rs`; 75 of 75 reference battles unchanged ('Mechs only).
+GLADIATOR AGAINST PRINCESS, asked after CR-BOTS-SLIPS was merged: 1,152 battles each way on the same dice, 678 won with the change and 647 without (59% and 57% of the points, +-3 each), 2 craft lost off the map against 280, 14 stuck in the woods against 164. Forces of VTOLs only: level (256 wins of 384 with it, 262 without).
+Rules certification: nothing here changes a rule, and none is due through it.
+
 ### 2026-12-23 (CR-WALK-ON-SPEED) - A fast flyer walks onto a big map without searching it two hundred times (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23, on a run of 12 assault guns against 6 custom VTOLs (Cruise 12) over four stitched maps: "Like it took less time to watch the game then the game took to be simulated." His saved run plays the same battles again, so it was replayed and profiled before anything was changed.
 **CAUSE.** Turn 1. A unit coming onto the board may do it by every hex of its edge and every facing: 32 x 6 = 192 movement searches here. With 17 MP over a 32 x 34 map each of them covered the whole map, and each kept its states in hash maps of hash maps (7 ms). The 192 were made twice for each unit (once to choose the move, once more to look up what the chosen move asks for: the cache of 50 tables was

@@ -198,10 +198,12 @@ fn who_counts_slips() {
         slips::ground_limit(&b, 0).slips.is_some()
     };
     assert!(slips::ground_limit(&b, 1).slips.is_none(), "a tank does not slip");
-    assert!(counts(serde_json::json!({}), "gladiator"));
+    for bot in ["gladiator", "hydra"] {
+        assert!(counts(serde_json::json!({}), bot), "{bot}");
+        assert!(!counts(serde_json::json!({"BOTS_COUNT_SLIPS": false}), bot), "{bot}");
+        assert!(!counts(serde_json::json!({"TEAM_SETTINGS": {"Red": {"BOTS_COUNT_SLIPS": false}}}), bot), "{bot}");
+    }
     for bot in ["duke", "princess", "caspar", "bttt"] {
         assert!(!counts(serde_json::json!({}), bot), "{bot}");
     }
-    assert!(!counts(serde_json::json!({"BOTS_COUNT_SLIPS": false}), "gladiator"));
-    assert!(!counts(serde_json::json!({"TEAM_SETTINGS": {"Red": {"BOTS_COUNT_SLIPS": false}}}), "gladiator"));
 }

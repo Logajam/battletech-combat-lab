@@ -77,7 +77,7 @@ for the TMM when the unit plans the rest of its move. The price is asked in the 
 | Bot | What a sideslip is to it |
 |---|---|
 | Gladiator | the price above |
-| Hydra | nothing yet (it reads the same score; its turn comes next) |
+| Hydra | the same price, in its own score beside the chance of being charged off the map (`INTEGRATION__HYDRA.md`, "Sideslips") |
 | Princess, CASPAR | MegaMek's way: the chance of any failed roll times the "fall shame", wherever it is, and no move with less than a 75% chance of passing all its rolls. They hardly ever turn at Flank speed |
 | BTTT, Duke | nothing |
 
