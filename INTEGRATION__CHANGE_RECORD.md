@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-REC-PLAY) - A Play button in REC (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "Also a play button that replays the battle with the timeline ticking along with it." It goes from event to event, from the one on show or from the start, with the bars, the highlighted line and the camera moving along, at the playback speed set in the watcher's bar. A touch of a bar, a line or a button stops it (`tt_layer.js` `play`). Pinned in
+`check_web_rec.py`.
+
 ### 2026-12-23 (CR-REC-BARS) - A third bar in REC: turn, phase, event (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Might need a Third bar for the REC timeline.  Turn/Phase/individual event." An event is a line of the Log, so the bars reach every line, a unit's heat or fall included, and the unit is ringed on the board. TO TAKE IT OUT AGAIN: `PHASE_BAR = false` in `tt_layer.js`; the event bar then runs over the whole turn and nothing else changes. Pinned in
 `check_web_rec.py`.

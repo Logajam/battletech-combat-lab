@@ -105,11 +105,14 @@ const POLICY = (r) => { const k = r.kind;
     await page.waitForFunction(() => window.__bm && __bm.req && SAVE.candidate && S.mv, null, { timeout: 120000 }); const r = await page.evaluate(() => ({ kind: S.req.kind, unit: (S.units.find((u) => u.id === (S.req.unit ?? S.sel)) || {}).name, view: !!S.mv }));
     ok(/^move/.test(r.kind) && r.unit === q.unit && r.view, `${name}: Meddle on a move opens on that unit's move: ` + JSON.stringify([q, r]));
   };
-  // THE THREE BARS: turn, phase, event
+  // THE THREE BARS and PLAY: turn, phase, event; Play goes on from the event on show by itself, a touch of a bar stops it
   const bars = async (tag, name) => {
     const set = (id, v) => page.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); return document.getElementById('tt-read').innerText.replace(/\s+/g, ' '); }, [id, v]);
     const seen = [await set('tt-a', 2)]; const n = await page.evaluate(() => +document.getElementById('tt-p').max); for (let k = 1; k <= n; k++) seen.push(await set('tt-p', k));
     ok(n >= 2 && new Set(seen).size === seen.length && seen.every((t) => /Turn 2/.test(t)), `${name}: the phase bar goes from phase to phase of the turn: ` + JSON.stringify(seen));
+    await set('tt-p', 0); const p0 = await page.evaluate(() => document.querySelector('#tt-list .ev.cur').dataset.ttGo); await page.locator('#tt-strip [data-tt="play"]').click(); await page.waitForTimeout(4500); await shot(tag + '_playing');
+    const p1 = await page.evaluate(() => document.querySelector('#tt-list .ev.cur').dataset.ttGo); await set('tt-b', 0); const p2 = await page.evaluate(() => document.querySelector('#tt-list .ev.cur').dataset.ttGo); await page.waitForTimeout(2500); const p3 = await page.evaluate(() => document.querySelector('#tt-list .ev.cur').dataset.ttGo);
+    ok(+p1 > +p0 + 1 && p3 === p2, `${name}: Play moves the timeline along, and a touch of a bar stops it: ` + JSON.stringify([p0, p1, p2, p3]));
     await page.locator('#tt-strip [data-tt="live"]').click(); ok(await page.evaluate(() => !TT.past()), `${name}: Live is the end`);
   };
   const recBtn = async () => { await closeRep(); await page.locator('[data-act="rec"]').first().click(); };
