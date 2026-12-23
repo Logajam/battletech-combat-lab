@@ -618,6 +618,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-tro-hd-models-2) WHITWORTH, SPIDER, STALKER, URBANMECH HD 2026-12-23**: `tools/lowpoly_hd_tro2.py`; `lowpoly_articulate.py` `overlaps` (does testing only pairs that move apart miss anything?); Change Record CR-TRO-HD-MODELS-2.
 - **(cr-modify) MODIFY, AND CHANGING YOUR MIND 2026-12-23**: `tt_layer.js` `origin` / `makeBranch` / `abandon` / `backToEnd` (is there a way out of a new timeline that loses part of the battle, or a saved game?), `play.js` `api` (every query queued); Change Record CR-MODIFY.
 - **(cr-private-model-scripts) MODEL SCRIPTS PRIVATE 2026-12-23**: `tools/publish_public.py` `PRIVATE_PATHS`; Change Record CR-PRIVATE-MODEL-SCRIPTS.
 - **(cr-tro-hd-models) CENTURION AND HUNCHBACK HD 2026-12-23**: `tools/lowpoly_hd_tro.py`, `lowpoly_articulate.py` `rest_overlaps` (are the socket names too generous?), `lowpoly_hd.py` `_chain`; Change Record CR-TRO-HD-MODELS.
@@ -629,6 +630,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(cr-rec-bars) THE THIRD BAR 2026-12-23**: `tt_layer.js` `PHASE_BAR`, `placeOf`; Change Record CR-REC-BARS.
 - **(cr-rec-play) PLAY IN REC 2026-12-23**: `tt_layer.js` `tick`; Change Record CR-REC-PLAY.
 - **(cr-rec-look) REC'S LOOK 2026-12-23**: `tt_layer.js` `body.tt-on`; Change Record CR-REC-LOOK.
+- **(cr-slow-drag) A DRAG ON A BUSY PAGE 2026-12-23**: `play_map.js` `hold` (does every browser hand over its waiting moves before a frame callback?); Change Record CR-SLOW-DRAG.
 - **(cr-report-reopens) THE REPORT AFTER A BATTLE 2026-12-23**: `play_report.js` `outPress` (is there a press that opens the report and is still taken for one outside it?); Change Record CR-REPORT-REOPENS.
 - **(cr-commander-elo) THE COMMANDER TOURNAMENT 2026-12-23**: `tools/commander_elo.py` `ratings` (maximum likelihood) and `report` (are the errors, drawn over whole match-ups, the right ones for "which bot is stronger"?); Change Record CR-COMMANDER-ELO.
 - **(cr-unit-types) VEHICLES 2026-12-22**: `unit_kind.rs` (does any `match` give a vehicle a 'Mech's answer?), `vehicle_tables.rs` / `vehicle_crits.rs` against TW pp.192-198, `flight.rs` (levels, landing, crash), `pathfinder.rs` (flying cost); Change Record CR-UNIT-TYPES.
