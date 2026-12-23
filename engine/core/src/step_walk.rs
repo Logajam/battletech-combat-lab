@@ -4,7 +4,7 @@
 //! builds its own path (the BTTT-style bot), and per-step move events all need "what does ONE step do from here?".
 //!
 //! ONE SET OF RULES: a step's cost, PSRs and hazard come from `terrain_rules::step_cost`, `step_psrs`, `turn_psrs` and `step_hazard`,
-//! the same calls `pathfinder::build_terrain_psr` makes, and the MP budget and the forward-count bookkeeping mirror it. The DP is
+//! the same calls `pathfinder::Search::table` makes, and the MP budget and the forward-count bookkeeping mirror it. The DP is
 //! the standard: `tests/step_walk.rs` replays every route the DP can rebuild and walks the whole step graph from several starts,
 //! and the two must agree on every (hex, facing, MP) reachable, with the same PSR and hazard totals.
 //!

@@ -227,6 +227,15 @@ GitHub logistics.
   anything. When several symptoms are reported together, assume one shared cause first. Search the code for
   other symptoms of that same cause and fix them at the source. In the PR, the Change Record and the report
   to Daniel, state the cause in a sentence or two.
+- **Work it out once** (the owner, 2026-12-23: "Might need a standard rule to cache information when possible.") The same question, asked again for each
+  start, option, event or like unit, is answered once and the answer kept (six identical VTOLs each searched the whole map 384 times to walk on:
+  CR-WALK-ON-SPEED). Before adding a cache, in this order:
+  1. **Measure.** Profile and count how often the same question comes back; a cache costs memory (every browser worker has its own), and sometimes the
+     better answer is to make the work itself cheaper or to hand the result on as an argument.
+  2. **The key holds everything the answer depends on** (a unit's own damage, blocked hexes, the settings), and the comment at the cache says what makes it
+     stale and where it is emptied (`Battle::board_changed`, the start of a turn).
+  3. **It is big enough for one whole round of askers.** A cache a little too small is emptied just before each answer is wanted again: 50 tables kept, 192 asked for in turn.
+  4. **The battles stay the same**, line for line, with it and without; under `BTSIM_CHECK_CACHES` it checks every kept answer against a fresh one.
 - **Placeholders** are loud, counted stubs in `engine/core/src/stubs.rs`, never
   silent defaults. New bot decisions get a Section 6 row. A decision Daniel
   calls "research" (rate of fire, MASC, ammo kind...) is built as options

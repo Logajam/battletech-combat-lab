@@ -420,6 +420,12 @@ impl Board {
         self.in_grid(grid, &grid.at, x, y)
     }
 
+    /// How many columns and rows of hexes the coordinates of the board span, and whether it has places inside buildings.
+    pub fn extent(&self) -> (i64, i64, bool) {
+        let grid = self.grid.get_or_init(|| self.build_grid());
+        (grid.cols, grid.rows, !grid.inside.is_empty())
+    }
+
     /// `info_xy` for the place inside a building. Kept out of the way of the other, which every line of sight and every step asks.
     #[cold]
     #[inline(never)]

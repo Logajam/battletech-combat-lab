@@ -169,7 +169,7 @@ fn a_move_is_priced_by_the_route_it_walks() {
                 }
                 heading = f;
             }
-            assert_eq!(notes.slips[&o.key()], cost, "{:?}", o);
+            assert_eq!(notes.slip(&o.key()).unwrap(), cost, "{:?}", o);
             (some, free) = (some + i64::from(cost > 0.0), free + i64::from(cost == 0.0));
         }
         assert!(some > 0 && free > some, "{some} at a price, {free} free ({behind}, {enters})");

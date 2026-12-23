@@ -258,6 +258,8 @@ pub struct Battle {
     pub table_memo: std::cell::RefCell<crate::fasthash::HashMap<TableKey, std::sync::Arc<crate::pathfinder::MovementTable>>>,
     /// `move_options::reduced_options` answers for a unit whose move is only being thought about; speed only, emptied when the board changes
     pub reach_memo: std::cell::RefCell<Vec<(crate::move_options::ReachKey, std::sync::Arc<crate::move_options::Reached>)>>,
+    /// `move_options::walk_on` answers for the units still coming onto the board; speed only, emptied when the board changes and when a turn starts
+    pub walk_on_memo: std::cell::RefCell<Vec<(crate::move_options::WalkOnKey, std::sync::Arc<crate::move_options::WalkOn>)>>,
     pub los_memo: std::cell::RefCell<crate::fasthash::HashMap<((i64, i64), (i64, i64), crate::los::Height, crate::los::Height), Option<crate::move_eval::PairInfo>>>,
     /// the older generation of `los_memo` (move_eval.rs `pair_info`): when `los_memo` fills, it becomes this and the old one is dropped; a line
     /// found here moves back. Speed only, emptied with it when the board changes.
@@ -295,8 +297,14 @@ impl Battle {
         self.los_old.borrow_mut().clear();
         self.table_memo.borrow_mut().clear();
         self.reach_memo.borrow_mut().clear();
+        self.walk_on_memo.borrow_mut().clear();
         self.board.psr_terrain = Default::default();
         self.board.hazard_terrain = Default::default();
+    }
+
+    /// The movement search of one kind of mover on this battle's board, for a caller that needs many tables of it and keeps none (`movement_table` for one).
+    pub fn search<'a>(&'a self, level_limit: crate::terrain_rules::GroundLimit, blocked: &'a crate::fasthash::HashSet<(i64, i64)>) -> crate::pathfinder::Search<'a> {
+        crate::pathfinder::Search::new(&self.board, level_limit, blocked)
     }
 
     /// pathfinder.build_movement_table on this battle's board (no parent links), each distinct search done once and
@@ -396,6 +404,7 @@ impl Battle {
             los_old: Default::default(),
             table_memo: Default::default(),
             reach_memo: Default::default(),
+            walk_on_memo: Default::default(),
         }
     }
 

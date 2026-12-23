@@ -604,7 +604,7 @@ impl MoveEvaluator {
         let mut results: Vec<Candidate> = Vec::with_capacity(prepared.len());
         // each hex's row, and the place in `rows` of each hex and of the hex of the option before (they mostly come hex by hex)
         let mut rows: Vec<Option<Box<HexRow>>> = Vec::new();
-        let mut per_hex: HashMap<Label, usize> = HashMap::default();
+        let mut per_hex: HashMap<u64, usize> = HashMap::default();
         let mut last: Option<(&Label, usize)> = None;
         let (mover_arcs, defender_arcs) = (self.mover_arcs.clone(), self.defender_arcs.clone());
         let (mover_actions, mover_legs) = (&mover_arcs.0, &mover_arcs.1);
@@ -614,12 +614,12 @@ impl MoveEvaluator {
         for o in prepared {
             let at = match last {
                 Some((label, at)) if Rc::ptr_eq(label, &o.label) => at,
-                _ => match per_hex.get(&o.label) {
+                _ => match per_hex.get(&crate::state_key::pack_label(&o.label)) {
                     Some(at) => *at,
                     None => {
                         let row = self.hex_row(b, o, def_hex, def_hex_label, def_facing, dealt_base, received_base, prone_def, defender_ams_on, no_return_fire, m_height, d_height, defender_actions, defender_legs);
                         rows.push(row);
-                        per_hex.insert(o.label.clone(), rows.len() - 1);
+                        per_hex.insert(crate::state_key::pack_label(&o.label), rows.len() - 1);
                         rows.len() - 1
                     }
                 },
