@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-BUILDINGS-NOTES) - The owner's notes on the building rules, worked into the plan
+He wrote notes into the rules document, row by row. DECIDED: artillery hurts a building once; infantry inside is aimed at like any unit, at +2 and with TW's reduction; 'Mechs and tanks need point-blank weapons (or a stomp) against infantry on their own floor; weight classes add up on a roof; a WiGE passing over is a light unit; tanks do not charge a building but may drive in to bring it down;
+a collapse hurts infantry by Core's amount and the fall, no multiples; plasma as against a unit without heat. In `INTEGRATION__BUILDINGS_PLAN.md` Sections 5 to 7. ONE CLASH asked: ordinary weapons at another floor of one's own building (Section 11). FOUND: a fire's effect on infantry is in TO:AR p.43, not in TW. The plan now says that the vehicles are on `main`. Documents only.
+
 ### 2026-12-23 (CR-BUILDINGS-ANSWERS-2) - Infantry can hurt a building; artillery is open
 The owner, 2026-12-23: "Means that if the infantry can't do enough damage to hurt a building they're shit out of luck." So the hybrid holds infantry's damage against Core's Threshold like anyone's; the plan had read "Infantry can be SOL" as no damage at all. Tanks keep the weight class limit ("Same thing I'd do."). Artillery is his to look into: `INTEGRATION__BUILDINGS_PLAN.md` Section 11 has what
 Core, Total Warfare and Tactical Operations say. NEW and open: infantry against civilian buildings, and whether a platoon rolls for its hits on a building. Documents only.
