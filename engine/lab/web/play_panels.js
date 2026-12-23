@@ -188,7 +188,7 @@ function chromeDraw() {
   const tline = `<div class="tbar c3"><button data-act="menu">Menu</button><b>BattleROM</b><button class="rec" data-act="rec" title="Time travel: go back to an earlier question and play it again">&#9679; REC</button></div>`;
   const estrip = `<div class="srow"><button class="arr" data-act="step" data-team="f" data-d="-1" aria-label="Previous enemy">&lsaquo;</button><div class="chips" id="estrip">${foes.map(echip).join("")}</div><button class="arr" data-act="step" data-team="f" data-d="1" aria-label="Next enemy">&rsaquo;</button></div>`;
   const iOpen = !!(UI.insp && UI.insp.open);   // the Inspect button is the inspector's Close while it is open, in the same place (as Report is)
-  const lastL = `<div class="line last"><span class="k">Last</span><span class="t">${lastText()}</span><button data-act="inspect" ${UI.last || iOpen ? "" : "disabled"}>${iOpen ? "Close" : "Inspect"}</button></div>`;
+  const lastL = `<div class="line last"><span class="k">Last</span><span class="t">${lastText()}</span><button data-act="inspect" ${UI.last || iOpen || noSeat() ? "" : "disabled"}>${iOpen ? "Close" : "Inspect"}</button></div>`;
   const actL = `<div class="line act"><span class="k">Active</span><span class="t">${u ? `<b>${esc(u.name)}</b> ${esc(u.mech || "")}${u.prone ? " &middot; prone" : ""}${repOpen() ? ` &middot; <b class="rt">${esc(S.repTitle || "Report")}</b>` : ""}` : '<span class="msg">waiting</span>'}</span><button data-act="${repOpen() ? "report-close" : "report"}" id="rep-btn"${!repOpen() && S.repNew ? ' class="fresh" title="New lines in the combat report"' : ""}>${repOpen() ? "Close" : "Report"}</button></div>`;
   const fstrip = `<div class="srow"><button class="arr" data-act="step" data-team="m" data-d="-1" aria-label="Previous unit">&lsaquo;</button><div class="chips" id="strip">${mine.map(fchip).join("")}</div><button class="arr" data-act="step" data-team="m" data-d="1" aria-label="Next unit">&rsaquo;</button></div>`;
   // THE WEAPONS LIST (the owner, 2026-12-19: "It automatically closes the left wing, and uses the same area for its window. The left wing can be reopened,
@@ -276,7 +276,17 @@ function drawSelCard() {
   // spectator playback (play_playback.js): while another team's attack is shown, the card lists its weapons
   if (PB.card) { c.style.borderTop = "3px solid #ff5a4a"; c.innerHTML = PB.card; c.hidden = false; return; }
   if (!u || !u.hex || !S.board) { c.hidden = true; return; }
-  const f = fracs(u), mine = u.team === S.myTeam, col = teamColour(u), open = UI.selOpen != null ? UI.selOpen : UI.wide;
+  const col = teamColour(u), open = UI.selOpen != null ? UI.selOpen : UI.wide;
+  // the to-hit number and the range from the ACTIVE unit, in the placard's two light boxes, to the right of the Pilot / Move / Heat lines
+  const me = activeUnit(), tn = me && me.id !== u.id ? targetTn(u.id) : null, rng = me && me.hex && me.id !== u.id ? dist(me.hex, u.hex) : null;
+  const boxes = me && me.id !== u.id ? `<div class="bxs"><span class="bx" title="To-hit number against this unit from ${esc(me.name)}">${tn == null ? "-" : tnText(tn) + "+"}</span><span class="bx rg" title="${rng} hex${rng === 1 ? "" : "es"} from ${esc(me.name)}">${rng}h</span></div>` : "";
+  c.style.borderTop = `3px solid ${col}`;
+  c.innerHTML = `<div class="nm" style="color:${col}"><span class="car" title="${open ? "Tap to fold this card" : "Tap to open this card"}">${open ? "&#9662;" : "&#9656;"}</span> ${esc(u.name || "")} ${esc(u.mech || "")}</div>` + (open ? cardLines(u, u.team === S.myTeam ? "yours" : "enemy", boxes) : "");
+  c.hidden = false;
+}
+// the card's lines under the name (state, pilot / move / heat, the two double bars): the map's unit card and the team cards of a watched battle (teamCards)
+function cardLines(u, whose, boxes) {
+  const f = fracs(u);
   // the unit's state flags, the twist and flipped arms included (Daniel, 2026-12-12: "Do we have state flags on the placards (like a prone flag. Or a flipped flag.)")
   const pl = plannedStance(u);   // a twist or flip picked for the shot being planned shows at once (Daniel, 2026-12-12)
   const st = [u.destroyed ? "destroyed" : "", u.shutdown ? "shut down" : "", u.prone ? "prone" : "", (pl && !pl.flip ? pl.twist : u.twist) ? `torso twisted ${(pl && !pl.flip ? pl.twist : u.twist) > 0 ? "right" : "left"}` : "", u.flip || (pl && pl.flip) ? "arms flipped" : "", ...podsOf(u).map(([kind, on]) => `${POD_FLAG[kind][0].toLowerCase().replace(" pod", "")} pod${on ? "" : " (works next phase)"}`), u.moved ? "moved" : ""].filter(Boolean).join(", ") || "ready";
@@ -286,14 +296,9 @@ function drawSelCard() {
   const half = (v, cl, lost) => `<div class="bar2"><i class="l" style="background:${lost}"><b style="width:${Math.round(v.l * 100)}%;background:${cl(v.l)}"></b></i><i class="r" style="background:${lost}"><b style="width:${Math.round(v.r * 100)}%;background:${cl(v.r)}"></b></i></div>`;
   const aCol = () => BAR.a, sCol = () => BAR.s;
   const sa = { l: sideFrac(u, "a", "Left"), r: sideFrac(u, "a", "Right") }, ss = { l: sideFrac(u, "s", "Left"), r: sideFrac(u, "s", "Right") };
-  // the to-hit number and the range from the ACTIVE unit, in the placard's two light boxes, to the right of the Pilot / Move / Heat lines
-  const me = activeUnit(), tn = me && me.id !== u.id ? targetTn(u.id) : null, rng = me && me.hex && me.id !== u.id ? dist(me.hex, u.hex) : null;
-  const boxes = me && me.id !== u.id ? `<div class="bxs"><span class="bx" title="To-hit number against this unit from ${esc(me.name)}">${tn == null ? "-" : tnText(tn) + "+"}</span><span class="bx rg" title="${rng} hex${rng === 1 ? "" : "es"} from ${esc(me.name)}">${rng}h</span></div>` : "";
-  c.style.borderTop = `3px solid ${col}`;
-  c.innerHTML = `<div class="nm" style="color:${col}"><span class="car" title="${open ? "Tap to fold this card" : "Tap to open this card"}">${open ? "&#9662;" : "&#9656;"}</span> ${esc(u.name || "")} ${esc(u.mech || "")}</div>` + (open ? `<div class="sub">${mine ? "yours" : "enemy"} &middot; ${st} &middot; faces ${esc(u.facing || "?")}</div>
+  return `<div class="sub${whose || !/^(ready|moved)$/.test(st) ? "" : " calm"}">${whose ? whose + " &middot; " : ""}${st} &middot; faces ${esc(u.facing || "?")}</div>
     <div class="kvw"><div class="kv2"><span>Pilot</span><span>${u.gunnery ?? "?"} / ${u.piloting ?? "?"}${u.pilot_hits ? ` (${u.pilot_hits} hit${u.pilot_hits > 1 ? "s" : ""})` : ""}</span><span>Move</span><span>${u.walk}/${u.run}${u.jump ? "/" + u.jump : ""}</span><span>Heat</span><span>${u.heat || 0}${u.sinks != null ? ` (sinks ${u.sinks})` : ""}</span></div>${boxes}</div>
-    <div class="kv2" style="grid-template-columns:auto 1fr"><span>Armor ${Math.round(f.a * 100)}%</span><span>${half(sa, aCol, BAR.aLost)}</span><span>Struct ${Math.round(f.s * 100)}%</span><span>${half(ss, sCol, BAR.sLost)}</span></div>` : "");
-  c.hidden = false;
+    <div class="kv2" style="grid-template-columns:auto 1fr"><span>Armor ${Math.round(f.a * 100)}%</span><span>${half(sa, aCol, BAR.aLost)}</span><span>Struct ${Math.round(f.s * 100)}%</span><span>${half(ss, sCol, BAR.sLost)}</span></div>`;
 }
 function layoutPanels() {
   const app = $("app"), W = app.clientWidth, H = app.clientHeight, wide = W >= H;
@@ -370,6 +375,7 @@ function layoutPanels() {
   ins.style.top = itop + "px"; ins.style.left = side + "px"; ins.style.right = side + "px";
   ins.style.setProperty("--ih", Math.round((H - itop - ibot) * 0.5) + "px"); ins.style.setProperty("--ihf", (H - itop - ibot) + "px");
   document.querySelector(".edge.L").style.left = I.l + "px"; document.querySelector(".edge.R").style.right = I.r + "px";
+  fitTeamCards();
   if (MV.setInsets(I) && S.board) refocus();
 }
 // the camera's last framing, done again when the clear area changes (a turn of the phone, a panel that grew)
@@ -556,10 +562,16 @@ const TAB_TABS = ["Hex", "Status", "Weapons", "Armor", "Crits"];
 const TAB_OF = { Context: "Hex", Hex: "Hex", Unit: "Status", Target: "Status", Summary: "Status", Heat: "Status", Move: "Hex", Weapons: "Weapons", "To-hit": "To-hit", Attack: "Attack", Armor: "Armor", Crits: "Crits", Actions: "Hex" };
 const TAB_PH = { move: "the Movement phase", fire: "the Weapon Attack phase", phys: "the Physical Attack phase", end: "the End Phase" };
 // what the wings show before the player has chosen (per phase: left = the enemy side, right = yours)
-const TAB_WDEF = { move: { L: ["Status", "sel"], R: ["Hex", "mine"] }, fire: { L: ["Armor", "sel"], R: ["Weapons", "mine"] }, phys: { L: ["Status", "sel"], R: ["Hex", "mine"] }, end: { L: ["Status", "sel"], R: ["Weapons", "mine"] } };
+const TAB_WDEF = { move: { L: ["Status", "sel"], R: ["Hex", "mine"] }, fire: { L: ["Armor", "sel"], R: ["Weapons", "mine"] }, phys: { L: ["Status", "sel"], R: ["Hex", "mine"] }, end: { L: ["Status", "sel"], R: ["Weapons", "mine"] }, watch: { L: ["Team", "sel"], R: ["Team", "sel"] } };
 // a stored tab that no longer exists (v2's Actions) falls back to the phase's default
-const tabWing = (side) => { const k = phaseKey(); let v = null; try { v = JSON.parse(pref("p38w_" + k + side, "null")); } catch (e) { v = null; } const d = TAB_WDEF[k][side], t = v && TAB_TABS.includes(v.tab) ? v.tab : d[0]; return { tab: t, subj: (v && v.subj) || d[1], kept: !!v }; };
-const tabSetWing = (side, part) => { const k = phaseKey(), w = { ...tabWing(side), ...part }; setPref("p38w_" + k + side, JSON.stringify({ tab: w.tab, subj: w.subj })); };
+// WATCHING (no unit on the board is this person's: a battle of bots, an online game watched, a replay): the wings and the inspector have a sixth tab, Team,
+// first in the row, with the unit cards of one team in each wing (the owner, 2026-12-23: "Need a way to show expanded team unit sumaries in the wings or the
+// inspector"). Watching keeps its own choice of tabs ("watch"), so it never changes the ones he plays with.
+const noSeat = () => PB.watch || document.body.classList.contains("tt-replay");
+const tabRow = () => (noSeat() ? ["Team", ...TAB_TABS] : TAB_TABS);
+const tabKey = () => (noSeat() ? "watch" : phaseKey());
+const tabWing = (side) => { const k = tabKey(); let v = null; try { v = JSON.parse(pref("p38w_" + k + side, "null")); } catch (e) { v = null; } const d = TAB_WDEF[k][side], t = v && tabRow().includes(v.tab) ? v.tab : d[0]; return { tab: t, subj: (v && v.subj) || d[1], kept: !!v }; };
+const tabSetWing = (side, part) => { const k = tabKey(), w = { ...tabWing(side), ...part }; setPref("p38w_" + k + side, JSON.stringify({ tab: w.tab, subj: w.subj })); };
 const tabSelected = () => (UI.last && UI.last.kind === "unit" && unit(UI.last.id) ? UI.last.id : UI.view != null && unit(UI.view) ? UI.view : null);
 
 // the pip shapes, as MegaMekLab's PipType.forAT / MekBay's record-sheet-pip-materials.ts choose them (GPL-3.0-or-later, credited; our own code):
@@ -973,12 +985,37 @@ function drawWings() {
   for (const s of ["L", "R"]) {
     const w = $("wing" + s), st = UI.wing[s], ws = tabWing(s);
     w.classList.toggle("open", st > 0); w.classList.toggle("full", st === 2); document.querySelector(".edge." + s).hidden = st > 0;
-    w.querySelector(".wh").innerHTML = TAB_TABS.map((t) => `<button data-act="wtab" data-side="${s}" data-tab="${t}" class="${t === ws.tab ? "on" : ""}">${t}</button>`).join("");
+    w.querySelector(".wh").innerHTML = tabRow().map((t) => `<button data-act="wtab" data-side="${s}" data-tab="${t}" class="${t === ws.tab ? "on" : ""}">${t}</button>`).join("");
     if (!st) continue;
+    if (ws.tab === "Team") { putCards(w.querySelector(".wbody"), teamCards(s)); continue; }
     const uid = ws.subj === "mine" ? (activeUnit() || {}).id : tabSelected(), u = unit(uid);
     const subj = `<div class="p38subj">Shows <button class="sm ${ws.subj === "mine" ? "on" : ""}" data-act="p38subj" data-side="${s}" data-v="mine">Mine</button><button class="sm ${ws.subj === "sel" ? "on" : ""}" data-act="p38subj" data-side="${s}" data-v="sel">Selected</button>
       <span class="msg">${u ? esc(u.name + " " + (u.mech || "")) : "nothing selected"}</span></div>`;
     w.querySelector(".wbody").innerHTML = subj + tabPage(ws.tab, uid, ws.tab === "Hex" && u ? u.hex : null, false);
+  }
+}
+// THE TEAM CARDS: every unit of one team as the expanded placard the map shows for the selected unit (cardLines), in the order of the team list. A tap is a
+// tap on the unit's chip (it is selected and the map goes to it), a long press opens the inspector on it. The wings show two teams; with more, the arrows
+// go round the others (the one in the other wing is passed over).
+const teamNames = () => [...new Set(S.units.map((u) => u.team))];
+const wteam = (s) => { const T = teamNames(), w = UI.wteam || (UI.wteam = { L: 0, R: 1 }); return T[w[s]] ?? T[s === "L" ? 0 : 1]; };
+function teamStep(s, d) { const T = teamNames(), o = wteam(s === "L" ? "R" : "L"); let i = T.indexOf(wteam(s)); do i = (i + d + T.length) % T.length; while (T[i] === o && T.length > 1); UI.wteam[s] = i; }
+function teamCards(s) {
+  const t = wteam(s), us = S.units.filter((u) => u.team === t); if (!us.length) return '<p class="msg">No team.</p>';
+  const col = teamColour(us[0]), sel = UI.last && UI.last.kind === "unit" ? UI.last.id : null, name = (x) => `<span class="un" style="color:${col};--ol:${outlineFor(col)}">${x}</span>`;
+  const arr = (d, c) => (teamNames().length > 2 ? `<button class="sm" data-act="wteam" data-side="${s}" data-d="${d}" aria-label="${d < 0 ? "Previous" : "Next"} team">${c}</button>` : "");
+  return `<div class="p38subj">${arr(-1, "&lsaquo;")}${name(esc(t))}<span class="msg">${us.filter((u) => !u.destroyed).length} of ${us.length} left</span>${arr(1, "&rsaquo;")}</div>
+    <div class="tcards">${us.map((u) => `<div class="selcard tcard${u.id === sel ? " on" : ""}${u.destroyed ? " dead" : ""}" data-act="chip" data-u="${u.id}" style="border-top:3px solid ${col}"><div class="nm">${name(`${esc(u.name || "")} ${esc(u.mech || "")}`)}</div>${cardLines(u, "", "")}</div>`).join("")}</div>`;
+}
+// the cards of a list too tall for its place close up in steps (play.html `.tcards`): first the same words on fewer lines, then without pilot / move / heat, then
+// without the state line of a unit with nothing to report; the selected unit's card stays whole. What still does not fit is scrolled
+// (a redraw that changes no card leaves the list alone: `putCards` compares the words, and the steps are tried again only for new words or a new size)
+function putCards(b, html) { if (b.tcHtml === html && b.querySelector(".tcards")) return; b.innerHTML = html; b.tcHtml = html; b.tcFit = ""; }
+function fitTeamCards() {
+  for (const b of document.querySelectorAll("#app .wing.open .wbody, #app .insp.open .ib")) {
+    const L = [...b.querySelectorAll(".tcards")]; if (!L.length) continue;
+    const size = b.clientWidth + "x" + b.clientHeight; if (b.tcFit === size) continue; b.tcFit = size;
+    for (const c of ["", " s1", " s1 s2", " s1 s2 s3"]) { L.forEach((l) => { l.className = "tcards" + c; }); if (b.scrollHeight <= b.clientHeight + 1) break; }
   }
 }
 // ---- 3. the inspector: a contextual tab, said why
@@ -1004,7 +1041,8 @@ function drawInsp() {
   box.querySelector(".t1").innerHTML = `${I.tab === "To-hit" ? "To-hit math" : I.tab === "Attack" ? "Attack" : I.tab}${I.hex ? " &middot; hex " + I.hex : ""}`;
   box.querySelector(".t2").innerHTML = I.why ? `<span class="p38why hlp">${esc(I.why)}</span>` : "";   // why it opened on this tab: a help note (P39 item 29)
   // the to-hit math is the inspector's own view (a long press on a to-hit number), not a tab: the tab row stays, none lit
-  box.querySelector(".it").innerHTML = (I.tab === "Options" ? [...TAB_TABS, "Options"] : TAB_TABS).map((t) => `<button data-act="itab" data-tab="${t}" class="${t === I.tab ? "on" : ""}">${t}</button>`).join("");
+  box.querySelector(".it").innerHTML = (I.tab === "Options" ? [...tabRow(), "Options"] : tabRow()).map((t) => `<button data-act="itab" data-tab="${t}" class="${t === I.tab ? "on" : ""}">${t}</button>`).join("");
+  if (I.tab === "Team") { putCards(box.querySelector(".ib"), `<div class="tboth"><div>${teamCards("L")}</div><div>${teamCards("R")}</div></div>`); return; }
   box.querySelector(".ib").innerHTML = I.tab === "Options" ? pageHtml("Options", {}) : math ? pageHtml(I.tab, { uid }) : tabPage(I.tab, uid, I.hex, true);
 }
 // the tabs' own presses (subject switch, stored tab, tab and context picks): act() (play_controls.js) asks here first; true = handled
@@ -1012,6 +1050,7 @@ function tabAct(t) {
   const d = t.dataset;
   if (d.act === "p38subj") { tabSetWing(d.side, { subj: d.v }); chrome(); return true; }
   if (d.act === "wtab") { tabSetWing(d.side, { tab: d.tab }); chrome(); return true; }
+  if (d.act === "wteam") { teamStep(d.side, +d.d); chrome(); return true; }
   if (d.act === "itab") { UI.insp.tab = d.tab; UI.insp.why = ""; chrome(); return true; }
   if (d.act === "ictx") { const id = +d.u, x = unit(id); if (!x) return true; UI.insp.uid = id; UI.last = { kind: "unit", id }; if (S.fire && S.req.enemies.some((e) => e.id === id)) setTcur(id);
     const [pt, pw] = tabPick(id, null); UI.insp.tab = pt; UI.insp.why = pw + " (picked in the hex)"; chrome(); return true; }
