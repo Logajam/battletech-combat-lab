@@ -349,11 +349,12 @@ function renderReport() {
   // log."); the lines of a fresh combat report start at the top, in the order they happened
   $("rbody").scrollTop = fresh ? 0 : $("rbody").scrollHeight;
 }
+const repName = () => (typeof TT !== "undefined" && TT.isOpen() ? "REC" : S.repTitle || "Report");   // the panel's name on the Active bar
 // the Report button is the report's Close button while it is open (chrome() writes the same two states when it redraws the panel)
 function syncRepBtn() { const b = $("rep-btn"), open = repOpen(); if (b) { b.textContent = open ? "Close" : "Report"; b.dataset.act = open ? "report-close" : "report"; b.classList.toggle("fresh", !open && !!S.repNew); }
   // the report's title rides on the Active bar while it is open (its own title bar is gone, Daniel 2026-12-09)
   const t = document.querySelector("#app .line.act .t"); if (t) { let rt = t.querySelector(".rt"); if (open && !rt) { t.insertAdjacentHTML("beforeend", ' &middot; <b class="rt"></b>'); rt = t.querySelector(".rt"); }
-    if (rt) { if (open) rt.textContent = S.repTitle || "Report"; else { rt.previousSibling && rt.previousSibling.nodeType === 3 && (rt.previousSibling.textContent = rt.previousSibling.textContent.replace(/ \u00b7 $/, "")); rt.remove(); } } } }
+    if (rt) { if (open) rt.textContent = repName(); else { rt.previousSibling && rt.previousSibling.nodeType === 3 && (rt.previousSibling.textContent = rt.previousSibling.textContent.replace(/ \u00b7 $/, "")); rt.remove(); } } } }
 function openReport(fire) {
   // upright, the report and the wings share the room between the two bars: the report closes them (and a wing opened closes the report)
   if (!UI.wide && (UI.wing.L || UI.wing.R)) { UI.wing = { L: 0, R: 0 }; drawWings(); }
