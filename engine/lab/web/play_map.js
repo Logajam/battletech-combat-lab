@@ -55,7 +55,7 @@ const HOLD_SLOP = 10, LONG_MS = 500;
 let MAPBUSY = () => false, resetControls = () => {};   // set by the map's gesture code below
 function cancelPress() { if (press) { clearTimeout(press.timer); press = null; } }
 (() => {
-  const ptrs = new Map(); let moved = false, timer = null, start = null, quiet = 0, twoAt = 0;
+  const ptrs = new Map(); let moved = false, timer = null, start = null, quiet = 0, twoAt = 0, both = false;
   const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
   // a hold is one only once the moves already made have been read: on a busy machine a long 3D frame ends with this timer and the finger's moves both waiting, and the
   // timer could go first, so a drag opened the inspector. The browser hands over the moves it has before it calls for the next frame.
@@ -68,7 +68,7 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
     // was interrupted...), or one finger would count as two and pan like a pinch
     if (e.isPrimary) { ptrs.clear(); MV.pinchEnd(); }
     cancelPress();   // a finger on a weapon button is let go of the moment a finger starts on the map
-    ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved = false; cancel(); start = [e.clientX, e.clientY];
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved = false; both = false; cancel(); start = [e.clientX, e.clientY];
     if (ptrs.size === 2) twoAt = performance.now();   // a quick tap with two fingers resets the controls (the way out of a stuck gesture; also Menu > Reset controls)
     if (ptrs.size === 1) {
       const al = e.target.closest("[data-atk],[data-mine]");
@@ -88,6 +88,10 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
     const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptrs.size === 1) {
       const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
+      // LEFT AND RIGHT BUTTON TOGETHER move the 3D camera up and down (the owner, 2026-12-23). The second button comes as a move (a pointer that is down has no second
+      // "down"). From then on it is this gesture until both are up: letting go of one first must not end in a pan or a turn, and it is no press and no hold
+      if (e.pointerType === "mouse" && (e.buttons & 3) === 3 && !both && MV.is3d()) { both = moved = true; cancel(); return; }
+      if (both) { if ((e.buttons & 3) === 3) MV.riseBy(dy); return; }
       // a press still waiting to become a hold does not pan until the finger has clearly left its spot
       if (timer && start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) <= HOLD_SLOP) return;
       if (Math.abs(dx) + Math.abs(dy) > 2) { moved = true; cancel(); }

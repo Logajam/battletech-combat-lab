@@ -245,7 +245,7 @@ function drawDebug() {
   const L = [`window ${innerWidth}x${innerHeight} px  map ${app.clientWidth}x${app.clientHeight}  dpr ${devicePixelRatio}  ${UI.wide ? "landscape" : "upright"}`,
     `insets l${I.l} r${I.r} t${I.t} b${I.b}  wings L${UI.wing.L} R${UI.wing.R}  ${MV.is3d() ? "3D" : "flat"}  seq ${S.seq}`,
     `phase ${phaseKey()}  question ${S.req ? S.req.kind : "-"}  active ${u ? u.name + " " + (u.hex || "") : "-"}  scale@active ${u && u.hex ? f(sc(u.hex)) : "-"}`];
-  if (cam) L.push(`camera looks at x${f(cam.tx)} z${f(cam.tz)}  yaw ${f(cam.yaw)}  tilt ${f(cam.tilt)}  dist ${f(cam.dist)}  persp ${f(cam.persp)}`, `camera at x${f(cam.x)} y${f(cam.y)} z${f(cam.z)}`);
+  if (cam) L.push(`camera looks at x${f(cam.tx)} y${f(cam.ty)} z${f(cam.tz)}  yaw ${f(cam.yaw)}  tilt ${f(cam.tilt)}  dist ${f(cam.dist)}  persp ${f(cam.persp)}`, `camera at x${f(cam.x)} y${f(cam.y)} z${f(cam.z)}`);
   if (!dbgLoop) { dbgLoop = true; requestAnimationFrame(dbgTick); }
   // effects on the map: the field effects (fire, smoke, mines...) and the fire-shot effects drawn this moment, and the page's drawn nodes
   const fxN = document.querySelectorAll("#app [class*='fx'], #app [data-fx]").length, nodes = document.getElementById("app").getElementsByTagName("*").length;
