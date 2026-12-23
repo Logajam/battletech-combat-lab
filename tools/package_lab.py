@@ -70,14 +70,16 @@ def main(argv):
             shutil.copy(os.path.join(data, name), os.path.join(stage, "data", name))
     # the unit pack as one xz block (a tenth of meks.zip's size); CombatLab.exe makes meks.zip from it on the first start
     # (engine/lab/src/catalog.rs, unpack_solid: per file, name length, name, content length, content)
-    block = io.BytesIO()
-    with zipfile.ZipFile(os.path.join(data, "meks.zip")) as z:
-        for info in z.infolist():
-            if info.filename.endswith(".mtf"):
-                name, body = info.filename.encode("utf-8"), z.read(info)
-                block.write(len(name).to_bytes(4, "little") + name + len(body).to_bytes(4, "little") + body)
-    with open(os.path.join(stage, "data", "meks.pack.xz"), "wb") as f:
-        f.write(lzma.compress(block.getvalue(), format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, preset=9 | lzma.PRESET_EXTREME))
+    # (units.zip, every other unit type, the same way)
+    for pack in ("meks", "units"):
+        block = io.BytesIO()
+        with zipfile.ZipFile(os.path.join(data, pack + ".zip")) as z:
+            for info in z.infolist():
+                if info.filename.endswith((".mtf", ".blk")):
+                    name, body = info.filename.encode("utf-8"), z.read(info)
+                    block.write(len(name).to_bytes(4, "little") + name + len(body).to_bytes(4, "little") + body)
+        with open(os.path.join(stage, "data", pack + ".pack.xz"), "wb") as f:
+            f.write(lzma.compress(block.getvalue(), format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, preset=9 | lzma.PRESET_EXTREME))
     # no debugging symbols: a smaller download
     subprocess.run(["x86_64-w64-mingw32-strip", os.path.join(stage, "CombatLab.exe")], check=True)
     # the licences and credits travel with the program (CREDITS.md)

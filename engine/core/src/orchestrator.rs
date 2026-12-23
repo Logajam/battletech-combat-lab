@@ -108,6 +108,10 @@ pub trait BotSet {
     fn choose_erratic(&mut self, _b: &mut Battle, _u: UnitId) -> bool {
         true
     }
+    /// Does a vehicle's crew spend the Weapon Attack Phase clearing a stuck turret or a malfunction (TW pp.195-196)?
+    fn choose_clear_jam(&mut self, b: &mut Battle, u: UnitId) -> bool {
+        crate::stubs::stub_clear_jam(b, u)
+    }
     /// The end of a carrier's move: which passenger gets off (one a turn), out of those that may (TW pp.224-225).
     fn choose_unload(&mut self, b: &mut Battle, carrier: UnitId, open: &[UnitId]) -> Option<UnitId> {
         crate::carriers::stub_unload(b, carrier, open)
@@ -567,6 +571,7 @@ pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
         let short = b.cut_short;
         crate::tow::moved(b, mover, from.as_deref());
         crate::carriers::end_of_move(b, mover, bots, short);
+        crate::types_choice::done(b, mover);
         crate::withdrawal::after_move(b, mover, from.as_deref());
     }
     crate::anti_mech::ride(b);
@@ -2152,7 +2157,7 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
         fighters = forces::fire_order(b, &order, &mut pick);
     }
     for u in 0..b.units.len() {
-        crate::vehicle_fire::decide_clearing(b, u);
+        crate::vehicle_fire::decide_clearing(b, u, bots);
     }
     let mut reports = {
         let mut adapter = RangedAdapter { bots, marks: &mut *marks, turn };

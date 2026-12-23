@@ -295,10 +295,14 @@
       <fieldset class="acct" id="acct-mekbay">
         <legend>MekBay</legend>
         <p class="note" id="mb-status">Not linked.</p>
-        <p class="note" id="cu-mbwarn">MekBay has no sign-in for other programs, so your MekBay user id works like a password for your MekBay account (units and saved forces). It is kept in this browser only and sent only to mekbay.com. Your custom units and saved forces load by themselves when the page opens (at most once a day). Custom units are made on mekbay.com. Vehicles and ProtoMechs are left out.</p>
+        <p class="note" id="cu-mbwarn">MekBay has no sign-in for other programs, so your MekBay user id works like a password for your MekBay account (units and saved forces). It is kept in this browser only and sent only to mekbay.com. Your custom units and saved forces load by themselves when the page opens (at most once a day). Custom units are made on mekbay.com. Vehicles, infantry, battle armor and ProtoMechs come too when Combined Arms is on (Options tab).</p>
         <div class="filters">
           <label for="mb-id"><span>MekBay user id</span> <input type="password" id="mb-id" placeholder="your MekBay user id" autocomplete="off" spellcheck="false"></label>
           <button class="btn" id="mb-link">Link</button> <button class="btn" id="mb-refresh">Refresh now</button> <button class="btn" id="mb-forget">Forget id</button>
+        </div>
+        <div class="filters">
+          <label for="mb-one"><span>Add a force by its share link</span> <input type="text" id="mb-one" placeholder="https://mekbay.com/?gs=cbt&amp;units=..." autocomplete="off" spellcheck="false"></label>
+          <button class="btn" id="mb-add">Add</button>
         </div>
       </fieldset>
       <pre class="note cu-notes" id="cu-notes"></pre>
@@ -372,6 +376,7 @@
 <script src="weapon_names.js"></script>
 <script src="boardart.js"></script>
 <script src="lab.js"></script>
+<script src="lab_types.js"></script>
 <script src="lab_units.js"></script>
 <script src="lab_options.js"></script>
 <script src="lab_map.js"></script>

@@ -64,7 +64,7 @@ pub fn prey(b: &mut Battle, u: UnitId) -> bool {
 }
 
 /// STUB for every bot: at what depth does it mean to be? One level down when there is room to move there, it has something that works under water, and an
-/// enemy is in the water; otherwise on the surface, from where all its weapons bear. A person has no control for it yet.
+/// enemy is in the water; otherwise on the surface, from where all its weapons bear. (A person's: `types_choice`.)
 pub fn stub_depth(b: &mut Battle, u: UnitId) -> i64 {
     let Some(hex) = b.units[u].hex.clone() else { return 0 };
     let armed = crate::damage_resolution::get_weapons(&b.units[u]).into_iter().any(|w| crate::weapon_rules::is_torpedo(&b.units[u], w) || range(&b.units[u], w).is_some()) || b.units[u].is_platoon();
@@ -77,7 +77,7 @@ pub fn choose(b: &mut Battle, u: UnitId) {
     if b.units[u].vehicle().is_none_or(|v| v.dive.is_none()) {
         return;
     }
-    let plan = if crate::mech_state::compute_walk_mp(&b.units[u]) > 0 { Some(stub_depth(b, u)) } else { None };
+    let plan = if crate::types_choice::person(b, u) { None } else if crate::mech_state::compute_walk_mp(&b.units[u]) > 0 { Some(stub_depth(b, u)) } else { None };
     let d = b.units[u].vehicle_mut().unwrap().dive.as_mut().unwrap();
     d.plan = plan.unwrap_or(d.at);
 }

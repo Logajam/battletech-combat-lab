@@ -1,0 +1,40 @@
+MegaMek top-down unit images, unchanged (only the file names are made plain). (C) The MegaMek Team and the unit image artists, licensed under
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0): https://creativecommons.org/licenses/by-nc-sa/4.0/
+Source: https://github.com/MegaMek/mm-data (data/images/units, named by mekset.txt). Non-commercial use only; do not relicense.
+BattleTech, MechWarrior and BattleMech are trademarks of their owners; this is an unofficial fan work.
+
+Artists named in MegaMek's mekset.txt:
+  vestifex
+  grfx_slade
+  RAw
+  Ben Mazur
+  Dima Nemchenko (nemchenk)
+  Exo
+  Cyric27
+  Charlie Brown
+  rakkasan
+  Sung Mehta
+  Captain Torc
+  Blazindizzy
+  BH-21
+  starcaptaintorc
+  LeTigre
+  brandfuchs
+  ploopy
+  ploppy (is he the same as "ploopy"? :)
+  vertigo
+  majortom88
+  Niels Naumann
+  Jan Rzadkowski
+  Warhammer6R
+  Cyric
+  Carpe Mortis (Alan Bell)
+  victor23
+  hopalong
+  Shatara
+  sulla
+  Megasaurer
+  archonlomendil
+  Mattiator
+  Deadborder
+  SteveRestless
