@@ -73,6 +73,10 @@ pub struct UnitChoices {
     /// AN AIMED SHOT the person chose (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14 I7; Core p.70): (target, location), at an
     /// immobile target only. Set by the fire screen's queries before the target is answered; the declaration at that target uses it.
     pub aimed: Option<(usize, String)>,
+    /// a vehicle's, infantry's or converting unit's choices for its next move (`types_choice`)
+    pub types: crate::types_choice::TypeChoice,
+    /// what the page was offered of them, as the unit stood before any was applied (`types_choice::apply`)
+    pub types_offer: serde_json::Value,
 }
 
 #[derive(Clone, Debug, Default)]

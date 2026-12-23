@@ -8,16 +8,21 @@ into a small table the Lab page loads when a force is read:
 
     python tools/make_mekbay_units.py [--zip PATH | --download] [--out engine/lab/web/mekbay_units.json]
 
-  {"v": 1, "built": "<date>", "units": [[uuid, "Chassis Model", tons], ...]}   (BattleMechs only: the .mtf files)
+  {"v": 2, "built": "<date>", "units": [[uuid, "Chassis Model", tons, 1 for a Land-Air 'Mech or QuadVee], ...],     the 'Mechs (.mtf)
+   "others": [[uuid, our unit's id, suits (0: as the unit says), "its old name" when another unit stands for it], ...],   vehicles, infantry, ...
+   "strange": [[uuid, "Chassis Model", "Aero" | "Building" | ...], ...]}                                              what BattleROM has no rules for
 
-The page matches each name against the Lab's own unit list (lab_units name = "chassis model"), so nothing here depends on unit file names or
-build ids. A name the Lab does not have is reported to the player by name. Only facts are copied (a UUID, a name, a weight), no unit file.
+The page matches a 'Mech's name against the Lab's own unit list ("chassis model", or "chassis (clan name) model", which is how MekBay writes an
+Inner Sphere name's Clan one), so nothing there depends on unit file names or build ids. The other types are matched by id: our files carry
+MekBay's ids, and data/unit_twins.tsv says which unit stands for a file that was left out, and how many suits it had (the owner, 2026-12-23). A name the Lab does not have is reported to the player by name. Only facts are copied (a UUID, a name, a weight), no unit file.
 Read the catalog again after MekBay's catalog changes (the table is dated).
 """
 import argparse
+import csv
 import datetime
 import json
 import os
+import re
 import sys
 import urllib.request
 import zipfile
@@ -42,17 +47,29 @@ def main():
             f.write(r.read())
     z = zipfile.ZipFile(path)
     names = set(z.namelist())
-    rows = []
+    ours = {}                                         # MekBay's id -> [our unit, suits, old name]
+    with zipfile.ZipFile(os.path.join(REPO, "data", "units.zip")) as pack:
+        for n in pack.namelist():
+            ours[re.search(r"<uuid>\s*(\S+)", pack.read(n).decode("utf-8", "replace"), re.I)[1]] = [n]
+    with open(os.path.join(REPO, "data", "unit_twins.tsv"), encoding="utf-8") as f:
+        for _, stands, name, uuid, suits in list(csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE))[1:]:
+            if stands.startswith("units/"):
+                ours[uuid] = [stands, int(suits or 0), name]
+    rows, others, strange = [], [], []
     for u in json.loads(z.read("unit-summaries.json")):
-        if u["uuid"] + ".mtf" not in names:
-            continue                                  # vehicles, ProtoMechs, buildings (.blk): the engine plays 'Mechs
         name = f'{u["chassis"]} {u["model"]}'.strip()
-        rows.append([u["uuid"], name, u["tons"]])
-    rows.sort(key=lambda r: r[1].lower())
+        if u["uuid"] + ".mtf" in names:
+            rows.append([u["uuid"], name, u["tons"]] + [1] * (u["subtype"].startswith(("Land-Air", "QuadVee"))))
+        elif u["uuid"] in ours:
+            others.append([u["uuid"], *ours[u["uuid"]]])
+        else:
+            strange.append([u["uuid"], name, u["type"]])
+    for r in (rows, others, strange):
+        r.sort(key=lambda r: r[1].lower())
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     with open(a.out, "w", encoding="utf-8") as f:
-        json.dump({"v": 1, "built": datetime.date.today().isoformat(), "units": rows}, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{len(rows)} units -> {a.out} ({os.path.getsize(a.out) // 1024} KB)")
+        json.dump({"v": 2, "built": datetime.date.today().isoformat(), "units": rows, "others": others, "strange": strange}, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"{len(rows)} 'Mechs, {len(others)} other units, {len(strange)} BattleROM has no rules for -> {a.out} ({os.path.getsize(a.out) // 1024} KB)")
 
 
 if __name__ == "__main__":

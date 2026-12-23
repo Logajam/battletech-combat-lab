@@ -337,7 +337,7 @@
       if (M) { if (M.exact[n]) return "f:" + M.exact[n]; let best = null; for (const k of Object.keys(M.chassis)) if (n.startsWith(k) && (!best || k.length > best.length)) best = k; if (best) return "f:" + M.chassis[best]; }
       const S = window.MECH_SPRITES || {}; let best = null; for (const k of Object.keys(S)) { const q = norm(k); if (q && n.startsWith(q) && (!best || q.length > norm(best).length)) best = k; } return best; };
     const texOf = (key) => { if (spriteTex[key]) return spriteTex[key]; const img = new Image(), tx = new THREE.Texture(img); tx.anisotropy = 4; img.onload = () => { tx.needsUpdate = true; V.request(); };
-      img.src = key === "_generic" ? genericSprite() : key.startsWith("f:") ? "sprites/" + encodeURIComponent(key.slice(2)) : window.MECH_SPRITES[key]; spriteTex[key] = tx; return tx; };
+      img.src = key === "_generic" ? genericSprite() : key.startsWith("h:") ? key.slice(2) : key.startsWith("f:") ? "sprites/" + encodeURIComponent(key.slice(2)) : window.MECH_SPRITES[key]; spriteTex[key] = tx; return tx; };
     // a plain top-down 'Mech for a unit with no picture: head, torso, arms and legs
     const genericSprite = () => { const c = document.createElement("canvas"); c.width = 84; c.height = 72; const x = c.getContext("2d"); x.fillStyle = "#e8ebef"; x.strokeStyle = "#0c0f13"; x.lineWidth = 2;
       for (const r of [[34, 8, 16, 10], [26, 26, 8, 26], [50, 26, 8, 26], [34, 24, 16, 30], [34, 54, 6, 14], [44, 54, 6, 14]]) { x.fillRect(...r); x.strokeRect(...r); } return c.toDataURL(); };
@@ -346,14 +346,19 @@
       if (V.units) { V.retire(V.units); V.units = null; V.rebuilt(); }
       if (!V.M || !V.unitList || !V.unitList.length) return;
       const g = (V.units = new THREE.Group()); V.scene.add(g);
-      for (const u of V.unitList) { const h = V.hexOf(u.hex); if (!h) continue;
-        const bh = u.prone ? V.baseH / 2 : V.baseH,   // a prone BattleMech is one level tall, a standing one two (Daniel, 2026-12-03)
-          r = R * (0.5 + 0.36 * Math.max(0, Math.min(1, ((u.tons || 50) - 20) / 80))), col = new THREE.Color(u.colour || "#888");
+      for (const u of V.unitList) { const h0 = V.hexOf(u.hex); if (!h0) continue;
+        const h = u.dx || u.dy || u.up ? Object.assign(Object.create(h0), { x: h0.x + R * (u.dx || 0), z: h0.z + R * (u.dy || 0), top: h0.top + V.baseH / 2 * (u.up || 0) }) : h0;
+        if (u.up) { const st = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.05, R * 0.05, h.top - h0.top, 6), new THREE.MeshLambertMaterial({ color: 0xcfe3f6, transparent: true, opacity: u.ghost ? 0.3 : 0.75 })); st.position.set(h.x, (h.top + h0.top) / 2, h.z); g.add(st); }   // in the air: a stem down to its hex
+        // `lv`: levels tall, `up`: levels its foot is above the ground, `r` / `dx` / `dy`: a base that shares its hex (play_types.js `piece`); a plain 'Mech sends none
+        const bh = u.lv ? V.baseH * u.lv / 2 * (u.prone ? 0.5 : 1) : u.prone ? V.baseH / 2 : V.baseH,   // a prone BattleMech is one level tall, a standing one two (Daniel, 2026-12-03)
+          r = u.r ? R * u.r : R * (0.5 + 0.36 * Math.max(0, Math.min(1, ((u.tons || 50) - 20) / 80))), col = new THREE.Color(u.colour || "#888");
         const geo = new THREE.CylinderGeometry(r, r, bh, 6, 1); geo.rotateY(Math.PI / 2);   // flat-top like the tiles
         const base = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: col, transparent: !!u.ghost, opacity: u.ghost ? 0.4 : 1, depthWrite: !u.ghost })); base.position.set(h.x, h.top + bh / 2, h.z); g.add(base); if (!u.ghost) frontFace(g, h, u, r, bh);   // u.ghost: the preview of a move (P18), see-through, no front stripes
-        const key = spriteFor(u.mech) || "_generic", w = r * 2.1, pg = new THREE.PlaneGeometry(w, w * 72 / 84); pg.rotateX(-Math.PI / 2);
+        const key = u.pic ? "h:" + u.pic : spriteFor(u.mech) || "_generic", w = r * 2.1, pg = new THREE.PlaneGeometry(w, w * 72 / 84); pg.rotateX(-Math.PI / 2);
         const pic = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: texOf(key), transparent: true, opacity: u.ghost ? 0.6 : u.prone ? 0.55 : 1, depthWrite: false }));
         pic.position.set(h.x, h.top + bh + 0.6, h.z); pic.rotation.y = -(FACE[u.torso || u.facing] || 0) * D2R; pic.renderOrder = 4; g.add(pic);   // the picture turns with a torso twist (u.torso), the base with the legs
+        if (u.turret) { const an = (FACE[u.turret] || 0) * D2R, d = [Math.sin(an), -Math.cos(an)], n = [-d[1], d[0]], yy = h.top + bh + 0.9, a = r * 0.7, c = r * 0.3, hw = r * 0.2, ar = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xffb000, side: THREE.DoubleSide }));   // where its turret points
+          ar.geometry.setAttribute("position", new THREE.Float32BufferAttribute([h.x + d[0] * a, yy, h.z + d[1] * a, h.x + d[0] * c + n[0] * hw, yy, h.z + d[1] * c + n[1] * hw, h.x + d[0] * c - n[0] * hw, yy, h.z + d[1] * c - n[1] * hw], 3)); ar.renderOrder = 7; g.add(ar); }
         if (u.sel) { const rg = new THREE.Mesh(new THREE.RingGeometry(r * 1.02, r * 1.12, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); rg.geometry.rotateZ(Math.PI / 6); rg.rotation.x = -Math.PI / 2; rg.position.set(h.x, h.top + bh + 0.4, h.z); g.add(rg); } } };
     // THE BASE'S FRONT (Daniel, 2026-11-26: "texture the facings of the hex bases to say this side front"; 2026-11-28: "'This way front'. Black and
     // white downward pointing chevron pattern. At the ground the pattern makes a right turn and continues a bit in front of the unit"): a black and

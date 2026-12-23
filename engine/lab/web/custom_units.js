@@ -159,7 +159,7 @@
   // a design's `data`: base64 (standard alphabet) of zlib-deflated UTF-8 text (models/custom-design-policy.ts inflateText, pako). The
   // browser's own "deflate" stream is the zlib format. Checked against `hash`, as MekBay's own page does.
   async function mekbayDecode(d) {
-    if (d.format !== "mtf") throw new Error("a vehicle or ProtoMech design (.blk) is not played yet");
+    if (d.format !== "mtf" && d.format !== "blk") throw new Error(`a design of a kind that is not read here (${d.format})`);
     if (typeof d.data !== "string" || d.data.length > BIG) throw new Error("the design is missing or too large");
     const bytes = await inflateB64(d.data);
     if (bytes.length > BIG) throw new Error("the design is too large");
@@ -167,8 +167,10 @@
     return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
   }
   const mtfField = (text, key) => ((text.match(new RegExp(`^${key}:(.*)$`, "im")) || [])[1] || "").trim();
-  const mekbayRow = (m, text) => ({ t: "mb", id: m.uuid, name: `${mtfField(text, "chassis")} ${mtfField(text, "model")}`.trim() || m.uuid, clanname: mtfField(text, "clanname"), chassis: mtfField(text, "chassis"), model: mtfField(text, "model"), tons: +mtfField(text, "mass") || null, bv: null,
+  // (a design that is no 'Mech, `.blk`, is listed only with Combined Arms on: `mbUnits`)
+  const mekbayRow = (m, text) => (UT.isBlk(text) ? ((f) => ({ t: "mb", id: m.uuid, ...f, blk: true, name: `${f.chassis} ${f.model}`.trim() || m.uuid, bv: null, by: m.owned ? "mine" : "subscribed", priv: "public", canon: false, upd: m.hash, text }))(UT.facts(text)) : { t: "mb", id: m.uuid, name: `${mtfField(text, "chassis")} ${mtfField(text, "model")}`.trim() || m.uuid, clanname: mtfField(text, "clanname"), chassis: mtfField(text, "chassis"), model: mtfField(text, "model"), tons: +mtfField(text, "mass") || null, bv: null,
     by: m.owned ? "mine" : "subscribed", priv: "public", canon: false, upd: m.hash, text });
+  const mbUnits = () => A.mekbay.units.filter((u) => !u.blk || lab.vehicles);
   // the account's custom units: the list (owned and subscribed, not deleted), then the designs in batches of 20 (a reply may leave some in
   // `remaining`, which are asked for again), each cached by its hash. Returns the rows and what was left out and why.
   async function mekbayList(uuid, progress) {
@@ -210,20 +212,24 @@
     const h = Array.from(bin, (ch) => ch.charCodeAt(0).toString(16).padStart(2, "0")).join("");
     return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
   }
-  // MekBay's stock units: UUID -> {name, tons} (a table made from MekBay's public catalog; loaded the first time a force is read)
+  // MekBay's stock units (tools/make_mekbay_units.py; loaded the first time a force is read): UUID -> {name, tons, other: it is a LAM or QuadVee} for a 'Mech;
+  // {id, suits, name: its old name, other} for a vehicle, infantry..., `id` being our unit that stands for it; {strange: "Aero"...} for what cannot play here
   let CATALOG = null;
   async function mekbayCatalog() {
     if (CATALOG) return CATALOG;
     const r = await fetch("mekbay_units.json");
     if (!r.ok) throw new Error("the table of MekBay's stock units (mekbay_units.json) could not be loaded");
     const d = await r.json();
-    CATALOG = new Map(d.units.map(([u, name, tons]) => [u, { name, tons }]));
+    CATALOG = new Map([...d.units.map(([u, name, tons, other]) => [u, { name, tons, other: !!other }]), ...d.others.map(([u, id, suits, name]) => [u, { id, suits, name, other: true }]),
+      ...d.strange.map(([u, name, strange]) => [u, { name, strange }])]);
     return CATALOG;
   }
-  // the Lab's own unit for a MekBay unit name: the name as the Lab shows it ("Chassis Model"), the weight when two units share a name
-  const normName = (n) => n.toLowerCase().replace(/\s+/g, " ").trim();
+  const STRANGE = { Aero: "aerospace units do not play in BattleROM", Building: "buildings are no units in BattleROM", "Handheld Weapon": "handheld weapons are no units in BattleROM" };
+  // the Lab's own unit for a MekBay unit name: the name as the Lab shows it ("Chassis Model"), or with the Clan name in it, which MekBay writes ("Daishi (Dire
+  // Wolf) A") and the Lab keeps apart; the weight when two units share a name
+  const normName = (n) => n.toLowerCase().replace(/\s+/g, "");      // spaces do not count ("Ha Otoko -HR", our "Ha Otoko-HR")
   function labUnitByName(name, tons) {
-    const hits = lab.units.filter((u) => u.ok !== false && normName(u.name) === normName(name));
+    const hits = lab.units.filter((u) => u.ok !== false && (normName(u.name) === normName(name) || (u.clanname && normName(`${u.chassis} (${u.clanname}) ${u.model || ""}`) === normName(name))));
     return hits.length > 1 ? (hits.find((u) => u.tons === tons) || hits[0]) : hits[0];
   }
   // the account's saved Classic BattleTech forces (one page of 50 at a time, newest first); Alpha Strike forces are counted and left out
@@ -256,30 +262,60 @@
       if (rec.customDesigns.data.length > BIG) throw new Error("the force's custom designs are too large");
       designs = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await inflateB64(rec.customDesigns.data)));
     }
+    return { ...(await forceEntries(rec, designs, force.name)), name: rec.name };
+  }
+  // the units of a force record (or of a share link, `linkRecord`) -> team entries, and notes on what could not be brought
+  async function forceEntries(rec, designs, title) {
     const cat = await mekbayCatalog();
     const entries = [], notes = [];
+    // units that are not 'Mechs need Combined Arms: with it off the player is asked, and "no" brings the 'Mechs alone
+    const strangers = (rec.units || []).filter((u) => (u.customDesign != null ? (designs[u.customDesign] || {}).format === "blk" : (cat.get(unpackUuid(u.uuid)) || {}).other)).length;
+    if (strangers && !lab.vehicles && confirm(`${title} holds ${strangers} unit${strangers === 1 ? "" : "s"} that ${strangers === 1 ? "is" : "are"} not 'Mechs. Switch Combined Arms on (Options tab) and bring ${strangers === 1 ? "it" : "them"} too?`)) {
+      if (!(await UT.turnOn())) notes.push("the combined arms units could not be loaded");
+    }
+    const OFF = "not a 'Mech, and Combined Arms is off";
     const skill = (v, d) => (Number.isFinite(v) ? Math.max(0, Math.min(8, v)) : d);
     for (const u of rec.units || []) {
       const id = unpackUuid(u.uuid), pilot = (u.crew || []).find(Boolean) || {}, g = skill(pilot.g, 4), p = skill(pilot.p, 5);
       let entry;
       if (u.customDesign != null) {
         const d = designs[u.customDesign];
-        if (!d || d.uuid !== id || d.format !== "mtf" || typeof d.source !== "string") { notes.push(`${(rec.customDesigns.previews || [])[u.customDesign]?.[0] || id}: a custom design that is missing or not a 'Mech`); continue; }
+        if (!d || d.uuid !== id || !["mtf", "blk"].includes(d.format) || typeof d.source !== "string") { notes.push(`${(rec.customDesigns.previews || [])[u.customDesign]?.[0] || id}: a custom design that is missing or of an unknown kind`); continue; }
+        if (d.format === "blk" && !lab.vehicles) { notes.push(`${(rec.customDesigns.previews || [])[u.customDesign]?.[0] || id}: ${OFF}`); continue; }
         const cu = await customFromText(d.source, `MekBay ${id}`);
         if (cu.error) { notes.push(`${(rec.customDesigns.previews || [])[u.customDesign]?.[0] || id}: ${cu.error}`); continue; }
         entry = { ...cu.entry, gunnery: g, piloting: p };
         cu.warnings.slice(0, 2).forEach((w) => notes.push(`${entry.name}: the engine says "${w}"`));
       } else {
         const known = cat.get(id);
-        if (!known) { notes.push(`${id}: a unit this table of MekBay's units does not have (a vehicle, or newer than the table)`); continue; }
-        const lu = labUnitByName(known.name, known.tons);
-        if (!lu) { notes.push(`${known.name}: not in BattleROM's unit list`); continue; }
+        if (!known) { notes.push(`${id}: a unit this table of MekBay's units does not have (it is newer than the table)`); continue; }
+        const called = known.name || known.id.replace(/^.*\/|\.blk$/g, "");
+        if (known.strange) { notes.push(`${called}: ${STRANGE[known.strange] || "not a unit BattleROM can play"}`); continue; }
+        if (known.other && !lab.vehicles) { notes.push(`${called}: ${OFF}`); continue; }
+        const lu = known.id ? lab.byId.get(known.id) : labUnitByName(known.name, known.tons);
+        if (!lu || lu.ok === false) { notes.push(`${called}: ${lu ? lu.why : "not in BattleROM's unit list (part of its equipment is not built here yet, or the unit is newer than the list)"}`); continue; }
         entry = unitEntry(lu.id, g, p);
+        if (known.suits && known.suits !== lu.men) entry.suits = known.suits;
+        // another unit stands for it here: said, unless only the squad's size is gone from the name
+        const plain = (n) => normName(n.replace(/\(?\bsq[dn]\s*\d\b\)?/gi, " "));
+        if (known.name && known.id && plain(known.name) !== plain(lu.name)) notes.push(`${known.name}: plays as ${lu.name}`);
       }
       if (u.destroyed) notes.push(`${entry.name}: was marked destroyed in MekBay; added at full strength`);
       entries.push(entry);
     }
-    return { entries, notes, name: rec.name };
+    return { entries, notes };
+  }
+  // A MEKBAY SHARE LINK (its Share button; utils/force-url.util.ts). A force that was never saved carries its units in the address: `units` = groups parted by "|",
+  // each "name;formation~" (may be missing) and its units parted by ",", each uuid[:gunnery[:piloting]]; no account is needed for that. A saved force carries only
+  // its number(s), `instance` ("enemy:" in front of an opponent's), which MekBay itself must be asked for. null = no such link
+  function parseForceLink(text) {
+    let q; try { const u = new URL(text.trim()); if (!/(^|\.)mekbay\.com$/i.test(u.hostname) && u.protocol !== "web+mekbay:") return null; q = u.searchParams; } catch (e) { return null; }
+    const units = (q.get("units") || "").split("|").flatMap((g) => g.slice(g.indexOf("~") + 1).split(",")).filter((x) => x.trim()).map((x) => {
+      const [uuid, g, p] = x.trim().split(":"); return { uuid, crew: [{ ...(g ? { g: parseInt(g, 10) } : {}), ...(p ? { p: parseInt(p, 10) } : {}) }] };
+    });
+    if (!units.length && q.get("shareUnit")) units.push({ uuid: q.get("shareUnit"), crew: [] });
+    const ids = (q.get("instance") || "").split(",").map((x) => x.replace(/^enemy:/, "").trim()).filter(Boolean);
+    return units.length || ids.length ? { as: q.get("gs") === "as", units, ids, name: q.get("name") || "The MekBay link" } : null;
   }
 
   // ---- a custom team entry from unit text; the engine reads it (unit_eval) for the BV and for what it did not understand
@@ -289,6 +325,7 @@
     if (!u || !u.ok) return { error: (u && u.why) || (r && r.error) || "the engine could not read this unit" };
     const name = (u.name || "").trim() || src;
     const id = `custom:${src}`;
+    if (UT.isBlk(text)) { if (!lab.vehicles) return { error: "only 'Mech files (.mtf) can be added" }; return { entry: { ...modifiedEntry(text, id, 4, 5, { bv: u.bv, custom: true, src }), ...(u.men != null ? { men: u.men, bvs: u.bvs } : {}), anti_mech: u.anti_mech }, warnings: u.warnings || [] }; }
     return { entry: { id, base: id, name, tons: u.tons, bv: u.bv, gunnery: 4, piloting: 5, mtf: text, custom: true, src }, warnings: u.warnings || [] };
   };
 
@@ -301,8 +338,8 @@
   const KEY_OK = /^mn_[0-9a-f]{64}$/;
   const rowKey = (u) => `${u.t}:${u.id}`;
   // "All" (Daniel, 2026-12-03: first option, above Library): every linked account's mechs, then the whole Library, in one list
-  const libRows = () => (lab.units || []).filter((u) => u.ok).map((u) => ({ t: "lib", id: u.id, name: u.name, chassis: u.chassis, clanname: u.clanname, model: u.model, tons: u.tons, bv: u.bv, canon: true, priv: "public" }));
-  const rowsOf = () => (S.src === "all" ? [...A.mordel.rows, ...A.mekbay.units, ...libRows()] : S.src === "mordel" ? A.mordel.rows : S.src === "mekbay-units" ? A.mekbay.units : S.src === "mekbay-forces" ? A.mekbay.forces : []);
+  const libRows = () => (lab.units || []).filter((u) => u.ok && UT.shown(u)).map((u) => ({ t: "lib", id: u.id, name: u.name, chassis: u.chassis, clanname: u.clanname, model: u.model, tons: u.tons, bv: u.bv, also: u.also, canon: true, priv: "public" }));
+  const rowsOf = () => (S.src === "all" ? [...A.mordel.rows, ...mbUnits(), ...libRows()].filter(UT.shown) : S.src === "mordel" ? A.mordel.rows : S.src === "mekbay-units" ? mbUnits() : S.src === "mekbay-forces" ? A.mekbay.forces : []);
 
   // a failed load is LOUD (Daniel, 2026-12-04: "let the load fail loudly"): the page's alert line and the picker's status say which account and why,
   // not only the status line inside the accounts dialog (which is closed). It stays until a load works or Refresh is pressed.
@@ -360,16 +397,16 @@
     const mo = A.mordel, mb = A.mekbay;
     if (window.LOG) window.LOG("changed", `mordel busy=${mo.busy} rows=${mo.rows.length} | mekbay busy=${mb.busy} units=${mb.units.length} | ${mb.msg || mo.msg || ""}`);
     el("mo-status").textContent = !keyMo() ? "Not linked." : mo.busy ? `Linked. Loading your mechs (${mo.msg || "asking Mordel.Net"})...` : mo.err ? `Linked. ${mo.err}` : `Linked: ${mo.rows.length} of your mechs, ${when(mo.at)}.`;
-    el("mb-status").textContent = !idMb() ? "Not linked." : mb.busy ? `Linked. Checking MekBay (${mb.msg || "connecting"})...` : mb.err ? `Linked. ${mb.err}` : `Linked: ${mb.units.length} custom mechs and ${mb.forces.length} saved forces, ${when(mb.at)}.`;
+    el("mb-status").textContent = !idMb() ? "Not linked." : mb.busy ? `Linked. Checking MekBay (${mb.msg || "connecting"})...` : mb.err ? `Linked. ${mb.err}` : `Linked: ${mbUnits().length} custom ${lab.vehicles ? "units" : "mechs"} and ${mb.forces.length} saved forces, ${when(mb.at)}.`;
     el("mo-refresh").disabled = !keyMo() || mo.busy; el("mb-refresh").disabled = !idMb() || mb.busy;
     el("mo-forget").disabled = !keyMo(); el("mb-forget").disabled = !idMb();
     el("mo-add").disabled = !keyMo();
-    el("cu-notes").textContent = [...mb.skipped, ...(mb.as ? [`${mb.as} Alpha Strike force${mb.as === 1 ? "" : "s"} left out (only Classic BattleTech is played here).`] : [])].join("\n");
+    el("cu-notes").textContent = [...mb.skipped, ...(mbUnits().length < mb.units.length ? [`${mb.units.length - mbUnits().length} custom design${mb.units.length - mbUnits().length === 1 ? "" : "s"} (.blk) not shown: not a 'Mech, and Combined Arms is off.`] : []), ...(mb.as ? [`${mb.as} Alpha Strike force${mb.as === 1 ? "" : "s"} left out (only Classic BattleTech is played here).`] : [])].join("\n");
     // the picker's Source choice: the Library, and each account that is linked
     const opts = [["library", "Library"]];
     if (keyMo() || idMb()) opts.unshift(["all", "All (Library and my accounts)"]);
     if (keyMo()) opts.push(["mordel", `Mordel.Net: my mechs (${mo.rows.length})`]);
-    if (idMb()) opts.push(["mekbay-units", `MekBay: my custom units (${mb.units.length})`], ["mekbay-forces", `MekBay: my saved forces (${mb.forces.length})`]);
+    if (idMb()) opts.push(["mekbay-units", `MekBay: my custom units (${mbUnits().length})`], ["mekbay-forces", `MekBay: my saved forces (${mb.forces.length})`]);
     const sel = el("ub-source");
     // `changed` runs on every progress tick of an account's load (about once a second): the Source list is rebuilt only when its text changed, and
     // never while it is open (a rebuild closes an open drop-down, so the player could not pick a source), and the list below keeps its scroll
@@ -429,7 +466,7 @@
   function draw() {
     if (S.src === "library") return;
     const forces = S.src === "mekbay-forces", all = rowsOf();
-    const words = foldText(el("ub-name").value).split(/\s+/).filter(Boolean), cls = el("ub-class").value;
+    const words = nameWords(el("ub-name").value), cls = el("ub-class").value;
     ["Type", forces ? "Force" : "Unit", forces ? "" : "Model", forces ? "Units" : "Tons", "BV", forces ? "Saved" : "By"].forEach((t, i) => { el("cu-list").tHead.rows[0].cells[i + 1].textContent = t; });
     el("cu-list").tHead.rows[0].cells[0].innerHTML = EYE;
     // the ADVANCED SEARCH applies here too (Daniel, 2026-12-07: "the custom units just sit on top of the filtered list"): a Library row is tested as the unit it is,
@@ -437,7 +474,7 @@
     // a linked unit is tested with what the engine read from its file (facts: equipment, armor, tech...), which fills in a moment after the list
     // (Daniel, 2026-12-09: a search for equipment found none of his own units); until then it is turned away by any filter on those
     const advOk = (u) => forces || (typeof passes === "function" && passes(u.t === "lib" ? (lab.byId.get(u.id) || { ...u, ok: true }) : { ...(factsOf(u) || {}), ...u, ok: true }));
-    const named = all.filter((u) => words.every((w) => foldText(`${u.name} ${u.clanname || ""}`).includes(w)) && (!cls || forces || classOf(u.tons) === cls));
+    const named = all.filter((u) => nameHit(u, words) !== null && (!cls || forces || classOf(u.tons) === cls));
     const hit = named.filter(advOk);
     if (!forces && typeof advNeedsFacts === "function" && advNeedsFacts()) wantFacts(named.filter((u) => u.t !== "lib" && !factsOf(u)));
     const shown = hit.slice(0, 200), body = el("cu-list").tBodies[0];
@@ -451,12 +488,13 @@
       const tr = document.createElement("tr");
       tr.className = S.sel.has(rowKey(u)) ? "picked" : "";
       tr.innerHTML = `<td class="eye"></td><td></td><td></td><td></td><td></td><td></td><td></td>`;
-      tr.cells[1].textContent = u.t === "force" ? "FORCE" : u.t === "im" ? "IM" : "BM";
+      tr.cells[1].textContent = u.t === "force" ? "FORCE" : u.t === "im" ? "IM" : { vehicle: "VEH", infantry: "INF", armor: "BA", proto: "PM" }[UT.family(u)] || "BM";
       // unit and model in their own columns, as the library list has them (Daniel, 2026-12-15): known from the list (library, MekBay) or from
       // the unit's file once the engine has read it (a Mordel.Net unit); until then the whole name stands in the unit column
       { const parts = rowParts(u), tag = u.priv !== "public" ? ` (${u.priv.replace("_", "-")})` : "";
         const cell = (c, text) => { const sp = document.createElement("span"); sp.className = "nm"; sp.textContent = text; tr.cells[c].title = text; tr.cells[c].appendChild(sp); };
-        cell(2, parts.unit + (parts.model ? "" : tag)); if (parts.model) cell(3, parts.model + tag); }
+        cell(2, parts.unit + (parts.model ? "" : tag)); if (parts.model) cell(3, parts.model + tag);
+        const was = wasNote(u, words); if (was) { const sm = document.createElement("small"); sm.textContent = ` ${was}`; (tr.cells[3].firstChild || tr.cells[2].firstChild).appendChild(sm); } }
       tr.cells[4].textContent = u.tons; tr.cells[5].textContent = u.bv == null ? "" : u.bv; tr.cells[6].textContent = u.canon ? "Official" : u.by;
       // the same ways of working as the library list (Daniel, 2026-12-07): an eye previews the unit's sheet, a long press does too, a double click
       // (a double tap on a touch screen) adds the unit
@@ -496,6 +534,22 @@
       }
     } catch (e) { notes.push(e.message); } finally { if (c) c.close(); }
     return { added, notes };
+  }
+  async function addLink() {
+    const team = lab.teams[lab.addTo], l = parseForceLink(el("mb-one").value), say = (t) => { el("cu-notes").textContent = t; };
+    if (!team || S.busy) return;
+    if (!l) { say("That is not a MekBay force link: in MekBay press Share on a force and copy the address (https://mekbay.com/?...)."); return; }
+    if (l.as && l.units.length) { say("That is an Alpha Strike force; only Classic BattleTech is played here."); return; }
+    if (l.ids.length && !idMb()) { say("That link names a force saved at MekBay, which only MekBay can open: link your MekBay user id above first. (A link to a force that was not saved holds its units itself and needs no id.)"); if (!l.units.length) return; }
+    S.busy = true; el("mb-add").disabled = true; say("Reading the force...");
+    let added = 0; const notes = [];
+    try {
+      if (l.units.length) { const r = await forceEntries({ units: l.units }, [], l.name); if (window.LOG) window.LOG("ADD", `linked unit(s) into ${team.name}`); team.units.push(...r.entries); added += r.entries.length; notes.push(...r.notes); }
+      if (l.ids.length && idMb()) { const r = await addForces(l.ids.map((id) => ({ id, name: l.ids.length > 1 ? `Force ${l.ids.indexOf(id) + 1}` : "The force" }))); added += r.added; notes.push(...r.notes); }
+      if (added) el("mb-one").value = "";
+    } catch (e) { notes.push(e.message); } finally { S.busy = false; el("mb-add").disabled = false; }
+    save(); drawTeams(); drawAddTo();
+    say([`${added} unit${added === 1 ? "" : "s"} added to ${team.name}.`, ...notes].join("\n"));
   }
   async function addRows(picks, key) {
     const team = lab.teams[lab.addTo]; const notes = []; let added = 0;
@@ -577,13 +631,15 @@
       setKey(k, KEY_MB); el("mb-id").value = ""; loadMekbay(true);
     });
     el("mb-refresh").addEventListener("click", () => loadMekbay(true));
+    el("mb-add").addEventListener("click", addLink);
+    el("mb-one").addEventListener("keydown", (e) => { if (e.key === "Enter") addLink(); });
     el("mb-forget").addEventListener("click", () => { setKey("", KEY_MB); el("mb-id").value = ""; Object.assign(A.mekbay, { units: [], forces: [], skipped: [], as: 0, at: 0, err: "" }); changed(); el("cu-notes").textContent = "The user id is forgotten here."; });
     // the picker
     el("ub-source").addEventListener("change", () => { S.src = el("ub-source").value; S.sel.clear(); showSource(); });
     el("ub-source").addEventListener("blur", () => changed());       // a rebuild held back while the list was open
     el("ub-name").addEventListener("input", draw);
     el("ub-class").addEventListener("change", draw);
-    window.CU = { weaponNames: () => [...FACTS.values()].flatMap((f) => (f.weapons || []).map((w) => w[0])), redraw: draw, active: () => S.src !== "library", count: () => S.sel.size, addSelected, clear: () => { S.sel.clear(); draw(); } };
+    window.CU = { weaponNames: () => [...FACTS.values()].flatMap((f) => (f.weapons || []).map((w) => w[0])), redraw: draw, refresh: changed, active: () => S.src !== "library", count: () => S.sel.size, addSelected, clear: () => { S.sel.clear(); draw(); } };
     changed();
     // BOTH accounts load by themselves when the page opens, at most once a day each (the saved list is shown at once); not in the demo
     if (!window.LAB_DEMO) { loadMordel(false); loadMekbay(false); }

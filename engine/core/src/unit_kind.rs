@@ -194,6 +194,8 @@ pub struct Flight {
     pub took_off: bool,
     /// the turn it crashed in and lived: no attacks (TW p.68)
     pub crashed_turn: Option<i64>,
+    /// a person's VTOL: the elevation it changes to before it moves on (`types_choice`); only while it is choosing and starting its move
+    pub change: Option<i64>,
 }
 
 /// What only a vehicle has. The damage fields all start empty.
@@ -460,7 +462,7 @@ impl VehicleData {
             flight: if motive.flies() {
                 let f = &v["flight"];
                 let yes = |k: &str| f[k].as_bool().unwrap_or(false);
-                Some(Flight { at: f["at"].as_i64(), plan: f["plan"].as_i64(), ground: f["ground"].as_i64().unwrap_or(0), co_pilot_hit: yes("co_pilot_hit"), stabilizer_hit: yes("stabilizer_hit"), jet_booster: yes("jet_booster"), boosting: yes("boosting"), flown: f["flown"].as_i64().unwrap_or(0), took_off: yes("took_off"), crashed_turn: f["crashed_turn"].as_i64() })
+                Some(Flight { change: None, at: f["at"].as_i64(), plan: f["plan"].as_i64(), ground: f["ground"].as_i64().unwrap_or(0), co_pilot_hit: yes("co_pilot_hit"), stabilizer_hit: yes("stabilizer_hit"), jet_booster: yes("jet_booster"), boosting: yes("boosting"), flown: f["flown"].as_i64().unwrap_or(0), took_off: yes("took_off"), crashed_turn: f["crashed_turn"].as_i64() })
             } else {
                 None
             },
