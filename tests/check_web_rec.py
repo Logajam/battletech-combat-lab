@@ -51,9 +51,8 @@ const POLICY = (r) => { const k = r.kind;
   const closeRep = async () => { if (await page.evaluate(() => repOpen())) await page.locator('[data-act="report-close"]').first().click(); };
   const recOpen = () => page.waitForFunction(() => typeof TT !== 'undefined' && TT.isOpen() && TT._st.steps.length > 0, null, { timeout: 60000 });
   // the bars moved to a step as a hand would (their input events)
-  const goTo = (i) => page.evaluate((i) => { const st = TT._st; for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j < 0) continue; const a = document.getElementById('tt-a'), b = document.getElementById('tt-b');
-    a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); } }, i);
-  const rec = () => page.evaluate(() => { const st = TT._st, L = st.steps[st.steps.length - 1]; return { n: st.steps.length, last: L && L.turn, turns: st.turnList.length }; });
+  const goTo = (i) => page.evaluate((i) => { const q = TT.placeOf(i); for (const [id, v] of [['tt-a', q.ti], ['tt-p', q.pi], ['tt-b', q.si]]) { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); } }, i);
+  const rec = () => page.evaluate(() => { const st = TT._st, L = st.steps[st.steps.length - 1]; return { n: st.steps.length, last: L && L.turn, turns: st.turns.length }; });
   // a shot by the second enemy unit to fire in the second turn or later: the unit whose plan is changed
   const pick = (w) => page.evaluate((w) => { const f = TT._st.steps.map((s, i) => [s, i]).filter(([s]) => s.k === 'fire' && s.unit && s.target && s.turn >= 2); const q = f[Math.min(w, f.length - 1)]; return q && { i: q[1], unit: q[0].unit, target: q[0].target, turn: q[0].turn }; }, w);
   const changeIt = async (tag, name, whole) => {
@@ -106,13 +105,20 @@ const POLICY = (r) => { const k = r.kind;
     await page.waitForFunction(() => window.__bm && __bm.req && SAVE.candidate && S.mv, null, { timeout: 120000 }); const r = await page.evaluate(() => ({ kind: S.req.kind, unit: (S.units.find((u) => u.id === (S.req.unit ?? S.sel)) || {}).name, view: !!S.mv }));
     ok(/^move/.test(r.kind) && r.unit === q.unit && r.view, `${name}: Meddle on a move opens on that unit's move: ` + JSON.stringify([q, r]));
   };
+  // THE THREE BARS: turn, phase, event
+  const bars = async (tag, name) => {
+    const set = (id, v) => page.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); return document.getElementById('tt-read').innerText.replace(/\s+/g, ' '); }, [id, v]);
+    const seen = [await set('tt-a', 2)]; const n = await page.evaluate(() => +document.getElementById('tt-p').max); for (let k = 1; k <= n; k++) seen.push(await set('tt-p', k));
+    ok(n >= 2 && new Set(seen).size === seen.length && seen.every((t) => /Turn 2/.test(t)), `${name}: the phase bar goes from phase to phase of the turn: ` + JSON.stringify(seen));
+    await page.locator('#tt-strip [data-tt="live"]').click(); ok(await page.evaluate(() => !TT.past()), `${name}: Live is the end`);
+  };
   const recBtn = async () => { await closeRep(); await page.locator('[data-act="rec"]').first().click(); };
   const part = async (name, f) => { try { await f(); } catch (e) { ok(false, `${name}: played through: ` + String(e).slice(0, 500)); await shot(name.replace(/\W+/g, '_') + '_stopped'); } };
   await part('a game being played', async () => {
     // 1. a game still being played
     await start('live'); for (let i = 0; i < 60; i++) { if (!(await stepOnce())) break; if (await page.evaluate(() => __bm.req && __bm.req.kind === 'move_order' && S.log.some((l) => /=== TURN 4/.test(l)))) break; }
     await closeRep(); await page.waitForTimeout(600); await shot('live');
-    const l0 = await page.evaluate(() => ({ kind: __bm.req.kind, save: JSON.parse(localStorage.getItem('bm_save')).orders.events.length })); await recBtn(); await recOpen(); const lw = await rec(); await lines('live', 'a game being played');
+    const l0 = await page.evaluate(() => ({ kind: __bm.req.kind, save: JSON.parse(localStorage.getItem('bm_save')).orders.events.length })); await recBtn(); await recOpen(); const lw = await rec(); await lines('live', 'a game being played'); await bars('live', 'a game being played');
     await changeIt('live', 'a game being played', lw); await changeAnother('a game being played', lw); await changeMove('a game being played');
     await recBtn(); await page.waitForURL(/resume=1|play\.html$/, { timeout: 30000 }); await page.waitForFunction(() => window.__bm && __bm.req && !SAVE.candidate, null, { timeout: 120000 });
     const l1 = await page.evaluate(() => ({ kind: __bm.req.kind, save: JSON.parse(localStorage.getItem('bm_save')).orders.events.length })); await recBtn(); await recOpen();
@@ -133,7 +139,7 @@ const POLICY = (r) => { const k = r.kind;
     // 4. a replay, with another game waiting in this browser
     await start('replay'); await page.goto(base + '/index.html'); await page.waitForFunction(() => window.LAB_WASM && window.crossOriginIsolated, null, { timeout: 60000 });
     await page.evaluate(async (s) => { localStorage.removeItem('bm_play_setup'); const r = await LAB_WASM.api('history', { setup: s, seed: 11, sim: 1 }); localStorage.setItem('bm_replay', JSON.stringify({ record: r, setup: s, orders: null, seed: r.seed })); localStorage.setItem('bm_save', '{"another":"game"}'); }, SETUPS.replay);
-    await page.goto(base + '/play.html?replay=1&view=top'); await recOpen(); const rw = await rec(); await shot('replay'); await lines('replay', 'a replay'); await changeIt('replay', 'a replay', rw); await changeAnother('a replay', rw);
+    await page.goto(base + '/play.html?replay=1&view=top'); await recOpen(); const rw = await rec(); await shot('replay'); await lines('replay', 'a replay'); await bars('replay', 'a replay'); await changeIt('replay', 'a replay', rw); await changeAnother('a replay', rw);
     await recBtn(); await page.waitForURL(/index\.html/, { timeout: 30000 }).catch(() => {});
     await page.waitForFunction(() => { const f = document.getElementById('replay-frame'); try { return f.contentWindow.eval('TT._st.steps.length') > 0; } catch (e) { return false; } }, null, { timeout: 90000 }).catch(() => {});
     const rb = await page.evaluate(() => { const f = document.getElementById('replay-frame'); let n = 0; try { n = f.contentWindow.eval('TT._st.steps.length'); } catch (e) { n = 0; } return { n, save: localStorage.getItem('bm_save') }; });

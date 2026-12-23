@@ -627,6 +627,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(cr-event-lines) ONE LINE PER EVENT 2026-12-23**: `play_report.js` `eventsOf` / `eventText` (does a line of the engine's end up under the wrong event? is anything told early that the old report held back?); Change Record CR-EVENT-LINES.
 - **(cr-event-flags) FLAGS 2026-12-23**: `play_report.js` `EV_FLAGS` (a wording of the engine's that they miss); Change Record CR-EVENT-FLAGS.
 - **(cr-rec-meddle) MEDDLE 2026-12-23**: `tt_layer.js` `modifySpec` / `aim`, `play_questions.js` `meddleAim`; Change Record CR-REC-MEDDLE.
+- **(cr-rec-bars) THE THIRD BAR 2026-12-23**: `tt_layer.js` `PHASE_BAR`, `placeOf`; Change Record CR-REC-BARS.
 - **(cr-slow-drag) A DRAG ON A BUSY PAGE 2026-12-23**: `play_map.js` `hold` (does every browser hand over its waiting moves before a frame callback?); Change Record CR-SLOW-DRAG.
 - **(cr-report-reopens) THE REPORT AFTER A BATTLE 2026-12-23**: `play_report.js` `outPress` (is there a press that opens the report and is still taken for one outside it?); Change Record CR-REPORT-REOPENS.
 - **(cr-commander-elo) THE COMMANDER TOURNAMENT 2026-12-23**: `tools/commander_elo.py` `ratings` (maximum likelihood) and `report` (are the errors, drawn over whole match-ups, the right ones for "which bot is stronger"?); Change Record CR-COMMANDER-ELO.

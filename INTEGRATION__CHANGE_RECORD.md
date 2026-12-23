@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-REC-BARS) - A third bar in REC: turn, phase, event (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "Might need a Third bar for the REC timeline.  Turn/Phase/individual event." An event is a line of the Log, so the bars reach every line, a unit's heat or fall included, and the unit is ringed on the board. TO TAKE IT OUT AGAIN: `PHASE_BAR = false` in `tt_layer.js`; the event bar then runs over the whole turn and nothing else changes. Pinned in
+`check_web_rec.py`.
+
 ### 2026-12-23 (CR-SLOW-DRAG) - A drag on a busy page is not a long press (REVIEW PENDING (higher-level model))
 Found by the public checks: twice in a day `check_web_tabletop.py` could not press the tilt button because the inspector lay over it, on branches that had not touched it. CAUSE: a long press on the map was a plain 0.5 s timer. When one 3D frame takes longer than that, the timer and the finger's moves are both waiting when it ends, and the timer could go first: the drag opened the inspector. A slow phone does the same to a player.
 FIX (`play_map.js` `hold`): the long press opens on the next frame, and only if no move has arrived by then; the browser hands over the moves it holds before it calls a frame. All four long presses on the map go through it.
