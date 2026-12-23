@@ -571,9 +571,9 @@ const POLICY = (r) => {
     for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } }
     return { i, unit: st.steps[i].unit, turn: st.steps[i].turn }; });
   await page.evaluate(() => document.querySelector('#tt-tabs [data-tt-tab="log"]').click());
-  await page.waitForSelector('#tt-pane [data-tt-do="modify"]', { timeout: 5000 }).catch(() => {});
-  med.button = await page.evaluate(() => !!document.querySelector('#tt-pane [data-tt-do="modify"]'));
-  await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="modify"]').click());
+  await page.waitForSelector('#tt-strip [data-tt="meddle"]:not([disabled])', { timeout: 5000 }).catch(() => {});
+  med.button = await page.evaluate(() => !!document.querySelector('#tt-strip [data-tt="meddle"]:not([disabled])'));
+  await page.evaluate(() => document.querySelector('#tt-strip [data-tt="meddle"]:not([disabled])').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && SAVE.candidate, null, { timeout: 120000 }).catch(() => {});
   await page.waitForFunction(() => document.getElementById('tt-strip') && document.getElementById('tt-strip').classList.contains('on'), null, { timeout: 30000 }).catch(() => {});
@@ -589,7 +589,7 @@ const POLICY = (r) => {
   await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit && /Atlas|Blue/.test(s.unit + (S.units.find((u) => u.name === s.unit) || {}).mech));
     for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
   await page.evaluate(() => document.querySelector('#tt-tabs [data-tt-tab="log"]').click());
-  await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="modify"]').click());
+  await page.evaluate(() => document.querySelector('#tt-strip [data-tt="meddle"]:not([disabled])').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && SAVE.candidate, null, { timeout: 120000 }).catch(() => {});
   const mseq = await seqNow(); await stepOnce(page);
@@ -695,7 +695,7 @@ const POLICY = (r) => {
   dk.rec = await page.evaluate(() => ({ strip: document.getElementById('tt-strip').classList.contains('on'), steps: TT._st.steps.length }));
   await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit && (S.units.find((u) => u.name === s.unit) || {}).team === "Blue");
     for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
-  await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="modify"]').click());
+  await page.evaluate(() => document.querySelector('#tt-strip [data-tt="meddle"]:not([disabled])').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => window.__bm && window.__bm.req && typeof SAVE !== 'undefined' && SAVE.candidate, null, { timeout: 120000 }).catch(() => {});
   dk.cand = await page.evaluate(() => ({ team: __bm.myTeam, cand: SAVE.candidate, label: (document.querySelector('.commit .lab') || {}).textContent }));
