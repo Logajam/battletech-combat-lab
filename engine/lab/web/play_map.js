@@ -59,7 +59,12 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
   const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
   // a hold is one only once the moves already made have been read: on a busy machine a long 3D frame ends with this timer and the finger's moves both waiting, and the
   // timer could go first, so a drag opened the inspector. The browser hands over the moves it has before it calls for the next frame.
-  const hold = (open) => { const id = timer = setTimeout(() => requestAnimationFrame(() => { if (timer !== id) return; timer = null; moved = true; open(); }), LONG_MS); };
+  // Not always all of them: a timer that comes well after its time means the page has just been busy, and moves may still be on their way, so it waits a moment more.
+  const hold = (open) => {
+    const due = performance.now() + LONG_MS; let id;
+    const ripe = () => requestAnimationFrame(() => { if (timer !== id) return; timer = null; moved = true; open(); });
+    id = timer = setTimeout(() => { if (performance.now() - due < 100) ripe(); else id = timer = setTimeout(ripe, 150); }, LONG_MS);
+  };
   // a camera gesture is under way (a finger on the map, or one only just lifted): the weapon buttons and the rest of the press system ignore touches
   MAPBUSY = () => ptrs.size > 0 || performance.now() < quiet;
   resetControls = () => { ptrs.clear(); MV.pinchEnd(); cancel(); cancelPress(); quiet = 0; moved = false; toast("Controls reset"); };

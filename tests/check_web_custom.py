@@ -11,7 +11,7 @@ tests/check_web_custom.py - CUSTOM UNITS on the Lab page (custom_units.js; Danie
      {units, nextCursor}, `getCustomUnits` -> `customUnitBatch` {designs, missing, remaining}; a design's `data` is base64 of zlib-deflated text
      and its `hash` the SHA-1 (base64url) of that text;
   1. the Accounts box (Menu): Mordel.Net and MekBay are two sections, both active at once; the Mordel key is sent in the X-API-Key header (never in
-     the address), the list asks for mechs only (type=bm,im) and "owner=me" (the player's own units; searching all of Mordel.Net is off), the linked
+     the address), the list asks for all four of Mordel's types (type=bm,im,cv,pm; vehicles and ProtoMechs are shown with Combined Arms on, and counted with it off) and "owner=me" (the player's own units; searching all of Mordel.Net is off), the linked
      account is a Source in the Add units picker, the saved key and list survive a reload and are used at start-up, a 429 answer is waited out;
      one Mordel unit is added by its number or its pasted address (Daniel, 2026-12-02); both accounts refresh at most once a day, "Refresh now" per account;
   2. selected units are added to the team as custom units: the file's text travels in the entry, the engine gives it a Battle Value, it keeps its own
@@ -19,6 +19,7 @@ tests/check_web_custom.py - CUSTOM UNITS on the Lab page (custom_units.js; Danie
   3. the setup carries it (mtf_text + the custom mark), a second page that applies that setup (what the online lobby does) holds the same unit, and
      the browser's engine plays a battle with it;
   4. a picked .mtf file (a phone has no folder to copy into) is added the same way; a broken file answers in words.
+BLD_SHOTS=dir (the public check run sets it) saves pictures of the account's list as custom_<size>_mordel.png.
 Needs node + Playwright (global) and a built web_lab/ (built when missing). Exit code 0 = passed; 77 = skipped (no node / Playwright).
 """
 import argparse
@@ -51,7 +52,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const zlib = require('zlib');
 const nodeCrypto = require('crypto');
-const [base, atlasFile, tableFile, twinsFile, tankFile] = process.argv.slice(2);
+const [base, atlasFile, tableFile, twinsFile, tankFile, vtolFile, protoFile] = process.argv.slice(2);
 const atlas = fs.readFileSync(atlasFile, 'utf8');
 const KEY = 'mn_' + '0123456789abcdef'.repeat(4);
 const unitText = (chassis, model) => atlas.replace(/^chassis:.*$/m, 'chassis:' + chassis).replace(/^model:.*$/m, 'model:' + model);
@@ -60,7 +61,15 @@ const LIST = [
   { unit_type_short: 'bm', id: 11, name: 'Fakeone FK-1', mul_id: null, designer: 'Tester', privacy: 'public', canon: false, tons: 100, battle_value: 1500, created: 5, updated: 9 },
   { unit_type_short: 'bm', id: 12, name: 'Faketwo FK-2', designer: 'Tester', privacy: 'private', canon: false, tons: 100, battle_value: 1500, created: 6, updated: null },
   { unit_type_short: 'im', id: 13, name: 'Haulx HX-1', designer: 'Tester', privacy: 'public', canon: false, tons: 50, battle_value: 400, created: 7, updated: null },
+  { unit_type_short: 'cv', id: 11, name: 'Mordeltank VT-1', designer: 'Tester', privacy: 'private', canon: false, tons: 60, battle_value: 993, created: 8, updated: null },
+  { unit_type_short: 'cv', id: 22, name: 'Mordelcopter VC-1', designer: 'Tester', privacy: 'public', canon: false, tons: 21, battle_value: 295, created: 8, updated: null },
+  { unit_type_short: 'cv', id: 23, name: 'Mordeltrain VR-1', designer: 'Tester', privacy: 'public', canon: false, tons: 60, battle_value: 900, created: 8, updated: null },
+  { unit_type_short: 'pm', id: 31, name: 'Mordelproto VP-1', designer: 'Tester', privacy: 'public', canon: false, tons: 5, battle_value: 200, created: 8, updated: null },
 ];
+// (a .blk file under another name; the ProtoMech's says "ProtoMech", MegaMek's older word, and the train is of a kind the engine does not play)
+const blkText = (file, name, model) => fs.readFileSync(file, 'utf8').replace(/(<Name>\s*)[^<]*/, `$1${name}\n`).replace(/(<Model>\s*)[^<]*/, `$1${model}\n`);
+const BLK = { 'cv/11': blkText(tankFile, 'Mordeltank', 'VT-1'), 'cv/22': blkText(vtolFile, 'Mordelcopter', 'VC-1'), 'cv/23': blkText(tankFile, 'Mordeltrain', 'VR-1').replace(/(<motion_type>\s*)\w+/i, '$1Rail'),
+  'pm/31': blkText(protoFile, 'Mordelproto', 'VP-1').replace(/(<UnitType>\s*)ProtoMek/, '$1ProtoMech') };
 const errs = [], seen = [];
 const fail = (m) => { console.log('FAIL ' + m); process.exitCode = 1; };
 const check = (c, m) => { if (!c) fail(m); else console.log('ok   ' + m); };
@@ -96,8 +105,10 @@ let FORCES = null;      // set once the page has told which table units its own 
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     seen.push({ path: url.pathname + url.search, key: req.headers()['x-api-key'] });
     if (url.pathname === '/api/v1/units') {
-      return route.fulfill({ status: 200, headers: { ...cors, 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'OK', count: LIST.length, next_cursor: null, units: LIST }) });
+      return route.fulfill({ status: 200, headers: { ...cors, 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'OK', count: LIST.length, next_cursor: null, units: LIST.filter((u) => (url.searchParams.get('type') || 'bm,cv,im,pm').split(',').includes(u.unit_type_short)) }) });
     }
+    const v = url.pathname.match(/units\/((?:cv|pm)\/\d+)\/files\/megamek/);
+    if (v && BLK[v[1]]) return route.fulfill({ status: 200, headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8' }, body: BLK[v[1]] });
     const m = url.pathname.match(/units\/(bm|im)\/(\d+)\/files\/megamek/);
     if (m) {
       if (!rateLimitedOnce) { rateLimitedOnce = true; return route.fulfill({ status: 429, headers: { ...cors, 'Retry-After': '1', 'Content-Type': 'application/json' }, body: '{"status":"Error","message":"slow down"}' }); }
@@ -150,10 +161,11 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(await p.evaluate(() => !document.getElementById('cu-scope')), 'there is no search of all of Mordel.Net any more');
   await p.fill('#mo-key', KEY);
   await p.click('#mo-link');
-  await p.waitForFunction(() => /Linked: 3 of your mechs/.test(document.getElementById('mo-status').textContent), null, { timeout: 20000 });
+  await p.waitForFunction(() => /Linked: 3 'Mechs,/.test(document.getElementById('mo-status').textContent), null, { timeout: 20000 });
+  check(/Combined Arms is off: 3 vehicles, 1 ProtoMech from Mordel\.Net/.test(await p.textContent('#cu-more2')) && await p.isVisible('#cu-more2 button'), 'Combined Arms is off: what is left out is counted, with a button to switch it on: ' + await p.textContent('#cu-more2'));
   const listCall = seen.find((s) => s.path.startsWith('/api/v1/units?'));
   check(listCall && listCall.key === KEY, 'the key goes in the X-API-Key header');
-  check(listCall && /type=bm,im|type=bm%2Cim/.test(listCall.path) && listCall.path.includes('owner=me'), 'the list asks for mechs only, the player\'s own: ' + (listCall && listCall.path));
+  check(listCall && /type=bm(,|%2C)im(,|%2C)cv(,|%2C)pm&/.test(listCall.path) && listCall.path.includes('owner=me'), 'the list asks for every type, the player\'s own: ' + (listCall && listCall.path));
   check(seen.every((s) => !/key|mn_/i.test(s.path)), 'the key never appears in an address');
   check(seen.filter((s) => s.path.startsWith('/api/v1/units?')).length === 1, 'one list request, nothing else of Mordel.Net is searched');
   check(await p.evaluate(() => localStorage.getItem('battlerom.mordel.key')) === KEY, 'the key is kept in this browser');
@@ -191,6 +203,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   // Daniel, 2026-12-03: the ticked rows stay lit after an add (the same mech again), and "All" is the first Source
   check(await p.locator('#cu-list tbody tr.picked').count() === 2, 'the rows stay ticked after Add selected');
   check(await p.evaluate(() => { const r = document.querySelector('#cu-list tbody tr.picked'); return !!r && getComputedStyle(r).backgroundColor !== getComputedStyle(document.querySelector('#cu-list tbody tr:not(.picked)') || r).backgroundColor || document.querySelectorAll('#cu-list tbody tr').length === document.querySelectorAll('#cu-list tbody tr.picked').length; }), 'a ticked row looks different from the others');
+  check(await p.isVisible('#cu-more') && await p.evaluate(() => document.getElementById('cu-more').getBoundingClientRect().top < document.getElementById('cu-wrap').getBoundingClientRect().top), 'the picker says over its list what Combined Arms leaves out: ' + await p.textContent('#cu-more'));
   check((await sources(p))[0] === 'all', 'the first Source choice is All: ' + JSON.stringify(await sources(p)));
 
   // ---- 3. reload: the team, the key and the saved list come back, and the source is there without asking again
@@ -239,8 +252,8 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(seen.some((s) => s.path === '/api/v1/units/bm/14/files/megamek'), 'a bare number adds that BattleMech');
   await p.waitForFunction(() => document.getElementById('mo-one').value === '', null, { timeout: 5000 });
   const nOne = seen.length;
-  await p.fill('#mo-one', 'https://mordel.net/tro.php?a=vt&ut=cv&id=5'); await p.click('#mo-add');
-  { const t = await p.textContent('#cu-notes'); check(/BattleMechs/.test(t) && seen.length === nOne, 'a vehicle address is refused in words without asking Mordel.Net: ' + t + ' / ' + (seen.length - nOne) + ' new requests'); }
+  await p.fill('#mo-one', 'https://mordel.net/tro.php?a=vt&ut=cv&id=11'); await p.click('#mo-add'); await p.waitForFunction(() => /Not added/.test(document.getElementById('cu-notes').textContent), null, { timeout: 5000 }).catch(() => {});      // (no one answers the question: Playwright says no)
+  { const t = await p.textContent('#cu-notes'); check(/Not added: Combined Arms is off/.test(t) && seen.length === nOne, 'a vehicle\'s address asks about Combined Arms; "no" adds nothing and asks Mordel.Net nothing: ' + t + ' / ' + (seen.length - nOne) + ' new requests'); }
   await p.fill('#mo-one', 'nonsense'); await p.click('#mo-add');
   check(/not a Mordel/.test(await p.textContent('#cu-notes')) && seen.length === nOne, 'something that is not a unit id or address is refused in words');
   await p.click('#cu-close');
@@ -276,7 +289,8 @@ let FORCES = null;      // set once the page has told which table units its own 
   const fl = mbSeen.filter((m) => m.action === 'listForces');
   check(fl.length === 2 && fl[0].pageSize === 50 && fl[0].forcePersistenceRevision === 2 && fl[1].afterInstanceId === FORCES.f1.instanceId && fl[1].afterTimestamp === FORCES.f1.timestamp, 'the force list is read page by page with the cursor: ' + JSON.stringify(fl.map((m) => [m.afterInstanceId || null, m.afterTimestamp || null])));
   const mbNotes = await p.evaluate(() => document.getElementById('cu-notes').textContent);
-  check(/integrity/.test(mbNotes) && /1 custom design \(\.blk\) not shown/.test(mbNotes), 'a design that fails its hash and a vehicle design are left out, with the reason: ' + mbNotes.replace(/\n/g, ' / '));
+  const mbMore = await p.textContent('#cu-more2');
+  check(/integrity/.test(mbNotes) && /1 custom unit from MekBay/.test(mbMore), 'a design that fails its hash and a vehicle design are left out, with the reason: ' + mbNotes.replace(/\n/g, ' / ') + ' // ' + mbMore);
   check(/1 Alpha Strike/.test(mbNotes), 'an Alpha Strike force is counted and left out');
   check(!/0000000004/.test(mbNotes), 'a deleted unit is not asked for');
   await p.waitForTimeout(400);
@@ -353,6 +367,43 @@ let FORCES = null;      // set once the page has told which table units its own 
   const noHit = await p.evaluate((rows) => rows.filter(([, to, name]) => { const u = lab.byId.get(to); return u && nameHit(u, nameWords(name)) === null; }).map((r) => r[2]), twins);
   check(!noHit.length && twins.length > 1800, 'all ' + twins.length + ' old names find the unit that stands for them' + (noHit.length ? ': NOT ' + noHit.length + ' ' + noHit.slice(0, 8).join('; ') : ''));
   check(await p.evaluate((to) => nameHit(lab.byId.get(to), nameWords('zzz')) === null && nameHit(lab.byId.get(to), nameWords('CCAF Rifle 2367+')) !== '', foot[1]), 'an old name is told from the unit\'s own');
+  // ---- 6d. MORDEL.NET'S VEHICLES AND PROTOMECHS (the owner, 2026-12-23: "I need my tanks too"), and the picker's filters over an account ("tried to filter by
+  // "Move as VTOL"  no vtols showed up": with Source on All, no Moves as or Kind could match anything)
+  check(/Linked: 3 'Mechs, 3 vehicles, 1 ProtoMech,/.test(await p.textContent('#mo-status')) && !(await p.isVisible('#cu-more2')), 'on: the account shows all of its units: ' + await p.textContent('#mo-status'));
+  await p.evaluate(() => { document.getElementById('custom').hidden = true; }); await p.click('#tadd-0'); await p.fill('#ub-name', '');
+  const counts = () => p.evaluate(() => Object.fromEntries(TYPE_CHOICES().map((o) => [o.key, { n: +o.text.match(/\((\d+)\)/)[1], grey: o.grey, on: o.on }])));
+  await p.evaluate(() => { window.TYPE_CHOICES = () => [...document.querySelector('#ut-bar [data-utf=family]').options].map((o) => ({ key: o.value, text: o.textContent, grey: o.disabled, on: o.selected })); });
+  const chooseType = (k) => p.selectOption('#ut-bar [data-utf=family]', k);
+  await p.selectOption('#ub-source', 'all'); await chooseType('vehicle');
+  const listed = async () => +(await p.textContent('#cu-count')).split(' ')[0];
+  const inLibrary = (key, v) => p.evaluate(([key, v]) => lab.units.filter((u) => u.ok && u.family === 'vehicle' && u[key] === v).length, [key, v]);
+  for (const [key, field, own] of [['motive', 'kind', { tracked: 2, VTOL: 1 }], ['hull', 'hull', { combat: 3 }]]) {      // (`own`: the account's; MekBay's one tank is tracked too)
+    for (const v of await p.evaluate((k) => [...document.querySelector(`[data-utf=${k}]`).options].map((o) => o.value).filter(Boolean), key)) {
+      await p.selectOption(`[data-utf=${key}]`, v); const want = await inLibrary(field, v) + (own[v] || 0);
+      await p.waitForFunction((n) => +document.getElementById('cu-count').textContent.split(' ')[0] === n, want, { timeout: 15000 }).catch(() => {});
+      check(want > 0 && await listed() === want, `Source All, ${key} ${v}: ${await listed()} of ${want}`);
+    }
+    await p.selectOption(`[data-utf=${key}]`, '');
+  }
+  await p.selectOption('#ub-source', 'mordel'); await p.waitForTimeout(200);
+  let ct = await counts();
+  check(ct[''].on && ct[''].n === 7 && ct.mek.n === 3 && ct.vehicle.n === 3 && ct.proto.n === 1 && ct.infantry.grey && ct.armor.grey && (await rowsOf(p)).length === 7, 'the account alone opens on every type, and a type it has none of is greyed out: ' + JSON.stringify(ct));
+  await chooseType('vehicle');
+  const grey = await p.evaluate(() => [...document.querySelector('[data-utf=motive]').options].filter((o) => o.disabled).map((o) => o.value));
+  check(grey.includes('hover') && !grey.includes('VTOL') && !grey.includes('tracked') && (await rowsOf(p)).length === 3, 'a way of moving that none of them has is greyed out: ' + grey.join());
+  if (process.env.BLD_SHOTS) for (const [size, vp] of [['computer', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]]) { await p.setViewportSize(vp); await p.waitForTimeout(400); await p.screenshot({ path: `${process.env.BLD_SHOTS}/custom_${size}_mordel.png` }); }
+  await p.setViewportSize({ width: 1280, height: 900 });
+  const n6 = await p.evaluate(() => lab.teams[lab.addTo].units.length); await chooseType('');
+  for (const nm of ['Mordeltank', 'Mordelcopter', 'Mordeltrain', 'Mordelproto']) await p.locator('#cu-list tbody tr', { hasText: nm }).click();
+  await p.click('#ub-add'); await p.waitForFunction(() => /added to/.test(document.getElementById('cu-status').textContent), null, { timeout: 30000 });
+  const mine = await p.evaluate((n) => lab.teams[lab.addTo].units.slice(n).map((u) => [u.name, u.kind, u.bv > 0, u.src]), n6), said6 = await p.textContent('#cu-status');
+  check(JSON.stringify(mine) === JSON.stringify([['Mordeltank VT-1', 'tracked', true, 'Mordel cv 11'], ['Mordelcopter VC-1', 'VTOL', true, 'Mordel cv 22'], ['Mordelproto VP-1', 'protomech', true, 'Mordel pm 31']]), 'a tank, a VTOL and a ProtoMech go into the team: ' + JSON.stringify(mine));
+  check(/3 units added/.test(said6) && /Mordeltrain VR-1: Rail vehicles are not modelled yet/.test(said6), 'one the engine cannot play is named with the reason: ' + said6);
+  const fought = await p.evaluate(async (n) => { const s = setup(), t = s.teams[lab.addTo]; t.units = t.units.slice(n).map(({ aboard, ...u }) => u); s.teams[1 - lab.addTo].units = [{ unit: 'Awesome AWS-8Q.mtf', gunnery: 4, piloting: 5 }]; s.battles = 1; s.board = '16x17_Grassland_1.board';
+    const r = await LAB_WASM.api('run', { setup: s }); if (r.error) return r.error; let g; do { await new Promise((x) => setTimeout(x, 100)); g = await LAB_WASM.api('progress', { run: r.run }); } while (!g.finished);
+    const f = await LAB_WASM.api('results', { run: r.run, from: 1, to: 9 }); return (f.battles || []).length === 1 && !(f.crashed || []).length ? 'ok' : JSON.stringify(f).slice(0, 300); }, n6);
+  check(fought === 'ok', 'and the browser\'s engine plays a battle with them: ' + fought);
+  await p.selectOption('#ub-source', 'library'); check((await counts()).vehicle.on, 'back at the library its own type is chosen again'); await chooseType('mek'); await p.click('#picker-close').catch(() => {});
   // switched off again for the rest
   await p.evaluate(() => { document.getElementById('custom').hidden = true; lab.teams.forEach((t) => { t.units = t.units.filter((u) => !(lab.byId.get(u.id) || {}).kind && !UT.isBlk(u.mtf)); }); lab.options.VEHICLES = false; save(); UT.sync(); drawTeams(); CU.refresh(); });
   check(/Linked: 2 custom mechs/.test(await p.textContent('#mb-status')), 'off again: the list is \'Mechs only');
@@ -366,7 +417,7 @@ let FORCES = null;      // set once the page has told which table units its own 
   check(seen.filter((s) => s.path.startsWith('/api/v1/units?')).length === moLists && mbOpened === mbOpen0, 'fresh lists (under a day old) are not asked for again at start-up');
   await dlg(p);
   await p.click('#mo-refresh');
-  await p.waitForFunction(() => /Linked: 3 of your mechs/.test(document.getElementById('mo-status').textContent), null, { timeout: 20000 });
+  await p.waitForFunction(() => /Linked: 3 'Mechs,/.test(document.getElementById('mo-status').textContent), null, { timeout: 20000 });
   await p.waitForTimeout(1500);
   check(seen.filter((s) => s.path.startsWith('/api/v1/units?')).length === moLists + 1 && mbOpened === mbOpen0, 'Mordel\'s Refresh now asks Mordel.Net again and leaves MekBay alone');
   await p.click('#mb-refresh');
@@ -411,7 +462,10 @@ def main():
         if named != set(z.namelist()):
             print(f"FAIL mekbay_units.json and data/units.zip differ: {sorted(named ^ set(z.namelist()))[:5]} (run tools/make_mekbay_units.py)"); return 1
         f.write(z.read("units/vehicles/3039u/Manticore Heavy Tank.blk"))
-    r = subprocess.run(["node", js, base, atlas, os.path.join(WEB, "mekbay_units.json"), os.path.join(REPO_ROOT, "data", "unit_twins.tsv"), tank], capture_output=True, text=True, env=env, timeout=900)
+        vtol, proto = os.path.join(d, "vtol.blk"), os.path.join(d, "proto.blk")
+        for path, name in ((vtol, "units/vehicles/3039u/Warrior H-7 Attack Helicopter.blk"), (proto, "units/protomeks/3060/Centaur 2.blk")):
+            open(path, "wb").write(z.read(name))
+    r = subprocess.run(["node", js, base, atlas, os.path.join(WEB, "mekbay_units.json"), os.path.join(REPO_ROOT, "data", "unit_twins.tsv"), tank, vtol, proto], capture_output=True, text=True, env=env, timeout=900)
     sys.stdout.write(r.stdout); sys.stderr.write(r.stderr[-2000:])
     if "Cannot find module 'playwright'" in r.stderr:
         print("SKIPPED: no Playwright for node"); return 77

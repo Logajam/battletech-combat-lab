@@ -637,9 +637,9 @@ const STRING_SORTS = new Set(["name", "model", "role", "config", "tech", "armor_
 function drawBrowser() {
   UT.drawBar();
   const words = nameWords($("ub-name").value);
-  const cls = CLASSES[$("ub-class").value];
+  const cls = $("ub-class").value;
   // the name search reads the chassis AND the model (Daniel, 2026-12-09: "if I search as7 I get an atlas back")
-  const list = lab.units.filter((u) => UT.shown(u) && nameHit(u, words) !== null && (!cls || (u.tons >= cls[0] && u.tons <= cls[1])) && passes(u));
+  const list = lab.units.filter((u) => UT.shown(u) && nameHit(u, words) !== null && (!cls || classOf(u.tons) === cls) && passes(u));
   const cols = COLS.filter((c) => c.on());
   // a sort on a column that has gone away falls back to the name
   if (browse.sort !== "name" && browse.sort !== "model" && browse.sort !== "tons" && browse.sort !== "bv" && !cols.some((c) => (c.sort || c.key) === browse.sort)) { browse.sort = "name"; browse.dir = 1; }
