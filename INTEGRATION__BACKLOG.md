@@ -612,6 +612,7 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-watch-cards) TEAM CARDS WHILE WATCHING 2026-12-23**: `play_panels.js` `teamCards`, `teamStep`, `fitTeamCards` (does a redraw ever lose a wing's scroll?), `noSeat` (is every way to watch covered, and no game with a player in it?); Change Record CR-WATCH-CARDS.
 - **(cr-commander-elo) THE COMMANDER TOURNAMENT 2026-12-23**: `tools/commander_elo.py` `ratings` (maximum likelihood) and `report` (are the errors, drawn over whole match-ups, the right ones for "which bot is stronger"?); Change Record CR-COMMANDER-ELO.
 - **(cr-unit-types) VEHICLES 2026-12-22**: `unit_kind.rs` (does any `match` give a vehicle a 'Mech's answer?), `vehicle_tables.rs` / `vehicle_crits.rs` against TW pp.192-198, `flight.rs` (levels, landing, crash), `pathfinder.rs` (flying cost); Change Record CR-UNIT-TYPES.
 - **(cr-unit-types) TW REVIEW, INFANTRY, PROTOMECHS, QUADVEES, LAMS 2026-12-23**: `INTEGRATION__TW_REVIEW.md` against the pages (its first pass was by the session that built the units), `infantry_fire.rs`, `anti_mech.rs`, `proto.rs`, `convert.rs`, `airmech.rs`, and how the merge with the buildings option was settled (`orchestrator.rs`, `pathfinder.rs`, `mech_state.rs`).
@@ -918,6 +919,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 ---
 
 ## 8. PLAY TEST LIST ("Hey Daniel, go test your own game")
+- (2026-12-23, CR-WATCH-CARDS; needs the site published) Try: Spectate two bot teams: one team's unit cards in each wing; tap a card; upright on a phone, press Inspect; with three teams use the arrows by the team's name.
 - (2026-12-22, CR-LONG-RUNS-2; needs the site published) Try: start a long run (over 10 seconds), close the tab in the middle, open the site again: a line offers Continue.
 - (2026-12-22, CR-SAVED-MAP-LIST; needs the site published) Try: Map list, double-click a saved map: it joins the list under its name; run a few battles and look at Results by map.
 - (2026-12-22, CR-RESULTS-BREAKDOWN; needs the site published) Try: a run over a map list; read the two tables and the columns on a phone; Copy summary into a chat; open the spreadsheet file.
