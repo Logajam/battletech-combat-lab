@@ -127,6 +127,7 @@ function act0(t, kind, info = {}) {
     case "report": UI.menu = false; toggleReport(); return;
     case "bug-report": UI.menu = false; drawMenu(); if (window.BUGREPORT) BUGREPORT.ready().then(problemCard); else problemCard(); return;
     case "report-close": closeReport(); return;
+    case "ev-details": evDetails(t); return;   // an event's full rolls, under its line (the report and REC's Log)
     case "card-close": $("card").style.display = "none"; return;
     // ---- the action buttons
     case "mpw": {

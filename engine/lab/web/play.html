@@ -353,12 +353,15 @@ svg#map{width:100%;height:100%;display:block;background:var(--map);user-select:n
 .rgrip{flex:none;padding:5px 0 3px;cursor:grab;touch-action:none;background:var(--panel);border-bottom:1px solid var(--sh)}
 #rhead{display:none;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--title);color:var(--titletx)}#rhead button{min-height:34px;min-width:80px}
 #rbody{flex:1;overflow:auto;padding:8px 10px;font-size:13px;line-height:1.45;color:var(--tx)}
-:is(#rbody,.cardrep) .rt{margin:10px 0 4px;padding:3px 6px;background:var(--face);font-weight:700}:is(#rbody,.cardrep) .rh{margin:8px 0 2px;border-top:1px solid var(--bd);padding-top:6px}#rbody small,:is(#rbody,.cardrep) .rd,:is(#rbody,.cardrep) .rm{color:var(--muted)}:is(#rbody,.cardrep) .rm b{color:var(--tx)}:is(#rbody,.cardrep) .rm{margin:2px 0}
-:is(#rbody,.cardrep) .rp{margin:8px 0 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#9aa6b2)}
-:is(#rbody,.cardrep) .rr{margin:0 0 4px 30px}:is(#rbody,.cardrep) .rl{font-size:12px}:is(#rbody,.cardrep) .rl.dm{color:var(--mu,#9aa6b2)}
-:is(#rbody,.cardrep) .rl.crit{color:#ffd24a;font-weight:700;background:rgba(255,210,74,.12);padding:1px 4px;border-radius:3px;display:inline-block;margin:1px 0}
-:is(#rbody,.cardrep) .rl.big{color:#ff9b8f;font-weight:600}:is(#rbody,.cardrep) .rl.ck{color:#ffd24a}#report.nodice .dice,body.nodice .cardrep .dice{display:none}
-:is(#rbody,.cardrep) .rs{margin:1px 0 1px 12px;padding-left:6px;border-left:3px solid var(--bd)}:is(#rbody,.cardrep) .rs.hit{border-left-color:var(--err);color:var(--tx)}:is(#rbody,.cardrep) .rs.miss{border-left-color:var(--bd);color:var(--muted)}
+:is(#rbody,#tt-pane,.cardrep) .rt{margin:10px 0 4px;padding:3px 6px;background:var(--face);font-weight:700}:is(#rbody,#tt-pane,.cardrep) .rh{margin:8px 0 2px;border-top:1px solid var(--bd);padding-top:6px}#rbody small,#tt-pane .evd small,:is(#rbody,#tt-pane,.cardrep) .rd,:is(#rbody,#tt-pane,.cardrep) .rm{color:var(--muted)}:is(#rbody,#tt-pane,.cardrep) .rm b{color:var(--tx)}:is(#rbody,#tt-pane,.cardrep) .rm{margin:2px 0}
+:is(#rbody,#tt-pane,.cardrep) .rp{margin:8px 0 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#9aa6b2)}
+:is(#rbody,#tt-pane,.cardrep) .rr{margin:0 0 4px 30px}:is(#rbody,#tt-pane,.cardrep) .rl{font-size:12px}:is(#rbody,#tt-pane,.cardrep) .rl.dm{color:var(--mu,#9aa6b2)}
+:is(#rbody,#tt-pane,.cardrep) .rl.crit{color:#ffd24a;font-weight:700;background:rgba(255,210,74,.12);padding:1px 4px;border-radius:3px;display:inline-block;margin:1px 0}
+:is(#rbody,#tt-pane,.cardrep) .rl.big{color:#ff9b8f;font-weight:600}:is(#rbody,#tt-pane,.cardrep) .rl.ck{color:#ffd24a}#report.nodice .dice,body.nodice .cardrep .dice{display:none}
+/* one line per event (play_report.js eventRow), in the report and in REC's Log, with its Details under it */
+.ev{display:flex;align-items:center;gap:8px;padding:2px 4px;border-top:1px solid var(--sh)}.ev .evt{flex:1;min-width:0}.ev .evb{flex:none;min-height:28px;padding:0 8px;font-size:12px}.ev .evb[aria-expanded="true"]{outline:2px solid var(--link)}
+.evd{margin:0 0 6px;padding:2px 6px 4px;background:var(--field);border-left:3px solid var(--bd)}.evd .rp{display:none}.evd .rh{margin-top:2px;border-top:0;padding-top:0}
+:is(#rbody,#tt-pane,.cardrep) .rs{margin:1px 0 1px 12px;padding-left:6px;border-left:3px solid var(--bd)}:is(#rbody,#tt-pane,.cardrep) .rs.hit{border-left-color:var(--err);color:var(--tx)}:is(#rbody,#tt-pane,.cardrep) .rs.miss{border-left-color:var(--bd);color:var(--muted)}
 .tnt{border-collapse:collapse;margin:6px 0;width:100%}.tnt td{padding:2px 4px;border-bottom:1px solid var(--face)}.tnt td+td{text-align:right;font-weight:700;white-space:nowrap}.tnt tr.tot td{border-top:2px solid var(--bd);font-size:15px}.tnt td.gl{width:1.4em;text-align:center;opacity:.6;font-weight:700}.tnt td.lb{text-align:left;font-weight:400;white-space:normal}
 .wrow .fc.else{background:#3b3550;border-color:#8a7fc0}
 

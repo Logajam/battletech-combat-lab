@@ -217,7 +217,9 @@ const POLICY = (r) => {
     out.aware = out.aware || {}; for (const k of Object.keys(aw)) out.aware[k] = out.aware[k] || aw[k];
     // the combat report opens by itself once the firing phase is over; it is on top of every screen and button until closed
     if (!out.pop && await page.evaluate(() => document.getElementById('report').style.display === 'block')) {
-      out.pop = await page.evaluate(() => { const r = document.getElementById('report'), b = document.querySelector('.commit'); const bb = b.getBoundingClientRect(); const top = document.elementFromPoint(bb.x + bb.width / 2, bb.y + bb.height / 2); const cl = document.getElementById('rep-btn'), cr = cl.getBoundingClientRect(), ct = document.elementFromPoint(cr.x + cr.width / 2, cr.y + cr.height / 2), rr = r.getBoundingClientRect(), ab = document.getElementById('afloat').getBoundingClientRect(); return { closeBtn: cl.textContent.trim() === 'Close' && cl.dataset.act === 'report-close' && (ct === cl || cl.contains(ct)), coversBar: rr.top <= ab.top && rr.bottom >= ab.bottom - 1, title: document.getElementById('rtitle').textContent, onTop: !!top && r.contains(top), shots: r.querySelectorAll('.rs').length, heads: r.querySelectorAll('.rh').length, fmt: !/\[Ranged\]/.test(r.innerText) }; });
+      // its lines, one per event; the first attack's Details holds the attack's own heading and rolls
+      { const d = page.locator('#rbody .ev', { hasText: 'shoots at' }).locator('.evb').first(); if (await d.count()) await d.click(); }
+      out.pop = await page.evaluate(() => { const r = document.getElementById('report'), b = document.querySelector('.commit'); const bb = b.getBoundingClientRect(); const top = document.elementFromPoint(bb.x + bb.width / 2, bb.y + bb.height / 2); const cl = document.getElementById('rep-btn'), cr = cl.getBoundingClientRect(), ct = document.elementFromPoint(cr.x + cr.width / 2, cr.y + cr.height / 2), rr = r.getBoundingClientRect(), ab = document.getElementById('afloat').getBoundingClientRect(); return { closeBtn: cl.textContent.trim() === 'Close' && cl.dataset.act === 'report-close' && (ct === cl || cl.contains(ct)), coversBar: rr.top <= ab.top && rr.bottom >= ab.bottom - 1, title: document.getElementById('rtitle').textContent, onTop: !!top && r.contains(top), lines: r.querySelectorAll('.ev').length, shots: r.querySelectorAll('.rs').length, heads: r.querySelectorAll('.rh').length, fmt: !/\[Ranged\]/.test(r.innerText) }; });
     }
     if (await page.evaluate(() => document.getElementById('report').style.display === 'block')) await page.locator('[data-act="report-close"]').first().click();
     if (st.kind === 'deploy') { await page.locator('[data-deploy]').first().dispatchEvent('click'); await page.waitForSelector('[data-arrow="S"]', { timeout: 5000 }).catch(() => {}); await page.locator('[data-arrow="S"]').first().dispatchEvent('click').catch(() => {}); await page.waitForTimeout(250); await hold(); }   // facing the enemy (south): a weapon with no arc on the target is not offered
@@ -523,7 +525,7 @@ const POLICY = (r) => {
   // a past movement step: the sliders, the log, the unit's place in the record
   rec.move = await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit);
     for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } }
-    const s = st.steps[i]; return { i, unit: s.unit, hex: s.state[s.unit].hex, past: TT.past(), log: document.getElementById('tt-pane').innerText, readout: document.getElementById('tt-read').innerText, orders: s.orders }; });
+    const s = st.steps[i]; return { i, unit: s.unit, hex: s.state[s.unit].hex, past: TT.past(), cur: (document.querySelector('#tt-list .ev.cur .evt') || {}).innerText || '', readout: document.getElementById('tt-read').innerText, orders: s.orders }; });
   await page.waitForTimeout(500);
   rec.pastDraw = await page.evaluate(() => ({ path: !!document.querySelector('#map polyline'), ring: !!document.querySelector('#map polygon[stroke="#fff"]') }));
   // a past fire step: an arrow with its result
@@ -531,7 +533,7 @@ const POLICY = (r) => {
     for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } }
     return { i }; });
   await page.waitForTimeout(500);
-  rec.fireDraw = await page.evaluate(() => ({ arrow: [...document.querySelectorAll('#map text')].some((t) => /^\d+\/\d+/.test(t.textContent)), log: document.getElementById('tt-pane').innerText }));
+  rec.fireDraw = await page.evaluate(() => ({ arrow: [...document.querySelectorAll('#map text')].some((t) => /^\d+\/\d+/.test(t.textContent)), cur: (document.querySelector('#tt-list .ev.cur .evt') || {}).innerText || '' }));
   // taps on the map do nothing at a past step; the live game is untouched
   await page.mouse.click(200, 300); await page.waitForTimeout(300);
   rec.liveAfter = await page.evaluate(() => JSON.stringify({ u: __bm.units, r: __bm.req && __bm.req.kind, n: SAVE.events.length }));
@@ -805,7 +807,7 @@ def main():
         cd = tg.get("card") or {}
         report(cd.get("shown") and cd.get("rows", 0) >= 4 and cd.get("total") and cd.get("onTop"), f"a long press on a number opens the inspector's to-hit view, on top of everything ({cd})")
         pp = out["page"].get("pop") or {}
-        report(pp.get("title") == "Combat report" and pp.get("onTop") and pp.get("coversBar") and pp.get("closeBtn") and pp.get("heads", 0) >= 1 and pp.get("fmt"), f"a formatted combat report opens by itself after the firing phase, over the bottom half of the map area including the action bar; the Report button turns into its Close, in the same place (Daniel, 2026-12-05) ({pp})")
+        report(pp.get("title") == "Combat report" and pp.get("onTop") and pp.get("coversBar") and pp.get("closeBtn") and pp.get("lines", 0) >= 1 and pp.get("heads", 0) >= 1 and pp.get("shots", 0) >= 1 and pp.get("fmt"), f"a formatted combat report opens by itself after the firing phase, over the bottom half of the map area including the action bar; the Report button turns into its Close, in the same place (Daniel, 2026-12-05) ({pp})")
         pl = tg.get("plan") or {}
         report(pl.get("weapons", 0) >= 1 and pl.get("label") == "Fire!", f"weapons can be assigned to targets, several targets in one plan, Commit says Fire! ({pl})")
         report(bool(out["page"].get("tapIgnored")), "a plain tap on Commit does not commit; holding it does")
@@ -838,11 +840,11 @@ def main():
         op = rc.get("open") or {}
         report(op.get("strip") and op.get("report") == "block" and op.get("bottomHalf") and op.get("tabs") == ["Log", "Report", "Teams", "Timelines"] and op.get("steps", 0) > 20 and op.get("repOnTop"), f"REC opens the strip and the report as the bottom half (above the bottom band) with its tabs, the Report button reachable ({op})")
         mv = rc.get("move") or {}
-        report(mv.get("past") and any(w in mv.get("log", "") for w in ("ran", "walked", "jumped", "moved", "stood")), f"a slider takes the board to a past movement step and the Log says what it did ({mv.get('readout')!r}: {mv.get('log', '')[:90]!r})")
+        report(mv.get("past") and any(w in mv.get("cur", "") for w in ("runs", "walks", "jumps", "moves", "stands", "turns")), f"a slider takes the board to a past movement step and the Log says what it did ({mv.get('readout')!r}: {mv.get('cur', '')[:90]!r})")
         pd = rc.get("pastDraw") or {}
         report(pd.get("path") and pd.get("ring"), f"the mover's path and ring are drawn at a past movement step ({pd})")
         fd = rc.get("fireDraw") or {}
-        report(fd.get("arrow") and "fired at" in fd.get("log", ""), f"a past fire step draws the attack arrow with its result and the Log tells it ({fd.get('arrow')}, {fd.get('log', '')[:90]!r})")
+        report(fd.get("arrow") and "shoots at" in fd.get("cur", ""), f"a past fire step draws the attack arrow with its result and the Log tells it ({fd.get('arrow')}, {fd.get('cur', '')[:90]!r})")
         report(rc.get("liveBefore") == rc.get("liveAfter"), "looking back and tapping the map changes nothing in the live game (units, question, answers)")
         report(rc.get("closed") == "none" and rc.get("reopened") == "block", f"the Report button closes the panel while REC is open and a slider reopens it ({rc.get('closed')}, {rc.get('reopened')})")
         lv = rc.get("live") or {}
