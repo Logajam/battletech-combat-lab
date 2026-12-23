@@ -187,6 +187,8 @@ pub struct GroundLimit {
     pub paved_only: bool,
     /// MP spent before the first step, whether or not one follows: a change of form (convert.rs)
     pub first: i64,
+    /// what a sideslip would cost this unit, for the bots that count that (slips.rs)
+    pub slips: Option<crate::slips::Risk>,
 }
 
 impl GroundLimit {
@@ -195,13 +197,16 @@ impl GroundLimit {
         if let Mover::Foot(_, fresh) = &mut self.mover {
             *fresh = false;
         }
+        if let Some(risk) = &mut self.slips {
+            risk.behind += 1;
+        }
         self
     }
 }
 
 /// Most levels ground movement may climb or drop per hex (pp.46-47).
 pub fn max_level_change(hip_destroyed: bool, superheavy: bool) -> GroundLimit {
-    GroundLimit { value: if hip_destroyed { MAX_LEVEL_CHANGE_HIP_DESTROYED } else { MAX_LEVEL_CHANGE }, superheavy, lateral: false, free_facing: false, buildings: Default::default(), mover: Mover::Mech, paved_only: false, first: 0 }
+    GroundLimit { value: if hip_destroyed { MAX_LEVEL_CHANGE_HIP_DESTROYED } else { MAX_LEVEL_CHANGE }, superheavy, lateral: false, free_facing: false, buildings: Default::default(), mover: Mover::Mech, paved_only: false, first: 0, slips: None }
 }
 
 /// MP for a ground 'Mech WALKING onto the board from off it (Core p.37, p.224), or None. A roof is a legal landing, the same as for a

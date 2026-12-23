@@ -22,6 +22,8 @@ pub struct End {
     pub run_only: i32,
     /// expected damage of the hexes entered
     pub hazard: f64,
+    /// what the sideslips on the way may cost at Flank speed (slips.rs); 0 where they are not counted
+    pub slip: f64,
 }
 
 /// The states a search reached, in the order it first reached them (the Python dict's insertion order), each with its ways of ending there from the
@@ -216,6 +218,9 @@ fn start_label(x: i64, y: i64) -> Result<String, String> {
 /// A search state's "last move" for a vehicle that has made a risky turn (`vehicle_move::turn_risks`) since it last entered a hex: entering the next one
 /// asks for a Driving Skill Roll if it is at Flank speed (TW pp.62, 67).
 const TURNED_AT_SPEED: i64 = 2;
+/// The same, where only the hexes behind the move make the turn a risky one (it goes on after a slip, or comes onto the map): the search does not count a
+/// roll for it, but the walk asks for one if it asks for any, so it has its price (slips.rs).
+const TURNED_ON_THE_WAY: i64 = 3;
 
 /// A lateral shift costs this much more than a step ahead into the same hex (Core p.236, p.238).
 pub const LATERAL_SHIFT_EXTRA_MP: i64 = 1;
@@ -239,6 +244,8 @@ const LATERAL: u8 = 3;
 #[derive(Clone, Copy, Debug)]
 struct Node {
     hazard: f64, // 0 or less: the expected damage, taken off
+    /// the price of the sideslips behind it (slips.rs), and of the one its next step would risk after a turn at speed
+    slip: (f64, f64),
     x: i32,
     y: i32,
     slot: u32,
@@ -249,23 +256,43 @@ struct Node {
     fc: i32,
     always: i16,
     run_only: i16,
-    /// the last move: 0 none, 1 forward, -1 backward, `TURNED_AT_SPEED`; an AirMech counts the hexes since its last turn in the tens, up to its turn mode (airmech.rs)
+    /// the last move: 0 none, 1 forward, -1 backward, `TURNED_AT_SPEED`, `TURNED_ON_THE_WAY`; an AirMech counts the hexes since its last turn in the tens, up to its turn mode (airmech.rs)
     last: i16,
     facing: u8,
     used_back: bool,
     step: u8,
 }
 
-/// Is way `a` better than `b`: less damage, then more hexes forward, then fewer PSRs?
+/// What a way is judged by: its hazard (as `Node::hazard`), the price of its slips, its hexes forward and its PSRs.
+type Worth = (f64, f64, i32, i32);
+
+/// Is way `a` better than `b`: less damage, then less to lose in a slip, then more hexes forward, then fewer PSRs?
 #[inline]
-fn better(a: (f64, i32, i32), b: (f64, i32, i32)) -> bool {
+fn better(a: Worth, b: Worth) -> bool {
     if a.0 != b.0 {
         return a.0 > b.0;
     }
     if a.1 != b.1 {
-        return a.1 > b.1;
+        return a.1 < b.1;
     }
-    a.2 < b.2
+    if a.2 != b.2 {
+        return a.2 > b.2;
+    }
+    a.3 < b.3
+}
+
+impl Node {
+    #[inline]
+    fn worth(&self) -> Worth {
+        (self.hazard, self.slip.0 + self.slip.1, self.fc, self.always as i32 + self.run_only as i32)
+    }
+}
+
+impl End {
+    #[inline]
+    fn worth(&self) -> Worth {
+        (-self.hazard, self.slip, self.fc, self.always + self.run_only)
+    }
 }
 
 /// A step from one place in one direction, worked out once a search: where it leads and what it asks for.
@@ -353,7 +380,7 @@ impl<'a> Search<'a> {
         if scratch.states.len() < span.places() * 6 {
             scratch.states.resize(span.places() * 6, 0);
         }
-        Search { board, limit, blocked, span, hazardous: terrain_rules::has_hazard_terrain(board), vehicle: limit.mover != Mover::Mech, jets, climb, lasts: jets.map_or(4, |(mode, _)| 4 * mode.max(0) as usize + 5), counted: false, scratch }
+        Search { board, limit, blocked, span, hazardous: terrain_rules::has_hazard_terrain(board), vehicle: limit.mover != Mover::Mech, jets, climb, lasts: jets.map_or(5, |(mode, _)| 4 * mode.max(0) as usize + 5), counted: false, scratch }
     }
 
     fn forget_steps(&mut self) {
@@ -456,7 +483,7 @@ impl<'a> Search<'a> {
             }
             n => {
                 let old = &mut l.nodes[n as usize - 1];
-                if better((node.hazard, node.fc, node.always as i32 + node.run_only as i32), (old.hazard, old.fc, old.always as i32 + old.run_only as i32)) {
+                if better(node.worth(), old.worth()) {
                     *old = node;
                 }
             }
@@ -495,7 +522,7 @@ impl<'a> Search<'a> {
             return Err(format!("Start hex {} is marked impassable.", start_label(start_x, start_y)?));
         }
         let place = self.span.place(start_x, start_y).expect("a hex of the board");
-        let start_node = Node { hazard: 0.0, x: start_x as i32, y: start_y as i32, slot: 0, place: place as u32, prev: NONE, prev_mp: 0, fc: 0, always: 0, run_only: 0, last: 0, facing: start_facing as u8, used_back: false, step: FORWARD };
+        let start_node = Node { hazard: 0.0, slip: (0.0, 0.0), x: start_x as i32, y: start_y as i32, slot: 0, place: place as u32, prev: NONE, prev_mp: 0, fc: 0, always: 0, run_only: 0, last: 0, facing: start_facing as u8, used_back: false, step: FORWARD };
 
         let mut states: Vec<State> = Vec::new();
         // the ends as they are found, and for each state the last of them
@@ -520,7 +547,7 @@ impl<'a> Search<'a> {
             for (i, node) in layer.nodes.iter().enumerate() {
                 let (x, y, facing, last) = (node.x as i64, node.y as i64, node.facing as i64, node.last as i64);
                 let at = node.place as usize * 6 + facing as usize;
-                let end = End { mp: mp as i32, fc: node.fc, always: node.always as i32, run_only: node.run_only as i32, hazard: if node.hazard != 0.0 { -node.hazard } else { 0.0 } };
+                let end = End { mp: mp as i32, fc: node.fc, always: node.always as i32, run_only: node.run_only as i32, hazard: if node.hazard != 0.0 { -node.hazard } else { 0.0 }, slip: node.slip.0 }; // (a turn made in the hex it ends in risks nothing)
                 match self.scratch.states[at] {
                     0 => {
                         states.push((x, y, facing));
@@ -533,7 +560,7 @@ impl<'a> Search<'a> {
                         if old.1.mp != end.mp {
                             latest[n as usize - 1] = found.len() as u32;
                             found.push((n - 1, end, i as u32));
-                        } else if better((node.hazard, end.fc, end.always + end.run_only), (-old.1.hazard, old.1.fc, old.1.always + old.1.run_only)) {
+                        } else if better(end.worth(), old.1.worth()) {
                             (old.1, old.2) = (end, i as u32);
                         }
                     }
@@ -579,6 +606,7 @@ impl<'a> Search<'a> {
                         n.run_only += i16::from(if jets.is_some() { last % 10 == TURNED_AT_SPEED } else { last == TURNED_AT_SPEED }); // the roll against a skid or a sideslip
                         n.last = jets.map_or(1, |(mode, _)| (last / 10 + 1).min(mode) * 10) as i16;
                         n.fc = if last >= 0 { node.fc + 1 } else { 1 };
+                        n.slip = (node.slip.0 + node.slip.1, 0.0);
                         n.used_back |= s.slow;
                         self.push(&mut layers, mp + cost, n);
                     }
@@ -588,15 +616,28 @@ impl<'a> Search<'a> {
                     let s = self.step(node, (facing + 3) % 6, true, psrs);
                     let cost = s.cost as i64;
                     if cost >= 0 && mp + cost <= bmp {
-                        self.push(&mut layers, mp + cost, Node { fc: if last <= 0 { node.fc + 1 } else { 1 }, last: -1, used_back: true, ..on(&s, BACKWARD) });
+                        self.push(&mut layers, mp + cost, Node { fc: if last <= 0 { node.fc + 1 } else { 1 }, last: -1, used_back: true, slip: (node.slip.0, 0.0), ..on(&s, BACKWARD) });
                     }
                 }
                 // 3. / 4. Turning (a tripod turns any number of hexsides for the same 1 MP, Core p.237; mud: a PSR if running, p.124)
                 if mp < budget && jets.is_none_or(|(mode, tight)| last / 10 >= mode || (tight && node.fc == 0)) {
                     let here = board.info_xy(x, y).unwrap();
                     let (a, r) = if vehicle || !psrs { (0, 0) } else { terrain_rules::turn_psrs(here) };
-                    let last = if vehicle && last >= 0 && crate::vehicle_move::turn_risks(limit, here, node.fc as i64) { TURNED_AT_SPEED } else if jets.is_some() { 0 } else { last };
-                    let turned = Node { always: node.always + a as i16, run_only: node.run_only + r as i16, last: last as i16, prev: i as u32, prev_mp: mp as i32, step: TURN, ..*node };
+                    let before = last;
+                    let mut last = if vehicle && last >= 0 && crate::vehicle_move::turn_risks(limit, here, node.fc as i64) { TURNED_AT_SPEED } else if jets.is_some() { 0 } else { last };
+                    let mut slip = node.slip;
+                    if let Some(risk) = limit.slips.filter(|_| before >= 0) {
+                        let moved = risk.behind + node.fc as i64;
+                        if last != TURNED_AT_SPEED && crate::vehicle_move::turn_risks(limit, here, moved) {
+                            last = TURNED_ON_THE_WAY;
+                        }
+                        // (the roll is for the way it was heading before its first turn in this hex)
+                        if last >= TURNED_AT_SPEED && !matches!(before % 10, TURNED_AT_SPEED | TURNED_ON_THE_WAY) {
+                            slip.1 = crate::slips::price(board, &limit, &risk, (x, y), facing, moved);
+                        }
+                    }
+                    let turned = Node {
+                        slip, always: node.always + a as i16, run_only: node.run_only + r as i16, last: last as i16, prev: i as u32, prev_mp: mp as i32, step: TURN, ..*node };
                     let ways: &[i64] = if limit.free_facing { &[1, 2, 3, 4, 5] } else { &[5, 1] };
                     for k in ways {
                         self.push(&mut layers, mp + 1, Node { facing: ((facing + k) % 6) as u8, ..turned });

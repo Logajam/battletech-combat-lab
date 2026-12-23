@@ -22,12 +22,15 @@ pub struct PathNotes {
     own: HashMap<StateNo, Note>,
     /// notes shared with an answer that is kept (`settled`): what `own` does not say stands there
     kept: Option<std::sync::Arc<HashMap<StateNo, Note>>>,
+    /// do any of them say what the sideslips of a Flank move may cost (slips.rs)? Not for a unit or a bot that does not count them
+    pub slips: bool,
 }
 
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
 struct Note {
     psrs: Option<i32>,
     hazard: Option<f64>,
+    slip: Option<f64>,
 }
 
 impl PathNotes {
@@ -46,6 +49,28 @@ impl PathNotes {
             e.hazard = Some(0.0);
         }
         (e.psrs.unwrap() as i64, e.hazard.unwrap_or(0.0))
+    }
+    /// The least a Flank move's sideslips may cost, over the ways to this state (as `note` keeps the least hazard). True: this way's is the least yet.
+    fn note_slip(&mut self, key: &StateKey, cost: f64) -> bool {
+        if key.4 != "Run" {
+            return false;
+        }
+        self.slips = true;
+        let e = self.at(key);
+        let least = e.slip.is_none_or(|old| cost < old);
+        if least {
+            e.slip = Some(cost);
+        }
+        least
+    }
+    pub fn slip(&self, key: &StateKey) -> Option<f64> {
+        self.get(key)?.slip
+    }
+    /// The rolls on the way to this state and what it may lose there, hazard and slips as one, for `reduced_options`: no rolls where they are slips and
+    /// priced, for then their price says it all.
+    fn risks(&self, key: &StateKey) -> (i64, f64) {
+        let (n, h) = self.both(key);
+        if self.slips { (0, h + self.slip(key).unwrap_or(0.0)) } else { (n, h) }
     }
     fn at(&mut self, key: &StateKey) -> &mut Note {
         let no = state_no_xy(key);
@@ -72,7 +97,7 @@ impl PathNotes {
     }
     /// The same notes in a form whose copies share them.
     fn settled(self) -> PathNotes {
-        if self.kept.is_some() || self.own.is_empty() { self } else { PathNotes { kept: Some(std::sync::Arc::new(self.own)), own: Default::default() } }
+        if self.kept.is_some() || self.own.is_empty() { self } else { PathNotes { kept: Some(std::sync::Arc::new(self.own)), own: Default::default(), slips: self.slips } }
     }
 }
 
@@ -131,6 +156,7 @@ impl Opt {
 /// prepare_options: _Option objects for (x, y, facing, fc, mode, mp_spent) tuples; states with no labeled hex are dropped.
 pub fn prepare_options(b: &Battle, u: UnitId, options: &[StateKey]) -> Vec<Opt> {
     let m = &b.units[u];
+    let behind = crate::slips::behind(b, u);
     let mut out = Vec::with_capacity(options.len());
     // each hex's name is made once and shared by all its states
     let mut names: HashMap<Hex, Option<Label>> = HashMap::default();
@@ -147,7 +173,7 @@ pub fn prepare_options(b: &Battle, u: UnitId, options: &[StateKey]) -> Vec<Opt> 
             mp_spent,
             amm: crate::combat::amm_of(m, mode),
             move_heat: crate::heat::movement_heat(m, mode, fc),
-            tmm: fc_to_tmm(fc, mode == "Jump").unwrap() + target_size_modifier(m),
+            tmm: fc_to_tmm(fc + behind, mode == "Jump").unwrap() + target_size_modifier(m),
             void_mod: crate::equipment_systems::void_signature_modifier(m, Some(fc), Some(mp_spent)),
         });
     }
@@ -218,7 +244,7 @@ fn only_open(b: &Battle, u: UnitId, states: &mut Vec<Yielded>) {
 fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_edge: Option<&[String]>, backward: bool, notes: &mut PathNotes) -> Vec<Yielded> {
     let m = &b.units[u];
     if let Some(edge) = entry_edge {
-        return entry_options(b, u, edge, notes, &mut Vec::new());
+        return entry_options(b, u, edge, notes, &mut Ways::default());
     }
     let mut out: Vec<Yielded> = Vec::new();
     let (sx, sy, start_facing) = hex_geometry::state_from_label(m.hex.as_deref().unwrap(), &m.facing).unwrap();
@@ -245,7 +271,7 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
         if standup { stand_mode(spent, stand_walk) } else { classify_movement_mode(spent, walk) }
     };
     let standup_flag = standup_mp.is_some();
-    let level_limit = crate::mech_state::ground_limit(m);
+    let level_limit = crate::slips::ground_limit(b, u);
     let mut seen: HashSet<StateNo> = HashSet::default();
     let blocked = blocked_hexes(b, u);
     let mut mode_standup_flag = standup_flag;
@@ -263,7 +289,11 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
             for e in col {
                 let (mp_spent, fc) = (e.mp as i64, e.fc as i64);
                 let key: StateKey = (x, y, facing, fc, mode_for(mp_spent, mode_standup_flag), mp_spent);
-                let noted = if table.psrs { notes.note(key, (e.always as i64, e.run_only as i64), e.hazard) } else { notes.both(&key) };
+                let mut noted = if table.psrs { notes.note(key, (e.always as i64, e.run_only as i64), e.hazard) } else { notes.both(&key) };
+                if level_limit.slips.is_some() {
+                    notes.note_slip(&key, e.slip);
+                    noted = notes.risks(&key);
+                }
                 if seen.insert(state_no_xy(&key)) {
                     out.push((key, noted.0, noted.1));
                 }
@@ -299,7 +329,7 @@ fn movement_options_all(b: &Battle, u: UnitId, standup_mp: Option<i64>, entry_ed
         // CAREFUL ENTRY into the building straight ahead (Core p.133): the whole move, no roll
         if m.jump_only != Some(true) {
             if let Some(key) = crate::buildings::careful_entry(b, u, (sx, sy), start_facing, run_budget) {
-                *notes.at(&key) = Note { psrs: Some(0), hazard: None };
+                *notes.at(&key) = Note { psrs: Some(0), hazard: None, slip: None };
                 if seen.insert(state_no_xy(&key)) {
                     out.push((key, 0, 0.0));
                 } else if let Some(o) = out.iter_mut().find(|o| o.0 == key) {
@@ -349,14 +379,23 @@ fn note_landing(b: &Battle, k: &StateKey, limit: &terrain_rules::GroundLimit, no
 /// A way onto the board: the edge hex, the facing it is entered with, and the MP entering takes.
 pub type WayOn = (i64, i64, i64, i64);
 
-/// The ends of a move onto the board from any hex of `edge`. `ways`: each way on with how many ends had been found before it was tried.
-fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes, ways: &mut Vec<(usize, WayOn)>) -> Vec<Yielded> {
+/// What `entry_options` notes of the ways on it tries.
+#[derive(Default)]
+struct Ways {
+    /// each way on, with how many ends had been found before it was tried
+    tried: Vec<(usize, WayOn)>,
+    /// where sideslips are counted: the way on that leads to an end at the least price of them (slips.rs), the first of those that do
+    safest: HashMap<StateNo, WayOn>,
+}
+
+/// The ends of a move onto the board from any hex of `edge`.
+fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes, ways: &mut Ways) -> Vec<Yielded> {
     let m = &b.units[u];
     let (walk, run) = (compute_walk_mp(m), compute_running_mp(m));
     let mut seen: HashSet<StateNo> = HashSet::default();
     let mut out = Vec::new();
     let blocked = blocked_hexes(b, u);
-    let level_limit = crate::mech_state::ground_limit(m).on_board();
+    let level_limit = crate::slips::ground_limit(b, u).on_board();
     let afoot = m.infantry().is_some();
     // one search object for every way on: what a step costs is worked out once, not once for each edge hex and facing
     let mut search = b.search(level_limit, &blocked);
@@ -371,12 +410,19 @@ fn entry_options(b: &Battle, u: UnitId, edge: &[String], notes: &mut PathNotes, 
         let eh = terrain_rules::step_hazard(info, 2);
         for f0 in entry_facings(m) {
             let table = search.table(ex, ey, f0, run - cost, None, false).unwrap();
-            ways.push((out.len(), (ex, ey, f0, cost)));
+            let way = (ex, ey, f0, cost);
+            ways.tried.push((out.len(), way));
             for ((x, y, facing), col) in table.iter() {
                 for e in col {
                     let total = e.mp as i64 + cost;
                     let key: StateKey = (x, y, facing, e.fc as i64 + 1, classify_movement_mode(total, walk), total);
-                    let noted = if table.psrs { notes.note(key, (e.always as i64 + ea, e.run_only as i64 + er), e.hazard + eh) } else { notes.both(&key) };
+                    let mut noted = if table.psrs { notes.note(key, (e.always as i64 + ea, e.run_only as i64 + er), e.hazard + eh) } else { notes.both(&key) };
+                    if level_limit.slips.is_some() {
+                        if notes.note_slip(&key, e.slip) {
+                            ways.safest.insert(state_no_xy(&key), way);
+                        }
+                        noted = notes.risks(&key);
+                    }
                     if seen.insert(state_no_xy(&key)) {
                         out.push((key, noted.0, noted.1));
                     }
@@ -463,7 +509,7 @@ impl ReachKey {
             hex: m.hex.clone()?,
             facing: m.facing.clone(),
             mp: [compute_walk_mp(m), compute_running_mp(m), crate::water::jump_mp(b, u)],
-            level_limit: crate::mech_state::ground_limit(m),
+            level_limit: crate::slips::ground_limit(b, u),
             blocked,
             jump_only: m.jump_only,
             boosters: m.jump_boosters_on,
@@ -510,7 +556,7 @@ pub struct WalkOn {
     /// the ends after the reduction, none left out for another unit
     states: Vec<StateKey>,
     notes: PathNotes,
-    /// the first way on that leads to each of `states`
+    /// the way on a unit takes to each of `states`: the first that leads there, or the one with the least to lose in a sideslip
     ways: HashMap<StateNo, WayOn>,
 }
 
@@ -542,7 +588,7 @@ impl WalkOnKey {
         Some(WalkOnKey {
             edge: edge.to_vec(),
             mp: [compute_walk_mp(m), compute_running_mp(m), jump],
-            limit: crate::mech_state::ground_limit(m),
+            limit: crate::slips::ground_limit(b, u),
             entry_limit: crate::mech_state::entry_limit(m),
             blocked,
             closed: crate::hybrid_buildings::own_men_inside(b, u),
@@ -565,10 +611,10 @@ fn walk_on_kept(b: &Battle, key: &WalkOnKey) -> Option<std::sync::Arc<WalkOn>> {
 
 fn walk_on(b: &Battle, u: UnitId, edge: &[String]) -> std::sync::Arc<WalkOn> {
     let fresh = || {
-        let (mut notes, mut ways) = (PathNotes::default(), Vec::new());
+        let (mut notes, mut ways) = (PathNotes::default(), Ways::default());
         let mut all = entry_options(b, u, edge, &mut notes, &mut ways);
-        // a state found while one way on was tried belongs to it (`path_to` takes the first that leads there)
-        let mut starts = ways.iter().peekable();
+        // a state found while one way on was tried belongs to it: `path_to` takes the first that leads there, or the safest where slips are counted
+        let mut starts = ways.tried.iter().peekable();
         let mut now = None;
         let mut first: HashMap<StateNo, Option<WayOn>> = HashMap::default();
         first.reserve(all.len());
@@ -580,7 +626,8 @@ fn walk_on(b: &Battle, u: UnitId, edge: &[String]) -> std::sync::Arc<WalkOn> {
         }
         only_open(b, u, &mut all);
         let states = reduce(b, u, all, &notes, &HashSet::default());
-        let ways = states.iter().filter_map(|st| Some((state_no_xy(st), first[&state_no_xy(st)]?))).collect();
+        let safest = ways.safest;
+        let ways = states.iter().filter_map(|st| Some((state_no_xy(st), safest.get(&state_no_xy(st)).copied().or(first[&state_no_xy(st)])?))).collect();
         std::sync::Arc::new(WalkOn { states, notes: notes.settled(), ways })
     };
     let Some(key) = WalkOnKey::of(b, u, edge) else { return fresh() };
@@ -606,8 +653,8 @@ pub fn walk_on_notes(b: &Battle, u: UnitId, edge: &[String], state: &StateKey) -
     Some((w.notes.psrs(state), w.notes.hazard(state)))
 }
 
-/// The first way on that leads to `state`, if that is known.
-pub fn first_way_on(b: &Battle, u: UnitId, edge: &[String], state: &StateKey) -> Option<WayOn> {
+/// The way on a unit takes to `state`, if that is known.
+pub fn way_on_to(b: &Battle, u: UnitId, edge: &[String], state: &StateKey) -> Option<WayOn> {
     walk_on_kept(b, &WalkOnKey::of(b, u, edge)?)?.ways.get(&state_no_xy(state)).copied()
 }
 
