@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-REC-BARS) - A third bar in REC: turn, phase, event (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "Might need a Third bar for the REC timeline.  Turn/Phase/individual event." An event is a line of the Log, so the bars reach every line, a unit's heat or fall included, and the unit is ringed on the board. TO TAKE IT OUT AGAIN: `PHASE_BAR = false` in `tt_layer.js`; the event bar then runs over the whole turn and nothing else changes. Pinned in
+`check_web_rec.py`.
+
 ### 2026-12-23 (CR-REC-MEDDLE) - One Meddle button in REC, straight to the action (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "a the meddle button is also present", "It didn't immediately take me to the conditions I wanted to change", and "For individual unit actions, simply highlighting the line (As it already was) is enough." The button stands on REC's strip and acts on the highlighted line; it is greyed on a line that is no unit's own move, shot or physical attack. It opens on
 that unit, at the target it had, or on its move when it was a move (`tt_layer.js` `aim`), with the bars showing and no panel over the question. It replaces "Modify here" and the second Live button in the Log. Pinned in `check_web_rec.py`.

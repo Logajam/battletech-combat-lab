@@ -11,8 +11,7 @@
 // {"q": "history"} query while a question waits, or `end.replay` once the game is over).
 "use strict";
 const TT = (() => {
-  const KIND = { init: "Initiative", deploy: "Deployment", move: "Movement", fire: "Fire", fire_end: "Fire", phys: "Physical", phys_end: "Physical", heat: "Heat", over: "End", other: "" };
-  const st = { open: false, rec: null, steps: [], byTurn: [], turnList: [], ti: 0, si: 0, tab: "log", seq: -1, over: false, openedReport: false, logs: [], err: "" };
+  const st = { open: false, rec: null, steps: [], evs: [], evStep: [], turns: [], ti: 0, pi: 0, si: 0, tab: "log", seq: -1, over: false, openedReport: false, logs: [], err: "" };
 
   // ---------------------------------------------------------------- CSS (all tt- names)
   const css = document.createElement("style");
@@ -25,7 +24,8 @@ const TT = (() => {
 #tt-strip:not(.nar){grid-template-areas:"rd sl ar lv"}
 #tt-strip .tt-read b{display:block;font-size:12px}
 #tt-strip .tt-sl{display:flex;flex-direction:column;gap:2px;min-width:0}
-#tt-strip input[type=range]{width:100%;margin:0;height:18px;accent-color:var(--link,#4b8fd8)}
+#tt-strip label{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)}#tt-strip label i{flex:none;width:30px;font-style:normal}
+#tt-strip input[type=range]{width:100%;min-width:0;margin:0;height:18px;accent-color:var(--link,#4b8fd8)}
 #tt-strip .tt-ar{display:flex;gap:2px}
 #tt-strip button{min-height:30px;min-width:28px;padding:0 5px;font-size:14px}
 #tt-strip .tt-small{font-size:12px;font-weight:700;letter-spacing:.04em}
@@ -50,23 +50,30 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
 
   // ---------------------------------------------------------------- the record
   const turnOf = (s) => s.turn || 0;
+  // THE THIRD BAR (the owner, 2026-12-23: "Might need a Third bar for the REC timeline.  Turn/Phase/individual event."): turn, phase, and the single event, which is a line
+  // of the Log. false = two bars again, turn and event, the event bar then running over the whole turn; nothing else depends on it.
+  const PHASE_BAR = true;
   function index(rec) {
-    st.rec = rec; st.steps = rec.steps || []; st.byTurn = []; st.turnList = []; st.log = []; st.logEnd = [];
+    st.rec = rec; st.steps = rec.steps || []; st.turns = []; st.log = []; st.logEnd = [];
     // the whole log once, and where it stood after each step (code review E9: a copy of the log so far at every step took time and memory
     // that grew with the square of the battle's length)
-    st.steps.forEach((s, i) => {
-      const t = turnOf(s); let k = st.turnList.indexOf(t);
-      if (k < 0) { st.turnList.push(t); st.byTurn.push([]); k = st.turnList.length - 1; }
-      st.byTurn[k].push(i);
+    st.steps.forEach((s) => {
       for (const line of s.log || []) st.log.push(noRefs(line));
       st.logEnd.push(st.log.length);
     });
     // the battle's events (its lines in the Log) and the step each belongs to: an attack's own step (every shot is rolled in the first attack's step, before any of
     // them lands), else the step its line was written in
-    st.evs = eventsOf(st.log); st.ev = null;
+    st.evs = eventsOf(st.log);
     st.evStep = st.evs.map((e) => {
       if (e.k === "fire" || e.k === "phys") for (let j = st.steps.length - 1; j >= 0; j--) { const s = st.steps[j]; if (s.k === e.k && turnOf(s) === e.turn && s.unit === e.u && s.target === e.o) return j; }
       return st.logEnd.findIndex((end) => end > e.at[0]);
+    });
+    // what the bars run over: the turns, the phases of each, the events of each phase
+    st.evs.forEach((e, k) => {
+      if (e.k === "turn") return;
+      let t = st.turns[st.turns.length - 1]; if (!t || t.n !== e.turn) st.turns.push(t = { n: e.turn, phases: [] });
+      let p = t.phases[t.phases.length - 1]; if (!p || (PHASE_BAR && p.sec !== e.sec)) t.phases.push(p = { sec: e.sec, evs: [] });
+      p.evs.push(k);
     });
   }
   async function load() {
@@ -88,37 +95,34 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   const stale = () => st.seq !== S.seq || st.over !== !!S.over;
   // the live game moved on while REC was open: read the record again, keep the place if it still exists
   async function refresh() {
-    const at = pastIndex();
+    const at = curK();
     if (!(await load())) return;
-    if (at != null && at < st.steps.length) select(at, true); else live(true);
+    if (at != null && at < st.evs.length) goEvent(at, true); else live(true);
   }
 
   // ---------------------------------------------------------------- the place in the record
-  const liveIdx = () => st.turnList.length;               // the slider's last stop
-  function pastIndex() {
-    if (!st.open || st.ti >= st.turnList.length) return null;
-    const list = st.byTurn[st.ti]; return list ? list[Math.min(st.si, list.length - 1)] : null;
-  }
-  function select(i, quiet) {
-    for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { st.ti = k; st.si = j; break; } }
-    afterMove(quiet);
-  }
-  function goEvent(k) { st.ev = k; select(st.evStep[k]); }
-  function live(quiet) { st.ti = liveIdx(); st.si = 0; afterMove(quiet); }
+  const liveIdx = () => st.turns.length;                  // the slider's last stop
+  const phaseNow = () => { const t = st.turns[st.ti]; return t && t.phases[Math.min(st.pi, t.phases.length - 1)]; };
+  // the event looked at (its number in st.evs), and the step the board stands at for it; null: live
+  function curK() { const p = st.open && phaseNow(); return p ? p.evs[Math.min(st.si, p.evs.length - 1)] : null; }
+  function pastIndex() { const k = curK(); return k == null ? null : st.evStep[k]; }
+  // where the bars stand for an event
+  function placeOf(k) { for (let ti = 0; ti < st.turns.length; ti++) for (let pi = 0; pi < st.turns[ti].phases.length; pi++) { const si = st.turns[ti].phases[pi].evs.indexOf(k); if (si >= 0) return { ti, pi, si }; } return null; }
+  function goEvent(k, quiet) { Object.assign(st, placeOf(k)); afterMove(quiet); }
+  function live(quiet) { st.ti = liveIdx(); st.pi = st.si = 0; afterMove(quiet); }
   function afterMove(quiet) {
     if (!quiet) reopenReport();
     redraw(); focusNow();
   }
-  function step(d) {                                     // one sub-phase, across turn borders
-    const flat = st.byTurn.flat(), cur = pastIndex();
-    let i = cur == null ? flat.length : flat.indexOf(cur);
-    i += d; if (i >= flat.length) return live(); if (i < 0) i = 0;
-    select(flat[i]);
+  function step(d, quiet) {                              // one event, across phase and turn borders
+    const flat = st.turns.flatMap((t) => t.phases.flatMap((p) => p.evs)), cur = curK(), i = (cur == null ? flat.length : flat.indexOf(cur)) + d;
+    if (i >= flat.length) return live(quiet);
+    goEvent(flat[Math.max(0, i)], quiet);
   }
   function turnJump(d) {
     let k = st.ti + d; if (k < 0) k = 0; if (k > liveIdx()) k = liveIdx();
     if (k >= liveIdx()) return live();
-    st.ti = k; st.si = 0; afterMove();
+    st.ti = k; st.pi = st.si = 0; afterMove();
   }
 
   // ---------------------------------------------------------------- the board at a past step (one draw at a time)
@@ -160,7 +164,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   }
   function draw(layerDyn, layerTop) {
     const i = pastIndex(); if (i == null) return;
-    const stp = st.steps[i], uh = MV.unitHeight(), ringOf = (hex, col) => hex && el("polygon", { points: HP(hex, 0.96, uh), fill: "none", stroke: col, "stroke-width": 3 * lsc(hex), "pointer-events": "none" }, layerDyn);
+    const stp = st.steps[i], ev = st.evs[curK()], uh = MV.unitHeight(), ringOf = (hex, col) => hex && el("polygon", { points: HP(hex, 0.96, uh), fill: "none", stroke: col, "stroke-width": 3 * lsc(hex), "pointer-events": "none" }, layerDyn);
     const unitHex = (label) => { const u = S.units.find((x) => x.name === label); return u && u.hex; };
     if (stp.k === "move" && stp.unit) {
       const m = moveInfo(i), col = "#00e5ff";
@@ -172,7 +176,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
         pts.forEach((p, k) => el("circle", { cx: p[0], cy: p[1], r: (k === 0 || k === pts.length - 1 ? 5 : 2.5) * s, fill: k === 0 ? "#fff" : col, stroke: "#000", "stroke-width": 1 * s, "pointer-events": "none" }, layerDyn));
       }
       ringOf(unitHex(stp.unit), "#fff");
-    } else if ((stp.k === "fire" || stp.k === "phys") && stp.unit && stp.target) {
+    } else if ((stp.k === "fire" || stp.k === "phys") && ev.k === stp.k && stp.unit && stp.target) {
       const A = unitHex(stp.unit), T = unitHex(stp.target); if (!A || !T) return;
       const info = attackInfo(i), col = stp.k === "fire" ? "#ff5a4a" : "#ffb000", s = (sc(A) + sc(T)) / 2;
       const [x1, y1] = at(A, uh), [x2, y2] = at(T, uh), len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len, R0 = 34 * s;
@@ -184,14 +188,15 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
       el("rect", { x: lx - 24 * s, y: ly - 11 * s, width: 48 * s, height: 18 * s, rx: 4 * s, fill: "#0c0f13", "fill-opacity": ".92", stroke: col, "stroke-width": 1.4 * s, "pointer-events": "none" }, layerTop);
       const tx = el("text", { x: lx, y: ly + 3 * s, "text-anchor": "middle", "font-size": 12 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, layerTop); tx.textContent = label;
       ringOf(A, "#fff"); ringOf(T, col);
-    }
+    } else if (ev.u) ringOf(unitHex(ev.u), "#fff");
   }
   function focusNow() {
     const i = pastIndex(); if (i == null) return;
-    const stp = st.steps[i]; let labels = [];
+    const stp = st.steps[i], ev = st.evs[curK()]; let labels = [];
     const unitHex = (l) => { const u = S.units.find((x) => x.name === l); return u && u.hex; };
     if (stp.k === "move" && stp.unit) { const m = moveInfo(i); labels = [m.hexes[0], m.hexes[m.hexes.length - 1]]; }
-    else if (stp.unit && stp.target) { const p = st.steps[i].state; labels = [p[stp.unit] && p[stp.unit].hex, p[stp.target] && p[stp.target].hex]; }
+    else if (ev.k === stp.k && stp.unit && stp.target) { const p = st.steps[i].state; labels = [p[stp.unit] && p[stp.unit].hex, p[stp.target] && p[stp.target].hex]; }
+    else { const p = ev.u && stp.state[ev.u]; if (p) labels = [p.hex]; }   // a unit's heat, fall or loss: that unit
     labels = labels.filter(Boolean);
     if (labels.length) { try { MV.focusOn(labels, 2); } catch (e) { /* the view may not be built yet */ } }
   }
@@ -204,8 +209,8 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     if (SAVE.candidate && i == null) return "<b>New timeline</b>not kept yet";
     if (i == null && st.replay) return "<b>End</b>of the battle";
     if (i == null) { const turn = (S.log.map((l) => /=== TURN (\d+)/.exec(l)).filter(Boolean).pop() || [])[1]; return `<b>Live</b>${turn ? "Turn " + turn : ""}`; }
-    const s = st.steps[i];
-    return `<b>${s.turn ? "Turn " + s.turn : "Start"} · ${KIND[s.k] || ""}</b>${s.unit ? esc(nm(s.unit)) : ""}${s.target ? " → " + esc(nm(s.target)) : ""}`;
+    const e = st.evs[curK()];
+    return `<b>${e.turn ? `Turn ${e.turn} · ${PHASE_NAME[e.sec] || ""}` : "Deployment"}</b>${e.u ? esc(nm(e.u)) : ""}${e.o ? " → " + esc(nm(e.o)) : ""}`;
   };
 
   // ---------------------------------------------------------------- the DOM: strip, report tabs, the two punch-through buttons
@@ -214,12 +219,13 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     let s = $("tt-strip"); if (s) return s;
     s = document.createElement("div"); s.id = "tt-strip";
     s.innerHTML = `<div class="tt-read" id="tt-read"></div>
-      <div class="tt-sl"><input type="range" id="tt-a" min="0" max="0" step="1" aria-label="Turn"><input type="range" id="tt-b" min="0" max="0" step="1" aria-label="Sub-phase"></div>
+      <div class="tt-sl"><label><i>Turn</i><input type="range" id="tt-a" min="0" max="0" step="1" aria-label="Turn"></label>${PHASE_BAR ? '<label><i>Phase</i><input type="range" id="tt-p" min="0" max="0" step="1" aria-label="Phase"></label>' : ""}<label><i>Event</i><input type="range" id="tt-b" min="0" max="0" step="1" aria-label="Event"></label></div>
       <div class="tt-ar"><button data-tt="bigback" aria-label="Previous turn" title="Previous turn">&laquo;</button><button data-tt="back" aria-label="Back one action" title="Back one action">&lsaquo;</button><button data-tt="fwd" aria-label="Forward one action" title="Forward one action">&rsaquo;</button><button data-tt="bigfwd" aria-label="Next turn" title="Next turn">&raquo;</button></div>
       <div class="tt-go"><button data-tt="meddle" title="Take over the highlighted action">Meddle</button><button class="tt-live" data-tt="live">Live</button></div>`;
     $("app").appendChild(s);
     s.addEventListener("click", (e) => { const b = e.target.closest("[data-tt]"); if (!b) return; e.stopPropagation(); ({ bigback: () => turnJump(-1), back: () => step(-1), fwd: () => step(1), bigfwd: () => turnJump(1), live: () => (SAVE.candidate ? abandon() : live()), meddle: modifyHere })[b.dataset.tt](); });
-    $("tt-a").addEventListener("input", (e) => { st.ti = +e.target.value; st.si = 0; afterMove(); });
+    $("tt-a").addEventListener("input", (e) => { st.ti = +e.target.value; st.pi = st.si = 0; afterMove(); });
+    if (PHASE_BAR) $("tt-p").addEventListener("input", (e) => { st.pi = +e.target.value; st.si = 0; afterMove(); });
     $("tt-b").addEventListener("input", (e) => { st.si = +e.target.value; afterMove(); });
     return s;
   }
@@ -228,10 +234,11 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     if (!st.open) return;
     const a = $("tt-a"), b = $("tt-b"), atLive = st.ti >= liveIdx();
     a.max = liveIdx(); a.value = st.ti;
-    const cnt = atLive ? 0 : (st.byTurn[st.ti] || []).length;
-    b.max = Math.max(0, cnt - 1); b.value = st.si; b.disabled = atLive || cnt < 2;
+    const bar = (el, n, at) => { el.max = Math.max(0, n - 1); el.value = at; el.disabled = n < 2; };
+    if (PHASE_BAR) bar($("tt-p"), atLive ? 0 : st.turns[st.ti].phases.length, st.pi);
+    bar(b, atLive ? 0 : phaseNow().evs.length, st.si);
     s.querySelector(".tt-live").classList.toggle("now", atLive); s.querySelector(".tt-live").textContent = st.replay ? "End" : "Live";
-    { const A = $("app"), I0 = UI.ins || { l: 0, r: 0 }; s.classList.toggle("nar", (UI.wide ? A.clientWidth - I0.l - I0.r : A.clientWidth) < 600); }
+    { const A = $("app"), I0 = UI.ins || { l: 0, r: 0 }; s.classList.toggle("nar", (UI.wide ? A.clientWidth - I0.l - I0.r : A.clientWidth) < 720); }
     { const i = pastIndex(); s.querySelector('[data-tt="meddle"]').disabled = i == null || !modifySpec(i); }   // greyed on a line that is no unit's own action
     $("tt-read").innerHTML = readout();
     // place it: under the top bar (upright) or over the clear middle (sideways); the page's own panels are not moved
@@ -292,12 +299,10 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const top = $("tt-top").offsetHeight, r = row.getBoundingClientRect(), p = pane.getBoundingClientRect();
     if (r.top < p.top + top || r.bottom > p.bottom) pane.scrollTop += r.top - p.top - top - (p.height - top) / 3;
   }
-  // the line of the step on the board (st.ev: the one that was tapped, where a step has several, as the heat phase has); live: none, but the action being changed
-  // while a new timeline waits
+  // the highlighted line: the event the bars stand at; live: none, but the action being changed while a new timeline waits
   function curEvent() {
-    const i = pastIndex(), changing = i == null && SAVE.candidate && !S.over && SAVE.from ? SAVE.from.step : null, at = i != null ? i : changing;
-    if (at == null) return null;
-    return st.ev != null && st.evStep[st.ev] === at ? st.ev : st.evStep.indexOf(at);
+    if (curK() != null) return curK();
+    return SAVE.candidate && !S.over && SAVE.from ? st.evStep.indexOf(SAVE.from.step) : null;
   }
   function timelinesHtml() {
     return `<div class="tt-l">Games you can switch between in this browser.</div><div class="tt-do">
@@ -360,7 +365,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     return { after: j, flow: j === 0 ? 0 : st.steps[j - 1].orders, step: i };
   }
   function modifySpec(i) {
-    const s = st.steps[i]; if (!s || !s.unit || !["move", "fire", "phys"].includes(s.k)) return null;
+    const s = st.steps[i]; if (!s || !s.unit || !["move", "fire", "phys"].includes(s.k) || (st.evs[curK()] || {}).u !== s.unit) return null;   // the line must be that unit's own: others share its step
     const team = teamOf(s.unit); if (!team) return null;
     return s.k === "move" ? { team, phase: "move" } : { team, phase: s.k, unit: s.unit };
   }
@@ -515,7 +520,9 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     // the map frames what the panels leave: the top half while the report is up, below the strip
     const rep = $("report"), I = UI.ins; if (I) {
       const strip_ = $("tt-strip"), H = $("app").clientHeight;
-      if (strip_ && !UI.wide) I.t = Math.max(I.t, strip_.offsetTop + strip_.offsetHeight + 4);
+      const below = strip_ ? strip_.offsetTop + strip_.offsetHeight + 4 : 0;
+      if (below > I.t) for (const [id, by] of [["topline", 6], ["selcard", 40], ["ask", 44], ["card", 44], ["toast", 8]]) { const e = $(id); if (e && e.style.top !== "auto") e.style.top = below + by + "px"; }   // what floats over the map's top stands below the strip (three bars are taller than two)
+      if (!UI.wide) I.t = Math.max(I.t, below);
       if (rep && rep.style.display === "block") I.b = Math.max(I.b, Math.round(H / 2));
       if (MV.setInsets(I) && S.board) { if (S.lastFocus) MV.focusOn(S.lastFocus[0], S.lastFocus[1]); }
     }
@@ -537,5 +544,6 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   document.addEventListener("click", (e) => { if (pastIndex() != null && e.target.closest && e.target.closest("#map")) { e.stopPropagation(); e.preventDefault(); } }, true);
   window.addEventListener("resize", () => { if (st.open) sync(); });
 
-  return { toggle, enter, draw, sync, replayBoot, commitCandidate, candidateOver, backToEnd, afterTake, aim, followTeam, isOpen: () => st.open, past: () => pastIndex() != null, refreshIfStale: () => { if (st.open && stale()) refresh(); }, _st: st };
+  return { toggle, enter, draw, sync, replayBoot, commitCandidate, candidateOver, backToEnd, afterTake, aim, followTeam, isOpen: () => st.open, past: () => curK() != null, placeOf: (step) => { let k = st.evs.findIndex((e, i) => st.evStep[i] === step && e.k !== "turn"); if (k < 0) k = st.evs.reduce((b, e, i) => (st.evStep[i] <= step && e.k !== "turn" ? i : b), st.turns[0].phases[0].evs[0]); return placeOf(k); },   // a step with no line of its own (the end of a phase nothing happened in): the last line before it
+    refreshIfStale: () => { if (st.open && stale()) refresh(); }, _st: st };
 })();
