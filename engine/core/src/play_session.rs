@@ -1402,7 +1402,7 @@ fn route_rolls<S: AsRef<str>>(b: &Battle, mover: UnitId, steps: &[(S, (i64, i64,
             (c, fall_at)
         };
         // forcing a way into a building (Core p.132): +1, and no fall when it fails (a superheavy's always does, p.241)
-        if kind != "turn" && !ms::is_superheavy(m) && b.board.hexes.get(&label).is_some_and(|h| h.interior && !crate::buildings::is_civilian(h)) {
+        if kind != "turn" && !ms::is_superheavy(m) && !(m.indoors && crate::hybrid_buildings::climbs(m)) && b.board.hexes.get(&label).is_some_and(|h| h.interior && !crate::buildings::is_civilian(h)) {
             rolls.push(json!({"hex": label, "cause": "forced entry", "tn": base + crate::buildings::ENTRY_PSR}));
         }
         for cause in causes {
@@ -2204,13 +2204,17 @@ impl Screen {
                             }
                             c => c,
                         };
-                        if crate::types_choice::lands(b, mover) {
+                        let floor = a["floor"].as_i64();
+                        if floor != crate::types_choice::floor(b, mover) || floor.is_some() || crate::types_choice::lands(b, mover) {
                             let (hex, mode, mp) = match &c {
                                 Chosen::End(i) => (opts_ref[*i].label.to_string(), opts_ref[*i].mode.to_string(), opts_ref[*i].mp_spent),
                                 Chosen::Drawn(p, _, _) | Chosen::Attack(p) => (p.hex.clone(), p.mode.clone(), p.mp_spent),
                                 _ => (b.units[mover].hex.clone().unwrap_or_default(), "Walk".to_string(), 0),
                             };
-                            crate::types_choice::landing(b, mover, &hex, &mode, mp)?;
+                            crate::types_choice::set_floor(b, mover, floor, &hex, &mode, mp)?;
+                            if crate::types_choice::lands(b, mover) {
+                                crate::types_choice::landing(b, mover, &hex, &mode, mp)?;
+                            }
                         }
                     }
                     let needs = if boost {
@@ -2268,6 +2272,117 @@ impl Screen {
         }
     }
 
+    /// The physical attack question about `target` (None: no enemy to hit), with the buildings beside the unit.
+    fn blows(&mut self, b: &mut Battle, attacker: UnitId, target: Option<UnitId>) -> PhysicalChoice {
+        if b.is_destroyed(attacker) || target.is_some_and(|t| b.is_destroyed(t) || crate::hex_share::too_close(b, attacker, t)) {
+            return None;
+        }
+        // THE PHYSICAL ATTACK BOXES (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, J): every attack the unit could make on EVERY
+        // adjacent enemy (a punch may go at a secondary target: Core p.82 lets each arm punch a target in its own side arc), and the usual
+        // ones it cannot make with the reason (pp.77, 81-83). The engine asked about `target`; the answer may name others.
+        let mut foes: Vec<UnitId> = crate::forces::enemies_of(b, attacker).into_iter().filter(|&e| !b.is_destroyed(e) && (crate::forces::distance(b, attacker, e) == Some(1) || crate::hex_share::may_kick_here(b, attacker, e))).collect();
+        if let Some(t) = target.filter(|t| !foes.contains(t)) {
+            foes.insert(0, t);
+        }
+        let mut by_target: Vec<(UnitId, i64, crate::physical::Opts)> = Vec::new();
+        for &e in &foes {
+            if b.units[e].dfa.is_some() {
+                continue;
+            }
+            let g = crate::physical::attack_options(b, attacker, e, None);
+            let base = crate::physical::base_tn_for(b, attacker, e);
+            by_target.push((e, base, g));
+        }
+        // a unit with a booby trap is asked even with nothing to hit: the trap is among its weapons (Daniel, 2026-12-10)
+        let anybody = by_target.iter().any(|(_, _, g)| !g.is_empty());
+        // CORE_BUILDINGS / HYBRID_BUILDINGS: the buildings beside it are targets too (Core p.135). With no enemy to hit the unit is asked only where it plainly means
+        // something: an enemy in or on the building, or its own weapons hit it this turn. (Else every 'Mech in a city would be asked every turn.)
+        let mut walls = crate::physical::building_options(b, attacker);
+        if !anybody {
+            let foes = crate::forces::enemies_of(b, attacker);
+            walls.retain(|(l, _)| b.buildings.last.contains(&(attacker, l.clone())) || foes.iter().any(|f| !b.units[*f].destroyed && b.units[*f].hex.as_deref().is_some_and(|h| crate::hex_geometry::ground_label(h) == l)));
+        }
+        if !anybody && walls.is_empty() && (target.is_none() || crate::booby::box_json(b, attacker).is_none()) {
+            return None;
+        }
+        let (groups, base) = by_target.iter().find(|(e, _, _)| Some(*e) == target).map(|(_, base, g)| (g.clone(), *base)).unwrap_or_default();
+        let kinds: Vec<Value> = groups
+            .iter()
+            .map(|(k, opts)| {
+                json!({"kind": k, "options": opts.iter().map(|o| json!({"name": o.name, "tn": base + o.mod_, "damage": o.damage.f(), "table": o.table, "heat": o.heat, "limb": o.limb})).collect::<Vec<_>>()})
+            })
+            .collect();
+        let mut attacks: Vec<Value> = Vec::new();
+        let mut blocked: Vec<Value> = Vec::new();
+        for (e, base_e, g) in &by_target {
+            for (k, opts) in g {
+                for o in opts {
+                    let mut parts = crate::physical::base_parts_for(b, attacker, *e);
+                    crate::physical::own_parts(&mut parts, &b.units[*e], o);
+                    attacks.push(json!({"kind": k, "name": o.name, "limb": o.limb, "target": e, "tn": base_e + o.mod_, "parts": crate::tn_parts::json(&parts), "damage": o.damage.f(), "effect": push_effect(b, attacker, *e, o), "heat": o.heat}));
+                }
+            }
+            for (k, limbs, name) in [("punch", vec!["Left Arm"], "punch (Left Arm)"), ("punch", vec!["Right Arm"], "punch (Right Arm)"), ("push", vec!["Left Arm", "Right Arm"], "push"), ("kick", vec!["Left Leg"], "kick (Left Leg)"), ("kick", vec!["Right Leg"], "kick (Right Leg)")] {
+                let offered = g.get(k).is_some_and(|os| os.iter().any(|o| limbs.iter().all(|l| o.limb.iter().any(|x| x == l))));
+                if !offered && b.units[attacker].locations.contains_key(limbs[0]) {
+                    blocked.push(json!({"kind": k, "name": name, "limb": limbs, "target": e, "why": physical_blocked_why(b, attacker, *e, k, &limbs)}));
+                }
+            }
+        }
+        for (l, g) in &walls {
+            for (k, opts) in g {
+                for o in opts {
+                    attacks.push(json!({"kind": k, "name": o.name, "limb": o.limb, "target": l, "damage": o.damage.f(), "heat": o.heat}));
+                }
+            }
+        }
+        let req = json!({"kind": "physical", "unit": attacker, "name": name(b, attacker), "target": target, "target_name": target.map(|t| name(b, t)), "base_tn": base, "kinds": kinds, "attacks": attacks, "blocked": blocked, "booby": crate::booby::box_json(b, attacker)});
+        let pick: Option<Vec<PhysOption>> = self.ask(b, req, |_, _| None, |b, a| {
+            crate::booby::arm_if_asked(b, attacker, a);
+            // the overlay page: {"attacks": [{kind, name, target}]}; the older answer {"kind": "punch" | ...} is still taken
+            if let Some(list) = a["attacks"].as_array() {
+                if list.is_empty() {
+                    return Ok(None);
+                }
+                let mut out: Vec<PhysOption> = Vec::new();
+                for x in list {
+                    if let Some(l) = x["target"].as_str() {
+                        let g = walls.iter().find(|w| w.0 == l).map(|w| &w.1).ok_or_else(|| format!("no building in reach at {}", l))?;
+                        let (k, nm) = (x["kind"].as_str().unwrap_or(""), x["name"].as_str().unwrap_or(""));
+                        out.push(g.get(k).and_then(|os| os.iter().find(|o| o.name == nm)).cloned().ok_or_else(|| format!("no '{}' attack on that building", nm))?);
+                        continue;
+                    }
+                    let (k, nm, t) = (x["kind"].as_str().unwrap_or(""), x["name"].as_str().unwrap_or(""), x["target"].as_u64().map(|t| t as UnitId).or(target).ok_or("which target?")?);
+                    let g = by_target.iter().find(|(e, _, _)| *e == t).map(|(_, _, g)| g).ok_or_else(|| format!("unit {} is not in reach", t))?;
+                    let mut o = g.get(k).and_then(|os| os.iter().find(|o| o.name == nm)).cloned().ok_or_else(|| format!("no '{}' attack on that unit", nm))?;
+                    if Some(t) != target {
+                        o.target = Some(t);
+                    }
+                    out.push(o);
+                }
+                if let Some(o) = out.iter().enumerate().find(|(i, o)| out[..*i].iter().any(|p| p.limb.iter().any(|l| o.limb.contains(l)))) {
+                    return Err(format!("{} uses a limb that already attacks", o.1.name));
+                }
+                // one type of physical attack a turn, except punching with one or both arms (Core p.77)
+                let first = list[0]["kind"].as_str().unwrap_or("");
+                if list.iter().any(|x| x["kind"].as_str() != Some(first)) || (first != "punch" && out.len() > 1) {
+                    return Err("only one type of physical attack a turn, except punching with both arms".into());
+                }
+                return Ok(Some(out));
+            }
+            match a["kind"].as_str() {
+                None => Ok(None),
+                Some(k) if groups.contains_key(k) => {
+                    let opts = groups.get(k).unwrap().clone();
+                    // punches may use both arms; any other kind swings once (the best of its options by damage)
+                    Ok(Some(if k == "punch" { opts } else { vec![opts.iter().max_by(|x, y| crate::fcmp::fcmp(x.damage.f(), y.damage.f())).unwrap().clone()] }))
+                }
+                Some(k) => Err(format!("no '{}' attack is possible", k)),
+            }
+        });
+        let chosen = pick?;
+        Some((base, chosen, ArcAction { ..crate::arcs::current_action(&b.units[attacker]) }))
+    }
 }
 
 impl Controller for Screen {
@@ -2911,93 +3026,11 @@ impl Controller for Screen {
     }
 
     fn physical(&mut self, b: &mut Battle, attacker: UnitId, target: UnitId, _inner: &mut GladiatorBots) -> PhysicalChoice {
-        if b.is_destroyed(attacker) || b.is_destroyed(target) || crate::hex_share::too_close(b, attacker, target) {
-            return None;
-        }
-        // THE PHYSICAL ATTACK BOXES (Daniel, 2026-11-26; INTEGRATION__UI_SYNC.md Section 14, J): every attack the unit could make on EVERY
-        // adjacent enemy (a punch may go at a secondary target: Core p.82 lets each arm punch a target in its own side arc), and the usual
-        // ones it cannot make with the reason (pp.77, 81-83). The engine asked about `target`; the answer may name others.
-        let mut foes: Vec<UnitId> = crate::forces::enemies_of(b, attacker).into_iter().filter(|&e| !b.is_destroyed(e) && (crate::forces::distance(b, attacker, e) == Some(1) || crate::hex_share::may_kick_here(b, attacker, e))).collect();
-        if !foes.contains(&target) {
-            foes.insert(0, target);
-        }
-        let mut by_target: Vec<(UnitId, i64, crate::physical::Opts)> = Vec::new();
-        for &e in &foes {
-            if b.units[e].dfa.is_some() {
-                continue;
-            }
-            let g = crate::physical::attack_options(b, attacker, e, None);
-            let base = crate::physical::base_tn_for(b, attacker, e);
-            by_target.push((e, base, g));
-        }
-        // a unit with a booby trap is asked even with nothing to hit: the trap is among its weapons (Daniel, 2026-12-10)
-        if by_target.iter().all(|(_, _, g)| g.is_empty()) && crate::booby::box_json(b, attacker).is_none() {
-            return None;
-        }
-        let (groups, base) = by_target.iter().find(|(e, _, _)| *e == target).map(|(_, base, g)| (g.clone(), *base)).unwrap_or_default();
-        let kinds: Vec<Value> = groups
-            .iter()
-            .map(|(k, opts)| {
-                json!({"kind": k, "options": opts.iter().map(|o| json!({"name": o.name, "tn": base + o.mod_, "damage": o.damage.f(), "table": o.table, "heat": o.heat, "limb": o.limb})).collect::<Vec<_>>()})
-            })
-            .collect();
-        let mut attacks: Vec<Value> = Vec::new();
-        let mut blocked: Vec<Value> = Vec::new();
-        for (e, base_e, g) in &by_target {
-            for (k, opts) in g {
-                for o in opts {
-                    let mut parts = crate::physical::base_parts_for(b, attacker, *e);
-                    crate::physical::own_parts(&mut parts, &b.units[*e], o);
-                    attacks.push(json!({"kind": k, "name": o.name, "limb": o.limb, "target": e, "tn": base_e + o.mod_, "parts": crate::tn_parts::json(&parts), "damage": o.damage.f(), "effect": push_effect(b, attacker, *e, o), "heat": o.heat}));
-                }
-            }
-            for (k, limbs, name) in [("punch", vec!["Left Arm"], "punch (Left Arm)"), ("punch", vec!["Right Arm"], "punch (Right Arm)"), ("push", vec!["Left Arm", "Right Arm"], "push"), ("kick", vec!["Left Leg"], "kick (Left Leg)"), ("kick", vec!["Right Leg"], "kick (Right Leg)")] {
-                let offered = g.get(k).is_some_and(|os| os.iter().any(|o| limbs.iter().all(|l| o.limb.iter().any(|x| x == l))));
-                if !offered && b.units[attacker].locations.contains_key(limbs[0]) {
-                    blocked.push(json!({"kind": k, "name": name, "limb": limbs, "target": e, "why": physical_blocked_why(b, attacker, *e, k, &limbs)}));
-                }
-            }
-        }
-        let req = json!({"kind": "physical", "unit": attacker, "name": name(b, attacker), "target": target, "target_name": name(b, target), "base_tn": base, "kinds": kinds, "attacks": attacks, "blocked": blocked, "booby": crate::booby::box_json(b, attacker)});
-        let pick: Option<Vec<PhysOption>> = self.ask(b, req, |_, _| None, |b, a| {
-            crate::booby::arm_if_asked(b, attacker, a);
-            // the overlay page: {"attacks": [{kind, name, target}]}; the older answer {"kind": "punch" | ...} is still taken
-            if let Some(list) = a["attacks"].as_array() {
-                if list.is_empty() {
-                    return Ok(None);
-                }
-                let mut out: Vec<PhysOption> = Vec::new();
-                for x in list {
-                    let (k, nm, t) = (x["kind"].as_str().unwrap_or(""), x["name"].as_str().unwrap_or(""), x["target"].as_u64().map(|t| t as UnitId).unwrap_or(target));
-                    let g = by_target.iter().find(|(e, _, _)| *e == t).map(|(_, _, g)| g).ok_or_else(|| format!("unit {} is not in reach", t))?;
-                    let mut o = g.get(k).and_then(|os| os.iter().find(|o| o.name == nm)).cloned().ok_or_else(|| format!("no '{}' attack on that unit", nm))?;
-                    if t != target {
-                        o.target = Some(t);
-                    }
-                    if out.iter().any(|p| p.limb.iter().any(|l| o.limb.contains(l))) {
-                        return Err(format!("{} uses a limb that already attacks", o.name));
-                    }
-                    out.push(o);
-                }
-                // one type of physical attack a turn, except punching with one or both arms (Core p.77)
-                let first = list[0]["kind"].as_str().unwrap_or("");
-                if list.iter().any(|x| x["kind"].as_str() != Some(first)) || (first != "punch" && out.len() > 1) {
-                    return Err("only one type of physical attack a turn, except punching with both arms".into());
-                }
-                return Ok(Some(out));
-            }
-            match a["kind"].as_str() {
-                None => Ok(None),
-                Some(k) if groups.contains_key(k) => {
-                    let opts = groups.get(k).unwrap().clone();
-                    // punches may use both arms; any other kind swings once (the best of its options by damage)
-                    Ok(Some(if k == "punch" { opts } else { vec![opts.iter().max_by(|x, y| crate::fcmp::fcmp(x.damage.f(), y.damage.f())).unwrap().clone()] }))
-                }
-                Some(k) => Err(format!("no '{}' attack is possible", k)),
-            }
-        });
-        let chosen = pick?;
-        Some((base, chosen, ArcAction { ..crate::arcs::current_action(&b.units[attacker]) }))
+        self.blows(b, attacker, Some(target))
+    }
+
+    fn strike_building(&mut self, b: &mut Battle, attacker: UnitId) -> Vec<PhysOption> {
+        self.blows(b, attacker, None).map_or_else(Vec::new, |x| x.1)
     }
 
     fn end_phase(&mut self, b: &mut Battle, u: UnitId, weapon_heat: i64) -> Option<String> {
