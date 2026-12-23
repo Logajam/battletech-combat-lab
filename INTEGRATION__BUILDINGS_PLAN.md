@@ -1,4 +1,4 @@
-# Buildings: the Core option (built) and the Core/TW hybrid (design), 2026-12-22
+# Buildings: the Core option (built) and the Core/TW hybrid (design), 2026-12-22, fitted to the vehicle code 2026-12-23
 
 The owner, 2026-12-22: "We'll go for 2 Options.  Core rule compliant, which works with mechs only, with other units not being able to enter buildings,  And Core/TW hybrid in the house rule section.  Turning on one turns off the other." Then: "Go ahead
 and code the core rules only buildings.  Option is default off.  The hybrid will build off of them anyways, it just needs to consider more interactions.  If something needs an answer that causes a hang up, build a switch and build around it."
@@ -154,10 +154,23 @@ Stacking counts by floor. Fighting between floors: +1 for each floor or hex betw
 *So that both use one:* the page asks the engine which levels the planned hex has, and gets a list of `{level, mp, allowed}`; the answer it sends carries `level`. The arrows know nothing of rotors or stairs. `level` is absolute, as the map counts its hexes and as `Flight::at` counts elevation;
 the page writes a floor as its number above the building's ground.
 
-*How far the vehicle work is (2026-12-22, branch `claude/friendly-sagan-afol1c`, not on `main`):* VTOLs fly in the engine, at one elevation the engine picks; "choosing their height by hand" is on its not-built list, and it has not touched the page. So **the arrows do not exist yet**. Whichever of the two comes first builds them
-in this form, in `play_questions.js` beside `arrowRing`; the other adds its list of levels.
+*How far the vehicle work is (2026-12-23, branch `claude/friendly-sagan-afol1c`, not on `main`):* every unit type but submarines under water, LAMs and QuadVees fights in the engine; the page has not been touched, so **the arrows still do not exist**. A VTOL flies at one elevation the engine picks at the start
+(`flight.rs` `cruising_level`); "choosing their height by hand" is on its not-built list (backlog C6b). What is there to build the arrows on: `Flight::plan`, the elevation it means to fly at, which an answer's `level` would set, and `Flight::at`, where it is. Whichever comes first builds the arrows in the form above,
+in `play_questions.js` beside `arrowRing`; the other adds its list of levels.
 
-*In the engine:* the place inside a building stays one ("0810i"), and the floor is a number on the unit, as elevation is on a VTOL. Whoever asks who stands there (stacking, blast, sight) asks for the floor too.
+*In the engine, on the vehicle code as it stands* (the owner, 2026-12-22: "Now that the vehicle session is much farther along, have the building work conform to it."):
+
+| What floors need | What the vehicle code has | So |
+|---|---|---|
+| Where a unit's feet are | `los::Rides`: `Ground`, `Surface`, `Skim`, `Air(level)`, asked through `Battle::level_at` | one more, `Floor(n)`: the inside's ground level + n. Sight, blasts and falls ask `level_at` already |
+| Two a side and four in all on each floor | `hex_share.rs` counts who shares an elevation (TW p.57), by `level_at` | nothing to add: floors are elevations |
+| The floor a platoon is on, and the one it wants | `InfantryData`, with its own save code | two numbers there, as `at` and `plan` are in `Flight` |
+| MP by floor | `Mover::Foot`, searched hex by hex; `infantry::step_cost` | the way in and the floors in one step's price (1 + floors, mechanized 2 each); up and down without leaving the hex is a step of its own |
+| Who may go in | `GroundLimit::buildings`, from `buildings::limit_of`; today -1, never, for everything but a 'Mech | the hybrid gives tanks their weight class there (5b), and `terrain_rules::step_cost` lets the movers it names through |
+| Losses inside | `infantry_fire.rs` turns points into troopers by weapon class | the share of 5a is taken before it |
+| Carriers, riders | `carriers.rs`; riders rolling to stay on as they drive in (TW p.227) are on its not-built list | with H2 |
+
+The place inside a building stays one ("0810i"). Whoever asks who stands there asks for the floor too.
 
 ## 6. What the hybrid needs from each unit type
 
@@ -190,9 +203,19 @@ in this form, in `play_questions.js` beside `arrowRing`; the other adds its list
 7. A 'Mech stopped by that (or by a mine) in a hex another 'Mech stands in pushes it out, as a fall there does. The book has no rule. This one also holds with the option off.
 8. Several 'Mechs' damage never adds up (Core says each attacker's), and a building that stood forgets the phase.
 
+**Core option, in a battle with other units** (2026-12-23, on the joined branch, Section 9). Core gives no rules for them, so these follow his "other units not being able to enter buildings":
+
+9. Tanks, infantry and ProtoMechs go round. A push against a building does not move a tank (a 'Mech goes inside); one that has to make room and has only the building behind it is lost, as in front of a cliff.
+10. Jumpers may land on a roof that is not civilian. They do not crash through a civilian building as a 'Mech does: too high for the jump, it is in the way.
+11. A VTOL or WiGE flies over a building it clears, puts no weight on it and does not fall with it. Landed on the roof, it does both.
+12. Infantry riding on a 'Mech, or swarming it, is carried in with it. It cannot get off in there by choice; shaken off, it stands inside, is hurt by a collapse like any other unit, and walks out.
+13. From inside a building of two levels or more a VTOL straight above is out of sight, as someone on the roof is.
+
 ## 9. Build order for the hybrid
 
-Needs hex sharing (spec S1-S6) and at least one other unit type.
+Needs hex sharing (spec S1-S6) and at least one other unit type: **both are in the vehicle code now.**
+
+**Where to build it: branch `claude/buildings-on-vehicles`** (2026-12-23), the vehicle branch and `main` joined, the vehicle code's shape leading and the Core option working beside every unit type. Not for merging by itself: it goes to `main` with the vehicles. The Change Record's CR-BUILDINGS-CONFORM says how it was checked.
 
 | Step | What | Size |
 |---|---|---|
