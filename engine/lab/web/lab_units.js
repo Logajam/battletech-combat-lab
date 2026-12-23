@@ -199,7 +199,9 @@ function unitParts(u) {
   const key = u.mtf || `id:${u.id}`;
   if (UNIT_PARTS.has(key)) return UNIT_PARTS.get(key);
   let unit = "", model = "";
-  if (u.mtf) {
+  if (u.mtf && UT.isBlk(u.mtf)) {
+    const f = UT.facts(u.mtf); unit = f.chassis; model = f.model;
+  } else if (u.mtf) {
     const field = (k) => ((u.mtf.match(new RegExp(`^${k}:(.*)$`, "im")) || [])[1] || "").trim();
     unit = field("chassis"); model = field("model");
     if (u.modified && unit && !/modified/i.test(model)) model = `${model} (modified)`.trim();
@@ -235,7 +237,7 @@ function teamPanel(t, ti) {
   const el = document.createElement("div");
   el.className = "win team";
   const bots = lab.info.bots.map((b) => `<option value="${b}"${b === t.bot ? " selected" : ""}>${botLabel(b)}</option>`).join("");
-  const tons = t.units.reduce((s, u) => s + (u.tons || 0), 0);
+  const tons = Math.round(t.units.reduce((s, u) => s + (u.tons || 0), 0) * 10) / 10;
   const bv = t.units.reduce((s, u, ui) => s + Math.floor((unitBv(u) || 0) * (1 + c3Increase(t, ui)) + 0.5), 0);
   el.innerHTML = `
     <div class="wtitle" id="wt-${ti}" style="border-left-color:${t.colour}"><span class="tl"><span class="name">Team ${ti + 1}</span><span id="rf-${ti}">${readyFlag(ti)}</span></span><span class="tsum">${t.units.length} unit${t.units.length === 1 ? "" : "s"} &middot; ${tons} t &middot; BV ${bv}</span><button type="button" class="closebox tx" id="trm-${ti}" aria-label="Remove team ${ti + 1}" title="Take this team out of the game"${lab.teams.length <= 2 || lab.locked ? " disabled" : ""}>&times;</button></div>
@@ -252,11 +254,11 @@ function teamPanel(t, ti) {
     <div class="list sunken" id="list-${ti}" data-dense="${t.units.length >= 9 ? 2 : t.units.length >= 5 ? 1 : 0}"><table>
       <thead><tr><th data-ck="ico"></th><th data-ck="name">Unit</th><th data-ck="model">Model</th><th data-ck="tons" class="num tons">Tons</th><th data-ck="bv" class="num">BV</th><th data-ck="g" class="skill" title="Gunnery skill">G</th><th data-ck="p" class="skill" title="Piloting skill">P</th><th data-ck="x"></th></tr></thead>
       <tbody>${t.units.length ? t.units.map((u, ui) => `<tr data-ui="${ui}" title="Press and hold for this unit's details and editing">
-        <td class="ico">${classIcon(u.tons)}</td>
-        <td class="name">${esc(unitParts(u).unit)}</td><td class="model">${esc(unitParts(u).model)}</td><td class="num tons">${u.tons ?? ""}</td><td class="num" id="bv-${ti}-${ui}">${unitBv(u) == null ? "" : Math.floor(unitBv(u) * (1 + c3Increase(t, ui)) + 0.5)}</td>
+        <td class="ico">${UT.icon(u)}</td>
+        <td class="name">${esc(unitParts(u).unit)}</td><td class="model">${esc(unitParts(u).model)}</td><td class="num tons">${UT.weight(u)}</td><td class="num" id="bv-${ti}-${ui}">${unitBv(u) == null ? "" : Math.floor(unitBv(u) * (1 + c3Increase(t, ui)) + 0.5)}</td>
         <td class="skill">${skillStepper(`g-${ti}-${ui}`, u.gunnery, "Gunnery")}</td>
-        <td class="skill">${skillStepper(`p-${ti}-${ui}`, u.piloting, "Piloting")}</td>
-        <td class="acts"><button class="btn small" data-config="${ui}" title="Configure this unit: pilot, ammunition, and its stats and equipment">&#9881;${(u.ammo && Object.keys(u.ammo).length) || (u.start && Object.keys(u.start).length) ? "*" : ""}</button><button class="btn small" data-remove="${ui}" title="Remove">&times;</button></td></tr>`).join("")
+        <td class="skill"${UT.skill2(u) === "Piloting" ? "" : ` title="${esc(UT.skill2(u) || "No second skill")}"`}>${UT.skill2(u) ? skillStepper(`p-${ti}-${ui}`, u.piloting, UT.skill2(u)) : `<input type="hidden" id="p-${ti}-${ui}">`}</td>
+        <td class="acts"><button class="btn small" data-config="${ui}" title="Configure this unit: pilot, ammunition, and its stats and equipment">&#9881;${(u.ammo && Object.keys(u.ammo).length) || (u.start && Object.keys(u.start).length) || u.aboard != null ? "*" : ""}</button><button class="btn small" data-remove="${ui}" title="Remove">&times;</button></td></tr>`).join("")
         : `<tr class="empty"><td colspan="8">No units yet. Press Add unit.</td></tr>`}</tbody>
     </table></div>
     <div class="team-buttons"><button class="btn" id="tadd-${ti}">+ Add unit</button></div>
@@ -272,7 +274,7 @@ function teamPanel(t, ti) {
     t.bot = e.target.value;
     if (t.settings) {      // settings of the old bot that the new one does not read are dropped
       const keep = new Set((lab.registry || []).filter((o) => isBotOption(o) && (BOT_FOLDERS[t.bot] || []).includes(o.folder)).map((o) => o.key));
-      for (const k of Object.keys(t.settings)) if (!keep.has(k)) delete t.settings[k];
+      for (const k of Object.keys(t.settings)) if (!keep.has(k) && k !== "PROTOS_PER_ACTIVATION") delete t.settings[k];
     }
     redraw();
   });
@@ -293,6 +295,7 @@ function teamPanel(t, ti) {
     // C3 links point at units by their place in the team: a link to the removed unit goes, later places move up one
     t.units.forEach((x) => { if (x.c3 && x.c3.parent_ui != null) { if (x.c3.parent_ui === gone) delete x.c3; else if (x.c3.parent_ui > gone) x.c3.parent_ui--; } });
     if (t.c3nets) { c3eUnitRemoved(t, gone); c3eSync(t); }   // the network editor's layout follows (lab_options.js)
+    UT.removed(t, gone);
     redraw();
   }));
   t.units.forEach((u, ui) => {
@@ -328,7 +331,7 @@ function addUnits(t, ids) {
 // (custom_units.js; Daniel, 2026-12-01: "Phones need custom mechs").
 async function addFiles(t, list) {
   for (const f of list) {
-    if (!f.name.toLowerCase().endsWith(".mtf")) { setStatus(`${f.name}: only .mtf unit files can be added`); continue; }
+    if (!/\.mtf$/i.test(f.name) && !(lab.vehicles && /\.blk$/i.test(f.name))) { setStatus(`${f.name}: only ${lab.vehicles ? ".mtf and .blk" : ".mtf"} unit files can be added`); continue; }
     const text = await f.text();
     const r = await api("add_unit", { file: f.name, text });
     if (r.error) {
@@ -614,7 +617,7 @@ async function initBrowser() {
 // The table's columns (Daniel, 2026-11-15): Unit, Tons and BV are always there; every other column appears only while the
 // search uses it (a range, a pick list or a weapon), so a plain browse stays narrow. `on` says when; `show` is the cell.
 const COLS = [
-  { key: "move", head: "Move", title: "Walk / run / jump MP", num: true, on: () => "walk" in adv.ranges || "jump" in adv.ranges, show: (u) => `${u.walk ?? ""}/${u.walk != null ? Math.ceil(u.walk * 1.5) : ""}/${u.jump ?? ""}`, sort: "walk" },
+  { key: "move", head: "Move", title: "Walk / run / jump MP", num: true, on: () => "walk" in adv.ranges || "jump" in adv.ranges, show: (u) => UT.move(u), sort: "walk" },
   { key: "armor", head: "Armor", num: true, on: () => "armor" in adv.ranges, show: (u) => u.armor ?? "" },
   { key: "sinks", head: "Sinks", title: "Heat sinks", num: true, on: () => "sinks" in adv.ranges, show: (u) => u.sinks ?? "" },
   { key: "era", head: "Year", num: true, on: () => "era" in adv.ranges || adv.fyear !== "", show: (u) => u.era ?? "" },
@@ -632,11 +635,11 @@ const EYE = '<svg class="eye" viewBox="0 0 20 12" width="16" height="10" aria-la
 const STRING_SORTS = new Set(["name", "model", "role", "config", "tech", "armor_type", "structure", "book"]);
 
 function drawBrowser() {
-  const words = foldText($("ub-name").value).split(/\s+/).filter(Boolean);
+  UT.drawBar();
+  const words = nameWords($("ub-name").value);
   const cls = CLASSES[$("ub-class").value];
   // the name search reads the chassis AND the model (Daniel, 2026-12-09: "if I search as7 I get an atlas back")
-  const hay = (u) => foldText(`${u.chassis || ""} ${u.clanname || ""} ${u.model || ""} ${u.name}`);   // accents ignored (foldText, lab.js)
-  const list = lab.units.filter((u) => words.every((w) => hay(u).includes(w)) && (!cls || (u.tons >= cls[0] && u.tons <= cls[1])) && passes(u));
+  const list = lab.units.filter((u) => UT.shown(u) && nameHit(u, words) !== null && (!cls || (u.tons >= cls[0] && u.tons <= cls[1])) && passes(u));
   const cols = COLS.filter((c) => c.on());
   // a sort on a column that has gone away falls back to the name
   if (browse.sort !== "name" && browse.sort !== "model" && browse.sort !== "tons" && browse.sort !== "bv" && !cols.some((c) => (c.sort || c.key) === browse.sort)) { browse.sort = "name"; browse.dir = 1; }
@@ -645,7 +648,7 @@ function drawBrowser() {
   browse.shown = list.slice(0, 400);
   $("ub-count").textContent = `${list.length} unit${list.length === 1 ? "" : "s"}${list.length > 400 ? " (first 400 shown: narrow the search)" : ""}`;
   const th = (key, head, cls, title) => `<th data-ck="${esc(key || head)}" ${key ? `data-sort="${key}" ` : ""}class="${cls || ""}"${title ? ` title="${esc(title)}"` : ""}>${head}</th>`;
-  $("ub-list").tHead.innerHTML = `<tr><th data-ck="ico"></th><th data-ck="eye" class="eyeh" title="Click an eye to open that unit's sheet; open several to compare them side by side">${EYE}</th>${th("name", "Unit")}${th("model", "Model")}${th("tons", "Tons", "num")}${th("bv", "BV", "num")}${cols.map((c) => th(c.sortable === false ? "" : (c.sort || c.key), c.head, c.num ? "num" : "", c.title)).join("")}</tr>`;
+  $("ub-list").tHead.innerHTML = `<tr><th data-ck="ico"></th><th data-ck="eye" class="eyeh" title="Click an eye to open that unit's sheet; open several to compare them side by side">${EYE}</th>${th("name", "Unit")}${th("model", "Model")}${th("tons", ["infantry", "armor"].includes(UT.pick.family) && lab.vehicles ? "Men" : "Tons", "num")}${th("bv", "BV", "num")}${cols.map((c) => th(c.sortable === false ? "" : (c.sort || c.key), c.head, c.num ? "num" : "", c.title)).join("")}</tr>`;
   document.querySelectorAll("#ub-list th[data-sort]").forEach((h) => h.addEventListener("click", () => {
     browse.dir = browse.sort === h.dataset.sort ? -browse.dir : 1; browse.sort = h.dataset.sort; drawBrowser();
   }));
@@ -653,7 +656,7 @@ function drawBrowser() {
   // the same rows again (a redraw for another reason): keep the list where the player scrolled it
   const sig = browse.shown.map((u) => u.id).join("|"), lib = $("ub-lib"), keep = sig === browse.sig ? lib.scrollTop : 0; browse.sig = sig;
   body.innerHTML = browse.shown.map((u, i) => `<tr data-i="${i}" draggable="${u.ok && !COARSE}" class="${lab.picked.has(u.id) ? "on" : ""}${u.ok ? "" : " bad"}" title="${esc(u.ok ? "Drag onto a team" : u.why)}">
-      <td class="ico">${classIcon(u.tons)}</td><td class="eye"><span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span></td><td title="${esc(u.name)}"><span class="nm">${esc(u.chassis ?? u.name)}${u.clanname ? ` <small>(${esc(u.clanname)})</small>` : ""}</span></td><td><span class="nm">${esc(u.model ?? "")}</span></td><td class="num">${u.tons ?? ""}</td><td class="num">${u.bv ?? ""}</td>${cols.map((c) => `<td${c.num ? ' class="num"' : ""}>${esc(String(c.show(u)))}</td>`).join("")}</tr>`).join("");
+      <td class="ico">${UT.icon(u)}</td><td class="eye"><span class="eyebtn" data-eye title="Open this unit's sheet">${EYE}</span></td><td title="${esc(u.name)}${u.also ? `\nAlso stands for: ${esc(u.also)}` : ""}"><span class="nm">${esc(u.chassis ?? u.name)}${u.clanname ? ` <small>(${esc(u.clanname)})</small>` : ""}</span></td><td><span class="nm">${esc(u.model ?? "")}${wasNote(u, words) ? ` <small>${esc(wasNote(u, words))}</small>` : ""}</span></td><td class="num">${u.tons ?? u.men ?? ""}</td><td class="num">${u.bv ?? ""}</td>${cols.map((c) => `<td${c.num ? ' class="num"' : ""}>${esc(String(c.show(u)))}</td>`).join("")}</tr>`).join("");
   body.querySelectorAll("tr").forEach((tr) => {
     const u = browse.shown[+tr.dataset.i];
     tr.querySelector("[data-eye]").addEventListener("click", (e) => { e.stopPropagation(); openSheet(u.id, null, null); });

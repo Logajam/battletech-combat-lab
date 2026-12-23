@@ -1,5 +1,5 @@
 //! What the Lab can put on the field: every unit and every board in the project's data folder (`data/`), loose files
-//! and the two packs (`data/meks.zip`, `data/maps.zip`).
+//! and the three packs (`data/meks.zip`: 'Mechs; `data/units.zip`: every other unit type, listed under `kind`; `data/maps.zip`).
 //!
 //! A unit or board is named by its path under the data folder, the name the engine's settings take
 //! (`FORCES[].mtf`, `DEFAULT_BOARD_PATH`): "Atlas AS7-K.mtf" for a loose file, "meks/3039u/Archer ARC-2K.mtf" for one in
@@ -31,6 +31,8 @@ pub struct Catalog {
 /// where the units edited on the page are kept while a run needs them (emptied when the Lab starts)
 const MODIFIED_DIR: &str = "_modified/";
 const UNIT_PACK: &str = "meks.zip";
+/// vehicles, infantry, battle armor and ProtoMechs, named under "units/" (tools/make_unit_pack.py)
+const OTHER_PACK: &str = "units.zip";
 const MAP_PACK: &str = "maps.zip";
 /// a board from the map pack is named under this folder
 const MAP_PREFIX: &str = "maps/";
@@ -39,7 +41,7 @@ impl Catalog {
     /// Reads (or builds and keeps) the lists for the data folder `data`; the cache goes in `cache_dir`.
     pub fn load(data: &Path, cache_dir: &Path, defaults: &Value) -> Catalog {
         let _ = fs::remove_dir_all(data.join(MODIFIED_DIR));
-        if let Err(e) = unpack_solid(data) {
+        if let Err(e) = unpack_solid(data, "meks.pack.xz", UNIT_PACK).and(unpack_solid(data, "units.pack.xz", OTHER_PACK)) {
             eprintln!("combatlab: the unit pack could not be unpacked: {}", e);
         }
         let sig = signature(data);
@@ -66,7 +68,7 @@ impl Catalog {
         use std::hash::{Hash, Hasher};
         let mut h = std::collections::hash_map::DefaultHasher::new();
         text.hash(&mut h);
-        let id = format!("{}{:016x}.mtf", MODIFIED_DIR, h.finish());
+        let id = format!("{}{:016x}.{}", MODIFIED_DIR, h.finish(), if btsim_core::unit_kind::is_blk(text) { "blk" } else { "mtf" });
         let target = self.data.join(&id);
         if !target.exists() {
             fs::create_dir_all(self.data.join(MODIFIED_DIR)).map_err(|e| e.to_string())?;
@@ -87,6 +89,8 @@ impl Catalog {
         }
         let (pack, inner) = if id.starts_with("meks/") {
             (UNIT_PACK, id.to_string())
+        } else if id.starts_with("units/") {
+            (OTHER_PACK, id.to_string())
         } else if let Some(rest) = id.strip_prefix(MAP_PREFIX) {
             (MAP_PACK, rest.to_string())
         } else {
@@ -102,18 +106,17 @@ impl Catalog {
 
 /// The packaged download carries the unit pack as ONE xz-compressed block, `data/meks.pack.xz` (ten times smaller than
 /// meks.zip, which compresses each unit file on its own; tools/package_lab.py writes it). On the first start it is made
-/// into `data/meks.zip` again (files stored, not compressed), so everything else reads units the usual way. The block
+/// into `data/meks.zip` (and `units.pack.xz` into `data/units.zip`) again (files stored, not compressed), so everything else reads units the usual way. The block
 /// is, per unit file: name length (4 bytes, little-endian), name (UTF-8), content length (4 bytes), content.
-fn unpack_solid(data: &Path) -> Result<(), String> {
-    let solid = data.join("meks.pack.xz");
-    let pack = data.join(UNIT_PACK);
+fn unpack_solid(data: &Path, solid: &str, pack: &str) -> Result<(), String> {
+    let (solid, pack) = (data.join(solid), data.join(pack));
     if pack.exists() || !solid.exists() {
         return Ok(());
     }
     let started = std::time::Instant::now();
     let mut raw = Vec::new();
     lzma_rs::xz_decompress(&mut std::io::BufReader::new(fs::File::open(&solid).map_err(|e| e.to_string())?), &mut raw).map_err(|e| format!("{:?}", e))?;
-    let tmp = data.join("meks.zip.part");
+    let tmp = pack.with_extension("zip.part");
     let mut z = zip::ZipWriter::new(fs::File::create(&tmp).map_err(|e| e.to_string())?);
     let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
     let mut at = 0usize;
@@ -142,17 +145,19 @@ fn unpack_solid(data: &Path) -> Result<(), String> {
 /// What the cached unit list was built from: the loose unit files and the unit pack (names, sizes, times).
 fn signature(data: &Path) -> Value {
     let mut parts: Vec<String> = Vec::new();
-    for p in loose(data, "mtf") {
+    for p in loose(data, "mtf").into_iter().chain(loose(data, "blk")) {
         let meta = fs::metadata(&p).ok();
         parts.push(format!("{}:{}", p.file_name().unwrap().to_string_lossy(), meta.map_or(0, |m| m.len())));
     }
-    if let Ok(m) = fs::metadata(data.join(UNIT_PACK)) {
-        let t = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs());
-        parts.push(format!("{}:{}:{}", UNIT_PACK, m.len(), t));
+    for pack in [UNIT_PACK, OTHER_PACK] {
+        if let Ok(m) = fs::metadata(data.join(pack)) {
+            let t = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs());
+            parts.push(format!("{}:{}:{}", pack, m.len(), t));
+        }
     }
     // bump the list number whenever the engine's reading of a unit or its BV changes: the cache does not see code changes
     // (list 8, 2026-11-20: the BV reads its own view of the unit file; list 10, 2026-12-09: equipment named once, by the engine's own name)
-    parts.push(format!("engine {} list 14 bv-megamek", env!("CARGO_PKG_VERSION")));
+    parts.push(format!("engine {} list 18 bv-megamek", env!("CARGO_PKG_VERSION")));
     json!(parts)
 }
 
@@ -194,7 +199,7 @@ fn read_from_pack(pack: &Path, name: &str) -> Option<String> {
 /// listed with `ok: false` and the reason, so the page can show it greyed out).
 fn index_units(data: &Path, defaults: &Value) -> Vec<Value> {
     let mut files: Vec<(String, String, String)> = Vec::new();
-    for p in loose(data, "mtf") {
+    for p in loose(data, "mtf").into_iter().chain(loose(data, "blk")) {
         if let Ok(t) = fs::read_to_string(&p) {
             files.push((p.file_name().unwrap().to_string_lossy().to_string(), "project".into(), t));
         }
@@ -202,6 +207,11 @@ fn index_units(data: &Path, defaults: &Value) -> Vec<Value> {
     for (name, text) in pack_files(&data.join(UNIT_PACK), ".mtf") {
         // "meks/3039u/Archer ARC-2K.mtf": the pack's folder is the unit's source (era / book)
         let source = name.split('/').nth(1).unwrap_or("").to_string();
+        files.push((name, source, text));
+    }
+    for (name, text) in pack_files(&data.join(OTHER_PACK), ".blk") {
+        // "units/vehicles/3039u/Manticore Heavy Tank.blk"
+        let source = name.split('/').nth(2).filter(|s| !s.ends_with(".blk")).unwrap_or("").to_string();
         files.push((name, source, text));
     }
     let db = btsim_core::equipment::EquipmentDb::shared();
@@ -239,4 +249,4 @@ fn index_boards(data: &Path) -> Vec<Value> {
     out
 }
 
-pub use crate::describe::{describe_unit, equipment_list, unit_bins, unit_c3, unit_console, unit_start, unit_structure};
+pub use crate::describe::{describe_unit, equipment_list, unit_bins, unit_c3, unit_console, unit_eval, unit_start, unit_structure};

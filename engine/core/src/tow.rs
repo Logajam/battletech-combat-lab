@@ -100,7 +100,7 @@ fn name(b: &Battle, u: UnitId) -> String {
 }
 
 /// May `head`, with what it already pulls, take `u` on (TW p.205, TM p.98)?
-fn can_take(b: &Battle, head: UnitId, u: UnitId) -> bool {
+pub fn can_take(b: &Battle, head: UnitId, u: UnitId) -> bool {
     let (Some(h), Some(t)) = (b.units[head].vehicle(), b.units[u].vehicle()) else { return false };
     let ground = |v: &VehicleData| matches!(v.motive, Motive::Tracked | Motive::Wheeled);
     if h.trailer || !h.tow.pulls || !t.trailer || t.tow.tractor.is_some() || !ground(h) || !ground(t) || b.units[head].team != b.units[u].team || is_immobile(&b.units[head]) {
@@ -130,13 +130,20 @@ pub fn hitch(b: &mut Battle, head: UnitId, u: UnitId) {
 }
 
 /// Before the units are placed: every trailer goes behind a tractor of its side that can pull it, those that can pull others first, then the heaviest;
-/// the tractor that keeps the most of its speed is taken. STUB for a person's own choice (the set-up window has no row for it yet).
+/// the tractor that keeps the most of its speed is taken. One the set-up gave a tractor (or none) goes there.
 pub fn hitch_at_start(b: &mut Battle) {
     let mut waiting: Vec<UnitId> = (0..b.units.len()).filter(|&u| b.units[u].vehicle().is_some_and(|v| v.trailer && v.tow.tractor.is_none())).collect();
     waiting.sort_by_key(|&u| { let v = b.units[u].vehicle().unwrap(); (!v.tow.pulls, -(v.tons * 1000.0) as i64) });
     for u in waiting {
         let left = |b: &Battle, h: UnitId| { let mut v = b.units[h].vehicle().unwrap().clone(); v.tow.train.push(u); v.tow.tons += b.units[u].vehicle().unwrap().tons; cruise(&v, v.cruise_mp) };
-        let head = (0..b.units.len()).filter(|&h| h != u && can_take(b, h, u)).min_by_key(|&h| (-left(b, h), h));
+        let want = b.units[u].starts_with.clone();
+        if want.as_deref() == Some("") {
+            b.log(format!("  Deployment: {} is left without a tractor: it stays where it is placed, an immobile target (TW p.205).", name(b, u)));
+            continue;
+        }
+        let fits = |b: &Battle, h: UnitId| h != u && can_take(b, h, u);
+        let chosen = want.and_then(|w| (0..b.units.len()).find(|&h| b.units[h].side_name.as_ref() == Some(&w) && fits(b, h)));
+        let head = chosen.or_else(|| (0..b.units.len()).filter(|&h| fits(b, h)).min_by_key(|&h| (-left(b, h), h)));
         match head {
             Some(h) => {
                 hitch(b, h, u);

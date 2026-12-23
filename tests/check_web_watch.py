@@ -187,6 +187,12 @@ const out = []; const ok = (c, m) => { out.push((c ? 'PASS ' : 'FAIL ') + m); };
   ok(!!r.seen.sheet, 'every unit has its weapons, slot names, heat sinks and armour kind, as a player\'s page has them');
   ok(r.footstep && r.sound, 'the footstep and weapon sound hooks are there');
   ok(/Battle over/.test(r.phase) && r.log > 10, 'the battle ends and its log is shown: ' + r.phase);
+  // THE SAME CARDS IN A REPLAY (2026-12-23): the record carries the pilots' skills and each step's MP; at first the cards there read "Pilot ? / ?, Move 0/0"
+  await page.evaluate(() => localStorage.setItem('bm_replay', JSON.stringify({ record: S.end.replay, setup: S.setup || null, orders: S.end.orders || null, seed: S.end.seed })));
+  await page.goto(`http://127.0.0.1:${PORT}/play.html?view=top&replay=1`); await page.waitForFunction(() => document.body.classList.contains('tt-replay') && document.querySelectorAll('.wing .tcard').length === 4, null, { timeout: 30000 });
+  await page.click('[data-tt="bigback"]'); await page.waitForTimeout(200);
+  const rp = await page.evaluate(() => [...document.querySelectorAll('.wing .tcard .kvw')].map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+  ok(rp.length === 4 && rp.every((t) => /Pilot4 \/ 5/.test(t) && /Move[1-9]\d*\/[1-9]/.test(t)), 'a replay\'s unit cards have the pilot\'s skills and the MP of the step shown: ' + JSON.stringify(rp));
   ok(errs.length === 0, 'no page error ' + errs.join(' '));
   console.log(out.join('\n')); await b.close();
 })().catch((e) => { console.log(out.join('\n')); console.log('FAIL script: ' + e); process.exit(1); });
