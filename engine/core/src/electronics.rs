@@ -250,6 +250,33 @@ pub fn attach_pod(target: &mut Mech, location: &str, owner_side: &str, kind: &st
     target.narc_pods.push(NarcPod { kind: kind.to_string(), effective: false, location: location.to_string(), owner: owner_side.to_string() });
 }
 
+/// in the name of every iNarc launcher
+const IMPROVED: &str = "INARC";
+
+/// A vehicle that neither moved nor fired this turn, its crew not stunned, gets rid of its iNarc pods in the End Phase; a Narc beacon stays for good
+/// (TW p.139). A homing pod does not say what fired it: its owner's launcher does.
+pub fn shed_pods(b: &mut Battle, u: UnitId) {
+    if b.units[u].narc_pods.is_empty() || b.is_destroyed(u) {
+        return;
+    }
+    let m = &b.units[u];
+    if !m.vehicle().is_some_and(|v| !v.stunned(m.turn_number)) {
+        return;
+    }
+    if m.mp_spent > 0 || m.move_mode != "Stand Still" || m.weapons_fired_this_turn.as_ref().is_some_and(|f| !f.is_empty()) {
+        return;
+    }
+    let improved = |p: &NarcPod| {
+        p.kind != "homing" || b.units.iter().find(|o| o.side_name.as_deref() == Some(p.owner.as_str())).is_some_and(|o| o.items.iter().any(|i| i.category.as_deref() == Some("weapon") && i.name.to_uppercase().replace([' ', '-'], "").contains(IMPROVED)))
+    };
+    let keep: Vec<NarcPod> = m.narc_pods.iter().filter(|p| !improved(p)).cloned().collect();
+    let off = m.narc_pods.len() - keep.len();
+    if off > 0 {
+        b.units[u].narc_pods = keep;
+        b.log(format!("  [End] {}'s crew takes {} iNarc pod{} off: it neither moved nor fired (TW p.139).", b.units[u].name_of(), off, if off == 1 { "" } else { "s" }));
+    }
+}
+
 /// A NEMESIS POD LYING IN A HEX. Daniel, 2026-12-12: "weapons can fire at any target. And in the case of Inarc, Nemesis pods that are fired at a hex
 /// still attract fire." The ruling comes from the BattleTech forums, per Daniel; the rulebooks say "'Mech" for the tagged unit (Core p.194), and
 /// Daniel reads that wording as any unit or target ("the writers were lazy and just substituted in mech as the most common case"). An iNarc Nemesis
@@ -460,8 +487,8 @@ pub fn control_for(b: &mut Battle, attacker: UnitId, weapon: ItemId, target: Uni
 /// A homing pod's worth to `owner` (one-turn gain of its Narc-capable launchers).
 pub fn pod_value(b: &mut Battle, owner: UnitId, target: UnitId, distance: i64, pre_tn: i64, adjust: &dyn crate::fire_modes::TnAdjust) -> f64 {
     use crate::fire_modes::{Planner, ShotPlan};
-    if narc_blocked(b, owner, target) || friendly_homing_pod(b, owner, target, false) {
-        return 0.0;
+    if b.units[target].infantry().is_some() || narc_blocked(b, owner, target) || friendly_homing_pod(b, owner, target, false) {
+        return 0.0; // (a pod does nothing to infantry: TW p.139)
     }
     let mut planner = Planner::new(owner, target, adjust, 0.0, Default::default(), None);
     let mut blocked = crate::ammo::unavailable_weapons(&b.units[owner]);

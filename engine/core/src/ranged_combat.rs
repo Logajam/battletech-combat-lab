@@ -31,6 +31,8 @@ pub struct Pick {
     /// A drawn route of a unit that stood up this move: (the facing it stood in, the MP it had left after standing). The route's steps go on
     /// from there, and its MP count from the stand (Daniel, 2026-12-13: stand-up moves take waypoints). None for every other pick.
     pub stand: Option<(i64, i64)>,
+    /// The enemy a bot's charge or death from above goes for, when it is not the target it was handed (Hydra weighs them all).
+    pub on: Option<crate::battle::UnitId>,
 }
 
 /// pathfinder._blocked_set(mover.blocked_hex): None, one (x, y), or a set of them.
@@ -54,12 +56,13 @@ pub fn blocked_set(v: &Option<Value>) -> HashSet<Hex> {
 /// Minimum Movement (p.49): a 'Mech with at least 1 MP may run into the hex directly in front of it even without the
 /// MP it would normally cost. Returns the (x, y, facing, fc, mode, mp_spent) state or None.
 pub fn minimum_move(b: &Battle, u: UnitId, sx: i64, sy: i64, facing: i64, run_budget: i64, seen: &dyn Fn(&crate::move_options::StateKey) -> bool, level_limit: terrain_rules::GroundLimit) -> Option<crate::move_options::StateKey> {
-    if run_budget < 1 {
+    // it counts as running, which a stunned crew may not do (TW pp.49, 195); infantry's is part of the search (pathfinder.rs)
+    if run_budget < 1 || b.units[u].infantry().is_some() || b.units[u].vehicle().is_some_and(|v| v.stunned(b.units[u].turn_number)) {
         return None;
     }
     let (dx, dy) = hex_geometry::FACING_DELTAS[facing as usize];
     let (gx, gy) = hex_geometry::ground((sx, sy));
-    let (fx, fy) = b.board.step_xy((sx, sy), (gx + dx, gy + dy));
+    let (fx, fy) = b.board.step_for(&level_limit, (sx, sy), (gx + dx, gy + dy));
     let blocked = blocked_set(&b.units[u].blocked_hex);
     if blocked.contains(&(fx, fy)) {
         return None;
@@ -105,7 +108,7 @@ pub fn path_to_with_start(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option
     let (x, y) = hex_geometry::parse_hex_label(&pick.hex).unwrap();
     let state: State = (x, y, hex_geometry::compass_to_facing(&pick.facing).unwrap());
     let level_limit = crate::mech_state::ground_limit(m);
-    for f0 in 0..6 {
+    for f0 in crate::move_options::restart_facings(m, start_facing) {
         let table = build_movement_table(sx, sy, f0, standup_mp.unwrap(), Some(&b.board), stand_back(b, u), level_limit, true, &blocked).unwrap();
         if table.entries.get(&state).and_then(|c| c.get(&pick.mp_spent)) == Some(&pick.fc) {
             return Some((f0, path));
@@ -145,6 +148,7 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
     let state: State = (x, y, hex_geometry::compass_to_facing(&pick.facing).unwrap());
     let (fc, mp) = (pick.fc, pick.mp_spent);
     let level_limit = crate::mech_state::ground_limit(m);
+    let level_limit = if entry_edge.is_some() { level_limit.on_board() } else { level_limit };
     let mut table_for = |x0: i64, y0: i64, f0: i64, budget: i64, backward_mp: Option<i64>| -> *const crate::pathfinder::MovementTable {
         let e = cache.entry((x0, y0, f0, budget, backward_mp)).or_insert_with(|| build_movement_table(x0, y0, f0, budget, Some(&b.board), backward_mp, level_limit, true, &blocked).unwrap());
         e as *const _
@@ -152,7 +156,7 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
     if let Some(edge) = entry_edge {
         let run = compute_running_mp(m);
         for label in edge {
-            let Some((label, cost)) = crate::buildings::walk_on(b, u, label).filter(|w| w.1 <= mp) else { continue };
+            let Some((label, cost)) = crate::buildings::way_on(b, u, label, run).filter(|w| w.1 <= mp) else { continue };
             let (ex, ey) = hex_geometry::parse_hex_label(&label).unwrap();
             if blocked.contains(&(ex, ey)) {
                 // An enemy stands on this edge hex: nothing enters there (the options and path_notes skip it too).
@@ -160,7 +164,7 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
                 // board") - found by a random batch, RUST_PORT "Found on the way" 9.
                 continue;
             }
-            for f0 in 0..6 {
+            for f0 in crate::move_options::entry_facings(m) {
                 let table = unsafe { &*table_for(ex, ey, f0, run - cost, None) };
                 if table.entries.get(&state).and_then(|c| c.get(&(mp - cost))) == Some(&(fc - 1)) {
                     let mut out = vec![("enter", (ex, ey, f0), cost)];
@@ -177,7 +181,7 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
             let walk = compute_walk_mp(m);
             (vec![start_facing], compute_running_mp(m), if walk > 0 { Some(walk) } else { None })
         }
-        Some(s) => ((0..6).collect(), s, stand_back(b, u)),
+        Some(s) => (crate::move_options::restart_facings(m, start_facing), s, stand_back(b, u)),
     };
     if standup_mp.is_none() {
         if crate::buildings::is_careful(b, u, pick, true) {
@@ -185,10 +189,15 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
         }
         let (dx, dy) = hex_geometry::FACING_DELTAS[start_facing as usize];
         let (gx, gy) = hex_geometry::ground((sx, sy));
-        let (fx, fy) = b.board.step_xy((sx, sy), (gx + dx, gy + dy));
+        let (fx, fy) = b.board.step_for(&level_limit, (sx, sy), (gx + dx, gy + dy));
         if fc == 1 && pick.mode == "Run" && state == (fx, fy, start_facing) && mp == budget && minimum_move(b, u, sx, sy, start_facing, budget, &|_| false, level_limit).is_some() {
             return Some(vec![("forward", state, mp)]);
         }
+    }
+    if crate::vehicle_move::uses_road_bonus(m, &pick.mode, mp) {
+        let paved = crate::vehicle_move::paved_limit(m, b.board.hexes.get(m.hex.as_deref().unwrap()))?;
+        let table = build_movement_table(sx, sy, start_facing, budget + 1, Some(&b.board), backward_mp.map(|w| w + 1), paved, true, &blocked).unwrap();
+        return (table.entries.get(&state).and_then(|c| c.get(&mp)) == Some(&fc)).then(|| table.path(state, mp));
     }
     for f0 in starts {
         let table = unsafe { &*table_for(sx, sy, f0, budget, backward_mp) };
@@ -208,6 +217,7 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
     let (x, y) = hex_geometry::parse_hex_label(&pick.hex).unwrap();
     let facing = hex_geometry::compass_to_facing(&pick.facing).unwrap();
     let level_limit = crate::mech_state::ground_limit(m);
+    let level_limit = if entry_edge.is_some() { level_limit.on_board() } else { level_limit };
     let (mut psrs, mut hazard): (Option<i64>, Option<f64>) = (None, None);
     let note = |psrs: &mut Option<i64>, hazard: &mut Option<f64>, a: i64, r: i64, hz: f64| {
         let n = a + if pick.mode == "Run" { r } else { 0 };
@@ -225,15 +235,15 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
     if let Some(edge) = entry_edge {
         let (walk, run) = (compute_walk_mp(m), compute_running_mp(m));
         for label in edge {
-            let Some((label, cost)) = crate::buildings::walk_on(b, u, label) else { continue };
+            let Some((label, cost)) = crate::buildings::way_on(b, u, label, run) else { continue };
             let info = &b.board.hexes[&label];
             let (ex, ey) = hex_geometry::parse_hex_label(&label).unwrap();
-            if blocked.contains(&(ex, ey)) || cost > run {
+            if blocked.contains(&(ex, ey)) {
                 continue;
             }
-            let (ea, er) = terrain_rules::step_psrs(None, info, false);
+            let (ea, er) = if crate::convert::driven(m) { (0, 0) } else { terrain_rules::step_psrs(None, info, false) };
             let eh = terrain_rules::step_hazard(info, 2);
-            for f0 in 0..6 {
+            for f0 in crate::move_options::entry_facings(m) {
                 let table = b.movement_table(ex, ey, f0, run - cost, None, level_limit, &blocked);
                 for ((sx, sy, sf), col) in &table.entries {
                     for (spent, fc) in col {
@@ -260,8 +270,19 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
             let walk = compute_walk_mp(m);
             (vec![start_facing], compute_running_mp(m), if walk > 0 { Some(walk) } else { None }, walk)
         }
-        Some(s) => ((0..6).collect(), s, stand_back(b, u), 0),
+        Some(s) => (crate::move_options::restart_facings(m, start_facing), s, stand_back(b, u), 0),
     };
+    if crate::vehicle_move::uses_road_bonus(m, &pick.mode, pick.mp_spent) {
+        let start = b.board.hexes.get(m.hex.as_deref().unwrap());
+        if let Some(paved) = crate::vehicle_move::paved_limit(m, start) {
+            let table = b.movement_table(sx, sy, start_facing, run_budget + 1, backward_mp.map(|w| w + 1), paved, &blocked);
+            if let Some((a, r)) = table.psrs.as_ref().and_then(|p| p.get(&(x, y, facing))).and_then(|p| p.get(&pick.mp_spent)) {
+                let hz = table.hazards.get(&(x, y, facing)).and_then(|h| h.get(&pick.mp_spent)).copied().unwrap_or(0.0);
+                note(&mut psrs, &mut hazard, *a, *r, hz);
+            }
+        }
+        return (psrs, hazard);
+    }
     let walked = walked_part(b, u, pick);
     for f0 in starts {
         let table = b.movement_table(sx, sy, f0, run_budget, backward_mp, level_limit, &blocked);
@@ -282,7 +303,7 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
     // Minimum Movement's one step notes its own terrain PSRs (when the board has any)
     if standup_mp.is_none() && psrs.is_none() {
         if let Some(key) = minimum_move(b, u, sx, sy, start_facing, run_budget, &|_| false, level_limit) {
-            if key == (x, y, facing, pick.fc, crate::move_options::mode_str(&pick.mode), pick.mp_spent) && terrain_rules::has_psr_terrain(&b.board) {
+            if key == (x, y, facing, pick.fc, crate::move_options::mode_str(&pick.mode), pick.mp_spent) && !crate::convert::driven(m) && terrain_rules::has_psr_terrain(&b.board) {
                 let here = &b.board.hexes[m.hex.as_deref().unwrap()];
                 let info = &b.board.hexes[&pick.hex];
                 let (a, r) = terrain_rules::step_psrs(Some(here), info, false);

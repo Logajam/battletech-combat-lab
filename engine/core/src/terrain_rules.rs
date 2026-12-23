@@ -147,6 +147,22 @@ pub fn is_paved(info: &Hex) -> bool {
     info.building || PAVED_FEATURES.iter().any(|f| info.features.has(f))
 }
 
+/// Whose terrain rules a step follows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Mover {
+    Mech,
+    Vehicle(crate::unit_kind::Motive, crate::unit_kind::Chassis),
+    /// infantry (TW p.214): no facing; a mechanized platoon keeps to its vehicles' ground. The flag: may this move still be a Minimum Movement (TW p.49)?
+    Foot(Option<crate::unit_kind::Motive>, bool),
+    /// in the air at `level`, after a climb of `climb` MP from where it stands
+    Flyer { level: i64, climb: i64 },
+    /// a WiGE in the air (TW p.55): `climb` MP to take off first; it lands at the end of a move that enters fewer than `need` hexes. `legs`: an AirMech, which
+    /// lands like a 'Mech and flies so many hexes straight on before each turn (true: but for its first turns, with no room ahead; airmech.rs)
+    Skimmer { climb: i64, need: i64, legs: Option<(i64, bool)> },
+    /// a submarine moving `depth` levels under the surface, after a change of `climb` levels (`dive`)
+    Diver { depth: i64, climb: i64 },
+}
+
 /// A mover's level limit that also says whether the mover is a superheavy (Python's GroundLimit(int)).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct GroundLimit {
@@ -160,11 +176,26 @@ pub struct GroundLimit {
     /// CORE_BUILDINGS: which buildings this mover may force its way into and which roofs hold it (buildings.rs; Core pp.131-134). All
     /// nothing on a board without them, so it never splits a cached search there.
     pub buildings: crate::buildings::Limit,
+    pub mover: Mover,
+    /// a vehicle's road bonus (TW p.61): this move may enter paved hexes only
+    pub paved_only: bool,
+    /// MP spent before the first step, whether or not one follows: a change of form (convert.rs)
+    pub first: i64,
+}
+
+impl GroundLimit {
+    /// The limit for the rest of a move that has already entered a hex: no Minimum Movement any more.
+    pub fn on_board(mut self) -> GroundLimit {
+        if let Mover::Foot(_, fresh) = &mut self.mover {
+            *fresh = false;
+        }
+        self
+    }
 }
 
 /// Most levels ground movement may climb or drop per hex (pp.46-47).
 pub fn max_level_change(hip_destroyed: bool, superheavy: bool) -> GroundLimit {
-    GroundLimit { value: if hip_destroyed { MAX_LEVEL_CHANGE_HIP_DESTROYED } else { MAX_LEVEL_CHANGE }, superheavy, lateral: false, free_facing: false, buildings: Default::default() }
+    GroundLimit { value: if hip_destroyed { MAX_LEVEL_CHANGE_HIP_DESTROYED } else { MAX_LEVEL_CHANGE }, superheavy, lateral: false, free_facing: false, buildings: Default::default(), mover: Mover::Mech, paved_only: false, first: 0 }
 }
 
 /// MP for a ground 'Mech WALKING onto the board from off it (Core p.37, p.224), or None. A roof is a legal landing, the same as for a
@@ -178,6 +209,24 @@ pub fn walk_on_cost(info: &Hex, level_limit: GroundLimit, backward: bool) -> Opt
 /// MP for a ground step from `from_info`'s hex into `to_info`'s, or None if not allowed. from None = entering the
 /// board from off it (deployment, p.37).
 pub fn step_cost(from_info: Option<&Hex>, to_info: &Hex, level_limit: GroundLimit, backward: bool) -> Option<i64> {
+    if to_info.interior && level_limit.mover != Mover::Mech {
+        return None; // the inside of a building is for 'Mechs (buildings.rs `goes_in`)
+    }
+    if let Mover::Vehicle(motive, chassis) = level_limit.mover {
+        return crate::vehicle_move::step_cost(from_info, to_info, level_limit, motive, chassis, backward);
+    }
+    if let Mover::Foot(vehicles, _) = level_limit.mover {
+        return crate::infantry::step_cost(from_info, to_info, level_limit, vehicles);
+    }
+    if let Mover::Flyer { level, .. } = level_limit.mover {
+        return crate::flight::step_cost(to_info, level);
+    }
+    if let Mover::Diver { depth, .. } = level_limit.mover {
+        return crate::dive::step_cost(from_info, to_info, depth);
+    }
+    if let Mover::Skimmer { .. } = level_limit.mover {
+        return crate::flight::skim_cost(from_info, to_info, backward);
+    }
     if to_info.impassable {
         return None;
     }
@@ -440,4 +489,15 @@ pub fn prepare_board(board: &mut Board, passive_buildings: bool, level_1_foliage
 
 fn py_list(items: &[String]) -> String {
     format!("[{}]", items.iter().map(|s| py_repr_str(s)).collect::<Vec<_>>().join(", "))
+}
+
+impl GroundLimit {
+    /// The same movement without the take-off or change of depth before it, and the MP that costs.
+    pub fn level_flight(mut self) -> (GroundLimit, i64) {
+        let paid = match &mut self.mover {
+            Mover::Flyer { climb, .. } | Mover::Skimmer { climb, .. } | Mover::Diver { climb, .. } => std::mem::take(climb),
+            Mover::Mech | Mover::Vehicle(..) | Mover::Foot(..) => std::mem::take(&mut self.first),
+        };
+        (self, paid)
+    }
 }

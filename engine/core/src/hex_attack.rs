@@ -277,6 +277,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
         return Err("can't make ranged attacks (sensors destroyed, or prone with no arm to prop on)".into());
     };
     unavailable.extend(crate::ammo::unavailable_weapons(&b.units[attacker]));
+    unavailable.extend(crate::infantry_fire::barred(b, attacker, hex));
     unavailable.extend(fire_modes::jammed_ids(&b.units[attacker]));
     unavailable.extend(wp::array_gun_ids(b, attacker));
     unavailable.extend(ar::shielded_weapon_ids(&b.units[attacker]));
@@ -310,11 +311,11 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
     let legs = arcs::leg_offsets(&b.units[attacker]);
     let arc_choices = arcs::arc_keys(&pair_arcs, a_facing, &options, &legs);
     let arc_extra: Vec<(ArcKey, ArcAction)> = options.iter().filter(|a| !arc_choices.iter().any(|(_, c)| c == *a)).map(|a| (arcs::key_for(&pair_arcs, a_facing, a, &legs), a.clone())).collect();
-    let amm = crate::combat::mode_to_amm(&b.units[attacker].move_mode);
+    let amm = crate::combat::amm_of(&b.units[attacker], &b.units[attacker].move_mode);
     let heat_mod = b.units[attacker].heat_fire_modifier;
     let own = crate::equipment_systems::own_attack_modifier(&b.units[attacker]);
     let spot_own = crate::spotting::own_attack_modifier(b, attacker);
-    let sec_mod = if secondary { crate::split_fire::SECONDARY_MODIFIER } else { 0 };
+    let sec_mod = if secondary { crate::split_fire::modifier(b, attacker) } else { 0 };
     let mut add = |what: &str, v: i64| {
         if v != 0 {
             cond_note = if cond_note.is_empty() { format!("{} {}", what, v) } else { format!("{} + {} {}", cond_note, what, v) };
@@ -331,7 +332,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
     let parts = {
         use crate::tn_parts as tp;
         let mut p: tp::Parts = vec![("gunnery skill".to_string(), b.units[attacker].gunnery)];
-        tp::put(&mut p, &format!("you {}", match b.units[attacker].move_mode.as_str() { "Stand Still" => "stood still".to_string(), "Walk" => "walked".into(), "Run" => "ran".into(), "Jump" => "jumped".into(), m => m.to_lowercase() }), amm);
+        tp::put(&mut p, &tp::you_moved(&b.units[attacker]), amm);
         tp::put(&mut p, "terrain on the line", los_modifier);
         tp::put(&mut p, "your heat", heat_mod);
         tp::put(&mut p, "your own stealth equipment", own);
@@ -346,6 +347,7 @@ pub fn prepare(b: &mut Battle, attacker: UnitId, hex: &str, dry: bool) -> Result
         Adjuster {
             attacker,
             stealth: [("short", 0), ("medium", 0), ("long", 0)],
+            size_relief: 0,
             aim: None,
             aim_adjust: 0,
             aim_mobile: false,
@@ -646,11 +648,11 @@ pub fn fire_with(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut 
         action = arcs::current_action(&b.units[attacker]);
     }
     arcs::declare(&mut b.units[attacker], action.clone());
-    let desc = arcs::describe(&action);
+    let desc = arcs::describe(&b.units[attacker], &action);
     if !desc.is_empty() && !shots.is_empty() {
         // a distant artillery shot keeps its target hex secret until it lands (Core p.182)
         let shown = if shots.iter().any(|(_, r, _)| r.plan.kind == "distant") { "the secret hex".to_string() } else { format!("hex {}", label) };
-        b.log(format!("  [Ranged] {} {} ({} is in its torso's {} arc after that).", a_name, desc, shown, arcs::arc_name(key.torso_arc)));
+        b.log(format!("  [Ranged] {} {} ({} is in its {} {} arc after that).", a_name, desc, shown, if b.units[attacker].vehicle().is_some() { "turret's" } else { "torso's" }, arcs::arc_name(key.torso_arc)));
     }
     let weapons: Vec<ItemId> = shots.iter().map(|s| s.0).collect();
     let mut weapon_heat: i64 = 0;
@@ -666,11 +668,14 @@ pub fn fire_with(b: &mut Battle, ctx: &HexCtx, choice: &HexChoice, report: &mut 
             "  [Ranged] {} -> hex {}: range {}, base TN {} ({}",
             a_name, label, ctx.distance, ctx.pre_tn, crate::tn_parts::text(&ctx.parts)
         );
-        line += &format!("; a hex is an immobile target {} on each weapon but artillery and Apollo saturation, pp.64, 182, 197); firing {} (weapon heat {}", ar::IMMOBILE_TMM, firing, weapon_heat);
-        if surcharge != 0 {
-            line += &format!(" +{} damaged radical", surcharge);
+        line += &format!("; a hex is an immobile target {} on each weapon but artillery and Apollo saturation, pp.64, 182, 197); firing {}", ar::IMMOBILE_TMM, firing);
+        if u.tracks_heat() {
+            line += &format!(" (weapon heat {}", weapon_heat);
+            if surcharge != 0 {
+                line += &format!(" +{} damaged radical", surcharge);
+            }
+            line += ")";
         }
-        line += ")";
         b.log(line);
     }
     report.weapon_heat += weapon_heat + surcharge;
@@ -912,7 +917,7 @@ fn saturation_hit(b: &mut Battle, ctx: &HexCtx, w: ItemId, plan: &ShotPlan) {
     for u in here {
         let name = b.units[u].side_name.clone().unwrap_or_default();
         let facing = hex_geometry::compass_to_facing(&b.units[u].facing).unwrap();
-        let side = ar::attack_side(b, ctx.a_hex, ctx.t_hex, facing, ar::standing(), ar::standing());
+        let side = ar::attack_side_on(b, u, ctx.a_hex, ctx.t_hex, facing, ar::standing(), ar::standing());
         b.log(format!("      {} is in the hex: {} area-effect damage.", name, total));
         ar::resolve_area(b, u, total, side, ar::Cover::No);
     }

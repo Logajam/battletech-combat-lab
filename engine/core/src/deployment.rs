@@ -42,7 +42,7 @@ pub fn band(b: &Battle, edge: &str, depth: i64) -> Vec<String> {
 
 fn jump_mp_at(b: &Battle, u: UnitId, label: &str) -> i64 {
     let m = &b.units[u];
-    let st = water::state_at(&b.board, Some(label), false, is_superheavy(m));
+    let st = water::state_in(b, u, label, false);
     match water::jump_mp_lost(b, u, Some(st)) {
         None => 0,
         Some(lost) => 0.max(compute_jump_mp(m) - lost),
@@ -131,7 +131,7 @@ pub fn start_hexes(b: &Battle, u: UnitId, edge: &str) -> StartHexes {
     let mut usable = |depth: i64| -> (Vec<String>, Vec<String>) {
         let (mut ok, mut stuck) = (Vec::new(), Vec::new());
         for label in band(b, edge, depth) {
-            if !crate::buildings::may_start(b, u, &label) || terrain_rules::step_cost(None, &b.board.hexes[&label], terrain_rules::max_level_change(false, false), false).is_none() {
+            if !crate::buildings::may_start(b, u, &label) || terrain_rules::step_cost(None, &b.board.hexes[&label], crate::mech_state::entry_limit(&b.units[u]), false).is_none() {
                 continue;
             }
             if !good_cache.contains_key(&label) {

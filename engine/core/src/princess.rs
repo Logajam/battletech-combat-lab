@@ -204,6 +204,13 @@ pub fn armor_bias(m: &Mech) -> i64 {
         }
         total
     };
+    if m.infantry().is_some() || m.proto().is_some() {
+        return 0; // no side to turn to the enemy: it is hit alike from all
+    }
+    if m.vehicle().is_some() {
+        let armor = |l: &str| m.locations.iter().filter(|(n, _)| n.ends_with(l)).map(|(_, x)| x.armor.f().max(0.0)).sum::<f64>(); // (a large one has two of each)
+        return (armor("Left") > armor("Right")) as i64 - (armor("Right") > armor("Left")) as i64;
+    }
     let left = side(["Left Arm", "Left Leg", "Left Torso"]);
     let right = side(["Right Arm", "Right Leg", "Right Torso"]);
     if left > right { 1 } else if right > left { -1 } else { 0 }

@@ -34,7 +34,7 @@ pub fn detonate(b: &mut Battle, u: UnitId) {
     b.ev("BOOBY_TRAP").unit(u).n(rating).emit(b);
     b.ev("BLAST").unit(u).sub("big").what(&label).n(3).emit(b); // the explosion graphic: one blast out to the damage radius (3 hexes)
     for o in 0..b.units.len() {
-        if o == u || b.is_destroyed(o) {
+        if o == u || b.is_destroyed(o) || crate::carriers::aboard(b, o) {
             continue;
         }
         let Some(h) = b.units[o].hex.as_deref().and_then(|h| hex_geometry::parse_hex_label(h).ok()) else { continue };
@@ -44,7 +44,7 @@ pub fn detonate(b: &mut Battle, u: UnitId) {
         }
         let dmg = (rating as f64 / f64::from(1 << d)).ceil() as i64;
         let facing = hex_geometry::compass_to_facing(&b.units[o].facing).unwrap();
-        let side = ar::attack_side(b, centre, h, facing, ar::standing(), ar::standing());
+        let side = ar::attack_side_on(b, o, centre, h, facing, ar::standing(), ar::standing());
         let oname = b.units[o].side_name.clone().unwrap_or_default();
         let oh = b.units[o].hex.clone().unwrap_or_default();
         b.log(format!("      {} in {} is at radius {} from the blast in {} ({}): {} area-effect damage.", oname, oh, d, label, ["the same hex, full damage", "adjacent, half", "two hexes, a quarter", "three hexes, an eighth"][d as usize], dmg));
@@ -59,7 +59,9 @@ pub fn bot_launch(b: &mut Battle) {
         if b.is_destroyed(u) || b.units[u].hex.is_none() || b.units[u].shutdown || !has_trap(b, u) {
             continue;
         }
-        if b.units[u].locations["Center Torso"].armor.f() > 0.0 {
+        let open = |l: &str| b.units[u].locations.get(l).is_some_and(|x| x.armor.f() <= 0.0);
+        let finished = if b.units[u].vehicle().is_some() { b.units[u].locations.keys().any(|l| open(l)) } else { open(if b.units[u].proto().is_some() { crate::proto::TORSO } else { "Center Torso" }) };
+        if !finished {
             continue;
         }
         if crate::forces::enemies_of(b, u).into_iter().any(|e| !b.is_destroyed(e) && b.units[e].hex.is_some() && crate::forces::distance(b, u, e).is_some_and(|d| d <= 3)) {

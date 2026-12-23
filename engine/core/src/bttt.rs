@@ -103,7 +103,7 @@ fn relative_angle(from: Hex, facing: i64, to: Hex) -> f64 {
 }
 
 /// Which way to turn to face `to`: the target in a side arc or behind turns toward it, in front: no turn (0, -1 left, +1 right).
-fn turn_toward(from: Hex, facing: i64, to: Hex) -> i64 {
+pub(crate) fn turn_toward(from: Hex, facing: i64, to: Hex) -> i64 {
     let d = relative_angle(from, facing, to);
     if d.abs() <= 60.0 + 1e-6 {
         0
@@ -432,7 +432,8 @@ impl Limits {
         };
         let base_run = run_with(b, u, run_multiplier_by_boosters(0));
         let allowed = allowed.unwrap_or_else(|| compute_running_mp(&b.units[u]));
-        Limits { walk, base_run, allowed, jump, start: (uw.start.0, uw.start.1) }
+        // (a take-off or a dive comes out of the MP before the first step; `choose_movement` adds it to the bill)
+        Limits { walk: walk - uw.off, base_run: base_run - uw.off, allowed: allowed - uw.off, jump, start: (uw.start.0, uw.start.1) }
     }
 
     /// Is a path costing `cost` MP and ending at `pos` a move at all? A walk, a run, a boosted run - or, when it costs more than all of those,
@@ -471,7 +472,11 @@ fn jump_states(b: &Battle, u: UnitId, uw: &UnitWalk) -> Jumps {
     if jump <= 0 {
         return None;
     }
-    crate::combat::build_jump_states(&b.board, uw.start.0, uw.start.1, jump).ok()
+    let mut states = crate::combat::build_jump_states(&b.board, uw.start.0, uw.start.1, jump).ok()?;
+    if b.units[u].kind_data.is_some() {
+        states.retain(|(x, y, _), _| crate::vehicle_move::may_land(&b.units[u], b.board.info_xy(*x, *y).unwrap()));
+    }
+    Some(states)
 }
 
 // ---- BTTT's piloting modifiers --------------------------------------------------------------------------------------------------
@@ -516,7 +521,8 @@ fn boost_penalty(m: &Mech, lim: &Limits, cost: i64) -> f64 {
         return 0.0;
     }
     let turns = |k: &str| m.escalating_turns.get(k).copied().unwrap_or(0) as f64;
-    let (masc, sc) = (system_live(m, "masc"), system_live(m, "supercharger"));
+    let live = |k: &str| system_live(m, k) && !crate::convert::rolls(m);
+    let (masc, sc) = (live("masc"), live("supercharger"));
     if cost <= lim.walk * 2 {
         if masc {
             return BOOST_REPEAT_COST * turns("masc");
@@ -717,8 +723,10 @@ struct Plan {
 fn plan_move(b: &mut Battle, mover: UnitId, uw: &UnitWalk, lim: &Limits) -> Option<Plan> {
     let known = Known::of(b, mover);
     let jumps = jump_states(b, mover, uw);
-    // a hex any other unit stands in is never entered
+    // a hex any other unit fills, or an enemy stands in, is never entered
     let mut blocked: HashSet<Hex> = uw.blocked.clone();
+    let stops: Vec<Hex> = blocked.iter().filter(|h| h.0 >= crate::hex_share::STOP / 2).map(|h| (h.0 - crate::hex_share::STOP, h.1)).collect();
+    blocked.extend(stops);
     for l in crate::forces::occupied_labels(b, mover) {
         if let Ok(h) = hex_geometry::parse_hex_label(&l) {
             blocked.insert(h);
@@ -803,7 +811,7 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, e
         let flown = as_jump(lim.start, end);
         ("Jump", flown.forward_count, flown.mp, None)
     } else {
-        (lim.mode(end), end.forward_count, end.mp, Some(plan.steps.clone()))
+        (lim.mode(end), end.forward_count, uw.whole(end.mp), Some(plan.steps.clone()))
     };
     let pick = Pick {
         hex: hex_geometry::hex_label(end.x, end.y).ok()?,
@@ -816,6 +824,7 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, e
         route,
         entry: None,
         stand: None,
+        on: None,
     };
     let note = match plan.target {
         Some(t) if plan.jump => format!("BTTT: jumps {} hexes toward {} (value {:.2})", mp, b.units[t].side_name.clone().unwrap_or_default(), plan.value),

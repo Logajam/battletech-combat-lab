@@ -151,7 +151,9 @@ impl Scenario {
         let mut mechs = Vec::new();
         for (mtf, label, _) in &entries {
             let (_, t) = read(mtf)?;
-            mechs.push(crate::mtf_parser::parse_mtf(&db, &t, &mut out).map_err(|e| format!("{} ({}): {}", label, mtf, e))?);
+            let unit = crate::unit_kind::parse_unit(&db, &t, &mut out).map_err(|e| format!("{} ({}): {}", label, mtf, e))?;
+            crate::unit_kind::allowed(&cfg, &unit).map_err(|e| format!("{} ({}): {}", label, mtf, e))?;
+            mechs.push(unit);
         }
         let board_json = board.to_json();
         let mut b = Battle::new(cfg, board, mechs, Box::new(TapeDice::new(vec![])));

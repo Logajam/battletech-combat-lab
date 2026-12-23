@@ -20,12 +20,22 @@ pub fn table_for(facing: &str) -> &'static [(i64, &'static str); 11] {
     match facing {
         "left" => &HIT_TABLE_LEFT_SIDE,
         "right" => &HIT_TABLE_RIGHT_SIDE,
-        _ => &HIT_TABLE_FRONT_REAR,
+        "front" | "rear" => &HIT_TABLE_FRONT_REAR,
+        other => panic!("no 'Mech hit location column for the side {:?}", other),
     }
 }
 
+/// The row of a 2D6 roll. A roll the table does not have is an error, never a quiet Center Torso (spec G2).
 fn lookup(table: &[(i64, &'static str); 11], roll: i64) -> &'static str {
-    table.iter().find(|(r, _)| *r == roll).map_or("Center Torso", |(_, l)| l)
+    table.iter().find(|(r, _)| *r == roll).map(|(_, l)| *l).unwrap_or_else(|| panic!("no 'Mech hit location for a roll of {}", roll))
+}
+
+/// The 'Mech tables are for 'Mechs: another kind of unit reaching them is an error that names it (spec G2).
+fn assert_mech_table(m: &crate::mech_state::Mech) {
+    match m.kind() {
+        crate::unit_kind::UnitKind::BattleMech => {}
+        crate::unit_kind::UnitKind::Vehicle | crate::unit_kind::UnitKind::Infantry | crate::unit_kind::UnitKind::Proto => panic!("{} is no 'Mech: the 'Mech hit location table was asked for it", m.side_name.as_deref().unwrap_or(&m.chassis)),
+    }
 }
 
 fn tripod_subroll(facing: &str, sub: i64) -> &'static str {
@@ -52,6 +62,7 @@ fn tripod_subroll(facing: &str, sub: i64) -> &'static str {
 }
 
 fn resolve_hit_location_once(b: &mut Battle, u: UnitId, loc_roll: i64, facing: &str) -> String {
+    assert_mech_table(&b.units[u]);
     let table = table_for(facing);
     let mut loc = lookup(table, loc_roll).to_string();
     let mech_type = b.units[u].mech_type.clone();
@@ -94,6 +105,7 @@ pub fn resolve_hit_location(b: &mut Battle, u: UnitId, loc_roll: i64, facing: &s
 
 /// One hit-location lookup with no dice: the table row, quad leg names translated (a bot's lookahead uses it).
 pub fn once_pure(b: &Battle, u: UnitId, loc_roll: i64, facing: &str) -> &'static str {
+    assert_mech_table(&b.units[u]);
     let loc = lookup(table_for(facing), loc_roll);
     let t = &b.units[u].mech_type;
     if (t == "quad" || t == "quadvee") && matches!(loc, "Left Arm" | "Right Arm" | "Left Leg" | "Right Leg") {
@@ -113,6 +125,9 @@ pub fn once_pure(b: &Battle, u: UnitId, loc_roll: i64, facing: &str) -> &'static
 /// the bots' expected damage keeps only the rest (backlog N8, rules review G9). The floating critical's re-roll is not
 /// counted (a 2 is 1 in 36).
 pub fn leg_share(m: &crate::mech_state::Mech, facing: &str) -> f64 {
+    if !m.can_have_partial_cover() {
+        return 0.0;
+    }
     // Speed (2026-12-17 profile: 332k calls and 0.7% of a 4 v 4 Hydra battle, each one scanning the table for "Leg" with a
     // substring search): the answer depends only on (quad or not, which of the three tables), so each of the six is worked out
     // once, by the same sum in the same order, and read back.

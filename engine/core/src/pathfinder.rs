@@ -188,6 +188,9 @@ fn build_terrain_aware(
                 Some(i) => i,
                 None => continue,
             };
+            if crate::hex_share::stops(blocked, x, y) {
+                continue; // an enemy's hex: the move ends in it (TW p.57)
+            }
             let (dx, dy) = FACING_DELTAS[facing as usize];
 
             // 1. Forward move
@@ -242,6 +245,10 @@ fn build_terrain_aware(
     Ok(table)
 }
 
+/// A search state's "last move" for a vehicle that has made a risky turn (`vehicle_move::turn_risks`) since it last entered a hex: entering the next one
+/// asks for a Driving Skill Roll if it is at Flank speed (TW pp.62, 67).
+const TURNED_AT_SPEED: i64 = 2;
+
 /// A lateral shift costs this much more than a step ahead into the same hex (Core p.236, p.238).
 pub const LATERAL_SHIFT_EXTRA_MP: i64 = 1;
 
@@ -274,9 +281,15 @@ fn build_terrain_psr(
     blocked: &HashSet<Hex>,
 ) -> Result<MovementTable, String> {
     let hazardous = terrain_rules::has_hazard_terrain(board);
+    let vehicle = level_limit.mover != terrain_rules::Mover::Mech; // no 'Mech piloting rolls (TW p.59)
+    // a flyer pays for its climb first and then flies level (flight.rs); the hazards of the ground are nothing to it
+    let first = level_limit.first;
+    // an AirMech counts the hexes since its last turn in the tens of `last`, up to its turn mode (airmech.rs)
+    let jets = if let terrain_rules::Mover::Skimmer { legs, .. } = level_limit.mover { legs } else { None };
+    let climb = if let terrain_rules::Mover::Flyer { climb, .. } | terrain_rules::Mover::Skimmer { climb, .. } | terrain_rules::Mover::Diver { climb, .. } = level_limit.mover { Some(climb) } else { None };
     let board_hazard = |from: Hex, to: Hex| -> f64 {
-        let mut h = if hazardous { terrain_rules::step_hazard(board.info_xy(to.0, to.1).unwrap(), 2) } else { 0.0 };
-        if board.interiors {
+        let mut h = if hazardous && climb.is_none() { terrain_rules::step_hazard(board.info_xy(to.0, to.1).unwrap(), 2) } else { 0.0 };
+        if board.interiors && !vehicle {
             h += crate::buildings::roof_hazard(board.info_xy(from.0, from.1), board.info_xy(to.0, to.1).unwrap(), &level_limit.buildings);
         }
         h
@@ -288,7 +301,7 @@ fn build_terrain_psr(
         match cost {
             None => (None, 0, 0),
             Some(c) => {
-                let (a, r) = terrain_rules::step_psrs(here, there, backward);
+                let (a, r) = if vehicle { (0, 0) } else { terrain_rules::step_psrs(here, there, backward) };
                 (Some(c), a, r)
             }
         }
@@ -304,7 +317,17 @@ fn build_terrain_psr(
     }
     let start_key: SearchKey = (start_x, start_y, start_facing, 0, false);
     let mut buckets: IndexMap<i64, IndexMap<SearchKey, PsrValue>> = IndexMap::default();
-    buckets.entry(0).or_default().insert(start_key, (0.0, 0, 0, 0, 0));
+    buckets.entry(climb.unwrap_or(first)).or_default().insert(start_key, (0.0, 0, 0, 0, 0));
+    if climb.is_some_and(|c| c > 0) {
+        // staying on the ground is always open to it
+        let state = (start_x, start_y, start_facing);
+        table.entries.entry(state).or_default().insert(0, 0);
+        table.psrs.as_mut().unwrap().entry(state).or_default().insert(0, (0, 0));
+        table.hazards.entry(state).or_default().insert(0, 0.0);
+        if table.parents.is_some() {
+            table.best_keys.insert((state, 0), start_key);
+        }
+    }
 
     #[allow(clippy::too_many_arguments)]
     fn push(
@@ -379,20 +402,40 @@ fn build_terrain_psr(
                 }
             }
             let budget = if used_back { backward_mp.unwrap_or(mp_budget) } else { mp_budget };
+            if crate::hex_share::stops(blocked, x, y) {
+                continue; // an enemy's hex: the move ends in it (TW p.57)
+            }
             let _current_info = hex_info(board, blocked, x, y);
+            // 0. Infantry walks into any neighbouring hex and has no facing (TW p.214); with 1 MP its whole move may be one step it cannot pay for (p.49)
+            if let terrain_rules::Mover::Foot(_, fresh) = level_limit.mover {
+                for (nx, ny) in FACING_DELTAS.map(|(dx, dy)| board.step_for(&level_limit, (x, y), (x + dx, y + dy))) {
+                    if hex_info(board, blocked, nx, ny).is_none() {
+                        continue;
+                    }
+                    let Some(cost) = board_extra(x, y, nx, ny, false).0 else { continue };
+                    let cost = if fresh && mp == 0 { cost.min(mp_budget.max(1)) } else { cost };
+                    if mp + cost <= mp_budget {
+                        push(&mut buckets, &mut table.parents, mp + cost, (nx, ny, facing, 1, false), (hz - board_hazard((x, y), (nx, ny)), fc + 1, neg, always, run_only), key, mp, "forward");
+                    }
+                }
+                continue;
+            }
             let (dx, dy) = FACING_DELTAS[facing as usize];
 
-            // 1. Forward move. (`step_xy`: a building hex is its inside or its roof, by where the step comes from; the hex itself without CORE_BUILDINGS)
-            let (tx, ty) = board.step_xy((x, y), (x + dx, y + dy));
+            // 1. Forward move. (`step_for`: for a 'Mech a building hex is its inside or its roof, by where the step comes from; the hex itself without CORE_BUILDINGS)
+            let (tx, ty) = board.step_for(&level_limit, (x, y), (x + dx, y + dy));
             if hex_info(board, blocked, tx, ty).is_some() {
                 let (cost, a, r) = board_extra(x, y, tx, ty, false);
+                let r = r + i64::from(if jets.is_some() { last % 10 == TURNED_AT_SPEED } else { last == TURNED_AT_SPEED }); // the roll against a skid or a sideslip
+                let slow = vehicle && crate::vehicle_move::cruise_only(level_limit, board.info_xy(x, y), board.info_xy(tx, ty).unwrap());
+                let budget = if slow { backward_mp.unwrap_or(-1) } else { budget };
                 if let Some(cost) = cost {
                     if mp + cost <= budget {
                         push(
                             &mut buckets,
                             &mut table.parents,
                             mp + cost,
-                            (tx, ty, facing, 1, used_back),
+                            (tx, ty, facing, jets.map_or(1, |(mode, _)| (last / 10 + 1).min(mode) * 10), used_back || slow),
                             (hz - board_hazard((x, y), (tx, ty)), if last >= 0 { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r),
                             key,
                             mp,
@@ -403,7 +446,7 @@ fn build_terrain_psr(
             }
             // 2. Backward move (walking only; a level change costs a PSR).
             if let Some(bmp) = backward_mp {
-                let (tx, ty) = board.step_xy((x, y), (x - dx, y - dy));
+                let (tx, ty) = board.step_for(&level_limit, (x, y), (x - dx, y - dy));
                 if hex_info(board, blocked, tx, ty).is_some() {
                     let (cost, a, r) = board_extra(x, y, tx, ty, true);
                     if let Some(cost) = cost {
@@ -423,8 +466,10 @@ fn build_terrain_psr(
                 }
             }
             // 3. / 4. Turning (mud: a PSR if running, p.124).
-            if mp < budget {
-                let (a, r) = terrain_rules::turn_psrs(board.info_xy(x, y).unwrap());
+            if mp < budget && jets.is_none_or(|(mode, tight)| last / 10 >= mode || (tight && fc == 0)) {
+                let here = board.info_xy(x, y).unwrap();
+                let (a, r) = if vehicle { (0, 0) } else { terrain_rules::turn_psrs(here) };
+                let last = if vehicle && last >= 0 && crate::vehicle_move::turn_risks(level_limit, here, fc) { TURNED_AT_SPEED } else if jets.is_some() { 0 } else { last };
                 for new_facing in turn_targets(facing, level_limit) {
                     push(
                         &mut buckets,
@@ -442,7 +487,7 @@ fn build_terrain_psr(
             if level_limit.lateral {
                 for (k, backward, step_name) in LATERAL_OFFSETS {
                     let (lx, ly) = FACING_DELTAS[((facing + k).rem_euclid(6)) as usize];
-                    let (tx, ty) = board.step_xy((x, y), (x + lx, y + ly));
+                    let (tx, ty) = board.step_for(&level_limit, (x, y), (x + lx, y + ly));
                     let limit = if backward { match backward_mp { Some(b) => b, None => continue } } else { budget };
                     if hex_info(board, blocked, tx, ty).is_none() {
                         continue;
@@ -467,7 +512,33 @@ fn build_terrain_psr(
             }
         }
     }
+    if let terrain_rules::Mover::Skimmer { need, legs, .. } = level_limit.mover {
+        only_safe_ends(&mut table, board, need, legs.is_some());
+    }
     Ok(table)
+}
+
+/// A WiGE lands at the end of a move of fewer than five hexes, which is a crash where it cannot land (TW p.55): such ends are not offered. When nothing
+/// else is left it may only stay where it is.
+fn only_safe_ends(table: &mut MovementTable, board: &Board, need: i64, legs: bool) {
+    let start = table.entries.keys().next().copied();
+    let ground = |s: &State| {
+        let info = board.info_xy(s.0, s.1).unwrap();
+        if legs { crate::airmech::may_land_on(info) } else { crate::flight::may_land_on(info, crate::unit_kind::Motive::Wige, Default::default()) }
+    };
+    let safe = |s: &State, fc: i64| fc >= need || ground(s);
+    if need < 1 || !table.entries.iter().any(|(s, col)| col.iter().any(|(_, fc)| !safe(s, *fc))) {
+        return;
+    }
+    for (s, col) in table.entries.iter_mut() {
+        if !ground(s) {
+            col.0.retain(|(_, fc)| *fc >= need);
+        }
+    }
+    table.entries.retain(|_, col| !col.is_empty());
+    if let (true, Some(s)) = (table.entries.is_empty(), start) {
+        table.entries.entry(s).or_default().insert(0, 0);
+    }
 }
 
 impl MovementTable {
@@ -514,7 +585,7 @@ pub fn build_movement_table(
     if keep_parents {
         return build_terrain_psr(start_x, start_y, start_facing, mp_budget, board, backward_mp, level_limit, true, blocked);
     }
-    if terrain_rules::has_psr_terrain(board) {
+    if level_limit.mover != terrain_rules::Mover::Mech || level_limit.first > 0 || terrain_rules::has_psr_terrain(board) {
         build_terrain_psr(start_x, start_y, start_facing, mp_budget, board, backward_mp, level_limit, false, blocked)
     } else {
         build_terrain_aware(start_x, start_y, start_facing, mp_budget, board, backward_mp, level_limit, blocked)

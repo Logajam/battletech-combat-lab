@@ -20,7 +20,11 @@ pub fn groupings(damage: i64) -> Vec<i64> {
     v
 }
 
+/// How the two pilots compare; infantry has no Piloting Skill: 3 more for the attacker instead (TW p.146, death from above).
 pub fn comparative_modifier(attacker: &Mech, target: &Mech) -> i64 {
+    if target.infantry().is_some() {
+        return crate::infantry_fire::KICK_AT_INFANTRY;
+    }
     attacker.piloting - if is_immobile(target) { IMMOBILE_COMPARATIVE_PILOTING } else { target.piloting }
 }
 
@@ -41,9 +45,37 @@ pub fn hit_chance(tn: i64) -> f64 {
 #[allow(clippy::too_many_arguments)]
 pub fn apply_groups(b: &mut Battle, u: UnitId, damage: i64, table: &str, side: &str, label: &str, spike_wear: bool, onto: Option<&str>) -> Vec<(String, bool)> {
     let mut hits = Vec::new();
+    if b.units[u].is_platoon() {
+        // (one blow, however many groups: TW p.216)
+        let nm = b.units[u].side_name.clone().unwrap_or_default();
+        b.log(format!("    {}: {} to {}.", label, damage, nm));
+        crate::infantry_fire::struck(b, u, damage, DamageType::Physical, "", false);
+        return hits;
+    }
+    crate::infantry_fire::new_attack(b, u);
     for g in groupings(damage) {
         if b.is_destroyed(u) {
             return hits;
+        }
+        if b.units[u].infantry().is_some() {
+            crate::infantry_fire::struck(b, u, g, DamageType::Physical, "", false);
+            continue;
+        }
+        if b.units[u].vehicle().is_some() {
+            // a vehicle has one hit location table for every kind of attack, and its critical and motive rolls come with it (TW p.193)
+            let nm = b.units[u].side_name.clone().unwrap_or_default();
+            b.log(format!("    {}: {} to {}.", label, g, nm));
+            hits.push((crate::vehicle_crits::strike(b, u, g, DamageType::Physical, side, "", Default::default()), false));
+            continue;
+        }
+        if b.units[u].proto().is_some() {
+            let nm = b.units[u].side_name.clone().unwrap_or_default();
+            b.log(format!("    {}: {} to {}.", label, g, nm));
+            // a unit that falls on it or runs into it uses the special table, a death from above the ordinary one (TW pp.185, 187)
+            if let Some(loc) = crate::proto::strike(b, u, g, DamageType::Physical, "", !label.starts_with("DFA")) {
+                hits.push((loc, false));
+            }
+            continue;
         }
         let loc = match onto {
             Some(l) => l.to_string(),
@@ -76,8 +108,8 @@ pub fn neighbour(label: &str, direction: i64) -> Option<String> {
 
 /// Where a mech on from_label pushed one hex in `direction` ends up: ("off", None, 0), ("blocked", None, 0) or
 /// ("moved", label, levels dropped). With CORE_BUILDINGS a 'Mech pushed at a building from the ground ends up inside it (Core p.133), except into a
-/// Castle Brian, which is solid ("blocked"), or a wall ("wall", its label, levels): `displacement_of` rolls whether that one holds.
-pub fn displacement(b: &Battle, from_label: &str, direction: i64) -> (&'static str, Option<String>, i64) {
+/// Castle Brian, which is solid ("blocked"), or a wall ("wall", its label, levels): `displacement_of` rolls whether that one holds. No other unit goes in.
+pub fn displacement(b: &Battle, u: UnitId, from_label: &str, direction: i64) -> (&'static str, Option<String>, i64) {
     let to = neighbour(from_label, direction);
     if b.board.interiors {
         let Some(to) = to.filter(|t| b.board.hexes.contains_key(t)) else { return ("off", None, 0) };
@@ -85,9 +117,9 @@ pub fn displacement(b: &Battle, from_label: &str, direction: i64) -> (&'static s
         let at = b.board.step_xy(xy(from_label), xy(&to));
         let label = hex_geometry::hex_label(at.0, at.1).unwrap();
         let info = &b.board.hexes[&label];
-        let drop = b.board.hexes[from_label].level - info.level;
+        let drop = b.level_at(u, from_label) - b.level_at(u, &label);
         let solid = |c: fn(&crate::buildings::Building) -> bool| info.interior && info.bld.as_ref().is_some_and(c);
-        return if drop <= -3 || solid(|x| x.class == crate::buildings::Class::CastleBrian) || (info.building && info.bld.is_none() && !b.board.hexes[from_label].building) {
+        return if drop <= -3 || (info.interior && !crate::buildings::goes_in(&b.units[u])) || solid(|x| x.class == crate::buildings::Class::CastleBrian) || (info.building && info.bld.is_none() && !b.board.hexes[from_label].building) {
             ("blocked", None, 0)
         } else if solid(|x| x.wall) {
             ("wall", Some(label), drop)
@@ -99,7 +131,7 @@ pub fn displacement(b: &Battle, from_label: &str, direction: i64) -> (&'static s
     if b.board.hexes[&to].building && !b.board.hexes[from_label].building {
         return ("blocked", None, 0);
     }
-    let drop = b.board.hexes[from_label].level - b.board.hexes[&to].level;
+    let drop = b.level_at(u, from_label) - b.level_at(u, &to);
     if drop <= -3 {
         return ("blocked", None, 0);
     }
@@ -109,7 +141,7 @@ pub fn displacement(b: &Battle, from_label: &str, direction: i64) -> (&'static s
 /// `displacement` for `u` itself, made now: a wall in the way is given its Destroy Check (Core p.131), and either gives way (it is displaced into the
 /// hex) or holds ("blocked").
 pub fn displacement_of(b: &mut Battle, u: UnitId, from_label: &str, direction: i64) -> (&'static str, Option<String>, i64) {
-    let (kind, label, drop) = displacement(b, from_label, direction);
+    let (kind, label, drop) = displacement(b, u, from_label, direction);
     if kind != "wall" {
         return (kind, label, drop);
     }
@@ -123,7 +155,8 @@ pub fn displacement_of(b: &mut Battle, u: UnitId, from_label: &str, direction: i
 pub fn can_be_attacked(b: &mut Battle, target: UnitId, target_has_moved: bool) -> bool {
     let t = &b.units[target];
     let mid_attack = t.charging.is_some() || t.dfa.is_some() || already_charged_or_dfad(b, target);
-    t.hex.is_some() && !b.is_destroyed(target) && !mid_attack && (target_has_moved || is_immobile(&b.units[target]))
+    // (a flying VTOL can be jumped on if the jump is high enough, TW p.198: BACKLOG)
+    t.hex.is_some() && t.airborne().is_none() && !b.is_destroyed(target) && !mid_attack && (target_has_moved || is_immobile(&b.units[target]))
 }
 
 /// Some 'Mech has declared a charge or DFA on `target` this turn (p.83: one charge, DFA or push per target).
@@ -192,7 +225,7 @@ pub fn table_worth_by(b: &Battle, w: &mut crate::physical::Worth, damage: i64, t
 /// What being pushed this way costs the target: its whole remaining armor + structure off the board, the fall's worth
 /// 2+ levels down (p.115), else 0.
 pub fn displacement_worth(b: &Battle, target: UnitId, from_label: &str, direction: i64) -> Num {
-    let (kind, _, drop) = displacement(b, from_label, direction);
+    let (kind, _, drop) = displacement(b, target, from_label, direction);
     if kind == "off" {
         return crate::attack_resolution::total_hp(&b.units[target]);
     }

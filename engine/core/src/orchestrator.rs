@@ -96,6 +96,26 @@ pub trait BotSet {
     fn choose_spot(&mut self, b: &mut Battle, u: UnitId) -> Option<(UnitId, bool)> {
         crate::stubs::stub_spot(b, u)
     }
+    /// Infantry in an enemy's hex at its turn to declare: which leg or swarm attack it makes instead of firing (an index), or none (TW pp.220-221).
+    fn choose_assault(&mut self, b: &mut Battle, u: UnitId, offers: &[crate::anti_mech::Offer]) -> Option<usize> {
+        crate::anti_mech::stub_assault(b, u, offers)
+    }
+    /// A swarmed 'Mech in the Physical Attack Phase: the arms it sweeps with instead of any physical attack; none: it does not (TW p.221).
+    fn choose_sweep(&mut self, b: &mut Battle, u: UnitId, arms: &[crate::anti_mech::Sweep]) -> Vec<String> {
+        crate::anti_mech::stub_brush(b, u, arms)
+    }
+    /// A swarmed vehicle about to move: does it drive erratically to shake the infantry off (TW p.222)? A STUB for every bot: always.
+    fn choose_erratic(&mut self, _b: &mut Battle, _u: UnitId) -> bool {
+        true
+    }
+    /// The end of a carrier's move: which passenger gets off (one a turn), out of those that may (TW pp.224-225).
+    fn choose_unload(&mut self, b: &mut Battle, carrier: UnitId, open: &[UnitId]) -> Option<UnitId> {
+        crate::carriers::stub_unload(b, carrier, open)
+    }
+    /// The end of a carrier's move: which infantry in its hex gets on (TW pp.223-224).
+    fn choose_board(&mut self, b: &mut Battle, carrier: UnitId, open: &[crate::carriers::Berth]) -> Vec<UnitId> {
+        crate::carriers::stub_board(b, carrier, open)
+    }
     fn assign_damage(&mut self, _b: &mut Battle, _attacker: UnitId, _target: UnitId, _dmg: f64) {}
     /// BattleROM: a unit is about to move (before it stands up, before MASC / a supercharger is rolled): a person's
     /// controller records the switches it sets here (player_choices.rs). Default: nothing.
@@ -203,6 +223,9 @@ impl RangedBot for RangedAdapter<'_, '_> {
     fn choose_spot(&mut self, b: &mut Battle, u: UnitId) -> Option<(UnitId, bool)> {
         self.bots.choose_spot(b, u)
     }
+    fn choose_assault(&mut self, b: &mut Battle, u: UnitId, offers: &[crate::anti_mech::Offer]) -> Option<usize> {
+        self.bots.choose_assault(b, u, offers)
+    }
     fn next_secondary(&mut self, b: &mut Battle, attacker: UnitId, primary: UnitId, done: &[UnitId]) -> Option<Option<UnitId>> {
         self.bots.next_secondary(b, attacker, primary, done)
     }
@@ -256,6 +279,9 @@ impl PhysicalBot for PhysAdapter<'_, '_> {
     }
     fn choose_physical(&mut self, b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, Vec<PhysOption>, ArcAction)> {
         self.bots.choose_physical(b, attacker, target)
+    }
+    fn choose_sweep(&mut self, b: &mut Battle, u: UnitId, arms: &[crate::anti_mech::Sweep]) -> Vec<String> {
+        self.bots.choose_sweep(b, u, arms)
     }
     fn step_done(&mut self, b: &mut Battle, label: &str) {
         (self.marks)(b, self.turn, label);
@@ -513,6 +539,8 @@ fn set_move_context(b: &mut Battle, mover: UnitId) {
 
 /// One mech's movement, with the mobile enemies' hexes closed to its ground moves while it moves (p.48).
 pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, turn_number: i64, moves_first: bool) {
+    crate::dive::choose(b, mover);
+    crate::convert::choose(b, mover, turn_number);
     set_move_context(b, mover);
     b.shield_moved.retain(|x| *x != mover);
     b.moved_route.remove(&mover);
@@ -526,9 +554,22 @@ pub fn phase_movement(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
             return;
         }
         let from = b.units[mover].hex.clone();
+        b.cut_short = false;
         do_move(b, bots, mover, other, turn_number, moves_first);
+        if b.units[mover].move_mode == "Jump" && b.units[mover].dfa.is_none() && !b.is_destroyed(mover) {
+            crate::anti_mech::host_landed(b, mover);
+        }
+        crate::anti_mech::shaken(b, mover);
+        crate::flight::end_move(b, mover);
+        crate::craft::end_move(b, mover);
+        crate::convert::end_move(b, mover);
+        crate::proto::after_move(b, mover);
+        let short = b.cut_short;
+        crate::tow::moved(b, mover, from.as_deref());
+        crate::carriers::end_of_move(b, mover, bots, short);
         crate::withdrawal::after_move(b, mover, from.as_deref());
     }
+    crate::anti_mech::ride(b);
     b.stand_walk = None;
     b.units[mover].blocked_hex = Some(serde_json::Value::Null);
     b.units[mover].other_unit_hexes = Some(serde_json::Value::Null);
@@ -556,6 +597,19 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
     b.stand_walk = None;
     reset_movement_state(&mut b.units[mover]);
     crate::grapple::check_broken(b, mover);
+    if let Some(head) = crate::tow::tractor_of(&b.units[mover]) {
+        crate::tow::follow(b, mover, head);
+        return;
+    }
+    if crate::carriers::aboard(b, mover) {
+        b.log(format!("  [Movement] {}: aboard its carrier - no move of its own (TW p.224).", nm));
+        return;
+    }
+    if crate::anti_mech::swarming(b, mover) || crate::anti_mech::thrown_now(&b.units[mover]) {
+        let why = if crate::anti_mech::swarming(b, mover) { "clings to its host and goes where it goes (TW p.222)" } else { "was thrown off or got off its carrier this turn - stays where it is (TW p.222)" };
+        b.log(format!("  [Movement] {}: {}.", nm, why));
+        return;
+    }
     if b.units[mover].grapple.is_some() {
         // a chain whip grapple holds both units in their hexes this turn (TO:AUE p.101)
         let h = b.units[mover].hex.clone().unwrap_or_default();
@@ -567,8 +621,9 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
 
     if is_immobile(&b.units[mover]) {
         let m = &b.units[mover];
-        let why = if m.shutdown { "shut down" } else if all_crew_unconscious(m) { "all crew unconscious" } else { "legs destroyed" };
+        let why = if m.shutdown { "shut down" } else if all_crew_unconscious(m) { "all crew unconscious" } else if m.vehicle().is_some() { "motive system or engine gone" } else { "legs destroyed" };
         b.log(format!("  [Movement] {}: {} - skips movement (immobile).", nm, why));
+        crate::proto::drag_round(b, mover);
         return;
     }
     let stuck = match &b.units[mover].stuck {
@@ -664,6 +719,10 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
     } else if !bots.person_boosts(b, mover) {
         booster_failures = equip::resolve_movement_boosters(b, mover);
     }
+    if crate::anti_mech::may_shake(b, mover) && bots.choose_erratic(b, mover) {
+        b.units[mover].vehicle_mut().unwrap().erratic = true;
+        b.log(format!("  [Movement] {} drives erratically to shake off the infantry: Cruising MP, counted as flank speed (TW p.222).", nm));
+    }
     let entry_edge: Option<Vec<String>> = if b.units[mover].hex.is_none() { b.units[mover].home_edge.clone() } else { None };
     let (pick, why, gate) = bots.choose_movement(b, mover, other, moves_first, standup_mp, entry_edge.as_deref());
     // a person's MASC / supercharger rolls were made inside that choice (after the destination was picked, so only what the move needs)
@@ -690,11 +749,16 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
     if let Some(p) = &pick {
         start = if entry_edge.is_some() { "off the board".to_string() } else { format!("{} {}", b.units[mover].hex.clone().unwrap(), b.units[mover].facing) };
         backward = b.cfg.b("VERBOSE") && needs_backward_move(b, mover, p, standup_mp, entry_edge.as_deref());
-        fell = walk_path(b, mover, p, standup_mp, entry_edge.as_deref(), gate);
+        let found = route_from_the_ground(b, mover, p, standup_mp, entry_edge.as_deref());
+        crate::flight::start_move(b, mover, &p.mode, p.mp_spent);
+        crate::dive::start_move(b, mover, p.mp_spent);
+        fell = walk_path(b, mover, p, standup_mp, entry_edge.as_deref(), gate, found);
         b.buildings.on_purpose = None;
     }
+    crate::convert::paid(b, mover);
+    b.cut_short = fell.is_some();
     match (&pick, &fell) {
-        (Some(p), Some(f)) if f.4 == "hit a mine" || f.4 == COLLAPSED => {
+        (Some(p), Some(f)) if f.4 == "hit a mine" || f.4 == SLIPPED || f.4 == COLLAPSED => {
             let budget = standup_mp.unwrap_or(if p.mode == "Run" { run } else { walk });
             mine_replan(b, bots, mover, other, p, f, route, budget, moves_first, &start);
         }
@@ -707,7 +771,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
             b.units[mover].mp_spent = used;
             let (mode, fc) = (p.mode.clone(), moved);
             b.units[mover].movement_heat = heat::movement_heat(&b.units[mover], &mode, fc);
-            b.log(format!("  [Movement] {}: {} -> {} {}, {} after {} MP ({} hexes) of a planned {} to {} {}.", nm, start, label, facing, why, used, moved, p.mode, p.hex, p.facing));
+            b.log(format!("  [Movement] {}: {} -> {} {}, {} after {} MP ({} hexes) of a planned {} to {} {}.", nm, start, label, facing, why, used, moved, crate::unit_kind::mode_word(&b.units[mover], &p.mode), p.hex, p.facing));
             b.ev("MOVE").unit(mover).sub(&p.mode.to_lowercase()).what(&label).n(used).emit(b);
             emit_move_path(b, mover, &p.mode, route, Some((&label, used)));
         }
@@ -723,15 +787,33 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
             b.units[mover].mp_spent = p.mp_spent;
             let (mode, fc) = (p.mode.clone(), p.fc);
             b.units[mover].movement_heat = heat::movement_heat(&b.units[mover], &mode, fc);
+            crate::convert::no_step(&mut b.units[mover]);
             declare_with_move(b, mover, other, p);
             let m = &b.units[mover];
-            let line = format!(
+            let line = if let Some(d) = m.infantry() {
+                format!("  [Movement] {}: {} -> {}, {} ({} MP, {} hexes; {})", nm, if start.starts_with(|c: char| c.is_ascii_digit()) { start.split(' ').next().unwrap() } else { &start }, m.hex.clone().unwrap(), crate::unit_kind::mode_word(m, &m.move_mode), m.mp_spent, m.move_fc, match d.craft {
+                    Some(c) if c.on => format!("{} in the {}", c.mp, if c.water { "water" } else { "air" }),
+                    _ => format!("{} on foot / {} jumping", if d.pieces.is_empty() { d.walk } else { walk }, jump),
+                })
+            } else if m.proto().is_some() {
+                format!(
+                    "  [Movement] {}: {} -> {} {}, {} ({} MP, {} hexes; walk {} / run {} / jump {}){}",
+                    nm, start, m.hex.clone().unwrap(), m.facing, m.move_mode, m.mp_spent, m.move_fc, walk, run, crate::proto::jump_mp(m),
+                    if backward { " - includes a backward move" } else { "" }
+                )
+            } else if m.vehicle().is_some() {
+                format!(
+                    "  [Movement] {}: {} -> {} {}, {} ({} MP, {} hexes; cruise {} / flank {}){}",
+                    nm, start, m.hex.clone().unwrap(), m.facing, crate::unit_kind::mode_word(m, &m.move_mode), m.mp_spent, m.move_fc, walk, run,
+                    if backward { " - includes a backward move" } else { "" }
+                )
+            } else { format!(
                 "  [Movement] {}: {} -> {} {}, {} ({} MP, {} hexes, {} heat; budget walk {} / run {} / jump {}{}){}",
                 nm,
                 start,
                 m.hex.clone().unwrap(),
                 m.facing,
-                m.move_mode,
+                crate::unit_kind::mode_word(m, &m.move_mode),
                 m.mp_spent,
                 m.move_fc,
                 m.movement_heat,
@@ -739,8 +821,8 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
                 run,
                 jump,
                 standup_mp.map_or(String::new(), |s| format!("; stood up with {} MP left", s)),
-                if backward { " - includes a backward move" } else { "" }
-            );
+                if m.shift.is_some() { format!(" - {}", crate::convert::form_name(m)) } else { String::new() } + if backward { " - includes a backward move" } else { "" }
+            ) };
             b.log(line);
             let (hexl, mp) = (b.units[mover].hex.clone().unwrap_or_default(), b.units[mover].mp_spent);
             b.ev("MOVE").unit(mover).sub(&p.mode.to_lowercase()).what(&hexl).n(mp).emit(b);
@@ -750,6 +832,9 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
             let (mode, fc) = (b.units[mover].move_mode.clone(), b.units[mover].move_fc);
             b.units[mover].movement_heat = heat::movement_heat(&b.units[mover], &mode, fc);
         }
+    }
+    if b.units[mover].vehicle().is_some_and(|v| v.erratic) && b.units[mover].move_mode == "Walk" {
+        b.units[mover].move_mode = "Run".into();
     }
     move_terrain_events(b, mover, from_hex.as_deref());
     // no route kept (a jump, a charge, a stand-up): the line joins where it began and where it ended
@@ -793,7 +878,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         if let Some(pm) = psr_mode {
             b.with_piloting(mover, |b| pr::check_movement_psr(b, mover, pm, None));
         }
-        if b.board.interiors && b.units[mover].move_mode == "Jump" {
+        if b.board.interiors && b.units[mover].move_mode == "Jump" && crate::buildings::goes_in(&b.units[mover]) {
             if let (Some(f), Some(t)) = (from_hex.as_deref(), b.units[mover].hex.clone()) {
                 for l in crate::buildings::jump_breaks(&b.board, f, &t, jump) {
                     b.log(format!("    [Building] {} jumps through the civilian building in {} (p.132).", nm, l));
@@ -818,7 +903,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
 /// Log helper: True if the picked Walk end state can only be reached with a backward move (Core p.46): it isn't among
 /// the forward-only states. (Only asked with VERBOSE on.)
 fn needs_backward_move(b: &Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> bool {
-    if pick.mode != "Walk" || standup_mp.is_some() || entry_edge.is_some() || pick.charge {
+    if pick.mode != "Walk" || b.units[mover].vehicle().is_some_and(|v| v.erratic) || standup_mp.is_some() || entry_edge.is_some() || pick.charge {
         return false;
     }
     let m = &b.units[mover];
@@ -843,6 +928,16 @@ fn landing_psr(b: &mut Battle, mover: UnitId) {
     let stood = crate::buildings::at(&b.board, &hexl).is_some();
     if hazards::enter_hex(b, mover, &hexl, true, None, false).is_some() || b.units[mover].prone || b.is_destroyed(mover) {
         return;
+    }
+    if b.units[mover].infantry().is_some() {
+        return;
+    }
+    if b.units[mover].vehicle().is_some() {
+        crate::vehicle_move::landing(b, mover);
+        return;
+    }
+    if b.units[mover].proto().is_some() {
+        return; // no Piloting Skill Rolls (TW p.59)
     }
     let depth = water::depth_at(&b.board, Some(&hexl));
     let modifier = pr::preexisting_modifier(&b.units[mover]) + pr::special_case_modifier(&b.units[mover]) + hazards::psr_modifier(b, Some(&hexl));
@@ -874,6 +969,9 @@ type Fell = (String, String, i64, i64, &'static str);
 /// made in one go, or of the rest of one a mine, a collapsing building or a fall broke off.
 fn declare_with_move(b: &mut Battle, mover: UnitId, other: UnitId, p: &Pick) {
     let nm = name(b, mover);
+    // KNOWN BUG of 'Mech-only battles, kept until the owner decides (it changes their results; backlog, Bugs): there the attack is declared
+    // on the target the bot was handed, not on the one Hydra picked.
+    let other = if crate::hex_share::mechs_only(b) { other } else { p.on.unwrap_or(other) };
     if p.charge {
         b.units[mover].charging = Some(other);
         let line = format!("  [Movement] {} declares a CHARGE against {} (stops adjacent; {} hexes counting the target's hex).", nm, name(b, other), b.units[mover].move_fc);
@@ -888,6 +986,8 @@ fn declare_with_move(b: &mut Battle, mover: UnitId, other: UnitId, p: &Pick) {
 
 /// Why a walk stopped: a building came down on or under the mover (buildings.rs `stepped`); it goes on from there with what it has left.
 const COLLAPSED: &str = "stopped by a collapsing building";
+/// What the log calls a slip that a move goes on after.
+const SIDESLIP: &str = "a sideslip";
 
 /// The movement subphase: walk the ground path to the pick hex by hex, making each terrain PSR where it happens.
 /// The route of a picked ground move as MOVE_PATH text (`step_walk::route_text`), or None: no pick, a jump (no route: it goes to its
@@ -926,7 +1026,7 @@ fn keeps_routes(b: &Battle) -> bool {
 /// hex at that cost (never a wrong route).
 fn emit_move_path(b: &mut Battle, mover: UnitId, mode: &str, route: Option<String>, stopped: Option<(&str, i64)>) {
     // a game with a person in it keeps the route for the page's faint moved-path lines (a jump has none: the page joins its two ends)
-    if keeps_routes(b) {
+    if keeps_routes(b) || !crate::tow::train_of(b, mover).is_empty() {
         let hexes: Vec<String> = route.as_deref().map(|t| t.split(' ').filter_map(|s| s.split('/').next()).map(|s| s.to_string()).collect()).unwrap_or_default();
         b.moved_route.insert(mover, hexes);
     }
@@ -967,26 +1067,47 @@ fn move_terrain_events(b: &mut Battle, mover: UnitId, from: Option<&str>) {
     }
 }
 
+/// Why a move was broken off that its player plans on from there: a hovercraft that sideslipped goes on the way it turned (TW p.67).
+const SLIPPED: &str = "sideslipped";
+
+type Route = Vec<(&'static str, hex_geometry::State, i64)>;
+
+/// A route drawn by a person is walked exactly as drawn (drawn_route.rs); any other pick takes the search's best route to its end state.
+fn find_route(b: &Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> Option<Route> {
+    match (&pick.route, standup_mp, entry_edge) {
+        (Some(steps), _, None) => crate::drawn_route::UnitWalk::of_pick(b, mover, pick).and_then(|uw| crate::drawn_route::path_of_steps(b, &uw, steps)),
+        (Some(_), None, Some(_)) if pick.entry.is_some() => crate::drawn_route::route_path(b, mover, pick),
+        _ => path_to(b, mover, pick, standup_mp, entry_edge),
+    }
+}
+
+/// The route of a unit that takes off, climbs or dives first, found while it has yet to do so: the MP of the pick hold those of the climb, and once it is
+/// up the search no longer adds them.
+fn route_from_the_ground(b: &Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> Option<Route> {
+    use terrain_rules::Mover;
+    let climbs = matches!(crate::mech_state::ground_limit(&b.units[mover]).mover, Mover::Flyer { climb, .. } | Mover::Skimmer { climb, .. } | Mover::Diver { climb, .. } if climb > 0);
+    if !climbs || !(pick.mode == "Walk" || pick.mode == "Run") { None } else { find_route(b, mover, pick, standup_mp, entry_edge) }
+}
+
 /// None when the mech gets there (or no roll was needed), else (hex, facing, MP spent, hexes moved, why).
-fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>, gate: PathGate) -> Option<Fell> {
+fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>, gate: PathGate, found: Option<Route>) -> Option<Fell> {
     // a minefield or a fire in a hex is met by walking into it (hazards::enter_hex), so a board with either is walked hex by hex even where nothing
     // asks for a PSR (the walk used to be skipped on a flat board, so no mine ever went off and no fire ever burned a walker)
-    // (and one with buildings to enter: walking into one is a roll and may bring it down)
-    let met = !b.minefields.is_empty() || !b.fires.is_empty() || b.board.interiors;
-    if !(pick.mode == "Walk" || pick.mode == "Run") || (!met && !terrain_rules::has_psr_terrain(&b.board)) {
+    // (and one with buildings to enter, for whoever goes into them: walking in is a roll and may bring the building down)
+    let met = !b.minefields.is_empty() || !b.fires.is_empty() || (b.board.interiors && crate::buildings::goes_in(&b.units[mover]));
+    let driven = crate::convert::driven(&b.units[mover]);
+    let limit = crate::mech_state::ground_limit(&b.units[mover]);
+    // the hexes already behind a vehicle whose move is being taken up again (after a mine or a sideslip)
+    let before = if driven && standup_mp.is_some() { b.units[mover].move_fc } else { 0 };
+    let mut spent = 0;
+    if !(pick.mode == "Walk" || pick.mode == "Run") || (!met && !driven && !terrain_rules::has_psr_terrain(&b.board)) {
         return None;
     }
     if !met && gate.psrs.unwrap_or(0) == 0 && gate.hazard.unwrap_or(0.0) == 0.0 {
         return None;
     }
     let nm = name(b, mover);
-    // a route drawn by a person is walked exactly as drawn (drawn_route.rs); any other pick takes the search's best route to its end state
-    let found = match (&pick.route, standup_mp, entry_edge) {
-        (Some(steps), _, None) => crate::drawn_route::UnitWalk::of_pick(b, mover, pick).and_then(|uw| crate::drawn_route::path_of_steps(b, &uw, steps)),
-        (Some(_), None, Some(_)) if pick.entry.is_some() => crate::drawn_route::route_path(b, mover, pick),
-        _ => path_to(b, mover, pick, standup_mp, entry_edge),
-    };
-    let Some(path) = found else {
+    let Some(path) = found.or_else(|| find_route(b, mover, pick, standup_mp, entry_edge)) else {
         b.log(format!("  [Movement] {}: path to {} not found - moved there without terrain PSRs.", nm, pick.hex));
         return None;
     };
@@ -995,6 +1116,12 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
     let base = pr::preexisting_modifier(&b.units[mover]) + pr::special_case_modifier(&b.units[mover]);
     let mut here = b.units[mover].hex.clone();
     let mut moved = 0;
+    // a vehicle that made a risky turn at Flank speed: the way it was heading before the turn (TW pp.62, 67)
+    let mut turned: Option<i64> = None;
+    // an AirMech on its jets: the hexes since its last turn, for its turn mode (TO:AR p.23)
+    let flies = crate::airmech::flying(&b.units[mover]);
+    let mut straight = 0;
+    let mut heading = hex_geometry::compass_to_facing(&b.units[mover].facing).unwrap_or(0);
     for (step, (sx, sy, sf), mp_after) in path {
         let label = hex_geometry::hex_label(sx, sy).unwrap();
         let facing = hex_geometry::facing_to_compass(sf).unwrap().to_string();
@@ -1003,14 +1130,68 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
         let mut fall_dir: Option<i64>;
         if step == "turn" {
             let h = here.clone().unwrap();
-            causes = if running && b.board.hexes[&h].features.has("mud") { vec!["mud"] } else { vec![] };
+            if flies {
+                let total = pick.mp_spent + if standup_mp.is_some() { b.units[mover].mp_spent } else { 0 };
+                let came = heading;
+                let done = crate::airmech::turn_roll(b, mover, straight, total, before + moved, &h);
+                straight = 0;
+                let (way, why) = match done {
+                    crate::airmech::Turn::Made => (sf, ""),
+                    crate::airmech::Turn::Failed => (came, SLIPPED),
+                    crate::airmech::Turn::Over(ends) => (2 * sf - came, if ends { "stopped by a fishtail" } else { SLIPPED }),
+                    crate::airmech::Turn::Skids(_) => (came, "stopped by a slide"),
+                };
+                if done != crate::airmech::Turn::Made {
+                    b.units[mover].hex = Some(h.clone());
+                    b.units[mover].move_mode = pick.mode.clone();
+                    b.units[mover].facing = hex_geometry::facing_to_compass(way.rem_euclid(6)).unwrap().to_string();
+                    let mut slid = 0;
+                    if let crate::airmech::Turn::Skids(far @ 1..) = done {
+                        slid = crate::vehicle_move::sideslip(b, mover, came, far, before + moved).0;
+                    }
+                    let m = &b.units[mover];
+                    return Some((m.hex.clone().unwrap_or_default(), m.facing.clone(), mp_after, moved + slid, if m.destroyed { "destroyed" } else { why }));
+                }
+            }
+            if running && crate::vehicle_move::turn_risks(limit, &b.board.hexes[&h], before + moved) {
+                turned.get_or_insert(heading);
+            }
+            heading = sf;
+            causes = if !driven && running && b.board.hexes[&h].features.has("mud") { vec!["mud"] } else { vec![] };
             fall_at = h;
             fall_dir = None;
         } else {
+            heading = sf;
+            straight += 1;
+            let slips = flies || b.units[mover].vehicle().is_some_and(|v| v.motive.slides() == crate::unit_kind::Slide::Sideslip);
+            if let (true, Some(dir), Some(h)) = (slips, turned, here.clone()) {
+                turned = None;
+                let far = crate::vehicle_move::sideslip_roll(b, mover, before + moved, &h);
+                if far > 0 {
+                    b.units[mover].hex = Some(h);
+                    b.units[mover].move_mode = pick.mode.clone();
+                    b.units[mover].facing = facing.clone();
+                    let (slid, ended) = crate::vehicle_move::sideslip(b, mover, dir, far, before + moved);
+                    let m = &b.units[mover];
+                    let why = if m.destroyed { "destroyed" } else if ended || m.vehicle().is_some_and(|v| v.motive_gone) { "stopped by a sideslip" } else { SLIPPED };
+                    return Some((m.hex.clone().unwrap_or_default(), m.facing.clone(), spent, moved + slid, why));
+                }
+            }
+            if let (Some(dir), Some(h)) = (turned.take(), here.clone()) {
+                if !crate::vehicle_move::skid_roll(b, mover, moved, &h) {
+                    b.units[mover].hex = Some(h);
+                    b.units[mover].move_mode = pick.mode.clone();
+                    let was = (sf, mp_after);
+                    b.units[mover].facing = hex_geometry::facing_to_compass(was.0).unwrap().to_string();
+                    let slid = crate::vehicle_move::skid(b, mover, dir, moved);
+                    let m = &b.units[mover];
+                    return Some((m.hex.clone().unwrap_or_default(), m.facing.clone(), was.1, moved + slid, if m.destroyed { "destroyed" } else { "skidded" }));
+                }
+            }
             let from_info = if step == "enter" { None } else { Some(b.board.hexes[here.as_deref().unwrap()].clone()) };
             // a lateral shift is a step into that hex (the rear ones backward moves, Core pp.236, 238)
             let step_back = step == "backward" || step.ends_with("_back");
-            causes = terrain_rules::step_psr_causes(from_info.as_ref(), &b.board.hexes[&label], step_back, running);
+            causes = if driven { vec![] } else { terrain_rules::step_psr_causes(from_info.as_ref(), &b.board.hexes[&label], step_back, running) };
             fall_at = label.clone();
             // the way it was heading into `label` (a domino it sets off by falling there goes on that way)
             fall_dir = here.as_deref().filter(|h| b.board.hexes.contains_key(*h)).map(|h| crate::domino::combat_dir(h, &label));
@@ -1040,6 +1221,7 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
                 return Some((label, facing, mp_after, moved, "hit a mine"));
             }
         }
+        spent = mp_after;
         for cause in causes {
             let modifier = base + terrain_rules::psr_modifier(cause) + hazards::psr_modifier(b, Some(&fall_at));
             pr::name_psr(b, mover, &[(&format!("{} (terrain)", cause), terrain_rules::psr_modifier(cause)), ("magma in the hex", hazards::psr_modifier(b, Some(&fall_at)))]);
@@ -1093,7 +1275,7 @@ fn route_steps(route: Option<&str>, stopped: Option<(&str, i64)>) -> Option<Vec<
 fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, pick: &Pick, stop: &Fell, route: Option<String>, budget: i64, moves_first: bool, start: &str) {
     let nm = name(b, mover);
     // the same pause serves a building that came down on or under the mover (it "may continue moving", Core p.133)
-    let mut what = if stop.4 == COLLAPSED { "a collapsing building" } else { "a mine" };
+    let mut what = match stop.4 { COLLAPSED => "a collapsing building", SLIPPED => SIDESLIP, _ => "a mine" };
     let mut steps: Vec<String> = Vec::new();
     let mut attack: Option<Pick> = None;
     let (mut label, mut facing, mut used, mut moved, _) = stop.clone();
@@ -1105,17 +1287,20 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
         b.units[mover].move_fc = moved;
         b.units[mover].mp_spent = used;
         let left = budget - used;
-        b.log(format!("  [Movement] {}: stopped by {} at {} {} after {} MP ({} hexes); {} MP left.", nm, what, label, facing, used, moved, left.max(0)));
+        b.log(format!("  [Movement] {}: {} at {} {} after {} MP ({} hexes); {} MP left.", nm, if what == SIDESLIP { if crate::airmech::flying(&b.units[mover]) { "off its course, and is".to_string() } else { "slipped, and stands".to_string() } } else { format!("stopped by {}", what) }, label, facing, used, moved, left.max(0)));
         if b.is_destroyed(mover) || left <= 0 {
             break;
         }
         declare_rest(b, mover, left);
+        crate::flight::go_on(b, mover, moved);
         set_move_context(b, mover);
         let (pick2, why, gate) = bots.choose_movement(b, mover, other, moves_first, Some(left), None);
-        b.log(format!("  [Movement select] {} (after {}, {} MP left): {}", nm, if what == "a mine" { "the mine" } else { "the collapse" }, left, why));
+        b.log(format!("  [Movement select] {} (after {}, {} MP left): {}", nm, match what { SIDESLIP if crate::airmech::flying(&b.units[mover]) => "the slip", SIDESLIP => "the sideslip", "a mine" => "the mine", _ => "the collapse" }, left, why));
         let Some(pick2) = pick2 else { break };
         let route2 = if b.ev("MOVE_PATH").live() || !b.player.units.is_empty() { move_route(b, mover, Some(&pick2), Some(left), None) } else { None };
-        let fell2 = walk_path(b, mover, &pick2, Some(left), None, gate);
+        let found = route_from_the_ground(b, mover, &pick2, Some(left), None);
+        crate::flight::start_move(b, mover, &pick2.mode, used + pick2.mp_spent);
+        let fell2 = walk_path(b, mover, &pick2, Some(left), None, gate, found);
         match fell2 {
             None => {
                 steps.extend(route_steps(route2.as_deref(), None).unwrap_or_default());
@@ -1134,13 +1319,13 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
                     let total: Fell = (l2, f2, used, moved, "fell");
                     after_fall_midmove(b, bots, mover, other, &pick2, &total, budget, moves_first, start);
                     let hexes: Vec<String> = steps.iter().filter_map(|s| s.split('/').next().map(|x| x.to_string())).collect();
-                    if keeps_routes(b) {
+                    if keeps_routes(b) || !crate::tow::train_of(b, mover).is_empty() {
                         b.moved_route.insert(mover, hexes);
                     }
                     return;
                 }
-                if why2 == COLLAPSED {
-                    what = "a collapsing building";
+                if why2 == COLLAPSED || why2 == SLIPPED {
+                    what = if why2 == SLIPPED { SIDESLIP } else { "a collapsing building" };
                 } else if why2 != "hit a mine" {
                     b.units[mover].hex = Some(label.clone());
                     b.units[mover].facing = facing.clone();
@@ -1159,9 +1344,9 @@ fn mine_replan(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: Unit
     if let Some(p) = &attack {
         declare_with_move(b, mover, other, p);
     }
-    b.log(format!("  [Movement] {}: {} -> {} {}, {} after {} MP ({} hexes) with {} on the way.", nm, start, label, facing, mode, used, moved, what));
+    b.log(format!("  [Movement] {}: {} -> {} {}, {} after {} MP ({} hexes) with {} on the way.", nm, start, label, facing, crate::unit_kind::mode_word(&b.units[mover], &mode), used, moved, what));
     b.ev("MOVE").unit(mover).sub(&mode.to_lowercase()).what(&label).n(used).emit(b);
-    if keeps_routes(b) {
+    if keeps_routes(b) || !crate::tow::train_of(b, mover).is_empty() {
         b.moved_route.insert(mover, steps.iter().filter_map(|s| s.split('/').next().map(|x| x.to_string())).collect());
     }
     if !steps.is_empty() {
@@ -1184,7 +1369,7 @@ fn after_fall_midmove(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
     let (label, facing, used, moved, _) = fell.clone();
     b.units[mover].move_mode = pick.mode.clone();
     b.units[mover].move_fc = moved;
-    b.log(format!("  [Movement] {}: {} -> fell at {} {} after {} MP ({} hexes) of a planned {} to {} {}.", nm, start, label, facing, used, moved, pick.mode, pick.hex, pick.facing));
+    b.log(format!("  [Movement] {}: {} -> fell at {} {} after {} MP ({} hexes) of a planned {} to {} {}.", nm, start, label, facing, used, moved, crate::unit_kind::mode_word(&b.units[mover], &pick.mode), pick.hex, pick.facing));
     let person = bots.decides_each_stand(b, mover);
     // A person is asked with the MP the declared mode has left (`prone_mp_left`), so what an earlier stand of this move cost counts as spent too.
     let full = if person { mode_mp(b, mover, &pick.mode).max(budget) } else { budget };
@@ -1217,7 +1402,7 @@ fn after_fall_midmove(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, othe
         let (pick2, why, gate) = bots.choose_movement(b, mover, other, moves_first, Some(left), None);
         b.log(format!("  [Movement select] {} (stood up again, {} MP left): {}", nm, left, why));
         let Some(pick2) = pick2 else { break };
-        let fell2 = walk_path(b, mover, &pick2, Some(left), None, gate);
+        let fell2 = walk_path(b, mover, &pick2, Some(left), None, gate, None);
         match fell2 {
             None => {
                 b.units[mover].hex = Some(crate::buildings::settled(b, &pick2.hex));
@@ -1265,6 +1450,7 @@ fn phase_heat(b: &mut Battle, bots: &mut dyn BotSet, reports: &[(UnitId, SideRep
         let wh = reports.iter().find(|(x, _)| *x == u).map_or(0, |(_, r)| r.weapon_heat);
         bots.end_phase(b, u, wh);
         heat::resolve_heat_phase(b, bots, u, wh);
+        crate::airmech::check(b, u);
         if b.ev("HEAT_LEVEL").live() {
             let h = b.units[u].current_heat;
             let bracket = crate::events::HEAT_BRACKETS.iter().rev().find(|t| **t <= h).copied().unwrap_or(0);
@@ -1304,6 +1490,8 @@ fn phase_end(b: &mut Battle, turn: i64, stats: &mut IndexMap<String, SideStats>)
             crate::tac_munitions::end_phase(b, turn);
         }
         arcs::end_turn(&mut b.units[u]);
+        crate::infantry_fire::end_turn(b, u);
+        crate::electronics::shed_pods(b, u);
         crate::withdrawal::end_phase(b, u);
         let nm = name(b, u);
         if stats[&nm].crippled_at.is_none() && !b.is_destroyed(u) && is_crippled(&b.units[u]) {
@@ -1314,6 +1502,16 @@ fn phase_end(b: &mut Battle, turn: i64, stats: &mut IndexMap<String, SideStats>)
 }
 
 fn status_line(b: &mut Battle, u: UnitId) -> String {
+    if b.units[u].infantry().is_some() {
+        return crate::infantry::status(b, u);
+    }
+    if b.units[u].proto().is_some() {
+        return crate::proto::status(b, u);
+    }
+    if b.units[u].vehicle().is_some() {
+        let line = crate::vehicle_fire::status(b, u);
+        return line;
+    }
     let mut flags: Vec<String> = Vec::new();
     let m = &b.units[u];
     if m.shutdown {
@@ -1328,7 +1526,15 @@ fn status_line(b: &mut Battle, u: UnitId) -> String {
     if b.is_destroyed(u) {
         flags.push(format!("DESTROYED ({})", b.units[u].cause_of_death.clone().unwrap_or_else(|| "None".into())));
     }
+    if let Some(n) = crate::convert::gunner_hits(&b.units[u]) {
+        let m = &b.units[u];
+        let out = |role: &str| if m.crew.get(role).is_some_and(|c| c.unconscious) || crate::convert::hits_of(m, role) >= 6 { ", out" } else { "" };
+        flags.push(format!("{}, pilot{} / gunner hits {}{}", crate::convert::form_name(m), out("pilot"), n, out("gunner")));
+    }
     let m = &b.units[u];
+    if crate::airmech::wing(m).is_some() {
+        flags.push(format!("{}{}", crate::convert::form_name(m), if crate::airmech::aloft(m).is_some() { ", in the air" } else { "" }));
+    }
     let hp = match ar::total_hp(m) {
         crate::pyfmt::Num::I(i) => i as f64,
         crate::pyfmt::Num::F(f) => f,
@@ -1397,7 +1603,7 @@ fn deploy_teams(b: &mut Battle, deploy: DeployHook) {
     let zones = serde_json::Value::Object(zones);
     let mut parts: Vec<Placing> = Vec::new();
     for (i, team) in order.iter().enumerate() {
-        let members: Vec<UnitId> = all.iter().copied().filter(|u| b.units[*u].team.as_deref() == Some(team.as_str())).collect();
+        let members: Vec<UnitId> = all.iter().copied().filter(|u| b.units[*u].team.as_deref() == Some(team.as_str()) && !crate::carriers::aboard(b, *u) && crate::tow::tractor_of(&b.units[*u]).is_none()).collect();
         if placed_mode {
             let enemy_zone = crate::princess_deploy::enemy_zone_centre(b, &zones, team);
             parts.push(Placing { members, boxes: edge_boxes(edges[i]), spots: Spots::Edge(edges[i]), label: String::new(), enemy_zone, clusters: Default::default() });
@@ -1486,7 +1692,7 @@ fn place_in_turns(b: &mut Battle, mut parts: Vec<Placing>, deploy: DeployHook) -
                 let nm = name(b, u);
                 let good: Vec<String> = match &parts[i].spots {
                     Spots::Zone(zone) => zone.iter().filter(|l| !taken.contains(l) && crate::buildings::may_start(b, u, l)
-                        && terrain_rules::step_cost(None, &b.board.hexes[*l], terrain_rules::max_level_change(false, false), false).is_some()).cloned().collect(),
+                        && terrain_rules::step_cost(None, &b.board.hexes[*l], crate::mech_state::entry_limit(&b.units[u]), false).is_some()).cloned().collect(),
                     Spots::Edge(e) => {
                         let start = deployment::start_hexes(b, u, e);
                         log_home_edge(b, u, e, &start);
@@ -1504,6 +1710,9 @@ fn place_in_turns(b: &mut Battle, mut parts: Vec<Placing>, deploy: DeployHook) -
                     Some((h, facing, note)) => {
                         b.units[u].facing = facing;
                         b.units[u].hex = Some(h.clone());
+                        if !crate::tow::train_of(b, u).is_empty() {
+                            crate::tow::place(b, u);
+                        }
                         b.units[u].home_edge = None;
                         b.units[u].home_edge_row = None;
                         // forced withdrawal (Core p.230) needs the home edge of a unit that was placed on the map
@@ -1583,7 +1792,7 @@ fn deploy_zones(b: &mut Battle, deploy: DeployHook) {
             boxes = [true; 9];
         }
         let walk_on = !place_anywhere && z["walk_on"].as_bool().unwrap_or(true);
-        let members: Vec<UnitId> = all.iter().copied().filter(|u| b.units[*u].team.as_deref() == Some(team.as_str())).collect();
+        let members: Vec<UnitId> = all.iter().copied().filter(|u| b.units[*u].team.as_deref() == Some(team.as_str()) && !crate::carriers::aboard(b, *u) && crate::tow::tractor_of(&b.units[*u]).is_none()).collect();
         let label: String = if place_anywhere { "Centre (own ground)".to_string() } else { ["NW", "N", "NE", "W", "Centre", "E", "SW", "S", "SE"].iter().enumerate().filter(|(i, _)| boxes[*i]).map(|(_, n)| *n).collect::<Vec<_>>().join("+") };
         if walk_on {
             let row = deployment::zone_edge_row(b, &boxes);
@@ -1639,12 +1848,15 @@ fn after_phase(b: &mut Battle) {
     crate::buildings::end_of_phase(b);
     for u in 0..b.units.len() {
         clubs::after_phase(b, u);
+        crate::vehicle_crits::end_of_phase(b, u);
+        crate::proto::end_of_phase(b, u);
         if !b.is_destroyed(u) {
             water::auto_breaches(b, u);
         }
     }
     crate::withdrawal::check_all(b);
     b.sweep_destroyed();
+    crate::anti_mech::ride(b);
 }
 
 // ---- one battle ---------------------------------------------------------------------------------------------------------
@@ -1660,6 +1872,9 @@ pub struct Play {
 
 /// movement_selection.effective_hp: armor + rear armor + MOVEMENT_STRUCTURE_WEIGHT x structure.
 pub fn effective_hp(b: &Battle, u: UnitId) -> f64 {
+    if b.units[u].kind_data.is_some() {
+        return crate::unit_kind::life(&b.units[u]);
+    }
     let k = b.cfg.f("MOVEMENT_STRUCTURE_WEIGHT");
     let f = |n: crate::pyfmt::Num| match n {
         crate::pyfmt::Num::I(i) => i as f64,
@@ -1695,6 +1910,10 @@ pub fn start_battle_with(b: &mut Battle, max_turns: i64, marks: Marks, deploy: D
     b.chaff = Default::default();
     crate::ammo::narc_homing_for_force(b);
     crate::c3::check_networks(b);
+    if !crate::hex_share::mechs_only(b) {
+        crate::tow::hitch_at_start(b);
+    }
+    crate::carriers::load_at_start(b);
     if b.cfg.has("DEPLOY_ZONES") {
         deploy_zones(b, deploy);
     } else if b.cfg.s("DEPLOYMENT") == "home_edge" {
@@ -1707,6 +1926,7 @@ pub fn start_battle_with(b: &mut Battle, max_turns: i64, marks: Marks, deploy: D
         let hp = effective_hp(b, u);
         b.units[u].hp_log.as_mut().unwrap().push(hp);
     }
+    crate::carriers::sync(b);
     marks(b, 0, "Deployment");
     let all: Vec<UnitId> = (0..b.units.len()).collect();
     let team_list = forces::team_names(b, &all);
@@ -1931,10 +2151,16 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
         let mut pick = |b: &mut Battle, c: &[UnitId]| bots.fire_pick(b, c);
         fighters = forces::fire_order(b, &order, &mut pick);
     }
+    for u in 0..b.units.len() {
+        crate::vehicle_fire::decide_clearing(b, u);
+    }
     let mut reports = {
         let mut adapter = RangedAdapter { bots, marks: &mut *marks, turn };
         ar::run_ranged_phase(b, &fighters, &mut adapter)
     };
+    for u in 0..b.units.len() {
+        crate::vehicle_fire::finish_clearing(b, u);
+    }
     crate::booby::fire_armed(b); // an armed booby trap goes off once the phase's attacks are resolved (TO:AUE p.109)
     after_phase(b);
     marks(b, turn, "Ranged attacks");

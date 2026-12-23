@@ -307,6 +307,29 @@ impl Mech {
         if let Some(v) = self.bola_hit_turn {
             put!("bola_hit_turn", json!(v));
         }
+        // only in battles with infantry does either matter: an OmniMech alone is saved as it always was
+        if let Some(v) = self.ridden {
+            put!("ridden", json!(v));
+        }
+        if self.omni {
+            put!("omni", json!(true));
+        }
+        if let Some(s) = &self.shift {
+            put!("shift", s.to_json());
+        }
+        // only a unit that is not a 'Mech writes this: a 'Mech's saved form is unchanged (spec G6)
+        match self.kind_data.as_deref() {
+            None => {}
+            Some(crate::unit_kind::KindData::Vehicle(d)) => {
+                put!("unit_kind", d.to_json(&|id| self.addr_of(id)));
+            }
+            Some(crate::unit_kind::KindData::Proto(d)) => {
+                put!("unit_kind", d.to_json());
+            }
+            Some(crate::unit_kind::KindData::Infantry(d)) => {
+                put!("unit_kind", d.to_json(&|id| self.addr_of(id)));
+            }
+        }
         if self.dfa_psr_failed {
             put!("dfa_psr_failed", json!(true));
         }
@@ -369,6 +392,9 @@ impl Mech {
         }
         if let Some(v) = self.turret_last_offset {
             put!("turret_last_offset", json!(v));
+        }
+        if self.suit_taser != [false; 2] {
+            put!("suit_taser", json!(self.suit_taser));
         }
         if let Some(v) = &self.taser_interference_until {
             put!("taser_interference_until", json!(v));
@@ -655,6 +681,15 @@ impl Mech {
         m.primary_dead = v.get("primary_dead").and_then(|x| x.as_bool());
         m.imp_mp = v.get("imp_mp").and_then(|x| x.as_i64());
         m.bola_hit_turn = v.get("bola_hit_turn").and_then(|x| x.as_i64());
+        m.ridden = v.get("ridden").and_then(|x| x.as_bool());
+        m.omni = v.get("omni").and_then(|x| x.as_bool()).unwrap_or(false);
+        m.shift = v.get("shift").filter(|x| !x.is_null()).map(|x| Box::new(crate::convert::Shift::from_json(x)));
+        m.kind_data = v.get("unit_kind").filter(|x| !x.is_null()).map(|x| match x["kind"].as_str() {
+            Some("vehicle") => Box::new(crate::unit_kind::KindData::Vehicle(crate::unit_kind::VehicleData::from_json(x, &|a| ids[a]))),
+            Some("infantry") => Box::new(crate::unit_kind::KindData::Infantry(crate::infantry::InfantryData::from_json(x, &|a| ids[a]))),
+            Some("proto") => Box::new(crate::unit_kind::KindData::Proto(crate::proto::ProtoData::from_json(x))),
+            other => panic!("a saved unit has an unknown kind {:?}", other),
+        });
         m.dfa_psr_failed = v.get("dfa_psr_failed").and_then(|x| x.as_bool()).unwrap_or(false);
         m.magma_entered = v.get("magma_entered").map(|x| x.as_array().unwrap().iter().map(|p| (p[0].as_str().unwrap().to_string(), p[1].as_str().unwrap().to_string())).collect());
         m.other_unit_hexes = v.get("other_unit_hexes").cloned();
@@ -683,6 +718,9 @@ impl Mech {
         m.severed_seen = v.get("severed_seen").map(strs);
         m.bv_built = v.get("_bv_built").and_then(|x| x.as_i64());
         m.turret_last_offset = v.get("turret_last_offset").and_then(|x| x.as_i64());
+        if let Some(a) = v.get("suit_taser").and_then(|x| x.as_array()) {
+            m.suit_taser = [0, 1].map(|i| a[i].as_bool().unwrap_or(false));
+        }
         m.taser_interference_until = v.get("taser_interference_until").map(|x| x.as_i64());
         m.taser_shutdown_until = v.get("taser_shutdown_until").map(|x| x.as_i64());
         m.tsemp_hits = v.get("tsemp_hits").map(|x| x.as_array().unwrap().iter().map(|n| n.as_i64().unwrap()).collect());

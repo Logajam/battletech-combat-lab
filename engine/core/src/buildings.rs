@@ -95,7 +95,7 @@ impl Building {
 }
 
 /// What one 'Mech may do with buildings, part of its movement limits (`terrain_rules::GroundLimit`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Limit {
     /// the strongest class it can force its way into, as `Class::rank`: its weight class, one more with working triple-strength myomer (p.133)
     pub entry: i64,
@@ -104,9 +104,32 @@ pub struct Limit {
     pub tons: i64,
 }
 
+/// What a mover that never goes into a building has: no class, not even a civilian one (whose rank is 0).
+pub const NEVER: i64 = -1;
+
+impl Default for Limit {
+    fn default() -> Limit {
+        Limit { entry: NEVER, weight: 0, tons: 0 }
+    }
+}
+
+/// Does this unit go into buildings at all? Only a 'Mech (the owner, 2026-12-22: "works with mechs only, with other units not being able to enter
+/// buildings"). Infantry that clings to a 'Mech is carried in with it, and may be shaken off in there; it walks out like anywhere else.
+pub fn goes_in(m: &Mech) -> bool {
+    !crate::convert::driven(m) // (nor a QuadVee on its tracks or an AirMech in the air)
+}
+
+/// Does `u` put its weight on what it stands on? Not in the air, and not while it rides on somebody.
+fn rests(b: &Battle, u: UnitId) -> bool {
+    b.units[u].airborne().is_none() && !crate::carriers::attached(b, u)
+}
+
 pub fn limit_of(m: &Mech) -> Limit {
     let tons = m.mass.unwrap_or(0);
     let class = crate::grapple::weight_class(tons).max(1);
+    if !goes_in(m) {
+        return Limit { entry: NEVER, weight: class, tons };
+    }
     Limit { entry: class + if m.tsm_active { 1 } else { 0 }, weight: if is_quad(m) { (class - 1).max(1) } else { class }, tons }
 }
 
@@ -224,6 +247,9 @@ pub fn half_inside(b: &Battle, u: UnitId) -> bool {
 /// The other place of the same building that `u` standing where it is leaves no room in: a Level 1 building holds one 'Mech, inside or on the
 /// roof (p.132), and a superheavy standing inside a Level 1 or 2 building reaches through its roof (p.241).
 pub fn also_full(b: &Battle, u: UnitId) -> Option<String> {
+    if !rests(b, u) {
+        return None;
+    }
     let label = b.units[u].hex.as_deref()?;
     let bl = at(&b.board, label)?;
     let through = is_superheavy(&b.units[u]) && !b.units[u].prone && is_inside_label(label);
@@ -233,6 +259,9 @@ pub fn also_full(b: &Battle, u: UnitId) -> Option<String> {
 /// The places `u` may not end a move in because of who stands in the other place of the same building (p.132, p.241): the other half of every
 /// building another unit fills, and, for a superheavy, the inside of a Level 1 or 2 building with a 'Mech on its roof.
 pub fn closed_to(b: &Battle, u: UnitId) -> Vec<String> {
+    if b.units[u].airborne().is_some() || b.units[u].vehicle().is_some_and(|v| v.flight.is_some()) {
+        return Vec::new(); // it passes over them (hex_share.rs counts who is at its own elevation)
+    }
     let big = is_superheavy(&b.units[u]);
     (0..b.units.len())
         .filter(|&o| o != u && !b.units[o].destroyed)
@@ -245,20 +274,30 @@ pub fn closed_to(b: &Battle, u: UnitId) -> Vec<String> {
 
 /// May `u` start the battle at hex `label`? Not on a roof that would not hold it (p.134): a unit is placed, it does not test the roof first.
 pub fn may_start(b: &Battle, u: UnitId, label: &str) -> bool {
-    at(&b.board, label).is_none_or(|bl| bl.class != Class::Civilian && limit_of(&b.units[u]).weight <= bl.class.rank())
+    b.units[u].airborne().is_some() || at(&b.board, label).is_none_or(|bl| bl.class != Class::Civilian && limit_of(&b.units[u]).weight <= bl.class.rank())
 }
 
 /// `u` walks onto the board from off it at edge hex `label` (Core p.37, p.224): the place it comes to and the MP of that step, or None when it
 /// cannot. A building there is entered at ground level, like any other ground move (p.132); its roof is for jumpers. (Without CORE_BUILDINGS a
-/// walk-on may land on the roof: the owner, 2026-12-18, `terrain_rules::walk_on_cost`.)
+/// walk-on may land on the roof: the owner, 2026-12-18, `terrain_rules::walk_on_cost`.) Anything but a 'Mech comes on beside a building or over it.
 pub fn walk_on(b: &Battle, u: UnitId, label: &str) -> Option<(String, i64)> {
-    let place = if at(&b.board, label).is_some() { inside_label(label) } else { label.to_string() };
-    let mut limit = crate::terrain_rules::max_level_change(false, false);
-    if b.board.interiors {
-        limit.buildings = limit_of(&b.units[u]);
-    }
-    let cost = crate::terrain_rules::walk_on_cost(b.board.hexes.get(&place)?, limit, false)?;
+    let place = entry_place(b, u, label)?;
+    let cost = crate::terrain_rules::walk_on_cost(b.board.hexes.get(&place)?, entry_limit(&b.units[u]), false)?;
     Some((place, cost))
+}
+
+/// `walk_on` for a unit with `run` MP to spend: what it can afford, infantry's Minimum Movement included (`move_options::way_on`).
+pub fn way_on(b: &Battle, u: UnitId, label: &str, run: i64) -> Option<(String, i64)> {
+    let place = entry_place(b, u, label)?;
+    let cost = crate::move_options::way_on(&b.units[u], b.board.hexes.get(&place)?, run)?;
+    Some((place, cost))
+}
+
+fn entry_place(b: &Battle, u: UnitId, label: &str) -> Option<String> {
+    if at(&b.board, label).is_none() || b.units[u].airborne().is_some() {
+        return Some(label.to_string());
+    }
+    goes_in(&b.units[u]).then(|| inside_label(label))
 }
 
 /// The label a unit really stands at after a move to `label`: the hex itself once the building it went into is gone.
@@ -288,7 +327,7 @@ pub fn roof_hazard(_from: Option<&Hex>, to: &Hex, limit: &Limit) -> f64 {
 /// with no roll. Its state is (inside, same facing, 1 hex, Run, every running MP): a forced entry is never told apart from it at that cost,
 /// and never better. None: nothing there to enter so, or not enough MP. A superheavy cannot (p.241).
 pub fn careful_entry(b: &Battle, u: UnitId, start: (i64, i64), facing: i64, run: i64) -> Option<crate::move_options::StateKey> {
-    if !b.board.interiors || run < 1 || is_superheavy(&b.units[u]) {
+    if !b.board.interiors || run < 1 || is_superheavy(&b.units[u]) || !goes_in(&b.units[u]) {
         return None;
     }
     let (dx, dy) = hex_geometry::FACING_DELTAS[facing as usize];
@@ -460,7 +499,7 @@ pub fn collapse(b: &mut Battle, label: &str) {
     let mut inside: Vec<UnitId> = Vec::new();
     let mut roof: Vec<UnitId> = Vec::new();
     for u in 0..b.units.len() {
-        if !b.is_destroyed(u) {
+        if !b.is_destroyed(u) && rests(b, u) {
             match b.units[u].hex.as_deref() {
                 Some(h) if h == within => inside.push(u),
                 Some(h) if h == label => roof.push(u),
@@ -520,6 +559,11 @@ pub fn collapse(b: &mut Battle, label: &str) {
 /// Collapse damage: 5-point groupings on the Hit Location Table, from the front; falling damage and physical damage at once (p.137), which is
 /// the armor rules' `Impact`.
 fn rain(b: &mut Battle, u: UnitId, damage: i64) {
+    if !goes_in(&b.units[u]) {
+        // infantry a 'Mech has lost in here: each kind of unit is hurt its own way (movement_attacks.rs)
+        crate::movement_attacks::apply_groups(b, u, damage, "standard", "front", "Collapse", false, None);
+        return;
+    }
     for g in crate::movement_attacks::groupings(damage) {
         if b.is_destroyed(u) {
             return;
@@ -537,6 +581,9 @@ fn rain(b: &mut Battle, u: UnitId, damage: i64) {
 /// `mover`, walking or running, has just stepped to `label` (inside a building, or on a roof). Its `hex` is set here while its player's rolls
 /// are made. Returns why the move stops there, or None when it goes on.
 pub fn stepped(b: &mut Battle, mover: UnitId, label: &str, facing: &str, careful: bool) -> Option<&'static str> {
+    if !rests(b, mover) {
+        return None;
+    }
     let bl = at(&b.board, label)?;
     let (was, was_facing) = (b.units[mover].hex.clone(), b.units[mover].facing.clone());
     b.units[mover].hex = Some(label.to_string());
@@ -606,7 +653,7 @@ fn overloads(b: &mut Battle, u: UnitId, label: &str) -> bool {
 /// from above, inside is a forced entry that always gets in and always strains the building (pp.78, 133, 136).
 pub fn arrived(b: &mut Battle, u: UnitId, label: &str, jumped: bool) {
     let Some(bl) = at(&b.board, label) else { return };
-    if b.is_destroyed(u) {
+    if b.is_destroyed(u) || !rests(b, u) {
         return;
     }
     let nm = name(b, u);
@@ -646,6 +693,16 @@ pub fn jump_breaks(board: &Board, from: &str, to: &str, jump_mp: i64) -> Vec<Str
         }
     }
     out
+}
+
+/// May `u`, no 'Mech, jump from `from` to `to`? Only a 'Mech crashes through a civilian building it cannot clear (p.132); to anybody else it is a building
+/// like any other, in the way when it is too high.
+pub fn clears(b: &Battle, u: UnitId, from: (i64, i64), to: (i64, i64), jump_mp: i64) -> bool {
+    if !b.board.interiors || goes_in(&b.units[u]) {
+        return true;
+    }
+    let label = |h: (i64, i64)| hex_geometry::hex_label(h.0, h.1).unwrap_or_default();
+    jump_breaks(&b.board, &label(from), &label(to), jump_mp).is_empty()
 }
 
 /// `u` is thrown at a wall at ground level (p.131): an immediate Destroy Check. True: the wall gives way, and the 'Mech is in its hex as it comes

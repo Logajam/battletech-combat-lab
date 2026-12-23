@@ -588,9 +588,10 @@ fn torpedo_part_sub(key: &str) -> String {
     out
 }
 
-pub const ANATOMY_COMPONENTS: [&str; 13] = [
+pub const ANATOMY_COMPONENTS: [&str; 16] = [
     "CASE", "CASE II", "Sensors", "Life Support", "Heat Sink", "Shoulder", "Upper Arm Actuator", "Lower Arm Actuator",
     "Hand Actuator", "Hip", "Upper Leg Actuator", "Lower Leg Actuator", "Foot Actuator",
+    "Landing Gear", "Avionics", "Bomb Bay", // a LAM's (IO p.113)
 ];
 
 pub const ENGINE_NAMES: [&str; 6] = ["Fusion Engine", "XL Engine", "Light Engine", "Compact Engine", "ICE Engine", "Engine"];

@@ -58,9 +58,19 @@ pub fn los_parts(trace: &LOSTrace, b: &Battle, with_cover: bool) -> Parts {
 /// The firing conditions' items for one attacker (the same four as `attack_resolution::firing_conditions` adds up).
 pub fn condition_parts(b: &mut Battle, a: UnitId) -> Parts {
     let mut p: Parts = Vec::new();
+    if b.units[a].vehicle().is_some() {
+        return crate::vehicle_fire::condition_parts(b, a);
+    }
+    if b.units[a].infantry().is_some() {
+        return crate::infantry_fire::condition_parts(b, a);
+    }
+    if b.units[a].proto().is_some() {
+        return crate::proto::condition_parts(b, a);
+    }
     put(&mut p, "damaged sensors", crate::attack_resolution::sensor_modifier(&b.units[a]).unwrap_or(0));
     put(&mut p, "firing while prone", crate::attack_resolution::prone_fire(b, a).map_or(0, |x| x.0));
-    put(&mut p, "tripod gunner out", crate::mech_state::tripod_gunner_modifier(&b.units[a]));
+    put(&mut p, if crate::convert::two_crew(&b.units[a]) { "the pilot fires, the gunner is out" } else { "tripod gunner out" }, crate::mech_state::tripod_gunner_modifier(&b.units[a]));
+    put(&mut p, "converting", crate::convert::firing_modifier(&b.units[a]));
     put(&mut p, "haywire pod", if crate::electronics::haywire_on(&b.units[a]) { 1 } else { 0 });
     p
 }
@@ -74,9 +84,9 @@ pub fn close(mut p: Parts, total: i64, label: &str) -> Parts {
 
 /// The G.A.T.O.R. letter of an item (Core p.63): G gunnery, A attacker movement, T target movement, R range, O everything else.
 pub fn letter(label: &str) -> &'static str {
-    if label == "gunnery skill" || label == "piloting skill" {
+    if ["gunnery skill", "piloting skill", "driving skill", "frenzy"].contains(&label) {
         "G"
-    } else if ["you stood still", "you walked", "you ran", "you jumped"].iter().any(|m| label == *m) || label.starts_with("you moved") {
+    } else if ["you stood still", "you walked", "you ran", "you jumped", "you cruised"].iter().any(|m| label == *m) || label.starts_with("you moved") {
         "A"
     } else if label == "target's movement" || label == "a hex is an immobile target" {
         "T"
@@ -102,4 +112,25 @@ pub fn text(p: &Parts) -> String {
     let rank = |c: &str| "GATOR".find(c).unwrap_or(9);
     v.sort_by_key(|x| rank(x.0));
     v.iter().map(|(c, l, n)| format!("{} {} {}", c, l, n)).collect::<Vec<_>>().join(" + ")
+}
+
+/// The second skill's name: a crew drives where a MechWarrior pilots.
+pub fn skill_word(m: &crate::mech_state::Mech) -> &'static str {
+    if m.vehicle().is_some() { "driving skill" } else { "piloting skill" }
+}
+
+/// "you walked", "you moved at flank": how the attacker moved, in its own words.
+pub fn you_moved(m: &crate::mech_state::Mech) -> String {
+    let vehicle = m.vehicle().is_some() || crate::airmech::flew(m);
+    if m.infantry().is_some() {
+        return "you moved".to_string();
+    }
+    let how = match m.move_mode.as_str() {
+        "Stand Still" => "stood still".to_string(),
+        "Walk" => if vehicle { "cruised" } else { "walked" }.to_string(),
+        "Run" => if vehicle { "moved at flank" } else { "ran" }.to_string(),
+        "Jump" => "jumped".to_string(),
+        other => other.to_lowercase(),
+    };
+    format!("you {}", how)
 }

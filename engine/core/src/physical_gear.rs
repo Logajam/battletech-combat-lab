@@ -45,7 +45,7 @@ pub fn talon_legs(mech: &Mech) -> Vec<String> {
 
 pub fn dfa_talons(mech: &Mech) -> bool {
     let need = if mech.leg_locations.len() > 2 { 2 } else { mech.leg_locations.len() };
-    talon_legs(mech).len() >= need
+    need > 0 && talon_legs(mech).len() >= need
 }
 
 pub fn with_talons(damage: i64) -> i64 {

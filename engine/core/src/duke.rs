@@ -165,7 +165,7 @@ pub fn arc_bonus(side: &str, on: bool) -> f64 {
     }
     match side {
         "rear" => REAR_BONUS,
-        "left" | "right" => SIDE_BONUS,
+        "left" | "right" | "front left" | "front right" | "rear left" | "rear right" => SIDE_BONUS,
         _ => 1.0,
     }
 }
@@ -265,7 +265,7 @@ pub fn choose_movement(b: &mut Battle, mover: UnitId, other: UnitId, moves_first
     }
     let mut exclude = move_options::occupied_hexes(b, mover, other);
     for u in 0..b.units.len() {
-        if u != mover && b.units[u].hex.is_some() && !b.is_destroyed(u) {
+        if u != mover && b.units[u].hex.is_some() && b.units[u].hex != b.units[mover].hex && !b.is_destroyed(u) {
             exclude.insert(xy(b, u).unwrap());
         }
     }

@@ -318,3 +318,42 @@ pub fn stub_unconfirmed_weapon_data(b: &mut Battle, u: usize) {
         }
     }
 }
+
+/// A vehicle's Weapon Destroyed result (TW p.195): which weapon goes. The vehicle's own player gives up the weakest, the attacker takes the
+/// strongest (by damage a shot; equal: the first mounted).
+pub fn stub_weapon_destroyed(b: &mut Battle, u: usize, pool: &[usize], own: bool) -> usize {
+    let worth = |w: usize| crate::expected_damage::expected_damage_per_hit(b, u, w, 0).map_or(0.0, |d| d.f());
+    let mut best = (pool[0], worth(pool[0]));
+    for &w in &pool[1..] {
+        let v = worth(w);
+        if (own && v < best.1) || (!own && v > best.1) {
+            best = (w, v);
+        }
+    }
+    let line = format!("{}'s {} is given up by {}", b.units[u].side_name.clone().unwrap_or_default(), b.units[u].items[best.0].name, if own { "its own player (the weakest)" } else { "the attacker (the strongest)" });
+    b.warn_stub("weapon_destroyed", &line);
+    best.0
+}
+
+/// Does a vehicle's crew spend this Weapon Attack Phase clearing a stuck turret or a malfunction (TW pp.195-196)? Yes when what it could fire
+/// now, at the enemies its weapons bear on, is worth less than half of all it carries in working order.
+pub fn stub_clear_jam(b: &mut Battle, u: usize) -> bool {
+    let weapons: Vec<usize> = crate::damage_resolution::get_weapons(&b.units[u]).into_iter().filter(|w| crate::vehicle_crits::weapon_works(&b.units[u], *w)).collect();
+    let worth: Vec<(usize, f64)> = weapons.iter().map(|w| (*w, crate::expected_damage::expected_damage_per_hit(b, u, *w, 0).map_or(0.0, |d| d.f()))).collect();
+    let all: f64 = worth.iter().map(|x| x.1).sum();
+    let team = b.units[u].team.clone();
+    let foes: Vec<usize> = (0..b.units.len()).filter(|f| b.units[*f].team != team && !b.units[*f].destroyed && b.units[*f].hex.is_some()).collect();
+    let mut best: f64 = 0.0;
+    for f in foes {
+        if b.units[u].hex.is_none() {
+            break;
+        }
+        if let Some((tns, _, _)) = crate::attack_resolution::weapon_attack_tns(b, u, f, &weapons, false) {
+            best = best.max(tns.iter().filter(|(_, tn)| *tn <= 12).map(|(w, _)| worth.iter().find(|x| x.0 == *w).map_or(0.0, |x| x.1)).sum());
+        }
+    }
+    let clears = all > 0.0 && best < all / 2.0;
+    let line = format!("{}: {:.1} of {:.1} damage can be fired now -> {}", b.units[u].side_name.clone().unwrap_or_default(), best, all, if clears { "clears the jam" } else { "fires on" });
+    b.warn_stub("clear_jam", &line);
+    clears
+}

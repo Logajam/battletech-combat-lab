@@ -115,6 +115,11 @@ pub fn vsp_modifier(bracket: Option<&str>) -> i64 {
 
 /// The weapon's own to-hit modifier (p.185 lasers, p.184 silver bullet, p.187 rockets, p.189 M-pods).
 pub fn weapon_tn_modifier(b: &mut Battle, u: UnitId, w: ItemId, bracket: Option<&str>) -> i64 {
+    if b.units[u].kind_data.is_some() {
+        if let Some(n) = crate::infantry_fire::own_modifier(&b.units[u], w, bracket) {
+            return n;
+        }
+    }
     // the name decides it: kept on the item after the first asking
     let fixed = match b.units[u].items[w].memo.tn_modifier {
         Some(f) => f,

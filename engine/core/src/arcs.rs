@@ -173,7 +173,7 @@ pub fn turret_locked(mech: &Mech) -> bool {
 }
 
 pub fn can_flip_arms(mech: &Mech) -> bool {
-    if mech.mech_type == "quad" || mech.mech_type == "quadvee" || !["Left Arm", "Right Arm"].iter().all(|a| mech.crits.contains_key(*a)) {
+    if mech.proto().is_some() || mech.mech_type == "quad" || mech.mech_type == "quadvee" || !["Left Arm", "Right Arm"].iter().all(|a| mech.crits.contains_key(*a)) {
         return false;
     }
     for arm in ["Left Arm", "Right Arm"] {
@@ -200,9 +200,35 @@ pub fn can_flip_arms(mech: &Mech) -> bool {
     !seen.values().any(|locs| locs.iter().any(|l| *l == "Left Arm" || *l == "Right Arm") && locs.iter().any(|l| *l != "Left Arm" && *l != "Right Arm"))
 }
 
+/// The offsets of a vehicle's front turret (TO:AUE p.159: never to the rear) and of its main one (TW p.99: any hexside).
+const FRONT_TURRET: [i64; 5] = [0, -1, 1, -2, 2];
+const TURRET: [i64; 6] = [0, -1, 1, -2, 2, 3];
+
+/// A VEHICLE'S TURRET IS ITS TWIST (TW pp.98-99, 192: a turning turret counts exactly as a torso twist): `ArcAction::twist` is the hexside the
+/// main turret points at, and `ArcAction::turret` the front turret's, on the few vehicles with two. A stuck turret stays where it points.
+fn vehicle_turret_offsets(v: &crate::unit_kind::VehicleData, location: &str, all: &[i64]) -> Vec<i64> {
+    match v.turret(location) {
+        None => vec![0],
+        Some(t) if t.jammed || t.locked => vec![t.pointing],
+        Some(_) => all.to_vec(),
+    }
+}
+
 pub fn twist_offsets(mech: &Mech) -> Vec<i64> {
-    if mech.prone || mech.mech_type == "quad" || mech.mech_type == "quadvee" {
-        return vec![0];
+    if mech.infantry().is_some() {
+        return vec![0]; // it fires all around (TW p.215)
+    }
+    if let Some(v) = mech.vehicle() {
+        return vehicle_turret_offsets(v, "Turret", &TURRET);
+    }
+    if mech.proto().is_some_and(|d| d.quad) || crate::proto::legless(mech) {
+        return vec![0]; // (TW p.186: without legs it cannot twist)
+    }
+    if mech.mech_type == "quadvee" {
+        return crate::convert::twists(mech);
+    }
+    if mech.prone || mech.mech_type == "quad" || crate::airmech::air(mech) {
+        return vec![0]; // (an AirMech cannot turn its torso: IO p.112)
     }
     if mech.mech_type == "tripod" {
         return vec![0, -1, 1, -2, 2, 3];
@@ -217,6 +243,17 @@ pub fn current_action(mech: &Mech) -> ArcAction {
 /// Every ArcAction the mech may declare now, no change first.
 pub fn arc_options(mech: &Mech, phase: &str) -> Vec<ArcAction> {
     let mut turret_offsets: Vec<Option<i64>> = vec![None];
+    if mech.infantry().is_some() {
+        return vec![no_action()];
+    }
+    if let Some(v) = mech.vehicle() {
+        if phase != "ranged" || mech.arc_action_locked.unwrap_or(false) {
+            return vec![current_action(mech)];
+        }
+        if v.turret("Front Turret").is_some() {
+            turret_offsets = vehicle_turret_offsets(v, "Front Turret", &FRONT_TURRET).into_iter().map(Some).collect();
+        }
+    }
     if has_quad_turret(mech) {
         turret_offsets = if turret_locked(mech) { vec![Some(mech.turret_last_offset.unwrap_or(0))] } else { vec![Some(0), Some(-1), Some(1), Some(-2), Some(2), Some(3)] };
     }
@@ -239,7 +276,13 @@ pub fn arc_options(mech: &Mech, phase: &str) -> Vec<ArcAction> {
 }
 
 /// (leg location, offset of its forward arc from the facing) - plus ("turret:<loc>", offset) for each locked turret.
+///
+/// A vehicle has no legs: its list says which way its HULL looks, whatever its turret does ("hull0" straight ahead, "hull-1" one hexside left...).
+/// The side and rear arcs are read off these (`hull_arc`).
 pub fn leg_offsets(mech: &Mech) -> Vec<(String, i64)> {
+    if mech.vehicle().is_some() {
+        return [0i64, -1, 1, -2, 2].iter().map(|o| (format!("hull{}", o), *o)).collect();
+    }
     let mut out: Vec<(String, i64)> = if mech.mech_type == "tripod" {
         mech.leg_locations.iter().map(|l| (l.clone(), tripod_leg_offset(l))).collect()
     } else {
@@ -316,10 +359,49 @@ pub fn weapon_class(mech: &Mech, weapon: ItemId, locations: &[String]) -> std::b
         match first.as_str() {
             "Left Arm" => return "left_arm".into(),
             "Right Arm" => return "right_arm".into(),
+            // a ProtoMech's main gun: a quad's fires all around, a biped's wherever either arm could (TW p.184, IO p.100)
+            crate::proto::MAIN_GUN => return if mech.proto().is_some_and(|d| d.quad) { "all_round" } else { "main_gun" }.into(),
             _ => {}
         }
     }
     "torso".into()
+}
+
+/// The arc of a vehicle's hull the target is in: a forward arc is 120 degrees wide, so the three turned hexsides that see the target say it exactly.
+fn hull_arc(key: &ArcKey) -> i64 {
+    let sees = |o: &str| key.legs_forward.contains(o);
+    if sees("hull0") {
+        FORWARD
+    } else if sees("hull-1") {
+        LEFT
+    } else if sees("hull1") {
+        RIGHT
+    } else {
+        REAR
+    }
+}
+
+/// Can a weapon mounted at `location` of a vehicle fire at a target seen as `key` (TW pp.104-106; two turrets and sponsons TO:AUE pp.159-160)?
+fn vehicle_weapon_bears(mech: &Mech, weapon: ItemId, location: &str, key: &ArcKey) -> bool {
+    let hull = hull_arc(key);
+    let v = mech.vehicle().expect("a vehicle");
+    if v.sponsons.contains(&weapon) {
+        // a sponson covers its whole side, dead ahead and dead astern included
+        return match location {
+            "Left" | "Front Left" | "Rear Left" => key.legs_forward.contains("hull-1") || key.legs_forward.contains("hull-2"),
+            "Right" | "Front Right" | "Rear Right" => key.legs_forward.contains("hull1") || key.legs_forward.contains("hull2"),
+            other => panic!("a sponson weapon at {:?}", other),
+        };
+    }
+    match location {
+        "Turret" => key.torso_arc == FORWARD,
+        "Front Turret" => key.turret_forward == Some(true) && hull != REAR,
+        "Front" | "Body" => hull == FORWARD,
+        "Left" | "Front Left" | "Rear Left" => hull == LEFT,
+        "Right" | "Front Right" | "Rear Right" => hull == RIGHT,
+        "Rear" => hull == REAR,
+        other => panic!("no firing arc for a vehicle's weapon at {:?}", other),
+    }
 }
 
 /// Ids of `weapons` that cannot fire at a target seen as `key`.
@@ -327,6 +409,20 @@ pub fn unavailable(mech: &Mech, weapons: &[ItemId], locations_by_weapon: &HashMa
     let mut blocked = HashSet::default();
     let torso_arc = key.torso_arc;
     let empty: Vec<String> = Vec::new();
+    if let Some(d) = mech.infantry() {
+        // men fire all around; an artillery piece has a facing (TO:AUE p.123)
+        blocked.extend(d.pieces.iter().filter(|p| p.artillery && torso_arc != FORWARD).map(|p| p.item));
+        return blocked;
+    }
+    if mech.vehicle().is_some() {
+        for &w in weapons {
+            let bears = locations_by_weapon.get(&w).and_then(|l| l.first()).is_some_and(|l| vehicle_weapon_bears(mech, w, l, key));
+            if !bears {
+                blocked.insert(w);
+            }
+        }
+        return blocked;
+    }
     for &w in weapons {
         let locs = locations_by_weapon.get(&w).unwrap_or(&empty);
         let kind = weapon_class(mech, w, locs);
@@ -344,6 +440,10 @@ pub fn unavailable(mech: &Mech, weapons: &[ItemId], locations_by_weapon: &HashMa
             torso_arc == FORWARD || torso_arc == LEFT
         } else if kind == "right_arm" {
             torso_arc == FORWARD || torso_arc == RIGHT
+        } else if kind == "main_gun" {
+            torso_arc != REAR
+        } else if kind == "all_round" {
+            true
         } else {
             torso_arc == FORWARD
         };
@@ -385,11 +485,37 @@ pub fn declare(mech: &mut Mech, action: ArcAction) {
     if let Some(Turret::Offset(t)) = &action.turret {
         mech.turret_last_offset = Some(*t);
     }
+    if let Some(v) = mech.vehicle_mut() {
+        // where each turret points now: a critical hit may leave it stuck there (TW p.195)
+        for t in v.turrets.iter_mut() {
+            t.pointing = match (t.location.as_str(), &action.turret) {
+                ("Front Turret", Some(Turret::Offset(o))) => *o,
+                ("Front Turret", _) => 0,
+                _ => action.twist,
+            };
+        }
+        if matches!(action.turret, Some(Turret::Offset(o)) if o != 0) {
+            mech.arc_action_locked = Some(true);
+        }
+    }
     mech.arc_action = Some(action);
 }
 
 /// End Phase: the torso turns forward and reversed arms return.
 pub fn end_turn(mech: &mut Mech) {
+    if let Some(v) = mech.vehicle_mut() {
+        // the turrets turn forward again, unless stuck (TW p.99)
+        for t in v.turrets.iter_mut().filter(|t| !t.jammed && !t.locked) {
+            t.pointing = 0;
+        }
+        let at = |l: &str| v.turret(l).map(|t| t.pointing);
+        let (main, front) = (at("Turret").unwrap_or(0), at("Front Turret"));
+        mech.arc_action = Some(ArcAction { twist: main, flip: false, turret: front.map(Turret::Offset) });
+        mech.torso_twist = Some(main);
+        mech.arms_flipped = Some(false);
+        mech.arc_action_locked = Some(false);
+        return;
+    }
     let turret = current_action(mech).turret;
     mech.arc_action = Some(ArcAction { twist: 0, flip: false, turret });
     mech.torso_twist = Some(0);
@@ -397,9 +523,12 @@ pub fn end_turn(mech: &mut Mech) {
     mech.arc_action_locked = Some(false);
 }
 
-pub fn describe(action: &ArcAction) -> String {
+pub fn describe(mech: &Mech, action: &ArcAction) -> String {
     let mut parts: Vec<String> = Vec::new();
-    if action.twist != 0 {
+    let vehicle = mech.vehicle().is_some();
+    if vehicle && action.twist != 0 {
+        parts.push(if action.twist == 3 { "turns its turret to the rear".to_string() } else { format!("turns its turret {} hexside{} {}", action.twist.abs(), if action.twist.abs() > 1 { "s" } else { "" }, if action.twist > 0 { "right" } else { "left" }) });
+    } else if action.twist != 0 {
         parts.push(format!("twists its torso {} hexside{} {}", action.twist.abs(), if action.twist.abs() > 1 { "s" } else { "" }, if action.twist > 0 { "right" } else { "left" }));
     }
     if action.flip {
@@ -407,7 +536,7 @@ pub fn describe(action: &ArcAction) -> String {
     }
     if let Some(Turret::Offset(t)) = &action.turret {
         if *t != 0 {
-            parts.push(format!("turns its turret {} {}", t.abs(), if *t > 0 { "right" } else { "left" }));
+            parts.push(format!("turns its {} {} {}", if vehicle { "front turret" } else { "turret" }, t.abs(), if *t > 0 { "right" } else { "left" }));
         }
     }
     parts.join(" and ")

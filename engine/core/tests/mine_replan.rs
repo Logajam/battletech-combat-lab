@@ -83,7 +83,7 @@ impl BotSet for FallsOnAFriend {
             self.told.push((held.as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect(), b.units[1].hex.clone().unwrap()));
             return (None, "stays".into(), PathGate::default());
         }
-        let pick = Pick { hex: "0507".into(), facing: "N".into(), mode: "Run".into(), fc: 2, mp_spent: 3, charge: false, dfa: false, route: None, entry: None, stand: None };
+        let pick = Pick { hex: "0507".into(), facing: "N".into(), mode: "Run".into(), fc: 2, mp_spent: 3, charge: false, dfa: false, route: None, entry: None, stand: None, on: None };
         (Some(pick), "through the friend's hex".into(), PathGate { psrs: Some(1), hazard: None })
     }
 }

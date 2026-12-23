@@ -109,6 +109,7 @@ pub fn designate_hex(b: &mut Battle, attacker: UnitId, hex: &str) {
     let Some(h) = hex_targets(b, attacker).into_iter().find(|h| h.hex == hex) else { return };
     let a_name = b.units[attacker].side_name.clone().unwrap_or_default();
     let roll = b.roll_2d6();
+    note_use(b, attacker, h.weapon);
     let wn = b.units[attacker].items[h.weapon].name.clone();
     b.log(format!("  [TAG] {}'s {} -> hex {}: needs {}, rolled {} -> {}", a_name, wn, hex, h.tn, roll, if roll >= h.tn { "DESIGNATED for this turn (p.200)" } else { "miss" }));
     if roll >= h.tn {
@@ -138,9 +139,21 @@ fn can_designate(b: &mut Battle, attacker: UnitId) -> bool {
         || b.units[attacker].dfa.is_some())
 }
 
+/// The number to designate the unit itself. Infantry cannot be designated (TW p.142): only the hex it stands in.
+fn at_unit(b: &mut Battle, attacker: UnitId, target: UnitId, live: &[usize]) -> Option<(i64, usize, String)> {
+    if b.units[target].infantry().is_some() { None } else { single_attack_tn(b, attacker, target, live, false) }
+}
+
+/// Infantry that has used its TAG makes no leg or swarm attack this turn (TW p.220; `anti_mech::number`).
+fn note_use(b: &mut Battle, attacker: UnitId, weapon: usize) {
+    if b.units[attacker].infantry().is_some() {
+        b.units[attacker].weapons_fired_this_turn.get_or_insert_with(Default::default).insert(weapon);
+    }
+}
+
 /// The enemies `attacker` could TAG now, with their to-hit numbers (for a person's choice).
 pub fn candidates(b: &mut Battle, attacker: UnitId) -> Vec<TagCandidate> {
-    if !can_designate(b, attacker) {
+    if !can_designate(b, attacker) || b.units[attacker].hex.is_none() {
         return Vec::new();
     }
     let live = tags(b, attacker);
@@ -149,7 +162,7 @@ pub fn candidates(b: &mut Battle, attacker: UnitId) -> Vec<TagCandidate> {
         if b.is_destroyed(t) || b.units[t].hex.is_none() {
             continue;
         }
-        let m = single_attack_tn(b, attacker, t, &live, false).map(|x| x.0);
+        let m = at_unit(b, attacker, t, &live).map(|x| x.0);
         let h = single_attack_tn(b, attacker, t, &live, true).map(|x| x.0);
         if m.is_some() || h.is_some() {
             out.push(TagCandidate { target: t, tn_mech: m, tn_hex: h });
@@ -203,7 +216,7 @@ pub fn twist_stances(b: &mut Battle, attacker: UnitId) -> Vec<TagStance> {
 pub fn declare_stance(b: &mut Battle, attacker: UnitId, action: &ArcAction) {
     crate::arcs::declare(&mut b.units[attacker], action.clone());
     let a_name = b.units[attacker].side_name.clone().unwrap_or_default();
-    b.log(format!("  [TAG] {} {} before firing TAG; it stands for the rest of the turn (Core p.53).", a_name, crate::arcs::describe(action)));
+    b.log(format!("  [TAG] {} {} before firing TAG; it stands for the rest of the turn (Core p.53).", a_name, crate::arcs::describe(&b.units[attacker], action)));
 }
 
 /// The Devices step of the TAG phase, run before the TAG designations (Daniel, 2026-12-10: chaff pods and mine dispensers are used in the TAG phase,
@@ -279,7 +292,7 @@ fn designate(b: &mut Battle, attacker: UnitId, target: UnitId) {
     if !crate::stubs::stub_fire_tag(b, &a_name, useful) {
         return;
     }
-    let at_mech = single_attack_tn(b, attacker, target, &live, false);
+    let at_mech = at_unit(b, attacker, target, &live);
     let at_hex = single_attack_tn(b, attacker, target, &live, true);
     if at_mech.is_none() && at_hex.is_none() {
         b.log(format!("  [TAG] {} can't designate {} (no LOS, range or arc).", a_name, t_name));
@@ -292,7 +305,7 @@ fn designate(b: &mut Battle, attacker: UnitId, target: UnitId) {
 /// A person's designation: `aim` "mech" or "hex" of `target`.
 fn designate_with(b: &mut Battle, attacker: UnitId, target: UnitId, aim: &'static str) {
     let live = tags(b, attacker);
-    let at_mech = single_attack_tn(b, attacker, target, &live, false);
+    let at_mech = at_unit(b, attacker, target, &live);
     let at_hex = single_attack_tn(b, attacker, target, &live, true);
     if (aim == "hex" && at_hex.is_none()) || (aim != "hex" && at_mech.is_none()) {
         return;
@@ -304,6 +317,7 @@ fn roll_designation(b: &mut Battle, attacker: UnitId, target: UnitId, aim: &'sta
     let a_name = b.units[attacker].side_name.clone().unwrap_or_default();
     let t_name = b.units[target].side_name.clone().unwrap_or_default();
     let (tn, weapon, note) = if aim == "hex" { at_hex.unwrap() } else { at_mech.unwrap() };
+    note_use(b, attacker, weapon);
     let roll = b.roll_2d6();
     // the number's parts, as the ranged attack lines show theirs (bug B16, Daniel 2026-11-22: "TAG's to-hit number is not expanded";
     // a known change from the answer key, whose test `stage6_battles.rs` was removed 2026-11-24); read only, after the roll

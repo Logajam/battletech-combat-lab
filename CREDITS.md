@@ -31,7 +31,9 @@ the BattleTech community. This project would not exist without their work.
   may not be used for commercial purposes; because the Combat Lab download includes them, the download is
   non-commercial too.
 - **Equipment tables.** `mechsim/equipment.json` and `mechsim/equipment_bv.json` (weapon and equipment stats, Battle
-  Values) were built from MegaMek's equipment data and source code.
+  Values) were built from MegaMek's equipment data and source code; so was `mechsim/infantry.json` (infantry weapons, armor kits,
+  specialists and battle armor gear, by `tools/build_infantry_db.py`).
+  The unit files in `engine/core/tests/vehicles/` are MegaMek Data too, each with its licence header; their story text was left out.
 - **Availability tables** (2026-11-14): `engine/lab/web/availability.json` is MegaMek Data (the `mm-data` repository's
   `data/forcegenerator` era tables and `data/universe/factions`), reduced to a bit mask per 'Mech per era by
   `tools/make_availability.py`, following MegaMek's RAT generator (`RATGenerator.java`). Same licence as above
