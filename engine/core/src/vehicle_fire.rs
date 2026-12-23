@@ -143,7 +143,7 @@ pub fn stabilizer_modifier(m: &Mech, locations: &[String]) -> i64 {
 }
 
 /// Start of the Weapon Attack Phase: does the crew clear a stuck turret or a malfunction instead of firing (`stubs::stub_clear_jam`)?
-pub fn decide_clearing(b: &mut Battle, u: UnitId) {
+pub fn decide_clearing(b: &mut Battle, u: UnitId, bots: &mut dyn crate::orchestrator::BotSet) {
     let turn = b.units[u].turn_number;
     let Some(v) = b.units[u].vehicle_mut() else { return };
     v.clearing = None;
@@ -151,7 +151,7 @@ pub fn decide_clearing(b: &mut Battle, u: UnitId) {
     if (!stuck && v.malfunctions.is_empty()) || b.is_destroyed(u) || silent(&b.units[u]).is_some() {
         return;
     }
-    if crate::stubs::stub_clear_jam(b, u) {
+    if bots.choose_clear_jam(b, u) {
         b.units[u].vehicle_mut().unwrap().clearing = Some(turn);
         let n = b.units[u].side_name.clone().unwrap_or_default();
         b.log(format!("  [Ranged] {}: its crew spends this phase clearing a jam and fires nothing (TW p.195).", n));
