@@ -1,7 +1,7 @@
 # throwaway: pictures of the flyers only; never merged
 name: checks
 on: { push: { branches: ["wip/flyers*"] } }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   web:
     runs-on: ubuntu-latest
@@ -17,6 +17,8 @@ jobs:
         run: |
           export BLD_SHOTS="$RUNNER_TEMP/shots" && mkdir -p "$BLD_SHOTS"
           python tests/check_web_flyers.py 2>&1 | tee "$BLD_SHOTS/out.txt"
-      - uses: actions/upload-artifact@v4
+      - name: put them on a throwaway branch
         if: always()
-        with: { name: shots, path: "${{ runner.temp }}/shots", retention-days: 3 }
+        run: |
+          cd "$RUNNER_TEMP/shots" && git init -q -b p && git add -A && git -c user.name=ci -c user.email=noreply@github.com commit -qm pictures
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" p:refs/heads/pics-${{ github.ref_name }}
