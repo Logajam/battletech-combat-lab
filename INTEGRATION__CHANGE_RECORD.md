@@ -1,3 +1,8 @@
+### 2026-12-23 (CR-EVENT-LINES) - The report and REC's Log: one plain line per event, with Details (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "Unit A moves to hex / Unit B moves to Hex. / A Shoots at B / B shoots at A. / A Punches B / A is at 7 Heat / B is at 0 heat / C Restarts. On each line there is the option for Details.  This will open up the full report with all the dice rolls for that event." ONE READER for both (`play_report.js` `eventsOf`): it only says which of the engine's lines belong to
+which event; a line's Details are those lines, shown as the report always showed them. Over 128 recorded battles (46,586 lines) every line lands in exactly one event; a line it does not know becomes an event of its own. When the report opens and what it holds back is unchanged. REC's Log is the whole battle in those lines; the line of the action on the board is highlighted and a
+tap on a line goes to it. The bots' scoring of their moves, which REC's Log used to print under an action, is not shown any more, nor what a bot plans for the Physical phase, which the report printed. Pinned in `check_web_rec.py`.
+
 ### 2026-12-23 (CR-REC-TEAMS) - REC's Teams tab offers every commander (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "I've yet to figure out how to change the bot for a team", then "Teams makes sense." The tab kept its own list by hand: Human, Gladiator, Princess. It now reads the Team window's Commander list (the engine's `info`), so there is one list and one order. `botLabel` moved to `app_height.js`, which both pages load. A team handed over in turn 3 to each of the
 six bots in turn played to the end. `check_web_play.py` compares the two lists.

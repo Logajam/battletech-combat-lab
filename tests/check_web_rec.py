@@ -79,13 +79,30 @@ const POLICY = (r) => { const k = r.kind;
     const r = await page.evaluate(() => ({ unit: (S.units.find((u) => u.id === S.req.unit) || {}).name, branches: SAVE.events.filter((e) => e.branch).length })), w = await rec();
     ok(r.unit === q.unit && r.branches === 1 && w.n === whole.n, `${name}: another action can be picked instead, still from the whole battle: ` + JSON.stringify([q, r, w]));
   };
+  // THE LINES: the report and REC's Log tell the battle one line per event, in order; Details opens that event's own rolls under it; a tap on a line goes to it
+  const lines = async (tag, name) => {
+    const a = await page.evaluate(() => { const L = S.log, E = eventsOf(L), seen = new Set(E.flatMap((e) => e.at)), kept = (l) => l.trim() && !/Movement select|Firing order|fires in order|back for the Physical/.test(l);
+      return { lost: L.filter((l, i) => kept(l) && !seen.has(i)).slice(0, 3), n: E.length, bad: E.filter((e) => /undefined|NaN|null/.test(eventText(e))).length }; });
+    ok(!a.lost.length && !a.bad && a.n > 20, `${name}: every line of the log belongs to an event: ` + JSON.stringify(a));
+    await page.locator('#tt-tabs [data-tt-tab="report"]').click();
+    const b = await page.evaluate(() => { const T = (q) => [...document.querySelectorAll(q)].map((e) => e.innerText.replace(/\s+/g, ' ').trim()); return { rep: T('#rbody .ev .evt'), log: T('#tt-list .ev .evt'), think: /score \d|utility|Princess \(/.test(document.getElementById('rbody').innerText) }; });
+    ok(b.rep.length > 20 && !b.think && ['runs|walks|cruises|flanks|jumps|stands', 'shoots at', 'is at \\d+ heat'].every((w) => b.rep.some((t) => new RegExp(w).test(t))), `${name}: the report reads as lines: ` + JSON.stringify([b.rep.length, b.rep.slice(0, 9)]));
+    await page.locator('#tt-tabs [data-tt-tab="log"]').click();
+    const k = await page.evaluate(() => TT._st.evs.findIndex((e) => e.k === 'fire' && e.lines.some((l) => /-> HIT/.test(l)))); const row = page.locator(`#tt-list [data-tt-go="${k}"]`);
+    await row.locator('.evt').click(); await page.waitForTimeout(300);
+    const c = await page.evaluate((k) => ({ cur: (document.querySelector('#tt-list .ev.cur') || { dataset: {} }).dataset.ttGo, at: TT._st.steps.indexOf(TT._st.steps[TT._st.evStep[k]]) >= 0 && TT.past() }), k); ok(+c.cur === k && c.at, `${name}: a tap on a line goes to it: ` + JSON.stringify([k, c]));
+    await row.locator('[data-act="ev-details"]').click(); await page.waitForTimeout(200); await shot(tag + '_details');
+    const d = await page.evaluate((k) => { const e = document.querySelector(`#tt-list [data-evd="rec:${k}"]`); return { open: !e.hidden, text: e.innerText.replace(/\s+/g, ' ').slice(0, 160), rolls: (e.innerText.match(/rolled \d+/g) || []).length, want: TT._st.evs[k].lines.filter((l) => /needs \d+.*rolled/.test(l)).length }; }, k);
+    ok(d.open && d.rolls >= d.want && d.want > 0, `${name}: Details shows that event's rolls: ` + JSON.stringify(d));
+    await row.locator('[data-act="ev-details"]').click(); ok(await page.evaluate((k) => document.querySelector(`#tt-list [data-evd="rec:${k}"]`).hidden, k), `${name}: Details closes again`);
+  };
   const recBtn = async () => { await closeRep(); await page.locator('[data-act="rec"]').first().click(); };
   const part = async (name, f) => { try { await f(); } catch (e) { ok(false, `${name}: played through: ` + String(e).slice(0, 500)); await shot(name.replace(/\W+/g, '_') + '_stopped'); } };
   await part('a game being played', async () => {
     // 1. a game still being played
     await start('live'); for (let i = 0; i < 60; i++) { if (!(await stepOnce())) break; if (await page.evaluate(() => __bm.req && __bm.req.kind === 'move_order' && S.log.some((l) => /=== TURN 4/.test(l)))) break; }
     await closeRep(); await page.waitForTimeout(600); await shot('live');
-    const l0 = await page.evaluate(() => ({ kind: __bm.req.kind, save: JSON.parse(localStorage.getItem('bm_save')).orders.events.length })); await recBtn(); await recOpen(); const lw = await rec();
+    const l0 = await page.evaluate(() => ({ kind: __bm.req.kind, save: JSON.parse(localStorage.getItem('bm_save')).orders.events.length })); await recBtn(); await recOpen(); const lw = await rec(); await lines('live', 'a game being played');
     await changeIt('live', 'a game being played', lw); await changeAnother('a game being played', lw);
     await recBtn(); await page.waitForURL(/resume=1|play\.html$/, { timeout: 30000 }); await page.waitForFunction(() => window.__bm && __bm.req && !SAVE.candidate, null, { timeout: 120000 });
     const l1 = await page.evaluate(() => ({ kind: __bm.req.kind, save: JSON.parse(localStorage.getItem('bm_save')).orders.events.length })); await recBtn(); await recOpen();
@@ -96,7 +113,7 @@ const POLICY = (r) => { const k = r.kind;
       await start(n); while (await stepOnce()); await page.waitForTimeout(500); await shot(n + '_end'); await closeRep();
       const e0 = await page.evaluate(() => ({ end: document.getElementById('ask').innerText.split('.')[0], units: JSON.stringify([S.units.map((u) => [u.name, u.hex, u.destroyed]), [...document.querySelectorAll('.echip b')].map((e) => e.innerText)]) }));
       await page.locator('#ask [data-act="rec"]').click(); await recOpen(); const w = await rec();
-      await changeIt(n, name, w); if (n === 'over') await changeAnother(name, w);
+      await lines(n, name); await changeIt(n, name, w); if (n === 'over') await changeAnother(name, w);
       await recBtn(); await page.waitForFunction(() => window.__bm && !SAVE.candidate && (__bm.over || /No (saved )?game/.test(document.getElementById('ask').innerText)), null, { timeout: 120000 }).catch(() => {}); await page.waitForTimeout(600); await shot(n + '_back');
       const e1 = await page.evaluate(() => ({ end: document.getElementById('ask').innerText.split('.')[0], units: JSON.stringify([S.units.map((u) => [u.name, u.hex, u.destroyed]), [...document.querySelectorAll('.echip b')].map((e) => e.innerText)]), over: S.over }));
       ok(e1.over && e1.end === e0.end && e1.units === e0.units, `${name}: closing REC goes back to its end, the damage with it: ` + JSON.stringify([e0.end, e1.end, e0.units === e1.units ? '' : [e0.units, e1.units]]));
@@ -106,7 +123,7 @@ const POLICY = (r) => { const k = r.kind;
     // 4. a replay, with another game waiting in this browser
     await start('replay'); await page.goto(base + '/index.html'); await page.waitForFunction(() => window.LAB_WASM && window.crossOriginIsolated, null, { timeout: 60000 });
     await page.evaluate(async (s) => { localStorage.removeItem('bm_play_setup'); const r = await LAB_WASM.api('history', { setup: s, seed: 11, sim: 1 }); localStorage.setItem('bm_replay', JSON.stringify({ record: r, setup: s, orders: null, seed: r.seed })); localStorage.setItem('bm_save', '{"another":"game"}'); }, SETUPS.replay);
-    await page.goto(base + '/play.html?replay=1&view=top'); await recOpen(); const rw = await rec(); await shot('replay'); await changeIt('replay', 'a replay', rw); await changeAnother('a replay', rw);
+    await page.goto(base + '/play.html?replay=1&view=top'); await recOpen(); const rw = await rec(); await shot('replay'); await lines('replay', 'a replay'); await changeIt('replay', 'a replay', rw); await changeAnother('a replay', rw);
     await recBtn(); await page.waitForURL(/index\.html/, { timeout: 30000 }).catch(() => {});
     await page.waitForFunction(() => { const f = document.getElementById('replay-frame'); try { return f.contentWindow.eval('TT._st.steps.length') > 0; } catch (e) { return false; } }, null, { timeout: 90000 }).catch(() => {});
     const rb = await page.evaluate(() => { const f = document.getElementById('replay-frame'); let n = 0; try { n = f.contentWindow.eval('TT._st.steps.length'); } catch (e) { n = 0; } return { n, save: localStorage.getItem('bm_save') }; });

@@ -217,12 +217,131 @@ function fmtDamage(l, target, st) {
   const big = /destroy|DESTROYED|explo|pilot|Head hit|engine hit|gyro|critical|falls|Through-Armor|cockpit|unconscious/i.test(t);
   return `<div class="rl${big ? " big" : ""}">${esc(t)}</div>`;
 }
+// ONE LINE PER EVENT (the owner, 2026-12-23: "Unit A moves to hex / Unit B moves to Hex. / A Shoots at B / B shoots at A. / A Punches B / A is at 7 Heat / B is at 0
+// heat / C Restarts. On each line there is the option for Details. This will open up the full report with all the dice rolls for that event"). The report and REC's Log
+// read the engine's lines through this one reader. It does not rewrite them: it only says which lines belong together, so an event's Details are its own lines through
+// reportHtmlRaw, as the report always showed them, and a line it does not know becomes an event of its own. No line is lost, except bot reasoning, which is never shown.
+//   {k, sec, turn, u, o, w, at: [the numbers of its lines], lines}; k: turn | init | deploy | move | slip | psr | spot | nolos | fire | swarm | phys | heat | power | crippled | dead | end | line
+const EV_SKIP = /\[Movement select\]|Firing order|fires in order|back for the Physical phase \(plans/;
+function eventsOf(lines) {
+  const evs = []; let cur = null, pend = [], sec = "move", turn = 0, m;
+  const gone = new Set(), twist = {};
+  const add = (e, k, x) => { e.at.push(k); e.lines.push(x); return e; };
+  const open = (k, i, l, more) => { cur = { k, sec, turn, at: [], lines: [], ...more }; evs.push(cur); for (const [j, x] of pend) add(cur, j, x); pend = []; return add(cur, i, l); };
+  const find = (f) => { for (let i = evs.length - 1; i >= 0 && evs[i].turn === turn; i--) if (f(evs[i])) return evs[i]; return null; };
+  lines.forEach((l, i) => {
+    if (!l.trim() || EV_SKIP.test(l)) return;
+    if (/=== TURN/.test(l)) { turn = +(/\d+/.exec(l) || [0])[0]; sec = "move"; open("turn", i, l); cur = null; return; }
+    if (/\[Ranged\]|\[Resolve\]|\[Spot|\[Fire\]|\bAMS\b|Attack Phase PSR/.test(l) && !/Physical Attack Phase/.test(l) && sec !== "phys") sec = "ranged";
+    else if (/\[TAG\]/.test(l)) sec = "tag"; else if (/\[Physical\]/.test(l)) sec = "phys"; else if (/\[Heat\]|\[End\]|-- end of turn/.test(l)) sec = "heat";
+    if (/^\s*Deployment/.test(l)) { if (cur && cur.k === "deploy") add(cur, i, l); else open("deploy", i, l); return; }
+    if (/^\s*Initiative/.test(l)) { open("init", i, l); return; }
+    if ((m = /\[Movement\] (.+?): (?:(\S+)(?: \S+)?|off the board) -> (\S+?)(?: ([A-Z]{1,2}))?, ([A-Z][A-Za-z ]+?)(?: \(\d+ MP, | after \d+ MP \()(\d+) hex/.exec(l))) { open("move", i, l, { u: m[1], to: m[3], mode: m[5], hexes: +m[6] }); return; }
+    if ((m = /\[Movement\] (.+?): still prone at/.exec(l))) { open("move", i, l, { u: m[1], prone: true }); return; }
+    // a sideslip: the roll, and where it ended up
+    if ((m = /\[Movement\] (.+?): sideslip roll leaving/.exec(l))) { open("slip", i, l, { u: m[1] }); return; }
+    if (cur && cur.k === "slip" && /slips into|slipped, and stands/.test(l)) { cur.to = (/(?:slips into|stands at) (\d{4})/.exec(l) || [])[1]; add(cur, i, l); return; }
+    // the throws to get up come before the line of the move they belong to
+    if (/^(Stand attempt|Insufficient MP|Cannot stand|No running MP)/.test(l) || (pend.length && !/^\s*\[(?!STANDARD|[A-Z]+\/)/.test(l) && !/PSR/.test(l))) { pend.push([i, l]); return; }
+    // the pilot's rolls to stay on their feet, with what called for them
+    if (/^PSR trigger|: (?:Movement|Attack|Physical Attack) Phase PSR|^FALL \(|^Automatic fall/.test(l)) {
+      const who = (/^(.+?): .*?Phase PSR/.exec(l) || /^FALL \(.*?\): (.+?) takes/.exec(l) || [])[1];
+      if (!cur || cur.k !== "psr" || (/^PSR trigger/.test(l) && cur.rolled)) open("psr", i, l); else add(cur, i, l);
+      if (who) { cur.rolled = true; cur.u = cur.u || who; } if (/^FALL/.test(l)) cur.fell = true; return;
+    }
+    if ((m = /\[(?:Spot|Ranged)\] (.+?):? spots (.+?) for indirect fire/.exec(l))) { if (cur && cur.k === "spot" && cur.u === m[1]) add(cur, i, l); else open("spot", i, l, { u: m[1], o: m[2] }); return; }
+    if ((m = /\[Ranged\] (.+?): no LOS to (.+?) - holds fire/.exec(l))) { open("nolos", i, l, { u: m[1], o: m[2] }); return; }
+    if ((m = /\[End\] (.+?) is now CRIPPLED/.exec(l))) { open("crippled", i, l, { u: m[1] }); return; }
+    if ((m = /\[Ranged\] (.+?) (?:twists its torso|turns its turret|reverses its arms|flips its arms)/.exec(l))) { (twist[m[1]] = twist[m[1]] || []).push([i, l]); return; }
+    if ((m = /\[Ranged\] (.+?) -> (.+?): range \d/.exec(l))) { pend = twist[m[1]] || []; delete twist[m[1]]; open("fire", i, l, { u: m[1], o: m[2] }); return; }
+    if ((m = /\[Ranged\] (.+?) -> (.+?): (?:declares a|the)? ?SWARM/.exec(l))) { open("swarm", i, l, { u: m[1], o: m[2], w: /declares/.test(l) ? "declares" : "" }); return; }
+    if ((m = /\[Resolve\] (.+?) -> (.+?): /.exec(l))) { const e = find((x) => x.k === "fire" && x.u === m[1] && x.o === m[2]); if (e) add((cur = e), i, l); else open("fire", i, l, { u: m[1], o: m[2] }); return; }
+    if ((m = /\[Physical\] (.+?) -> (.+?): (\w+).*? needs /.exec(l))) {
+      if (cur && cur.k === "phys" && cur.u === m[1] && cur.o === m[2]) add(cur, i, l); else open("phys", i, l, { u: m[1], o: m[2], w: m[3] });
+      return;
+    }
+    // "kick (Left Leg) hits Blue 1's Left Leg for 20.": the attack it was, the first of that kind on that unit whose blow has not landed yet
+    if ((m = /^\s{4}(.+?) hits (.+?) for \d+\.$/.exec(l))) {
+      const hit = (x) => x.lines.filter((q) => q.includes(`: ${m[1]} needs `) && /-> HIT/.test(q)).length, landed = (x) => x.lines.filter((q) => q.startsWith(`    ${m[1]} hits `)).length;
+      const e = evs.find((x) => x.turn === turn && x.k === "phys" && (m[2] === x.o || m[2].startsWith(x.o + "'s")) && hit(x) > landed(x));
+      if (e) { add((cur = e), i, l); return; }
+    }
+    if ((m = /\[Heat\] (.+?): \d+ \+ .* -> (\d+)$/.exec(l))) { open("heat", i, l, { u: m[1], n: +m[2] }); return; }
+    if ((m = /\[Heat\] (.+?): (?:SHUT DOWN|.*(?:restarts|RESTARTED|stays shut down))/.exec(l))) { open("power", i, l, { u: m[1], w: /SHUT DOWN/.test(l) ? "shuts down" : /stays/.test(l) ? "stays shut down" : "restarts" }); return; }
+    if ((m = /\[Heat\] (.+?): /.exec(l)) && cur && cur.u === m[1]) { add(cur, i, l); return; }
+    if ((m = /-- end of turn \d+: (.+?) @ .*?(?:[[ ,]DESTROYED(?: \((.+?)\))?.*)?$/.exec(l))) {
+      if (/[[ ]DESTROYED/.test(l) && !gone.has(m[1])) { gone.add(m[1]); evs.push({ k: "dead", sec, turn, u: m[1], w: m[2] || "", at: [i], lines: [l] }); }
+      const e = find((x) => x.k === "end"); if (e) add((cur = e), i, l); else open("end", i, l); return;
+    }
+    if (/^\s*>>>/.test(l)) { open("line", i, l); cur = null; return; }
+    if (cur && !/^\s{0,2}\[(?!STANDARD|[A-Z]+\/)/.test(l)) { add(cur, i, l); return; }
+    open("line", i, l, { u: (/\] (.+?)(?::| (?:picks up|declares|drops|turns|twists|reverses))/.exec(l) || [])[1] });
+  });
+  // the units gone this turn come before the turn's closing line
+  for (let i = 1; i < evs.length; i++) if (evs[i].k === "dead" && evs[i - 1].k === "end") { const e = evs[i - 1]; evs[i - 1] = evs[i]; evs[i] = e; i = Math.max(0, i - 2); }
+  for (const k of Object.keys(twist)) for (const [i, l] of twist[k]) evs.push({ k: "line", sec: "ranged", turn, u: k, at: [i], lines: [l] });
+  if (pend.length) open("line", pend[0][0], pend.shift()[1]);
+  return evs;
+}
+const EV_MOVE = { Run: "runs", Walk: "walks", Jump: "jumps", Cruise: "cruises", Flank: "flanks" }, EV_HIT = { punch: "punches", kick: "kicks", push: "pushes", charge: "charges" };
+// an event as one plain line (html; the unit names still as the engine writes them)
+function eventText(e) {
+  // a fall names the 'Mech, not the unit: its unit where only one is that 'Mech
+  const who = (n) => { const u = S.units.some((x) => x.name === n) ? [] : S.units.filter((x) => x.mech === n); return u.length === 1 ? u[0].name : n; };
+  const b = (u) => `<b>${esc(who(u))}</b>`, rolls = () => e.lines.filter((l) => / needs -?\d+.*rolled \d+ -> /.test(l)), hits = () => rolls().filter((l) => /-> HIT/.test(l)).length;
+  const dmg = () => e.lines.reduce((s, l) => s + +((/ hit for (\d+):$/.exec(l) || / connect \((\d+) dmg\)/.exec(l) || /^\s{4}\S.* hits .+ for (\d+)\.$/.exec(l) || / takes (\d+) falling damage/.exec(l) || [])[1] || 0), 0);
+  const after = () => { const n = rolls().length, h = hits(), d = dmg(); return n ? `: ${n === 1 ? (h ? "hit" : "missed") : h ? `${h} of ${n} hit` : "all missed"}${d ? `, ${d} damage` : ""}` : ""; };
+  switch (e.k) {
+    case "init": { const m = /Initiative: (.+?) lost the roll/.exec(e.lines[0]); return m ? `${b(m[1])} moves first` : fmtText(e.lines[0]); }
+    case "deploy": return "The units take their places";
+    case "move": { const up = e.lines.some((l) => /is standing|stood up/.test(l)), tried = e.lines.some((l) => /^Stand attempt/.test(l));
+      if (e.prone) return `${b(e.u)} ${tried ? "can't get up" : "stays down"}`;
+      return `${b(e.u)} ${up ? "stands up" : ""}${e.hexes ? `${up ? " and " : ""}${EV_MOVE[e.mode] || "moves"} to ${esc(hexText(e.to))}` : up ? "" : /Still|Stationary/.test(e.mode) ? "stands still" : "turns in place"}`; }
+    case "psr": return `${b(e.u || "The unit")} ${e.fell ? `falls${dmg() ? `: ${dmg()} damage` : ""}` : "stays on its feet"}`;
+    case "slip": return `${b(e.u)} ${e.to ? `sideslips to ${esc(hexText(e.to))}` : e.lines.some((l) => /Failed/.test(l)) ? "sideslips" : "holds its line through the turn"}`;
+    case "swarm": { const l = e.lines[0], d = /does (\d+) damage/.exec(l); return `${b(e.u)} ${e.w ? "goes to swarm" : "swarms"} ${b(e.o)}${d ? `: ${d[1]} damage` : / needs /.test(l) ? (/HIT/.test(l) ? ": holds on" : ": missed") : ""}`; }
+    case "fire": return !rolls().length && e.lines.some((l) => /firing nothing/.test(l)) ? `${b(e.u)} holds its fire` : `${b(e.u)} shoots at ${b(e.o)}${after()}`;
+    case "spot": return `${b(e.u)} spots ${b(e.o)} for indirect fire`;
+    case "nolos": return `${b(e.u)} holds its fire: no line of sight to ${b(e.o)}`;
+    case "crippled": return `${b(e.u)} is crippled`;
+    case "phys": return `${b(e.u)} ${EV_HIT[e.w] || "attacks"} ${b(e.o)}${after()}`;
+    case "heat": return `${b(e.u)} is at ${e.n} heat`;
+    case "power": return `${b(e.u)} ${e.w}`;
+    case "dead": return `${b(e.u)} is destroyed${e.w ? `: ${esc(e.w.toLowerCase().replace(/ destroyed$/, ""))}` : ""}`;
+    case "end": return "End of the turn";
+    default: return fmtText(e.lines[0]);
+  }
+}
+const fmtText = (l) => fmtLine(l).replace(/^<div[^>]*>|<\/div>$/g, "").replace(/&gt;&gt;&gt;|&lt;&lt;&lt;/g, "").trim();
+// Details: everything the engine wrote about the event, every roll with it. An event of one line that the line already tells has none.
+const hasDetails = (e) => e.lines.length > 1 || !["line", "spot", "nolos", "crippled", "power", "dead", "turn"].includes(e.k);
+const EV_OPEN = new Set();                                 // the events whose Details are open, "<list>:<number>"
+function eventRow(e, key, more) {
+  const open = EV_OPEN.has(key), d = hasDetails(e);
+  return `<div class="ev${more && more.cur ? " cur" : ""}"${more && more.go != null ? ` data-tt-go="${more.go}"` : ""}><span class="evt">${eventText(e)}</span>${d ? `<button class="evb" data-act="ev-details" data-ev="${key}" aria-expanded="${open}">Details</button>` : ""}</div>${d ? `<div class="evd" data-evd="${key}"${open ? "" : " hidden"}>${open ? reportHtmlRaw(e.lines) : ""}</div>` : ""}`;
+}
+function eventsHtml(evs, name) {
+  let out = "", sec = null;
+  evs.forEach((e, i) => {
+    if (e.k === "turn") { out += fmtLine(e.lines[0]); sec = null; return; }
+    if (e.sec !== sec && PHASE_NAME[e.sec]) { out += `<div class="rp" data-ph="${e.sec}">${PHASE_NAME[e.sec]}</div>`; sec = e.sec; }
+    out += eventRow(e, `${name}:${i}`);
+  });
+  return nameHtml(out);
+}
+let EV_LISTS = {};                                         // the events on show, by list: "rep" (the report), "fire" (the combat report), "rec" (REC's Log)
+function evDetails(b) {
+  const key = b.dataset.ev, [name, i] = key.split(":"), box = b.closest(".ev").nextElementSibling, open = box.hidden;
+  if (open) { EV_OPEN.add(key); box.innerHTML = nameHtml(reportHtmlRaw(EV_LISTS[name][+i].lines)); } else EV_OPEN.delete(key);
+  box.hidden = !open; b.setAttribute("aria-expanded", String(open));
+}
 function renderReport() {
   const r = $("report"); if (!r.firstChild) r.innerHTML = '<div id="rbox"><div class="rgrip" data-act="rgrip" data-flick="1" title="Tap or pull up: full height"><span class="gbar"></span></div><div id="rhead"><b id="rtitle">Report</b></div><div id="rbody"></div></div>';
   const fresh = r.dataset.mode === "fire";
   $("rtitle").textContent = fresh ? "Combat report" : "Report"; S.repTitle = $("rtitle").textContent;   // shown on the Active bar (the report's own title bar is hidden)
   r.classList.toggle("nodice", !O.dice);
-  $("rbody").innerHTML = reportHtml(fresh ? S.fresh : S.shown) || '<div class="rd">Nothing to report yet.</div>';
+  const list = fresh ? "fire" : "rep"; EV_LISTS[list] = eventsOf(fresh ? S.fresh : S.shown);
+  $("rbody").innerHTML = eventsHtml(EV_LISTS[list], list) || '<div class="rd">Nothing to report yet.</div>';
   // the Report button opens the whole log at NOW, its newest lines (the owner, 2026-12-20: "When opening the log via the report button. Jump to now in the
   // log."); the lines of a fresh combat report start at the top, in the order they happened
   $("rbody").scrollTop = fresh ? 0 : $("rbody").scrollHeight;
@@ -240,7 +359,7 @@ function openReport(fire) {
   if (typeof TT !== "undefined") TT.sync();
 }
 // the combat report's lines are kept until it is CLOSED: clearing them on opening made the next redraw show "Nothing to report yet" (found 2026-12-01)
-function closeReport() { S.fresh = []; $("report").style.display = "none"; $("report").dataset.full = ""; syncRepBtn(); if (typeof TT !== "undefined") TT.sync(); }
+function closeReport() { S.fresh = []; for (const k of [...EV_OPEN]) if (k.startsWith("fire:")) EV_OPEN.delete(k); $("report").style.display = "none"; $("report").dataset.full = ""; syncRepBtn(); if (typeof TT !== "undefined") TT.sync(); }
 // A CLICK OUTSIDE THE OPEN REPORT CLOSES IT, and only that (the owner, 2026-12-20: "after a phase ends and the report pops up, clicking outside of the
 // report will automatically close it"): the click is taken in the capture phase, and one on the map or any other place that is not a control is stopped, so it does
 // not also select a hex or a unit underneath. A control (a button, the Menu and its items) does its own job as well: it is a click the player meant.
