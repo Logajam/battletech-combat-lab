@@ -470,7 +470,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     S.setup = f.setup; COLOURS = rec.colours || {}; S.board = rec.board;
     SAVE.setup = f.setup; SAVE.seed = f.seed; SAVE.human = f.orders.human || []; SAVE.events = f.orders.events; SAVE.marks = f.marks || [];
     if ((f.setup.teams || []).some((t) => t.bot === "human" && !(t.units || []).length)) PB.watch = SAVE.watching = true;
-    S.myTeam = SAVE.human[0] || (rec.team_order || [])[0];
+    if (!PB.watch) S.myTeam = SAVE.human[0] || (rec.team_order || [])[0];   // a watcher has no team: both show as they did
     takeBoard(end); fullFrom(rec);
     buildMap(); finish(end); closeReport(); chrome(); redraw(); MV.fit();
     return true;
