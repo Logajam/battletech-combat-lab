@@ -150,6 +150,9 @@ GitHub logistics.
   (`--set KEY=VALUE`, `tools/round_robin.py`, `tools/hydra_trial.py`), and
   show Daniel the numbers. 20 battles a setting by default (Daniel); longer
   only if something looks very off, or to build a baseline during down time.
+- **The benchmark of the bots' strength: `python tools/commander_elo.py`** (the owner, 2026-12-23: "Save that tournament format as a benchmark for us"): every bot against every other over
+  15 match-ups on 15 maps, an Elo each, about 30 minutes. Run it (own `--label`) after a change meant to make a bot stronger; it sets the order of the Commander list (`runs::BOTS`). A
+  published format never changes: new forces (vehicles, buildings) go in a new one. Latest table: `INTEGRATION__BOTS.md`.
 - **The bots:** each unit is driven by "gladiator" (this project's),
   "princess" (a MegaMek clone of the modern Princess; the v0.50.07 clone was
   removed 2026-11-20), "hydra" or "caspar" (below) - `config.rs`, a unit's "bot", PROJECT_MAP
