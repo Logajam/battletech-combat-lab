@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-REC-MEDDLE) - One Meddle button in REC, straight to the action (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "a the meddle button is also present", "It didn't immediately take me to the conditions I wanted to change", and "For individual unit actions, simply highlighting the line (As it already was) is enough." The button stands on REC's strip and acts on the highlighted line; it is greyed on a line that is no unit's own move, shot or physical attack. It opens on
+that unit, at the target it had, or on its move when it was a move (`tt_layer.js` `aim`), with the bars showing and no panel over the question. It replaces "Modify here" and the second Live button in the Log. Pinned in `check_web_rec.py`.
+
 ### 2026-12-23 (CR-EVENT-FLAGS) - Flags on the lines of the report and REC's Log (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "If something important happened like internal structure damage, critcial hits, ammo explosions, pilot hits happens during that event Flags appear marking it." Read from the event's own lines (`play_report.js` `EV_FLAGS`): Structure, Critical (with the count), Ammo explosion (Explosion for a Gauss rifle or the like), Pilot hit. A destroyed unit has a line of its
 own at the end of the turn. Pinned in `check_web_rec.py`.

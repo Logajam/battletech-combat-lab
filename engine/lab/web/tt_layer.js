@@ -21,7 +21,7 @@ const TT = (() => {
 #tt-strip.on{display:grid}
 #tt-strip .tt-read{font-size:11px;line-height:1.25;min-width:0;grid-area:rd}
 #tt-strip.nar{grid-template-columns:1fr auto;grid-template-areas:"rd lv" "sl ar"}
-#tt-strip .tt-sl{grid-area:sl}#tt-strip .tt-ar{grid-area:ar}#tt-strip .tt-live{grid-area:lv}
+#tt-strip .tt-sl{grid-area:sl}#tt-strip .tt-ar{grid-area:ar}#tt-strip .tt-go{grid-area:lv;display:flex;gap:4px}#tt-strip .tt-go button{font-size:12px;font-weight:700;padding:0 8px}
 #tt-strip:not(.nar){grid-template-areas:"rd sl ar lv"}
 #tt-strip .tt-read b{display:block;font-size:12px}
 #tt-strip .tt-sl{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -29,7 +29,6 @@ const TT = (() => {
 #tt-strip .tt-ar{display:flex;gap:2px}
 #tt-strip button{min-height:30px;min-width:28px;padding:0 5px;font-size:14px}
 #tt-strip .tt-small{font-size:12px;font-weight:700;letter-spacing:.04em}
-#tt-strip button.tt-live{font-size:12px;font-weight:700;padding:0 8px}
 #tt-strip button.tt-live.now{background:var(--go);border-color:var(--ok);color:#fff}
 #tt-tabs{display:none;gap:4px;padding:4px 8px;background:var(--panel);border-bottom:1px solid var(--sh);flex:none}
 #tt-tabs.on{display:flex}
@@ -217,9 +216,9 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     s.innerHTML = `<div class="tt-read" id="tt-read"></div>
       <div class="tt-sl"><input type="range" id="tt-a" min="0" max="0" step="1" aria-label="Turn"><input type="range" id="tt-b" min="0" max="0" step="1" aria-label="Sub-phase"></div>
       <div class="tt-ar"><button data-tt="bigback" aria-label="Previous turn" title="Previous turn">&laquo;</button><button data-tt="back" aria-label="Back one action" title="Back one action">&lsaquo;</button><button data-tt="fwd" aria-label="Forward one action" title="Forward one action">&rsaquo;</button><button data-tt="bigfwd" aria-label="Next turn" title="Next turn">&raquo;</button></div>
-      <button class="tt-live" data-tt="live">Live</button>`;
+      <div class="tt-go"><button data-tt="meddle" title="Take over the highlighted action">Meddle</button><button class="tt-live" data-tt="live">Live</button></div>`;
     $("app").appendChild(s);
-    s.addEventListener("click", (e) => { const b = e.target.closest("[data-tt]"); if (!b) return; e.stopPropagation(); ({ bigback: () => turnJump(-1), back: () => step(-1), fwd: () => step(1), bigfwd: () => turnJump(1), live: () => (SAVE.candidate ? abandon() : live()) })[b.dataset.tt](); });
+    s.addEventListener("click", (e) => { const b = e.target.closest("[data-tt]"); if (!b) return; e.stopPropagation(); ({ bigback: () => turnJump(-1), back: () => step(-1), fwd: () => step(1), bigfwd: () => turnJump(1), live: () => (SAVE.candidate ? abandon() : live()), meddle: modifyHere })[b.dataset.tt](); });
     $("tt-a").addEventListener("input", (e) => { st.ti = +e.target.value; st.si = 0; afterMove(); });
     $("tt-b").addEventListener("input", (e) => { st.si = +e.target.value; afterMove(); });
     return s;
@@ -233,6 +232,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     b.max = Math.max(0, cnt - 1); b.value = st.si; b.disabled = atLive || cnt < 2;
     s.querySelector(".tt-live").classList.toggle("now", atLive); s.querySelector(".tt-live").textContent = st.replay ? "End" : "Live";
     { const A = $("app"), I0 = UI.ins || { l: 0, r: 0 }; s.classList.toggle("nar", (UI.wide ? A.clientWidth - I0.l - I0.r : A.clientWidth) < 600); }
+    { const i = pastIndex(); s.querySelector('[data-tt="meddle"]').disabled = i == null || !modifySpec(i); }   // greyed on a line that is no unit's own action
     $("tt-read").innerHTML = readout();
     // place it: under the top bar (upright) or over the clear middle (sideways); the page's own panels are not moved
     const app = $("app"), wide = UI.wide, I = UI.ins || { l: 0, r: 0 };
@@ -273,10 +273,9 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     paintList();
   }
   function headHtml() {
-    const i = pastIndex(), can = i != null && modifySpec(i);
-    const banner = SAVE.candidate ? '<div class="tt-l crit">A NEW TIMELINE, not kept yet. Hold Modify on your first answer to keep it. The bars still show the whole battle you came from; Live, or closing REC, goes back to it.</div>' : "";
-    return `${banner}<div class="tt-do"><button data-tt-do="live" class="${i == null ? "on" : ""}">${st.replay ? "End" : "Live"}</button>${st.replay && i != null ? '<button data-tt-do="from" class="go">Play from here</button>' : ""}${can ? '<button data-tt-do="modify">Modify here</button>' : ""}</div>
-      ${i != null && !can ? '<div class="tt-l miss">Modify is for a unit\'s move, shot or physical attack.</div>' : ""}${i == null && !SAVE.candidate ? '<div class="tt-l miss">Tap a line, or move a slider back to it, then press Modify here to take it over.</div>' : ""}`;
+    const i = pastIndex();
+    const banner = SAVE.candidate ? '<div class="tt-l crit">A NEW TIMELINE, not kept yet. Hold Modify on your first answer to keep it. The bars still show the whole battle you came from; Live, or closing REC, goes back to it.</div>' : i == null ? '<div class="tt-l miss">Tap a line, or move a slider back to it. Meddle then takes that action over.</div>' : "";
+    return `${banner}${st.replay && i != null ? '<div class="tt-do"><button data-tt-do="from" class="go">Play from here</button></div>' : ""}`;
   }
   let listOf = null, listAt;
   function paintList() {
@@ -306,9 +305,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
       <button data-tt-do="file">Save game to a file</button></div>${SAVE.parent || SAVE.child ? "" : '<div class="tt-l miss">This game has no other timeline yet.</div>'}`;
   }
   function doAction(a) {
-    if (a === "live") { if (SAVE.candidate) return abandon(); live(); }
-    else if (a === "modify") modifyHere();
-    else if (a === "apply") { if (st.replay) playFromHere(true); else applyTeams(); }
+    if (a === "apply") { if (st.replay) playFromHere(true); else applyTeams(); }
     else if (a === "from") playFromHere(false);
     else if (a === "keep") { commitCandidate(); toast("Kept: this is the game now."); }
     else if (a === "discard") abandon();
@@ -393,7 +390,8 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     for (const e of events) { if (e.branch) { if (e.branch.after_step <= cut.after) prefix.push(e); continue; } if (n >= cut.flow) break; prefix.push(e); n++; }
     const seed = Math.floor(Math.random() * 0xFFFFFFFE) + 1;
     prefix.push({ branch: { after_step: cut.after, reseed: String(seed), ...body } });
-    const file = { ...f, from: { kind, step: cut.step }, parent: kind === "replay" ? null : { ...f, child: null }, child: null, marks: marks.filter((m) => m.at < prefix.length), title: (f.title || "game").replace(/ \(.*\)$/, "") + " (" + label + ")", orders: { ...f.orders, events: prefix }, branched_at: label, reseed: String(seed) };
+    const { unit: who, target } = st.steps[cut.step] || {};
+    const file = { ...f, from: { kind, step: cut.step, ...(body.meddle ? { unit: who, target } : {}) }, parent: kind === "replay" ? null : { ...f, child: null }, child: null, marks: marks.filter((m) => m.at < prefix.length), title: (f.title || "game").replace(/ \(.*\)$/, "") + " (" + label + ")", orders: { ...f.orders, events: prefix }, branched_at: label, reseed: String(seed) };
     try { localStorage.setItem("bm_try", JSON.stringify(file)); } catch (e) { toast("This browser will not keep the new timeline (storage is full or off): save the game to a file first."); return; }
     if (!again) keepOrigin({ kind, ...(kind === "over" ? { end: S.end } : { rec: st.rec }), file: { ...f, parent: null, child: null, orders: { ...f.orders, events } } });
     SAVE.frozen = true;
@@ -503,6 +501,9 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   }
   let cStarted = false;
   function afterTake() { if (SAVE.candidate && !cStarted && !st.open) { cStarted = true; toggle(true); } }   // its bars only: the panel would lie over the very question, and the buttons, the new timeline opens on
+  // STRAIGHT TO THE ACTION BEING CHANGED (the owner, 2026-12-23: "It didn't immediately take me to the conditions I wanted to change"): the unit, and what it had aimed
+  // at, that the first question of a new timeline opens on (play_questions.js); null in any other game, and once the timeline is kept
+  const aim = (key) => { const u = SAVE.candidate && SAVE.from && SAVE.from[key] && S.units.find((x) => x.name === SAVE.from[key]); return u ? u.id : null; };
   const followTeam = () => !!SAVE.candidate || SAVE.events.some((e) => e.branch);
 
   // ---------------------------------------------------------------- called from the page
@@ -536,5 +537,5 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   document.addEventListener("click", (e) => { if (pastIndex() != null && e.target.closest && e.target.closest("#map")) { e.stopPropagation(); e.preventDefault(); } }, true);
   window.addEventListener("resize", () => { if (st.open) sync(); });
 
-  return { toggle, enter, draw, sync, replayBoot, commitCandidate, candidateOver, backToEnd, afterTake, followTeam, isOpen: () => st.open, past: () => pastIndex() != null, refreshIfStale: () => { if (st.open && stale()) refresh(); }, _st: st };
+  return { toggle, enter, draw, sync, replayBoot, commitCandidate, candidateOver, backToEnd, afterTake, aim, followTeam, isOpen: () => st.open, past: () => pastIndex() != null, refreshIfStale: () => { if (st.open && stale()) refresh(); }, _st: st };
 })();

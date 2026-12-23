@@ -374,7 +374,8 @@ HANDLERS.jump_boost = (r) => {
 // shows the unit chosen as if the engine had asked its target question, and the answer is {unit, target}: the pick and the plan's first target
 // together (the rest of the plan plays on as after any target question).
 const foReq = (r, id) => { const q = { ...r, ...r.fire[id], kind: "target", fo: true }; delete q.fire; return q; };
-HANDLERS.fire_order = (r) => { const first = actFirst("fire", r.candidates); S.req = foReq(r, first != null ? first : r.candidates[0]); S.fo = r; HANDLERS.target(S.req); };
+const meddleAim = (key, among) => { const id = typeof TT !== "undefined" ? TT.aim(key) : null; return id != null && among.includes(id) ? id : null; };   // the unit, or its target, that Meddle was pressed on
+HANDLERS.fire_order = (r) => { const first = meddleAim("unit", r.candidates) ?? actFirst("fire", r.candidates); S.req = foReq(r, first != null ? first : r.candidates[0]); S.fo = r; HANDLERS.target(S.req); };
 function foSelect(id) {
   const r = S.fo; if (!r || !S.req || !S.req.fo || !r.candidates.includes(id) || id === S.req.unit) return;
   S.script = null; S.fire = null; S.decl = null; S.pv = null; S.aim = null; UI.aimOpen = false; UI.cyc = null; UI.pickHex = null; UI.aord = []; UI.twist = null; UI.flip = false; UI.atkSel = null;
@@ -646,7 +647,7 @@ HANDLERS.movement = (r) => {
 };
 HANDLERS.move_order = (r) => {
   S.order = true; S.cands = r.candidates; S.views = S.views || {};
-  const first = actFirst("move", r.candidates);
+  const first = meddleAim("unit", r.candidates) ?? actFirst("move", r.candidates);
   if (first != null) S.sel = first; else if (!r.candidates.includes(S.sel)) S.sel = r.candidates[0];
   selectMover(S.sel);
 };
@@ -1009,7 +1010,7 @@ HANDLERS.target = async (r) => {
     S.script = null; send({ target: null }); return;
   }
   S.script = null; S.spots = r.spots || [];
-  S.fire = { unit: r.unit, pvt: new Map(), arcs: {}, assign: new Map(), order: [], tcur: (nearestFirst()[0] || {}).id ?? null, secondary: !!r.secondary, primary: r.primary ?? null, lastPrimary: null, hexes: [], full: new Map() };
+  S.fire = { unit: r.unit, pvt: new Map(), arcs: {}, assign: new Map(), order: [], tcur: meddleAim("target", r.enemies.map((e) => e.id)) ?? (nearestFirst()[0] || {}).id ?? null, secondary: !!r.secondary, primary: r.primary ?? null, lastPrimary: null, hexes: [], full: new Map() };
   if (isHexKey(r.primary)) S.fire.hexes.push(hexOfKey(r.primary));
   if (S.fire.tcur != null) UI.last = { kind: "unit", id: S.fire.tcur };
   redraw();
@@ -1541,8 +1542,9 @@ async function setWeapons(extra) {
 function setAim(hex) { const D = S.decl; if (!D || !D.aimFor) return; D.aim[D.aimFor] = hex; D.aimFor = null; setWeapons({}); }
 
 HANDLERS.physical = (r) => {
-  S.sel = r.unit; physOpts(); UI.last = { kind: "unit", id: r.target };
-  const t = unit(r.target); if (t && t.hex) MV.centreOn(t.hex);
+  S.sel = r.unit; { const o = physOpts().map((x) => x.target), t = meddleAim("target", o); if (t != null) S.phys.target = t; }
+  UI.last = { kind: "unit", id: physTarget() ?? r.target };
+  const t = unit(UI.last.id); if (t && t.hex) MV.centreOn(t.hex);
 };
 
 // ---- end phase (switches that matter for the expected heat)

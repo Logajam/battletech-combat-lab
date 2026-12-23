@@ -5,7 +5,7 @@ tests/check_web_rec.py - THE REC LAYER ON REAL BATTLES (tt_layer.js): looking ba
 
 The owner, 2026-12-23, reviewing a battle: "Picked a mech to change its firing plan.  Next target did not target any of the enemy units", and "I think I got locked
 into a truncated timeline despite not commiting to a modify plan". Real battles are played in the browser build (the engine there takes one query at a time, which
-is what refused the targets), at phone and desktop size, and Modify is pressed on a shot of
+is what refused the targets), at phone and desktop size, and Meddle is pressed on a shot of
   1. a game still being played, 2. a battle that is over, 3. a battle that was only watched, 4. a replay.
 Each time: the first screen has a shot at every enemy it lists, Next target steps through them, the bars still show the whole battle, another action of it can be
 picked, and closing REC goes back to the battle as it was (another saved game in this browser is left alone).
@@ -58,11 +58,11 @@ const POLICY = (r) => { const k = r.kind;
   const pick = (w) => page.evaluate((w) => { const f = TT._st.steps.map((s, i) => [s, i]).filter(([s]) => s.k === 'fire' && s.unit && s.target && s.turn >= 2); const q = f[Math.min(w, f.length - 1)]; return q && { i: q[1], unit: q[0].unit, target: q[0].target, turn: q[0].turn }; }, w);
   const changeIt = async (tag, name, whole) => {
     const p = await pick(1); await goTo(p.i); await page.waitForTimeout(400); await shot(tag + '_past');
-    await page.locator('#tt-pane [data-tt-do="modify"]').click();
+    await page.locator('#tt-strip [data-tt="meddle"]:not([disabled])').click();
     await page.waitForURL(/resume=try/, { timeout: 30000 });
     await page.waitForFunction(() => window.__bm && __bm.req && SAVE.candidate, null, { timeout: 120000 }); await recOpen(); await page.waitForTimeout(1500); await shot(tag + '_modify');
-    const see = () => page.evaluate(() => { const F = S.fire, r = S.req || {}; return { kind: r.kind, unit: (S.units.find((u) => u.id === r.unit) || {}).name, enemies: (r.enemies || []).length, seen: F ? r.enemies.filter((e) => F.pvt.has(e.id)).length : 0, panel: repOpen(), at: F && F.tcur, rows: S.decl ? S.decl.rows.length : 0 }; });
-    const a = await see(); ok(a.kind === 'target' && a.unit === p.unit, `${name}: Modify goes to that unit's own firing plan: ` + JSON.stringify([p, a]));
+    const see = () => page.evaluate(() => { const F = S.fire, r = S.req || {}; return { kind: r.kind, unit: (S.units.find((u) => u.id === r.unit) || {}).name, enemies: (r.enemies || []).length, seen: F ? r.enemies.filter((e) => F.pvt.has(e.id)).length : 0, panel: repOpen(), at: F && F.tcur, aims: F && (S.units.find((u) => u.id === F.tcur) || {}).name, rows: S.decl ? S.decl.rows.length : 0 }; });
+    const a = await see(); ok(a.kind === 'target' && a.unit === p.unit && a.aims === p.target, `${name}: Meddle opens on that unit's own firing plan, at the target it had: ` + JSON.stringify([p, a]));
     ok(a.enemies > 1 && a.seen === a.enemies && !a.panel, `${name}: its targets are ready at once (no aiming at the ground first), and no panel lies over them: ` + JSON.stringify(a));
     const seen = [a.at]; let rows = a.rows; for (let k = 0; k < a.enemies; k++) { await page.locator('[data-act="nexttarget"]').first().click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(250); const q = await see(); seen.push(q.at); rows = Math.max(rows, q.rows); }
     ok(new Set(seen).size === a.enemies && rows > 0, `${name}: Next target steps through every enemy, with the weapons that can shoot: ` + JSON.stringify([seen, rows]));
@@ -74,7 +74,7 @@ const POLICY = (r) => { const k = r.kind;
     return p;
   };
   const changeAnother = async (name, whole) => {   // a second thought: another action of the same battle, straight from the plan that was not kept
-    const q = await pick(2); await goTo(q.i); await page.waitForTimeout(300); await Promise.all([page.waitForNavigation({ timeout: 30000 }), page.locator('#tt-pane [data-tt-do="modify"]').click()]);
+    const q = await pick(2); await goTo(q.i); await page.waitForTimeout(300); await Promise.all([page.waitForNavigation({ timeout: 30000 }), page.locator('#tt-strip [data-tt="meddle"]:not([disabled])').click()]);
     await page.waitForFunction(() => window.__bm && __bm.req && SAVE.candidate, null, { timeout: 120000 }); await recOpen(); await page.waitForTimeout(800);
     const r = await page.evaluate(() => ({ unit: (S.units.find((u) => u.id === S.req.unit) || {}).name, branches: SAVE.events.filter((e) => e.branch).length })), w = await rec();
     ok(r.unit === q.unit && r.branches === 1 && w.n === whole.n, `${name}: another action can be picked instead, still from the whole battle: ` + JSON.stringify([q, r, w]));
@@ -99,6 +99,13 @@ const POLICY = (r) => { const k = r.kind;
     const want = await page.evaluate(() => ({ struct: S.log.some((l) => /applied to structure \[[^\]]+\] \((\d+) -> (?!\1)/.test(l)), crit: S.log.some((l) => /Criticals: .+ hit\./.test(l)) }));
     ok(!!f.Structure === want.struct && Object.keys(f).some((t) => /ritical/.test(t)) === want.crit, `${name}: the lines are flagged: ` + JSON.stringify([f, want]));
   };
+  // a move: who moves is the team's own choice, so the page picks the unit whose line it was, and its move is on the map at once
+  const changeMove = async (name) => {
+    const q = await page.evaluate(() => { const i = TT._st.steps.findIndex((s) => s.k === 'move' && s.turn >= 2 && s.unit); return { i, unit: TT._st.steps[i].unit }; }); await goTo(q.i); await page.waitForTimeout(300);
+    await Promise.all([page.waitForNavigation({ timeout: 30000 }), page.locator('#tt-strip [data-tt="meddle"]:not([disabled])').click()]);
+    await page.waitForFunction(() => window.__bm && __bm.req && SAVE.candidate && S.mv, null, { timeout: 120000 }); const r = await page.evaluate(() => ({ kind: S.req.kind, unit: (S.units.find((u) => u.id === (S.req.unit ?? S.sel)) || {}).name, view: !!S.mv }));
+    ok(/^move/.test(r.kind) && r.unit === q.unit && r.view, `${name}: Meddle on a move opens on that unit's move: ` + JSON.stringify([q, r]));
+  };
   const recBtn = async () => { await closeRep(); await page.locator('[data-act="rec"]').first().click(); };
   const part = async (name, f) => { try { await f(); } catch (e) { ok(false, `${name}: played through: ` + String(e).slice(0, 500)); await shot(name.replace(/\W+/g, '_') + '_stopped'); } };
   await part('a game being played', async () => {
@@ -106,7 +113,7 @@ const POLICY = (r) => { const k = r.kind;
     await start('live'); for (let i = 0; i < 60; i++) { if (!(await stepOnce())) break; if (await page.evaluate(() => __bm.req && __bm.req.kind === 'move_order' && S.log.some((l) => /=== TURN 4/.test(l)))) break; }
     await closeRep(); await page.waitForTimeout(600); await shot('live');
     const l0 = await page.evaluate(() => ({ kind: __bm.req.kind, save: JSON.parse(localStorage.getItem('bm_save')).orders.events.length })); await recBtn(); await recOpen(); const lw = await rec(); await lines('live', 'a game being played');
-    await changeIt('live', 'a game being played', lw); await changeAnother('a game being played', lw);
+    await changeIt('live', 'a game being played', lw); await changeAnother('a game being played', lw); await changeMove('a game being played');
     await recBtn(); await page.waitForURL(/resume=1|play\.html$/, { timeout: 30000 }); await page.waitForFunction(() => window.__bm && __bm.req && !SAVE.candidate, null, { timeout: 120000 });
     const l1 = await page.evaluate(() => ({ kind: __bm.req.kind, save: JSON.parse(localStorage.getItem('bm_save')).orders.events.length })); await recBtn(); await recOpen();
     ok(l1.kind === l0.kind && l1.save === l0.save && (await rec()).n === lw.n, 'a game being played: closing REC goes back to it as it was: ' + JSON.stringify([l0, l1]));
