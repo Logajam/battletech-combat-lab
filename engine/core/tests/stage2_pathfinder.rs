@@ -21,25 +21,12 @@ fn board(name: &str) -> Board {
 }
 
 fn table_json(t: &MovementTable) -> Value {
-    let entries: Vec<Value> = t
-        .entries
-        .iter()
-        .map(|(st, col)| json!([[st.0, st.1, st.2], col.iter().map(|(mp, fc)| json!([mp, fc])).collect::<Vec<_>>()]))
-        .collect();
+    let rows = |v: &dyn Fn(&End) -> Value| Value::Array(t.iter().map(|(st, col)| json!([[st.0, st.1, st.2], col.iter().map(|e| json!([e.mp, v(e)])).collect::<Vec<_>>()])).collect());
     let mut m = serde_json::Map::new();
-    m.insert("entries".into(), Value::Array(entries));
-    if let Some(psrs) = &t.psrs {
-        let p: Vec<Value> = psrs
-            .iter()
-            .map(|(st, col)| json!([[st.0, st.1, st.2], col.iter().map(|(mp, v)| json!([mp, [v.0, v.1]])).collect::<Vec<_>>()]))
-            .collect();
-        m.insert("psrs".into(), Value::Array(p));
-        let h: Vec<Value> = t
-            .hazards
-            .iter()
-            .map(|(st, col)| json!([[st.0, st.1, st.2], col.iter().map(|(mp, v)| json!([mp, v])).collect::<Vec<_>>()]))
-            .collect();
-        m.insert("hazards".into(), Value::Array(h));
+    m.insert("entries".into(), rows(&|e| json!(e.fc)));
+    if t.psrs {
+        m.insert("psrs".into(), rows(&|e| json!([e.always, e.run_only])));
+        m.insert("hazards".into(), rows(&|e| json!(e.hazard)));
     }
     Value::Object(m)
 }
@@ -73,7 +60,7 @@ fn movement_tables_match_python() {
             match (got, c.get("table"), c.get("error")) {
                 (Ok(t), Some(w), None) => {
                     assert_eq!(table_json(&t), *w, "{} {:?}", name, c);
-                    if t.psrs.is_some() {
+                    if t.psrs {
                         with_psr += 1;
                     }
                     if let Some(paths) = c.get("paths") {

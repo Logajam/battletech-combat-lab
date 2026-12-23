@@ -222,8 +222,7 @@ pub fn chain_back(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[
             let Some(t) = uw.table_back(b, at.0, at.1, *f, uw.run - uw.off - uw.tail - spent, if back { uw.walk - uw.off - spent } else { 0 }) else { continue };
             for f2 in 0..6 {
                 let state = (wx, wy, f2);
-                let Some(col) = t.entries.get(&state) else { continue };
-                let Some(&mp) = col.keys().min() else { continue };
+                let Some(mp) = t.fewest(&state) else { continue };
                 if next.get(&f2).is_some_and(|(have, _)| *have <= spent + mp) {
                     continue;
                 }
@@ -272,8 +271,8 @@ pub fn reach_back(b: &Battle, uw: &UnitWalk, chain: &Chain, back: bool) -> Vec<E
     for (k, t) in tables.iter().enumerate() {
         let Some(t) = t else { continue };
         let spent = chain.ends[k].1;
-        for (&(x, y, f2), col) in &t.entries {
-            for &mp in col.keys() {
+        for ((x, y, f2), col) in t.iter() {
+            for mp in col.iter().map(|e| e.mp as i64) {
                 let total = spent + mp;
                 let mode = uw.mode_of(total);
                 let e = best.entry((x, y, f2, mode)).or_insert((i64::MAX, (x, y, f2), mp, k));
@@ -324,7 +323,7 @@ fn finish_with(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[boo
     let mut best: Option<(i64, i64, &Path, MovementTable)> = None;
     for (f, spent, route) in &ch.ends {
         let Some(t) = uw.table_back(b, ch.at.0, ch.at.1, *f, uw.run - uw.off - uw.tail - spent, if back_reach { uw.walk - uw.off - spent } else { 0 }) else { continue };
-        let Some(mp) = t.entries.get(&state).and_then(|col| col.keys().copied().filter(|mp| mode.is_empty() || uw.mode_of(spent + mp) == mode).min()) else { continue };
+        let Some(mp) = t.get(&state).and_then(|col| col.iter().map(|e| e.mp as i64).filter(|mp| mode.is_empty() || uw.mode_of(spent + mp) == mode).min()) else { continue };
         if best.as_ref().is_none_or(|(total, ..)| spent + mp < *total) {
             best = Some((spent + mp, *spent, route, t));
         }

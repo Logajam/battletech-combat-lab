@@ -71,12 +71,12 @@ fn a_tripod_turns_any_number_of_hexsides_for_one_mp() {
     let uw = UnitWalk::of(&b, 0).unwrap();
     // facing S, to stand where it is facing N (three hexsides) costs 1 MP
     let t = btsim_core::pathfinder::build_movement_table(uw.start.0, uw.start.1, uw.start.2, 3, Some(&b.board), None, btsim_core::mech_state::ground_limit(&b.units[0]), false, &Default::default()).unwrap();
-    assert_eq!(t.entries[&(uw.start.0, uw.start.1, 0)].keys().min(), Some(&1), "{}", start);
+    assert_eq!(t.fewest(&(uw.start.0, uw.start.1, 0)), Some(1), "{}", start);
     // a biped needs three
     let (mut biped, _) = setup();
     biped.units[0].mech_type = "biped".to_string();
     let t2 = btsim_core::pathfinder::build_movement_table(uw.start.0, uw.start.1, uw.start.2, 3, Some(&biped.board), None, btsim_core::mech_state::ground_limit(&biped.units[0]), false, &Default::default()).unwrap();
-    assert_eq!(t2.entries[&(uw.start.0, uw.start.1, 0)].keys().min(), Some(&3));
+    assert_eq!(t2.fewest(&(uw.start.0, uw.start.1, 0)), Some(3));
 }
 
 #[test]
@@ -89,7 +89,7 @@ fn a_quad_shifts_sideways_but_turns_normally() {
     assert_eq!((ch.spent, ch.facing), (2, 3), "a quad's lateral shift costs 1 more than a step: {:?}", ch.path);
     // no free turning for a quad: three hexsides cost three
     let t = btsim_core::pathfinder::build_movement_table(uw.start.0, uw.start.1, uw.start.2, 4, Some(&b.board), None, btsim_core::mech_state::ground_limit(&b.units[0]), false, &Default::default()).unwrap();
-    assert_eq!(t.entries[&(uw.start.0, uw.start.1, 0)].keys().min(), Some(&3));
+    assert_eq!(t.fewest(&(uw.start.0, uw.start.1, 0)), Some(3));
 }
 
 #[test]

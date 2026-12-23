@@ -55,7 +55,9 @@ impl Hasher for FxHasher {
     }
     #[inline]
     fn finish(&self) -> u64 {
-        self.hash
+        // a multiplication carries nothing downwards, and a table takes a key's place from the hash's LOW bits: without this turn the packed keys
+        // (state_key.rs: a hex and a move in two numbers) shared a few hundred places among thousands of states (2026-12-23). As the compiler's own does.
+        self.hash.rotate_left(26)
     }
 }
 

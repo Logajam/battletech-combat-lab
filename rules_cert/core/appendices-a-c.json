@@ -85,7 +85,7 @@
    "status": "correct",
    "code": [
     "mech_state.rs::ground_limit",
-    "pathfinder.rs::build_terrain_aware",
+    "pathfinder.rs::Search::table",
     "step_walk.rs::Walker::step"
    ],
    "proof": "tested",
@@ -102,7 +102,7 @@
    "status": "correct",
    "code": [
     "mech_state.rs::ground_limit",
-    "pathfinder.rs::build_terrain_aware",
+    "pathfinder.rs::Search::table",
     "step_walk.rs::Walker::step"
    ],
    "proof": "tested",
@@ -293,7 +293,7 @@
    "status": "correct",
    "code": [
     "mech_state.rs::ground_limit",
-    "pathfinder.rs::build_terrain_aware",
+    "pathfinder.rs::Search::table",
     "step_walk.rs::Walker::step"
    ],
    "proof": "tested",

@@ -69,18 +69,19 @@ fn walker_and_dp_agree() {
                 let start = w.start(sx, sy, f).unwrap();
 
                 // 1. every route the DP can rebuild, walked step by step, ends where the DP says with the DP's totals
-                for (&state, col) in table.entries.iter() {
-                    for (&mp, &fc) in col.iter() {
+                for (state, col) in table.iter() {
+                    for e in col {
+                        let (mp, fc) = (e.mp as i64, e.fc as i64);
                         let path = table.path(state, mp);
                         let steps = steps_of_path(f, &path);
                         let walked = w.walk(&start, &steps).unwrap_or_else(|(i, e)| panic!("{} {:?} mp {}: step {} refused: {}", name, state, mp, i, e));
                         let end = walked.last().cloned().unwrap_or_else(|| start.clone());
                         assert_eq!((end.state(), end.mp), (state, mp), "{} route to {:?}", name, state);
                         assert_eq!(end.forward_count, fc, "{} forward count to {:?} at {}", name, state, mp);
-                        if let Some(psrs) = &table.psrs {
-                            let (a, r) = psrs[&state][&mp];
+                        if table.psrs {
+                            let (a, r) = (e.always as i64, e.run_only as i64);
                             assert_eq!((end.always_psrs, end.run_psrs), (a, r), "{} PSRs to {:?} at {}", name, state, mp);
-                            assert!((end.hazard - table.hazards[&state][&mp]).abs() < 1e-9, "{} hazard to {:?} at {}", name, state, mp);
+                            assert!((end.hazard - e.hazard).abs() < 1e-9, "{} hazard to {:?} at {}", name, state, mp);
                             if a + r > 0 {
                                 with_psr += 1;
                             }
@@ -98,7 +99,7 @@ fn walker_and_dp_agree() {
                 // 2. the walker reaches exactly the (hex, facing, MP) the DP does: nothing the DP lacks, nothing it has that
                 //    the walker cannot walk
                 let from_walker: BTreeSet<_> = walker_reach(&w, &start).into_iter().map(|(x, y, fc, _, _, mp)| (x, y, fc, mp)).collect();
-                let from_dp: BTreeSet<_> = table.entries.iter().flat_map(|(&(x, y, fc), col)| col.keys().map(move |&mp| (x, y, fc, mp))).collect();
+                let from_dp: BTreeSet<_> = table.iter().flat_map(|((x, y, fc), col)| col.iter().map(move |e| (x, y, fc, e.mp as i64))).collect();
                 assert_eq!(from_walker, from_dp, "{} start ({}, {}, {}) budget {} backward {:?}", name, sx, sy, f, budget, backward);
                 states += from_dp.len();
             }

@@ -83,7 +83,8 @@ pub fn minimum_move(b: &Battle, u: UnitId, sx: i64, sy: i64, facing: i64, run_bu
 
 /// The ground path to a picked end state: [(step, (x, y, facing), mp after)] - step "enter" (onto the board, first),
 /// "forward", "backward" or "turn" - or None when no such path is found.
-pub type TableCache = crate::fasthash::HashMap<(i64, i64, i64, i64, Option<i64>), crate::pathfinder::MovementTable>;
+/// ... from (x, y, facing) on so many MP and MP backward, on paved hexes only or not.
+pub type TableCache = crate::fasthash::HashMap<(i64, i64, i64, i64, Option<i64>, bool), crate::pathfinder::MovementTable>;
 
 pub fn path_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> Option<Vec<(&'static str, State, i64)>> {
     path_to_cached(b, u, pick, standup_mp, entry_edge, &mut TableCache::default())
@@ -110,7 +111,7 @@ pub fn path_to_with_start(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option
     let level_limit = crate::slips::ground_limit(b, u);
     for f0 in crate::move_options::restart_facings(m, start_facing) {
         let table = build_movement_table(sx, sy, f0, standup_mp.unwrap(), Some(&b.board), stand_back(b, u), level_limit, true, &blocked).unwrap();
-        if table.entries.get(&state).and_then(|c| c.get(&pick.mp_spent)) == Some(&pick.fc) {
+        if table.end(&state, pick.mp_spent).is_some_and(|e| e.fc as i64 == pick.fc) {
             return Some((f0, path));
         }
     }
@@ -140,6 +141,11 @@ pub fn path_to_cached(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64
     walked_part(b, u, pick).iter().find_map(|p| walk_to(b, u, p, standup_mp, entry_edge, cache, pick.charge && p.fc == 0))
 }
 
+/// `path` from the edge hex and facing `at`, with the step onto it that took `cost` MP.
+fn onto_the_board(at: State, cost: i64, path: Vec<(&'static str, State, i64)>) -> Vec<(&'static str, State, i64)> {
+    std::iter::once(("enter", at, cost)).chain(path.into_iter().map(|(s, st, mm)| (s, st, mm + cost))).collect()
+}
+
 /// The route of a pick that is a walk. `any_fc`: its hexes are not known, any route of its cost will do.
 fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>, cache: &mut TableCache, any_fc: bool) -> Option<Vec<(&'static str, State, i64)>> {
     let m = &b.units[u];
@@ -150,11 +156,18 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
     let level_limit = crate::slips::ground_limit(b, u);
     let level_limit = if entry_edge.is_some() { level_limit.on_board() } else { level_limit };
     let mut table_for = |x0: i64, y0: i64, f0: i64, budget: i64, backward_mp: Option<i64>| -> *const crate::pathfinder::MovementTable {
-        let e = cache.entry((x0, y0, f0, budget, backward_mp)).or_insert_with(|| build_movement_table(x0, y0, f0, budget, Some(&b.board), backward_mp, level_limit, true, &blocked).unwrap());
+        let e = cache.entry((x0, y0, f0, budget, backward_mp, false)).or_insert_with(|| build_movement_table(x0, y0, f0, budget, Some(&b.board), backward_mp, level_limit, true, &blocked).unwrap());
         e as *const _
     };
     if let Some(edge) = entry_edge {
         let run = compute_running_mp(m);
+        // the way on that leads there, when the options were worked out for this very walk
+        if let Some((ex, ey, f0, cost)) = crate::move_options::way_on_to(b, u, edge, &(x, y, state.2, fc, crate::move_options::mode_str(&pick.mode), mp)) {
+            let table = unsafe { &*table_for(ex, ey, f0, run - cost, None) };
+            if table.end(&state, mp - cost).is_some_and(|e| e.fc as i64 == fc - 1) {
+                return Some(onto_the_board((ex, ey, f0), cost, table.path(state, mp - cost)));
+            }
+        }
         // the way on whose sideslips may cost the least (slips.rs), which is the one the pick was priced by; the first where they are not counted
         let mut best: Option<(f64, Vec<(&'static str, State, i64)>)> = None;
         for label in edge {
@@ -168,17 +181,16 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
             }
             for f0 in crate::move_options::entry_facings(m) {
                 let table = unsafe { &*table_for(ex, ey, f0, run - cost, None) };
-                if table.entries.get(&state).and_then(|c| c.get(&(mp - cost))) == Some(&(fc - 1)) {
-                    let risked = if pick.mode == "Run" { table.slips.get(&state).and_then(|c| c.get(&(mp - cost))).copied().unwrap_or(0.0) } else { 0.0 };
+                if let Some(e) = table.end(&state, mp - cost).filter(|e| e.fc as i64 == fc - 1) {
+                    let risked = if pick.mode == "Run" { e.slip } else { 0.0 };
                     if best.as_ref().is_some_and(|(least, _)| risked >= *least) {
                         continue;
                     }
-                    let mut out = vec![("enter", (ex, ey, f0), cost)];
-                    out.extend(table.path(state, mp - cost).into_iter().map(|(s, st, mm)| (s, st, mm + cost)));
+                    let way = onto_the_board((ex, ey, f0), cost, table.path(state, mp - cost));
                     if risked == 0.0 {
-                        return Some(out);
+                        return Some(way);
                     }
-                    best = Some((risked, out));
+                    best = Some((risked, way));
                 }
             }
         }
@@ -205,12 +217,13 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
     }
     if crate::vehicle_move::uses_road_bonus(m, &pick.mode, mp) {
         let paved = crate::vehicle_move::paved_limit(m, b.board.hexes.get(m.hex.as_deref().unwrap()))?;
-        let table = build_movement_table(sx, sy, start_facing, budget + 1, Some(&b.board), backward_mp.map(|w| w + 1), paved, true, &blocked).unwrap();
-        return (table.entries.get(&state).and_then(|c| c.get(&mp)) == Some(&fc)).then(|| table.path(state, mp));
+        let back = backward_mp.map(|w| w + 1);
+        let table = cache.entry((sx, sy, start_facing, budget + 1, back, true)).or_insert_with(|| build_movement_table(sx, sy, start_facing, budget + 1, Some(&b.board), back, paved, true, &blocked).unwrap());
+        return table.end(&state, mp).is_some_and(|e| e.fc as i64 == fc).then(|| table.path(state, mp));
     }
     for f0 in starts {
         let table = unsafe { &*table_for(sx, sy, f0, budget, backward_mp) };
-        if table.entries.get(&state).and_then(|c| c.get(&mp)).is_some_and(|f| any_fc || *f == fc) {
+        if table.end(&state, mp).is_some_and(|e| any_fc || e.fc as i64 == fc) {
             return Some(table.path(state, mp));
         }
     }
@@ -242,29 +255,29 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
         }
     };
     if let Some(edge) = entry_edge {
+        if pick.mode == "Jump" {
+            return (None, None);
+        }
+        let key = (x, y, facing, pick.fc, crate::move_options::mode_str(&pick.mode), pick.mp_spent);
+        if let Some(noted) = crate::move_options::walk_on_notes(b, u, edge, &key) {
+            return noted;
+        }
         let (walk, run) = (compute_walk_mp(m), compute_running_mp(m));
+        let mut search = b.search(level_limit, &blocked);
         for label in edge {
             let Some((label, cost)) = crate::buildings::way_on(b, u, label, run) else { continue };
             let info = &b.board.hexes[&label];
             let (ex, ey) = hex_geometry::parse_hex_label(&label).unwrap();
-            if blocked.contains(&(ex, ey)) {
+            let spent = pick.mp_spent - cost;
+            if blocked.contains(&(ex, ey)) || classify_movement_mode(pick.mp_spent, walk) != pick.mode {
                 continue;
             }
             let (ea, er) = if crate::convert::driven(m) { (0, 0) } else { terrain_rules::step_psrs(None, info, false) };
             let eh = terrain_rules::step_hazard(info, 2);
             for f0 in crate::move_options::entry_facings(m) {
-                let table = b.movement_table(ex, ey, f0, run - cost, None, level_limit, &blocked);
-                for ((sx, sy, sf), col) in &table.entries {
-                    for (spent, fc) in col {
-                        let total = spent + cost;
-                        if (*sx, *sy, *sf) == (x, y, facing) && fc + 1 == pick.fc && classify_movement_mode(total, walk) == pick.mode && total == pick.mp_spent {
-                            if let Some(p) = &table.psrs {
-                                let (a, r) = p[&(*sx, *sy, *sf)][spent];
-                                let hz = table.hazards.get(&(*sx, *sy, *sf)).and_then(|h| h.get(spent)).copied().unwrap_or(0.0);
-                                note(&mut psrs, &mut hazard, a + ea, r + er, hz + eh);
-                            }
-                        }
-                    }
+                let table = search.table(ex, ey, f0, run - cost, None, false).unwrap();
+                if let Some(e) = table.end(&(x, y, facing), spent).filter(|e| table.psrs && e.fc as i64 + 1 == pick.fc) {
+                    note(&mut psrs, &mut hazard, e.always as i64 + ea, e.run_only as i64 + er, e.hazard + eh);
                 }
             }
         }
@@ -285,9 +298,8 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
         let start = b.board.hexes.get(m.hex.as_deref().unwrap());
         if let Some(paved) = crate::vehicle_move::paved_limit(m, start) {
             let table = b.movement_table(sx, sy, start_facing, run_budget + 1, backward_mp.map(|w| w + 1), paved, &blocked);
-            if let Some((a, r)) = table.psrs.as_ref().and_then(|p| p.get(&(x, y, facing))).and_then(|p| p.get(&pick.mp_spent)) {
-                let hz = table.hazards.get(&(x, y, facing)).and_then(|h| h.get(&pick.mp_spent)).copied().unwrap_or(0.0);
-                note(&mut psrs, &mut hazard, *a, *r, hz);
+            if let Some(e) = table.end(&(x, y, facing), pick.mp_spent).filter(|_| table.psrs) {
+                note(&mut psrs, &mut hazard, e.always as i64, e.run_only as i64, e.hazard);
             }
         }
         return (psrs, hazard);
@@ -295,16 +307,13 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
     let walked = walked_part(b, u, pick);
     for f0 in starts {
         let table = b.movement_table(sx, sy, f0, run_budget, backward_mp, level_limit, &blocked);
-        if let Some(col) = table.entries.get(&(x, y, facing)) {
-            for (spent, fc) in col {
-                let mode = if standup_mp.is_none() { classify_movement_mode(*spent, walk) } else { crate::move_options::stand_mode(*spent, b.stand_walk_of(u)) };
+        if let Some(col) = table.get(&(x, y, facing)) {
+            for e in col {
+                let (spent, fc) = (e.mp as i64, e.fc as i64);
+                let mode = if standup_mp.is_none() { classify_movement_mode(spent, walk) } else { crate::move_options::stand_mode(spent, b.stand_walk_of(u)) };
                 // (a charge is run in the mode its whole cost makes it)
-                if walked.iter().any(|p| (*fc == p.fc || pick.charge && p.fc == 0) && *spent == p.mp_spent) && (pick.charge || mode == pick.mode) {
-                    if let Some(p) = &table.psrs {
-                        let (a, r) = p[&(x, y, facing)][spent];
-                        let hz = table.hazards.get(&(x, y, facing)).and_then(|h| h.get(spent)).copied().unwrap_or(0.0);
-                        note(&mut psrs, &mut hazard, a, r, hz);
-                    }
+                if table.psrs && walked.iter().any(|p| (fc == p.fc || pick.charge && p.fc == 0) && spent == p.mp_spent) && (pick.charge || mode == pick.mode) {
+                    note(&mut psrs, &mut hazard, e.always as i64, e.run_only as i64, e.hazard);
                 }
             }
         }

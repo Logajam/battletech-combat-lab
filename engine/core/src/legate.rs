@@ -666,9 +666,12 @@ fn footprint(b: &mut Battle, attacker: UnitId) -> Vec<(i64, i64)> {
         return vec![xy(b.units[attacker].hex.as_deref().unwrap())];
     }
     let edge = if b.units[attacker].hex.is_none() { b.units[attacker].home_edge.clone() } else { None };
+    if let Some(edge) = edge {
+        return crate::move_options::walk_on_hexes(b, attacker, &edge);
+    }
     let mut notes = crate::move_options::PathNotes::default();
     let blocked = b.units[attacker].blocked_hex.clone();
-    let states = crate::move_options::movement_options(b, attacker, None, edge.as_deref(), true, &mut notes);
+    let states = crate::move_options::movement_options(b, attacker, None, None, true, &mut notes);
     b.units[attacker].blocked_hex = blocked;
     let mut seen = HashSet::default();
     states.into_iter().map(|s| (s.0, s.1)).filter(|p| seen.insert(*p)).collect()

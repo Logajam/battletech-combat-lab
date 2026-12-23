@@ -1307,7 +1307,7 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
             let o = &opts[i];
             let k = o.key();
             let mut j = json!({"hex": &*o.label, "facing": o.facing_compass, "mode": o.mode, "mp": o.mp_spent, "hexes": o.fc, "heat": o.move_heat, "tmm": o.tmm,
-                   "psrs": notes.psrs.get(&k).copied().unwrap_or(0), "hazard": notes.hazard.get(&k).copied().unwrap_or(0.0)});
+                   "psrs": notes.psrs(&k).unwrap_or(0), "hazard": notes.hazard(&k).unwrap_or(0.0)});
             // a Run beyond the plain Running MP needs MASC / a supercharger (Core p.45): how many
             if boost {
                 j["boost"] = json!(boost_needs(b, mover, &o.mode, o.mp_spent).unwrap_or(0));

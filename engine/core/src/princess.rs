@@ -48,7 +48,7 @@ pub fn success_probability(b: &Battle, footing: &Footing, o: &Opt, notes: &PathN
             p *= ok;
         }
     } else if o.mode == "Walk" || o.mode == "Run" {
-        let n = notes.psrs.get(&(o.x, o.y, o.facing, o.fc, o.mode, o.mp_spent)).copied().unwrap_or(0);
+        let n = notes.psrs(&(o.x, o.y, o.facing, o.fc, o.mode, o.mp_spent)).unwrap_or(0);
         p *= ok.powf(n as f64);
     }
     p
