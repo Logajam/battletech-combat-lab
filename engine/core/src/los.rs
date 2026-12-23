@@ -272,6 +272,8 @@ pub enum Rides {
     Afloat,
     /// a submarine so many levels under the surface (TW p.99)
     Sunk(i64),
+    /// HYBRID_BUILDINGS: infantry (and a ProtoMech inside): as `Surface`, and inside a building so many floors up
+    Floor(i64),
 }
 
 impl Rides {
@@ -285,6 +287,7 @@ impl Rides {
             Rides::Air(level) => *level,
             Rides::Afloat => info.surface_level.unwrap_or(info.level),
             Rides::Sunk(depth) => info.surface_level.unwrap_or(info.level) - depth,
+            Rides::Floor(n) => info.surface_level.unwrap_or(info.level) + if info.interior { *n } else { 0 },
         }
     }
 }
@@ -392,7 +395,9 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
     // levels or more high, and nobody there sees in
     // (whoever flies over the next building is on no roof; over that very building its roof is between them all the same)
     let flies = |h: &Height| matches!(h.rides, Rides::Air(_) | Rides::Skim);
-    let hidden = board.interiors && !hex_target && crate::buildings::roof_hides(attacker_hex, a_info, target_hex, b_info)
+    // (HYBRID_BUILDINGS: infantry goes by Total Warfare's floors instead)
+    let floors = matches!(attacker_height.rides, Rides::Floor(_)) || matches!(target_height.rides, Rides::Floor(_));
+    let hidden = board.interiors && !floors && !hex_target && crate::buildings::roof_hides(attacker_hex, a_info, target_hex, b_info)
         && (crate::hex_geometry::ground(attacker_hex) == crate::hex_geometry::ground(target_hex) || !(flies(&attacker_height) || flies(&target_height)));
     let path = hex_line_flat(attacker_hex, target_hex);
     let n = path.len() as i64 - 1;
@@ -407,6 +412,26 @@ fn evaluate_as(attacker_hex: Hex, target_hex: Hex, board: &Board, attacker_heigh
         let mut st = LOSStep::new(0, attacker_hex);
         st.level = a_level;
         st.is_endpoint = true;
+        if floors && board.interiors && !hex_target && (a_info.bld.is_some() || b_info.bld.is_some()) {
+            // one building: +1 for each floor between them, the target's own counted, and no sight past two between (TW p.175); +2 at whoever is inside
+            // (the owner, 2026-12-23)
+            let apart = (b_level - (a_los - 1)).max(a_level - (b_los - 1)).max(0);
+            let (mut own, mut half) = (0, 0);
+            if b_info.interior {
+                match crate::buildings::shelter(b_info, target_height) {
+                    crate::buildings::Shelter::Inside => own = crate::buildings::INSIDE_MODIFIER,
+                    crate::buildings::Shelter::Partial => half = 1,
+                    crate::buildings::Shelter::None => {}
+                }
+            }
+            st.level = b_level;
+            st.building_contrib = own + apart;
+            st.partial_cover = half;
+            st.cumulative_modifier = own + apart + half;
+            st.blocked = apart > crate::hybrid_buildings::FLOORS_SEEN;
+            let result = LOSResult { los: !st.blocked, modifier: own + apart + half, distance: 0 };
+            return Ok(LOSTrace { steps: vec![st], result });
+        }
         return Ok(LOSTrace { steps: vec![st], result: LOSResult { los: true, modifier: 0, distance: 0 } });
     }
 

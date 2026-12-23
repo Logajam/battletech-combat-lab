@@ -68,6 +68,10 @@ pub trait Controller {
     }
     fn declaration(&mut self, b: &mut Battle, ctx: &DeclCtx, planner: &mut Planner, attacker: UnitId, target: UnitId, inner: &mut GladiatorBots) -> DeclChoice;
     fn physical(&mut self, b: &mut Battle, attacker: UnitId, target: UnitId, inner: &mut GladiatorBots) -> PhysicalChoice;
+    /// Nobody to hit, but a building beside the unit (`physical::building_options`).
+    fn strike_building(&mut self, _b: &mut Battle, _attacker: UnitId) -> Vec<PhysOption> {
+        Vec::new()
+    }
     /// A unit is about to move: MASC / supercharger and similar switches. Returns what was set, as text (None: nothing asked).
     fn before_move(&mut self, _b: &mut Battle, _mover: UnitId) -> Option<String> {
         None
@@ -368,6 +372,17 @@ impl<C: Controller> BotSet for HumanBots<C> {
         let choice = self.ctl.physical(b, attacker, target, &mut self.inner);
         self.log.push(Decision::Physical { unit: attacker, target, choice: choice.clone() });
         choice
+    }
+
+    fn strike_building(&mut self, b: &mut Battle, attacker: UnitId) -> Vec<PhysOption> {
+        if !self.is_h(b, attacker, "phys") {
+            return Vec::new();
+        }
+        let picks = self.ctl.strike_building(b, attacker);
+        if !picks.is_empty() {
+            self.log.push(Decision::Choice { unit: attacker, kind: "strike building", answer: picks.iter().map(|o| o.name.clone()).collect::<Vec<_>>().join(", ") });
+        }
+        picks
     }
 
     fn choose_movement(&mut self, b: &mut Battle, mover: UnitId, other: UnitId, moves_first: bool, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> (Option<Pick>, String, PathGate) {

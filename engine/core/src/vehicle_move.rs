@@ -75,7 +75,7 @@ pub fn cruise_only(limit: GroundLimit, from: Option<&Hex>, to: &Hex) -> bool {
 const SURFACE: crate::los::Rides = crate::los::Rides::Surface;
 
 /// `terrain_rules::step_cost` for a vehicle: MP to drive from one hex into the next, or None. A road crosses barred ground (TW p.61); buildings stay
-/// closed until the building rules are built; no level change going backward (TW p.48).
+/// roofs stay closed, and their insides are for HYBRID_BUILDINGS; no level change going backward (TW p.48).
 pub fn step_cost(from: Option<&Hex>, to: &Hex, limit: GroundLimit, motive: Motive, chassis: Chassis, backward: bool) -> Option<i64> {
     if to.impassable || to.building || from.is_some_and(|f| f.building) || (limit.paved_only && !is_paved(to)) {
         return None;
@@ -86,7 +86,9 @@ pub fn step_cost(from: Option<&Hex>, to: &Hex, limit: GroundLimit, motive: Motiv
         return None;
     }
     let ground = if from.is_some_and(is_paved) && is_paved(to) && !motive.ship() { 0 } else { terrain_cost(to, motive, chassis)? };
-    Some(1 + ground + LEVEL_COST * change)
+    // (into a building, HYBRID_BUILDINGS: Core's +1 of any class, p.132; a mechanized platoon's 2 MP, TW p.168, are the same)
+    let door = if to.interior { crate::buildings::ENTRY_MP } else { 0 };
+    Some(1 + ground + LEVEL_COST * change + door)
 }
 
 /// The road bonus (TW p.61): the limit of a move that keeps to pavement, which has 1 MP more, for a vehicle that starts on pavement and can move.
@@ -241,6 +243,9 @@ pub fn sideslip(b: &mut Battle, u: UnitId, dir: i64, far: i64, moved: i64) -> (i
         };
         let (h, n) = (b.board.hexes[&here].clone(), b.board.hexes[&next].clone());
         let drop = SURFACE.base(&h) - SURFACE.base(&n);
+        if crate::hybrid_buildings::slides_in(b, u, &here, dir) {
+            return (slid + 1, true);
+        }
         if drop < 0 || (n.building && !h.building) {
             into_higher_ground(b, u, dir, &next);
             return (slid, true);
@@ -341,6 +346,10 @@ pub fn skid(b: &mut Battle, u: UnitId, dir: i64, moved: i64) -> i64 {
         };
         let (h, n) = (b.board.hexes[&here].clone(), b.board.hexes[&next].clone());
         let drop = SURFACE.base(&h) - SURFACE.base(&n);
+        if crate::hybrid_buildings::slides_in(b, u, &here, dir) {
+            slid += 1;
+            break;
+        }
         if drop < 0 || (n.building && !h.building) {
             settle(b, &mut owed);
             into_higher_ground(b, u, dir, &next);
@@ -441,7 +450,7 @@ pub fn uses_road_bonus(m: &Mech, mode: &str, spent: i64) -> bool {
 
 /// May `m` come down from a jump in this hex? A vehicle only where its motive type could drive (TO:AUE p.161); a 'Mech anywhere it can stand.
 pub fn may_land(m: &crate::mech_state::Mech, info: &Hex) -> bool {
-    if (info.interior || crate::buildings::is_civilian(info)) && !crate::buildings::goes_in(m) {
+    if (info.interior || crate::buildings::is_civilian(info)) && !crate::buildings::walks_in(m) {
         return false; // nobody jumps into a building, and a civilian roof holds nobody (Core p.132)
     }
     if let Some(d) = m.infantry() {

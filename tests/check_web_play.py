@@ -844,7 +844,7 @@ def main():
         pd = rc.get("pastDraw") or {}
         report(pd.get("path") and pd.get("ring"), f"the mover's path and ring are drawn at a past movement step ({pd})")
         fd = rc.get("fireDraw") or {}
-        report(fd.get("arrow") and "shoots at" in fd.get("cur", ""), f"a past fire step draws the attack arrow with its result and the Log tells it ({fd.get('arrow')}, {fd.get('cur', '')[:90]!r})")
+        report(fd.get("arrow") and any(w in fd.get("cur", "") for w in ("shoots at", "holds its fire")), f"a past fire step draws the attack arrow with its result and the Log tells it ({fd.get('arrow')}, {fd.get('cur', '')[:90]!r})")
         report(rc.get("liveBefore") == rc.get("liveAfter"), "looking back and tapping the map changes nothing in the live game (units, question, answers)")
         report(rc.get("closed") == "none" and rc.get("reopened") == "block", f"the Report button closes the panel while REC is open and a slider reopens it ({rc.get('closed')}, {rc.get('reopened')})")
         lv = rc.get("live") or {}

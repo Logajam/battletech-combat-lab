@@ -393,7 +393,8 @@ def audit(path, out, seen):
                     seen["turns in the air"] += 1
                     if t.hexes < 5 and not t.took:
                         bad(f"stays up after {t.hexes} hexes (p.55)", line)
-                    if int(at[1]) != level_of(setup, m[2]) + 1 and "bridge" not in terrain(setup, m[2]):
+                    roof = int((re.search(r"bldg_elev:(\d+)", terrain(setup, m[2])) or [0, 0])[1])  # (over a building, HYBRID_BUILDINGS)
+                    if int(at[1]) not in (level_of(setup, m[2]) + 1, level_of(setup, m[2]) + roof + 1) and "bridge" not in terrain(setup, m[2]):
                         bad("a WiGE flies 1 level above its hex (p.55)", line)
                 t.up, t.took = bool(at), False
             t.skid = False

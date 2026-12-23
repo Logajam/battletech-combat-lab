@@ -40,7 +40,7 @@
    ],
    "note": "Class, Threshold, Destroy Check number, support and forced entry by class. Map files give a Total Warfare type and construction factor: the class is read from that number (or from the name, setting BUILDING_CLASSES). That reading is ours, not the book's.",
    "record": "637be86dd7",
-   "at": "2026-12-22-e5c19d3e"
+   "at": "2026-12-23-349607b0"
   },
   {
    "id": "CR-URB-DEFAULT-VALUES",
@@ -129,7 +129,7 @@
    "note": "With the option on (CORE_BUILDINGS, off by default): Walls: yes (a map's gun emplacements). Garages, turrets and bridges: no, map files do not mark the first two and a map with a bridge is refused.",
    "gap": "buildings",
    "record": "7720c58bc5",
-   "at": "2026-12-22-e5c19d3e"
+   "at": "2026-12-23-349607b0"
   },
   {
    "id": "CR-URB-BRIDGES",
