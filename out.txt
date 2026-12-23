@@ -1,0 +1,29 @@
+PASS phone: the whole view holds every VTOL: [["Level 32",true],["Level 32",true],["Level 32",true]]
+PASS phone: 3D: every VTOL says its level, once: [["Level 32","Level 32",[]],["Level 32","Level 32",[]],["Level 32","Level 32",[]]]
+PASS phone: 3D: the marker is right under the base and can be read: [[7,48,12],[7,48,12],[7,48,12]]
+PASS phone: 3D: the placard is beside the VTOL, not on the ground under it: [[-21,-39],[31,-10],[-21,-46]]
+PASS phone: close in, a tap on a VTOL shows the VTOL: ["Level 32",{"l":148.6999969482422,"t":205.8000030517578,"r":240.10000610351562,"b":224,"w":91.40000915527344,"h":18.199996948242188}]
+PASS phone: and a tap on a unit on the ground looks at the ground again: {"tx":391,"ty":0,"tz":588.8972745734183,"yaw":12.6783749102889,"tilt":69.99999999999999,"dist":620,"y":212.0524888619148}
+PASS phone: flat map: the level stands under the placard: [["Level 32","Level 32",2],["Level 32","Level 32",2],["Level 32","Level 32",2]]
+PASS phone: a fire phase was reached
+PASS phone: a VTOL flies level in the playback: [[["0117",32],["0116",32],["0115",32],["0114",32],["0113",32],["0112",32],["0111",32],["0110",32],["0109",32],["0108",32],["0107",32],["0106",32],["0105",32],["0104",32],["0103",32]],[["0201",32],["0202",32],["0203",32],["0204",32],["0205",32],["0206",32],["0206",32],["0206",32],["0206",32],["0205",32]]]
+PASS phone: no page error
+PASS desktop: the whole view holds every VTOL: [["Level 32",true],["Level 32",true],["Level 32",true]]
+PASS desktop: 3D: every VTOL says its level, once: [["Level 32","Level 32",[]],["Level 32","Level 32",[]],["Level 32","Level 32",[]]]
+PASS desktop: 3D: the marker is right under the base and can be read: [[11,48,12],[11,48,12],[11,48,12]]
+PASS desktop: 3D: the placard is beside the VTOL, not on the ground under it: [[36,-8],[38,-8],[-77,-8]]
+PASS desktop: close in, a tap on a VTOL shows the VTOL: ["Level 32",{"l":630.0999755859375,"t":114,"r":733.7999877929688,"b":143.89999389648438,"w":103.70001220703125,"h":29.899993896484375}]
+PASS desktop: and a tap on a unit on the ground looks at the ground again: {"tx":442,"ty":0,"tz":29.444863728670924,"yaw":-0.3016603440112533,"tilt":58.51427843221436,"dist":620,"y":323.8173607611192}
+PASS desktop: left then right button: the camera goes straight up, and nothing else changes: [{"tx":442,"ty":0,"tz":29.444863728670924,"yaw":-0.3016603440112533,"tilt":58.51427843221436,"dist":620,"y":323.8173607611192},{"tx":442,"ty":223.8278409978039,"tz":29.444863728670924,"yaw":-0.3016603440112533,"tilt":58.51427843221436,"dist":620,"y":547.6452017589231}]
+PASS desktop: and down again: [223.8278409978039,83.93544037417647]
+PASS desktop: letting go of one button first moves nothing
+PASS desktop: right then left button: the camera goes straight up, and nothing else changes: [{"tx":442,"ty":83.93544037417647,"tz":29.444863728670924,"yaw":-0.3016603440112533,"tilt":58.51427843221436,"dist":620,"y":407.7528011352956},{"tx":442,"ty":307.7632813719803,"tz":29.444863728670924,"yaw":-0.3016603440112533,"tilt":58.51427843221436,"dist":620,"y":631.5806421330994}]
+PASS desktop: and down again: [307.7632813719803,167.87088074835293]
+PASS desktop: letting go of one button first moves nothing
+PASS desktop: no inspector and no browser menu: {"insp":false,"menus":0}
+PASS desktop: the right button alone still turns and tilts
+PASS desktop: the left button alone still pans
+PASS desktop: flat map: the level stands under the placard: [["Level 32","Level 32",2],["Level 32","Level 32",2],["Level 32","Level 32",2]]
+PASS desktop: a fire phase was reached
+PASS desktop: a VTOL flies level in the playback: [[["1609",32],["1509",32],["1408",32],["1308",32],["1207",32],["1107",32],["1006",32],["0906",32],["0805",32],["0705",32],["0604",32],["0504",32],["0403",32],["0303",32],["0202",32]],[["0114",32],["0113",32],["0112",32],["0111",32],["0110",32],["0109",32],["0108",32],["0107",32],["0106",32],["0105",32]]]
+PASS desktop: no page error
