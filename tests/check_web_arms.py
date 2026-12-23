@@ -6,7 +6,7 @@ Arms" default off"), and a battle armor squad's size ("Can be configured down to
 
 On the real set-up page: off, there is no trace of the other units; on, they can be found (also under the name of a file they stand for), put in a team and sent;
 the choice and a squad's size last over a reload; switching off asks before it takes units out of the teams; a saved setup that holds such units switches it on and
-loses none of them. Needs node + Playwright + cargo. Exit 0 = pass, 77 = skipped.
+loses none of them. BLD_SHOTS=dir (the public check run sets it) saves pictures of the picker as arms_<size>_<what>.png. Needs node + Playwright + cargo. Exit 0 = pass, 77 = skipped.
 """
 import os, shutil, socket, subprocess, sys, tempfile
 
@@ -34,6 +34,12 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
     await p.locator('#ub-list tbody tr td:nth-child(3)').first().click(); await p.locator('#browser button', { hasText: 'Add selected' }).click(); await p.waitForTimeout(200);
   }
   await p.locator('button', { hasText: 'Done' }).first().click(); s = await st();
+  if (process.env.BLD_SHOTS) for (const [size, viewport] of [['computer', { width: 1300, height: 850 }], ['phone', { width: 390, height: 844 }]]) {
+    const q = await (await b.newContext({ viewport, isMobile: size === 'phone', hasTouch: size === 'phone' })).newPage(); await q.goto(p.url());
+    await q.waitForFunction(() => lab.units && lab.units.length && lab.registry && lab.teams.length); await q.evaluate(() => { lab.options.VEHICLES = true; save(); UT.sync(); }); await q.waitForFunction(() => lab.units.some((u) => u.kind));
+    await q.locator('.tab', { hasText: 'Units' }).first().click(); await q.locator('button', { hasText: '+ Add unit' }).first().click(); await q.waitForTimeout(300); await q.screenshot({ path: `${process.env.BLD_SHOTS}/arms_${size}_mechs.png` });
+    await q.evaluate(() => { UT.pick.family = 'vehicle'; UT.pick.motive = 'VTOL'; pickedChanged(); }); await q.waitForTimeout(300); await q.screenshot({ path: `${process.env.BLD_SHOTS}/arms_${size}_vtols.png` }); await q.close();
+  }
   ok(s.team.length === 6 && /^Motorized Platoon/.test(s.team[3]) && /^IS Standard/.test(s.team[4]), 'four units added, two found by the name of a twin: ' + s.team.slice(2).join('; '));
   const size = () => p.evaluate(() => lab.teams[0].units.slice(4).map((u) => UT.suits(u))); ok(JSON.stringify(await size()) === '[4,5]', 'an Inner Sphere squad starts with 4 suits, a Clan one with 5');
   const five = s.bv[5]; await p.locator('[data-config="5"]').first().click(); const box = p.locator('select[data-f="suits"]'); await box.waitFor();
