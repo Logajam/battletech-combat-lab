@@ -134,6 +134,8 @@ FLOORS = {"teams": [
 WALK = NODE[NODE.index("  let seq = -1"):NODE.index("  ok(errs.length")]
 NODE_FLOORS = NODE.replace(WALK, r"""
   const arrow = async (d) => { const q = await page.locator(`[data-updown="${d}"]`).first().boundingBox(); await page.mouse.move(q.x + q.width / 2, q.y + q.height / 2); await page.mouse.down(); await page.waitForTimeout(60); await page.mouse.up(); await page.waitForTimeout(300); };
+  // waits for the engine's line (15 s at most): read after a fixed 0.9 s, a busy machine had not played the answer yet
+  const said = (t) => page.waitForFunction((x) => S.log.join('\n').includes(x), t, { timeout: 15000 }).then(() => true, () => false);
   const see = () => page.evaluate(() => ({ num: (document.querySelector('[data-level] text') || {}).textContent, lab: document.querySelector('.commit').textContent, flags: [...document.querySelectorAll('[data-flag]')].map((e) => e.dataset.flag) }));
   let seq = -1, up = false, down = false;
   for (let i = 0; i < 60 && !down; i++) {
@@ -146,11 +148,11 @@ NODE_FLOORS = NODE.replace(WALK, r"""
       if (/i$/.test(me.hex) && me.top > 0 && !up) {
         up = true; const a = await see(); await arrow(1); const b = await see(); await shot('floor_up');
         ok(a.num === 'F0' && b.num === (me.top > 1 || b.num === 'F1' ? 'F1' : 'Roof') && /Go up/.test(b.lab) && /1 MP/.test(b.lab), 'the arrows show the floor, and Commit goes up: ' + JSON.stringify([me, a.num, b]));
-        await hold(); await page.waitForTimeout(900); ok(/goes up to floor 1/.test(await page.evaluate(() => S.log.join('\n'))), 'and the platoon goes up');
+        await hold(); ok(await said('goes up to floor 1'), 'and the platoon goes up');
       } else if (up && me.floor === 1) {
         down = true; const a = await see(); await arrow(-1); const b = await see();
         ok(a.flags.includes('FLOOR 1') && a.num === 'F1' && b.num === 'F0' && /Go down/.test(b.lab), 'the map says which floor it is on, and it can go down: ' + JSON.stringify([a, b]));
-        await hold(); await page.waitForTimeout(900); ok(/goes down to floor 0/.test(await page.evaluate(() => S.log.join('\n'))), 'and it does');
+        await hold(); ok(await said('goes down to floor 0'), 'and it does');
       } else await page.evaluate(() => { const firm = Object.keys(S.board.hexes).filter((h) => { const c = S.board.hexes[h].core; return c && !c.wall && c.class !== 'civilian' && c.levels > 1; }), far = (h) => Math.min(...firm.map((x) => dist(gnd(h), x)));
         const o = S.req.options.filter((x) => x.mode === 'Walk'), into = o.find((x) => isIn(x.hex) && firm.includes(gnd(x.hex))), b = into || o.sort((a, c) => far(a.hex) - far(c.hex))[0]; send(b ? { hex: b.hex, facing: b.facing, mode: b.mode } : { stay: true }); });
     }

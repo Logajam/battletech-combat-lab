@@ -48,7 +48,7 @@
       P("<b>Desktop (mouse and keyboard)</b>")
       + UL(["Click a unit or a hex to select it. Clicking a unit also centres the camera on it. In the attack phases, clicking the same hex again steps through the enemy units there, then a building, then the ground.",
         "Drag with the left button to pan; the wheel zooms. Keys <b>W A S D</b> pan the map.",
-        "3D view: drag with the <b>right</b> button to turn and tilt.",
+        "3D view: drag with the <b>right</b> button to turn and tilt, with <b>both</b> buttons to move the camera up and down.",
         "Press and hold a button about half a second (a long press) for more detail: on a unit, a weapon or a number it opens the inspector. A long press on <b>Menu</b> opens the game options.",
         "<b>Commit</b> and the Lab's start button need a press-and-hold, so a stray click does nothing.",
         "<b>Esc</b> closes the open window, menu or inspector, and otherwise undoes the last step."])

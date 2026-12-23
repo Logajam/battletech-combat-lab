@@ -20,13 +20,22 @@ const PT = (() => {
     return w + (k.motive ? `, ${k.motive.toLowerCase()}` : "") + (ut(u).form ? `, ${ut(u).form} mode` : ""); };
   const weight = (u) => (fam(u) === "infantry" || fam(u) === "armor" ? `${ut(u).men ?? "?"} of ${u.kind.strength}` : `${(u.kind || {}).tons ?? u.tons ?? "?"}`);
   const moveText = (u) => (driven(u) || inAir(u) ? `cruise ${u.walk} / flank ${u.run}` : fam(u) === "infantry" || fam(u) === "armor" ? `ground ${u.walk}` : `walk ${u.walk} / run ${u.run}`) + (u.jump ? ` / jump ${u.jump}` : "");
-  const levelText = (u) => { const l = ut(u).level; return l == null ? "" : l > 0 ? `+${l}` : `${l}`; };
-  // the words beside the unit on the map: [text, colour, opacity, tip]
-  const flags = (u) => {
+  // THE LEVEL A UNIT IS AT. The engine sends `ut.level` measured from the hex under it (negative: under water). The people playing count a flyer's level on the
+  // map's own scale, the one the hexes and the up / down arrows are numbered in, so the hex's level is added. null: it stands on the ground or floats
+  const ground = (hex) => ((S.board && S.board.hexes[gnd(hex)]) || {}).l || 0;
+  const mapLevel = (u) => { const l = ut(u).level; return l == null || !u.hex ? null : l < 0 ? l : ground(u.hex) + l; };
+  const levelWord = (u) => { const l = mapLevel(u); return l == null ? "" : ut(u).level < 0 ? `Depth ${-l}` : `Level ${l}`; };
+  // A VTOL (the vehicle, and infantry on rotors) flies level: what passes under it does not lift or drop it. A WiGE and an AirMech follow the ground
+  const rotor = (u) => !!(u && u.kind) && (u.kind.type === "VTOL" || u.kind.motive === "VTOL");
+  const over = (hex, at) => Math.max(0, at - ground(hex));                  // `ut.level` of a flyer at map level `at` over this hex
+  // the map level a move is flown at: it climbs or comes down first (flight.rs), so the level it ends at; one that lands stays up until it is there
+  const flownAt = (u, end) => (!rotor(u) ? null : [end, u].map((x) => (x.hex && ut(x).level > 0 ? ground(x.hex) + ut(x).level : null)).find((l) => l != null) ?? null);
+  // the words beside the unit on the map: [text, colour, opacity, tip]. `map`: its level is left out, the map has the marker for it (play_map.js `levelMark`)
+  const flags = (u, map) => {
     if (!u.kind) return [];
     const out = (ut(u).tags || []).map((t) => [t, t === "STUNNED" ? "#ffd400" : "#e07468", 1, { IMMOBILE: "it cannot move for the rest of the battle", STUNNED: "its crew is stunned", "CREW KILLED": "its crew is dead" }[t] || t]);
     if (ut(u).floor > 0) out.unshift([`FLOOR ${ut(u).floor}`, "#9fd3ff", 1, "the floor of the building it is on; the ground floor is 0"]);
-    const l = levelText(u); if (l) out.unshift([l, "#9fd3ff", 1, ut(u).level > 0 ? "levels above the ground here" : "levels under water"]);
+    const l = map ? "" : levelWord(u); if (l) out.unshift([l, "#9fd3ff", 1, ut(u).level > 0 ? `${ut(u).level} above the ground here` : "levels under water"]);
     if (ut(u).form && ut(u).form !== "'Mech") out.push([ut(u).form === "AirMech" ? "AIRMECH" : "VEHICLE", "#9fd3ff", 1, "the mode it is in"]);
     const c = cargo(u), foe = c.filter((x) => x.ut.host[1] === "swarm" && x.team !== u.team), own = c.length - foe.length;
     if (own) out.push([`CARRIES ${own}`, "#8fe0a0", 1, c.filter((x) => !foe.includes(x)).map((x) => `${x.name} ${x.mech}`).join(", ")]);
@@ -83,11 +92,15 @@ const PT = (() => {
   // a point of the unit on the screen, (a, b) in radii of ITS base
   const pt = (u, a, b, uh) => { const p = place(u), f = size(p); return P(u.hex, p.dx + a * f, p.dy + b * f, top(u, uh)); };
   const outline = (u, k, uh) => [0, 1, 2, 3, 4, 5].map((i) => pt(u, k * Math.cos(i * Math.PI / 3), k * Math.sin(i * Math.PI / 3), uh).map((v) => v.toFixed(1)).join(",")).join(" ");
+  // the foot of its base on the screen (where a flyer's stand meets it): the base's middle across, and the lowest point of its outline
+  const foot = (u, uh) => { const p = place(u), f = size(p), up = u.kind ? uh * p.up / 2 : 0, q = (a, b) => P(u.hex, p.dx + a * f, p.dy + b * f, up); return { x: q(0, 0)[0], y: Math.max(...[0, 1, 2, 3, 4, 5].map((i) => q(Math.cos(i * Math.PI / 3), Math.sin(i * Math.PI / 3))[1])) }; };
   // what the 3D view needs beyond a 'Mech's (tabletop.js `buildUnits`)
   const piece = (u) => { const p = place(u); if (!u.kind && !p.dx && !p.dy && p.r == null) return {}; return { dx: p.dx, dy: p.dy, r: p.r, lv: p.lv, up: p.up, ...(u.kind ? { pic: pic(u) || undefined } : {}), ...(turretDir(u) ? { turret: turretDir(u) } : {}) }; };
 
   // the unit where its move would take it: alone, at the size it has alone
-  const ghost = (u) => { if (!u.kind) return {}; const p = alone(u); return { r: p.r, lv: p.lv, up: p.up, pic: pic(u) || undefined }; };
+  // (a VTOL at the level it will fly at, over the ground there)
+  const ghost = (u, hex) => { if (!u.kind) return {}; const p = alone(u), t = offers(), l = t && t.level, at = !rotor(u) ? null : l && l.word === "Level" ? level().plan : mapLevel(u);
+    return { r: p.r, lv: p.lv, up: t && t.land ? 0 : at == null ? p.up : over(hex, at), pic: pic(u) || undefined }; };
 
   // ---- turrets: the picture keeps the hull's facing; an amber arrow says where a turned turret points
   const turretDir = (u) => { const pl = typeof plannedStance === "function" ? plannedStance(u) : null; if (fam(u) !== "vehicle") return null; const list = ut(u).turrets || []; if (!list.length) return null;
@@ -241,5 +254,5 @@ const PT = (() => {
 
   const climbs = () => !!level();
 
-  return { climbs, climbing, withFloor, floorMp, choose, resume, drawLevel, buttons, commitWords, other, fam, driven, hosted, onMap, cargo, modeWord, crewWord, skill2, crewText, typeText, weight, moveText, levelText, flags, swarmFlag, wanted, pic, place, size, top, pt, outline, piece, ghost, turretDir, stands, locGrid, locShort, locName, labels, armor, gear, hits, aboard };
+  return { climbs, climbing, withFloor, floorMp, choose, resume, drawLevel, buttons, commitWords, other, fam, driven, hosted, onMap, cargo, modeWord, crewWord, skill2, crewText, typeText, weight, moveText, mapLevel, levelWord, over, flownAt, flags, swarmFlag, wanted, pic, place, size, top, pt, outline, foot, piece, ghost, turretDir, stands, locGrid, locShort, locName, labels, armor, gear, hits, aboard };
 })();

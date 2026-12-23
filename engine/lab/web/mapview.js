@@ -232,7 +232,7 @@
     // the 3D camera, for the debug readout (Daniel, 2026-12-06): where it looks, its angles and distance, and where it stands in the world
     mv.busy = (ms) => { if (is3d() && tt && tt.busy) tt.busy(ms); };   // the page tells how long its own drawing took, so the 3D quality does not blame the chip for it (tabletop.js qNote)
     mv.three = () => (is3d() && tt ? tt.three : null);   // the 3D view's internals (its renderer): the performance recorder, perf_rec.js
-    mv.camInfo = () => { if (!is3d() || !tt.three) return null; const c = tt.camera, p = tt.three.camera.position; return { tx: c.tx, tz: c.tz, yaw: c.yaw, tilt: c.tilt, dist: c.dist, persp: c.persp, x: p.x, y: p.y, z: p.z }; };
+    mv.camInfo = () => { if (!is3d() || !tt.three) return null; const c = tt.camera, p = tt.three.camera.position; return { tx: c.tx, ty: c.ty, tz: c.tz, yaw: c.yaw, tilt: c.tilt, dist: c.dist, persp: c.persp, x: p.x, y: p.y, z: p.z }; };
     mv.scale = (l) => { if (!is3d()) return 1; const p = tt.project(l, 0, 0, 0); return p ? p.scale : 1; };
     mv.unitHeight = () => (is3d() ? tt.unitHeight() : 0);                         // the height of a unit's base above its tile (world units)
     // labels far to near (a polygon drawn later is on top, and takes the tap): the flat view keeps the order it was given
@@ -286,6 +286,7 @@
     };
     mv.pinchEnd = () => { lastD = 0; if (is3d()) tt.pinchEnd(); };
     mv.orbitBy = (dx, dy) => { if (is3d()) tt.orbitBy(dx, dy); };            // right-drag: turn and tilt (tabletop only)
+    mv.riseBy = (dy) => { if (is3d()) tt.riseBy(dy); };                      // both buttons: the camera up and down (tabletop only)
     mv.hexAt = (x, y) => (is3d() ? tt.hexAt(x, y) : null);                    // the hex under a client point (tabletop only; the flat view's hexes are elements)
     mv.project = (label, dx, dy, up) => (is3d() ? tt.project(label, dx, dy, up) : null);
     mv.preset = (n) => { if (is3d()) tt.preset(n); };
@@ -302,7 +303,7 @@
           await loading;
           const host = document.createElement("div"); host.id = "tabletop"; host.style.cssText = "position:absolute;inset:0;overflow:hidden";
           svg.parentElement.insertBefore(host, svg); tt = window.Tabletop.create(host, { settings }); tt.setInsets(mv.ins);
-          let sig = ""; tt.onRender = () => { const c = tt.camera, s = [c.tx, c.tz, c.yaw, c.tilt, c.dist, c.persp, host.clientWidth, host.clientHeight].map((v) => Math.round(v * 100) / 100).join(","); if (s === sig) return; sig = s; mv.syncView(); if (hooks.camera) hooks.camera(); };
+          let sig = ""; tt.onRender = () => { const c = tt.camera, s = [c.tx, c.ty, c.tz, c.yaw, c.tilt, c.dist, c.persp, host.clientWidth, host.clientHeight].map((v) => Math.round(v * 100) / 100).join(","); if (s === sig) return; sig = s; mv.syncView(); if (hooks.camera) hooks.camera(); };
         } catch (e) { loading = null; if (tt) { tt.dispose(); tt = null; } const h = document.getElementById("tabletop"); if (h) h.remove(); return mv.mode; }
         mv.mode = "3d"; svg.style.background = "transparent"; svg.style.position = "absolute"; svg.style.inset = "0"; svg.parentElement.classList.add("tabletop");
         hideFlat(); mv.syncView(); if (board) tt.setBoard(board); if (board) { tt.setEffects(mv.keepEff || {}); tt.setUnits(keep.units); if (keep.occL) tt.setOccupied(keep.occL); tt.setFocus(keep.focus); }

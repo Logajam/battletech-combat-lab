@@ -55,7 +55,7 @@ const HOLD_SLOP = 10, LONG_MS = 500;
 let MAPBUSY = () => false, resetControls = () => {};   // set by the map's gesture code below
 function cancelPress() { if (press) { clearTimeout(press.timer); press = null; } }
 (() => {
-  const ptrs = new Map(); let moved = false, timer = null, start = null, quiet = 0, twoAt = 0;
+  const ptrs = new Map(); let moved = false, timer = null, start = null, quiet = 0, twoAt = 0, both = false;
   const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
   // a hold is one only once the moves already made have been read: on a busy machine a long 3D frame ends with this timer and the finger's moves both waiting, and the
   // timer could go first, so a drag opened the inspector. The browser hands over the moves it has before it calls for the next frame.
@@ -73,7 +73,7 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
     // was interrupted...), or one finger would count as two and pan like a pinch
     if (e.isPrimary) { ptrs.clear(); MV.pinchEnd(); }
     cancelPress();   // a finger on a weapon button is let go of the moment a finger starts on the map
-    ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved = false; cancel(); start = [e.clientX, e.clientY];
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved = false; both = false; cancel(); start = [e.clientX, e.clientY];
     if (ptrs.size === 2) twoAt = performance.now();   // a quick tap with two fingers resets the controls (the way out of a stuck gesture; also Menu > Reset controls)
     if (ptrs.size === 1) {
       const al = e.target.closest("[data-atk],[data-mine]");
@@ -93,6 +93,10 @@ function cancelPress() { if (press) { clearTimeout(press.timer); press = null; }
     const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptrs.size === 1) {
       const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
+      // LEFT AND RIGHT BUTTON TOGETHER move the 3D camera up and down (the owner, 2026-12-23). The second button comes as a move (a pointer that is down has no second
+      // "down"). From then on it is this gesture until both are up: letting go of one first must not end in a pan or a turn, and it is no press and no hold
+      if (e.pointerType === "mouse" && (e.buttons & 3) === 3 && !both && MV.is3d()) { both = moved = true; cancel(); return; }
+      if (both) { if ((e.buttons & 3) === 3) MV.riseBy(dy); return; }
       // a press still waiting to become a hold does not pan until the finger has clearly left its spot
       if (timer && start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) <= HOLD_SLOP) return;
       if (Math.abs(dx) + Math.abs(dy) > 2) { moved = true; cancel(); }
@@ -405,6 +409,16 @@ function spriteHref(mech) {
   const P = window.MECH_SPRITES || {}; let best = null; for (const k of Object.keys(P)) { const q = norm(k); if (q && n.startsWith(q) && (!best || q.length > norm(best).length)) best = k; }
   return best ? P[best] : null;
 }
+// THE LEVEL MARKER (the owner, 2026-12-23: "A vtol's stand needs a what level the vtol is at marker (right under the vtol)", "Or below the placard in 2D mode"):
+// a small plate with the level of a unit that is not on the ground (a VTOL, a WiGE, a submarine: `Depth`). 3D: on the stand, right under the base. Flat map:
+// under the placard. In 3D it never gets smaller than it can be read (LV_MIN), however far back the camera is.
+const LV_MIN = 0.85;
+const levelPlate = (u, m) => { const t = PT.levelWord(u); return t && { t, m, w: (8 + t.length * 6.1) * m, h: 14 * m }; };
+function levelMark(layer, u, L, x, y, col) {
+  const g = el("g", { "pointer-events": "none", "data-level-of": u.id }, layer);
+  el("rect", { x: x - L.w / 2, y, width: L.w, height: L.h, rx: 3 * L.m, fill: "#0c0f13", "fill-opacity": ".96", stroke: col, "stroke-width": 1.6 * L.m }, g);
+  const t = el("text", { x, y: y + 10.5 * L.m, "text-anchor": "middle", "font-size": 10.5 * L.m, "font-weight": 700, fill: "#9fd3ff" }, g); t.textContent = L.t;
+}
 // the placard bars' colours: what is left (armour green, structure blue, heat orange) and what is lost (armour light red, structure dark red)
 const BAR = { a: "#6fbf86", aLost: "#f28b82", s: "#8fb2d4", sLost: "#a3262a", h: "#ff7a3c" };
 function drawUnits(layer) {
@@ -415,10 +429,14 @@ function drawUnits(layer) {
   // the hex the person has selected (a tap, a long press, a pick for a hex shot): a placard that would cover it takes its next spot, and comes back when the selection goes
   const selHex = [UI.last && UI.last.kind === "hex" ? UI.last.l : null, UI.pickHex].filter((l) => l && S.board && S.board.hexes[gnd(l)] && at(l, uh)[0] > -9000);
   const avoid = selHex.map((l) => { const [hx, hy] = at(l, uh), q = HP(l, 1, uh).trim().split(/\s+/).map((v) => v.split(",").map(Number)); return { x: hx, y: hy, r: (Math.max(...q.map(([a, b]) => Math.hypot(a - hx, b - hy))) || R * sc(l)) * 0.98, id: -2 }; });
-  const homes = (u) => PL_HOMES.filter((h) => h.d < 3.2).map((h) => P(u.hex, h.x, h.y, uh)).filter((q) => q[0] > -9000);
+  // (a flyer's placard belongs beside the flyer: these spots are around its base, up there, not around its hex on the ground)
+  const homes = (u) => PL_HOMES.filter((h) => h.d < 3.2).map((h) => P(u.hex, h.x, h.y, PT.place(u).up > 0 ? PT.top(u, uh) : uh)).filter((q) => q[0] > -9000);
   const circ = new Map(list.filter((u) => at(u.hex, uh)[0] > -9000).map((u) => [u.id, unitCircles(u, d3, uh)])), blocks = [...circ.values()].flat();
+  // 3D: where each flyer's level plate goes, first, so that no placard covers one
+  const kOf = (u) => (d3 ? cardF(sc(u.hex) * Math.max(0.6, PT.size(PT.place(u)))) : k0), plates = new Map();
+  if (d3) for (const u of list) { const L = circ.has(u.id) && levelPlate(u, Math.max(LV_MIN, kOf(u))); if (!L) continue; const f = PT.foot(u, uh); plates.set(u.id, { ...L, x: f.x, y: f.y + 3 * L.m }); blocks.push({ x: f.x, y: f.y + 3 * L.m + L.h / 2, r: L.w * 0.42, id: u.id }); }
   for (const u of [...new Set(MV.order(list.map((v) => v.hex)))].flatMap((h) => list.filter((v) => v.hex === h))) {
-    const f = PT.size(PT.place(u)), s = sc(u.hex) * Math.max(0.6, f), k = d3 ? cardF(s) : k0, W = 92 * k, H = 38 * k;
+    const f = PT.size(PT.place(u)), s = sc(u.hex) * Math.max(0.6, f), k = kOf(u), W = 92 * k, H = 38 * k;
     const [x, y] = PT.pt(u, 0, 0, uh), col = teamColour(u), mine = u.team === S.myTeam, fr = fracs(u);
     const gu = el("g", { "data-unit": u.id, style: "cursor:pointer" }, layer);
     // a 'Mech inside a building and one on its roof share the hex: from straight above they are drawn small, side by side
@@ -450,7 +468,7 @@ function drawUnits(layer) {
     // moved this turn: a check mark on the hex base
     if (movedMark(u)) { const [mx, my] = PT.pt(u, -0.55, -0.55, uh); el("circle", { cx: mx, cy: my, r: 7 * s, fill: "#2e7d4f", stroke: "#fff", "stroke-width": 1.2 * s, "pointer-events": "none" }, g); const ck = el("text", { x: mx, y: my + 3.5 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); ck.textContent = "\u2713"; }
     // placard: just outside the base, or farther out on a leader line (placeCard)
-    const base = (circ.get(u.id) || [{ x, y, r: R * s, id: u.id }])[0], spot = placeCard(base, W, H, 26 * k, blocks, placed, lines, homes(u), avoid);
+    const base = (circ.get(u.id) || [{ x, y, r: R * s, id: u.id }])[0], under = d3 ? "" : levelPlate(u, k), spot = placeCard(base, W, under ? 33.5 * k + under.h : H, 26 * k, blocks, placed, lines, homes(u), avoid);
     const px = spot.r.x, py = spot.r.y;
     placed.push(spot.r);
     if (spot.line) lines.push([spot.from, spot.to]);
@@ -467,6 +485,8 @@ function drawUnits(layer) {
       el("circle", { cx: spot.from[0], cy: spot.from[1], r: 2.2 * k, fill: col, stroke: "#000", "stroke-width": 0.8 * k, "pointer-events": "none" }, gp);
     }
     const cardH = PT.other(u) ? 31.5 * k : H;   // no heat bar on a unit without heat
+    if (under) levelMark(gp, u, under, px + W / 2, py + cardH + 2 * k, col);
+    if (plates.has(u.id)) { const L = plates.get(u.id); levelMark(gu, u, L, L.x, L.y, col); }
     el("rect", { x: px, y: py, width: W, height: cardH, rx: 3 * k, fill: "#0c0f13", "fill-opacity": ".96", stroke: col, "stroke-width": 1.6 * k, "data-placard": u.id }, gp);
     const t = el("text", { x: px + 5 * k, y: py + 13 * k, "font-size": 11 * k, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, gp); t.textContent = short(u) + (u.name ? " " + u.name.replace(/^\D*/, "") : "");
     if (S.fire && S.req && S.req.kind === "target" && (S.req.enemies.some((e) => e.id === u.id) || (S.fire.friends && S.fire.friends.has(u.id)))) drawTnPill(layer, u, px + W + 2 * k, py, k, cardH);
@@ -496,7 +516,7 @@ function drawUnits(layer) {
     // FLIP also while the person has the arms flipped for the shot being planned (Daniel, 2026-12-12: "the flipped Flag showing up on the placard when you
     // push the arrow pointed to the rear"), before the engine has the declaration
     const flags = [[isIn(u.hex) && !(u.ut && u.ut.floor), "INSIDE", "#9fd3ff"], [u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
-    for (const [t, c, o, tip] of u.kind ? PT.flags(u) : PT.swarmFlag(u)) flags.push([true, t, c, o, tip]);
+    for (const [t, c, o, tip] of u.kind ? PT.flags(u, true) : PT.swarmFlag(u)) flags.push([true, t, c, o, tip]);
     // NARC / iNARC PODS stuck to the unit (Daniel, 2026-12-12: "Might need an icon for something with a narc pod attached to it"): one flag a kind, in the
     // pod's colour, faint until the pod works (the phase after it hit, p.193); the flag's tip names the kind and who fired it
     for (const [kind, on, owner] of podsOf(u)) flags.push([true, POD_FLAG[kind][0], POD_FLAG[kind][1], on ? 1 : 0.5, `${POD_FLAG[kind][2]} (fired by ${owner})${on ? "" : ": works from the next phase"}`]);
