@@ -302,12 +302,15 @@ body:not(.help) .hlp{display:none}#rep-btn.fresh{border-color:#ffd24a;color:#ffd
 .selcard .bar2{display:flex;gap:1px;height:7px;background:#2b333d;margin-top:3px}.selcard .bar2 i{flex:1;display:flex;background:#2b333d}.selcard .bar2 i.l{justify-content:flex-end}.selcard .bar2 b{display:block;height:100%}
 .selcard .kv2{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin-top:4px}.selcard .kv2 span:nth-child(odd){color:var(--muted)}
 .selcard .bar{height:5px;background:var(--sh);margin-top:1px}.selcard .bar i{display:block;height:100%}
-/* the team cards of a watched battle (play_panels.js teamCards): the same card, in a column of its wing (two columns where they fit) or in the inspector */
-.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:5px;align-items:start}
+/* the team cards of a watched battle (play_panels.js teamCards): the same card, in the columns that fit its wing or the inspector. Too tall for the place,
+   they close up in steps (fitTeamCards): s1 the same words on fewer lines, s2 without pilot / move / heat, s3 without the state line of a unit with nothing to
+   report. The selected unit's card (on) is never closed up */
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:5px;align-items:start}
 .selcard.tcard{position:static;width:auto;min-width:0}.tcard.dead{opacity:.5}.tcard.on{outline:2px solid var(--link)}
-.tcards.s1 .tcard:not(.on) .kvw,.tcards.s2 .tcard:not(.on) .sub.calm,.tcards.s2 .tcard.dead:not(.on) .sub{display:none}
-.tcards.s1 .tcard:not(.on)>.kv2{grid-template-columns:auto 1fr auto 1fr!important;align-items:center}.tcards.s1 .tcard:not(.on) .bar2{margin-top:1px}
-#app .insp .ib>.tboth{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:none}
+.tcards.s2 .tcard:not(.on) .kvw,.tcards.s3 .tcard:not(.on) .sub.calm,.tcards.s3 .tcard.dead:not(.on) .sub{display:none}
+#app .insp .ib>.tboth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;max-width:none}.tboth>div{container-type:inline-size}
+@container (min-width:270px){.tcards.s1 .tcard:not(.on)>.kv2{grid-template-columns:auto 1fr auto 1fr!important;align-items:center}.tcards.s1 .tcard:not(.on)>.kv2 .bar2{margin-top:1px}
+  .tcards.s1 .tcard:not(.on) .kvw .kv2{display:flex;gap:0 5px;white-space:nowrap}.tcards.s1 .tcard:not(.on) .kvw .kv2 span:nth-child(even){margin-right:7px}}
 .selcard .pbh{margin-top:4px;opacity:.85}
 .selcard .pbw{display:flex;justify-content:space-between;gap:6px;margin-top:2px}.selcard .pbw span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pbbar{position:absolute;z-index:6;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--bd);border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.4)}

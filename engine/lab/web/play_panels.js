@@ -1007,12 +1007,12 @@ function teamCards(s) {
   return `<div class="p38subj">${arr(-1, "&lsaquo;")}${name(esc(t))}<span class="msg">${us.filter((u) => !u.destroyed).length} of ${us.length} left</span>${arr(1, "&rsaquo;")}</div>
     <div class="tcards">${us.map((u) => `<div class="selcard tcard${u.id === sel ? " on" : ""}${u.destroyed ? " dead" : ""}" data-act="chip" data-u="${u.id}" style="border-top:3px solid ${col}"><div class="nm">${name(`${esc(u.name || "")} ${esc(u.mech || "")}`)}</div>${cardLines(u, "", "")}</div>`).join("")}</div>`;
 }
-// the cards of a list too tall for its place drop their lines in steps (first pilot / move / heat, then the state line of a unit with nothing to report); the
-// selected unit's card keeps all of them
+// the cards of a list too tall for its place close up in steps (play.html `.tcards`): first the same words on fewer lines, then without pilot / move / heat, then
+// without the state line of a unit with nothing to report; the selected unit's card stays whole. What still does not fit is scrolled
 function fitTeamCards() {
   for (const b of document.querySelectorAll("#app .wing.open .wbody, #app .insp.open .ib")) {
     const L = [...b.querySelectorAll(".tcards")]; if (!L.length) continue;
-    for (const c of ["", " s1", " s1 s2"]) { L.forEach((l) => { l.className = "tcards" + c; }); if (b.scrollHeight <= b.clientHeight + 1) break; }
+    for (const c of ["", " s1", " s1 s2", " s1 s2 s3"]) { L.forEach((l) => { l.className = "tcards" + c; }); if (b.scrollHeight <= b.clientHeight + 1) break; }
   }
 }
 // ---- 3. the inspector: a contextual tab, said why
