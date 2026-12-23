@@ -42,12 +42,14 @@ RULES = {"FLOATING_CRITICALS", "FIGHT_TO_THE_DEATH", "INITIATIVE_DIE", "FORCED_W
 # and Narc homing for the force (the owner's own call) are house rules
 TACOPS = {"LEVEL_1_FOLIAGE"}
 CORE = {"CORE_BUILDINGS", "BUILDING_CLASSES"}
-HOUSE = {"PASSIVE_BUILDINGS", "NARC_HOMING_FOR_FORCE", "SIMULTANEOUS_ATTACKS"}
+HOUSE = {"HYBRID_BUILDINGS", "PASSIVE_BUILDINGS", "NARC_HOMING_FOR_FORCE", "SIMULTANEOUS_ATTACKS"}
 # Shown greyed out with an "only choice for now" tag (the engine reads them, but only one value works): setting -> why
 # (Daniel, 2026-12-03: passive buildings stay visible, greyed out, "since its not really a choice").
 LOCKED = {}
-# Greyed out until another option is on: setting -> the one it needs
-NEEDS = {"BUILDING_CLASSES": "CORE_BUILDINGS"}
+# Greyed out until another option is on: setting -> the ones of which it needs any
+NEEDS = {"BUILDING_CLASSES": ["CORE_BUILDINGS", "HYBRID_BUILDINGS"]}
+# Turning one on turns the other off (the owner, 2026-12-22)
+EXCLUDES = {"CORE_BUILDINGS": "HYBRID_BUILDINGS", "HYBRID_BUILDINGS": "CORE_BUILDINGS"}
 GLADIATOR = ("MOVEMENT_", "TRIAGE", "GLADIATOR_", "STUB_GLADIATOR_TARGET",
              "TARGET_HEAT_WORTH", "TASER_EFFECT_WORTH", "TSEMP_EFFECT_WORTH", "IMP_EFFECT_WORTH")
 
@@ -138,6 +140,7 @@ PLAYER_TEXT = {
     "LEVEL_1_FOLIAGE": "",
     "NARC_HOMING_FOR_FORCE": "A team with Narc homing ammo loads Narc missiles in all its standard LRM / SRM bins.",
     "CORE_BUILDINGS": "Core Rulebook buildings: 'Mechs can enter them, fight from inside and bring them down. Off: buildings are solid terrain that nothing damages.",
+    "HYBRID_BUILDINGS": "Buildings for every unit: the Core Rulebook's, with Total Warfare's rules for units that aren't 'Mechs. Turns Core buildings off.",
     "BUILDING_CLASSES": "How a map's buildings become Core classes: by construction factor (15 or less Civilian, to 40 Light, to 65 Medium, to 90 Heavy, more Hardened) or by the name they carry.",
 }
 
@@ -184,6 +187,8 @@ def main():
             registry[-1]["choices"] = CHOICES[key]
         if key in NEEDS:
             registry[-1]["needs"] = NEEDS[key]
+        if key in EXCLUDES:
+            registry[-1]["excludes"] = EXCLUDES[key]
         if key in LOCKED:
             registry[-1]["locked"] = LOCKED[key]
     order = {"Game setup": 0, "Bot features": 1}

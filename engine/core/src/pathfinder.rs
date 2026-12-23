@@ -283,7 +283,8 @@ fn build_terrain_psr(
     let hazardous = terrain_rules::has_hazard_terrain(board);
     let vehicle = level_limit.mover != terrain_rules::Mover::Mech; // no 'Mech piloting rolls (TW p.59)
     // a flyer pays for its climb first and then flies level (flight.rs); the hazards of the ground are nothing to it
-    let first = level_limit.first;
+    let down = level_limit.buildings.down; // from an upper floor of a building the way out is by the ground (hybrid_buildings.rs)
+    let first = level_limit.first + down;
     // an AirMech counts the hexes since its last turn in the tens of `last`, up to its turn mode (airmech.rs)
     let jets = if let terrain_rules::Mover::Skimmer { legs, .. } = level_limit.mover { legs } else { None };
     let climb = if let terrain_rules::Mover::Flyer { climb, .. } | terrain_rules::Mover::Skimmer { climb, .. } | terrain_rules::Mover::Diver { climb, .. } = level_limit.mover { Some(climb) } else { None };
@@ -291,6 +292,9 @@ fn build_terrain_psr(
         let mut h = if hazardous && climb.is_none() { terrain_rules::step_hazard(board.info_xy(to.0, to.1).unwrap(), 2) } else { 0.0 };
         if board.interiors && !vehicle {
             h += crate::buildings::roof_hazard(board.info_xy(from.0, from.1), board.info_xy(to.0, to.1).unwrap(), &level_limit.buildings);
+        }
+        if board.interiors && matches!(level_limit.mover, terrain_rules::Mover::Vehicle(..)) {
+            h += crate::hybrid_buildings::door_hazard(board.info_xy(to.0, to.1).unwrap());
         }
         h
     };
@@ -318,8 +322,8 @@ fn build_terrain_psr(
     let start_key: SearchKey = (start_x, start_y, start_facing, 0, false);
     let mut buckets: IndexMap<i64, IndexMap<SearchKey, PsrValue>> = IndexMap::default();
     buckets.entry(climb.unwrap_or(first)).or_default().insert(start_key, (0.0, 0, 0, 0, 0));
-    if climb.is_some_and(|c| c > 0) {
-        // staying on the ground is always open to it
+    if climb.is_some_and(|c| c > 0) || down > 0 {
+        // staying on the ground (or on its floor) is always open to it
         let state = (start_x, start_y, start_facing);
         table.entries.entry(state).or_default().insert(0, 0);
         table.psrs.as_mut().unwrap().entry(state).or_default().insert(0, (0, 0));
@@ -585,7 +589,7 @@ pub fn build_movement_table(
     if keep_parents {
         return build_terrain_psr(start_x, start_y, start_facing, mp_budget, board, backward_mp, level_limit, true, blocked);
     }
-    if level_limit.mover != terrain_rules::Mover::Mech || level_limit.first > 0 || terrain_rules::has_psr_terrain(board) {
+    if level_limit.mover != terrain_rules::Mover::Mech || level_limit.first > 0 || level_limit.buildings.down > 0 || terrain_rules::has_psr_terrain(board) {
         build_terrain_psr(start_x, start_y, start_facing, mp_budget, board, backward_mp, level_limit, false, blocked)
     } else {
         build_terrain_aware(start_x, start_y, start_facing, mp_budget, board, backward_mp, level_limit, blocked)

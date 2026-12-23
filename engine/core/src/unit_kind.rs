@@ -487,7 +487,7 @@ pub enum Twist {
 }
 
 /// One level tall and never "standing": the answer a prone 'Mech gives, so no partial cover either.
-const VEHICLE_HEIGHT: crate::los::Height = crate::los::Height { levels: 1, standing: false, superheavy: false, rides: crate::los::Rides::Surface };
+pub const VEHICLE_HEIGHT: crate::los::Height = crate::los::Height { levels: 1, standing: false, superheavy: false, rides: crate::los::Rides::Surface };
 /// The same, on its feet: it walks under water, and one level of it covers a ProtoMech.
 const PROTO_HEIGHT: crate::los::Height = crate::los::Height { rides: crate::los::Rides::Ground, ..VEHICLE_HEIGHT };
 
@@ -645,9 +645,9 @@ impl Mech {
                 Some((false, level)) => crate::los::Height { rides: crate::los::Rides::Air(level), ..VEHICLE_HEIGHT },
                 Some((true, 0)) => crate::los::Height { rides: crate::los::Rides::Afloat, ..VEHICLE_HEIGHT },
                 Some((true, depth)) => crate::los::Height { rides: crate::los::Rides::Sunk(depth), ..VEHICLE_HEIGHT },
-                None => VEHICLE_HEIGHT,
+                None => crate::los::Height { rides: crate::hybrid_buildings::rides(self, VEHICLE_HEIGHT.rides), ..VEHICLE_HEIGHT },
             },
-            UnitKind::Proto => PROTO_HEIGHT,
+            UnitKind::Proto => crate::los::Height { rides: crate::hybrid_buildings::rides(self, PROTO_HEIGHT.rides), ..PROTO_HEIGHT },
         }
     }
     /// `height`, for a 'Mech that would stand or lie there (the bots look at places it is not in yet).

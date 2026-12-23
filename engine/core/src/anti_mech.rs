@@ -149,7 +149,7 @@ pub fn offers(b: &Battle, u: UnitId) -> Vec<Offer> {
         return v;
     }
     for target in 0..b.units.len() {
-        if b.units[target].hex != b.units[u].hex {
+        if b.units[target].hex != b.units[u].hex || b.units[u].indoors && !crate::hybrid_buildings::level_with(b, u, target) {
             continue;
         }
         for what in [Assault::Swarm, Assault::Legs] {

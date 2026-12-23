@@ -205,6 +205,12 @@ impl Mech {
             put!("side_name", json!(self.side_name));
             put!("team", json!(self.team));
             put!("moved_this_turn", json!(self.moved_this_turn));
+            if self.indoors {
+                put!("indoors", json!(true));
+            }
+            if self.floor > 0 {
+                put!("floor", json!(self.floor));
+            }
             put!("hex", json!(self.hex));
             put!("facing", json!(self.facing));
             put!("home_edge", json!(self.home_edge));
@@ -621,6 +627,8 @@ impl Mech {
             m.side_name = gs("side_name");
             m.team = gs("team");
             m.moved_this_turn = v["moved_this_turn"].as_bool().unwrap();
+            m.indoors = v.get("indoors").and_then(|x| x.as_bool()).unwrap_or(false);
+            m.floor = v.get("floor").and_then(|x| x.as_i64()).unwrap_or(0);
             m.hex = gs("hex");
             m.facing = v["facing"].as_str().unwrap().to_string();
             m.home_edge = v.get("home_edge").filter(|x| !x.is_null()).map(strs);

@@ -837,6 +837,14 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         b.units[mover].move_mode = "Run".into();
     }
     move_terrain_events(b, mover, from_hex.as_deref());
+    if b.units[mover].indoors {
+        let came = b.units[mover].hex != from_hex;
+        if let (true, true, Some(from)) = (came, b.units[mover].move_mode == "Jump" && b.units[mover].infantry().is_some() && b.units[mover].hex.as_deref().is_some_and(hex_geometry::is_inside_label), from_hex.as_deref()) {
+            crate::hybrid_buildings::jumped_in(b, mover, from);
+        }
+        crate::hybrid_buildings::climb(b, mover, came);
+        crate::hybrid_buildings::in_the_fire(b, mover);
+    }
     // no route kept (a jump, a charge, a stand-up): the line joins where it began and where it ended
     if keeps_routes(b) && b.moved_route.get(&mover).is_none_or(|r| r.is_empty()) {
         if let (Some(f), Some(t)) = (from_hex.clone(), b.units[mover].hex.clone()) {
@@ -878,7 +886,7 @@ fn do_move(b: &mut Battle, bots: &mut dyn BotSet, mover: UnitId, other: UnitId, 
         if let Some(pm) = psr_mode {
             b.with_piloting(mover, |b| pr::check_movement_psr(b, mover, pm, None));
         }
-        if b.board.interiors && b.units[mover].move_mode == "Jump" && crate::buildings::goes_in(&b.units[mover]) {
+        if b.board.interiors && b.units[mover].move_mode == "Jump" && crate::buildings::walks_in(&b.units[mover]) {
             if let (Some(f), Some(t)) = (from_hex.as_deref(), b.units[mover].hex.clone()) {
                 for l in crate::buildings::jump_breaks(&b.board, f, &t, jump) {
                     b.log(format!("    [Building] {} jumps through the civilian building in {} (p.132).", nm, l));
@@ -1094,7 +1102,7 @@ fn walk_path(b: &mut Battle, mover: UnitId, pick: &Pick, standup_mp: Option<i64>
     // a minefield or a fire in a hex is met by walking into it (hazards::enter_hex), so a board with either is walked hex by hex even where nothing
     // asks for a PSR (the walk used to be skipped on a flat board, so no mine ever went off and no fire ever burned a walker)
     // (and one with buildings to enter, for whoever goes into them: walking in is a roll and may bring the building down)
-    let met = !b.minefields.is_empty() || !b.fires.is_empty() || (b.board.interiors && crate::buildings::goes_in(&b.units[mover]));
+    let met = !b.minefields.is_empty() || !b.fires.is_empty() || (b.board.interiors && (crate::buildings::goes_in(&b.units[mover]) || b.units[mover].indoors));
     let driven = crate::convert::driven(&b.units[mover]);
     let limit = crate::mech_state::ground_limit(&b.units[mover]);
     // the hexes already behind a vehicle whose move is being taken up again (after a mine or a sideslip)

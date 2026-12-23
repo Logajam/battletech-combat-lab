@@ -74,6 +74,8 @@ pub struct Building {
     pub levels: i64,
     /// a wall or turret hex: the roof as any other, but nobody walks into it at ground level (p.131)
     pub wall: bool,
+    /// the map file's Total Warfare type, 1 light to 4 hardened: what its walls keep from infantry inside (HYBRID_BUILDINGS, TW p.172)
+    pub kind: i64,
 }
 
 impl Building {
@@ -83,10 +85,10 @@ impl Building {
         !self.wall && self.class != Class::CastleBrian && self.class.rank() <= entry
     }
     pub fn to_json(&self) -> Value {
-        json!({"class": self.class.name(), "levels": self.levels, "wall": self.wall})
+        json!({"class": self.class.name(), "levels": self.levels, "wall": self.wall, "kind": self.kind})
     }
     pub fn from_json(v: &Value) -> Building {
-        Building { class: Class::from_name(v["class"].as_str().unwrap()).unwrap(), levels: v["levels"].as_i64().unwrap(), wall: v["wall"].as_bool().unwrap_or(false) }
+        Building { class: Class::from_name(v["class"].as_str().unwrap()).unwrap(), levels: v["levels"].as_i64().unwrap(), wall: v["wall"].as_bool().unwrap_or(false), kind: v["kind"].as_i64().unwrap_or(1) }
     }
     /// "medium building" / "hardened wall"
     pub fn text(&self) -> String {
@@ -102,6 +104,10 @@ pub struct Limit {
     /// its weight class for a roof: a quad counts as one lighter (p.239)
     pub weight: i64,
     pub tons: i64,
+    /// HYBRID_BUILDINGS: a WiGE passes over a building as over any ground (hybrid_buildings.rs)
+    pub over: bool,
+    /// HYBRID_BUILDINGS: the MP down from its floor, paid before its first step out (`hybrid_buildings::way_down`); staying costs nothing
+    pub down: i64,
 }
 
 /// What a mover that never goes into a building has: no class, not even a civilian one (whose rank is 0).
@@ -109,14 +115,21 @@ pub const NEVER: i64 = -1;
 
 impl Default for Limit {
     fn default() -> Limit {
-        Limit { entry: NEVER, weight: 0, tons: 0 }
+        Limit { entry: NEVER, weight: 0, tons: 0, over: false, down: 0 }
     }
 }
 
 /// Does this unit go into buildings at all? Only a 'Mech (the owner, 2026-12-22: "works with mechs only, with other units not being able to enter
 /// buildings"). Infantry that clings to a 'Mech is carried in with it, and may be shaken off in there; it walks out like anywhere else.
+///
+/// With HYBRID_BUILDINGS on, other units too (hybrid_buildings.rs).
 pub fn goes_in(m: &Mech) -> bool {
-    !crate::convert::driven(m) // (nor a QuadVee on its tracks or an AirMech in the air)
+    walks_in(m) || crate::hybrid_buildings::goes_in(m)
+}
+
+/// A 'Mech on its legs, which goes in by all of Core's rules (nor a QuadVee on its tracks or an AirMech in the air).
+pub fn walks_in(m: &Mech) -> bool {
+    !crate::convert::driven(m)
 }
 
 /// Does `u` put its weight on what it stands on? Not in the air, and not while it rides on somebody.
@@ -128,9 +141,13 @@ pub fn limit_of(m: &Mech) -> Limit {
     let tons = m.mass.unwrap_or(0);
     let class = crate::grapple::weight_class(tons).max(1);
     if !goes_in(m) {
-        return Limit { entry: NEVER, weight: class, tons };
+        return Limit { entry: NEVER, weight: class, tons, over: m.indoors && m.vehicle().is_some_and(|v| v.motive == crate::unit_kind::Motive::Wige), down: 0 };
     }
-    Limit { entry: class + if m.tsm_active { 1 } else { 0 }, weight: if is_quad(m) { (class - 1).max(1) } else { class }, tons }
+    if m.infantry().is_some() || m.proto().is_some() {
+        // no weight limit for them (TW p.168), and infantry weighs nothing on a roof (the owner, 2026-12-23)
+        return Limit { entry: Class::Hardened.rank(), weight: if m.proto().is_some() { 1 } else { 0 }, tons, over: false, down: crate::hybrid_buildings::way_down(m) };
+    }
+    Limit { entry: class + if m.tsm_active { 1 } else { 0 }, weight: if is_quad(m) { (class - 1).max(1) } else { class }, tons, over: false, down: 0 }
 }
 
 // ---- the map --------------------------------------------------------------------------------------------------------
@@ -169,7 +186,7 @@ pub fn prepare(board: &mut Board, by: &str) {
         if !h.building || levels < 1 || h.interior {
             continue;
         }
-        let bld = Building { class: class_of(h, by), levels, wall: number(h, "building") == Some(5) || number(h, "bldg_class") == Some(3) };
+        let bld = Building { class: class_of(h, by), levels, wall: number(h, "building") == Some(5) || number(h, "bldg_class") == Some(3), kind: number(h, "building").unwrap_or(1).clamp(1, 4) };
         h.bld = Some(bld);
         let mut f = h.features.clone();
         f.0.retain(|k, _| !(k.starts_with("bldg_") || matches!(k.as_str(), "building" | "road" | "road_fluff" | "pavement" | "fire")));
@@ -247,7 +264,7 @@ pub fn half_inside(b: &Battle, u: UnitId) -> bool {
 /// The other place of the same building that `u` standing where it is leaves no room in: a Level 1 building holds one 'Mech, inside or on the
 /// roof (p.132), and a superheavy standing inside a Level 1 or 2 building reaches through its roof (p.241).
 pub fn also_full(b: &Battle, u: UnitId) -> Option<String> {
-    if !rests(b, u) {
+    if !rests(b, u) || crowds(b) {
         return None;
     }
     let label = b.units[u].hex.as_deref()?;
@@ -256,10 +273,16 @@ pub fn also_full(b: &Battle, u: UnitId) -> Option<String> {
     (bl.levels == 1 || (bl.levels == 2 && through)).then(|| if is_inside_label(label) { ground_label(label).to_string() } else { inside_label(label) })
 }
 
+/// Do several units share a hex here, by elevation (hex_share.rs)? Then the two places of a building need no rule of their own: a 'Mech inside a Level 1
+/// building takes up its roof's level too.
+fn crowds(b: &Battle) -> bool {
+    crate::hybrid_buildings::on(b) && !crate::hex_share::mechs_only(b)
+}
+
 /// The places `u` may not end a move in because of who stands in the other place of the same building (p.132, p.241): the other half of every
 /// building another unit fills, and, for a superheavy, the inside of a Level 1 or 2 building with a 'Mech on its roof.
 pub fn closed_to(b: &Battle, u: UnitId) -> Vec<String> {
-    if b.units[u].airborne().is_some() || b.units[u].vehicle().is_some_and(|v| v.flight.is_some()) {
+    if crowds(b) || b.units[u].airborne().is_some() || b.units[u].vehicle().is_some_and(|v| v.flight.is_some()) {
         return Vec::new(); // it passes over them (hex_share.rs counts who is at its own elevation)
     }
     let big = is_superheavy(&b.units[u]);
@@ -327,7 +350,7 @@ pub fn roof_hazard(_from: Option<&Hex>, to: &Hex, limit: &Limit) -> f64 {
 /// with no roll. Its state is (inside, same facing, 1 hex, Run, every running MP): a forced entry is never told apart from it at that cost,
 /// and never better. None: nothing there to enter so, or not enough MP. A superheavy cannot (p.241).
 pub fn careful_entry(b: &Battle, u: UnitId, start: (i64, i64), facing: i64, run: i64) -> Option<crate::move_options::StateKey> {
-    if !b.board.interiors || run < 1 || is_superheavy(&b.units[u]) || !goes_in(&b.units[u]) {
+    if !b.board.interiors || run < 1 || is_superheavy(&b.units[u]) || !walks_in(&b.units[u]) {
         return None;
     }
     let (dx, dy) = hex_geometry::FACING_DELTAS[facing as usize];
@@ -373,6 +396,8 @@ pub struct State {
     pub on_purpose: Option<UnitId>,
     /// units thrown this phase against a wall that held: a fall from it is one level deeper (p.131)
     pub at_wall: Vec<UnitId>,
+    /// HYBRID_BUILDINGS: the attack being resolved is on infantry inside a building
+    pub walls: Option<crate::hybrid_buildings::Walls>,
 }
 
 fn name(b: &Battle, u: UnitId) -> String {
@@ -434,7 +459,7 @@ pub fn damage_modifier(damage: i64) -> i64 {
 }
 
 /// 2D6 + `bonus` against the class's number (p.135). True: the building is destroyed (the caller brings it down).
-fn destroy_check(b: &mut Battle, label: &str, bonus: i64, why: &str) -> bool {
+pub fn destroy_check(b: &mut Battle, label: &str, bonus: i64, why: &str) -> bool {
     let Some(bl) = at(&b.board, label) else { return false };
     let label = ground_label(label).to_string();
     let (tn, roll) = (bl.class.destroy_tn(), b.roll_2d6());
@@ -527,14 +552,24 @@ pub fn collapse(b: &mut Battle, label: &str) {
     b.buildings.down.push(label.clone());
     b.log(format!("    [Building] The {} in {} comes down{} (p.136).", bl.text(), label, if rubble { ": rubble" } else { "" }));
     b.ev("BUILDING_DOWN").what(&label).n(bl.levels).sub(bl.class.name()).emit(b);
+    let floors: Vec<i64> = inside.iter().map(|&u| std::mem::take(&mut b.units[u].floor)).collect();
     for &u in &inside {
         b.units[u].hex = Some(label.clone());
     }
     if bl.class == Class::Civilian {
+        for (&u, &f) in inside.iter().zip(&floors).filter(|_| crate::hybrid_buildings::on(b)).collect::<Vec<_>>() {
+            if b.units[u].infantry().is_some() {
+                crate::hybrid_buildings::buried(b, u, bl.class, bl.levels, f);
+            }
+        }
         return; // no harm to a 'Mech (p.136); none can stand on its roof
     }
-    for &u in &inside {
-        let above = bl.levels - crate::attack_resolution::los_height(&b.units[u]).levels;
+    for (&u, &f) in inside.iter().zip(&floors) {
+        if crate::hybrid_buildings::climbs(&b.units[u]) && b.units[u].infantry().is_some() {
+            crate::hybrid_buildings::buried(b, u, bl.class, bl.levels, f);
+            continue;
+        }
+        let above = bl.levels - f - crate::attack_resolution::los_height(&b.units[u]).levels;
         let nm = name(b, u);
         if above <= 0 {
             b.log(format!("      It falls around {}, which is as tall as it was: no damage (p.136).", nm));
@@ -543,9 +578,14 @@ pub fn collapse(b: &mut Battle, label: &str) {
         let damage = bl.class.threshold() / 2 * above;
         b.log(format!("      {} is under {} level{} of it: {} damage ({} a level, p.137).", nm, above, if above == 1 { "" } else { "s" }, damage, bl.class.threshold() / 2));
         crate::hazards::with_damage_psr(b, u, &mut |b: &mut Battle| rain(b, u, damage));
+        if f > 0 && !b.is_destroyed(u) {
+            pr::resolve_fall(b, u, "the floor under it came down", f, None);
+        }
     }
     for u in roof {
-        let under = inside.iter().copied().find(|i| !b.is_destroyed(*i) && b.units[*i].hex.as_deref() == Some(label.as_str()));
+        // (nobody falls on infantry, and infantry falls on nobody: TW p.152)
+        let men = |b: &Battle, u: UnitId| crate::hybrid_buildings::on(b) && b.units[u].infantry().is_some();
+        let under = inside.iter().copied().find(|i| !men(b, u) && !men(b, *i) && !b.is_destroyed(*i) && b.units[*i].hex.as_deref() == Some(label.as_str()));
         let nm = name(b, u);
         b.log(format!("      {} falls {} level{} with the roof (p.137).", nm, bl.levels, if bl.levels == 1 { "" } else { "s" }));
         match under {
@@ -553,14 +593,23 @@ pub fn collapse(b: &mut Battle, label: &str) {
             Some(t) if bl.levels >= 2 => crate::domino::falls_onto(b, u, t, &label, bl.levels),
             _ => b.with_piloting(u, |b| pr::resolve_fall(b, u, "the building under it came down", bl.levels, None)),
         }
+        // more than the hex holds: somebody has to make way (TW p.177)
+        if crowds_at(b) && !b.is_destroyed(u) && b.units[u].hex.as_deref() == Some(label.as_str()) {
+            crate::domino::fell_into_occupied(b, u, None);
+        }
     }
+}
+
+/// Is this a battle where a fallen roof may leave too many in one hex?
+fn crowds_at(b: &Battle) -> bool {
+    crate::hybrid_buildings::on(b) && !crate::hex_share::mechs_only(b)
 }
 
 /// Collapse damage: 5-point groupings on the Hit Location Table, from the front; falling damage and physical damage at once (p.137), which is
 /// the armor rules' `Impact`.
 fn rain(b: &mut Battle, u: UnitId, damage: i64) {
-    if !goes_in(&b.units[u]) {
-        // infantry a 'Mech has lost in here: each kind of unit is hurt its own way (movement_attacks.rs)
+    if !walks_in(&b.units[u]) {
+        // a vehicle or ProtoMech inside (HYBRID_BUILDINGS), or infantry a 'Mech has lost in here: each kind of unit is hurt its own way (movement_attacks.rs)
         crate::movement_attacks::apply_groups(b, u, damage, "standard", "front", "Collapse", false, None);
         return;
     }
@@ -581,6 +630,9 @@ fn rain(b: &mut Battle, u: UnitId, damage: i64) {
 /// `mover`, walking or running, has just stepped to `label` (inside a building, or on a roof). Its `hex` is set here while its player's rolls
 /// are made. Returns why the move stops there, or None when it goes on.
 pub fn stepped(b: &mut Battle, mover: UnitId, label: &str, facing: &str, careful: bool) -> Option<&'static str> {
+    if b.units[mover].indoors && !walks_in(&b.units[mover]) {
+        return crate::hybrid_buildings::stepped(b, mover, label, facing);
+    }
     if !rests(b, mover) {
         return None;
     }
@@ -636,11 +688,17 @@ pub fn stepped(b: &mut Battle, mover: UnitId, label: &str, facing: &str, careful
 /// A 'Mech on the roof at `label` that is too heavy for it makes a Destroy Check at once (p.134). True when the building came down.
 fn overloads(b: &mut Battle, u: UnitId, label: &str) -> bool {
     let Some(bl) = at(&b.board, label) else { return false };
-    let over = limit_of(&b.units[u]).weight - bl.class.rank();
-    if over <= 0 {
+    // HYBRID_BUILDINGS: everybody on the roof counts together, by weight class (the owner, 2026-12-23: "add up the weight classes on the roof")
+    let beside: i64 = if crate::hybrid_buildings::on(b) {
+        (0..b.units.len()).filter(|&o| o != u && b.units[o].hex.as_deref() == Some(label) && !b.units[o].destroyed && rests(b, o)).map(|o| limit_of(&b.units[o]).weight).sum()
+    } else {
+        0
+    };
+    let over = limit_of(&b.units[u]).weight + beside - bl.class.rank();
+    if over <= 0 || limit_of(&b.units[u]).weight == 0 {
         return false;
     }
-    let nm = name(b, u);
+    let nm = if beside > 0 { format!("{} with the others there", name(b, u)) } else { name(b, u) };
     let gone = destroy_check(b, label, OVERLOAD_PER_CLASS * over, &format!("{} is {} weight class{} too heavy for the roof", nm, over, if over == 1 { "" } else { "es" }));
     if gone {
         collapse(b, label);
@@ -657,6 +715,9 @@ pub fn arrived(b: &mut Battle, u: UnitId, label: &str, jumped: bool) {
         return;
     }
     let nm = name(b, u);
+    if crate::hybrid_buildings::climbs(&b.units[u]) && (is_inside_label(label) || b.units[u].infantry().is_some()) {
+        return crate::hybrid_buildings::set_down(b, u); // they harm no building by walking or being thrown in (TW p.168; the ProtoMech's 1 point is left out)
+    }
     if bl.class == Class::Civilian {
         b.log(format!("    [Building] {} comes down through the civilian building in {} (p.132).", nm, ground_label(label)));
         let fell = !jumped && !is_inside_label(label);
@@ -698,7 +759,7 @@ pub fn jump_breaks(board: &Board, from: &str, to: &str, jump_mp: i64) -> Vec<Str
 /// May `u`, no 'Mech, jump from `from` to `to`? Only a 'Mech crashes through a civilian building it cannot clear (p.132); to anybody else it is a building
 /// like any other, in the way when it is too high.
 pub fn clears(b: &Battle, u: UnitId, from: (i64, i64), to: (i64, i64), jump_mp: i64) -> bool {
-    if !b.board.interiors || goes_in(&b.units[u]) {
+    if !b.board.interiors || walks_in(&b.units[u]) {
         return true;
     }
     let label = |h: (i64, i64)| hex_geometry::hex_label(h.0, h.1).unwrap_or_default();

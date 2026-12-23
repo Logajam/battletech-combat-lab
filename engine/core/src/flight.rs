@@ -95,12 +95,13 @@ pub fn crawls(v: &VehicleData) -> bool {
 }
 
 /// A WiGE's step from hex to hex (TW pp.55-56): 1 MP over any ground and any drop, up one level at most, no woods but along a road, never backward.
-/// (Holding its height over a drop for 2 MP a hex, and flying over buildings, are on the backlog.)
-pub fn skim_cost(from: Option<&Hex>, to: &Hex, backward: bool) -> Option<i64> {
+/// (Holding its height over a drop for 2 MP a hex, and flying over buildings, are on the backlog.) `over_roofs`, HYBRID_BUILDINGS: a building one level up or
+/// down is ground like any other, and it keeps its 1 level above it (the owner, 2026-12-23).
+pub fn skim_cost(from: Option<&Hex>, to: &Hex, backward: bool, over_roofs: bool) -> Option<i64> {
     let level = |h: &Hex| h.surface_level.unwrap_or(h.level);
     let road = from.is_some_and(is_paved) && is_paved(to);
     let wooded = WOODS_FEATURES.iter().any(|w| to.features.has(w));
-    if backward || to.impassable || to.building || (wooded && !road) || from.is_some_and(|f| level(to) - level(f) > 1) {
+    if backward || to.impassable || (to.building && !over_roofs) || (wooded && !road) || from.is_some_and(|f| level(to) - level(f) > 1) {
         return None;
     }
     Some(1)
@@ -356,7 +357,7 @@ pub fn sideslip(b: &mut Battle, u: UnitId, dir: i64, far: i64, moved: i64) -> (i
         let info = &b.board.hexes[&next];
         let ground = info.surface_level.unwrap_or(info.level);
         // a WiGE rises one level with the ground by itself; woods and anything higher stop it (TW p.55)
-        let hits = if skims { ground > level || info.building || (top_of(info) > ground && !is_paved(info)) } else { top_of(info) >= level };
+        let hits = if skims { ground > level || (info.building && !b.units[u].indoors) || (top_of(info) > ground && !is_paved(info)) } else { top_of(info) >= level };
         if skims {
             level = ground + 1;
         }

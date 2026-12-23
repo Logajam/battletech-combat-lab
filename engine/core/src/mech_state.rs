@@ -374,6 +374,10 @@ pub struct Mech {
     pub side_name: Option<String>,
     pub team: Option<String>,
     pub moved_this_turn: bool,
+    /// HYBRID_BUILDINGS is on (hybrid_buildings.rs): units that are no 'Mechs go into buildings too. Handed out by the battle (`hybrid_buildings::ready`)
+    pub indoors: bool,
+    /// the floor it is on inside a building, 0 the ground (infantry and ProtoMechs)
+    pub floor: i64,
     pub hex: Option<String>,
     pub facing: String,
     pub home_edge: Option<Vec<String>>,
@@ -727,6 +731,8 @@ impl Mech {
             side_name: None,
             team: None,
             moved_this_turn: false,
+            indoors: false,
+            floor: 0,
             hex: None,
             facing: "N".to_string(),
             home_edge: None,
@@ -875,7 +881,7 @@ pub fn ground_limit(mech: &Mech) -> crate::terrain_rules::GroundLimit {
         return crate::terrain_rules::GroundLimit { buildings: crate::buildings::limit_of(mech), ..crate::vehicle_move::ground_limit(v) };
     }
     if let Some(d) = mech.infantry() {
-        return crate::infantry::ground_limit(d);
+        return crate::terrain_rules::GroundLimit { buildings: crate::buildings::limit_of(mech), ..crate::infantry::ground_limit(d) };
     }
     if mech.proto().is_some() {
         // one level a hex (TW p.184)
