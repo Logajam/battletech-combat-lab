@@ -50,7 +50,9 @@ use serde_json::{json, Value};
 
 use crate::catalog::Catalog;
 
-pub const BOTS: [&str; 6] = ["gladiator", "princess", "hydra", "caspar", "bttt", "duke"];
+/// The bots, strongest first: the order of the Commander list (the owner, 2026-12-23: "the bots in order of elo"). The order comes from the
+/// tournament `tools/commander_elo.py` (ratings: INTEGRATION__BOTS.md); run it again before moving a name.
+pub const BOTS: [&str; 6] = ["hydra", "gladiator", "princess", "caspar", "bttt", "duke"];
 
 /// The engine settings and the turn cap for a setup (one board, one zone assignment), the packed units and board unpacked.
 /// Err = what is wrong with it, in words for the page.
