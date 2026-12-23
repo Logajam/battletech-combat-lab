@@ -620,7 +620,7 @@ const POLICY = (r) => {
   await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="apply"]').click());
   await page.waitForURL(/resume=try/, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => window.__bm && window.__bm.over && typeof SAVE !== 'undefined' && SAVE.candidate, null, { timeout: 180000 }).catch(() => {});
-  tm.over = await page.evaluate(() => ({ over: __bm.over, cand: SAVE.candidate, keep: !!document.querySelector('[data-tt-keep]'), asked: SAVE.events.filter((e) => e.post).length }));
+  tm.over = await page.evaluate(() => ({ over: __bm.over, map: !!S.board && document.querySelectorAll('#map polygon').length > 50, cand: SAVE.candidate, keep: !!document.querySelector('[data-tt-keep]'), asked: SAVE.events.filter((e) => e.post).length }));
   await page.evaluate(() => { const k = document.querySelector('[data-tt-keep]'); if (k) k.click(); });
   await page.waitForTimeout(500);
   tm.kept = await page.evaluate(() => { const f = JSON.parse(localStorage.getItem("bm_save") || "null"); return f && { parent: !!f.parent, control: f.orders.events.filter((e) => e.branch && e.branch.control).map((e) => e.branch.control), cand: SAVE.candidate }; });
@@ -853,7 +853,7 @@ def main():
         kp = md.get("kept") or {}
         report(not kp.get("cand") and not kp.get("hasTry") and kp.get("parent") and any(b.get("meddle") and b.get("reseed") for b in kp.get("branch", [])), f"holding the answer keeps the new timeline: a reseed and the meddle in its list, the old game as its parent ({kp})")
         tmx = out.get("tm") or {}
-        report((tmx.get("over") or {}).get("over") and tmx["over"].get("keep") and (tmx.get("kept") or {}).get("parent") and tmx["kept"].get("control") == [[{"team": "Red", "by": "gladiator"}]] and not tmx["kept"].get("cand"), f"the Teams tab: Red handed to a bot from a past step plays to the end without a question, Keep writes the timeline with its control entry and the old game as parent ({tmx})")
+        report((tmx.get("over") or {}).get("over") and tmx["over"].get("map") and tmx["over"].get("keep") and (tmx.get("kept") or {}).get("parent") and tmx["kept"].get("control") == [[{"team": "Red", "by": "gladiator"}]] and not tmx["kept"].get("cand"), f"the Teams tab: Red handed to a bot from a past step plays to the end without a question, Keep writes the timeline with its control entry and the old game as parent ({tmx})")
         rpx = out.get("rp") or {}
         ra = rpx.get("a") or {}
         report(ra.get("strip") and ra.get("steps", 0) > 20 and ra.get("replay") and ra.get("units") == 2 and ra.get("rec") == "none" and "Play from here" in rpx.get("btn", []), f"a bot battle's record opens in the view-only replay page with the strip and Play from here ({ra}, {rpx.get('btn')})")

@@ -44,7 +44,9 @@ const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag)
 const SAVE_KEY = "bm_save";
 try { sessionStorage.setItem("lab-seen", "1"); } catch (e) { /* storage off */ }   // coming back to the Lab from here is not a fresh visit: no automatic resume (lab.js autoResume)
 const phaseKey_ = (k, r) => (k === "shield" ? (r && r.phase === "Physical" ? "phys" : r && r.phase === "Movement" ? "move" : "fire") : ["target", "declaration", "spot", "tag", "device", "homing", "fire_order"].includes(k) ? "fire" : k === "physical" ? "phys" : k === "end_phase" || k === "bin_tie" ? "end" : "move");
-const SAVE = { crash: null, events: [], seed: null, baseline: 0, setup: null, human: [], marks: [], parent: null, child: null };
+// `from`, on a timeline that is not kept yet (tt_layer.js makeBranch): {kind, step} = where the battle it came from is ("live": an unfinished game, still in bm_save; "over": a
+// finished one, which no save holds, so play.html?resume=over shows it again; "replay": the Lab's Replay tab) and the step of it being changed
+const SAVE = { crash: null, from: null, events: [], seed: null, baseline: 0, setup: null, human: [], marks: [], parent: null, child: null };
 function saveFile(whenOver) {
   if (!SAVE.setup || SAVE.seed == null || (S.over && !whenOver)) return null;
   return { battlerom_game: 1, ...(ONL ? { online: { recv: S.recvApplied || 0, base: SAVE.baseline || 0, out: ONL.peer.outbox } } : {}), marks: SAVE.marks, ...(SAVE.crash ? { crash: SAVE.crash } : {}), parent: SAVE.parent, child: SAVE.child, saved: new Date().toISOString(), title: (SAVE.setup.teams || []).map((t) => t.name).join(" vs "), setup: SAVE.setup, seed: String(SAVE.seed),
@@ -229,7 +231,7 @@ let QUERY_LINE = Promise.resolve();
 // a LOOK at the game (the REC layer's "history", the map's line-of-sight "los_from") changes nothing: it is not written into the save, not queued, not sent to the other player
 const isLook = (body) => !!(body.query && (body.query.q === "history" || body.query.q === "los_from" || body.query.q === "phys_look" || body.query.q === "entry_look" || body.query.q === "takeover"));
 function api(name, body) {
-  if (ONL && !REMOTE_APPLY && (name === "play_answer" || (name === "play_query" && !(body.query && body.query.q === "history")))) {
+  if (ONL && !REMOTE_APPLY && (name === "play_answer" || name === "play_query")) {
     const run = async () => {
       const r = await api1(name, body);
       if (!(r && r.error) && !isLook(body)) {
@@ -244,7 +246,9 @@ function api(name, body) {
     ENGINE_LINE = p.catch(() => {});
     return p;
   }
-  if (name === "play_query" && !(body.query && body.query.q === "history")) {   // every query but the record look waits its turn (one at a time at the engine), los_from included
+  // EVERY query waits its turn, the REC layer's "history" too (the owner, 2026-12-23: "Next target did not target any of the enemy units"): it used to go straight
+  // to the engine, which takes one query at a time, so with REC open the fire screen's own look at its targets was refused and no enemy had a shot
+  if (name === "play_query") {
     // A LOOK-UP FOR A QUESTION THAT HAS GONE is dropped, not sent (code review 2026-12-17, the root of the stalls of check_web_declplay.py): it waited
     // in this line while the answer went by, and the engine then had no question to answer it for (or, worse, answered it for the next one)
     const asked = S.seq, run = () => (S.seq !== asked ? { error: "no question is waiting" } : api1(name, body)), p = QUERY_LINE.then(run, run);
