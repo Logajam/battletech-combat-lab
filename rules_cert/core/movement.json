@@ -504,7 +504,7 @@
    "note": "The height limit is right; it is tested on one path only.",
    "gap": "jump-path",
    "record": "07ac1bbfcc",
-   "at": "2026-12-23-d0b50d56"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-SHORTEST-PATH",
@@ -521,7 +521,7 @@
    "note": "A legal jump is refused when a tall hex stands on the straight line and another equally short way is open.",
    "gap": "jump-path",
    "record": "03f8911f8b",
-   "at": "2026-12-23-d0b50d56"
+   "at": "2026-12-22-e5c19d3e"
   },
   {
    "id": "CR-MOVE-PRONE",

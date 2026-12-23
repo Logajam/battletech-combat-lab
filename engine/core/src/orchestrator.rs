@@ -2025,7 +2025,6 @@ fn play_turn(b: &mut Battle, bots: &mut dyn BotSet, play: &mut Play, turn: i64, 
         }
     }
     b.walk_on_memo.borrow_mut().clear();
-    b.reach_memo.borrow_mut().clear();
     b.log(format!("\n=== TURN {} ===", turn));
     b.event_phase(turn, "initiative");
     crate::memtag::set("phase_initiative");

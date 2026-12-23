@@ -75,7 +75,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `path`
   - sent: play_questions.js:795, play_questions.js:796
   - special-cased: -
-  - rust: core/src/play_session.rs:2567
+  - rust: core/src/play_session.rs:2570
 - `phys_look`
   - sent: play_panels.js:994
   - special-cased: play.js:232
@@ -83,7 +83,7 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `preview`
   - sent: play_questions.js:1028
   - special-cased: -
-  - rust: core/src/play_session.rs:1681
+  - rust: core/src/play_session.rs:1684
 - `reach`
   - sent: play_questions.js:352, play_questions.js:680
   - special-cased: -
@@ -91,11 +91,11 @@ name as a query (answers, exemptions from the order record `RecordingLink`, the 
 - `set`
   - sent: play_questions.js:1536, play_questions.js:1543
   - special-cased: -
-  - rust: core/src/play_session.rs:1683
+  - rust: core/src/play_session.rs:1686
 - `spot`
   - sent: play_questions.js:546
   - special-cased: -
-  - rust: core/src/play_session.rs:1696
+  - rust: core/src/play_session.rs:1699
 - `switches`
   - sent: play_controls.js:56
   - special-cased: -

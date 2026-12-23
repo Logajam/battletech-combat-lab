@@ -16,6 +16,7 @@
 //!   HYDRA_ATTENTION        the Oracle's attention share          ["range": the range rule]
 //!   HYDRA_LOBBED           artillery, and indirect fire through a spotter that could yet get there (2026-12-22) [false]
 //!   HYDRA_LOOKAHEAD        a lone unit weighs the next turn's ground too (2026-12-22) [0]
+//!   HYDRA_KEEP_RANGE       a side that is faster and shoots further stays out of reach (2026-12-23; hydra_range.rs) [false]
 use crate::move_options::Label;
 use crate::battle::{Battle, UnitId};
 use crate::fasthash::HashMap;
@@ -47,6 +48,8 @@ pub struct HydraState {
     /// where a unit could go and spot from: (the unit, its hex, its facing, its running MP) -> hexes and the movement modifier of getting
     /// there (`could_spot_from`; emptied when a phase starts)
     lookouts: HashMap<(UnitId, String, String, i64), std::rc::Rc<Vec<((i64, i64), i64)>>>,
+    /// who can keep out of whose reach (hydra_range.rs; emptied when a phase starts)
+    pub(crate) range: crate::hydra_range::RangeMemo,
     /// C3: per networked Hydra unit, the expected damage of its planned shots this battle (with the network, without)
     c3_shots: HashMap<UnitId, (f64, f64)>,
 }
@@ -56,6 +59,7 @@ impl HydraState {
     pub fn start_fire_phase(&mut self) {
         self.attn = AttentionMemo::default();
         self.lookouts.clear();
+        self.range = Default::default();
         self.fire.clear();
         self.spots.clear();
     }
@@ -64,6 +68,7 @@ impl HydraState {
     pub fn start_movement_phase(&mut self) {
         self.attn = AttentionMemo::default();
         self.lookouts.clear();
+        self.range = Default::default();
         self.order.clear();
     }
 }
@@ -1004,10 +1009,33 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
     // duel d0 and r0 are this unit's own typical turn, which keeps the score from chasing a tiny free shot over a solid
     // trade. A side that waits scores d0 / r0, so stalling never beats a fair trade.
     let mean = |side: &[Entry]| side.iter().map(|e| price.get(&e.unit).copied().unwrap_or(1.0)).sum::<f64>() / side.len().max(1) as f64;
-    let d0 = STEP_FIRE * mean(&theirs) * mine.iter().map(|e| e.guns).sum::<f64>();
-    let r0 = STEP_FIRE * mean(&mine) * theirs.iter().map(|e| e.guns).sum::<f64>();
+    // A side that can keep out of the enemy's reach is measured by the turn it can keep, not by both sides' guns at their best range (hydra_range.rs)
+    let kept = if crate::hydra_range::is_on(b) { crate::hydra_range::typical_turn(b, &mine, &theirs) } else { None };
+    let (my_fire, its_fire) = kept.unwrap_or_else(|| (mine.iter().map(|e| e.guns).sum(), theirs.iter().map(|e| e.guns).sum()));
+    let d0 = STEP_FIRE * mean(&theirs) * my_fire;
+    let r0 = STEP_FIRE * mean(&mine) * its_fire;
     let rate = |g: f64, c: f64, risk: f64| (d0 + g) / (r0 + c + risk).max(1e-9);
+    // More enemies still to move than the play-out answers for: a side that keeps the range looks at what each of them could come and do
+    let wary = kept.is_some() && tables.iter().filter(|t| crate::hydra_range::may_come(b, t.0)).count() > PLAYOUT_RESPONDERS;
+    let mut dread = vec![0.0f64; n];
+    let mut fear: HashMap<UnitId, Vec<f64>> = HashMap::default(); // per such enemy, what it could do to each spot (priced)
+    if wary {
+        for (e, _, elsewhere, table) in &tables {
+            if !crate::hydra_range::may_come(b, *e) {
+                continue;
+            }
+            let at = xy(b, *e).unwrap();
+            let could = crate::hydra_range::could_do(b, *e, mover, prepared.iter().map(|o| (hex_distance(o.hex_xy(), at), o.tmm)));
+            let share = |hurt: f64| if hurt > 0.0 { hurt * hurt / (hurt + elsewhere) } else { 0.0 };
+            let could: Vec<f64> = could.into_iter().map(|then| share(my_price * then * my_exp[0])).collect();
+            for ((i, now), then) in table.iter().enumerate().zip(&could) {
+                dread[i] += (then - share(my_price * now.1)).max(0.0);
+            }
+            fear.insert(*e, could);
+        }
+    }
     let mut scored: Vec<(f64, usize)> = Vec::new();
+    let mut guarded: Vec<(f64, usize)> = Vec::new(); // the same spots, by what could come at them
     let mut ranked: Vec<(f64, usize)> = Vec::new();
     let mut cost = vec![0.0f64; n];
     let mut gains = vec![0.0f64; n];
@@ -1017,11 +1045,15 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
         gains[i] = g;
         if g > 0.0 {
             scored.push((rate(g, c, risks[i]), i));
+            if wary {
+                guarded.push((rate(g, c + dread[i], risks[i]), i));
+            }
         }
         ranked.push((rate(g, c, risks[i]), i));
     }
     ranked.sort_by(|x, y| crate::fcmp::fcmp(y.0, x.0).then(x.1.cmp(&y.1)));
     scored.sort_by(|x, y| crate::fcmp::fcmp(y.0, x.0).then(x.1.cmp(&y.1)));
+    guarded.sort_by(|x, y| crate::fcmp::fcmp(y.0, x.0).then(x.1.cmp(&y.1)));
 
     // THE REPLY: an enemy that has not moved will answer this move. For the best few spots (one per hex), the unmoved
     // enemy that weighs most on them (the rival) is given its best answer, and the spots are scored again against it.
@@ -1050,13 +1082,23 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
         // S5a, THE MOVEMENT PLAY-OUT (INTEGRATION__HYDRA.md Section 6), in place of the reply below.
         if !scored.is_empty() || tables.iter().all(|t| t.2 <= 0.0) {
             let alone = tables.iter().all(|t| t.2 <= 0.0);
-            // every spot in rank order, one per hex; the play-out keeps as many as its budget allows
+            // every spot in rank order, one per hex; the play-out keeps as many as its budget allows. When wary, turn about with the spots that are
+            // best against what could come, or the play-out would only see the ones that look safe because nobody has moved yet
             let mut short: Vec<usize> = Vec::new();
-            for (_, i) in if alone { &ranked } else { &scored } {
-                if !short.iter().any(|j| prepared[*j].hex_xy() == prepared[*i].hex_xy()) {
-                    short.push(*i);
-                    if short.len() == PLAYOUT_BUDGET {
-                        break;
+            let mut orders: Vec<std::slice::Iter<(f64, usize)>> = vec![if alone { ranked.iter() } else { scored.iter() }];
+            if wary {
+                orders.push(guarded.iter());
+            }
+            let mut turn = 0;
+            while !orders.is_empty() && short.len() < PLAYOUT_BUDGET {
+                turn %= orders.len();
+                match orders[turn].find(|(_, i)| !short.iter().any(|j| prepared[*j].hex_xy() == prepared[*i].hex_xy())) {
+                    Some((_, i)) => {
+                        short.push(*i);
+                        turn += 1;
+                    }
+                    None => {
+                        drop(orders.remove(turn));
                     }
                 }
             }
@@ -1077,7 +1119,7 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
                 }
             }
             let mut ahead: Vec<Ahead> = Vec::new();
-            let po = playout(b, memo, mover, &friends, &prepared, &short, &tables, &price, &guns, my_price, &my_exp, &mut evs);
+            let po = playout(b, memo, &fear, mover, &friends, &prepared, &short, &tables, &price, &guns, my_price, &my_exp, &mut evs);
             if let Some((note, scored_short)) = po {
                 best = None;
                 let mut waits = Vec::new();
@@ -1193,6 +1235,9 @@ fn choose_movement_inner(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId
         }
     }
     if let Some((score, i, instead)) = best {
+        if kept.is_some() {
+            reply_note.push_str("; keeps the range");
+        }
         let o = &prepared[i];
         let (g, on, c) = match &best_lines {
             Some((lines, elsewhere)) => weigh_lines(&tables, lines, elsewhere, my_price, i),
@@ -1607,9 +1652,11 @@ fn same_spot(o: &Opt, c: &crate::move_eval::Candidate) -> bool {
 /// picture: an enemy responder's line is the exchange with the mover from where it ended, and every weighed enemy's
 /// "elsewhere" (the friend it could shoot instead) is worked out again from the final positions - so a friend arriving
 /// near draws fire. Every pose is undone before the next spot. None when nobody is left to respond.
+/// `fear` (hydra_range.rs; empty unless this side keeps the range): what each enemy still to move could do to each spot. At every spot the few of them
+/// that could do most answer too, not the nearest few alone.
 /// Returns the note and, per candidate spot: (option index, judged lines, judged "elsewhere").
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
-fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[UnitId], prepared: &[Opt], short: &[usize], tables: &[(UnitId, f64, f64, Vec<(f64, f64)>)], price: &HashMap<UnitId, f64>, guns: &HashMap<UnitId, f64>, my_price: f64, my_exp: &[f64; 4], evs: &mut Evaluators) -> Option<(String, Vec<PlayedOut>)> {
+fn playout(b: &mut Battle, memo: &mut AttentionMemo, fear: &HashMap<UnitId, Vec<f64>>, mover: UnitId, friends: &[UnitId], prepared: &[Opt], short: &[usize], tables: &[(UnitId, f64, f64, Vec<(f64, f64)>)], price: &HashMap<UnitId, f64>, guns: &HashMap<UnitId, f64>, my_price: f64, my_exp: &[f64; 4], evs: &mut Evaluators) -> Option<(String, Vec<PlayedOut>)> {
     let weighed: Vec<UnitId> = tables.iter().map(|t| t.0).collect();
     let m_xy = xy(b, mover)?;
     // THE RESPONDERS: still to move, on the board, free to move (prone, immobile, stuck: fixed, never a responder)
@@ -1632,7 +1679,19 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
         chosen.push((d, pos, u, enemy));
     }
     chosen.sort_by_key(|c| (c.0, c.1));
-    chosen.truncate(PLAYOUT_RESPONDERS);
+    let others = chosen.split_off(chosen.len().min(PLAYOUT_RESPONDERS));
+    // the wary ones: at each spot, the few of the others that could do most to it
+    let mut feared: Vec<Vec<UnitId>> = Vec::new();
+    if !fear.is_empty() {
+        for i in &short[..short.len().min(PLAYOUT_BUDGET / PLAYOUT_RESPONDERS)] {
+            let mut could: Vec<(f64, UnitId)> = others.iter().filter_map(|c| fear.get(&c.2).map(|f| (f[*i], c.2))).filter(|c| c.0 > 0.0).collect();
+            could.sort_by(|x, y| crate::fcmp::fcmp(y.0, x.0).then(x.1.cmp(&y.1)));
+            could.truncate(PLAYOUT_RESPONDERS);
+            feared.push(could.into_iter().map(|c| c.1).collect());
+        }
+    }
+    let nearest: Vec<UnitId> = chosen.iter().map(|c| c.2).collect();
+    chosen.extend(others.into_iter().filter(|c| feared.iter().any(|f| f.contains(&c.2))));
     if chosen.is_empty() {
         return None;
     }
@@ -1653,7 +1712,7 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
         responders.push(Responder { unit: u, enemy, counterpart, ev, spots, exp });
     }
     // an enemy that answers can also fire over a hill (LRMs through a spotter) or drop artillery on the hex: what that is worth at each spot
-    let spots = (PLAYOUT_BUDGET / responders.len()).max(2);
+    let spots = (PLAYOUT_BUDGET / responders.len().min(PLAYOUT_RESPONDERS)).max(2);
     let short = &short[..short.len().min(spots)];
     let shorted: Vec<Opt> = short.iter().map(|&i| prepared[i].clone()).collect();
     let hexes: Vec<(i64, i64)> = shorted.iter().map(|o| o.hex_xy()).collect();
@@ -1675,6 +1734,9 @@ fn playout(b: &mut Battle, memo: &mut AttentionMemo, mover: UnitId, friends: &[U
         let mut lines: HashMap<UnitId, (f64, f64)> = HashMap::default();
         let mut ended: Vec<(UnitId, crate::playout::Pose)> = Vec::new();
         for r in responders.iter_mut() {
+            if !nearest.contains(&r.unit) && !feared[k].contains(&r.unit) {
+                continue;
+            }
             // where the counterpart stands in the picture so far
             let (c_label, c_facing, c_fc, c_mode, c_mp, c_exp, p_c) = if r.enemy {
                 (o.label.to_string(), o.facing_compass.to_string(), o.fc, o.mode.to_string(), o.mp_spent, *my_exp, my_price)

@@ -123,6 +123,7 @@ pub mod hydra;
 pub mod infantry;
 pub mod infantry_fire;
 pub mod hydra_gear;
+pub mod hydra_range;
 pub mod carriers;
 pub mod tow;
 pub mod dive;

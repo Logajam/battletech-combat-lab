@@ -82,7 +82,7 @@ Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O st
   Success - Valiant VLN-3T is standing (remaining running MP 0).
   [Movement select] Red: Hydra: rate 0.162 = (team 5.9 + gain 11.71 on Blue) / (team 44.9 + cost 63.51 + risk 0.00) (1 of 1 enemies weighed, 6 spots; play-out of 1 spots, responders Blue)
   [Movement] Red: 0509 NW -> 0509 NE, Run (0 MP, 0 hexes, 2 heat; budget walk 1 / run 2 / jump 0; stood up with 0 MP left)
-  [Movement select] Blue: Hydra: rate 13.478 = (team 44.9 + gain 34.00 on Red) / (team 5.9 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 227 spots)
+  [Movement select] Blue: Hydra: rate 70.885 = (team 7.5 + gain 34.00 on Red) / (team 0.6 + cost 0.00 + risk 0.00) (1 of 1 enemies weighed, 227 spots; keeps the range)
   [Movement] Blue: 0508 N -> 0209 N, Jump (3 MP, 3 hexes, 3 heat; budget walk 1 / run 2 / jump 3)
   [Ranged] Red: no weapon can bear on Blue (rear arc) - can't fire.
   [Ranged] Blue twists its torso 1 hexside right (Red is in its torso's forward arc after that).

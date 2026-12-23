@@ -669,10 +669,12 @@ fn footprint(b: &mut Battle, attacker: UnitId) -> Vec<(i64, i64)> {
     if let Some(edge) = edge {
         return crate::move_options::walk_on_hexes(b, attacker, &edge);
     }
-    // (the reduction of `possible_ends` leaves every hex at least one state, and the hexes in the order they were found)
-    let reach = crate::move_options::possible_ends(b, attacker);
+    let mut notes = crate::move_options::PathNotes::default();
+    let blocked = b.units[attacker].blocked_hex.clone();
+    let states = crate::move_options::movement_options(b, attacker, None, None, true, &mut notes);
+    b.units[attacker].blocked_hex = blocked;
     let mut seen = HashSet::default();
-    reach.0.iter().map(|s| (s.0, s.1)).filter(|p| seen.insert(*p)).collect()
+    states.into_iter().map(|s| (s.0, s.1)).filter(|p| seen.insert(*p)).collect()
 }
 
 fn vision_at(b: &mut Battle, a: (i64, i64), t: (i64, i64)) -> Option<(bool, i64, i64)> {

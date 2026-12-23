@@ -28,6 +28,7 @@ Format v1, run of 2026-12-23 (`trial_records/commander_elo_v1_2026-12-23.jsonl`)
 - **Gladiator is a duelist.** Level with Hydra one on one, fourth in the nine match-ups with a lance or more (1472, against Princess's 1500 and CASPAR's 1474: those three are
   too close to separate there). Its second place overall rests on the four duels, so the mix of match-ups decides it.
 - **BTTT and Duke fall apart in big battles:** 8% and 14% of the score at eight a side (one match-up, 100 battles a bot).
+- **Hydra since then:** 1638 with "Keeping the range" (`INTEGRATION__HYDRA.md`), its 1,500 battles played again the same day; the order of the list is the same.
 - **Hydra** is first in every group of match-ups with two or more a side, and scores 66% to 83% against each of the others.
 - Twelve cells played again gave the same battles to the last hit point. 95 of the 122 draws are battles that reached the 100-turn cap.
 

@@ -83,30 +83,8 @@ pub fn minimum_move(b: &Battle, u: UnitId, sx: i64, sy: i64, facing: i64, run_bu
 
 /// The ground path to a picked end state: [(step, (x, y, facing), mp after)] - step "enter" (onto the board, first),
 /// "forward", "backward" or "turn" - or None when no such path is found.
-/// What the routes of ONE unit's picks are worked out from, for a caller that asks for many of them while nothing changes (`path_to_cached`).
-#[derive(Default)]
-pub struct TableCache {
-    /// from (x, y, facing) on so many MP and MP backward, on paved hexes only or not
-    tables: crate::fasthash::HashMap<(i64, i64, i64, i64, Option<i64>, bool), crate::pathfinder::MovementTable>,
-    /// the unit itself, read at the first asking: its MP alone take longer to work out than a route does to read off a table
-    walker: Option<Walker>,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-struct Walker {
-    blocked: HashSet<Hex>,
-    level_limit: terrain_rules::GroundLimit,
-    walk: i64,
-    run: i64,
-}
-
-impl Walker {
-    fn of(b: &Battle, u: UnitId, entering: bool) -> Walker {
-        let m = &b.units[u];
-        let level_limit = crate::slips::ground_limit(b, u);
-        Walker { blocked: blocked_set(&m.blocked_hex), level_limit: if entering { level_limit.on_board() } else { level_limit }, walk: compute_walk_mp(m), run: compute_running_mp(m) }
-    }
-}
+/// ... from (x, y, facing) on so many MP and MP backward, on paved hexes only or not.
+pub type TableCache = crate::fasthash::HashMap<(i64, i64, i64, i64, Option<i64>, bool), crate::pathfinder::MovementTable>;
 
 pub fn path_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>) -> Option<Vec<(&'static str, State, i64)>> {
     path_to_cached(b, u, pick, standup_mp, entry_edge, &mut TableCache::default())
@@ -171,20 +149,18 @@ fn onto_the_board(at: State, cost: i64, path: Vec<(&'static str, State, i64)>) -
 /// The route of a pick that is a walk. `any_fc`: its hexes are not known, any route of its cost will do.
 fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_edge: Option<&[String]>, cache: &mut TableCache, any_fc: bool) -> Option<Vec<(&'static str, State, i64)>> {
     let m = &b.units[u];
+    let blocked = blocked_set(&m.blocked_hex);
     let (x, y) = hex_geometry::parse_hex_label(&pick.hex).unwrap();
     let state: State = (x, y, hex_geometry::compass_to_facing(&pick.facing).unwrap());
     let (fc, mp) = (pick.fc, pick.mp_spent);
-    let TableCache { tables, walker } = cache;
-    let walker = walker.get_or_insert_with(|| Walker::of(b, u, entry_edge.is_some()));
-    if crate::fasthash::check_caches() {
-        assert!(*walker == Walker::of(b, u, entry_edge.is_some()), "unit {} changed while its routes were being asked for", u);
-    }
-    let (blocked, level_limit, walk, run) = (&walker.blocked, walker.level_limit, walker.walk, walker.run);
+    let level_limit = crate::slips::ground_limit(b, u);
+    let level_limit = if entry_edge.is_some() { level_limit.on_board() } else { level_limit };
     let mut table_for = |x0: i64, y0: i64, f0: i64, budget: i64, backward_mp: Option<i64>| -> *const crate::pathfinder::MovementTable {
-        let e = tables.entry((x0, y0, f0, budget, backward_mp, false)).or_insert_with(|| build_movement_table(x0, y0, f0, budget, Some(&b.board), backward_mp, level_limit, true, blocked).unwrap());
+        let e = cache.entry((x0, y0, f0, budget, backward_mp, false)).or_insert_with(|| build_movement_table(x0, y0, f0, budget, Some(&b.board), backward_mp, level_limit, true, &blocked).unwrap());
         e as *const _
     };
     if let Some(edge) = entry_edge {
+        let run = compute_running_mp(m);
         // the way on that leads there, when the options were worked out for this very walk
         if let Some((ex, ey, f0, cost)) = crate::move_options::way_on_to(b, u, edge, &(x, y, state.2, fc, crate::move_options::mode_str(&pick.mode), mp)) {
             let table = unsafe { &*table_for(ex, ey, f0, run - cost, None) };
@@ -222,7 +198,10 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
     }
     let (sx, sy, start_facing) = hex_geometry::state_from_label(m.hex.as_deref().unwrap(), &m.facing).unwrap();
     let (starts, budget, backward_mp): (Vec<i64>, i64, Option<i64>) = match standup_mp {
-        None => (vec![start_facing], run, if walk > 0 { Some(walk) } else { None }),
+        None => {
+            let walk = compute_walk_mp(m);
+            (vec![start_facing], compute_running_mp(m), if walk > 0 { Some(walk) } else { None })
+        }
         Some(s) => (crate::move_options::restart_facings(m, start_facing), s, stand_back(b, u)),
     };
     if standup_mp.is_none() {
@@ -239,7 +218,7 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
     if crate::vehicle_move::uses_road_bonus(m, &pick.mode, mp) {
         let paved = crate::vehicle_move::paved_limit(m, b.board.hexes.get(m.hex.as_deref().unwrap()))?;
         let back = backward_mp.map(|w| w + 1);
-        let table = tables.entry((sx, sy, start_facing, budget + 1, back, true)).or_insert_with(|| build_movement_table(sx, sy, start_facing, budget + 1, Some(&b.board), back, paved, true, blocked).unwrap());
+        let table = cache.entry((sx, sy, start_facing, budget + 1, back, true)).or_insert_with(|| build_movement_table(sx, sy, start_facing, budget + 1, Some(&b.board), back, paved, true, &blocked).unwrap());
         return table.end(&state, mp).is_some_and(|e| e.fc as i64 == fc).then(|| table.path(state, mp));
     }
     for f0 in starts {
