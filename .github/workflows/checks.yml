@@ -1,170 +1,27 @@
-# The project's checks on GitHub's own machines (the owner, 2026-12-15: "It sounds like we're offloading compute, so probably a
-# good idea."). Runs tests/run_checks.py on every pull request to main: `--full` when anything but docs changed (CLAUDE.md:
-# --full before a merge when code changed), the change-picked level otherwise. The website checks need headless Chromium,
-# which Claude's cloud sessions cannot download; here they run for real, and a skipped website check FAILS the job instead of
-# passing quietly (run_checks prints "NOTE: ... skipped" for a check that exits 77).
-# TWO MACHINES AT ONCE (the owner, 2026-12-18: "Do 1, 2 and 3", checks "taking forever"): the Rust half (`rust`: build, reference battles,
-# cargo tests, the light checks, clippy, cargo-audit) and the website half (`web`: Chromium, the browser checks) used to run one after the
-# other on one machine (about 21 minutes); they now run side by side, each with its own build cache, and `checks` (the name the branch
-# ruleset requires) passes only when both did. The cache is warmed by cache-warm.yml on every push to main (a pull request cannot read the
-# cache of another pull request, only main's). Both halves use the same tests/run_checks.py, so a local `run_checks.py --full` is the sum of the two.
-# Minutes: the repository is public, so they are free; a newer push to the same PR cancels the older run, docs-only PRs run only the light checks.
+# throwaway: pictures of the flyers only; never merged
 name: checks
-
-on:
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
-
-concurrency:
-  group: checks-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
-permissions:
-  contents: read
-
+on: { push: { branches: ["wip/flyers*"] } }
+permissions: { contents: write }
 jobs:
-  rust:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Rust with the WebAssembly target
-        run: |
-          rustup toolchain install stable --profile minimal
-          rustup target add wasm32-unknown-unknown
-          rustup component add clippy
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: engine
-          shared-key: rust
-
-      # Known holes in the Rust packages (2026-12-17 audit: nothing checked them). Fails the job on an advisory against a package in Cargo.lock.
-      # A PREBUILT cargo-audit (2026-12-18): `cargo install` compiled it from source on every run, about 190 s.
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-audit
-
-      - name: Cargo audit (known holes in the Rust packages)
-        run: cd engine && cargo audit
-
-      # Clippy's deny-level lints only (errors, not its ~150 style warnings): 2026-12-17 one of them (`iter_skip_zero`,
-      # core/src/electronics.rs) had sat unseen since the last manual pass, 2026-12-01.
-      - name: Clippy (errors only)
-        run: cd engine && cargo clippy --workspace --all-targets
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Python packages
-        run: python -m pip install -r requirements.txt
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      # The level comes from run_checks.py itself (--print-level): `full` when the engine, tools or checks changed (the whole suite), `pages` when only
-      # website files changed (the targeted level: the website checks and the Lab server, no reference battles or cargo tests; the owner, 2026-12-18),
-      # `art` or `docs` otherwise. Every publish runs the full suite itself (tools/publish_web_lab.py --push).
-      - name: Pick the level
-        id: level
-        run: |
-          git fetch --no-tags origin main
-          level=$(python tests/run_checks.py --print-level)
-          echo "level=$level" >> "$GITHUB_OUTPUT"
-          if [ "$level" = "full" ]; then echo "args=--full" >> "$GITHUB_OUTPUT"; else echo "args=" >> "$GITHUB_OUTPUT"; fi
-
-      - name: Checks (the Rust half)
-        run: python tests/run_checks.py ${{ steps.level.outputs.args }} --only rust
-
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      # The level comes from run_checks.py itself (--print-level): `full` when the engine, tools or checks changed (the whole suite), `pages` when only
-      # website files changed (the targeted level: the website checks and the Lab server, no reference battles or cargo tests; the owner, 2026-12-18),
-      # `art` or `docs` otherwise. Every publish runs the full suite itself (tools/publish_web_lab.py --push).
-      - name: Pick the level
-        id: level
-        run: |
-          git fetch --no-tags origin main
-          level=$(python tests/run_checks.py --print-level)
-          echo "level=$level" >> "$GITHUB_OUTPUT"
-          if [ "$level" = "full" ]; then echo "args=--full" >> "$GITHUB_OUTPUT"; else echo "args=" >> "$GITHUB_OUTPUT"; fi
-
-      # a documents-only or art-only change has no website check: the rest of this job is skipped (the `rust` job still runs the light ones)
-      - name: Rust with the WebAssembly target
-        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
-        run: |
-          rustup toolchain install stable --profile minimal
-          rustup target add wasm32-unknown-unknown
-
       - uses: Swatinem/rust-cache@v2
-        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
-        with:
-          workspaces: engine
-          shared-key: web
-
-      - name: Python packages
-        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
-        run: python -m pip install -r requirements.txt
-
+        with: { workspaces: engine, shared-key: web, save-if: false }
       - uses: actions/setup-node@v4
-        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
-        with:
-          node-version: "22"
-
-      - name: Playwright and headless Chromium
-        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
+        with: { node-version: "22" }
+      - run: npm install -g playwright && npx playwright install --with-deps chromium
+      - name: look
         run: |
-          npm install -g playwright
-          npx playwright install --with-deps chromium
-
-      - name: Checks (the website half)
-        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
-        run: |
-          set -o pipefail
           export BLD_SHOTS="$RUNNER_TEMP/shots" && mkdir -p "$BLD_SHOTS"
-          python tests/run_checks.py ${{ steps.level.outputs.args }} --only web 2>&1 | tee "$RUNNER_TEMP/checks.log"
-
-      # what the building check saw, for whoever built it on a machine without a browser
-      - name: Pictures from the website checks
-        if: always() && (steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages')
-        uses: actions/upload-artifact@v4
-        with:
-          name: shots
-          path: ${{ runner.temp }}/shots
-          retention-days: 7
-          if-no-files-found: ignore
-
-      - name: No website check may be skipped
-        if: steps.level.outputs.level == 'full' || steps.level.outputs.level == 'pages'
+          for i in 1 2 3; do (while :; do :; done) & done
+          echo OLD > "$BLD_SHOTS/out.txt"; timeout 400 python stress.py >> "$BLD_SHOTS/out.txt" 2>&1 || true
+          git apply hold.patch; echo NEW >> "$BLD_SHOTS/out.txt"; timeout 400 python stress.py >> "$BLD_SHOTS/out.txt" 2>&1 || true
+          cat "$BLD_SHOTS/out.txt"; kill $(jobs -p)
+      - name: put them on a throwaway branch
+        if: always()
         run: |
-          if grep -E '^NOTE: .*check_web[a-z_]*\.py skipped' "$RUNNER_TEMP/checks.log"; then
-            echo "A website check was skipped (see above): this run does not count as passing."
-            exit 1
-          fi
-
-  # The one status the branch ruleset requires (named `checks`): green only when both halves are.
-  checks:
-    needs: [rust, web]
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Both halves passed
-        run: |
-          echo "rust: ${{ needs.rust.result }}  web: ${{ needs.web.result }}"
-          test "${{ needs.rust.result }}" = "success" && test "${{ needs.web.result }}" = "success"
+          cd "$RUNNER_TEMP/shots" && git init -q -b p && git add -A && git -c user.name=ci -c user.email=noreply@github.com commit -qm pictures
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" p:refs/heads/pics-${{ github.ref_name }}
