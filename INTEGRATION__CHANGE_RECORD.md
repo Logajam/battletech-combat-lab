@@ -1,3 +1,21 @@
+### 2026-12-23 (CR-BOTS-SLIPS) - Gladiator counts what a sideslip may cost (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "Skid would be handled like standing on the edge of the map in pushing distnace.  Odds of instantly losing all of its hit points worth of damage to move that way in that hex."; at full price "A skid that destroys the unit.  since running into things also does that, as does going off the map."
+CAUSE: `move_select::Side::new` gave every unit that is no 'Mech a price of nothing for its rolls ("only 'Mechs fall"), so the sideslip rolls the route search had counted all along (`pathfinder.rs`, run-only rolls) were free. The bots saw the roll and not its price: a VTOL would turn at Flank speed one hex from the edge.
+BUILT: `slips.rs`. The price of a turn = the odds of slipping as far as what stops the slip x what that costs: all the unit has left where it is destroyed (off the map; a VTOL into anything at its height; a WiGE into woods or a wall; liquid magma), else the damage and the odds that it kills (a hovercraft at a hill, a wall or a drop), half its life where it is stuck for good (a hovercraft in the woods), nothing over open ground.
+It is asked INSIDE the route search and kept with each route, so of two ways to a hex the search takes the one that does not risk the edge, and the walk follows that very route. The rest of a move after a slip is planned with the hexes behind it, the slipped ones too, in the target movement modifier (the owner: a slip "can actually have positive value too since it adds to the hexes moved"); that a slip may end well is not
+counted beforehand, because it also takes the unit somewhere it did not choose. A unit that only closes in stakes at most 5% of its life. Setting `BOTS_COUNT_SLIPS` (on; may be a team's own; not on the Options tab). Skids on pavement are off at the owner's word, 'Mechs do not skid here (Core has no such rule), so neither has a price.
+MEASURED, new Gladiator against old, mirror forces, both seats, both axes, six match-ups (VTOLs on grassland and hills, 'Mechs with VTOLs, VTOLs over a city with buildings, hovercraft on lakes and in woods):
+
+| Set | Battles | New - old | Score | Lost off the map, new / old | Stuck in woods, new / old |
+|---|---|---|---|---|---|
+| First version | 720 | 435 - 274 | 61% (+-4) | 8 / 234 | 8 / 112 |
+| Final version, fresh dice | 288 | 172 - 110 | 61% (+-6) | 1 / 103 | 4 / 44 |
+
+It is ahead in every one of the six, and turns at Flank speed as often as before: it is not more timid, it picks other places to turn. (The first version lost units as they came onto the map: the walk took the first way on, not the one the pick was priced by.)
+CHECKED: `tests/slips.rs` plays thousands of slips through the engine's own rules and holds the price against what the dice make of them (exact for a VTOL above everything, within 4% in all for the rest). 75 of 75 reference battles unchanged ('Mechs only). With the setting off, vehicle battles are the same to the byte as before.
+No Core rule renewed: the 13 whose code this touches were all due before it (`rules_cert.py --mine`) and stay due.
+OTHER BOTS, unchanged: `INTEGRATION__BOTS.md`, "Sideslips". FOUND, not fixed: a sideslip roll that is not asked for (backlog, Bugs).
+
 ### 2026-12-23 (CR-SLOW-DRAG-2) - A drag on a busy page, once more (REVIEW PENDING (higher-level model))
 `check_web_tabletop.py`'s busy drag still opened the inspector in 2 of 3 public runs, on `main`'s own page too. CAUSE: CR-SLOW-DRAG waits one frame for the finger's moves, and after a long block the browser does not always hand them all over before that frame. FIX (`play_map.js` `hold`): when the long press's timer comes more than 0.1 s late, the page was busy, and the press waits 0.15 s more; on a page that keeps up nothing changes.
 
@@ -15,6 +33,12 @@ CHECKED: `check_web_custom.py` 6d: every Moves as and Kind counted against the l
 ### 2026-12-23 (CR-TYPE-MENU) - The unit types are a drop-down menu (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "the entire unit type/tab thing, would probably fit better as a drop down menu." Type stands in the picker's row of filters, after Name and Source; Moves as and Kind follow it while it says Vehicles (`lab_types.js` `drawBar`). The closed menu shows the chosen type and how many units it holds. TO TAKE IT OUT AGAIN: revert this one commit;
 the filters' counts and greying are the commit before it (CR-MORDEL-VEHICLES). Used by `check_web_arms.py` and `check_web_custom.py`, which save pictures of it (`BLD_SHOTS`).
+### 2026-12-23 (CR-LOWPOLY-SIZES) - Low-poly 'Mechs from measured sizes: all 35 drawings (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: HD models are to "understand blocks, and make more generic low poly models from the blocks"; "feed it the entire library of orignal art we already have". Art only, private.
+- NEW `tools/lowpoly_generic.py` (one shared set of blocks stretched to measured boxes; seven units measured on HD models), `lowpoly_fit.py`, `lowpoly_sheet.py` (a size table in, a checked model out), `lowpoly_posefit.py` (fits only the pose to the drawing), `lowpoly_hashed.py` (DRAFT: any unit file, looks from the hash of the chassis name; about half of its sample still fails the checks).
+- NEW `reference_art/sizes/` (35 tables), `models_from_sizes/`, `models_generic/`, `experiments/` (what the builders cost and how close they came; the library run), `blocks/WHY_THIS_ONE_WORKS.md`, the HD Adder.
+- RESULT: 35 of 35 pass the check under 800 triangles; a blind judge matched 24 of 35 to their drawings at the first try, 28 in three. The misses are plain humanoids that share one head and one body block: more heads next.
+CHECKED: the art checks.
 
 ### 2026-12-23 (CR-REC-FIXES) - REC on a running bot battle, flags for new events only, and a miss that shows no other shot's damage (REVIEW PENDING (higher-level model))
 Three flaws the owner said to fix (2026-12-23: "Otherwise go ahead and fix it those"), each at its cause.

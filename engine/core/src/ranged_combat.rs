@@ -107,7 +107,7 @@ pub fn path_to_with_start(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option
     let blocked = blocked_set(&m.blocked_hex);
     let (x, y) = hex_geometry::parse_hex_label(&pick.hex).unwrap();
     let state: State = (x, y, hex_geometry::compass_to_facing(&pick.facing).unwrap());
-    let level_limit = crate::mech_state::ground_limit(m);
+    let level_limit = crate::slips::ground_limit(b, u);
     for f0 in crate::move_options::restart_facings(m, start_facing) {
         let table = build_movement_table(sx, sy, f0, standup_mp.unwrap(), Some(&b.board), stand_back(b, u), level_limit, true, &blocked).unwrap();
         if table.entries.get(&state).and_then(|c| c.get(&pick.mp_spent)) == Some(&pick.fc) {
@@ -147,7 +147,7 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
     let (x, y) = hex_geometry::parse_hex_label(&pick.hex).unwrap();
     let state: State = (x, y, hex_geometry::compass_to_facing(&pick.facing).unwrap());
     let (fc, mp) = (pick.fc, pick.mp_spent);
-    let level_limit = crate::mech_state::ground_limit(m);
+    let level_limit = crate::slips::ground_limit(b, u);
     let level_limit = if entry_edge.is_some() { level_limit.on_board() } else { level_limit };
     let mut table_for = |x0: i64, y0: i64, f0: i64, budget: i64, backward_mp: Option<i64>| -> *const crate::pathfinder::MovementTable {
         let e = cache.entry((x0, y0, f0, budget, backward_mp)).or_insert_with(|| build_movement_table(x0, y0, f0, budget, Some(&b.board), backward_mp, level_limit, true, &blocked).unwrap());
@@ -155,6 +155,8 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
     };
     if let Some(edge) = entry_edge {
         let run = compute_running_mp(m);
+        // the way on whose sideslips may cost the least (slips.rs), which is the one the pick was priced by; the first where they are not counted
+        let mut best: Option<(f64, Vec<(&'static str, State, i64)>)> = None;
         for label in edge {
             let Some((label, cost)) = crate::buildings::way_on(b, u, label, run).filter(|w| w.1 <= mp) else { continue };
             let (ex, ey) = hex_geometry::parse_hex_label(&label).unwrap();
@@ -167,13 +169,20 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
             for f0 in crate::move_options::entry_facings(m) {
                 let table = unsafe { &*table_for(ex, ey, f0, run - cost, None) };
                 if table.entries.get(&state).and_then(|c| c.get(&(mp - cost))) == Some(&(fc - 1)) {
+                    let risked = if pick.mode == "Run" { table.slips.get(&state).and_then(|c| c.get(&(mp - cost))).copied().unwrap_or(0.0) } else { 0.0 };
+                    if best.as_ref().is_some_and(|(least, _)| risked >= *least) {
+                        continue;
+                    }
                     let mut out = vec![("enter", (ex, ey, f0), cost)];
                     out.extend(table.path(state, mp - cost).into_iter().map(|(s, st, mm)| (s, st, mm + cost)));
-                    return Some(out);
+                    if risked == 0.0 {
+                        return Some(out);
+                    }
+                    best = Some((risked, out));
                 }
             }
         }
-        return None;
+        return best.map(|(_, way)| way);
     }
     let (sx, sy, start_facing) = hex_geometry::state_from_label(m.hex.as_deref().unwrap(), &m.facing).unwrap();
     let (starts, budget, backward_mp): (Vec<i64>, i64, Option<i64>) = match standup_mp {
@@ -216,7 +225,7 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
     let blocked = blocked_set(&m.blocked_hex);
     let (x, y) = hex_geometry::parse_hex_label(&pick.hex).unwrap();
     let facing = hex_geometry::compass_to_facing(&pick.facing).unwrap();
-    let level_limit = crate::mech_state::ground_limit(m);
+    let level_limit = crate::slips::ground_limit(b, u);
     let level_limit = if entry_edge.is_some() { level_limit.on_board() } else { level_limit };
     let (mut psrs, mut hazard): (Option<i64>, Option<f64>) = (None, None);
     let note = |psrs: &mut Option<i64>, hazard: &mut Option<f64>, a: i64, r: i64, hz: f64| {

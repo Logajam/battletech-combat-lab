@@ -78,6 +78,8 @@ pub struct MovementTable {
     pub psrs: Option<IndexMap<State, MpMap<(i64, i64)>>>,
     /// PathTable: expected damage of the hexes entered
     pub hazards: IndexMap<State, MpMap<f64>>,
+    /// what the sideslips on the way may cost at Flank speed (slips.rs), where they are counted and are not nothing
+    pub slips: IndexMap<State, MpMap<f64>>,
     /// PathTable with keep_parents: {(search key, mp): (previous key, previous mp, step)}
     pub parents: Option<IndexMap<(SearchKey, i64), (SearchKey, i64, &'static str)>>,
     /// PathTable with keep_parents: {(state, mp): the search key that won the table entry}. Only `path()` reads it, and `path()`
@@ -248,6 +250,9 @@ fn build_terrain_aware(
 /// A search state's "last move" for a vehicle that has made a risky turn (`vehicle_move::turn_risks`) since it last entered a hex: entering the next one
 /// asks for a Driving Skill Roll if it is at Flank speed (TW pp.62, 67).
 const TURNED_AT_SPEED: i64 = 2;
+/// The same, where only the hexes behind the move make the turn a risky one (it goes on after a slip, or comes onto the map): the search does not count a
+/// roll for it, but the walk asks for one if it asks for any, so it has its price (slips.rs).
+const TURNED_ON_THE_WAY: i64 = 3;
 
 /// A lateral shift costs this much more than a step ahead into the same hex (Core p.236, p.238).
 pub const LATERAL_SHIFT_EXTRA_MP: i64 = 1;
@@ -265,7 +270,24 @@ pub fn turn_targets(facing: i64, limit: GroundLimit) -> Vec<i64> {
     }
 }
 
-type PsrValue = (f64, i64, i64, i64, i64); // (-hazard, forward_count, -total PSRs, always, run_only)
+type PsrValue = (f64, i64, i64, i64, i64, Slip); // (-hazard, forward_count, -total PSRs, always, run_only, the price of the slips)
+
+/// The price of the sideslips on a route (slips.rs): of those behind it, and of the one its next step would risk after a turn at speed.
+type Slip = (f64, f64);
+
+/// Is `a` a better way than `b`: less hazard, then less to lose in a slip, then more hexes, then fewer rolls?
+fn better_way(a: &PsrValue, b: &PsrValue) -> bool {
+    let (sa, sb) = (a.5 .0 + a.5 .1, b.5 .0 + b.5 .1);
+    if a.0 != b.0 {
+        a.0 > b.0
+    } else if sa != sb {
+        sa < sb
+    } else if a.1 != b.1 {
+        a.1 > b.1
+    } else {
+        a.2 > b.2
+    }
+}
 
 /// `_build_terrain_aware` on a board where steps can force terrain PSRs; entries carry PSR counts, hazards, and
 /// (keep_parents) the path.
@@ -321,7 +343,7 @@ fn build_terrain_psr(
     }
     let start_key: SearchKey = (start_x, start_y, start_facing, 0, false);
     let mut buckets: IndexMap<i64, IndexMap<SearchKey, PsrValue>> = IndexMap::default();
-    buckets.entry(climb.unwrap_or(first)).or_default().insert(start_key, (0.0, 0, 0, 0, 0));
+    buckets.entry(climb.unwrap_or(first)).or_default().insert(start_key, (0.0, 0, 0, 0, 0, (0.0, 0.0)));
     if climb.is_some_and(|c| c > 0) || down > 0 {
         // staying on the ground (or on its floor) is always open to it
         let state = (start_x, start_y, start_facing);
@@ -347,7 +369,7 @@ fn build_terrain_psr(
         let b = buckets.entry(mp).or_default();
         let better = match b.get(&key) {
             None => true,
-            Some(old) => (value.0, value.1, value.2) > (old.0, old.1, old.2) && cmp3_greater(&value, old),
+            Some(old) => better_way(&value, old),
         };
         if better {
             b.insert(key, value);
@@ -356,17 +378,6 @@ fn build_terrain_psr(
             }
         }
     }
-    // Python compares the tuples value[:3] > old[:3]: lexicographic on (f64, i64, i64)
-    fn cmp3_greater(a: &PsrValue, b: &PsrValue) -> bool {
-        if a.0 != b.0 {
-            return a.0 > b.0;
-        }
-        if a.1 != b.1 {
-            return a.1 > b.1;
-        }
-        a.2 > b.2
-    }
-
     for mp in 0..=mp_budget {
         // the bucket is taken, not copied: every step costs at least 1 MP, so nothing is pushed into bucket `mp` while it is walked
         // (the copy was the search's biggest allocation; the table is the same - asserted below)
@@ -376,31 +387,25 @@ fn build_terrain_psr(
         };
         for (&key, &value) in bucket.iter() {
             let (x, y, facing, last, used_back) = key;
-            let (hz, fc, neg, always, run_only) = value;
+            let (hz, fc, neg, always, run_only, slip) = value;
             let state = (x, y, facing);
             let col = table.entries.entry(state).or_default();
             let replace = match col.get(&mp) {
                 None => true,
                 Some(&col_fc) => {
-                    let old_hz = -table.hazards[&state][&mp];
-                    let old_neg = {
-                        let (a, r) = table.psrs.as_ref().unwrap()[&state][&mp];
-                        -(a + r)
-                    };
-                    // (hz, fc, neg) > (old_hz, col_fc, old_neg), tuple comparison
-                    if hz != old_hz {
-                        hz > old_hz
-                    } else if fc != col_fc {
-                        fc > col_fc
-                    } else {
-                        neg > old_neg
-                    }
+                    let (a, r) = table.psrs.as_ref().unwrap()[&state][&mp];
+                    let risked = table.slips.get(&state).and_then(|c| c.get(&mp)).copied().unwrap_or(0.0);
+                    // (a turn made in the hex it ends in risks nothing)
+                    better_way(&(hz, fc, neg, always, run_only, (slip.0, 0.0)), &(-table.hazards[&state][&mp], col_fc, -(a + r), a, r, (risked, 0.0)))
                 }
             };
             if replace {
                 table.entries.get_mut(&state).unwrap().insert(mp, fc);
                 table.psrs.as_mut().unwrap().entry(state).or_default().insert(mp, (always, run_only));
                 table.hazards.entry(state).or_default().insert(mp, if hz != 0.0 { -hz } else { 0.0 });
+                if slip.0 != 0.0 || table.slips.contains_key(&state) {
+                    table.slips.entry(state).or_default().insert(mp, slip.0);
+                }
                 if table.parents.is_some() {
                     table.best_keys.insert((state, mp), key);
                 }
@@ -419,7 +424,7 @@ fn build_terrain_psr(
                     let Some(cost) = board_extra(x, y, nx, ny, false).0 else { continue };
                     let cost = if fresh && mp == 0 { cost.min(mp_budget.max(1)) } else { cost };
                     if mp + cost <= mp_budget {
-                        push(&mut buckets, &mut table.parents, mp + cost, (nx, ny, facing, 1, false), (hz - board_hazard((x, y), (nx, ny)), fc + 1, neg, always, run_only), key, mp, "forward");
+                        push(&mut buckets, &mut table.parents, mp + cost, (nx, ny, facing, 1, false), (hz - board_hazard((x, y), (nx, ny)), fc + 1, neg, always, run_only, slip), key, mp, "forward");
                     }
                 }
                 continue;
@@ -440,7 +445,7 @@ fn build_terrain_psr(
                             &mut table.parents,
                             mp + cost,
                             (tx, ty, facing, jets.map_or(1, |(mode, _)| (last / 10 + 1).min(mode) * 10), used_back || slow),
-                            (hz - board_hazard((x, y), (tx, ty)), if last >= 0 { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r),
+                            (hz - board_hazard((x, y), (tx, ty)), if last >= 0 { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r, (slip.0 + slip.1, 0.0)),
                             key,
                             mp,
                             "forward",
@@ -460,7 +465,7 @@ fn build_terrain_psr(
                                 &mut table.parents,
                                 mp + cost,
                                 (tx, ty, facing, -1, true),
-                                (hz - board_hazard((x, y), (tx, ty)), if last <= 0 { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r),
+                                (hz - board_hazard((x, y), (tx, ty)), if last <= 0 { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r, (slip.0, 0.0)),
                                 key,
                                 mp,
                                 "backward",
@@ -473,14 +478,26 @@ fn build_terrain_psr(
             if mp < budget && jets.is_none_or(|(mode, tight)| last / 10 >= mode || (tight && fc == 0)) {
                 let here = board.info_xy(x, y).unwrap();
                 let (a, r) = if vehicle { (0, 0) } else { terrain_rules::turn_psrs(here) };
+                let before = last;
                 let last = if vehicle && last >= 0 && crate::vehicle_move::turn_risks(level_limit, here, fc) { TURNED_AT_SPEED } else if jets.is_some() { 0 } else { last };
+                let (mut last, mut slip) = (last, slip);
+                if let Some(risk) = level_limit.slips.filter(|_| before >= 0) {
+                    let moved = risk.behind + fc;
+                    if last != TURNED_AT_SPEED && crate::vehicle_move::turn_risks(level_limit, here, moved) {
+                        last = TURNED_ON_THE_WAY;
+                    }
+                    // (the roll is for the way it was heading before its first turn in this hex)
+                    if last >= TURNED_AT_SPEED && !matches!(before % 10, TURNED_AT_SPEED | TURNED_ON_THE_WAY) {
+                        slip.1 = crate::slips::price(board, &level_limit, &risk, (x, y), facing, moved);
+                    }
+                }
                 for new_facing in turn_targets(facing, level_limit) {
                     push(
                         &mut buckets,
                         &mut table.parents,
                         mp + 1,
                         (x, y, new_facing, last, used_back),
-                        (hz, fc, neg - a - r, always + a, run_only + r),
+                        (hz, fc, neg - a - r, always + a, run_only + r, slip),
                         key,
                         mp,
                         "turn",
@@ -506,7 +523,7 @@ fn build_terrain_psr(
                             &mut table.parents,
                             mp + cost,
                             (tx, ty, facing, dir, used_back || backward),
-                            (hz - board_hazard((x, y), (tx, ty)), if same { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r),
+                            (hz - board_hazard((x, y), (tx, ty)), if same { fc + 1 } else { 1 }, neg - a - r, always + a, run_only + r, slip),
                             key,
                             mp,
                             step_name,
