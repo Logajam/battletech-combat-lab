@@ -87,10 +87,11 @@ async function start() {
     fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.updated) { $("mode").textContent = `ALPHA \u00b7 LAST UPDATED ${lastUpdated(j.updated)}`; $("mode").title = `build ${j.build} (${j.updated})`; } }).catch(() => {});
     // the yellow "Alpha: unfinished, expect bugs" banner is gone (Daniel, 2026-12-15); the ALPHA tag in the title bar stays
   }
+  lab.vehicles = false; if (!DEMO) UT.atStart();      // Combined Arms: the unit types beside the 'Mech (lab_types.js)
   setStatus("Loading the unit and board lists...");
-  const [u, b] = await Promise.all([api("list_units"), api("list_boards")]);
+  const [u, b] = await Promise.all([api("list_units", lab.vehicles ? { others: true } : {}), api("list_boards")]);
   lab.units = u.units; lab.boards = b.boards;
-  lab.units.forEach((x) => { if (!x.name.trim()) x.name = x.id.replace(/\.mtf$/i, ""); lab.byId.set(x.id, x); });   // a unit file with no chassis/model line shows its file name
+  lab.units.forEach((x) => { if (!x.name.trim()) x.name = x.id.replace(/\.(mtf|blk)$/i, ""); lab.byId.set(x.id, x); });   // a unit file with no chassis/model line shows its file name
   lab.boards.forEach((x) => lab.boardById.set(x.id, x));
   const sizes = [...new Set(lab.boards.map((x) => `${x.width}x${x.height}`))].sort((p, q) => parseInt(p) - parseInt(q) || p.localeCompare(q, undefined, { numeric: true }));
   $("board-size").innerHTML = `<option value="">Any</option>` + sizes.map((s) => `<option>${s}</option>`).join("");
@@ -146,7 +147,7 @@ async function start() {
   refreshResume(); addEventListener("focus", refreshResume); addEventListener("storage", refreshResume);
   $("opt-search").addEventListener("input", filterOptions);
   document.querySelectorAll(".subtab").forEach((b) => b.addEventListener("click", () => showOptionPane(b.dataset.pane)));
-  $("opt-reset-all").addEventListener("click", () => { lab.options = {}; save(); drawOptions(); });
+  $("opt-reset-all").addEventListener("click", () => { const was = lab.options; lab.options = {}; if (!UT.mayChange()) lab.options = { VEHICLES: was.VEHICLES }; save(); UT.sync(); drawOptions(); });
   $("about-btn").addEventListener("click", () => { $("about").hidden = false; });
   $("about-close").addEventListener("click", () => { $("about").hidden = true; });
   for (const id of ["report-btn", "report-mi", "viewer-report"]) $(id).addEventListener("click", openReport);

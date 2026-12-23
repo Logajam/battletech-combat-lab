@@ -5,6 +5,9 @@ use serde_json::{json, Value};
 
 /// One unit of the list: name, tons, Battle Value (with the default pilot, 4 / 5), tech base.
 pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config::Config, id: &str, source: &str, text: &str) -> Value {
+    if btsim_core::unit_kind::is_blk(text) {
+        return describe_other(db, cfg, id, source, text);
+    }
     // header keys are written "mass:" in some files and "Mass:" in others
     let field = |key: &str| {
         text.lines().find_map(|l| (l.len() >= key.len() && l.is_char_boundary(key.len()) && l[..key.len()].eq_ignore_ascii_case(key)).then(|| l[key.len()..].trim().to_string())).unwrap_or_default()
@@ -47,7 +50,7 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
     let tech_prefix = if tech_upper.starts_with("CLAN") || tech_upper.contains("MIXED (CLAN") { "CL" } else { "IS" };
     let mut out = String::new();
     let parsed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        let mut m = btsim_core::mtf_parser::parse_mtf(db, text, &mut out)?;
+        let mut m = btsim_core::unit_kind::parse_unit(db, text, &mut out)?;
         // the list's BV is the 4 / 5 pilot's (skill factor 1.00); the page scales it by the skill table for other pilots
         m.gunnery = 4;
         m.piloting = 5;
@@ -55,6 +58,7 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
         // file's Weapons: list holds only the weapons and a few items, but most equipment (a C3 computer, ECM, CASE, jump jets...) is written only
         // in the critical slots. Each item is counted once however many slots it fills; heat sinks have their own filter, ammunition is not carried
         // equipment; each is written as the engine's own name for it.
+        let kind = btsim_core::unit_kind::type_word(&m);
         let mut seen = std::collections::HashSet::new();
         let mut carried: std::collections::BTreeMap<String, i64> = Default::default();
         for slots in m.crits.values() {
@@ -72,7 +76,7 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
         }
         let board = btsim_core::board_parser::Board::from_json(&json!({"width": 1, "height": 1, "hexes": {}}));
         let b = btsim_core::battle::Battle::new(cfg.clone(), board, vec![m], Box::new(btsim_core::battle::TapeDice::new(vec![])));
-        Ok::<(i64, Vec<(String, i64)>), String>((btsim_core::battle_value::battle_value(&b, 0), carried.into_iter().collect()))
+        Ok::<(i64, Vec<(String, i64)>, Option<&str>), String>((btsim_core::battle_value::battle_value(&b, 0), carried.into_iter().collect(), kind))
     }));
     let mut v = base;
     // the engine's own complaints while reading the file (an armor type it does not know and so reads as standard, a line it
@@ -82,7 +86,11 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
         v["warnings"] = json!(warnings);
     }
     match parsed {
-        Ok(Ok((bv, carried))) => {
+        Ok(Ok((bv, carried, kind))) => {
+            // a QuadVee or a Land-Air 'Mech: the page lists it only where the VEHICLES setting is on
+            if let Some(k) = kind {
+                v["kind"] = json!(k);
+            }
             v["bv"] = json!(bv);
             if !carried.is_empty() {
                 v["weapons"] = json!(carried);
@@ -97,6 +105,96 @@ pub fn describe_unit(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsi
             v["ok"] = json!(false);
             v["why"] = json!("the engine could not read this unit");
         }
+    }
+    v
+}
+
+/// `describe_unit` for a `.blk` file: a vehicle, infantry, battle armor or a ProtoMech. The same names for the same things, so that the page's list, search
+/// and filters need no second road; `kind` is the type's word (`unit_kind::type_word`), `walk` a vehicle's Cruising MP, and what a type does not have
+/// (heat sinks) is left out.
+fn describe_other(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config::Config, id: &str, source: &str, text: &str) -> Value {
+    let field = |key: &str| {
+        let (open, close) = (format!("<{}>", key), format!("</{}>", key));
+        text.split_once(&open).and_then(|(_, r)| r.split_once(&close)).map(|(v, _)| v.trim().to_string()).unwrap_or_default()
+    };
+    let (chassis, model) = (field("Name"), field("Model"));
+    // "IS Level 2", "Clan Level 3", "Mixed (IS Chassis)": the words the .mtf files use
+    let kind = field("type");
+    let tech = if kind.starts_with("Mixed") { kind.clone() } else if kind.starts_with("Clan") { "Clan".to_string() } else { "Inner Sphere".to_string() };
+    let level: Option<i64> = kind.rsplit(' ').next().and_then(|n| n.parse().ok());
+    let mut v = json!({"id": id, "name": format!("{} {}", chassis, model).trim(), "chassis": chassis, "clanname": field("clanChassisName"), "model": model, "source": source,
+        "tech": tech, "era": field("year").parse::<i64>().ok(), "role": field("role"), "rules": level, "book": field("source")});
+    // the names of the files this one stands for (tools/unit_twins.py): the list's search finds it by any of them
+    if text.contains("<also>") {
+        v["also"] = json!(field("also"));
+    }
+    let mut out = String::new();
+    let parsed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let value = |m: btsim_core::mech_state::Mech| {
+            let board = btsim_core::board_parser::Board::from_json(&json!({"width": 1, "height": 1, "hexes": {}}));
+            let b = btsim_core::battle::Battle::new(cfg.clone(), board, vec![m], Box::new(btsim_core::battle::TapeDice::new(vec![])));
+            btsim_core::battle_value::battle_value(&b, 0)
+        };
+        let mut m = btsim_core::unit_kind::parse_unit(db, text, &mut out)?;
+        m.gunnery = 4;
+        m.piloting = 5;
+        let mut d = json!({"kind": btsim_core::unit_kind::type_word(&m), "tons": m.mass, "walk": m.base_walk_mp, "jump": m.base_jump_mp});
+        let mut carried: std::collections::BTreeMap<String, i64> = Default::default();
+        for it in m.items.iter().filter(|i| matches!(i.category.as_deref(), Some("weapon") | Some("misc"))) {
+            let n = db.lookup_equipment(&it.name).map(|e| e.canonical_name().to_string()).unwrap_or_else(|| it.name.clone());
+            if !btsim_core::equipment::is_structure_or_armor_slot(&n) {
+                *carried.entry(n).or_insert(0) += 1;
+            }
+        }
+        d["weapons"] = json!(carried.into_iter().collect::<Vec<_>>());
+        d["armor"] = json!(m.locations.values().map(|l| l.armor.as_int()).sum::<i64>());
+        if m.infantry().is_some() {
+            d["tons"] = Value::Null; // (`mass` counts heads there)
+        }
+        if let Some(x) = m.vehicle() {
+            d["family"] = json!("vehicle");
+            d["tons"] = json!(x.tons);
+            d["hull"] = json!(if x.trailer { "trailer" } else if x.support { "support" } else { "combat" });
+            if x.troop_space > 0.0 {
+                d["troops"] = json!(x.troop_space);
+            }
+        } else if let Some(x) = m.infantry() {
+            d["family"] = json!(if x.suits { "armor" } else { "infantry" });
+            d["men"] = json!(x.strength);
+            d["anti_mech"] = json!(x.anti_mech);
+            if x.suits {
+                // the Battle Value of a squad of 1, 2, ... 6 suits: the Configure unit window sets how many
+                let bvs = (1..=6).map(|n| {
+                    let mut m = btsim_core::unit_kind::parse_unit(db, &btsim_core::infantry::with_suits(text, n)?, &mut String::new())?;
+                    m.gunnery = 4;
+                    m.piloting = 5;
+                    Ok(value(m))
+                });
+                d["bvs"] = json!(bvs.collect::<Result<Vec<i64>, String>>()?);
+            }
+        } else {
+            d["family"] = json!("proto");
+        }
+        d["bv"] = json!(value(m));
+        Ok::<Value, String>(d)
+    }));
+    let warnings: Vec<&str> = out.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    if !warnings.is_empty() {
+        v["warnings"] = json!(warnings);
+    }
+    // the family is known even of a file the engine refuses, so the list can show it greyed out under its own button
+    let family = match field("UnitType").as_str() { "Infantry" => "infantry", "BattleArmor" => "armor", "ProtoMek" | "ProtoMech" => "proto", _ => "vehicle" };
+    v["family"] = json!(family);
+    v["kind"] = json!(family);
+    match parsed {
+        Ok(Ok(d)) => {
+            for (k, x) in d.as_object().unwrap() {
+                v[k] = x.clone();
+            }
+            v["ok"] = json!(true);
+        }
+        Ok(Err(e)) => { v["ok"] = json!(false); v["why"] = json!(e); }
+        Err(_) => { v["ok"] = json!(false); v["why"] = json!("the engine could not read this unit"); }
     }
     v
 }
@@ -129,7 +227,7 @@ pub fn equipment_list(db: &btsim_core::equipment::EquipmentDb) -> Vec<Value> {
 /// are what a FORCES entry's "ammo" names ("<loc>:<slot>"; setup.rs). Empty when the file does not parse.
 pub fn unit_bins(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config::Config, text: &str) -> Value {
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        let m = btsim_core::mtf_parser::parse_mtf(db, text, &mut String::new()).ok()?;
+        let m = btsim_core::unit_kind::parse_unit(db, text, &mut String::new()).ok()?;
         let board = btsim_core::board_parser::Board::from_json(&json!({"width": 1, "height": 1, "hexes": {}}));
         let mut b = btsim_core::battle::Battle::new(cfg.clone(), board, vec![m], Box::new(btsim_core::battle::TapeDice::new(vec![])));
         btsim_core::ammo::attach_ammo(&mut b, 0);
@@ -169,7 +267,7 @@ pub fn unit_bins(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::conf
 
 /// Does the unit carry a command console (Core p.203: a second MechWarrior)? For the Configure unit window's second set of skills.
 pub fn unit_console(db: &btsim_core::equipment::EquipmentDb, text: &str) -> bool {
-    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| btsim_core::mtf_parser::parse_mtf(db, text, &mut String::new()).ok().is_some_and(|m| btsim_core::mech_state::has_command_console(&m)))).unwrap_or(false)
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| btsim_core::unit_kind::parse_unit(db, text, &mut String::new()).ok().is_some_and(|m| btsim_core::mech_state::has_command_console(&m)))).unwrap_or(false)
 }
 
 /// The starting states a unit offers in the Configure unit window (Batch 4): [{"key", "label", "kind": "gear" | "weapon" | "bombast",
@@ -177,10 +275,18 @@ pub fn unit_console(db: &btsim_core::equipment::EquipmentDb, text: &str) -> bool
 /// systems and items of Core p.180; bombast lasers begin charged or not (p.185). Empty when the file does not parse.
 pub fn unit_start(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config::Config, text: &str) -> Value {
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        let m = btsim_core::mtf_parser::parse_mtf(db, text, &mut String::new()).ok()?;
+        let m = btsim_core::unit_kind::parse_unit(db, text, &mut String::new()).ok()?;
         let board = btsim_core::board_parser::Board::from_json(&json!({"width": 1, "height": 1, "hexes": {}}));
         let mut b = btsim_core::battle::Battle::new(cfg.clone(), board, vec![m], Box::new(btsim_core::battle::TapeDice::new(vec![])));
         let mut out = Vec::new();
+        // a Land-Air 'Mech (not a bimodal one) and a QuadVee start in either form (setup.rs `apply_start_states`)
+        if let Some(s) = &b.units[0].shift {
+            match &s.wing {
+                Some(w) if !w.bimodal => out.push(json!({"key": "airmech_mode", "label": "Starts as", "kind": "form", "on": false, "names": ["AirMech", "'Mech"]})),
+                Some(_) => {}
+                None => out.push(json!({"key": "vehicle_mode", "label": "Starts as", "kind": "form", "on": false, "names": ["Vehicle", "'Mech"]})),
+            }
+        }
         for (kind, label, page) in btsim_core::equipment_systems::ACTIVATED {
             if btsim_core::equipment_systems::has_activated(&b.units[0], kind) {
                 out.push(json!({"key": kind, "label": format!("{} ({})", label, page), "kind": "gear", "on": true}));
@@ -204,11 +310,47 @@ pub fn unit_start(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::con
     json!(r.ok().flatten().unwrap_or_default())
 }
 
+/// Everything the page asks of a unit file's text at once: its list entry, structure, ammunition, starting states, second warrior and C3, and for a
+/// `.blk` unit its record sheet (the 'Mech sheet and editor read the .mtf text themselves).
+pub fn unit_eval(db: &'static btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config::Config, text: &str) -> Value {
+    let mut v = json!({"unit": describe_unit(db, cfg, "(edited)", "custom", text), "structure": unit_structure(db, text), "bins": unit_bins(db, cfg, text),
+        "start": unit_start(db, cfg, text), "console": unit_console(db, text), "c3": unit_c3(db, cfg, text)});
+    if btsim_core::unit_kind::is_blk(text) {
+        v["sheet"] = unit_sheet(db, text);
+    }
+    v
+}
+
+/// A `.blk` unit's locations with their armor and structure, and what sits where: {"locations": [[name, armor, structure]], "gear": [[place, item, count]]}.
+fn unit_sheet(db: &btsim_core::equipment::EquipmentDb, text: &str) -> Value {
+    let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let m = btsim_core::unit_kind::parse_unit(db, text, &mut String::new()).ok()?;
+        let locations: Vec<Value> = m.locations.iter().map(|(l, v)| json!([l, v.armor.as_int(), v.structure.as_int()])).collect();
+        let mut gear: Vec<(String, String, i64)> = Vec::new();
+        for (place, slots) in m.crits.iter() {
+            let mut seen = std::collections::HashSet::new();
+            for s in slots {
+                let btsim_core::equipment::Slot::Item(id) = s else { continue };
+                let name = m.items[*id].name.clone();
+                if !seen.insert(*id) || btsim_core::equipment::is_structure_or_armor_slot(&name) {
+                    continue;
+                }
+                match gear.iter_mut().find(|g| g.0 == *place && g.1 == name) {
+                    Some(g) => g.2 += 1,
+                    None => gear.push((place.clone(), name, 1)),
+                }
+            }
+        }
+        Some(json!({"locations": locations, "gear": gear}))
+    }));
+    r.ok().flatten().unwrap_or(Value::Null)
+}
+
 /// The C3 a unit carries, for the Configure team window (N6): "master", "slave", "master+slave", "c3i", boosted marked
 /// "(boosted)", or null.
 pub fn unit_c3(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config::Config, text: &str) -> Value {
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        let m = btsim_core::mtf_parser::parse_mtf(db, text, &mut String::new()).ok()?;
+        let m = btsim_core::unit_kind::parse_unit(db, text, &mut String::new()).ok()?;
         let names: Vec<String> = m.items.iter().map(|e| e.canonical.as_deref().unwrap_or(&e.name).to_uppercase().replace([' ', '-', '_'], "")).collect();
         let board = btsim_core::board_parser::Board::from_json(&json!({"width": 1, "height": 1, "hexes": {}}));
         let _ = (cfg, board);
@@ -230,7 +372,7 @@ pub fn unit_c3(db: &btsim_core::equipment::EquipmentDb, cfg: &btsim_core::config
 pub fn unit_structure(db: &btsim_core::equipment::EquipmentDb, text: &str) -> Value {
     let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let mut out = String::new();
-        btsim_core::mtf_parser::parse_mtf(db, text, &mut out).map(|m| m.locations.iter().map(|(l, v)| (l.clone(), json!(v.structure.as_int()))).collect::<serde_json::Map<String, Value>>())
+        btsim_core::unit_kind::parse_unit(db, text, &mut out).map(|m| m.locations.iter().map(|(l, v)| (l.clone(), json!(v.structure.as_int()))).collect::<serde_json::Map<String, Value>>())
     }));
     match r { Ok(Ok(m)) => Value::Object(m), _ => json!({}) }
 }
