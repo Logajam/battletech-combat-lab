@@ -987,7 +987,7 @@ function drawWings() {
     w.classList.toggle("open", st > 0); w.classList.toggle("full", st === 2); document.querySelector(".edge." + s).hidden = st > 0;
     w.querySelector(".wh").innerHTML = tabRow().map((t) => `<button data-act="wtab" data-side="${s}" data-tab="${t}" class="${t === ws.tab ? "on" : ""}">${t}</button>`).join("");
     if (!st) continue;
-    if (ws.tab === "Team") { w.querySelector(".wbody").innerHTML = teamCards(s); continue; }
+    if (ws.tab === "Team") { putCards(w.querySelector(".wbody"), teamCards(s)); continue; }
     const uid = ws.subj === "mine" ? (activeUnit() || {}).id : tabSelected(), u = unit(uid);
     const subj = `<div class="p38subj">Shows <button class="sm ${ws.subj === "mine" ? "on" : ""}" data-act="p38subj" data-side="${s}" data-v="mine">Mine</button><button class="sm ${ws.subj === "sel" ? "on" : ""}" data-act="p38subj" data-side="${s}" data-v="sel">Selected</button>
       <span class="msg">${u ? esc(u.name + " " + (u.mech || "")) : "nothing selected"}</span></div>`;
@@ -1009,9 +1009,12 @@ function teamCards(s) {
 }
 // the cards of a list too tall for its place close up in steps (play.html `.tcards`): first the same words on fewer lines, then without pilot / move / heat, then
 // without the state line of a unit with nothing to report; the selected unit's card stays whole. What still does not fit is scrolled
+// (a redraw that changes no card leaves the list alone: `putCards` compares the words, and the steps are tried again only for new words or a new size)
+function putCards(b, html) { if (b.tcHtml === html && b.querySelector(".tcards")) return; b.innerHTML = html; b.tcHtml = html; b.tcFit = ""; }
 function fitTeamCards() {
   for (const b of document.querySelectorAll("#app .wing.open .wbody, #app .insp.open .ib")) {
     const L = [...b.querySelectorAll(".tcards")]; if (!L.length) continue;
+    const size = b.clientWidth + "x" + b.clientHeight; if (b.tcFit === size) continue; b.tcFit = size;
     for (const c of ["", " s1", " s1 s2", " s1 s2 s3"]) { L.forEach((l) => { l.className = "tcards" + c; }); if (b.scrollHeight <= b.clientHeight + 1) break; }
   }
 }
@@ -1039,7 +1042,8 @@ function drawInsp() {
   box.querySelector(".t2").innerHTML = I.why ? `<span class="p38why hlp">${esc(I.why)}</span>` : "";   // why it opened on this tab: a help note (P39 item 29)
   // the to-hit math is the inspector's own view (a long press on a to-hit number), not a tab: the tab row stays, none lit
   box.querySelector(".it").innerHTML = (I.tab === "Options" ? [...tabRow(), "Options"] : tabRow()).map((t) => `<button data-act="itab" data-tab="${t}" class="${t === I.tab ? "on" : ""}">${t}</button>`).join("");
-  box.querySelector(".ib").innerHTML = I.tab === "Options" ? pageHtml("Options", {}) : I.tab === "Team" ? `<div class="tboth"><div>${teamCards("L")}</div><div>${teamCards("R")}</div></div>` : math ? pageHtml(I.tab, { uid }) : tabPage(I.tab, uid, I.hex, true);
+  if (I.tab === "Team") { putCards(box.querySelector(".ib"), `<div class="tboth"><div>${teamCards("L")}</div><div>${teamCards("R")}</div></div>`); return; }
+  box.querySelector(".ib").innerHTML = I.tab === "Options" ? pageHtml("Options", {}) : math ? pageHtml(I.tab, { uid }) : tabPage(I.tab, uid, I.hex, true);
 }
 // the tabs' own presses (subject switch, stored tab, tab and context picks): act() (play_controls.js) asks here first; true = handled
 function tabAct(t) {
