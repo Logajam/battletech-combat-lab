@@ -57,7 +57,7 @@ impl UnitWalk {
         let m = &b.units[u];
         let start = hex_geometry::state_from_label(m.hex.as_deref()?, &m.facing).ok()?;
         // a take-off or a dive is paid for before the first step (`flight`, `dive`): it is part of `off`, and the walk itself is level
-        let (level_limit, climb) = crate::mech_state::ground_limit(m).level_flight();
+        let (level_limit, climb) = b.ground_limit(u).level_flight();
         Some(UnitWalk {
             blocked: blocked_set(&m.blocked_hex),
             level_limit,
@@ -76,7 +76,7 @@ impl UnitWalk {
     pub fn of_standup(b: &Battle, u: UnitId, facing: i64, left: i64) -> Option<UnitWalk> {
         let m = &b.units[u];
         let (x, y, _) = hex_geometry::state_from_label(m.hex.as_deref()?, &m.facing).ok()?;
-        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: crate::mech_state::ground_limit(m), walk: b.stand_walk_of(u), run: left, start: (x, y, facing), off: 0, entered: None, stand: true, tail: 0, due: false })
+        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: b.ground_limit(u), walk: b.stand_walk_of(u), run: left, start: (x, y, facing), off: 0, entered: None, stand: true, tail: 0, due: false })
     }
 
     /// The mode of a move that has cost `total` MP (the whole move, the entering step and a charge's last step counted): a move after a stand
@@ -112,7 +112,7 @@ impl UnitWalk {
         if off > run {
             return None;
         }
-        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: crate::mech_state::ground_limit(m), walk: compute_walk_mp(m), run, start, off, entered: Some(start), stand: false, tail: 0, due: false })
+        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: b.ground_limit(u).on_board(), walk: compute_walk_mp(m), run, start, off, entered: Some(start), stand: false, tail: 0, due: false })
     }
 
     /// Every edge hex and facing the unit could walk on at (not a blocked hex, the step in affordable).
@@ -145,7 +145,7 @@ impl UnitWalk {
             return (0, 0, 0.0);
         }
         let Some(info) = hex_geometry::hex_label(self.start.0, self.start.1).ok().and_then(|l| b.board.hexes.get(&l)) else { return (0, 0, 0.0) };
-        let (a, r) = crate::terrain_rules::step_psrs(None, info, false);
+        let (a, r) = if self.level_limit.mover == crate::terrain_rules::Mover::Mech { crate::terrain_rules::step_psrs(None, info, false) } else { (0, 0) };
         (a, r, crate::terrain_rules::step_hazard(info, 2))
     }
 
@@ -569,11 +569,17 @@ pub fn route_gate(b: &Battle, mover: UnitId, pick: &Pick) -> Option<(i64, f64)> 
     Some((walked.always_psrs + ea + if run { walked.run_psrs + er } else { 0 }, walked.hazard + eh))
 }
 
+/// The facings the rest of a move may begin in: any for a 'Mech that stands up, its own for a vehicle that slipped or met a mine.
+fn restart_facings(b: &Battle, u: UnitId) -> Vec<i64> {
+    let m = &b.units[u];
+    crate::move_options::restart_facings(m, hex_geometry::compass_to_facing(&m.facing).unwrap_or(0))
+}
+
 /// A prone unit standing up with `left` MP to walk after the stand: the chain through `waypoints` from each of the six facings it may stand in
 /// (any facing is free, Core p.51) that can make it, the cheapest first (the lowest facing on a tie). The owner, 2026-12-13: stand-up moves take
 /// waypoints. No waypoints is allowed (a move that only backs up), as in `chain_back`.
 pub fn stand_chains(b: &Battle, mover: UnitId, left: i64, waypoints: &[(i64, i64)], backs: &[bool]) -> Result<Vec<(UnitWalk, Chain)>, String> {
-    let walks: Vec<UnitWalk> = (0..6).filter_map(|f| UnitWalk::of_standup(b, mover, f, left)).collect();
+    let walks: Vec<UnitWalk> = restart_facings(b, mover).into_iter().filter_map(|f| UnitWalk::of_standup(b, mover, f, left)).collect();
     let mut all: Vec<(UnitWalk, Chain)> = chains(b, &walks, waypoints, backs).iter().cloned().zip(walks.iter()).filter_map(|(c, uw)| Some((uw.clone(), c?))).collect();
     if all.is_empty() {
         return Err(NO_WAY.to_string());
@@ -584,7 +590,7 @@ pub fn stand_chains(b: &Battle, mover: UnitId, left: i64, waypoints: &[(i64, i64
 
 /// `finish_back` for a unit that stood up: tried from each standing facing, the cheapest finished route in `mode` wins ("" = any mode).
 pub fn finish_stand(b: &Battle, mover: UnitId, left: i64, waypoints: &[(i64, i64)], backs: &[bool], back_reach: bool, facing: i64, mode: &str) -> Result<Drawn, String> {
-    let walks: Vec<UnitWalk> = (0..6).filter_map(|f| UnitWalk::of_standup(b, mover, f, left)).collect();
+    let walks: Vec<UnitWalk> = restart_facings(b, mover).into_iter().filter_map(|f| UnitWalk::of_standup(b, mover, f, left)).collect();
     finish_cheapest(b, &walks, waypoints, backs, back_reach, facing, mode)
 }
 

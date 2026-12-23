@@ -311,6 +311,19 @@ impl Battle {
         self.board.hazard_terrain = Default::default();
     }
 
+    /// The hexes behind a unit whose move is being taken up again after something broke it off (a mine, a sideslip, a building that came down): 0 for any
+    /// other. A 'Mech counts its own otherwise (`orchestrator::after_fall_midmove`).
+    pub fn hexes_behind(&self, u: UnitId) -> i64 {
+        if self.stand_walk.is_some_and(|x| x.0 == u) && crate::convert::driven(&self.units[u]) { self.units[u].move_fc } else { 0 }
+    }
+
+    /// `mech_state::ground_limit` for the move the unit is in the middle of: every search, count and walk of it takes the limit from here, so that all of
+    /// them ask for the same sideslip rolls.
+    pub fn ground_limit(&self, u: UnitId) -> crate::terrain_rules::GroundLimit {
+        let limit = crate::mech_state::ground_limit(&self.units[u]);
+        if limit.sideslips() { crate::terrain_rules::GroundLimit { behind: self.hexes_behind(u), ..limit } } else { limit }
+    }
+
     /// `combat::build_jump_states` from a unit's own hex, kept: a bot asks it four times over one move, and once more for every unit that thinks about it.
     pub fn jump_states(&self, x: i64, y: i64, jump_mp: i64) -> std::sync::Arc<JumpStates> {
         let fresh = || std::sync::Arc::new(crate::combat::build_jump_states(&self.board, x, y, jump_mp).unwrap());

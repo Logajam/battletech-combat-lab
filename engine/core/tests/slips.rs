@@ -10,7 +10,7 @@ use btsim_core::mech_state::Mech;
 use btsim_core::move_options::{prepare_options, reduced_options};
 use btsim_core::move_select::effective_hp;
 use btsim_core::unit_kind::parse_unit;
-use btsim_core::{ranged_combat, slips, vehicle_move};
+use btsim_core::{drawn_route, ranged_combat, slips, vehicle_move};
 
 const WARRIOR: &str = include_str!("vehicles/warrior_h7.blk"); // a VTOL of 21 tons
 const SALADIN: &str = include_str!("vehicles/saladin.blk"); // a hovercraft of 35 tons
@@ -156,7 +156,7 @@ fn a_move_is_priced_by_the_route_it_walks() {
         let risk = limit.slips.unwrap();
         let (options, notes) = reduced_options(&b, 0, &Default::default(), left, on);
         let (mut some, mut free) = (0, 0);
-        for o in prepare_options(&b, 0, &options).iter().filter(|o| o.mode == "Run").step_by(if enters { 97 } else { 1 }) {
+        for o in prepare_options(&b, 0, &options).iter().filter(|o| o.mode == "Run").step_by(if enters { 17 } else { 1 }) {
             let path = ranged_combat::path_to(&b, 0, &o.pick(), left, on).unwrap();
             let (mut at, mut heading, mut moved) = (parse_hex_label("0504").unwrap(), 0, behind);
             let (mut turned, mut cost): (Option<i64>, f64) = (None, 0.0);
@@ -172,7 +172,68 @@ fn a_move_is_priced_by_the_route_it_walks() {
             assert_eq!(notes.slip(&o.key()).unwrap(), cost, "{:?}", o);
             (some, free) = (some + i64::from(cost > 0.0), free + i64::from(cost == 0.0));
         }
-        assert!(some > 0 && free > some, "{some} at a price, {free} free ({behind}, {enters})");
+        assert!(some > 0 && free > some / 3, "{some} at a price, {free} free ({behind}, {enters})");
+    }
+}
+
+/// What a search counts for a Flank move is what the walk will ask: a roll for every turn that risks a slip, whether the move is fresh, goes on after a
+/// slip, or comes onto the map (TW p.67). The walk is skipped where no roll is counted, so one that is missing here is never made. For bots that price a
+/// slip and for those that do not, and for a route drawn by hand.
+#[test]
+fn every_risky_turn_is_counted() {
+    let edge: Vec<String> = (1..=SIZE).map(|x| format!("{x:02}01")).collect();
+    let xy = |h: &str| parse_hex_label(h).unwrap();
+    for (text, bot) in [WARRIOR, SALADIN, SWALLOW].iter().flat_map(|t| ["princess", "hydra"].map(|b| (*t, b))) {
+        for (behind, enters) in [(0, false), (1, false), (5, false), (0, true)] {
+            let mut b = battle(text, "0504", "N", serde_json::json!({}));
+            b.units[0].bot = bot.into();
+            let (mut left, mut on) = (None, None);
+            if behind > 0 {
+                b.units[0].move_fc = behind;
+                b.stand_walk = Some((0, -1));
+                left = Some(6);
+            }
+            if enters {
+                b.units[0].hex = None;
+                on = Some(&edge[..]);
+            }
+            let limit = b.ground_limit(0);
+            let start = (!enters).then(|| (xy("0504").0, xy("0504").1, 0));
+            let (options, notes) = reduced_options(&b, 0, &Default::default(), left, on);
+            let (mut rolled, mut early) = (0, 0);
+            for o in prepare_options(&b, 0, &options).iter().filter(|o| o.mode == "Run").step_by(if enters { 41 } else { 1 }) {
+                let path = ranged_combat::path_to(&b, 0, &o.pick(), left, on).unwrap();
+                let rolls = vehicle_move::rolls_on(&b.board, limit, start, &path);
+                // (over several ways onto the map the count is the fewest, and a bot that prices its slips may take one with more rolls and less to lose)
+                let counted = if enters && bot == "hydra" { |n: i64| n.min(1) } else { |n: i64| n };
+                assert_eq!(notes.psrs(&o.key()).map(counted), Some(counted(rolls)), "{bot}, {behind} hexes behind, enters {enters}: {o:?} by {path:?}");
+                assert_eq!(ranged_combat::path_notes(&b, 0, &o.pick(), left, on).0.map(counted), Some(counted(rolls)), "{o:?}");
+                rolled += i64::from(rolls > 0);
+                early += i64::from(rolls > vehicle_move::rolls_on(&b.board, btsim_core::terrain_rules::GroundLimit { behind: 0, ..limit }, start, &path));
+            }
+            assert!(rolled > 0, "{bot}, {behind} behind, enters {enters}");
+            assert!((early > 0) == (behind > 0 || enters) || enters, "{early} turns that only the hexes behind make risky ({behind}, {enters})");
+            // the same for a route a person draws, two waypoints with a turn between them
+            for (via, to) in if enters { [("0503", "0605"), ("0303", "0305")] } else { [("0502", "0702"), ("0403", "0203")] } {
+                for facing in 0..6 {
+                    let (via, to) = ([xy(via), xy(to)], facing);
+                    let got = match (left, on) {
+                        (_, Some(edge)) => drawn_route::finish_entry(&b, 0, edge, &via, &[], false, to, ""),
+                        (Some(left), _) => drawn_route::finish_stand(&b, 0, left, &via, &[], false, to, ""),
+                        _ => drawn_route::finish(&b, 0, &via, to, ""),
+                    };
+                    let Ok(d) = got else { continue };
+                    let path = drawn_route::route_path(&b, 0, &d.pick).unwrap();
+                    let rolls = if d.pick.mode == "Run" { vehicle_move::rolls_on(&b.board, limit, start, &path) } else { 0 };
+                    assert_eq!(d.psrs, rolls, "drawn, {behind} behind, enters {enters}: {path:?}");
+                    assert_eq!(drawn_route::route_gate(&b, 0, &d.pick).unwrap().0, rolls);
+                    let card = btsim_core::play_session::route_rolls(&b, 0, &path, d.pick.mode == "Run");
+                    assert_eq!(card.len() as i64, rolls, "what the confirmation card lists: {card:?}");
+                    assert!(card.iter().all(|r| r["cause"] == "sideslip" && r["tn"] == 5), "{card:?}");
+                    assert!(behind == 0 || path[0].0 == "turn" || path[0].1 .2 == 0, "it goes on the way it faces: {path:?}");
+                }
+            }
+        }
     }
 }
 

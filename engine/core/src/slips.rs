@@ -14,7 +14,7 @@ use crate::battle::{Battle, UnitId};
 use crate::board_parser::{Board, Hex};
 use crate::hex_geometry::FACING_DELTAS;
 use crate::terrain_rules::{is_paved, GroundLimit, Mover, WOODS_FEATURES};
-use crate::unit_kind::{Chassis, Motive, Slide};
+use crate::unit_kind::{Chassis, Motive};
 
 /// What the price needs to know of the unit. Part of its `GroundLimit`, so a kept search is never read for a unit it does not fit.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -24,8 +24,6 @@ pub struct Risk {
     tons: i64,
     /// all it has left to lose, in the bots' coin (`move_select::effective_hp`)
     life: i64,
-    /// the hexes behind it when this move began (it goes on after a slip or a mine)
-    pub behind: i64,
     /// a LAM in AirMech mode: what stops a WiGE hurts it, and does not end it
     airmech: bool,
 }
@@ -39,21 +37,15 @@ fn counts(bot: &str) -> bool {
     matches!(bot, "gladiator" | "hydra")
 }
 
-/// `mech_state::ground_limit`, with what a slip would cost this unit where its bot counts that.
+/// `Battle::ground_limit`, with what a slip would cost this unit where its bot counts that.
 pub fn ground_limit(b: &Battle, u: UnitId) -> GroundLimit {
     let m = &b.units[u];
-    let limit = crate::mech_state::ground_limit(m);
-    let slides = match limit.mover {
-        Mover::Flyer { .. } | Mover::Skimmer { .. } => m.infantry().is_none(),
-        Mover::Vehicle(motive, _) => motive.slides() == Slide::Sideslip,
-        _ => false,
-    };
-    if !slides || !counts(&m.bot) || !on(b, u) || crate::types_choice::person(b, u) {
+    let limit = b.ground_limit(u);
+    if !limit.sideslips() || m.infantry().is_some() || !counts(&m.bot) || !on(b, u) || crate::types_choice::person(b, u) {
         return limit;
     }
     let needs = m.piloting + crate::piloting_rolls::preexisting_modifier(m) + crate::piloting_rolls::special_case_modifier(m);
-    let behind = if goes_on(b, u) { m.move_fc } else { 0 };
-    let risk = Risk { needs, tons: m.mass.unwrap_or(0), life: crate::move_select::effective_hp(b, u).round().max(1.0) as i64, behind, airmech: m.vehicle().is_none() };
+    let risk = Risk { needs, tons: m.mass.unwrap_or(0), life: crate::move_select::effective_hp(b, u).round().max(1.0) as i64, airmech: m.vehicle().is_none() };
     GroundLimit { slips: Some(risk), ..limit }
 }
 
@@ -65,15 +57,11 @@ fn on(b: &Battle, u: UnitId) -> bool {
     !cfg.has("BOTS_COUNT_SLIPS") || cfg.b("BOTS_COUNT_SLIPS")
 }
 
-/// Is it going on with a move that something broke off?
-fn goes_on(b: &Battle, u: UnitId) -> bool {
-    b.stand_walk.is_some_and(|x| x.0 == u)
-}
-
 /// The hexes behind a unit that goes on with its move after a slip: they count for its target movement modifier, the slipped ones too (TW p.67), so
 /// where it goes next is weighed with them. 0 for a bot that does not count slips.
 pub fn behind(b: &Battle, u: UnitId) -> i64 {
-    if goes_on(b, u) { ground_limit(b, u).slips.map_or(0, |r| r.behind) } else { 0 }
+    let limit = ground_limit(b, u);
+    if limit.slips.is_some() { limit.behind } else { 0 }
 }
 
 /// The chance of rolling `n` or less on 2D6.

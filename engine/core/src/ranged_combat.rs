@@ -192,8 +192,9 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
                 return Some(onto_the_board((ex, ey, f0), cost, table.path(state, mp - cost)));
             }
         }
-        // the way on whose sideslips may cost the least (slips.rs), which is the one the pick was priced by; the first where they are not counted
-        let mut best: Option<(f64, Vec<(&'static str, State, i64)>)> = None;
+        // the way on whose sideslips may cost the least (slips.rs) and ask for the fewest rolls, which is the one the pick was priced by and `path_notes`
+        // counted; the first for a unit that does not sideslip
+        let mut best: Option<((f64, i32), Vec<(&'static str, State, i64)>)> = None;
         for label in edge {
             let Some((label, cost)) = crate::buildings::way_on(b, u, label, run).filter(|w| w.1 <= mp) else { continue };
             let (ex, ey) = hex_geometry::parse_hex_label(&label).unwrap();
@@ -206,12 +207,12 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
             for f0 in crate::move_options::entry_facings(m) {
                 let table = unsafe { &*table_for(ex, ey, f0, run - cost, None) };
                 if let Some(e) = table.end(&state, mp - cost).filter(|e| e.fc as i64 == fc - 1) {
-                    let risked = if pick.mode == "Run" { e.slip } else { 0.0 };
+                    let risked = if pick.mode == "Run" && level_limit.sideslips() { (e.slip, e.always + e.run_only) } else { (0.0, 0) };
                     if best.as_ref().is_some_and(|(least, _)| risked >= *least) {
                         continue;
                     }
                     let way = onto_the_board((ex, ey, f0), cost, table.path(state, mp - cost));
-                    if risked == 0.0 {
+                    if risked == (0.0, 0) {
                         return Some(way);
                     }
                     best = Some((risked, way));
@@ -237,7 +238,7 @@ fn walk_to(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, entry_ed
         }
     }
     if crate::vehicle_move::uses_road_bonus(m, &pick.mode, mp) {
-        let paved = crate::vehicle_move::paved_limit(m, b.board.hexes.get(m.hex.as_deref().unwrap()))?;
+        let paved = crate::vehicle_move::paved_limit(m, b.board.hexes.get(m.hex.as_deref().unwrap()), level_limit)?;
         let back = backward_mp.map(|w| w + 1);
         let table = tables.entry((sx, sy, start_facing, budget + 1, back, true)).or_insert_with(|| build_movement_table(sx, sy, start_facing, budget + 1, Some(&b.board), back, paved, true, blocked).unwrap());
         return table.end(&state, mp).is_some_and(|e| e.fc as i64 == fc).then(|| table.path(state, mp));
@@ -317,7 +318,7 @@ pub fn path_notes(b: &Battle, u: UnitId, pick: &Pick, standup_mp: Option<i64>, e
     };
     if crate::vehicle_move::uses_road_bonus(m, &pick.mode, pick.mp_spent) {
         let start = b.board.hexes.get(m.hex.as_deref().unwrap());
-        if let Some(paved) = crate::vehicle_move::paved_limit(m, start) {
+        if let Some(paved) = crate::vehicle_move::paved_limit(m, start, level_limit) {
             let table = b.movement_table(sx, sy, start_facing, run_budget + 1, backward_mp.map(|w| w + 1), paved, &blocked);
             if let Some(e) = table.end(&(x, y, facing), pick.mp_spent).filter(|_| table.psrs) {
                 note(&mut psrs, &mut hazard, e.always as i64, e.run_only as i64, e.hazard);

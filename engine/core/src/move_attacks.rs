@@ -119,7 +119,7 @@ impl MoverIndex {
         let m = &b.units[mover];
         let walk = compute_walk_mp(m);
         let budget = if standup_mp.is_none() { compute_running_mp(m) } else { standup_mp.unwrap() };
-        let level_limit = crate::mech_state::ground_limit(m);
+        let level_limit = b.ground_limit(mover);
         let mut ground: IndexMap<(i64, i64, i64), Vec<(i64, i64)>> = IndexMap::default();
         for (x, y, facing, fc, mode, mp) in move_options::movement_options(b, mover, standup_mp, None, false, notes) {
             if mode != "Jump" {

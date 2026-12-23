@@ -13,8 +13,8 @@
 use crate::board_parser::Board;
 use crate::fasthash::HashSet;
 use crate::hex_geometry::FACING_DELTAS;
-use crate::pathfinder::Hex;
-use crate::terrain_rules::{self, GroundLimit};
+use crate::pathfinder::{Hex, TURNED_AT_SPEED};
+use crate::terrain_rules::{self, GroundLimit, Mover};
 
 /// One step of a ground move. A turn is one MP and one sixth of a circle; +1 facing is a turn to the right (the bridge's
 /// "turn_right"), -1 to the left.
@@ -122,12 +122,15 @@ pub struct WalkState {
     pub facing: i64,
     /// MP spent so far
     pub mp: i64,
-    /// the last move's direction: 0 none yet, +1 forward, -1 backward (turns leave it alone)
+    /// the last move's direction: 0 none yet, +1 forward, -1 backward (turns leave it alone, but for one that a vehicle pays for with a Driving Skill
+    /// Roll when it enters the next hex: `pathfinder::TURNED_AT_SPEED`)
     pub last: i64,
     /// has the move gone backward yet (after that the backward budget is the limit)
     pub used_back: bool,
     /// hexes moved in a straight run since the direction last changed (what TMM counts; the DP's "forward count")
     pub forward_count: i64,
+    /// hexes entered since the last turn: an AirMech short of its turn mode rolls for the turn itself (TO:AR p.23)
+    pub straight: i64,
     /// PSRs the route forces whatever the mode, and PSRs only a run forces
     pub always_psrs: i64,
     pub run_psrs: i64,
@@ -176,7 +179,7 @@ impl<'a> Walker<'a> {
         if self.open(x, y).is_none() {
             return Err(format!("start hex ({}, {}) is not on the board", x, y));
         }
-        Ok(WalkState { x, y, facing, mp: 0, last: 0, used_back: false, forward_count: 0, always_psrs: 0, run_psrs: 0, hazard: 0.0 })
+        Ok(WalkState { x, y, facing, mp: 0, last: 0, used_back: false, forward_count: 0, straight: 0, always_psrs: 0, run_psrs: 0, hazard: 0.0 })
     }
 
     /// One step from `st`: the new state, or why not.
@@ -212,7 +215,7 @@ impl<'a> Walker<'a> {
                 if st.mp + cost > limit {
                     return Err(StepError::OutOfMp { needed: cost, left: (limit - st.mp).max(0) });
                 }
-                let (always, run_only) = terrain_rules::step_psrs(here, there, backward);
+                let (always, run_only) = if self.level_limit.mover == Mover::Mech { terrain_rules::step_psrs(here, there, backward) } else { (0, i64::from(st.last == TURNED_AT_SPEED && !backward)) };
                 let (dir, same_dir) = if backward { (-1, st.last <= 0) } else { (1, st.last >= 0) };
                 Ok(WalkState {
                     x: tx,
@@ -222,6 +225,7 @@ impl<'a> Walker<'a> {
                     last: dir,
                     used_back: st.used_back || backward,
                     forward_count: if same_dir { st.forward_count + 1 } else { 1 },
+                    straight: st.straight + 1,
                     always_psrs: st.always_psrs + always,
                     run_psrs: st.run_psrs + run_only,
                     hazard: st.hazard + terrain_rules::step_hazard(there, 2) + if self.board.interiors { crate::buildings::roof_hazard(here, there, &self.level_limit.buildings) } else { 0.0 },
@@ -243,11 +247,16 @@ impl<'a> Walker<'a> {
                 if st.mp + cost > budget {
                     return Err(StepError::OutOfMp { needed: 1, left: (budget - st.mp).max(0) });
                 }
-                let (always, run_only) = terrain_rules::turn_psrs(self.board.info_xy(st.x, st.y).ok_or(StepError::Blocked)?);
+                let here = self.board.info_xy(st.x, st.y).ok_or(StepError::Blocked)?;
+                let short_of_turn_mode = matches!(self.level_limit.mover, Mover::Skimmer { legs: Some((mode, _)), .. } if st.straight < mode);
+                let (always, run_only) = if self.level_limit.mover == Mover::Mech { terrain_rules::turn_psrs(here) } else { (i64::from(short_of_turn_mode), 0) };
+                let risky = !st.used_back && crate::vehicle_move::turn_risks(self.level_limit, here, self.level_limit.behind + st.forward_count);
                 let facing = (st.facing + sides).rem_euclid(6);
                 Ok(WalkState {
                     facing,
                     mp: st.mp + cost,
+                    straight: 0,
+                    last: if risky { TURNED_AT_SPEED } else { st.last },
                     always_psrs: st.always_psrs + always,
                     run_psrs: st.run_psrs + run_only,
                     ..st.clone()

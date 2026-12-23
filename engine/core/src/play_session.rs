@@ -1378,22 +1378,38 @@ fn move_view_at(b: &mut Battle, mover: UnitId, standup_mp: Option<i64>, entry_ed
 /// unit walks exactly it (`drawn_route::finish`, `orchestrator::walk_path`).
 /// The piloting rolls a route will ask, each with the number it needs (Daniel, 2026-11-28: the confirmation card "should show the TN's"): what
 /// `orchestrator::walk_path` rolls, worked out without rolling. The unit's own modifiers plus the cause's (mud -1, magma +1 / +4).
-fn route_rolls<S: AsRef<str>>(b: &Battle, mover: UnitId, steps: &[(S, (i64, i64, i64), i64)], running: bool) -> Vec<Value> {
+pub fn route_rolls<S: AsRef<str>>(b: &Battle, mover: UnitId, steps: &[(S, (i64, i64, i64), i64)], running: bool) -> Vec<Value> {
     let m = &b.units[mover];
     let base = m.piloting + crate::piloting_rolls::preexisting_modifier(m) + crate::piloting_rolls::special_case_modifier(m);
     let mut here = m.hex.clone();
     let mut rolls: Vec<Value> = Vec::new();
+    // a vehicle rolls for no terrain, but at Flank speed before it enters a hex after a turn, where it may slip (TW p.67; `vehicle_move::sideslip_roll`),
+    // and an AirMech for a turn before its turn mode is done (TO:AR p.23; `airmech::turn_roll`)
+    let driven = crate::convert::driven(m);
+    let limit = b.ground_limit(mover);
+    let boost = if m.vehicle().is_some_and(|v| v.flight.is_some_and(|f| f.boosting)) { 3 } else { 0 };
+    let turn_mode = crate::airmech::flying(m).then(|| crate::airmech::turn_mode(m, steps.last().map_or(0, |s| s.2)));
+    let (mut moved, mut straight, mut turned) = (limit.behind, 0, false);
     for (kind, (x, y, _), _) in steps {
         let kind = kind.as_ref();
         let label = crate::hex_geometry::hex_label(*x, *y).unwrap_or_default();
         let (causes, at): (Vec<&'static str>, String) = if kind == "turn" {
             let h = here.clone().unwrap_or_default();
-            (if running && b.board.hexes.get(&h).is_some_and(|x| x.features.has("mud")) { vec!["mud"] } else { vec![] }, h)
+            turned |= running && b.board.hexes.get(&h).is_some_and(|x| crate::vehicle_move::turn_risks(limit, x, moved));
+            if let Some(short) = turn_mode.map(|t| t - straight).filter(|s| *s > 0) {
+                rolls.push(json!({"hex": h, "cause": "tight turn", "tn": base + short}));
+            }
+            straight = 0;
+            (if !driven && running && b.board.hexes.get(&h).is_some_and(|x| x.features.has("mud")) { vec!["mud"] } else { vec![] }, h)
         } else {
+            if std::mem::take(&mut turned) && limit.sideslips() && kind != "backward" {
+                rolls.push(json!({"hex": here.clone().unwrap_or_default(), "cause": "sideslip", "tn": base + boost}));
+            }
+            (moved, straight) = (moved + 1, straight + 1);
             let from_info = if kind == "enter" { None } else { here.as_deref().and_then(|h| b.board.hexes.get(h)).cloned() };
             let back = kind == "backward" || kind.ends_with("_back");
             let Some(to) = b.board.hexes.get(&label) else { continue };
-            let c = crate::terrain_rules::step_psr_causes(from_info.as_ref(), to, back, running);
+            let c = if driven { vec![] } else { crate::terrain_rules::step_psr_causes(from_info.as_ref(), to, back, running) };
             let fall_at = match (&from_info, back) {
                 (Some(f), true) if f.level < to.level => here.clone().unwrap_or_default(),
                 _ => label.clone(),
