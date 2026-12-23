@@ -143,7 +143,8 @@ pub fn barred(b: &Battle, u: UnitId, hex: &str) -> Vec<ItemId> {
     }
     let Some(d) = m.infantry().filter(|d| !d.pieces.is_empty()) else { return Vec::new() };
     let guns = barred_here(m);
-    if m.hex.as_deref() == Some(hex) {
+    // (the roof and the floors of a building are one hex)
+    if m.hex.as_deref().is_some_and(|h| h == hex || crate::hybrid_buildings::on(b) && crate::hex_geometry::ground_label(h) == crate::hex_geometry::ground_label(hex)) {
         return guns;
     }
     let Some(s) = crate::split_fire::state_of(b, u) else { return Vec::new() };

@@ -157,7 +157,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `ictx`  **NO HANDLER**: handler -; sent play_panels.js:832, play_types.js:155
 - `ids`: handler play_controls.js:237; sent -
 - `ihead`: handler play_controls.js:165; sent play.html:513, play.html:514
-- `inspect`: handler play_controls.js:125; sent play_panels.js:193, tt_layer.js:343
+- `inspect`: handler play_controls.js:125; sent play_panels.js:193, tt_layer.js:345
 - `itab`  **NO HANDLER**: handler -; sent play_panels.js:1066
 - `jump-boost`: handler play_controls.js:178; sent play_questions.js:365
 - `lab`: handler play_controls.js:257; sent play_questions.js:272, play_report.js:18, play_report.js:19, play_report.js:294 (+4)
@@ -257,9 +257,9 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_play_result`: lab_start.js:231, play_report.js:52
 - `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:45, play_report.js:285, play_report.js:288, play_report.js:299
 - `bm_q3d`: tabletop.js:71, tabletop.js:78
-- `bm_replay`: lab_results.js:464, lab_start.js:256, play_report.js:27, tt_layer.js:398
-- `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:444
-- `bm_try`: tt_layer.js:373, tt_layer.js:440, tt_layer.js:445
+- `bm_replay`: lab_results.js:464, lab_start.js:256, play_report.js:27, tt_layer.js:400
+- `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:446
+- `bm_try`: tt_layer.js:375, tt_layer.js:442, tt_layer.js:447
 - `cvd`: play.js:26, play_controls.js:231
 - `dbg`: play.js:25, play.js:26, play_controls.js:236
 - `dbg_reset`: play.js:25

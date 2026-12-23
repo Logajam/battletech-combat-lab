@@ -667,7 +667,8 @@ impl Gunner {
 pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, weapons: &[ItemId], at_hex: bool, gunner: Option<&Gunner>) -> Option<(Vec<(ItemId, i64)>, i64, String)> {
     let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
-    if a_hex == t_hex && b.units[attacker].infantry().is_none() || !at_hex && crate::tow::in_the_way(b, attacker, target) {
+    let own_hex = a_hex == t_hex || crate::hybrid_buildings::same_hex(b, attacker, target);
+    if own_hex && b.units[attacker].infantry().is_none() || !at_hex && crate::tow::in_the_way(b, attacker, target) {
         return None;
     }
     let heights = (los_height(&b.units[attacker]), los_height(&b.units[target]));
@@ -693,7 +694,7 @@ pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, we
     let key = arcs::key_for(&arcs::arcs_between(a_hex, t_hex), a_facing, &arcs::current_action(&b.units[attacker]), &gunner.legs);
     let mut unavailable = unavailable;
     unavailable.extend(blocked);
-    if a_hex == t_hex {
+    if own_hex {
         unavailable.extend(crate::infantry_fire::barred_here(&b.units[attacker]));
     }
     unavailable.extend(arcs::unavailable(&b.units[attacker], &gunner.weapons, &gunner.locs, &key));
@@ -729,7 +730,7 @@ pub fn weapon_attack_tns_by(b: &mut Battle, attacker: UnitId, target: UnitId, we
 pub fn weapons_can_bear(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
     let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
-    if a_hex == t_hex {
+    if a_hex == t_hex || crate::hybrid_buildings::same_hex(b, attacker, target) {
         return b.units[attacker].infantry().is_some();
     }
     let a = &b.units[attacker];

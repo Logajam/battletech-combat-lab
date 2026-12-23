@@ -95,6 +95,22 @@ fn wheeled(t: &str, by: &str) -> String {
 // ---- the switch -------------------------------------------------------------------------------------------------------
 
 /// "Turning on one turns off the other": a setup that has both plays the hybrid, and without either nothing has an inside.
+/// TO:AUE p.123: field guns do not fire into their own hex, and the roof and the floors of a building are one hex (the owner, 2026-12-23). Found in a battle: a
+/// platoon inside shot its Ultra AC/10 at the men on its roof. Its own weapons may, and the guns may from the hex next door.
+#[test]
+fn field_guns_do_not_fire_at_the_roof_above_them() {
+    const GUNS: &str = include_str!("vehicles/field_guns_uac10.blk");
+    for (at, guns) in [("0504", false), ("0504i", false), ("0505", true)] {
+        let mut b = duel((GUNS, "0504i"), (PLATOON, at), board(&[("0504", HEAVY, 1)]), &[]);
+        let all: Vec<usize> = (0..b.units[0].items.len()).collect();
+        let (tns, _, _) = btsim_core::attack_resolution::weapon_attack_tns_by(&mut b, 0, 1, &all, false, None).expect("a line of sight");
+        let pieces: Vec<usize> = b.units[0].infantry().unwrap().pieces.iter().map(|p| p.item).collect();
+        assert_eq!(tns.iter().any(|t| pieces.contains(&t.0)), guns, "{at}: {tns:?}");
+        assert!(tns.iter().any(|t| !pieces.contains(&t.0)) || guns, "{at}: their own weapons");
+        assert_eq!(btsim_core::infantry_fire::barred(&b, 0, at).is_empty(), guns, "{at}");
+    }
+}
+
 #[test]
 fn the_switch() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..");

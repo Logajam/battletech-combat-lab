@@ -11,7 +11,8 @@ CHECKED:
 | What | Result |
 |---|---|
 | Reference battles, the option off | 60 of 62 byte for byte the same; the other two are `ev_core_buildings_a` and `_c`, by the bots' fix above, and saved anew |
-| `tests/hybrid_buildings.rs`, `tests/core_buildings.rs` | 25 of 25 (new), 31 of 31 |
+| `tests/hybrid_buildings.rs`, `tests/core_buildings.rs` | 26 of 26 (new), 31 of 31 |
+| 60 more mixed city battles on the joined `main`, logs read | found and fixed: a platoon inside fired its field gun at the men on its own roof (TO:AUE p.123 bars the own hex, roof and floors included) |
 | A person's floors and blows through the play calls (`tests/check_play_types.py` floors, blows) | what was chosen is what the log says, a floor out of reach is refused, the order list plays the same again |
 | Joined with the vehicle website branch: engine and website checks, here and on the public repository's branch | all passed; the website half first found the Commit button not naming the floor (fixed) |
 | 32 of the city battles below played again after the floors and blows went in | byte for byte the same: the bots play as before |
@@ -22,6 +23,10 @@ CHECKED:
 RULES CERTIFICATION: `tools/rules_cert.py --mine` lists 117 rules to recheck, because the shared functions changed. Not stamped: with the option off every battle of 'Mechs plays the same, and they can be renewed on that when this is merged.
 RULE CERTIFICATIONS: renewed CR-CMB2-HIT-LOCATION-BUILDINGS, CR-URB-BUILDING-CLASSES and CR-URB-BUILDING-SUBTYPES (a building now keeps its map type for the hybrid, and infantry's damage is counted by the hybrid; the Core option plays them as before). The other rules `--mine` rechecks were due before this change and are left due.
 Not in yet: `INTEGRATION__BUILDINGS_PLAN.md` Section 10.
+
+### 2026-12-23 (CR-WATCH-CARDS-2) - A replay's unit cards have the pilot and the MP (REVIEW PENDING (higher-level model))
+Found in a last look at CR-WATCH-CARDS: in a replay the cards read "Pilot ? / ?, Move 0/0", as the Status tab there always had. CAUSE: the battle's record never held them. Now its unit list has gunnery and piloting, and every step each unit's MP as it stood then (`mp`, `history.rs`); the page reads them for a replay and
+for a past step of REC, where the MP shown was the present one (`tt_layer.js` `stateOf`). A replay recorded before today shows "?" for both. Battles unchanged. Check: `tests/check_web_watch.py`.
 
 ### 2026-12-23 (CR-MEKBAY-FORCES) - Old unit names in the search, and MekBay forces with every kind of unit (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Still need a way to accept searches for the old names, and to interface with Mekbay force lists."
