@@ -243,10 +243,16 @@ function closeReport() { S.fresh = []; $("report").style.display = "none"; $("re
 // A CLICK OUTSIDE THE OPEN REPORT CLOSES IT, and only that (the owner, 2026-12-20: "after a phase ends and the report pops up, clicking outside of the
 // report will automatically close it"): the click is taken in the capture phase, and one on the map or any other place that is not a control is stopped, so it does
 // not also select a hex or a unit underneath. A control (a button, the Menu and its items) does its own job as well: it is a click the player meant.
-// The Report / Close button keeps its own job.
+// The buttons that open and close the report keep their own job, and so does the REC strip (moving through the battle is not leaving its report).
+// ONLY A PRESS THAT BEGAN WHILE THE REPORT WAS OPEN counts (the owner, 2026-12-23: "Show the report button closes it.  Then doesnt reopen it."): a control acts
+// when the finger lifts (play_controls.js, pointerup) and the browser sends the `click` after that, so the very press that had just opened the report
+// (Show the report, the Menu's Report, Go back in time) closed it again. A click with no press (the keyboard) goes by the report as it is.
+const inReport = (e) => !!e.target.closest('#report, #rep-btn, #tt-strip, [data-act="report"], [data-act="report-close"]');
+let outPress = null;   // the last press: did it begin outside an open report?
+document.addEventListener("pointerdown", (e) => { outPress = repOpen() && !inReport(e); }, true);
 document.addEventListener("click", (e) => {
-  const r = $("report"); if (!r || r.style.display !== "block") return;
-  if (e.target.closest("#report, #rep-btn")) return;
+  const began = e.detail === 0 || outPress === null ? repOpen() : outPress; outPress = null;
+  if (!began || !repOpen() || inReport(e)) return;
   closeReport();
   if (!e.target.closest("button, [data-act], #menu, input, select, a")) { e.stopPropagation(); e.preventDefault(); }
 }, true);

@@ -29,7 +29,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `play_playback.js` (60): `PB`, `PB_HEX`, `PB_MOVE_CAP`, `PB_JUMP`, `PB_LEAD`, `PB_SPEEDS`, `PB_SWING_MAX`, `PB_HOLD`, `PB_LINE_HEX`, `PB_LINE_MIN`, `PB_LINE_MAX`, `PB_OLD_LINE_HEX`, `PB_OLD_LINE_MIN`, `PB_OLD_LINE_MAX`, `PB_SHOW_MIN`, `PB_SHOW_MAX`, `PB_SHOW_WEAPON`, `pbAttackTimes`, `PB_FACES`, `pbUnit`, `pbHeld`, `pbFrame`, `pbFollow`, `pbSettle`, `pbWait`, `pbFollows`, `pbSetFollow`, `pbGate`, `pbTake`, `pbDrain`, `pbApply`, `pbWatchDecl`, `pbBoot`, `pbSet`, `pbMove`, `pbHook`, `pbGrow`, `pbDecl`, `PB_BLAST_STAGGER`, `PB_BLAST_MIN_HEX`, `PB_BLAST_MS`, `pbBlastLen`, `PB_RIPPLE_N`, `PB_RIPPLE_GAP`, `pbShotBlasts`, `pbMineBlasts`, `pbHexBlasts`, `pbNewBlast`, `pbStrikeLanded`, `pbBlast`, `pbAttack`, `pbHold`, `PB_PHYS`, `pbCardHtml`, `pbHoldHtml`, `drawPbLine`, `blastPieces`, `drawPbBlasts`, `pbBar`, `pbPlace`
 - `play_sound.js` (21): `SND_DIR`, `SND_VOICES`, `SND_LEVELS`, `SND`, `sndLoadClips`, `sndUnlock`, `sndLevel`, `sndSet`, `sndNextVol`, `sndPlay`, `sndTone`, `sndNoise`, `sndThump`, `sndClick`, `SND_SYNTH`, `sndStepVoice`, `sndEvents`, `SND_MENU_TOGGLES`, `sndLastKey`, `sndBefore`, `sndMapTap`
 - `play_controls.js` (38): `munName`, `rangeText`, `dmgText`, `equipBody`, `coolantRow`, `radicalRow`, `novaSwitch`, `propPick`, `setSwitch`, `press`, `HOLD_MS`, `sendUnjam`, `act`, `act0`, `WASD`, `wasdStep`, `typing`, `stepStrip`, `chipTap`, `ctxAct`, `optAct`, `planWarning`, `warnText`, `commitNow`, `chargeAns`, `moveLuck`, `boostPlan`, `BOOST_RISK`, `boostHtml`, `luckLines`, `boobyConfirm`, `heatConfirm`, `confirmMove`, `clearPlan`, `clearAll`, `toggleWeapon`, `unassign`, `afterAssign`
-- `play_report.js` (37): `finish`, `watchReplay`, `teamDrivers`, `getResults`, `SEC`, `GROUP`, `secOf`, `REF`, `NO_REFS`, `noRefs`, `feedLog`, `releaseLog`, `esc2`, `RAN`, `repWeapon`, `fmtLine`, `fmtLineAs`, `PHASE_NAME`, `RESOLVE_END`, `NAMES`, `NAMES_KEY`, `nameTable`, `outlineFor`, `nameHtml`, `reportHtml`, `reportHtmlRaw`, `fmtDamage`, `renderReport`, `syncRepBtn`, `openReport`, `closeReport`, `toggleReport`, `applyLook`, `boot`, `onlineWatchBoot`, `onlineBoot`, `__bm`
+- `play_report.js` (39): `finish`, `watchReplay`, `teamDrivers`, `getResults`, `SEC`, `GROUP`, `secOf`, `REF`, `NO_REFS`, `noRefs`, `feedLog`, `releaseLog`, `esc2`, `RAN`, `repWeapon`, `fmtLine`, `fmtLineAs`, `PHASE_NAME`, `RESOLVE_END`, `NAMES`, `NAMES_KEY`, `nameTable`, `outlineFor`, `nameHtml`, `reportHtml`, `reportHtmlRaw`, `fmtDamage`, `renderReport`, `syncRepBtn`, `openReport`, `closeReport`, `inReport`, `outPress`, `toggleReport`, `applyLook`, `boot`, `onlineWatchBoot`, `onlineBoot`, `__bm`
 - `tt_layer.js` (1): `TT`
 - `perf_rec.js` (0): 
 
@@ -154,7 +154,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `inspect`: handler play_controls.js:125; sent play_panels.js:191, tt_layer.js:343
 - `itab`  **NO HANDLER**: handler -; sent play_panels.js:1007
 - `jump-boost`: handler play_controls.js:178; sent play_questions.js:365
-- `lab`: handler play_controls.js:255; sent play_questions.js:272, play_report.js:18, play_report.js:19, play_report.js:288 (+4)
+- `lab`: handler play_controls.js:255; sent play_questions.js:272, play_report.js:18, play_report.js:19, play_report.js:294 (+4)
 - `labels`: handler play_controls.js:251; sent -
 - `look`: handler play_controls.js:228; sent -
 - `los`: handler play_controls.js:249; sent -
@@ -184,8 +184,8 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `ptn`: handler play_controls.js:155; sent play_panels.js:1161
 - `rate-w`: handler play_controls.js:197; sent play_panels.js:857
 - `rec`: handler play_controls.js:117; sent play_panels.js:188, play_report.js:19
-- `report`: handler play_controls.js:127; sent play_report.js:18, play_report.js:19
-- `report-close`: handler play_controls.js:129; sent -
+- `report`: handler play_controls.js:127; sent play_report.js:18, play_report.js:19, play_report.js:250
+- `report-close`: handler play_controls.js:129; sent play_report.js:250
 - `report-copy`: handler play_controls.js:266; sent play.js:151
 - `report-download`: handler play_controls.js:267; sent play.js:151
 - `reset-controls`: handler play_controls.js:115; sent -
@@ -246,7 +246,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_`: play.js:21, play.js:22
 - `bm_last_played`: lab_start.js:233, lab_start.js:235, lab_start.js:238
 - `bm_play_result`: lab_start.js:230, play_report.js:52
-- `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:45, play_report.js:279, play_report.js:282, play_report.js:293
+- `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:45, play_report.js:285, play_report.js:288, play_report.js:299
 - `bm_q3d`: tabletop.js:71, tabletop.js:78
 - `bm_replay`: lab_results.js:464, lab_start.js:255, play_report.js:27, tt_layer.js:398
 - `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:444
@@ -277,13 +277,13 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `t_relief`: play_map.js:16
 - `t_skin`: play_map.js:16
 - `t_trees`: play_map.js:16
-- `view`: play_controls.js:254, play_report.js:263
+- `view`: play_controls.js:254, play_report.js:269
 - `wl`: play_controls.js:172, play_panels.js:8
-- `zc`: play_report.js:260, play_report.js:261
+- `zc`: play_report.js:266, play_report.js:267
 
 ## 6. Play page options (`O.NAME`, stored by `pref`)
 
-- `O.look`: play.js:145, play_controls.js:228, play_panels.js:1041, play_panels.js:1101, play_report.js:254
+- `O.look`: play.js:145, play_controls.js:228, play_panels.js:1041, play_panels.js:1101, play_report.js:260
 - `O.cvd`: play.js:30, play.js:31, play.js:32, play.js:33, play_controls.js:229, play_map.js:162, play_panels.js:1042, play_panels.js:1102 (+3)
 - `O.rings`: play_controls.js:250, play_panels.js:1042, play_panels.js:1102, play_questions.js:1327
 - `O.los`: play_controls.js:249, play_panels.js:1042, play_panels.js:1102, play_questions.js:1357
@@ -294,5 +294,5 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `O.atk`: play_controls.js:232, play_map.js:354, play_panels.js:1042, play_panels.js:1102
 - `O.fx`: play_controls.js:230, play_fx.js:184, play_map.js:295, play_map.js:345, play_panels.js:1042, play_panels.js:1102
 - `O.fxb`: play_controls.js:231, play_fx.js:22, play_panels.js:1042, play_panels.js:1102
-- `O.help`: play_controls.js:248, play_panels.js:1042, play_report.js:254
+- `O.help`: play_controls.js:248, play_panels.js:1042, play_report.js:260
 

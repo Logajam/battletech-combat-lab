@@ -1,3 +1,8 @@
+### 2026-12-23 (CR-REPORT-REOPENS) - The report opens again after a battle (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "Battle over. Report opens anyways. Show the report button closes it.  Then doesnt reopen it." CAUSE: the page's controls act when the finger lifts, and the browser sends the click after that. The rule of 2026-12-20 (a click outside an open
+report closes it) saw a report the same press had just opened, and closed it. SAME CAUSE, also put right: the Menu's Report item; Go back in time after a battle came up without its panel; a press on the REC strip shut the panel, or shrank it from full height. FIX (`play_report.js`): a press closes the
+report only if it began while the report was open and outside it; the buttons that open and close it, and the REC strip, are left to their own job. Pinned with real presses in `check_web_play.py`.
+
 ### 2026-12-23 (CR-COMMANDER-ELO) - The bots in the order of their Elo, and the tournament that says so (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Then the bots in order of elo.  You'll probably have to run a small tournament with a variety of forces on a variety of maps to get that elo.  Save that tournament format as a benchmark for us."
 THE LIST: Human, Hydra, Gladiator, Princess, Caspar, BTTT, Duke (`runs::BOTS`; a new team still starts as before). THE BENCHMARK: `python tools/commander_elo.py`, format v1: 15 match-ups on 15 maps (duels, two or three a side, lances of 3025 to Clan 'Mechs, eight a side; four of them uneven forces of equal Battle Value), every pair of bots, seats and home edges
