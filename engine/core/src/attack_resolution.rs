@@ -945,8 +945,16 @@ pub fn tac_check(b: &mut Battle, target: UnitId, loc: &str, damage_type: DamageT
     check_critical(b, target, loc, location_destroyed, modifier);
 }
 
-/// One hit of an ordinary attack: a flat hit, or a Cluster Hits Table roll and one hit per damage group.
+/// One hit of an ordinary attack: a flat hit, or a Cluster Hits Table roll and one hit per damage group. (HYBRID_BUILDINGS: a building's walls keep a part
+/// of it from infantry inside.)
 pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &DeclaredAttack) {
+    let area = attack.fire.as_ref().is_some_and(|p| p.kind == "artillery") || wp::is_art_cannon(b, attacker, attack.weapon);
+    crate::hybrid_buildings::attack_begins(b, attacker, target, area);
+    resolve_hit_of(b, attacker, target, attack);
+    crate::hybrid_buildings::attack_ends(b);
+}
+
+fn resolve_hit_of(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &DeclaredAttack) {
     let w = attack.weapon;
     let wname = b.units[attacker].items[w].name.clone();
     let tname = b.units[target].side_name.clone().unwrap_or_default();
@@ -1137,6 +1145,7 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
         return;
     }
     if inferno && b.units[target].is_suits() {
+        let hits = crate::hybrid_buildings::between(b, target).map_or(hits, |w| crate::hybrid_buildings::through(hits as f64, w.share)); // (TW p.142)
         crate::infantry_fire::infernos_on_suits(b, target, hits);
         return;
     }
@@ -1165,6 +1174,9 @@ pub fn resolve_one_attack(b: &mut Battle, attacker: UnitId, target: UnitId, atta
                 break;
             }
             let l = loc.as_ref().unwrap().clone();
+            if crate::hybrid_buildings::held_up(b, target, per, dtype) {
+                continue;
+            }
             if b.units[target].infantry().is_some() {
                 // the array strikes one trooper; what is over when that one is dead is lost (TW pp.137, 219)
                 if !crate::infantry::suit_alive(&b.units[target], crate::infantry::suit_number(&l)) {
@@ -1643,7 +1655,7 @@ pub fn prepare_declaration(b: &mut Battle, attacker: UnitId, target: UnitId, dry
         b.log(format!("  [Ranged] {}: no attack on {} - another part of the train is in the way (TW p.205).", a_name, t_name));
         return Prep::Done;
     }
-    if a_hex == t_hex && b.units[attacker].infantry().is_none() {
+    if (a_hex == t_hex || crate::hybrid_buildings::own_hex(b, attacker, target)) && b.units[attacker].infantry().is_none() {
         b.log(format!("  [Ranged] {}: same hex as target - no weapon attack{}.", a_name, if b.units.iter().all(|m| m.kind_data.is_none()) { " (undefined)" } else { " (TW p.103)" }));
         return Prep::Done;
     }

@@ -155,7 +155,7 @@ function hexTap(l) {
     toast(foes.length > 1 ? `Target ${i + 1} of ${foes.length} in ${l} (then the hex): tap again for the next` : `Tap again to target the hex ${l} itself`);
     setTcur(foes[i]); return;
   }
-  if (S.req && S.req.kind === "physical") { const f = S.units.find((u) => gnd(u.hex) === l && physOpts().some((o) => o.target === u.id)); if (f && physSetTarget(f.id)) { redraw(); return; } }
+  if (S.req && S.req.kind === "physical") { const f = S.units.find((u) => gnd(u.hex) === l && physOpts().some((o) => o.target === u.id)); if (f && physSetTarget(f.id)) { redraw(); return; } if (physSetTarget("hex:" + l)) { redraw(); return; } }
   UI.last = { kind: "hex", l }; MV.centreOn(l); redraw();   // a tapped hex becomes the new centre (P18 camera item)
 }
 
@@ -487,7 +487,7 @@ function drawUnits(layer) {
     // PRONE, OFF (shut down) and FLIP (arms reversed, Core p.62: arm weapons fire into the rear arc until the End Phase). A torso twist has its arrow.
     // FLIP also while the person has the arms flipped for the shot being planned (Daniel, 2026-12-12: "the flipped Flag showing up on the placard when you
     // push the arrow pointed to the rear"), before the engine has the declaration
-    const flags = [[isIn(u.hex), "INSIDE", "#9fd3ff"], [u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
+    const flags = [[isIn(u.hex) && !(u.ut && u.ut.floor), "INSIDE", "#9fd3ff"], [u.prone, "PRONE", "#ffd400"], [u.shutdown, "OFF", "#e07468"], [u.flip || plannedFlip(u), "FLIP", "#ffb000"]].filter((x) => x[0]);
     for (const [t, c, o, tip] of u.kind ? PT.flags(u) : PT.swarmFlag(u)) flags.push([true, t, c, o, tip]);
     // NARC / iNARC PODS stuck to the unit (Daniel, 2026-12-12: "Might need an icon for something with a narc pod attached to it"): one flag a kind, in the
     // pod's colour, faint until the pod works (the phase after it hit, p.193); the flag's tip names the kind and who fired it
@@ -499,12 +499,12 @@ function drawUnits(layer) {
 function placardFocus() { return new Set([(activeUnit() || {}).id, S.fire ? S.fire.tcur : S.req && S.req.kind === "physical" ? physTarget() : -1, UI.last && UI.last.kind === "unit" ? UI.last.id : -1]); }
 // L6 for the Physical Attack Phase: each enemy within reach shows its best to-hit number over it; a tap makes it the target
 function drawPhysTargets(layer) {
-  const by = new Map(); for (const o of physOpts()) if (!o.blocked) by.set(o.target, Math.min(by.get(o.target) ?? 99, o.tn));
-  for (const [id, tn] of by) { const u = unit(id); if (!u || !u.hex) continue; const s = sc(u.hex), cur = id === physTarget(), [px, py] = PT.pt(u, 0.3, -0.95, MV.unitHeight());
-    el("polygon", { points: PT.outline(u, 0.95, 0), fill: "#e07468", "fill-opacity": cur ? ".35" : ".18", stroke: "#e07468", "stroke-width": (cur ? 3.5 : 2) * s, "pointer-events": "none" }, layer);
+  const by = new Map(); for (const o of physOpts()) if (!o.blocked) by.set(o.target, Math.min(by.get(o.target) ?? 99, o.sure ? 0 : o.tn));
+  for (const [id, tn] of by) { const u = tgtOf(id); if (!u || !u.hex) continue; const s = sc(u.hex), cur = id === physTarget(), [px, py] = u.isHex ? P(u.hex, 0.3, -0.95) : PT.pt(u, 0.3, -0.95, MV.unitHeight());
+    el("polygon", { points: u.isHex ? HP(u.hex, 0.95) : PT.outline(u, 0.95, 0), fill: "#e07468", "fill-opacity": cur ? ".35" : ".18", stroke: "#e07468", "stroke-width": (cur ? 3.5 : 2) * s, "pointer-events": "none" }, layer);
     const g = el("g", { style: "cursor:pointer", "data-tn-pill": id }, layer);
     el("rect", { x: px, y: py, width: 28 * s, height: 15 * s, rx: 3 * s, fill: "#000", stroke: cur ? "#fff" : "#e07468", "stroke-width": 1.2 * s }, g);
-    const tx = el("text", { x: px + 14 * s, y: py + 11 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); tx.textContent = tnText(tn) + "+";
+    const tx = el("text", { x: px + 14 * s, y: py + 11 * s, "text-anchor": "middle", "font-size": 10 * s, "font-weight": 700, fill: "#fff", "pointer-events": "none" }, g); tx.textContent = u.isHex ? "hits" : tnText(tn) + "+";
     g.addEventListener("click", (ev) => { ev.stopPropagation(); physSetTarget(id); redraw(); }); }
 }
 // armour, structure and heat as fractions (1 = untouched; heat 1 = at the unit's limit)

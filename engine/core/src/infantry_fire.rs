@@ -361,7 +361,12 @@ pub fn volley(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Declare
                 damage += more;
             }
             if platoon {
-                if g.against == "burst" {
+                let walls = crate::hybrid_buildings::between(b, target);
+                if let Some(w) = walls {
+                    damage = crate::hybrid_buildings::through(damage as f64, w.share);
+                    b.log(format!("      {} gets through the walls.", damage));
+                }
+                if g.against == "burst" && walls.is_none_or(|w| w.from_inside) {
                     let die = b.pick_number(6);
                     b.log(format!("      Burst fire on infantry: 1D6 {} more (TW p.215).", die));
                     damage += die;
@@ -387,7 +392,8 @@ pub fn volley(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Declare
             let (hits, how) = cluster(b, n, 0, false);
             b.log(format!("    {} hit: {} -> {} of {} suits hit for {} each (TW p.218).", name, how, hits, n, each));
             if platoon {
-                let (killed, count, said) = on_troopers(b, &g.against, each, hits);
+                let (against, each, hits) = behind_walls(b, target, g.against.clone(), each, hits);
+                let (killed, count, said) = on_troopers(b, &against, each, hits);
                 let killed = numbed(b, target, killed, g.flame || burns(&name));
                 cull(b, target, killed, count, kind, &said);
                 return;
@@ -400,7 +406,8 @@ pub fn volley(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Declare
             if platoon {
                 let whole = n * rack * each;
                 b.log(format!("    {} hit: {} {}, {} damage at most (TW p.216).", name, n * rack, if g.special == Special::Lbx { "pellets" } else { "missiles" }, whole));
-                let (killed, count, said) = on_troopers(b, if g.special == Special::Lbx { "cluster" } else { "missile" }, whole, 1);
+                let (against, whole, _) = behind_walls(b, target, if g.special == Special::Lbx { "cluster" } else { "missile" }.to_string(), whole, 1);
+                let (killed, count, said) = on_troopers(b, &against, whole, 1);
                 cull(b, target, killed, count, kind, &said);
                 return;
             }
@@ -428,6 +435,9 @@ pub enum Count {
 fn in_the_open(b: &Battle, u: UnitId) -> bool {
     if b.units[u].airborne().is_some() {
         return true; // nothing covers it up there
+    }
+    if crate::hybrid_buildings::sheltered(b, u) {
+        return false;
     }
     !crate::carriers::aboard(b, u) && b.units[u].hex.as_deref().and_then(|h| crate::hex_geometry::parse_hex_label(h).ok()).is_some_and(|xy| crate::los::target_hex_modifier(xy, &b.board).is_ok_and(|n| n == 0))
 }
@@ -533,6 +543,7 @@ pub fn on_platoon(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
         let modifier = fire_modes::cluster_modifier(b, attacker, w, plan);
         let (hits, how) = cluster(b, col, modifier, false);
         b.log(format!("    {} infernos hit: {} -> {} missiles, 3 troopers each (TW p.142).", name, how, hits));
+        let hits = crate::hybrid_buildings::between(b, target).map_or(hits, |w| crate::hybrid_buildings::through(hits as f64, w.share));
         cull(b, target, 3.0 * hits as f64, Count::Flat, DamageType::Hazard, "infernos");
         return;
     }
@@ -547,7 +558,8 @@ pub fn on_platoon(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
         let (own, d) = if cn.contains("RIFLE") { (b.units[attacker].items[w].damage_per_shot.unwrap_or(0), 2) } else { (0, 3) };
         let rolled = dice(b, d);
         b.log(format!("    {} hit: {}{}D6 ({}) on infantry (TW pp.139-140).", name, if own > 0 { format!("{} + ", own) } else { String::new() }, d, rolled));
-        let lost = numbed(b, target, (own + rolled) as f64, true);
+        let got = crate::hybrid_buildings::between(b, target).map_or(own + rolled, |w| crate::hybrid_buildings::through((own + rolled) as f64, w.share));
+        let lost = numbed(b, target, got as f64, true);
         cull(b, target, lost, Count::Points, kind, "plasma");
         return;
     }
@@ -559,9 +571,23 @@ pub fn on_platoon(b: &mut Battle, attacker: UnitId, target: UnitId, attack: &Dec
     }
     let (against, damage, shots) = class_of(b, attacker, w, per, col);
     b.log(format!("    {} hit for {}.", name, damage * shots));
+    let (against, damage, shots) = behind_walls(b, target, against, damage, shots);
     let (killed, count, said) = on_troopers(b, &against, damage, shots);
     let killed = numbed(b, target, killed, burns(&name));
     cull(b, target, killed, count, kind, &said);
+}
+
+/// (class, damage, hits) of an attack on a platoon once the walls of its building have taken their part (hybrid_buildings.rs): from outside a burst-fire
+/// weapon does its ordinary damage and no dice (TW p.172); inside, battle armor's keeps all of them (the owner, 2026-12-23: "Full damage, still a +2 to hit").
+fn behind_walls(b: &mut Battle, target: UnitId, against: String, damage: i64, shots: i64) -> (String, i64, i64) {
+    let Some(w) = crate::hybrid_buildings::between(b, target) else { return (against, damage, shots) };
+    let burst = bursts(&against);
+    if burst && w.from_inside {
+        return (against, damage, shots);
+    }
+    let got = crate::hybrid_buildings::through((damage * shots) as f64, w.share);
+    b.log(format!("      {} of {} gets through the walls.", got, damage * shots));
+    (if burst { "direct".to_string() } else { against }, got, 1)
 }
 
 /// (class, damage, hits) of a big weapon against conventional infantry: a machine gun array's guns all hit and roll their own dice (TW p.137).
@@ -586,6 +612,9 @@ fn class_by(name: &str, missile: bool, per: i64, col: Option<i64>, array: bool) 
 pub fn struck(b: &mut Battle, u: UnitId, damage: i64, kind: DamageType, tag: &str, heat: bool) -> Option<String> {
     if damage <= 0 || b.is_destroyed(u) {
         return None;
+    }
+    if !b.units[u].is_platoon() && crate::hybrid_buildings::held_up(b, u, damage, kind) {
+        return Some(infantry::suit_name(1)); // (dealt out when the whole attack is in, hybrid_buildings.rs)
     }
     if b.units[u].is_platoon() {
         cull(b, u, (damage as f64 / 10.0).ceil(), Count::Troopers, kind, &format!("{} damage / 10", damage));
@@ -642,6 +671,19 @@ pub fn new_attack(b: &mut Battle, u: UnitId) {
 
 /// A blast of `damage`: a platoon loses two troopers a point, battle armor takes it on every trooper (TW pp.216, 219).
 pub fn blast(b: &mut Battle, u: UnitId, damage: i64) {
+    let walls = b.buildings.walls.take(); // (no wall keeps out a blast, hybrid_buildings.rs)
+    blast_on(b, u, damage);
+    b.buildings.walls = walls;
+}
+
+fn blast_on(b: &mut Battle, u: UnitId, damage: i64) {
+    if b.units[u].is_platoon() && crate::hybrid_buildings::sheltered(b, u) {
+        // "Give it all to them.  But not doubled." (the owner, 2026-12-23)
+        let divisor = b.units[u].infantry().unwrap().divisor;
+        b.log(format!("      {}: {} area-effect damage inside a building, a trooper a point{}.", b.units[u].name_of(), damage, if divisor != 1.0 { format!(", / {} for its armor", divisor) } else { String::new() }));
+        infantry::lose(b, u, (damage as f64 / divisor).ceil() as i64, DamageType::AreaEffect);
+        return;
+    }
     if b.units[u].is_platoon() {
         cull(b, u, 2.0 * damage as f64, Count::Troopers, DamageType::AreaEffect, &format!("{} area-effect damage x 2", damage));
         return;
@@ -717,6 +759,18 @@ pub fn life(m: &Mech) -> f64 {
 
 /// How much more or less than its expected damage a hit with this weapon takes from an infantry target; 1 for any other target.
 pub fn worth(b: &Battle, attacker: UnitId, w: ItemId, target: UnitId) -> f64 {
+    // (HYBRID_BUILDINGS: the walls round it take their part, though not of a blast)
+    let share = crate::hybrid_buildings::walls(b, attacker, target).filter(|_| !area(&b.units[attacker].items[w].name));
+    worth_through(b, attacker, w, target, share.is_some_and(|s| !s.1)) * share.map_or(1.0, |s| s.0)
+}
+
+/// An artillery cannon, by its name (`weapon_profiles::is_art_cannon`).
+fn area(name: &str) -> bool {
+    let n: String = name.to_uppercase().chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+    n.ends_with("CANNON") && ["THUMPER", "SNIPER", "LONGTOM"].iter().any(|k| n.contains(k))
+}
+
+fn worth_through(b: &Battle, attacker: UnitId, w: ItemId, target: UnitId, from_outside: bool) -> f64 {
     let Some(d) = b.units[target].infantry() else { return 1.0 };
     let (suits, divisor, mechanized) = (d.suits, d.divisor, d.mechanized.is_some());
     let usual = crate::expected_damage::expected_damage_per_hit(b, attacker, w, 0).map_or(0.0, |n| n.f());
@@ -738,11 +792,11 @@ pub fn worth(b: &Battle, attacker: UnitId, w: ItemId, target: UnitId) -> f64 {
     let (killed, count) = match &own {
         Some(Gun { fire: Fire::Volley { per, .. }, against, .. }) => {
             let n = infantry::firing(&b.units[attacker], own.as_ref().unwrap());
-            (per * expected_cluster(b, n) + if against == "burst" { 3.5 } else { 0.0 }, Count::Points)
+            (per * expected_cluster(b, n) + if against == "burst" && !from_outside { 3.5 } else { 0.0 }, Count::Points)
         }
         Some(Gun { fire: Fire::Suit { each, rack: 0 }, against, .. }) => {
             let n = infantry::firing(&b.units[attacker], own.as_ref().unwrap());
-            expected_on_troopers(against, *each as f64, expected_cluster(b, n))
+            expected_on_troopers(plain(against, from_outside), *each as f64, expected_cluster(b, n))
         }
         Some(Gun { special: Special::Taser, .. }) => (1.0, Count::Flat),
         Some(Gun { fire: Fire::Suit { each, rack }, .. }) => expected_on_troopers("missile", (each * rack * infantry::firing(&b.units[attacker], own.as_ref().unwrap())) as f64, 1.0),
@@ -750,7 +804,7 @@ pub fn worth(b: &Battle, attacker: UnitId, w: ItemId, target: UnitId) -> f64 {
             let item = &b.units[attacker].items[w];
             let col = if crate::weapon_rules::is_cluster(b, attacker, w) { item.rack_size } else { None };
             let (class, damage, shots) = class_by(&item.name, item.damage_type.as_deref() == Some("Missile"), item.damage_per_shot.unwrap_or(0), col, item.name.contains("Array"));
-            expected_on_troopers(&class, damage as f64, shots as f64)
+            expected_on_troopers(plain(&class, from_outside), damage as f64, shots as f64)
         }
     };
     let mut n = killed * if in_the_open(b, target) { 2.0 } else { 1.0 } / divisor;
@@ -758,6 +812,27 @@ pub fn worth(b: &Battle, attacker: UnitId, w: ItemId, target: UnitId) -> f64 {
         n *= if count == Count::Troopers { 2.0 } else { 0.5 };
     }
     n.min(infantry::alive(&b.units[target]) as f64) / usual
+}
+
+/// A burst-fire weapon does its ordinary damage through a building's wall (`behind_walls`).
+fn plain(against: &str, from_outside: bool) -> &str {
+    if from_outside && bursts(against) { "direct" } else { against }
+}
+
+/// Is this class of weapon one that rolls dice against infantry?
+fn bursts(against: &str) -> bool {
+    !matches!(against, "direct" | "cluster" | "pulse" | "missile" | "plasma")
+}
+
+/// What an infantry weapon does to a building it hits: every trooper's shot strikes it, as every missile of a rack does ("Let them hit.  We'll just follow
+/// core rules cluster damage.", the owner, 2026-12-23). None for any other weapon.
+pub fn on_a_building(b: &Battle, u: UnitId, w: ItemId) -> Option<i64> {
+    let g = gun(&b.units[u], w)?;
+    let n = infantry::firing(&b.units[u], g);
+    Some(match &g.fire {
+        Fire::Volley { per, .. } => (per * n as f64 + 0.5).floor() as i64,
+        Fire::Suit { each, rack } => each * n * (*rack).max(1),
+    })
 }
 
 /// (chance, location) of a hit: any living suit alike, or the platoon.

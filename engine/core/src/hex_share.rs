@@ -50,8 +50,21 @@ fn levels(b: &Battle, u: UnitId, label: &str, moving: bool) -> std::ops::Range<i
             _ => {}
         }
     }
-    let base = b.level_at(u, label);
+    // (on its way into a building it comes in on the ground floor, hybrid_buildings.rs)
+    let base = if moving && m.indoors && m.floor > 0 && m.hex.as_deref() != Some(label) { crate::los::Rides::Floor(0).base(&b.board.hexes[label]) } else { b.level_at(u, label) };
     base..base + tall
+}
+
+/// The place `u` stands in when it is in the hex of `label`: with HYBRID_BUILDINGS the roof and the inside of a building are one hex, told apart by level.
+fn place(b: &Battle, u: UnitId, label: &str) -> Option<String> {
+    let h = b.units[u].hex.as_deref()?;
+    (h == label || crate::hybrid_buildings::on(b) && hex_geometry::ground_label(h) == hex_geometry::ground_label(label)).then(|| h.to_string())
+}
+
+/// Would `unit`, where it stands now, find room at `label`?
+pub fn has_room(b: &mut Battle, unit: UnitId, label: &str) -> bool {
+    let m = met(b, unit, label, false);
+    fits(b, unit, &m)
 }
 
 /// The standing units `unit` would share `label` with, elevation for elevation. `moving`: with the height its move now takes it to.
@@ -60,9 +73,9 @@ fn met(b: &mut Battle, unit: UnitId, label: &str, moving: bool) -> Vec<UnitId> {
         return Vec::new();
     }
     let mine = levels(b, unit, label, moving);
-    let there: Vec<UnitId> = (0..b.units.len()).filter(|&u| u != unit && b.units[u].hex.as_deref() == Some(label) && !crate::carriers::attached(b, u) && crate::tow::takes_room(b, u) && crate::tow::tractor_of(&b.units[u]) != Some(unit)).collect();
+    let there: Vec<UnitId> = (0..b.units.len()).filter(|&u| u != unit && place(b, u, label).is_some() && !crate::carriers::attached(b, u) && crate::tow::takes_room(b, u) && crate::tow::tractor_of(&b.units[u]) != Some(unit)).collect();
     let up: Vec<UnitId> = there.into_iter().filter(|&u| !b.is_destroyed(u)).collect();
-    up.into_iter().filter(|&u| { let r = levels(b, u, label, false); r.start < mine.end && mine.start < r.end }).collect()
+    up.into_iter().filter(|&u| { let r = levels(b, u, &place(b, u, label).unwrap(), false); r.start < mine.end && mine.start < r.end }).collect()
 }
 
 /// Those `unit` would share `label` with if it stood on the ground there.
@@ -93,6 +106,17 @@ fn fits(b: &Battle, unit: UnitId, others: &[UnitId]) -> bool {
     side < A_SIDE && others.len() < IN_ALL && mechs <= 1
 }
 
+/// With HYBRID_BUILDINGS, the roof and the inside of every building somebody is in or on.
+fn both_places(b: &Battle, v: &mut Vec<String>) {
+    if !crate::hybrid_buildings::on(b) {
+        return;
+    }
+    let more: Vec<String> = v.iter().filter(|l| crate::buildings::at(&b.board, l).is_some()).flat_map(|l| { let g = hex_geometry::ground_label(l); [g.to_string(), hex_geometry::inside_label(g)] }).collect();
+    v.extend(more);
+    v.sort();
+    v.dedup();
+}
+
 /// Hex labels in which `unit` may not end its move: those with no room for it (a sorted set).
 pub fn full_labels(b: &mut Battle, unit: UnitId) -> Vec<String> {
     let mut v: Vec<String> = crate::forces::standing(b).into_iter().filter(|u| *u != unit).filter_map(|u| b.units[u].hex.clone()).collect();
@@ -101,6 +125,7 @@ pub fn full_labels(b: &mut Battle, unit: UnitId) -> Vec<String> {
     if mechs_only(b) {
         return v;
     }
+    both_places(b, &mut v);
     // (a WiGE may have to land where it ends: there must be room for it on the ground as well)
     let lands = b.units[unit].vehicle().is_some_and(|v| v.motive == crate::unit_kind::Motive::Wige) || crate::airmech::flying(&b.units[unit]);
     v.into_iter()
@@ -121,6 +146,7 @@ pub fn closed_or_stop(b: &mut Battle, unit: UnitId) -> Vec<(i64, i64)> {
         let mut labels: Vec<String> = crate::forces::standing(b).into_iter().filter(|u| *u != unit).filter_map(|u| b.units[u].hex.clone()).collect();
         labels.sort();
         labels.dedup();
+        both_places(b, &mut labels);
         labels.retain(|l| b.units[unit].hex.as_ref() != Some(l));
         let passes = |b: &Battle, u: UnitId| b.units[unit].class() == Class::Mech && b.units[u].class() == Class::Infantry;
         let mut out = Vec::new();
@@ -177,13 +203,14 @@ pub fn may_kick_here(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
     if b.units[attacker].proto().is_some() {
         return crate::proto::may_frenzy(b, attacker, target) && !crate::carriers::attached(b, target);
     }
-    together(b, attacker, target) && b.units[attacker].class() == Class::Mech && b.units[target].class() != Class::Mech && b.units[target].airborne().is_none() && !crate::carriers::attached(b, target)
+    // (inside a building: on the ground floor, the owner, 2026-12-23)
+    together(b, attacker, target) && b.units[target].floor == 0 && b.units[attacker].class() == Class::Mech && b.units[target].class() != Class::Mech && b.units[target].airborne().is_none() && !crate::carriers::attached(b, target)
 }
 
 /// In one hex, with nothing either could do to the other there: no weapon attack (TW p.103), and no blow but the one above. Infantry that clings to a
 /// unit is out of reach wherever it is (TW p.220).
 pub fn too_close(b: &Battle, attacker: UnitId, target: UnitId) -> bool {
-    crate::carriers::attached(b, target) || crate::carriers::attached(b, attacker) || crate::tow::in_the_way(b, attacker, target) || together(b, attacker, target) && !may_kick_here(b, attacker, target)
+    crate::carriers::attached(b, target) || crate::carriers::attached(b, attacker) || crate::tow::in_the_way(b, attacker, target) || (together(b, attacker, target) || crate::hybrid_buildings::same_hex(b, attacker, target)) && !may_kick_here(b, attacker, target) || crate::hybrid_buildings::out_of_reach(b, attacker, target)
 }
 
 /// The side a blow struck in the shared hex lands on: any of the four (or a large vehicle's six), at random (TW p.147).
@@ -194,7 +221,7 @@ pub fn random_side(b: &mut Battle, target: UnitId) -> &'static str {
     ["front", "right", "rear", "left"][b.pick_number(4) as usize - 1]
 }
 
-/// Are they in the same hex?
+/// Are they in the same hex (and in a building on the same floor)?
 pub fn together(b: &Battle, u: UnitId, v: UnitId) -> bool {
-    b.units[u].hex.is_some() && b.units[u].hex == b.units[v].hex
+    b.units[u].hex.is_some() && b.units[u].hex == b.units[v].hex && (!b.units[u].indoors || !b.units[u].hex.as_deref().is_some_and(hex_geometry::is_inside_label) || crate::hybrid_buildings::level_with(b, u, v))
 }

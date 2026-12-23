@@ -87,6 +87,7 @@ pub fn blocked_xy(b: &mut Battle, unit: UnitId) -> Vec<(i64, i64)> {
 pub fn closed_xy(b: &mut Battle, unit: UnitId) -> Vec<(i64, i64)> {
     let mut v = blocked_xy(b, unit);
     v.extend(crate::hydra_gear::mined_hexes(b, unit));
+    v.extend(crate::hybrid_buildings::own_men_inside(b, unit));
     v.sort();
     v.dedup();
     v
