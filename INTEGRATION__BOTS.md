@@ -7,6 +7,30 @@ Record (`INTEGRATION__CHANGE_RECORD.md`). Where the numbers below come from: the
 battery (Princess Red v Gladiator Blue, stitched 2 x 1 field, seed 12345, cap 50
 turns).
 
+## How strong each bot is: the commander tournament (2026-12-23)
+
+The owner, 2026-12-23: "Put human at the top, Then the bots in order of elo ... run a small tournament with a variety of forces on a variety of
+maps to get that elo. Save that tournament format as a benchmark for us." It is `python tools/commander_elo.py` (about 30 minutes on four cores; `--report`
+prints the ratings again without playing). Its top comment gives the format, the rating method and how to add forces or a bot. The order of
+the Commander list in the Team window (`runs::BOTS`, `engine/lab/src/runs.rs`) is this table's; rerun the tournament before changing it.
+
+Format v1, run of 2026-12-23 (`trial_records/commander_elo_v1_2026-12-23.jsonl`): 4,500 battles, 1,500 a bot, 15 match-ups on 15 maps, Princess fixed at 1500.
+
+| Place | Bot | Elo | 95% error, other dice / other match-ups | Won - lost - drawn | Score | Sure it is above the next | Duels | Two or three a side | Lances | Eight a side |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Hydra | 1635 | 23 / 39 | 1097 - 351 - 52 | 75% | over 99% | 1620 | 1651 | 1642 | 1633 |
+| 2 | Gladiator | 1521 | 22 / 48 | 853 - 612 - 35 | 58% | 80%: too close | 1620 | 1537 | 1478 | 1401 |
+| 3 | Princess | 1500 | fixed | 794 - 652 - 54 | 55% | 98% | 1500 | 1500 | 1500 | 1500 |
+| 4 | CASPAR | 1478 | 23 / 23 | 750 - 713 - 37 | 51% | over 99% | 1491 | 1466 | 1477 | 1440 |
+| 5 | BTTT | 1353 | 21 / 48 | 461 - 1007 - 32 | 32% | 82%: too close | 1405 | 1402 | 1348 | 785 |
+| 6 | Duke | 1336 | 25 / 60 | 423 - 1043 - 34 | 29% | | 1430 | 1356 | 1309 | 872 |
+
+- **Gladiator is a duelist.** Level with Hydra one on one, fourth in the nine match-ups with a lance or more (1472, against Princess's 1500 and CASPAR's 1474: those three are
+  too close to separate there). Its second place overall rests on the four duels, so the mix of match-ups decides it.
+- **BTTT and Duke fall apart in big battles:** 8% and 14% of the score at eight a side (one match-up, 100 battles a bot).
+- **Hydra** is first in every group of match-ups with two or more a side, and scores 66% to 83% against each of the others.
+- Twelve cells played again gave the same battles to the last hit point. 95 of the 122 draws are battles that reached the 100-turn cap.
+
 ## A turn, and who decides what
 
 The rules engine runs the turn (Core Rulebook order). At each decision it asks
