@@ -624,6 +624,8 @@ Work waiting for a higher-level model's review. When a review is done, remove th
 At the end of every session, add a line here for what was built and mark its Change Record entries "REVIEW PENDING
 (higher-level model)".
 
+- **(cr-hydra-keep-range) HYDRA KEEPS THE RANGE 2026-12-23**: `hydra_range.rs` `standoff` (are `KEPT_AT`, `LEAST_FIRE` and `LEAK` fair on a small map, where there is less room to back away?) and `typical_turn`, `hydra.rs` `playout` (`fear` / `feared`); Change Record CR-HYDRA-KEEP-RANGE.
+- **(cr-lowpoly-3039) 48 MORE LOW-POLY 'MECHS 2026-12-23**: `tools/lowpoly_sheet.py` (four legs, head pairs), `tools/lowpoly_generic.py` (are the new blocks shared enough, or made for one 'Mech each?); Change Record CR-LOWPOLY-3039.
 - **(cr-walk-on-speed) WALKING ON, AND THE MOVEMENT SEARCH ON ARRAYS 2026-12-23**: `move_options.rs` `WalkOnKey` (does a walk onto the board read anything about the unit that the key leaves out?), `pathfinder.rs` `Search` (`slot`: can two search states share a number?), `fasthash.rs` `finish`; Change Record CR-WALK-ON-SPEED.
 - **(cr-bots-slips) BOTS COUNT SIDESLIPS 2026-12-23**: `slips.rs` (`meets` against `flight::sideslip` and `vehicle_move::sideslip`; is half its life right for a hovercraft stuck in the woods?), `pathfinder.rs` `better_way` and `TURNED_ON_THE_WAY`; Change Record CR-BOTS-SLIPS, CR-HYDRA-SLIPS (is the same weight right for Hydra?).
 - **(cr-lowpoly-process) LOW-POLY PROCESS AND JUDGES 2026-12-23**: `reference_art/PROCESS.md`; `tools/lowpoly_judge.py` `result` (is the rule for a locked unit that one judge misses fair?); Change Record CR-LOWPOLY-PROCESS.

@@ -225,6 +225,46 @@ impl IndirectProfile {
     }
 }
 
+/// What a unit's fire is worth on a target it has walked or run up to, by the target's movement modifier and the distance, worked out as
+/// asked (Hydra's estimate of an enemy that has yet to move). The attacker is taken at a run.
+pub struct DirectProfile {
+    rf: RangedFor,
+    by_tmm: HashMap<(i64, i64), f64>,
+    far: i64,
+    none: HashSet<usize>,
+}
+
+impl DirectProfile {
+    pub fn new(b: &mut Battle, attacker: UnitId, target: UnitId) -> DirectProfile {
+        let mut rf = RangedFor::new(b, attacker, target, 0);
+        rf.amm = crate::combat::amm_of(&b.units[attacker], "Run");
+        rf.tmm = 0;
+        let weapons = get_weapons(&b.units[attacker]);
+        let far = max_distance(b, attacker, &weapons);
+        DirectProfile { rf, by_tmm: HashMap::default(), far, none: HashSet::default() }
+    }
+
+    /// The best it could do from any distance of `near..=far` against a target with movement modifier `tmm`.
+    pub fn within(&mut self, b: &mut Battle, tmm: i64, near: i64, far: i64) -> f64 {
+        let mut best = 0.0f64;
+        for d in near..=far.min(self.far) {
+            let v = match self.by_tmm.get(&(tmm, d)) {
+                Some(v) => *v,
+                None => {
+                    if self.rf.extra_tn != tmm {
+                        self.rf.set_extra_tn(tmm);
+                    }
+                    let v = self.rf.ranged(b, d, &self.none);
+                    self.by_tmm.insert((tmm, d), v);
+                    v
+                }
+            };
+            best = best.max(v);
+        }
+        best
+    }
+}
+
 /// attacker's future damage per turn against target, in movement-score units.
 /// What `future_damage` reads of one unit that can change inside a phase (a fall, a mine, lava, heat): hashed with the other unit's.
 pub(crate) fn fd_fingerprint(b: &Battle, a: UnitId, t: UnitId) -> u64 {

@@ -484,11 +484,11 @@ FALL (failed Attack Phase PSR): Cataphract CTF-3D takes 7 falling damage (1D6 2:
   [Movement] Blue 2: 0813 N -> 1214 NE, Jump (4 MP, 4 hexes, 4 heat; budget walk 1 / run 2 / jump 4)
 Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 7.
   Success - Cataphract CTF-3D is standing (remaining running MP 4).
-  [Movement select] Red 1: Hydra: rate 3.243 = (team 25.3 + gain 19.87 on Blue 1) / (team 13.9 + cost 0.00 + risk 0.00) (2 of 2 enemies weighed, 72 spots; play-out of 27 spots, responders Blue 1, Red 2)
+  [Movement select] Red 1: Hydra: rate 4.815 = (team 15.7 + gain 19.87 on Blue 1) / (team 7.4 + cost 0.00 + risk 0.00) (2 of 2 enemies weighed, 72 spots; play-out of 27 spots, responders Blue 1, Red 2; keeps the range)
   [Movement] Red 1: 1314 N -> 1311 N, Run (4 MP, 3 hexes, 2 heat; budget walk 4 / run 6 / jump 4; stood up with 4 MP left)
   [Movement select] Blue 1: Hydra: rate 0.412 = (team 13.9 + gain 15.57 on Red 1) / (team 25.3 + cost 46.31 + risk 0.00) (2 of 2 enemies weighed, 13 spots; play-out of 6 spots, responders Red 2)
   [Movement] Blue 1: 1209 NE -> 1310 SE, Run (2 MP, 1 hexes, 2 heat; budget walk 1 / run 2 / jump 0)
-  [Movement select] Red 2: Hydra: rate 2.368 = (team 25.3 + gain 9.28 on Blue 1) / (team 13.9 + cost 0.67 + risk 0.00) (2 of 2 enemies weighed, 361 spots)
+  [Movement select] Red 2: Hydra: rate 3.100 = (team 15.7 + gain 9.28 on Blue 1) / (team 7.4 + cost 0.67 + risk 0.00) (2 of 2 enemies weighed, 361 spots; keeps the range)
   [Movement] Red 2: 1107 NE -> 1209 NE, Jump (4 MP, 3 hexes, 3 heat; budget walk 0 / run 0 / jump 4)
   [Ranged] Firing order: Blue 1 declares next (big guns first: expected 1.7).
   [Ranged] Firing order: Red 1 declares next (big guns first: expected 17.4).
@@ -881,9 +881,9 @@ End Phase wake-up check (pilot, 1 pilot hits): needs 3. Rolled 2.
   Initiative: Red lost the roll, moves first (rolled Red 5, Blue 8).
 Stand attempt 1: needs 4 (G piloting skill 5 + O standing up -1). Rolled 9.
   Success - Catapult CPLT-C1 is standing (remaining running MP 3).
-  [Movement select] Red 2: Hydra: rate 2.268 = (team 31.0 + gain 16.59 on Blue 1) / (team 16.8 + cost 4.17 + risk 0.00) (2 of 2 enemies weighed, 54 spots; play-out of 21 spots, responders Red 1, Blue 2)
+  [Movement select] Red 2: Hydra: rate 2.947 = (team 31.0 + gain 16.59 on Blue 1) / (team 12.0 + cost 4.17 + risk 0.00) (2 of 2 enemies weighed, 54 spots; play-out of 21 spots, responders Red 1, Blue 2; keeps the range)
   [Movement] Red 2: 1209 NE -> 1210 SE, Run (2 MP, 1 hexes, 2 heat; budget walk 3 / run 5 / jump 4; stood up with 3 MP left)
-  [Movement select] Red 1: Hydra: rate 2.777 = (team 31.0 + gain 19.17 on Blue 1) / (team 16.8 + cost 1.25 + risk 0.00) (2 of 2 enemies weighed, 541 spots; play-out of 52 spots, responders Blue 2)
+  [Movement select] Red 1: Hydra: rate 3.791 = (team 31.0 + gain 19.17 on Blue 1) / (team 12.0 + cost 1.25 + risk 0.00) (2 of 2 enemies weighed, 541 spots; play-out of 52 spots, responders Blue 2; keeps the range)
   [Movement] Red 1: 1410 N -> 1410 SW, Jump (1 MP, 0 hexes, 3 heat; budget walk 4 / run 6 / jump 4)
   [Movement] Blue 1: all crew unconscious - skips movement (immobile).
   [Movement select] Blue 2: Hydra: rate 0.735 = (team 16.8 + gain 10.37 on Red 2) / (team 31.0 + cost 5.96 + risk 0.00) (2 of 2 enemies weighed, 372 spots)
@@ -1713,7 +1713,7 @@ FALL (failed Movement Phase PSR (running)): Cataphract CTF-3D takes 7 falling da
   Seatbelt check: needs 5. Rolled 7. Pilot unharmed.
 Movement Phase consciousness check (pilot, 3 pilot hits): needs 7. Rolled 4.
   Pilot knocked unconscious.
-  [Movement select] Blue 2: Hydra: rate 1.929 = (team 18.2 + gain 44.69 on Red 1) / (team 30.4 + cost 2.18 + risk 0.00) (2 of 2 enemies weighed, 674 spots)
+  [Movement select] Blue 2: Hydra: rate 3.804 = (team 18.2 + gain 44.69 on Red 1) / (team 14.4 + cost 2.18 + risk 0.00) (2 of 2 enemies weighed, 674 spots; keeps the range)
   [Movement] Blue 2: 0911 NE -> 0708 S, Jump (4 MP, 4 hexes, 4 heat; budget walk 4 / run 6 / jump 4)
   [Ranged] Red 1 -> Blue 2: range 1, base TN 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O firing while prone 2); firing ['ISMediumLaser'] (weapon heat 3 of budget 44 = max 30 + sink 16 - current 0 - movement 2 - other 0; expected dmg 0.83)
     ISMediumLaser: needs 10 (G gunnery skill 4 + A you ran 2 + T target's movement 2 + O firing while prone 2), rolled 12 -> HIT

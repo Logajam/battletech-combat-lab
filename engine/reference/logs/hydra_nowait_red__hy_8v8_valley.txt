@@ -2107,13 +2107,13 @@ FALL (automatic fall): Hunchback HBK-4G takes 5 falling damage (1D6 6: front tab
 
 === TURN 10 ===
   Initiative: Red lost the roll, moves first (rolled Red 7, Blue 9).
-  [Movement select] Red 8: Hydra: rate 1.225 = (team 50.7 + gain 34.29 on Blue 2) / (team 65.2 + cost 4.18 + risk 0.00) (8 of 8 enemies weighed, 270 spots; play-out of 9 spots, responders Red 3, Red 6, Red 1)
+  [Movement select] Red 8: Hydra: rate 1.260 = (team 47.2 + gain 34.29 on Blue 2) / (team 59.2 + cost 5.39 + risk 0.00) (8 of 8 enemies weighed, 270 spots; play-out of 9 spots, responders Blue 1, Red 3, Red 6, Blue 5, Red 1, Blue 8; keeps the range)
   [Movement] Red 8: 2717 SW -> 2215 NW, Run (6 MP, 5 hexes, 2 heat; budget walk 4 / run 6 / jump 4)
   [Movement select] Blue 1: no spot deals damage even before the reply (two-ply, 41 spots) - closing fallback
   [Movement] Blue 1: 0704 NE -> 0903 NE, Run (4 MP, 2 hexes, 2 heat; budget walk 3 / run 5 / jump 0)
   [Movement select] Blue 3: score 4299.854 = dealt 3.94 x1.00 + (HP 322.0 - received 0.20 x1.00 - PSR 0.00) / enemies' future on me 1.00 x my best future 13.35 [two-ply, 137 of 444 spots (grid search) x 66 replies (short list); modeled reply: none with LOS]
   [Movement] Blue 3: 0207 NE -> 0207 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 5 / run 8 / jump 5)
-  [Movement select] Red 3: Hydra: rate 0.950 = (team 50.7 + gain 17.75 on Blue 2) / (team 65.2 + cost 6.82 + risk 0.00) (8 of 8 enemies weighed, 1077 spots; play-out of 21 spots, responders Red 6, Red 1, Red 7)
+  [Movement select] Red 3: Hydra: rate 0.990 = (team 47.2 + gain 17.75 on Blue 2) / (team 59.2 + cost 6.35 + risk 0.00) (8 of 8 enemies weighed, 1077 spots; play-out of 21 spots, responders Blue 5, Red 6, Blue 7, Red 1, Red 7, Blue 8; keeps the range)
   [Movement] Red 3: 2211 NE -> 2114 SW, Run (8 MP, 5 hexes, 2 heat; budget walk 5 / run 8 / jump 5)
   [Movement select] Blue 4: score 526.376 = dealt 14.28 x1.00 + (HP 136.0 - received 0.88 x1.00 - PSR 1.11) / enemies' future on me 3.26 x my best future 12.46 [two-ply, 131 of 738 spots (grid search) x 195 replies (short list); modeled reply Red 2 -> 1209 SW Run]
   [Movement] Blue 4: 0510 N -> 1011 SE, Jump (5 MP, 5 hexes, 5 heat; budget walk 5 / run 8 / jump 5)
@@ -2121,11 +2121,11 @@ Blue 4: Movement Phase PSR (jump mode, leg actuator/leg destroyed while jumping)
   Succeeded - remains standing.
   [Movement select] Blue 5: score 3202.731 = dealt 54.79 x1.00 + (HP 484.0 - received 0.43 x1.00 - PSR 0.00) / enemies' future on me 2.31 x my best future 15.04 [two-ply, 69 of 101 spots (grid search) x 195 replies (short list); modeled reply Red 2 -> 1208 S Run]
   [Movement] Blue 5: 1013 NE -> 1013 NE, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
-  [Movement select] Red 6: Hydra: rate 0.958 = (team 50.7 + gain 25.28 on Blue 2) / (team 65.2 + cost 14.12 + risk 0.00) (8 of 8 enemies weighed, 271 spots; play-out of 21 spots, responders Red 1, Red 7, Red 2)
+  [Movement select] Red 6: Hydra: rate 0.978 = (team 47.2 + gain 25.28 on Blue 2) / (team 59.2 + cost 14.82 + risk 0.00) (8 of 8 enemies weighed, 271 spots; play-out of 21 spots, responders Blue 7, Red 1, Red 7, Blue 8, Red 2; keeps the range)
   [Movement] Red 6: 2212 NW -> 2014 S, Run (6 MP, 4 hexes, 2 heat; budget walk 4 / run 6 / jump 0)
   [Movement select] Blue 7: score 922.629 = dealt 32.73 x1.00 + (HP 354.0 - received 2.65 x1.00 - PSR 0.00) / enemies' future on me 5.95 x my best future 15.07 [two-ply, 170 of 465 spots (grid search) x 195 replies (short list); modeled reply Red 2 -> 1406 N Run]
   [Movement] Blue 7: 1406 NW -> 1405 SW, Walk (4 MP, 1 hexes, 1 heat; budget walk 4 / run 6 / jump 4)
-  [Movement select] Red 1: Hydra: rate 1.102 = (team 50.7 + gain 23.78 on Blue 2) / (team 65.2 + cost 2.39 + risk 0.00) (8 of 8 enemies weighed, 63 spots; play-out of 11 spots, responders Red 7, Blue 8, Red 2)
+  [Movement select] Red 1: Hydra: rate 1.151 = (team 47.2 + gain 23.78 on Blue 2) / (team 59.2 + cost 2.39 + risk 0.00) (8 of 8 enemies weighed, 63 spots; play-out of 11 spots, responders Red 7, Blue 8, Red 2; keeps the range)
   [Movement] Red 1: 2606 NW -> 2606 NW, Stand Still (0 MP, 0 hexes, 0 heat; budget walk 3 / run 5 / jump 0)
 Stand attempt 1: needs 8 (G piloting skill 5 + O legs destroyed earlier 4 + O standing up -1). Rolled 9.
   Success - Hunchback HBK-4G is standing (remaining running MP 0).
