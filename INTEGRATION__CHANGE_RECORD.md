@@ -1,3 +1,6 @@
+### 2026-12-23 (CR-REC-LOOK) - REC does not look like the report (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "Didnt' think to look at it because the rec log is so much like the normal report." While REC is open its strip and its panel have a red edge, the tabs stand on a red band with the REC mark in front, and the panel is called REC, not Report, on the Active bar. The colour is each theme's own red.
+
 ### 2026-12-23 (CR-REC-PLAY) - A Play button in REC (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Also a play button that replays the battle with the timeline ticking along with it." It goes from event to event, from the one on show or from the start, with the bars, the highlighted line and the camera moving along, at the playback speed set in the watcher's bar. A touch of a bar, a line or a button stops it (`tt_layer.js` `play`). Pinned in
 `check_web_rec.py`.

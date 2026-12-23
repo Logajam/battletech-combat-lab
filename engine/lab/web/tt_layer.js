@@ -42,6 +42,12 @@ const TT = (() => {
 #tt-pane .tt-do{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
 #tt-top{position:sticky;top:-8px;z-index:1;margin:-8px -10px 4px;padding:8px 10px 6px;background:var(--panel);border-bottom:1px solid var(--bd)}#tt-top:empty{display:none}#tt-top .tt-do{margin-top:0}
 #tt-list{position:relative}#tt-list .ev{cursor:pointer}#tt-list .ev.cur{background:var(--face);font-weight:700;outline:1px solid var(--link,#4b8fd8)}
+/* REC IS NOT THE REPORT (the owner, 2026-12-23: "Didnt' think to look at it because the rec log is so much like the normal report"): while REC is open its strip and its
+   panel carry REC's own red, the panel says REC where the report says Report, and the tabs stand on a red band with the REC mark in front */
+body.tt-on #tt-strip,body.tt-on #rbox{border:2px solid var(--err)}
+body.tt-on #tt-tabs{align-items:center;background:color-mix(in srgb,var(--err) 30%,var(--panel))}body.tt-on #tt-pane{background:color-mix(in srgb,var(--err) 7%,var(--panel))}
+body.tt-on #tt-top{background:color-mix(in srgb,var(--err) 7%,var(--panel))}
+#tt-tabs .tt-mark{flex:none;font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--tx);margin-right:4px}#tt-tabs .tt-mark i{font-style:normal;color:var(--err)}
 body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="timelines"]{display:none}
 #tt-repcopy,#tt-inspcopy{position:fixed;z-index:1100;display:none}
 #tt-repcopy.on,#tt-inspcopy.on{display:block}
@@ -272,7 +278,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     const box = $("rbox"); let tabs = $("tt-tabs"), pane = $("tt-pane");
     if (!tabs) {
       tabs = document.createElement("div"); tabs.id = "tt-tabs";
-      tabs.innerHTML = '<button data-tt-tab="log">Log</button><button data-tt-tab="report">Report</button><button data-tt-tab="teams">Teams</button><button data-tt-tab="timelines">Timelines</button>';
+      tabs.innerHTML = '<span class="tt-mark"><i>&#9679;</i> REC</span><button data-tt-tab="log">Log</button><button data-tt-tab="report">Report</button><button data-tt-tab="teams">Teams</button><button data-tt-tab="timelines">Timelines</button>';
       box.insertBefore(tabs, $("rbody"));
       pane = document.createElement("div"); pane.id = "tt-pane"; box.appendChild(pane);
       tabs.addEventListener("click", (e) => { const b = e.target.closest("[data-tt-tab]"); if (b) { st.tab = b.dataset.ttTab; paintPane(); } });
@@ -534,6 +540,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
 
   // ---------------------------------------------------------------- called from the page
   function sync() {
+    document.body.classList.toggle("tt-on", st.open); syncRepBtn();   // the panel's name on the Active bar: REC, not Report
     punch();
     if (!st.open) { const t = $("tt-tabs"); if (t) { t.classList.remove("on"); paintPane(); } paintStrip(); const ask = $("ask"); if (ask) ask.style.visibility = ""; return; }
     paintStrip(); decorate();
