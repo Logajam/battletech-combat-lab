@@ -421,6 +421,7 @@
     el("mo-forget").disabled = !keyMo(); el("mb-forget").disabled = !idMb();
     el("mo-add").disabled = !keyMo();
     el("cu-notes").textContent = [...mb.skipped, ...(mb.as ? [`${mb.as} Alpha Strike force${mb.as === 1 ? "" : "s"} left out (only Classic BattleTech is played here).`] : [])].join("\n");
+    more();
     // the picker's Source choice: the Library, and each account that is linked
     const opts = [["library", "Library"]];
     if (keyMo() || idMb()) opts.unshift(["all", "All (Library and my accounts)"]);
@@ -430,7 +431,7 @@
     // `changed` runs on every progress tick of an account's load (about once a second): the Source list is rebuilt only when its text changed, and
     // never while it is open (a rebuild closes an open drop-down, so the player could not pick a source), and the list below keeps its scroll
     const html = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
-    if (html === S.optHtml) { draw(); return; }
+    if (html === S.optHtml) { if (S.src !== "library") draw(); return; }
     if (document.activeElement === sel) return;       // its blur runs `changed` again
     S.optHtml = html; sel.innerHTML = html;
     if (!opts.some(([v]) => v === S.src)) S.src = "library";   // "All" only exists while an account is linked
@@ -439,7 +440,7 @@
   }
   function showSource() {
     const lib = S.src === "library";
-    UT.source(!lib && S.src !== "all");
+    UT.source(!lib && S.src !== "all"); more();
     el("ub-lib").hidden = !lib; el("cu-wrap").hidden = lib;
     el("cu-count").textContent = ""; el("cu-status").textContent = lib ? "" : el("cu-status").textContent;
     if (!lib) draw(); else if (lab.vehicles && lab.teams.length) drawBrowser();     // (the library's list may be another type's again)
@@ -484,7 +485,6 @@
     return f.chassis ? { unit: f.chassis, model: f.model || "" } : { unit: u.name, model: "" };
   };
   function draw() {
-    more();
     if (S.src === "library") return;
     UT.drawBar();
     const forces = S.src === "mekbay-forces", all = rowsOf();
