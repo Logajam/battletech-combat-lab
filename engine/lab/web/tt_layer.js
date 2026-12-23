@@ -119,6 +119,23 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     if (i >= flat.length) return live(quiet);
     goEvent(flat[Math.max(0, i)], quiet);
   }
+  // PLAY (the owner, 2026-12-23: "Also a play button that replays the battle with the timeline ticking along with it."): one event after another, at the playback speed
+  // chosen in the watcher's bar, from the event on show, or from the start when the bars stand at the end. Any touch of the bars, a line, the arrows, Meddle or REC stops it.
+  let ticking = 0;
+  const TICK = { move: 1100, fire: 1500, phys: 1500, psr: 1000, dead: 1200 };      // ms on an event before the next; the rest (heat, notes) TICK_ELSE
+  const TICK_ELSE = 600;
+  function stopPlay() { if (!ticking) return; clearTimeout(ticking); ticking = 0; paintStrip(); }
+  function tick() {
+    const k = curK(), e = k == null ? null : st.evs[k];
+    if (!st.open || !e) { ticking = 0; paintStrip(); return; }     // the end: the bars stand at it
+    ticking = setTimeout(() => { step(1, true); tick(); }, (TICK[e.k] || TICK_ELSE) / ((typeof PB !== "undefined" && PB.speed) || 1));
+  }
+  function play() {
+    if (ticking) return stopPlay();
+    if (!st.turns.length) return;
+    if (curK() == null) goEvent(st.turns[0].phases[0].evs[0], true);
+    tick(); paintStrip();
+  }
   function turnJump(d) {
     let k = st.ti + d; if (k < 0) k = 0; if (k > liveIdx()) k = liveIdx();
     if (k >= liveIdx()) return live();
@@ -221,17 +238,18 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
     s.innerHTML = `<div class="tt-read" id="tt-read"></div>
       <div class="tt-sl"><label><i>Turn</i><input type="range" id="tt-a" min="0" max="0" step="1" aria-label="Turn"></label>${PHASE_BAR ? '<label><i>Phase</i><input type="range" id="tt-p" min="0" max="0" step="1" aria-label="Phase"></label>' : ""}<label><i>Event</i><input type="range" id="tt-b" min="0" max="0" step="1" aria-label="Event"></label></div>
       <div class="tt-ar"><button data-tt="bigback" aria-label="Previous turn" title="Previous turn">&laquo;</button><button data-tt="back" aria-label="Back one action" title="Back one action">&lsaquo;</button><button data-tt="fwd" aria-label="Forward one action" title="Forward one action">&rsaquo;</button><button data-tt="bigfwd" aria-label="Next turn" title="Next turn">&raquo;</button></div>
-      <div class="tt-go"><button data-tt="meddle" title="Take over the highlighted action">Meddle</button><button class="tt-live" data-tt="live">Live</button></div>`;
+      <div class="tt-go"><button data-tt="play" aria-label="Play the battle" title="Play the battle">&#9654;</button><button data-tt="meddle" title="Take over the highlighted action">Meddle</button><button class="tt-live" data-tt="live">Live</button></div>`;
     $("app").appendChild(s);
-    s.addEventListener("click", (e) => { const b = e.target.closest("[data-tt]"); if (!b) return; e.stopPropagation(); ({ bigback: () => turnJump(-1), back: () => step(-1), fwd: () => step(1), bigfwd: () => turnJump(1), live: () => (SAVE.candidate ? abandon() : live()), meddle: modifyHere })[b.dataset.tt](); });
-    $("tt-a").addEventListener("input", (e) => { st.ti = +e.target.value; st.pi = st.si = 0; afterMove(); });
-    if (PHASE_BAR) $("tt-p").addEventListener("input", (e) => { st.pi = +e.target.value; st.si = 0; afterMove(); });
-    $("tt-b").addEventListener("input", (e) => { st.si = +e.target.value; afterMove(); });
+    s.addEventListener("click", (e) => { const b = e.target.closest("[data-tt]"); if (!b) return; e.stopPropagation(); if (b.dataset.tt !== "play") stopPlay(); ({ play, bigback: () => turnJump(-1), back: () => step(-1), fwd: () => step(1), bigfwd: () => turnJump(1), live: () => (SAVE.candidate ? abandon() : live()), meddle: modifyHere })[b.dataset.tt](); });
+    $("tt-a").addEventListener("input", (e) => { stopPlay(); st.ti = +e.target.value; st.pi = st.si = 0; afterMove(); });
+    if (PHASE_BAR) $("tt-p").addEventListener("input", (e) => { stopPlay(); st.pi = +e.target.value; st.si = 0; afterMove(); });
+    $("tt-b").addEventListener("input", (e) => { stopPlay(); st.si = +e.target.value; afterMove(); });
     return s;
   }
   function paintStrip() {
     const s = strip(); s.classList.toggle("on", st.open);
     if (!st.open) return;
+    { const p = s.querySelector('[data-tt="play"]'), on = !!ticking; p.innerHTML = on ? "&#10073;&#10073;" : "&#9654;"; p.setAttribute("aria-label", on ? "Pause" : "Play the battle"); p.title = on ? "Pause" : "Play the battle"; p.classList.toggle("on", on); }
     const a = $("tt-a"), b = $("tt-b"), atLive = st.ti >= liveIdx();
     a.max = liveIdx(); a.value = st.ti;
     const bar = (el, n, at) => { el.max = Math.max(0, n - 1); el.value = at; el.disabled = n < 2; };
@@ -255,7 +273,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
       box.insertBefore(tabs, $("rbody"));
       pane = document.createElement("div"); pane.id = "tt-pane"; box.appendChild(pane);
       tabs.addEventListener("click", (e) => { const b = e.target.closest("[data-tt-tab]"); if (b) { st.tab = b.dataset.ttTab; paintPane(); } });
-      pane.addEventListener("click", (e) => { const r = !e.target.closest(".evb") && e.target.closest("[data-tt-go]"); if (r) goEvent(+r.dataset.ttGo); const d = e.target.closest("[data-tt-do]"); if (d) doAction(d.dataset.ttDo); });
+      pane.addEventListener("click", (e) => { const r = !e.target.closest(".evb") && e.target.closest("[data-tt-go]"); if (r) { stopPlay(); goEvent(+r.dataset.ttGo); } const d = e.target.closest("[data-tt-do]"); if (d) doAction(d.dataset.ttDo); });
       pane.addEventListener("change", (e) => { if (e.target.dataset && e.target.dataset.ttTeam) st.teamPick = { ...(st.teamPick || {}), [e.target.dataset.ttTeam]: e.target.value }; });
     }
     tabs.classList.toggle("on", st.open);
@@ -529,6 +547,7 @@ body.tt-replay .tbar .rec{display:none}body.tt-replay #tt-tabs [data-tt-tab="tim
   }
   async function toggle(quiet) {
     if (st.replay) return;                               // the replay page is always open
+    stopPlay();
     if (st.open) {
       if (SAVE.candidate) return abandon();   // REC closed before Modify was held: nothing is written, back to the game you left
       st.open = false; live(true);

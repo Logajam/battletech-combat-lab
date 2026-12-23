@@ -619,6 +619,7 @@ At the end of every session, add a line here for what was built and mark its Cha
 - **(cr-event-flags) FLAGS 2026-12-23**: `play_report.js` `EV_FLAGS` (a wording of the engine's that they miss); Change Record CR-EVENT-FLAGS.
 - **(cr-rec-meddle) MEDDLE 2026-12-23**: `tt_layer.js` `modifySpec` / `aim`, `play_questions.js` `meddleAim`; Change Record CR-REC-MEDDLE.
 - **(cr-rec-bars) THE THIRD BAR 2026-12-23**: `tt_layer.js` `PHASE_BAR`, `placeOf`; Change Record CR-REC-BARS.
+- **(cr-rec-play) PLAY IN REC 2026-12-23**: `tt_layer.js` `tick`; Change Record CR-REC-PLAY.
 - **(cr-report-reopens) THE REPORT AFTER A BATTLE 2026-12-23**: `play_report.js` `outPress` (is there a press that opens the report and is still taken for one outside it?); Change Record CR-REPORT-REOPENS.
 - **(cr-commander-elo) THE COMMANDER TOURNAMENT 2026-12-23**: `tools/commander_elo.py` `ratings` (maximum likelihood) and `report` (are the errors, drawn over whole match-ups, the right ones for "which bot is stronger"?); Change Record CR-COMMANDER-ELO.
 - **(cr-unit-types) VEHICLES 2026-12-22**: `unit_kind.rs` (does any `match` give a vehicle a 'Mech's answer?), `vehicle_tables.rs` / `vehicle_crits.rs` against TW pp.192-198, `flight.rs` (levels, landing, crash), `pathfinder.rs` (flying cost); Change Record CR-UNIT-TYPES.
