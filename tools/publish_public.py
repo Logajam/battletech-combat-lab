@@ -26,7 +26,16 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC_URL = "https://github.com/Logajam/battletech-combat-lab"
 # rules/ = the rulebook text that once lived here; reference_art/ = the TRO drawings and the low-poly models redrawn from them
 # (Daniel, 2026-11-16: redrawn images and models stay in the private repo)
-PRIVATE_PATHS = ["rules/", "reference_art/"]
+# tools/lowpoly_* and their test = the scripts that BUILD those models: a script holds a model's every measurement, so publishing it
+# publishes the model (the owner, 2026-12-23: "Keep scripts private")
+# An entry is the START of a path. A copy of the tree made by hand for the public checks leaves out exactly these.
+# INTEGRATION__token / shell / structure_table and what goes with them = the earlier art project, the token generator (the owner,
+# 2026-12-23: "the models themselves or any art should not be public yet. The entire art department is a side project"). The
+# website's own pictures stay public, because the site shows them: its logo and icons, and MegaMek's sprites under their licence.
+PRIVATE_PATHS = ["rules/", "reference_art/", "tools/lowpoly_", "tests/test_lowpoly_",
+                 "INTEGRATION__token", "INTEGRATION__shell", "INTEGRATION__structure_table", "INTEGRATION__COMBAT_LAB_ART_SPECS",
+                 "INTEGRATION__COMBAT_LAB_SKELETON", "data/token_", "tests/test_token_", "tools/token_", "tools/make_workbench_bundle.py",
+                 "tools/workbench_windows/"]
 DANIEL_PUBLIC = b"56737113+Logajam@users.noreply.github.com"
 PUBLIC_EMAILS = [b"noreply@anthropic.com", b"users.noreply.github.com", b"noreply@github.com"]
 
