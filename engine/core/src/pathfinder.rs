@@ -355,6 +355,9 @@ pub struct Search<'a> {
     /// what the kept steps were worked out for (`step`): PSRs counted or not
     counted: bool,
     scratch: Scratch,
+    /// for a caller that only asks how to get to this hex, whichever way it faces there: a search ends once every facing there has its cheapest way. What
+    /// its table then holds of other hexes is not all of it.
+    pub goal: Option<Hex>,
 }
 
 impl Drop for Search<'_> {
@@ -380,7 +383,7 @@ impl<'a> Search<'a> {
         if scratch.states.len() < span.places() * 6 {
             scratch.states.resize(span.places() * 6, 0);
         }
-        Search { board, limit, blocked, span, hazardous: terrain_rules::has_hazard_terrain(board), vehicle: limit.mover != Mover::Mech, jets, climb, lasts: jets.map_or(5, |(mode, _)| 4 * mode.max(0) as usize + 5), counted: false, scratch }
+        Search { board, limit, blocked, span, hazardous: terrain_rules::has_hazard_terrain(board), vehicle: limit.mover != Mover::Mech, jets, climb, lasts: jets.map_or(5, |(mode, _)| 4 * mode.max(0) as usize + 5), counted: false, scratch, goal: None }
     }
 
     fn forget_steps(&mut self) {
@@ -538,8 +541,10 @@ impl<'a> Search<'a> {
             latest.push(0);
             found.push((0, End::default(), NONE));
         }
+        // (a skimmer's ends are looked through once more after the search)
+        let goal = self.goal.filter(|_| !matches!(limit.mover, Mover::Skimmer { .. })).and_then(|g| self.span.place(g.0, g.1)).map(|p| p * 6);
         let mut spent = 0; // the layers the walk below has been through
-        while spent <= mp_budget && (spent as usize) < layers.len() {
+        while spent <= mp_budget && (spent as usize) < layers.len() && !goal.is_some_and(|g| self.scratch.states[g..g + 6].iter().all(|s| *s != 0)) {
             let mp = spent;
             spent += 1;
             // the layer is taken out while it is walked: every step costs at least 1 MP, so nothing is pushed into it
