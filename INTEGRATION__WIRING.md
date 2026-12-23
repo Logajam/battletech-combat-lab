@@ -15,7 +15,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 
 ### play.html
 
-- `app_height.js` (0): 
+- `app_height.js` (1): `botLabel`
 - `bug_report.js` (0): 
 - `weapon_names.js` (8): `WN_FORMS`, `WN_KEYS`, `wnRow`, `wnFit`, `wnFitEl`, `wnFitAll`, `wnQueued`, `wnSoon`
 - `boardart.js` (0): 
@@ -36,7 +36,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 
 ### index.html
 
-- `app_height.js` (0): 
+- `app_height.js` (1): `botLabel`
 - `lab_log.js` (0): 
 - `bug_report.js` (0): 
 - `weapon_names.js` (8): `WN_FORMS`, `WN_KEYS`, `wnRow`, `wnFit`, `wnFitEl`, `wnFitAll`, `wnQueued`, `wnSoon`
@@ -44,7 +44,7 @@ Where each file's globals are defined (function / const / let / var / class / wi
 - `lab.js` (33): `DEMO`, `$`, `FOLD_LETTERS`, `foldText`, `nameWords`, `NAME_TEXTS`, `nameHit`, `wasNote`, `NAMED`, `STORE`, `CLASSES`, `lab`, `api`, `statusTimer`, `setStatus`, `fmtSecs`, `pct`, `esc`, `c3Members`, `c3Increase`, `sideName`, `unitBv`, `colourOf`, `defaultColour`, `freshTeamName`, `boardOfSetup`, `liveTeams`, `setup`, `save`, `c3FromSetup`, `withAmmo`, `unitEntry`, `restore`
 - `lab_types.js` (1): `UT`
 - `lab_units.js` (82): `drawTeams`, `teamBv`, `drawStrip`, `canSpectate`, `spectating`, `drawSpare`, `selectTeam`, `addTeam`, `updatePickerTitle`, `placePicker`, `openPicker`, `closePicker`, `COARSE`, `HOLD_MS`, `HOLD_SLOP`, `hintOnce`, `onLongPress`, `commitMode`, `drawCommit`, `startNow`, `readyFlag`, `paintReadyFlags`, `HOLD_STRAY`, `wireCommit`, `LAYOUT_KEY`, `zTop`, `raiseWindow`, `saveLayout`, `narrow`, `clampNum`, `classOf`, `CLASS_SHAPES`, `classIcon`, `UNIT_PARTS`, `unitParts`, `SKILL_MIN`, `SKILL_MAX`, `skillStepper`, `wireSteppers`, `teamPanel`, `addUnits`, `addFiles`, `colResize`, `fitZoneLines`, `drawAddTo`, `setTeamCount`, `estimate`, `browse`, `ADV_KEY`, `PRESET_KEY`, `ADV_EMPTY`, `adv`, `availability`, `RANGES`, `store`, `fetchStore`, `weaponLabel`, `NAME_ALIAS`, `nameKey`, `advNeedsFacts`, `typeKey`, `uniqueTypes`, `unique`, `selectHtml`, `checksHtml`, `wlistLabels`, `attachDrop`, `buildAdvanced`, `drawAdvWeapons`, `loadAvailability`, `wantOf`, `passes`, `advCount`, `advPresets`, `initBrowser`, `COLS`, `EYE`, `STRING_SORTS`, `drawBrowser`, `pickedChanged`, `wireDialogMove`, `wireBrowserWindow`
-- `lab_options.js` (47): `loadOptions`, `OPTIONS_STORE`, `optValue`, `isParent`, `optionRow`, `BOT_FOLDERS`, `botLabel`, `isBotOption`, `SLIDER_LABELS`, `SLIDER_SETTINGS`, `behaviourSliders`, `openDialog`, `openTeamConfig`, `C3E_NAMES`, `C3E_COL`, `c3eBlank`, `c3eNetName`, `c3eTypes`, `c3eComputers`, `c3eLoc`, `c3eGet`, `c3eSet`, `c3eSlots`, `c3ePlaced`, `c3eNetUnits`, `c3eClean`, `c3eRemove`, `c3eSpawn`, `c3eWhy`, `c3ePlace`, `c3eSync`, `c3eUnitRemoved`, `c3eFromLinks`, `c3eEnsure`, `c3eAuto`, `c3eSprite`, `c3eStatusC3`, `c3eStatusHx`, `c3eDraw`, `c3eDecorate`, `c3eLines`, `drawC3`, `openUnitConfig`, `drawOptions`, `optionCounts`, `filterOptions`, `showOptionPane`
+- `lab_options.js` (46): `loadOptions`, `OPTIONS_STORE`, `optValue`, `isParent`, `optionRow`, `BOT_FOLDERS`, `isBotOption`, `SLIDER_LABELS`, `SLIDER_SETTINGS`, `behaviourSliders`, `openDialog`, `openTeamConfig`, `C3E_NAMES`, `C3E_COL`, `c3eBlank`, `c3eNetName`, `c3eTypes`, `c3eComputers`, `c3eLoc`, `c3eGet`, `c3eSet`, `c3eSlots`, `c3ePlaced`, `c3eNetUnits`, `c3eClean`, `c3eRemove`, `c3eSpawn`, `c3eWhy`, `c3ePlace`, `c3eSync`, `c3eUnitRemoved`, `c3eFromLinks`, `c3eEnsure`, `c3eAuto`, `c3eSprite`, `c3eStatusC3`, `c3eStatusHx`, `c3eDraw`, `c3eDecorate`, `c3eLines`, `drawC3`, `openUnitConfig`, `drawOptions`, `optionCounts`, `filterOptions`, `showOptionPane`
 - `lab_map.js` (35): `drawBoards`, `levelColour`, `boardCache`, `parseBoardText`, `getBoard`, `mapParts`, `gridParts`, `paintMap`, `deployDepths`, `entryHexes`, `previewToken`, `drawPreview`, `listedName`, `drawPlaylist`, `BOX_LABELS`, `rulebookZones`, `zoneEmpty`, `defaultSide`, `zoneOf`, `toggleZoneBox`, `zoneGrid`, `paintZoneGrids`, `zonesProblem`, `zonesChanged`, `zoneNote`, `drawZones`, `drawStitch`, `gridProblem`, `mapCheck`, `SAVED_MAPS_KEY`, `savedMaps`, `savedMapsStore`, `saveGridAsMap`, `resizeStitch`, `randomMap`
 - `lab_results.js` (37): `savedGame`, `refreshResume`, `openPlay`, `resumeGame`, `openGameFile`, `playGame`, `runBatch`, `watchRun`, `drawKept`, `keptPressed`, `wilson95`, `winRateText`, `leadByChance`, `leadText`, `driversText`, `drawResults`, `freshSeed`, `reportCrashes`, `reportFlag`, `labReportFacts`, `openReport`, `drawCrashes`, `applySetup`, `loadUnitStats`, `showCritMap`, `filterByCause`, `bucketFor`, `fillRange`, `drawFilterForm`, `addUnitCondition`, `readFilter`, `openReplay`, `show`, `demoDone`, `demoMatches`, `demoSummary`, `demoApi`
 - `lab_breakdown.js` (13): `boardName`, `mapName`, `drawBreakdown`, `splitTable`, `columns`, `chartEnds`, `strengthChart`, `turnsChart`, `csvCell`, `runCsv`, `exportCsv`, `runSummary`, `copySummary`
@@ -258,8 +258,8 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `bm_play_setup`: lab_results.js:40, lab_results.js:47, play_report.js:46, play_report.js:289, play_report.js:292, play_report.js:304
 - `bm_q3d`: tabletop.js:71, tabletop.js:78
 - `bm_replay`: lab_results.js:464, lab_start.js:256, play_report.js:28, tt_layer.js:418
-- `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:483
-- `bm_try`: play_report.js:298, tt_layer.js:392, tt_layer.js:463, tt_layer.js:470, tt_layer.js:484
+- `bm_save`: lab_online.js:60, lab_online.js:716, lab_results.js:7, lab_results.js:21, tt_layer.js:486
+- `bm_try`: play_report.js:298, tt_layer.js:392, tt_layer.js:466, tt_layer.js:473, tt_layer.js:487
 - `cvd`: play.js:26, play_controls.js:231
 - `dbg`: play.js:25, play.js:26, play_controls.js:236
 - `dbg_reset`: play.js:25

@@ -615,6 +615,9 @@ const POLICY = (r) => {
   await page.evaluate(() => { const st = TT._st, i = st.steps.findIndex((s) => s.k === "move" && s.turn >= 2 && s.unit && (S.units.find((u) => u.name === s.unit) || {}).team === "Red");
     for (let k = 0; k < st.byTurn.length; k++) { const j = st.byTurn[k].indexOf(i); if (j >= 0) { const a = document.getElementById('tt-a'), b = document.getElementById('tt-b'); a.value = k; a.dispatchEvent(new Event('input', { bubbles: true })); if (typeof redrawNow === 'function') redrawNow(); b.value = j; b.dispatchEvent(new Event('input', { bubbles: true })); break; } } });
   await page.evaluate(() => document.querySelector('#tt-tabs [data-tt-tab="teams"]').click());
+  await page.waitForFunction(() => { const s = document.querySelector('#tt-pane select[data-tt-team]'); return s && s.options.length > 3; }, null, { timeout: 30000 }).catch(() => {});
+  // every commander, in the order of the Team window's list (both read the engine's `info`)
+  tm.list = await page.evaluate(() => [...document.querySelector('#tt-pane select[data-tt-team]').options].map((o) => o.value)); tm.info = (await page.evaluate(() => api("info", {}))).bots;
   tm.selects = await page.evaluate(() => [...document.querySelectorAll('#tt-pane select[data-tt-team]')].map((s) => [s.dataset.ttTeam, s.value]));
   await page.evaluate(() => { const s = document.querySelector('#tt-pane select[data-tt-team="Red"]'); s.value = "gladiator"; s.dispatchEvent(new Event('change', { bubbles: true })); });
   await page.evaluate(() => document.querySelector('#tt-pane [data-tt-do="apply"]').click());
@@ -854,6 +857,7 @@ def main():
         report(not kp.get("cand") and not kp.get("hasTry") and kp.get("parent") and any(b.get("meddle") and b.get("reseed") for b in kp.get("branch", [])), f"holding the answer keeps the new timeline: a reseed and the meddle in its list, the old game as its parent ({kp})")
         tmx = out.get("tm") or {}
         report((tmx.get("over") or {}).get("over") and tmx["over"].get("map") and tmx["over"].get("keep") and (tmx.get("kept") or {}).get("parent") and tmx["kept"].get("control") == [[{"team": "Red", "by": "gladiator"}]] and not tmx["kept"].get("cand"), f"the Teams tab: Red handed to a bot from a past step plays to the end without a question, Keep writes the timeline with its control entry and the old game as parent ({tmx})")
+        report(tmx.get("list") == tmx.get("info") and (tmx.get("list") or [""])[0] == "human" and len(tmx.get("list") or []) > 6, f"the Teams tab offers every commander, in the Team window's order ({tmx.get('list')})")
         rpx = out.get("rp") or {}
         ra = rpx.get("a") or {}
         report(ra.get("strip") and ra.get("steps", 0) > 20 and ra.get("replay") and ra.get("units") == 2 and ra.get("rec") == "none" and "Play from here" in rpx.get("btn", []), f"a bot battle's record opens in the view-only replay page with the strip and Play from here ({ra}, {rpx.get('btn')})")

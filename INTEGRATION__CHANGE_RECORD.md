@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-REC-TEAMS) - REC's Teams tab offers every commander (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "I've yet to figure out how to change the bot for a team", then "Teams makes sense." The tab kept its own list by hand: Human, Gladiator, Princess. It now reads the Team window's Commander list (the engine's `info`), so there is one list and one order. `botLabel` moved to `app_height.js`, which both pages load. A team handed over in turn 3 to each of the
+six bots in turn played to the end. `check_web_play.py` compares the two lists.
+
 ### 2026-12-23 (CR-MODIFY) - Modify: the targets are there at once, and a change of mind leaves the battle whole (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Next target did not target any of the enemy units.  Think I had to target the ground and then an enemy for it to work", and "I think I got locked into a truncated timeline despite not commiting to a modify plan." Both happened in the new test on the page as it was.
 TARGETS. CAUSE: the engine in the browser takes one query at a time; REC asked it for the battle's record outside the page's queue, so the fire screen's own look at its targets, sent while that ran, was refused, and nothing asked again until a hex was aimed at. It could happen in any game with REC open. FIX (`play.js` `api`): every query waits its turn.
