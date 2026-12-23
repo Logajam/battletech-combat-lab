@@ -1,6 +1,7 @@
 // BATTLEROM IN THE BROWSER, the page's end. lab.js asks every question of `window.LAB_WASM.api(name, body)` (the same
 // names and answers as the desktop Lab's server, engine/lab/src/main.rs); this file answers them without a server:
-//   - the unit and board lists and files are static files (catalog.json, data.pack.gz), loaded once;
+//   - the unit and board lists and files are static files (catalog.json, data.pack.gz), loaded once; those of every unit that is not a plain 'Mech
+//     are files of their own (catalog_units.json, units.pack.gz), fetched only when the page or a setup asks for one;
 //   - the batch's statistics are kept by one instance of the engine module, the coordinator (its `push` / `results`), in a
 //     worker of its own (code review E10, 2026-12-11: it used to run on the page itself, so adding up a big batch's lines
 //     could hold up the page);
@@ -38,12 +39,12 @@
   }
 
   // the data block: data.pack.gz, or data.pack.b64.txt (the same bytes as base64) for a host that will not serve .gz files
-  async function loadPack(get) {
+  async function loadPack(get, name, plain) {
     let gz;
     try {
-      gz = (await get("data.pack.gz")).body;
+      gz = (await get(name)).body;
     } catch (e) {
-      const b64 = await (await get("data.pack.b64.txt")).text();
+      const b64 = await (await get(plain)).text();
       gz = new Response(Uint8Array.from(atob(b64.trim()), (c) => c.charCodeAt(0))).body;
     }
     // a host may already have undone the compression on the way (a Content-Encoding header): only gzip data (1f 8b) is decompressed
@@ -53,15 +54,15 @@
     return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   }
 
+  const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ": " + r.status); return r; });
   function init() {
     if (!loading) loading = (async () => {
       status("Loading the engine and the unit list...");
-      const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ": " + r.status); return r; });
       const [module, catalog, defaults, packBuf] = await Promise.all([
         get("battlerom.wasm").then((r) => WebAssembly.compileStreaming ? WebAssembly.compileStreaming(r) : r.arrayBuffer().then(WebAssembly.compile)),
         get("catalog.json").then((r) => r.json()),
         get("defaults.json").then((r) => r.text()),
-        loadPack(get),
+        loadPack(get, "data.pack.gz", "data.pack.b64.txt"),
       ]);
       const pack = indexPack(packBuf);
       const coord = await makeCoord(module);
@@ -71,6 +72,17 @@
     })();
     return loading;
   }
+
+  // the other unit types (vehicles, infantry, battle armor, ProtoMechs, QuadVees and Land-Air 'Mechs): their list and their files, fetched once
+  let others = null;                   // promise of {units, pack}
+  function loadOthers() {
+    if (!others) others = Promise.all([get("catalog_units.json").then((r) => r.json()), loadPack(get, "units.pack.gz", "units.pack.b64.txt")])
+      .then(([c, buf]) => (S.others = { units: c.units, pack: indexPack(buf) })).catch((e) => { others = null; throw e; });
+    return others;
+  }
+  const textOf = (id) => S.pack.text(id) ?? (S.others ? S.others.pack.text(id) : null);
+  // before anything reads a setup's files: does it name a unit of the other list?
+  async function ready(setup) { if (setup && [...idsOf(setup)].some((id) => /\.(blk|mtf)$/i.test(id) && textOf(id) == null)) await loadOthers().catch(() => {}); }
 
   // ------------------------------------------------------------ the coordinator
   // One instance of the module in its own worker (worker.js "call") that keeps the batches' statistics and checks setups.
@@ -128,7 +140,7 @@
   }
   function filesFor(setup) {
     const files = {};
-    for (const id of idsOf(setup)) { const t = S.pack.text(id); if (t != null) files[id] = t; }
+    for (const id of idsOf(setup)) { const t = textOf(id); if (t != null) files[id] = t; }
     return files;
   }
 
@@ -215,7 +227,9 @@
     const no = (error) => { free(); return { error }; };
     const kept = await K.read(key);
     if (!kept) return no("That run is no longer in this browser.");
-    const { run, pieces } = kept, setup = run.setup, files = filesFor(setup);
+    const { run, pieces } = kept, setup = run.setup;
+    await ready(setup);
+    const files = filesFor(setup);
     if (goOn && (await S.coord.call("build", {})).build !== run.build) return no("BattleROM was updated since this run began, and its battles may now play out differently. Open what it has, or start a new run.");
     await S.coord.call("files", { files });
     if (!goOn) {
@@ -404,9 +418,10 @@
   // ------------------------------------------------------------ the api
   async function api(name, body) {
     await init();
+    await ready(body && (body.setup || (body.file && body.file.setup)));
     switch (name) {
-      case "info": return { ...S.catalog.info, ...(await S.coord.call("build", {})), cores, project: "", missing_data: false };
-      case "list_units": return { units: S.catalog.units };
+      case "info": return { ...S.catalog.info, vehicles: JSON.parse(S.defaults).VEHICLES === true, ...(await S.coord.call("build", {})), cores, project: "", missing_data: false };
+      case "list_units": return { units: body && body.others ? [...S.catalog.units, ...(await loadOthers()).units] : S.catalog.units };
       case "list_boards": return { boards: S.catalog.boards };
       case "board": { const text = S.pack.text(body.id); return text == null ? { error: "no board " + body.id } : { id: body.id, text }; }
       case "estimate": return noHuman(body.setup) || estimate(body.setup);
@@ -461,7 +476,7 @@
       }
       case "add_unit": return { error: "Adding your own unit files is not available in the browser version yet." };
       // the unit sheet and editor: the file text comes from the data block, the engine's reading and the equipment list from the module
-      case "unit_text": { const text = S.pack.text(body.id); return text == null ? { error: "no unit " + body.id } : { id: body.id, text }; }
+      case "unit_text": { let text = textOf(body.id); if (text == null) { await loadOthers().catch(() => {}); text = textOf(body.id); } return text == null ? { error: "no unit " + body.id } : { id: body.id, text }; }
       case "unit_eval": return (await getHistorian()).ask("eval", { defaults: S.defaults, text: body.text });
       case "equipment_list": return equipmentList || (equipmentList = await S.coord.call("equipment_list", {}));
       default: return { error: "unknown request '" + name + "'" };

@@ -39,6 +39,11 @@ pub struct UnitSetup {
     pub start: Vec<(String, bool)>,
     /// The command console's second warrior (FORCES "crew2": {"gunnery": g, "piloting": p}; Core p.203): skills of the OTHER warrior. None = the same as the pilot's.
     pub crew2: Option<(i64, i64)>,
+    /// Who infantry starts aboard of, or a trailer hitched to (FORCES "aboard": "<side name>"; TW pp.205, 223-227); "": on its own feet, or unhitched.
+    /// None = the engine picks (`carriers::load_at_start`, `tow::hitch_at_start`).
+    pub aboard: Option<String>,
+    /// How many suits a battle armor squad has, 1 to 6 (FORCES "suits"); None = as many as its file says. Read before the file is (`infantry::with_suits`).
+    pub suits: Option<i64>,
 }
 
 pub fn attach_mech_config(b: &mut Battle, u: UnitId, cfg: &UnitSetup, side_name: &str) {
@@ -60,6 +65,7 @@ pub fn attach_mech_config(b: &mut Battle, u: UnitId, cfg: &UnitSetup, side_name:
         m.bot = cfg.bot.clone();
         m.c3_parent = cfg.c3_parent.clone();
         m.c3_net = cfg.c3_net.clone();
+        m.starts_with = cfg.aboard.clone();
         m.current_heat = 0;
         m.shutdown = false;
         m.deactivated_heat_sinks = 0;
@@ -171,6 +177,8 @@ pub fn roster(cfg: &Config) -> Vec<(String, String, UnitSetup)> {
         }),
         c3_parent: c.get("c3").and_then(|x| x.get("parent")).and_then(|x| x.as_str()).map(|x| x.to_string()),
         c3_net: c.get("c3").and_then(|x| x.get("net")).and_then(|x| x.as_str()).map(|x| x.to_string()),
+        aboard: s(c, "aboard"),
+        suits: c.get("suits").and_then(|x| x.as_i64()),
         crew2: c.get("crew2").and_then(|x| Some((x.get("gunnery")?.as_i64()?, x.get("piloting")?.as_i64()?))),
         start: c.get("start").and_then(|a| a.as_object()).map_or(Vec::new(), |a| a.iter().filter_map(|(k, v)| Some((k.clone(), v.as_bool()?))).collect()),
     };

@@ -149,8 +149,11 @@ impl Scenario {
         let entries = crate::setup::roster(&cfg);
         let db = crate::equipment::EquipmentDb::load();
         let mut mechs = Vec::new();
-        for (mtf, label, _) in &entries {
-            let (_, t) = read(mtf)?;
+        for (mtf, label, setup) in &entries {
+            let (_, mut t) = read(mtf)?;
+            if let Some(n) = setup.suits {
+                t = crate::infantry::with_suits(&t, n).map_err(|e| format!("{} ({}): {}", label, mtf, e))?.into_owned();
+            }
             let unit = crate::unit_kind::parse_unit(&db, &t, &mut out).map_err(|e| format!("{} ({}): {}", label, mtf, e))?;
             crate::unit_kind::allowed(&cfg, &unit).map_err(|e| format!("{} ({}): {}", label, mtf, e))?;
             mechs.push(unit);

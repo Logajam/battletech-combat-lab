@@ -33,6 +33,17 @@
 "active": true
 },
 {
+"key": "VEHICLES",
+"label": "Combined Arms",
+"top": "Game setup",
+"folder": "Combined Arms",
+"kind": "bool",
+"default": false,
+"short": "Adds vehicles, infantry, battle armor, ProtoMechs, QuadVees and Land-Air 'Mechs (new and little tested, expect bugs).",
+"text": "Adds vehicles, infantry, battle armor, ProtoMechs, QuadVees and Land-Air 'Mechs (new and little tested, expect bugs). Off: only 'Mechs can be chosen and played.",
+"active": true
+},
+{
 "key": "DEPLOYMENT_DEPTH",
 "label": "Deployment depth",
 "top": "Game setup",

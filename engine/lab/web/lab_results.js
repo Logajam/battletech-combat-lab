@@ -240,7 +240,7 @@ function openReport(e) {
   // the setup as the engine plays it, minus what could be personal: team names (an online team is named after its player), a custom unit's
   // account source and full file (the run file has those, attached by the player's choice)
   const setupText = lab.runSetup ? JSON.stringify({ ...lab.runSetup, teams: (lab.runSetup.teams || []).map(({ name, units, ...t }, i) => ({ team: i + 1, ...t,
-    units: (units || []).map((u) => ({ unit: u.unit, gunnery: u.gunnery, piloting: u.piloting, ...(u.ammo ? { ammo: u.ammo } : {}), ...(u.start ? { start: u.start } : {}), ...(u.crew2 ? { crew2: u.crew2 } : {}), ...(u.custom || u.mtf_text ? { custom: true } : {}) })) })) }) : "";
+    units: (units || []).map((u) => ({ unit: u.unit, gunnery: u.gunnery, piloting: u.piloting, ...(u.ammo ? { ammo: u.ammo } : {}), ...(u.start ? { start: u.start } : {}), ...(u.crew2 ? { crew2: u.crew2 } : {}), ...(u.suits ? { suits: u.suits } : {}), ...(u.aboard != null ? { aboard: u.aboard.replace(/^.*?( \d+)?$/, "unit$1") } : {}), ...(u.custom || u.mtf_text ? { custom: true } : {}) })) })) }) : "";
   const crashes = reportCrashes.slice(0, 10).map((c) => `- battle ${c.sim}, seed ${c.seed}${c.board ? ", map " + c.board : ""}: ${String(c.crashed || "").slice(0, 160)}`).join("\n");
   const more = [n ? `**Crashed battles (${n})**\n\n${crashes}${n > 10 ? "\n- ... and " + (n - 10) + " more (see the run file)" : ""}` : "",
     setupText ? `<details><summary>Run setup</summary>\n\n\`\`\`json\n${setupText}\n\`\`\`\n</details>` : ""];   // the setup goes first when the address is too long
@@ -279,14 +279,14 @@ function drawCrashes(list) {
 
 // a saved run's setup back into the Units, Map and Options pages
 function applySetup(s) {
+  lab.options = s.options || {}; UT.sync();       // first: the option says whether the teams may hold units that are not 'Mechs
   lab.teams = s.teams.map((t, i) => ({ name: t.name, colour: t.colour || defaultColour(i), bot: t.bot, zone: t.zone, ...(t.settings ? { settings: t.settings } : {}),
-    units: t.units.map((u) => withAmmo(u.mtf_text ? modifiedEntry(u.mtf_text, u.unit, u.gunnery ?? 4, u.piloting ?? 5, u.custom ? { custom: true, src: u.custom } : undefined) : unitEntry(u.unit, u.gunnery ?? 4, u.piloting ?? 5), u.ammo, c3FromSetup(t, u.c3), u.start, u.crew2)).filter(Boolean) }));
+    units: t.units.map((u) => withAmmo(u.mtf_text ? modifiedEntry(u.mtf_text, u.unit, u.gunnery ?? 4, u.piloting ?? 5, u.custom ? { custom: true, src: u.custom } : undefined) : unitEntry(u.unit, u.gunnery ?? 4, u.piloting ?? 5), u.ammo, c3FromSetup(t, u.c3), u.start, u.crew2, UT.aboardIn(t, u.aboard), u.suits)).filter(Boolean) }));
   const m = lab.map;
   if (typeof s.board === "string") Object.assign(m, { mode: "stitch", cols: 1, rows: 1, cells: [s.board], cell: 0 });
   else if (s.board && s.board.playlist) { m.mode = "playlist"; m.playlist = [...s.board.playlist]; m.order = s.board.order || "sequence"; }
   else if (s.board && s.board.grid) { const g = s.board.grid; Object.assign(m, { mode: "stitch", rows: g.length, cols: g[0].length, cells: g.flat(), cell: 0 }); }
   lab.deploy = { mode: s.zone_mode || "rulebook", opposite: !!s.zone_opposite };
-  lab.options = s.options || {};
   $("battles").value = s.battles; $("seed").value = s.seed; $("threads").value = s.threads || 0; $("max-turns").value = s.max_turns || 100; $("full-power").checked = !!s.full_power; $("threads").disabled = $("full-power").checked;
   $("team-count").value = lab.teams.length;
   save(); drawTeams(); drawZones(); drawBoards(); drawOptions();
