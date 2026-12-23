@@ -1,6 +1,6 @@
 // Translated from INTEGRATION__structure_weight.py (session 22): damage that reaches internal structure counts for more.
 use crate::battle::{Battle, UnitId};
-use crate::damage_resolution::transfer_map;
+use crate::damage_resolution::transfer_of;
 use crate::equipment::ItemId;
 use crate::hit_location::table_for;
 use crate::pyfmt::Num;
@@ -35,6 +35,12 @@ pub fn hit_spread(b: &Battle, u: UnitId, side: &str, rolls: Option<&[(f64, &'sta
     let mech = &b.units[u];
     let mut base: Vec<(f64, &'static str)> = Vec::with_capacity(11);
     match rolls {
+        // a vehicle has one table for every kind of attack (TW p.193); with two turrets half of the turret hits strike each (TO:AUE p.159)
+        _ if mech.vehicle().is_some() => {
+            base.extend(crate::vehicle_tables::spread(mech.vehicle().unwrap(), side).into_iter().map(|(l, p)| (p, l)));
+        }
+        _ if mech.infantry().is_some() => base.extend(crate::infantry_fire::spread(mech)),
+        _ if mech.proto().is_some() => base.extend(crate::proto::spread(mech)),
         Some(r) => base.extend_from_slice(r),
         None => {
             for roll in 2..=12 {
@@ -54,7 +60,7 @@ pub fn hit_spread(b: &Battle, u: UnitId, side: &str, rolls: Option<&[(f64, &'sta
         let mut state = mech.locations.get(struck);
         let mut loc = struck;
         while state.is_some_and(|s| s.destroyed) {
-            state = transfer_map(loc).and_then(|next| {
+            state = transfer_of(mech, loc).and_then(|next| {
                 loc = next;
                 mech.locations.get(next)
             });
@@ -118,6 +124,10 @@ pub fn multipliers(b: &Battle, attacker: UnitId, attacker_weapons: &[ItemId], ta
         }
         let groups = weapon_groups(b, attacker, w).unwrap();
         let raw = crate::pyfmt::py_sum_num(groups.iter().copied()).f();
+        if b.units[target].infantry().is_some() {
+            result.push((w, crate::infantry_fire::worth(b, attacker, w, target)));
+            continue;
+        }
         if raw <= 0.0 {
             result.push((w, 1.0));
             continue;

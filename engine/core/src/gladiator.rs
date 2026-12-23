@@ -34,7 +34,7 @@ pub fn physical_planner(b: &mut Battle, attacker: UnitId, target: UnitId) -> Opt
     let a_hex = hex_geometry::parse_hex_label(&ah).unwrap();
     let t_hex = hex_geometry::parse_hex_label(&th).unwrap();
     let a_facing = hex_geometry::compass_to_facing(&b.units[attacker].facing).unwrap();
-    let (a_level, t_level) = (b.board.hexes[&ah].level, b.board.hexes[&th].level);
+    let (a_level, t_level) = (b.level_at(attacker, &ah), b.level_at(target, &th));
     let t_water = crate::water::state(b, target);
     let allowed = crate::water::physical_allowed(crate::water::state(b, attacker), t_water);
     let mut value = |b: &mut Battle, label: &str, direction: i64| crate::movement_attacks::displacement_worth(b, target, label, direction).f();
@@ -59,13 +59,13 @@ impl PhysPlans {
     /// plans_for(action): [(value, limbs, picks)] best first (never empty).
     pub fn plans_for(&self, b: &mut Battle, attacker: UnitId, target: UnitId, action: &ArcAction) -> Vec<Plan> {
         let diff = self.t_level - self.a_level;
-        let sup = is_superheavy(&b.units[target]);
+        let sup = physical::frame_of(&b.units[target]);
         let mut got: Vec<Plan> = Vec::new();
         if physical::reachable(diff, sup) && crate::los::hex_distance(self.a_hex, self.t_hex) == 1 {
             let pair = arcs::arcs_between(self.a_hex, self.t_hex);
             let rel = physical::Reach::new(&b.units[attacker], self.a_facing, action, &pair);
             let none: HashSet<ItemId> = HashSet::default();
-            let mut options = physical::options(b, attacker, &rel, diff, b.units[target].prone, &none, sup);
+            let mut options = physical::options(b, attacker, &rel, diff, b.units[target].lies_low(), &none, sup);
             options = physical::water_filter(options, self.allowed.as_deref());
             if self.t_water != crate::water::GROUND {
                 let quad = b.units[target].mech_type == "quad" || b.units[target].mech_type == "quadvee";

@@ -464,3 +464,79 @@ fn a_saved_game_among_buildings_goes_on_the_same() {
         }
     }
 }
+
+// ---- everybody else (the owner, 2026-12-22: "works with mechs only, with other units not being able to enter buildings") -------------------------
+
+/// Unit `u` becomes the unit of this .blk file, where the one before it stood.
+fn becomes(b: &mut Battle, u: usize, blk: &str) {
+    let (db, mut out) = (btsim_core::equipment::EquipmentDb::shared(), String::new());
+    let mut m = btsim_core::unit_kind::parse_unit(db, blk, &mut out).unwrap();
+    let old = &b.units[u];
+    (m.hex, m.facing, m.side_name, m.team) = (old.hex.clone(), old.facing.clone(), old.side_name.clone(), old.team.clone());
+    b.units[u] = m;
+}
+const TANK: &str = include_str!("vehicles/vedette.blk");
+const PROTO: &str = include_str!("vehicles/centaur.blk");
+
+/// The Vedette with a rotor in place of its turret.
+fn vtol() -> String {
+    let t = TANK.replace('\r', "");
+    let gun = t.split("<Turret Equipment>").nth(1).unwrap().split("</Turret Equipment>").next().unwrap().to_string();
+    t.replace("Tracked", "VTOL").replace("20\n18\n18\n20\n20", "15\n10\n10\n8\n2").replace("50.0", "25.0").replace(&format!("<Turret Equipment>{gun}</Turret Equipment>"), "<Rotor Equipment>\n</Rotor Equipment>")
+}
+
+#[test]
+fn a_tank_and_a_protomech_go_round_buildings_of_every_class() {
+    for class in [CIVILIAN, LIGHT, HEAVY] {
+        for unit in [TANK, PROTO] {
+            let mut b = duel((GRIFFIN, "0505", "N"), (GRIFFIN, "1111", "N"), board(&[("0504", class, 1)]), &[]);
+            becomes(&mut b, 0, unit);
+            let on_foot: Vec<_> = options(&b, 0).into_iter().filter(|k| k.4 != "Jump").map(|k| (k.0, k.1)).collect();
+            assert!(!on_foot.contains(&xy("0504i")) && !on_foot.contains(&xy("0504")), "{class:?}");
+            assert!(on_foot.contains(&xy("0503")), "past it, to the hex behind");
+        }
+    }
+}
+
+/// Men with jump packs: 3 hexes in the air, 1 on foot.
+fn jumpers() -> String {
+    let t = include_str!("vehicles/field_guns_uac10.blk").replace('\r', "").replace("Motorized", "Jump");
+    let guns = t.split("<Field Guns Equipment>").nth(1).unwrap().split("</Field Guns Equipment>").next().unwrap().to_string();
+    t.replace(&format!("<Field Guns Equipment>{guns}</Field Guns Equipment>"), "")
+}
+
+#[test]
+fn men_jump_on_roofs_that_hold_and_never_inside() {
+    let brd = |tall: (i64, i64)| board(&[("0506", LIGHT, 1), ("0405", CIVILIAN, 1), ("0504", tall, 9)]);
+    let mut b = duel((GRIFFIN, "0505", "N"), (GRIFFIN, "1111", "N"), brd(CIVILIAN), &[]);
+    assert!(cost(&b, 0, "0503", "Jump").is_some(), "a 'Mech crashes through the tall civilian building to land behind it (p.132)");
+    becomes(&mut b, 0, &jumpers());
+    assert!(cost(&b, 0, "0506", "Jump").is_some(), "the light roof");
+    assert_eq!(cost(&b, 0, "0405", "Jump"), None, "a civilian roof holds nobody (p.132)");
+    assert_eq!(cost(&b, 0, "0503", "Jump"), None, "men do not go through a wall nine levels high");
+    assert!(options(&b, 0).iter().all(|k| !btsim_core::hex_geometry::is_inside((k.0, k.1))));
+}
+
+#[test]
+fn a_tank_pushed_at_a_building_stays_in_front_of_it() {
+    // the Griffin in the same place is pushed inside (`pushed_into_a_building`)
+    let mut b = duel((GRIFFIN, "0507", "N"), (GRIFFIN, "0506", "N"), board(&[("0505", MEDIUM, 2)]), &[]);
+    assert_eq!(btsim_core::movement_attacks::displacement(&b, 1, "0506", 0), ("moved", Some("0505i".to_string()), 0));
+    becomes(&mut b, 1, TANK);
+    assert_eq!(btsim_core::movement_attacks::displacement(&b, 1, "0506", 0).0, "blocked");
+}
+
+#[test]
+fn a_vtol_flies_over_a_building_and_does_not_feel_it_fall() {
+    let mut b = duel((GRIFFIN, "0506", "N"), (ATLAS, "0504i", "N"), board(&[("0504", LIGHT, 1), ("0503", CIVILIAN, 2)]), &[]);
+    becomes(&mut b, 0, &vtol());
+    btsim_core::flight::ready(&b.board, &mut b.units);
+    let up = b.units[0].airborne().expect("in the air");
+    assert!(up >= 3, "over the civilian roof and the Atlas");
+    assert!(cost(&b, 0, "0504", "Walk").is_some() && cost(&b, 0, "0503", "Walk").is_some(), "over both, with a 'Mech inside the light one");
+    b.units[0].hex = Some("0503".into());
+    assert_eq!(buildings::stepped(&mut b, 0, "0503", "N", false), None);
+    buildings::collapse(&mut b, "0503");
+    assert_eq!((b.units[0].airborne(), used(&b)), (Some(up), 0));
+    assert!(!log_has(&b, "falls"));
+}

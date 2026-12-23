@@ -96,12 +96,23 @@ pub fn hvac_misfeed(b: &mut Battle, attacker: UnitId, weapon: ItemId, location: 
 }
 
 fn taser_column(b: &Battle, target: UnitId) -> &'static str {
+    if b.units[target].kind_data.is_some() {
+        return "IndustrialMech"; // vehicles and ProtoMechs share its numbers (TO:AUE p.158)
+    }
     if b.units[target].is_industrial.unwrap_or(false) { "IndustrialMech" } else { "BattleMech" }
 }
 
 /// A Taser hit (pp.157-158) - after its 1 point of damage.
-pub fn taser_hit(b: &mut Battle, _attacker: UnitId, target: UnitId, turn: i64) {
+pub fn taser_hit(b: &mut Battle, attacker: UnitId, target: UnitId, turn: i64) {
     if b.is_destroyed(target) {
+        return;
+    }
+    let suit = b.units[attacker].infantry().is_some(); // a battle armor taser: columns of its own, no heat, and a chance to wake early
+    if b.units[target].infantry().is_some() {
+        return taser_on_infantry(b, target, suit);
+    }
+    if b.units[target].airborne().is_some() {
+        b.log("      Taser: no effect on a unit in the air (TO:AUE p.157).");
         return;
     }
     if b.units[target].mass.unwrap_or(0) > TASER_MAX_TONNAGE {
@@ -109,7 +120,7 @@ pub fn taser_hit(b: &mut Battle, _attacker: UnitId, target: UnitId, turn: i64) {
         return;
     }
     let column = taser_column(b, target);
-    let (need, turns) = (taser_column_shutdown_roll(column), taser_turns(column));
+    let (need, turns) = if suit { (if column == "BattleMech" { 12 } else { 11 }, SUIT_TASER_TURNS) } else { (taser_column_shutdown_roll(column), taser_turns(column)) };
     let roll = b.roll_2d6();
     let until = turn + turns;
     let name = b.units[target].side_name.clone().unwrap_or_default();
@@ -117,13 +128,25 @@ pub fn taser_hit(b: &mut Battle, _attacker: UnitId, target: UnitId, turn: i64) {
         if !b.units[target].shutdown {
             b.units[target].shutdown = true;
             b.units[target].taser_shutdown_until = Some(Some(until));
+            b.units[target].suit_taser[1] = suit;
             b.log(format!("      Taser effect roll {} (needs {}): {} SHUTS DOWN through turn {} (TO:AUE p.158).", roll, need, name, until));
         } else {
             b.log(format!("      Taser effect roll {}: {} is already shut down.", roll, name));
         }
         return;
     }
+    // the stronger kind's numbers hold while it lasts; the time runs from the last hit (TO:AUE p.158)
+    let light = suit && (interference(&b.units[target]) == 0 || b.units[target].suit_taser[0]);
     b.units[target].taser_interference_until = Some(Some(until));
+    b.units[target].suit_taser[0] = light;
+    if light {
+        b.log(format!("      Taser effect roll {} (shutdown needs {}): interference - +1 to {}'s Piloting and Gunnery target numbers through turn {} (TO:AUE p.158).", roll, need, name, until));
+        return;
+    }
+    if !b.units[target].tracks_heat() {
+        b.log(format!("      Taser effect roll {} (shutdown needs {}): interference - +{} to {}'s Driving or Piloting and Gunnery target numbers through turn {} (TO:AUE p.158).", roll, need, TASER_INTERFERENCE, name, until));
+        return;
+    }
     b.log(format!(
         "      Taser effect roll {} (shutdown needs {}): interference - +{} to {}'s Piloting and Gunnery target numbers and {} heat a turn through turn {} (TO:AUE p.158).",
         roll, need, TASER_INTERFERENCE, name, TASER_HEAT, until
@@ -131,11 +154,49 @@ pub fn taser_hit(b: &mut Battle, _attacker: UnitId, target: UnitId, turn: i64) {
 }
 
 pub fn interference(m: &crate::mech_state::Mech) -> i64 {
-    if matches!(m.taser_interference_until, Some(Some(_))) { TASER_INTERFERENCE } else { 0 }
+    if !matches!(m.taser_interference_until, Some(Some(_))) { 0 } else if m.suit_taser[0] { 1 } else { TASER_INTERFERENCE }
+}
+
+const SUIT_TASER_TURNS: i64 = 3;
+
+/// A taser on infantry (TO:AUE pp.157-158): a man of a platoon, or on 9 and more a suit (always, from a 'Mech's taser).
+fn taser_on_infantry(b: &mut Battle, target: UnitId, suit: bool) {
+    let name = b.units[target].name_of();
+    if b.units[target].is_platoon() {
+        return; // it has lost its man already (`infantry_fire`)
+    }
+    if suit {
+        let roll = b.roll_2d6();
+        if roll < 9 {
+            b.log(format!("      Taser effect roll {} (needs 9): no effect on {} (TO:AUE p.158).", roll, name));
+            return;
+        }
+        b.log(format!("      Taser effect roll {} (needs 9): a suit of {} shuts down for good (TO:AUE p.158).", roll, name));
+    } else {
+        b.log(format!("      Taser: a suit of {} shuts down for good (TO:AUE p.158).", name));
+    }
+    crate::infantry_fire::suit_out(b, target, None);
+}
+
+/// After any hit with a battle armor taser (TO:AUE p.158): 7 and more shakes the whole squad, less burns the suit that fired it out.
+pub fn taser_feedback(b: &mut Battle, u: UnitId, trooper: usize) {
+    if b.is_destroyed(u) {
+        return;
+    }
+    let roll = b.roll_2d6();
+    let name = b.units[u].name_of();
+    if roll >= 7 {
+        let until = b.units[u].turn_number + SUIT_TASER_TURNS;
+        b.log(format!("      Taser feedback roll {}: +1 to {}'s attacks through turn {} (TO:AUE p.158).", roll, name, until));
+        b.units[u].infantry_mut().expect("battle armor").feedback = Some(until);
+        return;
+    }
+    b.log(format!("      Taser feedback roll {}: its capacitor explodes, trooper {} of {} is out (TO:AUE p.158).", roll, trooper, name));
+    crate::infantry_fire::suit_out(b, u, Some(trooper));
 }
 
 pub fn taser_heat(m: &crate::mech_state::Mech) -> i64 {
-    if interference(m) != 0 { TASER_HEAT } else { 0 }
+    if interference(m) == TASER_INTERFERENCE { TASER_HEAT } else { 0 }
 }
 
 /// Taser / TSEMP / IMP effects end in the End Phase of their last turn.
@@ -156,7 +217,16 @@ pub fn end_phase(b: &mut Battle, u: UnitId, turn: i64) {
             _ => continue,
         };
         if turn < until {
-            continue;
+            // a battle armor taser's victim may wake early (TO:AUE p.158)
+            if key != "taser_shutdown_until" || !b.units[u].suit_taser[1] {
+                continue;
+            }
+            let need = if b.units[u].kind_data.is_none() { 7 } else { 8 };
+            let roll = b.roll_2d6();
+            b.log(format!("  [End] {}: restart roll {} (needs {}, TO:AUE p.158).", name, roll, need));
+            if roll < need {
+                continue;
+            }
         }
         if key == "taser_shutdown_until" {
             b.units[u].taser_shutdown_until = Some(None);

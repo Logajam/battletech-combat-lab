@@ -74,10 +74,10 @@ pub fn declare(b: &mut Battle, attacker: UnitId, target: UnitId) -> Declared {
         b.units[attacker].dfa = None;
         return Declared::Cancelled;
     }
-    let ttmm = target_tmm(&b.units[target]);
+    let ttmm = target_tmm(&b.units[target]) + crate::mech_state::large_target_blow(&b.units[target]);
     let tn = to_hit(b, attacker, target, ttmm);
     let a = &b.units[attacker];
-    if a.prone || a.dfa_psr_failed || all_crew_unconscious(a) || (pilot_unconscious(a) && a.mech_type != "tripod") {
+    if a.prone || a.dfa_psr_failed || all_crew_unconscious(a) || (pilot_unconscious(a) && !crate::convert::gunner_can_drive(a)) {
         let why = if a.prone { "down" } else if a.dfa_psr_failed { "failed a PSR in the weapon attack phase" } else { "unconscious" };
         b.log(format!("  [Physical] {}'s DFA misses: it is {} (p.79).", a_name, why));
         return Declared::Going(tn, false);
@@ -85,7 +85,7 @@ pub fn declare(b: &mut Battle, attacker: UnitId, target: UnitId) -> Declared {
     let roll = b.roll_2d6();
     let hit = tn <= 12 && roll >= tn;
     let line = format!(
-        "  [Physical] {} -> {}: DEATH FROM ABOVE needs {} (piloting {} + jump {} + TMM {}{} + comparative {:+}), rolled {} -> {}",
+        "  [Physical] {} -> {}: DEATH FROM ABOVE needs {} (piloting {} + jump {} + TMM {}{} + {} {:+}), rolled {} -> {}",
         a_name,
         t_name,
         tn,
@@ -93,6 +93,7 @@ pub fn declare(b: &mut Battle, attacker: UnitId, target: UnitId) -> Declared {
         JUMP_MODIFIER,
         ttmm,
         if b.units[target].prone { " + prone target -2" } else { "" },
+        if b.units[target].infantry().is_some() { "infantry" } else { "comparative" },
         ma::comparative_modifier(&b.units[attacker], &b.units[target]),
         roll,
         if hit { "HIT" } else { "miss" }
@@ -108,7 +109,7 @@ fn open_hexes(b: &Battle, target: UnitId, direction: i64) -> Vec<(i64, &'static 
     let here = b.units[target].hex.clone().unwrap();
     let mut out = Vec::new();
     for d in order {
-        let (kind, label, drop) = ma::displacement(b, &here, d);
+        let (kind, label, drop) = ma::displacement(b, target, &here, d);
         if kind != "blocked" && kind != "wall" {
             out.push((d, kind, label, drop));
         }
@@ -159,6 +160,11 @@ pub struct DfaHit {
     pub direction: i64,
 }
 
+/// Where a DFA lands: a prone 'Mech's rear (Core p.80), the Front column of a vehicle's table whatever the direction (TW p.150).
+pub fn table_and_side(prone: bool, vehicle: bool, side: &str) -> (&'static str, &str) {
+    if prone { ("standard", "rear") } else if vehicle { ("standard", "front") } else { ("punch", side) }
+}
+
 /// A DFA's damage, both ways, if it hit (p.80). Landing and displacement wait until every physical attack of the phase
 /// has been made (Core p.76): `resolve_displacement` does them, from the DfaHit returned here.
 pub fn resolve_damage(b: &mut Battle, attacker: UnitId, target: UnitId, hit: bool) -> DfaHit {
@@ -170,8 +176,8 @@ pub fn resolve_damage(b: &mut Battle, attacker: UnitId, target: UnitId, hit: boo
     let target_hex = b.units[target].hex.clone().unwrap();
     if hit {
         let tf = hex_geometry::compass_to_facing(&b.units[target].facing).unwrap();
-        let side = crate::attack_resolution::attack_side(b, a_xy, t_xy, tf, crate::attack_resolution::standing(), crate::attack_resolution::standing());
-        let (table, t_side) = if b.units[target].prone { ("standard", "rear") } else { ("punch", side) };
+        let side = crate::attack_resolution::attack_side_on(b, target, a_xy, t_xy, tf, crate::attack_resolution::standing(), crate::attack_resolution::standing());
+        let (table, t_side) = table_and_side(b.units[target].prone, b.units[target].vehicle().is_some(), side);
         let td = target_damage(&b.units[attacker]);
         let ad = attacker_damage(&b.units[attacker]);
         b.log(format!("    DFA: {} takes {} ({} table, {}), {} takes {} (kick table).", t_name, td, table, t_side, a_name, ad));

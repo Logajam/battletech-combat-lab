@@ -118,7 +118,7 @@ const MIN_GUNS: f64 = 1.0;
 /// HYDRA_LIFE_STRUCTURE_WEIGHT (S6 second pass, session 25); without it, Gladiator's MOVEMENT_STRUCTURE_WEIGHT through
 /// `orchestrator::effective_hp` (the first version's life, shared with Gladiator).
 fn life_of(b: &Battle, u: UnitId) -> f64 {
-    if !b.cfg.has("HYDRA_LIFE_STRUCTURE_WEIGHT") {
+    if !b.cfg.has("HYDRA_LIFE_STRUCTURE_WEIGHT") || b.units[u].kind_data.is_some() {
         return crate::orchestrator::effective_hp(b, u);
     }
     let k = b.cfg.f("HYDRA_LIFE_STRUCTURE_WEIGHT");
@@ -134,6 +134,15 @@ fn life_of(b: &Battle, u: UnitId) -> f64 {
 /// A unit's life undamaged (`life_of` with every location at its full armor and structure): what a C3 Master's life is
 /// measured against in the Forecast (`net_loss`).
 fn full_life_of(b: &Battle, u: UnitId) -> f64 {
+    if b.units[u].kind_data.is_some() {
+        let mut whole = b.units[u].clone();
+        for (l, e) in whole.locations.iter_mut() {
+            e.armor = crate::pyfmt::Num::I(b.units[u].max_armor[l]);
+            e.structure = crate::pyfmt::Num::I(b.units[u].max_structure[l]);
+            e.destroyed = false;
+        }
+        return crate::unit_kind::life(&whole);
+    }
     let k = if b.cfg.has("HYDRA_LIFE_STRUCTURE_WEIGHT") { b.cfg.f("HYDRA_LIFE_STRUCTURE_WEIGHT") } else { b.cfg.f("MOVEMENT_STRUCTURE_WEIGHT") };
     let m = &b.units[u];
     let armor: i64 = m.max_armor.values().sum::<i64>() + m.max_rear_armor.values().sum::<i64>();
@@ -603,7 +612,7 @@ fn best_spot_extra(b: &Battle, spotters: &[UnitId], t: (i64, i64), th: crate::lo
         .iter()
         .filter_map(|&f| {
             let at = xy(b, f)?;
-            let amm = if b.units[f].moved_this_turn { crate::combat::mode_to_amm(&b.units[f].move_mode) } else { 1 };
+            let amm = if b.units[f].moved_this_turn { crate::combat::amm_of(&b.units[f], &b.units[f].move_mode) } else { 1 };
             spot_extra(b, at, crate::attack_resolution::los_height(&b.units[f]), amm, t, th)
         })
         .min()
@@ -625,7 +634,7 @@ fn could_spot_from(b: &mut Battle, u: UnitId) -> std::rc::Rc<Vec<((i64, i64), i6
     let mut side = Side::new(b, u, true);
     let mut at: HashMap<(i64, i64), i64> = HashMap::default();
     for o in move_select::opponent_options(b, u, &mut side) {
-        let amm = crate::combat::mode_to_amm(o.4);
+        let amm = crate::combat::amm_of(&b.units[u], o.4);
         at.entry((o.0, o.1)).and_modify(|a| *a = (*a).min(amm)).or_insert(amm);
     }
     // the easiest spots first: a hex is asked about until one of them sees it
@@ -647,7 +656,7 @@ fn possible_spot_extra(b: &mut Battle, spotters: &[UnitId], t: (i64, i64), th: c
         if b.units[f].moved_this_turn || b.units[f].hex.is_none() {
             continue;
         }
-        let h = crate::los::mech_height(false, crate::mech_state::is_superheavy(&b.units[f]));
+        let h = b.units[f].height_when(false);
         let from = could_spot_from(b, f);
         if let Some(x) = from.iter().filter(|(at, _)| *at != t).find_map(|(at, amm)| spot_extra(b, *at, h, *amm, t, th)) {
             best = Some(best.map_or(x, |b| b.min(x)));
@@ -661,7 +670,7 @@ fn own_line(b: &mut Battle, u: UnitId, t: (i64, i64), th: crate::los::Height) ->
     if b.units[u].moved_this_turn {
         return None;
     }
-    let h = crate::los::mech_height(false, crate::mech_state::is_superheavy(&b.units[u]));
+    let h = b.units[u].height_when(false);
     let near = crate::weapon_profiles::ARROW_RANGE.0;
     let from = could_spot_from(b, u);
     from.iter().filter(|(at, _)| hex_distance(*at, t) >= near).find_map(|(at, amm)| crate::move_eval::pair_info(b, *at, t, h, th).filter(|l| l.los.los).map(|l| l.los.modifier + amm - 1))
@@ -694,10 +703,10 @@ fn artillery_danger(b: &mut Battle, mover: UnitId, enemy: UnitId, hexes: &[(i64,
         return out;
     }
     let e_h = crate::attack_resolution::los_height(&b.units[enemy]);
-    let m_h = crate::los::mech_height(false, crate::mech_state::is_superheavy(&b.units[mover]));
+    let m_h = b.units[mover].height_when(false);
     let their_friends: Vec<UnitId> = crate::forces::standing(b).into_iter().filter(|&f| f != enemy && b.units[f].team == b.units[enemy].team && b.units[f].hex.is_some() && !b.units[f].shutdown).collect();
     let (slack, amm) = if b.units[enemy].moved_this_turn || is_immobile(&b.units[enemy]) {
-        (0, crate::combat::mode_to_amm(&b.units[enemy].move_mode))
+        (0, crate::combat::amm_of(&b.units[enemy], &b.units[enemy].move_mode))
     } else {
         (compute_walk_mp(&b.units[enemy]).max(0), 1)
     };
@@ -757,7 +766,7 @@ struct IndirectKept {
 fn indirect_exchange(b: &mut Battle, kept: &mut IndirectKept, mover: UnitId, enemy: UnitId, prepared: &[Opt], out: &mut [(f64, f64)], my_exp: &[f64; 4], its_exp: &[f64; 4]) {
     let Some(e_xy) = xy(b, enemy) else { return };
     let e_h = crate::attack_resolution::los_height(&b.units[enemy]);
-    let m_h = crate::los::mech_height(false, crate::mech_state::is_superheavy(&b.units[mover]));
+    let m_h = b.units[mover].height_when(false);
     let standing = crate::forces::standing(b);
     let team = b.units[mover].team.clone();
     let alive = |b: &Battle, u: UnitId| b.units[u].hex.is_some() && !b.units[u].shutdown;
@@ -769,10 +778,10 @@ fn indirect_exchange(b: &mut Battle, kept: &mut IndirectKept, mover: UnitId, ene
     let size = |b: &Battle, u: UnitId| crate::mech_state::target_size_modifier(&b.units[u]);
     let (e_tmm, e_amm) = if b.units[enemy].moved_this_turn || is_immobile(&b.units[enemy]) {
         let jump = b.units[enemy].move_mode == "Jump";
-        (crate::combat::fc_to_tmm(b.units[enemy].move_fc, jump).unwrap_or(0) + size(b, enemy), crate::combat::mode_to_amm(&b.units[enemy].move_mode))
+        (crate::combat::fc_to_tmm(b.units[enemy].move_fc, jump).unwrap_or(0) + size(b, enemy), crate::combat::amm_of(&b.units[enemy], &b.units[enemy].move_mode))
     } else {
         let walked = compute_walk_mp(&b.units[enemy]).max(0);
-        (crate::combat::fc_to_tmm(walked, false).unwrap_or(0) + size(b, enemy), crate::combat::mode_to_amm(if walked > 0 { "Walk" } else { "Stand Still" }))
+        (crate::combat::fc_to_tmm(walked, false).unwrap_or(0) + size(b, enemy), crate::combat::amm_of(&b.units[enemy], if walked > 0 { "Walk" } else { "Stand Still" }))
     };
     // the friend's spot of this enemy now (the same for every hidden hex of the mover)
     let our_spot = best_spot_extra(b, &friends, e_xy, e_h);
@@ -801,7 +810,7 @@ fn indirect_exchange(b: &mut Battle, kept: &mut IndirectKept, mover: UnitId, ene
             for &(f, fd) in &hidden {
                 let extra = crate::spotting::INDIRECT_MODIFIER + o.amm + crate::spotting::SPOTTER_ATTACKING_MODIFIER + line.los.modifier;
                 // the hidden friend at its move this turn (one still to move, standing still to fire)
-                let f_amm = if b.units[f].moved_this_turn { crate::combat::mode_to_amm(&b.units[f].move_mode) } else { 0 };
+                let f_amm = if b.units[f].moved_this_turn { crate::combat::amm_of(&b.units[f], &b.units[f].move_mode) } else { 0 };
                 let p = kept.hidden.entry((f, f_amm, e_tmm, extra)).or_insert_with(|| crate::move_select::IndirectProfile::new(b, f, enemy, f_amm, e_tmm, extra));
                 if let Some(p) = p.as_mut() {
                     out[i].0 += p.at(b, fd) * its_exp[0];
@@ -1517,7 +1526,7 @@ fn movement_attack(b: &mut Battle, mover: UnitId, me: &mut Side, standup_mp: Opt
             let sc = (d0 + g) / (r0 + c + risk).max(1e-9);
             if best.as_ref().is_none_or(|(bs, _, _)| sc > *bs) {
                 let name = b.units[t].side_name.clone().unwrap_or_default();
-                best = Some((sc, state.clone(), format!("{} on {} (gain {:.2}, cost {:.2}, risk {:.2})", what, name, g, c, risk)));
+                best = Some((sc, Pick { on: Some(t), ..state.clone() }, format!("{} on {} (gain {:.2}, cost {:.2}, risk {:.2})", what, name, g, c, risk)));
             }
         }
     }

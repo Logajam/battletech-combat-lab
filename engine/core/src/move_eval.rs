@@ -543,8 +543,8 @@ impl MoveEvaluator {
         if let Some(c) = self.wet_index.get(&key) {
             return *c;
         }
-        let f_state = water::state_at(&b.board, Some(f_label), f_prone, is_superheavy(&b.units[firer]));
-        let t_state = water::state_at(&b.board, Some(t_label), t_prone, is_superheavy(&b.units[target]));
+        let f_state = water::fire_state_in(b, firer, f_label, f_prone);
+        let t_state = water::fire_state_in(b, target, t_label, t_prone);
         let weapons = get_weapons(&b.units[firer]);
         let locs = ar::weapon_locations(&b.units[firer]);
         let case = match water::blocked_weapon_ids(&b.units[firer], &weapons, &locs, f_state, t_state, line) {
@@ -561,12 +561,12 @@ impl MoveEvaluator {
     }
 
     /// _physical_water: (the physical attack kinds water allows - None = all, the target's water state - None = land).
-    fn physical_water(&self, b: &Battle, a_label: &str, a_prone: bool, t_label: &str, t_prone: bool, a_sup: bool, t_sup: bool) -> (Option<Vec<&'static str>>, Option<&'static str>) {
+    fn physical_water(&self, b: &Battle, a_label: &str, a_prone: bool, t_label: &str, t_prone: bool, a: UnitId, t: UnitId) -> (Option<Vec<&'static str>>, Option<&'static str>) {
         if self.water_depths.is_none() {
             return (None, None);
         }
-        let t_state = water::state_at(&b.board, Some(t_label), t_prone, t_sup);
-        (water::physical_allowed(water::state_at(&b.board, Some(a_label), a_prone, a_sup), t_state), if t_state == water::GROUND { None } else { Some(t_state) })
+        let t_state = water::state_in(b, t, t_label, t_prone);
+        (water::physical_allowed(water::state_in(b, a, a_label, a_prone), t_state), if t_state == water::GROUND { None } else { Some(t_state) })
     }
 
     pub fn prepare(&self, b: &Battle, options: &[crate::move_options::StateKey]) -> Vec<Opt> {
@@ -588,7 +588,7 @@ impl MoveEvaluator {
             defender_tmm = crate::combat::fc_to_tmm(def_fc, def_mode == "Jump").unwrap() + target_size_modifier(&b.units[defender]);
             def_move_heat = crate::heat::movement_heat(&b.units[defender], def_mode, def_fc);
         }
-        let def_amm = crate::combat::mode_to_amm(def_mode);
+        let def_amm = crate::combat::amm_of(&b.units[defender], def_mode);
         let dealt_stealth = crate::equipment_systems::void_signature_modifier(&b.units[defender], Some(def_fc), Some(def_mp_spent)) + self.mover_own;
         let no_return_fire = b.units[defender].shutdown || self.defender_cond.is_none();
         let dealt_base = match &self.mover_cond {
@@ -597,8 +597,8 @@ impl MoveEvaluator {
         };
         let received_base = if no_return_fire { 0 } else { b.units[defender].gunnery + def_amm + b.units[defender].heat_fire_modifier + self.defender_own + self.defender_cond.as_ref().unwrap().0 };
         let prone_def = b.units[defender].prone;
-        let d_height = los::mech_height(prone_def, is_superheavy(&b.units[defender]));
-        let m_height = los::mech_height(false, is_superheavy(&b.units[mover]));
+        let d_height = b.units[defender].height_when(prone_def);
+        let m_height = b.units[mover].height_when(false);
         let mover_ams_on = self.mover_ams.any();
         let defender_ams_on = self.defender_ams.any();
         let mut results: Vec<Candidate> = Vec::with_capacity(prepared.len());
@@ -676,12 +676,12 @@ impl MoveEvaluator {
                 received *= 1.0 - crate::hit_location::leg_share(&b.units[mover], side_on_mover);
             }
             if distance == 1 {
-                let (a_level, d_level) = (b.board.hexes[&*o.label].level, b.board.hexes[def_hex_label].level);
+                let (a_level, d_level) = (b.level_at(mover, &o.label), b.level_at(defender, def_hex_label));
                 let (a_to_d, d_to_a, atk_mod, def_mod) = (h.a_to_d, h.d_to_a, h.atk_to_def.los.modifier, h.def_to_atk.los.modifier);
                 if self.mover_physical {
                     let base = physical::base_tn(&b.units[mover], o.amm, defender_tmm, atk_mod, ar::prone_target_modifier(&b.units[defender], 1));
                     let push = self.mover_planner.push_plan(b, (o.x, o.y), o.facing, a_level, defender, def_hex_label, d_level, base, side_on_def);
-                    let (allowed, t_water) = self.physical_water(b, &o.label, false, def_hex_label, prone_def, is_superheavy(&b.units[mover]), is_superheavy(&b.units[defender]));
+                    let (allowed, t_water) = self.physical_water(b, &o.label, false, def_hex_label, prone_def, mover, defender);
                     let ranged = self.mover_cond.is_some() && wet_dealt != Wet::Blocked;
                     let side = &mut self.mover_side;
                     let cases = &self.wet_cases;
@@ -692,7 +692,7 @@ impl MoveEvaluator {
                 if self.defender_physical && physical_reply {
                     let base = physical::base_tn(&b.units[defender], def_amm, o.tmm, def_mod, 0);
                     let push = self.defender_planner.push_plan(b, def_hex, def_facing, d_level, mover, &o.label, a_level, base, side_on_mover);
-                    let (allowed, t_water) = self.physical_water(b, def_hex_label, prone_def, &o.label, false, is_superheavy(&b.units[defender]), is_superheavy(&b.units[mover]));
+                    let (allowed, t_water) = self.physical_water(b, def_hex_label, prone_def, &o.label, false, defender, mover);
                     let ranged = !no_return_fire && wet_received != Wet::Blocked;
                     let side = &mut self.defender_side;
                     let cases = &self.wet_cases;
@@ -755,7 +755,7 @@ impl MoveEvaluator {
 #[allow(clippy::too_many_arguments)]
 pub fn with_physical(b: &mut Battle, planner: &mut PhysPlanner, ranged_best: f64, actions: &[ArcAction], legs: &[(String, i64)], pair_arcs: &[i64; 6], facing: i64, diff: i64, target_prone: bool, base: i64, side: &str, mut ranged_for: Option<&mut dyn FnMut(&mut Battle, &ArcKey, &HashSet<ItemId>) -> f64>, push: Option<(f64, PhysOption)>, allowed: Option<Vec<&'static str>>, t_water: Option<&'static str>) -> f64 {
     let mut best = ranged_best;
-    if !physical::reachable(diff, planner.target_superheavy) {
+    if !physical::reachable(diff, planner.frame) {
         return best;
     }
     let push = if allowed.as_ref().is_some_and(|a| !a.contains(&"push")) { None } else { push };

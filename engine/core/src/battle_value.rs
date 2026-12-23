@@ -21,6 +21,12 @@ fn items_db() -> &'static HashMap<String, Value> {
     })
 }
 
+/// The listed Battle Value of one weapon or ton of ammunition, 0 for what has none.
+pub fn listed_value(db: &crate::equipment::EquipmentDb, name: &str) -> f64 {
+    let entry = db.lookup_equipment(name);
+    entry.and_then(|e| items_db().get(&e.canonical_name().replace(' ', "").to_lowercase())).and_then(|r| r["bv"].as_f64()).unwrap_or(0.0)
+}
+
 /// The skill multipliers, [gunnery][piloting] from 0 to 8 (4 / 5 = 1.00). Public for Combat Lab, whose page works a
 /// unit's BV out for any pilot from its 4 / 5 value: BV = floor(BV(4/5) x SKILL_TABLE[g][p] + 0.5), as `battle_value`.
 pub const SKILL_TABLE: [[f64; 9]; 9] = [
@@ -62,7 +68,7 @@ fn jround(x: f64) -> i64 {
     (x + 0.5).floor() as i64
 }
 
-fn tmm(mp: i64, jumped: bool) -> i64 {
+pub(crate) fn tmm(mp: i64, jumped: bool) -> i64 {
     if mp == 0 && !jumped {
         return 0;
     }
@@ -162,13 +168,18 @@ fn equipment_items(b: &Battle, u: UnitId) -> Vec<Item> {
             // a generic weapon name is read in the unit's own tech base, as the parser did
             let tech_up = m.tech_base.clone().unwrap_or_default().to_uppercase();
             let prefix = if tech_up.starts_with("CLAN") || tech_up.contains("MIXED (CLAN") { "CL" } else { "IS" };
-            let entry = b.db.lookup_equipment(&eq.name).or_else(|| b.db.lookup_equipment(&format!("{}{}", prefix, eq.name)));
+            let entry = b.db.lookup_equipment(&eq.name).or_else(|| b.db.lookup_equipment(&format!("{}{}", prefix, eq.name)))
+                .or_else(|| eq.name.rsplit_once(" (").filter(|(_, n)| n.strip_suffix(')').is_some_and(|n| n.parse::<i64>().is_ok())).and_then(|(n, _)| b.db.lookup_equipment(n))); // a bin with its rounds after it
             let record = entry.and_then(|e| items_db().get(&e.canonical_name().replace(' ', "").to_lowercase()));
             let canonical = entry.map(|e| e.canonical_name().to_lowercase()).unwrap_or_default();
             let flags: HashSet<String> = record.and_then(|r| r["flags"].as_array()).map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect()).unwrap_or_default();
             let raw_up = eq.name.to_uppercase();
             let canon_key = canonical.replace(' ', "");
             let (mut over_bv, mut over_heat) = (f64::NAN, f64::NAN);
+            let small = m.vehicle().is_some_and(|v| v.small_arms.iter().any(|g| g.item == *id)); // an infantry weapon has a table of its own
+            if small {
+                over_bv = crate::infantry::weapon_value(&eq.name);
+            }
             if raw_up.contains("PRIMITIVE") && canon_key == "isammoac/10" {
                 over_bv = 12.0; // MegaMek's primitive AC/10 ammo is worth 12, the ordinary 15
             } else if raw_up.contains("PRIMITIVE") && canon_key == "islongtomammo" {
@@ -188,14 +199,14 @@ fn equipment_items(b: &Battle, u: UnitId) -> Vec<Item> {
                 location: location.clone(),
                 slots_by_location: sbl,
                 flags,
-                kind: g("kind").and_then(|v| v.as_str()).map(|s| s.to_string()),
+                kind: if small { Some("weapon".to_string()) } else { g("kind").and_then(|v| v.as_str()).map(|s| s.to_string()) },
                 bv: if over_bv.is_nan() { g("bv").and_then(|v| v.as_f64()).unwrap_or(0.0) } else { over_bv },
                 ammo_type: g("ammo_type").and_then(|v| v.as_str()).map(|s| s.to_string()),
                 rack_size: g("rack_size").and_then(|v| v.as_f64()).map_or(0, |f| f as i64),
                 heat: if over_heat.is_nan() { g("heat").and_then(|v| v.as_f64()).unwrap_or(0.0) } else { over_heat },
                 heat_adjust: g("heat_adjust").and_then(|v| v.as_f64()).unwrap_or(0.0),
                 internal: g("internal").and_then(|v| v.as_str()).unwrap_or("").to_string(),
-                has_bv: g("bv").is_some_and(|v| !v.is_null()),
+                has_bv: small || g("bv").is_some_and(|v| !v.is_null()),
                 link: None,
                 rear: eq.rear_mounted,
                 turret: eq.turret_mounted,
@@ -339,7 +350,7 @@ impl<'a> Calc<'a> {
         // MegaMek's BV_CALCULATION counts an armed MASC or supercharger in the run MP (MPBoosters.calculateRunMP): either one doubles
         // the walk, both give x2.5, neither x1.5
         let masc = items.iter().any(|i| i.has("F_MASC") && !i.has("S_SUPERCHARGER") && !i.has("S_JET_BOOSTER"));
-        let charger = items.iter().any(|i| i.has("F_MASC") && i.has("S_SUPERCHARGER"));
+        let charger = items.iter().any(|i| i.has("F_MASC") && (i.has("S_SUPERCHARGER") || i.has("S_JET_BOOSTER")));
         let mut run = if masc && charger { (walk as f64 * 2.5).ceil() as i64 } else if masc || charger { walk * 2 } else { (walk as f64 * 1.5).ceil() as i64 };
         // MegaMek hasMPReducingHardenedArmor: hardened armor on a LEG (all the legs of a quad or tripod), not anywhere on the 'Mech
         if m.armor_type.iter().any(|(loc, t)| *t == ArmorType::Hardened && loc.contains("Leg")) {
@@ -574,6 +585,13 @@ impl<'a> Calc<'a> {
             sub += subtract * slots as f64;
             // (the Python subtracts as it goes; the running total is only read at the end)
         }
+        // a LAM's bomb bays count as explosive, a slot each (MegaMek)
+        for (loc, slots) in &self.m.crits {
+            let bays = slots.iter().filter(|s| matches!(s, crate::equipment::Slot::Name(n) if n == "Bomb Bay")).count();
+            if bays > 0 && self.explosion_penalty_applies(loc) {
+                sub += 15.0 * bays as f64;
+            }
+        }
         self.defensive -= sub;
         if self.defensive < 1.0 {
             self.defensive = 1.0;
@@ -582,7 +600,9 @@ impl<'a> Calc<'a> {
 
     fn defensive_factor(&mut self) {
         let m = self.m;
-        let mut best = tmm(self.run, false).max(if self.jump != 0 { tmm(self.jump, true) } else { 0 }).max(if self.umu != 0 { tmm(self.umu, false) } else { 0 });
+        // a Standard LAM is priced at its AirMech Flank MP, in the air (IO p.192)
+        let run = self.jets().map_or_else(|| tmm(self.run, false), |flank| tmm(flank, true));
+        let mut best = run.max(if self.jump != 0 { tmm(self.jump, true) } else { 0 }).max(if self.umu != 0 { tmm(self.umu, false) } else { 0 });
         let desc = up(&m.armor_desc);
         if desc.contains("STEALTH") || self.items.iter().any(|i| i.equip_name.to_uppercase().contains("STEALTH")) {
             best += 2;
@@ -734,6 +754,11 @@ impl<'a> Calc<'a> {
         m.base_heat_sinks * rate + laser_in_slots * (2 - rate) + if m.partial_wing_active { 3 } else { 0 }
     }
 
+    /// The AirMech Flank MP of a Standard LAM.
+    fn jets(&self) -> Option<i64> {
+        crate::airmech::wing(self.m).filter(|w| !w.bimodal).map(|_| (self.jump * 9 + 1) / 2)
+    }
+
     fn heat_efficiency(&self) -> f64 {
         let m = self.m;
         let mut efficiency = 6 + self.built_dissipation();
@@ -770,6 +795,10 @@ impl<'a> Calc<'a> {
             if jump_heat > run_heat {
                 move_heat = jump_heat;
             }
+        }
+        if let Some(flank) = self.jets() {
+            efficiency += 3;
+            move_heat = jround(flank as f64 / 3.0);
         }
         efficiency -= move_heat;
         if up(&m.armor_desc).contains("STEALTH") {
@@ -975,7 +1004,7 @@ impl<'a> Calc<'a> {
     }
 
     fn speed_factor(&mut self) {
-        let mp = self.run + jround(self.jump.max(self.umu) as f64 / 2.0);
+        let mp = self.run + jround(self.jets().unwrap_or(self.jump.max(self.umu)) as f64 / 2.0);
         let factor = (((1.0 + (mp - 5) as f64 / 10.0).powf(1.2)) * 100.0).round_ties_even() / 100.0;
         self.offensive *= factor;
     }
@@ -1023,9 +1052,113 @@ impl<'a> Calc<'a> {
     }
 }
 
-/// The 'Mech's Battle Value as built, with the pilot's skill factor.
+impl Calc<'_> {
+    /// A vehicle's Battle Value (TM pp.307-308; MegaMek's CombatVehicleBVCalculator): no heat, no explosion penalties; its motive type scales the
+    /// defence, half its weight counts in the offence, and what fires to the rear counts half.
+    fn run_vehicle(&mut self) -> i64 {
+        let m = self.m;
+        let v = m.vehicle().expect("a vehicle");
+        let blue = if self.has("F_BLUE_SHIELD") { 0.2 } else { 0.0 };
+        let armor: f64 = m.locations.iter().map(|(l, e)| m.max_armor.get(l).copied().unwrap_or(e.armor.f() as i64).max(0) as f64 * (armor_type_multiplier(m.armor_type.get(l)) + blue)).sum();
+        let modular = 10.0 * self.items.iter().filter(|i| i.has("F_MODULAR_ARMOR")).count() as f64;
+        self.defensive += (armor + modular) * v.barrier.unwrap_or(10) as f64 / 10.0 * ARMOR_FACTOR;
+        let internal: i64 = m.locations.iter().map(|(l, e)| m.max_structure.get(l).copied().unwrap_or(e.structure.f() as i64).max(0)).sum();
+        self.defensive += internal as f64 * 1.5 * if up(&m.structure_desc).contains("REINFORCED") { 2.0 + blue } else if up(&m.structure_desc).contains("COMPOSITE") { 0.5 + blue } else { 1.0 + blue };
+        self.defensive_equipment();
+        let mut kind = v.motive.bv_modifier();
+        if !v.support {
+            for i in &self.items {
+                kind += if i.has("F_FULLY_AMPHIBIOUS") {
+                    0.2
+                } else if i.any(&["F_LIMITED_AMPHIBIOUS", "F_DUNE_BUGGY", "F_FLOTATION_HULL", "F_ENVIRONMENTAL_SEALING", "F_ARMORED_MOTIVE_SYSTEM"]) {
+                    0.1
+                } else {
+                    0.0
+                };
+            }
+        }
+        // (a sealed chassis or a flotation hull that is read as a property of the chassis, not as an item)
+        let hull = v.chassis.floats && !self.items.iter().any(|i| i.any(&["F_FULLY_AMPHIBIOUS", "F_LIMITED_AMPHIBIOUS", "F_FLOTATION_HULL"]));
+        if !v.support {
+            kind += 0.1 * (i64::from(v.sealed) + i64::from(hull)) as f64;
+        }
+        self.defensive *= kind;
+        let stealth = if up(&m.armor_desc).contains("STEALTH") { 2 } else { 0 };
+        let best = (if self.run > 0 { tmm(self.run, v.motive.flies()) + stealth } else { 0 }).max(if self.jump > 0 { tmm(self.jump, true) + stealth } else { 0 });
+        self.defensive *= 1.0 + best as f64 / 10.0;
+        // ---- offence
+        self.has_tc = self.has("F_TARGETING_COMPUTER");
+        let turret = |i: &Item| i.location.contains("Turret");
+        let weapons: Vec<usize> = (0..self.items.len()).filter(|i| self.offensive_weapon(&self.items[*i])).collect();
+        let at = |loc: &str| -> f64 { weapons.iter().filter(|w| self.items[**w].location == loc).map(|w| self.weapon_bv(*w, None)).sum() };
+        // the weaker end counts half: with more to the rear than to the front, everything outside the turret but the rear does
+        let switch = at("Front") < at("Rear");
+        let halved: HashSet<usize> = weapons.iter().copied().filter(|w| (switch ^ (self.items[*w].location == "Rear")) && !turret(&self.items[*w])).collect();
+        let control = match (v.support, v.fire_control) { (true, 1) => 0.9, (true, n) if n >= 2 => 0.8, _ => 1.0 };
+        for w in &weapons {
+            let item = &self.items[*w];
+            let plain = item.has("F_INFANTRY") || (item.has("F_DIRECT_FIRE") && self.has_tc);
+            self.offensive += self.weapon_bv(*w, Some(&halved)) * if plain { 1.0 } else { control };
+        }
+        let before = self.offensive;
+        self.ammunition();
+        self.offensive = before + (self.offensive - before) * control;
+        self.offensive_equipment();
+        self.offensive += v.tons / 2.0;
+        // a trailer counts as Flanking MP 1 (TM p.308)
+        let mp = if self.run == 0 { 1 } else { self.run } + jround(self.jump as f64 / 2.0);
+        self.offensive *= (((1.0 + (mp - 5) as f64 / 10.0).powf(1.2)) * 100.0).round() / 100.0;
+        let base = (self.defensive + self.offensive) * if self.has("F_DRONE_OPERATING_SYSTEM") { 0.95 } else { 1.0 };
+        jround(jround(base) as f64 * skill_factor(m.gunnery, m.piloting))
+    }
+}
+
+impl Calc<'_> {
+    /// A ProtoMech's Battle Value (TM pp.306-307; MegaMek's ProtoMekBVCalculator): armor, structure and its movement as defence; its weapons, its
+    /// ammunition by weight and its equipment, scaled by its speed, as offence. No heat, no explosions, one arc.
+    fn run_proto(&mut self) -> i64 {
+        let m = self.m;
+        let d = m.proto().expect("a ProtoMech");
+        let sum = |t: &IndexMap<String, i64>| t.values().sum::<i64>() as f64;
+        self.defensive += sum(&m.max_armor) * ARMOR_FACTOR + sum(&m.max_structure) * 1.5;
+        self.defensive_equipment();
+        let walk = m.base_walk_mp;
+        let (run, jump) = (if d.booster { 2 * walk } else { (3 * walk + 1) / 2 }, m.base_jump_mp - if d.wing { crate::proto::WING_JUMP } else { 0 });
+        let best = tmm(run, false).max(if jump > 0 { tmm(jump, true) } else { 0 });
+        self.defensive *= 1.0 + best as f64 / 10.0 + 0.1;
+        // ---- offence
+        self.has_tc = self.has("F_TARGETING_COMPUTER");
+        for i in 0..self.items.len() {
+            if self.offensive_weapon(&self.items[i]) {
+                self.offensive += self.weapon_bv(i, None);
+            }
+        }
+        for i in self.items.iter_mut().filter(|i| i.kind.as_deref() == Some("ammo")) {
+            let shots = m.items[i.id].shots_left.unwrap_or(0) as f64;
+            i.bv *= crate::proto::shot_weight(i.ammo_type.as_deref().unwrap_or(""), i.rack_size as f64) * shots / 1000.0;
+        }
+        self.ammunition();
+        self.offensive_equipment();
+        let mp = run + jround(jump as f64 / 2.0);
+        self.offensive *= (((1.0 + (mp - 5) as f64 / 10.0).powf(1.2)) * 100.0).round() / 100.0;
+        jround(jround(self.defensive + self.offensive) as f64 * skill_factor(m.gunnery, 5))
+    }
+}
+
+/// The unit's Battle Value as built, with its crew's skill factor.
 pub fn battle_value(b: &Battle, u: UnitId) -> i64 {
-    let bv = Calc::new(b, u).run_all();
+    let mut calc = Calc::new(b, u);
+    let bv = match b.units[u].kind() {
+        crate::unit_kind::UnitKind::BattleMech => calc.run_all(),
+        crate::unit_kind::UnitKind::Vehicle => calc.run_vehicle(),
+        crate::unit_kind::UnitKind::Proto => calc.run_proto(),
+        crate::unit_kind::UnitKind::Infantry => {
+            // infantry that can make no anti-'Mech attack has no such skill to pay for (MegaMek)
+            let (m, d) = (&b.units[u], b.units[u].infantry().expect("infantry"));
+            // (implants count as a point of skill: IO's cost tables)
+            jround(d.base_value as f64 * skill_factor((m.gunnery - i64::from(d.sharp)).max(0), if d.anti_mech && d.pieces.is_empty() { crate::infantry::anti_mech_skill(m) } else { 5 } - i64::from(d.shunt)))
+        }
+    };
     // a C3 network raises each member's Battle Value (Core p.220; c3.rs)
     let c3 = crate::c3::bv_increase(b, u);
     if c3 > 0.0 { jround(bv as f64 * (1.0 + c3)) } else { bv }

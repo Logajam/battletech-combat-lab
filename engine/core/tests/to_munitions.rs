@@ -116,7 +116,7 @@ fn a_bola_pod_in_an_arm_adds_one_to_that_arms_physical_attacks() {
     let facing = btsim_core::combat::direction_facing(ah, th).unwrap();
     let action = btsim_core::arcs::current_action(&b.units[a]);
     let punch_mod = |b: &mut Battle| {
-        let o = btsim_core::physical::options_at(b, a, ah, facing, 0, th, 0, false, &Default::default(), &action, false);
+        let o = btsim_core::physical::options_at(b, a, ah, facing, 0, th, 0, false, &Default::default(), &action, btsim_core::physical::Frame::Usual);
         o.get("punch").and_then(|v| v.iter().find(|x| x.limb.iter().any(|l| l == "Left Arm"))).map(|x| x.mod_)
     };
     let before = punch_mod(&mut b);

@@ -12,6 +12,8 @@ pub const GROUND: &str = "ground";
 pub const PARTIAL: &str = "partial";
 pub const SUBMERGED: &str = "submerged";
 pub const WADING: &str = "wading";
+/// a ship on the surface, where weapons are concerned (`fire_state`)
+pub const AFLOAT: &str = "afloat";
 pub const BREACH_MAX_ROLL: i64 = 4;
 pub const MAX_WATER_DISSIPATION: i64 = 6;
 
@@ -42,11 +44,41 @@ pub fn state_at(board: &Board, label: Option<&str>, prone: bool, superheavy: boo
 
 pub fn state(b: &Battle, u: UnitId) -> &'static str {
     let m = &b.units[u];
-    state_at(&b.board, m.hex.as_deref(), m.prone, is_superheavy(m))
+    if afloat(m) {
+        return GROUND;
+    }
+    if crate::dive::sunk(m) {
+        return SUBMERGED;
+    }
+    state_at(&b.board, m.hex.as_deref(), m.prone || crate::convert::rolls(m) || crate::airmech::air(m), is_superheavy(m))
+}
+
+/// The state unit `u` would be in at hex `label`, standing or prone.
+pub fn state_in(b: &Battle, u: UnitId, label: &str, prone: bool) -> &'static str {
+    let m = &b.units[u];
+    if afloat(m) { GROUND } else if crate::dive::sunk(m) { SUBMERGED } else { state_at(&b.board, Some(label), prone || crate::convert::rolls(m) || crate::airmech::air(m), is_superheavy(m)) }
+}
+
+/// `state` for weapon fire: a ship floats IN the water, so it fires at what is under it, is fired at from there, and its torpedoes run
+/// (TW pp.108, 138; the owner, 2026-12-22, exception b: ships and submerged units see and attack through the surface).
+pub fn fire_state(b: &Battle, u: UnitId) -> &'static str {
+    fire_state_in(b, u, b.units[u].hex.as_deref().unwrap_or(""), b.units[u].prone)
+}
+
+pub fn fire_state_in(b: &Battle, u: UnitId, label: &str, prone: bool) -> &'static str {
+    if b.units[u].height().rides == crate::los::Rides::Afloat && depth_at(&b.board, Some(label)) >= 1 { AFLOAT } else { state_in(b, u, label, prone) }
+}
+
+/// Does it ride on top of the water instead of standing in it? Then it is as dry as on land: no part of it is under water.
+fn afloat(m: &Mech) -> bool {
+    !matches!(m.height().rides, crate::los::Rides::Ground | crate::los::Rides::Sunk(_))
 }
 
 /// Locations under water: the legs in depth 1, everything when submerged.
 pub fn submerged_locations(mech: &Mech, water_state: &str) -> BTreeSet<String> {
+    if mech.infantry().is_some() {
+        return if water_state == SUBMERGED { mech.crits.keys().cloned().collect() } else { BTreeSet::new() }; // everything it carries
+    }
     if water_state == SUBMERGED {
         mech.locations.keys().cloned().collect()
     } else if water_state == PARTIAL || water_state == WADING {
@@ -66,7 +98,10 @@ pub fn check_breach(b: &mut Battle, u: UnitId, location: &str) {
         return;
     }
     let st = state(b, u);
-    if !submerged_locations(&b.units[u], st).contains(location) {
+    // a ship on the surface: its hull, not its turrets, and only on the lowest roll (TW p.198 has 12 on a table that breaches on 10 and more; Core p.127
+    // turned that table round, 2 to 4, so 2 it is)
+    let ship = b.units[u].vehicle().is_some_and(|v| v.motive.ship()) && !crate::dive::sunk(&b.units[u]); // (a boat under water: the standard roll, everywhere)
+    if ship && location.contains("Turret") || !ship && !submerged_locations(&b.units[u], st).contains(location) {
         return;
     }
     let (skip, bonus) = crate::equipment_systems::harjel_breach_check(&b.units[u], location);
@@ -75,6 +110,14 @@ pub fn check_breach(b: &mut Battle, u: UnitId, location: &str) {
         return;
     }
     let roll = b.roll_2d6() + bonus;
+    if ship {
+        let (most, note) = if b.shot_below { (BREACH_MAX_ROLL, ", hit from under water") } else { (2, "") };
+        b.log(format!("    Hull breach check, {} at the waterline{}: rolled {} - {} (TW p.198).", location, note, roll, if roll <= most { "BREACHED" } else { "holds" }));
+        if roll <= most {
+            breach(b, u, location);
+        }
+        return;
+    }
     if roll <= BREACH_MAX_ROLL {
         b.log(format!("    Hull breach check, {} under water: rolled {} - BREACHED (2-4, p.127).", location, roll));
         breach(b, u, location);
@@ -85,8 +128,8 @@ pub fn check_breach(b: &mut Battle, u: UnitId, location: &str) {
 
 /// p.127: a location with all its armor gone is breached as soon as it is under water. Checked after every phase.
 pub fn auto_breaches(b: &mut Battle, u: UnitId) {
-    if b.units[u].hex.is_none() {
-        return;
+    if b.units[u].hex.is_none() || b.units[u].infantry().is_some() {
+        return; // (infantry is not breached: MegaMek)
     }
     let st = state(b, u);
     let locs = submerged_locations(&b.units[u], st); // BTreeSet = sorted(...)
@@ -207,7 +250,7 @@ pub fn jump_mp(b: &Battle, u: UnitId) -> i64 {
 
 /// p.115: a 'Mech that falls in depth 1+ water takes half damage.
 pub fn fall_damage_divisor(b: &Battle, u: UnitId) -> i64 {
-    if depth_at(&b.board, b.units[u].hex.as_deref()) >= 1 {
+    if depth_at(&b.board, b.units[u].hex.as_deref()) >= 1 && !afloat(&b.units[u]) {
         2
     } else {
         1
@@ -263,12 +306,24 @@ fn locs_of(w: &WeaponLocs, id: ItemId) -> &[String] {
 pub fn water_line(board: &Board, a_label: &str, t_label: &str) -> bool {
     let a = crate::hex_geometry::parse_hex_label(a_label).unwrap();
     let t = crate::hex_geometry::parse_hex_label(t_label).unwrap();
-    crate::los::hex_line(a, t).iter().all(|step| step.iter().all(|h| depth_at(board, Some(&crate::hex_geometry::hex_label(h.0, h.1).unwrap())) >= 1))
+    // (a line along the map's edge passes beside hexes that are not on it: they do not count)
+    crate::los::hex_line(a, t).iter().all(|step| step.iter().all(|h| crate::hex_geometry::hex_label(h.0, h.1).is_ok_and(|l| depth_at(board, Some(&l)) >= 1) || board.info_xy(h.0, h.1).is_none()))
+}
+
+/// Does it fire under water? A 'Mech's energy weapons do (Core p.127), a submarine's when they are on its table (TW p.109).
+fn works_under(attacker: &Mech, w: ItemId) -> bool {
+    if attacker.is_platoon() { true } else if attacker.vehicle().is_some() || attacker.infantry().is_some() { crate::dive::range(attacker, w).is_some() } else { attacker.items[w].damage_type.as_deref() == Some("Energy") }
 }
 
 /// ids of the attacker's weapons that can't fire at a target in t_state from a_state, or None when no attack can be made.
 pub fn blocked_weapon_ids(attacker: &Mech, weapons: &[ItemId], weapon_locs: &WeaponLocs, a_state: &str, t_state: &str, torpedo_line: bool) -> Option<HashSet<ItemId>> {
     let torpedoes: HashSet<ItemId> = weapons.iter().copied().filter(|w| crate::weapon_rules::is_torpedo(attacker, *w)).collect();
+    if a_state == AFLOAT || t_state == AFLOAT {
+        let under = submerged_locations(attacker, a_state);
+        let runs = |w: ItemId| torpedo_line && t_state != GROUND && a_state != GROUND && (a_state == AFLOAT || locs_of(weapon_locs, w).iter().all(|l| under.contains(l)));
+        let dry = |w: ItemId| works_under(attacker, w) || !locs_of(weapon_locs, w).iter().any(|l| under.contains(l));
+        return Some(weapons.iter().copied().filter(|w| if torpedoes.contains(w) { !runs(*w) } else { !dry(*w) }).collect());
+    }
     if a_state == WADING && (t_state == PARTIAL || t_state == SUBMERGED) {
         return None;
     }
@@ -295,7 +350,7 @@ pub fn blocked_weapon_ids(attacker: &Mech, weapons: &[ItemId], weapon_locs: &Wea
     for &w in weapons {
         let locs = locs_of(weapon_locs, w);
         let in_leg = locs.iter().any(|l| legs.contains(l));
-        let energy = attacker.items[w].damage_type.as_deref() == Some("Energy");
+        let energy = works_under(attacker, w);
         if torpedoes.contains(&w) {
             if !(!locs.is_empty() && locs.iter().all(|l| under.contains(l)) && t_state != GROUND && torpedo_line) {
                 blocked.insert(w);
@@ -332,6 +387,9 @@ pub fn kick_table_weapon_ids(attacker: &Mech, weapons: &[ItemId], weapon_locs: &
 
 /// The ids of the weapons the underwater range shift touches (None: nothing is submerged, no wrapper).
 pub fn submerged_weapon_ids(attacker: &Mech, weapon_locs: &WeaponLocs, a_state: &str) -> Option<HashSet<ItemId>> {
+    if attacker.vehicle().is_some() || attacker.infantry().is_some() {
+        return None; // its ranges under water are its own (`dive::bracket`)
+    }
     let under = submerged_locations(attacker, a_state);
     if under.is_empty() {
         return None;

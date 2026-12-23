@@ -2,7 +2,7 @@
 "_meta": {
 "built_by": "tools/build_equipment_bv.py",
 "commit": "7205e4d",
-"count": 646,
+"count": 668,
 "note": "keyed by mechsim/equipment.json canonical name; an item with no record has BV 0",
 "source": "MegaMek source (BV fields of weapon classes, AmmoType, MiscType)"
 },
@@ -16824,6 +16824,563 @@
 "rack_size": null,
 "shots": null,
 "tonnage": 1.5
+},
+"cllrm2": {
+"ammo_type": "LRM",
+"bv": 24.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_ARTEMIS_COMPATIBLE",
+"F_INDIRECT_FIRE",
+"F_LRM",
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLLRM2",
+"kind": "weapon",
+"name": "LRM 2",
+"names": [
+"LRM 2",
+"CLLRM2",
+"Clan LRM 2",
+"Clan LRM-2"
+],
+"rack_size": 2.0,
+"shots": null,
+"tonnage": 0.4
+},
+"cllrm3": {
+"ammo_type": "LRM",
+"bv": 34.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_ARTEMIS_COMPATIBLE",
+"F_INDIRECT_FIRE",
+"F_LRM",
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLLRM3",
+"kind": "weapon",
+"name": "LRM 3",
+"names": [
+"LRM 3",
+"CLLRM3",
+"Clan LRM 3",
+"Clan LRM-3"
+],
+"rack_size": 3.0,
+"shots": null,
+"tonnage": 0.6
+},
+"cllrm4": {
+"ammo_type": "LRM",
+"bv": 46.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_ARTEMIS_COMPATIBLE",
+"F_INDIRECT_FIRE",
+"F_LRM",
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLLRM4",
+"kind": "weapon",
+"name": "LRM 4",
+"names": [
+"LRM 4",
+"CLLRM4",
+"Clan LRM 4",
+"Clan LRM-4"
+],
+"rack_size": 4.0,
+"shots": null,
+"tonnage": 0.8
+},
+"cllrm6": {
+"ammo_type": "LRM",
+"bv": 69.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_ARTEMIS_COMPATIBLE",
+"F_INDIRECT_FIRE",
+"F_LRM",
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLLRM6",
+"kind": "weapon",
+"name": "LRM 6",
+"names": [
+"LRM 6",
+"CLLRM6",
+"Clan LRM 6",
+"Clan LRM-6"
+],
+"rack_size": 6.0,
+"shots": null,
+"tonnage": 1.2
+},
+"cllrm12": {
+"ammo_type": "LRM",
+"bv": 141.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_ARTEMIS_COMPATIBLE",
+"F_INDIRECT_FIRE",
+"F_LRM",
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLLRM12",
+"kind": "weapon",
+"name": "LRM 12",
+"names": [
+"LRM 12",
+"CLLRM12",
+"Clan LRM 12",
+"Clan LRM-12"
+],
+"rack_size": 12.0,
+"shots": null,
+"tonnage": 2.4
+},
+"clanammoprotomechlrm-2": {
+"ammo_type": "LRM",
+"bv": 3.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Ammo ProtoMech LRM-2",
+"kind": "ammo",
+"name": "LRM 2 Ammo",
+"names": [
+"LRM 2 Ammo",
+"Clan Ammo ProtoMech LRM-2",
+"Clan Ammo LRM-2",
+"CLLRM2 Ammo",
+"Clan LRM 2 Ammo"
+],
+"rack_size": 2.0,
+"shots": 100.0,
+"tonnage": null
+},
+"clanammoprotomechlrm-3": {
+"ammo_type": "LRM",
+"bv": 4.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Ammo ProtoMech LRM-3",
+"kind": "ammo",
+"name": "LRM 3 Ammo",
+"names": [
+"LRM 3 Ammo",
+"Clan Ammo ProtoMech LRM-3",
+"Clan Ammo LRM-3",
+"CLLRM3 Ammo",
+"Clan LRM 3 Ammo"
+],
+"rack_size": 3.0,
+"shots": 100.0,
+"tonnage": null
+},
+"clanammoprotomechlrm-4": {
+"ammo_type": "LRM",
+"bv": 6.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Ammo ProtoMech LRM-4",
+"kind": "ammo",
+"name": "LRM 4 Ammo",
+"names": [
+"LRM 4 Ammo",
+"Clan Ammo ProtoMech LRM-4",
+"Clan Ammo LRM-4",
+"CLLRM4 Ammo",
+"Clan LRM 4 Ammo"
+],
+"rack_size": 4.0,
+"shots": 100.0,
+"tonnage": null
+},
+"clanammoprotomechlrm-6": {
+"ammo_type": "LRM",
+"bv": 9.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Ammo ProtoMech LRM-6",
+"kind": "ammo",
+"name": "LRM 6 Ammo",
+"names": [
+"LRM 6 Ammo",
+"Clan Ammo ProtoMech LRM-6",
+"Clan Ammo LRM-6",
+"CLLRM6 Ammo",
+"Clan LRM 6 Ammo"
+],
+"rack_size": 6.0,
+"shots": 100.0,
+"tonnage": null
+},
+"clanammoprotomechlrm-12": {
+"ammo_type": "LRM",
+"bv": 18.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Ammo ProtoMech LRM-12",
+"kind": "ammo",
+"name": "LRM 12 Ammo",
+"names": [
+"LRM 12 Ammo",
+"Clan Ammo ProtoMech LRM-12",
+"Clan Ammo LRM-12",
+"CLLRM12 Ammo",
+"Clan LRM 12 Ammo"
+],
+"rack_size": 12.0,
+"shots": 100.0,
+"tonnage": null
+},
+"clsrm1": {
+"ammo_type": "SRM",
+"bv": 15.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_ARTEMIS_COMPATIBLE",
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_SRM",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLSRM1",
+"kind": "weapon",
+"name": "SRM 1",
+"names": [
+"SRM 1",
+"CLSRM1",
+"Clan SRM 1",
+"Clan SRM-1"
+],
+"rack_size": 1.0,
+"shots": null,
+"tonnage": 0.25
+},
+"clanammosrm-1": {
+"ammo_type": "SRM",
+"bv": 2.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Ammo SRM-1",
+"kind": "ammo",
+"name": "SRM 1 Ammo",
+"names": [
+"SRM 1 Ammo",
+"Clan Ammo SRM-1",
+"CLSRM1 Ammo",
+"Clan SRM 1 Ammo"
+],
+"rack_size": 1.0,
+"shots": 100.0,
+"tonnage": null
+},
+"clsrm3": {
+"ammo_type": "SRM",
+"bv": 30.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_ARTEMIS_COMPATIBLE",
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_SRM",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLSRM3",
+"kind": "weapon",
+"name": "SRM 3",
+"names": [
+"SRM 3",
+"CLSRM3",
+"Clan SRM 3",
+"Clan SRM-3"
+],
+"rack_size": 3.0,
+"shots": null,
+"tonnage": 0.75
+},
+"clanammosrm-3": {
+"ammo_type": "SRM",
+"bv": 4.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Ammo SRM-3",
+"kind": "ammo",
+"name": "SRM 3 Ammo",
+"names": [
+"SRM 3 Ammo",
+"Clan Ammo SRM-3",
+"CLSRM3 Ammo",
+"Clan SRM 3 Ammo"
+],
+"rack_size": 3.0,
+"shots": 100.0,
+"tonnage": null
+},
+"clsrm5": {
+"ammo_type": "SRM",
+"bv": 47.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_ARTEMIS_COMPATIBLE",
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_SRM",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLSRM5",
+"kind": "weapon",
+"name": "SRM 5",
+"names": [
+"SRM 5",
+"CLSRM5",
+"Clan SRM 5",
+"Clan SRM-5"
+],
+"rack_size": 5.0,
+"shots": null,
+"tonnage": 1.25
+},
+"clanammosrm-5": {
+"ammo_type": "SRM",
+"bv": 6.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Ammo SRM-5",
+"kind": "ammo",
+"name": "SRM 5 Ammo",
+"names": [
+"SRM 5 Ammo",
+"Clan Ammo SRM-5",
+"CLSRM5 Ammo",
+"Clan SRM 5 Ammo"
+],
+"rack_size": 5.0,
+"shots": 100.0,
+"tonnage": null
+},
+"clstreaksrm1": {
+"ammo_type": "SRM_STREAK",
+"bv": 20.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_SRM",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLStreakSRM1",
+"kind": "weapon",
+"name": "Streak SRM 1",
+"names": [
+"Streak SRM 1",
+"CLStreakSRM1",
+"Clan Streak SRM 1",
+"Clan Streak SRM-1"
+],
+"rack_size": 1.0,
+"shots": null,
+"tonnage": 0.5
+},
+"clanstreaksrm1ammo": {
+"ammo_type": "SRM_STREAK",
+"bv": 3.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Streak SRM 1 Ammo",
+"kind": "ammo",
+"name": "Streak SRM 1 Ammo",
+"names": [
+"Streak SRM 1 Ammo",
+"Clan Streak SRM 1 Ammo",
+"Clan Ammo Streak-1",
+"CLStreakSRM1 Ammo"
+],
+"rack_size": 1.0,
+"shots": 100.0,
+"tonnage": null
+},
+"clstreaksrm3": {
+"ammo_type": "SRM_STREAK",
+"bv": 59.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_SRM",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLStreakSRM3",
+"kind": "weapon",
+"name": "Streak SRM 3",
+"names": [
+"Streak SRM 3",
+"CLStreakSRM3",
+"Clan Streak SRM 3",
+"Clan Streak SRM-3"
+],
+"rack_size": 3.0,
+"shots": null,
+"tonnage": 1.5
+},
+"clanstreaksrm3ammo": {
+"ammo_type": "SRM_STREAK",
+"bv": 7.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Streak SRM 3 Ammo",
+"kind": "ammo",
+"name": "Streak SRM 3 Ammo",
+"names": [
+"Streak SRM 3 Ammo",
+"Clan Streak SRM 3 Ammo",
+"Clan Ammo Streak-3",
+"CLStreakSRM3 Ammo"
+],
+"rack_size": 3.0,
+"shots": 100.0,
+"tonnage": null
+},
+"clstreaksrm5": {
+"ammo_type": "SRM_STREAK",
+"bv": 99.0,
+"bv_formula": null,
+"damage": null,
+"flags": [
+"F_MEK_WEAPON",
+"F_MISSILE",
+"F_NO_FIRES",
+"F_PROTO_WEAPON",
+"F_SRM",
+"F_TANK_WEAPON"
+],
+"heat": 0.0,
+"heat_adjust": 0.0,
+"internal": "CLStreakSRM5",
+"kind": "weapon",
+"name": "Streak SRM 5",
+"names": [
+"Streak SRM 5",
+"CLStreakSRM5",
+"Clan Streak SRM 5",
+"Clan Streak SRM-5"
+],
+"rack_size": 5.0,
+"shots": null,
+"tonnage": 2.5
+},
+"clanstreaksrm5ammo": {
+"ammo_type": "SRM_STREAK",
+"bv": 13.0,
+"bv_formula": null,
+"damage": null,
+"flags": [],
+"heat": null,
+"heat_adjust": 0.0,
+"internal": "Clan Streak SRM 5 Ammo",
+"kind": "ammo",
+"name": "Streak SRM 5 Ammo",
+"names": [
+"Streak SRM 5 Ammo",
+"Clan Streak SRM 5 Ammo",
+"Clan Ammo Streak-5",
+"CLStreakSRM5 Ammo"
+],
+"rack_size": 5.0,
+"shots": 100.0,
+"tonnage": null
 }
 }
 }

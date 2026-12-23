@@ -143,7 +143,7 @@ pub struct PhysOption {
 }
 
 impl PhysOption {
-    fn new(name: String, mod_: i64, damage: i64, table: &str, limb: Vec<String>) -> PhysOption {
+    pub fn new(name: String, mod_: i64, damage: i64, table: &str, limb: Vec<String>) -> PhysOption {
         PhysOption { name, mod_, damage: Num::I(damage), table: table.to_string(), limb, kick: false, club: false, weapon: false, lance: false, heat: 0, blade: None, flail: false, whip: false, push: false, fumble: false, tn: None, target: None }
     }
 }
@@ -188,6 +188,9 @@ fn weapon_kind(m: &Mech, slot: &Slot) -> Option<(i64, Option<i64>, i64, &'static
 
 /// [(probability, location)] of the Punch (1D6) or Kick (1D6: 1-3 / 4-6) Location Table, None for the standard table.
 pub fn table_rolls(table: &str, side: &str, target: &Mech) -> Option<Vec<(f64, &'static str)>> {
+    if target.kind_data.is_some() {
+        return None; // its one table serves every attack (`structure_weight::hit_spread`)
+    }
     if is_quad(&target.mech_type) {
         return match table {
             "punch" => Some((1..=6).map(|d| (1.0 / 6.0, quad_punch_location(side, d))).collect()),
@@ -299,6 +302,14 @@ fn punch_options(m: &Mech, rel: &Reach, fired: &HashSet<ItemId>, table: Option<&
         out.push(PhysOption::new(format!("{} ({})", if claw { "claw" } else { "punch" }, arm), md, dmg.div_euclid(1 << halves), table.unwrap_or("punch"), vec![arm.to_string()]));
     }
     out
+}
+
+/// The arms a 'Mech may sweep with at a swarm (TW p.221): none that fired this turn or carries a physical attack weapon. With what a punch's own damage
+/// and build put on the number, and the punch's damage.
+pub fn free_arms(m: &Mech) -> Vec<(String, i64, i64)> {
+    let fired = m.weapons_fired_this_turn.clone().map(|f| f.iter().copied().collect()).unwrap_or_default();
+    let reach = Reach { left_arm_ok: true, right_arm_ok: true, kick_ok: false, club_ok: false, mule_ok: false };
+    punch_options(m, &reach, &fired, None).into_iter().filter(|o| !m.crits[&o.limb[0]].iter().any(|s| weapon_kind(m, s).is_some())).map(|o| (o.limb[0].clone(), o.mod_ - PUNCH_MOD, o.damage.f() as i64)).collect()
 }
 
 const QUAD_FRONT_LEGS: [&str; 2] = ["Front Left Leg", "Front Right Leg"];
@@ -485,9 +496,46 @@ fn club_options(m: &Mech, rel: &Reach, fired: &HashSet<ItemId>, table: &str) -> 
     vec![o]
 }
 
+/// What the levels between two units allow depends on the target's build.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Frame {
+    Usual,
+    /// three levels tall (Core p.240)
+    Superheavy,
+    /// in the attacker's own hex: kicks alone (TW p.147)
+    OwnHex { men: bool },
+    /// infantry in a hex beside it: a kick is 3 harder (TW p.144)
+    Men,
+    /// a VTOL in the air (TW p.198): its elevation against the level of the attacker's hex
+    Airborne,
+}
+
+pub fn frame_of(target: &Mech) -> Frame {
+    if target.infantry().is_some() {
+        Frame::Men
+    } else if target.airborne().is_some() {
+        Frame::Airborne
+    } else if is_superheavy(target) {
+        Frame::Superheavy
+    } else {
+        Frame::Usual
+    }
+}
+
+/// a prone 'Mech among infantry, and its one punch at a vehicle in its hex (TW p.151)
+const THRASH: &str = "thrash";
+const ONE_FIST: &str = "prone punch";
+/// what being prone puts on that punch (TW p.117)
+const PRONE_PUNCH: i64 = 2;
+
 /// Can a physical attack span this level difference (target minus attacker)?
-pub fn reachable(diff: i64, target_superheavy: bool) -> bool {
-    if target_superheavy { (-2..=1).contains(&diff) } else { diff.abs() <= 1 }
+pub fn reachable(diff: i64, frame: Frame) -> bool {
+    match frame {
+        Frame::Usual | Frame::Men => diff.abs() <= 1,
+        Frame::OwnHex { .. } => diff == 0,
+        Frame::Superheavy => (-2..=1).contains(&diff),
+        Frame::Airborne => (0..=3).contains(&diff),
+    }
 }
 
 pub type Opts = IndexMap<&'static str, Vec<PhysOption>>;
@@ -539,9 +587,41 @@ fn build_opts(b: &mut Battle, u: UnitId, rel: &Reach, fired: &HashSet<ItemId>, p
     }
     made.into_iter().collect()
 }
-pub fn options(b: &mut Battle, u: UnitId, rel: &Reach, diff: i64, target_prone: bool, fired: &HashSet<ItemId>, target_superheavy: bool) -> Opts {
-    if target_superheavy && diff != 0 {
+/// What the blow itself puts on the number, named: its own modifier, and the 3 more of a kick at infantry (TW p.144).
+pub fn own_parts(p: &mut crate::tn_parts::Parts, target: &Mech, o: &PhysOption) {
+    let men = if target.infantry().is_some() && o.limb.iter().any(|l| l.contains("Leg")) && (o.name.starts_with("kick") || o.name.starts_with("mule kick")) { crate::infantry_fire::KICK_AT_INFANTRY } else { 0 };
+    crate::tn_parts::put(p, &format!("{}: its own modifier", o.name), o.mod_ - men);
+    crate::tn_parts::put(p, "kick at infantry", men);
+}
+
+pub fn options(b: &mut Battle, u: UnitId, rel: &Reach, diff: i64, target_prone: bool, fired: &HashSet<ItemId>, frame: Frame) -> Opts {
+    let mut opts = options_plain(b, u, rel, diff, target_prone, fired, frame);
+    if matches!(frame, Frame::Men | Frame::OwnHex { men: true }) {
+        for o in opts.get_mut("kick").into_iter().flatten() {
+            o.mod_ += crate::infantry_fire::KICK_AT_INFANTRY;
+        }
+    }
+    opts
+}
+
+fn options_plain(b: &mut Battle, u: UnitId, rel: &Reach, diff: i64, target_prone: bool, fired: &HashSet<ItemId>, frame: Frame) -> Opts {
+    if !b.units[u].can_punch_kick() {
+        return IndexMap::default(); // a vehicle only charges (TW p.144)
+    }
+    if frame == Frame::Superheavy && diff != 0 {
         return superheavy_options(b, u, rel, diff, target_prone, fired);
+    }
+    if let Frame::OwnHex { .. } = frame {
+        return keep(build_opts(b, u, rel, fired, &[("kick", None)]));
+    }
+    if frame == Frame::Airborne {
+        let plan: &[(&str, Option<&str>)] = match diff {
+            0 => &[("kick", None), ("weapon", None), ("club", Some("standard"))],
+            1 | 2 => &[("punch", None), ("weapon", None), ("club", Some("standard"))],
+            3 => &[("weapon", None), ("club", Some("standard"))],
+            _ => &[],
+        };
+        return keep(build_opts(b, u, rel, fired, plan));
     }
     let plan: &[(&str, Option<&str>)] = if target_prone {
         match diff {
@@ -579,22 +659,23 @@ pub fn water_filter(opts: Opts, allowed: Option<&[&str]>) -> Opts {
 
 /// attack_options for an attacker standing on a_hex facing a_facing against a target on t_hex.
 #[allow(clippy::too_many_arguments)]
-pub fn options_at(b: &mut Battle, u: UnitId, a_hex: (i64, i64), a_facing: i64, a_level: i64, t_hex: (i64, i64), t_level: i64, target_prone: bool, fired: &HashSet<ItemId>, action: &ArcAction, target_superheavy: bool) -> Opts {
-    if crate::los::hex_distance(a_hex, t_hex) != 1 {
+pub fn options_at(b: &mut Battle, u: UnitId, a_hex: (i64, i64), a_facing: i64, a_level: i64, t_hex: (i64, i64), t_level: i64, target_prone: bool, fired: &HashSet<ItemId>, action: &ArcAction, frame: Frame) -> Opts {
+    if crate::los::hex_distance(a_hex, t_hex) != i64::from(!matches!(frame, Frame::OwnHex { .. })) {
         return IndexMap::default();
     }
     let diff = t_level - a_level;
-    if !reachable(diff, target_superheavy) {
+    if !reachable(diff, frame) {
         return IndexMap::default();
     }
     let pair = arcs::arcs_between(a_hex, t_hex);
     let rel = Reach::new(&b.units[u], a_facing, action, &pair);
-    options(b, u, &rel, diff, target_prone, fired, target_superheavy)
+    options(b, u, &rel, diff, target_prone, fired, frame)
 }
 
 /// p.76: Piloting + AMM + TMM + terrain + prone / immobile target; torso-cockpit sensor hits, a tripod's pilot.
 pub fn base_tn(attacker: &Mech, amm: i64, target_tmm: i64, los_modifier: i64, target_prone_modifier: i64) -> i64 {
-    attacker.piloting + amm + target_tmm + los_modifier + target_prone_modifier + crate::advanced_weapons::own_attack_modifier(attacker, true) + torso_cockpit_sensor_penalty(attacker) + physical_attacker_modifier(attacker)
+    let skill = attacker.proto().map_or(attacker.piloting, |d| crate::proto::FRENZY_TN + d.crossed(crate::proto::HEAD));
+    skill + amm + target_tmm + los_modifier + target_prone_modifier + crate::advanced_weapons::own_attack_modifier(attacker, true) + torso_cockpit_sensor_penalty(attacker) + physical_attacker_modifier(attacker)
 }
 
 /// Weapons that may not fire if `limbs` make physical attacks this turn.
@@ -607,7 +688,7 @@ pub fn limb_weapon_ids(mech: &Mech, limbs: &[String]) -> HashSet<ItemId> {
 #[allow(clippy::too_many_arguments)]
 pub fn push_option(b: &mut Battle, attacker: UnitId, a_xy: (i64, i64), a_facing: i64, a_level: i64, target: UnitId, t_label: &str, t_level: i64, fired: &HashSet<ItemId>, value: &mut dyn FnMut(&mut Battle, &str, i64) -> f64) -> Option<PhysOption> {
     let t = &b.units[target];
-    if t.prone || t_level != a_level || t.charging.is_some() || t.dfa.is_some() {
+    if t.prone || t.kind_data.is_some() || !b.units[attacker].can_punch_kick() || t_level != a_level || t.charging.is_some() || t.dfa.is_some() {
         return None;
     }
     // p.83: the target of only one charge, DFA or push a turn
@@ -653,6 +734,10 @@ pub trait PhysicalBot {
     fn target_of(&mut self, b: &mut Battle, attacker: UnitId) -> Option<UnitId>;
     /// bots.choose_physical: (base TN, picked options, arc action) or None.
     fn choose_physical(&mut self, b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, Vec<PhysOption>, crate::mech_state::ArcAction)>;
+    /// See `BotSet::choose_sweep`.
+    fn choose_sweep(&mut self, b: &mut Battle, u: UnitId, arms: &[crate::anti_mech::Sweep]) -> Vec<String> {
+        crate::anti_mech::stub_brush(b, u, arms)
+    }
     /// A unit whose attack is declared before the others' (a meddle in the physical phase names one). Default: none.
     fn declare_first(&self, _b: &Battle) -> Option<UnitId> {
         None
@@ -795,6 +880,8 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
     b.pushed_this_phase.clear();
     let mut declared: Vec<(UnitId, UnitId, PhysOption, bool, String)> = Vec::new();
     let mut charges: Vec<(UnitId, UnitId)> = Vec::new();
+    let mechs = crate::hex_share::mechs_only(b);
+    let mut sweeps: Vec<(UnitId, Vec<crate::anti_mech::Sweep>)> = Vec::new();
     let mut dfas: Vec<(UnitId, UnitId, bool)> = Vec::new();
     // SIMULTANEOUS ATTACKS (house rule, the owner 2026-12-21): each side declares its whole list in a row; what is declared counts in the
     // alternating order (`rank`), so the resolution, the log and the page's declaration steps read as if the sides had taken turns
@@ -805,6 +892,16 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
     let feed_from = b.decl_feed.as_ref().map_or(0, |f| f.len());
     for attacker in asked {
         let ev0 = b.log.ev.list.len();
+        // a swarmed 'Mech may sweep at the infantry instead (TW p.221): resolved once every attack is declared
+        let arms = if mechs { Vec::new() } else { crate::anti_mech::sweeps(b, attacker) };
+        if !arms.is_empty() {
+            let with = bot.choose_sweep(b, attacker, &arms);
+            let with: Vec<_> = arms.into_iter().filter(|a| with.contains(&a.arm)).collect();
+            if !with.is_empty() {
+                sweeps.push((attacker, with));
+                continue;
+            }
+        }
         let Some(target) = bot.target_of(b, attacker) else { continue };
         if b.units[attacker].charging.is_some() {
             match charge::declare(b, attacker, target) {
@@ -833,13 +930,17 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
         let Some((base, picks, action)) = bot.choose_physical(b, attacker, target) else { continue };
         if Some(&action) != Some(&arcs::current_action(&b.units[attacker])) {
             arcs::declare(&mut b.units[attacker], action.clone());
-            let line = format!("  [Physical] {} {} to reach {}.", name_of(b, attacker), arcs::describe(&action), name_of(b, target));
+            let line = format!("  [Physical] {} {} to reach {}.", name_of(b, attacker), arcs::describe(&b.units[attacker], &action), name_of(b, target));
             b.log(line);
         }
         let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
         let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
         let tf = hex_geometry::compass_to_facing(&b.units[target].facing).unwrap();
-        let side = crate::attack_resolution::attack_side(b, a_hex, t_hex, tf, crate::attack_resolution::standing(), crate::attack_resolution::standing()).to_string();
+        let mut side = crate::attack_resolution::attack_side_on(b, target, a_hex, t_hex, tf, crate::attack_resolution::standing(), crate::attack_resolution::standing()).to_string();
+        if crate::hex_share::together(b, attacker, target) {
+            side = crate::hex_share::random_side(b, target).to_string();
+            b.log(format!("  [Physical] {} and {} share a hex: the blow falls on a random side, the {} (TW p.147).", name_of(b, attacker), name_of(b, target), side));
+        }
         if let Some(o) = picks.iter().find(|o| o.push) {
             b.pushed_this_phase.push(o.target.unwrap_or(target));
         }
@@ -849,7 +950,8 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
             let (base, side) = if Some(target) == o.target {
                 let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
                 let tf = hex_geometry::compass_to_facing(&b.units[target].facing).unwrap();
-                (base_tn_for(b, attacker, target), crate::attack_resolution::attack_side(b, a_hex, t_hex, tf, crate::attack_resolution::standing(), crate::attack_resolution::standing()).to_string())
+                let side = if t_hex == a_hex { crate::hex_share::random_side(b, target) } else { crate::attack_resolution::attack_side_on(b, target, a_hex, t_hex, tf, crate::attack_resolution::standing(), crate::attack_resolution::standing()) };
+                (base_tn_for(b, attacker, target), side.to_string())
             } else {
                 (base, side.clone())
             };
@@ -873,7 +975,7 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
             let tn_text = {
                 use crate::tn_parts as tp;
                 let mut p = base_parts_for(b, attacker, target);
-                tp::put(&mut p, &format!("{}: its own modifier", o.name), o.mod_);
+                own_parts(&mut p, &b.units[target], &o);
                 tp::text(&tp::close(p, tn, "other"))
             };
             b.log(format!(
@@ -937,7 +1039,51 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
         if b.log.ev.on {
             b.event_actor(Some((attacker, o.name.clone())));
         }
-        if hit {
+        if hit && b.units[target].infantry().is_some() {
+            let dmg = o.damage.f() as i64;
+            b.log(format!("    {} hits {} for {}.", o.name, tname, dmg));
+            crate::infantry_fire::new_attack(b, target);
+            if (o.name == crate::proto::FRENZY || o.name == THRASH) && b.units[target].is_platoon() {
+                crate::infantry_fire::frenzied(b, target, dmg, &o.name);
+            } else if o.name == THRASH && b.units[target].is_suits() {
+                for g in crate::movement_attacks::groupings(dmg) {
+                    if !b.is_destroyed(target) {
+                        crate::infantry_fire::struck(b, target, g, DamageType::Physical, "", false);
+                    }
+                }
+            } else {
+                crate::infantry_fire::struck(b, target, dmg, DamageType::Physical, "", false);
+            }
+            if o.club {
+                crate::clubs::used(b, attacker);
+            }
+        } else if hit && b.units[target].proto().is_some() {
+            // its own table, near misses included (TW p.187)
+            let dmg = o.damage.f() as i64;
+            b.log(format!("    {} hits {} for {}.", o.name, tname, dmg));
+            crate::infantry_fire::new_attack(b, target);
+            crate::proto::strike(b, target, dmg, DamageType::Physical, "", false);
+            if o.club {
+                crate::clubs::used(b, attacker);
+            }
+        } else if hit && b.units[target].vehicle().is_some() {
+            // one hit location table for every attack on a vehicle, its critical and motive rolls included (TW pp.145, 193)
+            let dmg = o.damage.f() as i64;
+            b.log(format!("    {} hits {} for {}.", o.name, tname, dmg));
+            let had = b.units[target].locations.clone();
+            let loc = crate::vehicle_crits::strike(b, target, dmg, DamageType::Physical, &side, "", Default::default());
+            let (was, now) = (&had[&loc], &b.units[target].locations[&loc]);
+            if o.lance && now.armor < was.armor && now.structure == was.structure && !b.is_destroyed(target) {
+                gear::lance_ap_check(b, target, &loc, gear::LANCE_AP_TN, &o.name);
+            }
+            if o.club {
+                crate::clubs::used(b, attacker);
+            }
+            if b.units[target].vehicle().is_some_and(|v| v.motive.rotor()) && !b.is_destroyed(target) {
+                b.log(format!("    {}'s rotor is destroyed by the blow, and {} with it (TW pp.197-198).", tname, tname));
+                crate::vehicle_crits::wreck(b, target, "Rotor Destroyed");
+            }
+        } else if hit {
             // CORE_BUILDINGS: half inside a building, a 'Mech's legs are the building's to lose: an attack on the Kick Location Table strikes it, whatever
             // the roll (Core p.136), and so does any other that lands on a leg (p.66)
             let half = crate::buildings::half_inside(b, target);
@@ -957,6 +1103,7 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
             };
             let dmg = crate::water::physical_damage(b, target, &loc, dmg0);
             b.log(format!("    {} hits {}'s {} for {}{}.", o.name, tname, loc, dmg, if dmg != dmg0 { " (halved: under water, p.77)" } else { "" }));
+            let dmg = crate::anti_mech::share_hit(b, target, &loc, side.starts_with("rear"), dmg, DamageType::Physical);
             let (dmg, spiked) = gear::spike_reduce(b, target, &loc, dmg, &o.name);
             let dmg = gear::shield_absorb(b, target, &loc, dmg, &side);
             if loc == "Head" && head_hit_hurts_pilot(&b.units[target]) {
@@ -1000,11 +1147,17 @@ pub fn run_physical_units(b: &mut Battle, order: &[UnitId], reports: &mut [SideR
             add_trigger(&mut triggers, &an, "hit itself with a flail", 0);
         }
         b.event_actor(None);
+        if o.name == THRASH {
+            after_thrash(b, attacker);
+        }
         tally_physical(b, attacker, target, &o.name, hit, Some(before));
         if b.log.ev.on {
             b.step_info = Some(serde_json::json!({"k": "phys", "unit": attacker, "target": target}));
             bot.step_done(b, &format!("{} {} {}", an, o.name, tname));
         }
+    }
+    for (u, arms) in sweeps {
+        crate::anti_mech::sweep(b, u, &arms);
     }
     // Core p.76: every physical attack is made before anyone is displaced - all charge and DFA damage lands from where
     // the 'Mechs stood, then the displacements: pushes, charges, DFAs (each skips a 'Mech an earlier one already moved).
@@ -1098,6 +1251,11 @@ impl Worth {
         if let Some(g) = self.memo.get(&key) {
             return *g;
         }
+        if t.is_platoon() {
+            let got = crate::infantry_fire::blow_worth(b, self.target, damage);
+            self.memo.insert(key, got);
+            return got;
+        }
         let rolls = table_rolls(table, side, t);
         let spread = sw::hit_spread(b, self.target, side, rolls.as_deref());
         let mut got = self.exposure(b, &spread);
@@ -1167,21 +1325,72 @@ fn push_value(b: &Battle, target: UnitId, label: &str, direction: i64) -> Num {
     crate::movement_attacks::displacement_worth(b, target, label, direction)
 }
 
+/// What a prone 'Mech may do to a unit that is no 'Mech and shares its hex (TW p.151): punch a vehicle with one arm while the other holds it up, or
+/// thrash about among infantry on clear or paved ground.
+fn from_the_ground(b: &mut Battle, attacker: UnitId, target: UnitId) -> Opts {
+    let mut out: Opts = IndexMap::default();
+    if !b.units[attacker].can_punch_kick() || !crate::hex_share::may_kick_here(b, attacker, target) {
+        return out;
+    }
+    let fired: HashSet<ItemId> = b.units[attacker].weapons_fired_this_turn.clone().map(|s| s.into_iter().collect()).unwrap_or_default();
+    if b.units[target].infantry().is_some() {
+        let open = b.units[attacker].hex.as_deref().is_some_and(|h| {
+            let hex = &b.board.hexes[h];
+            crate::terrain_rules::is_paved(hex) || !crate::flight::rough_or_broken(hex)
+        });
+        if open && fired.is_empty() {
+            let tons = b.units[attacker].mass.unwrap_or(0);
+            // it succeeds by itself: the modifier that leaves a 2 to roll
+            let certain = 2 - base_tn_for(b, attacker, target);
+            out.insert(THRASH, vec![PhysOption::new(THRASH.into(), certain, (2 * tons + 3) / 6, "standard", Vec::new())]);
+        }
+    } else if b.units[target].vehicle().is_some() {
+        let m = &b.units[attacker];
+        let whole = ARMS.iter().all(|a| m.locations.get(*a).is_some_and(|l| !l.destroyed));
+        let both = Reach { left_arm_ok: true, right_arm_ok: true, kick_ok: false, club_ok: false, mule_ok: false };
+        let arms = if whole { punch_options(m, &both, &fired, None) } else { Vec::new() };
+        if arms.len() == 2 {
+            let one = arms.into_iter().map(|mut o| { o.mod_ += PRONE_PUNCH; o }).collect();
+            out.insert(ONE_FIST, one);
+        }
+    }
+    out
+}
+
+/// A thrash is over: a Piloting roll, or the damage of a failed attempt to stand (TW p.151).
+fn after_thrash(b: &mut Battle, u: UnitId) {
+    if b.is_destroyed(u) {
+        return;
+    }
+    let base = crate::piloting_rolls::preexisting_modifier(&b.units[u]) + crate::piloting_rolls::special_case_modifier(&b.units[u]);
+    let what = format!("[Thrash] {} PSR", name_of(b, u));
+    if !b.with_piloting(u, |b| crate::piloting_rolls::roll_psrs(b, 1, base, &what)) {
+        crate::piloting_rolls::resolve_fall(b, u, "thrashing about", 0, None);
+    }
+}
+
 /// attack_options: {"type": [option, ...]} the attacker could make this phase with arc action `action`.
 pub fn attack_options(b: &mut Battle, attacker: UnitId, target: UnitId, action: Option<&crate::mech_state::ArcAction>) -> Opts {
-    if b.units[attacker].prone || is_immobile(&b.units[attacker]) || b.is_destroyed(attacker) || b.is_destroyed(target) {
+    if is_immobile(&b.units[attacker]) || b.is_destroyed(attacker) || b.is_destroyed(target) {
         return IndexMap::default();
+    }
+    if b.units[attacker].prone {
+        return from_the_ground(b, attacker, target);
+    }
+    if b.units[attacker].proto().is_some() {
+        // its frenzy is the only one it has (TW p.187); it goes with whatever way the unit faces
+        return crate::proto::frenzy(b, attacker, target).into_iter().map(|o| (crate::proto::FRENZY, vec![o])).collect();
     }
     let a_xy = crate::hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let a_facing = crate::hex_geometry::compass_to_facing(&b.units[attacker].facing).unwrap();
     let (ah, th) = (b.units[attacker].hex.clone().unwrap(), b.units[target].hex.clone().unwrap());
-    let (a_level, t_level) = (b.board.hexes[&ah].level, b.board.hexes[&th].level);
+    let (a_level, t_level) = (b.level_at(attacker, &ah), b.level_at(target, &th));
     let fired: HashSet<ItemId> = b.units[attacker].weapons_fired_this_turn.clone().map(|s| s.into_iter().collect()).unwrap_or_default();
     let cur = arcs::current_action(&b.units[attacker]);
     let act = action.cloned().unwrap_or_else(|| cur.clone());
     let t_xy = crate::hex_geometry::parse_hex_label(&th).unwrap();
-    let prone = b.units[target].prone;
-    let sup = is_superheavy(&b.units[target]);
+    let prone = b.units[target].lies_low();
+    let sup = if crate::hex_share::may_kick_here(b, attacker, target) { Frame::OwnHex { men: b.units[target].infantry().is_some() } } else { frame_of(&b.units[target]) };
     let mut opts = options_at(b, attacker, a_xy, a_facing, a_level, t_xy, t_level, prone, &fired, &act, sup);
     if !act.flip {
         let mut value = |b: &mut Battle, label: &str, direction: i64| push_value(b, target, label, direction).f();
@@ -1211,16 +1420,21 @@ fn push_option_valued(b: &mut Battle, attacker: UnitId, a_xy: (i64, i64), a_faci
     Some(o)
 }
 
+/// The height the terrain between is judged by: as of old a standing 'Mech's for all, but a flyer has only the air around it.
+fn stands_as(target: &Mech) -> crate::los::Height {
+    if target.airborne().is_some() { target.height() } else { crate::attack_resolution::standing() }
+}
+
 /// base TN of an attack on the adjacent target (p.76), from where the attacker stands.
 pub fn base_tn_for(b: &Battle, attacker: UnitId, target: UnitId) -> i64 {
     let a_hex = crate::hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let t_hex = crate::hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
     let h = crate::attack_resolution::standing();
-    let modifier = crate::los::has_los(a_hex, t_hex, &b.board, h, h).unwrap().modifier;
+    let modifier = crate::los::has_los(a_hex, t_hex, &b.board, h, stands_as(&b.units[target])).unwrap().modifier;
     base_tn(
         &b.units[attacker],
-        crate::combat::mode_to_amm(&b.units[attacker].move_mode),
-        crate::attack_resolution::target_tmm(&b.units[target]),
+        crate::combat::amm_of(&b.units[attacker], &b.units[attacker].move_mode),
+        crate::attack_resolution::target_tmm(&b.units[target]) + crate::mech_state::large_target_blow(&b.units[target]),
         modifier,
         crate::attack_resolution::prone_target_modifier(&b.units[target], 1),
     ) + crate::grapple::attack_modifier(b, attacker, target)
@@ -1233,10 +1447,18 @@ pub fn base_parts_for(b: &Battle, attacker: UnitId, target: UnitId) -> crate::tn
     let a_hex = crate::hex_geometry::parse_hex_label(a.hex.as_deref().unwrap()).unwrap();
     let t_hex = crate::hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
     let h = crate::attack_resolution::standing();
-    let mut p: tp::Parts = vec![("piloting skill".to_string(), a.piloting)];
-    tp::put(&mut p, &format!("you {}", match a.move_mode.as_str() { "Stand Still" => "stood still".to_string(), "Walk" => "walked".into(), "Run" => "ran".into(), "Jump" => "jumped".into(), m => m.to_lowercase() }), crate::combat::mode_to_amm(&a.move_mode));
+    let mut p: tp::Parts = match a.proto() {
+        None => vec![("piloting skill".to_string(), a.piloting)],
+        Some(d) => {
+            let mut p = vec![(crate::proto::FRENZY.to_string(), crate::proto::FRENZY_TN)];
+            tp::put(&mut p, "damaged sensors", d.crossed(crate::proto::HEAD));
+            p
+        }
+    };
+    tp::put(&mut p, &tp::you_moved(a), crate::combat::amm_of(a, &a.move_mode));
     tp::put(&mut p, "target's movement", crate::attack_resolution::target_tmm(&b.units[target]));
-    if let Ok(trace) = crate::los::trace_los_path(a_hex, t_hex, &b.board, h, h) {
+    tp::put(&mut p, "large support vehicle", crate::mech_state::large_target_blow(&b.units[target]));
+    if let Ok(trace) = crate::los::trace_los_path(a_hex, t_hex, &b.board, h, stands_as(&b.units[target])) {
         p.extend(tp::los_parts(&trace, b, true));
     }
     tp::put(&mut p, "target is prone", crate::attack_resolution::prone_target_modifier(&b.units[target], 1));
@@ -1250,7 +1472,7 @@ pub fn base_parts_for(b: &Battle, attacker: UnitId, target: UnitId) -> crate::tn
 /// Pile 4: the arc action (a twist, if it may still declare one) and attack type with the most expected damage,
 /// weighted by where each table lands. Returns (base TN, [options], ArcAction) or None.
 pub fn choose_attack(b: &mut Battle, attacker: UnitId, target: UnitId) -> Option<(i64, Vec<PhysOption>, crate::mech_state::ArcAction)> {
-    if b.is_destroyed(attacker) || b.is_destroyed(target) || b.units[attacker].hex == b.units[target].hex {
+    if b.is_destroyed(attacker) || b.is_destroyed(target) || crate::hex_share::too_close(b, attacker, target) {
         return None;
     }
     let turret = arcs::current_action(&b.units[attacker]).turret;
@@ -1343,7 +1565,7 @@ pub type PlanCase = (Reach, i64, bool);
 pub struct PhysPlanner {
     pub mech: UnitId,
     pub worth: Option<Worth>,
-    pub target_superheavy: bool,
+    pub frame: Frame,
     options: HashMap<PlanCase, Opts>,
     plans: HashMap<(PlanCase, i64, String, Option<Vec<&'static str>>, Option<&'static str>), std::rc::Rc<Vec<Plan>>>,
     held: HashMap<Vec<String>, std::rc::Rc<HashSet<ItemId>>>,
@@ -1353,8 +1575,8 @@ pub struct PhysPlanner {
 
 impl PhysPlanner {
     pub fn new(b: &Battle, mech: UnitId, worth: Option<Worth>) -> PhysPlanner {
-        let target_superheavy = worth.as_ref().is_some_and(|w| is_superheavy(&b.units[w.target]));
-        PhysPlanner { mech, worth, target_superheavy, options: HashMap::default(), plans: HashMap::default(), held: HashMap::default(), push_target: None, push_values: HashMap::default() }
+        let frame = worth.as_ref().map_or(Frame::Usual, |w| frame_of(&b.units[w.target]));
+        PhysPlanner { mech, worth, frame, options: HashMap::default(), plans: HashMap::default(), held: HashMap::default(), push_target: None, push_values: HashMap::default() }
     }
 
     fn plans_for(&mut self, b: &mut Battle, reach: Reach, diff: i64, target_prone: bool, base: i64, side: &str, allowed: &Option<Vec<&'static str>>, t_water: Option<&'static str>) -> std::rc::Rc<Vec<Plan>> {
@@ -1365,7 +1587,7 @@ impl PhysPlanner {
             return got.clone();
         }
         if !self.options.contains_key(&case) {
-            let o = options(b, self.mech, &reach, diff, target_prone, &HashSet::default(), self.target_superheavy);
+            let o = options(b, self.mech, &reach, diff, target_prone, &HashSet::default(), self.frame);
             self.options.insert(case, o);
         }
         let mut opts = water_filter(self.options[&case].clone(), allowed.as_deref());
@@ -1410,7 +1632,7 @@ impl PhysPlanner {
     }
 
     pub fn plans_in_case(&mut self, b: &mut Battle, reach: Reach, diff: i64, target_prone: bool, base: i64, side: &str, allowed: &Option<Vec<&'static str>>, t_water: Option<&'static str>) -> std::rc::Rc<Vec<Plan>> {
-        if reachable(diff, self.target_superheavy) { self.plans_for(b, reach, diff, target_prone, base, side, allowed, t_water) } else { Default::default() }
+        if reachable(diff, self.frame) { self.plans_for(b, reach, diff, target_prone, base, side, allowed, t_water) } else { Default::default() }
     }
 
     /// [(value, limbs, option)] for the push from this spot, or None.

@@ -122,6 +122,18 @@ pub fn pool_damage(b: &mut Battle, u: UnitId, why: &str) {
             let group = left.min(POOL_GROUPING);
             left -= group;
             let loc: String;
+            if b.units[u].infantry().is_some() {
+                crate::infantry_fire::struck(b, u, group, DamageType::Hazard, "", false);
+                continue;
+            }
+            if b.units[u].vehicle().is_some() {
+                crate::vehicle_crits::strike(b, u, group, DamageType::Hazard, "front", "", Default::default());
+                continue;
+            }
+            if b.units[u].proto().is_some() {
+                crate::proto::strike(b, u, group, DamageType::AreaEffect, "", true);
+                continue;
+            }
             if legs_only {
                 let legs: Vec<String> = b.units[u].leg_locations.iter().filter(|l| !b.units[u].locations[l.as_str()].destroyed).cloned().collect();
                 if legs.is_empty() {
@@ -141,6 +153,12 @@ pub fn pool_damage(b: &mut Battle, u: UnitId, why: &str) {
 
 /// A 'Mech has just entered `label`. Returns "stuck" when it bogs down.
 pub fn enter_hex(b: &mut Battle, u: UnitId, label: &str, jumped: bool, why: Option<&str>, in_phase: bool) -> Option<&'static str> {
+    if b.units[u].airborne().is_some() {
+        return None; // the ground below does nothing to it
+    }
+    if b.units[u].infantry().is_some() {
+        return None; // men set off no mines (Core p.156), bog down nowhere and walk into no fire (infantry.rs)
+    }
     b.hazards_in_phase = in_phase;
     let r = enter_hex_inner(b, u, label, jumped, why);
     b.hazards_in_phase = false;
@@ -151,7 +169,7 @@ fn enter_hex_inner(b: &mut Battle, u: UnitId, label: &str, jumped: bool, why: Op
     if b.is_destroyed(u) {
         return None;
     }
-    if !b.board.hexes.contains_key(label) {
+    if !b.board.hexes.contains_key(label) || crate::vehicle_move::lost_in(b, u, label) {
         return None;
     }
     // CORE_BUILDINGS: a landing on a roof, a displacement inside or onto one (a walk's own steps are `buildings::stepped`'s, called by the walk)
@@ -187,7 +205,7 @@ fn enter_hex_inner(b: &mut Battle, u: UnitId, label: &str, jumped: bool, why: Op
     if let Some(s) = &state {
         b.units[u].magma_entered.get_or_insert_with(Vec::new).push((label.to_string(), s.clone()));
     }
-    if state.as_deref() == Some(MAGMA_LIQUID) {
+    if state.as_deref() == Some(MAGMA_LIQUID) && !crate::vehicle_move::lost_in(b, u, label) {
         magma_burn(b, u, &why);
         if !b.is_destroyed(u) && !b.units[u].prone && !is_stuck(&b.units[u]) && bog_down_roll(b, u, label, "entering liquid magma") {
             return Some("stuck");
@@ -201,6 +219,9 @@ fn enter_hex_inner(b: &mut Battle, u: UnitId, label: &str, jumped: bool, why: Op
 
 /// The Piloting roll on entering a bog hex (p.60). True = stuck (it doesn't fall).
 pub fn bog_down_roll(b: &mut Battle, u: UnitId, label: &str, what: &str) -> bool {
+    if b.units[u].proto().is_some() {
+        return false; // it never makes a Piloting Skill Roll (TW p.59)
+    }
     let modifier = crate::piloting_rolls::preexisting_modifier(&b.units[u]) + crate::piloting_rolls::special_case_modifier(&b.units[u]) + psr_modifier(b, Some(label));
     let name = b.units[u].side_name.clone().unwrap_or_default();
     crate::piloting_rolls::name_psr(b, u, &[("magma in the hex", psr_modifier(b, Some(label)))]);
@@ -220,7 +241,7 @@ pub fn start_of_movement(b: &mut Battle, u: UnitId) {
     b.units[u].magma_entered = Some(Vec::new());
     let hex = b.units[u].hex.clone();
     b.units[u].started_in_liquid = Some(magma_at(b, hex.as_deref()).as_deref() == Some(MAGMA_LIQUID));
-    if hex.is_none() || b.is_destroyed(u) {
+    if hex.is_none() || b.is_destroyed(u) || b.units[u].airborne().is_some() {
         return;
     }
     let h = hex.clone().unwrap();
@@ -276,7 +297,7 @@ pub fn can_jump_out(m: &Mech) -> bool {
 }
 
 pub fn end_of_movement(b: &mut Battle, u: UnitId) {
-    if b.units[u].hex.is_none() || b.is_destroyed(u) {
+    if b.units[u].hex.is_none() || b.is_destroyed(u) || b.units[u].airborne().is_some() {
         return;
     }
     let prone = b.units[u].prone;

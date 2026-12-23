@@ -74,7 +74,7 @@ pub fn declare(b: &mut Battle, attacker: UnitId, target: UnitId) -> Declared {
     }
     let a_hex = hex_geometry::parse_hex_label(b.units[attacker].hex.as_deref().unwrap()).unwrap();
     let t_hex = hex_geometry::parse_hex_label(b.units[target].hex.as_deref().unwrap()).unwrap();
-    let ttmm = target_tmm(&b.units[target]);
+    let ttmm = target_tmm(&b.units[target]) + crate::mech_state::large_target_blow(&b.units[target]);
     let mode = b.units[attacker].move_mode.clone();
     let tn = to_hit(b, attacker, &mode, target, a_hex, t_hex, ttmm);
     if tn > 12 {
@@ -122,7 +122,7 @@ pub fn resolve_damage(b: &mut Battle, attacker: UnitId, target: UnitId) -> Charg
     let a_hex = hex_geometry::parse_hex_label(&a_label).unwrap();
     let t_hex = hex_geometry::parse_hex_label(&t_label).unwrap();
     let tf = hex_geometry::compass_to_facing(&b.units[target].facing).unwrap();
-    let side = crate::attack_resolution::attack_side(b, a_hex, t_hex, tf, crate::attack_resolution::standing(), crate::attack_resolution::standing()).to_string();
+    let side = crate::attack_resolution::attack_side_on(b, target, a_hex, t_hex, tf, crate::attack_resolution::standing(), crate::attack_resolution::standing()).to_string();
     let dealt = target_damage(&b.units[attacker], combat::fc_to_tmm(b.units[attacker].move_fc, false).unwrap());
     let taken = attacker_damage(&b.units[target]);
     let spikes = gear::use_spikes_in_charge(b, attacker);
@@ -130,7 +130,9 @@ pub fn resolve_damage(b: &mut Battle, attacker: UnitId, target: UnitId) -> Charg
     let (a_name, t_name) = (b.units[attacker].side_name.clone().unwrap_or_default(), b.units[target].side_name.clone().unwrap_or_default());
     b.log(format!("    Charge: {} takes {}{} ({}), {} takes {}.", t_name, dealt, if bonus != 0 { format!(" + {} (spikes, p.196)", bonus) } else { String::new() }, side, a_name, taken));
     b.event_actor(Some((attacker, "charge".to_string())));
-    let first = ma::apply_groups(b, target, dealt + bonus, "standard", &side, "Charge", false, None);
+    // a vehicle is low: it strikes a standing 'Mech's legs (TW p.148)
+    let table = if (b.units[attacker].vehicle().is_some() || crate::convert::rolls(&b.units[attacker])) && !b.units[target].prone { "kick" } else { "standard" };
+    let first = ma::apply_groups(b, target, dealt + bonus, table, &side, "Charge", false, None);
     b.event_actor(None);
     if !first.is_empty() && first.iter().any(|(_, s)| *s) {
         gear::spike_retaliation(b, attacker, &["Center Torso"]);
@@ -147,6 +149,12 @@ pub fn resolve_damage(b: &mut Battle, attacker: UnitId, target: UnitId) -> Charg
     }
     let onto = gear::raised_arm(&b.units[attacker]);
     ma::apply_groups(b, attacker, taken, "standard", "front", "Charge (attacker)", spikes, onto.as_deref());
+    for u in [attacker, target] {
+        if b.units[u].vehicle().is_some() && !b.is_destroyed(u) {
+            crate::vehicle_crits::motive_roll(b, u, "front", 0, "a charge struck home, TW p.148");
+            crate::vehicle_crits::end_of_phase(b, u); // it counts at once
+        }
+    }
     ChargeHit { attacker, target, a_label, t_label, dir: combat::direction_facing(a_hex, t_hex).unwrap() }
 }
 

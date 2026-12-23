@@ -50,6 +50,8 @@ pub struct SplitState {
     pub used: Vec<ItemId>,
     /// weapon heat already committed this phase
     pub heat: i64,
+    /// targets declared after the primary one
+    pub more: i64,
 }
 
 pub fn state_of(b: &Battle, attacker: UnitId) -> Option<&SplitState> {
@@ -71,9 +73,18 @@ pub fn record_aim(b: &mut Battle, attacker: UnitId, target: Aim, weapons: &[Item
     if let Some(s) = b.split_fire.iter_mut().find(|s| s.attacker == attacker) {
         s.used.extend_from_slice(weapons);
         s.heat += heat;
+        s.more += 1;
         return;
     }
-    b.split_fire.push(SplitState { attacker, primary: target, used: weapons.to_vec(), heat });
+    b.split_fire.push(SplitState { attacker, primary: target, used: weapons.to_vec(), heat, more: 0 });
+}
+
+/// The modifier for this secondary target. Field guns fire at several without it (TO:AUE p.123), and nothing else of their platoon fires beside
+/// them; a large support vehicle pays nothing (TW p.206; the owner, 2026-12-22, exception d).
+pub fn modifier(b: &Battle, attacker: UnitId) -> i64 {
+    let guns = state_of(b, attacker).is_some_and(|s| s.used.iter().any(|w| crate::infantry::piece(&b.units[attacker], *w).is_some()));
+    let gunner = state_of(b, attacker).is_some_and(|s| s.more < crate::convert::free_targets(&b.units[attacker])); // (IO p.133)
+    if guns || gunner || b.units[attacker].vehicle().is_some_and(|v| v.large_support()) { 0 } else { SECONDARY_MODIFIER }
 }
 
 /// Is the target in the attacker's forward arc as it stands now (after its declared twist), torso or forward legs?

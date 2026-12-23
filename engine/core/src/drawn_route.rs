@@ -46,6 +46,8 @@ pub struct UnitWalk {
     pub stand: bool,
     /// a charge's last step, into the target's hex (not walked: the unit stops next to it, but its MP count): taken off the budget, added to the total
     pub tail: i64,
+    /// what `off` paid for is done already (a change of form): it counts even when no step follows
+    pub due: bool,
 }
 
 impl UnitWalk {
@@ -53,16 +55,19 @@ impl UnitWalk {
     pub fn of(b: &Battle, u: UnitId) -> Option<UnitWalk> {
         let m = &b.units[u];
         let start = hex_geometry::state_from_label(m.hex.as_deref()?, &m.facing).ok()?;
+        // a take-off or a dive is paid for before the first step (`flight`, `dive`): it is part of `off`, and the walk itself is level
+        let (level_limit, climb) = crate::mech_state::ground_limit(m).level_flight();
         Some(UnitWalk {
             blocked: blocked_set(&m.blocked_hex),
-            level_limit: crate::mech_state::ground_limit(m),
+            level_limit,
             walk: compute_walk_mp(m),
             run: compute_running_mp(m),
             start,
-            off: 0,
+            off: climb,
             entered: None,
             stand: false,
             tail: 0,
+            due: crate::convert::first_cost(m) > 0,
         })
     }
 
@@ -70,7 +75,7 @@ impl UnitWalk {
     pub fn of_standup(b: &Battle, u: UnitId, facing: i64, left: i64) -> Option<UnitWalk> {
         let m = &b.units[u];
         let (x, y, _) = hex_geometry::state_from_label(m.hex.as_deref()?, &m.facing).ok()?;
-        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: crate::mech_state::ground_limit(m), walk: b.stand_walk_of(u), run: left, start: (x, y, facing), off: 0, entered: None, stand: true, tail: 0 })
+        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: crate::mech_state::ground_limit(m), walk: b.stand_walk_of(u), run: left, start: (x, y, facing), off: 0, entered: None, stand: true, tail: 0, due: false })
     }
 
     /// The mode of a move that has cost `total` MP (the whole move, the entering step and a charge's last step counted): a move after a stand
@@ -79,8 +84,13 @@ impl UnitWalk {
         if self.stand {
             crate::move_options::stand_mode(total, self.walk)
         } else {
-            crate::combat::classify_movement_mode(total + self.off + self.tail, self.walk)
+            crate::combat::classify_movement_mode(self.whole(total), self.walk)
         }
+    }
+
+    /// What a route of `total` MP costs in all. One that takes no step at all leaves the unit as it is: no take-off, no dive.
+    pub fn whole(&self, total: i64) -> i64 {
+        if total == 0 && self.entered.is_none() && !self.due { self.tail } else { total + self.off + self.tail }
     }
 
     /// The walk a pick's route was drawn for: from where the unit stands, from its edge hex, or from the facing it stood in.
@@ -101,7 +111,7 @@ impl UnitWalk {
         if off > run {
             return None;
         }
-        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: crate::mech_state::ground_limit(m), walk: compute_walk_mp(m), run, start, off, entered: Some(start), stand: false, tail: 0 })
+        Some(UnitWalk { blocked: blocked_set(&m.blocked_hex), level_limit: crate::mech_state::ground_limit(m), walk: compute_walk_mp(m), run, start, off, entered: Some(start), stand: false, tail: 0, due: false })
     }
 
     /// Every edge hex and facing the unit could walk on at (not a blocked hex, the step in affordable).
@@ -280,7 +290,7 @@ pub fn reach_back(b: &Battle, uw: &UnitWalk, chain: &Chain, back: bool) -> Vec<E
         path.extend(t.path(state, leg_mp).into_iter().map(|(name, st, mm)| (name, st, spent + mm)));
         let Some((walked, steps)) = replay(b, uw, &path) else { continue };
         let (Ok(hex), Ok(facing)) = (hex_geometry::hex_label(x, y), hex_geometry::facing_to_compass(f2)) else { continue };
-        out.push(End { state, hex, facing, mode, mp: total + uw.off, path, walked, steps });
+        out.push(End { state, hex, facing, mode, mp: uw.whole(total) - uw.tail, path, walked, steps });
     }
     out
 }
@@ -323,7 +333,7 @@ fn finish_with(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[boo
     let mut path = route.clone();
     path.extend(t.path(state, total - spent).into_iter().map(|(name, st, mm)| (name, st, spent + mm)));
     let (walked, steps) = replay(b, uw, &path).ok_or("the route is not walkable")?;
-    let total = walked.mp + uw.off + uw.tail;
+    let total = uw.whole(walked.mp);
     let mode_name = uw.mode_of(walked.mp);
     let run = mode_name == "Run";
     let (ea, er, eh) = uw.entry_gate(b);
@@ -340,6 +350,7 @@ fn finish_with(b: &Battle, uw: &UnitWalk, waypoints: &[(i64, i64)], backs: &[boo
             route: Some(steps),
             entry: uw.entered,
             stand: if uw.stand { Some((uw.start.2, uw.run)) } else { None },
+            on: None,
         },
         psrs: walked.always_psrs + ea + if run { walked.run_psrs + er } else { 0 },
         hazard: walked.hazard + eh,

@@ -188,14 +188,19 @@ pub fn mined_hexes(b: &Battle, u: UnitId) -> Vec<(i64, i64)> {
 pub fn aims(b: &mut Battle, attacker: UnitId, target: UnitId, usable: &[ItemId], distance: i64, pre_tn: i64, side: &str, cover: i64, adjust: &crate::attack_resolution::Adjuster) -> Option<String> {
     use crate::attack_resolution::aimed_tn_adjust;
     use crate::fire_modes::TnAdjust;
-    if !on(b, "HYDRA_AIM") || !crate::mech_state::is_immobile(&b.units[target]) {
+    if !on(b, "HYDRA_AIM") || !crate::mech_state::is_immobile(&b.units[target]) || b.units[target].infantry().is_some() || b.units[target].proto().is_some() {
         return None;
     }
     let vital = vital_places(b, target, side);
     let life = crate::orchestrator::effective_hp(b, target);
     let moved = b.units[attacker].movement_heat;
     let budget = crate::heat::weapon_heat_budget(b, attacker, moved);
-    let rolls = |place: &str| crate::hit_location::table_for(side).iter().filter(|(_, l)| *l == place).map(|(r, _)| 6 - (r - 7).abs()).sum::<i64>() as f64 / 36.0;
+    let spread = b.units[target].vehicle().map(|v| crate::vehicle_tables::spread(v, side));
+    let on_mech = |place: &str| crate::hit_location::table_for(side).iter().filter(|(_, l)| *l == place).map(|(r, _)| 6 - (r - 7).abs()).sum::<i64>() as f64 / 36.0;
+    let rolls = |place: &str| match &spread {
+        Some(s) => s.iter().filter(|(l, _)| *l == place).map(|(_, p)| p).sum(),
+        None => on_mech(place),
+    };
     let mut best: Option<(f64, String)> = None;
     for aim in vital.iter().map(|(l, _)| l.clone()) {
         let mut adj = adjust.clone();
@@ -269,7 +274,8 @@ fn vital_places(b: &Battle, target: UnitId, side: &str) -> Vec<(String, i64)> {
             continue;
         }
         let engine = m.crits.get(place).map_or(0, |s| s.iter().filter(|x| matches!(x, crate::equipment::Slot::Name(n) if n == "Engine")).count() as i64);
-        if place != "Center Torso" && place != "Head" && (engine == 0 || m.engine_hits + engine < crate::mech_state::engine_hits_to_destroy(m)) {
+        // the loss of any location is the loss of a vehicle (TW p.193)
+        if m.vehicle().is_none() && place != "Center Torso" && place != "Head" && (engine == 0 || m.engine_hits + engine < crate::mech_state::engine_hits_to_destroy(m)) {
             continue;
         }
         let armor = if side == "rear" { l.rear_armor.unwrap_or(l.armor) } else { l.armor };
