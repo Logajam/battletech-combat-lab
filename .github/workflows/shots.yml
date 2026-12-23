@@ -1,0 +1,30 @@
+name: shots
+on:
+  push:
+    branches: [wip/type-menu-shots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: rustup toolchain install stable --profile minimal
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: engine, shared-key: web }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install -g playwright && npx playwright install --with-deps chromium
+      - run: cd engine && cargo build --release -p combatlab
+      - run: |
+          mkdir -p /tmp/out /tmp/old && git archive origin/main engine/lab/web | tar -x -C /tmp/old
+          export NODE_PATH=$(npm root -g) BTSIM_ROOT=$PWD
+          cp wip/shots.js /tmp/shots.js
+          engine/target/release/combatlab --no-browser --port 8901 --web /tmp/old/engine/lab/web &
+          engine/target/release/combatlab --no-browser --port 8902 --web $PWD/engine/lab/web &
+          sleep 15
+          node /tmp/shots.js 8901 before /tmp/out; node /tmp/shots.js 8902 after /tmp/out
+          cd /tmp/out && ls -la && git init -q -b p && git add . && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "Pictures (throwaway)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" p:wip/type-menu-pictures
