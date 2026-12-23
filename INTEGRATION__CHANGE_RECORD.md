@@ -1,3 +1,7 @@
+### 2026-12-23 (CR-WATCH-CARDS-2) - A replay's unit cards have the pilot and the MP (REVIEW PENDING (higher-level model))
+Found in a last look at CR-WATCH-CARDS: in a replay the cards read "Pilot ? / ?, Move 0/0", as the Status tab there always had. CAUSE: the battle's record never held them. Now its unit list has gunnery and piloting, and every step each unit's MP as it stood then (`mp`, `history.rs`); the page reads them for a replay and
+for a past step of REC, where the MP shown was the present one (`tt_layer.js` `stateOf`). A replay recorded before today shows "?" for both. Battles unchanged. Check: `tests/check_web_watch.py`.
+
 ### 2026-12-23 (CR-WATCH-CARDS) - Watching a battle, the wings show both teams' unit cards (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "Spectating mode. Need a way to show expanded team unit sumaries in the wings or the inspector. (They're very blank naturally, may as well fill them up with expanded placards.)"; 2026-12-20: "a way to for the observer to keep track of 2 teams at once (And they can rotate through if there are additional teams.)"
 WHY THEY WERE BLANK: the wings show "mine" or "selected", and a person who only watches has neither.
