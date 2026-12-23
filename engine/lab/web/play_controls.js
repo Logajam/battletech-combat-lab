@@ -123,7 +123,7 @@ function act0(t, kind, info = {}) {
     case "nextunit": stepStrip("m", 1); break;
     case "chip": { const id = +d.u, u = unit(id); if (!u) return; if (kind === "long") { openInsp("Unit", u.hex, id, `${u.name} in the strip`); return; } chipTap(id); return; }
     case "inspect": if (UI.insp && UI.insp.open) { UI.insp.open = 0; chrome(); return; }   // a second press closes it (prompt 2.2)
-      if (UI.last) { const L = UI.last; openInsp(L.kind === "unit" ? "Unit" : "Hex", L.kind === "unit" ? (unit(L.id) || {}).hex : L.l, L.kind === "unit" ? L.id : null, "the Last line"); } return;
+      if (UI.last) { const L = UI.last; openInsp(L.kind === "unit" ? "Unit" : "Hex", L.kind === "unit" ? (unit(L.id) || {}).hex : L.l, L.kind === "unit" ? L.id : null, "the Last line"); } else if (noSeat()) openInsp("Team", null, null, ""); return;
     case "report": UI.menu = false; toggleReport(); return;
     case "bug-report": UI.menu = false; drawMenu(); if (window.BUGREPORT) BUGREPORT.ready().then(problemCard); else problemCard(); return;
     case "report-close": closeReport(); return;

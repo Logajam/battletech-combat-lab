@@ -1,0 +1,22 @@
+name: shots
+on:
+  push:
+    branches: [claude/watch-team-cards-shots]
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: engine, shared-key: web, save-if: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install -g playwright && npx playwright install --with-deps chromium
+      - run: cargo build --release --manifest-path engine/Cargo.toml -p combatlab
+      - run: cp engine/core/tests/vehicles/*.blk data/ && mkdir -p out && NODE_PATH=$(npm root -g) node shots.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: out }
