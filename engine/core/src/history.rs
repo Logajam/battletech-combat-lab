@@ -182,9 +182,7 @@ impl History {
                     (loc.clone(), json!([get(&m.max_armor), get(&m.max_rear_armor), get(&m.max_structure)]))
                 })
                 .collect();
-            mechs.insert(
-                side.clone(),
-                json!({
+            let mut entry = json!({
                     "name": format!("{} {}", m.chassis, m.model).trim(),
                     "bot": m.bot,
                     "tons": m.mass,
@@ -194,8 +192,11 @@ impl History {
                     "max_hp": crate::attack_resolution::total_hp(m).to_json(),
                     "locations": m.locations.keys().collect::<Vec<_>>(),
                     "max": max,
-                }),
-            );
+                });
+            if let Some(kind) = crate::unit_card::fixed(m) {
+                entry["kind"] = kind;
+            }
+            mechs.insert(side.clone(), entry);
             let team = m.team.clone().unwrap_or_else(|| side.clone());
             if !team_order.contains(&team) {
                 team_order.push(team.clone());
@@ -302,6 +303,10 @@ pub fn unit_state(b: &Battle, u: usize) -> Value {
     // they are, so the records of every other step stay as they were
     if crate::arcs::current_action(m).flip {
         out["flip"] = json!(true);
+    }
+    // a unit that is no 'Mech: what only its kind has (unit_card.rs)
+    if let Some(other) = crate::unit_card::state(b, u) {
+        out["ut"] = other;
     }
     out
 }

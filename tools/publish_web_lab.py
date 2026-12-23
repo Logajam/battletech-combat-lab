@@ -57,7 +57,7 @@ def main(argv):
     if not os.path.exists(os.path.join(WEB, "battlerom.wasm")):
         raise SystemExit("no build: run tools/build_web_lab.py")
     # the checks: text files carry no email address; nothing but the expected files
-    expected = {"manifest.json", "icon-192.png", "icon-512.png", "logo.svg", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "index.html", "play.html", "app_height.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "boardart.js", "lab_log.js", "bug_report.js", "weapon_names.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "sprites", "sounds", "three.min.js", "playworker.js", "kept_runs.js", "coi.js", "coi-sw.js", "lab.css", "lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_breakdown.js", "lab_editor.js", "lab_start.js", "manual.js", "manual_dates.json", "custom_units.js", "online.js", "lab_online.js", "engine.js", "wasmio.js", "worker.js", "battlerom.wasm", "catalog.json", "data.pack.gz",
+    expected = {"manifest.json", "icon-192.png", "icon-512.png", "logo.svg", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "index.html", "play.html", "app_height.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "boardart.js", "lab_log.js", "bug_report.js", "weapon_names.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "sprites", "spritemap_units.js", "sprites_units", "units.pack.gz", "units.pack.b64.txt", "catalog_units.json", "sounds", "three.min.js", "playworker.js", "kept_runs.js", "coi.js", "coi-sw.js", "lab.css", "lab.js", "lab_types.js", "play_types.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_breakdown.js", "lab_editor.js", "lab_start.js", "manual.js", "manual_dates.json", "custom_units.js", "online.js", "lab_online.js", "engine.js", "wasmio.js", "worker.js", "battlerom.wasm", "catalog.json", "data.pack.gz",
                 "data.pack.b64.txt", "defaults.json", "options.json", "mekbay_units.json", "availability.json", "build.json"}
     names = set(os.listdir(WEB))
     if names - expected:
@@ -70,7 +70,8 @@ def main(argv):
                 raise SystemExit(f"NOT PUBLISHED: {n} holds an email address: {found[:3]}")
     work = tempfile.mkdtemp(prefix="publish_web_")
     shutil.copytree(WEB, work, dirs_exist_ok=True)
-    os.remove(os.path.join(work, "data.pack.b64.txt")) if os.path.exists(os.path.join(work, "data.pack.b64.txt")) else None
+    for n in ("data.pack.b64.txt", "units.pack.b64.txt"):
+        os.remove(os.path.join(work, n)) if os.path.exists(os.path.join(work, n)) else None
     if not os.path.exists(os.path.join(work, "data.pack.gz")):
         raise SystemExit("NOT PUBLISHED: no data.pack.gz (build without --b64 only, or restore it)")
     open(os.path.join(work, ".nojekyll"), "w").close()          # no Jekyll processing: serve the files as they are

@@ -12,6 +12,8 @@ What it does:
      standard 16x17") and only units the engine can play and whose equipment it models (units with unmodeled equipment are left out; Daniel, 2026-11-15);
   4. strips the fluff from unit files (history, overview, capabilities, deployment, manufacturers: lines the engine
      never reads; tests/check_web_lab.py plays the same battles with and without to prove it);
+     Every unit that is not a plain 'Mech (the entries with a `kind`) goes into files of its own, units.pack.gz and catalog_units.json, which the page
+     fetches only when the VEHICLES setting is on: the first download stays as it is;
   5. writes data.pack.gz (every unit and board in one gzip block: per file name length, name, content length, content,
      4 + 4 bytes little-endian, as the desktop's unit pack), catalog.json (the lists), the pages and the module.
 """
@@ -88,7 +90,7 @@ def main():
                 time.sleep(0.5)
         else:
             sys.exit("the desktop Lab did not start")
-        units = ask(a.port, "list_units")["units"]
+        units = ask(a.port, "list_units", {"others": True})["units"]
         # the unit picker shows the chassis and the model in their own columns: a list without them is a stale or broken build
         split = sum(1 for u in units if u.get("chassis"))
         if split < 0.95 * len(units):
@@ -99,11 +101,14 @@ def main():
     # the files
     data = os.path.join(ROOT, "data")
     meks = zipfile.ZipFile(os.path.join(data, "meks.zip"))
+    others = zipfile.ZipFile(os.path.join(data, "units.zip"))
     maps = zipfile.ZipFile(os.path.join(data, "maps.zip"))
 
     def unit_text(i):
         if i.startswith("meks/"):
             return meks.read(i).decode("utf-8", "replace")
+        if i.startswith("units/"):
+            return others.read(i).decode("utf-8", "replace")
         return open(os.path.join(data, i), encoding="utf-8", errors="replace").read()
 
     def board_text(i):
@@ -116,11 +121,12 @@ def main():
     # gives each unit (engine/lab/src/describe.rs): an equipment item it does not know, an armor or structure type it does not
     # model (industrial, commercial, primitive...), or equipment whose special rules are only partly modelled.
     UNMODELED = ("unrecognized component", "unrecognized global armor type", "unrecognized armor type", "unrecognized structure type",
-                 "equipment with special rules not yet fully modeled")
+                 "equipment with special rules not yet fully modeled", "no effect in play yet")
     unmodeled = [u for u in units if u.get("ok") and any(k in w for w in u.get("warnings", []) for k in UNMODELED)]
     skip = {u["id"] for u in unmodeled}
-    kept_units = [u for u in units if u.get("ok") and u["id"] not in skip]
-    print(f"left out for unmodeled equipment: {len(unmodeled)} units")
+    playable = [u for u in units if u.get("ok") and u["id"] not in skip]
+    kept_units, kept_others = [u for u in playable if not u.get("kind")], [u for u in playable if u.get("kind")]
+    print(f"left out for unmodeled equipment: {len(unmodeled)} units ({sum(1 for u in unmodeled if u.get('kind'))} of them not 'Mechs)")
     # boards: the standard 16x17 sheet (Daniel, 2026-11-14), plus the 50x50 blank map (BigBlank, Daniel 2026-11-17); and none
     # with terrain the engine does not play yet (Daniel, 2026-11-17: "Maps that have non functional bits (Bridges, elevators)
     # should be excluded from the web version"): bridges, fuel tanks, elevators (engine/core/src/terrain_rules.rs
@@ -154,33 +160,42 @@ def main():
         s = strip_fluff(t)
         raw += len(t); stripped += len(s)
         files.append((u["id"], s))
+    other_files = [(u["id"], strip_fluff(unit_text(u["id"]))) for u in kept_others]
     for b in kept_boards:
         files.append((b["id"], board_text(b["id"])))
     print(f"unit files {raw/1e6:.1f} MB -> {stripped/1e6:.1f} MB after the fluff")
-    block = bytearray()
-    for name, text in files:
-        n, t = name.encode(), text.encode()
-        block += struct.pack("<I", len(n)) + n + struct.pack("<I", len(t)) + t
+    def pack(files):
+        block = bytearray()
+        for name, text in files:
+            n, t = name.encode(), text.encode()
+            block += struct.pack("<I", len(n)) + n + struct.pack("<I", len(t)) + t
+        return gzip.compress(bytes(block), 9, mtime=0)
     out = a.out
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
-    packed = gzip.compress(bytes(block), 9, mtime=0)
+    packed = pack(files)
     with open(os.path.join(out, "data.pack.gz"), "wb") as f:
         f.write(packed)
+    packed_others = pack(other_files)
+    with open(os.path.join(out, "units.pack.gz"), "wb") as f:
+        f.write(packed_others)
+    json.dump({"units": kept_others}, open(os.path.join(out, "catalog_units.json"), "w"), separators=(",", ":"))
     if a.b64:
         import base64
         open(os.path.join(out, "data.pack.b64.txt"), "w").write(base64.b64encode(packed).decode())
+        open(os.path.join(out, "units.pack.b64.txt"), "w").write(base64.b64encode(packed_others).decode())
     # a unit's list entry without what only the desktop's own pages use is the same; keep the entry whole
     catalog = {"units": kept_units, "boards": kept_boards,
                "info": {"bots": info["bots"], "default_board": info["default_board"], "skill_table": info["skill_table"]}}
     json.dump(catalog, open(os.path.join(out, "catalog.json"), "w"), separators=(",", ":"))
     shutil.copy(os.path.join(engine, "defaults", "config.json"), os.path.join(out, "defaults.json"))
-    for n in ("manifest.json", "icon-192.png", "icon-512.png", "logo.svg", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "index.html", "play.html", "app_height.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "boardart.js", "lab_log.js", "bug_report.js", "weapon_names.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "three.min.js", "lab.css", "lab.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_breakdown.js", "lab_editor.js", "lab_start.js", "manual.js", "custom_units.js", "online.js", "lab_online.js", "options.json", "mekbay_units.json", "availability.json"):
+    for n in ("manifest.json", "icon-192.png", "icon-512.png", "logo.svg", "icon-maskable-192.png", "icon-maskable-512.png", "apple-touch-icon.png", "favicon-32.png", "index.html", "play.html", "app_height.js", "play.js", "play_map.js", "play_fx.js", "play_panels.js", "play_questions.js", "play_playback.js", "play_sound.js", "play_controls.js", "play_report.js", "tt_layer.js", "perf_rec.js", "boardart.js", "lab_log.js", "bug_report.js", "weapon_names.js", "mapview.js", "tabletop.js", "mechsprites.js", "spritemap.js", "spritemap_units.js", "three.min.js", "lab.css", "lab.js", "lab_types.js", "play_types.js", "lab_units.js", "lab_options.js", "lab_map.js", "lab_results.js", "lab_breakdown.js", "lab_editor.js", "lab_start.js", "manual.js", "custom_units.js", "online.js", "lab_online.js", "options.json", "mekbay_units.json", "availability.json"):
         shutil.copy(os.path.join(engine, "lab", "web", n), os.path.join(out, n))
     # MegaMek's own picture of every stock 'Mech (tools/make_mechsprites_all.py), loaded one at a time by the 3D view; unchanged, with their credit file
     # the sound list and its clips (play_sound.js; tests/check_sounds.py)
     shutil.rmtree(os.path.join(out, "sounds"), ignore_errors=True); shutil.copytree(os.path.join(engine, "lab", "web", "sounds"), os.path.join(out, "sounds"))
     shutil.rmtree(os.path.join(out, "sprites"), ignore_errors=True); shutil.copytree(os.path.join(engine, "lab", "web", "sprites"), os.path.join(out, "sprites"))
+    shutil.copytree(os.path.join(engine, "lab", "web", "sprites_units"), os.path.join(out, "sprites_units"))
     for n in ("wasmio.js", "kept_runs.js", "engine.js", "worker.js", "playworker.js", "coi.js", "coi-sw.js"):
         shutil.copy(os.path.join(engine, "wasm", "web", n), os.path.join(out, n))
     shutil.copy(wasm, os.path.join(out, "battlerom.wasm"))
@@ -215,7 +230,7 @@ def main():
 # keep each file for 10 minutes, and each file was cached on its own: a page loaded soon after a publish could run new scripts with the old engine,
 # or old scripts with the new one. Every script, style sheet and engine file the pages load is asked for with the build's name after it
 # ("?v=<sha>"), so a page runs one build whole. coi-sw.js keeps its plain name (a service worker's address is its identity).
-STAMPED = ("battlerom.wasm", "data.pack.gz", "data.pack.b64.txt", "catalog.json", "defaults.json", "playworker.js", "worker.js", "wasmio.js")
+STAMPED = ("battlerom.wasm", "data.pack.gz", "data.pack.b64.txt", "units.pack.gz", "units.pack.b64.txt", "catalog.json", "catalog_units.json", "defaults.json", "playworker.js", "worker.js", "wasmio.js")
 
 
 def stamp_build(out, sha):
