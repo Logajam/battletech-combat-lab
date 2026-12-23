@@ -236,6 +236,7 @@ async function pbMove(it) {
   await pbWait(PB_LEAD); await pbSettle(PB_SWING_MAX);
   const per = path ? Math.min(PB_HEX, PB_MOVE_CAP / hops.length) : PB_JUMP;
   let n = 0;
+  const flown = PT.flownAt(me, end);   // a VTOL flies level: over each hex its height above the ground is worked out again (it rose and fell with every hill and roof)
   for (const h of hops) {
     if (PB.skip) return;
     // A JUMP (Daniel, 2026-12-16: jumps hop) is one arc from where it took off to where it lands, the camera along it, then the piece lands
@@ -243,7 +244,7 @@ async function pbMove(it) {
     if (h.jump && me.hex) {
       if (jumped) pbHook(PB.jumpstart, { unit: st.unit, from: me.hex, to: h.hex, mode, ms: PB_JUMP / PB.speed });
       await pbGrow({ a: me.hex, b: h.hex, kind: "jump" }, PB_JUMP); PB.anim = null; if (PB.skip) return; }
-    pbSet(st.unit, { hex: h.hex, facing: h.facing });
+    pbSet(st.unit, { hex: h.hex, facing: h.facing, ...(flown == null ? {} : { ut: { ...me.ut, level: PT.over(h.hex, flown) } }) });
     if (!h.turn) { n++; pbHook(PB.footstep, { unit: st.unit, hex: h.hex, n, mode, jump: jumped, tons: me.tons, hexes: hops.length }); }
     else pbHook(PB.turnstep, { unit: st.unit, hex: h.hex, mode });
     redraw(); PB.aim = { a: h.hex, t: 0 };
