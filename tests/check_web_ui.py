@@ -255,6 +255,11 @@ const { chromium } = require('playwright');
     const someOpts = await p.locator("#page-options .opt:visible").count();
     check("the Options search narrows the list", someOpts >= 1 && someOpts < allOpts, `${allOpts} -> ${someOpts}`);
     await p.fill("#opt-search", "");
+    // the two building options: "Turning on one turns off the other." (the owner, 2026-12-22); the class reading goes with either
+    const bld = async () => { await p.waitForTimeout(150); return p.evaluate(() => [document.getElementById("opt-CORE_BUILDINGS").checked, document.getElementById("opt-HYBRID_BUILDINGS").checked, !document.getElementById("opt-BUILDING_CLASSES").disabled].join()); };
+    const flip = (k) => p.evaluate((x) => document.getElementById("opt-" + x).click(), k);
+    const b0 = await bld(); await flip("CORE_BUILDINGS"); const b1 = await bld(); await flip("HYBRID_BUILDINGS"); const b2 = await bld(); await flip("CORE_BUILDINGS"); const b3 = await bld(); await flip("CORE_BUILDINGS"); const b4 = await bld();
+    check("Core buildings and Hybrid buildings turn each other off", [b0, b1, b2, b3, b4].join(" ") === "false,false,false true,false,true false,true,true true,false,true false,false,false", [b0, b1, b2, b3, b4].join(" "));
 
     // the team strip, Remove team, an empty bot team, and the Play / Run button (Daniel, 2026-12-02)
     await p.click("#tab-units");
