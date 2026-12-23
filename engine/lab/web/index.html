@@ -82,7 +82,7 @@
         <div class="filters">
           <label for="ub-name">Name <input type="search" id="ub-name" placeholder="e.g. atlas"></label>
           <label for="ub-source" id="ub-source-wrap" hidden>Source <select id="ub-source"><option value="library">Library</option></select></label>
-          <label for="ub-class">Weight class <select id="ub-class"><option value="">Any</option><option value="light">Light (20-35 t)</option><option value="medium">Medium (40-55 t)</option><option value="heavy">Heavy (60-75 t)</option><option value="assault">Assault (80-100 t)</option><option value="superheavy">Super-heavy</option></select></label>
+          <label for="ub-class">Weight class <select id="ub-class"><option value="">Any</option><option value="light">Light (up to 35 t)</option><option value="medium">Medium (40-55 t)</option><option value="heavy">Heavy (60-75 t)</option><option value="assault">Assault (80-100 t)</option><option value="superheavy">Super-heavy</option></select></label>
         </div>
         <div class="filters add-to">
           <label for="ub-addto">Add to <select id="ub-addto"></select></label>
@@ -92,6 +92,7 @@
           <input type="file" id="ub-fileinput" multiple hidden>
           <button class="btn" id="ub-adv-btn">Advanced search&hellip;</button>
         </div>
+        <div class="note" id="cu-more" hidden><span></span> <button type="button" class="btn small">Switch it on</button></div>
         <div class="list sunken ub-list" id="ub-lib"><table id="ub-list"><thead></thead><tbody></tbody></table></div>
         <div class="list sunken ub-list" id="cu-wrap" hidden><table id="cu-list" class="leaves"><thead><tr><th class="eyeh" title="Click an eye to open that unit's sheet"></th><th>Type</th><th>Unit</th><th>Model</th><th>Tons</th><th>BV</th><th>By</th></tr></thead><tbody></tbody></table></div>
         <div class="note" id="cu-count"></div><div class="note" id="cu-status" role="status"></div>
@@ -282,7 +283,7 @@
       <fieldset class="acct" id="acct-mordel">
         <legend>Mordel.Net</legend>
         <p class="note" id="mo-status">Not linked.</p>
-        <p class="note">Paste your own API key (Mordel.Net: your profile, then API Key). It is kept in this browser only and sent only to mordel.net. Your own mechs, private ones too, load by themselves when the page opens (at most once a day).</p>
+        <p class="note">Paste your own API key (Mordel.Net: your profile, then API Key). It is kept in this browser only and sent only to mordel.net. Your own units, private ones too, load by themselves when the page opens (at most once a day).</p>
         <div class="filters">
           <label for="mo-key"><span>API key</span> <input type="password" id="mo-key" placeholder="mn_..." autocomplete="off" spellcheck="false"></label>
           <button class="btn" id="mo-link">Link</button> <button class="btn" id="mo-refresh">Refresh now</button> <button class="btn" id="mo-forget">Forget key</button>
@@ -305,6 +306,7 @@
           <button class="btn" id="mb-add">Add</button>
         </div>
       </fieldset>
+      <div class="note" id="cu-more2" hidden><span></span> <button type="button" class="btn small">Switch it on</button></div>
       <pre class="note cu-notes" id="cu-notes"></pre>
     </div>
   </div>

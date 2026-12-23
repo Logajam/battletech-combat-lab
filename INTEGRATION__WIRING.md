@@ -130,7 +130,7 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 - `branch`: handler play_controls.js:118; sent play.js:101
 - `bug-report`: handler play_controls.js:128; sent -
 - `camfollow`: handler play_controls.js:240; sent play_panels.js:1095
-- `card-close`: handler play_controls.js:131; sent play_controls.js:358, play_map.js:174
+- `card-close`: handler play_controls.js:131; sent play_controls.js:358, play_map.js:176
 - `cfm`: handler play_controls.js:108; sent play_controls.js:444
 - `charge-w`: handler play_controls.js:202; sent play_panels.js:893
 - `chip`: handler play_controls.js:124; sent play_panels.js:36, play_panels.js:40, play_panels.js:1030
@@ -294,15 +294,15 @@ HANDLER = a `case` in play_controls.js; SENT = elements that carry the action. A
 ## 6. Play page options (`O.NAME`, stored by `pref`)
 
 - `O.look`: play.js:147, play_controls.js:231, play_panels.js:1102, play_panels.js:1162, play_report.js:418
-- `O.cvd`: play.js:30, play.js:31, play.js:32, play.js:33, play_controls.js:232, play_map.js:177, play_panels.js:1103, play_panels.js:1163 (+3)
+- `O.cvd`: play.js:30, play.js:31, play.js:32, play.js:33, play_controls.js:232, play_map.js:179, play_panels.js:1103, play_panels.js:1163 (+3)
 - `O.rings`: play_controls.js:253, play_panels.js:1103, play_panels.js:1163, play_questions.js:1337
 - `O.los`: play_controls.js:252, play_panels.js:1103, play_panels.js:1163, play_questions.js:1367
 - `O.dbg`: play_controls.js:237, play_panels.js:234, play_panels.js:243, play_panels.js:1107, play_panels.js:1164
 - `O.ids`: play_controls.js:238, play_panels.js:262, play_panels.js:1107, play_panels.js:1164
 - `O.labels`: play_controls.js:254, play_map.js:45, play_panels.js:1103, play_panels.js:1163, play_questions.js:44
 - `O.dice`: play_controls.js:236, play_panels.js:1163, play_report.js:379
-- `O.atk`: play_controls.js:235, play_map.js:369, play_panels.js:1103, play_panels.js:1163
-- `O.fx`: play_controls.js:233, play_fx.js:184, play_map.js:310, play_map.js:360, play_panels.js:1103, play_panels.js:1163
+- `O.atk`: play_controls.js:235, play_map.js:371, play_panels.js:1103, play_panels.js:1163
+- `O.fx`: play_controls.js:233, play_fx.js:184, play_map.js:312, play_map.js:362, play_panels.js:1103, play_panels.js:1163
 - `O.fxb`: play_controls.js:234, play_fx.js:22, play_panels.js:1103, play_panels.js:1163
 - `O.help`: play_controls.js:251, play_panels.js:1103, play_report.js:418
 

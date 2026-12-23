@@ -1,7 +1,3 @@
-### 2026-12-23 (CR-SLOW-DRAG-2) - A drag on a busy page is not a long press, second part (REVIEW PENDING (higher-level model))
-`check_web_tabletop.py` failed again on the drag that CR-SLOW-DRAG covers, on two branches that had not touched it. CAUSE: with every core busy the finger's moves can reach the page later than the one frame the long press waited for them. 45 drags twice over on a loaded machine: 3 of 90 opened the inspector. FIX (`play_map.js` `hold`, `HOLD_LATE`): a timer that fires more than 0.1 s late says that the
-page was stopped, and the finger gets a quarter second more before it counts as held. The same test: 0 of 90. A long press on a page that keeps up opens as fast as before.
-
 ### 2026-12-23 (CR-FLYERS-SEEN) - A VTOL shows its level, and the camera can look up at it (REVIEW PENDING (higher-level model))
 The owner, 2026-12-23: "A vtol's stand needs a what level the vtol is at marker (right under the vtol)"; "Mouse control for moving the camera vertically? (I'm trying left and right mouse button at the same time.)  The bot decided to fly it's vtols higher then i can see easily.  (Or below the placard in 2D mode.)" Page code only; two commits, each can be backed out alone.
 **1. The level marker.** A plate, "Level 12" (a submarine: "Depth 2"), on the stand right under the base in 3D and under the placard in the flat map (`play_map.js` `levelMark`). The number is the map's own level, the one the hexes and the up / down arrows use. The tiny "+9" beside the unit (height over the hex below it, a different number from the arrows') is gone from the map; the panels say the level too. In 3D it has a
@@ -11,6 +7,30 @@ height (`tabletop.js` `cam.ty`): a tap on a flyer, the framings and the playback
 **Same cause, also fixed:** a VTOL's height over the ground was kept while a move was played back, so it rose and fell with every hill and roof it passed; it flies level now (`play_types.js` `flownAt`). The preview of a planned move stood at the old hex's height; it stands at the planned level. A flyer's placard lay on the ground with a long line up; it stands beside the flyer.
 NOT DONE: attack lines still start and end at the hex under a flyer (backlog 2a).
 CHECKED: new `check_web_flyers.py` (skyscraper map, phone and desktop).
+
+### 2026-12-23 (CR-SLOW-DRAG-2) - A drag on a busy page, once more (REVIEW PENDING (higher-level model))
+`check_web_tabletop.py`'s busy drag still opened the inspector in 2 of 3 public runs, on `main`'s own page too. CAUSE: CR-SLOW-DRAG waits one frame for the finger's moves, and after a long block the browser does not always hand them all over before that frame. FIX (`play_map.js` `hold`): when the long press's timer comes more than 0.1 s late, the page was busy, and the press waits 0.15 s more; on a page that keeps up nothing changes.
+
+### 2026-12-23 (CR-MORDEL-VEHICLES) - Mordel.Net's vehicles and ProtoMechs load; Moves as and Kind work over a linked account (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "Linking my Mordel account is only giving me access to my mechs according to the refresh message. I need my tanks too." and "tried to filter by "Move as VTOL" no vtols showed up."
+- CAUSE of the first: the page asked Mordel.Net for 'Mechs alone (`type=bm,im`), written when the engine played nothing else, and nothing said that units were left out. It asks for all four of Mordel's types now (`bm`, `im`, `cv`, `pm`; it has no infantry or battle armor). A list saved by the older page is asked for again at once instead of a day later.
+- CAUSE of the second: with Source on All (the choice an account starts on) the library's rows are short copies without `kind` and `hull`, and the filters looked at the row, so EVERY Moves as and Kind came up empty. They look at the library's own entry now (`lab_types.js` `fits`). The same gap in a unit's own .blk text: `facts` never said "combat" or "support".
+- COMBINED ARMS OFF: such units stay out, as everywhere; the accounts window and the picker count them ("Not shown, because Combined Arms is off: 12 vehicles from Mordel.Net") beside a button that switches it on. A single vehicle added by its address asks, as a MekBay force does.
+- THE PICKER: each type says how many units of the Source it has; a type, a way of moving or a kind that could match nothing is greyed out. An account alone opens on All types. Mordel's list does not say how a vehicle moves, so the first use of those two filters reads the vehicles' files (one request each, kept). Rows ticked under one type are added also when another is on show.
+  Weight class Light now takes vehicles under 20 tons in the library list too, as the account list did.
+- NOT PLAYED: a unit the engine refuses (a rail vehicle, an unknown item) is named with the reason when it is added.
+- ENGINE: `parse_blk` takes MegaMek's older type words (Surface, Naval, Hydrofoil; ProtoMech), which MegaMek itself still reads. No rule changed: `rules_cert --mine` has nothing due.
+CHECKED: `check_web_custom.py` 6d: every Moves as and Kind counted against the library; a tank, a VTOL and a ProtoMech from a stand-in Mordel account go into a team and fight. NOT CHECKED: a real .blk file as Mordel.Net writes it (its files need the player's own key); the stand-in's files are MegaMek's.
+
+### 2026-12-23 (CR-TYPE-MENU) - The unit types are a drop-down menu (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: "the entire unit type/tab thing, would probably fit better as a drop down menu." Type stands in the picker's row of filters, after Name and Source; Moves as and Kind follow it while it says Vehicles (`lab_types.js` `drawBar`). The closed menu shows the chosen type and how many units it holds. TO TAKE IT OUT AGAIN: revert this one commit;
+the filters' counts and greying are the commit before it (CR-MORDEL-VEHICLES). Used by `check_web_arms.py` and `check_web_custom.py`, which save pictures of it (`BLD_SHOTS`).
+### 2026-12-23 (CR-LOWPOLY-SIZES) - Low-poly 'Mechs from measured sizes: all 35 drawings (REVIEW PENDING (higher-level model))
+The owner, 2026-12-23: HD models are to "understand blocks, and make more generic low poly models from the blocks"; "feed it the entire library of orignal art we already have". Art only, private.
+- NEW `tools/lowpoly_generic.py` (one shared set of blocks stretched to measured boxes; seven units measured on HD models), `lowpoly_fit.py`, `lowpoly_sheet.py` (a size table in, a checked model out), `lowpoly_posefit.py` (fits only the pose to the drawing), `lowpoly_hashed.py` (DRAFT: any unit file, looks from the hash of the chassis name; about half of its sample still fails the checks).
+- NEW `reference_art/sizes/` (35 tables), `models_from_sizes/`, `models_generic/`, `experiments/` (what the builders cost and how close they came; the library run), `blocks/WHY_THIS_ONE_WORKS.md`, the HD Adder.
+- RESULT: 35 of 35 pass the check under 800 triangles; a blind judge matched 24 of 35 to their drawings at the first try, 28 in three. The misses are plain humanoids that share one head and one body block: more heads next.
+CHECKED: the art checks.
 
 ### 2026-12-23 (CR-REC-FIXES) - REC on a running bot battle, flags for new events only, and a miss that shows no other shot's damage (REVIEW PENDING (higher-level model))
 Three flaws the owner said to fix (2026-12-23: "Otherwise go ahead and fix it those"), each at its cause.
